@@ -1328,7 +1328,9 @@ def test_the_page_for_archives_has_the_check_in_review_the_registrys_data_and_th
     assert (f'checks of {n_papers:,} papers recorded {len(site.rows_cache(data)["findings"]):,} findings about the '
             f'data of {len(rows):,} datasets, in {len(archives)} archives.') in text
     listed = re.findall(r'<li><a href="\.\./datasets/\?archive=([a-z]+)">([^<]+)</a><span class="num">([\d,]+)</span></li>', main)
-    assert [k for k, _, _ in listed] == archives
+    assert sorted(k for k, _, _ in listed) == sorted(archives)
+    # The archives with the most datasets come first, and those with as many are in the order of their names.
+    assert listed == sorted(listed, key=lambda row: (-int(row[2].replace(",", "")), html.unescape(row[1]).lower()))
     for k, name, n in listed:
         assert name == html.escape(site.ARCHIVES[k]["name"].removeprefix("the "))
         assert int(n.replace(",", "")) == sum(1 for d in rows if d["archive"] == k) > 0

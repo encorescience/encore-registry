@@ -3398,8 +3398,9 @@ def page_archives(data: dict) -> str:
     evidence = (f'<p class="lede">In our public registry, checks of {n_papers:,} papers recorded {n_findings:,} '
                 f'findings about the data of {n_datasets:,} datasets, in {len(keys)} archives.</p>'
                 if n_findings and len(keys) > 1 else "")
+    # The archives with the most datasets first, and by name where two have as many.
     rows_ = "".join(f'<li><a href="{root}datasets/?archive={e(k)}">{e(names[k])}</a><span class="num">{per[k]:,}</span></li>'
-                    for k in keys)
+                    for k in sorted(keys, key=lambda k: (-per[k], names[k].lower())))
     steps = [
         "A curator runs Encore on a submitted dataset and its paper, before the dataset is published.",
         "Encore tests each claim of the paper on the data and lists every problem: data that are missing, labels "
