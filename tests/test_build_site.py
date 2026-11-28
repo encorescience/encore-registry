@@ -1132,7 +1132,8 @@ def test_the_institutions_file_names_each_institution_once_by_its_ror_id():
     for ror, inst in institutions.items():
         assert re.fullmatch(r"https://ror\.org/0[0-9a-z]{8}", ror), ror
         assert inst["name"] == " ".join(inst["name"].split()) and inst["type"]
-        assert all(p in institutions and p != ror for p in inst.get("parents", []) + [inst.get("part_of") or next(iter(institutions))])
+        above = inst.get("parents", []) + ([inst["part_of"]] if "part_of" in inst else [])
+        assert all(p in institutions and p != ror for p in above)
     for doi, rors in papers.items():
         assert doi == doi.lower() and rors == sorted(set(rors)) and all(r in institutions for r in rors), doi
     used = {r for rors in papers.values() for r in rors}
