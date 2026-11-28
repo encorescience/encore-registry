@@ -11,6 +11,8 @@ entries/ and transcripts/, and writes:
     journals/index.html           what Encore offers a journal
     institutions/index.html       what Encore offers a university or a research institute
     funders/index.html            what Encore offers a funder of research
+    labs/index.html               what Encore offers a paper's authors and their lab
+    archives/index.html           what Encore offers a data archive and its curators
     institutions/details/         the same in technical detail, for research computing and IT
     check/index.html              how to run the check on your own data
     datasets/index.html           every target, filterable and paginated
@@ -2164,8 +2166,9 @@ def footer(data: dict, root: str) -> str:
                             ("Reading an outcome", f"{root}registry/#caution"),
                             ("Badges", f"{REPO_URL}/blob/main/docs/badges.md"), ("Agent runs", f"{REPO_URL}/actions")])
         + column("Use Encore", [("For journals", f"{root}journals/"), ("For institutions", f"{root}institutions/"),
-                                ("For funders", f"{root}funders/"), ("Check your own data", f"{root}check/"),
-                                ("For authors", f"{root}method/#authors"), ("Contact", CONTACT_URL),
+                                ("For funders", f"{root}funders/"), ("For authors and labs", f"{root}labs/"),
+                                ("For archives", f"{root}archives/"), ("Check your own data", f"{root}check/"),
+                                ("Contact", CONTACT_URL),
                                 ("Repository", REPO_URL)]))
     return f'''<footer><div class="wrap">
 <div class="foot-grid">
@@ -2182,11 +2185,11 @@ available. A failure to reproduce may be a failure of the agent, and is not a ju
 </div></footer>'''
 
 
-# Who Encore is for, as the bar's menu "Encore for" lists them and in the order of the home page: the name of the
-# page to shell (`active`), the label and the address. Archives have a section of the method's page, not a page.
+# Who Encore is for, as the bar's menu "Encore for" lists them and in the order of the home page: the name of each
+# audience's page to shell (`active`), the label and the address.
 AUDIENCES = [("journals", "Journals", "journals/"), ("institutions", "Institutions", "institutions/"),
-             ("funders", "Funders", "funders/"), ("check", "Authors and labs", "check/"),
-             ("archives", "Archives", "method/#archives")]
+             ("funders", "Funders", "funders/"), ("labs", "Authors and labs", "labs/"),
+             ("archives", "Archives", "archives/")]
 
 
 def audience_menu(root: str, active: str) -> str:
@@ -2194,13 +2197,13 @@ def audience_menu(root: str, active: str) -> str:
     click, a tap or the keyboard and needs no script; THEME_JS only closes it on Escape and on a click outside.
     The item of the page being read is marked as the current page, and the menu's name is lit with it. The
     technical details for institutions are under the page for institutions, so that item is lit and is not marked
-    as the page. On the page for authors and labs the bar's own link, "Check your data", is the one lit."""
+    as the page."""
     under = {"institutions-details": "institutions"}.get(active)
     items = ""
     for key, label, path in AUDIENCES:
         current = ' aria-current="page"' if key == active else ' aria-current="true"' if key == under else ""
         items += f'<li><a href="{root}{path}"{current}>{label}</a></li>'
-    lit = ' aria-current="true"' if under or active in ("journals", "institutions", "funders") else ""
+    lit = ' aria-current="true"' if under or any(key == active for key, _, _ in AUDIENCES) else ""
     return (f'<details class="for-menu" id="audiences"><summary{lit}>Encore for</summary>'
             f'<ul class="menu-items">{items}</ul></details>')
 
@@ -2811,11 +2814,11 @@ def page_home(data: dict) -> str:
     <div class="audience"><h3>Authors and labs</h3>
       <p>Run the same check on your own dataset before you deposit it. The <code>encore</code> command runs on your
       machine, and the result stays there.</p>
-      <p><a href="check/">Check your own data</a></p></div>
+      <p><a href="labs/">Encore for authors and labs</a></p></div>
     <div class="audience"><h3>Archives</h3>
       <p>Each dataset in the registry has a page with what the checks found about its data, a badge the archive can
       show, and a JSON file with the same numbers.</p>
-      <p><a href="method/#archives">Encore for archives</a></p></div>
+      <p><a href="archives/">Encore for archives</a></p></div>
   </div>
 </div></section>
 <section class="band alt" id="limits"><div class="wrap split">
@@ -3020,12 +3023,20 @@ def institutions_known() -> dict:
 
 
 def counted_as(ror: str, institutions: dict) -> str:
-    """The institution a paper is counted for when its authors list this one. A university is itself. A hospital, an
-    institute or any other institution that OpenAlex places under one university is counted as that university:
-    Stanford Medicine as Stanford University, the McGovern Institute as MIT. The nearest university is the one
-    (an institute of University College London is not counted as the University of London, which UCL is under).
-    An institution under no university, or one that several universities share, is itself."""
+    """The institution a paper is counted for when its authors list this one (the rule is in the docstring of
+    tools/institutions.py). An institute, a hospital, a medical school or a campus that is part of a larger
+    institution is counted as that institution:
+
+    - one the file names by hand (`part_of`: Janelia Research Campus as the Howard Hughes Medical Institute, the
+      Zuckerman Institute as Columbia University);
+    - or one that is not a university and that OpenAlex places under exactly one university (Stanford Medicine as
+      Stanford University, the McGovern Institute as MIT). The nearest university is the one: an institute of
+      University College London is not counted as the University of London, which UCL is under.
+
+    A university is itself, and so is an institution under no university or one that several universities share."""
     inst = institutions.get(ror) or {}
+    if inst.get("part_of") in institutions:
+        return inst["part_of"]
     if inst.get("type") == "education":
         return ror
     above = [p for p in inst.get("parents") or [] if (institutions.get(p) or {}).get("type") == "education"]
@@ -3069,8 +3080,8 @@ def institutions_table(data: dict) -> str:
     <table class="inst-counts" role="table">
       <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Institution</th><th scope="col" role="columnheader">Papers</th></tr></thead>
       <tbody role="rowgroup">{rows_}</tbody></table>
-    <p class="small counting">A paper is counted once for each institution its authors list, and a hospital or
-    institute is counted under its university. Affiliations are from <a href="{OPENALEX_URL}">OpenAlex</a>.</p></div>"""
+    <p class="small counting">A paper is counted once for each institution its authors list, and an institute, a
+    hospital or a campus is counted under the institution it is part of. Affiliations are from <a href="{OPENALEX_URL}">OpenAlex</a>.</p></div>"""
 
 
 def page_institutions(data: dict) -> str:
@@ -3229,6 +3240,224 @@ def page_funders(data: dict) -> str:
     return shell(data, f"Encore for funders · {SITE_NAME}", root, "funders", body, path="funders/",
                  description="You fund research on the condition that its data are shared. Encore checks that the "
                              "shared data support the published findings, across every lab you fund.")
+
+
+RUN_REQUEST_URL = f"{REPO_URL}/issues/new?template=run-request.yml"
+QUEUE_DOC_URL = f"{REPO_URL}/blob/main/docs/queue.md"
+BADGES_DOC_URL = f"{REPO_URL}/blob/main/docs/badges.md"
+RUNNER_URL = "https://github.com/encorescience/encore-runner"
+# The two paragraphs the pages for authors and labs and for archives give under "Limits": those of the page for
+# institutions.
+LIMITS_HTML = """<p>The checks are made by AI agents, and agents make mistakes. A finding is a question for the lab to answer,
+      not a verdict on the paper.</p>
+      <p>Authors can respond to an attempt, to clarify a point or to correct the agent where it made a mistake.
+      The next attempt takes their response into account.</p>"""
+
+
+def example_paper_badge(data: dict) -> tuple[dict, dict] | None:
+    """A real paper with a badge, and the badge, for the page for authors and labs: the paper the site shows as its
+    example (home_example) when it has one, or else the first paper with one, by key."""
+    with_attempts = [q for q in papers_of(data) if q["attempts"]]
+    attempts = [a for atts in current_attempts(data).values() for a in atts]
+    shown = home_example(data, attempts, {q["doi"]: q for q in with_attempts})
+    for q in ([shown[1]] if shown else []) + sorted(with_attempts, key=lambda q: q["key"]):
+        badge = paper_badge(data, q)
+        if badge:
+            return q, badge
+    return None
+
+
+def example_dataset_badge(data: dict) -> tuple[str, dict] | None:
+    """A real dataset with a badge, and the badge, for the page for archives: the first dataset with one, in the
+    order of the archives."""
+    order = list(ARCHIVES)
+    for key in sorted({a["key"] for a in data["attempts"]},
+                      key=lambda k: (order.index(split_key(k)[0]) if split_key(k)[0] in order else 99, k)):
+        badge = badge_of(data, key)
+        if badge:
+            return key, badge
+    return None
+
+
+def page_labs(data: dict) -> str:
+    """What Encore offers a paper's authors and their lab, in the shape of the page for institutions: the gap, the
+    check a lab runs itself (the how-to is page_check), what the public registry holds of their papers and how to
+    answer it, the badges, privacy and limits. Everything on it exists today, so it has no pilot."""
+    root = "../"
+    evidence, shown = institutions_evidence(data)
+    evidence = f'<p class="lede">{evidence}</p>' if evidence else ""
+    example = f'{root}papers/{shown[1]["key"]}/' if shown else f"{root}registry/"
+    steps = [
+        "You run Encore on your paper and your data, on your own machine, before you submit or upload.",
+        "Encore tests each claim of the paper on the data and lists every problem: data that are missing, labels "
+        "that are wrong, code that disagrees with the paper.",
+        "You fix each problem and run the check again. The report stays on your machine.",
+    ]
+    steps_html = "".join(f'<li class="panel"><span class="offer-n">{n}</span><p>{e(text)}</p></li>'
+                         for n, text in enumerate(steps, 1))
+    badged = example_paper_badge(data)
+    badge_html = ""
+    if badged:
+        q, badge = badged
+        snippet = f'<a href="{badge["url"]}"><img src="{badge["svg"]}" alt="{badge["alt"]}"></a>'
+        badge_html = (f'<div class="badge-example"><p><a href="{root}papers/{e(q["key"])}/"><img src="{root}badge/papers/'
+                      f'{e(q["key"])}.svg" alt="{e(badge["alt"])}" height="22"></a> <span class="small muted">The badge '
+                      f'of {e(q["byline"])}, and the code that shows it:</span></p>'
+                      f'<pre class="snippet"><code>{e(snippet)}</code></pre></div>')
+    body = f"""<header class="page">
+  <h1>Encore for authors and labs</h1>
+  <p class="lede">Journals and funders require your lab to share the data behind its papers. Encore checks your
+  data against your paper on your own machine, before you submit.</p>
+  {evidence}
+  <p class="hero-actions"><a class="button" href="{root}check/">Check your data</a>
+  <a class="button secondary" href="{root}authors/">Find your papers</a></p>
+</header>
+<main class="journals institutions labs">
+  <div class="panel" id="gap"><h2>The gap</h2>
+    <p>A journal or a funder accepts a link to a repository. A link does not show that the data are complete,
+    labelled, or enough to reproduce the paper.</p>
+    <p>A gap is found later, by a reviewer or a reader, when it is harder to fix.</p></div>
+  <h2 class="section-head" id="check">The check</h2>
+  <ol class="steps">{steps_html}</ol>
+  <div class="panel next-step"><p>The tool is free and open source, and it runs with your own Claude account.</p>
+    <p class="hero-actions"><a class="button" href="{root}check/">Check your data</a></p></div>
+  <h2 class="section-head" id="registry">The registry</h2>
+  <div class="grid2">
+    <div class="panel" id="find"><h2>Your papers</h2>
+      <p>The public registry tests published papers on the data their authors deposited. The
+      <a href="{root}authors/">list of authors</a> has a page for each author with an ORCID iD, with their papers and
+      datasets. The <a href="{root}papers/">list of papers</a> finds a paper by its title, first author, DOI or
+      dataset.</p></div>
+    <div class="panel" id="paper"><h2>A paper's page</h2>
+      <p>The page lists every claim of the paper with its outcome and the reasoning behind it. It has the notebooks
+      that tested the claims, and what was found about the data. <a href="{example}">See an example</a>.</p></div>
+    <div class="panel" id="respond"><h2>Responses</h2>
+      <p>An author who thinks an attempt is wrong, or has something to add, responds with the form on the paper's
+      page. Once we confirm who wrote it, the response is shown there and given to the next attempt
+      (<a href="{PROTOCOL_BLOB}/docs/author-responses.md">how responses are handled</a>).</p></div>
+    <div class="panel" id="request"><h2>New attempts</h2>
+      <p>After you fix your data, ask for a new attempt with the <a href="{RUN_REQUEST_URL}">run request form</a>
+      or with <code>encore request</code>. The request waits in <a href="{QUEUE_DOC_URL}">the queue</a>, and our
+      team approves it first. The new attempt reports which earlier findings are fixed.</p></div>
+  </div>
+  <div class="panel" id="badges"><h2>Badges</h2>
+    <p>A badge states how many of a paper's findings were reproduced, and links to the paper's page in the registry.
+    An author with an ORCID iD has one for all their papers. Show it beside the paper on your lab's site, in the
+    README of the paper's code, or on a profile.</p>
+    <p>The code to copy is at the end of each paper's page and each author's page
+    (<a href="{BADGES_DOC_URL}">what a badge counts</a>).</p>
+    {badge_html}</div>
+  <div class="grid2">
+    <div class="panel" id="privacy"><h2>Privacy</h2>
+      <p>A check you run yourself is registered nowhere, and its report stays on your machine.</p>
+      <p>The check is made by an AI model, so the model's provider receives what the agents read of the paper and
+      the data, under your own account.</p></div>
+    <div class="panel" id="limits"><h2>Limits</h2>
+      {LIMITS_HTML}</div>
+  </div>
+  <p class="more-detail">Every command and option is in the <a href="{ENCORE_DOCS}">documentation of the command</a>.</p>
+</main>"""
+    return shell(data, f"Encore for authors and labs · {SITE_NAME}", root, "labs", body, path="labs/",
+                 description="Journals and funders require your lab to share the data behind its papers. Encore "
+                             "checks your data against your paper on your own machine, before you submit.")
+
+
+def page_archives(data: dict) -> str:
+    """What Encore offers a data archive and its curators, in the shape of the page for institutions: the gap, the
+    check as a step of the archive's own review, what the public registry holds of the archive's datasets, how to
+    ask for more attempts or make them, and the limits. Everything on it exists today, so it has no pilot."""
+    root = "../"
+    r = rows_cache(data)
+    per: dict = {}
+    for d in r["datasets"]:
+        if d["status"] == "attempted":
+            per[d["archive"]] = per.get(d["archive"], 0) + 1
+    keys = [k for k in attempted_archives(data) if per.get(k)]
+    names = {k: ARCHIVES.get(k, {}).get("name", k).removeprefix("the ") for k in keys}
+    n_papers = sum(1 for q in papers_of(data) if q["attempts"])
+    n_datasets, n_findings = sum(per.values()), len(r["findings"])
+    evidence = (f'<p class="lede">In our public registry, checks of {n_papers:,} papers recorded {n_findings:,} '
+                f'findings about the data of {n_datasets:,} datasets, in {len(keys)} archives.</p>'
+                if n_findings and len(keys) > 1 else "")
+    rows_ = "".join(f'<li><a href="{root}datasets/?archive={e(k)}">{e(names[k])}</a><span class="num">{per[k]:,}</span></li>'
+                    for k in keys)
+    steps = [
+        "A curator runs Encore on a submitted dataset and its paper, before the dataset is published.",
+        "Encore tests each claim of the paper on the data and lists every problem: data that are missing, labels "
+        "that are wrong, code that disagrees with the paper.",
+        "The curator sends the list to the depositor, who fixes the data before publication.",
+    ]
+    steps_html = "".join(f'<li class="panel"><span class="offer-n">{n}</span><p>{e(text)}</p></li>'
+                         for n, text in enumerate(steps, 1))
+    badged = example_dataset_badge(data)
+    badge_html = ""
+    if badged:
+        key, badge = badged
+        archive_, ident_ = split_key(key)
+        badge_html = (f'<p class="badge-example"><a href="{root}{e(page_of(key))}"><img src="{root}badge/{e(archive_)}/'
+                      f'{e(ident_)}.svg" alt="{e(badge["alt"])}" height="22"></a> <span class="small muted">The badge of '
+                      f'{e(dataset_label(key))}</span></p>')
+    body = f"""<header class="page">
+  <h1>Encore for archives</h1>
+  <p class="lede">Your archive accepts deposits, and your curators cannot open every file or compare a deposit
+  with its paper. Encore tests a dataset against the paper it supports, and lists what is missing or mislabelled.</p>
+  {evidence}
+  <p class="hero-actions"><a class="button" href="{root}datasets/">Browse the datasets</a>
+  <a class="button secondary" href="{CONTACT_URL}">Contact us</a></p>
+</header>
+<main class="journals institutions archives">
+  <div class="panel" id="gap"><h2>The gap</h2>
+    <p>Curators review a deposit's files and its metadata. They cannot test whether the data are complete,
+    labelled, or enough to reproduce the paper.</p>
+    <p>A gap is found later, when someone tries to reuse the dataset.</p></div>
+  <h2 class="section-head" id="check">Checks during review</h2>
+  <ol class="steps">{steps_html}</ol>
+  <div class="panel next-step"><p>The check runs on your own machines, with your own Claude account. It reads a
+    directory of files, files at a URL, or a dataset in an archive, and for the DANDI Archive it can read a
+    draft.</p>
+    <p class="hero-actions"><a class="button" href="{root}check/">Check your data</a></p></div>
+  <h2 class="section-head" id="registry">The registry's data</h2>
+  <div class="grid2">
+    <div class="panel" id="yours"><h2>Your archive's datasets</h2>
+      <p>The <a href="{root}datasets/">list of datasets</a> is written for curators. It has every dataset a check
+      has used, with the version tested and the open findings about its data. Each name here opens the list for
+      one archive.</p>
+      <ul class="kinds-list">{rows_}</ul></div>
+    <div class="stack">
+      <div class="panel" id="dataset"><h2>A dataset's page</h2>
+        <p>The page lists the papers tested on the dataset and the open findings about its data, under the version
+        they were found in. Findings fixed since an earlier attempt are listed apart.</p></div>
+      <div class="panel" id="badges"><h2>Badges</h2>
+        <p>A dataset with findings reproduced from it has a badge, which your archive can show on the dataset's
+        own page. The badge links to the dataset's page in the registry, and a JSON file has the same numbers
+        (<a href="{BADGES_DOC_URL}">how to use the badges</a>).</p>
+        {badge_html}</div>
+      <div class="panel" id="open"><h2>Open data</h2>
+        <p>The registry's records are in the public domain
+        (<a href="{REPO_URL}/blob/main/LICENSE-data">CC0</a>). <a href="{root}registry.json">One JSON file</a> has
+        them all.</p></div>
+    </div>
+  </div>
+  <h2 class="section-head" id="runs">More runs</h2>
+  <div class="grid2">
+    <div class="panel" id="request"><h2>Requests</h2>
+      <p>Ask for an attempt with the <a href="{RUN_REQUEST_URL}">run request form</a> or with
+      <code>encore request</code>: a first attempt on a dataset with a paper, or a repeat on a new version. The
+      request waits in <a href="{QUEUE_DOC_URL}">the queue</a>, and our team approves it first. A repeat attempt
+      reports which earlier findings are fixed.</p></div>
+    <div class="panel" id="own"><h2>Your own runs</h2>
+      <p>An archive can make attempts itself, with its own Claude account and its own computing, from its own copy
+      of <a href="{RUNNER_URL}">encore-runner</a>. The registry checks each attempt before it takes it, and the site
+      names the organization that ran it
+      (<a href="{PROTOCOL_BLOB}/docs/outside-runs.md">how outside runs work</a>).</p></div>
+  </div>
+  <div class="panel" id="limits"><h2>Limits</h2>
+    {LIMITS_HTML}</div>
+  <p class="more-detail">Each step of a check is described in <a href="{root}method/">the method</a>.</p>
+</main>"""
+    return shell(data, f"Encore for archives · {SITE_NAME}", root, "archives", body, path="archives/",
+                 description="Your archive accepts deposits, and your curators cannot open every file. Encore tests "
+                             "a dataset against the paper it supports, and lists what is missing or mislabelled.")
 
 
 def page_institutions_details(data: dict) -> str:
@@ -3707,26 +3936,13 @@ def attempted_archives(data: dict) -> list[str]:
 
 
 def page_about(data: dict) -> str:
-    """How an attempt is made: the agents, their roles, and where they run; and what the site has for a paper's
-    authors and for the archives that hold its data."""
+    """How an attempt is made: the agents, their roles, and where they run. Its last two panels point a paper's
+    authors and the archives that hold its data to their own pages (page_labs, page_archives)."""
     root = "../"
     names = [ARCHIVES.get(k, {}).get("name", k) for k in attempted_archives(data)]
     archives = (", ".join(names[:-1]) + " and " + names[-1]) if len(names) > 1 else (names[0] if names else "public archives")
     steps = "".join(f'<li><h3>{e(head)}</h3><p>{e(text.replace("{archives}", archives))}</p></li>'
                     for head, text in ABOUT_STEPS)
-    # The badge shown is that of the first dataset with one, so that it is always a real badge.
-    order = list(ARCHIVES)
-    shown = next((k for k in sorted({a["key"] for a in data["attempts"]},
-                                    key=lambda k: (order.index(split_key(k)[0]) if split_key(k)[0] in order else 99, k))
-                  if badge_of(data, k)), None)
-    if shown:
-        badge = badge_of(data, shown)
-        archive_, ident_ = split_key(shown)
-        example = (f'<p class="about-badge"><a href="{root}{e(page_of(shown))}"><img src="{root}badge/{e(archive_)}/'
-                   f'{e(ident_)}.svg" alt="{e(badge["alt"])}"></a> <span class="small muted">The badge of '
-                   f'{e(dataset_label(shown))}</span></p>')
-    else:
-        example = ""
     body = f'''<header class="page">
   <h1>The method</h1>
   <p class="lede">Every attempt here is made by AI agents, in a fixed sequence of roles, following a
@@ -3761,16 +3977,12 @@ def page_about(data: dict) -> str:
   </div>
   <div class="grid2" style="margin-top:16px">
     <div class="panel" id="authors"><h2>For authors</h2>
-      <p>Each paper's page and each attempt's page link to a <a href="{RESPOND_URL}">form for responding</a> to the
-      attempt. Once a maintainer confirms who wrote a response, it is shown on the paper's page
-      (<a href="{PROTOCOL_BLOB}/docs/author-responses.md">how responses are handled</a>). Each author whose
-      ORCID iD the registry knows has a page with their papers, their datasets and their badges. Find yours in the
-      <a href="{root}authors/">list of authors</a>.</p></div>
+      <p>An author can find their papers in the <a href="{root}authors/">list of authors</a>, respond to an attempt
+      and show a badge. <a href="{root}labs/">Encore for authors and labs</a> says how.</p></div>
     <div class="panel" id="archives"><h2>For archives</h2>
-      <p>Each dataset an attempt has used has a page with what the attempts found about its data. The
-      <a href="{root}datasets/">list of datasets</a> has them all. A dataset with findings reproduced from it has a
-      badge, which an archive or the dataset's owner can show on their own page. Each of these datasets also has a JSON file
-      with the same numbers (<a href="{REPO_URL}/blob/main/docs/badges.md">how to use the badges</a>).</p>{example}</div>
+      <p>An archive can read what the attempts found about each of its datasets in the
+      <a href="{root}datasets/">list of datasets</a>, show a dataset's badge and ask for more attempts.
+      <a href="{root}archives/">Encore for archives</a> says how.</p></div>
   </div>
 </main>'''
     return shell(data, f"The method · {SITE_NAME}", root, "method", body, path="method/",
@@ -5151,7 +5363,8 @@ def build(data: dict, output: Path) -> None:
         (output / sub).mkdir(parents=True, exist_ok=True)
     (output / "index.html").write_text(page_home(data))
     for sub, page in (("registry", page_overview), ("journals", page_journals),
-                      ("institutions", page_institutions), ("funders", page_funders), ("check", page_check)):
+                      ("institutions", page_institutions), ("funders", page_funders), ("labs", page_labs),
+                      ("archives", page_archives), ("check", page_check)):
         (output / sub).mkdir(exist_ok=True)
         (output / sub / "index.html").write_text(page(data))
     (output / "institutions" / "details").mkdir(exist_ok=True)
@@ -5358,7 +5571,8 @@ def page_not_found(data: dict) -> str:
 def sitemap(data: dict) -> str:
     """Every page of the site, for search engines; each dataset page dated by its latest attempt."""
     pages = [(p, data["generated"][:10])
-             for p in ("", "registry/", "journals/", "institutions/", "institutions/details/", "funders/", "check/", "method/",
+             for p in ("", "registry/", "journals/", "institutions/", "institutions/details/", "funders/", "labs/", "archives/", "check/",
+                       "method/",
                        "pipeline/")]
     pages += [(f"{kind}/", data["generated"][:10]) for kind in INDEX_LISTS]
     pages += [(page_of(d), max(a["date"] for a in atts)) for d, atts in current_attempts(data).items()]
