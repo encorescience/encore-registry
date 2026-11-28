@@ -13,7 +13,7 @@ entries/ and transcripts/, and writes:
     funders/index.html            what Encore offers a funder of research
     labs/index.html               what Encore offers a paper's authors and their lab
     archives/index.html           what Encore offers a data archive and its curators
-    contact/index.html            the address to write to, with a link for each kind of inquiry
+    contact/index.html            the address to write to
     institutions/details/         the same in technical detail, for research computing and IT
     check/index.html              how to run the check on your own data
     datasets/index.html           every target, filterable and paginated
@@ -2143,23 +2143,14 @@ def beacon(data: dict) -> str:
     return f"<script defer src=\"{BEACON_SRC}\" data-cf-beacon='{e(json.dumps({'token': token}))}'></script>"
 
 
-# Who to write to: the site's own address, on its contact page (page_contact). The page has an entry for each kind of
-# inquiry: its anchor, its words, and the subject its link fills in, so that the inquiries can be told apart.
+# Who to write to: the site's own address, on its contact page (page_contact), which every "Contact us" and
+# "Request a pilot" button opens.
 CONTACT_EMAIL = "contact@encorescience.org"
-CONTACT_TOPICS = [
-    ("institution", "A pilot for an institution", "Pilot for an institution"),
-    ("funder", "A pilot for a funder", "Pilot for a funder"),
-    ("journal", "A pilot for a journal", "Pilot for a journal"),
-    ("lab", "A question from an author or a lab", "Question from an author or a lab"),
-    ("archive", "A question from an archive", "Question from an archive"),
-    ("other", "Anything else", "Encore"),
-]
 
 
-def contact(root: str, topic: str = "") -> str:
-    """The contact page, at the entry of one kind of inquiry when a page is for that audience."""
-    assert not topic or any(key == topic for key, _, _ in CONTACT_TOPICS), topic
-    return f"{root}contact/" + (f"#{topic}" if topic else "")
+def contact(root: str) -> str:
+    """The contact page."""
+    return f"{root}contact/"
 
 
 PROTOCOL_URL = PROTOCOL_BLOB + "/docs/protocol.md"
@@ -2928,7 +2919,7 @@ def page_journals(data: dict) -> str:
   <p class="lede">Your journal asks authors to deposit their data. Encore tells you whether what they deposited is
   enough to support the paper.</p>
   {evidence}
-  <p class="hero-actions"><a class="button" href="{contact(root, "journal")}">Request a pilot</a>
+  <p class="hero-actions"><a class="button" href="{contact(root)}">Request a pilot</a>
   <a class="button secondary" href="{record}">See an example record</a></p>
 </header>
 <main class="journals">
@@ -2992,7 +2983,7 @@ def page_journals(data: dict) -> str:
   <div class="panel contact-panel" id="contact"><h2>Pilot</h2>
     <p>The checking tool and the public registry are available today. A pilot starts with a few of your papers.
     You then decide where in review a check belongs.</p>
-    <p class="hero-actions"><a class="button" href="{contact(root, "journal")}">Request a pilot</a></p></div>
+    <p class="hero-actions"><a class="button" href="{contact(root)}">Request a pilot</a></p></div>
   <p class="more-detail">Each step of a check is described in <a href="{root}method/">the method</a>.</p>
 </main>'''
     return shell(data, f"Encore for journals · {SITE_NAME}", root, "journals", body, path="journals/",
@@ -3152,7 +3143,7 @@ def page_institutions(data: dict) -> str:
   <p class="lede">Your researchers are required to share the data and code behind their papers. Encore checks that
   what they share supports what they published, before the paper goes out.</p>
   {evidence}
-  <p class="hero-actions"><a class="button" href="{contact(root, "institution")}">Request a pilot</a>
+  <p class="hero-actions"><a class="button" href="{contact(root)}">Request a pilot</a>
   <a class="button secondary" href="{example}">See an example record</a></p>
 </header>
 <main class="journals institutions">
@@ -3193,7 +3184,7 @@ def page_institutions(data: dict) -> str:
   <div class="panel contact-panel" id="contact"><h2>Pilot</h2>
     <p>The checking tool and the public registry are available today. The institutional record and its private
     portal are being built with our first pilot institutions. A pilot starts with a few labs and the free tool.</p>
-    <p class="hero-actions"><a class="button" href="{contact(root, "institution")}">Request a pilot</a></p></div>
+    <p class="hero-actions"><a class="button" href="{contact(root)}">Request a pilot</a></p></div>
   <p class="more-detail">For research computing and IT: <a href="details/">technical details</a>.</p>
 </main>"""
     return shell(data, f"Encore for institutions · {SITE_NAME}", root, "institutions", body, path="institutions/",
@@ -3233,7 +3224,7 @@ def page_funders(data: dict) -> str:
   <p class="lede">You fund research on the condition that its data are shared. Encore checks that the shared data
   support the published findings, across every lab you fund.</p>
   {evidence}
-  <p class="hero-actions"><a class="button" href="{contact(root, "funder")}">Request a pilot</a>
+  <p class="hero-actions"><a class="button" href="{contact(root)}">Request a pilot</a>
   <a class="button secondary" href="{example}">See an example record</a></p>
 </header>
 <main class="journals institutions funders">
@@ -3271,7 +3262,7 @@ def page_funders(data: dict) -> str:
     <p>The checking tool and the public registry are available today. Records for funders and the portfolio view
     are being built with our first pilot partners. A pilot covers one program: a report on its published papers,
     then the check for new papers before submission.</p>
-    <p class="hero-actions"><a class="button" href="{contact(root, "funder")}">Request a pilot</a></p></div>
+    <p class="hero-actions"><a class="button" href="{contact(root)}">Request a pilot</a></p></div>
   <p class="more-detail">For technical staff: <a href="{root}institutions/details/">technical details</a>.</p>
 </main>"""
     return shell(data, f"Encore for funders · {SITE_NAME}", root, "funders", body, path="funders/",
@@ -3441,7 +3432,7 @@ def page_archives(data: dict) -> str:
   with its paper. Encore tests a dataset against the paper it supports, and lists what is missing or mislabelled.</p>
   {evidence}
   <p class="hero-actions"><a class="button" href="{root}datasets/">Browse the datasets</a>
-  <a class="button secondary" href="{contact(root, "archive")}">Contact us</a></p>
+  <a class="button secondary" href="{contact(root)}">Contact us</a></p>
 </header>
 <main class="journals institutions archives">
   <div class="panel" id="gap"><h2>The gap</h2>
@@ -3499,34 +3490,28 @@ def page_archives(data: dict) -> str:
 
 
 def page_contact(data: dict) -> str:
-    """The site's contact page: the address, as a link and as text to copy, a link for each kind of inquiry that
-    opens a message with its subject filled in (CONTACT_TOPICS), and where to go for the two things that are not
-    email. It has no form and no script. The buttons of the audiences' pages open it at their own entry (contact)."""
+    """The site's contact page: a few words on who we would like to hear from, the address as a link and as text
+    to copy, and where to go for the two things that are not email. It has no form and no script."""
     root = "../"
-    topics = "".join(
-        f'<li id="{key}"><a href="mailto:{CONTACT_EMAIL}?subject={urllib.parse.quote(subject)}">{e(label)}</a>'
-        f'<span class="small muted">Subject: {e(subject)}</span></li>' for key, label, subject in CONTACT_TOPICS)
     body = f"""<header class="page">
   <h1>Contact</h1>
-  <p class="lede">Write to us at <a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>.</p>
-  <p class="lede">Tell us who you are and which papers or datasets you have in mind.</p>
+  <p class="lede">We would like to hear from you, whether you are at a <a href="{root}institutions/">university</a>,
+  a <a href="{root}funders/">funder</a>, a <a href="{root}journals/">journal</a> or an
+  <a href="{root}archives/">archive</a>, or are an <a href="{root}labs/">author</a> whose paper is in the registry.
+  Write to us about a pilot, a question about a record, an idea, or anything else.</p>
 </header>
 <main class="journals contact-page">
-  <div class="panel" id="topics"><h2>Topics</h2>
-    <p>Each link opens a message to <span class="address">{CONTACT_EMAIL}</span> with its subject filled in.</p>
-    <ul class="kinds-list">{topics}</ul></div>
+  <div class="panel" id="address"><h2>Address</h2>
+    <p class="address"><a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a></p></div>
   <div class="panel" id="forms"><h2>Responses and run requests</h2>
-    <p>Two things have a form of their own.</p>
-    <ul class="receives">
-      <li>To respond to an attempt on your paper, use the response form on the paper's page. The
-      <a href="{root}papers/">list of papers</a> has every page.</li>
-      <li>To ask for a run on a dataset, use the <a href="{RUN_REQUEST_URL}">run request form</a>.</li>
-    </ul></div>
+    <p>To respond to an attempt on your paper, use the response form on the paper's page. The
+    <a href="{root}papers/">list of papers</a> has every page.</p>
+    <p>To ask for a run on a dataset, use the <a href="{RUN_REQUEST_URL}">run request form</a>.</p></div>
   <p class="more-detail">{SITE_NAME} is developed by <a href="{CN_URL}">CatalystNeuro</a>.</p>
 </main>"""
     return shell(data, f"Contact · {SITE_NAME}", root, "contact", body, path="contact/",
-                 description=f"Write to {SITE_NAME} at {CONTACT_EMAIL}: a pilot for an institution, a funder or a "
-                             "journal, or a question from an author, a lab or an archive.")
+                 description=f"Write to {SITE_NAME} at {CONTACT_EMAIL} about a pilot, a question about a record, "
+                             "an idea, or anything else.")
 
 
 def page_institutions_details(data: dict) -> str:

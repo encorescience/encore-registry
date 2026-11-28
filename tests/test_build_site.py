@@ -870,7 +870,7 @@ def test_the_journals_page_lists_the_journals_of_the_papers_attempted(built):
     data, out = built
     page = (out / "journals" / "index.html").read_text()
     assert "<h1>Encore for journals</h1>" in page
-    assert site.CAUTION in page and 'href="../contact/#journal"' in page
+    assert site.CAUTION in page and 'href="../contact/"' in page
     # The four ways to work with us are numbered, and what follows them has a heading of its own.
     offers = page[page.index('id="offers"'):page.index('id="terms"')]
     assert re.findall(r'<span class="offer-n">(\d)</span>', offers) == ["1", "2", "3", "4"] and offers.count('class="panel"') == 4
@@ -899,7 +899,7 @@ def test_the_journals_page_leads_with_the_gap_and_keeps_its_detail_low(built):
     evidence, shown = site.institutions_evidence(data)
     assert evidence and f'<p class="lede">{evidence} A check finds this while the authors can still fix it.</p>' in main
     assert f'<p class="lede">{evidence}</p>' in (out / "institutions" / "index.html").read_text()
-    assert main.count('<a class="button" href="../contact/#journal">Request a pilot</a>') == 2
+    assert main.count('<a class="button" href="../contact/">Request a pilot</a>') == 2
     if shown:
         assert f'<a class="button secondary" href="../papers/{shown[1]["key"]}/">See an example record</a>' in main
         assert main.index('id="example"') < main.index(f'<p class="shot-title"><a href="../papers/{shown[1]["key"]}/">')
@@ -1016,7 +1016,7 @@ def test_the_institutions_page_is_for_decision_makers_and_gives_the_registrys_nu
     pilot = plain_text(main[main.index('id="contact"'):])
     assert "The checking tool and the public registry are available today." in pilot
     assert "are being built with our first pilot institutions" in pilot
-    assert main.count('<a class="button" href="../contact/#institution">Request a pilot</a>') == 2
+    assert main.count('<a class="button" href="../contact/">Request a pilot</a>') == 2
     shown = site.home_example(data, attempts, {q["doi"]: q for q in papers})
     if shown:
         assert f'<a class="button secondary" href="../papers/{shown[1]["key"]}/">See an example record</a>' in main
@@ -1206,7 +1206,7 @@ def test_the_funders_page_has_the_shape_of_the_institutions_page_and_names_no_fu
     evidence, shown = site.institutions_evidence(data)
     assert evidence and f'<p class="lede">{evidence}</p>' in main
     assert f'<p class="lede">{evidence}</p>' in (out / "institutions" / "index.html").read_text()
-    assert main.count('<a class="button" href="../contact/#funder">Request a pilot</a>') == 2
+    assert main.count('<a class="button" href="../contact/">Request a pilot</a>') == 2
     if shown:
         assert f'<a class="button secondary" href="../papers/{shown[1]["key"]}/">See an example record</a>' in main
 
@@ -1247,50 +1247,51 @@ def test_the_funders_page_has_the_shape_of_the_institutions_page_and_names_no_fu
     house_style(main)
 
 
-def test_the_contact_page_gives_the_address_and_a_link_for_each_kind_of_inquiry(built):
-    """The site has a contact page of its own, with the address and no form. Each kind of inquiry has a link that
-    fills in its subject, and the bar, the foot and every "Request a pilot" button lead to the page, the button of
-    an audience's page to that audience's entry. Nothing on the site links CatalystNeuro's contact page any more."""
+def test_the_contact_page_gives_the_address_and_every_contact_link_leads_to_it(built):
+    """The site has a contact page of its own: a few words on who we would like to hear from, the address, and
+    where to go for the two things that are not email. It has no form, and its link fills in no subject. The bar,
+    the foot and every "Request a pilot" button lead to it, and nothing links CatalystNeuro's contact page."""
     data, out = built
     page = (out / "contact" / "index.html").read_text()
     main = page[page.index("<header"):page.index("<footer>")]
+    text = plain_text(main)
     assert "<h1>Contact</h1>" in main and f"<loc>{site.SITE_URL}contact/</loc>" in (out / "sitemap.xml").read_text()
+    assert ("We would like to hear from you, whether you are at a university , a funder , a journal or an archive , "
+            "or are an author whose paper is in the registry. Write to us about a pilot, a question about a record, "
+            "an idea, or anything else.") in text
+    for path in ("institutions", "funders", "journals", "archives", "labs"):
+        assert f'<a href="../{path}/">' in main[:main.index("</header>")]
+    # The address is there once, as a link whose text is the address itself: it can be clicked, copied and read
+    # aloud. The link fills in no subject, and no entity or script hides the address.
     address = site.CONTACT_EMAIL
     assert address == "contact@encorescience.org"
-    # The address is a link and plain text, as it is: nothing hides it from a person who copies it or hears it read.
-    assert f'<a href="mailto:{address}">{address}</a>' in main and f'<span class="address">{address}</span>' in main
-    assert "<form" not in main and "<input" not in main and "<script" not in main and "&#" not in main
-    topics = re.findall(r'<li id="([a-z]+)"><a href="mailto:([^"?]+)\?subject=([^"]+)">([^<]+)</a>'
-                        r'<span class="small muted">Subject: ([^<]+)</span></li>', main)
-    assert [(key, label, subject) for key, _, _, label, subject in topics] == site.CONTACT_TOPICS
-    assert [key for key, _, _ in site.CONTACT_TOPICS] == ["institution", "funder", "journal", "lab", "archive", "other"]
-    for key, to, encoded, label, subject in topics:
-        assert to == address and urllib.parse.unquote(encoded) == subject and " " not in encoded
-    assert ("institution", address, "Pilot%20for%20an%20institution", "A pilot for an institution",
-            "Pilot for an institution") in topics
-    # Responding to an attempt and asking for a run are not email: the page says where to go.
+    assert main.count(f'<a href="mailto:{address}">{address}</a>') == 1 and main.count("mailto:") == 1
+    assert "subject=" not in page and "<form" not in main and "<input" not in main and "<script" not in main
+    assert "&#" not in main and "<li" not in main
+    # Responding to an attempt and asking for a run are not email: the page says where to go, a sentence each.
     forms = main[main.index('id="forms"'):]
-    assert "use the response form on the paper's page" in plain_text(forms) and '<a href="../papers/">' in forms
-    assert f'<a href="{site.RUN_REQUEST_URL}">run request form</a>' in forms
+    assert "To respond to an attempt on your paper, use the response form on the paper's page." in plain_text(forms)
+    assert '<a href="../papers/">' in forms and f'<a href="{site.RUN_REQUEST_URL}">run request form</a>' in forms
+    assert "Two things" not in text
     paper = next(q for q in site.papers_of(data) if q["attempts"])
     assert html.escape(site.RESPOND_URL) in (out / "papers" / paper["key"] / "index.html").read_text()
     house_style(main)
     bar = page[page.index('<nav class="top"'):page.index("</nav>")]
     assert '<a class="tab cta" href="../contact/" aria-current="page">Contact us</a>' in bar
 
-    # Every page's bar and foot lead here, and each audience's buttons to its own entry.
-    for path, topic, n in (("journals", "journal", 2), ("institutions", "institution", 2), ("funders", "funder", 2),
-                           ("archives", "archive", 1)):
+    # Every page's bar and foot lead here, and so does every button, to the page itself.
+    for path, label, n in (("journals", "Request a pilot", 2), ("institutions", "Request a pilot", 2),
+                           ("funders", "Request a pilot", 2), ("archives", "Contact us", 1)):
         other = (out / path / "index.html").read_text()
-        assert other.count(f'href="../contact/#{topic}"') == n, path
+        assert other.count(f'href="../contact/">{label}</a>') == n + (label == "Contact us"), path
         assert '<a class="tab cta" href="../contact/">Contact us</a>' in other and 'href="../contact/">Contact</a>' in other
     home = (out / "index.html").read_text()
     assert '<a class="button" href="contact/">Request a pilot</a>' in home
     assert 'href="/contact/"' in (out / "404.html").read_text()
-    # The old address is gone from every page. CatalystNeuro's own site is still linked where a page says who
-    # develops Encore.
+    # The old address is gone from every page, and no link carries an anchor of the contact page. CatalystNeuro's
+    # own site is still linked where a page says who develops Encore.
     for html_page in out.rglob("*.html"):
-        assert "catalystneuro.com/contact" not in html_page.read_text(), html_page
+        assert not re.search(r"catalystneuro\.com/contact|contact/#", html_page.read_text()), html_page
     assert f'href="{site.CN_URL}"' in home and not hasattr(site, "CONTACT_URL")
 
 
