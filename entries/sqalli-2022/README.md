@@ -30,6 +30,7 @@ over the grid stays below it; that no participant's data repeat another's and ev
 has a different ECG order; and that the two AOI layouts agree on fixations per participant and
 ECG.
 
-- `reproduce_sqalli_2022.ipynb`: the analysis. It runs in about ten seconds.
+- `reproduce_sqalli_2022.ipynb`: the analysis. Its last code cell prints the run time from loading the data,
+  about 6 s in the executed copy.
 - `ecg_gaze.py`: loading the two tables, the category mappings, lead cells, and the measures.
   Other notebooks on this dataset can import it.
