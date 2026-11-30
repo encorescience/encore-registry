@@ -20,8 +20,15 @@ entries/ and transcripts/, and writes:
     datasets/<archive>/<id>/      one static page per attempted dataset, and one per earlier attempt
     dandisets/<id>/               redirects to the dataset's page, for links made before
     data/dandisets.json           rows for the list page
-    api/dandiset/<id>.json        one dandiset's results, for other sites
-    registry.json                 everything, as before
+    api/index.json                every dataset, paper, attempt and author: one row each, with the
+                                  addresses of its page and of its JSON file
+    api/datasets/<archive>/<id>.json  one dataset's results and claims, for other sites
+    api/dandiset/<id>.json        the same for a DANDI dataset, at its earlier address, with fewer fields
+    api/papers/<key>.json         one paper: its claims, the outcomes of each attempt on it, and its badges
+    api/attempts/<id>.json        one attempt, in full, as its page shows it
+    api/authors/<orcid>.json      one person's papers, datasets and badge
+    registry.json                 where the data are. It once held all of them; it now names the index,
+                                  the per-record files and the git repository of the records
     assets/                       app.css, list.js and progress.js from tools/site_assets/
 
 If <output>/notebooks/<entry>/<notebook>.html exists (the executed notebooks
@@ -2170,7 +2177,7 @@ def footer(data: dict, root: str) -> str:
     columns = (
         column("Registry", [("Overview", f"{root}registry/"), ("Papers", f"{root}papers/"),
                             ("Datasets", f"{root}datasets/"), ("Authors", f"{root}authors/"),
-                            ("Pipeline", f"{root}pipeline/"), ("Data as JSON", f"{root}registry.json")])
+                            ("Pipeline", f"{root}pipeline/"), ("Data as JSON", f"{root}api/index.json")])
         + column("Method", [("Steps of a check", f"{root}method/"), ("Protocol", PROTOCOL_URL),
                             ("Reading an outcome", f"{root}registry/#caution"),
                             ("Badges", f"{REPO_URL}/blob/main/docs/badges.md"), ("Agent runs", f"{REPO_URL}/actions")])
@@ -3463,8 +3470,10 @@ def page_archives(data: dict) -> str:
         {badge_html}</div>
       <div class="panel" id="open"><h2>Open data</h2>
         <p>The registry's records are in the public domain
-        (<a href="{REPO_URL}/blob/main/LICENSE-data">CC0</a>). <a href="{root}registry.json">One JSON file</a> has
-        them all.</p></div>
+        (<a href="{REPO_URL}/blob/main/LICENSE-data">CC0</a>). Each dataset, paper and attempt has a JSON file of
+        its own, and <a href="{root}api/index.json">the index</a> lists them all. <a href="{BADGES_DOC_URL}#json-files">The
+        guide to the files</a> says what each one holds. For every record at once, clone the
+        <a href="{REPO_URL}">registry's repository</a>.</p></div>
     </div>
   </div>
   <h2 class="section-head" id="runs">More runs</h2>
@@ -5469,7 +5478,8 @@ def build(data: dict, output: Path) -> None:
             svg.with_name(f"{split_key(key)[1]}-outcomes.svg").write_text(outcomes_badge_svg(every))
             svg.with_name(f"{split_key(key)[1]}-card.svg").write_text(card_badge_svg(every))
         (output / "api" / page_of(key).rstrip("/")).parent.mkdir(parents=True, exist_ok=True)
-        (output / "api" / f'{page_of(key).rstrip("/")}.json').write_text(api)
+        (output / "api" / f'{page_of(key).rstrip("/")}.json').write_text(
+            json.dumps({**json.loads(api), **dataset_api_more(data, key)}, indent=1) + "\n")
         # The DANDI pages and API files were at dandisets/<id>/ before; links to them are kept working.
         if split_key(key)[0] == "dandi":
             old = output / "dandisets" / split_key(key)[1]
@@ -5512,6 +5522,15 @@ def build(data: dict, output: Path) -> None:
             "badges": {"reproduced": badge["svg"] if badge else None,
                        "outcomes": every["svg_outcomes"] if every else None,
                        "card": every["svg_card"] if every else None},
+            # The paper's claims as read from it, and how each attempt on it judged them, current or replaced.
+            "claims": data.get("paper_claims", {}).get(p["key"], []),
+            "results": [{"attempt": a["id"], "date": a["date"], "tier": a["tier"],
+                         "current": a["id"] in {x["id"] for x in p["attempts"]},
+                         "deprecated": a.get("deprecated"), "outcome_counts": outcome_counts(a, "paper"),
+                         "outcomes": [{k: o.get(k) for k in ("claim", "outcome", "blocked_by", "data", "kind")}
+                                      for o in a["outcomes"]],
+                         "url": SITE_URL + attempt_path(data, a), "api": SITE_URL + f'api/attempts/{a["id"]}.json'}
+                        for a in paper_attempts(data, p)],
         }, indent=1) + "\n")
         # Every attempt on the paper has an address of its own, which stays when a later attempt replaces it. The
         # paper's one current attempt is read on the paper's page, and its address leads there.
@@ -5559,13 +5578,142 @@ def build(data: dict, output: Path) -> None:
         page = output / page_of(key)
         page.mkdir(parents=True, exist_ok=True)
         (page / "index.html").write_text(page_dataset(data, key))
+        # Its JSON file has the same fields as an attempted dataset's, with no attempts yet.
+        (output / "api" / page_of(key).rstrip("/")).parent.mkdir(parents=True, exist_ok=True)
+        (output / "api" / f'{page_of(key).rstrip("/")}.json').write_text(json.dumps({
+            "dataset": {"archive": split_key(key)[0], "id": split_key(key)[1], "label": dataset_label(key)},
+            "page": page_of(key), "generated": data["records_updated"],
+            "caution": CAUTION + " It may be a failure of the attempt.",
+            "outcome_counts": None, "outcome_counts_with_outside_data": None, "outcome_counts_elsewhere": None,
+            "outcome_counts_links": None, "attempts": [], "entries": entries_for(data, key), "badge": None,
+            "badges": {"reproduced": None, "outcomes": None, "card": None},
+            **dataset_api_more(data, key)}, indent=1) + "\n")
     renamed_redirects(data, output)
     (output / "dandisets" / "index.html").write_text(redirect_page("datasets/", "../"))
     (output / "data" / "dandisets.json").write_text((output / "data" / "datasets.json").read_text())
-    (output / "registry.json").write_text(json.dumps(data, indent=1) + "\n")
+    write_api(data, output)
     (output / "sitemap.xml").write_text(sitemap(data))
     (output / "robots.txt").write_text(robots(data))
     (output / "404.html").write_text(page_not_found(data))
+
+
+# The addresses of the per-record JSON files, which the index and the old registry.json name.
+API_FILES = {
+    "index": "api/index.json",
+    "dataset": "api/datasets/<archive>/<id>.json",
+    "paper": "api/papers/<key>.json",
+    "attempt": "api/attempts/<id>.json",
+    "author": "api/authors/<ORCID iD>.json",
+}
+# The fields of an attempt's row that are about one of its datasets: an attempt on several datasets is a row for
+# each in data["attempts"], and its JSON file has these once for each dataset, under `by_dataset`.
+ATTEMPT_PER_DATASET = ("key", "label", "dataset", "dataset_version", "findings")
+
+
+def dataset_api_more(data: dict, key: str) -> dict:
+    """What a dataset's file under api/datasets/ has besides the fields of api/dandiset/<id>.json, which stay as they
+    were for the sites that read them: the dataset's name and status, its papers, its contributors and the claims
+    read from its papers."""
+    target = next((t for t in data["targets"] if t["key"] == key), {})
+    return {
+        "name": target.get("name") or dataset_label(key), "status": target.get("status"),
+        "url": SITE_URL + page_of(key),
+        "papers": [{"key": p["key"], "doi": p["doi"], "byline": p["byline"], "title": p["title"],
+                    "url": SITE_URL + f'papers/{p["key"]}/', "api": SITE_URL + f'api/papers/{p["key"]}.json'}
+                   for p in papers_of(data) if key in p["datasets"]],
+        "contributors": contributors_of(data, key),
+        "claims": data.get("claim_files", {}).get(key, []),
+    }
+
+
+def attempt_transcripts(data: dict, attempt: dict, current: bool) -> list[str]:
+    """The addresses of an attempt's transcripts in the registry's repository, found as its page finds them: under
+    the first of its datasets that has them, and under attempt-NN/ once a later attempt has replaced it."""
+    if data["demo"]:
+        return []
+    aside = "" if current else f'/attempt-{attempt["id"].rsplit("-", 1)[1]}'
+    keys = [r["key"] for r in attempt_sets(data, attempt)]
+    folder = next((k + aside for k in keys if data.get("transcripts", {}).get(k + aside)), None)
+    if not folder:
+        return []
+    where = (data.get("transcript_dirs") or {}).get(folder, dir_of(attempt["key"]))
+    return [f"{REPO_URL}/blob/main/transcripts/{where}/{name}" for name in data["transcripts"][folder]]
+
+
+def write_api(data: dict, output: Path) -> None:
+    """The registry's data as small JSON files: one for each attempt (api/attempts/), and an index of every dataset,
+    paper, attempt and author with the address of its page and of its file. registry.json, which once held the
+    whole of the builder's data in one file, now says where the data are.
+
+    The files for datasets, papers and authors are written with their pages (build). The builder's own bookkeeping,
+    such as the pipeline's inputs, the runners' queue and the transcripts' folders, is published in none of them."""
+    r = rows_cache(data)
+    caution = CAUTION + " It may be a failure of the attempt."
+    current_ids = {a["id"] for atts in current_attempts(data).values() for a in atts}
+    (output / "api" / "attempts").mkdir(parents=True, exist_ok=True)
+    attempts, seen = [], set()
+    for a in sorted(data["attempts"], key=lambda a: (a["date"], a["id"])):
+        if a["id"] in seen:
+            continue
+        seen.add(a["id"])
+        q, path = paper_of(data, a), attempt_path(data, a)
+        record = {k: v for k, v in a.items() if k not in ATTEMPT_PER_DATASET}
+        api = f'api/attempts/{a["id"]}.json'
+        (output / api).write_text(json.dumps({
+            "id": a["id"], "url": SITE_URL + path, "page": path, "generated": data["records_updated"],
+            "caution": caution, "paper_key": q["key"] if q else None,
+            "paper_url": SITE_URL + f'papers/{q["key"]}/' if q else None,
+            # Whether it is the latest attempt on its paper for its datasets, or a later one replaced it.
+            "current": a["id"] in current_ids,
+            **{k: v for k, v in record.items() if k not in ("id",)},
+            "by_dataset": [{**{k: row.get(k) for k in ATTEMPT_PER_DATASET},
+                            "url": SITE_URL + page_of(row["key"]),
+                            "api": SITE_URL + f'api/{page_of(row["key"]).rstrip("/")}.json'}
+                           for row in attempt_sets(data, a)],
+            "transcripts": attempt_transcripts(data, a, a["id"] in current_ids),
+        }, indent=1) + "\n")
+        attempts.append({
+            "id": a["id"], "paper": q["key"] if q else None, "doi": a["paper"],
+            "datasets": [row["key"] for row in attempt_sets(data, a)], "date": a["date"], "tier": a["tier"],
+            "current": a["id"] in current_ids, "deprecated": bool(a.get("deprecated")),
+            "outcome_counts": outcome_counts(a, "paper"), "url": SITE_URL + path, "api": SITE_URL + api})
+    rows_by = {x["id"]: x for x in r["datasets"]}
+    datasets = []
+    for key in sorted(set(current_attempts(data)) | set(claims_only(data))):
+        row = rows_by.get(key, {})
+        datasets.append({
+            "key": key, "label": dataset_label(key), "name": row.get("name") or dataset_label(key),
+            "status": row.get("status"), "tier": row.get("tier"), "outcome_counts": row.get("counts"),
+            "url": SITE_URL + page_of(key), "api": SITE_URL + f'api/{page_of(key).rstrip("/")}.json'})
+    papers_by = {x["id"]: x for x in r["papers"]}
+    papers = [{"key": p["key"], "doi": p["doi"], "byline": p["byline"], "title": p["title"], "status": p["status"],
+               "tier": papers_by.get(p["key"], {}).get("tier"),
+               "outcome_counts": papers_by.get(p["key"], {}).get("counts"),
+               "url": SITE_URL + f'papers/{p["key"]}/', "api": SITE_URL + f'api/papers/{p["key"]}.json'}
+              for p in papers_of(data)]
+    authors = [{"orcid": orcid, "name": author["name"], "url": SITE_URL + f"authors/{orcid}/",
+                "api": SITE_URL + f"api/authors/{orcid}.json"}
+               for orcid, author in author_index(data).items()]
+    (output / "api" / "index.json").write_text(json.dumps({
+        "about": ("Every dataset, paper, attempt and person in the Encore registry, one row each, with the address "
+                  "of its page and of its JSON file. Each JSON file has the full record."),
+        "generated": data["records_updated"], "caution": caution,
+        "files": {k: SITE_URL + v for k, v in API_FILES.items()},
+        "repository": REPO_URL, "license": f"{REPO_URL}/blob/main/LICENSE-data",
+        "docs": BADGES_DOC_URL,
+        "datasets": datasets, "papers": papers, "attempts": attempts, "authors": authors,
+    }, indent=1) + "\n")
+    (output / "registry.json").write_text(json.dumps({
+        "moved": ("This file no longer holds the registry's data. Each dataset, paper, attempt and person has a JSON "
+                  "file of its own, and the index lists them all with their addresses."),
+        "index": SITE_URL + API_FILES["index"],
+        "files": {k: SITE_URL + v for k, v in API_FILES.items() if k != "index"},
+        "repository": REPO_URL,
+        "bulk": ("For every record at once, clone the git repository. Its records are in the public domain (CC0), "
+                 "as YAML and JSON files."),
+        "license": f"{REPO_URL}/blob/main/LICENSE-data",
+        "docs": BADGES_DOC_URL,
+    }, indent=1) + "\n")
 
 
 def renamed_redirects(data: dict, output: Path) -> None:

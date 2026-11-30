@@ -229,6 +229,86 @@ def test_the_overview_stays_small_at_scale(tmp_path):
         assert (tmp_path / page).stat().st_size < 100_000
         assert "Demo data" in (tmp_path / page).read_text()
     assert broken_links(tmp_path) == []
+    # The index of the JSON files stays small: a short row for each record, not the records.
+    index = tmp_path / "api" / "index.json"
+    assert index.stat().st_size < 2_000_000   # 0.8 MB in November 2026
+    assert len(json.loads(index.read_text())["attempts"]) == len({a["id"] for a in data["attempts"]})
+
+
+# The builder's own bookkeeping, which no published file may hold.
+INTERNAL_KEYS = {"pipeline", "queue", "transcript_dirs", "issues_by_name", "issues", "responses", "noindex",
+                 "analytics", "notebooks_root", "demo"}
+
+
+def json_keys(value) -> set[str]:
+    """Every key of a JSON value, at any depth."""
+    if isinstance(value, dict):
+        return set(value) | {k for v in value.values() for k in json_keys(v)}
+    if isinstance(value, list):
+        return {k for v in value for k in json_keys(v)}
+    return set()
+
+
+def test_each_record_has_a_json_file_and_the_index_lists_them(built):
+    data, out = built
+    index = json.loads((out / "api" / "index.json").read_text())
+    assert index["repository"] == site.REPO_URL and "caution" in index and index["generated"] == data["records_updated"]
+    # Every dataset with a page, every paper, every attempt and every person with a page is in the index.
+    pages = set(site.current_attempts(data)) | set(site.claims_only(data))
+    assert {d["key"] for d in index["datasets"]} == pages
+    assert {p["key"] for p in index["papers"]} == {p["key"] for p in site.papers_of(data)}
+    assert {a["id"] for a in index["attempts"]} == {a["id"] for a in data["attempts"]}
+    assert {a["orcid"] for a in index["authors"]} == set(site.author_index(data))
+    # Each row's page and JSON file exist.
+    for kind in ("datasets", "papers", "attempts", "authors"):
+        for row in index[kind]:
+            for field in ("url", "api"):
+                assert row[field].startswith(site.SITE_URL), (kind, row[field])
+                path = out / row[field].removeprefix(site.SITE_URL)
+                assert (path / "index.html" if row[field].endswith("/") else path).is_file(), (kind, row[field])
+    # An attempt's file has the attempt in full, with what is about each of its datasets.
+    a = data["attempts"][0]
+    record = json.loads((out / "api" / "attempts" / f'{a["id"]}.json').read_text())
+    assert record["id"] == a["id"] and record["outcomes"] and "verifications" in record and "caution" in record
+    assert {d["key"] for d in record["by_dataset"]} == {r["key"] for r in data["attempts"] if r["id"] == a["id"]}
+    assert (out / record["page"] / "index.html").is_file()
+    # A paper's file has its claims and the outcome of each claim in each attempt.
+    q = next(q for q in site.papers_of(data) if q["attempts"])
+    paper = json.loads((out / "api" / "papers" / f'{q["key"]}.json').read_text())
+    assert paper["claims"] == data["paper_claims"].get(q["key"], [])
+    assert paper["results"] and all(r["outcomes"] and (out / r["api"].removeprefix(site.SITE_URL)).is_file()
+                                    for r in paper["results"])
+    # A dataset whose claims are read and not yet attempted has a file too, with no attempts.
+    for key in site.claims_only(data):
+        api = json.loads((out / "api" / f'{site.page_of(key).rstrip("/")}.json').read_text())
+        assert api["attempts"] == [] and api["claims"] and api["url"] == site.SITE_URL + site.page_of(key)
+
+
+def test_a_dandisets_json_file_stays_at_its_old_address_as_it_was(built):
+    # Other sites read api/dandiset/<id>.json: it keeps its fields, and api/datasets/ has those and more.
+    data, out = built
+    key = next(k for k in site.current_attempts(data) if site.split_key(k)[0] == "dandi")
+    old = json.loads((out / "api" / "dandiset" / f"{site.split_key(key)[1]}.json").read_text())
+    new = json.loads((out / "api" / f'{site.page_of(key).rstrip("/")}.json').read_text())
+    assert list(old) == ["dataset", "page", "generated", "caution", "outcome_counts",
+                         "outcome_counts_with_outside_data", "outcome_counts_elsewhere", "outcome_counts_links",
+                         "attempts", "entries", "badge", "badges"]
+    assert {k: new[k] for k in old} == old and {"name", "status", "url", "papers", "claims"} <= set(new)
+
+
+def test_registry_json_says_where_the_data_moved(built):
+    _, out = built
+    moved = json.loads((out / "registry.json").read_text())
+    assert moved["index"] == site.SITE_URL + "api/index.json" and moved["repository"] == site.REPO_URL
+    assert set(moved["files"]) == {"dataset", "paper", "attempt", "author"}
+    assert "attempts" not in moved and (out / "registry.json").stat().st_size < 5_000
+
+
+def test_no_published_json_file_holds_the_builders_bookkeeping(built):
+    _, out = built
+    for path in [out / "registry.json"] + sorted((out / "api").rglob("*.json")):
+        leaked = json_keys(json.loads(path.read_text())) & INTERNAL_KEYS
+        assert not leaked, (path.relative_to(out), leaked)
 
 
 @pytest.mark.parametrize("gb, text", [(38464.5, "38.5 TB"), (1379.1, "1.4 TB"), (352.1, "352 GB"),
@@ -1403,7 +1483,11 @@ def test_the_page_for_archives_has_the_check_in_review_the_registrys_data_and_th
     assert f'href="{site.BADGES_DOC_URL}"' in main and (REPO / "docs" / "badges.md").is_file()
     # The records are open data: the licence the foot of every page states, and the file with them all.
     assert f'<a href="{site.REPO_URL}/blob/main/LICENSE-data">CC0</a>' in main and (REPO / "LICENSE-data").is_file()
-    assert '<a href="../registry.json">One JSON file</a>' in main and (out / "registry.json").is_file()
+    # Each record has a JSON file of its own, which the index lists, and the repository has them all.
+    assert '<a href="../api/index.json">the index</a>' in main and (out / "api" / "index.json").is_file()
+    assert f'<a href="{site.REPO_URL}">registry\'s repository</a>' in main
+    assert f'<a href="{site.BADGES_DOC_URL}#json-files">The' in main and "## JSON files" in (REPO / "docs" / "badges.md").read_text()
+    assert '<a href="../api/index.json">Data as JSON</a>' in page and "registry.json" not in page
     # More runs: the request form, the command and the queue, and an archive's own runs.
     runs = main[main.index('id="runs"'):main.index('id="limits"')]
     for href in (site.RUN_REQUEST_URL, site.QUEUE_DOC_URL, site.RUNNER_URL, f"{site.PROTOCOL_BLOB}/docs/outside-runs.md"):
