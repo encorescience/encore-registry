@@ -13,7 +13,7 @@ and a short and long pair. It holds no gaze samples and no diagnoses.
 | Some ECGs easy, others hard | Blocked: data missing |
 | Median total fixations by category | Partially reproduced |
 | Total fixations differ, Kruskal-Wallis | Not reproduced |
-| Median fixations per lead by category | Partially reproduced |
+| Median fixations per lead by category | Reproduced |
 | Mean lead revisits by category | Partially reproduced |
 | Revisits differ, one-way ANOVA | Partially reproduced |
 | Experts target leads, nurses and technicians scan all leads | Partially reproduced |

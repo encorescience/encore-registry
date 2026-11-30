@@ -20,13 +20,16 @@ Where each parameter comes from:
   general doctors go with the senior students (graduated doctors). The nurse groups `Nurse`,
   `Cathlab Nurse` and `CCU Nurse` are the paper's nurses (Participants: "nurses either serving in
   the catheterization laboratory or the cardiac care unit").
-- Lead cells. The claims file's criteria use the 12 standard-lead AOIs (cells "12" below): the
+- Lead cells. The criteria of fixations-per-lead-by-category and revisitations-by-category name
+  two cell readings, as the reader's answer of 2026-11-30 amended them
+  (questions/sqalli-2022.yaml). Cells "12" below are reading (i), the 12 standard-lead AOIs: the
   short-lead AOIs labelled 1, 2, 3, aVR, aVL, aVF, V1 to V6 ("V1 short" and "V5 short" in the
-  atrial flutter ECG). The variant "grid" uses every lead AOI of the grid (the 12 short leads,
-  the rhythm-strip segments II-1 to II-4, V1-1 to V1-4, V5-1 to V5-4, and the extra leads V3R,
-  V4R, V7, V8 of the hyperkalemia ECG), each AOI a cell, as the dataset's Grid_AOIs.png shows;
-  the paper measures its variables "according to our definition of grid-based areas of interest"
-  (Study Design). The `Information` AOI (the printed recording settings) is not a lead.
+  atrial flutter ECG). Cells "grid" are reading (ii), every lead AOI of the grid (the 12 short
+  leads, the rhythm-strip segments II-1 to II-4, V1-1 to V1-4, V5-1 to V5-4, and the extra leads
+  V3R, V4R, V7, V8 of the hyperkalemia ECG), each AOI a cell, as the dataset's Grid_AOIs.png
+  shows; the paper measures its variables "according to our definition of grid-based areas of
+  interest" (Study Design). The `Information` AOI (the printed recording settings) is not a lead.
+  The other claims on leads (heatmap-strategies) use the 12 standard leads, as their criteria say.
 - Revisits. `Revisit_F_Revisits` is documented (Table_3_Eye_Tracking_Features.pdf) as "the
   number of revisits", but it is never 1: it is 0 for an AOI visited once and at least 2
   otherwise, which fits a count of visits given when there is more than one. The claim's
@@ -145,10 +148,11 @@ def cells(df, mapping, kind="12"):
     return out
 
 
-def per_lead_readings(c, n_cells=120):
-    """Per participant: (a) median over cells, (b) mean over cells, (c) total / n_cells."""
+def per_lead_readings(c):
+    """Per participant: (a) median over cells, (b) mean over cells, (c) total over the number of
+    the participant's lead and ECG cells (120 for the 12 standard leads)."""
     g = c.groupby(["participant", "category"])["fixations"]
-    out = pd.DataFrame({"a_median": g.median(), "b_mean": g.mean(), "c_total_over_120": g.sum() / n_cells})
+    out = pd.DataFrame({"a_median": g.median(), "b_mean": g.mean(), "c_total_over_cells": g.sum() / g.size()})
     return out.reset_index()
 
 
