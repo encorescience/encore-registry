@@ -1,0 +1,437 @@
+schema_version: 3
+id: rocha-2020-01
+datasets:
+- archive: physionet
+  id: maternal-visceral-adipose
+  version: 1.0.0
+  doi: 10.13026/p729-7p53
+  relation: primary
+paper: doi:10.1371/journal.pone.0232155
+date: 2026-11-30
+entry: rocha-2020
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/46479834607
+outcomes:
+- claim: cohort-size
+  outcome: reproduced
+  notebook: reproduce_rocha_2020.ipynb
+  output: claim:cohort-size
+  measured:
+  - 133
+  notes: The table holds 133 women, each with a GDM outcome. The 21 women lost to follow-up are not
+    in the dataset.
+- claim: gdm-incidence
+  outcome: reproduced
+  notebook: reproduce_rocha_2020.ipynb
+  output: claim:gdm-incidence
+  measured:
+  - 18
+  - 13.53
+  notes: 18 of 133 women have GDM, 13.5%.
+- claim: gdm-obese-share
+  outcome: reproduced
+  notebook: reproduce_rocha_2020.ipynb
+  output: claim:gdm-obese-share
+  measured:
+  - 55.56
+  notes: 10 of the 18 women with GDM are obese under both readings of O1, which give the same groups
+    (no BMI in the file lies in [30.0, 30.1)). All 18 have a BMI.
+- claim: table1-bmi-groups
+  outcome: reproduced
+  notebook: reproduce_rocha_2020.ipynb
+  output: claim:table1-bmi-groups
+  measured:
+  - 53
+  - 36
+  - 43
+  notes: 53, 36 and 43 women under both readings of O1, all within tolerance. The obese group is one
+    short of 44 because one woman (id 217) has no BMI in the file; counted obese she makes the
+    paper's 53, 36 and 44.
+  deviations:
+  - Groups are formed from the 132 women with a BMI (O6); the paper grouped all 133.
+- claim: sample-description
+  outcome: reproduced
+  notebook: reproduce_rocha_2020.ipynb
+  output: claim:sample-description
+  measured:
+  - 25.8
+  - 6.37
+  - 2
+  - 15.54
+  notes: Mean age 25.8 years (SD 6.37), median 2 pregnancies over 128 women with a count, mean
+    gestational age at inclusion 15.54 weeks. 58 of 132 women with a recorded ethnicity (43.9%) are
+    non-Caucasian, so most are Caucasian. Read as a decimal number the gestational age gives 15.41
+    weeks, and leaving out id 81 (31+5 weeks) gives 15.41.
+  deviations:
+  - Gestational age is converted as weeks plus days / 7, from the file's 'weeks,days' format
+    (legend.txt, item 8); the paper does not say how it averaged weeks and days.
+- claim: table1-groups-similar
+  outcome: reproduced
+  notebook: reproduce_rocha_2020.ipynb
+  output: claim:table1-groups-similar
+  measured:
+  - 25.47
+  - 24.78
+  - 27.14
+  - 49.06
+  - 47.22
+  - 33.33
+  - 15.98
+  - 14.72
+  - 15.69
+  notes: No test is significant. Age, ANOVA p = 0.230 (Kruskal-Wallis 0.169; Table 1 0.24);
+    non-Caucasian share, Pearson chi-square p = 0.268 (Table 1 0.341); gestational age at
+    inclusion, ANOVA p = 0.300 (Kruskal-Wallis 0.353; Table 1 0.603). Eight of the nine group values
+    are within tolerance; the middle group's mean age is 24.78 years against 27.7 in Table 1
+    (tolerance 2.77), while its SD (6.79) matches the table's 6.9. As a claim of absence the outcome
+    is decided by the tests.
+  deviations:
+  - One-way ANOVA for the rows of means, as the claims file takes it (O4); Kruskal-Wallis gives the
+    same outcome.
+  - The obese group has 43 women (42 with an ethnicity), as one woman has no BMI.
+- claim: table1-past-pregnancies
+  outcome: partially_reproduced
+  notebook: reproduce_rocha_2020.ipynb
+  output: claim:table1-past-pregnancies
+  measured:
+  - 2
+  - 1
+  - 2
+  notes: Medians 2, 1 and 2 over 50, 35 and 42 women with a count, and Kruskal-Wallis p = 0.0050.
+    The pairwise pattern is a, a, b, not the paper's a, b, a. The lowest and middle groups do not
+    differ (Bonferroni-adjusted p = 1.0 by Dunn's test and by Mann-Whitney), and the obese group
+    differs from the lowest (Dunn p = 0.015, Mann-Whitney 0.016) and from the middle (0.014 and
+    0.016). Quartiles are 1 to 2, 1 to 3 and 2 to 4 (Table 1, 1 to 2.25, 1 to 3, 2 to 4). The
+    criterion calls this partially reproduced.
+  deviations:
+  - The post hoc test is not named in the paper; both readings of O4 (Dunn with Bonferroni,
+    pairwise Mann-Whitney with Bonferroni) are run and agree.
+  - Pregnancies count the current one (the minimum is 1), used as given, as the criterion says.
+- claim: fasting-glucose-by-bmi
+  outcome: reproduced
+  notebook: reproduce_rocha_2020.ipynb
+  output: claim:fasting-glucose-by-bmi
+  measured:
+  - 79.8
+  - 84.71
+  - 79.42
+  - 80.39
+  - 84.71
+  notes: Over the 102 women with a glucose and a BMI, the five means are within tolerance and the
+    obese mean is higher by 4.91 mg/dL, Student's t p = 0.0154. Under reading (a) of O4 the ANOVA
+    gives p = 0.0492 and Tukey HSD separates the lowest and highest groups (p = 0.0455) with the
+    middle group differing from neither (0.90, 0.18), the letters a, ab, b. Under reading (b) the
+    Kruskal-Wallis test gives p = 0.0561 and Bonferroni t-tests p = 0.0655 for lowest against
+    highest, so that reading would give partially reproduced. The criterion asks for one reading.
+  deviations:
+  - The paper names no test across the three groups and no post hoc test (O4). The claim holds under
+    reading (a), ANOVA with Tukey HSD, and not under reading (b), by narrow margins on both sides of
+    0.05; the question is put to the paper's authors (finding 6).
+  - 30 women have no first fasting glucose and are left out (O6).
+- claim: c-section-by-bmi
+  outcome: partially_reproduced
+  notebook: reproduce_rocha_2020.ipynb
+  output: claim:c-section-by-bmi
+  measured:
+  - 19.1
+  - 16.98
+  - 22.22
+  - 34.88
+  notes: C-sections are 17.0%, 22.2% and 34.9% across the groups (9 of 53, 8 of 36, 15 of 43) and
+    19.1% in non-obese women. Pearson chi-square non-obese against obese p = 0.0474, significant;
+    across the three groups p = 0.1193, not significant (Table 1, p < 0.05). The lowest group's
+    17.0% is outside the tolerance of 15.1% (1.51 points); Table 1 has 8 C-sections there, the file
+    9. The criterion gives no outcome for one test significant with one percentage missing; the
+    effect is present and holds in part, so partially reproduced.
+- claim: birth-weight-by-bmi
+  outcome: reproduced
+  notebook: reproduce_rocha_2020.ipynb
+  output: claim:birth-weight-by-bmi
+  measured:
+  - 3179.8
+  - 3354.3
+  - 3273.7
+  notes: One-way ANOVA p = 0.253 (Table 1 0.247; Kruskal-Wallis 0.136). Group means within 2 g of
+    Table 1; the largest gap between groups is 174 g.
+  deviations:
+  - One-way ANOVA as the claims file takes it (O4); Kruskal-Wallis gives the same outcome.
+- claim: gdm-by-bmi
+  outcome: reproduced
+  notebook: reproduce_rocha_2020.ipynb
+  output: claim:gdm-by-bmi
+  measured:
+  - 7.55
+  - 11.11
+  - 23.26
+  notes: Pearson chi-square p = 0.073 (Table 1 0.08), not significant. 4 of 53, 4 of 36 and 10 of
+    43; with id 217 (no GDM) counted obese, 10 of 44 (22.7%, the paper's) and p = 0.083.
+- claim: vat-by-bmi-group
+  outcome: partially_reproduced
+  notebook: reproduce_rocha_2020.ipynb
+  output: claim:vat-by-bmi-group
+  measured:
+  - 37.38
+  - 43.42
+  - 53.64
+  - 28.25
+  - 36.8
+  - 47.85
+  - 34.05
+  - 42.2
+  - 52.7
+  - 41.2
+  - 50.8
+  - 63.0
+  notes: Means and the nine percentiles (SPSS definition) are within tolerance, and the overall test
+    gives ANOVA p = 7.1e-08 (Kruskal-Wallis 1.6e-06). The obese group differs from the lowest
+    (Tukey p < 0.0001) and the middle (0.0019), but the lowest and middle groups do not differ at
+    p < 0.05 under either reading of O4 (Tukey 0.083, Bonferroni t-tests 0.070; Dunn 0.141 as a
+    further variant). The criterion calls this partially reproduced.
+  deviations:
+  - The paper names neither the overall nor the post hoc test; both readings of O4 are run and
+    agree on the outcome.
+- claim: vat-obese-nonobese
+  outcome: reproduced
+  notebook: reproduce_rocha_2020.ipynb
+  output: claim:vat-obese-nonobese
+  measured:
+  - 39.82
+  - 53.64
+  notes: 89 non-obese and 43 obese women; Student's t p = 9.4e-08 (Welch 1.0e-06, Mann-Whitney
+    1.9e-06).
+- claim: vat-gdm
+  outcome: partially_reproduced
+  notebook: reproduce_rocha_2020.ipynb
+  output: claim:vat-gdm
+  measured:
+  - 55.37
+  - 11.38
+  - 42.49
+  - 14.32
+  notes: Means 55.37 and 42.49 mm and the GDM group's SD 11.38 mm match; Student's t p = 3.95e-04
+    (Welch 2.1e-04, Mann-Whitney 2.5e-04). The SD in the 115 women without GDM is 14.32 mm, against
+    11.4 in the paper (tolerance 1.14). The paper prints 11.4 for both groups. The criterion names
+    no partial outcome; the difference and its significance hold and one of four values does not,
+    so partially reproduced.
+- claim: roc-optimum-45
+  outcome: reproduced
+  notebook: reproduce_rocha_2020.ipynb
+  output: claim:roc-optimum-45
+  measured: 44.7
+  notes: Both readings of O5 (largest Youden index, closest to (0, 1)) give the cut-off 44.7 mm, the
+    midpoint of 44.3 and 45.1 mm, with sensitivity 88.9% and specificity 62.6% (Youden 0.515); it
+    splits the women exactly as 45 mm does. The next best cut-off is 44.15 (Youden 0.506), and at
+    47 mm the index is 0.439. AUC 0.769.
+- claim: total-45-or
+  outcome: reproduced
+  notebook: reproduce_rocha_2020.ipynb
+  output: claim:total-45-or
+  measured:
+  - 13.4
+  - 9.38
+  notes: The 2 by 2 counts are the paper's (16 of 59 VAT-positive and 2 of 74 VAT-negative with GDM).
+    Crude OR 13.40 (2.94 to 61.11), as printed. Adjusted for age and BMI, 9.38 (1.98 to 44.44) with
+    BMI continuous (O3 a), 9.80 (2.06 to 46.61) with obesity (O3 b) and 9.64 (2.01 to 46.12) with the
+    three groups (O3 c); all inside the paper's interval and all excluding 1. Measured gives
+    reading (a). The readings of O2 give the same split.
+  deviations:
+  - The adjusted models use the 132 women with a BMI; the paper used 133. With id 217 counted obese,
+    reading (b) gives 9.99 (2.10 to 47.45) over 133.
+- claim: threshold-45-better-than-47
+  outcome: reproduced
+  notebook: reproduce_rocha_2020.ipynb
+  output: claim:threshold-45-better-than-47
+  measured:
+  - 6.82
+  - 4.39
+  notes: At 47 mm, crude OR 6.82 (2.10 to 22.12) and adjusted 4.39 (1.27 to 15.10), 4.70 and 4.61
+    under readings (a), (b) and (c) of O3, all inside the paper's intervals. 45 mm is better under
+    both readings of "better", with larger crude and adjusted ORs (13.40 against 6.82; 9.38 against
+    4.39) and higher sensitivity (88.9 against 77.8%) and NPV (97.3 against 95.0%). Accuracy is
+    higher at 47 mm (67.7 against 66.2%), as in the paper.
+- claim: accuracy-45
+  outcome: reproduced
+  notebook: reproduce_rocha_2020.ipynb
+  output: claim:accuracy-45
+  measured:
+  - 66.17
+  - 71.91
+  notes: 66.2% over 133 women and 71.9% over 89 non-obese women, under every reading of O1 and O2.
+- claim: table2-total-performance
+  outcome: reproduced
+  notebook: reproduce_rocha_2020.ipynb
+  output: claim:table2-total-performance
+  measured:
+  - 88.89
+  - 62.61
+  - 27.12
+  - 97.3
+  - 77.78
+  - 66.09
+  - 26.42
+  - 95.0
+  - 67.67
+  notes: All nine values within tolerance. The 45 mm row is the paper's to the decimal. At 47 mm
+    (14 TP, 39 FP, 4 FN, 76 TN) PPV is 26.4% and NPV 95.0%, the values the claims file derives from
+    whole counts, against 26.9 and 94.0 printed.
+- claim: nonobese-45-or
+  outcome: reproduced
+  notebook: reproduce_rocha_2020.ipynb
+  output: claim:nonobese-45-or
+  measured:
+  - 16.63
+  - 14.38
+  notes: 89 non-obese women, 7 of 31 VAT-positive and 1 of 58 VAT-negative with GDM (the paper's
+    counts). Crude OR 16.63 (1.94 to 142.56) and age-adjusted 14.38 (1.65 to 125.68), the paper's
+    values; both intervals exclude 1. Same under every reading of O1 and O2.
+- claim: nonobese-47-or
+  outcome: reproduced
+  notebook: reproduce_rocha_2020.ipynb
+  output: claim:nonobese-47-or
+  measured:
+  - 4.76
+  - 3.89
+  notes: Crude OR 4.76 (1.05 to 21.67), excluding 1; age-adjusted 3.89 (0.82 to 18.53), including 1.
+    Both inside the paper's intervals. Counts 5 TP, 21 FP, 3 FN, 60 TN.
+- claim: table2-nonobese-performance
+  outcome: reproduced
+  notebook: reproduce_rocha_2020.ipynb
+  output: claim:table2-nonobese-performance
+  measured:
+  - 87.5
+  - 70.37
+  - 22.58
+  - 98.28
+  - 62.5
+  - 74.07
+  - 19.23
+  - 95.24
+  - 73.03
+  notes: All nine values within tolerance. At 47 mm specificity is 74.1%, PPV 19.2% and accuracy
+    73.0% (60 of 81 true negatives), against 75.0, 20.0 and 73.9 printed.
+- claim: obese-not-significant
+  outcome: reproduced
+  notebook: reproduce_rocha_2020.ipynb
+  output: claim:obese-not-significant
+  measured:
+  - 7.5
+  - 6.52
+  - 6.63
+  - 5.7
+  notes: In the 43 obese women no interval excludes 1. 47 mm, crude 7.50 (0.85 to 66.13), age-adjusted
+    6.52 (0.71 to 59.46); 45 mm, crude 6.63 (0.75 to 58.56), age-adjusted 5.70 (0.62 to 52.13). The
+    other readings of O1 and O2 give the same. With id 217 counted obese (44 women) the 45 mm ORs are
+    7.11 (0.81 to 62.48) and 6.06 (0.66 to 55.33), the paper's, and the 47 mm ORs 8.00 and 6.90.
+  deviations:
+  - 43 obese women, where the paper has 44, as one woman has no BMI in the file.
+- claim: table2-obese-performance
+  outcome: reproduced
+  notebook: reproduce_rocha_2020.ipynb
+  output: claim:table2-obese-performance
+  measured:
+  - 90.0
+  - 42.42
+  - 32.14
+  - 93.33
+  - 53.49
+  - 90.0
+  - 45.45
+  - 33.33
+  - 93.75
+  - 55.81
+  notes: All ten values within tolerance over 43 obese women. With id 217 counted obese the 45 mm row
+    is the paper's to the decimal (44.1, 93.8, 54.5); the 47 mm row then gives specificity 47.1%,
+    NPV 94.1% and accuracy 56.8%, against 43.8, 93.3 and 54.8 printed.
+  deviations:
+  - 43 obese women, where the paper has 44.
+- claim: bmi-or
+  outcome: reproduced
+  notebook: reproduce_rocha_2020.ipynb
+  output: claim:bmi-or
+  measured:
+  - 3.07
+  - 2.74
+  - 55.56
+  - 71.05
+  - 23.26
+  - 91.01
+  - 68.94
+  notes: Over 132 women with a BMI, crude OR 3.07 (1.11 to 8.46), excluding 1, and age-adjusted 2.74
+    (0.97 to 7.72), including 1; the five percentages within tolerance. With id 217 counted obese,
+    2.98 (1.08 to 8.20) and 2.68 (0.95 to 7.53), and specificity 70.4%, PPV 22.7%, NPV 91.0% and
+    accuracy 68.4%, the paper's values.
+  deviations:
+  - 132 women, where the paper has 133.
+- claim: vat-vs-bmi
+  outcome: partially_reproduced
+  notebook: reproduce_rocha_2020.ipynb
+  output: claim:vat-vs-bmi
+  measured:
+  - 88.89
+  - 55.56
+  notes: Sensitivity 88.9% for VAT at 45 mm against 55.6% for obesity; PPV 27.1 against 23.3% and
+    NPV 97.3 against 91.0%, higher for VAT. Specificity differs by 8.4 points (62.6 against 71.1),
+    within the criterion's 8.6, but accuracy by 2.8 points (66.2 against 68.9), above its 2.4. With
+    id 217 counted obese the accuracy of obesity is 68.4% (bmi-or) and the gap 2.2 points. The
+    criterion names no partial outcome; four of its five conditions hold, so partially reproduced.
+  deviations:
+  - Obesity's performance is over the 132 women with a BMI, VAT's over 133.
+findings:
+- kind: data_missing
+  statement: One woman (id 217) has no pre-gravid BMI in visceral_fat.csv, though the paper's BMI
+    groups cover all 133 women. The obese group holds 43 women where Table 1 has 44, and analyses
+    that use BMI run on 132. Counted obese, she makes the paper's group sizes and the paper's obese
+    rows of Table 2 and BMI row to the decimal, so the paper had her BMI and it is above 30.
+  severity: minor
+  notebook: reproduce_rocha_2020.ipynb
+  output: finding-bmi-missing
+- kind: other
+  about: data
+  statement: One woman (id 253) is recorded with previous diabetes mellitus (1 = yes), though
+    preexisting type 1 or 2 diabetes is an exclusion criterion of the study (Methods 2.1). She is
+    also counted with GDM. Either the code or her inclusion is wrong, and the file does not say
+    which.
+  severity: minor
+  notebook: reproduce_rocha_2020.ipynb
+  output: finding-previous-dm
+- kind: other
+  about: data
+  statement: One woman (id 81) has a gestational age at inclusion of 31+5 weeks, past the study's
+    inclusion limit of 20 weeks (Methods 2.1); it is likely an entry error. Another (id 258) is at
+    20+1.
+  severity: minor
+  notebook: reproduce_rocha_2020.ipynb
+  output: finding-ga-inclusion
+- kind: other
+  about: data
+  statement: Three values of the paper differ from the file where the rest of Tables 1 and 2 agree.
+    The middle BMI group's mean age is 24.8 years in the file and 27.7 in Table 1 (its SD matches);
+    the lowest BMI group has 9 C-sections of 53 in the file and 8 in Table 1; the SD of VAT in women
+    without GDM is 14.3 mm in the file and 11.4 in the Results, which print 11.4 for both groups.
+  severity: minor
+  notebook: reproduce_rocha_2020.ipynb
+  output: finding-table-differences
+- kind: paper_inconsistency
+  statement: Table 2's 47 mm rows do not fit whole counts of the paper's own groups (total PPV 26.9
+    and NPV 94.0 against 26.4 and 95.0 from 14 of 18 and 76 of 115; non-obese specificity 75.0% is not
+    a whole count of 81; obese accuracy 54.8% is not a whole count of 44), while every 45 mm row
+    does. The file gives the whole-count values at 47 mm in every group.
+- kind: methods_unavailable
+  statement: Question for the authors. Which test compared the three BMI groups in Table 1 for the
+    rows given as mean and SD (age, gestational age, fasting glucose, VAT, birth weight), and which
+    post hoc test gave the letters a, b, c? The Methods name Student's t, Mann-Whitney and Pearson's
+    chi-square for two groups, and Kruskal-Wallis only for past pregnancies. On these data the
+    fasting glucose difference across groups holds by one-way ANOVA with Tukey HSD (p = 0.049,
+    lowest against highest 0.046) and not by Kruskal-Wallis (p = 0.056) or Bonferroni t-tests
+    (0.066), and no tested post hoc test separates the lowest and middle VAT groups (p 0.070 to
+    0.141), where Table 1 gives them different letters. This attempt took the outcome under any
+    reading the claims file lists.
