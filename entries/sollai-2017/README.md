@@ -8,7 +8,7 @@ control recordings the paper used are not in it.
 
 | Claim | Outcome |
 |---|---|
-| 13 non-tasters, 15 medium tasters, 15 super-tasters | Partially reproduced |
+| 13 non-tasters, 15 medium tasters, 15 super-tasters | Blocked: the dataset is a class-balanced subset of 39 |
 | PROP evokes negative monophasic potentials | Reproduced |
 | Amplitude ranges from 5.8 mV (non-taster) to 138.3 mV (super-taster) | Not reproduced |
 | Maximum derivative of 130, 56 and 21 mV/s in representative subjects | Not reproduced |
@@ -16,7 +16,8 @@ control recordings the paper used are not in it.
 | Maximum derivative differs with taster status | Not reproduced |
 | Amplitude time courses of the taster groups are parallel | Not reproduced |
 | Rate time course depends on taster status | Partially reproduced |
-| Claims on genotype, papillae, bitterness ratings and controls (20 claims) | Blocked: data missing |
+| Rate at 2.5 s about twice as high in super-tasters as in non-tasters (and PAV/PAV against AVI/AVI) | Partially reproduced (genotype half not testable) |
+| Claims on genotype, papillae, bitterness ratings and controls (19 claims) | Blocked: data missing |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.

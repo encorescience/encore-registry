@@ -22,21 +22,14 @@ provenance:
     url: https://github.com/encorescience/encore-registry/actions/runs/46498477813
 outcomes:
 - claim: subject-groups
-  outcome: partially_reproduced
-  notebook: reproduce_sollai_2017.ipynb
-  output: claim:subject-groups
-  measured:
-  - 12
-  - 13
-  - 12
-  notes: The headers give 12 NT, 13 MT and 12 ST records, and 2 records (d8, d9) labelled T, 39 in
-    all against the paper's 43. The NT count is within tolerance of 13; the MT (13) and ST (12)
-    counts are not within 1.5 of 15, and no assignment of the two T records brings both within it
-    (both T as ST gives 12, 13, 14; both as MT gives 12, 15, 12). The exclusion of 2 of 45
-    recruited subjects cannot be checked, as the dataset holds only analysed subjects.
-  deviations:
-  - The dataset holds 39 subjects where the paper analysed 43; its project page describes it as
-    the recordings used in a later classifier study, three classes of 13.
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dataset is not the paper's set of 43 classified subjects. Its project page describes
+    its 39 subjects as "equally divided into the three PROP taster status classes" and as the
+    recordings used in a later classifier study, so it is a subset chosen to balance the classes,
+    and its counts cannot test 13, 15 and 15. For the record, the headers give 12 NT, 13 MT and 12
+    ST records and 2 (d8, d9) labelled T. The 2 subjects excluded of 45 recruited are not in it
+    either. Changed from partially_reproduced after verification round 1.
 - claim: genotype-counts
   outcome: blocked
   blocked_by: data_missing
@@ -107,7 +100,9 @@ outcomes:
     mV in a super-taster under (O2a, O3b). The largest super-taster amplitude is 138.2 to 143.1 mV
     under every reading, within tolerance of 138.3 mV. The PAV/PAV part cannot be checked, as the
     dataset holds no genotypes. The dataset holds 39 of the paper's 43 subjects, so the paper's
-    smallest value may belong to a subject that is not in it.
+    smallest value may belong to a subject that is not in it. Neither T record (d8, d9) is the
+    smallest or largest amplitude under any reading (d8 43.0 to 91.3 mV, d9 35.9 to 52.2 mV), so
+    assigning them to groups cannot change the result.
   deviations:
   - 39 of the paper's 43 subjects; the two T records are included, as the claim uses every subject.
   - Amplitude windows are shortened to the record (to about 20 s after application for O3c).
@@ -124,7 +119,11 @@ outcomes:
     two non-tasters (19.6, 22.3) are within tolerance, but no super-taster reaches 130 +/- 13
     (range 12.2 to 107.5). Under (O2a) two non-tasters are within tolerance, no medium taster
     (largest 41.9) and no super-taster (largest 111.0). The maximum derivative falls at the start
-    of the fit in 38 of 39 records, so it depends on where the fit starts.
+    of the fit in 38 of 39 records, so it depends on where the fit starts. The fit flattens the
+    initial fall, its maximum derivative being a median 0.70 to 0.72 of the signal's own peak
+    descent rate over 50 ms; without the fit, super-taster d33 has a peak descent rate of 136.4
+    mV/s, within 130 +/- 13. The criterion names the fit's derivative, so the outcome stands, but
+    the failure may come from the fit and where it starts.
   deviations:
   - The fit starts at 6 s (O2a) or at the detected onset (O2b, O2c); the paper's "beginning of
     depolarization" is not marked in the files and the paper gives no rule for it.
@@ -163,7 +162,10 @@ outcomes:
     tolerance, with the same significant order, F = 8.63 under (O3b) with NT against MT P = 0.14,
     and F = 10.28 under (O3c). The outcome rests on reading (O2b). Other onset rules give F = 11.60
     and 11.61. With the two T records assigned to groups, F = 8.13 to 12.89, all with P <= 0.0013.
-    The question of how time zero was set is recorded as a finding for the paper's authors.
+    The question of how time zero was set is recorded as a finding for the paper's authors. In 38
+    of 39 records the deflection starts before 6 s, so (O2a) places time zero after the fall has
+    begun and its values are the biased ones. The Newman-Keuls P values apply the step-down rule;
+    NT against ST is significant (P <= 0.0007) under every reading, so the rule changes none.
   deviations:
   - 37 subjects (12 NT, 13 MT, 12 ST) against the paper's 43; d8 and d9, labelled T, are left out.
   - Assumed reading (O2b), time zero at the detected onset of the deflection, as the application
@@ -188,7 +190,10 @@ outcomes:
     reading, F = 2.21 (P = 0.13) and F = 1.39 (P = 0.26), against 7.63; Duncan's test of NT against
     ST gives P = 0.056 and 0.15. Other onset rules give F = 1.99 and 2.66 (P = 0.15 and 0.085,
     Duncan P = 0.068 and 0.035); assigning the T records gives F = 1.48 to 2.83; the log of the
-    maximum derivative gives F = 3.32 (P = 0.048). Every variant is below the tolerance.
+    maximum derivative gives F = 3.32 (P = 0.048). A measure that uses no fit, the signal's peak
+    descent rate over 50 ms, gives F = 2.85 (window from 6 s), 2.47 (from the onset) and 2.47 (from
+    3 s to the end of the record), P = 0.07 to 0.10. Every variant is below the tolerance, so the
+    failure does not come from the fit alone.
   deviations:
   - 37 subjects against 43; d8 and d9 left out.
   - The fit starts at 6 s (O2a) or at the detected onset (O2b); the onset rule is chosen here.
@@ -205,7 +210,9 @@ outcomes:
     0.007 to 0.009, where the paper reports F = 1.84, P = 0.161. The group means are ordered NT <
     MT < ST at every time point (group effect F = 7.76 to 10.69), so the shift the statement names
     holds, but from 2.5 to 15 s the mean amplitude grows by 23.9 mV in NT, 32.8 mV in MT and 42.3
-    mV in ST (O2b, O3a).
+    mV in ST (O2b, O3a). With the T records assigned to groups in any of five ways, the interaction
+    stays significant under all 24 combinations with the four readings (GG P = 0.004 to 0.040; with
+    d8 NT and d9 ST, 0.010 to 0.015).
   deviations:
   - 37 subjects against 43; d8 and d9 left out.
   - Under (O2a) the 15 s point is 21 s into a 26 s record; under (O2b) it is at most 21.2 s.
@@ -222,10 +229,15 @@ outcomes:
   notes: Measured value under (O2b, O3a, O4a). The interaction is significant under all 30 readings
     of (O2), (O3), (O4) and the post hoc ordering (Greenhouse-Geisser P = 0.0024 to 0.027), but F
     is 3.93 to 6.22, below the tolerance of 7.4814 +/- 0.748, so the effect is weaker. The post hoc
-    pattern holds under 16 of 30 readings; under (O2b, O3a, O4a) with all cell means ordered
-    together, ST and MT fall significantly from 2.5 to 5 and from 5 to 10 s (P <= 0.0008), NT falls
-    from 2.5 to 5 s (P = 0.0064) and not later (P = 0.15 and 0.36), and ST is above NT at 2.5 s (P
-    < 0.0001) and above MT (P = 0.004). The outcome is the same under every reading.
+    pattern holds under 18 of 30 rows (9 with all cell means ordered together, 9 with the means of
+    one group or one time ordered and the step-down rule applied); under (O2b, O3a, O4a) with all
+    cell means ordered together, ST and MT fall significantly from 2.5 to 5 and from 5 to 10 s (P <=
+    0.0008), NT falls from 2.5 to 5 s (P = 0.0064) and not later (P = 0.15 and 0.36), and ST is
+    above NT at 2.5 s (P < 0.0001) and above MT (P = 0.004). The rate at 2.5 s under (O4b) now
+    starts from the amplitude at time zero, which lowers the (O2a, O4b) F from 6.15 to 3.97. With
+    the T records assigned to groups (O2b, O3a), F is 3.10 to 6.04; with d8 NT and d9 ST the
+    interaction is at GG P = 0.055 under (O4a) and 0.024 to 0.042 under (O4b) and (O4c). The
+    outcome is the same under every reading.
   deviations:
   - 37 subjects against 43; d8 and d9 left out.
   - The rate at each time point is computed under the three readings of (O4), as the paper says
@@ -233,18 +245,28 @@ outcomes:
   - Newman-Keuls tests on the cells of the repeated measures design are run with the number of
     means spanned counted among all 12 cell means and among the means of one group or one time,
     with the time-by-subject error within a group and a pooled error between groups; the paper
-    does not say how STATISTICA was set.
+    does not say how STATISTICA was set. The step-down stopping rule is applied when the means of
+    one group or one time are ordered; with all 12 cells ordered it is not, as the pairs that
+    enclose a comparison then include cells that differ in both group and time, which have no error
+    term in this scheme.
 - claim: fig6b-rate-time-genotype
   outcome: blocked
   blocked_by: data_missing
   notes: No genotypes in the dataset.
 - claim: rate-2p5s-twice
-  outcome: blocked
-  blocked_by: data_missing
-  notes: Its PAV/PAV against AVI/AVI ratio needs genotypes, which are not in the dataset, and it
-    depends on fig6b-rate-time-genotype. The taster half can be computed; the notebook's
-    fig6b-rate-time-taster section prints a mean ST to NT rate ratio at 2.5 s of 2.04 under (O2b,
-    O3a, O4a), 2.04 under (O4b) and (O4c), and 2.08 under (O2a, O4a).
+  outcome: partially_reproduced
+  notebook: reproduce_sollai_2017.ipynb
+  output: claim:rate-2p5s-twice
+  measured: 2.042
+  notes: The measured value is the first ratio, super-tasters to non-tasters, under (O2b, O3a,
+    O4a). It is within 2.0 +/- 0.2 under all 15 readings of (O2), (O3) and (O4) with the T records
+    left out (1.98 to 2.09), and under 41 of 45 rows with them assigned (1.78 to 2.13; the four
+    outside are d8 NT and d9 ST under O2b with O4a or O4b, 1.78). The second ratio, PAV/PAV to
+    AVI/AVI, cannot be computed, as the dataset holds no genotypes, so the claim holds in the part
+    that can be tested. Changed from blocked after verification round 1.
+  deviations:
+  - 37 subjects against 43; d8 and d9 left out, with variants that assign them.
+  - The PAV/PAV to AVI/AVI half is not tested (no genotypes in the dataset).
 - claim: no-two-pav-advantage-early
   outcome: blocked
   blocked_by: data_missing
@@ -257,8 +279,8 @@ findings:
   output: finding-missing-variables
   statement: The dataset holds one ETG recording and the taster category of 39 subjects. It holds
     none of the TAS2R38 genotypes, fungiform papilla densities, bitterness ratings or control
-    recordings that the paper analysed for its 43 subjects, so 20 of the paper's 28 claims cannot
-    be tested on it. The project page describes it as the recordings of a later classifier study.
+    recordings that the paper analysed for its 43 subjects, so 19 of the paper's 28 claims, and
+    the genotype half of another, cannot be tested on it. The project page describes it as the recordings of a later classifier study.
 - kind: metadata_insufficient
   about: data
   severity: major
@@ -266,7 +288,7 @@ findings:
   output: finding-stimulus-time
   statement: The time of PROP application is not marked in the files, and the project page gives it
     as about 6 s into each record. The deflection starts between 3.5 and 6.2 s (median 5.4 s), and
-    in 5 records more than 1 s before 6 s (d34 at 3.5 s), so the nominal time does not hold for
+    before 6 s in 38 of 39 records and more than 1 s before it in 5 (d34 at 3.5 s), so the nominal time does not hold for
     every record. Measures taken at fixed times from application depend on how time zero is set.
 - kind: metadata_insufficient
   about: data
@@ -311,7 +333,7 @@ findings:
   statement: Question for the authors. How was the depolarization rate at 2.5, 5, 10 and 15 s
     "calculated" from the values at those times? Amplitude over elapsed time, the change since the
     previous time point over the interval, and the derivative of the fit give different values
-    (mean ST rate at 2.5 s of 25.3, 25.3 and 11.6 mV/s) and different post hoc patterns in
+    (mean ST rate at 2.5 s of 25.3, 24.7 and 11.6 mV/s) and different post hoc patterns in
     fig6b-rate-time-taster.
 - kind: methods_unavailable
   about: paper
@@ -320,3 +342,212 @@ findings:
     between groups, and whether the means spanned are counted among all cells)? In
     fig6b-rate-time-taster the post hoc pattern holds under one ordering and not the other in
     several readings.
+verifications:
+- date: '2026-11-30'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The first executed notebook with the conclusion cells and the summary removed, the helper
+    module and the claims file, with the paper's full text. The verifier checked the PhysioNet file
+    list for the blocked claims and tested fit_exp2, detect_onset, rm_anova and the post hoc helpers
+    on synthetic inputs and against pingouin and Tukey HSD. It had no attempt record. Its cell numbers
+    are those of the handover notebook. Its report is transcripts/sollai-2017/verifier-1-report.md.
+  results:
+  - claim: subject-groups
+    agrees: false
+    outcome: blocked
+    reason: The archive holds 39 subjects, which the project page describes as "equally divided into
+      the three PROP taster status classes" and as the recordings used in a later classifier study. It
+      is a balanced subset, not the paper's 43 recruited and classified subjects, so the counts (12 NT,
+      13 MT, 12 ST, 2 labelled T) describe that subset and cannot test 13/15/15 or the 2-of-45
+      exclusion. A mismatch reflects how the subset was chosen, not an error in the paper (problem 1).
+    response: Agreed. The outcome is changed from partially_reproduced to blocked (data_missing); the
+      counting cell is kept as a data check and the result text, summary, README and notes say why.
+  - claim: genotype-counts
+    agrees: true
+    outcome: blocked
+    reason: Headers hold only Gender and Prop Taster Category. The archive listing has 39 .hea, 39 .dat
+      and RECORDS; there is no info.txt and no genotype file.
+    response: No change.
+  - claim: fig1-bitterness-by-genotype
+    agrees: true
+    outcome: blocked
+    reason: No ratings and no genotypes in the archive.
+    response: No change.
+  - claim: fig1-pav-homo-het-no-difference
+    agrees: true
+    outcome: blocked
+    reason: No ratings and no genotypes in the archive.
+    response: No change.
+  - claim: table1-genotype-by-taster
+    agrees: true
+    outcome: blocked
+    reason: No genotypes.
+    response: No change.
+  - claim: table1-frequencies
+    agrees: true
+    outcome: blocked
+    reason: No genotypes.
+    response: No change.
+  - claim: table1-pairwise-only-nontasters
+    agrees: true
+    outcome: blocked
+    reason: No genotypes.
+    response: No change.
+  - claim: fig2-papillae-by-taster
+    agrees: true
+    outcome: blocked
+    reason: No papilla densities.
+    response: No change.
+  - claim: fig2-papillae-by-genotype
+    agrees: true
+    outcome: blocked
+    reason: No papilla densities or genotypes.
+    response: No change.
+  - claim: fig2-papillae-pav-no-difference
+    agrees: true
+    outcome: blocked
+    reason: No papilla densities or genotypes.
+    response: No change.
+  - claim: fig3-negative-monophasic
+    agrees: true
+    outcome: reproduced
+    reason: Under every O2/O3 reading all 39 records fall by more than 5 mV. Mean amplitude rises from
+      2.5 to 15 s (for example 47.1 to 79.5 mV, O2b O3a) and the rate falls under every O4 reading. The
+      figure shows monophasic negative waveforms.
+    response: No change. The O4b rate at 2.5 s now starts from the amplitude at time zero (problem 4);
+      under O2a this lowers the mean O4b rate at 2.5 s, which stays above the rate at 15 s.
+  - claim: fig3-amplitude-range
+    agrees: true
+    outcome: not_reproduced
+    reason: The smallest amplitude is 9.0 to 19.6 mV and always in an MT record (d13), never 5.8 mV in
+      an NT; the smallest NT value is at least 17.1 mV. The largest amplitude matches (138.2 mV in ST
+      d33, O2a O3b), but the criterion needs both ends. Four of the paper's subjects are not deposited,
+      so the 5.8 mV subject may simply be absent. It asked whether the result changes with d8 and d9
+      assigned as NT and ST (problem 7).
+    response: Added a cell showing that neither d8 nor d9 is the smallest or largest amplitude under
+      any reading, so assigning them cannot change the result; stated in the result text and notes.
+      Outcome unchanged.
+  - claim: fig3c-representative-derivatives
+    agrees: true
+    outcome: not_reproduced
+    reason: No ST subject reaches 130 +/- 13 mV/s under either O2 reading (ST maximum 111.0 under O2a,
+      107.5 under O2b). The MT and NT hits under O2b say little, because those groups' ranges cover
+      the targets anyway. The maximum derivative sits at the fit start in 38 of 39 records, so it is
+      the fit's initial slope and depends on where the fit begins (problem 8). It could not check
+      whether any fits are degenerate, and asked for per-subject fit parameters and a model-free peak
+      descent rate next to max_deriv.
+    response: Added a cell with every subject's fit parameters and the signal's own peak descent rate
+      over 50 ms. Three fits are near-degenerate (d2 and d36 under O2a, d19 under O2b), and the fit's
+      maximum derivative is a median 0.70 to 0.72 of the signal's peak descent rate. Without the fit,
+      ST d33 reaches 136.4 mV/s, within tolerance; the notes and result text say that the failure may
+      come from the fit. Outcome unchanged, as the criterion names the fit's derivative.
+  - claim: fig3e-controls
+    agrees: true
+    outcome: blocked
+    reason: Records run from about 6 s before PROP to about 20 s after. The paper's controls are 15 s
+      each and at least 15 s before PROP, so they fall outside every record.
+    response: No change.
+  - claim: fig4a-amplitude-vs-papillae
+    agrees: true
+    outcome: blocked
+    reason: No papilla densities.
+    response: No change.
+  - claim: fig4b-amplitude-vs-bitterness
+    agrees: true
+    outcome: blocked
+    reason: No ratings.
+    response: No change.
+  - claim: fig4c-derivative-vs-papillae
+    agrees: true
+    outcome: blocked
+    reason: No papilla densities.
+    response: No change.
+  - claim: fig4d-derivative-vs-bitterness
+    agrees: true
+    outcome: blocked
+    reason: No ratings.
+    response: No change.
+  - claim: fig5a-amplitude-by-taster
+    agrees: true
+    outcome: reproduced
+    reason: Under O2b with O3a or O3b, F = 11.61 and 11.84 (tolerance 11.55 to 14.12), p <= 0.0001,
+      NT < MT < ST, Newman-Keuls p 0.012 to 0.016 and 0.024 to 0.028. The F margin is thin; other
+      readings give 8.6 to 11.3, and assigning the two T records as d8 NT, d9 ST gives 8.13. n = 37,
+      not 43. In 38 of 39 records the onset comes before 6 s, so under O2a time zero falls about 0.6 s
+      into the descent and O2a results such as F = 11.29 should be weighed as a biased reading
+      (problem 3). Newman-Keuls p values are computed without the step-down rule, but the NT vs ST
+      range is significant, so no decisive comparison depends on it (problem 5). The Levene docstring
+      says median-centred while the code is mean-centred; every Levene p is above 0.05 (problem 6).
+    response: The onset text now says that 38 of 39 onsets are before 6 s and that O2a is the biased
+      reading, and the notebook prints the count. The step-down rule is now applied in etg.posthoc;
+      the fig5a P values are unchanged. The docstring now says mean-centred. Outcome unchanged.
+  - claim: fig5a-amplitude-by-genotype
+    agrees: true
+    outcome: blocked
+    reason: No genotypes.
+    response: No change.
+  - claim: fig5b-derivative-by-taster
+    agrees: true
+    outcome: not_reproduced
+    reason: F = 1.39 and 2.21 against 7.63, p = 0.26 and 0.13, Duncan NT vs ST p = 0.15 and 0.056. The
+      onset-rule variants give F 1.99 to 2.66, all p > 0.05. Whether degenerate fits cause the failure
+      could not be checked without per-subject fit parameters and a model-free peak descent rate.
+    response: Added the ANOVA on a measure with no fit, the signal's peak descent rate over 50 ms, in
+      three windows. F = 2.85, 2.47 and 2.47 (P = 0.07 to 0.10), so the failure does not come from the
+      fit alone; added to the result text and notes. Outcome unchanged.
+  - claim: fig5b-derivative-by-genotype
+    agrees: true
+    outcome: blocked
+    reason: No genotypes.
+    response: No change.
+  - claim: fig6a-amplitude-time-taster-parallel
+    agrees: true
+    outcome: not_reproduced
+    reason: The group by time interaction is significant under all four readings and both corrections
+      (GG p 0.008 to 0.011, HF p 0.007 to 0.009); the paper reports p = 0.161. The group means are
+      ordered NT < MT < ST at every time. The d8 NT, d9 ST variant was not run for the repeated
+      measures ANOVAs, though with p around 0.01 they are unlikely to flip (problem 7).
+    response: Added the repeated measures ANOVA with the T records assigned in five ways under each
+      reading. The interaction stays significant in all 24 (GG P = 0.004 to 0.040; d8 NT and d9 ST,
+      0.010 to 0.015). Outcome unchanged.
+  - claim: fig6a-amplitude-time-genotype
+    agrees: true
+    outcome: blocked
+    reason: No genotypes.
+    response: No change.
+  - claim: fig6b-rate-time-taster
+    agrees: true
+    outcome: partially_reproduced
+    reason: The interaction is significant in 30 of 30 readings, and the post hoc pattern holds in 16
+      of 30. F is 3.93 to 6.22 against 7.48 +/- 0.75, so the F tolerance fails in every reading. The
+      O4b rate at 2.5 s uses amplitude 0 at time zero instead of the amplitude at time zero; fixing it
+      would move the O2a values (6.15) toward the O3b values (3.97) (problem 4). Post hoc p values lack
+      the step-down rule (problem 5). The T variant and the span assumption were not shown beyond two
+      readings.
+    response: The O4b rate now starts from the amplitude at time zero; the (O2a, O4b) F falls from 6.15
+      to 3.97, and the F range stays 3.93 to 6.22. The step-down rule is applied in rm_posthoc when the
+      means of one group or one time are ordered; with all 12 cells ordered it cannot be, as the
+      enclosing pairs have no error term, and the notes say so. The pattern now holds in 18 of 30 rows.
+      Added the T variants, F 3.10 to 6.04, interaction GG P 0.0024 to 0.055. The span reading cannot be
+      settled from the paper and stays recorded as a question for the authors. Outcome unchanged.
+  - claim: fig6b-rate-time-genotype
+    agrees: true
+    outcome: blocked
+    reason: No genotypes.
+    response: No change.
+  - claim: rate-2p5s-twice
+    agrees: false
+    outcome: partially_reproduced
+    reason: The notebook marks it blocked, but it already prints the ST/NT ratio of mean rate at 2.5 s,
+      2.04 (O2b, every O4 reading) and 2.08 to 2.09 (O2a), within 2.0 +/- 0.2. The PAV/PAV to AVI/AVI
+      half is blocked by missing genotypes. It should be tested in part and reported, with only the
+      genotype half blocked (problem 2). The ratio was printed only for O2b O3a and O2a O3a, not under
+      O3b and O2c.
+    response: Agreed. Added a section that computes the ratio under all 15 readings of O2, O3 and O4
+      (1.98 to 2.09, all within tolerance) and with the T records assigned (41 of 45 within). The
+      outcome is changed from blocked to partially_reproduced, the genotype half untested.
+  - claim: no-two-pav-advantage-early
+    agrees: true
+    outcome: blocked
+    reason: No genotypes.
+    response: No change.

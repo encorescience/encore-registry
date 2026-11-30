@@ -175,8 +175,19 @@ def measures(x: np.ndarray, t0_s: float, onset_s: float, base_reading: str) -> d
     i0 = int(round(t0_s * FS))
     amp15 = ref - x[i0:i0 + int(15 * FS) + 1].min()
     amp_end = ref - x[i0:].min()
-    at = {s: float(ref - x[i0 + int(round(s * FS))]) for s in TIMES_S}
+    at = {s: float(ref - x[i0 + int(round(s * FS))]) for s in (0.0,) + TIMES_S}
     return {"amp_15s": float(amp15), "amp_to_end": float(amp_end), "amp_at": at}
+
+
+def peak_descent_rate(x: np.ndarray, t0_s: float, span_s: float = FIT_S) -> tuple[float, float]:
+    """Largest descent rate (mV/s, over 50 ms) of the deposited signal within span_s from t0_s,
+    and where it falls (s from t0_s). Model-free check of the fit's maximum derivative."""
+    lag = int(0.05 * FS)
+    i0 = int(round(t0_s * FS))
+    seg = x[i0:i0 + int(span_s * FS) + 1 + lag]
+    rate = -(seg[lag:] - seg[:-lag]) / 0.05
+    k = int(np.argmax(rate))
+    return float(rate[k]), float((k + lag / 2) / FS)
 
 
 def fit_deriv(fit: dict, s: float) -> float:
@@ -187,13 +198,15 @@ def fit_deriv(fit: dict, s: float) -> float:
 def rates(amp_at: dict, fit: dict, reading: str, shift_s: float = 0.0) -> dict:
     """Depolarization rate (mV/s) at 2.5, 5, 10 and 15 s under (O4) reading a, b or c.
 
+    amp_at holds the amplitudes at time zero (key 0.0) and at TIMES_S.
+
     shift_s is the time zero of the time points minus the start of the fit (reading O2c)."""
     if reading == "a":
         return {s: amp_at[s] / s for s in TIMES_S}
     if reading == "b":
         out = {}
         for s, s_prev in zip(TIMES_S, (0.0,) + TIMES_S[:-1]):
-            out[s] = (amp_at[s] - (amp_at[s_prev] if s_prev else 0.0)) / (s - s_prev)
+            out[s] = (amp_at[s] - amp_at[s_prev]) / (s - s_prev)   # from the amplitude at time zero
         return out
     return {s: -fit_deriv(fit, s + shift_s) for s in TIMES_S}   # a fall gives a positive rate
 
@@ -212,7 +225,9 @@ def subject_table(X: np.ndarray, onsets: np.ndarray, o2: str, o3: str, records=N
         m = measures(x, tp0, onsets[i], "b" if o3 == "b" else "a")
         row = {"record": None if records is None else records[i], "onset_s": onsets[i], "fit_start_s": fit0,
                "time_zero_s": tp0, "amplitude": m["amp_to_end"] if o3 == "c" else m["amp_15s"],
-               "max_deriv": fit["max_abs_deriv"], "t_max_deriv": fit["t_max_deriv"], "fit_r2": fit["r2"]}
+               "max_deriv": fit["max_abs_deriv"], "t_max_deriv": fit["t_max_deriv"], "fit_r2": fit["r2"],
+               "fit_a": fit["a"], "fit_b": fit["b"], "fit_c": fit["c"], "fit_d": fit["d"]}
+        row["peak_rate"], row["t_peak_rate"] = peak_descent_rate(x, fit0)
         for s in TIMES_S:
             row[f"amp_{s:g}"] = m["amp_at"][s]
         for r in "abc":
@@ -225,7 +240,8 @@ def subject_table(X: np.ndarray, onsets: np.ndarray, o2: str, o3: str, records=N
 # ---------------------------------------------------------------- statistics
 
 def oneway(values: pd.Series, groups: pd.Series) -> dict:
-    """One-way ANOVA with Levene's test of homogeneity (median-centred, Brown-Forsythe)."""
+    """One-way ANOVA with Levene's test of homogeneity (mean-centred, which decides the post hoc
+    test in the notebook) and the median-centred Brown-Forsythe variant (reported only)."""
     levels = [g for g in GROUPS if g in set(groups)] or sorted(set(groups))
     samples = [values[groups == g].to_numpy(float) for g in levels]
     F, p = stats.f_oneway(*samples)
@@ -245,8 +261,21 @@ def _range_p(q: float, r: int, df: float, method: str) -> float:
     return p
 
 
+def _stepdown(rows: list[dict], pos: dict) -> None:
+    """Newman-Keuls / Duncan stopping rule: a pair is not significant when a pair that spans it
+    in the ordered set is not, so each p becomes the largest p of the pairs that contain it.
+    pos maps each mean's key to its rank in the ordered set; rows have keys "k1", "k2", "p"."""
+    for r in rows:
+        r["p_raw"] = r["p"]
+    for r in rows:
+        lo, hi = sorted((pos[r["k1"]], pos[r["k2"]]))
+        r["p"] = max(q["p_raw"] for q in rows
+                     if min(pos[q["k1"]], pos[q["k2"]]) <= lo and max(pos[q["k1"]], pos[q["k2"]]) >= hi)
+
+
 def posthoc(values: pd.Series, groups: pd.Series, method: str = "snk") -> pd.DataFrame:
-    """Pairwise Newman-Keuls ("snk") or Duncan ("duncan") p values after a one-way ANOVA."""
+    """Pairwise Newman-Keuls ("snk") or Duncan ("duncan") p values after a one-way ANOVA, with the
+    step-down stopping rule applied (p_raw is the p before it)."""
     levels = [g for g in pd.unique(groups)]
     means = values.groupby(groups).mean()
     ns = values.groupby(groups).size()
@@ -260,9 +289,10 @@ def posthoc(values: pd.Series, groups: pd.Series, method: str = "snk") -> pd.Dat
             r = order.index(g2) - order.index(g1) + 1
             se = np.sqrt(mse / 2 * (1 / ns[g1] + 1 / ns[g2]))
             q = abs(means[g2] - means[g1]) / se
-            out.append({"pair": f"{g1} vs {g2}", "mean_1": means[g1], "mean_2": means[g2],
+            out.append({"pair": f"{g1} vs {g2}", "k1": g1, "k2": g2, "mean_1": means[g1], "mean_2": means[g2],
                         "diff": means[g2] - means[g1], "r": r, "q": q, "p": _range_p(q, r, df, method)})
-    return pd.DataFrame(out)
+    _stepdown(out, {g: i for i, g in enumerate(order)})
+    return pd.DataFrame(out).drop(columns=["k1", "k2"])
 
 
 def pair_p(table: pd.DataFrame, g1: str, g2: str) -> float:
@@ -329,7 +359,10 @@ def rm_posthoc(Y: np.ndarray, groups: np.ndarray, times=TIMES_S, span: str = "al
     Within a group (successive times) the error is the time-by-subject mean square; between
     groups at one time it is the pooled within-cell mean square with Satterthwaite degrees of
     freedom. span "all" counts the means a pair spans among all cell means (STATISTICA's ordering);
-    span "within" among the means of that group (times) or that time (groups)."""
+    span "within" among the means of that group (times) or that time (groups). The step-down
+    stopping rule is applied under "within", where every pair in the ordered set has the same
+    error term; under "all" the pairs that enclose a comparison include cells that differ in both
+    group and time, which have no error term in this scheme, so p is the pair's own (p_raw = p)."""
     groups = np.asarray(groups)
     levels = [g for g in GROUPS if g in set(groups)] or list(pd.unique(groups))
     aov = rm_anova(Y, groups)
@@ -346,20 +379,34 @@ def rm_posthoc(Y: np.ndarray, groups: np.ndarray, times=TIMES_S, span: str = "al
         o = sorted(pool, key=cells.get)
         return abs(o.index(c1) - o.index(c2)) + 1
 
+    def pairs(pool, label, se_of, df):
+        """Every pair of cells in pool; the step-down rule is applied within pool under span "within"."""
+        o = sorted(pool, key=cells.get)
+        out = []
+        for i, c1 in enumerate(o):
+            for c2 in o[i + 1:]:
+                r = span_r(c1, c2, order_all if span == "all" else pool)
+                q = abs(cells[c2] - cells[c1]) / se_of(c1, c2)
+                out.append({"k1": c1, "k2": c2, "r": r, "q": q, "p": _range_p(q, r, df, method)})
+        if span == "within":
+            _stepdown(out, {c: i for i, c in enumerate(o)})
+        return {frozenset((x["k1"], x["k2"])): x for x in out}
+
     for g in levels:
+        got = pairs([(g, t) for t in times], g, lambda c1, c2: np.sqrt(ms_ts / n[g]), df_ts)
         for t1, t2 in zip(times[:-1], times[1:]):
             c1, c2 = (g, t1), (g, t2)
-            r = span_r(c1, c2, order_all if span == "all" else [(g, t) for t in times])
-            q = abs(cells[c2] - cells[c1]) / np.sqrt(ms_ts / n[g])
-            rows.append({"kind": "time", "group": g, "a": t1, "b": t2, "mean_a": cells[c1],
-                         "mean_b": cells[c2], "r": r, "q": q, "df": df_ts, "p": _range_p(q, r, df_ts, method)})
+            x = got[frozenset((c1, c2))]
+            rows.append({"kind": "time", "group": g, "a": t1, "b": t2, "mean_a": cells[c1], "mean_b": cells[c2],
+                         "r": x["r"], "q": x["q"], "df": df_ts, "p": x["p"], "p_raw": x.get("p_raw", x["p"])})
     for ti in times:
+        got = pairs([(g, ti) for g in levels], ti,
+                    lambda c1, c2: np.sqrt(ms_pool / 2 * (1 / n[c1[0]] + 1 / n[c2[0]])), df_pool)
         for i, g1 in enumerate(levels):
             for g2 in levels[i + 1:]:
                 c1, c2 = (g1, ti), (g2, ti)
-                r = span_r(c1, c2, order_all if span == "all" else [(g, ti) for g in levels])
-                q = abs(cells[c2] - cells[c1]) / np.sqrt(ms_pool / 2 * (1 / n[g1] + 1 / n[g2]))
+                x = got[frozenset((c1, c2))]
                 rows.append({"kind": "group", "group": ti, "a": g1, "b": g2, "mean_a": cells[c1],
-                             "mean_b": cells[c2], "r": r, "q": q, "df": df_pool,
-                             "p": _range_p(q, r, df_pool, method)})
+                             "mean_b": cells[c2], "r": x["r"], "q": x["q"], "df": df_pool, "p": x["p"],
+                             "p_raw": x.get("p_raw", x["p"])})
     return pd.DataFrame(rows)
