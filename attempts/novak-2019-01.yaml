@@ -1,0 +1,404 @@
+schema_version: 3
+id: novak-2019-01
+datasets:
+- archive: physionet
+  id: inipdmsa
+  version: '1.0'
+  doi: 10.13026/bn1x-my19
+  relation: primary
+paper: doi:10.1371/journal.pone.0214364
+date: 2026-11-30
+entry: novak-2019
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/46479709178
+outcomes:
+- claim: participant-flow
+  outcome: reproduced
+  notebook: reproduce_novak_2019.ipynb
+  output: claim:participant-flow
+  measured:
+  - 9
+  - 6
+  - 14
+  notes: PD-Table1.csv holds 16 rows, the 16 who consented. Nine have the insulin code (one of them
+    labelled "Excluded Adverse event", with no data), six the placebo code, and one is a screen
+    failure without a group. 14 are analysed. The 21 contacted cannot be counted from the dataset.
+- claim: medications
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dataset holds no medications. PD-Table1.csv and PD-Table2.csv have a `Pharmacy` column,
+    which holds a study code (1-PD to 14-PD, 1-MSA), and no drug names or doses; the project page
+    and the data dictionary describe none. No other public source is named by the paper.
+- claim: table1-demographics
+  outcome: partially_reproduced
+  notebook: reproduce_novak_2019.ipynb
+  output: claim:table1-demographics
+  notes: 13 of the 14 values the dataset holds are within tolerance. Age INI 63.25 and placebo 62.17
+    years; men/women 6/2 and 3/3; white/African American 7/1 and 6/0; BMI 23.94 (7 subjects, the
+    MSA subject has none) and 28.77; INI disease duration 6.75 years. The placebo disease duration
+    is 5.17 years (values 3, 3, 5, 5, 7, 8; SD 2.0) against 4.6 (SD 1.7), outside the tolerance of
+    0.46. The levodopa equivalent dose is not in the dataset and is untestable. measured is left out,
+    as the two dose values have no measurement; the values above are in the order of expected.
+  deviations:
+  - The levodopa equivalent dose (two expected values) is not in the dataset; the criterion lists
+    such variables as untestable.
+  - The criterion gives no rule for a partial match. The outcome is partially_reproduced because
+    13 of 14 testable values match and one does not (docs/protocol.md, "holds only in part").
+  - BMI is the dataset's BMI column. Recomputed from weight and height it gives INI 25.21 (study 8
+    has a height that does not fit its BMI, cell finding-bmi-height), also within tolerance.
+- claim: table1-groups-similar
+  outcome: reproduced
+  notebook: reproduce_novak_2019.ipynb
+  output: claim:table1-groups-similar
+  notes: No test gives p < 0.05 under any reading; the smallest p is 0.278. Kolmogorov-Smirnov exact
+    and asymptotic p for age 0.460 and 0.549 (paper 0.59), BMI 0.528 and 0.581 (0.67), disease
+    duration 0.637 and 0.664 (0.72). Chi-squared for sex, Pearson 0.334 (paper 0.33), likelihood
+    ratio 0.334, with continuity correction 0.687 and 0.688; for race, Pearson 0.369, likelihood
+    ratio 0.278 (paper 0.27), corrected 1.0. Levodopa equivalent dose (paper p 0.36) not tested.
+  deviations:
+  - The levodopa equivalent dose is not in the dataset; five of the six tests were run.
+- claim: baseline-outcomes-similar
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_novak_2019.ipynb
+  output: claim:baseline-outcomes-similar
+  measured:
+  - 28.75
+  - 26.83
+  - 2.625
+  - 2.417
+  - 7.875
+  - 13.5
+  - 38.75
+  - 32.83
+  notes: The eight baseline means are within tolerance, and MoCA, HY and BDI give p >= 0.05 under
+    every reading (smallest 0.075). Baseline FAS is 5.9 words higher in the INI group, and the
+    difference is significant under the adopted reading (a) with M1, p = 0.021, under reading (b),
+    baseline alone with age as covariate, p = 0.041, and in the variants without covariate (Student
+    p = 0.037, Welch p = 0.026). Under reading (a) with M3 FAS gives p = 0.036; only M2, the group by
+    time interaction, gives p >= 0.05 for all four (FAS 0.27), which would make the claim
+    reproduced.
+  deviations:
+  - Assumed that Table 2's between-group p is the between-subjects group effect of the
+    repeated-measures model with age as covariate (reading M1 of the claims file). The Methods say
+    the groups were compared "at baseline and at the end of treatment using repeated measures MANOVA
+    adjusted for age" (Methods, Statistical analysis), which describes that test, and M1 gives the
+    printed p within 0.01 for 10 of 16 measures of Table 2, against none for M2 and one for M3. M2
+    and M3 are shown.
+  - Baseline is the second pre-treatment block of PD-Table1.csv (pre2), which gives the paper's
+    baseline SBP, DBP and HR means and its MSA case's MoCA; with the first block as MoCA baseline
+    the means stay within tolerance and the baseline p is 0.173.
+- claim: fas-total-ini-better-than-placebo
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_novak_2019.ipynb
+  output: claim:fas-total-ini-better-than-placebo
+  measured:
+  - 38.75
+  - 41.0
+  - 32.83
+  - 30.83
+  notes: The INI mean rises from 38.75 to 41.0 (6 of 8 subjects rise) and the placebo mean falls from
+    32.83 to 30.83 (4 of 6 fall). Between-group test, M1 F = 7.18, p = 0.021 (paper 0.02); M3 p =
+    0.036; M2 p = 0.270, under which the claim would be partially reproduced. Without age as
+    covariate M1 p = 0.019.
+  deviations:
+  - Assumed reading M1 for the between-group test, as in baseline-outcomes-similar (Methods,
+    Statistical analysis; M1 matches 10 of 16 printed p values of Table 2 within 0.01).
+- claim: fas-percent-change
+  outcome: reproduced
+  notebook: reproduce_novak_2019.ipynb
+  output: claim:fas-percent-change
+  measured:
+  - 5.81
+  - -6.09
+  notes: Under reading (a), the change of the group mean relative to the baseline mean, INI +5.81%
+    and placebo -6.09%, both within tolerance (placebo against 6.5 and against 6.4). Under reading
+    (b), the mean of subjects' percent changes, INI +6.16% (0.0006 outside the tolerance) and
+    placebo -6.18%.
+- claim: fas-letters
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_novak_2019.ipynb
+  output: claim:fas-letters
+  measured:
+  - 14.125
+  - 15.375
+  - 11.33
+  - 12.0
+  - 13.25
+  - 13.625
+  - 11.67
+  - 10.33
+  - 11.375
+  - 12.0
+  - 9.83
+  - 8.5
+  notes: The twelve means are within tolerance. Under M1, S words p = 0.025, F words 0.090 and A
+    words 0.083 (paper 0.02, 0.09, 0.08). M3 gives the same pattern (0.047, 0.073, 0.059); M2 does
+    not (S 0.783). In the data F and A words rise in the INI group (+0.38, +0.62) and fall in the
+    placebo group (-1.33 each), and S words rise in both (+1.25, +0.67), as Table 2 shows; the
+    sentence's "increase in both" groups does not hold for F and A.
+  deviations:
+  - Assumed reading M1 for the between-group test, as in baseline-outcomes-similar.
+- claim: fas-within-group-unchanged
+  outcome: reproduced
+  notebook: reproduce_novak_2019.ipynb
+  output: claim:fas-within-group-unchanged
+  notes: Paired t-tests of FAS total, INI p = 0.370 (mean change +2.25 words, n 8; paper 0.37) and
+    placebo p = 0.491 (-2.0 words, n 6; paper 0.49).
+- claim: fas-effect-size
+  outcome: reproduced
+  notebook: reproduce_novak_2019.ipynb
+  output: claim:fas-effect-size
+  measured: 1.31
+  notes: Cohen's d of post-treatment FAS total is 1.306 with the pooled SD (a), 1.325 with the mean of
+    the two SDs (b) and 1.424 with the placebo SD (c); all three are within 1.33 plus or minus 0.133.
+- claim: fas-within-normal-range
+  outcome: reproduced
+  notebook: reproduce_novak_2019.ipynb
+  output: claim:fas-within-normal-range
+  notes: Under reading (a) the four group means (38.75, 41.0, 32.83, 30.83) lie in 24.8 to 52.2. Under
+    reading (b) 27 of 28 subject scores do (96%); one placebo subject (study 2) scored 20 after
+    treatment.
+- claim: hy-decreased-ini
+  outcome: reproduced
+  notebook: reproduce_novak_2019.ipynb
+  output: claim:hy-decreased-ini
+  measured:
+  - 2.625
+  - 2.0
+  notes: INI Hoehn and Yahr falls from 2.625 to 2.0 (mean change -0.625), paired t-test t = -2.55, p
+    = 0.038 (paper 0.04); three of eight subjects improve and none worsens.
+  deviations:
+  - The dataset's column `HnH` is read as the modified Hoehn and Yahr score; the dictionary does not
+    describe it. Its values (1 to 4 in half steps) and means fit Table 2.
+- claim: hy-placebo-unchanged
+  outcome: reproduced
+  notebook: reproduce_novak_2019.ipynb
+  output: claim:hy-placebo-unchanged
+  measured:
+  - 2.417
+  - 2.417
+  notes: Placebo Hoehn and Yahr is 2.417 at both visits, mean change 0, paired t-test p = 1.0 (paper
+    1.0). Two subjects rise by 0.5 and one falls by 1.0, so the means do not show the tendency to
+    worsen that the Results mention.
+- claim: hy-between-groups-no-difference
+  outcome: reproduced
+  notebook: reproduce_novak_2019.ipynb
+  output: claim:hy-between-groups-no-difference
+  notes: No reading gives p < 0.05; M1 0.673, M2 0.114, M3 0.215. None gives the printed 0.91.
+- claim: updrs3-decreased-ini
+  outcome: reproduced
+  notebook: reproduce_novak_2019.ipynb
+  output: claim:updrs3-decreased-ini
+  measured:
+  - 31.5
+  - 25.625
+  notes: INI UPDRS III falls from 31.5 to 25.625 (mean change -5.875), paired t-test t = -2.93, p =
+    0.022 (paper 0.02). The dataset's only motor score is `updrs3_base` and `updrs3_tre1`, so
+    readings (a) and (b) are the same column.
+- claim: updrs3-placebo-unchanged
+  outcome: reproduced
+  notebook: reproduce_novak_2019.ipynb
+  output: claim:updrs3-placebo-unchanged
+  measured:
+  - 31.67
+  - 30.5
+  notes: Placebo UPDRS III goes from 31.67 to 30.5 (mean change -1.17), paired t-test p = 0.824. The
+    paper prints p = 0.27 for the same means.
+- claim: updrs1-trend-ini
+  outcome: reproduced
+  notebook: reproduce_novak_2019.ipynb
+  output: claim:updrs1-trend-ini
+  measured:
+  - 9.625
+  - 8.125
+  notes: INI UPDRS I falls from 9.625 to 8.125 (mean change -1.5), paired t-test p = 0.072 against the
+    printed 0.07.
+- claim: bradykinesia-trend-ini
+  outcome: reproduced
+  notebook: reproduce_novak_2019.ipynb
+  output: claim:bradykinesia-trend-ini
+  measured:
+  - 13.125
+  - 10.25
+  notes: Under reading (a), the dataset's bradykinesia score, the INI mean falls from 13.125 to 10.25
+    (mean change -2.875), paired t-test p = 0.087 against the printed 0.08. Reading (b), the sum of
+    UPDRS items, cannot be run, as the dataset holds no items.
+- claim: updrs-between-groups-no-difference
+  outcome: reproduced
+  notebook: reproduce_novak_2019.ipynb
+  output: claim:updrs-between-groups-no-difference
+  notes: No reading gives p < 0.05. M1 UPDRS I 0.183, II 0.890, bradykinesia 0.755 (paper 0.18, 0.89,
+    0.76); the smallest over M1 to M3 is 0.115. UPDRS III, the variant, M1 0.840 (paper 0.84).
+- claim: moca-bdi-no-difference
+  outcome: reproduced
+  notebook: reproduce_novak_2019.ipynb
+  output: claim:moca-bdi-no-difference
+  measured:
+  - 28.0
+  - 28.17
+  - 8.25
+  - 12.83
+  notes: No reading gives p < 0.05. MoCA M1 0.205, M2 0.116, M3 0.948 (paper 0.15); BDI 0.200, 0.527,
+    0.334 (paper 0.20). With the first pre-treatment block as MoCA baseline, M1 to M3 give 0.414,
+    0.252 and 0.948. The four post-treatment means are within tolerance.
+- claim: gait-unchanged
+  outcome: reproduced
+  notebook: reproduce_novak_2019.ipynb
+  output: claim:gait-unchanged
+  measured:
+  - 22.0
+  - 21.0
+  - 3.756
+  - 4.353
+  - 1.386
+  - 1.156
+  notes: No test gives p < 0.05. Paired t-tests of stride, walk duration and gait speed, INI 0.673,
+    0.572, 0.613 and placebo 0.177, 0.158, 0.209; between-group tests M1 to M3, smallest 0.105.
+    With the first pre-treatment block as baseline the paired p values for walk duration and stride
+    are 0.175 to 0.914 and M1 0.193 and 0.344. The six baseline means are within tolerance with the
+    dataset's gait speed (reading a); with 4 m over the duration (reading b) the speeds are 1.11 and
+    0.93 m/s, outside, and the tests are unchanged, as the readings differ by a factor of 4/5. One
+    INI subject (study 12) has no post-treatment walk duration or speed. The data's post-treatment
+    speeds are INI 1.29 and placebo 1.11 m/s, where Table 2 prints 1.1 and 1.3. Normal limits not
+    judged.
+  deviations:
+  - Gait speed is the dataset's column, which is 5 m over the walk duration (cell
+    finding-walk-distance), not the 4 m the paper describes.
+- claim: vitals-unchanged
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_novak_2019.ipynb
+  output: claim:vitals-unchanged
+  notes: The dataset holds no post-treatment heart rate, systolic or diastolic blood pressure (cell
+    finding-baseline-blocks), so six of the eight tests the criterion names cannot be run. Glucose,
+    the one measure held at both visits, gives paired t-test p = 0.055 in the INI group (mean change
+    -4.5 mg/dL; paper 0.06) and 0.446 in the placebo group (-6.33; paper 0.45), both >= 0.05, and
+    the four glucose means are within tolerance.
+- claim: msa-case-stable
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_novak_2019.ipynb
+  output: claim:msa-case-stable
+  measured:
+  - 30
+  - 27
+  - 2.5
+  - 2.5
+  - 44
+  - 46
+  - 11
+  - 12
+  - 9
+  - 8
+  - 18
+  - 20
+  - 36
+  - 34
+  - 20
+  - 18
+  notes: The dataset's one MSA subject (study 16, INI, age 50) has all sixteen scores of the case
+    report. The subject is coded as a man (gender 1), where the paper says female. With the first
+    pre-treatment block as baseline its MoCA is 27, not 30.
+  deviations:
+  - Assumed the second pre-treatment block of PD-Table1.csv (pre2) is the baseline. The files do not
+    say which block is the baseline; pre2 gives the paper's baseline SBP, DBP and HR means of Table 2
+    to the decimal, and pre1 does not.
+- claim: safety-no-hypoglycemia
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_novak_2019.ipynb
+  output: claim:safety-no-hypoglycemia
+  notes: The dataset holds no adverse event records. One INI subject (study 14) is labelled "Excluded
+    Adverse event", with no description and no data. As the criterion's variant, the fasting
+    glucose values of the 14 analysed subjects range from 63 to 112 mg/dL; no threshold is judged.
+findings:
+- kind: data_missing
+  statement: PD-Table1.csv holds no post-treatment heart rate, systolic or diastolic blood pressure or
+    weight. The paper's Table 2 reports them at both visits, and its claim that vital signs did not
+    change cannot be tested.
+  severity: major
+  notebook: reproduce_novak_2019.ipynb
+  output: finding-baseline-blocks
+- kind: metadata_insufficient
+  statement: PD-Table1.csv has two pre-treatment blocks of columns (SBP, DBP and HR under the same
+    names twice, the walk and MoCA as "X" and "X 2"), and nothing says which visit each is. The
+    second gives the paper's baseline vital signs and MSA case MoCA; the first differs from it in
+    some subjects for every measure and is likely the screening visit. The data dictionary describes
+    25 of the 52 columns, and not `HnH`, `PGI-I`, `Pre-Post`, `excluded`, `Pharmacy` or the " 2" and
+    " 3" suffixes; PD-Table2.csv has no dictionary entry.
+  severity: major
+  notebook: reproduce_novak_2019.ipynb
+  output: finding-baseline-blocks
+- kind: metadata_error
+  statement: The paper and the project page describe a four meter walk, with stride as the walked
+    distance over the number of steps. In the files every gait speed is 5 m over the walk duration,
+    and every average stride is about 144 inches (3.66 m) over the number of steps. Neither uses 4 m,
+    and the two use different distances.
+  severity: major
+  notebook: reproduce_novak_2019.ipynb
+  output: finding-walk-distance
+- kind: data_missing
+  statement: The dataset holds no medications, no levodopa equivalent dose and no adverse event
+    records, which the paper reports (Results, Participant flow; Table 1; Adverse events and safety).
+    The subject excluded for an adverse event has a row with only its group and label.
+  severity: minor
+- kind: other
+  about: data
+  statement: The MSA subject (study 16) is coded as a man (gender 1, "1=Man" in the dictionary), where
+    the paper's case report says "50 years old, F". The paper's Table 1 (two women in the INI group)
+    agrees with the codes as they are.
+  severity: minor
+  notebook: reproduce_novak_2019.ipynb
+  output: finding-msa-sex
+- kind: other
+  about: data
+  statement: The placebo disease durations (3, 3, 5, 5, 7, 8 years) give a mean of 5.17 and SD 2.0,
+    where the paper's Table 1 prints 4.6 and 1.7. Every other Table 1 value the dataset holds
+    matches.
+  severity: minor
+  notebook: reproduce_novak_2019.ipynb
+  output: claim:table1-demographics
+- kind: metadata_error
+  statement: Study 8 has a height of 61.1 inches and a weight of 197 lb, which give a BMI of 37.1, where
+    its BMI column says 27.5 (a height of about 71 inches would give it). Study 12 differs by 1.05.
+    The other 11 subjects with both agree within 0.5.
+  severity: minor
+  notebook: reproduce_novak_2019.ipynb
+  output: finding-bmi-height
+- kind: metadata_insufficient
+  statement: Missing values are written four ways ("mv", "MV", an empty cell, and -99 in
+    PD-Table2.csv), and "n/a" in the Pharmacy column; the dictionary does not say which mean missing.
+  severity: minor
+  notebook: reproduce_novak_2019.ipynb
+  output: finding-missing-codes
+- kind: other
+  about: data
+  statement: For the same group means, the placebo paired t-test p values that the data give differ
+    from Table 2's for UPDRS I (0.844 against 1.0), UPDRS II (0.082 against 0.18), UPDRS III (0.824
+    against 0.27) and bradykinesia (0.578 against 0.82), while 12 of 16 placebo and 14 of 16 INI
+    paired p values agree within 0.01.
+  severity: minor
+- kind: paper_inconsistency
+  statement: Table 2 prints post-treatment gait speeds of 1.1 m/s for INI and 1.3 for placebo with walk
+    durations of 4.0 and 4.6 s, so the faster speed goes with the longer walk. The dataset gives 1.29
+    and 1.11 m/s for those durations; the two speeds appear swapped in the table.
+- kind: methods_unavailable
+  statement: Question for the paper's authors. Table 2 prints one between-group p per measure from a
+    "repeated measures MANOVA adjusted for age". Which effect is it, the group effect over both
+    visits, the group by time interaction, or the group effect on post-treatment values, and is age
+    the age at enrolment? This attempt assumed the group effect over both visits, which gives the
+    printed p within 0.01 for 10 of 16 measures (FAS total 0.021); the interaction gives none and
+    FAS total p = 0.27. The printed p for HY (0.91), MoCA (0.15) and average stride (0.19) match
+    none of the readings (0.673, 0.205 and 0.372 under M1).
