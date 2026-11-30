@@ -1,0 +1,437 @@
+# Claims for Moriguchi, Hasegawa et al. (2018), "Modulation of plantar pressure and gastrocnemius
+# activity during gait using electrical stimulation of the tibialis anterior in healthy adults",
+# PLoS ONE, doi:10.1371/journal.pone.0195309, tested on PhysioNet plantar (version 1.0.0).
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"),
+# 2026-11-30, protocol pilot-20 as stated in docs/protocol.md.
+#
+# Text read. paper/10.1371-journal.pone.0195309.txt, the version of record as open access JATS
+# from Europe PMC (PMC5944963), flattened. It holds the main text, the Methods, the legends of
+# Figures 1 to 3, and Tables 1 to 3 (cells one per line). No PDF was supplied, so the bar heights
+# of Figures 1 and 2 and the violin plots of Figure 3 were not seen; Figures 1 and 2 repeat the
+# means given in the Results text. The supplement is present only as captions. S1 Table (DOCX,
+# durations of HS-FF, FF, FF-TO and their sums before and after ES, mean (SD), median (IQR), CI)
+# and S2 (XLSX, "The duration of each gait cycle") were not in the text read. The Figure 3 claims
+# below therefore carry no expected values; their direction and significance are stated in the
+# Results and Discussion.
+#
+# Code. The paper links none. The analysis was run in R 3.2.5 (Methods, Statistical analysis);
+# the Acknowledgments mention programming for EMG analysis but name no repository. No code was
+# read.
+#
+# Data the paper used. 20 healthy male adults (24.4 ± 5.7 years). One session each: ankle
+# dorsiflexion ROM measured by goniometer (knee extended and knee at 90°), then four 10 m walks at
+# self-selected speed (pre ES), then 30 min of electrical stimulation of both tibialis anterior
+# (TA) muscles while seated (50 Hz, 300 µs pulses, 10 s on and 10 s off per the Abstract,
+# intensity kept within -5° of maximum dorsiflexion), then ROM and four more 10 m walks (post ES).
+# Measured variables in the walks: plantar pressure from F-scan in-shoe sensors at 50 Hz, divided
+# into rear foot, midfoot and forefoot; gait events heel strike (HS), foot-flat (FF) and toe-off
+# (TO) from the sensors; surface EMG of the right gastrocnemius medialis (GM) and right TA at
+# 1000 Hz, synchronised to the F-scan at HS by a heel load switch; and a maximum isometric
+# contraction recording of each muscle for normalisation. The PhysioNet description says the
+# database holds plantar pressure and the two muscles' activity during gait from 20 healthy male
+# adults.
+#
+# Methods fixed by the paper (Methods sections named in brackets).
+# - PP and PTI per region (rear foot, midfoot, forefoot) and for the total plantar surface,
+#   computed per gait cycle, averaged over the four trials (Plantar pressure measurement).
+# - HS is when any rear foot sensor reacts; FF runs from the first forefoot sensor contact to the
+#   moment all loaded rear foot sensors cease; TO is when all loaded forefoot sensors cease.
+#   Durations HS-FF, FF, FF-TO; rear foot contact is HS-FF + FF, forefoot contact FF + FF-TO
+#   (Gait parameters). Averaged over four trials.
+# - EMG RMS with a 50 ms window over the stance phase; onset, cessation and active time from a
+#   threshold of 10% of the maximum RMS amplitude in each gait cycle; peak time at the RMS
+#   maximum; onset, peak, active and cessation times as a percentage of stance time; %IEMG is the
+#   IEMG during gait as a percentage of the IEMG at maximum isometric contraction; averaged over
+#   four trials (Electromyography).
+# - Pre against post ES by paired t-test for parametric data and Wilcoxon signed-rank test for
+#   non-parametric data, after checking normality and homoscedasticity; P < 0.05 (Statistical
+#   analysis). Tables 1 to 3 show mean ± SD or median (in parenthesis); the criteria read mean ±
+#   SD as the paired t-test and median as the Wilcoxon test (Table 3 footnote), as the reading the
+#   presentation implies.
+#
+# Details the paper leaves open, with the readings it allows. Each criterion names those it uses.
+# O1 Which foot. EMG is from the right leg; the foot of the pressure and gait data is not given.
+#    Readings (a) right foot; (b) both feet averaged.
+# O2 Which gait cycle. "calculated per one gait cycle, and the average of four trials". Readings
+#    (a) one full gait cycle per trial, taken from the middle of the walk (the paper does not say
+#    which; the cycles nearest the start and end of the 10 m are the acceleration and stopping
+#    steps); (b) the mean over all complete gait cycles of each trial, then over the four trials.
+# O3 Region boundaries. The rear foot, midfoot and forefoot follow Sartor et al. (ref. 22),
+#    whose proportions the text does not give. The author takes them from ref. 22 if it can be
+#    read, citing it; otherwise readings (a) thirds of the foot length; (b) rear foot 0 to 30%,
+#    midfoot 30 to 60%, forefoot 60 to 100% of the foot length. Any region mask stored with the
+#    data takes precedence.
+# O4 PP and PTI definitions. PP is read as the highest sensor pressure in the region during the
+#    stance phase. For PTI (kPa·s) readings (a) the time integral of the region's peak pressure
+#    frame by frame; (b) the highest over sensors of each sensor's pressure integrated over time;
+#    (c) the time integral of the region's mean pressure.
+# O5 Normality and homoscedasticity tests are not named. The test per variable is read from the
+#    tables' presentation (above); a variant re-chooses it with a Shapiro-Wilk test on the paired
+#    differences (a standard choice).
+# O6 EMG filtering before RMS is not given, nor the RMS window's step. Standard choice, the
+#    recorded signal with a moving 50 ms window advanced one sample; it is not expected to change
+#    the timing outcomes.
+# O7 The IEMG window for %IEMG (stance phase or whole gait cycle during walking; the length of
+#    the maximum contraction segment) is not given. Readings (a) stance phase IEMG over IEMG of an
+#    equal duration of the maximum contraction at its highest; (b) mean rectified amplitude in
+#    stance over mean rectified amplitude of the maximum contraction recording.
+# O8 Which TA burst. TA is active before HS, stops near 30% of stance and starts again near 60%
+#    (Results, Muscle activity). Table 3's TA onset (65.5%) and cessation (28.2%) fit the second
+#    onset and the first cessation within stance. Readings (a) onset as the first threshold
+#    crossing upward within stance and cessation as the first crossing downward; (b) onset and
+#    cessation of the longest supra-threshold run within stance.
+# O9 Units of the Figure 3 durations (S1 Table not read). Readings (a) seconds; (b) percentage of
+#    stance time. The claims are judged on direction and test, which both readings share.
+# O10 Gait parameters. Walking speed, stride length and step count are "recorded using the
+#    F-scan" with no formula. Readings for speed (a) 10 m over the time from first to last
+#    contact; (b) stride length over stride time. Stride length (a) 10 m over the number of
+#    strides; (b) speed times stride time. The ROM values (Table 1) come from a goniometer.
+#
+# Tolerances. The paper gives mean ± SD across the 20 subjects. The SD describes the spread of
+# subjects and is larger than the pre to post changes the paper reports, so it cannot test the
+# reported means; each mean or median gets 10% of its value instead.
+schema_version: 2
+paper: doi:10.1371/journal.pone.0195309
+claims:
+- id: fig1-pp-forefoot-decrease
+  statement: Peak plantar pressure under the forefoot decreased after ES, from 357.5 ± 95.1 kPa to
+    336.9 ± 93.9 kPa (P < 0.05).
+  source: Results, Plantar pressure, paragraph 1; Figure 1
+  quote: After ES application, PP ( Fig 1 ) significantly decreased under the forefoot (from 357.5 ±
+    95.1 kPa to 336.9 ± 93.9 kPa; P < 0.05)
+  statistics:
+  - test: paired t-test or Wilcoxon signed-rank test, by normality (Methods, Statistical analysis)
+    p: 0.05
+    p_relation: "<"
+    n: 20 subjects
+  expected:
+  - {quantity: forefoot PP before ES, value: 357.5, tolerance: 35.75, unit: kPa}
+  - {quantity: forefoot PP after ES, value: 336.9, tolerance: 33.69, unit: kPa}
+  criterion: Per subject, forefoot PP per gait cycle averaged over the four pre and the four post
+    trials (Plantar pressure measurement), under the readings of O1 to O4. Reproduced when, under
+    one reading, a paired t-test (mean ± SD shown, so parametric) gives P < 0.05 with post below
+    pre and both means are within tolerance; partially reproduced when the test holds but a mean
+    falls outside tolerance under every reading. The Wilcoxon signed-rank test is shown as a
+    variant.
+- id: fig1-pp-rearfoot-decrease
+  statement: Peak plantar pressure under the rear foot decreased after ES, from 286.3 ± 97.2 kPa
+    to 249.3 ± 86.2 kPa (P < 0.05).
+  source: Results, Plantar pressure, paragraph 1; Figure 1
+  quote: rear foot (from 286.3 ± 97.2 kPa to 249.3 ± 86.2 kPa; P < 0.05)
+  statistics:
+  - test: paired t-test or Wilcoxon signed-rank test, by normality (Methods, Statistical analysis)
+    p: 0.05
+    p_relation: "<"
+    n: 20 subjects
+  expected:
+  - {quantity: rear foot PP before ES, value: 286.3, tolerance: 28.63, unit: kPa}
+  - {quantity: rear foot PP after ES, value: 249.3, tolerance: 24.93, unit: kPa}
+  criterion: As fig1-pp-forefoot-decrease, for the rear foot.
+- id: fig1-pp-total-decrease
+  statement: Peak plantar pressure over the total plantar surface decreased after ES, from 379.5 ±
+    99.6 kPa to 349.5 ± 93.9 kPa (P < 0.05).
+  source: Results, Plantar pressure, paragraph 1; Figure 1
+  quote: total plantar surfaces (from 379.5 ± 99.6 kPa to 349.5 ± 93.9 kPa; P < 0.05)
+  statistics:
+  - test: paired t-test or Wilcoxon signed-rank test, by normality (Methods, Statistical analysis)
+    p: 0.05
+    p_relation: "<"
+    n: 20 subjects
+  expected:
+  - {quantity: total plantar PP before ES, value: 379.5, tolerance: 37.95, unit: kPa}
+  - {quantity: total plantar PP after ES, value: 349.5, tolerance: 34.95, unit: kPa}
+  criterion: As fig1-pp-forefoot-decrease, for the whole sensor (no region division, so O3 does
+    not apply).
+- id: fig2-pti-forefoot-decrease
+  statement: The pressure time integral under the forefoot decreased after ES, from 31.7 ± 8.1
+    kPa·s to 29.7 ± 8.1 kPa·s (P < 0.05).
+  source: Results, Plantar pressure, paragraph 1; Figure 2
+  quote: PTI ( Fig 2 ) also significantly decreased under the forefoot (from 31.7 ± 8.1 kPa·s to
+    29.7 ± 8.1 kPa·s; P < 0.05)
+  statistics:
+  - test: paired t-test or Wilcoxon signed-rank test, by normality (Methods, Statistical analysis)
+    p: 0.05
+    p_relation: "<"
+    n: 20 subjects
+  expected:
+  - {quantity: forefoot PTI before ES, value: 31.7, tolerance: 3.17, unit: kPa·s}
+  - {quantity: forefoot PTI after ES, value: 29.7, tolerance: 2.97, unit: kPa·s}
+  criterion: As fig1-pp-forefoot-decrease, with PTI under the readings of O4.
+- id: fig2-pti-rearfoot-decrease
+  statement: The pressure time integral under the rear foot decreased after ES, from 31.0 ± 4.2
+    kPa·s to 28.3 ± 8.1 kPa·s (P < 0.05).
+  source: Results, Plantar pressure, paragraph 1; Figure 2
+  quote: rear foot (from 31.0 ± 4.2 kPa·s to 28.3 ± 8.1 kPa·s; P < 0.05)
+  statistics:
+  - test: paired t-test or Wilcoxon signed-rank test, by normality (Methods, Statistical analysis)
+    p: 0.05
+    p_relation: "<"
+    n: 20 subjects
+  expected:
+  - {quantity: rear foot PTI before ES, value: 31.0, tolerance: 3.1, unit: kPa·s}
+  - {quantity: rear foot PTI after ES, value: 28.3, tolerance: 2.83, unit: kPa·s}
+  criterion: As fig2-pti-forefoot-decrease, for the rear foot.
+- id: fig2-pti-total-decrease
+  statement: The pressure time integral over the total plantar surface decreased after ES, from
+    48.4 ± 13.3 kPa·s to 46.6 ± 12.2 kPa·s (P < 0.05).
+  source: Results, Plantar pressure, paragraph 1; Figure 2
+  quote: total plantar surfaces (from 48.4 ± 13.3 kPa·s to 46.6 ± 12.2 kPa·s; P < 0.05)
+  statistics:
+  - test: paired t-test or Wilcoxon signed-rank test, by normality (Methods, Statistical analysis)
+    p: 0.05
+    p_relation: "<"
+    n: 20 subjects
+  expected:
+  - {quantity: total plantar PTI before ES, value: 48.4, tolerance: 4.84, unit: kPa·s}
+  - {quantity: total plantar PTI after ES, value: 46.6, tolerance: 4.66, unit: kPa·s}
+  criterion: As fig2-pti-forefoot-decrease, for the whole sensor.
+- id: fig12-midfoot-unchanged
+  statement: PP and PTI under the midfoot did not change after ES (PP 76.4 ± 28.1 to 72.9 ± 25.3
+    kPa; PTI 11.5 ± 4.2 to 11.3 ± 4.2 kPa·s).
+  source: Results, Plantar pressure, paragraph 1; Figures 1 and 2
+  quote: however, PP ( Fig 1 ) and PTI ( Fig 2 ) under the midfoot did not change (PP
+  expected:
+  - {quantity: midfoot PP before ES, value: 76.4, tolerance: 7.64, unit: kPa}
+  - {quantity: midfoot PP after ES, value: 72.9, tolerance: 7.29, unit: kPa}
+  - {quantity: midfoot PTI before ES, value: 11.5, tolerance: 1.15, unit: kPa·s}
+  - {quantity: midfoot PTI after ES, value: 11.3, tolerance: 1.13, unit: kPa·s}
+  criterion: A claim of absence, judged on the paper's test, the paired t-test (mean ± SD shown)
+    at P < 0.05 (Methods, Statistical analysis), on per-subject midfoot PP and PTI averaged over
+    the four trials. Reproduced when neither PP nor PTI differs at P < 0.05; not reproduced when
+    either does. Region boundaries (O3), foot (O1), gait cycle (O2) and PTI (O4) as named in the
+    header; the absence must hold under the reading used for the forefoot and rear foot claims.
+    The mean changes and the means against expected are reported either way.
+- id: table1-rom-unchanged
+  statement: Ankle dorsiflexion range of motion did not change after ES, with the knee extended
+    (21.8 ± 4.6 to 21.9 ± 4.5°, P = 0.49) or at 90° flexion (32.2 ± 6.3 to 32.2 ± 6.2°, P = 0.68).
+  source: Results, Ankle DF ROM and gait parameters, paragraph 1; Table 1
+  quote: Ankle DF ROM did not change after the application of ES ( Table 1 )
+  statistics:
+  - about: knee extension
+    test: paired t-test or Wilcoxon signed-rank test, by normality (Methods, Statistical analysis)
+    p: 0.49
+    n: 20 subjects
+  - about: knee 90° flexion
+    test: paired t-test or Wilcoxon signed-rank test, by normality (Methods, Statistical analysis)
+    p: 0.68
+    n: 20 subjects
+  expected:
+  - {quantity: DF ROM knee extension before ES, value: 21.8, tolerance: 2.18, unit: degree}
+  - {quantity: DF ROM knee extension after ES, value: 21.9, tolerance: 2.19, unit: degree}
+  - {quantity: DF ROM knee 90° flexion before ES, value: 32.2, tolerance: 3.22, unit: degree}
+  - {quantity: DF ROM knee 90° flexion after ES, value: 32.2, tolerance: 3.22, unit: degree}
+  criterion: A claim of absence, judged on the paired t-test (mean ± SD shown) at P < 0.05 on the
+    goniometer values. Reproduced when neither condition differs; not reproduced when either
+    does. The data are goniometer readings, not gait recordings; whether the dataset holds them
+    is the author's to find.
+- id: table2-gait-parameters-unchanged
+  statement: Walking speed, number of steps, stride length, stance time and swing time did not
+    change after ES (Table 2).
+  source: Results, Ankle DF ROM and gait parameters, paragraph 2; Table 2
+  quote: The walking speed, stride length, and other gait parameters also did not change
+    significantly following the application of ES ( Table 2 )
+  statistics:
+  - about: walking speed
+    test: paired t-test or Wilcoxon signed-rank test, by normality (Methods, Statistical analysis)
+    p: 0.91
+    n: 20 subjects
+  - about: number of steps
+    test: paired t-test or Wilcoxon signed-rank test, by normality (Methods, Statistical analysis)
+    p: 0.99
+    n: 20 subjects
+  - about: stride length
+    test: paired t-test or Wilcoxon signed-rank test, by normality (Methods, Statistical analysis)
+    p: 0.67
+    n: 20 subjects
+  - about: stance time
+    test: paired t-test or Wilcoxon signed-rank test, by normality (Methods, Statistical analysis)
+    p: 0.21
+    n: 20 subjects
+  - about: swing time
+    test: paired t-test or Wilcoxon signed-rank test, by normality (Methods, Statistical analysis)
+    p: 0.07
+    n: 20 subjects
+  expected:
+  - {quantity: walking speed before ES, value: 1.42, tolerance: 0.142, unit: m/s}
+  - {quantity: walking speed after ES, value: 1.42, tolerance: 0.142, unit: m/s}
+  - {quantity: number of steps before ES, value: 13.6, tolerance: 1.36, unit: steps}
+  - {quantity: number of steps after ES, value: 13.6, tolerance: 1.36, unit: steps}
+  - {quantity: stride length before ES, value: 1.49, tolerance: 0.149, unit: m}
+  - {quantity: stride length after ES, value: 1.48, tolerance: 0.148, unit: m}
+  - {quantity: stance time before ES, value: 0.59, tolerance: 0.059, unit: s}
+  - {quantity: stance time after ES, value: 0.59, tolerance: 0.059, unit: s}
+  - {quantity: swing time before ES, value: 0.47, tolerance: 0.047, unit: s}
+  - {quantity: swing time after ES, value: 0.48, tolerance: 0.048, unit: s}
+  criterion: A claim of absence, judged on the paired t-test (mean ± SD shown) at P < 0.05 per
+    parameter, per-subject values averaged over the four trials (Gait parameters). Stance time is
+    HS to TO and swing time TO to the next HS of the same foot, from the event definitions in the
+    Methods. Reproduced when none of the five parameters differs; not reproduced when any does.
+    Speed, step count and stride length under the readings of O10; foot and cycles under O1 and
+    O2. The means are compared with expected either way.
+- id: fig3-hsff-up-ff-down
+  statement: After ES the HS-FF duration increased and the FF duration decreased.
+  source: Results, Ankle DF ROM and gait parameters, paragraph 3; Figure 3; S1 Table
+  quote: However, the duration of HS-FF significantly increased and FF significantly decreased
+    following use of ES
+  statistics:
+  - test: paired t-test or Wilcoxon signed-rank test, by normality (Methods, Statistical analysis)
+    p: 0.05
+    p_relation: "<"
+    n: 20 subjects
+  criterion: Durations from the event definitions in the Methods (Gait parameters), per subject
+    averaged over the four trials, under O1, O2, O3 (the rear foot and forefoot sensor areas) and
+    O9. The test per variable is not known (S1 Table, which shows both mean (SD) and median (IQR),
+    was not read); readings (a) paired t-test; (b) Wilcoxon signed-rank test. Reproduced when,
+    under one reading, HS-FF is longer after ES and FF shorter, each at P < 0.05; partially
+    reproduced when one of the two holds. No values are expected, as S1 Table was not in the text
+    read.
+- id: fig3-forefoot-contact-decrease
+  statement: The forefoot contact duration (FF + FF-TO) decreased after ES.
+  source: Results, Ankle DF ROM and gait parameters, paragraph 3; Figure 3; S1 Table
+  quote: In addition, the duration of FF + FF-TO, which means the contact duration of the forefoot
+    during the stance phase, significantly decreased after ES use
+  statistics:
+  - test: paired t-test or Wilcoxon signed-rank test, by normality (Methods, Statistical analysis)
+    p: 0.05
+    p_relation: "<"
+    n: 20 subjects
+  criterion: As fig3-hsff-up-ff-down, for FF + FF-TO. Reproduced when, under one reading, it is
+    shorter after ES at P < 0.05.
+- id: fig3-rearfoot-contact-decrease
+  statement: The contact duration under the rear foot (HS-FF + FF) decreased after ES, as under the
+    forefoot.
+  source: Discussion, paragraph 3; Figure 3
+  quote: In the present study, ES application decreased PPs under the forefoot and the rear foot,
+    as well as the duration of contact in each lesion
+  criterion: The Results state significance only for HS-FF, FF and FF + FF-TO; this decrease is
+    stated in the Discussion and its test is in S1 Table, not read. Judged as
+    fig3-hsff-up-ff-down for HS-FF + FF. Reproduced when, under one reading, it is shorter after
+    ES at P < 0.05; partially reproduced when it is shorter but not significant.
+- id: muscle-activation-sequence
+  statement: In every trial TA was active before HS and GM activity began during TA activity; TA
+    ceased near 30% of stance and became active again near 60% of stance, with the same sequence
+    before and after ES.
+  source: Results, Muscle activity, paragraph 1
+  quote: In all gait trials, TA was activated prior to HS, and the activity of GM started during TA
+    activation. The cessation of TA activity was obtained at around 30% of the stance phase, and
+    then TA was activated again at around 60% of the stance phase. The sequence of these
+    activities was similarly obtained before and after the application of ES
+  expected:
+  - {quantity: TA cessation (approximate), value: 30, tolerance: 3, unit: "% of stance"}
+  - {quantity: TA reactivation (approximate), value: 60, tolerance: 6, unit: "% of stance"}
+  criterion: RMS envelopes (50 ms window) with the 10% of per-cycle maximum threshold
+    (Electromyography), per trial. Reproduced when, in at least 90% of trials pre and post (the
+    paper says all), TA is above threshold at HS and GM onset falls while TA is above threshold,
+    and the subject means of TA cessation and reactivation are within tolerance in both
+    conditions; partially reproduced when the sequence holds in a majority of trials. The
+    90% margin is this file's reading of "all" for noisy surface EMG, stated as an assumption.
+    TA bursts under the readings of O8.
+- id: table3-gm-onset-delayed
+  statement: GM onset was delayed after ES, from 13.9 ± 3.1% to 17.1 ± 3.8% of stance (P = 0.03).
+  source: Results, Muscle activity, paragraph 1; Table 3
+  quote: Meanwhile, a significant delay of onset time and peak time of GM was obtained after ES use
+    ( Table 3 )
+  statistics:
+  - test: paired t-test (mean ± SD shown; Methods, Statistical analysis)
+    p: 0.03
+    n: 20 subjects
+  expected:
+  - {quantity: GM onset before ES, value: 13.9, tolerance: 1.39, unit: "% of stance"}
+  - {quantity: GM onset after ES, value: 17.1, tolerance: 1.71, unit: "% of stance"}
+  criterion: GM RMS (50 ms window) over stance, onset as the first upward crossing of 10% of the
+    cycle's maximum RMS, as a percentage of stance time from HS (Electromyography), per subject
+    averaged over the four trials. Cycles under O2, filtering under O6. Reproduced when a paired
+    t-test gives P < 0.05 with onset later after ES and both means are within tolerance;
+    partially reproduced when the test holds but a mean is out of tolerance. The Wilcoxon test
+    is shown as a variant.
+- id: table3-gm-peak-delayed
+  statement: GM peak time was delayed after ES, from 49.6 ± 3.4% to 58.1 ± 1.6% of stance (P =
+    0.04).
+  source: Results, Muscle activity, paragraph 1; Table 3; Discussion, paragraph 2
+  quote: In the present study, the peak time of GM was delayed from 49.6 ± 3.4% to 58.1 ± 1.6% by
+    the application of ES
+  statistics:
+  - test: paired t-test (mean ± SD shown; Methods, Statistical analysis)
+    p: 0.04
+    n: 20 subjects
+  expected:
+  - {quantity: GM peak time before ES, value: 49.6, tolerance: 4.96, unit: "% of stance"}
+  - {quantity: GM peak time after ES, value: 58.1, tolerance: 5.81, unit: "% of stance"}
+  criterion: As table3-gm-onset-delayed, with peak time the time of the maximum of the GM RMS in
+    stance.
+- id: table3-gm-unchanged
+  statement: GM %IEMG, active time and cessation time did not change after ES (%IEMG 7.0 to 8.4%,
+    median; active time 66.6 to 67.4%; cessation 83.7 to 84.8% of stance).
+  source: Results, Muscle activity, paragraph 1; Table 3
+  quote: "%IEMG, active time and cessation time of all muscle did not change after ES application
+    ( Table 3 )"
+  statistics:
+  - about: GM %IEMG
+    test: Wilcoxon signed-rank test (median shown; Methods, Statistical analysis)
+    p: 0.91
+    n: 20 subjects
+  - about: GM active time
+    test: paired t-test (mean ± SD shown)
+    p: 0.64
+    n: 20 subjects
+  - about: GM cessation time
+    test: paired t-test (mean ± SD shown)
+    p: 0.47
+    n: 20 subjects
+  expected:
+  - {quantity: GM median %IEMG before ES, value: 7.0, tolerance: 0.7, unit: "%"}
+  - {quantity: GM median %IEMG after ES, value: 8.4, tolerance: 0.84, unit: "%"}
+  - {quantity: GM active time before ES, value: 66.6, tolerance: 6.66, unit: "% of stance"}
+  - {quantity: GM active time after ES, value: 67.4, tolerance: 6.74, unit: "% of stance"}
+  - {quantity: GM cessation time before ES, value: 83.7, tolerance: 8.37, unit: "% of stance"}
+  - {quantity: GM cessation time after ES, value: 84.8, tolerance: 8.48, unit: "% of stance"}
+  criterion: A claim of absence, judged on the paper's tests as Table 3 presents them, the
+    Wilcoxon signed-rank test for %IEMG and paired t-tests for active and cessation time, at P <
+    0.05. Active time is the time above the 10% threshold in stance, cessation the last downward
+    crossing, both as a percentage of stance (Electromyography); %IEMG under O7. Reproduced when
+    none differs; not reproduced when any does. The parenthesised values beside the medians
+    (3.1 to 42.5, 3.2 to 18.3) are read as ranges or interquartile ranges; they are reported,
+    not judged.
+- id: table3-ta-unchanged
+  statement: TA %IEMG, active time, onset time, peak time and cessation time did not change after
+    ES (Table 3).
+  source: Results, Muscle activity, paragraph 1; Table 3
+  quote: "%IEMG, active time and cessation time of all muscle did not change after ES application (
+    Table 3 ), and onset time and peak time of TA also did not change ( Table 3 )"
+  statistics:
+  - about: TA %IEMG
+    test: Wilcoxon signed-rank test (median shown)
+    p: 1
+    n: 20 subjects
+  - about: TA active time
+    test: Wilcoxon signed-rank test (median shown)
+    p: 0.25
+    n: 20 subjects
+  - about: TA onset time
+    test: paired t-test (mean ± SD shown)
+    p: 0.38
+    n: 20 subjects
+  - about: TA peak time
+    test: paired t-test (mean ± SD shown)
+    p: 0.59
+    n: 20 subjects
+  - about: TA cessation time
+    test: paired t-test (mean ± SD shown)
+    p: 0.18
+    n: 20 subjects
+  expected:
+  - {quantity: TA median %IEMG before ES, value: 2.1, tolerance: 0.21, unit: "%"}
+  - {quantity: TA median %IEMG after ES, value: 2.1, tolerance: 0.21, unit: "%"}
+  - {quantity: TA median active time before ES, value: 60.4, tolerance: 6.04, unit: "% of stance"}
+  - {quantity: TA median active time after ES, value: 67.6, tolerance: 6.76, unit: "% of stance"}
+  - {quantity: TA onset time before ES, value: 65.5, tolerance: 6.55, unit: "% of stance"}
+  - {quantity: TA onset time after ES, value: 68.5, tolerance: 6.85, unit: "% of stance"}
+  - {quantity: TA peak time before ES, value: 3.3, tolerance: 0.33, unit: "% of stance"}
+  - {quantity: TA peak time after ES, value: 3.2, tolerance: 0.32, unit: "% of stance"}
+  - {quantity: TA cessation time before ES, value: 28.2, tolerance: 2.82, unit: "% of stance"}
+  - {quantity: TA cessation time after ES, value: 25.7, tolerance: 2.57, unit: "% of stance"}
+  criterion: A claim of absence, judged on the paper's tests as Table 3 presents them (Wilcoxon
+    signed-rank for %IEMG and active time, paired t-tests for the rest) at P < 0.05, measures as
+    in table3-gm-unchanged, TA onset and cessation under the readings of O8. Reproduced when
+    none of the five differs; not reproduced when any does. The means against expected are
+    reported either way.
