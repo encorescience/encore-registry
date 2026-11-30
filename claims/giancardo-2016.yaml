@@ -1,0 +1,625 @@
+# Claims for Giancardo, Sanchez-Ferro, Arroyo-Gallego et al. (2016), Sci. Rep. 6, 34468, on
+# PhysioNet nqmitcsxpd (neuroQWERTY MIT-CSXPD).
+# Written by an agent (model claude-opus-5-5, Claude Code, runner GitHub Actions), 2026-11-30,
+# protocol pilot-20 (docs/protocol.md, Reader).
+#
+# Text read: the version of record as served by Europe PMC (PMC5050498, open access JATS,
+# flattened to paper/10.1038-srep34468.txt), with main text, Results, Discussion, Experimental
+# Procedures, Methods, figure legends and Tables 1 to 4. The Supplementary Information
+# (Figs S.1 to S.5, cited for the logistic regression models and the window-level ROC) is not in
+# the text, which holds its title only, and no PDF was available. The results the supplement is
+# cited for are stated, with their covariates, in the main text, so the claims are written from
+# it; the details the supplement would hold (the fitted logistic models) are named as open. The
+# display equations of the Methods (the window, the feature vector, the regression model) were
+# lost in extraction; their symbols are missing from the sentences around them, and what the
+# surrounding text fixes is used.
+#
+# Code: the paper links no analysis code. It names https://www.neuroqwerty.com for the Windows
+# and Macintosh versions of the key-logging software only. The archive lists Python and
+# notebook files among the dataset's contents; they were not read (readers do not open the
+# dataset's files).
+#
+# Data the paper used. 85 subjects in two cohorts recruited in Madrid.
+# - Early-PD dataset, 31 subjects, 18 early PD (Hoehn-Yahr I and II, diagnosed under 5 years,
+#   one at 6 years) and 13 healthy spouses as controls. Two clinic visits 7 to 30 days apart,
+#   levodopa withheld 18 hours before each. UPDRS-III by two blinded specialists. The clinical
+#   and motor test scores are averaged over the two visits.
+# - De-novo dataset, 54 subjects, 24 newly diagnosed drug-naive PD and 30 controls. One visit,
+#   UPDRS-III by one specialist.
+# Each visit had a UPDRS-III evaluation, single key tapping (presses in 60 s per hand, averaged
+# over hands), alternating finger tapping (two buttons about 25 cm apart, averaged over hands;
+# missing for 5 PD and 4 controls of the Early-PD dataset) and a typing test (a folk tale
+# transcribed in a word processor, about 14 minutes) during which the press and release time of
+# each key was logged. Per-subject demographics are sex, age, years of education and disease
+# duration. Typing speed is the average number of keys pressed per minute.
+#
+# Method fixed by the Methods (Signal Representation, Ensemble regression) and Fig. 1 legend.
+# Hold time (HT) is release minus press of a key; only alphanumeric keys, symbols and the space
+# bar are kept. The HT series is cut into non-overlapping 90 s windows; windows with fewer than
+# 30 (N_w/3) key presses are dropped. Per window, 7 features: the fraction of outlier HTs (more
+# than 1.5 IQR below Q1 or above Q3), the quartile skewness (Q2 - Q1)/(Q3 - Q1), the 4 bins of
+# an equally spaced normalized HT histogram from 0 to 0.5 s, and v_de, the overlap d1 - p2
+# between the release of one key and the press of the next, set to 0 when negative. Each window
+# is scored by an ensemble of 200 linear epsilon-SVR models (LibSVM), each trained on a bootstrap
+# sample of the training windows with normalized UPDRS-III as the target, C = 0.094 and
+# epsilon = 0.052 fixed; a window's nQi is the median of the 200 outputs; a subject's nQi is the
+# mean of its window scores. Cross-validation is by cohort (Fig. 4): the Early-PD scores come
+# from models trained on the De-novo dataset and the De-novo scores from models trained on the
+# Early-PD dataset; the combined dataset pools these scores without retraining.
+#
+# Outside data. C and epsilon were chosen by grid search on a separate set of 7 PD and 18
+# controls (data of reference 23 and excluded typing data). That set is not part of this
+# dataset and is not needed, as the values are given.
+#
+# Details the paper leaves open, named in the criteria that use them.
+# O1 v_de per window. Its equation is lost; readings (a) mean, (b) median of the clipped
+#    d1 - p2 over consecutive key pairs in the window.
+# O2 histogram normalization. Readings (a) bin counts over all HTs in the window, (b) over the
+#    HTs within 0 to 0.5 s.
+# O3 feature scaling before the SVR. None is stated. Readings (a) raw features, (b) features
+#    standardized with the training cohort's mean and standard deviation.
+# O4 "normalized UPDRS scores". Readings (a) UPDRS-III divided by its maximum possible score,
+#    (b) min-max scaled over the training subjects, (c) z-scored over the training subjects.
+#    For the Early-PD cohort the target is the UPDRS-III averaged over the two raters and two
+#    visits (Tests Performed, paragraph 5, averages clinical scores over visits).
+# O5 Early-PD subjects typed at two visits. Readings for a subject's nQi (a) mean over the
+#    windows of both sessions pooled, (b) mean of the two session means. Training on the
+#    Early-PD cohort uses the windows of both sessions.
+# O6 whether the 30-press minimum counts presses before or after the key filter, and where the
+#    first window starts (first kept key press as a standard choice).
+# O7 the bootstrap sample is of training windows (the Methods' "l training vector and target
+#    values"), with l equal to the number of training windows as a standard choice. Random
+#    seeds are a standard choice; the notebook runs several seeds and reports the spread.
+# O8 the logistic regression p-value. Readings (a) Wald test of the metric's coefficient,
+#    (b) likelihood-ratio test of adding the metric. Covariates as each claim states.
+# O9 the AUC confidence interval. Readings (a) DeLong, (b) stratified bootstrap percentile.
+# Tolerances. Group means use 10% of the value: the standard deviations Table 1 and Table 3
+# print are spreads over subjects, too wide to judge a mean by. AUCs use the half-width of the
+# paper's 95% CI where one is given.
+schema_version: 2
+paper: doi:10.1038/srep34468
+claims:
+- id: fig2a-nqi-pd-vs-controls
+  statement: Subject nQi scores differ between the 42 PD subjects and the 43 controls, with PD
+    higher, significantly after adjusting for sex, age, years of education and typing speed in a
+    logistic regression (p = 0.001).
+  source: Results, paragraph 1; Figure 2a and legend
+  quote: After accounting for sex, age, years of education and typing speed (a common metric for
+    typing skills) with a logistic regression model, the difference between the two groups
+    measured with nQi are statistically significant (p-value = 0.001
+  statistics:
+  - test: logistic regression with sex, age, years of education and typing speed as covariates
+    p: 0.001
+    n: 42 PD and 43 controls
+  criterion: Subject nQi as in the opening comment, under each combination of readings O1 to O5.
+    A logistic regression of group (PD against control) on nQi, sex, age, years of education and
+    typing speed (keys per minute, Table 3 legend), with the p-value of nQi read as O8 allows.
+    Reproduced when, under a combination of readings, the nQi p-value is below 0.05 and the PD
+    median nQi exceeds the control median; the p-values are reported against the printed 0.001.
+- id: table1-nqi-means
+  statement: The mean nQi is 0.130 (SD 0.085) in PD and 0.060 (SD 0.057) in controls, a
+    difference significant by a two-sided Mann-Whitney U test (p < 0.001).
+  source: Table 1, row Avg. nQi
+  inferred: The means and the unadjusted test are only in Table 1; no sentence states them.
+  statistics:
+  - test: two-sided Mann-Whitney U test
+    p: 0.001
+    p_relation: "<"
+    n: 42 PD and 43 controls
+  expected:
+  - quantity: mean subject nQi, PD
+    value: 0.130
+    tolerance: 0.013
+  - quantity: mean subject nQi, controls
+    value: 0.060
+    tolerance: 0.006
+  criterion: Subject nQi under each combination of readings O1 to O5. Reproduced when, under one
+    combination, both means are within tolerance and the Mann-Whitney test gives p < 0.001.
+    Partially reproduced when the test holds but no combination puts both means in tolerance.
+    The values depend on the unknown target scale (O4); the readings are all shown.
+- id: table1-nqi-covariates-not-significant
+  statement: In the adjusted logistic model for nQi none of the covariates (sex, age, years of
+    education, typing speed) is significant.
+  source: Table 1, footnote a
+  quote: In the adjusted model for nQi, none of the co-variates reached statistical significance
+  criterion: A claim of absence, judged on the model of fig2a-nqi-pd-vs-controls at alpha 0.05
+    (the paper's threshold is not printed; 0.05 is the level its asterisks use). Reproduced when
+    no covariate has p < 0.05, not reproduced when any does; every covariate's coefficient and
+    p-value are reported. The model is in supplementary Fig. S.3, which is not in the text read.
+  depends_on:
+  - fig2a-nqi-pd-vs-controls
+- id: fig2b-denovo-vs-controls
+  statement: De-novo PD subjects differ significantly from controls in nQi, adjusting for sex,
+    age, years of education and typing speed (p = 0.022).
+  source: Results, paragraph 1; Figure 2b and legend
+  quote: These two subgroups show a statistically significant difference from the control group
+    (de-novo/controls p = 0.022, early PD/controls p = 0.003)
+  statistics:
+  - test: logistic regression with sex, age, years of education and typing skills as covariates
+    p: 0.022
+    n: 24 de-novo PD and the controls
+  criterion: As fig2a-nqi-pd-vs-controls, with the 24 de-novo PD subjects as the PD group. The
+    control group is open; Figure 2b shows a single "controls group". Readings (a) all 43
+    controls, (b) the 30 controls of the De-novo dataset. Reproduced when, under one reading
+    (with readings O1 to O5 and O8), nQi has p < 0.05 with de-novo PD higher.
+- id: fig2b-early-pd-vs-controls
+  statement: Early PD subjects (medicated, tested 18 hours after their last dose) differ
+    significantly from controls in nQi, adjusting for sex, age, years of education and typing
+    speed (p = 0.003).
+  source: Results, paragraph 1; Figure 2b and legend
+  quote: Both PD sub-groups are significantly different from the controls group (de-novo/controls
+    p = 0.022, early PD/controls p = 0.003)
+  statistics:
+  - test: logistic regression with sex, age, years of education and typing skills as covariates
+    p: 0.003
+    n: 18 early PD and the controls
+  criterion: As fig2b-denovo-vs-controls, with the 18 early PD subjects as the PD group, and the
+    control readings (a) all 43 controls, (b) the 13 controls of the Early-PD dataset.
+- id: fig3-nqi-auc
+  statement: nQi separates PD from controls on the combined dataset with an AUC of 0.81 (95% CI
+    0.72 to 0.88), the best of the three motor measures.
+  source: Results, paragraph 2; Figure 3
+  quote: nQi showed the best classification performance with an Area under the Receiving
+    Operating Characteristic Curve (AUC) of 0.81 (0.72–0.88 95% CI, p-value = 0.001)
+  statistics:
+  - test: logistic regression with sex, age and years of education (and typing speed) as
+      covariates
+    p: 0.001
+    ci:
+      level: 0.95
+      low: 0.72
+      high: 0.88
+    n: 42 PD and 43 controls
+  expected:
+    quantity: AUC of subject nQi, PD against controls, combined dataset
+    value: 0.81
+    tolerance: 0.08
+  criterion: The ROC of subject nQi with PD as the positive class and higher nQi as more likely
+    PD (Results, paragraph 2, reads the AUC as the probability a PD subject ranks higher).
+    Tolerance is the half-width of the paper's CI. Reproduced when, under one combination of
+    readings O1 to O5, the AUC is within tolerance; the CI is computed under each reading of O9.
+- id: table4-early-pd-auc
+  statement: Trained on the De-novo dataset and tested on the Early-PD dataset, nQi separates
+    early PD from controls with an AUC of 0.92.
+  source: Results, paragraph 4; Table 4
+  quote: We obtained the following AUC... 0.92 for the Early-PD dataset, 0.77 for the De-novo
+    dataset and 0.81 for the combined dataset
+  expected:
+    quantity: AUC of subject nQi, Early-PD dataset (18 PD, 13 controls)
+    value: 0.92
+    tolerance: 0.092
+  criterion: Models trained on the De-novo windows, scores on the Early-PD subjects, ROC as in
+    fig3-nqi-auc. Reproduced when, under one combination of readings O1 to O5, the AUC is
+    within tolerance (capped at 1).
+- id: table4-denovo-auc
+  statement: Trained on the Early-PD dataset and tested on the De-novo dataset, nQi separates
+    de-novo PD from controls with an AUC of 0.77.
+  source: Results, paragraph 4; Table 4
+  quote: We obtained the following AUC... 0.77 for the De-novo dataset
+  expected:
+    quantity: AUC of subject nQi, De-novo dataset (24 PD, 30 controls)
+    value: 0.77
+    tolerance: 0.077
+  criterion: Models trained on the Early-PD windows, scores on the De-novo subjects, ROC as in
+    fig3-nqi-auc. Reproduced when, under one combination of readings O1 to O5, the AUC is
+    within tolerance.
+- id: window-level-auc
+  statement: Taking each 90 s window independently, nQi separates PD from controls on the
+    combined dataset with an AUC of 0.79 (95% CI 0.76 to 0.82).
+  source: Results, paragraph 5 (after Fig. 4); supplementary Fig. S.5
+  quote: In this case we obtained an AUC = 0.79 (0.76–0.82 95% CI) for the nQi on the combined
+    dataset
+  statistics:
+  - ci:
+      level: 0.95
+      low: 0.76
+      high: 0.82
+  expected:
+    quantity: AUC of window nQi, PD against controls, combined dataset
+    value: 0.79
+    tolerance: 0.03
+  criterion: The ROC over all kept windows of all subjects, each window labelled with its
+    subject's group, scores from the cross-cohort models. Tolerance is the half-width of the
+    paper's CI. Reproduced when, under one combination of readings O1 to O4 and O6, the AUC is
+    within tolerance. Supplementary Fig. S.5 is not in the text read.
+- id: fig3-aft-auc
+  statement: Alternating finger tapping separates PD from controls with an AUC of 0.75 (95% CI
+    0.64 to 0.83), and contributes significantly in a logistic regression adjusting for sex,
+    age and years of education (p < 0.001).
+  source: Results, paragraph 2; Figure 3; Table 1
+  quote: alternating finger tapping had a lower performance with an AUC = 0.75 (0.64–0.83 95%
+    CI, p-value < 0.001)
+  statistics:
+  - test: logistic regression with sex, age and years of education as covariates
+    p: 0.001
+    p_relation: "<"
+    ci:
+      level: 0.95
+      low: 0.64
+      high: 0.83
+  expected:
+    quantity: AUC of alternating finger tapping, PD against controls
+    value: 0.75
+    tolerance: 0.095
+  criterion: Subject score is the mean over hands, averaged over the two Early-PD visits (Tests
+    Performed). The ROC has PD as positive and fewer presses as more likely PD. The 9 Early-PD
+    subjects without the test (Tests Performed, paragraph 2) are left out, so n is 37 PD and 39
+    controls; the paper does not say how Figure 3 treats them. Tolerance is the half-width of the
+    paper's CI. Reproduced when the AUC is within tolerance and the logistic regression p-value
+    (O8) is below 0.05.
+- id: fig3-skt-auc
+  statement: Single key tapping separates PD from controls with an AUC of 0.61 (95% CI 0.51 to
+    0.71); its adjusted p-value is printed as 0.35 in the Results and 0.035 in Table 1.
+  source: Results, paragraph 2; Figure 3; Table 1, row Avg. Single Key Tapping
+  quote: single key tapping with AUC = 0.61 (0.51–0.71 95% CI, p-value = 0.35)
+  statistics:
+  - about: adjusted p as printed in the Results
+    test: logistic regression with sex, age and years of education as covariates
+    p: 0.35
+    ci:
+      level: 0.95
+      low: 0.51
+      high: 0.71
+  - about: adjusted p as printed in Table 1
+    test: logistic regression with sex, age and years of education as covariates
+    p: 0.035
+  expected:
+    quantity: AUC of single key tapping, PD against controls
+    value: 0.61
+    tolerance: 0.10
+  criterion: Subject score is the mean over hands, averaged over the two Early-PD visits. ROC
+    with PD as positive and fewer presses as more likely PD, 42 PD and 43 controls. Tolerance is
+    the half-width of the paper's CI. Reproduced when the AUC is within tolerance. The two
+    printed adjusted p-values disagree (0.35 and 0.035); the computed p (O8) is reported and
+    the one it matches, if either, is named, as a deviation.
+- id: fig3-nqi-vs-aft-delong
+  statement: The nQi ROC curve has a higher AUC than that of alternating finger tapping (DeLong's
+    test for correlated ROC curves, p < 0.001).
+  source: Figure 3 legend
+  quote: The nQi score shows the best performance in comparison with alternating finger tapping
+    (p < 0.001) and single key tapping (p < 0.001)
+  statistics:
+  - test: DeLong's test for correlated ROC curves
+    p: 0.001
+    p_relation: "<"
+  depends_on:
+  - fig3-nqi-auc
+  - fig3-aft-auc
+  criterion: DeLong's test of the two correlated AUCs, on the subjects with both scores (the
+    paired test needs them). Reproduced when, under one combination of readings O1 to O5,
+    p < 0.001 with nQi higher; partially reproduced when p < 0.05 with nQi higher.
+- id: fig3-nqi-vs-skt-delong
+  statement: The nQi ROC curve has a higher AUC than that of single key tapping (DeLong's test,
+    p < 0.001).
+  source: Figure 3 legend
+  quote: The nQi score shows the best performance in comparison with alternating finger tapping
+    (p < 0.001) and single key tapping (p < 0.001)
+  statistics:
+  - test: DeLong's test for correlated ROC curves
+    p: 0.001
+    p_relation: "<"
+    n: 42 PD and 43 controls
+  depends_on:
+  - fig3-nqi-auc
+  - fig3-skt-auc
+  criterion: As fig3-nqi-vs-aft-delong, on all 85 subjects.
+- id: fig3-aft-vs-skt-delong
+  statement: Alternating finger tapping has a higher AUC than single key tapping (DeLong's test,
+    p = 0.008).
+  source: Figure 3 legend
+  quote: In our cohort, the former showed better performance than the latter (p = 0.008)
+  statistics:
+  - test: DeLong's test for correlated ROC curves
+    p: 0.008
+  depends_on:
+  - fig3-aft-auc
+  - fig3-skt-auc
+  criterion: DeLong's test of the two correlated AUCs on the subjects with both tests.
+    Reproduced when p < 0.05 with alternating finger tapping higher; p is reported against 0.008.
+- id: table1-aft-means
+  statement: Alternating finger tapping averages 95.37 (SD 22.01) presses in PD and 128.37 (SD
+    28.85) in controls, a difference significant by a two-sided Mann-Whitney U test (p < 0.001).
+  source: Table 1, row Avg. Alternating Finger Tapping
+  inferred: Numbers only in Table 1; no sentence states them.
+  statistics:
+  - test: two-sided Mann-Whitney U test
+    p: 0.001
+    p_relation: "<"
+  expected:
+  - quantity: mean alternating finger tapping score, PD
+    value: 95.37
+    tolerance: 9.54
+  - quantity: mean alternating finger tapping score, controls
+    value: 128.37
+    tolerance: 12.84
+  criterion: Scores as in fig3-aft-auc, subjects without the test left out. Reproduced when both
+    means are within tolerance and the Mann-Whitney p is below 0.001.
+- id: table1-skt-means
+  statement: Single key tapping averages 162.88 (SD 24.09) presses in PD and 170.85 (SD 16.45) in
+    controls; the difference is not significant unadjusted (Mann-Whitney p = 0.08).
+  source: Table 1, row Avg. Single Key Tapping
+  inferred: Numbers only in Table 1; no sentence states them.
+  statistics:
+  - test: two-sided Mann-Whitney U test
+    p: 0.08
+    n: 42 PD and 43 controls
+  expected:
+  - quantity: mean single key tapping score, PD
+    value: 162.88
+    tolerance: 16.29
+  - quantity: mean single key tapping score, controls
+    value: 170.85
+    tolerance: 17.09
+  criterion: Scores as in fig3-skt-auc. Both means within tolerance, and, as a claim of
+    absence, the two-sided Mann-Whitney test at 0.05 does not find the difference; the p-value
+    and the difference of medians are reported either way.
+- id: table1-updrs-means
+  statement: Mean UPDRS-III is 20.6 (SD 7.7) in PD and 1.9 (SD 1.8) in controls (Mann-Whitney
+    p < 0.001), and it separates PD from controls perfectly.
+  source: Table 1, row Avg. UPDRS-III; Results, paragraph 2
+  quote: Therefore, UPDRS-III, which is based on clinical evaluations, can discriminate PD
+    subjects from controls perfectly
+  statistics:
+  - test: two-sided Mann-Whitney U test
+    p: 0.001
+    p_relation: "<"
+  expected:
+  - quantity: mean UPDRS-III, PD
+    value: 20.6
+    tolerance: 2.06
+  - quantity: mean UPDRS-III, controls
+    value: 1.9
+    tolerance: 0.19
+  criterion: UPDRS-III per subject, averaged over raters and visits in the Early-PD dataset (O4).
+    Reproduced when both means are within tolerance, the Mann-Whitney p is below 0.001 and the
+    AUC of UPDRS-III is 1.
+- id: table2-equal-cost-cutoff
+  statement: With equal costs for false negatives and false positives, the cut-off maximizing
+    the generalized Youden index is 0.078, giving sensitivity 0.71, specificity 0.84 and
+    accuracy 0.78 (30 TP, 12 FN, 36 TN, 7 FP).
+  source: Results, paragraph 2; Table 2, row 1/1
+  quote: Assuming that the cost of misclassifying PD and controls is equal, nQi obtains 0.71/0.84
+    sensitivity/specificity and 0.78 accuracy
+  expected:
+  - quantity: cut-off on subject nQi
+    value: 0.078
+    tolerance: 0.0078
+  - quantity: sensitivity
+    value: 0.71
+    tolerance: 0.071
+  - quantity: specificity
+    value: 0.84
+    tolerance: 0.084
+  - quantity: accuracy
+    value: 0.78
+    tolerance: 0.078
+  depends_on:
+  - fig3-nqi-auc
+  criterion: On the combined subject nQi, the threshold that maximizes the generalized Youden
+    index (Table 2 legend, reference 35, not in the text read) with cost ratio 1. The index's
+    weight on specificity is open; readings (a) the cost ratio alone, (b) the cost ratio times
+    the sample's control-to-PD ratio 43/42. Reproduced when, under one reading (with O1 to O5),
+    all four values are within tolerance. The counts are reported. The cut-off depends on the
+    target scale (O4).
+- id: table2-fn-cost-double-cutoff
+  statement: When a false negative costs twice a false positive, the estimated cut-off is 0.075,
+    giving sensitivity 0.74, specificity 0.79 and accuracy 0.76 (31 TP, 11 FN, 34 TN, 9 FP).
+  source: Table 2, row 2/1
+  inferred: Numbers only in Table 2; the legend states the cost assumptions.
+  expected:
+  - quantity: cut-off on subject nQi
+    value: 0.075
+    tolerance: 0.0075
+  - quantity: sensitivity
+    value: 0.74
+    tolerance: 0.074
+  - quantity: specificity
+    value: 0.79
+    tolerance: 0.079
+  - quantity: accuracy
+    value: 0.76
+    tolerance: 0.076
+  depends_on:
+  - fig3-nqi-auc
+  criterion: As table2-equal-cost-cutoff, with false negatives costing twice false positives.
+- id: table2-fp-cost-double-cutoff
+  statement: When a false positive costs twice a false negative, the estimated cut-off is 0.105,
+    giving sensitivity 0.55, specificity 0.95 and accuracy 0.75 (23 TP, 19 FN, 41 TN, 2 FP).
+  source: Table 2, row 1/2
+  inferred: Numbers only in Table 2; the legend states the cost assumptions.
+  expected:
+  - quantity: cut-off on subject nQi
+    value: 0.105
+    tolerance: 0.0105
+  - quantity: sensitivity
+    value: 0.55
+    tolerance: 0.055
+  - quantity: specificity
+    value: 0.95
+    tolerance: 0.095
+  - quantity: accuracy
+    value: 0.75
+    tolerance: 0.075
+  depends_on:
+  - fig3-nqi-auc
+  criterion: As table2-equal-cost-cutoff, with false positives costing twice false negatives.
+- id: table3-combined-matched
+  statement: In the combined dataset (42 PD, 43 controls) PD and controls do not differ in sex
+    (18 and 26 women), age (59.0 and 60.1 years), years of education (15.2 and 15.3) or typing
+    speed (97.91 and 112.3 keys per minute); mean disease duration in PD is 2.58 years.
+  source: Table 3, Combined dataset; Table 3 legend
+  quote: With the exception of PD-specific scores (disease onset), the attributes of the control
+    and PD subjects are statistically similar (using the two-sided Mann-Whitney U test)
+  statistics:
+  - about: sex
+    test: two-sided Mann-Whitney U test
+    p: 0.11
+  - about: age
+    test: two-sided Mann-Whitney U test
+    p: 0.53
+  - about: years of education
+    test: two-sided Mann-Whitney U test
+    p: 0.98
+  - about: typing speed
+    test: two-sided Mann-Whitney U test
+    p: 0.35
+  expected:
+  - quantity: women, PD
+    value: 18
+    tolerance: 1.8
+  - quantity: women, controls
+    value: 26
+    tolerance: 2.6
+  - quantity: mean age, PD
+    value: 59.0
+    tolerance: 5.9
+    unit: years
+  - quantity: mean age, controls
+    value: 60.1
+    tolerance: 6.0
+    unit: years
+  - quantity: mean years of education, PD
+    value: 15.2
+    tolerance: 1.5
+  - quantity: mean years of education, controls
+    value: 15.3
+    tolerance: 1.5
+  - quantity: mean typing speed, PD
+    value: 97.91
+    tolerance: 9.79
+    unit: keys per minute
+  - quantity: mean typing speed, controls
+    value: 112.3
+    tolerance: 11.2
+    unit: keys per minute
+  - quantity: mean disease duration, PD
+    value: 2.58
+    tolerance: 0.26
+    unit: years
+  criterion: Typing speed is the average number of keys pressed per minute (Table 3 legend);
+    open is whether all keys or only the kept keys count and over what duration. Readings (a)
+    all key presses over the time from first to last press, (b) kept keys over the same time.
+    In the Early-PD dataset speed is averaged over the two visits. A claim of absence for each
+    attribute, judged on the two-sided Mann-Whitney test at 0.05 (sex coded 0 and 1, as the
+    legend gives one test for all attributes). Reproduced when the values are within tolerance
+    and no test finds a difference; each p-value is reported.
+- id: table3-denovo-matched
+  statement: In the De-novo dataset (24 PD, 30 controls) PD and controls do not differ in sex
+    (10 and 16 women), age (61.4 and 61.8), years of education (15.5 and 14.9) or typing speed
+    (97.2 and 110.3 keys per minute); mean disease duration is 1.60 years.
+  source: Table 3, De-novo dataset
+  inferred: Numbers only in Table 3; its legend states the comparison for all three datasets.
+  statistics:
+  - about: sex
+    test: two-sided Mann-Whitney U test
+    p: 0.40
+  - about: age
+    test: two-sided Mann-Whitney U test
+    p: 0.68
+  - about: years of education
+    test: two-sided Mann-Whitney U test
+    p: 0.55
+  - about: typing speed
+    test: two-sided Mann-Whitney U test
+    p: 0.51
+  expected:
+  - quantity: women, PD
+    value: 10
+    tolerance: 1
+  - quantity: women, controls
+    value: 16
+    tolerance: 1.6
+  - quantity: mean age, PD
+    value: 61.4
+    tolerance: 6.1
+    unit: years
+  - quantity: mean age, controls
+    value: 61.8
+    tolerance: 6.2
+    unit: years
+  - quantity: mean years of education, PD
+    value: 15.5
+    tolerance: 1.6
+  - quantity: mean years of education, controls
+    value: 14.9
+    tolerance: 1.5
+  - quantity: mean typing speed, PD
+    value: 97.2
+    tolerance: 9.7
+    unit: keys per minute
+  - quantity: mean typing speed, controls
+    value: 110.3
+    tolerance: 11.0
+    unit: keys per minute
+  - quantity: mean disease duration, PD
+    value: 1.60
+    tolerance: 0.16
+    unit: years
+  criterion: As table3-combined-matched, on the De-novo subjects.
+- id: table3-early-pd-matched
+  statement: In the Early-PD dataset (18 PD, 13 controls) PD and controls do not differ in sex
+    (8 and 10 women), age (55.9 and 56.1), years of education (14.83 and 16.2) or typing speed
+    (98.9 and 117.0 keys per minute); mean disease duration is 3.89 years.
+  source: Table 3, Early-PD dataset; Table 3 legend
+  quote: (The gender may be a confound for the Early-PD dataset by itself)
+  statistics:
+  - about: sex
+    test: two-sided Mann-Whitney U test
+    p: 0.08
+  - about: age
+    test: two-sided Mann-Whitney U test
+    p: 0.95
+  - about: years of education
+    test: two-sided Mann-Whitney U test
+    p: 0.37
+  - about: typing speed
+    test: two-sided Mann-Whitney U test
+    p: 0.48
+  expected:
+  - quantity: women, PD
+    value: 8
+    tolerance: 0.8
+  - quantity: women, controls
+    value: 10
+    tolerance: 1
+  - quantity: mean age, PD
+    value: 55.9
+    tolerance: 5.6
+    unit: years
+  - quantity: mean age, controls
+    value: 56.1
+    tolerance: 5.6
+    unit: years
+  - quantity: mean years of education, PD
+    value: 14.83
+    tolerance: 1.48
+  - quantity: mean years of education, controls
+    value: 16.2
+    tolerance: 1.6
+  - quantity: mean typing speed, PD
+    value: 98.9
+    tolerance: 9.9
+    unit: keys per minute
+  - quantity: mean typing speed, controls
+    value: 117.0
+    tolerance: 11.7
+    unit: keys per minute
+  - quantity: mean disease duration, PD
+    value: 3.89
+    tolerance: 0.39
+    unit: years
+  criterion: As table3-combined-matched, on the Early-PD subjects, typing speed averaged over the
+    two visits.
+- id: typing-duration
+  statement: Subjects typed for an average of 14 minutes (SD 2.9).
+  source: Experimental Procedures, Tests Performed, paragraph 3
+  quote: All subjects typed for an average of 14 minutes (2.9 std)
+  expected:
+    quantity: mean typing duration per typing test
+    value: 14
+    tolerance: 1.4
+    unit: minutes
+  criterion: Duration of a typing test is the time from its first to its last logged key press.
+    The unit is open; readings (a) per typing test (Early-PD subjects contribute two), (b) per
+    subject, the Early-PD sessions averaged. Reproduced when the mean is within tolerance under
+    one reading.
