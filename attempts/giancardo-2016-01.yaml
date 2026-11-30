@@ -184,7 +184,7 @@ outcomes:
       0.475 to 0.728; paper 0.51 to 0.71). The adjusted p-value of the statement cannot be computed, as
       the dataset holds no sex, age or education. Unadjusted, the logistic regression gives Wald p = 0.083,
       and with typing speed as the only covariate 0.136; neither matches either printed value (0.35 in
-      the Results, 0.035 in Table 1).
+      the Results, 0.035 in Table 1), and 0.083 is nearer Table 1's 0.035.
     deviations:
       - The adjusted p-value is not computed (no covariates in the dataset); an unadjusted regression
         is shown in its place.
@@ -263,8 +263,8 @@ outcomes:
       - 0.7647
     notes: With costs FN/FP 1/1, all four values are within 10% in 64 of 288 combinations (45 to 66 over
       the five seeds); readings (a) and (b) of the Youden weight give the same cut-offs here. The first
-      listed combination meeting it (target divided by 132, pooled sessions, 30-press minimum on all keys)
-      gives cut-off 0.0741, sensitivity 0.7381, specificity 0.7907 and accuracy 0.7647. The cut-off depends
+      listed combination meeting it (target divided by 132, the two Early-PD sessions pooled under O5,
+      30-press minimum on all keys) gives cut-off 0.0741, sensitivity 0.7381, specificity 0.7907 and accuracy 0.7647. The cut-off depends
       on the target scale (-0.491 to 0.245 over all combinations); 18 of the 72 combinations with the
       target divided by 108 meet it and 46 of the 72 with it divided by 132, under each Youden reading. That
       first combination gives the same values under three seeds and falls outside tolerance under the
@@ -633,3 +633,153 @@ verifications:
         outcome: reproduced
         reason: 14.10 min (SD 2.91) per test, 14.33 per subject.
         response: No change.
+  - date: '2026-11-30'
+    kind: agent
+    by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+    reviewed: The full executed notebook after the round-1 revision (cells 0 to 85, with the conclusion cells
+      and the summary), the helper module nqwerty.py, the README, the attempt record and the claims file,
+      with the paper's full text.
+    results:
+      - claim: fig2a-nqi-pd-vs-controls
+        agrees: true
+        outcome: blocked
+        reason: Unchanged from round 1, and the outputs still support it.
+        response: No change.
+      - claim: table1-nqi-means
+        agrees: true
+        outcome: partially_reproduced
+        reason: Remains partial because recomputed nQi differs from the deposited score (Spearman 0.68 to
+          0.85). This is a method gap, not a data problem. The Summary sentence on the control mean reads
+          as if the paper's 0.060 depended on the target scale; it should say that 0.067 to 0.082 is the
+          recomputed control mean under the /108 and /132 targets.
+        response: The Summary now says that 0.067 to 0.082 is the recomputed control mean over the combinations,
+          with the target divided by 108 or 132, and that the paper and the deposited score give 0.060. Outcome
+          unchanged.
+      - claim: table1-nqi-covariates-not-significant
+        agrees: true
+        outcome: blocked
+        reason: Unchanged from round 1; the typing-speed coefficient and p requested in round 1 are now printed
+          (cell 82).
+        response: No change.
+      - claim: fig2b-denovo-vs-controls
+        agrees: true
+        outcome: blocked
+        reason: Unchanged from round 1, and the outputs still support it.
+        response: No change.
+      - claim: fig2b-early-pd-vs-controls
+        agrees: true
+        outcome: blocked
+        reason: Unchanged from round 1, and the outputs still support it.
+        response: No change.
+      - claim: fig3-nqi-auc
+        agrees: true
+        outcome: reproduced
+        reason: Reproduced on its AUC criterion alone. The statement's "best of the three motor measures"
+          fails against AFT in 288/288 combinations and with the deposited nqScore. The attempt has referred
+          this to a reader, which is the right step, but the outcome overstates the claim until the claims
+          file is fixed.
+        response: No change. The question is in questions/giancardo-2016.yaml for a reader, and the notes
+          already say that the comparison with alternating finger tapping fails.
+      - claim: table4-early-pd-auc
+        agrees: true
+        outcome: reproduced
+        reason: Unchanged from round 1, and the outputs still support it.
+        response: No change.
+      - claim: table4-denovo-auc
+        agrees: true
+        outcome: reproduced
+        reason: Unchanged from round 1, and the outputs still support it.
+        response: No change.
+      - claim: window-level-auc
+        agrees: true
+        outcome: reproduced
+        reason: Unchanged from round 1, and the outputs still support it.
+        response: No change.
+      - claim: fig3-aft-auc
+        agrees: true
+        outcome: partially_reproduced
+        reason: The AUC half is met (0.833). The adjusted p cannot be computed because the covariates are
+          missing. Partial is a reasonable label even though the criterion defines no partial outcome. The
+          AFT discrepancy (0.833 against the paper's 0.75, CI 0.64 to 0.83) is unexplained; whether it lies
+          in the deposited scores or in the paper cannot be told from these files.
+        response: No change. The discrepancy is flagged in the conclusion, the notes and the finding on these
+          scores; the files cannot settle its source.
+      - claim: fig3-skt-auc
+        agrees: true
+        outcome: reproduced
+        reason: The cell 24 sentence is wrong. 0.083 is 0.048 from 0.035 and 0.267 from 0.35, so it is nearer
+          Table 1's 0.035, on a log scale as well. The attempt record's note is correct, so the notebook and
+          the record disagree. The claims file asks for the matching printed value to be named, so this sentence
+          should be corrected. The outcome does not change.
+        response: The conclusion now says that 0.083 is nearer Table 1's 0.035 than the Results' 0.35 but equal
+          to neither, and the notes say the same. Outcome unchanged.
+      - claim: fig3-nqi-vs-aft-delong
+        agrees: true
+        outcome: not_reproduced
+        reason: The change to not_reproduced is justified, "nQi is below AFT in 0/288 combinations and in
+          the deposited score (cell 69)". The unexplained AFT discrepancy alone decides this outcome.
+        response: No change. Cell 69 prints that nQi's AUC is below that of alternating finger tapping in
+          288 of 288 combinations, and the deposited score gives z = -0.66; the report's "0/288" reads as the count of
+          combinations with nQi above it.
+      - claim: fig3-nqi-vs-skt-delong
+        agrees: true
+        outcome: partially_reproduced
+        reason: Unchanged from round 1, and the outputs still support it.
+        response: No change.
+      - claim: fig3-aft-vs-skt-delong
+        agrees: true
+        outcome: reproduced
+        reason: p = 0.0020 with AFT higher.
+        response: No change.
+      - claim: table1-aft-means
+        agrees: true
+        outcome: reproduced
+        reason: Unchanged from round 1, and the outputs still support it.
+        response: No change.
+      - claim: table1-skt-means
+        agrees: true
+        outcome: reproduced
+        reason: Unchanged from round 1, and the outputs still support it.
+        response: No change.
+      - claim: table1-updrs-means
+        agrees: true
+        outcome: reproduced
+        reason: Unchanged from round 1, and the outputs still support it.
+        response: No change.
+      - claim: table2-equal-cost-cutoff
+        agrees: true
+        outcome: reproduced
+        reason: Unchanged from round 1. In the attempt record "pooled sessions" stands for O5 = pooled; the
+          wording is loose but not wrong.
+        response: The notes now say "the two Early-PD sessions pooled under O5". Outcome unchanged.
+      - claim: table2-fn-cost-double-cutoff
+        agrees: true
+        outcome: reproduced
+        reason: Unchanged from round 1, and the outputs still support it.
+        response: No change.
+      - claim: table2-fp-cost-double-cutoff
+        agrees: true
+        outcome: reproduced
+        reason: Unchanged from round 1, and the outputs still support it.
+        response: No change.
+      - claim: table3-combined-matched
+        agrees: true
+        outcome: blocked
+        reason: Unchanged from round 1, and the outputs still support it.
+        response: No change.
+      - claim: table3-denovo-matched
+        agrees: true
+        outcome: blocked
+        reason: Unchanged from round 1, and the outputs still support it.
+        response: No change.
+      - claim: table3-early-pd-matched
+        agrees: true
+        outcome: blocked
+        reason: Unchanged from round 1, and the outputs still support it.
+        response: No change.
+      - claim: typing-duration
+        agrees: true
+        outcome: reproduced
+        reason: Unchanged from round 1, and the outputs still support it.
+        response: No change.
+    findings: []
