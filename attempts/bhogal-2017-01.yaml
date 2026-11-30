@@ -25,6 +25,11 @@ inputs:
     intervals, Hautala et al. 2010; about 1.8 for respiratory rate, Raoufy et al. 2016), as the
     claims file gives them from the paper's Discussion. No outside data are read.
   source: doi:10.3389/fphys.2017.00555 (Discussion, The overall characteristics of OSV)
+- what: The WFDB Toolbox wrappers dfa.m and msentropy.m, read (not run) to establish which options
+    the deposited script's dfa(A) and msentropy(A) calls pass to dfa.c and mse.c. Called without
+    options, neither passes any flag, so the programs' defaults apply.
+  source: https://github.com/ikarosilva/wfdb-app-toolbox at 6e81e0d4e7e275418bc13def7c29d6a4464a519b
+    (mcode/dfa.m, mcode/msentropy.m)
 outcomes:
 - claim: population-groups
   outcome: reproduced
@@ -89,8 +94,12 @@ outcomes:
     with alpha1 between 1 and 1.5 and alpha2 between 0.5 and 1. Under the claims file's readings the
     claim does not hold. Under (a), 4 to 16 and 16 to 64, alpha1 is 1.416 and alpha2 1.149. Under (b),
     4 to 16 and 16 to N/4, alpha1 is 1.416 and alpha2 0.947. alpha1 misses 1.30 +/- 0.11 by 0.006 in
-    both. The question for the paper's authors is whether the split of the script, 24 box sizes,
-    is the one used for every participant.
+    both. A two-line fit to the mean log F(n) curve over participants breaks between box sizes 41
+    and 45, next to the script's 45/49, and the participants' own best breaks have a median of 47
+    (quartiles 29 and 70), so the script's split sits near a crossover in the data. The question for
+    the paper's authors is whether the split of the script, 24 box sizes, is the one used for every
+    participant. Whether the claims file should list the script's split as a reading is asked of a
+    reader in questions/bhogal-2017.yaml.
   deviations:
   - Assumed. The paper does not say where alpha1 ends and alpha2 begins. The dataset's
     matlab-script.m, deposited by the authors with the data, runs dfa (the WFDB Toolbox wrapper of
@@ -99,7 +108,8 @@ outcomes:
     code best supports (protocol, Author, step 1.6), and the claims file's readings (a) and (b) are
     shown.
   - DFA as in dfa.c, which the Methods cite as "Software shared at PhysioNet" (Detrended fluctuation
-    analysis, paragraph 1).
+    analysis, paragraph 1). The script's dfa(A) passes no options, so the WFDB Toolbox wrapper
+    (mcode/dfa.m) runs dfa.c with its defaults.
 - claim: dfa-alpha-not-correlated-with-mean-spo2
   outcome: not_reproduced
   notebook: reproduce_bhogal_2017.ipynb
@@ -135,12 +145,12 @@ outcomes:
     The m = 0 value, 0.877, passes the same tests. The paper's comparison sets its 0.877, which
     matches the m = 0 estimate, against literature values computed with m = 2.
 - claim: fig5-sample-entropy-vs-mean-spo2
-  outcome: not_reproduced
+  outcome: partially_reproduced
   notebook: reproduce_bhogal_2017.ipynb
   output: claim:fig5-sample-entropy-vs-mean-spo2
   measured: -0.689
-  notes: With m = 2, Pearson r = -0.689, p = 3.4e-06, inverse and significant but outside -0.779 +/-
-    0.078 (the bound is -0.701). The m = 0 estimate gives r = -0.782, p = 1.8e-08, the paper's value.
+  notes: With m = 2, Pearson r = -0.689, p = 3.4e-06, inverse and significant at p < 0.01 but outside
+    -0.779 +/- 0.078 (the bound is -0.701), so the effect is present and somewhat weaker. The m = 0 estimate gives r = -0.782, p = 1.8e-08, the paper's value.
     Within groups (m = 2), young r = -0.693 and old r = -0.871.
 - claim: fig6-mse-increases-with-scale
   outcome: reproduced
@@ -175,15 +185,15 @@ outcomes:
     readings (a) and (b) both exponents also give p >= 0.05 (smallest 0.072), with group means
     outside the tolerances. The outcome does not depend on the DFA reading.
 - claim: table2-no-age-difference-sample-entropy
-  outcome: partially_reproduced
+  outcome: reproduced
   notebook: reproduce_bhogal_2017.ipynb
   output: claim:table2-no-age-difference-sample-entropy
   measured:
   - 0.122
   - 0.101
-  notes: With m = 2 the groups do not differ (young 0.122, old 0.101, t-test p = 0.311), but both
-    means are far outside 0.86 +/- 0.29 and 0.90 +/- 0.42. The criterion's test holds; the expected
-    values do not. The m = 0 estimate gives 0.859 against 0.899, p = 0.739, Table 2's values and
+  notes: With m = 2 the groups do not differ (young 0.122, old 0.101, t-test p = 0.311), which is
+    what the criterion tests. The group means are far outside 0.86 +/- 0.29 and 0.90 +/- 0.42 and in
+    the opposite order. The m = 0 estimate gives 0.859 against 0.899, p = 0.739, Table 2's values and
     p-value.
 - claim: fig7-mse-lower-in-old
   outcome: reproduced
@@ -204,7 +214,9 @@ outcomes:
     observation; the participants' data do not support an age difference in MSE.
   deviations:
   - MSE as in mse.c, the program the msentropy call of the deposited script runs; all four
-    readings of the claims file are shown, and all give the outcome.
+    readings of the claims file are shown, and all give the outcome. The script calls msentropy(A)
+    with no options, and the WFDB Toolbox wrapper (mcode/msentropy.m) then passes no flags to mse.c,
+    so mse.c's defaults (m 2, r 0.15, scales 1 to 20) are those of reading b-i.
 - claim: no-sex-difference
   outcome: reproduced
   notebook: reproduce_bhogal_2017.ipynb
@@ -262,3 +274,149 @@ findings:
     defaults, which the deposited script's msentropy call uses (m 2, r 0.15 times the SD of the
     original series, scales 1 to 20), reproduce the ANOVA F values to within 0.2 %; the authors are
     asked to confirm these parameters.
+verifications:
+- date: '2026-11-30'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The first executed notebook with the conclusion cells and the summary removed, the helper
+    module and the claims file, with the paper's full text (PMC5539125), in GitHub Actions run
+    46490176258. The verifier tested sampen, _mse_sampen, dfa_curve and rscale on synthetic series
+    against its own ports of sampenc.m, mse.c and dfa.c. It had no attempt record and took the
+    claims from the claims file; it could not load the data.
+  results:
+  - claim: population-groups
+    agrees: true
+    outcome: reproduced
+    reason: Cell 15 gives 36 participants, 20 young and 16 old, with 9 men and 11 women young and 8
+      and 8 old, mean ages 21.05 (SD 1.36) and 49.94 (SD 10.39), Mann-Whitney p = 3.1e-7. Participant
+      reading (b), 35, cannot be run because the dataset marks no excluded participant (cell 6); the
+      counts and ages match the tables at n = 36.
+    response: No change.
+  - claim: table1-mean-sd-spo2
+    agrees: true
+    outcome: reproduced
+    reason: Cell 17 gives mean SpO2 97.706 +/- 1.247 and SD of SpO2 0.7070 +/- 0.2476, under both
+      artifact readings. Reading (b) catches only values above 100 % (8 records, at most 3.1 %);
+      visually identified artifacts cannot be recovered, and every outcome is the same under both
+      artifact readings.
+    response: No change.
+  - claim: poincare-sd2-greater-than-sd1
+    agrees: true
+    outcome: partially_reproduced
+    reason: SD2 is 0.987 and exceeds SD1 in 36 of 36, but the standard SD1 is 0.153, well outside
+      0.500 +/- 0.175. The code applies the standard formulas correctly (SD1^2 + SD2^2 = 2 SD^2
+      holds); the paper's 0.500 equals mean SD/sqrt(2) to four decimals, which is not the standard
+      SD1, so the value cannot be reproduced with the standard method.
+    response: No change; the SD/sqrt(2) match is already a finding about the paper.
+  - claim: fig3-mean-spo2-vs-sd
+    agrees: true
+    outcome: reproduced
+    reason: r = -0.737, p = 3e-7 (-0.744 with artifacts replaced).
+    response: No change.
+  - claim: table1-dfa-alpha
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced only under a reading the claims file does not list. Under (a) and (b) mean
+      alpha1 is 1.416, just outside 1.30 +/- 0.11, and (a) also fails on alpha2 (1.149). Under (c),
+      the split hard-coded in the authors' deposited matlab-script.m (boxes 4 to 45 and 49 to N/4),
+      alpha1 is 1.304 and alpha2 0.872, within bounds, with alpha1 > alpha2 in 36 of 36. Because (c)
+      comes from the authors' own script and the Table 2 p-values match to three digits under it, the
+      verifier accepts it as reasonable, but the claims file missed this script as the source for the
+      crossover split. Only one participant's F(n) curve is plotted; a plot of the mean log F against
+      log n with the split points marked would show whether 45/49 sits at a real crossover or only
+      reproduces the authors' fixed index.
+    response: Added the mean log F(n) curve over participants with the three splits marked, and the
+      best break of a two-line fit. The mean curve breaks between box sizes 41 and 45, and the
+      participants' own breaks have a median of 47 (quartiles 29 and 70), so the script's split sits
+      near a crossover in the data; added to the notes and the conclusion. Added a question for a
+      reader (questions/bhogal-2017.yaml) on whether the claims file should list the script's split.
+      Cited the WFDB Toolbox dfa.m wrapper, which passes no options to dfa.c for the script's call.
+      Outcome unchanged, still marked assumed.
+  - claim: dfa-alpha-not-correlated-with-mean-spo2
+    agrees: true
+    outcome: not_reproduced
+    reason: alpha1 correlates with mean SpO2 under every reading and both artifact treatments (r about
+      -0.65, p = 2e-5); alpha2 is not significant under (b) and (c).
+    response: No change.
+  - claim: table1-sample-entropy
+    agrees: true
+    outcome: not_reproduced
+    reason: At the claim's m = 2 the mean is 0.1125 +/- 0.060, far below 0.877 +/- 0.35. The m = 0
+      estimate of sampen.m gives 0.8770 +/- 0.3495, an exact match, and sampen(A,2,0.2) in the
+      deposited script returns only m = 0 and m = 1. Every sample entropy number in the paper matches
+      the m = 0 output, likely because the script reports the first element. The claims file follows
+      the Methods (m = 2), a faithful reading of the paper, and under it the tabled values are not
+      reproduced; the notebook shows both values.
+    response: No change; the m = 0 match is already a code_mismatch finding.
+  - claim: osv-entropy-vs-hrv-rrv
+    agrees: true
+    outcome: reproduced
+    reason: The criterion holds at m = 2 (0.112) and at m = 0 (0.877). At m = 2 the result is trivial,
+      passing only because 0.112 happens to be below 1, nowhere near the paper's value; the outcome is
+      the same at m = 0.
+    response: No change; the notes already give both values and say the paper set its m = 0 value
+      against literature values at m = 2.
+  - claim: fig5-sample-entropy-vs-mean-spo2
+    agrees: false
+    outcome: partially_reproduced
+    reason: At m = 2, r = -0.689 with p = 3e-6. The direction and p < 0.01 hold, but r falls just
+      outside [-0.857, -0.701]. At m = 0, r = -0.782 (-0.779 with artifacts replaced), an exact match.
+    response: Changed from not_reproduced to partially_reproduced. The inverse correlation is present
+      and significant at p < 0.01 and only somewhat weaker than the paper's, which is what
+      partially_reproduced describes. Notes, conclusion, summary and README changed.
+  - claim: fig6-mse-increases-with-scale
+    agrees: true
+    outcome: reproduced
+    reason: All 4 MSE readings by 2 artifact readings pass; scale 20 is above scale 1, and the curve
+      rises on 18 to 19 of 19 steps.
+    response: No change.
+  - claim: mse-sum-vs-mean-spo2
+    agrees: true
+    outcome: reproduced
+    reason: r runs from -0.648 to -0.672 with p <= 2e-5 under every reading, all within -0.66 +/-
+      0.066.
+    response: No change.
+  - claim: table2-no-age-difference-spo2-sd-dfa
+    agrees: true
+    outcome: reproduced
+    reason: All p >= 0.05 under every reading. Under (c) the group means and p-values match Table 2
+      almost exactly (mean SpO2 p 0.0897, SD of SpO2 p 0.4086, alpha1 p 0.1018, alpha2 p 0.7813).
+    response: No change.
+  - claim: table2-no-age-difference-sample-entropy
+    agrees: false
+    outcome: reproduced
+    reason: At m = 2, p = 0.311 (no difference). The group means, 0.122 young and 0.101 old, are
+      outside the expected tolerances and in the opposite order to the paper. At m = 0 they match
+      exactly, 0.859 and 0.899, p = 0.739.
+    response: Changed from partially_reproduced to reproduced. The criterion tests only that p >=
+      0.05 and asks for the group means to be reported, so it is met; the notes and conclusion now
+      say that the means are outside the tolerances and in the opposite order.
+  - claim: fig7-mse-lower-in-old
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced under ANOVA reading (a) only. Under MSE reading b-i (the mse.c defaults that
+      the script's msentropy call uses) F age is 98.88 and F scale 65.34, both with df 1, 19 and p <
+      1e-8, young is higher at 20 of 20 scales, and the difference is 0.108 over scales 1 to 10
+      against 0.205 over 11 to 20. The paper's F(1, 19) only arises from treating the 20 scale-wise
+      group means as replicates; at the participant level (reading b) the age effect gives p about
+      0.17 to 0.21 under every MSE reading, and no single scale reaches p < 0.05 by Welch's test
+      (smallest p = 0.080). The criterion accepts reading (a), so the outcome stands, but the claim
+      of a significant reduction with age does not hold at the participant level. Separately, with
+      unequal groups mixed_anova computes the interaction SS from weighted cell means, a Type-I style
+      decomposition; the between-subject age test is unaffected. The verifier did not read the WFDB
+      Toolbox source, so whether the msentropy wrapper really uses r = 0.15 and scales 1 to 20 was
+      supported only indirectly by the F-value match.
+    response: Cited the WFDB Toolbox msentropy.m wrapper (repository at commit 6e81e0d, listed under
+      inputs) in the helper and the deviations; called without options it passes no flag to mse.c,
+      so mse.c's defaults (m 2, r 0.15, scales 1 to 20) apply. The mixed_anova docstring now says the
+      scale and interaction terms use subject-weighted means and that the group test does not depend
+      on this. Outcome unchanged; the notes and a finding already say the participant-level test is
+      not significant.
+  - claim: no-sex-difference
+    agrees: true
+    outcome: reproduced
+    reason: 17 men and 19 women; all p >= 0.22 for mean SpO2, SD of SpO2, alpha1 and alpha2 under
+      every reading.
+    response: No change. The verifier also asked for a per-participant table (mean, SD, SD1, SD2,
+      alpha under (c), sample entropy at m = 0 and m = 2, MSE sum) for spot comparison with Figures 3
+      and 5; it is added after the measures cell and serves every claim.

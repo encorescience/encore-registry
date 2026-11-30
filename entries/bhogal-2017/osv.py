@@ -20,7 +20,9 @@ Where the parameters come from:
   The split into alpha1 and alpha2 is open in the paper; `ALPHA_READINGS` holds the claims
   file's readings (a) and (b), and (c), the split of matlab-script.m, which fits
   `regression(S(1:24), V(1:24))` and `regression(S(25:end), V(25:end))`, that is box sizes 4
-  to 45 and 49 to N/4.
+  to 45 and 49 to N/4. The script calls `dfa(A)` with no options, so the wrapper (mcode/dfa.m of
+  github.com/ikarosilva/wfdb-app-toolbox at 6e81e0d) passes no flags to dfa.c: linear detrending,
+  the series integrated, boxes from 4 to N/4, and log10 n and log10 F(n) returned.
 - Sample entropy: `sampen` follows PhysioNet's sampen.m and sampenc.m
   (physionet.org/files/sampen/1.0.0/matlab/1.1-1/), the "MATLAB codes shared at PhysioNet" of
   the Methods: the series is standardised (mean removed, divided by the root mean square,
@@ -30,7 +32,9 @@ Where the parameters come from:
   which the `msentropy` call of matlab-script.m runs through the WFDB Toolbox: coarse-graining
   by non-overlapping means, scales 1 to 20, m 2, tolerance r times the SD (n - 1) of the
   original series, matches |difference| <= r, and nlin/scale - m templates. Its defaults are
-  r 0.15. The claims file names readings of r (0.2 or 0.15) and of the SD the tolerance uses
+  r 0.15. The script calls `msentropy(A)` with no options, and the wrapper (mcode/msentropy.m,
+  same repository and commit) then passes no flags to mse.c, whose defaults (m 2, r 0.15, scales
+  1 to 20) apply. The claims file names readings of r (0.2 or 0.15) and of the SD the tolerance uses
   (the original series, or each coarse-grained series as sampen.m would standardise it).
 - Artifacts: the visual scan of the Methods cannot be repeated. `clean_artifacts` is the claims
   file's reading (b): values of 0 or above 100 replaced by the mean of the other values, and a
@@ -268,7 +272,9 @@ def measures(x: np.ndarray) -> dict:
 
 def mixed_anova(values: np.ndarray, group: np.ndarray) -> dict:
     """Two-way ANOVA, group between subjects and scale within (split-plot), on values
-    (subjects x scales). Returns F and p for group, scale and their interaction."""
+    (subjects x scales). Returns F and p for group, scale and their interaction. With unequal
+    groups the scale and interaction sums of squares use subject-weighted means (a sequential
+    decomposition); the group test, the one the claim uses, does not depend on this."""
     from scipy import stats
     n, k = values.shape
     groups = np.unique(group)

@@ -15,11 +15,11 @@ smoking status, and the authors' MATLAB script for one record.
 | DFA exponents not correlated with mean SpO2 | Not reproduced |
 | Sample entropy 0.877 (m = 2, r = 0.2) | Not reproduced |
 | Sample entropy below respiratory rate and near heart rate variability | Reproduced |
-| Sample entropy inversely correlated with mean SpO2 (r = -0.779) | Not reproduced |
+| Sample entropy inversely correlated with mean SpO2 (r = -0.779) | Partially reproduced |
 | MSE increases with scale | Reproduced |
 | Sum of MSE inversely correlated with mean SpO2 (r = -0.66) | Reproduced |
 | No age difference in mean SpO2, SD, alpha1, alpha2 | Reproduced |
-| No age difference in sample entropy | Partially reproduced |
+| No age difference in sample entropy | Reproduced |
 | MSE lower in the old group (two-way ANOVA) | Reproduced |
 | No sex difference | Reproduced |
 
@@ -28,7 +28,8 @@ reasoning and the differences from the paper's method.
 
 The deposited script and the PhysioNet programs it calls (dfa.c, mse.c, sampen.m) reproduce the
 paper's DFA, sample entropy and MSE values. Its DFA split (box sizes 4 to 45 and 49 to N/4) gives
-Table 1's exponents. The paper's sample entropy of 0.877 matches the m = 0 estimate that
+Table 1's exponents, and a two-line fit to the mean DFA curve breaks between box sizes 41 and 45,
+next to that split. The paper's sample entropy of 0.877 matches the m = 0 estimate that
 `sampen(A,2,0.2)` returns first, where the Methods state m = 2 (0.112 here). The paper's SD1 of
 0.500 matches the SD of SpO2 divided by sqrt(2), where the standard SD1 is 0.153. The MSE age
 effect holds in the ANOVA on the 40 group-by-scale means the paper's degrees of freedom imply, but
