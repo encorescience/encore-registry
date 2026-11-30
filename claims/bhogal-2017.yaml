@@ -179,8 +179,9 @@ claims:
     with ratio 2^(1/8)), alpha the least-squares slope of log F(n) on log n. The split of
     alpha1 and alpha2 is open; readings (a) 4 to 16 and 16 to 64 samples, (b) 4 to 16 and 16
     to N/4. Reproduced when, under one reading, both means are within tolerance, mean alpha1
-    lies between 1 and 1.5 and mean alpha2 between 0.5 and 1 (the noise classes of the
-    Methods). Every reading is shown.
+    lies between 1 and 1.5 and mean alpha2 between 0.5 and 1 (white noise 0.5 and 1/f 1 from
+    the Methods; Brownian noise 1.5 is the standard value, as the Methods do not give it).
+    Every reading is shown.
 - id: dfa-alpha-not-correlated-with-mean-spo2
   statement: Neither DFA exponent is significantly correlated with mean SpO2.
   source: Results, Detrended fluctuation analysis, paragraph 1
@@ -206,9 +207,9 @@ claims:
     gives 0.877 and Table 1 0.89; the tolerance of 0.35 covers both.
 - id: osv-entropy-vs-hrv-rrv
   statement: The sample entropy of SpO2 (0.877) is lower than that of respiratory rate
-    variability in healthy adults (about 1.8) and close to that of heart rate variability (about
-    1).
-  source: Discussion, The overall characteristics of OSV, paragraph 1
+    variability in healthy adults (about 1.8) and closer to that of heart rate variability (about
+    1); the abstract states that OSV is more regular than both.
+  source: Discussion, The overall characteristics of OSV, paragraph 1; Abstract
   quote: Thus, from this study it seems that the regularity of OSV (sample entropy = 0.877) is
     closer to that of heart rate variability (HRV) data (Hautala et al., 2010 )
   data: with_inputs
@@ -217,7 +218,9 @@ claims:
   criterion: The comparison values are from the literature as the paper quotes them, about 1 for
     R-R intervals (Hautala et al. 2010) and about 1.8 for respiratory rate (Raoufy et al. 2016).
     Reproduced when the mean sample entropy of claim table1-sample-entropy is below 1.8 and
-    nearer 1 than 1.8. No test is reported.
+    nearer 1 than 1.8. No test is reported. The abstract's "more regular than heart rate
+    variability" is read as a mean below 1 and reported; it is open whether this part holds
+    at a value near 1, as Hautala et al. is quoted only as "close to 1".
 - id: fig5-sample-entropy-vs-mean-spo2
   statement: Across participants, sample entropy is inversely correlated with mean SpO2 (Pearson
     r = -0.779, p < 0.01), so higher SpO2 goes with more regular variability.
@@ -249,7 +252,7 @@ claims:
     Costa et al. 2002), then the mean over participants at each scale (Figure 6). The paper
     reports no test; the claim is judged on direction. Reproduced when the mean at scale 20
     exceeds the mean at scale 1 and the mean curve rises over most of its steps (more than 10
-    of the 19). MSE readings (a or b for m and r, i or ii for the tolerance's SD) as in the
+    of the 19, a rule chosen here, as the paper gives none). MSE readings (a or b for m and r, i or ii for the tolerance's SD) as in the
     opening comment; every reading is shown.
 - id: mse-sum-vs-mean-spo2
   statement: Across participants, the sum of the MSE values is inversely correlated with mean
@@ -395,7 +398,8 @@ claims:
     ANOVA, age between participants and scale within, on the participant values. Reproduced
     when, under one MSE reading, the age effect has p < 0.0001 with the young mean higher at most
     scales (more than 10 of 20), and the young minus old difference is larger over scales 11 to
-    20 than over scales 1 to 10. The F values are compared under reading (a), where the
+    20 than over scales 1 to 10 (both rules chosen here for "more apparent at the higher
+    scales", as the paper gives none). The F values are compared under reading (a), where the
     degrees of freedom match; under (b) only the p-values and direction. Every reading is shown.
 - id: no-sex-difference
   statement: Mean SpO2, SD of SpO2 and the DFA exponents do not differ significantly between men
@@ -404,9 +408,24 @@ claims:
   quote: The analysis also revealed that there is no significant change in these parameters
     between genders (data not shown)
   depends_on:
+  - population-groups
   - table1-dfa-alpha
   criterion: A claim of absence. The data are not shown and the test is not named; the paper's
     test for the same parameters between age groups is the two-tailed Student's t-test at p <
     0.05, which is used here, men (17) against women (19), for mean SpO2, SD of SpO2, alpha1 and
     alpha2. Reproduced when none has p < 0.05; each p and difference is reported. Needs sex per
     participant.
+checks:
+- date: 2026-11-30
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - table1-dfa-alpha. The criterion credited the 1 to 1.5 and 0.5 to 1 bounds to the Methods, but the Methods give only 0.5 (white noise) and 1 (1/f); 1.5 for Brownian noise is now named as the standard value.
+  - osv-entropy-vs-hrv-rrv. The abstract states OSV is more regular than both HRV and respiratory rate variability, which the statement left out; added to the statement and source, and reported as a mean below 1, left open because Hautala et al. is quoted only as close to 1.
+  - fig6-mse-increases-with-scale. The more-than-10-of-19-steps rule is not in the paper; now labelled a choice made here.
+  - fig7-mse-lower-in-old. The more-than-10-of-20-scales rule and the split of scales 1 to 10 against 11 to 20 are not in the paper; now labelled choices made here for "more apparent at the higher scales".
+  - no-sex-difference. Added population-groups to depends_on, since the test needs the sex counts recorded there.
+  - Open. Tables 1 and 2 count 36 participants while the Results say one was excluded; the header names both readings (36, or 35 if the dataset marks the excluded one).
+  - Open. DFA crossover range, MSE m and r, and the per-scale tolerance SD are not fixed by the Methods or the PhysioNet code; the readings in the header stand.
+  - Open. Figure 3's "total variability" is read as the SD of SpO2 (Table 1's measure); the paper does not define it further.
