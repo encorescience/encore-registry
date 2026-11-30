@@ -32,8 +32,8 @@ page says; that no record is a copy of another; and when the deflection starts a
 "about 6 seconds" before PROP application. There is one signal per record and no annotation, so no
 two streams could be compared for their clock.
 
-- `reproduce_sollai_2017.ipynb`: the analysis. It takes about two minutes, about 40 s of it reading
-  the files.
+- `reproduce_sollai_2017.ipynb`: the analysis. It takes two to three minutes, 30 to 50 s of it
+  reading the files.
 - `etg.py`: loading the records with their checksums, the onset of the deflection, the
   two-exponential fit and its maximum derivative, the amplitude and rate measures, and the
   one-way and repeated measures ANOVAs with Newman-Keuls and Duncan's tests. Other notebooks on
