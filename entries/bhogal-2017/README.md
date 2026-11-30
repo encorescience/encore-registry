@@ -26,8 +26,9 @@ smoking status, and the authors' MATLAB script for one record.
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
 
-The deposited script and the PhysioNet programs it calls (dfa.c, mse.c, sampen.m) reproduce the
-paper's DFA, sample entropy and MSE values. Its DFA split (box sizes 4 to 45 and 49 to N/4) gives
+The DFA, sample entropy and MSE values, computed as the deposited script and the PhysioNet programs
+it calls (dfa.c, mse.c, sampen.m) compute them, reproduce the paper's. The notebook uses Python ports
+of these programs in `osv.py`; neither the script nor the programs were run. Its DFA split (box sizes 4 to 45 and 49 to N/4) gives
 Table 1's exponents, and a two-line fit to the mean DFA curve breaks between box sizes 41 and 45,
 next to that split. The paper's sample entropy of 0.877 matches the m = 0 estimate that
 `sampen(A,2,0.2)` returns first, where the Methods state m = 2 (0.112 here). The paper's SD1 of

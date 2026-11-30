@@ -142,8 +142,8 @@ outcomes:
   output: claim:osv-entropy-vs-hrv-rrv
   notes: The m = 2 mean sample entropy, 0.112, is below 1.8 and nearer 1 (distance 0.888) than 1.8
     (1.688), and below 1, so the abstract's "more regular than heart rate variability" also holds.
-    The m = 0 value, 0.877, passes the same tests. The paper's comparison sets its 0.877, which
-    matches the m = 0 estimate, against literature values computed with m = 2.
+    The m = 0 value, 0.877, passes the same tests. The paper's 0.877 matches the m = 0 estimate, and
+    the paper does not give the m of the literature values it compares it with.
 - claim: fig5-sample-entropy-vs-mean-spo2
   outcome: partially_reproduced
   notebook: reproduce_bhogal_2017.ipynb
@@ -182,8 +182,9 @@ outcomes:
   notes: Student's t-test, young against old. Mean SpO2 98.02 against 97.31 % (p = 0.090), SD 0.676
     against 0.746 % (p = 0.409), alpha1 1.278 against 1.337 (p = 0.102) and alpha2 0.868 against
     0.878 (p = 0.781) under DFA reading (c), the group means and p-values of Table 2. Under
-    readings (a) and (b) both exponents also give p >= 0.05 (smallest 0.072), with group means
-    outside the tolerances. The outcome does not depend on the DFA reading.
+    readings (a) and (b) both exponents also give p >= 0.05 (smallest 0.072); under each, some group
+    means are outside the tolerances (young alpha1 1.396 against 1.28 +/- 0.098) and some inside
+    (old alpha1 1.441 against 1.34 +/- 0.11). The outcome does not depend on the DFA reading.
 - claim: table2-no-age-difference-sample-entropy
   outcome: reproduced
   notebook: reproduce_bhogal_2017.ipynb
@@ -420,3 +421,125 @@ verifications:
     response: No change. The verifier also asked for a per-participant table (mean, SD, SD1, SD2,
       alpha under (c), sample entropy at m = 0 and m = 2, MSE sum) for spot comparison with Figures 3
       and 5; it is added after the measures cell and serves every claim.
+- date: '2026-11-30'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The full executed notebook after the first revision, with its conclusion cells and summary,
+    the helper module, the README, the attempt record and the claims file, with the paper's full text.
+    No finding in the record is rated critical, so no finding was reviewed for its rating; the verifier
+    said it would not rate any of them critical, as cells 4 and 7 show no mislabelling, no duplicated
+    recordings and no clock problems.
+  results:
+  - claim: population-groups
+    agrees: true
+    outcome: reproduced
+    reason: Agrees (evidence in cell 16).
+    response: No change.
+  - claim: table1-mean-sd-spo2
+    agrees: true
+    outcome: reproduced
+    reason: Agrees (evidence in cell 19).
+    response: No change.
+  - claim: poincare-sd2-greater-than-sd1
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees (evidence in cell 22). The paper's SD1 equals the SD divided by sqrt(2); it is
+      recorded as a finding about the paper.
+    response: No change.
+  - claim: fig3-mean-spo2-vs-sd
+    agrees: true
+    outcome: reproduced
+    reason: Agrees (evidence in cell 25).
+    response: No change.
+  - claim: table1-dfa-alpha
+    agrees: true
+    outcome: reproduced
+    reason: The only assumption is stated and reasonable. The deviations say the split comes from
+      matlab-script.m (S(1:24) and S(25:end), box sizes 4 to 45 and 49 to N/4), and that under the
+      claims file's readings (a) and (b) the claim fails (alpha1 1.416). The authors deposited the
+      script with the data, Table 2's group means and p-values match under reading (c) (0.1018 and
+      0.7813, cell 49), and in cell 28 the two-line fit to the mean log F(n) breaks between box sizes
+      41 and 45 while the participants' own breaks have a median of 47. The claim is reproduced only
+      under the script's split, which the claims file does not list; this is a gap in the claims file
+      about the dataset's script, not a misreading of the paper.
+    response: No change. The reader question on whether the claims file should list the script's
+      split stays in questions/bhogal-2017.yaml.
+  - claim: dfa-alpha-not-correlated-with-mean-spo2
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees, with the same outcome under every DFA reading (cell 31). The conclusion's "p =
+      1.5e-05" and the notes' "p = 1.5e-05" and "p = 2.4e-05" are not shown, since cell 31 prints the
+      p-values only to five decimals, as 0.00002; the values are plausible and the outcome is
+      unaffected.
+    response: Cell 31 now prints p in scientific notation, which shows 1.51e-05 under reading (c) and
+      2.41e-05 under (a) and (b), the values in the conclusion and the notes.
+  - claim: table1-sample-entropy
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees (evidence in cell 34). Every sample entropy number in the paper matches the m = 0
+      estimate; under the claims file's m = 2 reading the outcome stands, and this is recorded as a
+      code_mismatch finding.
+    response: No change.
+  - claim: osv-entropy-vs-hrv-rrv
+    agrees: true
+    outcome: reproduced
+    reason: Agrees (evidence in cell 37). The conclusion's "(the literature values use m = 2)" and the
+      notes' "against literature values computed with m = 2" are shown by no output; the paper's
+      Discussion gives no m for Hautala et al. or Raoufy et al., and the inputs do not establish it.
+      The sentence should be removed or given a source.
+    response: Removed. The conclusion and the notes now say that the paper's 0.877 is the m = 0
+      estimate and that the paper does not give the m of the literature values.
+  - claim: fig5-sample-entropy-vs-mean-spo2
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees, the outcome changed as asked in round 1 (evidence in cell 40, r = -0.689 at m = 2
+      and -0.782 at m = 0).
+    response: No change.
+  - claim: fig6-mse-increases-with-scale
+    agrees: true
+    outcome: reproduced
+    reason: Agrees, with the same outcome under every MSE reading (cell 43).
+    response: No change.
+  - claim: mse-sum-vs-mean-spo2
+    agrees: true
+    outcome: reproduced
+    reason: Agrees, with the same outcome under every MSE reading (cell 46).
+    response: No change.
+  - claim: table2-no-age-difference-spo2-sd-dfa
+    agrees: true
+    outcome: reproduced
+    reason: Agrees, with the same outcome under every DFA reading (cell 49). The conclusion's "though
+      their group means are outside the tolerances" is imprecise. At least one group mean per reading
+      is outside, but some are inside; under (b), young alpha2 is 0.929 against 0.87 +/- 0.11.
+    response: The conclusion and the notes now say that under readings (a) and (b) some group means
+      are outside the tolerances and some inside, with examples from cell 49.
+  - claim: table2-no-age-difference-sample-entropy
+    agrees: true
+    outcome: reproduced
+    reason: Agrees, the outcome changed as asked in round 1 (evidence in cell 52).
+    response: No change.
+  - claim: fig7-mse-lower-in-old
+    agrees: true
+    outcome: reproduced
+    reason: Agrees under ANOVA reading (a), with the same outcome under every MSE reading (cell 55).
+      The age effect is significant only in the ANOVA on group means, not with participants as the
+      unit (p of 0.17 to 0.21), which is disclosed. The conclusion's "the per-scale t-tests are not
+      significant" is wider than cell 55, which prints per-scale Welch tests only for reading b-i on
+      the deposited series; the attempt record limits it to b-i correctly.
+    response: The conclusion now limits the per-scale tests to reading b-i.
+  - claim: no-sex-difference
+    agrees: true
+    outcome: reproduced
+    reason: Agrees, with the same outcome under every DFA reading (cell 58). Two further points apply
+      to the whole entry. The README ("The deposited script and the PhysioNet programs it calls ...
+      reproduce the paper's ... values") and the summary ("The deposited script, with PhysioNet's
+      programs, reproduces...") say something not done, since neither the script nor those programs
+      was run; the notebook uses Python ports of them in osv.py, and the wording should say the
+      measures are computed as these programs compute them. One round-1 point is not recorded, that
+      the verifier could not test series and load on the real data; it does not bear on a conclusion.
+    response: The README and the summary now say the measures are computed as the script and the
+      programs compute them, with Python ports in osv.py, and that neither was run. The round-1 point
+      on series and load is recorded here; those functions read the deposited files, check their
+      SHA-256 against the version's list and run on all 36 records in every run of the notebook
+      (load in cell 1; series in cells 4 and 7, and cell 4 checks its output against the text copy of
+      each record), so no change was made.
