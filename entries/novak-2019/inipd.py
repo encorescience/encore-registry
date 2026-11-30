@@ -35,11 +35,16 @@ Where the test parameters come from:
   is an exact F test of an ordinary least squares model with age as covariate: M1 the group effect
   on the subject's mean of baseline and post-treatment (the between-subjects test of a
   repeated-measures MANOVA), M2 the group effect on the change (the group by time test), M3 the
-  group effect on the post-treatment value. Age is age at enrolment (claims file).
+  group effect on the post-treatment value. Age is age at enrolment (claims file). As a check on
+  these readings, `wilks_group` gives the multivariate test (Wilks' lambda) of the group effect on
+  the pair (baseline, post-treatment) with age as covariate.
 - Within-group test: paired t-test, two-sided (Methods, Statistical analysis; Table 2 footnote).
 - Baseline demographics: Kolmogorov-Smirnov and chi-squared tests (Table 1 legend), variables
   assigned as the claims file reads them; exact and asymptotic Kolmogorov-Smirnov p, and Pearson
-  and likelihood-ratio chi-squared with and without continuity correction, are all computed.
+  and likelihood-ratio chi-squared with and without continuity correction, are all computed. The
+  asymptotic p is given two ways: scipy's (`method="asymp"`, a finite-n distribution at the
+  rounded effective n, which can return 0 for very small samples) and the Kolmogorov limiting
+  distribution of sqrt(n1 n2 / (n1 + n2)) D.
 - Cohen's d: the three standard deviations named in the claims file (fas-effect-size).
 - Alpha 0.05 (Methods, Statistical analysis).
 
@@ -56,6 +61,7 @@ import numpy as np
 import pandas as pd
 import statsmodels.formula.api as smf
 from scipy import stats
+from statsmodels.multivariate.manova import MANOVA
 
 SLUG = "inipdmsa"
 VERSION = "1.0"
@@ -181,6 +187,14 @@ def between_group_readings(df: pd.DataFrame, base: str, post: str, covariate: bo
     return out
 
 
+def wilks_group(df: pd.DataFrame, base: str, post: str, covariate: bool = True) -> dict:
+    """Wilks' lambda test of the group effect on (baseline, post-treatment), age as covariate."""
+    d = df[["group", "age", base, post]].dropna().rename(columns={base: "y_base", post: "y_post"})
+    formula = "y_base + y_post ~ group + age" if covariate else "y_base + y_post ~ group"
+    stat = MANOVA.from_formula(formula, data=d).mv_test().results["group"]["stat"]
+    return {"lambda": float(stat.loc["Wilks' lambda", "Value"]), "p": float(stat.loc["Wilks' lambda", "Pr > F"]), "n": len(d)}
+
+
 def cohens_d(ini: np.ndarray, placebo: np.ndarray) -> dict:
     """Cohen's d of INI minus placebo, with the three SDs of the claims file (fas-effect-size)."""
     ini, placebo = np.asarray(ini, float), np.asarray(placebo, float)
@@ -192,11 +206,14 @@ def cohens_d(ini: np.ndarray, placebo: np.ndarray) -> dict:
 
 
 def ks_readings(x: np.ndarray, y: np.ndarray) -> dict:
-    """Two-sample Kolmogorov-Smirnov p, exact and asymptotic."""
+    """Two-sample Kolmogorov-Smirnov p: exact, scipy's asymptotic, and the Kolmogorov limit."""
     x, y = np.asarray(x, float), np.asarray(y, float)
     x, y = x[~np.isnan(x)], y[~np.isnan(y)]
+    d = stats.ks_2samp(x, y).statistic
+    en = len(x) * len(y) / (len(x) + len(y))
     return {"exact": stats.ks_2samp(x, y, method="exact").pvalue,
-            "asymptotic": stats.ks_2samp(x, y, method="asymp").pvalue}
+            "asymptotic": stats.ks_2samp(x, y, method="asymp").pvalue,
+            "kolmogorov_limit": float(stats.kstwobign.sf(np.sqrt(en) * d))}
 
 
 def chi2_readings(table: np.ndarray) -> dict:

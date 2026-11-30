@@ -9,10 +9,10 @@ tables of the trial's 14 analysed participants.
 |---|---|
 | Participant flow (9 INI, 6 placebo randomized, 14 analysed) | Reproduced |
 | Medications of the participants | Blocked: data missing |
-| Table 1 demographics | Partially reproduced (placebo disease duration 5.17 against 4.6 years) |
+| Table 1 demographics | Not reproduced (placebo disease duration 5.17 against 4.6 years; 13 of 14 values match) |
 | Groups similar in demographics | Reproduced |
 | Groups similar at baseline in MoCA, HY, BDI and FAS | Not reproduced (baseline FAS differs, p 0.021 to 0.041) |
-| FAS total better after INI than placebo (p = 0.02) | Reproduced, assuming the group effect over both visits |
+| FAS total better after INI than placebo (p = 0.02) | Reproduced, assuming the group effect over both visits (the group by time test gives p = 0.27) |
 | FAS change of +5.6% and -6.5% | Reproduced |
 | S words differ between groups, F and A words do not | Reproduced, with the same assumption |
 | FAS unchanged within each group | Reproduced |
@@ -28,7 +28,7 @@ tables of the trial's 14 analysed participants.
 | UPDRS I, II and bradykinesia not different between groups | Reproduced |
 | MoCA and BDI not different between groups | Reproduced |
 | Gait unchanged | Reproduced |
-| Vital signs unchanged | Blocked: data missing (no post-treatment heart rate or blood pressure) |
+| Vital signs unchanged | Blocked: data missing (no post-treatment heart rate or blood pressure); the glucose part holds |
 | The MSA case's scores | Reproduced, assuming the second pre-treatment block is the baseline |
 | No hypoglycemia or study-related adverse events | Blocked: data missing |
 

@@ -39,29 +39,33 @@ outcomes:
     which holds a study code (1-PD to 14-PD, 1-MSA), and no drug names or doses; the project page
     and the data dictionary describe none. No other public source is named by the paper.
 - claim: table1-demographics
-  outcome: partially_reproduced
+  outcome: not_reproduced
   notebook: reproduce_novak_2019.ipynb
   output: claim:table1-demographics
   notes: 13 of the 14 values the dataset holds are within tolerance. Age INI 63.25 and placebo 62.17
     years; men/women 6/2 and 3/3; white/African American 7/1 and 6/0; BMI 23.94 (7 subjects, the
     MSA subject has none) and 28.77; INI disease duration 6.75 years. The placebo disease duration
     is 5.17 years (values 3, 3, 5, 5, 7, 8; SD 2.0) against 4.6 (SD 1.7), outside the tolerance of
-    0.46. The levodopa equivalent dose is not in the dataset and is untestable. measured is left out,
+    0.46. PD-Table1.csv and PD-Table2.csv give the same duration for every analysed subject (cell
+    claim:table1-demographics), so the difference is between the data and the paper. The levodopa
+    equivalent dose is not in the dataset and is untestable. measured is left out,
     as the two dose values have no measurement; the values above are in the order of expected.
   deviations:
   - The levodopa equivalent dose (two expected values) is not in the dataset; the criterion lists
     such variables as untestable.
-  - The criterion gives no rule for a partial match. The outcome is partially_reproduced because
-    13 of 14 testable values match and one does not (docs/protocol.md, "holds only in part").
+  - The criterion calls the claim reproduced only when every value the dataset holds is within
+    tolerance, and the claims file removed its rules for a partial match, so one value outside
+    tolerance makes the claim not reproduced (changed from partially_reproduced after round 1).
   - BMI is the dataset's BMI column. Recomputed from weight and height it gives INI 25.21 (study 8
     has a height that does not fit its BMI, cell finding-bmi-height), also within tolerance.
 - claim: table1-groups-similar
   outcome: reproduced
   notebook: reproduce_novak_2019.ipynb
   output: claim:table1-groups-similar
-  notes: No test gives p < 0.05 under any reading; the smallest p is 0.278. Kolmogorov-Smirnov exact
-    and asymptotic p for age 0.460 and 0.549 (paper 0.59), BMI 0.528 and 0.581 (0.67), disease
-    duration 0.637 and 0.664 (0.72). Chi-squared for sex, Pearson 0.334 (paper 0.33), likelihood
+  notes: No test gives p < 0.05 under any reading; the smallest p is 0.278. Kolmogorov-Smirnov p,
+    exact, scipy's asymptotic and the Kolmogorov limiting distribution of sqrt(n1 n2 / (n1 + n2)) D,
+    for age 0.460, 0.549 and 0.591 (paper 0.59), BMI 0.528, 0.581 and 0.665 (0.67), disease duration
+    0.637, 0.664 and 0.721 (0.72); the limiting distribution gives all three printed p. Chi-squared for sex, Pearson 0.334 (paper 0.33), likelihood
     ratio 0.334, with continuity correction 0.687 and 0.688; for race, Pearson 0.369, likelihood
     ratio 0.278 (paper 0.27), corrected 1.0. Levodopa equivalent dose (paper p 0.36) not tested.
   deviations:
@@ -110,7 +114,10 @@ outcomes:
   notes: The INI mean rises from 38.75 to 41.0 (6 of 8 subjects rise) and the placebo mean falls from
     32.83 to 30.83 (4 of 6 fall). Between-group test, M1 F = 7.18, p = 0.021 (paper 0.02); M3 p =
     0.036; M2 p = 0.270, under which the claim would be partially reproduced. Without age as
-    covariate M1 p = 0.019.
+    covariate M1 p = 0.019. M1 tests the mean of both visits, and baseline FAS alone already differs
+    (p = 0.041), so under M1 the claim reproduces the printed statistic and does not by itself show
+    that the groups changed differently; the group by time test (M2) is the one that would. The
+    readings are set side by side in cell claim:fas-total-ini-better-than-placebo.
   deviations:
   - Assumed reading M1 for the between-group test, as in baseline-outcomes-similar (Methods,
     Statistical analysis; M1 matches 10 of 16 printed p values of Table 2 within 0.01).
@@ -147,7 +154,9 @@ outcomes:
     words 0.083 (paper 0.02, 0.09, 0.08). M3 gives the same pattern (0.047, 0.073, 0.059); M2 does
     not (S 0.783). In the data F and A words rise in the INI group (+0.38, +0.62) and fall in the
     placebo group (-1.33 each), and S words rise in both (+1.25, +0.67), as Table 2 shows; the
-    sentence's "increase in both" groups does not hold for F and A.
+    sentence's "increase in both" groups does not hold for F and A. Baseline S words already differ
+    (p = 0.046), so the M1 p for S words carries the baseline difference; under M2 (S 0.783) the
+    claim would not be reproduced.
   deviations:
   - Assumed reading M1 for the between-group test, as in baseline-outcomes-similar.
 - claim: fas-within-group-unchanged
@@ -196,7 +205,9 @@ outcomes:
   outcome: reproduced
   notebook: reproduce_novak_2019.ipynb
   output: claim:hy-between-groups-no-difference
-  notes: No reading gives p < 0.05; M1 0.673, M2 0.114, M3 0.215. None gives the printed 0.91.
+  notes: No reading gives p < 0.05; M1 0.673, M2 0.114, M3 0.215. None gives the printed 0.91, nor
+    does the multivariate test (Wilks' lambda) of the group effect on both visits with age as
+    covariate, p = 0.297 (cell between-group-wilks).
 - claim: updrs3-decreased-ini
   outcome: reproduced
   notebook: reproduce_novak_2019.ipynb
@@ -215,7 +226,9 @@ outcomes:
   - 31.67
   - 30.5
   notes: Placebo UPDRS III goes from 31.67 to 30.5 (mean change -1.17), paired t-test p = 0.824. The
-    paper prints p = 0.27 for the same means.
+    paper prints p = 0.27 for the same means. The six subjects' scores are listed in the
+    cell; the Wilcoxon signed-rank test (0.906) and an unpaired t-test (0.893) do not give 0.27
+    either.
 - claim: updrs1-trend-ini
   outcome: reproduced
   notebook: reproduce_novak_2019.ipynb
@@ -258,14 +271,17 @@ outcomes:
   notebook: reproduce_novak_2019.ipynb
   output: claim:gait-unchanged
   measured:
-  - 22.0
-  - 21.0
+  - 23.89
+  - 22.81
   - 3.756
   - 4.353
   - 1.386
   - 1.156
-  notes: No test gives p < 0.05. Paired t-tests of stride, walk duration and gait speed, INI 0.673,
-    0.572, 0.613 and placebo 0.177, 0.158, 0.209; between-group tests M1 to M3, smallest 0.105.
+  notes: No test gives p < 0.05. Stride as the criterion defines it, 4 m (157.5 in) over the number
+    of steps, gives paired p INI 0.685 and placebo 0.180 and M1 to M3 0.374, 0.411 and 0.217, with
+    baseline means 23.89 and 22.81 in, within tolerance; the dataset's stride column gives 0.673 and
+    0.177, M1 0.372, and means 22.0 and 21.0. Paired t-tests of walk duration and gait speed, INI
+    0.572, 0.613 and placebo 0.158, 0.209; between-group tests M1 to M3, smallest 0.105.
     With the first pre-treatment block as baseline the paired p values for walk duration and stride
     are 0.175 to 0.914 and M1 0.193 and 0.344. The six baseline means are within tolerance with the
     dataset's gait speed (reading a); with 4 m over the duration (reading b) the speeds are 1.11 and
@@ -276,6 +292,8 @@ outcomes:
   deviations:
   - Gait speed is the dataset's column, which is 5 m over the walk duration (cell
     finding-walk-distance), not the 4 m the paper describes.
+  - Stride is 4 m over the number of steps, as the criterion defines it (Methods, Gait test). The
+    dataset's stride column, about 144 in over the steps, is shown as a variant.
 - claim: vitals-unchanged
   outcome: blocked
   blocked_by: data_missing
@@ -388,7 +406,8 @@ findings:
   statement: For the same group means, the placebo paired t-test p values that the data give differ
     from Table 2's for UPDRS I (0.844 against 1.0), UPDRS II (0.082 against 0.18), UPDRS III (0.824
     against 0.27) and bradykinesia (0.578 against 0.82), while 12 of 16 placebo and 14 of 16 INI
-    paired p values agree within 0.01.
+    paired p values agree within 0.01. The Wilcoxon signed-rank test and an unpaired t-test do not
+    give the printed values either (cell claim:updrs3-placebo-unchanged).
   severity: minor
 - kind: paper_inconsistency
   statement: Table 2 prints post-treatment gait speeds of 1.1 m/s for INI and 1.3 for placebo with walk
@@ -401,4 +420,194 @@ findings:
     the age at enrolment? This attempt assumed the group effect over both visits, which gives the
     printed p within 0.01 for 10 of 16 measures (FAS total 0.021); the interaction gives none and
     FAS total p = 0.27. The printed p for HY (0.91), MoCA (0.15) and average stride (0.19) match
-    none of the readings (0.673, 0.205 and 0.372 under M1).
+    none of the readings (0.673, 0.205 and 0.372 under M1), nor the multivariate test of the group
+    effect on both visits (Wilks' lambda, 0.297, 0.208 and 0.415), which matches no printed p.
+verifications:
+- date: '2026-11-30'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The first executed notebook with the conclusion cells and the summary removed, the helper
+    module and the claims file, with the paper's full text. The verifier checked the PhysioNet file list
+    (SHA256SUMS.txt) for the blocked claims and tested the helpers (between_group_readings M1 and M2,
+    cohens_d, chi2_readings, ks_readings) on synthetic inputs. It had no attempt record and took the
+    claims from the claims file. Its report is transcripts/novak-2019/verifier-1-report.md.
+  results:
+  - claim: participant-flow
+    agrees: true
+    outcome: reproduced
+    reason: 9 randomized to INI, 6 to placebo and 14 analysed, all exact. The 16 dataset rows match the
+      16 who consented; the 21 contacted cannot be tested.
+    response: No change.
+  - claim: medications
+    agrees: true
+    outcome: blocked
+    reason: The archive (SHA256SUMS.txt) holds only PD-Table1/2, the data dictionary, LICENSE and 15
+      reference PDFs. No column in either table records medication.
+    response: No change.
+  - claim: table1-demographics
+    agrees: false
+    outcome: not_reproduced
+    reason: 13 of 14 values are within tolerance. Placebo disease duration is 5.17 against 4.6 (tolerance
+      0.46; SD 2.0 against 1.7). The claims file removed partial-reproduction rules. Levodopa equivalent
+      dose is not in the dataset. (Problem 2) The values [3, 3, 5, 5, 7, 8] differ from what the paper's
+      mean and SD imply; this is a difference between the data and the paper, not a code error, but it
+      decides table1-demographics.
+    response: Outcome changed from partially_reproduced to not_reproduced. The criterion calls the claim
+      reproduced only when every value the dataset holds is within tolerance, and the claims file
+      removed the partial-match rules, so one value outside makes it not reproduced. The cell now lists
+      each analysed subject's disease duration from PD-Table1.csv and PD-Table2.csv, which agree; the
+      difference stays recorded as a finding about the data (finding 6).
+  - claim: table1-groups-similar
+    agrees: true
+    outcome: reproduced
+    reason: The smallest p across every KS and chi-squared reading is 0.278. Sex (0.334) and race
+      (likelihood-ratio 0.278) match the printed p. The KS p values (0.46 to 0.66) do not match the printed
+      0.59/0.67/0.72. Levodopa equivalent dose cannot be tested. (Problem 5) Neither exact nor asymptotic
+      KS reproduces the printed p. On synthetic n = 3 versus 3 inputs, method="asymp" returns 0.0 while
+      exact returns 0.10. This is harmless at the study's sample sizes.
+    response: ks_readings now also gives the p of the Kolmogorov limiting distribution of
+      sqrt(n1 n2 / (n1 + n2)) D, which gives the three printed p (0.591, 0.665, 0.721). Its docstring and
+      the module header say that scipy's asymptotic p uses a finite-n distribution at the rounded
+      effective n and can return 0 for very small samples. Outcome unchanged.
+  - claim: baseline-outcomes-similar
+    agrees: true
+    outcome: not_reproduced
+    reason: All eight means are within tolerance. FAS fails on both readings the criterion allows, M1
+      p = 0.021, and baseline alone with age p = 0.041 (0.037 without age, Welch 0.026). Only M2 gives
+      p >= 0.05 for all four, and M2 tests change, not baseline.
+    response: No change.
+  - claim: fas-total-ini-better-than-placebo
+    agrees: true
+    outcome: reproduced
+    reason: Under the adopted M1, p = 0.0214 (printed 0.02). The four means are within tolerance, INI rises
+      by 2.25 and placebo falls by 2.0. Under M2, p = 0.27, which would make it partial. (Problem 1) M1 is
+      the best-supported reading, but it tests the groups' average over both visits; the groups already
+      differ at baseline (p = 0.041), while M2 gives p = 0.27. The verdict therefore reproduces the printed
+      statistic and not a treatment effect, and the notebook never sets the two numbers side by side.
+    response: The claim's cell now prints, for FAS total and the three letters, the group changes and the
+      baseline, M1, M2 and M3 p side by side, and the result text, notes and summary say that under M1 the
+      claim reproduces the printed statistic, which carries the baseline difference, and that the group
+      by time test gives p = 0.27. A Wilks' test of both visits (cell between-group-wilks) matches no
+      printed p, so M1 stays the adopted reading. Outcome unchanged, with assumed true.
+  - claim: fas-percent-change
+    agrees: true
+    outcome: reproduced
+    reason: Reading (a), INI 5.81% (5.6 +- 0.56) and placebo -6.09%, within tolerance of both -6.5 and
+      -6.4.
+    response: No change.
+  - claim: fas-letters
+    agrees: true
+    outcome: reproduced
+    reason: Under M1, S p = 0.025, F 0.090, A 0.083, and all 12 means are within tolerance. In the data the
+      placebo F and A means fall, against the paper's sentence; the criterion does not judge that. (Problem
+      1) Under M2, fas-letters would be not_reproduced.
+    response: The side-by-side table (cell claim:fas-total-ini-better-than-placebo) includes the letters;
+      the result text and notes now say that baseline S words already differ (p = 0.046) and that M2 gives
+      S p = 0.783. Outcome unchanged, with assumed true.
+  - claim: fas-within-group-unchanged
+    agrees: true
+    outcome: reproduced
+    reason: Paired p = 0.370 (INI) and 0.491 (placebo), identical to the printed values.
+    response: No change.
+  - claim: fas-effect-size
+    agrees: true
+    outcome: reproduced
+    reason: d = 1.306 (pooled SD) and 1.325 (mean of SDs), both within 1.33 +- 0.133.
+    response: No change.
+  - claim: fas-within-normal-range
+    agrees: true
+    outcome: reproduced
+    reason: All four group means lie in 24.8 to 52.2 (reading a); 27 of 28 subject scores do (reading b).
+    response: No change.
+  - claim: hy-decreased-ini
+    agrees: true
+    outcome: reproduced
+    reason: 2.625 to 2.000, paired p = 0.0383.
+    response: No change.
+  - claim: hy-placebo-unchanged
+    agrees: true
+    outcome: reproduced
+    reason: Means equal, p = 1.000.
+    response: No change.
+  - claim: hy-between-groups-no-difference
+    agrees: true
+    outcome: reproduced
+    reason: M1 0.673, M2 0.114, M3 0.215, all >= 0.05. No reading reproduces the printed 0.91. (Not
+      checked) Which JMP model gives HY 0.91; a JMP-style RM-MANOVA (Wilks' test on both visits with age)
+      for HY would have let it check this.
+    response: Added cell between-group-wilks, the Wilks' lambda test of the group effect on (baseline,
+      post-treatment) with age as covariate for all 16 measures. HY gives p = 0.297, not 0.91, and the test
+      matches no printed p within 0.01. Outcome unchanged.
+  - claim: updrs3-decreased-ini
+    agrees: true
+    outcome: reproduced
+    reason: 31.5 to 25.625, p = 0.022.
+    response: No change.
+  - claim: updrs3-placebo-unchanged
+    agrees: true
+    outcome: reproduced
+    reason: Means within tolerance, p = 0.824 >= 0.05. The printed p is 0.27. (Problem 3) The placebo
+      paired-t p values for UPDRS I/II/III (0.844, 0.082, 0.824) differ from the printed 1.0, 0.18 and
+      0.27, although the means match; every claim of absence still holds. (Not checked) An output listing
+      per-subject placebo UPDRS I/II/III would have let it check this.
+    response: The cell now lists the six placebo subjects' UPDRS I, II, III and bradykinesia scores at both
+      visits, with the paired t-test, the Wilcoxon signed-rank test and an unpaired t-test for each; none
+      gives the printed placebo p. Finding 9 says so. Outcome unchanged.
+  - claim: updrs1-trend-ini
+    agrees: true
+    outcome: reproduced
+    reason: 9.625 to 8.125, p = 0.072 (printed 0.07).
+    response: No change.
+  - claim: bradykinesia-trend-ini
+    agrees: true
+    outcome: reproduced
+    reason: 13.125 to 10.25 from the recorded score (reading a), p = 0.087 (printed 0.08).
+    response: No change.
+  - claim: updrs-between-groups-no-difference
+    agrees: true
+    outcome: reproduced
+    reason: M1 gives 0.183, 0.890 and 0.755, matching the printed values; every reading is >= 0.05.
+    response: No change.
+  - claim: moca-bdi-no-difference
+    agrees: true
+    outcome: reproduced
+    reason: M1 MoCA 0.205 and BDI 0.200, all readings >= 0.05, and the four post-treatment means are within
+      tolerance. (Problem 3) MoCA M1 (0.205 against 0.15) differs from the printed p. (Not checked) Whether
+      pre1_* is the screening visit; a dated visit field, if any exists, would settle it, and it only
+      matters for MoCA and the walk.
+    response: The dataset has no date or visit field; the full column lists of both tables are printed in
+      the first data-check cell, so the reading of pre1_* stays an assumption, recorded in finding 2. The
+      Wilks' test gives MoCA p = 0.208 (cell between-group-wilks). Outcome unchanged.
+  - claim: gait-unchanged
+    agrees: true
+    outcome: reproduced
+    reason: The smallest p over the six paired tests and M1 to M3 is 0.105, and the baseline means are within
+      tolerance under gait-speed reading (a). Within normal limits is not judged, as the criterion says.
+      (Problem 4) The claims criterion defines stride as 4 m over the number of steps; the notebook uses the
+      dataset column instead (144 in over steps), and this variant was not run. (Problem 7) The paper's
+      post-treatment gait speeds (INI 1.1, placebo 1.3) look swapped relative to the data (1.29, 1.11).
+    response: Stride is now 4 m over the number of steps, as the criterion defines it, with the dataset's
+      column as a variant. It gives paired p 0.685 and 0.180 and M1 to M3 0.374, 0.411 and 0.217, with
+      baseline means 23.89 and 22.81 in, within tolerance; measured now holds these means. The smallest p
+      stays 0.105. The swapped speeds were already recorded (finding 10). Outcome unchanged.
+  - claim: vitals-unchanged
+    agrees: true
+    outcome: blocked
+    reason: The archive has no post-treatment SBP, DBP or HR (checked against the file list and the column
+      list). Glucose, 2 of the 8 tests, can be tested and holds, p = 0.055 (INI) and 0.446 (placebo), with
+      the means within tolerance. (Problem 6) The header marks vitals-unchanged as blocked, but its glucose
+      half was tested and holds; the status could have said partial testing.
+    response: The header table, the claim's heading and text, the summary and the README now say that the
+      glucose part, 2 of the 8 tests, was tested and holds. Outcome unchanged.
+  - claim: msa-case-stable
+    agrees: true
+    outcome: reproduced
+    reason: 16 of 16 values match exactly for the INI subject with MSA. The dataset codes this subject as a
+      man, while the paper says female.
+    response: No change.
+  - claim: safety-no-hypoglycemia
+    agrees: true
+    outcome: blocked
+    reason: The archive holds no adverse event records, only the label "Excluded Adverse event". The glucose
+      listing (minimum 63 mg/dL) is shown, and the criterion sets no threshold for it.
+    response: No change.
