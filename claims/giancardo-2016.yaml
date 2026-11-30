@@ -52,14 +52,19 @@
 # dataset and is not needed, as the values are given.
 #
 # Details the paper leaves open, named in the criteria that use them.
-# O1 v_de per window. Its equation is lost; readings (a) mean, (b) median of the clipped
-#    d1 - p2 over consecutive key pairs in the window.
+# O1 v_de per window. Its equation is lost; readings (a) mean, (b) median, (c) standard
+#    deviation of the clipped d1 - p2 over consecutive key pairs in the window. Reading (c) is
+#    allowed because the Fig. 1 legend and the Introduction count v_de among the 3 features
+#    that "represent HT variance".
 # O2 histogram normalization. Readings (a) bin counts over all HTs in the window, (b) over the
-#    HTs within 0 to 0.5 s.
+#    HTs within 0 to 0.5 s, (c) as (b) divided by the bin width (0.125 s), a density, since the
+#    Methods call the histogram "an approximation of the probability density function".
 # O3 feature scaling before the SVR. None is stated. Readings (a) raw features, (b) features
 #    standardized with the training cohort's mean and standard deviation.
 # O4 "normalized UPDRS scores". Readings (a) UPDRS-III divided by its maximum possible score,
 #    (b) min-max scaled over the training subjects, (c) z-scored over the training subjects.
+#    Under (a) the maximum is also open (108 for the original UPDRS part III, 132 for the
+#    MDS-UPDRS part III); reference 11 is not in the text read.
 #    For the Early-PD cohort the target is the UPDRS-III averaged over the two raters and two
 #    visits (Tests Performed, paragraph 5, averages clinical scores over visits).
 # O5 Early-PD subjects typed at two visits. Readings for a subject's nQi (a) mean over the
@@ -244,7 +249,9 @@ claims:
   criterion: Subject score is the mean over hands, averaged over the two Early-PD visits (Tests
     Performed). The ROC has PD as positive and fewer presses as more likely PD. The 9 Early-PD
     subjects without the test (Tests Performed, paragraph 2) are left out, so n is 37 PD and 39
-    controls; the paper does not say how Figure 3 treats them. Tolerance is the half-width of the
+    controls. The Figure 3 legend and Table 1 give 42 PD and 43 controls for every measure,
+    which cannot hold for this test; the paper does not say how it treated the 9, and leaving
+    them out is the only reading its text supports. Tolerance is the half-width of the
     paper's CI. Reproduced when the AUC is within tolerance and the logistic regression p-value
     (O8) is below 0.05.
 - id: fig3-skt-auc
@@ -559,7 +566,8 @@ claims:
 - id: table3-early-pd-matched
   statement: In the Early-PD dataset (18 PD, 13 controls) PD and controls do not differ in sex
     (8 and 10 women), age (55.9 and 56.1), years of education (14.83 and 16.2) or typing speed
-    (98.9 and 117.0 keys per minute); mean disease duration is 3.89 years.
+    (98.9 and 117.0 keys per minute); mean disease duration is 3.89 years. The paper notes that
+    sex may be a confound in this dataset by itself (p = 0.08).
   source: Table 3, Early-PD dataset; Table 3 legend
   quote: (The gender may be a confound for the Early-PD dataset by itself)
   statistics:
@@ -623,3 +631,18 @@ claims:
     The unit is open; readings (a) per typing test (Early-PD subjects contribute two), (b) per
     subject, the Early-PD sessions averaged. Reproduced when the mean is within tolerance under
     one reading.
+checks:
+- date: 2026-11-30
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - Header O1. v_de per window had readings mean and median only. The Fig. 1 legend and the Introduction count v_de among the 3 features that represent HT variance, so the standard deviation is added as reading (c).
+  - Header O2. The Methods call the histogram an approximation of the probability density function; a density (counts divided by the 0.125 s bin width) is added as reading (c). With C and epsilon fixed, the feature scale can change the fit.
+  - Header O4. Under reading (a) the maximum UPDRS-III score was not given; named 108 (original UPDRS) and 132 (MDS-UPDRS) as open, since reference 11 is not in the text read.
+  - fig3-aft-auc. The criterion said the paper does not say how Figure 3 treats the 9 subjects without the test. The Figure 3 legend and Table 1 give 42 PD and 43 controls for every measure, which conflicts with Tests Performed, paragraph 2; the criterion now names this inconsistency and keeps leaving them out as the only reading the text supports.
+  - table3-early-pd-matched. The statement said the groups do not differ in sex without the caveat the quoted legend gives; added that the paper notes sex may be a confound in this dataset (p = 0.08).
+  - Checked, unchanged. Every quote, p-value, CI, n and expected value against the text and Tables 1 to 4; tolerances against the CI half-widths; Table 2 sensitivities, specificities and accuracies against the TP, FN, TN and FP counts; the combined Table 3 means against the weighted cohort means; the Methods summary in the header against Signal Representation and Ensemble regression. No claim draws on reference 23 or other papers.
+  - Open. The Supplementary Information (Figs S.1 to S.5, with the fitted logistic models and the window-level ROC) is not in the text read and no PDF was supplied; the covariate p-values of table1-nqi-covariates-not-significant and the exact model terms cannot be checked against it.
+  - Open. The display equations of the Methods were lost in extraction, so the definitions of the window, the feature vector and the regression target rest on the surrounding text (O1 to O4).
+  - Open. table1-updrs-means. The paper's claim that UPDRS-III discriminates perfectly is argued from the inclusion criteria, with no AUC printed; the criterion tests it as an AUC of 1, which is the direct reading.
