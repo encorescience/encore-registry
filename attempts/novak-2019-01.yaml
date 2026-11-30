@@ -187,7 +187,7 @@ outcomes:
   - 2.625
   - 2.0
   notes: INI Hoehn and Yahr falls from 2.625 to 2.0 (mean change -0.625), paired t-test t = -2.55, p
-    = 0.038 (paper 0.04); three of eight subjects improve and none worsens.
+    = 0.038 (paper 0.04); four of eight subjects improve and none worsens.
   deviations:
   - The dataset's column `HnH` is read as the modified Hoehn and Yahr score; the dictionary does not
     describe it. Its values (1 to 4 in half steps) and means fit Table 2.
@@ -407,7 +407,8 @@ findings:
     from Table 2's for UPDRS I (0.844 against 1.0), UPDRS II (0.082 against 0.18), UPDRS III (0.824
     against 0.27) and bradykinesia (0.578 against 0.82), while 12 of 16 placebo and 14 of 16 INI
     paired p values agree within 0.01. The Wilcoxon signed-rank test and an unpaired t-test do not
-    give the printed values either (cell claim:updrs3-placebo-unchanged).
+    give the printed values for UPDRS I, II or III either; for bradykinesia the Wilcoxon test gives
+    0.812, within 0.01 of the printed 0.82 (cell claim:updrs3-placebo-unchanged).
   severity: minor
 - kind: paper_inconsistency
   statement: Table 2 prints post-treatment gait speeds of 1.1 m/s for INI and 1.3 for placebo with walk
@@ -610,4 +611,167 @@ verifications:
     outcome: blocked
     reason: The archive holds no adverse event records, only the label "Excluded Adverse event". The glucose
       listing (minimum 63 mg/dL) is shown, and the criterion sets no threshold for it.
+    response: No change.
+- date: '2026-11-30'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The full executed notebook of the first revision, the helper module, the claims file and the
+    attempt record, with the paper's full text (round 2). It reviewed no critical findings, since the
+    record rates none critical, and would rate none critical; the nearest, finding 5 (the MSA subject
+    coded as a man), conflicts with the paper's case report while Table 1's sex counts agree with the
+    dataset's codes (cell 16), so minor is right. It also noted that the README's "14 analysed
+    participants" should be 16 rows (cell 5); the README now says 16 consented participants, 14 of them
+    analysed. Its report is transcripts/novak-2019/verifier-2-report.md.
+  results:
+  - claim: participant-flow
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with participant-flow, medications and safety-no-hypoglycemia. Cell 19 shows 9, 6 and
+      14 exactly. No medication or adverse-event column exists (cells 3, 90).
+    response: No change.
+  - claim: medications
+    agrees: true
+    outcome: blocked
+    reason: Agrees with participant-flow, medications and safety-no-hypoglycemia. Cell 19 shows 9, 6 and
+      14 exactly. No medication or adverse-event column exists (cells 3, 90).
+    response: No change.
+  - claim: table1-demographics
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 22 shows 13 of 14 values within tolerance, with the placebo disease duration at 5.17
+      against 4.6 +- 0.46. The claims file removed the partial-match rules, so one value outside
+      tolerance makes the claim not reproduced. (Round 1, B2) Resolved; cell 22 lists each subject's
+      duration from both tables, which agree.
+    response: No change.
+  - claim: table1-groups-similar
+    agrees: true
+    outcome: reproduced
+    reason: The smallest p is 0.278 (cell 25). (Round 1, B5) Resolved; the Kolmogorov limit gives 0.591,
+      0.665 and 0.721, and the docstring notes that scipy's asymptotic p can return 0 for very small
+      samples.
+    response: No change.
+  - claim: baseline-outcomes-similar
+    agrees: true
+    outcome: not_reproduced
+    reason: Baseline FAS gives p < 0.05 under M1 (0.021) and under reading (b) (0.041) (cell 34). The M1
+      assumption is stated and reasonable; M1 matches the printed p within 0.01 for 10 of 16 measures,
+      against 0 for M2 and 1 for M3 (cell 28). The outcome does not depend on M1 alone, because reading
+      (b) fails too. Cell 35 says "significant under every reading" though M2 gives 0.27; it should say
+      "every reading except M2". The Summary's "resting on the M1 reading" overstates the dependence;
+      only M2 would reverse the outcome.
+    response: Cell 35 now says "every reading except M2". The Summary row now gives p 0.021 under M1 and
+      0.041 for baseline alone with age, and says only M2 gives p >= 0.05, without "resting on the M1
+      reading". Outcome unchanged.
+  - claim: fas-total-ini-better-than-placebo
+    agrees: true
+    outcome: reproduced
+    reason: Agrees under M1, which is stated and reasonable. The record now says plainly that M1 carries
+      the baseline difference, and that M2 gives FAS p = 0.270 (cell 37); under M2 "partially
+      reproduced" would be correct by the claims file's partial rule. (Round 1, B1) Resolved; which
+      effect Table 2's p comes from remains an assumption, stated and sent to the authors as a
+      methods_unavailable finding.
+    response: No change.
+  - claim: fas-percent-change
+    agrees: true
+    outcome: reproduced
+    reason: Agrees (cell 40).
+    response: No change.
+  - claim: fas-letters
+    agrees: true
+    outcome: reproduced
+    reason: Agrees under M1, which is stated and reasonable; M2 gives S p = 0.783 (cell 37).
+    response: No change.
+  - claim: fas-within-group-unchanged
+    agrees: true
+    outcome: reproduced
+    reason: Agrees (cell 46).
+    response: No change.
+  - claim: fas-effect-size
+    agrees: true
+    outcome: reproduced
+    reason: Agrees (cell 49).
+    response: No change.
+  - claim: fas-within-normal-range
+    agrees: true
+    outcome: reproduced
+    reason: Agrees (cell 52).
+    response: No change.
+  - claim: hy-decreased-ini
+    agrees: true
+    outcome: reproduced
+    reason: Agrees (cell 55). Cell 56 and the notes say three of eight subjects improve; cell 55 lists
+      (2.0, 1.0), (2.5, 1.0), (4.0, 2.5) and (2.5, 1.5), so four improve. This does not change the
+      outcome.
+    response: Cell 56 and the notes now say four of eight subjects improve. Outcome unchanged.
+  - claim: hy-placebo-unchanged
+    agrees: true
+    outcome: reproduced
+    reason: Agrees (cell 58).
+    response: No change.
+  - claim: hy-between-groups-no-difference
+    agrees: true
+    outcome: reproduced
+    reason: Agrees (cell 61). The added Wilks' test matches no printed p, including HY 0.297 against
+      0.91 (cell 30).
+    response: No change.
+  - claim: updrs3-decreased-ini
+    agrees: true
+    outcome: reproduced
+    reason: Agrees (cell 64).
+    response: No change.
+  - claim: updrs3-placebo-unchanged
+    agrees: true
+    outcome: reproduced
+    reason: Agrees (cell 67). Cell 68 and finding 9 say the Wilcoxon test does not give the printed
+      placebo p for bradykinesia (0.82), but cell 67 shows 0.812, within the record's own 0.01
+      threshold; the statements for UPDRS I, II and III hold. (Round 1, B3) Addressed but unexplained;
+      it does not bear on a conclusion.
+    response: Cell 68 and finding 9 now say the three tests miss the printed placebo p for UPDRS I, II
+      and III, and that the Wilcoxon test gives 0.812 for bradykinesia, within 0.01 of 0.82. Outcome
+      unchanged.
+  - claim: updrs1-trend-ini
+    agrees: true
+    outcome: reproduced
+    reason: Agrees (cell 70).
+    response: No change.
+  - claim: bradykinesia-trend-ini
+    agrees: true
+    outcome: reproduced
+    reason: Agrees (cell 73).
+    response: No change.
+  - claim: updrs-between-groups-no-difference
+    agrees: true
+    outcome: reproduced
+    reason: Agrees (cell 76).
+    response: No change.
+  - claim: moca-bdi-no-difference
+    agrees: true
+    outcome: reproduced
+    reason: Agrees (cell 79).
+    response: No change.
+  - claim: gait-unchanged
+    agrees: true
+    outcome: reproduced
+    reason: Stride is now computed as the criterion defines it, with baseline means of 23.89 and 22.81,
+      both within tolerance. The smallest p is 0.105 (cell 82). The measured values are in the order of
+      expected. (Round 1, B4) Resolved; B7, the swapped gait speeds, is recorded as a finding.
+    response: No change.
+  - claim: vitals-unchanged
+    agrees: true
+    outcome: blocked
+    reason: No post-treatment SBP, DBP or HR exists (cell 11). The glucose part holds (cell 85). (Round
+      1, B6) Resolved in cells 0, 84, 91 and the README.
+    response: No change.
+  - claim: msa-case-stable
+    agrees: true
+    outcome: reproduced
+    reason: It shows 16 of 16 values (cell 87). The pre2-as-baseline assumption is stated and well
+      supported, since pre2 gives Table 2's SBP, DBP and HR to the decimal (cell 11). Which
+      pre-treatment block is screening stays an assumption that bears only on this claim.
+    response: No change.
+  - claim: safety-no-hypoglycemia
+    agrees: true
+    outcome: blocked
+    reason: Agrees with participant-flow, medications and safety-no-hypoglycemia. Cell 19 shows 9, 6 and
+      14 exactly. No medication or adverse-event column exists (cells 3, 90).
     response: No change.

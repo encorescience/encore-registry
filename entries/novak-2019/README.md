@@ -3,7 +3,7 @@
 Tests the findings of [Novak et al. (2019)](https://doi.org/10.1371/journal.pone.0214364), a
 four week placebo-controlled pilot of intranasal insulin in Parkinson disease and MSA, on
 [PhysioNet inipdmsa 1.0](https://physionet.org/content/inipdmsa/1.0/), which holds per-subject
-tables of the trial's 14 analysed participants.
+tables of the trial's 16 consented participants, 14 of them analysed.
 
 | Claim | Outcome |
 |---|---|
