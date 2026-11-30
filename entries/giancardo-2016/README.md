@@ -13,11 +13,11 @@ subject's UPDRS-III, finger tapping scores, typing speed and the paper's own nQi
 | nQi AUC 0.81 on the combined dataset | Reproduced |
 | nQi AUC 0.92 on Early-PD and 0.77 on De-novo (cross-cohort training) | Reproduced |
 | Window-level nQi AUC 0.79 | Reproduced |
-| Alternating finger tapping AUC 0.75 with adjusted p < 0.001 | Blocked: data missing |
+| Alternating finger tapping AUC 0.75 with adjusted p < 0.001 | Partially reproduced (AUC 0.833; adjusted p not testable) |
 | Single key tapping AUC 0.61 | Reproduced |
-| nQi AUC above alternating finger tapping (DeLong) | Blocked: depends on the claim above |
+| nQi AUC above alternating finger tapping (DeLong) | Not reproduced |
 | nQi AUC above single key tapping (DeLong p < 0.001) | Partially reproduced |
-| Alternating above single key tapping (DeLong) | Blocked: depends on the alternating tapping claim |
+| Alternating above single key tapping (DeLong) | Reproduced |
 | Table 1 means of finger tapping and UPDRS-III | Reproduced (three claims) |
 | Table 2 cut-offs under three cost assumptions | Reproduced (three claims) |
 | Table 3 matching of the groups (three claims) | Blocked: data missing |
@@ -32,6 +32,8 @@ normalized, feature scaling, the target scale, how the two Early-PD tests are co
 the 30-press minimum is counted), with five seeds each. The deposited nqScore, the paper's own
 score, is shown beside each nQi claim; it reproduces the paper's Tables 1, 2 and 4. The dataset holds
 no sex, age, years of education or disease duration, so the tests adjusted for them cannot be run.
+The deposited alternating finger tapping scores give an AUC of 0.833, above the paper's 0.75 and
+its CI, so nQi does not come out above alternating finger tapping as the paper's Figure 3 reports.
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/giancardo-2016-01.yaml`](../../attempts/giancardo-2016-01.yaml).
 
@@ -41,7 +43,7 @@ alternating finger tapping, UPDRS-III averaged over raters and visits, the typin
 against the keystrokes, the test durations, and the days between the two Early-PD tests (8 of 31
 are outside the Methods' 7 to 30 days).
 
-- `reproduce_giancardo_2016.ipynb`: the analysis. It takes about 13 minutes on 4 CPUs, most of it
+- `reproduce_giancardo_2016.ipynb`: the analysis. It takes about 25 minutes on 4 CPUs, most of it
   the 720 cross-validated ensembles.
 - `nqwerty.py`: reading the files at the pinned version with their checksums, the loader's
   cleaning, the window features, the bagged SVR ensemble, and AUC, DeLong and Youden helpers.
