@@ -73,10 +73,15 @@
 #   disk during the ETG recording (Methods, PROP taste stimulations); (b) the rating of the
 #   3.2 mM solution in the three-solution test of session 1. For Figure 4, the Discussion
 #   ("intensity of the perceived PROP bitterness during stimulation") supports (a); (b) is
-#   a variant there.
+#   a variant there. Under either reading it is also open whether the super-tasters' ratings
+#   are the raw LMS ratings or the ratings normalized by their gLMS heaviness ratings
+#   (Methods, PROP Taster Status, paragraph 2); both are readings.
 # (O7) Fisher's method in Genepop 4.0 for Table 1. Readings are (a) Genepop's exact test of
 #   genotypic or genic differentiation between groups (Markov chain, default settings); (b)
-#   Fisher's exact test on the group by genotype (or haplotype) contingency table.
+#   Fisher's exact test on the group by genotype (or haplotype) contingency table. The
+#   printed chi2 values fit Genepop's Fisher's method over a single test, chi2 = -2 ln P on 2
+#   degrees of freedom (chi2 15.804 gives P = 0.00037, as printed), so chi2 is a transform of
+#   P and not a contingency chi-square.
 schema_version: 2
 paper: doi:10.1038/srep40353
 claims:
@@ -360,7 +365,9 @@ claims:
     mean of the preceding 15 s (window reading (O3a), with (O3b) as a variant). Reproduced
     when, over the subjects with control recordings, the median change is negative for PROP,
     not negative for either control, and positive for control 2, and no control evokes a
-    negative deflection as large as the PROP response of the same subject. Not testable
+    negative deflection as large as the PROP response of the same subject. The paper gives
+    no measure or summary for the controls; the windows, the median over subjects and the
+    comparison with the same subject's PROP response are standard choices. Not testable
     when the dataset holds no control recordings.
 - id: fig4a-amplitude-vs-papillae
   statement: Depolarization amplitude is linearly correlated with fungiform papilla density (r
@@ -549,16 +556,18 @@ claims:
     showed a parallel shift toward proportionally increased values according to the taster
     group of subjects ( F 2.5,50 = 1.8388; P = 0.161)
   statistics:
-  - about: taster group by time interaction, amplitude
+  - about: taster group by time interaction, amplitude, degrees of freedom corrected for sphericity (O5)
     test: repeated measures ANOVA
     statistic: F(2.5, 50) = 1.8388
     p: 0.161
-    corrected: Greenhouse-Geisser or Huynh-Feldt (sphericity)
   criterion: A claim of absence, judged on the paper's test, the repeated measures ANOVA of
     amplitude at 2.5, 5, 10 and 15 s (O2, O3) with taster group between subjects, its group by
     time interaction (O5) corrected for sphericity, at P <= 0.05. Reproduced when the
     interaction is not significant, not reproduced when it is; under both corrections of (O5),
-    with the F, the group means at each time and the group main effect reported.
+    with the F, the group means at each time and the group main effect reported. The shift
+    the statement names is judged on those means; the paper gives no test of it. Partially
+    reproduced when the interaction is not significant but the group means are not ordered
+    non-tasters < medium tasters < super-tasters at every time.
 - id: fig6a-amplitude-time-genotype
   statement: The growth of amplitude over the stimulation depends on TAS2R38 genotype;
     amplitude keeps increasing up to 15 s in PAV/PAV subjects but only up to 10 s in PAV/AVI
@@ -571,11 +580,10 @@ claims:
     test), while only up to 10 s in the heterozygous and AVI/AVI subjects ( P ≤ 0.0009;
     Newman-Keuls test)
   statistics:
-  - about: genotype by time interaction, amplitude
+  - about: genotype by time interaction, amplitude, degrees of freedom corrected for sphericity (O5)
     test: repeated measures ANOVA
     statistic: F(2.55, 51.06) = 3.030
     p: 0.045
-    corrected: Greenhouse-Geisser or Huynh-Feldt (sphericity)
   - about: successive time points within PAV/PAV, up to 15 s (printed as P <= 0.021)
     test: Newman-Keuls post hoc test
     p: 0.021
@@ -608,11 +616,10 @@ claims:
     were higher than those of non-tasters ( P = 0.0012; Newman-Keuls test) and of medium taster,
     although at the limit of statistical significance ( P = 0.05; Newman-Keuls test)
   statistics:
-  - about: taster group by time interaction, depolarization rate
+  - about: taster group by time interaction, depolarization rate, degrees of freedom corrected for sphericity (O5)
     test: repeated measures ANOVA
     statistic: F(2.24, 44.79) = 7.4814
     p: 0.0011
-    corrected: Greenhouse-Geisser or Huynh-Feldt (sphericity)
   - about: successive time points within super-tasters and medium tasters, down to 10 s (printed as P <= 0.00022)
     test: Newman-Keuls post hoc test
     p: 0.00022
@@ -651,11 +658,10 @@ claims:
     Newman-Keuls test) ... and those of PAV/PAV subjects were higher than those of AVI/AVI
     subjects, also in this case at the limit of significance ( P = 0.05; Newman-Keuls test)
   statistics:
-  - about: genotype by time interaction, depolarization rate
+  - about: genotype by time interaction, depolarization rate, degrees of freedom corrected for sphericity (O5)
     test: repeated measures ANOVA
     statistic: F(2.22, 44.37) = 3.6029
     p: 0.031
-    corrected: Greenhouse-Geisser or Huynh-Feldt (sphericity)
   - about: successive time points within PAV/PAV and PAV/AVI, down to 10 s (printed as P <= 0.0015)
     test: Newman-Keuls post hoc test
     p: 0.0015
@@ -712,3 +718,17 @@ claims:
     mark P <= 0.05). Reproduced when neither comparison is significant, not reproduced when
     either is. The paper does not say which measure it means, so both are tested; the
     differences of means are reported, under the readings of (O2) to (O4).
+checks:
+- date: 2026-11-30
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - Opening comment, (O6) now also names as open whether super-tasters' bitterness ratings are raw LMS or normalized by their gLMS heaviness ratings (Methods, PROP Taster Status, paragraph 2), which bears on fig1-bitterness-by-genotype, fig1-pav-homo-het-no-difference, fig4b and fig4d.
+  - Opening comment, (O7) notes that the printed chi2 values fit Genepop's Fisher's method over one test, chi2 = -2 ln P on 2 degrees of freedom (15.804 gives P = 0.00037), so chi2 is a transform of P; this supports reading (O7a) for table1-genotype-by-taster and table1-pairwise-only-nontasters.
+  - fig3e-controls, criterion now says that its windows, the median over subjects and the comparison with the same subject's PROP response are standard choices, as the paper gives no measure for the controls.
+  - fig6a-amplitude-time-taster-parallel, the statement's parallel shift to larger values with taster status was not tested by the criterion; it is now judged on the ordering of group means at each time (partially reproduced when the interaction is absent but the order fails), as the paper gives no test of the shift.
+  - fig6a-amplitude-time-taster-parallel, fig6a-amplitude-time-genotype, fig6b-rate-time-taster, fig6b-rate-time-genotype, the sphericity correction was recorded under `corrected`, which the schema keeps for multiple-comparison corrections; it is now noted in `about`.
+  - Not settled, table1-genotype-by-taster, the checker reports the p bound 1e-8 as not found; the paper prints it as "1.00e-008", confirmed by reading.
+  - Not settled, fig3e-controls, the paper says control 1 produced "no potential changes" but gives no measure of no change; the criterion requires only a median change that is not negative.
+  - Not settled, the paper reports 43 subjects and the opening comment notes that the dataset's description names 39; expected counts and statistics are the paper's.
