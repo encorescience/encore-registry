@@ -272,6 +272,8 @@ def test_each_record_has_a_json_file_and_the_index_lists_them(built):
     assert record["id"] == a["id"] and record["outcomes"] and "verifications" in record and "caution" in record
     assert {d["key"] for d in record["by_dataset"]} == {r["key"] for r in data["attempts"] if r["id"] == a["id"]}
     assert (out / record["page"] / "index.html").is_file()
+    # Not the link a page gives each outcome to its notebook cell, which is relative to that page.
+    assert all("cell" not in o for o in record["outcomes"])
     # A paper's file has its claims and the outcome of each claim in each attempt.
     q = next(q for q in site.papers_of(data) if q["attempts"])
     paper = json.loads((out / "api" / "papers" / f'{q["key"]}.json').read_text())

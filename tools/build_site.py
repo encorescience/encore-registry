@@ -5658,6 +5658,8 @@ def write_api(data: dict, output: Path) -> None:
         seen.add(a["id"])
         q, path = paper_of(data, a), attempt_path(data, a)
         record = {k: v for k, v in a.items() if k not in ATTEMPT_PER_DATASET}
+        # A page adds to each outcome the link to its notebook cell (cell), relative to that page: not for a file.
+        record["outcomes"] = [{k: v for k, v in o.items() if k != "cell"} for o in a.get("outcomes") or []]
         api = f'api/attempts/{a["id"]}.json'
         (output / api).write_text(json.dumps({
             "id": a["id"], "url": SITE_URL + path, "page": path, "generated": data["records_updated"],
