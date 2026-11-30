@@ -171,14 +171,18 @@ outcomes:
     means within tolerance; the O5 variant gives the same P-values. Four of the five P-values equal
     Table 2's; the number of steps gives 0.675 where Table 2 prints 0.99 (Wilcoxon 0.898). Stance
     (HS to TO) and swing time (TO to the next HS) from the P files' events, as the criterion
-    defines them, follow the Summary sheet's values as deposited (r = 0.87 and 0.97 for stance pre
-    and post; largest differences 0.088 s for stance and 0.185 s for swing, in subject 016) and
-    give no change as deposited or with only the duplicates dropped (t-test P 0.36 to 0.98). With
-    the cleaned data (17 subjects) stance time shortens under every reading (0.584 to 0.576 s,
-    P = 0.023 with the complete contacts, 0.046 and 0.043 with the middle and every contact), and
-    swing time lengthens with every contact by the O5 variant (Wilcoxon P = 0.045), which would
-    make the claim not reproduced; the Summary sheet's values for the same 17 subjects give a
-    stance-time t-test P of 0.081.
+    defines them, track the Summary sheet's values as deposited for stance (r = 0.87 pre, 0.97
+    post) and for swing after ES (r = 0.94), but not for swing before ES (r = 0.46); the largest
+    differences, 0.088 s for stance and 0.185 s for swing, are in subject 016, whose pre-ES walks
+    are duplicated or inconsistent. As deposited or with only the duplicates dropped, both of which
+    keep subject 016's walks, they give no change (t-test P 0.36 to 0.98), with differences far
+    from normal (Shapiro-Wilk P at most 0.005). With the cleaned data (17 subjects) stance time
+    shortens under every reading (0.584 to 0.576 s, P = 0.023 with the complete contacts, 0.046
+    and 0.043 with the middle and every contact), and swing time lengthens with every contact by
+    the O5 variant (Wilcoxon P = 0.045), which would make the claim not reproduced. The Summary
+    sheet's values for the same 17 subjects give a stance-time t-test P of 0.081 and a Wilcoxon P
+    of 0.045, which the O5 variant takes (Shapiro-Wilk P = 0.048). The outcome rests wholly on the
+    Summary sheet for all 20 subjects.
   assumed: true
   deviations:
   - The gait parameters are the authors' per-subject values in the Summary sheet, so the readings
@@ -229,10 +233,15 @@ outcomes:
     reaches it. As a percentage of stance it is significant only with the complete or every
     contact of the cleaned data (P = 0.046 and 0.012) and with every contact when only the
     duplicates are dropped (P = 0.049).
+  assumed: true
   deviations:
-  - As for fig3-hsff-up-ff-down. The data with the duplicated walks dropped decide this outcome
-    (both the cleaned reading and the one that drops only the 007 and 009 copies); the data as
-    deposited give a decrease that is not significant under the criterion's readings.
+  - As for fig3-hsff-up-ff-down.
+  - Assumption. The recording filed under both 007 (post-ES) and 009 (pre-ES) is counted once
+    (finding 1). The paper describes 20 subjects each with their own walks, so one recording cannot
+    be both, and counting it twice enters the same data into two subjects' differences with opposite
+    signs. The data with the duplicated walks dropped decide this outcome (both the cleaned reading
+    and the one that drops only the 007 and 009 copies); the data as deposited give a decrease that
+    is not significant under the criterion's readings.
 - claim: muscle-activation-sequence
   outcome: blocked
   blocked_by: data_missing
@@ -274,7 +283,8 @@ findings:
   severity: critical
   statement: Subject 007's four post-ES pressure walks and subject 009's four pre-ES pressure walks
     are the same data. P_007_post1, post3 and post4 are byte-identical to P_009_pre1, pre3 and
-    pre4, and P_007_post2 holds the same tables as P_009_pre2 (only an area label differs).
+    pre4, and P_007_post2 holds the same tables as P_009_pre2 (the files differ only in line 28,
+    the total-surface label, "Total plantar surface" against "Total plantar pressure").
     Nothing in the files tells which subject they belong to, so one of the two subjects' walks is
     under the wrong name and the other's are missing.
   notebook: reproduce_moriguchi_2018.ipynb
@@ -324,7 +334,10 @@ findings:
 - kind: other
   about: data
   severity: minor
-  statement: Several EMG walks saturate near 3.34 (units not stated). In subjects 001, 006, 017
+  statement: Several EMG walks appear to saturate (units not stated). The values of all 72 walks
+    lie between -3.268 and 3.343 and pile up at both ends; in 0.02-wide bins the TA has 175 samples
+    in the top bin (3.32 to 3.34) against 13 to 28 in each of the 16 bins below it, and 216 and 538
+    in the two lowest (-3.28 to -3.24) against 16 to 57 in the bins above. In subjects 001, 006, 017
     and 019 up to 0.35% of TA samples and 0.07% of GM samples are at or beyond 3.3.
   notebook: reproduce_moriguchi_2018.ipynb
   output: finding-emg-clipping
@@ -413,10 +426,15 @@ verifications:
     outcome: reproduced
     reason: No t-test reaches P < 0.05 for PP or PTI under any reading (the lowest is 0.06, for "all"
       contacts). Means are within tolerance under the "complete" reading but not under
-      cleaned/middle. (Problem 2) The O5 variant is printed but never applied; for midfoot under
-      cleaned/all, Shapiro gives 0.023 and the Wilcoxon P is 0.057.
+      cleaned/middle. (Problem 2) The "all contacts" reading is an extra variant beyond O2's two
+      readings. O1 reading (b), both feet, cannot be run because the P files hold one foot. The O5
+      variant is printed but never applied; for midfoot under cleaned/all, Shapiro gives 0.023 and
+      the Wilcoxon P is 0.057.
     response: The O5 variant is now a column of every table (0.057 and 0.089 at the lowest), and the
-      duplicates-only reading is added; no row reaches P < 0.05. Outcome unchanged.
+      duplicates-only reading is added; no row reaches P < 0.05. Every contact is kept as a variant
+      beside O2's two readings, and O1 reading (b) is recorded as not runnable. Outcome unchanged.
+      (The first two parts of Problem 2 were added to this reason in the round-2 revision, as the
+      round-2 report noted they were missing.)
   - claim: table1-rom-unchanged
     agrees: true
     outcome: reproduced
@@ -514,3 +532,152 @@ verifications:
     outcome: blocked
     reason: Same reasons as GM.
     response: No change.
+- date: '2026-11-30'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The full executed notebook of the first revision, with its conclusions and summary, the
+    helper module, the claims file, this attempt record and the README, with the paper's full text.
+    Its report is transcripts/moriguchi-2018/verifier-2-report.md.
+  results:
+  - claim: fig1-pp-forefoot-decrease
+    agrees: true
+    outcome: reproduced
+    reason: In all nine rows (three versions of the data × three contact readings) post is below pre,
+      with t-test P at most 0.0032, and both means are within tolerance in every row (cell 15). It
+      does not depend on the data cleaning.
+    response: No change.
+  - claim: fig1-pp-rearfoot-decrease
+    agrees: true
+    outcome: reproduced
+    reason: In all nine rows post is below pre, with t-test P at most 0.008, and both means are
+      within tolerance in every row (cell 18). It does not depend on the data cleaning.
+    response: No change.
+  - claim: fig1-pp-total-decrease
+    agrees: true
+    outcome: reproduced
+    reason: In all nine rows post is below pre, with t-test P at most 0.00028, and both means are
+      within tolerance in every row (cell 21). It does not depend on the data cleaning.
+    response: No change.
+  - claim: fig2-pti-forefoot-decrease
+    agrees: true
+    outcome: reproduced
+    reason: In all nine rows post is below pre, with t-test P at most 0.021, and both means are
+      within tolerance in every row (cell 24). It does not depend on the data cleaning.
+    response: No change.
+  - claim: fig2-pti-rearfoot-decrease
+    agrees: true
+    outcome: reproduced
+    reason: In all nine rows post is below pre, with t-test P at most 0.0093, and both means are
+      within tolerance in every row (cell 27). It does not depend on the data cleaning.
+    response: No change.
+  - claim: fig2-pti-total-decrease
+    agrees: true
+    outcome: reproduced
+    reason: In all nine rows post is below pre, with t-test P at most 0.04, and both means are
+      within tolerance in every row (cell 30). It does not depend on the data cleaning.
+    response: No change.
+  - claim: fig12-midfoot-unchanged
+    agrees: true
+    outcome: reproduced
+    reason: No row reaches P < 0.05 by the t-test or the O5 variant; the lowest are 0.06 and 0.057
+      (cell 33).
+    response: No change. The two parts of round-1 Problem 2 that the report found missing from the
+      record ("all contacts" as an extra reading, O1 reading b not runnable) are added to the
+      round-1 entry for this claim.
+  - claim: table1-rom-unchanged
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced (cell 36). The P-values (0.61 and 0.79) still differ from the paper's 0.49
+      and 0.68, and the record says so.
+    response: No change.
+  - claim: table2-gait-parameters-unchanged
+    agrees: true
+    outcome: reproduced
+    reason: The assumption is stated, and is reasonable; the Summary sheet gives exactly Table 2's
+      stance and swing P-values (0.21 and 0.07, cell 39). The support the record takes from stance
+      and swing computed from the P-file events, as deposited or with only the duplicates dropped
+      (P 0.36 to 0.98), comes from data that include subject 016's inconsistent pre-ES walks, which
+      has the largest differences from the Summary sheet (0.088 s stance, 0.185 s swing), and those
+      rows are strongly non-normal (Shapiro P from 0.00077 down to 1.2e-06). On the cleanest data
+      the event-based stance time does shorten (P = 0.023), so the outcome rests wholly on the
+      Summary-sheet assumption. The record leaves out that the Summary sheet's own stance values for
+      the same 17 subjects give Wilcoxon P = 0.045 (cell 39), reporting only the t-test P of 0.081.
+      The note says the event-based values "follow the Summary sheet's values", but swing time
+      before ES has r = 0.457 (cell 39), which the record's note does not give.
+    response: The notes and cell 40 now say the outcome rests wholly on the Summary sheet for all 20
+      subjects, that the deposited and duplicates-only event-based rows keep subject 016's walks
+      and are far from normal, and give the swing r values (0.46 before ES, 0.94 after) in place of
+      "follow". Cell 39 now prints the Shapiro-Wilk and O5 P for the Summary sheet's 17-subject
+      subset; the notes give the stance Wilcoxon P of 0.045, which the O5 variant takes (Shapiro-Wilk
+      P = 0.048). Outcome unchanged; no change is proposed, as the assumed source (the Summary
+      sheet, 20 subjects) gives P = 0.21 by the t-test and the O5 variant.
+  - claim: fig3-hsff-up-ff-down
+    agrees: true
+    outcome: reproduced
+    reason: Holds under the complete-contacts reading in all three versions of the data (cell 42).
+    response: No change.
+  - claim: fig3-forefoot-contact-decrease
+    agrees: true
+    outcome: reproduced
+    reason: Holds under the complete-contacts reading in all three versions of the data (cell 45).
+    response: No change.
+  - claim: fig3-rearfoot-contact-decrease
+    agrees: true
+    outcome: reproduced
+    reason: With only the 007/009 copies dropped, complete contacts give P = 0.029 (cell 48). As
+      deposited, the t-test P is 0.15 to 0.44, which would make it partially reproduced. This
+      outcome rests on counting the 007/009 recording once; cell 49 and the record's deviations say
+      so, but the outcome is not marked assumed. It should be. The assumption itself is
+      reasonable, given finding 1.
+    response: The outcome is now marked assumed, with a deviation stating the assumption (the
+      recording filed under both 007 and 009 is counted once) and why; cell 49, the summary and the
+      README say so.
+  - claim: muscle-activation-sequence
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). There is no heel-strike signal or MVC recording (cell 8), and
+      the evidence that the clocks differ (cell 9, R = 0.021; GM weaker inside the contacts than
+      overall in 26 of 72 walks) is now sound.
+    response: No change.
+  - claim: table3-gm-onset-delayed
+    agrees: true
+    outcome: blocked
+    reason: As for the other EMG claims, no heel-strike signal or MVC recording (cell 8), and the
+      clock evidence (cell 9) is sound.
+    response: No change.
+  - claim: table3-gm-peak-delayed
+    agrees: true
+    outcome: blocked
+    reason: As for the other EMG claims, no heel-strike signal or MVC recording (cell 8), and the
+      clock evidence (cell 9) is sound.
+    response: No change.
+  - claim: table3-gm-unchanged
+    agrees: true
+    outcome: blocked
+    reason: As for the other EMG claims, no heel-strike signal or MVC recording (cell 8), and the
+      clock evidence (cell 9) is sound.
+    response: No change.
+  - claim: table3-ta-unchanged
+    agrees: true
+    outcome: blocked
+    reason: As for the other EMG claims, no heel-strike signal or MVC recording (cell 8), and the
+      clock evidence (cell 9) is sound.
+    response: No change.
+  findings:
+  - finding: 1
+    agrees: true
+    reason: Cell 5 shows it; post1, post3 and post4 are byte-identical to pre1, pre3 and pre4 (the
+      hashes in cell 1 match too), and all four pairs have identical tables. The "only an area
+      label differs" detail is not shown. Critical is right, as one recording is filed under two
+      subjects, nothing in the files says which subject it belongs to, and taking the data as given
+      changes fig3-rearfoot from reproduced to partially reproduced (cell 48).
+    response: Cell 5 now prints the lines that differ between each pair; P_007_post2 and P_009_pre2
+      differ only in line 28, the total-surface label, and the statement now says so. Severity kept.
+  - finding: 2
+    agrees: true
+    reason: Cell 6 shows exactly the stated pairs. Critical is right; these are recordings deposited
+      twice, including one shared between a pre-ES and a post-ES walk (a wrong condition label) and
+      one table shared across two subjects, and they can be seen only by comparing files. The
+      outputs do not isolate what this finding alone does to an outcome, because the cleaned
+      reading combines it with finding 3, but the rating does not require that.
+    response: No change to the finding. The README now also names the 005/006 pair.

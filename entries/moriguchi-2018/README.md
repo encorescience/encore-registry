@@ -13,18 +13,19 @@ gait parameters and ankle range of motion.
 | Pressure time integral falls under the forefoot, rear foot and total surface (three claims) | Reproduced |
 | Midfoot PP and PTI do not change | Reproduced |
 | Ankle dorsiflexion range of motion does not change | Reproduced |
-| Walking speed, steps, stride length, stance and swing time do not change | Reproduced (on the authors' Summary sheet; stance time from the pressure files shortens with the cleaned data) |
+| Walking speed, steps, stride length, stance and swing time do not change | Reproduced (assumes the authors' Summary sheet decides; stance time from the pressure files shortens with the cleaned data) |
 | HS-FF lengthens and FF shortens | Reproduced |
 | Forefoot contact duration falls | Reproduced |
-| Rear foot contact duration falls | Reproduced (only with the duplicated walks removed; not significant as deposited) |
+| Rear foot contact duration falls | Reproduced (assumes the duplicated 007 and 009 recording is counted once; not significant as deposited) |
 | EMG activation sequence and Table 3 (five claims) | Blocked: data missing |
 
 The pressure files hold one foot and several contacts per walk; which contacts the paper used is
 not stated, so the notebook runs one middle contact and all contacts but the first and last. The
 EMG claims need the heel strike signal, which is not deposited, and the data are consistent with
 the EMG and pressure files not sharing a time zero. The data have problems: subject 007's post-ES walks are the same files as
-subject 009's pre-ES walks, three more pairs of walks share most of their tables, and in ten walks
-the total-surface table disagrees with the area tables. The main analysis drops these 21 walks
+subject 009's pre-ES walks, three more pairs of walks share most of their tables, one walk of
+subject 005 and one of subject 006 share their forefoot table, and in ten walks the total-surface
+table disagrees with the area tables. The main analysis drops these 21 walks
 (17 subjects remain), and shows beside it the data with only the 007 and 009 copies dropped (18
 subjects) and the data as deposited.
 
