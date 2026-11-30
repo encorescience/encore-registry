@@ -189,7 +189,8 @@ claims:
   statement: PP and PTI under the midfoot did not change after ES (PP 76.4 ± 28.1 to 72.9 ± 25.3
     kPa; PTI 11.5 ± 4.2 to 11.3 ± 4.2 kPa·s).
   source: Results, Plantar pressure, paragraph 1; Figures 1 and 2
-  quote: however, PP ( Fig 1 ) and PTI ( Fig 2 ) under the midfoot did not change (PP
+  quote: "however, PP ( Fig 1 ) and PTI ( Fig 2 ) under the midfoot did not change (PP: from 76.4 ±
+    28.1 kPa to 72.9 ± 25.3 kPa, PTI: from 11.5 ± 4.2 kPa·s to 11.3 ± 4.2 kPa·s)"
   expected:
   - {quantity: midfoot PP before ES, value: 76.4, tolerance: 7.64, unit: kPa}
   - {quantity: midfoot PP after ES, value: 72.9, tolerance: 7.29, unit: kPa}
@@ -320,19 +321,21 @@ claims:
   - {quantity: TA cessation (approximate), value: 30, tolerance: 3, unit: "% of stance"}
   - {quantity: TA reactivation (approximate), value: 60, tolerance: 6, unit: "% of stance"}
   criterion: RMS envelopes (50 ms window) with the 10% of per-cycle maximum threshold
-    (Electromyography), per trial. Reproduced when, in at least 90% of trials pre and post (the
-    paper says all), TA is above threshold at HS and GM onset falls while TA is above threshold,
+    (Electromyography), per trial. Reproduced when, in every trial pre and post (the paper says
+    "In all gait trials"), TA is active before HS and GM onset falls while TA is above threshold,
     and the subject means of TA cessation and reactivation are within tolerance in both
-    conditions; partially reproduced when the sequence holds in a majority of trials. The
-    90% margin is this file's reading of "all" for noisy surface EMG, stated as an assumption.
-    TA bursts under the readings of O8.
+    conditions; partially reproduced when the means are within tolerance but the sequence fails
+    in some trials. The fraction of trials in which the sequence holds is reported. The RMS is
+    computed over stance only (Electromyography), so "prior to HS" is open, with readings (a) TA
+    above threshold at HS, the first sample of stance; (b) TA above the same threshold in the RMS
+    of the last 50 ms before HS. TA bursts under the readings of O8.
 - id: table3-gm-onset-delayed
   statement: GM onset was delayed after ES, from 13.9 ± 3.1% to 17.1 ± 3.8% of stance (P = 0.03).
   source: Results, Muscle activity, paragraph 1; Table 3
   quote: Meanwhile, a significant delay of onset time and peak time of GM was obtained after ES use
     ( Table 3 )
   statistics:
-  - test: paired t-test (mean ± SD shown; Methods, Statistical analysis)
+  - test: paired t-test, read from the mean ± SD shown (Table 3; Methods, Statistical analysis)
     p: 0.03
     n: 20 subjects
   expected:
@@ -351,7 +354,7 @@ claims:
   quote: In the present study, the peak time of GM was delayed from 49.6 ± 3.4% to 58.1 ± 1.6% by
     the application of ES
   statistics:
-  - test: paired t-test (mean ± SD shown; Methods, Statistical analysis)
+  - test: paired t-test, read from the mean ± SD shown (Table 3; Methods, Statistical analysis)
     p: 0.04
     n: 20 subjects
   expected:
@@ -367,15 +370,15 @@ claims:
     ( Table 3 )"
   statistics:
   - about: GM %IEMG
-    test: Wilcoxon signed-rank test (median shown; Methods, Statistical analysis)
+    test: Wilcoxon signed-rank test, read from the median shown (Table 3; Methods, Statistical analysis)
     p: 0.91
     n: 20 subjects
   - about: GM active time
-    test: paired t-test (mean ± SD shown)
+    test: paired t-test, read from the mean ± SD shown (Table 3)
     p: 0.64
     n: 20 subjects
   - about: GM cessation time
-    test: paired t-test (mean ± SD shown)
+    test: paired t-test, read from the mean ± SD shown (Table 3)
     p: 0.47
     n: 20 subjects
   expected:
@@ -400,23 +403,23 @@ claims:
     Table 3 ), and onset time and peak time of TA also did not change ( Table 3 )"
   statistics:
   - about: TA %IEMG
-    test: Wilcoxon signed-rank test (median shown)
+    test: Wilcoxon signed-rank test, read from the median shown (Table 3)
     p: 1
     n: 20 subjects
   - about: TA active time
-    test: Wilcoxon signed-rank test (median shown)
+    test: Wilcoxon signed-rank test, read from the median shown (Table 3)
     p: 0.25
     n: 20 subjects
   - about: TA onset time
-    test: paired t-test (mean ± SD shown)
+    test: paired t-test, read from the mean ± SD shown (Table 3)
     p: 0.38
     n: 20 subjects
   - about: TA peak time
-    test: paired t-test (mean ± SD shown)
+    test: paired t-test, read from the mean ± SD shown (Table 3)
     p: 0.59
     n: 20 subjects
   - about: TA cessation time
-    test: paired t-test (mean ± SD shown)
+    test: paired t-test, read from the mean ± SD shown (Table 3)
     p: 0.18
     n: 20 subjects
   expected:
@@ -435,3 +438,16 @@ claims:
     in table3-gm-unchanged, TA onset and cessation under the readings of O8. Reproduced when
     none of the five differs; not reproduced when any does. The means against expected are
     reported either way.
+checks:
+- date: 2026-11-30
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - fig12-midfoot-unchanged quote extended to the full parenthesis with the midfoot values; it ended in a dangling "(PP" and did not carry the numbers the statement gives.
+  - muscle-activation-sequence criterion. The 90% of trials margin was not from the paper, which says "In all gait trials"; now reproduced when the sequence holds in every trial, partially when the means match but the sequence fails in some trials, with the fraction reported.
+  - muscle-activation-sequence criterion. The Methods compute RMS over stance only, so TA activity "prior to HS" is not fixed by them; named as open with two readings (above threshold at HS, or in the 50 ms before HS).
+  - table3-gm-onset-delayed, table3-gm-peak-delayed, table3-gm-unchanged, table3-ta-unchanged statistics. The paper names no test per variable; the test fields now say the test is read from the mean ± SD or median shown in Table 3 (as the header states), not named by the paper.
+  - Open. Figure 3 claims (fig3-hsff-up-ff-down, fig3-forefoot-contact-decrease, fig3-rearfoot-contact-decrease) have no expected values, test or units because S1 Table and S2 were not in the text read; they are judged on direction and P < 0.05 only.
+  - Open. fig3-rearfoot-contact-decrease rests on a Discussion sentence; the Results do not state its significance, and the Figure 3 asterisks were not seen.
+  - Open. The foot (O1), gait cycle selection (O2), region boundaries from Sartor et al. (O3), PP and PTI definitions (O4) and %IEMG window (O7) are not fixed by the paper; the readings listed in the header stand.
