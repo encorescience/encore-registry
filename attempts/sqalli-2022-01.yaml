@@ -29,7 +29,9 @@ outcomes:
   notes: The dataset holds no diagnosis chosen by any participant, no correctness and no answer key.
     Its two tables have one row per ECG display and per AOI, with iMotions gaze metrics only; the 49
     mouse clicks it records are on the ECG AOIs. The project's other files are the ECG images, AOI
-    figures and three tables (demographics, ECG definitions, column definitions), none with answers.
+    figures and three tables (demographics, ECG definitions, column definitions), none with answers;
+    the notebook prints the whole text of Table_2_ECG_abnormalities.pdf, which gives each ECG's
+    name, abbreviation and definition only.
     The paper's Multimedia Appendices 1 and 3 (choices and ECG definitions) would give the choices,
     not the answers.
 - claim: accuracy-differs-chi-square
@@ -63,7 +65,14 @@ outcomes:
     and three medians fall outside tolerance, technicians still highest. The spreads, not deciding
     the claim, under mapping B as IQR/1.349 are students 598, technicians 637, nurses 736, fellows
     1354, consultants 878, and as the IQR 807, 860, 993, 1827 and 1185, against the table's 1411,
-    301, 1031, 579 and 794; neither reading matches the table's spreads.
+    301, 1031, 579 and 794; neither reading matches the table's spreads. Under mapping A the
+    fellows' median, 2128.5, is closer to the paper's 2135 than under B. The consultants' median
+    display time over the 10 ECGs is 179.7 s, against 300.8 to 301.3 s for the other categories.
+    Put on a common viewing time, which the criterion does not ask for, the consultants are still
+    lowest but fellows are highest and the categories do not differ. Per 300 s of display the
+    medians are students 2544, nurses 2352, technicians 2623, fellows 2669 and consultants 2339
+    (Kruskal-Wallis p = 0.529); over displays of 29 s or more only, 2546, 2365, 2600, 2652 and 2071
+    (p = 0.531). The consultants' low totals thus come from shorter viewing.
   deviations:
   - Total fixations sum the grid's lead AOIs, as the paper's Table 2 is "the total fixations count
     per participant for all leads in the ECG" (Results, Results for Testing Hypothesis 2, paragraph
@@ -75,8 +84,9 @@ outcomes:
     those three out. The paper's Table 1 lists neither group. The outcome is the same under both.
   - Nurses are the files' Nurse, Cathlab Nurse and CCU Nurse groups (Participants, "nurses either
     serving in the catheterization laboratory or the cardiac care unit").
-  - The fixations are iMotions' per AOI counts as deposited; the fixation filter is not given in the
-    paper or the dataset.
+  - The fixations are iMotions' per AOI counts as deposited. The paper does not give the fixation
+    filter; the dataset's PhysioNet page does (I-VT, gap fill-in and noise reduction disabled, 20
+    ms window, 30 degrees per second, no merging or discarding of fixations).
 - claim: total-fixations-kruskal-wallis
   outcome: not_reproduced
   notebook: reproduce_sqalli_2022.ipynb
@@ -84,9 +94,19 @@ outcomes:
   notes: Kruskal-Wallis on the per-participant totals across five categories gives H = 8.44, p =
     0.077 under mapping B with the grid's lead AOIs (epsilon squared 0.136); p = 0.082 under mapping
     A. No reading of eight (two mappings, four AOI selections) reaches p below 0.05; the smallest is
-    0.056, with the 12 standard leads. The paper reports P = .03.
+    0.056, with the 12 standard leads. The paper reports P = .03. With the six groups of the
+    paper's Table 1, p is 0.097 to 0.149. The result rests on the category assignment. Under
+    mapping B with the grid's lead AOIs, moving one nurse to the students, which would give the
+    paper's 14 nurses and 19 students, brings p below 0.05 for none of the 15 nurses (smallest
+    0.051), and moving one student to the nurses does for 2 of 18 (0.044, 0.047); with the 12
+    standard leads 5 of 15 and 5 of 18 such moves do (smallest 0.036). Moving any one participant
+    to any other category brings p below 0.05 in 21 of 252 cases with the lead AOIs and 80 of 252
+    with the 12 standard leads.
+  assumed: true
   deviations:
-  - The same totals and category mappings as total-fixations-by-category.
+  - The same totals and category mappings as total-fixations-by-category. The files' groups do not
+    rebuild the paper's (finding 2), so the outcome rests on mapping A or B; the single moves above
+    show how near it is to the threshold.
 - claim: fixations-per-lead-by-category
   outcome: reproduced
   notebook: reproduce_sqalli_2022.ipynb
@@ -108,7 +128,10 @@ outcomes:
     Reading (a) on the grid puts two or three outside. On the 12 standard leads the closest reading
     is (a), with four of five within tolerance (students 5.25, technicians 12.25, nurses 6.0,
     fellows 11.0, consultants 5.0; technicians above 10.83 plus 1.27), and readings (b) and (c) put
-    technicians (15.00) and fellows (14.26) outside.
+    technicians (15.00) and fellows (14.26) outside. The spread, which the criterion does not
+    judge, for mapping B, grid cells, reading (b), as IQR/1.349 is students 2.62, technicians 2.80,
+    nurses 3.23, fellows 5.94 and consultants 3.85 (as the IQR 3.54, 3.77, 4.36, 8.01 and 5.20),
+    against the table's 5.01, 1.27, 3.96, 2.52 and 3.95.
   deviations:
   - The 12 standard leads are the dataset's short-lead AOIs labelled 1, 2, 3, aVR, aVL, aVF, V1 to V6;
     the grid's lead AOIs are those of the dataset's Grid_Anonymized.csv other than the Information
@@ -155,14 +178,16 @@ outcomes:
   - 4.49
   - 0.236
   notes: Main reading (mapping B, 12 leads, documented column, one value per participant, five
-    groups) F = 4.49, df 4 and 58, p = 0.0032, eta squared 0.236, critical F 2.53. Of 28 readings
-    (designs a to d, two mappings, two column readings, 12 leads and grid cells), 25 are
-    significant at 0.05, including all 16 on the 12 leads; none puts F and eta squared within
-    tolerance. The largest F is 23.54 (one value per participant and ECG, df 4 and 595, eta squared
-    0.137) and the largest eta squared 0.245 (six groups, F = 3.50). The six-group design with one
-    value per participant gives a critical F of 2.38 to 2.39, near the paper's 2.36.
+    groups) F = 4.49, df 4 and 58, p = 0.0032, eta squared 0.236, critical F 2.53. Of 56 readings
+    (designs a to d, two mappings, two column readings, 12 leads and grid cells, values over all
+    cells or over visited cells only), 48 are significant at 0.05, including all 32 on the 12
+    leads; none puts F and eta squared within tolerance. The largest F is 23.54 (mapping A, one
+    value per participant and ECG, df 4 and 595, eta squared 0.137) and the largest eta squared
+    0.245 (six groups, F = 3.50), both over all cells; over visited cells F and eta squared are
+    smaller than over all cells in every design (largest 18.31 and 0.206). The six-group design
+    with one value per participant gives a critical F of 2.38 to 2.39, near the paper's 2.36.
   deviations:
-  - Each design averages reading (a) of revisitations-by-category over the cells it groups.
+  - Each design averages reading (a) or (b) of revisitations-by-category over the cells it groups.
   - The six-group design splits students into Med 1 (junior) and Med 2 (senior), as the paper's
     Table 1 does; under mapping B the general doctors go with the senior students.
 - claim: heatmap-strategies
@@ -218,7 +243,8 @@ findings:
   statement: 139 of 630 ECG displays last less than 29 s (the shortest 2.8 s), in 19 of 63
     participants, most of them consultants and fellows, where Table_3_Eye_Tracking_Features.pdf
     says each display had a fixed duration of about 30000 ms and the paper counts fixations over
-    300 s per participant. The total display time per participant runs from 108.7 s.
+    300 s per participant. The total display time per participant runs from 108.7 s; the
+    consultants' median is 179.7 s.
 - kind: metadata_error
   about: data
   severity: minor
@@ -260,6 +286,106 @@ findings:
     over cells? (3) Is the revisitation the iMotions Revisits value as exported, and was it averaged
     over all lead AOIs or only those visited? (4) What was the unit of the ANOVA, one value per
     participant or per participant and ECG or lead? The outcomes here do not change between the
-    readings of (1) and (3). On (2), fixations-per-lead-by-category is reproduced with each grid
+    readings of (1) and (3), though the Kruskal-Wallis test of total fixations falls below 0.05
+    when some single participants are moved between nurses and students. On (2), fixations-per-lead-by-category is reproduced with each grid
     lead AOI a cell and the mean over cells, and partially reproduced on the 12 standard leads; its
     criterion, amended after a reader's answer, accepts either.
+verifications:
+- date: '2026-11-30'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The first executed notebook with the conclusion cells and the summary removed, the helper module
+    and the claims file, with the paper's full text. The verifier checked the PhysioNet file list for the
+    blocked claims and tested the helper functions on synthetic inputs. Its report is
+    transcripts/sqalli-2022/verifier-1-report.md.
+  results:
+  - claim: accuracy-by-category
+    agrees: true
+    outcome: blocked
+    reason: The dataset has no chosen diagnoses and no correctness column (cell 12). The archive's file list
+      (SHA256SUMS.txt) holds only the two AOI summary CSVs, the ECG images, the AOI figures and three
+      documentation PDFs. Mouse_Clicks counts clicks on ECG AOIs, 49 in total. It could not read the text
+      of Tables/Table_2_ECG_abnormalities.pdf and asked for it to be printed, to confirm it holds no answer
+      key.
+    response: Cell finding-no-answers now prints the whole text of Table_2_ECG_abnormalities.pdf (read from
+      the pinned version and checked against its SHA-256); it gives each ECG's name, abbreviation and
+      definition, and no answers. Outcome unchanged.
+  - claim: accuracy-differs-chi-square
+    agrees: true
+    outcome: blocked
+    reason: It needs the same answers as the claim above, so no part can be tested.
+    response: No change.
+  - claim: accuracy-by-ecg
+    agrees: true
+    outcome: blocked
+    reason: Same reason. Tables/Table_2_ECG_abnormalities.pdf defines the ECGs and holds no participant
+      responses.
+    response: The table's text is now printed (see accuracy-by-category). Outcome unchanged.
+  - claim: total-fixations-by-category
+    agrees: true
+    outcome: partially_reproduced
+    reason: Under mapping B with lead AOIs all five medians are within tolerance and consultants are lowest.
+      Students are not highest in any of the 8 readings; technicians are, though the gap is small (71.5
+      fixations, Mann-Whitney p = .55). (Problem 2) FIVE_B places the two general doctors with the students
+      with no basis in the paper; it is labelled as an assumption and mapping A gives the same outcome.
+      Under mapping A the fellows' median, 2128.5, is much closer to the paper's 2135, which suggests the
+      resident may not belong with the fellows. (Problem 4) 139 of 630 displays last under 29 s and 7 of
+      the 9 consultants have at least one; their low totals may partly reflect shorter viewing, which the
+      notebook reports but does not test. (Problem 5) The dataset's PhysioNet page gives the fixation
+      filter (I-VT, 20 ms window, 30 degrees per second, no gap fill, no merging, no discarding), though
+      the claims header says it is not given; this is not a misreading of the paper.
+    response: Added a cell that puts the totals on a common viewing time (per 300 s of display, and over
+      displays of 29 s or more only) and prints each category's display time. The consultants' median
+      display time is 179.7 s against about 301 s for the others; on a common viewing time the
+      consultants are still lowest, fellows are highest and the categories do not differ (Kruskal-Wallis
+      p = 0.53), so their low totals come from shorter viewing. The criterion is on the totals, so the
+      outcome is unchanged; this is in the notes and the conclusion. The mapping A fellows' median is
+      noted. The deviation on the fixation filter now gives the PhysioNet page's settings, and the
+      notebook header states them. No question was added, since the verifier found no misreading of the
+      paper.
+  - claim: total-fixations-kruskal-wallis
+    agrees: true
+    outcome: not_reproduced
+    reason: p ranges from 0.056 to 0.111 across all 8 mapping and AOI readings, and none is below 0.05. It
+      could not check whether some other plausible category assignment brings p below 0.05; the 12-lead
+      reading is already at 0.056, and the dataset has 15 nurses and 18 students against the paper's 14
+      and 19. A table of p for each single-participant reassignment between nurses and students, and a
+      run with the six Table 1 groups, would settle it.
+    response: Added both. Moving one nurse to the students (the move that gives the paper's counts) brings
+      p below 0.05 for none of 15 nurses with the grid's lead AOIs (smallest 0.051) and for 5 of 15 with
+      the 12 standard leads; moving one student to the nurses does for 2 of 18 and 5 of 18. The six groups
+      give p = 0.097 to 0.149. The outcome is kept, as the main reading and every mapping give p above
+      0.05, and is now marked assumed, with the sensitivity in the notes and the conclusion.
+  - claim: fixations-per-lead-by-category
+    agrees: true
+    outcome: reproduced
+    reason: Grid-cell reading (ii) with measure (b) or (c) puts all five medians within tolerance under both
+      mappings (10.82, 9.53, 11.13, 10.62 and 5.72); the 12-lead reading (i) fails on technicians.
+      (Problem 3) The spread, as IQR/1.349 and IQR, is printed only for the 12-lead reading, not for the
+      grid reading (b), the pairing that reproduces; the criterion does not decide on spread.
+    response: The notebook now prints IQR/1.349 and the IQR for mapping B, grid cells, reading (b) (students
+      2.62, nurses 3.23, technicians 2.80, fellows 5.94, consultants 3.85, against the table's 5.01, 3.96,
+      1.27, 2.52 and 3.95), and the notes give them. Outcome unchanged.
+  - claim: revisitations-by-category
+    agrees: true
+    outcome: partially_reproduced
+    reason: Technicians are highest and consultants lowest in all 16 readings. No reading puts all five
+      means within tolerance; the technicians' tolerance of 0.06 is never met, their means running from
+      3.00 to 4.89.
+    response: No change.
+  - claim: revisitations-anova
+    agrees: true
+    outcome: partially_reproduced
+    reason: 25 of 28 designs are significant at 0.05; none has F and eta squared both within tolerance (largest
+      F 23.54, largest eta squared 0.245). (Problem 1) The ANOVA runs only on value reading (a), the mean over
+      all cells; reading (b), over visited cells only, is never run. It would not change the outcome, as F =
+      30.56 with eta squared 0.36 on 4 numerator df needs about 217 error df, which no design has.
+    response: The ANOVA now also runs on reading (b). Of the 56 readings 48 are significant at 0.05 and none
+      puts F and eta squared within tolerance; over visited cells F and eta squared are smaller than over all
+      cells in every design. Notes, deviation and conclusion updated. Outcome unchanged.
+  - claim: heatmap-strategies
+    agrees: true
+    outcome: partially_reproduced
+    reason: The lead-count reading meets 3 of the 4 orderings. Fellows (10.18) spread wider than nurses (9.67),
+      so that ordering fails. The entropy reading meets 2 of 4.
+    response: No change.

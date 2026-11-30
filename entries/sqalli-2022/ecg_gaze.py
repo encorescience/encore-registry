@@ -61,6 +61,7 @@ SHA256 = {
     "Datasets/Grid_Anonymized.csv": "9ac220d780ec1a179f714873e3c0e69eb53f0b73886b84e49d924f49fcc7b868",
     "Datasets/Long_Short_Anonymized.csv": "2c1e8278f13fa151f31331f563afdef4bc687866fb2fef69f006c7a909dd7d28",
     "Tables/Table_1_Demographics.pdf": "a995d233cb9f37986ff5835070c1c27e8d13d27c584814e21a61306d1f7b3f73",
+    "Tables/Table_2_ECG_abnormalities.pdf": "7422fd2bd9214d481e7e96d1316120ecf04d610e3c9eefcde364110695f4d175",
     "Tables/Table_3_Eye_Tracking_Features.pdf": "4602babc5afa284b8810588b1fd9f4076ba9bc65a5b6ceb100f958adb5d22212",
 }
 
