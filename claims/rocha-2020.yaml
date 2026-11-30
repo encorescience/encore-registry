@@ -1,0 +1,996 @@
+# Claims for Rocha, Bernardi, Matos, Kretzer, Schöffel, Goldani & Magalhães (2020), PLoS ONE
+# 15(5):e0232155, "Maternal visceral adipose tissue during the first half of pregnancy predicts
+# gestational diabetes at the time of delivery - a cohort study", on PhysioNet project
+# maternal-visceral-adipose (version 1.0.0, doi 10.13026/p729-7p53, the DOI the paper cites).
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"),
+# 2026-11-30, protocol pilot-20 as stated in docs/protocol.md.
+#
+# Text read. The version of record from Europe PMC (PMC7192370, open access JATS), in
+# paper/10.1371-journal.pone.0232155.txt: abstract, Introduction, Methods, Results, Table 1,
+# Table 2 with footnotes, Fig 1 legend, Discussion and Data Availability. The paper has no
+# supplement (the text cites none). No PDF was supplied; the two tables are flattened in the
+# text but read unambiguously, one cell per line. Fig 1 is an ultrasound image of the method and
+# carries no result.
+#
+# Code read. None. The paper links no code; analyses were run in SPSS 23.0 for Windows
+# (Methods 2.3).
+#
+# Data the paper used. A prospective cohort of 154 pregnant women at gestational age 20 weeks or
+# less, enrolled October 2016 to December 2017 at the Murialdo Teaching Health Center, Porto
+# Alegre, Brazil; 21 were lost to follow-up, leaving 133 (Methods 2.1). Per woman, measured at
+# inclusion: maternal age, ethnicity, number of past pregnancies, gestational age at inclusion,
+# fasting glucose, pre-gravid BMI (weight before week 12, or pre-gravid weight records, and
+# height at inclusion) and VAT depth by ultrasound (mm, from the anterior aortic wall to the
+# linea alba 2 cm above the umbilicus, the mean of one measurement in inspiration and one in
+# expiration; Methods, Maternal Visceral Adipose Tissue measurement). From hospital records at
+# delivery: GDM diagnosis (abnormal GTT or GCT, fasting glucose above the IADPSG threshold, or
+# GDM recorded in the chart), type of delivery and newborn weight (Methods, Gestational
+# outcomes). The PhysioNet description lists age, previous DM, blood pressure, VAT, gestational
+# age at inclusion, number of pregnancies, first fasting glucose, pre-gestational BMI,
+# gestational age at birth, type of delivery, birth weight and GDM; it does not list ethnicity.
+# All claims use the dataset alone. No outside data are used.
+#
+# Method fixed by the paper (Methods 2.3, Table 1 and Table 2 footnotes).
+# M1 Sample. The 133 women with a delivery outcome (Methods 2.1).
+# M2 Groups. Non-obese pre-gravid BMI < 30 kg/m2 against obese BMI >= 30 (Methods 2.3); Table 1
+#    splits into < 25.0, 25.0-30.0 and >= 30 (see O1).
+# M3 Two-group tests. Student's t-test for means, Mann-Whitney for medians, Pearson's
+#    chi-square for categorical variables; significance at p < 0.05 (Methods 2.3). Past
+#    pregnancies across the three Table 1 groups by Kruskal-Wallis (Table 1 footnote $).
+# M4 ROC. A ROC curve of VAT against GDM over all 133 women picks the best cut-off (Methods 2.3;
+#    Results paragraph 3). 47 mm is the second threshold, taken from earlier studies.
+# M5 Odds ratios. Binary logistic regression of GDM on VAT dichotomised at the threshold, with
+#    95% confidence intervals (Methods 2.3). Crude: the threshold alone. Adjusted, total sample:
+#    maternal age and pre-gravid BMI (Table 2 footnote #). Adjusted, obese and non-obese
+#    subgroups and the BMI row: maternal age only (Table 2 footnote *). The interval is the one
+#    SPSS reports for Exp(B) in logistic regression, a Wald interval; this is a standard choice.
+# M6 Performance. Sensitivity, specificity, positive and negative predictive values and accuracy
+#    of the dichotomised VAT (or BMI) against GDM, in percent (Table 2 legend), from the 2 by 2
+#    table in the usual way. The 45 mm rows reproduce exactly from whole counts (total 16 of 18
+#    GDM and 72 of 115 non-GDM correctly classed; non-obese 7 of 8 and 57 of 81; obese 9 of 10
+#    and 15 of 34), which checks the group sizes of Table 1.
+#
+# Details the paper leaves open, with the readings it allows. Criteria refer to these by
+# number. An outcome that rests on one of them rests on an assumption.
+# O1 Obesity cut. Methods 2.3 say obese is BMI >= 30 and non-obese < 30; Table 1 heads its
+#    groups "25.0-30.0" and ">= 30"; Results paragraph 1 says "BMI >=30.1" and Table 2 "> 30.1".
+#    Readings (a) obese when BMI >= 30.0; (b) obese when BMI > 30.0 (30.0 itself overweight, as
+#    in Table 1's middle column), the same as >= 30.1 for BMI given to one decimal. The two
+#    differ only if a woman has BMI exactly 30.0. A BMI of 25.0 is in the middle group (Table 1).
+# O2 Threshold direction. Whether a woman at exactly the threshold is VAT-positive. Readings
+#    (a) VAT >= threshold; (b) VAT > threshold (Discussion paragraph 5 says "VAT above 45mm";
+#    the cited study used "VAT>47mm"). They differ only if a VAT equals 45 or 47 mm exactly.
+# O3 BMI in the adjusted total-sample model (Table 2 footnote #). Readings (a) pre-gravid BMI
+#    as a continuous covariate; (b) obese yes or no (O1); (c) the three Table 1 categories.
+#    Maternal age is entered in years, as a continuous covariate; the paper suggests no other
+#    form.
+# O4 Tests across the three Table 1 groups. Only the past pregnancies row names its test
+#    (Kruskal-Wallis). For rows given as mean +- SD the paper names none; readings (a) one-way
+#    ANOVA; (b) Kruskal-Wallis. Percentages are compared by Pearson's chi-square (Methods 2.3).
+#    The post hoc test behind the letters a, b, c is not named; readings (a) Tukey HSD after
+#    ANOVA; (b) pairwise Student's t-tests with Bonferroni correction; for past pregnancies,
+#    (a) Dunn's test with Bonferroni correction (SPSS's pairwise comparison after
+#    Kruskal-Wallis); (b) pairwise Mann-Whitney with Bonferroni correction. For claims of
+#    absence the paper's test is not named, so one-way ANOVA is taken for rows of means (the
+#    table reports means and names Kruskal-Wallis only for its median row), as an assumption,
+#    with Kruskal-Wallis shown as a variant.
+# O5 ROC optimum. The paper does not say how the optimal point was chosen. Readings (a) the
+#    cut-off with the largest Youden index (sensitivity + specificity - 1); (b) the cut-off
+#    closest to the top left corner (0, 1). Cut-offs are the midpoints between adjacent
+#    observed VAT values (SPSS's ROC coordinates), and the paper's 45 mm may be such a
+#    midpoint rounded.
+# O6 Missing values. The paper does not say how missing values were handled; the fasting
+#    glucose means in the Results text (79.6 and 83.9 mg/dL) differ from Table 1 (79.2, 80.7,
+#    84.7), which suggests different subsets. Each analysis uses the women with the variables
+#    it needs (SPSS's default); where the dataset has missing values the counts used are
+#    reported.
+# O7 Percentiles of VAT in Table 1. The definition is not given; any standard definition is
+#    used (SPSS's default is the weighted average at (n + 1)p). With a 10% tolerance this
+#    cannot change the outcome.
+#
+# Tolerances. Counts, means and percentages use 10% of the reported value. Odds ratios use the
+# paper's own 95% CI: an OR is matched when it lies inside the paper's interval; the tolerance
+# written for each OR is its distance to the lower bound, so any value within tolerance lies
+# inside the interval. Significance of an OR (its 95% CI excluding 1) must also match the
+# paper where the claim rests on it.
+schema_version: 2
+paper: doi:10.1371/journal.pone.0232155
+claims:
+- id: cohort-size
+  statement: Of 154 women enrolled, 21 (13%) were lost to follow-up, leaving 133 women with a
+    known delivery outcome, on whom all analyses rest.
+  source: Methods 2.1 Sample, paragraph 1
+  quote: Of the 154 women selected initially, 21 (13%) were lost to follow-up, resulting in a
+    final sample of 133 women.
+  expected:
+  - quantity: women in the final sample
+    value: 133
+    tolerance: 0
+  criterion: The number of women with a GDM outcome (M1). The tolerance is 0 because every
+    percentage of Tables 1 and 2 implies exactly 133 women (M6); a different count means the
+    dataset is not the analysed sample. Whether the dataset also holds the 21 women lost to
+    follow-up is reported. Reproduced when 133 women have a GDM outcome.
+- id: gdm-incidence
+  statement: Eighteen of the 133 women were diagnosed with gestational diabetes, an incidence of
+    13.5%.
+  source: Results, paragraph 1
+  quote: Among the 133 patients included, the authors found 18 diagnoses of gestational
+    diabetes, an incidence of 13.5%.
+  expected:
+  - quantity: women with GDM
+    value: 18
+    tolerance: 1.8
+  - quantity: GDM incidence
+    value: 13.5
+    tolerance: 1.35
+    unit: percent
+- id: gdm-obese-share
+  statement: Of the women with gestational diabetes, 55.6% were obese before pregnancy.
+  source: Results, paragraph 1
+  quote: Among cases of gestational diabetes, the presence of pre-gravid obesity (BMI ≥30.1 kg/m
+    2 ) was found in 55.6%.
+  expected:
+  - quantity: share of GDM cases with pre-gravid obesity
+    value: 55.6
+    tolerance: 5.56
+    unit: percent
+  criterion: Obesity under both readings of O1. Reproduced when, under one reading, the share is
+    within tolerance.
+  depends_on:
+  - gdm-incidence
+- id: table1-bmi-groups
+  statement: By pre-gravid BMI, 53 women were below 25.0, 36 between 25.0 and 30.0, and 44 at 30
+    or above.
+  source: Table 1, column heads; Results, paragraph 1
+  quote: The total sample (n = 133) was divided according to the pre-gravid BMI ( Table 1 ).
+  expected:
+  - quantity: women with BMI below 25.0
+    value: 53
+    tolerance: 5.3
+  - quantity: women with BMI 25.0 to 30.0
+    value: 36
+    tolerance: 3.6
+  - quantity: women with BMI 30 or above
+    value: 44
+    tolerance: 4.4
+  criterion: Group boundaries under both readings of O1. Reproduced when, under one reading, all
+    three counts are within tolerance.
+- id: sample-description
+  statement: The women were on average 26 (SD 6.2) years old, mostly Caucasian, with a median of
+    two past pregnancies, and were enrolled at about the 15th week of pregnancy.
+  source: Results, paragraph 1; Table 1
+  quote: The mean age was 26 (± 6.2) years. Most participants were Caucasian, with a past of two
+    pregnancies, and enrolled approximately during the 15 th week of pregnancy.
+  expected:
+  - quantity: mean maternal age
+    value: 26
+    tolerance: 2.6
+    unit: years
+  - quantity: SD of maternal age
+    value: 6.2
+    tolerance: 0.62
+    unit: years
+  - quantity: median number of past pregnancies
+    value: 2
+    tolerance: 0.2
+  - quantity: mean gestational age at inclusion
+    value: 15
+    tolerance: 1.5
+    unit: weeks
+  criterion: Over the 133 women (M1). Reproduced when the four values are within tolerance and
+    fewer than half of the women with a recorded ethnicity are non-Caucasian (Table 1 gives 58
+    of 133). Ethnicity is not in the PhysioNet description; if the dataset lacks it, that part
+    is reported as not testable and the rest is judged alone. Whether "past pregnancies"
+    counts the current one is not said; the dataset's count of pregnancies is used as given.
+- id: table1-groups-similar
+  statement: Age, ethnicity and gestational age at inclusion did not differ between the three
+    pre-gravid BMI groups.
+  source: Table 1, rows Age, Non-Caucasian and Gestational age at inclusion
+  inferred: Read from Table 1, whose P-values are 0.24, 0.341 and 0.603; no sentence states the
+    absence of a difference.
+  statistics:
+  - about: age across the three BMI groups
+    p: 0.24
+    n: 53, 36 and 44 women
+  - about: non-Caucasian share across the three BMI groups
+    p: 0.341
+    n: 53, 36 and 44 women
+  - about: gestational age at inclusion across the three BMI groups
+    p: 0.603
+    n: 53, 36 and 44 women
+  expected:
+  - quantity: mean age, BMI below 25.0
+    value: 25.6
+    tolerance: 2.56
+    unit: years
+  - quantity: mean age, BMI 25.0 to 30.0
+    value: 27.7
+    tolerance: 2.77
+    unit: years
+  - quantity: mean age, BMI 30 or above
+    value: 27.0
+    tolerance: 2.7
+    unit: years
+  - quantity: non-Caucasian, BMI below 25.0
+    value: 49.1
+    tolerance: 4.91
+    unit: percent
+  - quantity: non-Caucasian, BMI 25.0 to 30.0
+    value: 47.2
+    tolerance: 4.72
+    unit: percent
+  - quantity: non-Caucasian, BMI 30 or above
+    value: 34.1
+    tolerance: 3.41
+    unit: percent
+  - quantity: mean gestational age at inclusion, BMI below 25.0
+    value: 15.8
+    tolerance: 1.58
+    unit: weeks
+  - quantity: mean gestational age at inclusion, BMI 25.0 to 30.0
+    value: 14.9
+    tolerance: 1.49
+    unit: weeks
+  - quantity: mean gestational age at inclusion, BMI 30 or above
+    value: 15.4
+    tolerance: 1.54
+    unit: weeks
+  criterion: A claim of absence. Groups under both readings of O1. Age and gestational age by
+    one-way ANOVA (O4, an assumption; Kruskal-Wallis as a variant), the non-Caucasian share by
+    Pearson's chi-square (Methods 2.3), at p < 0.05. Reproduced when none of the three tests
+    is significant; not reproduced when any is. Group values and p-values are reported either
+    way. Ethnicity is not in the PhysioNet description; if the dataset lacks it, that test is
+    reported as not testable.
+  depends_on:
+  - table1-bmi-groups
+- id: table1-past-pregnancies
+  statement: The median number of past pregnancies differed between BMI groups (2, 1 and 2 for
+    BMI below 25.0, 25.0 to 30.0 and 30 or above), with the middle group differing from the
+    other two.
+  source: Table 1, row Past Pregnancies and footnote $
+  inferred: Read from Table 1 (medians, interquartile ranges, Kruskal-Wallis p < 0.05 and the
+    letters a, b, a); no sentence of the Results states the difference.
+  statistics:
+  - test: Kruskal-Wallis
+    p: 0.05
+    p_relation: "<"
+    n: 53, 36 and 44 women
+  expected:
+  - quantity: median past pregnancies, BMI below 25.0
+    value: 2
+    tolerance: 0.2
+  - quantity: median past pregnancies, BMI 25.0 to 30.0
+    value: 1
+    tolerance: 0.1
+  - quantity: median past pregnancies, BMI 30 or above
+    value: 2
+    tolerance: 0.2
+  criterion: Groups under both readings of O1; Kruskal-Wallis (Table 1 footnote $) at p < 0.05,
+    then pairwise comparisons under the readings of O4. Reproduced when, under one reading, the
+    medians are within tolerance, the Kruskal-Wallis test is significant, and the middle group
+    differs from at least one other group while the outer two do not differ. Partially
+    reproduced when the medians and the overall test hold but the pairwise pattern does not.
+  depends_on:
+  - table1-bmi-groups
+- id: fasting-glucose-by-bmi
+  statement: Fasting glucose at enrollment was higher in obese women (83.9 mg/dL) than in
+    non-obese women (79.6 mg/dL); across Table 1's three groups it rose from 79.2 to 80.7 to
+    84.7 mg/dL, the lowest and highest groups differing.
+  source: Results, paragraph 1; Table 1, row Fasting glucose
+  quote: Fasting glucose evaluated at enrollment was different between groups (79.6 mg/dL among
+    non-obese versus 83.9 mg/dL among obese women).
+  statistics:
+  - about: across the three BMI groups
+    p: 0.05
+    p_relation: "<"
+    n: 53, 36 and 44 women
+  expected:
+  - quantity: mean fasting glucose, non-obese (Results text)
+    value: 79.6
+    tolerance: 7.96
+    unit: mg/dL
+  - quantity: mean fasting glucose, obese (Results text)
+    value: 83.9
+    tolerance: 8.39
+    unit: mg/dL
+  - quantity: mean fasting glucose, BMI below 25.0
+    value: 79.2
+    tolerance: 7.92
+    unit: mg/dL
+  - quantity: mean fasting glucose, BMI 25.0 to 30.0
+    value: 80.7
+    tolerance: 8.07
+    unit: mg/dL
+  - quantity: mean fasting glucose, BMI 30 or above
+    value: 84.7
+    tolerance: 8.47
+    unit: mg/dL
+  criterion: Women with a fasting glucose (O6), groups under both readings of O1. Two
+    comparisons, as the paper makes both. (1) Non-obese against obese by Student's t-test (M3).
+    (2) The three groups by the readings of O4, with letters a, ab, b meaning the lowest and
+    highest groups differ and the middle differs from neither. Reproduced when, under one
+    reading, the five means are within tolerance, the obese mean is higher, and at least one of
+    the two tests gives p < 0.05. The text's obese mean (83.9) and the table's (84.7) disagree
+    in the paper; both are within each other's tolerance. Each test's result is reported.
+  depends_on:
+  - table1-bmi-groups
+- id: c-section-by-bmi
+  statement: Caesarean delivery was more common in obese women (about one third; 36.4%) than in
+    non-obese women (18%), with Table 1 giving 15.1%, 22.2% and 36.4% across the three BMI
+    groups.
+  source: Results, paragraph 1; Table 1, row C-section
+  quote: Need for C-section also differed between groups; approximately one-third of obese women
+    versus only 18% of non-obese women required the surgical procedure.
+  statistics:
+  - about: across the three BMI groups
+    test: Pearson's chi-square
+    p: 0.05
+    p_relation: "<"
+    n: 53, 36 and 44 women
+  expected:
+  - quantity: C-section, non-obese
+    value: 18
+    tolerance: 1.8
+    unit: percent
+  - quantity: C-section, BMI below 25.0
+    value: 15.1
+    tolerance: 1.51
+    unit: percent
+  - quantity: C-section, BMI 25.0 to 30.0
+    value: 22.2
+    tolerance: 2.22
+    unit: percent
+  - quantity: C-section, BMI 30 or above
+    value: 36.4
+    tolerance: 3.64
+    unit: percent
+  criterion: Groups under both readings of O1; Pearson's chi-square (Methods 2.3) across the
+    three groups, and across non-obese and obese, at p < 0.05. Reproduced when, under one
+    reading, the percentages are within tolerance and at least one of the two tests is
+    significant; each test's p is reported.
+  depends_on:
+  - table1-bmi-groups
+- id: birth-weight-by-bmi
+  statement: Newborn weight did not differ between the BMI groups, at about 3.2 kg.
+  source: Results, paragraph 1; Table 1, row Mean newborn weight
+  quote: Birth weight was the same between groups at approximately 3.2 kg.
+  statistics:
+  - about: across the three BMI groups
+    p: 0.247
+    n: 53, 36 and 44 women
+  expected:
+  - quantity: mean newborn weight, BMI below 25.0
+    value: 3178
+    tolerance: 317.8
+    unit: g
+  - quantity: mean newborn weight, BMI 25.0 to 30.0
+    value: 3354
+    tolerance: 335.4
+    unit: g
+  - quantity: mean newborn weight, BMI 30 or above
+    value: 3273
+    tolerance: 327.3
+    unit: g
+  criterion: A claim of absence. Women with a recorded birth weight (O6), groups under both
+    readings of O1; one-way ANOVA across the three groups (O4, an assumption; Kruskal-Wallis as
+    a variant) at p < 0.05. Reproduced when the test is not significant; not reproduced when it
+    is. Table 1 prints the means as 3.178, 3.354 and 3.273, read as grams with a thousands
+    separator (the text says about 3.2 kg). Group means and p are reported either way.
+  depends_on:
+  - table1-bmi-groups
+- id: gdm-by-bmi
+  statement: The incidence of gestational diabetes rose with pre-gravid BMI (7.5%, 11.2% and
+    22.7%), but the difference between groups was not significant.
+  source: Table 1, row GDM
+  inferred: Read from Table 1 (4, 4 and 10 cases, P = 0.08); no sentence states the comparison.
+  statistics:
+  - test: Pearson's chi-square
+    p: 0.08
+    n: 53, 36 and 44 women
+  expected:
+  - quantity: GDM, BMI below 25.0
+    value: 7.5
+    tolerance: 0.75
+    unit: percent
+  - quantity: GDM, BMI 25.0 to 30.0
+    value: 11.2
+    tolerance: 1.12
+    unit: percent
+  - quantity: GDM, BMI 30 or above
+    value: 22.7
+    tolerance: 2.27
+    unit: percent
+  criterion: A claim of absence. Groups under both readings of O1; Pearson's chi-square across
+    the three groups (Methods 2.3) at p < 0.05. Reproduced when the test is not significant;
+    not reproduced when it is. The percentages and p are reported either way. Table 1's 11.2%
+    is 4 of 36 (11.1%) as printed.
+  depends_on:
+  - table1-bmi-groups
+- id: vat-by-bmi-group
+  statement: VAT depth rose across the three BMI groups (means 37.0, 44.0 and 53.1 mm), each
+    group differing from the others.
+  source: Table 1, row VAT and the percentile rows
+  inferred: Read from Table 1 (means, SDs, percentiles, P < 0.01 and the letters a, b, c); the
+    Results text states only the two-group comparison (claim vat-obese-nonobese).
+  statistics:
+  - about: across the three BMI groups
+    p: 0.01
+    p_relation: "<"
+    n: 53, 36 and 44 women
+  expected:
+  - quantity: mean VAT, BMI below 25.0
+    value: 37.0
+    tolerance: 3.7
+    unit: mm
+  - quantity: mean VAT, BMI 25.0 to 30.0
+    value: 44.0
+    tolerance: 4.4
+    unit: mm
+  - quantity: mean VAT, BMI 30 or above
+    value: 53.1
+    tolerance: 5.31
+    unit: mm
+  - quantity: VAT 25th percentile, BMI below 25.0
+    value: 28.3
+    tolerance: 2.83
+    unit: mm
+  - quantity: VAT 50th percentile, BMI below 25.0
+    value: 36.7
+    tolerance: 3.67
+    unit: mm
+  - quantity: VAT 75th percentile, BMI below 25.0
+    value: 46.3
+    tolerance: 4.63
+    unit: mm
+  - quantity: VAT 25th percentile, BMI 25.0 to 30.0
+    value: 36.3
+    tolerance: 3.63
+    unit: mm
+  - quantity: VAT 50th percentile, BMI 25.0 to 30.0
+    value: 42.9
+    tolerance: 4.29
+    unit: mm
+  - quantity: VAT 75th percentile, BMI 25.0 to 30.0
+    value: 53.0
+    tolerance: 5.3
+    unit: mm
+  - quantity: VAT 25th percentile, BMI 30 or above
+    value: 40.3
+    tolerance: 4.03
+    unit: mm
+  - quantity: VAT 50th percentile, BMI 30 or above
+    value: 50.4
+    tolerance: 5.04
+    unit: mm
+  - quantity: VAT 75th percentile, BMI 30 or above
+    value: 62.9
+    tolerance: 6.29
+    unit: mm
+  criterion: Groups under both readings of O1, percentiles as in O7. The overall test and the
+    pairwise letters under the readings of O4. Reproduced when, under one reading, the means
+    and percentiles are within tolerance, the overall test gives p < 0.01, and all three pairs
+    differ at p < 0.05. Partially reproduced when the values and the overall test hold but not
+    every pair differs.
+  depends_on:
+  - table1-bmi-groups
+- id: vat-obese-nonobese
+  statement: VAT was larger in obese women (mean 5.3 cm) than in non-obese women (4.0 cm),
+    p < 0.001.
+  source: Results, paragraph 2
+  quote: VAT measured by the Armellini´s technique was significantly different between the
+    non-obese ( m = 4.0 cm) and obese ( m = 5.3 cm) groups (p < 0.001).
+  statistics:
+  - test: Student's t-test
+    p: 0.001
+    p_relation: "<"
+    n: 89 non-obese and 44 obese women
+  expected:
+  - quantity: mean VAT, non-obese
+    value: 40
+    tolerance: 4
+    unit: mm
+  - quantity: mean VAT, obese
+    value: 53
+    tolerance: 5.3
+    unit: mm
+  criterion: Non-obese against obese under both readings of O1; Student's t-test, as Methods 2.3
+    name it for means (M3; Welch's t-test and Mann-Whitney shown as variants). Reproduced when,
+    under one reading, both means are within tolerance and p < 0.001. Partially reproduced
+    when the means hold and 0.001 <= p < 0.05. The test is named here from Methods 2.3; the
+    Results do not name it.
+- id: vat-gdm
+  statement: Women who developed gestational diabetes had larger VAT at inclusion (mean 55.4,
+    SD 11.4 mm) than those who did not (42.5, SD 11.4 mm), a significant difference.
+  source: Results, paragraph 2
+  quote: Regarding the diabetes outcome, the authors found significantly different VAT means
+    between pregnant women with diabetes (VAT = 55.4 ±11.4mm) and non-diabetic (VAT =
+    42.5±11.4mm).
+  expected:
+  - quantity: mean VAT, GDM
+    value: 55.4
+    tolerance: 5.54
+    unit: mm
+  - quantity: SD of VAT, GDM
+    value: 11.4
+    tolerance: 1.14
+    unit: mm
+  - quantity: mean VAT, no GDM
+    value: 42.5
+    tolerance: 4.25
+    unit: mm
+  - quantity: SD of VAT, no GDM
+    value: 11.4
+    tolerance: 1.14
+    unit: mm
+  criterion: The paper gives no p and does not name the test. Student's t-test, as Methods 2.3
+    name it for comparing means of two groups (M3), at p < 0.05; Welch's t-test and Mann-Whitney
+    shown as variants. Reproduced when the four values are within tolerance and the t-test
+    gives p < 0.05.
+  depends_on:
+  - gdm-incidence
+- id: roc-optimum-45
+  statement: On the ROC curve of VAT for GDM over the whole sample, the optimal cut-off was 45 mm.
+  source: Results, paragraph 3; Methods 2.3, paragraph 2
+  quote: 45 mm, which was the optimal point of the ROC curve to discriminate high GDM risk in the
+    sample as a whole
+  expected:
+  - quantity: optimal VAT cut-off
+    value: 45
+    tolerance: 4.5
+    unit: mm
+  criterion: ROC of VAT against GDM over the 133 women (M4), the optimal point under both
+    readings of O5. Reproduced when, under one reading, the optimal cut-off is within tolerance.
+    The area under the curve is reported; the paper gives none.
+  depends_on:
+  - gdm-incidence
+- id: total-45-or
+  statement: Over the whole sample, VAT at or above 45 mm predicted GDM with a crude odds ratio of
+    13.4 (95% CI 2.9 to 61.1) and an odds ratio of 8.9 (1.9 to 42.2) adjusted for maternal age
+    and pre-gravid BMI, both significant.
+  source: Results, paragraph 4; Table 2, Total sample, VAT 45mm
+  quote: In the sample of 133 pregnant women ( Table 2 ), the 45mm threshold was better to
+    discriminate GDM risk, with significant crude and adjusted odds ratios of 13.4 (95%CI
+    2.9–61.1) and 8.9 (95%CI 1.9–42.2) respectively.
+  statistics:
+  - about: crude OR
+    test: binary logistic regression
+    ci:
+      level: 0.95
+      low: 2.9
+      high: 61.1
+    n: 133 women
+  - about: OR adjusted for maternal age and pre-gravid BMI
+    test: binary logistic regression
+    ci:
+      level: 0.95
+      low: 1.9
+      high: 42.2
+    n: 133 women
+  expected:
+  - quantity: crude OR, VAT 45 mm, total sample
+    value: 13.4
+    tolerance: 10.5
+  - quantity: adjusted OR, VAT 45 mm, total sample
+    value: 8.9
+    tolerance: 7.0
+  criterion: Logistic regression of GDM on VAT dichotomised at 45 mm (M5), direction under both
+    readings of O2; the adjusted model adds age and pre-gravid BMI under the readings of O3.
+    Reproduced when, under one reading, both ORs lie inside the paper's 95% CIs and both
+    computed CIs exclude 1. The 2 by 2 counts are reported (the paper's imply 16 of 59
+    VAT-positive and 2 of 74 VAT-negative women with GDM).
+  depends_on:
+  - gdm-incidence
+- id: threshold-45-better-than-47
+  statement: Over the whole sample the 45 mm threshold discriminated GDM risk better than the 47 mm
+    threshold from earlier studies, whose crude and adjusted odds ratios were 6.8 (2.1 to 22.1)
+    and 3.8 (1.1 to 13.5).
+  source: Results, paragraphs 3 and 4; Table 2, Total sample
+  quote: the 45mm threshold was better to discriminate GDM risk
+  statistics:
+  - about: crude OR, VAT 47 mm
+    test: binary logistic regression
+    ci:
+      level: 0.95
+      low: 2.1
+      high: 22.1
+    n: 133 women
+  - about: OR adjusted for maternal age and pre-gravid BMI, VAT 47 mm
+    test: binary logistic regression
+    ci:
+      level: 0.95
+      low: 1.1
+      high: 13.5
+    n: 133 women
+  expected:
+  - quantity: crude OR, VAT 47 mm, total sample
+    value: 6.8
+    tolerance: 4.7
+  - quantity: adjusted OR, VAT 47 mm, total sample
+    value: 3.8
+    tolerance: 2.7
+  criterion: As total-45-or, at 47 mm (M5, O2, O3). The paper does not say what "better" means.
+    Readings (a) the crude and the adjusted OR are both larger at 45 mm than at 47 mm; (b)
+    sensitivity and negative predictive value are both higher at 45 mm (Table 2 gives 88.9
+    against 77.8, and 97.3 against 94.0; accuracy is higher at 47 mm, 67.7 against 66.2).
+    Reproduced when the 47 mm ORs lie inside the paper's CIs and, under one reading, 45 mm is
+    better.
+  depends_on:
+  - total-45-or
+- id: accuracy-45
+  statement: The 45 mm threshold predicted GDM with 66% accuracy in the whole sample and 72% in
+    non-obese women.
+  source: Results, paragraph 4; Table 2, column Acu.
+  quote: The 45mm VAT threshold had 66% accuracy in predicting GDM in the sample as a whole and
+    72% among non-obese pre-gravid women.
+  expected:
+  - quantity: accuracy, VAT 45 mm, total sample
+    value: 66.2
+    tolerance: 6.62
+    unit: percent
+  - quantity: accuracy, VAT 45 mm, non-obese
+    value: 71.9
+    tolerance: 7.19
+    unit: percent
+  criterion: Accuracy as (true positives + true negatives) / all (M6), threshold direction under
+    both readings of O2, non-obese under both readings of O1. Reproduced when, under one
+    reading, both are within tolerance.
+  depends_on:
+  - gdm-incidence
+- id: table2-total-performance
+  statement: Over the whole sample, VAT at 45 mm had sensitivity 88.9%, specificity 62.6%,
+    positive predictive value 27.1% and negative predictive value 97.3%; at 47 mm, 77.8%, 66.1%,
+    26.9% and 94.0%, with accuracy 67.7%.
+  source: Table 2, Total sample
+  inferred: Numbers from Table 2 only; the Results text quotes only the accuracy at 45 mm.
+  expected:
+  - quantity: sensitivity, VAT 45 mm
+    value: 88.9
+    tolerance: 8.89
+    unit: percent
+  - quantity: specificity, VAT 45 mm
+    value: 62.6
+    tolerance: 6.26
+    unit: percent
+  - quantity: PPV, VAT 45 mm
+    value: 27.1
+    tolerance: 2.71
+    unit: percent
+  - quantity: NPV, VAT 45 mm
+    value: 97.3
+    tolerance: 9.73
+    unit: percent
+  - quantity: sensitivity, VAT 47 mm
+    value: 77.8
+    tolerance: 7.78
+    unit: percent
+  - quantity: specificity, VAT 47 mm
+    value: 66.1
+    tolerance: 6.61
+    unit: percent
+  - quantity: PPV, VAT 47 mm
+    value: 26.9
+    tolerance: 2.69
+    unit: percent
+  - quantity: NPV, VAT 47 mm
+    value: 94.0
+    tolerance: 9.4
+    unit: percent
+  - quantity: accuracy, VAT 47 mm
+    value: 67.7
+    tolerance: 6.77
+    unit: percent
+  criterion: M6, threshold direction under both readings of O2. Reproduced when, under one
+    reading, all values are within tolerance. The 47 mm row is not consistent with whole
+    counts in the paper (sensitivity 14 of 18 and specificity 76 of 115 give PPV 26.4 and NPV
+    95.0); the counts found are reported.
+  depends_on:
+  - gdm-incidence
+- id: nonobese-45-or
+  statement: In women not obese before pregnancy, VAT at 45 mm predicted GDM with a crude odds
+    ratio of 16.6 (95% CI 1.9 to 142.6) and an age-adjusted odds ratio of 14.4 (1.7 to 125.7).
+  source: Results, paragraph 4; Table 2, Pre-gravid Non-obese, VAT 45mm
+  quote: A similar result was obtained among pre-gravid non-obese women, with crude and adjusted
+    odds ratios of 16.6 (95%CI 1.9–142.6) and 14.4 (95%CI 1.7–125.7) respectively.
+  statistics:
+  - about: crude OR
+    test: binary logistic regression
+    ci:
+      level: 0.95
+      low: 1.9
+      high: 142.6
+    n: 89 non-obese women
+  - about: OR adjusted for maternal age
+    test: binary logistic regression
+    ci:
+      level: 0.95
+      low: 1.7
+      high: 125.7
+    n: 89 non-obese women
+  expected:
+  - quantity: crude OR, VAT 45 mm, non-obese
+    value: 16.6
+    tolerance: 14.7
+  - quantity: age-adjusted OR, VAT 45 mm, non-obese
+    value: 14.4
+    tolerance: 12.7
+  criterion: As total-45-or within the non-obese women (O1 readings), the adjusted model with
+    maternal age only (Table 2 footnote *). Reproduced when, under one reading of O1 and O2,
+    both ORs lie inside the paper's CIs and both computed CIs exclude 1. The 2 by 2 counts are
+    reported (the paper's imply 7 of 31 VAT-positive and 1 of 58 VAT-negative women with GDM).
+  depends_on:
+  - table1-bmi-groups
+- id: nonobese-47-or
+  statement: In non-obese women, VAT at 47 mm gave a significant crude odds ratio of 5.0 (95% CI
+    1.1 to 22.8), but the age-adjusted odds ratio of 4.0 (0.8 to 19.4) was not significant.
+  source: Table 2, Pre-gravid Non-obese, VAT 47mm
+  inferred: Numbers from Table 2 only; no sentence states them. Significance is read from
+    whether the interval includes 1.
+  statistics:
+  - about: crude OR
+    test: binary logistic regression
+    ci:
+      level: 0.95
+      low: 1.1
+      high: 22.8
+    n: 89 non-obese women
+  - about: OR adjusted for maternal age
+    test: binary logistic regression
+    ci:
+      level: 0.95
+      low: 0.8
+      high: 19.4
+    n: 89 non-obese women
+  expected:
+  - quantity: crude OR, VAT 47 mm, non-obese
+    value: 5.0
+    tolerance: 3.9
+  - quantity: age-adjusted OR, VAT 47 mm, non-obese
+    value: 4.0
+    tolerance: 3.2
+  criterion: As nonobese-45-or, at 47 mm. Reproduced when, under one reading of O1 and O2, both
+    ORs lie inside the paper's CIs, the crude CI excludes 1 and the adjusted CI includes 1.
+    Partially reproduced when both ORs lie inside the CIs but the significance pattern differs.
+  depends_on:
+  - table1-bmi-groups
+- id: table2-nonobese-performance
+  statement: In non-obese women, VAT at 45 mm had sensitivity 87.5%, specificity 70.4%, positive
+    predictive value 22.5% and negative predictive value 98.3%; at 47 mm, 62.5%, 75.0%, 20.0%,
+    95.2% and accuracy 73.9%.
+  source: Table 2, Pre-gravid Non-obese; Discussion, paragraph 5
+  quote: Second, pre-pregnant women with non-obese BMI who are at risk for GDM can be detected
+    using VAT above 45mm with a sensitivity of 88%.
+  expected:
+  - quantity: sensitivity, VAT 45 mm, non-obese
+    value: 87.5
+    tolerance: 8.75
+    unit: percent
+  - quantity: specificity, VAT 45 mm, non-obese
+    value: 70.4
+    tolerance: 7.04
+    unit: percent
+  - quantity: PPV, VAT 45 mm, non-obese
+    value: 22.5
+    tolerance: 2.25
+    unit: percent
+  - quantity: NPV, VAT 45 mm, non-obese
+    value: 98.3
+    tolerance: 9.83
+    unit: percent
+  - quantity: sensitivity, VAT 47 mm, non-obese
+    value: 62.5
+    tolerance: 6.25
+    unit: percent
+  - quantity: specificity, VAT 47 mm, non-obese
+    value: 75.0
+    tolerance: 7.5
+    unit: percent
+  - quantity: PPV, VAT 47 mm, non-obese
+    value: 20.0
+    tolerance: 2.0
+    unit: percent
+  - quantity: NPV, VAT 47 mm, non-obese
+    value: 95.2
+    tolerance: 9.52
+    unit: percent
+  - quantity: accuracy, VAT 47 mm, non-obese
+    value: 73.9
+    tolerance: 7.39
+    unit: percent
+  criterion: M6 within the non-obese women, under the readings of O1 and O2. Reproduced when,
+    under one reading, all values are within tolerance.
+  depends_on:
+  - table1-bmi-groups
+- id: obese-not-significant
+  statement: In women obese before pregnancy, neither the 45 mm nor the 47 mm threshold
+    significantly predicted GDM (crude odds ratios 7.1 and 7.0, age-adjusted 6.1 and 5.8, all
+    intervals including 1).
+  source: Results, paragraph 4; Table 2, Pre-gravid Obese
+  quote: In pre-gravid obese women, neither the 45mm nor the 47mm VAT threshold was significantly
+    able to predict GDM risk.
+  statistics:
+  - about: crude OR, VAT 47 mm
+    test: binary logistic regression
+    ci:
+      level: 0.95
+      low: 0.8
+      high: 62.0
+    n: 44 obese women
+  - about: OR adjusted for maternal age, VAT 47 mm
+    test: binary logistic regression
+    ci:
+      level: 0.95
+      low: 0.6
+      high: 54.1
+    n: 44 obese women
+  - about: crude OR, VAT 45 mm
+    test: binary logistic regression
+    ci:
+      level: 0.95
+      low: 0.8
+      high: 62.5
+    n: 44 obese women
+  - about: OR adjusted for maternal age, VAT 45 mm
+    test: binary logistic regression
+    ci:
+      level: 0.95
+      low: 0.7
+      high: 55.3
+    n: 44 obese women
+  expected:
+  - quantity: crude OR, VAT 47 mm, obese
+    value: 7.0
+    tolerance: 6.2
+  - quantity: age-adjusted OR, VAT 47 mm, obese
+    value: 5.8
+    tolerance: 5.2
+  - quantity: crude OR, VAT 45 mm, obese
+    value: 7.1
+    tolerance: 6.3
+  - quantity: age-adjusted OR, VAT 45 mm, obese
+    value: 6.1
+    tolerance: 5.4
+  criterion: A claim of absence, judged on the paper's test, logistic regression within the
+    obese women (M5) with the 95% CI of the OR, crude and adjusted for maternal age (Table 2
+    footnote *). Obese under reading (a) of O1, Methods 2.3's BMI >= 30, and VAT-positive under
+    reading (a) of O2 (VAT >= threshold); the other readings shown as variants. Reproduced when
+    all four CIs include 1; not reproduced when any excludes 1. The four ORs, their CIs and the
+    2 by 2 counts are reported either way.
+  depends_on:
+  - table1-bmi-groups
+- id: table2-obese-performance
+  statement: In obese women, VAT at 45 mm had sensitivity 90.0%, specificity 44.1%, positive
+    predictive value 32.1%, negative predictive value 93.8% (about 94%) and accuracy 54.5%; at
+    47 mm, 90.0%, 43.8%, 33.3%, 93.3% and 54.8%.
+  source: Table 2, Pre-gravid Obese; Discussion, paragraph 5
+  quote: Third, among obese women, a VAT<45 mm can suggest a group with low risk of GDM, with a
+    negative predictive value of 94%.
+  expected:
+  - quantity: sensitivity, VAT 45 mm, obese
+    value: 90.0
+    tolerance: 9.0
+    unit: percent
+  - quantity: specificity, VAT 45 mm, obese
+    value: 44.1
+    tolerance: 4.41
+    unit: percent
+  - quantity: PPV, VAT 45 mm, obese
+    value: 32.1
+    tolerance: 3.21
+    unit: percent
+  - quantity: NPV, VAT 45 mm, obese
+    value: 93.8
+    tolerance: 9.38
+    unit: percent
+  - quantity: accuracy, VAT 45 mm, obese
+    value: 54.5
+    tolerance: 5.45
+    unit: percent
+  - quantity: sensitivity, VAT 47 mm, obese
+    value: 90.0
+    tolerance: 9.0
+    unit: percent
+  - quantity: specificity, VAT 47 mm, obese
+    value: 43.8
+    tolerance: 4.38
+    unit: percent
+  - quantity: PPV, VAT 47 mm, obese
+    value: 33.3
+    tolerance: 3.33
+    unit: percent
+  - quantity: NPV, VAT 47 mm, obese
+    value: 93.3
+    tolerance: 9.33
+    unit: percent
+  - quantity: accuracy, VAT 47 mm, obese
+    value: 54.8
+    tolerance: 5.48
+    unit: percent
+  criterion: M6 within the obese women, under the readings of O1 and O2. Reproduced when, under
+    one reading, all values are within tolerance. The 47 mm row is not consistent with 44
+    women in the paper (accuracy 54.8% is not a whole count of 44); the counts found are
+    reported.
+  depends_on:
+  - table1-bmi-groups
+- id: bmi-or
+  statement: Pre-gravid obesity (BMI above 30.1) gave a crude odds ratio for GDM of 3.0 (95% CI
+    1.1 to 8.2), which lost significance after adjusting for maternal age (2.7, 0.96 to 7.5),
+    with sensitivity 55.6%, specificity 70.4%, positive predictive value 22.7%, negative
+    predictive value 91.0% and accuracy 68.4%.
+  source: Table 2, row Pre-gravid BMI > 30.1 kg/m2
+  inferred: Numbers from Table 2 only; no sentence of the Results states them. Significance is
+    read from whether the interval includes 1.
+  statistics:
+  - about: crude OR
+    test: binary logistic regression
+    ci:
+      level: 0.95
+      low: 1.1
+      high: 8.2
+    n: 133 women
+  - about: OR adjusted for maternal age
+    test: binary logistic regression
+    ci:
+      level: 0.95
+      low: 0.96
+      high: 7.5
+    n: 133 women
+  expected:
+  - quantity: crude OR, pre-gravid obesity
+    value: 3.0
+    tolerance: 1.9
+  - quantity: age-adjusted OR, pre-gravid obesity
+    value: 2.7
+    tolerance: 1.74
+  - quantity: sensitivity, pre-gravid obesity
+    value: 55.6
+    tolerance: 5.56
+    unit: percent
+  - quantity: specificity, pre-gravid obesity
+    value: 70.4
+    tolerance: 7.04
+    unit: percent
+  - quantity: PPV, pre-gravid obesity
+    value: 22.7
+    tolerance: 2.27
+    unit: percent
+  - quantity: NPV, pre-gravid obesity
+    value: 91.0
+    tolerance: 9.1
+    unit: percent
+  - quantity: accuracy, pre-gravid obesity
+    value: 68.4
+    tolerance: 6.84
+    unit: percent
+  criterion: Logistic regression of GDM on obese yes or no (M5), crude and adjusted for maternal
+    age (Table 2 footnote *), and M6, with obesity under both readings of O1. Reproduced when,
+    under one reading, both ORs lie inside the paper's CIs, the crude CI excludes 1, the
+    adjusted CI includes 1, and the five percentages are within tolerance. Partially reproduced
+    when the values hold but the significance pattern differs.
+  depends_on:
+  - table1-bmi-groups
+- id: vat-vs-bmi
+  statement: VAT at 45 mm performed better than pre-gravid BMI as a screen for GDM, with higher
+    sensitivity (89% against 55%), higher positive and negative predictive values, and similar
+    accuracy and specificity.
+  source: Discussion, paragraph 5; Table 2, Total sample VAT 45mm and Pre-gravid BMI rows
+  quote: Finally, the use of the ultrasound screening method was superior to the pre-gravid BMI,
+    with similar accuracy and specificity, but higher sensitivity, as well as positive and
+    negative predictive values.
+  expected:
+  - quantity: sensitivity, VAT 45 mm
+    value: 88.9
+    tolerance: 8.89
+    unit: percent
+  - quantity: sensitivity, pre-gravid obesity
+    value: 55.6
+    tolerance: 5.56
+    unit: percent
+  criterion: From the values of table2-total-performance and bmi-or (M6, O1, O2). The paper
+    does not say what "similar" means; it calls similar its own gaps of 2.2 points in accuracy
+    (66.2 against 68.4) and 7.8 points in specificity (62.6 against 70.4). Reproduced when,
+    under one reading, sensitivity, PPV and NPV are higher for VAT at 45 mm than for obesity,
+    and the absolute gaps in accuracy and specificity are no larger than the paper's widened by
+    10% (2.4 and 8.6 points). No test compares the two screens in the paper; none is run.
+  depends_on:
+  - table2-total-performance
+  - bmi-or
