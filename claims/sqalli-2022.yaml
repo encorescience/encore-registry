@@ -35,9 +35,9 @@
 # Details the paper leaves open, with the readings named in the criteria:
 #   - Category grouping. Table 1 lists six groups; the Results use five, with students pooled.
 #     The student accuracy (52.2%) is 47/90 or 94/180, not a count out of 190 answers, so the
-#     readings for students are (a) all 19 pooled, (b) junior students only, (c) senior
-#     students only, (d) the 19 with a missing answer or participant left out as the dataset
-#     marks it.
+#     readings for students are (a) all 19 pooled, (b) junior students only (47/90), (c) the
+#     19 with a missing answer or participant left out as the dataset marks it (94/180).
+#     Senior students alone (100 answers) cannot give 52.2%.
 #   - Unit of the chi-square test of accuracy. A Cramer V of 0.36 with P = .02 does not fit a
 #     5 by 2 table of all 630 answers (that V would give a far smaller P). Readings: (a)
 #     category by correct or incorrect over all answers; (b) category by correct or incorrect
@@ -56,10 +56,14 @@
 #   - Lead revisitation per participant. Readings: (a) per lead and ECG, the number of visits
 #     (runs of consecutive fixations in the lead AOI) minus one, averaged over leads and ECGs;
 #     (b) the same, averaged only over leads visited at least once.
-#   - Unit of the one-way ANOVA on revisitations. With F = 30.56 and eta squared 0.36 the
-#     error df is about 217, and the critical F of 2.36 implies a large error df, so it is not
-#     one value per participant. Readings: (a) one value per participant (df 4, 58); (b) one
-#     per participant and ECG; (c) one per participant and lead.
+#   - Unit of the one-way ANOVA on revisitations. With 4 numerator df, F = 30.56 and eta
+#     squared 0.36 give an error df of about 217. The 0.05 critical F with 4 numerator df is
+#     never below 2.37 (2.53 at df 4, 58); 2.36 matches 5 numerator df with about 63 error df,
+#     that is six groups (students split as in Table 1) and one value per participant. With
+#     df 5, 57, F = 30.56 would give eta squared about 0.73, not 0.36. The three numbers do
+#     not fit one design. Readings: (a) one value per participant, five groups (df 4, 58);
+#     (b) one value per participant, six groups (df 5, 57); (c) one per participant and ECG;
+#     (d) one per participant and lead.
 #   - The AOI grid itself (Multimedia Appendix 2, not supplied) and the answer key (Multimedia
 #     Appendices 1 and 3, not supplied). The dataset's own lead labels and correctness are used.
 #
@@ -106,7 +110,7 @@ claims:
   criterion: Accuracy is the percentage of answers that chose the correct diagnosis among the
     offered choices (Methods, Analysis Method for Testing Hypothesis 1), pooled over the
     category's participants and the 10 ECGs. Students are read as (a) all 19, (b) junior only,
-    (c) senior only, (d) the 19 less any participant or answer the dataset marks missing.
+    (c) the 19 less any participant or answer the dataset marks missing.
     Reproduced when all five values are within tolerance under one student reading and the
     order is consultants, fellows, technicians, nurses, students; partially reproduced when
     the order holds but a value is outside tolerance.
@@ -186,7 +190,6 @@ claims:
   statistics:
   - test: Kruskal-Wallis test
     p: 0.03
-    n: 63 participants in five categories
   data: dataset
   depends_on:
   - total-fixations-by-category
@@ -271,11 +274,14 @@ claims:
   - quantity: eta squared
     value: 0.36
     tolerance: 0.036
-  criterion: A one-way ANOVA of lead revisitations on the five categories. The paper prints no P
-    value (so no statistics entry is recorded) and no alpha; the critical F of 2.36 is read as the 0.05 level. The unit is not given; readings
-    (a) one value per participant; (b) one per participant and ECG; (c) one per participant
-    and lead. Reproduced when, under one reading, F exceeds its critical value at 0.05 and F
-    and eta squared are within tolerance; partially reproduced when the test is significant
+  criterion: A one-way ANOVA of lead revisitations on expertise category. The paper prints no P
+    value (so no statistics entry is recorded) and no alpha. Its critical F of 2.36 fits the
+    0.05 level only with 5 numerator df (six groups), and F with eta squared fits neither five
+    nor six groups with one value per participant (see header). Readings (a) one value per
+    participant, five groups; (b) one value per participant, six groups; (c) one per
+    participant and ECG, five groups; (d) one per participant and lead, five groups.
+    Reproduced when, under one reading, F exceeds its own critical value at 0.05 and F and eta
+    squared are within tolerance; partially reproduced when the test is significant at 0.05
     under a reading but no reading puts both values within tolerance.
 - id: heatmap-strategies
   statement: Consultants and fellows target their fixations on specific leads, while nurses and
@@ -296,3 +302,16 @@ claims:
     fellows both have lower spread than nurses and technicians both; partially reproduced when
     three of the four pairwise orderings hold. The within-lead parts (ST segment, wide QRS) and
     the random pattern of students cannot be tested with lead AOIs and are not judged.
+checks:
+- date: 2026-11-30
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - accuracy-by-category, criterion and header. Dropped the senior-students-only reading, since 100 answers cannot give 52.2%; the remaining readings are 47/90 (junior) and 94/180 (19 less missing).
+  - total-fixations-kruskal-wallis, statistics. Removed n (63 participants in five categories); the paper does not state the n of the test.
+  - revisitations-anova, criterion and header. The earlier text said 2.36 is the 0.05 critical F with a large error df; with 4 numerator df the 0.05 critical F is never below 2.37, and 2.36 fits 5 numerator df with about 63 error df (six groups, per participant). Added the six-group reading and stated that F, eta squared and the critical F do not fit one design.
+  - Open. revisitations-anova, the unit and grouping of the ANOVA cannot be settled from the paper; its three reported numbers are mutually inconsistent.
+  - Open. accuracy-differs-chi-square, the unit of the chi-square test is not given; V = 0.36 with P = .02 fits no simple table of all answers (P would be far smaller) and per participant with a majority outcome gives P near .09.
+  - Open. The fixation filter, the definitions of SD from the IQR, of fixation count per lead and of a revisitation count, the AOI grid and the answer key are not given in the paper; the criteria name readings.
+  - Open. accuracy-by-ecg and heatmap-strategies use measures and thresholds the paper does not give (median split of ECG accuracy; lead coverage or entropy); they are named as readings.
