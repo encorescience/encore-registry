@@ -39,9 +39,18 @@ Where the parameters come from:
 - Duplicated and inconsistent files (`file_problems`): a total-surface contact's peak pressure
   must equal the peak pressure of one of the area contacts it overlaps, since the total surface
   is the union of the areas. Files where fewer than half of the total-surface contacts pass are
-  flagged as inconsistent (a standard choice; the flagged files have 0 or 2 of 7 passing, every
-  other file 75 to 100%). Area tables that are identical between two files are flagged as
-  duplicated. The cleaned reading drops both.
+  flagged as inconsistent (a choice; the notebook prints every file's fraction: the flagged files
+  have 0 or 2 of 7 passing, every other file 75 to 100%). Area tables that are identical between
+  two files are flagged as duplicated. The cleaned reading drops both. A milder reading drops
+  only the walks deposited under two subjects (`DUPLICATE_SUBJECT_WALKS`).
+- Stance time is HS to TO (rear foot start to forefoot end) and swing time is TO to the next HS
+  (claims file, table2-gait-parameters-unchanged criterion, from the event definitions in
+  Methods, Gait parameters), to compare with the Summary sheet's values.
+- EMG onsets without heel strike (`gm_onset_in_ta`): the paper's threshold is 10% of the
+  per-cycle maximum of the RMS envelope (Electromyography). With no heel strike to cut cycles,
+  the threshold here is a fraction of the walk's 99th percentile of the envelope (a choice; the
+  notebook shows 5, 10 and 20%). A GM onset is an upward crossing of its threshold that stays
+  above for 100 ms after at least 100 ms below (a choice).
 """
 
 from __future__ import annotations
@@ -63,6 +72,10 @@ BASE = f"https://physionet.org/files/{SLUG}/{VERSION}/"
 REGIONS = ["rear", "mid", "fore", "total"]
 CYCLE_READINGS = ["middle", "complete", "all"]
 PP_MATCH_MIN = 0.5  # fraction of total-surface contacts whose PP matches an area; see docstring
+# Subject 007's post-ES and subject 009's pre-ES walks are the same files (notebook,
+# finding-duplicate-subjects); which subject they belong to cannot be told, so both are dropped.
+DUPLICATE_SUBJECT_WALKS = frozenset({f"P_007_post{i}.txt" for i in range(1, 5)}
+                                    | {f"P_009_pre{i}.txt" for i in range(1, 5)})
 
 
 def read_bytes(path: str) -> bytes:
@@ -199,6 +212,7 @@ def steps(p: pd.DataFrame) -> pd.DataFrame:
     s["rear_contact"] = s.hs_ff + s.ff
     s["fore_contact"] = s.ff + s.ff_to
     s["stance"] = s.fore_end - s.rear_start
+    s["swing"] = s.rear_start.shift(-1) - s.fore_end
     return s
 
 
@@ -214,7 +228,7 @@ def select_cycles(s: pd.DataFrame, reading: str) -> pd.DataFrame:
 
 
 DURATIONS = ["hs_ff", "ff", "ff_to", "rear_contact", "fore_contact"]
-MEASURES = [f"{r}_{m}" for r in REGIONS for m in ["pp", "pti"]] + DURATIONS
+MEASURES = [f"{r}_{m}" for r in REGIONS for m in ["pp", "pti"]] + DURATIONS + ["stance", "swing"]
 
 
 def trial_means(P: dict[str, pd.DataFrame], reading: str, drop=frozenset()) -> pd.DataFrame:
@@ -246,12 +260,13 @@ def subject_means(trials: pd.DataFrame) -> pd.DataFrame:
 
 def paired(pre, post) -> dict:
     """Paired t-test and Wilcoxon signed-rank test, with Shapiro-Wilk on the differences
-    (claims header, O5)."""
+    (claims header, O5). `o5_p` is the variant of O5: the t-test when Shapiro-Wilk gives
+    P >= 0.05, the Wilcoxon test otherwise."""
     pre, post = np.asarray(pre, float), np.asarray(post, float)
     ok = ~(np.isnan(pre) | np.isnan(post))
     pre, post = pre[ok], post[ok]
     d = post - pre
-    return {
+    out = {
         "n": int(ok.sum()),
         "pre_mean": pre.mean(), "pre_sd": pre.std(ddof=1),
         "post_mean": post.mean(), "post_sd": post.std(ddof=1),
@@ -261,6 +276,8 @@ def paired(pre, post) -> dict:
         "wilcoxon_p": stats.wilcoxon(post, pre).pvalue if np.any(d != 0) else 1.0,
         "shapiro_p": stats.shapiro(d).pvalue if len(d) >= 3 else np.nan,
     }
+    out["o5_p"] = out["t_p"] if out["shapiro_p"] >= 0.05 else out["wilcoxon_p"]
+    return out
 
 
 def emg_envelope(x: np.ndarray, window: int = 50) -> np.ndarray:
@@ -295,3 +312,37 @@ def emg_period(emg: pd.DataFrame, lo=0.6, hi=2.0) -> float:
     ac = np.correlate(g, g, "full")[len(g) - 1:]
     i0, i1 = int(lo * 100), int(hi * 100)
     return (np.argmax(ac[i0:i1]) + i0) / 100
+
+
+def lag_phase(emg: pd.DataFrame, p: pd.DataFrame) -> dict:
+    """The lag of `stance_lag_scan` with the highest GM ratio within half a stride of 0, and that
+    lag as a fraction of the stride (the phase). On a shared clock the GM, whose timing within
+    stance is stable, would give about the same phase in every walk."""
+    tot = p[p.region == "total"].sort_values("start")
+    stride = np.diff(tot.start).mean()
+    scan = stance_lag_scan(emg, p)
+    at0 = scan.iloc[scan.lag.abs().argmin()]
+    w = scan[scan.lag.abs() <= stride / 2]
+    best = w.iloc[w.gm_ratio.argmax()]
+    return {"emg_s": len(emg) / 1000, "p_first_start": tot.start.min(), "p_last_end": tot.end.max(),
+            "stride": stride, "gm_ratio_lag0": at0.gm_ratio, "best_lag": best.lag,
+            "gm_ratio_best": best.gm_ratio, "phase": best.lag / stride}
+
+
+def onsets(env: np.ndarray, thr: float, min_on: int = 100, min_off: int = 100) -> np.ndarray:
+    """Upward crossings of `thr` that stay above for `min_on` samples after `min_off` below."""
+    above = env > thr
+    up = np.flatnonzero(np.diff(above.astype(int)) == 1) + 1
+    return np.array([j for j in up if j >= min_off and not above[j - min_off:j].any()
+                     and above[j:j + min_on].all()], int)
+
+
+def gm_onset_in_ta(emg: pd.DataFrame, frac: float = 0.1) -> dict:
+    """GM onsets in one walk and the fraction that fall while TA is above its threshold, with
+    the fraction of all samples where TA is above it (the reference for a random time)."""
+    ta = emg_envelope(emg.iloc[:, 1].to_numpy())
+    gm = emg_envelope(emg.iloc[:, 2].to_numpy())
+    ta_on = ta > frac * np.percentile(ta, 99)
+    on = onsets(gm, frac * np.percentile(gm, 99))
+    return {"n_gm_onsets": len(on), "in_ta": ta_on[on].mean() if len(on) else np.nan,
+            "ta_active": ta_on.mean()}
