@@ -13,7 +13,7 @@ measures at inclusion, and delivery outcomes including gestational diabetes (GDM
 | Age, ethnicity and gestational age similar across BMI groups | Reproduced |
 | Past pregnancies differ across BMI groups (2, 1, 2), middle group apart | Partially reproduced |
 | Fasting glucose higher with BMI | Reproduced |
-| C-sections more common in obese women | Partially reproduced |
+| C-sections more common in obese women | Not reproduced |
 | Birth weight and GDM incidence do not differ significantly across BMI groups | Reproduced |
 | VAT rises across BMI groups, each pair differing | Partially reproduced |
 | VAT larger in obese women | Reproduced |
@@ -28,8 +28,11 @@ reasoning and the differences from the paper's method.
 
 The crude and adjusted odds ratios and the 2 by 2 counts of Table 2 come out as the paper prints
 them. The partial outcomes come from pairwise tests that the paper does not name and that give a
-different pattern, one test of two that is not significant, and three values that differ from the
-paper. One woman has no BMI in the file, though the paper places her in the obese group; with her
+different pattern, and from two values that differ from the paper. The C-section claim is not
+reproduced: the test across the three groups is not significant and one percentage is outside
+tolerance. The fasting glucose difference across the three groups holds by one-way ANOVA with Tukey
+HSD at p = 0.049, and leaving out one woman at a time moves it to 0.05 or above in 61 of 102
+cases. One woman has no BMI in the file, though the paper places her in the obese group; with her
 counted obese, the obese rows of Table 2 match to the decimal. The attempt record, with the
 reasons and the differences from the paper's method, is
 [`attempts/rocha-2020-01.yaml`](../../attempts/rocha-2020-01.yaml).
