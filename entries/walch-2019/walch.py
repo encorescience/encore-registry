@@ -34,6 +34,8 @@ SUBJECTS = ["3509524", "5132496", "1066528", "5498603", "2638030", "2598705", "5
 
 FEATURE_SETS = {"motion": ["count"], "HR": ["hr"], "motion HR": ["count", "hr"],
                 "motion HR clock": ["count", "hr", "clock"]}
+# The cosine time feature (build_cosine), the code's default at HEAD, in place of the clock proxy: a variant only.
+VARIANT_SETS = {"motion HR cosine": ["count", "hr", "cosine"]}
 
 
 # ---------------------------------------------------------------- reading
@@ -588,8 +590,9 @@ def run_split(subjects, train_ids, test_ids, name, fset, task, seed):
     """Train on train_ids and return the test labels and class probabilities."""
     labeler = sleep_wake if task == "sw" else three_class
     scoring = "roc_auc" if task == "sw" else "neg_log_loss"
-    Xtr, ytr = stack(subjects, train_ids, FEATURE_SETS[fset], labeler)
-    Xte, yte = stack(subjects, test_ids, FEATURE_SETS[fset], labeler)
+    features = {**FEATURE_SETS, **VARIANT_SETS}[fset]
+    Xtr, ytr = stack(subjects, train_ids, features, labeler)
+    Xte, yte = stack(subjects, test_ids, features, labeler)
     clf, params = train(name, Xtr, ytr, scoring, seed, task)
     if hasattr(clf, "coef_"):  # logistic regression: the fitted coefficients, in the order of the features
         params = {**params, "coef": [float(v) for v in clf.coef_.ravel()]}
