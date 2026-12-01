@@ -1,7 +1,9 @@
 """Write targets/contributors.yaml: the people each dataset names as its contributors, with their ORCID iDs and
-roles, for the dataset pages and the author pages' datasets (tools/build_site.py).
+roles and whether the dataset asks for them to be cited, for the dataset pages and the author pages' datasets
+(tools/build_site.py).
 
-    python tools/contributors.py            # adds the datasets not yet in the file; keeps the rest
+    python tools/contributors.py            # adds the datasets not yet in the file, and looks up again those
+                                            # written before the file said who is cited; keeps the rest
     python tools/contributors.py --refresh  # looks every dataset up again
 
 The datasets are every target (tools/datasets.py) and the datasets only a reuse paper names
@@ -9,6 +11,12 @@ The datasets are every target (tools/datasets.py) and the datasets only a reuse 
 version, which is the latest), people only; a dataset of another archive's from its DOI's record at DataCite (its
 creators, then its contributors). A person the record gives no ORCID iD for is listed by name and has no author
 page. The site reads the file; it does not query the archives.
+
+`cited` is the archive's own flag for whether a person is one of the dataset's authors. On DANDI it is a
+contributor's "Include contributor in citation" box (includeInCitation, ticked unless the dandiset's owner unticks
+it). At DataCite it is true for the creators, who are the authors of the dataset's citation, and false for the other
+contributors. The site shows only the people with `cited` true, and everyone on a dataset whose record predates the
+flag.
 """
 from __future__ import annotations
 
@@ -61,11 +69,13 @@ def role(text: str) -> str:
 
 
 def once(people: list[dict]) -> list[dict]:
-    """Each person once, by ORCID iD or else by name, with all their roles."""
+    """Each person once, by ORCID iD or else by name, with all their roles, and cited if any of their listings is."""
     out: dict = {}
     for p in people:
-        mine = out.setdefault(p["orcid"] or p["name"].lower(), {"name": p["name"], "orcid": p["orcid"], "roles": []})
+        mine = out.setdefault(p["orcid"] or p["name"].lower(),
+                              {"name": p["name"], "orcid": p["orcid"], "roles": [], "cited": False})
         mine["roles"] += [r for r in p["roles"] if r not in mine["roles"]]
+        mine["cited"] = mine["cited"] or bool(p.get("cited"))
     return list(out.values())
 
 
@@ -79,7 +89,8 @@ def of_dandiset(ident: str) -> list[dict] | None:
             continue
         orcid = ORCID.search(c.get("identifier") or "")
         people.append({"name": given_first(c["name"]), "orcid": orcid.group(1) if orcid else None,
-                       "roles": [role(r) for r in c.get("roleName") or []]})
+                       "roles": [role(r) for r in c.get("roleName") or []],
+                       "cited": c.get("includeInCitation", True) is not False})
     return once(people)
 
 
@@ -97,7 +108,8 @@ def of_doi(doi: str) -> list[dict] | None:
                    if (i.get("nameIdentifierScheme") or "").upper() == "ORCID"]
             orcid = next((m.group(1) for m in ids if m), None)
             name = (" ".join(x for x in (c.get("givenName"), c.get("familyName")) if x) or given_first(c["name"]))
-            people.append({"name": name, "orcid": orcid, "roles": [role(kind or c.get("contributorType") or "Contributor")]})
+            people.append({"name": name, "orcid": orcid, "roles": [role(kind or c.get("contributorType") or "Contributor")],
+                           "cited": kind == "Creator"})
     return once(people)
 
 
@@ -114,7 +126,8 @@ def listed() -> dict[str, dict]:
 def main() -> int:
     refresh = "--refresh" in sys.argv[1:]
     known = (yaml.safe_load(OUT.read_text()) or {}).get("datasets", {}) if OUT.exists() and not refresh else {}
-    todo = {k: t for k, t in listed().items() if k not in known}
+    # A dataset not in the file yet, or written before the file said who is cited.
+    todo = {k: t for k, t in listed().items() if k not in known or any("cited" not in p for p in known[k])}
     print(f"{len(known) + len(todo)} datasets, {len(todo)} to look up", flush=True)
     for i, (key, t) in enumerate(sorted(todo.items()), 1):
         archive, ident = datasets.split_key(key)
@@ -125,12 +138,12 @@ def main() -> int:
         if i % 50 == 0:
             print(f"  {i}/{len(todo)}", flush=True)
     OUT.write_text("# Written by tools/contributors.py from the DANDI Archive and DataCite: the people each dataset names as\n"
-                   "# its contributors, with their ORCID iDs and roles.\n"
+                   "# its contributors, with their ORCID iDs and roles, and whether the dataset asks for them to be cited.\n"
                    + yaml.safe_dump({"schema_version": 1, "datasets": dict(sorted(known.items()))}, sort_keys=False,
                                     allow_unicode=True, width=120))
     people = [p for v in known.values() for p in v]
     print(f"wrote {OUT.relative_to(ROOT)}: {len(known)} datasets, {len(people)} contributors, "
-          f"{sum(1 for p in people if p['orcid'])} with an ORCID iD")
+          f"{sum(1 for p in people if p['orcid'])} with an ORCID iD, {sum(1 for p in people if p.get('cited'))} cited")
     return 0
 
 
