@@ -1,0 +1,28 @@
+schema_version: 1
+name: walch-2019
+type: reproduction
+title: Sleep stage prediction from Apple Watch acceleration and heart rate (Walch et al. 2019)
+description: Tests the findings of Walch, Huang, Forger and Goldstein (2019) on PhysioNet sleep-accel 1.0.0,
+  which holds Apple Watch acceleration, heart rate and steps and the PSG stages of 31 subjects. It rebuilds the
+  paper's motion, heart rate and clock proxy features with the paper's code, repeats the Monte Carlo sleep/wake and
+  wake/NREM/REM classification, and compares the PSG summary of Table 1. The leave-one-out analyses did not
+  finish within the run, and the MESA tests are not run, as the MESA data need an approved access request.
+license: Apache-2.0
+python: "3.13"
+notebooks:
+- path: data_check.ipynb
+  title: Data check, cohort and PSG summary
+  runtime_minutes: 4
+- path: sleep_wake.ipynb
+  title: Sleep/wake classification, Monte Carlo cross-validation (Tables 2 to 5)
+  runtime_minutes: 52
+- path: three_class.ipynb
+  title: Wake/NREM/REM classification, Monte Carlo cross-validation (Table 6, Figure 4)
+  runtime_minutes: 31
+helpers:
+- walch.py
+related:
+- id: physionet:sleep-accel/1.0.0
+  relation: uses_data
+- id: doi:10.1093/sleep/zsz180
+  relation: reproduces
