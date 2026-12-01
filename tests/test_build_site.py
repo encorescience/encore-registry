@@ -867,6 +867,8 @@ def test_the_bar_is_the_sites_and_the_registrys_pages_have_a_bar_of_their_own(bu
         assert sub.count("aria-current") == 1
         assert [h for h in re.findall(r'<a href="([^"]*)"', sub)] == [
             f"{root}registry/", f"{root}papers/", f"{root}datasets/", f"{root}authors/", f"{root}pipeline/"]
+        # The Papers tab counts every paper its list holds, attempted or not, like the line over the list.
+        assert f'>Papers<span class="n">{len(site.rows_cache(data)["papers"]):,}</span></a>' in sub
     paper = next(q for q in site.papers_of(data) if q["attempts"])
     assert 'class="regnav"' in (out / "papers" / paper["key"] / "index.html").read_text()
     for path in ("method", "journals", "institutions", "funders"):

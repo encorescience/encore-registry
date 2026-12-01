@@ -2237,7 +2237,8 @@ def shell(data: dict, title: str, root: str, active: str, body: str, scripts: st
     (REGISTRY_PAGES) carry a second bar with its lists. With `bleed`, the body lays out its own full-width bands
     (the home page); otherwise it sits in the page's column."""
     r = rows_cache(data)
-    n_papers = sum(1 for p in papers_of(data) if p["attempts"])
+    # Each tab's count is the number of rows its list holds, so it agrees with the "N of M" line over the list.
+    n_papers = len(r["papers"])
     n_datasets = sum(1 for d in r["datasets"] if d["status"] == "attempted")
     in_registry = active in REGISTRY_PAGES
     nav = ""
