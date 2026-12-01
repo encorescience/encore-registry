@@ -1292,6 +1292,7 @@ def papers_of(data: dict) -> list[dict]:
 
 
 AUTHORS_SHOWN = 12   # a paper's page names this many authors, and the rest on request
+DATASET_LINKS = 3     # a paper's page links each of up to this many datasets from its lead, and its table past that
 _AUTHORS: dict = {}
 
 
@@ -1302,8 +1303,11 @@ def authors_of(data: dict, doi: str) -> list[dict]:
 
 
 def contributors_of(data: dict, key: str) -> list[dict]:
-    """The people a dataset names as its contributors (targets/contributors.yaml): name, ORCID iD or none, roles."""
-    return (data.get("contributors") or {}).get(key) or []
+    """The people a dataset names as its contributors and asks to be cited with it (targets/contributors.yaml): name,
+    ORCID iD or none, roles. Those the archive's own flag leaves out of the dataset's citation (`cited`, DANDI's
+    includeInCitation or a DataCite contributor who is not a creator) are left out; a record written before the file
+    had the flag lists everyone."""
+    return [p for p in (data.get("contributors") or {}).get(key) or [] if p.get("cited", True)]
 
 
 def author_index(data: dict) -> dict[str, dict]:
@@ -5003,7 +5007,13 @@ def page_dandiset(data: dict, dandiset: str, attempt: dict | None = None, paper:
     archive_link = lambda k, text: (f'<a href="{e(archive_url(k))}" target="_blank" rel="noopener">{text}</a>')
     archive_of = lambda k: e(ARCHIVES.get(split_key(k)[0], {}).get("label", split_key(k)[0]))
     if paper:   # the paper's DOI is under its title, and each dataset's links are in the table of datasets
-        actions = []
+        # The lead also opens the page of each dataset the page's attempts used, where its findings about the data
+        # and its contributors are, so that a reader does not have to find it in the table at the side; a paper
+        # with many datasets links to the table instead.
+        pages = [k for k in about if current_attempts(data).get(k) or k in data.get("claim_files", {})]
+        actions = ([f'<a href="{root}{e(page_of(k))}">Dataset page: {e(dataset_label(k))}</a>' for k in pages]
+                   if len(pages) <= DATASET_LINKS else
+                   [f'<a href="#datasets">Pages of the {len(pages)} datasets</a>'])
     else:
         actions = [archive_link(dandiset, f"View on {archive_of(dandiset)}")]
         actions += [f'<a href="https://doi.org/{e(a["paper"])}">Paper</a>' for a in atts] if len(atts) == 1 else []
@@ -5229,8 +5239,8 @@ def page_dandiset(data: dict, dandiset: str, attempt: dict | None = None, paper:
                           'outside it, or are on data the paper deposited elsewhere.</span></td></tr>')
         heading = ("Data the paper reuses" if paper["relation"] == ["reuses"] else
                    "Dataset" if len(listed) == 1 else "Datasets")
-        sets = (f'<div class="sets"><table aria-label="{heading}"><caption>{heading}</caption><tbody>{lines}</tbody>'
-                f'</table></div>')
+        sets = (f'<div class="sets" id="datasets"><table aria-label="{heading}"><caption>{heading}</caption><tbody>'
+                f'{lines}</tbody></table></div>')
         # Under the datasets: what else the attempts used, by name. What was taken from each is under Provenance.
         others = other_sources(data, atts, root)
         SHOWN = 6
