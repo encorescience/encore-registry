@@ -229,6 +229,88 @@ def test_the_overview_stays_small_at_scale(tmp_path):
         assert (tmp_path / page).stat().st_size < 100_000
         assert "Demo data" in (tmp_path / page).read_text()
     assert broken_links(tmp_path) == []
+    # The index of the JSON files stays small: a short row for each record, not the records.
+    index = tmp_path / "api" / "index.json"
+    assert index.stat().st_size < 2_000_000   # 0.8 MB in November 2026
+    assert len(json.loads(index.read_text())["attempts"]) == len({a["id"] for a in data["attempts"]})
+
+
+# The builder's own bookkeeping, which no published file may hold.
+INTERNAL_KEYS = {"pipeline", "queue", "transcript_dirs", "issues_by_name", "issues", "responses", "noindex",
+                 "analytics", "notebooks_root", "demo"}
+
+
+def json_keys(value) -> set[str]:
+    """Every key of a JSON value, at any depth."""
+    if isinstance(value, dict):
+        return set(value) | {k for v in value.values() for k in json_keys(v)}
+    if isinstance(value, list):
+        return {k for v in value for k in json_keys(v)}
+    return set()
+
+
+def test_each_record_has_a_json_file_and_the_index_lists_them(built):
+    data, out = built
+    index = json.loads((out / "api" / "index.json").read_text())
+    assert index["repository"] == site.REPO_URL and "caution" in index and index["generated"] == data["records_updated"]
+    # Every dataset with a page, every paper, every attempt and every person with a page is in the index.
+    pages = set(site.current_attempts(data)) | set(site.claims_only(data))
+    assert {d["key"] for d in index["datasets"]} == pages
+    assert {p["key"] for p in index["papers"]} == {p["key"] for p in site.papers_of(data)}
+    assert {a["id"] for a in index["attempts"]} == {a["id"] for a in data["attempts"]}
+    assert {a["orcid"] for a in index["authors"]} == set(site.author_index(data))
+    # Each row's page and JSON file exist.
+    for kind in ("datasets", "papers", "attempts", "authors"):
+        for row in index[kind]:
+            for field in ("url", "api"):
+                assert row[field].startswith(site.SITE_URL), (kind, row[field])
+                path = out / row[field].removeprefix(site.SITE_URL)
+                assert (path / "index.html" if row[field].endswith("/") else path).is_file(), (kind, row[field])
+    # An attempt's file has the attempt in full, with what is about each of its datasets.
+    a = data["attempts"][0]
+    record = json.loads((out / "api" / "attempts" / f'{a["id"]}.json').read_text())
+    assert record["id"] == a["id"] and record["outcomes"] and "verifications" in record and "caution" in record
+    assert {d["key"] for d in record["by_dataset"]} == {r["key"] for r in data["attempts"] if r["id"] == a["id"]}
+    assert (out / record["page"] / "index.html").is_file()
+    # Not the link a page gives each outcome to its notebook cell, which is relative to that page.
+    assert all("cell" not in o for o in record["outcomes"])
+    # A paper's file has its claims and the outcome of each claim in each attempt.
+    q = next(q for q in site.papers_of(data) if q["attempts"])
+    paper = json.loads((out / "api" / "papers" / f'{q["key"]}.json').read_text())
+    assert paper["claims"] == data["paper_claims"].get(q["key"], [])
+    assert paper["results"] and all(r["outcomes"] and (out / r["api"].removeprefix(site.SITE_URL)).is_file()
+                                    for r in paper["results"])
+    # A dataset whose claims are read and not yet attempted has a file too, with no attempts.
+    for key in site.claims_only(data):
+        api = json.loads((out / "api" / f'{site.page_of(key).rstrip("/")}.json').read_text())
+        assert api["attempts"] == [] and api["claims"] and api["url"] == site.SITE_URL + site.page_of(key)
+
+
+def test_a_dandisets_json_file_stays_at_its_old_address_as_it_was(built):
+    # Other sites read api/dandiset/<id>.json: it keeps its fields, and api/datasets/ has those and more.
+    data, out = built
+    key = next(k for k in site.current_attempts(data) if site.split_key(k)[0] == "dandi")
+    old = json.loads((out / "api" / "dandiset" / f"{site.split_key(key)[1]}.json").read_text())
+    new = json.loads((out / "api" / f'{site.page_of(key).rstrip("/")}.json').read_text())
+    assert list(old) == ["dataset", "page", "generated", "caution", "outcome_counts",
+                         "outcome_counts_with_outside_data", "outcome_counts_elsewhere", "outcome_counts_links",
+                         "attempts", "entries", "badge", "badges"]
+    assert {k: new[k] for k in old} == old and {"name", "status", "url", "papers", "claims"} <= set(new)
+
+
+def test_registry_json_says_where_the_data_moved(built):
+    _, out = built
+    moved = json.loads((out / "registry.json").read_text())
+    assert moved["index"] == site.SITE_URL + "api/index.json" and moved["repository"] == site.REPO_URL
+    assert set(moved["files"]) == {"dataset", "paper", "attempt", "author"}
+    assert "attempts" not in moved and (out / "registry.json").stat().st_size < 5_000
+
+
+def test_no_published_json_file_holds_the_builders_bookkeeping(built):
+    _, out = built
+    for path in [out / "registry.json"] + sorted((out / "api").rglob("*.json")):
+        leaked = json_keys(json.loads(path.read_text())) & INTERNAL_KEYS
+        assert not leaked, (path.relative_to(out), leaked)
 
 
 @pytest.mark.parametrize("gb, text", [(38464.5, "38.5 TB"), (1379.1, "1.4 TB"), (352.1, "352 GB"),
@@ -1403,7 +1485,11 @@ def test_the_page_for_archives_has_the_check_in_review_the_registrys_data_and_th
     assert f'href="{site.BADGES_DOC_URL}"' in main and (REPO / "docs" / "badges.md").is_file()
     # The records are open data: the licence the foot of every page states, and the file with them all.
     assert f'<a href="{site.REPO_URL}/blob/main/LICENSE-data">CC0</a>' in main and (REPO / "LICENSE-data").is_file()
-    assert '<a href="../registry.json">One JSON file</a>' in main and (out / "registry.json").is_file()
+    # Each record has a JSON file of its own, which the index lists, and the repository has them all.
+    assert '<a href="../api/index.json">the index</a>' in main and (out / "api" / "index.json").is_file()
+    assert f'<a href="{site.REPO_URL}">registry\'s repository</a>' in main
+    assert f'<a href="{site.BADGES_DOC_URL}#json-files">The' in main and "## JSON files" in (REPO / "docs" / "badges.md").read_text()
+    assert '<a href="../api/index.json">Data as JSON</a>' in page and "registry.json" not in page
     # More runs: the request form, the command and the queue, and an archive's own runs.
     runs = main[main.index('id="runs"'):main.index('id="limits"')]
     for href in (site.RUN_REQUEST_URL, site.QUEUE_DOC_URL, site.RUNNER_URL, f"{site.PROTOCOL_BLOB}/docs/outside-runs.md"):
@@ -1830,7 +1916,7 @@ def test_each_attempted_paper_has_a_page_listed_under_results(built):
     # Findings about the data belong to the dataset: the paper's page points to them.
     assert 'id="findings"' not in page and 'datasets/dandi/000233/#findings">' in page
     # The header has one table of the paper's datasets, each with its version, findings and links, once.
-    assert page.count('<div class="sets">') == 1 and ">Paper</a>" not in page and "JSON (" not in page
+    assert page.count('<div class="sets" id="datasets">') == 1 and ">Paper</a>" not in page and "JSON (" not in page
     assert '<a href="../../papers/">Papers</a>' in page and 'href="../../datasets/dandi/000233/"' in page
     # Every attempted paper's page has each claim of its latest attempts, once.
     import build_site
@@ -1847,7 +1933,7 @@ def test_each_attempted_paper_has_a_page_listed_under_results(built):
         text = site.joinpath(*path, "index.html").read_text()
         head = text[text.index('<header class="page"'):text.index("</header>")]
         result, summary = head.index('<div class="result">'), head.index('<div class="attempt-summary">')
-        side, sets = head.index('<aside class="phead-side"'), head.index('<div class="sets">')
+        side, sets = head.index('<aside class="phead-side"'), head.index('<div class="sets" id="datasets">')
         assert head.index("<h1>") < result < summary < side < sets, path
         assert '<div class="bar" role="img" aria-label="Outcomes of ' in head[result:summary]
         assert 'class="tier' in head[side:] and "doi:" in head[side:] and "doi:" not in head[:side]
@@ -2218,17 +2304,90 @@ def test_the_contributors_file_names_people_given_name_first_with_roles_in_words
     import contributors
     assert contributors.given_first("Buzsáki, György") == "György Buzsáki" and contributors.given_first("IBL") == "IBL"
     assert contributors.role("dcite:ContactPerson") == "Contact person" and contributors.role("Creator") == "Creator"
-    people = [{"name": "A B", "orcid": "0000-0001-0000-0001", "roles": ["Author"]},
-              {"name": "A B", "orcid": "0000-0001-0000-0001", "roles": ["Author", "Data curator"]},
-              {"name": "C D", "orcid": None, "roles": ["Creator"]}]
-    assert contributors.once(people) == [{"name": "A B", "orcid": "0000-0001-0000-0001", "roles": ["Author", "Data curator"]},
-                                         {"name": "C D", "orcid": None, "roles": ["Creator"]}]
+    # A person listed twice is cited when either listing is.
+    people = [{"name": "A B", "orcid": "0000-0001-0000-0001", "roles": ["Author"], "cited": False},
+              {"name": "A B", "orcid": "0000-0001-0000-0001", "roles": ["Author", "Data curator"], "cited": True},
+              {"name": "C D", "orcid": None, "roles": ["Creator"], "cited": True}]
+    assert contributors.once(people) == [
+        {"name": "A B", "orcid": "0000-0001-0000-0001", "roles": ["Author", "Data curator"], "cited": True},
+        {"name": "C D", "orcid": None, "roles": ["Creator"], "cited": True}]
     known = site.load_yaml(site.ROOT / "targets" / "contributors.yaml")["datasets"]
     for key, listed in known.items():
         ids = [p["orcid"] for p in listed if p["orcid"]]
         assert len(ids) == len(set(ids)), key
         assert all(p["name"] and "," not in p["name"] and (p["orcid"] is None or contributors.ORCID.fullmatch(p["orcid"]))
                    for p in listed), key
+        # A record says who is cited, or (written before the flag) says it of nobody.
+        assert all(isinstance(p.get("cited"), bool) for p in listed) or not any("cited" in p for p in listed), key
+
+
+def test_the_contributors_file_says_whom_each_dataset_asks_to_be_cited(monkeypatch):
+    import contributors
+    # On DANDI, a contributor's "Include contributor in citation" box, which is ticked unless the owner unticks it.
+    dandiset = {"contributor": [
+        {"schemaKey": "Person", "name": "Zhai, Shenyu", "identifier": "https://orcid.org/0000-0002-7097-9387",
+         "roleName": ["dcite:Author"], "includeInCitation": True},
+        {"schemaKey": "Person", "name": "Curator, Data", "roleName": ["dcite:DataCurator", "dcite:Software"],
+         "includeInCitation": False},
+        {"schemaKey": "Person", "name": "Older, Record", "roleName": ["dcite:Author"]},
+        {"schemaKey": "Organization", "name": "A lab", "includeInCitation": True}]}
+    monkeypatch.setattr(contributors, "get", lambda url: dandiset)
+    assert [(p["name"], p["orcid"], p["cited"]) for p in contributors.of_dandiset("000001")] == [
+        ("Shenyu Zhai", "0000-0002-7097-9387", True), ("Data Curator", None, False), ("Record Older", None, True)]
+    # At DataCite, the creators, who are the authors of the dataset's citation; a creator who is also listed as a
+    # contributor is still cited.
+    person = lambda given, family, **more: {"name": f"{family}, {given}", "givenName": given, "familyName": family,
+                                            "nameIdentifiers": [], **more}
+    record = {"data": {"attributes": {
+        "creators": [person("Ada", "Lovelace")],
+        "contributors": [person("Grace", "Hopper", contributorType="DataCurator"),
+                         person("Ada", "Lovelace", contributorType="ContactPerson")]}}}
+    monkeypatch.setattr(contributors, "get", lambda url: record)
+    assert [(p["name"], p["roles"], p["cited"]) for p in contributors.of_doi("10.5281/zenodo.1")] == [
+        ("Ada Lovelace", ["Creator", "Contact person"], True), ("Grace Hopper", ["Data curator"], False)]
+
+
+def test_a_datasets_page_names_only_the_contributors_it_asks_to_be_cited(built):
+    data, _ = built
+    key = next(k for k, people in data["contributors"].items()
+               if site.current_attempts(data).get(k) and sum(1 for p in people if p.get("orcid")) >= 2)
+    records = data["contributors"][key]
+    left_out = next(p for p in reversed(records) if p.get("orcid"))
+    flagged = dict(data, contributors=dict(data["contributors"], **{
+        key: [dict(p, cited=p is not left_out) for p in records]}))
+    assert [p["name"] for p in site.contributors_of(flagged, key)] == [p["name"] for p in records if p is not left_out]
+    # A record written before the file had the flag names everyone.
+    assert site.contributors_of(data, key) == [p for p in records if p.get("cited", True)]
+    page = site.page_dataset(flagged, key)
+    named = re.search(r'<div class="authors">.*?</div>|<p class="authors">.*?</p>', page, re.S).group(0)
+    assert site.e(left_out["name"]) not in named
+    assert all(site.e(p["name"]) in named for p in records if p is not left_out)
+    # Nor do they count as a contributor of the dataset on their own page.
+    assert key not in [d["key"] for d in (site.author_index(flagged).get(left_out["orcid"]) or {}).get("datasets", [])]
+
+
+def test_a_papers_lead_opens_the_page_of_each_dataset_it_was_tested_on(built):
+    data, out = built
+    # Zhai et al. 2025, tested on dandiset 001538: the link is in the lead, by the outcomes, as well as in the table
+    # of datasets at the side.
+    page = (out / "papers" / "zhai-2025" / "index.html").read_text()
+    lead = page[page.index('<div class="phead-main">'):page.index('<aside class="phead-side"')]
+    assert '<a href="../../datasets/dandi/001538/">Dataset page: DANDI:001538</a>' in lead
+    many = 0
+    for q in site.papers_of(data):
+        if not q["attempts"]:
+            continue
+        page = (out / "papers" / q["key"] / "index.html").read_text()
+        lead = page[page.index('<div class="phead-main">'):page.index('<aside class="phead-side"')]
+        used = list(dict.fromkeys(k for a in q["attempts"] for k in a.get("datasets") or [a["key"]]))
+        pages = [k for k in used if site.current_attempts(data).get(k) or k in data["claim_files"]]
+        if len(pages) <= site.DATASET_LINKS:
+            for k in pages:
+                assert f'<a href="../../{site.page_of(k)}">Dataset page: {site.e(site.dataset_label(k))}</a>' in lead, q["key"]
+        else:
+            many += 1
+            assert f'<a href="#datasets">Pages of the {len(pages)} datasets</a>' in lead and 'id="datasets"' in page
+    assert many   # papers tested on more datasets than the lead links one by one
 
 
 def test_a_lists_filters_open_again_when_a_narrow_window_is_widened():
