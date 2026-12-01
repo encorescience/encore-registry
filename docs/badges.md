@@ -122,7 +122,13 @@ Each entry in `papers` has:
 | `reproduced` | The number of the paper's findings reproduced from this dataset. |
 | `url` | The paper's page in the registry. |
 
-A dataset that no attempt has used has no JSON file, and the address returns 404.
+Every dataset with a page in the registry has this file: a dataset with an attempt, and a dataset whose paper's
+claims have been read but not yet tested. For a dataset with no attempt, `attempts` is empty and the outcome counts
+and `badge` are `null`. Any other address returns 404.
+
+The file also has the dataset's `name`, its `status`, its page (`url`), its `papers`, its `contributors`, and the
+`claims` read from its papers. For a DANDI dataset, the same file without these fields is also at
+`https://encorescience.org/api/dandiset/<id>.json`, the address it had before.
 
 `https://encorescience.org/data/datasets.json` lists every dataset in one file. Each row has a `badge` field
 with the badge's text, or `null`. Use it to find out which datasets have a badge without requesting each one.
@@ -188,6 +194,8 @@ Every paper listed in the registry has this file, tested or not. It allows reque
 | `badge` | The first style, with `text`, `reproduced`, `url`, `svg` and `alt`, or `null`. |
 | `outcome_counts` | The four counts of the styles with all the outcomes, or `null`. |
 | `badges` | The address of each style's image (`reproduced`, `outcomes`, `card`), or `null` for a style the paper does not have. |
+| `claims` | The paper's claims as read from it, in one list for each claims file. |
+| `results` | Each attempt on the paper, current or replaced: its outcome counts, each claim's outcome, and the address of its own JSON file (`api`). |
 | `caution` | A sentence to show next to any outcome. |
 
 Each row of `https://encorescience.org/data/papers.json` has a `badge` field with the badge's text, or `null`.
@@ -273,6 +281,28 @@ Every person with a page has this file. It allows requests from any origin. Its 
 | `caution` | A sentence to show next to any outcome. |
 
 Each row of `https://encorescience.org/data/authors.json` has a `badge` field with the badge's text, or `null`.
+
+## JSON files
+
+The badges' JSON files are part of a set: each dataset, paper, attempt and person in the registry has a JSON file of
+its own. One index lists them all.
+
+| File | What it holds |
+|---|---|
+| `api/index.json` | One short row for each dataset, paper, attempt and person, with its status or outcome counts, its page (`url`) and its JSON file (`api`). Start here. |
+| `api/datasets/<archive>/<id>.json` | One dataset: its attempts, its papers and the claims read from them, and its badges. |
+| `api/papers/<key>.json` | One paper: its claims, the outcome of each claim in each attempt, and its badges. |
+| `api/attempts/<id>.json` | One attempt in full, as its page shows it: each claim's outcome with its notes, the findings about each dataset, the verifications and the transcripts. |
+| `api/authors/<ORCID iD>.json` | One person: their papers, their datasets and their badges. |
+
+Each address starts with `https://encorescience.org/`. Each file allows requests from any origin, and each has a
+`caution` sentence to show next to any outcome.
+
+The site once had one file with everything, `registry.json`. It grew by about a megabyte a day, so it was split
+into these files. The old address now holds a short file that points here.
+
+For every record at once, clone the [registry's repository](https://github.com/encorescience/encore-registry). Its
+records are in the public domain ([CC0](https://github.com/encorescience/encore-registry/blob/main/LICENSE-data)).
 
 ## Updates
 
