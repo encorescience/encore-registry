@@ -50,13 +50,14 @@ attempt record, with the reasons and the differences from the paper's method, is
 
 Checks made on the data: the SHA-256 of every file read, subject counts per file and group, the
 ambient temperature boundaries of the groups, the units and ranges of every variable used, the
-febrile counts, that the combined files equal their group files, and that subjects measured by
+febrile counts, that the combined files equal their group files (apart from 10 cells of the IRT-1
+file, a finding), and that subjects measured by
 both IRTs share Tref, ambient temperature and time. Problems found: one IRT-2 subject fewer than
 the paper, empty round 1 values for some subjects, one row of the combined IRT-1 file with
 overwritten canthus values, one humidity of 3021.1%, one distance of 79 m, overlapping age
 groups, and forehead left and right points named the other way round from the paper.
 
-- `reproduce_wang_2021.ipynb`: the analysis. It takes about 19 minutes, nearly all of it the
+- `reproduce_wang_2021.ipynb`: the analysis. It takes about 24 minutes, nearly all of it the
   calibration fits over 100 splits, two round readings and five seeds.
 - `irt.py`: loading, the calibration methods and the clinical accuracy metrics. Other notebooks on
   this dataset can import it.
