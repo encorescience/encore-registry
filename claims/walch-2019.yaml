@@ -140,8 +140,8 @@ claims:
     heart rate. Reproduced when, under one reading, every mean is within tolerance; partially
     reproduced when at least five of the seven are.
 - id: sw-all-features-best
-  statement: For every classifier, sleep/wake performance is best when motion, heart rate and the
-    clock proxy are all used.
+  statement: For every classifier, performance is best when motion, heart rate and the clock proxy
+    are all used; the paper's tables show this for sleep/wake.
   source: Results, Algorithm comparisons, paragraph 1; Tables 2 to 5; Figure 2
   quote: Across every algorithm surveyed, performance was best when all available features—motion,
     heart rate, and clock proxy—were used as inputs to the classifier
@@ -149,8 +149,12 @@ claims:
     variant). Performance is read as the mean AUC, as in Tables 2 to 5 and Figure 2. Reproduced
     when, for all four classifiers, the motion, HR and clock proxy set has the highest mean AUC of
     the four feature sets; partially reproduced for two or three classifiers. The mean fraction of
-    wake correct at sleep correct 0.9 is shown as a second reading. The three-class best accuracy
-    is not used, as Table 6 does not show the all-features set best for every classifier.
+    wake correct at sleep correct 0.9 is shown as a second reading. The sentence also introduces
+    the three-class curves of Figure 4, but Table 6 does not show the all-features set best for
+    every classifier (best accuracy, logistic regression 0.699 against 0.71 for motion, random
+    forest 0.686 against 0.702; balanced NREM/REM, logistic regression 0.623 against 0.625), so
+    the claim is judged on sleep/wake and the three-class best accuracy and balanced NREM/REM
+    accuracy at wake correct 0.6 are shown alongside.
 - id: table2-5-sw-performance
   statement: Monte Carlo sleep/wake performance on the Apple Watch data per classifier and feature
     set, as given in Tables 2 to 5 (mean AUC, and fraction of wake correct at 90% of sleep
@@ -242,7 +246,7 @@ claims:
     gain from 0 to 0.06 holds. "Few improvements" has no threshold in the paper; the reading fixed
     here, named as open, is that for every classifier adding HR to motion changes the mean AUC by
     less than 0.03 and the wake correct at sleep correct 0.9 by less than 0.05 (Tables 2 to 5 give
-    at most 0.013 and 0.013). Reproduced when the kNN gain and both bounds hold; partially
+    at most 0.013 and 0.014 in absolute value). Reproduced when the kNN gain and both bounds hold; partially
     reproduced when the bounds hold but the kNN gain is outside 0 to 0.06.
   depends_on:
   - table2-5-sw-performance
@@ -312,7 +316,7 @@ claims:
   statement: The neural net with all features, at 93% of sleep epochs correct, scores 90% of epochs
     and 60% of wake epochs correctly, with Cohen's kappa 0.455 in the Discussion (Table 5 gives
     0.449 at this threshold).
-  source: Discussion, Comparison to consumer wearable devices, paragraphs 1 and 5; Table 5
+  source: Discussion, Comparison to consumer wearable devices, paragraphs 1 and 8; Table 5
   quote: Our algorithm differentiated sleep from wake with an accuracy of 90% and a specificity (true
     wake epochs scored correctly) of 60% (when at the 93% sensitivity threshold) ... however, our κ
     was somewhat worse at 0.455
@@ -337,7 +341,7 @@ claims:
   statement: For wake/NREM/REM, the best accuracy with all features is about 72% (neural net
     0.723), with NREM and REM each about 65% correct when balanced at 60% wake correct, and kappa
     at best 0.3.
-  source: Table 6; Discussion, Comparison to consumer wearable devices, paragraphs 3 and 5
+  source: Table 6; Discussion, Comparison to consumer wearable devices, paragraphs 4 and 8
   quote: Our classifier is able to achieve an accuracy of 72% for the three-stage classifier, with
     balanced class accuracies (where a threshold is chosen so the REM accuracy equals the NREM
     accuracy) occurring at roughly 65% accuracy for each class
@@ -356,7 +360,7 @@ claims:
 - id: three-class-hr-improves-nrem-rem
   statement: Adding heart rate to motion improves the balanced NREM/REM accuracy by 15% to 25%
     across classifiers.
-  source: Results, Wake/NREM/REM classification, paragraph 6; Table 6; Figure 4
+  source: Results, Wake/NREM/REM classification, paragraph 8; Table 6; Figure 4
   quote: Heart rate furthermore improved the NREM/REM accuracy (found by choosing the threshold that
     makes them approximately equal) by 15%–25% across classifiers when included as a feature on top
     of motion
@@ -370,7 +374,7 @@ claims:
   criterion: At wake correct 0.6 as in Table 6, the NREM/REM accuracy of a feature set is the mean
     of its NREM and REM correct (for motion alone they cannot be made equal). The paper does not say
     whether the gain is in points or relative. Readings (a) gain in percentage points (Table 6 gives
-    0.18 to 0.21); (b) relative gain over motion alone (39% to 47% from Table 6); (c) as (a) but
+    0.18 to 0.21); (b) relative gain over motion alone (39% to 49% from Table 6); (c) as (a) but
     averaged over the whole wake false positive grid of Figure 4. Reproduced when, under one reading,
     every classifier's gain lies in 0.135 to 0.275; partially reproduced when every gain is positive
     and at least two lie in that range.
@@ -380,7 +384,7 @@ claims:
   statement: Motion alone is the weakest predictor of NREM and REM; its REM and NREM accuracies
     cannot be made equal, one of them staying very low, and their average is below that of the
     other feature sets.
-  source: Results, Wake/NREM/REM classification, paragraphs 4 and 5; Figure 4; Table 6
+  source: Results, Wake/NREM/REM classification, paragraphs 5 and 7; Figure 4; Table 6
   quote: Motion by itself is the weakest predictor of NREM and REM. The average of the REM and NREM
     accuracies for motion (solid blue lines in Figure 4 ) is lower than other feature sets, with
     either the fraction of REM sleep scored correctly (dashed line) or NREM sleep scored correctly
@@ -388,8 +392,8 @@ claims:
   criterion: From the three-class Monte Carlo runs of table6-three-class. (1) For every classifier,
     the motion-only NREM and REM correct at wake correct 0.6 differ by more than 0.01, the code's
     tolerance for balanced accuracies, while for each set with heart rate they differ by at most
-    0.03 (Table 6 gives at most 0.003). (2) The mean over the wake false positive grid (0 to 0.95)
-    of the average of NREM and REM accuracy is lower for motion alone than for the other sets. The
+    0.03 (Table 6 gives at most 0.003). (2) The mean over the wake false positive grid (0 to 1 in
+    steps of 0.05, Results paragraph 5; the code's 0 to 0.95 as a variant) of the average of NREM and REM accuracy is lower for motion alone than for the other sets. The
     paper's "other feature sets" is read as (a) all three others, or (b) the two sets that combine
     motion and heart rate, as at wake correct 0.6 Table 6 puts k-nearest neighbors HR (0.402) below
     motion (0.413). Reproduced when (1) holds and (2) holds for every classifier under one reading;
@@ -465,12 +469,14 @@ claims:
   - {quantity: wake correct at sleep correct 0.9, value: 0.599, tolerance: 0.06}
   - {quantity: kappa at sleep correct 0.9, value: 0.525, tolerance: 0.053}
   - {quantity: AUC, value: 0.845, tolerance: 0.085}
-  - {quantity: HR-only AUC, value: 0.699, tolerance: 0.07}
-  - {quantity: motion-only AUC, value: 0.768, tolerance: 0.077}
+  - {quantity: HR-only AUC, value: 0.718, tolerance: 0.072}
+  - {quantity: motion-only AUC, value: 0.822, tolerance: 0.082}
+  - {quantity: motion HR AUC, value: 0.827, tolerance: 0.083}
   criterion: Trained on all 31 Apple Watch subjects, tested on the MESA subset in one pass
     (classifier_summary_builder.py, build_mesa), with MESA activity counts as motion, pulse oximetry
     heart rate and the clock proxy from MESA actigraphy (Methods, Use of the MESA dataset). Reproduced
-    when the values are within tolerance and the HR-only set has the lowest AUC of the four sets.
+    when the values are within tolerance, the HR-only set has the lowest AUC of the four sets and
+    the motion, HR and clock proxy set the highest (Table 8 gives 0.718, 0.822, 0.827 and 0.845).
 - id: mesa-clock-proxy-gain
   statement: In MESA, at 90% of sleep epochs correct, adding the clock proxy raises the fraction of
     wake epochs correct by 5%.
@@ -491,6 +497,7 @@ claims:
   statement: On MESA the wake/NREM/REM neural net reaches a best accuracy of 69% with kappa 0.4,
     and the MESA kappas exceed those within the Apple Watch data.
   source: Results, Algorithm testing in MESA dataset, paragraph 3; Table 9; Figure 8B; Discussion,
+    Comparison to consumer wearable devices, paragraph 8; Discussion,
     Generalizability, paragraph 2
   quote: The wake/NREM/REM neural net classifier achieved a best accuracy of 69%, and a corresponding
     κ of 0.4
@@ -498,6 +505,9 @@ claims:
   where: NSRR MESA Sleep (sleepdata.org), access on request; training uses the Apple Watch dataset
   depends_on:
   - mesa-cohort
+  - mesa-sleep-wake
+  - table2-5-sw-performance
+  - table6-three-class
   expected:
   - {quantity: all features best accuracy, value: 0.686, tolerance: 0.069}
   - {quantity: all features kappa at best accuracy, value: 0.403, tolerance: 0.04}
@@ -505,5 +515,24 @@ claims:
   - {quantity: all features REM correct at wake correct 0.6, value: 0.625, tolerance: 0.063}
   criterion: Trained on all Apple Watch subjects and tested on the MESA subset combined
     (build_mesa_all_combined), with the threshold search of table6-three-class. Reproduced when the
-    values are within tolerance and the kappa exceeds the best Apple Watch three-class kappa of
-    table6-three-class.
+    values are within tolerance, the kappa exceeds the best Apple Watch three-class kappa of
+    table6-three-class (paper 0.302), and the MESA sleep/wake kappa at sleep correct 0.9 of
+    mesa-sleep-wake exceeds the highest Apple Watch sleep/wake kappa of table2-5-sw-performance
+    (paper 0.525 against 0.455, Discussion, Comparison to consumer wearable devices, paragraph 8);
+    partially reproduced when the values are within tolerance and one of the two comparisons
+    holds.
+checks:
+- date: 2026-12-01
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - mesa-sleep-wake. The HR-only and motion-only AUCs (0.699, 0.768) were the accuracies at sleep correct 0.8 in Table 8; the AUC is the fifth cell of each feature set's 0.8 row, as in Tables 2 to 5. Set them to 0.718 and 0.822, added the motion HR AUC 0.827, and added to the criterion that the all-features set has the highest AUC, which the statement ("more features improve") asserts (Results, Algorithm testing in MESA dataset, paragraph 2).
+  - mesa-three-class. The statement says the MESA kappas exceed those within the Apple Watch data, plural, and the paper says so for sleep/wake (0.525 against 0.455) as well as three classes (Discussion, Comparison to consumer wearable devices, paragraph 8; Generalizability, paragraph 2); the criterion tested only three classes. Added the sleep/wake comparison, a partial rule, the source paragraph, and depends_on mesa-sleep-wake, table2-5-sw-performance and table6-three-class, whose values the criterion uses.
+  - sw-all-features-best. The paper's sentence (Results, Algorithm comparisons, paragraph 1) is not limited to sleep/wake; the statement narrowed it. Restated it as the paper says and named in the criterion the three-class values of Table 6 that do not support it, to be shown alongside.
+  - sw-nn-headline, table6-three-class. Source paragraphs were wrong; the 72% and 65% sentence is paragraph 4 and the kappa 0.455 and 0.3 sentence paragraph 8 of Discussion, Comparison to consumer wearable devices.
+  - three-class-hr-improves-nrem-rem. Source is paragraph 8 of Results, Wake/NREM/REM classification, not 6. The relative gains from Table 6 are 39% to 49% (logistic regression 0.206 over 0.419), not 39% to 47%.
+  - three-class-motion-weakest. Source is paragraphs 5 and 7, not 4 and 5. The paper gives the wake false positive grid as 0 to 1 in steps of 0.05 (Results, paragraph 5); made that the grid and the code's 0 to 0.95 a variant.
+  - sw-hr-adds-little. The largest change in wake correct at sleep correct 0.9 from adding HR is 0.014 in absolute value (neural net), not 0.013.
+  - Open. sw-all-features-best, sw-hr-adds-little, sw-auc-nn-best, loo-specificity-falls-with-tpr and bland-altman-wake-error use thresholds or measures the paper does not give (AUC change below 0.03, tie within 0.005, median per-subject specificity, Spearman correlation of error with WASO and SE); each is named in its criterion as this file's reading and none could be checked against the paper.
+  - Open. The code details in the opening comment and criteria (hyperparameters, 0.75 scaling of the second Gaussian, clock proxy floor, REM threshold rule, function names) were not checked against the repository in this check.
