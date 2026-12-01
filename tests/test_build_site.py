@@ -1539,8 +1539,10 @@ def test_problems_that_change_results_come_first_under_their_version_on_a_datase
         rest = [f for a in live for f in a["findings"] if not f["changes_results"] and f["scope"] == "current"]
         for f in worst[:1]:
             for g in rest[:1]:
-                assert page.index(site.e(f["statement"])) < page.index("Other findings") < page.index(site.e(g["statement"])) \
-                    or len({site.version_text(a) for a in live}) > 1
+                # With more than one version tested, the two can sit under different versions, and then the page has
+                # no "Other findings" heading at all; test that first, as page.index raises when the heading is absent.
+                assert len({site.version_text(a) for a in live}) > 1 \
+                    or page.index(site.e(f["statement"])) < page.index("Other findings") < page.index(site.e(g["statement"]))
         assert ("Problems that change results" in page) == bool(worst)
         assert (site.CHANGES_RESULTS in rows[key]["found"]) == bool(worst)
         for f in worst:
