@@ -1830,7 +1830,7 @@ def test_each_attempted_paper_has_a_page_listed_under_results(built):
     # Findings about the data belong to the dataset: the paper's page points to them.
     assert 'id="findings"' not in page and 'datasets/dandi/000233/#findings">' in page
     # The header has one table of the paper's datasets, each with its version, findings and links, once.
-    assert page.count('<div class="sets">') == 1 and ">Paper</a>" not in page and "JSON (" not in page
+    assert page.count('<div class="sets" id="datasets">') == 1 and ">Paper</a>" not in page and "JSON (" not in page
     assert '<a href="../../papers/">Papers</a>' in page and 'href="../../datasets/dandi/000233/"' in page
     # Every attempted paper's page has each claim of its latest attempts, once.
     import build_site
@@ -1847,7 +1847,7 @@ def test_each_attempted_paper_has_a_page_listed_under_results(built):
         text = site.joinpath(*path, "index.html").read_text()
         head = text[text.index('<header class="page"'):text.index("</header>")]
         result, summary = head.index('<div class="result">'), head.index('<div class="attempt-summary">')
-        side, sets = head.index('<aside class="phead-side"'), head.index('<div class="sets">')
+        side, sets = head.index('<aside class="phead-side"'), head.index('<div class="sets" id="datasets">')
         assert head.index("<h1>") < result < summary < side < sets, path
         assert '<div class="bar" role="img" aria-label="Outcomes of ' in head[result:summary]
         assert 'class="tier' in head[side:] and "doi:" in head[side:] and "doi:" not in head[:side]
@@ -2218,17 +2218,90 @@ def test_the_contributors_file_names_people_given_name_first_with_roles_in_words
     import contributors
     assert contributors.given_first("Buzsáki, György") == "György Buzsáki" and contributors.given_first("IBL") == "IBL"
     assert contributors.role("dcite:ContactPerson") == "Contact person" and contributors.role("Creator") == "Creator"
-    people = [{"name": "A B", "orcid": "0000-0001-0000-0001", "roles": ["Author"]},
-              {"name": "A B", "orcid": "0000-0001-0000-0001", "roles": ["Author", "Data curator"]},
-              {"name": "C D", "orcid": None, "roles": ["Creator"]}]
-    assert contributors.once(people) == [{"name": "A B", "orcid": "0000-0001-0000-0001", "roles": ["Author", "Data curator"]},
-                                         {"name": "C D", "orcid": None, "roles": ["Creator"]}]
+    # A person listed twice is cited when either listing is.
+    people = [{"name": "A B", "orcid": "0000-0001-0000-0001", "roles": ["Author"], "cited": False},
+              {"name": "A B", "orcid": "0000-0001-0000-0001", "roles": ["Author", "Data curator"], "cited": True},
+              {"name": "C D", "orcid": None, "roles": ["Creator"], "cited": True}]
+    assert contributors.once(people) == [
+        {"name": "A B", "orcid": "0000-0001-0000-0001", "roles": ["Author", "Data curator"], "cited": True},
+        {"name": "C D", "orcid": None, "roles": ["Creator"], "cited": True}]
     known = site.load_yaml(site.ROOT / "targets" / "contributors.yaml")["datasets"]
     for key, listed in known.items():
         ids = [p["orcid"] for p in listed if p["orcid"]]
         assert len(ids) == len(set(ids)), key
         assert all(p["name"] and "," not in p["name"] and (p["orcid"] is None or contributors.ORCID.fullmatch(p["orcid"]))
                    for p in listed), key
+        # A record says who is cited, or (written before the flag) says it of nobody.
+        assert all(isinstance(p.get("cited"), bool) for p in listed) or not any("cited" in p for p in listed), key
+
+
+def test_the_contributors_file_says_whom_each_dataset_asks_to_be_cited(monkeypatch):
+    import contributors
+    # On DANDI, a contributor's "Include contributor in citation" box, which is ticked unless the owner unticks it.
+    dandiset = {"contributor": [
+        {"schemaKey": "Person", "name": "Zhai, Shenyu", "identifier": "https://orcid.org/0000-0002-7097-9387",
+         "roleName": ["dcite:Author"], "includeInCitation": True},
+        {"schemaKey": "Person", "name": "Curator, Data", "roleName": ["dcite:DataCurator", "dcite:Software"],
+         "includeInCitation": False},
+        {"schemaKey": "Person", "name": "Older, Record", "roleName": ["dcite:Author"]},
+        {"schemaKey": "Organization", "name": "A lab", "includeInCitation": True}]}
+    monkeypatch.setattr(contributors, "get", lambda url: dandiset)
+    assert [(p["name"], p["orcid"], p["cited"]) for p in contributors.of_dandiset("000001")] == [
+        ("Shenyu Zhai", "0000-0002-7097-9387", True), ("Data Curator", None, False), ("Record Older", None, True)]
+    # At DataCite, the creators, who are the authors of the dataset's citation; a creator who is also listed as a
+    # contributor is still cited.
+    person = lambda given, family, **more: {"name": f"{family}, {given}", "givenName": given, "familyName": family,
+                                            "nameIdentifiers": [], **more}
+    record = {"data": {"attributes": {
+        "creators": [person("Ada", "Lovelace")],
+        "contributors": [person("Grace", "Hopper", contributorType="DataCurator"),
+                         person("Ada", "Lovelace", contributorType="ContactPerson")]}}}
+    monkeypatch.setattr(contributors, "get", lambda url: record)
+    assert [(p["name"], p["roles"], p["cited"]) for p in contributors.of_doi("10.5281/zenodo.1")] == [
+        ("Ada Lovelace", ["Creator", "Contact person"], True), ("Grace Hopper", ["Data curator"], False)]
+
+
+def test_a_datasets_page_names_only_the_contributors_it_asks_to_be_cited(built):
+    data, _ = built
+    key = next(k for k, people in data["contributors"].items()
+               if site.current_attempts(data).get(k) and sum(1 for p in people if p.get("orcid")) >= 2)
+    records = data["contributors"][key]
+    left_out = next(p for p in reversed(records) if p.get("orcid"))
+    flagged = dict(data, contributors=dict(data["contributors"], **{
+        key: [dict(p, cited=p is not left_out) for p in records]}))
+    assert [p["name"] for p in site.contributors_of(flagged, key)] == [p["name"] for p in records if p is not left_out]
+    # A record written before the file had the flag names everyone.
+    assert site.contributors_of(data, key) == [p for p in records if p.get("cited", True)]
+    page = site.page_dataset(flagged, key)
+    named = re.search(r'<div class="authors">.*?</div>|<p class="authors">.*?</p>', page, re.S).group(0)
+    assert site.e(left_out["name"]) not in named
+    assert all(site.e(p["name"]) in named for p in records if p is not left_out)
+    # Nor do they count as a contributor of the dataset on their own page.
+    assert key not in [d["key"] for d in (site.author_index(flagged).get(left_out["orcid"]) or {}).get("datasets", [])]
+
+
+def test_a_papers_lead_opens_the_page_of_each_dataset_it_was_tested_on(built):
+    data, out = built
+    # Zhai et al. 2025, tested on dandiset 001538: the link is in the lead, by the outcomes, as well as in the table
+    # of datasets at the side.
+    page = (out / "papers" / "zhai-2025" / "index.html").read_text()
+    lead = page[page.index('<div class="phead-main">'):page.index('<aside class="phead-side"')]
+    assert '<a href="../../datasets/dandi/001538/">Dataset page: DANDI:001538</a>' in lead
+    many = 0
+    for q in site.papers_of(data):
+        if not q["attempts"]:
+            continue
+        page = (out / "papers" / q["key"] / "index.html").read_text()
+        lead = page[page.index('<div class="phead-main">'):page.index('<aside class="phead-side"')]
+        used = list(dict.fromkeys(k for a in q["attempts"] for k in a.get("datasets") or [a["key"]]))
+        pages = [k for k in used if site.current_attempts(data).get(k) or k in data["claim_files"]]
+        if len(pages) <= site.DATASET_LINKS:
+            for k in pages:
+                assert f'<a href="../../{site.page_of(k)}">Dataset page: {site.e(site.dataset_label(k))}</a>' in lead, q["key"]
+        else:
+            many += 1
+            assert f'<a href="#datasets">Pages of the {len(pages)} datasets</a>' in lead and 'id="datasets"' in page
+    assert many   # papers tested on more datasets than the lead links one by one
 
 
 def test_a_lists_filters_open_again_when_a_narrow_window_is_widened():
