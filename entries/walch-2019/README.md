@@ -22,7 +22,7 @@ variation and the circadian clock proxy) and the classifiers follow the paper an
 | HR improves balanced NREM/REM accuracy by 15% to 25% | Partially reproduced |
 | Motion alone weakest for NREM/REM | Reproduced |
 | Leave-one-out: per-subject wake correct falls as sleep correct rises | Reproduced (assumed) |
-| Bland-Altman errors (leave-one-out, three classes) | Blocked: too large (verified outcome); now run, change to reproduced (assumed) proposed |
+| Bland-Altman errors (leave-one-out, three classes) | Reproduced (assumed) |
 | MESA tests (four claims) | Blocked: MESA needs an access request |
 
 "Assumed": the files give times in seconds from the PSG start, so the clock time of day the circadian model
@@ -31,7 +31,8 @@ needs is not in the dataset; these outcomes assume the PSG started at 23:00. Ref
 reproduced under 00:00 and Table 6 under each of the three other hours, and that under 01:00 another classifier
 would have a higher AUC than the neural net, so these outcomes depend on the assumed hour. The neural net fits are
 not identical from run to run with the same seeds and environment (mean values move by up to about 0.01), so
-outcomes close to a threshold are fragile.
+outcomes close to a threshold are fragile. The Bland-Altman outcome is one: its weak negative SE correlation
+rests on one run, and were its sign to flip the outcome would be partially reproduced.
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the
 differences from the paper's method.

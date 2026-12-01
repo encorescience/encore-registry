@@ -262,27 +262,24 @@ outcomes:
     counted as wake if its probability exceeded 0.3"), computed as sleep when the sleep probability is at
     least 1 minus the threshold.
 - claim: bland-altman-wake-error
-  outcome: blocked
-  blocked_by: too_large
+  outcome: reproduced
+  assumed: true
   notebook: bland_altman.ipynb
   output: claim:bland-altman-wake-error
-  notes: Verified outcome, kept as round 2 requires. The claim needs a leave-one-out three-class neural net for
-    each of the four feature sets, 124 fits. Run in one notebook in this revision, the cell with the 124 fits
-    was stopped at the 60-minute cell limit, so the estimate of 33 minutes from one fit timed alone was too
-    low. Split over two notebooks (bland_altman.ipynb, motion and all features, 62 fits in 27.1 minutes;
-    bland_altman_hr.ipynb, HR and motion HR, 62 fits in 35.1 minutes) the analysis ran, and the change of
-    outcome it supports is proposed below.
-  proposed:
-    outcome: reproduced
-    reason: Both parts of the criterion hold (bland_altman.ipynb and bland_altman_hr.ipynb, cells tagged
-      claim:bland-altman-wake-error). With all features at the wake threshold 0.3 and REM threshold 0.35, the
-      Spearman correlation of PSG WASO with the absolute WASO error is +0.432 (p 0.015) and of PSG SE with the
-      absolute SE error -0.147 (p 0.431), so the first part holds, the SE correlation weakly. The mean absolute
-      error of REM minutes is 89.4 for motion alone against 32.4 with all features, 29.2 with HR alone and 30.5
-      with motion and HR, so the second part holds; motion alone scores no REM epoch as REM in any subject.
-      Under the wake threshold 0.37 of commit 7f2b521 the all-features correlations are +0.493 and -0.444. The
-      all-features set rests on the assumed PSG start at 23:00, so the outcome would be marked assumed; the
-      four extra seeds were not run.
+  notes: Both parts of the criterion hold (bland_altman.ipynb and bland_altman_hr.ipynb, cells tagged
+    claim:bland-altman-wake-error). The 124 leave-one-out three-class fits are split over the two notebooks,
+    as in one notebook they exceeded the 60-minute cell limit (62 fits in 24.9 and 32.6 minutes in the run the
+    verifier read; 15.6 and 19.8 minutes in the re-run of this revision, which printed the same values). With
+    all features at the wake threshold 0.3 and REM threshold 0.35, the Spearman correlation of PSG WASO with
+    the absolute WASO error is +0.417 (p 0.019) and of PSG SE with the absolute SE error -0.143 (p 0.444), so
+    the first part holds. The SE correlation is weak, and its sign rests on one run of neural nets whose fits
+    are not always identical from run to run; were it to flip, the outcome would be partially reproduced. The
+    mean absolute error of REM minutes is 89.4 for motion alone against 34.2 with all features, 30.5 with HR
+    alone and 29.1 with motion and HR, so the second part holds; motion alone scores no REM epoch as REM in any
+    subject. Under the wake threshold 0.37 of commit 7f2b521 the all-features correlations are +0.525 and
+    -0.385. The four extra seeds were not run. Blocked as too_large until round 3, which agreed with the change.
+  deviations:
+  - The clock proxy of the all-features set rests on an assumed PSG start at 23:00 (see sw-clock-proxy-gain).
 - claim: mesa-cohort
   outcome: blocked
   blocked_by: other
@@ -664,3 +661,27 @@ verifications:
     agrees: true
     outcome: blocked
     response: No change.
+- date: '2026-12-01'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebooks)
+  reviewed: Round 3. The one proposed change of outcome (bland-altman-wake-error, blocked to reproduced) and
+    the analysis behind it, in the executed bland_altman.ipynb and bland_altman_hr.ipynb, with the claims file
+    and the paper's full text. Its report is transcripts/walch-2019/verifier-3-report.md.
+  results:
+  - claim: bland-altman-wake-error
+    agrees: true
+    outcome: reproduced
+    reason: Both parts of the criterion hold in the printed outputs. The record's and the conclusion cells'
+      numbers do not match those outputs, but the outcome is the same on the printed values. The SE
+      correlation is weak, and its sign rests on one run of a classifier that is not deterministic. That makes
+      part 1 fragile in the way the README already describes for outcomes near a threshold. If its sign
+      flipped, the outcome would drop to partially reproduced. The record should say this. The record's reason
+      and the two conclusion cells should be regenerated from the delivered outputs.
+    response: Outcome set to reproduced (assumed) and proposed removed. The conclusion cells no longer quote
+      the decimals of one run; they give the signs and orders that the criterion reads and point to the
+      printed outputs. The notes give the numbers of the run delivered with this revision, and the notebooks'
+      summaries, the README and the notes say that the SE sign rests on one run and that the outcome would be
+      partially reproduced were it to flip. The quoted numbers came from an earlier run; the two notebooks
+      were re-run in this revision and printed the same values as the run the verifier read, which the notes
+      now give. The full entry run (about 3.8 hours) could not be completed in this session, where a single
+      command may run at most 2 hours; only these two notebooks were re-executed.
