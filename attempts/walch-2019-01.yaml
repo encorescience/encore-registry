@@ -53,7 +53,8 @@ outcomes:
     the first 20 splits. With three classes (three_class.ipynb) the all-features set has the highest balanced
     NREM/REM accuracy for every classifier, but its best accuracy is highest only for k-nearest neighbors and
     the neural net (logistic regression and random forest are best with motion alone), as the claims file
-    notes for Table 6.
+    notes for Table 6. Under other assumed PSG start hours (clock_variants.ipynb, 6 splits paired with 23:00)
+    the all-features AUC changes by at most 0.009 in mean, less than the smallest margin (0.017).
   deviations:
   - The clock proxy rests on an assumed PSG start at 23:00 (see sw-clock-proxy-gain).
 - claim: table2-5-sw-performance
@@ -61,16 +62,22 @@ outcomes:
   assumed: true
   notebook: sleep_wake.ipynb
   output: claim:table2-5-sw-performance
-  measured: [0.835, 0.722, 0.835, 0.852, 0.815, 0.669, 0.823, 0.863, 0.826, 0.687, 0.822, 0.863, 0.836, 0.713,
-    0.835, 0.872, 0.549, 0.323, 0.549, 0.638, 0.481, 0.254, 0.532, 0.666, 0.524, 0.289, 0.533, 0.655, 0.549,
-    0.309, 0.547, 0.679]
+  measured: [0.835, 0.722, 0.835, 0.852, 0.815, 0.669, 0.823, 0.863, 0.826, 0.687, 0.822, 0.863, 0.836, 0.713, 0.834, 0.871, 0.549, 0.323, 0.549, 0.638, 0.481, 0.254, 0.532, 0.666, 0.524, 0.289, 0.533, 0.655, 0.548,
+    0.307, 0.547, 0.678]
   notes: 31 of 32 values are within tolerance over 50 splits, and 31 of 32 over the first 20 (the code's
     count). The value outside is logistic regression with all features, wake correct at sleep correct 0.9,
     0.638 against 0.556 +/- 0.056 (0.634 over 20 splits). The standard error of each mean over splits is at
     most 0.005 for AUC and 0.009 for wake correct. Per subject, the neural net with all features scores
-    0.245 to 1.0 of wake correctly at each split's 0.9 threshold.
+    0.245 to 1.0 of wake correctly at each split's 0.9 threshold. Under other assumed PSG start hours
+    (clock_variants.ipynb, 6 splits paired with 23:00) the all-features AUC changes by at most 0.009 in mean
+    and the wake correct at 0.9 by -0.052 to +0.016; the logistic regression value, the one outside
+    tolerance, is lower under every other hour (by 0.024 to 0.052), so at least 31 of 32 values stay within
+    tolerance on that evidence and the outcome does not depend on the hour.
   deviations:
   - The clock proxy rests on an assumed PSG start at 23:00 (see sw-clock-proxy-gain).
+  - The grid search no longer refits the best model, which the code discarded before fitting it again; the
+    model is the same. In the revision's run of sleep_wake.ipynb
+    the neural net values differ from the first run by at most 0.002 (floating point differs by runner).
   - scikit-learn 1.9.1 replaces the paper's 0.20.3; the logistic regression grid over penalty l1 and l2 is
     expressed as l1_ratio 1 and 0, and the ROC's first threshold, infinite in recent versions, is set to
     the next threshold plus 1 as 0.20 did.
@@ -99,20 +106,33 @@ outcomes:
     neighbors it raises wake correct at sleep correct 0.9 by 0.052, just over the 0.05 bound, and wake correct
     at sleep correct 0.95 by 0.061 (0.348 to 0.409), just over the 0 to 0.06 range. Both misses are small and
     in the direction the paper reports (HR helps kNN most); the bounds are the claims file's reading of "few
-    improvements". Over the first 20 splits the kNN gain is also 0.061. The four extra seeds were not run.
+    improvements". Over the first 20 splits the kNN gain is also 0.061; both misses are within about one
+    standard error of the mean over splits (0.005 to 0.007), so the outcome is fragile. The four extra seeds
+    were not run. The logistic regression scores motion and motion HR identically because its grid search
+    chose C 0.001 with the l1 penalty in 50 of 50 motion HR fits, which sets the HR coefficient to exactly 0
+    in all 50 (data_check.ipynb, cell tagged claim:sw-hr-adds-little); the paper's Table 2 has the two sets
+    differ (0.819 and 0.83).
 - claim: sw-clock-proxy-gain
   outcome: partially_reproduced
   assumed: true
   notebook: sleep_wake.ipynb
   output: claim:sw-clock-proxy-gain
-  measured: [0.122, 0.132]
+  measured: [0.122, 0.131]
   notes: Adding the clock proxy raises wake correct at sleep correct 0.9 by 0.122 for the random forest
-    (outside 0.126 to 0.154) and 0.132 for the neural net (within); both are positive. The median per-split
-    gain is 0.127 for the random forest (SE of the mean 0.005) and 0.131 for the neural net (SE 0.006). Over
-    the first 20 splits the gains are 0.114 and 0.132. The clock time of day the circadian model needs is not
-    in the dataset; the feature assumes the first PSG epoch at 23:00. Other hours and the cosine variant were
-    prepared but not run in time; over all valid epochs the feature under 22:00, 00:00 and 01:00 correlates
-    0.973, 0.958 and 0.852 with the 23:00 one. A question for the paper's authors is recorded under findings.
+    (outside 0.126 to 0.154) and 0.131 for the neural net (within); both are positive. The median per-split
+    gain is 0.127 for the random forest (SE of the mean 0.005) and 0.133 for the neural net (SE 0.006). Over
+    the first 20 splits the gains are 0.114 and 0.131. The clock time of day the circadian model needs is not
+    in the dataset; the feature assumes the first PSG epoch at 23:00. Over all valid epochs the feature under
+    22:00, 00:00 and 01:00 correlates 0.973, 0.958 and 0.852 with the 23:00 one. clock_variants.ipynb refits
+    the models under each hour on the first 6 of the 50 splits. On those splits the gain is 0.150 (random
+    forest) and 0.174 (neural net) under 23:00, and the paired change from 23:00 is -0.014, +0.010 and -0.009
+    for the random forest and -0.010, -0.005 and -0.016 for the neural net under 22:00, 00:00 and 01:00 (SD
+    over splits 0.010 to 0.043). Added to the 50-split gains, these changes give about 0.132 and 0.126 under
+    00:00, both inside 0.126 to 0.154, which would make the claim reproduced, and about 0.108 to 0.113 for the
+    random forest under 22:00 and 01:00, which keeps it partial. The outcome therefore depends on the assumed
+    hour; it is given under the 23:00 assumption, and the 00:00 figures are estimates from 6 paired splits,
+    not a 50-split run. The cosine variant was not run. A question for the paper's authors is recorded under
+    findings.
   deviations:
   - Assumption. The PSG start is taken as 23:00 local time, because the files give times in seconds from the
     PSG start and the paper says only that lights out was "at the time of habitual bedtime" (Methods,
@@ -127,11 +147,14 @@ outcomes:
   assumed: true
   notebook: sleep_wake.ipynb
   output: claim:sw-auc-nn-best
-  measured: [0.872, 0.852]
-  notes: The neural net with all features has the highest mean AUC of the 16 pairs (0.872; next k-nearest
-    neighbors 0.863), and logistic regression with all features reaches 0.852. The difference is 0.020 (2.3%
+  measured: [0.871, 0.852]
+  notes: The neural net with all features has the highest mean AUC of the 16 pairs (0.871; next k-nearest
+    neighbors 0.863), and logistic regression with all features reaches 0.852. The difference is 0.019 (2.2%
     relative) against the paper's "roughly 3%"; logistic regression motion only exceeds HR only by 0.113
-    (13.5% of the motion AUC) against "approximately 10%".
+    (13.5% of the motion AUC) against "approximately 10%". Under other assumed PSG start hours
+    (clock_variants.ipynb, 6 splits) the neural net with all features has the highest mean AUC under 22:00
+    and 00:00, but under 01:00 its AUC (0.869) is below that of k-nearest neighbors (0.875) by more than the
+    0.005 tie, which would make the claim partial under that hour; the outcome rests on the 23:00 assumption.
   deviations:
   - The clock proxy rests on an assumed PSG start at 23:00 (see sw-clock-proxy-gain).
 - claim: sw-features-matter-more-than-classifier
@@ -139,15 +162,16 @@ outcomes:
   notebook: sleep_wake.ipynb
   output: claim:sw-features-matter-more-than-classifier
   notes: The largest spread of mean AUC across classifiers is 0.053 (HR only); the smallest spread across
-    feature sets is 0.130 (logistic regression). The means are 0.027 and 0.165.
+    feature sets is 0.130 (logistic regression). The means are 0.026 and 0.165.
 - claim: sw-nn-headline
   outcome: reproduced
   assumed: true
   notebook: sleep_wake.ipynb
   output: claim:sw-nn-headline
-  measured: [0.903, 0.618, 0.469]
-  notes: At sleep correct 0.93 the neural net with all features has accuracy 0.903 and wake correct 0.618,
-    kappa 0.469 (reading a); kappa at 0.95 is 0.486 (reading b). All are within tolerance under both readings.
+  measured: [0.903, 0.616, 0.468]
+  notes: At sleep correct 0.93 the neural net with all features has accuracy 0.903 and wake correct 0.616,
+    kappa 0.468 (reading a, against 0.449 +/- 0.045); kappa at 0.95 is 0.484 (reading b, against the
+    Discussion's 0.455 +/- 0.045). All are within tolerance under both readings.
   deviations:
   - The clock proxy rests on an assumed PSG start at 23:00 (see sw-clock-proxy-gain).
 - claim: table6-three-class
@@ -155,13 +179,23 @@ outcomes:
   assumed: true
   notebook: three_class.ipynb
   output: claim:table6-three-class
-  measured: [0.709, 0.634, 0.634, 0.220, 0.266, 0.678, 0.704, 0.657]
+  measured: [0.709, 0.634, 0.633, 0.220, 0.266, 0.678, 0.704, 0.657]
   notes: Six of eight values are within tolerance. The neural net with all features reaches best accuracy
-    0.709 with NREM and REM correct 0.634 each at wake correct 0.6; the other best accuracies are 0.678
+    0.709 with NREM and REM correct 0.634 and 0.633 at wake correct 0.6; the other best accuracies are 0.678
     (logistic regression), 0.704 (k-nearest neighbors) and 0.657 (random forest). The kappas are lower than the
     paper's, 0.220 for the neural net with all features (0.277 +/- 0.028) and 0.266 at most, for the random
-    forest with all features (0.302 +/- 0.03). Over the 20 splits the SD of the neural net's kappa is 0.043.
-    The four extra seeds were not run (each repeat takes about 25 minutes).
+    forest with all features (0.302 +/- 0.03). Over the 20 splits the SD of the neural net's kappa is 0.044.
+    The best accuracies of 0.657 to 0.709 are close to the share of NREM among valid epochs (0.698), so the
+    kappas carry most of the information. In 116 of the 320 fits the wake-threshold search did not reach
+    every target of the code's grid (at least 11 of 20 reached, most often for the random forest and for
+    motion alone); as in the code, those targets are left out. The four extra seeds were not run (each repeat
+    takes about 50 minutes here). Under other assumed PSG start hours (clock_variants.ipynb, first 6 of the
+    20 splits, paired with 23:00) the kappas change most under 22:00, by +0.034 for the neural net and
+    +0.049 for the random forest (SD over splits 0.024 and 0.031). Added to the 20-split values these give
+    about 0.254 and 0.315, both within tolerance, which would make 8 of 8 and the claim reproduced under
+    22:00; under 00:00 and 01:00 the neural net kappa changes by -0.004 and -0.008 and the claim stays
+    partial. The outcome therefore depends on the assumed hour; it is given under the 23:00 assumption, and
+    the 22:00 figures are estimates from 6 paired splits.
   deviations:
   - The clock proxy rests on an assumed PSG start at 23:00 (see sw-clock-proxy-gain).
   - Recent scikit-learn refuses liblinear for three classes; the logistic regression is written out as the
@@ -171,33 +205,54 @@ outcomes:
   outcome: partially_reproduced
   notebook: three_class.ipynb
   output: claim:three-class-hr-improves-nrem-rem
-  measured: [0.117, 0.154]
+  measured: [0.117, 0.147]
   notes: Adding HR to motion raises the balanced NREM/REM accuracy at wake correct 0.6 for every classifier,
-    by 0.117 (k-nearest neighbors) to 0.154 (logistic regression) in points (reading a; two of four inside
-    0.135 to 0.275), 0.265 to 0.375 relative (reading b; one of four) and 0.105 to 0.132 averaged over the
-    grid (reading c; none). Measured values are reading (a), the first the criterion lists.
+    by 0.117 (k-nearest neighbors) to 0.147 (random forest) in points (reading a; three of four inside 0.135
+    to 0.275, k-nearest neighbors below), 0.265 to 0.348 relative (reading b; one of four) and 0.105 to 0.133
+    averaged over the Figure 4 grid, 0 to 1 (reading c; none; 0.102 to 0.132 on the code's grid). Measured
+    values are reading (a), the first the criterion lists. In the revision's run the neural net gain is
+    0.139, against 0.128 in the run the first verifier read; the neural net fits differ slightly between
+    runners (floating point), most for motion alone.
 - claim: three-class-motion-weakest
   outcome: reproduced
   notebook: three_class.ipynb
   output: claim:three-class-motion-weakest
-  notes: (1) Motion-only NREM and REM correct at wake correct 0.6 differ by 0.160 to 0.263, while every set
-    with HR balances them within 0.002. (2) Over the paper's grid (0 to 1) motion alone has a lower mean
+  notes: (1) Motion-only NREM and REM correct at wake correct 0.6 differ by 0.160 to 0.368, while every set
+    with HR balances them within 0.003. (2) Over the paper's grid (0 to 1) motion alone has a lower mean
     NREM/REM accuracy than both motion and HR sets for all four classifiers (reading b), but is below HR alone
     only for logistic regression (reading a, one of four); the code's grid gives the same. The claim holds
     under reading (b).
 - claim: loo-specificity-falls-with-tpr
-  outcome: blocked
-  blocked_by: too_large
-  notes: The leave-one-out notebook (31 neural net fits under the claim's seed and four more, then 124
-    three-class fits for bland-altman-wake-error) did not finish. It ran for 37 minutes inside the entry run,
-    which the 2-hour command limit stopped, and then for 90 minutes on its own without finishing, so no
-    result was obtained. A test on 4 to 5 subjects had trained on 3 or 4 subjects and so underestimated the
-    neural net fits on 30 subjects. The notebook was removed from the entry.
+  outcome: reproduced
+  assumed: true
+  notebook: leave_one_out.ipynb
+  output: claim:loo-specificity-falls-with-tpr
+  measured: [0.889, 0.819, 0.716, 0.660]
+  notes: Leave-one-out over the 31 subjects, neural net with all features trained on the other 30. The median
+    per-subject wake correct falls at each step, 0.889, 0.819, 0.716 and 0.660 at sleep correct 0.8, 0.9,
+    0.93 and 0.95 (means 0.865, 0.766, 0.701, 0.645), and no subject's own wake correct rises from one step to
+    the next. Performance varies widely across subjects; at sleep correct 0.95 wake correct runs from 0.287 to
+    1.0, and per-subject AUC from 0.721 to 0.994. At the fixed wake threshold 0.3 of Figure 6, wake correct
+    runs from 0.115 to 1.0, sleep correct from 0.887 to 0.997, accuracy from 0.878 to 0.987 and kappa from
+    0.138 to 0.820 (medians 0.585, 0.968, 0.920, 0.453); the variants 0.37 and 0.5 give lower median wake
+    correct (0.526, 0.429). Measured values are the four medians. The four extra seeds were not run (each
+    repeat is 31 neural net fits, about 23 minutes here).
+  deviations:
+  - The clock proxy rests on an assumed PSG start at 23:00 (see sw-clock-proxy-gain).
+  - The random state of each held-out subject's neural net comes from the claim's second generator; the
+    code leaves it unset.
+  - An epoch is wake when its wake probability exceeds the fixed threshold (Figure 6 legend, "an epoch was
+    counted as wake if its probability exceeded 0.3"), computed as sleep when the sleep probability is at
+    least 1 minus the threshold.
 - claim: bland-altman-wake-error
   outcome: blocked
   blocked_by: too_large
-  notes: Part of the same leave-one-out notebook as loo-specificity-falls-with-tpr, which did not finish in
-    the time of the run (37 minutes, then 90 minutes); no result was obtained.
+  notes: The claim needs a leave-one-out three-class neural net for each of the four feature sets, 124 fits.
+    leave_one_out.ipynb times one of them at 106 s alone, which puts the 124 at about 55 minutes on four
+    processes, and more with four at a time (the 31 sleep/wake leave-one-out fits took 176 process-seconds
+    each, 22.7 minutes in all). With loading that is at or over the 60-minute notebook limit, and it did not
+    fit in the time left for this revision after the other notebooks. It is testable from the dataset; the
+    data are all there.
 - claim: mesa-cohort
   outcome: blocked
   blocked_by: other
@@ -224,7 +279,8 @@ findings:
     commit 375f50e says to take them from PhysioNet; version 1.0.0 holds only motion, heart_rate, steps and
     labels). The model needs the time of day to turn steps into light, so the paper's main feature set
     cannot be rebuilt without assuming when each PSG started; the feature under 01:00 correlates 0.852 with
-    the one under 23:00.
+    the one under 23:00, and refitting under 22:00, 00:00 or 01:00 moves results near their thresholds
+    (clock_variants.ipynb).
   notebook: data_check.ipynb
   output: finding-no-clock-time
 - kind: metadata_error
@@ -278,4 +334,170 @@ findings:
   about: paper
   statement: Question for the paper's authors. At what local clock time did each PSG start, or can the circadian
     model predictions (data/circadian_predictions/<id>_clock_proxy.txt) be deposited? The clock proxy depends
-    on the time of day through steps2light.m, and this attempt assumed 23:00 for every subject.
+    on the time of day through steps2light.m, and this attempt assumed 23:00 for every subject. The outcomes
+    of sw-clock-proxy-gain, table6-three-class and sw-auc-nn-best could change with the hour.
+verifications:
+- date: '2026-12-01'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebooks)
+  reviewed: The three executed notebooks of the first run (data_check, sleep_wake, three_class) with the
+    conclusion cells and the summaries removed, the helper module and the claims file, with the paper's full
+    text. The verifier had no attempt record, checked the PhysioNet file list for the blocked claims, and
+    tested the helper's measures and the activity-count epoch flooring on synthetic inputs. Its report is
+    transcripts/walch-2019/verifier-1-report.md.
+  results:
+  - claim: cohort-demographics
+    agrees: true
+    outcome: reproduced
+    reason: 31 subjects have motion, heart rate and labels. The dataset has no sex or age, so by the criterion
+      the claim is judged on the count alone.
+    response: No change.
+  - claim: table1-psg-summary
+    agrees: true
+    outcome: partially_reproduced
+    reason: Under reading (a), 5 of 7 means are within tolerance. SOL is 12.98 against 14.97 +/- 1.5 and REM
+      is 94.9 against 107.15 +/- 10.72. Reading (b) gets 1 of 7. (Problem 7) 7 of 31 label files cover less
+      than 7 h, which drives the low TST and REM; reading (a) drops unscored epochs, which shortens SOL, and
+      counting them as wake gives SOL 19.16. The criterion was followed.
+    response: No change; the short records are finding 6 and the SOL reading with unscored epochs as wake is
+      in the notes.
+  - claim: sw-all-features-best
+    agrees: true
+    outcome: reproduced
+    reason: The all-features set has the highest mean AUC for 4 of 4 classifiers, by margins of 0.017 to
+      0.040. The same holds with 20 splits.
+    response: clock_variants.ipynb now refits the models under 22:00, 00:00 and 01:00; the all-features AUC
+      changes by at most 0.009, less than the smallest margin. Added to the notes. Outcome unchanged.
+  - claim: table2-5-sw-performance
+    agrees: true
+    outcome: reproduced
+    reason: 31 of 32 values are within tolerance with 50 splits, and also with 20. The one miss is logistic
+      regression, all features, wake correct at 0.9, 0.638 against 0.556. (Problem 1) Whether another PSG
+      start hour changes the all-features values could not be checked.
+    response: clock_variants.ipynb gives the all-features values under each hour on 6 paired splits; the
+      logistic regression value is lower under every other hour (by 0.024 to 0.052) and the AUC moves by at
+      most 0.009, so the count stays at 31 or more of 32. Added to the notes. Outcome unchanged.
+  - claim: sw-hr-lowest-motion-range
+    agrees: true
+    outcome: reproduced
+    reason: HR-only wake correct at 0.9 runs 0.254 to 0.323 and motion-only 0.481 to 0.549, both inside the
+      widened ranges. HR only is lowest in AUC and in wake correct for every classifier.
+    response: No change.
+  - claim: sw-hr-adds-little
+    agrees: true
+    outcome: not_reproduced
+    reason: The kNN gain at 0.95 is 0.061, just above 0.06. The kNN change in wake correct at 0.9 is 0.052,
+      above the 0.05 bound, so the partial rule fails too. Both misses are within about one standard error
+      (0.005 to 0.007), so they are fragile. (Problem 5) Logistic regression gives identical results for
+      motion and for motion+HR; an L1 penalty at C=0.001 likely zeroes the small-scale HR feature, the paper's
+      Table 2 shows the two sets differing, and the 80 L2 fits are not explained.
+    response: data_check.ipynb now refits the motion and motion HR logistic regressions on the same 50 splits
+      and prints the chosen penalty and coefficients; all 50 motion HR fits chose C 0.001 with l1 and have an
+      HR coefficient of exactly 0, so the 80 l2 fits are in the HR-only and all-features sets. The notes say
+      so and that the misses are fragile. Outcome unchanged.
+  - claim: sw-clock-proxy-gain
+    agrees: true
+    outcome: partially_reproduced
+    reason: Random forest gains 0.122, outside 0.126 to 0.154. Neural net gains 0.132, inside. Both are
+      positive. The result depends on the assumed 23:00 PSG start (problem 1); features for 22:00, 00:00 and
+      01:00 were built but no models were trained on them, and the random forest gain misses tolerance by
+      0.004. The cosine variant was not run either.
+    response: clock_variants.ipynb trains the models under 22:00, 00:00 and 01:00 on the first 6 splits,
+      paired with 23:00. The paired changes put both gains inside tolerance under 00:00 (about 0.132 and
+      0.127), which would make the claim reproduced, and keep it partial under 22:00 and 01:00. The outcome
+      is kept under the 23:00 assumption and marked assumed, with the dependence on the hour in the notes and
+      in finding 8. The cosine variant, a variant only in the claims file, was not run.
+  - claim: sw-auc-nn-best
+    agrees: true
+    outcome: reproduced
+    reason: Neural net with all features has AUC 0.872, the highest of the 16 pairs. Logistic regression with
+      all features is 0.852. Both are within tolerance.
+    response: The notes now add that under 01:00, on 6 splits, k-nearest neighbors has a higher AUC than the
+      neural net by more than the 0.005 tie, so the outcome rests on the 23:00 assumption. Outcome unchanged.
+  - claim: sw-features-matter-more-than-classifier
+    agrees: true
+    outcome: reproduced
+    reason: The largest spread across classifiers is 0.053, below the smallest spread across feature sets,
+      0.130.
+    response: No change.
+  - claim: sw-nn-headline
+    agrees: true
+    outcome: reproduced
+    reason: At sleep correct 0.93, accuracy 0.903, wake correct 0.618, kappa 0.469. Kappa at 0.95 is 0.486. All
+      are within tolerance under either kappa reading. (Problem 3) The notebook compares reading (b), at 0.95,
+      with 0.449; the criterion says reading (b) is the Discussion's 0.455. The measured 0.486 is within
+      tolerance either way.
+    response: sleep_wake.ipynb now compares reading (b) with 0.455; the notes give both comparisons. The
+      revision's run gives kappa 0.468 at 0.93 and 0.484 at 0.95, both within tolerance. Outcome unchanged.
+  - claim: table6-three-class
+    agrees: true
+    outcome: partially_reproduced
+    reason: 6 of 8 values are within tolerance; reproduced needs 7. The two misses are the neural net kappa,
+      0.220 against 0.277 +/- 0.028, and the highest kappa, 0.266 against 0.302 +/- 0.03. The best accuracies
+      of 0.657 to 0.709 are at or below what labelling every epoch NREM would score (0.698), so the kappas
+      carry the information. One more value within tolerance would make it reproduced, and the result depends
+      on the assumed 23:00 start (problem 1). (Problem 6) three_class_search silently drops a target the wake
+      search cannot reach, and the notebook never shows how many targets converged per split.
+    response: clock_variants.ipynb shows that under 22:00 the neural net and random forest kappas rise by
+      0.034 and 0.049 on 6 paired splits, which would bring both within tolerance and the claim to
+      reproduced; under 00:00 and 01:00 it stays partial. The outcome is kept under the 23:00 assumption and
+      marked assumed, with the dependence in the notes. three_class.ipynb now prints the targets reached per
+      fit (116 of 320 fits miss at least one target, the fewest reached being 11 of 20). The NREM share is in
+      the notes. Outcome unchanged.
+  - claim: three-class-hr-improves-nrem-rem
+    agrees: true
+    outcome: partially_reproduced
+    reason: Under reading (a) the gains are 0.146, 0.117, 0.147 and 0.128, all positive, 2 in the range 0.135
+      to 0.275. Readings (b) and (c) do not give all four in range either. (Problem 4) Reading (c) was
+      computed on the code's grid only, where the criterion says the Figure 4 grid; on the paper grid the
+      gains are 0.105 to 0.133, so still not all in range.
+    response: Reading (c) is now computed on the Figure 4 grid (0.105 to 0.133), with the code's grid as a
+      variant. The record's numbers, which were stale (0.154 and 0.375), are corrected. In the revision's run
+      the neural net gain is 0.139, so three of four lie in range; still partial. Outcome unchanged.
+  - claim: three-class-motion-weakest
+    agrees: true
+    outcome: reproduced
+    reason: Condition (1) holds; motion-only NREM and REM differ by 0.16 to 0.31, and every set with heart rate
+      by at most 0.002. Condition (2) holds under reading (b) for 4 of 4 classifiers on both grids.
+    response: Numbers updated from the revision's run (0.160 to 0.368, at most 0.003). Outcome unchanged.
+  - claim: loo-specificity-falls-with-tpr
+    agrees: false
+    outcome: blocked
+    reason: The notebook gives "too large" as the reason. The archive holds every file the test needs. The
+      run is 31 neural-net fits, against 1,120 fits the notebooks already ran. The claim is testable
+      (problem 2).
+    response: Tested in the new leave_one_out.ipynb (31 fits, 22.7 minutes). The median per-subject wake
+      correct falls at each step (0.889, 0.819, 0.716, 0.660). Outcome changed from blocked to reproduced,
+      resting on the 23:00 assumption.
+  - claim: bland-altman-wake-error
+    agrees: false
+    outcome: blocked
+    reason: Same as above. The run is 4 x 31 three-class neural-net fits, and the archive holds all the data.
+      The claim is testable.
+    response: leave_one_out.ipynb now times one leave-one-out three-class fit (106 s alone) and estimates the
+      124 at about 55 minutes on four processes, more with four at a time, at or over the notebook limit with
+      loading, and beyond the time left in this revision after the other notebooks. Kept blocked as
+      too_large with the estimate in the notes; the notes say it is testable from the dataset.
+  - claim: mesa-cohort
+    agrees: true
+    outcome: blocked
+    reason: The archive holds only LICENSE.txt plus motion, heart_rate, steps and labels for 31 subjects. MESA
+      data are at NSRR. The verifier gives the reason as data_missing.
+    response: blocked_by is kept as other. The claim is data elsewhere, and the protocol never uses
+      data_missing for such a claim; the MESA data are released only on an approved access request.
+  - claim: mesa-sleep-wake
+    agrees: true
+    outcome: blocked
+    reason: Testing needs MESA data. No part can be tested from sleep-accel. The verifier gives the reason as
+      data_missing.
+    response: As for mesa-cohort.
+  - claim: mesa-clock-proxy-gain
+    agrees: true
+    outcome: blocked
+    reason: As above.
+    response: As for mesa-cohort.
+  - claim: mesa-three-class
+    agrees: true
+    outcome: blocked
+    reason: Every value and comparison needs MESA results.
+    response: As for mesa-cohort.

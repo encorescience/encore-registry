@@ -442,7 +442,8 @@ def class_weights(y):
 
 def train(name, X, y, scoring, seed, task="sw"):
     """classifier_service.train_classifier: 3-fold grid search on the training set (ROC AUC for
-    sleep/wake, log loss for three classes), then a fit on the whole training set."""
+    sleep/wake, log loss for three classes), then a fit on the whole training set. The grid search's
+    own refit, which the code discards, is skipped; the model is the same."""
     import warnings
     from sklearn.model_selection import GridSearchCV
     clf, grid, weighted = make_classifier(name, seed, task)
@@ -450,7 +451,7 @@ def train(name, X, y, scoring, seed, task="sw"):
         clf.set_params(class_weight=class_weights(y))
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        gs = GridSearchCV(clf, grid, scoring=scoring, cv=3)
+        gs = GridSearchCV(clf, grid, scoring=scoring, cv=3, refit=False)  # the code's refit was discarded
         gs.fit(X, y)
         clf.set_params(**gs.best_params_)
         clf.fit(X, y)
@@ -500,6 +501,16 @@ TPRS = [0.8, 0.9, 0.93, 0.95]
 
 # ---------------------------------------------------------------- three-class performance
 
+def kappa(a, b):
+    """Cohen's kappa of two label vectors, as sklearn.metrics.cohen_kappa_score (unweighted), in numpy."""
+    a, b = np.asarray(a), np.asarray(b)
+    labels = np.union1d(a, b)
+    pa = np.array([np.mean(a == c) for c in labels])
+    pb = np.array([np.mean(b == c) for c in labels])
+    pe = np.sum(pa * pb)
+    return (np.mean(a == b) - pe) / (1 - pe)
+
+
 def three_class_search(y, prob, goals=None):
     """curve_performance_builder.build_three_class_roc_with_binary_search at 7f2b521, for one split.
 
@@ -507,9 +518,9 @@ def three_class_search(y, prob, goals=None):
     the wake threshold, then up to 15 steps of a binary search on the REM threshold to balance NREM
     and REM accuracy (tolerance 0.01). Returns the grid, the per-target NREM, REM and sleep accuracies
     (with a leading 0 point as in the code), best accuracy and its kappa, and NREM and REM correct
-    interpolated at 0.4 wake scored as sleep (wake correct 0.6).
+    interpolated at 0.4 wake scored as sleep (wake correct 0.6). As in the code, a target the wake
+    search does not reach within 50 steps is left out; `n_converged` counts those reached.
     """
-    from sklearn.metrics import cohen_kappa_score
     goals = np.arange(20) / 20.0 if goals is None else goals
     tw, tn, tr = np.where(y == 0)[0], np.where(y == 1)[0], np.where(y == 2)[0]
     ws, sa, na, ra, accs, kaps = [], [], [], [], [], []
@@ -541,7 +552,7 @@ def three_class_search(y, prob, goals=None):
                 c += 1
                 pred[psi] = np.where(prob[psi, 2] > rthr, 2, 1)
                 acc = np.mean(pred == y)
-                kap = cohen_kappa_score(pred, y)
+                kap = kappa(pred, y)
                 if acc > best:
                     best, kbest = acc, kap
                 cn = np.sum(pred[tn] == 1)
@@ -561,7 +572,8 @@ def three_class_search(y, prob, goals=None):
     i = int(np.argmax(accs))
     return dict(goals=goals, nrem_curve=np.interp(goals, ws, na), rem_curve=np.interp(goals, ws, ra),
                 sleep_curve=np.interp(goals, ws, sa), accuracy=accs[i], kappa=kaps[i],
-                nrem_correct=np.interp(0.4, ws, na), rem_correct=np.interp(0.4, ws, ra))
+                nrem_correct=np.interp(0.4, ws, na), rem_correct=np.interp(0.4, ws, ra),
+                n_targets=len(goals), n_converged=len(accs))
 
 
 # ---------------------------------------------------------------- one split
@@ -579,6 +591,8 @@ def run_split(subjects, train_ids, test_ids, name, fset, task, seed):
     Xtr, ytr = stack(subjects, train_ids, FEATURE_SETS[fset], labeler)
     Xte, yte = stack(subjects, test_ids, FEATURE_SETS[fset], labeler)
     clf, params = train(name, Xtr, ytr, scoring, seed, task)
+    if hasattr(clf, "coef_"):  # logistic regression: the fitted coefficients, in the order of the features
+        params = {**params, "coef": [float(v) for v in clf.coef_.ravel()]}
     return yte, clf.predict_proba(Xte), params
 
 
