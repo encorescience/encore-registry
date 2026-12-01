@@ -186,10 +186,10 @@ outcomes:
   - -0.002
   - 0.0
   notes: Segmented has the smallest median SD and Arms in all 16 cases, under all 72 combinations
-    of method readings and variants, both round readings and all five seeds. All ten expected
-    values are within tolerance (measured, reading first, segmented reading a). The bias part of
+    of method readings and variants (bins of Tref and of Tskin among them), both round readings
+    and all five seeds. All ten expected values are within tolerance (measured, reading first, segmented reading a). The bias part of
     the statement is not judged, as the criterion says; segmented biases are 0.000 to 0.007 C in
-    absolute value.
+    absolute value. The answer of 2026-12-01 (questions/wang-2021.yaml) made bins of Tref, a variant before, a binning reading beside bins of Tskin; it changed nothing here (reproduced before and after).
   deviations:
   - Every test set claim uses one set of 100 random 60/40 splits per IRT, drawn from this claim's
     seed (zlib.crc32 of "wang-2021/table5-6-segmented-full-range"), not a generator of its own,
@@ -200,6 +200,7 @@ outcomes:
     random split); a single split is shown as a variant.
 - claim: table5-6-diagnostic-zone
   outcome: partially_reproduced
+  assumed: true
   notebook: reproduce_wang_2021.ipynb
   output: claim:table5-6-diagnostic-zone
   measured:
@@ -209,34 +210,46 @@ outcomes:
   - -0.024
   - 0.294
   - 0.278
-  notes: Three of four cases meet the rule under every reading of the claims file and both round
-    readings. IRT-1 TCEmax and Tmax have the smallest absolute zone bias with binning (0.061,
-    0.064 C, bins of 0.1 C) or constant offset (-0.070, -0.073 C, other widths), IRT-2 Tmax with
-    constant offset (-0.024 C, SD 0.367 C). For IRT-2 TCEmax it is constant offset (-0.030 C) with
-    SD 0.412 and Arms 0.413 C, above 0.4. All six expected values are within tolerance. Over the
-    five seeds three or four cases are met by the first combination; the outcome is partially
-    reproduced under all five. With variants (bins of Tref, 1/density squared, Deming ratio from
-    the reference SD) two or three cases are met.
+  notes: Reading first, bins of Tref 0.1 C wide. Three of four cases meet the rule. The smallest
+    absolute zone bias is constant offset for IRT-1 TCEmax (-0.070 C) and IRT-2 Tmax (-0.024 C)
+    and binning for IRT-1 Tmax (-0.058 C, SD 0.381 C); for IRT-2 TCEmax it is constant offset
+    (-0.030 C) with SD 0.412 and Arms 0.413 C, above 0.4. Bins of Tref 0.2 C wide and every width
+    of bins of Tskin also give three of four; bins of Tref 0.5 C wide give two (for IRT-1 Tmax
+    binning, -0.071 C, edges out offset, -0.073 C, with SD 0.408 C), and under reading r1 bins of
+    Tref give two at every width. All six expected values are within tolerance. Under the adopted
+    reading three cases are met under all five seeds. The answer of 2026-12-01 (questions/wang-2021.yaml) made bins of Tref, a variant before, a binning reading beside bins of Tskin. Before it the outcome was the same
+    (partially reproduced, three of four under every reading of bins of Tskin), with no assumption;
+    it now rests on the binning variable and width as well as the round reading.
+  deviations:
+  - The outcome rests on assumptions. The round reading, as in table3-correlation-groups. The
+    binning variable, bins of Tref, as Section 2.5 paragraph 3 introduces binning with "Since the
+    distribution of T r e f values is not uniform across the temperature range" and the paper's
+    own binning results match bins of Tref (fig6-scatter-trend). The bin width, 0.1 C, the smallest
+    width of the claims file, for the "small intervals" of Section 2.5 paragraph 3; the paper
+    gives no width.
 - claim: sec32-repeatability
   outcome: reproduced
   assumed: true
   notebook: reproduce_wang_2021.ipynb
   output: claim:sec32-repeatability
   measured:
-  - 0.126
-  - 0.071
+  - 0.133
+  - 0.068
   - 0.219
-  notes: Over the 24 entries, the mean of the median repeatabilities is 0.125 to 0.127 C, at the
-    lower edge of the tolerance (0.126 to 0.154 C), with extremes 0.067 to 0.072 and 0.219 to
-    0.220 C. All three are within tolerance under segmented reading (b) over the test set
-    (measured) and over all subjects, and under (a) over all subjects; under (a) over the test
-    set and (c) the mean is just below 0.126 C (0.1255 C for (a), test set). Over the five seeds
-    the (a) test set mean is 0.1248 to 0.1269 C. Raw Tskin repeatability, before calibration, is
-    0.11 to 0.22 C. Repeatability uses 987 IRT-1 and 749 IRT-2 subjects with rounds 1 to 3.
+  notes: With bins of Tref, over the 24 entries the mean of the median repeatabilities is 0.132 to
+    0.136 C, with extremes 0.067 to 0.072 and 0.219 to 0.221 C, all within tolerance under every
+    segmented reading and width, over the test set and over all subjects, and under both round
+    readings; over the five seeds the mean is 0.132 to 0.135 C (measured, bins of Tref 0.1 C,
+    segmented reading a, test set). With bins of Tskin the mean is 0.124 to 0.127 C, at the lower
+    edge of the tolerance (0.126 to 0.154 C), and all three match only under some segmented
+    readings and scopes. Raw Tskin repeatability, before calibration, is 0.11 to 0.22 C.
+    Repeatability uses 987 IRT-1 and 749 IRT-2 subjects with rounds 1 to 3. The answer of 2026-12-01 (questions/wang-2021.yaml) made bins of Tref, a variant before, a binning reading beside bins of Tskin. Before it the
+    outcome was the same (reproduced), resting on segmented reading (b); with bins of Tref it holds
+    under every segmented reading, and rests on the binning variable instead.
   deviations:
-  - The outcome rests on the segmented reading (assumption); (b), breakpoints at the training
-    terciles, is the reading under which all three values match over the test set, the paper's
-    analysis set. The paper gives no number of segments or way of placing breakpoints.
+  - The outcome rests on the binning variable (assumption), bins of Tref, as in
+    table5-6-diagnostic-zone. With bins of Tskin it rests on the segmented reading, (b) being the
+    one under which all three values match over the test set.
 - claim: table7-best-diagnostic-methods
   outcome: partially_reproduced
   notebook: reproduce_wang_2021.ipynb
@@ -248,16 +261,20 @@ outcomes:
   - 0.921
   - 0.844
   - 0.182
-  - 0.141
+  - 0.156
   - 0.158
   - 0.154
   notes: In all four cases the smallest dSeSp is from binning, constant offset or weighted linear
-    calibration, under every reading and both round readings (66 of 72 combinations with
-    variants). The six IRT-1 weighted values are within tolerance. The three IRT-2 values are
-    lower than Table 7 and outside tolerance (binning TCEmax 0.141 against 0.17; Tmax offset 0.158
-    and weighted 0.154 against 0.20). The test sets hold 43 (IRT-1) and 44 (IRT-2) febrile subjects
-    in the median split. The claim's reproduced condition needs the values too, so the outcome is
-    partial; the same under all five seeds.
+    calibration, under every reading of the claims file and both round readings (66 of 72
+    combinations with variants); with bins of Tref 0.1 C it is binning for IRT-1 TCEmax and Tmax
+    (0.154), offset for IRT-2 TCEmax (0.148) and weighted for IRT-2 Tmax (0.154). The six IRT-1
+    weighted values are within tolerance, and so is IRT-2 TCEmax binning with bins of Tref (0.156
+    against 0.17; 0.141 with bins of Tskin, outside). IRT-2 Tmax offset (0.158) and weighted
+    (0.154) are lower than Table 7's 0.20 and outside tolerance, so 7 of 9 values match (6 of 9
+    with bins of Tskin, 6 or 7 over the five seeds). The test sets hold 43 (IRT-1) and 44 (IRT-2)
+    febrile subjects in the median split. The claim's reproduced condition needs the values too,
+    so the outcome is partial under both binning variables and all five seeds. The answer of 2026-12-01 (questions/wang-2021.yaml) made bins of Tref, a variant before, a binning reading beside bins of Tskin. It moved
+    one expected value into tolerance; the outcome is unchanged (partially reproduced).
 - claim: table7-segmented-worst
   outcome: partially_reproduced
   assumed: true
@@ -278,22 +295,28 @@ outcomes:
     Under reading r1 with segmented reading (b) only one case is met. Under the other four seeds
     (reading first) two give partially reproduced under every segmented reading and three give
     fewer than three cases under one of them.
+    The answer of 2026-12-01 (questions/wang-2021.yaml) made bins of Tref, a variant before, a binning reading beside bins of Tskin; segmented is worst in the same cases under both, and the outcome is unchanged
+    (partially reproduced). With bins of Tref the best method of IRT-1 TCEmax and Tmax is binning
+    (zone bias -0.070 and -0.058 C).
   deviations:
   - The outcome rests on the round reading (assumption), as in table3-correlation-groups.
 - claim: sec34-zone-metrics-predict-diagnosis
   outcome: not_reproduced
   notebook: reproduce_wang_2021.ipynb
   output: claim:sec34-zone-metrics-predict-diagnosis
-  measured: 0.905
-  notes: Over the 48 cases, Spearman correlation of dSeSp with absolute zone bias is 0.88 to 0.92
-    (p below 1e-15; measured is reading first, binning 0.1 C, segmented a), with full range bias
-    0.16 to 0.32, with zone SD 0.40 to 0.43 and full range SD 0.56 to 0.60, with zone Arms 0.64
-    to 0.69 and full range Arms 0.49 to 0.54. The full range SD correlates more strongly than the
-    zone SD, so the rule fails under every reading, both round readings and all five seeds. The
-    paper's own table values fail it the same way (zone SD 0.05, full range SD 0.22) while the
-    zone bias correlation is 0.77 (p = 1.1e-10). The literal reading (method with the smallest
-    zone bias has the smallest dSeSp) holds in 5 to 7 of 8 cases (reading first), 3 of 8 on the
-    paper's tables.
+  measured: 0.773
+  notes: Over the 48 cases, reading first, Spearman correlation of dSeSp with absolute zone bias
+    is 0.75 to 0.78 with bins of Tref and 0.88 to 0.92 with bins of Tskin (p below 1e-9; measured
+    is bins of Tref 0.1 C, segmented a), with full range bias 0.08 to 0.32. The full range SD
+    correlates more strongly than the zone SD under both (0.40 to 0.48 against 0.14 to 0.19 with
+    bins of Tref, 0.56 to 0.60 against 0.40 to 0.43 with bins of Tskin), so the rule fails under
+    every reading, both round readings and all five seeds (zone bias correlation 0.76 to 0.79 with
+    bins of Tref over the seeds). The paper's own table values fail it the same way (zone SD 0.05,
+    full range SD 0.22) while the zone bias correlation is 0.77 (p = 1.1e-10). The literal reading
+    (method with the smallest zone bias has the smallest dSeSp) holds in 2 or 3 of 8 cases with
+    bins of Tref and 5 to 7 with bins of Tskin (reading first), 3 of 8 on the paper's tables.
+    The answer of 2026-12-01 (questions/wang-2021.yaml) made bins of Tref, a variant before, a binning reading beside bins of Tskin. The outcome is unchanged (not reproduced); the measured value moved from 0.905 (bins
+    of Tskin, the first reading before) to 0.773.
 - claim: fig8-optimal-cutoff
   outcome: reproduced
   notebook: reproduce_wang_2021.ipynb
@@ -304,30 +327,45 @@ outcomes:
   notes: IRT-1 Tmax, reading first. Optimal and predicted cutoffs differ by 0.048 C for offset
     and 0.062 C for weighted, and 0.213, 0.143 and 0.201 C for segmented readings (a), (b), (c),
     all within the 0.08 to 0.24 C tolerance of 0.16. The average is 0.084 to 0.108 C over the
-    three Figure 8 curves and 0.065 to 0.078 C over 24 cases. Reproduced under every reading and
+    three Figure 8 curves and 0.064 to 0.078 C over 24 cases (bins of Tref or of Tskin). Reproduced under every reading and
     seed (average over three curves 0.106 to 0.108 C with segmented a).
+    The answer of 2026-12-01 (questions/wang-2021.yaml) made bins of Tref, a variant before, a binning reading beside bins of Tskin; the outcome is unchanged
+    (reproduced).
 - claim: sec41-inverse-regression
   outcome: reproduced
   notebook: reproduce_wang_2021.ipynb
   output: claim:sec41-inverse-regression
-  measured: 0
-  notes: The inverse fit improves both dSeSp and zone Arms in 0 of 16 cases under every binning
-    and segmented reading, both round readings and all five seeds, and in 0 of 16 for TFC and
-    TFCmax. 8 of 5200 inverse fits per reading were not increasing and are left out.
+  measured: 4
+  notes: The inverse fit improves both dSeSp and zone Arms in at most 4 of 16 cases under every
+    binning and segmented reading and both round readings, so the criterion's threshold of 4 holds
+    under all of them. With bins of Tskin it improves none. With bins of Tref every improvement is
+    a binning case, 4 of 16 with bins 0.1 C wide (all four binning cases; measured), 3 with 0.2 C
+    and 1 with 0.5 C (4, 4 and 2 under reading r1), and 4 under all five seeds with 0.1 C bins.
+    None of the 16 TFC and TFCmax cases improves. 8 of 5200 inverse fits per reading were not
+    increasing and are left out. The answer of 2026-12-01 (questions/wang-2021.yaml) made bins of Tref, a variant before, a binning reading beside bins of Tskin. The outcome is unchanged (reproduced), but with bins of
+    Tref 0.1 C wide it sits at the threshold (4 of 16, against 0 of 16 before).
   deviations:
   - The inverted function is evaluated by interpolation on a grid of Tref from 30 to 42 C, with
     linear extrapolation outside it (a standard choice).
 - claim: fig6-scatter-trend
-  outcome: not_reproduced
+  outcome: reproduced
+  assumed: true
   notebook: reproduce_wang_2021.ipynb
   output: claim:fig6-scatter-trend
-  notes: IRT-1 Tmax, reading first. Segmented has the largest R squared (0.703 to 0.707 against
-    0.630 for the linear methods) and the smallest SD (0.274 to 0.276 C). The most dispersed is
-    constant offset (SD 0.337 C; binning 0.316 to 0.318, weighted 0.317), and the trend line
-    closest to identity is constant offset by both readings (slope 0.835, mean distance 0.198 C;
-    binning slope 0.70 to 0.72, distance 0.29 to 0.33 C). The same under every reading, both round
-    readings and all five seeds. With bins of Tref (the claims file's variant) every part holds
-    (binning SD 0.38 to 0.40 C, slope 0.99 to 1.04). This is asked of a reader.
+  notes: IRT-1 Tmax, reading first. With bins of Tref every part holds under all three widths and
+    all segmented readings. Segmented has the largest R squared (0.703 to 0.707 against 0.630 for
+    the linear methods) and the smallest SD (0.274 to 0.276 C); binning has the largest SD (0.382
+    to 0.403 C, against 0.337 for offset and 0.317 for weighted) and the trend line closest to
+    identity by both readings (slope 0.985 to 1.035, mean distance 0.070 to 0.078 C). The same
+    under reading r1 and all five seeds. With bins of Tskin it fails under every reading. The most
+    dispersed is constant offset (binning SD 0.316 to 0.318 C), and the trend line closest to
+    identity is constant offset by both readings (slope 0.835, mean distance 0.198 C; binning
+    slope 0.699 to 0.720). The answer of 2026-12-01 (questions/wang-2021.yaml) made bins of Tref, a variant before, a binning reading beside bins of Tskin, and required all parts to hold under the same binning
+    reading. Before it the outcome was not reproduced (bins of Tskin, with bins of Tref shown as a
+    variant); it is now reproduced, resting on bins of Tref.
+  deviations:
+  - The outcome rests on the binning variable (assumption), bins of Tref, as in
+    table5-6-diagnostic-zone; bins of Tskin give not reproduced.
 - claim: fig7-proportional-bias
   outcome: reproduced
   notebook: reproduce_wang_2021.ipynb
@@ -337,31 +375,47 @@ outcomes:
     segmented readings (median over splits, median p 4e-11), negative with p < 0.05 in 97% to 98%
     of splits; -0.18 to -0.19 under reading r1 and all five seeds.
 - claim: fig9-difference-vs-reference
-  outcome: reproduced
-  measured: 4
+  outcome: partially_reproduced
+  assumed: true
+  measured: 3
   notebook: reproduce_wang_2021.ipynb
   output: claim:fig9-difference-vs-reference
-  notes: Median r of Toral - Tref with Tref is -0.25 (offset), -0.47 (weighted), -0.44 to -0.48
-    (binning) and -0.55 (segmented), each with p below 1e-6, under every reading, both round
-    readings and all five seeds. With bins of Tref (variant) the binning r is -0.02 to 0.04.
+  notes: IRT-1 Tmax. With bins of Tref, median r of Toral - Tref with Tref is -0.25 (offset), -0.47
+    (weighted) and -0.55 (segmented), each with p below 1e-6, but -0.021 to 0.043 for binning (p
+    0.23 to 0.33; -0.039 to 0.044 under reading r1), so three of four methods meet the rule under
+    every width, both round readings and all five seeds. With bins of Tskin all four do (binning r
+    -0.44 to -0.48). The answer of 2026-12-01 (questions/wang-2021.yaml) made bins of Tref, a variant before, a binning reading beside bins of Tskin. Before it the outcome was reproduced (bins of Tskin); it is now
+    partially reproduced, resting on bins of Tref.
+  deviations:
+  - The outcome rests on the binning variable (assumption), bins of Tref, as in
+    table5-6-diagnostic-zone; bins of Tskin give reproduced.
 - claim: sec351-irt-vs-ncit-accuracy
   outcome: partially_reproduced
+  assumed: true
   notebook: reproduce_wang_2021.ipynb
   output: claim:sec351-irt-vs-ncit-accuracy
   measured:
-  - 0.168
-  - 0.316
+  - -0.034
+  - 0.382
   - 0.155
   - 0.313
   notes: Reading (a) holds for both IRTs under every reading of the claims file, every method's
-    full range absolute bias (at most 0.31 C) and SD (at most 0.38 C) being below the NCIT means
+    full range absolute bias (at most 0.31 C) and SD (at most 0.403 C) being below the NCIT means
     (0.34 and 0.48 C). Reading (b) fails (IRT-1 weighted bias 0.28 C against model C's 0.15 C), as
     it does on the paper's tables. The IRT-2 weighted values match (0.155 ± 0.313 against 0.19 ±
-    0.32 C); the IRT-1 binning values do not (0.168 ± 0.316 C against -0.09 ± 0.41, bins of Tskin
-    of 0.1 C; with bins of Tref -0.03 to -0.06 ± 0.38 to 0.40 C). The worst method is weighted by
-    absolute bias and constant offset by SD for both IRTs, where the paper's are binning (IRT-1)
-    and weighted (IRT-2). The NCITs' values are the paper's printed values, an input; how the
-    dataset's IRT values compare with the NCITs depends on them only as numbers to compare with.
+    0.32 C). The IRT-1 binning values with bins of Tref 0.1 C wide are -0.034 ± 0.382 C against
+    -0.09 ± 0.41, the SD within tolerance and the bias 0.006 C outside it (measured), so three of
+    four values match; with bins of Tref 0.2 and 0.5 C all four match (-0.064 ± 0.399 and -0.059 ±
+    0.403 C) and the claim would be reproduced; with bins of Tskin two match (0.168 ± 0.316 C at
+    0.1 C). With bins of Tref the worst method by SD is binning for IRT-1 and by absolute bias
+    weighted for IRT-2, the paper's two worst. The same under reading r1 and partial under all five
+    seeds. The NCITs' values are the paper's printed values, an input; how the dataset's IRT values
+    compare with the NCITs depends on them only as numbers to compare with. The answer of 2026-12-01 (questions/wang-2021.yaml) made bins of Tref, a variant before, a binning reading beside bins of Tskin. The outcome is
+    unchanged (partially reproduced), now resting on the bin width; the IRT-1 binning values moved
+    from 0.168 ± 0.316 C to -0.034 ± 0.382 C, toward the paper's.
+  deviations:
+  - The outcome rests on the binning variable and width (assumption), bins of Tref 0.1 C wide, as
+    in table5-6-diagnostic-zone; wider bins of Tref give reproduced.
 - claim: sec351-irt-vs-ncit-diagnosis
   outcome: reproduced
   notebook: reproduce_wang_2021.ipynb
@@ -373,6 +427,8 @@ outcomes:
     0.186 and 0.185 under r1, 0.171 to 0.182 over the five seeds, all below the best NCIT value
     of 0.34 that the paper prints. These are the values of table7-best-diagnostic-methods, which
     match Table 7. With 1/density squared weights (variant) they are 0.62 to 0.72.
+    The answer of 2026-12-01 (questions/wang-2021.yaml) made bins of Tref, a variant before, a binning reading beside bins of Tskin; these weighted values do not
+    involve binning, and the outcome is unchanged (reproduced).
 - claim: sec352-forehead-vs-canthus-bias
   outcome: partially_reproduced
   notebook: reproduce_wang_2021.ipynb
@@ -388,6 +444,9 @@ outcomes:
     zone biases of the six methods, no pair is significant (p at least 0.99). Three of four
     expected values match; the TFCmax zone bias, 0.309 C, is outside 0.08 to 0.28 C. The same
     under reading r1 and all five seeds (TFC bias 0.27 to 0.28, TFCmax 0.30 to 0.31 C).
+    The answer of 2026-12-01 (questions/wang-2021.yaml) made bins of Tref, a variant before, a binning reading beside bins of Tskin; reading (c), the
+    one that involves binning, finds no pair significant under either, and the outcome is
+    unchanged (partially reproduced).
   deviations:
   - A Tukey test per split is summarised by the share of splits in which the whole rule holds and
     the median adjusted p of each pair; the rule is taken to hold when it holds in more than half
@@ -407,18 +466,22 @@ outcomes:
     four are 0.283 to 0.362 and the claim holds, and under one of the other four seeds (reading
     first) it holds too. Best forehead methods are constant offset (IRT-1 TFC Se/Sp 0.71/0.81,
     TFCmax 0.71/0.87; the paper's 0.67/0.82 and 0.67/0.87).
+    The answer of 2026-12-01 (questions/wang-2021.yaml) made bins of Tref, a variant before, a binning reading beside bins of Tskin; the forehead minima
+    are the same under both (they come from offset), the canthus and face minima are 0.148 to
+    0.154 with bins of Tref, and the outcome is unchanged (partially reproduced).
   deviations:
   - The outcome rests on the round reading (assumption), as in table3-correlation-groups.
 - claim: sec42-performance-requirements
   outcome: not_reproduced
   notebook: reproduce_wang_2021.ipynb
   output: claim:sec42-performance-requirements
-  notes: Reading first. Eleven of the 24 cases meet the four requirements, all with dSeSp at most
-    0.2, so the first part holds; but weighted linear calibration does not meet them for IRT-1
-    (zone bias 0.132 and 0.145 C), so the second part fails, under every reading, scope of
-    repeatability and seed. Under reading r1 IRT-2 Tmax Deming meets the requirements with dSeSp
-    just above 0.2. The cases that meet them are constant offset, Deming and binning for IRT-1,
-    and weighted, binning and (Tmax) Deming for IRT-2.
+  notes: Reading first. Every case that meets the four requirements has dSeSp at most 0.2 (7 of
+    the 24 cases with bins of Tref, 8 to 11 with bins of Tskin), so the first part holds; but
+    weighted linear calibration does not meet them for IRT-1 (zone bias 0.132 and 0.145 C), so the
+    second part fails, under every reading, scope of repeatability and seed. Under reading r1 IRT-2
+    Tmax Deming meets the requirements with dSeSp just above 0.2. With bins of Tref the cases that
+    meet them are constant offset and Deming for IRT-1, and weighted and (Tmax) Deming for IRT-2;
+    with bins of Tskin binning meets them too. The answer of 2026-12-01 (questions/wang-2021.yaml) made bins of Tref, a variant before, a binning reading beside bins of Tskin. The outcome is unchanged (not reproduced).
 findings:
 - kind: other
   about: data
@@ -471,17 +534,20 @@ findings:
   output: finding-age-bins
 - kind: methods_unavailable
   statement: The paper does not say which variable the binning calibration bins, nor the bin
-    width (Section 2.5). Bins of Tskin, the claims file's readings, give a positive full range
-    bias (0.13 to 0.32 C) and an SD like the other linear methods, while Tables 5 and 6 give
-    binning a negative bias (-0.03 to -0.13 C) and the largest SD, and Section 3.3.1 the trend
-    line closest to identity; bins of Tref give -0.03 to -0.10 C, the largest SD and a slope near
-    1. Question for the authors, which variable was binned, and with what width.
+    width (Section 2.5). Bins of Tskin give a positive full range bias (0.13 to 0.32 C) and an SD
+    like the other linear methods, while Tables 5 and 6 give binning a negative bias (-0.03 to
+    -0.13 C) and the largest SD, and Section 3.3.1 the trend line closest to identity; bins of
+    Tref give -0.03 to -0.10 C, the largest SD and a slope near 1. The claims file now runs both,
+    and this attempt adopts bins of Tref, 0.1 C wide where the width matters, as an assumption;
+    fig6-scatter-trend, fig9-difference-vs-reference, table5-6-diagnostic-zone,
+    sec32-repeatability and sec351-irt-vs-ncit-accuracy rest on it. Question for the authors,
+    which variable was binned, and with what width.
 - kind: methods_unavailable
   statement: The paper does not give the number of segments or how the breakpoints of the
     segmented fit were placed, the kernel and bandwidth of the density weights, the Deming error
     ratio, the seed or subject list of the 60/40 split, or which round was used for subjects
-    without round 1 images. sec32-repeatability, table7-segmented-worst and the round reading of
-    four claims rest on such choices. Question for the authors, these settings and the split.
+    without round 1 images. table7-segmented-worst rests on the segmented reading (and
+    sec32-repeatability does with bins of Tskin), and five claims on the round reading. Question for the authors, these settings and the split.
 - kind: paper_inconsistency
   statement: The paper's own tables do not meet some of its statements. Over Tables 5 to 7, A1 and
     A2 the full range SD is more closely related to dSeSp than the SD over 37 to 38.5 C (Spearman

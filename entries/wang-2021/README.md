@@ -18,17 +18,17 @@ Tables 5 to 7, over 100 random training and testing splits.
 | Common point of the offset, ordinary and Deming lines at the density peaks | Partially reproduced |
 | Quadratic fits not monotonic in some cases | Reproduced |
 | Segmented fit best over the full range | Reproduced |
-| Smallest bias over 37 to 38.5 C from offset, weighted or binning | Partially reproduced |
+| Smallest bias over 37 to 38.5 C from offset, weighted or binning | Partially reproduced (assumed) |
 | Repeatability 0.14 C on average, 0.07 to 0.23 C | Reproduced (assumed) |
 | Best Se/Sp from offset, weighted or binning (Table 7) | Partially reproduced |
 | Segmented fit worst for Se/Sp | Partially reproduced (assumed) |
 | Zone metrics relate to dSeSp, full range metrics do not | Not reproduced |
 | Optimal and predicted cutoffs within 0.1 C | Reproduced |
 | Inverse regression does not improve accuracy | Reproduced |
-| Figure 6, segmented best fit, binning closest to identity and most dispersed | Not reproduced |
+| Figure 6, segmented best fit, binning closest to identity and most dispersed | Reproduced (assumed) |
 | Proportional bias of the segmented fit (Figure 7) | Reproduced |
-| Negative correlation of the difference with Tref (Figure 9) | Reproduced |
-| IRT accuracy better than six NCITs (NCIT values as printed in the paper) | Partially reproduced |
+| Negative correlation of the difference with Tref (Figure 9) | Partially reproduced (assumed) |
+| IRT accuracy better than six NCITs (NCIT values as printed in the paper) | Partially reproduced (assumed) |
 | IRT screening better than six NCITs (NCIT values as printed in the paper) | Reproduced |
 | Forehead bias poorer than canthus and face (Tukey HSD) | Partially reproduced |
 | Forehead dSeSp 0.31 to 0.38 | Partially reproduced (assumed) |
@@ -37,10 +37,13 @@ Tables 5 to 7, over 100 random training and testing splits.
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
 
-"Assumed" marks an outcome that rests on a choice the paper leaves open: mostly how subjects
-without round 1 images are handled (17 for IRT-1, 54 for IRT-2; the main reading takes their
-first round with values, which gives the paper's counts). The paper also leaves open the binning
-variable, the segmented breakpoints and the split; the claims file's readings are all run. The
+"Assumed" marks an outcome that rests on a choice the paper leaves open: how subjects without
+round 1 images are handled (17 for IRT-1, 54 for IRT-2; the main reading takes their first round
+with values, which gives the paper's counts), and which variable the binning calibration bins.
+For binning the claims file, as a reader amended it in answer to this attempt's question, has bins
+of Tref and bins of Tskin; where they differ the outcome is that of bins of Tref (0.1 C wide where
+the width matters), which match the paper's own binning results. The paper also leaves open the
+segmented breakpoints and the split; the claims file's readings are all run. The
 attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/wang-2021-01.yaml`](../../attempts/wang-2021-01.yaml).
 

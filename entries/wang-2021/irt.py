@@ -33,9 +33,10 @@ Where the parameters come from:
   Section 4.3) over the within-subject variance of Tskin across rounds 1 to 3 of the training
   set (an assumption: the paper gives no Tskin error, and this is its repeat-image spread);
   weighted least squares with weight 1 / density (Gaussian kernel density of the training
-  Tskin, Scott's bandwidth) and 1 / density^2; binning with equal width bins of Tskin of 0.1,
-  0.2 and 0.5 C (bin means of Tskin and Tref, then least squares on the means), and as variants
-  bins of Tref of the same widths; segmented linear regression, continuous at the breakpoints, with (a) three
+  Tskin, Scott's bandwidth) and 1 / density^2; binning with equal width bins of (a) Tref
+  (`binning_ref_*`) or (b) Tskin (`binning_*`), each 0.1, 0.2 and 0.5 C wide (bin means of Tskin
+  and Tref, then least squares on the means; the two readings of the claims file as amended on
+  2026-12-01, Section 2.5 paragraph 3 not naming the binned variable); segmented linear regression, continuous at the breakpoints, with (a) three
   segments and two breakpoints chosen by least squares, (b) three segments with breakpoints at
   the training Tskin terciles, (c) two segments and one breakpoint by least squares. The
   least squares breakpoints are searched on a grid of training Tskin quantiles from 5% to 95%
