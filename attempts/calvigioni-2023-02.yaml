@@ -157,47 +157,35 @@ outcomes:
   - Spikes inside the files' spike-saturation epochs, with the Methods' 1 s margin, are removed
     (Methods, In vivo electrophysiological data analysis; the code reads the same epochs).
 - claim: fig4e-opto-modulation-genotypes
-  outcome: reproduced
+  outcome: partially_reproduced
   notebook: reproduce_calvigioni_2023.ipynb
   output: claim:fig4e-opto-modulation-genotypes
   assumed: true
   seed_sensitive: true
-  notes: Of the GLM-fitted units, 45.5% (357 of 784) in Vglut2 and 26.9% (101 of 375) in Esr1 are
-    tuned to the light regressor against 9.7% (53 of 547) in Ctl (Fisher p 1.5e-48 and 7.1e-12);
-    Npy has 12.9% (63 of 489, p = 0.063). The fractions tuned to sound 1 are 29% to 48% and to the
-    air puff 32% to 45% in every group, against a chance rate of 0.11% (binomial p below 1e-200).
-    With every light train of the session in the regressor the verdict is the same (Npy 9.0%,
-    p = 1.0). In the PSTH reading, the block-2 rate over 0.7 to 1.2 s rises above baseline in Vglut2
-    and Esr1 (mean z 1.30 and 1.20, Wilcoxon p below 1e-24), not in Npy (p = 0.24), and dips in Ctl
-    (median z -0.11, p = 7.2e-08). Over the five seeds (claim's seed of fig4g-opto-tuning-score and
-    plus 1000 to 4000) the Npy Fisher p is 0.063, 0.033, 0.063, 0.836 and 0.010, so under two seeds
-    Npy also exceeds Ctl and the light part fails; the sound and air-puff part holds under all five.
-    The Npy negative count moves with the seed (11 to 39 units; positive 26 to 29). With every light
-    train in the regressor the light part holds under all five seeds (Npy p = 1.0 each time), and
-    with the fitted sets of the other rate readings and of the code's tmu lists it holds too (Npy
-    p 0.064 to 0.157; cell fitted-sets). Under fig4e's own seed (cell seeds-glm-fig4e), Npy has 13.9%
-    of units tuned to the light against 10.0% in Ctl (Fisher p = 0.035), so the light part fails;
-    over that seed and plus 1000 to 4000 the Npy p is 0.035, 0.010, 0.042, 0.108 and 0.994, while
-    Vglut2 and Esr1 (p below 0.0001) and the sound and air-puff part (at least 29% of units in every
-    group) hold under all five.
+  notes: Under fig4e's own seed (cell seeds-glm-fig4e), Npy has 13.9% of GLM-fitted units tuned to
+    the light regressor against 10.0% in Ctl (one-sided Fisher p = 0.035), so the criterion's "Npy
+    does not" fails, while Vglut2 (46.1%) and Esr1 (26.9%) exceed Ctl (p below 0.0001) and every
+    group has at least 29.6% of units tuned to sound 1 and at least 32.0% to the air puff, against a
+    chance rate of 0.11%. Two of the three parts hold. Over that seed and plus 1000 to 4000 the Npy p
+    is 0.035, 0.010, 0.042, 0.108 and 0.994, so the light part fails under three of five, while
+    Vglut2, Esr1 and the sound and air-puff part hold under all five. Under the seed of
+    fig4g-opto-tuning-score, shared by the tuning claims and used in rounds 1 and 2, Vglut2 has 45.5%
+    (357 of 784), Esr1 26.9% (101 of 375), Ctl 9.7% (53 of 547) and Npy 12.9% (63 of 489, p = 0.063);
+    over that seed and plus 1000 to 4000 the Npy p is 0.063, 0.033, 0.063, 0.836 and 0.010 (light
+    part fails under two of five), and the Npy negative count moves with the seed (11 to 39 units;
+    positive 26 to 29). With every light train of the session in the regressor, a variant run only
+    from the shared seed, Npy p = 1.0 under all five seeds. With the fitted sets of the other rate
+    readings and of the code's tmu lists, under the shared seed, Npy p is 0.064 to 0.157 (cell
+    fitted-sets). In the PSTH reading, the block-2 rate over 0.7 to 1.2 s rises above baseline in
+    Vglut2 and Esr1 (mean z 1.30 and 1.20, Wilcoxon p below 1e-24), not in Npy (p = 0.24), and dips in
+    Ctl (median z -0.11, p = 7.2e-08).
   deviations:
   - The light regressor holds the block-2 light trains, an assumption (see fig4g-tuned-unit-counts);
-    the reading with every light train is shown and gives the same outcome.
-  - The circular shifts are drawn once for all tuning claims, from the seed of
-    fig4g-opto-tuning-score. Run again under fig4e's own seed, the claim fails its light part (see
-    proposed).
-  proposed:
-    outcome: partially_reproduced
-    reason: The protocol takes each claim's seed from its id and applies the criterion under it. The
-      verified outcome used the seed of fig4g-opto-tuning-score, shared by the tuning claims, as the
-      round-2 verifier noted. Under fig4e's own seed, zlib.crc32(b"calvigioni-2023/fig4e-opto-modulation-genotypes"),
-      Npy has more light-tuned units than Ctl at p < 0.05 (13.9% against 10.0%, Fisher p = 0.035),
-      so the criterion's "Npy does not" fails, while Vglut2 and Esr1 exceed Ctl and every group
-      exceeds chance for sound 1 and the air puff. The light part fails under three of the five
-      seeds from fig4e's own (and under two of five from the shared seed). The effect holds in part,
-      so the outcome is partially reproduced, still seed-sensitive and resting on the block-2 light
-      regressor (with every light train Npy p = 1.0 under the five shared seeds). Analysis in cell
-      seeds-glm-fig4e.
+    the reading with every light train is shown, run from the shared seed only, where the light part
+    holds under all five seeds.
+  - The outcome is taken under fig4e's own seed, zlib.crc32(b"calvigioni-2023/fig4e-opto-modulation-genotypes").
+    The other tuning claims draw their shifts from the seed of fig4g-opto-tuning-score, and fig4e is
+    shown under that seed too.
 - claim: ed7bd-latency-similar
   outcome: reproduced
   notebook: reproduce_calvigioni_2023.ipynb
@@ -351,38 +339,25 @@ outcomes:
   deviations:
   - Block 2 averages every other trial (50 trials) where the Methods average its 100 trials.
 - claim: fig4h-opto-clusters
-  outcome: partially_reproduced
+  outcome: reproduced
   notebook: reproduce_calvigioni_2023.ipynb
   output: claim:fig4h-opto-clusters
   measured: 2189
-  notes: 2,189 of the 2,195 fitted units pass the quality step (outside 1,770 +/- 177; the fitted
-    set itself is larger than the paper's; with the code's tmu units as the fitted set 1,937 pass,
-    within tolerance). The verified outcome rests on the PCA scores of the units as features, used in
-    rounds 1 and 2. With them, five of the 15 clusters have the light as their most common primary
-    tuning; one (83 units, 67 Vglut2 and 16 Esr1) is made entirely of Vglut2 and Esr1 units, and the
-    other four 49% to 64%; the code's 5-point smoothing, the five seeds and the other fitted sets
-    also give one. The criterion and the code take the first 20 PCA loadings as features
+  notes: With the first 20 PCA loadings as features, as the criterion and the code have them
     (Fig4h_Extended_Data_Fig8r_Extended_Data_Fig9b-g_Hierachical_clustering.m, Feat = coef(:,1:20)
-    of pca(X_all')), which the notebook now uses. With them five clusters are opto clusters and two
-    meet the rule (133 units, all Vglut2 and Esr1; 51 units, 98%); two with the code's smoothing
-    (134 units, 100%; 109 units, 93%), two under all five seeds, and two or three under the other
-    fitted sets. See proposed.
+    of pca(X_all')), five of the 15 clusters have the light as their most common primary tuning and
+    two meet the 90% rule (133 units, all from Vglut2 and Esr1 mice; 51 units, 98%). The other three
+    opto clusters are mixed (336 units at 51.8%, 197 at 78.7% and 52 at 48.1% from Vglut2 and Esr1).
+    The code's 5-point smoothing also gives two (134 units, 100%; 109 units, 93%), two meet the rule
+    under all five seeds, and two or three under the other fitted sets. The expected quantity fails
+    under the main fitted set. 2,189 of the 2,195 fitted units pass the quality step, outside 1,770
+    +/- 177, because the fitted set is larger than the paper's (fig4g-glm-units, not reproduced).
+    With the code's tmu units as the fitted set 1,937 pass, within tolerance, and three clusters meet
+    the rule. With the PCA scores of the units as features, used in rounds 1 and 2, one cluster (83
+    units, 67 Vglut2 and 16 Esr1) meets the rule under every smoothing, seed and fitted set.
   deviations:
-  - The verified outcome was computed with the PCA scores of the units as clustering features, where
-    the criterion and the code use the PCA loadings; the notebook now uses the loadings and shows
-    the scores as a variant.
-  proposed:
-    outcome: reproduced
-    reason: The round-2 verifier noted that whether the clustering features are PCA scores or
-      normalised loadings was unchecked. The criterion says "the first 20 component loadings as
-      features", and the code clusters on coef(:,1:20) of pca(X_all'), the loadings of each unit, while
-      the verified outcome was computed on the PCA scores of the units. With the loadings, two opto
-      clusters have at least 90% of their units from Vglut2 and Esr1 mice (133 units at 100% and 51
-      at 98%), which is the criterion's rule for reproduced. This holds with both smoothings, under
-      all five seeds and under every fitted set (cells claim fig4h-opto-clusters, seeds-glm and
-      fitted-sets). The number of units clustered stays outside the tolerance of 1,770 with the
-      coded fitted set (2,189), a consequence of the larger fitted set (fig4g-glm-units); with the
-      code's tmu units as the fitted set it is within (1,937), and three clusters meet the rule.
+  - Rounds 1 and 2 clustered on the PCA scores of the units, where the criterion and the code use the
+    PCA loadings; the notebook now uses the loadings and shows the scores as a variant.
 - claim: ed9bg-state-clusters
   outcome: reproduced
   notebook: reproduce_calvigioni_2023.ipynb
@@ -1131,3 +1106,48 @@ verifications:
       files and the archive's asset metadata give Vglut2-cre for 216300 and 216301 in 0.230417.1502 too. The
       finding's statement and the notebook's text now say the light response shows the two are not like the Vglut2
       mice, and that the code's table and the paper's counts settle that they are controls.
+- date: '2026-12-02'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: 'Round 3: the two proposed changes of outcome, on fig4e-opto-modulation-genotypes and fig4h-opto-clusters,
+    with the analysis behind them in the executed notebook of the final revision (cells 21, 29, 59, 82, 83 and 87),
+    the claims file and this record. Nothing else was reviewed. Its report is
+    transcripts/calvigioni-2023/verifier-3-report.md.'
+  results:
+  - claim: fig4e-opto-modulation-genotypes
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 83 uses fig4e's own seed through the same run_glm as before (cell 21); only the seed changes. Under
+      that seed Npy has 13.9% of units tuned to the light against 10.0% in Ctl (one-sided Fisher p = 0.0347), and the
+      coded test matches the criterion's "Npy does not", so that part fails. Vglut2 (46.1%) and Esr1 (26.9%) exceed
+      Ctl (p≈0), and every group exceeds the 0.11% chance rate for sound 1 (at least 29.6%) and the air puff (at least
+      32.0%). From fig4e's own seed the light part fails under 3 of 5 seeds, from the shared seed under 2 of 5. Using
+      the claim's own seed is the change asked for in round 2, and it moves the outcome down, so it is not
+      result-driven. Two of three parts hold, so "holds in part" fits, as given in round 1. The record should keep the
+      seed-sensitive and block-2-regressor flags. The every-train reading was not re-run under fig4e's own seed (cell
+      82 ran it only from the shared seed, where Npy p = 1.0 under all five seeds); that reading is the variant, not
+      the assumed one, so this does not change the outcome.
+    response: The outcome is changed to partially reproduced and the proposal removed; assumed and seed_sensitive are
+      kept. The notes now lead with the result under fig4e's own seed, and the notes and the deviation say that the
+      every-train reading was run from the shared seed only. The notebook's conclusion and summary and the README give
+      the new outcome.
+  - claim: fig4h-opto-clusters
+    agrees: true
+    outcome: reproduced
+    reason: Agrees, with two caveats. Cell 59 now clusters on U[:, :20] from the SVD of the row z-scored units × 1,600
+      matrix, which is MATLAB's coef from pca(X_all') with units as variables; sign flips do not affect Ward
+      distances, so the features match the criterion's "first 20 component loadings". The switch follows from that
+      text and answers the round-2 point, so it was not chosen to reach the result. Five clusters are opto clusters
+      and two meet the 90% rule (133 units at 100%, 51 at 98%). The code's gausswin gives 134 at 100% and 109 at
+      92.7%; two meet the rule under all five seeds (cell 82) and two or three under every fitted set (cell 87). The
+      criterion's partial clause means reproduced requires two such clusters, which is met. Caveat 1, 2,189 units are
+      clustered, outside 1,770 ± 177, because of the larger fitted set already counted against fig4g-glm-units; with
+      the code's tmu units 1,937 are clustered and three clusters meet the rule. Reproduced is accepted on this basis,
+      but the record should say plainly that the expected quantity fails under the main fitted set. Caveat 2, report
+      only, a possible misreading in the claims file, the paper names two opto clusters of Vglut2 and Esr1 units, and
+      here three further opto clusters are mixed (336 units at 51.8%, 197 at 78.7%, 52 at 48.1%); the criterion says
+      nothing about extra opto clusters, so the outcome stands under the claims file as written.
+    response: The outcome is changed to reproduced and the proposal removed. The notes now say plainly that the expected
+      quantity fails under the main fitted set and give the three mixed opto clusters. The possible misreading is added
+      to questions/calvigioni-2023.yaml as a question for a reader; the claim is left as written. The notebook's
+      conclusion and summary and the README give the new outcome.

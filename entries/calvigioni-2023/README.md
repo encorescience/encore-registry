@@ -10,7 +10,7 @@ the Patch-seq expression data are read from the paper's BioStudies deposit (S-BS
 |---|---|
 | The units and GLM outputs of the paper's code link to the dataset | Not reproduced |
 | 4,152 units in the four mPFC subregions | Reproduced |
-| Light modulates mPFC units in Vglut2 and Esr1 mice, not Npy; sounds and air puffs in all | Reproduced (assumed, seed-sensitive); partially reproduced under the claim's own seed, proposed |
+| Light modulates mPFC units in Vglut2 and Esr1 mice, not Npy; sounds and air puffs in all | Partially reproduced (assumed, seed-sensitive) |
 | Similar response latency to tone and air puff across groups | Reproduced (assumed) |
 | 1,945 GLM-fitted units | Not reproduced |
 | Counts of light-tuned units per group | Partially reproduced (assumed) |
@@ -19,7 +19,7 @@ the Patch-seq expression data are read from the paper's BioStudies deposit (S-BS
 | Conditioned units in Vglut2 and Esr1 mice | Reproduced |
 | More light and air-puff comodulated units than chance | Reproduced |
 | Population trajectories diverge in block 2 for Vglut2 and Esr1 | Reproduced |
-| Opto clusters made of Vglut2 and Esr1 units | Partially reproduced; reproduced with the criterion's PCA loadings, proposed |
+| Opto clusters made of Vglut2 and Esr1 units | Reproduced |
 | Five state clusters | Reproduced |
 | Activity modes | Partially reproduced |
 | PL concentration in Esr1, spread in Vglut2 | Reproduced (assumed) |
@@ -30,7 +30,9 @@ the Patch-seq expression data are read from the paper's BioStudies deposit (S-BS
 | Patch-seq markers (data in BioStudies S-BSST1069) | Partially reproduced (assumed) |
 | Patch-clamp, anatomy and behaviour (eleven claims) | Blocked: data missing |
 
-Two outcomes carry a proposed change for a third verification round (see the attempt record).
+A third verification round agreed to two changes: the light claim is now partially reproduced,
+taken under its own seed, and the opto clusters reproduced, with the criterion's PCA loadings as
+features (see the attempt record).
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
