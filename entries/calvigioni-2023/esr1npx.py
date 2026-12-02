@@ -358,6 +358,19 @@ def peri_event(s: dict, i: int) -> dict:
     return {"psth": psth, "win": win, "dec": dec}
 
 
+def block_rates(s: dict, i: int, t0: float, t1: float, bin_s: float) -> np.ndarray:
+    """For unit i: trial-averaged rates (Hz), blocks 1 to 4 x bins over [t0, t1), with the trials
+    of peri_event (50 per block, every other trial in block 2). Used for the window of
+    Fig4i_Extended_Data_Fig9jk_Activity_mode_analysis.m (pre = -2, post = 5 s, 50 ms bins), which
+    the per-region state shift of fig4jl-pl-esr1 averages over."""
+    sp = s["spikes"][i]
+    out = np.zeros((4, int(round((t1 - t0) / bin_s))), np.float32)
+    for b in range(1, 5):
+        c = trial_counts(sp, block_trials(s, b), t0, t1, bin_s)
+        out[b - 1] = c[:, :out.shape[1]].mean(0) / bin_s
+    return out
+
+
 def decode_one(args):
     """Block-identity decoding for one group and subregion (Methods, Decoding; the code's
     Fig4k_Extended_Data_Fig9n_Decoding.py): logistic regression (lbfgs, max_iter 1000), twofold
