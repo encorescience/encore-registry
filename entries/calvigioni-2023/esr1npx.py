@@ -183,7 +183,10 @@ def load_all(max_workers: int = 6) -> list[dict]:
 def duration_s(s: dict) -> float:
     """Recording duration for the mean session rate: the length of the LFP series (2.5 kHz), the
     span of the recording in the file. A choice here; the code's Mean_FR files are compared with it
-    in the link claim."""
+    in the link claim. The code bins spikes over a duration read from files not in its repository
+    (Fig4g_GLM_tuning.m: rec_dur = size(spk_cnt,2)*bin_sz, from analysis/Binned_FR); its Mean_FR is
+    about 0.96 of the rate here, so a second reading, rates scaled by each session's median ratio,
+    and a third, the code's Mean_FR itself, are shown for the GLM selection in the notebook."""
     return s["lfp_duration_s"]
 
 
@@ -359,16 +362,29 @@ def decode_one(args):
     """Block-identity decoding for one group and subregion (Methods, Decoding; the code's
     Fig4k_Extended_Data_Fig9n_Decoding.py): logistic regression (lbfgs, max_iter 1000), twofold
     cross-validation over time bins repeated 25 times (50 splits), a new random draw of units for
-    each split, unit numbers in `sizes`. X4 is units x 4 blocks x samples (z-scored)."""
+    each split, unit numbers in `sizes`. X4 is units x 4 blocks x samples (z-scored).
+
+    With a fifth argument `by_trial` true (a variant, not the paper's method), X4 holds raw counts
+    with 20 consecutive samples per trial; the two folds split whole trials of each block, and each
+    unit is z-scored with the mean and s.d. of the training fold only."""
     from sklearn.linear_model import LogisticRegression
     from sklearn.model_selection import RepeatedKFold
-    X4, pair, seed, sizes = args
+    X4, pair, seed, sizes = args[:4]
+    by_trial = len(args) > 4 and args[4]
     rng = np.random.default_rng(seed)
     a, b = pair
     Xall = np.concatenate([X4[:, a], X4[:, b]], 1)
-    y = np.r_[np.zeros(X4.shape[2]), np.ones(X4.shape[2])]
-    rcv = RepeatedKFold(n_splits=2, n_repeats=25, random_state=int(rng.integers(2**31)))
-    splits = list(rcv.split(Xall.T))
+    n_s = X4.shape[2]
+    y = np.r_[np.zeros(n_s), np.ones(n_s)]
+    if by_trial:
+        n_tr = n_s // 20
+        splits = []
+        for _ in range(25):
+            f0 = np.concatenate([np.isin(np.arange(n_s) // 20, rng.permutation(n_tr)[:n_tr // 2]) for _ in range(2)])
+            splits += [(np.flatnonzero(f0), np.flatnonzero(~f0)), (np.flatnonzero(~f0), np.flatnonzero(f0))]
+    else:
+        rcv = RepeatedKFold(n_splits=2, n_repeats=25, random_state=int(rng.integers(2**31)))
+        splits = list(rcv.split(Xall.T))
     acc = np.full((len(sizes), 50), np.nan)
     for si, n in enumerate(sizes):
         if n > len(X4):
@@ -376,6 +392,9 @@ def decode_one(args):
         for k, (tr, te) in enumerate(splits):
             pick = rng.choice(len(X4), n, replace=False)
             X = Xall[pick].T
+            if by_trial:
+                m_, s_ = X[tr].mean(0), X[tr].std(0)
+                X = (X - m_) / np.where(s_ > 0, s_, 1)
             clf = LogisticRegression(solver="lbfgs", max_iter=1000).fit(X[tr], y[tr])
             acc[si, k] = (clf.predict(X[te]) == y[te]).mean()
     return acc

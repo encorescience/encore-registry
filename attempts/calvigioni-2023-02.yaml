@@ -40,16 +40,26 @@ outcomes:
   notes: All 25 sessions of the code's table are in the dandiset, matched by subject and date; two
     (216300, 216301) carry Vglut2-cre in the files where the table has C57BL-6J. The code's Mean_FR
     values are close to a constant fraction (median about 0.96, 5th to 95th percentile 0.88 to 1.13
-    per session) of the rates computed here, so the unit order is the same. The units selected
-    here by the code's rules equal the tmu indices only in the four sessions where both are empty;
-    Jaccard overlap 0.20 to 0.62 in the others. Most tmu units are among the selected units (for
-    example 192 of 200 in 128514), but the coded rule selects more (per group 547, 784, 489 and 375
-    against the tmu's 482, 738, 406 and 311; only Vglut2 within 10%). For units in both lists, the
-    tuning scores here are uncorrelated with the code's (median r 0.00 to 0.04 per regressor over
-    21 sessions), so the GLM outputs do not describe the same units.
+    per session) of the rates computed here, so the unit order is the same. The tmu indices are
+    0-based; taken as they are, 82% to 100% of the listed units per session have the code's Mean_FR
+    above 2 Hz, against 34% to 81% with tmu - 1. The units selected here by the code's rules equal
+    the tmu indices only in the four sessions where both are empty; Jaccard overlap 0.52 to 0.95 in
+    the others, and 1,880 of the 1,937 tmu units are among the units selected here. The coded rule
+    selects more (per group 547, 784, 489 and 375 against the tmu's 482, 738, 406 and 311; only
+    Vglut2 within 10%). The rate scaled by each session's median Mean_FR ratio (542, 770, 476, 356)
+    and the code's Mean_FR itself (540, 771, 475, 357) leave Ctl, Npy and Esr1 outside 10% too. For
+    the units in both lists the tuning scores here agree with the code's (median r over 21 sessions
+    0.88 to 0.92 per regressor), so the link of units holds in part and the tuning claims below are
+    tested with it in view. The code's tuned flags give the paper's Supplementary Table 7 counts (Ctl
+    29 and 24, Vglut2 293 and 84, Npy 29 and 30, Esr1 89 and 21); the flags here on the same units
+    give 20 and 28, 275 and 77, 18 and 32, 69 and 18.
   deviations:
   - The mean session rate is the spike count over the LFP length; the code's Mean_FR rates are
-    about 4% lower, so the code used a longer duration that the files do not give.
+    about 4% lower, so the code used a longer duration that the files do not give. Two other
+    readings of the rate (scaled by the session's Mean_FR ratio, and the code's Mean_FR) are shown.
+  - The tmu indices are read as 0-based unit indices, as the code reads them
+    (Fig4l_Extended_Data_Fig9stuv_Region_Modulation_GLM.m, ede_regions(main_ch(tmu+1))); round 1 had
+    subtracted 1.
 - claim: fig1l-six-types
   outcome: blocked
   blocked_by: data_missing
@@ -158,6 +168,10 @@ outcomes:
     (median z -0.11, p = 7.2e-08). Over the five seeds (claim's seed of fig4g-opto-tuning-score and
     plus 1000 to 4000) the Npy Fisher p is 0.063, 0.033, 0.063, 0.836 and 0.010, so under two seeds
     Npy also exceeds Ctl and the light part fails; the sound and air-puff part holds under all five.
+    The Npy negative count moves with the seed (11 to 39 units; positive 26 to 29). With every light
+    train in the regressor the light part holds under all five seeds (Npy p = 1.0 each time), and
+    with the fitted sets of the other rate readings and of the code's tmu lists it holds too (Npy
+    p 0.064 to 0.157; cell fitted-sets).
   deviations:
   - The light regressor holds the block-2 light trains, an assumption (see fig4g-tuned-unit-counts);
     the reading with every light train is shown and gives the same outcome.
@@ -208,8 +222,11 @@ outcomes:
   notes: Under reading (a), the code's rule (mean count per 100 ms bin above 0.2), 2,195 units are
     fitted (Ctl 547, Vglut2 784, Npy 489, Esr1 375); only Vglut2 is within tolerance and the total
     is 13% above 1,945. Reading (b), the code's comment (0.2 Hz), fits 3,964 (1,070, 1,375, 927,
-    592). Neither gives the paper's counts. The code's own tmu lists hold 1,937 units, which the
-    rules cannot reproduce from the dataset (see code-outputs-link).
+    592). Neither gives the paper's counts. Two further readings of the session rate, not readings
+    of the claim, do not either, the rate scaled by the session's median ratio of the code's Mean_FR
+    (2,144; Ctl 542, Npy 476, Esr1 356 outside) and the code's Mean_FR (2,143; 540, 475, 357
+    outside). The code's own tmu lists hold 1,937 units, which the rules cannot reproduce from the
+    dataset (see code-outputs-link).
 - claim: fig4g-opto-tuning-score
   outcome: not_reproduced
   notebook: reproduce_calvigioni_2023.ipynb
@@ -225,8 +242,9 @@ outcomes:
     (p = 0.648). The Vglut2 mean is below its tolerance (3.337 +/- 0.409); the other three are
     within. Under every reading (both fitted-unit rules, both unit sets, both light regressors) Esr1
     is not significant (corrected p 0.159 to 1). Over the five seeds the Esr1 p is 0.515 to 0.648
-    and the Vglut2 mean 2.735 to 2.764. No group differs from Ctl for the other three regressors,
-    as in Supplementary Table 6.
+    and the Vglut2 mean 2.735 to 2.764. With the fitted sets of the other rate readings and of the
+    code's tmu lists the Esr1 p is 0.515 to 0.795 and the Vglut2 mean 2.738 to 2.775. No group
+    differs from Ctl for the other three regressors, as in Supplementary Table 6.
   deviations:
   - Light regressor of block 2, an assumption (see fig4g-tuned-unit-counts).
   - Only seven Esr1 mice contribute units, where the paper used ten.
@@ -250,7 +268,10 @@ outcomes:
     than Ctl (53) and Npy (63). No tuning score is below -30. With the 0.2 Hz rule one count is
     within tolerance; with every light train in the regressor, zero or one (Ctl then has 96 or 123
     positive units). Over the five seeds 2 to 5 counts are within tolerance and the ordering holds,
-    so the outcome is the same under all five.
+    so the outcome is the same under all five. With the code's tmu units as the fitted set three
+    counts are within tolerance. The code's tuned flags on those units give the paper's counts
+    (code-outputs-link) and the tuning scores agree (median r 0.91 for the light), so the
+    difference lies mostly in which units pass the percentile thresholds here, not in the data.
   deviations:
   - Which light trains make the light regressor is not stated (Methods, Generalized linear model,
     "optogenetic stimulation; 500 ms after stimulation onset"); the files hold trains in block 2 and
@@ -284,7 +305,8 @@ outcomes:
     2.9%. Reading (b), a change of the tone response between the first and last 10 block-2 trials
     together with a light response, finds 2 Esr1 units (first 50 trials, 3) and none in the other
     groups, so it does not meet the rule. The outcome rests on reading (a), which the criterion lists
-    first.
+    first. Reading (a) does not test a change over trials, which the claim's statement names; this is
+    asked of a reader (questions/calvigioni-2023.yaml).
 - claim: ed8r-comodulated-units
   outcome: reproduced
   notebook: reproduce_calvigioni_2023.ipynb
@@ -292,7 +314,8 @@ outcomes:
   notes: With the primary tuning as the absolute maximum (Methods), Vglut2 has 62 comodulated units
     against 22.3 expected (one-sided binomial p = 1.3e-12) and Esr1 20 against 10.7 (p = 0.006); Ctl
     (10 against 15.5) and Npy (17 against 13.9) do not exceed chance. The code's signed maximum gives
-    47 against 14.1 and 15 against 6.75. Over the five seeds the Esr1 p is 0.0003 to 0.006.
+    47 against 14.1 and 15 against 6.75. Over the five seeds the Esr1 p is 0.0003 to 0.006, and with
+    the fitted sets of the other rate readings and of the code's tmu lists 0.003 to 0.007.
   deviations:
   - The marginal probabilities are those of a significant primary (or secondary) tuning to each
     regressor over all fitted units, a reading of the Methods' "marginal probabilities observed for
@@ -315,7 +338,9 @@ outcomes:
     set itself is larger than the paper's). Five of the 15 clusters have the light as their most
     common primary tuning; one (83 units, 67 Vglut2 and 16 Esr1) is made entirely of Vglut2 and Esr1
     units, and the other four 49% to 64%. The code's 5-point smoothing also gives one cluster that
-    meets the rule (83 units, 100%; the next 87%). One cluster meets the rule under all five seeds.
+    meets the rule (83 units, 100%; the next 87%). One cluster meets the rule under all five seeds,
+    and under the fitted sets of the other rate readings and of the code's tmu lists (3 or 4 opto
+    clusters, 1,937 to 2,138 units clustered).
 - claim: ed9bg-state-clusters
   outcome: reproduced
   notebook: reproduce_calvigioni_2023.ipynb
@@ -324,6 +349,8 @@ outcomes:
     (Wilcoxon signed-rank, Bonferroni for six pairs) with block means that rise in one block or
     change monotonically; the code's rank-sum test also gives eleven. Three of them are opto
     clusters by fig4h-opto-clusters. The paper names five; the criterion asks for at least five.
+    Whether a rule that eleven clusters pass tests the paper's five state clusters is asked of a
+    reader (questions/calvigioni-2023.yaml).
   deviations:
   - The criterion does not define "rises in one block" or "ramps". The first is read as one
     block's mean above the other three and significantly different from each, the second as means
@@ -337,7 +364,11 @@ outcomes:
     mode over 0.7 to 1.2 s is 163.0 in Vglut2 and 25.9 in Esr1 against 4.3 in Ctl and 3.7 in Npy.
     Part (ii) fails under every reading; the state-mode ranges overlap for blocks 1 and 2 (-112.0
     to -56.1 against -59.7 to 0.7) and for blocks 3 and 4 (6.8 to 117.7 against 73.2 to 368.7).
-    The outcome is the same under all five seeds.
+    The outcome is the same under all five seeds. Read as separation at each time point, the blocks
+    keep one order on the state mode (1 lowest, 4 highest) at all 102 time points under every
+    reading, so part (ii) would hold. Whether the claims file's non-overlapping ranges read the
+    paper's "complete separation of the block projections across time" correctly is asked of a
+    reader (questions/calvigioni-2023.yaml).
   deviations:
   - Linear SVMs with balanced classes (LinearSVC, C = 1) stand for MATLAB's fitclinear with a
     uniform prior, a standard choice. The modes are orthogonalised in the code's order (state,
@@ -346,12 +377,28 @@ outcomes:
   outcome: reproduced
   notebook: reproduce_calvigioni_2023.ipynb
   output: claim:fig4jl-pl-esr1
+  assumed: true
   notes: In Esr1, PL ranks first for the state-mode shift (7.41 against 0.34 to 4.52) and for the
     decoding gain over Ctl (0.115 against 0.066 to 0.099), two of three measures; the light-tuned
     fraction is highest in ILA (0.400, of 20 fitted units) with PL second (0.294). In Vglut2 the
     light-tuned fraction exceeds the Ctl maximum over subregions (0.108) in all four subregions
     (0.305 to 0.642). The three unit readings of the state mode give the same ranking, and the
-    result is the same under all five seeds of the GLM and of the decoding.
+    result is the same under all five seeds of the GLM and of the decoding. The state shift is
+    summed over units, and Esr1 has 132 tuned units in PL against 15 to 53 elsewhere. Per unit
+    (PL 0.056 against ACAd 0.085 and ORBm 0.082), or averaged over 200 draws of 15 units per
+    subregion (PL 0.863 against ACAd 1.419), PL is not first, PL then ranks first for one measure of
+    three, and the Esr1 part fails under all three unit readings. The decoding gain at a common 55
+    units still ranks PL first (0.131 against 0.074 to 0.094). The code's per-region activity-mode
+    outputs (analysis/activity_modes) rank PL first in Esr1 for the state shift (0.129 against 0.008
+    to 0.056). Question for the paper's authors, how the per-region state shift is scaled (see
+    findings).
+  deviations:
+  - The state shift per subregion is the block 2 minus block 1 projection summed over the group's
+    units in the subregion, the criterion's wording ("W and X restricted to the genotype's units in
+    the subregion"); this is an assumption, as the paper does not say whether it is scaled by the
+    number of units, and the per-unit and common-unit-number readings, shown, give another outcome.
+    The code's per-region outputs, whose values (about 0.01 to 0.13) suggest a scaling, also rank PL
+    first in Esr1.
 - claim: fig4k-decoding-pl
   outcome: reproduced
   notebook: reproduce_calvigioni_2023.ipynb
@@ -360,7 +407,10 @@ outcomes:
     0.964 in Esr1 and 0.938 in Vglut2 against 0.849 in Ctl and 0.846 in Npy (s.d. over 50 splits
     0.009 to 0.027); averaged over 5 to 150 units (reading b) 0.875 and 0.855 against 0.763 and 0.768
     (s.d. 0.031 to 0.042). Both readings meet the rule under all five seeds (Esr1 0.957 to 0.964,
-    Vglut2 0.928 to 0.939, Ctl 0.839 to 0.850, Npy 0.845 to 0.856 at 150 units).
+    Vglut2 0.928 to 0.939, Ctl 0.839 to 0.850, Npy 0.845 to 0.856 at 150 units). In a variant with
+    folds of whole trials and z-scoring on the training fold only, accuracy at 150 units is 0.940 in
+    Esr1 and 0.914 in Vglut2 against 0.809 in Ctl and 0.798 in Npy (s.d. 0.021 to 0.038), and the
+    rule still holds.
 - claim: ed9no-decoding-other-regions
   outcome: not_reproduced
   notebook: reproduce_calvigioni_2023.ipynb
@@ -369,7 +419,8 @@ outcomes:
     larger s.d. over the splits (48 such comparisons at the largest common unit number, 40 averaged
     over unit numbers; 46 to 48 over the five seeds). Esr1 is the most accurate in each set at the
     largest unit number; for block 1 against 2 in ACAd it reaches 0.940 against 0.850 to 0.874 for
-    the other groups (largest s.d. 0.017).
+    the other groups (largest s.d. 0.017). Whether the larger s.d. over splits is a fair bound for a
+    claim of absence is asked of a reader (questions/calvigioni-2023.yaml).
 - claim: ed10-female-mild-aversive
   outcome: blocked
   blocked_by: data_missing
@@ -478,16 +529,19 @@ findings:
     mice and Esr1 from seven, where the paper reports 4,152 units from 25 mice and ten Esr1 mice.
 - kind: code_mismatch
   about: paper
-  statement: The per-session GLM outputs of the paper's code (analysis/GLM_fitted) cannot be matched
-    to the dataset's units. The code's own rules select other units than its tmu lists in 21 of 21
-    sessions with units, and the tuning scores computed here for the units both lists hold are
-    uncorrelated with the code's (median r 0.00 to 0.04 per regressor), although the code's Mean_FR
-    values follow the dataset's unit order.
+  statement: The per-session GLM outputs of the paper's code (analysis/GLM_fitted) list fewer units
+    than the code's own rules select from the dataset. The tmu lists hold 1,937 units; the coded rule
+    selects 2,195 (2,143 with the code's Mean_FR as the rate), and differs from the tmu list in all
+    21 sessions with units, although 1,880 of the tmu units are among them. For the units both lists
+    hold, the tuning scores computed here agree with the code's (median r 0.88 to 0.92 per
+    regressor), so the outputs do describe the dataset's units.
 - kind: methods_unavailable
   about: paper
   statement: The units fitted with the GLM (1,945) cannot be reproduced. The code fits units with a
-    mean count above 0.2 per 100 ms bin (2,195 here) while its comment says 0.2 Hz (3,964 here).
-    Question for the paper's authors, which rule gives 1,945 units.
+    mean count above 0.2 per 100 ms bin (2,195 here) while its comment says 0.2 Hz (3,964 here); with
+    the code's Mean_FR as the rate the coded rule gives 2,143. The code bins spikes over a duration
+    read from files not in its repository (analysis/Binned_FR). Question for the paper's authors,
+    which rule and duration give 1,945 units.
 - kind: methods_unavailable
   about: paper
   statement: The Methods do not say which light trains form the optogenetic regressor of the GLM. The
@@ -509,3 +563,271 @@ findings:
     the paper reports 163. This attempt assumed the numbers follow the paper's order of types
     (FA-Bk, Burst, RS-N, LS-N, LS-W, RS-W), which fits the counts of FA-Bk and LS-W exactly.
     Question for the paper's authors, which type each number stands for.
+- kind: methods_unavailable
+  about: paper
+  statement: Fig. 4j and Extended Data Fig. 9p-r compare the state-mode shift across subregions with
+    different unit numbers, and neither the Methods nor the code in the repository say whether the
+    per-region projection is scaled by the number of units; the code reads it from saved files
+    (analysis/activity_modes). In Esr1 the summed projection ranks PL first, the per-unit projection
+    and the projection at a common unit number do not. Question for the paper's authors, how the
+    per-region state shift was computed and scaled.
+verifications:
+- date: '2026-12-02'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The first executed notebook with the conclusion cells and the summary removed, the helper module
+    and the claims file, with the paper's full text. The verifier checked the archive's file list for the
+    blocked claims, fetched the Mean_FR and tmu files of three sessions from the paper's code, and tested the
+    GLM helper on synthetic spikes. Its report is transcripts/calvigioni-2023/verifier-1-report.md.
+  results:
+  - claim: code-outputs-link
+    agrees: true
+    outcome: not_reproduced
+    reason: All 25 sessions are present with the session-table genotypes. Only 4 of 25 sessions match index
+      for index, and those are the empty ones. Per-genotype counts (Ctl 547, Npy 489, Esr1 375 against 482,
+      406, 311) are off by more than 10%, so even partially fails. The comparison is also hit by an indexing
+      bug (problem 1). The code's tmu indices are 0-based, but the notebook subtracts 1; taking tmu as is,
+      92 to 99% of the listed units have the code's rate above 2 Hz, with tmu - 1 only 46 to 67%. So the index
+      match, the Jaccard overlaps and the near-zero tuning-score correlations all compare mismatched units,
+      and the outside check of every tuning claim is effectively missing. The code's Mean_FR is about 0.96 of
+      the rate here and this was not followed up (problem 2).
+    response: The `- 1` is removed; the code reads tmu as 0-based too (Fig4l code, main_ch(tmu+1)). The cell
+      now prints the share of tmu units above 2 Hz under both indexings (82 to 100% against 34 to 81%), the
+      Jaccard overlap (0.52 to 0.95), the tuning-score correlations (median r 0.88 to 0.92 per regressor) and
+      the code's tuned flags against the flags here. Two other readings of the session rate, scaled by the
+      Mean_FR ratio and the code's Mean_FR itself, leave Ctl, Npy and Esr1 outside 10%. The outcome stays not
+      reproduced. The code_mismatch finding, which rested on the indexing bug, is rewritten.
+  - claim: fig1l-six-types
+    agrees: true
+    outcome: blocked
+    reason: Patch-clamp data are not in DANDI:000473.
+    response: No change.
+  - claim: fig2d-markers
+    agrees: true
+    outcome: partially_reproduced
+    reason: Esr1 is top in Burst, Npy in LS-N, Pvalb in FA-Bk and Gal in LS-W. Esr1 is not among the two
+      highest in RS-N (mean TPM 1.0, below RS-W's 2.2) under either numbering of the types. This rests on an
+      assumed numbering of the types whose counts do not match the legend (45/38/31/9 against 42/35/35/11).
+      The verifier could not find any deposit field or legend that maps Ephys_Category numbers to type names.
+    response: No change; the numbering stays an assumption with a question to the paper's authors.
+  - claim: fig2fh-topography
+    agrees: true
+    outcome: blocked
+    reason: Anatomy, freely moving behaviour and patch-clamp data are not in the dandiset. The archive holds
+      only the mPFC Neuropixels files.
+    response: No change.
+  - claim: fig3f-esr1-rtpa
+    agrees: true
+    outcome: blocked
+    reason: Anatomy, freely moving behaviour and patch-clamp data are not in the dandiset. The archive holds
+      only the mPFC Neuropixels files.
+    response: No change.
+  - claim: fig3f-telc-necessary
+    agrees: true
+    outcome: blocked
+    reason: Anatomy, freely moving behaviour and patch-clamp data are not in the dandiset. The archive holds
+      only the mPFC Neuropixels files.
+    response: No change.
+  - claim: fig3i-aversive-behaviors
+    agrees: true
+    outcome: blocked
+    reason: Anatomy, freely moving behaviour and patch-clamp data are not in the dandiset. The archive holds
+      only the mPFC Neuropixels files.
+    response: No change.
+  - claim: fig3jkl-npy-rearing
+    agrees: true
+    outcome: blocked
+    reason: Anatomy, freely moving behaviour and patch-clamp data are not in the dandiset. The archive holds
+      only the mPFC Neuropixels files.
+    response: No change.
+  - claim: fig3mn-persistent-cpa
+    agrees: true
+    outcome: blocked
+    reason: Anatomy, freely moving behaviour and patch-clamp data are not in the dandiset. The archive holds
+      only the mPFC Neuropixels files.
+    response: No change.
+  - claim: ed1j-optotagged-tonic
+    agrees: true
+    outcome: blocked
+    reason: No electrode is labelled LHA or hypothalamus in any file. The archive's 50 assets are the 25 mPFC
+      sessions, each as a processed and a raw file.
+    response: No change.
+  - claim: ed7a-unit-counts
+    agrees: true
+    outcome: reproduced
+    reason: 4159 units (Ctl 1149, Vglut2 1415, Npy 984, Esr1 611) against 4152 (1147, 1413, 981, 611). All are
+      within tolerance.
+    response: No change.
+  - claim: fig4e-opto-modulation-genotypes
+    agrees: false
+    outcome: partially_reproduced
+    reason: Vglut2 and Esr1 are far above Ctl (Fisher p 1.5e-48 and 7e-12). Sound 1 and air puff are above the
+      0.11% chance level in all four groups. The "not Npy" part is unstable across seeds; Npy Fisher p is
+      0.063 at the main seed but 0.033 and 0.010 at seed offsets 1000 and 4000, so the verdict fails in 2 of 5
+      runs. A likely cause is that one shared circular shift per iteration plus a 0.01th-percentile threshold
+      (essentially the minimum of 1000 shifts) makes the negative-tuning calls of a whole session move
+      together. The notebook shows this in its seed table but the verdict uses the main seed alone.
+    response: Outcome kept as reproduced, with seed_sensitive true; the disagreement is recorded here. The
+      protocol (Write the entry, "Say how much the seed matters") applies the criterion under the claim's
+      seed and marks an outcome that the five seeds do not all give as seed-sensitive. Added, as asked, the
+      seed table for the reading with every light train (the light part holds under all five, Npy p = 1.0)
+      and the Npy and Ctl counts per seed. The Npy negative count moves from 11 to 39 with the seed while the
+      positive count stays at 26 to 29, consistent with the verifier's explanation. The fitted sets of the
+      other rate readings and of the code's tmu lists also meet the rule (Npy p 0.064 to 0.157).
+  - claim: ed7bd-latency-similar
+    agrees: true
+    outcome: reproduced
+    reason: Tone latencies are within 20 ms in 4 of 4 subregions. Air puff is within 20 ms in 3 of 4 under both
+      3 s.d. and 2 s.d., using the 0.2 to 0.7 s baseline just before the puff. With a 1 s pre-trial baseline it
+      fails (2 and 0 of 4). The 0.2 to 0.7 s air-puff baseline is the notebook's own reading; it is stated and
+      a reasonable reading of "pre-event", but the verdict depends on it.
+    response: No change; the outcome stays marked as resting on that assumption, with a question to the
+      paper's authors.
+  - claim: fig4f-pupil-persistent
+    agrees: true
+    outcome: blocked
+    reason: Per the archive file list, only sub-128514 (an Npy mouse) has a behavior file. There is no Esr1 or
+      Vglut2 pupil data.
+    response: No change.
+  - claim: fig4f-pupil-ctl-unchanged
+    agrees: true
+    outcome: blocked
+    reason: There is no Ctl pupil data.
+    response: No change.
+  - claim: ed7g-eye-closing-airpuff
+    agrees: true
+    outcome: blocked
+    reason: Eye data exist for only 1 Npy mouse, and the criterion needs every group. One mouse could be
+      described but not judged.
+    response: No change.
+  - claim: fig4g-glm-units
+    agrees: true
+    outcome: not_reproduced
+    reason: Coded rule, 2195 total, Ctl 547, Npy 489, Esr1 375, all outside tolerance; only Vglut2 (784) is
+      inside. The 0.2 Hz reading is far off (3964). A rate scaled by 0.96 would drop roughly 10 units per
+      session at the 2 Hz cut, which could bring Ctl and Esr1 within tolerance; no second reading was run.
+    response: Added two readings of the session rate, the rate scaled by the session's median Mean_FR ratio
+      (2,144; Ctl 542, Npy 476, Esr1 356) and the code's Mean_FR (2,143; 540, 475, 357). Ctl, Npy and Esr1
+      stay outside tolerance; the outcome is unchanged.
+  - claim: fig4g-opto-tuning-score
+    agrees: true
+    outcome: not_reproduced
+    reason: Esr1 against Ctl is not significant under any reading; corrected p is 0.648 for all fitted units
+      and 0.958 for tuned units only, and 0.16 to 0.80 with the all light trains regressor. The Vglut2 mean
+      (2.735) is outside 3.337 +/- 0.409. Only 7 of the 10 Esr1 mice have units.
+    response: No change of outcome. Added the fitted sets of the other rate readings and of the code's tmu
+      lists (Esr1 p 0.515 to 0.795), and the agreement of the tuning scores with the code's.
+  - claim: fig4g-tuned-unit-counts
+    agrees: true
+    outcome: partially_reproduced
+    reason: Only 2 of 8 counts are within tolerance (seeds 2 to 5 of 8, never 6 or more). The ordering holds;
+      units tuned to the light, both signs, are Vglut2 357 and Esr1 101, above Ctl 53 and Npy 63.
+    response: No change of outcome. Added the code's tuned flags (the paper's counts) against the flags here
+      on the same units, and the counts with the code's tmu units as the fitted set (3 of 8 within).
+  - claim: ed8h-waveform-classes
+    agrees: true
+    outcome: reproduced
+    reason: FS flags give 606 units (expected 564 +/- 56) and RS flags 3484 (expected 3418 +/- 342). Both
+      classes contain light-tuned units in Vglut2 and Esr1.
+    response: No change.
+  - claim: ed8o-conditioned-units
+    agrees: true
+    outcome: reproduced
+    reason: Under reading (a), conditioned-unit fractions are Vglut2 14.6% and Esr1 13.6% against Ctl 1.8%,
+      and this holds with the first 50 trials too. Reading (b) fails (Vglut2 has 0 units). Reported as a
+      possible misreading of the paper, reading (a) never tests any change over trials. In the code,
+      resp[-10] is missing a colon and is followed by "or True", dead logic.
+    response: No change of outcome. The possible misreading is added to questions/calvigioni-2023.yaml. The
+      dead condition is removed; the p-value was and is always computed, so no number changed.
+  - claim: ed8r-comodulated-units
+    agrees: true
+    outcome: reproduced
+    reason: Primary tuning by absolute maximum, Vglut2 has 62 comodulated units against 22.3 expected by chance
+      (p 1e-12), Esr1 20 against 10.7 (p 0.006). This holds at all 5 seeds and with the code's signed-maximum
+      variant.
+    response: No change; the fitted-set variants (Esr1 p 0.003 to 0.007) are added.
+  - claim: ed9a-pca-divergent-block2
+    agrees: true
+    outcome: reproduced
+    reason: The rule is met in 20 of 20 draws, at all 5 seeds. In block 2 the distances from Ctl are Esr1 6.56
+      and Vglut2 8.26, against Npy 1.04. Block 2 averages every other trial (50), where the claims file says
+      all trials of the block; this is stated, and the margins are large.
+    response: No change.
+  - claim: fig4h-opto-clusters
+    agrees: true
+    outcome: partially_reproduced
+    reason: Of 5 opto clusters, only one (cluster 12, 83 units, 100% Vglut2/Esr1) meets the 90% rule. 2189
+      units were clustered, against an expected 1770 +/- 177. Whether the paper's clustering features are PCA
+      scores or normalised loadings could not be checked without the MATLAB code.
+    response: No change. The fitted-set variants (one cluster meets the rule in each) are added. The
+      clustering features were not revisited; the claims file's criterion and the Methods were followed.
+  - claim: ed9bg-state-clusters
+    agrees: true
+    outcome: reproduced
+    reason: 11 of 15 clusters meet the criterion (signed-rank and rank-sum tests both give 11), against at least
+      5 required. Reported as a possible misreading, the rule is weak, 11 of 15 clusters pass.
+    response: No change of outcome; the question is added to questions/calvigioni-2023.yaml.
+  - claim: fig4i-activity-modes
+    agrees: true
+    outcome: partially_reproduced
+    reason: Part (i) holds in every reading (for example Esr1 25.9 and Vglut2 163 against Ctl 4.3 and Npy 3.7).
+      Part (ii) fails in every reading; the state-mode ranges of blocks 1/2 and 3/4 overlap. Reported as a
+      possible misreading, part (ii) asks that the block ranges over the whole -2.1 to 3 s window do not
+      overlap, stricter than the paper's "complete separation across time", which may mean separation at each
+      time point.
+    response: No change of outcome. The question is added to questions/calvigioni-2023.yaml, and the paper's
+      reading is shown as a variant; the blocks keep one order at all 102 time points under every reading.
+  - claim: fig4jl-pl-esr1
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced (tentative). PL ranks first in Esr1 for 2 of 3 measures (state shift and decoding); the
+      light-tuned fraction ranks ILA first. In Vglut2, 4 of 4 subregions are above the Ctl maximum, at all
+      seeds. Both PL wins may come from PL having the most units; measure 3 compares Esr1 minus Ctl at a
+      different unit number in each subregion, and measure 2 sums the projection over units. A comparison at
+      a common unit number, or a per-unit normalisation, could change the verdict and was not run.
+    response: Both were run. The decoding gain at a common 55 units still ranks PL first. The state shift per
+      unit, or at the smallest subregion's unit number, does not, and the Esr1 part then fails. The outcome
+      stays reproduced, now marked as resting on the summed projection (the criterion's wording), with a
+      deviation, a question to the paper's authors (new methods_unavailable finding), and the code's own
+      per-region outputs shown, which rank PL first in Esr1.
+  - claim: fig4k-decoding-pl
+    agrees: true
+    outcome: reproduced
+    reason: PL accuracy at 150 units, Esr1 0.964 and Vglut2 0.938 against Ctl 0.849 and Npy 0.846. Both margins
+      are far larger than the s.d. (0.03 or less) under both readings and at all 5 seeds. The decoders z-score
+      over all data before cross-validation and split time bins at random within trials; this follows the
+      paper's code, but the accuracies probably include slow drift.
+    response: No change of outcome. Added a variant with folds of whole trials and z-scoring on the training
+      fold only (Esr1 0.940, Vglut2 0.914, Ctl 0.809, Npy 0.798); the rule still holds.
+  - claim: ed9no-decoding-other-regions
+    agrees: true
+    outcome: not_reproduced
+    reason: In all 11 of 11 subregion and block-pair sets, some genotype exceeds another by more than the s.d.
+      (48 such comparisons under reading a, 40 under b, 46 to 48 across seeds). Esr1 is highest almost
+      everywhere. Reported as a possible misreading, the larger s.d. over splits bound (often 0.01 to 0.04)
+      makes a claim of absence almost impossible to reproduce.
+    response: No change of outcome; the question is added to questions/calvigioni-2023.yaml.
+  - claim: ed10-female-mild-aversive
+    agrees: true
+    outcome: blocked
+    reason: Anatomy, freely moving behaviour and patch-clamp data are not in the dandiset. The archive holds
+      only the mPFC Neuropixels files.
+    response: No change.
+  - claim: fig5f-stress-index-female
+    agrees: true
+    outcome: blocked
+    reason: Anatomy, freely moving behaviour and patch-clamp data are not in the dandiset. The archive holds
+      only the mPFC Neuropixels files.
+    response: No change.
+  - claim: fig5g-firing-shift
+    agrees: true
+    outcome: blocked
+    reason: Anatomy, freely moving behaviour and patch-clamp data are not in the dandiset. The archive holds
+      only the mPFC Neuropixels files.
+    response: No change.
+  - claim: fig5kl-burst-female-intrinsic
+    agrees: true
+    outcome: blocked
+    reason: Anatomy, freely moving behaviour and patch-clamp data are not in the dandiset. The archive holds
+      only the mPFC Neuropixels files.
+    response: No change.

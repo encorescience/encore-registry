@@ -22,7 +22,7 @@ the Patch-seq expression data are read from the paper's BioStudies deposit (S-BS
 | Opto clusters made of Vglut2 and Esr1 units | Partially reproduced |
 | Five state clusters | Reproduced |
 | Activity modes | Partially reproduced |
-| PL concentration in Esr1, spread in Vglut2 | Reproduced |
+| PL concentration in Esr1, spread in Vglut2 | Reproduced (assumed) |
 | Baseline PL activity decodes block 1 against 2 better in Vglut2 and Esr1 | Reproduced |
 | No decoding difference in the other subregions | Not reproduced |
 | Pupil and eye-closing claims (three) | Blocked: data missing |
@@ -42,9 +42,9 @@ differences from the paper's method and the findings about the data, is
 Checks made on the data (shown in the notebook's `sanity` cells): counts of files, units, trials
 and blocks per session and group; the timing of tone, light and air puff against the trial table;
 the shared clock of spikes and trials (tone and light responses at true against shifted trial
-starts); the region labels of the electrodes; the units' quality and waveform columns.
+starts); the unit order of the files against the code's Mean_FR and GLM outputs; the region labels of the electrodes; the units' quality and waveform columns.
 
-- `reproduce_calvigioni_2023.ipynb`: the analysis. It takes about 15 minutes, most of it the
+- `reproduce_calvigioni_2023.ipynb`: the analysis. It takes about 12 minutes, most of it the
   GLM shifts and the decoding under five seeds.
 - `esr1npx.py`: loading the files, the unit selection, the GLM with circular-shift tuning scores,
   peri-event rates, the decoding and the Patch-seq tables. Other notebooks on this dandiset can import it.
