@@ -604,6 +604,81 @@ findings:
     (analysis/activity_modes). In Esr1 the summed projection ranks PL first, the per-unit projection
     and the projection at a common unit number do not. Question for the paper's authors, how the
     per-region state shift was computed and scaled.
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  found: on_prompt
+  statement: The trials table's opto_pulse_ts column, described only as 'individual pulses
+    timestamps', has no unit, and its values are not seconds. In every file the first value of the
+    first block-2 trial is 11,574.1 times the time of that pulse in the OptogeneticSeries (1e9 /
+    86400). The pulse times in seconds are in the OptogeneticSeries timestamps.
+  versions:
+  - 0.230417.1502
+  - 0.261121.1750
+  notebook: earlier_findings.ipynb
+  output: earlier-finding-6
+- kind: other
+  about: data
+  severity: minor
+  found: on_prompt
+  statement: Three sessions hold more tone events in AudStim_10kHz than the task has tone trials,
+    629 in 268951, 520 in 273853 and 570 in 273858, against 200 in the other files (250 in 259112,
+    201 in 258416). In these three files the trials table flags the light-alone blocks 5 to 12 as
+    10 kHz tone trials, with tone events at their starts, where the paper's blocks 5 to 8 have light
+    alone; 101 events in 268951 and 50 in 273858 fall at no trial start (about 2,609 to 3,290 s).
+  versions:
+  - 0.230417.1502
+  - 0.261121.1750
+  notebook: earlier_findings.ipynb
+  output: earlier-finding-7
+- kind: metadata_error
+  about: data
+  severity: minor
+  found: on_prompt
+  statement: The trials table's airpuff_duration, described in seconds, is 0.02 in every block-4
+    trial of every file, where the Methods give an air puff of 50 ms.
+  versions:
+  - 0.230417.1502
+  - 0.261121.1750
+  notebook: earlier_findings.ipynb
+  output: earlier-finding-8
+- kind: metadata_error
+  about: data
+  severity: major
+  found: on_prompt
+  statement: The optogenetic stimulus site is the same in all 25 files, location 'LHA (Lateral
+    Hypothalamic Area)' and description 'PhotoStimulation (ChR2) of VGlut2 positive LHA-LHb
+    projecting neurons', also for the Npy-cre, Esr1-cre and C57BL/6J mice. The paper stimulates LHA
+    somata in the retrograde and LHb terminals in the anterograde Esr1-cre mice, and only the
+    session table of the paper's code says which five Esr1-cre mice are which.
+  versions:
+  - 0.230417.1502
+  - 0.261121.1750
+  notebook: earlier_findings.ipynb
+  output: earlier-finding-9
+- kind: other
+  about: data
+  severity: minor
+  found: on_prompt
+  statement: The files hold two saturation series, 'spike saturation' and 'LFP saturation', and the
+    Methods remove spikes in 'LFP saturation periods' with a margin of 1 s. In session 147463 one
+    'LFP saturation' period runs from 1500.1 to 2670.6 s and covers all of block 3 (2123.5 to 2621.0
+    s), so that removal leaves no block-3 spike in any of its 209 selected units. The paper's code
+    removes the 'spike saturation' periods, 274.3 s at most.
+  versions:
+  - 0.230417.1502
+  - 0.261121.1750
+  notebook: earlier_findings.ipynb
+  output: earlier-finding-10
+- kind: methods_unavailable
+  about: paper
+  found: on_prompt
+  statement: The quality control of the hierarchical clustering does not give the paper's 1,770
+    (Results) or 1,788 (Methods) units. The code's rule
+    (Fig4h_Extended_Data_Fig8r_Extended_Data_Fig9b-g_Hierachical_clustering.m), more than 200 of
+    1,600 smoothed 10 ms bins above 0.5 Hz, keeps all 1,937 units of the code's GLM outputs (the
+    fewest active bins is 454); keeping 1,770 would need a cutoff of 1,257 bins. Question for the
+    paper's authors, which rule reduced the fitted units to 1,770 or 1,788.
 verifications:
 - date: '2026-12-02'
   kind: agent
@@ -1151,3 +1226,188 @@ verifications:
       quantity fails under the main fitted set and give the three mixed opto clusters. The possible misreading is added
       to questions/calvigioni-2023.yaml as a question for a reader; the claim is left as written. The notebook's
       conclusion and summary and the README give the new outcome.
+reconciliation:
+  earlier: calvigioni-2023-01
+  date: '2026-12-02'
+  blind: true
+  findings:
+  - finding: 1
+    status: still_present
+    now: 1
+    note: Finding 1 reports the same Vglut2-cre labels of 216300 and 216301 against C57BL-6J in the
+      code's session table, and shows that the processed assets and labels are the same in versions
+      0.230417.1502 and 0.261121.1750.
+  - finding: 2
+    status: still_present
+    now: 3
+    note: Finding 3 lists the same ten subjects labelled female, against the Fig. 4 legend's male
+      mice.
+  - finding: 3
+    status: still_present
+    now: 8
+    note: Finding 8 names the same four sessions (128515, 258412, 259112, 273853) without units in
+      the four subregions, so that units come from 21 mice and Esr1 from seven.
+  - finding: 4
+    status: still_present
+    now: 4
+    note: Finding 4 reports opto_power 0 in every trial and OptogeneticSeries values far below the
+      paper's 6 mW (0.22 to 1.01 in the two sessions it shows, where the earlier attempt gave peaks of
+      0.9 to 3.3 per session).
+  - finding: 5
+    status: still_present
+    now: 6
+    note: Finding 6 reports the same undescribed blocks 9 to 12, the block 0 and the 100-trial block 1
+      of 259112; it does not repeat the blocks of 51 to 61 trials, in files that are the same assets.
+  - finding: 6
+    status: still_present
+    now: 15
+    note: Checked in earlier_findings.ipynb (cell earlier-finding-6). The column is still described
+      only as 'individual pulses timestamps', without a unit, and its values are 11,574.1 times the
+      pulse times in every file.
+  - finding: 7
+    status: still_present
+    now: 16
+    note: Checked in earlier_findings.ipynb (cell earlier-finding-7). The three sessions still hold
+      629, 520 and 570 tone events; most extra events fall at starts of blocks 5 to 12, which these
+      files flag as tone trials, and 101 (268951) and 50 (273858) fall at no trial start.
+  - finding: 8
+    status: still_present
+    now: 17
+    note: Checked in earlier_findings.ipynb (cell earlier-finding-8). airpuff_duration is 0.02 s in
+      every block-4 trial of every file, against the paper's 50 ms.
+  - finding: 9
+    status: still_present
+    now: 18
+    note: Checked in earlier_findings.ipynb (cell earlier-finding-9). All 25 files give the site as
+      LHA, with a description of Vglut2 LHA-LHb neurons in every genotype; only the code's table
+      separates the retrograde and anterograde Esr1-cre mice.
+  - finding: 10
+    status: still_present
+    now: 19
+    note: Checked in earlier_findings.ipynb (cell earlier-finding-10). The 'LFP saturation' period of
+      147463 from 1500.1 to 2670.6 s covers block 3, and removing it leaves no block-3 spike in any of
+      the 209 selected units.
+  - finding: 11
+    status: still_present
+    now: 10
+    note: Finding 10 reports the same gap in Fig4g_GLM_tuning.m, that the units fitted cannot be
+      reproduced because the binned counts and their duration come from analysis/Binned_FR, not in
+      the repository. It frames it as the rule and duration, and did not test the commented
+      restriction to blocks 1 to 4.
+  - finding: 12
+    status: still_present
+    now: 9
+    note: Finding 9 reports that the code's tmu lists (1,937 units) hold fewer units than the code's
+      own rules select; the count differs (61 extra units over blocks 1 to 4 in the earlier attempt,
+      2,195 against 1,937 over the whole session here) because the two fit over different periods.
+  - finding: 13
+    status: still_present
+    now: 10
+    note: Finding 10 asks the paper's authors the same question about the GLM's period, as the
+      duration and rule that give 1,945 units. The part about the saturation series is reported by
+      finding 19.
+  - finding: 14
+    status: still_present
+    now: 12
+    note: Finding 12 asks the same question about the latency rule and baseline of Extended Data Fig.
+      7b-d, with the same dependence on a pre-trial or a pre-air-puff baseline.
+  - finding: 15
+    status: still_present
+    now: 13
+    note: Finding 13 reports the same unnamed Ephys_Category codes 1 to 6 of BioStudies S-BSST1069
+      and asks which type each stands for.
+  - finding: 16
+    status: still_present
+    now: 2
+    note: Finding 2 reports the same missing pupil and eye traces, present in 128514 only. The missing
+      LHA optotagging recordings are not a finding of this attempt, but its notebook shows no LHA
+      electrode and it blocks ed1j-optotagged-tonic as data_missing.
+  - finding: 17
+    status: still_present
+    now: 8
+    note: Finding 8 reports the same mismatch, units from seven Esr1-cre mice against the paper's ten.
+      The Bonferroni-corrected p values above 1 in Supplementary Table 6 are in the paper, which has
+      not changed, and are not reported by this attempt.
+  - finding: 18
+    status: still_present
+    now: 20
+    note: Checked in earlier_findings.ipynb (cell earlier-finding-18). The code's rule keeps all
+      1,937 tmu units (fewest active bins 454), and 1,770 would need a cutoff of 1,257 bins.
+  - finding: 19
+    status: still_present
+    now: 7
+    note: Finding 7 reports the missing curation label of the units table, and finding 2 the eye_area
+      trace of 128514 described as a smoothed pupil trace.
+  outcomes:
+  - claim: code-outputs-link
+    earlier: partially_reproduced
+    cause: reading
+    choice: Over which period the GLM selection's mean count per 100 ms bin is taken, the earlier
+      attempt using the session start to 2 s before block 5 (the restriction commented out in
+      Fig4g_GLM_tuning.m) and this attempt the whole session (GLM_restrict = 0).
+    note: Over blocks 1 to 4 the earlier attempt found 18 of 25 sessions identical to the tmu lists,
+      no tmu unit missed, and per-genotype counts 492, 743, 445 and 318 within 10% of 482, 738, 406
+      and 311. Over the whole session both attempts find only 4 identical sessions, and this attempt's
+      counts (547, 784, 489, 375) are outside 10% for Ctl, Npy and Esr1. The processed files are the
+      same assets in both versions.
+    supports: partially_reproduced
+    confidence: high
+  - claim: fig4g-glm-units
+    earlier: reproduced
+    cause: reading
+    choice: Over which period the mean count per 100 ms bin of the code's rule is taken, the earlier
+      attempt using blocks 1 to 4 (to 2 s before the first block-5 trial) and this attempt the whole
+      session.
+    note: Under the coded reading (a), blocks 1 to 4 give 1,995 units (Ctl 492, Vglut2 743, Npy 443,
+      Esr1 317), all within 10%, and the whole session gives 2,195 in both attempts (this attempt's
+      547, 784, 489, 375), outside for the total, Ctl, Npy and Esr1. That the blocks 1 to 4 selection
+      matches the code's tmu lists index for index in 18 sessions favours it as the period the paper
+      used.
+    supports: reproduced
+    confidence: high
+  - claim: fig4h-opto-clusters
+    earlier: partially_reproduced
+    cause: label
+    note: Both attempts find two opto clusters that meet the 90% rule (earlier 64 and 87 units, all
+      from Vglut2 and Esr1 mice; this attempt 133 units at 100% and 51 at 98%), and both keep more
+      units than 1,770 +/- 177 (1,995 and 2,189). The earlier attempt made the failed unit count
+      partial; this attempt, with its round-3 verifier, judged by the cluster condition and put the
+      count down to the larger fitted set already counted against fig4g-glm-units.
+    confidence: high
+  - claim: fig4i-activity-modes
+    earlier: reproduced
+    cause: reading
+    choice: Which samples the linear SVM of the 'state' mode is trained on, the earlier attempt using
+      each trial's mean rate in the baseline window (as the code's nanmean(B1,3) in
+      Fig4i_Extended_Data_Fig9jk_Activity_mode_analysis.m does) and this attempt the 50 ms bins of
+      the smoothed trial averages.
+    note: Part (i) holds in both; part (ii) held in the earlier attempt (0 of 6 pairs of state-mode
+      ranges overlap) and fails here (blocks 1 and 2, and 3 and 4, overlap). A check in this
+      reconciliation on all 4,159 selected units, from -2.1 to 3 s, gives 0 overlapping pairs with
+      the state axis trained on single-trial baseline rates and 1 (blocks 3 and 4) with it trained on
+      the time bins, and the same with the window -2 to 5 s; the state axis comes first in the QR
+      step, so the other modes do not change it.
+    supports: reproduced
+    confidence: high
+  - claim: fig2d-markers
+    earlier: blocked
+    cause: reading
+    choice: Whether the unnamed Ephys_Category codes 1 to 6 of the Patch-seq deposit may be taken to
+      follow the paper's order of the six types, the earlier attempt judging that the counts do not
+      settle a mapping and blocking, this attempt assuming the order.
+    note: The deposit is the same in both (169 cells, codes with 12, 45, 38, 31, 28 and 9 cells, 6
+      without). Under the assumed order four of five marker assignments hold (Esr1 not highest in
+      RS-N), and with codes 3 and 4 swapped three of five; the claims file gives no criterion for this
+      claim.
+    confidence: medium
+  protocol: The earlier attempt was made under pilot-13 and this one under pilot-20. docs/pilot-notes.md
+    has a heading for pilot-14 only, which files records by paper, with one claims file per paper,
+    an attempt that uses every dataset of the paper it can load, `missing_datasets`, and claims
+    blocked with dataset_missing; this paper has one dataset, so it changed nothing here. The notes
+    have no headings for pilot-15 to pilot-20. From docs/protocol.md and tools/entry.py, pilot-15
+    requires `about` on findings of kind other and selection_undocumented, pilot-17 asks which notes
+    from the paper's authors were used, pilot-18 has the attempt rate each finding about the data
+    (the earlier findings were rated later under findings_review), pilot-19 asks a critical or major
+    finding for the cell that shows it and the versions it was seen in, and pilot-20 stops checks
+    that passed being recorded as findings rated none. These changed how the findings are recorded,
+    not how a claim is tested, and none explains a difference of outcome.
