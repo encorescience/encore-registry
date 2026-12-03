@@ -138,11 +138,11 @@ claims:
     unit: years
   - quantity: experts, men
     value: 13
-    tolerance: 1.3
+    tolerance: 0
     unit: subjects
   - quantity: naive, men
     value: 20
-    tolerance: 2
+    tolerance: 0
     unit: subjects
   - quantity: experts, mean BMI
     value: 23.54
@@ -166,8 +166,15 @@ claims:
     value: 2
     tolerance: 0.2
     unit: subjects
+  - quantity: experts, mean MMSE
+    value: 29.07
+    tolerance: 2.91
+  - quantity: naive, mean MMSE
+    value: 29.12
+    tolerance: 2.91
   criterion: Table 1 reports no test. Reproduced when the values the dataset holds are within
-    tolerance (counts must match exactly, since 10% of them is under one subject) and the
+    tolerance (subject counts must match exactly, tolerance 0, since they are the paper's counts
+    of enrolled subjects and a different count means a different set of subjects) and the
     directions hold (experts lower BMI, higher activity, more men and Asians). Values the dataset
     lacks are reported as not testable.
 - id: table1-randomized-groups
@@ -209,7 +216,8 @@ claims:
     value: 26.54
     tolerance: 2.65
     unit: kg/m2
-  criterion: Table 1 reports no test; "comparable" is judged on the table's values. Reproduced
+  criterion: Table 1 reports no test; "comparable" is judged on the table's values. Subject
+    counts have tolerance 0, since they are the paper's counts of enrolled subjects. Reproduced
     when the arm sizes and gender counts match exactly and the means the dataset holds are within
     tolerance.
 - id: retention-6-months
@@ -227,7 +235,8 @@ claims:
     value: 27
     tolerance: 0
     unit: subjects
-  criterion: Counted as subjects with a 6-month 10-minute walk in the dataset. A count lower by
+  criterion: Subject counts, tolerance 0 as in table1-randomized-groups. Counted as subjects with a
+    6-month 10-minute walk in the dataset. A count lower by
     walks excluded under the 5% discontinuity rule is reported, with the number excluded, and is
     not a failure.
 - id: xs-experts-higher-all-models
@@ -625,8 +634,7 @@ claims:
     slopes are within tolerance, and the likelihood ratio test against Model 1 has p < 0.05.
 - id: rct-model3-age-gender
   statement: Adjusting for age, gender and hallway length, the group difference in the change of
-    alpha was only 0.011 and not significant (p = 0.348; effect size 0.056), more than an order
-    of magnitude smaller than the cross-sectional difference of 0.058.
+    alpha was only 0.011 and not significant (p = 0.348; t = 0.95; effect size 0.056).
   source: Results, Longitudinal comparisons, Detrended fluctuation analysis, paragraph 1; Table 3,
     Model 3; Discussion, paragraph 6
   quote: Model 3 which adjusted for baseline age, gender and hallway length indicated a group
@@ -683,7 +691,7 @@ claims:
   statistics:
   - test: linear regression
     p: 0.201
-    n: participants randomized to Tai Chi with a 6-month walk
+    n: participants randomized to Tai Chi (number not given)
   criterion: A claim of absence with a direction. Linear regression of the change in alpha on
     total hours of exposure (Methods, Statistical analysis, paragraph 2), under D11. Reproduced
     when the slope is positive and p >= 0.05; not reproduced when p < 0.05 or the slope is
@@ -757,3 +765,17 @@ claims:
   criterion: A claim of absence, as rct-gait-speed-no-difference with the executive function
     Z-score as outcome. Reproduced when p >= 0.05; not reproduced when p < 0.05. Not testable if
     the dataset holds no executive function measures.
+checks:
+- date: 2026-12-03
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - table1-experts-vs-naive, men counts 13 and 20 had 10% tolerances (1.3, 2) while the criterion required exact counts on the false ground that 10% is under one subject; tolerances set to 0 and the reason restated (counts of enrolled subjects).
+  - table1-experts-vs-naive, the statement names MMSE but no value was expected; added Table 1 MMSE means 29.07 and 29.12 with 10% tolerance.
+  - table1-randomized-groups and retention-6-months, tolerance 0 on subject counts had no stated reason; reason added to the criteria.
+  - rct-model3-age-gender, the statement said the 0.011 group difference was more than an order of magnitude smaller than the cross-sectional 0.058; the Results say this of the 0.002 change in the Tai Chi group (0.011 is about a fifth of 0.058). Clause removed; t = 0.95 (Discussion, paragraph 6) added to the statement.
+  - rct-dose-response, n said "with a 6-month walk", which the paper does not say; replaced with the paper's group and a note that the number is not given.
+  - Checked and left as written, the tolerances of every claim (half the 95% CI or 10%), the ML reading (AIC minus deviance), D5 and D6 (the parameter counts and Delta DF of Tables 2 and 3, and the likelihood ratio p-values, which match the printed Delta DF), and D8 to D10.
+  - Open, D11. Which change in alpha (baseline to 3 or to 6 months) and which covariates the dose-response regression uses are not stated; the file adopts one reading, as the rule for claims of absence allows.
+  - Open, Table 1 gives executive function Z-scores (0.28 and -0.12) that no claim tests, since the Z-score construction rests on ref 41, which was not read.
