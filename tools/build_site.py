@@ -16,6 +16,7 @@ entries/ and transcripts/, and writes:
     contact/index.html            the address to write to
     institutions/details/         the same in technical detail, for research computing and IT
     check/index.html              how to run the check on your own data
+    runners/index.html            how another organization adds attempts to the registry from its own runner
     datasets/index.html           every target, filterable and paginated
     datasets/<archive>/<id>/      one static page per attempted dataset, and one per earlier attempt
     dandisets/<id>/               redirects to the dataset's page, for links made before
@@ -76,6 +77,8 @@ SITE_NAME = "Encore Science"
 PROTOCOL_REPO_URL = "https://github.com/encorescience/encore-protocol"
 PROTOCOL_BLOB = f"{PROTOCOL_REPO_URL}/blob/{(ROOT / 'protocol.lock').read_text().strip()}"
 ENCORE_DOCS = PROTOCOL_BLOB + "/docs/encore.md"
+OUTSIDE_RUNS_DOCS = PROTOCOL_BLOB + "/docs/outside-runs.md"
+RUNNER_REPO_URL = "https://github.com/encorescience/encore-runner"
 SITE_URL = "https://encorescience.org/"
 SITE_DESCRIPTION = ("AI agents try to reproduce the key findings of papers from their open data, and record every "
                     "outcome and what they find about the data.")
@@ -2184,7 +2187,8 @@ def footer(data: dict, root: str) -> str:
                             ("Pipeline", f"{root}pipeline/"), ("Data as JSON", f"{root}api/index.json")])
         + column("Method", [("Steps of a check", f"{root}method/"), ("Protocol", PROTOCOL_URL),
                             ("Reading an outcome", f"{root}registry/#caution"),
-                            ("Badges", f"{REPO_URL}/blob/main/docs/badges.md"), ("Agent runs", f"{REPO_URL}/actions")])
+                            ("Badges", f"{REPO_URL}/blob/main/docs/badges.md"), ("Agent runs", f"{REPO_URL}/actions"),
+                            ("Run attempts yourself", f"{root}runners/")])
         + column("Use Encore", [("For journals", f"{root}journals/"), ("For institutions", f"{root}institutions/"),
                                 ("For funders", f"{root}funders/"), ("For authors and labs", f"{root}labs/"),
                                 ("For archives", f"{root}archives/"), ("Check your own data", f"{root}check/"),
@@ -3697,7 +3701,9 @@ encore check DANDI:001234 --draft --paper paper.pdf      # a dataset in an archi
     <div class="panel"><h2>Put a dataset on the record</h2>
       <p>To have a published dataset checked in the public registry, ask for a run with
       <code>encore request</code>: a first attempt on a dataset with a paper, or a repeat after its data were
-      fixed. <a href="{REPO_URL}/blob/main/docs/queue.md">The queue</a></p></div>
+      fixed. <a href="{REPO_URL}/blob/main/docs/queue.md">The queue</a></p>
+      <p>To run attempts for the registry from your own GitHub organization, see
+      <a href="{root}runners/">Add attempts to the registry</a>.</p></div>
   </div>
   <div class="panel contact-panel"><h2>The full documentation</h2>
     <p>Every command and option is in the <a href="{ENCORE_DOCS}">documentation of the <code>encore</code>
@@ -3707,6 +3713,61 @@ encore check DANDI:001234 --draft --paper paper.pdf      # a dataset in an archi
     return shell(data, f"Check your own data · {SITE_NAME}", root, "check", body, path="check/",
                  description="Run the Encore check on your own dataset before you deposit it: the encore command "
                              "tests the claims of your paper on your data, on your own machine.")
+
+
+def page_runners(data: dict) -> str:
+    """How another organization adds attempts to the public registry from its own fork of encore-runner, with its
+    own Claude account and its own copy of the papers: what the protocol's docs/outside-runs.md says, in brief."""
+    root = "../"
+    body = f'''<header class="page">
+  <h1>Add attempts to the registry</h1>
+  <p class="lede">CatalystNeuro is not the only one who can add attempts to the registry. A lab, an archive or a
+  journal can run attempts on the papers it cares about, from its own GitHub organization, with its own Claude account.
+  The attempt comes to the registry with a signature for each run, the registry checks it, and the site names the
+  organization that ran it.</p>
+</header>
+<main class="journals check runners">
+  <h2 class="section-head" id="how">How it works</h2>
+  <ol class="steps">
+    <li class="panel"><span class="offer-n">1</span><div><h3>Your organization forks <a href="{RUNNER_REPO_URL}">encore-runner</a></h3><p>The fork runs the protocol's own workflows, with your Claude API key or subscription and your own private copy of the papers.</p></div></li>
+    <li class="panel"><span class="offer-n">2</span><div><h3>Each run is signed</h3><p>GitHub signs the output of every run as made by the protocol's workflow, in your repository, from the state the run before it left. A workflow in a fork cannot sign as the protocol's.</p></div></li>
+    <li class="panel"><span class="offer-n">3</span><div><h3>The registry checks the attempt</h3><p>It checks every signature, that each run started where the last one ended, and that each role changed only its own files. Then the notebooks run again from a clean environment, and a person merges the attempt.</p></div></li>
+    <li class="panel"><span class="offer-n">4</span><div><h3>The site names who ran it</h3><p>The attempt's page names the organization accountable for it, next to its claims, notebooks and findings.</p></div></li>
+  </ol>
+  <div class="grid2">
+    <div class="panel"><h2>Choose your papers</h2>
+      <p>Run the papers and datasets that matter to you: your lab's, your archive's or your field's. A paper the
+      registry does not list yet is added first; ask for it with <code>encore request</code> or an issue on the
+      <a href="{REPO_URL}">registry</a>.</p></div>
+    <div class="panel"><h2>Your account stays yours</h2>
+      <p>Your runs, your compute and your Claude account stay in your GitHub organization. CatalystNeuro never holds
+      your key. Your runs read the registry and never write to it.</p></div>
+    <div class="panel"><h2>Verification</h2>
+      <p>Your runner makes its own verification rounds, with the same prompts and the same isolation as
+      CatalystNeuro's: a verifier sees only its materials. The registry can add a verification round of its own to
+      any attempt.</p></div>
+    <div class="panel"><h2>Approval</h2>
+      <p>When your attempt is finished, you tell the registry with its <em>Outside attempt</em> form; the run's
+      summary links to it. Attempts from a new fork wait until a maintainer approves them. The registry can list a
+      fork whose attempts go straight on.</p></div>
+  </div>
+  <div class="panel"><h2>What the fork needs</h2>
+    <ul class="receives">
+      <li>A Claude API key, or a token for a Claude subscription, as a repository secret. Runs are billed to that
+      account, or count against that subscription.</li>
+      <li>A private repository of the papers, laid out as Encore's own store, and a read-only deploy key for it.
+      Papers are copyrighted, so each organization keeps its own copy.</li>
+      <li>The name the attempt records as accountable for it, for example a lab and its university.</li>
+    </ul>
+    <p>The fork itself is public, as a fork of a public repository is, and holds no papers and no keys.</p></div>
+  <div class="panel contact-panel"><h2>The full documentation</h2>
+    <p>Setting up a fork, the order of an attempt's runs and every check the registry makes are in
+    <a href="{OUTSIDE_RUNS_DOCS}">Attempts from encore-runner</a>. To check your own data without adding anything to
+    the registry, use the <a href="{root}check/"><code>encore</code> command</a>.</p></div>
+</main>'''
+    return shell(data, f"Add attempts to the registry · {SITE_NAME}", root, "runners", body, path="runners/",
+                 description="Run Encore attempts from your own GitHub organization with your own Claude account; "
+                             "the registry checks each signed run and names the organization that ran it.")
 
 
 ABOUT_STEPS = [
@@ -5437,7 +5498,8 @@ def build(data: dict, output: Path) -> None:
     (output / "index.html").write_text(page_home(data))
     for sub, page in (("registry", page_overview), ("journals", page_journals),
                       ("institutions", page_institutions), ("funders", page_funders), ("labs", page_labs),
-                      ("archives", page_archives), ("check", page_check), ("contact", page_contact)):
+                      ("archives", page_archives), ("check", page_check), ("runners", page_runners),
+                      ("contact", page_contact)):
         (output / sub).mkdir(exist_ok=True)
         (output / sub / "index.html").write_text(page(data))
     (output / "institutions" / "details").mkdir(exist_ok=True)
@@ -5786,7 +5848,7 @@ def sitemap(data: dict) -> str:
     """Every page of the site, for search engines; each dataset page dated by its latest attempt."""
     pages = [(p, data["generated"][:10])
              for p in ("", "registry/", "journals/", "institutions/", "institutions/details/", "funders/", "labs/", "archives/", "check/",
-                       "contact/", "method/",
+                       "runners/", "contact/", "method/",
                        "pipeline/")]
     pages += [(f"{kind}/", data["generated"][:10]) for kind in INDEX_LISTS]
     pages += [(page_of(d), max(a["date"] for a in atts)) for d, atts in current_attempts(data).items()]
