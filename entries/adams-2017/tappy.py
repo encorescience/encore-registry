@@ -47,7 +47,7 @@ details O1 to O9):
   or 'b'.
 - Group B key mapping (O8): the touch-typing split of the letter keys, letters only, space as S;
   other keys dropped. Latency is the press-to-press time between consecutive kept keys. Rows with a
-  press or release time that is not positive (one or more in every file, press near -1.4e9 s) are
+  press or release time that is not positive (819 rows in 78 of the 116 files, press near -1.4e9 s) are
   dropped before this, as the dataset's loader nqDataLoader.py (sanityCheck) drops them.
 - Random states: every split and every model takes its seed from the claim's seed (notebook).
 """

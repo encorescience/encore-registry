@@ -45,7 +45,7 @@ against file names; the users with and without metadata; the Impact field agains
 repeated rows; latency against the timestamps and flight time; recordings shared between users
 (none); for Group B, the key mapping, hold and latency ranges and kept keys per subject.
 
-- `reproduce_adams_2017.ipynb`: the analysis. It takes about 14 minutes on 4 CPUs, most of it the
+- `reproduce_adams_2017.ipynb`: the analysis. It takes about 24 minutes on 4 CPUs, most of it the
   model fits.
 - `tappy.py`: loading both datasets, the analysis subset, the 27 features of Table 4, the Group B
   key mapping, and the ensemble with the readings of the open details. Other notebooks on this
