@@ -30,7 +30,9 @@ reasoning and the differences from the paper's method.
 The kappas of Table 3 come out within a few thousandths of the paper's, with its effect sizes,
 and the ICCs and p-values of Table 4 for SE, SOL, LMI, PLMI, AHI, AI, HI and ArI within a few
 thousandths too. WASO does not match under the two readings of the claims file, and matches when
-taken as all wake in time in bed; a question on this is in `questions/alvarez-estevez-2022.yaml`.
+taken as all wake in time in bed. A reader asked about this (`questions/alvarez-estevez-2022.yaml`)
+found that all wake in time in bed is not a reading the paper allows, so the outcomes rest on the
+claims file's two readings.
 The dataset holds no scoring times and no oxygen desaturation events. The attempt record, with
 the reasons and the differences from the paper's method, is
 [`attempts/alvarez-estevez-2022-01.yaml`](../../attempts/alvarez-estevez-2022-01.yaml).
