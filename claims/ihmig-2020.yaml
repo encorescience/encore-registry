@@ -68,7 +68,8 @@
 #   - Bagged Trees. "Breiman's Random Forest" with "subspace dimension = 1" and "learning
 #     rate = 0.1" (the latter has no role in bagging). Readings are (a) bagged trees with all
 #     features candidates at each split; (b) a random forest with the square root of the
-#     number of features at each split. Random seed, a standard choice.
+#     number of features at each split; (c) one feature drawn at each split, "subspace
+#     dimension = 1" taken as printed. Random seed, a standard choice.
 #   - Normalized differences x-hat in NFD and NSD (Eqs 4, 5) are not defined. Readings are
 #     (a) the signal z-scored within the window (Picard et al., ref. 43, whose features these
 #     are); (b) the signal normalized as for Nmean (Eqs 1, 2).
@@ -540,8 +541,9 @@ claims:
   - table1-sb-observations
   criterion: Features HRNmean, EDANmean, EDANFD; SB labels, three levels; 60 s windows; SVM
     with a quadratic kernel and box constraint 1, with the two feature-scaling readings of
-    table3-hr1-60s-svm; 10-fold cross-validation; otherwise as in the opening comment, with
-    its readings and rule.
+    table3-hr1-60s-svm. How the three classes are coded for the SVM is not stated; readings
+    are (a) one-against-one (the MATLAB default); (b) one-against-all. 10-fold
+    cross-validation; otherwise as in the opening comment, with its readings and rule.
 - id: kappa-bands
   statement: Kappa follows accuracy; the two-level models of Table 5 have kappa in the
     substantial range (0.61 to 0.80), the SB and HR1 ones near its upper limit, and the
@@ -561,21 +563,32 @@ claims:
   criterion: Bands of Landis and Koch as the Methods give them. From the kappas of the five
     Table 5 claims, under the reading each of them is judged on. Reproduced when the three
     two-level kappas lie in 0.61 to 0.80, the two three-level kappas lie in 0.41 to 0.60
-    (or within 0.02 above it, the paper's "close to the substantial range"), and kappa ranks
-    the five models in the same order as accuracy within each level count. Partially
-    reproduced when the bands hold and the order does not.
+    (below 0.61, the lower bound of the substantial band), and kappa ranks the five models in
+    the same order as accuracy within each level count (this file's reading of "consistent
+    trend"; ties in kappa count as consistent). Partially reproduced when the bands hold and
+    the order does not.
 - id: two-level-above-three-level
   statement: Three-level accuracy is lower than two-level accuracy.
   source: Results, Evaluation of the machine learning algorithms, paragraph 1; Tables 3 and 4
   quote: Accuracy results are lower than the two-level case but fairly good considering the
     additional class
   depends_on:
+  - table3-hr1-60s-bagged
+  - table3-hr2-60s-bagged
+  - table3-hr1-60s-svm
   - table5-sb-two-level
+  - table5-hr1-two-level
+  - table5-eda2-two-level
+  - table4-sb-60s-bagged
+  - table4-sb-60s-tree
+  - table4-sb-60s-svm
   - table5-sb-three-level
-  criterion: Bagged Trees on the six features of Table 5, under the opening comment's methods.
-    For each of SB, HR1, HR2 and EDA2 labels at 10 s and 60 s, two-level against three-level
-    accuracy. Reproduced when two-level accuracy is higher in every one of the eight pairs;
-    partially reproduced when it is higher in at least six. No test is reported.
+  - table4-sb-nn50-three-level
+  - table5-hr2-three-level
+  criterion: The paper compares its favored results, Table 4 against Table 3. From the
+    accuracies of the twelve claims for the rows of Tables 3 and 4, under the reading each is
+    judged on. Reproduced when, for each window length (60 s and 10 s), the highest
+    three-level accuracy is below the lowest two-level accuracy. No test is reported.
 - id: bagged-trees-most-suitable
   statement: Bagged Trees is the most suitable classifier among the models studied, the most
     frequent classifier among the favored results for both two and three levels.
@@ -680,3 +693,32 @@ claims:
   quote: These algorithms were able to classify on-line without any significant delay
   criterion: The application and its libraries are not published and the paper gives no
     timing, so the claim cannot be tested as made. It is recorded for coverage.
+- id: literature-comparison
+  statement: The 10 s accuracies of the SB Bagged Trees models (89.8% two-level, 74.4%
+    three-level) are in the range of those reported by Barua et al. (85.63%) and Handouzi et
+    al. (76%), and the three-level accuracy is about 4% above that of Keshan et al. (70.15%).
+  source: Discussion, paragraphs 2 and 3; Table 6; Conclusion, paragraph 1
+  quote: Taking this into account, accuracy rates of our study for two-level and three-level
+    classification are very good as they are within the same range of the accuracy of Barua et
+    al. [ 31 ] and Handouzi et al. [ 32 ]
+  depends_on:
+  - table5-sb-two-level
+  - table5-sb-three-level
+  criterion: The other studies' accuracies are taken from Table 6 as the paper reports them and
+    are not tested. The claim adds no analysis; it is judged by the two claims it depends on
+    and is recorded for coverage.
+checks:
+- date: 2026-12-03
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - Opening comment, Bagged Trees. Added reading (c), one feature drawn per split, since the Methods print "subspace dimension = 1" and the two readings given did not include the literal one.
+  - table4-sb-60s-svm. Named the multiclass coding of the three-level SVM as open, with readings one-against-one and one-against-all; the Methods do not state it and it can change the result.
+  - kappa-bands. Removed the 0.02 margin above 0.60, which the paper does not give; the three-level band now ends below 0.61, the start of Landis and Koch's substantial band as the Methods list it. Marked the ranking test as this file's reading of "consistent trend".
+  - two-level-above-three-level. Replaced the criterion, which trained Bagged Trees on the six features for eight approach and window pairs the paper never reports (HR2 two-level, EDA2 three-level and others), with the paper's own comparison of Table 4 against Table 3 from the twelve table-row claims, and listed those claims under depends_on.
+  - literature-comparison. Added a claim for the comparison with related work (Discussion, Table 6, Conclusion), a finding the file did not cover; it is recorded for coverage and adds no test.
+  - Open. bagged-trees-most-suitable cannot follow the paper's selection, which ran 19 feature combinations and 18 model variations that are not listed, with no numeric rule for balanced class rates; its criterion (nine named classifiers, the six features, three of five settings) is a proxy written by the first reader, not the paper.
+  - Open. relevant-features counts relevance over five Bagged Trees runs with thresholds (four of six, at most two runs for an RSP feature) that the paper does not give; the paper ran sequentialfs for all classifiers and says nothing about how relevance was judged.
+  - Open. sb-comparable-to-hr uses thresholds for "comparable" (5 points, 10%) that the paper does not give, and judges on accuracy alone though the paper speaks of performance measures.
+  - Open. The figures were not seen (no PDF); the ROC values come from the Results text. Table 1 counts fall short of the window products by 1 to 12 and the paper does not say why.
