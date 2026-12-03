@@ -16,21 +16,23 @@ uphill walking. Version 1.0.2 holds the same files as version 1.0.1, which the p
 | 42364 reference beats, 27186 within the phases | Reproduced |
 | Peak HR and median breathing rate per phase | Reproduced |
 | FP and FN of eplimited per device | Partially reproduced |
-| Misclassification rates (NeXus P4 10.8%, Polar P3 6.6%) | Partially reproduced |
+| Misclassification rates (NeXus P4 10.8%, Polar P3 6.6%) | Not reproduced |
 | PPV 0.985 to 1.000, FNR 0.003 to 0.017 | Partially reproduced |
 | Participants with low F1 (Figure 5) | Partially reproduced |
 | Smith-Waterman FP, FN and misplaced counts (Table 5) | Not reproduced (assumed) |
 | Misplaced beats dominate and come from a few participants | Partially reproduced (assumed) |
 | NeXus without one participant, morphSQI 0.015 (P3) and 0.028 (P4) | Not reproduced (assumed) |
 | morphSQ rises as SNR falls on the Noise Stress Test database | Reproduced (outside data) |
-| morphSQ and Smith-Waterman rank the devices alike | Not reproduced (assumed) |
+| morphSQ and Smith-Waterman rank the devices alike | Reproduced (assumed) |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
 
 "Assumed" marks outcomes that rest on a method the paper leaves open: the form of Eq 1 and the
-morphSQ weights, the signal and SOMNOtouch lead used, and the deletion score of the RR alignment
-(Eqs 2 to 4 did not survive in the text). Each was run under every reading the claims file names.
+morphSQ weights, the signal, its bandpass filter and the SOMNOtouch lead used, and the deletion
+score of the RR alignment (Eqs 2 to 4 did not survive in the text). Each was run under every
+reading the claims file names; the overall morphSQI matches the paper with two of the three
+bandpass filters tried, but not with the one kept as the main reading.
 The reference beats and five-minute phases give the paper's beat counts exactly, and the detection
 counts of NeXus and Polar match the paper's. The attempt record, with the reasons and the
 differences from the paper's method, is
@@ -39,10 +41,12 @@ differences from the paper's method, is
 Checks made on the data (cells `sanity`, `clock` and `versions`): record lengths, beat counts and
 symbols, phase markers, channel names, units, ranges and missing samples, the sampling rates of the
 raw files, the clock shared by every ECG stream, the Polar beats and the reference beats (with a
-300 ms shifted contrast), the phase markers against Hexoskin's activity, and the files of versions
-1.0.0, 1.0.1 and 1.0.2. Problems are shown in the cells tagged `finding-...`.
+300 ms shifted contrast), the phase markers against Hexoskin's activity, flat or zero stretches in
+every ECG channel, the RR intervals of the raw files against the reference RR intervals, and the
+files of versions 1.0.0, 1.0.1 and 1.0.2. The eplimited port is checked on the MIT-BIH Arrhythmia
+Database. Problems are shown in the cells tagged `finding-...`.
 
-- `reproduce_blasing_2022.ipynb`: the analysis. It takes about eight minutes, most of it morphSQ
+- `reproduce_blasing_2022.ipynb`: the analysis. It takes about eighteen minutes, most of it morphSQ
   at every beat under every reading.
 - `ecgq.py`: loading the records and raw files, morphSQ, a port of eplimited (the R package's C
   code of EP Limited's OSEA detector), beat matching, and the RR alignment. Other notebooks on this

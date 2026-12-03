@@ -27,10 +27,11 @@ Where each parameter comes from:
   the largest absolute value of the bandpassed signal within 150 ms on either side (assumption,
   the usual way to place a detection on the peak). Matching tolerance 50 ms (Evaluation
   methodology).
-- RR intervals from raw files: eplimited at the native rate, each detection moved to the peak as
-  above and refined by a cubic spline through the 5 samples around it ("R peak locations were
-  refined using spline interpolation", Data preprocessing; the number of samples is a standard
-  choice).
+- RR intervals from raw files: eplimited at the native rate, its positions refined by a cubic
+  spline through the 5 samples around each ("R peak locations were refined using spline
+  interpolation", Data preprocessing; the number of samples is a standard choice). Moving each
+  detection to the largest bandpassed value within 150 ms first is a variant (``move``). The NeXus
+  files whose header says 8192 Hz are read at 8000 Hz (``NEXUS_RAW_FS``, Discussion, paragraph 3).
 - Smith-Waterman alignment (``align_rr``): match reward 1 - d^2/1000 for a difference d in ms,
   floored at 0 (Methods C: 1 at 0 ms, 0.9 at 10 ms, 0.6 at 20 ms, capped 0..1); insertion
   (gap in the reference) +0.9 (Methods C); deletion score is a reading (claims file O8, 0 or -1).
@@ -408,9 +409,16 @@ def align_rr(ref, query, gap_del=-1.0, ins=0.9, local=False, tol=50.0, span=None
     # the reference interval each event sits at, for per-phase and per-participant counts
     refpos = np.maximum.accumulate(np.where(ops != 3, ia, -1))
     refpos = np.maximum(refpos, 0) + i0
+    # misplaced beats (variant): one misplaced beat shifts the two intervals it bounds, so a run
+    # of r consecutive misplaced intervals (reading a) counts as max(r - 1, 1) beats
+    mis = bad & ~near_gap
+    edges = np.diff(np.r_[0, mis.astype(int), 0])
+    runs = np.flatnonzero(edges == -1) - np.flatnonzero(edges == 1)
     return dict(span=(i0, i1, j0, j1), FP=int((ops == 3).sum()), FN=int((ops == 2).sum()),
-                mis_a=int((bad & ~near_gap).sum()), mis_b=int(bad.sum()), pairs=int(is_pair.sum()),
-                mis_ref_idx=refpos[bad], mis_a_ref_idx=refpos[bad & ~near_gap],
+                mis_a=int(mis.sum()), mis_b=int(bad.sum()), pairs=int(is_pair.sum()),
+                mis_a_beats=int(np.maximum(runs - 1, 1).sum()),
+                pair_ref=ref[ia[is_pair]], pair_query=query[jb[is_pair]],
+                mis_ref_idx=refpos[bad], mis_a_ref_idx=refpos[mis],
                 fp_ref_idx=refpos[ops == 3], fn_ref_idx=refpos[ops == 2])
 
 
@@ -421,16 +429,26 @@ SOT_LEADS = ["SOT/EKG", "SOT/EKG 1", "SOT/EKG2", "SOT/EKG 3", "SOT/aVL", "SOT/aV
 CHANNELS = {"FAROS": RAWSYNC["FAROS"], "HEXOSKIN": RAWSYNC["HEXOSKIN"], "NEXUS": RAWSYNC["NEXUS"]}
 CHANNELS.update({"SOT:" + lead.split("/")[1]: lead for lead in SOT_LEADS})
 SIGNALS = ("filt", "raw", "bp")
+# other 3 to 20 Hz bandpass filters for morphSQ (variants, run on the main channels only): a
+# zero-phase Butterworth of order 4, and a zero-phase FIR (Hamming window, 513 taps, 2 s)
+FILTER_VARIANTS = ("bp4", "fir")
+FILTER_CHANNELS = ("FAROS", "HEXOSKIN", "NEXUS", "SOT:EKG 3")
 
 
 def device_signal(S, chan, which):
     """'filt': the dataset's preprocessed channel (<name>_filtered; Faros, Hexoskin, NeXus and
     SOT:EKG only); 'raw': the synchronized channel unfiltered; 'bp': the synchronized channel after
-    the 3 to 20 Hz bandpass (claims file O3, readings a and b)."""
+    the 3 to 20 Hz bandpass (claims file O3, readings a and b); 'bp4' and 'fir' the same with
+    the filters of FILTER_VARIANTS."""
     name = CHANNELS[chan]
     if which == "filt":
         return S[FILTERED_OF[chan]].values
     x = np.nan_to_num(S[name].values)
+    if which == "bp4":
+        return bandpass(x, FS, order=4)
+    if which == "fir":
+        h = signal.firwin(513, [3.0, 20.0], pass_zero=False, fs=FS)
+        return signal.filtfilt(h, [1.0], x)
     return x if which == "raw" else bandpass(x, FS)
 
 
@@ -443,10 +461,14 @@ def has_filtered(chan):
 
 
 # eplimited as the R package returns it (main), the same moved to the R peak, and the
-# py-ecg-detectors Hamilton port (claims file O5, readings a and b)
+# py-ecg-detectors Hamilton port (claims file O5, readings a and b). Two more amplitude scalings
+# of the eplimited input (variants, on the bandpassed synchronized channel only): the median
+# per-second peak at 200 units, and the physical signal at 200 units per mV, the scale of the
+# MIT-BIH records OSEA was developed on (11 bits over 10 mV).
 DETECTORS = {"eplimited": dict(method="eplimited", refine=False),
              "eplimited_refined": dict(method="eplimited", refine=True),
              "hamilton": dict(method="hamilton")}
+SCALE_VARIANTS = {"eplimited_amp200": 200.0, "eplimited_mv200": "mV"}
 
 
 def participant(subject, files=None):
@@ -455,6 +477,8 @@ def participant(subject, files=None):
              + ["POLAR/RR_filtered", "HEXOSKIN/breathing_rate", "HEXOSKIN/respiration_thoracic",
                 "HEXOSKIN/activity"])
     S = read_signals(subject, names, files)
+    hdr = read_header(subject)
+    units = {(RAWSYNC["NEXUS"] if n == NEXUS_ALT else n): u for n, u in zip(hdr.sig_name, hdr.units)}
     beats, symbols = read_beats(subject)
     markers = read_markers(subject)
     tab = pd.DataFrame({"subject": subject, "sample": beats})
@@ -467,13 +491,24 @@ def participant(subject, files=None):
     det = {}
     tol = int(round(0.050 * FS))
     for chan in CHANNELS:
-        for which in SIGNALS:
+        for which in SIGNALS + FILTER_VARIANTS:
             if which == "filt" and not has_filtered(chan):
+                continue
+            if which in FILTER_VARIANTS and chan not in FILTER_CHANNELS:
                 continue
             x = device_signal(S, chan, which)
             m = morphsq(x, beats)
             for key, v in m.items():
                 tab[f"{chan}|{which}|{key}"] = v
+            if which in FILTER_VARIANTS:
+                continue
+            if which == "bp":
+                per_mv = {"uV": 1000.0, "mV": 1.0}[units[CHANNELS[chan]]]
+                for meth, sc in SCALE_VARIANTS.items():
+                    d = detect(x, FS, refine=False, scale=200.0 / per_mv if sc == "mV" else sc,
+                               fixed=sc == "mV")
+                    dm, rm = match(d, beats, tol)
+                    det[(chan, which, meth)] = (d, dm, rm)
             if which != "raw":
                 # detection runs on the bandpassed signal (B): of the raw channel ('bp') or of
                 # the dataset's preprocessed channel ('filt'); three detectors (DETECTORS)
@@ -484,7 +519,7 @@ def participant(subject, files=None):
                     det[(chan, which, meth)] = (d, dm, rm)
     pol = np.flatnonzero(S["POLAR/RR_filtered"].values > 0.5)
     dm, rm = match(pol, beats, tol)
-    for meth in DETECTORS:
+    for meth in list(DETECTORS) + list(SCALE_VARIANTS):
         det[("POLAR", "bp", meth)] = (pol, dm, rm)
     lim5 = phase_limits(markers, len(S), "5min")
     br = {p: float(np.nanmedian(S["HEXOSKIN/breathing_rate"].values[s:e])) for p, (s, e) in lim5.items()}
@@ -493,7 +528,14 @@ def participant(subject, files=None):
     act = {p: float(np.nanmean(S["HEXOSKIN/activity"].values[s:e])) for p, (s, e) in lim5.items()}
     ranges = {c: (float(np.nanmin(S[c])), float(np.nanmax(S[c])), int(np.isnan(S[c]).sum()))
               for c in S.columns}
-    return dict(breathing_signal=br_sig, activity=act, ranges=ranges, subject=subject, tab=tab, det=det, n_samples=len(S), markers=markers,
+    # share of the record in one-second windows that are flat (no change) or all zero, per ECG
+    # channel (O7: whether a device covers the whole record)
+    nsec = len(S) // FS
+    flat = {}
+    for c in list(CHANNELS.values()) + list(FILTERED.values()):
+        w = np.nan_to_num(S[c].values[:nsec * FS]).reshape(nsec, FS)
+        flat[c] = (float((np.ptp(w, axis=1) == 0).mean()), float((np.abs(w).max(axis=1) == 0).mean()))
+    return dict(flat=flat, units=units, breathing_signal=br_sig, activity=act, ranges=ranges, subject=subject, tab=tab, det=det, n_samples=len(S), markers=markers,
                 limits=lim5, limits_next=phase_limits(markers, len(S), "next"), breathing=br,
                 symbols=symbols)
 
@@ -502,23 +544,43 @@ RAW_FILES = {"FAROS": ("FAROS", ["ECG"]), "HEXOSKIN": ("HX", ["4113:ECG_I"]),
              "NEXUS": ("NEXUS", ["Sensor-B:EKG", "Sensor-B:EEG"]), "SOT": ("SOT", None)}
 
 
-def raw_rr(subject, device, sot_lead="aVF", files=None, prefilter=False, method="eplimited"):
+# The NeXus raw files of x004 to x013 say 8192 Hz in their EDF header. The paper gives 8000 Hz
+# and says it corrected it ("NeXus using 8000 Hz instead of 8192 Hz", Discussion, paragraph 3;
+# also Materials and methods, Devices), and the RR intervals read at 8000 Hz match the
+# reference (notebook, cell finding-nexus-rate), so 8000 Hz is used for those files.
+NEXUS_RAW_FS = 8000.0
+
+
+def raw_rr(subject, device, sot_lead="aVF", files=None, prefilter=False, method="eplimited",
+           move=True, nexus_fs=NEXUS_RAW_FS, x=None):
     """RR intervals (ms) from a raw unsynchronized file at its native rate (Methods C), or the
     exported Polar RR intervals. ``files`` maps a path to its SHA-256 for the check on reading.
-    ``prefilter`` applies the 3 to 20 Hz bandpass before the detector (claims file O8 reading)."""
+    ``prefilter`` applies the 3 to 20 Hz bandpass before the detector (claims file O8 reading).
+    ``move`` moves each detection to the largest absolute bandpassed value within 150 ms before
+    the spline (assumption; without it the spline refines the detector's own position).
+    ``nexus_fs`` replaces the 8192 Hz header rate of the NeXus files (None keeps the header).
+    ``x`` is the (signal, header rate) already read, to run several variants on one read."""
     sha = (files or {}).get
     if device == "POLAR":
         path = f"raw_data/{subject}_POLAR.hrm"
         return read_hrm_rr(fetch(path, sha(path))), None
+    if x is None:
+        x = read_raw(subject, device, sot_lead, files)
+    x, fs = x
+    xd = bandpass(x, fs) if prefilter else x
+    peaks = detect(xd, fs, method=method, refine=move)
+    pos = spline_peaks(bandpass(x, fs), peaks)
+    fs_time = nexus_fs if (device == "NEXUS" and fs == 8192 and nexus_fs) else fs
+    return np.diff(pos) / fs_time * 1000.0, fs_time
+
+
+def read_raw(subject, device, sot_lead="aVF", files=None):
+    """The ECG of one raw device file and its header rate."""
     tag, labels = RAW_FILES[device]
     path = f"raw_data/{subject}_{tag}.edf"
     labels = labels if labels else [sot_lead]
-    edf = read_edf(fetch(path, sha(path)), labels)
-    x, fs = edf[[k for k in labels if k in edf][0]]
-    xd = bandpass(x, fs) if prefilter else x
-    peaks = detect(xd, fs, method=method, refine=True)
-    pos = spline_peaks(bandpass(x, fs), peaks)
-    return np.diff(pos) / fs * 1000.0, fs
+    edf = read_edf(fetch(path, (files or {}).get(path)), labels)
+    return edf[[k for k in labels if k in edf][0]]
 
 
 # ---------------------------------------------------------------- OSEA (eplimited)
@@ -695,13 +757,15 @@ def _osea(x):
     return out[:nout]
 
 
-def eplimited(x, fs):
+def eplimited(x, fs, scale=1000.0, fixed=False):
     """Beat detection with OSEA as the R package eplimited runs it (claims file O5, reading a).
 
     OSEA is written for 200 Hz and integer microvolts, so the signal is resampled to 200 Hz
     (polyphase) and scaled so that the median over seconds of the largest absolute bandpassed
     value is 1000 units, about 1 mV (assumptions: the paper does not say how it fed signals at
-    other rates and in other units to the detector). Positions are mapped back to the input rate.
+    other rates and in other units to the detector). ``scale`` sets that target (variant 200);
+    with ``fixed`` the signal is instead multiplied by ``scale`` (units per input unit).
+    Positions are mapped back to the input rate.
     """
     from fractions import Fraction
     x = np.nan_to_num(np.asarray(x, float))
@@ -710,18 +774,21 @@ def eplimited(x, fs):
     bp = np.abs(bandpass(y, 200.0))
     nsec = bp.size // 200
     amp = np.median(bp[:nsec * 200].reshape(nsec, 200).max(1)) if nsec else 1.0
-    yi = np.round(y / (amp if amp > 0 else 1.0) * 1000).astype(np.int64)
+    if fixed:
+        yi = np.round(y * scale).astype(np.int64)
+    else:
+        yi = np.round(y / (amp if amp > 0 else 1.0) * scale).astype(np.int64)
     det = _osea(yi)
     return np.unique(np.clip(np.round(det * fs / 200.0).astype(int), 0, x.size - 1))
 
 
-def detect(x, fs, method="eplimited", refine=True):
+def detect(x, fs, method="eplimited", refine=True, scale=1000.0, fixed=False):
     """Detected beats: 'eplimited' (OSEA via the R package's C code, reading a) or 'hamilton'
     (py-ecg-detectors, reading b). With ``refine``, each detection is moved to the largest absolute
     value of the bandpassed signal within 150 ms on either side (assumption, as for hamilton)."""
     if method == "hamilton":
         return hamilton(x, fs)
-    d = eplimited(x, fs)
+    d = eplimited(x, fs, scale, fixed)
     if not refine:
         return d
     bp = np.abs(bandpass(np.nan_to_num(np.asarray(x, float)), fs))
@@ -781,14 +848,22 @@ def nst_record(name, channel=0):
 
 
 def rr_participant(subject, files=None, sot_lead="EKG 3"):
-    """RR intervals of every device for one participant, without and with the 3 to 20 Hz
-    bandpass before the detector (Polar: the exported intervals only)."""
+    """RR intervals of every device for one participant, keyed (device, prefilter, move): without
+    and with the 3 to 20 Hz bandpass before the detector, and with and without the move to the
+    largest bandpassed value (Polar: the exported intervals only). NeXus at 8000 Hz; the key
+    ('NEXUS_8192', False, move) keeps the header rate."""
     out = {}
-    for dev in ["FAROS", "HEXOSKIN", "NEXUS", "SOT", "POLAR"]:
+    for dev in ["FAROS", "HEXOSKIN", "NEXUS", "SOT"]:
+        x = read_raw(subject, dev, sot_lead, files)
         for pre in (False, True):
-            if dev == "POLAR" and pre:
-                continue
-            out[(dev, pre)] = raw_rr(subject, dev, sot_lead=sot_lead, files=files, prefilter=pre)[0]
+            for move in (True, False):
+                out[(dev, pre, move)] = raw_rr(subject, dev, prefilter=pre, move=move, x=x)[0]
+                if dev == "NEXUS" and not pre and x[1] == 8192:
+                    out[("NEXUS_8192", pre, move)] = raw_rr(subject, dev, move=move, x=x, nexus_fs=None)[0]
+    pol = raw_rr(subject, "POLAR", files=files)[0]
+    for pre in (False, True):
+        for move in (True, False):
+            out[("POLAR", pre, move)] = pol
     return subject, out
 
 
@@ -806,3 +881,30 @@ def nst_summary(name):
                 morphsq_noisy=float(np.nanmean(m[r["noisy"]])), morphsq_clean=float(np.nanmean(m[~r["noisy"]])),
                 beats_noisy=int(r["noisy"].sum()), share_ge_01_noisy=float(np.nanmean(m[r["noisy"]] >= 0.1)),
                 PPV=tp / (tp + fp), FNR=fn / (tp + fn))
+
+
+# ---------------------------------------------------------------- check of the eplimited port
+
+MITDB = "mitdb/1.0.0"
+
+
+def mitdb_check(name):
+    """eplimited on the first channel of one MIT-BIH Arrhythmia Database record against its beat
+    annotations: as OSEA was developed (the unfiltered signal at 200 units per mV, the records' own
+    ADC scale) and as this entry runs it (the 3 to 20 Hz bandpassed signal, median scaling).
+    Matching tolerance 150 ms (the usual one for QRS detection, ANSI/AAMI EC57; standard choice)
+    and 50 ms."""
+    rec = wfdb.rdrecord(name, pn_dir=MITDB, channels=[0])
+    ann = wfdb.rdann(name, "atr", pn_dir=MITDB)
+    keep = np.array([s in BEAT_SYMBOLS for s in ann.symbol])
+    beats = np.asarray(ann.sample)[keep]
+    x, fs = rec.p_signal[:, 0], rec.fs
+    out = dict(record=name, beats=int(beats.size))
+    for label, d in (("osea", eplimited(x, fs, 200.0, fixed=True)),
+                     ("entry", eplimited(bandpass(np.nan_to_num(x), fs), fs))):
+        for tol_ms in (150, 50):
+            dm, rm = match(d, beats, int(round(tol_ms / 1000 * fs)))
+            out[f"{label}_TP_{tol_ms}"] = int(dm.sum())
+            out[f"{label}_FP_{tol_ms}"] = int((~dm).sum())
+            out[f"{label}_FN_{tol_ms}"] = int((~rm).sum())
+    return out
