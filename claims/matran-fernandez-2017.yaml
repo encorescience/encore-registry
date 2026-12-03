@@ -26,7 +26,8 @@
 # rate. A target is lateral when the x coordinate of the airplane centroid is at least 1.2
 # degrees from the screen centre (144 of 240; 59 left, 85 right). Participants counted the
 # airplanes in each burst and reported the count. Participant 4 has no usable 6 Hz data and
-# participant 11 no usable 10 Hz data (Table 2), so each rate has 10 participants. The
+# participant 11 no usable 10 Hz data (Table 2), so 5 Hz has 11 participants and 6 and 10 Hz
+# have 10 each. The
 # PhysioNet record (paper's Data Availability, physionet.org/physiobank/database/ltrsvp/) is
 # meant to hold these recordings.
 #
@@ -57,17 +58,19 @@
 #     next sentence says 5 and 6 Hz do not differ. Readings: (a) a misprint for 6 vs 10 Hz;
 #     (b) as printed.
 #   - The test of Table 2's last row, a "two-sided paired Mann-Whitney U test". Readings: (a)
-#     a Wilcoxon signed-rank test on the 10 per-participant pairs; (b) a Mann-Whitney U test
-#     of the two sets of 10 values. The outer-loop value per participant is (i) the mean or
+#     a Wilcoxon signed-rank test on the per-participant pairs (11 at 5 Hz, 10 at 6 and 10
+#     Hz); (b) a Mann-Whitney U test of the two sets of per-participant values. The outer-loop value per participant is (i) the mean or
 #     (ii) the median over the 10 outer test sets.
 #   - The test of rate differences in Table 2 is not named. Readings: (a) Kruskal-Wallis
 #     across rates on the per-participant AUCs; (b) pairwise two-sided Mann-Whitney U tests,
 #     Bonferroni over three pairs; (c) pairwise Wilcoxon signed-rank tests on participants
 #     with data at both rates, Bonferroni over three pairs.
 #   - Delta units. Readings: (a) an absolute AUC difference (5% = 0.05); (b) a difference
-#     relative to the group's best AUC. Reading (a) reproduces Table 3's 15% and 1% for delta
-#     5% from the rounded 6 Hz means of Table 2, so it is the main reading. "Below" is read as
-#     strictly less than.
+#     relative to the group's best AUC. From the rounded 6 Hz means of Table 2, reading (a)
+#     with "below" as strictly less than gives every cell of Table 3 to within 2 percentage
+#     points (46.7% against 48% at delta 10% for pairs; 82.2, 61.7, 43.3, 28.2, 16.2, 7.5, 2.2
+#     and 0% against the printed row at delta 20%); reading (b) gives 31% of pairs at delta
+#     10%, and "at most" gives 53%. So (a) with strict inequality is the main reading.
 #   - The data the LDA of the LDA-cBCI and the LDA regressor of the cNN-BCI are fitted on.
 #     Readings: (a) the members' classifier outputs on the training set of the outer split;
 #     (b) cross-validated outputs from the inner loop.
@@ -87,7 +90,12 @@
 #     target images in the test set"). Readings: (a) lateral targets of the test sets; (b)
 #     all targets, central ones included. The slope is the regression of predicted on real x.
 #   - Which groups are formed for Tables 8 to 10. Read as all C(N, r) groups (as in the
-#     Collaborative left vs right classification section).
+#     Collaborative left vs right classification section). The tables stop at size 9 at every
+#     rate although 5 Hz has 11 participants; the paper does not say why.
+#   - How the localisation networks are cross-validated ("train (through cross-validation)",
+#     "the training set of each fold"). Readings: (a) the outer 75/25 splits of the
+#     classification, predictions on the outer test sets; (b) a k-fold cross-validation with
+#     out-of-fold predictions, k not given.
 #
 # Tolerances. Where a table gives a standard deviation (Tables 2, 7, 8, 9), the tolerance is
 # that SD, the paper's stated spread. Otherwise 10% of the value, except: Table 6 values near
@@ -120,7 +128,9 @@ claims:
     tolerance: 8.5
     unit: targets
   criterion: Lateral is a centroid x coordinate at least 1.2 degrees from the centre, with 640 px
-    spanning 11.5 degrees (Methods, Experimental design), so about 66.8 px. Counted over the
+    spanning 11.5 degrees (Methods, Experimental design), so about 66.8 px. The paper gives
+    "11.5 by 11.8" without saying which is horizontal; with 11.8 degrees the cut is 65.1 px,
+    shown as a variant. Counted over the
     240 targets of one rate; if the target sets differ between rates, each rate is counted and
     the claim holds when any rate matches.
 - id: table1-plane-counts
@@ -156,7 +166,9 @@ claims:
     tolerance: 6.55
     unit: percent
   criterion: Per participant and rate, the sum of the reported counts over the 24 bursts; the
-    mean over participants; sensitivity is that mean over 240 (Table 1 footnote). Reproduced
+    mean over participants; sensitivity is that mean over 240 (Table 1 footnote). The paper's
+    6 Hz values disagree (186.7 of 240 is 77.8%, not 78.8%); each lies within the other's
+    tolerance, so both are kept as printed. Reproduced
     when all six values are within tolerance and the counts fall from 5 to 6 to 10 Hz.
 - id: fig4-n2pc-peak-amplitude
   statement: The N2pc peak amplitude at 10 Hz (-1.12 uV) is significantly smaller than at 5 Hz
@@ -239,7 +251,8 @@ claims:
   criterion: The distance is the number of image positions from the previous target in the
     burst. The epochs are those of the Fig 5 legend, "across all epochs from the training set
     of one split"; readings (a) the training set of one outer split; (b) all lateral-target
-    epochs at 10 Hz. Previous targets are read as any target, lateral or central. Reproduced
+    epochs at 10 Hz. The paper does not say whether the previous
+    target may be central; readings (i) any target, (ii) lateral targets only. Reproduced
     when, under one reading, all five counts are within tolerance.
 - id: fig5-no-refractory-effect
   statement: At 10 Hz the N2pc of targets closely preceded by another target (2-3 images,
@@ -456,7 +469,8 @@ claims:
   - table2-participant-auc
   criterion: A claim of absence, judged on the paper's test, uncorrected, per rate. The test
     as named mixes a paired design with a two-sample test; readings (a) Wilcoxon signed-rank on
-    the 10 per-participant pairs, (b) Mann-Whitney U on the two sets of 10, with the outer
+    the per-participant pairs (11 at 5 Hz, 10 at 6 and 10 Hz), (b) Mann-Whitney U on the two
+    sets of per-participant values, with the outer
     value the (i) mean or (ii) median over the 10 outer test sets. Reproduced when p > 0.05 at
     all three rates under reading (a)(i); not reproduced when any rate has p <= 0.05. The other
     readings and the differences are shown.
@@ -485,7 +499,8 @@ claims:
   - table2-participant-auc
   criterion: Over the 31 participant and rate values of Table 2 recomputed. Reproduced when the
     75th percentile of the values is at least 0.795 (0.80 at the table's two-digit precision)
-    and more than half of the values are above 0.6. The paper does not say whether quartiles
+    and more than half of the values are above 0.6 (the paper gives no threshold for "well
+    above"; 0.6 is a choice made here). The paper does not say whether quartiles
     are taken per rate or pooled; per rate is shown as a variant.
 - id: table3-accepted-groups
   statement: At 6 Hz the fraction of groups accepted by the similarity threshold falls with
@@ -1944,7 +1959,7 @@ claims:
   depends_on:
   - table5-gain-over-average
   - table6-gain-over-best
-  criterion: Tables 5 and 6 recomputed at 5 and 10 Hz (10 participants each). Group selection
+  criterion: Tables 5 and 6 recomputed at 5 Hz (11 participants) and 10 Hz (10 participants). Group selection
     at these rates uses the same deltas. Reproduced when at each rate all Table 5 cells are
     positive, at least 80% of Table 6 cells are positive, and the Table 6 delta dependency of
     table6-gain-over-best holds; partially reproduced when this holds at one rate.
@@ -2019,9 +2034,11 @@ claims:
     unit: slope
   criterion: Per the Methods (Collaborative target localisation), one network per participant
     on the 56 features, lateral targets for training, hidden size and activation chosen on
-    the training set; the target is the centroid x coordinate. Predictions on the outer test
-    sets of the 10 splits pooled per participant; the slope is that of predicted on real x.
-    The targets entering the measures are read as in the header. Reproduced when, under one
+    the training set; the target is the centroid x coordinate. The cross-validation scheme is
+    not given; readings (header) (a) predictions on the outer test sets of the 10 splits
+    pooled per participant, (b) out-of-fold predictions of a k-fold cross-validation. The
+    slope is that of predicted on real x (Discussion, beta = rho times sigma_output over
+    sigma_input). The targets entering the measures are read as in the header. Reproduced when, under one
     reading, all six values are within tolerance and 6 Hz has the highest mean correlation.
 - id: snn-best-participant
   statement: The best single-user localisation is participant 3 at 6 Hz, with correlation 0.43
@@ -2268,7 +2285,7 @@ claims:
   statement: The ratio of mean slope to mean correlation is about 0.5 for single users and
     higher for groups, falling with group size (0.95 to 0.72 at 6 Hz), highest at 6 Hz.
   source: Results, Prediction of the analogue position of targets, paragraph 4; Table 10;
-    Discussion, paragraphs 17 and 18
+    Discussion, the paragraphs beginning "Considering this" and "In the collaborative case"
   quote: In the collaborative case, interestingly, this ratio decreases with increasing group
     sizes, revealing that the standard deviation of the outputs decreases (with respect to the
     constant standard deviation of the inputs), as reported in Table 10 , although it remains
@@ -2375,8 +2392,10 @@ claims:
     unit: ratio
   criterion: The ratio of the recomputed Table 9 mean to the Table 8 mean, and for single users
     of the Table 7 means. Reproduced when at least 20 of the 24 values are within tolerance,
-    the ratio falls from size 2 to size 9 at each rate, and the single-user ratios lie between
-    0.4 and 0.65 (about 0.5, as the Discussion says; Table 7 gives 0.53 to 0.58).
+    the ratio falls from size 2 to size 9 at each rate, the 6 Hz ratio is the highest at each
+    size (Table 10 and the sentence citing it), and the single-user ratios lie between 0.4 and
+    0.65 (about 0.5, as the Discussion says; Table 7 gives 0.53 to 0.58; the band is a choice
+    made here).
 - id: fig9-best-group
   statement: The best localising group, of size 7 at 6 Hz, reaches a correlation of 0.72, the
     highest of all results, with a slope of 0.58.
@@ -2399,3 +2418,25 @@ claims:
     and that group's slope. Reproduced when both are within tolerance and the best group is
     of size 7 at 6 Hz; partially reproduced when the values are within tolerance but the best
     group is of another size or rate.
+checks:
+- date: 2026-12-03
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - Header, data. Said each rate has 10 participants; Table 2 has values for all 11 participants at 5 Hz (only 6 and 10 Hz miss one). Corrected.
+  - Header, Table 2 last row, and table2-inner-outer-agree. The readings named 10 per-participant pairs; there are 11 at 5 Hz. Corrected.
+  - other-rates-similar. The criterion said 10 participants at 5 and 10 Hz; 5 Hz has 11. Corrected.
+  - Header, delta units. The main reading was justified by the delta 5% cells, where the relative reading gives the same counts. Recomputed from the rounded 6 Hz means of Table 2, the absolute reading with strict inequality gives all of Table 3 within 2 points while the relative reading (31% against 48% of pairs at delta 10%) and "at most" (53%) do not; the justification now says so.
+  - Header, open details. Added the localisation networks' cross-validation scheme, which the Methods leave open ("train (through cross-validation)", "the training set of each fold"); table7-snn-localisation fixed the outer 75/25 splits without saying the paper does not; it now names both readings.
+  - Header, open details. Noted that Tables 8 to 10 stop at size 9 at every rate although 5 Hz has 11 participants.
+  - table7-snn-localisation. Cited the Discussion equation (beta = rho sigma_output / sigma_input) for regressing predicted on real x.
+  - table10-slope-correlation-ratio. Source cited Discussion paragraphs 17 and 18, which hold the equation of rho and beta; the quoted sentences are in the paragraphs beginning "Considering this" and "In the collaborative case". The statement says the ratio is highest at 6 Hz but the criterion did not test it; added. Said the 0.4 to 0.65 band is a choice made here.
+  - table1-plane-counts. Noted the paper's inconsistency at 6 Hz (186.7 of 240 is 77.8%, printed 78.8%); both values kept, each within the other's tolerance.
+  - lateral-target-counts. The paper gives 11.5 by 11.8 degrees without saying which is horizontal; added the 11.8 degree cut (65.1 px) as a variant.
+  - fig5-epoch-counts-by-distance. Counting central targets as previous targets was fixed without saying the paper is silent; it now names both readings.
+  - table2-top-quartile. Said that the 0.6 threshold for "well above" chance is a choice made here, not the paper's.
+  - Open. The abstract reports median improvements of up to 21% for groups of size 3; no table or sentence of the Results gives this number (Table 5 gives at most 14.2% for size 3), so no claim is written from it.
+  - Open. The pass rules that accept a share of cells within tolerance (26 of 31 in table2-participant-auc, 24 of 28 in table3-accepted-groups, 90% in tables 5 and 6, 20 of 24 in tables 8 to 10) and the Spearman tests of fig6 and fig7 are this file's operational choices; the paper gives no such rule.
+  - Open. The second p-value of the peak-amplitude test is printed for 5 vs 6 Hz and contradicts the next sentence; the misprint reading (6 vs 10 Hz) cannot be confirmed from the paper.
+  - Open. No PDF was supplied, so Figures 4 to 9 and the bold marks of Tables 5 and 6 could not be read; which Table 6 cells are significant is unknown.
