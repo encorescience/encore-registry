@@ -27,6 +27,13 @@ claims/jager-2018.yaml, which cites the paper for each.
   O1(b), r = 0.15 in the signal's physical units (mV); "digital" is O1(b) in the units the
   values are stored in, r = 0.15 analog-to-digital units, i.e. 0.15 / gain mV, where the gain
   is 819 per mV in the records of pregnant women and 13107 per mV in those of non-pregnant women.
+  "mv819" is a variant of it that keeps one tolerance in mV for every record, 0.15 / 819 mV (the
+  digital tolerance of the pregnant records), so that the non-pregnant records are not compared
+  at a tolerance 16 times smaller only because they were stored at another gain.
+  `sample_entropy_sorted` counts the same pairs as `sample_entropy` (the notebooks check that
+  they agree); it is faster when many templates match, as with r = 0.15 SD on whole records.
+  Where no pair of templates of length m + 1 matches, the sample entropy is undefined (NaN
+  here); the notebooks say how each reading treats such values (an assumption).
 - Spectrum (M4, O3): Methods, "Peak amplitude of normalized power spectrum": Hanning window,
   Fourier transform, power as the squared magnitude, moving average over 0.1 Hz, normalized by
   the maximum from 0 to fs/2. The FFT length is not given (O3); the standard choice is the
@@ -52,9 +59,11 @@ from __future__ import annotations
 import hashlib
 import io
 import re
+import time
 import warnings
 
 import fsspec
+import numba
 import numpy as np
 import pandas as pd
 import scipy.signal as ss
@@ -87,9 +96,23 @@ warnings.filterwarnings("ignore", category=DeprecationWarning)
 
 # ---------------------------------------------------------------- reading
 
+def retry(fn, *args, tries: int = 6, wait: float = 10.0):
+    """Call fn(*args), retrying when PhysioNet answers with a transient error (502 and the like);
+    the last failure is raised."""
+    for k in range(tries):
+        try:
+            return fn(*args)
+        except Exception:
+            if k == tries - 1:
+                raise
+            time.sleep(wait * (k + 1))
+
+
 def _read_bytes(path: str) -> bytes:
-    with fsspec.open(BASE_URL + path, "rb", block_size=2**20) as f:
-        return f.read()
+    def read():
+        with fsspec.open(BASE_URL + path, "rb", block_size=2**20) as f:
+            return f.read()
+    return retry(read)
 
 
 def checksums() -> dict[str, str]:
@@ -128,8 +151,8 @@ def _comments(header) -> dict[str, str]:
 
 def load_record(name: str) -> dict:
     """One record: raw and stored filtered signals (mV), header fields and intervals."""
-    rec = wfdb.rdrecord(name, pn_dir=PN_DIR)
-    ann = wfdb.rdann(name, "atr", pn_dir=PN_DIR)
+    rec = retry(lambda: wfdb.rdrecord(name, pn_dir=PN_DIR))
+    ann = retry(lambda: wfdb.rdann(name, "atr", pn_dir=PN_DIR))
     info = _comments(rec)
     sig = pd.DataFrame(rec.p_signal, columns=rec.sig_name)
     intervals = []
@@ -177,6 +200,41 @@ def sample_entropy(x: np.ndarray, m: int = SE_M, r: float = SE_R, r_mode: str = 
     return float(-np.log(a / b))
 
 
+@numba.njit(cache=False)
+def _pair_counts(emb, tol):
+    """Pairs i < j of rows of `emb` (sorted by its first column) within `tol` (Chebyshev) in the
+    first m columns (b) and in all m + 1 columns (a)."""
+    K, m1 = emb.shape
+    b = 0
+    a = 0
+    for i in range(K):
+        for j in range(i + 1, K):
+            if emb[j, 0] - emb[i, 0] > tol:
+                break
+            ok = True
+            for c in range(1, m1 - 1):
+                if abs(emb[i, c] - emb[j, c]) > tol:
+                    ok = False
+                    break
+            if ok:
+                b += 1
+                if abs(emb[i, m1 - 1] - emb[j, m1 - 1]) <= tol:
+                    a += 1
+    return b, a
+
+
+def sample_entropy_sorted(x: np.ndarray, m: int = SE_M, r: float = SE_R, r_mode: str = "std") -> float:
+    """As `sample_entropy`, counting pairs over templates sorted by their first value."""
+    x = np.asarray(x, float)
+    tol = r * np.std(x) if r_mode == "std" else r
+    emb = np.lib.stride_tricks.sliding_window_view(x, m + 1)[: len(x) - m]
+    emb = np.ascontiguousarray(emb[np.argsort(emb[:, 0], kind="stable")])
+    b, a = _pair_counts(emb, tol)
+    if a == 0 or b == 0:
+        return np.nan
+    return float(-np.log(a / b))
+
+
 def spectrum(x: np.ndarray, nfft: str = "n") -> tuple[np.ndarray, np.ndarray]:
     """Normalized, smoothed power spectrum (frequencies in Hz, values from 0 to 1)."""
     x = np.asarray(x, float)
@@ -212,11 +270,12 @@ def filtered_record(rec: dict, order: int = FILTER_ORDER) -> dict[str, dict[str,
     return out
 
 
-SE_PREFIX = {"std": "SE", "abs": "SEabs", "digital": "SEdig"}
+SE_PREFIX = {"std": "SE", "abs": "SEabs", "digital": "SEdig", "mv819": "SEmv"}
+PREGNANT_GAIN = 819.0
 
 
 def interval_features(rec: dict, order: int = FILTER_ORDER, nfft: str = "n",
-                      r_modes=("std", "abs", "digital"), stored_r03: bool = False) -> pd.DataFrame:
+                      r_modes=("std", "abs", "digital", "mv819"), stored_r03: bool = False) -> pd.DataFrame:
     """One row per interval and signal: SE (the O1 readings), MF, PA and peak frequency."""
     filt = filtered_record(rec, order)
     rows = []
@@ -235,8 +294,12 @@ def interval_features(rec: dict, order: int = FILTER_ORDER, nfft: str = "n",
                 gain = rec["gain"][list(rec["signal"].columns).index(RAW_CHANNEL[s])]
                 for rm in r_modes:
                     seg = filt[s][b][a:e]
-                    row[f"{SE_PREFIX[rm]}_{b}"] = (sample_entropy(seg * gain, r_mode="abs")
-                                                   if rm == "digital" else sample_entropy(seg, r_mode=rm))
+                    if rm == "digital":
+                        row[f"{SE_PREFIX[rm]}_{b}"] = sample_entropy(seg * gain, r_mode="abs")
+                    elif rm == "mv819":
+                        row[f"{SE_PREFIX[rm]}_{b}"] = sample_entropy(seg * PREGNANT_GAIN, r_mode="abs")
+                    else:
+                        row[f"{SE_PREFIX[rm]}_{b}"] = sample_entropy(seg, r_mode=rm)
             rows.append(row)
     return pd.DataFrame(rows)
 
@@ -446,8 +509,10 @@ DB_SIGNALS = {"S1": "1", "S2": "2", "S3": "3"}
 
 
 def db_checksums() -> tuple[str, dict[str, str]]:
-    with fsspec.open(DB_URL + "SHA256SUMS.txt", "rb", block_size=2**20) as f:
-        data = f.read()
+    def read():
+        with fsspec.open(DB_URL + "SHA256SUMS.txt", "rb", block_size=2**20) as f:
+            return f.read()
+    data = retry(read)
     sums = {}
     for line in data.decode().splitlines():
         if line.strip():
@@ -457,13 +522,20 @@ def db_checksums() -> tuple[str, dict[str, str]]:
 
 
 def db_record_names() -> list[str]:
-    with fsspec.open(DB_URL + "RECORDS", "rb") as f:
-        return [p.split("/")[-1] for p in f.read().decode().split()]
+    def read():
+        with fsspec.open(DB_URL + "RECORDS", "rb") as f:
+            return [p.split("/")[-1] for p in f.read().decode().split()]
+    return retry(read)
 
 
 def db_record_features(args) -> dict:
+    return retry(_db_record_features, args)
+
+
+def _db_record_features(args) -> dict:
     """Read one TPEHG DB record, check its files, and compute the 11 features per signal on the
-    entire signal (SE under the digital-units reading of O1, MF and PA from the spectrum)."""
+    entire signal: MF and PA from the spectrum, and SE under the digital-units reading of O1
+    ("<signal> SE_<band>") and under O1 a, r = 0.15 SD ("<signal> SEsd_<band>")."""
     name, sums = args
     ok = True
     for ext in ("hea", "dat"):
@@ -483,7 +555,9 @@ def db_record_features(args) -> dict:
         for b, edges in BANDS.items():
             bm = band_measures(f, P, edges)
             row[f"{s} MF_{b}"], row[f"{s} PA_{b}"] = bm["MF"], bm["PA"]
-            row[f"{s} SE_{b}"] = sample_entropy(bandpass(x, edges) * gain, r_mode="abs")
+            y = bandpass(x, edges)
+            row[f"{s} SE_{b}"] = sample_entropy(y * gain, r_mode="abs")
+            row[f"{s} SEsd_{b}"] = sample_entropy_sorted(y, r_mode="std")
     return row
 
 

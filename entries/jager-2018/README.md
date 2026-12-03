@@ -28,12 +28,12 @@ notebook.
 | PA features rank highest (Table 2) | Reproduced |
 | QDA on PA in B1 (Table 3) | Not reproduced |
 | S2 sample entropy in B2 most selected (Table 4) | Not reproduced (assumption, seed sensitive) |
-| Preterm against term classification (Table 5A, 5B) | Not reproduced |
-| Labor against nonlabor classification (Table 5C, 5D) | Not reproduced |
+| Preterm against term classification (Table 5A, 5B) | Reproduced (assumption, seed sensitive) |
+| Labor against nonlabor classification (Table 5C, 5D) | Reproduced (assumption) |
 | One TOCO sample entropy separates non-pregnant records (Table 6) | Not reproduced |
 | Non-pregnant against pregnant classification near 100% (Table 7) | Reproduced (assumption) |
-| TPEHG DB: PA features rank highest | Not reproduced (assumption) |
-| TPEHG DB: sample entropies most selected | Not reproduced (assumption, seed sensitive) |
+| TPEHG DB: PA features rank highest | Reproduced (assumption) |
+| TPEHG DB: sample entropies most selected | Not reproduced (assumption) |
 | TPEHG DB: classification of Table 10 | Reproduced (assumption) |
 | TPEHG DB: better than other published methods | Not reproduced (assumption) |
 
@@ -44,8 +44,11 @@ The paper gives the sample entropy tolerance as r = 0.15 without saying what it 
 Taken in the units the values are stored in, it reproduces the paper's separation of
 non-pregnant from pregnant records; taken as 0.15 times the standard deviation, it does not. The
 outcomes marked "assumption" rest on the first reading. Under it the separation follows from
-the 16-fold difference in stored gain between the non-pregnant and the pregnant records, a
-question for the paper's authors. The attempt record, with the reasons and the differences from
+the 16-fold difference in stored gain between the non-pregnant and the pregnant records: with one
+tolerance in mV for every record it disappears. This is a question for the paper's authors.
+Under the first reading the sample entropy is undefined for many non-pregnant intervals and 21
+TPEHG DB records; these values are set to the largest finite value of the feature, a second
+assumption, and the other treatments are shown. The attempt record, with the reasons and the differences from
 the paper's method, is [`attempts/jager-2018-01.yaml`](../../attempts/jager-2018-01.yaml).
 
 Checks made on the data: every file against SHA256SUMS.txt; counts of records, intervals and
@@ -56,9 +59,9 @@ shifted in time; and recordings deposited twice. The data problems found are tha
 positions of the five non-pregnant records are copied from five term records, and that the mean
 length of the non-pregnant dummy intervals is 102 s, not 92 s.
 
-- `reproduce_jager_2018.ipynb`: the claims on tpehgt. It takes about 17 minutes, most of it the
-  200-run feature selection of Tables 4 and 6 under two readings and five seeds.
-- `reproduce_jager_2018_tpehgdb.ipynb`: the claims on the TPEHG DB, about 10 minutes, most of it
-  reading the 300 records and computing their sample entropies.
+- `reproduce_jager_2018.ipynb`: the claims on tpehgt. It takes about 31 minutes, most of it the
+  200-run feature selection of Tables 4 and 6 under two to four readings and five seeds.
+- `reproduce_jager_2018_tpehgdb.ipynb`: the claims on the TPEHG DB, about 30 minutes, most of it
+  reading the 300 records and computing their sample entropies under both readings.
 - `tpehgt.py`: reading both databases, the filters and features, the Bhattacharyya criterion,
   SMOTE and ADASYN, QDA with repeated cross-validation, and the feature selection.
