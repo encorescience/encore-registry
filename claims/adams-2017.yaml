@@ -1,0 +1,363 @@
+# Claims for Adams (2017), PLoS ONE 12(11), e0188226, on PhysioNet tappy (Tappy Keystroke Data).
+# Written by an agent (model claude-opus-5-5, Claude Code, runner GitHub Actions), 2026-12-03,
+# protocol pilot-20 (docs/protocol.md, Reader).
+#
+# Text read: the version of record as served by Europe PMC (PMC5708704, open access JATS,
+# flattened to paper/10.1371-journal.pone.0188226.txt), with Introduction, Materials and
+# methods, Results and discussion, Conclusion, Tables 1 to 9 and the figure legends. The paper
+# has no supplement. No PDF was available. The two display equations (Eq 1, the n-tuple
+# sequence, and Eq 2, the weighted combination of probabilities) were lost in extraction; the
+# sentences around Eq 2 say it is a weighted mean of the Hold and Latency probabilities with
+# Wt = 1.2 on Latency, and its exact form is named as open below. Figs 1 to 9 are images; Fig 3
+# (the keyboard area captured) is described in the text only.
+#
+# Code: the paper links no code. Features were extracted by a custom VB.NET application with the
+# Math.NET Numerics library, and the classification used Python and scikit-learn with default
+# parameters (Materials and methods, Data analysis and Data reliability and cross-validation);
+# neither program is published.
+#
+# Data the paper used.
+# - Group A, the Tappy cohort (the dataset). 217 participants who installed the Tappy keylogger on
+#   a Windows PC between July 2016 and March 2017 and typed normally over an extended period.
+#   Per keystroke (Table 1) the timestamp, hold time (key down to key up, ms), latency (key down
+#   to next key down, ms) and flight time (latency minus hold time), with the hand (left, right,
+#   or space, S) and keyboard column of the key; numeric keys and the characters typed are not
+#   recorded. Latency pairs are LL, LR, RL, RR, and LS, RS, SL, SR for the space key. Per
+#   participant (Table 2) PD yes or no, diagnosis year, tremors, sidedness, UPDRS, impact (Mild,
+#   Medium, Severe), medication (levodopa, MAO-B inhibitor, dopamine agonist, other), birth year
+#   and gender. The analysis subset keeps participants with at least 2000 keystrokes, PD only of
+#   Mild impact, and none taking levodopa; 53 participants, 20 PD and 33 controls.
+# - Group B, the neuroQWERTY MIT-CSXPD dataset (PhysioNet nqmitcsxpd; Giancardo et al., the
+#   paper's ref 26), 85 subjects, of whom 50 (Mild severity, UPDRS-III below 20, not taking
+#   levodopa, at least 500 keystrokes) were used as an independent test set, 12 PD and 38
+#   controls. Its timings were converted to Tappy's (left or right hand, hold time, latency),
+#   with numeric, navigation and punctuation keys removed (Table 6).
+#
+# Method fixed by the paper (Materials and methods; Tables 1, 4, 5).
+# - 27 features per participant (Table 4). Hold group, 9 features: mean, standard deviation,
+#   skewness and kurtosis of the hold time of left-hand keys and of right-hand keys, and the mean
+#   difference between left and right. Latency group, 18 features: mean, standard deviation,
+#   skewness and kurtosis of the LR, RL, LL and RR latencies, and the mean difference between LR
+#   and RL and between LL and RR. Space-key pairs are treated separately (Table 1) and enter no
+#   feature.
+# - Pre-processing: an n by 27 array, missing values filled by mean imputation, values scaled to
+#   0 to 1, then linear discriminant analysis applied to each group separately (with two classes,
+#   one component per group).
+# - Eight scikit-learn classifiers with default parameters, each fitted to the Hold and to the
+#   Latency group (Table 5): SVC, MLP, logistic regression, random forest, NuSVC, decision tree,
+#   k-nearest neighbours, quadratic discriminant analysis. Per group the predicted probabilities
+#   of the eight are averaged; the two group means are combined as a weighted mean with Wt = 1.2
+#   on Latency; P_PD at or above 0.5 is classified PD. SVC and NuSVC need probability=True to give
+#   probabilities, which the method requires.
+# - Group A evaluation: a random 0.65 to 0.35 train and test split, and 10-fold cross-validation
+#   whose results are averaged. Group B: the classifier trained on all 53 Group A participants.
+#
+# Details the paper leaves open, used by the criteria below.
+# - O1, evaluation scheme for Group A (could change the outcome). Table 7 classifies all 53
+#   participants, while the text names both a 65:35 split and 10-fold CV. Readings: (a) 10-fold
+#   stratified CV over all 53 (scikit-learn's default for classifiers), out-of-fold
+#   probabilities, pre-processing fitted inside each training fold; (b) as (a) with imputation,
+#   scaling and LDA fitted once on all 53 before the folds, the order in which the Pre-processing
+#   section describes them; (c) one random 65:35 split, the model fitted on the 65% and
+#   probabilities computed for all 53; (d) as (c) with metrics on the 35% test set only.
+# - O2, Eq 2 (could change the outcome). Readings: (a) P_PD = (H + 1.2 L) / 2.2, a weighted mean,
+#   where H and L are the mean probabilities of the Hold and Latency groups; (b) P_PD = (H + 1.2 L)
+#   / 2.
+# - O3, scikit-learn defaults. The version is not given; the paper dates from 2017. Readings: (a)
+#   current defaults; (b) version 0.19 defaults (for example logistic regression with liblinear,
+#   random forest with 10 trees).
+# - O4, latencies above 800 ms, which Table 1 calls a pause in typing. Readings: (a) dropped
+#   before the latency features; (b) kept.
+# - O5, the mean differences (Hold left minus right, LR minus RL, LL minus RR). Readings: (a)
+#   signed; (b) absolute.
+# - O6, the keystroke count for inclusion (2000 for Group A, 500 for Group B). Readings: (a) all
+#   recorded keystrokes; (b) keystrokes left after the exclusions (for Group B, after removing
+#   numeric, navigation and punctuation keys, which Table 6 says leaves counts at the lower end).
+# - O7, Group B visits. The early-PD cohort of nqmitcsxpd typed at two visits. Readings: (a) the
+#   first visit; (b) both visits pooled per subject.
+# - O8, Group B key mapping. Fig 3 is not in the text, which fixes five columns per hand without
+#   numeric keys, and E, D and C as left column 3. Reading: the standard touch-typing split (left
+#   Q to T, A to G, Z to B; right Y to P, H to the semicolon, N to the slash), space separate.
+# - O9, Group B scaling and LDA. Readings: (a) imputation, scaling and LDA fitted on Group A and
+#   applied to Group B; (b) scaling fitted on each group separately, LDA fitted on Group A.
+# - Standard choices that cannot change the outcome in principle: skewness and kurtosis as
+#   Math.NET computes them (bias-corrected sample skewness and excess kurtosis); random seeds
+#   (seed 0, with the spread over seeds 0 to 9 shown as a variant); fold order without shuffling.
+schema_version: 2
+paper: doi:10.1371/journal.pone.0188226
+claims:
+- id: table3-all-participants
+  statement: The complete Tappy cohort had 217 participants, 162 with PD and 55 without; of the PD
+    participants 68 were of Mild, 70 of Medium and 24 of Severe severity.
+  source: Materials and methods, Data analysis, paragraph 1; Table 3, All Participants
+  quote: The complete dataset comprised 217 participants (termed 'Group A')
+  expected:
+  - quantity: participants in the complete dataset
+    value: 217
+    tolerance: 21.7
+  - quantity: participants with PD
+    value: 162
+    tolerance: 16.2
+  - quantity: participants without PD
+    value: 55
+    tolerance: 5.5
+  - quantity: PD participants of Mild severity
+    value: 68
+    tolerance: 6.8
+- id: table3-analysis-subset
+  statement: Keeping participants with at least 2000 keystrokes, PD participants of Mild severity
+    only, and none taking levodopa leaves an analysis subset of 53, 20 with PD and 33 controls (26
+    male, 27 female; of the PD participants 10 with tremors, sidedness left 7, right 8, none 5).
+  source: Materials and methods, Data analysis, paragraph 1 and its list; Table 3, Analysis Subset
+  quote: This produced an analysis subset of 53 participants (including both PD and non-PD)
+  expected:
+  - quantity: participants in the analysis subset
+    value: 53
+    tolerance: 5.3
+  - quantity: PD participants in the subset
+    value: 20
+    tolerance: 2
+  - quantity: controls in the subset
+    value: 33
+    tolerance: 3.3
+  - quantity: male participants in the subset
+    value: 26
+    tolerance: 2.6
+  - quantity: PD participants with tremors in the subset
+    value: 10
+    tolerance: 1
+  criterion: The three filters of Data analysis are applied, with the keystroke count read as in
+    O6 (a) and (b). The eligibility age of 50 to 80 on the website is not among the analysis
+    filters and is not applied. Reproduced when, under one reading, the counts are all within
+    tolerance.
+- id: table7-fig6-group-a
+  statement: On the Group A analysis subset the ensemble classified all 20 PD and all 33 control
+    participants correctly, with sensitivity, specificity and accuracy of 100% and an AUC of 1.00.
+  source: Results and discussion, Group A Participants, paragraph 1; Table 7; Fig 6
+  quote: The machine learning ensemble was run on the Group A datasets (using 65% of the data for
+    training and 35% for testing) and achieved a classification accuracy of 100% compared to the
+    participants' true disease status ... and an area under the curve (AUC) of 100%
+  depends_on:
+  - table3-analysis-subset
+  expected:
+  - quantity: sensitivity
+    value: 100
+    tolerance: 10
+    unit: percent
+  - quantity: specificity
+    value: 100
+    tolerance: 10
+    unit: percent
+  - quantity: accuracy
+    value: 100
+    tolerance: 10
+    unit: percent
+  - quantity: AUC
+    value: 1.0
+    tolerance: 0.1
+  criterion: The features, pre-processing, eight classifiers and combination as fixed in the
+    opening comment, from Materials and methods and Tables 4 and 5. Sensitivity, specificity and
+    accuracy as Table 7 defines them, with P_PD at or above 0.5 as PD; AUC of P_PD against true
+    status. The paper leaves open the evaluation scheme (O1 a to d), Eq 2 (O2 a, b), the
+    scikit-learn defaults (O3 a, b), pauses (O4 a, b) and the mean differences (O5 a, b); every
+    combination is run. Reproduced when, under one combination, all four values are within
+    tolerance.
+- id: fig7-group-a-probabilities
+  statement: The ensemble's PD probabilities differ significantly between Group A participants
+    predicted as PD and those predicted as non-PD (Welch's F(1, 12.224) = 86.71, p < 0.001).
+  source: Results and discussion, Group A Participants, paragraph 2; Fig 7
+  quote: There was a significant difference between them at the p < 0.01 level [Welch's F(1,
+    12.224) = 86.71, p < 0.001]
+  statistics:
+  - test: one-way ANOVA, Welch
+    statistic: Welch's F(1, 12.224) = 86.71
+    p: 0.001
+    p_relation: "<"
+    n: 53 participants, 20 predicted PD and 33 predicted non-PD
+  depends_on:
+  - table7-fig6-group-a
+  expected:
+  - quantity: Welch F
+    value: 86.71
+    tolerance: 8.67
+  criterion: A Welch one-way ANOVA of P_PD from table7-fig6-group-a, under each of its readings.
+    The text groups participants by predicted class and the Fig 7 legend by PD and non-PD; both
+    groupings are run (they coincide when every participant is classified correctly). Reproduced
+    when, under one reading, p < 0.01 and F is within tolerance; partially reproduced when p <
+    0.01 but F is outside it.
+- id: latency-better-than-hold
+  statement: On Group A the Latency feature group classifies participants with a higher accuracy
+    than the Hold group.
+  source: Materials and methods, Classification, paragraph 3
+  quote: The predicted classifications for the Latency feature group had a higher overall accuracy
+    than that for the Hold group
+  depends_on:
+  - table7-fig6-group-a
+  criterion: The accuracy of the Hold group's mean probability (at or above 0.5 as PD) against
+    that of the Latency group's, each the mean of the eight classifiers, under the readings of
+    table7-fig6-group-a (O1, O3, O4, O5; O2 does not enter). Reproduced when the Latency accuracy
+    is higher under the reading that reproduces table7-fig6-group-a, or under every reading when
+    none does. The paper reports no test.
+- id: ensemble-better-than-single-models
+  statement: Single classifiers differed in their accuracy, and accuracy increased as they were
+    combined into the meta-classifier, so that the ensemble of all eight models was optimal.
+  source: Materials and methods, Classification, paragraph 1; Data reliability and
+    cross-validation, paragraph 3
+  quote: even though there was a significant difference between models in their classification
+    accuracy of individual participants, the accuracy increased as the models were combined with
+    others into a meta-classifier ... optimum results were achieved by including all 8 ML models
+    in both the 'Hold' and 'Latency' meta-classifiers
+  depends_on:
+  - table7-fig6-group-a
+  criterion: Each of the eight classifiers alone, applied to both groups and combined by Eq 2, is
+    compared with the eight-model ensemble, under the readings of table7-fig6-group-a. Reproduced
+    when the ensemble's accuracy is at least that of every single model and above their mean.
+    The paper names no test for the "significant difference" between models; it is not tested.
+- id: lda-improves-accuracy
+  statement: Including LDA as a pre-processing step significantly improved classification
+    accuracy.
+  source: Materials and methods, Data reliability and cross-validation, paragraph 3
+  quote: There was a significant improvement in accuracy by including LDA as a pre-processing step
+  depends_on:
+  - table7-fig6-group-a
+  criterion: The pipeline of table7-fig6-group-a is run with and without the LDA step (without it,
+    the 9 and 18 scaled features of each group go to the classifiers), under its readings.
+    Reproduced when the accuracy with LDA is higher than without under the reading that
+    reproduces table7-fig6-group-a, or under every reading when none does. The paper names no
+    test for "significant"; the difference in accuracy is reported.
+- id: weight-1-2-optimal
+  statement: A weight of 1.2 on the Latency group gave the optimum result among the weights tried.
+  source: Materials and methods, Data reliability and cross-validation, paragraph 3
+  quote: The outcome of the testing was that optimum results were achieved by including all 8 ML
+    models ... and using a weighting value of 1.2 for 'Latency'
+  depends_on:
+  - table7-fig6-group-a
+  criterion: The paper does not give the weights it tried. Readings are (a) Wt from 0.5 to 2.0 in
+    steps of 0.1 and (b) Wt from 1.0 to 2.0 in steps of 0.1, each under the readings of
+    table7-fig6-group-a. Reproduced when no weight gives a higher accuracy than Wt = 1.2 (ties
+    allowed) under the reading that reproduces table7-fig6-group-a; the AUC at each weight is
+    reported.
+- id: individual-features-unreliable
+  statement: Individual keystroke features were not a reliable indicator of PD, so the
+    classification used combinations of many features.
+  source: Materials and methods, Strategy, paragraph 2
+  quote: Preliminary analysis had identified that individual features were not a reliable
+    indicator
+  depends_on:
+  - table7-fig6-group-a
+  criterion: The paper gives neither the preliminary analysis nor a measure of reliability.
+    Readings are (a) each of the 27 scaled features alone through the eight-model mean-probability
+    classifier, (b) each feature alone through default logistic regression, both with the
+    evaluation scheme that reproduces table7-fig6-group-a (or O1 a when none does). Reproduced
+    when, under both readings, no single feature reaches the accuracy of the full ensemble;
+    the best single-feature accuracy is reported.
+- id: group-b-subset
+  statement: Of the 85 subjects of the neuroQWERTY MIT-CSXPD dataset, 50 had Mild severity, did not
+    take levodopa and had at least 500 keystrokes, 12 with PD and 38 controls.
+  source: Materials and methods, Results validation using an independent dataset, paragraph 1;
+    Table 6; Table 8
+  quote: A subset of this Group B data, comprising 50 participants (those with just Mild severity,
+    not taking Levodopa, and with at least 500 keystrokes) was used to validate the accuracy of
+    the ML predictions
+  data: elsewhere
+  where: PhysioNet nqmitcsxpd (neuroQWERTY MIT-CSXPD)
+  expected:
+  - quantity: Group B participants
+    value: 50
+    tolerance: 5
+  - quantity: Group B PD participants
+    value: 12
+    tolerance: 1.2
+  - quantity: Group B controls
+    value: 38
+    tolerance: 3.8
+  criterion: Mild severity is UPDRS-III below 20 (Table 6). Not taking levodopa read from the
+    dataset's medication records. The keystroke count read as in O6 (a) and (b). Reproduced when,
+    under one reading, all three counts are within tolerance.
+- id: table8-fig8-group-b
+  statement: Trained on all of Group A and applied to the 50 Group B subjects, the ensemble
+    classified 11 of 12 PD and 36 of 38 controls correctly, with sensitivity 92%, specificity 95%,
+    accuracy 94% and an AUC of 0.97.
+  source: Results and discussion, Group B Participants, paragraph 1; Table 8; Fig 8
+  quote: The predicted classifications for the independent dataset, Group B, were also calculated,
+    in this case using the entire Group A data as the training set. This achieved an accuracy of
+    94% compared to the participants' true disease status ... and an AUC of 97%
+  data: with_inputs
+  depends_on:
+  - table3-analysis-subset
+  - group-b-subset
+  expected:
+  - quantity: sensitivity
+    value: 92
+    tolerance: 9.2
+    unit: percent
+  - quantity: specificity
+    value: 95
+    tolerance: 9.5
+    unit: percent
+  - quantity: accuracy
+    value: 94
+    tolerance: 9.4
+    unit: percent
+  - quantity: AUC
+    value: 0.97
+    tolerance: 0.097
+  criterion: The pipeline of table7-fig6-group-a fitted on all 53 Group A participants and applied
+    to the Group B subset of group-b-subset, with Group B keystrokes converted as in O8 and
+    features computed as for Group A. Open details O2, O3, O4, O5, O7 and O9 are run in every
+    combination. Reproduced when, under one combination, all four values are within tolerance.
+- id: fig9-group-b-probabilities
+  statement: The ensemble's PD probabilities differ significantly between the Group B subjects with
+    and without PD (Welch's F(1, 18.465) = 57.80, p < 0.001).
+  source: Results and discussion, Group B Participants, paragraph 2; Fig 9
+  quote: A one-way ANOVA showed a significant difference between the classification probabilities
+    at the p < 0.01 level [Welch's F(1, 18.465) = 57.80, p < 0.001]
+  statistics:
+  - test: one-way ANOVA, Welch
+    statistic: Welch's F(1, 18.465) = 57.80
+    p: 0.001
+    p_relation: "<"
+    n: 50 Group B subjects
+  data: with_inputs
+  depends_on:
+  - table8-fig8-group-b
+  expected:
+  - quantity: Welch F
+    value: 57.8
+    tolerance: 5.78
+  criterion: A Welch one-way ANOVA of P_PD from table8-fig8-group-b, under each of its readings.
+    Which groups are compared is not said for Group B, where predicted and true classes differ;
+    readings are (a) true status, as the Fig 9 legend labels PD and non-PD, and (b) predicted
+    class, as for Group A. Reproduced when, under one reading, p < 0.01 and F is within
+    tolerance; partially reproduced when p < 0.01 but F is outside it.
+- id: table9-better-than-clinicians
+  statement: In both groups the classifier's sensitivity (92 to 100%) and specificity (95 to 100%)
+    exceed those of non-specialist clinicians (74% and 79%), and its specificity exceeds that of
+    specialists (65%), the clinician values taken from Schrag et al.
+  source: Results and discussion, Comparison of detection accuracy with existing diagnostic
+    techniques, paragraph 1; Table 9
+  quote: the ML results not only significantly outperformed non-specialist clinicians, but had a
+    much lower false positive rate compared to PD specialists
+  data: with_inputs
+  depends_on:
+  - table7-fig6-group-a
+  - table8-fig8-group-b
+  criterion: The clinician values are those printed in Table 9 (from the paper's ref 45). Using
+    the sensitivity and specificity of the readings that reproduce table7-fig6-group-a and
+    table8-fig8-group-b, reproduced when, in both groups, sensitivity exceeds 74%, specificity
+    exceeds 79% and specificity exceeds 65%; partially reproduced when this holds in one group.
+    The paper names no test for "significantly"; none is run.
+- id: under-400-words-sufficient
+  statement: Less than 400 words of typing is enough for reliable detection.
+  source: Conclusion, paragraph 3
+  quote: Less than 400 words of typing is needed for reliable detection
+  depends_on:
+  - table7-fig6-group-a
+  criterion: The paper reports no analysis behind this sentence and gives no conversion of words to
+    keystrokes. The amounts it does use are its inclusion thresholds; readings are (a) 2000
+    keystrokes, the Group A threshold (about 5 keystrokes a word), and (b) 500 keystrokes, the
+    Group B threshold. The pipeline of table7-fig6-group-a is run on the 53 participants with
+    each participant's features computed from their first N keystrokes only (N from the reading),
+    under the reading of O1 to O5 that reproduces table7-fig6-group-a (or O1 a, O2 a, O3 a, O4 a,
+    O5 a when none does). Reproduced when, under one reading of N, sensitivity, specificity and
+    accuracy are within the tolerances of table7-fig6-group-a; the values are reported for both.
