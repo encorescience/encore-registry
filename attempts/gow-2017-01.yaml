@@ -332,7 +332,7 @@ outcomes:
     107457 of 0.3 s or more, with 176 between); 0.1 and 0.3 s and debounces of 20 to 50 ms are shown. This replaces the first version's rule, which counted
     returns to the heel within a stance (verifier, round 1).
 - claim: rct-model3-age-gender
-  outcome: reproduced
+  outcome: partially_reproduced
   notebook: reproduce_gow_2017.ipynb
   output: claim:rct-model3-age-gender
   assumed: true
@@ -341,20 +341,24 @@ outcomes:
   - 0.0065
   - 0.012
   - 0.0587
-  notes: The base criterion holds under 52 of 64 readings. Two readings (windowed SD, signed integration,
-    log-spaced boxes, time per visit, age in strata, LS-means or sample means) also give the difference
-    (0.0120, within 0.011 +/- 0.0011) and the effect size (0.0587, within 0.056 +/- 0.0056), with p 0.556;
-    with sample means the slopes are 0.0115 and -0.0005 (paper 0.009 and -0.002). The full match needs
-    age in strata, which gives the LRT against Model 2 6 degrees of freedom where Table 3 gives 4, and
-    holds under 2 of 64 readings, so it is fragile. Primary reading Tai Chi 0.0114 and usual care 0.0133,
-    difference -0.0019, p 0.916. Over all readings the difference ranges from -0.0038 to 0.0568 and z
-    from -0.11 to 1.5 (paper t 0.95). With age continuous (32 readings), which gives the 4 degrees of
-    freedom of Table 3, no reading gives the difference within tolerance; the window of 0.0022 covers 3.6%
-    of the range of differences, so about two of 64 readings would fall in it by chance.
+  notes: Partially reproduced. The base criterion (Tai Chi slope higher, p >= 0.05, both slopes within
+    tolerance) holds under 52 of 64 readings, but not under the primary reading (Tai Chi 0.0114 and usual
+    care 0.0133, difference -0.0019, p 0.916). Two readings (windowed SD, signed integration, log-spaced
+    boxes, time per visit, age in strata, LS-means or sample means) also give the difference (0.0120, within
+    0.011 +/- 0.0011) and the effect size (0.0587, within 0.056 +/- 0.0056), with p 0.556; with sample
+    means the slopes are 0.0115 and -0.0005 (paper 0.009 and -0.002). This full match is not taken as
+    a reproduction. The two readings are one model fit, as the adjusted means change the slopes but not
+    the difference. It needs age in strata, which gives the LRT against Model 2 6 degrees of freedom and
+    p 0.348 where Table 3 gives 4 and 0.025, and no reading brings that p below 0.153. With age continuous
+    (32 readings), which gives the 4 degrees of freedom of Table 3, no reading gives the difference within
+    tolerance. Over all readings the difference ranges from -0.0038 to 0.0568 and z from -0.11 to 1.5
+    (paper t 0.95); the window of 0.0022 covers 3.6% of the range of differences, so a match under one
+    or two readings is about what chance gives. Changed from reproduced after the third verification round,
+    which agreed.
   deviations:
-  - The outcome rests on two readings, windowed SD, log-spaced boxes and age in strata, none of them the
-    primary reading, and age in strata disagrees with the degrees of freedom of Table 3 (verifier, round
-    2).
+  - The outcome rests on the 52 readings under which the base criterion holds, not on the primary reading.
+    The full match under two readings (windowed SD, log-spaced boxes, age in strata) is not counted, as
+    age in strata disagrees with the degrees of freedom of Table 3 (verifier, rounds 2 and 3).
   - Wald z tests, as for rct-model1-unadjusted.
   - Stride times are not in the dataset; a left heel strike is the first contact (heel or toe value) after
     toe-off and a swing (-32767) of at least 0.2 s (claims file D1, a standard choice; Methods, Assessment
@@ -363,15 +367,6 @@ outcomes:
     (the -32767 runs after a toe value are toe dropouts within a stance, 17981 under 0.1 s, or swing,
     107457 of 0.3 s or more, with 176 between); 0.1 and 0.3 s and debounces of 20 to 50 ms are shown. This replaces the first version's rule, which counted
     returns to the heel within a stance (verifier, round 1).
-  proposed:
-    outcome: partially_reproduced
-    reason: The difference and the effect size match together under 2 of 64 readings, about as many as
-      the tolerance window would catch by chance over differences that run from -0.0038 to 0.0568, and
-      under none of the 32 readings with age continuous, which match the degrees of freedom of Table 3.
-      At the two matching readings p is 0.556 against the paper's 0.348. What holds broadly is the base
-      criterion (Tai Chi slope higher, p >= 0.05, slopes in tolerance, 52 of 64 readings), so the claim
-      holds in part. The analysis is in the notebook, cell claim:rct-model3-age-gender and the text after
-      it.
 - claim: rct-gait-speed-no-difference
   outcome: reproduced
   assumed: true
@@ -799,3 +794,28 @@ verifications:
       analysis would take it as a real zero-change pair.
     response: The cell finding-duplicate-record now prints the hashes of the S0618 dual-task files; V1 and
       V2 are identical (d25983f5...) and V3 differs.
+- date: '2026-12-03'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The proposed change of outcome for rct-model3-age-gender, the only proposal, with notebook
+    cell claim:rct-model3-age-gender and the text after it. Its report is transcripts/gow-2017/verifier-3-report.md.
+    It also reported, without correcting it, that the claims file's criterion for this claim accepts a
+    full reproduction under any one of 64 readings with a window of +/-0.0011, so a chance match is likely,
+    and does not tie the reading to Table 3's Delta DF, though its own D6 note says 4 degrees of freedom
+    imply age continuous. It called this a weakness in the design of the criterion, not a misreading of
+    the paper, so no question was added.
+  results:
+  - claim: rct-model3-age-gender
+    agrees: true
+    outcome: partially_reproduced
+    reason: Read literally, the criterion is met under one reading, but the verifier agrees with partially
+      reproduced for three reasons. The matching reading contradicts the paper's own Model 3 statistics,
+      as its test against Model 2 has 6 degrees of freedom and p = 0.348 against the paper's 4 and p =
+      0.025, and no reading gets that p close (the lowest is 0.153); the main test's p is 0.556 against
+      0.348. The 2 matching readings are really 1 model fit, as LS-means and sample means change the slopes
+      but not the difference, so it is 1 match among 32 distinct fits, about what a 3.6% window would catch
+      by chance. What holds broadly is the base criterion, under 52 of 64 readings.
+    response: Changed to partially reproduced, and proposed removed. The notes now say that the two matching
+      readings are one fit and give the LRT p against Model 2, and the deviation says the outcome rests
+      on the readings where the base criterion holds. The notebook's conclusion and summary, and the entry
+      README, are updated to match.

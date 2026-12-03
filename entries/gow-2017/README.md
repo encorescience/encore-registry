@@ -17,7 +17,7 @@ randomized to six months of Tai Chi or usual care (three visits), with a table o
 | Gait speed and executive function, experts against naive | Reproduced |
 | Tai Chi slope of alpha greater in all longitudinal models | Partially reproduced (no difference significant; direction depends on the DFA box sizes) |
 | Longitudinal Models 1 and 2 | Partially reproduced (effect sizes not matched) |
-| Longitudinal Model 3 | Reproduced, under two of 64 readings; a change to partially reproduced is proposed for a third verification round |
+| Longitudinal Model 3 | Partially reproduced (Tai Chi slope higher and not significant under most readings; difference and effect size only under a reading that contradicts the degrees of freedom of Table 3) |
 | Change in gait speed and executive function | Reproduced |
 | Dose response to Tai Chi hours | Blocked: data missing |
 
