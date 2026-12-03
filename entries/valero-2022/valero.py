@@ -2,9 +2,11 @@
 
 The data are streamed from the archive at the pinned version (VERSION). Where a parameter comes from:
 
-- claims: the claims file, claims/valero-2022.yaml (its criteria and the method choices of its header).
+- claims: the claims file, claims/valero-2022.yaml (its criteria and the method choices of its header). Its header
+  was amended on 2026-12-03 to follow the supplement (cell types, place-field rule, high light-responsive cells,
+  theta phase reference).
 - suppl: the paper's Materials and Methods in the supplement (paper/10.1126-science.abm1891.txt), cited by
-  section; the claims file was written without the supplement.
+  section.
 - code: getuLEDResponse.m of the lab's HippoCookBook at commit 0cbded3 (cited by the claims file).
 - standard: a standard choice for a detail that cannot change a result.
 """
@@ -25,7 +27,7 @@ API = "https://api.dandiarchive.org/api"
 
 FS_LFP = 1250.0
 TRACK_CM = 110.0
-N_BINS = 50                # claims header: 50 bins over 110 cm (the supplement's 2.2 cm bins give the same)
+N_BINS = 50                # claims header: 2.2 cm bins, 50 over 110 cm (suppl, Place field analysis)
 SMOOTH_BINS = 2            # claims header and suppl ("smoothing size: 2 bins")
 MIN_SPEED = 1.0            # suppl, Place field analysis: "epochs when the animal's speed was > 1 cm/s"
 PULSE_WIN = 0.020          # claims header: light windows 0 to 20 ms after onset; control 20 ms before
@@ -73,6 +75,10 @@ class Session:
         self.asset_id, self.name = asset_id, name
         f = open_asset(asset_id)
         self.subject = _s(f["general/subject/subject_id"][()])
+        el = f["general/extracellular_ephys/electrodes"]
+        # rel_y grows towards the brain surface: the sharp wave turns negative at the deepest sites (stratum radiatum)
+        self.electrodes = pd.DataFrame({"rel_y": el["rel_y"][:] if "rel_y" in el else np.nan,
+                                        "shank": [_s(v) for v in el["group_name"][:]]})
         ep = f["intervals/epochs"]
         self.epochs = _table(ep, ["start_time", "stop_time", "behavioral_paradigm", "manipulation", "environment"])
         u = f["units"]
@@ -126,9 +132,12 @@ class Session:
     def uses_uled_protocol(self) -> bool:
         return "manipulation" in self.epochs and self.epochs.manipulation.astype(str).str.contains("uLED").any()
 
-    def pyramidal(self, rule: str = "deposited") -> np.ndarray:
-        """Putative pyramidal cells: the deposited CellExplorer type, or the claims header's rule (rate in the
-        first epoch below 5 Hz)."""
+    def pyramidal(self, rule: str = "header") -> np.ndarray:
+        """Putative pyramidal cells. "header" (claims header): the deposited CellExplorer type (the paper's
+        classification, fig. S4A), and only where no type is deposited a rate in the first epoch below 5 Hz.
+        "deposited": the deposited type only. "rate<5Hz": the rate rule for every unit."""
+        if rule == "header":
+            rule = "deposited" if "cell_type" in self.units else "rate<5Hz"
         if rule == "deposited":
             if "cell_type" not in self.units:
                 return np.zeros(len(self.units), bool)
@@ -257,7 +266,8 @@ class TrackMaps:
     are left out.
     """
 
-    def __init__(self, ses: Session):
+    def __init__(self, ses: Session, n_bins: int = N_BINS):
+        self.n_bins = n_bins
         maze = ses.intervals("Maze")
         tr = ses.trials
         tr = tr[in_intervals(tr.start_time.to_numpy(), maze)].reset_index(drop=True)
@@ -279,7 +289,7 @@ class TrackMaps:
             lap_parts.append(np.arange(a, b, GRID_DT))
         g = np.concatenate(lap_parts) if lap_parts else np.array([])
         lap, b, state, ok = self._label(g)
-        self.occ = np.zeros((self.n_laps, 13, N_BINS))
+        self.occ = np.zeros((self.n_laps, 13, n_bins))
         np.add.at(self.occ, (lap[ok], state[ok], b[ok]), GRID_DT)
 
     def _label(self, t):
@@ -287,7 +297,7 @@ class TrackMaps:
         inlap = (lap >= 0) & (t < self.trials.stop_time.to_numpy()[np.clip(lap, 0, None)])
         x = np.interp(t, self._t, self._x)
         sp = np.interp(t, self._t, self._sp)
-        b = np.clip((x / TRACK_CM * N_BINS).astype(int), 0, N_BINS - 1)
+        b = np.clip((x / TRACK_CM * self.n_bins).astype(int), 0, self.n_bins - 1)
         j = np.searchsorted(self._on, t, side="right") - 1
         jj = np.clip(j, 0, None)
         any_on = (j >= 0) & (self._offmax[jj] > t)
@@ -299,7 +309,7 @@ class TrackMaps:
 
     def spike_counts(self, s: np.ndarray) -> np.ndarray:
         lap, b, state, ok = self._label(s)
-        c = np.zeros((self.n_laps, 13, N_BINS))
+        c = np.zeros((self.n_laps, 13, self.n_bins))
         np.add.at(c, (lap[ok], state[ok], b[ok]), 1)
         return c
 
@@ -322,16 +332,18 @@ class TrackMaps:
 
 
 RULES = {
-    # claims header: buzcode bz_findPlaceFields1D defaults
-    "claims": dict(thr=0.2, min_size=0.05 * N_BINS, max_size=0.60 * N_BINS, min_peak=2.0, coherence=None),
-    # suppl, Place field analysis: 20% of the peak, 8.75 to 75 cm wide, peak at least 3 Hz, coherence above 0.7
-    "suppl": dict(thr=0.2, min_size=8.75 / (TRACK_CM / N_BINS), max_size=75 / (TRACK_CM / N_BINS), min_peak=3.0,
-                  coherence=0.7),
+    # claims header (amended), from suppl, Place field analysis: boundaries at 20% of the peak, 8.75 to 75 cm wide,
+    # peak at least 3 Hz, spatial coherence above 0.7
+    "header": dict(thr=0.2, min_size=8.75 / (TRACK_CM / N_BINS), max_size=75 / (TRACK_CM / N_BINS), min_peak=3.0,
+                   coherence=0.7),
+    # the header's earlier rule, buzcode bz_findPlaceFields1D defaults (a variant)
+    "buzcode": dict(thr=0.2, min_size=0.05 * N_BINS, max_size=0.60 * N_BINS, min_peak=2.0, coherence=None),
 }
 
 
 def coherence(raw_map: np.ndarray) -> float:
-    """Spatial coherence: correlation of each bin's rate with the mean of its two neighbours (unsmoothed map)."""
+    """Spatial coherence: correlation of each bin's rate with the mean of its two neighbours (unsmoothed map), the
+    usual definition the claims header names (the supplement does not define it)."""
     r = np.where(np.isfinite(raw_map), raw_map, np.nan)
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", RuntimeWarning)
@@ -342,7 +354,7 @@ def coherence(raw_map: np.ndarray) -> float:
     return float(np.corrcoef(r[ok], nb[ok])[0, 1])
 
 
-def find_fields(rmap: np.ndarray, rule="claims", raw_map=None):
+def find_fields(rmap: np.ndarray, rule="header", raw_map=None):
     """Place fields of a 1D rate map: (first bin, last bin, peak bin, peak rate) for each field.
 
     The field around the highest bin runs while the rate stays at or above `thr` of that peak; it is kept when its
@@ -350,7 +362,7 @@ def find_fields(rmap: np.ndarray, rule="claims", raw_map=None):
     at peaks of at least 0.6 of the first (standard for the secondary-field search).
     """
     p = RULES[rule]
-    if p["coherence"] is not None and raw_map is not None:
+    if p["coherence"] is not None:
         if not coherence(raw_map) > p["coherence"]:
             return []
     r = np.where(np.isfinite(rmap), rmap, 0.0).copy()
@@ -401,9 +413,10 @@ def ripple_channel(asset_id: str, t0: float, seconds=200.0) -> tuple[int, np.nda
     return int(np.argmax(pw)), pw
 
 
-def theta_phase(asset_id: str, channel: int, t0: float, t1: float, band=(6.0, 10.0)):
+def theta_phase(asset_id: str, channel: int, t0: float, t1: float, band=(6.0, 12.0)):
     """Theta phase (radians, 0 at the peak, +-pi at the trough) of one LFP channel between t0 and t1: band-pass
-    (claims: 6-10 Hz; suppl: 6-12 Hz), Hilbert transform. Butterworth order 3 with zero phase is a standard choice."""
+    (claims, fig2b, and suppl, Theta phase locking: 6-12 Hz), Hilbert transform. Butterworth order 3 with zero phase
+    is a standard choice."""
     f = open_asset(asset_id)
     d = f["processing/ecephys/LFP/ElectricalSeriesLFP/data"]
     a, b = int(t0 * FS_LFP), int(t1 * FS_LFP)
@@ -425,6 +438,35 @@ def theta_channel(asset_id: str, t0: float, seconds=200.0, band=(6.0, 12.0)) -> 
     f.close()
     b, a_ = signal.butter(3, band, btype="band", fs=FS_LFP)
     return int(np.argmax((signal.filtfilt(b, a_, x, axis=0) ** 2).mean(0)))
+
+
+def oriens_theta_channel(asset_id: str, electrodes: pd.DataFrame, t_ripple: float, t_theta: float, seconds=200.0,
+                         band=(6.0, 12.0)):
+    """The stratum oriens channel with the highest theta power above the CA1 pyramidal layer (claims, fig2b; suppl,
+    Theta phase locking). On each shank the pyramidal layer is the site with the largest ripple-band power (130-200
+    Hz, suppl, Ripple detection) over `seconds` from t_ripple (home cage); the candidates are the sites above it
+    (larger rel_y) on the same shank, and the one with the largest theta power over `seconds` from t_theta (track)
+    is chosen. Returns (channel, pyramidal-layer site per shank, theta power, ripple power)."""
+    f = open_asset(asset_id)
+    d = f["processing/ecephys/LFP/ElectricalSeriesLFP/data"]
+    xr = d[int(t_ripple * FS_LFP):int((t_ripple + seconds) * FS_LFP), :].astype(float)
+    xt = d[int(t_theta * FS_LFP):int((t_theta + seconds) * FS_LFP), :].astype(float)
+    f.close()
+    b, a = signal.butter(3, [130, 200], btype="band", fs=FS_LFP)
+    rpw = (signal.filtfilt(b, a, xr, axis=0) ** 2).mean(0)
+    b, a = signal.butter(3, band, btype="band", fs=FS_LFP)
+    tpw = (signal.filtfilt(b, a, xt, axis=0) ** 2).mean(0)
+    y, sh = electrodes.rel_y.to_numpy(), electrodes.shank.to_numpy()
+    pyr, cand = {}, []
+    for k in np.unique(sh):
+        m = np.where(sh == k)[0]
+        p = m[np.argmax(rpw[m])]
+        pyr[k] = int(p)
+        cand += list(m[y[m] > y[p]])
+    if not cand:
+        return int(np.argmax(tpw)), pyr, tpw, rpw
+    cand = np.array(cand)
+    return int(cand[np.argmax(tpw[cand])]), pyr, tpw, rpw
 
 
 def maxcorr_mse(values: np.ndarray, centres: np.ndarray, rng, train_frac=0.7) -> float:
