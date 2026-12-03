@@ -420,6 +420,30 @@ findings:
     units of shank 1), against 43 by a re-run of the lab's test.
   notebook: reproduce_valero_2022.ipynb
   output: finding-nonstimulated-shank
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  found: on_prompt
+  statement: The three fCamk2 sessions name their five epochs only by a time stamp (epoch_name, for example
+    fCamk2_201012_090020), with no behavioral_paradigm or manipulation column, so which epochs are home cage, stimulation
+    or track cannot be told from the files. They have no linearized position, and 1110, 0 and 49 ripples.
+  versions:
+  - 0.230705.1633
+  - 0.261203.0131
+  notebook: earlier_findings.ipynb
+  output: earlier-finding-9
+- kind: other
+  about: data
+  severity: minor
+  found: on_prompt
+  statement: In fCamk3 sess17 and fCamk5 sess10 the deposited ripple intervals mark population bursts weakly. The rate of
+    all units inside them is 1.98 and 1.22 times the rate in the same intervals 1 s later, against 2.12 to 3.61 in the other
+    23 sessions with at least 50 ripples. fCamk5 sess10 has 217 ripples with a median length of 108.8 ms.
+  versions:
+  - 0.230705.1633
+  - 0.261203.0131
+  notebook: earlier_findings.ipynb
+  output: earlier-finding-11
 verifications:
 - date: '2026-12-03'
   kind: agent
@@ -743,3 +767,184 @@ verifications:
     agrees: true
     outcome: blocked
     response: No change.
+reconciliation:
+  earlier: valero-2022-01
+  date: '2026-12-03'
+  blind: true
+  findings:
+  - finding: 1
+    status: partly_fixed
+    now: 1
+    note: Pulse times with uLED codes and laps are now in 24 of 27 sessions, every session whose epochs name the uLED
+      protocol (earlier_findings.ipynb, sanity cell). Finding 1 reports what remains, the three fCamk2 sessions with pulse
+      times but no uLED identity per pulse and no laps.
+  - finding: 2
+    status: fixed
+    note: Checked in earlier_findings.ipynb (cell earlier-finding-2). No file holds an OptogeneticSeries; the pulses are an
+      intervals table with no value column, whose description gives the session's current setting and says the light power
+      is not in the source, so the intensity per pulse is still absent but stated.
+  - finding: 3
+    status: fixed
+    note: Checked in cell earlier-finding-3. fCamk1 sess9 and sess12 now hold all 12 uLED codes, at 13.35 and 17.23 pulses
+      per s in PreStim against 5.76 and 7.50 before, and shank 3 is named as the non-stimulated control shank. In sess9 the
+      gaps still fall near multiples of 20 ms, so a few pulses may still be missing there.
+  - finding: 4
+    status: fixed
+    note: Checked in cell earlier-finding-4. Each session is now one processed file and one raw-ecephys file that holds only
+      the raw signal, and the fCamk3 sess20 files carry their session in the name.
+  - finding: 5
+    status: fixed
+    note: Checked in cell earlier-finding-5. The raw signal and the LFP of fCamk3 sess17 cover its 34,621 s, and fCamk1 sess13
+      to sess19 have raw-ecephys files that end with their last epoch (only fCamk2 sess2's raw signal ends 50 s early).
+  - finding: 6
+    status: partly_fixed
+    now: 1
+    note: 23 of 27 files now carry the lab's CellExplorer cell types and 24 a mean waveform per unit. Finding 1 reports the
+      sessions still without cell types, the three fCamk2 sessions and fCamk5 sess10.
+  - finding: 7
+    status: fixed
+    note: Checked in cell earlier-finding-7. session_start_time carries the date of the session id in all 27 files.
+  - finding: 8
+    status: fixed
+    note: Checked in cell earlier-finding-8. The linearized position is stored as 0 to 110 with unit meters and conversion
+      0.01 in all 24 files that have one.
+  - finding: 9
+    status: still_present
+    now: 11
+    note: Checked in cell earlier-finding-9. fCamk3 sess13 and fCamk5 sess10 now name their epochs, but the three fCamk2
+      sessions (sess4 was removed) still have only time-stamp epoch names and no linearized position.
+  - finding: 10
+    status: partly_fixed
+    now: 1
+    note: The dandiset's description now says the paper's 822 pyramidal cells come from the fCamk1 and fCamk3 sessions and
+      describes the DMSO and CNO halves of the fCamk3 and fCamk5 sessions. Finding 1 reports what remains, that these 822
+      cells come from two mice where the paper says four.
+  - finding: 11
+    status: still_present
+    now: 12
+    note: Checked in cell earlier-finding-11. fCamk3 sess13 now gives 3.20 times the rate 1 s later, but fCamk3 sess17 (1.98)
+      and fCamk5 sess10 (1.22, 217 ripples) are as before.
+  - finding: 12
+    status: still_present
+    now: 5
+    note: Finding 5 reports the same 20 to 40 ms offsets of the main text against 40 to 60 ms, which it finds in the supplement
+      where the earlier attempt found them in the files' description. The pulse table's description now reads 40 to 60 ms
+      as the interval from onset to onset.
+  - finding: 13
+    status: fixed
+    note: About the paper, not the dataset (earlier_findings.ipynb, section on finding 13, a note only). The supplement is now
+      in the registry under paper/, and this attempt and the amended claims file use it.
+  - finding: 14
+    status: fixed
+    note: Checked in cell earlier-finding-14 from the supplement's fig. S11E, which the earlier attempt could not read. 611
+      minus the 126 weakly responsive cells leaves 485, and 2 x 485 minus 553 place fields is 417, so the 289 of 417 counts
+      running directions without a place field, not cells.
+  - finding: 15
+    status: fixed
+    note: Checked in cell earlier-finding-15. Every units table now has a shank column.
+  outcomes:
+  - claim: figs11-place-cell-fraction
+    earlier: partially_reproduced
+    cause: dataset_changed
+    note: The earlier version held pulse times and laps in fCamk1 sess9 and sess12 only, where 84.2% of responsive and 70.6%
+      of non-responsive cells were place cells (p = 0.20); this version holds them in 24 sessions, where every rule finds
+      a difference, 54.2% against 40.1% (p < 0.0001), and the earlier rules (rate rule, buzcode fields) give 62.7% against
+      41.4% (p < 0.0001, cell 18). Over fCamk1 alone the fractions are 57.1% and 60.5%, and the difference comes from fCamk3
+      and fCamk5; the cohort sessions alone (p = 0.28) would give partially reproduced, which is asked of a reader.
+    supports: not_reproduced
+    confidence: high
+  - claim: fig3a-place-cells-more-excitable
+    earlier: not_reproduced
+    cause: dataset_changed
+    note: The earlier attempt compared 72 place and 19 non-place cells of fCamk1 sess9 and sess12 (1.90 against 1.03 Hz, p
+      = 0.19); this version gives 531 and 543 cells over 24 sessions (p = 1.0e-6), and the buzcode field rule p = 8.7e-8 (cell
+      27). Over fCamk1 alone the difference is not significant here either (p = 0.24), and the cohort gives p = 0.045, so the
+      result rests mostly on the fCamk5 sessions, which had no pulse times in the earlier version.
+    supports: reproduced
+    confidence: high
+  - claim: fig3c-unmasked-fields
+    earlier: not_reproduced
+    cause: dataset_changed
+    note: Under reading (a) the earlier attempt had 9 light-responsive non-place cells in two sessions whose files held about
+      a third of the pulses, and 7 had a light field (77.8%, 1.6 points above tolerance); here 261 high light-responsive
+      non-place cells over 24 sessions give 64.4%, and the buzcode field rule gives 70.0% of 203 (cell 30), both within. The
+      new outcome rests on coherence taken on the smoothed map and on 2.2 cm light bins (2.4% on the unsmoothed map, 31.8%
+      with 5 cm bins), so the evidence does not settle the claim.
+    confidence: medium
+  - claim: fig3e-ghost-fields
+    earlier: partially_reproduced
+    cause: dataset_changed
+    note: The earlier unmasked group was 14 field directions of 7 non-place cells in two sessions (r = 0.321, p = 0.26); here
+      it is 254 directions over 24 sessions (r = 0.465, p = 5.0e-15), and fCamk1 alone gives 77 (r = 0.578, p = 3.6e-8, cell
+      35). With coherence on the unsmoothed map the group shrinks to 9 directions (r = 0.628, p = 0.070), which would give
+      partially reproduced, so the new outcome also rests on the coherence reading.
+    confidence: medium
+  - claim: fig3g-spatial-information
+    earlier: partially_reproduced
+    cause: reading
+    choice: Should the control maps compared with the light maps for spatial information be matched to the light maps in time
+      (the earlier attempt) or take all time with no uLED on (this attempt)?
+    note: The earlier attempt's main control gave a larger increase for unmasked fields (p = 0.039), and it was changed to
+      partially reproduced after verification round 3 because time-matched control maps gave negative increases in both groups
+      (-0.10 and -0.17 bits per spike, p = 0.3). This attempt's control maps have about 3.5 times the time of light maps from
+      any uLED (session medians 895 s against 259 s, cell 30), which favours higher Skaggs information in the light maps,
+      and it ran no time-matched variant; it finds 0.085 against -0.032 bits per spike, p = 1.2e-27.
+    confidence: medium
+  - claim: fig4c-swr-cofiring-place-pairs
+    earlier: reproduced
+    cause: claims_changed
+    note: Part 2, no correlation over place and non-place pairs, turns on the field rule. With the supplement's rule, which
+      the amended claims file adopts, 11231 pairs give rho = 0.025, p = 8.7e-3, and with the buzcode rule of the earlier claims
+      file 10857 pairs give rho = 0.014, p = 0.137 (cell 53), so part 2 holds as in the earlier attempt (rho = 0.062, p = 0.1,
+      698 pairs). Part 2 is an absence judged at p >= 0.05, so it also depends on the number of pairs; fCamk1 alone gives rho
+      = 0.062, p = 2.7e-4 here over 3478 pairs.
+    confidence: medium
+  - claim: fig4d-light-unmasked-cofiring
+    earlier: not_reproduced
+    cause: dataset_changed
+    note: The earlier attempt had 231 pairs in two sessions (rho = 0.075, p = 0.25); here 3629 pairs over 24 sessions give a
+      smaller rho = 0.033 with p = 0.0498, and the buzcode field rule (p = 0.031) and the cohort (p = 0.020) agree (cell 56).
+      In both attempts the control maps of the same pairs correlate more strongly (rho = 0.110 and 0.054), which the criterion
+      does not test.
+    supports: reproduced
+    confidence: medium
+  - claim: figs9-excitatory-vs-inhibitory-swr
+    earlier: blocked
+    cause: dataset_changed
+    note: The earlier version's units carried no cell type, so the claim was blocked as metadata_insufficient. This version
+      deposits the lab's cell types in 23 of 27 sessions (1012 pyramidal cells and 173 interneurons used), and the claims
+      file now gives a criterion from fig. S9B; the new result is fragile, p = 0.028 with the 50 ms peak bin and the order
+      reversed with 100 ms.
+    confidence: high
+  - claim: fig3h-position-decoding
+    earlier: blocked
+    cause: claims_changed
+    note: The earlier attempt blocked it as methods_underspecified, since the claims file then gave no criterion and the supplement
+      could not be obtained, though the data were in two sessions. The amended claims file writes the criterion from the supplement's
+      Position prediction analysis, and this attempt tested it.
+    confidence: high
+  - claim: fig4ef-assemblies
+    earlier: blocked
+    cause: claims_changed
+    note: The earlier attempt blocked it as methods_underspecified, since the claims file then gave no criterion and the supplement
+      could not be obtained, though the data were in two sessions. The amended claims file writes the criterion from the supplement's
+      Assembly analysis and fig. S14A, and this attempt tested it.
+    confidence: high
+  - claim: fig4gh-replay
+    earlier: blocked
+    cause: claims_changed
+    note: The earlier attempt blocked it as methods_underspecified, since the claims file then gave no criterion and the supplement
+      could not be obtained, though the data were in two sessions. The amended claims file writes the criterion from the supplement's
+      Bayesian decoding and the Fig. 4H tests, and this attempt tested it.
+    confidence: high
+  protocol: The earlier attempt ran under pilot-7 and this one under pilot-20. pilot-8 added quotes and statistics to claims,
+    which this claims file gained on 2026-10-19 without a change of criteria. pilot-9 required the full text with the Methods
+    and supplement and methods taken from the paper, and pilot-10 gave the claims file to a reader, so this attempt's author
+    could not change a criterion and asked its questions; a reader answered them from the supplement on 2026-12-03 and amended
+    the cell types, the place-field rule, the high light-responsive subset, the theta reference and the criteria of figs9,
+    fig3h, fig4ef and fig4gh. That amendment is behind the claims_changed outcomes and the new populations of the others,
+    while the earlier author had written its criteria itself without the supplement. pilot-12 made this attempt blind and
+    added this reconciliation; pilot-13 raised the notebook limit to 60 minutes (the main notebook ran 1777 s, within either
+    limit); pilot-14 filed records by paper, which changed the record's form only. pilot-18 to pilot-20 had this attempt rate
+    its findings, give each its notebook cell and drop findings rated none, where the earlier record's ratings come from a
+    later review. The pilot notes have no section for pilot-15 to pilot-20; what those versions changed is read from protocol.md.
