@@ -1,0 +1,57 @@
+# Matran-Fernandez and Poli (2017) from PhysioNet ltrsvp 1.0.0
+
+Tests the findings of [Matran-Fernandez and Poli (2017)](https://doi.org/10.1371/journal.pone.0178498)
+on [PhysioNet ltrsvp 1.0.0](https://physionet.org/content/ltrsvp/1.0.0/) (doi:10.13026/c2kx0p), which
+holds 8 parieto-occipital EEG channels from the paper's 11 participants viewing aerial images at 5, 6
+and 10 Hz, with annotations of image onsets and of each target's horizontal position.
+
+| Claim | Outcome |
+|---|---|
+| 144 of 240 targets are lateral, 59 left and 85 right | Blocked: data missing |
+| Plane counts fall with presentation rate (Table 1) | Blocked: data missing |
+| N2pc peak smaller at 10 Hz than at 5 and 6 Hz | Not reproduced |
+| N2pc latency shortens with rate | Reproduced |
+| Epoch counts by distance to the previous target (Fig 5) | Blocked: data missing |
+| No refractory effect at 10 Hz (Fig 5) | Blocked: data missing |
+| Per-participant AUCs of Table 2 | Not reproduced |
+| Median AUCs of Table 2 | Not reproduced |
+| Inner and outer loop AUCs agree | Not reproduced |
+| No difference between rates | Reproduced |
+| Top quartile of AUCs at least 0.80 | Not reproduced |
+| Groups accepted by the similarity threshold (Table 3) | Not reproduced |
+| cBCI AUCs of Table 4 | Not reproduced |
+| Group selection reaches a given AUC with smaller groups | Not reproduced |
+| Decision fusion beats signal fusion | Not reproduced |
+| Gains over the average member (Table 5) | Not reproduced |
+| Gains over the best member (Table 6) | Not reproduced |
+| Similar gains at 5 and 10 Hz | Not reproduced |
+| Gain over the best member tracks similarity (Fig 6) | Reproduced (one reading; depends on the seed) |
+| A Gaussian model predicts the gains (Fig 7) | Reproduced (one reading) |
+| Single-user localisation (Table 7) | Not reproduced |
+| Best single-user localisation, participant 3 at 6 Hz | Not reproduced |
+| Collaborative localisation correlations, slopes, ratios (Tables 8 to 10) | Not reproduced |
+| Best localising group (Fig 9) | Partially reproduced |
+
+A failure to reproduce here may be a failure of this attempt, not of the paper: see the
+reasoning and the differences from the paper's method.
+
+Every file holds exactly one image annotation per one-second data record, so the annotations stop
+after 3 to 6 of the 12 bursts of each recording, and the trigger channel is empty. The analysis
+therefore runs on about a third of the paper's trials (25 to 49 lateral targets per participant
+and rate against 144), which bears on every classification and localisation claim. The plane
+counts and the frontal channels used for blink correction are not deposited. The attempt record,
+with the reasons and the differences from the paper's method, is
+[`attempts/matran-fernandez-2017-01.yaml`](../../attempts/matran-fernandez-2017-01.yaml).
+
+Checks made on the data: file checksums against `SHA256SUMS.txt`, channels, units, sampling rate
+and ranges, files per participant and rate against the paper's Table 2, the burst sequences
+(identical in every file), inter-image intervals per rate, and the clock of the annotations
+(target response and lateralisation strongest at the annotated onsets).
+
+- `reproduce_matran_fernandez_2017.ipynb`: data check, N2pc, single-user and collaborative left vs
+  right classification (Tables 2 to 6, Figs 4 to 7). About 25 minutes, most of it the SC-cBCI
+  fits for 4062 groups.
+- `localisation_matran_fernandez_2017.ipynb`: single-user and collaborative localisation (Tables 7
+  to 10, Fig 9). About 17 minutes.
+- `ltrsvp.py`: streaming and parsing the EDF+ files, epochs and features, the SVM pipeline, the
+  cBCIs and the localisation networks. Other notebooks on this dataset can import it.

@@ -1,0 +1,809 @@
+schema_version: 3
+id: matran-fernandez-2017-01
+datasets:
+- archive: physionet
+  id: ltrsvp
+  version: 1.0.0
+  doi: 10.13026/c2kx0p
+  relation: primary
+paper: doi:10.1371/journal.pone.0178498
+date: '2026-12-03'
+entry: matran-fernandez-2017
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/47015174908
+outcomes:
+- claim: lateral-target-counts
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_matran_fernandez_2017.ipynb
+  output: claim:lateral-target-counts
+  notes: The files annotate 99, 92 and 67 distinct targets of the 240 at 5, 6 and 10 Hz (every file of
+    a half shows the same burst sequence, so targets are matched across files by half, burst and position).
+    Of those, 53, 50 and 38 are lateral at the 11.5 degree cut (53.5 to 56.7%; 54.5 to 58.2% at 11.8 degrees),
+    against the paper's 60%; left and right are 23 and 30, 21 and 29, 18 and 20.
+  deviations:
+  - The files annotate only the first 3 to 6 of 12 bursts per recording, so the analysis runs on 25 to
+    49 lateral targets per participant and rate against the paper's 144 (data check).
+- claim: table1-plane-counts
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dataset holds no plane counts; the annotations give only image onsets, the target flag and
+    the target's x.
+- claim: fig4-n2pc-peak-amplitude
+  outcome: not_reproduced
+  notebook: reproduce_matran_fernandez_2017.ipynb
+  output: claim:fig4-n2pc-peak-amplitude
+  measured:
+  - -0.86
+  - -1.2
+  - -1.38
+  notes: Grand-average contra-minus-ipsi peak at PO7/PO8 in 200 to 400 ms, epochs (a) the training set
+    of split 0, -0.86, -1.20 and -1.38 uV at 5, 6 and 10 Hz; epochs (b) all lateral epochs, -0.63, -0.86
+    and -1.53 uV. No peak is within 10% of the paper's (-2.51, -2.45, -1.12), and the 10 Hz peak is the
+    most negative, the opposite of the claim. No test reading (value at the grand-average peak latency,
+    per-epoch minimum, per-participant peak) finds any pair of rates different after Bonferroni (smallest
+    p 0.149). The waveforms rest on 248 to 485 epochs per rate.
+  deviations:
+  - The files annotate only the first 3 to 6 of 12 bursts per recording, so the analysis runs on 25 to
+    49 lateral targets per participant and rate against the paper's 144 (data check).
+  - No blink or eye-movement correction. The paper subtracts (Fp1 - F1) and (Fp2 - F2) by correlation
+    (Materials and methods, Participants and setup); the files hold no frontal channels.
+  - The peak is the most negative point of the grand average in 200 to 400 ms, the paper's N2pc window
+    (Feature selection and classification); the claims file gives no window for the amplitude.
+- claim: fig4-n2pc-latency-shortens
+  outcome: reproduced
+  notebook: reproduce_matran_fernandez_2017.ipynb
+  output: claim:fig4-n2pc-latency-shortens
+  measured:
+  - 359
+  - 312
+  - 250
+  notes: In the 200 to 400 ms window the grand-average peak latency is 359, 312 and 250 ms at 5, 6 and
+    10 Hz with epochs (a) and 359, 312 and 234 ms with epochs (b), so 10 Hz is shorter than 5 Hz and 6
+    Hz is not longer. In the 170 to 300 ms window the 6 Hz latency (281 ms) exceeds the 5 Hz one (250
+    or 172 ms), so that reading does not match; the criterion takes any reading. The peaks are small (-0.6
+    to -1.5 uV) and the per-participant latencies range from 203 to 375 ms within a rate. Reading (b)
+    does not depend on a seed.
+  deviations:
+  - The files annotate only the first 3 to 6 of 12 bursts per recording, so the analysis runs on 25 to
+    49 lateral targets per participant and rate against the paper's 144 (data check).
+  - No blink or eye-movement correction. The paper subtracts (Fp1 - F1) and (Fp2 - F2) by correlation
+    (Materials and methods, Participants and setup); the files hold no frontal channels.
+- claim: fig5-epoch-counts-by-distance
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_matran_fernandez_2017.ipynb
+  output: claim:fig5-epoch-counts-by-distance
+  notes: The files annotate 299 lateral epochs at 10 Hz. With any previous target, all epochs, the bins
+    2-3, 4-5, 6-7, 8-9 and 10-11 hold 4, 50, 42, 39 and 56 epochs (training set of split 0, 4, 50, 41,
+    28, 37; previous lateral target, 4, 20, 32, 30, 31), against the paper's 70, 140, 150, 220 and 350.
+    The counts are of epochs the files do not annotate.
+  deviations:
+  - The files annotate only the first 3 to 6 of 12 bursts per recording, so the analysis runs on 25 to
+    49 lateral targets per participant and rate against the paper's 144 (data check).
+- claim: fig5-no-refractory-effect
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_matran_fernandez_2017.ipynb
+  output: claim:fig5-no-refractory-effect
+  notes: Blocked with fig5-epoch-counts-by-distance, which it depends on. On the annotated epochs the
+    paper's one-sided Mann-Whitney test does not find the 2-3 group less negative in 264 to 307 ms (p
+    0.214 to 0.320 over pooled samples or per-epoch minima, the two previous-target readings and both
+    epoch sets), but the 2-3 group holds only 4 epochs; its median is 0.79 uV (pooled samples) against
+    -0.32 to -0.79 uV for the rest.
+  deviations:
+  - The files annotate only the first 3 to 6 of 12 bursts per recording, so the analysis runs on 25 to
+    49 lateral targets per participant and rate against the paper's 144 (data check).
+- claim: table2-participant-auc
+  outcome: not_reproduced
+  notebook: reproduce_matran_fernandez_2017.ipynb
+  output: claim:table2-participant-auc
+  measured:
+  - 0.558
+  - 0.455
+  - 0.832
+  - 0.665
+  - 0.764
+  - 0.879
+  - 0.56
+  - 0.748
+  - 0.685
+  - 0.575
+  - 0.513
+  - 0.685
+  - 0.77
+  - 0.675
+  - 0.545
+  - 0.515
+  - 0.437
+  - 0.645
+  - 0.475
+  - 0.632
+  - 0.586
+  - 0.72
+  - 0.641
+  - 0.765
+  - 0.61
+  - 0.856
+  - 0.518
+  - 0.565
+  - 0.649
+  - 0.63
+  - 0.524
+  notes: 7 of the 31 inner-loop mean AUCs are within the paper's SD with the claim's seed (6, 10, 7 and
+    8 under the other seeds), below the 16 needed for a partial reproduction. The recomputed values run
+    from 0.437 to 0.879 (paper 0.55 to 0.91), lower by 0.099 on average, and correlate with the paper's
+    across cells (Spearman 0.50, p 0.004). The SDs over the 100 inner folds are 0.29 to 0.47 against the
+    paper's 0.02 to 0.08. C was 0.001 to 0.1 in every split.
+  deviations:
+  - The files annotate only the first 3 to 6 of 12 bursts per recording, so the analysis runs on 25 to
+    49 lateral targets per participant and rate against the paper's 144 (data check).
+  - No blink or eye-movement correction. The paper subtracts (Fp1 - F1) and (Fp2 - F2) by correlation
+    (Materials and methods, Participants and setup); the files hold no frontal channels.
+  - The SVM C grid is a log grid from 1e-3 to 1e3 (the claims file's choice; the paper gives none) and
+    the features are not scaled (the paper mentions no scaling). This is assumed; a question for the authors
+    is in the findings.
+  - The inner loop uses ten stratified folds (paper, Individual classification), fewer when the smaller
+    class has fewer than ten training trials, which happens at 10 Hz with the annotated trials only.
+  - The ten outer 75/25 splits are drawn over the trial identities of a rate, so that every participant
+    and group shares them; each member's split is the restriction of the common split, and a group is
+    tested on the trials annotated for all its members (claims file header, trial split, reading b). Reading
+    (a), training members on the common trials only, was not run.
+  - The dataset's ids (02, 03, 04, 06, 08 to 14) are taken in order as the paper's participants 1 to 11
+    (claims file, table2-participant-auc); the missing files (06 at 6 Hz, 14 at 10 Hz) match the paper's
+    missing cells (participant 4 at 6 Hz, 11 at 10 Hz, Table 2).
+  assumed: true
+- claim: table2-median-auc
+  outcome: not_reproduced
+  notebook: reproduce_matran_fernandez_2017.ipynb
+  output: claim:table2-median-auc
+  measured:
+  - 0.586
+  - 0.587
+  - 0.662
+  - 0.533
+  - 0.6
+  - 0.7
+  notes: Inner-loop medians of the per-participant means 0.586, 0.587 and 0.662 at 5, 6 and 10 Hz (paper
+    0.77, 0.76, 0.75); medians over participants and outer test sets 0.533, 0.600 and 0.700 (paper 0.77,
+    0.77, 0.72). Only the 10 Hz test median is within tolerance. Under the other seeds the inner medians
+    are 0.548 to 0.668 and the test medians 0.500 to 0.700.
+  deviations:
+  - The files annotate only the first 3 to 6 of 12 bursts per recording, so the analysis runs on 25 to
+    49 lateral targets per participant and rate against the paper's 144 (data check).
+  - No blink or eye-movement correction. The paper subtracts (Fp1 - F1) and (Fp2 - F2) by correlation
+    (Materials and methods, Participants and setup); the files hold no frontal channels.
+  - The SVM C grid is a log grid from 1e-3 to 1e3 (the claims file's choice; the paper gives none) and
+    the features are not scaled (the paper mentions no scaling). This is assumed; a question for the authors
+    is in the findings.
+  - The inner loop uses ten stratified folds (paper, Individual classification), fewer when the smaller
+    class has fewer than ten training trials, which happens at 10 Hz with the annotated trials only.
+  - The ten outer 75/25 splits are drawn over the trial identities of a rate, so that every participant
+    and group shares them; each member's split is the restriction of the common split, and a group is
+    tested on the trials annotated for all its members (claims file header, trial split, reading b). Reading
+    (a), training members on the common trials only, was not run.
+  assumed: true
+- claim: table2-inner-outer-agree
+  outcome: not_reproduced
+  notebook: reproduce_matran_fernandez_2017.ipynb
+  output: claim:table2-inner-outer-agree
+  measured:
+  - 0.042
+  - 0.049
+  - 0.432
+  notes: Main reading (Wilcoxon signed-rank on per-participant pairs, outer value the mean of the 10 test
+    AUCs) p 0.042, 0.049 and 0.432 at 5, 6 and 10 Hz; the inner-loop AUC exceeds the outer one by a median
+    of 0.106, 0.065 and 0.020. Every other seed has at least one rate below 0.05 under this reading (smallest
+    p 0.010 to 0.024). The other readings give p 0.049 to 0.846 (Mann-Whitney on means 0.049 at 5 Hz).
+  deviations:
+  - The files annotate only the first 3 to 6 of 12 bursts per recording, so the analysis runs on 25 to
+    49 lateral targets per participant and rate against the paper's 144 (data check).
+  - The SVM C grid is a log grid from 1e-3 to 1e3 (the claims file's choice; the paper gives none) and
+    the features are not scaled (the paper mentions no scaling). This is assumed; a question for the authors
+    is in the findings.
+  - The inner loop uses ten stratified folds (paper, Individual classification), fewer when the smaller
+    class has fewer than ten training trials, which happens at 10 Hz with the annotated trials only.
+  - The ten outer 75/25 splits are drawn over the trial identities of a rate, so that every participant
+    and group shares them; each member's split is the restriction of the common split, and a group is
+    tested on the trials annotated for all its members (claims file header, trial split, reading b). Reading
+    (a), training members on the common trials only, was not run.
+  assumed: true
+- claim: table2-no-rate-difference
+  outcome: reproduced
+  notebook: reproduce_matran_fernandez_2017.ipynb
+  output: claim:table2-no-rate-difference
+  measured: 0.447
+  notes: 'No reading finds a difference: Kruskal-Wallis p 0.447; Bonferroni-corrected pairwise Mann-Whitney
+    and Wilcoxon p 0.480 to 1. The smallest p over readings is 0.273 to 0.695 under the five seeds. Median
+    inner AUCs 0.586, 0.587 and 0.662 at 5, 6 and 10 Hz (differences -0.002, -0.076, -0.075); 10 Hz is
+    the highest here. The tests rest on about a third of the paper''s trials.'
+  deviations:
+  - The files annotate only the first 3 to 6 of 12 bursts per recording, so the analysis runs on 25 to
+    49 lateral targets per participant and rate against the paper's 144 (data check).
+  - The SVM C grid is a log grid from 1e-3 to 1e3 (the claims file's choice; the paper gives none) and
+    the features are not scaled (the paper mentions no scaling). This is assumed; a question for the authors
+    is in the findings.
+  - The inner loop uses ten stratified folds (paper, Individual classification), fewer when the smaller
+    class has fewer than ten training trials, which happens at 10 Hz with the annotated trials only.
+  - The ten outer 75/25 splits are drawn over the trial identities of a rate, so that every participant
+    and group shares them; each member's split is the restriction of the common split, and a group is
+    tested on the trials annotated for all its members (claims file header, trial split, reading b). Reading
+    (a), training members on the common trials only, was not run.
+  assumed: true
+- claim: table2-top-quartile
+  outcome: not_reproduced
+  notebook: reproduce_matran_fernandez_2017.ipynb
+  output: claim:table2-top-quartile
+  measured: 0.703
+  notes: 75th percentile of the 31 values 0.703 (0.692 to 0.730 over the five seeds), below 0.795; 58%
+    of values exceed 0.6 and 90% exceed 0.5, so the well-above-chance part holds as the criterion reads
+    it. Per rate the 75th percentile is 0.655, 0.741 and 0.795.
+  deviations:
+  - The files annotate only the first 3 to 6 of 12 bursts per recording, so the analysis runs on 25 to
+    49 lateral targets per participant and rate against the paper's 144 (data check).
+  - The SVM C grid is a log grid from 1e-3 to 1e3 (the claims file's choice; the paper gives none) and
+    the features are not scaled (the paper mentions no scaling). This is assumed; a question for the authors
+    is in the findings.
+  - The inner loop uses ten stratified folds (paper, Individual classification), fewer when the smaller
+    class has fewer than ten training trials, which happens at 10 Hz with the annotated trials only.
+  - The ten outer 75/25 splits are drawn over the trial identities of a rate, so that every participant
+    and group shares them; each member's split is the restriction of the common split, and a group is
+    tested on the trials annotated for all its members (claims file header, trial split, reading b). Reading
+    (a), training members on the common trials only, was not run.
+  assumed: true
+- claim: table3-accepted-groups
+  outcome: not_reproduced
+  notebook: reproduce_matran_fernandez_2017.ipynb
+  output: claim:table3-accepted-groups
+  measured:
+  - 24.4
+  - 2.5
+  - 0.0
+  - 40.0
+  - 11.7
+  - 1.9
+  - 0.0
+  - 48.9
+  - 17.5
+  - 4.8
+  - 0.8
+  - 0.0
+  - 64.4
+  - 31.7
+  - 11.9
+  - 3.2
+  - 0.5
+  - 0.0
+  - 0.0
+  - 0.0
+  - 82.2
+  - 58.3
+  - 35.7
+  - 18.3
+  - 7.1
+  - 1.7
+  - 0.0
+  - 0.0
+  notes: 6 of 28 cells within tolerance (6 to 12 over the five seeds). The same computation on the paper's
+    rounded 6 Hz means of Table 2 gives all 28 within tolerance, which supports the absolute, strict reading
+    of delta; the difference comes from the recomputed AUCs (spread 0.315 against the paper's 0.35, and
+    a different order of participants).
+  deviations:
+  - The files annotate only the first 3 to 6 of 12 bursts per recording, so the analysis runs on 25 to
+    49 lateral targets per participant and rate against the paper's 144 (data check).
+  - The SVM C grid is a log grid from 1e-3 to 1e3 (the claims file's choice; the paper gives none) and
+    the features are not scaled (the paper mentions no scaling). This is assumed; a question for the authors
+    is in the findings.
+  - The inner loop uses ten stratified folds (paper, Individual classification), fewer when the smaller
+    class has fewer than ten training trials, which happens at 10 Hz with the annotated trials only.
+  - The ten outer 75/25 splits are drawn over the trial identities of a rate, so that every participant
+    and group shares them; each member's split is the restriction of the common split, and a group is
+    tested on the trials annotated for all its members (claims file header, trial split, reading b). Reading
+    (a), training members on the common trials only, was not run.
+  - The dataset's ids (02, 03, 04, 06, 08 to 14) are taken in order as the paper's participants 1 to 11
+    (claims file, table2-participant-auc); the missing files (06 at 6 Hz, 14 at 10 Hz) match the paper's
+    missing cells (participant 4 at 6 Hz, 11 at 10 Hz, Table 2).
+  assumed: true
+- claim: table4-cbci-auc
+  outcome: not_reproduced
+  notebook: reproduce_matran_fernandez_2017.ipynb
+  output: claim:table4-cbci-auc
+  notes: 0 of 102 cells within tolerance under the four readings (median over group-splits or over group
+    means; LDA on in-sample or out-of-fold outputs); cell medians 0.373 to 0.790 against 0.84 to 0.98
+    (0.375 to 0.733 for MC and LDA under the other seeds; 0.439 to 0.715 in the pooled-output variant).
+    5 to 16 of the 27 delta 100% medians exceed the 6 Hz single-user test median of 0.600. Each group's
+    test set holds 7 to 12 trials per split. No measured list is given, as some cells have no accepted
+    group; the main reading (median over group-splits, LDA on in-sample outputs) is printed in full in
+    the cell.
+  deviations:
+  - The files annotate only the first 3 to 6 of 12 bursts per recording, so the analysis runs on 25 to
+    49 lateral targets per participant and rate against the paper's 144 (data check).
+  - No blink or eye-movement correction. The paper subtracts (Fp1 - F1) and (Fp2 - F2) by correlation
+    (Materials and methods, Participants and setup); the files hold no frontal channels.
+  - The SVM C grid is a log grid from 1e-3 to 1e3 (the claims file's choice; the paper gives none) and
+    the features are not scaled (the paper mentions no scaling). This is assumed; a question for the authors
+    is in the findings.
+  - The inner loop uses ten stratified folds (paper, Individual classification), fewer when the smaller
+    class has fewer than ten training trials, which happens at 10 Hz with the annotated trials only.
+  - The ten outer 75/25 splits are drawn over the trial identities of a rate, so that every participant
+    and group shares them; each member's split is the restriction of the common split, and a group is
+    tested on the trials annotated for all its members (claims file header, trial split, reading b). Reading
+    (a), training members on the common trials only, was not run.
+  - SC-cBCI, which trains one SVM per group and split, is computed under the claim's seed only (about
+    0.8 s per group, 4062 groups); MC-cBCI and LDA-cBCI under the five seeds.
+  assumed: true
+- claim: table4-selection-smaller-groups
+  outcome: not_reproduced
+  notebook: reproduce_matran_fernandez_2017.ipynb
+  output: claim:table4-selection-smaller-groups
+  notes: No method reaches a median AUC of 0.95, or of 0.80, at any delta and size (highest cell medians
+    0.790, 0.707 and 0.631 for SC, MC and LDA), so the group size needed cannot be compared across deltas.
+    At 0.75 only SC-cBCI at delta 100% with all 10 members qualifies.
+  deviations:
+  - The files annotate only the first 3 to 6 of 12 bursts per recording, so the analysis runs on 25 to
+    49 lateral targets per participant and rate against the paper's 144 (data check).
+  - The SVM C grid is a log grid from 1e-3 to 1e3 (the claims file's choice; the paper gives none) and
+    the features are not scaled (the paper mentions no scaling). This is assumed; a question for the authors
+    is in the findings.
+  - The ten outer 75/25 splits are drawn over the trial identities of a rate, so that every participant
+    and group shares them; each member's split is the restriction of the common split, and a group is
+    tested on the trials annotated for all its members (claims file header, trial split, reading b). Reading
+    (a), training members on the common trials only, was not run.
+  - SC-cBCI, which trains one SVM per group and split, is computed under the claim's seed only (about
+    0.8 s per group, 4062 groups); MC-cBCI and LDA-cBCI under the five seeds.
+  assumed: true
+- claim: decision-fusion-beats-signal-fusion
+  outcome: not_reproduced
+  notebook: reproduce_matran_fernandez_2017.ipynb
+  output: claim:decision-fusion-beats-signal-fusion
+  notes: Over the 29 cells present for all methods MC-cBCI is at least as high as SC-cBCI in 41% (higher
+    in 24%) and LDA-cBCI in 45% (higher in 28%), median differences -0.011 and -0.008; SC-cBCI gains over
+    the average member are positive in 26 of 34 cells (range -4.2 to +19.8). LDA-cBCI exceeds MC-cBCI
+    in 38% of cells (median difference 0.000), so the Discussion's LDA over MC reading does not hold either.
+  deviations:
+  - The files annotate only the first 3 to 6 of 12 bursts per recording, so the analysis runs on 25 to
+    49 lateral targets per participant and rate against the paper's 144 (data check).
+  - The SVM C grid is a log grid from 1e-3 to 1e3 (the claims file's choice; the paper gives none) and
+    the features are not scaled (the paper mentions no scaling). This is assumed; a question for the authors
+    is in the findings.
+  - The ten outer 75/25 splits are drawn over the trial identities of a rate, so that every participant
+    and group shares them; each member's split is the restriction of the common split, and a group is
+    tested on the trials annotated for all its members (claims file header, trial split, reading b). Reading
+    (a), training members on the common trials only, was not run.
+  - SC-cBCI, which trains one SVM per group and split, is computed under the claim's seed only (about
+    0.8 s per group, 4062 groups); MC-cBCI and LDA-cBCI under the five seeds.
+  assumed: true
+- claim: table5-gain-over-average
+  outcome: not_reproduced
+  notebook: reproduce_matran_fernandez_2017.ipynb
+  output: claim:table5-gain-over-average
+  notes: 1 to 7 of 102 cells within tolerance over the median and percent readings; 74 to 81 positive,
+    not all (range -4.2 to +19.8 points); 29 to 64 significant by the one-sided KS test after Bonferroni,
+    depending on the family. MC and LDA under the other seeds have 0 within and 46 to 67 of 68 positive;
+    the pooled-output variant 0 within and 49 of 68 positive; LDA on out-of-fold outputs 0 of 34 within,
+    21 positive. No measured list is given, as some cells have no accepted group; the full table is printed
+    in the cell.
+  deviations:
+  - The files annotate only the first 3 to 6 of 12 bursts per recording, so the analysis runs on 25 to
+    49 lateral targets per participant and rate against the paper's 144 (data check).
+  - The SVM C grid is a log grid from 1e-3 to 1e3 (the claims file's choice; the paper gives none) and
+    the features are not scaled (the paper mentions no scaling). This is assumed; a question for the authors
+    is in the findings.
+  - The ten outer 75/25 splits are drawn over the trial identities of a rate, so that every participant
+    and group shares them; each member's split is the restriction of the common split, and a group is
+    tested on the trials annotated for all its members (claims file header, trial split, reading b). Reading
+    (a), training members on the common trials only, was not run.
+  - The reference systems use the members' AUCs on the group's test trials of each split (paper, "we used
+    the AUC obtained by each group on the test sets of the outer loop"). A variant pools each group's
+    test outputs over the ten splits.
+  - SC-cBCI, which trains one SVM per group and split, is computed under the claim's seed only (about
+    0.8 s per group, 4062 groups); MC-cBCI and LDA-cBCI under the five seeds.
+  assumed: true
+- claim: table6-gain-over-best
+  outcome: not_reproduced
+  notebook: reproduce_matran_fernandez_2017.ipynb
+  output: claim:table6-gain-over-best
+  notes: No cell is within tolerance and none is positive under any reading or seed; the cBCIs fall 6.1
+    to 35.7 points below the best member's AUC on the same test trials, none significant. With 7 to 12
+    test trials per split the best of several members' AUCs is inflated by chance. In the pooled-output
+    variant 4 of 68 MC and LDA cells are positive (range -18.0 to +5.3). The delta dependency holds in
+    6 or 7 of 12 method and size pairs (5 of 8 in the variant). No measured list is given, as some cells
+    have no accepted group.
+  deviations:
+  - The files annotate only the first 3 to 6 of 12 bursts per recording, so the analysis runs on 25 to
+    49 lateral targets per participant and rate against the paper's 144 (data check).
+  - The SVM C grid is a log grid from 1e-3 to 1e3 (the claims file's choice; the paper gives none) and
+    the features are not scaled (the paper mentions no scaling). This is assumed; a question for the authors
+    is in the findings.
+  - The ten outer 75/25 splits are drawn over the trial identities of a rate, so that every participant
+    and group shares them; each member's split is the restriction of the common split, and a group is
+    tested on the trials annotated for all its members (claims file header, trial split, reading b). Reading
+    (a), training members on the common trials only, was not run.
+  - The reference systems use the members' AUCs on the group's test trials of each split (paper, "we used
+    the AUC obtained by each group on the test sets of the outer loop"). A variant pools each group's
+    test outputs over the ten splits.
+  - SC-cBCI, which trains one SVM per group and split, is computed under the claim's seed only (about
+    0.8 s per group, 4062 groups); MC-cBCI and LDA-cBCI under the five seeds.
+  assumed: true
+- claim: other-rates-similar
+  outcome: not_reproduced
+  notebook: reproduce_matran_fernandez_2017.ipynb
+  output: claim:other-rates-similar
+  notes: At 5 Hz 111 of 138 Table 5 cells are positive and 0 of 138 Table 6 cells; at 10 Hz 65 of 96 and
+    0 of 96. The delta dependency holds in 10 of 12 method and size pairs at each rate. All three methods
+    included.
+  deviations:
+  - The files annotate only the first 3 to 6 of 12 bursts per recording, so the analysis runs on 25 to
+    49 lateral targets per participant and rate against the paper's 144 (data check).
+  - The SVM C grid is a log grid from 1e-3 to 1e3 (the claims file's choice; the paper gives none) and
+    the features are not scaled (the paper mentions no scaling). This is assumed; a question for the authors
+    is in the findings.
+  - The inner loop uses ten stratified folds (paper, Individual classification), fewer when the smaller
+    class has fewer than ten training trials, which happens at 10 Hz with the annotated trials only.
+  - The ten outer 75/25 splits are drawn over the trial identities of a rate, so that every participant
+    and group shares them; each member's split is the restriction of the common split, and a group is
+    tested on the trials annotated for all its members (claims file header, trial split, reading b). Reading
+    (a), training members on the common trials only, was not run.
+  - The reference systems use the members' AUCs on the group's test trials of each split (paper, "we used
+    the AUC obtained by each group on the test sets of the outer loop"). A variant pools each group's
+    test outputs over the ten splits.
+  - SC-cBCI, which trains one SVM per group and split, is computed under the claim's seed only (about
+    0.8 s per group, 4062 groups); MC-cBCI and LDA-cBCI under the five seeds.
+  assumed: true
+- claim: fig6-gain-tracks-similarity
+  outcome: reproduced
+  notebook: reproduce_matran_fernandez_2017.ipynb
+  output: claim:fig6-gain-tracks-similarity
+  notes: 'Reading (b), members'' outer-test AUCs: Spearman of the MC-cBCI gain over the best member with
+    the SD of the members'' AUCs -0.659, -0.438, -0.420 and -0.320 for sizes 2, 4, 6, 8 (p 1.7e-07 or
+    smaller), larger in size than with their mean (+0.488, +0.415, +0.238, +0.165). Reading (a), inner
+    AUCs: gain-SD -0.142 to -0.319 (p 0.023 or smaller) but gain-mean +0.383 to +0.448, so no size meets
+    the criterion. Sizes meeting the criterion over the five seeds are (a) 0, 4, 3, 1, 4 and (b) 4, 4,
+    1, 3, 1, so the outcome under the criterion is reproduced for seeds 1, 2 and 5 and partial for 3 and
+    4. In reading (b) the gain over the maximum and the SD come from the same AUCs, so they are tied by
+    construction. The gains are almost all negative (-42.4 to +4.0 points).'
+  deviations:
+  - The files annotate only the first 3 to 6 of 12 bursts per recording, so the analysis runs on 25 to
+    49 lateral targets per participant and rate against the paper's 144 (data check).
+  - The SVM C grid is a log grid from 1e-3 to 1e3 (the claims file's choice; the paper gives none) and
+    the features are not scaled (the paper mentions no scaling). This is assumed; a question for the authors
+    is in the findings.
+  - The ten outer 75/25 splits are drawn over the trial identities of a rate, so that every participant
+    and group shares them; each member's split is the restriction of the common split, and a group is
+    tested on the trials annotated for all its members (claims file header, trial split, reading b). Reading
+    (a), training members on the common trials only, was not run.
+  - The reference systems use the members' AUCs on the group's test trials of each split (paper, "we used
+    the AUC obtained by each group on the test sets of the outer loop"). A variant pools each group's
+    test outputs over the ten splits.
+  assumed: true
+  seed_sensitive: true
+- claim: fig7-model-similar-gain
+  outcome: reproduced
+  notebook: reproduce_matran_fernandez_2017.ipynb
+  output: claim:fig7-model-similar-gain
+  notes: The model gives positive gains for identical members (0.88 to 21.7 points over sizes 2 to 8 and
+    sigma 0.3 to 4), and for pairs the gain falls with the SD of member AUCs within every bin of mean
+    AUC (Spearman -0.92 to -1.00). Over the 145 pairs of Fig 6, the model gain from the members' outer-test
+    AUCs correlates with the data gain (Spearman +0.187, p 0.024); from the inner AUCs it does not (+0.134,
+    p 0.11). The SVM score SD over the class-mean distance at 6 Hz is 0.79 to 2.36, inside the paper's
+    0.3 to 4. Computed under the claim's seed only.
+  deviations:
+  - The files annotate only the first 3 to 6 of 12 bursts per recording, so the analysis runs on 25 to
+    49 lateral targets per participant and rate against the paper's 144 (data check).
+  - The SVM C grid is a log grid from 1e-3 to 1e3 (the claims file's choice; the paper gives none) and
+    the features are not scaled (the paper mentions no scaling). This is assumed; a question for the authors
+    is in the findings.
+  - The ten outer 75/25 splits are drawn over the trial identities of a rate, so that every participant
+    and group shares them; each member's split is the restriction of the common split, and a group is
+    tested on the trials annotated for all its members (claims file header, trial split, reading b). Reading
+    (a), training members on the common trials only, was not run.
+  - The model's equations are missing from the text read; the form is the claims file's (group score the
+    mean of the members' scores, AUC = Phi(1 / (sqrt(2) sigma))). Member AUCs are mapped to sigma by inverting
+    that formula, clipped to the paper's sigma range 0.3 to 4.
+  - The criterion's data gains are those of fig6-gain-tracks-similarity, which has two readings of the
+    member AUCs; the outcome rests on reading (b), the outer-test AUCs, which the paper's comparison with
+    the best member uses ("we used the AUC obtained by each group on the test sets of the outer loop").
+    This is assumed.
+  assumed: true
+- claim: table7-snn-localisation
+  outcome: not_reproduced
+  notebook: localisation_matran_fernandez_2017.ipynb
+  output: claim:table7-snn-localisation
+  measured:
+  - 0.024
+  - 0.05
+  - 0.039
+  - 0.016
+  - 0.044
+  - 0.036
+  notes: 'Scheme (a), lateral targets: mean correlations 0.024, 0.050, 0.039 and slopes 0.016, 0.044,
+    0.036 at 5, 6 and 10 Hz (0 of 6 within; 6 Hz highest). Scheme (b), lateral: 0.056, 0.106, 0.131 and
+    0.047, 0.092, 0.115 (4 of 6 within; 10 Hz highest). All targets: 0 and 4 of 6 within. Other seeds
+    of scheme (a): 2 or 3 of 6 within, 6 Hz never highest.'
+  deviations:
+  - The files annotate only the first 3 to 6 of 12 bursts per recording, so the analysis runs on 25 to
+    49 lateral targets per participant and rate against the paper's 144 (data check).
+  - No blink or eye-movement correction. The paper subtracts (Fp1 - F1) and (Fp2 - F2) by correlation
+    (Materials and methods, Participants and setup); the files hold no frontal channels.
+  - The localisation networks use scikit-learn's MLPRegressor (lbfgs, at most 200 iterations, L2 penalty
+    1e-4) on standardised features, with the hidden size and activation chosen by a 3-fold cross-validation
+    on the training set. The paper gives no training details (claims file header); this is assumed.
+  - 'All readings of the claims file header were run: cross-validation scheme (a) ten 75/25 splits or
+    (b) a 10-fold partition (k = 10, a standard choice), regressor fitted on in-sample or out-of-fold
+    member predictions, measures on lateral or all test targets.'
+  - Scheme (b) of the network cross-validation and the regressor and target readings were run under the
+    claim's seed only; scheme (a) with lateral targets and the in-sample regressor under the five seeds.
+  - The dataset's ids (02, 03, 04, 06, 08 to 14) are taken in order as the paper's participants 1 to 11
+    (claims file, table2-participant-auc); the missing files (06 at 6 Hz, 14 at 10 Hz) match the paper's
+    missing cells (participant 4 at 6 Hz, 11 at 10 Hz, Table 2).
+  assumed: true
+- claim: snn-best-participant
+  outcome: not_reproduced
+  notebook: localisation_matran_fernandez_2017.ipynb
+  output: claim:snn-best-participant
+  measured:
+  - 0.28
+  - 0.241
+  notes: 'Participant 3 at 6 Hz: correlation 0.280 and slope 0.241 in scheme (a), 0.470 and 0.390 in scheme
+    (b) (paper 0.43 and 0.28); no reading has both within tolerance. The highest correlation is participant
+    9 or 3 at 10 Hz in every reading. Other seeds of scheme (a): 0.218 to 0.462 and 0.188 to 0.378.'
+  deviations:
+  - The files annotate only the first 3 to 6 of 12 bursts per recording, so the analysis runs on 25 to
+    49 lateral targets per participant and rate against the paper's 144 (data check).
+  - The localisation networks use scikit-learn's MLPRegressor (lbfgs, at most 200 iterations, L2 penalty
+    1e-4) on standardised features, with the hidden size and activation chosen by a 3-fold cross-validation
+    on the training set. The paper gives no training details (claims file header); this is assumed.
+  - 'All readings of the claims file header were run: cross-validation scheme (a) ten 75/25 splits or
+    (b) a 10-fold partition (k = 10, a standard choice), regressor fitted on in-sample or out-of-fold
+    member predictions, measures on lateral or all test targets.'
+  - Scheme (b) of the network cross-validation and the regressor and target readings were run under the
+    claim's seed only; scheme (a) with lateral targets and the in-sample regressor under the five seeds.
+  - The dataset's ids (02, 03, 04, 06, 08 to 14) are taken in order as the paper's participants 1 to 11
+    (claims file, table2-participant-auc); the missing files (06 at 6 Hz, 14 at 10 Hz) match the paper's
+    missing cells (participant 4 at 6 Hz, 11 at 10 Hz, Table 2).
+  assumed: true
+- claim: table8-cnn-correlation
+  outcome: not_reproduced
+  notebook: localisation_matran_fernandez_2017.ipynb
+  output: claim:table8-cnn-correlation
+  measured:
+  - 0.042
+  - 0.048
+  - 0.103
+  - 0.036
+  - 0.044
+  - 0.123
+  - 0.025
+  - 0.038
+  - 0.136
+  - 0.015
+  - 0.03
+  - 0.145
+  - 0.006
+  - 0.022
+  - 0.149
+  - 0.0
+  - 0.013
+  - 0.147
+  - -0.004
+  - 0.005
+  - 0.134
+  - -0.008
+  - -0.0
+  - 0.109
+  notes: 'At most 8 of 24 mean correlations within tolerance (scheme b, out-of-fold regressor, lateral
+    targets); no reading has the correlation increasing with size at every rate or 6 Hz highest at every
+    size. Scheme (a), in-sample regressor, lateral: 0.042 to -0.008 at 5 Hz, 0.048 to 0.000 at 6 Hz, 0.103
+    to 0.149 at 10 Hz (paper 0.33 to 0.68). Measured values are this reading.'
+  deviations:
+  - The files annotate only the first 3 to 6 of 12 bursts per recording, so the analysis runs on 25 to
+    49 lateral targets per participant and rate against the paper's 144 (data check).
+  - The localisation networks use scikit-learn's MLPRegressor (lbfgs, at most 200 iterations, L2 penalty
+    1e-4) on standardised features, with the hidden size and activation chosen by a 3-fold cross-validation
+    on the training set. The paper gives no training details (claims file header); this is assumed.
+  - 'All readings of the claims file header were run: cross-validation scheme (a) ten 75/25 splits or
+    (b) a 10-fold partition (k = 10, a standard choice), regressor fitted on in-sample or out-of-fold
+    member predictions, measures on lateral or all test targets.'
+  - Scheme (b) of the network cross-validation and the regressor and target readings were run under the
+    claim's seed only; scheme (a) with lateral targets and the in-sample regressor under the five seeds.
+  - The cNN-BCI's "LDA regressor" is an ordinary least-squares regression of x on the members' predictions,
+    the linear regressor the term describes.
+  assumed: true
+- claim: table9-cnn-slope
+  outcome: not_reproduced
+  notebook: localisation_matran_fernandez_2017.ipynb
+  output: claim:table9-cnn-slope
+  measured:
+  - 0.034
+  - 0.042
+  - 0.092
+  - 0.029
+  - 0.038
+  - 0.107
+  - 0.02
+  - 0.032
+  - 0.116
+  - 0.011
+  - 0.026
+  - 0.122
+  - 0.005
+  - 0.018
+  - 0.125
+  - 0.0
+  - 0.011
+  - 0.122
+  - -0.003
+  - 0.005
+  - 0.111
+  - -0.005
+  - -0.0
+  - 0.089
+  notes: 'At most 4 of 24 within tolerance; the slope at size 9 exceeds that at size 2 at every rate in
+    one run only (seed + 1000, scheme a), and 6 Hz is never highest at every size. Scheme (a), in-sample,
+    lateral: size-2 means 0.034, 0.042, 0.092 (paper 0.37, 0.42, 0.31).'
+  deviations:
+  - The files annotate only the first 3 to 6 of 12 bursts per recording, so the analysis runs on 25 to
+    49 lateral targets per participant and rate against the paper's 144 (data check).
+  - The localisation networks use scikit-learn's MLPRegressor (lbfgs, at most 200 iterations, L2 penalty
+    1e-4) on standardised features, with the hidden size and activation chosen by a 3-fold cross-validation
+    on the training set. The paper gives no training details (claims file header); this is assumed.
+  - 'All readings of the claims file header were run: cross-validation scheme (a) ten 75/25 splits or
+    (b) a 10-fold partition (k = 10, a standard choice), regressor fitted on in-sample or out-of-fold
+    member predictions, measures on lateral or all test targets.'
+  - Scheme (b) of the network cross-validation and the regressor and target readings were run under the
+    claim's seed only; scheme (a) with lateral targets and the in-sample regressor under the five seeds.
+  assumed: true
+- claim: table10-slope-correlation-ratio
+  outcome: not_reproduced
+  notebook: localisation_matran_fernandez_2017.ipynb
+  output: claim:table10-slope-correlation-ratio
+  measured:
+  - 0.809
+  - 0.879
+  - 0.887
+  - 0.787
+  - 0.855
+  - 0.871
+  - 0.771
+  - 0.846
+  - 0.852
+  - 0.768
+  - 0.848
+  - 0.841
+  - 0.787
+  - 0.855
+  - 0.837
+  - 14.921
+  - 0.867
+  - 0.834
+  - 0.705
+  - 0.891
+  - 0.829
+  - 0.73
+  - 0.527
+  - 0.819
+  notes: 0 to 17 of 24 ratios within tolerance over readings and seeds (11 in the reading measured); 6
+    Hz never the highest at every size; single-user ratios 0.67 to 1.17, outside 0.4 to 0.65. The ratio
+    falls from size 2 to 9 at every rate in some readings. Where the mean correlation is near 0 the ratio
+    is not meaningful (14.921 at 5 Hz, size 7).
+  deviations:
+  - The files annotate only the first 3 to 6 of 12 bursts per recording, so the analysis runs on 25 to
+    49 lateral targets per participant and rate against the paper's 144 (data check).
+  - The localisation networks use scikit-learn's MLPRegressor (lbfgs, at most 200 iterations, L2 penalty
+    1e-4) on standardised features, with the hidden size and activation chosen by a 3-fold cross-validation
+    on the training set. The paper gives no training details (claims file header); this is assumed.
+  - 'All readings of the claims file header were run: cross-validation scheme (a) ten 75/25 splits or
+    (b) a 10-fold partition (k = 10, a standard choice), regressor fitted on in-sample or out-of-fold
+    member predictions, measures on lateral or all test targets.'
+  - Scheme (b) of the network cross-validation and the regressor and target readings were run under the
+    claim's seed only; scheme (a) with lateral targets and the in-sample regressor under the five seeds.
+  assumed: true
+- claim: fig9-best-group
+  outcome: partially_reproduced
+  notebook: localisation_matran_fernandez_2017.ipynb
+  output: claim:fig9-best-group
+  measured:
+  - 0.772
+  - 0.586
+  notes: 'Scheme (b): the highest group correlation is 0.772 with slope 0.586 (out-of-fold regressor,
+    lateral targets) or 0.690 with slope 0.542 (in-sample regressor), both within tolerance of 0.72 and
+    0.58, but the best group is of size 4 or 2 at 10 Hz, not size 7 at 6 Hz. Scheme (a): 0.260 to 0.628
+    over readings and seeds, below tolerance, always at 10 Hz. Scheme (b) was run under the claim''s seed
+    only, so its dependence on the seed is not known; the outcome rests on scheme (b), the k-fold reading
+    of "the training set of each fold" (Collaborative target localisation).'
+  deviations:
+  - The files annotate only the first 3 to 6 of 12 bursts per recording, so the analysis runs on 25 to
+    49 lateral targets per participant and rate against the paper's 144 (data check).
+  - The localisation networks use scikit-learn's MLPRegressor (lbfgs, at most 200 iterations, L2 penalty
+    1e-4) on standardised features, with the hidden size and activation chosen by a 3-fold cross-validation
+    on the training set. The paper gives no training details (claims file header); this is assumed.
+  - 'All readings of the claims file header were run: cross-validation scheme (a) ten 75/25 splits or
+    (b) a 10-fold partition (k = 10, a standard choice), regressor fitted on in-sample or out-of-fold
+    member predictions, measures on lateral or all test targets.'
+  - Scheme (b) of the network cross-validation and the regressor and target readings were run under the
+    claim's seed only; scheme (a) with lateral targets and the in-sample regressor under the five seeds.
+  assumed: true
+findings:
+- kind: data_missing
+  about: data
+  severity: major
+  versions:
+  - 1.0.0
+  notebook: reproduce_matran_fernandez_2017.ipynb
+  output: finding-annotations-truncated
+  statement: Every file has exactly as many annotations as one-second data records, because the EDF+ annotation
+    signal holds one image annotation per record. The annotations therefore stop after 3 to 6 of the 12
+    bursts of each file (209 to 565 of 1200 images, 21 to 56 of 120 targets), 19 to 66% of the way into
+    the recording. The EEG of the remaining bursts has no image onsets, and the empty Status channel does
+    not give them either, so about two thirds of the trials the paper analysed cannot be used.
+- kind: data_missing
+  about: data
+  severity: major
+  versions:
+  - 1.0.0
+  notebook: reproduce_matran_fernandez_2017.ipynb
+  output: finding-missing-behaviour-channels
+  statement: The participants' plane counts per burst (Table 1) are not deposited, and the files hold
+    8 of the 64 recorded channels. The frontal channels the paper's blink correction uses (Fp1, F1, Fp2,
+    F2) are among those missing, so the paper's preprocessing cannot be repeated.
+- kind: metadata_error
+  about: data
+  severity: minor
+  versions:
+  - 1.0.0
+  notebook: reproduce_matran_fernandez_2017.ipynb
+  output: finding-status-empty
+  statement: The project page says lateral targets are the ones included in the database, but the annotations
+    hold central targets (900 of 2069 annotated targets at the 11.5 degree cut) and 18745 non-target images.
+    The Status (trigger) channel holds one constant value in every file and is not described.
+- kind: other
+  about: data
+  severity: minor
+  versions:
+  - 1.0.0
+  notebook: reproduce_matran_fernandez_2017.ipynb
+  output: finding-bad-channels
+  statement: Participant id 09 has a P7 channel with an SD of 658 to 3855 uV in all six files (median
+    over files and channels about 10 uV) and a nearly flat P8 (0.3 to 1.8 uV) in five of them; participant
+    id 11 has a nearly flat P8 (0.9 to 1.2 uV) in all six. The files do not mark bad channels.
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  versions:
+  - 1.0.0
+  statement: The file ids (02, 03, 04, 06, 08 to 14) are not mapped to the paper's participants 1 to 11.
+    Taking them in order matches the paper's missing cells (06 has no 6 Hz files, 14 no 10 Hz files),
+    but the mapping is not stated.
+- kind: other
+  about: data
+  severity: minor
+  versions:
+  - 1.0.0
+  statement: The EDF start date of participant id 14 is 08.02.14 (8 February 2014) while the others fall
+    in February and March 2013, the paper's recruitment period. The date may be shifted, but nothing says
+    so.
+- kind: methods_unavailable
+  about: paper
+  statement: Questions for the authors. (1) Which C values were searched for the SVM, and were the features
+    scaled? (2) Is the SD of Table 2 over the 100 inner test folds or over the 10 outer splits? Over folds
+    this attempt finds 0.29 to 0.47. (3) Which split's training set do Figs 4 and 5 use? (4) How were
+    the localisation networks trained (folds, optimiser, iterations, regularisation), and were the predictions
+    of Tables 7 to 10 from the outer 75/25 splits or a k-fold cross-validation? (5) Were the best and
+    average member AUCs of Tables 5 and 6 computed on the group's test trials or on each member's own
+    test set? (6) Which data was the LDA of the LDA-cBCI and the cNN-BCI fitted on, in-sample training
+    outputs or cross-validated ones? (7) What was the search window for the N2pc peak? This attempt adopted
+    the choices stated in its deviations and ran the alternatives where it could.
+- kind: paper_inconsistency
+  about: paper
+  statement: The ERP analysis gives p = 6.7e-8 for 5 vs 6 Hz after Bonferroni, and the next sentence says
+    the 5 and 6 Hz peak amplitudes do not differ; the p-value is probably for 6 vs 10 Hz. Table 1 gives
+    186.7 planes at 6 Hz and a sensitivity of 78.8%, but 186.7 of 240 is 77.8%.
