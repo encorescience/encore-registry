@@ -18,7 +18,7 @@ subjective (SB) labels need are not in it.
 | Kappa in the Landis and Koch bands | Not reproduced |
 | Every claim on the SB labels, and those that depend on them (10) | Blocked: data missing |
 | Most relevant features by sequential selection; Bagged Trees the most suitable classifier | Blocked: undecided without the SB settings |
-| On-line playback in the authors' application | Blocked: not runnable |
+| On-line playback in the authors' application | Blocked: other (the application is not published) |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
@@ -41,7 +41,7 @@ clock. Per subject it could not be established: the maximum is within 3 s of the
 18 of 57 subjects. Also shown per subject: how far the clips stand from the rest, the share of
 beat-to-beat HR outside 40 to 180 bpm, and each ECG file's samples per second (VP70's is 92.5).
 
-- `reproduce_ihmig_2020.ipynb`: the analysis. It takes about 35 minutes. Most of the time goes to
+- `reproduce_ihmig_2020.ipynb`: the analysis. It takes about 55 minutes. Most of the time goes to
   sequential feature selection and to running every combination of readings.
 - `spider.py`: loading the files with checksums, R-peak, skin conductance and breath processing,
   the windows, the 25 features of Table 2, the labels and the classifiers. Other notebooks on this

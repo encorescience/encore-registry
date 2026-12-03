@@ -123,8 +123,8 @@ outcomes:
     in the dataset.
   - Run under the adopted reading only (stratified folds, bagging with all features, beat-to-beat HR,
     z-scored x-hat, NN50 by successive differences, RSP band 0.1 to 0.4 Hz), with the claim's seed and
-    the seed plus 1000. The six selections took 24 min in all, so the other readings and seeds were not
-    run.
+    the seed plus 1000. The six selections took about 32 min (1906 s in the final run) in all, so the other readings and seeds
+    were not run.
   - '''Among the six most often selected'' is shown under two tie rules the criterion does not give: ties
     with the sixth counted, and ties broken by the mean position in the selection order.'
   - Missing feature values (a 10 s window with fewer than two beats or breaths) are set to the feature's
@@ -167,7 +167,9 @@ outcomes:
     0.663). Over the five seeds (claim seed and plus 1000 to 4000), accuracy is 80.96 to 81.81% and kappa
     0.619 to 0.636. The two readings of the medium clips give the same two-level set. With 'low' from
     the first 3 min or the whole rest, or with cleaned beats, accuracy is 79.4 to 81.7% and kappa at most
-    0.634 (cell variant:rest-and-beats).
+    0.634 (cell variant:rest-and-beats). With 'low' from the first 3 min, accuracy (79.4%) is just below
+    its lower bound of 80.1, which would give not reproduced for that run; the paper takes the last 3
+    min for HR1, the reading tested.
   deviations:
   - 'Assumed that the paper''s ''low'' class and its normalization baselines (Eqs 1 and 2) come from the
     rest phase the files label BIOFEEDBACK-REST. The paper takes them from the 5-min rest that began the
@@ -207,7 +209,9 @@ outcomes:
     24 combinations accuracy is 68.3 to 74.2%, below the lower bound of 76.77 in all. Over the five seeds
     it is 72.22 to 72.83%. The outcome is conditional on the rest used: with ''low'' from the last 3 min
     of the rest in place of the whole rest (a check, not a reading of the paper), accuracy is 79.5% but
-    TLR 52.1% and kappa 0.443; with the first 3 min it is 75.4%, and with cleaned beats 73.7% (cell variant:rest-and-beats).'
+    TLR 52.1% and kappa 0.443, which under the claims file''s rule would give partially reproduced; with
+    the first 3 min it is 75.4%, and with cleaned beats 73.7% (cell variant:rest-and-beats). The paper
+    takes the whole rest for EDA2, so the outcome is the one tested on the whole rest.'
   deviations:
   - 'Assumed that the paper''s ''low'' class and its normalization baselines (Eqs 1 and 2) come from the
     rest phase the files label BIOFEEDBACK-REST. The paper takes them from the 5-min rest that began the
@@ -379,11 +383,14 @@ outcomes:
   - 93.865
   notes: With standardized features (adopted reading), accuracy is 82.5% and TLR 93.9%, both within tolerance,
     and THR is 71.4%, below 75.78. Over the 16 combinations (folds, scaling, HR series, NN50), accuracy
-    is 68.3 to 84.0% and within tolerance in 7, six of them with standardized features. THR is outside
-    tolerance in all (at most 73.8%). Over the five fold seeds, accuracy is 81.57 to 82.78%. Over seven
-    kernel scales (0.25 to 4, including the square root of the number of features, 1.732, and the median
-    pairwise distance, 1.718) and both fold readings, THR is at most 75.6% (scale 0.5), so the outcome
-    does not depend on the kernel scale.
+    is 68.3 to 84.0% and within tolerance in 7, all with standardized features. THR is outside tolerance
+    in all (at most 73.8%). Over the five fold seeds, accuracy is 81.57 to 82.78%. Seven kernel scales
+    (0.25 to 4, including the square root of the number of features, 1.732, and the median pairwise distance)
+    crossed with all 16 combinations of folds, feature scaling, HR series and NN50 (112 runs) put every
+    value within tolerance in none. THR is at most 75.60%, below 75.78, reached in two runs (standardized
+    features, beat-to-beat HR, NN50 by successive differences, scale 0.5, stratified folds; and raw features,
+    NN50 as printed, scale 1.732, folds by subject, where accuracy is 75.8%). With standardized features
+    and scale 0.5 or 0.25, the resampled HR series or NN50 as printed give THR 71.4 to 74.4%.
   deviations:
   - 'Assumed that the paper''s ''low'' class and its normalization baselines (Eqs 1 and 2) come from the
     rest phase the files label BIOFEEDBACK-REST. The paper takes them from the 5-min rest that began the
@@ -404,8 +411,8 @@ outcomes:
     a window is kept when every file holds at least 90% of its samples (a standard choice).
   - 'Quadratic SVM as the kernel (1 + x''y)^2 on the predictors divided by a kernel scale of 1 (fitcsvm''s
     default), box constraint 1. Assumed: the paper does not give the scale, and MATLAB Classification
-    Learner may set it by an undocumented heuristic (''auto''). Seven scales from 0.25 to 4 are shown
-    as a variant; none changes the outcome.'
+    Learner may set it by an undocumented heuristic (''auto''). Seven scales from 0.25 to 4, crossed with
+    the 16 combinations of the other readings, are shown as a variant; none changes the outcome.'
   - Missing feature values (a 10 s window with fewer than two beats or breaths) are set to the feature's
     median over the training fold of each split, a standard choice.
   assumed: true
@@ -638,8 +645,9 @@ findings:
   notebook: reproduce_ihmig_2020.ipynb
   output: finding-undocumented-triggers
   statement: Triggers.txt holds IDs the project page does not describe. BIOFEEDBACK-OXYGEN-TRAININGS spans
-    the whole clip series in 38 subjects of groups 2 and 4, and BIOFEEDBACK-HRV-TRAININGS appears in four
-    subjects with start and end at 000203. What task these mark during the exposure is not said, and the
+    the whole clip series, from before the demo clip to after the last clip, in 38 subjects of groups 2
+    and 4, and BIOFEEDBACK-HRV-TRAININGS appears in four subjects (VP23, VP56, VP59 and VP69) with start
+    and end both at 000203. What task these mark during the exposure is not said, and the
     paper states that only group 1 used biofeedback during exposure.
 - kind: methods_unavailable
   statement: Questions for the paper's authors. (1) Which rest gave the 'low' class and the baselines,
@@ -714,7 +722,7 @@ verifications:
       counted and three with ties broken by mean selection position; under the seed plus 1000, five and
       two. The three runs give reproduced or partially reproduced depending on the tie rule, and the two
       SB runs could change either condition, so the five-run criterion is undecided, as for bagged-trees-most-suitable.
-      The other readings were not run (the six selections take 24 min).'
+      The other readings were not run (the six selections take about 32 min).'
   - claim: table5-sb-two-level
     agrees: true
     outcome: blocked
@@ -731,7 +739,7 @@ verifications:
       Triggers.txt and says the outcome is conditional on the rest. New output: cell 19 shows per subject
       how far the clips stand from this rest (mean clip HR below it in 15 of 56 subjects, mean clip EDA
       inside its range in 45 of 56), and cell variant:rest-and-beats runs the model with ''low'' from
-      the first or last 3 min of the rest and with cleaned beats; no variant changes the outcome.'
+      the first or last 3 min of the rest and with cleaned beats; of these only ''low'' from the last 3 min (EDA2, toward partially reproduced) and from the first 3 min (HR1, toward not reproduced) would change an outcome, and neither is the paper''s reading.'
   - claim: table5-eda2-two-level
     agrees: true
     outcome: not_reproduced
@@ -743,7 +751,7 @@ verifications:
       of Triggers.txt and says the outcome is conditional on the rest. New output: cell 19 shows per subject
       how far the clips stand from this rest (mean clip HR below it in 15 of 56 subjects, mean clip EDA
       inside its range in 45 of 56), and cell variant:rest-and-beats runs the model with ''low'' from
-      the first or last 3 min of the rest and with cleaned beats; no variant changes the outcome. With
+      the first or last 3 min of the rest and with cleaned beats; of these only ''low'' from the last 3 min (EDA2, toward partially reproduced) and from the first 3 min (HR1, toward not reproduced) would change an outcome, and neither is the paper''s reading. With
       ''low'' from the last 3 min, accuracy reaches 79.5% with TLR 52.1% and kappa 0.443; this is a check,
       not a reading of the paper, and the notes report it.'
   - claim: table5-sb-three-level
@@ -762,8 +770,8 @@ verifications:
       description of Triggers.txt and says the outcome is conditional on the rest. New output: cell 19
       shows per subject how far the clips stand from this rest (mean clip HR below it in 15 of 56 subjects,
       mean clip EDA inside its range in 45 of 56), and cell variant:rest-and-beats runs the model with
-      ''low'' from the first or last 3 min of the rest and with cleaned beats; no variant changes the
-      outcome.'
+      ''low'' from the first or last 3 min of the rest and with cleaned beats; of these only ''low'' from the last 3 min (EDA2, toward partially reproduced) and from the first 3 min (HR1, toward not reproduced) would change an
+      outcome, and neither is the paper''s reading.'
   - claim: table4-sb-nn50-three-level
     agrees: true
     outcome: blocked
@@ -793,7 +801,7 @@ verifications:
       the deviation, not a standard choice. MATLAB''s documentation says the ''auto'' heuristic uses subsampling
       but does not give its procedure, so a new cell runs seven scales (0.25, 0.5, 1, 1.718 the median
       pairwise distance, 1.732 the square root of the number of features, 2 and 4) under both fold readings:
-      THR is at most 75.6% (scale 0.5), below 75.78, so the outcome does not depend on the scale. Question
+      THR is at most 75.6% (scale 0.5), below 75.78. In round 2 the scales were crossed with every other reading (see round 2). Question
       (7) of the methods_unavailable finding asks the authors.'
   - claim: table4-sb-60s-bagged
     agrees: true
@@ -861,8 +869,8 @@ verifications:
       description of Triggers.txt and says the outcome is conditional on the rest. New output: cell 19
       shows per subject how far the clips stand from this rest (mean clip HR below it in 15 of 56 subjects,
       mean clip EDA inside its range in 45 of 56), and cell variant:rest-and-beats runs the model with
-      ''low'' from the first or last 3 min of the rest and with cleaned beats; no variant changes the
-      outcome.'
+      ''low'' from the first or last 3 min of the rest and with cleaned beats; of these only ''low'' from the last 3 min (EDA2, toward partially reproduced) and from the first 3 min (HR1, toward not reproduced) would change an
+      outcome, and neither is the paper''s reading.'
   - claim: online-playback
     agrees: true
     outcome: blocked
@@ -873,4 +881,183 @@ verifications:
     agrees: true
     outcome: blocked
     reason: It depends only on the two SB Table 5 claims.
+    response: No change.
+- date: '2026-12-03'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: 'Round 2: the full executed notebook after the round-1 revision, with the attempt record,
+    the README, the helper module and the claims file, and the paper''s full text under paper/. Its report
+    is transcripts/ihmig-2020/verifier-2-report.md. It agreed with all 25 outcomes and with the assumptions
+    (the BIOFEEDBACK-REST trigger as ''low'' and baseline, and a kernel scale of 1, now stated as an assumption).
+    It found seven places where the text says more than the outputs; each is corrected (see the responses
+    below). It reported no place where the claims file misreads the paper. No finding is rated critical,
+    so none was reviewed as one; it judged major right for finding 2 (cell 10 shows the rest is 83 to
+    235 s after the last clip, with timestamp steps of at most 3 s) and minor acceptable for finding 4
+    (VP70''s ECG at 92.5 samples/s is shown by the file lengths, cells 4, 12 and 20). Text corrections
+    made in reply to points not tied to a claim: the README now gives the run time as about 55 minutes
+    (cell 72 prints 52.8 min in the final run; the verifier''s copy printed 44.9); the data-check cell and the
+    summary now say the records run from 33.65 to 67.58 min and that VP70''s ECG (92.54 samples/s) and
+    VP41''s GSR (91.59) depart from 100 Hz, in place of saying lengths and sampling rate agree with the
+    description; cell finding-undocumented-triggers now prints, for all 38 subjects with BIOFEEDBACK-OXYGEN-TRAININGS,
+    that the trigger starts before the demo clip and ends after the last clip, and the start and end of
+    BIOFEEDBACK-HRV-TRAININGS in all four subjects (VP23, VP56, VP59, VP69, all 000203), and the finding
+    names the four subjects.'
+  results:
+  - claim: records-57
+    agrees: true
+    outcome: reproduced
+    reason: Cell 22.
+    response: No change.
+  - claim: table1-sb-observations
+    agrees: true
+    outcome: blocked
+    reason: Blocked; the table1-sb three-level counts of 385 and 2305 match the outputs (cell 30).
+    response: No change.
+  - claim: table1-clip-based-observations
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced, resting on the assumption. Cell 25.
+    response: No change.
+  - claim: table1-subject-based-observations
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced, resting on the assumption. Cell 27.
+    response: No change.
+  - claim: relevant-features
+    agrees: true
+    outcome: blocked
+    reason: 'Cell 66. Three runs give 4 of 6 named features if ties are counted and 3 of 6 if they are
+      broken. BRNmean and BRavNN are each selected in two runs, so the two SB runs could break the RSP
+      condition. The outcome cannot be decided without them, and blocked is right. The deviation and its
+      response say the six selections took 24 min; cell 66 prints 1980 s, about 33 min.'
+    response: The deviation and the round-1 response now give the time the cell prints. In the final run it
+      printed 1906 s, so they say about 32 min.
+  - claim: table5-sb-two-level
+    agrees: true
+    outcome: blocked
+    reason: The remaining SB claims are blocked.
+    response: No change.
+  - claim: table5-hr1-two-level
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 35. Accuracy is within tolerance in 14 of 24 combinations. Kappa is at most 0.663, below
+      the 0.702 floor.
+    response: 'No change of outcome. Rechecking the rest variants for the verifier''s point on EDA2 showed
+      a second exception: with ''low'' from the first 3 min, HR1 accuracy is 79.40%, just below its lower
+      bound of 80.1, which for that run would give not reproduced. The paper takes the last 3 min for HR1,
+      the reading tested, so the outcome stands; the notes, cell 45, the summary and the round-1 responses
+      now say so.'
+  - claim: table5-eda2-two-level
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 38. The Summary (cell 71), cell 45 and the record''s round-1 responses say taking ''low''
+      from part of the rest, or cleaning the beats, changes no outcome. Cell 44, row 4, contradicts this
+      for EDA2: with ''low'' from the last 3 min, accuracy is 79.46, inside the 76.77 floor, while TLR and
+      kappa fall outside, which under the claims-file rule would give partially reproduced. Cell 45 and
+      the eda2 notes report the numbers and call the variant a check, which is fair; the blanket sentence
+      is wrong.'
+    response: No change of outcome, as the paper takes the whole rest for EDA2. The blanket sentence is
+      removed from cell 45, the summary and the round-1 responses. They now say that 'low' from the last
+      3 min would make EDA2 partially reproduced and 'low' from the first 3 min would make HR1 not reproduced,
+      and that neither is the paper's reading. The EDA2 notes say which outcome the variant would give.
+  - claim: table5-sb-three-level
+    agrees: true
+    outcome: blocked
+    reason: The remaining SB claims are blocked.
+    response: No change.
+  - claim: table5-hr2-three-level
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 41.
+    response: No change. No rest variant changes this outcome (accuracy at most 55.5%, against a lower
+      bound of 65.07).
+  - claim: table4-sb-nn50-three-level
+    agrees: true
+    outcome: blocked
+    reason: The remaining SB claims are blocked.
+    response: No change.
+  - claim: table3-hr1-60s-bagged
+    agrees: true
+    outcome: reproduced
+    reason: Cell 47.
+    response: No change.
+  - claim: table3-hr2-60s-bagged
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced, seed-sensitive. Cell 50. TLR is 76.28 under seed + 3000, below the 77.04 floor.
+    response: No change.
+  - claim: table3-hr1-60s-svm
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cells 53 and 54. Cell 55 says accuracy is within tolerance in 7 combinations, all but one
+      with standardized features, and the record says six of them; in cell 53 all seven use scale (a),
+      so both are wrong. The kernel-scale sweep in cell 54 ran only under beat-to-beat HR and NN50 by
+      successive differences. The best THR is 75.60 at scale 0.5, 0.18 below the 75.78 floor. At scale
+      1 the resampled-HR and NN50-as-printed readings already raise THR from 71.4 to as much as 73.8 (cell
+      53), so scale 0.5 with those readings could cross the floor and give reproduced. That the outcome
+      does not depend on the kernel scale is not established.'
+    response: 'No change of outcome. Cell 54 now crosses the seven kernel scales with all 16 combinations
+      of folds, feature scaling, HR series and NN50 (112 runs). No run puts every value within tolerance.
+      THR is at most 75.60%, below 75.78, in two runs (standardized, beat-to-beat HR, successive differences,
+      scale 0.5, stratified folds; and raw, NN50 as printed, scale 1.732, folds by subject). With standardized
+      features at scale 0.5 or 0.25, the resampled HR and NN50 as printed give THR 71.4 to 74.4%, lower
+      than with beat-to-beat HR. The count of combinations with accuracy within tolerance now reads all
+      seven with standardized features, in cell 55 and the notes.'
+  - claim: table4-sb-60s-bagged
+    agrees: true
+    outcome: blocked
+    reason: The remaining SB claims are blocked.
+    response: No change.
+  - claim: table4-sb-60s-tree
+    agrees: true
+    outcome: blocked
+    reason: The remaining SB claims are blocked.
+    response: No change.
+  - claim: table4-sb-60s-svm
+    agrees: true
+    outcome: blocked
+    reason: The remaining SB claims are blocked.
+    response: No change.
+  - claim: kappa-bands
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 63. EDA2 kappa is at most 0.438 and HR2 kappa at most 0.286, so the band test fails without
+      the SB models.
+    response: No change.
+  - claim: two-level-above-three-level
+    agrees: true
+    outcome: blocked
+    reason: The remaining SB claims are blocked.
+    response: No change.
+  - claim: bagged-trees-most-suitable
+    agrees: true
+    outcome: blocked
+    reason: Cell 69. Bagged Trees is highest in 1 or 2 of the 3 runnable settings, so 1 to 3 of 5 is still
+      possible.
+    response: No change.
+  - claim: sb-comparable-to-hr
+    agrees: true
+    outcome: blocked
+    reason: The remaining SB claims are blocked.
+    response: No change.
+  - claim: fig6-roc-eda2
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 57.
+    response: No change.
+  - claim: fig7-roc-hr2
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 60.
+    response: No change.
+  - claim: online-playback
+    agrees: true
+    outcome: blocked
+    reason: The record gives blocked_by other, and its response says not_runnable was changed to other.
+      The notebook summary (cell 71) and the README table still say not runnable.
+    response: The summary and the README now say blocked, other (the application is not published).
+  - claim: literature-comparison
+    agrees: true
+    outcome: blocked
+    reason: The remaining SB claims are blocked.
     response: No change.
