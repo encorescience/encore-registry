@@ -1,0 +1,534 @@
+schema_version: 3
+id: ihmig-2020-01
+datasets:
+- archive: physionet
+  id: ecg-spider-clip
+  version: 1.0.0
+  doi: 10.13026/sq6q-zg04
+  relation: primary
+paper: doi:10.1371/journal.pone.0231517
+date: '2026-12-03'
+entry: ihmig-2020
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/47006999979
+outcomes:
+- claim: records-57
+  outcome: reproduced
+  notebook: reproduce_ihmig_2020.ipynb
+  output: claim:records-57
+  measured:
+  - 57
+  - 37.42
+  notes: 57 records, 20 from group 2, 18 from group 3 and 19 from group 4, none from group 1. The median
+    record length is 37.42 min (33.65 to 67.58). One record, VP26, has no rest phase, so 56 records can
+    be used for classification.
+  deviations: []
+- claim: table1-sb-observations
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The SB approach labels the clip before each of the four arousal ratings (Materials and methods,
+    SB approach). The ratings are in none of the dataset's files (cell finding-no-ratings lists the file
+    names and every trigger ID), and the project page does not mention them.
+- claim: table1-clip-based-observations
+  outcome: reproduced
+  notebook: reproduce_ihmig_2020.ipynb
+  output: claim:table1-clip-based-observations
+  measured:
+  - 331
+  - 496
+  - 1985
+  - 2973
+  notes: Counts 331, 496, 1985 and 2973 under medium reading (a); 331, 497, 1985 and 2975 under (b). Expected
+    341, 512, 2051 and 3075. All are within 10%. With 56 subjects the full products would be 336, 504,
+    2016 and 3024; the windows dropped are those where a file lacks samples (VP03 and VP08 end inside
+    the rest, and VP70's ECG file is short).
+  deviations:
+  - Assumed that the paper's 'low' class and its normalization baselines (Eqs 1 and 2) come from the rest
+    phase the files label BIOFEEDBACK-REST. The paper takes them from the 5-min rest that began the biofeedback
+    training session a week earlier (Materials and methods, HR and EDA approaches, and Biosignal processing,
+    'resting phase of the biofeedback training session'). The files hold no such session. The labelled
+    rest lies 83 to 235 s after the last clip in the same continuous recording, and is the rest that ends
+    the exposure session (Study protocol, 'ended with a 5-minute resting phase'). It is the only rest
+    in the dataset, and the paper's 35 min records include it, so it is the best-supported choice.
+  - VP26 has no rest trigger and is left out, so 56 of the paper's 57 records are used.
+  - Windows non-overlapping and aligned to clip onset, demo clip excluded, as the claims file gives them;
+    a window is kept when every file holds at least 90% of its samples (a standard choice).
+  assumed: true
+- claim: table1-subject-based-observations
+  outcome: reproduced
+  notebook: reproduce_ihmig_2020.ipynb
+  output: claim:table1-subject-based-observations
+  measured:
+  - 717
+  - 1160
+  - 4295
+  - 6942
+  - 38.3
+  - 38.1
+  - 23.6
+  notes: HR2 counts 717, 1160, 4295 and 6942, and EDA2 counts 719, 1160, 4302 and 6942. Expected 740,
+    1196, 4439 and 7170. The 10 s three-level shares for HR2 are 38.3% high, 38.1% medium and 23.6% low;
+    the other shares are 38.0 to 38.4% and 23.6%.
+  deviations:
+  - Assumed that the paper's 'low' class and its normalization baselines (Eqs 1 and 2) come from the rest
+    phase the files label BIOFEEDBACK-REST. The paper takes them from the 5-min rest that began the biofeedback
+    training session a week earlier (Materials and methods, HR and EDA approaches, and Biosignal processing,
+    'resting phase of the biofeedback training session'). The files hold no such session. The labelled
+    rest lies 83 to 235 s after the last clip in the same continuous recording, and is the rest that ends
+    the exposure session (Study protocol, 'ended with a 5-minute resting phase'). It is the only rest
+    in the dataset, and the paper's 35 min records include it, so it is the best-supported choice.
+  - VP26 has no rest trigger and is left out, so 56 of the paper's 57 records are used.
+  - Windows non-overlapping and aligned to clip onset, demo clip excluded, as the claims file gives them;
+    a window is kept when every file holds at least 90% of its samples (a standard choice).
+  assumed: true
+- claim: relevant-features
+  outcome: partially_reproduced
+  notebook: reproduce_ihmig_2020.ipynb
+  output: claim:relevant-features
+  notes: Forward selection on HR1 two-level, EDA2 two-level and HR2 three-level (10 s). HRNmean, EDANmean,
+    HRavNN and BRavNN are selected in all three runs. With ties at the sixth place included, the most
+    often selected features include five of the six the paper names (HRNmean, HRstd, EDANmean, EDANFD,
+    EDAnOR; EDAmmOR is selected once), so the first part of the criterion holds. The second part fails,
+    as BRavNN, a respiration feature, is selected in all three runs. BRNmean is selected in two runs and
+    adds 1.07 and 1.35 points of accuracy. The two SB runs need the ratings. They could change the first
+    part but not the second, so the outcome could be partially or not reproduced, never reproduced.
+  deviations:
+  - Three of the five settings of Table 5; the two SB settings need the arousal ratings, which are not
+    in the dataset.
+  - Run under the adopted reading only (stratified folds, bagging with all features, beat-to-beat HR,
+    z-scored x-hat, NN50 by successive differences, RSP band 0.1 to 0.4 Hz) and the claim's seed only.
+    One selection takes 6 to 13 min, so 24 readings and five seeds were not run within the time limit;
+    the seed sensitivity is not known.
+  - '''Among the six most often selected'' counts features tied with the sixth (a tie rule the criterion
+    does not give).'
+  - Missing feature values (a 10 s window with fewer than two breaths or beats) are set to the feature's
+    median, a standard choice.
+  - Assumed that the paper's 'low' class and its normalization baselines (Eqs 1 and 2) come from the rest
+    phase the files label BIOFEEDBACK-REST. The paper takes them from the 5-min rest that began the biofeedback
+    training session a week earlier (Materials and methods, HR and EDA approaches, and Biosignal processing,
+    'resting phase of the biofeedback training session'). The files hold no such session. The labelled
+    rest lies 83 to 235 s after the last clip in the same continuous recording, and is the rest that ends
+    the exposure session (Study protocol, 'ended with a 5-minute resting phase'). It is the only rest
+    in the dataset, and the paper's 35 min records include it, so it is the best-supported choice.
+  - VP26 has no rest trigger and is left out, so 56 of the paper's 57 records are used.
+  - R peaks by NeuroKit2's Pan-Tompkins detector (method pantompkins1985) in place of Sedghamiz's MATLAB
+    implementation the paper used (Biosignal processing); scikit-learn in place of MATLAB.
+  - Bagged Trees as a random forest of 30 fully grown Gini trees on bootstrap samples (paper, Classifier
+    training and validation); 'learning rate = 0.1' has no role in bagging and is not used.
+  assumed: true
+- claim: table5-sb-two-level
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The SB approach labels the clip before each of the four arousal ratings (Materials and methods,
+    SB approach). The ratings are in none of the dataset's files (cell finding-no-ratings lists the file
+    names and every trigger ID), and the project page does not mention them.
+- claim: table5-hr1-two-level
+  outcome: partially_reproduced
+  notebook: reproduce_ihmig_2020.ipynb
+  output: claim:table5-hr1-two-level
+  measured:
+  - 81.814
+  - 81.809
+  - 81.818
+  - 0.636
+  notes: Under the adopted reading, accuracy is 81.8%, THR 81.8% and TLR 81.8%, all within tolerance,
+    and kappa is 0.636, below 0.702. Accuracy over the 24 combinations is 78.8 to 83.2%. It is within
+    tolerance in 15 combinations, and no combination puts every value within tolerance. Over the five
+    seeds (claim seed and plus 1000 to 4000), accuracy is 80.96 to 81.81% and kappa 0.619 to 0.636. The
+    two readings of the medium clips give the same two-level set.
+  deviations:
+  - Assumed that the paper's 'low' class and its normalization baselines (Eqs 1 and 2) come from the rest
+    phase the files label BIOFEEDBACK-REST. The paper takes them from the 5-min rest that began the biofeedback
+    training session a week earlier (Materials and methods, HR and EDA approaches, and Biosignal processing,
+    'resting phase of the biofeedback training session'). The files hold no such session. The labelled
+    rest lies 83 to 235 s after the last clip in the same continuous recording, and is the rest that ends
+    the exposure session (Study protocol, 'ended with a 5-minute resting phase'). It is the only rest
+    in the dataset, and the paper's 35 min records include it, so it is the best-supported choice.
+  - VP26 has no rest trigger and is left out, so 56 of the paper's 57 records are used.
+  - R peaks by NeuroKit2's Pan-Tompkins detector (method pantompkins1985) in place of Sedghamiz's MATLAB
+    implementation the paper used (Biosignal processing); scikit-learn in place of MATLAB.
+  - Windows non-overlapping and aligned to clip onset, demo clip excluded, as the claims file gives them;
+    a window is kept when every file holds at least 90% of its samples (a standard choice).
+  - Bagged Trees as a random forest of 30 fully grown Gini trees on bootstrap samples (paper, Classifier
+    training and validation); 'learning rate = 0.1' has no role in bagging and is not used.
+  - Run under all 24 combinations of the readings the claims file names (folds stratified or by subject;
+    Bagged Trees with all, square-root or one feature per split; HR series beat to beat or resampled;
+    x-hat z-scored or normalized as Nmean), as its opening comment asks.
+  assumed: true
+- claim: table5-eda2-two-level
+  outcome: not_reproduced
+  notebook: reproduce_ihmig_2020.ipynb
+  output: claim:table5-eda2-two-level
+  measured:
+  - 72.385
+  - 80.473
+  - 59.243
+  - 0.404
+  notes: Under the adopted reading, accuracy is 72.4%, THR 80.5%, TLR 59.2% and kappa 0.404. Over the
+    24 combinations accuracy is 68.7 to 74.1%, below the lower bound of 76.77 in all. Over the five seeds
+    it is 72.18 to 72.73%.
+  deviations:
+  - Assumed that the paper's 'low' class and its normalization baselines (Eqs 1 and 2) come from the rest
+    phase the files label BIOFEEDBACK-REST. The paper takes them from the 5-min rest that began the biofeedback
+    training session a week earlier (Materials and methods, HR and EDA approaches, and Biosignal processing,
+    'resting phase of the biofeedback training session'). The files hold no such session. The labelled
+    rest lies 83 to 235 s after the last clip in the same continuous recording, and is the rest that ends
+    the exposure session (Study protocol, 'ended with a 5-minute resting phase'). It is the only rest
+    in the dataset, and the paper's 35 min records include it, so it is the best-supported choice.
+  - VP26 has no rest trigger and is left out, so 56 of the paper's 57 records are used.
+  - R peaks by NeuroKit2's Pan-Tompkins detector (method pantompkins1985) in place of Sedghamiz's MATLAB
+    implementation the paper used (Biosignal processing); scikit-learn in place of MATLAB.
+  - Windows non-overlapping and aligned to clip onset, demo clip excluded, as the claims file gives them;
+    a window is kept when every file holds at least 90% of its samples (a standard choice).
+  - Bagged Trees as a random forest of 30 fully grown Gini trees on bootstrap samples (paper, Classifier
+    training and validation); 'learning rate = 0.1' has no role in bagging and is not used.
+  - Run under all 24 combinations of the readings the claims file names (folds stratified or by subject;
+    Bagged Trees with all, square-root or one feature per split; HR series beat to beat or resampled;
+    x-hat z-scored or normalized as Nmean), as its opening comment asks.
+  assumed: true
+- claim: table5-sb-three-level
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The SB approach labels the clip before each of the four arousal ratings (Materials and methods,
+    SB approach). The ratings are in none of the dataset's files (cell finding-no-ratings lists the file
+    names and every trigger ID), and the project page does not mention them.
+- claim: table5-hr2-three-level
+  outcome: not_reproduced
+  notebook: reproduce_ihmig_2020.ipynb
+  output: claim:table5-hr2-three-level
+  measured:
+  - 50.98
+  - 60.015
+  - 45.977
+  - 44.417
+  - 0.248
+  notes: Under the adopted reading, accuracy is 51.0%, THR 60.0%, TMR 46.0%, TLR 44.4% and kappa 0.248.
+    Over the 24 combinations accuracy is 48.1 to 53.5%, below the lower bound of 65.07 in all. Over the
+    five seeds it is 50.98 to 51.95%. The 'low' windows (the whole rest) are classified correctly in fewer
+    than half of cases.
+  deviations:
+  - Assumed that the paper's 'low' class and its normalization baselines (Eqs 1 and 2) come from the rest
+    phase the files label BIOFEEDBACK-REST. The paper takes them from the 5-min rest that began the biofeedback
+    training session a week earlier (Materials and methods, HR and EDA approaches, and Biosignal processing,
+    'resting phase of the biofeedback training session'). The files hold no such session. The labelled
+    rest lies 83 to 235 s after the last clip in the same continuous recording, and is the rest that ends
+    the exposure session (Study protocol, 'ended with a 5-minute resting phase'). It is the only rest
+    in the dataset, and the paper's 35 min records include it, so it is the best-supported choice.
+  - VP26 has no rest trigger and is left out, so 56 of the paper's 57 records are used.
+  - R peaks by NeuroKit2's Pan-Tompkins detector (method pantompkins1985) in place of Sedghamiz's MATLAB
+    implementation the paper used (Biosignal processing); scikit-learn in place of MATLAB.
+  - Windows non-overlapping and aligned to clip onset, demo clip excluded, as the claims file gives them;
+    a window is kept when every file holds at least 90% of its samples (a standard choice).
+  - Bagged Trees as a random forest of 30 fully grown Gini trees on bootstrap samples (paper, Classifier
+    training and validation); 'learning rate = 0.1' has no role in bagging and is not used.
+  - Run under all 24 combinations of the readings the claims file names (folds stratified or by subject;
+    Bagged Trees with all, square-root or one feature per split; HR series beat to beat or resampled;
+    x-hat z-scored or normalized as Nmean), as its opening comment asks.
+  assumed: true
+- claim: table4-sb-nn50-three-level
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The SB approach labels the clip before each of the four arousal ratings (Materials and methods,
+    SB approach). The ratings are in none of the dataset's files (cell finding-no-ratings lists the file
+    names and every trigger ID), and the project page does not mention them.
+- claim: table3-hr1-60s-bagged
+  outcome: reproduced
+  notebook: reproduce_ihmig_2020.ipynb
+  output: claim:table3-hr1-60s-bagged
+  measured:
+  - 85.498
+  - 83.929
+  - 87.117
+  notes: Under the adopted reading, accuracy is 85.5%, THR 83.9% and TLR 87.1%, all within tolerance and
+    all below the paper's values (90.9, 90.6, 91.2). 22 of 24 combinations put every value within tolerance
+    (accuracy 80.4 to 87.0%). Over the five seeds, accuracy is 83.69 to 87.01% and THR 81.55 to 86.31%,
+    all within tolerance.
+  deviations:
+  - Assumed that the paper's 'low' class and its normalization baselines (Eqs 1 and 2) come from the rest
+    phase the files label BIOFEEDBACK-REST. The paper takes them from the 5-min rest that began the biofeedback
+    training session a week earlier (Materials and methods, HR and EDA approaches, and Biosignal processing,
+    'resting phase of the biofeedback training session'). The files hold no such session. The labelled
+    rest lies 83 to 235 s after the last clip in the same continuous recording, and is the rest that ends
+    the exposure session (Study protocol, 'ended with a 5-minute resting phase'). It is the only rest
+    in the dataset, and the paper's 35 min records include it, so it is the best-supported choice.
+  - VP26 has no rest trigger and is left out, so 56 of the paper's 57 records are used.
+  - R peaks by NeuroKit2's Pan-Tompkins detector (method pantompkins1985) in place of Sedghamiz's MATLAB
+    implementation the paper used (Biosignal processing); scikit-learn in place of MATLAB.
+  - Windows non-overlapping and aligned to clip onset, demo clip excluded, as the claims file gives them;
+    a window is kept when every file holds at least 90% of its samples (a standard choice).
+  - Bagged Trees as a random forest of 30 fully grown Gini trees on bootstrap samples (paper, Classifier
+    training and validation); 'learning rate = 0.1' has no role in bagging and is not used.
+  - Run under all 24 combinations of the readings the claims file names (folds stratified or by subject;
+    Bagged Trees with all, square-root or one feature per split; HR series beat to beat or resampled;
+    x-hat z-scored or normalized as Nmean), as its opening comment asks.
+  assumed: true
+- claim: table3-hr2-60s-bagged
+  outcome: reproduced
+  notebook: reproduce_ihmig_2020.ipynb
+  output: claim:table3-hr2-60s-bagged
+  measured:
+  - 82.985
+  - 84.65
+  - 80.292
+  notes: Under the adopted reading (RSP band 0.1 to 0.4 Hz), accuracy is 83.0%, THR 84.7% and TLR 80.3%,
+    all within tolerance and below the paper's values (89.5, 91.9, 85.6). 37 of the 48 combinations (with
+    both RSP bands) put every value within tolerance (accuracy 79.6 to 87.5%). Over the five seeds, accuracy
+    is 81.31 to 82.99% and TLR 76.28 to 80.29%. Under the claim's seed plus 3000, TLR is below its lower
+    bound of 77.04.
+  deviations:
+  - Assumed that the paper's 'low' class and its normalization baselines (Eqs 1 and 2) come from the rest
+    phase the files label BIOFEEDBACK-REST. The paper takes them from the 5-min rest that began the biofeedback
+    training session a week earlier (Materials and methods, HR and EDA approaches, and Biosignal processing,
+    'resting phase of the biofeedback training session'). The files hold no such session. The labelled
+    rest lies 83 to 235 s after the last clip in the same continuous recording, and is the rest that ends
+    the exposure session (Study protocol, 'ended with a 5-minute resting phase'). It is the only rest
+    in the dataset, and the paper's 35 min records include it, so it is the best-supported choice.
+  - VP26 has no rest trigger and is left out, so 56 of the paper's 57 records are used.
+  - R peaks by NeuroKit2's Pan-Tompkins detector (method pantompkins1985) in place of Sedghamiz's MATLAB
+    implementation the paper used (Biosignal processing); scikit-learn in place of MATLAB.
+  - Windows non-overlapping and aligned to clip onset, demo clip excluded, as the claims file gives them;
+    a window is kept when every file holds at least 90% of its samples (a standard choice).
+  - Bagged Trees as a random forest of 30 fully grown Gini trees on bootstrap samples (paper, Classifier
+    training and validation); 'learning rate = 0.1' has no role in bagging and is not used.
+  - Run under all 24 combinations of the readings the claims file names (folds stratified or by subject;
+    Bagged Trees with all, square-root or one feature per split; HR series beat to beat or resampled;
+    x-hat z-scored or normalized as Nmean), as its opening comment asks. The two RSP band-pass readings
+    are run as well (48 combinations).
+  - Breaths are the peaks scipy find_peaks finds with default settings on the band-passed RSP, as the
+    criterion gives (MATLAB findpeaks with default settings).
+  assumed: true
+  seed_sensitive: true
+- claim: table3-hr1-60s-svm
+  outcome: partially_reproduced
+  notebook: reproduce_ihmig_2020.ipynb
+  output: claim:table3-hr1-60s-svm
+  measured:
+  - 82.477
+  - 71.429
+  - 93.865
+  notes: With standardized features (adopted reading), accuracy is 82.5% and TLR 93.9%, both within tolerance,
+    and THR is 71.4%, below 75.78. Over the 16 combinations (folds, scaling, HR series, NN50), accuracy
+    is 68.3 to 84.0% and within tolerance in 7, six of them with standardized features. THR is outside
+    tolerance in all (at most 73.8%). Over the five fold seeds, accuracy is 81.57 to 82.78%.
+  deviations:
+  - Assumed that the paper's 'low' class and its normalization baselines (Eqs 1 and 2) come from the rest
+    phase the files label BIOFEEDBACK-REST. The paper takes them from the 5-min rest that began the biofeedback
+    training session a week earlier (Materials and methods, HR and EDA approaches, and Biosignal processing,
+    'resting phase of the biofeedback training session'). The files hold no such session. The labelled
+    rest lies 83 to 235 s after the last clip in the same continuous recording, and is the rest that ends
+    the exposure session (Study protocol, 'ended with a 5-minute resting phase'). It is the only rest
+    in the dataset, and the paper's 35 min records include it, so it is the best-supported choice.
+  - VP26 has no rest trigger and is left out, so 56 of the paper's 57 records are used.
+  - R peaks by NeuroKit2's Pan-Tompkins detector (method pantompkins1985) in place of Sedghamiz's MATLAB
+    implementation the paper used (Biosignal processing); scikit-learn in place of MATLAB.
+  - Windows non-overlapping and aligned to clip onset, demo clip excluded, as the claims file gives them;
+    a window is kept when every file holds at least 90% of its samples (a standard choice).
+  - Quadratic SVM as the kernel (1 + x'y)^2 with kernel scale 1 and box constraint 1, MATLAB fitcsvm's
+    polynomial kernel and default scale (a standard choice).
+  assumed: true
+- claim: table4-sb-60s-bagged
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The SB approach labels the clip before each of the four arousal ratings (Materials and methods,
+    SB approach). The ratings are in none of the dataset's files (cell finding-no-ratings lists the file
+    names and every trigger ID), and the project page does not mention them.
+- claim: table4-sb-60s-tree
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The SB approach labels the clip before each of the four arousal ratings (Materials and methods,
+    SB approach). The ratings are in none of the dataset's files (cell finding-no-ratings lists the file
+    names and every trigger ID), and the project page does not mention them.
+- claim: table4-sb-60s-svm
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The SB approach labels the clip before each of the four arousal ratings (Materials and methods,
+    SB approach). The ratings are in none of the dataset's files (cell finding-no-ratings lists the file
+    names and every trigger ID), and the project page does not mention them.
+- claim: kappa-bands
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on table5-sb-two-level and table5-sb-three-level, which need the arousal ratings. For
+    the three Table 5 models tested, the kappas under the adopted reading are 0.636 (HR1 two-level), 0.404
+    (EDA2 two-level) and 0.248 (HR2 three-level). Only the first lies in the substantial band.
+- claim: two-level-above-three-level
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on the SB rows of Tables 3 and 4, which need the arousal ratings. Of the claims tested,
+    the two-level accuracies are 85.5% and 83.0% (60 s) and 81.8% and 72.4% (10 s), and the one three-level
+    accuracy is 51.0% (HR2, 10 s), lower than all of them.
+- claim: bagged-trees-most-suitable
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Run on the three settings of Table 5 that do not need the ratings, under the adopted reading.
+    Bagged Trees has the highest accuracy for HR1 two-level (80.9%), not for EDA2 two-level (kNN k = 10,
+    72.4% against 71.9%) and not for HR2 three-level (quadratic SVM, 53.0% against 51.7%). That is 1 of
+    3. With the two SB settings it could reach 1, 2 or 3 of 5, so the criterion (at least three of five)
+    cannot be decided without the ratings.
+  deviations:
+  - Assumed that the paper's 'low' class and its normalization baselines (Eqs 1 and 2) come from the rest
+    phase the files label BIOFEEDBACK-REST. The paper takes them from the 5-min rest that began the biofeedback
+    training session a week earlier (Materials and methods, HR and EDA approaches, and Biosignal processing,
+    'resting phase of the biofeedback training session'). The files hold no such session. The labelled
+    rest lies 83 to 235 s after the last clip in the same continuous recording, and is the rest that ends
+    the exposure session (Study protocol, 'ended with a 5-minute resting phase'). It is the only rest
+    in the dataset, and the paper's 35 min records include it, so it is the best-supported choice.
+  - VP26 has no rest trigger and is left out, so 56 of the paper's 57 records are used.
+  - R peaks by NeuroKit2's Pan-Tompkins detector (method pantompkins1985) in place of Sedghamiz's MATLAB
+    implementation the paper used (Biosignal processing); scikit-learn in place of MATLAB.
+  - Kernel naive Bayes bandwidth by Silverman's rule, and QDA with a ridge of 1e-4 because a class covariance
+    can be singular (standard choices).
+- claim: sb-comparable-to-hr
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The SB approach labels the clip before each of the four arousal ratings (Materials and methods,
+    SB approach). The ratings are in none of the dataset's files (cell finding-no-ratings lists the file
+    names and every trigger ID), and the project page does not mention them.
+- claim: fig6-roc-eda2
+  outcome: not_reproduced
+  notebook: reproduce_ihmig_2020.ipynb
+  output: claim:fig6-roc-eda2
+  measured:
+  - 0.802
+  - 0.802
+  - 40.757
+  - 19.527
+  notes: Under the adopted reading, AUC is 0.802 for both classes and FPR is 40.8% (high) and 19.5% (low).
+    Over the 24 combinations, AUC is 0.756 to 0.821, FPR high 39.0 to 45.0% and FPR low 16.9 to 25.3%.
+    None puts all four values within tolerance.
+  deviations:
+  - Assumed that the paper's 'low' class and its normalization baselines (Eqs 1 and 2) come from the rest
+    phase the files label BIOFEEDBACK-REST. The paper takes them from the 5-min rest that began the biofeedback
+    training session a week earlier (Materials and methods, HR and EDA approaches, and Biosignal processing,
+    'resting phase of the biofeedback training session'). The files hold no such session. The labelled
+    rest lies 83 to 235 s after the last clip in the same continuous recording, and is the rest that ends
+    the exposure session (Study protocol, 'ended with a 5-minute resting phase'). It is the only rest
+    in the dataset, and the paper's 35 min records include it, so it is the best-supported choice.
+  - VP26 has no rest trigger and is left out, so 56 of the paper's 57 records are used.
+  - R peaks by NeuroKit2's Pan-Tompkins detector (method pantompkins1985) in place of Sedghamiz's MATLAB
+    implementation the paper used (Biosignal processing); scikit-learn in place of MATLAB.
+  - Windows non-overlapping and aligned to clip onset, demo clip excluded, as the claims file gives them;
+    a window is kept when every file holds at least 90% of its samples (a standard choice).
+  - Bagged Trees as a random forest of 30 fully grown Gini trees on bootstrap samples (paper, Classifier
+    training and validation); 'learning rate = 0.1' has no role in bagging and is not used.
+  - Run under all 24 combinations of the readings the claims file names (folds stratified or by subject;
+    Bagged Trees with all, square-root or one feature per split; HR series beat to beat or resampled;
+    x-hat z-scored or normalized as Nmean), as its opening comment asks.
+  - Class scores are the forest's mean class probability, which for fully grown trees is close to the
+    share of trees voting for the class.
+  assumed: true
+- claim: fig7-roc-hr2
+  outcome: not_reproduced
+  notebook: reproduce_ihmig_2020.ipynb
+  output: claim:fig7-roc-hr2
+  measured:
+  - 0.727
+  - 0.633
+  - 0.774
+  - 27.578
+  - 30.85
+  - 16.896
+  notes: Under the adopted reading, the AUCs are 0.727 (high), 0.633 (medium) and 0.774 (low), and the
+    FPRs 27.6%, 30.9% and 16.9%. Over the 24 combinations, AUC is 0.700 to 0.745 (high), 0.574 to 0.651
+    (medium) and 0.727 to 0.794 (low). None puts all six values within tolerance.
+  deviations:
+  - Assumed that the paper's 'low' class and its normalization baselines (Eqs 1 and 2) come from the rest
+    phase the files label BIOFEEDBACK-REST. The paper takes them from the 5-min rest that began the biofeedback
+    training session a week earlier (Materials and methods, HR and EDA approaches, and Biosignal processing,
+    'resting phase of the biofeedback training session'). The files hold no such session. The labelled
+    rest lies 83 to 235 s after the last clip in the same continuous recording, and is the rest that ends
+    the exposure session (Study protocol, 'ended with a 5-minute resting phase'). It is the only rest
+    in the dataset, and the paper's 35 min records include it, so it is the best-supported choice.
+  - VP26 has no rest trigger and is left out, so 56 of the paper's 57 records are used.
+  - R peaks by NeuroKit2's Pan-Tompkins detector (method pantompkins1985) in place of Sedghamiz's MATLAB
+    implementation the paper used (Biosignal processing); scikit-learn in place of MATLAB.
+  - Windows non-overlapping and aligned to clip onset, demo clip excluded, as the claims file gives them;
+    a window is kept when every file holds at least 90% of its samples (a standard choice).
+  - Bagged Trees as a random forest of 30 fully grown Gini trees on bootstrap samples (paper, Classifier
+    training and validation); 'learning rate = 0.1' has no role in bagging and is not used.
+  - Run under all 24 combinations of the readings the claims file names (folds stratified or by subject;
+    Bagged Trees with all, square-root or one feature per split; HR series beat to beat or resampled;
+    x-hat z-scored or normalized as Nmean), as its opening comment asks.
+  assumed: true
+- claim: online-playback
+  outcome: blocked
+  blocked_by: not_runnable
+  notes: The Windows application and its four libraries (ECGSignal, EDASignal, LowPfilter, MLA) are not
+    published, and the paper gives no timing. The claims file records the claim for coverage only.
+- claim: literature-comparison
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on table5-sb-two-level and table5-sb-three-level, which need the arousal ratings.
+findings:
+- kind: data_missing
+  severity: major
+  notebook: reproduce_ihmig_2020.ipynb
+  output: finding-no-ratings
+  statement: The four arousal ratings per subject (after every fourth clip), which the paper's subjective
+    (SB) labelling uses, are not in the dataset. The files are only the three signals, the triggers and
+    the group list. The SB approach behind the paper's headline accuracies (89.8% and 74.4%) and 11 of
+    its claims cannot be repeated.
+- kind: data_missing
+  severity: major
+  notebook: reproduce_ihmig_2020.ipynb
+  output: finding-rest-in-exposure-record
+  statement: The paper takes its 'low' class and every normalization baseline from the 5-min rest that
+    began the biofeedback training session a week before the exposure. The dataset holds no recording
+    of that session. The trigger labelled BIOFEEDBACK-REST is the rest that ends the exposure session.
+    It starts 83 to 235 s after the last clip, in the same continuous recording (largest timestamp step
+    1 to 3 s). Either the label or the paper's description of the rest is wrong, and a user cannot tell
+    which rest the paper's models were trained on.
+- kind: data_missing
+  severity: minor
+  notebook: reproduce_ihmig_2020.ipynb
+  output: finding-rest-missing
+  statement: VP26 has no BIOFEEDBACK-REST trigger, so it has no baseline and no 'low' windows. The records
+    of VP03 and VP08 end 111 and 131 s before their rest phase does.
+- kind: other
+  about: data
+  severity: minor
+  notebook: reproduce_ihmig_2020.ipynb
+  output: finding-file-lengths
+  statement: The three files of a record do not have the same number of rows, so the rows cannot be matched
+    across files by index; only the timestamps align them. VP70's ECG file has 207750 samples against
+    224428 in its GSR and BR files over the same span (7% fewer). VP41's GSR file has a 180 s gap that
+    the other two files do not have. The GSR files of VP51 and VP14 are shorter by 4132 and 1336 samples.
+- kind: format_error
+  severity: minor
+  notebook: reproduce_ihmig_2020.ipynb
+  output: finding-timestamp-format
+  statement: The timestamps are hhmmss.milliseconds with the milliseconds not zero-padded, so '112756.21'
+    is 21 ms and comes before '112756.103'. Read as decimal numbers, the times run backwards thousands
+    of times per file (5953 times in VP02's ECG). In VP02 and VP06 the integer second also steps back
+    (40 and 5 times). The project page warns that the timestamps are irregular, but not about the format.
+- kind: metadata_insufficient
+  severity: minor
+  notebook: reproduce_ihmig_2020.ipynb
+  output: finding-undocumented-triggers
+  statement: Triggers.txt holds IDs the project page does not describe. BIOFEEDBACK-OXYGEN-TRAININGS spans
+    the whole clip series in 38 subjects of groups 2 and 4, and BIOFEEDBACK-HRV-TRAININGS appears in four
+    subjects with start and end at 000203. What task these mark during the exposure is not said, and the
+    paper states that only group 1 used biofeedback during exposure.
+- kind: methods_unavailable
+  statement: Questions for the paper's authors. (1) Which rest gave the 'low' class and the baselines,
+    the biofeedback training session's or the rest that ends the exposure session, which the dataset labels
+    BIOFEEDBACK-REST? This attempt assumed the latter. (2) How were the windows placed (here non-overlapping
+    and aligned to clip onset), and why do the counts of Table 1 fall 1 to 12 short of 57 times the windows
+    per subject? (3) Were the 10-fold partitions drawn over windows or over subjects? (4) What are the
+    Bagged Trees settings, given 'subspace dimension = 1' and a learning rate that bagging does not use?
+    (5) Is x-hat in NFD and NSD z-scored within the window or normalized as for Nmean? (6) Are HRNmean
+    and HRstd computed on beat-to-beat HR or on a resampled series? Under every reading of (3) to (6)
+    tested here, the 10 s models stay below the paper's accuracies, by 6 to 10 points for HR1, 11 to 17
+    for EDA2 and 19 to 24 for HR2.
+- kind: paper_inconsistency
+  statement: The Methods state the RSP band-pass as 0.1 to 24 Hz, 'equivalent to 6-24 breaths per minute',
+    which is 0.1 to 0.4 Hz. Eq 10 counts NN intervals over 50 ms, where the words count successive differences
+    over 50 ms. The Bagged Trees options include a learning rate, which bagging does not use.
