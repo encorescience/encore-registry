@@ -18,7 +18,7 @@ fCamk1 and fCamk3, whose deposited cell types give the paper's 822 pyramidal cel
 | Light gain higher inside the place field | Reproduced |
 | In-field gain correlated with out-of-field and home-cage rates | Not reproduced |
 | Place cells respond more to light in the home cage | Reproduced |
-| Light unmasks fields in 69.3% of non-place cells | Not reproduced |
+| Light unmasks fields in 69.3% of non-place cells | Reproduced, resting on an assumption |
 | Light and control field locations agree | Reproduced, resting on an assumption |
 | Light fields more stable than control fields | Not reproduced |
 | Spatial information correlated, larger gain for unmasked fields | Reproduced |
@@ -27,7 +27,7 @@ fCamk1 and fCamk3, whose deposited cell types give the paper's 822 pyramidal cel
 | Pyramidal cells increase more than interneurons during SPW-Rs | Reproduced |
 | Light intensity effects (Fig. 1J, 2F, 3D) | Blocked: data missing |
 | Intracellular recordings (Fig. 1K to M) | Blocked: data missing |
-| Position decoding | Not reproduced, resting on an assumption |
+| Position decoding | Not reproduced |
 | Assemblies | Not reproduced |
 | Replay | Partially reproduced |
 
@@ -38,14 +38,18 @@ The claims file was amended on 2026-12-03, after a reader answered this attempt'
 (`questions/valero-2022.yaml`) from the paper's supplement: cell types now come from the deposited classification,
 place fields follow the supplement's rule (peak at least 3 Hz, 8.75 to 75 cm, spatial coherence above 0.7), the
 later light analyses use the "high light-responsive" cells, and the criteria of the theta, interneuron, decoding,
-assembly and replay claims follow the supplement. The attempt record, with the reasons and the differences from the
+assembly and replay claims follow the supplement. The supplement does not say how spatial coherence is computed;
+it is taken on the smoothed rate map, an assumption on which the light-field claims rest (on the unsmoothed map almost
+no light map passes), and every place-field claim is also shown with the other reading. The attempt record, with the reasons and the differences from the
 paper's method, is [`attempts/valero-2022-02.yaml`](../../attempts/valero-2022-02.yaml).
 
 Checks made on the data: cell and session counts against the dandiset's description, units and ranges of position
 and pulses, the direction of travel on each lap against its `visited_arm`, and a shared clock for spikes, pulses,
-ripples and position (responses at true against shifted times). Problems found: the paper's cells come from two of
+ripples and position (responses at true against shifted times), the order of the pulse, ripple and lap tables, and
+the computed theta phase against the phase the lab deposited for each pulse. Problems found: the paper's cells come from two of
 the four mice, and one session with pulses has no cell types; a burst of spurious sub-millisecond pulse entries in
-fCamk1 sess16; about 1% of pulses overlapping the next; ripple detection thresholds that differ between sessions and
+fCamk1 sess16; in fCamk1 sess16 the shank labelled non-stimulated is stimulated, while shank 3 has the sparse
+pulses of a non-stimulated shank; about 1% of pulses overlapping the next; ripple detection thresholds that differ between sessions and
 from the paper's Methods.
 
 - `reproduce_valero_2022.ipynb`: the analysis. It takes about 30 minutes, mostly streaming the files, re-running the

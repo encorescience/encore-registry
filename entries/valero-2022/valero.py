@@ -212,7 +212,7 @@ def response_test(spikes, pulses: pd.DataFrame, iv: np.ndarray, rng, n_rep=500, 
             b = np.rint(rel[m] * 1000).astype(int) + 50
             np.add.at(hist, (code[jj[ok]][m] - 1, b), 1)
         for k in range(12):
-            if n_code[k] <= min_pulses:
+            if n_code[k] < min_pulses:   # claims header: "at least 1000 pulses"
                 continue
             curve = hist[k] / (n_code[k] * 0.001)
             during, before = curve[dur_bins], curve[bef_bins]
@@ -333,18 +333,29 @@ class TrackMaps:
 
 RULES = {
     # claims header (amended), from suppl, Place field analysis: boundaries at 20% of the peak, 8.75 to 75 cm wide,
-    # peak at least 3 Hz, spatial coherence above 0.7
+    # peak at least 3 Hz, spatial coherence above 0.7. The supplement does not say on which map coherence is computed;
+    # "Place fields were defined from these rate maps", the smoothed maps of the passage before, so the coherence of
+    # the smoothed map is used (an assumption, see the notebook); "header_raw" takes it from the unsmoothed map.
     "header": dict(thr=0.2, min_size=8.75 / (TRACK_CM / N_BINS), max_size=75 / (TRACK_CM / N_BINS), min_peak=3.0,
-                   coherence=0.7),
+                   coherence=0.7, coherence_on="smoothed"),
+    "header_raw": dict(thr=0.2, min_size=8.75 / (TRACK_CM / N_BINS), max_size=75 / (TRACK_CM / N_BINS), min_peak=3.0,
+                       coherence=0.7, coherence_on="raw"),
     # the header's earlier rule, buzcode bz_findPlaceFields1D defaults (a variant)
     "buzcode": dict(thr=0.2, min_size=0.05 * N_BINS, max_size=0.60 * N_BINS, min_peak=2.0, coherence=None),
 }
 
 
-def coherence(raw_map: np.ndarray) -> float:
-    """Spatial coherence: correlation of each bin's rate with the mean of its two neighbours (unsmoothed map), the
-    usual definition the claims header names (the supplement does not define it)."""
-    r = np.where(np.isfinite(raw_map), raw_map, np.nan)
+def rule_for_bins(rule: str, n_bins: int) -> dict:
+    """A header rule with its field sizes in bins of a track cut in `n_bins` (the 5 cm light maps of the variant)."""
+    p = dict(RULES[rule])
+    p["min_size"], p["max_size"] = 8.75 / (TRACK_CM / n_bins), 75 / (TRACK_CM / n_bins)
+    return p
+
+
+def coherence(m: np.ndarray) -> float:
+    """Spatial coherence: correlation of each bin's rate with the mean of its two neighbours, the usual definition the
+    claims header names (the supplement does not define it). Computed on the map it is given."""
+    r = np.where(np.isfinite(m), m, np.nan)
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", RuntimeWarning)
         nb = np.nanmean(np.c_[np.r_[np.nan, r[:-1]], np.r_[r[1:], np.nan]], axis=1)
@@ -355,15 +366,17 @@ def coherence(raw_map: np.ndarray) -> float:
 
 
 def find_fields(rmap: np.ndarray, rule="header", raw_map=None):
-    """Place fields of a 1D rate map: (first bin, last bin, peak bin, peak rate) for each field.
+    """Place fields of a 1D (smoothed) rate map: (first bin, last bin, peak bin, peak rate) for each field.
 
     The field around the highest bin runs while the rate stays at or above `thr` of that peak; it is kept when its
     size is within the rule's limits and its peak reaches `min_peak` Hz. Further fields are sought, as in buzcode,
-    at peaks of at least 0.6 of the first (standard for the secondary-field search).
+    at peaks of at least 0.6 of the first (standard for the secondary-field search). A map whose coherence (of
+    `rmap`, or of the unsmoothed `raw_map` under "header_raw") is not above the rule's bound has no field. `rule` is
+    a key of RULES or a dict of the same form.
     """
-    p = RULES[rule]
+    p = RULES[rule] if isinstance(rule, str) else rule
     if p["coherence"] is not None:
-        if not coherence(raw_map) > p["coherence"]:
+        if not coherence(raw_map if p["coherence_on"] == "raw" else rmap) > p["coherence"]:
             return []
     r = np.where(np.isfinite(rmap), rmap, 0.0).copy()
     top = r.max() if len(r) else 0.0
@@ -469,13 +482,19 @@ def oriens_theta_channel(asset_id: str, electrodes: pd.DataFrame, t_ripple: floa
     return int(cand[np.argmax(tpw[cand])]), pyr, tpw, rpw
 
 
-def maxcorr_mse(values: np.ndarray, centres: np.ndarray, rng, train_frac=0.7) -> float:
+def maxcorr_mse(values: np.ndarray, centres: np.ndarray, rng, train_frac=0.7, ties="random", shuffle=False) -> float:
     """Single-neuron Maximum Correlation Coefficient decoder (suppl, Position prediction analysis).
 
     `values` is laps x position bins (rate, NaN where unvisited). In each repetition 70% of the laps, drawn at random,
     give the template (mean rate per bin); each bin of the other laps is assigned the bin whose template value is
     closest (minimum squared error), and the squared error of the decoded position is averaged. Repetitions: as
-    many as the training laps (the supplement's n-fold). Returns the mean squared error (cm^2)."""
+    many as the training laps (the supplement's n-fold). Returns the mean squared error (cm^2).
+
+    `ties`: "random" breaks ties between equal template values at random (the attempt's choice); "first" takes the
+    first such bin (numpy's argmin, the variant). `shuffle`: the null of the lab's maxCorrDecoding.m (HippoCookBook),
+    which permutes the rates over the bins of each lap so that they carry no position."""
+    if shuffle:
+        values = np.array([row[rng.permutation(len(row))] for row in values])
     n = values.shape[0]
     n_tr = int(round(train_frac * n))
     if n_tr < 2 or n - n_tr < 1:
@@ -495,8 +514,8 @@ def maxcorr_mse(values: np.ndarray, centres: np.ndarray, rng, train_frac=0.7) ->
             if not ok.any():
                 continue
             err = (row[ok][:, None] - tmpl[ok_t][None, :]) ** 2
-            # ties (bins with the same template value, often 0 Hz) are broken at random, a standard choice
-            dec = np.argmin(err + rng.random(err.shape) * 1e-9 * (1 + err.max()), axis=1)
+            # ties (bins with the same template value, often 0 Hz) are broken at random, or to the first bin
+            dec = np.argmin(err + rng.random(err.shape) * 1e-9 * (1 + err.max()) if ties == "random" else err, axis=1)
             errs.append(np.mean((centres[ok_t][dec] - centres[ok]) ** 2))
     return float(np.mean(errs)) if errs else np.nan
 
@@ -527,3 +546,24 @@ def assemblies(counts: np.ndarray, rng_seed: int):
             v = -v
         out.append(idx[v > v.mean() + 2 * v.std()])
     return out
+
+
+def sharp_wave_profile(asset_id: str, electrodes: pd.DataFrame, peaks: np.ndarray, t0: float, seconds=200.0):
+    """Per site, the ripple-band power (130-200 Hz, suppl, Ripple detection) and the mean sharp-wave deflection: the
+    LFP low-passed below 30 Hz (a standard choice) at the ripple peaks within [t0, t0 + seconds), minus its mean 150 to
+    100 ms before them. Returns a table of site, shank, rel_y, ripple power and deflection, and the number of ripples."""
+    f = open_asset(asset_id)
+    d = f["processing/ecephys/LFP/ElectricalSeriesLFP/data"]
+    a = int(t0 * FS_LFP)
+    x = d[a:a + int(seconds * FS_LFP), :].astype(float)
+    f.close()
+    b, a_ = signal.butter(3, [130, 200], btype="band", fs=FS_LFP)
+    rpw = (signal.filtfilt(b, a_, x, axis=0) ** 2).mean(0)
+    b, a_ = signal.butter(3, 30, btype="low", fs=FS_LFP)
+    lo = signal.filtfilt(b, a_, x, axis=0)
+    k = np.rint((peaks - t0) * FS_LFP).astype(int)
+    k = k[(k > int(0.15 * FS_LFP)) & (k < len(x) - 1)]
+    pre = np.arange(-int(0.15 * FS_LFP), -int(0.10 * FS_LFP))
+    sw = (lo[k] - lo[k[:, None] + pre].mean(1)).mean(0) if len(k) else np.full(x.shape[1], np.nan)
+    return pd.DataFrame({"site": np.arange(x.shape[1]), "shank": electrodes.shank.to_numpy(),
+                         "rel_y": electrodes.rel_y.to_numpy(), "ripple_power": rpw, "sharp_wave": sw}), len(k)
