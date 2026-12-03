@@ -20,6 +20,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
+import use_protocol  # noqa: E402,F401  (the protocol's tools, laid or installed)
 import datasets  # noqa: E402
 import paper_records  # noqa: E402
 from agent_run import attempt_of  # noqa: E402

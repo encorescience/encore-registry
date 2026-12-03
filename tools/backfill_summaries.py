@@ -21,7 +21,9 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def step2() -> str:
-    text = (ROOT / "docs" / "agents" / "recorder.md").read_text()
+    sys.path.insert(0, str(ROOT / "tools"))
+    import use_protocol
+    text = (use_protocol.PROTOCOL / "docs" / "agents" / "recorder.md").read_text()
     m = re.search(r"\n2\. Write the attempt's summary.*?(?=\n\nWrite prose plainly)", text, re.S)
     style = re.search(r"Write prose plainly:.*?the sources do not state\.", text, re.S)
     return m.group(0).strip() + "\n\n" + style.group(0).replace(" Do not commit or push: the workflow commits your changes.", "")
