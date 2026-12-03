@@ -1,0 +1,448 @@
+# Claims for Blasing, Buder, Reiser, Nisser, Derlien & Vollmer (2022), PLoS ONE,
+# doi:10.1371/journal.pone.0274994, on PhysioNet simultaneous-measurements.
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"),
+# 2026-12-03, protocol pilot-20 as stated in docs/protocol.md.
+#
+# Text read: the version of record, open access, as served by Europe PMC (PMC9534432, JATS
+# flattened to paper/10.1371-journal.pone.0274994.txt). Main text, Materials and methods,
+# Results, Discussion, Tables 1 to 5 and the figure legends. No PDF was supplied. Not seen:
+# Figures 1 to 5 (only their legends and the sentences that cite them), Eqs 2 to 4 (the
+# Smith-Waterman scoring matrix and gap penalties, lost in the flattening), and the reference
+# list (empty in the text, so references [34] for preprocessing, [43] for arrhythmia screening
+# and [44] for eplimited cannot be identified). The supplement (S1 to S5 Figs) was not
+# supplied. The tested numbers are all in Tables 3 to 5 and the Results text, so claims were
+# written; the claims on Figure 5 and on S3 and S4 Figs note what was not seen.
+#
+# Code read: the paper links one repository, https://github.com/hiraethus/Needleman-Wunsch
+# (commit 6688535, 2015-07-22), an R package for global Needleman-Wunsch alignment of
+# character strings that the authors modified for RR intervals. It holds the unmodified base
+# only: a value matrix with first row and column filled with multiples of a single gap score
+# (default 0), each cell the maximum of up (gap), left (gap) and diagonal (match 1 or
+# mismatch 0 by default), ties broken in the order up, left, diagonal, and traceback from the
+# bottom right cell. The authors' modification and their other analysis code (Matlab, R,
+# Python) are not linked.
+#
+# Data the paper used: 13 healthy participants (six male, aged 21 to 35), each wearing five
+# ECG devices at once: eMotion Faros 360 (1000 Hz), Hexoskin Hx1 (256 Hz, textile shirt, also
+# respiration), NeXus-10 MKII (8000 Hz), SOMNOtouch NIBP (512 Hz) and Polar RS800 Multi (RR
+# intervals only, no raw ECG). Four consecutive phases of 5 min each, in the same order for
+# all: P1 rest standing on a treadmill, P2 walking at 1.2 m/s, P3 an auditory 2-back task
+# standing, P4 uphill walking at 1.2 m/s and 15% incline. Phase starts were marked with the
+# Faros trigger and later relocated by hand using movement sensors and HR. Signals were
+# aligned and resampled to 256 Hz; a manual reference R peak annotation (beat_ref) was made
+# on the aligned signals and checked twice. The paper says raw and processed data are on
+# PhysioNet (doi:10.13026/zhns-t386).
+#
+# Method fixed by the paper and used in several criteria.
+# morphSQ (Materials and methods, A, steps 1 to 11): at each beat_ref R peak, the window of
+# k = 8 cycles (9 R peaks) centred on it; midpoints between R peaks bound the cycles; the
+# halves before each R peak scaled to -1..0 and after to 0..1, linearly interpolated at steps
+# of 0.002; the median over segments at each query point; a = max minus min of the median
+# cycle; d = segment minus median; weights from a normal density over -2 to 2, set to 0
+# within 100 ms around the R peak; Eq 1. morphSQ below 10% (0.1) is sufficient. morphSQI per
+# recording and phase is the mean of morphSQ; a table value is the mean over participants.
+# Beat detection (B and Evaluation methodology): 3 to 20 Hz bandpass on the synchronized
+# signals, eplimited, a detected beat is a TP when a beat_ref lies within 50 ms; PPV =
+# TP/(TP+FP), FNR = FN/(TP+FN), F1 from PPV and sensitivity per participant.
+# RR alignment (C): eplimited on raw unsynchronized ECG at the native rate, R peaks refined by
+# spline interpolation, RR from successive differences; reference RR from beat_ref; Polar's
+# exported RR used directly; match reward quadratic in the absolute difference in ms, equal to
+# 1 at 0 ms, 0.9 at 10 ms and 0.6 at 20 ms, capped to 0..1 (these three points fix it as
+# 1 - d^2/1000); a gap in the reference (insertion) scores +0.9; misplaced intervals judged
+# with a 50 ms tolerance; counts summed over the 13 participants.
+#
+# Open details (not fixed by the text, the tables or the linked code), with the readings
+# named; each criterion that rests on one says so.
+# O1, Eq 1. The flattened text gives "morphSQ = 1 a sum w d 2 sum w". Readings (a)
+# (1/a) * sum(w d^2) / sum(w), as flattened; (b) (1/a) * sqrt(sum(w d^2) / sum(w)), a
+# dimensionless peak noise-to-signal ratio as the text calls it; (c) sum(w d^2) /
+# (a^2 sum(w)).
+# O2, morphSQ weights. Readings (a) one weight per segment, the normal density at k evenly
+# spaced points from -2 to 2 by segment position; (b) a weight per sample, the density on a
+# grid from -2 to 2 across the time span of the window.
+# O3, morphSQ signal and channel. The text names neither. Readings for the signal (a) the
+# synchronized 256 Hz ECG unfiltered; (b) the same after the 3 to 20 Hz bandpass. Channel,
+# the "best channel in each device" (B); which one is not stated, so each channel is run.
+# O4, morphSQI pooling. For the proportion below 10% and the Overall column, readings (a)
+# mean over participants of per-recording values; (b) pooled over all beats. For Overall,
+# (a) the whole recording; (b) the four phases together.
+# O5, eplimited. Reference [44] is not in the text. Readings (a) the EP Limited open source
+# QRS detector (Hamilton's OSEA) in C; (b) its port in py-ecg-detectors (hamilton_detector),
+# which the paper also lists. Bandpass filter type and order are not given; a zero-phase
+# Butterworth of order 2 is the standard choice.
+# O6, Polar beats in Table 4. How Polar RR intervals were placed on the synchronized time
+# line is in [34], not in the text. Readings (a) the beat times the dataset's processed data
+# give for Polar; (b) cumulative sums of the RR intervals aligned to beat_ref.
+# O7, per-device denominators. The overall FNR of Hexoskin (0.008) does not equal 281/42364;
+# readings (a) beat_ref beats inside each device's recording; (b) all 42364.
+# O8, Smith-Waterman. Readings for the alignment (a) global, as the linked code; (b) local
+# (cell scores floored at 0, traceback from the maximum), as the name says. The deletion gap
+# score (Eq 3, Fig 4, not seen) is open; readings (i) 0, the code's default; (ii) -1, the
+# code's README example. Misplaced, readings (a) an aligned pair differing by more than 50
+# ms, the mismatch that accompanies an insertion or deletion counted with that gap only; (b)
+# every aligned pair differing by more than 50 ms. Filtering before eplimited on the raw ECG
+# is not stated; readings with and without the 3 to 20 Hz bandpass. How phase limits are
+# placed on unsynchronized device time is not stated; the alignment in the dataset's
+# processed data is the standard choice.
+schema_version: 2
+paper: doi:10.1371/journal.pone.0274994
+claims:
+- id: table3-morphsqi-overall-range
+  statement: Over the whole experiment the morphological signal quality index (morphSQI)
+    differs modestly between the four ECG devices, from 0.023 (Faros, lowest) to 0.048
+    (Hexoskin, highest), with NeXus 0.035 and SOMNOtouch 0.028.
+  source: Results, paragraph 1; Table 3, Overall column
+  quote: Overall, the differences between the four remaining devices are modest with morphSQI
+    ranging between 0.023 (Faros) and 0.048 (Hexoskin).
+  expected:
+  - quantity: Faros overall morphSQI
+    value: 0.023
+    tolerance: 0.0023
+  - quantity: Hexoskin overall morphSQI
+    value: 0.048
+    tolerance: 0.0048
+  - quantity: NeXus overall morphSQI
+    value: 0.035
+    tolerance: 0.0035
+  - quantity: SOMNOtouch overall morphSQI
+    value: 0.028
+    tolerance: 0.0028
+  criterion: morphSQ as the Methods define it (comment above), on beat_ref R peaks; per
+    recording the mean morphSQ, then the mean over participants (Evaluation methodology).
+    Rests on open details O1 to O4. Reproduced when, under one combination of readings, all
+    four values are within tolerance and Faros is lowest and Hexoskin highest. Partially
+    reproduced when the order holds under that combination but not every value is within
+    tolerance.
+- id: table3-morphsqi-by-phase
+  statement: Table 3 gives the mean morphSQI per device and phase (P1 rest, P2 walking, P3
+    2-back, P4 uphill).
+  source: Table 3, upper half
+  inferred: Values from Table 3; the Results quote only a few of them.
+  expected:
+  - {quantity: Faros P1, value: 0.018, tolerance: 0.0018}
+  - {quantity: Faros P2, value: 0.026, tolerance: 0.0026}
+  - {quantity: Faros P3, value: 0.016, tolerance: 0.0016}
+  - {quantity: Faros P4, value: 0.016, tolerance: 0.0016}
+  - {quantity: Hexoskin P1, value: 0.024, tolerance: 0.0024}
+  - {quantity: Hexoskin P2, value: 0.070, tolerance: 0.007}
+  - {quantity: Hexoskin P3, value: 0.022, tolerance: 0.0022}
+  - {quantity: Hexoskin P4, value: 0.082, tolerance: 0.0082}
+  - {quantity: NeXus P1, value: 0.019, tolerance: 0.0019}
+  - {quantity: NeXus P2, value: 0.025, tolerance: 0.0025}
+  - {quantity: NeXus P3, value: 0.023, tolerance: 0.0023}
+  - {quantity: NeXus P4, value: 0.072, tolerance: 0.0072}
+  - {quantity: SOMNOtouch P1, value: 0.016, tolerance: 0.0016}
+  - {quantity: SOMNOtouch P2, value: 0.042, tolerance: 0.0042}
+  - {quantity: SOMNOtouch P3, value: 0.016, tolerance: 0.0016}
+  - {quantity: SOMNOtouch P4, value: 0.038, tolerance: 0.0038}
+  criterion: Method as in table3-morphsqi-overall-range, per phase, with phase limits from
+    the dataset's phase timestamps. Rests on O1 to O3. Reproduced when, under one combination
+    of readings, all 16 values are within tolerance; partially reproduced when at least 12
+    are.
+- id: morphsqi-rises-with-movement
+  statement: In the movement phases (P2 walking, P4 uphill) morphSQI rises in every device
+    compared with rest, with the smallest rise in P2 for NeXus and Faros; in P4 NeXus rises
+    to 0.072 and only Hexoskin is higher (0.082).
+  source: Results, paragraph 1; Table 3
+  quote: This resulted in a rise of morphSQI in all devices ... with the smallest incline for NeXus
+    and Faros while participants walked (P2). During the uphill phase (P4), morphSQI values for
+    NeXus increased drastically to 0.072 with a high standard deviation among the different
+    participants. Only the ECG recordings of Hexoskin achieved higher values (0.082).
+  expected:
+  - quantity: NeXus P4 morphSQI
+    value: 0.072
+    tolerance: 0.0072
+  - quantity: Hexoskin P4 morphSQI
+    value: 0.082
+    tolerance: 0.0082
+  depends_on:
+  - table3-morphsqi-by-phase
+  criterion: From the per-phase values of table3-morphsqi-by-phase, under the same readings.
+    Reproduced when the P2 and the P4 morphSQI exceed the P1 value for each of the four
+    devices, the P2 minus P1 rise of NeXus and of Faros are the two smallest, Hexoskin has
+    the highest P4 value and NeXus the second highest, and both values are within tolerance.
+    Partially reproduced when the rises and the P4 order hold but a value is out of
+    tolerance.
+- id: table3-insufficient-proportion
+  statement: Over all phases insufficient quality (morphSQ of 10% or more) is rarest with
+    Faros (1.22% of beats), followed by SOMNOtouch (2.55%), NeXus (3.52%) and Hexoskin
+    (8.67%); in P4 only 77.6% of Hexoskin beats have morphSQ below 10%.
+  source: Results, paragraph 2; Table 3, lower half
+  quote: Faros had the lowest noise proportion over all phases, followed by SOMNOtouch. During P4
+    only 77.6% of all beats recorded using Hexoskin had a morphSQ below 10%.
+  expected:
+  - quantity: Faros, beats with morphSQ of 10% or more, overall
+    value: 1.22
+    tolerance: 0.122
+    unit: percent
+  - quantity: SOMNOtouch, beats with morphSQ of 10% or more, overall
+    value: 2.55
+    tolerance: 0.255
+    unit: percent
+  - quantity: NeXus, beats with morphSQ of 10% or more, overall
+    value: 3.52
+    tolerance: 0.352
+    unit: percent
+  - quantity: Hexoskin, beats with morphSQ of 10% or more, overall
+    value: 8.67
+    tolerance: 0.867
+    unit: percent
+  - quantity: Hexoskin, beats with morphSQ of 10% or more, P4
+    value: 22.4
+    tolerance: 2.24
+    unit: percent
+  criterion: The values are 100 minus the Table 3 proportions (98.78, 97.45, 96.48, 91.33 and
+    77.60%). They are tested as the insufficient share, the form the Abstract uses, because
+    10% of a share near 100% would accept almost any result; the tolerance is 10% of the
+    insufficient share. morphSQ as in table3-morphsqi-overall-range; rests on O1 to O4.
+    Reproduced when, under one combination of readings, all five values are within tolerance
+    and the order Faros, SOMNOtouch, NeXus, Hexoskin holds overall. Partially reproduced when
+    the order holds but a value is out of tolerance.
+- id: p2-to-p3-quality-increase
+  statement: Except for NeXus, every device has a larger share of beats with morphSQ below
+    10% in P3 (2-back, standing) than in P2 (walking).
+  source: Results, paragraph 2; Table 3, lower half
+  quote: Besides Nexus, an increase in signal quality can be seen from P2 to P3 for all devices.
+  criterion: The share of beats with morphSQ below 10% per device in P2 and P3, as in
+    table3-insufficient-proportion. Reproduced when the share rises from P2 to P3 for Faros,
+    Hexoskin and SOMNOtouch and falls for NeXus (Table 3, 98.88 to 97.51%). The mean morphSQI
+    is shown as a variant; in Table 3 it falls (improves) for all four devices.
+  depends_on:
+  - table3-insufficient-proportion
+- id: table4-reference-beats
+  statement: The reference annotation holds 42,364 beats over the whole measurement, 27,186
+    of them within the four phases (5623 in P1, 6235 in P2, 6106 in P3, 9222 in P4), with
+    more beats in P4 because of the higher HR.
+  source: Results, paragraph 3; Table 4, total reference beats
+  quote: During the entire measurement period and over all participants, 42, 364 beats are
+    observed. Within the relevant experimental phases, 27, 186 beats are recorded with small
+    differences between P1 to P3 and more beats in P4
+  expected:
+  - {quantity: reference beats in the whole measurement, value: 42364, tolerance: 4236}
+  - {quantity: reference beats in the four phases, value: 27186, tolerance: 2719}
+  - {quantity: reference beats P1, value: 5623, tolerance: 562}
+  - {quantity: reference beats P2, value: 6235, tolerance: 624}
+  - {quantity: reference beats P3, value: 6106, tolerance: 611}
+  - {quantity: reference beats P4, value: 9222, tolerance: 922}
+  criterion: Counts of beat_ref annotations summed over the 13 participants, per phase within
+    the dataset's phase limits. Reproduced when all six counts are within tolerance.
+- id: table4-heart-and-breathing-rate
+  statement: Average peak HR is 93.6, 103.3, 105.2 and 153.7 bpm and average median breathing
+    rate (from Hexoskin) 14.5, 24.1, 24.3 and 27.1 per min in P1 to P4.
+  source: Results, paragraph 1; Table 4, upper rows
+  quote: During the phases P2 and P4, participants were actively moving with elevated average
+    peak HR of 103.3 bpm and 153.7 bpm respectively, and average median breathing rates of 24.1
+    and 27.1 cycles per minute
+  expected:
+  - {quantity: average peak HR P1, value: 93.6, tolerance: 9.36, unit: bpm}
+  - {quantity: average peak HR P2, value: 103.3, tolerance: 10.33, unit: bpm}
+  - {quantity: average peak HR P3, value: 105.2, tolerance: 10.52, unit: bpm}
+  - {quantity: average peak HR P4, value: 153.7, tolerance: 15.37, unit: bpm}
+  - {quantity: average median breathing rate P1, value: 14.5, tolerance: 1.45, unit: per min}
+  - {quantity: average median breathing rate P2, value: 24.1, tolerance: 2.41, unit: per min}
+  - {quantity: average median breathing rate P3, value: 24.3, tolerance: 2.43, unit: per min}
+  - {quantity: average median breathing rate P4, value: 27.1, tolerance: 2.71, unit: per min}
+  criterion: Per phase, the mean over participants (Evaluation methodology, "over all
+    participant"). The paper does not define peak HR. Readings (a) the maximum of 60 divided
+    by each beat_ref RR interval in s; (b) the same after removing RR intervals that differ
+    by more than 20% from the previous one; (c) the 99th percentile of instantaneous HR. For
+    breathing, the median of the Hexoskin respiration rate over the phase per participant;
+    readings (a) Hexoskin's exported breathing rate channel; (b) rate from breath-to-breath
+    intervals of the Hexoskin respiration signal. Reproduced when, under one reading of each,
+    all eight values are within tolerance; partially reproduced when the four HR values or
+    the four breathing values are.
+- id: table4-fp-fn-overall
+  statement: Over the whole measurement eplimited on the synchronized ECG gives the most false
+    positive and false negative beats with NeXus (678 and 758), mostly in P4 (506 and 491),
+    followed by Polar (532 and 535) and Hexoskin (393 and 281); Faros is best (10 and 123) and
+    SOMNOtouch has 117 and 223.
+  source: Results, paragraph 3; Table 4, FP|FN rows
+  quote: The most FP and FN beats are detected using NeXus’ ECG (678|758). These FPs and FNs can
+    mostly be found in the uphill phase P4 (506|491). NeXus is followed by Polar and Hexoskin
+    regarding detection accuracy. Best results could be observed using Faros.
+  expected:
+  - {quantity: Faros FP overall, value: 10, tolerance: 1}
+  - {quantity: Faros FN overall, value: 123, tolerance: 12.3}
+  - {quantity: Hexoskin FP overall, value: 393, tolerance: 39.3}
+  - {quantity: Hexoskin FN overall, value: 281, tolerance: 28.1}
+  - {quantity: NeXus FP overall, value: 678, tolerance: 67.8}
+  - {quantity: NeXus FN overall, value: 758, tolerance: 75.8}
+  - {quantity: NeXus FP P4, value: 506, tolerance: 50.6}
+  - {quantity: NeXus FN P4, value: 491, tolerance: 49.1}
+  - {quantity: SOMNOtouch FP overall, value: 117, tolerance: 11.7}
+  - {quantity: SOMNOtouch FN overall, value: 223, tolerance: 22.3}
+  - {quantity: Polar FP overall, value: 532, tolerance: 53.2}
+  - {quantity: Polar FN overall, value: 535, tolerance: 53.5}
+  criterion: Beat detection as the Methods define it (comment above) on the synchronized 256
+    Hz signals, matched to beat_ref within 50 ms, counts summed over participants. Overall
+    means the whole recording (Table 4's Overall counts exceed the sum of the phases, e.g.
+    Faros FN 123 against 1). Rests on O3 (channel), O5 and O6 (Polar). Reproduced when, under
+    one combination of readings, all twelve counts are within tolerance and the order by
+    FP plus FN (NeXus, Polar, Hexoskin, SOMNOtouch, Faros) holds. Partially reproduced when
+    NeXus has the most and Faros the fewest errors but a count is out of tolerance.
+- id: table4-misclassification-rates
+  statement: All devices do well at rest, missing no beats (Faros, NeXus, SOMNOtouch) or up to
+    0.6% (Polar); NeXus deteriorates in P4 with a misclassification rate (FP plus FN over
+    reference beats) of 10.8%; Polar has 6.6% misclassification in P3 and 0.02% in P4.
+  source: Results, paragraph 3; Table 4
+  quote: All devices achieve excellent results in resting state, missing no beats (Faros, NeXus,
+    SOMNOtouch) or up to 0.6% (Polar). ... NeXus had only significant deterioration during the
+    uphill phase (P4) (10.8% misclassification rate ... Polar has the highest percentage of
+    missed beats during P3 (2-back) with 6.6% misclassification, but also the best result in
+    P4 (0.02% misclassification)
+  expected:
+  - {quantity: Polar misclassification P1, value: 0.6, tolerance: 0.06, unit: percent}
+  - {quantity: NeXus misclassification P4, value: 10.8, tolerance: 1.08, unit: percent}
+  - {quantity: Polar misclassification P3, value: 6.6, tolerance: 0.66, unit: percent}
+  - {quantity: Polar misclassification P4, value: 0.02, tolerance: 0.005, unit: percent}
+  criterion: Misclassification rate = (FP + FN) / reference beats in the phase, the formula
+    the Results give for NeXus P4 ((506 + 491) / 9222). Detection as in table4-fp-fn-overall.
+    The tolerance on 0.02% is the rounding of the printed value (0.015 to 0.025%), since 10%
+    of it is below one beat in 9222. Reproduced when all four rates are within tolerance and
+    Faros, NeXus and SOMNOtouch have FN = 0 in P1.
+  depends_on:
+  - table4-fp-fn-overall
+- id: table4-ppv-fnr
+  statement: Overall PPV ranges from 0.985 (NeXus) to 1.000 (Faros) and FNR from 0.003 (Faros)
+    to 0.017 (NeXus); the low NeXus value comes from P4 (PPV 0.944, FNR 0.055).
+  source: Results, paragraph 4; Table 4, PPV|FNR rows
+  quote: All devices achieved sufficient scores ranging from 0.985 (NeXus) to 1.000 (Faros). The
+    comparatively low value for NeXus results from P4 (.944|.055).
+  expected:
+  - {quantity: Faros PPV overall, value: 1.0, tolerance: 0.0005}
+  - {quantity: Faros FNR overall, value: 0.003, tolerance: 0.0005}
+  - {quantity: Hexoskin PPV overall, value: 0.989, tolerance: 0.0011}
+  - {quantity: Hexoskin FNR overall, value: 0.008, tolerance: 0.0008}
+  - {quantity: NeXus PPV overall, value: 0.985, tolerance: 0.0015}
+  - {quantity: NeXus FNR overall, value: 0.017, tolerance: 0.0017}
+  - {quantity: SOMNOtouch PPV overall, value: 0.998, tolerance: 0.0005}
+  - {quantity: SOMNOtouch FNR overall, value: 0.005, tolerance: 0.0005}
+  - {quantity: Polar PPV overall, value: 0.988, tolerance: 0.0012}
+  - {quantity: Polar FNR overall, value: 0.012, tolerance: 0.0012}
+  - {quantity: NeXus PPV P4, value: 0.944, tolerance: 0.0056}
+  - {quantity: NeXus FNR P4, value: 0.055, tolerance: 0.0055}
+  criterion: PPV = TP / beats detected, FNR = FN / (TP + FN) (Evaluation methodology), from
+    the detection of table4-fp-fn-overall. Tolerance for PPV is 10% of 1 minus PPV, since
+    10% of a value near 1 would accept any detector; for FNR 10% of the value; both at least
+    0.0005, the rounding of three printed decimals. Readings for pooling (a) counts pooled
+    over participants; (b) mean of per-participant values. Rests also on O7. Reproduced when,
+    under one reading, all twelve values are within tolerance; partially reproduced when
+    NeXus has the lowest and Faros the highest overall PPV and the P4 values are within
+    tolerance.
+  depends_on:
+  - table4-fp-fn-overall
+- id: fig5-f1-insufficient-records
+  statement: Per participant F1 scores fall below 0.90 for one participant with NeXus in P4 and
+    one with Hexoskin in P2 (not in P4); Polar has the most scores below 0.99 (7
+    participants), mainly in the 2-back task, but very high scores in P4; SOMNOtouch has one
+    and Hexoskin three participants with low F1.
+  source: Results, paragraph 5; Figure 5
+  quote: >-
+    This is the case for one participant measured with NeXus during P4 and in one
+    participant measured with Hexoskin during walking (P2) but but not while running (P4).
+    Overall, Polar had the most scores low or insufficient quality (below 99%: 7 participants),
+    mainly attributable to the 2-back task, but achieves very high scores during the running
+    phase. Using SOMNOtouch and Hexoskin one respectively three participants had low F1 scores.
+  expected:
+  - {quantity: NeXus participants with F1 below 0.90 in P4, value: 1, tolerance: 0}
+  - {quantity: Hexoskin participants with F1 below 0.90 in P2, value: 1, tolerance: 0}
+  - {quantity: Polar participants with F1 below 0.99, value: 7, tolerance: 0.7}
+  - {quantity: SOMNOtouch participants with low F1, value: 1, tolerance: 0}
+  - {quantity: Hexoskin participants with low F1, value: 3, tolerance: 0}
+  criterion: F1 = 2 PPV sensitivity / (PPV + sensitivity) per participant, device and phase,
+    from the detection of table4-fp-fn-overall (Figure 5 was not seen; its legend says per
+    phase). Bands from Evaluation methodology, below 0.90 insufficient, 0.90 to 0.99 low,
+    above 0.99 excellent. Readings for a count of participants (a) participants with F1 in
+    the band in at least one phase; (b) participant and phase records in the band. For "low
+    F1" of SOMNOtouch and Hexoskin, readings (a) below 0.99, including insufficient; (b) 0.90
+    to 0.99 only. Counts are small integers and are matched exactly, except the Polar count
+    (10%, so 7 only). Reproduced when, under one reading, all five counts match, the Hexoskin
+    participant below 0.90 in P2 is above 0.90 in P4, and Polar's records below 0.99 are most
+    often in P3. Partially reproduced when the two records below 0.90 match but a count does
+    not.
+  depends_on:
+  - table4-fp-fn-overall
+- id: table5-smith-waterman-counts
+  statement: Aligning unsynchronized RR intervals to the reference with the modified
+    Smith-Waterman algorithm gives, over the whole measurement, FP|FN|misplaced counts of
+    5|0|19 for Faros, 85|10|765 for Hexoskin, 40|5|765 for NeXus, 63|0|202 for SOMNOtouch and
+    28|29|333 for Polar.
+  source: Table 5, Overall column
+  inferred: Counts from Table 5; no sentence of the Results states them (the Abstract gives the
+    Faros counts).
+  expected:
+  - {quantity: Faros FP, value: 5, tolerance: 1}
+  - {quantity: Faros FN, value: 0, tolerance: 1}
+  - {quantity: Faros misplaced, value: 19, tolerance: 1.9}
+  - {quantity: Hexoskin FP, value: 85, tolerance: 8.5}
+  - {quantity: Hexoskin FN, value: 10, tolerance: 1}
+  - {quantity: Hexoskin misplaced, value: 765, tolerance: 76.5}
+  - {quantity: NeXus FP, value: 40, tolerance: 4}
+  - {quantity: NeXus FN, value: 5, tolerance: 1}
+  - {quantity: NeXus misplaced, value: 765, tolerance: 76.5}
+  - {quantity: SOMNOtouch FP, value: 63, tolerance: 6.3}
+  - {quantity: SOMNOtouch FN, value: 0, tolerance: 1}
+  - {quantity: SOMNOtouch misplaced, value: 202, tolerance: 20.2}
+  - {quantity: Polar FP, value: 28, tolerance: 2.8}
+  - {quantity: Polar FN, value: 29, tolerance: 2.9}
+  - {quantity: Polar misplaced, value: 333, tolerance: 33.3}
+  criterion: RR alignment as the Methods define it (comment above), one alignment per
+    participant and device over the whole recording, insertions counted as FP, deletions as
+    FN, counts summed over the 13 participants. The overall alignment is a separate run from
+    the per-phase runs (Hexoskin's P2 FP of 114 exceeds its overall 85). Rests on O5 and on
+    the readings of O8. Counts are integers, so the tolerance is 10% or 1, whichever is
+    larger. Reproduced when, under one combination of readings, all fifteen counts are
+    within tolerance; partially reproduced when the misplaced counts of all five devices are
+    within tolerance and Faros has the fewest errors.
+- id: table5-misplaced-dominate
+  statement: Misplaced beats outnumber insertions (FP) and deletions (FN); all recordings are
+    annotated satisfactorily at rest; the high misplaced counts of Hexoskin and NeXus come
+    from a few participants.
+  source: Results, paragraph 6; Table 5
+  quote: Insertions (respectively FP) and deletions (respectively FN) are less frequent than the
+    number of misplaced beats, caused by noise around the QRS complexes. In resting conditions
+    satisfying annotations were achieved in all recordings. The high numbers of misplaced beat
+    especially in Hexoskin and NeXus were mainly caused by noise in data of a few participants
+  depends_on:
+  - table5-smith-waterman-counts
+  criterion: From the alignment of table5-smith-waterman-counts, under the same readings. For
+    each device, overall misplaced count greater than its FP and greater than its FN. "A few
+    participants" read as at least half of the device's overall misplaced count coming from
+    at most three participants (the paper gives no number; Figure 5 and S5 Fig, not seen,
+    show them). "Satisfying" at rest has no threshold in the paper; the P1 counts are reported
+    against Table 5 (at most 5 per type, except Polar's 18 misplaced) and do not decide the
+    claim. Reproduced when misplaced counts exceed FP and FN for all five devices and the
+    concentration holds for Hexoskin and NeXus. Partially reproduced when only one of the
+    two holds.
+- id: nexus-one-participant-excluded
+  statement: One participant gives unusable NeXus data; without this participant NeXus reaches
+    morphSQI of 0.015 in P3 and 0.028 in P4, comparable to Faros and SOMNOtouch.
+  source: Discussion, paragraph 1
+  quote: There is one participant for whom NeXus produces unusable data (c.f. Fig 5 ). If this
+    participant is excluded, NeXus reaches signal quality (morphSQI(P3) = 0.015, morphSQI(P4) =
+    0.028) comparable to Faros and SOMNOtouch.
+  expected:
+  - {quantity: NeXus morphSQI P3 without the participant, value: 0.015, tolerance: 0.0015}
+  - {quantity: NeXus morphSQI P4 without the participant, value: 0.028, tolerance: 0.0028}
+  depends_on:
+  - fig5-f1-insufficient-records
+  - table3-morphsqi-by-phase
+  criterion: The participant is the one whose NeXus F1 in P4 is below 0.90 (Results, paragraph
+    5, which cites Fig 5 as here). morphSQI per phase as in table3-morphsqi-by-phase, mean
+    over the other 12 participants, under the same readings. Reproduced when both values are
+    within tolerance.
+- id: morphsq-noise-stress-test
+  statement: On clean PhysioNet ECG records with realistic noise added (Noise Stress Test
+    database), average morphSQ rises as SNR falls, in direct relation to the noise-to-signal
+    ratio, and beat detection performance declines around morphSQ of 10%.
+  source: Materials and methods, A, paragraph after Eq 1; Evaluation methodology, paragraph 2;
+    S3 and S4 Figs
+  quote: The relation of average morphSQ with increasing SNR ratios was investigated using the
+    methodology as described in [ 48 ]. S4 Fig summarizes the results and shows the direct
+    relation to NSR.
+  data: elsewhere
+  where: PhysioNet, MIT-BIH Noise Stress Test Database (nstdb), as the paper names it
+  criterion: Not on the dataset. S3 and S4 Figs were not supplied and references [48] and [49]
+    are not in the text, so the SNR levels and records used are not known here. Reproduced
+    when, on the Noise Stress Test records, mean morphSQ (O1, O2) decreases monotonically with
+    increasing SNR across the database's noise levels.
