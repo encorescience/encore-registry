@@ -1,0 +1,332 @@
+schema_version: 3
+id: adams-2017-01
+datasets:
+- archive: physionet
+  id: tappy
+  version: 1.0.0
+  doi: 10.13026/c2k08d
+  relation: primary
+paper: doi:10.1371/journal.pone.0188226
+date: 2026-12-03
+entry: adams-2017
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/47007491818
+inputs:
+- what: Group B, the neuroQWERTY MIT-CSXPD dataset that the paper uses as its independent test set
+    (its ref 44), version 1.0.0 (the only published one), read from PhysioNet nqmitcsxpd. Its two
+    ground-truth tables (pID, gt, updrs108, afTap, sTap, nqScore, typingSpeed, file names) and its
+    116 typing files, each checked against the version's SHA256SUMS.txt. Its loader nqDataLoader.py
+    is the source of the hold-time range [0, 5) s used by the `clean` reading.
+  source: doi:10.13026/C2859Q
+outcomes:
+- claim: table3-all-participants
+  outcome: reproduced
+  notebook: reproduce_adams_2017.ipynb
+  output: claim:table3-all-participants
+  measured: [217, 162, 55, 64, 70, 24]
+  notes: The 217 users with both a user file and keystrokes hold 162 with PD and 55 without; of the
+    PD 64 have Impact Mild, 70 Medium, 24 Severe, and 4 an empty Impact. Counting the empty fields as
+    Mild gives Table 3's 68. Gender (116 male, 101 female), PD tremors (97) and sidedness (49, 60,
+    53) also match Table 3. The 227 user files give 169 PD and 58 without.
+  deviations:
+  - The complete cohort is read as the users with both a user file and keystrokes; 10 user files
+    have no keystrokes and 49 keystroke users no user file.
+- claim: table3-analysis-subset
+  outcome: reproduced
+  notebook: reproduce_adams_2017.ipynb
+  output: claim:table3-analysis-subset
+  measured: [53, 20, 33, 26, 27, 10, 7, 8, 5]
+  assumed: true
+  notes: With the empty Impact field of one PD participant (3MZWDTW7CC, female, no tremors, no
+    sidedness, no levodopa, 49,011 keystrokes) counted as Mild, every count equals Table 3 under O6
+    (a), all parsed rows, and O6 (b) read as the rows left after cleaning; O6 (b) read as letter
+    keys only gives 51 (20 PD, 31 controls, 24 male, 27 female), also within tolerance. Counting only
+    an explicit Mild gives 52 (19 PD, 33 controls, 26 female, sidedness none 4), outside the
+    tolerance of 0.5 on the sidedness-none count, so the outcome rests on the assumption. Question
+    for the paper's author, how a PD participant with an empty Impact field was classed; Table 3's
+    68 Mild among all 217 (64 explicit plus 4 empty) indicates that empty fields were counted as
+    Mild.
+  deviations:
+  - Assumption. A PD participant whose Impact field is empty is counted as Mild. The paper's filter
+    keeps PD participants "with 'Mild' severity" (Materials and methods, Data analysis), and Table 3's
+    count of 68 Mild participants among the 217 is reached only by counting the four empty fields
+    as Mild.
+- claim: table7-fig6-group-a
+  outcome: not_reproduced
+  notebook: reproduce_adams_2017.ipynb
+  output: claim:table7-fig6-group-a
+  measured: [70.0, 90.9, 83.0, 0.898]
+  notes: None of the 192 combinations of O1 (a to e), O2, O3, O4, O5 and the cleaning reading has all
+    four values within tolerance under any of the five seeds (claim seed 3726906736 and plus 1000 to
+    4000), nor under seeds 0 to 9 named by the claims file. The measured values are the best
+    combination by accuracy under the claim seed, O1 c (fitted on 65%, scored on all 53, training
+    participants included), O2 a, O3 a, O5 b, cleaned rows, sensitivity 70%, specificity 90.9%,
+    accuracy 83.0%, AUC 0.90. Over all combinations sensitivity is at most 75%; the best accuracy over
+    the five seeds is 81.3% to 84.9% and over seeds 0 to 9 81.1% to 88.7%. With pre-processing inside
+    the folds (O1 a) accuracy is at most 58.5% (AUC 0.53); with LDA fitted on all 53 before the folds
+    (O1 b) at most 81.1%. Under O1 to O5 a with cleaned rows, sensitivity 25%, specificity 66.7%,
+    accuracy 50.9%, AUC 0.44. O4 changes nothing, as no latency in the files exceeds 800 ms.
+  deviations:
+  - The 2017 scikit-learn defaults (O3 b) are set by hand on scikit-learn 1.9.1 (liblinear logistic
+    regression, 10 trees, gamma 'auto'), as 0.18 or 0.19 cannot be installed on Python 3.13.
+  - The paper does not describe data cleaning. Every combination is run on the rows as recorded and
+    on cleaned rows (hold times in [0, 5000) ms, the range of the nqmitcsxpd loader, and exact repeated
+    rows dropped); the outcome is the same under both.
+  - The 65:35 split of O1 c and d is not stratified (scikit-learn's default for train_test_split);
+    the paper says only that the data were separated randomly.
+  - SVC and NuSVC use probability=True, as the claims file says the method requires.
+  seed_sensitive: false
+- claim: fig7-group-a-probabilities
+  outcome: reproduced
+  notebook: reproduce_adams_2017.ipynb
+  output: claim:fig7-group-a-probabilities
+  measured: 91.67
+  seed_sensitive: true
+  notes: Under the claim seed of table7-fig6-group-a, 4 of 384 readings give p < 0.01 with F within
+    86.71 +/- 8.67, all grouped by predicted class, O1 a or e-a, O2 a, O3 b, rows as recorded (F =
+    91.67, denominator df 33.4, against the paper's 12.224). Over the five seeds the number of
+    matching readings is 4, 2, 4, 0 and 20, so the outcome depends on the seed. Grouping by predicted
+    class gives p < 0.01 in 286 of 384 readings, since the groups are cut from P_PD itself. Grouped by
+    true status F is at most 38.8 (O1 c), and under O1 a at most 0.73 (p = 0.40). The claim's
+    statement says the probabilities differ between predicted groups, which holds; that they
+    separate PD from non-PD participants does not hold in cross-validation.
+  deviations:
+  - Uses the outputs and seeds of the table7-fig6-group-a run, as the claim depends on it.
+- claim: latency-better-than-hold
+  outcome: not_reproduced
+  notebook: reproduce_adams_2017.ipynb
+  output: claim:latency-better-than-hold
+  notes: No reading reproduces table7-fig6-group-a, so the criterion asks for a higher Latency
+    accuracy under every reading. Under the claim seed it is higher in 30 of 96 readings, equal in 8
+    and lower in 58 (higher in 12 to 30 over the five seeds); median accuracy 64.6% for Hold and 59.3%
+    for Latency. It is higher in half or more of the readings only under O1 b (50%), e-b (62%) and c
+    (75%), where test participants enter the fitting.
+  deviations:
+  - Uses the outputs and seeds of the table7-fig6-group-a run.
+- claim: ensemble-better-than-single-models
+  outcome: not_reproduced
+  notebook: reproduce_adams_2017.ipynb
+  output: claim:ensemble-better-than-single-models
+  notes: The ensemble's accuracy is at least that of every single model and above their mean in 4 of
+    192 readings under the claim seed (4 to 32 over the five seeds), and above the mean of the single
+    models in 80. Averaged over readings the ensemble gives 62.3%, the mean single model 62.5%,
+    logistic regression and QDA alone 66.3%, the decision tree 56.3%. The single models do differ in
+    accuracy, which the statement also says; the paper's test for that difference is not named and
+    was not run.
+  deviations:
+  - The criterion names no rule for when no reading reproduces table7-fig6-group-a; the rule of the
+    sibling claims (under every reading) is applied, and the count of readings where it holds is
+    given.
+  - Uses the outputs and seeds of the table7-fig6-group-a run.
+- claim: lda-improves-accuracy
+  outcome: not_reproduced
+  notebook: reproduce_adams_2017.ipynb
+  output: claim:lda-improves-accuracy
+  notes: Accuracy with LDA is higher than without in 68 of 192 readings, equal in 6, lower in 118
+    (higher in 64 to 74 over the five seeds); mean accuracy 62.3% with LDA and 63.3% without, mean AUC
+    0.648 and 0.585. LDA raises accuracy only where it is fitted on all 53 before the folds (O1 b,
+    74.9% against 61.3%) and lowers it inside the folds (O1 a, 52.5% against 61.7%). Without LDA, QDA
+    failed in every fold in 436 of 480 group fits and in at least one fold in 476; the ensemble then
+    averages the other seven models.
+  deviations:
+  - Without LDA the mean probability is over the models that fitted; QDA fails on 9 or 18 features
+    with about 18 PD participants per training set.
+  - Uses the seeds and folds of the table7-fig6-group-a run, so that the comparison is paired.
+- claim: weight-1-2-optimal
+  outcome: not_reproduced
+  notebook: reproduce_adams_2017.ipynb
+  output: claim:weight-1-2-optimal
+  notes: Wt = 1.2 gives the highest accuracy, ties allowed, in 16 of 192 readings over 0.5 to 2.0 and
+    in 34 over 1.0 to 2.0 under the claim seed (16 to 50 and 34 to 76 over the five seeds). Averaged
+    over readings accuracy is highest at 0.8 (65.2%, against 62.3% at 1.2), and AUC falls from 0.658
+    at 0.5 to 0.639 at 2.0 (0.648 at 1.2).
+  deviations:
+  - No reading reproduces table7-fig6-group-a, and the criterion names only that reading; the rule
+    of the sibling claims (under every reading) is applied.
+  - Uses the outputs and seeds of the table7-fig6-group-a run.
+- claim: individual-features-unreliable
+  outcome: not_reproduced
+  notebook: reproduce_adams_2017.ipynb
+  output: claim:individual-features-unreliable
+  assumed: true
+  notes: Under O1 a with O3 a, O4 a, O5 a and cleaned rows, the full ensemble reaches 43.4% accuracy
+    (AUC 0.33) under the claim seed, below the 62.3% of calling everyone non-PD, and all 27 single
+    features reach it under both readings. The best single feature is the kurtosis of right-hand hold
+    times, 73.6% through the eight models (AUC 0.71); through logistic regression no feature exceeds
+    62.3%. Over the five seeds the ensemble gives 43.4% to 54.7%, the best single feature 73.6% to
+    75.5%, and 14 to 27 features reach the ensemble through the eight models (27 through logistic
+    regression). No single feature detects PD reliably, as the statement says, but the full ensemble
+    does not either.
+  deviations:
+  - Assumption. The criterion fixes O1 a when no reading reproduces table7-fig6-group-a but not O3 to
+    O5 or the cleaning; O3 a, O4 a, O5 a and cleaned rows are used, the defaults the claims file
+    names for under-400-words-sufficient, with cleaned rows because the raw hold times include
+    values near minus one day.
+- claim: group-b-subset
+  outcome: not_reproduced
+  notebook: reproduce_adams_2017.ipynb
+  output: claim:group-b-subset
+  measured: [61, 21, 40]
+  notes: nqmitcsxpd 1.0.0 holds 85 subjects (MIT-CS1PD 18 PD and 13 controls, two recordings each;
+    MIT-CS2PD 24 PD and 30 controls, one recording). It holds no medication records. With UPDRS-III
+    below 20 and at least 500 keystrokes, every reading of O6 and O7 gives 61 subjects, 21 PD and 40
+    controls (measured, no levodopa filter). Excluding the PD subjects of MIT-CS1PD, whose readme
+    calls MIT-CS2PD the de-novo set, gives 54, 14 PD and 40 controls. The de-novo set alone holds 14
+    PD subjects with UPDRS-III below 20, all with at least 667 kept keys, so no levodopa filter
+    that keeps untreated subjects reaches 12 +/- 1.2. The controls (40) are within 38 +/- 3.8.
+    Question for the paper's author, how levodopa status was known for Group B and which 12 PD
+    subjects were kept.
+  deviations:
+  - The levodopa filter cannot be read from the dataset, which has no medication records; it is run
+    as not applied and as the PD subjects of MIT-CS1PD excluded.
+- claim: table8-fig8-group-b
+  outcome: not_reproduced
+  notebook: reproduce_adams_2017.ipynb
+  output: claim:table8-fig8-group-b
+  measured: [21.4, 95.0, 75.9, 0.525]
+  notes: None of the 256 combinations (O2, O3, O4, O5, O7, O9, cleaning, two levodopa readings) is
+    within tolerance under any of the five seeds. Accuracy ranges from 37.7% to 75.9% and AUC from
+    0.357 to 0.688 (at most 77.8% and 0.693 over the five seeds). The measured values are the best
+    combination by accuracy (O2 b, O3 b, O5 b, rows as recorded, O7 b, O9 b, MIT-CS1PD PD excluded,
+    3 of 14 PD and 38 of 40 controls). Under O2 to O9 a with cleaned rows and no levodopa filter, 7 of
+    21 PD and 27 of 40 controls are correct, sensitivity 33.3%, specificity 67.5%, accuracy 55.7%,
+    AUC 0.54. The test set differs from the paper's (group-b-subset); since no reading reaches an AUC
+    above 0.69, a different choice of the 12 PD subjects is unlikely to bring it to 0.97.
+  deviations:
+  - The Group B subset is not the paper's (61 or 54 subjects, 21 or 14 PD, against 50 and 12).
+  - Group B keys are mapped by the touch-typing split of the letter keys (O8); other keys, including
+    the Spanish ntilde, are dropped.
+- claim: fig9-group-b-probabilities
+  outcome: reproduced
+  notebook: reproduce_adams_2017.ipynb
+  output: claim:fig9-group-b-probabilities
+  measured: 56.48
+  seed_sensitive: false
+  notes: Grouped by predicted class (reading b), 14 of 256 readings give p < 0.01 with F within 57.80
+    +/- 5.78 under the claim seed of table8-fig8-group-b, and 14 to 17 under each of the five seeds;
+    all of them on rows as recorded. The measured F is the first listed (O2 b, O3 a, O4 a, O5 a, O7
+    a, O9 a, MIT-CS1PD PD excluded, denominator df 43.5, against the paper's 18.465). Grouped by true
+    status (reading a, as the Fig 9 legend labels the groups), no reading reaches p < 0.01; F is at
+    most 5.76 (smallest p 0.022), and 0.28 (p = 0.60) under the default readings. The match rests on
+    grouping by the predicted class, which is cut from the same probabilities; the PD and non-PD
+    subjects' probabilities do not differ.
+  deviations:
+  - Uses the outputs and seeds of the table8-fig8-group-b run, on a Group B subset that differs from
+    the paper's.
+- claim: table9-better-than-clinicians
+  outcome: not_reproduced
+  notebook: reproduce_adams_2017.ipynb
+  output: claim:table9-better-than-clinicians
+  notes: Under the default readings (O1 to O9 a, cleaned rows) Group A gives sensitivity 25% and
+    specificity 66.7%, Group B 33.3% and 67.5%, below the non-specialists' 74% and 79%. Over all
+    readings 10 of 192 pass in Group A and none of 256 in Group B, so the comparison fails in Group B
+    under every reading.
+  deviations:
+  - No reading reproduces table7-fig6-group-a or table8-fig8-group-b, whose readings the criterion
+    names; the default readings are used and every reading is counted.
+- claim: under-400-words-sufficient
+  outcome: not_reproduced
+  notebook: reproduce_adams_2017.ipynb
+  output: claim:under-400-words-sufficient
+  assumed: true
+  notes: From each participant's first 2000 keystroke rows the ensemble gives sensitivity 35%,
+    specificity 78.8%, accuracy 62.3% (AUC 0.68) under the claim seed; from the first 500, 40%, 75.8%
+    and 62.3% (AUC 0.60). Over the five seeds accuracy is 58.5% to 64.2% (N = 2000) and 54.7% to 62.3%
+    (N = 500). None reaches 90%. With all keystrokes the same settings give 50.9%.
+  deviations:
+  - Assumption. The first N keystroke rows are taken from the cleaned rows in file order (all keys,
+    space included); the criterion names O1 to O5 a, and the cleaning is chosen as for
+    individual-features-unreliable.
+- claim: abstract-two-groups-combined
+  outcome: not_reproduced
+  notebook: reproduce_adams_2017.ipynb
+  output: claim:abstract-two-groups-combined
+  measured: [29.2, 67.1, 0.489]
+  notes: The two groups hold 114 subjects with 41 PD here (53 and 61), against the paper's 103 and
+    32. Under the default readings the mean of the two groups (reading a, measured) gives sensitivity
+    29.2%, specificity 67.1%, AUC 0.49, and pooling (reading b) 29.3%, 67.1% and 0.49. Averaging the
+    best value of each measure over all readings of each group gives sensitivity 76.8% and AUC 0.79,
+    below tolerance, and specificity 95.5%, within it.
+  deviations:
+  - No reading reproduces table7-fig6-group-a or table8-fig8-group-b; the default readings are used,
+    with the best values over all readings as a bound.
+findings:
+- kind: other
+  about: data
+  severity: major
+  statement: 1.9% of the keystroke rows (178,486 of 9,316,024, in 93 users) repeat an earlier row of
+    the same user in every field, the timestamp included to the millisecond. In user 0EA27ICBLF 80%
+    of rows are repeats, and among the 53 participants of the analysis subset one user (VCFUOTMSKT)
+    has 3,233 repeats in 6,864 rows. Nothing marks them; they look like keystrokes logged or uploaded
+    twice, and they inflate keystroke counts and weight the per-user statistics.
+  notebook: reproduce_adams_2017.ipynb
+  output: finding-repeated-rows
+- kind: other
+  about: data
+  severity: major
+  statement: The timing columns do not agree with each other as the project page defines them. Where
+    the previous row is the previous key named in Direction and less than 790 ms earlier, latency
+    differs from the timestamp step by 30 ms or more in half the rows (5th to 95th percentile -165 to
+    +86 ms). Flight time, defined as the time from the previous key's release to this key's press,
+    exceeds latency in 16% of rows. Direction names a previous hand other than the previous row's in
+    13% of rows, as keys outside the captured area are not recorded. No latency exceeds 800 ms
+    although the timestamps show longer pauses, so the software evidently drops or bounds them, which
+    is not documented. Hold times include 14,139 zeros, 6 negative values (5 near minus one day) and
+    643 values over 5 s. Which column is right could not be established.
+  notebook: reproduce_adams_2017.ipynb
+  output: finding-timing-columns
+- kind: data_missing
+  severity: minor
+  statement: 10 user files have no keystroke files, and 49 users with keystroke files (301,835
+    keystrokes, 12 of them with at least 2000) have no user file, so their disease status is unknown.
+    The 217 users with both are the paper's Group A.
+  notebook: reproduce_adams_2017.ipynb
+  output: finding-unlinked-users
+- kind: metadata_insufficient
+  severity: minor
+  statement: Four PD users have an empty Impact field, and three users without PD have Impact Mild.
+    Whether an empty field means Mild is not documented; Table 3's count of 68 Mild participants is
+    reached only by counting the empty fields as Mild, and one of them enters the paper's analysis
+    subset of 53. UPDRS is "Don't know" for 211 of the 217 users.
+  notebook: reproduce_adams_2017.ipynb
+  output: finding-blank-impact
+- kind: metadata_error
+  severity: minor
+  statement: The project page calls the keystroke files comma separated; they are tab separated. It
+    lists Hand as L or R and Direction as LL, LR, RL, RR and S for a space key; the files also hold
+    Hand S and Direction SS. 834 of 9,316,858 lines do not parse, most of them two rows written into
+    one line.
+- kind: other
+  about: data
+  severity: minor
+  statement: The keystroke dates run from 7 June 2016 to 5 March 2017; the paper gives the collection
+    period as July 2016 to March 2017.
+- kind: methods_unavailable
+  statement: Question for the paper's author. How was the Group A performance of Table 7 computed
+    (on the 35% test set, on all 53 after a 65:35 split, or out of fold in 10-fold cross-validation),
+    and were imputation, scaling and LDA fitted before the data were split? What is the exact form of
+    Eq 2, and which scikit-learn version was used? Under every reading run here the best Group A
+    accuracy is 83% (AUC 0.90), reached only when test participants enter the fitting, and
+    cross-validation with pre-processing inside the folds gives about chance.
+- kind: methods_unavailable
+  statement: Question for the paper's author. Were the keystroke rows cleaned before the features
+    were computed (hold times of zero, negative or several seconds; rows repeated in every field)?
+    The files hold such rows, and the hold-time skewness and kurtosis depend on them.
+- kind: methods_unavailable
+  statement: Question for the paper's author. Was a PD participant with an empty Impact field counted
+    as Mild? This attempt assumed so, which gives Table 3's 53 participants exactly; without it the
+    subset has 52.
+- kind: methods_unavailable
+  statement: Question for the paper's author. How was levodopa status known for the Group B
+    (nqmitcsxpd) subjects, whose public files hold no medication records, and which 50 subjects were
+    kept? With UPDRS-III below 20 and at least 500 keystrokes the dataset gives 21 PD and 40 controls,
+    and its de-novo set alone 14 PD, against the paper's 12 and 38.
