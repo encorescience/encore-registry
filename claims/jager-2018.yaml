@@ -159,7 +159,9 @@ claims:
     unit: s
   criterion: Counts are exact, as they count records and annotations. The week tolerances are the
     standard deviations the paper gives; the means of the record weeks are expected to match the
-    printed values closely, and a mismatch is reported with its size. Lengths carry 10%.
+    printed values closely, and a mismatch is reported with its size. Lengths carry 10%, which is
+    tighter than the printed standard deviations (36 to 48 s); those describe the spread of single
+    intervals, not the uncertainty of a mean over fixed annotations.
 - id: labor-split-counts
   statement: With a boundary of three weeks between recording and delivery, the intervals of each
     type split into 35 preterm nonlabor, 12 preterm labor, 41 term nonlabor and 12 term labor.
@@ -365,7 +367,9 @@ claims:
 - id: table1-ratio-toco-s2
   statement: The ratio of the median PA in B1 of term nonlabor to preterm nonlabor intervals is
     highest in TOCO and next in S2, for both interval types (8.2 and 2.533 for contraction, 5.6 and
-    4.0 for dummy intervals).
+    4.0 for dummy intervals); the same order holds for the ratio of the term nonlabor median to the
+    larger of the two preterm medians (4.920 and 1.583 for contraction, 5.250 and 3.310 for dummy
+    intervals).
   source: Results, Characterization of preterm and term, contraction and dummy intervals,
     paragraph 4; Table 1; Discussion, A new biophysical marker, paragraph 1
   quote: They were 8.2 (TOCO signal) and 2.533 (signal S2) for contraction intervals, and were 5.6
@@ -386,10 +390,24 @@ claims:
   - quantity: ratio term nonlabor to preterm nonlabor, S2, dummy intervals
     value: 4.0
     tolerance: 0.4
-  criterion: Ratios of the group medians of table1-contraction-pa-b1 and table1-dummy-pa-b1.
-    Reproduced when, for both interval types, the TOCO ratio is the largest of the four signals and
-    the S2 ratio the second, and the four values are within tolerance; partially reproduced when
-    the order holds and the values do not.
+  - quantity: ratio term nonlabor to max of preterm groups, TOCO, contraction intervals
+    value: 4.920
+    tolerance: 0.492
+  - quantity: ratio term nonlabor to max of preterm groups, S2, contraction intervals
+    value: 1.583
+    tolerance: 0.1583
+  - quantity: ratio term nonlabor to max of preterm groups, TOCO, dummy intervals
+    value: 5.250
+    tolerance: 0.525
+  - quantity: ratio term nonlabor to max of preterm groups, S2, dummy intervals
+    value: 3.310
+    tolerance: 0.331
+  criterion: Ratios of the group medians of table1-contraction-pa-b1 and table1-dummy-pa-b1, the
+    second set dividing the term nonlabor median by the larger of the preterm nonlabor and preterm
+    labor medians (Table 1, rows "Max (47 preterm intervals)" and "Ratio"). Reproduced when, for
+    both interval types and both ratios, the TOCO ratio is the largest of the four signals and the
+    S2 ratio the second, and the eight values are within tolerance; partially reproduced when the
+    order holds and the values do not.
 - id: fig13-dummy-above-contraction
   statement: In the EHG signals the median PA in B1 is higher for dummy than for contraction
     intervals in all four groups, while for TOCO it is comparable between the two interval types.
@@ -403,8 +421,9 @@ claims:
   - table1-dummy-pa-b1
   criterion: From the group medians of the two Table 1 claims. Reproduced when the dummy median is
     above the contraction median in all 12 group and EHG signal pairs. For TOCO, "comparable" is
-    read from Table 1, where the dummy to contraction ratio of medians lies between 0.68 and 1.46;
-    the TOCO part holds when every ratio lies within 0.6 to 1.6 (that range widened by about 10%).
+    read from Table 1, where the dummy to contraction ratio of medians lies between 0.64 (preterm
+    labor, 0.016 against 0.025) and 1.46 (term labor); the TOCO part holds when every ratio lies
+    within 0.58 to 1.61 (that range widened by 10% of each bound).
     Partially reproduced when 10 or 11 EHG pairs hold.
 - id: fig13-s1-strongest-dummy
   statement: The influence of the maternal heart (PA in B1) is strongest in signal S1 for dummy
@@ -452,9 +471,12 @@ claims:
   - tpehgt-composition
   criterion: PA in B1 (M4) of all preterm against all term intervals, per interval type and signal
     (S2, S3, TOCO, the signals of Table 2), two-sample t-test with pooled variance (M7) on the
-    SMOTE-balanced sets (M6, O5). Reproduced when, in all six cases, the term mean is higher and p
-    is below 0.01; partially reproduced when four or five hold. The test on the unbalanced 47
-    against 53 intervals is a variant, and the medians per signal are reported.
+    SMOTE-balanced sets (M6, O5). The paper names no significance level (Table 2 only marks p at or
+    below 1e-3 in bold, and prints 0.002 for S3 contraction), so the level 0.01 used here is a
+    choice of this file, set to admit the largest printed p. Reproduced when, in all six cases, the
+    term mean is higher and p is below 0.01; partially reproduced when four or five hold. The six
+    p-values are reported against the printed ones. The test on the unbalanced 47 against 53
+    intervals is a variant, and the medians per signal are reported.
 - id: fig13-term-labor-drop
   statement: The activity in B1 does not change much from preterm nonlabor to preterm labor, is
     highest for term nonlabor, and drops in S2, S3 and TOCO for term labor.
@@ -516,10 +538,11 @@ claims:
     value: 0.399
     tolerance: 0.0399
   criterion: Separability measured by the Bhattacharyya criterion (M7, O8) on the SMOTE-balanced
-    53 against 53 intervals (M6), whose values for PA in B1 are printed in Table 2. Reproduced when
-    the dummy value exceeds the contraction value for S2, S3 and TOCO, the six values lying within
-    tolerance being reported apart (they depend on O8 and the SMOTE draw, reported over several
-    seeds). S1 is not in Table 2 and is reported as well.
+    53 against 53 intervals (M6), whose values for PA in B1 are printed in Table 2 for S2, S3 and
+    TOCO. The statement covers each signal of Fig 15, S1 included. Reproduced when the dummy value
+    exceeds the contraction value for S1, S2, S3 and TOCO; partially reproduced when it does for
+    S2, S3 and TOCO (the signals of Table 2) and not for S1. The six values lying within tolerance
+    are reported apart (they depend on O8 and the SMOTE draw, reported over several seeds).
 - id: fig16-se-b1-toco
   statement: Sample entropy in B1 of the TOCO signal is highest for non-pregnant dummy intervals,
     and for pregnant women it is low and lower than the sample entropy in B1 of S1, S2 and S3.
@@ -556,8 +579,8 @@ claims:
 - id: table3-pa-b1-classification
   statement: QDA on PA in B1 alone separates preterm from term intervals; for nonlabor intervals
     with S2 and TOCO, dummy intervals give the highest accuracy (Se 90%, Sp 63%, CA 76.83%, AUC
-    82.70%), above contraction intervals, and over all intervals contraction intervals give CA
-    74.53%.
+    82.70%), above contraction intervals, and over all preterm and term intervals with S2 and TOCO
+    contraction intervals give the higher accuracy (CA 74.53%, against 70.75% for dummy intervals).
   source: Results, Feature selection and classification of contraction and dummy intervals of the
     TPEHGT DS, paragraph 1; Table 3
   quote: For preterm and term nonlabor groups, if using both signals, dummy intervals showed higher
@@ -635,9 +658,11 @@ claims:
     nonlabor intervals balanced by SMOTE to 41 against 41 term nonlabor; all-interval task, 47
     balanced to 53 against 53 (M6, O5). QDA, 10-fold cross-validation, 30 repetitions, mean over
     repetitions (M8), O6 and O7 run. Reproduced when the CA and AUC values are within tolerance
-    and, for nonlabor intervals with S2 and TOCO, the dummy CA exceeds the contraction CA;
-    partially reproduced when the values hold and the ordering does not. The other Se, Sp and AUC
-    entries of Table 3 are reported.
+    and, with S2 and TOCO, the dummy CA exceeds the contraction CA for nonlabor intervals and the
+    contraction CA exceeds the dummy CA for all intervals; partially reproduced when the values
+    hold and one ordering does not. The other Se, Sp and AUC entries of Table 3 are reported (for
+    all intervals the dummy AUC, 79.98%, is above the contraction AUC, so the ordering is judged on
+    CA, the measure the paper's sentence gives).
 - id: table4-s2-se-b2-most-selected
   statement: Across the four preterm/term and labor/nonlabor tasks with two signal variants, the
     most frequently and highest selected feature is the sample entropy of S2 in B2 (three times
@@ -759,7 +784,8 @@ claims:
     partially reproduced when the values hold and the ordering does not.
 - id: table6-nonpregnant-one-toco-feature
   statement: To separate non-pregnant dummy intervals from pregnant intervals, few features are
-    selected, all sample entropies; with S2 and TOCO a single feature, the TOCO sample entropy in
+    selected, with sample entropies among them in every task; with S2 and TOCO a single feature,
+    the TOCO sample entropy in
     B2 or B3, is selected in every task; with S2 and S3 more features are needed against preterm
     (6 contraction, 3 dummy) than against term (5, 2).
   source: Results, Feature selection and classification of contraction and dummy intervals of the
@@ -876,13 +902,21 @@ claims:
   data: elsewhere
   where: PhysioNet tpehgdb, doi:10.13026/C2FW2V
   expected:
+  - quantity: CA, early records, 5-fold
+    value: 100
+    tolerance: 1
+    unit: '%'
+  - quantity: AUC, early records, 5-fold
+    value: 100
+    tolerance: 1
+    unit: '%'
   - quantity: CA, early records, 10-fold
     value: 100
-    tolerance: 10
+    tolerance: 1
     unit: '%'
   - quantity: AUC, early records, 10-fold
     value: 100
-    tolerance: 10
+    tolerance: 1
     unit: '%'
   - quantity: CA, all records, 5-fold
     value: 95.75
@@ -903,7 +937,10 @@ claims:
   criterion: Early records with S2 and S3 and all 22 features; all records with S1, S2 and S3 and
     the 32 features of Table 9 (all but S3 PA in B2), as O9 (a); the selection rerun as O9 (b).
     ADASYN balancing before cross-validation as the paper reports it (M6, O5); QDA, 5- and 10-fold
-    cross-validation, 30 repetitions (M8, O6, O7). Values with the protocol's 10% tolerance.
+    cross-validation, 30 repetitions (M8, O6, O7). Values for all records carry the protocol's 10%
+    tolerance. For the early records, printed as 100%, a 10% tolerance would admit 90%, which the
+    paper's claim of perfect classification does not, so the tolerance is one point, as in
+    table7-nonpregnant-classification.
     Because the balanced sets hold synthetic preterm records, results with ADASYN applied inside
     the training folds only are shown as a variant.
 - id: tpehgdb-outperforms
@@ -924,3 +961,44 @@ claims:
     records, CA 97% for Smrdel et al. and 96.5% for Ahmed et al.). Reproduced when the 10-fold
     CA and AUC for all records from tpehgdb-table10-classification exceed 96.25% and 99%, and the
     early-record CA exceeds 97%. Other methods are not rerun.
+checks:
+- date: '2026-12-03'
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - fig13-dummy-above-contraction, criterion. The lowest TOCO dummy to contraction ratio in Table 1
+    is 0.64 (preterm labor, 0.016 against 0.025), not 0.68; the range is now 0.64 to 1.46, widened
+    by 10% of each bound to 0.58 to 1.61.
+  - table6-nonpregnant-one-toco-feature, statement. It said all selected features are sample
+    entropies; Table 6 shows MF features among them (S2 MF in B2 and S3 MF in B0, non-pregnant
+    against term contraction, S2 and S3). The paper says sample entropies were selected in all
+    cases, and the statement now says that.
+  - table1-ratio-toco-s2, statement, expected and criterion. The paper's sentence (Results,
+    paragraph 4) gives the same TOCO then S2 order for the ratio of term nonlabor to the larger
+    preterm median, printed in Table 1 (4.920, 1.583, 5.250, 3.310); added.
+  - table3-pa-b1-classification, statement and criterion. The paper says contraction intervals give
+    the higher accuracy over all intervals; the claim stated only 74.53% and did not test the
+    ordering. Now stated against dummy 70.75% (S2 and TOCO) and tested on CA, with the note that
+    the dummy AUC is the higher one.
+  - fig15-dummy-more-separable, criterion. The statement says "for each signal" of Fig 15, which
+    includes S1, but the criterion only reported S1; S1 is now required for reproduced, and S2, S3
+    and TOCO alone give partially reproduced.
+  - term-above-preterm-pa-b1, criterion. The level p below 0.01 is not the paper's; it now says so
+    and why it was chosen (to admit the printed 0.002). The checker reports the p-values 0.001 as
+    not found; the text prints them as "≤ 1 −3" (10^-3 flattened), confirmed by reading Table 2,
+    and the schema allows only "<" for the bound.
+  - tpehgdb-table10-classification, expected and criterion. Added the 5-fold early-record CA and
+    AUC (100%) that the statement cites, and set the tolerance of the four 100% values to one point
+    with its reason, as in table7-nonpregnant-classification, since 10% would admit 90%.
+  - tpehgt-composition, criterion. Gave the reason for the 10% tolerance on mean interval lengths in
+    place of the printed standard deviations.
+  - Open, not settled. Several criteria fix a measure the paper does not give (fig5-6 band-power
+    ratio, harmonics-b2-b3 matching within 0.1 Hz, fig15-nonpregnant-like-preterm closeness of
+    medians, the counting thresholds of table4 and tpehgdb-se-most-selected). Each says it is fixed
+    here; none can be taken from the paper, which shows these findings in figures only or gives no
+    threshold.
+  - Open, not settled. fig13-term-labor-drop is judged on TOCO only because Table 1 does not show
+    the drop for S2 contraction or S3; the Fig 13 box plots, which the paper cites, cannot be read
+    from the text, so whether the paper's S2 and S3 statement rests on something other than the
+    medians stays open.
