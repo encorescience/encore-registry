@@ -12,7 +12,7 @@ SARA sensors.
 | Subject average speeds 1.3 to 9.5 cm/s | Reproduced (envelope detection only) |
 | Median speeds per quadrant pair | Partially reproduced (all six match under one other bootstrap seed) |
 | No difference in speed within an orientation | Reproduced |
-| Q1-Q4 and Q3-Q4 differ from both crossed pairs | Reproduced (left-right reading b) |
+| Q1-Q4 and Q3-Q4 differ from both crossed pairs | Reproduced (mostly left-right reading b, no bootstrap filter) |
 | Most active segments in Q3-Q4 | Reproduced (rests on the array's assumed orientation) |
 | Most segments with delay in Q3-Q4 | Reproduced (mostly with the envelope detection) |
 | Q3-Q4 has more segments with delay than every pair but Q1-Q4 | Reproduced (one combination; rests on the assumed orientation) |
