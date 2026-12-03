@@ -525,19 +525,22 @@ def assemblies(counts: np.ndarray, rng_seed: int):
     counts (cells x bins), components with eigenvalues above the Marchenko-Pastur bound, fast ICA in their subspace;
     members are cells whose weight exceeds the assembly's mean weight by 2 SD. Returns a list of member index arrays."""
     from sklearn.decomposition import FastICA
+    from threadpoolctl import threadpool_limits
     keep = counts.std(1) > 0
     z = stats.zscore(counts[keep], axis=1)
     n, t = z.shape
-    c = np.corrcoef(z)
-    ev, evec = np.linalg.eigh(c)
-    lmax = (1 + np.sqrt(n / t)) ** 2
-    k = int((ev > lmax).sum())
-    if k == 0:
-        return []
-    proj = evec[:, ev > lmax]
-    ica = FastICA(n_components=k, random_state=rng_seed % (2 ** 32 - 1), max_iter=1000, whiten="unit-variance")
-    ica.fit((proj.T @ z).T)
-    w = proj @ ica.mixing_  # weights in cell space
+    # one BLAS thread: the members near the 2 SD bound change with the thread count's rounding, so with the machine
+    with threadpool_limits(1):
+        c = np.corrcoef(z)
+        ev, evec = np.linalg.eigh(c)
+        lmax = (1 + np.sqrt(n / t)) ** 2
+        k = int((ev > lmax).sum())
+        if k == 0:
+            return []
+        proj = evec[:, ev > lmax]
+        ica = FastICA(n_components=k, random_state=rng_seed % (2 ** 32 - 1), max_iter=1000, whiten="unit-variance")
+        ica.fit((proj.T @ z).T)
+        w = proj @ ica.mixing_  # weights in cell space
     idx = np.where(keep)[0]
     out = []
     for j in range(k):

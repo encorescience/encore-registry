@@ -146,8 +146,9 @@ outcomes:
     a difference (chi2 = 18.7, p < 0.0001), and both fractions are below tolerance. Every variant over the 24 sessions finds
     a difference too: coherence on the unsmoothed map 49.0% and 37.8% (p = 0.0006), responsiveness reading (b) 52.0% and 41.6%
     (p = 0.0038), the lab''s light_driven flag 53.3% and 45.1% (p = 0.021), the buzcode rule 64.0% and 47.5% (p < 0.0001).
-    The cohort finds none (54.6% and 50.0%, p = 0.28), so the difference comes from the fCamk5 sessions, where 25.7% of non-responsive
-    and 51.9% of responsive cells are place cells; whether the criterion should use the cohort sessions is asked of a reader
+    The cohort taken together finds none (54.6% and 50.0%, p = 0.28). Per mouse, responsive cells are place cells more often
+    than non-responsive cells in fCamk3 (52.7% against 43.6%) and fCamk5 (51.9% against 25.7%), and less often in fCamk1 (57.1%
+    against 60.5%); the fCamk5 sessions, with the largest gap, add the difference over the 24 sessions. Whether the criterion should use the cohort sessions is asked of a reader
     (questions). The coherence reading moves the place-cell fraction little (49.4% and 45.3% of pyramidal cells, against the
     paper''s 73%). In round 1, with coherence on the unsmoothed map, the outcome was the same.'
   deviations:
@@ -205,8 +206,10 @@ outcomes:
     median coherence of the light maps of non-place cells is 0.123, and a synthetic 10 Hz field passes the bound 14% of the
     time at 0.2 s per bin. On the smoothed map nearly every map passes, a flat synthetic map too, so there the bound does
     not decide the outcome. Light maps in 5 cm bins, as the supplement groups the pulses, give 31.8% (smoothed) and 3.5% (unsmoothed);
-    the bins are asked of a reader, and how coherence was computed of the authors. Changed from not reproduced in round 1
-    because coherence is now taken on the smoothed map.'
+    the bins are asked of a reader, and how coherence was computed of the authors. The outcome therefore holds only with coherence
+    on the smoothed map and the claims header''s 2.2 cm light bins, and is not a robust result. Neither coherence reading recovers
+    the paper''s share of place cells (49.4% and 45.3% of pyramidal cells against 73%), so the non-place group is larger than
+    the paper''s. Changed from not reproduced in round 1 because coherence is now taken on the smoothed map.'
   assumed: true
   deviations:
   - 'Spatial coherence is taken on the smoothed rate map, for control and light maps alike. Assumed: the supplement''s Place
@@ -226,7 +229,8 @@ outcomes:
     The outcome rests on the coherence reading of fig3c: on the unsmoothed map only 9 directions of non-place cells have a
     light field (r = 0.628, p = 0.070), which would make it partially reproduced, the verifier''s round-1 outcome. The unmasked
     group is now the directions of non-place cells, as the criterion says (in round 1 it pooled the directions of place cells,
-    16 directions, p = 1.1e-3).'
+    16 directions, p = 1.1e-3). The unmasked group is that of fig3c, so the outcome also rests on the claims header''s 2.2
+    cm light bins.'
   deviations:
   - Coherence on the smoothed map, as in fig3c (assumed). The unmasked group is the directions of high light-responsive non-place
     cells with a light field, which meet both the criterion's "of non-place cells" and its "per direction as in reading (b)
@@ -318,13 +322,17 @@ outcomes:
   outcome: not_reproduced
   notebook: reproduce_valero_2022.ipynb
   output: claim:fig4ef-assemblies
-  notes: 'Of 235 assemblies of the BaselinePre epoch in 24 sessions, 51 are place-only and 177 mixed. Place-only member pairs
-    overlap more than pairs sharing no assembly (median 0.273 against 0.061, rank-sum p = 4.0e-5), but mixed member pairs
-    do too (0.195, p = 9.0e-22), so part 1 fails. The two-way ANOVA gives p = 0.81 for assembly type and 0.82 for the interaction,
-    and light maps lower the mean overlap of both types (by 0.030 and 0.018), so part 2 fails. Mixed assemblies with at least
-    one place cell, the counts without the 10 ms kernel, coherence on the unsmoothed map, the cohort and the four other seeds
-    (type p 0.35 to 0.996, interaction p 0.71 to 0.91) give the same. The supplement''s 10 ms Gaussian kernel is now applied
-    (round 1 left it out: 230 assemblies, type p 0.035, interaction p 0.87); the outcome is unchanged.'
+  notes: 'Of 235 assemblies of the BaselinePre epoch in 24 sessions, 47 are place-only, 177 mixed and 11 have a single member.
+    Place-only member pairs overlap more than pairs sharing no assembly (median 0.309 against 0.061, rank-sum p = 1.4e-8),
+    but mixed member pairs do too (0.182, p = 3.3e-21), so part 1 fails. The two-way ANOVA gives p = 0.045 for assembly type,
+    with place-only pairs overlapping more, and p = 0.87 for the interaction, and light maps lower the mean overlap of both
+    types (by 0.026 and 0.017), so part 2 fails. Mixed assemblies with at least one place cell (type p = 0.027), the counts
+    without the 10 ms kernel (0.52), coherence on the unsmoothed map (0.0098), the cohort (0.018) and the four other seeds
+    (type p 0.065 to 0.954) give the same; in each mixed member pairs exceed chance (p < 1e-15), the interaction p is 0.75
+    to 0.98 and light lowers the overlap of both types. Which cells pass the 2 SD bound changed with the BLAS thread count,
+    so the detection now runs on one thread; the copy the second verifier read, run with four threads, had 52 place-only
+    and 178 mixed assemblies, type p 0.74 and interaction p 0.79, and the same outcome. The supplement''s 10 ms Gaussian kernel
+    is applied (round 1 left it out: 230 assemblies, type p 0.035, interaction p 0.87); the outcome is unchanged.'
   deviations:
   - A pair of cells in several assemblies counts once in each.
 - claim: fig4gh-replay
@@ -585,4 +593,153 @@ verifications:
     outcome: blocked
     reason: 'Confirmed from the archive API: all 94 assets are extracellular ecephys/behavior NWB files and video, with no
       icephys.'
+    response: No change.
+- date: '2026-12-03'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: 'Round 2: the full executed notebook after the round-1 revision (conclusion cells and summary included), the
+    helper module, the claims file and the attempt record, with the paper and its supplement under paper/. Cell numbers below
+    are those of the round-2 notebook, which the round-2 revision kept. No finding in the record is rated critical; the verifier
+    found the major rating of the fCamk1 sess16 shank finding right and the four minor findings shown by their cells.'
+  results:
+  - claim: cohort-counts
+    agrees: true
+    outcome: partially_reproduced
+    response: No change.
+  - claim: fig1c-pulse-protocol
+    agrees: true
+    outcome: partially_reproduced
+    reason: In round 1 I gave reproduced. The criterion as written counts every uLED with at least 1000 pulses, and 3 of 219
+      fall outside the range (cell 9). Partial is the faithful reading, and the question has been put to a reader. The Summary
+      (cell 81) says "167,707 spurious sub-millisecond pulse entries"; of these, 166,033 are under 1 ms (cell 76).
+    response: No change of outcome. The Summary now says 167,707 entries in a 3.3 minute sub-epoch, 166,033 of them shorter
+      than 1 ms, as the finding does.
+  - claim: fig1e-responsive-fraction
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced (reading b).
+    response: No change.
+  - claim: fig1i-swr-decrease
+    agrees: true
+    outcome: reproduced
+    response: No change.
+  - claim: figs10-swr-gain-vs-baseline-rate
+    agrees: true
+    outcome: partially_reproduced
+    reason: The separate-epoch baseline gives rho = -0.345, still outside tolerance (cell 47).
+    response: No change.
+  - claim: fig2b-theta-trough-gain
+    agrees: true
+    outcome: not_reproduced
+    response: No change.
+  - claim: figs11-place-cell-fraction
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 19 and the record say "the difference comes from the fCamk5 sessions", but fCamk3 alone shows 43.6% against
+      52.7% (cell 18); the cohort, taken together, shows no difference. On the session set (round-1 point 4, put to a reader),
+      in the cohort figs11 finds no difference (p = 0.28), which would make it partially reproduced.
+    response: Cell 19 and the notes now give the per-mouse fractions (fCamk3 52.7% against 43.6%, fCamk5 51.9% against 25.7%,
+      fCamk1 57.1% against 60.5%) and say that the cohort taken together finds no difference. The session set stays with the
+      reader's question; the outcome is unchanged.
+  - claim: fig2e-infield-gain
+    agrees: true
+    outcome: reproduced
+    response: No change.
+  - claim: figs12-gain-rate-correlations
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 25 says "only reading (i) against the waking rate is positive (p = 0.055)". Reading (i) against the first-epoch
+      rate is also positive, rho = 0.015 (cell 24).'
+    response: Cell 25 now says reading (i) is positive against both the first-epoch rate (rho = 0.015, p = 0.73) and the waking
+      rate (rho = 0.085, p = 0.055). The record's notes did not carry the sentence. No change of outcome.
+  - claim: fig3a-place-cells-more-excitable
+    agrees: true
+    outcome: reproduced
+    reason: It rests mostly on fCamk5. In the cohort, p = 0.045, and 0.070 with coherence on the unsmoothed map (cell 27).
+    response: No change; the notes already say this.
+  - claim: fig3c-unmasked-fields
+    agrees: true
+    outcome: reproduced
+    reason: 'The assumption that coherence is taken on the smoothed map can be argued from the supplement''s text ("Place fields
+      were defined from these rate maps"). However, the notebook''s own synthetic test shows that on the smoothed map the bound
+      passes a flat map with no field 99 to 100% of the time (cell 16), and 98.9% of the light maps of non-place cells (cell
+      30), so under this reading the coherence bound decides nothing, and fields come from peak and width alone. fig3c also
+      rests on the claims header''s 2.2 cm light-map bins, while the supplement says "pulses were grouped in 5 cm bins"; with
+      5 cm bins fig3c gives 31.8% (smoothed map) and 3.5% (unsmoothed map), both outside 69.3 plus or minus 6.9 (cell 30).
+      The deviation mentions the bins, but the assumption it marks covers coherence only. I accept the outcome only as conditional
+      on the coherence assumption and the claims header''s 2.2 cm bins; it is not a robust result. Neither coherence reading
+      recovers the paper''s place cells (49.4% and 45.3% against 73%, cell 16), so the non-place set is much larger than the
+      paper''s. The README says "on the unsmoothed map almost no light map passes"; 2.5% of non-place light maps pass, but
+      20% of place-cell light maps do (cell 30). The claims file header, lines 2 to 6, still says the supplement could not
+      be obtained, which contradicts the amendment on line 20.'
+    response: The outcome is kept, as the verifier agrees with it. The notes, cell 31, the summary and the README now say that
+      it holds only with coherence on the smoothed map and the claims header's 2.2 cm light bins, that with 5 cm bins neither
+      reading reproduces it, and that neither reading recovers the paper's share of place cells. The README's "on the unsmoothed
+      map almost no light map passes", which the verifier quoted (2.5% of non-place light maps pass, but 20% of place-cell
+      light maps do, cell 30), now gives both shares. The claims header's lines 2 to 6, which still say the supplement could
+      not be obtained, contradict its amendment; this is asked of a reader, as the attempt does not edit the claims file. The 2.2 cm bins come from
+      the claims header, not from an assumption of the attempt, so they are tested as written; the 5 cm bins stay with the
+      reader's question, whose reason now gives the verifier's round-2 point. No more defensible reading of coherence is available
+      (the unsmoothed map passes almost no light map, the smoothed map nearly all), so the assumption is kept and remains asked
+      of the authors.
+  - claim: fig3e-ghost-fields
+    agrees: true
+    outcome: reproduced
+    reason: Marked assumed, resting on coherence taken on the smoothed map, under which the coherence bound decides nothing
+      (see fig3c). I accept it only as conditional on the coherence assumption and the claims header's 2.2 cm bins; it is not
+      a robust result.
+    response: The outcome is kept. The notes and cell 36 now say that it also rests on the 2.2 cm light bins, through the unmasked
+      group of fig3c.
+  - claim: fig3f-light-stability
+    agrees: true
+    outcome: not_reproduced
+    response: No change.
+  - claim: fig3g-spatial-information
+    agrees: true
+    outcome: reproduced
+    response: No change.
+  - claim: fig4c-swr-cofiring-place-pairs
+    agrees: true
+    outcome: partially_reproduced
+    response: No change.
+  - claim: fig4d-light-unmasked-cofiring
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced, but only just, p = 0.0498 (cell 56). Control maps correlate more strongly than light maps (rho 0.054
+      against 0.033); put to a reader.
+    response: No change; the notes already say this and the question is with a reader.
+  - claim: figs9-excitatory-vs-inhibitory-swr
+    agrees: true
+    outcome: reproduced
+    response: No change.
+  - claim: fig3h-position-decoding
+    agrees: true
+    outcome: not_reproduced
+    reason: The other tie rule gives the same, so marking it unassumed is right.
+    response: No change.
+  - claim: fig4ef-assemblies
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 68 and the matching record notes do not match the outputs of cells 66 and 67: "51 are place-only and 177
+      mixed" against 52 PC and 178 mixed; "median 0.273 against 0.061" against med_PC 0.266; "(0.195, p = 9.0e-22)" against
+      0.196, p = 7.5e-23; "p = 0.81 for assembly type and 0.82 for the interaction" against 0.743 and 0.792; "by 0.030 and
+      0.018" against -0.032 and -0.018; seeds "type p 0.35 to 0.996, interaction p 0.71 to 0.91" against type 0.25 to 0.925,
+      interaction 0.80 to 0.99. The outcome itself is unaffected.'
+    response: The mismatch came from the assembly detection, whose members near the 2 SD bound changed with the BLAS thread
+      count, so that runs on different machines gave different assemblies under the same seed (shown on three sessions' counts
+      with one and four threads). The detection now runs on one thread, which gives the same assemblies under any thread count,
+      and cell 68 and the notes were rewritten from the new outputs (47 place-only and 177 mixed assemblies, mixed pairs above
+      chance p = 3.3e-21, type p = 0.045, interaction p = 0.87, light lowering both types). Part 1 and part 2 still fail under
+      every variant and seed, so the outcome is unchanged.
+  - claim: fig4gh-replay
+    agrees: true
+    outcome: partially_reproduced
+    response: No change.
+  - claim: fig1j-light-intensity
+    agrees: true
+    outcome: blocked
+    response: No change.
+  - claim: fig1km-intracellular
+    agrees: true
+    outcome: blocked
     response: No change.

@@ -39,8 +39,9 @@ The claims file was amended on 2026-12-03, after a reader answered this attempt'
 place fields follow the supplement's rule (peak at least 3 Hz, 8.75 to 75 cm, spatial coherence above 0.7), the
 later light analyses use the "high light-responsive" cells, and the criteria of the theta, interneuron, decoding,
 assembly and replay claims follow the supplement. The supplement does not say how spatial coherence is computed;
-it is taken on the smoothed rate map, an assumption on which the light-field claims rest (on the unsmoothed map almost
-no light map passes), and every place-field claim is also shown with the other reading. The attempt record, with the reasons and the differences from the
+it is taken on the smoothed rate map, an assumption on which the light-field claims rest (on the unsmoothed map 2.5% of the
+light maps of high light-responsive non-place cells pass, and 20% of those of place cells), and on the claims header's
+2.2 cm light-map bins (with the supplement's 5 cm bins fig3c is not reproduced under either reading), and every place-field claim is also shown with the other reading. The attempt record, with the reasons and the differences from the
 paper's method, is [`attempts/valero-2022-02.yaml`](../../attempts/valero-2022-02.yaml).
 
 Checks made on the data: cell and session counts against the dandiset's description, units and ranges of position
