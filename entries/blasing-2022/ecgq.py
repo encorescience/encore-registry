@@ -468,7 +468,10 @@ def has_filtered(chan):
 DETECTORS = {"eplimited": dict(method="eplimited", refine=False),
              "eplimited_refined": dict(method="eplimited", refine=True),
              "hamilton": dict(method="hamilton")}
-SCALE_VARIANTS = {"eplimited_amp200": 200.0, "eplimited_mv200": "mV"}
+# A third variant gives the 256 Hz signal to OSEA without resampling, as the R package, whose rate
+# is fixed at 200 Hz in qrsdet.h, would run on it if called directly (its time constants then
+# stretch by 256/200).
+SCALE_VARIANTS = {"eplimited_amp200": 200.0, "eplimited_mv200": "mV", "eplimited_native": "native"}
 
 
 def participant(subject, files=None):
@@ -505,8 +508,11 @@ def participant(subject, files=None):
             if which == "bp":
                 per_mv = {"uV": 1000.0, "mV": 1.0}[units[CHANNELS[chan]]]
                 for meth, sc in SCALE_VARIANTS.items():
-                    d = detect(x, FS, refine=False, scale=200.0 / per_mv if sc == "mV" else sc,
-                               fixed=sc == "mV")
+                    if sc == "native":
+                        d = eplimited(x, FS, native=True)
+                    else:
+                        d = detect(x, FS, refine=False, scale=200.0 / per_mv if sc == "mV" else sc,
+                                   fixed=sc == "mV")
                     dm, rm = match(d, beats, tol)
                     det[(chan, which, meth)] = (d, dm, rm)
             if which != "raw":
@@ -757,7 +763,7 @@ def _osea(x):
     return out[:nout]
 
 
-def eplimited(x, fs, scale=1000.0, fixed=False):
+def eplimited(x, fs, scale=1000.0, fixed=False, native=False):
     """Beat detection with OSEA as the R package eplimited runs it (claims file O5, reading a).
 
     OSEA is written for 200 Hz and integer microvolts, so the signal is resampled to 200 Hz
@@ -765,12 +771,13 @@ def eplimited(x, fs, scale=1000.0, fixed=False):
     value is 1000 units, about 1 mV (assumptions: the paper does not say how it fed signals at
     other rates and in other units to the detector). ``scale`` sets that target (variant 200);
     with ``fixed`` the signal is instead multiplied by ``scale`` (units per input unit).
-    Positions are mapped back to the input rate.
+    Positions are mapped back to the input rate. With ``native`` the samples are given to OSEA
+    as they are, without resampling, as if they were at 200 Hz (variant).
     """
     from fractions import Fraction
     x = np.nan_to_num(np.asarray(x, float))
     fr = Fraction(200, int(round(fs))).limit_denominator(1000)
-    y = signal.resample_poly(x, fr.numerator, fr.denominator) if fs != 200 else x
+    y = signal.resample_poly(x, fr.numerator, fr.denominator) if fs != 200 and not native else x
     bp = np.abs(bandpass(y, 200.0))
     nsec = bp.size // 200
     amp = np.median(bp[:nsec * 200].reshape(nsec, 200).max(1)) if nsec else 1.0
@@ -779,6 +786,8 @@ def eplimited(x, fs, scale=1000.0, fixed=False):
     else:
         yi = np.round(y / (amp if amp > 0 else 1.0) * scale).astype(np.int64)
     det = _osea(yi)
+    if native:
+        return np.unique(np.clip(det, 0, x.size - 1))
     return np.unique(np.clip(np.round(det * fs / 200.0).astype(int), 0, x.size - 1))
 
 
