@@ -9,15 +9,24 @@ are in TCPCHA_Subjects.csv.
 
 Where the parameters come from:
 
-- Heel strikes (claims file, D1, a standard choice). The footswitch channels hold a few coded
+- Heel strikes (claims file, D1, a standard choice; Methods, Assessment of gait: "the initial and
+  final foot contact times for each stride were determined"). The footswitch channels hold a few coded
   values, which no file describes, and the coding differs between records (-24573 and 32767;
   -25483, 25487 and 32767; -19661, 19661 and 32767; -16385 and 32767). Their order within each
-  stance shows what they code: a negative value above -32767 when the heel touches, a positive
-  value when the toe is loaded (with or without the heel), and -32767 in swing. A heel strike is
-  the first sample of a heel value after a toe value, so that each stance gives one strike, and
-  brief returns to the heel value within a stance are not counted. Stride interval is the time
-  between successive left heel strikes (Methods, Assessment of gait: "the time between
-  subsequent heel-strikes from each participant's left foot").
+  stride shows what they code: a negative value above -32767 when the heel alone touches, a
+  positive value when the toe alone is loaded, and -32767 both in swing and, in most records,
+  while heel and toe are both down. Swing is therefore a -32767 run of at least 0.2 s that
+  follows a toe value (toe-off), and a heel strike is the first sample of the next contact
+  value after it, heel or toe, so that each stride gives one strike. The 0.2 s is a choice made
+  on the data (an assumption): it lies between the -32767 runs within a stance (up to about
+  0.15 s, and toe dropouts near 0.05 s) and swing (about 0.45 s). Runs are not debounced;
+  `debounce` merges runs shorter than a threshold into the run before them, and the notebook
+  shows 20, 30 and 50 ms and a shortest swing of 0.1 and 0.3 s. The first
+  version of this attempt took the first heel value after any toe value; that rule counted
+  returns to the heel within a stance as strikes (verifier, round 1), and the notebook compares
+  the two. Stride interval is the time between successive left heel strikes (Methods,
+  Assessment of gait: "the time between subsequent heel-strikes from each participant's left
+  foot").
 - Five strides removed at each end (Methods, Assessment of gait: "5 strides at the beginning and
   end of a file were eliminated"); done before the filter, as the claims file reads it (D2).
 - Discontinuity filter (Methods, Assessment of gait, paragraph 2): intervals more than 3 SD from
@@ -33,8 +42,9 @@ Where the parameters come from:
   absolute deviations as printed. Open, D4: `boxes="all"` takes every integer from 16 to 58,
   `boxes="log"` ten sizes evenly spaced in log n, rounded to integers (ten is a standard choice).
 - Gait speed (Methods, Detrended fluctuation analysis, last paragraph): the table's distance
-  walked over its walking time. Where the table gives no time, 600 s (the 10-minute walk) is
-  assumed.
+  walked over its walking time. Where the table gives no time, speed is missing (an assumption:
+  without those visits the cross-sectional result equals the paper's, 1.100 and 1.103 m/s,
+  p = 0.929); `visit_table(fill_time=True)` takes 600 s, the 10-minute walk, as a variant.
 """
 
 from __future__ import annotations
@@ -53,7 +63,9 @@ BASE = f"https://physionet.org/files/{SLUG}/{VERSION}/"
 SHA256SUMS_SHA = "179a4ef6905d98b2789b6ba1f0629967394767dd55fcb5b0c3d9452e014736e2"
 FS = 1500
 
-NONE = -32767       # the footswitch value during swing
+NONE = -32767       # the footswitch value during swing (and, in most records, flat foot)
+DEBOUNCE = 0.0      # s, runs shorter than this are merged into the run before them (none)
+MIN_SWING = 0.2     # s, shortest -32767 run taken as swing
 
 TRIM = 5            # strides removed at each end
 WINDOW = 29         # moving median window
@@ -65,15 +77,18 @@ BOX_MIN, BOX_MAX = 16, 58
 _session = requests.Session()
 
 
-def fetch(path: str) -> bytes:
-    """Read one file whole and check its SHA-256 against the version's SHA256SUMS.txt."""
-    b = _session.get(BASE + path, timeout=600).content
-    if path != "SHA256SUMS.txt":
-        want = checksums()[path]
-        got = hashlib.sha256(b).hexdigest()
-        if got != want:
-            raise ValueError(f"{path}: SHA-256 {got} differs from {want}")
-    return b
+def fetch(path: str, tries: int = 3) -> bytes:
+    """Read one file whole and check its SHA-256 against the version's SHA256SUMS.txt; a failed
+    or corrupted transfer is tried again, up to `tries` times, and then raises."""
+    for i in range(tries):
+        r = _session.get(BASE + path, timeout=600)
+        b = r.content
+        if path == "SHA256SUMS.txt" and r.ok:
+            return b
+        if r.ok and hashlib.sha256(b).hexdigest() == checksums()[path]:
+            return b
+    r.raise_for_status()
+    raise ValueError(f"{path}: SHA-256 {hashlib.sha256(b).hexdigest()} differs from {checksums()[path]}")
 
 
 _SUMS: dict | None = None
@@ -152,17 +167,31 @@ def runs(foot: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     return starts, foot[starts]
 
 
-def heel_strikes(foot: np.ndarray, fs: float = FS) -> np.ndarray:
-    """Heel strike times (s): first sample of a heel value after a toe value.
+def debounce(starts: np.ndarray, levels: np.ndarray, nsamp: int, min_s: float = DEBOUNCE,
+             fs: float = FS) -> tuple[np.ndarray, np.ndarray]:
+    """Drop runs shorter than `min_s` and merge the neighbours that then have the same value."""
+    dur = np.diff(np.r_[starts, nsamp])
+    keep = dur >= min_s * fs
+    s, lv = starts[keep], levels[keep]
+    m = np.r_[True, lv[1:] != lv[:-1]]
+    return s[m], lv[m]
 
-    The records use several codings (see the module docstring and the notebook's data check). In
-    all of them a stance starts with a negative value above -32767 (heel) and ends with a positive
-    value (toe, or heel and toe), and -32767 is swing; so a heel value is any value in
-    (-32767, 0) and a toe value any value above 0."""
-    return strikes_from_runs(*runs(foot), fs)
+
+def heel_strikes(starts: np.ndarray, levels: np.ndarray, nsamp: int, min_s: float = DEBOUNCE,
+                 min_swing: float = MIN_SWING, fs: float = FS) -> np.ndarray:
+    """Heel strike times (s): after debouncing, the first sample of the contact run (any value
+    other than -32767) that follows a toe value and then a -32767 run of at least `min_swing`
+    (toe-off, swing)."""
+    s, lv = debounce(starts, levels, nsamp, min_s, fs) if min_s else (starts, levels)
+    dur = np.diff(np.r_[s, nsamp])
+    i = np.flatnonzero((lv[2:] != NONE) & (lv[1:-1] == NONE) & (lv[:-2] > 0)
+                       & (dur[1:-1] >= min_swing * fs)) + 2
+    return s[i] / fs
 
 
-def strikes_from_runs(starts: np.ndarray, levels: np.ndarray, fs: float = FS) -> np.ndarray:
+def strikes_heel_after_toe(starts: np.ndarray, levels: np.ndarray, fs: float = FS) -> np.ndarray:
+    """The first version's rule, kept for comparison: the first heel value after any toe value,
+    with no swing required in between."""
     strikes, armed = [], False
     for s, lv in zip(starts, levels):
         if lv > 0:
@@ -234,14 +263,16 @@ READINGS = [(sd, integ, bx) for sd in ("global", "window") for integ in ("signed
 
 
 def walk_strikes(records: list[str], threads: int = 4) -> dict:
-    """Read the records and keep, per record, the left and right heel strikes, the record length
-    and the count of samples at each footswitch value."""
+    """Read the records and keep, per record, the runs of the left footswitch (first sample and
+    value), the left heel strikes, the record length, the time of the last change of each
+    footswitch and the count of samples at each footswitch value of both feet."""
     def one(r):
         f = read_feet(r)
         out = dict(nsamp=f["nsamp"], fs=f["fs"], sha256=f["sha256"])
+        out["left_runs"] = runs(f["left"])
+        out["left"] = heel_strikes(*out["left_runs"], f["nsamp"], fs=f["fs"])
         for side in ("left", "right"):
-            st, lv = runs(f[side])
-            out[side] = strikes_from_runs(st, lv, f["fs"])
+            out[side + "_last_change"] = runs(f[side])[0][-1] / f["fs"]
             v, c = np.unique(f[side], return_counts=True)
             out[side + "_values"] = dict(zip(v.tolist(), c.tolist()))
         return r, out
@@ -251,9 +282,10 @@ def walk_strikes(records: list[str], threads: int = 4) -> dict:
 
 # ---------------------------------------------------------------- models (Methods, Statistical analysis)
 
-def visit_table(subjects: pd.DataFrame, walks: pd.DataFrame) -> pd.DataFrame:
+def visit_table(subjects: pd.DataFrame, walks: pd.DataFrame, fill_time: bool = False) -> pd.DataFrame:
     """Subject table rows joined with the walk measures (subject and visit); adds the arm, the
-    baseline age, gait speed and the executive function score parts."""
+    baseline age, gait speed and the executive function score parts. A missing walking time
+    leaves speed missing, or is taken as 600 s with `fill_time`."""
     d = subjects.merge(walks, on=["subject", "visit"], how="left")
     d["arm"] = d["group"].map({"Master": "expert", "Control": "usual care", "Tai-Chi": "tai chi"})
     d["expert"] = (d["arm"] == "expert").astype(int)
@@ -263,7 +295,7 @@ def visit_table(subjects: pd.DataFrame, walks: pd.DataFrame) -> pd.DataFrame:
     base_age = d[d.visit == "V1"].set_index("subject")["age"]
     d["age0"] = d["subject"].map(base_age)
     d["agecat"] = pd.cut(d["age0"], [49, 59, 69, 79], labels=["50-59", "60-69", "70-79"]).astype(str)
-    d["time_s"] = d["time"].fillna(600.0)
+    d["time_s"] = d["time"].fillna(600.0) if fill_time else d["time"]
     d["speed"] = d["distance"] / d["time_s"]
     d["vidx"] = d["visit"].str[1].astype(int) - 1
     return d
