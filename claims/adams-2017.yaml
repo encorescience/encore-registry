@@ -59,13 +59,17 @@
 #   probabilities, pre-processing fitted inside each training fold; (b) as (a) with imputation,
 #   scaling and LDA fitted once on all 53 before the folds, the order in which the Pre-processing
 #   section describes them; (c) one random 65:35 split, the model fitted on the 65% and
-#   probabilities computed for all 53; (d) as (c) with metrics on the 35% test set only.
+#   probabilities computed for all 53; (d) as (c) with metrics on the 35% test set only; (e) as
+#   (a) or (b) with sensitivity, specificity, accuracy and AUC computed in each fold and averaged
+#   over the ten folds, as "results from the ten k-folds were then averaged to produce a single
+#   estimation" (Data reliability and cross-validation, paragraph 1) allows.
 # - O2, Eq 2 (could change the outcome). Readings: (a) P_PD = (H + 1.2 L) / 2.2, a weighted mean,
 #   where H and L are the mean probabilities of the Hold and Latency groups; (b) P_PD = (H + 1.2 L)
 #   / 2.
-# - O3, scikit-learn defaults. The version is not given; the paper dates from 2017. Readings: (a)
-#   current defaults; (b) version 0.19 defaults (for example logistic regression with liblinear,
-#   random forest with 10 trees).
+# - O3, scikit-learn defaults. The version is not given; the data were collected to March 2017
+#   and the paper appeared in November 2017. Readings: (a) current defaults; (b) the defaults of
+#   the 2017 releases, 0.18 or 0.19 (for example logistic regression with liblinear, random
+#   forest with 10 trees, SVC with gamma 'auto').
 # - O4, latencies above 800 ms, which Table 1 calls a pause in typing. Readings: (a) dropped
 #   before the latency features; (b) kept.
 # - O5, the mean differences (Hold left minus right, LR minus RL, LL minus RR). Readings: (a)
@@ -73,16 +77,21 @@
 # - O6, the keystroke count for inclusion (2000 for Group A, 500 for Group B). Readings: (a) all
 #   recorded keystrokes; (b) keystrokes left after the exclusions (for Group B, after removing
 #   numeric, navigation and punctuation keys, which Table 6 says leaves counts at the lower end).
-# - O7, Group B visits. The early-PD cohort of nqmitcsxpd typed at two visits. Readings: (a) the
-#   first visit; (b) both visits pooled per subject.
+# - O7, Group B recordings. The paper does not say how a subject with more than one typing
+#   recording in nqmitcsxpd is treated. Readings: (a) the first recording; (b) all recordings
+#   pooled per subject.
 # - O8, Group B key mapping. Fig 3 is not in the text, which fixes five columns per hand without
-#   numeric keys, and E, D and C as left column 3. Reading: the standard touch-typing split (left
-#   Q to T, A to G, Z to B; right Y to P, H to the semicolon, N to the slash), space separate.
+#   numeric keys, and E, D and C as left column 3; Table 6 says numeric, navigation and
+#   punctuation keys were removed from Group B. Reading: the standard touch-typing split of the
+#   letter keys (left Q to T, A to G, Z to B; right Y to P, H to L, N and M), space separate,
+#   punctuation keys dropped.
 # - O9, Group B scaling and LDA. Readings: (a) imputation, scaling and LDA fitted on Group A and
 #   applied to Group B; (b) scaling fitted on each group separately, LDA fitted on Group A.
 # - Standard choices that cannot change the outcome in principle: skewness and kurtosis as
 #   Math.NET computes them (bias-corrected sample skewness and excess kurtosis); random seeds
-#   (seed 0, with the spread over seeds 0 to 9 shown as a variant); fold order without shuffling.
+#   (seed 0, with the spread over seeds 0 to 9 shown as a variant). Folds and the 65:35 split are
+#   drawn at random (shuffled, with the seeds above), as "randomly separating the data" (Pre-processing,
+#   paragraph 2) says.
 schema_version: 2
 paper: doi:10.1371/journal.pone.0188226
 claims:
@@ -104,6 +113,12 @@ claims:
   - quantity: PD participants of Mild severity
     value: 68
     tolerance: 6.8
+  - quantity: PD participants of Medium severity
+    value: 70
+    tolerance: 7
+  - quantity: PD participants of Severe severity
+    value: 24
+    tolerance: 2.4
 - id: table3-analysis-subset
   statement: Keeping participants with at least 2000 keystrokes, PD participants of Mild severity
     only, and none taking levodopa leaves an analysis subset of 53, 20 with PD and 33 controls (26
@@ -123,9 +138,21 @@ claims:
   - quantity: male participants in the subset
     value: 26
     tolerance: 2.6
+  - quantity: female participants in the subset
+    value: 27
+    tolerance: 2.7
   - quantity: PD participants with tremors in the subset
     value: 10
     tolerance: 1
+  - quantity: PD participants with left sidedness in the subset
+    value: 7
+    tolerance: 0.7
+  - quantity: PD participants with right sidedness in the subset
+    value: 8
+    tolerance: 0.8
+  - quantity: PD participants with no sidedness in the subset
+    value: 5
+    tolerance: 0.5
   criterion: The three filters of Data analysis are applied, with the keystroke count read as in
     O6 (a) and (b). The eligibility age of 50 to 80 on the website is not among the analysis
     filters and is not applied. Reproduced when, under one reading, the counts are all within
@@ -158,7 +185,7 @@ claims:
   criterion: The features, pre-processing, eight classifiers and combination as fixed in the
     opening comment, from Materials and methods and Tables 4 and 5. Sensitivity, specificity and
     accuracy as Table 7 defines them, with P_PD at or above 0.5 as PD; AUC of P_PD against true
-    status. The paper leaves open the evaluation scheme (O1 a to d), Eq 2 (O2 a, b), the
+    status. The paper leaves open the evaluation scheme (O1 a to e), Eq 2 (O2 a, b), the
     scikit-learn defaults (O3 a, b), pauses (O4 a, b) and the mean differences (O5 a, b); every
     combination is run. Reproduced when, under one combination, all four values are within
     tolerance.
@@ -202,7 +229,7 @@ claims:
   statement: Single classifiers differed in their accuracy, and accuracy increased as they were
     combined into the meta-classifier, so that the ensemble of all eight models was optimal.
   source: Materials and methods, Classification, paragraph 1; Data reliability and
-    cross-validation, paragraph 3
+    cross-validation, the paragraph after the list
   quote: even though there was a significant difference between models in their classification
     accuracy of individual participants, the accuracy increased as the models were combined with
     others into a meta-classifier ... optimum results were achieved by including all 8 ML models
@@ -216,7 +243,8 @@ claims:
 - id: lda-improves-accuracy
   statement: Including LDA as a pre-processing step significantly improved classification
     accuracy.
-  source: Materials and methods, Data reliability and cross-validation, paragraph 3
+  source: Materials and methods, Data reliability and cross-validation, the paragraph after the
+    list
   quote: There was a significant improvement in accuracy by including LDA as a pre-processing step
   depends_on:
   - table7-fig6-group-a
@@ -227,7 +255,8 @@ claims:
     test for "significant"; the difference in accuracy is reported.
 - id: weight-1-2-optimal
   statement: A weight of 1.2 on the Latency group gave the optimum result among the weights tried.
-  source: Materials and methods, Data reliability and cross-validation, paragraph 3
+  source: Materials and methods, Data reliability and cross-validation, the paragraph after the
+    list
   quote: The outcome of the testing was that optimum results were achieved by including all 8 ML
     models ... and using a weighting value of 1.2 for 'Latency'
   depends_on:
@@ -361,3 +390,51 @@ claims:
     under the reading of O1 to O5 that reproduces table7-fig6-group-a (or O1 a, O2 a, O3 a, O4 a,
     O5 a when none does). Reproduced when, under one reading of N, sensitivity, specificity and
     accuracy are within the tolerances of table7-fig6-group-a; the values are reported for both.
+- id: abstract-two-groups-combined
+  statement: Over the two participant groups together (103 subjects, 32 with mild PD), the approach
+    discriminated early-PD subjects from controls with 96% sensitivity, 97% specificity and an AUC
+    of 0.98.
+  source: Abstract; Conclusion, paragraph 1
+  quote: When applied to two separate participant groups, this approach was able to successfully
+    discriminate between early-PD subjects and controls with 96% sensitivity, 97% specificity and an
+    AUC of 0.98
+  data: with_inputs
+  depends_on:
+  - table7-fig6-group-a
+  - table8-fig8-group-b
+  expected:
+  - quantity: sensitivity over both groups
+    value: 96
+    tolerance: 9.6
+    unit: percent
+  - quantity: specificity over both groups
+    value: 97
+    tolerance: 9.7
+    unit: percent
+  - quantity: AUC over both groups
+    value: 0.98
+    tolerance: 0.098
+  criterion: The 103 subjects and 32 with PD are the two analysis subsets (53 and 50; 20 and 12,
+    Tables 7 and 8). The paper does not say how the two groups' results are combined. Readings are
+    (a) the mean of the Group A and Group B values (Tables 7 and 8 give 96, 97.5 and 0.985); (b)
+    counts pooled over the 103 subjects (31 of 32 and 69 of 71 in Tables 7 and 8), with the AUC
+    of the pooled P_PD. The values come from the readings that reproduce table7-fig6-group-a and
+    table8-fig8-group-b. Reproduced when, under one reading, all three are within tolerance.
+checks:
+- date: 2026-12-03
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - Header O1, table7-fig6-group-a. Added reading (e), metrics computed per fold and averaged over the ten folds, which "results from the ten k-folds were then averaged to produce a single estimation" (Data reliability and cross-validation, paragraph 1) allows; the criterion now names O1 a to e.
+  - Header O3. Reading (b) named only version 0.19, released after the data collection ended (March 2017); it now names the 2017 releases 0.18 or 0.19.
+  - Header O7. The reading asserted from outside the paper that the early-PD cohort of nqmitcsxpd typed at two visits; the paper says nothing of visits. Restated as the open treatment of a subject with more than one recording.
+  - Header O8. The mapping put the semicolon and slash among the right-hand keys, while Table 6 says punctuation keys were removed from Group B. The mapping now covers letter keys only, punctuation dropped.
+  - Header, standard choices. Folds were fixed as formed without shuffling, called unable to change the outcome; fold assignment can change it, and Pre-processing paragraph 2 says the data were separated randomly. Folds and split are now drawn at random with the stated seeds.
+  - table3-all-participants. The statement gives Medium 70 and Severe 24 but expected lacked them; added (Table 3, 10%).
+  - table3-analysis-subset. The statement gives 27 female and sidedness 7, 8 and 5 but expected lacked them; added (Table 3, 10%).
+  - ensemble-better-than-single-models, lda-improves-accuracy, weight-1-2-optimal. Source cited Data reliability and cross-validation paragraph 3, which is ambiguous with the bulleted list; now the paragraph after the list.
+  - abstract-two-groups-combined. Added. The abstract's headline result (96% sensitivity, 97% specificity, AUC 0.98 over both groups) had no claim; how the groups are combined is not said, so mean and pooled readings are named.
+  - Open. Eq 1 and Eq 2 were lost in extraction and no PDF was available; the exact form of the weighted mean (O2) could not be read.
+  - Open. Fig 3 (keyboard area captured) is an image not in the text; the Group B key mapping (O8) rests on a standard touch-typing split.
+  - Open. The readings of the unspecified analyses (weights tried, preliminary single-feature analysis, the 400-word figure) are this file's operational choices; each criterion says so.
