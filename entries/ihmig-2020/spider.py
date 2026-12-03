@@ -179,7 +179,8 @@ def windows(rec, win):
     Rest: the 'BIOFEEDBACK-REST' trigger, the only rest phase in the files [assumed: see the
     notebook; the paper takes 'low' from the biofeedback-session rest a week earlier, which is
     not in the dataset]. Last 3 min [paper, HR and EDA approaches] are [end-180, end); the whole
-    5 min are [start, start+300).
+    5 min are [start, start+300). The first 3 min, [start, start+180) ("rest3first"), are for a
+    variant only (verifier, round 1).
     """
     rows = []
     trig = rec["triggers"]
@@ -195,6 +196,9 @@ def windows(rec, win):
             for k in range(180 // win):
                 a = t["end_s"] - 180 + k * win
                 rows.append(("REST", "rest3", k, a, a + win))
+            for k in range(180 // win):
+                a = t["start_s"] + k * win
+                rows.append(("REST", "rest3first", k, a, a + win))
     out = []
     for seg, kind, k, a, b in rows:
         row = [rec["subject"], seg, kind, k, a, b]
@@ -231,12 +235,17 @@ def _norm_diffs(x, mode, base):
     return np.mean(np.abs(np.diff(xh))), np.mean(np.abs(xh[2:] - xh[:-2]))
 
 
-def rate_series(peaks, i0, i1, mode):
+def rate_series(peaks, i0, i1, mode, fs=FS, max_iv=None):
     """Beat (or breath) rate in the window [claims, HR series]: (a) "beats", 60 over each interval
     whose closing beat lies in the window; (b) "resampled", that series linearly interpolated to
-    100 Hz over the window's samples. Also returns the intervals (s) closing in the window."""
-    nn = np.diff(peaks) / FS
+    100 Hz over the window's samples. Also returns the intervals (s) closing in the window.
+    Intervals are sample counts over `fs` (100 Hz [paper]); `max_iv` drops longer intervals
+    (used only by the cleaned-beats variant, `clean_beats`)."""
+    nn = np.diff(peaks) / fs
     tclose = peaks[1:]
+    if max_iv is not None:
+        keep = nn <= max_iv
+        nn, tclose = nn[keep], tclose[keep]
     sel = (tclose >= i0) & (tclose < i1)
     ivals = nn[sel]
     if mode == "beats":
@@ -245,6 +254,28 @@ def rate_series(peaks, i0, i1, mode):
         return np.array([]), ivals
     grid = np.arange(i0, i1)
     return np.interp(grid, tclose, 60.0 / nn), ivals
+
+
+def clean_beats(rec, lo=40, hi=180):
+    """A variant record for the beat-cleaning check (verifier, round 1): R peaks less than 60/hi s
+    after the last kept peak are dropped, intervals over 60/lo s are left out, and intervals are
+    converted with the ECG file's own rate (samples over the span of its timestamps) in place of
+    100 Hz. [assumed, a check only: the paper describes no beat cleaning]"""
+    out = dict(rec)
+    keep, last = [], -np.inf
+    for p in rec["rpeaks"]:
+        if p - last >= FS * 60 / hi:
+            keep.append(p)
+            last = p
+    out["rpeaks"] = np.asarray(keep, dtype=np.int64)
+    sec = rec["sec_ECG"]
+    out["ecg_fs"] = len(sec) / (sec[-1] - sec[0] + 1)
+    out["ecg_max_iv"] = 60 / lo
+    return out
+
+
+def _hr(rec, i0, i1, mode):
+    return rate_series(rec["rpeaks"], i0, i1, mode, rec.get("ecg_fs", FS), rec.get("ecg_max_iv"))
 
 
 def or_events(phasic, threshold=0.03):
@@ -300,7 +331,7 @@ def window_features(rec, win_table, hr_mode="beats", nfd_mode="z", nn_mode="succ
     Normalization baselines are the whole rest phase [paper, Eqs 1 and 2: "the signal during the
     resting phase"].
     """
-    hr_rest, _ = rate_series(rec["rpeaks"], *rest_bounds(rec, "ECG"), hr_mode)
+    hr_rest, _ = _hr(rec, *rest_bounds(rec, "ECG"), hr_mode)
     br_rest, _ = rate_series(rec[rsp + "_peaks"], *rest_bounds(rec, "BR"), hr_mode)
     mu_hr, mu_br = np.mean(hr_rest), np.mean(br_rest)
     eda = rec["eda"].astype(float)
@@ -311,7 +342,7 @@ def window_features(rec, win_table, hr_mode="beats", nfd_mode="z", nn_mode="succ
     out = []
     for _, w in win_table.iterrows():
         f = {}
-        hr, nn = rate_series(rec["rpeaks"], int(w.i0_ECG), int(w.i1_ECG), hr_mode)
+        hr, nn = _hr(rec, int(w.i0_ECG), int(w.i1_ECG), hr_mode)
         f["HRNmean"] = np.mean(hr) - mu_hr if len(hr) else np.nan
         f["HRstd"] = np.std(hr, ddof=1) if len(hr) > 1 else np.nan
         f["HRNFD"], f["HRNSD"] = _norm_diffs(hr, nfd_mode, lambda x: x - mu_hr)
@@ -356,14 +387,14 @@ def clip_means(recs, signal="HR", hr_mode="beats"):
         wt = windows(rec, 60)
         wt = wt[wt.kind == "clip"]
         if signal == "HR":
-            mu = np.mean(rate_series(rec["rpeaks"], *rest_bounds(rec, "ECG"), hr_mode)[0])
+            mu = np.mean(_hr(rec, *rest_bounds(rec, "ECG"), hr_mode)[0])
         else:
             r0, r1 = rest_bounds(rec, "GSR")
             eda = rec["eda"].astype(float)
             lo, hi = eda[r0:r1].min(), eda[r0:r1].max()
         for _, w in wt.iterrows():
             if signal == "HR":
-                v = np.mean(rate_series(rec["rpeaks"], int(w.i0_ECG), int(w.i1_ECG), hr_mode)[0]) - mu
+                v = np.mean(_hr(rec, int(w.i0_ECG), int(w.i1_ECG), hr_mode)[0]) - mu
             else:
                 v = np.mean((rec["eda"][int(w.i0_GSR):int(w.i1_GSR)] - lo) / (hi - lo))
             rows.append((s, w.segment, v))
@@ -383,7 +414,9 @@ def labels_clip_based(means, medium="a"):
 
 def labels_subject_based(means):
     """HR2/EDA2 [paper]: per subject the 8 clips with the highest normalized mean are 'high', the
-    other 8 'medium'; 'low' is the whole 5-min rest. Returns {(subject, segment): label}."""
+    other 8 'medium'; 'low' is the whole 5-min rest. Returns {(subject, segment): label}.
+    A clip with no samples in a file has no mean (NaN); it sorts last and is labelled 'medium',
+    and as none of its windows is complete it gives no observation (the notebook lists them)."""
     lab = {}
     for s, g in means.groupby("subject"):
         g = g.sort_values("value", ascending=False)
@@ -392,17 +425,20 @@ def labels_subject_based(means):
     return lab
 
 
-def build_set(feats, approach, levels, clip_lab=None, subj_lab=None):
+def build_set(feats, approach, levels, clip_lab=None, subj_lab=None, low=None):
     """Observations for one approach (HR1/EDA1 clip-based or HR2/EDA2 subject-based) and number of
-    levels. Two levels leave 'medium' out [claims, Labels]. Only complete windows are kept."""
+    levels. Two levels leave 'medium' out [claims, Labels]. Only complete windows are kept.
+    'low' is the last 3 min of the rest for the clip-based approach and the whole rest for the
+    subject-based one [paper]; `low` names another rest segment ("rest3", "rest3first", "rest5")
+    for a variant."""
     f = feats[feats.complete].copy()
+    low = low or ("rest3" if approach == "clip" else "rest5")
     if approach == "clip":
-        lab = np.where(f.kind == "rest3", "low",
-                       f.segment.map(clip_lab).fillna("").to_numpy())
-        lab = np.where(f.kind == "rest5", "", lab)
+        lab = np.where(f.segment == "REST", "", f.segment.map(clip_lab).fillna("").to_numpy())
     else:
-        lab = np.array([("low" if k == "rest5" else "") if seg == "REST" else subj_lab.get((s, seg), "")
-                        for s, seg, k in zip(f.subject, f.segment, f.kind)])
+        lab = np.array(["" if seg == "REST" else subj_lab.get((s, seg), "")
+                        for s, seg in zip(f.subject, f.segment)])
+    lab = np.where(f.kind == low, "low", lab)
     f["label"] = lab
     keep = {"high", "low"} if levels == 2 else {"high", "medium", "low"}
     return f[f.label.isin(keep)].reset_index(drop=True)
@@ -438,13 +474,15 @@ def cv_scores(model, X, y, groups, cv):
     split = cv.split(X, y, groups) if hasattr(cv, "shuffle") and type(cv).__name__ == "GroupKFold" \
         else cv.split(X, y)
     for tr, te in split:
-        m = clone(model).fit(X[tr], y[tr])
+        med = np.nanmedian(X[tr], axis=0)
+        Xtr, Xte = impute(X[tr], med), impute(X[te], med)
+        m = clone(model).fit(Xtr, y[tr])
         if hasattr(m, "predict_proba"):
-            p = m.predict_proba(X[te])
+            p = m.predict_proba(Xte)
             cols = [list(m.classes_).index(c) if c in m.classes_ else None for c in classes]
             scores[te] = np.column_stack([p[:, c] if c is not None else np.zeros(len(te)) for c in cols])
         else:
-            d = m.decision_function(X[te])
+            d = m.decision_function(Xte)
             if d.ndim == 1:
                 d = np.column_stack([-d, d])
             scores[te] = d
@@ -468,17 +506,17 @@ def metrics(y, pred, classes, scores=None):
 
 def run_cv(model, data, feats, seed, fold_reading, return_scores=False):
     """Cross-validated metrics of `model` on the features `feats` of the observations `data`."""
-    X = impute(data[feats].to_numpy(float))
+    X = data[feats].to_numpy(float)
     y = data["label"].to_numpy()
     classes, scores, pred = cv_scores(model, X, y, data["subject"].to_numpy(), folds(fold_reading, seed))
     m = metrics(y, pred, classes, scores)
     return (m, y, scores, classes) if return_scores else m
 
 
-def impute(X):
+def impute(X, med):
     """Missing feature values (a 10 s window with fewer than two breaths, say) are set to the
-    feature's median [standard choice]; the notebook reports how many."""
-    return np.where(np.isnan(X), np.nanmedian(X, axis=0), X)
+    feature's median over the training fold [standard choice]; the notebook reports how many."""
+    return np.where(np.isnan(X), med, X)
 
 
 # ---------------------------------------------------------------- the other classifiers and selection
@@ -526,11 +564,13 @@ class KernelNB:
         return self.classes_[np.argmax(self.predict_proba(X), axis=1)]
 
 
-def classifier(name, seed, scale=True):
+def classifier(name, seed, scale=True, kernel_scale=1.0):
     """The classifiers the paper names [paper, Classifier training and validation]. Features are
     standardized for kNN and SVM [claims, table3-hr1-60s-svm reading (a), MATLAB Classification
     Learner's default]; `scale=False` gives reading (b), raw features. The quadratic SVM kernel is
-    (1 + x'y)^2, kernel scale 1 [standard: MATLAB fitcsvm's polynomial kernel and default scale];
+    (1 + (x/s)'(y/s))^2 with kernel scale s = 1, fitcsvm's default [assumed: the paper does not
+    give it; MATLAB Classification Learner's preset may use 'auto', a heuristic whose procedure
+    MATLAB does not document, so the notebook shows other scales as a variant];
     three classes one-against-one [claims, reading (a)]. The decision tree has at most 100 splits
     (101 leaves) and the Gini index [paper]."""
     from sklearn.discriminant_analysis import LinearDiscriminantAnalysis, QuadraticDiscriminantAnalysis
@@ -555,7 +595,7 @@ def classifier(name, seed, scale=True):
     if name == "Linear SVM":
         return make_pipeline(*pre, SVC(kernel="linear", C=1))
     if name == "Quadratic SVM":
-        return make_pipeline(*pre, SVC(kernel="poly", degree=2, gamma=1, coef0=1, C=1,
+        return make_pipeline(*pre, SVC(kernel="poly", degree=2, gamma=1 / kernel_scale ** 2, coef0=1, C=1,
                                        max_iter=2_000_000))
     if name == "Kernel naive Bayes":
         return KernelNB()
