@@ -46,7 +46,9 @@ details O1 to O9):
   all; 'd' as 'c', metrics on the 35% only; 'e' metrics per fold averaged over the ten folds of 'a'
   or 'b'.
 - Group B key mapping (O8): the touch-typing split of the letter keys, letters only, space as S;
-  other keys dropped. Latency is the press-to-press time between consecutive kept keys.
+  other keys dropped. Latency is the press-to-press time between consecutive kept keys. Rows with a
+  press or release time that is not positive (one or more in every file, press near -1.4e9 s) are
+  dropped before this, as the dataset's loader nqDataLoader.py (sanityCheck) drops them.
 - Random states: every split and every model takes its seed from the claim's seed (notebook).
 """
 
@@ -256,20 +258,26 @@ def group_b_keystrokes(data: bytes) -> pd.DataFrame:
     """One MIT-CSXPD file converted to Tappy's elements (O8): hand, hold (ms), direction, latency (ms).
 
     Columns of the file (dataset page): key, hold time (s), release time (s), press time (s).
-    Keys other than letters and space are dropped; rows follow press time.
+    Rows whose press or release time is not positive are dropped first, as the dataset's loader
+    (nqDataLoader.py, sanityCheck) drops them: their press time is near minus 1.4e9 s, so their hold
+    time and the next key's latency would be about 1.4e12 ms. Keys other than letters and space are
+    then dropped; rows follow press time.
     """
     d = pd.read_csv(io.BytesIO(data), header=None, names=["key", "hold", "release", "press"])
+    n_file = len(d)
+    d = d[(d.press > 0) & (d.release > 0)]
+    n_bad_time = n_file - len(d)
     d["key"] = d.key.astype(str)
     low = d.key.str.lower()
     hand = np.where(low.isin(LEFT_KEYS), "L", np.where(low.isin(RIGHT_KEYS), "R", np.where(d.key == "space", "S", "")))
     d["hand"] = hand
-    n_all = len(d)
     d = d[d.hand != ""].sort_values("press", kind="stable")
     out = pd.DataFrame({"hand": d.hand.to_numpy(), "hold": d.hold.to_numpy() * 1000.0})
     press = d.press.to_numpy() * 1000.0
     out["lat"] = np.r_[np.nan, np.diff(press)]
     out["dir"] = np.r_[[""], [a + b for a, b in zip(out.hand.to_numpy()[:-1], out.hand.to_numpy()[1:])]]
-    out.attrs["n_all"] = n_all
+    out.attrs["n_all"] = n_file
+    out.attrs["n_bad_time"] = n_bad_time
     return out
 
 
