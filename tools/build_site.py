@@ -3701,8 +3701,9 @@ encore check DANDI:001234 --draft --paper paper.pdf      # a dataset in an archi
     <div class="panel"><h2>Put a dataset on the record</h2>
       <p>To have a published dataset checked in the public registry, ask for a run with
       <code>encore request</code>: a first attempt on a dataset with a paper, or a repeat after its data were
-      fixed. <a href="{REPO_URL}/blob/main/docs/queue.md">The queue</a> To run attempts for the registry from
-      your own GitHub organization, see <a href="{root}runners/">Add attempts to the registry</a>.</p></div>
+      fixed. <a href="{REPO_URL}/blob/main/docs/queue.md">The queue</a></p>
+      <p>To run attempts for the registry from your own GitHub organization, see
+      <a href="{root}runners/">Add attempts to the registry</a>.</p></div>
   </div>
   <div class="panel contact-panel"><h2>The full documentation</h2>
     <p>Every command and option is in the <a href="{ENCORE_DOCS}">documentation of the <code>encore</code>
