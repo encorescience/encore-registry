@@ -1,0 +1,429 @@
+schema_version: 3
+id: blasing-2022-01
+datasets:
+- archive: physionet
+  id: simultaneous-measurements
+  version: 1.0.2
+  doi: 10.13026/wce5-fj54
+  relation: primary
+paper: doi:10.1371/journal.pone.0274994
+date: 2026-12-03
+entry: blasing-2022
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/47011530074
+inputs:
+- what: The Noise Stress Test database, version 1.0.0, records 118e24 to 118e_6 and 119e24 to 119e_6
+    with their reference beat annotations, for the claim morphsq-noise-stress-test, which the paper
+    names (Materials and methods, A, paragraph after Eq 1).
+  source: doi:10.13026/C2HS3T
+- what: The C source of the QRS detector of the R package eplimited 1.1 (G. Dupret's wrapper of EP
+    Limited's OSEA QRSDet, WrapperForR/src/qrsdet.c, qrsfilt.c and qrsdet.h), ported line by line to
+    Python in ecgq.py as the paper's "eplimited" (claims file O5, reading a).
+  source: https://github.com/NordThing/ECGAnalysis at commit 8493baeefc25735ba939044d2d2da84640b4ff30
+outcomes:
+- claim: table3-morphsqi-overall-range
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_blasing_2022.ipynb
+  output: claim:table3-morphsqi-overall-range
+  measured:
+  - 0.0204
+  - 0.0453
+  - 0.0313
+  - 0.0261
+  notes: Under the main reading (Eq 1 as reading b, per point weights, the 3 to 20 Hz bandpassed
+    synchronized channel, SOMNOtouch lead EKG 3, whole recording) Faros is lowest (0.0204) and Hexoskin
+    highest (0.0453); Hexoskin and SOMNOtouch (0.0261) are within tolerance, Faros (limit 0.0207) and
+    NeXus (0.0313, limit 0.0315) fall just below. Of 60 combinations of readings none puts all four
+    within tolerance; with the four phases as Overall three are (Faros 0.0207, NeXus 0.0352, SOMNOtouch
+    0.0264) and Hexoskin is 0.0538. Eq 1 readings a and c give values on another scale (reading c
+    0.0007 to 0.0078), and the dataset's preprocessed SOMNOtouch channel gives 0.093.
+  deviations:
+  - Eq 1 is garbled in the text, and the weights, the signal and the SOMNOtouch lead are not stated;
+    every reading the claims file names (O1 to O4) was run. The main reading takes Eq 1 as
+    (1/a) sqrt(sum(w d^2)/sum(w)), the paper's "weighted peak noise-to-signal ratio" (Methods A,
+    paragraph after Eq 1), the bandpassed signal, which Methods B applies to "all signals", and weights
+    per point. This is an assumption.
+  - The SOMNOtouch lead is the one with the fewest eplimited errors over all participants (EKG 3, 505
+    FP plus FN against 8838 for the dataset's preprocessed lead), following "the best channel in each
+    device" (Methods B).
+  - Phases are five minutes from FAROS_Marker/Rest, Manual/Walking, FAROS_Marker/2-Back and
+    Manual/Running ("four consecutive parts of five minutes each", Procedure; the manual markers for
+    phases 2 and 4, Data preprocessing).
+- claim: table3-morphsqi-by-phase
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_blasing_2022.ipynb
+  output: claim:table3-morphsqi-by-phase
+  measured:
+  - 0.0151
+  - 0.0236
+  - 0.0137
+  - 0.0267
+  - 0.0216
+  - 0.0692
+  - 0.0196
+  - 0.0807
+  - 0.0158
+  - 0.0231
+  - 0.0192
+  - 0.0673
+  - 0.0127
+  - 0.0391
+  - 0.0125
+  - 0.0361
+  notes: At most 8 of 16 values are within tolerance under one combination of readings (bandpassed
+    signal, Eq 1 reading b, weights per half cycle, SOMNOtouch EKG 3); the main reading gives 7. P2 and
+    P4 match well (Hexoskin 0.069 and 0.081, SOMNOtouch 0.039 and 0.036), while P1 and P3 are 15 to 25%
+    below the paper for every device and Faros P4 is 0.027 against 0.016.
+  deviations:
+  - Readings and phase limits as for table3-morphsqi-overall-range.
+- claim: morphsqi-rises-with-movement
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_blasing_2022.ipynb
+  output: claim:morphsqi-rises-with-movement
+  measured:
+  - 0.0673
+  - 0.0807
+  notes: Under the main reading all four devices rise from P1 to P2, Hexoskin, NeXus and SOMNOtouch rise
+    from P1 to P4, the Faros share of beats with morphSQ of 10% or more is 3.8% in P4 and 0.0% in P1,
+    the two smallest P2 rises are NeXus (0.0073) and Faros (0.0085), and P4 is highest for Hexoskin
+    (0.0807, within tolerance of 0.082) and next for NeXus (0.0673, within tolerance of 0.072). The
+    criterion uses the readings of table3-morphsqi-by-phase, which did not match there; with the
+    dataset's preprocessed SOMNOtouch lead the P4 order fails (SOMNOtouch 0.107 is highest).
+  deviations:
+  - Readings as for table3-morphsqi-overall-range.
+- claim: table3-insufficient-proportion
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_blasing_2022.ipynb
+  output: claim:table3-insufficient-proportion
+  measured:
+  - 1.01
+  - 3.11
+  - 3.36
+  - 8.8
+  - 22.88
+  notes: Under the main reading (shares per participant averaged, whole recording) the order Faros
+    1.01%, SOMNOtouch 3.11%, NeXus 3.36%, Hexoskin 8.80% holds, and NeXus, Hexoskin and Hexoskin P4
+    (22.88% against 22.4%) are within tolerance; Faros (against 1.22%) and SOMNOtouch (against 2.55%)
+    are not. Pooled over beats the values are 0.84, 3.69, 3.72 and 7.59% with the order holding. No
+    combination of readings puts all five within tolerance.
+  deviations:
+  - Readings as for table3-morphsqi-overall-range; both poolings of O4 were run.
+- claim: p2-to-p3-quality-increase
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_blasing_2022.ipynb
+  output: claim:p2-to-p3-quality-increase
+  notes: Under the main reading the share of beats with morphSQ below 10% rises from P2 to P3 for Faros
+    (99.95 to 100.0%), Hexoskin (86.22 to 99.13%) and SOMNOtouch (93.89 to 99.90%) and falls for NeXus
+    (98.88 to 97.94%). The mean morphSQI falls from P2 to P3 for all four devices, as in Table 3. The
+    same holds with the dataset's preprocessed SOMNOtouch lead and with the unfiltered signal under
+    Eq 1 reading b.
+  deviations:
+  - Readings as for table3-morphsqi-overall-range.
+- claim: table4-reference-beats
+  outcome: reproduced
+  notebook: reproduce_blasing_2022.ipynb
+  output: claim:table4-reference-beats
+  measured:
+  - 42413
+  - 27186
+  - 5623
+  - 6235
+  - 6106
+  - 9222
+  notes: The four phase counts equal the paper's exactly (sum 27186) with five-minute phases; the whole
+    annotation holds 42413 beats against the paper's 42364. P4 has the most beats. With phases running
+    to the next marker the counts are 7941, 13599, 9274 and 9811.
+  deviations:
+  - Phase limits as for table3-morphsqi-overall-range.
+- claim: table4-heart-and-breathing-rate
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_blasing_2022.ipynb
+  output: claim:table4-heart-and-breathing-rate
+  measured:
+  - 102.77
+  - 111.7
+  - 112.64
+  - 159.14
+  - 14.44
+  - 24.07
+  - 24.37
+  - 27.11
+  notes: All three peak HR readings put the four phase means within 10% (reading a 102.8, 111.7, 112.6
+    and 159.1 bpm; reading c 100.1, 106.2, 109.9 and 155.0), always above the paper's values. The
+    medians of Hexoskin's breathing rate channel (14.4, 24.1, 24.4, 27.1 per min) and the rate from the
+    thoracic respiration signal (15.2, 25.2, 26.6, 26.4) are both within 10%.
+  deviations:
+  - The paper does not define peak HR; the three readings of the criterion were run, and all match.
+- claim: table4-fp-fn-overall
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_blasing_2022.ipynb
+  output: claim:table4-fp-fn-overall
+  measured:
+  - 19
+  - 166
+  - 554
+  - 445
+  - 684
+  - 806
+  - 509
+  - 502
+  - 212
+  - 293
+  - 555
+  - 558
+  notes: The order by FP plus FN is the paper's (NeXus 1490, Polar 1113, Hexoskin 999, SOMNOtouch 505,
+    Faros 185). NeXus overall (684|806) and P4 (509|502) and Polar (555|558) are within tolerance;
+    Faros (19|166 against 10|123), Hexoskin (554|445 against 393|281) and SOMNOtouch (212|293 against
+    117|223) are not. 139 of the 166 Faros FN lie in the first 10 s of the records, while eplimited
+    learns its thresholds, which is consistent with the paper's Faros overall FN of 123 against 1
+    within the phases. Variants give 4 to 7 of 12 within tolerance; the py-ecg-detectors Hamilton port
+    gives 4 and loses the order (NeXus FN 2129).
+  deviations:
+  - eplimited is a Python port of the R package eplimited's C code (OSEA QRSDet), fed the bandpassed
+    signal resampled to 200 Hz and scaled to about 1 mV per 1000 units, the rate and units OSEA is
+    written for. The paper does not say how it fed 256 Hz signals; this is an assumption. Detections
+    are used as returned; moving them to the R peak is shown as a variant.
+  - SOMNOtouch lead EKG 3, chosen as the lead with the fewest errors (Methods B). Polar beats are the
+    pulses of POLAR/RR_filtered (claims file O6, reading a); reading b was not run, since the dataset's
+    Polar beats already match the reference within 50 ms for 96 to 100% of beats.
+- claim: table4-misclassification-rates
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_blasing_2022.ipynb
+  output: claim:table4-misclassification-rates
+  measured:
+  - 0.587
+  - 10.963
+  - 6.878
+  - 0.108
+  notes: Polar P1 (0.59%), NeXus P4 (10.96%) and Polar P3 (6.88%) are within tolerance and Faros, NeXus
+    and SOMNOtouch have no FN in P1; Polar P4 is 0.108% (5 FP and 5 FN) against 0.02%. The criterion
+    gives no partial outcome; three of four values and the P1 condition hold, so the outcome is
+    partial.
+  deviations:
+  - Detection as for table4-fp-fn-overall.
+- claim: table4-ppv-fnr
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_blasing_2022.ipynb
+  output: claim:table4-ppv-fnr
+  measured:
+  - 0.9996
+  - 0.0039
+  - 0.987
+  - 0.0105
+  - 0.9838
+  - 0.019
+  - 0.995
+  - 0.0069
+  - 0.9869
+  - 0.0132
+  - 0.9448
+  - 0.0544
+  notes: With pooled counts 6 of 12 values are within tolerance, with means over participants 7. NeXus
+    has the lowest overall PPV (0.9838) and Faros the highest (0.9996), and the NeXus P4 values (0.9448
+    and 0.0544) are within tolerance, which is the criterion's partial outcome. The FNR of Faros,
+    Hexoskin and SOMNOtouch are above the paper's. Every channel covers the whole synchronized record,
+    so the two denominators of O7 are the same.
+  deviations:
+  - Detection as for table4-fp-fn-overall.
+- claim: fig5-f1-insufficient-records
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_blasing_2022.ipynb
+  output: claim:fig5-f1-insufficient-records
+  measured:
+  - 1
+  - 1
+  - 7
+  - 3
+  - 3
+  notes: One participant (x008) has NeXus F1 below 0.90 in P4 and one (x006) Hexoskin F1 below 0.90 in
+    P2, with 0.917 in P4; Polar has 7 participants below 0.99, most often in P3 (5 of 8 records). Three
+    more records are below 0.90 (Hexoskin x007 in P4, Polar x005 and x011 in P3), and SOMNOtouch has 3
+    participants with low F1 against the paper's 1, so no reading matches all five counts. Figure 5 was
+    not seen.
+  deviations:
+  - Detection as for table4-fp-fn-overall.
+- claim: table5-smith-waterman-counts
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_blasing_2022.ipynb
+  output: claim:table5-smith-waterman-counts
+  measured:
+  - 19
+  - 12
+  - 4
+  - 694
+  - 465
+  - 429
+  - 1500
+  - 1460
+  - 524
+  - 146
+  - 73
+  - 137
+  - 225
+  - 226
+  - 165
+  notes: No combination of readings (global or local alignment, deletion score -1 or 0, misplaced
+    readings a or b, with or without the bandpass before the detector) puts more than 1 of 15 counts
+    within tolerance. The main reading has many more insertions and deletions and fewer misplaced
+    intervals than the paper (NeXus 1500|1460|524 against 40|5|765). Inspection shows the alignment
+    shifting by one interval over stretches of similar RR values, at the cost of one insertion and one
+    deletion (0.9 - 1); with deletion score 0 every misplaced interval becomes an insertion and a
+    deletion. Faros has the fewest errors under every reading.
+  deviations:
+  - The deletion score (Eq 3) and the scoring matrix (Eqs 2 and 4) are not in the text; the readings 0
+    and -1 of the claims file were run, and -1 is the main one.
+  - Each pair of sequences is first cut to its common span by a local alignment with gap scores of -1
+    (assumption; the raw recordings run 29 to 66 min against 29 to 40 min for the reference, and the
+    paper does not say how they were cut). Misplaced is reading a, an aligned pair more than 50 ms apart
+    and not next to a gap.
+  - R peaks on the raw files are eplimited detections moved to the largest bandpassed value within 150
+    ms and refined by a cubic spline through 5 samples (Data preprocessing, "refined using spline
+    interpolation"; the window and samples are assumptions). SOMNOtouch uses lead EKG 3.
+- claim: table5-misplaced-dominate
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_blasing_2022.ipynb
+  output: claim:table5-misplaced-dominate
+  notes: Misplaced intervals do not outnumber FP and FN for any device under the main reading (for
+    example Hexoskin 429 against 694 and 465); under misplaced reading b only SOMNOtouch passes. The
+    concentration holds, three participants hold all 429 Hexoskin misplaced intervals and 91% of the
+    524 NeXus ones. In P1 Faros has 1|1|0 and SOMNOtouch 0|0|0, while NeXus has 297|293|18. The
+    criterion's partial outcome is one of the two parts holding.
+  deviations:
+  - Alignment as for table5-smith-waterman-counts.
+- claim: nexus-one-participant-excluded
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_blasing_2022.ipynb
+  output: claim:nexus-one-participant-excluded
+  measured:
+  - 0.0118
+  - 0.025
+  notes: The participant with NeXus F1 below 0.90 in P4 is x008. Without x008 the NeXus morphSQI is
+    0.0118 in P3 and 0.0250 in P4 (main reading) against 0.015 and 0.028, and no reading puts both
+    within tolerance (the dataset's preprocessed channel gives 0.0107 and 0.0234). The P4 value drops
+    from 0.0673 with all 13 and is close to Faros (0.0267) and below SOMNOtouch (0.0361), as the paper
+    says in words.
+  deviations:
+  - Readings as for table3-morphsqi-overall-range.
+- claim: morphsq-noise-stress-test
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_blasing_2022.ipynb
+  output: claim:morphsq-noise-stress-test
+  notes: Tested on nstdb 1.0.0. In both source records the mean morphSQ of the noisy stretches falls at
+    each step from -6 to 24 dB SNR (118, 0.902 to 0.064; 119, 0.778 to 0.103). The beat detection part
+    does not decide the claim; eplimited's PPV falls from 0.95 to 0.21 over the SNR levels of record
+    118, and the Spearman correlation of mean morphSQ with PPV over the 12 records is -0.965.
+  deviations:
+  - S3 and S4 Figs and reference [48] were not available, so the records and SNR levels are the whole
+    database; morphSQ is Eq 1 reading b with per point weights on the first channel, at the database's
+    reference beats, averaged over the beats of the noisy stretches (from 5 min, two minutes noisy and
+    two clean in turn, as the database describes).
+- claim: morphsq-and-sw-agree
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_blasing_2022.ipynb
+  output: claim:morphsq-and-sw-agree
+  notes: Both morphSQ rankings are Faros, SOMNOtouch, NeXus, Hexoskin, as in the paper, but the
+    Smith-Waterman errors rank Faros (35), SOMNOtouch (356), Hexoskin (1588), NeXus (3484). The
+    Smith-Waterman counts do not match the paper's (table5-smith-waterman-counts), so this outcome
+    rests on an alignment that differs from the paper's; with the paper's own Table 5 counts the
+    rankings agree.
+  deviations:
+  - Readings of the claims it depends on.
+findings:
+- kind: other
+  about: data
+  severity: minor
+  statement: The SOMNOtouch channels "EKG" and "EKG 1" hold the same signal (correlation 0.9995 in
+    x004), in the raw files and the synchronized records, without a note that they are one lead.
+  notebook: reproduce_blasing_2022.ipynb
+  output: finding-sot-duplicate-lead
+  versions:
+  - 1.0.1
+  - 1.0.2
+- kind: metadata_insufficient
+  severity: minor
+  statement: The preprocessed SOMNOtouch channel SOT/EKG_filtered follows the lead "EKG" (correlation
+    0.65, against 0.06 with EKG 3), which has the most beat detection errors of the seven leads (8838 FP
+    plus FN against 505 for EKG 3), and neither the record headers nor the documentation say which lead
+    each preprocessed channel comes from or how it was chosen.
+  notebook: reproduce_blasing_2022.ipynb
+  output: finding-sot-duplicate-lead
+  versions:
+  - 1.0.1
+  - 1.0.2
+- kind: metadata_error
+  severity: minor
+  statement: The NeXus ECG is labelled "Sensor-B:EEG" in the raw files of x001 to x003 and in the
+    preprocessed channel of every synchronized record (NEXUS/Sensor-B:EEG_filtered), and "Sensor-B:EKG"
+    elsewhere. Its raw sampling rate is 256 Hz in x001 to x003 and 8192 Hz in the other ten files, where
+    the paper states 8000 Hz; neither the rates nor the change are documented.
+  notebook: reproduce_blasing_2022.ipynb
+  output: finding-nexus-label-rate
+  versions:
+  - 1.0.1
+  - 1.0.2
+- kind: other
+  about: data
+  severity: minor
+  statement: The reference annotation holds 42413 beats over the 13 records, where the paper reports
+    42364 over the whole measurement; the per-phase counts match the paper exactly.
+  notebook: reproduce_blasing_2022.ipynb
+  output: finding-beat-count
+  versions:
+  - 1.0.1
+  - 1.0.2
+- kind: metadata_insufficient
+  severity: minor
+  statement: The phase annotations mark only phase starts, without ends or durations, and include
+    "FAROS_Marker/Wrong Marker" (7 times) and "Manual/Wrong running program" notes; ANNOTATORS describes
+    the aux file in one line, so which marker starts each phase and that each phase lasts five minutes
+    has to be taken from the paper.
+  notebook: reproduce_blasing_2022.ipynb
+  output: finding-phase-markers
+  versions:
+  - 1.0.1
+  - 1.0.2
+- kind: methods_unavailable
+  statement: For the paper's authors. Eq 1 is garbled in the published text, and the paper does not say
+    which signal (filtered or not), which SOMNOtouch lead, or how the weights from the normal density
+    are laid over the window. Here Eq 1 was read as (1/a) sqrt(sum(w d^2)/sum(w)) on the 3 to 20 Hz
+    bandpassed synchronized ECG, with SOMNOtouch lead EKG 3 and a weight per point; this gives the
+    overall values 0.020, 0.045, 0.031 and 0.026 against the paper's 0.023, 0.048, 0.035 and 0.028, and
+    rest values 15 to 25% below Table 3. Could the authors confirm Eq 1, the signal and the lead?
+- kind: methods_unavailable
+  statement: For the paper's authors. Eqs 2 to 4 of the Smith-Waterman scoring (the deletion score in
+    particular), how the unsynchronized RR sequences were cut to the span of the reference, and what
+    counts as a misplaced interval are not in the text. With a deletion score of -1 or 0, insertions
+    rewarded 0.9 and the quadratic match reward, the alignment shifts by one interval over stretches of
+    similar RR values and gives many more insertions and deletions than Table 5 (NeXus 1500|1460|524
+    against 40|5|765). Could the authors give these equations?
+- kind: methods_unavailable
+  statement: For the paper's authors. The paper names the detector "eplimited" without the reference
+    (the reference list is empty in the published text) and does not say how 256 Hz or native-rate
+    signals were fed to it, since OSEA is written for 200 Hz. Here the R package eplimited 1.1 (OSEA
+    QRSDet) was ported and fed at 200 Hz; it reproduces the NeXus and Polar counts of Table 4 but gives
+    more errors than the paper for Faros, Hexoskin and SOMNOtouch. Peak HR in Table 4 is also not
+    defined. Could the authors confirm the implementation, the input rate and the definition?
