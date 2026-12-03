@@ -38,7 +38,7 @@ reasoning and the differences from the paper's method.
 Every file holds exactly one image annotation per one-second data record, though each record has
 room for more, so the annotations stop after 3 to 6 of the 12 bursts of each recording, and the
 trigger channel is empty. The analysis
-therefore runs on about a third of the paper's trials (25 to 49 lateral targets per participant
+therefore runs on 17 to 34% of the paper's trials (25 to 49 lateral targets per participant
 and rate against 144), which bears on every classification and localisation claim: where levels
 do not match, the published data, not the paper's method, are what the test could use. The plane
 counts and the frontal channels used for blink correction are not deposited. The attempt record,
@@ -49,7 +49,8 @@ Checks made on the data: file checksums against `SHA256SUMS.txt`, channels, unit
 and ranges, files per participant and rate against the paper's Table 2, the burst sequences
 (identical in every file), inter-image intervals per rate, the annotation records byte by byte,
 and the clock of the annotations, which the weak lateralisation in the annotated trials could not
-establish to better than about 100 ms.
+establish to better than about 0.2 s (the fine scan is flat over -100 to +100 ms, and the
+target response of the coarse scan is largest at the annotated onsets against shifts of 0.2 s).
 
 - `reproduce_matran_fernandez_2017.ipynb`: data check, N2pc, single-user and collaborative left vs
   right classification (Tables 2 to 6, Figs 4 to 7). About 30 minutes, most of it the SC-cBCI
