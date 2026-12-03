@@ -106,12 +106,22 @@ def parse_edf(data: bytes) -> dict:
             eeg.append((d - float(dmin[i])) * gain + float(pmin[i]))
             names.append(lab[4:])
     ann_i = labels.index("EDF Annotations")
-    tals = body[:, starts[ann_i]:starts[ann_i + 1]].tobytes().decode("latin1")
-    events = []
-    for tal in tals.split("\x00"):
-        parts = tal.split("\x14")
-        if len(parts) > 2 and parts[1]:
-            events.append((float(parts[0].split("\x15")[0]), parts[1]))
+    # Each data record's annotation bytes hold time-stamped annotation lists (TALs), each
+    # "+onset[\x15duration]\x14text\x14[text\x14...]\x00"; the record's first TAL is its time stamp,
+    # with no text. Every text of a TAL is an annotation at its onset.
+    ann_records = [body[k, starts[ann_i]:starts[ann_i + 1]].tobytes() for k in range(n_full)]
+    events, tals_per_record, texts_per_record = [], [], []
+    for rec in ann_records:
+        tals = [t for t in rec.decode("latin1").split("\x00") if t]
+        tals_per_record.append(len(tals))
+        n_text = 0
+        for tal in tals:
+            parts = tal.split("\x14")
+            for text in parts[1:]:
+                if text:
+                    events.append((float(parts[0].split("\x15")[0]), text))
+                    n_text += 1
+        texts_per_record.append(n_text)
     status = None
     if "Status Channel" in labels:
         i = labels.index("Status Channel")
@@ -120,7 +130,8 @@ def parse_edf(data: bytes) -> dict:
                 n_records=n_rec, n_records_read=n_full, trailing_values=trailing,
                 record_duration=rec_dur, start=h[168:184], patient=h[8:88].strip(),
                 reserved=h[192:236].strip(), names=names, eeg=np.vstack(eeg), events=events,
-                status=status, pmin=pmin, pmax=pmax)
+                status=status, pmin=pmin, pmax=pmax, ann_records=ann_records,
+                tals_per_record=np.array(tals_per_record), texts_per_record=np.array(texts_per_record))
 
 
 def image_table(events: list) -> list[dict]:
@@ -169,6 +180,26 @@ def epochs_at(eeg: np.ndarray, onsets: np.ndarray, times_s: np.ndarray) -> np.nd
     return eeg[:, idx].transpose(1, 0, 2) - base.T[:, :, None]
 
 
+def shift_scan(eeg: np.ndarray, names: list[str], onsets: np.ndarray, side: np.ndarray, shifts_s: np.ndarray,
+               times_s: np.ndarray, left="PO7", right="PO8") -> np.ndarray:
+    """Contralateral minus ipsilateral at PO7/PO8, baselined, averaged over times_s after each onset
+    moved by each shift: (shifts, epochs). Onsets too near either end of the recording give NaN."""
+    ix = {n: i for i, n in enumerate(names)}
+    d = (eeg[ix[left]] - eeg[ix[right]]).astype(np.float64)
+    cs = np.concatenate([[0.0], np.cumsum(d)])
+    b0 = int(BASE_S[0] * FS)
+    t = np.round(np.asarray(times_s) * FS).astype(int)
+    sign = np.where(np.asarray(side) > 0, 1.0, -1.0)
+    out = np.full((len(shifts_s), len(onsets)), np.nan)
+    for i, s in enumerate(shifts_s):
+        on = np.round((np.asarray(onsets) + s) * FS).astype(int)
+        ok = (on + b0 >= 0) & (on + t.max() < len(d))
+        o = on[ok]
+        base = (cs[o] - cs[o + b0]) / (-b0)
+        out[i, ok] = sign[ok] * (d[o[:, None] + t[None, :]].mean(axis=1) - base)
+    return out
+
+
 def features(ep: np.ndarray, names: list[str]) -> np.ndarray:
     """The 56 features: PO7-PO8, P7-P8, PO3-PO4, O1-O2, 14 samples each, concatenated."""
     ix = {n: i for i, n in enumerate(names)}
@@ -211,7 +242,13 @@ def load_file(path: str):
                    eeg_min=float(e["eeg"].min()), eeg_max=float(e["eeg"].max()),
                    eeg_sd_median=float(np.median(e["eeg"].std(axis=1))),
                    status_values=len(np.unique(e["status"])) if e["status"] is not None else 0,
-                   first_burst_text=e["events"][0][1])
+                   first_burst_text=e["events"][0][1],
+                   ann_bytes_per_record=2 * e["samples_per_record"][e["labels"].index("EDF Annotations")],
+                   ann_bytes_used_max=max(len(r.rstrip(b"\x00")) for r in e["ann_records"]),
+                   tals_per_record=f"{e['tals_per_record'].min()}-{e['tals_per_record'].max()}",
+                   annotations_per_record=f"{e['texts_per_record'].min()}-{e['texts_per_record'].max()}",
+                   first_record=repr(e["ann_records"][0].rstrip(b"\x00")),
+                   last_record=repr(e["ann_records"][-1].rstrip(b"\x00")))
     return summary, rows, tg, ep, erp, e["names"]
 
 
@@ -615,7 +652,7 @@ def _mc_task(groups, A):
         res = [r for r in group_eval(list(g), A) if r is not None]
         for r in res:
             rows.append(dict(group=g, size=len(g), split=r["split"], n_test=r["n_test"], MC=r["MC"], LDA=r["LDA"],
-                             LDA_oof=r["LDA_oof"], mem_mean=float(np.nanmean(r["member"])),
+                             LDA_oof=r["LDA_oof"], member=r["member"], mem_mean=float(np.nanmean(r["member"])),
                              mem_max=float(np.nanmax(r["member"])), mem_sd=float(np.nanstd(r["member"]))))
         if res:
             # Variant: the test outputs of the ten splits pooled (each split's scores standardised
@@ -644,5 +681,9 @@ def group_table(A, inner_means: dict, groups, n_jobs: int = 4, chunk: int = 50):
         df["dissim"] = im.map(lambda v: v.max() - v.min())
         df["inner_mean"] = im.map(np.mean)
         df["inner_sd"] = im.map(np.std)
+        if part == 0:
+            # The test AUC of the member whose inner-loop mean AUC is highest: a best member chosen
+            # without the test trials (a variant for Figs 6 and 7).
+            df["mem_inner_best"] = [m[int(np.argmax(v))] for m, v in zip(df["member"], im)]
         dfs.append(df)
     return dfs[0], dfs[1]
