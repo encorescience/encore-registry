@@ -30,7 +30,12 @@ PMC2597186). The paper gives these three only by citation, and says it follows t
   windows of every cluster whose exemplar exceeds T * SNR (in units of min(y)) are contractile
   (ref 26: "the clusters above this threshold are quantified as contractile patterns"). The
   preference of affinity propagation is not given in ref 26; scikit-learn's default (median
-  similarity, Frey and Dueck 2007, the paper ref 26 cites) is used, an assumption.
+  similarity, Frey and Dueck 2007, the paper ref 26 cites) is used, an assumption. Ref 26 sums
+  y(k) over all sensors before the clustering and fitted T on such sums; applying the clustering
+  and T to each sensor's own y(k), as the paper's "for each sensor" asks, is an assumption of this
+  attempt. T * SNR never exceeds about 1.59 and is below 1 for SNR over about 8.3, where every
+  window is marked (`marker_snr`). `detect_hw_summed` is ref 26 as written, one marker per record,
+  computed as a diagnostic only.
 - Channels whose standard deviation exceeds 10 times the median over the record's channels are
   left out of every quadrant (`bad_channels`). The paper says nothing of bad channels; four
   records hold channels with artefacts up to 16,000 times the median, which would pin the
@@ -40,7 +45,9 @@ PMC2597186). The paper gives these three only by citation, and says it follows t
   the sensor's signal in each window, a window contractile when it exceeds 1.5 times the
   sensor's median over windows. The factor 1.5 is this attempt's choice, stated as one.
 - Quadrants: Q1 and Q2 upper, Q3 and Q4 lower, Q1 above Q4 and Q2 above Q3 (claims file,
-  opening comment). The split is at the midpoints of the range (`split="range"`) or at the
+  opening comment). +y is taken as up, an assumption (the dataset does not say; ref 26 says only
+  that the array spans the abdomen from the symphysis to the fundus); +y down is run as a variant
+  by relabelling (`ORIENTATIONS`, `relabel`). The split is at the midpoints of the range (`split="range"`) or at the
   medians (`split="median"`) of the sensors' x and y; both readings of the claims file. Which
   side is Q1 only relabels pairs (`relabel`).
 - CoG (ref 24, eq. 2): per sample the sensors' positions (x, y, z) weighted by their Hilbert
@@ -62,7 +69,9 @@ PMC2597186). The paper gives these three only by citation, and says it follows t
   either way, as far as the record allows).
 - Significance (ref 27, "Assessing the statistical significance of CCF"): 50 surrogates made by
   shuffling disjoint 1 s blocks of the second series; the delay is significant when the peak C
-  exceeds the largest C of every surrogate at any shift (K = 1, alpha about 0.04).
+  exceeds the largest C of every surrogate at any shift (K = 1, alpha about 0.04). The 50
+  surrogates are drawn in turn and correlated as one batch by FFT (`_corr_valid_batch`), which
+  gives the values of `_corr_valid` to rounding error.
 - Delays with |delay| <= 0.5 s are "without delay" and get no speed (paper, paragraph 3). Speed is
   the distance between the window-averaged CoGs of the two quadrants over |delay| (paper,
   paragraph 2), in 3D (`dist3`) or in the x, y plane (`dist2`).
@@ -79,6 +88,7 @@ import numpy as np
 import pandas as pd
 import pywt
 import wfdb
+from scipy import fft as sp_fft
 from scipy.signal import hilbert
 from sklearn.cluster import AffinityPropagation
 
@@ -102,6 +112,12 @@ ORIENTATION = {"Q1-Q2": "horizontal", "Q3-Q4": "horizontal", "Q1-Q4": "vertical"
                "Q2-Q3": "vertical", "Q1-Q3": "crossed", "Q2-Q4": "crossed"}
 # Left-right reading (b) swaps Q1 with Q2 and Q3 with Q4.
 SWAP = {"Q1": "Q2", "Q2": "Q1", "Q3": "Q4", "Q4": "Q3"}
+# The other vertical orientation of the array (+y towards the symphysis) swaps Q1 with Q4 and Q2
+# with Q3.
+FLIP = {"Q1": "Q4", "Q4": "Q1", "Q2": "Q3", "Q3": "Q2"}
+# Orientation codes: "a" and "b" are the claims file's left-right readings with +y up (the
+# assumption of this attempt); "a-down" and "b-down" are the same with +y down.
+ORIENTATIONS = ("a", "b", "a-down", "b-down")
 
 
 def _read(path: str) -> bytes:
@@ -204,6 +220,20 @@ def ap_threshold_marker(y: np.ndarray) -> np.ndarray:
     return exemplar_value > frac * snr
 
 
+def marker_snr(y: np.ndarray) -> tuple[float, float]:
+    """SNR = max(y) / min(y) of one y(k) (ref 26, eq. 3) and the threshold T * SNR it implies,
+    in units of min(y) (ref 26, eq. 6). Every window is marked when T * SNR < 1."""
+    snr = float(y.max() / y.min())
+    return snr, 1.179 * np.exp(-0.273 * snr) * snr
+
+
+def detect_hw_summed(y: np.ndarray, keep: np.ndarray) -> np.ndarray:
+    """Ref 26 as written: y(k) summed over the sensors (`keep`, a bool mask) and the levels, and
+    one contraction marker for the whole record (windows,). A diagnostic only: applied to every
+    sensor, it makes every quadrant active in the same windows."""
+    return ap_threshold_marker(y[:, keep].sum(axis=1))
+
+
 def detect_hw(signal: np.ndarray) -> np.ndarray:
     """Hilbert-wavelet detection of ref 26 on each sensor: (windows, channels) bool."""
     y = window_hilbert_power(signal)
@@ -234,10 +264,15 @@ def quadrants(pos: pd.DataFrame, split: str = "range") -> pd.Series:
     return pd.Series(q, index=pos.index)
 
 
-def relabel(pair: str) -> str:
-    """Pair name under left-right reading (b)."""
-    a, b = (SWAP[q] for q in pair.split("-"))
-    return "-".join(sorted([a, b]))
+def relabel(pair: str, lr: str = "b") -> str:
+    """Pair name under orientation `lr` (see ORIENTATIONS); "a" leaves it as it is. Sensors on a
+    split line stay in the same set of sensors, which only changes its label."""
+    qs = pair.split("-")
+    if lr.startswith("b"):
+        qs = [SWAP[q] for q in qs]
+    if lr.endswith("down"):
+        qs = [FLIP[q] for q in qs]
+    return "-".join(sorted(qs))
 
 
 def quadrant_series(amp: np.ndarray, xyz: np.ndarray, idx: np.ndarray, series: str, weight: str):
@@ -269,9 +304,35 @@ def _corr_valid(a: np.ndarray, b: np.ndarray) -> np.ndarray:
     return np.divide(num, den, out=np.full(len(num), np.nan), where=den > 0)
 
 
+def _corr_valid_batch(a: np.ndarray, b: np.ndarray) -> np.ndarray:
+    """`_corr_valid` for a batch of surrogates: a (m, d) or (S, m, d), b (L, d) or (S, L, d);
+    returns (S, L - m + 1). The numerator is computed by FFT (zero-padded to at least L samples,
+    so that no product wraps around), which equals np.correlate to rounding error."""
+    a = a[None] if a.ndim == 2 else a
+    b = b[None] if b.ndim == 2 else b
+    m, L = a.shape[1], b.shape[1]
+    ac = a - a.mean(axis=1, keepdims=True)
+    n = sp_fft.next_fast_len(L)
+    spec = (sp_fft.rfft(b, n, axis=1) * np.conj(sp_fft.rfft(ac, n, axis=1))).sum(axis=2)
+    num = sp_fft.irfft(spec, n, axis=1)[:, :L - m + 1]
+    zero = np.zeros((b.shape[0], 1, b.shape[2]))
+    c1 = np.concatenate([zero, np.cumsum(b, axis=1)], axis=1)
+    c2 = np.concatenate([zero, np.cumsum(b * b, axis=1)], axis=1)
+    s1, s2 = c1[:, m:] - c1[:, :-m], c2[:, m:] - c2[:, :-m]
+    var_b = np.clip((s2 - s1 ** 2 / m).sum(axis=2), 0, None)
+    den = np.sqrt((ac ** 2).sum(axis=(1, 2))[:, None] * var_b)
+    return np.divide(num, den, out=np.full(num.shape, np.nan), where=den > 0)
+
+
 def hdcc_within(a: np.ndarray, b: np.ndarray, lag: int) -> np.ndarray:
     """C(tau), tau = -lag..lag, inside one window (ref 24): segments of len(a) - lag samples,
-    a[0:m] against b[tau:tau+m] for tau >= 0 and b[0:m] against a[-tau:-tau+m] for tau < 0."""
+    a[0:m] against b[tau:tau+m] for tau >= 0 and b[0:m] against a[-tau:-tau+m] for tau < 0.
+    With b a batch of surrogates (S, n, d), returns (S, 2 lag + 1)."""
+    if b.ndim == 3:
+        m = len(a) - lag
+        pos = _corr_valid_batch(a[:m], b)
+        neg = _corr_valid_batch(b[:, :m], a)
+        return np.concatenate([neg[:, :0:-1], pos], axis=1)
     m = len(a) - lag
     pos = _corr_valid(a[:m], b)
     neg = _corr_valid(b[:m], a)
@@ -280,7 +341,10 @@ def hdcc_within(a: np.ndarray, b: np.ndarray, lag: int) -> np.ndarray:
 
 def hdcc_extended(a_win: np.ndarray, b_ext: np.ndarray, offset: int, lag_lo: int, lag_hi: int):
     """C(tau) for the whole window of a against b shifted by tau, b_ext holding the samples
-    around the window (b_ext[offset] is the window's first sample); tau = lag_lo..lag_hi."""
+    around the window (b_ext[offset] is the window's first sample); tau = lag_lo..lag_hi.
+    With b_ext a batch of surrogates (S, samples, d), returns (S, lag_hi - lag_lo + 1)."""
+    if b_ext.ndim == 3:
+        return _corr_valid_batch(a_win, b_ext[:, offset + lag_lo: offset + lag_hi + len(a_win)])
     return _corr_valid(a_win, b_ext[offset + lag_lo: offset + lag_hi + len(a_win)])
 
 
@@ -344,13 +408,13 @@ def analyse_record(rec: dict, pos: pd.DataFrame, active: np.ndarray, split: str,
                 j = int(np.nanargmax(c))
                 row.update(delay=taus[j] / FS, c_peak=float(c[j]))
                 if rng is not None:
-                    limit = -np.inf
-                    for _ in range(N_SURROGATES):
-                        if mode == "within":
-                            cs = hdcc_within(a, block_shuffle(b, rng), lag)
-                        else:
-                            cs = hdcc_extended(a, block_shuffle(b_ext, rng), -lo, lo, hi)
-                        limit = max(limit, np.nanmax(cs))
+                    # The 50 surrogates are drawn in turn from rng and correlated as one batch.
+                    if mode == "within":
+                        cs = hdcc_within(a, np.stack([block_shuffle(b, rng) for _ in range(N_SURROGATES)]), lag)
+                    else:
+                        cs = hdcc_extended(a, np.stack([block_shuffle(b_ext, rng) for _ in range(N_SURROGATES)]),
+                                           -lo, lo, hi)
+                    limit = float(np.nanmax(cs))
                     row.update(c_limit=limit, significant=bool(c[j] > limit))
                 ca, cb = cogs[qa][s0:s0 + n].mean(axis=0), cogs[qb][s0:s0 + n].mean(axis=0)
                 row.update(dist3=float(np.linalg.norm(ca - cb)), dist2=float(np.linalg.norm(ca[:2] - cb[:2])))
@@ -399,8 +463,11 @@ def prepare(rec: dict, pos: pd.DataFrame) -> dict:
     sig = rec["signal"].astype(float)
     y = window_hilbert_power(sig)
     hw = np.column_stack([ap_threshold_marker(y[:, c]) for c in range(y.shape[1])])
+    bad = bad_channels(rec)
+    keep = np.array([c not in bad for c in rec["channels"]])
     return {"amp": np.abs(hilbert(sig[:, col], axis=0)), "hw": hw, "env": detect_envelope(sig),
-            "bad": bad_channels(rec), "ap_failed": ap_failures(y)}
+            "bad": bad, "ap_failed": ap_failures(y), "snr": [marker_snr(y[:, c]) for c in range(y.shape[1])],
+            "keep": keep, "hw_summed": detect_hw_summed(y, keep), "snr_summed": marker_snr(y[:, keep].sum(axis=1))}
 
 
 def bad_channels(rec: dict) -> list[str]:
@@ -457,8 +524,8 @@ def segments(tab: pd.DataFrame, config: str, lr: str = "a", boot: str = "all", d
     bootstrap reading `boot` ("sig": only significant delays count as detected; "all": every
     peak), and speed = distance / |delay| for windows with delay."""
     t = tab[(tab.config == config) & tab.active].copy()
-    if lr == "b":
-        t["pair"] = t.pair.map(relabel)
+    if lr != "a":
+        t["pair"] = t.pair.map(lambda p: relabel(p, lr))
     t["detected"] = t.significant.astype(bool) if boot == "sig" else True
     t["with_delay"] = t.detected & (t.delay.abs() > NO_DELAY_S)
     t["dist"] = t[dist]
@@ -483,8 +550,8 @@ def counts(tab: pd.DataFrame, config: str, subjects: list[str], lr: str = "a", b
     """Per subject and pair: windows with more than 20% active in both quadrants, the two
     readings of the "< 20%" class, and windows with and without delay."""
     t = tab[tab.config == config].copy()
-    if lr == "b":
-        t["pair"] = t.pair.map(relabel)
+    if lr != "a":
+        t["pair"] = t.pair.map(lambda p: relabel(p, lr))
     both_any = t.any_a & t.any_b
     t["gt20"] = t.active
     t["lt20_a"] = both_any & ~t.active
@@ -509,7 +576,9 @@ def kw_posthoc(groups: dict[str, np.ndarray], alpha: float = 0.01) -> tuple[floa
     tie correction of the Kruskal-Wallis statistic. Reading (a), Tukey-Kramer: significant when
     |diff| / se exceeds the studentized range quantile q(1 - alpha; k, inf) / sqrt(2), as MATLAB's
     multcompare does after kruskalwallis. Reading (b), Fisher's least significant difference:
-    when it exceeds the normal quantile z(1 - alpha/2), uncorrected.
+    when it exceeds the normal quantile z(1 - alpha/2), uncorrected, and only when the
+    Kruskal-Wallis test itself is significant at alpha (Fisher's protected LSD, `lsd`); the same
+    without that condition is `lsd_raw`, shown as a variant.
     """
     from scipy import stats
     names = list(groups)
@@ -528,5 +597,6 @@ def kw_posthoc(groups: dict[str, np.ndarray], alpha: float = 0.01) -> tuple[floa
         for gj in names[i + 1:]:
             se = np.sqrt(tie * n_all * (n_all + 1) / 12 * (1 / len(groups[gi]) + 1 / len(groups[gj])))
             d = mean_rank[gi] - mean_rank[gj]
-            rows.append({"a": gi, "b": gj, "rank_diff": d, "z": d / se, "tukey": abs(d / se) > q, "lsd": abs(d / se) > z})
+            rows.append({"a": gi, "b": gj, "rank_diff": d, "z": d / se, "tukey": abs(d / se) > q,
+                         "lsd": abs(d / se) > z and p < alpha, "lsd_raw": abs(d / se) > z})
     return h, p, pd.DataFrame(rows)
