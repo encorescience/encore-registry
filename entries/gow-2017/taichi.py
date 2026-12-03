@@ -15,11 +15,12 @@ Where the parameters come from:
   -25483, 25487 and 32767; -19661, 19661 and 32767; -16385 and 32767). Their order within each
   stride shows what they code: a negative value above -32767 when the heel alone touches, a
   positive value when the toe alone is loaded, and -32767 both in swing and, in most records,
-  while heel and toe are both down. Swing is therefore a -32767 run of at least 0.2 s that
-  follows a toe value (toe-off), and a heel strike is the first sample of the next contact
-  value after it, heel or toe, so that each stride gives one strike. The 0.2 s is a choice made
-  on the data (an assumption): it lies between the -32767 runs within a stance (up to about
-  0.15 s, and toe dropouts near 0.05 s) and swing (about 0.45 s). Runs are not debounced;
+  while heel and toe are both down (between a heel and a toe value). Swing is therefore a -32767
+  run of at least 0.2 s that follows a toe value (toe-off), and a heel strike is the first sample
+  of the next contact value after it, heel or toe, so that each stride gives one strike. The
+  0.2 s is a choice made on the data (an assumption): the -32767 runs that follow a toe value are
+  either toe dropouts within a stance, mostly a few milliseconds, or swing, mostly over 0.4 s;
+  the notebook prints their durations (cell finding-footswitch-coding). Runs are not debounced;
   `debounce` merges runs shorter than a threshold into the run before them, and the notebook
   shows 20, 30 and 50 ms and a shortest swing of 0.1 and 0.3 s. The first
   version of this attempt took the first heel value after any toe value; that rule counted
@@ -303,8 +304,11 @@ def visit_table(subjects: pd.DataFrame, walks: pd.DataFrame, fill_time: bool = F
 
 def ef_score(d: pd.DataFrame, reading: str = "sum") -> pd.Series:
     """Executive function Z-score from Category Fluency (category total) and the Trail Making B/A
-    ratio (Table 1, footnote c; the method of ref 41 is not given). Each part is standardized on
-    the 87 baseline visits; higher is better, so the ratio enters with a minus sign. Readings:
+    ratio (Table 1, footnote c). Ref 41 (Walsh et al. 2015, Global Adv Health Med 4:38-48), which
+    the paper cites for the method, standardizes each measure on "the overall mean and pooled
+    standard deviation among TC expert and TC-naïve groups combined", reverses the sign of the
+    Trail Making scores, and sums the z-scores. Here each part is standardized on the 87 baseline
+    visits; higher is better, so the ratio enters with a minus sign. Readings:
     `sum` of the two z-scores, `mean` of them, `restd` the sum standardized again."""
     b = d[d.visit == "V1"]
     zc = (d["category"] - b["category"].mean()) / b["category"].std()

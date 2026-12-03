@@ -10,14 +10,14 @@ randomized to six months of Tai Chi or usual care (three visits), with a table o
 | Stride series length (mean 527, SD 46, minimum 425) | Partially reproduced (SD and minimum match only on complete walks) |
 | Table 1, experts against naive adults | Reproduced (race and MMSE not in the dataset) |
 | Table 1, randomized arms | Reproduced |
-| Retention at 6 months | Reproduced |
+| Retention at 6 months | Reproduced (28 usual care by the table's rows; 27 by records) |
 | Experts have higher alpha in all five cross-sectional models | Reproduced, with signed DFA integration |
 | Cross-sectional Model 1 and Model 2 | Partially reproduced (effect sizes not matched) |
 | Cross-sectional Models 3 to 5 (significant expert advantage) | Not reproduced |
 | Gait speed and executive function, experts against naive | Reproduced |
 | Tai Chi slope of alpha greater in all longitudinal models | Partially reproduced (no difference significant; direction depends on the DFA box sizes) |
 | Longitudinal Models 1 and 2 | Partially reproduced (effect sizes not matched) |
-| Longitudinal Model 3 | Reproduced, under two of 64 readings |
+| Longitudinal Model 3 | Reproduced, under two of 64 readings; a change to partially reproduced is proposed for a third verification round |
 | Change in gait speed and executive function | Reproduced |
 | Dose response to Tai Chi hours | Blocked: data missing |
 
@@ -35,7 +35,8 @@ Checks made on the data (in the notebook's `sanity` cell): counts by group and v
 paper, record lengths, the footswitch value sets of every record, ranges of every variable used, lap
 lengths from distance and laps against the two hallways, and a clock check between footswitch stride
 times and the table's walking speed. After the first verification round the heel strike rule was
-corrected, and the notebook compares it with the first version's rule.
+corrected, and the notebook compares it with the first version's rule and prints the durations of the
+footswitch runs it rests on.
 
 - `reproduce_gow_2017.ipynb`: the analysis. It takes about 36 minutes, almost all of it streaming
   2.2 GB of records from PhysioNet.
