@@ -1,0 +1,2401 @@
+# Claims for Matran-Fernandez and Poli (2017), PLOS ONE, doi:10.1371/journal.pone.0178498, on
+# PhysioNet ltrsvp.
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"),
+# 2026-12-03, protocol pilot-20 as stated in docs/protocol.md.
+#
+# Text read: the version of record, open access, as served by Europe PMC (PMC5451058, JATS
+# flattened to paper/10.1371-journal.pone.0178498.txt). Introduction, Materials and methods,
+# Results, Discussion, Conclusions, Tables 1 to 10 and the figure legends. The paper has no
+# supplement. No PDF was supplied, so Figures 4 to 9 were not seen, only their legends and
+# the sentences that cite them. The equations of the Group-member selection and Theoretical
+# analysis sections are missing from the flattened text; their content is restated in the
+# surrounding prose. Tables 5 and 6 mark significant cells in bold face, and the flattened
+# text drops the bold, so which cells were significant is known only from the prose (all of
+# Table 5; "most" of Table 6).
+#
+# Code read: the paper links no code. The SVM, LDA and neural network implementations, the
+# grid of SVM C values and the neural network training settings are not given.
+#
+# Data the paper used: 11 volunteers (19 to 33 years, 4 female, 5 left-handed). EEG from 64
+# ear-referenced channels, BioSemi ActiveTwo at 2048 Hz, band-pass filtered 0.15 to 28 Hz and
+# downsampled to 64 Hz; no EOG, so blinks and eye movements were removed with a
+# correlation-based subtraction using (Fp1 - F1) and (Fp2 - F2). Grayscale aerial images of
+# London (640 by 640 px, 11.5 by 11.8 degrees) in RSVP bursts of 100 images at 5, 6 and 10 Hz,
+# 24 bursts per rate, presented from the lowest to the highest rate (not randomised). Each
+# burst held 10 targets, an airplane at a random position and rotation, so 240 targets per
+# rate. A target is lateral when the x coordinate of the airplane centroid is at least 1.2
+# degrees from the screen centre (144 of 240; 59 left, 85 right). Participants counted the
+# airplanes in each burst and reported the count. Participant 4 has no usable 6 Hz data and
+# participant 11 no usable 10 Hz data (Table 2), so each rate has 10 participants. The
+# PhysioNet record (paper's Data Availability, physionet.org/physiobank/database/ltrsvp/) is
+# meant to hold these recordings.
+#
+# Methods fixed by the paper. Epochs 200 to 400 ms after image onset (14 samples at 64 Hz),
+# baseline the mean of the 200 ms before onset, lateral targets only. Features: the
+# differences PO7-PO8, P7-P8, PO3-PO4 and O1-O2, 14 samples each, concatenated (56 features).
+# Single-user BCI: linear SVM; outer loop of 10 random 75/25 train/test splits; inside each,
+# a 10-fold stratified cross-validation on the training set to choose C. Performance is the
+# AUC of the analogue classifier outputs, left vs right. cBCIs: SC-cBCI averages the feature
+# vectors of a trial across members and trains one SVM; MC-cBCI averages the members' SVM
+# outputs; LDA-cBCI combines the members' outputs with an LDA. Group selection: a group is
+# accepted when max minus min of its members' individual AUCs (inner loop) is below delta
+# (5, 10, 15, 20, 25%, and 100% for no selection); comparisons with the average and best
+# member use outer-loop test AUCs. Target localisation: per participant, a neural network on
+# the same 56 features, lateral targets only, hidden layer of 5, 10 or 20 units with tanh or
+# sigmoid chosen on the training set, linear output; the cNN-BCI combines members' outputs with
+# an LDA regressor. Measures: Pearson correlation between real and predicted x coordinate,
+# and the slope of a regression line fitted to the predictions.
+#
+# Details the paper leaves open, with the readings named in the criteria:
+#   - Which training set the ERP plots use ("the training set of one split"). Readings: (a)
+#     the training set (75%) of one outer split; (b) all lateral-target epochs.
+#   - The unit of the Mann-Whitney test of N2pc peak amplitudes. Readings: (a) per epoch, the
+#     contra-minus-ipsi value at PO7/PO8 at the latency of the grand-average peak of that
+#     rate; (b) per epoch, the most negative contra-minus-ipsi value in 200 to 400 ms; (c) per
+#     participant, the peak of the participant's average.
+#   - The second p-value of the peak-amplitude test is printed "for 5 vs 6 Hz", while the
+#     next sentence says 5 and 6 Hz do not differ. Readings: (a) a misprint for 6 vs 10 Hz;
+#     (b) as printed.
+#   - The test of Table 2's last row, a "two-sided paired Mann-Whitney U test". Readings: (a)
+#     a Wilcoxon signed-rank test on the 10 per-participant pairs; (b) a Mann-Whitney U test
+#     of the two sets of 10 values. The outer-loop value per participant is (i) the mean or
+#     (ii) the median over the 10 outer test sets.
+#   - The test of rate differences in Table 2 is not named. Readings: (a) Kruskal-Wallis
+#     across rates on the per-participant AUCs; (b) pairwise two-sided Mann-Whitney U tests,
+#     Bonferroni over three pairs; (c) pairwise Wilcoxon signed-rank tests on participants
+#     with data at both rates, Bonferroni over three pairs.
+#   - Delta units. Readings: (a) an absolute AUC difference (5% = 0.05); (b) a difference
+#     relative to the group's best AUC. Reading (a) reproduces Table 3's 15% and 1% for delta
+#     5% from the rounded 6 Hz means of Table 2, so it is the main reading. "Below" is read as
+#     strictly less than.
+#   - The data the LDA of the LDA-cBCI and the LDA regressor of the cNN-BCI are fitted on.
+#     Readings: (a) the members' classifier outputs on the training set of the outer split;
+#     (b) cross-validated outputs from the inner loop.
+#   - The trial split for groups. All members of a group share the outer split of trials;
+#     how that is drawn is not stated. Readings: (a) one split of the trials common to all
+#     members; (b) each member's own split, keeping trials in the test set of all members.
+#   - The SVM C grid and the neural network training (folds, optimiser, seeds). Not given; a
+#     standard choice is made and the outcome rests on it.
+#   - "Median" in Tables 4 to 6. Readings: (a) over all accepted groups and the 10 outer
+#     splits pooled; (b) over groups of each group's mean over splits.
+#   - Percent changes in Tables 5 and 6. Readings: (a) the absolute AUC difference times 100;
+#     (b) the difference relative to the reference AUC, times 100.
+#   - The Bonferroni family for the Kolmogorov-Smirnov tests of Tables 5 and 6. Readings: (a)
+#     all non-empty cells of the table (102); (b) the cells of one method (34); (c) the cells of
+#     one row.
+#   - Which targets enter the correlation and slope of Tables 7 to 10 and Figs 8 and 9 ("all
+#     target images in the test set"). Readings: (a) lateral targets of the test sets; (b)
+#     all targets, central ones included. The slope is the regression of predicted on real x.
+#   - Which groups are formed for Tables 8 to 10. Read as all C(N, r) groups (as in the
+#     Collaborative left vs right classification section).
+#
+# Tolerances. Where a table gives a standard deviation (Tables 2, 7, 8, 9), the tolerance is
+# that SD, the paper's stated spread. Otherwise 10% of the value, except: Table 6 values near
+# zero, where 10% is below the printed precision, use 0.5 percentage points at least; Table 3
+# zeros use 1 percentage point, the table's printed precision.
+schema_version: 2
+dataset:
+  archive: physionet
+  id: ltrsvp
+paper: doi:10.1371/journal.pone.0178498
+claims:
+- id: lateral-target-counts
+  statement: Of the 240 targets, 144 are lateral (centroid at least 1.2 degrees from the screen
+    centre), 59 in the left and 85 in the right visual field.
+  source: Materials and methods, Experimental design, paragraph 4
+  quote: Using this criterion, approximately 60% (144 out of 240) of the targets were classed as
+    lateral. Of these, 59 were located on the Left Visual Field (LVF) and 85 on the Right Visual
+    Field (RVF).
+  expected:
+  - quantity: lateral targets
+    value: 144
+    tolerance: 14.4
+    unit: targets
+  - quantity: left visual field targets
+    value: 59
+    tolerance: 5.9
+    unit: targets
+  - quantity: right visual field targets
+    value: 85
+    tolerance: 8.5
+    unit: targets
+  criterion: Lateral is a centroid x coordinate at least 1.2 degrees from the centre, with 640 px
+    spanning 11.5 degrees (Methods, Experimental design), so about 66.8 px. Counted over the
+    240 targets of one rate; if the target sets differ between rates, each rate is counted and
+    the claim holds when any rate matches.
+- id: table1-plane-counts
+  statement: The average total plane count reported by participants falls as the presentation
+    rate rises (197.2, 186.7 and 157.2 of 240 at 5, 6 and 10 Hz; sensitivity 82.2%, 78.8%,
+    65.5%).
+  source: Results, Task difficulty, paragraph 1; Table 1
+  quote: Indeed, as shown in Table 1 , average plane counts decrease as the presentation rate
+    increases.
+  expected:
+  - quantity: average plane count, 5 Hz
+    value: 197.2
+    tolerance: 19.72
+    unit: planes
+  - quantity: average plane count, 6 Hz
+    value: 186.7
+    tolerance: 18.67
+    unit: planes
+  - quantity: average plane count, 10 Hz
+    value: 157.2
+    tolerance: 15.72
+    unit: planes
+  - quantity: sensitivity, 5 Hz
+    value: 82.2
+    tolerance: 8.22
+    unit: percent
+  - quantity: sensitivity, 6 Hz
+    value: 78.8
+    tolerance: 7.88
+    unit: percent
+  - quantity: sensitivity, 10 Hz
+    value: 65.5
+    tolerance: 6.55
+    unit: percent
+  criterion: Per participant and rate, the sum of the reported counts over the 24 bursts; the
+    mean over participants; sensitivity is that mean over 240 (Table 1 footnote). Reproduced
+    when all six values are within tolerance and the counts fall from 5 to 6 to 10 Hz.
+- id: fig4-n2pc-peak-amplitude
+  statement: The N2pc peak amplitude at 10 Hz (-1.12 uV) is significantly smaller than at 5 Hz
+    (-2.51 uV) and 6 Hz (-2.45 uV), which do not differ.
+  source: Results, ERP analysis, paragraphs 2 and 3; Fig 4
+  quote: The N2pc that is elicited at 10 Hz, with a peak amplitude of -1.12 μV , is significantly
+    smaller than for lower rates ( p = 1.9 × 10 −11 for 5 vs 10 Hz, and p = 6.7 × 10 −8 for 5 vs 6
+    Hz, after Bonferroni correction). There were no statistical differences in peak amplitudes
+    between the presentation rates of 5 (peak amplitude = -2.51 μV ) and 6 Hz (peak amplitude =
+    -2.45 μV ).
+  statistics:
+  - about: 5 vs 10 Hz
+    test: Mann-Whitney U test
+    p: 1.9e-11
+    corrected: Bonferroni
+  - about: printed as 5 vs 6 Hz, read as 6 vs 10 Hz
+    test: Mann-Whitney U test
+    p: 6.7e-8
+    corrected: Bonferroni
+  expected:
+  - quantity: N2pc peak amplitude, 5 Hz
+    value: -2.51
+    tolerance: 0.251
+    unit: uV
+  - quantity: N2pc peak amplitude, 6 Hz
+    value: -2.45
+    tolerance: 0.245
+    unit: uV
+  - quantity: N2pc peak amplitude, 10 Hz
+    value: -1.12
+    tolerance: 0.112
+    unit: uV
+  criterion: The N2pc is the contralateral minus ipsilateral waveform at PO7 and PO8 over
+    lateral-target epochs (Methods, Feature selection and classification; Fig 4 legend),
+    baseline the 200 ms before onset, grand-averaged over participants; the peak is its most
+    negative value. Epochs from (a) the training set of one outer split or (b) all lateral
+    epochs. Peak amplitudes compared with Mann-Whitney U tests, Bonferroni over three pairs,
+    on the per-epoch readings named in the header. Reproduced when, under one reading, the
+    three peaks are within tolerance, 10 Hz differs from 5 Hz and from 6 Hz at corrected p <
+    0.05, and 5 and 6 Hz do not.
+- id: fig4-n2pc-latency-shortens
+  statement: The latency of the N2pc peak tends to become shorter as the presentation rate
+    increases.
+  source: Results, ERP analysis, paragraph 2; Fig 4
+  quote: the latency of the N2pc (measured as the time when the difference waveform reaches its
+    peak) tends to become shorter as the presentation rate increases
+  criterion: The latency of the most negative point of the grand-average contra-minus-ipsi
+    waveform at PO7/PO8 (as in fig4-n2pc-peak-amplitude). The search window is not given;
+    readings (a) 200 to 400 ms, the paper's N2pc window, (b) 170 to 300 ms, the range the
+    Introduction cites. Reproduced when, under one reading, the 10 Hz latency is shorter than
+    the 5 Hz latency and the 6 Hz latency is not longer than the 5 Hz latency. Latencies are
+    resolved to one sample (15.6 ms at 64 Hz).
+- id: fig5-epoch-counts-by-distance
+  statement: At 10 Hz there are 70, 140, 150, 220 and 350 lateral-target epochs (across
+    participants) whose previous target was 2-3, 4-5, 6-7, 8-9 and 10-11 images earlier.
+  source: Results, Refractory period of the N2pc, paragraph 1; Fig 5
+  quote: There are 70, 140, 150, 220 and 350 epochs of each kind (across all participants),
+    respectively.
+  expected:
+  - quantity: epochs, distance 2-3
+    value: 70
+    tolerance: 7
+    unit: epochs
+  - quantity: epochs, distance 4-5
+    value: 140
+    tolerance: 14
+    unit: epochs
+  - quantity: epochs, distance 6-7
+    value: 150
+    tolerance: 15
+    unit: epochs
+  - quantity: epochs, distance 8-9
+    value: 220
+    tolerance: 22
+    unit: epochs
+  - quantity: epochs, distance 10-11
+    value: 350
+    tolerance: 35
+    unit: epochs
+  criterion: The distance is the number of image positions from the previous target in the
+    burst. The epochs are those of the Fig 5 legend, "across all epochs from the training set
+    of one split"; readings (a) the training set of one outer split; (b) all lateral-target
+    epochs at 10 Hz. Previous targets are read as any target, lateral or central. Reproduced
+    when, under one reading, all five counts are within tolerance.
+- id: fig5-no-refractory-effect
+  statement: At 10 Hz the N2pc of targets closely preceded by another target (2-3 images,
+    under 300 ms) is not significantly smaller than that of the other targets.
+  source: Results, Refractory period of the N2pc, paragraph 2; Fig 5
+  quote: Indeed, p = 0.27 for a one-sided Mann-Whitney U test comparing peak amplitudes of lateral
+    targets that are separated by less than 300 ms ... vs the rest, for all samples in the
+    interval 264–307 ms.
+  statistics:
+  - test: one-sided Mann-Whitney U test
+    p: 0.27
+  criterion: A claim of absence, judged on the paper's test. Contra-minus-ipsi values at
+    PO7/PO8 of 10 Hz lateral-target epochs, the "2-3" group against all other groups of Fig
+    5, using the values in 264 to 307 ms, with a one-sided Mann-Whitney U test (the
+    alternative that the 2-3 group is less negative). "For all samples in the interval" is
+    read as (a) all sample values in the interval pooled, or (b) one value per epoch, the most
+    negative sample in the interval. Reproduced when p >= 0.05 under the reading used, not
+    reproduced when p < 0.05; the effect size is reported either way.
+  depends_on:
+  - fig5-epoch-counts-by-distance
+- id: table2-participant-auc
+  statement: Single-trial single-user left vs right classification gives the per-participant
+    cross-validation mean AUCs of Table 2, from 0.55 to 0.91.
+  source: Results, Single-user left vs right classification, paragraph 1; Table 2
+  quote: Table 2 reports the mean AUC values obtained individually for each participant in left vs
+    right classification using single-trial sBCIs for each presentation rate. These values were
+    obtained, for each participant, across all test sets of the inner cross-validation loop.
+  expected:
+  - quantity: participant 1, 5 Hz
+    value: 0.78
+    tolerance: 0.04
+    unit: AUC
+  - quantity: participant 1, 6 Hz
+    value: 0.85
+    tolerance: 0.03
+    unit: AUC
+  - quantity: participant 1, 10 Hz
+    value: 0.80
+    tolerance: 0.04
+    unit: AUC
+  - quantity: participant 2, 5 Hz
+    value: 0.85
+    tolerance: 0.03
+    unit: AUC
+  - quantity: participant 2, 6 Hz
+    value: 0.91
+    tolerance: 0.02
+    unit: AUC
+  - quantity: participant 2, 10 Hz
+    value: 0.80
+    tolerance: 0.03
+    unit: AUC
+  - quantity: participant 3, 5 Hz
+    value: 0.78
+    tolerance: 0.05
+    unit: AUC
+  - quantity: participant 3, 6 Hz
+    value: 0.85
+    tolerance: 0.02
+    unit: AUC
+  - quantity: participant 3, 10 Hz
+    value: 0.83
+    tolerance: 0.03
+    unit: AUC
+  - quantity: participant 4, 5 Hz
+    value: 0.80
+    tolerance: 0.04
+    unit: AUC
+  - quantity: participant 4, 10 Hz
+    value: 0.60
+    tolerance: 0.08
+    unit: AUC
+  - quantity: participant 5, 5 Hz
+    value: 0.82
+    tolerance: 0.04
+    unit: AUC
+  - quantity: participant 5, 6 Hz
+    value: 0.82
+    tolerance: 0.03
+    unit: AUC
+  - quantity: participant 5, 10 Hz
+    value: 0.82
+    tolerance: 0.04
+    unit: AUC
+  - quantity: participant 6, 5 Hz
+    value: 0.66
+    tolerance: 0.04
+    unit: AUC
+  - quantity: participant 6, 6 Hz
+    value: 0.56
+    tolerance: 0.03
+    unit: AUC
+  - quantity: participant 6, 10 Hz
+    value: 0.55
+    tolerance: 0.03
+    unit: AUC
+  - quantity: participant 7, 5 Hz
+    value: 0.64
+    tolerance: 0.06
+    unit: AUC
+  - quantity: participant 7, 6 Hz
+    value: 0.76
+    tolerance: 0.04
+    unit: AUC
+  - quantity: participant 7, 10 Hz
+    value: 0.71
+    tolerance: 0.03
+    unit: AUC
+  - quantity: participant 8, 5 Hz
+    value: 0.61
+    tolerance: 0.06
+    unit: AUC
+  - quantity: participant 8, 6 Hz
+    value: 0.68
+    tolerance: 0.04
+    unit: AUC
+  - quantity: participant 8, 10 Hz
+    value: 0.60
+    tolerance: 0.05
+    unit: AUC
+  - quantity: participant 9, 5 Hz
+    value: 0.77
+    tolerance: 0.04
+    unit: AUC
+  - quantity: participant 9, 6 Hz
+    value: 0.73
+    tolerance: 0.03
+    unit: AUC
+  - quantity: participant 9, 10 Hz
+    value: 0.83
+    tolerance: 0.04
+    unit: AUC
+  - quantity: participant 10, 5 Hz
+    value: 0.66
+    tolerance: 0.04
+    unit: AUC
+  - quantity: participant 10, 6 Hz
+    value: 0.66
+    tolerance: 0.05
+    unit: AUC
+  - quantity: participant 10, 10 Hz
+    value: 0.55
+    tolerance: 0.04
+    unit: AUC
+  - quantity: participant 11, 5 Hz
+    value: 0.71
+    tolerance: 0.06
+    unit: AUC
+  - quantity: participant 11, 6 Hz
+    value: 0.76
+    tolerance: 0.03
+    unit: AUC
+  criterion: The pipeline of the Methods (Feature selection and classification; Individual
+    classification), the mean and SD over the 100 inner test folds (10 outer splits by 10
+    folds). The C grid is not given; a standard log grid (1e-3 to 1e3) is used and the outcome
+    rests on it. Reproduced when at least 26 of the 31 values are within tolerance (the
+    stated SD); partially reproduced for 16 to 25; not reproduced otherwise. Participants are
+    matched by the dataset's numbering, which is assumed to follow the paper's.
+- id: table2-median-auc
+  statement: The median single-user AUCs are 0.77, 0.76 and 0.75 at 5, 6 and 10 Hz in the inner
+    loop, and 0.77, 0.77 and 0.72 on the outer test sets.
+  source: Results, Single-user left vs right classification, paragraphs 1 and 2; Table 2
+  quote: The table also includes the median AUCs across all participants and test sets of the
+    outer loop.
+  depends_on:
+  - table2-participant-auc
+  expected:
+  - quantity: median AUC, 5 Hz
+    value: 0.77
+    tolerance: 0.077
+    unit: AUC
+  - quantity: median AUC, 6 Hz
+    value: 0.76
+    tolerance: 0.076
+    unit: AUC
+  - quantity: median AUC, 10 Hz
+    value: 0.75
+    tolerance: 0.075
+    unit: AUC
+  - quantity: median AUC on outer test sets, 5 Hz
+    value: 0.77
+    tolerance: 0.077
+    unit: AUC
+  - quantity: median AUC on outer test sets, 6 Hz
+    value: 0.77
+    tolerance: 0.077
+    unit: AUC
+  - quantity: median AUC on outer test sets, 10 Hz
+    value: 0.72
+    tolerance: 0.072
+    unit: AUC
+  criterion: The "Median" row is read as the median of the per-participant means of Table 2;
+    the test-set median is over all participants and the 10 outer test sets (100 values per
+    rate), as the Results state.
+- id: table2-inner-outer-agree
+  statement: Each participant's inner-loop performance does not differ significantly from the
+    outer-loop performance at any rate (p = 0.79, 0.12, 0.28 at 5, 6, 10 Hz).
+  source: Results, Single-user left vs right classification, paragraph 1; Table 2, last row
+  quote: The last row reports the p value of a two-sided paired Mann-Whitney U test comparing each
+    individual’s average performance in the inner cross-validation loop with his/her performance
+    in the outer loop, showing that there are no significant differences between them even
+    before Bonferroni correction (i.e., p > 0.05 for all presentation rates).
+  statistics:
+  - about: 5 Hz
+    test: two-sided paired Mann-Whitney U test
+    p: 0.79
+  - about: 6 Hz
+    test: two-sided paired Mann-Whitney U test
+    p: 0.12
+  - about: 10 Hz
+    test: two-sided paired Mann-Whitney U test
+    p: 0.28
+  depends_on:
+  - table2-participant-auc
+  criterion: A claim of absence, judged on the paper's test, uncorrected, per rate. The test
+    as named mixes a paired design with a two-sample test; readings (a) Wilcoxon signed-rank on
+    the 10 per-participant pairs, (b) Mann-Whitney U on the two sets of 10, with the outer
+    value the (i) mean or (ii) median over the 10 outer test sets. Reproduced when p > 0.05 at
+    all three rates under reading (a)(i); not reproduced when any rate has p <= 0.05. The other
+    readings and the differences are shown.
+- id: table2-no-rate-difference
+  statement: The differences in single-user performance between presentation rates are not
+    statistically significant.
+  source: Results, Single-user left vs right classification, paragraph 3; Table 2
+  quote: However, the differences in performance observed in Table 2 for the different
+    presentation rates are not statistically significant.
+  depends_on:
+  - table2-participant-auc
+  criterion: A claim of absence. The paper does not name the test; the readings are those of
+    the header (Kruskal-Wallis; pairwise Mann-Whitney with Bonferroni over three pairs;
+    pairwise Wilcoxon signed-rank on participants with both rates, Bonferroni over three
+    pairs), on the per-participant mean AUCs. Reproduced when no reading finds p < 0.05;
+    not reproduced when every reading does; otherwise the outcome rests on the reading
+    adopted (Kruskal-Wallis, the one test of all three rates). The differences of medians are
+    reported.
+- id: table2-top-quartile
+  statement: Performance of most participants is well above chance (AUC 0.5), and the top
+    quartile of participants have AUCs of at least 0.80.
+  source: Results, Single-user left vs right classification, paragraph 4; Table 2
+  quote: It is worth noting that performance for most participants is well above that of a random
+    classifier (i.e., AUC = 0.5) and that the top quartile of our participants have AUCs ≥ 0.80.
+  depends_on:
+  - table2-participant-auc
+  criterion: Over the 31 participant and rate values of Table 2 recomputed. Reproduced when the
+    75th percentile of the values is at least 0.795 (0.80 at the table's two-digit precision)
+    and more than half of the values are above 0.6. The paper does not say whether quartiles
+    are taken per rate or pooled; per rate is shown as a variant.
+- id: table3-accepted-groups
+  statement: At 6 Hz the fraction of groups accepted by the similarity threshold falls with
+    group size and rises with delta, from 15% of pairs at delta 5% to 0% for groups of 9.
+  source: Results, Collaborative left vs right classification, paragraphs 1 and 2; Table 3
+  quote: Table 3 reports the effects that different values of the dissimilarity-index threshold δ
+    (see Group-member selection section) have on the fraction of groups that can be accepted for
+    the presentation rate of 6 Hz.
+  depends_on:
+  - table2-participant-auc
+  expected:
+  - quantity: delta 5%, size 2
+    value: 15
+    tolerance: 1.5
+    unit: percent
+  - quantity: delta 5%, size 3
+    value: 1
+    tolerance: 1
+    unit: percent
+  - quantity: delta 5%, size 4
+    value: 0
+    tolerance: 1
+    unit: percent
+  - quantity: delta 10%, size 2
+    value: 48
+    tolerance: 4.8
+    unit: percent
+  - quantity: delta 10%, size 3
+    value: 16
+    tolerance: 1.6
+    unit: percent
+  - quantity: delta 10%, size 4
+    value: 3
+    tolerance: 1
+    unit: percent
+  - quantity: delta 10%, size 5
+    value: 0
+    tolerance: 1
+    unit: percent
+  - quantity: delta 15%, size 2
+    value: 64
+    tolerance: 6.4
+    unit: percent
+  - quantity: delta 15%, size 3
+    value: 32
+    tolerance: 3.2
+    unit: percent
+  - quantity: delta 15%, size 4
+    value: 12
+    tolerance: 1.2
+    unit: percent
+  - quantity: delta 15%, size 5
+    value: 3
+    tolerance: 1
+    unit: percent
+  - quantity: delta 15%, size 6
+    value: 0
+    tolerance: 1
+    unit: percent
+  - quantity: delta 20%, size 2
+    value: 82
+    tolerance: 8.2
+    unit: percent
+  - quantity: delta 20%, size 3
+    value: 61
+    tolerance: 6.1
+    unit: percent
+  - quantity: delta 20%, size 4
+    value: 43
+    tolerance: 4.3
+    unit: percent
+  - quantity: delta 20%, size 5
+    value: 28
+    tolerance: 2.8
+    unit: percent
+  - quantity: delta 20%, size 6
+    value: 16
+    tolerance: 1.6
+    unit: percent
+  - quantity: delta 20%, size 7
+    value: 7
+    tolerance: 1
+    unit: percent
+  - quantity: delta 20%, size 8
+    value: 2
+    tolerance: 1
+    unit: percent
+  - quantity: delta 20%, size 9
+    value: 0
+    tolerance: 1
+    unit: percent
+  - quantity: delta 25%, size 2
+    value: 88
+    tolerance: 8.8
+    unit: percent
+  - quantity: delta 25%, size 3
+    value: 72
+    tolerance: 7.2
+    unit: percent
+  - quantity: delta 25%, size 4
+    value: 54
+    tolerance: 5.4
+    unit: percent
+  - quantity: delta 25%, size 5
+    value: 38
+    tolerance: 3.8
+    unit: percent
+  - quantity: delta 25%, size 6
+    value: 23
+    tolerance: 2.3
+    unit: percent
+  - quantity: delta 25%, size 7
+    value: 12
+    tolerance: 1.2
+    unit: percent
+  - quantity: delta 25%, size 8
+    value: 4
+    tolerance: 1
+    unit: percent
+  - quantity: delta 25%, size 9
+    value: 0
+    tolerance: 1
+    unit: percent
+  criterion: Over all C(10, r) groups of the 10 participants with 6 Hz data, the percentage
+    whose max minus min individual inner-loop mean AUC is below delta (header, delta units).
+    Cells printed 0% for larger sizes at the same delta are included through the first zero
+    of each row. Reproduced when at least 24 of the 28 cells are within tolerance; partially
+    for 16 to 23. The counts from the rounded Table 2 means are shown as a variant.
+- id: table4-cbci-auc
+  statement: At 6 Hz the collaborative BCIs reach the median AUCs of Table 4 (0.84 to 0.98),
+    markedly higher than single-user BCIs; AUCs rise with group size and generally fall with
+    increasing dissimilarity threshold.
+  source: Results, Collaborative left vs right classification, paragraph 3; Table 4
+  quote: Comparing this table with the median AUCs obtained in single-user BCIs reported on Table 2
+    , it can be seen that AUCs are markedly higher for collaborative BCIs than for single-user
+    BCIs. Generally, performance of cBCIs decreases with increasing dissimilarity indices, but,
+    even when no participant selection is performed (i.e., δ = 100%), on average, cBCIs are
+    better than the corresponding single-user BCI.
+  depends_on:
+  - table2-participant-auc
+  - table3-accepted-groups
+  expected:
+  - quantity: SC-cBCI, delta 5%, group size 2
+    value: 0.84
+    tolerance: 0.084
+    unit: AUC
+  - quantity: SC-cBCI, delta 5%, group size 3
+    value: 0.9
+    tolerance: 0.09
+    unit: AUC
+  - quantity: SC-cBCI, delta 10%, group size 2
+    value: 0.87
+    tolerance: 0.087
+    unit: AUC
+  - quantity: SC-cBCI, delta 10%, group size 3
+    value: 0.91
+    tolerance: 0.091
+    unit: AUC
+  - quantity: SC-cBCI, delta 10%, group size 4
+    value: 0.94
+    tolerance: 0.094
+    unit: AUC
+  - quantity: SC-cBCI, delta 10%, group size 5
+    value: 0.97
+    tolerance: 0.097
+    unit: AUC
+  - quantity: SC-cBCI, delta 15%, group size 2
+    value: 0.87
+    tolerance: 0.087
+    unit: AUC
+  - quantity: SC-cBCI, delta 15%, group size 3
+    value: 0.9
+    tolerance: 0.09
+    unit: AUC
+  - quantity: SC-cBCI, delta 15%, group size 4
+    value: 0.93
+    tolerance: 0.093
+    unit: AUC
+  - quantity: SC-cBCI, delta 15%, group size 5
+    value: 0.95
+    tolerance: 0.095
+    unit: AUC
+  - quantity: SC-cBCI, delta 15%, group size 6
+    value: 0.96
+    tolerance: 0.096
+    unit: AUC
+  - quantity: SC-cBCI, delta 20%, group size 2
+    value: 0.86
+    tolerance: 0.086
+    unit: AUC
+  - quantity: SC-cBCI, delta 20%, group size 3
+    value: 0.89
+    tolerance: 0.089
+    unit: AUC
+  - quantity: SC-cBCI, delta 20%, group size 4
+    value: 0.91
+    tolerance: 0.091
+    unit: AUC
+  - quantity: SC-cBCI, delta 20%, group size 5
+    value: 0.93
+    tolerance: 0.093
+    unit: AUC
+  - quantity: SC-cBCI, delta 20%, group size 6
+    value: 0.95
+    tolerance: 0.095
+    unit: AUC
+  - quantity: SC-cBCI, delta 20%, group size 7
+    value: 0.95
+    tolerance: 0.095
+    unit: AUC
+  - quantity: SC-cBCI, delta 20%, group size 8
+    value: 0.95
+    tolerance: 0.095
+    unit: AUC
+  - quantity: SC-cBCI, delta 25%, group size 2
+    value: 0.85
+    tolerance: 0.085
+    unit: AUC
+  - quantity: SC-cBCI, delta 25%, group size 3
+    value: 0.88
+    tolerance: 0.088
+    unit: AUC
+  - quantity: SC-cBCI, delta 25%, group size 4
+    value: 0.91
+    tolerance: 0.091
+    unit: AUC
+  - quantity: SC-cBCI, delta 25%, group size 5
+    value: 0.94
+    tolerance: 0.094
+    unit: AUC
+  - quantity: SC-cBCI, delta 25%, group size 6
+    value: 0.95
+    tolerance: 0.095
+    unit: AUC
+  - quantity: SC-cBCI, delta 25%, group size 7
+    value: 0.96
+    tolerance: 0.096
+    unit: AUC
+  - quantity: SC-cBCI, delta 25%, group size 8
+    value: 0.97
+    tolerance: 0.097
+    unit: AUC
+  - quantity: SC-cBCI, delta 100%, group size 2
+    value: 0.84
+    tolerance: 0.084
+    unit: AUC
+  - quantity: SC-cBCI, delta 100%, group size 3
+    value: 0.87
+    tolerance: 0.087
+    unit: AUC
+  - quantity: SC-cBCI, delta 100%, group size 4
+    value: 0.9
+    tolerance: 0.09
+    unit: AUC
+  - quantity: SC-cBCI, delta 100%, group size 5
+    value: 0.92
+    tolerance: 0.092
+    unit: AUC
+  - quantity: SC-cBCI, delta 100%, group size 6
+    value: 0.93
+    tolerance: 0.093
+    unit: AUC
+  - quantity: SC-cBCI, delta 100%, group size 7
+    value: 0.95
+    tolerance: 0.095
+    unit: AUC
+  - quantity: SC-cBCI, delta 100%, group size 8
+    value: 0.96
+    tolerance: 0.096
+    unit: AUC
+  - quantity: SC-cBCI, delta 100%, group size 9
+    value: 0.96
+    tolerance: 0.096
+    unit: AUC
+  - quantity: SC-cBCI, delta 100%, group size 10
+    value: 0.97
+    tolerance: 0.097
+    unit: AUC
+  - quantity: MC-cBCI, delta 5%, group size 2
+    value: 0.84
+    tolerance: 0.084
+    unit: AUC
+  - quantity: MC-cBCI, delta 5%, group size 3
+    value: 0.92
+    tolerance: 0.092
+    unit: AUC
+  - quantity: MC-cBCI, delta 10%, group size 2
+    value: 0.87
+    tolerance: 0.087
+    unit: AUC
+  - quantity: MC-cBCI, delta 10%, group size 3
+    value: 0.92
+    tolerance: 0.092
+    unit: AUC
+  - quantity: MC-cBCI, delta 10%, group size 4
+    value: 0.95
+    tolerance: 0.095
+    unit: AUC
+  - quantity: MC-cBCI, delta 10%, group size 5
+    value: 0.97
+    tolerance: 0.097
+    unit: AUC
+  - quantity: MC-cBCI, delta 15%, group size 2
+    value: 0.86
+    tolerance: 0.086
+    unit: AUC
+  - quantity: MC-cBCI, delta 15%, group size 3
+    value: 0.91
+    tolerance: 0.091
+    unit: AUC
+  - quantity: MC-cBCI, delta 15%, group size 4
+    value: 0.95
+    tolerance: 0.095
+    unit: AUC
+  - quantity: MC-cBCI, delta 15%, group size 5
+    value: 0.96
+    tolerance: 0.096
+    unit: AUC
+  - quantity: MC-cBCI, delta 15%, group size 6
+    value: 0.98
+    tolerance: 0.098
+    unit: AUC
+  - quantity: MC-cBCI, delta 20%, group size 2
+    value: 0.86
+    tolerance: 0.086
+    unit: AUC
+  - quantity: MC-cBCI, delta 20%, group size 3
+    value: 0.91
+    tolerance: 0.091
+    unit: AUC
+  - quantity: MC-cBCI, delta 20%, group size 4
+    value: 0.93
+    tolerance: 0.093
+    unit: AUC
+  - quantity: MC-cBCI, delta 20%, group size 5
+    value: 0.95
+    tolerance: 0.095
+    unit: AUC
+  - quantity: MC-cBCI, delta 20%, group size 6
+    value: 0.96
+    tolerance: 0.096
+    unit: AUC
+  - quantity: MC-cBCI, delta 20%, group size 7
+    value: 0.96
+    tolerance: 0.096
+    unit: AUC
+  - quantity: MC-cBCI, delta 20%, group size 8
+    value: 0.97
+    tolerance: 0.097
+    unit: AUC
+  - quantity: MC-cBCI, delta 25%, group size 2
+    value: 0.86
+    tolerance: 0.086
+    unit: AUC
+  - quantity: MC-cBCI, delta 25%, group size 3
+    value: 0.91
+    tolerance: 0.091
+    unit: AUC
+  - quantity: MC-cBCI, delta 25%, group size 4
+    value: 0.93
+    tolerance: 0.093
+    unit: AUC
+  - quantity: MC-cBCI, delta 25%, group size 5
+    value: 0.95
+    tolerance: 0.095
+    unit: AUC
+  - quantity: MC-cBCI, delta 25%, group size 6
+    value: 0.96
+    tolerance: 0.096
+    unit: AUC
+  - quantity: MC-cBCI, delta 25%, group size 7
+    value: 0.97
+    tolerance: 0.097
+    unit: AUC
+  - quantity: MC-cBCI, delta 25%, group size 8
+    value: 0.98
+    tolerance: 0.098
+    unit: AUC
+  - quantity: MC-cBCI, delta 100%, group size 2
+    value: 0.85
+    tolerance: 0.085
+    unit: AUC
+  - quantity: MC-cBCI, delta 100%, group size 3
+    value: 0.89
+    tolerance: 0.089
+    unit: AUC
+  - quantity: MC-cBCI, delta 100%, group size 4
+    value: 0.92
+    tolerance: 0.092
+    unit: AUC
+  - quantity: MC-cBCI, delta 100%, group size 5
+    value: 0.94
+    tolerance: 0.094
+    unit: AUC
+  - quantity: MC-cBCI, delta 100%, group size 6
+    value: 0.95
+    tolerance: 0.095
+    unit: AUC
+  - quantity: MC-cBCI, delta 100%, group size 7
+    value: 0.96
+    tolerance: 0.096
+    unit: AUC
+  - quantity: MC-cBCI, delta 100%, group size 8
+    value: 0.97
+    tolerance: 0.097
+    unit: AUC
+  - quantity: MC-cBCI, delta 100%, group size 9
+    value: 0.97
+    tolerance: 0.097
+    unit: AUC
+  - quantity: MC-cBCI, delta 100%, group size 10
+    value: 0.98
+    tolerance: 0.098
+    unit: AUC
+  - quantity: LDA-cBCI, delta 5%, group size 2
+    value: 0.84
+    tolerance: 0.084
+    unit: AUC
+  - quantity: LDA-cBCI, delta 5%, group size 3
+    value: 0.92
+    tolerance: 0.092
+    unit: AUC
+  - quantity: LDA-cBCI, delta 10%, group size 2
+    value: 0.87
+    tolerance: 0.087
+    unit: AUC
+  - quantity: LDA-cBCI, delta 10%, group size 3
+    value: 0.93
+    tolerance: 0.093
+    unit: AUC
+  - quantity: LDA-cBCI, delta 10%, group size 4
+    value: 0.95
+    tolerance: 0.095
+    unit: AUC
+  - quantity: LDA-cBCI, delta 10%, group size 5
+    value: 0.97
+    tolerance: 0.097
+    unit: AUC
+  - quantity: LDA-cBCI, delta 15%, group size 2
+    value: 0.86
+    tolerance: 0.086
+    unit: AUC
+  - quantity: LDA-cBCI, delta 15%, group size 3
+    value: 0.92
+    tolerance: 0.092
+    unit: AUC
+  - quantity: LDA-cBCI, delta 15%, group size 4
+    value: 0.95
+    tolerance: 0.095
+    unit: AUC
+  - quantity: LDA-cBCI, delta 15%, group size 5
+    value: 0.97
+    tolerance: 0.097
+    unit: AUC
+  - quantity: LDA-cBCI, delta 15%, group size 6
+    value: 0.98
+    tolerance: 0.098
+    unit: AUC
+  - quantity: LDA-cBCI, delta 20%, group size 2
+    value: 0.86
+    tolerance: 0.086
+    unit: AUC
+  - quantity: LDA-cBCI, delta 20%, group size 3
+    value: 0.91
+    tolerance: 0.091
+    unit: AUC
+  - quantity: LDA-cBCI, delta 20%, group size 4
+    value: 0.94
+    tolerance: 0.094
+    unit: AUC
+  - quantity: LDA-cBCI, delta 20%, group size 5
+    value: 0.95
+    tolerance: 0.095
+    unit: AUC
+  - quantity: LDA-cBCI, delta 20%, group size 6
+    value: 0.96
+    tolerance: 0.096
+    unit: AUC
+  - quantity: LDA-cBCI, delta 20%, group size 7
+    value: 0.96
+    tolerance: 0.096
+    unit: AUC
+  - quantity: LDA-cBCI, delta 20%, group size 8
+    value: 0.97
+    tolerance: 0.097
+    unit: AUC
+  - quantity: LDA-cBCI, delta 25%, group size 2
+    value: 0.86
+    tolerance: 0.086
+    unit: AUC
+  - quantity: LDA-cBCI, delta 25%, group size 3
+    value: 0.91
+    tolerance: 0.091
+    unit: AUC
+  - quantity: LDA-cBCI, delta 25%, group size 4
+    value: 0.93
+    tolerance: 0.093
+    unit: AUC
+  - quantity: LDA-cBCI, delta 25%, group size 5
+    value: 0.95
+    tolerance: 0.095
+    unit: AUC
+  - quantity: LDA-cBCI, delta 25%, group size 6
+    value: 0.96
+    tolerance: 0.096
+    unit: AUC
+  - quantity: LDA-cBCI, delta 25%, group size 7
+    value: 0.97
+    tolerance: 0.097
+    unit: AUC
+  - quantity: LDA-cBCI, delta 25%, group size 8
+    value: 0.98
+    tolerance: 0.098
+    unit: AUC
+  - quantity: LDA-cBCI, delta 100%, group size 2
+    value: 0.86
+    tolerance: 0.086
+    unit: AUC
+  - quantity: LDA-cBCI, delta 100%, group size 3
+    value: 0.9
+    tolerance: 0.09
+    unit: AUC
+  - quantity: LDA-cBCI, delta 100%, group size 4
+    value: 0.92
+    tolerance: 0.092
+    unit: AUC
+  - quantity: LDA-cBCI, delta 100%, group size 5
+    value: 0.94
+    tolerance: 0.094
+    unit: AUC
+  - quantity: LDA-cBCI, delta 100%, group size 6
+    value: 0.95
+    tolerance: 0.095
+    unit: AUC
+  - quantity: LDA-cBCI, delta 100%, group size 7
+    value: 0.96
+    tolerance: 0.096
+    unit: AUC
+  - quantity: LDA-cBCI, delta 100%, group size 8
+    value: 0.96
+    tolerance: 0.096
+    unit: AUC
+  - quantity: LDA-cBCI, delta 100%, group size 9
+    value: 0.97
+    tolerance: 0.097
+    unit: AUC
+  - quantity: LDA-cBCI, delta 100%, group size 10
+    value: 0.97
+    tolerance: 0.097
+    unit: AUC
+  criterion: Per the Methods (Collaborative classification; Group-member selection), the
+    three cBCIs at 6 Hz for every accepted group, AUC on the outer test sets, the median as
+    read in the header. Readings for the LDA training data and the group trial split are in
+    the header. Reproduced when at least 90% of the 102 cells are within tolerance and every
+    delta 100% median exceeds the 6 Hz single-user test-set median; partially reproduced when
+    at least 60% of cells are within tolerance.
+- id: table4-selection-smaller-groups
+  statement: With group selection, smaller groups reach a given AUC; the smaller delta, the
+    smaller the group needed to reach, say, an AUC of 0.95.
+  source: Results, Collaborative left vs right classification, paragraph 3; Table 4
+  quote: For any particular level of performance one may want to achieve, say an AUC of 0.95, one
+    can see in the table the benefit of our group selection strategy, that is, the smaller δ the
+    smaller the group required to achieve the target level of performance.
+  depends_on:
+  - table4-cbci-auc
+  criterion: From the recomputed Table 4, for each method, the smallest group size whose median
+    AUC is at least 0.95, per delta. Reproduced when, for each method, that size at delta 10%
+    is smaller than at delta 100% (in Table 4, 5 against 7 for SC-cBCI, 4 against 6 for MC and
+    LDA), and the size never grows as delta falls among deltas where it exists.
+- id: decision-fusion-beats-signal-fusion
+  statement: The two decision-level cBCIs (MC-cBCI, LDA-cBCI) outperform the signal-level
+    SC-cBCI, which still outperforms single-user BCIs; LDA weighting further raises average
+    group performance over MC-cBCI.
+  source: Discussion, paragraphs 10 and 11; Tables 4 to 6
+  quote: As expected from previous literature [ 5 , 48 , 49 ], the latter outperformed the signal
+    fusion level. However, even the SC-cBCI method was capable of outperforming single-user BCIs.
+  depends_on:
+  - table4-cbci-auc
+  criterion: The paper reports no test. From the recomputed Tables 4 and 5, over the cells
+    present for all methods. Reproduced when the MC-cBCI and the LDA-cBCI medians are each
+    greater than or equal to the SC-cBCI median in at least 80% of the cells and greater in
+    at least half, and the SC-cBCI gains over the average member (Table 5) are all positive.
+    The LDA against MC comparison is reported; it is the paper's reading of the Discussion,
+    not part of the outcome.
+- id: table5-gain-over-average
+  statement: At 6 Hz every cBCI type, at every delta and group size, outperforms the average
+    member of the group (Table 5, +3.9% to +26.4%), significantly in every cell.
+  source: Results, Comparison of the cBCI with the average group member, paragraphs 1 and 2;
+    Table 5
+  quote: All values in the table are positive, indicating that, irrespective of the
+    dissimilarity-index threshold δ and stimulation frequency, cBCIs produce better AUCs than the
+    unintelligent system that randomly picks the responses of an individual in a group. These
+    improvements are statistically significant at a presentation rate of 6 Hz for all values of δ
+    and all types of cBCIs.
+  statistics:
+  - test: two-sample one-sided Kolmogorov-Smirnov test, group AUCs against the mean AUC of the
+      group's members
+    p: 0.05
+    p_relation: "<"
+    corrected: Bonferroni
+  depends_on:
+  - table4-cbci-auc
+  expected:
+  - quantity: SC-cBCI, delta 5%, group size 2
+    value: 4.0
+    tolerance: 0.4
+    unit: percent
+  - quantity: SC-cBCI, delta 5%, group size 3
+    value: 8.4
+    tolerance: 0.84
+    unit: percent
+  - quantity: SC-cBCI, delta 10%, group size 2
+    value: 3.9
+    tolerance: 0.39
+    unit: percent
+  - quantity: SC-cBCI, delta 10%, group size 3
+    value: 9.2
+    tolerance: 0.92
+    unit: percent
+  - quantity: SC-cBCI, delta 10%, group size 4
+    value: 12.9
+    tolerance: 1.29
+    unit: percent
+  - quantity: SC-cBCI, delta 10%, group size 5
+    value: 15.9
+    tolerance: 1.59
+    unit: percent
+  - quantity: SC-cBCI, delta 15%, group size 2
+    value: 4.8
+    tolerance: 0.48
+    unit: percent
+  - quantity: SC-cBCI, delta 15%, group size 3
+    value: 10.1
+    tolerance: 1.01
+    unit: percent
+  - quantity: SC-cBCI, delta 15%, group size 4
+    value: 12.5
+    tolerance: 1.25
+    unit: percent
+  - quantity: SC-cBCI, delta 15%, group size 5
+    value: 15.7
+    tolerance: 1.57
+    unit: percent
+  - quantity: SC-cBCI, delta 15%, group size 6
+    value: 16.3
+    tolerance: 1.63
+    unit: percent
+  - quantity: SC-cBCI, delta 20%, group size 2
+    value: 4.8
+    tolerance: 0.48
+    unit: percent
+  - quantity: SC-cBCI, delta 20%, group size 3
+    value: 10.4
+    tolerance: 1.04
+    unit: percent
+  - quantity: SC-cBCI, delta 20%, group size 4
+    value: 13.7
+    tolerance: 1.37
+    unit: percent
+  - quantity: SC-cBCI, delta 20%, group size 5
+    value: 16.1
+    tolerance: 1.61
+    unit: percent
+  - quantity: SC-cBCI, delta 20%, group size 6
+    value: 18.1
+    tolerance: 1.81
+    unit: percent
+  - quantity: SC-cBCI, delta 20%, group size 7
+    value: 19.5
+    tolerance: 1.95
+    unit: percent
+  - quantity: SC-cBCI, delta 20%, group size 8
+    value: 20.1
+    tolerance: 2.01
+    unit: percent
+  - quantity: SC-cBCI, delta 25%, group size 2
+    value: 5.6
+    tolerance: 0.56
+    unit: percent
+  - quantity: SC-cBCI, delta 25%, group size 3
+    value: 10.3
+    tolerance: 1.03
+    unit: percent
+  - quantity: SC-cBCI, delta 25%, group size 4
+    value: 13.6
+    tolerance: 1.36
+    unit: percent
+  - quantity: SC-cBCI, delta 25%, group size 5
+    value: 16.1
+    tolerance: 1.61
+    unit: percent
+  - quantity: SC-cBCI, delta 25%, group size 6
+    value: 17.9
+    tolerance: 1.79
+    unit: percent
+  - quantity: SC-cBCI, delta 25%, group size 7
+    value: 19.3
+    tolerance: 1.93
+    unit: percent
+  - quantity: SC-cBCI, delta 25%, group size 8
+    value: 20.0
+    tolerance: 2.0
+    unit: percent
+  - quantity: SC-cBCI, delta 100%, group size 2
+    value: 6.1
+    tolerance: 0.61
+    unit: percent
+  - quantity: SC-cBCI, delta 100%, group size 3
+    value: 10.9
+    tolerance: 1.09
+    unit: percent
+  - quantity: SC-cBCI, delta 100%, group size 4
+    value: 14.5
+    tolerance: 1.45
+    unit: percent
+  - quantity: SC-cBCI, delta 100%, group size 5
+    value: 17.0
+    tolerance: 1.7
+    unit: percent
+  - quantity: SC-cBCI, delta 100%, group size 6
+    value: 18.6
+    tolerance: 1.86
+    unit: percent
+  - quantity: SC-cBCI, delta 100%, group size 7
+    value: 20.4
+    tolerance: 2.04
+    unit: percent
+  - quantity: SC-cBCI, delta 100%, group size 8
+    value: 21.7
+    tolerance: 2.17
+    unit: percent
+  - quantity: SC-cBCI, delta 100%, group size 9
+    value: 22.6
+    tolerance: 2.26
+    unit: percent
+  - quantity: SC-cBCI, delta 100%, group size 10
+    value: 23.5
+    tolerance: 2.35
+    unit: percent
+  - quantity: MC-cBCI, delta 5%, group size 2
+    value: 7.4
+    tolerance: 0.74
+    unit: percent
+  - quantity: MC-cBCI, delta 5%, group size 3
+    value: 12.8
+    tolerance: 1.28
+    unit: percent
+  - quantity: MC-cBCI, delta 10%, group size 2
+    value: 7.0
+    tolerance: 0.7
+    unit: percent
+  - quantity: MC-cBCI, delta 10%, group size 3
+    value: 12.2
+    tolerance: 1.22
+    unit: percent
+  - quantity: MC-cBCI, delta 10%, group size 4
+    value: 15.5
+    tolerance: 1.55
+    unit: percent
+  - quantity: MC-cBCI, delta 10%, group size 5
+    value: 18.0
+    tolerance: 1.8
+    unit: percent
+  - quantity: MC-cBCI, delta 15%, group size 2
+    value: 7.3
+    tolerance: 0.73
+    unit: percent
+  - quantity: MC-cBCI, delta 15%, group size 3
+    value: 12.2
+    tolerance: 1.22
+    unit: percent
+  - quantity: MC-cBCI, delta 15%, group size 4
+    value: 15.2
+    tolerance: 1.52
+    unit: percent
+  - quantity: MC-cBCI, delta 15%, group size 5
+    value: 17.5
+    tolerance: 1.75
+    unit: percent
+  - quantity: MC-cBCI, delta 15%, group size 6
+    value: 19.1
+    tolerance: 1.91
+    unit: percent
+  - quantity: MC-cBCI, delta 20%, group size 2
+    value: 7.2
+    tolerance: 0.72
+    unit: percent
+  - quantity: MC-cBCI, delta 20%, group size 3
+    value: 12.3
+    tolerance: 1.23
+    unit: percent
+  - quantity: MC-cBCI, delta 20%, group size 4
+    value: 15.7
+    tolerance: 1.57
+    unit: percent
+  - quantity: MC-cBCI, delta 20%, group size 5
+    value: 18.4
+    tolerance: 1.84
+    unit: percent
+  - quantity: MC-cBCI, delta 20%, group size 6
+    value: 19.9
+    tolerance: 1.99
+    unit: percent
+  - quantity: MC-cBCI, delta 20%, group size 7
+    value: 22.1
+    tolerance: 2.21
+    unit: percent
+  - quantity: MC-cBCI, delta 20%, group size 8
+    value: 23.0
+    tolerance: 2.3
+    unit: percent
+  - quantity: MC-cBCI, delta 25%, group size 2
+    value: 7.2
+    tolerance: 0.72
+    unit: percent
+  - quantity: MC-cBCI, delta 25%, group size 3
+    value: 12.3
+    tolerance: 1.23
+    unit: percent
+  - quantity: MC-cBCI, delta 25%, group size 4
+    value: 15.9
+    tolerance: 1.59
+    unit: percent
+  - quantity: MC-cBCI, delta 25%, group size 5
+    value: 18.3
+    tolerance: 1.83
+    unit: percent
+  - quantity: MC-cBCI, delta 25%, group size 6
+    value: 19.7
+    tolerance: 1.97
+    unit: percent
+  - quantity: MC-cBCI, delta 25%, group size 7
+    value: 21.3
+    tolerance: 2.13
+    unit: percent
+  - quantity: MC-cBCI, delta 25%, group size 8
+    value: 21.9
+    tolerance: 2.19
+    unit: percent
+  - quantity: MC-cBCI, delta 100%, group size 2
+    value: 7.3
+    tolerance: 0.73
+    unit: percent
+  - quantity: MC-cBCI, delta 100%, group size 3
+    value: 13.2
+    tolerance: 1.32
+    unit: percent
+  - quantity: MC-cBCI, delta 100%, group size 4
+    value: 17.0
+    tolerance: 1.7
+    unit: percent
+  - quantity: MC-cBCI, delta 100%, group size 5
+    value: 19.9
+    tolerance: 1.99
+    unit: percent
+  - quantity: MC-cBCI, delta 100%, group size 6
+    value: 21.8
+    tolerance: 2.18
+    unit: percent
+  - quantity: MC-cBCI, delta 100%, group size 7
+    value: 23.5
+    tolerance: 2.35
+    unit: percent
+  - quantity: MC-cBCI, delta 100%, group size 8
+    value: 25.1
+    tolerance: 2.51
+    unit: percent
+  - quantity: MC-cBCI, delta 100%, group size 9
+    value: 25.8
+    tolerance: 2.58
+    unit: percent
+  - quantity: MC-cBCI, delta 100%, group size 10
+    value: 26.4
+    tolerance: 2.64
+    unit: percent
+  - quantity: LDA-cBCI, delta 5%, group size 2
+    value: 7.4
+    tolerance: 0.74
+    unit: percent
+  - quantity: LDA-cBCI, delta 5%, group size 3
+    value: 12.6
+    tolerance: 1.26
+    unit: percent
+  - quantity: LDA-cBCI, delta 10%, group size 2
+    value: 7.4
+    tolerance: 0.74
+    unit: percent
+  - quantity: LDA-cBCI, delta 10%, group size 3
+    value: 12.6
+    tolerance: 1.26
+    unit: percent
+  - quantity: LDA-cBCI, delta 10%, group size 4
+    value: 15.5
+    tolerance: 1.55
+    unit: percent
+  - quantity: LDA-cBCI, delta 10%, group size 5
+    value: 18.6
+    tolerance: 1.86
+    unit: percent
+  - quantity: LDA-cBCI, delta 15%, group size 2
+    value: 7.4
+    tolerance: 0.74
+    unit: percent
+  - quantity: LDA-cBCI, delta 15%, group size 3
+    value: 12.8
+    tolerance: 1.28
+    unit: percent
+  - quantity: LDA-cBCI, delta 15%, group size 4
+    value: 15.9
+    tolerance: 1.59
+    unit: percent
+  - quantity: LDA-cBCI, delta 15%, group size 5
+    value: 18.1
+    tolerance: 1.81
+    unit: percent
+  - quantity: LDA-cBCI, delta 15%, group size 6
+    value: 19.8
+    tolerance: 1.98
+    unit: percent
+  - quantity: LDA-cBCI, delta 20%, group size 2
+    value: 7.5
+    tolerance: 0.75
+    unit: percent
+  - quantity: LDA-cBCI, delta 20%, group size 3
+    value: 12.8
+    tolerance: 1.28
+    unit: percent
+  - quantity: LDA-cBCI, delta 20%, group size 4
+    value: 16.3
+    tolerance: 1.63
+    unit: percent
+  - quantity: LDA-cBCI, delta 20%, group size 5
+    value: 18.9
+    tolerance: 1.89
+    unit: percent
+  - quantity: LDA-cBCI, delta 20%, group size 6
+    value: 20.7
+    tolerance: 2.07
+    unit: percent
+  - quantity: LDA-cBCI, delta 20%, group size 7
+    value: 22.5
+    tolerance: 2.25
+    unit: percent
+  - quantity: LDA-cBCI, delta 20%, group size 8
+    value: 23.3
+    tolerance: 2.33
+    unit: percent
+  - quantity: LDA-cBCI, delta 25%, group size 2
+    value: 7.7
+    tolerance: 0.77
+    unit: percent
+  - quantity: LDA-cBCI, delta 25%, group size 3
+    value: 12.9
+    tolerance: 1.29
+    unit: percent
+  - quantity: LDA-cBCI, delta 25%, group size 4
+    value: 16.3
+    tolerance: 1.63
+    unit: percent
+  - quantity: LDA-cBCI, delta 25%, group size 5
+    value: 18.5
+    tolerance: 1.85
+    unit: percent
+  - quantity: LDA-cBCI, delta 25%, group size 6
+    value: 20.3
+    tolerance: 2.03
+    unit: percent
+  - quantity: LDA-cBCI, delta 25%, group size 7
+    value: 21.2
+    tolerance: 2.12
+    unit: percent
+  - quantity: LDA-cBCI, delta 25%, group size 8
+    value: 21.8
+    tolerance: 2.18
+    unit: percent
+  - quantity: LDA-cBCI, delta 100%, group size 2
+    value: 8.0
+    tolerance: 0.8
+    unit: percent
+  - quantity: LDA-cBCI, delta 100%, group size 3
+    value: 14.2
+    tolerance: 1.42
+    unit: percent
+  - quantity: LDA-cBCI, delta 100%, group size 4
+    value: 18.1
+    tolerance: 1.81
+    unit: percent
+  - quantity: LDA-cBCI, delta 100%, group size 5
+    value: 20.5
+    tolerance: 2.05
+    unit: percent
+  - quantity: LDA-cBCI, delta 100%, group size 6
+    value: 22.4
+    tolerance: 2.24
+    unit: percent
+  - quantity: LDA-cBCI, delta 100%, group size 7
+    value: 23.9
+    tolerance: 2.39
+    unit: percent
+  - quantity: LDA-cBCI, delta 100%, group size 8
+    value: 24.9
+    tolerance: 2.49
+    unit: percent
+  - quantity: LDA-cBCI, delta 100%, group size 9
+    value: 25.4
+    tolerance: 2.54
+    unit: percent
+  - quantity: LDA-cBCI, delta 100%, group size 10
+    value: 26.0
+    tolerance: 2.6
+    unit: percent
+  criterion: Per cell, the change of each accepted group's outer-test AUC over the mean of its
+    members' outer-test AUCs; the median, the percent units and the Bonferroni family as read
+    in the header. Reproduced when at least 90% of the 102 cells are within tolerance, all
+    are positive, and all are significant by the one-sided two-sample Kolmogorov-Smirnov test
+    after Bonferroni; partially reproduced when all are positive and significant but fewer
+    cells are within tolerance.
+- id: table6-gain-over-best
+  statement: At 6 Hz the cBCIs outperform the best member of the group in virtually all cells
+    (Table 6, -0.8% to +10.1%), mostly significantly, and the gain is larger the smaller delta.
+  source: Results, Comparison of the cBCI with the best member of the group, paragraphs 1 and 2;
+    Table 6
+  quote: In virtually all cases, all types of collaborative BCIs outperform the best performer of
+    the corresponding group. ... In this case, however, we see a dependency of performance on δ ,
+    with the smaller the δ , the bigger the gain of a cBCI over the reference system.
+  statistics:
+  - test: two-sample one-sided Kolmogorov-Smirnov test, group AUCs against the maximum AUC of the
+      group's members
+    p: 0.05
+    p_relation: "<"
+    corrected: Bonferroni
+    n: most cells of Table 6; the bold marks are lost in the text read
+  depends_on:
+  - table4-cbci-auc
+  expected:
+  - quantity: SC-cBCI, delta 5%, group size 2
+    value: 2.9
+    tolerance: 0.5
+    unit: percent
+  - quantity: SC-cBCI, delta 5%, group size 3
+    value: 5.7
+    tolerance: 0.57
+    unit: percent
+  - quantity: SC-cBCI, delta 10%, group size 2
+    value: 1.8
+    tolerance: 0.5
+    unit: percent
+  - quantity: SC-cBCI, delta 10%, group size 3
+    value: 4.7
+    tolerance: 0.5
+    unit: percent
+  - quantity: SC-cBCI, delta 10%, group size 4
+    value: 6.3
+    tolerance: 0.63
+    unit: percent
+  - quantity: SC-cBCI, delta 10%, group size 5
+    value: 6.8
+    tolerance: 0.68
+    unit: percent
+  - quantity: SC-cBCI, delta 15%, group size 2
+    value: 1.6
+    tolerance: 0.5
+    unit: percent
+  - quantity: SC-cBCI, delta 15%, group size 3
+    value: 3.8
+    tolerance: 0.5
+    unit: percent
+  - quantity: SC-cBCI, delta 15%, group size 4
+    value: 5.8
+    tolerance: 0.58
+    unit: percent
+  - quantity: SC-cBCI, delta 15%, group size 5
+    value: 7.0
+    tolerance: 0.7
+    unit: percent
+  - quantity: SC-cBCI, delta 15%, group size 6
+    value: 5.9
+    tolerance: 0.59
+    unit: percent
+  - quantity: SC-cBCI, delta 20%, group size 2
+    value: 0.3
+    tolerance: 0.5
+    unit: percent
+  - quantity: SC-cBCI, delta 20%, group size 3
+    value: 2.3
+    tolerance: 0.5
+    unit: percent
+  - quantity: SC-cBCI, delta 20%, group size 4
+    value: 3.4
+    tolerance: 0.5
+    unit: percent
+  - quantity: SC-cBCI, delta 20%, group size 5
+    value: 4.9
+    tolerance: 0.5
+    unit: percent
+  - quantity: SC-cBCI, delta 20%, group size 6
+    value: 5.5
+    tolerance: 0.55
+    unit: percent
+  - quantity: SC-cBCI, delta 20%, group size 7
+    value: 5.7
+    tolerance: 0.57
+    unit: percent
+  - quantity: SC-cBCI, delta 20%, group size 8
+    value: 4.9
+    tolerance: 0.5
+    unit: percent
+  - quantity: SC-cBCI, delta 25%, group size 2
+    value: 0.0
+    tolerance: 0.5
+    unit: percent
+  - quantity: SC-cBCI, delta 25%, group size 3
+    value: 1.3
+    tolerance: 0.5
+    unit: percent
+  - quantity: SC-cBCI, delta 25%, group size 4
+    value: 3.3
+    tolerance: 0.5
+    unit: percent
+  - quantity: SC-cBCI, delta 25%, group size 5
+    value: 4.3
+    tolerance: 0.5
+    unit: percent
+  - quantity: SC-cBCI, delta 25%, group size 6
+    value: 5.7
+    tolerance: 0.57
+    unit: percent
+  - quantity: SC-cBCI, delta 25%, group size 7
+    value: 6.0
+    tolerance: 0.6
+    unit: percent
+  - quantity: SC-cBCI, delta 25%, group size 8
+    value: 6.6
+    tolerance: 0.66
+    unit: percent
+  - quantity: SC-cBCI, delta 100%, group size 2
+    value: -0.8
+    tolerance: 0.5
+    unit: percent
+  - quantity: SC-cBCI, delta 100%, group size 3
+    value: 0.0
+    tolerance: 0.5
+    unit: percent
+  - quantity: SC-cBCI, delta 100%, group size 4
+    value: 1.3
+    tolerance: 0.5
+    unit: percent
+  - quantity: SC-cBCI, delta 100%, group size 5
+    value: 2.2
+    tolerance: 0.5
+    unit: percent
+  - quantity: SC-cBCI, delta 100%, group size 6
+    value: 3.4
+    tolerance: 0.5
+    unit: percent
+  - quantity: SC-cBCI, delta 100%, group size 7
+    value: 4.3
+    tolerance: 0.5
+    unit: percent
+  - quantity: SC-cBCI, delta 100%, group size 8
+    value: 5.2
+    tolerance: 0.52
+    unit: percent
+  - quantity: SC-cBCI, delta 100%, group size 9
+    value: 5.6
+    tolerance: 0.56
+    unit: percent
+  - quantity: SC-cBCI, delta 100%, group size 10
+    value: 5.8
+    tolerance: 0.58
+    unit: percent
+  - quantity: MC-cBCI, delta 5%, group size 2
+    value: 4.2
+    tolerance: 0.5
+    unit: percent
+  - quantity: MC-cBCI, delta 5%, group size 3
+    value: 10.1
+    tolerance: 1.01
+    unit: percent
+  - quantity: MC-cBCI, delta 10%, group size 2
+    value: 3.6
+    tolerance: 0.5
+    unit: percent
+  - quantity: MC-cBCI, delta 10%, group size 3
+    value: 7.5
+    tolerance: 0.75
+    unit: percent
+  - quantity: MC-cBCI, delta 10%, group size 4
+    value: 9.0
+    tolerance: 0.9
+    unit: percent
+  - quantity: MC-cBCI, delta 10%, group size 5
+    value: 8.7
+    tolerance: 0.87
+    unit: percent
+  - quantity: MC-cBCI, delta 15%, group size 2
+    value: 2.9
+    tolerance: 0.5
+    unit: percent
+  - quantity: MC-cBCI, delta 15%, group size 3
+    value: 5.6
+    tolerance: 0.56
+    unit: percent
+  - quantity: MC-cBCI, delta 15%, group size 4
+    value: 8.4
+    tolerance: 0.84
+    unit: percent
+  - quantity: MC-cBCI, delta 15%, group size 5
+    value: 8.7
+    tolerance: 0.87
+    unit: percent
+  - quantity: MC-cBCI, delta 15%, group size 6
+    value: 8.5
+    tolerance: 0.85
+    unit: percent
+  - quantity: MC-cBCI, delta 20%, group size 2
+    value: 1.2
+    tolerance: 0.5
+    unit: percent
+  - quantity: MC-cBCI, delta 20%, group size 3
+    value: 3.8
+    tolerance: 0.5
+    unit: percent
+  - quantity: MC-cBCI, delta 20%, group size 4
+    value: 5.1
+    tolerance: 0.51
+    unit: percent
+  - quantity: MC-cBCI, delta 20%, group size 5
+    value: 6.1
+    tolerance: 0.61
+    unit: percent
+  - quantity: MC-cBCI, delta 20%, group size 6
+    value: 7.3
+    tolerance: 0.73
+    unit: percent
+  - quantity: MC-cBCI, delta 20%, group size 7
+    value: 7.7
+    tolerance: 0.77
+    unit: percent
+  - quantity: MC-cBCI, delta 20%, group size 8
+    value: 7.5
+    tolerance: 0.75
+    unit: percent
+  - quantity: MC-cBCI, delta 25%, group size 2
+    value: 0.5
+    tolerance: 0.5
+    unit: percent
+  - quantity: MC-cBCI, delta 25%, group size 3
+    value: 3.5
+    tolerance: 0.5
+    unit: percent
+  - quantity: MC-cBCI, delta 25%, group size 4
+    value: 5.1
+    tolerance: 0.51
+    unit: percent
+  - quantity: MC-cBCI, delta 25%, group size 5
+    value: 6.2
+    tolerance: 0.62
+    unit: percent
+  - quantity: MC-cBCI, delta 25%, group size 6
+    value: 7.3
+    tolerance: 0.73
+    unit: percent
+  - quantity: MC-cBCI, delta 25%, group size 7
+    value: 8.0
+    tolerance: 0.8
+    unit: percent
+  - quantity: MC-cBCI, delta 25%, group size 8
+    value: 8.3
+    tolerance: 0.83
+    unit: percent
+  - quantity: MC-cBCI, delta 100%, group size 2
+    value: -0.3
+    tolerance: 0.5
+    unit: percent
+  - quantity: MC-cBCI, delta 100%, group size 3
+    value: 2.0
+    tolerance: 0.5
+    unit: percent
+  - quantity: MC-cBCI, delta 100%, group size 4
+    value: 3.5
+    tolerance: 0.5
+    unit: percent
+  - quantity: MC-cBCI, delta 100%, group size 5
+    value: 4.7
+    tolerance: 0.5
+    unit: percent
+  - quantity: MC-cBCI, delta 100%, group size 6
+    value: 5.7
+    tolerance: 0.57
+    unit: percent
+  - quantity: MC-cBCI, delta 100%, group size 7
+    value: 6.9
+    tolerance: 0.69
+    unit: percent
+  - quantity: MC-cBCI, delta 100%, group size 8
+    value: 7.4
+    tolerance: 0.74
+    unit: percent
+  - quantity: MC-cBCI, delta 100%, group size 9
+    value: 8.0
+    tolerance: 0.8
+    unit: percent
+  - quantity: MC-cBCI, delta 100%, group size 10
+    value: 8.4
+    tolerance: 0.84
+    unit: percent
+  - quantity: LDA-cBCI, delta 5%, group size 2
+    value: 4.7
+    tolerance: 0.5
+    unit: percent
+  - quantity: LDA-cBCI, delta 5%, group size 3
+    value: 10.0
+    tolerance: 1.0
+    unit: percent
+  - quantity: LDA-cBCI, delta 10%, group size 2
+    value: 3.8
+    tolerance: 0.5
+    unit: percent
+  - quantity: LDA-cBCI, delta 10%, group size 3
+    value: 7.0
+    tolerance: 0.7
+    unit: percent
+  - quantity: LDA-cBCI, delta 10%, group size 4
+    value: 9.2
+    tolerance: 0.92
+    unit: percent
+  - quantity: LDA-cBCI, delta 10%, group size 5
+    value: 9.3
+    tolerance: 0.93
+    unit: percent
+  - quantity: LDA-cBCI, delta 15%, group size 2
+    value: 3.0
+    tolerance: 0.5
+    unit: percent
+  - quantity: LDA-cBCI, delta 15%, group size 3
+    value: 6.4
+    tolerance: 0.64
+    unit: percent
+  - quantity: LDA-cBCI, delta 15%, group size 4
+    value: 8.9
+    tolerance: 0.89
+    unit: percent
+  - quantity: LDA-cBCI, delta 15%, group size 5
+    value: 8.9
+    tolerance: 0.89
+    unit: percent
+  - quantity: LDA-cBCI, delta 15%, group size 6
+    value: 9.2
+    tolerance: 0.92
+    unit: percent
+  - quantity: LDA-cBCI, delta 20%, group size 2
+    value: 1.4
+    tolerance: 0.5
+    unit: percent
+  - quantity: LDA-cBCI, delta 20%, group size 3
+    value: 4.0
+    tolerance: 0.5
+    unit: percent
+  - quantity: LDA-cBCI, delta 20%, group size 4
+    value: 5.1
+    tolerance: 0.51
+    unit: percent
+  - quantity: LDA-cBCI, delta 20%, group size 5
+    value: 7.0
+    tolerance: 0.7
+    unit: percent
+  - quantity: LDA-cBCI, delta 20%, group size 6
+    value: 7.8
+    tolerance: 0.78
+    unit: percent
+  - quantity: LDA-cBCI, delta 20%, group size 7
+    value: 8.1
+    tolerance: 0.81
+    unit: percent
+  - quantity: LDA-cBCI, delta 20%, group size 8
+    value: 7.8
+    tolerance: 0.78
+    unit: percent
+  - quantity: LDA-cBCI, delta 25%, group size 2
+    value: 1.0
+    tolerance: 0.5
+    unit: percent
+  - quantity: LDA-cBCI, delta 25%, group size 3
+    value: 3.6
+    tolerance: 0.5
+    unit: percent
+  - quantity: LDA-cBCI, delta 25%, group size 4
+    value: 5.1
+    tolerance: 0.51
+    unit: percent
+  - quantity: LDA-cBCI, delta 25%, group size 5
+    value: 6.7
+    tolerance: 0.67
+    unit: percent
+  - quantity: LDA-cBCI, delta 25%, group size 6
+    value: 7.8
+    tolerance: 0.78
+    unit: percent
+  - quantity: LDA-cBCI, delta 25%, group size 7
+    value: 8.1
+    tolerance: 0.81
+    unit: percent
+  - quantity: LDA-cBCI, delta 25%, group size 8
+    value: 8.1
+    tolerance: 0.81
+    unit: percent
+  - quantity: LDA-cBCI, delta 100%, group size 2
+    value: 0.6
+    tolerance: 0.5
+    unit: percent
+  - quantity: LDA-cBCI, delta 100%, group size 3
+    value: 3.2
+    tolerance: 0.5
+    unit: percent
+  - quantity: LDA-cBCI, delta 100%, group size 4
+    value: 4.2
+    tolerance: 0.5
+    unit: percent
+  - quantity: LDA-cBCI, delta 100%, group size 5
+    value: 5.0
+    tolerance: 0.5
+    unit: percent
+  - quantity: LDA-cBCI, delta 100%, group size 6
+    value: 6.1
+    tolerance: 0.61
+    unit: percent
+  - quantity: LDA-cBCI, delta 100%, group size 7
+    value: 6.8
+    tolerance: 0.68
+    unit: percent
+  - quantity: LDA-cBCI, delta 100%, group size 8
+    value: 7.3
+    tolerance: 0.73
+    unit: percent
+  - quantity: LDA-cBCI, delta 100%, group size 9
+    value: 7.9
+    tolerance: 0.79
+    unit: percent
+  - quantity: LDA-cBCI, delta 100%, group size 10
+    value: 8.0
+    tolerance: 0.8
+    unit: percent
+  criterion: As table5-gain-over-average, with the maximum member AUC as reference. Reproduced
+    when at least 90% of the 102 cells are within tolerance, at least 90% are positive, more
+    than half are significant (the bold cells are not known), and, for each method and group
+    size of 2 to 5, the gain at delta 5% or 10% exceeds the gain at delta 100%. Partially
+    reproduced when the delta dependency holds but fewer cells are within tolerance.
+- id: other-rates-similar
+  statement: Gains of the cBCIs over the average and the best member at 5 and 10 Hz are close to
+    those at 6 Hz in size and pattern.
+  source: Results, Comparison of the cBCI with the average group member, paragraph 3, and with
+    the best member of the group, paragraph 3
+  quote: Similar results were obtained for the presentation rates of 5 and 10 Hz, with gains and
+    pattern of behaviour very close to those reported in Table 5 .
+  depends_on:
+  - table5-gain-over-average
+  - table6-gain-over-best
+  criterion: Tables 5 and 6 recomputed at 5 and 10 Hz (10 participants each). Group selection
+    at these rates uses the same deltas. Reproduced when at each rate all Table 5 cells are
+    positive, at least 80% of Table 6 cells are positive, and the Table 6 delta dependency of
+    table6-gain-over-best holds; partially reproduced when this holds at one rate.
+- id: fig6-gain-tracks-similarity
+  statement: Across all rates, the MC-cBCI gain over the best member is larger for groups whose
+    members have similar AUCs (low SD) and is relatively independent of the group's mean AUC.
+  source: Results, Comparison of the cBCI with the best member of the group, paragraph 4; Fig 6
+  quote: The figures show quite clearly that improvements in performance tend to be associated
+    with higher similarity between the participants’ AUCs, and that they are relatively
+    independent of the mean AUC of the group.
+  depends_on:
+  - table6-gain-over-best
+  criterion: For every group of sizes 2, 4, 6 and 8 at the three rates, the MC-cBCI change in
+    AUC over its best member, against the mean and SD of the members' AUCs (Fig 6 legend).
+    The AUCs for mean and SD are read as (a) the inner-loop AUCs used for selection or (b)
+    the outer-test AUCs. The paper shows a surface and no test; per group size, the Spearman
+    correlation of gain with SD and with mean. Reproduced when, under one reading, the gain
+    correlates negatively with SD at p < 0.05 for all four sizes and the absolute correlation
+    with SD exceeds that with the mean; partially reproduced for two or three sizes.
+- id: fig7-model-similar-gain
+  statement: A Gaussian model of averaged classifier scores predicts gains over the best member
+    when members are similar, larger the more similar, matching to a large degree the
+    experimental surfaces of Fig 6.
+  source: Results, Theoretical analysis, paragraphs 6 and 8; Fig 7
+  quote: The general trend using the proposed model is that there are gains (with respect to the
+    AUC of the better participant) when the participants are similar (i.e., at the bottom of the
+    figure), with the higher the similarity, the higher the gain.
+  depends_on:
+  - fig6-gain-tracks-similarity
+  criterion: The model of the Theoretical analysis section, scores N(mu_c, sigma_i^2) with
+    |mu_L - mu_R| = 1, sigma_i in [0.3, 4] (Fig 7 legend), the group score the mean of the
+    members' scores, so sigma_R^2 = sum of sigma_i^2 over r^2, and AUC = Phi(1 / (sqrt(2)
+    sigma)). The members' sigma_i are sampled on a grid over [0.3, 4] for sizes 2, 4, 6, 8.
+    The equations are missing from the text read; this form follows from the prose (means
+    equal across participants, equal class SDs, convolution of Gaussians). Reproduced when
+    the predicted gain over the best member is positive for groups of identical sigma, is
+    larger for lower SD of member AUCs at a fixed mean, and the Spearman correlation between
+    the model's and the data's gains over the groups of fig6-gain-tracks-similarity is
+    positive at p < 0.05 for size 2. The sigma_i range estimated from the 6 Hz SVM scores,
+    scaled so the class means differ by 1, is reported.
+- id: table7-snn-localisation
+  statement: Single-user neural networks predict the horizontal target position with low mean
+    correlations (0.19, 0.26, 0.19) and slopes (0.10, 0.15, 0.11) at 5, 6 and 10 Hz.
+  source: Results, Prediction of the analogue position of targets, paragraphs 1 and 2; Table 7
+  quote: Table 7 shows, for each presentation rate, the average Pearson’s correlation coefficient
+    between the real and the predicted x-coordinate of the targets, across all participants, as
+    well as the mean slope of a regression line fitted across the predictions.
+  expected:
+  - quantity: mean correlation, 5 Hz
+    value: 0.19
+    tolerance: 0.12
+    unit: Pearson r
+  - quantity: mean correlation, 6 Hz
+    value: 0.26
+    tolerance: 0.13
+    unit: Pearson r
+  - quantity: mean correlation, 10 Hz
+    value: 0.19
+    tolerance: 0.12
+    unit: Pearson r
+  - quantity: mean slope, 5 Hz
+    value: 0.10
+    tolerance: 0.07
+    unit: slope
+  - quantity: mean slope, 6 Hz
+    value: 0.15
+    tolerance: 0.09
+    unit: slope
+  - quantity: mean slope, 10 Hz
+    value: 0.11
+    tolerance: 0.07
+    unit: slope
+  criterion: Per the Methods (Collaborative target localisation), one network per participant
+    on the 56 features, lateral targets for training, hidden size and activation chosen on
+    the training set; the target is the centroid x coordinate. Predictions on the outer test
+    sets of the 10 splits pooled per participant; the slope is that of predicted on real x.
+    The targets entering the measures are read as in the header. Reproduced when, under one
+    reading, all six values are within tolerance and 6 Hz has the highest mean correlation.
+- id: snn-best-participant
+  statement: The best single-user localisation is participant 3 at 6 Hz, with correlation 0.43
+    and slope 0.28, the highest slope of all participants and rates.
+  source: Results, Prediction of the analogue position of targets, paragraph 2; Fig 8
+  quote: The highest, ρ = 0.43, was recorded by participant 3 at a presentation rate of 6 Hz,
+    together with a regression slope β = 0.28 (the highest slope across all individuals and
+    presentation rates).
+  depends_on:
+  - table7-snn-localisation
+  expected:
+  - quantity: correlation, participant 3, 6 Hz
+    value: 0.43
+    tolerance: 0.043
+    unit: Pearson r
+  - quantity: slope, participant 3, 6 Hz
+    value: 0.28
+    tolerance: 0.028
+    unit: slope
+  criterion: Reproduced when participant 3 at 6 Hz has both the highest correlation and the
+    highest slope of all participant and rate pairs and both values are within tolerance;
+    partially reproduced when the values are within tolerance but another pair is higher.
+- id: table8-cnn-correlation
+  statement: Collaborative localisation raises the correlation between real and predicted x with
+    group size (0.44 for pairs to 0.68 for 9 at 6 Hz); values are highest at 6 Hz and lowest at
+    10 Hz.
+  source: Results, Prediction of the analogue position of targets, paragraph 3; Table 8
+  quote: In general, both the correlations and the regression slopes increase with group size.
+    Moreover, as in the single-user case reported in Table 7 , mean values are recorded at 6 Hz,
+    and then decrease for the higher presentation rate of 10 Hz
+  depends_on:
+  - table7-snn-localisation
+  expected:
+  - quantity: mean correlation, group size 2, 5 Hz
+    value: 0.4
+    tolerance: 0.09
+    unit: Pearson r
+  - quantity: mean correlation, group size 2, 6 Hz
+    value: 0.44
+    tolerance: 0.13
+    unit: Pearson r
+  - quantity: mean correlation, group size 2, 10 Hz
+    value: 0.33
+    tolerance: 0.14
+    unit: Pearson r
+  - quantity: mean correlation, group size 3, 5 Hz
+    value: 0.46
+    tolerance: 0.08
+    unit: Pearson r
+  - quantity: mean correlation, group size 3, 6 Hz
+    value: 0.51
+    tolerance: 0.1
+    unit: Pearson r
+  - quantity: mean correlation, group size 3, 10 Hz
+    value: 0.4
+    tolerance: 0.11
+    unit: Pearson r
+  - quantity: mean correlation, group size 4, 5 Hz
+    value: 0.51
+    tolerance: 0.07
+    unit: Pearson r
+  - quantity: mean correlation, group size 4, 6 Hz
+    value: 0.56
+    tolerance: 0.08
+    unit: Pearson r
+  - quantity: mean correlation, group size 4, 10 Hz
+    value: 0.44
+    tolerance: 0.09
+    unit: Pearson r
+  - quantity: mean correlation, group size 5, 5 Hz
+    value: 0.54
+    tolerance: 0.06
+    unit: Pearson r
+  - quantity: mean correlation, group size 5, 6 Hz
+    value: 0.59
+    tolerance: 0.07
+    unit: Pearson r
+  - quantity: mean correlation, group size 5, 10 Hz
+    value: 0.47
+    tolerance: 0.07
+    unit: Pearson r
+  - quantity: mean correlation, group size 6, 5 Hz
+    value: 0.57
+    tolerance: 0.05
+    unit: Pearson r
+  - quantity: mean correlation, group size 6, 6 Hz
+    value: 0.62
+    tolerance: 0.05
+    unit: Pearson r
+  - quantity: mean correlation, group size 6, 10 Hz
+    value: 0.5
+    tolerance: 0.06
+    unit: Pearson r
+  - quantity: mean correlation, group size 7, 5 Hz
+    value: 0.59
+    tolerance: 0.04
+    unit: Pearson r
+  - quantity: mean correlation, group size 7, 6 Hz
+    value: 0.64
+    tolerance: 0.04
+    unit: Pearson r
+  - quantity: mean correlation, group size 7, 10 Hz
+    value: 0.51
+    tolerance: 0.05
+    unit: Pearson r
+  - quantity: mean correlation, group size 8, 5 Hz
+    value: 0.6
+    tolerance: 0.04
+    unit: Pearson r
+  - quantity: mean correlation, group size 8, 6 Hz
+    value: 0.66
+    tolerance: 0.04
+    unit: Pearson r
+  - quantity: mean correlation, group size 8, 10 Hz
+    value: 0.53
+    tolerance: 0.04
+    unit: Pearson r
+  - quantity: mean correlation, group size 9, 5 Hz
+    value: 0.62
+    tolerance: 0.03
+    unit: Pearson r
+  - quantity: mean correlation, group size 9, 6 Hz
+    value: 0.68
+    tolerance: 0.03
+    unit: Pearson r
+  - quantity: mean correlation, group size 9, 10 Hz
+    value: 0.54
+    tolerance: 0.02
+    unit: Pearson r
+  criterion: For every group of each size, the members' network outputs combined by a linear
+    (LDA) regressor, per the Methods; the mean and SD over groups of the correlation. Readings
+    for the regressor's training data and the targets used are in the header. Reproduced
+    when at least 20 of the 24 values are within tolerance, the mean correlation increases
+    with size at each rate, and at each size 6 Hz is highest and 10 Hz lowest.
+- id: table9-cnn-slope
+  statement: The regression slope of collaborative localisation increases with group size
+    (0.42 to 0.49 at 6 Hz) and is highest at 6 Hz.
+  source: Results, Prediction of the analogue position of targets, paragraph 3; Table 9
+  quote: Similarly, the average regression slopes are reported in Table 9 . In general, both the
+    correlations and the regression slopes increase with group size.
+  depends_on:
+  - table8-cnn-correlation
+  expected:
+  - quantity: mean regression slope, group size 2, 5 Hz
+    value: 0.37
+    tolerance: 0.09
+    unit: slope
+  - quantity: mean regression slope, group size 2, 6 Hz
+    value: 0.42
+    tolerance: 0.14
+    unit: slope
+  - quantity: mean regression slope, group size 2, 10 Hz
+    value: 0.31
+    tolerance: 0.13
+    unit: slope
+  - quantity: mean regression slope, group size 3, 5 Hz
+    value: 0.39
+    tolerance: 0.07
+    unit: slope
+  - quantity: mean regression slope, group size 3, 6 Hz
+    value: 0.45
+    tolerance: 0.1
+    unit: slope
+  - quantity: mean regression slope, group size 3, 10 Hz
+    value: 0.33
+    tolerance: 0.1
+    unit: slope
+  - quantity: mean regression slope, group size 4, 5 Hz
+    value: 0.4
+    tolerance: 0.06
+    unit: slope
+  - quantity: mean regression slope, group size 4, 6 Hz
+    value: 0.46
+    tolerance: 0.08
+    unit: slope
+  - quantity: mean regression slope, group size 4, 10 Hz
+    value: 0.34
+    tolerance: 0.08
+    unit: slope
+  - quantity: mean regression slope, group size 5, 5 Hz
+    value: 0.4
+    tolerance: 0.05
+    unit: slope
+  - quantity: mean regression slope, group size 5, 6 Hz
+    value: 0.47
+    tolerance: 0.07
+    unit: slope
+  - quantity: mean regression slope, group size 5, 10 Hz
+    value: 0.35
+    tolerance: 0.07
+    unit: slope
+  - quantity: mean regression slope, group size 6, 5 Hz
+    value: 0.41
+    tolerance: 0.04
+    unit: slope
+  - quantity: mean regression slope, group size 6, 6 Hz
+    value: 0.48
+    tolerance: 0.05
+    unit: slope
+  - quantity: mean regression slope, group size 6, 10 Hz
+    value: 0.35
+    tolerance: 0.06
+    unit: slope
+  - quantity: mean regression slope, group size 7, 5 Hz
+    value: 0.41
+    tolerance: 0.03
+    unit: slope
+  - quantity: mean regression slope, group size 7, 6 Hz
+    value: 0.48
+    tolerance: 0.05
+    unit: slope
+  - quantity: mean regression slope, group size 7, 10 Hz
+    value: 0.36
+    tolerance: 0.05
+    unit: slope
+  - quantity: mean regression slope, group size 8, 5 Hz
+    value: 0.41
+    tolerance: 0.03
+    unit: slope
+  - quantity: mean regression slope, group size 8, 6 Hz
+    value: 0.49
+    tolerance: 0.04
+    unit: slope
+  - quantity: mean regression slope, group size 8, 10 Hz
+    value: 0.36
+    tolerance: 0.04
+    unit: slope
+  - quantity: mean regression slope, group size 9, 5 Hz
+    value: 0.41
+    tolerance: 0.03
+    unit: slope
+  - quantity: mean regression slope, group size 9, 6 Hz
+    value: 0.49
+    tolerance: 0.03
+    unit: slope
+  - quantity: mean regression slope, group size 9, 10 Hz
+    value: 0.35
+    tolerance: 0.02
+    unit: slope
+  criterion: As table8-cnn-correlation, for the slope of predicted on real x. Reproduced when
+    at least 20 of the 24 values are within tolerance, the slope at size 9 exceeds that at
+    size 2 at every rate, and at each size 6 Hz is highest.
+- id: table10-slope-correlation-ratio
+  statement: The ratio of mean slope to mean correlation is about 0.5 for single users and
+    higher for groups, falling with group size (0.95 to 0.72 at 6 Hz), highest at 6 Hz.
+  source: Results, Prediction of the analogue position of targets, paragraph 4; Table 10;
+    Discussion, paragraphs 17 and 18
+  quote: In the collaborative case, interestingly, this ratio decreases with increasing group
+    sizes, revealing that the standard deviation of the outputs decreases (with respect to the
+    constant standard deviation of the inputs), as reported in Table 10 , although it remains
+    much higher than in the single-user case.
+  depends_on:
+  - table8-cnn-correlation
+  - table9-cnn-slope
+  expected:
+  - quantity: slope to correlation ratio, group size 2, 5 Hz
+    value: 0.93
+    tolerance: 0.093
+    unit: ratio
+  - quantity: slope to correlation ratio, group size 2, 6 Hz
+    value: 0.95
+    tolerance: 0.095
+    unit: ratio
+  - quantity: slope to correlation ratio, group size 2, 10 Hz
+    value: 0.94
+    tolerance: 0.094
+    unit: ratio
+  - quantity: slope to correlation ratio, group size 3, 5 Hz
+    value: 0.85
+    tolerance: 0.085
+    unit: ratio
+  - quantity: slope to correlation ratio, group size 3, 6 Hz
+    value: 0.88
+    tolerance: 0.088
+    unit: ratio
+  - quantity: slope to correlation ratio, group size 3, 10 Hz
+    value: 0.83
+    tolerance: 0.083
+    unit: ratio
+  - quantity: slope to correlation ratio, group size 4, 5 Hz
+    value: 0.78
+    tolerance: 0.078
+    unit: ratio
+  - quantity: slope to correlation ratio, group size 4, 6 Hz
+    value: 0.82
+    tolerance: 0.082
+    unit: ratio
+  - quantity: slope to correlation ratio, group size 4, 10 Hz
+    value: 0.77
+    tolerance: 0.077
+    unit: ratio
+  - quantity: slope to correlation ratio, group size 5, 5 Hz
+    value: 0.74
+    tolerance: 0.074
+    unit: ratio
+  - quantity: slope to correlation ratio, group size 5, 6 Hz
+    value: 0.8
+    tolerance: 0.08
+    unit: ratio
+  - quantity: slope to correlation ratio, group size 5, 10 Hz
+    value: 0.74
+    tolerance: 0.074
+    unit: ratio
+  - quantity: slope to correlation ratio, group size 6, 5 Hz
+    value: 0.72
+    tolerance: 0.072
+    unit: ratio
+  - quantity: slope to correlation ratio, group size 6, 6 Hz
+    value: 0.77
+    tolerance: 0.077
+    unit: ratio
+  - quantity: slope to correlation ratio, group size 6, 10 Hz
+    value: 0.7
+    tolerance: 0.07
+    unit: ratio
+  - quantity: slope to correlation ratio, group size 7, 5 Hz
+    value: 0.69
+    tolerance: 0.069
+    unit: ratio
+  - quantity: slope to correlation ratio, group size 7, 6 Hz
+    value: 0.75
+    tolerance: 0.075
+    unit: ratio
+  - quantity: slope to correlation ratio, group size 7, 10 Hz
+    value: 0.71
+    tolerance: 0.071
+    unit: ratio
+  - quantity: slope to correlation ratio, group size 8, 5 Hz
+    value: 0.68
+    tolerance: 0.068
+    unit: ratio
+  - quantity: slope to correlation ratio, group size 8, 6 Hz
+    value: 0.74
+    tolerance: 0.074
+    unit: ratio
+  - quantity: slope to correlation ratio, group size 8, 10 Hz
+    value: 0.68
+    tolerance: 0.068
+    unit: ratio
+  - quantity: slope to correlation ratio, group size 9, 5 Hz
+    value: 0.66
+    tolerance: 0.066
+    unit: ratio
+  - quantity: slope to correlation ratio, group size 9, 6 Hz
+    value: 0.72
+    tolerance: 0.072
+    unit: ratio
+  - quantity: slope to correlation ratio, group size 9, 10 Hz
+    value: 0.65
+    tolerance: 0.065
+    unit: ratio
+  criterion: The ratio of the recomputed Table 9 mean to the Table 8 mean, and for single users
+    of the Table 7 means. Reproduced when at least 20 of the 24 values are within tolerance,
+    the ratio falls from size 2 to size 9 at each rate, and the single-user ratios lie between
+    0.4 and 0.65 (about 0.5, as the Discussion says; Table 7 gives 0.53 to 0.58).
+- id: fig9-best-group
+  statement: The best localising group, of size 7 at 6 Hz, reaches a correlation of 0.72, the
+    highest of all results, with a slope of 0.58.
+  source: Results, Prediction of the analogue position of targets, paragraph 5; Fig 9
+  quote: Fig 9 shows the predicted vs real coordinate of all target images in the test set of for
+    one group of size 7 at a presentation rate of 6 Hz with a correlation coefficient of 0.72 (the
+    highest obtained throughout all results) and a slope of 0.58.
+  depends_on:
+  - table8-cnn-correlation
+  expected:
+  - quantity: highest group correlation
+    value: 0.72
+    tolerance: 0.072
+    unit: Pearson r
+  - quantity: slope of that group
+    value: 0.58
+    tolerance: 0.058
+    unit: slope
+  criterion: The maximum correlation over all groups, sizes and rates of table8-cnn-correlation,
+    and that group's slope. Reproduced when both are within tolerance and the best group is
+    of size 7 at 6 Hz; partially reproduced when the values are within tolerance but the best
+    group is of another size or rate.
