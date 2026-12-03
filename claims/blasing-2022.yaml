@@ -142,7 +142,8 @@ claims:
 - id: morphsqi-rises-with-movement
   statement: In the movement phases (P2 walking, P4 uphill) morphSQI rises in every device
     compared with rest, with the smallest rise in P2 for NeXus and Faros; in P4 NeXus rises
-    to 0.072 and only Hexoskin is higher (0.082).
+    to 0.072 and only Hexoskin is higher (0.082). In Table 3 the Faros mean in P4 (0.016) is
+    below its P1 mean (0.018); its share of beats below 10% falls from 100.00 to 95.38%.
   source: Results, paragraph 1; Table 3
   quote: This resulted in a rise of morphSQI in all devices ... with the smallest incline for NeXus
     and Faros while participants walked (P2). During the uphill phase (P4), morphSQI values for
@@ -158,8 +159,11 @@ claims:
   depends_on:
   - table3-morphsqi-by-phase
   criterion: From the per-phase values of table3-morphsqi-by-phase, under the same readings.
-    Reproduced when the P2 and the P4 morphSQI exceed the P1 value for each of the four
-    devices, the P2 minus P1 rise of NeXus and of Faros are the two smallest, Hexoskin has
+    Reproduced when the P2 morphSQI exceeds the P1 value for each of the four devices, the P4
+    morphSQI exceeds the P1 value for Hexoskin, NeXus and SOMNOtouch, the Faros share of beats
+    with morphSQ below 10% is lower in P4 than in P1 (the paper's own Faros means do not rise
+    from P1 to P4, so the mean is not required to), the P2 minus P1 rise of NeXus and of
+    Faros are the two smallest, Hexoskin has
     the highest P4 value and NeXus the second highest, and both values are within tolerance.
     Partially reproduced when the rises and the P4 order hold but a value is out of
     tolerance.
@@ -205,7 +209,7 @@ claims:
   quote: Besides Nexus, an increase in signal quality can be seen from P2 to P3 for all devices.
   criterion: The share of beats with morphSQ below 10% per device in P2 and P3, as in
     table3-insufficient-proportion. Reproduced when the share rises from P2 to P3 for Faros,
-    Hexoskin and SOMNOtouch and falls for NeXus (Table 3, 98.88 to 97.51%). The mean morphSQI
+    Hexoskin and SOMNOtouch and does not rise for NeXus (Table 3, 98.88 to 97.51%). The mean morphSQI
     is shown as a variant; in Table 3 it falls (improves) for all four devices.
   depends_on:
   - table3-insufficient-proportion
@@ -443,6 +447,38 @@ claims:
   data: elsewhere
   where: PhysioNet, MIT-BIH Noise Stress Test Database (nstdb), as the paper names it
   criterion: Not on the dataset. S3 and S4 Figs were not supplied and references [48] and [49]
-    are not in the text, so the SNR levels and records used are not known here. Reproduced
-    when, on the Noise Stress Test records, mean morphSQ (O1, O2) decreases monotonically with
-    increasing SNR across the database's noise levels.
+    are not in the text, so the SNR levels and records used are not known here. The text and
+    the supplement legends number these figures differently; by the legends, morphSQ against
+    SNR is S3 Fig part b and the correlation of morphSQ with beat detection is S4 Fig.
+    Reproduced when, on the Noise Stress Test records, mean morphSQ (O1, O2) decreases
+    monotonically with increasing SNR across the database's noise levels. The beat detection
+    part (eplimited PPV and FNR per noise level against mean morphSQ, O5) has no number in
+    the text; it is shown and does not decide the claim.
+- id: morphsq-and-sw-agree
+  statement: The two new measures of data quality, morphSQ and the Smith-Waterman RR
+    comparison, give comparable results across the devices.
+  source: Abstract, Conclusion; Conclusion, paragraph 4
+  quote: Both methods deliver comparable results.
+  depends_on:
+  - table3-morphsqi-overall-range
+  - table3-insufficient-proportion
+  - table5-smith-waterman-counts
+  criterion: The paper gives no test or measure of agreement. Reading, from Tables 3 and 5,
+    the four devices with raw ECG ranked by overall morphSQI and by the share of beats with
+    morphSQ of 10% or more (both Faros, SOMNOtouch, NeXus, Hexoskin in the paper) and by the
+    overall Smith-Waterman errors FP plus FN plus misplaced (Faros 24, SOMNOtouch 265, NeXus
+    810, Hexoskin 860 in the paper). Under the readings of the claims it depends on,
+    reproduced when both morphSQ rankings equal the Smith-Waterman ranking; partially
+    reproduced when one of them does.
+checks:
+- date: 2026-12-03
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - morphsqi-rises-with-movement. The criterion required the P4 morphSQI to exceed P1 for all four devices, but Table 3 gives Faros 0.016 in P4 against 0.018 in P1, so the paper's own numbers would fail it. P4 above P1 is now required for Hexoskin, NeXus and SOMNOtouch; for Faros the share of beats below 10% (100.00 to 95.38%) carries the rise. The statement notes this.
+  - p2-to-p3-quality-increase. The criterion required the NeXus share to fall from P2 to P3; the paper says only "Besides Nexus", so it now requires that the share does not rise.
+  - morphsq-noise-stress-test. The statement includes the decline of beat detection around morphSQ of 10% (Evaluation methodology, paragraph 2), which the criterion did not address; the criterion now says this part has no number in the text and is shown without deciding the claim. Noted that by the supplement legends morphSQ against SNR is S3 Fig part b and the correlation with beat detection is S4 Fig, while the text numbers them differently.
+  - morphsq-and-sw-agree. Added. The Abstract's conclusion that the two new methods give comparable results had no claim; the paper gives no measure of agreement, so the criterion compares device rankings from Tables 3 and 5 and says it is this file's reading.
+  - Open. The supplement (S1 to S5 Figs), Figures 1 to 5, Eqs 2 to 4 and the reference list were not available; Eq 1 (O1), the weights (O2), the deletion gap score and alignment type (O8) and eplimited's source (O5) remain open with the readings named in the header.
+  - Open. Several criteria use this file's operational readings where the paper gives no number ("a few participants" as at most three holding half the misplaced count in table5-misplaced-dominate, the definition of peak HR in table4-heart-and-breathing-rate, the agreement ranking in morphsq-and-sw-agree); each says so.
