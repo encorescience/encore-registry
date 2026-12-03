@@ -2677,3 +2677,18 @@ def test_only_a_current_finding_makes_a_dataset_one_whose_data_change_results():
     assert "not rechecked since" in site.finding_tags(older)
     assert "See the code that shows this finding" in site.finding_code("notebooks/x/a.html#cell-id=c1")
     assert site.finding_code(None) == ""
+
+
+def test_runners_page(built):
+    """The page for an organization that runs attempts from its own fork of encore-runner: it is linked from the
+    foot of every page and from the check page, and points to the protocol's documentation of outside runs."""
+    data, out = built
+    page = (out / "runners" / "index.html").read_text()
+    assert "<h1>Add attempts to the registry</h1>" in page
+    assert f'href="{site.RUNNER_REPO_URL}"' in page and f'href="{site.OUTSIDE_RUNS_DOCS}"' in page
+    assert page.count('<li class="panel"><span class="offer-n">') == 4
+    home = (out / "index.html").read_text()
+    footer = home[home.index("<footer>"):home.index("</footer>")]
+    assert '<a href="runners/">Run attempts yourself</a>' in footer
+    assert 'href="../runners/">Add attempts to the registry</a>' in (out / "check" / "index.html").read_text()
+    assert f"{site.SITE_URL}runners/" in (out / "sitemap.xml").read_text()
