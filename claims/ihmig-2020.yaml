@@ -1,0 +1,682 @@
+# Claims for Ihmig et al. (2020), PLoS ONE 15(6):e0231517, on PhysioNet ecg-spider-clip.
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"),
+# 2026-12-03, protocol pilot-20 as stated in docs/protocol.md.
+#
+# Text read: the version of record, open access, as served by Europe PMC (PMC7310735, JATS
+# flattened to paper/10.1371-journal.pone.0231517.txt). Main text, Materials and methods,
+# Tables 1 to 6 and the figure legends. The paper has no supplement. No PDF was supplied;
+# the figures (1 to 8) were not seen, only their legends and the sentences that cite them.
+# The tables came through the text intact (one cell per line) and were read from it.
+#
+# Code read: none. The paper links no repository. It names MATLAB R2017b, the Pan-Tompkins
+# QRS detector as implemented by Sedghamiz (its ref. 40), MATLAB findpeaks and sequentialfs,
+# and four libraries of its own Windows application (ECGSignal, EDASignal, LowPfilter, MLA),
+# which are not published.
+#
+# Data the paper used: an RCT with 80 spider-fearful adults aged 18 to 40, in four groups.
+# Only groups 2, 3 and 4 (60 subjects) are used, as group 1 used HRV biofeedback during
+# exposure; 3 records were dropped for technical problems, leaving 57 records of about 35
+# min each. Each exposure session is a 1-min demo clip, 16 1-min spider clips (clips 1 to 8
+# and 9 to 16, randomized in order within each half) and a 5-min resting phase. After every
+# fourth clip the subject rated arousal on a 4-point scale (1 to 4), so four ratings per
+# subject. A separate biofeedback training session a week earlier began with a 5-min
+# resting phase; that phase gives the per-subject baselines and the 'low' class. Signals,
+# BITalino at 100 Hz, 10 bit: ECG (lead II), EDA (palm of the nondominant hand), RSP (chest
+# strap, piezo). The author needs, per record, the three signals, the onset and identity of
+# each clip, the four ratings, the subject's group, and the biofeedback-session resting
+# phase. The archive's title describes ECG, skin conductance and respiration of
+# spider-fearful individuals watching spider video clips; whether it holds the
+# biofeedback-session rest is for the author to find.
+#
+# Methods fixed by the paper, used by every classification claim:
+#   - Labels (Materials and methods, HR and EDA approaches, SB approach). Two-level is low
+#     against high (medium left out; Table 3 has no TMR), three-level is low, medium, high.
+#     HR1/EDA1, the three clips with the highest mean normalized HR (or EDA) over all records
+#     are high, three clips with medium values are medium, the last 3 min of the
+#     biofeedback-session rest are low. HR2/EDA2, per subject the 8 clips with the highest
+#     normalized mean are high, the other 8 medium, the whole 5-min rest is low. SB, the clip
+#     right before each rating, rating 3 or 4 high, 1 or 2 medium; low as for HR1.
+#   - Features (Biosignal processing and feature extraction, Eqs 1 to 15). HR and NN
+#     intervals by Pan-Tompkins (Sedghamiz); Nmean of HR and BR is the window mean minus the
+#     rest mean (Eq 1); Nmean of EDA is min-max scaled by the rest signal (Eq 2); std with
+#     N - 1 (Eq 3); EDA low-passed by a 2nd order Butterworth at 1.5 Hz; orienting responses
+#     from a 0.05 Hz high-passed phasic signal with a 0.03 threshold, nOR the count, mmOR the
+#     mean peak minus onset, mdOR the mean onset-to-offset time (Braithwaite et al., ref. 41).
+#   - Classifiers (Classifier training and validation). Bagged Trees per Breiman, 30
+#     learners, maximum splits number of observations minus 1; decision tree with at most 100
+#     splits and Gini index; LDA and QDA; kNN with Euclidean distance, k 1 and 10; SVM with
+#     linear and quadratic kernels, box constraint 1; naive Bayes with a Gaussian kernel.
+#     10-fold cross-validation; accuracy and class rates from the pooled confusion matrix;
+#     Cohen's kappa.
+#   - THR, TMR and TLR are each class's true positive rate (recall). The Methods' definition
+#     ("true observations divided by the sum of true observations and false observations")
+#     allows recall or precision; Results, paragraph on Fig 6, settles it, reading THR 86.0
+#     and TLR 84.3 of the EDA2 model as "assigns 86% of the observations correctly" with
+#     false positive rates of 16% and 14%.
+#
+# Details the paper leaves open, with the readings each classification claim runs:
+#   - Windows. Not stated. Table 1's counts are close to 57 times one 60 s window per clip
+#     (or 6 windows of 10 s) plus 3 or 5 min of rest, so non-overlapping windows aligned to
+#     clip onset, the demo clip excluded. That is the reading used; the counts fall short of
+#     these products by 1 to 12, and the paper does not say why.
+#   - HR1/EDA1 medium clips ("three other clips with medium average values"). Readings are
+#     (a) ranks 7 to 9 of 16 by the mean; (b) ranks 8 to 10.
+#   - Cross-validation folds. Not stated beyond "10-fold". Readings are (a) folds drawn at
+#     random over windows, stratified by class (the default of MATLAB, which the paper used);
+#     (b) folds by subject, all windows of a subject in one fold. Reading (a) is the one the
+#     text best supports.
+#   - Bagged Trees. "Breiman's Random Forest" with "subspace dimension = 1" and "learning
+#     rate = 0.1" (the latter has no role in bagging). Readings are (a) bagged trees with all
+#     features candidates at each split; (b) a random forest with the square root of the
+#     number of features at each split. Random seed, a standard choice.
+#   - Normalized differences x-hat in NFD and NSD (Eqs 4, 5) are not defined. Readings are
+#     (a) the signal z-scored within the window (Picard et al., ref. 43, whose features these
+#     are); (b) the signal normalized as for Nmean (Eqs 1, 2).
+#   - HR series for HRNmean and HRstd. Readings are (a) beat-to-beat HR (60 over each NN
+#     interval) of the beats in the window; (b) that series resampled to 100 Hz.
+#   - Orienting response threshold, printed "0.03 Siemens", read as 0.03 microsiemens
+#     (Braithwaite et al.); onset and offset as the zero crossings of the phasic signal
+#     around the peak; high-pass filter order 2, as for the low-pass; standard choices.
+#   - NN50 (Eq 10) is printed as a count of NN intervals over 50 ms; the words say
+#     successive intervals differing by more than 50 ms. Readings are (a) successive
+#     differences (the words); (b) Eq 10 as printed. Only the models with HRNN50 use it.
+#   - RSP band-pass printed as 0.1 to 24 Hz, "equivalent to 6-24 breaths per minute", which
+#     is 0.1 to 0.4 Hz. Readings are (a) 0.1 to 0.4 Hz; (b) 0.1 to 24 Hz. Only the model
+#     with BRNmean uses RSP.
+#
+# Tolerances. The paper gives no spread for any number, so each is 10% of the reported
+# value. A classification claim is reproduced when, under one combination of the readings
+# above, every expected value is within tolerance; partially reproduced when accuracy is
+# within tolerance and a class rate or kappa is not; not reproduced otherwise. All
+# readings are shown.
+schema_version: 2
+paper: doi:10.1371/journal.pone.0231517
+claims:
+- id: records-57
+  statement: The classification dataset is the exposure-session records of 57 of the 60
+    subjects of groups 2 to 4, each about 35 min long; group 1 and 3 records with technical
+    problems are left out.
+  source: Materials and methods, Study protocol and dataset, paragraph 3
+  quote: Thus, our dataset for classifier training and validation contains records from 57 out of
+    60 subjects. Each record is approximately 35 minutes long. Three records were disregarded due
+    to technical problems during data acquisition
+  expected:
+  - quantity: records used
+    value: 57
+    tolerance: 0
+  - quantity: record length
+    value: 35
+    tolerance: 3.5
+    unit: min
+  criterion: Count of exposure-session records of groups 2, 3 and 4 usable for analysis, and
+    their lengths. Reproduced when 57 records are found and their median length is within
+    tolerance.
+- id: table1-sb-observations
+  statement: The subjective (SB) approach yields 283 and 398 observations for two and three
+    levels with 60 s windows, and 1702 and 2392 with 10 s windows.
+  source: Table 1, row SB
+  inferred: Numbers from Table 1 only; no sentence of the text states them.
+  expected:
+  - quantity: SB, 60 s, two levels
+    value: 283
+    tolerance: 28.3
+  - quantity: SB, 60 s, three levels
+    value: 398
+    tolerance: 39.8
+  - quantity: SB, 10 s, two levels
+    value: 1702
+    tolerance: 170.2
+  - quantity: SB, 10 s, three levels
+    value: 2392
+    tolerance: 239.2
+  depends_on:
+  - records-57
+  criterion: Labels as in the opening comment (SB), windows non-overlapping and aligned to clip
+    onset. Reproduced when all four counts are within tolerance.
+- id: table1-clip-based-observations
+  statement: The clip-based approaches (HR1, EDA1) yield 341 and 512 observations for two and
+    three levels with 60 s windows, and 2051 and 3075 with 10 s windows.
+  source: Table 1, row HR1/EDA1
+  inferred: Numbers from Table 1 only; no sentence of the text states them.
+  expected:
+  - quantity: HR1/EDA1, 60 s, two levels
+    value: 341
+    tolerance: 34.1
+  - quantity: HR1/EDA1, 60 s, three levels
+    value: 512
+    tolerance: 51.2
+  - quantity: HR1/EDA1, 10 s, two levels
+    value: 2051
+    tolerance: 205.1
+  - quantity: HR1/EDA1, 10 s, three levels
+    value: 3075
+    tolerance: 307.5
+  depends_on:
+  - records-57
+  criterion: Labels as in the opening comment (HR1/EDA1), windows non-overlapping and aligned
+    to clip onset. Reproduced when all four counts are within tolerance.
+- id: table1-subject-based-observations
+  statement: The subject-based approaches (HR2, EDA2) yield 740 and 1196 observations for two
+    and three levels with 60 s windows, and 4439 and 7170 with 10 s windows, split 38% high,
+    38% medium and 24% low.
+  source: Table 1, row HR2/EDA2; Materials and methods, HR and EDA approaches, paragraph 2
+  quote: However, the disadvantage of this approach is that data is still not totally evenly
+    distributed (High-38%, Medium-38%, Low-24%)
+  expected:
+  - quantity: HR2/EDA2, 60 s, two levels
+    value: 740
+    tolerance: 74
+  - quantity: HR2/EDA2, 60 s, three levels
+    value: 1196
+    tolerance: 119.6
+  - quantity: HR2/EDA2, 10 s, two levels
+    value: 4439
+    tolerance: 443.9
+  - quantity: HR2/EDA2, 10 s, three levels
+    value: 7170
+    tolerance: 717
+  - quantity: share of high, three levels
+    value: 38
+    tolerance: 3.8
+    unit: "%"
+  - quantity: share of medium, three levels
+    value: 38
+    tolerance: 3.8
+    unit: "%"
+  - quantity: share of low, three levels
+    value: 24
+    tolerance: 2.4
+    unit: "%"
+  depends_on:
+  - records-57
+  criterion: Labels as in the opening comment (HR2/EDA2), windows non-overlapping and aligned
+    to clip onset. Reproduced when all counts and shares are within tolerance.
+- id: relevant-features
+  statement: Sequential feature selection finds HRNmean, HRstd, EDANmean, EDANFD, EDAnOR and
+    EDAmmOR the most relevant features; most respiration features do not improve
+    classification, and BRNmean, though selected for a few models, adds little accuracy.
+  source: Results, Subset feature selection, paragraph 1
+  quote: The most relevant features are HRNmean, HRstd, EDANmean, EDANFD, EDAnOR, and EDAmmOR.
+    Contrarily, most of the features obtained from the RSP signal were not useful to improve
+    classification results. Even though the normalized mean of the BR appeared to be relevant for
+    a few models, it did not improve the accuracy by much
+  depends_on:
+  - records-57
+  criterion: Forward sequential feature selection over the 25 features of Table 2, as MATLAB
+    sequentialfs does it (start empty, add the feature that most raises cross-validated
+    accuracy, stop when accuracy no longer rises), run for Bagged Trees on each of the five
+    settings of Table 5 (approach, levels, 10 s). The paper does not say how relevance is
+    counted over its 6,840 classifiers; here a feature's relevance is the number of the five
+    runs that select it. Reproduced when at least four of the six named features are among
+    the six most often selected and no RSP feature is selected in more than two runs.
+    Partially reproduced when only one of the two holds. The paper gives no threshold for "by
+    much", so the accuracy gain from BRNmean is reported without a criterion.
+- id: table5-sb-two-level
+  statement: Bagged Trees on the six features with SB labels and 10 s windows classifies two
+    levels with 89.8% accuracy (THR 82.4%, TLR 94.7%, kappa 0.78).
+  source: Table 5, row 1; Table 3, row 4; Results, Evaluation of the machine learning
+    algorithms, paragraph 1
+  quote: The highest accuracy achieved using the HR1 approach is almost 91% for the 60 seconds
+    time window and almost 90% for the 10 seconds time window using the SB approach
+  expected:
+  - quantity: accuracy
+    value: 89.8
+    tolerance: 8.98
+    unit: "%"
+  - quantity: THR
+    value: 82.4
+    tolerance: 8.24
+    unit: "%"
+  - quantity: TLR
+    value: 94.7
+    tolerance: 9.47
+    unit: "%"
+  - quantity: Cohen's kappa
+    value: 0.78
+    tolerance: 0.078
+  depends_on:
+  - table1-sb-observations
+  criterion: Features HRNmean, HRstd, EDANmean, EDANFD, EDAnOR, EDAmmOR; SB labels, low against
+    high; 10 s windows; Bagged Trees and 10-fold cross-validation, all as in the opening
+    comment, with its readings and rule.
+- id: table5-hr1-two-level
+  statement: Bagged Trees on the six features with HR1 labels and 10 s windows classifies two
+    levels with 89.0% accuracy (THR 88.4%, TLR 89.6%, kappa 0.78).
+  source: Table 5, row 2; Table 3, row 5
+  inferred: Numbers from Tables 3 and 5; no sentence of the text states them.
+  expected:
+  - quantity: accuracy
+    value: 89.0
+    tolerance: 8.9
+    unit: "%"
+  - quantity: THR
+    value: 88.4
+    tolerance: 8.84
+    unit: "%"
+  - quantity: TLR
+    value: 89.6
+    tolerance: 8.96
+    unit: "%"
+  - quantity: Cohen's kappa
+    value: 0.78
+    tolerance: 0.078
+  depends_on:
+  - table1-clip-based-observations
+  criterion: Features HRNmean, HRstd, EDANmean, EDANFD, EDAnOR, EDAmmOR; HR1 labels, low against
+    high; 10 s windows; Bagged Trees and 10-fold cross-validation, all as in the opening
+    comment, with its readings (including the two for the medium clips, which do not enter a
+    two-level set but are run for consistency with table1-clip-based-observations) and rule.
+- id: table5-eda2-two-level
+  statement: Bagged Trees on the six features with EDA2 labels and 10 s windows classifies two
+    levels with 85.3% accuracy (THR 86.0%, TLR 84.3%, kappa 0.69).
+  source: Table 5, row 3; Table 3, row 6; Results, paragraph on Fig 6
+  quote: This classifier assigns 86% of the observations correctly and 16% of the observations
+    incorrectly to the positive class
+  expected:
+  - quantity: accuracy
+    value: 85.3
+    tolerance: 8.53
+    unit: "%"
+  - quantity: THR
+    value: 86.0
+    tolerance: 8.6
+    unit: "%"
+  - quantity: TLR
+    value: 84.3
+    tolerance: 8.43
+    unit: "%"
+  - quantity: Cohen's kappa
+    value: 0.69
+    tolerance: 0.069
+  depends_on:
+  - table1-subject-based-observations
+  criterion: Features HRNmean, HRstd, EDANmean, EDANFD, EDAnOR, EDAmmOR; EDA2 labels, low
+    against high; 10 s windows; Bagged Trees and 10-fold cross-validation, all as in the
+    opening comment, with its readings and rule.
+- id: table5-sb-three-level
+  statement: Bagged Trees on the six features with SB labels and 10 s windows classifies three
+    levels with 74.4% accuracy (THR 60.0%, TMR 60.7%, TLR 93.1%, kappa 0.59).
+  source: Table 5, row 4; Table 4, row 4; Results, Evaluation of the machine learning
+    algorithms, paragraph 1
+  quote: The highest accuracy achieved using the SB approach is 73.4% for the 60 seconds time
+    window and 74.4% for the 10 seconds time window using the same approach
+  expected:
+  - quantity: accuracy
+    value: 74.4
+    tolerance: 7.44
+    unit: "%"
+  - quantity: THR
+    value: 60.0
+    tolerance: 6.0
+    unit: "%"
+  - quantity: TMR
+    value: 60.7
+    tolerance: 6.07
+    unit: "%"
+  - quantity: TLR
+    value: 93.1
+    tolerance: 9.31
+    unit: "%"
+  - quantity: Cohen's kappa
+    value: 0.59
+    tolerance: 0.059
+  depends_on:
+  - table1-sb-observations
+  criterion: Features HRNmean, HRstd, EDANmean, EDANFD, EDAnOR, EDAmmOR; SB labels, three
+    levels; 10 s windows; Bagged Trees and 10-fold cross-validation, all as in the opening
+    comment, with its readings and rule.
+- id: table5-hr2-three-level
+  statement: Bagged Trees on the six features with HR2 labels and 10 s windows classifies three
+    levels with 72.3% accuracy (THR 71.1%, TMR 71.6%, TLR 75.2%, kappa 0.58).
+  source: Table 5, row 5; Table 4, row 6; Results, paragraph on Fig 7
+  quote: This classifier assigns 71% of the observations correctly and 14% of the observations
+    incorrectly to the positive class ... Further, it assigns 72% of the observations correctly
+    and 16% of the observations incorrectly ... this classifier assigns 75% of the observations
+    correctly and 12% of the observations incorrectly
+  expected:
+  - quantity: accuracy
+    value: 72.3
+    tolerance: 7.23
+    unit: "%"
+  - quantity: THR
+    value: 71.1
+    tolerance: 7.11
+    unit: "%"
+  - quantity: TMR
+    value: 71.6
+    tolerance: 7.16
+    unit: "%"
+  - quantity: TLR
+    value: 75.2
+    tolerance: 7.52
+    unit: "%"
+  - quantity: Cohen's kappa
+    value: 0.58
+    tolerance: 0.058
+  depends_on:
+  - table1-subject-based-observations
+  criterion: Features HRNmean, HRstd, EDANmean, EDANFD, EDAnOR, EDAmmOR; HR2 labels, three
+    levels; 10 s windows; Bagged Trees and 10-fold cross-validation, all as in the opening
+    comment, with its readings and rule.
+- id: table4-sb-nn50-three-level
+  statement: Bagged Trees on HRNmean, HRNN50 and EDANmean with SB labels and 10 s windows
+    classifies three levels with 73.5% accuracy (THR 60.4%, TMR 60.6%, TLR 90.9%).
+  source: Table 4, row 5
+  inferred: Numbers from Table 4 only; no sentence of the text states them.
+  expected:
+  - quantity: accuracy
+    value: 73.5
+    tolerance: 7.35
+    unit: "%"
+  - quantity: THR
+    value: 60.4
+    tolerance: 6.04
+    unit: "%"
+  - quantity: TMR
+    value: 60.6
+    tolerance: 6.06
+    unit: "%"
+  - quantity: TLR
+    value: 90.9
+    tolerance: 9.09
+    unit: "%"
+  depends_on:
+  - table1-sb-observations
+  criterion: Features HRNmean, HRNN50, EDANmean (both NN50 readings); SB labels, three levels;
+    10 s windows; Bagged Trees and 10-fold cross-validation, all as in the opening comment,
+    with its readings and rule.
+- id: table3-hr1-60s-bagged
+  statement: Bagged Trees on the six features with HR1 labels and 60 s windows classifies two
+    levels with 90.9% accuracy (THR 90.6%, TLR 91.2%), the highest two-level accuracy.
+  source: Table 3, row 1; Results, Evaluation of the machine learning algorithms, paragraph 1
+  quote: The highest accuracy achieved using the HR1 approach is almost 91% for the 60 seconds
+    time window
+  expected:
+  - quantity: accuracy
+    value: 90.9
+    tolerance: 9.09
+    unit: "%"
+  - quantity: THR
+    value: 90.6
+    tolerance: 9.06
+    unit: "%"
+  - quantity: TLR
+    value: 91.2
+    tolerance: 9.12
+    unit: "%"
+  depends_on:
+  - table1-clip-based-observations
+  criterion: Features HRNmean, HRstd, EDANmean, EDANFD, EDAnOR, EDAmmOR; HR1 labels, low against
+    high; 60 s windows; Bagged Trees and 10-fold cross-validation, all as in the opening
+    comment, with its readings and rule.
+- id: table3-hr2-60s-bagged
+  statement: Bagged Trees on HRNmean, EDANmean, EDANFD and BRNmean with HR2 labels and 60 s
+    windows classifies two levels with 89.5% accuracy (THR 91.9%, TLR 85.6%).
+  source: Table 3, row 2
+  inferred: Numbers from Table 3 only; no sentence of the text states them.
+  expected:
+  - quantity: accuracy
+    value: 89.5
+    tolerance: 8.95
+    unit: "%"
+  - quantity: THR
+    value: 91.9
+    tolerance: 9.19
+    unit: "%"
+  - quantity: TLR
+    value: 85.6
+    tolerance: 8.56
+    unit: "%"
+  depends_on:
+  - table1-subject-based-observations
+  criterion: Features HRNmean, EDANmean, EDANFD, BRNmean (both RSP band-pass readings, breaths
+    counted as peaks found by MATLAB findpeaks with default settings, a standard choice);
+    HR2 labels, low against high; 60 s windows; Bagged Trees and 10-fold cross-validation,
+    all as in the opening comment, with its readings and rule.
+- id: table3-hr1-60s-svm
+  statement: A quadratic SVM on HRNmean, HRNN50 and EDANmean with HR1 labels and 60 s windows
+    classifies two levels with 89.1% accuracy (THR 84.2%, TLR 94.1%).
+  source: Table 3, row 3
+  inferred: Numbers from Table 3 only; no sentence of the text states them.
+  expected:
+  - quantity: accuracy
+    value: 89.1
+    tolerance: 8.91
+    unit: "%"
+  - quantity: THR
+    value: 84.2
+    tolerance: 8.42
+    unit: "%"
+  - quantity: TLR
+    value: 94.1
+    tolerance: 9.41
+    unit: "%"
+  depends_on:
+  - table1-clip-based-observations
+  criterion: Features HRNmean, HRNN50, EDANmean (both NN50 readings); HR1 labels, low against
+    high; 60 s windows; SVM with a quadratic (degree 2 polynomial) kernel and box constraint
+    1, 10-fold cross-validation. Feature scaling is not stated; readings are (a)
+    standardized features (the MATLAB Classification Learner default); (b) raw features.
+    Otherwise as in the opening comment, with its readings and rule.
+- id: table4-sb-60s-bagged
+  statement: Bagged Trees on the six features with SB labels and 60 s windows classifies three
+    levels with 73.4% accuracy (THR 59.3%, TMR 59.1%, TLR 92.4%).
+  source: Table 4, row 1; Results, Evaluation of the machine learning algorithms, paragraph 1
+  quote: The highest accuracy achieved using the SB approach is 73.4% for the 60 seconds time
+    window
+  expected:
+  - quantity: accuracy
+    value: 73.4
+    tolerance: 7.34
+    unit: "%"
+  - quantity: THR
+    value: 59.3
+    tolerance: 5.93
+    unit: "%"
+  - quantity: TMR
+    value: 59.1
+    tolerance: 5.91
+    unit: "%"
+  - quantity: TLR
+    value: 92.4
+    tolerance: 9.24
+    unit: "%"
+  depends_on:
+  - table1-sb-observations
+  criterion: Features HRNmean, HRstd, EDANmean, EDANFD, EDAnOR, EDAmmOR; SB labels, three
+    levels; 60 s windows; Bagged Trees and 10-fold cross-validation, all as in the opening
+    comment, with its readings and rule.
+- id: table4-sb-60s-tree
+  statement: A decision tree on HRNmean, HRpNN20 and EDANmean with SB labels and 60 s windows
+    classifies three levels with 71.4% accuracy (THR 46.9%, TMR 60.9%, TLR 94.7%).
+  source: Table 4, row 2
+  inferred: Numbers from Table 4 only; no sentence of the text states them.
+  expected:
+  - quantity: accuracy
+    value: 71.4
+    tolerance: 7.14
+    unit: "%"
+  - quantity: THR
+    value: 46.9
+    tolerance: 4.69
+    unit: "%"
+  - quantity: TMR
+    value: 60.9
+    tolerance: 6.09
+    unit: "%"
+  - quantity: TLR
+    value: 94.7
+    tolerance: 9.47
+    unit: "%"
+  depends_on:
+  - table1-sb-observations
+  criterion: Features HRNmean, HRpNN20, EDANmean, pNN20 by Eq 12 with the same two readings as
+    NN50 (successive differences over 20 ms, or the equation as printed); SB labels, three
+    levels; 60 s windows; decision tree with at most 100 splits and the Gini index, 10-fold
+    cross-validation; otherwise as in the opening comment, with its readings and rule.
+- id: table4-sb-60s-svm
+  statement: A quadratic SVM on HRNmean, EDANmean and EDANFD with SB labels and 60 s windows
+    classifies three levels with 70.4% accuracy (THR 35.4%, TMR 67.8%, TLR 95.3%).
+  source: Table 4, row 3
+  inferred: Numbers from Table 4 only; no sentence of the text states them.
+  expected:
+  - quantity: accuracy
+    value: 70.4
+    tolerance: 7.04
+    unit: "%"
+  - quantity: THR
+    value: 35.4
+    tolerance: 3.54
+    unit: "%"
+  - quantity: TMR
+    value: 67.8
+    tolerance: 6.78
+    unit: "%"
+  - quantity: TLR
+    value: 95.3
+    tolerance: 9.53
+    unit: "%"
+  depends_on:
+  - table1-sb-observations
+  criterion: Features HRNmean, EDANmean, EDANFD; SB labels, three levels; 60 s windows; SVM
+    with a quadratic kernel and box constraint 1, with the two feature-scaling readings of
+    table3-hr1-60s-svm; 10-fold cross-validation; otherwise as in the opening comment, with
+    its readings and rule.
+- id: kappa-bands
+  statement: Kappa follows accuracy; the two-level models of Table 5 have kappa in the
+    substantial range (0.61 to 0.80), the SB and HR1 ones near its upper limit, and the
+    three-level models are at the upper limit of the moderate range (0.41 to 0.60).
+  source: Results, Evaluation of the machine learning algorithms, paragraph 2; Table 5
+  quote: All Kappa values show a consistent trend with the accuracy for each algorithm. The
+    algorithms for the two-level classification have Kappa values in the substantial range with
+    two of them, based on the SB and HR1 approach, at the upper limit close to the almost perfect
+    range. The algorithms for the three-level classification, based on the SB and HR2 approach,
+    show Kappa values at the upper limit of the moderate range close to the substantial range
+  depends_on:
+  - table5-sb-two-level
+  - table5-hr1-two-level
+  - table5-eda2-two-level
+  - table5-sb-three-level
+  - table5-hr2-three-level
+  criterion: Bands of Landis and Koch as the Methods give them. From the kappas of the five
+    Table 5 claims, under the reading each of them is judged on. Reproduced when the three
+    two-level kappas lie in 0.61 to 0.80, the two three-level kappas lie in 0.41 to 0.60
+    (or within 0.02 above it, the paper's "close to the substantial range"), and kappa ranks
+    the five models in the same order as accuracy within each level count. Partially
+    reproduced when the bands hold and the order does not.
+- id: two-level-above-three-level
+  statement: Three-level accuracy is lower than two-level accuracy.
+  source: Results, Evaluation of the machine learning algorithms, paragraph 1; Tables 3 and 4
+  quote: Accuracy results are lower than the two-level case but fairly good considering the
+    additional class
+  depends_on:
+  - table5-sb-two-level
+  - table5-sb-three-level
+  criterion: Bagged Trees on the six features of Table 5, under the opening comment's methods.
+    For each of SB, HR1, HR2 and EDA2 labels at 10 s and 60 s, two-level against three-level
+    accuracy. Reproduced when two-level accuracy is higher in every one of the eight pairs;
+    partially reproduced when it is higher in at least six. No test is reported.
+- id: bagged-trees-most-suitable
+  statement: Bagged Trees is the most suitable classifier among the models studied, the most
+    frequent classifier among the favored results for both two and three levels.
+  source: Results, Evaluation of the machine learning algorithms, paragraph 1; Conclusion,
+    paragraph 1
+  quote: The results show that Bagged Trees is the most suitable classifier among the
+    classification models studied
+  depends_on:
+  - records-57
+  criterion: The paper chose its favored models by accuracy among models with balanced class
+    rates, with no numeric rule for balance, so the comparison here is on accuracy. For each
+    of the five settings of Table 5 (approach, levels, 10 s, the six features), the nine
+    classifier configurations the Methods name (decision tree, LDA, QDA, kNN with k 1 and
+    10, linear and quadratic SVM, kernel naive Bayes, Bagged Trees) under 10-fold
+    cross-validation. The Methods count 18 model variations but name these nine; the other
+    nine are not given. Reproduced when Bagged Trees has the highest accuracy in at least
+    three of the five settings; partially reproduced in two.
+- id: sb-comparable-to-hr
+  statement: The two SB-labelled models of Table 5 perform comparably to the HR-labelled ones.
+  source: Discussion, paragraph 4; Table 5
+  quote: Table 5 shows that the two algorithms based on the SB approach exhibit very good
+    performance measures that are comparable to those of the HR approaches
+  depends_on:
+  - table5-sb-two-level
+  - table5-hr1-two-level
+  - table5-sb-three-level
+  - table5-hr2-three-level
+  criterion: SB two-level against HR1 two-level, and SB three-level against HR2 three-level,
+    by accuracy. The paper gives no threshold for "comparable" (its own differences are 0.8
+    and 2.1 points). Readings are (a) within 5 percentage points; (b) within 10% of the HR
+    model's accuracy. Reproduced when both pairs are comparable under a reading.
+- id: fig6-roc-eda2
+  statement: For the two-level EDA2 Bagged Trees model, the ROC curves for positive class high
+    and low each have an AUC of 0.93, with operating points at TPR 86% and FPR 16% (high) and
+    TPR 84% and FPR 14% (low).
+  source: Figure 6; Results, paragraph on Fig 6
+  quote: This classifier assigns 86% of the observations correctly and 16% of the observations
+    incorrectly to the positive class ... this classifier assigns 84% of the observations
+    correctly and 14% of the observations incorrectly. The area under curve (AUC) is 0.93 for
+    both
+  expected:
+  - quantity: AUC, positive class high
+    value: 0.93
+    tolerance: 0.093
+  - quantity: AUC, positive class low
+    value: 0.93
+    tolerance: 0.093
+  - quantity: FPR, high
+    value: 16
+    tolerance: 1.6
+    unit: "%"
+  - quantity: FPR, low
+    value: 14
+    tolerance: 1.4
+    unit: "%"
+  depends_on:
+  - table5-eda2-two-level
+  criterion: ROC from the cross-validated class scores of the table5-eda2-two-level model (for
+    Bagged Trees, the share of trees voting for the class), under the same reading. Reproduced
+    when all four values are within tolerance.
+- id: fig7-roc-hr2
+  statement: For the three-level HR2 Bagged Trees model, the one-against-rest ROC curves have
+    AUCs of 0.86 (high), 0.87 (medium) and 0.91 (low), with false positive rates of 14%, 16%
+    and 12% at the operating point.
+  source: Figure 7; Results, paragraph on Fig 7
+  quote: This classifier assigns 71% of the observations correctly and 14% of the observations
+    incorrectly to the positive class ‘high’ (AUC is 0.86). Further, it assigns 72% of the
+    observations correctly and 16% of the observations incorrectly to the positive class
+    ‘Medium’ (AUC is 0.87). Concerning the positive class ‘low’, this classifier assigns 75% of
+    the observations correctly and 12% of the observations incorrectly (AUC is 0.91)
+  expected:
+  - quantity: AUC, high
+    value: 0.86
+    tolerance: 0.086
+  - quantity: AUC, medium
+    value: 0.87
+    tolerance: 0.087
+  - quantity: AUC, low
+    value: 0.91
+    tolerance: 0.091
+  - quantity: FPR, high
+    value: 14
+    tolerance: 1.4
+    unit: "%"
+  - quantity: FPR, medium
+    value: 16
+    tolerance: 1.6
+    unit: "%"
+  - quantity: FPR, low
+    value: 12
+    tolerance: 1.2
+    unit: "%"
+  depends_on:
+  - table5-hr2-three-level
+  criterion: One-against-rest ROC from the cross-validated class scores of the
+    table5-hr2-three-level model, under the same reading. Reproduced when all six values are
+    within tolerance.
+- id: online-playback
+  statement: Run on played-back records in the authors' Windows application, the Table 5
+    models classify on-line without significant delay.
+  source: Results, Evaluation of the machine learning algorithms, paragraph on Fig 8
+  quote: These algorithms were able to classify on-line without any significant delay
+  criterion: The application and its libraries are not published and the paper gives no
+    timing, so the claim cannot be tested as made. It is recorded for coverage.
