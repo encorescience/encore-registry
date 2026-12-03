@@ -1,0 +1,696 @@
+schema_version: 3
+id: adams-2017-01
+datasets:
+- archive: physionet
+  id: tappy
+  version: 1.0.0
+  doi: 10.13026/c2k08d
+  relation: primary
+paper: doi:10.1371/journal.pone.0188226
+date: 2026-12-03
+entry: adams-2017
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/47007491818
+inputs:
+- what: Group B, the neuroQWERTY MIT-CSXPD dataset that the paper uses as its independent test set
+    (its ref 44), version 1.0.0 (the only published one), read from PhysioNet nqmitcsxpd. Its two
+    ground-truth tables (pID, gt, updrs108, afTap, sTap, nqScore, typingSpeed, file names) and its
+    116 typing files, each checked against the version's SHA256SUMS.txt. Its loader nqDataLoader.py
+    (sanityCheck) is the source of the hold-time range [0, 5) s used by the `clean` reading and of
+    dropping Group B rows whose press or release time is not positive. Its readme.ipynb, also checked,
+    is quoted for the names of its two sets.
+  source: doi:10.13026/C2859Q
+outcomes:
+- claim: table3-all-participants
+  outcome: reproduced
+  notebook: reproduce_adams_2017.ipynb
+  output: claim:table3-all-participants
+  measured: [217, 162, 55, 64, 70, 24]
+  notes: The 217 users with both a user file and keystrokes hold 162 with PD and 55 without; of the
+    PD 64 have Impact Mild, 70 Medium, 24 Severe, and 4 an empty Impact. Counting the empty fields as
+    Mild gives Table 3's 68. Gender (116 male, 101 female), PD tremors (97) and sidedness (49, 60,
+    53) also match Table 3. The 227 user files give 169 PD and 58 without.
+  deviations:
+  - The complete cohort is read as the users with both a user file and keystrokes; 10 user files
+    have no keystrokes and 49 keystroke users no user file.
+- claim: table3-analysis-subset
+  outcome: reproduced
+  notebook: reproduce_adams_2017.ipynb
+  output: claim:table3-analysis-subset
+  measured: [53, 20, 33, 26, 27, 10, 7, 8, 5]
+  assumed: true
+  notes: With the empty Impact field of one PD participant (3MZWDTW7CC, female, no tremors, no
+    sidedness, no levodopa, 49,011 keystrokes) counted as Mild, every count equals Table 3 under O6
+    (a), all parsed rows, and O6 (b) read as the rows left after cleaning; O6 (b) read as letter
+    keys only gives 51 (20 PD, 31 controls, 24 male, 27 female), also within tolerance. Counting only
+    an explicit Mild gives 52 (19 PD, 33 controls, 26 female, sidedness none 4), outside the
+    tolerance of 0.5 on the sidedness-none count, so the outcome rests on the assumption. Question
+    for the paper's author, how a PD participant with an empty Impact field was classed; Table 3's
+    68 Mild among all 217 (64 explicit plus 4 empty) indicates that empty fields were counted as
+    Mild.
+  deviations:
+  - Assumption. A PD participant whose Impact field is empty is counted as Mild. The paper's filter
+    keeps PD participants "with 'Mild' severity" (Materials and methods, Data analysis), and Table 3's
+    count of 68 Mild participants among the 217 is reached only by counting the four empty fields
+    as Mild.
+- claim: table7-fig6-group-a
+  outcome: not_reproduced
+  notebook: reproduce_adams_2017.ipynb
+  output: claim:table7-fig6-group-a
+  measured: [70.0, 90.9, 83.0, 0.898]
+  notes: None of the 192 combinations of O1 (a to e), O2, O3, O4, O5 and the cleaning reading has all
+    four values within tolerance under any of the five seeds (claim seed 3726906736 and plus 1000 to
+    4000), nor under seeds 0 to 9 named by the claims file. The measured values are the best
+    combination by accuracy under the claim seed, O1 c (fitted on 65%, scored on all 53, training
+    participants included), O2 a, O3 a, O5 b, cleaned rows, sensitivity 70%, specificity 90.9%,
+    accuracy 83.0%, AUC 0.90. Over all combinations sensitivity is at most 75% under the claim seed
+    and at most 95% under seeds 0 to 9 (seed 4); the best accuracy over
+    the five seeds is 81.3% to 84.9% and over seeds 0 to 9 81.1% to 88.7%. With pre-processing inside
+    the folds (O1 a) accuracy is at most 58.5% (AUC 0.53); with LDA fitted on all 53 before the folds
+    (O1 b) at most 81.1%. Under O1 to O5 a with cleaned rows, sensitivity 25%, specificity 66.7%,
+    accuracy 50.9%, AUC 0.44. O4 changes nothing, as no latency in the files exceeds 800 ms. On 20
+    draws of random features the same schemes give median accuracies of 78% to 81% (at most 92.5%)
+    and median AUCs of 0.86 to 0.87 under O1 b, e-b and c, and one draw meets all four tolerances
+    under O1 b and e-b; under O1 a, e-a and d they give 51% to 53% (AUC 0.50 to 0.52). The schemes
+    in which test participants enter the fitting are therefore biased upward, and on the real data
+    the schemes that keep training and test apart give about chance (median accuracy 42% to 54%).
+    No model fit failed in any fold with LDA.
+  deviations:
+  - The 2017 scikit-learn defaults (O3 b) are set by hand on scikit-learn 1.9.1 (liblinear logistic
+    regression, 10 trees, gamma 'auto'), as 0.18 or 0.19 cannot be installed on Python 3.13. Two
+    known gaps remain. In 0.19.2 QDA warned "Variables are collinear" and went on, giving NaN or
+    degenerate probabilities where a class covariance is singular (sklearn/discriminant_analysis.py,
+    _decision_function, S ** (-0.5)); 1.9.1 raises, and the failed fit is left out of the mean. This
+    matters only without LDA (lda-improves-accuracy), as with LDA's single component no fit failed.
+    SVC and NuSVC with probability=True use libsvm's internal Platt scaling in both versions. No run
+    under 0.19 was made.
+  - The paper does not describe data cleaning. Every combination is run on the rows as recorded and
+    on cleaned rows (hold times in [0, 5000) ms, the range of the nqmitcsxpd loader, and exact repeated
+    rows dropped); the outcome is the same under both.
+  - The 65:35 split of O1 c and d is not stratified (scikit-learn's default for train_test_split);
+    the paper says only that the data were separated randomly.
+  - SVC and NuSVC use probability=True, as the claims file says the method requires.
+  seed_sensitive: false
+- claim: fig7-group-a-probabilities
+  outcome: reproduced
+  notebook: reproduce_adams_2017.ipynb
+  output: claim:fig7-group-a-probabilities
+  measured: 91.67
+  seed_sensitive: true
+  notes: Under the claim seed of table7-fig6-group-a, 4 of 384 readings give p < 0.01 with F within
+    86.71 +/- 8.67, all grouped by predicted class, O1 a or e-a, O2 a, O3 b, rows as recorded (F =
+    91.67, denominator df 33.4, against the paper's 12.224). Over the five seeds the number of
+    matching readings is 4, 2, 4, 0 and 20, so the outcome depends on the seed. Grouping by predicted
+    class gives p < 0.01 in 286 of 384 readings, since the groups are cut from P_PD itself. Grouped by
+    true status F is at most 38.8 (O1 c), and under O1 a at most 0.73 (p = 0.40). The matching
+    readings have predicted groups of 15 and 38. The match is not evidence for the paper. Grouping by
+    predicted class cuts P_PD at 0.5 and compares P_PD on the two sides, so a large F follows by
+    construction; on 20 draws of random features 118 of 120 readings grouped this way give p < 0.01
+    (median F 131). Grouped by true status the real data differ only under O1 b, e-b and c, where
+    random features also give p < 0.01 in 19 or 20 of 20 draws (F up to 89.6). The claim's statement
+    says the probabilities differ between predicted groups, which holds by construction; that they
+    separate PD from non-PD participants does not hold in cross-validation. The outcome follows the
+    criterion as written; whether the predicted-class grouping should count is asked of a reader
+    (questions/adams-2017.yaml).
+  deviations:
+  - Uses the outputs and seeds of the table7-fig6-group-a run, as the claim depends on it.
+- claim: latency-better-than-hold
+  outcome: not_reproduced
+  notebook: reproduce_adams_2017.ipynb
+  output: claim:latency-better-than-hold
+  notes: No reading reproduces table7-fig6-group-a, so the criterion asks for a higher Latency
+    accuracy under every reading. Under the claim seed it is higher in 30 of 96 readings, equal in 8
+    and lower in 58 (higher in 12 to 30 over the five seeds); median accuracy 64.6% for Hold and 59.3%
+    for Latency. It is higher in half or more of the readings only under O1 b (50%), e-b (62%) and c
+    (75%), where test participants enter the fitting.
+  deviations:
+  - Uses the outputs and seeds of the table7-fig6-group-a run.
+- claim: ensemble-better-than-single-models
+  outcome: not_reproduced
+  notebook: reproduce_adams_2017.ipynb
+  output: claim:ensemble-better-than-single-models
+  notes: The ensemble's accuracy is at least that of every single model and above their mean in 4 of
+    192 readings under the claim seed (4 to 32 over the five seeds), and above the mean of the single
+    models in 80. Averaged over readings the ensemble gives 62.3%, the mean single model 62.5%,
+    logistic regression and QDA alone 66.3%, the decision tree 56.3%. The single models do differ in
+    accuracy, which the statement also says; the paper's test for that difference is not named and
+    was not run. The 4 readings where the condition holds are all under O1 c (O2 a, O3 a, rows as
+    recorded with O5 a, ensemble 79.2% against a mean single model of 75.7%, or cleaned rows with O5
+    b, 83.0% against 81.6%), the scheme that scores the participants it was trained on and that
+    random features show to be biased upward. If one reading were enough these would count; the
+    criterion does not say, and the mean ensemble is below the mean single model.
+  deviations:
+  - The criterion names no rule for when no reading reproduces table7-fig6-group-a; the rule of the
+    sibling claims (under every reading) is applied, and the count of readings where it holds is
+    given.
+  - Uses the outputs and seeds of the table7-fig6-group-a run.
+- claim: lda-improves-accuracy
+  outcome: not_reproduced
+  notebook: reproduce_adams_2017.ipynb
+  output: claim:lda-improves-accuracy
+  notes: Accuracy with LDA is higher than without in 68 of 192 readings, equal in 6, lower in 118
+    (higher in 64 to 74 over the five seeds); mean accuracy 62.3% with LDA and 63.3% without, mean AUC
+    0.648 and 0.585. LDA raises accuracy only where it is fitted on all 53 before the folds (O1 b,
+    74.9% against 61.3%) and lowers it inside the folds (O1 a, 52.5% against 61.7%). Without LDA, QDA
+    failed in every fold in 436 of 480 group fits and in at least one fold in 476; the ensemble then
+    averages the other seven models, so the arm without LDA is in effect a seven-model ensemble. With
+    LDA no model failed in any fold.
+  deviations:
+  - Without LDA the mean probability is over the models that fitted; QDA fails on 9 or 18 features
+    with about 18 PD participants per training set.
+  - Uses the seeds and folds of the table7-fig6-group-a run, so that the comparison is paired.
+- claim: weight-1-2-optimal
+  outcome: not_reproduced
+  notebook: reproduce_adams_2017.ipynb
+  output: claim:weight-1-2-optimal
+  notes: Wt = 1.2 gives the highest accuracy, ties allowed, in 16 of 192 readings over 0.5 to 2.0 and
+    in 34 over 1.0 to 2.0 under the claim seed (16 to 50 and 34 to 76 over the five seeds). Averaged
+    over readings accuracy is highest at 0.8 (65.2%, against 62.3% at 1.2), and AUC falls from 0.658
+    at 0.5 to 0.639 at 2.0 (0.648 at 1.2).
+  deviations:
+  - No reading reproduces table7-fig6-group-a, and the criterion names only that reading; the rule
+    of the sibling claims (under every reading) is applied.
+  - Uses the outputs and seeds of the table7-fig6-group-a run.
+- claim: individual-features-unreliable
+  outcome: not_reproduced
+  notebook: reproduce_adams_2017.ipynb
+  output: claim:individual-features-unreliable
+  assumed: true
+  notes: Under O1 a with O3 a, O4 a, O5 a and cleaned rows, the full ensemble reaches 43.4% accuracy
+    (AUC 0.33) under the claim seed, below the 62.3% of calling everyone non-PD, and all 27 single
+    features reach it under both readings. The best single feature is the kurtosis of right-hand hold
+    times, 73.6% through the eight models (AUC 0.71); through logistic regression no feature exceeds
+    62.3%. Over the five seeds the ensemble gives 43.4% to 54.7%, the best single feature 73.6% to
+    75.5%, and 14 to 27 features reach the ensemble through the eight models (27 through logistic
+    regression). No single feature detects PD reliably, as the statement says, but the full ensemble
+    does not either. As the ensemble is below the majority class, the comparison cannot tell features
+    apart; logistic regression on one feature gives exactly the majority-class accuracy for 24 of 27
+    features.
+  deviations:
+  - Assumption. The criterion fixes O1 a when no reading reproduces table7-fig6-group-a but not O3 to
+    O5 or the cleaning; O3 a, O4 a, O5 a and cleaned rows are used, the defaults the claims file
+    names for under-400-words-sufficient, with cleaned rows because the raw hold times include
+    values near minus one day.
+- claim: group-b-subset
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notebook: reproduce_adams_2017.ipynb
+  output: claim:group-b-subset
+  notes: The levodopa filter cannot be formed. nqmitcsxpd 1.0.0 holds 85 subjects (MIT-CS1PD 18 PD
+    and 13 controls, two recordings each; MIT-CS2PD 24 PD and 30 controls, one recording) and no
+    medication records; its ground-truth columns are pID, gt, updrs108, afTap, sTap, nqScore,
+    typingSpeed and the file names, and its readme.ipynb names MIT-CS2PD the "De-Novo Parkinson's
+    Disease dataset" and does not mention medication. The paper's Table 6 says "Those participants
+    on LDopa had not taken it for 18 hours prior to the test", so some subjects took levodopa. The
+    parts that can be formed are shown. With UPDRS-III below 20 and at least 500 keystrokes, and no
+    levodopa filter, every reading of O6 and O7 gives 61 subjects, 21 PD and 40 controls; the
+    controls are within 38 +/- 3.8. Under the attempt's assumed reading that excludes the PD
+    subjects of MIT-CS1PD the counts are 54, 14 PD and 40 controls, with 14 just outside 12 +/- 1.2.
+    The de-novo set alone holds 14 PD subjects with UPDRS-III below 20, all with at least 667 kept
+    keys. Question for the paper's author, how levodopa status was known for Group B and which 12 PD
+    subjects were kept.
+  deviations:
+  - The levodopa filter cannot be read from the dataset, which has no medication records. To run
+    the Group B claims it is run as not applied and as the PD subjects of MIT-CS1PD excluded. The
+    second reading is this attempt's assumption, not the paper's. It takes "De-Novo" in the readme
+    to mean untreated and assumes that every MIT-CS1PD PD subject took levodopa.
+- claim: table8-fig8-group-b
+  outcome: not_reproduced
+  notebook: reproduce_adams_2017.ipynb
+  output: claim:table8-fig8-group-b
+  measured: [7.1, 100.0, 75.9, 0.518]
+  notes: None of the 256 combinations (O2, O3, O4, O5, O7, O9, cleaning, two levodopa readings) is
+    within tolerance under any of the five seeds. Accuracy ranges from 44.3% to 75.9% and AUC from
+    0.364 to 0.635 (at most 77.8% and 0.661 over the five seeds), sensitivity at most 76.2%. The
+    measured values are the best combination by accuracy (O2 a, O3 b, O4 a, O5 b, cleaned rows, O7 b,
+    O9 b, MIT-CS1PD PD excluded, 1 of 14 PD and 40 of 40 controls); the highest accuracies come from
+    calling nearly every subject non-PD. Under O2 to O9 a with cleaned rows and no levodopa filter, 7
+    of 21 PD and 27 of 40 controls are correct, sensitivity 33.3%, specificity 67.5%, accuracy 55.7%,
+    AUC 0.54. The test set differs from the paper's (group-b-subset, blocked); since no reading
+    reaches an AUC above 0.67, a different choice of the 12 PD subjects is unlikely to bring it to
+    0.97. O4 b keeps Group B latencies above 800 ms (10.3% of them) that the Group A training data
+    never hold, so O4 a is the consistent reading; both are run.
+  deviations:
+  - The Group B subset is not the paper's (61 or 54 subjects, 21 or 14 PD, against 50 and 12).
+  - Group B keys are mapped by the touch-typing split of the letter keys (O8); other keys, including
+    the Spanish ntilde, are dropped (9% of keys).
+  - Rows whose press or release time is not positive (819 rows in 78 of the 116 files, press time
+    -1.46e9 to -1.40e9 s, against a median of 396 s for the other rows) are dropped before latencies
+    are computed, as the dataset's loader nqDataLoader.py (sanityCheck) drops them. The first round
+    kept them, so that the key after each such row had a latency of about 1.4e12 ms (1.4e9 s) in
+    these 78 files under O4 b.
+- claim: fig9-group-b-probabilities
+  outcome: reproduced
+  notebook: reproduce_adams_2017.ipynb
+  output: claim:fig9-group-b-probabilities
+  measured: 55.91
+  seed_sensitive: false
+  notes: Grouped by predicted class (reading b), 9 of 256 readings give p < 0.01 with F within 57.80
+    +/- 5.78 under the claim seed of table8-fig8-group-b, and 4 to 9 under each of the five seeds;
+    all of them on rows as recorded. The measured F is the first listed (O2 a, O3 a, O4 a, O5 a, O7
+    a, O9 b, no levodopa filter, predicted groups of 13 and 48, denominator df 14.1, against the
+    paper's 18.465). Grouped by true status (reading a, as the Fig 9 legend labels the groups), no
+    reading reaches p < 0.01; F is at most 6.38 (smallest p 0.014), and 0.28 (p = 0.60) under the
+    default readings. The match is not evidence for the paper. Grouping by predicted class cuts P_PD
+    at 0.5 and compares P_PD on the two sides, so a large F follows by construction; on 20 draws of
+    random features through the same pipeline it gives p < 0.01 in all 20, with F from 68 to 349,
+    and grouping by true status in none. The matches also use 54 or 61 subjects, not 50. The outcome
+    follows the criterion as written; whether the predicted-class grouping should count for Group B
+    is asked of a reader (questions/adams-2017.yaml).
+  deviations:
+  - Uses the outputs and seeds of the table8-fig8-group-b run, on a Group B subset that differs from
+    the paper's.
+- claim: table9-better-than-clinicians
+  outcome: not_reproduced
+  notebook: reproduce_adams_2017.ipynb
+  output: claim:table9-better-than-clinicians
+  notes: Under the default readings (O1 to O9 a, cleaned rows) Group A gives sensitivity 25% and
+    specificity 66.7%, Group B 33.3% and 67.5%, below the non-specialists' 74% and 79%. Over all
+    readings 10 of 192 pass in Group A and none of 256 in Group B, so the comparison fails in Group B
+    under every reading.
+  deviations:
+  - No reading reproduces table7-fig6-group-a or table8-fig8-group-b, whose readings the criterion
+    names; the default readings are used and every reading is counted.
+- claim: under-400-words-sufficient
+  outcome: not_reproduced
+  notebook: reproduce_adams_2017.ipynb
+  output: claim:under-400-words-sufficient
+  assumed: true
+  notes: From each participant's first 2000 keystroke rows the ensemble gives sensitivity 35%,
+    specificity 78.8%, accuracy 62.3% (AUC 0.68) under the claim seed; from the first 500, 40%, 75.8%
+    and 62.3% (AUC 0.60). Over the five seeds accuracy is 58.5% to 64.2% (N = 2000) and 54.7% to 62.3%
+    (N = 500). None reaches 90%. With all keystrokes the same settings give 50.9%. File order is not
+    time order (the rows of 52 of the 53 participants are not in time order); taking the first N
+    letter keys in time order gives accuracy 56.6% to 67.9% (N = 2000) and 54.7% to 62.3% (N = 500)
+    over the five seeds, sensitivity at most 55%.
+  deviations:
+  - Assumption. The first N keystroke rows are taken from the cleaned rows in file order (all keys,
+    space included); the criterion names O1 to O5 a, and the cleaning is chosen as for
+    individual-features-unreliable. File order is not time order and N counts space keys, so the
+    first N letter keys in time order are run as a variant; the outcome is the same.
+- claim: abstract-two-groups-combined
+  outcome: not_reproduced
+  notebook: reproduce_adams_2017.ipynb
+  output: claim:abstract-two-groups-combined
+  measured: [29.2, 67.1, 0.489]
+  notes: The two groups hold 114 subjects with 41 PD here (53 and 61), against the paper's 103 and
+    32, as the Group B subset could not be formed as the paper describes (group-b-subset, blocked).
+    Under the default readings the mean of the two groups (reading a, measured) gives sensitivity
+    29.2%, specificity 67.1%, AUC 0.49, and pooling (reading b) 29.3%, 67.1% and 0.49. Averaging the
+    best value of each measure over all readings of each group gives sensitivity 75.6% and AUC 0.77,
+    below tolerance, and specificity 95.5%, within it.
+  deviations:
+  - No reading reproduces table7-fig6-group-a or table8-fig8-group-b; the default readings are used,
+    with the best values over all readings as a bound.
+findings:
+- kind: other
+  about: data
+  severity: minor
+  statement: 1.9% of the keystroke rows (178,486 of 9,316,024, in 93 users) repeat an earlier row of
+    the same user in every field, the timestamp included to the millisecond. In user 0EA27ICBLF 80%
+    of rows are repeats; 32 of the 53 participants of the analysis subset have repeats, the most
+    COK8G1W7JY with 7,552 of 416,916 rows. Nothing marks them; they look like keystrokes logged or uploaded
+    twice, and they inflate keystroke counts and weight the per-user statistics.
+  notebook: reproduce_adams_2017.ipynb
+  output: finding-repeated-rows
+- kind: other
+  about: data
+  severity: major
+  statement: The timing columns do not agree with each other as the project page defines them. Where
+    the previous row is the previous key named in Direction and less than 790 ms earlier, latency
+    is within 20 ms of the timestamp step in only 38% of the rows (quartiles -32 and +27 ms, 5th to
+    95th percentile -165 to +86 ms). Flight time, defined as the time from the previous key's release to this key's press,
+    exceeds latency in 16% of rows. Direction names a previous hand other than the previous row's in
+    13% of rows, as keys outside the captured area are not recorded. No latency exceeds 800 ms
+    although the timestamps show longer pauses, so the software evidently drops or bounds them, which
+    is not documented. Hold times include 14,139 zeros, 6 negative values (5 near minus one day) and
+    643 values over 5 s. Which column is right could not be established.
+  notebook: reproduce_adams_2017.ipynb
+  output: finding-timing-columns
+- kind: data_missing
+  severity: minor
+  statement: 10 user files have no keystroke files, and 49 users with keystroke files (301,835
+    keystrokes, 12 of them with at least 2000) have no user file, so their disease status is unknown.
+    The 217 users with both are the paper's Group A.
+  notebook: reproduce_adams_2017.ipynb
+  output: finding-unlinked-users
+- kind: metadata_insufficient
+  severity: minor
+  statement: Four PD users have an empty Impact field, and three users without PD have Impact Mild.
+    Whether an empty field means Mild is not documented; Table 3's count of 68 Mild participants is
+    reached only by counting the empty fields as Mild, and one of them enters the paper's analysis
+    subset of 53. UPDRS is "Don't know" for 209 of the 217 users with keystrokes.
+  notebook: reproduce_adams_2017.ipynb
+  output: finding-blank-impact
+- kind: metadata_error
+  severity: minor
+  statement: The project page calls the keystroke files comma separated; they are tab separated. It
+    lists Hand as L or R and Direction as LL, LR, RL, RR and S for a space key; the files also hold
+    Hand S and Direction SS. 834 of 9,316,858 lines do not parse, most of them two rows written into
+    one line.
+- kind: other
+  about: data
+  severity: minor
+  statement: The keystroke dates run from 7 June 2016 to 5 March 2017; the paper gives the collection
+    period as July 2016 to March 2017.
+- kind: methods_unavailable
+  statement: Question for the paper's author. How was the Group A performance of Table 7 computed
+    (on the 35% test set, on all 53 after a 65:35 split, or out of fold in 10-fold cross-validation),
+    and were imputation, scaling and LDA fitted before the data were split? What is the exact form of
+    Eq 2, and which scikit-learn version was used? Under every reading run here the best Group A
+    accuracy is 83% (AUC 0.90), reached only when test participants enter the fitting, and
+    cross-validation with pre-processing inside the folds gives about chance. The schemes that let
+    test participants into the fitting give median accuracies of 78% to 81% on random features.
+- kind: methods_unavailable
+  statement: Question for the paper's author. Were the keystroke rows cleaned before the features
+    were computed (hold times of zero, negative or several seconds; rows repeated in every field)?
+    The files hold such rows, and the hold-time skewness and kurtosis depend on them.
+- kind: methods_unavailable
+  statement: Question for the paper's author. Was a PD participant with an empty Impact field counted
+    as Mild? This attempt assumed so, which gives Table 3's 53 participants exactly; without it the
+    subset has 52.
+- kind: methods_unavailable
+  statement: Question for the paper's author. How was levodopa status known for the Group B
+    (nqmitcsxpd) subjects, whose public files hold no medication records, and which 50 subjects were
+    kept? With UPDRS-III below 20 and at least 500 keystrokes the dataset gives 21 PD and 40 controls,
+    and its de-novo set alone 14 PD, against the paper's 12 and 38.
+- kind: other
+  about: paper
+  statement: The Welch ANOVAs of Figs 7 and 9 compare P_PD between groups that, in the Group A
+    text, are the predicted classes, cut from P_PD itself at 0.5. Such a test gives a large F
+    whatever the features; on random features the notebook's pipeline gives p < 0.01 in 118 of 120
+    Group A readings and in all 20 Group B draws grouped this way. It says nothing about PD unless
+    every participant is classified correctly, and in Group B, where the paper's classification is
+    not perfect (11 of 12 PD, 36 of 38 controls), the Fig 9 legend labels the groups PD and non-PD,
+    so which grouping the F of 57.80 used is not clear.
+verifications:
+- date: '2026-12-03'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The first executed notebook with the conclusion cells and the summary removed, the
+    helper module tappy.py and the claims file, with the paper's full text. The verifier re-ran parts of
+    the analysis (evaluate and welch_anova on pure-noise features, a hand-written Welch ANOVA, synthetic
+    separable data) and checked the nqmitcsxpd file list. It had no attempt record. Its report is
+    transcripts/adams-2017/verifier-1-report.md.
+  results:
+  - claim: table3-all-participants
+    agrees: true
+    outcome: reproduced
+    reason: Cell 16 gives 217 participants, 162 PD, 55 non-PD; Mild 64, Medium 70, Severe 24. All are
+      within tolerance (Mild 64 against 68 +/- 6.8).
+    response: No change.
+  - claim: table3-analysis-subset
+    agrees: true
+    outcome: reproduced
+    reason: Cell 18 gives 53 / 20 / 33, 26 M / 27 F, tremors 10, sidedness 7/8/5. This holds under O6 a
+      and O6 b (after clean), with the stated assumption that an empty Impact field counts as Mild.
+      Without that assumption "sided None" is 4 against 5 +/- 0.5, which fails. (Problem 10) The
+      assumption is stated and fits Table 3 (68 = 64 + 4); the extra clean reading is stated, run both
+      ways, and reasonable, since without it hold_R_mean reaches -5142 ms.
+    response: No change; the record already marks the outcome as assumed.
+  - claim: table7-fig6-group-a
+    agrees: true
+    outcome: not_reproduced
+    reason: 0 of 192 combinations are within tolerance, for each of the 5 claim seeds and seeds 0 to 9.
+      Best accuracy is 83 to 89% and best AUC 0.90 to 0.92, never with all four values >= 90. The honest
+      out-of-sample scheme (O1 a) gives accuracy 50.9% and AUC 0.44. (Problem 2) Schemes b, c and e-b
+      are biased upward; on noise features they gave 74 to 87% accuracy and AUC 0.81 to 0.93, the size
+      of the notebook's best Group A results, and the notebook never says this. (C) A run under a real
+      0.19 environment, or a note on the gaps (SVC Platt scaling, QDA warning instead of failing), and
+      the per-fold failure count for the LDA grids, were not available.
+    response: Added a section that runs the same schemes on 20 draws of random features. Under O1 b, e-b
+      and c they give median accuracies of 78% to 81% and AUCs of 0.86 to 0.87, and one draw meets all
+      four tolerances; the result text and notes now say these schemes are biased upward. The grid now
+      prints fold-level failures (none with LDA). The O3 b deviation now names the known gaps (QDA in
+      0.19.2 warned and gave NaN or degenerate probabilities, which matters only without LDA; Platt
+      scaling is the same) and says no 0.19 run was made. Outcome unchanged.
+  - claim: fig7-group-a-probabilities
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced, but the match is not evidence. 4 of 384 readings have p < 0.01 and F = 91.67,
+      all grouped by predicted class, with df2 33.4 against the paper's 12.224. (Problem 1) Grouping by
+      predicted class is circular; on pure-noise features it gave F = 83 to 127 with p near 0, while
+      grouping by true status gave p of 0.28 to 0.83. The count swings from 0 to 20 across seeds, and
+      the notebook does not point this out. Under the true-status grouping fig7 is significant only
+      under the biased schemes. (C) The size of each predicted group is not printed and there is no
+      noise baseline.
+    response: The notebook now prints the predicted group sizes of the matching readings (15 and 38) and
+      a noise baseline (118 of 120 readings grouped by predicted class give p < 0.01 on random features,
+      median F 131; grouped by true status the biased schemes also give p < 0.01 on noise). The result
+      text, notes and summary say the match is not evidence for the paper. The outcome is kept as the
+      criterion gives it, as the verifier also does, and the question whether the predicted-class
+      grouping should count is put to a reader in questions/adams-2017.yaml. A finding about the paper
+      (number 11) records the circular test.
+  - claim: latency-better-than-hold
+    agrees: true
+    outcome: not_reproduced
+    reason: Latency is more accurate in only 30 of 96 readings (12 to 30 across the seeds), against Hold
+      in 58. No reading reproduces table7, so the criterion needs every reading, and it fails.
+    response: No change.
+  - claim: ensemble-better-than-single-models
+    agrees: true
+    outcome: not_reproduced
+    reason: The condition holds in 4 of 192 readings, all in the O1 c scheme. Mean ensemble accuracy is
+      62.3, against 62.5 for the mean single model and 68.9 for the best single model. (Problem 5) The
+      criterion does not say whether one reading is enough; if it were, the 4 readings in scheme c, which
+      scores its own training rows, would technically count. (C) The 4 readings are not listed.
+    response: The notebook now lists the 4 readings (all O1 c, O2 a, O3 a), and the result text and
+      notes say that if one reading sufficed they would count but come from a scheme biased upward.
+      Outcome unchanged.
+  - claim: lda-improves-accuracy
+    agrees: true
+    outcome: not_reproduced
+    reason: Accuracy with LDA is higher in 68 of 192 readings and lower in 118, the same pattern for all
+      5 seeds. (Problem 6) Without LDA, QDA fails in 436 of 480 model groups, so the no-LDA arm is
+      effectively a 7-model ensemble, and the notebook does not say so when it makes the comparison.
+    response: The result text and notes now say the arm without LDA is in effect a seven-model ensemble,
+      and the cell prints that with LDA no fit failed in any fold. Outcome unchanged.
+  - claim: weight-1-2-optimal
+    agrees: true
+    outcome: not_reproduced
+    reason: Wt = 1.2 is optimal in 16 of 192 readings (range a) and 34 of 192 (range b). Mean accuracy
+      peaks at Wt 0.5 to 0.8.
+    response: No change.
+  - claim: individual-features-unreliable
+    agrees: true
+    outcome: not_reproduced
+    reason: The full ensemble scores 43.4%, below the 62.3% majority class, so every feature reaches it
+      under reading (b) and most do under (a); the best single feature is hold_R_kurt at 73.6%. (Problem
+      4) Because the baseline is below chance the comparison cannot discriminate; logistic regression on
+      single features mostly predicts the majority class.
+    response: The cell now counts the features whose logistic accuracy equals the majority class (24 of
+      27), and the result text and notes say the comparison cannot tell features apart. Outcome
+      unchanged.
+  - claim: group-b-subset
+    agrees: false
+    outcome: blocked
+    reason: 'Blocked: metadata_insufficient. The archive holds no medication field and the project page
+      lists none, while Table 6 implies some subjects took levodopa. The testable parts give controls 40
+      (within 38 +/- 3.8) and mild PD with >= 500 keys 21; under the "CS1PD PD excluded" reading 54 /
+      14 / 40, 14 just outside 12 +/- 1.2. (Problem 3) That reading rests on an unquoted line in the
+      readme ("De-Novo") and assumes every CS1PD PD subject took levodopa, an assumption the notebook
+      does not mark. The claim should be recorded as blocked, not as not reproduced.'
+    response: Changed to blocked (metadata_insufficient), as the verifier says; the dataset has no
+      medication records, so the filter the criterion names cannot be formed. The notebook now quotes
+      the readme line from readme.ipynb (checked against SHA256SUMS.txt), shows that the readme does not
+      mention medication, and marks reading (ii) as this attempt's assumption in the text, notes and
+      deviations.
+  - claim: table8-fig8-group-b
+    agrees: true
+    outcome: not_reproduced
+    reason: 0 of 256 combinations are within tolerance; under every combination AUC is <= 0.69 and
+      sensitivity <= 78.6%, and no plausible levodopa filter could close that gap. (Problem 8) O4 b keeps
+      Group B pauses over 800 ms that the Group A training data never contain; O4 a is the consistent
+      reading, and both are shown. (C) There is no output of Group B hold and latency quantiles, the
+      share of keys mapped to L/R/S, or the kept-key counts per subject.
+    response: Added a Group B data check printing hold and latency quantiles beside Group A's, the share
+      of keys mapped to L, R and S, the most frequent dropped keys and kept keys per subject. It showed
+      that one row or more per file has a negative press time (near -1.4e9 s), which gave a latency of
+      about 1.4e12 ms in most files under O4 b; such rows are now dropped before latencies are
+      computed, as the dataset's loader does. Group B results changed (accuracy 44.3% to 75.9%, AUC at
+      most 0.635 under the claim seed); no combination is within tolerance. The result text and notes
+      state the O4 point. Outcome unchanged.
+  - claim: fig9-group-b-probabilities
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced, but the match is not evidence. 14 of 512 readings match, all grouped by predicted
+      class, some with df2 of 3.9 to 5.2. Grouping by true status never reaches p < 0.01 (minimum p =
+      0.022, F <= 5.8). The matches use n = 54 or 61, not 50. (Problem 1) The predicted-class grouping is
+      circular, and under the only grouping that is not circular fig9 has no reading with p < 0.01.
+    response: After the Group B conversion fix 9 readings match under the claim seed (4 to 9 over the
+      seeds), with df2 12.5 to 44.3; none grouped by true status (F at most 6.38). The notebook now
+      prints the predicted group sizes and a noise baseline (all 20 random draws give p < 0.01 grouped
+      by predicted class, none by true status), and the text and notes say the match is not evidence
+      for the paper and uses 54 or 61 subjects. Outcome kept as the criterion gives it, as the verifier
+      also does; the reading is put to a reader in questions/adams-2017.yaml.
+  - claim: table9-better-than-clinicians
+    agrees: true
+    outcome: not_reproduced
+    reason: Group B passes in 0 of 256 readings, so no choice of reading satisfies "both groups"; Group A
+      passes in 10 of 192. (Problem 7) The criteria name the readings that reproduce table7 and table8,
+      and none do, so the notebook falls back to its O1 to O9 a defaults; the all-reading counts make the
+      outcome robust.
+    response: No change.
+  - claim: under-400-words-sufficient
+    agrees: true
+    outcome: not_reproduced
+    reason: With N = 2000 keystrokes sensitivity is 35 to 45% and accuracy 58 to 64%; with N = 500 they
+      are 30 to 50% and 55 to 62%. The threshold is >= 90. (Problem 9) "First N" means file order, and
+      timestamps are not monotonic within files; the N also counts space-key rows.
+    response: Added a variant with the first N letter keys in time order (accuracy 56.6% to 67.9% for N =
+      2000, 54.7% to 62.3% for N = 500); the notebook prints that the rows of 52 of 53 participants are
+      not in time order. The deviation now names this. Outcome unchanged.
+  - claim: abstract-two-groups-combined
+    agrees: true
+    outcome: not_reproduced
+    reason: The mean of the two groups gives 29 / 67 / 0.49 and pooling gives 29 / 67 / 0.49. Even the
+      mean of each group's best values (77 / 95 / 0.79) misses sensitivity and AUC. (Problem 3) The run
+      on 61 subjects inflates the pooled count to 114/41 against 103/32.
+    response: The text and notes now say the 114 and 41 come from the Group B subset that could not be
+      formed as the paper describes. After the Group B fix the bound is 75.6 / 95.5 / 0.77. Outcome
+      unchanged.
+- date: '2026-12-03'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebook after the round-1 revision, with its conclusion cells
+    and summary, the helper module tappy.py, the claims file, the attempt record, the README and the
+    paper's full text. Its report is transcripts/adams-2017/verifier-2-report.md. No finding in the
+    record is rated critical, so the round has no findings to record. The verifier also said of the
+    two findings rated major that finding 1 (repeated rows) describes exact repeats, visible from the
+    values and easily dropped, with outcomes that do not change under clean, so that minor fits better
+    than major; and that major is defensible for finding 2 (timing columns that disagree), as it is
+    detectable by comparing the columns. In reply finding 1 is now rated minor and finding 2 is kept
+    as major. The verifier listed eight sentences the printed outputs do not support (cells 8, 12,
+    30, the table7 notes, finding 1, the table8 deviations and the README); each is corrected below
+    under the claim it concerns, or here. Cell 8 and finding 4 now give 209 of the 217 users for the
+    UPDRS field. Cell 12, the summary and finding 2 now give the printed share within 20 ms (38%), the
+    quartiles (-32 and +27 ms) and the 5th and 95th percentiles (-165 and +86 ms) in place of "30 ms
+    or more in half the rows", and 5 hold times near minus one day in place of four. Finding 1 named a
+    participant and a count that no output printed and that were wrong; a new cell tagged
+    finding-repeated-rows prints the repeats among the 53 (32 participants, the most 7,552 rows in
+    COK8G1W7JY), and the finding now gives these. The README now gives the run time printed by the
+    notebook (about 24 minutes). The tappy.py docstring said one or more rows per Group B file had a
+    non-positive time; it now says 819 rows in 78 of the 116 files, as printed. The notebook cell
+    numbers the verifier cites are those of the notebook it reviewed; the new cell after the
+    table3-analysis-subset cell shifts later cells by one.
+  results:
+  - claim: table3-all-participants
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 16: 217 / 162 / 55, Mild 64, Medium 70, Severe 24, all within tolerance.'
+    response: No change.
+  - claim: table3-analysis-subset
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 19: 53 / 20 / 33, 26 M / 27 F, 10 with tremors, sidedness 7 / 8 / 5. Without the
+      assumption the count is 52 and sidedness "None" is 4, outside tolerance. The assumption (an
+      empty Impact field counts as Mild) is stated in the deviations and is reasonable, since Table
+      3''s 68 = 64 + 4.'
+    response: No change.
+  - claim: table7-fig6-group-a
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cells 25 and 26: 0 of 192 combinations under all 5 claim seeds and seeds 0 to 9. The O3 b
+      reading (2017 scikit-learn defaults) is partly resolved: the gaps are now stated, but there was
+      no run under 0.19; this does not bear on any outcome. Two sentences are not supported by the
+      outputs. Cell 30 and the table7 notes say random features under O1 a, e-a and d give "52% to
+      53%", but cell 29 prints medians of 51.9, 51.3 and 52.6, so the range is 51% to 53%. The table7
+      notes say "Over all combinations sensitivity is at most 75%", which holds under the claim seed
+      only; under seeds 0 to 9 cell 26 prints a maximum sensitivity of 95 (seed 4).'
+    response: Cell 30 and the notes now say 51% to 53%. The notes and cell 30 now say sensitivity is at
+      most 75% under the claim seed and at most 95% under seeds 0 to 9 (seed 4). No run under
+      scikit-learn 0.19 was made, as it cannot be installed on the entry's Python 3.13; the deviation
+      already says so. Outcome unchanged.
+  - claim: fig7-group-a-probabilities
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 32: 4 of 384 readings match, and the count is 4 / 2 / 4 / 0 / 20 over the five seeds.
+      I agree only as the letter of the criterion. Every match is grouped by predicted class, which is
+      circular: cell 29 shows 118 of 120 readings on noise features reach p < 0.01 this way. The
+      record, the result text and the README all say the match is not evidence. B1 remains the only
+      round-1 point that bears on a conclusion: the criterion follows the paper''s own wording (paper
+      line 619), so this is not a misreading by the claims file, but a reader should treat the outcome
+      as uninformative, and the attempt has put that question to one. Under the true-status grouping
+      Group A reaches p < 0.01 only under the upward-biased schemes O1 b, e-b and c.'
+    response: No change. The outcome follows the criterion as written, the record and notebook already
+      say the match is not evidence, and the question is in questions/adams-2017.yaml.
+  - claim: latency-better-than-hold
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 35. The record's counts match the outputs.
+    response: No change.
+  - claim: ensemble-better-than-single-models
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 38. The record's counts match the outputs. B5 is resolved, the 4 readings are listed in
+      cell 38.
+    response: No change.
+  - claim: lda-improves-accuracy
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 41. The record's counts match the outputs. B6 is resolved, the text in cell 42 now says
+      the no-LDA arm is in effect a 7-model ensemble.
+    response: No change.
+  - claim: weight-1-2-optimal
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 44. The record's counts match the outputs.
+    response: No change.
+  - claim: individual-features-unreliable
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 47. The assumption is stated (O1 a with O3 a, O4 a, O5 a and cleaned rows, the
+      defaults the claims file names for the 400-words claim) and is reasonable. The comparison still
+      cannot discriminate (the ensemble scores 43.4%, below the 62.3% majority class), and the record
+      says so.
+    response: No change.
+  - claim: group-b-subset
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked (metadata_insufficient). Cell 55: there are no medication columns, and the readme
+      has 0 mentions of dopa, medication, drug or treatment.'
+    response: No change.
+  - claim: table8-fig8-group-b
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 59. The table8 deviations give "press time near -1.4e9 s" and "a latency of about
+      1.4e12 ms" in the first round, but neither value is printed; cell 54 prints only the count (819
+      rows in 78 files).'
+    response: The Group B data check (cell 54, now 55) now prints the press and release times of the
+      dropped rows (press -1.46e9 to -1.40e9 s) and the median press time of the kept rows (396 s),
+      from which the latency of about 1.4e9 s (1.4e12 ms) after each such row follows. The deviation
+      now gives these values. Outcome unchanged.
+  - claim: fig9-group-b-probabilities
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 62: 9 matches, and 4 to 9 under every seed. The same caveat as for fig7 applies (cell
+      63: 20 of 20 noise draws reach p < 0.01 grouped by predicted class). The matches also use 54 or
+      61 subjects, not 50. Under the true-status grouping, the only one that is not circular, Group B
+      never reaches p < 0.01 (cell 62).'
+    response: No change. The record and notebook already say the match is not evidence and uses 54 or
+      61 subjects, and the question is in questions/adams-2017.yaml.
+  - claim: table9-better-than-clinicians
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 66.
+    response: No change.
+  - claim: under-400-words-sufficient
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 50. The assumption is stated (file order, cleaned rows, space keys counted) and is
+      reasonable, and the variant using letter keys in time order gives the same outcome.
+    response: No change.
+  - claim: abstract-two-groups-combined
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 69.
+    response: No change.
