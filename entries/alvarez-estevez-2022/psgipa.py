@@ -25,7 +25,10 @@ Where each parameter comes from:
   monolateral LMs 0.5 to 10 s, bilateral LMs from monolateral LMs on the two legs that overlap or
   are less than 0.5 s apart, at most 4 LMs and 15 s; PLM series of at least 4 candidate LMs with
   onset-to-onset intervals of 10 to 90 s; respiratory-related LMs kept (Analysis methods,
-  paragraph 3). An LM that is not a candidate (too long) ends a series, as WASM2016 rules.
+  paragraph 3). An LM that is not a candidate (too long) ends a series, and so does a CLM less
+  than 10 s after the one before it: WASM2016 sections 3.3.3 to 3.3.6 ("Long (>90 s) and short
+  (<10 s) CLM IMIs end a sequence"; the prior IMI is not measured for a CLM whose preceding LM is
+  not a CLM).
 - Cohen's D for paired data: three readings named in the claims file's opening comment.
 """
 
@@ -334,10 +337,12 @@ def bilateral_lms(df):
     return lm.drop(columns="legs")
 
 
-def plm_flags(lm):
+def plm_flags(lm, short_imi="end"):
     """PLM membership of each LM: series of at least 4 consecutive CLMs with onset-to-onset
     intervals of 10 to 90 s. An interval outside that range, or an LM that is not a CLM, ends
-    the series."""
+    the series (WASM2016, short_imi "end"). The variant short_imi "skip" passes over a CLM less
+    than 10 s after the previous one, leaving the series running, as in the AASM rules that
+    WASM2016 replaced."""
     flags = np.zeros(len(lm), bool)
     run = []
     prev = None
@@ -346,6 +351,8 @@ def plm_flags(lm):
             if len(run) >= 4:
                 flags[run] = True
             run, prev = [], None
+            continue
+        if short_imi == "skip" and prev is not None and o - prev < 10:
             continue
         if prev is not None and 10 <= o - prev <= 90:
             run.append(i)
@@ -359,7 +366,7 @@ def plm_flags(lm):
     return flags
 
 
-def lm_indices(df, lmi_reading="all_lms"):
+def lm_indices(df, lmi_reading="all_lms", short_imi="end"):
     """LMI and PLMI per hour of TST, LMs whose onset is in a sleep epoch of time in bed.
 
     LMI reading "all_lms": every LM of at least 0.5 s after bilateral combination (the paper's
@@ -367,7 +374,7 @@ def lm_indices(df, lmi_reading="all_lms"):
     off, on = lights(df)
     h = hypnogram(df)
     lm = bilateral_lms(df)
-    lm["plm"] = plm_flags(lm)
+    lm["plm"] = plm_flags(lm, short_imi)
     idx = np.searchsorted(h.index.values, lm.onset.values, side="right") - 1
     st = np.array(h.values, dtype=object)[np.clip(idx, 0, len(h) - 1)]
     in_sleep = np.isin(st, SLEEP) & (idx >= 0) & (lm.onset.values >= off) & (lm.onset.values < on)
