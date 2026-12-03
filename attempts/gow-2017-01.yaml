@@ -1,0 +1,372 @@
+schema_version: 3
+id: gow-2017-01
+datasets:
+- archive: physionet
+  id: taichidb
+  version: 1.0.2
+  doi: 10.13026/gq9q-rr81
+  relation: primary
+paper: doi:10.1371/journal.pone.0186212
+date: 2026-12-03
+entry: gow-2017
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/47006367210
+outcomes:
+- claim: stride-series-length
+  outcome: partially_reproduced
+  notebook: reproduce_gow_2017.ipynb
+  output: claim:stride-series-length
+  measured:
+  - 554.3
+  - 81.9
+  - 277
+  notes: Under D2 global, 176 of 196 walks pass the 5% rule, with a mean of 554.3 intervals (within
+    527 +/- 52.7), SD 81.9 (paper 46) and minimum 277 (paper 425). Under D2 windowed, 190 walks,
+    mean 552.2, SD 84.8, minimum 153. One walk (S0599 V1) has no left heel signal. The series here
+    vary more in length than the paper's, and some walks lose part of their strides.
+  deviations:
+  - Stride times are not in the dataset; heel strikes are taken from the left footswitch channel as
+    the first heel value after a toe value (claims file D1, a standard choice). The footswitch
+    coding is not documented and was read from the order of the values within each stance.
+  - The four walks stored in two parts are joined part by part, without the interval across the
+    break.
+- claim: table1-experts-vs-naive
+  outcome: reproduced
+  notebook: reproduce_gow_2017.ipynb
+  output: claim:table1-experts-vs-naive
+  notes: Experts against naive adults at baseline, mean age 62.78 and 64.18, men 13 and 20, BMI
+    22.87 and 25.85, activity level 5.74 and 4.38, all within tolerance, with lower BMI, higher
+    activity and a larger share of men in the experts. Race and MMSE are not in the dataset, so the
+    Asian counts (4 and 2) and MMSE means are not testable; the statement's "more Asians" and
+    "similar MMSE" are untested.
+- claim: table1-randomized-groups
+  outcome: reproduced
+  notebook: reproduce_gow_2017.ipynb
+  output: claim:table1-randomized-groups
+  measured:
+  - 31
+  - 29
+  - 63.94
+  - 64.45
+  - 9
+  - 11
+  - 25.6
+  - 26.12
+  notes: Arm sizes, ages and men equal Table 1; BMI 25.60 and 26.12 against 26.38 and 26.54, within
+    tolerance.
+- claim: retention-6-months
+  outcome: reproduced
+  notebook: reproduce_gow_2017.ipynb
+  output: claim:retention-6-months
+  measured:
+  - 28
+  - 27
+  notes: The subject table has a 6-month visit for 28 usual care and 27 Tai Chi subjects. Single-task
+    records exist for 27 and 27 of them; the 28th usual care subject, S0611, has no records, and the
+    records of S0610, not in the table, cover the same three visits (a stride length of 1.28 to 1.34
+    m from S0611's speed and S0610's strides is consistent with their being the same person). 24 Tai
+    Chi and 25 usual care 6-month walks pass the 5% rule under D2 global.
+  deviations:
+  - Counted from the subject table's 6-month rows; counted from linked records, usual care has 27.
+- claim: xs-experts-higher-all-models
+  outcome: reproduced
+  notebook: reproduce_gow_2017.ipynb
+  output: claim:xs-experts-higher-all-models
+  measured:
+  - 0.793
+  - 0.851
+  notes: Experts are higher in all five models under all 32 readings (D2, D3, D4, D6, D7). Under the
+    16 readings with signed integration, every estimated mean lies within 0.757 to 1.018 (primary
+    reading 0.793 to 0.851); under absolute integration the naive means fall below 0.757. The
+    differences are not significant in Models 3 to 5 (see those claims).
+  deviations:
+  - 77 of 87 baseline walks under the primary reading (S0610 cannot be joined to the table, S0599 has
+    no left heel signal, and 8 more fail the 5% rule).
+- claim: xs-model1-unadjusted
+  outcome: partially_reproduced
+  notebook: reproduce_gow_2017.ipynb
+  output: claim:xs-model1-unadjusted
+  measured:
+  - 0.81
+  - 0.827
+  - 0.125
+  notes: Experts are higher and the difference is not significant under every reading (p 0.208 to
+    0.946), but no reading puts both means within tolerance; naive means range from 0.705 to 0.827
+    (0.868 +/- 0.033) and expert means from 0.742 to 0.841 (0.901 +/- 0.047). Primary reading 0.810
+    and 0.827, p 0.663, effect size 0.125 (baseline SD of usual care, 0.134); the effect size is
+    outside tolerance under every D8 denominator.
+  deviations:
+  - 77 baseline walks of 87 (see xs-experts-higher-all-models).
+- claim: xs-model2-hallway
+  outcome: partially_reproduced
+  notebook: reproduce_gow_2017.ipynb
+  output: claim:xs-model2-hallway
+  measured:
+  - 0.793
+  - 0.844
+  - 0.378
+  notes: Hallway improves the fit under every reading (LRT p at most 0.00074) and experts are higher,
+    but no reading puts both means within tolerance (naive 0.692 to 0.818, expert 0.756 to 0.857).
+    Primary reading 0.793 and 0.844, p 0.160, effect size 0.378. Group p 0.033 to 0.356 over the
+    readings.
+  deviations:
+  - Hallway has two values in the dataset, so reading (b) of D5 (a three-level factor) cannot be
+    built and the LRT has 1 degree of freedom where Table 2 gives 2.
+- claim: xs-model3-age-gender
+  outcome: not_reproduced
+  notebook: reproduce_gow_2017.ipynb
+  output: claim:xs-model3-age-gender
+  measured:
+  - 0.797
+  - 0.842
+  - 0.045
+  - 0.34
+  notes: Experts are higher under every reading, but p < 0.05 only under the four readings with
+    global SD, absolute integration and every box size, and no reading puts both means within
+    tolerance. Primary reading 0.797 and 0.842, difference 0.045, p 0.204, effect size 0.340.
+    Over the readings the difference is 0.022 to 0.064 (paper 0.058) and p 0.039 to 0.51.
+  deviations:
+  - 77 baseline walks of 87, and hallway binary (see xs-model2-hallway).
+- claim: xs-model4-bmi-activity
+  outcome: not_reproduced
+  notebook: reproduce_gow_2017.ipynb
+  output: claim:xs-model4-bmi-activity
+  measured:
+  - 0.793
+  - 0.851
+  - 0.435
+  notes: The difference is larger than in Model 3 under 30 of 32 readings, but no reading gives p <
+    0.05 (p 0.056 to 0.32) and none puts the means within tolerance. Primary reading 0.793 and
+    0.851, difference 0.058, p 0.137. Physical activity is the table's activity column (0 to 10).
+  deviations:
+  - 77 baseline walks of 87, and hallway binary (see xs-model2-hallway).
+- claim: xs-model5-executive
+  outcome: not_reproduced
+  notebook: reproduce_gow_2017.ipynb
+  output: claim:xs-model5-executive
+  measured:
+  - 0.796
+  - 0.847
+  - 0.383
+  notes: No reading gives p < 0.05 (p 0.085 to 0.411), none puts the means within tolerance, and
+    the Model 5 difference is the largest of the five models under 6 of 32 readings. Primary
+    reading 0.796 and 0.847, difference 0.051, p 0.208.
+  deviations:
+  - The executive function score is the sum of the baseline-standardized category fluency total
+    and the negated Trail Making B/A ratio (Table 1, footnote c; the method of ref 41 is not given).
+    Its group means and SDs (0.26 +/- 1.19 and -0.10 +/- 1.31) match Table 1 (0.28 +/- 1.2 and -0.12
+    +/- 1.3).
+- claim: xs-gait-speed-no-difference
+  outcome: reproduced
+  notebook: reproduce_gow_2017.ipynb
+  output: claim:xs-gait-speed-no-difference
+  measured:
+  - 1.096
+  - 1.099
+  notes: With age continuous and LS-means, experts 1.096 m/s and naive 1.099 m/s, difference -0.003,
+    p 0.920 (age in strata, p 0.699). Without the four baseline visits that lack a walking time, 1.100
+    and 1.103 m/s with p 0.929, the paper's numbers, which suggests the paper left those visits out.
+  deviations:
+  - Speed is the table's distance over its walking time; where the time is missing, 600 s is
+    assumed (the variant without those visits is shown).
+- claim: xs-executive-no-difference
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_gow_2017.ipynb
+  output: claim:xs-executive-no-difference
+  notes: Unadjusted (reading a), experts higher by 0.37 with p 0.219; adjusted for the covariates of
+    the gait speed model (reading b), the difference is 0.69 with p 0.017, so the readings disagree.
+    The same p-values hold for the mean and re-standardized scores. The test is a question for the
+    paper's authors (findings).
+  deviations:
+  - Assumed the unadjusted comparison (reading a), as the paper names no test or covariates, its p
+    of 0.219 is close to the reported 0.185, and the comparison is reported with the baseline
+    characteristics of Table 1. Under the adjusted reading the claim would not be reproduced.
+  - Score built as described under xs-model5-executive.
+- claim: rct-tai-chi-slope-greater-all-models
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_gow_2017.ipynb
+  output: claim:rct-tai-chi-slope-greater-all-models
+  notes: No model under any of 64 readings gives p < 0.05. The Tai Chi slope is higher in all three
+    models under 16 readings, all with global SD (D2 a) and absolute integration (D3 b); under every
+    other reading, including all with signed integration, it is lower in at least one model.
+  deviations:
+  - The criterion accepts a match under any reading of D2, D3 and D4, and the match holds only under
+    D3 (b), the absolute value in the integration step as printed in the Methods. The standard DFA of
+    the references the paper cites (signed cumulative sum) gives a lower Tai Chi slope. The outcome
+    rests on reading the printed formula literally; this is a question for the paper's authors.
+- claim: rct-model1-unadjusted
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_gow_2017.ipynb
+  output: claim:rct-model1-unadjusted
+  measured:
+  - -0.0068
+  - -0.0162
+  - 0.063
+  notes: The criterion (Tai Chi slope higher, p >= 0.05, both slopes within tolerance) holds under 8
+    of 64 readings, all with global SD, absolute integration and time per visit; for global SD,
+    every box size, age continuous, LS-means, Tai Chi -0.0068 and usual care -0.0162 per visit, p
+    0.676, effect size 0.063 (0.050 +/- 0.005 not met under any reading). Under the primary reading
+    (signed integration) Tai Chi -0.0063 and usual care 0.0017, p 0.704, the Tai Chi slope lower.
+    Models use 149 visits of 58 subjects; the effect size uses 23 usual care completers with both
+    walks.
+  deviations:
+  - The match rests on D3 (b), absolute integration (see rct-tai-chi-slope-greater-all-models).
+  - Walks failing the 5% rule, S0610's walks and S0599 V1 are left out (149 visits of 168).
+- claim: rct-model2-hallway
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_gow_2017.ipynb
+  output: claim:rct-model2-hallway
+  measured:
+  - 0.0115
+  - 0.0015
+  - 0.0669
+  notes: The criterion holds under 16 of 64 readings, all with global SD and absolute integration;
+    the LRT against Model 1 is significant under all 64. No reading gives the effect size (0.067 to
+    0.16 where the criterion holds). Measured values are for global SD, absolute integration,
+    every box size, time per visit, age continuous, LS-means (p 0.611). Under the primary reading,
+    Tai Chi 0.0190 and usual care 0.0229, p 0.823.
+  deviations:
+  - The match rests on D3 (b), absolute integration.
+  - Hallway is binary, so the LRT has 2 degrees of freedom where Table 3 gives 4.
+- claim: rct-model3-age-gender
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_gow_2017.ipynb
+  output: claim:rct-model3-age-gender
+  measured:
+  - 0.0117
+  - 0.0036
+  - 0.0081
+  - 0.0547
+  notes: The criterion holds under 18 of 64 readings (global SD with absolute integration, and
+    global SD with signed integration and log-spaced boxes); two of them give the difference within
+    0.011 +/- 0.0011 and two the effect size, none both. Measured values are for global SD, absolute
+    integration, every box size, time per visit, age continuous, LS-means (p 0.670). Under the
+    primary reading Tai Chi 0.0205 and usual care 0.0244, difference -0.0039, p 0.824. Over all
+    readings the difference ranges from -0.0758 to 0.0284 and z from -1.53 to 0.72 (paper t 0.95).
+  deviations:
+  - The match rests on D3 (b) for most readings that meet it.
+  - p-values of the mixed models are Wald z tests; SAS uses t tests with model degrees of freedom.
+- claim: rct-gait-speed-no-difference
+  outcome: reproduced
+  notebook: reproduce_gow_2017.ipynb
+  output: claim:rct-gait-speed-no-difference
+  measured:
+  - 0.0001
+  - 0.0125
+  notes: Per visit, Tai Chi 0.0001 m/s and usual care 0.0125 m/s, difference -0.0124, p 0.511 (168
+    visits of 60 subjects). Without the visits lacking a walking time, 0.0030 and 0.0077, p 0.801.
+  deviations:
+  - Missing walking times taken as 600 s, as for xs-gait-speed-no-difference.
+- claim: rct-executive-no-difference
+  outcome: reproduced
+  notebook: reproduce_gow_2017.ipynb
+  output: claim:rct-executive-no-difference
+  measured:
+  - 0.239
+  - 0.208
+  notes: Per visit, Tai Chi 0.239 and usual care 0.208, p 0.846, with the sum-of-z-scores score;
+    the other score readings give the same p.
+  deviations:
+  - Score built as described under xs-model5-executive, standardized on the baseline visits.
+- claim: rct-dose-response
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_gow_2017.ipynb
+  output: claim:rct-dose-response
+  notes: The dataset holds no Tai Chi class attendance, home practice or exposure hours; the subject
+    table's columns are printed in the notebook, and the only other table, EMG_Subset.csv, has the same columns for a subset of visits.
+findings:
+- kind: metadata_error
+  severity: critical
+  statement: The single-task files S0618_ST_V1.dat and S0618_ST_V2.dat are identical (same SHA-256,
+    same 564 left heel strikes), and so are the dual-task files S0618_DT_V1.dat and S0618_DT_V2.dat.
+    One visit's recordings are deposited as two visits, and nothing in the files says which visit
+    they are.
+  notebook: reproduce_gow_2017.ipynb
+  output: finding-duplicate-record
+- kind: metadata_error
+  severity: major
+  statement: Subject S0610 has three single-task records (V1 to V3) and no row in
+    TCPCHA_Subjects.csv, while S0611, a usual care subject with three visits in the table, has no
+    records. The records cannot be joined to their group and covariates; a stride length of 1.28 to
+    1.34 m from S0611's speed and S0610's strides is consistent with their being one person.
+  notebook: reproduce_gow_2017.ipynb
+  output: finding-subject-ids
+- kind: metadata_insufficient
+  severity: major
+  statement: The footswitch channels (RT FOOT, LT FOOT) hold coded values that no file describes,
+    and the coding differs between records (-24573 and 32767 in 85 left-foot records; -25483, 25487
+    and 32767 in 106; -19661, 19661 and 32767 in 3; -16385 and 32767 in 2, with stray intermediate
+    values in 3). In the four-value coding the left foot's heel-and-toe state has the same value as
+    swing. Heel strikes, which the paper's stride intervals rest on, must be inferred from the order
+    of the values. No stride times are deposited.
+  notebook: reproduce_gow_2017.ipynb
+  output: finding-footswitch-coding
+- kind: data_missing
+  severity: major
+  statement: Race, MMSE and the Tai Chi exposure hours (class attendance and home practice) are not
+    in the dataset, so part of Table 1 and the paper's dose-response analysis cannot be repeated.
+  notebook: reproduce_gow_2017.ipynb
+  output: claim:rct-dose-response
+- kind: data_missing
+  severity: minor
+  statement: The left footswitch of S0599_ST_V1 holds only -32767 and 32767, with no heel value, so
+    no left stride intervals can be taken from that walk.
+  notebook: reproduce_gow_2017.ipynb
+  output: finding-footswitch-coding
+- kind: metadata_error
+  severity: minor
+  statement: RECORDS lists Single-task/S0735_ST_master_P1, S0735_ST_master_P2 and
+    Dual-task/S0708_DT_master, which are not among the files; the files are named S0735_ST_V1_P1,
+    S0735_ST_V1_P2 and S0708_DT_V1. Record names also mix V1, v1, master and P1/P2 suffixes.
+  notebook: reproduce_gow_2017.ipynb
+  output: finding-records-file
+- kind: other
+  about: data
+  severity: minor
+  statement: TCPCHA_Subjects.csv gives the hallway of S0699 and S0704 as short, long, short over
+    their three visits, while the paper says testing moved once from the long to the short hallway.
+  notebook: reproduce_gow_2017.ipynb
+  output: finding-hallway-sequence
+- kind: data_missing
+  severity: minor
+  statement: TCPCHA_Subjects.csv has no walking time for 12 visits and no distance for one (S0618
+    V1), so gait speed needs an assumed time for those visits; the column names carry form labels
+    ("1. Distance walked:", "Enter the distance walked on the last incomplete lap:") and no units.
+  notebook: reproduce_gow_2017.ipynb
+  output: finding-walk-time
+- kind: methods_unavailable
+  statement: The Methods print the DFA integration step as the sum of absolute deviations from the
+    mean, where the references cited define a signed cumulative sum. The longitudinal outcomes
+    depend on it here (the Tai Chi slope is greater in all models only with the absolute value).
+    Question for the authors, which integration did the analysis use?
+- kind: methods_unavailable
+  statement: The Methods do not say how heel strikes were found in the footswitch signals, whether
+    the SD of the discontinuity filter is one SD of the walk or within the moving window, or which
+    box sizes between 16 and 58 were used. The stride series here are less uniform in length than
+    the paper reports (SD 82 against 46 intervals, minimum 277 against 425). Question for the
+    authors, can the Matlab stride detection and DFA code be shared?
+- kind: methods_unavailable
+  statement: The paper does not name the test for the expert against naive executive function
+    comparison (p = 0.185); unadjusted it gives p 0.219 here and adjusted for the gait speed
+    covariates p 0.017. Question for the authors, which test and covariates were used, and how
+    was the composite Z-score of ref 41 formed?
+- kind: paper_inconsistency
+  statement: Tables 2 and 3 give 2 and 4 degrees of freedom for adding hallway length, where the
+    Methods name two hallway lengths (1 and 2 degrees of freedom), and the Results give the Model 3
+    change in the Tai Chi group as 0.002 and the range of changes as 0.002 to 0.052, where Table 3
+    gives 0.009 and -0.002 to 0.028.
