@@ -30,7 +30,7 @@ analysis differs from the paper's, and its code, so that anyone can check it.
 If you are an author of a paper listed here and think an attempt is wrong,
 please [open an issue](https://github.com/encorescience/encore-registry/issues).
 
-## What is here
+## Contents
 
 - [`protocol.lock`](protocol.lock): the version of [encore-protocol](https://github.com/encorescience/encore-protocol) the registry runs. Its [`docs/protocol.md`](https://github.com/encorescience/encore-protocol/blob/main/docs/protocol.md) says what an author and a verifier do in an attempt, and its [`docs/design.md`](https://github.com/encorescience/encore-protocol/blob/main/docs/design.md) gives the design, phasing and open decisions.
 - [`docs/pilot-notes.md`](docs/pilot-notes.md): what the pilot taught, by protocol version, and [`docs/pilot-notes/`](docs/pilot-notes): one file of notes per attempt.
