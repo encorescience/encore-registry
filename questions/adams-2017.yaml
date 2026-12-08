@@ -1,0 +1,36 @@
+# Questions from attempt adams-2017-01 (author revision after verifier round 1, 2026-12-03) about
+# the claims file claims/adams-2017.yaml. Each is asked under docs/protocol.md, "Hand over for
+# verification", on a point the verifier reported. The attempt applied the criteria as written.
+dataset: physionet:tappy
+paper: doi:10.1371/journal.pone.0188226
+questions:
+- claim: fig9-group-b-probabilities
+  asked: 2026-12-03
+  question: The criterion lets the Welch ANOVA group the Group B subjects by (a) true status or (b)
+    predicted class, and counts a match under either. The Results sentence speaks of "the
+    classification probabilities" and the Fig 9 legend labels the groups PD and non-PD, which reads
+    as true status; Group A's text groups by predicted class, but there every participant was
+    classified correctly, so the two coincide. Should reading (b) be dropped for Group B, where
+    predicted and true classes differ?
+  passage: Results and discussion, Group B Participants, paragraph 2, "A one-way ANOVA showed a
+    significant difference between the classification probabilities at the p < 0.01 level [Welch's
+    F(1, 18.465) = 57.80, p < 0.001]"; Fig 9 legend.
+  why: Grouping by predicted class cuts P_PD at 0.5 and then compares P_PD on the two sides, so it
+    gives a large F by construction. In the notebook random features give p < 0.01 in all 20 draws
+    grouped this way, with F from 68 to 349. The claim is reproduced only under reading (b), 9 of
+    256 readings; under reading (a) no reading reaches p < 0.01, which would make it not reproduced.
+- claim: fig7-group-a-probabilities
+  asked: 2026-12-03
+  question: The criterion counts a match when P_PD is grouped by predicted class, as the Results
+    text does. Where the classification is not perfect, that test is significant by construction.
+    Should the criterion require the true-status grouping, which the Fig 7 legend uses and which
+    coincides with the predicted one only when every participant is classified correctly, or count
+    the predicted-class grouping only under a reading that reproduces table7-fig6-group-a?
+  passage: Results and discussion, Group A Participants, paragraph 2, "There was a significant
+    difference between them at the p < 0.01 level [Welch's F(1, 12.224) = 86.71, p < 0.001]"; Fig 7
+    legend.
+  why: The claim is reproduced only grouped by predicted class (4 of 384 readings under the claim
+    seed, 0 to 20 over the five seeds); random features give p < 0.01 in 118 of 120 such readings.
+    Grouped by true status it is significant only under the schemes that let test participants into
+    the fitting, which random features also pass, and under O1 a F is at most 0.73. Requiring the
+    true-status grouping under an unbiased scheme would make it not reproduced.

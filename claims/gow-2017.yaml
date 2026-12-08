@@ -1,0 +1,781 @@
+# Claims for Gow, Hausdorff, Manor, Lipsitz, Bosch, Bloem, Wayne, Lo, Pieper et al. (2017), "Can Tai
+# Chi training impact fractal stride time dynamics, an index of gait health, in older adults?
+# Cross-sectional and randomized trial studies", PLoS ONE 12(10): e0186212, tested on PhysioNet
+# taichidb ("Tai Chi, Physiological Complexity, and Healthy Aging - Gait").
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-03,
+# protocol pilot-20 as stated in docs/protocol.md. The writer did not look at the dataset's data or
+# files; only its title and description on the archive were read.
+#
+# Text read. The version of record (open access), full text as served by Europe PMC (PMC5636131,
+# JATS flattened), paper/10.1371-journal.pone.0186212.txt: main text, Methods, Tables 1 to 4 with
+# their legends, and the legends of Figures 1 and 2. No PDF was supplied; Figures 1 (participant
+# flow) and 2 (two example DFA plots) were not viewed, and no claim needs them. The supporting
+# information is the CONSORT checklist (S1 Checklist) and the trial protocol (S1 Protocol); no
+# result rests on them and they were not supplied. Some formulas of the DFA steps lost their
+# layout in extraction (see the open details below).
+#
+# Code. The paper links none. Analyses were run in Matlab (stride detection) and SAS 9.3 (models)
+# (Methods, Assessment of gait and Statistical analysis). No repository was read. Every method
+# detail below is from the Methods, the table legends or the Results.
+#
+# Data the paper used. 87 healthy adults aged 50 to 79: 27 Tai Chi experts (at least 5 years of
+# practice, 24.5 +/- 11.8 years), tested once, and 60 Tai Chi-naive adults randomized 1:1 to 6
+# months of Tai Chi plus usual care (n = 31) or usual care alone (n = 29), tested at baseline, 3
+# months and 6 months (28/29 and 27/31 completed 6 months). The recording is a 10-minute walk at
+# preferred speed along a hallway of 48 m or, from midway through the study, 23 m, with
+# footswitches on heels and toes sampled at 1500 Hz. The measured variables are the left-foot
+# stride intervals (heel strike to heel strike), the DFA alpha of each walk, and the average gait
+# speed (distance walked over the 10 minutes). Covariates are hallway length, age, gender, BMI,
+# physical activity level (PASS), an executive function Z-score (Category Fluency and Trail
+# Making B/A), and, for the trained group, hours of Tai Chi exposure (class and home practice).
+# The cross-sectional comparison uses experts against the 60 naive adults (n = 60 in Table 2, so
+# the naive adults' baseline visit); the longitudinal comparison uses the three visits of the 60
+# randomized adults. The archive's description says the dataset holds gait and EMG data of these
+# 87 subjects, recorded during the 10-minute single-task walk and a 90-second dual-task walk; the
+# dual-task walks are not used by this paper.
+#
+# Method fixed by the paper (Methods, Assessment of gait and Detrended fluctuation analysis).
+# Stride interval is the time between successive left heel strikes. Discontinuities, intervals
+# more than 3 SD from a centred 29-point moving median, are removed and the series stitched; the
+# SD is computed from intervals under 2 s. A walk with more than 5% discontinuities is excluded.
+# Five strides are removed at the start and end. DFA with linear detrending in non-overlapping
+# boxes of n strides, n from 16 to 58, alpha the least-squares slope of log F(n) on log n.
+# Cross-sectional comparisons are linear models (Models 1 to 5, Table 2); longitudinal ones are
+# linear mixed models with fixed time and time x treatment, no treatment main effect (shared
+# baseline), random participant intercepts and slopes with unstructured covariance, intention to
+# treat (Models 1 to 3, Table 3). Tests are two-tailed at 0.05, without multiplicity correction.
+# Estimation is by maximum likelihood: Tables 2 and 3 give deviance, AIC and likelihood ratio tests
+# between models that differ in fixed effects, and AIC minus deviance equals twice the count of
+# fixed and covariance parameters (3 for Table 2 Model 1, 7 for Table 3 Model 1), which holds only
+# under ML.
+#
+# Details the paper leaves open, with the readings it allows (each criterion that depends on one
+# names it).
+# - D1, heel-strike detection from the footswitch signals. No threshold is given. A standard
+#   choice (onset of the heel switch) that cannot change alpha much; if the dataset gives stride
+#   times, those are used.
+# - D2, the SD in the discontinuity rule. (a) one SD of all of the walk's intervals under 2 s; (b)
+#   the SD of the intervals under 2 s within the same 29-point window. Whether the 5 strides at
+#   each end are removed before or after the filter is open; removal before is used, a choice
+#   that changes few strides.
+# - D3, the integration step. The text prints y(i) as the sum of |x(j) - mean|. (a) the standard
+#   signed cumulative sum of deviations (refs 14, 15 the paper cites for DFA); (b) the absolute
+#   value as printed. F(n) is the root mean square of y around the trend, the standard
+#   definition; without the root the slope doubles and could not fall in the 0.84 to 0.93 the
+#   paper reports.
+# - D4, which box sizes between 16 and 58. (a) every integer; (b) sizes evenly spaced in log n.
+# - D5, hallway length in the models. The Methods name two lengths (48 m, 23 m). The AIC minus
+#   deviance of Tables 2 and 3 adds one parameter for hallway (and one for time x hallway), but
+#   the tables' Delta DF for Model 2 against Model 1 are 2 (Table 2) and 4 (Table 3). Readings
+#   (a) binary hallway, as the Methods and AIC imply; (b) a three-level factor, as the Delta DF
+#   imply.
+# - D6, age in the models. Table 2's Delta DF for Model 3 against Model 2 is 3 for age and gender.
+#   Readings (a) age continuous, as AIC minus deviance (2 added parameters) and Table 3's Delta
+#   DF of 4 imply; (b) age in the three randomization strata (50-59, 60-69, 70-79).
+# - D7, adjusted group means in Table 2. (a) SAS LS-means with gender as a class variable
+#   (balanced over gender) and other covariates at their means; (b) all covariates, gender as a
+#   0/1 number, at their sample means. The group difference and its p-value do not depend on it.
+# - D8, the denominator of the cross-sectional effect size, "the standard deviation of alpha in
+#   the usual care group". (a) at baseline (n = 29); (b) over all usual care visits pooled; (c)
+#   at 6 months. Table 2 implies a denominator near 0.117 (difference over effect size is 0.118,
+#   0.118, 0.116, 0.117, 0.117 for Models 1 to 5).
+# - D9, the time variable of the mixed models. Table 3 is titled "estimated change per visit".
+#   Readings (a) visit index 0, 1, 2, the slope a change per 3 months; (b) time in units of 6
+#   months (0, 0.5, 1), as the Results' "group difference in alpha at 6 months of only 0.011"
+#   matches the slope difference of Model 3. The p-values do not depend on it; the slopes do, by
+#   a factor of 2.
+# - D10, the Results text conflicts with Table 3 on two numbers. It says Model 3 estimates the
+#   change in the Tai Chi group as 0.002 (Table 3 gives 0.009 for Tai Chi and -0.002 for usual
+#   care), and that estimated changes over 6 months ranged from 0.002 to 0.052 (Table 3 slopes
+#   range from -0.002 to 0.028). The expected values below are Table 3's.
+# - D11, the dose-response analysis. The change in alpha is read as baseline to 6 months (the
+#   period of the training, and the change used in the effect sizes); exposure is total hours of
+#   class and home practice over the 6 months. Whether the regression is adjusted is not said; it
+#   is read as unadjusted, with an adjusted variant (hallway, age, gender) shown.
+schema_version: 2
+paper: doi:10.1371/journal.pone.0186212
+claims:
+- id: stride-series-length
+  statement: After filtering, the 10-minute stride interval series of both groups at all visits
+    had a mean of 527 strides (SD 46), and the shortest had 425.
+  source: Results, Cross-sectional comparisons, Detrended fluctuation analysis, paragraph 1
+  quote: Including both Tai Chi expert and naïve groups and all outcomes times, filtered 10 minute
+    gait time-series resulted in a mean of 527 strides with a standard deviation of 46 where the
+    minimum number of points across time series was 425.
+  expected:
+  - quantity: mean number of stride intervals per filtered walk
+    value: 527
+    tolerance: 52.7
+    unit: strides
+  - quantity: SD of the number of stride intervals per walk
+    value: 46
+    tolerance: 4.6
+    unit: strides
+  - quantity: minimum number of stride intervals in a walk
+    value: 425
+    tolerance: 42.5
+    unit: strides
+  criterion: Counts are taken after the filter of the Methods (Assessment of gait, paragraph 2),
+    over every 10-minute walk of the 87 subjects at every visit that passes the 5% discontinuity
+    rule. D2 is open; reproduced when all three values are within tolerance under one of its
+    readings. Whether a count is of strides or of intervals cannot differ by more than one.
+- id: table1-experts-vs-naive
+  statement: Tai Chi experts and Tai Chi-naive adults had similar mean age and MMSE, but the
+    experts had lower BMI, higher physical activity, and a higher proportion of men and Asians.
+  source: Results, Participant characteristics, paragraph 1; Table 1
+  quote: Tai Chi experts and naïve subjects were generally well matched with respect to average
+    age and global cognitive status. However Tai Chi experts had lower BMI (body mass index) and
+    higher levels of physical activity, and included a slightly higher proportion of men and
+    Asians.
+  expected:
+  - quantity: experts, mean age
+    value: 62.78
+    tolerance: 6.28
+    unit: years
+  - quantity: naive, mean age
+    value: 64.18
+    tolerance: 6.42
+    unit: years
+  - quantity: experts, men
+    value: 13
+    tolerance: 0
+    unit: subjects
+  - quantity: naive, men
+    value: 20
+    tolerance: 0
+    unit: subjects
+  - quantity: experts, mean BMI
+    value: 23.54
+    tolerance: 2.35
+    unit: kg/m2
+  - quantity: naive, mean BMI
+    value: 26.46
+    tolerance: 2.65
+    unit: kg/m2
+  - quantity: experts, mean physical activity level
+    value: 6.0
+    tolerance: 0.6
+  - quantity: naive, mean physical activity level
+    value: 4.4
+    tolerance: 0.44
+  - quantity: experts, Asian
+    value: 4
+    tolerance: 0.4
+    unit: subjects
+  - quantity: naive, Asian
+    value: 2
+    tolerance: 0.2
+    unit: subjects
+  - quantity: experts, mean MMSE
+    value: 29.07
+    tolerance: 2.91
+  - quantity: naive, mean MMSE
+    value: 29.12
+    tolerance: 2.91
+  criterion: Table 1 reports no test. Reproduced when the values the dataset holds are within
+    tolerance (subject counts must match exactly, tolerance 0, since they are the paper's counts
+    of enrolled subjects and a different count means a different set of subjects) and the
+    directions hold (experts lower BMI, higher activity, more men and Asians). Values the dataset
+    lacks are reported as not testable.
+- id: table1-randomized-groups
+  statement: Of the 60 naive adults, 31 were randomized to Tai Chi and 29 to usual care, and the
+    two arms were comparable at baseline.
+  source: Results, Participant characteristics, paragraph 1; Table 1
+  quote: Tai Chi naïve participants subsequently randomized to Tai Chi plus usual care versus
+    usual care alone were comparable at baseline
+  expected:
+  - quantity: subjects randomized to Tai Chi
+    value: 31
+    tolerance: 0
+    unit: subjects
+  - quantity: subjects randomized to usual care
+    value: 29
+    tolerance: 0
+    unit: subjects
+  - quantity: Tai Chi arm, mean age
+    value: 63.94
+    tolerance: 6.39
+    unit: years
+  - quantity: usual care arm, mean age
+    value: 64.45
+    tolerance: 6.45
+    unit: years
+  - quantity: Tai Chi arm, men
+    value: 9
+    tolerance: 0
+    unit: subjects
+  - quantity: usual care arm, men
+    value: 11
+    tolerance: 0
+    unit: subjects
+  - quantity: Tai Chi arm, mean BMI
+    value: 26.38
+    tolerance: 2.64
+    unit: kg/m2
+  - quantity: usual care arm, mean BMI
+    value: 26.54
+    tolerance: 2.65
+    unit: kg/m2
+  criterion: Table 1 reports no test; "comparable" is judged on the table's values. Subject
+    counts have tolerance 0, since they are the paper's counts of enrolled subjects. Reproduced
+    when the arm sizes and gender counts match exactly and the means the dataset holds are within
+    tolerance.
+- id: retention-6-months
+  statement: 28 of 29 usual care and 27 of 31 Tai Chi participants completed the 6-month
+    assessment.
+  source: Results, Recruitment and protocol adherence, paragraph 1
+  quote: 97% (28/29) and 87% (27/31) of individuals in the usual care and Tai Chi group completed
+    the primary 6-month follow-up assessment, respectively.
+  expected:
+  - quantity: usual care participants with a 6-month visit
+    value: 28
+    tolerance: 0
+    unit: subjects
+  - quantity: Tai Chi participants with a 6-month visit
+    value: 27
+    tolerance: 0
+    unit: subjects
+  criterion: Subject counts, tolerance 0 as in table1-randomized-groups. Counted as subjects with a
+    6-month 10-minute walk in the dataset. A count lower by
+    walks excluded under the 5% discontinuity rule is reported, with the number excluded, and is
+    not a failure.
+- id: xs-experts-higher-all-models
+  statement: Tai Chi experts had a higher DFA alpha than Tai Chi-naive adults in all five
+    cross-sectional models, with model-estimated means between 0.841 and 0.925.
+  source: Results, Cross-sectional comparisons, Detrended fluctuation analysis, paragraph 2; Table 2
+  quote: Across all statistical models, mean estimated alpha coefficients ranged from 0.841 to
+    0.925, indicating long-range correlations and fractal scaling in stride time variability (
+    Table 2 ). Tai Chi experts displayed a higher degree of self-similarity or fractal-like
+    dynamics than Tai Chi naïve in all models.
+  depends_on:
+  - xs-model1-unadjusted
+  - xs-model2-hallway
+  - xs-model3-age-gender
+  - xs-model4-bmi-activity
+  - xs-model5-executive
+  expected:
+  - quantity: lowest model-estimated group mean alpha
+    value: 0.841
+    tolerance: 0.0841
+  - quantity: highest model-estimated group mean alpha
+    value: 0.925
+    tolerance: 0.0925
+  criterion: Reproduced when the expert mean exceeds the naive mean in every one of the five models
+    that can be fitted, and all estimated means fall within 0.757 to 1.018 (the range widened by
+    10% of each bound). Models whose covariates the dataset lacks are reported as not testable;
+    the claim is then judged on the others and marked partial.
+- id: xs-model1-unadjusted
+  statement: In the unadjusted linear model, mean alpha was 0.901 in experts and 0.868 in naive
+    adults, a difference that was not significant (p = 0.256; effect size 0.28).
+  source: Table 2, Model 1
+  inferred: The numbers are in Table 2 only; the Results describe Models 3 to 5 in words.
+  statistics:
+  - about: naive mean alpha
+    ci:
+      level: 0.95
+      low: 0.835
+      high: 0.901
+    n: 60 Tai Chi-naive adults
+  - about: expert mean alpha
+    ci:
+      level: 0.95
+      low: 0.854
+      high: 0.948
+    n: 27 Tai Chi experts
+  - about: experts against naive
+    test: linear model, group effect
+    p: 0.256
+  expected:
+  - quantity: naive mean alpha, Model 1
+    value: 0.868
+    tolerance: 0.033
+  - quantity: expert mean alpha, Model 1
+    value: 0.901
+    tolerance: 0.047
+  - quantity: effect size, Model 1
+    value: 0.28
+    tolerance: 0.028
+  criterion: Alpha from DFA as in the Methods, under each combination of D2, D3 and D4; the
+    naive adults' baseline walk; a linear model of alpha on group fitted by ML. Effect size is
+    the group difference over the SD of alpha in the usual care group under each reading of D8.
+    Reproduced when, under one reading, both means are within tolerance (half the 95% CI),
+    experts are higher, and the group effect is not significant (p >= 0.05), as the paper
+    reports. The effect size within tolerance is reported and is required for a full
+    reproduction.
+- id: xs-model2-hallway
+  statement: Adjusting for hallway length, mean alpha was 0.913 in experts and 0.860 in naive
+    adults (p = 0.056; effect size 0.45), and adding hallway length improved the model fit
+    significantly (likelihood ratio test against Model 1, p = 0.003).
+  source: Table 2, Model 2; Methods, Statistical analysis, paragraph 1
+  quote: Because of the significant impact of hallway length, this confounder was included in all
+    subsequent models.
+  statistics:
+  - about: naive mean alpha
+    ci:
+      level: 0.95
+      low: 0.829
+      high: 0.891
+    n: 60 Tai Chi-naive adults
+  - about: expert mean alpha
+    ci:
+      level: 0.95
+      low: 0.869
+      high: 0.957
+    n: 27 Tai Chi experts
+  - about: experts against naive
+    test: linear model, group effect adjusted for hallway length
+    p: 0.056
+  - about: Model 2 against Model 1
+    test: likelihood ratio test, chi-square
+    statistic: Delta DF = 2
+    p: 0.003
+  expected:
+  - quantity: naive mean alpha, Model 2
+    value: 0.860
+    tolerance: 0.031
+  - quantity: expert mean alpha, Model 2
+    value: 0.913
+    tolerance: 0.044
+  - quantity: effect size, Model 2
+    value: 0.45
+    tolerance: 0.045
+  criterion: As xs-model1-unadjusted, with hallway length added (D5 open, readings binary or
+    three-level; D7 for the means). The likelihood ratio test compares the ML deviances of Model 2
+    and Model 1. Reproduced when, under one reading, both means are within tolerance, experts are
+    higher, the group effect has p >= 0.05, and the likelihood ratio test has p < 0.05. A group
+    p below 0.05 is reported as a difference from the paper.
+- id: xs-model3-age-gender
+  statement: Adjusting for hallway length, age and gender, Tai Chi experts had a significantly
+    higher alpha than naive adults (0.907 against 0.849, p = 0.027; effect size 0.50).
+  source: Results, Cross-sectional comparisons, Detrended fluctuation analysis, paragraph 2; Table 2,
+    Model 3
+  quote: Model 3 which included adjustments for age, gender and hallway length indicated a
+    statistically significant difference in alpha coefficients between Tai Chi experts and Tai
+    Chi naïves (0.907 vs. 0.849; p = 0.027).
+  statistics:
+  - about: naive mean alpha
+    ci:
+      level: 0.95
+      low: 0.819
+      high: 0.879
+    n: 60 Tai Chi-naive adults
+  - about: expert mean alpha
+    ci:
+      level: 0.95
+      low: 0.865
+      high: 0.950
+    n: 27 Tai Chi experts
+  - about: experts against naive
+    test: linear model, group effect adjusted for age, gender and hallway length
+    p: 0.027
+  - about: Model 3 against Model 2
+    test: likelihood ratio test, chi-square
+    statistic: Delta DF = 3
+    p: 0.016
+  expected:
+  - quantity: naive mean alpha, Model 3
+    value: 0.849
+    tolerance: 0.030
+  - quantity: expert mean alpha, Model 3
+    value: 0.907
+    tolerance: 0.043
+  - quantity: expert minus naive difference, Model 3
+    value: 0.058
+    tolerance: 0.0058
+  - quantity: effect size, Model 3
+    value: 0.50
+    tolerance: 0.05
+  criterion: As xs-model2-hallway, with age and gender added (D5, D6, D7 open). Reproduced when,
+    under one reading, experts are higher with p < 0.05 for the group effect and both means are
+    within tolerance. The difference and effect size within tolerance are reported and are
+    required for a full reproduction; with p < 0.05 and either outside, partial.
+- id: xs-model4-bmi-activity
+  statement: Adding BMI and physical activity to Model 3 gave a larger group difference in alpha
+    (0.919 against 0.845, p = 0.007; effect size 0.63).
+  source: Results, Cross-sectional comparisons, Detrended fluctuation analysis, paragraph 2; Table 2,
+    Model 4
+  quote: Model 4 which included the additional potential confounders of BMI and physical activity
+    indicated larger between-group differences in alpha (0.919 vs. 0.845; p = 0.007).
+  statistics:
+  - about: naive mean alpha
+    ci:
+      level: 0.95
+      low: 0.815
+      high: 0.874
+    n: 60 Tai Chi-naive adults
+  - about: expert mean alpha
+    ci:
+      level: 0.95
+      low: 0.876
+      high: 0.962
+    n: 27 Tai Chi experts
+  - about: experts against naive
+    test: linear model, group effect adjusted for hallway length, age, gender, BMI and physical
+      activity
+    p: 0.007
+  - about: Model 4 against Model 3
+    test: likelihood ratio test, chi-square
+    statistic: Delta DF = 2
+    p: 0.165
+  depends_on:
+  - xs-model3-age-gender
+  expected:
+  - quantity: naive mean alpha, Model 4
+    value: 0.845
+    tolerance: 0.030
+  - quantity: expert mean alpha, Model 4
+    value: 0.919
+    tolerance: 0.043
+  - quantity: effect size, Model 4
+    value: 0.63
+    tolerance: 0.063
+  criterion: As xs-model3-age-gender, with BMI and the physical activity level (PASS, as a number)
+    added. Reproduced when, under one reading, experts are higher with p < 0.05, both means are
+    within tolerance, and the difference is larger than in Model 3. Effect size within tolerance
+    is required for a full reproduction.
+- id: xs-model5-executive
+  statement: Adding the executive function Z-score to Model 4 gave the largest group difference
+    and effect size (0.925 against 0.841, p = 0.004; effect size 0.72).
+  source: Results, Cross-sectional comparisons, Detrended fluctuation analysis, paragraph 2; Table 2,
+    Model 5
+  quote: Finally, the further addition of executive cognitive function as a potential confounder in
+    Model 5 led to an even greater between group difference in alpha and the largest effect size
+    in the models tested (0.925 vs. 0.841; effect size = 0.72).
+  statistics:
+  - about: naive mean alpha
+    ci:
+      level: 0.95
+      low: 0.811
+      high: 0.871
+    n: 60 Tai Chi-naive adults
+  - about: expert mean alpha
+    ci:
+      level: 0.95
+      low: 0.882
+      high: 0.969
+    n: 27 Tai Chi experts
+  - about: experts against naive
+    test: linear model, group effect adjusted for hallway length, age, gender, BMI, physical
+      activity and executive function
+    p: 0.004
+  - about: Model 5 against Model 4
+    test: likelihood ratio test, chi-square
+    statistic: Delta DF = 1
+    p: 0.237
+  depends_on:
+  - xs-model4-bmi-activity
+  expected:
+  - quantity: naive mean alpha, Model 5
+    value: 0.841
+    tolerance: 0.030
+  - quantity: expert mean alpha, Model 5
+    value: 0.925
+    tolerance: 0.044
+  - quantity: effect size, Model 5
+    value: 0.72
+    tolerance: 0.072
+  criterion: As xs-model4-bmi-activity, with the executive function Z-score added. Reproduced
+    when, under one reading, experts are higher with p < 0.05, both means are within tolerance,
+    and the difference and effect size are the largest of the five models. Effect size within
+    tolerance is required for a full reproduction.
+- id: xs-gait-speed-no-difference
+  statement: Average gait speed over the 10-minute walk did not differ between experts and naive
+    adults (1.100 against 1.103 m/s, p = 0.929), adjusting for age, gender, BMI, physical activity
+    and hallway length.
+  source: Results, Cross-sectional comparisons, Gait speed and executive cognitive function,
+    paragraph 1
+  quote: "Gait speed (in m/sec) averaged over the 10 minutes of walking was nearly identical in the
+    two groups (expert 1.100: CIs 1.046, 1.155, naïve 1.103: CIs 1.065, 1.142)(p = 0.929) when
+    adjusting for age, gender, BMI, physical activity and hallway length."
+  statistics:
+  - about: expert mean gait speed
+    ci:
+      level: 0.95
+      low: 1.046
+      high: 1.155
+      unit: m/s
+    n: 27 Tai Chi experts
+  - about: naive mean gait speed
+    ci:
+      level: 0.95
+      low: 1.065
+      high: 1.142
+      unit: m/s
+    n: 60 Tai Chi-naive adults
+  - about: experts against naive
+    test: linear model adjusted for age, gender, BMI, physical activity and hallway length
+    p: 0.929
+  expected:
+  - quantity: expert mean gait speed
+    value: 1.100
+    tolerance: 0.055
+    unit: m/s
+  - quantity: naive mean gait speed
+    value: 1.103
+    tolerance: 0.039
+    unit: m/s
+  criterion: A claim of absence. Gait speed is the distance walked in the 10-minute walk over its
+    duration (Methods, Detrended fluctuation analysis, last paragraph). The test is the linear
+    model of speed on group, age, gender, BMI, physical activity and hallway length (D5, D6 as
+    for alpha), two-tailed at 0.05. Reproduced when the group effect has p >= 0.05; not
+    reproduced when p < 0.05. The difference and the means are reported either way.
+- id: xs-executive-no-difference
+  statement: Experts had a modestly better executive function Z-score than naive adults, a trend
+    that was not significant (p = 0.185).
+  source: Results, Cross-sectional comparisons, Gait speed and executive cognitive function,
+    paragraph 1
+  quote: Executive function, as assessed using a Z-score combining the Category Fluency and Trail
+    Making B/A outcomes, indicated a statistically non-significant trend of Tai Chi experts
+    exhibiting modestly better cognitive ability (p = 0.185).
+  statistics:
+  - about: experts against naive
+    test: not named
+    p: 0.185
+  criterion: A claim of absence. The paper does not name the test or its covariates. Readings (a)
+    unadjusted linear model (two-sample t-test) of the Z-score on group; (b) the same adjusted for
+    age, gender, BMI, physical activity and hallway length, as for gait speed. Reproduced when the
+    test has p >= 0.05 with experts higher; not reproduced when p < 0.05. The Z-score is built as
+    in the Table 1 footnote c, which refers to another paper (ref 41) for its method; if the
+    dataset does not hold the score or its parts, the claim is not testable.
+- id: rct-tai-chi-slope-greater-all-models
+  statement: In all three longitudinal models the slope of alpha over the visits was greater in the
+    Tai Chi arm than in usual care, but the differences were small and not significant.
+  source: Results, Longitudinal comparisons, Detrended fluctuation analysis, paragraph 1; Table 3
+  quote: Average group changes of the slope of the alpha coefficient across 6 months were
+    consistently greater (i.e., suggesting higher fractal scaling) in those randomized to Tai Chi
+    vs. usual care, however, between group differences were small and not statistically
+    significant ( Table 3 ).
+  depends_on:
+  - rct-model1-unadjusted
+  - rct-model2-hallway
+  - rct-model3-age-gender
+  criterion: A direction claim with a claim of absence. Reproduced when in every model fitted the
+    Tai Chi slope exceeds the usual care slope and the time x treatment effect has p >= 0.05;
+    not reproduced when any model gives p < 0.05 or a lower Tai Chi slope.
+- id: rct-model1-unadjusted
+  statement: In the unadjusted random-slopes, shared-baseline model, alpha changed by 0.017 per
+    visit with Tai Chi and 0.007 with usual care (p = 0.423; effect size 0.050).
+  source: Table 3, Model 1
+  inferred: The numbers are in Table 3 only; the Results describe Model 3 in words.
+  statistics:
+  - about: Tai Chi slope
+    ci:
+      level: 0.95
+      low: -0.012
+      high: 0.046
+    n: 31 randomized to Tai Chi
+  - about: usual care slope
+    ci:
+      level: 0.95
+      low: -0.020
+      high: 0.035
+    n: 29 randomized to usual care
+  - about: Tai Chi against usual care slope
+    test: linear mixed model, time x treatment
+    p: 0.423
+  expected:
+  - quantity: Tai Chi slope of alpha, Model 1
+    value: 0.017
+    tolerance: 0.029
+  - quantity: usual care slope of alpha, Model 1
+    value: 0.007
+    tolerance: 0.0275
+  - quantity: effect size, Model 1
+    value: 0.050
+    tolerance: 0.005
+  criterion: All available walks of the 60 randomized adults at baseline, 3 and 6 months
+    (intention to treat). Linear mixed model fitted by ML with fixed time and time x treatment, no
+    treatment main effect, and random intercepts and slopes with unstructured covariance. Time
+    is coded under each reading of D9; alpha under D2, D3, D4. Effect size is the slope difference
+    over the SD of the change in alpha from baseline to 6 months in the 28 usual care completers
+    (Methods, Statistical analysis, paragraph 2); Table 3 implies a denominator near 0.20.
+    Reproduced when, under one reading, the Tai Chi slope exceeds usual care, p >= 0.05, and both
+    slopes are within tolerance (half the 95% CI). Effect size within tolerance is required for a
+    full reproduction.
+- id: rct-model2-hallway
+  statement: Adjusting for hallway length and time x hallway length, alpha changed by 0.028 per
+    visit with Tai Chi and 0.017 with usual care (p = 0.325; effect size 0.059), and adding
+    hallway length improved the fit (likelihood ratio test p = 0.009).
+  source: Table 3, Model 2
+  inferred: The numbers are in Table 3 only; no sentence of the Results states them.
+  statistics:
+  - about: Tai Chi slope
+    ci:
+      level: 0.95
+      low: 0.001
+      high: 0.056
+    n: 31 randomized to Tai Chi
+  - about: usual care slope
+    ci:
+      level: 0.95
+      low: -0.009
+      high: 0.044
+    n: 29 randomized to usual care
+  - about: Tai Chi against usual care slope
+    test: linear mixed model, time x treatment, adjusted for hallway length
+    p: 0.325
+  - about: Model 2 against Model 1
+    test: likelihood ratio test, chi-square
+    statistic: Delta DF = 4
+    p: 0.009
+  expected:
+  - quantity: Tai Chi slope of alpha, Model 2
+    value: 0.028
+    tolerance: 0.0275
+  - quantity: usual care slope of alpha, Model 2
+    value: 0.017
+    tolerance: 0.0265
+  - quantity: effect size, Model 2
+    value: 0.059
+    tolerance: 0.0059
+  criterion: As rct-model1-unadjusted, with fixed hallway length and time x hallway length (D5
+    open; hallway is per walk, as the hallway changed midway through the study). Reproduced when,
+    under one reading, the Tai Chi slope exceeds usual care, the time x treatment p >= 0.05, both
+    slopes are within tolerance, and the likelihood ratio test against Model 1 has p < 0.05.
+- id: rct-model3-age-gender
+  statement: Adjusting for age, gender and hallway length, the group difference in the change of
+    alpha was only 0.011 and not significant (p = 0.348; t = 0.95; effect size 0.056).
+  source: Results, Longitudinal comparisons, Detrended fluctuation analysis, paragraph 1; Table 3,
+    Model 3; Discussion, paragraph 6
+  quote: Model 3 which adjusted for baseline age, gender and hallway length indicated a group
+    difference in alpha at 6 months of only 0.011 (p = 0.348).
+  statistics:
+  - about: Tai Chi slope
+    ci:
+      level: 0.95
+      low: -0.022
+      high: 0.040
+    n: 31 randomized to Tai Chi
+  - about: usual care slope
+    ci:
+      level: 0.95
+      low: -0.032
+      high: 0.028
+    n: 29 randomized to usual care
+  - about: Tai Chi against usual care slope
+    test: linear mixed model, time x treatment, adjusted for hallway length, age and gender
+    statistic: t = 0.95
+    p: 0.348
+  - about: Model 3 against Model 2
+    test: likelihood ratio test, chi-square
+    statistic: Delta DF = 4
+    p: 0.025
+  expected:
+  - quantity: Tai Chi slope of alpha, Model 3
+    value: 0.009
+    tolerance: 0.031
+  - quantity: usual care slope of alpha, Model 3
+    value: -0.002
+    tolerance: 0.030
+  - quantity: Tai Chi minus usual care slope, Model 3
+    value: 0.011
+    tolerance: 0.0011
+  - quantity: effect size, Model 3
+    value: 0.056
+    tolerance: 0.0056
+  criterion: As rct-model2-hallway, with fixed age, time x age, gender and time x gender (D5, D6
+    open). The difference is the time x treatment coefficient under each reading of D9 (D10 notes
+    the text's 0.002 conflicts with Table 3; Table 3 is used). Reproduced when, under one
+    reading, the time x treatment p >= 0.05 with the Tai Chi slope higher and both slopes within
+    tolerance. The difference within tolerance, the t statistic, and the effect size are
+    reported; the difference and effect size within tolerance are required for a full
+    reproduction.
+- id: rct-dose-response
+  statement: Among those randomized to Tai Chi, the change in alpha was positively but not
+    significantly related to total hours of Tai Chi exposure (p = 0.201).
+  source: Results, Longitudinal comparisons, Detrended fluctuation analysis, paragraph 2
+  quote: A post-hoc analysis limited to participants randomized to 6 months of Tai Chi training
+    showed a positive correlation between the change in the alpha coefficient versus total hours
+    of Tai Chi exposure (combined class and home training), but this trend was not statistically
+    significant (p = 0.201).
+  statistics:
+  - test: linear regression
+    p: 0.201
+    n: participants randomized to Tai Chi (number not given)
+  criterion: A claim of absence with a direction. Linear regression of the change in alpha on
+    total hours of exposure (Methods, Statistical analysis, paragraph 2), under D11. Reproduced
+    when the slope is positive and p >= 0.05; not reproduced when p < 0.05 or the slope is
+    negative. If the dataset holds no exposure hours, not testable.
+- id: rct-gait-speed-no-difference
+  statement: The change in gait speed over the visits was small and did not differ between Tai Chi
+    and usual care (-0.001 against 0.011 m/s per visit, p = 0.434).
+  source: Results, Longitudinal comparisons, Gait speed and executive function, paragraph 1; Table 4
+  quote: Magnitudes of changes in gait speed and z-scores for executive cognitive function at 6
+    months were small and did not differ significantly between groups ( Table 4 ).
+  statistics:
+  - about: Tai Chi slope of gait speed
+    ci:
+      level: 0.95
+      low: -0.026
+      high: 0.024
+      unit: m/s
+    n: 31 randomized to Tai Chi
+  - about: usual care slope of gait speed
+    ci:
+      level: 0.95
+      low: -0.013
+      high: 0.036
+      unit: m/s
+    n: 29 randomized to usual care
+  - about: Tai Chi against usual care slope
+    test: unadjusted linear mixed model, time x treatment
+    p: 0.434
+  expected:
+  - quantity: Tai Chi slope of gait speed
+    value: -0.001
+    tolerance: 0.025
+    unit: m/s
+  - quantity: usual care slope of gait speed
+    value: 0.011
+    tolerance: 0.0245
+    unit: m/s
+  criterion: A claim of absence. The unadjusted model of rct-model1-unadjusted (Table 4 legend,
+    "Results are from unadjusted models") with gait speed as outcome, time under D9. Reproduced
+    when the time x treatment effect has p >= 0.05; not reproduced when p < 0.05. The slopes are
+    reported either way.
+- id: rct-executive-no-difference
+  statement: The change in executive function Z-score did not differ between Tai Chi and usual
+    care (0.224 against 0.212 per visit, p = 0.918).
+  source: Results, Longitudinal comparisons, Gait speed and executive function, paragraph 1; Table 4
+  quote: Magnitudes of changes in gait speed and z-scores for executive cognitive function at 6
+    months were small and did not differ significantly between groups ( Table 4 ).
+  statistics:
+  - about: Tai Chi slope of executive function Z
+    ci:
+      level: 0.95
+      low: -0.009
+      high: 0.457
+    n: 31 randomized to Tai Chi
+  - about: usual care slope of executive function Z
+    ci:
+      level: 0.95
+      low: -0.018
+      high: 0.442
+    n: 29 randomized to usual care
+  - about: Tai Chi against usual care slope
+    test: unadjusted linear mixed model, time x treatment
+    p: 0.918
+  expected:
+  - quantity: Tai Chi slope of executive function Z
+    value: 0.224
+    tolerance: 0.233
+  - quantity: usual care slope of executive function Z
+    value: 0.212
+    tolerance: 0.23
+  criterion: A claim of absence, as rct-gait-speed-no-difference with the executive function
+    Z-score as outcome. Reproduced when p >= 0.05; not reproduced when p < 0.05. Not testable if
+    the dataset holds no executive function measures.
+checks:
+- date: 2026-12-03
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - table1-experts-vs-naive, men counts 13 and 20 had 10% tolerances (1.3, 2) while the criterion required exact counts on the false ground that 10% is under one subject; tolerances set to 0 and the reason restated (counts of enrolled subjects).
+  - table1-experts-vs-naive, the statement names MMSE but no value was expected; added Table 1 MMSE means 29.07 and 29.12 with 10% tolerance.
+  - table1-randomized-groups and retention-6-months, tolerance 0 on subject counts had no stated reason; reason added to the criteria.
+  - rct-model3-age-gender, the statement said the 0.011 group difference was more than an order of magnitude smaller than the cross-sectional 0.058; the Results say this of the 0.002 change in the Tai Chi group (0.011 is about a fifth of 0.058). Clause removed; t = 0.95 (Discussion, paragraph 6) added to the statement.
+  - rct-dose-response, n said "with a 6-month walk", which the paper does not say; replaced with the paper's group and a note that the number is not given.
+  - Checked and left as written, the tolerances of every claim (half the 95% CI or 10%), the ML reading (AIC minus deviance), D5 and D6 (the parameter counts and Delta DF of Tables 2 and 3, and the likelihood ratio p-values, which match the printed Delta DF), and D8 to D10.
+  - Open, D11. Which change in alpha (baseline to 3 or to 6 months) and which covariates the dose-response regression uses are not stated; the file adopts one reading, as the rule for claims of absence allows.
+  - Open, Table 1 gives executive function Z-scores (0.28 and -0.12) that no claim tests, since the Z-score construction rests on ref 41, which was not read.
