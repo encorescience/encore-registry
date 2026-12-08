@@ -212,7 +212,10 @@ claims:
     by unpaired t-test, categorical ones by chi-square test of the 2 by 2 table. Neither the
     t-test variance assumption nor the continuity correction is given; Student's t-test and
     Pearson's chi-square without correction are the standard choices, with Welch's test and
-    the Yates correction shown as variants. Reproduced when no variable the dataset holds
+    the Yates correction shown as variants. Recomputed from the Table 1 counts, Pearson's
+    chi-square without correction gives the printed p for sex (0.277) but neither variant
+    gives the printed p for most other categorical variables, so the paper's exact test
+    remains open. Reproduced when no variable the dataset holds
     has p < 0.05; not reproduced when any does. Each p-value is reported beside the paper's.
 - id: chi2-feature-ranking
   statement: On the training set, chi-squared feature selection keeps 10 of the 33 HRV features,
@@ -251,16 +254,19 @@ claims:
     rd
   criterion: The ranking order is read from the Figure 1 legend, which lists the 33 features
     from CD, SampEn, LF peak, SD2, LF, SDNN, HF, VLF %, LF %, HRVTi (top 10) to pNN50, with TP
-    13th as the text says; the figure itself was not seen. RF with 300 trees and 5 random
-    features (Table 3) on the training set with all 33 features. The importance measure is
-    not given; readings (a) mean decrease in impurity, (b) permutation importance. Reproduced
+    13th as the text says; the figure itself was not seen, so the first and second ranks of CD
+    and SampEn rest on the legend order. RF on the training set with all 33 features (Materials
+    and Methods, Statistical analysis, paragraphs 2 and 3). The RF settings used for the
+    importance are not given; the Table 3 settings (300 trees, 5 random features) are a
+    choice, not the paper's. The importance measure is not given; readings (a) mean decrease
+    in impurity, (b) permutation importance. Reproduced
     when, under one reading, the median ranks over repeats put at least 8 of the 9 selected
     features other than TP in the top 10 and TP between 11th and 15th; partially reproduced
     when at least 6 are in the top 10. These thresholds are this file's.
 - id: table2-best-feature-set
   statement: In cross-validation on the training set, C4.5 and AB perform best with the
     chi-squared feature subset, MLP and NB with the correlation-based subset, and SVM and RF
-    with all features.
+    perform well with all features, the set carried into Table 3 for both.
   source: Results, paragraph 3; Table 2
   quote: C4.5 and AB achieved the highest performances with chi-squared feature selection
     algorithm, while MLP and NB with the the correlation-based algorithm. SVM and RF performed
@@ -275,7 +281,7 @@ claims:
     (a) AUC, which Table 2 itself fits for all six classifiers, (b) accuracy as S2 Appendix
     states, which Table 2 fits for SVM only. Reproduced when, under one reading, the best set
     by the median over repeats matches the text for at least 5 of the 6 classifiers; partially
-    for 3 or 4.
+    for 3 or 4. These thresholds are this file's.
 - id: table2-cv-performance
   statement: The cross-validated performance on the training set of each classifier in the
     configuration later tested is as Table 2 reports, with AUC from 80.1% (NB) to 94.7% (AB).
@@ -317,8 +323,8 @@ claims:
     within tolerance; partially reproduced when at least 18 are.
 - id: table3-rf-test
   statement: On the independent test set, RF with all 33 HRV features (300 trees, 5 random
-    features) predicts a vascular event within 12 months with accuracy 85.7%, sensitivity
-    71.4%, specificity 87.8% and AUC 88.8%, the best of the six classifiers.
+    features) outperforms the other five classifiers, with accuracy 85.7%, sensitivity 71.4%
+    and specificity 87.8%; its AUC is 88.8% (Table 3).
   source: Results, paragraph 4; Table 3
   quote: The RF outperformed the other data-mining methods by achieving the best value of
     performance measures, i.e., an accuracy of 85.7%, a sensitivity of 71.4%, and a
@@ -413,17 +419,21 @@ claims:
   - {quantity: "LVMi, sensitivity", value: 41.2, tolerance: 4.12, unit: "%"}
   - {quantity: "LVMi, specificity", value: 73.9, tolerance: 7.39, unit: "%"}
   - {quantity: "IMT MAX, AUC", value: 49.1, tolerance: 4.91, unit: "%"}
-  - {quantity: "IMT MAX, accuracy", value: 61.9, tolerance: 6.19, unit: "%"}
+  - {quantity: "IMT MAX, accuracy", value: 61.9, tolerance: 4.6, unit: "%"}
   - {quantity: "IMT MAX, sensitivity", value: 40.0, tolerance: 4.0, unit: "%"}
   - {quantity: "IMT MAX, specificity", value: 64.9, tolerance: 6.49, unit: "%"}
-  criterion: Each parameter alone, a higher value predicting an event. The AUC is that of the
-    raw value. The cut-off for accuracy, sensitivity and specificity is not given ("decision
+  criterion: Each parameter alone, a higher value predicting an event. The paper does not state
+    the direction; this reading follows the Introduction (IMT and left ventricular mass as
+    predictors of events) and Table 1, and the IMT AUC below 50% shows the direction was fixed
+    in advance, not chosen per parameter. The AUC is that of the raw value. The cut-off for accuracy, sensitivity and specificity is not given ("decision
     rules", Conclusions, paragraph 2); readings (a) the cut-off maximizing Youden's index,
     (b) the cut-off maximizing accuracy, (c) a cut-off chosen on the training set and applied
     to the test set. Which patients are scored is open; readings (1) all patients with a value,
     which the denominators fit (LVMi 7/17 events, 82/111 and 89/128; IMT 6/15, 72/111 and
-    78/126), (2) the test set, as Results paragraph 5 says for Figure 2. The 10% tolerance is
-    used for accuracy since the printed LVMi CI excludes its own value. Reproduced when, under
+    78/126), (2) the test set, as Results paragraph 5 says for Figure 2. The IMT accuracy
+    tolerance is the distance from 61.9 to the far bound of its printed CI (57.3 to 65.8), as
+    in table3-rf-test; for LVMi the 10% tolerance is used since its printed CI excludes its
+    own value. Reproduced when, under
     one reading, both sensitivities are below 45% and at least 6 of the 8 values are within
     tolerance; partially reproduced when the sensitivities are below 45% and fewer values hold.
 - id: fig2-hrv-above-echo
@@ -478,3 +488,18 @@ claims:
     of repeats, the tree's root splits on HRVTi with the low side leading to high risk and
     its threshold within tolerance, and SampEn, LF % and CD appear below it with the stated
     directions; partially reproduced when only the root holds.
+checks:
+- date: 2026-12-08
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - table3-rf-test. The statement called RF, with AUC 88.8%, the best of the six classifiers, which reads as the best AUC; SVM has the higher AUC (90.1%, Table 3) and the text claims the best accuracy, sensitivity and specificity only. Reworded to say what Results paragraph 4 says.
+  - table2-best-feature-set. The statement said SVM and RF perform best with all features; the text says they "performed well" with all features. Reworded, noting all features is the set carried into Table 3. Marked the reproduction thresholds as this file's.
+  - fig1-rf-importance. The criterion gave the RF settings for the importance as those of Table 3; the paper does not say which settings were used. Now named as a choice. Said that the first and second ranks of CD and SampEn rest on the legend order, since the figure was not seen.
+  - table4-echographic. The IMT accuracy tolerance was 10% (6.19) with a reason that applies only to LVMi; the IMT CI (57.3 to 65.8) is consistent with its value, so the tolerance is now the distance to its far bound (4.6), as for Table 3. Said that the direction (higher value predicts an event) is not stated by the paper and why it is the reading used.
+  - table1-no-difference. Added that, recomputed from the Table 1 counts, Pearson's chi-square without correction gives the printed p for sex but neither it nor the Yates version gives most of the other printed categorical p-values.
+  - Verified against the text, no change needed. All expected values of Tables 1 to 4; the test-set denominators (7 and 49) and Table 2 denominators (73); the Table 4 denominators; the Figure 1 legend order; the configurations of Table 3 being the highest-AUC rows of Table 2; paragraph numbers in the sources.
+  - Open. Which chi-square variant and t-test variant the paper used for Table 1 cannot be settled from the paper.
+  - Open. The twelve Table 2 rows not carried into Table 3 have no expected values; they enter only through table2-best-feature-set.
+  - Open. The random draws (segment, split, SMOTE, folds, seeds) are unrecorded; every performance claim rests on the 20-repeat median, an assumption of this file.
