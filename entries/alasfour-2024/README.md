@@ -31,18 +31,21 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 reasoning and the differences from the paper's method.
 
 The paper links no code, and many details are open (chance level, artifact rule, ROI assignment, ROI
-feature, buffer). Every analysis runs under the grid of readings the claims file names; its criteria
-accept a match under one reading, and many matches hold in a small share of them, and no single
-reading reproduces the Figure 2 or the Figure 5 claims together. The analysed electrodes are those
+feature, buffer). The two-class analyses (Figures 2, 4, 5 and 6, the ANOVA and the post-hoc tests) run
+under the grid of readings the claims file names; Figure 3 runs under O4 (a)(ii) and (b)(ii) with O5
+(a)(ii) and (b)(i), and Figure 7 under O4 (a)(ii) only. The criteria accept a match under one reading.
+Many matches hold in a small share of the readings, and no single reading reproduces the Figure 2 or the Figure 5 claims together. The analysed electrodes are those
 good on the participant's day with the fewest good electrodes (Table 1's count for four of five
 participants); the electrodes good on every day, and an ROI assignment of this attempt's own, are
 variants shown beside the judged readings. The notebook gives, for each claim, the result under the
 main reading, how many judged readings meet the criterion, and the count under each variant. The epochs
 of two files are on a clock 8.5 h ahead of their ECoG; the offset is applied, and for sub-04 ses-3 the
-alignment could not be confirmed. The attempt record is
+alignment could not be confirmed; leaving that day out removes the readings that meet
+fig2-single-band-rois and gives three that meet fig7-best-band-varies, and changes no other claim's
+match under some reading. The attempt record is
 [`attempts/alasfour-2024-01.yaml`](../../attempts/alasfour-2024-01.yaml).
 
-- `reproduce_alasfour_2024.ipynb`: the analysis. It takes about 21 minutes, 13 of them streaming
+- `reproduce_alasfour_2024.ipynb`: the analysis. It took 28.7 minutes in the last run, 15.4 of them streaming
   89 GB of the ECoG (only the labelled blocks and the good electrodes) in four processes.
 - `ajile.py`: listing and streaming the files (with a parallel reader of the HDF5 chunk index),
   band envelopes in 10-s bins, the artifact rule, ROI assignment from the projection matrices, the
