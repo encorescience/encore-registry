@@ -10,7 +10,8 @@ The genotype differences reproduce: fewer SWRs and lower SWR-associated slow gam
 apoE4-KI mice, the water maze and place avoidance deficits, the decrease of the SWR-band baseline
 with age. The correlations between SWR measures and later behavior reproduce in part in the screen
 cohort (weaker than printed, and weaker with the claims file's 3 tapers than with the code's 5) and not in the replication cohort, where the deposited site labels
-give fewer mice with CA3 sites than the paper and three young apoE4-KI mice are missing.
+give fewer mice with CA3 sites than the paper and three young apoE4-KI mice are missing. Taking
+every site labelled CA3 at any age of a mouse adds replication mice but changes no outcome.
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.

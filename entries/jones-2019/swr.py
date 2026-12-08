@@ -66,7 +66,10 @@ ca056a835631a8fea44a30cbf9845b53457dcbd1, file named.
   and the result of the inspection is not deposited, so that check cannot be repeated.
   Variants kept: DG hilus sites only (``dghil``), granule cell sites only (``dggc``), and
   DG sites whose layer label starts with 'val' (``dgval``; the data set does not say what
-  'val' means, and 95% of the DG gc and hil labels carry it).
+  'val' means, and 95% of the DG gc and hil labels carry it). In Cohort 2 the SG power of
+  every live site is kept, so that CA3 can also be read as every site labelled CA3 at any
+  age of the mouse (``ca3u``, :func:`session_rows`), since the labels of a site change
+  between ages.
 - MUA (Cohort 1; code, RTMUA.m): spike counts of the detection site's deposited spike
   times in 0-100 ms after the SWR's threshold crossing, in the 400 ms before it, and in
   -400 to -300 ms.
@@ -313,8 +316,11 @@ def _site_groups(chinfo_sess: list) -> dict:
 
 
 
-def process_session(chans: dict, groups: dict, kernels: dict, variant_filter: bool) -> dict:
-    """Reduce one session's 32 LFP channels (dict site -> eeg struct) to small tables."""
+def process_session(chans: dict, groups: dict, kernels: dict, variant_filter: bool,
+                    keep_all: bool = False) -> dict:
+    """Reduce one session's 32 LFP channels (dict site -> eeg struct) to small tables.
+    ``keep_all`` keeps the SG power of every live site, not only the region sites (Cohort
+    2, for the CA3 reading that takes every site labelled CA3 at any age of the mouse)."""
     det = groups["detect"][0]
     e0 = chans[det]
     t0 = float(e0["starttime"])
@@ -346,6 +352,8 @@ def process_session(chans: dict, groups: dict, kernels: dict, variant_filter: bo
                 out["det_base_125"], out["det_sd_125"] = b3, s3
         if site in groups["ca3"] or site in groups["ca1sr"] or site in groups["dg"]:
             out["sites"][site] = {"x": x.astype(np.float32)}
+        elif keep_all:
+            out["sites"][site] = {}    # filtered again below, to keep memory low
     # noise rule: count channels with an event whose midpoint lies inside the detection
     # event and whose sustained level exceeds the detection site's baseline + 5 SD
     lvl = out["det_base"] + 5 * out["det_sd"]
@@ -367,7 +375,7 @@ def process_session(chans: dict, groups: dict, kernels: dict, variant_filter: bo
     nwin = n // WIN
     allstarts = np.arange(nwin) * WIN
     for site, d in out["sites"].items():
-        x = d.pop("x").astype(np.float64)
+        x = d.pop("x").astype(np.float64) if "x" in d else _bridge(np.asarray(chans[site]["data"][:n]))[0]
         d["win_power"] = mt_power(x, allstarts).astype(np.float32)
         d["win_power3"] = mt_power(x, allstarts, TAPERS3).astype(np.float32)
         for key in ("det_events", "det_events_5sd"):
@@ -528,7 +536,8 @@ def process_tar(key, limit_animals: int | None = None, limit_sessions: int | Non
             g = _site_groups(st["chinfo"][s - 1])
             if g["detect"]:
                 st["sessions"][s] = process_session(st["chans"], g, kernels,
-                                                    variant_filter=key[0] == 1)
+                                                    variant_filter=key[0] == 1,
+                                                    keep_all=key[0] == 2)
                 st["sessions"][s]["groups"] = g
             else:
                 st["sessions"][s] = {"missing_detect_site": True, "groups": g}
@@ -633,8 +642,10 @@ def valid_events(ses: dict, key: str = "det_events") -> np.ndarray:
             & (ev["noise_channels"] < NOISE_CHANNELS))
 
 
-def session_rows(res: list) -> list:
-    """One dict per recorded session with every per-session measure and reading."""
+def session_rows(res: list, ca3_union: dict | None = None) -> list:
+    """One dict per recorded session with every per-session measure and reading.
+    ``ca3_union`` (mouse key -> sites) adds the region ``ca3u``: every site labelled CA3
+    at any age of the mouse, taken at every age (a reading of the CA3 selection)."""
     rows = []
     for r in res:
         cohort, age_group, geno = r["key"]
@@ -675,6 +686,9 @@ def session_rows(res: list) -> list:
                     row["n_swr_125_3sd"] = int(v1.sum())
                 # SG power per region, per reading
                 regions = {r_: g[r_] for r_ in ("ca3", "ca1sr", "dg", "dghil", "dggc")}
+                if ca3_union is not None:
+                    regions["ca3u"] = sorted(s_ for s_ in ca3_union.get(row["key"], ())
+                                             if s_ not in g["dead"])
                 regions["dgval"] = [s_ for s_ in g["dg"] if any(
                     lab[0] == s_ and lab[2].startswith("val") for lab in g["labels"])]
                 v5 = valid_events(ses, "det_events_5sd")
@@ -705,12 +719,13 @@ def session_rows(res: list) -> list:
                 # CA3 SG baseline and SD (immobile spectrogram), Methods bins
                 bi = BANDS["30-50"]
                 for tname, tp in (("", "3"), ("_k5", "")):
-                    bm = [float(np.mean(ses["sites"][s_]["imm_mean" + tp][bi])) for s_ in g["ca3"]
-                          if s_ in ses["sites"]]
-                    bs = [float(np.mean(ses["sites"][s_]["imm_sd" + tp][bi])) for s_ in g["ca3"]
-                          if s_ in ses["sites"]]
-                    row["ca3_sg_base" + tname] = float(np.mean(bm)) if bm else np.nan
-                    row["ca3_sg_sd" + tname] = float(np.mean(bs)) if bs else np.nan
+                    for r_ in [r_ for r_ in ("ca3", "ca3u") if r_ in regions]:
+                        bm = [float(np.mean(ses["sites"][s_]["imm_mean" + tp][bi])) for s_ in regions[r_]
+                              if s_ in ses["sites"]]
+                        bs = [float(np.mean(ses["sites"][s_]["imm_sd" + tp][bi])) for s_ in regions[r_]
+                              if s_ in ses["sites"]]
+                        row[r_ + "_sg_base" + tname] = float(np.mean(bm)) if bm else np.nan
+                        row[r_ + "_sg_sd" + tname] = float(np.mean(bs)) if bs else np.nan
                 mu = a["mua"].get(s)
                 if mu and "during" in mu:
                     sel = v & (mt >= 5)

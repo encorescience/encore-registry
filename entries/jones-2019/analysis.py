@@ -58,7 +58,8 @@ def mouse_table(sess: pd.DataFrame) -> pd.DataFrame:
                "animal": grp.animal.iloc[0], "n_sessions": len(grp),
                "age_months": grp.age_months.mean(), "immobile_s": grp.immobile_s.mean()}
         for col in [x for x in grp.columns if x.startswith("rate_")] + [
-                "base", "sd", "ca3_sg_base", "ca3_sg_sd", "ca3_sg_base_k5", "ca3_sg_sd_k5", "mua_during", "mua_pre400",
+                "base", "sd", "ca3_sg_base", "ca3_sg_sd", "ca3_sg_base_k5", "ca3_sg_sd_k5", "ca3u_sg_base", "ca3u_sg_sd",
+                "mua_during", "mua_pre400",
                 "mua_pre400_300", "mua_immobile_rate"]:
             if col in grp:
                 row[col] = grp[col].mean()
