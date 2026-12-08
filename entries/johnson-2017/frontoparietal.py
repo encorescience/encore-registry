@@ -32,12 +32,24 @@ Where each parameter comes from:
   * The bootstrap of zbaseline.m is replaced by its exact expectation: the mean of r draws
     without replacement from N pooled baseline values has mean mu and standard deviation
     sd / sqrt(r) * sqrt((N - r) / (N - 1)). This removes the Monte Carlo noise of 1000 draws.
+  * Matched window reading (power_z_matched): 500 ms pieces of the task segments, padded as the
+    baseline is and scored on the baseline at the same position, so that the zero padding
+    affects task and baseline alike. This attempt's construction, run to measure the bias of
+    the "pad" reading; not the paper's method.
   * PSI. The Methods compute the cross-spectral density and PSI after Nolte et al. (2008)
-    (reading "nolte": coherency of the trial-averaged cross-spectrum). psianalysis.m instead
-    averages per-trial phase slopes and multiplies the Fourier coefficients without a complex
-    conjugate; reading "trialwise" follows its structure with the conjugate. The null shuffles
-    the frequency bins and recomputes PSI (Methods); psianalysis.m draws two independent
-    permutations, which reading "trialwise" follows.
+    (reading "nolte": coherency of the trial-averaged cross-spectrum). psianalysis.m (0.61; the
+    0.60 version computes the first time point only) instead averages per-trial phase slopes
+    and multiplies the Fourier coefficients without a complex conjugate; reading "trialwise"
+    follows its structure with the conjugate, reading "literal" follows it as written. The null
+    shuffles the frequency bins and recomputes PSI (Methods); psianalysis.m draws two
+    independent permutations, which "trialwise" and "literal" follow. Only "nolte" gives a Z
+    with an sd near 1 under nulls (white noise; trials shuffled per channel, the psisurr_ keys),
+    so it is the reading adopted for the claims' Z thresholds.
+  * The code's selection of processing trials (tfr_compute.m, erp_compute.m: encmain indices
+    applied to proc as stored) is kept as a variant (erp_proc_codeidx_*, tfr_proc_codeidx_*).
+    psi_compute.m selects with proc's own trialinfo (subtracterp.m), which matches its data.
+- Clock check (decode_auc): cross-validated decoding of the hemifield and trial type from single
+  trials in 100 ms windows; a standard choice of classifier, not a measure of the paper.
 - Standard choices that cannot change a result: the random seeds; the FIR filter of the ERPs
   (FieldTrip's default order 3 * fix(fs / 30) with a Hamming window, applied forwards and
   backwards, to the trial average, which is the same as averaging filtered trials).
@@ -70,6 +82,10 @@ FS = 256.0
 PAD = 7.5                     # seconds, cfg.pad = 7.5 in every *_compute.m
 FREQS = np.arange(1, 41)      # 1 to 40 Hz (claims file, shared methods)
 BANDS = {"dt": np.arange(2, 8), "ab": np.arange(9, 25)}   # PSI bands (psi_compute.m)
+FREQS_M = np.arange(1, 13)    # frequencies of the "matched" power reading (covers 2-7 and 3-4 Hz)
+# start samples of the 129-sample (500 ms) pieces of the "matched" reading: encmain 0-0.5, 0.5-1.0
+# and 1.0-1.5 s; proc 0-0.5 and 0.398-0.898 s
+PIECES = {"enc": (0, 128, 256), "proc": (0, 102)}
 
 # One channel order for every subject (ctrl01's). The files do not share an order: an
 # interpolated channel sits at the end of the list in some subjects.
@@ -91,6 +107,12 @@ RIGHT = ['Fp2', 'AF8', 'AF4', 'F2', 'F4', 'F6', 'F8', 'FT8', 'FC6', 'FC4', 'FC2'
 def fetch(name: str) -> bytes:
     """A small file of the data set, whole (docs, checksums, scripts)."""
     with urllib.request.urlopen(BUCKET + name) as r:
+        return r.read()
+
+
+def fetch_url(url: str) -> bytes:
+    """A small public file from elsewhere, whole (FieldTrip's code at the pinned commit)."""
+    with urllib.request.urlopen(url) as r:
         return r.read()
 
 
@@ -351,6 +373,10 @@ def process_subject(sid: str, n_perm_psi: int = 1000) -> dict:
     A = neighbours(d["label"])
     cc = np.corrcoef(enc[:, :, :].transpose(1, 0, 2).reshape(64, -1))
     res["neighbour_corr"] = float(np.nanmean(cc[A]))
+    # ---------------- clock check: decoding of the trial labels from single trials, 100 ms windows
+    for seg, x, info in (("enc", enc, ti), ("proc", proc, d["proc"]["trialinfo"]), ("pre", pre, ti)):
+        res[f"dec_{seg}_vhf"] = decode_auc(x, info[:, 2], seed=1)
+        res[f"dec_{seg}_type"] = decode_auc(x, info[:, 3], seed=2)
     # ---------------- ERP
     base = lowpass_fir(pre[correct].mean(0)).mean(-1)
     res["erp_base"] = base.astype(np.float32)
@@ -387,6 +413,29 @@ def process_subject(sid: str, n_perm_psi: int = 1000) -> dict:
             res[f"n_{seg}_{h}"] = int(sel.sum())
             del F
     res["tfr_pre_mask"] = mp
+    # the code's selection of processing trials (tfr_compute.m lines 61 and 94-99): encmain
+    # indices applied to proc in its stored order
+    for h in (1, 2):
+        sel = correct & (hemi == h)
+        F, _, _ = mtmconvol(proc[sel], FREQS, 0.01)
+        res[f"tfr_proc_codeidx_{h}"] = (np.abs(F) ** 2).mean(0).astype(np.float32)
+        del F
+    # ---------------- "matched" reading: 500 ms pieces of the task segments, each padded as the
+    # baseline is, scored on the baseline at the same position in the piece (FREQS_M only)
+    Fp, _, _ = mtmconvol(pre[correct], FREQS_M, 0.01)
+    Pp = np.abs(Fp) ** 2
+    del Fp
+    res["tfr_base_pos_mu"] = Pp.mean(0).astype(np.float32)              # (64, nf, 51)
+    res["tfr_base_pos_sd"] = Pp.std(0, ddof=1).astype(np.float32)
+    del Pp
+    for seg, x in (("enc", enc), ("proc", proc_al)):
+        for k, s0 in enumerate(PIECES[seg]):
+            for h in (1, 2):
+                sel = correct & (hemi == h)
+                F, _, tt = mtmconvol(x[sel][..., s0:s0 + 129], FREQS_M, 0.01)
+                res[f"tfr_piece_{seg}{k}_{h}"] = (np.abs(F) ** 2).mean(0).astype(np.float32)
+                del F
+    res["tfr_piece_time"] = tt
     # ---------------- PSI, correct trials, trial mean subtracted (subtracterp.m)
     for band, fr in BANDS.items():
         x = pre[correct] - pre[correct].mean(0)
@@ -406,6 +455,16 @@ def process_subject(sid: str, n_perm_psi: int = 1000) -> dict:
                 z = psi_z(F, n_perm_psi, seed=2 + h)
                 for k, v in z.items():
                     res[f"psi_{band}_{seg}_{h}_{k}"] = v
+        # surrogate: encmain, hemifield 2, trial order shuffled independently per channel, which
+        # removes any consistent phase relation between channels and keeps each channel's spectra
+        sel = correct & (hemi == 2)
+        x = enc[sel] - enc[sel].mean(0)
+        rng = np.random.default_rng(int(hashlib.md5(sid.encode()).hexdigest()[:8], 16))
+        xs = np.stack([x[rng.permutation(len(x)), c] for c in range(x.shape[1])], 1)
+        F, _, _ = mtmconvol(xs, fr, 0.1)
+        z = psi_z(F, n_perm_psi, seed=9)
+        for k, v in z.items():
+            res[f"psisurr_{band}_{k}"] = v
     return canonical(res)
 
 
@@ -421,10 +480,11 @@ def canonical(res: dict) -> dict:
     for k, v in list(res.items()):
         if not isinstance(v, np.ndarray) or v.dtype == bool:
             continue
-        if k.startswith(("erp_", "tfr_enc_", "tfr_proc_", "tfr_base_mu", "tfr_base_sd")) or k == "fft":
+        if k.startswith(("erp_", "tfr_enc_", "tfr_proc_", "tfr_base_mu", "tfr_base_sd", "tfr_base_pos", "tfr_piece_")) \
+                or k == "fft":
             if v.ndim >= 1 and v.shape[0] == 64:
                 res[k] = v[idx]
-        elif k.startswith("psi_") and v.ndim == 3 and v.shape[:2] == (64, 64):
+        elif k.startswith(("psi_", "psisurr_")) and v.ndim == 3 and v.shape[:2] == (64, 64):
             res[k] = v[np.ix_(idx, idx)]
     res["label_file"] = list(lab)
     res["label"] = list(CANON)
@@ -590,6 +650,37 @@ def pair_adjacency(adj: np.ndarray, mode: str):
     return pairs, P
 
 
+def decode_auc(X: np.ndarray, y: np.ndarray, win: int = 26, folds: int = 5, seed: int = 0) -> np.ndarray:
+    """Cross-validated decoding of a two-valued trial label from single trials, in consecutive
+    windows of `win` samples (26 = about 100 ms). X: (trials, channels, samples). Features are the
+    window means per channel; the classifier is the difference of the training class means scaled
+    by the pooled per-channel variance (diagonal linear discriminant), and the score is the area
+    under the ROC curve of the held-out trials, averaged over folds. 0.5 is chance. A standard
+    choice for a clock check, not a result of the paper."""
+    from scipy.stats import rankdata
+    vals = np.unique(y)
+    yy = (y == vals[-1]).astype(int)
+    rng = np.random.default_rng(seed)
+    fold = rng.permutation(len(yy)) % folds
+    nw = X.shape[-1] // win
+    out = np.full(nw, np.nan)
+    for w in range(nw):
+        F = X[..., w * win:(w + 1) * win].mean(-1)
+        aucs = []
+        for k in range(folds):
+            tr, te = fold != k, fold == k
+            if len(set(yy[tr])) < 2 or len(set(yy[te])) < 2:
+                continue
+            m1, m0 = F[tr & (yy == 1)].mean(0), F[tr & (yy == 0)].mean(0)
+            v = np.concatenate([F[tr & (yy == 1)] - m1, F[tr & (yy == 0)] - m0]).var(0) + 1e-12
+            s = (F[te] - (m1 + m0) / 2) @ ((m1 - m0) / v)
+            rk = rankdata(s)
+            n1, n0 = yy[te].sum(), (1 - yy[te]).sum()
+            aucs.append((rk[yy[te] == 1].sum() - n1 * (n1 + 1) / 2) / (n1 * n0))
+        out[w] = np.mean(aucs) if aucs else np.nan
+    return out
+
+
 def _safe(sid):
     try:
         return process_subject(sid)
@@ -616,7 +707,8 @@ def process_all(subjects=SUBJECTS, workers: int = 4, done=None) -> dict:
 
 # ----------------------------------------------------------------------------- derived measures
 
-def power_z(r: dict, seg: str, h: int, reading: str = "pad", r_mode: str = "hemifield") -> np.ndarray:
+def power_z(r: dict, seg: str, h: int, reading: str = "pad", r_mode: str = "hemifield",
+            codeidx: bool = False) -> np.ndarray:
     """Task power Z scored on the pretrial baseline (zbaseline.m), in its exact expectation:
     (mean power over the r trials - baseline mean) / (baseline sd / sqrt(r) * sqrt((N - r) /
     (N - 1))), N pooled baseline values (correct trials by time points). r_mode 'hemifield':
@@ -630,10 +722,26 @@ def power_z(r: dict, seg: str, h: int, reading: str = "pad", r_mode: str = "hemi
     n = r[f"n_{seg}_{h}"] if r_mode == "hemifield" else r["n_correct"]
     with np.errstate(invalid="ignore", divide="ignore"):
         s = sd / np.sqrt(n) * np.sqrt((N - n) / (N - 1))
-        z = (r[f"tfr_{seg}_{h}"] - mu[..., None]) / s[..., None]
+        key = f"tfr_proc_codeidx_{h}" if (codeidx and seg == "proc") else f"tfr_{seg}_{h}"
+        z = (r[key] - mu[..., None]) / s[..., None]
     if reading == "fit":
         z = np.where(r[f"tfr_{seg}_mask"][None], z, np.nan)
     return z
+
+
+def power_z_matched(r: dict, seg: str, k: int, h: int) -> np.ndarray:
+    """Assumption, "matched" reading of the window edges: the 500 ms piece k of a task segment
+    (PIECES) is padded exactly as the 500 ms baseline is, and its trial-mean power at each
+    position in the piece is Z scored on the baseline power at the same position (mean and sd
+    over the N correct baseline trials, r = trials of the piece, with the same finite-population
+    factor as power_z). Under stationary data the padding then affects task and baseline alike,
+    so Z has no bias from the edges. Returns (64, len(FREQS_M), 51)."""
+    mu = r["tfr_base_pos_mu"].astype(np.float64)
+    sd = r["tfr_base_pos_sd"].astype(np.float64)
+    N = r["n_correct"]
+    n = r[f"n_{seg}_{h}"]
+    s = sd / np.sqrt(n) * np.sqrt((N - n) / (N - 1))
+    return (r[f"tfr_piece_{seg}{k}_{h}"] - mu) / s
 
 
 def hem_index(x: np.ndarray, labels: list[str], axis: int = 1) -> np.ndarray:
@@ -746,7 +854,9 @@ def lmm_wald(df, formula: str, group: str = "subject") -> dict:
 def glmm_binomial(k: np.ndarray, n: np.ndarray, X: np.ndarray, groups: np.ndarray, names: list[str],
                   nq: int = 30) -> dict:
     """Logit mixed model with a random intercept per subject, fitted by maximum likelihood
-    with Gauss-Hermite quadrature; Wald F = (beta / se)^2, p from F(1, rows - p)."""
+    with Gauss-Hermite quadrature (BFGS, polished by Nelder-Mead when BFGS stops on precision
+    loss); Wald F = (beta / se)^2, p from F(1, rows - p). Returns the largest absolute gradient
+    of the negative log likelihood at the estimate, as the check of convergence."""
     from scipy import optimize, special, stats
     gh_x, gh_w = np.polynomial.hermite.hermgauss(nq)
     ug = np.unique(groups)
@@ -769,8 +879,14 @@ def glmm_binomial(k: np.ndarray, n: np.ndarray, X: np.ndarray, groups: np.ndarra
     th0[0] = special.logit(np.clip(k.sum() / n.sum(), 0.01, 0.99))
     th0[p] = np.log(0.5)
     opt = optimize.minimize(nll, th0, method="BFGS")
+    if not opt.success:                  # usually "precision loss" near the optimum: polish
+        opt2 = optimize.minimize(nll, opt.x, method="Nelder-Mead",
+                                 options={"xatol": 1e-8, "fatol": 1e-10, "maxiter": 20000, "maxfev": 40000})
+        if opt2.fun <= opt.fun:
+            opt = opt2
     th = opt.x
     h = 1e-4
+    grad = np.array([(nll(th + np.eye(p + 1)[i] * h) - nll(th - np.eye(p + 1)[i] * h)) / (2 * h) for i in range(p + 1)])
     H = np.zeros((p + 1, p + 1))
     for i in range(p + 1):
         for j in range(i, p + 1):
@@ -786,6 +902,7 @@ def glmm_binomial(k: np.ndarray, n: np.ndarray, X: np.ndarray, groups: np.ndarra
         F = th[i] ** 2 / cov[i, i]
         out[nm] = {"beta": float(th[i]), "F": float(F), "df2": dfe, "p": float(stats.f.sf(F, 1, dfe))}
     out["_converged"] = bool(opt.success)
+    out["_max_abs_gradient"] = float(np.abs(grad).max())     # near 0 at the maximum likelihood
     return out
 
 
