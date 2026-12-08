@@ -1,39 +1,39 @@
-I've revised the attempt for every point in the round-1 report and recorded the round under `verifications`. The entry was re-run with `python tools/entry.py all`: the check passes, the notebook runs in about 5 minutes, and every conclusion matches the new numbers. Five outcomes changed; the totals are 5 reproduced, 5 partially reproduced, 6 not reproduced and 6 blocked.
-
-**What drove the changes**
-- **Most light pulses are missing from the files (point 1).** In sess9 the gaps between deposited pulses fall only near 20, 40, 60, 80 and 100 ms. A 60 ms gap is a 20 ms offset, a pulse and another 20 ms offset, so a pulse sits there that is not in the file. The files hold 5.8 and 7.5 pulses per second where the protocol implies about 17 to 25. No pyramidal cell on shank Group3 responds to any deposited uLED.
-- **Control time is now limited to windows that are dark under the protocol:** the 20 ms before each deposited pulse and the 20 ms after it, about 20% of lap time. The old control time (88 to 90% of lap time) is kept as a variant.
-- **Place-field rule (point 2).** `find_fields` is now a direct port of buzcode's `bz_findPlaceFields1D` at the pinned commit. On the verifier's synthetic map (a 6 Hz bump on a 1.5 Hz floor) it now finds the field where the old rule found none. Combining the two changes moves 11 cells between place and non-place; the control time alone moves 5 and the field rule alone 1.
+I've revised the entry for every point in the round-1 report, re-run it with `python tools/entry.py all entries/valero-2022` (0 errors, passed in 29 min), and checked every conclusion against the new outputs. Nothing is committed.
 
 **Outcome changes**
+- **fig3c-unmasked-fields: not reproduced → reproduced, resting on an assumption.** This follows the verifier's problem 1. Spatial coherence is now computed on the smoothed rate map, for control and light maps alike. My reason is the supplement's wording: it builds the smoothed map and says "Place fields were defined from these rate maps". Under that rule, 64.4% of non-place cells have a light field, within 69.3 ± 6.9. On the unsmoothed map it is 2.4%. I added synthetic maps to show neither choice is clean:
+  - On the smoothed map almost every map passes, including a flat map with no field, so the bound decides nothing.
+  - On the unsmoothed map, a clean 10 Hz field passes only 14% of the time at the light maps' occupancy.
 
-| Claim | Before | Now | New result |
-|---|---|---|---|
-| figs11 (place-cell fractions) | not reproduced | partially reproduced | 84.2% and 70.6%, chi-squared p = 0.20 |
-| fig3a (place cells more excitable) | reproduced | not reproduced | 1.90 vs 1.03 Hz, p = 0.19 |
-| fig3g (spatial information) | partially reproduced | reproduced | both parts of the criterion hold |
-| fig4c (ripple cofiring, place pairs) | not reproduced | reproduced | rho = 0.060, p = 0.032 |
-| fig4d (cofiring with light maps) | reproduced | not reproduced | rho = 0.075, p = 0.25 |
+  Every place-field claim now shows both readings.
+- **fig3e-ghost-fields stays reproduced, still resting on an assumption, but the verifier disagreed (it gave partially reproduced).** I took its reading of the criterion: the unmasked group is now only the directions of non-place cells. Under the new coherence rule that group has 254 directions (r = 0.465, p = 5e-15). On the unsmoothed map it would be partially reproduced, as the verifier found.
+- **fig1c-pulse-protocol kept partially reproduced; the verifier would give reproduced.** The criterion counts every uLED with at least 1000 pulses. The three uLEDs outside the interval range are all on a sparse shank (shank 3) that looks like the non-stimulated one. Without them, 216 of 216 uLEDs are within range. I recorded the disagreement and asked a reader whether that shank should count.
+- **fig3h-position-decoding is no longer marked as resting on an assumption.** Breaking ties to the first bin gives the same outcome as random ties.
+- The other 18 claims keep their outcomes under both coherence readings.
 
-Some of these rest on weak results, and I say so in their notes:
-- **fig3g:** I kept the outcome on the control maps the criterion fixed. I recorded the verifier's view that only the time-matched control should count; under that variant the difference disappears (p = 0.3).
-- **fig4c:** the effect is weak and comes from sess9 only. The place/non-place pairs show the same coefficient (0.062), so the "absence" there reflects fewer pairs.
-
-**Outputs added at the verifier's request**
-- **Metadata now printed:** device and stimulus descriptions, the units columns of all 56 files, and the deposited pulse rate.
-- **Response test:** now uses 500 bootstraps. On fake pulse times (jittered by up to 200 ms, or moved into the stimulation-free baseline) 0 of 364 tests pass. Responses are broken down by shank, with the fraction leaving out Group3.
-- **Theta checks:**
-  - `read_lfp` now reads and checks the stored LFP rate (1250 Hz from 0 s).
-  - The clock check is repeated inside the Maze epoch.
-  - Control spikes have a mean theta phase of 128 and 130 degrees, which is the trough half of the cycle.
-  - Light artifacts in the theta band are small.
-- **Uncertainty:** 95% intervals on the fig1e, figs11 and fig3c fractions.
-- **New variants:** figs10 restricted to sessions whose first epoch is labelled; fig3f using laps with stimulation only; a labelled figs9 proxy using units at or above 5 Hz. figs9 stays blocked because that proxy splits cells by firing rate, which figs10 shows already predicts the result.
-- **New findings in the record:**
-  - The missing pulses.
-  - A paper inconsistency: 417 non-place cells out of 822 conflicts with 71 to 73% place cells.
-  - Some files lack the shank column.
+**Added or corrected**
+- **Fixes:**
+  - A uLED is now tested from 1000 pulses (it was 1001); no fraction changed.
+  - The supplement's 10 ms Gaussian kernel is now applied before the assembly analysis.
+- **Outputs the verifier asked for:**
+  - fig1e: where the re-run light test disagrees with the lab's `light_driven` flag, split by test, and proof that the bootstrap never changes which cells are responsive (why all five seeds give 66.29%).
+  - fig1c: the shank of each out-of-range uLED.
+  - The pulse, ripple and lap tables are all sorted by start time.
+  - fig3c: light maps in 5 cm bins.
+  - figs11: responsiveness reading (b).
+  - figs12: the waking rate and all responsive place cells.
+  - fig3a: a test stratified by mouse (p = 4.3e-5).
+  - figs10: a baseline from a separate epoch, which keeps the correlation negative.
+  - fig2b: the computed theta phase matches the phase the lab deposited for each pulse. The sharp-wave check of electrode orientation is inconclusive (51 against 45 shank-sessions).
+  - fig3h: the lab's chance level for the decoder and the first-bin tie rule.
+- **New finding (major):** in fCamk1 sess16 the shank labelled non-stimulated (shank 1) is in fact stimulated; 16 of its 24 units respond to its own uLEDs. This explains most of that session's gap between the lab's flag (11 cells) and the re-run test (43).
+- **Record:** the round is under `verifications` in `attempts/valero-2022-02.yaml`, with the verifier's reasons and my response per claim.
+- **Questions for a reader:**
+  - fig1c: should the non-stimulated shank count?
+  - figs11 and later claims: should they use only the 19 fCamk1/fCamk3 sessions?
+  - fig4d: should the criterion require the light-map correlation to beat the control one?
+  - I also updated the open fig3c question on 5 cm bins with the new numbers.
 
 **Not done**
-- I could not re-download the paper. PMC returned 429 and 503 errors and Europe PMC a 500, so the `paper/` folder is empty. The 417/822 inconsistency is taken from the claims file and the verifier's report, not re-checked against the text.
-- I did not commit or push, as instructed.
+- I did not change any claim, and I could not settle how the paper computed coherence. The question to the authors stays open as a `methods_unavailable` finding.
+- The figs10 coupling and the fCamk5 session set (which decides figs11) are shown and asked, not resolved.

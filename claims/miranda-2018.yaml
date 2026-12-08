@@ -1,0 +1,777 @@
+# Claims for Miranda, Daneault, Vergara-Diaz et al. (2018), Scientific Reports 8, 12918,
+# doi:10.1038/s41598-018-29470-y, tested on PhysioNet culm (Complex Upper-Limb Movements).
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-08,
+# protocol pilot-20 (docs/protocol.md, Reader).
+#
+# Text read: the version of record as open access JATS from Europe PMC (PMC6110807), with
+# its Results, figure legends, Methods and Table 1, and the Supplementary Information
+# (41598_2018_29470_MOESM1_ESM.pdf from the publisher, Tables S1 to S5 and Figures S1 to S5).
+# Equations 1 to 6 were read from the version of record PDF. Table 1 and Table S1 were read
+# from the PDFs, as the flattened text loses their layout. No code is linked: "The code used
+# in the study is available upon request to the corresponding author" (Data and code
+# availability), so no repository was read and every method below is from the text.
+#
+# Data the paper used (Methods, Participants and Experimental Procedures). Ten healthy
+# subjects (7 male, 26.4 +/- 4.52 years, 9 right-handed), seated so that the laboratory x, y
+# and z axes are medio-lateral, antero-posterior and vertical. Reflective markers on the
+# sternum and the back of the dominant hand, and on the pen tip for tasks with a pen, tracked
+# by VICON at 120 Hz (Supplementary Information, page 2). Tasks, each one condition: tracing
+# ellipses with major axis 1.5, 3, 6, 12 and 24 cm, 5 continuous repetitions each; tracing
+# pure frequency figures with nu = 3, 4/3, 4/5 and 0, widths 1.5, 3, 6 and 12 cm, 5
+# repetitions each; writing "Boston" and "Harvard" in lower-case cursive and in capitals, 3
+# times each; reaching for a can of soda and moving it between a starting position and five
+# marked positions, 3 times; three-dimensional random movements holding a pen, 15 s, 3
+# times; sliding a pen along a ruler (marks 2.5 cm apart) to 45 random targets, 2 sequences,
+# and without targets, reversing at 45 arrow cues, 2 sequences. The measured variables are
+# the three-dimensional marker positions.
+#
+# Movement element pipeline (Methods, Data Processing, and Introduction, paragraph 9),
+# used by the criteria below and cited there as "the element pipeline". Low-pass filter
+# at 10 Hz of the x, y and z marker positions; velocity of each axis; an element is the
+# segment between consecutive zero crossings of one axis' velocity. Elements are discarded
+# below a minimum displacement (5 mm for figure drawing and handwriting, 3 mm for the
+# three-dimensional tasks, 2 cm for the one-dimensional tasks), a minimum duration (100 ms,
+# 200 ms for the one-dimensional tasks) or a minimum velocity (1 cm/s, all tasks). Axes used:
+# x and y for the two-dimensional tasks (Results, Drawing Ellipses, paragraph 3, "Estimates
+# for both the x and y components were used in this plot"; Table S2), x, y and z for the
+# three-dimensional tasks (Results, Three-Dimensional Movements; Table S3), x for the
+# one-dimensional tasks (Results, One-Dimensional Movements, paragraph 1). For each element,
+# D is its absolute displacement, t_f its duration and its mean velocity the mean of the
+# absolute velocity. Shape fit, the Pearson correlation between the element's velocity and
+# Equation 5 evaluated with that element's D and t_f. Scaling, per subject and task, the
+# regression line of log mean absolute velocity on log displacement over the task's
+# elements (all axes and all repetitions and sizes of the task pooled, as in Figure 1D, one
+# line over all sizes, and Results, Drawing Ellipses, paragraph 3), its
+# slope (the scaling exponent alpha) and its Pearson correlation. K, from Equation 4 for
+# each element, K = t_f^6 / (60 D)^2, averaged over a subject's elements for the task (Table
+# S5) and then over subjects (Table 1). Group values are mean +/- SD over the ten subjects
+# (Methods, Statistical Analyses).
+#
+# Details the paper leaves open, with the readings each criterion allows (each to be run).
+#   O1 Filter design: only the 10 Hz cut-off is given. Readings, a zero-phase 4th-order
+#      Butterworth (a standard choice) and a zero-phase 2nd-order Butterworth.
+#   O2 Velocity estimate: not given. A central difference (MATLAB gradient) is used as a
+#      standard choice; a forward difference is the variant.
+#   O3 Marker: the pen tip marker for the drawing, handwriting and one-dimensional tasks
+#      (Figure 1A legend, a marker "positioned on the pen"). For the random movements, done
+#      holding a pen but shown as "hand trajectories" (Results, Three-Dimensional Movements,
+#      paragraph 2), readings are the pen tip and the hand marker. The can task uses the hand
+#      marker. Positions are in laboratory coordinates; positions relative to the sternum
+#      marker are a variant, as the paper does not say what the sternum marker was used for.
+#   O4 Minimum velocity of 1 cm/s: applied to the element's mean absolute velocity, or to its
+#      peak absolute velocity. Both readings are run.
+#   O5 Incomplete segments at the start and end of a recording are dropped (standard choice).
+#   O6 Per-subject value of the shape fit: the mean of the per-element correlations (reading
+#      a) or their median (reading b).
+#   O7 Units of K: the paper gives none. K scales with the units of D (K is proportional to
+#      D^-2), so readings are D in m (SI), in cm and in mm, with t_f in s. The ratios and
+#      coefficients of variation of K do not depend on this choice. Figures 4C and 5 plot
+#      displacement in m and mean velocity in m/s, so D in m is the reading the figures
+#      support; all three are still run.
+#   O8 Table S4's header tests "true mean != 0.66", the Methods test against 2/3. Both
+#      reference values are run.
+#   O9 Tables S2 and S3 compare "the velocity profiles" of x, y and z elements; the paired
+#      units are not described. The Wilcoxon statistics in Table S2 (W = 10 with Z = -3.53,
+#      W = 135 with Z = 1.10) fit 20 pairs, not 10 subjects. Readings, (a) the mean
+#      amplitude-normalized velocity profile of each axis' elements, pooled over subjects,
+#      sampled at 20 equally spaced points of normalized time (Figure S5 plots profiles
+#      against normalized time), paired by time point; (b) as (a) with the profile of each
+#      subject first, averaged over subjects at each of the 20 points.
+#   O10 Which subject is the "representative subject" of Figures 1 to 5 is not given; the
+#      single-subject claims are tested on every subject.
+#   O11 Speed in Figure 1B is "the magnitude of the velocity vector" (Results, Drawing
+#      Ellipses, paragraph 2), without saying over which axes. Readings, the x and y
+#      components (the drawing plane) and the x, y and z components.
+#
+# Inconsistencies in the paper, recorded here and in the claims concerned. The ellipse K is
+# 0.43 +/- 0.38 in the Results but 4.43 +/- 0.38 in Table 1 of the version of record; the
+# mean of the ellipse column of Table S5 is 0.433, so 0.43 is used. The Harvard capitals K is
+# "7.42 +/- 0.01" in the Results and 7.42E-3 in Table 1 and Table S5; 7.42E-3 is used. The
+# Friedman test is reported with 13 degrees of freedom, but Table S1 compares 13 tasks (12
+# degrees of freedom); the printed p (3.95E-10) is the chi-squared tail of 71.67 at 13
+# degrees of freedom (at 12 it would be about 1.6E-10), so the test as run had 14 groups. In Table S2 the p-values of the two Boston rows, and of the two Harvard
+# rows, match each other's Z values.
+schema_version: 2
+paper: doi:10.1038/s41598-018-29470-y
+claims:
+- id: fig1b-one-third-power-law
+  statement: For a representative subject drawing ellipses of five sizes, the log-log plot of
+    instantaneous speed against curvature follows the one-third power law (Equation 1) for each
+    ellipse.
+  source: Results, Drawing Ellipses, paragraph 2; Figure 1B
+  quote: The log-log plot shows the one-third power law (Equation 1 ) relating the instantaneous
+    velocity and the curvature of the movement for each of the ellipses.
+  expected:
+    quantity: slope of log speed on log radius of curvature (Equation 1 exponent)
+    value: 0.333
+    tolerance: 0.033
+  criterion: The paper gives no fitted exponent, so the expected value is the exponent of
+    Equation 1 with 10% tolerance. Pen tip marker (O3), filtered at 10 Hz (O1); speed is the
+    magnitude of the velocity vector (Results, Drawing Ellipses, paragraph 2), over x and y or
+    over x, y and z (O11); radius of curvature from the first and second derivatives of the
+    filtered positions over the same axes (a standard formula, the paper gives none). For each
+    subject and ellipse, the OLS slope of log speed on log radius of curvature over all samples
+    of the trial. The subject is not named (O10), so every subject is run; reproduced when the
+    median slope over subjects and ellipses lies within 0.30 to 0.37, and for at least 4 of the
+    5 ellipses of at least one subject (the reader's threshold for "for each of the ellipses" in
+    one unnamed subject; the paper gives no fitted exponent).
+- id: fig1c-two-elements-per-repetition
+  statement: In ellipse drawing each repetition of the tracing movement has two x-axis movement
+    elements, of the bell shape predicted by Equation 5.
+  source: Results, Drawing Ellipses, paragraph 3; Figure 1C
+  quote: Each repetition was marked by two movement elements as determined by the points of
+    zero-crossing of the velocity time series. The movement elements have the shape predicted by
+    Equation 5 .
+  expected:
+    quantity: x-axis elements per ellipse repetition
+    value: 2
+    tolerance: 0.2
+  criterion: The element pipeline (opening comment) on the x axis of each ellipse trial; the
+    number of retained elements divided by the 5 repetitions. Reproduced when the median of this
+    count over subjects and ellipse sizes is within 2 +/- 10%. The shape part is judged in
+    ellipse-group.
+- id: ellipse-group
+  statement: Over ten subjects drawing ellipses, the movement elements correlate with Equation 5
+    at 0.77 +/- 0.07, the scaling exponent is 0.56 +/- 0.12 with regression correlation 0.89 +/-
+    0.05, and K is 0.43 +/- 0.38.
+  source: Results, Drawing Ellipses, paragraph 5; Figure 1D; Table 1
+  quote: Analysis of the group results (n = 10) showed that the correlation between the
+    experimental data and the values of the velocity profiles predicted by Equation 5 was 0.77 ±
+    0.07 (mean ± standard deviation) across subjects. The slope of the regression line (i.e. the
+    scaling exponent α) was 0.56 ± 0.12 with correlation equal to 0.89 ± 0.05. The value of K was
+    0.43 ± 0.38.
+  expected:
+  - quantity: mean shape correlation with Equation 5
+    value: 0.77
+    tolerance: 0.07
+  - quantity: mean scaling exponent alpha
+    value: 0.56
+    tolerance: 0.12
+  - quantity: mean correlation of the log-log regression
+    value: 0.89
+    tolerance: 0.05
+  - quantity: mean K
+    value: 0.43
+    tolerance: 0.38
+  criterion: The element pipeline (opening comment) on the x and y axes of all ellipse trials of
+    each subject, the five sizes pooled in one regression (Figure 1D, one line over all sizes;
+    Results, Drawing Ellipses, paragraph 3); mean over the ten
+    subjects. Tolerances are the paper's SDs. Readings O1, O3, O4 and O6 are run; K under each
+    unit of O7. Table 1 of the version of record prints 4.43 +/- 0.38; the Results value 0.43 is
+    used, as the mean of the Table S5 ellipse column is 0.433.
+- id: purefreq-shape
+  statement: The movement elements of all pure frequency figures obey Equation 5, with
+    correlations 0.83 +/- 0.04, 0.86 +/- 0.04, 0.89 +/- 0.05 and 0.86 +/- 0.05 for nu = 3, 4/3,
+    4/5 and 0.
+  source: Results, Drawing Complex Two-Dimensional Shapes, paragraph 2; Figure 2
+  quote: The correlation between the experimental data and the values derived from Equation 5
+    was 0.83 ± 0.04, 0.86 ± 0.04, 0.89 ± 0.05, and 0.86 ± 0.05, for ν = 3, ν = 4/3, ν = 4/5, and
+    ν = 0, respectively.
+  expected:
+  - quantity: mean shape correlation, nu = 3
+    value: 0.83
+    tolerance: 0.04
+  - quantity: mean shape correlation, nu = 4/3
+    value: 0.86
+    tolerance: 0.04
+  - quantity: mean shape correlation, nu = 4/5
+    value: 0.89
+    tolerance: 0.05
+  - quantity: mean shape correlation, nu = 0
+    value: 0.86
+    tolerance: 0.05
+  criterion: The element pipeline (opening comment) on the x and y axes, per subject and figure
+    (nu), the four widths pooled; mean over ten subjects. Tolerances are the paper's SDs.
+    Readings O1, O4 and O6 are run.
+- id: purefreq-scaling
+  statement: For the pure frequency figures the scaling exponent is 0.54 +/- 0.12, 0.69 +/- 0.10,
+    0.63 +/- 0.09 and 0.60 +/- 0.11 (nu = 3, 4/3, 4/5, 0), with regression correlations 0.79,
+    0.91, 0.87 and 0.83, and K 0.17, 0.01, 0.01 and 0.04.
+  source: Results, Drawing Complex Two-Dimensional Shapes, paragraph 3; Figure 2; Table 1
+  quote: we derived the slope of the regression lines (i.e. the scaling exponent α) for the group
+    data and found it to be 0.54 ± 0.12, 0.69 ± 0.10, 0.63 ± 0.09, and 0.60 ± 0.11, for ν = 3, ν
+    = 4/3, ν = 4/5, and ν = 0, respectively. The associated Pearson correlation coefficients were
+    0.79 ± 0.08, 0.91 ± 0.02, 0.87 ± 0.06, and 0.83 ± 0.08. The constant K was found to be equal
+    to 0.17 ± 0.30, 0.01 ± 0.01, 0.01 ± 0.01, and 0.04 ± 0.03.
+  expected:
+  - quantity: mean scaling exponent, nu = 3
+    value: 0.54
+    tolerance: 0.12
+  - quantity: mean scaling exponent, nu = 4/3
+    value: 0.69
+    tolerance: 0.1
+  - quantity: mean scaling exponent, nu = 4/5
+    value: 0.63
+    tolerance: 0.09
+  - quantity: mean scaling exponent, nu = 0
+    value: 0.6
+    tolerance: 0.11
+  - quantity: mean regression correlation, nu = 3
+    value: 0.79
+    tolerance: 0.08
+  - quantity: mean regression correlation, nu = 4/3
+    value: 0.91
+    tolerance: 0.02
+  - quantity: mean regression correlation, nu = 4/5
+    value: 0.87
+    tolerance: 0.06
+  - quantity: mean regression correlation, nu = 0
+    value: 0.83
+    tolerance: 0.08
+  - quantity: mean K, nu = 3
+    value: 0.17
+    tolerance: 0.3
+  - quantity: mean K, nu = 4/3
+    value: 0.01
+    tolerance: 0.01
+  - quantity: mean K, nu = 4/5
+    value: 0.01
+    tolerance: 0.01
+  - quantity: mean K, nu = 0
+    value: 0.04
+    tolerance: 0.03
+  criterion: The element pipeline (opening comment), x and y axes, one regression per subject and
+    figure with the four widths pooled; mean over ten subjects. Tolerances are the paper's SDs.
+    Readings O1, O4 are run; K under each unit of O7.
+- id: handwriting-shape
+  statement: In handwriting the movement elements match Equation 5, with correlations 0.88 +/-
+    0.04, 0.84 +/- 0.03, 0.86 +/- 0.04 and 0.81 +/- 0.06 for Boston cursive, Boston capitals,
+    Harvard cursive and Harvard capitals.
+  source: Results, Handwriting, paragraph 2; Figure 3
+  quote: Analyses of the group data showed that the shape of the movement elements matched
+    closely the values predicted by Equation 5 . The correlation between observed and expected
+    values was 0.88 ± 0.04, 0.84 ± 0.03, 0.86 ± 0.04, and 0.81 ± 0.06, when subjects wrote the
+    words “Boston” and “Harvard” in cursive and capital letters, respectively.
+  expected:
+  - quantity: mean shape correlation, Boston cursive
+    value: 0.88
+    tolerance: 0.04
+  - quantity: mean shape correlation, Boston capitals
+    value: 0.84
+    tolerance: 0.03
+  - quantity: mean shape correlation, Harvard cursive
+    value: 0.86
+    tolerance: 0.04
+  - quantity: mean shape correlation, Harvard capitals
+    value: 0.81
+    tolerance: 0.06
+  criterion: The element pipeline (opening comment), x and y axes, per subject and word and
+    style, the 3 repetitions pooled; mean over ten subjects. Tolerances are the paper's SDs. The
+    order of the four values is read as Boston cursive, Boston capitals, Harvard cursive, Harvard
+    capitals, the order of Table 1 and Table S5 (the K values of the Results match Table 1 in
+    that order). Readings O1, O4 and O6 are run.
+- id: handwriting-scaling
+  statement: In handwriting the scaling exponent is 0.60 +/- 0.04, 0.65 +/- 0.08, 0.58 +/- 0.09
+    and 0.62 +/- 0.12 (Boston cursive, Boston capitals, Harvard cursive, Harvard capitals), with
+    regression correlations 0.76, 0.68, 0.69 and 0.64, and K of order 1E-3.
+  source: Results, Handwriting, paragraph 2; Figure 3; Table 1
+  quote: The slope of the regression lines derived from the log-log plots of the mean of the
+    absolute value of the velocity of the movement elements vs. the corresponding displacement
+    (i.e. the scaling exponent α) was 0.60 ± 0.04, 0.65 ± 0.08, 0.58 ± 0.09, and 0.62 ± 0.12,
+    respectively. The associated correlation coefficients were 0.76 ± 0.08, 0.68 ± 0.11, 0.69 ±
+    0.11, and 0.64 ± 0.16.
+  expected:
+  - quantity: mean scaling exponent, Boston cursive
+    value: 0.6
+    tolerance: 0.04
+  - quantity: mean scaling exponent, Boston capitals
+    value: 0.65
+    tolerance: 0.08
+  - quantity: mean scaling exponent, Harvard cursive
+    value: 0.58
+    tolerance: 0.09
+  - quantity: mean scaling exponent, Harvard capitals
+    value: 0.62
+    tolerance: 0.12
+  - quantity: mean regression correlation, Boston cursive
+    value: 0.76
+    tolerance: 0.08
+  - quantity: mean regression correlation, Boston capitals
+    value: 0.68
+    tolerance: 0.11
+  - quantity: mean regression correlation, Harvard cursive
+    value: 0.69
+    tolerance: 0.11
+  - quantity: mean regression correlation, Harvard capitals
+    value: 0.64
+    tolerance: 0.16
+  - quantity: mean K, Boston cursive
+    value: 0.00154
+    tolerance: 0.00242
+  - quantity: mean K, Boston capitals
+    value: 0.00192
+    tolerance: 0.00269
+  - quantity: mean K, Harvard cursive
+    value: 0.00295
+    tolerance: 0.00587
+  - quantity: mean K, Harvard capitals
+    value: 0.00742
+    tolerance: 0.01
+  criterion: As handwriting-shape for the elements and the order of tasks; one regression per
+    subject and word and style. Tolerances are the paper's SDs. The Harvard capitals K is 7.42E-3
+    (Table 1, Table S5); the Results print "7.42 ± 0.01". K under each unit of O7.
+- id: threed-shape
+  statement: In the three-dimensional tasks the movement elements match Equation 5, with
+    correlation 0.79 +/- 0.05 for reaching and transporting a can of soda and 0.84 +/- 0.03 for
+    random movements.
+  source: Results, Three-Dimensional Movements, paragraph 3; Figure 4
+  quote: The correlation between observed and predicted values was 0.79 ± 0.05 for the task
+    consisting of reaching and transporting a can of soda and 0.84 ± 0.03 for the random
+    movements.
+  expected:
+  - quantity: mean shape correlation, can of soda
+    value: 0.79
+    tolerance: 0.05
+  - quantity: mean shape correlation, random movements
+    value: 0.84
+    tolerance: 0.03
+  criterion: The element pipeline (opening comment), x, y and z axes, 3 mm and 100 ms thresholds,
+    per subject and task with the 3 repetitions pooled; mean over ten subjects. Tolerances are the
+    paper's SDs. Readings O1, O3 (random movements, pen tip or hand), O4 and O6 are run.
+- id: threed-scaling
+  statement: In the three-dimensional tasks the scaling exponent is 0.64 +/- 0.03 (can of soda)
+    and 0.64 +/- 0.05 (random movements), with regression correlations 0.94 and 0.72 and K
+    3.10E-3 and 6.45E-4.
+  source: Results, Three-Dimensional Movements, paragraph 3; Figure 4C; Table 1
+  quote: The slope of the regression lines derived from the log-log plots of the mean of the
+    absolute value of the velocity of the movement elements vs. the corresponding displacement
+    (i.e. the scaling exponent α) was 0.64 ± 0.03 and 0.64 ± 0.05, respectively. The associated
+    correlation coefficients were 0.94 ± 0.02 and 0.72 ± 0.05. The values of the constant K were
+    3.10E-3 ± 2.32E-3 and 6.45E-4 ± 1.10E-3.
+  expected:
+  - quantity: mean scaling exponent, can of soda
+    value: 0.64
+    tolerance: 0.03
+  - quantity: mean scaling exponent, random movements
+    value: 0.64
+    tolerance: 0.05
+  - quantity: mean regression correlation, can of soda
+    value: 0.94
+    tolerance: 0.02
+  - quantity: mean regression correlation, random movements
+    value: 0.72
+    tolerance: 0.05
+  - quantity: mean K, can of soda
+    value: 0.0031
+    tolerance: 0.00232
+  - quantity: mean K, random movements
+    value: 0.000645
+    tolerance: 0.0011
+  criterion: As threed-shape, one regression per subject and task. Tolerances are the paper's
+    SDs. K under each unit of O7.
+- id: oned-with-targets
+  statement: One-dimensional movements to targets along a ruler consist of elements matching
+    Equation 5 (correlation 0.89 +/- 0.03) that scale with displacement, with exponent 0.55 +/-
+    0.03, regression correlation 0.86 +/- 0.07 and K 7.03E-3 +/- 7.24E-3.
+  source: Results, One-Dimensional Movements with and without Targets, paragraph 2; Figure 5;
+    Table 1
+  quote: the movement elements matched well the velocity values predicted by Equation 5 for the
+    movements with targets (correlation = 0.89 ± 0.03) ... (i.e. the scaling exponent α) was
+    0.55 ± 0.03 with correlation equal to 0.86 ± 0.07 ... The value of K for the data derived
+    from the movements with targets was 7.03E-3 ± 7.24E-3.
+  expected:
+  - quantity: mean shape correlation
+    value: 0.89
+    tolerance: 0.03
+  - quantity: mean scaling exponent
+    value: 0.55
+    tolerance: 0.03
+  - quantity: mean regression correlation
+    value: 0.86
+    tolerance: 0.07
+  - quantity: mean K
+    value: 0.00703
+    tolerance: 0.00724
+  criterion: The element pipeline (opening comment) on the x axis only, 2 cm and 200 ms
+    thresholds, per subject with the 2 sequences pooled; mean over ten subjects. Tolerances are
+    the paper's SDs. Readings O1, O4 and O6 are run; K under each unit of O7.
+- id: oned-without-targets
+  statement: One-dimensional movements without targets do not consist of elements matching
+    Equation 5 (correlation 0.13 +/- 0.13) and show no association between element mean velocity
+    and displacement (correlation 0.08 +/- 0.08).
+  source: Results, One-Dimensional Movements with and without Targets, paragraph 2; Figure 5
+  quote: but not for the movements without targets (correlation = 0.13 ± 0.13) ... In contrast,
+    the data for the movements without targets showed no apparent correlation between the mean of
+    the absolute value of the velocity of the movement elements and the corresponding
+    displacement (correlation = 0.08 ± 0.08).
+  expected:
+  - quantity: mean shape correlation
+    value: 0.13
+    tolerance: 0.13
+  - quantity: mean correlation of log mean velocity with log displacement
+    value: 0.08
+    tolerance: 0.08
+  criterion: As oned-with-targets, on the trials without targets. The paper reports no test of
+    absence, so the claim is judged on the two expected values with the paper's SDs as
+    tolerances. The second value is computed on log mean velocity and log displacement, as for
+    the regression correlations of every other task; the paper does not say the scale for this
+    task, so the correlation on linear values is a second reading. Its contrast with the tasks
+    with targets is tested in fig6a-tables1-conover.
+- id: fig6a-friedman
+  statement: The shape correlations differ across tasks (Friedman test, chi-squared = 71.67, p of
+    about 3.9E-10).
+  source: Results, Summary, paragraph 2; Figure 6A; Table S1 legend
+  quote: A Friedman ANOVA test showed a significant difference (Friedman χ 2 (13) = 71.67, p ≅ 3.9
+    E-10) among the correlation coefficient values across tasks.
+  statistics:
+  - test: Friedman test
+    statistic: chi-squared(13) = 71.67
+    p: 3.95e-10
+    n: 10 subjects, correlations of each task
+  expected:
+    quantity: Friedman chi-squared
+    value: 71.67
+    tolerance: 7.17
+  criterion: Per-subject shape correlations (ellipse-group, purefreq-shape, handwriting-shape,
+    threed-shape, oned-with-targets, oned-without-targets) in a Friedman test with subjects as
+    blocks and the 13 tasks of Table S1 as groups (Methods, Statistical Analyses). Reproduced when
+    p < 0.05 (the a priori level, Methods) and chi-squared is within 10% of 71.67. The paper
+    reports 13 degrees of freedom but Table S1 lists 13 tasks (12 degrees of freedom), and the
+    printed p is the tail of 71.67 at 13 degrees of freedom, so the paper's test had a 14th group
+    that the paper does not name. The test is run on the 13 tasks of Table S1 and the difference
+    recorded; the expected p is not judged, as it rests on that unnamed group.
+  depends_on:
+  - ellipse-group
+  - purefreq-shape
+  - handwriting-shape
+  - threed-shape
+  - oned-with-targets
+  - oned-without-targets
+- id: fig6a-tables1-conover
+  statement: In Conover post-hoc tests the shape correlations for one-dimensional movements
+    without targets differ from those of every other task, while the few other differences among
+    tasks are small.
+  source: Results, Summary, paragraph 2; Table S1
+  quote: Pairwise comparisons performed using the Conover post-hoc test for dependent samples
+    showed consistent differences between the correlation coefficient values for the
+    one-dimensional movements without targets vs. all other tasks. A few other differences were
+    identified among the correlation coefficient values for the other tasks. However, the
+    magnitude of such differences was small.
+  statistics:
+  - about: 1D without targets against ellipse
+    test: Conover post-hoc test for dependent samples
+    p: 0.0018
+  - about: 1D without targets against pure frequency nu = 3
+    test: Conover post-hoc test for dependent samples
+    p: 0.0033
+  - about: 1D without targets against pure frequency nu = 4/3
+    test: Conover post-hoc test for dependent samples
+    p: 5.0e-10
+  - about: 1D without targets against pure frequency nu = 4/5
+    test: Conover post-hoc test for dependent samples
+    p: 1.8e-06
+  - about: 1D without targets against pure frequency nu = 0
+    test: Conover post-hoc test for dependent samples
+    p: 0.00039
+  - about: 1D without targets against Boston cursive
+    test: Conover post-hoc test for dependent samples
+    p: 0.00061
+  - about: 1D without targets against Boston capitals
+    test: Conover post-hoc test for dependent samples
+    p: 3.3e-07
+  - about: 1D without targets against Harvard cursive
+    test: Conover post-hoc test for dependent samples
+    p: 0.00076
+  - about: 1D without targets against Harvard capitals
+    test: Conover post-hoc test for dependent samples
+    p: 2.1e-05
+  - about: 1D without targets against can of soda
+    test: Conover post-hoc test for dependent samples
+    p: 1.4e-06
+  - about: 1D without targets against random movements
+    test: Conover post-hoc test for dependent samples
+    p: 2.4e-06
+  - about: 1D without targets against 1D with targets
+    test: Conover post-hoc test for dependent samples
+    p: 0.02
+  criterion: Conover all-pairs post-hoc test after the Friedman test of fig6a-friedman (Methods,
+    Statistical Analyses). Table S1 highlights p = 0.04 and not p = 0.05, so significance is p <
+    0.05 with no correction for multiple comparisons (Table S1, read from the supplement PDF).
+    Reproduced when 1D without targets differs at p < 0.05 from all 12 other tasks; partially
+    reproduced for 9 to 11. For "small" the other differences, the mean shape correlation of
+    every other task lies within the range 0.77 to 0.89 widened by 10% of each bound (0.69 to
+    0.98), as Results, Summary, paragraph 2 states.
+  depends_on:
+  - fig6a-friedman
+- id: fig6bc-scaling-range
+  statement: Across all tasks made of elements obeying Equation 5, the mean scaling exponent
+    ranges from 0.54 to 0.69, close to the predicted 2/3, and the mean regression correlation
+    from 0.64 to 0.94.
+  source: Results, Summary, paragraph 3; Figure 6B and 6C
+  quote: The average scaling exponent value ranged from 0.54 to 0.69 across tasks. These results
+    show a good approximation of the 2/3 value predicted for the scaling exponent α by Equation 6
+    . The average Pearson correlation for the regression lines ranged from 0.64 to 0.94 across
+    tasks
+  expected:
+  - quantity: lowest task mean scaling exponent
+    value: 0.54
+    tolerance: 0.054
+  - quantity: highest task mean scaling exponent
+    value: 0.69
+    tolerance: 0.069
+  - quantity: lowest task mean regression correlation
+    value: 0.64
+    tolerance: 0.064
+  - quantity: highest task mean regression correlation
+    value: 0.94
+    tolerance: 0.094
+  criterion: The 12 task means of the scaling exponent and the regression correlation from the
+    scaling claims (all tasks but 1D without targets, Table S4 legend). Reproduced when every task
+    mean exponent lies in 0.486 to 0.759 and every task mean correlation in 0.576 to 1, the
+    reported ranges widened by 10% of each bound.
+  depends_on:
+  - ellipse-group
+  - purefreq-scaling
+  - handwriting-scaling
+  - threed-scaling
+  - oned-with-targets
+- id: tables4-exponent-ttests
+  statement: One-sample t-tests of the scaling exponent against 2/3 give 95% confidence intervals
+    that include 2/3 for most tasks; where they do not, the exponent is close to 2/3.
+  source: Results, Summary, paragraph 3; Table S4
+  quote: One-sample t-tests of the slope of the regression lines (i.e. the scaling exponent α)
+    showed that the 95% confidence interval included the 2/3 value predicted by Equation 6 for
+    most of the tasks. When the 95% confidence interval did not include the 2/3 value predicted
+    by Equation 6 , the value of the slope of the regression line was very close to 2/3.
+  statistics:
+  - about: ellipse
+    test: two-tailed one-sample t-test
+    statistic: t(9) = -2.26
+    p: 0.05
+    ci: {level: 0.95, low: 0.49, high: 0.66}
+  - about: pure frequency nu = 3
+    test: two-tailed one-sample t-test
+    statistic: t(9) = -2.61
+    p: 0.03
+    ci: {level: 0.95, low: 0.49, high: 0.65}
+  - about: pure frequency nu = 4/3
+    test: two-tailed one-sample t-test
+    statistic: t(9) = 1.24
+    p: 0.25
+    ci: {level: 0.95, low: 0.63, high: 0.77}
+  - about: pure frequency nu = 4/5
+    test: two-tailed one-sample t-test
+    statistic: t(9) = -0.89
+    p: 0.39
+    ci: {level: 0.95, low: 0.57, high: 0.7}
+  - about: pure frequency nu = 0
+    test: two-tailed one-sample t-test
+    statistic: t(9) = -1.70
+    p: 0.12
+    ci: {level: 0.95, low: 0.52, high: 0.68}
+  - about: Boston cursive
+    test: two-tailed one-sample t-test
+    statistic: t(9) = -5.24
+    p: 0.00054
+    ci: {level: 0.95, low: 0.57, high: 0.62}
+  - about: Boston capitals
+    test: two-tailed one-sample t-test
+    statistic: t(9) = -0.24
+    p: 0.82
+    ci: {level: 0.95, low: 0.6, high: 0.71}
+  - about: Harvard cursive
+    test: two-tailed one-sample t-test
+    statistic: t(9) = -2.71
+    p: 0.02
+    ci: {level: 0.95, low: 0.52, high: 0.65}
+  - about: Harvard capitals
+    test: two-tailed one-sample t-test
+    statistic: t(9) = -1.03
+    p: 0.33
+    ci: {level: 0.95, low: 0.54, high: 0.71}
+  - about: can of soda
+    test: two-tailed one-sample t-test
+    statistic: t(9) = -2.06
+    p: 0.07
+    ci: {level: 0.95, low: 0.62, high: 0.66}
+  - about: random movements
+    test: two-tailed one-sample t-test
+    statistic: t(9) = -1.72
+    p: 0.12
+    ci: {level: 0.95, low: 0.59, high: 0.67}
+  - about: 1D with targets
+    test: two-tailed one-sample t-test
+    statistic: t(9) = -10.58
+    p: 2.2e-06
+    ci: {level: 0.95, low: 0.52, high: 0.57}
+  criterion: For each of the 12 tasks, a two-tailed one-sample t-test of the ten per-subject
+    scaling exponents (from the scaling claims) against the predicted value, with its 95%
+    confidence interval, no correction (Methods, Statistical Analyses). The reference value is
+    open (O8); both 2/3 and 0.66 are run. Under Table S4 as printed the interval includes 2/3 for
+    6 of 12 tasks and 0.66 for 8 of 12 (ellipse at its upper bound), so "most" is read as at least
+    6 of 12. Reproduced when the interval includes the reference value for at least 6 of the 12
+    tasks and, for every task where it does not, the interval's nearer bound is within 0.15 of
+    2/3 (the widest gap in Table S4, 0.10 for 1D with targets, plus 50%; the reader's threshold
+    for "very close", as the paper gives none). Partially reproduced for 4 or 5 tasks.
+  depends_on:
+  - ellipse-group
+  - purefreq-scaling
+  - handwriting-scaling
+  - threed-scaling
+  - oned-with-targets
+- id: table1-k-varies-across-subjects
+  statement: The constant K ranges from 6.45E-4 to 0.43 across tasks and varies greatly across
+    subjects, suggesting that subjects weigh the cost of time and smoothness differently.
+  source: Results, Summary, paragraph 4; Table 1; Table S5
+  quote: The values ranged from 6.45E-4 to 0.43 across tasks. It is worth noticing that the
+    variability across subjects was very large, thus suggesting that subjects weigh differently
+    the cost of time and the smoothness of movement (Equation 3 ).
+  expected:
+  - quantity: lowest task mean K (random movements)
+    value: 0.000645
+    tolerance: 6.45e-05
+  - quantity: highest task mean K (ellipse)
+    value: 0.43
+    tolerance: 0.043
+  criterion: Per-subject mean K for each of the 12 tasks (the K values of the group claims, the
+    per-subject values of Table S5). The range is judged under each unit reading of O7, widened by
+    10% of each bound, with the lowest at random movements and the highest at ellipses. For the
+    variability, the coefficient of variation (SD over mean, across the ten subjects) of each
+    task's K, which does not depend on units; in Table 1 the smallest is 0.75 (can of soda).
+    Reproduced when the coefficient of variation is at least 0.68 (0.75 less 10%) for at least 10
+    of the 12 tasks; partially for 6 to 9. The threshold is the reader's, from Table 1, as the
+    paper gives no measure of "very large".
+  depends_on:
+  - ellipse-group
+  - purefreq-scaling
+  - handwriting-scaling
+  - threed-scaling
+  - oned-with-targets
+- id: tables2-x-y-profiles
+  statement: For two-dimensional tasks the velocity profiles of x and y elements differ
+    significantly only for ellipses (median difference 11%) and pure frequency nu = 4/3 (4%), by
+    Wilcoxon tests with Bonferroni adjustment, and the differences are modest.
+  source: Supplementary Information, Movement Elements Are Defined According to the Anatomical
+    Planes, paragraph 5; Table S2
+  quote: Table S2, which summarizes the results of the Wilcoxon tests performed to compare the
+    velocity profiles of the x and y components of movement ... In the few cases in which a
+    statistically significant difference was identified, the magnitude of such difference was
+    very modest.
+  statistics:
+  - about: ellipse
+    test: Wilcoxon signed-rank test for dependent samples
+    statistic: W = 10, Z = -3.53
+    p: 0.00039
+    corrected: Bonferroni
+  - about: pure frequency nu = 3
+    test: Wilcoxon signed-rank test for dependent samples
+    statistic: W = 44, Z = -2.26
+    p: 0.023
+    corrected: Bonferroni
+  - about: pure frequency nu = 4/3
+    test: Wilcoxon signed-rank test for dependent samples
+    statistic: W = 4, Z = -3.75
+    p: 0.00016
+    corrected: Bonferroni
+  - about: pure frequency nu = 4/5
+    test: Wilcoxon signed-rank test for dependent samples
+    statistic: W = 46, Z = -2.15
+    p: 0.03
+    corrected: Bonferroni
+  - about: pure frequency nu = 0
+    test: Wilcoxon signed-rank test for dependent samples
+    statistic: W = 76, Z = -1.06
+    p: 0.28
+    corrected: Bonferroni
+  - about: Boston cursive (p printed in the row; it matches the Z of Boston capitals)
+    test: Wilcoxon signed-rank test for dependent samples
+    statistic: W = 111, Z = 0.21
+    p: 0.067
+    corrected: Bonferroni
+  - about: Boston capitals (p printed in the row; it matches the Z of Boston cursive)
+    test: Wilcoxon signed-rank test for dependent samples
+    statistic: W = 56, Z = -1.81
+    p: 0.82
+    corrected: Bonferroni
+  - about: Harvard cursive (p printed in the row; it matches the Z of Harvard capitals)
+    test: Wilcoxon signed-rank test for dependent samples
+    statistic: W = 135, Z = 1.10
+    p: 0.6
+    corrected: Bonferroni
+  - about: Harvard capitals (p printed in the row; it matches the Z of Harvard cursive)
+    test: Wilcoxon signed-rank test for dependent samples
+    statistic: W = 119, Z = 0.50
+    p: 0.26
+    corrected: Bonferroni
+  expected:
+  - quantity: median percentage difference between x and y profiles, ellipse
+    value: 11
+    tolerance: 1.1
+    unit: percent
+  - quantity: median percentage difference between x and y profiles, pure frequency nu = 4/3
+    value: 4
+    tolerance: 0.4
+    unit: percent
+  criterion: For each of the 9 two-dimensional tasks, x-axis and y-axis element velocity profiles
+    compared by a Wilcoxon signed-rank test with Bonferroni adjustment over the 9 tests (level
+    0.05/9), as in Table S2. The paired units are open (O9); readings (a) and (b) are run. The
+    "percentage difference between the velocity profiles" is not defined (Table S2 legend);
+    readings, the median over paired points of (x - y) / y and of |x - y| / ((x + y) / 2), times
+    100.
+    Reproduced when the adjusted test is significant for ellipse and nu = 4/3 and for no other
+    task, and the median percentage differences match the expected values; partially reproduced
+    when the set of significant tasks differs by one. If neither reading gives about 20 pairs per
+    test (Table S2's W and Z imply 20), the claim may be blocked as methods_underspecified.
+  depends_on:
+  - ellipse-group
+  - purefreq-shape
+  - handwriting-shape
+- id: tables3-xyz-profiles
+  statement: For the three-dimensional tasks the velocity profiles of x, y and z elements do not
+    differ (Friedman chi-squared 3.9, p = 0.14 for the can of soda; 2.8, p = 0.25 for random
+    movements).
+  source: Supplementary Information, Movement Elements Are Defined According to the Anatomical
+    Planes, paragraph 5; Table S3; Figure S5C and S5D
+  quote: Table S3 shows the results of the analysis of three-dimensional movements obtained by
+    performing Friedman ANOVA tests performed to compare the velocity profiles of the movement
+    elements identified by analyzing separately the x-, y-, and z-components of movement.
+  statistics:
+  - about: can of soda
+    test: Friedman test
+    statistic: chi-squared = 3.9
+    p: 0.14
+  - about: random movements
+    test: Friedman test
+    statistic: chi-squared = 2.8
+    p: 0.25
+  criterion: A claim of absence, judged on the paper's test. For each of the two
+    three-dimensional tasks, a Friedman test comparing the x, y and z element velocity profiles
+    (Table S3), with the paired units of O9 (readings a and b run, the time points as blocks).
+    Reproduced when p >= 0.05 for both tasks; not reproduced when either is p < 0.05. The size of
+    the largest axis difference is reported either way.
+  depends_on:
+  - threed-shape
+- id: figs1-noise-robustness
+  statement: In simulations of movement elements built from Equation 5, additive noise up to 1 mm
+    does not change the estimated scaling slope, the number of elements found or the peaks per
+    element.
+  source: Supplementary Information, Robustness to Additive Noise, paragraph 2; Figures S1 to S3
+  quote: Noise levels up to 1 mm in amplitude did not significantly affect the estimation of the
+    relationship between the mean of the absolute value of the velocity of the movement elements
+    and the corresponding displacement
+  data: elsewhere
+  where: No recorded data; simulated series as the Supplementary Information describes (page 2).
+    The simulation code is not public ("available upon request to the corresponding author").
+  criterion: Not tested on the dataset. A test would simulate, as the supplement describes, 100
+    series of 30 non-overlapping elements obeying Equation S1 at 120 Hz, with D uniform between 5
+    mm and 2 m, 1 m or 0.2 m and the normalized exponent of 1, add uniform noise from 1E-4 to 0.5
+    m, and run the element pipeline. Reproduced when, for noise up to 1 mm, the mean slope stays
+    within 10% of its noise-free value, the number of elements found within 10% of 30 and the
+    mean number of peaks per element within 10% of 1.
+checks:
+- date: 2026-12-08
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - Header, element pipeline. The pooling of x and y and of sizes was cited to the Figure 1D legend, which says neither; now cited to Results, Drawing Ellipses, paragraph 3 ("Estimates for both the x and y components were used in this plot") and Figure 1D.
+  - Header O7. Added that Figures 4C and 5 plot displacement in m and velocity in m/s, so D in m is the reading the figures support; the three unit readings are kept.
+  - Header O11, fig1b-one-third-power-law. The criterion said speed is the x and y magnitude, citing paragraph 2, which says only "the magnitude of the velocity vector"; the axes are now named open, with x and y and x, y and z as readings. The 4 of 5 ellipses threshold is now marked as the reader's.
+  - ellipse-group. Same citation fix as the header for pooling the five sizes.
+  - Header inconsistencies, fig6a-friedman. Added that the printed p (3.95E-10) is the chi-squared tail of 71.67 at 13 degrees of freedom (1.6E-10 at 12), so the paper's test had a 14th group it does not name; the criterion judges chi-squared and p < 0.05 only.
+  - oned-without-targets. The correlation 0.08 was taken as log-log without saying the paper leaves the scale open for this task; linear values are named as a second reading.
+  - tables2-x-y-profiles. Source cited paragraphs 4 and 5; paragraph 4 is on Table S1, the quote and Table S2 are in paragraph 5. The undefined "percentage difference" is now named open, with two readings.
+  - Checked without change. All quotes, Table S1 p-values (column read from the PDF, which highlights p = 0.04 and not 0.05), Table S4 t, p and intervals, Table S2 rows and their swapped p-values (Z = 0.21 gives p of about 0.83, Z = -1.81 about 0.07), Table S5 column means (ellipse 0.433, Harvard capitals 7.42E-3) and the smallest K coefficient of variation (can of soda, 0.75), Equation 4 inverted to K = t_f^6 / (60 D)^2, and section and paragraph numbers.
+  - Open. Figure S4 (one subject; the speed magnitude shows multiple peaks while the x and y components show Equation 5 elements) has no claim. It illustrates the paper's premise with no measure or group result, so it was not added.
+  - Open. The order of the four handwriting values (Boston cursive, Boston capitals, Harvard cursive, Harvard capitals) rests on the K values matching Table 1 in that order; Figure 6 pools Boston and Harvard and cannot confirm it.
+  - Open. The thresholds for "most" (6 of 12), "very close" (0.15), "very large" (coefficient of variation 0.68) and the noise simulation's 10% bands are the reader's, as each criterion says; the paper gives none.

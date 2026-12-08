@@ -1,0 +1,785 @@
+schema_version: 3
+id: giancardo-2016-01
+datasets:
+  - archive: physionet
+    id: nqmitcsxpd
+    version: 1.0.0
+    doi: 10.13026/c2859q
+    relation: primary
+paper: doi:10.1038/srep34468
+date: '2026-11-30'
+entry: giancardo-2016
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/46484949149
+outcomes:
+  - claim: fig2a-nqi-pd-vs-controls
+    outcome: blocked
+    notebook: reproduce_giancardo_2016.ipynb
+    blocked_by: data_missing
+    output: claim:fig2a-nqi-pd-vs-controls
+    notes: The dataset's two ground-truth tables hold pID, gt, updrs108, afTap, sTap, nqScore, typingSpeed
+      and the file names; there is no sex, age, years of education or disease duration in them, in readme.ipynb
+      or in any other file of version 1.0.0, and the paper gives these only as group summaries in Table
+      3. The supplement with the fitted models (Fig. S.3) is not in the text read. As a variant that is
+      not the claim's test, a logistic regression of group on nQi and typing speed gives nQi p = 3.6e-04
+      under the first listed combination of readings and 6.5e-04 for the deposited nqScore, and the PD
+      median nQi is above the control median in all 288 combinations.
+  - claim: table1-nqi-means
+    outcome: partially_reproduced
+    notebook: reproduce_giancardo_2016.ipynb
+    output: claim:table1-nqi-means
+    measured:
+      - 0.1213
+      - 0.08198
+    notes: Over all 288 combinations of readings O1 to O6 the Mann-Whitney test gives p < 0.001 (1.1e-05
+      under the first listed combination) with PD higher, but no combination puts both means in tolerance.
+      The PD mean is within 0.013 of 0.130 in 72 combinations, all with the target divided by 108 (0.121
+      to 0.125); the control mean is 0.076 to 0.082 with that target and 0.067 to 0.072 when divided by
+      132, never within 0.006 of 0.060; min-max and z-scored targets put both on other scales. Under the
+      first listed combination PD 0.121 (SD 0.049) and controls 0.082 (SD 0.029); over the five seeds
+      PD 0.1207 to 0.1214 and controls 0.0814 to 0.0820. The deposited nqScore gives PD 0.130 (SD 0.085)
+      and controls 0.060 (SD 0.057), Mann-Whitney p = 1.1e-06, as Table 1, so the difference comes from
+      the recomputation; the recomputed nQi has a Spearman correlation of 0.68 to 0.85 with the deposited
+      one.
+    deviations: &id001
+      - The nQi scores are computed once and shared by every nQi claim, with the generator of fig3-nqi-auc
+        (seed crc32 of giancardo-2016/fig3-nqi-auc for the Early-PD fold, that plus 1 for the De-novo
+        fold) and four further seeds; the claims do not each draw their own bags.
+      - The 200 linear epsilon-SVRs are fitted with scikit-learn's SVR, which wraps LibSVM, with C = 0.094
+        and epsilon = 0.052 as in the Methods (Ensemble regression); the LibSVM version the paper used
+        is not given.
+      - 'Keystroke rows are cleaned as the loader deposited with the dataset does (nqDataLoader.py, sanityCheck:
+        press or release <= 0, hold time < 0 or >= 5 s, and presses earlier than a preceding press are
+        dropped); the paper does not describe cleaning. Kept keys follow the Methods (Signal Representation,
+        "alphanumeric characters, symbols and space bar"), with ntilde, ccedilla and the dead accent keys
+        counted as characters; the loader''s own key filter changes the AUC from 0.777 to 0.776 under
+        the first listed combination.'
+      - Windows start at the first kept press and a last, shorter window is kept when it has 30 presses
+        (a standard choice, claims file O6); the bootstrap sample has the size of the training set (O7).
+      - v_de is computed between consecutive kept keys, so a pair separated by a dropped key such as
+        Shift counts as consecutive; the paper does not say how dropped keys bear on v_de. The loader's
+        key filter, which keeps more keys, changes the AUC by less than 0.001 (variant cell after the
+        table of combinations).
+  - claim: table1-nqi-covariates-not-significant
+    outcome: blocked
+    notebook: reproduce_giancardo_2016.ipynb
+    blocked_by: data_missing
+    output: claim:fig2a-nqi-pd-vs-controls
+    notes: The dataset's two ground-truth tables hold pID, gt, updrs108, afTap, sTap, nqScore, typingSpeed
+      and the file names; there is no sex, age, years of education or disease duration in them, in readme.ipynb
+      or in any other file of version 1.0.0, and the paper gives these only as group summaries in Table
+      3. The supplement with the fitted models (Fig. S.3) is not in the text read. The claim also depends
+      on fig2a-nqi-pd-vs-controls, which is blocked for the same reason. Of the four covariates only typing
+      speed is in the dataset; in the logistic regression of group on nQi and typing speed (all PD against
+      all controls) it is not significant, coefficient 0.0034 per key/min, Wald p = 0.50, under the first
+      listed combination, and -0.0001, p = 0.99, with the deposited nqScore.
+  - claim: fig2b-denovo-vs-controls
+    outcome: blocked
+    notebook: reproduce_giancardo_2016.ipynb
+    blocked_by: data_missing
+    output: claim:fig2a-nqi-pd-vs-controls
+    notes: 'The dataset''s two ground-truth tables hold pID, gt, updrs108, afTap, sTap, nqScore, typingSpeed
+      and the file names; there is no sex, age, years of education or disease duration in them, in readme.ipynb
+      or in any other file of version 1.0.0, and the paper gives these only as group summaries in Table
+      3. The supplement with the fitted models (Fig. S.3) is not in the text read. Variant with typing
+      speed as the only covariate (not the claim''s test), first listed combination: de-novo PD against
+      all 43 controls p = 3.0e-03, against the 30 De-novo controls p = 7.7e-03; deposited nqScore 1.6e-02
+      and 2.6e-02.'
+  - claim: fig2b-early-pd-vs-controls
+    outcome: blocked
+    notebook: reproduce_giancardo_2016.ipynb
+    blocked_by: data_missing
+    output: claim:fig2a-nqi-pd-vs-controls
+    notes: 'The dataset''s two ground-truth tables hold pID, gt, updrs108, afTap, sTap, nqScore, typingSpeed
+      and the file names; there is no sex, age, years of education or disease duration in them, in readme.ipynb
+      or in any other file of version 1.0.0, and the paper gives these only as group summaries in Table
+      3. The supplement with the fitted models (Fig. S.3) is not in the text read. Variant with typing
+      speed as the only covariate (not the claim''s test), first listed combination: early PD against
+      all 43 controls p = 1.7e-03, against the 13 Early-PD controls p = 1.6e-02; deposited nqScore 9.4e-04
+      and 2.0e-02.'
+  - claim: fig3-nqi-auc
+    outcome: reproduced
+    notebook: reproduce_giancardo_2016.ipynb
+    output: claim:fig3-nqi-auc
+    measured: 0.7769
+    notes: The AUC of recomputed subject nQi is within 0.08 of 0.81 in all 288 combinations (0.735 to
+      0.802; 0.733 to 0.803 over the five seeds). Under the first listed combination 0.777 (0.777 to 0.779
+      over the seeds), DeLong 95% CI 0.678 to 0.875, bootstrap 0.680 to 0.867 (paper 0.72 to 0.88). The
+      statement's "best of the three motor measures" holds against single key tapping (0.609) but not
+      against alternating finger tapping, whose AUC on the 76 subjects with the test is 0.833 (see fig3-aft-auc);
+      the criterion does not test this part; nQi is below alternating finger tapping in all 288 combinations.
+      The verifier reads this as a misreading of the paper by the claims file, and it is asked as a question
+      for a reader (questions/giancardo-2016.yaml). Over all 288 combinations the DeLong 95% CI has a lower
+      bound of 0.628 to 0.708 and an upper bound of 0.841 to 0.897, the bootstrap CI 0.635 to 0.709 and
+      0.833 to 0.885; every one contains 0.81. The deposited nqScore gives 0.807 (DeLong 0.712 to 0.902).
+    deviations: *id001
+  - claim: table4-early-pd-auc
+    outcome: reproduced
+    notebook: reproduce_giancardo_2016.ipynb
+    output: claim:table4-early-pd-auc
+    measured: 0.8376
+    notes: Trained on the De-novo windows, the Early-PD AUC is at least 0.828 in 198 of 288 combinations
+      (193 to 204 over the five seeds) and ranges 0.756 to 0.915. The first listed combination that meets
+      it (target divided by 132) gives 0.838 under all five seeds; the first listed combination overall
+      (target divided by 108) gives 0.816, below the tolerance. Standardized features give a median of
+      0.872 and raw ones 0.823. The deposited nqScore gives 0.919.
+    deviations: *id001
+  - claim: table4-denovo-auc
+    outcome: reproduced
+    notebook: reproduce_giancardo_2016.ipynb
+    output: claim:table4-denovo-auc
+    measured: 0.7667
+    notes: Trained on the Early-PD windows, the De-novo AUC is 0.728 to 0.771 over all 288 combinations,
+      all within 0.077 of 0.77; 0.767 under the first listed combination (0.765 to 0.767 over the seeds).
+      The deposited nqScore gives 0.769.
+    deviations: *id001
+  - claim: window-level-auc
+    outcome: reproduced
+    notebook: reproduce_giancardo_2016.ipynb
+    output: claim:window-level-auc
+    measured: 0.7832
+    notes: Over the 1083 kept windows (570 PD, 513 control), the window AUC is within 0.03 of 0.79 in
+      132 of 144 combinations of O1 to O4 and O6 under every seed (0.743 to 0.795 over all). Under the
+      first listed combination 0.783 (0.782 to 0.784 over the seeds), DeLong 95% CI 0.756 to 0.810, bootstrap
+      the same (paper 0.76 to 0.82); these intervals treat windows of one subject as independent, as the
+      paper's window-level CI appears to.
+    deviations: *id001
+  - claim: fig3-aft-auc
+    outcome: partially_reproduced
+    notebook: reproduce_giancardo_2016.ipynb
+    output: claim:fig3-aft-auc
+    measured: 0.833
+    notes: The AUC half of the criterion is met and the logistic regression half cannot be tested, as
+      the dataset holds no sex, age or years of education. On the 37 PD and 39 controls with the test,
+      the AUC is 0.833 (DeLong 0.743 to 0.923, bootstrap 0.734 to 0.915; paper 0.75, 0.64 to 0.83), within
+      0.095 of 0.75 by 0.012 and above the whole of the paper's CI. Unadjusted, the logistic regression
+      gives p = 2.9e-05, and with typing speed as covariate 7.7e-05. Keeping all 85 subjects with the 9
+      missing scores set to the mean of the other 76 (as the paper's n of 42 and 43 might imply) gives
+      0.811, to their median 0.813, and to the mean or median of the other Early-PD subjects 0.811 and
+      0.815; every handling gives more than the paper's 0.75. Per cohort the AUC is 0.915 in Early-PD
+      (PD 96.33, controls 139.92) and 0.808 in De-novo (PD 94.85, controls 125.72); the paper gives no
+      per-cohort values to compare. The deposited scores thus separate the groups better than the paper
+      reports, which also decides fig3-nqi-vs-aft-delong and the comparative part of fig3-nqi-auc. The
+      dataset's two ground-truth tables hold pID, gt, updrs108, afTap, sTap, nqScore, typingSpeed and the
+      file names; there is no sex, age, years of education or disease duration in them, in readme.ipynb
+      or in any other file of version 1.0.0. Changed from blocked after the first verification round.
+    deviations:
+      - The adjusted p-value is not computed (no covariates in the dataset); unadjusted and typing speed
+        adjusted regressions are shown in its place.
+  - claim: fig3-skt-auc
+    outcome: reproduced
+    notebook: reproduce_giancardo_2016.ipynb
+    output: claim:fig3-skt-auc
+    measured: 0.609
+    notes: The AUC of single key tapping is 0.609 on all 85 subjects (DeLong 95% CI 0.486 to 0.732, bootstrap
+      0.475 to 0.728; paper 0.51 to 0.71). The adjusted p-value of the statement cannot be computed, as
+      the dataset holds no sex, age or education. Unadjusted, the logistic regression gives Wald p = 0.083,
+      and with typing speed as the only covariate 0.136; neither matches either printed value (0.35 in
+      the Results, 0.035 in Table 1), and 0.083 is nearer Table 1's 0.035.
+    deviations:
+      - The adjusted p-value is not computed (no covariates in the dataset); an unadjusted regression
+        is shown in its place.
+  - claim: fig3-nqi-vs-aft-delong
+    outcome: not_reproduced
+    notebook: reproduce_giancardo_2016.ipynb
+    output: claim:fig3-nqi-vs-aft-delong
+    measured: 0.3285
+    notes: On the 76 subjects with both scores, nQi has the lower AUC in every one of the 288 combinations
+      (z -1.35 to -0.71, p 0.18 to 0.48; first listed combination nQi 0.777 against 0.833, z = -0.98, p
+      = 0.33, 0.33 to 0.34 over the seeds), and the deposited nqScore too (z = -0.66, p = 0.51). The data
+      do not show nQi above alternating finger tapping. The test uses only the alternating finger tapping
+      scores of fig3-aft-auc, which the dataset holds, and not its adjusted p-value; the attempt first
+      marked it blocked through fig3-aft-auc and changed it after the first verification round. The
+      alternating finger tapping AUC is above the paper's (see fig3-aft-auc), which drives this result.
+    deviations: *id001
+  - claim: fig3-nqi-vs-skt-delong
+    outcome: partially_reproduced
+    notebook: reproduce_giancardo_2016.ipynb
+    output: claim:fig3-nqi-vs-skt-delong
+    measured: 0.02966
+    notes: nQi has the higher AUC than single key tapping in all 288 combinations, but DeLong's p is 0.0089
+      to 0.099, never below 0.001; it is below 0.05 in 252 of 288 (252 to 258 over the seeds). Under the
+      first listed combination z = 2.18, p = 0.030 (0.027 to 0.030 over the seeds). The deposited nqScore
+      gives p = 0.0059, also above 0.001.
+    deviations: *id001
+  - claim: fig3-aft-vs-skt-delong
+    outcome: reproduced
+    notebook: reproduce_giancardo_2016.ipynb
+    output: claim:fig3-aft-vs-skt-delong
+    measured: 0.002
+    notes: On the 37 PD and 39 controls with both tests, alternating finger tapping has the higher AUC
+      (0.833 against 0.605), z = 3.09, two-sided DeLong p = 0.0020 (paper 0.008), below 0.05 as the criterion
+      asks. The test uses only the tapping scores, which the dataset holds; the attempt first marked it
+      blocked through fig3-aft-auc and changed it after the first verification round.
+  - claim: table1-aft-means
+    outcome: reproduced
+    notebook: reproduce_giancardo_2016.ipynb
+    output: claim:table1-aft-means
+    measured:
+      - 95.37
+      - 128.99
+    notes: On the 37 PD and 39 controls with the test (the 9 Early-PD subjects without it, 5 PD and 4
+      controls, as the Methods say, are left out), the means are 95.37 (SD 22.01) and 128.99 (SD 27.85),
+      Mann-Whitney p = 6.2e-07. The PD values match Table 1 exactly; the control mean and SD differ from
+      Table 1's 128.37 (28.85).
+  - claim: table1-skt-means
+    outcome: reproduced
+    notebook: reproduce_giancardo_2016.ipynb
+    output: claim:table1-skt-means
+    measured:
+      - 162.88
+      - 170.85
+    notes: Means 162.88 (SD 24.09) in PD and 170.85 (SD 16.45) in controls, as Table 1. As a claim of
+      absence, the two-sided Mann-Whitney test does not find the difference, p = 0.085 (paper 0.08); medians
+      163.38 and 172.50, a difference of -9.12 presses.
+  - claim: table1-updrs-means
+    outcome: reproduced
+    notebook: reproduce_giancardo_2016.ipynb
+    output: claim:table1-updrs-means
+    measured:
+      - 20.61
+      - 1.924
+    notes: Mean UPDRS-III (updrs108) 20.61 (SD 7.67) in PD and 1.924 (SD 1.79) in controls, Mann-Whitney
+      p = 1.9e-15. The lowest PD score is 7.0 and the highest control 6.0, so the AUC is 1, in each cohort
+      too. The Early-PD values are multiples of 0.25, as averages over two raters and two visits would
+      be.
+  - claim: table2-equal-cost-cutoff
+    outcome: reproduced
+    notebook: reproduce_giancardo_2016.ipynb
+    output: claim:table2-equal-cost-cutoff
+    measured:
+      - 0.0741
+      - 0.7381
+      - 0.7907
+      - 0.7647
+    notes: With costs FN/FP 1/1, all four values are within 10% in 64 of 288 combinations (45 to 66 over
+      the five seeds); readings (a) and (b) of the Youden weight give the same cut-offs here. The first
+      listed combination meeting it (target divided by 132, the two Early-PD sessions pooled under O5,
+      30-press minimum on all keys) gives cut-off 0.0741, sensitivity 0.7381, specificity 0.7907 and accuracy 0.7647. The cut-off depends
+      on the target scale (-0.491 to 0.245 over all combinations); 18 of the 72 combinations with the
+      target divided by 108 meet it and 46 of the 72 with it divided by 132, under each Youden reading. That
+      first combination gives the same values under three seeds and falls outside tolerance under the
+      other two (cut-off 0.0704 and 0.0708, sensitivity 0.8095), while 45 to 66 combinations meet the criterion
+      under every seed. The deposited nqScore gives Table 2's row exactly, cut-off 0.078
+      with 30, 12, 36 and 7 TP, FN, TN and FP, under both readings.
+    deviations:
+      - The nQi scores are computed once and shared by every nQi claim, with the generator of fig3-nqi-auc
+        (seed crc32 of giancardo-2016/fig3-nqi-auc for the Early-PD fold, that plus 1 for the De-novo
+        fold) and four further seeds; the claims do not each draw their own bags.
+      - The 200 linear epsilon-SVRs are fitted with scikit-learn's SVR, which wraps LibSVM, with C = 0.094
+        and epsilon = 0.052 as in the Methods (Ensemble regression); the LibSVM version the paper used
+        is not given.
+      - 'Keystroke rows are cleaned as the loader deposited with the dataset does (nqDataLoader.py, sanityCheck:
+        press or release <= 0, hold time < 0 or >= 5 s, and presses earlier than a preceding press are
+        dropped); the paper does not describe cleaning. Kept keys follow the Methods (Signal Representation,
+        "alphanumeric characters, symbols and space bar"), with ntilde, ccedilla and the dead accent keys
+        counted as characters; the loader''s own key filter changes the AUC from 0.777 to 0.776 under
+        the first listed combination.'
+      - Windows start at the first kept press and a last, shorter window is kept when it has 30 presses
+        (a standard choice, claims file O6); the bootstrap sample has the size of the training set (O7).
+      - The cut-off is placed midway between adjacent sorted scores, a standard choice that does not change
+        the counts.
+  - claim: table2-fn-cost-double-cutoff
+    outcome: reproduced
+    notebook: reproduce_giancardo_2016.ipynb
+    output: claim:table2-fn-cost-double-cutoff
+    measured:
+      - 0.0711
+      - 0.8095
+      - 0.7209
+      - 0.7647
+    notes: With costs FN/FP 2/1, all four values are within 10% in 29 of 288 combinations (20 to 36 over
+      the five seeds); readings (a) and (b) of the Youden weight give the same cut-offs here. The first
+      listed combination meeting it (target divided by 132, session means, 30-press minimum on all keys)
+      gives cut-off 0.0711, sensitivity 0.8095, specificity 0.7209 and accuracy 0.7647. The cut-off depends
+      on the target scale (-0.853 to 0.182 over all combinations); 7 of the 72 combinations with the target
+      divided by 108 meet it and 22 of the 72 with it divided by 132, under each Youden reading; the first
+      combination meeting it gives the same counts under all five seeds. The deposited nqScore gives Table
+      2's row exactly, cut-off 0.075 with 31,
+      11, 34 and 9 TP, FN, TN and FP, under both readings.
+    deviations:
+      - The nQi scores are computed once and shared by every nQi claim, with the generator of fig3-nqi-auc
+        (seed crc32 of giancardo-2016/fig3-nqi-auc for the Early-PD fold, that plus 1 for the De-novo
+        fold) and four further seeds; the claims do not each draw their own bags.
+      - The 200 linear epsilon-SVRs are fitted with scikit-learn's SVR, which wraps LibSVM, with C = 0.094
+        and epsilon = 0.052 as in the Methods (Ensemble regression); the LibSVM version the paper used
+        is not given.
+      - 'Keystroke rows are cleaned as the loader deposited with the dataset does (nqDataLoader.py, sanityCheck:
+        press or release <= 0, hold time < 0 or >= 5 s, and presses earlier than a preceding press are
+        dropped); the paper does not describe cleaning. Kept keys follow the Methods (Signal Representation,
+        "alphanumeric characters, symbols and space bar"), with ntilde, ccedilla and the dead accent keys
+        counted as characters; the loader''s own key filter changes the AUC from 0.777 to 0.776 under
+        the first listed combination.'
+      - Windows start at the first kept press and a last, shorter window is kept when it has 30 presses
+        (a standard choice, claims file O6); the bootstrap sample has the size of the training set (O7).
+      - The cut-off is placed midway between adjacent sorted scores, a standard choice that does not change
+        the counts.
+  - claim: table2-fp-cost-double-cutoff
+    outcome: reproduced
+    notebook: reproduce_giancardo_2016.ipynb
+    output: claim:table2-fp-cost-double-cutoff
+    measured:
+      - 0.1057
+      - 0.5238
+      - 0.8605
+      - 0.6941
+    notes: With costs FN/FP 1/2, all four values are within 10% in 48 of 288 combinations (42 to 53 over
+      the five seeds); readings (a) and (b) of the Youden weight give the same cut-offs here. The first
+      listed combination meeting it (the first listed combination) gives cut-off 0.1057, sensitivity 0.5238,
+      specificity 0.8605 and accuracy 0.6941. The cut-off depends on the target scale (-0.070 to 0.372
+      over all combinations); 48 of the 72 combinations with the target divided by 108 meet it, and none
+      with another target, under each Youden reading. The deposited
+      nqScore gives Table 2's row exactly, cut-off 0.105 with 23, 19, 41 and 2 TP, FN, TN and FP, under
+      both readings.
+    deviations:
+      - The nQi scores are computed once and shared by every nQi claim, with the generator of fig3-nqi-auc
+        (seed crc32 of giancardo-2016/fig3-nqi-auc for the Early-PD fold, that plus 1 for the De-novo
+        fold) and four further seeds; the claims do not each draw their own bags.
+      - The 200 linear epsilon-SVRs are fitted with scikit-learn's SVR, which wraps LibSVM, with C = 0.094
+        and epsilon = 0.052 as in the Methods (Ensemble regression); the LibSVM version the paper used
+        is not given.
+      - 'Keystroke rows are cleaned as the loader deposited with the dataset does (nqDataLoader.py, sanityCheck:
+        press or release <= 0, hold time < 0 or >= 5 s, and presses earlier than a preceding press are
+        dropped); the paper does not describe cleaning. Kept keys follow the Methods (Signal Representation,
+        "alphanumeric characters, symbols and space bar"), with ntilde, ccedilla and the dead accent keys
+        counted as characters; the loader''s own key filter changes the AUC from 0.777 to 0.776 under
+        the first listed combination.'
+      - Windows start at the first kept press and a last, shorter window is kept when it has 30 presses
+        (a standard choice, claims file O6); the bootstrap sample has the size of the training set (O7).
+      - The cut-off is placed midway between adjacent sorted scores, a standard choice that does not change
+        the counts.
+  - claim: table3-combined-matched
+    outcome: blocked
+    notebook: reproduce_giancardo_2016.ipynb
+    blocked_by: data_missing
+    output: claim:table3-combined-matched
+    notes: 'Sex, age, years of education and disease duration are not in the dataset (see fig2a-nqi-pd-vs-controls).
+      The typing speed part holds: PD 97.91 and controls 112.34 (p = 0.35) in the deposited typingSpeed,
+      98.65 and 113.72 (p = 0.28) under reading (b), 104.05 and 120.03 (p = 0.33) under reading (a); every
+      mean within tolerance and no Mann-Whitney test significant. The group counts match Table 3.'
+  - claim: table3-denovo-matched
+    outcome: blocked
+    notebook: reproduce_giancardo_2016.ipynb
+    blocked_by: data_missing
+    output: claim:table3-denovo-matched
+    notes: 'Sex, age, years of education and disease duration are not in the dataset (see fig2a-nqi-pd-vs-controls).
+      The typing speed part holds: PD 97.20 and controls 110.34 (p = 0.51) in the deposited typingSpeed,
+      97.92 and 110.91 (p = 0.48) under reading (b), 104.32 and 117.73 (p = 0.54) under reading (a); every
+      mean within tolerance and no Mann-Whitney test significant. The group counts match Table 3.'
+  - claim: table3-early-pd-matched
+    outcome: blocked
+    notebook: reproduce_giancardo_2016.ipynb
+    blocked_by: data_missing
+    output: claim:table3-early-pd-matched
+    notes: 'Sex, age, years of education and disease duration are not in the dataset (see fig2a-nqi-pd-vs-controls).
+      The typing speed part holds: PD 98.86 and controls 116.97 (p = 0.48) in the deposited typingSpeed,
+      99.62 and 120.21 (p = 0.33) under reading (b), 103.69 and 125.32 (p = 0.44) under reading (a); every
+      mean within tolerance and no Mann-Whitney test significant. The group counts match Table 3.'
+  - claim: typing-duration
+    outcome: reproduced
+    notebook: reproduce_giancardo_2016.ipynb
+    output: claim:typing-duration
+    measured: 14.1
+    notes: From first to last press, a typing test lasts 14.10 min on average (SD 2.91, 116 tests, 9.4
+      to 29.1 min); per subject, Early-PD tests averaged, 14.33 min (SD 3.13). Both readings are within
+      1.4 of 14.
+    deviations:
+      - Duration is measured on the rows kept by the loader's sanity check; on all rows with a press time
+        it is the same (14.10 min).
+findings:
+  - kind: data_missing
+    severity: major
+    notebook: reproduce_giancardo_2016.ipynb
+    output: finding-no-demographics
+    statement: The dataset holds no sex, age, years of education or disease duration for its 85 subjects;
+      the ground-truth tables have only pID, gt, updrs108, afTap, sTap, nqScore, typingSpeed and the file
+      names. The paper's Table 3 and all its adjusted tests (Fig. 2, the p-values of Fig. 3 and Table
+      1) use these covariates, so the seven claims that rest on them are blocked, and fig3-aft-auc
+      can be tested only for its AUC, not for its adjusted p-value.
+  - kind: format_error
+    severity: minor
+    notebook: reproduce_giancardo_2016.ipynb
+    output: finding-missing-press
+    statement: '819 of 177513 keystroke rows, in 78 of 116 files, have no press time: the press column
+      holds minus the file''s start time (about -1.4e9) and the hold time column about 1.4e9 s. The deposited
+      loader drops them (press <= 0, hold time >= 5 s), but nothing documents them.'
+  - kind: metadata_insufficient
+    severity: minor
+    notebook: reproduce_giancardo_2016.ipynb
+    output: finding-undocumented-columns
+    statement: The keystroke CSV files have no header and their four columns are not described in readme.ipynb
+      or on the project page. Only the loader's code (nqDataLoader.py, with the comment "No CHANGED 2<->3")
+      shows that they are key, hold time, release time and press time, in that order; the release column
+      comes before the press column.
+  - kind: other
+    about: data
+    severity: minor
+    notebook: reproduce_giancardo_2016.ipynb
+    output: finding-visit-interval
+    statement: 'By the Unix times in the file names, the two typing tests of 8 of the 31 Early-PD subjects
+      are outside the Methods'' 7 to 30 days between visits: 3 are 5.0 to 7.0 days apart and 5 are 30.0
+      to 50.0 days apart. Either the file times are not the visit dates or the visits were spaced differently
+      from the paper''s description.'
+  - kind: other
+    about: data
+    severity: minor
+    notebook: reproduce_giancardo_2016.ipynb
+    output: claim:fig3-aft-auc
+    statement: The deposited alternating finger tapping scores give a control mean of 128.99 (SD 27.85)
+      where Table 1 prints 128.37 (28.85), and an AUC of 0.833 on the 76 subjects with the test where
+      the paper reports 0.75 with a CI of 0.64 to 0.83 (0.811 to 0.815 with the 9 missing set to the mean
+      or median of the others, overall or in Early-PD). With these scores alternating
+      finger tapping separates the groups better than the deposited nQi (0.807), the reverse of the paper's
+      ranking.
+  - kind: methods_unavailable
+    statement: 'The nQi computation cannot be repeated exactly from the paper: its display equations are
+      lost in the open text, the supplement was not available, and no code for the features or the ensemble
+      is published (the dataset''s loader reads the files only). Recomputed under 288 combinations of
+      readings, nQi has a Spearman correlation of 0.68 to 0.85 with the deposited nqScore and a control
+      mean of 0.067 to 0.082 against 0.060. Questions for the authors. How is v_de summarized over a window
+      (mean, median or SD of the clipped d1 - p2)? Is the histogram normalized by all hold times of the
+      window or by those within 0 to 0.5 s, and as a density? Are the features standardized before the
+      SVR? What is the normalized UPDRS-III target (UPDRS-III divided by 108, or another scaling)? How
+      are the two Early-PD sessions combined, and which keys and cleaning rules were used?'
+  - kind: paper_inconsistency
+    statement: The Figure 3 legend and Table 1 give 42 PD and 43 controls for every measure, but the Methods
+      say 5 PD and 4 controls of the Early-PD dataset have no alternating finger tapping, so the alternating
+      tapping AUC and its DeLong tests cannot rest on 85 subjects; the paper does not say how they were
+      treated. The adjusted p-value of single key tapping is 0.35 in the Results and 0.035 in Table 1.
+verifications:
+  - date: '2026-11-30'
+    kind: agent
+    by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+    reviewed: The first executed notebook with the conclusion cells and the summary removed, the helper
+      module nqwerty.py and the claims file, with the paper's full text (PMC5050498). The verifier checked
+      the archive's file list (SHA256SUMS) and project page and tested roc_auc, delong, delong_test, youden_cutoff
+      and window_features on synthetic inputs. It had no attempt record and took the claims from the claims
+      file.
+    results:
+      - claim: fig2a-nqi-pd-vs-controls
+        agrees: true
+        outcome: blocked
+        reason: Sex, age and education are in neither GT table; PhysioNet's file list (SHA256SUMS) and project
+          page list only the two GT csvs, the zip, nqDataLoader.py and readme.ipynb, so this is confirmed on
+          the archive. A partial test is possible, medians are PD > control in 288/288 combinations and a typing-speed-only
+          model gives p = 3.6e-4.
+        response: No change.
+      - claim: table1-nqi-means
+        agrees: true
+        outcome: partially_reproduced
+        reason: Mann-Whitney p < 0.001 in 288/288 combinations. No combination puts both means in tolerance,
+          the control mean is never within 0.060 +/- 0.006 (best is 0.067, with max132).
+        response: No change.
+      - claim: table1-nqi-covariates-not-significant
+        agrees: true
+        outcome: blocked
+        reason: Three of the four covariates are not in the archive. Typing speed is, and its p in the nQi
+          + typing speed model could have been printed, but the notebook prints only the nQi term.
+        response: The fig2a-nqi-pd-vs-controls cell now prints the typing speed coefficient and p in each
+          model. In the model of all PD against all controls typing speed has p = 0.50 with recomputed nQi
+          and 0.99 with the deposited nqScore; added to the notes. Outcome unchanged, as sex, age and education
+          are missing.
+      - claim: fig2b-denovo-vs-controls
+        agrees: true
+        outcome: blocked
+        reason: Same reason as fig2a. Typing-speed-only variant, p = 0.003 (all controls) and 0.008 (De-novo
+          controls), de-novo PD higher.
+        response: No change.
+      - claim: fig2b-early-pd-vs-controls
+        agrees: true
+        outcome: blocked
+        reason: Same reason. Variant, p = 0.0017 (all controls) and 0.016 (Early-PD controls).
+        response: No change.
+      - claim: fig3-nqi-auc
+        agrees: true
+        outcome: reproduced
+        reason: AUC is 0.735 to 0.802 across all 288 combinations and 5 seeds, all within 0.81 +/- 0.08; CI
+          of the first combination DeLong 0.678 to 0.875. The claim's "best of the three measures" fails,
+          alternating finger tapping has AUC 0.833 against nQi in 0/288 combinations, and the deposited nqScore
+          (0.807) loses too. The criterion does not test this part, so the claims file misreads the paper
+          here. It also asked for the DeLong and bootstrap CIs across all combinations, not only the first.
+        response: Added to questions/giancardo-2016.yaml as a question for a reader; the claim is unchanged.
+          The cell now prints the DeLong and bootstrap CIs over all 288 combinations (DeLong lower bound 0.628
+          to 0.708, upper 0.841 to 0.897; every one contains 0.81), and the notes give them. Outcome unchanged.
+      - claim: table4-early-pd-auc
+        agrees: true
+        outcome: reproduced
+        reason: 198/288 combinations reach at least 0.828 (range 0.756 to 0.915), stable across seeds. The
+          plain reading (raw features, /108) gives 0.816, just outside.
+        response: No change; the notes already give the first listed combination's 0.816.
+      - claim: table4-denovo-auc
+        agrees: true
+        outcome: reproduced
+        reason: 288/288 within 0.77 +/- 0.077 (0.728 to 0.771).
+        response: No change.
+      - claim: window-level-auc
+        agrees: true
+        outcome: reproduced
+        reason: 132/144 within 0.79 +/- 0.03. First combination 0.783, CI 0.756 to 0.810, 1083 windows.
+        response: No change.
+      - claim: fig3-aft-auc
+        agrees: false
+        outcome: partially_reproduced
+        reason: AUC 0.833 on 37 PD and 39 controls, inside the 0.095 tolerance by 0.012 but above the paper's
+          whole CI (0.64 to 0.83). The adjusted p cannot be computed (no demographics). The notebook calls
+          the claim blocked, but its AUC half was tested. The AUC sits at the edge of tolerance; the deposited
+          AFT scores give a higher AUC than the paper reports, even the variant that keeps all 85 subjects
+          with mean imputation gives 0.811, and this drives the not_reproduced outcome of fig3-nqi-vs-aft-delong.
+          The notebook reports the numbers but does not flag the discrepancy. It asked for the AFT AUC under
+          other handling of the 9 missing subjects, and per-cohort AFT means against Table 1's cohort values
+          if the supplement gives them.
+        response: Changed to partially_reproduced, measured 0.833, as the verifier gives it, since the AUC
+          half was tested and met and only the adjusted p is missing. The cell now prints the AUC with the
+          9 missing set to the mean or median of the other 76 or of the other Early-PD subjects (0.811 to 0.815)
+          and the per-cohort means and AUCs; the paper's Table 1 is for the combined dataset only and the
+          supplement is not in the text read, so there are no per-cohort values to compare. The conclusion
+          and the notes now say that the AUC is above the paper's whole CI and that this drives the comparison
+          with nQi, and the data finding on these scores gives the CI and the imputed values.
+      - claim: fig3-skt-auc
+        agrees: true
+        outcome: reproduced
+        reason: AUC 0.609 against 0.61 +/- 0.10. The adjusted p cannot be computed, and the criterion does
+          not require it.
+        response: No change.
+      - claim: fig3-nqi-vs-aft-delong
+        agrees: false
+        outcome: not_reproduced
+        reason: nQi's AUC is lower than AFT's in all 288 combinations (z -1.35 to -0.71, p 0.18 to 0.48); deposited
+          nqScore z = -0.66. The notebook marks this blocked through its dependency, but the test ran and needs
+          no covariates.
+        response: Changed to not_reproduced, measured p = 0.3285 under the first listed combination. The test
+          uses only the alternating finger tapping scores, which the dataset holds, not the adjusted p of
+          fig3-aft-auc, so the dependency does not block it. The cell now prints how many combinations have
+          nQi below alternating finger tapping (288 of 288).
+      - claim: fig3-nqi-vs-skt-delong
+        agrees: true
+        outcome: partially_reproduced
+        reason: p is never below 0.001 (range 0.0089 to 0.099). 252/288 combinations have p < 0.05 with nQi
+          higher. Deposited nqScore p = 0.0059.
+        response: No change.
+      - claim: fig3-aft-vs-skt-delong
+        agrees: false
+        outcome: reproduced
+        reason: AFT 0.833 vs single key tapping 0.605, DeLong p = 0.0020 (paper 0.008), which meets the criterion.
+          The notebook's "blocked" label is not justified.
+        response: Changed to reproduced, measured p = 0.002, for the same reason as fig3-nqi-vs-aft-delong.
+          The cell now prints whether the criterion is met.
+      - claim: table1-aft-means
+        agrees: true
+        outcome: reproduced
+        reason: PD 95.37, controls 128.99, p = 6e-7.
+        response: No change.
+      - claim: table1-skt-means
+        agrees: true
+        outcome: reproduced
+        reason: PD 162.88, controls 170.85, p = 0.085, so the difference is not significant, as claimed.
+        response: No change.
+      - claim: table1-updrs-means
+        agrees: true
+        outcome: reproduced
+        reason: Means 20.61 and 1.92, p = 1.9e-15, AUC 1.0.
+        response: No change.
+      - claim: table2-equal-cost-cutoff
+        agrees: true
+        outcome: reproduced
+        reason: 64/288 combinations put all four values in tolerance, under every seed (45 to 66). Deposited
+          nqScore gives exactly 0.078, 30/12/36/7. Outcomes are chosen over 288 combinations and two Youden
+          readings, so a near match is likely; the first matching 1/1 combination falls outside tolerance
+          under 2 of the 5 seeds, although other combinations match under every seed. The two Youden readings
+          give identical results throughout. It asked which O4 reading the matching combinations come from.
+        response: The cell now prints the matching combinations by O4 reading for each Youden reading (18
+          with the target divided by 108, 46 divided by 132, the same under both readings). The notes now
+          say that the first matching combination falls outside tolerance under two seeds. Outcome unchanged,
+          as some combination meets the criterion under every seed.
+      - claim: table2-fn-cost-double-cutoff
+        agrees: true
+        outcome: reproduced
+        reason: 29/288 combinations (20 to 36 across seeds). Deposited score matches the paper exactly.
+        response: The cell now prints the matching combinations by O4 reading (7 divided by 108, 22 by 132);
+          added to the notes. Outcome unchanged.
+      - claim: table2-fp-cost-double-cutoff
+        agrees: true
+        outcome: reproduced
+        reason: 48/288 combinations (42 to 53 across seeds). Deposited score matches exactly.
+        response: The cell now prints the matching combinations by O4 reading (all 48 divided by 108). The
+          notes gave 42 to 55 over the seeds and now give 42 to 53, as the output shows. Outcome unchanged.
+      - claim: table3-combined-matched
+        agrees: true
+        outcome: blocked
+        reason: Sex, age, education and disease duration are absent, confirmed on the archive. The testable
+          part (typing speed) is within tolerance with Mann-Whitney p = 0.28 to 0.35.
+        response: No change.
+      - claim: table3-denovo-matched
+        agrees: true
+        outcome: blocked
+        reason: As above. Typing speed is within tolerance, p = 0.48 to 0.54.
+        response: No change.
+      - claim: table3-early-pd-matched
+        agrees: true
+        outcome: blocked
+        reason: As above. Typing speed is within tolerance, p = 0.33 to 0.48.
+        response: No change.
+      - claim: typing-duration
+        agrees: true
+        outcome: reproduced
+        reason: 14.10 min (SD 2.91) per test, 14.33 per subject.
+        response: No change.
+  - date: '2026-11-30'
+    kind: agent
+    by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+    reviewed: The full executed notebook after the round-1 revision (cells 0 to 85, with the conclusion cells
+      and the summary), the helper module nqwerty.py, the README, the attempt record and the claims file,
+      with the paper's full text.
+    results:
+      - claim: fig2a-nqi-pd-vs-controls
+        agrees: true
+        outcome: blocked
+        reason: Unchanged from round 1, and the outputs still support it.
+        response: No change.
+      - claim: table1-nqi-means
+        agrees: true
+        outcome: partially_reproduced
+        reason: Remains partial because recomputed nQi differs from the deposited score (Spearman 0.68 to
+          0.85). This is a method gap, not a data problem. The Summary sentence on the control mean reads
+          as if the paper's 0.060 depended on the target scale; it should say that 0.067 to 0.082 is the
+          recomputed control mean under the /108 and /132 targets.
+        response: The Summary now says that 0.067 to 0.082 is the recomputed control mean over the combinations,
+          with the target divided by 108 or 132, and that the paper and the deposited score give 0.060. Outcome
+          unchanged.
+      - claim: table1-nqi-covariates-not-significant
+        agrees: true
+        outcome: blocked
+        reason: Unchanged from round 1; the typing-speed coefficient and p requested in round 1 are now printed
+          (cell 82).
+        response: No change.
+      - claim: fig2b-denovo-vs-controls
+        agrees: true
+        outcome: blocked
+        reason: Unchanged from round 1, and the outputs still support it.
+        response: No change.
+      - claim: fig2b-early-pd-vs-controls
+        agrees: true
+        outcome: blocked
+        reason: Unchanged from round 1, and the outputs still support it.
+        response: No change.
+      - claim: fig3-nqi-auc
+        agrees: true
+        outcome: reproduced
+        reason: Reproduced on its AUC criterion alone. The statement's "best of the three motor measures"
+          fails against AFT in 288/288 combinations and with the deposited nqScore. The attempt has referred
+          this to a reader, which is the right step, but the outcome overstates the claim until the claims
+          file is fixed.
+        response: No change. The question is in questions/giancardo-2016.yaml for a reader, and the notes
+          already say that the comparison with alternating finger tapping fails.
+      - claim: table4-early-pd-auc
+        agrees: true
+        outcome: reproduced
+        reason: Unchanged from round 1, and the outputs still support it.
+        response: No change.
+      - claim: table4-denovo-auc
+        agrees: true
+        outcome: reproduced
+        reason: Unchanged from round 1, and the outputs still support it.
+        response: No change.
+      - claim: window-level-auc
+        agrees: true
+        outcome: reproduced
+        reason: Unchanged from round 1, and the outputs still support it.
+        response: No change.
+      - claim: fig3-aft-auc
+        agrees: true
+        outcome: partially_reproduced
+        reason: The AUC half is met (0.833). The adjusted p cannot be computed because the covariates are
+          missing. Partial is a reasonable label even though the criterion defines no partial outcome. The
+          AFT discrepancy (0.833 against the paper's 0.75, CI 0.64 to 0.83) is unexplained; whether it lies
+          in the deposited scores or in the paper cannot be told from these files.
+        response: No change. The discrepancy is flagged in the conclusion, the notes and the finding on these
+          scores; the files cannot settle its source.
+      - claim: fig3-skt-auc
+        agrees: true
+        outcome: reproduced
+        reason: The cell 24 sentence is wrong. 0.083 is 0.048 from 0.035 and 0.267 from 0.35, so it is nearer
+          Table 1's 0.035, on a log scale as well. The attempt record's note is correct, so the notebook and
+          the record disagree. The claims file asks for the matching printed value to be named, so this sentence
+          should be corrected. The outcome does not change.
+        response: The conclusion now says that 0.083 is nearer Table 1's 0.035 than the Results' 0.35 but equal
+          to neither, and the notes say the same. Outcome unchanged.
+      - claim: fig3-nqi-vs-aft-delong
+        agrees: true
+        outcome: not_reproduced
+        reason: The change to not_reproduced is justified, "nQi is below AFT in 0/288 combinations and in
+          the deposited score (cell 69)". The unexplained AFT discrepancy alone decides this outcome.
+        response: No change. Cell 69 prints that nQi's AUC is below that of alternating finger tapping in
+          288 of 288 combinations, and the deposited score gives z = -0.66; the report's "0/288" reads as the count of
+          combinations with nQi above it.
+      - claim: fig3-nqi-vs-skt-delong
+        agrees: true
+        outcome: partially_reproduced
+        reason: Unchanged from round 1, and the outputs still support it.
+        response: No change.
+      - claim: fig3-aft-vs-skt-delong
+        agrees: true
+        outcome: reproduced
+        reason: p = 0.0020 with AFT higher.
+        response: No change.
+      - claim: table1-aft-means
+        agrees: true
+        outcome: reproduced
+        reason: Unchanged from round 1, and the outputs still support it.
+        response: No change.
+      - claim: table1-skt-means
+        agrees: true
+        outcome: reproduced
+        reason: Unchanged from round 1, and the outputs still support it.
+        response: No change.
+      - claim: table1-updrs-means
+        agrees: true
+        outcome: reproduced
+        reason: Unchanged from round 1, and the outputs still support it.
+        response: No change.
+      - claim: table2-equal-cost-cutoff
+        agrees: true
+        outcome: reproduced
+        reason: Unchanged from round 1. In the attempt record "pooled sessions" stands for O5 = pooled; the
+          wording is loose but not wrong.
+        response: The notes now say "the two Early-PD sessions pooled under O5". Outcome unchanged.
+      - claim: table2-fn-cost-double-cutoff
+        agrees: true
+        outcome: reproduced
+        reason: Unchanged from round 1, and the outputs still support it.
+        response: No change.
+      - claim: table2-fp-cost-double-cutoff
+        agrees: true
+        outcome: reproduced
+        reason: Unchanged from round 1, and the outputs still support it.
+        response: No change.
+      - claim: table3-combined-matched
+        agrees: true
+        outcome: blocked
+        reason: Unchanged from round 1, and the outputs still support it.
+        response: No change.
+      - claim: table3-denovo-matched
+        agrees: true
+        outcome: blocked
+        reason: Unchanged from round 1, and the outputs still support it.
+        response: No change.
+      - claim: table3-early-pd-matched
+        agrees: true
+        outcome: blocked
+        reason: Unchanged from round 1, and the outputs still support it.
+        response: No change.
+      - claim: typing-duration
+        agrees: true
+        outcome: reproduced
+        reason: Unchanged from round 1, and the outputs still support it.
+        response: No change.
+    findings: []

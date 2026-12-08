@@ -1,0 +1,431 @@
+# Claims for Bhogal & Mani (2017), Frontiers in Physiology 8:555, on PhysioNet osv (1.0.0).
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"),
+# 2026-11-30, protocol pilot-20 as stated in docs/protocol.md.
+#
+# Text read: the version of record, open access, as served by Europe PMC (PMC5539125, JATS
+# flattened to paper/10.3389-fphys.2017.00555.txt). Main text, Methods, Tables 1 and 2 and
+# the figure legends. The paper has no supplement. No PDF was supplied; the figures (1 to 7)
+# were not seen, only their legends and the Results sentences that cite them.
+#
+# Code read: the paper links no repository of its own. It names "Software shared at
+# PhysioNet" for DFA, "MATLAB codes shared at PhysioNet" for sample entropy and MSE, and an
+# ad hoc MATLAB programme for mean, SD and Poincare analysis (not shared). The PhysioNet tools
+# read, on 2026-11-30, were dfa.c (physionet.org/files/dfa/1.0.0/dfa.c), sampen.m
+# (physionet.org/files/sampen/1.0.0/matlab/1.1-1/sampen.m) and mse.c
+# (physionet.org/physiotools/mse/mse.c). No MATLAB MSE code was found on PhysioNet; mse.c is
+# the PhysioNet MSE program. What they fix:
+#   - dfa.c integrates the series, detrends each box with a linear fit (nfit 2), and uses box
+#     sizes from 4 to N/4 samples, spaced by a ratio of 2^(1/8). It does not split alpha1 and
+#     alpha2.
+#   - sampen.m standardizes the series (subtracts the mean, divides by the root mean square,
+#     sflag 1 by default), so r = 0.2 is 0.2 times the SD; it returns estimates for m = 0 to
+#     M-1, so the m = 2 value needs M of at least 3.
+#   - mse.c defaults to scales 1 to 20, m = 2 and r = 0.15 times the SD of the original series.
+#
+# Data the paper used: 36 healthy adults (Table 1, sample size 36), each recorded for 1 h
+# with a finger pulse oximeter through an ADInstruments AD converter, sitting (reading or
+# conversing). Recorded at 1 kHz and reduced to 1 sample/s in LabChart; SpO2 in percent.
+# Artifacts were found by eye and replaced by the series mean; recordings with more than 5%
+# artifacts were excluded. Two groups: "young" under 35 years, 20 people (9 men, 11 women,
+# age 21.0 +/- 1.36) and "old" 35 and over, 16 people (8 men, 8 women, age 50.0 +/- 10.4).
+# Measured: mean SpO2, SD of SpO2, Poincare SD1 and SD2, DFA alpha1 and alpha2, sample
+# entropy (m 2, r 0.2) and multiscale entropy. Age and sex of each participant are needed
+# for the age and sex claims. The PhysioNet record describes one hour oxygen saturation
+# measurements of 36 subjects, used for this analysis.
+#
+# Details the paper leaves open, with the readings named in the criteria:
+#   - Which participants. Tables 1 and 2 count 36 (20 + 16), while the Results say one
+#     participant was excluded under the exclusion criteria. Readings: (a) all 36
+#     recordings; (b) 35, leaving out one participant if the dataset marks it. The tables'
+#     n of 36 is the main reading.
+#   - Artifacts. The visual scan cannot be repeated. Readings: (a) the series as deposited;
+#     (b) values outside the physiological range (SpO2 of 0, or above 100) replaced by the
+#     series mean, as the Methods describe, and recordings with more than 5% of them dropped.
+#   - DFA alpha1 and alpha2 ranges. Neither the Methods nor dfa.c fix the crossover.
+#     Readings: (a) alpha1 over boxes of 4 to 16 samples and alpha2 over 16 to 64, the
+#     convention of Peng et al. 1995 that the paper cites for the crossover; (b) alpha1 over 4
+#     to 16 and alpha2 over 16 to N/4, the dfa.c upper limit.
+#   - MSE parameters. The Methods give only "window size of m and tolerance of r". Readings:
+#     (a) m 2, r 0.2, as for sample entropy; (b) m 2, r 0.15, the mse.c defaults. And for the
+#     tolerance at each scale: (i) r times the SD of the original series (Costa et al. 2002,
+#     mse.c); (ii) r times the SD of each coarse-grained series (sampen.m applied per scale
+#     with its default standardization, the paper's "MATLAB codes"). Scales 1 to 20, from the
+#     ANOVA degrees of freedom (scale df 19) and the mse.c default.
+#   - Poincare SD1 and SD2 formulas are not given; the standard ones are used (SD1 the SD of
+#     (x[n+1] - x[n])/sqrt(2), SD2 the SD of (x[n+1] + x[n])/sqrt(2)), a standard choice.
+#   - Sample or population SD (n - 1 or n) for the SD of SpO2: a standard choice (n - 1),
+#     with no effect on the outcome at 3600 samples.
+#
+# Tolerances. For the descriptive means of Tables 1 and 2 the tolerance is the stated spread,
+# the between-participant SD the tables print, as the protocol asks. For correlation
+# coefficients and F values, which carry no stated spread, it is 10% of the value.
+schema_version: 2
+paper: doi:10.3389/fphys.2017.00555
+claims:
+- id: population-groups
+  statement: The study population was 36 healthy adults, split into 20 young (under 35; 9 men,
+    11 women; mean age 21.0, SD 1.36) and 16 old (35 and over; 8 men, 8 women; mean age 50.0,
+    SD 10.4), whose ages differed significantly.
+  source: Materials and methods, Study population, paragraph 1; Table 2
+  quote: The study population was made up 36 individuals, which was later split into two groups
+    for further analysis. The "young" population, defined as members under the age of 35,
+    consisted of 20 individuals [9 Men, 11 Women; Mean (±1 SD) age = 21.0 (±1.36 years)]. The
+    "old" population, defined as members aged 35 and over consisted of 16 individuals [8 Men, 8
+    Women; Mean (±1 SD) age = 50.0 (±10.4 years)]
+  statistics:
+  - about: age, young against old
+    test: Mann-Whitney U-test
+    p: 0.05
+    p_relation: "<"
+    n: 20 young and 16 old participants
+  expected:
+  - quantity: participants
+    value: 36
+    tolerance: 0
+  - quantity: young participants (under 35)
+    value: 20
+    tolerance: 0
+  - quantity: old participants (35 and over)
+    value: 16
+    tolerance: 0
+  - quantity: mean age, young
+    value: 21.0
+    tolerance: 1.36
+    unit: years
+  - quantity: mean age, old
+    value: 50.0
+    tolerance: 10.4
+    unit: years
+  criterion: Counts are exact. Groups are formed by the Methods' cut at 35 years. The sex counts
+    (9 men and 11 women young, 8 and 8 old) are compared exactly where the dataset gives sex.
+    The age difference is tested with the Mann-Whitney U test (Table 2 footnote) at p < 0.05.
+    Table 2 prints 21.1 +/- 1.4 and 49.9 +/- 10.4; either pair matches.
+- id: table1-mean-sd-spo2
+  statement: Over the 36 participants, mean SpO2 over 1 h averaged 97.7% (SD 1.25) and the SD
+    of SpO2 averaged 0.707% (SD 0.247), a small degree of variability.
+  source: Results, Variability analysis, paragraph 1; Table 1
+  quote: The descriptive statistics presented in Table 1 , show that the mean SpO 2 for the
+    population studied is 97.7%. In regards to the variability, the mean standard deviation for
+    the pulse oximetry recording was 0.707%, showing overall a small degree of variability
+  expected:
+  - quantity: mean over participants of mean SpO2
+    value: 97.7
+    tolerance: 1.25
+    unit: "%"
+  - quantity: mean over participants of the SD of SpO2
+    value: 0.707
+    tolerance: 0.247
+    unit: "%"
+  criterion: Per participant, the mean and SD of the 1 Hz SpO2 series over the recording,
+    then the mean over participants. Readings for which participants and for artifacts as in
+    the opening comment.
+- id: poincare-sd2-greater-than-sd1
+  statement: Poincare analysis shows SD2 (0.987%) larger than SD1 (0.500%), so the variability
+    is mostly long-term.
+  source: Results, Variability analysis, paragraph 1; Table 1; Figure 2
+  quote: Using Poincare' plot, we can see that overall there was higher variability across the
+    line of identity (SD2 = 0.987 vs. SD1 = 0.500). This indicates that the variability was
+    predominantly made up of long-term variations (SD2)
+  expected:
+  - quantity: mean SD1
+    value: 0.500
+    tolerance: 0.175
+    unit: "%"
+  - quantity: mean SD2
+    value: 0.987
+    tolerance: 0.351
+    unit: "%"
+  criterion: SD1 and SD2 per participant by the standard formulas (opening comment; the paper
+    gives none), averaged over participants. Reproduced when both means are within tolerance
+    and the mean SD2 exceeds the mean SD1. No test is reported for the comparison.
+- id: fig3-mean-spo2-vs-sd
+  statement: Across participants, mean SpO2 is inversely correlated with the SD of SpO2 (Pearson
+    r = -0.734, p < 0.01).
+  source: Results, Variability analysis, paragraph 1; Figure 3 and legend
+  quote: We also analyzed the relationship between mean SpO 2 level and total variability
+    (Figure 3 ), which showed that at higher SpO 2 levels there is less overall variability (
+    r = −0.734, p < 0.01)
+  statistics:
+  - test: Pearson correlation
+    statistic: r = -0.734
+    p: 0.01
+    p_relation: "<"
+    n: one point per participant
+  expected:
+    quantity: Pearson r, mean SpO2 against SD of SpO2
+    value: -0.734
+    tolerance: 0.073
+  criterion: Pearson correlation (Figure 3 legend) between each participant's mean SpO2 and SD
+    of SpO2 ("total variability", read as the SD, the measure of Table 1). Reproduced when r is
+    within tolerance and p < 0.01.
+- id: table1-dfa-alpha
+  statement: DFA of SpO2 shows a crossover, with a short-range exponent alpha1 of 1.30 (between
+    1/f and Brownian noise) and a long-range exponent alpha2 of 0.87 (between white and 1/f
+    noise).
+  source: Results, Detrended fluctuation analysis, paragraph 1; Table 1; Figure 4
+  quote: the analysis revealed there to be a "crossover phenomenon" something also seen in heart
+    rate variability analysis (Peng et al., 1995 ). The mean α 1 score for the participants
+    analyzed is 1.30 (Table 1 ), and the mean α 2 score is 0.87 (Table 1 ). The α 1 is between
+    pink noise (1/f dynamics) and Brownian noise while the α 2 is between white noise and pink
+    noise
+  expected:
+  - quantity: mean alpha1
+    value: 1.30
+    tolerance: 0.11
+  - quantity: mean alpha2
+    value: 0.87
+    tolerance: 0.10
+  criterion: DFA as in dfa.c (integration, linear detrending in boxes, boxes from 4 samples
+    with ratio 2^(1/8)), alpha the least-squares slope of log F(n) on log n. The split of
+    alpha1 and alpha2 is open; readings (a) 4 to 16 and 16 to 64 samples, (b) 4 to 16 and 16
+    to N/4. Reproduced when, under one reading, both means are within tolerance, mean alpha1
+    lies between 1 and 1.5 and mean alpha2 between 0.5 and 1 (white noise 0.5 and 1/f 1 from
+    the Methods; Brownian noise 1.5 is the standard value, as the Methods do not give it).
+    Every reading is shown.
+- id: dfa-alpha-not-correlated-with-mean-spo2
+  statement: Neither DFA exponent is significantly correlated with mean SpO2.
+  source: Results, Detrended fluctuation analysis, paragraph 1
+  quote: The relationship between the α values and mean SpO 2 level was tested, however, we found
+    no statistically significant correlation between the two
+  depends_on:
+  - table1-dfa-alpha
+  criterion: A claim of absence. The paper does not name the test; its other correlations are
+    Pearson (Figure 3 and 5 legends), so Pearson correlation of each participant's alpha1, and
+    of alpha2, with mean SpO2 at p < 0.05. Reproduced when neither is significant, under the
+    DFA reading that claim table1-dfa-alpha adopts; r and p are reported for both.
+- id: table1-sample-entropy
+  statement: The mean sample entropy of SpO2 (m = 2, r = 0.2) is 0.877 (Table 1 prints 0.89, SD
+    0.35).
+  source: Results, Sample entropy and multiscale entropy, paragraph 1; Table 1
+  quote: The mean sample entropy using a window length (m) of 2 was 0.877
+  expected:
+    quantity: mean sample entropy over participants
+    value: 0.877
+    tolerance: 0.35
+  criterion: Sample entropy per participant with m 2 and r 0.2 times the SD of the series (the
+    Methods, and sampen.m's default standardization), then the mean over participants. The text
+    gives 0.877 and Table 1 0.89; the tolerance of 0.35 covers both.
+- id: osv-entropy-vs-hrv-rrv
+  statement: The sample entropy of SpO2 (0.877) is lower than that of respiratory rate
+    variability in healthy adults (about 1.8) and closer to that of heart rate variability (about
+    1); the abstract states that OSV is more regular than both.
+  source: Discussion, The overall characteristics of OSV, paragraph 1; Abstract
+  quote: Thus, from this study it seems that the regularity of OSV (sample entropy = 0.877) is
+    closer to that of heart rate variability (HRV) data (Hautala et al., 2010 )
+  data: with_inputs
+  depends_on:
+  - table1-sample-entropy
+  criterion: The comparison values are from the literature as the paper quotes them, about 1 for
+    R-R intervals (Hautala et al. 2010) and about 1.8 for respiratory rate (Raoufy et al. 2016).
+    Reproduced when the mean sample entropy of claim table1-sample-entropy is below 1.8 and
+    nearer 1 than 1.8. No test is reported. The abstract's "more regular than heart rate
+    variability" is read as a mean below 1 and reported; it is open whether this part holds
+    at a value near 1, as Hautala et al. is quoted only as "close to 1".
+- id: fig5-sample-entropy-vs-mean-spo2
+  statement: Across participants, sample entropy is inversely correlated with mean SpO2 (Pearson
+    r = -0.779, p < 0.01), so higher SpO2 goes with more regular variability.
+  source: Results, Sample entropy and multiscale entropy, paragraph 1; Figure 5 and legend
+  quote: The relationship between Sample entropy and the mean SpO 2 level was also tested (Figure
+    5 ), and the graph showed there was a strong linear relationship between the two variables (
+    r = −0.779, p < 0.01)
+  statistics:
+  - test: Pearson correlation
+    statistic: r = -0.779
+    p: 0.01
+    p_relation: "<"
+    n: one point per participant
+  expected:
+    quantity: Pearson r, sample entropy against mean SpO2
+    value: -0.779
+    tolerance: 0.078
+  depends_on:
+  - table1-sample-entropy
+  criterion: Pearson correlation (Figure 5 legend) of each participant's sample entropy with
+    mean SpO2. Reproduced when r is within tolerance and p < 0.01.
+- id: fig6-mse-increases-with-scale
+  statement: Over the whole population, the sample entropy of SpO2 increases with the
+    coarse-graining scale of the MSE analysis.
+  source: Results, Sample entropy and multiscale entropy, paragraph 1; Figure 6 and legend
+  quote: The multiscale entropy (MSE) analysis revealed that the sample entropy increases as the
+    scale increases (Figure 6 )
+  criterion: MSE per participant over scales 1 to 20 (coarse-graining by non-overlapping means,
+    Costa et al. 2002), then the mean over participants at each scale (Figure 6). The paper
+    reports no test; the claim is judged on direction. Reproduced when the mean at scale 20
+    exceeds the mean at scale 1 and the mean curve rises over most of its steps (more than 10
+    of the 19, a rule chosen here, as the paper gives none). MSE readings (a or b for m and r, i or ii for the tolerance's SD) as in the
+    opening comment; every reading is shown.
+- id: mse-sum-vs-mean-spo2
+  statement: Across participants, the sum of the MSE values is inversely correlated with mean
+    SpO2 (r = -0.66, p < 0.001).
+  source: Results, Sample entropy and multiscale entropy, paragraph 1
+  quote: There was also a significant inverse correlation between the mean SpO 2 level and the
+    sum of the MSE values ( r = −0.66, p < 0.001)
+  statistics:
+  - test: correlation (Pearson, as in Figures 3 and 5)
+    statistic: r = -0.66
+    p: 0.001
+    p_relation: "<"
+    n: one value per participant
+  expected:
+    quantity: r, sum of MSE values against mean SpO2
+    value: -0.66
+    tolerance: 0.066
+  depends_on:
+  - fig6-mse-increases-with-scale
+  criterion: Per participant, the sum of sample entropy over scales 1 to 20; Pearson correlation
+    with mean SpO2 (the test is not named here; the paper's other correlations are Pearson).
+    Reproduced when, under one MSE reading, r is within tolerance and p < 0.001.
+- id: table2-no-age-difference-spo2-sd-dfa
+  statement: Young and old groups do not differ significantly in mean SpO2 (98.02 against 97.31%,
+    p = 0.090), SD of SpO2 (0.68 against 0.75%, p = 0.408), alpha1 (1.28 against 1.34, p =
+    0.102) or alpha2 (0.87 against 0.88, p = 0.78).
+  source: Results, The effect of aging on the variability of oxygen saturation, paragraph 1;
+    Table 2
+  quote: Firstly, looking at mean SpO 2 and standard deviation of SpO 2 , there was no significant
+    difference between the two groups (Table 2 ). The comparison of both α values (DFA) between
+    the groups also revealed no significant difference between the two participant populations
+  statistics:
+  - about: mean SpO2
+    test: two-tailed Student's t-test
+    p: 0.090
+    n: 20 young and 16 old participants
+  - about: SD of SpO2
+    test: two-tailed Student's t-test
+    p: 0.408
+    n: 20 young and 16 old participants
+  - about: alpha1
+    test: two-tailed Student's t-test
+    p: 0.102
+    n: 20 young and 16 old participants
+  - about: alpha2
+    test: two-tailed Student's t-test
+    p: 0.78
+    n: 20 young and 16 old participants
+  expected:
+  - quantity: mean SpO2, young
+    value: 98.02
+    tolerance: 0.81
+    unit: "%"
+  - quantity: mean SpO2, old
+    value: 97.31
+    tolerance: 1.59
+    unit: "%"
+  - quantity: SD of SpO2, young
+    value: 0.68
+    tolerance: 0.22
+    unit: "%"
+  - quantity: SD of SpO2, old
+    value: 0.75
+    tolerance: 0.28
+    unit: "%"
+  - quantity: alpha1, young
+    value: 1.28
+    tolerance: 0.098
+  - quantity: alpha1, old
+    value: 1.34
+    tolerance: 0.11
+  - quantity: alpha2, young
+    value: 0.87
+    tolerance: 0.11
+  - quantity: alpha2, old
+    value: 0.88
+    tolerance: 0.086
+  depends_on:
+  - population-groups
+  - table1-dfa-alpha
+  criterion: A claim of absence, judged on the paper's test, the two-tailed Student's t-test
+    (equal variances) at p < 0.05 (Methods, Statistical analysis; Table 2 footnote), for each
+    of the four measures, groups split at 35 years. Reproduced for each measure when p >= 0.05
+    and not reproduced when p < 0.05; the group means and differences are reported. alpha1 and
+    alpha2 under the DFA reading adopted in table1-dfa-alpha.
+- id: table2-no-age-difference-sample-entropy
+  statement: Sample entropy does not differ significantly between young (0.86) and old (0.90)
+    participants (p = 0.739).
+  source: Table 2
+  inferred: Numbers and p-value from Table 2 only; no sentence of the text states the comparison.
+  statistics:
+  - test: two-tailed Student's t-test
+    p: 0.739
+    n: 20 young and 16 old participants
+  expected:
+  - quantity: sample entropy, young
+    value: 0.86
+    tolerance: 0.29
+  - quantity: sample entropy, old
+    value: 0.90
+    tolerance: 0.42
+  depends_on:
+  - population-groups
+  - table1-sample-entropy
+  criterion: A claim of absence, judged on the two-tailed Student's t-test (equal variances) at
+    p < 0.05, as in Table 2. Reproduced when p >= 0.05; the group means are reported.
+- id: fig7-mse-lower-in-old
+  statement: MSE values are lower in the old group than in the young group (two-way ANOVA, age F(1,
+    19) = 99.02, p < 0.0001; scale F(19, 19) = 65.44, p < 0.0001), and the difference is larger
+    at higher scales.
+  source: Results, The effect of aging on the variability of oxygen saturation, paragraph 2;
+    Figure 7 and legend
+  quote: The multiscale entropy analysis showed a significant [ F Age (1, 19) = 99.02; p <
+    0.0001, F Scale (19, 19) = 65.44; p < 0.0001] reduction in the sample entropy values between
+    both age groups using a two-way ANOVA analysis (Figure 7 ). The difference is more apparent
+    at the higher scales
+  statistics:
+  - about: age effect
+    test: two-way ANOVA
+    statistic: F(1, 19) = 99.02
+    p: 0.0001
+    p_relation: "<"
+    n: 20 young and 16 old participants, 20 scales
+  - about: scale effect
+    test: two-way ANOVA
+    statistic: F(19, 19) = 65.44
+    p: 0.0001
+    p_relation: "<"
+    n: 20 young and 16 old participants, 20 scales
+  expected:
+  - quantity: F for age
+    value: 99.02
+    tolerance: 9.9
+  - quantity: F for scale
+    value: 65.44
+    tolerance: 6.5
+  depends_on:
+  - population-groups
+  - fig6-mse-increases-with-scale
+  criterion: MSE per participant over scales 1 to 20, group means at each scale (Figure 7). The
+    degrees of freedom (age 1, scale 19, residual 19) fit a two-way ANOVA without replication on
+    the 40 group-by-scale means, so that is the main reading (a); reading (b) is a two-way
+    ANOVA, age between participants and scale within, on the participant values. Reproduced
+    when, under one MSE reading, the age effect has p < 0.0001 with the young mean higher at most
+    scales (more than 10 of 20), and the young minus old difference is larger over scales 11 to
+    20 than over scales 1 to 10 (both rules chosen here for "more apparent at the higher
+    scales", as the paper gives none). The F values are compared under reading (a), where the
+    degrees of freedom match; under (b) only the p-values and direction. Every reading is shown.
+- id: no-sex-difference
+  statement: Mean SpO2, SD of SpO2 and the DFA exponents do not differ significantly between men
+    and women.
+  source: Results, The effect of aging on the variability of oxygen saturation, paragraph 1
+  quote: The analysis also revealed that there is no significant change in these parameters
+    between genders (data not shown)
+  depends_on:
+  - population-groups
+  - table1-dfa-alpha
+  criterion: A claim of absence. The data are not shown and the test is not named; the paper's
+    test for the same parameters between age groups is the two-tailed Student's t-test at p <
+    0.05, which is used here, men (17) against women (19), for mean SpO2, SD of SpO2, alpha1 and
+    alpha2. Reproduced when none has p < 0.05; each p and difference is reported. Needs sex per
+    participant.
+checks:
+- date: 2026-11-30
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - table1-dfa-alpha. The criterion credited the 1 to 1.5 and 0.5 to 1 bounds to the Methods, but the Methods give only 0.5 (white noise) and 1 (1/f); 1.5 for Brownian noise is now named as the standard value.
+  - osv-entropy-vs-hrv-rrv. The abstract states OSV is more regular than both HRV and respiratory rate variability, which the statement left out; added to the statement and source, and reported as a mean below 1, left open because Hautala et al. is quoted only as close to 1.
+  - fig6-mse-increases-with-scale. The more-than-10-of-19-steps rule is not in the paper; now labelled a choice made here.
+  - fig7-mse-lower-in-old. The more-than-10-of-20-scales rule and the split of scales 1 to 10 against 11 to 20 are not in the paper; now labelled choices made here for "more apparent at the higher scales".
+  - no-sex-difference. Added population-groups to depends_on, since the test needs the sex counts recorded there.
+  - Open. Tables 1 and 2 count 36 participants while the Results say one was excluded; the header names both readings (36, or 35 if the dataset marks the excluded one).
+  - Open. DFA crossover range, MSE m and r, and the per-scale tolerance SD are not fixed by the Methods or the PhysioNet code; the readings in the header stand.
+  - Open. Figure 3's "total variability" is read as the SD of SpO2 (Table 1's measure); the paper does not define it further.

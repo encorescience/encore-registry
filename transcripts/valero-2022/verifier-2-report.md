@@ -1,59 +1,78 @@
-# Verifier report, round 2: Valero et al. 2022 (doi:10.1126/science.abm1891) on DANDI 000568 v0.230705.1633
+**Verifier report, round 2: valero-2022-02**
 
-The claims file has 22 claims and the attempt record has 22 outcomes: 5 reproduced, 5 partially reproduced, 6 not reproduced and 6 blocked. I agree with 21 of them; I disagree with fig3g. The paper text (PMC author manuscript, PMC9632609) is saved as `paper/PMC9632609_bioc.json` and `paper/PMC9632609.txt`. Cell indices below are those of the current notebook. I read the new `find_fields` in `valero.py` but could not run it, because numpy is not installed here.
+**1. Outcomes**
 
-## 1. Outcomes
+The claims file has 22 claims, and the attempt record has 22 outcomes: 20 tested and 2 blocked.
 
-| Claim | Record | My view |
-|---|---|---|
-| cohort-counts | partially_reproduced | Agree (cell 17). |
-| fig1c-pulse-protocol | partially_reproduced | Agree (cell 20). |
-| fig1e-responsive-fraction | reproduced | Agree (cell 23): reading (b), 66/91 = 72.5%. |
-| fig1i-swr-decrease | reproduced | Agree (cell 27). |
-| figs10-swr-gain-vs-baseline-rate | partially_reproduced | Agree (cell 30). |
-| fig2b-theta-trough-gain | not_reproduced | Agree (cell 33). |
-| figs11-place-cell-fraction | partially_reproduced | Agree (cell 37): p = 0.20; 84.2% is outside 73 ± 7.3 and 70.6% is within 71 ± 7.1. |
-| fig2e-infield-gain | reproduced | Agree (cell 40). |
-| figs12-gain-rate-correlations | not_reproduced | Agree (cell 43). |
-| fig3a-place-cells-more-excitable | not_reproduced | Agree (cell 46), p = 0.19. This outcome flipped with the new place-cell calls, so it is fragile. |
-| fig3c-unmasked-fields | not_reproduced | Agree under the criterion (cell 49). In practice it is undecided: reading (a) has n = 9 and its interval runs 40.0 to 97.2%. |
-| fig3e-ghost-fields | partially_reproduced | Agree (cell 53). |
-| fig3f-light-stability | not_reproduced | Agree (cell 56). |
-| fig3g-spatial-information | reproduced | **Disagree: partially_reproduced.** Part 2 rests on p = 0.039 (cell 59) with dark-window control maps. Against time-matched control the increase is negative in both groups and does not differ (p = 0.3). The paper says "Random intervals (20 ms) between the light pulses served as control epochs" (`paper/PMC9632609.txt`, Results paragraph 2), which the time-matched variant follows most closely. The response says "the criterion fixed the control maps before the analysis", but the criterion fixed "time when no uLED is on", and the revision already replaced that. So the main control maps are not the pre-registered ones either, and the selection bias still favours part 2. |
-| fig4c-swr-cofiring-place-pairs | reproduced | Agree under the criterion (cell 62). It is weak: p = 0.032, carried by sess9 alone, and the participation variant gives p = 0.056. The coefficient for place/non-place pairs (0.062) equals that for place pairs (0.060), so the contrast the claim describes is absent. |
-| fig4d-light-unmasked-cofiring | not_reproduced | Agree (cell 65). |
-| fig1j, fig1km, figs9, fig3h, fig4ef, fig4gh | blocked | Agree. The figs9 proxy (cell 68) is shown, and the reason it stays blocked is sound. |
+I agree with these 20 outcomes:
+- cohort-counts: partially reproduced
+- fig1e: reproduced (reading b)
+- fig1i: reproduced
+- figs10: partially reproduced. The separate-epoch baseline gives ρ = −0.345, still outside tolerance (cell 47).
+- fig2b: not reproduced
+- figs11: not reproduced
+- fig2e: reproduced
+- figs12: not reproduced
+- fig3a: reproduced. It rests mostly on fCamk5. In the cohort, p = 0.045, and 0.070 with coherence on the unsmoothed map (cell 27).
+- fig3f: not reproduced
+- fig3g: reproduced
+- fig4c: partially reproduced
+- fig4d: reproduced, but only just: p = 0.0498 (cell 56).
+- figs9: reproduced
+- fig3h: not reproduced. The other tie rule gives the same, so marking it unassumed is right.
+- fig4ef: not reproduced
+- fig4gh: partially reproduced
+- fig1j: blocked
+- fig1km: blocked
+- fig1c: partially reproduced. In round 1 I gave reproduced. The criterion as written counts every uLED with at least 1000 pulses, and 3 of 219 fall outside the range (cell 9). Partial is the faithful reading, and the question has been put to a reader.
 
-## 2. Statements the numbers do not support, or overstate
+Two outcomes are marked `assumed: true`: fig3c (reproduced) and fig3e (reproduced). Both state the assumption that coherence is taken on the smoothed map. It can be argued from the supplement's text ("Place fields were defined from these rate maps"). However, the notebook's own synthetic test shows that on the smoothed map the bound passes a flat map with no field 99 to 100% of the time (cell 16). It also passes 98.9% of the light maps of non-place cells (cell 30). So under this reading the coherence bound decides nothing, and fields come from peak and width alone.
 
-- **Cell 54, and the fig3e notes in the record:** "For 70 control fields of light-responsive place cells" / "For 70 place fields", and "14 light fields" / "14 unmasked fields". Cell 53 prints "n = 70 field directions" (fig2e has 80 fields), and the 14 are field directions from 7 cells.
-- **Record, figs10 notes:** "is negatively correlated with the baseline rate … in every subject (-0.37 to -0.71) and every session." The sign is negative in every session, but 3 sessions are not significant (cell 30: fCamk1 sess13 p = 0.12, fCamk3 sess13 p = 0.29, fCamk5 sess14 p = 0.81). Cell 31 words this correctly ("negative").
-  - **Cells 31 and 30, and the record:** "Without the three sessions whose ripples fail the clock check". Only two of the three are in the analysis (fCamk5 sess10 has under 50 first-epoch ripples). n drops by 111 = 70 + 41.
-- **Cell 24:** "none of the 364 tests passes, so false positives do not inflate these fractions." The sham tests were run on PreStim only (cell 23), so they cover reading (a). The outcome rests on reading (b), which has no sham test.
-- **Cell 57:** "Leaving the laps without stimulation out of the control maps changes little (p = 0.059 and 0.39)". Also the record's fig3f response that this variant was added. The variant cannot differ: dark windows exist only next to deposited pulses, so unstimulated laps already contribute no control time. The control medians are identical (0.714 and 0.527, cell 56).
-- **README row:** "Ripple cofiring tracks spatial overlap for place cell pairs only | Reproduced". Cell 62 contradicts "only": place/non-place pairs give rho 0.062 against 0.060 for place pairs.
-- **README row:** "Spatial information, control against light | Reproduced" and the Summary row for fig3g: see my disagreement above.
-- I checked every other sentence of the Result cells, the Summary, the README and the record's notes against the printed outputs, and they are supported.
-- **My round-1 reasons:** the record states them faithfully, close to my own words. It adds the relevant problem numbers (fig1e: 5; fig2b: 4; figs11: 1 and 2; fig3c: 3; fig3f: 10 and 7; fig3g: 7; figs9: 11). It drops the round-1 cell numbers, which would be stale now anyway.
+fig3c also rests on the claims header's 2.2 cm light-map bins. This is my round-1 misreading point, still in the claims file: the supplement says "pulses were grouped in 5 cm bins" for the place-field analysis. With 5 cm bins, fig3c gives 31.8% (smoothed map) and 3.5% (unsmoothed map), both outside 69.3 ± 6.9 (cell 30). The deviation mentions the bins, but the assumption it marks covers coherence only. I accept both outcomes only as conditional on the coherence assumption and the claims header's 2.2 cm bins. They are not robust results.
 
-## 3. Round-1 points
+**2. Statements against the outputs**
 
-**Resolved:**
-- **1 (missing pulses).** The device lists 12 uLEDs, the files hold 6 series, and deposited pulses come at 5.76 and 7.50 per s. Control time is now restricted to the dark windows.
-- **2 (field rule).** `find_fields` now has the sub-field and dip rules; changing the rule alone moves 1 cell.
-- **4 (theta).** The LFP rate and start are now read from the file and checked, the ripple-power check is repeated inside the Maze epoch, control-window spikes have a circular mean of 128 and 130°, and the theta-band light artifact is small.
-- **5 (chance level).** N_BOOT is now 500, and 0 of 364 sham tests pass.
-- **6 (fig2e ratio).** Now stated in the notes.
-- **8 (fig4d).** Moot, since the outcome is now not_reproduced.
-- **9 (figs10 unlabelled first epoch).** The variant restricted to labelled sessions gives -0.450.
-- **10 (fig3f halves).** Resolved by construction, as above.
-- **11 (figs9).** The proxy and the units columns are now printed.
-- **12 (paper's counts).** Now recorded as a finding.
-- **Section C items.** All answered except the Methods.
+- **Cell 68 (fig4ef) and the matching record notes** do not match the outputs of cells 66 and 67. The outcome itself is unaffected.
 
-**Remaining, bearing on a conclusion:**
-1. **fig3g (problem 7).** The outcome should be partially_reproduced, as argued above.
-2. **No chance level for reading-(a) light fields.** This affects fig3c reading (a), and the unmasked groups in fig3e to fig3g. Reading-(a) light maps use only the uLEDs each cell responds to, so they have less time than the all-uLED light maps (12.1% and 10.7% of lap time, cell 35). Yet the thinned null (15.8%, cell 49) is matched to the all-uLED time of reading (b). All 7 unmasked cells have light fields in both directions (14 field directions, cell 51), against 70 directions for 48 place cells. Noise fields from sparse maps may explain part of the 77.8%.
-3. **Problem 3 (two sessions, one mouse).** The record now states it, with intervals. Still, fig3a and fig4c changed outcome with the place-cell calls alone, and fig4c rests on sess9.
-4. **Minor: the dark-window premise.** It assumes every offset is at least 20 ms. In PreStim, 3 to 4% of deposited end-to-start offsets are under 10 ms or negative (cell 11), so the stated protocol does not hold exactly.
-5. **Methods.** The supplement is still unavailable, so the response test, field rule and control rule remain unchecked against the paper.
+  | Statement | Output |
+  |---|---|
+  | "51 are place-only and 177 mixed" | 52 PC and 178 mixed |
+  | "median 0.273 against 0.061" | med_PC 0.266 |
+  | "(0.195, p = 9.0e-22)" | 0.196, p = 7.5e-23 |
+  | "p = 0.81 for assembly type and 0.82 for the interaction" | 0.743 and 0.792 |
+  | "by 0.030 and 0.018" | −0.032 and −0.018 |
+  | seeds: "type p 0.35 to 0.996, interaction p 0.71 to 0.91" | type 0.25 to 0.925, interaction 0.80 to 0.99 |
+
+- **Cell 25 (figs12):** "only reading (i) against the waking rate is positive (p = 0.055)". Reading (i) against the first-epoch rate is also positive, ρ = 0.015 (cell 24).
+- **Cell 19 and the record (figs11):** "the difference comes from the fCamk5 sessions". fCamk3 alone shows 43.6% against 52.7% (cell 18). The cohort, taken together, shows no difference.
+- **Summary (cell 81):** "167,707 spurious sub-millisecond pulse entries". Of these, 166,033 are under 1 ms (cell 76).
+- **README:** "on the unsmoothed map almost no light map passes". 2.5% of non-place light maps pass, but 20% of place-cell light maps do (cell 30).
+- **Claims file header, lines 2 to 6:** still says the supplement could not be obtained, which contradicts the amendment on line 20.
+
+Every other "**Result:**" sentence, the Summary, the README and the record notes match the printed outputs.
+
+My round-1 reasons are stated faithfully in the record. They are mostly my table text, with the matching problem points merged in.
+
+**3. Round-1 points**
+
+Resolved:
+- 3: the fig3e group is now non-place cells only.
+- 5: a separate-epoch baseline was added.
+- 6: a test stratified by mouse was added (van Elteren).
+- 8: the other tie rule and a chance level were added.
+- 9: the 10 ms kernel is applied.
+- 10, 11, 12 and 13.
+- 14: the computed phase agrees with the deposited `theta_phase`.
+- From section C: agreement with the lab's flag split by test, table order (24 of 24 sorted), and the fig1c shanks.
+
+Still open and bearing on a conclusion:
+- **Point 1 (coherence), partly resolved.** Coherence is now taken the same way for control and light maps, and both readings are shown everywhere. But neither reading recovers the paper's place cells: 49.4% and 45.3% are place cells, against 73% in the paper (cell 16). The non-place set is therefore much larger than the paper's, which affects fig3a, fig3c, fig3e, fig3g, fig4c, fig4d, fig4ef and fig4gh. The fig3c and fig3e outcomes turn on this reading.
+- **Point 2 (5 cm bins), not resolved in the claims file.** It now decides fig3c, which is not reproduced under 5 cm bins with either coherence reading.
+- **Point 4 (session set), put to a reader.** In the cohort, figs11 finds no difference (p = 0.28), which would make it partially reproduced.
+- **Point 7 (fig4d), put to a reader.** Control maps correlate more strongly than light maps (ρ 0.054 against 0.033).
+
+**4. Critical findings**
+
+No finding in the attempt record is rated `critical`.
+
+The only finding rated `major` is the non-stimulated shank of fCamk1 sess16 (cell 80, which shows what the finding states). Major is right. The mislabel contradicts the shank column of the pulse table in the same file, so it can be seen in the files. The lab's `light_driven` count for that session (11 of 50) feeds the paper's own total of 611, so the deposit faithfully reflects the paper's classification. The four `minor` findings are shown in cells 79, 76, 77 and 78, and the problems they describe can be seen from the values.
