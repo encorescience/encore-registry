@@ -43,13 +43,14 @@ Where each parameter comes from:
     follows its structure with the conjugate, reading "literal" follows it as written. The null
     shuffles the frequency bins and recomputes PSI (Methods); psianalysis.m draws two
     independent permutations, which "trialwise" and "literal" follow. Only "nolte" gives a Z
-    with an sd near 1 under nulls (white noise; trials shuffled per channel, the psisurr_ keys),
-    so it is the reading adopted for the claims' Z thresholds.
+    close to calibrated under nulls (white noise; trials shuffled per channel, the psisurr_ keys):
+    sd 1.2 to 1.4, with 9 to 14% of |Z| above 1.96 against 5%, so its threshold is liberal; the
+    others have sd 33 to 104. It is the reading adopted for the claims' Z thresholds.
   * The code's selection of processing trials (tfr_compute.m, erp_compute.m: encmain indices
     applied to proc as stored) is kept as a variant (erp_proc_codeidx_*, tfr_proc_codeidx_*).
     psi_compute.m selects with proc's own trialinfo (subtracterp.m), which matches its data.
 - Clock check (decode_auc): cross-validated decoding of the hemifield and trial type from single
-  trials in 100 ms windows; a standard choice of classifier, not a measure of the paper.
+  trials in 100 ms windows, and of the previous and next trial's hemifield (labels shifted by one); a standard choice of classifier, not a measure of the paper.
 - Standard choices that cannot change a result: the random seeds; the FIR filter of the ERPs
   (FieldTrip's default order 3 * fix(fs / 30) with a Hamming window, applied forwards and
   backwards, to the trial average, which is the same as averaging filtered trials).
@@ -377,6 +378,20 @@ def process_subject(sid: str, n_perm_psi: int = 1000) -> dict:
     for seg, x, info in (("enc", enc, ti), ("proc", proc, d["proc"]["trialinfo"]), ("pre", pre, ti)):
         res[f"dec_{seg}_vhf"] = decode_auc(x, info[:, 2], seed=1)
         res[f"dec_{seg}_type"] = decode_auc(x, info[:, 3], seed=2)
+    # labels shifted by one trial: the hemifield of the trial table's previous and next row in the
+    # same file, decoded from each segment of the trial (a check on the labels, as above)
+    if csv is not None:
+        lk = link_trials(csv, ti)
+        vhf_t, blk = csv["vhf"].to_numpy(), csv["block"].to_numpy()
+        for nm, step in (("prev", -1), ("next", 1)):
+            j = lk + step
+            ok = (lk >= 0) & (j >= 0) & (j < len(csv))
+            ok[ok] &= blk[j[ok]] == blk[lk[ok]]
+            y = vhf_t[j[ok]]
+            res[f"lag_{nm}_n"] = int(ok.sum())
+            res[f"lag_{nm}_same"] = float((y == vhf_t[lk[ok]]).mean())
+            for seg, x in (("enc", enc), ("proc", proc_al), ("pre", pre)):
+                res[f"dec_{seg}_vhf_{nm}"] = decode_auc(x[ok], y, seed=1)
     # ---------------- ERP
     base = lowpass_fir(pre[correct].mean(0)).mean(-1)
     res["erp_base"] = base.astype(np.float32)
