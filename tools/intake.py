@@ -370,8 +370,14 @@ def plain(value):
 
 
 def schema_problems(doc, name: str, schemas: Path | None) -> list[str]:
-    """Problems against the protocol's schema, when tools/protocol.sh has laid it over the checkout."""
-    path = (schemas or ROOT / "schemas") / f"{name}.schema.json"
+    """Problems against the protocol's schema, when the protocol is laid over the checkout or installed."""
+    if schemas is None:
+        try:
+            import use_protocol
+            schemas = use_protocol.PROTOCOL / "schemas"
+        except SystemExit:
+            schemas = ROOT / "schemas"
+    path = schemas / f"{name}.schema.json"
     if not path.is_file():
         return []
     import jsonschema

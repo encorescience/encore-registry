@@ -15,6 +15,7 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "tools"))
 
 import build_site as site  # noqa: E402
+import use_protocol  # noqa: E402
 
 OUTCOMES = [{"claim": "a", "outcome": "reproduced"}, {"claim": "b", "outcome": "blocked"}]
 
@@ -1495,7 +1496,7 @@ def test_the_page_for_archives_has_the_check_in_review_the_registrys_data_and_th
     for href in (site.RUN_REQUEST_URL, site.QUEUE_DOC_URL, site.RUNNER_URL, f"{site.PROTOCOL_BLOB}/docs/outside-runs.md"):
         assert f'<a href="{href}">' in runs, href
     assert "<code>encore request</code>" in runs and "a repeat on a new version" in plain_text(runs)
-    assert (REPO / "docs" / "outside-runs.md").is_file()
+    assert (use_protocol.PROTOCOL / "docs" / "outside-runs.md").is_file()
     limits = plain_text(main[main.index('id="limits"'):])
     assert "The checks are made by AI agents, and agents make mistakes." in limits
     assert "The next attempt takes their response into account." in limits
@@ -1646,7 +1647,7 @@ def test_an_outcome_that_rests_on_an_assumption_says_so():
 
 def test_the_schema_keeps_quotes_inferences_and_links_apart():
     from jsonschema import Draft202012Validator
-    schema = Draft202012Validator(json.loads((REPO / "schemas" / "claims.schema.json").read_text()))
+    schema = Draft202012Validator(json.loads((use_protocol.PROTOCOL / "schemas" / "claims.schema.json").read_text()))
     base = {"schema_version": 2, "dataset": {"archive": "dandi", "id": "000001"}, "paper": "doi:10.1000/x"}
     claim = {"id": "a", "statement": "S.", "source": "Figure 1"}
     assert schema.is_valid({**base, "claims": [{**claim, "quote": "Q."}]})
@@ -2160,7 +2161,7 @@ def test_a_finding_is_about_the_data_or_the_paper_and_shown_where_it_belongs(bui
 
 def test_a_finding_that_names_its_datasets_is_on_those_datasets_only():
     import jsonschema, json
-    schema = json.loads((REPO / "schemas" / "attempt.schema.json").read_text())["properties"]["findings"]
+    schema = json.loads((use_protocol.PROTOCOL / "schemas" / "attempt.schema.json").read_text())["properties"]["findings"]
     ok = [{"kind": "other", "statement": "S.", "about": "data", "datasets": ["000001"]}]
     jsonschema.validate(ok, schema)
     for bad in ([{"kind": "other", "statement": "S.", "about": "both"}], [{"kind": "other", "statement": "S.", "datasets": []}]):
@@ -2208,8 +2209,10 @@ def test_problems_that_change_results_come_first_under_their_version_on_a_datase
         rest = [f for a in live for f in a["findings"] if not f["changes_results"] and f["scope"] == "current"]
         for f in worst[:1]:
             for g in rest[:1]:
-                assert page.index(site.e(f["statement"])) < page.index("Other findings") < page.index(site.e(g["statement"])) \
-                    or len({site.version_text(a) for a in live}) > 1
+                # With more than one version tested, the two can sit under different versions, and then the page has
+                # no "Other findings" heading at all; test that first, as page.index raises when the heading is absent.
+                assert len({site.version_text(a) for a in live}) > 1 \
+                    or page.index(site.e(f["statement"])) < page.index("Other findings") < page.index(site.e(g["statement"]))
         assert ("Problems that change results" in page) == bool(worst)
         assert (site.CHANGES_RESULTS in rows[key]["found"]) == bool(worst)
         for f in worst:
@@ -2677,3 +2680,18 @@ def test_only_a_current_finding_makes_a_dataset_one_whose_data_change_results():
     assert "not rechecked since" in site.finding_tags(older)
     assert "See the code that shows this finding" in site.finding_code("notebooks/x/a.html#cell-id=c1")
     assert site.finding_code(None) == ""
+
+
+def test_runners_page(built):
+    """The page for an organization that runs attempts from its own fork of encore-runner: it is linked from the
+    foot of every page and from the check page, and points to the protocol's documentation of outside runs."""
+    data, out = built
+    page = (out / "runners" / "index.html").read_text()
+    assert "<h1>Add attempts to the registry</h1>" in page
+    assert f'href="{site.RUNNER_REPO_URL}"' in page and f'href="{site.OUTSIDE_RUNS_DOCS}"' in page
+    assert page.count('<li class="panel"><span class="offer-n">') == 4
+    home = (out / "index.html").read_text()
+    footer = home[home.index("<footer>"):home.index("</footer>")]
+    assert '<a href="runners/">Run attempts yourself</a>' in footer
+    assert 'href="../runners/">Add attempts to the registry</a>' in (out / "check" / "index.html").read_text()
+    assert f"{site.SITE_URL}runners/" in (out / "sitemap.xml").read_text()
