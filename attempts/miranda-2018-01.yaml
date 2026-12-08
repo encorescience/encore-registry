@@ -1,0 +1,495 @@
+schema_version: 3
+id: miranda-2018-01
+datasets:
+- archive: physionet
+  id: culm
+  version: 1.0.0
+  doi: 10.13026/c24t0m
+  relation: primary
+paper: doi:10.1038/s41598-018-29470-y
+date: 2026-12-08
+entry: miranda-2018
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/48059860987
+inputs:
+- what: The design of the noise simulation (Equation S1, 100 series of 30 elements at 120 Hz, D uniform
+    from 5 mm to 2, 1 or 0.2 m, uniform additive noise), from the Supplementary Information, page 2. The
+    simulated series are generated in the notebook; no data are read.
+  source: 10.1038/s41598-018-29470-y
+outcomes:
+- claim: fig1b-one-third-power-law
+  outcome: not_reproduced
+  notebook: reproduce_miranda_2018.ipynb
+  output: claim:fig1b-one-third-power-law
+  measured: 0.358
+  notes: Per subject and ellipse, the slope of log speed on log radius of curvature over all samples.
+    With speed over x and y the median over the 50 trials is 0.358 (filter order 4) and 0.363 (order 2),
+    inside 0.30 to 0.37, but no subject has 4 of its 5 ellipses in that range (the best has 2 or 3). With
+    x, y and z the median is 0.420 and 0.427, outside. Slopes run from 0.17 to 0.83; S05 has 0.62 to 0.83
+    on its four larger ellipses. All four readings give the same outcome, so the representative subject
+    (O10) does not matter, as none of the ten qualifies.
+  deviations:
+  - Radius of curvature from the first and second derivatives of the filtered positions (central differences),
+    a standard formula; the paper gives none (as the criterion says).
+  - Every subject is run, as the representative subject is not named (claims O10).
+- claim: fig1c-two-elements-per-repetition
+  outcome: reproduced
+  notebook: reproduce_miranda_2018.ipynb
+  output: claim:fig1c-two-elements-per-repetition
+  measured: 2.0
+  notes: Retained elements on the paper's x axis (files' Y) per ellipse trial, divided by 5. The median
+    over subjects and sizes is 2.0 under every reading (1.6 to 4.4 over trials); S02 has 4.0 to 4.4 per
+    repetition on every ellipse. With the files' X column the median is 2.2, outside 2 +/- 0.2. The median
+    element correlation with Equation 5 on this axis is 0.869 (interquartile 0.783 to 0.929); the shape
+    is judged in ellipse-group.
+  deviations:
+  - The paper's x (medio-lateral) is the files' Y column and its y the files' X column (finding 1); the
+    analysis uses the paper's axes.
+  - The incomplete segments before the first and after the last zero crossing of each trial are dropped
+    (claims O5, a standard choice).
+- claim: ellipse-group
+  outcome: partially_reproduced
+  notebook: reproduce_miranda_2018.ipynb
+  output: claim:ellipse-group
+  measured:
+  - 0.8047
+  - 0.6401
+  - 0.9386
+  - 1.203
+  notes: Main reading, shape correlation 0.805 +/- 0.051, exponent 0.640 +/- 0.120, regression correlation
+    0.939 +/- 0.037, all inside the paper's SDs; mean K 1.20 +/- 1.17 with D in m, outside 0.43 +/- 0.38
+    (1.2E-4 in cm and 1.2E-6 in mm, also outside). Every reading matches 1 to 3 of the 4 values; with
+    per-subject medians the shape correlation is 0.850, and with the peak velocity rule the regression
+    correlation is 0.941, just outside. Per-subject K runs from 0.0002 (S05) to 3.47 (S04). With the forward-difference
+    variant of O2 the values are 0.803, 0.640, 0.939 and 1.20.
+  deviations:
+  - Main reading (claims O1, O2, O4, O6, O7) is a zero-phase 4th-order Butterworth, central-difference
+    velocity, the 1 cm/s minimum on the element's mean absolute velocity, the per-subject mean of element
+    correlations and K with D in m. The readings agree on the outcome.
+  - The paper's x (medio-lateral) is the files' Y column and its y the files' X column (finding 1); the
+    analysis uses the paper's axes.
+  - The incomplete segments before the first and after the last zero crossing of each trial are dropped
+    (claims O5, a standard choice).
+  - K is computed per element as t_f^6 / (60 D)^2 (Equation 4) and averaged over the subject's elements
+    (Introduction, paragraph 9), then over subjects.
+- claim: purefreq-shape
+  outcome: reproduced
+  notebook: reproduce_miranda_2018.ipynb
+  output: claim:purefreq-shape
+  measured:
+  - 0.8253
+  - 0.8372
+  - 0.8707
+  - 0.849
+  assumed: true
+  notes: Per-subject means, 0.825 +/- 0.028, 0.837 +/- 0.047, 0.871 +/- 0.048 and 0.849 +/- 0.042 for
+    nu = 3, 4/3, 4/5 and 0, all inside, under both filter orders and both velocity rules. With per-subject
+    medians they are 0.893 to 0.918 and nu = 3 (0.898 to 0.901) is outside 0.83 +/- 0.04, so 2 or 3 of
+    4 match (partially reproduced). S010 has three of the four nu = 0 sizes.
+  deviations:
+  - Assumed, per subject the mean of the element correlations (claims O6, reading a). The paper reports
+    every group value as mean and SD and says descriptive statistics were means and standard deviations
+    (Methods, Statistical Analyses), so the mean is the reading it best supports; the median reading is
+    shown and gives a different outcome. Asked of the authors (finding 9).
+  - The paper's x (medio-lateral) is the files' Y column and its y the files' X column (finding 1); the
+    analysis uses the paper's axes.
+  - The incomplete segments before the first and after the last zero crossing of each trial are dropped
+    (claims O5, a standard choice).
+  - File names map to figures as the project page gives them (Triangle nu = 3, Flower 4/3, SuperMegaCloud
+    4/5, Spiral 0).
+- claim: purefreq-scaling
+  outcome: partially_reproduced
+  notebook: reproduce_miranda_2018.ipynb
+  output: claim:purefreq-scaling
+  measured:
+  - 0.5733
+  - 0.7525
+  - 0.6714
+  - 0.6496
+  - 0.9026
+  - 0.9447
+  - 0.9401
+  - 0.9112
+  - 0.2455
+  - 0.02598
+  - 0.0131
+  - 0.08534
+  notes: Main reading, exponents 0.573, 0.752, 0.671 and 0.650 (nu = 3, 4/3, 4/5, 0), all inside. Regression
+    correlations 0.903, 0.945, 0.940 and 0.911, each higher than the paper's 0.79, 0.91, 0.87 and 0.83
+    and outside its SDs. K with D in m 0.245, 0.026, 0.0131 and 0.085; the first and third match. 6 of
+    12 match with D in m and 7 of 12 with D in cm or mm, under every reading.
+  deviations:
+  - Main reading (claims O1, O2, O4, O6, O7) is a zero-phase 4th-order Butterworth, central-difference
+    velocity, the 1 cm/s minimum on the element's mean absolute velocity, the per-subject mean of element
+    correlations and K with D in m.
+  - The paper's x (medio-lateral) is the files' Y column and its y the files' X column (finding 1); the
+    analysis uses the paper's axes.
+  - The incomplete segments before the first and after the last zero crossing of each trial are dropped
+    (claims O5, a standard choice).
+- claim: handwriting-shape
+  outcome: partially_reproduced
+  notebook: reproduce_miranda_2018.ipynb
+  output: claim:handwriting-shape
+  measured:
+  - 0.8448
+  - 0.7956
+  - 0.821
+  - 0.7316
+  notes: Per-subject means, Boston cursive 0.845, Boston capitals 0.796, Harvard cursive 0.821, Harvard
+    capitals 0.732; the two cursive values match and the two capitals values are below the paper's (0.84
+    +/- 0.03 and 0.81 +/- 0.06). With per-subject medians 1 of 4 matches. Without S07 in the Boston tasks
+    the Boston values are 0.849 and 0.792, the same pattern. All readings give partially reproduced.
+  deviations:
+  - Main reading (claims O1, O2, O4, O6, O7) is a zero-phase 4th-order Butterworth, central-difference
+    velocity, the 1 cm/s minimum on the element's mean absolute velocity, the per-subject mean of element
+    correlations and K with D in m.
+  - S07's files Bostonca04 to 06 are taken as Boston cursive, from their pen lifts (finding 2); leaving
+    S07 out of both Boston tasks is shown as a variant.
+  - The incomplete segments before the first and after the last zero crossing of each trial are dropped
+    (claims O5, a standard choice).
+- claim: handwriting-scaling
+  outcome: partially_reproduced
+  notebook: reproduce_miranda_2018.ipynb
+  output: claim:handwriting-scaling
+  measured:
+  - 0.6104
+  - 0.685
+  - 0.5866
+  - 0.6659
+  - 0.8124
+  - 0.8341
+  - 0.755
+  - 0.7767
+  - 0.004499
+  - 0.004975
+  - 0.02366
+  - 0.02871
+  notes: Main reading, exponents 0.610, 0.685, 0.587 and 0.666, all inside. Regression correlations 0.812,
+    0.834, 0.755 and 0.777; Boston capitals is outside 0.68 +/- 0.11. K with D in m 4.5E-3, 5.0E-3, 2.4E-2
+    and 2.9E-2, each above its tolerance; with D in cm or mm every K matches. 7 of 12 match with D in
+    m and 11 of 12 with D in cm or mm, under every reading. The statement's K of order 1E-3 holds for
+    the two Boston tasks in m and not for Harvard.
+  deviations:
+  - Main reading (claims O1, O2, O4, O6, O7) is a zero-phase 4th-order Butterworth, central-difference
+    velocity, the 1 cm/s minimum on the element's mean absolute velocity, the per-subject mean of element
+    correlations and K with D in m.
+  - S07's files Bostonca04 to 06 are taken as Boston cursive, from their pen lifts (finding 2); leaving
+    S07 out of both Boston tasks is shown as a variant.
+  - The incomplete segments before the first and after the last zero crossing of each trial are dropped
+    (claims O5, a standard choice).
+- claim: threed-shape
+  outcome: reproduced
+  notebook: reproduce_miranda_2018.ipynb
+  output: claim:threed-shape
+  measured:
+  - 0.7538
+  - 0.8247
+  assumed: true
+  notes: Per-subject means, 0.754 +/- 0.062 for the can and 0.825 +/- 0.031 for random movements, inside
+    under every filter order and velocity rule. With per-subject medians 0.858 and 0.928, both outside.
+    Reading O3 (pen tip or hand marker for random movements) cannot be run, as each file holds one marker.
+    S02 and S08 have four can trials, all used.
+  deviations:
+  - Assumed, per subject the mean of the element correlations (claims O6, reading a). The paper reports
+    every group value as mean and SD and says descriptive statistics were means and standard deviations
+    (Methods, Statistical Analyses), so the mean is the reading it best supports; the median reading is
+    shown and gives a different outcome. Asked of the authors (finding 9).
+  - The incomplete segments before the first and after the last zero crossing of each trial are dropped
+    (claims O5, a standard choice).
+  - Each file holds one marker (project page, Files); which one is not said, so the marker reading of
+    claims O3 and positions relative to the sternum cannot be run.
+- claim: threed-scaling
+  outcome: partially_reproduced
+  notebook: reproduce_miranda_2018.ipynb
+  output: claim:threed-scaling
+  measured:
+  - 0.6658
+  - 0.6676
+  - 0.9572
+  - 0.9104
+  - 0.009623
+  - 0.0003273
+  notes: Main reading, exponents 0.666 (can) and 0.668 (random) and can regression correlation 0.957 match.
+    The random regression correlation is 0.910 against 0.72 +/- 0.05. The can K is 9.6E-3 with D in m,
+    above 3.10E-3 +/- 2.32E-3, and below it in cm or mm; the random K 3.3E-4 matches. 4 of 6 under the
+    main reading, 3 or 4 under the others.
+  deviations:
+  - Main reading (claims O1, O2, O4, O6, O7) is a zero-phase 4th-order Butterworth, central-difference
+    velocity, the 1 cm/s minimum on the element's mean absolute velocity, the per-subject mean of element
+    correlations and K with D in m.
+  - The incomplete segments before the first and after the last zero crossing of each trial are dropped
+    (claims O5, a standard choice).
+- claim: oned-with-targets
+  outcome: partially_reproduced
+  notebook: reproduce_miranda_2018.ipynb
+  output: claim:oned-with-targets
+  measured:
+  - 0.8317
+  - 0.5814
+  - 0.9209
+  - 0.01783
+  notes: Main reading, shape correlation 0.832 +/- 0.027 (outside 0.89 +/- 0.03), exponent 0.581 +/- 0.044
+    (outside 0.55 +/- 0.03), regression correlation 0.921 (inside), K 0.0178 with D in m (outside 7.03E-3
+    +/- 7.24E-3, inside in cm or mm). With per-subject medians the shape correlation is 0.898 (inside).
+    The exponent is outside under every reading the claims file names (0.581 to 0.591); only the forward-difference
+    variant of O2 gives 0.580, on the bound, and with medians and D in cm that variant matches all four.
+    On the files' X column only 5 subjects have any elements.
+  deviations:
+  - Main reading (claims O1, O2, O4, O6, O7) is a zero-phase 4th-order Butterworth, central-difference
+    velocity, the 1 cm/s minimum on the element's mean absolute velocity, the per-subject mean of element
+    correlations and K with D in m.
+  - The paper's x (medio-lateral) is the files' Y column and its y the files' X column (finding 1); the
+    analysis uses the paper's axes.
+  - The incomplete segments before the first and after the last zero crossing of each trial are dropped
+    (claims O5, a standard choice).
+  - The axis is the paper's x, the files' Y column, along which the ruler movements run (about 1.2 m against
+    3 cm on X).
+- claim: oned-without-targets
+  outcome: partially_reproduced
+  notebook: reproduce_miranda_2018.ipynb
+  output: claim:oned-without-targets
+  measured:
+  - 0.131
+  - 0.2812
+  notes: Shape correlation 0.131 +/- 0.136 (0.087 with medians), inside 0.13 +/- 0.13. The correlation
+    of log mean velocity with log displacement is 0.281 +/- 0.195 (0.249 with order 2) and on linear values
+    0.203, all outside 0.08 +/- 0.08; per subject it runs from 0.081 to 0.653. 88 to 101 elements per
+    subject. All readings give partially reproduced.
+  deviations:
+  - Main reading (claims O1, O2, O4, O6, O7) is a zero-phase 4th-order Butterworth, central-difference
+    velocity, the 1 cm/s minimum on the element's mean absolute velocity, the per-subject mean of element
+    correlations and K with D in m.
+  - The paper's x (medio-lateral) is the files' Y column and its y the files' X column (finding 1); the
+    analysis uses the paper's axes.
+  - The incomplete segments before the first and after the last zero crossing of each trial are dropped
+    (claims O5, a standard choice).
+- claim: fig6a-friedman
+  outcome: not_reproduced
+  notebook: reproduce_miranda_2018.ipynb
+  output: claim:fig6a-friedman
+  measured: 64.3
+  assumed: true
+  notes: Main reading, chi-squared 64.30 with 12 degrees of freedom, p = 3.7E-9; p < 0.05 holds but chi-squared
+    is 0.20 below the lower bound of 64.50. Over the ten readings chi-squared runs from 58.9 to 64.6,
+    and one (order 4, peak rule, per-subject means) gives 64.63, inside. At 13 degrees of freedom the
+    main value would give p = 8.8E-9; the paper's p is the 13-degree tail of 71.67, while Table S1 has
+    13 tasks (12 degrees). Without S07 in the Boston tasks (9 subjects) chi-squared is 63.36.
+  deviations:
+  - Main reading (claims O1, O2, O4, O6, O7) is a zero-phase 4th-order Butterworth, central-difference
+    velocity, the 1 cm/s minimum on the element's mean absolute velocity, the per-subject mean of element
+    correlations and K with D in m. The readings disagree on the outcome (one of ten is inside); the main
+    reading is adopted, as for the shape claims (finding 9).
+  - S07's files Bostonca04 to 06 are taken as Boston cursive, from their pen lifts (finding 2); leaving
+    S07 out of both Boston tasks is shown as a variant.
+  - The test uses the 13 tasks of Table S1; the paper's test had a 14th group it does not name (claims
+    header).
+- claim: fig6a-tables1-conover
+  outcome: reproduced
+  notebook: reproduce_miranda_2018.ipynb
+  output: claim:fig6a-tables1-conover
+  measured: 12
+  assumed: true
+  notes: Main reading, 1D without targets differs from all 12 tasks at p < 0.05 (8.8E-14 to 0.040, the
+    largest against Harvard capitals; Table S1 gives 5E-10 to 0.02), and the other tasks' mean correlations
+    are 0.732 to 0.871, inside 0.69 to 0.98. 31 of the 66 pairs among the other tasks differ. Nine of
+    ten readings give 12 of 12; order 2 with the peak rule and per-subject medians, and the forward-difference
+    variant with medians, give 11.
+  deviations:
+  - Main reading (claims O1, O2, O4, O6, O7) is a zero-phase 4th-order Butterworth, central-difference
+    velocity, the 1 cm/s minimum on the element's mean absolute velocity, the per-subject mean of element
+    correlations and K with D in m. The readings disagree (one named reading gives partially reproduced);
+    the main reading is adopted (finding 9).
+  - Conover test as implemented by scikit-posthocs posthoc_conover_friedman with no adjustment, which
+    follows the unadjusted t-distribution form of the R package PMCMR.
+- claim: fig6bc-scaling-range
+  outcome: reproduced
+  notebook: reproduce_miranda_2018.ipynb
+  output: claim:fig6bc-scaling-range
+  measured:
+  - 0.5733
+  - 0.7525
+  - 0.755
+  - 0.9572
+  notes: Task mean exponents 0.573 (nu = 3) to 0.752 (nu = 4/3), inside 0.486 to 0.759; regression correlations
+    0.755 (Harvard cursive) to 0.957 (can), inside 0.576 to 1; all 12 tasks inside under every reading.
+    The lowest regression correlation, 0.755, is above the paper's lowest (0.64) by more than its 10%
+    tolerance, and the highest exponent (0.752) is near the bound; the criterion judges the widened range,
+    which holds.
+  deviations:
+  - Main reading (claims O1, O2, O4, O6, O7) is a zero-phase 4th-order Butterworth, central-difference
+    velocity, the 1 cm/s minimum on the element's mean absolute velocity, the per-subject mean of element
+    correlations and K with D in m.
+- claim: tables4-exponent-ttests
+  outcome: reproduced
+  notebook: reproduce_miranda_2018.ipynb
+  output: claim:tables4-exponent-ttests
+  measured: 7
+  notes: Main reading, against 2/3 the 95% interval includes the value for 7 of 12 tasks and against 0.66
+    for 8; the largest gap between 2/3 and an interval that misses it is 0.054 (1D with targets, 0.550
+    to 0.613), within 0.15. Every reading gives 7 to 9 tasks. Excluded against 2/3 are nu = 3, nu = 4/3,
+    Boston cursive, Harvard cursive and 1D with targets; Table S4 also excludes nu = 3, Boston cursive,
+    Harvard cursive and 1D with targets, and, unlike here, the ellipse and the can.
+  deviations:
+  - Main reading (claims O1, O2, O4, O6, O7) is a zero-phase 4th-order Butterworth, central-difference
+    velocity, the 1 cm/s minimum on the element's mean absolute velocity, the per-subject mean of element
+    correlations and K with D in m.
+- claim: table1-k-varies-across-subjects
+  outcome: partially_reproduced
+  notebook: reproduce_miranda_2018.ipynb
+  output: claim:table1-k-varies-across-subjects
+  measured:
+  - 0.000327
+  - 1.203
+  notes: The coefficient of variation of K across subjects is 0.85 to 2.56 under the main reading and
+    at least 0.68 for all 12 tasks under every reading, so the variability part holds. The range does
+    not; with D in m the lowest task mean is 3.3E-4 (random movements, against 6.45E-4 +/- 6.45E-5) and
+    the highest 1.20 (ellipse, against 0.43 +/- 0.043), and with D in cm or mm both are 1E-4 or 1E-6 times
+    smaller. The lowest is at random movements and the highest at ellipses, as in the paper. S05 has the
+    smallest K in most tasks (1.7E-4 for ellipses), like the paper's subject 4 (1.46E-4).
+  deviations:
+  - Main reading (claims O1, O2, O4, O6, O7) is a zero-phase 4th-order Butterworth, central-difference
+    velocity, the 1 cm/s minimum on the element's mean absolute velocity, the per-subject mean of element
+    correlations and K with D in m.
+- claim: tables2-x-y-profiles
+  outcome: not_reproduced
+  notebook: reproduce_miranda_2018.ipynb
+  output: claim:tables2-x-y-profiles
+  measured:
+  - 9.119
+  - 4.74
+  notes: After Bonferroni over 9 tests the significant tasks are ellipse, nu = 3, nu = 4/3, nu = 4/5 and
+    Boston capitals in reading (a) and ellipse, nu = 3, nu = 4/3 and Boston capitals in reading (b), against
+    the paper's ellipse and nu = 4/3; the sets differ by 3 and 2. Median difference (x - y)/y for ellipses
+    9.1% (a) and 10.3% (b), for nu = 4/3 4.7%; the symmetric reading gives 9.9 to 11.4% and 4.6 to 4.8%.
+    The ellipse value matches 11 +/- 1.1 under most readings and nu = 4/3 under none. Sums of positive
+    ranks (R's V) are 203 for ellipses and 205 for nu = 4/3, against the paper's W of 10 and 4; for most
+    tasks they are close to 210 minus the paper's W, so the paper's differences have the opposite sign
+    to this attempt's x - y under the axes read from the data.
+  deviations:
+  - Main reading (claims O1, O2, O4, O6, O7) is a zero-phase 4th-order Butterworth, central-difference
+    velocity, the 1 cm/s minimum on the element's mean absolute velocity, the per-subject mean of element
+    correlations and K with D in m. Readings (a) and (b) of claims O9 and both velocity rules are run;
+    all give not reproduced.
+  - Profiles are sampled at the 20 midpoints (i + 0.5)/20 of normalized time, a standard choice that avoids
+    the zero speed at the ends; the paper does not say where the points lie.
+- claim: tables3-xyz-profiles
+  outcome: reproduced
+  notebook: reproduce_miranda_2018.ipynb
+  output: claim:tables3-xyz-profiles
+  measured: 0.116
+  notes: Friedman tests over the 20 time points, x, y and z as groups. Can, chi-squared 4.3 (p = 0.116)
+    in reading (a) and 3.6 (p = 0.165) in (b); random movements, 0.3 (p = 0.861) and 0.1 (p = 0.951).
+    Both velocity rules give the same. The largest difference between two axes' mean normalized profiles
+    is 0.18 for the can (z elements rise more slowly and peak later) and 0.07 for random movements.
+  deviations:
+  - Main reading (claims O1, O2, O4, O6, O7) is a zero-phase 4th-order Butterworth, central-difference
+    velocity, the 1 cm/s minimum on the element's mean absolute velocity, the per-subject mean of element
+    correlations and K with D in m.
+  - Profiles at the 20 midpoints of normalized time, as for tables2-x-y-profiles.
+- claim: figs1-noise-robustness
+  outcome: partially_reproduced
+  notebook: reproduce_miranda_2018.ipynb
+  output: claim:figs1-noise-robustness
+  assumed: true
+  notes: 100 simulated series per set, element durations 0.5 s and 1 s, Dmax 2, 1 and 0.2 m, noise 0 to
+    1 mm, under the claim's seed and the seeds 1000 to 4000 above it. For noise up to 1 mm the number
+    of elements found stays at 29.1 to 30.0 of 30 in all sets, and the mean slope within 10% of its noise-free
+    value 1.0 in 5 of 6 sets (0.883 at 1 mm for 1 s elements with Dmax 0.2 m). The mean peaks per element
+    at 1 mm is 1.13 to 5.03 over sets and seeds, above 1.1 in every set. Every seed gives the same outcome.
+  deviations:
+  - Assumed, as the supplement does not give them, an element duration fixed for all elements (a normalized
+    exponent of 1 means mean velocity proportional to D), run at 0.5 s and 1 s; rest gaps uniform between
+    0.1 and 1 s; random element directions; noise uniform in [-A, A] on position; the drawing thresholds
+    of the element pipeline; and peaks counted as local maxima of the filtered speed within an element.
+    Asked of the authors (finding 10).
+  - The noise levels run are 0, 0.1, 0.2, 0.5 and 1 mm, the range the claim is about; the supplement runs
+    1E-4 to 0.5 m.
+  seed_sensitive: false
+findings:
+- kind: metadata_error
+  about: data
+  severity: major
+  statement: The files' X and Y columns are not the paper's x and y. The paper defines x as medio-lateral
+    and y as antero-posterior and says the ruler movements were in the x direction, but in the files the
+    ruler movements run along Y (median extent 1.25 m, against 0.03 m along X) and words are written along
+    Y. The project page does not define the axes. Analysing the 1D tasks on the X column, as the paper's
+    description would suggest, leaves elements in only 5 of 10 subjects.
+  notebook: reproduce_miranda_2018.ipynb
+  output: finding-axes-swapped
+- kind: metadata_error
+  about: data
+  severity: major
+  statement: S07 has six files named Bostonca (capitals) and no Bostoncu (cursive). Bostonca04 to 06 have
+    1 or 2 pen lifts, like the cursive files of the other subjects (0 to 6, median 2), and Bostonca01
+    to 03 have 6 to 8, like their capitals (5 to 11); the last three are cursive trials filed under the
+    capitals name. Read by name, S07 has no cursive Boston and six capitals trials.
+  notebook: reproduce_miranda_2018.ipynb
+  output: finding-s07-boston-labels
+- kind: data_missing
+  about: data
+  severity: minor
+  statement: S010 has three Spiral (nu = 0) files, numbered 02 to 04, against four sizes in the paper's
+    design; which size is missing is not said. S02 and S08 each have four Can files against three repetitions.
+  notebook: reproduce_miranda_2018.ipynb
+  output: finding-missing-trials
+- kind: format_error
+  about: data
+  severity: minor
+  statement: S02/Triangle02.csv ends with a row whose x, y and z are all 0, a missing sample written as
+    a position at the origin; it makes a jump of about 1 m in the last sample.
+  notebook: reproduce_miranda_2018.ipynb
+  output: finding-zero-row
+- kind: other
+  about: data
+  severity: minor
+  statement: The ellipse trials span 1.27 to 1.41 times the major axes the paper gives (1.5 to 24 cm),
+    in every subject (median ratios by size 1.27, 1.27, 1.31, 1.31 and 1.41). Either the templates were
+    larger than stated or the positions are scaled; the data cannot tell. The scaling exponents do not
+    depend on it; K, proportional to D^-2, does.
+  notebook: reproduce_miranda_2018.ipynb
+  output: finding-ellipse-scale
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: Each file holds one marker, described as representing the hand trajectory. The paper recorded
+    markers on the sternum, the back of the hand and, in pen tasks, the pen tip; the page does not say
+    which marker each file holds, and the others are not deposited.
+- kind: identifier_missing
+  about: data
+  severity: minor
+  statement: The subject folders are S02 to S011 (there is no S01), and nothing maps them to the paper's
+    subjects 1 to 10 of Table S5, so per-subject values cannot be compared. The ellipse files are numbered
+    in order of size, which is not stated.
+- kind: paper_inconsistency
+  statement: The Friedman test is reported with 13 degrees of freedom and p = 3.95E-10, which is the 13-degree
+    tail of 71.67 (12 degrees give 1.6E-10), while Table S1 compares 13 tasks, 12 degrees. The ellipse
+    K is 0.43 in the Results and 4.43 in Table 1, and the Harvard capitals K is 7.42 in the Results and
+    7.42E-3 in Table 1 and Table S5. In Table S2 the p-values of the two Boston rows and of the two Harvard
+    rows match each other's Z values. (The last three were noted in the claims file; the degrees of freedom
+    are checked in the notebook.)
+- kind: methods_unavailable
+  statement: The code is available only on request, and the Methods leave open choices that change outcomes
+    here. Questions for the authors. (1) Is a subject's shape correlation the mean or the median of its
+    element correlations? With means purefreq-shape and threed-shape are reproduced; with medians they
+    are not (0.90 against 0.83 for nu = 3; 0.86 and 0.93 for the 3D tasks). (2) Is the 1 cm/s minimum
+    applied to the mean or the peak velocity of an element, and what filter (order, type) was used? These
+    move the Friedman chi-squared from 58.9 to 64.6, across the lower tolerance bound of 64.5. (3) What
+    units does K use, and is it the mean over elements? Means of per-element K with D in m give 1.20 for
+    ellipses against 0.43. (4) Which marker was analysed in each task?
+- kind: methods_unavailable
+  statement: Questions for the authors on the supplement. (1) For Tables S2 and S3, what are the paired
+    units of the Wilcoxon and Friedman tests (W and Z in Table S2 fit 20 pairs), and how is the percentage
+    difference defined? Comparing mean profiles at 20 points finds five or four significant tasks, not
+    two, and the paper's W values are close to 210 minus the sums of positive ranks found here. (2) For
+    the noise simulation, what were the element durations, the gaps between elements, the thresholds and
+    the peak detector? With durations of 0.5 and 1 s and local maxima of the filtered speed as peaks,
+    1 mm of noise raises the peaks per element to 1.13 to 5.0.
