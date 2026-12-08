@@ -92,7 +92,9 @@ claims:
   criterion: From the simultaneous thermistor and pressure recordings (five recordings, as
     Fig1E-sniff_signal_comparison.py reads them). Inhalation onsets as the Methods give them, and
     each pressure onset paired with its thermistor onset as in the script. Latencies more than 2
-    SD from the mean are excluded once, as the legend says. The tolerance on the mean is the
+    SD from the mean are excluded once, as the legend says. Whether the reported mean and SD are
+    of the 301 latencies before exclusion (the distribution the 2 SD rule is applied to) or of the
+    287 kept is open; both are computed, and the claim holds under either. The tolerance on the mean is the
     standard error implied by the reported SD over 287 latencies (14.9/sqrt(287)), since 10% of a
     value near zero would be below one sample; the others are 10%. Reproduced when all four values
     are within tolerance; partially reproduced when the mean and SD are and the counts are not.
@@ -130,8 +132,9 @@ claims:
     the lateral axis; the paper does not fix a measure, so (a) the difference between the two
     lateral halves of the grid and (b) the mean absolute lateral gradient of the map (numerical
     derivative across the 5 lateral points) are both computed. Reproduced when under one reading
-    the magnitude orders 100:0 > 80:20 > 60:40 and the trial-to-trial coefficient of variation of
-    the concentration within trials is above zero at the sampled points. If the dandiset does not
+    the magnitude orders 100:0 > 80:20 > 60:40 and the concentration fluctuates within trials (the
+    within-trial SD of the 25 ms chunk means, as the Methods chunk the PID trials, is above zero at
+    the sampled points). If the dandiset does not
     hold the PID recordings, the claim cannot be tested.
 - id: fig1s2-discriminability-maps
   statement: Absolute odor concentration is most discriminable between left and right trials
@@ -158,11 +161,6 @@ claims:
   source: Results, Olfactory search in noisy gradients of airborne odor, paragraph 3; Figure 2B
   quote: Almost all mice performed above chance in the first session ( Figure 2B ; binomial test,
     p<0.05 for 24 out of 25 mice, 75 ± 9.2% correct, mean ± sd)
-  statistics:
-  - test: binomial test, per mouse
-    p: 0.05
-    p_relation: "<"
-    n: 24 of 25 mice
   expected:
   - quantity: mice above chance in first 100:0 session
     value: 24
@@ -251,8 +249,9 @@ claims:
     them, from the 80:20 sessions with interleaved probe trials (code folder 80-20, conditions 1
     and 3). The paper does not say whether trials are pooled across mice or whether the test is
     one- or two-sided; the main reading pools all 0:0 trials and tests one-sided for above-chance
-    performance, which is the reading under which a p near 1 can arise; per-mouse tests are a
-    variant. Reproduced when the main reading finds no above-chance performance at p < 0.05; not
+    performance, as the Methods (Figure 2) say the binomial test was used for above-chance
+    performance; a two-sided test and per-mouse tests are variants. A p near 1 arises one-sided
+    when correct 0:0 trials fall below half, and two-sided when they are close to half. Reproduced when the main reading finds no above-chance performance at p < 0.05; not
     reproduced when it does. Percent correct on 0:0 trials is reported.
 - id: fig2c-omission-slower-tortuous
   statement: On odor omission trials, trials last longer and nose trajectories are more tortuous
@@ -391,7 +390,8 @@ claims:
     sessions and trials selected as the Methods (Figure 2) give them. Per-mouse averages of
     percent correct, trial duration and tortuosity per condition; pairwise two-sided rank-sum tests
     across mice, using the mice with data in each pair. Reproduced when performance and
-    tortuosity show no pair different at p < 0.05, duration differs between stitch and no stitch
+    tortuosity show neither stitch pair (stitch against sham, stitch against no stitch) different
+    at p < 0.05 (sham against no stitch is reported), duration differs between stitch and no stitch
     with stitch longer, and stitch and sham do not differ; partially reproduced when the absence
     holds and the duration pattern does not. Effect sizes are reported.
 - id: fig3bc-shorter-sniffs-in-trials
@@ -428,8 +428,10 @@ claims:
     50 x 30 grid of 0.5 cm bins of nose position, sniff count divided by occupancy. The bin width
     of the time course is not given; 25 ms is used, a standard choice. Reproduced when, in the
     grand mean, the rate peaks within the first second after initiation above its value at
-    initiation and falls afterward, and the mean sniff rate in the third of the arena nearest the
-    initiation port exceeds that in the third nearest the decision line in at least 8 of 11 mice.
+    initiation and falls afterward, and in the grand-mean sniff-rate map (Figure 3G, n = 11) the
+    mean rate in the third of the arena nearest the initiation port exceeds that in the third
+    nearest the decision line. The one-second window and the division into thirds are choices the
+    paper does not make; the count of mice for which the map comparison holds is reported.
 - id: fig3f-occupancy-balanced
   statement: Individual mice show position biases, but these are not systematic across mice, so
     the across-mouse mean occupancy is evenly distributed across the two sides of the arena.
@@ -484,8 +486,9 @@ claims:
     distance), shifted 25 ms. A 400 ms window centred on each inhalation onset (Methods, Figures 4
     and 5); within-trial sniffs before the decision line; trials with any nose speed above 100
     pixels per frame dropped. Sniff-aligned mean per mouse, then grand mean over 11 mice. The
-    shuffle pairs the sniff times of one trial with the kinematics of another trial of the same
-    mouse, 1000 times; the statistic compared is open, and the readings are (a) the modulation
+    paper says only that the 1000 shuffles are trial shuffles; pairing the sniff times of one
+    trial with the kinematics of another trial of the same mouse is the reading used. The
+    statistic compared is open, and the readings are (a) the modulation
     depth of the grand mean (max minus min) and (b) the value at inhalation onset. Reproduced when
     the real grand mean exceeds all 1000 shuffles for all three parameters under one reading, and
     the peaks of nose speed, centrifugal yaw velocity and upward Z-velocity fall within 50 ms of
@@ -528,7 +531,8 @@ claims:
     cross-correlated (normalized) with each kinematic signal from -200 to +200 ms around inhalation
     onset, and coherence computed over the same window, for trial and ITI sniffs. The coherence
     estimator is not given; magnitude-squared coherence on the 400 ms window (32 samples) is used,
-    a standard choice. Reproduced when, for all three parameters, the grand-mean peak absolute
+    a standard choice. The 4 to 15 Hz band and the 50 ms lag bound are choices the paper does not
+    make. Reproduced when, for all three parameters, the grand-mean peak absolute
     cross-correlation and the peak coherence between 4 and 15 Hz are higher for trial than ITI
     sniffs, and the cross-correlation peak lag is within 50 ms of zero for trial sniffs.
   depends_on:
@@ -543,8 +547,9 @@ claims:
     movement, despite the absence of the experimenter-applied odor stimulus
   criterion: Sniff-aligned kinematics as in fig5a-kinematics-locked-to-sniff, for ITI sniffs from
     the first premature initiation-poke entry to the next successful initiation, and for trial
-    sniffs from the decision line to reward-port entry (Figure 5 supplement 2 legend). Reproduced
-    when, for nose speed and yaw velocity, the premature-initiation modulation depth exceeds that
+    sniffs from the decision line to reward-port entry (Figure 5 supplement 2 legend). The paper
+    gives no test, count or direction for these two observations; the count of mice and the
+    signed-rank test below are choices it does not make. Reproduced when, for nose speed and yaw velocity, the premature-initiation modulation depth exceeds that
     of the ITI sniffs of fig5-iti-synchrony-reduced in at least 8 of 11 mice, and the post-decision
     depth differs from the pre-decision depth by a two-sided Wilcoxon signed-rank test at p < 0.05.
   depends_on:
@@ -596,11 +601,6 @@ claims:
     mice, paragraph 2; Figure 6D
   quote: A classifier trained to decode mouse identity from the motif sequences on a trial-by-trial
     basis was able to perform above chance for eight out of nine mice ( Figure 6D ; p<0.01)
-  statistics:
-  - test: label permutation test
-    p: 0.01
-    p_relation: "<"
-    n: 9 mice, 80:20 trials
   expected:
     quantity: mice decoded above chance
     value: 8
@@ -641,7 +641,7 @@ claims:
     onsets of fig7b-investigation-early-approach-late. Reproduced when, for S = 6, 10 and 20, the
     transition-matrix clustering gives two groups whose median normalized onset times differ in
     the same direction as at S = 16 by a two-sided Mann-Whitney test at p < 0.05 over motif
-    instances; partially reproduced when that holds for two of the three.
+    instances (a test the paper does not give); partially reproduced when that holds for two of the three.
   depends_on:
   - fig7b-investigation-early-approach-late
 - id: fig7a-two-motif-clusters
@@ -659,7 +659,7 @@ claims:
     with k = 2 on the rows, each on the log transition probabilities shown in the figure and on
     the probabilities. The group whose motifs start earlier in trials is labelled investigation.
     Reproduced when, under one reading, the two-cluster split has a silhouette score above 0.25
-    and each group holds at least two motifs; the split under every reading is reported.
+    and each group holds at least two motifs (both bounds are choices the paper does not make); the split under every reading is reported.
   depends_on:
   - fig6f-loglik-rises-to-100
 - id: fig7b-investigation-early-approach-late
@@ -683,7 +683,8 @@ claims:
     Figure 7C-D
   quote: Importantly, entering the approach state is not a final, ballistic commitment to a given
     water port – switches from approach back to investigation were common
-  criterion: The paper gives no number for "common". Per trial, whether the state sequence
+  criterion: The paper gives no number for "common" (the Discussion says switches "occurred on
+    many trials"), so the 25% bound is a choice it does not make. Per trial, whether the state sequence
     contains an approach-to-investigation switch lasting at least one motif instance. Read as (a)
     at least 25% of trials, or (b) a switch on most trials of each mouse's sessions. Reproduced
     when the fraction pooled over the 9 mice is 25% or more (reading a), with reading (b)
@@ -773,15 +774,19 @@ claims:
     n: 4 mice
   criterion: As the Methods (Figure 8) and the Figure 8 legend give it. Time, a peristimulus
     histogram of inhalation times around each motif onset; phase, a histogram of motif onsets in
-    sniff phase (onset latency from the preceding inhalation over that sniff's duration), bins of
-    12.5 ms in time; per mouse, then the mean over the 4 mice; modulation index (max - min)/(max +
-    min) of the mean histogram, against 1000 trial-shuffled means. The window of the time
+    sniff phase (onset latency from the preceding inhalation over that sniff's duration); per
+    mouse, then the mean over the 4 mice; modulation index (max - min)/(max + min) of the mean
+    histogram, against 1000 trial-shuffled means. The legend gives a bin width of 12.5 ms (one
+    frame) for the Figure 8C histogram; it is used for the time histogram. The window of the time
     histogram is open; plus and minus 200 ms, the window of the kinematic analyses, is used, and
     plus and minus 500 ms is a variant. The number of phase bins is open; 20 is used, a standard
-    choice. Reproduced when every investigation motif has p < 0.01 in both coordinates and at most
-    a third of approach motifs do in either; partially reproduced when most investigation motifs
-    do. The legend's half-filled convention (left half for time) is the reverse of the Results'
-    wording; the counts are judged without it.
+    choice. The significance threshold is open. The Figure 8E legend gives p < 0.01, while the
+    Results count an approach motif at p = 0.015 as significant, so p < 0.01 and p < 0.05 are both
+    read. Reproduced when every investigation motif has p < 0.01 in both coordinates and, under one
+    threshold, no more than one approach motif is significant in time and no more than two in
+    phase; partially reproduced when every investigation motif is significant and more approach
+    motifs are. The legend's half-filled convention (left half for time) is the reverse of the
+    Results' wording; the counts are judged without it.
   depends_on:
   - fig7a-two-motif-clusters
   - fig3bc-shorter-sniffs-in-trials
@@ -795,8 +800,8 @@ claims:
     sniff cycle ( Figure 8D )
   criterion: Per mouse and motif, the mean sniff phase of onsets (circular mean) as in
     fig8e-motif-onsets-locked-to-sniff. Reproduced when the per-motif mean phases correlate
-    between every pair of the 4 mice (circular correlation above zero) and the investigation motifs
-    span mean phases both before and after the mean end of inhalation.
+    between every pair of the 4 mice (circular correlation above zero, a bound the paper does not
+    give) and the motifs span mean phases both before and after the mean end of inhalation.
   depends_on:
   - fig8e-motif-onsets-locked-to-sniff
 - id: fig9a-investigate-near-port
@@ -852,8 +857,10 @@ claims:
   criterion: Longitudinal I.A.I. in 2.5 cm bins (Figure 10C legend) for correct and incorrect trials
     per mouse; the grand mean of per-mouse differences, against 1000 shuffles of correct and
     incorrect labels within each mouse (Methods, Figures 9 and 10). How significance is assigned to
-    bins is open; the readings are (a) per bin, the real difference outside the 0.5 to 99.5
-    percentile of its shuffles, and (b) per bin, outside the range of the 1000 shuffles. "Past the
+    bins is open; with 1000 shuffles a p below 0.001 needs the real value beyond every shuffle, so
+    the readings are (a) per bin, the real difference outside the range of that bin's 1000
+    shuffled values, and (b) per bin, its absolute value above the largest absolute shuffled
+    difference over all bins (a global envelope). "Past the
     decision zone" is read as the bins beyond 10 cm. Reproduced when, under one reading, a bin in
     7.5 to 10 cm is significant with correct higher and a bin beyond 10 cm is significant with
     incorrect higher.
@@ -879,9 +886,10 @@ claims:
     fig10c-correct-more-investigation-transition-zone with its two readings of significance.
     Whether "investigation occupancy" is normalized by total occupancy per bin (Methods) or is the
     raw fraction of frames is open; both are run. Reproduced when, under one reading, a bin at the
-    midline or on the unchosen half is significant with correct higher and a lateral bin on the
-    chosen side (outer third) is significant with incorrect higher; partially reproduced when the
-    first holds only.
+    midline or on the unchosen half is significant with correct higher and a lateral bin (outer
+    third) is significant with incorrect higher; partially reproduced when the first holds only.
+    The sentence does not say on which side the lateral excess lies; the chosen side is the main
+    reading, and either side is a variant.
   depends_on:
   - fig9a-investigate-near-port
 - id: fig10hi-approach-and-index-lateral
@@ -934,3 +942,23 @@ claims:
     midline or on the unchosen half with correct higher; partially reproduced when one does.
   depends_on:
   - fig10g-investigate-across-midline
+checks:
+- date: 2026-12-08
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - fig2b-first-session-above-chance, removed the statistics entry; p < 0.05 is the threshold used to count mice above chance (24 of 25), a method and not a result; the count stays in expected.
+  - fig6d-mouse-identity-decoded, removed the statistics entry for the same reason; p < 0.01 is the threshold used to count decoded mice (8 of 9).
+  - fig1e-thermistor-latency, named as open whether the legend's mean and SD are of the 301 latencies before exclusion or the 287 kept; the legend gives them as the basis of the 2 SD rule.
+  - fig1d-odor-gradients, replaced the self-contradictory "trial-to-trial coefficient of variation within trials" with the within-trial SD of the 25 ms chunk means the Methods use.
+  - fig2c-omission-chance, corrected the reason for the one-sided reading; a p near 1 also arises two-sided when performance is near half. The one-sided reading now rests on the Methods (binomial test for above-chance performance), and two-sided is a variant.
+  - fig2f-naris-occlusion, the absence part now covers the stitch pairs only; the paper says naris occlusion did not affect performance or tortuosity and says nothing of sham against no stitch.
+  - fig3a-sniff-time-course, the spatial part is judged on the grand-mean map as Figure 3G shows it; the per-mouse 8 of 11 count went beyond the paper. Named the window and thirds as choices the paper does not make.
+  - fig5a-kinematics-locked-to-sniff, named the construction of the trial shuffle as a reading; the paper says only "trial-shuffled".
+  - fig5bc-cross-correlation-coherence, fig5s2-premature-initiation, fig6s2-robust-to-state-number, fig7a-two-motif-clusters, fig7cd-approach-switches-back, fig8d-phase-consistent-across-mice, marked the tests, counts and bounds that do not come from the paper as choices it does not make.
+  - fig8e-motif-onsets-locked-to-sniff, replaced the invented rule "at most a third of approach motifs" with the paper's counts (one in time, two in phase); named the significance threshold as open (legend p < 0.01, Results count p = 0.015 as significant); attributed the 12.5 ms bin width to the Figure 8C legend, where it is given.
+  - fig8d-phase-consistent-across-mice, the phase span is judged over the motifs, as the paper says "some motifs", not over investigation motifs alone.
+  - fig10c-correct-more-investigation-transition-zone, replaced reading (a), a per-bin 0.5 to 99.5 percentile test that is weaker than the reported p < 0.001, with a global envelope reading; with 1000 shuffles p < 0.001 needs the real value beyond every shuffle. Inherited by fig10g, fig10hi and fig10s1.
+  - fig10g-investigate-across-midline, the paper does not say on which side the lateral excess on incorrect trials lies; chosen side kept as the main reading, either side added as a variant.
+  - Open, not settled from the text. Figure 2B is n = 26 in the legend and 25 in the text; the Methods say 100:0 training took 1 to 4 sessions to exceed 80% for all 26 mice, while the Results give 19 of 26 within four sessions. The Figure 8E legend and the Results give opposite half-filled conventions. The paper's code was not re-read in this check, so criteria that cite it (Figure 1E and Figure 2 scripts, ARHMM-code) were checked only for consistency with the Methods. The figures were not seen (no PDF).
