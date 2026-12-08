@@ -141,44 +141,32 @@ outcomes:
     low-pass, the cluster test (maxsum, minnbchan 2, correcttail prob) and the models are reimplemented
     from FieldTrip's code at commit b3909bfecc5273652756ed2e41f84e9195f96186 and the paper's scripts.
 - claim: accuracy-no-hemifield-condition-effect
-  outcome: not_reproduced
+  outcome: reproduced
   notebook: reproduce_johnson_2017.ipynb
   output: claim:accuracy-no-hemifield-condition-effect
-  notes: 'With the hemifield and condition main effects (predictors centred), condition differs: linear
-    F(1,200) = 7.55, p = 0.007; binomial logit F = 50.46, p < 0.001; with condition as a factor the spatial
-    condition differs from identity (F = 12.64, p < 0.001). Subject mean accuracy is 0.879, 0.956 and
-    0.922 in the identity, spatial and temporal conditions. Hemifield (p = 0.540 linear, 0.252 binomial)
-    and the interaction (p = 0.715, 0.427) do not differ. With raw codes, which test each effect where
-    the other code is 0, the linear model gives every p > 0.05 (hemifield 0/1: hemifield 0.915, condition
-    0.094, interaction 0.715; hemifield 1/2: condition 0.602), as does the binomial model with hemifield
-    1/2 (condition 0.129), as Table S3 does; the binomial model with hemifield 0/1 gives condition p <
-    0.001. Coding B: condition p = 0.022 (0/1) and 0.007 (centred); coding S1: 0.004 and 0.006. Full model,
-    linear, 0/1: condition p = 0.038. On the paper''s test with the data''s codes (hemifield 1/2, condition
-    1 to 3), as the criterion names it, every p > 0.05 under both model readings: linear hemifield p =
-    0.915, condition F(1,200) = 0.27, p = 0.602, interaction p = 0.715; binomial logit hemifield F = 0.11,
-    p = 0.743, condition F = 2.32, p = 0.129, interaction F = 0.62, p = 0.432 (Table S3 0.46, 1.74, 0.39).
-    The outcome stays as verified in round 2; a change to reproduced is proposed.'
+  notes: 'On the paper''s test with the data''s codes (hemifield 1/2, condition 1 to 3), as the criterion
+    names it, every p > 0.05 under both model readings: linear hemifield p = 0.915, condition F(1,200)
+    = 0.27, p = 0.602, interaction p = 0.715; binomial logit hemifield F = 0.11, p = 0.743, condition F
+    = 2.32, p = 0.129, interaction F = 0.62, p = 0.432 (Table S3 0.46, 1.74, 0.39). With hemifield 0/1
+    the linear model passes (condition p = 0.094) and the binomial model does not (condition F = 20.71,
+    p < 0.001). With condition as a factor (hemifield 0/1) the spatial condition differs from identity
+    (F(1,198) = 12.64, p < 0.001). With centred predictors, which test main effects, condition differs:
+    linear F(1,200) = 7.55, p = 0.007; binomial logit F = 50.46, p < 0.001; hemifield (p = 0.540 linear,
+    0.252 binomial) and the interaction (p = 0.715, 0.427) do not. Subject mean accuracy is 0.879, 0.956
+    and 0.922 in the identity, spatial and temporal conditions. Coding B: condition p = 0.022 (0/1) and
+    0.007 (centred); coding S1: 0.004 and 0.006. Full model, linear: condition p = 0.038 (0/1) and 0.183
+    (1/2). Changed from not_reproduced after the third verification round.'
   deviations:
-  - Assumption, parametrization and model. A model on raw numeric codes (as fitglme fits them) tests each
-    main effect where the other predictors are 0, which for hemifield 0/1 or 1/2 and condition 1 to 3
-    is not a difference between hemifields or between conditions. The claim is about main effects, so
-    centred predictors are adopted, with the binomial logit model that reproduced claim accuracy-patients-impaired;
-    the linear model and the raw codings are shown. The readings give different outcomes (raw-coded linear
-    models pass).
+  - Assumption, codes. fitglme is given the data's raw codes (hemifield 1/2 as data_derived.mat stores
+    it, condition 1 to 3), as the criterion's test has numeric predictors and condition with one degree
+    of freedom, but the paper does not say which codes it passed. A test on raw codes depends on them;
+    these are adopted because they are the data's own and their binomial F values are the closest to
+    Table S3. With hemifield 0/1 the binomial reading fails (condition p < 0.001); centred predictors,
+    condition as a factor and codings B and S1 are shown and also find a condition effect.
   - The analysis runs in Python, not MATLAB and FieldTrip (release 20151205); mtmconvol, mtmfft, the FIR
     low-pass, the cluster test (maxsum, minnbchan 2, correcttail prob) and the models are reimplemented
     from FieldTrip's code at commit b3909bfecc5273652756ed2e41f84e9195f96186 and the paper's scripts.
   assumed: true
-  proposed:
-    outcome: reproduced
-    reason: The criterion judges the claim on the paper's test, the fitglme model of Table S3 (third model)
-      with numeric predictors, condition with one degree of freedom, and so with the data's own codes (hemifield
-      1/2, condition 1 to 3). On those codes every effect has p > 0.05 in the linear model (condition p
-      = 0.602) and in the binomial logit model (condition F = 2.32, p = 0.129; interaction F = 0.62), the
-      F values closest to Table S3 (1.74 and 0.39). The recorded outcome rested on centred predictors, which
-      replace the criterion's test instead of filling a gap in it, as the round-2 verifier found. The centred
-      result (condition p = 0.007 linear, p < 0.001 binomial) is kept as a finding. Shown in the notebook,
-      claim accuracy-no-hemifield-condition-effect.
 - claim: erp-lesioned-maintenance
   outcome: reproduced
   notebook: reproduce_johnson_2017.ipynb
@@ -1074,3 +1062,34 @@ verifications:
       36 to 106 on the data, and calls Nolte's Z close to calibrated, with 9 to 19% of pairs beyond 1.96
       against 5%, so its threshold is liberal; the same correction is made in the calibration conclusion
       (cell 65), the helper's docstring, the Summary and the code_mismatch finding. Outcome unchanged.
+- date: '2026-12-08'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: 'Round 3: the proposed change of outcome on claim accuracy-no-hemifield-condition-effect and
+    the analysis behind it (notebook cells 10, 24, 30 and 31, the Summary), with the attempt record and
+    the claims file.'
+  results:
+  - claim: accuracy-no-hemifield-condition-effect
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 30 fits the third Table S3 model to all 204 subject by hemifield by condition cells, with
+      200 residual degrees of freedom as in Table S3, and with the data''s codes (hemifield 1/2, condition
+      1 to 3) prints linear hemifield p = 0.915, condition F(1,200) = 0.27, p = 0.602, interaction p = 0.715,
+      and binomial logit hemifield F = 0.11, p = 0.743, condition F = 2.32, p = 0.129, interaction F = 0.62,
+      p = 0.432, converged. The criterion is applied as written; the recorded outcome rested on centred
+      predictors, which replace that test instead of filling a gap in it. The coding was not chosen to
+      reach the result: under coding A vhf12 reproduces the raw hemifield column for every subject, and
+      its binomial F values are the closest to Table S3 (the 0/1 binomial model gives condition F = 20.71).
+      Caveats that do not change the outcome: the verdict depends on the coding, so the outcome should be
+      marked assumed, with the assumption stated as fitglme given the data''s raw codes (hemifield 1/2),
+      where the Summary said the proposed outcome rests on none; reading c of accuracy-patients-impaired
+      (condition as a factor) gives spatial against identity F(1,198) = 12.64, p < 0.001, run only with
+      hemifield 0/1, and the criterion does not say whether a claim of absence must pass under one reading
+      or all, though the claims file''s degrees of freedom rule reading c out as the paper''s test; the
+      finding on the centred models stands, the subject means differing by condition (0.879, 0.956, 0.922).'
+    response: Outcome changed from not_reproduced to reproduced and proposed removed. The outcome stays
+      assumed, and its deviation now states the assumption as fitglme given the data's raw codes (hemifield
+      1/2, condition 1 to 3), with why they were adopted and that the 0/1 binomial reading fails. The conclusion
+      (cell 31), the Summary and the notes now say the outcome rests on that assumption and give the
+      condition-as-factor result with the open question of whether every reading must pass. The finding
+      on the centred models is kept.
