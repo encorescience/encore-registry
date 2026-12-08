@@ -10,10 +10,12 @@ read from https://physionet.org/files/shareedb/1.0.0/ and checked against their 
 
 Where the parameters come from (claims file `claims/melillo-2015.yaml`, and the paper):
 
-- RR series: the beat annotations the dataset provides (claims file, "RR series", reading a).
-  The paper's detector is "an open-source software for QRS detection [29]" (Methods, HRV
-  processing); the database README says its annotations come from the open-source wqrs
-  detector, so the provided beats fit the paper's description.
+- RR series: beats detected on the ECG by gqrs, the WFDB open-source detector (claims file,
+  "RR series", reading b), used for the main analysis. The paper's detector is "an open-source
+  software for QRS detection [29]" (Methods, HRV processing). The beat annotations the dataset
+  provides (reading a; the README says they come from the open-source wqrs detector) mark two
+  or three beats per heartbeat in many records (notebook, data check), so they are run as a
+  variant only.
 - Ectopic and artefact intervals: not described by the paper. Standard choice (an assumption):
   an interval is kept when it lies between 0.3 and 2.0 s and within 20% of the median of the 11
   intervals around it; a 5-minute segment is usable when at least 95% of its intervals are kept.
@@ -735,7 +737,9 @@ def window_table(rec: str, index: int, seed: int) -> tuple[dict, pd.DataFrame]:
     beat annotations, (b) gqrs (the WFDB open-source detector, wfdb.processing.gqrs_detect)
     on the ECG, lead III first and the other leads when fewer than 95% of the intervals are
     kept, keeping the lead with the most. For each window and reading: the share of kept
-    intervals, the stationarity test, and the 33 features when the window is usable. The
+    intervals, the stationarity test, and the 33 features when the window is usable (reading
+    b) or usable and stationary (reading a, the variant; a record of reading a whose drawn
+    window failed the test has no features and takes the training medians). The
     surrogates of window w of record i use np.random.default_rng([seed, i, w])."""
     from wfdb import processing
     info, ecg = read_ecg(rec)
@@ -948,7 +952,9 @@ def selection_and_test(P: dict, echo: pd.DataFrame | None = None) -> dict:
         for when, (Xa, ya) in (("before", (Xtr, ytr)), ("after", (Xs, ys))):
             sc = chi2_scores(Xa, ya, how)
             order = np.argsort(-sc, kind="stable")
-            out[f"chi2_{how}_{when}"] = [FEATURES[j] for j in order[:10]]
+            # only features with a non-zero statistic are ranked: with no MDL cut, every
+            # feature scores 0 and the order would be the order of FEATURES
+            out[f"chi2_{how}_{when}"] = [FEATURES[j] for j in order[:10] if sc[j] > 0]
             out[f"chi2_{how}_{when}_nonzero"] = int((sc > 0).sum())
     for when, (Xa, ya) in (("before", (Xtr, ytr)), ("after", (Xs, ys))):
         out[f"cfs_{when}"] = [FEATURES[j] for j in cfs_subset(Xa, ya)]
@@ -956,6 +962,9 @@ def selection_and_test(P: dict, echo: pd.DataFrame | None = None) -> dict:
     out["rf_mdi_rank"] = [FEATURES[j] for j in np.argsort(-rf.feature_importances_, kind="stable")]
     pi = permutation_importance(rf, Xtr, ytr, n_repeats=5, random_state=P["s_perm"], scoring="roc_auc")
     out["rf_perm_rank"] = [FEATURES[j] for j in np.argsort(-pi.importances_mean, kind="stable")]
+    # the same on the test set, which the forest has not seen (a variant)
+    pi = permutation_importance(rf, X[test], y[test], n_repeats=5, random_state=P["s_perm"], scoring="roc_auc")
+    out["rf_perm_test_rank"] = [FEATURES[j] for j in np.argsort(-pi.importances_mean, kind="stable")]
 
     sets = {"all": FEATURES, "cfs": PAPER_CFS, "chi2": PAPER_CHI2}
     here = {"all": FEATURES, "cfs": out["cfs_after"], "chi2": out["chi2_mdl_after"]}
@@ -993,16 +1002,26 @@ def selection_and_test(P: dict, echo: pd.DataFrame | None = None) -> dict:
 def cv_table(P: dict) -> list[dict]:
     """Table 2 by 10-fold cross-validation on the training set: every configuration on the
     SMOTE-balanced training set (reading a), and the six configurations of Table 3 with SMOTE
-    inside each training fold (reading b)."""
+    inside each training fold (reading b). The CFS and chi-squared sets are the paper's
+    (subsets "paper") and, under reading a, also those selected here on the same SMOTE-balanced
+    training set as in selection_and_test (subsets "here"), with the parameters Table 2 prints
+    for that set."""
     sets = {"all": FEATURES, "cfs": PAPER_CFS, "chi2": PAPER_CHI2}
+    sc = chi2_scores(P["Xs"], P["ys"], "mdl")
+    here = {"cfs": [FEATURES[j] for j in cfs_subset(P["Xs"], P["ys"])],
+            "chi2": [FEATURES[j] for j in np.argsort(-sc, kind="stable")[:10] if sc[j] > 0]}
     rows = []
     for (clf, fs), spec in TABLE2.items():
         cols = _idx(sets[fs])
-        rows.append({"clf": clf, "set": fs, "reading": "a",
+        rows.append({"clf": clf, "set": fs, "subsets": "paper", "reading": "a",
                      **cross_validate(spec, P["Xs"][:, cols], P["ys"], P["s_cv"], False)})
         if TABLE3[clf] == fs:
-            rows.append({"clf": clf, "set": fs, "reading": "b",
+            rows.append({"clf": clf, "set": fs, "subsets": "paper", "reading": "b",
                          **cross_validate(spec, P["Xtr"][:, cols], P["ytr"], P["s_cv"], True)})
+        if fs in here and here[fs]:
+            cols = _idx(here[fs])
+            rows.append({"clf": clf, "set": fs, "subsets": "here", "reading": "a", "n_features": len(cols),
+                         **cross_validate(spec, P["Xs"][:, cols], P["ys"], P["s_cv"], False)})
     return rows
 
 

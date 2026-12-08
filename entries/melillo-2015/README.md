@@ -13,7 +13,7 @@ within a year.
 | Chi-squared feature ranking | Not reproduced |
 | Correlation-based feature subset | Not reproduced |
 | Random Forest feature importance (Figure 1) | Not reproduced |
-| Best feature set per classifier (Table 2) | Not reproduced |
+| Best feature set per classifier (Table 2) | Partially reproduced |
 | Cross-validated performance (Table 2) | Partially reproduced |
 | RF on the test set: accuracy 85.7%, sensitivity 71.4%, AUC 88.8% | Not reproduced |
 | The other five classifiers on the test set (Table 3) | Not reproduced |
@@ -38,7 +38,7 @@ samples its header states; units of weight and height from BMI and BSA; the clin
 the beat annotations share the ECG's clock (they match beats detected on the ECG within 0.1 s, and
 not when shifted).
 
-- `reproduce_melillo_2015.ipynb`: the analysis. It takes about 32 minutes with 4 CPUs, half of it
+- `reproduce_melillo_2015.ipynb`: the analysis. It takes about 30 minutes with 4 CPUs, half of it
   reading the 139 ECGs (4.4 GB, streamed one record per process) and detecting beats.
 - `sharee.py`: reading and checking the files, beat detection and segment choice, the 33 HRV
   features, Weka-like feature selection and classifiers, and the repeated pipeline. Its docstring
