@@ -999,13 +999,14 @@ def selection_and_test(P: dict, echo: pd.DataFrame | None = None) -> dict:
     return out
 
 
-def cv_table(P: dict) -> list[dict]:
+def cv_table(P: dict, sets_only: bool = False) -> list[dict]:
     """Table 2 by 10-fold cross-validation on the training set: every configuration on the
     SMOTE-balanced training set (reading a), and the six configurations of Table 3 with SMOTE
     inside each training fold (reading b). The CFS and chi-squared sets are the paper's
     (subsets "paper") and, under reading a, also those selected here on the same SMOTE-balanced
     training set as in selection_and_test (subsets "here"), with the parameters Table 2 prints
-    for that set."""
+    for that set. With sets_only, only what table2-best-feature-set compares under the subsets
+    selected here: all features and the two selected subsets, under reading a."""
     sets = {"all": FEATURES, "cfs": PAPER_CFS, "chi2": PAPER_CHI2}
     sc = chi2_scores(P["Xs"], P["ys"], "mdl")
     here = {"cfs": [FEATURES[j] for j in cfs_subset(P["Xs"], P["ys"])],
@@ -1013,9 +1014,10 @@ def cv_table(P: dict) -> list[dict]:
     rows = []
     for (clf, fs), spec in TABLE2.items():
         cols = _idx(sets[fs])
-        rows.append({"clf": clf, "set": fs, "subsets": "paper", "reading": "a",
-                     **cross_validate(spec, P["Xs"][:, cols], P["ys"], P["s_cv"], False)})
-        if TABLE3[clf] == fs:
+        if not sets_only or fs == "all":
+            rows.append({"clf": clf, "set": fs, "subsets": "paper", "reading": "a",
+                         **cross_validate(spec, P["Xs"][:, cols], P["ys"], P["s_cv"], False)})
+        if TABLE3[clf] == fs and not sets_only:
             rows.append({"clf": clf, "set": fs, "subsets": "paper", "reading": "b",
                          **cross_validate(spec, P["Xtr"][:, cols], P["ytr"], P["s_cv"], True)})
         if fs in here and here[fs]:
@@ -1033,13 +1035,13 @@ def _repeat_job(arg):
            "segments": F["segment"].value_counts().to_dict(),
            "test_records": list(F.index[P["test"]])}
     if do_cv:
-        out["cv"] = cv_table(P)
+        out["cv"] = cv_table(P, sets_only=do_cv == "sets")
     else:
         out.update(selection_and_test(P, echo))
     return out
 
 
-def run_repeats(W, recs, y, echo, base: int, n: int, reading: str = "b", do_cv: bool = False,
+def run_repeats(W, recs, y, echo, base: int, n: int, reading: str = "b", do_cv: bool | str = False,
                 workers: int = 4) -> list[dict]:
     """n repeats of the pipeline under the base seed: repeat r draws its segments with
     np.random.default_rng([base, r, 0]) and its split, SMOTE, folds and models with

@@ -26,7 +26,7 @@ outcomes:
   notebook: reproduce_melillo_2015.ipynb
   output: claim:cohort
   measured: [139, 49, 90, 71.76, 6.95, 17, 11, 3, 3]
-  notes: info.txt holds 139 patients, 49 F (one more coded m), 90 M, age 71.76 +/- 6.95 years, and 17
+  notes: info.txt holds 139 patients, 49 F and 90 M (89 coded M and one coded m), age 71.76 +/- 6.95 years, and 17
     events (11 myocardial infarctions, 3 strokes, 3 syncopes). Every count matches exactly. One
     patient (02328) is 46 years old, where the paper describes patients aged 55 and over.
 - claim: table1-values
@@ -89,14 +89,14 @@ outcomes:
   notebook: reproduce_melillo_2015.ipynb
   output: claim:cfs-subset
   assumed: true
-  seed_sensitive: true
   notes: Before SMOTE, CFS with MDL discretisation selects no feature in 19 of 20 repeats. After
     SMOTE no subset is chosen twice; subsets hold a median of 9 features and a median of 3 of the
     paper's 8 (range 1 to 5). The criterion's most frequent subset is then a tie among 20 subsets
-    chosen once; the first listed holds 13 features, 3 of them the paper's. Under the seeds +1000
-    to +4000 that subset's overlap is 4, 4, 4 and 3 (a partial result for three seeds), while the
-    median overlap is 3 under all five. As every subset is chosen once, the most frequent subset is
-    an arbitrary pick among ties, and the median overlap settles the outcome. The dataset's
+    chosen once; the first listed holds 13 features, 3 of them the paper's. As every subset is
+    chosen once, the most frequent subset is an arbitrary pick among ties, and the median overlap
+    settles the outcome; it is 3 under all five seeds. The first-listed subset of the seeds +1000
+    to +4000 has an overlap of 4, 4, 4 and 3, which does not decide the outcome as a pick among
+    ties. The dataset's
     annotations give a median overlap of 3.
   deviations:
   - Weka's CfsSubsetEval and BestFirst re-implemented (symmetrical uncertainty on MDL-discretised
@@ -132,11 +132,16 @@ outcomes:
     10), the CFS set is best for NB (AUC 86.4 against 82.0, best in 11 of 16 repeats) and all
     features for RF and SVM, 3 of 6 by AUC and by accuracy, the partial band. All features are best
     for AB and MLP, and for C4.5 the CFS set by AUC (83.5, against 83.2 for all and 83.1 for
-    chi-squared) and all features by accuracy. The measured value is the matches under reading 2.
+    chi-squared) and all features by accuracy. The measured value is the matches under reading 2 by AUC. Under
+    the seeds +1000 to +4000 (12 repeats each, comparing all features and the selected subsets
+    only), reading 2 gives 3 of 6 by accuracy under every seed and 3, 3, 3 and 2 by AUC (under +4000
+    the chi-squared set is best for NB by AUC, 86.6 against 86.0), so the partial result holds
+    under every seed under the accuracy reading. RF and SVM match under every seed; the third match
+    is NB, or C4.5 by accuracy under +2000.
   deviations:
-  - 16 repeats under the base seed in place of 20, and no further seeds, as each repeat takes 36
-    cross-validations including two MLPs of 1800 epochs; the notebook would otherwise take about an
-    hour. Seed sensitivity is not known.
+  - 16 repeats under the base seed in place of 20, as each repeat takes 36 cross-validations
+    including two MLPs of 1800 epochs, and 12 repeats under each further seed with only the sets
+    reading 2 compares, so that the notebook stays under an hour.
   - Classifiers are scikit-learn equivalents of Weka's with the Table 2 parameters (C4.5 as an
     entropy tree with Weka's pessimistic pruning but no subtree raising; AdaBoostM1 as SAMME;
     MLP trained per instance as Weka does; SVM with C 1 and inputs scaled to 0 to 1).
@@ -153,9 +158,9 @@ outcomes:
     band) miss. Under reading b (SMOTE inside each training fold, validation on real patients) 5 of
     24 hold, every AUC is between 47.9 and 52.6, and the sensitivities between 10 and 60%. The
     values of reading a come largely from synthetic copies of the validation fold's events made
-    before the split. With 10 repeats, in the first run, 20 of 24 held under reading a.
+    before the split.
   deviations:
-  - 16 repeats under the base seed in place of 20, and no further seeds (see
+  - 16 repeats under the base seed in place of 20, and no further seeds for these values (see
     table2-best-feature-set); the AUC range over repeats is reported per classifier.
   - The same RR, segment, feature and classifier assumptions as above.
 - claim: table3-rf-test
@@ -187,8 +192,7 @@ outcomes:
     of 20 hold at the base seed (the partial band) and 10, 9, 9 and 9 under the other seeds; the
     values that hold are accuracies, specificities and the MLP AUC, and no sensitivity is within
     tolerance under any seed (0 or 1 of 5 with the paper's subsets). With the dataset's annotations
-    1 of 20 hold. AB's median AUC was 58.3 in the first run and is 58.0 in both runs of this
-    revision; the cause of the difference was not traced.
+    1 of 20 hold.
   deviations:
   - The same RR, segment, feature and classifier assumptions as above.
 - claim: fig2-svm-highest-auc
@@ -266,11 +270,11 @@ findings:
   notebook: reproduce_melillo_2015.ipynb
   output: finding-qrs-multiple-detections
   statement: The beat annotations (.qrs, unaudited) mark two or three beats per heartbeat in many
-    records. In 37 of 139 records they hold more than 1.5 marks per beat detected on the ECG by
-    gqrs in the daytime windows (11 above 2.5), and 40 records average more than 120 marks per
-    minute over the whole recording (up to 199). In record 02226 the marks come in threes, 0.26 s
-    apart, where the ECG has one beat per 0.97 s. RR intervals taken from the annotations are wrong
-    for these records, and no file flags them.
+    records. In 37 of 139 records they hold more than 1.5 marks per beat detected on the ECG by gqrs in
+    the daytime windows (11 above 2.5), and 40 records average more than 120 marks per minute over the
+    whole recording (up to 199). In record 02226 the marks come in threes, 0.26 s apart, where gqrs
+    finds one beat about every 0.99 s on the ECG. RR intervals taken from the annotations are wrong for
+    these records, and no file flags them.
 - kind: data_missing
   severity: major
   notebook: reproduce_melillo_2015.ipynb
@@ -314,8 +318,8 @@ findings:
   statement: The Table 2 denominators (multiples of 1/73) show that the 10 training events were
     oversampled by SMOTE to 73 before the 10-fold cross-validation, so the folds validate on
     synthetic instances made from the validation events. Here that procedure gives Table 2-like
-    values (20 of 24 within 10%), while SMOTE inside each training fold gives AUCs of 52 to 60%
-    and test-set AUCs of 52 to 59%.
+    values (21 of 24 within 10%), while SMOTE inside each training fold gives AUCs of 47.9 to 52.6%,
+    and the held-out test sets give AUCs of 52.4 to 59.2%.
 - kind: paper_inconsistency
   statement: The Figure 3 legend gives the LF threshold as 0.001 s2 and the Results as 0.011 s2; the
     LVMi accuracy of Table 4 (69.5%) lies outside its printed confidence interval (69.9 to 73.0);
@@ -464,3 +468,122 @@ verifications:
     reason: HRVTi is the root in 2 of 20 repeats (0 to 3 across seeds), and its threshold is never within 13.6
       +/- 1.36.
     response: No change.
+- date: '2026-12-08'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The full executed notebook of the first revision, with its conclusions and summary, the attempt
+    record, the README, the helper module sharee.py and the claims file, with the paper's full text. No
+    finding in the record is rated critical; the verifier checked whether finding 1 should be and judged
+    major the right rating. Its report is transcripts/melillo-2015/verifier-2-report.md.
+  results:
+  - claim: cohort
+    agrees: true
+    outcome: reproduced
+    reason: Every count is exact, age 71.76 +/- 6.95. The cohort notes' "49 F (one more coded m), 90 M" reads as
+      a 50th female; cell 4 shows F 49, M 89, m 1, so the "m" patient is one of the 90 males.
+    response: The notes now say 49 F and 90 M (89 coded M and one coded m). Outcome unchanged.
+  - claim: table1-values
+    agrees: true
+    outcome: reproduced
+    reason: 20 of 20 testable values within 10%.
+    response: No change.
+  - claim: table1-no-difference
+    agrees: true
+    outcome: reproduced
+    reason: No p < 0.05 under either pair of tests.
+    response: No change.
+  - claim: chi2-feature-ranking
+    agrees: true
+    outcome: not_reproduced
+    reason: Median overlap 3 (3 to 4 over seeds); partial needs 5. Round-1 point 1 is resolved, as MDL-before now
+      ranks nothing and gives overlap 0; point 6 (segment type by class) and point 9 (the docstring) are
+      resolved.
+    response: No change.
+  - claim: cfs-subset
+    agrees: true
+    outcome: not_reproduced
+    reason: Median overlap 3 under all 5 seeds; every subset chosen once. Replacing the most frequent subset by
+      the median overlap, as all 20 subsets tie, is stated and reasonable. However, the record sets
+      seed_sensitive true while the rule it applies gives 3 under every seed, and the conclusion says "which
+      would be a partial result, so the outcome depends on the seed" and then that the median overlap, 3 under
+      every seed, settles the outcome; the two sentences contradict each other.
+    response: The seed_sensitive flag is removed, and the conclusion, the notes and the summary now say that
+      the median overlap, 3 under every seed, settles the outcome, and that the first-listed subset of the
+      other seeds (overlap 4, 4, 4 and 3) does not decide it as a pick among ties. Outcome unchanged.
+  - claim: fig1-rf-importance
+    agrees: true
+    outcome: not_reproduced
+    reason: 1 of 9 in the top 10 under all three measures (0 to 2 over seeds; reading a 3, 0, 1). Round-1 point 8
+      is resolved by the test-set permutation importance.
+    response: No change.
+  - claim: table2-best-feature-set
+    agrees: true
+    outcome: partially_reproduced
+    reason: Reading (2) gives 3 of 6 by AUC and by accuracy, the partial band. It sits at the bottom of the band;
+      the third match is NB with the CFS set, which wins in 11 of 16 repeats, on one seed, with 16 repeats. The
+      RF and SVM matches are robust. Seed sensitivity is untested; if NB flips, the outcome falls to
+      not_reproduced.
+    response: Reading (2) is now run under the four further seeds (12 repeats each, comparing all features and
+      the selected subsets only, to keep the notebook under an hour). It gives 3 of 6 by accuracy under every
+      seed and 3, 3, 3 and 2 by AUC; under the seed +4000 NB's best set by AUC is the chi-squared set (86.6
+      against 86.0). As the criterion takes a match under one reading, the partial result holds under every
+      seed, and the outcome is not seed sensitive. The conclusion, notes and deviations say so. Outcome
+      unchanged.
+  - claim: table2-cv-performance
+    agrees: true
+    outcome: partially_reproduced
+    reason: 21 of 24 under SMOTE reading a, recounted against the tolerances. Round-1 point 4 is partly resolved
+      (16 cross-validation repeats instead of 20, one seed only), which is stated and does not threaten the
+      outcome, a margin of 3. Finding 7 still gives the round-1 numbers (20 of 24, AUCs of 52 to 60%), where
+      cell 38 now shows 21 of 24 and reading-b AUCs of 47.9 to 52.6.
+    response: Finding 7 now gives 21 of 24 and AUCs of 47.9 to 52.6%, and the notes no longer cite the first
+      run's 20 of 24, which the notebook does not print. Outcome unchanged.
+  - claim: table3-rf-test
+    agrees: true
+    outcome: not_reproduced
+    reason: AUC 54.9, sensitivity 14.3; SVM has the highest accuracy.
+    response: No change.
+  - claim: table3-other-classifiers
+    agrees: true
+    outcome: not_reproduced
+    reason: 6 of 20 (6 to 8 over seeds). The selected-subsets variant gives 11, 10, 9, 9, 9 over the seeds, so 3
+      of 5 seeds are below the band even under the variant; judging on the paper's subsets, which the criterion
+      names as the configuration, is right. The note that AB's median AUC "was 58.3 in the first run and is
+      58.0 in both runs of this revision" can be checked only for the 58.0, and implies unexplained run-to-run
+      variation.
+    response: The sentence is removed from the notes. Outcome unchanged.
+  - claim: fig2-svm-highest-auc
+    agrees: true
+    outcome: not_reproduced
+    reason: SVM is 5th; no seed puts SVM and RF in the top two.
+    response: No change.
+  - claim: table4-echographic
+    agrees: true
+    outcome: partially_reproduced
+    reason: The AUCs match; the accuracy cut-off gives both sensitivities below 45%. The conclusion's "each of
+      the eight readings run ... holds 2 or 3 of the 8 values" is not supported, as cell 50 shows six readings,
+      two over all patients and four on the test sets.
+    response: The conclusion now says six readings and lists them. Outcome unchanged.
+  - claim: fig2-hrv-above-echo
+    agrees: true
+    outcome: not_reproduced
+    reason: 0 of 6 classifiers above LVMi under either reading. The summary's "the annotations were run as a
+      variant and give the same outcomes" is not supported for this claim, table2-best-feature-set,
+      table2-cv-performance and fig2-svm-highest-auc, which have no reading-a output, nor fully for
+      fig3-tree-rules, where only the root counts are printed for reading a.
+    response: The summary now says the annotations were run as a variant on the test-set pipeline, for the
+      feature selections, the RF importance, Table 3 and the root of the AB tree, and that the cross-validation
+      of Table 2 was not run on them. Outcome unchanged.
+  - claim: other-clinical-auc
+    agrees: true
+    outcome: partially_reproduced
+    reason: DBP 0.420 and SBP 0.550; cholesterol is absent.
+    response: No change.
+  - claim: fig3-tree-rules
+    agrees: true
+    outcome: not_reproduced
+    reason: HRVTi is the root in 2 of 20 repeats, thresholds 18.7 and 11.4.
+    response: No change. Two further points of the report are about the README and finding 1. The README's run
+      time "half of it reading the 139 ECGs" did not match the 572 s of 30.9 min; it now gives the run time
+      of this revision (about 50 minutes, about 9 of them reading). Finding 1's "one beat per 0.97 s" did not
+      match the gqrs beats 126 to 130 samples apart at 128 Hz; it now says about every 0.99 s.
