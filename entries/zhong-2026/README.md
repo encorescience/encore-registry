@@ -10,9 +10,9 @@ tables, none of which use these data.
 |---|---|
 | The dandiset's subjects are those of Supplementary Table 2 of Zheng et al. (link) | Reproduced |
 | Four of eighteen subjects are left out, leaving 14 | Partially reproduced |
-| Non-boundary neurons dip about 130 ms after the boundary-neuron peak, then ramp up | Blocked: methods underspecified |
-| The dip and ramp are seen in most individual subjects | Blocked: methods underspecified |
-| Aligned to clip onset, the other neurons show no dip and ramp | Blocked: methods underspecified |
+| Non-boundary neurons dip about 130 ms after the boundary-neuron peak, then ramp up | Blocked: metadata insufficient |
+| The dip and ramp are seen in most individual subjects | Blocked: metadata insufficient |
+| Aligned to clip onset, the other neurons show no dip and ramp | Blocked: metadata insufficient |
 | Simulations of the model and the derivation of M* = 2^(C-1) (five claims) | Blocked: other |
 | Lc from the Miller and Selfridge recall data and its replications (three claims) | Blocked: other |
 
@@ -24,7 +24,7 @@ which units they are, and Zheng et al. give only counts per subject. Re-selectin
 of Zheng et al. finds 8 to 10 boundary and event cells where they count 76, so the Figure 3
 analysis is run under every reading but does not decide the claims. Along the way the attempt found
 that the spike times of one subject (TWH138) are not on the clock of its trial tables, and that in 11
-of the other 18 sessions the population shows no clear response at clip onsets. The attempt record, with the
+of the other 18 sessions the population is not time-locked to clip onsets at any shift over the session. The attempt record, with the
 reasons and the differences from the paper's method, is
 [`attempts/zhong-2026-01.yaml`](../../attempts/zhong-2026-01.yaml).
 

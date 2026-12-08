@@ -88,6 +88,10 @@ class Session:
     n_timediscrim: int = 0
     recog_start: np.ndarray | None = None
     timediscrim_start: np.ndarray | None = None
+    fixcross: np.ndarray | None = None  # encoding_table fixcross_time
+    ttl_on: np.ndarray | None = None  # acquisition/events timestamps with code 1 (stimulus on)
+    unit_columns: tuple = ()
+    unsorted: list = field(default_factory=list)  # (unit, spikes out of order, most negative step) as stored
 
     @property
     def patient(self) -> str:
@@ -135,15 +139,23 @@ def load_session(asset: dict, version: str = VERSION) -> Session:
         loc = np.asarray(nwb.electrodes["location"].data[:])
         loc = [x.decode() if isinstance(x, bytes) else str(x) for x in loc]
         spikes = np.split(st, ends[:-1])
+        # Some spike trains are stored out of order; record how, then sort, since every count
+        # below uses np.searchsorted, which needs sorted times.
+        unsorted = [(u, int((np.diff(x) < 0).sum()), float(np.diff(x).min()))
+                    for u, x in enumerate(spikes) if len(x) > 1 and (np.diff(x) < 0).any()]
+        ev = nwb.acquisition["events"]
+        ev_v, ev_t = np.asarray(ev.data[:]), np.asarray(ev.timestamps[:])
         s = Session(
             path=asset["path"], identifier=nwb.identifier,
             subject_id=str(nwb.subject.subject_id), age=str(nwb.subject.age),
             sex=str(nwb.subject.sex), clip_start=start, clip_stop=stop, category=cat, b=b,
-            spikes=[np.asarray(x) for x in spikes], unit_location=[loc[e] for e in elec],
+            spikes=[np.sort(np.asarray(x)) for x in spikes], unit_location=[loc[e] for e in elec],
             n_recog=len(nwb.intervals["recognition_table"]),
             n_timediscrim=len(nwb.intervals["timediscrimination_table"]),
             recog_start=np.asarray(nwb.intervals["recognition_table"]["start_time"].data[:]),
             timediscrim_start=np.asarray(nwb.intervals["timediscrimination_table"]["start_time"].data[:]),
+            fixcross=np.asarray(enc["fixcross_time"].data[:]), ttl_on=ev_t[ev_v == 1],
+            unit_columns=tuple(nwb.units.colnames), unsorted=unsorted,
         )
         io.close()
     return s
@@ -432,3 +444,44 @@ def clock_population_t(s: Session, shift: float = 0.0, times: np.ndarray | None 
     t = (s.clip_start if times is None else times) + shift
     d = sum(window_counts(sp, t, 0, 1) - window_counts(sp, t, -1, 0) for sp in s.spikes)
     return float(_t_paired(np.asarray(d)[None, :])[0])
+
+
+def population_psth(s: Session, times: np.ndarray, lo: float = -1.5, hi: float = 2.0,
+                    bin_s: float = 0.05) -> tuple[np.ndarray, np.ndarray]:
+    """Summed spike counts of all units, (n_trials, n_bins), from lo to hi s around each time.
+    The 50 ms bin is a standard choice for a check, not a method of the paper."""
+    pop = np.sort(np.concatenate(s.spikes))
+    edges = np.arange(lo, hi + bin_s / 2, bin_s)
+    out = np.array([np.histogram(pop[np.searchsorted(pop, t + lo):np.searchsorted(pop, t + hi)] - t,
+                                 edges)[0] for t in times])
+    return out, (edges[:-1] + edges[1:]) / 2
+
+
+def time_locking(s: Session, times: np.ndarray, n_null: int = 200, seed: int = 0) -> tuple[float, float]:
+    """Whether the population is time-locked to the given times in any way, not only by a rise.
+
+    Statistic: variance across bins of the trial-averaged population PSTH (-1.5 to 2 s), over
+    its mean. Null: the same with each time moved by 5 to 60 s at random, either way. Returns
+    the statistic and its permutation p-value. A standard check of the protocol, not a method
+    of the paper."""
+    rng = np.random.default_rng(seed)
+
+    def stat(t):
+        m = population_psth(s, t)[0].mean(0)
+        return m.var() / max(m.mean(), 1e-9)
+
+    obs = stat(times)
+    null = np.array([stat(times + rng.uniform(5, 60, len(times)) * rng.choice([-1, 1], len(times)))
+                     for _ in range(n_null)])
+    return float(obs), float((np.sum(null >= obs) + 1) / (n_null + 1))
+
+
+def offset_scan(s: Session, step: float = 0.5) -> tuple[np.ndarray, np.ndarray]:
+    """Population t of clock_population_t at every shift of the clip onsets that keeps all of
+    them within the span of the spikes (whole session), in steps of `step` s."""
+    pop = np.sort(np.concatenate(s.spikes))
+    t = s.clip_start
+    sh = np.arange(-(t.min() - pop.min()) + 1.0, pop.max() - t.max() - 2.0, step)
+    ts = np.array([_t_paired((window_counts(pop, t + x, 0, 1) - window_counts(pop, t + x, -1, 0))[None, :])[0]
+                   for x in sh])
+    return sh, ts
