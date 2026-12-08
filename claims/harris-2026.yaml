@@ -1,0 +1,1051 @@
+# Claims for Harris & Gong (2026), "Nested spatiotemporal theta-gamma waves organize hierarchical
+# processing across the mouse visual cortex", Nature Communications, doi:10.1038/s41467-026-68893-4,
+# tested on DANDI:000713 (Allen Institute Visual Behavior Neuropixels), which the paper reuses.
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-08,
+# protocol pilot-18 as stated in docs/protocol.md.
+#
+# Text read. paper/10.1038-s41467-026-68893-4.txt, the version of record from PubMed Central
+# (PMC13004855, JATS flattened): main text, figure legends, Methods, Table 1, Data and Code
+# availability, followed by the text extracted from the Supplementary Information PDF
+# (41467_2026_68893_MOESM1_ESM.pdf, Supplementary Figures 1 to 16 with legends). Equations survive
+# as LaTeX. The Source Data file, the Transparent Peer Review file and Supplementary Movie 1 were
+# not supplied; no claim needs them. No figure image was opened.
+#
+# Code read. SpatiotemporalMotifs.jl, the package the Code availability names (v0.4.0, Zenodo
+# doi:10.5281/zenodo.14550386), read from github.com/brendanjohnharris/SpatiotemporalMotifs.jl at
+# tag v0.4.0, commit 2acf9b4e29ce8d94e4eb054894d2807e91e296dc. It holds the session selection
+# (scripts/calculations/session_selection.jl, posthoc_session_filter.jl), the per-session
+# calculations (src/Calculations.jl, scripts/calculations/), shared utilities and statistics
+# (src/Utils.jl) and one plotting script per figure (scripts/plots/fig2.jl to fig6.jl, figS1.jl
+# to figS4.jl), which also compute the reported statistics. Filtering, Hilbert transforms, peak
+# finding, coarse-graining and the Tort modulation index are called from external packages
+# (TimeseriesTools.jl v0.5.0, AllenNeuropixels.jl v0.3.0, ModulationIndices.jl) that were not
+# read; details that live only there are named as open in the claims that need them.
+#
+# Data the paper used. The Allen Neuropixels Visual Behavior dataset (manifest v0.5.0), from DANDI
+# 000713 version 0.240702.1725 (Data availability). 153 sessions from 81 mice (C57BL/6J
+# wild type, Sst-IRES-Cre;Ai32 and Vip-IRES-Cre;Ai32); after filtering, 53 sessions from 36 mice
+# (Methods, Session filtering; Table 1). Each kept session has six Neuropixels probes, one in each
+# of VISp, VISl, VISrl, VISal, VISpm and VISam (hierarchy order, VISp lowest, VISam highest).
+# Measured variables used are the processed LFP (1250 Hz, channels 40 um apart, cortical channels
+# only), sorted unit spike times, channel CCFv3 coordinates and structure and layer labels, and
+# the stimulus and behaviour tables. Three stimulus epochs are used. "spontaneous" (gray screen,
+# about 5 min), "flash_250ms" (250 ms bright or dark full-field flashes every 2 s, about 5 min)
+# and "Natural_Images" (the active change-detection task, natural images flashed for 250 ms with
+# 500 ms gray between; the mouse licks when the image changes; about 60 min). Passive replay is
+# not analysed in the main text (Methods, LFP preprocessing), though Supplementary Fig. 3 uses it.
+# A trial runs from 0.25 s before image onset to 0.75 s after it (Methods, LFP preprocessing).
+# Hit trials are change presentations followed by a lick, miss trials change presentations
+# without one; the code takes them from the change trials aligned to
+# change_time_with_display_delay (src/Calculations.jl:296-297, :898), and removes hits with lick
+# latency below 0.25 s only for the order-parameter classifier (scripts/plots/fig3.jl:96-97).
+#
+# Data from outside the recordings (Reader, step 4).
+# - Anatomical hierarchy scores of the six areas, from Siegle et al. 2021 (ref. 7, recomputed from
+#   Harris et al. 2019, ref. 9). The code hard-codes them (src/Plots.jl:39-40) as VISp -0.357,
+#   VISl -0.093, VISrl -0.059, VISal 0.152, VISpm 0.327, VISam 0.441.
+# - Functional hierarchy distances of Siegle et al. 2021, file FFscore_grating_10.npy, which
+#   scripts/plots/fig4.jl:50-58 downloads from the Allen Institute's neuropixels_platform_paper
+#   GitHub repository; values not in the code.
+# - Streamline (normalized cortical) depths, computed by projecting each channel's CCFv3
+#   coordinates onto the Allen CCF cortical streamlines (Methods, Depth estimation; done in
+#   AllenNeuropixels.jl). The streamline field is Allen CCF material, not part of the recordings.
+#   Every claim aggregated over "cortical depth" uses it.
+# - Session metadata used for selection (abnormal_histology, abnormal_activity, probes with LFP,
+#   target intersections), read through the AllenSDK session table (session_selection.jl:96-111).
+#   Whether DANDI 000713 holds them is the author's to find.
+# - The paper's own derived data, on Figshare (doi:10.6084/m9.figshare.29928659, reduced data
+#   underlying the figures) and Science Data Bank (doi:10.57760/sciencedb.29514, full analysis
+#   data). No claim's test rests on them.
+#
+# Method details fixed here for all claims, from the Methods and the code.
+# - LFP time stamps rounded to a regular 1/1250 s grid (Methods, LFP preprocessing). Channels
+#   outside cortex removed; channels with non-increasing streamline depth removed (Methods, Depth
+#   estimation).
+# - Theta is 3 to 10 Hz, gamma 30 to 100 Hz, each by a fourth-order zero-phase Butterworth
+#   bandpass (Methods, theta traveling waves and gamma packets); phase and amplitude from the
+#   Hilbert transform of each channel.
+# - Wavenumber k = -d(phase)/dx along probe depth (um, converted to mm^-1), central circular
+#   differences; positive k is superficial-to-deep propagation. Time points with negative
+#   instantaneous frequency are masked (Methods; fig3.jl:113, :284).
+# - Order parameter R_theta(t) is the mean over a probe's channels of sign(k) (Methods, Eq. 10).
+# - Session averages are medians with BCa bootstrap 95% CIs over sessions (10,000 draws),
+#   except power spectra (mean and SD) (Methods, Statistics and reproducibility).
+# - Hierarchy correlations use Kendall's tau at the individual level (tau per session across
+#   the six areas, median over sessions, two-sided Wilcoxon signed-rank test of observed against
+#   one probe-shuffled tau per session) and at the group level (tau over values pooled across
+#   sessions, permutation test shuffling area labels within session) (Methods, Statistics and
+#   reproducibility; src/Utils.jl:962-1035). The Methods say the group p is the proportion of
+#   shuffles with a correlation greater than the observed; the code uses absolute values
+#   (Utils.jl:962-976). Read literally, the Methods' form gives p near 1 for the negative taus
+#   the paper reports with p < 10^-6 (Fig. 3d, Fig. 5b), and the Fig. 2e legend calls the test
+#   two-sided, so "greater" is read as greater in magnitude, as the code has it; the main
+#   reading. The one-sided form is shown as a variant for positive taus.
+# - Cortical depth for aggregation is the streamline depth, resampled to 20 common depths
+#   (Utils.jl:358-369); layers L1, L2/3, L4, L5, L6 from the CCFv3 labels; compartments
+#   superficial (L1, L2/3), middle (L4), deep (L5, L6) (Methods, Spike-LFP coupling).
+schema_version: 2
+paper: doi:10.1038/s41467-026-68893-4
+claims:
+- id: session-selection
+  statement: Filtering the 153 sessions of the Allen Visual Behavior Neuropixels dataset by the
+    paper's criteria leaves 53 sessions from 36 mice; by genotype, 11 male and 5 female C57BL/6J,
+    6 male and 9 female Sst-IRES-Cre, and 4 male and 1 female Vip-IRES-Cre mice.
+  source: Methods, Session filtering, paragraphs 1 and 2; Table 1
+  quote: We filtered down to 53 sessions over 36 mice, described in Table 1 , based on the following
+    criteria
+  expected:
+  - quantity: sessions kept
+    value: 53
+    tolerance: 5.3
+  - quantity: mice kept
+    value: 36
+    tolerance: 3.6
+  criterion: The criteria of Methods, Session filtering, as the code applies them
+    (session_selection.jl:96-111, posthoc_session_filter.jl). Six probes with LFP, one in each of
+    the six areas, with valid channel locations; no abnormal histology or activity flag; every
+    layer L1 to L5 present (the code checks 1 to 5; the Methods say "no channels in one or more
+    layers"); every layer boundary within 3.0 IQR of the median boundary depth across subjects;
+    at least one channel with streamline depth above 0.9 and one below 0.1; mean behavioural
+    d-prime of the session's task performance above 1 (code, mean_dprime > 1) or at least 1.0
+    (Methods, "no less than 1.0"), both shown; sessions 1047969464, 1099598937, 1069461581,
+    1099869737, 1128520325 and 1093642839 removed by hand. Reproduced when the session and mouse
+    counts are within tolerance; the genotype and sex counts of Table 1 are reported against
+    the paper's. The list of 53 sessions is not printed in the paper, so the sessions kept here
+    are listed. The sixth manual exclusion (1093642839, no theta peak) is in the Methods but not
+    in the code read; the counts are reported with and without it.
+- id: fig2ab-spectral-peaks
+  statement: During flash_250ms, the LFP spectrum above the 1/f background has a low-frequency
+    peak near 7 Hz and broadband gamma between 30 and 100 Hz in every visual area; only VISp has
+    an additional narrow-band gamma peak near 55 Hz.
+  source: Results, Visual cortical LFPs comprise theta, gamma, and 1/f, paragraph 1; Figure 2a, 2b
+  quote: exhibits peaks at two distinct temporal scales... a slower, low-frequency component
+    centered at ~7 Hz, and faster, high-frequency activity between 30–100 Hz. Notably, all regions
+    exhibit this broadband γ component above the 1/ f background, but only VISp shows an
+    additional narrow-band γ peak 18 , 45 at ~55 Hz
+  depends_on:
+  - session-selection
+  expected:
+  - quantity: low-frequency residual peak
+    value: 7
+    tolerance: 0.7
+    unit: Hz
+  - quantity: VISp narrow-band gamma peak
+    value: 55
+    tolerance: 5.5
+    unit: Hz
+  criterion: Per channel, the power spectral density of the LFP during the flash_250ms epoch
+    (the code takes the longest epoch, Calculations.jl:11-12) with 0.1 Hz spacing and 10,000
+    samples of zero padding over 1 to 300 Hz (Methods, Power spectra); a FOOOF fit with at most
+    8 peaks and a knee (Methods, Eq. 1 to 3). The fit range is open; the Results give 1 to 300 Hz,
+    the code [3, 300] Hz with aperiodic_mode "fixed" (Plots.jl:404-406), which has no knee; both
+    are run. Residual spectrum is P(f) over the 1/f component (Eq. 4), averaged over channels and
+    sessions per area. Peaks found with relative prominence 0.25 (Methods). Reproduced when, in
+    every area, the residual spectrum has its largest peak between 3 and 10 Hz within tolerance of
+    7 Hz and exceeds 1 over most of 30 to 100 Hz, and VISp alone has a peak of relative
+    prominence at least 0.25 within tolerance of 55 Hz. Partially reproduced when the theta peak
+    holds and the VISp-only gamma peak does not.
+- id: fig2c-theta-power-depth
+  statement: During flash_250ms, residual theta power increases from superficial to deep layers
+    in every area; the median Kendall's tau between residual theta power and cortical depth ranges
+    from 0.23 in VISam to 0.44 in VISpm.
+  source: Results, Visual cortical LFPs comprise theta, gamma, and 1/f, paragraph 2; Figure 2c
+  quote: During the flash_250ms stimulus, residual θ power increases systematically from
+    superficial to deep layers, as shown in Fig. 2 c... the median Kendall’s τ between residual θ
+    power and cortical depth ranges from τ = 0.23 ( p = 1 × 10 −8 , 95% CI = [0.15, 0.34], n =
+    20, two-sided Mann-Whitney U -test) for VISam, to τ = 0.44 ( p = 6 × 10 −25 , 95% CI = [0.38,
+    0.48], n = 20, two-sided Mann-Whitney U -test) for VISpm
+  statistics:
+  - about: VISam, tau against depth-shuffled surrogates
+    test: two-sided Mann-Whitney U-test
+    statistic: median tau = 0.23
+    p: 1.0e-8
+    ci:
+      level: 0.95
+      low: 0.15
+      high: 0.34
+    n: 20 depths
+  - about: VISpm, tau against depth-shuffled surrogates
+    test: two-sided Mann-Whitney U-test
+    statistic: median tau = 0.44
+    p: 6.0e-25
+    ci:
+      level: 0.95
+      low: 0.38
+      high: 0.48
+    n: 20 depths
+  data: with_inputs
+  depends_on:
+  - session-selection
+  expected:
+  - quantity: median Kendall's tau, residual theta power against depth, VISam
+    value: 0.23
+    tolerance: 0.11
+  - quantity: median Kendall's tau, residual theta power against depth, VISpm
+    value: 0.44
+    tolerance: 0.06
+  criterion: Residual theta power per channel is the band power above the 1/f fit between 3 and
+    10 Hz over total power (Methods, Eq. 5; the Methods' denominator integrates 3 to 300 Hz, the
+    code's 1 to 300 Hz, fig2.jl:561-562; both run). Per session and area, Kendall's tau between
+    streamline depth (20 common depths) and residual theta power; median over sessions with a BCa
+    95% CI. Test as the code does it (Utils.jl:978-999), a two-sided Mann-Whitney U-test of the
+    per-session tau against tau from 10,000 random permutations of depth order. The tolerances
+    are the distances from each reported value to the far end of its 95% CI; the claim holds when
+    VISam's median tau lies in [0.15, 0.34] and VISpm's in [0.38, 0.48], every other area's median
+    tau lies in the reported range widened by 10% of each bound ([0.207, 0.484]), and every area's
+    test gives p < 0.01. Partially reproduced when all six taus are positive with p < 0.01 but a
+    value falls outside these bounds.
+- id: fig2e-theta-hierarchy
+  statement: During flash_250ms, residual theta power is positively correlated with the
+    anatomical hierarchy at all cortical depths, most strongly in layer 2/3.
+  source: Results, Visual cortical LFPs comprise theta, gamma, and 1/f, paragraph 2; Figure 2e
+  quote: As shown in Fig. 2 e, residual θ exhibits a strong positive gradient along the anatomical
+    hierarchy across all depths, peaking in layer 2/3
+  statistics:
+  - test: two-sided permutation test, 10^5 region-shuffled nulls
+    p: 0.01
+    p_relation: "<"
+    corrected: Benjamini-Hochberg
+  data: with_inputs
+  depends_on:
+  - fig2c-theta-power-depth
+  criterion: At each of the 20 common depths, the group-level Kendall's tau between the six
+    areas' anatomical hierarchy scores and residual theta power, pooled over sessions; p from a
+    permutation test shuffling area labels within each session, Benjamini-Hochberg corrected over
+    depths, significant at p < 0.01 (Figure 2e legend; fig2.jl:679-699, Utils.jl:962-976,
+    :1009). The legend states 10^5 shuffles, the code 10^4; 10^5 is used. Reproduced when tau is
+    positive and significant at every depth and its maximum lies in the layer 2/3 depth range;
+    partially reproduced when tau is positive at every depth but not significant at all of them,
+    or the maximum lies outside layer 2/3.
+- id: fig2-gamma-depth-hierarchy
+  statement: Residual gamma power shows no strong trend with depth and tends to peak in layers 1
+    and 2/3, especially in VISp; during flash_250ms it is only weakly correlated with the
+    hierarchy, whereas the gradient is negative in most layers during spontaneous activity and
+    positive in all layers except layer 1 during Natural_Images.
+  source: Results, Visual cortical LFPs comprise theta, gamma, and 1/f, paragraph 3; Figure 2d,
+    2e; Supplementary Figures 5e and 6e
+  quote: We then calculated residual γ power and observed no strong trend across cortical depths.
+    Instead, residual γ tends to peak in layers 1 and 2/3 (especially in VISp)... Unlike θ ,
+    residual γ during the passive flash_250ms stimulus has a weak correlation to the visual
+    hierarchy... during the spontaneous stimulus, we found a significant negative hierarchical
+    gradient in most layers... whereas in the active Natural_Images condition the gradient is
+    positive in all laminae except layer 1
+  data: with_inputs
+  depends_on:
+  - fig2c-theta-power-depth
+  criterion: Residual gamma power as residual theta power (claim fig2c-theta-power-depth) over
+    30 to 100 Hz, per stimulus epoch; group-level hierarchy tau per depth with the test of
+    claim fig2e-theta-hierarchy (BH-corrected p < 0.01). Four parts. (1) In VISp the depth of
+    the maximal median residual gamma lies in L1 or L2/3. (2) "No strong trend" is read as a
+    median depth tau whose magnitude in each area is below the smallest theta value (0.23). (3)
+    "Weak correlation" is read as, during flash_250ms, the group tau being significant at fewer
+    depths than the theta tau of claim fig2e-theta-hierarchy, a reading. (4) During spontaneous, tau is negative and significant at more than
+    half of the 20 depths; during Natural_Images, positive and significant at every depth outside
+    L1. Reproduced when all four hold; partially reproduced when two or three hold.
+- id: fig2f-exponent-depth
+  statement: During flash_250ms, the 1/f exponent increases toward deeper layers in every area;
+    the median Kendall's tau between exponent and depth ranges from 0.20 in VISp to 0.55 in VISam.
+  source: Results, Visual cortical LFPs comprise theta, gamma, and 1/f, paragraph 4; Figure 2f
+  quote: with the 1/ f α exponent increasing toward deeper cortical layers in all regions (Fig. 2
+    f)... ranges from τ = 0.20 ( p = 5 × 10 −9 , 95% CI = [0.084, 0.25], n = 20 depths, two-sided
+    Mann-Whitney U -test) for VISp, to τ = 0.55 ( p = 1 × 10 −35 , 95% CI = [0.53, 0.60], n = 20
+    depths, two-sided Mann-Whitney U -test) for VISam
+  statistics:
+  - about: VISp
+    test: two-sided Mann-Whitney U-test
+    statistic: median tau = 0.20
+    p: 5.0e-9
+    ci:
+      level: 0.95
+      low: 0.084
+      high: 0.25
+    n: 20 depths
+  - about: VISam
+    test: two-sided Mann-Whitney U-test
+    statistic: median tau = 0.55
+    p: 1.0e-35
+    ci:
+      level: 0.95
+      low: 0.53
+      high: 0.60
+    n: 20 depths
+  data: with_inputs
+  depends_on:
+  - fig2ab-spectral-peaks
+  expected:
+  - quantity: median Kendall's tau, 1/f exponent against depth, VISp
+    value: 0.20
+    tolerance: 0.116
+  - quantity: median Kendall's tau, 1/f exponent against depth, VISam
+    value: 0.55
+    tolerance: 0.05
+  criterion: The exponent alpha of the FOOOF fit (claim fig2ab-spectral-peaks, both fit ranges),
+    then the depth test of claim fig2c-theta-power-depth. Tolerances run to the far end of each
+    95% CI. Reproduced when VISp's median tau lies in [0.084, 0.25] and VISam's in [0.53, 0.60],
+    the other areas lie in [0.18, 0.605] (the range widened by 10% of each bound), and each area
+    has p < 0.01; partially reproduced when all six taus are positive with p < 0.01 and a value
+    falls outside these bounds.
+- id: fig2h-aperiodic-hierarchy
+  statement: During flash_250ms, the 1/f exponent and intercept are both anti-correlated with the
+    anatomical hierarchy in superficial layers, and the intercept is positively correlated with it
+    in deep layers.
+  source: Results, Visual cortical LFPs comprise theta, gamma, and 1/f, paragraph 4; Figure 2h
+  quote: Both the 1/ f exponent and intercept are significantly anti-correlated to the anatomical
+    hierarchy in superficial layers, and the intercept is also positively correlated in deep layers
+  statistics:
+  - test: two-sided permutation test, 10^5 region-shuffled nulls
+    p: 0.01
+    p_relation: "<"
+    corrected: Benjamini-Hochberg
+  data: with_inputs
+  depends_on:
+  - fig2f-exponent-depth
+  criterion: Group-level hierarchy tau per depth for the exponent and for the normalized
+    intercept, test as in claim fig2e-theta-hierarchy. How the intercept is normalized is not
+    stated (Figure 2g says "normalized 1/f intercept"); the readings are the offset b of Eq. 3 as
+    fitted, and b z-scored over a probe's channels; both run. "Superficial" is read as L1 and
+    L2/3 and "deep" as L5 and L6 (the compartments of Methods, Spike-LFP coupling). Reproduced
+    when both measures have negative significant tau at most superficial depths and the intercept
+    has positive significant tau at most deep depths; partially reproduced when one of the three
+    parts fails.
+- id: supp1-exponent-hit-miss
+  statement: The 1/f exponent differs slightly between hit and miss trials of the Natural_Images
+    task; the difference is small, largest in VISp at about 0.05.
+  source: Results, Visual cortical LFPs comprise theta, gamma, and 1/f, paragraph 4; Supplementary
+    Figure 1a
+  quote: The overall difference in 1/fexponent between hit and miss is small, being largest in
+    VISp at approximately 0.05
+  statistics:
+  - test: Mann-Whitney U test against trial-shuffled nulls
+    p: 0.01
+    p_relation: "<"
+    corrected: Benjamini-Hochberg
+  depends_on:
+  - session-selection
+  expected:
+  - quantity: largest median hit minus miss exponent difference (VISp)
+    value: 0.05
+    tolerance: 0.005
+  criterion: Exponents fitted between 10 and 300 Hz on the LFP from -0.25 to 0.75 s around each
+    trial onset (Supplementary Figure 1 legend). Whether exponents are fitted per trial or to
+    the mean spectrum of hit and of miss trials is open; both run. Per channel, median hit minus
+    miss exponent, median over sessions at each depth. Reproduced when the largest absolute
+    session-median difference over areas and depths is in VISp and within tolerance of 0.05.
+- id: theta-negative-frequency-rare
+  statement: Periods of negative instantaneous frequency in the theta band occur for fewer than
+    2% of trial time points.
+  source: Results, theta waves propagate bidirectionally across laminae, paragraph 1; Methods,
+    theta traveling waves, paragraph 4
+  quote: For the filtered θ signal, we found that periods of negative frequency were rare
+    (occurring for <2% of trial time points)
+  depends_on:
+  - session-selection
+  expected:
+  - quantity: fraction of trial time points with negative theta frequency
+    value: 0.02
+    tolerance: 0.002
+  criterion: The fraction of channel, time and trial samples of the Natural_Images change trials
+    with negative instantaneous theta frequency, as fig3.jl:285 prints it, per area and over
+    all. Reproduced when the overall fraction is below 0.022 (the bound plus 10%).
+- id: fig3a-bidirectional-wavenumber
+  statement: On hit trials in VISl, the median theta wavenumber is small before image onset,
+    negative after onset (deep-to-superficial propagation) and strongly positive around image
+    offset at about 0.25 s (superficial-to-deep propagation).
+  source: Results, theta waves propagate bidirectionally across laminae, paragraph 2; Figure 3a
+  quote: Prior to the onset of the stimulus, between −0.25–0.0 s, the average wavenumber is small.
+    By contrast, around the offset of the stimulus, ~0.25 s, the average θ wavenumber becomes
+    highly positive... The wavenumber is negative (red/black) following the stimulus onset,
+    indicating upward θ propagation, and positive (blue/white) following stimulus offset,
+    indicating downward propagation
+  depends_on:
+  - theta-negative-frequency-rare
+  criterion: Per session, the median over hit trials of the masked wavenumber at each channel and
+    time (fig3.jl:290). Aggregation over sessions is open (the legend says "median ... for each
+    of 53 sessions"); the readings are the median and the mean over sessions, both run. The
+    windows are those the paper uses for the order parameter, 0.0 to 0.15 s after onset and 0.25
+    to 0.4 s (Results, paragraph 4). Per session, the wavenumber averaged over channels in each
+    window; two-sided Wilcoxon signed-rank tests across sessions against zero at p < 0.05 (a
+    standard choice; the panel has no test). Reproduced when the onset value is negative and the
+    offset value positive, both significant, and the pre-onset (-0.25 to 0 s) value is smaller in
+    magnitude than the offset value.
+- id: fig3b-miss-weaker-onset
+  statement: On miss trials the upward theta propagation after image onset in VISl is weaker than
+    on hit trials.
+  source: Results, theta waves propagate bidirectionally across laminae, paragraph 2; Figure 3b
+  quote: During miss trials (for which the mouse failed to identify a change in image content),
+    the average wavenumber is weaker, as shown in Fig. 3 b
+  depends_on:
+  - fig3a-bidirectional-wavenumber
+  criterion: As claim fig3a-bidirectional-wavenumber, for miss trials. Per session, the
+    channel-averaged wavenumber in 0.0 to 0.15 s for hits and for misses; a two-sided paired
+    Wilcoxon signed-rank test across sessions at p < 0.05 (a standard choice; no test is
+    reported). Reproduced when the miss value is significantly less negative than the hit value.
+- id: fig3c-flash-downward
+  statement: During flash_250ms, when the mouse is not engaged in a task, the average VISl
+    wavenumber is positive in most layers throughout the trial, with no upward propagation in deep
+    layers.
+  source: Results, theta waves propagate bidirectionally across laminae, paragraph 2; Figure 3c
+  quote: we found the average wavenumber in most layers is positive throughout the trial
+  depends_on:
+  - fig3a-bidirectional-wavenumber
+  criterion: The median over flash trials and sessions of the masked wavenumber (fig3.jl:329
+    takes the median over trials and sessions together), on the 20 common depths, from -0.25 to
+    0.75 s around flash onset. Which flashes are used is not fixed beyond the legend's "150
+    trials"; all flashes of the epoch are used, as the code does (Calculations.jl:332-333).
+    Reproduced when at more than half of the depths the time-averaged median wavenumber is
+    positive, and no depth in L5 or L6 has a negative median wavenumber in 0.0 to 0.15 s.
+- id: fig3e-flash-order-parameter
+  statement: During flash_250ms, when mice are not engaged in a task, the mean order parameter
+    lacks coherent upward propagation after onset, while superficial-to-deep propagation after
+    offset is still present.
+  source: Results, theta waves propagate bidirectionally across laminae, paragraph 5; Figure 3e
+  quote: (iv) it is present even when mice are disengaged from a task (Fig. 3 e)
+  depends_on:
+  - fig3c-flash-downward
+  criterion: R_theta (Eq. 10) per flash trial, all flashes of the epoch as in claim
+    fig3c-flash-downward, mean over trials per session and mean over sessions per area
+    (fig3.jl:646-675; the Figure 3e legend, "Mean order parameter ... (SD shaded)"). Windows are
+    those the paper uses for the task, 0.0 to 0.15 s after onset and 0.25 to 0.4 s, the flash
+    also lasting 250 ms. The paper gives no test for this panel; two-sided Wilcoxon signed-rank
+    tests of the session means against zero at p < 0.05 are a standard choice. Reproduced when
+    no area has a session-mean R_theta in 0.0 to 0.15 s significantly below zero, and VISp and
+    VISl have one significantly above zero in 0.25 to 0.4 s. The size of each value is reported.
+- id: fig3d-onset-order-parameter
+  statement: In the task, the mean order parameter from 0.0 to 0.15 s after image onset is most
+    negative in VISl and VISal, and translaminar propagation is weaker in the higher-order areas
+    VISpm and VISam.
+  source: Results, theta waves propagate bidirectionally across laminae, paragraphs 2 and 3;
+    Figure 3d; Supplementary Figure 7
+  quote: Following the onset of the stimulus, the mean order parameter from 0.0–0.15 s is most
+    negative in VISl and VISal, reflecting deep-to-superficial propagation in these intermediate
+    areas of the hierarchy
+  depends_on:
+  - fig3a-bidirectional-wavenumber
+  criterion: R_theta per trial (Eq. 10), mean over trials per session (hits and misses
+    together, after removing hits with lick latency below 0.25 s, fig3.jl:97, :650), mean over
+    sessions (fig3.jl:677), averaged over 0.0 to 0.15 s. Reproduced when VISl and VISal have the
+    two most negative values of the six areas; partially reproduced when one of them is among the
+    two. The value for VISpm and VISam is reported against VISp, VISl and VISal.
+- id: fig3d-offset-order-parameter-hierarchy
+  statement: The post-offset (0.25 to 0.4 s) order parameter, indicating superficial-to-deep
+    propagation, is negatively correlated with the anatomical hierarchy, with an individual-level
+    Kendall's tau of -0.60 and a group-level tau of -0.54.
+  source: Results, theta waves propagate bidirectionally across laminae, paragraph 3; Figure 3d
+  quote: The trial-averaged, within-session post-offset (0.25–0.4s) order parameter is strongly
+    negatively correlated to the anatomical hierarchy, with an individual-level Kendall’s τ =−0.60
+    ± 0.13 (median ± IQR over sessions, p = 4 × 10 −10 against a probe-shuffled null, two-sided
+    Wilcoxon signed-rank test) and a group-level median Kendall’s τ =−0.54 ( p < 10 −6 , 95%
+    CI=[−0.57, −0.50], permutation test, N shuffles = 10 6 )
+  statistics:
+  - about: individual level, against probe-shuffled null
+    test: two-sided Wilcoxon signed-rank test
+    statistic: median tau = -0.60, IQR 0.13
+    p: 4.0e-10
+    n: 53 sessions
+  - about: group level
+    test: permutation test, 10^6 shuffles
+    statistic: tau = -0.54
+    p: 1.0e-6
+    p_relation: "<"
+    ci:
+      level: 0.95
+      low: -0.57
+      high: -0.50
+  data: with_inputs
+  depends_on:
+  - fig3d-onset-order-parameter
+  expected:
+  - quantity: individual-level median Kendall's tau
+    value: -0.60
+    tolerance: 0.13
+  - quantity: group-level Kendall's tau
+    value: -0.54
+    tolerance: 0.04
+  criterion: Per session and area, the trial-mean R_theta of claim fig3d-onset-order-parameter
+    averaged over 0.25 to 0.4 s; hierarchy correlations as fixed above (fig3.jl:765-800). The
+    individual tolerance is the reported IQR; the group tolerance is the larger distance to the
+    95% CI bounds. Reproduced when both taus are within tolerance and both tests give p < 0.05;
+    partially reproduced when both taus are negative and significant but one is outside
+    tolerance.
+- id: fig3f-lda-pre-offset
+  statement: A regularized LDA classifier trained on the order parameter in the 500 ms before
+    image offset predicts hit against miss with a median balanced accuracy of 0.64, above the
+    shuffled null of 0.5 (median difference 0.15).
+  source: Results, theta waves propagate bidirectionally across laminae, paragraph 4; Figure 3f
+  quote: when trained only on the 500 ms of data prior to the stimulus offset (and prior to the
+    mouse’s reaction), can predict whether the mouse responded with a median balanced accuracy of
+    0.64 ± 0.11 (median ± IQR across sessions; 5 folds, 20 repeats)... This performance is
+    significantly greater than the null balanced accuracy for probe-shuffled pre-offset data (0.5
+    ± 0.04), with a median difference of 0.15 ( p = 2 × 10 −9 , 95% CI = [0.11, 0.19],
+    right-tailed Wilcoxon signed-rank test, n = 53)
+  statistics:
+  - about: pre-offset accuracy against null
+    test: right-tailed Wilcoxon signed-rank test
+    statistic: median difference = 0.15
+    p: 2.0e-9
+    ci:
+      level: 0.95
+      low: 0.11
+      high: 0.19
+    n: 53 sessions
+  depends_on:
+  - fig3d-onset-order-parameter
+  expected:
+  - quantity: median pre-offset balanced accuracy
+    value: 0.64
+    tolerance: 0.11
+  - quantity: median null balanced accuracy
+    value: 0.5
+    tolerance: 0.04
+  - quantity: median difference, pre-offset minus null
+    value: 0.15
+    tolerance: 0.04
+  criterion: Per session, features are R_theta of the six areas from -0.25 to 0.25 s around image
+    onset, averaged over groups of 8 time points (Methods; the code coarse-grains three times,
+    fig3.jl:165-168), NaN set to 0, standardized on the training folds; LDA with regularization
+    0.5 times the largest eigenvalue (Methods, Eq. 12; Utils.jl:496-503); balanced accuracy
+    averaged over 5-fold, 20-repeat stratified cross-validation; hits with lick latency below
+    0.25 s removed. The null is open between the texts. The Results say "probe-shuffled", the
+    legend "pre-offset order parameters with shuffled labels", and the code shuffles trial
+    labels on the full -0.5 to 0.75 s window because the cut window is unused
+    (fig3.jl:218-221). The readings are (a) shuffled labels on the pre-offset window, the
+    legend's, the main reading, (b) the code's, shown as a variant, and (c) the Results'
+    "probe-shuffled", read as the six areas' pre-offset order parameters permuted across areas
+    independently for each trial, a reading. Reproduced when the
+    median accuracy, null and difference are within tolerance (the IQRs for the first two, the
+    95% CI for the third) and the right-tailed paired Wilcoxon signed-rank test gives p < 0.05.
+    Partially reproduced when the test holds and the accuracy is outside tolerance.
+- id: fig3f-lda-post-offset
+  statement: A classifier trained on the 500 ms after image offset reaches a median balanced
+    accuracy of 0.68, comparable to the pre-offset classifier.
+  source: Results, theta waves propagate bidirectionally across laminae, paragraph 4; Figure 3f
+  quote: The pre-offset accuracy is also comparable to the performance of a classifier trained on
+    the 500 ms of data following the stimulus offset (which can include the mouse’s reaction,
+    termed post-offset; median balanced accuracy of 0.68 ± 0.10)
+  depends_on:
+  - fig3f-lda-pre-offset
+  expected:
+  - quantity: median post-offset balanced accuracy
+    value: 0.68
+    tolerance: 0.10
+  criterion: As claim fig3f-lda-pre-offset, on 0.25 to 0.75 s after onset (fig3.jl:213). The
+    tolerance is the reported IQR. The two-sided paired Wilcoxon signed-rank test of pre against
+    post that the code computes (fig3.jl:848) is reported; the paper prints no p for it.
+- id: fig3f-lda-order-parameter-beats-lfp
+  statement: Before offset, the order parameter predicts hit against miss better than the
+    channel-mean theta LFP, whose median balanced accuracy is 0.59 (median difference 0.044).
+  source: Results, theta waves propagate bidirectionally across laminae, paragraph 4; Figure 3f
+  quote: the order parameter gives more accurate predictions than the channel-wise mean θ LFP
+    (z-scored over time) in the same pre-offset time window, which has a median balanced accuracy
+    of 0.59 ± 0.09... the median difference between pre-offset order parameter and θ LFP
+    accuracies is 0.044 ( p = 5 × 10 −5 , 95% CI = [0.019, 0.061], right-tailed Wilcoxon
+    signed-rank test, n = 53)
+  statistics:
+  - test: right-tailed Wilcoxon signed-rank test
+    statistic: median difference = 0.044
+    p: 5.0e-5
+    ci:
+      level: 0.95
+      low: 0.019
+      high: 0.061
+    n: 53 sessions
+  depends_on:
+  - fig3f-lda-pre-offset
+  expected:
+  - quantity: median pre-offset balanced accuracy, mean theta LFP
+    value: 0.59
+    tolerance: 0.09
+  - quantity: median difference, order parameter minus LFP
+    value: 0.044
+    tolerance: 0.025
+  criterion: The theta-filtered LFP z-scored over time per channel and trial, averaged over a
+    probe's channels (fig3.jl:132-137), the six areas as features, the same classifier and window
+    as claim fig3f-lda-pre-offset. Tolerances are the IQR and the larger distance to the CI
+    bounds. Reproduced when both values are within tolerance and the right-tailed paired
+    Wilcoxon signed-rank test gives p < 0.05; partially reproduced when the test holds alone.
+- id: fig3g-lda-weights
+  statement: The order parameter from 50 to 150 ms after onset in VISp, VISl and VISal is most
+    informative of hit against miss, with negative weights (more coherent upward propagation on
+    hits); after offset VISp has a more positive weight than any other area.
+  source: Results, theta waves propagate bidirectionally across laminae, paragraph 4; Figure 3g
+  quote: The pre-offset order parameter, particularly from 50–150 ms after the stimulus onset, is
+    most informative of hit/miss performance in three lower-order visual regions... VISp, VISl,
+    and VISal... after the stimulus offset, VISp has a more positive weight than any other region
+  depends_on:
+  - fig3f-lda-pre-offset
+  criterion: An LDA classifier of claim fig3f-lda-pre-offset trained on the whole trial (-0.25 to
+    0.75 s); weights are the leading eigenvector w1, normalized (the normalization is not stated;
+    the readings are w1 scaled to unit norm and to maximum absolute value 1; both run); median
+    over sessions per area and time bin (legend; the code plots the mean, fig3.jl:933, shown as a
+    variant). Reproduced when, averaged over 0.05 to 0.15 s, VISp, VISl and VISal have the three
+    most negative weights, and averaged over 0.25 to 0.5 s VISp has the largest weight;
+    partially reproduced when one of these holds.
+- id: supp3-task-engagement
+  statement: Coherent upward theta events (order parameter below -0.5) are less common than
+    downward events (above 0.5) except during spontaneous activity, but are more frequent than in
+    channel-shuffled nulls. Compared with passive viewing of the same images, the active task has
+    a less negative order parameter after onset and a less positive one after offset.
+  source: Supplementary Figure 3
+  quote: Compared to the passive condition, the active condition has a less negative order
+    parameter after stimulus onset, and a less positive order parameter... Upward events are less
+    common than downward events (except for during the spontaneous condition), but are still more
+    frequent than in the null data
+  depends_on:
+  - fig3d-onset-order-parameter
+  criterion: Per session, the proportion of time points with R_theta above 0.5 (downward) and
+    below -0.5 (upward), in each condition, against the same with channels shuffled within a
+    probe (legend). Two parts. (1) Per condition, the median over sessions of upward events
+    exceeds the null's, and the downward median exceeds the upward one for Natural_Images and
+    flash_250ms; downward events against their null (panels c, d) are reported, as no sentence
+    states the comparison. (2) On the passive replay epoch, the difference of session-mean
+    R_theta (active minus passive, mean over sessions) is positive in 0.0 to 0.15 s and negative
+    in 0.25 to 0.4 s (the windows of Results, theta waves, paragraph 3; the legend gives none).
+    Reproduced when both parts hold; partially reproduced when one does. The main text's claim
+    that onset propagation is strongest during engagement reads oppositely to this legend; both
+    are reported.
+- id: supp2-offset-theta-frequency
+  statement: Offset-evoked theta oscillations have a dominant frequency of about 4 Hz in VISp,
+    varying between 4 and 6.5 Hz across areas, and are stronger and slower in lower-order areas.
+  source: Supplementary Figure 2; Methods, theta traveling waves, paragraph 1; Results, Inter-areal
+    theta propagation, paragraph 4
+  quote: These θ oscillations, which have a characteristic frequency of ~4 Hz in VISp (as shown in
+    Supplementary Fig. 2 )
+  depends_on:
+  - session-selection
+  expected:
+  - quantity: median offset-evoked frequency, VISp
+    value: 4
+    tolerance: 0.4
+    unit: Hz
+  - quantity: highest area median offset-evoked frequency
+    value: 6.5
+    tolerance: 0.65
+    unit: Hz
+  criterion: Per channel and trial, the 750 ms of LFP after image offset, bandpassed 1 to 30 Hz
+    and z-scored over time, fitted by Prony's method with damped complex exponentials; the
+    component with the smallest RMSE is dominant (Supplementary Figure 2 legend). The model order
+    and the trials used are not stated; the readings are task change trials and all task image
+    presentations, with model orders 2 to 10, all run. Reproduced when VISp's median frequency is
+    within tolerance of 4 Hz, all areas' medians lie in 3.6 to 7.15 Hz (4 to 6.5 Hz widened by
+    10%), and VISp has a lower frequency and higher amplitude than VISam.
+- id: fig4b-anatomical-switch
+  statement: Across the anatomical hierarchy, task-evoked theta propagates feedback (higher to
+    lower areas) after image onset, with the anatomical order parameter near -1 in deep layers at
+    0.1 s, and feedforward after offset, near 1 in superficial layers at 0.1 s after offset; both
+    extremes are significant against a probe-shuffled null.
+  source: Results, Inter-areal theta propagation switches hierarchical directionality, paragraph 3;
+    Figure 4b
+  quote: Figure 4 b shows the mean anatomical order parameter during the task period, which is
+    highly negative (approaching −1) in deeper layers at 0.1 s following the onset of the task
+    stimulus, and highly positive (approaching 1) in more superficial layers at 0.1 s following
+    the offset
+  statistics:
+  - test: two-sided Wilcoxon signed-rank test against probe-shuffled nulls
+    p: 0.001
+    p_relation: "<"
+    corrected: Benjamini-Hochberg
+    n: 53 sessions
+  data: with_inputs
+  depends_on:
+  - theta-negative-frequency-rare
+  criterion: A_theta by Methods Eq. 15 at 19 depths (5% to 95%), from the theta phase of the
+    channel nearest each depth on each probe, over the 15 area pairs, with hierarchy-score
+    differences scaled to a maximum of 1, negative-frequency samples dropped (fig4.jl:62-157).
+    The Methods sentence that positive values mean propagation from higher to lower areas
+    contradicts the Results and legend; the Results' convention (negative is feedback) is used,
+    which is what the code's -sign(phase j - phase i)/(h_j - h_i) gives. Mean over trials, then
+    sessions. Test per time and depth, the paired Wilcoxon signed-rank test of per-session trial
+    means against a per-session area-shuffled null, BH-corrected over all points (fig4.jl:162,
+    :204-215, :330). Reproduced when the minimum over L5 and L6 depths within 0.05 to 0.15 s
+    is at most -0.5 and significant at corrected p < 0.001, and the maximum over L1 to L4 depths
+    within 0.3 to 0.4 s is at least 0.5 and significant. "Approaching" is read as beyond 0.5 in
+    magnitude, a reading. Partially reproduced when the signs and significance hold and a
+    magnitude is below 0.5.
+- id: fig4d-functional-switch
+  statement: The functional hierarchical order parameter switches from about -0.5 at 0.1 s after
+    onset to about 0.5 at 0.1 s after offset, both significant against a probe-shuffled null.
+  source: Results, Inter-areal theta propagation switches hierarchical directionality, paragraph 3;
+    Figure 4d
+  quote: Fig. 4 d shows the mean functional order parameter, which switches from a minimum value of
+    approximately −0.5 at 0.1 s after onset to ~0.5 at 0.1 s after offset; in both cases, the peak
+    positive and negative order parameters are significant against a probe-shuffled null
+  statistics:
+  - test: two-sided Wilcoxon signed-rank test against probe-shuffled nulls
+    p: 0.001
+    p_relation: "<"
+    corrected: Benjamini-Hochberg
+    n: 53 sessions
+  data: with_inputs
+  depends_on:
+  - fig4b-anatomical-switch
+  expected:
+  - quantity: minimum functional order parameter near 0.1 s after onset
+    value: -0.5
+    tolerance: 0.05
+  - quantity: maximum functional order parameter near 0.1 s after offset
+    value: 0.5
+    tolerance: 0.05
+  criterion: As claim fig4b-anatomical-switch, with the functional distances of Siegle et al.
+    (FFscore_grating_10.npy, fig4.jl:50-58, :125-126) in place of the anatomical score
+    differences. Minimum over all depths within 0.05 to 0.15 s and maximum within 0.3 to 0.4 s.
+    Reproduced when both are within tolerance and significant at corrected p < 0.001; partially
+    reproduced when both are significant with the right signs and one is outside tolerance.
+- id: supp16-flash-no-interareal
+  statement: During flash_250ms there is no significant inter-areal theta propagation along
+    either the anatomical or the functional hierarchy.
+  source: Results, Inter-areal theta propagation switches hierarchical directionality, paragraph 3;
+    Supplementary Figure 16
+  quote: We also found that during the flash stimulus, when mice passively view bright or dark
+    flashes, there is no significant inter-areal propagation along either the functional or
+    anatomical hierarchy
+  statistics:
+  - test: two-sided Wilcoxon signed-rank test against probe-shuffled nulls
+    p: 0.01
+    p_relation: ">"
+    corrected: Benjamini-Hochberg
+  data: with_inputs
+  depends_on:
+  - fig4d-functional-switch
+  criterion: A claim of absence, judged on the paper's test, the tests of claims
+    fig4b-anatomical-switch and fig4d-functional-switch on flash_250ms trials, with significance
+    at BH-corrected p < 0.01 (Supplementary Figure 16 legend). Reproduced when no time and depth
+    point is significant for either order parameter; not reproduced when any is. The largest
+    absolute order parameter and the smallest corrected p are reported.
+- id: supp13-15-band-and-filter-variants
+  statement: Repeating the wave analyses in 3 to 5 Hz gives qualitatively similar results with
+    weaker behavioural decoding; in 6 to 10 Hz translaminar propagation is bidirectional but there
+    is no significant inter-areal propagation; with a causal 8th-order Butterworth filter the
+    patterns are similar, shifted by about 125 ms.
+  source: Methods, theta traveling waves, paragraph 1; Supplementary Figures 13, 14 and 15
+  quote: We found qualitatively similar results but weaker behavioral correlations and decoding
+    accuracy, with the 6–10 Hz band showing no significant inter-areal propagation. We also found
+    similar patterns of θ propagation for data filtered with a causal 8th-order Butterworth
+    filter, with timings shifted by ~125 ms due to the expected phase offset
+  data: with_inputs
+  depends_on:
+  - fig3f-lda-pre-offset
+  - fig4b-anatomical-switch
+  expected:
+  - quantity: timing shift with the causal filter
+    value: 125
+    tolerance: 12.5
+    unit: ms
+  criterion: The analyses of claims fig3f-lda-pre-offset and fig4b-anatomical-switch rerun with
+    the theta band set to 3 to 5 Hz and to 6 to 10 Hz, and with a causal 8th-order Butterworth
+    filter (Utils.jl:1281-1282). Three parts. (1) For both narrow bands, the median pre-offset
+    balanced accuracy is below that of 3 to 10 Hz. "Weaker behavioral correlations" names no
+    measure; the hit minus miss difference of the session-mean VISl R_theta in 0.0 to 0.15 s is
+    reported against that of 3 to 10 Hz, and is not part of the outcome. (2) For 6 to 10 Hz, no
+    point of A_theta is significant at BH-corrected p < 0.001 (the threshold of Figure 4). (3)
+    With the causal filter, the lag maximizing the correlation between the session-mean VISl
+    R_theta time courses of the causal and zero-phase filters is within tolerance of 125 ms (the
+    Methods) or of 150 ms (the Supplementary Figure 15 title, "~150 ms"), two readings.
+    Reproduced when all three hold; partially reproduced when two hold.
+- id: fig5a-packet-duration
+  statement: Gamma packets during Natural_Images are short, typically 40.0 ms (SD 5.5 ms).
+  source: Results, Localized gamma packets are nested within traveling theta waves, paragraph 1;
+    Figure 5a
+  quote: We found that γ packets are short in duration—typically (40.0 ± 5.5) ms (mean ± standard
+    deviation across all trials and sessions) during the Natural_Images stimulus
+  depends_on:
+  - session-selection
+  expected:
+  - quantity: mean gamma packet duration
+    value: 40.0
+    tolerance: 5.5
+    unit: ms
+  criterion: Gamma amplitude normalized per channel over time and trials by the half z-score (Eq.
+    16); temporal bursts are peaks with minimum prominence 2; each burst's duration is its full
+    width at half maximum above the smaller adjacent minimum; time points within that width are
+    masked on every channel and connected components of the mask give packet duration and width
+    from their bounding boxes (Methods, gamma packets; fig5.jl:22, :68-98). The tolerance is the
+    stated SD. What the mean is taken over is open between the text and the code. The readings
+    are (a) all packets of all change trials and sessions, the Methods' reading, the main one,
+    and (b) the code's, which keeps one component per trial (component_lengths |> last,
+    fig5.jl:73-82), bins by depth, averages over trials and pools bins and sessions over areas
+    (fig5.jl:403-412, :501-507). Reproduced when the mean duration under either reading is within
+    tolerance.
+- id: fig5b-packet-width
+  statement: Gamma packets are spatially localized, typically 457 um wide (SD 102 um); they are
+    narrower in the 250 ms after image onset (357 um, SD 62) than in the 250 ms after offset (476
+    um, SD 102).
+  source: Results, Localized gamma packets are nested within traveling theta waves, paragraph 1;
+    Figure 5b
+  quote: These packets are also localized across space, having a typical spatial width of 457 ±
+    102 μm, although their size varies across the trial periods... bursts are narrower [357 ± 62
+    μm] in the 250 ms following stimulus onset and wider [476 ± 102 μm] in the 250 ms following
+    offset
+  depends_on:
+  - fig5a-packet-duration
+  expected:
+  - quantity: typical packet width
+    value: 457
+    tolerance: 102
+    unit: um
+  - quantity: packet width, 0 to 0.25 s after onset
+    value: 357
+    tolerance: 62
+    unit: um
+  - quantity: packet width, 0.25 to 0.5 s
+    value: 476
+    tolerance: 102
+    unit: um
+  criterion: Packet spatial width from claim fig5a-packet-duration, the extent of the
+    connected component along the probe times the channel spacing in um (fig5.jl:85-98), with the
+    same two readings of what the mean is over (the code averages 24 time bins from -0.25 to 0.75
+    s within each window, per session and area, fig5.jl:439-448, :509-541). Tolerances are the
+    stated SDs. Reproduced when all three values are within tolerance and the onset width is
+    below the offset width in a two-sided paired Wilcoxon signed-rank test across sessions at p <
+    0.05 (a standard choice; the paper gives no test); partially reproduced when the ordering
+    holds and a value is outside tolerance.
+- id: fig5b-width-hierarchy
+  statement: After image offset, gamma packet width decreases along the anatomical hierarchy, with
+    an individual-level Kendall's tau of -0.47 and a group-level tau of -0.28.
+  source: Results, Localized gamma packets are nested within traveling theta waves, paragraph 1;
+    Figure 5b
+  quote: the width of γ packets following stimulus offset decreases across the anatomical
+    hierarchy at both the individual level, with Kendall’s τ =−0.47 ± 0.40 (median ± IQR across
+    sessions, p = 6 × 10 −6 against a probe-shuffled null, two-sided Wilcoxon signed-rank test),
+    and the group level, with a median Kendall’s τ = − 0.28 (95% CI [−0.33, −0.21], p < 10 −6 ,
+    permutation test, N shuffles = 10 6 )
+  statistics:
+  - about: individual level
+    test: two-sided Wilcoxon signed-rank test against probe-shuffled null
+    statistic: median tau = -0.47, IQR 0.40
+    p: 6.0e-6
+    n: 53 sessions
+  - about: group level
+    test: permutation test, 10^6 shuffles
+    statistic: tau = -0.28
+    p: 1.0e-6
+    p_relation: "<"
+    ci:
+      level: 0.95
+      low: -0.33
+      high: -0.21
+  data: with_inputs
+  depends_on:
+  - fig5b-packet-width
+  expected:
+  - quantity: individual-level median Kendall's tau
+    value: -0.47
+    tolerance: 0.40
+  - quantity: group-level Kendall's tau
+    value: -0.28
+    tolerance: 0.07
+  criterion: Per session and area, the mean packet width in 0.25 to 0.5 s (claim
+    fig5b-packet-width), then the hierarchy correlations fixed above. Tolerances are the IQR and
+    the larger distance to the CI bounds. Reproduced when both taus are within tolerance and both
+    tests give p < 0.05; partially reproduced when both are negative and significant and one is
+    outside tolerance.
+- id: supp9-comodulograms
+  statement: Phase-amplitude coupling appears at phase frequencies near 7 Hz with amplitude
+    frequencies of 50 to 100 Hz during spontaneous activity and in higher areas during task and
+    flash trials, and at phase near 4 Hz with broadband amplitude above 30 Hz in lower-order areas
+    during flash and task trials.
+  source: Results, Localized gamma packets are nested within traveling theta waves, paragraph 3;
+    Supplementary Figure 9
+  quote: First, phase frequencies near 7 Hz and amplitude frequencies from 50 to 100 Hz tend to be
+    coupled during the spontaneous conditions, and in higher visual areas during task and flash
+    trials. Second, phase frequencies near 4 Hz and broadband amplitude frequencies >30 Hz are
+    coupled in lower-order areas during flash and task trials
+  depends_on:
+  - session-selection
+  criterion: Tort modulation index over phase bands centred at 3 to 12 Hz in 0.25 Hz steps (2 Hz
+    wide) and amplitude bands centred at 25 to 125 Hz (20 Hz wide), averaged over channels and
+    sessions per area and stimulus (Methods, Phase-amplitude coupling; Calculations.jl:104-106;
+    the Methods' amplitude step "25, 1, ...125" is read as 1 Hz, as the code has it). The number
+    of phase bins is not stated in the paper or the code read (ModulationIndices default); 18
+    bins, Tort et al.'s choice, and 20, the code's preferred-phase binning, are both run. "Higher"
+    areas are VISpm and VISam and "lower-order" VISp and VISl, a reading. Reproduced when, for
+    spontaneous in all areas and for task and flash in VISpm and VISam, the comodulogram maximum
+    lies at phase 5.5 to 8.5 Hz and amplitude 45 to 110 Hz, and for task and flash in VISp and
+    VISl at phase 3 to 5 Hz and amplitude above 30 Hz.
+- id: fig5c-pac-layers
+  statement: Layer-wise theta-gamma phase-amplitude coupling is strongest in the supragranular
+    layers of lower-order areas and in the infragranular layers of higher-order areas.
+  source: Results, Localized gamma packets are nested within traveling theta waves, paragraph 4;
+    Figure 5c
+  quote: Shown in Fig. 5 c, the layer-wise PAC is strongest in the supragranular layers of lower
+    regions and in the infragranular layers of higher regions
+  depends_on:
+  - supp9-comodulograms
+  criterion: Tort modulation index between theta phase (3 to 10 Hz) and gamma amplitude (30 to
+    100 Hz) over time, per channel and session, during the spontaneous epoch (Results and
+    Methods). The code computes it on Natural_Images data (fig5.jl:43, :214-226); the Methods'
+    stimulus is the main reading and the code's a variant. Median over sessions on 20 common
+    depths. Reproduced when the depth of maximal median PAC lies in L1 to L2/3 or L4 for VISp and
+    VISl, as the legend has it ("layer 2/3 and 4"), and in L5 or L6 for VISpm and VISam.
+- id: fig5d-gamma-preferred-phase
+  statement: Gamma amplitude is locked to the theta trough in lower-order areas (VISp, VISl) and
+    to the theta peak in higher-order areas (VISrl, VISam).
+  source: Results, Localized gamma packets are nested within traveling theta waves, paragraph 4;
+    Figure 5c, 5d
+  quote: We also found that γ packets are phase locked to the trough of the θ cycle in lower-order
+    regions (VISp, VISl), but to the peak of θ in higher-order regions (VISrl, VISam), as summarized
+    in Fig. 5 d
+  depends_on:
+  - fig5c-pac-layers
+  criterion: The preferred phase is the centre of the phase bin with the largest mean gamma
+    amplitude (Methods, after Eq. 19; 20 bins in fig5.jl:241-262), with 0 the theta peak and 180
+    degrees the trough (Figure 5d legend), same data as claim fig5c-pac-layers (both readings of
+    the stimulus). Circular mean over channels and sessions per area, weighted by PAC (the
+    legend's opacity) and unweighted, both run. Reproduced when VISp and VISl have mean
+    preferred phases within 90 degrees of 180, and VISrl and VISam within 90 degrees of 0, at the
+    depth of maximal PAC of each area.
+- id: fig5e-spatiotemporal-pac
+  statement: Across the task trial, theta-gamma coupling in lower-order areas peaks in layer 1 soon
+    after onset and in layers 2/3 and 4 after offset; in higher-order areas it is strongest in deep
+    layers, especially layer 6, after onset.
+  source: Results, Localized gamma packets are nested within traveling theta waves, paragraph 5;
+    Figure 5e, 5f; Supplementary Figure 10
+  quote: In both lower-order areas, VISp and VISl, the spatiotemporal modulation index peaks in
+    layers 2/3 and 4 following stimulus offset... Also in these lower-order areas, the
+    spatiotemporal modulation index peaks soon after stimulus onset, in layer 1... In higher-order
+    areas, however, spatiotemporal θ – γ coupling is strongest in deep layers following stimulus
+    onset (Fig. 5 f), especially layer 6
+  depends_on:
+  - fig5c-pac-layers
+  criterion: The modulation index for each channel and time point computed over trials (Methods;
+    fig5.jl:187-188), on the 20 common depths, over the hit and miss change trials of each session
+    ("taking the distribution of phases across trials and subjects" in the Results; the readings
+    are per session then median over sessions, and pooled over sessions; both run). Reproduced
+    when, for VISp and VISl, the maximum within 0.25 to 0.5 s lies in L2/3 or L4 and the maximum
+    within 0 to 0.15 s lies in L1, and for VISpm and VISam the maximum within 0 to 0.25 s lies
+    in L5 or L6; partially reproduced when the lower-area or the higher-area part holds alone.
+- id: fig6ab-spike-coupling-superficial
+  statement: During Natural_Images, spike-theta phase coupling (PPC) and spike-gamma amplitude
+    coupling are strongest in the supragranular layers of lower-order areas (VISp, VISl).
+  source: Results, Nested theta and gamma reflect underlying patterns of neuronal spiking,
+    paragraph 1; Figure 6a, 6b
+  quote: the average PPC during the Natural_Images stimulus, showing strong spike–phase coupling
+    in the supragranular layers of lower-order areas... the distribution of spike–amplitude
+    coupling is strongest in the supragranular layers, as for spike–phase coupling
+  depends_on:
+  - session-selection
+  criterion: PPC (Vinck et al. 2010; Methods, Eq. 20) of each unit's spike times against the
+    theta phase of the nearest LFP channel at the nearest time point, over the -0.25 to 0.75 s
+    windows of Natural_Images trials (fig6.jl:121, Utils.jl:650); negative PPC set to NaN. SAC is
+    the mean half-z-scored gamma amplitude at spike times (Eq. 22). Units with streamline depth in
+    0 to 1, PPC not NaN and above 0 (fig6.jl:54, :315-317). The code applies no unit quality
+    filter; units are taken as the dataset gives them, and units passing the Allen default
+    quality metrics are shown as a variant. Unit depth is the streamline depth of its peak
+    channel. Mean over units per depth bin and area. Reproduced when, for VISp and VISl, the
+    mean PPC and the mean SAC of L1 and L2/3 units exceed those of L5 and L6 units, by two-sided
+    Mann-Whitney tests at p < 0.05 (a standard choice; no test is reported), and VISp and VISl
+    have higher supragranular PPC than VISpm and VISam.
+- id: fig6c-spike-preferred-phase
+  statement: Neurons in supragranular layers prefer theta troughs, whereas neurons in
+    infragranular layers prefer theta peaks, across the hierarchy.
+  source: Results, Nested theta and gamma reflect underlying patterns of neuronal spiking,
+    paragraph 2; Figure 6c
+  quote: We found that neurons in supragranular layers prefer troughs of the θ cycle, whereas
+    neurons in infragranular layers prefer peaks; this trend is repeated across areas in the visual
+    hierarchy
+  depends_on:
+  - fig6ab-spike-coupling-superficial
+  criterion: Each unit's preferred phase is the angle of the mean resultant of its spike phases
+    (Eq. 21), 0 the peak and 180 degrees the trough (Figure 6c legend). Circular mean over units of
+    L1 and L2/3 and over units of L5 and L6, per area. Reproduced when in at least five of six
+    areas the supragranular mean lies within 90 degrees of 180 and the infragranular mean within
+    90 degrees of 0 (the legend allows "peaks and falling edges", so 0 to 90 degrees counts);
+    "repeated across areas" is read as five of six, a reading, and the count is reported.
+- id: fig6d-hit-miss-phase
+  statement: Theta-sensitive units in the supragranular layers of the four lowest-order areas fire
+    at greater theta phases (closer to the trough) on hit trials than on miss trials during the
+    stimulus; the largest effect is in layer 4 of VISl (rank-biserial correlation 0.85), and deeper
+    layers show no significant change.
+  source: Results, Nested theta and gamma reflect underlying patterns of neuronal spiking,
+    paragraph 2; Figure 6d
+  quote: We found that units in supragranular layers of the four lowest-order areas have a
+    significant tendency to prefer greater θ phases (closer to θ troughs) during hit trials, as
+    shown in Fig. 6 d. The greatest change in preferred phase occurs in the superficial and middle
+    layers of intermediate areas, with the largest effect in layer 4 of VISl (rank biserial
+    correlation of 0.85). By contrast, deeper layers show no significant change in preferred phases
+  statistics:
+  - test: two-sided Wilcoxon signed-rank test
+    p: 0.01
+    p_relation: "<"
+    corrected: Benjamini-Hochberg across layers and areas
+  depends_on:
+  - fig6ab-spike-coupling-superficial
+  expected:
+  - quantity: largest rank-biserial correlation (VISl, L4)
+    value: 0.85
+    tolerance: 0.085
+  criterion: Theta-sensitive units have PPC above 0.1 over the whole Natural_Images epoch
+    (Results; Methods). The code also requires BH-adjusted Rayleigh p < 0.01 for hit and miss
+    onset phases (fig6.jl:834-854); the Methods' rule alone is the main reading, the code's a
+    variant. Per unit, the circular difference of preferred phase between hit and miss trials in
+    0 to 0.25 s after onset (Utils.jl:667, fig6.jl:1267-1281). Per area and layer (L2/3, L4, L5,
+    L6 as the code groups them), a two-sided one-sample Wilcoxon signed-rank test, BH-corrected
+    over the 24 cells, at p < 0.01; rank-biserial correlation as in Utils.jl:1338-1345.
+    Reproduced when L2/3 is significant with a positive median difference in VISp, VISl, VISrl
+    and VISal, no L5 or L6 cell is significant, and the largest rank-biserial value is in VISl
+    L4 and within tolerance; partially reproduced when the L2/3 part holds in at least two of the
+    four areas.
+- id: fig6eg-hit-firing-rate
+  statement: Theta-sensitive supragranular units have a higher peak firing rate on hit than on
+    miss trials, about 90 ms after onset, in the four lowest-order areas (VISp to VISal), with
+    rank-biserial effect sizes from 0.37 (VISp) to 0.68 (VISrl); VISp has 504 supragranular, 346
+    granular and 271 infragranular theta-sensitive units.
+  source: Results, Nested theta and gamma reflect underlying patterns of neuronal spiking,
+    paragraph 3; Figure 6e to 6g; Supplementary Figure 12
+  quote: We found that supragranular units have a significantly enhanced peak firing rate during
+    hit trials for the four lowest-order regions (VISp–VISal), occurring at ~90 ms after stimulus
+    onset, with an effect size (rank biserial correlation) of between 0.37 (VISp; moderate effect)
+    and 0.68 (VISrl; large effect)
+  statistics:
+  - test: right-tailed Wilcoxon signed-rank test
+    p: 0.01
+    p_relation: "<"
+    corrected: Benjamini-Hochberg
+  depends_on:
+  - fig6d-hit-miss-phase
+  expected:
+  - quantity: rank-biserial correlation, VISp supragranular
+    value: 0.37
+    tolerance: 0.037
+  - quantity: rank-biserial correlation, VISrl supragranular
+    value: 0.68
+    tolerance: 0.068
+  - quantity: theta-sensitive VISp units, supragranular
+    value: 504
+    tolerance: 50.4
+  - quantity: theta-sensitive VISp units, granular
+    value: 346
+    tolerance: 34.6
+  - quantity: theta-sensitive VISp units, infragranular
+    value: 271
+    tolerance: 27.1
+  criterion: PSTH per unit and trial in 15 ms bins aligned to the change, z-scored with the unit's
+    mean and SD over all trials of the trial period, averaged over hit and over miss trials per
+    unit (Methods, Spike-LFP coupling; fig6.jl:186-302). The paper says "peak firing rate"; the
+    code tests each bin from -0.03 to 0.2 s (-0.05 to 0.2 s for VISp) with a right-tailed
+    Wilcoxon signed-rank test of hit minus miss over units, BH-corrected over bins, and reports
+    the largest rank-biserial value (fig6.jl:982-1000, :1149). The readings are (a) the code's
+    per-bin test and (b) one test on each unit's peak z-scored rate within 0 to 0.2 s; both run.
+    Reproduced when, under one reading, supragranular units in VISp, VISl, VISrl and VISal have a
+    significant hit excess (corrected p < 0.01) with a significant bin or peak at 75 to 105 ms
+    (90 ms, "~90 ms", plus or minus one 15 ms bin, as 10% of 90 ms is below the bin width), and
+    the VISp and VISrl effect sizes are within tolerance. Partially reproduced
+    when the significance holds in at least two of the four areas. The unit counts depend on the
+    theta-sensitivity rule of claim fig6d-hit-miss-phase (both readings) and are reported.
+checks:
+- date: 2026-12-08
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - Header, hierarchy statistics. The group-level p is now read as the two-sided (absolute value) permutation test, the code's, because the Methods' literal one-sided form cannot give the reported p < 10^-6 for the negative taus of Fig. 3d and Fig. 5b and the Fig. 2e legend calls the test two-sided; the one-sided form is kept as a variant.
+  - Sources of fig3d-onset-order-parameter, fig3d-offset-order-parameter-hierarchy, fig3f-lda-pre-offset, fig3f-lda-post-offset, fig3f-lda-order-parameter-beats-lfp, fig3g-lda-weights, fig4b-anatomical-switch, fig4d-functional-switch, supp16-flash-no-interareal and supp2-offset-theta-frequency pointed one paragraph off; renumbered to the paragraphs that hold the quotes.
+  - fig2-gamma-depth-hierarchy. Part (3) named as a reading of "weak correlation", which the paper does not define.
+  - fig3f-lda-pre-offset. Added the Results' "probe-shuffled" null as a third reading; the criterion had only the legend's and the code's.
+  - supp3-task-engagement. The statement said downward events exceed the null; no sentence of the paper says so (the legend says it of upward events only), so that comparison is now reported and not required. The passive comparison, before an untested "separate part", is now part (2) of the outcome, with the task windows of Results, theta waves, paragraph 3.
+  - supp2-offset-theta-frequency. Expected quantity renamed to the highest area median frequency (6.5 Hz), which is what the Methods' "between 4 Hz and 6.5 Hz" gives; it was labelled a range.
+  - supp13-15-band-and-filter-variants. Part (1) used the post-offset hierarchy tau as the "behavioral correlations", which it is not; it now rests on decoding accuracy, and a hit minus miss order parameter difference is reported only. The causal-filter shift is 125 ms in the Methods and ~150 ms in the Supplementary Figure 15 title; both are now readings.
+  - fig6eg-hit-firing-rate. The timing window 60 to 120 ms for "~90 ms" had no stated reason; now 75 to 105 ms, one 15 ms PSTH bin either side, as 10% of 90 ms is below the bin width.
+  - Added claim fig3e-flash-order-parameter. Figure 3e and the Results' point (iv), offset propagation present without task engagement, had no claim.
+  - Open. The Fig. 6g legend says Benjamini-Hochberg correction across units, the code corrects across time bins; the criterion follows the code and this could not be settled from the text.
+  - Open. The tests in fig3a-bidirectional-wavenumber, fig3b-miss-weaker-onset, fig3e-flash-order-parameter, fig5b-packet-width and fig6ab-spike-coupling-superficial are standard choices, since the paper reports none for these panels.
+  - Open. Code citations were spot-checked at commit 2acf9b4 (group and individual Kendall tests, the LDA null, session filter, order parameter means, firing-rate test) and agree; the rest were not re-read, nor the external packages.
