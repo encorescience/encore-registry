@@ -41,6 +41,12 @@ Where the parameters come from (claims file claims/harris-2026.yaml, "the criter
 - Values per channel are put on 20 common streamline depths by linear interpolation at the
   centres of 20 equal bins over 0 to 1 (the claims file's "20 common depths", Utils.jl:358-369;
   the interpolation is a standard choice).
+- Gamma packets: the zero level of each burst's half maximum is the smaller of the nearest local
+  minima on either side (Methods, gamma packets; Figure 5a legend), with the prominence bases as
+  a second rule; the code's per-slice runs (fig5.jl:68-98) are kept beside the 2D components.
+- Prony fits (Supplementary Figure 2 legend) and comodulograms (Methods, Phase-amplitude
+  coupling) are computed on subsets of channels, trials and frequencies for cost; the notebook
+  says which.
 """
 
 import gzip
@@ -490,6 +496,7 @@ PRE, POST = 0.25, 0.75
 NT = int(round((PRE + POST) * FS))   # 1250 samples per trial
 TT = (np.arange(NT) / FS - PRE)      # trial time (s)
 DEPTHS19 = np.arange(1, 20) * 0.05
+DEPTHS5 = np.array([0.1, 0.3, 0.5, 0.7, 0.9])
 
 
 def read_ff():
@@ -659,37 +666,137 @@ def modulation_index(phase, amp, nbins, axis=0):
     return mi, pref
 
 
+def _last_run(m):
+    """Length of the last run of True along the last axis (0 where there is none)."""
+    n = m.shape[-1]
+    idx = np.arange(n)
+    has = m.any(-1)
+    end = n - 1 - np.argmax(m[..., ::-1], -1)                       # last True
+    before = np.where(~m & (idx < end[..., None]), idx, -1).max(-1)  # last False before it
+    return np.where(has, end - before, 0)
+
+
 def gamma_packets(amp_n):
     """Gamma packets of one probe (Methods, gamma packets). amp_n: half-z-scored gamma amplitude
     (trials, time, channels). Per channel and trial, peaks with prominence >= 2; the duration of
-    each is its full width at half its height above the smaller adjacent minimum; the time points
-    within that width are masked; connected components of the (time, channel) mask of each
-    trial give packets. Returns a DataFrame of trial, onset sample, duration (s), width (um)."""
+    each is its full width at half its height above the zero level; the time points within that
+    width are masked; connected components of the (time, channel) mask of each trial give
+    packets, with duration and width from their bounding boxes. The zero level has two rules:
+    "adjacent", the smaller of the nearest local minima on either side of the peak (Methods,
+    "the height of the smallest adjacent minimum"; Figure 5a legend, "from the closest minima"),
+    the main one, and "bases", the smaller of find_peaks' prominence bases (the lowest point out
+    to the next higher peak). Returns the packets (trial, onset sample, duration in s, width in
+    um, rule) and, for the "adjacent" mask, the code's runs (fig5.jl:68-98): per trial and
+    channel the length of the last run of masked time points (s), and per trial and time point
+    the length of the last run of masked channels (um); 0 where there is none."""
     from scipy import ndimage
     rows = []
     ntr, nt, nch = amp_n.shape
+    last_t = np.zeros((ntr, nch), np.float32)
+    last_x = np.zeros((ntr, nt), np.float32)
     for tr in range(ntr):
-        mask = np.zeros((nt, nch), bool)
+        masks = {"adjacent": np.zeros((nt, nch), bool), "bases": np.zeros((nt, nch), bool)}
         for c in range(nch):
             x = amp_n[tr, :, c]
             pk, pr = signal.find_peaks(x, prominence=2)
             if not len(pk):
                 continue
-            for p, lb, rb in zip(pk, pr["left_bases"], pr["right_bases"]):
-                zero = min(x[lb], x[rb])
-                half = (x[p] + zero) / 2
-                l = p
-                while l > 0 and x[l - 1] > half:
-                    l -= 1
-                r = p
-                while r < nt - 1 and x[r + 1] > half:
-                    r += 1
-                mask[l:r + 1, c] = True
-        lab, n = ndimage.label(mask)
-        for sl in ndimage.find_objects(lab):
-            ts, cs = sl
-            rows.append((tr, ts.start, (ts.stop - ts.start) / FS, (cs.stop - cs.start) * 40.0))
-    return pd.DataFrame(rows, columns=["trial", "onset", "duration", "width"])
+            mins = np.where((x[1:-1] <= x[:-2]) & (x[1:-1] <= x[2:]))[0] + 1
+            j = np.searchsorted(mins, pk)
+            lmin = np.where(j > 0, mins[np.maximum(j - 1, 0)] if len(mins) else 0, 0)
+            rmin = np.where(j < len(mins), mins[np.minimum(j, len(mins) - 1)] if len(mins)
+                            else nt - 1, nt - 1)
+            for rule, lo, hi in [("adjacent", lmin, rmin),
+                                 ("bases", pr["left_bases"], pr["right_bases"])]:
+                for p, lb, rb in zip(pk, lo, hi):
+                    zero = min(x[lb], x[rb])
+                    half = (x[p] + zero) / 2
+                    l = p
+                    while l > 0 and x[l - 1] > half:
+                        l -= 1
+                    r = p
+                    while r < nt - 1 and x[r + 1] > half:
+                        r += 1
+                    masks[rule][l:r + 1, c] = True
+        for rule, mask in masks.items():
+            lab, n = ndimage.label(mask)
+            for sl in ndimage.find_objects(lab):
+                ts, cs = sl
+                rows.append((tr, ts.start, (ts.stop - ts.start) / FS,
+                             (cs.stop - cs.start) * 40.0, rule))
+        last_t[tr] = _last_run(masks["adjacent"].T) / FS
+        last_x[tr] = _last_run(masks["adjacent"]) * 40.0
+    return (pd.DataFrame(rows, columns=["trial", "onset", "duration", "width", "rule"]),
+            dict(last_t=last_t, last_x=last_x, nt=nt, nch=nch))
+
+
+def prony_dominant(x, order, fs):
+    """Prony fit of each row of x (series, time) with `order` damped complex exponentials
+    (linear prediction by least squares, roots of the prediction polynomial, amplitudes by least
+    squares). The dominant component is the one whose reconstruction (a conjugate pair taken
+    together) has the smallest RMSE against the series (Supplementary Figure 2 legend). Returns
+    its frequency (Hz) and amplitude per series."""
+    ns, n = x.shape
+    p = order
+    A = np.stack([x[:, p - k - 1:n - k - 1] for k in range(p)], -1)     # (ns, n-p, p)
+    b = x[:, p:]
+    AtA = A.transpose(0, 2, 1) @ A + 1e-9 * np.eye(p)
+    a = np.linalg.solve(AtA, (A.transpose(0, 2, 1) @ b[..., None]))[..., 0]
+    comp = np.zeros((ns, p, p))
+    comp[:, 0, :] = a
+    comp[:, np.arange(1, p), np.arange(p - 1)] = 1
+    z = np.linalg.eigvals(comp)                                         # (ns, p)
+    t = np.arange(n)
+    with np.errstate(all="ignore"):
+        V = z[:, None, :] ** t[None, :, None]                           # (ns, n, p)
+        VhV = V.conj().transpose(0, 2, 1) @ V + 1e-9 * np.eye(p)
+        h = np.linalg.solve(VhV, V.conj().transpose(0, 2, 1) @ x[..., None].astype(complex))[..., 0]
+        c = V * h[:, None, :]
+        rec = np.where(np.abs(z.imag)[:, None, :] > 1e-12, 2 * c.real, c.real)
+        rmse = np.sqrt(np.mean((x[..., None] - rec) ** 2, 1))
+    rmse = np.where((z.imag < -1e-12) | ~np.isfinite(rmse), np.inf, rmse)
+    k = np.argmin(rmse, 1)
+    zk = z[np.arange(ns), k]
+    hk = h[np.arange(ns), k]
+    freq = np.abs(np.angle(zk)) * fs / (2 * np.pi)
+    amp = np.where(np.abs(zk.imag) > 1e-12, 2, 1) * np.abs(hk)
+    return freq, amp
+
+
+PHASE_CENTRES = np.arange(3, 12 + 1e-9, 0.25)
+AMP_CENTRES_COARSE = np.arange(25, 125 + 1e-9, 5.0)
+
+
+def comodulogram(x, axis=0, cut=None, nbins=(18, 20)):
+    """Tort modulation index for phase bands centred at 3 to 12 Hz in 0.25 Hz steps (2 Hz wide)
+    and amplitude bands centred at 25 to 125 Hz in 5 Hz steps (20 Hz wide; the criterion's 1 Hz
+    step thinned for cost), per channel. x: (time, channels) or (trials, time, channels) with
+    axis the time axis; cut: slice of the time axis kept after filtering. Returns
+    {nbins: (phase bands, amplitude bands, channels)}."""
+    def band(lo, hi, phase):
+        y = signal.hilbert(bandpass(x, (lo, hi), axis=axis), axis=axis)
+        if cut is not None:
+            y = np.take(y, range(cut.start, cut.stop), axis=axis)
+        y = np.angle(y) if phase else np.abs(y)
+        return y.reshape(-1, y.shape[-1]).astype(np.float32)
+    amps = [band(c - 10, c + 10, False) for c in AMP_CENTRES_COARSE]
+    nch = x.shape[-1]
+    out = {}
+    for nb in nbins:
+        out[nb] = np.full((len(PHASE_CENTRES), len(AMP_CENTRES_COARSE), nch), np.nan)
+    for i, c in enumerate(PHASE_CENTRES):
+        ph = band(c - 1, c + 1, True)
+        for nb in nbins:
+            bi = np.clip(((ph + np.pi) / (2 * np.pi) * nb).astype(int), 0, nb - 1)
+            idx = (bi + nb * np.arange(nch)[None]).ravel()
+            cnt = np.bincount(idx, minlength=nb * nch).reshape(nch, nb)
+            for j, am in enumerate(amps):
+                s = np.bincount(idx, weights=am.ravel(), minlength=nb * nch).reshape(nch, nb)
+                r = s / np.maximum(cnt, 1)
+                r = r / r.sum(1, keepdims=True)
+                with np.errstate(divide="ignore", invalid="ignore"):
+                    out[nb][i, j] = np.nansum(r * np.log(nb * r), 1) / np.log(nb)
+    return out
 
 
 def ppc(ph):
@@ -798,6 +905,8 @@ def probe_products(asset_id, chans, ev, perm_seed, spikes=None):
     chans = chans[chans.id.isin(chan_ids)].reset_index(drop=True)
     perm_ch = np.random.default_rng(perm_seed).permutation(len(chans))
     nearest19 = np.abs(chans.sdepth.to_numpy()[None, :] - DEPTHS19[:, None]).argmin(1)
+    nearest20 = np.abs(chans.sdepth.to_numpy()[None, :] - DEPTHS20[:, None]).argmin(1)
+    nearest5 = np.abs(chans.sdepth.to_numpy()[None, :] - DEPTHS5[:, None]).argmin(1)
     spike_chan = None
     if spikes is not None:
         cvp = chans.probe_vertical_position.to_numpy()
@@ -843,7 +952,11 @@ def probe_products(asset_id, chans, ev, perm_seed, spikes=None):
     kn, Rn, _ = _waves(ph[None][..., perm_ch], dx)
     out["flash_events"] = (np.nanmean(Rf > 0.5), np.nanmean(Rf < -0.5),
                            np.nanmean(Rn[0][sl] > 0.5), np.nanmean(Rn[0][sl] < -0.5))
-    del xf, ph, am, km, R, ok, kf, kn, Rn
+    del ph, am, km, R, ok, kf, kn, Rn
+    _tick(out, "flash comodulogram")
+    e = min(len(xf), int(66 * FS))
+    out["comod_flash"] = comodulogram(xf[:e, nearest5], cut=slice(int(3 * FS), e - int(3 * FS)))
+    del xf
 
     # spontaneous block
     _tick(out, "spontaneous block")
@@ -860,7 +973,11 @@ def probe_products(asset_id, chans, ev, perm_seed, spikes=None):
     _, Rn, _ = _waves(ph[None][..., perm_ch], dx)
     out["spont_events"] = (np.nanmean(R > 0.5), np.nanmean(R < -0.5), np.nanmean(Rn > 0.5),
                            np.nanmean(Rn < -0.5))
-    del xs, ph, ga, R, Rn
+    del ph, ga, R, Rn
+    _tick(out, "spontaneous comodulogram")
+    e = min(len(xs), int(66 * FS))
+    out["comod_spont"] = comodulogram(xs[:e, nearest5], cut=slice(int(3 * FS), e - int(3 * FS)))
+    del xs
 
     # first 300 s of the active Natural_Images block
     _tick(out, "first 300 s of the active Natural_Images block")
@@ -884,6 +1001,35 @@ def probe_products(asset_id, chans, ev, perm_seed, spikes=None):
         Pm = P1[chg[lab].to_numpy()].mean(0)[m]
         out["supp1_exponent"][lab] = np.array([fooof_fit(fq1[m], Pm[:, c], "fixed", [10, 300])[2]
                                                for c in range(Pm.shape[1])])
+    # per-trial exponents (the criterion's second reading): 1 Hz periodogram of each trial, on
+    # the channels nearest five depths and at most 25 hit and 25 miss trials (for cost)
+    _tick(out, "per-trial 1/f exponents")
+    rs = np.random.default_rng((seed("supp1-exponent-hit-miss"), perm_seed))
+    out["supp1_trial"] = {}
+    fq2, P2 = signal.periodogram(raw[..., nearest5], fs=FS, window="hann", nfft=1250, axis=1)
+    m2 = (fq2 >= 10) & (fq2 <= 300)
+    for lab in ["hit", "miss"]:
+        tr_ = np.where(chg[lab].to_numpy())[0]
+        tr_ = np.sort(rs.choice(tr_, min(25, len(tr_)), replace=False))
+        out["supp1_trial"][lab] = np.array([[fooof_fit(fq2[m2], P2[t_, m2, c], "fixed", [10, 300])[2]
+                                             for c in range(len(nearest5))] for t_ in tr_])
+    del P1, P2
+    # Prony fits of the 750 ms after image offset (Supplementary Figure 2 legend): 1 to 30 Hz,
+    # z-scored over time, every 10th sample (125 Hz), channels nearest the 19 depths
+    _tick(out, "Prony fits")
+    i0 = pads + int(round((PRE + 0.25) * FS))
+    y = signal.sosfiltfilt(signal.butter(4, (1, 30), btype="bandpass", fs=FS, output="sos"),
+                           xw[..., nearest19], axis=1)[:, i0:i0 + int(round(0.75 * FS)):10]
+    y = (y - y.mean(1, keepdims=True)) / y.std(1, keepdims=True)
+    y = y.transpose(0, 2, 1).reshape(-1, y.shape[1]).astype(float)
+    out["prony"] = {}
+    for p in range(2, 11):
+        fr_, am_ = prony_dominant(y, p, FS / 10)
+        out["prony"][p] = (fr_.reshape(len(xw), 19).astype(np.float32),
+                           am_.reshape(len(xw), 19).astype(np.float32))
+    del y
+    _tick(out, "task comodulogram")
+    out["comod_task"] = comodulogram(xw[:80, :, nearest5], axis=1, cut=cut)   # first 80 trials
     ph, _ = _phase_amp(xw, THETA, axis=1)
     _, ga = _phase_amp(xw, GAMMA, axis=1)
     ph, ga = ph[:, cut], ga[:, cut]
@@ -904,8 +1050,16 @@ def probe_products(asset_id, chans, ev, perm_seed, spikes=None):
                           np.nanmean(Rn < -0.5))
     gz = half_z(ga.transpose(2, 0, 1).reshape(ga.shape[2], -1), axis=1)
     gz = gz.reshape(ga.shape[2], ga.shape[0], ga.shape[1]).transpose(1, 2, 0)
-    out["packets"] = gamma_packets(gz)
+    _tick(out, "gamma packets")
+    out["packets"], out["packet_runs"] = gamma_packets(gz)
     out["st_pac"], _ = modulation_index(ph, ga, 18, axis=0)         # (time, ch) over trials
+    # per phase bin, the sum of gamma amplitude and the count over trials at the channels
+    # nearest the 20 depths, for the modulation index pooled over sessions
+    bi = np.clip(np.digitize(ph[..., nearest20], np.linspace(-np.pi, np.pi, 19)) - 1, 0, 17)
+    g20 = ga[..., nearest20]
+    out["st_bins"] = (np.stack([np.where(bi == k, g20, 0).sum(0) for k in range(18)], -1),
+                      np.stack([(bi == k).sum(0) for k in range(18)], -1))
+    del bi, g20
     out["ni_pac18"], _ = modulation_index(ph.reshape(-1, ph.shape[2]), ga.reshape(-1, ga.shape[2]), 18)
     out["ni_pac20"], out["ni_pref20"] = modulation_index(ph.reshape(-1, ph.shape[2]),
                                                          ga.reshape(-1, ga.shape[2]), 20)

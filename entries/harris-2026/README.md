@@ -9,16 +9,18 @@ the LFP and spike claims are tested on 9 of the 58 sessions it keeps.
 |---|---|
 | Session filter keeps 53 sessions from 36 mice | Reproduced (58 and 37, layer boundaries judged per area) |
 | Theta waves: negative frequency rare, bidirectional wavenumber, weaker on misses, flash propagation downward, onset order parameter, LDA decoding (four claims) | Reproduced |
-| Gamma preferred phase, spike-LFP coupling in superficial layers | Reproduced |
-| Spectral peaks, theta power with depth, gamma and aperiodic hierarchy, offset order parameter hierarchy, task engagement, spatiotemporal PAC, hit firing rate | Partially reproduced |
-| Theta hierarchy, exponent with depth, hit-miss exponent, flash onset order parameter, gamma packet duration, width and width hierarchy, layer-wise PAC, spike preferred phase, hit-miss phase | Not reproduced |
-| Inter-areal propagation (Figure 4, Supplementary Figs. 13 to 16), Supplementary Figs. 2 and 9 | Blocked: too large |
+| Exponent with depth, aperiodic hierarchy (under the code's fixed FOOOF fit only), offset theta frequency (Supplementary Fig. 2), gamma packet duration and width (under the code's computation only), gamma preferred phase, spike-LFP coupling in superficial layers | Reproduced |
+| Spectral peaks, theta power with depth, theta hierarchy, gamma hierarchy, offset order parameter hierarchy, task engagement, layer-wise PAC, spatiotemporal PAC, hit firing rate | Partially reproduced |
+| Hit-miss exponent, flash onset order parameter, functional switch (Figure 4d), packet width hierarchy, comodulograms (Supplementary Fig. 9), spike preferred phase, hit-miss phase | Not reproduced |
+| Anatomical switch (Figure 4b), flash absence (Supplementary Fig. 16), band and filter variants (Supplementary Figs. 13 to 15) | Blocked: too large (the significance test needs more sessions than the time limit allows) |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
 
 The dataset has no layer labels, so layers and depths come from the Allen CCF, and the abnormality
 flags the filter uses are in an Allen table outside the NWB files. 36 probes listed with LFP have no
-LFP file. Several spectral outcomes depend on which FOOOF model is fitted, which the Methods and the
-paper's code give differently. The attempt record, with the reasons and the differences from the
+LFP file, and for 40% of cortical channels the CCF voxel at the channel's coordinate lies in another
+area than its structure label. Several spectral outcomes depend on which FOOOF model is fitted, which
+the Methods and the paper's code give differently, and the packet widths match the paper only as the
+paper's code computes them, counting a time point with no packet at the probe's full extent. The attempt record, with the reasons and the differences from the
 paper's method, is [`attempts/harris-2026-01.yaml`](../../attempts/harris-2026-01.yaml).
