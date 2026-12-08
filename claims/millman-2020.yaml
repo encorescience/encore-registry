@@ -21,7 +21,9 @@
 # (Figure 2, figure supplement 1B), contrast_single_cell_trace_figures.py, targeted_manifest.csv
 # (the sessions analysed) and duplicate_rois.csv, renumbers the figure functions to the published
 # figures, and reads the dandiset's NWB files directly. Where only 2994d41 settles a detail, it is
-# cited as such; it postdates the paper by a month.
+# cited as such; it postdates the paper by a month. SSN_flexible_size.py differs between the two:
+# c7ddda1 has only run_model (inputs 0 to 40), while 2994d41 adds run_main_condition (inputs 0 to
+# 80), the E-E stability analysis, VIP_SST_scale and PV_SST_ratio (Figure 5d to 5l).
 #
 # Data the paper used. Two-photon calcium imaging (GCaMP6f, 30 Hz, 400 um field) in primary visual
 # cortex (VISp) of head-fixed mice on a running disc, Allen Brain Observatory pipeline. Cre lines and
@@ -177,8 +179,9 @@ claims:
   criterion: Over all cells of each line (the legend says "Fraction of all cells"). The Methods and
     the code (test_SbC, compute_blank_subtracted_NLL, 200,000 bootstrap draws of the condition
     mean minus the blank mean from all of the cell's trials) call a cell suppressed when the
-    percentile of the blank-subtracted response at 80% contrast, in the direction with the largest
-    80% response, is below 0.05. The legend instead tests the mean over all directions at 80%
+    percentile of the blank-subtracted response at 80% contrast, in the direction whose
+    blank-subtracted percentile at 80% is largest (test_SbC takes the argmax over directions of
+    that score), is below 0.05. The legend instead tests the mean over all directions at 80%
     against the blank mean, at family-wise error 0.05. Both readings are run. The paper gives no
     numbers for "substantial" and "rare"; the rule here is fixed by the reader. Reproduced when,
     under one reading, the Vip fraction is the largest of the six lines, at least twice that of
@@ -202,7 +205,8 @@ claims:
     contrast, and (b) the code's 0 degrees at 5% and 80%. The response is the mean dF/F over the
     2 s presentation minus the mean over the 1 s before onset, averaged over cells. Reproduced when,
     under one reading, the low contrast response is above zero and the high contrast response
-    below zero, each by more than its standard error over cells.
+    below zero, each by more than its standard error over cells. The legend shows only traces;
+    this measure and the one-standard-error rule are fixed by the reader.
 - id: fig2e-vip-low-sst-high
   statement: By model selection among rising, falling and band-pass sigmoid contrast response
     functions, nearly all responsive VIP neurons are low contrast preferring and nearly all
@@ -282,7 +286,9 @@ claims:
     sentence of the paper contrasts. Reproduced when the Sst median gOSI and median DSI are each
     below the medians of all four pyramidal lines (under either gOSI reading), the Sst vector sum
     of preferred directions does not exceed the null bound (O4) at 60% or 80% contrast, and
-    fig2e-vip-low-sst-high holds for Sst. The cumulative distributions are reported.
+    fig2e-vip-low-sst-high holds for Sst. The comparison of medians and the reading of "varied
+    direction preference" as no bias beyond the null bound are fixed by the reader. The cumulative
+    distributions are reported.
 - id: fig2-pyramidal-selective-tile-directions
   statement: Unlike the interneurons, pyramidal neurons have substantial direction and orientation
     selectivity, and their preferred directions cover all eight directions.
@@ -292,8 +298,8 @@ claims:
   criterion: gOSI (O3) and DSI as in fig2-sst-weak-selectivity, responsive cells. Reproduced when the
     median gOSI and median DSI of each of the four pyramidal lines exceed those of Vip and of Sst
     (under either gOSI reading), and in each pyramidal line every one of the eight directions is
-    the peak direction of at least 2% of responsive cells. The 2% floor is fixed by the reader for
-    "tiled".
+    the peak direction of at least 2% of responsive cells. The comparison of medians and the 2%
+    floor for "tiled" are fixed by the reader.
 - id: fig2-transition-near-20-percent
   statement: Response magnitudes change in concert near 20% contrast across all Cre lines and layers,
     which the authors read as a transition between a low contrast regime with inactive SST neurons
@@ -365,7 +371,8 @@ claims:
     direction tuning averaged over directions, (b) the Figure 3c curve at each cell's peak
     direction. Reproduced when, under one reading, the low contrast response exceeds the high
     contrast response in both running and stationary trials, and every direction's low contrast
-    running response is above zero.
+    running response is above zero. The paper gives no measure of "broadly"; the every-direction
+    rule is fixed by the reader.
 - id: fig3-rorb-comparable-across-contrast
   statement: The layer 4 pyramidal (Rorb) population has comparable response magnitude and running
     enhancement across contrasts.
@@ -401,8 +408,8 @@ claims:
     interactions among these variables is limited
   expected:
   - quantity: non-zero GLM terms per population, range 12 to 15
-    value: 13.5
-    tolerance: 3.0
+    value: 13.65
+    tolerance: 2.85
     unit: terms
   criterion: As in the Methods (Generalized linear model) and code 2994d41 (contrast_GLM.py). The
     terms are those of Figure 4a, with running as at least 1 cm/s. The response is the population
@@ -468,13 +475,15 @@ claims:
     we observed for VIP, SST, and layer 2/3 pyramidal (CUX2) neurons ... Model VIP neurons are
     suppressed at high levels of external input regardless of stimulus direction
   data: elsewhere
-  where: AllenInstitute/Contrast_Analysis, SSN_flexible_size.py, commit 2994d41 (Software Heritage
-    swh:1:rev:c7ddda11647093e8a0173dbd2a1986ac6239c821 for the archived version)
+  where: AllenInstitute/Contrast_Analysis, SSN_flexible_size.py, commit 2994d41 (the archived
+    commit c7ddda1 holds an earlier version, run_model, with inputs 0 to 40 only)
   criterion: A simulation, no recorded data. Run SSN_flexible_size.py at 2994d41 (run_main_condition,
     with get_W and init_net defaults, which follow the Methods, Stabilized supralinear network
     model). Reproduced when the model VIP rate at the largest input is below its rate at zero
     input for every stimulus direction, and the VIP rate is largest at 0 degrees and at an input
-    below the input of the SST peak.
+    below the input of the SST peak. Reading "low contrast" as below the SST peak is fixed by the
+    reader. The paper gives no measure for the qualitative match of the SST and CUX2 population
+    tuning to Figure 3; it is shown and not scored.
 - id: fig5d-vip-sst-ablation-gain
   statement: In the model, VIP neurons are most active at an external input near 10 a.u., where
     pyramidal and PV gain is highest, and removing the VIP to SST connection greatly reduces the
@@ -494,9 +503,10 @@ claims:
     unit: a.u.
   criterion: As in fig5c-model-reproduces-tuning, for model cells tuned to 0 degrees with input at
     0 degrees, with and without the VIP to SST weight. Reproduced when the VIP peak lies within
-    tolerance, the pyramidal and PV gain (slope of rate against input) is largest within one input
-    step of the VIP peak, and with the connection removed the pyramidal, PV and VIP rates at that
-    input are lower than with it. "Large" is not given a number.
+    tolerance, the pyramidal and PV gain (slope of rate against input) is largest within 1 a.u. of
+    the VIP peak, and with the connection removed the pyramidal, PV and VIP rates at that input
+    are lower than with it. The 1 a.u. window (the tolerance of the VIP peak) is fixed by the
+    reader. "Large" is not given a number.
 - id: fig5e-pv-weak-sst-strong-inhibition
   statement: In the model, PV inhibition onto pyramidal neurons dominates at weak external input
     and SST inhibition at strong input, and most added external excitation above 15 a.u. is offset
@@ -511,7 +521,8 @@ claims:
   criterion: The currents of run_main_condition. Reproduced when the PV current onto the 0 degree
     pyramidal cell exceeds the SST current in magnitude at the lowest non-zero inputs and the
     reverse holds at the largest input, and above an input of 15 the increase in net inhibitory
-    current is more than half the increase in external input.
+    current is more than half the increase in external input. The half bound for "most" is fixed
+    by the reader.
 - id: fig5g-isn-transition-and-critical-weight
   statement: The model moves from a non-inhibition-stabilized to an inhibition-stabilized regime
     near an external input of 50 a.u. while the VIP to SST weight is below a critical value (about
@@ -570,3 +581,18 @@ claims:
     first ratio at which the input of the non-ISN to ISN transition or the rate profile changes
     discontinuously; instability is the first ratio at which rates diverge. Reproduced when both
     lie within tolerance and, below the bifurcation, the transition input decreases with the ratio.
+checks:
+- date: 2026-12-08
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - fig2d-vip-suppressed-by-contrast. The code reading picked the direction with the largest 80% response; test_SbC (contrast_metrics.py) takes the direction whose blank-subtracted percentile at 80% is largest. Corrected.
+  - fig4-glm-sparse-weights. Value 13.5 with tolerance 3.0 gives 10.5 to 16.5, while the criterion states the range 12 to 15 widened by 10% of each bound, 10.8 to 16.5. Set value 13.65 and tolerance 2.85 to match.
+  - fig5c-model-reproduces-tuning. The where field called c7ddda1 the archived version of the same code; its SSN_flexible_size.py has only run_model (inputs 0 to 40), with no run_main_condition, stability analysis or parameter sweeps. Said so, and added the same note to the header. Marked the reading of low contrast as below the SST peak as fixed by the reader, and said the SST and CUX2 parts of the statement are shown, not scored, as the paper gives no measure.
+  - fig5d-vip-sst-ablation-gain. The gain peak had to lie within one input step of the VIP peak; run_main_condition steps the input by 0.1 a.u., far finer than the paper's "~10". Widened to 1 a.u. (the VIP peak tolerance) and marked as fixed by the reader.
+  - fig2s2-vip-fluorescence-suppression, fig2-sst-weak-selectivity, fig2-pyramidal-selective-tile-directions, fig3-cux2-low-over-high, fig5e-pv-weak-sst-strong-inhibition. Each criterion used a rule the paper does not give (the baseline-subtracted dF/F measure and one-SE rule; comparison of medians; no bias beyond the null bound for "varied"; every direction above zero for "broadly"; half of the added input for "most") without saying so. Each now says the rule is fixed by the reader.
+  - Checked against the code at 2994d41 and c7ddda1, and found consistent with the criteria. The chi-square sums and 1000 shuffles (O1), the null band (O4, c7ddda1 two-sided 90% so its 95th percentile), the tie split for preferred direction, the decoder (contrast below 0.2, default SVC, 20 balanced subsamples), the model selection (60% left out, k 3, 3 and 4, per-contrast bootstrap likelihood), the hierarchical bootstrap, the Figure 3 run split (four trials each, three responsive cells, three sessions, cres[:4]) and the GLM (responsive cells, condition means times 3000, leave-one-session-out lambda grid, L1 weight 1).
+  - Open. No PDF, so the per-line fractions of Figure 2a, 2d and 2e, the p-values printed on Figure 2e and Figure 1, source data 1 could not be read; no claim takes an expected value from them, and fig2e-pyramidal-layer-progression cannot be compared with the paper's p-values.
+  - Open. The Methods state the GLM cost as squared error plus an L1 penalty fitted by iteratively reweighted least squares; the code fits a Poisson likelihood with an elastic-net L1 penalty. The criterion follows the code; the two may select different terms.
+  - Open. Many criteria rest on reader-fixed thresholds for words the paper leaves unquantified ("virtually all", "nearly all", "substantial", "rare", "comparable", "consistent"); each says so, and outcomes resting on them are marked as resting on an assumption.
