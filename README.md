@@ -30,7 +30,7 @@ analysis differs from the paper's, and its code, so that anyone can check it.
 If you are an author of a paper listed here and think an attempt is wrong,
 please [open an issue](https://github.com/encorescience/encore-registry/issues).
 
-## What is here
+## Contents
 
 - [`protocol.lock`](protocol.lock): the version of [encore-protocol](https://github.com/encorescience/encore-protocol) the registry runs. Its [`docs/protocol.md`](https://github.com/encorescience/encore-protocol/blob/main/docs/protocol.md) says what an author and a verifier do in an attempt, and its [`docs/design.md`](https://github.com/encorescience/encore-protocol/blob/main/docs/design.md) gives the design, phasing and open decisions.
 - [`docs/pilot-notes.md`](docs/pilot-notes.md): what the pilot taught, by protocol version, and [`docs/pilot-notes/`](docs/pilot-notes): one file of notes per attempt.
@@ -50,12 +50,23 @@ please [open an issue](https://github.com/encorescience/encore-registry/issues).
 
 ## The protocol in this repository
 
-The registry holds the records. The protocol's `docs/`, `schemas/` and `tools/` come from [encore-protocol](https://github.com/encorescience/encore-protocol), at the version [`protocol.lock`](protocol.lock) names, and are laid over a checkout before anything runs. `.gitignore` keeps them out of the registry's commits.
+The registry holds the records. The protocol's `docs/`, `schemas/` and `tools/` come from [encore-protocol](https://github.com/encorescience/encore-protocol), at the version [`protocol.lock`](protocol.lock) names. There are two ways to have them in a clone.
 
-- In a clone, run `tools/protocol.sh` once, and again after a pull that changes `protocol.lock`. The tests stop with a reminder when it has not been run.
-- To try a change to the protocol against the records, run `ENCORE_PROTOCOL=<your clone of encore-protocol> tools/protocol.sh`. It lays that clone's working tree as it is.
-- The registry's workflows run `tools/protocol.sh` after their checkout. The agent runs are encore-protocol's `attempt.yml` and `papers.yml`, called from the workflows of the same names here.
-- To move to a new protocol version, change `protocol.lock` and the version written in `attempt.yml`, `papers.yml` and `attempt-sequence.yml` in one pull request. `tests/test_protocol_pin.py` checks that they agree.
+- **Install it.** From encore-protocol v0.1.11, the `encore-science` package carries the protocol:
+
+  ```
+  pip install "encore-science @ git+https://github.com/encorescience/encore-protocol@$(cat protocol.lock)"
+  encore tool entry.py check entries/<name>
+  ```
+
+  The registry's own tools and its tests find the installed protocol (`tools/use_protocol.py`). Nothing is copied into the clone.
+- **Lay it over the checkout.** Run `tools/protocol.sh`, and again after a pull that changes `protocol.lock`. It copies the protocol's files into the clone, and `.gitignore` keeps them out of the registry's commits. The agent runs work this way, because the agents read the protocol in their own checkout.
+
+To try a change to the protocol against the records, set `ENCORE_PROTOCOL` to your clone of encore-protocol. Both ways then use that clone's working tree as it is.
+
+The registry's workflows run `tools/protocol.sh` after their checkout. The agent runs are encore-protocol's `attempt.yml` and `papers.yml`, called from the workflows of the same names here.
+
+A new protocol version is a tag in encore-protocol. The tag opens the pull request here that moves the registry to it. To move by hand, run `tools/bump_protocol.sh <tag>`. It changes `protocol.lock` and the version written in `attempt.yml`, `papers.yml` and `attempt-sequence.yml`, which must agree (`tests/test_protocol_pin.py`).
 
 ## Attempts so far
 Every attempt, with its outcomes and its findings about the data, is on the registry's site: <https://encorescience.org/datasets/?status=attempted>. Each dataset's page says which of the paper's findings rest on the dataset alone and which also use other data, and shows the registry's checks that the dataset is the data behind the paper. Attempts are no longer listed here: a table that every attempt added a row to made their pull requests conflict.

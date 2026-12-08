@@ -73,6 +73,22 @@ def test_the_queue_is_of_papers(monkeypatch):
     assert describe.as_folders(["a-2020", "000004"], describe.main_papers()[1]) == ["000001", "000002", "000004"]
 
 
+def test_the_queue_takes_archives_in_their_order_of_priority(monkeypatch):
+    """DANDI first, then CRCNS, EBRAINS and PhysioNet, then the rest; a published paper first within an archive."""
+    def t(archive, id_, preprint=False):
+        return {"archive": archive, "id": id_, "key": f"{archive}:{id_}", "folder": f"{archive}-{id_}",
+                "published_version": "1", "papers": [{"doi": "10.1101/x" if preprint else "10.1038/x", "preprint": preprint}]}
+    targets = [t("crcns", "a"), t("dryad", "b"), t("dandi", "c", preprint=True), t("physionet", "d"),
+               t("ebrains", "e"), t("dandi", "f")]
+    monkeypatch.setattr(describe, "main_targets", lambda: targets)
+    monkeypatch.setattr(describe, "main_papers", lambda: ({}, {}))
+    monkeypatch.setattr(describe, "main_attempts", lambda: {})
+    monkeypatch.setattr(describe, "branches", lambda: set())
+    monkeypatch.setattr(describe, "matched_on_main", lambda: set())
+    monkeypatch.setattr(describe, "main_yaml", lambda path: {})
+    assert describe.queue() == ["dandi-f", "dandi-c", "crcns-a", "ebrains-e", "physionet-d", "dryad-b"]
+
+
 def test_a_target_with_a_journal_paper_has_a_publication():
     preprint = {"papers": [{"doi": "10.1101/2024.01.01.000001", "preprint": True}]}
     journal = {"papers": [{"doi": "10.1038/s41586-024-00001-1", "preprint": False}]}

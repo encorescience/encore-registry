@@ -1,0 +1,2212 @@
+schema_version: 3
+id: alasfour-2024-01
+datasets:
+- archive: dandi
+  id: '000055'
+  version: 0.220127.0436
+  doi: 10.48324/dandi.000055/0.220127.0436
+  relation: reuses
+paper: doi:10.3389/fnhum.2024.1388267
+date: '2026-11-10'
+entry: alasfour-2024
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-14
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/catalystneuro/encore/actions/runs/42750463933
+inputs:
+- what: Electrode-to-ROI projection matrices (aal_<participant>_elecs2ROI.csv, with each region's density
+    in the first row) and the AAL region centroids (aal_01_ROIcentroids_Lside.csv) of Peterson et al.
+    (2021a); the matrices are checked against their Figshare MD5 sums.
+  source: doi:10.6084/m9.figshare.12114408.v1
+outcomes:
+- claim: roi-projection-link
+  outcome: partially_reproduced
+  notebook: reproduce_alasfour_2024.ipynb
+  output: claim:roi-projection-link
+  notes: Four of five matrices have one row per electrode (86, 84, 106, 92); participant 01's has 98 rows
+    for 94 electrodes, and an index match agrees best with no row shift (ROI agreement 0.628, against
+    0.394 or less when shifted); its four extra rows are all zero. The matrix's own ROI (largest Gaussian
+    value over the left AAL regions) and the ROI nearest to the dataset's mirrored position agree for
+    0.628, 0.512, 0.560, 0.557 and 0.641 of electrodes (0.641 to 0.774 among electrodes the matrix assigns
+    to the eight ROIs); log weights correlate with minus the squared distance at 0.955 to 0.959. The matrices
+    fit these positions only roughly, so ROIs from the matrices (O5 a) and from the positions (O5 b) are
+    both run. The link criterion was written by the author after the survey of the matrices.
+  deviations:
+  - Link claim added by the author (protocol, author step 1.4); its thresholds (90% for reproduced, half
+    for partial) are the author's.
+- claim: cohort-selection
+  outcome: reproduced
+  notebook: reproduce_alasfour_2024.ipynb
+  output: claim:cohort-selection
+  measured: 5
+  notes: Under O2 (a), at least 60 min of each of Talk and TV over the files (days 3 to 7), exactly subjects
+    01, 02, 04, 05 and 08 qualify with single-label epochs (TV minutes of the others 0 to 177.6; subject
+    03 has 838.3 min of talking and 41.9 of TV). Counting any epoch whose label includes the class adds
+    03 and 06; under O2 (b) all twelve qualify. Counted before artifact rejection only, since the other
+    participants' signals were not read. Sex is not in the dataset, so the 2 male and 3 female split cannot
+    be checked.
+  deviations:
+  - Minutes counted before artifact rejection only.
+- claim: table1-participants
+  outcome: not_reproduced
+  notebook: reproduce_alasfour_2024.ipynb
+  output: claim:table1-participants
+  measured:
+  - 85
+  - 80
+  - 67
+  - 100
+  - 82
+  - 763.5
+  - 1162.6
+  - 445.6
+  - 445.9
+  - 439.1
+  - 77.7
+  - 1208.5
+  - 415.7
+  - 313.4
+  - 380.6
+  - 517.6
+  - 230.0
+  - 285.8
+  - 184.5
+  - 37.9
+  notes: Good electrodes per day are 01 [85, 91, 91, 91], 02 [85, 85, 81, 80], 04 [67, 80, 81, 82, 77],
+    05 [104, 104, 100], 08 [83, 82, 87, 82, 85]; Table 1 (85, 80, 67, 104, 82) matches the minimum over
+    days (the analysed channel set) for 4 of 5, the first day for 3, the electrodes good on all days for
+    1. Minutes before rejection exceed Table 1 (01 talking 763.5 against 493, TV 1162.6 against 605);
+    after rejection by rule (a) they fall below it (01 talking 171.6); at most 4 of the 15 values are
+    within 10% under any reading (O4 a-i). No subset of a participant's days brings more than 2 of its
+    3 minute values within 10% before rejection. Talking plus TV is at least 120 min for all five under
+    every reading. Sex and age are not in the dataset. Measured gives the minimum good count over days
+    and the minutes before rejection.
+  deviations:
+  - Minutes are summed epoch durations of single-label epochs inside the ECoG; epochs are not all 2 min
+    long.
+- claim: fig2-highest-accuracy
+  outcome: reproduced
+  notebook: reproduce_alasfour_2024.ipynb
+  output: claim:fig2-highest-accuracy
+  measured: 69.7
+  notes: 'In 32 of the 64 judged pipelines inferior temporal high gamma has the highest of the 40 accuracies
+    and lies within 62.1 to 75.9%; all 32 use O6 (a), 8 under each of O5 a-ii, a-i, b-ii and b-i. Under
+    the main reading it is the top feature (0.697), just above inferior temporal low gamma (0.695). Variants:
+    30 of 64 with the electrodes good on every day, none with O5 (c). Measured is the main reading. Without
+    participant 04''s day 3: 32 of 64 judged pipelines (32 with it).'
+  deviations:
+  - 'The paper links no code; every open detail is run under the readings the claims file names (O4 artifact
+    rule and SD, O5 ROI assignment and density, O6 ROI feature, O7 buffer, O9 chance level), a grid of
+    64 judged pipelines on the main channel set by 4 chance levels. Two variants are run and shown but
+    do not decide an outcome: the electrodes good on every day, and an ROI assignment of this attempt''s
+    own (O5 c). The outcome follows the criterion, which accepts a match under one reading; the notes
+    give how many judged readings match and the result under the main reading.'
+  - 'Main reading, an assumption of this attempt: the main channel set, O4 (a) with the day''s SD (the
+    electrodes table''s standard_deviation column), O5 (a) with density (ii), O6 (a), O7 (a), and O9 alpha
+    0.05 with n all test samples of the participant (Figure 2 legend, one dashed finite chance line).
+    O5 (a) uses the projection matrices, which assign the ROIs in Methods 2.1. In round 1 the main reading
+    used O5 (c).'
+  - O5 reading (c), an ROI assignment of this attempt's own taken from Methods 2.1 ("The projection matrices
+    were thresholded only to include electrodes close to any of the eight defined ROIs, and the ROI label
+    was assigned by choosing the ROI closest to each electrode"; an electrode is kept when its largest
+    Gaussian value over all left AAL regions is one of the eight), is run as a variant only, since the
+    claims file names readings (a) and (b). Electrodes are mirrored to the left hemisphere, as the matrices'
+    left-side columns imply.
+  - 'Analysed electrodes are those flagged good on the participant''s day with the fewest good electrodes
+    (85, 80, 67, 100 and 82, from days 3, 6, 3, 7 and 4), an assumption: the paper gives one count per
+    participant, and this count matches Table 1 for 01, 02, 04 and 08 (Table 1 has 104 for 05). These
+    electrodes are used on every day. The electrodes good on every day (85, 79, 58, 99, 68), the round-1
+    choice, are a variant.'
+  - Only epochs labelled with exactly one of Talk, TV or Computer/phone are used; epochs with two labels
+    (for example Talk, TV) are left out, an assumption. 10-s bins with a missing value in an analysed
+    electrode are dropped (312, 182, 871, 11 and 73 bins).
+  - The Butterworth filters (order 4, zero phase, the claims file's standard choice O3) and the Hilbert
+    envelope are computed in the frequency domain on each block with 5 s of padding each side; the notebook
+    shows they agree with sosfiltfilt and scipy.signal.hilbert within 0.6%.
+  - 'The epochs of sub-01 ses-7 and sub-04 ses-3 are shifted by the session start minus 19:00 (8.52 h
+    and 8.35 h) to the ECoG clock; the clock of sub-04 ses-3 is not established (trained on the other
+    days, that day decodes at 0.478 against chance 0.551). Leaving it out (notebook section Participant
+    04 without day 3, every judged pipeline run again) does not change which of the Figure 2 and 5 claims
+    hold under the main reading. Over all judged readings every criterion met in some reading is still
+    met in some reading, except fig2-single-band-rois (4 of 256 readings with it, none without); fig7-best-band-varies,
+    met in none, is met in 3 of 32 without it. The day is kept: participant 04''s analysed electrodes
+    are those good on that day, and their count, 67, is Table 1''s.'
+  - Under the main artifact reading many blocks are dropped (participant 01 keeps 303 of 1180); the rule
+    as read may differ from the paper's.
+  assumed: true
+- claim: fig2-rois-three-bands
+  outcome: reproduced
+  notebook: reproduce_alasfour_2024.ipynb
+  output: claim:fig2-rois-three-bands
+  notes: 'All five ROIs have three or more significant bands in 16 of 256 judged readings (14 with O4
+    a-i; all with a chance level from all test samples); at least four of the five in 29. Under the main
+    reading postcentral 1, supramarginal 4, superior temporal 2, middle and inferior temporal 5. Variants:
+    10 of 256 with the electrodes good on every day, 8 and 4 of 128 with O5 (c). No judged reading reproduces
+    the five Figure 2 claims together (at most 3 of 5). Without participant 04''s day 3: 18 of 256 judged
+    readings (16 with it).'
+  deviations:
+  - 'The paper links no code; every open detail is run under the readings the claims file names (O4 artifact
+    rule and SD, O5 ROI assignment and density, O6 ROI feature, O7 buffer, O9 chance level), a grid of
+    64 judged pipelines on the main channel set by 4 chance levels. Two variants are run and shown but
+    do not decide an outcome: the electrodes good on every day, and an ROI assignment of this attempt''s
+    own (O5 c). The outcome follows the criterion, which accepts a match under one reading; the notes
+    give how many judged readings match and the result under the main reading.'
+  - 'Main reading, an assumption of this attempt: the main channel set, O4 (a) with the day''s SD (the
+    electrodes table''s standard_deviation column), O5 (a) with density (ii), O6 (a), O7 (a), and O9 alpha
+    0.05 with n all test samples of the participant (Figure 2 legend, one dashed finite chance line).
+    O5 (a) uses the projection matrices, which assign the ROIs in Methods 2.1. In round 1 the main reading
+    used O5 (c).'
+  - O5 reading (c), an ROI assignment of this attempt's own taken from Methods 2.1 ("The projection matrices
+    were thresholded only to include electrodes close to any of the eight defined ROIs, and the ROI label
+    was assigned by choosing the ROI closest to each electrode"; an electrode is kept when its largest
+    Gaussian value over all left AAL regions is one of the eight), is run as a variant only, since the
+    claims file names readings (a) and (b). Electrodes are mirrored to the left hemisphere, as the matrices'
+    left-side columns imply.
+  - 'Analysed electrodes are those flagged good on the participant''s day with the fewest good electrodes
+    (85, 80, 67, 100 and 82, from days 3, 6, 3, 7 and 4), an assumption: the paper gives one count per
+    participant, and this count matches Table 1 for 01, 02, 04 and 08 (Table 1 has 104 for 05). These
+    electrodes are used on every day. The electrodes good on every day (85, 79, 58, 99, 68), the round-1
+    choice, are a variant.'
+  - Only epochs labelled with exactly one of Talk, TV or Computer/phone are used; epochs with two labels
+    (for example Talk, TV) are left out, an assumption. 10-s bins with a missing value in an analysed
+    electrode are dropped (312, 182, 871, 11 and 73 bins).
+  - The Butterworth filters (order 4, zero phase, the claims file's standard choice O3) and the Hilbert
+    envelope are computed in the frequency domain on each block with 5 s of padding each side; the notebook
+    shows they agree with sosfiltfilt and scipy.signal.hilbert within 0.6%.
+  - 'The epochs of sub-01 ses-7 and sub-04 ses-3 are shifted by the session start minus 19:00 (8.52 h
+    and 8.35 h) to the ECoG clock; the clock of sub-04 ses-3 is not established (trained on the other
+    days, that day decodes at 0.478 against chance 0.551). Leaving it out (notebook section Participant
+    04 without day 3, every judged pipeline run again) does not change which of the Figure 2 and 5 claims
+    hold under the main reading. Over all judged readings every criterion met in some reading is still
+    met in some reading, except fig2-single-band-rois (4 of 256 readings with it, none without); fig7-best-band-varies,
+    met in none, is met in 3 of 32 without it. The day is kept: participant 04''s analysed electrodes
+    are those good on that day, and their count, 67, is Table 1''s.'
+  - Under the main artifact reading many blocks are dropped (participant 01 keeps 303 of 1180); the rule
+    as read may differ from the paper's.
+  assumed: true
+- claim: fig2-inferior-temporal-all-bands
+  outcome: reproduced
+  notebook: reproduce_alasfour_2024.ipynb
+  output: claim:fig2-inferior-temporal-all-bands
+  notes: 'All five inferior temporal bands are significant under the main reading (each p < 0.001) and
+    in 116 of 256 judged readings, all with O6 (a); 128 judged readings have none. Variants: 120 of 256
+    with the electrodes good on every day, 6 and 14 of 128 with O5 (c). Without participant 04''s day
+    3: 116 of 256 judged readings (116 with it).'
+  deviations:
+  - 'The paper links no code; every open detail is run under the readings the claims file names (O4 artifact
+    rule and SD, O5 ROI assignment and density, O6 ROI feature, O7 buffer, O9 chance level), a grid of
+    64 judged pipelines on the main channel set by 4 chance levels. Two variants are run and shown but
+    do not decide an outcome: the electrodes good on every day, and an ROI assignment of this attempt''s
+    own (O5 c). The outcome follows the criterion, which accepts a match under one reading; the notes
+    give how many judged readings match and the result under the main reading.'
+  - 'Main reading, an assumption of this attempt: the main channel set, O4 (a) with the day''s SD (the
+    electrodes table''s standard_deviation column), O5 (a) with density (ii), O6 (a), O7 (a), and O9 alpha
+    0.05 with n all test samples of the participant (Figure 2 legend, one dashed finite chance line).
+    O5 (a) uses the projection matrices, which assign the ROIs in Methods 2.1. In round 1 the main reading
+    used O5 (c).'
+  - O5 reading (c), an ROI assignment of this attempt's own taken from Methods 2.1 ("The projection matrices
+    were thresholded only to include electrodes close to any of the eight defined ROIs, and the ROI label
+    was assigned by choosing the ROI closest to each electrode"; an electrode is kept when its largest
+    Gaussian value over all left AAL regions is one of the eight), is run as a variant only, since the
+    claims file names readings (a) and (b). Electrodes are mirrored to the left hemisphere, as the matrices'
+    left-side columns imply.
+  - 'Analysed electrodes are those flagged good on the participant''s day with the fewest good electrodes
+    (85, 80, 67, 100 and 82, from days 3, 6, 3, 7 and 4), an assumption: the paper gives one count per
+    participant, and this count matches Table 1 for 01, 02, 04 and 08 (Table 1 has 104 for 05). These
+    electrodes are used on every day. The electrodes good on every day (85, 79, 58, 99, 68), the round-1
+    choice, are a variant.'
+  - Only epochs labelled with exactly one of Talk, TV or Computer/phone are used; epochs with two labels
+    (for example Talk, TV) are left out, an assumption. 10-s bins with a missing value in an analysed
+    electrode are dropped (312, 182, 871, 11 and 73 bins).
+  - The Butterworth filters (order 4, zero phase, the claims file's standard choice O3) and the Hilbert
+    envelope are computed in the frequency domain on each block with 5 s of padding each side; the notebook
+    shows they agree with sosfiltfilt and scipy.signal.hilbert within 0.6%.
+  - 'The epochs of sub-01 ses-7 and sub-04 ses-3 are shifted by the session start minus 19:00 (8.52 h
+    and 8.35 h) to the ECoG clock; the clock of sub-04 ses-3 is not established (trained on the other
+    days, that day decodes at 0.478 against chance 0.551). Leaving it out (notebook section Participant
+    04 without day 3, every judged pipeline run again) does not change which of the Figure 2 and 5 claims
+    hold under the main reading. Over all judged readings every criterion met in some reading is still
+    met in some reading, except fig2-single-band-rois (4 of 256 readings with it, none without); fig7-best-band-varies,
+    met in none, is met in 3 of 32 without it. The day is kept: participant 04''s analysed electrodes
+    are those good on that day, and their count, 67, is Table 1''s.'
+  - Under the main artifact reading many blocks are dropped (participant 01 keeps 303 of 1180); the rule
+    as read may differ from the paper's.
+  assumed: true
+- claim: fig2-beta-temporal-only
+  outcome: reproduced
+  notebook: reproduce_alasfour_2024.ipynb
+  output: claim:fig2-beta-temporal-only
+  notes: 'Beta is significant in exactly the middle and inferior temporal lobes in 17 of 256 judged readings
+    (all O5 a). Under the main reading it is significant there and in the supramarginal gyrus; in 130
+    judged readings beta is significant nowhere. Variants: 9 of 256 with the electrodes good on every
+    day, 20 and 20 of 128 with O5 (c). Without participant 04''s day 3: 4 of 256 judged readings (17 with
+    it).'
+  deviations:
+  - 'The paper links no code; every open detail is run under the readings the claims file names (O4 artifact
+    rule and SD, O5 ROI assignment and density, O6 ROI feature, O7 buffer, O9 chance level), a grid of
+    64 judged pipelines on the main channel set by 4 chance levels. Two variants are run and shown but
+    do not decide an outcome: the electrodes good on every day, and an ROI assignment of this attempt''s
+    own (O5 c). The outcome follows the criterion, which accepts a match under one reading; the notes
+    give how many judged readings match and the result under the main reading.'
+  - 'Main reading, an assumption of this attempt: the main channel set, O4 (a) with the day''s SD (the
+    electrodes table''s standard_deviation column), O5 (a) with density (ii), O6 (a), O7 (a), and O9 alpha
+    0.05 with n all test samples of the participant (Figure 2 legend, one dashed finite chance line).
+    O5 (a) uses the projection matrices, which assign the ROIs in Methods 2.1. In round 1 the main reading
+    used O5 (c).'
+  - O5 reading (c), an ROI assignment of this attempt's own taken from Methods 2.1 ("The projection matrices
+    were thresholded only to include electrodes close to any of the eight defined ROIs, and the ROI label
+    was assigned by choosing the ROI closest to each electrode"; an electrode is kept when its largest
+    Gaussian value over all left AAL regions is one of the eight), is run as a variant only, since the
+    claims file names readings (a) and (b). Electrodes are mirrored to the left hemisphere, as the matrices'
+    left-side columns imply.
+  - 'Analysed electrodes are those flagged good on the participant''s day with the fewest good electrodes
+    (85, 80, 67, 100 and 82, from days 3, 6, 3, 7 and 4), an assumption: the paper gives one count per
+    participant, and this count matches Table 1 for 01, 02, 04 and 08 (Table 1 has 104 for 05). These
+    electrodes are used on every day. The electrodes good on every day (85, 79, 58, 99, 68), the round-1
+    choice, are a variant.'
+  - Only epochs labelled with exactly one of Talk, TV or Computer/phone are used; epochs with two labels
+    (for example Talk, TV) are left out, an assumption. 10-s bins with a missing value in an analysed
+    electrode are dropped (312, 182, 871, 11 and 73 bins).
+  - The Butterworth filters (order 4, zero phase, the claims file's standard choice O3) and the Hilbert
+    envelope are computed in the frequency domain on each block with 5 s of padding each side; the notebook
+    shows they agree with sosfiltfilt and scipy.signal.hilbert within 0.6%.
+  - 'The epochs of sub-01 ses-7 and sub-04 ses-3 are shifted by the session start minus 19:00 (8.52 h
+    and 8.35 h) to the ECoG clock; the clock of sub-04 ses-3 is not established (trained on the other
+    days, that day decodes at 0.478 against chance 0.551). Leaving it out (notebook section Participant
+    04 without day 3, every judged pipeline run again) does not change which of the Figure 2 and 5 claims
+    hold under the main reading. Over all judged readings every criterion met in some reading is still
+    met in some reading, except fig2-single-band-rois (4 of 256 readings with it, none without); fig7-best-band-varies,
+    met in none, is met in 3 of 32 without it. The day is kept: participant 04''s analysed electrodes
+    are those good on that day, and their count, 67, is Table 1''s.'
+  - Under the main artifact reading many blocks are dropped (participant 01 keeps 303 of 1180); the rule
+    as read may differ from the paper's.
+  assumed: true
+- claim: fig2-single-band-rois
+  outcome: reproduced
+  notebook: reproduce_alasfour_2024.ipynb
+  output: claim:fig2-single-band-rois
+  notes: 'Both parts hold in 4 of 256 judged readings (O5 a-i, artifact rule b, chance from all test samples);
+    one of the two in 40. Under the main reading the inferior parietal lobe has low and high gamma significant
+    and the middle frontal lobe theta and high gamma; the inferior parietal lobe exists for two participants
+    (02, 05). Variants: 4 of 256 with the electrodes good on every day, none with O5 (c). Without participant
+    04''s day 3: 0 of 256 judged readings (4 with it), so this outcome rests on that day being kept.'
+  deviations:
+  - 'The paper links no code; every open detail is run under the readings the claims file names (O4 artifact
+    rule and SD, O5 ROI assignment and density, O6 ROI feature, O7 buffer, O9 chance level), a grid of
+    64 judged pipelines on the main channel set by 4 chance levels. Two variants are run and shown but
+    do not decide an outcome: the electrodes good on every day, and an ROI assignment of this attempt''s
+    own (O5 c). The outcome follows the criterion, which accepts a match under one reading; the notes
+    give how many judged readings match and the result under the main reading.'
+  - 'Main reading, an assumption of this attempt: the main channel set, O4 (a) with the day''s SD (the
+    electrodes table''s standard_deviation column), O5 (a) with density (ii), O6 (a), O7 (a), and O9 alpha
+    0.05 with n all test samples of the participant (Figure 2 legend, one dashed finite chance line).
+    O5 (a) uses the projection matrices, which assign the ROIs in Methods 2.1. In round 1 the main reading
+    used O5 (c).'
+  - O5 reading (c), an ROI assignment of this attempt's own taken from Methods 2.1 ("The projection matrices
+    were thresholded only to include electrodes close to any of the eight defined ROIs, and the ROI label
+    was assigned by choosing the ROI closest to each electrode"; an electrode is kept when its largest
+    Gaussian value over all left AAL regions is one of the eight), is run as a variant only, since the
+    claims file names readings (a) and (b). Electrodes are mirrored to the left hemisphere, as the matrices'
+    left-side columns imply.
+  - 'Analysed electrodes are those flagged good on the participant''s day with the fewest good electrodes
+    (85, 80, 67, 100 and 82, from days 3, 6, 3, 7 and 4), an assumption: the paper gives one count per
+    participant, and this count matches Table 1 for 01, 02, 04 and 08 (Table 1 has 104 for 05). These
+    electrodes are used on every day. The electrodes good on every day (85, 79, 58, 99, 68), the round-1
+    choice, are a variant.'
+  - Only epochs labelled with exactly one of Talk, TV or Computer/phone are used; epochs with two labels
+    (for example Talk, TV) are left out, an assumption. 10-s bins with a missing value in an analysed
+    electrode are dropped (312, 182, 871, 11 and 73 bins).
+  - The Butterworth filters (order 4, zero phase, the claims file's standard choice O3) and the Hilbert
+    envelope are computed in the frequency domain on each block with 5 s of padding each side; the notebook
+    shows they agree with sosfiltfilt and scipy.signal.hilbert within 0.6%.
+  - 'The epochs of sub-01 ses-7 and sub-04 ses-3 are shifted by the session start minus 19:00 (8.52 h
+    and 8.35 h) to the ECoG clock; the clock of sub-04 ses-3 is not established (trained on the other
+    days, that day decodes at 0.478 against chance 0.551). Leaving it out (notebook section Participant
+    04 without day 3, every judged pipeline run again) does not change which of the Figure 2 and 5 claims
+    hold under the main reading. Over all judged readings every criterion met in some reading is still
+    met in some reading, except fig2-single-band-rois (4 of 256 readings with it, none without); fig7-best-band-varies,
+    met in none, is met in 3 of 32 without it. The day is kept: participant 04''s analysed electrodes
+    are those good on that day, and their count, 67, is Table 1''s.'
+  - Under the main artifact reading many blocks are dropped (participant 01 keeps 303 of 1180); the rule
+    as read may differ from the paper's.
+  assumed: true
+- claim: anova-roi-band-effects
+  outcome: reproduced
+  notebook: reproduce_alasfour_2024.ipynb
+  output: claim:anova-roi-band-effects
+  notes: 'Main reading, type II, fold accuracies: ROI F = 21.49, p = 2e-27; band F = 18.28, p = 1.4e-14
+    (the paper prints p = 0 for both). Type I is the same; type III with sum-to-zero coding gives p =
+    2e-27 and 7.2e-14; participant means give p = 2.8e-07 and 0.00015. Both main effects are below 0.001
+    in 34 of 64 judged fold-level readings. Without participant 04''s day 3: both main effects below 0.001
+    in 32 of 64 judged fold-level readings (34 with it).'
+  deviations:
+  - 'The paper links no code; every open detail is run under the readings the claims file names (O4 artifact
+    rule and SD, O5 ROI assignment and density, O6 ROI feature, O7 buffer, O9 chance level), a grid of
+    64 judged pipelines on the main channel set by 4 chance levels. Two variants are run and shown but
+    do not decide an outcome: the electrodes good on every day, and an ROI assignment of this attempt''s
+    own (O5 c). The outcome follows the criterion, which accepts a match under one reading; the notes
+    give how many judged readings match and the result under the main reading.'
+  - 'Main reading, an assumption of this attempt: the main channel set, O4 (a) with the day''s SD (the
+    electrodes table''s standard_deviation column), O5 (a) with density (ii), O6 (a), O7 (a), and O9 alpha
+    0.05 with n all test samples of the participant (Figure 2 legend, one dashed finite chance line).
+    O5 (a) uses the projection matrices, which assign the ROIs in Methods 2.1. In round 1 the main reading
+    used O5 (c).'
+  - O5 reading (c), an ROI assignment of this attempt's own taken from Methods 2.1 ("The projection matrices
+    were thresholded only to include electrodes close to any of the eight defined ROIs, and the ROI label
+    was assigned by choosing the ROI closest to each electrode"; an electrode is kept when its largest
+    Gaussian value over all left AAL regions is one of the eight), is run as a variant only, since the
+    claims file names readings (a) and (b). Electrodes are mirrored to the left hemisphere, as the matrices'
+    left-side columns imply.
+  - 'Analysed electrodes are those flagged good on the participant''s day with the fewest good electrodes
+    (85, 80, 67, 100 and 82, from days 3, 6, 3, 7 and 4), an assumption: the paper gives one count per
+    participant, and this count matches Table 1 for 01, 02, 04 and 08 (Table 1 has 104 for 05). These
+    electrodes are used on every day. The electrodes good on every day (85, 79, 58, 99, 68), the round-1
+    choice, are a variant.'
+  - Only epochs labelled with exactly one of Talk, TV or Computer/phone are used; epochs with two labels
+    (for example Talk, TV) are left out, an assumption. 10-s bins with a missing value in an analysed
+    electrode are dropped (312, 182, 871, 11 and 73 bins).
+  - The Butterworth filters (order 4, zero phase, the claims file's standard choice O3) and the Hilbert
+    envelope are computed in the frequency domain on each block with 5 s of padding each side; the notebook
+    shows they agree with sosfiltfilt and scipy.signal.hilbert within 0.6%.
+  - 'The epochs of sub-01 ses-7 and sub-04 ses-3 are shifted by the session start minus 19:00 (8.52 h
+    and 8.35 h) to the ECoG clock; the clock of sub-04 ses-3 is not established (trained on the other
+    days, that day decodes at 0.478 against chance 0.551). Leaving it out (notebook section Participant
+    04 without day 3, every judged pipeline run again) does not change which of the Figure 2 and 5 claims
+    hold under the main reading. Over all judged readings every criterion met in some reading is still
+    met in some reading, except fig2-single-band-rois (4 of 256 readings with it, none without); fig7-best-band-varies,
+    met in none, is met in 3 of 32 without it. The day is kept: participant 04''s analysed electrodes
+    are those good on that day, and their count, 67, is Table 1''s.'
+  - Under the main artifact reading many blocks are dropped (participant 01 keeps 303 of 1180); the rule
+    as read may differ from the paper's.
+  assumed: true
+- claim: anova-no-interaction
+  outcome: reproduced
+  notebook: reproduce_alasfour_2024.ipynb
+  output: claim:anova-no-interaction
+  notes: 'Main reading, type II on fold accuracies (the claims file''s standard choice): interaction F
+    = 0.770 on 28 df, p = 0.80, against the paper''s p = 0.46. Not significant in 56 of 64 judged fold-level
+    readings (p 0.0089 to 0.993) and in all 64 on participant means. Without participant 04''s day 3:
+    interaction not significant in 60 of 64 judged fold-level readings (56 with it).'
+  deviations:
+  - 'The paper links no code; every open detail is run under the readings the claims file names (O4 artifact
+    rule and SD, O5 ROI assignment and density, O6 ROI feature, O7 buffer, O9 chance level), a grid of
+    64 judged pipelines on the main channel set by 4 chance levels. Two variants are run and shown but
+    do not decide an outcome: the electrodes good on every day, and an ROI assignment of this attempt''s
+    own (O5 c). The outcome follows the criterion, which accepts a match under one reading; the notes
+    give how many judged readings match and the result under the main reading.'
+  - 'Main reading, an assumption of this attempt: the main channel set, O4 (a) with the day''s SD (the
+    electrodes table''s standard_deviation column), O5 (a) with density (ii), O6 (a), O7 (a), and O9 alpha
+    0.05 with n all test samples of the participant (Figure 2 legend, one dashed finite chance line).
+    O5 (a) uses the projection matrices, which assign the ROIs in Methods 2.1. In round 1 the main reading
+    used O5 (c).'
+  - O5 reading (c), an ROI assignment of this attempt's own taken from Methods 2.1 ("The projection matrices
+    were thresholded only to include electrodes close to any of the eight defined ROIs, and the ROI label
+    was assigned by choosing the ROI closest to each electrode"; an electrode is kept when its largest
+    Gaussian value over all left AAL regions is one of the eight), is run as a variant only, since the
+    claims file names readings (a) and (b). Electrodes are mirrored to the left hemisphere, as the matrices'
+    left-side columns imply.
+  - 'Analysed electrodes are those flagged good on the participant''s day with the fewest good electrodes
+    (85, 80, 67, 100 and 82, from days 3, 6, 3, 7 and 4), an assumption: the paper gives one count per
+    participant, and this count matches Table 1 for 01, 02, 04 and 08 (Table 1 has 104 for 05). These
+    electrodes are used on every day. The electrodes good on every day (85, 79, 58, 99, 68), the round-1
+    choice, are a variant.'
+  - Only epochs labelled with exactly one of Talk, TV or Computer/phone are used; epochs with two labels
+    (for example Talk, TV) are left out, an assumption. 10-s bins with a missing value in an analysed
+    electrode are dropped (312, 182, 871, 11 and 73 bins).
+  - The Butterworth filters (order 4, zero phase, the claims file's standard choice O3) and the Hilbert
+    envelope are computed in the frequency domain on each block with 5 s of padding each side; the notebook
+    shows they agree with sosfiltfilt and scipy.signal.hilbert within 0.6%.
+  - 'The epochs of sub-01 ses-7 and sub-04 ses-3 are shifted by the session start minus 19:00 (8.52 h
+    and 8.35 h) to the ECoG clock; the clock of sub-04 ses-3 is not established (trained on the other
+    days, that day decodes at 0.478 against chance 0.551). Leaving it out (notebook section Participant
+    04 without day 3, every judged pipeline run again) does not change which of the Figure 2 and 5 claims
+    hold under the main reading. Over all judged readings every criterion met in some reading is still
+    met in some reading, except fig2-single-band-rois (4 of 256 readings with it, none without); fig7-best-band-varies,
+    met in none, is met in 3 of 32 without it. The day is kept: participant 04''s analysed electrodes
+    are those good on that day, and their count, 67, is Table 1''s.'
+  - Under the main artifact reading many blocks are dropped (participant 01 keeps 303 of 1180); the rule
+    as read may differ from the paper's.
+  assumed: true
+- claim: posthoc-band-averages
+  outcome: reproduced
+  notebook: reproduce_alasfour_2024.ipynb
+  output: claim:posthoc-band-averages
+  measured:
+  - 62.5
+  - 56.6
+  notes: 'The criterion holds in 29 of 512 judged readings (O5 a-i 14, a-ii 11, b-i 4; all O6 a and O7
+    b). Under the main reading high gamma is highest (0.625) and beta (0.566) is above the chance level
+    0.520, both within tolerance, but alpha (0.565) is lower than beta, so beta is not lowest. High gamma
+    is the top band in all 512 judged readings; beta is the bottom band in 144. Variants: 12 of 512 with
+    the electrodes good on every day, none with O5 (c). Measured is the main reading (O11 a). Without
+    participant 04''s day 3: 25 of 512 judged readings (29 with it).'
+  deviations:
+  - 'The paper links no code; every open detail is run under the readings the claims file names (O4 artifact
+    rule and SD, O5 ROI assignment and density, O6 ROI feature, O7 buffer, O9 chance level), a grid of
+    64 judged pipelines on the main channel set by 4 chance levels. Two variants are run and shown but
+    do not decide an outcome: the electrodes good on every day, and an ROI assignment of this attempt''s
+    own (O5 c). The outcome follows the criterion, which accepts a match under one reading; the notes
+    give how many judged readings match and the result under the main reading.'
+  - 'Main reading, an assumption of this attempt: the main channel set, O4 (a) with the day''s SD (the
+    electrodes table''s standard_deviation column), O5 (a) with density (ii), O6 (a), O7 (a), and O9 alpha
+    0.05 with n all test samples of the participant (Figure 2 legend, one dashed finite chance line).
+    O5 (a) uses the projection matrices, which assign the ROIs in Methods 2.1. In round 1 the main reading
+    used O5 (c).'
+  - O5 reading (c), an ROI assignment of this attempt's own taken from Methods 2.1 ("The projection matrices
+    were thresholded only to include electrodes close to any of the eight defined ROIs, and the ROI label
+    was assigned by choosing the ROI closest to each electrode"; an electrode is kept when its largest
+    Gaussian value over all left AAL regions is one of the eight), is run as a variant only, since the
+    claims file names readings (a) and (b). Electrodes are mirrored to the left hemisphere, as the matrices'
+    left-side columns imply.
+  - 'Analysed electrodes are those flagged good on the participant''s day with the fewest good electrodes
+    (85, 80, 67, 100 and 82, from days 3, 6, 3, 7 and 4), an assumption: the paper gives one count per
+    participant, and this count matches Table 1 for 01, 02, 04 and 08 (Table 1 has 104 for 05). These
+    electrodes are used on every day. The electrodes good on every day (85, 79, 58, 99, 68), the round-1
+    choice, are a variant.'
+  - Only epochs labelled with exactly one of Talk, TV or Computer/phone are used; epochs with two labels
+    (for example Talk, TV) are left out, an assumption. 10-s bins with a missing value in an analysed
+    electrode are dropped (312, 182, 871, 11 and 73 bins).
+  - The Butterworth filters (order 4, zero phase, the claims file's standard choice O3) and the Hilbert
+    envelope are computed in the frequency domain on each block with 5 s of padding each side; the notebook
+    shows they agree with sosfiltfilt and scipy.signal.hilbert within 0.6%.
+  - 'The epochs of sub-01 ses-7 and sub-04 ses-3 are shifted by the session start minus 19:00 (8.52 h
+    and 8.35 h) to the ECoG clock; the clock of sub-04 ses-3 is not established (trained on the other
+    days, that day decodes at 0.478 against chance 0.551). Leaving it out (notebook section Participant
+    04 without day 3, every judged pipeline run again) does not change which of the Figure 2 and 5 claims
+    hold under the main reading. Over all judged readings every criterion met in some reading is still
+    met in some reading, except fig2-single-band-rois (4 of 256 readings with it, none without); fig7-best-band-varies,
+    met in none, is met in 3 of 32 without it. The day is kept: participant 04''s analysed electrodes
+    are those good on that day, and their count, 67, is Table 1''s.'
+  - Under the main artifact reading many blocks are dropped (participant 01 keeps 303 of 1180); the rule
+    as read may differ from the paper's.
+  assumed: true
+- claim: posthoc-roi-averages
+  outcome: reproduced
+  notebook: reproduce_alasfour_2024.ipynb
+  output: claim:posthoc-roi-averages
+  measured:
+  - 65.7
+  - 55.1
+  notes: 'The criterion holds in 44 of 256 judged readings (O5 a-i 20, a-ii 16, b-ii 4, b-i 4). Under
+    the main reading the inferior temporal lobe is highest (0.657) and differs from all 7 other ROIs (Tukey
+    and t-tests), and middle frontal (0.551) is within tolerance but not lowest (postcentral 0.546). Variants:
+    64 of 256 with the electrodes good on every day, none with O5 (c). Measured is the main reading (O11
+    a). Without participant 04''s day 3: 12 of 256 judged readings (44 with it).'
+  deviations:
+  - 'The paper links no code; every open detail is run under the readings the claims file names (O4 artifact
+    rule and SD, O5 ROI assignment and density, O6 ROI feature, O7 buffer, O9 chance level), a grid of
+    64 judged pipelines on the main channel set by 4 chance levels. Two variants are run and shown but
+    do not decide an outcome: the electrodes good on every day, and an ROI assignment of this attempt''s
+    own (O5 c). The outcome follows the criterion, which accepts a match under one reading; the notes
+    give how many judged readings match and the result under the main reading.'
+  - 'Main reading, an assumption of this attempt: the main channel set, O4 (a) with the day''s SD (the
+    electrodes table''s standard_deviation column), O5 (a) with density (ii), O6 (a), O7 (a), and O9 alpha
+    0.05 with n all test samples of the participant (Figure 2 legend, one dashed finite chance line).
+    O5 (a) uses the projection matrices, which assign the ROIs in Methods 2.1. In round 1 the main reading
+    used O5 (c).'
+  - O5 reading (c), an ROI assignment of this attempt's own taken from Methods 2.1 ("The projection matrices
+    were thresholded only to include electrodes close to any of the eight defined ROIs, and the ROI label
+    was assigned by choosing the ROI closest to each electrode"; an electrode is kept when its largest
+    Gaussian value over all left AAL regions is one of the eight), is run as a variant only, since the
+    claims file names readings (a) and (b). Electrodes are mirrored to the left hemisphere, as the matrices'
+    left-side columns imply.
+  - 'Analysed electrodes are those flagged good on the participant''s day with the fewest good electrodes
+    (85, 80, 67, 100 and 82, from days 3, 6, 3, 7 and 4), an assumption: the paper gives one count per
+    participant, and this count matches Table 1 for 01, 02, 04 and 08 (Table 1 has 104 for 05). These
+    electrodes are used on every day. The electrodes good on every day (85, 79, 58, 99, 68), the round-1
+    choice, are a variant.'
+  - Only epochs labelled with exactly one of Talk, TV or Computer/phone are used; epochs with two labels
+    (for example Talk, TV) are left out, an assumption. 10-s bins with a missing value in an analysed
+    electrode are dropped (312, 182, 871, 11 and 73 bins).
+  - The Butterworth filters (order 4, zero phase, the claims file's standard choice O3) and the Hilbert
+    envelope are computed in the frequency domain on each block with 5 s of padding each side; the notebook
+    shows they agree with sosfiltfilt and scipy.signal.hilbert within 0.6%.
+  - 'The epochs of sub-01 ses-7 and sub-04 ses-3 are shifted by the session start minus 19:00 (8.52 h
+    and 8.35 h) to the ECoG clock; the clock of sub-04 ses-3 is not established (trained on the other
+    days, that day decodes at 0.478 against chance 0.551). Leaving it out (notebook section Participant
+    04 without day 3, every judged pipeline run again) does not change which of the Figure 2 and 5 claims
+    hold under the main reading. Over all judged readings every criterion met in some reading is still
+    met in some reading, except fig2-single-band-rois (4 of 256 readings with it, none without); fig7-best-band-varies,
+    met in none, is met in 3 of 32 without it. The day is kept: participant 04''s analysed electrodes
+    are those good on that day, and their count, 67, is Table 1''s.'
+  - Under the main artifact reading many blocks are dropped (participant 01 keeps 303 of 1180); the rule
+    as read may differ from the paper's.
+  assumed: true
+- claim: fig3-three-class
+  outcome: partially_reproduced
+  notebook: reproduce_alasfour_2024.ipynb
+  output: claim:fig3-three-class
+  notes: 'In all 8 judged readings every participant is above its per-fold finite chance level (0.388
+    to 0.404 at alpha 0.05) in every band, and participant 02 is highest in all 8 and above participant
+    04 in every band in 5; its lowest band is 0.519 to 0.567 (main reading 0.523), never above 70%. Variants
+    (16): above chance everywhere in 11, participant 02''s lowest band 0.452 to 0.572. Without participant
+    04''s day 3: criterion in 0 of 8 judged readings, every participant above chance in every band in
+    8, participant 02 highest in 6 (8 with it).'
+  deviations:
+  - 'The paper links no code; every open detail is run under the readings the claims file names (O4 artifact
+    rule and SD, O5 ROI assignment and density, O6 ROI feature, O7 buffer, O9 chance level), a grid of
+    64 judged pipelines on the main channel set by 4 chance levels. Two variants are run and shown but
+    do not decide an outcome: the electrodes good on every day, and an ROI assignment of this attempt''s
+    own (O5 c). The outcome follows the criterion, which accepts a match under one reading; the notes
+    give how many judged readings match and the result under the main reading.'
+  - 'Main reading, an assumption of this attempt: the main channel set, O4 (a) with the day''s SD (the
+    electrodes table''s standard_deviation column), O5 (a) with density (ii), O6 (a), O7 (a), and O9 alpha
+    0.05 with n all test samples of the participant (Figure 2 legend, one dashed finite chance line).
+    O5 (a) uses the projection matrices, which assign the ROIs in Methods 2.1. In round 1 the main reading
+    used O5 (c).'
+  - O5 reading (c), an ROI assignment of this attempt's own taken from Methods 2.1 ("The projection matrices
+    were thresholded only to include electrodes close to any of the eight defined ROIs, and the ROI label
+    was assigned by choosing the ROI closest to each electrode"; an electrode is kept when its largest
+    Gaussian value over all left AAL regions is one of the eight), is run as a variant only, since the
+    claims file names readings (a) and (b). Electrodes are mirrored to the left hemisphere, as the matrices'
+    left-side columns imply.
+  - 'Analysed electrodes are those flagged good on the participant''s day with the fewest good electrodes
+    (85, 80, 67, 100 and 82, from days 3, 6, 3, 7 and 4), an assumption: the paper gives one count per
+    participant, and this count matches Table 1 for 01, 02, 04 and 08 (Table 1 has 104 for 05). These
+    electrodes are used on every day. The electrodes good on every day (85, 79, 58, 99, 68), the round-1
+    choice, are a variant.'
+  - Only epochs labelled with exactly one of Talk, TV or Computer/phone are used; epochs with two labels
+    (for example Talk, TV) are left out, an assumption. 10-s bins with a missing value in an analysed
+    electrode are dropped (312, 182, 871, 11 and 73 bins).
+  - The Butterworth filters (order 4, zero phase, the claims file's standard choice O3) and the Hilbert
+    envelope are computed in the frequency domain on each block with 5 s of padding each side; the notebook
+    shows they agree with sosfiltfilt and scipy.signal.hilbert within 0.6%.
+  - 'The epochs of sub-01 ses-7 and sub-04 ses-3 are shifted by the session start minus 19:00 (8.52 h
+    and 8.35 h) to the ECoG clock; the clock of sub-04 ses-3 is not established (trained on the other
+    days, that day decodes at 0.478 against chance 0.551). Leaving it out (notebook section Participant
+    04 without day 3, every judged pipeline run again) does not change which of the Figure 2 and 5 claims
+    hold under the main reading. Over all judged readings every criterion met in some reading is still
+    met in some reading, except fig2-single-band-rois (4 of 256 readings with it, none without); fig7-best-band-varies,
+    met in none, is met in 3 of 32 without it. The day is kept: participant 04''s analysed electrodes
+    are those good on that day, and their count, 67, is Table 1''s.'
+  - Under the main artifact reading many blocks are dropped (participant 01 keeps 303 of 1180); the rule
+    as read may differ from the paper's.
+  - The three-class scheme is not described; it is the two-class scheme with three balanced classes, scikit-learn
+    LDA, and chance for c = 3 (claims O16). Participants 01, 02, 04 and 05, as the criterion says. Run
+    on 24 readings (8 judged), not the whole grid.
+  assumed: true
+- claim: fig4-not-single-participant
+  outcome: reproduced
+  notebook: reproduce_alasfour_2024.ipynb
+  output: claim:fig4-not-single-participant
+  notes: 'Under O13 (b), mean fold accuracy above the participant''s finite chance level, all five participants
+    have 2 or more features above chance in all 128 judged readings (medians 18 to 26.5). Under O13 (a),
+    a t-test of the 7 fold accuracies with FDR, no judged reading has all five, against the per-fold chance
+    level or against the participant''s chance level (median 0 for every participant but 02). The outcome
+    rests on O13 (b). Without participant 04''s day 3: all five under O13 (b) in 128 of 128 judged readings
+    (128 with it).'
+  deviations:
+  - 'The paper links no code; every open detail is run under the readings the claims file names (O4 artifact
+    rule and SD, O5 ROI assignment and density, O6 ROI feature, O7 buffer, O9 chance level), a grid of
+    64 judged pipelines on the main channel set by 4 chance levels. Two variants are run and shown but
+    do not decide an outcome: the electrodes good on every day, and an ROI assignment of this attempt''s
+    own (O5 c). The outcome follows the criterion, which accepts a match under one reading; the notes
+    give how many judged readings match and the result under the main reading.'
+  - 'Main reading, an assumption of this attempt: the main channel set, O4 (a) with the day''s SD (the
+    electrodes table''s standard_deviation column), O5 (a) with density (ii), O6 (a), O7 (a), and O9 alpha
+    0.05 with n all test samples of the participant (Figure 2 legend, one dashed finite chance line).
+    O5 (a) uses the projection matrices, which assign the ROIs in Methods 2.1. In round 1 the main reading
+    used O5 (c).'
+  - O5 reading (c), an ROI assignment of this attempt's own taken from Methods 2.1 ("The projection matrices
+    were thresholded only to include electrodes close to any of the eight defined ROIs, and the ROI label
+    was assigned by choosing the ROI closest to each electrode"; an electrode is kept when its largest
+    Gaussian value over all left AAL regions is one of the eight), is run as a variant only, since the
+    claims file names readings (a) and (b). Electrodes are mirrored to the left hemisphere, as the matrices'
+    left-side columns imply.
+  - 'Analysed electrodes are those flagged good on the participant''s day with the fewest good electrodes
+    (85, 80, 67, 100 and 82, from days 3, 6, 3, 7 and 4), an assumption: the paper gives one count per
+    participant, and this count matches Table 1 for 01, 02, 04 and 08 (Table 1 has 104 for 05). These
+    electrodes are used on every day. The electrodes good on every day (85, 79, 58, 99, 68), the round-1
+    choice, are a variant.'
+  - Only epochs labelled with exactly one of Talk, TV or Computer/phone are used; epochs with two labels
+    (for example Talk, TV) are left out, an assumption. 10-s bins with a missing value in an analysed
+    electrode are dropped (312, 182, 871, 11 and 73 bins).
+  - The Butterworth filters (order 4, zero phase, the claims file's standard choice O3) and the Hilbert
+    envelope are computed in the frequency domain on each block with 5 s of padding each side; the notebook
+    shows they agree with sosfiltfilt and scipy.signal.hilbert within 0.6%.
+  - 'The epochs of sub-01 ses-7 and sub-04 ses-3 are shifted by the session start minus 19:00 (8.52 h
+    and 8.35 h) to the ECoG clock; the clock of sub-04 ses-3 is not established (trained on the other
+    days, that day decodes at 0.478 against chance 0.551). Leaving it out (notebook section Participant
+    04 without day 3, every judged pipeline run again) does not change which of the Figure 2 and 5 claims
+    hold under the main reading. Over all judged readings every criterion met in some reading is still
+    met in some reading, except fig2-single-band-rois (4 of 256 readings with it, none without); fig7-best-band-varies,
+    met in none, is met in 3 of 32 without it. The day is kept: participant 04''s analysed electrodes
+    are those good on that day, and their count, 67, is Table 1''s.'
+  - Under the main artifact reading many blocks are dropped (participant 01 keeps 303 of 1180); the rule
+    as read may differ from the paper's.
+  assumed: true
+- claim: fig4-missing-rois
+  outcome: reproduced
+  notebook: reproduce_alasfour_2024.ipynb
+  output: claim:fig4-missing-rois
+  notes: 'Under O5 a-i on the main channel set, exactly participants 02 and 04 (figure participants 2
+    and 3 under O1 a) lack an ROI (02 precentral, middle frontal and postcentral; 04 inferior parietal
+    and supramarginal), and 01, 05 and 08 have all eight. Under the other three judged readings 01 and
+    08 lack the inferior parietal lobe too. With the electrodes good on every day and with O5 (c) no reading
+    has exactly those two; in round 1, on the electrodes good on every day, the outcome was partially
+    reproduced. Without participant 04''s day 3: unchanged, since the channel set and the ROIs do not
+    depend on the samples.'
+  deviations:
+  - 'The paper links no code; every open detail is run under the readings the claims file names (O4 artifact
+    rule and SD, O5 ROI assignment and density, O6 ROI feature, O7 buffer, O9 chance level), a grid of
+    64 judged pipelines on the main channel set by 4 chance levels. Two variants are run and shown but
+    do not decide an outcome: the electrodes good on every day, and an ROI assignment of this attempt''s
+    own (O5 c). The outcome follows the criterion, which accepts a match under one reading; the notes
+    give how many judged readings match and the result under the main reading.'
+  - 'Main reading, an assumption of this attempt: the main channel set, O4 (a) with the day''s SD (the
+    electrodes table''s standard_deviation column), O5 (a) with density (ii), O6 (a), O7 (a), and O9 alpha
+    0.05 with n all test samples of the participant (Figure 2 legend, one dashed finite chance line).
+    O5 (a) uses the projection matrices, which assign the ROIs in Methods 2.1. In round 1 the main reading
+    used O5 (c).'
+  - O5 reading (c), an ROI assignment of this attempt's own taken from Methods 2.1 ("The projection matrices
+    were thresholded only to include electrodes close to any of the eight defined ROIs, and the ROI label
+    was assigned by choosing the ROI closest to each electrode"; an electrode is kept when its largest
+    Gaussian value over all left AAL regions is one of the eight), is run as a variant only, since the
+    claims file names readings (a) and (b). Electrodes are mirrored to the left hemisphere, as the matrices'
+    left-side columns imply.
+  - 'Analysed electrodes are those flagged good on the participant''s day with the fewest good electrodes
+    (85, 80, 67, 100 and 82, from days 3, 6, 3, 7 and 4), an assumption: the paper gives one count per
+    participant, and this count matches Table 1 for 01, 02, 04 and 08 (Table 1 has 104 for 05). These
+    electrodes are used on every day. The electrodes good on every day (85, 79, 58, 99, 68), the round-1
+    choice, are a variant.'
+  - Only epochs labelled with exactly one of Talk, TV or Computer/phone are used; epochs with two labels
+    (for example Talk, TV) are left out, an assumption. 10-s bins with a missing value in an analysed
+    electrode are dropped (312, 182, 871, 11 and 73 bins).
+  - The Butterworth filters (order 4, zero phase, the claims file's standard choice O3) and the Hilbert
+    envelope are computed in the frequency domain on each block with 5 s of padding each side; the notebook
+    shows they agree with sosfiltfilt and scipy.signal.hilbert within 0.6%.
+  - 'The epochs of sub-01 ses-7 and sub-04 ses-3 are shifted by the session start minus 19:00 (8.52 h
+    and 8.35 h) to the ECoG clock; the clock of sub-04 ses-3 is not established (trained on the other
+    days, that day decodes at 0.478 against chance 0.551). Leaving it out (notebook section Participant
+    04 without day 3, every judged pipeline run again) does not change which of the Figure 2 and 5 claims
+    hold under the main reading. Over all judged readings every criterion met in some reading is still
+    met in some reading, except fig2-single-band-rois (4 of 256 readings with it, none without); fig7-best-band-varies,
+    met in none, is met in 3 of 32 without it. The day is kept: participant 04''s analysed electrodes
+    are those good on that day, and their count, 67, is Table 1''s.'
+  - Under the main artifact reading many blocks are dropped (participant 01 keeps 303 of 1180); the rule
+    as read may differ from the paper's.
+  assumed: true
+- claim: fig4-participant2-high
+  outcome: partially_reproduced
+  notebook: reproduce_alasfour_2024.ipynb
+  output: claim:fig4-participant2-high
+  notes: 'Participant 02 has the highest mean accuracy under the main reading (0.654) and in 48 of 64
+    judged pipelines, with up to 7 features above 75% (6 under the main reading); the first two parts
+    and inferior temporal gamma above 75% hold together in 44 judged pipelines, but both inferior temporal
+    gamma values exceed 80% in none (over all readings low gamma reaches 0.80046, under the main reading,
+    and high gamma 0.80031, in different readings; main reading 0.80046 and 0.784). Without participant
+    04''s day 3: criterion in 0 of 64 judged pipelines, the partial rule in 44 (44 with it).'
+  deviations:
+  - 'The paper links no code; every open detail is run under the readings the claims file names (O4 artifact
+    rule and SD, O5 ROI assignment and density, O6 ROI feature, O7 buffer, O9 chance level), a grid of
+    64 judged pipelines on the main channel set by 4 chance levels. Two variants are run and shown but
+    do not decide an outcome: the electrodes good on every day, and an ROI assignment of this attempt''s
+    own (O5 c). The outcome follows the criterion, which accepts a match under one reading; the notes
+    give how many judged readings match and the result under the main reading.'
+  - 'Main reading, an assumption of this attempt: the main channel set, O4 (a) with the day''s SD (the
+    electrodes table''s standard_deviation column), O5 (a) with density (ii), O6 (a), O7 (a), and O9 alpha
+    0.05 with n all test samples of the participant (Figure 2 legend, one dashed finite chance line).
+    O5 (a) uses the projection matrices, which assign the ROIs in Methods 2.1. In round 1 the main reading
+    used O5 (c).'
+  - O5 reading (c), an ROI assignment of this attempt's own taken from Methods 2.1 ("The projection matrices
+    were thresholded only to include electrodes close to any of the eight defined ROIs, and the ROI label
+    was assigned by choosing the ROI closest to each electrode"; an electrode is kept when its largest
+    Gaussian value over all left AAL regions is one of the eight), is run as a variant only, since the
+    claims file names readings (a) and (b). Electrodes are mirrored to the left hemisphere, as the matrices'
+    left-side columns imply.
+  - 'Analysed electrodes are those flagged good on the participant''s day with the fewest good electrodes
+    (85, 80, 67, 100 and 82, from days 3, 6, 3, 7 and 4), an assumption: the paper gives one count per
+    participant, and this count matches Table 1 for 01, 02, 04 and 08 (Table 1 has 104 for 05). These
+    electrodes are used on every day. The electrodes good on every day (85, 79, 58, 99, 68), the round-1
+    choice, are a variant.'
+  - Only epochs labelled with exactly one of Talk, TV or Computer/phone are used; epochs with two labels
+    (for example Talk, TV) are left out, an assumption. 10-s bins with a missing value in an analysed
+    electrode are dropped (312, 182, 871, 11 and 73 bins).
+  - The Butterworth filters (order 4, zero phase, the claims file's standard choice O3) and the Hilbert
+    envelope are computed in the frequency domain on each block with 5 s of padding each side; the notebook
+    shows they agree with sosfiltfilt and scipy.signal.hilbert within 0.6%.
+  - 'The epochs of sub-01 ses-7 and sub-04 ses-3 are shifted by the session start minus 19:00 (8.52 h
+    and 8.35 h) to the ECoG clock; the clock of sub-04 ses-3 is not established (trained on the other
+    days, that day decodes at 0.478 against chance 0.551). Leaving it out (notebook section Participant
+    04 without day 3, every judged pipeline run again) does not change which of the Figure 2 and 5 claims
+    hold under the main reading. Over all judged readings every criterion met in some reading is still
+    met in some reading, except fig2-single-band-rois (4 of 256 readings with it, none without); fig7-best-band-varies,
+    met in none, is met in 3 of 32 without it. The day is kept: participant 04''s analysed electrodes
+    are those good on that day, and their count, 67, is Table 1''s.'
+  - Under the main artifact reading many blocks are dropped (participant 01 keeps 303 of 1180); the rule
+    as read may differ from the paper's.
+  assumed: true
+- claim: fig5-gamma-higher-talking
+  outcome: reproduced
+  notebook: reproduce_alasfour_2024.ipynb
+  output: claim:fig5-gamma-higher-talking
+  notes: 'Under the main reading the consistent gamma features are postcentral low gamma (+0.230) and
+    precentral high gamma (+0.224), both positive, so the criterion holds; it holds in 41 of 256 judged
+    readings. Variants: 37 of 256 with the electrodes good on every day, 33 and 31 of 128 with O5 (c).
+    Without participant 04''s day 3: 42 of 256 judged readings (41 with it).'
+  deviations:
+  - 'The paper links no code; every open detail is run under the readings the claims file names (O4 artifact
+    rule and SD, O5 ROI assignment and density, O6 ROI feature, O7 buffer, O9 chance level), a grid of
+    64 judged pipelines on the main channel set by 4 chance levels. Two variants are run and shown but
+    do not decide an outcome: the electrodes good on every day, and an ROI assignment of this attempt''s
+    own (O5 c). The outcome follows the criterion, which accepts a match under one reading; the notes
+    give how many judged readings match and the result under the main reading.'
+  - 'Main reading, an assumption of this attempt: the main channel set, O4 (a) with the day''s SD (the
+    electrodes table''s standard_deviation column), O5 (a) with density (ii), O6 (a), O7 (a), and O9 alpha
+    0.05 with n all test samples of the participant (Figure 2 legend, one dashed finite chance line).
+    O5 (a) uses the projection matrices, which assign the ROIs in Methods 2.1. In round 1 the main reading
+    used O5 (c).'
+  - O5 reading (c), an ROI assignment of this attempt's own taken from Methods 2.1 ("The projection matrices
+    were thresholded only to include electrodes close to any of the eight defined ROIs, and the ROI label
+    was assigned by choosing the ROI closest to each electrode"; an electrode is kept when its largest
+    Gaussian value over all left AAL regions is one of the eight), is run as a variant only, since the
+    claims file names readings (a) and (b). Electrodes are mirrored to the left hemisphere, as the matrices'
+    left-side columns imply.
+  - 'Analysed electrodes are those flagged good on the participant''s day with the fewest good electrodes
+    (85, 80, 67, 100 and 82, from days 3, 6, 3, 7 and 4), an assumption: the paper gives one count per
+    participant, and this count matches Table 1 for 01, 02, 04 and 08 (Table 1 has 104 for 05). These
+    electrodes are used on every day. The electrodes good on every day (85, 79, 58, 99, 68), the round-1
+    choice, are a variant.'
+  - Only epochs labelled with exactly one of Talk, TV or Computer/phone are used; epochs with two labels
+    (for example Talk, TV) are left out, an assumption. 10-s bins with a missing value in an analysed
+    electrode are dropped (312, 182, 871, 11 and 73 bins).
+  - The Butterworth filters (order 4, zero phase, the claims file's standard choice O3) and the Hilbert
+    envelope are computed in the frequency domain on each block with 5 s of padding each side; the notebook
+    shows they agree with sosfiltfilt and scipy.signal.hilbert within 0.6%.
+  - 'The epochs of sub-01 ses-7 and sub-04 ses-3 are shifted by the session start minus 19:00 (8.52 h
+    and 8.35 h) to the ECoG clock; the clock of sub-04 ses-3 is not established (trained on the other
+    days, that day decodes at 0.478 against chance 0.551). Leaving it out (notebook section Participant
+    04 without day 3, every judged pipeline run again) does not change which of the Figure 2 and 5 claims
+    hold under the main reading. Over all judged readings every criterion met in some reading is still
+    met in some reading, except fig2-single-band-rois (4 of 256 readings with it, none without); fig7-best-band-varies,
+    met in none, is met in 3 of 32 without it. The day is kept: participant 04''s analysed electrodes
+    are those good on that day, and their count, 67, is Table 1''s.'
+  - Under the main artifact reading many blocks are dropped (participant 01 keeps 303 of 1180); the rule
+    as read may differ from the paper's.
+  assumed: true
+- claim: fig5-theta-alpha-lower-talking
+  outcome: reproduced
+  notebook: reproduce_alasfour_2024.ipynb
+  output: claim:fig5-theta-alpha-lower-talking
+  notes: 'In 22 of 256 judged readings, all with O4 a-i, every consistent theta and alpha feature is negative
+    and both bands have one. Under the main reading none is consistent, though the alpha differences are
+    negative in seven of the eight ROIs. Variants: 22 of 256 with the electrodes good on every day, 8
+    and 8 of 128 with O5 (c). Without participant 04''s day 3: 22 of 256 judged readings (22 with it).'
+  deviations:
+  - 'The paper links no code; every open detail is run under the readings the claims file names (O4 artifact
+    rule and SD, O5 ROI assignment and density, O6 ROI feature, O7 buffer, O9 chance level), a grid of
+    64 judged pipelines on the main channel set by 4 chance levels. Two variants are run and shown but
+    do not decide an outcome: the electrodes good on every day, and an ROI assignment of this attempt''s
+    own (O5 c). The outcome follows the criterion, which accepts a match under one reading; the notes
+    give how many judged readings match and the result under the main reading.'
+  - 'Main reading, an assumption of this attempt: the main channel set, O4 (a) with the day''s SD (the
+    electrodes table''s standard_deviation column), O5 (a) with density (ii), O6 (a), O7 (a), and O9 alpha
+    0.05 with n all test samples of the participant (Figure 2 legend, one dashed finite chance line).
+    O5 (a) uses the projection matrices, which assign the ROIs in Methods 2.1. In round 1 the main reading
+    used O5 (c).'
+  - O5 reading (c), an ROI assignment of this attempt's own taken from Methods 2.1 ("The projection matrices
+    were thresholded only to include electrodes close to any of the eight defined ROIs, and the ROI label
+    was assigned by choosing the ROI closest to each electrode"; an electrode is kept when its largest
+    Gaussian value over all left AAL regions is one of the eight), is run as a variant only, since the
+    claims file names readings (a) and (b). Electrodes are mirrored to the left hemisphere, as the matrices'
+    left-side columns imply.
+  - 'Analysed electrodes are those flagged good on the participant''s day with the fewest good electrodes
+    (85, 80, 67, 100 and 82, from days 3, 6, 3, 7 and 4), an assumption: the paper gives one count per
+    participant, and this count matches Table 1 for 01, 02, 04 and 08 (Table 1 has 104 for 05). These
+    electrodes are used on every day. The electrodes good on every day (85, 79, 58, 99, 68), the round-1
+    choice, are a variant.'
+  - Only epochs labelled with exactly one of Talk, TV or Computer/phone are used; epochs with two labels
+    (for example Talk, TV) are left out, an assumption. 10-s bins with a missing value in an analysed
+    electrode are dropped (312, 182, 871, 11 and 73 bins).
+  - The Butterworth filters (order 4, zero phase, the claims file's standard choice O3) and the Hilbert
+    envelope are computed in the frequency domain on each block with 5 s of padding each side; the notebook
+    shows they agree with sosfiltfilt and scipy.signal.hilbert within 0.6%.
+  - 'The epochs of sub-01 ses-7 and sub-04 ses-3 are shifted by the session start minus 19:00 (8.52 h
+    and 8.35 h) to the ECoG clock; the clock of sub-04 ses-3 is not established (trained on the other
+    days, that day decodes at 0.478 against chance 0.551). Leaving it out (notebook section Participant
+    04 without day 3, every judged pipeline run again) does not change which of the Figure 2 and 5 claims
+    hold under the main reading. Over all judged readings every criterion met in some reading is still
+    met in some reading, except fig2-single-band-rois (4 of 256 readings with it, none without); fig7-best-band-varies,
+    met in none, is met in 3 of 32 without it. The day is kept: participant 04''s analysed electrodes
+    are those good on that day, and their count, 67, is Table 1''s.'
+  - Under the main artifact reading many blocks are dropped (participant 01 keeps 303 of 1180); the rule
+    as read may differ from the paper's.
+  assumed: true
+- claim: fig5-pre-postcentral
+  outcome: reproduced
+  notebook: reproduce_alasfour_2024.ipynb
+  output: claim:fig5-pre-postcentral
+  notes: 'Both parts hold in 2 of 256 judged readings (O4 a-i, O5 a-i, O7 a). The largest absolute difference
+    is in the pre- or postcentral gyrus in 240 judged readings (main reading: precentral low gamma, +0.243),
+    but all eight features are consistent with the expected signs in only 6; under the main reading 2
+    of the 8 are. No judged reading reproduces the seven Figure 5 claims together (at most 4 of 7). Without
+    participant 04''s day 3: 2 of 256 judged readings (2 with it).'
+  deviations:
+  - 'The paper links no code; every open detail is run under the readings the claims file names (O4 artifact
+    rule and SD, O5 ROI assignment and density, O6 ROI feature, O7 buffer, O9 chance level), a grid of
+    64 judged pipelines on the main channel set by 4 chance levels. Two variants are run and shown but
+    do not decide an outcome: the electrodes good on every day, and an ROI assignment of this attempt''s
+    own (O5 c). The outcome follows the criterion, which accepts a match under one reading; the notes
+    give how many judged readings match and the result under the main reading.'
+  - 'Main reading, an assumption of this attempt: the main channel set, O4 (a) with the day''s SD (the
+    electrodes table''s standard_deviation column), O5 (a) with density (ii), O6 (a), O7 (a), and O9 alpha
+    0.05 with n all test samples of the participant (Figure 2 legend, one dashed finite chance line).
+    O5 (a) uses the projection matrices, which assign the ROIs in Methods 2.1. In round 1 the main reading
+    used O5 (c).'
+  - O5 reading (c), an ROI assignment of this attempt's own taken from Methods 2.1 ("The projection matrices
+    were thresholded only to include electrodes close to any of the eight defined ROIs, and the ROI label
+    was assigned by choosing the ROI closest to each electrode"; an electrode is kept when its largest
+    Gaussian value over all left AAL regions is one of the eight), is run as a variant only, since the
+    claims file names readings (a) and (b). Electrodes are mirrored to the left hemisphere, as the matrices'
+    left-side columns imply.
+  - 'Analysed electrodes are those flagged good on the participant''s day with the fewest good electrodes
+    (85, 80, 67, 100 and 82, from days 3, 6, 3, 7 and 4), an assumption: the paper gives one count per
+    participant, and this count matches Table 1 for 01, 02, 04 and 08 (Table 1 has 104 for 05). These
+    electrodes are used on every day. The electrodes good on every day (85, 79, 58, 99, 68), the round-1
+    choice, are a variant.'
+  - Only epochs labelled with exactly one of Talk, TV or Computer/phone are used; epochs with two labels
+    (for example Talk, TV) are left out, an assumption. 10-s bins with a missing value in an analysed
+    electrode are dropped (312, 182, 871, 11 and 73 bins).
+  - The Butterworth filters (order 4, zero phase, the claims file's standard choice O3) and the Hilbert
+    envelope are computed in the frequency domain on each block with 5 s of padding each side; the notebook
+    shows they agree with sosfiltfilt and scipy.signal.hilbert within 0.6%.
+  - 'The epochs of sub-01 ses-7 and sub-04 ses-3 are shifted by the session start minus 19:00 (8.52 h
+    and 8.35 h) to the ECoG clock; the clock of sub-04 ses-3 is not established (trained on the other
+    days, that day decodes at 0.478 against chance 0.551). Leaving it out (notebook section Participant
+    04 without day 3, every judged pipeline run again) does not change which of the Figure 2 and 5 claims
+    hold under the main reading. Over all judged readings every criterion met in some reading is still
+    met in some reading, except fig2-single-band-rois (4 of 256 readings with it, none without); fig7-best-band-varies,
+    met in none, is met in 3 of 32 without it. The day is kept: participant 04''s analysed electrodes
+    are those good on that day, and their count, 67, is Table 1''s.'
+  - Under the main artifact reading many blocks are dropped (participant 01 keeps 303 of 1180); the rule
+    as read may differ from the paper's.
+  assumed: true
+- claim: fig5-parietal-temporal-no-gamma
+  outcome: reproduced
+  notebook: reproduce_alasfour_2024.ipynb
+  output: claim:fig5-parietal-temporal-no-gamma
+  notes: 'The full criterion holds in 2 of 256 judged readings (O4 a-i, O5 a-i, O7 b); the gamma part
+    with theta or alpha in two of the three ROIs in 15 (O5 b-ii 5, a-ii 4, b-i 4, a-i 2); the gamma part
+    alone in 218, the main reading included. Under the main reading the alpha differences in the three
+    ROIs are negative (-0.081 to -0.138) without passing the FDR cut. No variant meets the full criterion;
+    in round 1, on the electrodes good on every day, the outcome was partially reproduced. Without participant
+    04''s day 3: 2 of 256 judged readings (2 with it); the gamma part with theta or alpha in two of three
+    ROIs in 17 (15 with it).'
+  deviations:
+  - 'The paper links no code; every open detail is run under the readings the claims file names (O4 artifact
+    rule and SD, O5 ROI assignment and density, O6 ROI feature, O7 buffer, O9 chance level), a grid of
+    64 judged pipelines on the main channel set by 4 chance levels. Two variants are run and shown but
+    do not decide an outcome: the electrodes good on every day, and an ROI assignment of this attempt''s
+    own (O5 c). The outcome follows the criterion, which accepts a match under one reading; the notes
+    give how many judged readings match and the result under the main reading.'
+  - 'Main reading, an assumption of this attempt: the main channel set, O4 (a) with the day''s SD (the
+    electrodes table''s standard_deviation column), O5 (a) with density (ii), O6 (a), O7 (a), and O9 alpha
+    0.05 with n all test samples of the participant (Figure 2 legend, one dashed finite chance line).
+    O5 (a) uses the projection matrices, which assign the ROIs in Methods 2.1. In round 1 the main reading
+    used O5 (c).'
+  - O5 reading (c), an ROI assignment of this attempt's own taken from Methods 2.1 ("The projection matrices
+    were thresholded only to include electrodes close to any of the eight defined ROIs, and the ROI label
+    was assigned by choosing the ROI closest to each electrode"; an electrode is kept when its largest
+    Gaussian value over all left AAL regions is one of the eight), is run as a variant only, since the
+    claims file names readings (a) and (b). Electrodes are mirrored to the left hemisphere, as the matrices'
+    left-side columns imply.
+  - 'Analysed electrodes are those flagged good on the participant''s day with the fewest good electrodes
+    (85, 80, 67, 100 and 82, from days 3, 6, 3, 7 and 4), an assumption: the paper gives one count per
+    participant, and this count matches Table 1 for 01, 02, 04 and 08 (Table 1 has 104 for 05). These
+    electrodes are used on every day. The electrodes good on every day (85, 79, 58, 99, 68), the round-1
+    choice, are a variant.'
+  - Only epochs labelled with exactly one of Talk, TV or Computer/phone are used; epochs with two labels
+    (for example Talk, TV) are left out, an assumption. 10-s bins with a missing value in an analysed
+    electrode are dropped (312, 182, 871, 11 and 73 bins).
+  - The Butterworth filters (order 4, zero phase, the claims file's standard choice O3) and the Hilbert
+    envelope are computed in the frequency domain on each block with 5 s of padding each side; the notebook
+    shows they agree with sosfiltfilt and scipy.signal.hilbert within 0.6%.
+  - 'The epochs of sub-01 ses-7 and sub-04 ses-3 are shifted by the session start minus 19:00 (8.52 h
+    and 8.35 h) to the ECoG clock; the clock of sub-04 ses-3 is not established (trained on the other
+    days, that day decodes at 0.478 against chance 0.551). Leaving it out (notebook section Participant
+    04 without day 3, every judged pipeline run again) does not change which of the Figure 2 and 5 claims
+    hold under the main reading. Over all judged readings every criterion met in some reading is still
+    met in some reading, except fig2-single-band-rois (4 of 256 readings with it, none without); fig7-best-band-varies,
+    met in none, is met in 3 of 32 without it. The day is kept: participant 04''s analysed electrodes
+    are those good on that day, and their count, 67, is Table 1''s.'
+  - Under the main artifact reading many blocks are dropped (participant 01 keeps 303 of 1180); the rule
+    as read may differ from the paper's.
+  assumed: true
+- claim: fig5-middle-temporal-tv
+  outcome: partially_reproduced
+  notebook: reproduce_alasfour_2024.ipynb
+  output: claim:fig5-middle-temporal-tv
+  measured: 0
+  notes: 'Four middle temporal bands consistent with a negative difference occur in no judged reading;
+    three occur in 12 of 256 (all O4 a-i, O5 a). Under the main reading none is consistent (all five pass
+    the accuracy test; the alpha and beta differences, -0.080 and -0.077 with p = 0.013 and 0.036, do
+    not pass the FDR cut). Without participant 04''s day 3: four bands in 0 of 256 judged readings, three
+    in 12 (12 with it).'
+  deviations:
+  - 'The paper links no code; every open detail is run under the readings the claims file names (O4 artifact
+    rule and SD, O5 ROI assignment and density, O6 ROI feature, O7 buffer, O9 chance level), a grid of
+    64 judged pipelines on the main channel set by 4 chance levels. Two variants are run and shown but
+    do not decide an outcome: the electrodes good on every day, and an ROI assignment of this attempt''s
+    own (O5 c). The outcome follows the criterion, which accepts a match under one reading; the notes
+    give how many judged readings match and the result under the main reading.'
+  - 'Main reading, an assumption of this attempt: the main channel set, O4 (a) with the day''s SD (the
+    electrodes table''s standard_deviation column), O5 (a) with density (ii), O6 (a), O7 (a), and O9 alpha
+    0.05 with n all test samples of the participant (Figure 2 legend, one dashed finite chance line).
+    O5 (a) uses the projection matrices, which assign the ROIs in Methods 2.1. In round 1 the main reading
+    used O5 (c).'
+  - O5 reading (c), an ROI assignment of this attempt's own taken from Methods 2.1 ("The projection matrices
+    were thresholded only to include electrodes close to any of the eight defined ROIs, and the ROI label
+    was assigned by choosing the ROI closest to each electrode"; an electrode is kept when its largest
+    Gaussian value over all left AAL regions is one of the eight), is run as a variant only, since the
+    claims file names readings (a) and (b). Electrodes are mirrored to the left hemisphere, as the matrices'
+    left-side columns imply.
+  - 'Analysed electrodes are those flagged good on the participant''s day with the fewest good electrodes
+    (85, 80, 67, 100 and 82, from days 3, 6, 3, 7 and 4), an assumption: the paper gives one count per
+    participant, and this count matches Table 1 for 01, 02, 04 and 08 (Table 1 has 104 for 05). These
+    electrodes are used on every day. The electrodes good on every day (85, 79, 58, 99, 68), the round-1
+    choice, are a variant.'
+  - Only epochs labelled with exactly one of Talk, TV or Computer/phone are used; epochs with two labels
+    (for example Talk, TV) are left out, an assumption. 10-s bins with a missing value in an analysed
+    electrode are dropped (312, 182, 871, 11 and 73 bins).
+  - The Butterworth filters (order 4, zero phase, the claims file's standard choice O3) and the Hilbert
+    envelope are computed in the frequency domain on each block with 5 s of padding each side; the notebook
+    shows they agree with sosfiltfilt and scipy.signal.hilbert within 0.6%.
+  - 'The epochs of sub-01 ses-7 and sub-04 ses-3 are shifted by the session start minus 19:00 (8.52 h
+    and 8.35 h) to the ECoG clock; the clock of sub-04 ses-3 is not established (trained on the other
+    days, that day decodes at 0.478 against chance 0.551). Leaving it out (notebook section Participant
+    04 without day 3, every judged pipeline run again) does not change which of the Figure 2 and 5 claims
+    hold under the main reading. Over all judged readings every criterion met in some reading is still
+    met in some reading, except fig2-single-band-rois (4 of 256 readings with it, none without); fig7-best-band-varies,
+    met in none, is met in 3 of 32 without it. The day is kept: participant 04''s analysed electrodes
+    are those good on that day, and their count, 67, is Table 1''s.'
+  - Under the main artifact reading many blocks are dropped (participant 01 keeps 303 of 1180); the rule
+    as read may differ from the paper's.
+  assumed: true
+- claim: inferior-temporal-high-gamma-inconsistent
+  outcome: reproduced
+  notebook: reproduce_alasfour_2024.ipynb
+  output: claim:inferior-temporal-high-gamma-inconsistent
+  notes: 'Main reading: accuracy 0.697, significant (p = 1.2e-10); mean difference -0.039, 95% CI -0.139
+    to 0.061, p = 0.43, not significant; its absolute difference ranks 30 of 40. The mean difference is
+    significant in none of the 768 readings, variants included. Without participant 04''s day 3: 128 of
+    256 judged readings (128 with it).'
+  deviations:
+  - 'The paper links no code; every open detail is run under the readings the claims file names (O4 artifact
+    rule and SD, O5 ROI assignment and density, O6 ROI feature, O7 buffer, O9 chance level), a grid of
+    64 judged pipelines on the main channel set by 4 chance levels. Two variants are run and shown but
+    do not decide an outcome: the electrodes good on every day, and an ROI assignment of this attempt''s
+    own (O5 c). The outcome follows the criterion, which accepts a match under one reading; the notes
+    give how many judged readings match and the result under the main reading.'
+  - 'Main reading, an assumption of this attempt: the main channel set, O4 (a) with the day''s SD (the
+    electrodes table''s standard_deviation column), O5 (a) with density (ii), O6 (a), O7 (a), and O9 alpha
+    0.05 with n all test samples of the participant (Figure 2 legend, one dashed finite chance line).
+    O5 (a) uses the projection matrices, which assign the ROIs in Methods 2.1. In round 1 the main reading
+    used O5 (c).'
+  - O5 reading (c), an ROI assignment of this attempt's own taken from Methods 2.1 ("The projection matrices
+    were thresholded only to include electrodes close to any of the eight defined ROIs, and the ROI label
+    was assigned by choosing the ROI closest to each electrode"; an electrode is kept when its largest
+    Gaussian value over all left AAL regions is one of the eight), is run as a variant only, since the
+    claims file names readings (a) and (b). Electrodes are mirrored to the left hemisphere, as the matrices'
+    left-side columns imply.
+  - 'Analysed electrodes are those flagged good on the participant''s day with the fewest good electrodes
+    (85, 80, 67, 100 and 82, from days 3, 6, 3, 7 and 4), an assumption: the paper gives one count per
+    participant, and this count matches Table 1 for 01, 02, 04 and 08 (Table 1 has 104 for 05). These
+    electrodes are used on every day. The electrodes good on every day (85, 79, 58, 99, 68), the round-1
+    choice, are a variant.'
+  - Only epochs labelled with exactly one of Talk, TV or Computer/phone are used; epochs with two labels
+    (for example Talk, TV) are left out, an assumption. 10-s bins with a missing value in an analysed
+    electrode are dropped (312, 182, 871, 11 and 73 bins).
+  - The Butterworth filters (order 4, zero phase, the claims file's standard choice O3) and the Hilbert
+    envelope are computed in the frequency domain on each block with 5 s of padding each side; the notebook
+    shows they agree with sosfiltfilt and scipy.signal.hilbert within 0.6%.
+  - 'The epochs of sub-01 ses-7 and sub-04 ses-3 are shifted by the session start minus 19:00 (8.52 h
+    and 8.35 h) to the ECoG clock; the clock of sub-04 ses-3 is not established (trained on the other
+    days, that day decodes at 0.478 against chance 0.551). Leaving it out (notebook section Participant
+    04 without day 3, every judged pipeline run again) does not change which of the Figure 2 and 5 claims
+    hold under the main reading. Over all judged readings every criterion met in some reading is still
+    met in some reading, except fig2-single-band-rois (4 of 256 readings with it, none without); fig7-best-band-varies,
+    met in none, is met in 3 of 32 without it. The day is kept: participant 04''s analysed electrodes
+    are those good on that day, and their count, 67, is Table 1''s.'
+  - Under the main artifact reading many blocks are dropped (participant 01 keeps 303 of 1180); the rule
+    as read may differ from the paper's.
+  assumed: true
+- claim: all-rois-but-inferior-parietal
+  outcome: partially_reproduced
+  notebook: reproduce_alasfour_2024.ipynb
+  output: claim:all-rois-but-inferior-parietal
+  notes: 'No judged reading gives a consistent band in all seven ROIs with none in the inferior parietal
+    lobe; six of the seven with none there hold in 6 judged readings, which is the partial rule. In 155
+    judged readings no ROI has a consistent band; under the main reading only the precentral and postcentral
+    gyri do. With the electrodes good on every day the full criterion holds in 2 of 256 (the round-1 outcome,
+    reproduced, rested on these). Without participant 04''s day 3: full criterion in 0 of 256 judged readings,
+    six of seven with none in the inferior parietal lobe in 6 (6 with it).'
+  deviations:
+  - 'The paper links no code; every open detail is run under the readings the claims file names (O4 artifact
+    rule and SD, O5 ROI assignment and density, O6 ROI feature, O7 buffer, O9 chance level), a grid of
+    64 judged pipelines on the main channel set by 4 chance levels. Two variants are run and shown but
+    do not decide an outcome: the electrodes good on every day, and an ROI assignment of this attempt''s
+    own (O5 c). The outcome follows the criterion, which accepts a match under one reading; the notes
+    give how many judged readings match and the result under the main reading.'
+  - 'Main reading, an assumption of this attempt: the main channel set, O4 (a) with the day''s SD (the
+    electrodes table''s standard_deviation column), O5 (a) with density (ii), O6 (a), O7 (a), and O9 alpha
+    0.05 with n all test samples of the participant (Figure 2 legend, one dashed finite chance line).
+    O5 (a) uses the projection matrices, which assign the ROIs in Methods 2.1. In round 1 the main reading
+    used O5 (c).'
+  - O5 reading (c), an ROI assignment of this attempt's own taken from Methods 2.1 ("The projection matrices
+    were thresholded only to include electrodes close to any of the eight defined ROIs, and the ROI label
+    was assigned by choosing the ROI closest to each electrode"; an electrode is kept when its largest
+    Gaussian value over all left AAL regions is one of the eight), is run as a variant only, since the
+    claims file names readings (a) and (b). Electrodes are mirrored to the left hemisphere, as the matrices'
+    left-side columns imply.
+  - 'Analysed electrodes are those flagged good on the participant''s day with the fewest good electrodes
+    (85, 80, 67, 100 and 82, from days 3, 6, 3, 7 and 4), an assumption: the paper gives one count per
+    participant, and this count matches Table 1 for 01, 02, 04 and 08 (Table 1 has 104 for 05). These
+    electrodes are used on every day. The electrodes good on every day (85, 79, 58, 99, 68), the round-1
+    choice, are a variant.'
+  - Only epochs labelled with exactly one of Talk, TV or Computer/phone are used; epochs with two labels
+    (for example Talk, TV) are left out, an assumption. 10-s bins with a missing value in an analysed
+    electrode are dropped (312, 182, 871, 11 and 73 bins).
+  - The Butterworth filters (order 4, zero phase, the claims file's standard choice O3) and the Hilbert
+    envelope are computed in the frequency domain on each block with 5 s of padding each side; the notebook
+    shows they agree with sosfiltfilt and scipy.signal.hilbert within 0.6%.
+  - 'The epochs of sub-01 ses-7 and sub-04 ses-3 are shifted by the session start minus 19:00 (8.52 h
+    and 8.35 h) to the ECoG clock; the clock of sub-04 ses-3 is not established (trained on the other
+    days, that day decodes at 0.478 against chance 0.551). Leaving it out (notebook section Participant
+    04 without day 3, every judged pipeline run again) does not change which of the Figure 2 and 5 claims
+    hold under the main reading. Over all judged readings every criterion met in some reading is still
+    met in some reading, except fig2-single-band-rois (4 of 256 readings with it, none without); fig7-best-band-varies,
+    met in none, is met in 3 of 32 without it. The day is kept: participant 04''s analysed electrodes
+    are those good on that day, and their count, 67, is Table 1''s.'
+  - Under the main artifact reading many blocks are dropped (participant 01 keeps 303 of 1180); the rule
+    as read may differ from the paper's.
+  assumed: true
+- claim: fig6-sign-consistency
+  outcome: reproduced
+  notebook: reproduce_alasfour_2024.ipynb
+  output: claim:fig6-sign-consistency
+  measured: 10
+  notes: '8 to 10 combinations share a sign in 38 of 128 judged readings, all under O14 (a) (counts 0
+    to 14). Under the main reading O14 (a) gives 10 and O14 (b) gives 4. Variants: 36 of 128 with the
+    electrodes good on every day, 14 and 13 of 64 with O5 (c). Measured is the main reading, O14 (a).
+    Without participant 04''s day 3: 36 of 128 judged readings (38 with it).'
+  deviations:
+  - 'The paper links no code; every open detail is run under the readings the claims file names (O4 artifact
+    rule and SD, O5 ROI assignment and density, O6 ROI feature, O7 buffer, O9 chance level), a grid of
+    64 judged pipelines on the main channel set by 4 chance levels. Two variants are run and shown but
+    do not decide an outcome: the electrodes good on every day, and an ROI assignment of this attempt''s
+    own (O5 c). The outcome follows the criterion, which accepts a match under one reading; the notes
+    give how many judged readings match and the result under the main reading.'
+  - 'Main reading, an assumption of this attempt: the main channel set, O4 (a) with the day''s SD (the
+    electrodes table''s standard_deviation column), O5 (a) with density (ii), O6 (a), O7 (a), and O9 alpha
+    0.05 with n all test samples of the participant (Figure 2 legend, one dashed finite chance line).
+    O5 (a) uses the projection matrices, which assign the ROIs in Methods 2.1. In round 1 the main reading
+    used O5 (c).'
+  - O5 reading (c), an ROI assignment of this attempt's own taken from Methods 2.1 ("The projection matrices
+    were thresholded only to include electrodes close to any of the eight defined ROIs, and the ROI label
+    was assigned by choosing the ROI closest to each electrode"; an electrode is kept when its largest
+    Gaussian value over all left AAL regions is one of the eight), is run as a variant only, since the
+    claims file names readings (a) and (b). Electrodes are mirrored to the left hemisphere, as the matrices'
+    left-side columns imply.
+  - 'Analysed electrodes are those flagged good on the participant''s day with the fewest good electrodes
+    (85, 80, 67, 100 and 82, from days 3, 6, 3, 7 and 4), an assumption: the paper gives one count per
+    participant, and this count matches Table 1 for 01, 02, 04 and 08 (Table 1 has 104 for 05). These
+    electrodes are used on every day. The electrodes good on every day (85, 79, 58, 99, 68), the round-1
+    choice, are a variant.'
+  - Only epochs labelled with exactly one of Talk, TV or Computer/phone are used; epochs with two labels
+    (for example Talk, TV) are left out, an assumption. 10-s bins with a missing value in an analysed
+    electrode are dropped (312, 182, 871, 11 and 73 bins).
+  - The Butterworth filters (order 4, zero phase, the claims file's standard choice O3) and the Hilbert
+    envelope are computed in the frequency domain on each block with 5 s of padding each side; the notebook
+    shows they agree with sosfiltfilt and scipy.signal.hilbert within 0.6%.
+  - 'The epochs of sub-01 ses-7 and sub-04 ses-3 are shifted by the session start minus 19:00 (8.52 h
+    and 8.35 h) to the ECoG clock; the clock of sub-04 ses-3 is not established (trained on the other
+    days, that day decodes at 0.478 against chance 0.551). Leaving it out (notebook section Participant
+    04 without day 3, every judged pipeline run again) does not change which of the Figure 2 and 5 claims
+    hold under the main reading. Over all judged readings every criterion met in some reading is still
+    met in some reading, except fig2-single-band-rois (4 of 256 readings with it, none without); fig7-best-band-varies,
+    met in none, is met in 3 of 32 without it. The day is kept: participant 04''s analysed electrodes
+    are those good on that day, and their count, 67, is Table 1''s.'
+  - Under the main artifact reading many blocks are dropped (participant 01 keeps 303 of 1180); the rule
+    as read may differ from the paper's.
+  assumed: true
+- claim: fig6-examples
+  outcome: partially_reproduced
+  notebook: reproduce_alasfour_2024.ipynb
+  output: claim:fig6-examples
+  notes: 'All six named combinations never share a sign in one reading; 4 or 5 do in 30 of 128 judged
+    readings, all under O14 (a) (main reading 5). Supramarginal alpha fails through participants 02 and
+    04 (+0.157, +0.036). Without participant 04''s day 3: all six in 0 of 128 judged readings, 4 or 5
+    in 30 (30 with it).'
+  deviations:
+  - 'The paper links no code; every open detail is run under the readings the claims file names (O4 artifact
+    rule and SD, O5 ROI assignment and density, O6 ROI feature, O7 buffer, O9 chance level), a grid of
+    64 judged pipelines on the main channel set by 4 chance levels. Two variants are run and shown but
+    do not decide an outcome: the electrodes good on every day, and an ROI assignment of this attempt''s
+    own (O5 c). The outcome follows the criterion, which accepts a match under one reading; the notes
+    give how many judged readings match and the result under the main reading.'
+  - 'Main reading, an assumption of this attempt: the main channel set, O4 (a) with the day''s SD (the
+    electrodes table''s standard_deviation column), O5 (a) with density (ii), O6 (a), O7 (a), and O9 alpha
+    0.05 with n all test samples of the participant (Figure 2 legend, one dashed finite chance line).
+    O5 (a) uses the projection matrices, which assign the ROIs in Methods 2.1. In round 1 the main reading
+    used O5 (c).'
+  - O5 reading (c), an ROI assignment of this attempt's own taken from Methods 2.1 ("The projection matrices
+    were thresholded only to include electrodes close to any of the eight defined ROIs, and the ROI label
+    was assigned by choosing the ROI closest to each electrode"; an electrode is kept when its largest
+    Gaussian value over all left AAL regions is one of the eight), is run as a variant only, since the
+    claims file names readings (a) and (b). Electrodes are mirrored to the left hemisphere, as the matrices'
+    left-side columns imply.
+  - 'Analysed electrodes are those flagged good on the participant''s day with the fewest good electrodes
+    (85, 80, 67, 100 and 82, from days 3, 6, 3, 7 and 4), an assumption: the paper gives one count per
+    participant, and this count matches Table 1 for 01, 02, 04 and 08 (Table 1 has 104 for 05). These
+    electrodes are used on every day. The electrodes good on every day (85, 79, 58, 99, 68), the round-1
+    choice, are a variant.'
+  - Only epochs labelled with exactly one of Talk, TV or Computer/phone are used; epochs with two labels
+    (for example Talk, TV) are left out, an assumption. 10-s bins with a missing value in an analysed
+    electrode are dropped (312, 182, 871, 11 and 73 bins).
+  - The Butterworth filters (order 4, zero phase, the claims file's standard choice O3) and the Hilbert
+    envelope are computed in the frequency domain on each block with 5 s of padding each side; the notebook
+    shows they agree with sosfiltfilt and scipy.signal.hilbert within 0.6%.
+  - 'The epochs of sub-01 ses-7 and sub-04 ses-3 are shifted by the session start minus 19:00 (8.52 h
+    and 8.35 h) to the ECoG clock; the clock of sub-04 ses-3 is not established (trained on the other
+    days, that day decodes at 0.478 against chance 0.551). Leaving it out (notebook section Participant
+    04 without day 3, every judged pipeline run again) does not change which of the Figure 2 and 5 claims
+    hold under the main reading. Over all judged readings every criterion met in some reading is still
+    met in some reading, except fig2-single-band-rois (4 of 256 readings with it, none without); fig7-best-band-varies,
+    met in none, is met in 3 of 32 without it. The day is kept: participant 04''s analysed electrodes
+    are those good on that day, and their count, 67, is Table 1''s.'
+  - Under the main artifact reading many blocks are dropped (participant 01 keeps 303 of 1180); the rule
+    as read may differ from the paper's.
+  assumed: true
+- claim: fig7-non-additive
+  outcome: reproduced
+  notebook: reproduce_alasfour_2024.ipynb
+  output: claim:fig7-non-additive
+  notes: 'Under additivity reading (b) at most 5 of 25 curves are additive in 27 of 32 judged readings
+    (main reading: 3). Under reading (a), all ROIs beating the top ROI, 20 of 25 are additive under the
+    main reading and no judged reading has 5 or fewer. Without participant 04''s day 3: at most 5 additive
+    under reading (b) in 27 of 32 judged readings (27 with it).'
+  deviations:
+  - 'The paper links no code; every open detail is run under the readings the claims file names (O4 artifact
+    rule and SD, O5 ROI assignment and density, O6 ROI feature, O7 buffer, O9 chance level), a grid of
+    64 judged pipelines on the main channel set by 4 chance levels. Two variants are run and shown but
+    do not decide an outcome: the electrodes good on every day, and an ROI assignment of this attempt''s
+    own (O5 c). The outcome follows the criterion, which accepts a match under one reading; the notes
+    give how many judged readings match and the result under the main reading.'
+  - 'Main reading, an assumption of this attempt: the main channel set, O4 (a) with the day''s SD (the
+    electrodes table''s standard_deviation column), O5 (a) with density (ii), O6 (a), O7 (a), and O9 alpha
+    0.05 with n all test samples of the participant (Figure 2 legend, one dashed finite chance line).
+    O5 (a) uses the projection matrices, which assign the ROIs in Methods 2.1. In round 1 the main reading
+    used O5 (c).'
+  - O5 reading (c), an ROI assignment of this attempt's own taken from Methods 2.1 ("The projection matrices
+    were thresholded only to include electrodes close to any of the eight defined ROIs, and the ROI label
+    was assigned by choosing the ROI closest to each electrode"; an electrode is kept when its largest
+    Gaussian value over all left AAL regions is one of the eight), is run as a variant only, since the
+    claims file names readings (a) and (b). Electrodes are mirrored to the left hemisphere, as the matrices'
+    left-side columns imply.
+  - 'Analysed electrodes are those flagged good on the participant''s day with the fewest good electrodes
+    (85, 80, 67, 100 and 82, from days 3, 6, 3, 7 and 4), an assumption: the paper gives one count per
+    participant, and this count matches Table 1 for 01, 02, 04 and 08 (Table 1 has 104 for 05). These
+    electrodes are used on every day. The electrodes good on every day (85, 79, 58, 99, 68), the round-1
+    choice, are a variant.'
+  - Only epochs labelled with exactly one of Talk, TV or Computer/phone are used; epochs with two labels
+    (for example Talk, TV) are left out, an assumption. 10-s bins with a missing value in an analysed
+    electrode are dropped (312, 182, 871, 11 and 73 bins).
+  - The Butterworth filters (order 4, zero phase, the claims file's standard choice O3) and the Hilbert
+    envelope are computed in the frequency domain on each block with 5 s of padding each side; the notebook
+    shows they agree with sosfiltfilt and scipy.signal.hilbert within 0.6%.
+  - 'The epochs of sub-01 ses-7 and sub-04 ses-3 are shifted by the session start minus 19:00 (8.52 h
+    and 8.35 h) to the ECoG clock; the clock of sub-04 ses-3 is not established (trained on the other
+    days, that day decodes at 0.478 against chance 0.551). Leaving it out (notebook section Participant
+    04 without day 3, every judged pipeline run again) does not change which of the Figure 2 and 5 claims
+    hold under the main reading. Over all judged readings every criterion met in some reading is still
+    met in some reading, except fig2-single-band-rois (4 of 256 readings with it, none without); fig7-best-band-varies,
+    met in none, is met in 3 of 32 without it. The day is kept: participant 04''s analysed electrodes
+    are those good on that day, and their count, 67, is Table 1''s.'
+  - Under the main artifact reading many blocks are dropped (participant 01 keeps 303 of 1180); the rule
+    as read may differ from the paper's.
+  - Run on the main artifact reading (O4 a-ii) for every ROI reading, O6, O7 and both channel sets (48
+    pipelines, 16 of them judged) under O15 (a) and (b). The validation fold of O15 (a) is the training
+    fold nearest the test fold.
+  assumed: true
+- claim: fig7-participant4-low-gamma
+  outcome: partially_reproduced
+  notebook: reproduce_alasfour_2024.ipynb
+  output: claim:fig7-participant4-low-gamma
+  notes: 'Figure participant 4''s low gamma curve never has the largest gain of the 25; it is among the
+    three largest in 1 of 64 judged readings. Under the main reading with O15 (a) it ranks 17 (O1 a) or
+    25 (O1 b); the largest gain is participant 02''s beta (0.180). Without participant 04''s day 3: largest
+    gain in 0 of 64 judged readings, among the three largest in 2 (1 with it).'
+  deviations:
+  - 'The paper links no code; every open detail is run under the readings the claims file names (O4 artifact
+    rule and SD, O5 ROI assignment and density, O6 ROI feature, O7 buffer, O9 chance level), a grid of
+    64 judged pipelines on the main channel set by 4 chance levels. Two variants are run and shown but
+    do not decide an outcome: the electrodes good on every day, and an ROI assignment of this attempt''s
+    own (O5 c). The outcome follows the criterion, which accepts a match under one reading; the notes
+    give how many judged readings match and the result under the main reading.'
+  - 'Main reading, an assumption of this attempt: the main channel set, O4 (a) with the day''s SD (the
+    electrodes table''s standard_deviation column), O5 (a) with density (ii), O6 (a), O7 (a), and O9 alpha
+    0.05 with n all test samples of the participant (Figure 2 legend, one dashed finite chance line).
+    O5 (a) uses the projection matrices, which assign the ROIs in Methods 2.1. In round 1 the main reading
+    used O5 (c).'
+  - O5 reading (c), an ROI assignment of this attempt's own taken from Methods 2.1 ("The projection matrices
+    were thresholded only to include electrodes close to any of the eight defined ROIs, and the ROI label
+    was assigned by choosing the ROI closest to each electrode"; an electrode is kept when its largest
+    Gaussian value over all left AAL regions is one of the eight), is run as a variant only, since the
+    claims file names readings (a) and (b). Electrodes are mirrored to the left hemisphere, as the matrices'
+    left-side columns imply.
+  - 'Analysed electrodes are those flagged good on the participant''s day with the fewest good electrodes
+    (85, 80, 67, 100 and 82, from days 3, 6, 3, 7 and 4), an assumption: the paper gives one count per
+    participant, and this count matches Table 1 for 01, 02, 04 and 08 (Table 1 has 104 for 05). These
+    electrodes are used on every day. The electrodes good on every day (85, 79, 58, 99, 68), the round-1
+    choice, are a variant.'
+  - Only epochs labelled with exactly one of Talk, TV or Computer/phone are used; epochs with two labels
+    (for example Talk, TV) are left out, an assumption. 10-s bins with a missing value in an analysed
+    electrode are dropped (312, 182, 871, 11 and 73 bins).
+  - The Butterworth filters (order 4, zero phase, the claims file's standard choice O3) and the Hilbert
+    envelope are computed in the frequency domain on each block with 5 s of padding each side; the notebook
+    shows they agree with sosfiltfilt and scipy.signal.hilbert within 0.6%.
+  - 'The epochs of sub-01 ses-7 and sub-04 ses-3 are shifted by the session start minus 19:00 (8.52 h
+    and 8.35 h) to the ECoG clock; the clock of sub-04 ses-3 is not established (trained on the other
+    days, that day decodes at 0.478 against chance 0.551). Leaving it out (notebook section Participant
+    04 without day 3, every judged pipeline run again) does not change which of the Figure 2 and 5 claims
+    hold under the main reading. Over all judged readings every criterion met in some reading is still
+    met in some reading, except fig2-single-band-rois (4 of 256 readings with it, none without); fig7-best-band-varies,
+    met in none, is met in 3 of 32 without it. The day is kept: participant 04''s analysed electrodes
+    are those good on that day, and their count, 67, is Table 1''s.'
+  - Under the main artifact reading many blocks are dropped (participant 01 keeps 303 of 1180); the rule
+    as read may differ from the paper's.
+  - As fig7-non-additive.
+  assumed: true
+- claim: fig7-above-70
+  outcome: partially_reproduced
+  notebook: reproduce_alasfour_2024.ipynb
+  output: claim:fig7-above-70
+  measured: 73.7
+  notes: 'No judged reading has all five participants above 70%; four do in 16 of 64. Under the main reading
+    two do (02 0.869, 05 0.737) with O15 (a) and four with O15 (b); figure participant 4 (05 under O1
+    a) reaches 0.728 in low and 0.737 in high gamma but is not the highest. Best accuracies over the judged
+    readings range 0.545 to 0.730 (01), 0.753 to 0.887 (02), 0.597 to 0.728 (04), 0.661 to 0.768 (05),
+    0.603 to 0.696 (08). Measured is participant 05''s high gamma under the main reading and O1 (a). Without
+    participant 04''s day 3: criterion in 0 of 64 judged readings, four or more participants above 70%
+    in 22 (16 with it).'
+  deviations:
+  - 'The paper links no code; every open detail is run under the readings the claims file names (O4 artifact
+    rule and SD, O5 ROI assignment and density, O6 ROI feature, O7 buffer, O9 chance level), a grid of
+    64 judged pipelines on the main channel set by 4 chance levels. Two variants are run and shown but
+    do not decide an outcome: the electrodes good on every day, and an ROI assignment of this attempt''s
+    own (O5 c). The outcome follows the criterion, which accepts a match under one reading; the notes
+    give how many judged readings match and the result under the main reading.'
+  - 'Main reading, an assumption of this attempt: the main channel set, O4 (a) with the day''s SD (the
+    electrodes table''s standard_deviation column), O5 (a) with density (ii), O6 (a), O7 (a), and O9 alpha
+    0.05 with n all test samples of the participant (Figure 2 legend, one dashed finite chance line).
+    O5 (a) uses the projection matrices, which assign the ROIs in Methods 2.1. In round 1 the main reading
+    used O5 (c).'
+  - O5 reading (c), an ROI assignment of this attempt's own taken from Methods 2.1 ("The projection matrices
+    were thresholded only to include electrodes close to any of the eight defined ROIs, and the ROI label
+    was assigned by choosing the ROI closest to each electrode"; an electrode is kept when its largest
+    Gaussian value over all left AAL regions is one of the eight), is run as a variant only, since the
+    claims file names readings (a) and (b). Electrodes are mirrored to the left hemisphere, as the matrices'
+    left-side columns imply.
+  - 'Analysed electrodes are those flagged good on the participant''s day with the fewest good electrodes
+    (85, 80, 67, 100 and 82, from days 3, 6, 3, 7 and 4), an assumption: the paper gives one count per
+    participant, and this count matches Table 1 for 01, 02, 04 and 08 (Table 1 has 104 for 05). These
+    electrodes are used on every day. The electrodes good on every day (85, 79, 58, 99, 68), the round-1
+    choice, are a variant.'
+  - Only epochs labelled with exactly one of Talk, TV or Computer/phone are used; epochs with two labels
+    (for example Talk, TV) are left out, an assumption. 10-s bins with a missing value in an analysed
+    electrode are dropped (312, 182, 871, 11 and 73 bins).
+  - The Butterworth filters (order 4, zero phase, the claims file's standard choice O3) and the Hilbert
+    envelope are computed in the frequency domain on each block with 5 s of padding each side; the notebook
+    shows they agree with sosfiltfilt and scipy.signal.hilbert within 0.6%.
+  - 'The epochs of sub-01 ses-7 and sub-04 ses-3 are shifted by the session start minus 19:00 (8.52 h
+    and 8.35 h) to the ECoG clock; the clock of sub-04 ses-3 is not established (trained on the other
+    days, that day decodes at 0.478 against chance 0.551). Leaving it out (notebook section Participant
+    04 without day 3, every judged pipeline run again) does not change which of the Figure 2 and 5 claims
+    hold under the main reading. Over all judged readings every criterion met in some reading is still
+    met in some reading, except fig2-single-band-rois (4 of 256 readings with it, none without); fig7-best-band-varies,
+    met in none, is met in 3 of 32 without it. The day is kept: participant 04''s analysed electrodes
+    are those good on that day, and their count, 67, is Table 1''s.'
+  - Under the main artifact reading many blocks are dropped (participant 01 keeps 303 of 1180); the rule
+    as read may differ from the paper's.
+  - As fig7-non-additive.
+  assumed: true
+- claim: discussion-above-80
+  outcome: partially_reproduced
+  notebook: reproduce_alasfour_2024.ipynb
+  output: claim:discussion-above-80
+  notes: 'At most one participant (02) exceeds 80% in any judged reading (24 of 32; maximum 0.887); three
+    or more never do. O15 (b) ranks ROIs on cross-validated accuracies that include the test folds, which
+    inflates the curves; one participant exceeds 80% in 11 judged readings under O15 (a) as well. Without
+    participant 04''s day 3: three or more above 80% in 0 of 32 judged readings, one or more in 24 (24
+    with it).'
+  deviations:
+  - 'The paper links no code; every open detail is run under the readings the claims file names (O4 artifact
+    rule and SD, O5 ROI assignment and density, O6 ROI feature, O7 buffer, O9 chance level), a grid of
+    64 judged pipelines on the main channel set by 4 chance levels. Two variants are run and shown but
+    do not decide an outcome: the electrodes good on every day, and an ROI assignment of this attempt''s
+    own (O5 c). The outcome follows the criterion, which accepts a match under one reading; the notes
+    give how many judged readings match and the result under the main reading.'
+  - 'Main reading, an assumption of this attempt: the main channel set, O4 (a) with the day''s SD (the
+    electrodes table''s standard_deviation column), O5 (a) with density (ii), O6 (a), O7 (a), and O9 alpha
+    0.05 with n all test samples of the participant (Figure 2 legend, one dashed finite chance line).
+    O5 (a) uses the projection matrices, which assign the ROIs in Methods 2.1. In round 1 the main reading
+    used O5 (c).'
+  - O5 reading (c), an ROI assignment of this attempt's own taken from Methods 2.1 ("The projection matrices
+    were thresholded only to include electrodes close to any of the eight defined ROIs, and the ROI label
+    was assigned by choosing the ROI closest to each electrode"; an electrode is kept when its largest
+    Gaussian value over all left AAL regions is one of the eight), is run as a variant only, since the
+    claims file names readings (a) and (b). Electrodes are mirrored to the left hemisphere, as the matrices'
+    left-side columns imply.
+  - 'Analysed electrodes are those flagged good on the participant''s day with the fewest good electrodes
+    (85, 80, 67, 100 and 82, from days 3, 6, 3, 7 and 4), an assumption: the paper gives one count per
+    participant, and this count matches Table 1 for 01, 02, 04 and 08 (Table 1 has 104 for 05). These
+    electrodes are used on every day. The electrodes good on every day (85, 79, 58, 99, 68), the round-1
+    choice, are a variant.'
+  - Only epochs labelled with exactly one of Talk, TV or Computer/phone are used; epochs with two labels
+    (for example Talk, TV) are left out, an assumption. 10-s bins with a missing value in an analysed
+    electrode are dropped (312, 182, 871, 11 and 73 bins).
+  - The Butterworth filters (order 4, zero phase, the claims file's standard choice O3) and the Hilbert
+    envelope are computed in the frequency domain on each block with 5 s of padding each side; the notebook
+    shows they agree with sosfiltfilt and scipy.signal.hilbert within 0.6%.
+  - 'The epochs of sub-01 ses-7 and sub-04 ses-3 are shifted by the session start minus 19:00 (8.52 h
+    and 8.35 h) to the ECoG clock; the clock of sub-04 ses-3 is not established (trained on the other
+    days, that day decodes at 0.478 against chance 0.551). Leaving it out (notebook section Participant
+    04 without day 3, every judged pipeline run again) does not change which of the Figure 2 and 5 claims
+    hold under the main reading. Over all judged readings every criterion met in some reading is still
+    met in some reading, except fig2-single-band-rois (4 of 256 readings with it, none without); fig7-best-band-varies,
+    met in none, is met in 3 of 32 without it. The day is kept: participant 04''s analysed electrodes
+    are those good on that day, and their count, 67, is Table 1''s.'
+  - Under the main artifact reading many blocks are dropped (participant 01 keeps 303 of 1180); the rule
+    as read may differ from the paper's.
+  - As fig7-non-additive.
+  assumed: true
+- claim: fig7-exceeds-group
+  outcome: reproduced
+  notebook: reproduce_alasfour_2024.ipynb
+  output: claim:fig7-exceeds-group
+  notes: 'Under reading (b) more than half of the curves exceed the participant-wide accuracy of their
+    band in their top ROI in all 32 judged readings (main: 15 and 23 of 25); under reading (a) at least
+    four of five participants'' best curve accuracies exceed the highest participant-wide accuracy in
+    24 of 32 (main: 2 and 4 of 5, against 0.697). Without participant 04''s day 3: reading (b) in 32 of
+    32 judged readings, reading (a) in 25 (24 with it).'
+  deviations:
+  - 'The paper links no code; every open detail is run under the readings the claims file names (O4 artifact
+    rule and SD, O5 ROI assignment and density, O6 ROI feature, O7 buffer, O9 chance level), a grid of
+    64 judged pipelines on the main channel set by 4 chance levels. Two variants are run and shown but
+    do not decide an outcome: the electrodes good on every day, and an ROI assignment of this attempt''s
+    own (O5 c). The outcome follows the criterion, which accepts a match under one reading; the notes
+    give how many judged readings match and the result under the main reading.'
+  - 'Main reading, an assumption of this attempt: the main channel set, O4 (a) with the day''s SD (the
+    electrodes table''s standard_deviation column), O5 (a) with density (ii), O6 (a), O7 (a), and O9 alpha
+    0.05 with n all test samples of the participant (Figure 2 legend, one dashed finite chance line).
+    O5 (a) uses the projection matrices, which assign the ROIs in Methods 2.1. In round 1 the main reading
+    used O5 (c).'
+  - O5 reading (c), an ROI assignment of this attempt's own taken from Methods 2.1 ("The projection matrices
+    were thresholded only to include electrodes close to any of the eight defined ROIs, and the ROI label
+    was assigned by choosing the ROI closest to each electrode"; an electrode is kept when its largest
+    Gaussian value over all left AAL regions is one of the eight), is run as a variant only, since the
+    claims file names readings (a) and (b). Electrodes are mirrored to the left hemisphere, as the matrices'
+    left-side columns imply.
+  - 'Analysed electrodes are those flagged good on the participant''s day with the fewest good electrodes
+    (85, 80, 67, 100 and 82, from days 3, 6, 3, 7 and 4), an assumption: the paper gives one count per
+    participant, and this count matches Table 1 for 01, 02, 04 and 08 (Table 1 has 104 for 05). These
+    electrodes are used on every day. The electrodes good on every day (85, 79, 58, 99, 68), the round-1
+    choice, are a variant.'
+  - Only epochs labelled with exactly one of Talk, TV or Computer/phone are used; epochs with two labels
+    (for example Talk, TV) are left out, an assumption. 10-s bins with a missing value in an analysed
+    electrode are dropped (312, 182, 871, 11 and 73 bins).
+  - The Butterworth filters (order 4, zero phase, the claims file's standard choice O3) and the Hilbert
+    envelope are computed in the frequency domain on each block with 5 s of padding each side; the notebook
+    shows they agree with sosfiltfilt and scipy.signal.hilbert within 0.6%.
+  - 'The epochs of sub-01 ses-7 and sub-04 ses-3 are shifted by the session start minus 19:00 (8.52 h
+    and 8.35 h) to the ECoG clock; the clock of sub-04 ses-3 is not established (trained on the other
+    days, that day decodes at 0.478 against chance 0.551). Leaving it out (notebook section Participant
+    04 without day 3, every judged pipeline run again) does not change which of the Figure 2 and 5 claims
+    hold under the main reading. Over all judged readings every criterion met in some reading is still
+    met in some reading, except fig2-single-band-rois (4 of 256 readings with it, none without); fig7-best-band-varies,
+    met in none, is met in 3 of 32 without it. The day is kept: participant 04''s analysed electrodes
+    are those good on that day, and their count, 67, is Table 1''s.'
+  - Under the main artifact reading many blocks are dropped (participant 01 keeps 303 of 1180); the rule
+    as read may differ from the paper's.
+  - As fig7-non-additive.
+  assumed: true
+- claim: fig7-best-band-varies
+  outcome: partially_reproduced
+  notebook: reproduce_alasfour_2024.ipynb
+  output: claim:fig7-best-band-varies
+  notes: 'The best band varies (two to four distinct best bands across participants in the judged readings),
+    but participant 08''s best band is never theta when 04''s is alpha; one of the two holds in 12 of
+    32 judged readings. Under the main reading 04''s best band is high gamma (O15 a) or low gamma (O15
+    b) and 08''s high gamma. Without participant 04''s day 3: both parts in 3 of 32 judged readings (none
+    with it), one of the two in 26 (12 with it).'
+  deviations:
+  - 'The paper links no code; every open detail is run under the readings the claims file names (O4 artifact
+    rule and SD, O5 ROI assignment and density, O6 ROI feature, O7 buffer, O9 chance level), a grid of
+    64 judged pipelines on the main channel set by 4 chance levels. Two variants are run and shown but
+    do not decide an outcome: the electrodes good on every day, and an ROI assignment of this attempt''s
+    own (O5 c). The outcome follows the criterion, which accepts a match under one reading; the notes
+    give how many judged readings match and the result under the main reading.'
+  - 'Main reading, an assumption of this attempt: the main channel set, O4 (a) with the day''s SD (the
+    electrodes table''s standard_deviation column), O5 (a) with density (ii), O6 (a), O7 (a), and O9 alpha
+    0.05 with n all test samples of the participant (Figure 2 legend, one dashed finite chance line).
+    O5 (a) uses the projection matrices, which assign the ROIs in Methods 2.1. In round 1 the main reading
+    used O5 (c).'
+  - O5 reading (c), an ROI assignment of this attempt's own taken from Methods 2.1 ("The projection matrices
+    were thresholded only to include electrodes close to any of the eight defined ROIs, and the ROI label
+    was assigned by choosing the ROI closest to each electrode"; an electrode is kept when its largest
+    Gaussian value over all left AAL regions is one of the eight), is run as a variant only, since the
+    claims file names readings (a) and (b). Electrodes are mirrored to the left hemisphere, as the matrices'
+    left-side columns imply.
+  - 'Analysed electrodes are those flagged good on the participant''s day with the fewest good electrodes
+    (85, 80, 67, 100 and 82, from days 3, 6, 3, 7 and 4), an assumption: the paper gives one count per
+    participant, and this count matches Table 1 for 01, 02, 04 and 08 (Table 1 has 104 for 05). These
+    electrodes are used on every day. The electrodes good on every day (85, 79, 58, 99, 68), the round-1
+    choice, are a variant.'
+  - Only epochs labelled with exactly one of Talk, TV or Computer/phone are used; epochs with two labels
+    (for example Talk, TV) are left out, an assumption. 10-s bins with a missing value in an analysed
+    electrode are dropped (312, 182, 871, 11 and 73 bins).
+  - The Butterworth filters (order 4, zero phase, the claims file's standard choice O3) and the Hilbert
+    envelope are computed in the frequency domain on each block with 5 s of padding each side; the notebook
+    shows they agree with sosfiltfilt and scipy.signal.hilbert within 0.6%.
+  - 'The epochs of sub-01 ses-7 and sub-04 ses-3 are shifted by the session start minus 19:00 (8.52 h
+    and 8.35 h) to the ECoG clock; the clock of sub-04 ses-3 is not established (trained on the other
+    days, that day decodes at 0.478 against chance 0.551). Leaving it out (notebook section Participant
+    04 without day 3, every judged pipeline run again) does not change which of the Figure 2 and 5 claims
+    hold under the main reading. Over all judged readings every criterion met in some reading is still
+    met in some reading, except fig2-single-band-rois (4 of 256 readings with it, none without); fig7-best-band-varies,
+    met in none, is met in 3 of 32 without it. The day is kept: participant 04''s analysed electrodes
+    are those good on that day, and their count, 67, is Table 1''s.'
+  - Under the main artifact reading many blocks are dropped (participant 01 keeps 303 of 1180); the rule
+    as read may differ from the paper's.
+  - As fig7-non-additive.
+  assumed: true
+findings:
+- kind: metadata_error
+  statement: In sub-01_ses-7 and sub-04_ses-3 the epochs table is timed from 19:00 while the ElectricalSeries
+    starts at the session start, 03:31:22 and 03:20:48 (starting_time 0), so the epochs end at 24.0 h
+    against 15.48 h and 15.65 h of ECoG; 223 and 77 of their Talk, TV and Computer/phone epochs lie past
+    the end of the ECoG unless the 8.52 h and 8.35 h offset is applied. In the other 19 files of these
+    participants both clocks start at 19:00.
+- kind: other
+  statement: With that offset applied, sub-01 ses-7 decodes talking against watching TV like the participant's
+    other days (0.705 against 0.665 to 0.683, trained on the other days), but sub-04 ses-3 decodes below
+    chance (0.478 against chance 0.551, and 0.771 to 0.857 on days 4 to 6), so the alignment of its annotations
+    with its ECoG is not established. Every other day with at least 5 bins of each class decodes above
+    chance (0.620 to 0.908) except participant 04's day 7, which has 22 balanced bins and decodes at 0.500
+    against a chance level of 0.682.
+- kind: metadata_insufficient
+  statement: The files and the archive's metadata give no sex or age for the participants (the subject
+    entries hold species and subject_id only), so Table 1's sex and age and the paper's 2 male and 3 female
+    cannot be checked.
+- kind: other
+  statement: The electrodes table's good flag changes from day to day (participant 04 has 67 to 82 good
+    electrodes on its five days; 58 are good on all days). The paper's per-participant counts (Table 1)
+    match the count of the day with the fewest good electrodes for four of five participants (participant
+    05 has 100 against 104), and no rule for combining the days matches all five.
+- kind: other
+  statement: Of the 3465 epochs with a single Talk, TV or Computer/phone label in these participants'
+    files, 110 are not about 2 min long (0.1 to 482.4 s; 38 are shorter than 10 s), where the dataset's
+    documentation and the paper describe 2-min blocks.
+- kind: other
+  statement: The ECoG holds missing values (NaN) inside some labelled blocks; 1449 10-s bins of the analysed
+    electrodes were dropped for it (871 for participant 04).
+- kind: other
+  statement: The ROI projection matrices on Figshare (10.6084/m9.figshare.12114408.v1) agree only roughly
+    with the dataset's electrode positions; their ROI and the nearest ROI by the dataset's position agree
+    for 51 to 64% of electrodes, and participant 01's matrix has 98 rows for the dataset's 94 electrodes.
+- kind: methods_unavailable
+  statement: Questions for the paper's authors, each a detail that changes outcomes here. (1) Which finite
+    chance level was used (alpha, and n per fold or per participant)? Under the main pipeline 22 of the
+    40 features are significant with n all test samples of the participant and alpha 0.05, and 5 with
+    n per fold. (2) How was the artifact rule applied (total or contiguous 2 s, and the SD over which
+    span)? As read, rule (a) drops up to 74% of a participant's blocks. (3) Which electrodes count as
+    close to the eight ROIs, and is an ROI's density the matrix's density row or a count of electrodes?
+    (4) Is the feature of an ROI its electrodes or their mean? (5) Which folds form the one-fold buffer?
+    (6) Which electrodes are a participant's good electrodes when the flag changes across days? This attempt
+    uses those good on the day with the fewest good electrodes, whose count matches Table 1 for four of
+    five participants. (7) Were epochs with two labels (for example Talk, TV) used? (8) How was the validation
+    set of Figure 7 formed, and what were the ANOVA's observations and sums of squares? (9) Which numbering
+    do the figures use for participants (the Results name a Participant 3 not in Table 1)?
+verifications:
+- date: '2026-12-08'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: 'The first executed notebook with the conclusion cells and the summary removed, the helper
+    module ajile.py and the claims file, with the paper''s full text (PMC11169785). The verifier queried
+    the archive''s asset metadata and tested the helpers on synthetic inputs (bh_fdr against statsmodels,
+    finite_chance, lda2 against scikit-learn, folds_and_buffers, _runs, artifact_drop, a sine through
+    the envelope, roi_assignment). It had no attempt record and took the claims from the claims file.
+    Its remaining points: day 3 of participant 04 decodes below chance (the notebook now gives per-day
+    accuracy for every participant and the main pipeline without that day, which changes none of the Figure
+    2 and 5 claims under the main reading (corrected in round 2; the round-1 check covered only those
+    12 claims); no shifted offset was tried, since the offset that ends the ECoG at 24 h is the one that
+    aligns sub-01 ses-7 and any other would need the file streamed again); signal-level features were
+    not re-derived (not changed); the effect of the channel set is now shown for every claim.'
+  results:
+  - claim: roi-projection-link
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Row counts match for 4 of 5 participants (01: 98 rows, 94 electrodes). ROI agreement is 0.51
+      to 0.64, which meets "at least half" but not 90% (cell 14). The log-weight vs distance correlation
+      is 0.955. Participant 01''s 4 extra rows are all zero (I checked), which supports matching rows
+      by index.'
+    response: 'No change of outcome; the notes add that participant 01''s extra rows are all zero. Problem
+      4: roi_assignment reading (a) now requires a nonzero weight to one of the eight ROIs, as O5 (a)
+      says, and gives no ROI otherwise (tested on a synthetic input); no electrode changes here.'
+  - claim: cohort-selection
+    agrees: true
+    outcome: reproduced
+    reason: 'Under O2 (a), single-label epochs, exactly 01, 02, 04, 05, 08 qualify (cell 16). Sex can''t
+      be checked: the archive has no sex or age for any subject (I queried the asset metadata).'
+    response: No change.
+  - claim: table1-participants
+    agrees: true
+    outcome: not_reproduced
+    reason: 'No reading matches all five electrode counts (best: minimum over days, 4 of 5; 05 has 100
+      against 104). At most 4 of 15 minute values are within 10% (cell 18). The partial rule needs the
+      electrode counts to match, so the outcome is not partial.'
+    response: No change of outcome. Added the minutes per day and class, the best subset of days per participant
+      (no subset brings more than 2 of 3 minute values within 10%) and the minutes of each blocklist label,
+      as asked under What I could not check. The minimum-over-days count is now the analysed channel set.
+  - claim: fig2-highest-accuracy
+    agrees: true
+    outcome: reproduced
+    reason: Under O5 (a) and (b), inferior temporal high gamma is the top feature at 0.695 to 0.73, within
+      62.1 to 75.9% (30 of 96 pipelines). Under the main reading (O5 c), middle temporal high gamma is
+      top (0.628) (cell 20).
+    response: 'Problem 1 (analysed channels): the main channel set is now the electrodes good on the participant''s
+      day with the fewest good electrodes (85, 80, 67, 100, 82; Table 1''s count for four of five participants),
+      and the electrodes good on every day are a variant shown in every section. Problem 2 (ROI reading):
+      the main reading now uses the claims file''s O5 (a)(ii); outcomes are judged only on the claims
+      file''s readings (O5 a and b) on the main channel set, and O5 (c) is a variant whose count is printed
+      separately; each section prints the O5 breakdown of the judged readings that meet the criterion.
+      Problem 3: a new section, Claims holding together, shows that no judged reading reproduces the Figure
+      2 claims (at most 3 of 5) or the Figure 5 claims (at most 4 of 7) together; the notes say so. The
+      outcome follows the criterion''s "under one reading", which the claims file sets. Now 32 of 64 judged
+      pipelines, and the main reading meets it (0.697). Outcome unchanged.'
+  - claim: fig2-rois-three-bands
+    agrees: true
+    outcome: reproduced
+    reason: Met in 14 of 384 readings, all with artifact rule a-i, including 8 with O5 (a) and 2 with
+      (b). Not met under the main reading (cell 24). Fragile.
+    response: 'Problem 1 (analysed channels): the main channel set is now the electrodes good on the participant''s
+      day with the fewest good electrodes (85, 80, 67, 100, 82; Table 1''s count for four of five participants),
+      and the electrodes good on every day are a variant shown in every section. Problem 2 (ROI reading):
+      the main reading now uses the claims file''s O5 (a)(ii); outcomes are judged only on the claims
+      file''s readings (O5 a and b) on the main channel set, and O5 (c) is a variant whose count is printed
+      separately; each section prints the O5 breakdown of the judged readings that meet the criterion.
+      Problem 3: a new section, Claims holding together, shows that no judged reading reproduces the Figure
+      2 claims (at most 3 of 5) or the Figure 5 claims (at most 4 of 7) together; the notes say so. The
+      outcome follows the criterion''s "under one reading", which the claims file sets. Now 16 of 256
+      judged readings; still not under the main reading. Outcome unchanged.'
+  - claim: fig2-inferior-temporal-all-bands
+    agrees: true
+    outcome: reproduced
+    reason: All 5 bands are significant in 134 of 384 readings, mostly with O5 (a) and (b). The main reading
+      has 2 (cell 26).
+    response: 'Problem 1 (analysed channels): the main channel set is now the electrodes good on the participant''s
+      day with the fewest good electrodes (85, 80, 67, 100, 82; Table 1''s count for four of five participants),
+      and the electrodes good on every day are a variant shown in every section. Problem 2 (ROI reading):
+      the main reading now uses the claims file''s O5 (a)(ii); outcomes are judged only on the claims
+      file''s readings (O5 a and b) on the main channel set, and O5 (c) is a variant whose count is printed
+      separately; each section prints the O5 breakdown of the judged readings that meet the criterion.
+      Now 116 of 256 judged readings, the main reading included. Outcome unchanged.'
+  - claim: fig2-beta-temporal-only
+    agrees: true
+    outcome: reproduced
+    reason: Met in 29 of 384 readings, 9 of them with O5 (a). The main reading also has beta significant
+      in supramarginal (cell 28).
+    response: 'Problem 1 (analysed channels): the main channel set is now the electrodes good on the participant''s
+      day with the fewest good electrodes (85, 80, 67, 100, 82; Table 1''s count for four of five participants),
+      and the electrodes good on every day are a variant shown in every section. Problem 2 (ROI reading):
+      the main reading now uses the claims file''s O5 (a)(ii); outcomes are judged only on the claims
+      file''s readings (O5 a and b) on the main channel set, and O5 (c) is a variant whose count is printed
+      separately; each section prints the O5 breakdown of the judged readings that meet the criterion.
+      Problem 3: a new section, Claims holding together, shows that no judged reading reproduces the Figure
+      2 claims (at most 3 of 5) or the Figure 5 claims (at most 4 of 7) together; the notes say so. The
+      outcome follows the criterion''s "under one reading", which the claims file sets. Now 17 of 256
+      judged readings, all O5 (a). Outcome unchanged.'
+  - claim: fig2-single-band-rois
+    agrees: true
+    outcome: reproduced
+    reason: Met in 4 of 384 readings, only O5 a-i with artifact rule b. No overlap with the a-i-only readings
+      of fig2-rois-three-bands (cells 24, 30).
+    response: 'Problem 1 (analysed channels): the main channel set is now the electrodes good on the participant''s
+      day with the fewest good electrodes (85, 80, 67, 100, 82; Table 1''s count for four of five participants),
+      and the electrodes good on every day are a variant shown in every section. Problem 2 (ROI reading):
+      the main reading now uses the claims file''s O5 (a)(ii); outcomes are judged only on the claims
+      file''s readings (O5 a and b) on the main channel set, and O5 (c) is a variant whose count is printed
+      separately; each section prints the O5 breakdown of the judged readings that meet the criterion.
+      Problem 3: a new section, Claims holding together, shows that no judged reading reproduces the Figure
+      2 claims (at most 3 of 5) or the Figure 5 claims (at most 4 of 7) together; the notes say so. The
+      outcome follows the criterion''s "under one reading", which the claims file sets. Still 4 judged
+      readings (O5 a-i, artifact rule b). Outcome unchanged.'
+  - claim: anova-roi-band-effects
+    agrees: true
+    outcome: reproduced
+    reason: 'Main reading, type II on fold accuracies: ROI p = 1.7e-8, band p = 1e-5 (cell 32).'
+    response: 'Problem 1 (analysed channels): the main channel set is now the electrodes good on the participant''s
+      day with the fewest good electrodes (85, 80, 67, 100, 82; Table 1''s count for four of five participants),
+      and the electrodes good on every day are a variant shown in every section. Problem 2 (ROI reading):
+      the main reading now uses the claims file''s O5 (a)(ii); outcomes are judged only on the claims
+      file''s readings (O5 a and b) on the main channel set, and O5 (c) is a variant whose count is printed
+      separately; each section prints the O5 breakdown of the judged readings that meet the criterion.
+      Problem 5: type III is now computed with sum-to-zero coding. Main reading ROI p = 2e-27, band p
+      = 1.4e-14. Outcome unchanged; marked as resting on the main reading.'
+  - claim: anova-no-interaction
+    agrees: true
+    outcome: reproduced
+    reason: Interaction F = 0.78, p = 0.79, as the criterion specifies (type II, fold accuracies). p >=
+      0.05 in 77 of 96 fold-level readings and 96 of 96 participant-level readings (cell 34).
+    response: 'Problem 1 (analysed channels): the main channel set is now the electrodes good on the participant''s
+      day with the fewest good electrodes (85, 80, 67, 100, 82; Table 1''s count for four of five participants),
+      and the electrodes good on every day are a variant shown in every section. Problem 2 (ROI reading):
+      the main reading now uses the claims file''s O5 (a)(ii); outcomes are judged only on the claims
+      file''s readings (O5 a and b) on the main channel set, and O5 (c) is a variant whose count is printed
+      separately; each section prints the O5 breakdown of the judged readings that meet the criterion.
+      Main reading F = 0.770, p = 0.80; 56 of 64 judged fold-level readings. Outcome unchanged.'
+  - claim: posthoc-band-averages
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced (provisional). Met in 12 of 768 readings. The main reading fails because theta,
+      not beta, is lowest (cell 36). The output doesn't say whether any of the 12 uses O5 (a) or (b),
+      not only the author's (c).
+    response: 'Problem 1 (analysed channels): the main channel set is now the electrodes good on the participant''s
+      day with the fewest good electrodes (85, 80, 67, 100, 82; Table 1''s count for four of five participants),
+      and the electrodes good on every day are a variant shown in every section. Problem 2 (ROI reading):
+      the main reading now uses the claims file''s O5 (a)(ii); outcomes are judged only on the claims
+      file''s readings (O5 a and b) on the main channel set, and O5 (c) is a variant whose count is printed
+      separately; each section prints the O5 breakdown of the judged readings that meet the criterion.
+      The cell now prints the O5, artifact, O6, O7, chance and O11 breakdown: 29 of 512 judged readings
+      (O5 a-i 14, a-ii 11, b-i 4), none with O5 (c). The main reading still fails (alpha, not beta, is
+      lowest). Outcome unchanged.'
+  - claim: posthoc-roi-averages
+    agrees: true
+    outcome: reproduced
+    reason: 'Reproduced (provisional). Met in 64 of 384 readings. The main reading fails: inferior temporal
+      differs from only 3 of the 7 other ROIs (cell 38). Same gap: no O5 breakdown.'
+    response: 'Problem 1 (analysed channels): the main channel set is now the electrodes good on the participant''s
+      day with the fewest good electrodes (85, 80, 67, 100, 82; Table 1''s count for four of five participants),
+      and the electrodes good on every day are a variant shown in every section. Problem 2 (ROI reading):
+      the main reading now uses the claims file''s O5 (a)(ii); outcomes are judged only on the claims
+      file''s readings (O5 a and b) on the main channel set, and O5 (c) is a variant whose count is printed
+      separately; each section prints the O5 breakdown of the judged readings that meet the criterion.
+      The cell now prints the O5 breakdown: 44 of 256 judged readings (O5 a-i 20, a-ii 16, b-ii 4, b-i
+      4), none with O5 (c). Under the main reading the inferior temporal lobe now differs from all 7,
+      but middle frontal is not lowest. Outcome unchanged.'
+  - claim: fig3-three-class
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'All participants are above chance in 10 of 12 readings. Participant 2 is never above 70%
+      in all bands: its lowest band is at most 0.569 (cell 40).'
+    response: 'Problem 1 (analysed channels): the main channel set is now the electrodes good on the participant''s
+      day with the fewest good electrodes (85, 80, 67, 100, 82; Table 1''s count for four of five participants),
+      and the electrodes good on every day are a variant shown in every section. Problem 2 (ROI reading):
+      the main reading now uses the claims file''s O5 (a)(ii); outcomes are judged only on the claims
+      file''s readings (O5 a and b) on the main channel set, and O5 (c) is a variant whose count is printed
+      separately; each section prints the O5 breakdown of the judged readings that meet the criterion.
+      Now run on 24 readings, 8 judged; above chance everywhere in all 8, participant 02''s lowest band
+      0.519 to 0.567. Outcome unchanged.'
+  - claim: fig4-not-single-participant
+    agrees: true
+    outcome: reproduced
+    reason: Under O13 (b), all five participants have 2 or more significant features in 192 readings.
+      Under O13 (a) almost none are significant (cell 42).
+    response: 'Problem 1 (analysed channels): the main channel set is now the electrodes good on the participant''s
+      day with the fewest good electrodes (85, 80, 67, 100, 82; Table 1''s count for four of five participants),
+      and the electrodes good on every day are a variant shown in every section. Problem 2 (ROI reading):
+      the main reading now uses the claims file''s O5 (a)(ii); outcomes are judged only on the claims
+      file''s readings (O5 a and b) on the main channel set, and O5 (c) is a variant whose count is printed
+      separately; each section prints the O5 breakdown of the judged readings that meet the criterion.
+      Problem 7: O13 (a) is now also run against the participant''s chance level (n all test samples);
+      no judged reading has all five that way either, so the outcome rests on O13 (b), as the notes say.
+      Outcome unchanged.'
+  - claim: fig4-missing-rois
+    agrees: true
+    outcome: partially_reproduced
+    reason: 02 and 04 lack an ROI under every reading, but 08 (and usually 01) lacks inferior parietal
+      too (cell 44).
+    response: 'Problem 1 (analysed channels): the main channel set is now the electrodes good on the participant''s
+      day with the fewest good electrodes (85, 80, 67, 100, 82; Table 1''s count for four of five participants),
+      and the electrodes good on every day are a variant shown in every section. On the main channel set,
+      under O5 a-i, exactly 02 and 04 lack an ROI and 01, 05 and 08 have all eight, so the outcome changes
+      to reproduced, resting on that reading. On the electrodes good on every day (round 1) 08 lacks the
+      inferior parietal lobe under every reading, as the verifier found.'
+  - claim: fig4-participant2-high
+    agrees: true
+    outcome: partially_reproduced
+    reason: Met in 0 of 96 readings; the partial condition holds in 44. Inferior temporal low and high
+      gamma reach at most 0.800, never above 0.8 (cell 46).
+    response: 'Problem 1 (analysed channels): the main channel set is now the electrodes good on the participant''s
+      day with the fewest good electrodes (85, 80, 67, 100, 82; Table 1''s count for four of five participants),
+      and the electrodes good on every day are a variant shown in every section. Problem 2 (ROI reading):
+      the main reading now uses the claims file''s O5 (a)(ii); outcomes are judged only on the claims
+      file''s readings (O5 a and b) on the main channel set, and O5 (c) is a variant whose count is printed
+      separately; each section prints the O5 breakdown of the judged readings that meet the criterion.
+      Partial condition in 44 of 64 judged pipelines; both inferior temporal gamma values above 0.8 in
+      none. Outcome unchanged.'
+  - claim: fig5-gamma-higher-talking
+    agrees: true
+    outcome: reproduced
+    reason: Met in 68 of 384 readings, 41 of them with O5 (a) or (b) (cell 50).
+    response: 'Problem 1 (analysed channels): the main channel set is now the electrodes good on the participant''s
+      day with the fewest good electrodes (85, 80, 67, 100, 82; Table 1''s count for four of five participants),
+      and the electrodes good on every day are a variant shown in every section. Problem 2 (ROI reading):
+      the main reading now uses the claims file''s O5 (a)(ii); outcomes are judged only on the claims
+      file''s readings (O5 a and b) on the main channel set, and O5 (c) is a variant whose count is printed
+      separately; each section prints the O5 breakdown of the judged readings that meet the criterion.
+      Problem 3: a new section, Claims holding together, shows that no judged reading reproduces the Figure
+      2 claims (at most 3 of 5) or the Figure 5 claims (at most 4 of 7) together; the notes say so. The
+      outcome follows the criterion''s "under one reading", which the claims file sets. Now 41 of 256
+      judged readings, the main reading included. Outcome unchanged.'
+  - claim: fig5-theta-alpha-lower-talking
+    agrees: true
+    outcome: reproduced
+    reason: Met in 30 of 384 readings, all a-i, 22 with O5 (a) or (b) (cell 52).
+    response: 'Problem 1 (analysed channels): the main channel set is now the electrodes good on the participant''s
+      day with the fewest good electrodes (85, 80, 67, 100, 82; Table 1''s count for four of five participants),
+      and the electrodes good on every day are a variant shown in every section. Problem 2 (ROI reading):
+      the main reading now uses the claims file''s O5 (a)(ii); outcomes are judged only on the claims
+      file''s readings (O5 a and b) on the main channel set, and O5 (c) is a variant whose count is printed
+      separately; each section prints the O5 breakdown of the judged readings that meet the criterion.
+      Problem 3: a new section, Claims holding together, shows that no judged reading reproduces the Figure
+      2 claims (at most 3 of 5) or the Figure 5 claims (at most 4 of 7) together; the notes say so. The
+      outcome follows the criterion''s "under one reading", which the claims file sets. Now 22 of 256
+      judged readings, all O4 a-i. Outcome unchanged.'
+  - claim: fig5-pre-postcentral
+    agrees: true
+    outcome: reproduced
+    reason: Met in 2 of 384 readings (a-i, O5 a-i, O6 a, O7 a). Fragile (cell 54).
+    response: 'Problem 1 (analysed channels): the main channel set is now the electrodes good on the participant''s
+      day with the fewest good electrodes (85, 80, 67, 100, 82; Table 1''s count for four of five participants),
+      and the electrodes good on every day are a variant shown in every section. Problem 2 (ROI reading):
+      the main reading now uses the claims file''s O5 (a)(ii); outcomes are judged only on the claims
+      file''s readings (O5 a and b) on the main channel set, and O5 (c) is a variant whose count is printed
+      separately; each section prints the O5 breakdown of the judged readings that meet the criterion.
+      Problem 3: a new section, Claims holding together, shows that no judged reading reproduces the Figure
+      2 claims (at most 3 of 5) or the Figure 5 claims (at most 4 of 7) together; the notes say so. The
+      outcome follows the criterion''s "under one reading", which the claims file sets. Still 2 judged
+      readings (O4 a-i, O5 a-i, O7 a). Outcome unchanged.'
+  - claim: fig5-parietal-temporal-no-gamma
+    agrees: true
+    outcome: partially_reproduced
+    reason: Full criterion met in 0 readings. The gamma part plus theta/alpha in 2 of 3 ROIs holds in
+      22 readings (cell 56); no O5 breakdown.
+    response: 'Problem 1 (analysed channels): the main channel set is now the electrodes good on the participant''s
+      day with the fewest good electrodes (85, 80, 67, 100, 82; Table 1''s count for four of five participants),
+      and the electrodes good on every day are a variant shown in every section. Problem 2 (ROI reading):
+      the main reading now uses the claims file''s O5 (a)(ii); outcomes are judged only on the claims
+      file''s readings (O5 a and b) on the main channel set, and O5 (c) is a variant whose count is printed
+      separately; each section prints the O5 breakdown of the judged readings that meet the criterion.
+      The partial count now prints its O5 breakdown (15 judged readings, all O5 a or b). On the main channel
+      set the full criterion holds in 2 of 256 judged readings (O4 a-i, O5 a-i, O7 b), so the outcome
+      changes to reproduced, resting on those readings; on the electrodes good on every day it holds in
+      none, as the verifier found.'
+  - claim: fig5-middle-temporal-tv
+    agrees: true
+    outcome: partially_reproduced
+    reason: Never 4 bands; 3 bands in 19 readings (cell 58); no O5 breakdown.
+    response: 'Problem 1 (analysed channels): the main channel set is now the electrodes good on the participant''s
+      day with the fewest good electrodes (85, 80, 67, 100, 82; Table 1''s count for four of five participants),
+      and the electrodes good on every day are a variant shown in every section. Problem 2 (ROI reading):
+      the main reading now uses the claims file''s O5 (a)(ii); outcomes are judged only on the claims
+      file''s readings (O5 a and b) on the main channel set, and O5 (c) is a variant whose count is printed
+      separately; each section prints the O5 breakdown of the judged readings that meet the criterion.
+      The three-band count now prints its O5 breakdown: 12 of 256 judged readings, all O5 (a). Outcome
+      unchanged.'
+  - claim: inferior-temporal-high-gamma-inconsistent
+    agrees: true
+    outcome: reproduced
+    reason: 'Main reading: accuracy significant (p = 2.4e-5); mean difference 0.032, 95% CI -0.059 to
+      0.122, p = 0.48. The mean difference is significant in 0 of 384 readings (cell 60).'
+    response: 'Problem 1 (analysed channels): the main channel set is now the electrodes good on the participant''s
+      day with the fewest good electrodes (85, 80, 67, 100, 82; Table 1''s count for four of five participants),
+      and the electrodes good on every day are a variant shown in every section. Problem 2 (ROI reading):
+      the main reading now uses the claims file''s O5 (a)(ii); outcomes are judged only on the claims
+      file''s readings (O5 a and b) on the main channel set, and O5 (c) is a variant whose count is printed
+      separately; each section prints the O5 breakdown of the judged readings that meet the criterion.
+      Main reading: accuracy 0.697 (p = 1.2e-10), mean difference -0.039 (95% CI -0.139 to 0.061, p =
+      0.43); significant in none of 768 readings. Outcome unchanged.'
+  - claim: all-rois-but-inferior-parietal
+    agrees: true
+    outcome: reproduced
+    reason: Met in 2 of 384 readings (a-i, O5 a-i, O7 b). Fragile (cell 62).
+    response: 'Problem 1 (analysed channels): the main channel set is now the electrodes good on the participant''s
+      day with the fewest good electrodes (85, 80, 67, 100, 82; Table 1''s count for four of five participants),
+      and the electrodes good on every day are a variant shown in every section. Problem 2 (ROI reading):
+      the main reading now uses the claims file''s O5 (a)(ii); outcomes are judged only on the claims
+      file''s readings (O5 a and b) on the main channel set, and O5 (c) is a variant whose count is printed
+      separately; each section prints the O5 breakdown of the judged readings that meet the criterion.
+      On the main channel set the full criterion holds in no judged reading, and six of the seven ROIs
+      with none in the inferior parietal lobe hold in 6, so the outcome changes to partially reproduced.
+      The 2 readings the verifier found are on the electrodes good on every day, now a variant.'
+  - claim: fig6-sign-consistency
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced (provisional). 8 to 10 combinations in 49 of 192 readings; the main reading gives
+      7 (O14 a) and 2 (O14 b) (cell 64). No O5 breakdown.
+    response: 'Problem 1 (analysed channels): the main channel set is now the electrodes good on the participant''s
+      day with the fewest good electrodes (85, 80, 67, 100, 82; Table 1''s count for four of five participants),
+      and the electrodes good on every day are a variant shown in every section. Problem 2 (ROI reading):
+      the main reading now uses the claims file''s O5 (a)(ii); outcomes are judged only on the claims
+      file''s readings (O5 a and b) on the main channel set, and O5 (c) is a variant whose count is printed
+      separately; each section prints the O5 breakdown of the judged readings that meet the criterion.
+      The cell now prints the O5 breakdown: 38 of 128 judged readings (O5 a-ii 12, a-i 10, b-ii 8, b-i
+      8), all O14 (a); the main reading gives 10. Outcome unchanged.'
+  - claim: fig6-examples
+    agrees: true
+    outcome: partially_reproduced
+    reason: All six never share a sign; 4 or 5 do in 44 readings (cell 66).
+    response: 'Problem 1 (analysed channels): the main channel set is now the electrodes good on the participant''s
+      day with the fewest good electrodes (85, 80, 67, 100, 82; Table 1''s count for four of five participants),
+      and the electrodes good on every day are a variant shown in every section. Problem 2 (ROI reading):
+      the main reading now uses the claims file''s O5 (a)(ii); outcomes are judged only on the claims
+      file''s readings (O5 a and b) on the main channel set, and O5 (c) is a variant whose count is printed
+      separately; each section prints the O5 breakdown of the judged readings that meet the criterion.
+      4 or 5 in 30 of 128 judged readings, with the O5 breakdown printed. Outcome unchanged.'
+  - claim: fig7-non-additive
+    agrees: true
+    outcome: reproduced
+    reason: Under additivity reading (b), at most 5 of 25 curves are additive in 36 of 48 readings, including
+      O5 (a) and (b). Under reading (a), only 2 of 48 (cell 70).
+    response: 'Problem 1 (analysed channels): the main channel set is now the electrodes good on the participant''s
+      day with the fewest good electrodes (85, 80, 67, 100, 82; Table 1''s count for four of five participants),
+      and the electrodes good on every day are a variant shown in every section. Problem 2 (ROI reading):
+      the main reading now uses the claims file''s O5 (a)(ii); outcomes are judged only on the claims
+      file''s readings (O5 a and b) on the main channel set, and O5 (c) is a variant whose count is printed
+      separately; each section prints the O5 breakdown of the judged readings that meet the criterion.
+      Reading (b): 27 of 32 judged readings. Outcome unchanged.'
+  - claim: fig7-participant4-low-gamma
+    agrees: true
+    outcome: partially_reproduced
+    reason: Never the largest gain; among the top three in 5 of 96 (cell 72).
+    response: 'Problem 1 (analysed channels): the main channel set is now the electrodes good on the participant''s
+      day with the fewest good electrodes (85, 80, 67, 100, 82; Table 1''s count for four of five participants),
+      and the electrodes good on every day are a variant shown in every section. Problem 2 (ROI reading):
+      the main reading now uses the claims file''s O5 (a)(ii); outcomes are judged only on the claims
+      file''s readings (O5 a and b) on the main channel set, and O5 (c) is a variant whose count is printed
+      separately; each section prints the O5 breakdown of the judged readings that meet the criterion.
+      Top three in 1 of 64 judged readings. Outcome unchanged.'
+  - claim: fig7-above-70
+    agrees: true
+    outcome: partially_reproduced
+    reason: All five participants exceed 70% in only 2 readings, which then fail the participant 4 part;
+      4 or more exceed it in 20. Never fully met (cell 74).
+    response: 'Problem 1 (analysed channels): the main channel set is now the electrodes good on the participant''s
+      day with the fewest good electrodes (85, 80, 67, 100, 82; Table 1''s count for four of five participants),
+      and the electrodes good on every day are a variant shown in every section. Problem 2 (ROI reading):
+      the main reading now uses the claims file''s O5 (a)(ii); outcomes are judged only on the claims
+      file''s readings (O5 a and b) on the main channel set, and O5 (c) is a variant whose count is printed
+      separately; each section prints the O5 breakdown of the judged readings that meet the criterion.
+      No judged reading has all five; four in 16 of 64. Outcome unchanged.'
+  - claim: discussion-above-80
+    agrees: true
+    outcome: partially_reproduced
+    reason: At most 1 participant is above 80%, in 31 of 48 readings (cell 76).
+    response: 'Problem 1 (analysed channels): the main channel set is now the electrodes good on the participant''s
+      day with the fewest good electrodes (85, 80, 67, 100, 82; Table 1''s count for four of five participants),
+      and the electrodes good on every day are a variant shown in every section. Problem 2 (ROI reading):
+      the main reading now uses the claims file''s O5 (a)(ii); outcomes are judged only on the claims
+      file''s readings (O5 a and b) on the main channel set, and O5 (c) is a variant whose count is printed
+      separately; each section prints the O5 breakdown of the judged readings that meet the criterion.
+      Problem 6 (ranking leak in O15 b): kept, since the claims file names O15 (b); the notes now say
+      it inflates the curves and that one participant also exceeds 80% under O15 (a) (11 judged readings).
+      Outcome unchanged.'
+  - claim: fig7-exceeds-group
+    agrees: true
+    outcome: reproduced
+    reason: 'Reading (a): 4 or more of 5 participants in 39 of 48; reading (b): more than 12 of 25 curves
+      in 48 of 48 (cell 78).'
+    response: 'Problem 1 (analysed channels): the main channel set is now the electrodes good on the participant''s
+      day with the fewest good electrodes (85, 80, 67, 100, 82; Table 1''s count for four of five participants),
+      and the electrodes good on every day are a variant shown in every section. Problem 2 (ROI reading):
+      the main reading now uses the claims file''s O5 (a)(ii); outcomes are judged only on the claims
+      file''s readings (O5 a and b) on the main channel set, and O5 (c) is a variant whose count is printed
+      separately; each section prints the O5 breakdown of the judged readings that meet the criterion.
+      Reading (b) in 32 of 32 judged readings, reading (a) in 24. Outcome unchanged.'
+  - claim: fig7-best-band-varies
+    agrees: true
+    outcome: partially_reproduced
+    reason: Never both; one of the two holds in 16 of 48 (cell 80).
+    response: 'Problem 1 (analysed channels): the main channel set is now the electrodes good on the participant''s
+      day with the fewest good electrodes (85, 80, 67, 100, 82; Table 1''s count for four of five participants),
+      and the electrodes good on every day are a variant shown in every section. Problem 2 (ROI reading):
+      the main reading now uses the claims file''s O5 (a)(ii); outcomes are judged only on the claims
+      file''s readings (O5 a and b) on the main channel set, and O5 (c) is a variant whose count is printed
+      separately; each section prints the O5 breakdown of the judged readings that meet the criterion.
+      One of the two in 12 of 32 judged readings. Outcome unchanged.'
+- date: '2026-12-08'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: 'The full executed notebook of the round-1 revision, the attempt record, the README, the helper
+    module ajile.py and the claims file, with the paper''s full text. It found nothing where the claims
+    file misreads the paper, so no question was added. Its sentences the numbers do not support were corrected:
+    cell 16 (64 to 77%), the methods_unavailable finding (under the main pipeline 5 features are significant
+    with n per fold, 22 with n all test samples), the second other finding (participant 04''s day 7, 0.500
+    against 0.682), the README (the grid covers the two-class analyses; Figure 3 and Figure 7 run fewer
+    readings; the run time is taken from this run) and the fig4-participant2-high wording. Its remaining
+    points: (1) outcomes resting on few readings that do not overlap, disclosed and not changed, since
+    the claims file''s criterion accepts a match under one reading; (2) the channel set deciding three
+    outcomes, kept, since the verifier found the assumption reasonable; (3) participant 04''s day 3, now
+    tested for every claim judged on the decoding under every judged reading, which removes the 4 readings
+    meeting fig2-single-band-rois and gives 3 meeting fig7-best-band-varies, the outcomes kept with the
+    day included; the shared deviation, the Summary and the round-1 record now say what the check covers;
+    (4) signal-level features, not changed, since they cannot be checked without the data.'
+  results:
+  - claim: roi-projection-link
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees; the outcome follows its criterion from the printed counts. Cell 16 says the ROIs agree
+      "(69 to 77% among electrodes the matrix puts in one of the eight ROIs)"; the printed eight_roi_label_agreement
+      values are 0.731, 0.774, 0.690, 0.641 and 0.685, so the range is 64 to 77%. The attempt record has
+      this right.
+    response: No change of outcome. Cell 16 corrected to 64 to 77%.
+  - claim: cohort-selection
+    agrees: true
+    outcome: reproduced
+    reason: Agrees; the outcome follows its criterion from the printed counts.
+    response: No change.
+  - claim: table1-participants
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees; the outcome follows its criterion from the printed counts.
+    response: No change.
+  - claim: fig2-highest-accuracy
+    agrees: true
+    outcome: reproduced
+    reason: Agrees; the outcome follows its criterion from the printed counts. It holds in 30 or 32 of
+      64 pipelines whichever channel set is used.
+    response: 'No change of outcome. Participant 04''s day 3: every judged pipeline is now run without
+      that day and every claim decoded is counted again (notebook section Participant 04 without day 3);
+      the notes give the count. The count is unchanged or still at least one reading.'
+  - claim: fig2-rois-three-bands
+    agrees: true
+    outcome: reproduced
+    reason: Agrees; the outcome follows its criterion from the printed counts. It rests on 16 of 256 judged
+      readings. Under the claims file's "under one reading" rule this outcome is valid, but weak; the
+      main reading meets 4 of the 12 Figure 2 and 5 claims, and no single reading meets more than 3 of
+      the 5 Figure 2 claims or more than 4 of the 7 Figure 5 claims.
+    response: 'No change of outcome. Participant 04''s day 3: every judged pipeline is now run without
+      that day and every claim decoded is counted again (notebook section Participant 04 without day 3);
+      the notes give the count. The count is unchanged or still at least one reading.'
+  - claim: fig2-inferior-temporal-all-bands
+    agrees: true
+    outcome: reproduced
+    reason: Agrees; the outcome follows its criterion from the printed counts.
+    response: 'No change of outcome. Participant 04''s day 3: every judged pipeline is now run without
+      that day and every claim decoded is counted again (notebook section Participant 04 without day 3);
+      the notes give the count. The count is unchanged or still at least one reading.'
+  - claim: fig2-beta-temporal-only
+    agrees: true
+    outcome: reproduced
+    reason: Agrees; the outcome follows its criterion from the printed counts. It rests on 17 of 256 judged
+      readings. Under the claims file's "under one reading" rule this outcome is valid, but weak; the
+      main reading meets 4 of the 12 Figure 2 and 5 claims, and no single reading meets more than 3 of
+      the 5 Figure 2 claims or more than 4 of the 7 Figure 5 claims.
+    response: 'No change of outcome. Participant 04''s day 3: every judged pipeline is now run without
+      that day and every claim decoded is counted again (notebook section Participant 04 without day 3);
+      the notes give the count. The count is unchanged or still at least one reading.'
+  - claim: fig2-single-band-rois
+    agrees: true
+    outcome: reproduced
+    reason: Agrees; the outcome follows its criterion from the printed counts. It rests on 4 of 256 judged
+      readings. Under the claims file's "under one reading" rule this outcome is valid, but weak; the
+      main reading meets 4 of the 12 Figure 2 and 5 claims, and no single reading meets more than 3 of
+      the 5 Figure 2 claims or more than 4 of the 7 Figure 5 claims.
+    response: 'No change of outcome. Participant 04''s day 3: every judged pipeline is now run without
+      that day and every claim decoded is counted again (notebook section Participant 04 without day 3);
+      the notes give the count. Without that day no judged reading meets this criterion (0 of 256, against
+      4), so the outcome rests on keeping the day; the day is kept because participant 04''s analysed
+      electrodes are those good on it, whose count, 67, is Table 1''s. The notes say so.'
+  - claim: anova-roi-band-effects
+    agrees: true
+    outcome: reproduced
+    reason: Agrees; the outcome follows its criterion from the printed counts.
+    response: 'No change of outcome. Participant 04''s day 3: every judged pipeline is now run without
+      that day and every claim decoded is counted again (notebook section Participant 04 without day 3);
+      the notes give the count. The count is unchanged or still at least one reading.'
+  - claim: anova-no-interaction
+    agrees: true
+    outcome: reproduced
+    reason: Agrees; the outcome follows its criterion from the printed counts.
+    response: 'No change of outcome. Participant 04''s day 3: every judged pipeline is now run without
+      that day and every claim decoded is counted again (notebook section Participant 04 without day 3);
+      the notes give the count. The count is unchanged or still at least one reading.'
+  - claim: posthoc-band-averages
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. The provisional outcome of round 1 now has the breakdown asked for; it holds in 29
+      of 512 judged readings, all with O5 (a) or (b), none with (c) (cell 47).
+    response: 'No change of outcome. Participant 04''s day 3: every judged pipeline is now run without
+      that day and every claim decoded is counted again (notebook section Participant 04 without day 3);
+      the notes give the count. The count is unchanged or still at least one reading.'
+  - claim: posthoc-roi-averages
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. The provisional outcome of round 1 now has the breakdown asked for; it holds in 44
+      of 256 judged readings, all with O5 (a) or (b), none with (c) (cell 50).
+    response: 'No change of outcome. Participant 04''s day 3: every judged pipeline is now run without
+      that day and every claim decoded is counted again (notebook section Participant 04 without day 3);
+      the notes give the count. The count is unchanged or still at least one reading.'
+  - claim: fig3-three-class
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees; the outcome follows its criterion from the printed counts.
+    response: 'No change of outcome. Participant 04''s day 3: every judged pipeline is now run without
+      that day and every claim decoded is counted again (notebook section Participant 04 without day 3);
+      the notes give the count. The count is unchanged or still at least one reading.'
+  - claim: fig4-not-single-participant
+    agrees: true
+    outcome: reproduced
+    reason: Agrees; the outcome follows its criterion from the printed counts.
+    response: 'No change of outcome. Participant 04''s day 3: every judged pipeline is now run without
+      that day and every claim decoded is counted again (notebook section Participant 04 without day 3);
+      the notes give the count. The count is unchanged or still at least one reading.'
+  - claim: fig4-missing-rois
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the change from partially reproduced; it follows from the new main channel set.
+      Under O5 a-i on the main channel set exactly 02 and 04 lack an ROI, 1 of the 4 judged ROI readings
+      (cell 59). The channel set decides this outcome, and neither channel set matches Table 1 for participant
+      05 (100 or 99 against 104), so it rests on an assumption that is better supported than before but
+      still not confirmed.
+    response: No change. The channel set and the ROIs do not depend on participant 04's day 3 being in
+      the samples, so the day-3 check leaves this outcome as it is.
+  - claim: fig4-participant2-high
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Agrees; the outcome follows its criterion from the printed counts. Wording only: "at most
+      0.800 in any reading"; the main-reading inferior temporal low gamma is 0.80046, which is above 80%.
+      The outcome is still right, because high gamma is 0.784 and the criterion needs both to exceed 80%.'
+    response: 'No change of outcome. The wording in cell 63 and the notes now gives the values to five
+      decimals (low gamma reaches 0.80046 and high gamma 0.80031, in different readings; main reading
+      0.80046 and 0.784). Participant 04''s day 3: every judged pipeline is now run without that day and
+      every claim decoded is counted again (notebook section Participant 04 without day 3); the notes
+      give the count. '
+  - claim: fig5-gamma-higher-talking
+    agrees: true
+    outcome: reproduced
+    reason: Agrees; the outcome follows its criterion from the printed counts.
+    response: 'No change of outcome. Participant 04''s day 3: every judged pipeline is now run without
+      that day and every claim decoded is counted again (notebook section Participant 04 without day 3);
+      the notes give the count. The count is unchanged or still at least one reading.'
+  - claim: fig5-theta-alpha-lower-talking
+    agrees: true
+    outcome: reproduced
+    reason: Agrees; the outcome follows its criterion from the printed counts. It rests on 22 of 256 judged
+      readings. Under the claims file's "under one reading" rule this outcome is valid, but weak; the
+      main reading meets 4 of the 12 Figure 2 and 5 claims, and no single reading meets more than 3 of
+      the 5 Figure 2 claims or more than 4 of the 7 Figure 5 claims.
+    response: 'No change of outcome. Participant 04''s day 3: every judged pipeline is now run without
+      that day and every claim decoded is counted again (notebook section Participant 04 without day 3);
+      the notes give the count. The count is unchanged or still at least one reading.'
+  - claim: fig5-pre-postcentral
+    agrees: true
+    outcome: reproduced
+    reason: Agrees; the outcome follows its criterion from the printed counts. It rests on 2 of 256 judged
+      readings (O7 a). Under the claims file's "under one reading" rule this outcome is valid, but weak;
+      the main reading meets 4 of the 12 Figure 2 and 5 claims, and no single reading meets more than
+      3 of the 5 Figure 2 claims or more than 4 of the 7 Figure 5 claims.
+    response: 'No change of outcome. Participant 04''s day 3: every judged pipeline is now run without
+      that day and every claim decoded is counted again (notebook section Participant 04 without day 3);
+      the notes give the count. The count without the day is unchanged.'
+  - claim: fig5-parietal-temporal-no-gamma
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the change from partially reproduced; it follows from the new main channel set.
+      The criterion holds in 2 of 256 judged readings (a-i, O5 a-i, O7 b) (cell 76). The channel set decides
+      this outcome. Under the claims file's "under one reading" rule this outcome is valid, but weak;
+      the main reading meets 4 of the 12 Figure 2 and 5 claims, and no single reading meets more than
+      3 of the 5 Figure 2 claims or more than 4 of the 7 Figure 5 claims.
+    response: 'No change of outcome. Participant 04''s day 3: every judged pipeline is now run without
+      that day and every claim decoded is counted again (notebook section Participant 04 without day 3);
+      the notes give the count. The count without the day is unchanged.'
+  - claim: fig5-middle-temporal-tv
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees; the outcome follows its criterion from the printed counts.
+    response: 'No change of outcome. Participant 04''s day 3: every judged pipeline is now run without
+      that day and every claim decoded is counted again (notebook section Participant 04 without day 3);
+      the notes give the count. The count is unchanged or still at least one reading.'
+  - claim: inferior-temporal-high-gamma-inconsistent
+    agrees: true
+    outcome: reproduced
+    reason: Agrees; the outcome follows its criterion from the printed counts.
+    response: 'No change of outcome. Participant 04''s day 3: every judged pipeline is now run without
+      that day and every claim decoded is counted again (notebook section Participant 04 without day 3);
+      the notes give the count. The count is unchanged or still at least one reading.'
+  - claim: all-rois-but-inferior-parietal
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees with the change from reproduced; it follows from the new main channel set. The full
+      criterion holds in 0 of 256 readings, and the partial condition (six of seven) in 6 (cell 85). The
+      channel set decides this outcome.
+    response: 'No change of outcome. Participant 04''s day 3: every judged pipeline is now run without
+      that day and every claim decoded is counted again (notebook section Participant 04 without day 3);
+      the notes give the count. The count is unchanged or still at least one reading.'
+  - claim: fig6-sign-consistency
+    agrees: true
+    outcome: reproduced
+    reason: Agrees; the outcome follows its criterion from the printed counts.
+    response: 'No change of outcome. Participant 04''s day 3: every judged pipeline is now run without
+      that day and every claim decoded is counted again (notebook section Participant 04 without day 3);
+      the notes give the count. The count is unchanged or still at least one reading.'
+  - claim: fig6-examples
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees; the outcome follows its criterion from the printed counts.
+    response: 'No change of outcome. Participant 04''s day 3: every judged pipeline is now run without
+      that day and every claim decoded is counted again (notebook section Participant 04 without day 3);
+      the notes give the count. The count is unchanged or still at least one reading.'
+  - claim: fig7-non-additive
+    agrees: true
+    outcome: reproduced
+    reason: Agrees; the outcome follows its criterion from the printed counts.
+    response: 'No change of outcome. Participant 04''s day 3: every judged pipeline is now run without
+      that day and every claim decoded is counted again (notebook section Participant 04 without day 3);
+      the notes give the count. The count is unchanged or still at least one reading.'
+  - claim: fig7-participant4-low-gamma
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees; the outcome follows its criterion from the printed counts.
+    response: 'No change of outcome. Participant 04''s day 3: every judged pipeline is now run without
+      that day and every claim decoded is counted again (notebook section Participant 04 without day 3);
+      the notes give the count. The count is unchanged or still at least one reading.'
+  - claim: fig7-above-70
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees; the outcome follows its criterion from the printed counts.
+    response: 'No change of outcome. Participant 04''s day 3: every judged pipeline is now run without
+      that day and every claim decoded is counted again (notebook section Participant 04 without day 3);
+      the notes give the count. The count is unchanged or still at least one reading.'
+  - claim: discussion-above-80
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees; the outcome follows its criterion from the printed counts.
+    response: 'No change of outcome. Participant 04''s day 3: every judged pipeline is now run without
+      that day and every claim decoded is counted again (notebook section Participant 04 without day 3);
+      the notes give the count. The count is unchanged or still at least one reading.'
+  - claim: fig7-exceeds-group
+    agrees: true
+    outcome: reproduced
+    reason: Agrees; the outcome follows its criterion from the printed counts.
+    response: 'No change of outcome. Participant 04''s day 3: every judged pipeline is now run without
+      that day and every claim decoded is counted again (notebook section Participant 04 without day 3);
+      the notes give the count. The count is unchanged or still at least one reading.'
+  - claim: fig7-best-band-varies
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees; the outcome follows its criterion from the printed counts.
+    response: 'No change of outcome. Participant 04''s day 3: every judged pipeline is now run without
+      that day and every claim decoded is counted again (notebook section Participant 04 without day 3);
+      the notes give the count. Without that day both parts hold in 3 of 32 judged readings (none with
+      it), which would meet the criterion. The day is kept, since participant 04''s analysed electrodes
+      are those good on it and their count, 67, is Table 1''s, so no change of outcome is proposed; the
+      notes say so.'
