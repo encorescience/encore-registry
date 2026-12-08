@@ -1,0 +1,515 @@
+schema_version: 3
+id: harris-2026-01
+datasets:
+- archive: dandi
+  id: "000713"
+  version: 0.240702.1725
+  doi: 10.48324/dandi.000713/0.240702.1725
+  relation: reuses
+paper: doi:10.1038/s41467-026-68893-4
+date: 2026-12-08
+entry: harris-2026
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-18
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/48066007396
+inputs:
+- what: Allen CCF 2017 annotation volume at 25 um (annotation_25.nrrd, ETag
+    5012b7fa0c0fd23dc455462e9b6298f4) and the Allen structure ontology (structure graph 1), for the
+    layer of each channel, which the dataset's structure labels do not give.
+  source: https://download.alleninstitute.org/informatics-archive/current-release/mouse_ccf/annotation/ccf_2017/annotation_25.nrrd
+    and http://api.brain-map.org/api/v2/structure_graph_download/1.json
+- what: Allen CCF 2017 cortical Laplacian field at 10 um (laplacian_10.nrrd, ETag
+    0715c56183e4445b6c6f2701894e475d-26), whose value at a channel is used as its normalized
+    streamline depth.
+  source: https://download.alleninstitute.org/informatics-archive/current-release/mouse_ccf/cortical_coordinates/ccf_2017/laplacian_10.nrrd
+- what: Allen ecephys session table, linked from the dandiset's own metadata (relatedResource), for
+    the abnormal histology and abnormal activity flags of the session filter.
+  source: https://visual-behavior-neuropixels-data.s3.us-west-2.amazonaws.com/visual-behavior-neuropixels/project_metadata/ecephys_sessions.csv
+    at S3 object version 8YM2O27q.bpcSD6DWIJ1EHIMq9UixZ4W
+- what: Anatomical hierarchy scores of the six areas (Siegle et al. 2021), as the paper's code
+    hard-codes them (src/Plots.jl:39-40), quoted in the claims file.
+  source: https://github.com/brendanjohnharris/SpatiotemporalMotifs.jl at commit
+    2acf9b4e29ce8d94e4eb054894d2807e91e296dc
+- what: Functional hierarchy distances of Siegle et al. 2021 (FFscore_grating_10.npy), which the
+    paper's code downloads (fig4.jl:50-58).
+  source: https://github.com/AllenInstitute/neuropixels_platform_paper at commit
+    4f8bcc26fa6fbec1ae687c650bacc9ea67a7036d, data/processed_data/FFscore_grating_10.npy
+outcomes:
+- claim: session-selection
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_harris_2026.ipynb
+  output: claim:session-selection
+  measured:
+  - 58
+  - 37
+  notes: Applying the Methods' criteria in order to the 153 sessions leaves 58 sessions from 37
+    mice with layer boundaries judged per area, the rolling d-prime above 1 and the six manual
+    exclusions. The counts after each step are 113 (six visual-area probes with an LFP file), 107
+    (valid locations), 70 (no abnormality flag), 67 (layers L1 to L5), 66 (boundaries within 3 IQR),
+    65 (depth span), 60 (d-prime) and 58 (manual). All eight per-area readings give 55 to 59
+    sessions and 35 to 38 mice (the sixth exclusion and the d-prime rule move one to four
+    sessions); pooling boundary depths over areas gives 41 to 44 sessions and 29 to 31 mice, outside
+    tolerance. Flags applied per mouse change nothing. By genotype and sex the kept mice are
+    C57BL/6J 10 M and 6 F, Sst-IRES-Cre 7 M and 9 F, Vip-IRES-Cre 5 M and 0 F (Table 1, 11 and 5, 6
+    and 9, 4 and 1). The list of 58 sessions is printed.
+  deviations:
+  - The IQR rule for layer boundaries does not say whether boundary depths are pooled over areas
+    ("the median depth of that boundary (across subjects)", Methods, Session filtering). Both were
+    run and they give different outcomes; boundaries per area are adopted as an assumption, as the
+    laminar depths differ between areas and the sentence names a boundary across subjects, not
+    across areas.
+  - The d-prime is not defined beyond "a d-prime score" from the behavioural metadata (Methods,
+    Session filtering). The mean of a 100-trial rolling d-prime over go and catch trials (as
+    AllenSDK's mean_dprime, rates clipped to 0.01 and 0.99) and one d-prime over the session were
+    both run; both give counts within tolerance.
+  - Layers come from the CCF 2017 annotation at each channel's coordinate and streamline depth from
+    the CCF Laplacian field, as the dataset has no layer labels (Methods, Depth estimation, says the
+    dataset provides them). The abnormality flags come from the Allen session table, as the NWB
+    files do not hold them.
+  - Cortical channels are the LFP channels whose structure label is the probe's target area; a probe
+    counts for the area most of its visual-cortex channels are labelled with.
+- claim: fig2ab-spectral-peaks
+  outcome: partially_reproduced
+  notebook: reproduce_harris_2026.ipynb
+  output: claim:fig2ab-spectral-peaks
+  measured:
+  - 6.8
+  - 53.3
+  notes: Over 9 sessions, under the knee fit (1 to 300 Hz) the largest residual peak between 3 and
+    10 Hz is at 6.8 Hz in VISp and 6.9 Hz elsewhere (6.9 to 7.0 Hz under the fixed fit), and the
+    residual exceeds 1 over all of 30 to 100 Hz in every area. VISp has a narrow peak at 53.3 Hz
+    with relative prominence 0.61 (0.75 fixed). Every other area has a peak at 60.0 Hz with relative
+    prominence 0.51 to 0.71, the mains frequency, inside the criterion's 49.5 to 60.5 Hz window, so
+    the VISp-only part fails. Between 49.5 and 59 Hz only VISp has a peak, so the paper's VISp-only
+    narrow-band gamma is seen if the mains peak is set aside. Per session the VISp theta peak is 6.7
+    to 7.1 Hz in 7 of 9 sessions, 3.0 and 4.7 Hz in the other two.
+  deviations:
+  - 9 of the 58 kept sessions (evenly spaced in session id) are analysed, not 53; this applies to
+    every claim but session-selection.
+- claim: fig2c-theta-power-depth
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_harris_2026.ipynb
+  output: claim:fig2c-theta-power-depth
+  measured:
+  - 0.614
+  - 0.509
+  notes: Knee fit, 3 to 300 Hz denominator (the Methods), 9 sessions. Median depth taus are VISp
+    0.29, VISl 0.57, VISrl 0.71, VISal 0.71, VISpm 0.51, VISam 0.61, every p of 1e-4 or less. VISam
+    and VISpm lie outside [0.15, 0.34] and [0.38, 0.48]. The 1 to 300 Hz denominator gives 0.37 to
+    0.69, the same outcome. Under the code's fixed fit VISal (0.06, 0.08) and VISam (0.05, 0.12)
+    are not significant at 0.01, so that reading is not reproduced.
+  deviations:
+  - The FOOOF model is open between the Methods (knee, Eq. 3; the Results' 1 to 300 Hz) and the
+    code (fixed, 3 to 300 Hz), as the claims file says. Both were run with different outcomes; the
+    Methods' knee model is adopted, as the Methods come before the code (protocol, reader step 2).
+- claim: fig2e-theta-hierarchy
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_harris_2026.ipynb
+  output: claim:fig2e-theta-hierarchy
+  notes: Knee fit and 3 to 300 Hz denominator. The group-level tau is significant (BH q < 0.01,
+    10^5 shuffles) at 18 of 20 depths, 0.22 to 0.37 between depths 0.125 and 0.925, but -0.06 at
+    the shallowest depth and largest at 0.975 (0.51, L6). The unified L2/3 range is 0.059 to 0.384.
+    Under the code's fixed fit and 1 to 300 Hz denominator tau is positive at all depths,
+    significant at 19 and largest at 0.225 (0.60, L2/3), which the criterion would rate partially
+    reproduced. The one-sided p values are printed beside the two-sided ones.
+  deviations:
+  - Rests on the knee-fit assumption of fig2c-theta-power-depth.
+- claim: fig2-gamma-depth-hierarchy
+  outcome: partially_reproduced
+  notebook: reproduce_harris_2026.ipynb
+  output: claim:fig2-gamma-depth-hierarchy
+  notes: Parts 1 and 3 hold. (1) VISp median residual gamma is largest at depth 0.025 (L1). (2)
+    Median depth taus are -0.21, 0.09, 0.26, 0.17, 0.40 and 0.06; VISrl and VISpm exceed 0.23. (3)
+    The flash gamma hierarchy tau is significant at 6 depths against 18 for theta. (4) During
+    spontaneous activity the tau is negative at all 20 depths (-0.08 to -0.47) but significant at
+    q < 0.01 at 1 (q 0.010 to 0.027 at nine more); during Natural_Images it is positive and
+    significant at 3 of 18 depths outside L1, and negative in L1 to L2/3.
+  deviations:
+  - The Natural_Images spectrum is taken from the first 300 s of the active block, not the whole
+    60 min epoch, to keep the streaming within the time limit.
+- claim: fig2f-exponent-depth
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_harris_2026.ipynb
+  output: claim:fig2f-exponent-depth
+  measured:
+  - 0.0
+  - 0.462
+  notes: Knee fit. Median taus VISp 0.00 (p 0.34), VISl 0.40, VISrl 0.40, VISal 0.46, VISpm 0.28,
+    VISam 0.46; VISp is not significant and VISam is below 0.53. Under the code's fixed fit all
+    conditions hold (VISp 0.18, VISam 0.56, others 0.35 to 0.59, all p < 0.01). 3 of 1070 fits
+    failed.
+  deviations:
+  - Rests on the knee-fit assumption of fig2c-theta-power-depth; the readings give different
+    outcomes.
+- claim: fig2h-aperiodic-hierarchy
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_harris_2026.ipynb
+  output: claim:fig2h-aperiodic-hierarchy
+  notes: Knee fit. The exponent is negative and significant at 4 of 6 superficial depths, the
+    intercept at 5 of 6 (as fitted) or 4 of 6 (z-scored), and the intercept is positive and
+    significant at 1 (as fitted) or 4 (z-scored) of 11 deep depths, so the deep part fails under
+    both intercept readings. Under the fixed fit with the z-scored intercept all three parts hold.
+  deviations:
+  - Rests on the knee-fit assumption of fig2c-theta-power-depth. "Superficial" and "deep" depths
+    are those whose median-boundary layer is L1 to L2/3 and L5 to L6.
+- claim: supp1-exponent-hit-miss
+  outcome: not_reproduced
+  notebook: reproduce_harris_2026.ipynb
+  output: claim:supp1-exponent-hit-miss
+  notes: Exponents fitted to the mean hit and mean miss periodograms per channel. The largest
+    absolute session-median difference is 0.086, in VISal at depth 0.575; the largest per area is
+    VISp 0.071, VISl 0.079, VISrl 0.072, VISal 0.086, VISpm 0.051, VISam 0.072. Most differences are
+    negative (miss exponents larger).
+  deviations:
+  - Only the reading with exponents fitted to mean spectra was run; fitting each trial (about 50,000
+    fits per session) did not fit the time limit.
+- claim: theta-negative-frequency-rare
+  outcome: reproduced
+  notebook: reproduce_harris_2026.ipynb
+  output: claim:theta-negative-frequency-rare
+  measured: 0.0156
+  notes: 4,999,538 of 319,795,000 channel, time and trial samples (1.56%) of the change trials of
+    9 sessions have negative instantaneous theta frequency; by area 1.05% (VISam) to 2.09% (VISp),
+    by session 1.09% to 1.99%.
+- claim: fig3a-bidirectional-wavenumber
+  outcome: reproduced
+  notebook: reproduce_harris_2026.ipynb
+  output: claim:fig3a-bidirectional-wavenumber
+  notes: VISl hit trials, median over sessions of the channel-mean of the per-session median
+    wavenumber. Pre-onset 0.10, 0 to 0.15 s -2.10, 0.25 to 0.4 s 1.59 rad/mm; the onset and offset
+    values have the same sign in all 9 sessions (Wilcoxon p 0.0039 each). The mean over sessions
+    gives -0.14, -1.85 and 1.61. One session (1115368723) has a pre-onset value of -3.0, the only
+    one larger in magnitude than its offset value.
+- claim: fig3b-miss-weaker-onset
+  outcome: reproduced
+  notebook: reproduce_harris_2026.ipynb
+  output: claim:fig3b-miss-weaker-onset
+  notes: Onset wavenumber in VISl, median -2.10 on hits and -0.90 rad/mm on misses; miss minus hit
+    is positive in 9 of 9 sessions (median 1.03), paired Wilcoxon p 0.0039.
+- claim: fig3c-flash-downward
+  outcome: reproduced
+  notebook: reproduce_harris_2026.ipynb
+  output: claim:fig3c-flash-downward
+  notes: The time-averaged median VISl wavenumber is positive at 18 of 20 depths (negative at
+    depths 0.175 and 0.225); in 0 to 0.15 s it is negative at depths 0.075 to 0.275 (to -1.70) and
+    0.59 to 1.39 rad/mm at every L5 and L6 depth.
+  deviations:
+  - Medians over flashes are taken per session and then over sessions; the code takes one median
+    over trials and sessions together.
+- claim: fig3e-flash-order-parameter
+  outcome: not_reproduced
+  notebook: reproduce_harris_2026.ipynb
+  output: claim:fig3e-flash-order-parameter
+  notes: After flash offset (0.25 to 0.4 s) R is 0.43 in VISp and 0.41 in VISl (p 0.0039 each),
+    and 0.22 in VISal. At onset (0 to 0.15 s) VISam (-0.12, p 0.0039) and VISrl (-0.09, p 0.027)
+    are significantly below zero; VISp (0.11) and VISl (0.13) are above it. The offset part holds
+    and the onset part fails.
+- claim: fig3d-onset-order-parameter
+  outcome: reproduced
+  notebook: reproduce_harris_2026.ipynb
+  output: claim:fig3d-onset-order-parameter
+  notes: Mean over 9 sessions of R in 0 to 0.15 s, VISal -0.279, VISl -0.274, VISrl -0.185, VISp
+    -0.135, VISam -0.092, VISpm -0.085. 48 of 1469 hits had a latency below 0.25 s and were left
+    out.
+- claim: fig3d-offset-order-parameter-hierarchy
+  outcome: partially_reproduced
+  notebook: reproduce_harris_2026.ipynb
+  output: claim:fig3d-offset-order-parameter-hierarchy
+  measured:
+  - -0.733
+  - -0.563
+  notes: Individual-level median tau -0.733 (IQR 0.133, Wilcoxon p 0.0195 against one
+    probe-shuffled tau per session), 0.003 outside -0.60 +- 0.13; group-level tau -0.563 (p 1e-6,
+    10^6 shuffles), within -0.54 +- 0.04. The per-session taus are -0.73 in 6 sessions, -0.60 in 2
+    and -0.33 in 1. Over the five seeds the individual p is 0.0039 to 0.0195 and the group p at most
+    1e-5, the same outcome.
+- claim: fig3f-lda-pre-offset
+  outcome: reproduced
+  notebook: reproduce_harris_2026.ipynb
+  output: claim:fig3f-lda-pre-offset
+  measured:
+  - 0.68
+  - 0.503
+  - 0.17
+  notes: Median pre-offset balanced accuracy 0.680 (IQR 0.072) over 9 sessions (0.591 to 0.739).
+    Reading (a), label-shuffled pre-offset null, 0.503 (IQR 0.018), median difference 0.170,
+    right-tailed Wilcoxon p 0.0020; all within tolerance. Reading (b), the code's, 0.500 and 0.188,
+    within. Reading (c), areas shuffled per trial, 0.608 and 0.039, outside tolerance (p 0.0020).
+    Over the five seeds the accuracy is 0.678 to 0.686, the null 0.495 to 0.503 and the difference
+    0.170 to 0.194.
+  deviations:
+  - The code's null (b) uses -0.5 to 0.75 s; the trials here start at -0.25 s, so it uses -0.25 to
+    0.75 s.
+  - The LDA threshold is the midpoint of the projected class means, a standard choice the Methods
+    do not state.
+- claim: fig3f-lda-post-offset
+  outcome: reproduced
+  notebook: reproduce_harris_2026.ipynb
+  output: claim:fig3f-lda-post-offset
+  measured: 0.658
+  notes: Median post-offset balanced accuracy 0.658 (IQR 0.125), 0.648 to 0.661 over the five
+    seeds; pre against post, two-sided paired Wilcoxon p 0.65.
+- claim: fig3f-lda-order-parameter-beats-lfp
+  outcome: reproduced
+  notebook: reproduce_harris_2026.ipynb
+  output: claim:fig3f-lda-order-parameter-beats-lfp
+  measured:
+  - 0.604
+  - 0.055
+  notes: Theta LFP median balanced accuracy 0.604 (IQR 0.082); order parameter minus LFP median
+    0.055, right-tailed Wilcoxon p 0.0039. Over the five seeds 0.604 to 0.616 and 0.041 to 0.055.
+- claim: fig3g-lda-weights
+  outcome: reproduced
+  notebook: reproduce_harris_2026.ipynb
+  output: claim:fig3g-lda-weights
+  notes: Whole-trial classifier, median over sessions, unit norm. In 0.05 to 0.15 s VISp -0.058,
+    VISl -0.055, VISal -0.050, VISrl -0.027, VISam -0.005, VISpm 0.004; in 0.25 to 0.5 s VISp 0.032,
+    the others 0.001 to 0.017. The maximum-1 normalization and the mean over sessions give the same
+    ordering.
+- claim: supp3-task-engagement
+  outcome: partially_reproduced
+  notebook: reproduce_harris_2026.ipynb
+  output: claim:supp3-task-engagement
+  notes: Part 1 holds. Session medians of the fraction of time points with R below -0.5 are 9.9%
+    (task), 7.4% (flash) and 7.6% (spontaneous), against 0.15% to 0.32% for channel-shuffled
+    nulls; above 0.5, 14.5%, 12.4% and 4.1%. Part 2 fails. Active minus passive R, mean over
+    sessions, is negative in 0 to 0.15 s in every area (-0.01 to -0.14, mean -0.084) and positive in
+    0.25 to 0.4 s in every area (0.04 to 0.14, mean 0.081). The task thus has stronger upward and
+    downward propagation than passive replay, which matches the main text's reading and is the
+    reverse of the Supplementary Fig. 3 legend.
+  deviations:
+  - Events are counted over trial time points (task, flash) or the whole block (spontaneous), per
+    probe, averaged over probes; the channel shuffle is one permutation per probe and session.
+- claim: supp2-offset-theta-frequency
+  outcome: blocked
+  blocked_by: too_large
+  notes: Prony fits per channel and trial at model orders 2 to 10 on two trial sets come to about
+    500,000 fits per session; with the other analyses at 8 to 10 min per session this did not fit
+    the notebook's time limit, and it was not run.
+- claim: fig4b-anatomical-switch
+  outcome: blocked
+  blocked_by: too_large
+  notes: Run on 9 sessions. The criterion's test (paired Wilcoxon per time and depth, BH over all
+    points, q < 0.001) cannot be met with 9 sessions, whose smallest exact two-sided p is 0.0039;
+    the smallest q is 0.62. All 58 kept sessions at 8.5 min each, three at a time, would take about
+    2.8 h, over the 60 min limit. The mean A_theta reaches -1.35 at 0.08 s at depth 0.55 (L5) and
+    0.87 at 0.35 s at depth 0.30 (L2/3), the signs the claim gives. Eq. 15 with distances scaled to
+    a maximum of 1 is not bounded by 1, so "approaching -1" cannot be compared directly.
+- claim: fig4d-functional-switch
+  outcome: blocked
+  blocked_by: too_large
+  notes: As fig4b-anatomical-switch; smallest q 0.19. The mean functional order parameter reaches
+    -0.81 at 0.07 s (depth 0.55) and 0.56 at 0.37 s (depth 0.30), against -0.5 and 0.5.
+  deviations:
+  - The area order of FFscore_grating_10.npy is taken to be VISp, VISl, VISrl, VISal, VISpm, VISam,
+    and D[i, j] = (M[j, i] - M[i, j]) / 2 is used as the distance from i to j; the file gives
+    neither, and the paper's code (fig4.jl:125-126) was not read here.
+- claim: supp16-flash-no-interareal
+  outcome: blocked
+  blocked_by: too_large
+  notes: Depends on fig4d-functional-switch. No point is significant (smallest q 1 for both order
+    parameters), but with 9 sessions the test cannot find any effect, so the absence says nothing.
+    The largest absolute mean order parameters during flashes are 0.74 (anatomical) and 0.53
+    (functional).
+- claim: supp13-15-band-and-filter-variants
+  outcome: blocked
+  blocked_by: too_large
+  notes: Depends on fig4b-anatomical-switch, whose test part 2 uses. Part 1 holds, median
+    pre-offset accuracy 0.659 (3 to 5 Hz) and 0.608 (6 to 10 Hz) against 0.681 (3 to 10 Hz); hit
+    minus miss VISl R at onset is -0.26, -0.21 and -0.24. Part 2 is undecidable here (smallest q 1).
+    Part 3 fails, the causal filter's VISl order parameter lags by 91 ms (correlation 0.93), not
+    125 or 150 ms.
+  deviations:
+  - The causal filter is a 4th-order Butterworth bandpass, which has 8 poles; the Methods' "8th-order"
+    is read as this.
+- claim: fig5a-packet-duration
+  outcome: not_reproduced
+  notebook: reproduce_harris_2026.ipynb
+  output: claim:fig5a-packet-duration
+  measured: 29.6
+  notes: 319,301 packets over 9 sessions and 6 areas. Reading (a), mean duration 29.6 ms (SD
+    14.2, median 25.6); reading (b), the last component of each trial averaged per session and area,
+    26.6 ms (SD 1.6). Areas range from 29.1 to 30.3 ms.
+  deviations:
+  - The full width at half maximum is taken above the smaller adjacent minimum, found from the
+    peak's prominence bases; the peak finder's own details live in an external package that was
+    not read.
+- claim: fig5b-packet-width
+  outcome: not_reproduced
+  notebook: reproduce_harris_2026.ipynb
+  output: claim:fig5b-packet-width
+  measured:
+  - 118
+  - 138
+  - 113
+  notes: Mean width 118 um (SD 123), 138 um for packets starting 0 to 0.25 s after onset and 113 um
+    for 0.25 to 0.5 s; 47% span a single channel (40 um). The last-component reading gives 96, 167
+    and 141 um. Onset packets are wider than offset packets in 9 of 9 sessions (p 0.0039), the
+    reverse of the claim.
+- claim: fig5b-width-hierarchy
+  outcome: not_reproduced
+  seed_sensitive: true
+  notebook: reproduce_harris_2026.ipynb
+  output: claim:fig5b-width-hierarchy
+  measured:
+  - -0.467
+  - -0.318
+  notes: Mean post-offset width per area falls from VISp 130 um to VISpm 106 um. Individual-level
+    median tau -0.467 (IQR 0.67), within tolerance, but its test gives p 0.176 under the claim's seed
+    and 0.172, 0.012, 0.016 and 0.172 under the other four, so the outcome is not the same under all
+    five. Group-level tau -0.318 (p 0.0008), within tolerance. The widths themselves are a quarter of
+    the paper's (fig5b-packet-width).
+- claim: supp9-comodulograms
+  outcome: blocked
+  blocked_by: too_large
+  notes: 37 phase bands by 101 amplitude bands per channel on three stimuli means about 3,700
+    filtered and Hilbert-transformed copies of each channel per stimulus; it did not fit the time
+    limit beside the other analyses and was not run.
+- claim: fig5c-pac-layers
+  outcome: not_reproduced
+  notebook: reproduce_harris_2026.ipynb
+  output: claim:fig5c-pac-layers
+  notes: Spontaneous epoch (the Methods, main reading), 18 and 20 phase bins alike. Maximal median
+    PAC is in L2/3 in VISp but L6 in VISl, VISrl, VISal, VISpm and VISam. On the Natural_Images change
+    trials (the code's data, a variant) VISp and VISl peak in L2/3 and VISrl, VISal, VISpm and VISam
+    in L6, which would meet the criterion.
+- claim: fig5d-gamma-preferred-phase
+  outcome: reproduced
+  notebook: reproduce_harris_2026.ipynb
+  output: claim:fig5d-gamma-preferred-phase
+  notes: Natural_Images reading, PAC-weighted circular mean at the depth of maximal PAC, VISp -169,
+    VISl 165, VISrl -5, VISam 32 deg (0 the peak); unweighted -166, 167, -5, 37. On the spontaneous
+    reading VISp is 172 deg but VISl 11 deg, so the criterion fails there. The criterion names both
+    readings of the stimulus, and the claim holds under one.
+  deviations:
+  - The two stimulus readings give different results; the claim is reproduced under the code's
+    Natural_Images data, which here are the change-trial windows.
+- claim: fig5e-spatiotemporal-pac
+  outcome: partially_reproduced
+  notebook: reproduce_harris_2026.ipynb
+  output: claim:fig5e-spatiotemporal-pac
+  notes: Median over sessions of the trial-wise modulation index. The higher-area part holds, in 0
+    to 0.25 s VISpm and VISam peak in L6 (depths 0.925 and 0.875). The lower-area part fails, after
+    offset VISp peaks in L6 (0.775) and VISl in L5 (0.525); in 0 to 0.15 s VISp peaks in L1 and
+    VISl in L2/3.
+  deviations:
+  - Only the per-session reading was run; pooling trials over sessions needs every session's
+    phases at once, which were not kept.
+- claim: fig6ab-spike-coupling-superficial
+  outcome: reproduced
+  notebook: reproduce_harris_2026.ipynb
+  output: claim:fig6ab-spike-coupling-superficial
+  notes: 6167 cortical units in 9 sessions, 5043 with PPC. Supragranular against infragranular
+    PPC, VISp 0.144 against 0.048 and VISl 0.175 against 0.051; SAC 1.32 against 1.24 and 1.40
+    against 1.23; all Mann-Whitney p < 1e-4. Supragranular PPC is 0.077 in VISpm and 0.053 in VISam.
+    The 2698 units passing the Allen default quality metrics give the same result.
+  deviations:
+  - Spike phases and amplitudes are taken in the change-trial windows (-0.25 to 0.75 s), and each
+    unit takes the depth and layer of the LFP channel nearest its peak channel.
+- claim: fig6c-spike-preferred-phase
+  outcome: not_reproduced
+  notebook: reproduce_harris_2026.ipynb
+  output: claim:fig6c-spike-preferred-phase
+  notes: Supragranular circular means, VISp -179, VISl -177, VISrl -168, VISal -171, VISpm 161,
+    VISam 108 deg (near the trough in all six). Infragranular means are 141, 160, 123, 171, 129 and
+    83 deg, near the trough or its rising side in five areas. Only VISam meets both conditions.
+- claim: fig6d-hit-miss-phase
+  outcome: not_reproduced
+  notebook: reproduce_harris_2026.ipynb
+  output: claim:fig6d-hit-miss-phase
+  notes: PPC above 0.1 (the Methods' rule) gives 181, 124, 67 and 59 L2/3 units in VISp, VISl,
+    VISrl and VISal; median hit minus miss phase 0.01 to 0.07 rad, BH q 0.26 to 0.74, none
+    significant. No L5 or L6 cell is significant; the largest tested rank-biserial value is -0.71
+    (VISpm L5, 7 units); VISl L4 has 0.26. With the code's Rayleigh rule VISal L4 alone is
+    significant (0.77, q 0.0003) and VISl L4 has 0.23.
+  deviations:
+  - Theta sensitivity uses the PPC of the change-trial windows, not the whole Natural_Images epoch.
+- claim: fig6eg-hit-firing-rate
+  outcome: partially_reproduced
+  notebook: reproduce_harris_2026.ipynb
+  output: claim:fig6eg-hit-firing-rate
+  measured:
+  - 0.609
+  - 0.713
+  - 194
+  - 69
+  - 74
+  notes: Supragranular theta-sensitive units in VISp, VISl, VISrl and VISal have 7 to 11 bins with
+    a significant hit excess (q < 0.01), including one in 75 to 105 ms in each, under both unit
+    rules. Reading (a), largest per-bin rank-biserial VISp 0.61 (outside 0.37 +- 0.037) and VISrl
+    0.71 (within 0.68 +- 0.068); reading (b), peak-rate tests VISp 0.34 (within) and VISrl 0.58
+    (outside). VISpm and VISam show no significant bin with the Methods' rule. The 9 sessions hold
+    194, 69 and 74 theta-sensitive VISp units against the paper's 504, 346 and 271 over 53
+    sessions, which the counts cannot be compared with directly.
+findings:
+- kind: data_missing
+  about: data
+  severity: major
+  statement: The session files list 905 probes, all with has_lfp_data true, but the dandiset holds
+    LFP files for only 869 of them. Of the 153 sessions, 113 have an LFP file for a probe in each
+    of the six visual areas.
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: The structure labels of the electrodes table carry no cortical layer, though the
+    paper's Methods (Depth estimation) say the dataset provides structure and layer labels. Layers
+    had to be read from the CCF annotation volume at each channel's coordinate.
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: The abnormal histology and abnormal activity flags, which the paper's session filter
+    uses, are in no NWB file; they are only in the Allen ecephys session table that the dandiset's
+    metadata links.
+- kind: identifier_missing
+  about: data
+  severity: minor
+  statement: The probe LFP files are named with "ses-None" and hold no session id, and the session
+    files leave session_id empty (the ecephys session id is in identifier). A probe file can be
+    tied to its session only through the probe id in the session file's electrode groups.
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: 837 cortical LFP channels have a CCF coordinate of 0, which is not a position in the
+    brain, while their structure label names a visual area.
+- kind: other
+  about: data
+  severity: minor
+  statement: The residual LFP spectra of every visual area show a narrow peak at 60.0 Hz (relative
+    prominence 0.5 to 0.7 above the 1/f fit), mains interference that falls inside the gamma band
+    and can be mistaken for narrow-band gamma.
+- kind: methods_unavailable
+  about: paper
+  statement: The session filter's IQR rule for layer boundaries does not say whether boundary depths
+    are compared within each area or pooled over areas, nor how the d-prime is computed. Per area
+    the filter keeps 58 sessions from 37 mice, pooled 43 from 30. Which did the paper use?
+- kind: methods_unavailable
+  about: paper
+  statement: The Methods fit FOOOF with a knee on 1 to 300 Hz; the code the claims file cites fits
+    a fixed model on 3 to 300 Hz. The depth trends of theta power and of the exponent and the
+    hierarchy trend of theta power differ between the two (fig2c, fig2e, fig2f, fig2h). Which fit
+    produced Figure 2?
+- kind: methods_unavailable
+  about: paper
+  statement: The area order of FFscore_grating_10.npy and the sign convention for its distances in
+    Eq. 15 are not stated, and Eq. 15 with distances scaled to a maximum of 1 gives order parameters
+    beyond 1 in magnitude, while the figure's scale stops at 1. How were the distances normalized?
+- kind: methods_unavailable
+  about: paper
+  statement: Gamma packets here last 30 ms and are 118 um wide on average, against the paper's 40
+    ms and 457 um, and are wider after onset than after offset. The peak finding and width rules
+    live in TimeseriesTools.jl, which the Methods do not detail (minimum prominence 2 is given; the
+    window width of 1 and the handling of adjacent peaks are not). How are channel-wise bursts merged
+    into packets?
