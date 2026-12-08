@@ -18,6 +18,10 @@ Where each parameter comes from:
 - Labels: the epochs table's ``labels``; only blocks labelled with exactly one of ``Talk``,
   ``TV`` or ``Computer/phone`` are classes (an assumption: a block with two labels cannot be
   given to one class; the paper does not say).
+- Analysed electrodes: those flagged good on the participant's day with the fewest good
+  electrodes (an assumption: the paper gives one count per participant, and this count matches
+  Table 1 for four of the five participants); the electrodes good on every day are a variant
+  (both chosen in the notebook).
 - ROI projection matrices: Figshare item 10.6084/m9.figshare.12114408.v1 (Peterson et al.,
   2021a), as the claims file's header names it.
 """
@@ -604,7 +608,8 @@ def build_samples(days, artifact=("a", 0)):
 def roi_assignment(dens, W, xyz, centroids, reading):
     """ROI index (0 to 7, or -1 for none) of each electrode under a reading of O5.
 
-    "a": largest stored projection weight among the eight ROIs (left-hemisphere columns).
+    "a": largest stored projection weight among the eight ROIs (left-hemisphere columns), for
+         electrodes with a nonzero weight to one of them (claims O5 a); -1 otherwise.
     "b": nearest of the eight left-hemisphere ROI centroids, from the dataset's positions
          mirrored to the left hemisphere (x = -|x|).
     "c": the largest unnormalised weight (stored weight times the ROI's density, the
@@ -617,8 +622,8 @@ def roi_assignment(dens, W, xyz, centroids, reading):
     eight = [r + "_L" for r in ROIS]
     n = len(xyz)
     if reading == "a":
-        w = W[eight].values[:n]
-        return w.argmax(1)
+        w = W[eight].values[:n].astype(float)
+        return np.where((w > 0).any(1), w.argmax(1), -1)
     if reading == "b":
         q = np.array(xyz, float).copy()
         q[:, 0] = -np.abs(q[:, 0])
