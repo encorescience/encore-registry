@@ -15,6 +15,7 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "tools"))
 
 import build_site as site  # noqa: E402
+import use_protocol  # noqa: E402
 
 OUTCOMES = [{"claim": "a", "outcome": "reproduced"}, {"claim": "b", "outcome": "blocked"}]
 
@@ -1495,7 +1496,7 @@ def test_the_page_for_archives_has_the_check_in_review_the_registrys_data_and_th
     for href in (site.RUN_REQUEST_URL, site.QUEUE_DOC_URL, site.RUNNER_URL, f"{site.PROTOCOL_BLOB}/docs/outside-runs.md"):
         assert f'<a href="{href}">' in runs, href
     assert "<code>encore request</code>" in runs and "a repeat on a new version" in plain_text(runs)
-    assert (REPO / "docs" / "outside-runs.md").is_file()
+    assert (use_protocol.PROTOCOL / "docs" / "outside-runs.md").is_file()
     limits = plain_text(main[main.index('id="limits"'):])
     assert "The checks are made by AI agents, and agents make mistakes." in limits
     assert "The next attempt takes their response into account." in limits
@@ -1646,7 +1647,7 @@ def test_an_outcome_that_rests_on_an_assumption_says_so():
 
 def test_the_schema_keeps_quotes_inferences_and_links_apart():
     from jsonschema import Draft202012Validator
-    schema = Draft202012Validator(json.loads((REPO / "schemas" / "claims.schema.json").read_text()))
+    schema = Draft202012Validator(json.loads((use_protocol.PROTOCOL / "schemas" / "claims.schema.json").read_text()))
     base = {"schema_version": 2, "dataset": {"archive": "dandi", "id": "000001"}, "paper": "doi:10.1000/x"}
     claim = {"id": "a", "statement": "S.", "source": "Figure 1"}
     assert schema.is_valid({**base, "claims": [{**claim, "quote": "Q."}]})
@@ -2160,7 +2161,7 @@ def test_a_finding_is_about_the_data_or_the_paper_and_shown_where_it_belongs(bui
 
 def test_a_finding_that_names_its_datasets_is_on_those_datasets_only():
     import jsonschema, json
-    schema = json.loads((REPO / "schemas" / "attempt.schema.json").read_text())["properties"]["findings"]
+    schema = json.loads((use_protocol.PROTOCOL / "schemas" / "attempt.schema.json").read_text())["properties"]["findings"]
     ok = [{"kind": "other", "statement": "S.", "about": "data", "datasets": ["000001"]}]
     jsonschema.validate(ok, schema)
     for bad in ([{"kind": "other", "statement": "S.", "about": "both"}], [{"kind": "other", "statement": "S.", "datasets": []}]):

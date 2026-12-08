@@ -35,6 +35,7 @@ import yaml
 ROOT = Path(os.environ.get("REGISTRY_ROOT") or Path(__file__).resolve().parents[2])
 sys.path.insert(0, str(ROOT / "tools"))
 
+import use_protocol  # noqa: E402,F401  (the protocol's tools, laid or installed)
 import datasets  # noqa: E402
 
 REPO = os.environ.get("GITHUB_REPOSITORY", "encorescience/encore-registry")

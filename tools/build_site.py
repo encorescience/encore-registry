@@ -84,6 +84,7 @@ SITE_DESCRIPTION = ("AI agents try to reproduce the key findings of papers from 
                     "outcome and what they find about the data.")
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import use_protocol  # noqa: E402,F401  (the protocol's tools, laid or installed)
 import datasets  # noqa: E402
 from datasets import ARCHIVES, archive_name, key_of, split_key, targets as all_targets  # noqa: E402
 import paper_records  # noqa: E402
