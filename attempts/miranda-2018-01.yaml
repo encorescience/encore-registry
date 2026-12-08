@@ -310,7 +310,7 @@ outcomes:
   assumed: true
   notes: Main reading, 1D without targets differs from all 12 tasks at p < 0.05 (8.8E-14 to 0.040, the
     largest against Harvard capitals; Table S1 gives 5E-10 to 0.02), and the other tasks' mean correlations
-    are 0.732 to 0.871, inside 0.69 to 0.98. Nine of ten readings give 12 of 12; order 2 with the peak
+    are 0.732 to 0.871, inside 0.69 to 0.98. Eight of ten readings give 12 of 12; order 2 with the peak
     rule and per-subject medians, and the forward-difference variant with medians, give 11. Two parts of
     the statement that the criterion does not test hold less well. 31 of the 66 pairs among the other
     tasks differ at p < 0.05 (28 to 33 over the readings), while Table S1, as the verifier read it, has
@@ -319,8 +319,9 @@ outcomes:
   deviations:
   - Main reading (claims O1, O2, O4, O6, O7) is a zero-phase 4th-order Butterworth, central-difference
     velocity, the 1 cm/s minimum on the element's mean absolute velocity, the per-subject mean of element
-    correlations and K with D in m. The readings disagree (one named reading gives partially reproduced);
-    the main reading is adopted (finding 9).
+    correlations and K with D in m. The readings disagree (two readings with per-subject medians, order
+    2 with the peak rule and the forward-difference variant, give partially reproduced); the main reading
+    is adopted (finding 9).
   - Conover test as implemented by scikit-posthocs posthoc_conover_friedman with no adjustment, which
     follows the unadjusted t-distribution form of the R package PMCMR.
 - claim: fig6bc-scaling-range
@@ -433,7 +434,7 @@ outcomes:
     with 0.1 to 1 s gaps under the 25% rule (peaks 1.000 to 1.042), and the peaks part failing for 1 s
     elements under every rule (up to 5.0 peaks per element) and for every duration under the local-maximum
     rule; with 1 s elements and 0.1 to 1 s gaps the slope part fails too (0.890). The element count holds
-    in all 24 combinations. The recorded elements' median durations are 0.23 to 1.1 s in every task but
+    in all 6 combinations of duration and gap (18 with Dmax). The recorded elements' median durations are 0.23 to 1.1 s in every task but
     1D without targets.
   deviations:
   - Assumed, as the supplement does not give them, an element duration fixed for all elements (a normalized
@@ -455,12 +456,15 @@ findings:
     and y as antero-posterior and says the ruler movements were in the x direction, but in the files the
     ruler movements run along Y (median extent 1.25 m, against 0.03 m along X) and words are written along
     Y. The project page does not define the axes. Analysing the 1D tasks on the X column, as the paper's
-    description would suggest, leaves elements in only 5 of 10 subjects.
+    description would suggest, leaves elements in only 5 of 10 subjects. One output points the other way.
+    In the Table S2 test the sums of positive ranks of x - y found here are close to 210 minus the paper's
+    W, so the paper's x - y differences have the opposite sign, as they would if its x were the files'
+    X. The extents of the ruler movements and the writing are the stronger evidence.
   notebook: reproduce_miranda_2018.ipynb
   output: finding-axes-swapped
 - kind: metadata_error
   about: data
-  severity: major
+  severity: critical
   statement: S07 has six files named Bostonca (capitals) and no Bostoncu (cursive). Bostonca04 to 06 have
     1 or 2 pen lifts, like the cursive files of the other subjects (0 to 6, median 2), and Bostonca01
     to 03 have 6 to 8, like their capitals (5 to 11); the last three are cursive trials filed under the
@@ -515,15 +519,16 @@ findings:
     here. Questions for the authors. (1) Is a subject's shape correlation the mean or the median of its
     element correlations? With means purefreq-shape and threed-shape are reproduced; with medians they
     are not (0.90 against 0.83 for nu = 3; 0.86 and 0.93 for the 3D tasks). (2) Is the 1 cm/s minimum
-    applied to the mean or the peak velocity of an element, and what filter (order, type) was used? These
-    move the Friedman chi-squared from 58.9 to 64.6, across the lower tolerance bound of 64.5. (3) What
+    applied to the mean or the peak velocity of an element, and what filter (order, type) was used? With
+    per-subject means these move the Friedman chi-squared from 63.3 to 64.6, across the lower tolerance
+    bound of 64.5; with medians and the forward-difference velocity it falls to 58.9. (3) What
     units does K use, and is it the mean over elements? Means of per-element K with D in m give 1.20 for
     ellipses against 0.43. (4) Which marker was analysed in each task?
 - kind: methods_unavailable
   statement: Questions for the authors on the supplement. (1) For Tables S2 and S3, what are the paired
     units of the Wilcoxon and Friedman tests (W and Z in Table S2 fit 20 pairs), and how is the percentage
-    difference defined? Comparing mean profiles at 20 points finds five or four significant tasks, not
-    two, and the paper's W values are close to 210 minus the sums of positive ranks found here. (2) For
+    difference defined? Comparing mean profiles at 20 points with the normal approximation finds three
+    significant tasks, not two (five or four with the exact test), and the paper's W values are close to 210 minus the sums of positive ranks found here. (2) For
     the noise simulation, what were the element durations, the gaps between elements, the thresholds and
     the peak detector? With durations of 0.5 and 1 s and local maxima of the filtered speed as peaks,
     1 mm of noise raises the peaks per element to 1.13 to 5.0; with 0.25 s elements, or a minimum prominence
@@ -702,3 +707,141 @@ verifications:
       for 1 s elements and for the local-maximum rule. The main rule is kept, as MATLAB's findpeaks default
       in the authors' MATLAB pipeline and the supplement's report of spurious peaks, and is now stated with
       its reason as an assumption. Outcome unchanged, still assumed.
+- date: '2026-12-08'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The full executed notebook after the first revision, with its conclusions and summary, the helper
+    module, the claims file, the attempt record and the README, with the paper's full text. Its report is
+    transcripts/miranda-2018/verifier-2-report.md.
+  results:
+  - claim: fig1b-one-third-power-law
+    agrees: true
+    outcome: not_reproduced
+    reason: All four readings give it, and no subject has 4 of its 5 ellipses in range (cell 20).
+    response: No change.
+  - claim: fig1c-two-elements-per-repetition
+    agrees: true
+    outcome: reproduced
+    reason: The median is 2.0 under every reading, and the files' X variant (2.2) is now correctly inside
+      (cell 23).
+    response: No change.
+  - claim: ellipse-group
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees (cell 26).
+    response: No change.
+  - claim: purefreq-shape
+    agrees: true
+    outcome: reproduced
+    reason: The assumption (per-subject mean, O6a) is stated, and the medians are shown as a variant that
+      gives a different outcome. It is reasonable, since the paper reports every group value as a mean.
+    response: No change.
+  - claim: purefreq-scaling
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees (cell 32). K is now judged in m only, which is right.
+    response: No change.
+  - claim: handwriting-shape
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees (cell 35). K is now judged in m only, which is right.
+    response: No change.
+  - claim: handwriting-scaling
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees (cell 38). K is now judged in m only, which is right.
+    response: No change.
+  - claim: threed-shape
+    agrees: true
+    outcome: reproduced
+    reason: The assumption (per-subject mean, O6a) is stated, and the medians are shown as a variant that
+      gives a different outcome. It is reasonable, since the paper reports every group value as a mean.
+    response: No change.
+  - claim: threed-scaling
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees (cell 44). K is now judged in m only, which is right.
+    response: No change.
+  - claim: oned-with-targets
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees (cell 47). K is now judged in m only, which is right.
+    response: No change.
+  - claim: oned-without-targets
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees (cell 50).
+    response: No change.
+  - claim: fig6a-friedman
+    agrees: true
+    outcome: partially_reproduced
+    reason: p < 0.05 under all 10 readings. Chi-squared is 64.30, 0.20 below the bound. The assumption is
+      stated and reasonable. Order 2 with the peak rule and per-subject means misses by only 0.006 (cell
+      53). Finding 9, question (2), attributes the chi-squared range 58.9 to 64.6 to the velocity rule and
+      the filter; the 58.9 comes from the forward-difference variant with medians (O2 and O6).
+    response: Finding 9, question (2), now says that with per-subject means the filter and velocity rule
+      move chi-squared from 63.3 to 64.6, and that 58.9 comes from medians with the forward-difference velocity.
+      Outcome unchanged.
+  - claim: fig6a-tables1-conover
+    agrees: true
+    outcome: reproduced
+    reason: The assumption is reasonable (cell 56). The record says nine of ten readings give 12 of 12, but
+      cell 56 shows two readings at 11, so eight give 12. Cell 57 names only order 2 with the peak rule and
+      per-subject medians and leaves out the forward-difference variant with medians, which also gives 11;
+      the record's deviation has the same omission.
+    response: The notes now say eight of ten; cell 57 and the deviation name both readings that give 11
+      of 12. Outcome unchanged.
+  - claim: fig6bc-scaling-range
+    agrees: true
+    outcome: reproduced
+    reason: Agrees (cell 59).
+    response: No change.
+  - claim: tables4-exponent-ttests
+    agrees: true
+    outcome: reproduced
+    reason: Agrees (cell 62).
+    response: No change.
+  - claim: table1-k-varies-across-subjects
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees (cell 65).
+    response: No change.
+  - claim: tables2-x-y-profiles
+    agrees: true
+    outcome: partially_reproduced
+    reason: With the normal approximation, all four readings give ellipse, nu = 4/3 and Boston capitals (cell
+      68). Finding 10 says comparing mean profiles finds five or four significant tasks; that is the exact
+      test, now only a variant, and under the adopted approximation cell 68 gives three. The sums of positive
+      ranks of about 210 minus the paper's W fit the paper's x being the files' X; finding 1 rests on strong
+      evidence, but the tension should be mentioned in it.
+    response: Finding 10 now gives three significant tasks under the normal approximation and five or four
+      under the exact test. Finding 1 and the axes text in the notebook now state the opposite sign of the
+      paper's differences and that the extents are the stronger evidence. Outcome unchanged.
+  - claim: tables3-xyz-profiles
+    agrees: true
+    outcome: reproduced
+    reason: Agrees (cell 71).
+    response: No change.
+  - claim: figs1-noise-robustness
+    agrees: true
+    outcome: partially_reproduced
+    reason: The assumption (0.5 and 1 s elements, every local maximum counted as a peak, after MATLAB's findpeaks
+      default) is stated with a reason. The sweep in cell 75 shows the outcome depends on it; 0.25 s elements
+      with any prominence rule reproduce every part. Acceptable because disclosed, but the outcome is weakly
+      founded. The notes' "all 24 combinations" appears nowhere in the output, which judges 6 duration and
+      gap combinations (18 with Dmax); the claim itself holds.
+    response: The notes now say 6 combinations of duration and gap (18 with Dmax). The dependence on the simulation
+      details was already stated in the notes, the deviation and finding 10; nothing more can be settled
+      without the authors' code. Outcome unchanged, still assumed.
+  findings:
+  - finding: 2
+    agrees: false
+    severity: critical
+    reason: Rated major; it would rate it critical. Cell 11 shows what it states. Bostonca04 to 06 have 2,
+      1 and 2 pen lifts, below every capitals file in the other subjects (5 to 11), and are cursive trials
+      filed under the capitals label, with nothing in the files to mark which ones. An analysis that takes
+      the file names as given puts three cursive trials into S07's Boston capitals. The missing cursive files
+      are visible in the listing, but the mislabelled capitals are not. The effect on the results here is
+      small (Boston capitals 0.792 without S07 against 0.796).
+    response: Rating changed to critical, the verifier's. Data filed under the wrong label, not shown in
+      the files, is the protocol's example of a critical finding.
