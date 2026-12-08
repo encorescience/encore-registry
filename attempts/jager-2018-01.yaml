@@ -1,0 +1,965 @@
+schema_version: 3
+id: jager-2018-01
+datasets:
+- archive: physionet
+  id: tpehgt
+  version: 1.0.0
+  doi: 10.13026/c2166r
+  relation: primary
+paper: doi:10.1371/journal.pone.0202125
+date: '2026-12-03'
+entry: jager-2018
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/47016642739
+inputs:
+- what: The Term-Preterm EHG Database, 300 records, read for the four claims the paper makes on it (data elsewhere); each
+    record's header and signal file checked against the version's SHA256SUMS.txt.
+  source: PhysioNet tpehgdb 1.0.1, doi:10.13026/C2FW2V
+outcomes:
+- claim: tpehgt-composition
+  outcome: partially_reproduced
+  notebook: reproduce_jager_2018.ipynb
+  output: claim:tpehgt-composition
+  measured:
+  - 13
+  - 13
+  - 5
+  - 47
+  - 47
+  - 53
+  - 53
+  - 53
+  - 30.19
+  - 33.69
+  - 38.08
+  - 81.93
+  - 88.12
+  - 83.02
+  - 88.53
+  - 102.22
+  notes: 15 of the 16 values hold. Record and interval counts are exact; mean recording week 30.19 (SD 2.76), mean delivery
+    weeks 33.69 (SD 1.97) and 38.08 (SD 1.04), as printed. Mean lengths of preterm and term contraction and dummy intervals
+    are 81.9, 88.1, 83.0 and 88.5 s. The 53 non-pregnant dummy intervals have a mean length of 102.2 s (SD 36.7), outside
+    92 +- 9.2 s; their positions are copied from term records (findings 1 and 2).
+- claim: labor-split-counts
+  outcome: reproduced
+  notebook: reproduce_jager_2018.ipynb
+  output: claim:labor-split-counts
+  measured:
+  - 35
+  - 12
+  - 41
+  - 12
+  notes: With labor as delivery at most three weeks after recording, the intervals of each type split into 35, 12, 41 and
+    12. With less than three weeks, the term groups are 46 and 7 (tpehgt_t002, recorded in week 34, delivered in week 37,
+    moves to nonlabor).
+  deviations:
+  - The paper's "boundary of three weeks" (Results, Characterization, paragraphs 1 and 2) is read as delivery at most three
+    weeks after recording, the reading of O4 that gives the paper's counts; the other reading is shown.
+- claim: fig5-6-example-spectrograms
+  outcome: reproduced
+  notebook: reproduce_jager_2018.ipynb
+  output: claim:fig5-6-example-spectrograms
+  notes: Fraction of time-averaged 0.08 to 5 Hz power in B1, tpehgt_t011 against tpehgt_p006, S3 0.113 against 0.038 (ratio
+    2.99) and TOCO 0.146 against 0.043 (3.38) with the order 4 filter; 3.13 and 3.43 with order 2. PA in B1 of the entire
+    signal, S3 0.102 against 0.032 and TOCO 0.276 against 0.007.
+  deviations:
+  - The spectrogram overlap (75%) is a standard choice; the Methods give the 256-sample Hanning window and the filter.
+- claim: fig7-b1-peak-frequency
+  outcome: not_reproduced
+  notebook: reproduce_jager_2018.ipynb
+  output: claim:fig7-b1-peak-frequency
+  measured:
+  - 1.014
+  - 1.439
+  notes: 123 values (41 term nonlabor contraction intervals in S2, S3 and TOCO, 10 records). Reading (a), 10th to 90th percentile,
+    1.014 to 1.439 Hz; reading (b), minimum to maximum, 1.000 to 1.871 Hz; median 1.302 Hz. Neither lies within 1.08 to 1.65
+    Hz; 24 values lie below 1.08 Hz (13 of them maxima at the lower band edge of 1.0 Hz, 11 local maxima inside B1) and 2
+    above 1.65 Hz. The upper end of (a) is within 1.5 +- 0.15 Hz. In 13 of the 123 values, all at the lower edge, the maximum
+    within B1 is at the band edge, not a local maximum inside the band; with
+    the highest local maximum inside B1 instead, the range is 1.059 to 1.444 Hz (10th to 90th percentile) and 1.014 to 1.985
+    Hz overall, 15 values below 1.08 Hz, which does not reproduce the claim either.
+- claim: harmonics-b2-b3
+  outcome: reproduced
+  notebook: reproduce_jager_2018.ipynb
+  output: claim:harmonics-b2-b3
+  measured: 0.524
+  notes: Both harmonics matched within 0.1 Hz in 44 of 84 term nonlabor intervals of S2 and S3 with PA in B1 at or above their
+    group median (0.333 to 0.714 by signal and type). The same rule gives 21 of 72 (0.292) in preterm nonlabor intervals.
+    44 of 84 is one interval above half.
+- claim: table1-contraction-pa-b1
+  outcome: not_reproduced
+  notebook: reproduce_jager_2018.ipynb
+  output: claim:table1-contraction-pa-b1
+  measured:
+  - 0.032
+  - 0.016
+  - 0.017
+  - 0.022
+  - 0.052
+  - 0.027
+  - 0.042
+  - 0.027
+  - 0.051
+  - 0.029
+  - 0.049
+  - 0.103
+  - 0.046
+  - 0.022
+  - 0.032
+  - 0.013
+  notes: 4 of 16 medians within 10% (main reading), 5 with filter order 2, 3 with zero padding, 4 with the depositors' filtered
+    channel; in no reading is the group order as printed in all four signals. TOCO term nonlabor is the highest group (0.103
+    against 0.123) and term labor the lowest (0.013, as printed).
+  deviations:
+  - The FFT length (O3) is the interval length; zero padding to a power of two is a variant. The moving average spans the
+    odd number of bins nearest 0.1 Hz, centred (standard choice).
+- claim: table1-dummy-pa-b1
+  outcome: not_reproduced
+  notebook: reproduce_jager_2018.ipynb
+  output: claim:table1-dummy-pa-b1
+  measured:
+  - 0.132
+  - 0.024
+  - 0.055
+  - 0.012
+  - 0.182
+  - 0.024
+  - 0.06
+  - 0.021
+  - 0.289
+  - 0.085
+  - 0.208
+  - 0.086
+  - 0.581
+  - 0.05
+  - 0.214
+  - 0.017
+  notes: 5 of 16 medians within 10% (main reading), 8 with filter order 2, 7 with zero padding, 5 with the depositors' filtered
+    channel; the group order is not as printed in all signals in any reading. S1 term labor 0.581 against 0.328, S3 term nonlabor
+    0.208 against 0.132.
+  deviations:
+  - As for table1-contraction-pa-b1.
+- claim: table1-ratio-toco-s2
+  outcome: not_reproduced
+  notebook: reproduce_jager_2018.ipynb
+  output: claim:table1-ratio-toco-s2
+  measured:
+  - 4.766
+  - 1.854
+  - 6.964
+  - 3.502
+  - 3.772
+  - 1.067
+  - 4.195
+  - 3.502
+  notes: TOCO has the largest ratio in all four comparisons, but S2 is second only in one (dummy, ratio to the larger preterm
+    median); S3 is second in the other three. One of eight values within 10% (S2, dummy, maximum ratio, 3.50 against 3.31).
+    With filter order 2 the order holds in three of four.
+- claim: fig13-dummy-above-contraction
+  outcome: partially_reproduced
+  notebook: reproduce_jager_2018.ipynb
+  output: claim:fig13-dummy-above-contraction
+  notes: Dummy above contraction in 11 of 12 group and EHG signal pairs (S2 preterm labor, ratio 0.88, is the exception),
+    in every reading. TOCO dummy to contraction ratios 0.576, 0.757, 0.842 and 1.248 (main reading), one just below 0.58;
+    within 0.58 to 1.61 in the three variants.
+- claim: fig13-s1-strongest-dummy
+  outcome: reproduced
+  notebook: reproduce_jager_2018.ipynb
+  output: claim:fig13-s1-strongest-dummy
+  notes: S1 has the highest dummy median in all four groups (0.132, 0.182, 0.289, 0.581) in every reading.
+- claim: term-above-preterm-pa-b1
+  outcome: partially_reproduced
+  notebook: reproduce_jager_2018.ipynb
+  output: claim:term-above-preterm-pa-b1
+  seed_sensitive: true
+  notes: Term mean above preterm mean in all six cases. Under the claim's seed p < 0.01 in four (TOCO contraction p = 0.0001;
+    S2, S3 and TOCO dummy p from 2e-06 to 2.3e-05); S2 and S3 contraction give 0.0114 and 0.0107. Over the five seeds those
+    two range 0.0076 to 0.0114 and 0.0080 to 0.0107, and all six hold under the other four seeds. Unbalanced 47 against 53,
+    p = 0.015 and 0.016. The paper prints p <= 1e-3 for S2 contraction and 0.002 for S3 contraction.
+  deviations:
+  - SMOTE with five neighbours (O5, a standard choice), applied to the features of the task before ranking and cross-validation,
+    as the balanced counts printed in the paper imply (M6).
+  - The level 0.01 is the claims file's choice; the paper names none.
+- claim: fig13-term-labor-drop
+  outcome: reproduced
+  notebook: reproduce_jager_2018.ipynb
+  output: claim:fig13-term-labor-drop
+  notes: TOCO term labor median below half the term nonlabor median for contraction (0.13) and dummy (0.19) intervals, and
+    term nonlabor TOCO above both preterm medians, in every reading. In S2 and S3 term labor is 0.77 and 0.66 of term nonlabor
+    (contraction) and 0.59 and 1.03 (dummy), so the drop is absent in S3 dummy, as in Table 1.
+- claim: fig15-nonpregnant-like-preterm
+  outcome: partially_reproduced
+  notebook: reproduce_jager_2018.ipynb
+  output: claim:fig15-nonpregnant-like-preterm
+  notes: Under each reading the non-pregnant median is closer to the preterm than to the term median in S1, S2 and S3, and
+    closer to term in TOCO (non-pregnant 0.061; preterm and term 0.022 and 0.081 for contraction, 0.016 and 0.044 for dummy,
+    0.018 and 0.064 pooled).
+- claim: fig15-dummy-more-separable
+  outcome: partially_reproduced
+  notebook: reproduce_jager_2018.ipynb
+  output: claim:fig15-dummy-more-separable
+  measured:
+  - 0.525
+  - 0.442
+  - 0.68
+  - 0.822
+  - 0.537
+  - 1.058
+  notes: Dummy above contraction for S2 (0.822 against 0.525), S3 (0.537 against 0.442) and TOCO (1.058 against 0.680), not
+    for S1 (0.109 against 0.474), under all five seeds (ranges, contraction S2 0.509 to 0.552, dummy S2 0.713 to 0.822, dummy
+    TOCO 1.008 to 1.060). None of the six Table 2 values is within 10%; the measured ones are 2.5 to 8.2 times the printed
+    ones.
+  deviations:
+  - SMOTE with five neighbours (O5, a standard choice), applied to the features of the task before ranking and cross-validation,
+    as the balanced counts printed in the paper imply (M6).
+  - The Bhattacharyya criterion is the univariate normal Bhattacharyya distance (O8); the paper gives no formula.
+- claim: fig16-se-b1-toco
+  outcome: not_reproduced
+  notebook: reproduce_jager_2018.ipynb
+  output: claim:fig16-se-b1-toco
+  assumed: true
+  notes: 'Digital-units reading, (ii) and (iii) hold: non-pregnant TOCO median 1.230 above pregnant TOCO medians (0.286 to
+    0.314), and TOCO below S1, S2 and S3 in every pregnant group. (i) fails: the sample entropy is undefined in 39, 20 and
+    26 of the 53 non-pregnant intervals of S1, S2 and S3, and the non-pregnant EHG medians are above TOCO under each treatment
+    of these values (2.197, 2.197 and 3.135 with the largest finite value; 13.863, 2.197 and 3.135 with ln(K(K-1)/2); 1.538,
+    1.504 and 1.723 left out). With one tolerance in mV for every record (0.15/819 mV) no value is undefined and (i) and (ii)
+    fail, the non-pregnant TOCO median (0.260) being the lowest of all groups. With r = 0.15 SD, (i) and (ii) hold (TOCO 0.689
+    against EHG at most 0.498) and (iii) holds in one group of four, which would be partially reproduced. With r = 0.15 mV
+    every value is 0.'
+  deviations:
+  - The paper gives the sample entropy tolerance as r = 0.15 (Methods, Sample entropy, "m = 3 and r = 0.15 ... adopted from
+    the previous study") without saying what it is relative to (O1). Three readings were run; r = 0.15 mV gives 0 for every
+    interval. The outcome rests on r = 0.15 in the units the values are stored in (0.15/819 mV for pregnant, 0.15/13107 mV
+    for non-pregnant records), an assumption; it is the paper's literal statement, and with it the paper's own Table 6 subsets
+    give the accuracies of Table 7. Results under r = 0.15 times the segment's SD are shown beside it.
+  - 'Undefined sample entropies (no match of length m + 1; under the digital-units reading only in non-pregnant intervals
+    here and in 21 term records of the TPEHG DB) are set to the largest finite value of the feature for the same signal, an
+    assumption: the paper does not say how they were treated and keeps every interval and record. Round 1 set them to ln(K
+    (K - 1) / 2), about 14 per interval and 20 per record, far outside the feature''s range; that treatment, and leaving the
+    values out, are shown as variants.'
+  - Because the digital-units reading gives the non-pregnant records a tolerance 16 times smaller in mV (their stored gain
+    is 13107 per mV against 819), the claim is also run with one tolerance in mV for every record, 0.15/819 mV, as a variant.
+- claim: table2-pa-top-ranked
+  outcome: reproduced
+  notebook: reproduce_jager_2018.ipynb
+  output: claim:table2-pa-top-ranked
+  notes: The three top-ranked features are PA features in all four rankings, under both sample entropy readings and all five
+    seeds. S2 PA in B2 ranks first in three of four under the claim's seed (four under one other seed with r = 0.15 SD).
+  deviations:
+  - SMOTE with five neighbours (O5, a standard choice), applied to the features of the task before ranking and cross-validation,
+    as the balanced counts printed in the paper imply (M6).
+  - Univariate normal Bhattacharyya distance (O8).
+- claim: table3-pa-b1-classification
+  outcome: not_reproduced
+  notebook: reproduce_jager_2018.ipynb
+  output: claim:table3-pa-b1-classification
+  measured:
+  - 59.59
+  - 68.09
+  - 65.77
+  - 69.96
+  - 73.5
+  - 78.5
+  - 79.43
+  - 93.58
+  - 63.41
+  - 60.79
+  - 63.71
+  - 64.21
+  - 67.99
+  - 68.52
+  - 72.3
+  - 62.91
+  notes: 10 of 12 CA values within 10% under every seed; S2 with TOCO contraction gives 65.77% (nonlabor, against 75.61%;
+    65.49 to 65.98 over seeds) and 64.21% (all, against 74.53%; 63.05 to 64.21). Nonlabor dummy S2 and TOCO, CA 78.50% (78.50
+    to 79.02), Se 93.6%, Sp 63.4%, AUC 79.43% (79.43 to 81.67), within tolerance and above contraction. Over all intervals
+    dummy CA 72.30% exceeds contraction CA 64.21%, the reverse of the paper, and contraction AUC is 62.91% (62.91 to 65.04)
+    against 76.82%. AUC is the pooled reading (O7 a); per-fold AUC differs from it by -0.4 to +2.7 points. Se and Sp with
+    preterm positive (O6 a).
+  deviations:
+  - SMOTE with five neighbours (O5, a standard choice), applied to the features of the task before ranking and cross-validation,
+    as the balanced counts printed in the paper imply (M6).
+  - QDA with a ridge of 1e-9 times the mean variance on each class covariance, for numerical stability only; stratified folds
+    (standard choices).
+- claim: table4-s2-se-b2-most-selected
+  outcome: not_reproduced
+  notebook: reproduce_jager_2018.ipynb
+  output: claim:table4-s2-se-b2-most-selected
+  assumed: true
+  seed_sensitive: true
+  notes: 'Digital-units reading, claim''s seed: S2 SE in B2 selected in 7 of 8 tasks, first or second in 2 (4 needed); S2
+    SE in B3 selected in 8 and first or second in 5, so S2 SE in B2 is not the most often selected. Other four seeds: S2 SE
+    in B2 selected in 8 and tied with S2 SE in B3 as most often selected, first or second in 2 or 3, which is partially reproduced.
+    With r = 0.15 SD it is selected in 6 to 8 tasks and never first or second; under the claim''s seed it ties as most often
+    selected (7, with S2 MF in B3), which would be partially reproduced. These tasks use pregnant intervals only, where no
+    sample entropy is undefined and all records share one gain.'
+  deviations:
+  - The paper gives the sample entropy tolerance as r = 0.15 (Methods, Sample entropy, "m = 3 and r = 0.15 ... adopted from
+    the previous study") without saying what it is relative to (O1). Three readings were run; r = 0.15 mV gives 0 for every
+    interval. The outcome rests on r = 0.15 in the units the values are stored in (0.15/819 mV for pregnant, 0.15/13107 mV
+    for non-pregnant records), an assumption; it is the paper's literal statement, and with it the paper's own Table 6 subsets
+    give the accuracies of Table 7. Results under r = 0.15 times the segment's SD are shown beside it.
+  - SMOTE with five neighbours (O5, a standard choice), applied to the features of the task before ranking and cross-validation,
+    as the balanced counts printed in the paper imply (M6).
+  - QDA with a ridge of 1e-9 times the mean variance on each class covariance, for numerical stability only; stratified folds
+    (standard choices).
+  - Selection (M9) as the Methods describe it; the holdout is stratified, the SFS adds features over the entire set, a run's
+    subset ends at its minimum cross-validation error, and the final features are the most frequent, ranked by frequency (Methods,
+    Assessing separability, paragraphs 2 and 3).
+- claim: table5ab-preterm-term-classification
+  outcome: reproduced
+  notebook: reproduce_jager_2018.ipynb
+  output: claim:table5ab-preterm-term-classification
+  measured:
+  - 87.7
+  - 92.64
+  - 90.06
+  - 95.73
+  - 86.04
+  - 89.13
+  - 88.33
+  - 94.3
+  notes: 'Digital units, selection rerun (O9 b): all 8 CA and AUC values within 10% under all five seeds (CA 87.70 to 89.37,
+    88.36 to 90.31, 86.04 to 88.14 and 87.48 to 89.50 over seeds). Under the claim''s seed dummy CA exceeds contraction CA
+    in both signal pairs (2.36 and 2.30 points; SD over repetitions 0.83 to 1.66). Under the seeds plus 1000, 2000 and 3000
+    dummy CA is below contraction CA in one pair (by 0.06, 1.01 and 0.57 points), which is partially reproduced; under the
+    seed plus 4000 both hold. With the Table 4 subsets (O9 a) 5 of 8 values hold (CA 77.20 and 77.83 for contraction are low).
+    With r = 0.15 SD 3 of 8 (Table 4 subsets) and 5 to 7 of 8 (rerun) hold, so the outcome rests on the digital-units reading.
+    Round 1 reported at most 4 of 8 values within tolerance; its count added the CA and AUC checks as numpy booleans, which
+    counted a task once when both held.'
+  deviations:
+  - The paper gives the sample entropy tolerance as r = 0.15 (Methods, Sample entropy, "m = 3 and r = 0.15 ... adopted from
+    the previous study") without saying what it is relative to (O1). Three readings were run; r = 0.15 mV gives 0 for every
+    interval. The outcome rests on r = 0.15 in the units the values are stored in (0.15/819 mV for pregnant, 0.15/13107 mV
+    for non-pregnant records), an assumption; it is the paper's literal statement, and with it the paper's own Table 6 subsets
+    give the accuracies of Table 7. Results under r = 0.15 times the segment's SD are shown beside it.
+  - SMOTE with five neighbours (O5, a standard choice), applied to the features of the task before ranking and cross-validation,
+    as the balanced counts printed in the paper imply (M6).
+  - QDA with a ridge of 1e-9 times the mean variance on each class covariance, for numerical stability only; stratified folds
+    (standard choices).
+  assumed: true
+  seed_sensitive: true
+- claim: table5cd-labor-nonlabor-classification
+  outcome: reproduced
+  notebook: reproduce_jager_2018.ipynb
+  output: claim:table5cd-labor-nonlabor-classification
+  measured:
+  - 87.48
+  - 95.11
+  - 92.37
+  - 97.58
+  - 84.34
+  - 92.09
+  - 86.78
+  - 94.66
+  notes: 'Digital units, Table 4 subsets (O9 a): all 8 values within 10% under all five seeds; S2 and S3 contraction AUC 95.11
+    against 87.79 (upper bound 96.57). For S2 and S3 dummy CA exceeds contraction CA by 4.89 points under the claim''s seed
+    and 1.01 to 4.89 over seeds. With the selection rerun (O9 b) 7 of 8 hold (S2 and S3 contraction AUC 99.28). With r = 0.15
+    SD 6 or 7 of 8 hold under each feature reading and seed, so the outcome rests on the digital-units reading. Round 1 reported
+    4 of 8 because of a counting error (see table5ab).'
+  deviations:
+  - The paper gives the sample entropy tolerance as r = 0.15 (Methods, Sample entropy, "m = 3 and r = 0.15 ... adopted from
+    the previous study") without saying what it is relative to (O1). Three readings were run; r = 0.15 mV gives 0 for every
+    interval. The outcome rests on r = 0.15 in the units the values are stored in (0.15/819 mV for pregnant, 0.15/13107 mV
+    for non-pregnant records), an assumption; it is the paper's literal statement, and with it the paper's own Table 6 subsets
+    give the accuracies of Table 7. Results under r = 0.15 times the segment's SD are shown beside it.
+  - SMOTE with five neighbours (O5, a standard choice), applied to the features of the task before ranking and cross-validation,
+    as the balanced counts printed in the paper imply (M6).
+  - QDA with a ridge of 1e-9 times the mean variance on each class covariance, for numerical stability only; stratified folds
+    (standard choices).
+  assumed: true
+- claim: table6-nonpregnant-one-toco-feature
+  outcome: not_reproduced
+  notebook: reproduce_jager_2018.ipynb
+  output: claim:table6-nonpregnant-one-toco-feature
+  measured:
+  - 3
+  - 2
+  - 12
+  - 11
+  notes: 'Digital units, undefined values set to the largest finite value, claim''s seed: with S2 and TOCO a single TOCO sample
+    entropy is kept in three of four tasks, but in B1, and 9 features against term contraction intervals; with S2 and S3,
+    3, 2, 12 and 11 features against 6, 3, 5 and 2 (one within one; over seeds the last two range 3 to 12 and 3 to 11). With
+    undefined values set to ln(K(K-1)/2), 2, 2, 3 and 2, and the single TOCO feature again in B1. With one tolerance in mV
+    for every record 12 to 17 features, with r = 0.15 SD 9 to 15, in every task. No reading selects a single TOCO SE in B2
+    or B3 in any task or seed. Sample entropies are selected in all eight tasks under every reading.'
+  deviations:
+  - The paper gives the sample entropy tolerance as r = 0.15 (Methods, Sample entropy, "m = 3 and r = 0.15 ... adopted from
+    the previous study") without saying what it is relative to (O1). Three readings were run; r = 0.15 mV gives 0 for every
+    interval. The outcome rests on r = 0.15 in the units the values are stored in (0.15/819 mV for pregnant, 0.15/13107 mV
+    for non-pregnant records), an assumption; it is the paper's literal statement, and with it the paper's own Table 6 subsets
+    give the accuracies of Table 7. Results under r = 0.15 times the segment's SD are shown beside it.
+  - 'Undefined sample entropies (no match of length m + 1; under the digital-units reading only in non-pregnant intervals
+    here and in 21 term records of the TPEHG DB) are set to the largest finite value of the feature for the same signal, an
+    assumption: the paper does not say how they were treated and keeps every interval and record. Round 1 set them to ln(K
+    (K - 1) / 2), about 14 per interval and 20 per record, far outside the feature''s range; that treatment, and leaving the
+    values out, are shown as variants.'
+  - The 53 term intervals are not balanced; preterm intervals are raised from 47 to 53 by SMOTE (M6).
+  - Because the digital-units reading gives the non-pregnant records a tolerance 16 times smaller in mV (their stored gain
+    is 13107 per mV against 819), the claim is also run with one tolerance in mV for every record, 0.15/819 mV, as a variant.
+- claim: table7-nonpregnant-classification
+  outcome: reproduced
+  notebook: reproduce_jager_2018.ipynb
+  output: claim:table7-nonpregnant-classification
+  measured:
+  - 99.06
+  - 99.25
+  - 98.9
+  assumed: true
+  notes: 'Digital units, undefined values set to the largest finite value: all eight CA values at least 98% with the Table
+    6 subsets (lowest 98.90%, 98.77% over seeds) and with the rerun (lowest 99.06%, 98.99% over seeds), under all five seeds.
+    Non-pregnant against preterm contraction, S2 and S3, Table 6 subset, CA 99.06% under every seed and AUC 99.06 to 99.25%
+    (printed 99.06% and 99.78%); 99.06% is 105 of 106 intervals correct in every repetition. The same with undefined values
+    set to ln(K(K-1)/2). With one tolerance in mV for every record the Table 6 subsets give 54.59% to 86.26% and the rerun
+    95.28% to 99.81% (3 or 4 of 8 at least 98%); with r = 0.15 SD 43.52% to 92.86% and 95.94% to 99.94% (three of eight).
+    The near-perfect separation by the Table 6 subsets depends on the 16-fold smaller tolerance in mV that the digital-units
+    reading gives the non-pregnant records, which follows from their stored gain; with one tolerance in mV the separation
+    is much reduced, not removed, since the rerun still reaches CA 95.28% or more.'
+  deviations:
+  - The paper gives the sample entropy tolerance as r = 0.15 (Methods, Sample entropy, "m = 3 and r = 0.15 ... adopted from
+    the previous study") without saying what it is relative to (O1). Three readings were run; r = 0.15 mV gives 0 for every
+    interval. The outcome rests on r = 0.15 in the units the values are stored in (0.15/819 mV for pregnant, 0.15/13107 mV
+    for non-pregnant records), an assumption; it is the paper's literal statement, and with it the paper's own Table 6 subsets
+    give the accuracies of Table 7. Results under r = 0.15 times the segment's SD are shown beside it.
+  - 'Undefined sample entropies (no match of length m + 1; under the digital-units reading only in non-pregnant intervals
+    here and in 21 term records of the TPEHG DB) are set to the largest finite value of the feature for the same signal, an
+    assumption: the paper does not say how they were treated and keeps every interval and record. Round 1 set them to ln(K
+    (K - 1) / 2), about 14 per interval and 20 per record, far outside the feature''s range; that treatment, and leaving the
+    values out, are shown as variants.'
+  - QDA with a ridge of 1e-9 times the mean variance on each class covariance, for numerical stability only; stratified folds
+    (standard choices).
+  - Features as O9 (a), the subsets printed in Table 6, first; the rerun (b) is shown beside them.
+  - Because the digital-units reading gives the non-pregnant records a tolerance 16 times smaller in mV (their stored gain
+    is 13107 per mV against 819), the claim is also run with one tolerance in mV for every record, 0.15/819 mV, as a variant.
+- claim: tpehgdb-pa-top-ranked
+  outcome: reproduced
+  notebook: reproduce_jager_2018_tpehgdb.ipynb
+  output: claim:tpehgdb-pa-top-ranked
+  measured:
+  - 0.53
+  - 0.17
+  assumed: true
+  notes: 'Digital units, undefined values set to the largest finite value: the top-ranked feature is a PA feature in both
+    tasks under all five seeds (S3 PA in B3, 0.442, early; S1 PA in B2, 0.530, all), and 5 or 6 of the top six for all records
+    are PA features. The same with r = 0.15 SD (6 of 6) and with the 21 records holding an undefined value left out (5 or
+    6). With undefined values set to ln(K(K-1)/2), the round 1 treatment, the top features are the sample entropies with undefined
+    values and the first PA ranks 3rd to 5th, which is why round 1 found not reproduced. S1 PA in B2 (all) is 0.484 to 0.532
+    over seeds against 0.222; S3 PA in B2 (early) 0.163 to 0.190 against 0.083 (O8). ADASYN gives 140 preterm against 143
+    term (early) and 267 against 262 (all), where the paper reports 140 and 256.'
+  deviations:
+  - Sample entropy under both readings of O1, r = 0.15 in stored units (0.15/13107 mV for every record) and r = 0.15 SD; the
+    outcome rests on the first, as in the main notebook, an assumption. Round 1 ran only the first.
+  - 'Undefined sample entropies (no match of length m + 1; under the digital-units reading only in non-pregnant intervals
+    here and in 21 term records of the TPEHG DB) are set to the largest finite value of the feature for the same signal, an
+    assumption: the paper does not say how they were treated and keeps every interval and record. Round 1 set them to ln(K
+    (K - 1) / 2), about 14 per interval and 20 per record, far outside the feature''s range; that treatment, and leaving the
+    values out, are shown as variants.'
+  - ADASYN with five neighbours, before ranking (M6, O5).
+- claim: tpehgdb-se-most-selected
+  outcome: not_reproduced
+  notebook: reproduce_jager_2018_tpehgdb.ipynb
+  output: claim:tpehgdb-se-most-selected
+  measured:
+  - 22
+  - 32
+  notes: 'Digital units, undefined values set to the largest finite value: the criterion fails under all five seeds. Claim''s
+    seed, early records: first selected S3 PA in B3 and 2 sample entropies in the top eight; all records: first S1 PA in B1,
+    7 sample entropies in the top eight. The first feature is a PA feature for early records under four seeds and for all
+    records under four. With r = 0.15 SD and with undefined values set to ln(K(K-1)/2), both tasks hold only under the seed
+    plus 3000. Features kept 22 (early) and 32 (all; 33 under the other seeds), against 22 and 32. Sample entropies and median
+    frequencies are kept about equally often (8 and 8; 12 and 11 or 12).'
+  deviations:
+  - Sample entropy under both readings of O1, r = 0.15 in stored units (0.15/13107 mV for every record) and r = 0.15 SD; the
+    first is adopted as in the main notebook, but the outcome is the same under both readings and both treatments of undefined
+    values at the claim's seed, so it does not rest on the assumption. Round 1 ran only the first.
+  - 'Undefined sample entropies (no match of length m + 1; under the digital-units reading only in non-pregnant intervals
+    here and in 21 term records of the TPEHG DB) are set to the largest finite value of the feature for the same signal, an
+    assumption: the paper does not say how they were treated and keeps every interval and record. Round 1 set them to ln(K
+    (K - 1) / 2), about 14 per interval and 20 per record, far outside the feature''s range; that treatment, and leaving the
+    values out, are shown as variants.'
+  - ADASYN with five neighbours before selection (M6, O5).
+- claim: tpehgdb-table10-classification
+  outcome: reproduced
+  notebook: reproduce_jager_2018_tpehgdb.ipynb
+  output: claim:tpehgdb-table10-classification
+  measured:
+  - 99.96
+  - 100.0
+  - 100.0
+  - 100.0
+  - 93.76
+  - 98.96
+  - 94.16
+  - 99.09
+  notes: 'ADASYN before cross-validation, paper''s features, digital units: early CA 99.96% and 100.00% (5- and 10-fold),
+    AUC 100%; all records CA 93.76% and 94.16%, AUC 98.96% and 99.09%. All eight values within tolerance under both feature
+    readings, all five seeds and all three sample entropy readings (all records CA 93.76 to 96.09%). With ADASYN on the training
+    folds only, Se 0% and AUC 47.5 to 50.0% in both tasks. Diagnostics: in the early task the preterm covariance of each training
+    fold is singular (17 or 18 real preterm records in 22 features) and held-out preterm records lie 3% to 14% off the span
+    of the training preterm records, so their preterm density vanishes; for all records the covariance is near singular (smallest
+    to largest eigenvalue 2e-8 to 2e-7) and the posteriors of held-out records of both classes underflow, giving AUC about
+    50%. The result before cross-validation depends on synthetic records built from the test records. In that setting the
+    early preterm class is itself degenerate: its 19 real and 121 synthetic records span 18 of the 22 dimensions, every one
+    lies in the affine span of the 19 real records (off it by at most 2e-15 of its norm) and the term records lie off it (median
+    4%, minimum 0.5%), so the CA and AUC of about 100% likely reflect a degenerate QDA, not separable classes. The outcome
+    holds under every sample entropy reading and does not rest on the assumption.'
+  deviations:
+  - Sample entropy under both readings of O1, r = 0.15 in stored units (0.15/13107 mV for every record) and r = 0.15 SD; the
+    first is adopted as in the main notebook, but the outcome is the same under both readings and both treatments of undefined
+    values at the claim's seed, so it does not rest on the assumption. Round 1 ran only the first.
+  - 'Undefined sample entropies (no match of length m + 1; under the digital-units reading only in non-pregnant intervals
+    here and in 21 term records of the TPEHG DB) are set to the largest finite value of the feature for the same signal, an
+    assumption: the paper does not say how they were treated and keeps every interval and record. Round 1 set them to ln(K
+    (K - 1) / 2), about 14 per interval and 20 per record, far outside the feature''s range; that treatment, and leaving the
+    values out, are shown as variants.'
+  - ADASYN applied to the whole set before cross-validation, as the paper's counts imply; inside the training folds as a variant.
+  - QDA with a ridge of 1e-9 times the mean variance on each class covariance, for numerical stability only; stratified folds
+    (standard choices).
+- claim: tpehgdb-outperforms
+  outcome: not_reproduced
+  notebook: reproduce_jager_2018_tpehgdb.ipynb
+  output: claim:tpehgdb-outperforms
+  measured:
+  - 94.16
+  - 99.09
+  - 100.0
+  notes: 'All records, 10-fold: CA 94.16% and AUC 99.09% under the claim''s seed; CA is below 96.25% under every seed, feature
+    reading and sample entropy reading (at most 96.09%). Early records CA 100.00%, above 97%.'
+  deviations:
+  - Depends on tpehgdb-table10-classification; other methods are not rerun.
+findings:
+- kind: selection_undocumented
+  about: data
+  severity: minor
+  notebook: reproduce_jager_2018.ipynb
+  output: finding-nonpregnant-intervals-copied
+  statement: The interval boundaries of the five non-pregnant records are those of five term records (tpehgt_n001 those of
+    tpehgt_t002, n002 of t003, n003 of t008, n004 of t009, n005 of t013; 12 to 22 of 20 to 22 boundaries each), contraction
+    and dummy intervals of the term record alike, all marked as dummy. The paper says the non-pregnant dummy intervals were
+    annotated, and nothing in the files says that their positions were copied.
+- kind: other
+  about: data
+  severity: minor
+  notebook: reproduce_jager_2018.ipynb
+  output: claim:tpehgt-composition
+  statement: The mean length of the 53 non-pregnant dummy intervals in the files is 102.2 s (SD 36.7 s); the paper gives 92
+    s (SD 37 s). The other interval lengths, counts and weeks match the paper.
+- kind: methods_unavailable
+  about: paper
+  statement: 'The sample entropy tolerance is given as r = 0.15 without saying whether it is in mV, in the stored digital
+    units, or relative to the segment''s standard deviation. In the deposited files the non-pregnant records have a gain of
+    13107 per mV and the pregnant ones 819 per mV. With r = 0.15 digital units the paper''s Table 6 subsets give the accuracies
+    of Table 7 (99.06% where it prints 99.06%, and with one TOCO sample entropy 100% in three of four tasks and 98.96% in
+    the fourth), but the tolerance in mV is then 16 times
+    smaller for the non-pregnant records, whose band-limited amplitudes are of the same order; with one tolerance in mV for
+    every record (0.15/819 mV) the same subsets give 54.59% to 86.26%, and with r = 0.15 SD 43.52% to 92.86%. Question for
+    the authors: which units did the sample entropy use, and were the non-pregnant records processed at the gain of the deposited
+    files?'
+- kind: other
+  about: paper
+  statement: 'SMOTE and ADASYN were applied to the whole set before ranking and cross-validation, as the balanced counts the
+    paper reports imply, so synthetic records built from a test record are in its training folds. On the TPEHG DB the early-record
+    accuracy of about 100% holds this way, and with ADASYN on the training folds only QDA recognises no preterm record (Se
+    0%): the 17 or 18 real early preterm records of a training fold give a singular covariance in 22 features, and held-out
+    preterm records lie off their span. With ADASYN on the whole set the early preterm class, real and synthetic, lies in
+    the 18-dimensional span of its 19 real records, and term records lie off it, so the accuracy of about 100% likely reflects
+    this degeneracy, not separable classes. Question for the authors: were the classifiers evaluated with balancing inside the
+    training folds?'
+- kind: methods_unavailable
+  about: paper
+  statement: 'The spectrum (FFT length, form of the 0.1 Hz moving average) and the formula of the Bhattacharyya criterion
+    are not given. Under the readings run here the Table 1 medians of PA in B1 match in 3 to 8 of 16 cells and the Table 2
+    criterion values are 2.5 to 8.2 times those printed. Question for the authors: what FFT length, smoothing and Bhattacharyya
+    formula were used?'
+- kind: methods_unavailable
+  about: paper
+  statement: 'The paper does not say how undefined sample entropies (no matching template pair of length m + 1) were treated.
+    With r = 0.15 in stored units they occur in most non-pregnant EHG intervals of the TPEHGT DS and in 21 term records of
+    the TPEHG DB, and the treatment decides the TPEHG DB ranking of Table 8: with the value ln(K (K - 1) / 2) the sample entropies
+    rank first, with the largest finite value of the feature, or with those records left out, the PA features do, as the paper
+    reports. Question for the authors: how were undefined sample entropies handled?'
+verifications:
+- date: '2026-12-03'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebooks)
+  reviewed: The first executed notebooks with the conclusion cells and the summary removed, the helper module and the claims
+    file, with the paper's full text. The verifier tested sample_entropy, QDA, the cross-validation error and the spectrum
+    measures on synthetic inputs and found a counting error in judge5. Its report is transcripts/jager-2018/verifier-1-report.md.
+    It also noted that the adopted reading was stated inconsistently (problem 5, fixed in the notebooks) and that SMOTE and
+    selection before cross-validation inflate CA and AUC (problem 6, finding 4).
+  results:
+  - claim: tpehgt-composition
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 19: 15 of 16 values hold. All counts and week means match exactly. The mean length of non-pregnant intervals
+      is 102.2 s against 92 ± 9.2 s.'
+    response: No change. The verifier could not check which annotation set the paper's 92 s came from (report, C), and neither
+      can this attempt; the difference stays recorded as finding 2.
+  - claim: labor-split-counts
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 21: the "at most 3 weeks" boundary gives 35/12/41/12 exactly.'
+    response: No change.
+  - claim: fig5-6-example-spectrograms
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 24: t011 is higher than p006 for S3 and TOCO on both measures and both filter orders (ratios 2.99 to 37).'
+    response: No change.
+  - claim: fig7-b1-peak-frequency
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 27: reading (a) gives 1.014 to 1.439 Hz and reading (b) 1.000 to 1.871 Hz. Neither lies within 1.08 to 1.65
+      Hz. In 24 of 123 values the B1 peak is the lower band edge, the tail of B0 and not a component; the criterion admits
+      these points, a weakness of the criterion that the notebook applies correctly (problem 7).'
+    response: 'Added the output the verifier asked for: the highest local maximum strictly inside B1. 13 of 123 maxima are
+      at a band edge; without them the range is 1.059 to 1.444 Hz (10th to 90th percentile), still outside 1.08 to 1.65 Hz,
+      so the outcome stands.'
+  - claim: harmonics-b2-b3
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 29: both harmonics match in 44 of 84 intervals (0.524), against 0.29 in the preterm reference. This is one
+      interval above the threshold.'
+    response: No change; the notes now say that 44 of 84 is one interval above half.
+  - claim: table1-contraction-pa-b1
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 31: at most 5 of 16 values within tolerance under any reading, and the group order fails in every reading.'
+    response: No change.
+  - claim: table1-dummy-pa-b1
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 33: at most 8 of 16 within tolerance (order 2), and the group order fails.'
+    response: No change.
+  - claim: table1-ratio-toco-s2
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 36: TOCO>S2 order holds in 1 of 4 cases (main reading) and 3 of 4 (order 2). Values within tolerance: 1
+      of 8 (main).'
+    response: No change.
+  - claim: fig13-dummy-above-contraction
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 38: 11 of 12 EHG pairs hold in every reading; S2 preterm labor fails (0.88). The TOCO ratios fit the range
+      except preterm nonlabor in the main reading (0.576).'
+    response: No change.
+  - claim: fig13-s1-strongest-dummy
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 40: S1 is highest in 4 of 4 groups in every reading.'
+    response: No change.
+  - claim: term-above-preterm-pa-b1
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 42: at the claim''s seed 4 of 6 cases hold (S2 and S3 contraction p = 0.011). The other seeds give 6 of
+      6. Contraction p of 0.008 to 0.011 sits far from the printed ≤1e-3.'
+    response: No change; the outcome was already marked seed sensitive and the notes give the p-values over seeds and the
+      printed ones.
+  - claim: fig13-term-labor-drop
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 44: all four TOCO conditions hold in every reading.'
+    response: No change.
+  - claim: fig15-nonpregnant-like-preterm
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 46: 3 of 4 signals under every reading; TOCO is closer to term.'
+    response: No change.
+  - claim: fig15-dummy-more-separable
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 48: dummy is higher for S2, S3 and TOCO and not for S1 (0.109 against 0.474), at all 5 seeds. All six values
+      are about 3 to 4 times the printed ones. The formula in bhattacharyya matches the Gaussian Bhattacharyya distance, so
+      the paper''s scale is some other quantity (O8); rankings are unaffected (problem 8).'
+    response: No change. The formula of the criterion is asked of the paper's authors (finding 5).
+  - claim: fig16-se-b1-toco
+    agrees: false
+    outcome: partially_reproduced
+    reason: 'Cell 50: under O1a, (i) and (ii) hold and (iii) fails in 3 of 4 groups. The digital reading fails (i), and the
+      mV reading is degenerate.'
+    response: Outcome kept as not reproduced, and the disagreement recorded. All sample entropy outcomes rest on one reading,
+      r = 0.15 in stored units, the paper's literal statement, under which the verifier also judged table5 and table7; under
+      it (i) fails with every treatment of undefined values. Added the reading with one tolerance in mV for every record (problem
+      2), under which (i) and (ii) both fail, and the treatments of undefined values (problem 3). The result under O1a stays
+      in the notes as partially reproduced.
+  - claim: table2-pa-top-ranked
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 52: the top three features are PA in 4 of 4 rankings, for every seed and both O1 readings.'
+    response: No change.
+  - claim: table3-pa-b1-classification
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 54: 10 of 12 CA within tolerance (both S2+TOCO contraction CAs are out). The all-contraction AUC is 62.9
+      against 76.8. The all-interval ordering is reversed at every seed.'
+    response: No change.
+  - claim: table4-s2-se-b2-most-selected
+    agrees: false
+    outcome: partially_reproduced
+    reason: 'Cell 58: at the claim''s seed under O1a, S2 SE_B2 is selected in 7 of 8 tasks but only ties for most often selected,
+      and it is never 1st or 2nd. The digital reading fails at the claim''s seed (S2 SE_B3 8 against 7). It rests on a tie
+      (problem 9).'
+    response: Outcome kept as not reproduced under the digital-units reading, on which all sample entropy outcomes rest (the
+      verifier judged table5 under the same reading), and the disagreement recorded. These tasks use pregnant intervals only,
+      so problems 2 and 3 do not bear on them. The notes give the O1a result, which would be partially reproduced, and the
+      tie.
+  - claim: table5ab-preterm-term-classification
+    agrees: false
+    outcome: reproduced
+    reason: 'Recomputed from cell 63 (judge5 adds two numpy bools, so values within can never exceed 4; problem 1). Digital
+      reading with the selection rerun at the claim''s seed: all 8 CA and AUC values within tolerance. Dummy minus contraction
+      CA is +2.36 and +2.30, but the sign flips in one variant at 3 of the other 4 seeds.'
+    response: Fixed judge5, which now counts CA and AUC hits apart (8 of 8 under the digital reading with the rerun, at all
+      five seeds). Outcome changed from not reproduced to reproduced, marked seed sensitive (partially reproduced under the
+      seeds plus 1000, 2000 and 3000) and resting on the digital-units reading.
+  - claim: table5cd-labor-nonlabor-classification
+    agrees: false
+    outcome: reproduced
+    reason: 'Recomputed from cell 65. Digital reading with the paper''s subsets: 8 of 8 values within tolerance at all 5 seeds,
+      and S2+S3 dummy CA is above contraction CA at all seeds. O1a fails (contraction S2+S3 AUC ≈ 97 > 96.57).'
+    response: Fixed judge5 (problem 1). Outcome changed from not reproduced to reproduced, resting on the digital-units reading.
+  - claim: table6-nonpregnant-one-toco-feature
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 60: no task selects a single TOCO SE in B2 or B3 under either reading. Under the digital reading, 3 of 4
+      tasks select a single feature, but it is TOCO SE_B1. S2+S3 counts are within tolerance in at most 2 of 4. The S2+S3
+      non-pregnant selections are driven by the filled undefined values, though table6 fails on its S2+TOCO part regardless
+      (problem 3).'
+    response: No change of outcome. Added the reading with one tolerance in mV for every record and the revised treatment
+      of undefined values (largest finite value, with ln(K(K-1)/2) as a variant); no reading selects a single TOCO SE in B2
+      or B3.
+  - claim: table7-nonpregnant-classification
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 67: under the digital reading, 8 of 8 CA ≥ 98 for both feature sources at every seed. The paper''s subset
+      gives np-p contraction S2+S3 CA 99.06, matching the paper exactly. The near-perfect separation follows from the storage
+      gain, not the physiology; the exact 99.06% match suggests the paper had the same artefact, so table7 counts as reproduced.
+      The notebook does not say this (problem 2).'
+    response: Outcome kept. Added the reading with one tolerance in mV for every record (0.15/819 mV), which gives 54.59%
+      to 86.26% with the Table 6 subsets, and the notebook, the notes and finding 3 now say that the separation follows from
+      the stored gain. Also noted that 99.06% is 105 of 106 intervals, a value any classifier that misses one interval gives.
+  - claim: tpehgdb-pa-top-ranked
+    agrees: true
+    outcome: not_reproduced
+    reason: 'tpehgdb notebook, cell 9: the first feature is an SE at every seed (first PA at rank 3 to 5). The undefined sample
+      entropies are filled with ln(K(K−1)/2), about 20.3 per whole record, the author''s own assumption and not a standard
+      choice; the top features are exactly the columns with filled values, so the SE-first rankings are probably an imputation
+      artefact (problem 3).'
+    response: 'Outcome changed to reproduced. The output the verifier asked for confirms problem 3: with the undefined values
+      left out, set to the feature''s largest finite value, or with r = 0.15 SD (no undefined values), the first feature is
+      a PA feature in both tasks and 5 or 6 of the top six are PA, at every seed. The ln(K(K-1)/2) fill was replaced by the
+      largest finite value as the assumption, and kept as a variant; a methods_unavailable finding asks the authors.'
+  - claim: tpehgdb-se-most-selected
+    agrees: true
+    outcome: not_reproduced
+    reason: 'tpehgdb notebook, cell 11: at the claim''s seed the early task has 2 SE in the top 8 (needs 4). Both tasks hold
+      only at offset 3000. O1 changes the SE features that decide it, and O1a was skipped on runtime grounds (problem 4).'
+    response: No change of outcome. Ran O1a on all 300 records (a faster exact pair count, checked against the original).
+      Under the revised treatment both tasks fail at every seed; under O1a and under the round 1 fill both hold only at the
+      seed plus 3000. The outcome is no longer seed sensitive under the adopted reading.
+  - claim: tpehgdb-table10-classification
+    agrees: true
+    outcome: reproduced
+    reason: 'tpehgdb notebook, cell 13: every setting is within tolerance at every seed (early 99.3 to 100% CA, all records
+      94.4 to 95.7% CA, AUC 98.8 to 99.3%). The inside-fold variant gives Se 0 and AUC exactly 50.00, which points to a degenerate
+      QDA, so the variant does not test what it claims to (problem 6).'
+    response: 'No change of outcome; it holds under all three sample entropy readings. Added the QDA diagnostics the verifier
+      asked for: the training-fold preterm covariance is singular for early records and held-out preterm records lie off its
+      span, and for all records it is near singular and posteriors underflow. The notes and finding 4 now describe the variant
+      as showing that QDA with this ridge cannot model the preterm class from the real records alone.'
+  - claim: tpehgdb-outperforms
+    agrees: true
+    outcome: not_reproduced
+    reason: 'tpehgdb notebook, cell 16: 10-fold CA for all records is 94.60, not above 96.25, at every seed.'
+    response: No change; under the revised treatment CA is 94.16 under the claim's seed and at most 96.09 over seeds and readings.
+- date: '2026-12-03'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebooks)
+  reviewed: The full executed notebooks of the round-1 revision, with their conclusions and summaries, the helper module,
+    the claims file, the attempt record and the README, with the paper's full text. Its report is transcripts/jager-2018/verifier-2-report.md.
+    The record rates no finding critical, so none was up for review; of findings 1 and 2 it said that minor is right.
+  results:
+  - claim: tpehgt-composition
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Main notebook, cell 19: matches the claims-file criterion applied to the printed outputs. The non-pregnant interval
+      length (102 s against 92 s) still cannot be checked.'
+    response: No change; the difference stays recorded as finding 2, which the verifier rated minor.
+  - claim: labor-split-counts
+    agrees: true
+    outcome: reproduced
+    reason: 'Main notebook, cell 22: matches the claims-file criterion applied to the printed outputs.'
+    response: No change.
+  - claim: fig5-6-example-spectrograms
+    agrees: true
+    outcome: reproduced
+    reason: 'Main notebook, cell 26: matches the claims-file criterion applied to the printed outputs.'
+    response: No change.
+  - claim: fig7-b1-peak-frequency
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Main notebook, cell 30: matches the claims-file criterion applied to the printed outputs. Of the sentence "24
+      values lie below 1.08 Hz, most at the band edge of 1.0 Hz" (cell 31 and the notes): cell 30 counts 13 edge maxima in
+      all, without saying which edge; fewer than 13 of the 24 can be at 1.0 Hz unless every edge maximum is at the lower edge,
+      and the count below 1.08 Hz falls by only 9 in the inner-maximum variant.'
+    response: 'Added the output asked for: cell 30 now prints that all 13 edge maxima are at the lower edge (1.0 Hz), none
+      at the upper edge, and that of the 24 values below 1.08 Hz, 13 are edge maxima and 11 local maxima inside B1. Cell 31
+      and the notes now say this in place of "most at the band edge". Outcome unchanged.'
+  - claim: harmonics-b2-b3
+    agrees: true
+    outcome: reproduced
+    reason: 'Main notebook, cell 33: matches the claims-file criterion applied to the printed outputs.'
+    response: No change.
+  - claim: table1-contraction-pa-b1
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Main notebook, cell 36: matches the claims-file criterion applied to the printed outputs. Of the sentence "The
+      largest departures are S3 term labor ... and S2 term labor" (cell 37): S2 term labor is third, whether departures are
+      measured relative to the printed value (TOCO preterm nonlabor is 47% off against 44%) or in absolute terms (S1 and TOCO
+      term nonlabor are larger).'
+    response: 'Cell 36 now prints the four largest relative and absolute departures (relative, from the unrounded medians:
+      S3 term labor -50%, TOCO preterm nonlabor +44%, S2 term labor -43%; absolute: S3 term labor, S1 term nonlabor, TOCO
+      term nonlabor, S2 term labor). Cell 37 now names S2 term labor third in relative terms and lists the largest absolute
+      departures. Outcome unchanged.'
+  - claim: table1-dummy-pa-b1
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Main notebook, cell 39: matches the claims-file criterion applied to the printed outputs.'
+    response: No change.
+  - claim: table1-ratio-toco-s2
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Main notebook, cell 43: matches the claims-file criterion applied to the printed outputs.'
+    response: No change.
+  - claim: fig13-dummy-above-contraction
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Main notebook, cell 46: matches the claims-file criterion applied to the printed outputs.'
+    response: No change.
+  - claim: fig13-s1-strongest-dummy
+    agrees: true
+    outcome: reproduced
+    reason: 'Main notebook, cell 49: matches the claims-file criterion applied to the printed outputs.'
+    response: No change.
+  - claim: term-above-preterm-pa-b1
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Main notebook, cell 52: matches the claims-file criterion applied to the printed outputs. Seed sensitive.'
+    response: No change.
+  - claim: fig13-term-labor-drop
+    agrees: true
+    outcome: reproduced
+    reason: 'Main notebook, cell 55: matches the claims-file criterion applied to the printed outputs.'
+    response: No change.
+  - claim: fig15-nonpregnant-like-preterm
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Main notebook, cell 58: matches the claims-file criterion applied to the printed outputs.'
+    response: No change.
+  - claim: fig15-dummy-more-separable
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Main notebook, cell 61: matches the claims-file criterion applied to the printed outputs.'
+    response: No change.
+  - claim: fig16-se-b1-toco
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 64. In round 1 I disagreed. I now agree under the adopted reading, because (i) fails under every treatment
+      of undefined values. The criterion says "both readings of O1" but does not say which one decides. Under r = 0.15 SD
+      this claim would be partially reproduced, and the notes say so. The assumption (r = 0.15 in stored digital units, undefined
+      SE set to the largest finite value) is stated in deviations and reasonable: it is the only reading under which the paper''s
+      own single-TOCO-SE subsets give Table 7. Remaining point: the outcome rests on a reading that the attempt itself shows
+      to be an artefact of the stored gain; this is stated.'
+    response: No change of outcome. The remaining point is stated in the notes, the deviations and finding 3; no change of
+      outcome is proposed.
+  - claim: table2-pa-top-ranked
+    agrees: true
+    outcome: reproduced
+    reason: 'Main notebook, cell 67: matches the claims-file criterion applied to the printed outputs.'
+    response: No change.
+  - claim: table3-pa-b1-classification
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Main notebook, cell 70: matches the claims-file criterion applied to the printed outputs.'
+    response: No change.
+  - claim: table4-s2-se-b2-most-selected
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 75. In round 1 I disagreed. I now agree at the claim''s seed: S2 SE_B3 is selected 8 times against 7 for
+      S2 SE_B2. It is fragile, because the other four seeds give partially reproduced under the same reading. It is flagged
+      seed sensitive. Remaining point: table4 is decided by the claim''s seed against the other four seeds.'
+    response: No change. The outcome follows the claim's seed, as the protocol requires, and stays marked seed sensitive with
+      the other seeds' results in the notes.
+  - claim: table5ab-preterm-term-classification
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 82. Seed sensitive, and correctly flagged. Matches my round-1 recount. Remaining point: table5ab is decided
+      by the claim''s seed against the other four seeds.'
+    response: No change. The outcome follows the claim's seed and stays marked seed sensitive, with the other seeds in the
+      notes.
+  - claim: table5cd-labor-nonlabor-classification
+    agrees: true
+    outcome: reproduced
+    reason: Cell 85. Matches my round-1 recount.
+    response: No change.
+  - claim: table6-nonpregnant-one-toco-feature
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Main notebook, cell 78: matches the claims-file criterion applied to the printed outputs.'
+    response: No change.
+  - claim: table7-nonpregnant-classification
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 88. The digital-units assumption is stated, and it is the only reading under which the paper''s own single-TOCO-SE
+      subsets give Table 7; the exact 99.06% match is weak evidence for it, as the record notes (105 of 106 intervals). Of
+      the README sentence "with one tolerance in mV for every record it disappears": cell 88 shows the Table 6 subsets drop
+      to 54.59-86.26%, but the rerun selection still gives 95.28-99.81%, with 3 or 4 of 8 at or above 98%, and in cell 78
+      with the mV tolerance a single TOCO SE reaches a CV MCE of about 0.12; the separation shrinks, it does not disappear.
+      Of cell 91, "thus follows from the stored gain": cells 78 and 88 support "is much reduced", not "follows from". Of finding
+      3, "100% with one TOCO sample entropy": in cell 88, np-t contraction S2+TOCO with the Table 6 subset gives 98.96%; the
+      100% holds in 3 of 4 tasks. Remaining point: table7 "reproduced" reproduces the artefact of the stored gain; this is
+      stated.'
+    response: No change of outcome. Rewrote the README sentence (with one tolerance in mV the Table 6 subsets give 54.59%
+      to 86.26%, while a rerun still reaches 95.28% to 99.81%), the cell 91 summary ("much reduced when the stored gain is
+      taken out", the single TOCO subsets then giving 55.31% to 85.85%), the last sentence of cell 89 and of the notes, and
+      finding 3 (100% in three of four tasks, 98.96% in the fourth).
+  - claim: tpehgdb-pa-top-ranked
+    agrees: true
+    outcome: reproduced
+    reason: tpehgdb cell 9. The largest-finite fill was adopted after round 1. It is still reasonable, because leaving out
+      the 21 records and using r = 0.15 SD give the same result.
+    response: No change.
+  - claim: tpehgdb-se-most-selected
+    agrees: true
+    outcome: not_reproduced
+    reason: 'tpehgdb cell 12. It fails under every reading at the claim''s seed, so it carries assumed: true without depending
+      on it; the README labels it "(assumption)" for the same reason. The outcome is unaffected.'
+    response: 'Removed assumed: true and the "(assumption)" labels in the README and in both notebooks'' summaries and result
+      cells; the deviation now says that the outcome is the same under every reading.'
+  - claim: tpehgdb-table10-classification
+    agrees: true
+    outcome: reproduced
+    reason: 'tpehgdb cell 15. It holds under every reading, so it carries assumed: true without depending on it; the outcome
+      is unaffected. Remaining point: in the early TPEHG DB task, all preterm records, real and ADASYN, lie in the span of
+      19 real records, which is rank-deficient in 22 features. The about 100% likely reflects that degeneracy, not separability.
+      Finding 4 covers this only in part.'
+    response: 'Removed assumed: true and the labels, as for tpehgdb-se-most-selected. Added the output: tpehgdb cell 16 now
+      prints, for ADASYN on the whole set, that the 19 real and 121 synthetic early preterm records have rank 18 in 22 features
+      and all lie in the affine span of the real ones (off it by at most 1.8e-15 of their norm), while term records lie off
+      it (median 4%, minimum 0.5%). Cell 17, the summary, the notes and finding 4 now say that the about 100% likely reflects
+      this degeneracy. The outcome stays reproduced, since the criterion is met on the printed values.'
+  - claim: tpehgdb-outperforms
+    agrees: true
+    outcome: not_reproduced
+    reason: 'tpehgdb cell 19. It fails under every reading at the claim''s seed, so it carries assumed: true without depending
+      on it. The outcome is unaffected.'
+    response: 'Removed assumed: true and the labels, as for tpehgdb-se-most-selected.'
