@@ -1,0 +1,727 @@
+# Claims for Dard, Leprince, Denis, Rao Balappa, Suchkov, Boyce, Lopez, Giorgi-Kurz, Szwagier, Dumont,
+# Rouault, Minlebaev, Baude, Cossart and Picardo (2022), eLife 11:e78116, on DANDI:000219.
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-08,
+# protocol pilot-20 as stated in docs/protocol.md.
+#
+# Text read: the version of record, open access JATS from Europe PMC (PMC9363116), main text,
+# figure legends, Materials and methods and Appendix 1, with Supplementary files 1 and 2 (the
+# session tables, read from the .docx files flattened into the text). The figure source data
+# (CICADA configuration files and numerical data) and Figure 5-source data 1 (model parameter
+# table) are not in the text; the model parameters were read from the code instead.
+#
+# Code read: CICADA, gitlab.com/cossartlab/cicada at commit 2ef0c25d7da5b69849c663ed56a0033cfe8488ca
+# (the Software Heritage revision the paper cites), the analyses the Methods name (Population level
+# PSTH, Activity ratio around epochs, Epochs associated cells, SCE description, Transient frequency);
+# and the model code, gitlab.com/rouault-team-public/somatic-inhibition at commit
+# 98b243e4bd38be6bc9addbe86bc750942cb89e21, which holds the rate and LIF models and the experimental
+# cross-correlogram and movement-duration analysis of Figure 5 (run on DANDI:000219). Neither repo
+# holds the fits of Figures 1B, 1C, 2C and 2D or the ANOVA and Bonferroni tests (GraphPad Prism,
+# Methods, Statistics). The values used in CICADA runs are in the configuration files of the source
+# data, not in the code; where the code default differs from the Methods (SCE surrogates 100 against
+# 300, inhibiting threshold 50% against 40%) the Methods are followed.
+#
+# Data the paper used: 62 two-photon imaging sessions of dorsal CA1 stratum pyramidale (400 um field,
+# about 9 Hz; the dandiset says 8 Hz) in 35 non-anesthetized mouse pups aged P5 to P12, imaged on the
+# day of window implantation, 33,412 cells. SWISS pups expressed GCaMP6s (AAV1-hSyn, injected in the
+# lateral ventricle at P0); GAD1-Cre pups GCaMP6s with Cre-dependent tdTomato (interneurons labelled),
+# or Cre-dependent axon-GCaMP6s (P9-10 axon imaging). Each NWB file holds the imaging, behaviour, cell
+# contours, cell-type prediction (pyramidal, interneuron, noise; labelled interneurons separately),
+# calcium traces and the DeepCINAC activity inference (probability thresholded at 0.5, a cell active
+# from onset to peak of each transient), and for EMG sessions a hypnogram (Methods, NWB embedding and
+# Vigilance state determination). Movements were annotated from piezo signals or two infrared cameras
+# as twitches, complex movements (at least 2 s) and unclassified movements; all are combined unless
+# stated; sessions with dropped camera frames were excluded from movement analyses. Supplementary
+# file 1 lists, per session, age, SubjectID, SessionID, number of cells and inclusion (Y or N) in main
+# panels 1A, 1B, 1C, 2A, 2B, 2C, 2D, 3A, 3B, 4C, 4D and 5C; Supplementary file 2 does the same for
+# figure supplement panels. Its column labels appear shifted for Figure 1-figure supplement 1: the
+# column 1S 1E marks the 6 sessions of 5 P5-8 mice that the legend of panel F describes, and no
+# column matches the 31 mice of panel E. The paper also reports in vivo silicon probe recordings
+# (P6-8 and P11 pups), Syt2 immunohistochemistry (P3 to P11, three mice per age), rabies tracing and
+# models; the dandiset is described as the imaging and behaviour data, so whether it holds the others
+# is for the author to find.
+schema_version: 2
+paper: doi:10.7554/elife.78116
+claims:
+- id: session-table-link
+  kind: link
+  statement: The dandiset holds the paper's 62 imaging sessions from 35 pups aged P5 to P12, 33,412 cells
+    in all, with the per-session cell counts listed in Supplementary file 1.
+  source: Results, Progressive evolution of CA1 neuronal dynamics, paragraph 1; Supplementary file 1
+  quote: 62 imaging sessions, 35 mouse pups aged between 5 and 12 days, yielding a total of 33,412 cells
+  expected:
+  - quantity: imaging sessions
+    value: 62
+    tolerance: 0
+  - quantity: mouse pups
+    value: 35
+    tolerance: 0
+  - quantity: cells in total
+    value: 33412
+    tolerance: 334
+  criterion: 'Sessions are matched to Supplementary file 1 by SubjectID and SessionID. Two readings of
+    N_Cells: (a) all segmented cells; (b) cells not classified as noise (Methods, Cell-type prediction).
+    Reproduced when, under one reading, every session of the table is found and at least 56 of the 62
+    cell counts match within 1%; partially reproduced when at least 50 sessions are found and match. The
+    panel columns of Supplementary files 1 and 2 are what the other claims use to select sessions, so
+    this link is checked first. Tolerance on the total is 1%, as a count should match.'
+- id: fig1b-sce-fraction-decreases
+  statement: The fraction of calcium transients occurring within synchronous calcium events (SCEs) is
+    above half at P5 and P6 (median 55%) and decreases linearly with age to 33% at P12 (linear fit r2
+    = 0.78, p < 0.0001, 32 pups).
+  source: Results, Progressive evolution of CA1 neuronal dynamics, paragraph 2; Figure 1B
+  quote: 'more than half of the detected calcium transients occurred within SCEs (P5: median value 55%
+    N = 4, n = 8; P6: median value 55% N = 3, n = 5 ... linear decrease in the proportion of calcium transients
+    occurring during SCEs (r 2 = 0.78, p<0.0001) to finally reach 33% in P12 mouse pups'
+  statistics:
+  - test: linear regression
+    statistic: r2 = 0.78
+    p: 0.0001
+    p_relation: <
+    n: 32 pups
+  expected:
+  - quantity: median fraction of transients in SCEs, P5
+    value: 55
+    tolerance: 5.5
+    unit: '%'
+  - quantity: median fraction of transients in SCEs, P6
+    value: 55
+    tolerance: 5.5
+    unit: '%'
+  - quantity: median fraction of transients in SCEs, P12
+    value: 33
+    tolerance: 3.3
+    unit: '%'
+  - quantity: r2 of the linear fit against age
+    value: 0.78
+    tolerance: 0.078
+  criterion: 'SCE detection as the Methods (SCE detection) define it: per frame, the number of co-active
+    cells; threshold the 99th percentile of the same count over 300 surrogate rasters made by an independent
+    circular shift of each cell; peaks above threshold at least 5 frames apart (find_peaks, cicada_sce_description_analysis.py
+    line 635). The code''s default of 100 surrogates (line 115) is shown as a variant; the Methods come
+    first. Per cell, transients (onset to peak) that span an SCE frame over all its transients; averaged
+    over all cells of a pup across its sessions (code lines 953-959). Sessions are those marked Y in the
+    column for this panel in Supplementary file 1, with the age it gives (1B). Each age''s value is the
+    median over pups. Least-squares linear fit of pup values on age in days. Reproduced when the slope
+    is negative with p < 0.0001 and the expected values are within tolerance; partially reproduced when
+    the slope is negative and significant but a value falls outside.'
+- id: fig1c-transient-frequency-minimum-p10
+  statement: The transient frequency of CA1 cells evolves nonlinearly with age, with a local minimum around
+    P10 (fourth-order polynomial fit, r2 = 0.30, 32 pups).
+  source: Results, Progressive evolution of CA1 neuronal dynamics, paragraph 2; Figure 1C
+  quote: we observed a nonlinear evolution in the cell activation frequency with a local minimum around
+    P10 (r 2 = 0.30
+  expected:
+  - quantity: r2 of the fourth-order polynomial fit
+    value: 0.3
+    tolerance: 0.03
+  criterion: 'Per cell, transient onsets divided by the recording duration, in transients per minute;
+    the mean over all cells of a pup across its sessions (Methods, Calcium transient frequency analysis;
+    cicada_transient_frequency_analysis.py lines 424-427, 546-548). The duration is open: the Methods
+    say the recording duration, the code subtracts invalid times; both readings are run. Sessions are
+    those marked Y in the column for this panel in Supplementary file 1, with the age it gives (1C). Least-squares
+    fourth-order polynomial of pup values on age in days. Reproduced when, under one reading, the fitted
+    polynomial has a local minimum between P9 and P11 inclusive and r2 is within tolerance; partially
+    reproduced when the minimum is there but r2 falls outside.'
+- id: fig1s1a-cell-count-no-age-effect
+  statement: The number of cells imaged per field of view does not depend on age (Kruskal-Wallis test
+    over eight age groups, KW = 11.45, p = 0.12).
+  source: Figure 1-figure supplement 1A
+  quote: No effect of age was observed on the number of imaged cells (Kruskal–Wallis (KW) test, eight
+    groups, KW stat = 11.45, p-value=0.12)
+  statistics:
+  - test: Kruskal-Wallis test
+    statistic: KW = 11.45
+    p: 0.12
+    n: fields of view in eight age groups
+  expected:
+  - quantity: Kruskal-Wallis statistic
+    value: 11.45
+    tolerance: 1.145
+  criterion: 'A claim of absence, judged on the paper''s test: Kruskal-Wallis over the eight age groups
+    (P5 to P12) of the number of cells per field of view, one value per session; sessions marked Y under
+    1S 1A in Supplementary file 2. The cell count has the two readings of session-table-link. Reproduced
+    when p >= 0.05; not reproduced when p < 0.05. The statistic is reported either way.'
+  depends_on:
+  - session-table-link
+- id: fig1s1e-activity-stable
+  statement: 'Neuronal activity is stable over the recording: the median per-mouse change in transient
+    frequency between the first and last quarters of the sessions is 0.08 transients per minute (31 mice).'
+  source: Results, Progressive evolution of CA1 neuronal dynamics, paragraph 2; Figure 1-figure supplement
+    1E
+  quote: 'Neuronal activity was stable over the duration of the recording ( Figure 1-figure supplement
+    1D and E – median change: 0.08 transients/minute, N = 31)'
+  expected:
+  - quantity: median change in transient frequency, last against first quarter
+    value: 0.08
+    tolerance: 0.008
+    unit: transients/min
+  criterion: 'Per cell, transient frequency in the first and in the last quarter of each session; the
+    difference averaged over cells and sessions of each mouse; median over mice. The sign is open: readings
+    (a) last minus first quarter, (b) first minus last; also (c) the absolute difference. Which 31 mice
+    is not fixed (Supplementary file 2 has no column for this panel; its column 1S 1E marks the 6 sessions
+    of the limb panel F): all mice with movement-free imaging are used and the count reported. Reproduced
+    when one reading is within tolerance. As 0.08 is near zero, a median within 0.08 of zero in absolute
+    value is also counted as partially reproduced, as it supports stability.'
+- id: fig1s1b-active-sleep-74
+  statement: P5-6 pups with a cranial window and nuchal EMG spent 74% (±6) of their time in active sleep.
+  source: Results, Progressive evolution of CA1 neuronal dynamics, paragraph 1; Figure 1-figure supplement
+    1B
+  quote: We found that mice spent 74% (±6) of their time in active sleep
+  expected:
+  - quantity: time in active sleep
+    value: 74
+    tolerance: 6
+    unit: '%'
+  criterion: Fraction of 1 s bins scored active sleep in the hypnogram, which the Methods (Vigilance state
+    determination) say is stored in the NWB file, per session, then averaged; tolerance is the paper's
+    spread. The legend names four sessions from two pups (P5 and P6); Supplementary file 2 (column 1S
+    1B) marks two sessions of one P5 pup. Both sets are reported; reproduced when either is within tolerance.
+- id: fig1s1c-esw-not-changed-by-window
+  statement: 'The window implant does not significantly change early sharp wave (eSW) frequency: 2.6 eSW/min
+    ipsilateral against 3.49 eSW/min contralateral (p = 0.39, 6 pups).'
+  source: Results, Progressive evolution of CA1 neuronal dynamics, paragraph 1; Figure 1-figure supplement
+    1C
+  quote: with a frequency of 2.6 eSW/min (25% 1.15 eSW/min and 75% 4.16 eSW/min) for the ipsilateral side
+    and 3.49 eSW/min (25% 1.96 eSW/min and 75% 5.1 eSW/min, p-value=0.39) for the contralateral side
+  statistics:
+  - test: signed sum-rank test
+    p: 0.39
+    n: 6 pups (P6-8 n = 4, P11 n = 2)
+  expected:
+  - quantity: median eSW rate, ipsilateral
+    value: 2.6
+    tolerance: 0.26
+    unit: eSW/min
+  - quantity: median eSW rate, contralateral
+    value: 3.49
+    tolerance: 0.349
+    unit: eSW/min
+  criterion: 'A claim of absence. eSW detection as in the Methods (In vivo electrophysiology): LFP band
+    passed 2-45 Hz, differences between oriens, pyramidale and radiatum, reversal in the pyramidale and
+    peak above 4 SD of the whole trace; rate per minute over the recording. The legend names a signed-rank
+    test (paired, N = 6), so that is the test; the Methods'' Wilcoxon rank-sum test is shown as a variant.
+    Reproduced when p >= 0.05; the medians are reported either way.'
+- id: fig1s1c-theta-peak-p11
+  statement: At P11 the LFP of both hippocampi has a peak in the theta range, at 4.3 Hz ipsilateral and
+    4.1 Hz contralateral.
+  source: Results, Progressive evolution of CA1 neuronal dynamics, paragraph 1; Figure 1-figure supplement
+    1C
+  quote: 'observed a peak in the theta range in the P11 mouse pups in both hemispheres (ipsi: peak at
+    4.3 Hz ... contra: peak at 4.1 Hz'
+  expected:
+  - quantity: theta peak frequency, ipsilateral, P11
+    value: 4.3
+    tolerance: 0.43
+    unit: Hz
+  - quantity: theta peak frequency, contralateral, P11
+    value: 4.1
+    tolerance: 0.41
+    unit: Hz
+  criterion: Multitaper power spectrum (time-bandwidth product 3, 5 tapers; Methods, In vivo electrophysiology),
+    averaged over the P11 animals; the peak frequency in 4-7 Hz. Reproduced when both peaks are within
+    tolerance.
+- id: fig1s1f-limb-movements-both-sides
+  statement: Movements of both ipsilateral and contralateral limbs are followed by an increase in CA1
+    activity (peak 3.6% ipsilateral, 2.8% contralateral, chance level 3.4%), the contralateral response
+    being slightly smaller.
+  source: Results, Early SCEs correlate with spontaneous motor activity, paragraph 1; Figure 1-figure
+    supplement 1F (cited as 1E in the Results)
+  quote: Both spontaneous limb movements were followed by an increase in CA1 activity (peak ipsi = 3.6%,
+    peak contra = 2.8%, chance level 3.4%
+  expected:
+  - quantity: PMTH peak, ipsilateral limbs
+    value: 3.6
+    tolerance: 0.36
+    unit: '% active cells'
+  - quantity: PMTH peak, contralateral limbs
+    value: 2.8
+    tolerance: 0.28
+    unit: '% active cells'
+  - quantity: chance level
+    value: 3.4
+    tolerance: 0.34
+    unit: '% active cells'
+  criterion: 'PMTH as the Methods (Peri-movement time histograms) define it: a 20 s window centred on
+    each movement onset; per frame bin, the number of cells active (binary DeepCINAC raster, onset to
+    peak) summed over cells; per session the median over movements divided by the number of cells, times
+    100; per age group the median over the session medians. Bins are single imaging frames and sessions
+    are put on a common grid of 1000/(lowest frame rate) ms when combined, as cicada_psth_analysis.py
+    does (lines 1018-1019, 1401-1427). Chance level from 500 surrogate rasters per session, each cell
+    rolled by a random integer between 1 and the number of frames (Methods; code lines 914-915), passed
+    through the same procedure. All movement types are combined (Methods, Behavior). Movements of ipsilateral
+    and of contralateral limbs separately, P5-8 sessions (legend: 5 mice, 6 sessions; the sessions marked
+    Y under 1S 1E in Supplementary file 2, which are 6 sessions of 5 mice). Peak is the maximum of the
+    group median PMTH from 0 to 10 s after onset. Chance level is open: readings (a) the median of the
+    surrogate group PMTH, (b) its 95th percentile. Reproduced when both peaks are within tolerance and
+    the contralateral peak is the smaller; partially reproduced when only the ordering holds.'
+  depends_on:
+  - session-table-link
+- id: fig2a-pmth-switch-at-p9
+  statement: Before P9 (P5 to P8) movements are followed by a significant increase in the percentage of
+    active CA1 cells above chance; after P9 (P10 to P12) by a significant decrease below chance.
+  source: Results, Early SCEs correlate with spontaneous motor activity, paragraph 1; Figure 2A
+  quote: In mouse pups younger than P9, movements were followed by a significant increase in the percentage
+    of active cells exceeding the chance level ... In contrast, after P9, movements were followed by a
+    significant decrease in activity below chance level
+  criterion: 'PMTH as the Methods (Peri-movement time histograms) define it: a 20 s window centred on
+    each movement onset; per frame bin, the number of cells active (binary DeepCINAC raster, onset to
+    peak) summed over cells; per session the median over movements divided by the number of cells, times
+    100; per age group the median over the session medians. Bins are single imaging frames and sessions
+    are put on a common grid of 1000/(lowest frame rate) ms when combined, as cicada_psth_analysis.py
+    does (lines 1018-1019, 1401-1427). Chance level from 500 surrogate rasters per session, each cell
+    rolled by a random integer between 1 and the number of frames (Methods; code lines 914-915), passed
+    through the same procedure. All movement types are combined (Methods, Behavior). Sessions are those
+    marked Y in the column for this panel in Supplementary file 1, with the age it gives (2A); groups
+    P5 (4 mice, 8 sessions), P6 (3, 5), P7 (5, 12), P8 (5, 8), P9 (5, 11), P10 (1, 1), P11 (1, 1), P12
+    (5, 7) per the legend. Open in the paper and the code: how the surrogate percentiles are formed for
+    the group. Readings (a) the 5th and 95th percentiles over all bins of all surrogate median PMTHs of
+    the group, as constant lines (the legend calls them straight lines); (b) the 5th and 95th percentiles
+    across surrogates at each bin. Also open: which post-onset bins count; the window is taken as 0 to
+    2 s after onset, the post-movement window of the Methods, with any bin in 0 to 10 s shown as a variant.
+    Reproduced when, under one reading, the group median exceeds the 95th surrogate percentile after onset
+    in each of P5 to P8 and falls below the 5th percentile in each of P10 to P12; partially reproduced
+    when this holds for P5-8 and P12 (the groups with more than one session) but not all others. P9 is
+    reported.'
+  depends_on:
+  - session-table-link
+- id: fig2s1a-dff-pmth-switch
+  statement: The average DF/F signal also increases after movement before P9 and decreases after P9.
+  source: Results, Early SCEs correlate with spontaneous motor activity, paragraph 1; Figure 2-figure
+    supplement 1A
+  quote: and an increase in the average DF/F fluorescence signal ( Figure 2-figure supplement 1A ) ...
+    and a decreased DF/F fluorescence signal
+  criterion: 'As fig2a-pmth-switch-at-p9, with the per-bin sum of all cells'' DF/F in place of the active-cell
+    count (Methods, PMTH). DF/F is open: readings (a) the DF/F traces stored in the NWB file; (b) (F -
+    median F) / median F per cell, as cicada_psth_analysis.py line 626 computes it. Significance as the
+    legend states: the group median above (or below) the median of the surrogate group PMTHs. Reproduced
+    when, under one reading, the median exceeds the surrogate median after onset (0 to 2 s) for P5-8 and
+    falls below it for P10-12, each age group taken separately; partially reproduced when it holds for
+    pooled P5-8 and P10-12.'
+  depends_on:
+  - session-table-link
+- id: fig2s1b-twitches-complex-no-difference
+  statement: Twitches (during active sleep) and complex movements (during wakefulness) do not differ significantly
+    in their impact on CA1 activity.
+  source: Results, Early SCEs correlate with spontaneous motor activity, paragraph 1; Figure 2-figure
+    supplement 1B
+  quote: we found that the two movement types did not significantly differ in their impact on CA1 activity
+  criterion: 'A claim of absence for which the paper names no test, so the test is an assumption and the
+    outcome rests on it. Movement types as labelled in the NWB behaviour (twitches; complex movements;
+    unclassified movements excluded; Methods, Behavior). Test used: per age group, two-sided Mann-Whitney
+    test of the post-movement activity (as fig2b) of twitches against complex movements, Bonferroni over
+    the age groups with both types. Reproduced when no group shows a difference at corrected p < 0.05;
+    not reproduced otherwise. Shown as a variant: the twitch-only and complex-only PMTHs of each age group
+    (as fig2a) and whether they cross the same surrogate percentile in the same direction.'
+  depends_on:
+  - fig2b-post-movement-activity
+- id: fig2s1c-rem-and-wake-movements
+  statement: In one P5 pup with nuchal EMG, movements during both REM sleep and wakefulness are followed
+    by an increase in the percentage of active cells and in DF/F, the response after wake movements being
+    smaller.
+  source: Results, Early SCEs correlate with spontaneous motor activity, paragraph 1; Figure 2-figure
+    supplement 1C; Discussion, Early postnatal calcium activity, paragraph 1
+  quote: we observed an increase in the percentage of active cells and in the DF/F fluorescence signal
+    following movements occurring both during REM sleep and wakefulness
+  criterion: PMTHs (as fig2a and fig2s1a) of movements whose onset falls in REM (active sleep) epochs
+    and in wake epochs of the hypnogram stored in the NWB file, the two sessions of the P5 pup marked
+    Y under 2S 1C in Supplementary file 2. Reproduced when both PMTHs exceed the 95th surrogate percentile
+    (active cells) and the surrogate median (DF/F) within 2 s after onset. The Discussion's smaller wake
+    response (peak of the median PMTH, wake below REM) is reported, not required.
+  depends_on:
+  - session-table-link
+- id: fig2b-post-movement-activity
+  statement: 'Median post-movement activity decreases slowly from P5 to P9 and drops suddenly at P10:
+    P5 71%, P6 65%, P7 60%, P8 56%, above 50%, and P10 39%, P11 35%, P12 40%, below 50%.'
+  source: Results, Early SCEs correlate with spontaneous motor activity, paragraph 1; Figure 2B
+  quote: 'The median post-movement activity progressively decreased from P5 to P9 (mean difference between
+    consecutive age groups of 3.1 ± 0.7%) until it suddenly dropped at P10 (–13.5% between P9 and P10)
+    ... (P5: 71%; P6: 65%; P7: 60%; P8: 56%) ... (P10: 39%; P11: 35%; P12: 40%)'
+  statistics:
+  - about: global effect of age
+    test: ANOVA, eight groups
+    statistic: F = 107.7
+    p: 0.0001
+    p_relation: <
+    n: 'movements: P5 1519, P6 766, P7 2067, P8 1105, P9 1272, P10 83, P11 57, P12 493'
+  - about: all pairs of age groups except P10-P11, P10-P12, P11-P12 and P8-P9
+    test: post hoc Bonferroni's multiple-comparison test
+    p: 0.005
+    p_relation: <
+    corrected: Bonferroni
+  expected:
+  - quantity: median post-movement activity, P5
+    value: 71
+    tolerance: 7.1
+    unit: '%'
+  - quantity: median post-movement activity, P6
+    value: 65
+    tolerance: 6.5
+    unit: '%'
+  - quantity: median post-movement activity, P7
+    value: 60
+    tolerance: 6.0
+    unit: '%'
+  - quantity: median post-movement activity, P8
+    value: 56
+    tolerance: 5.6
+    unit: '%'
+  - quantity: median post-movement activity, P10
+    value: 39
+    tolerance: 3.9
+    unit: '%'
+  - quantity: median post-movement activity, P11
+    value: 35
+    tolerance: 3.5
+    unit: '%'
+  - quantity: median post-movement activity, P12
+    value: 40
+    tolerance: 4.0
+    unit: '%'
+  - quantity: change in median from P9 to P10
+    value: -13.5
+    tolerance: 1.35
+    unit: percentage points
+  - quantity: mean change between consecutive groups P5 to P9
+    value: 3.1
+    tolerance: 0.7
+    unit: percentage points
+  - quantity: ANOVA F
+    value: 107.7
+    tolerance: 10.77
+  criterion: 'Post-movement activity per movement (Methods, Movement-related inhibition; Results): activity
+    in the 2 s after onset divided by activity in the 4 s window centred on onset, times 100. Readings
+    of activity: (a) the number of distinct cells active, as the Methods word it; (b) the number of transient
+    onsets summed over cells, after/(before+after) with the onset frame in the after part, as cicada_epochs_activity_ratio_analysis.py
+    lines 515-523 and 578-581 compute it. Movements whose window leaves the recording, or holds no activity,
+    have no value and are left out (code lines 561-564). Sessions are those marked Y in the column for
+    this panel in Supplementary file 1, with the age it gives (2B). Movements pooled per age group; median
+    per group. One-way ANOVA on per-movement values over the eight groups, Bonferroni post hoc. Reproduced
+    when, under one reading, the medians are within tolerance and above 50% at P5-8 and below 50% at P10-12,
+    and the ANOVA has p < 0.0001; partially reproduced when the 50% split and the ANOVA hold but some
+    medians fall outside. The Bonferroni pattern and the movement counts per group are reported.'
+  depends_on:
+  - session-table-link
+- id: fig2c-inhibiting-movements-sigmoid
+  statement: The proportion of inhibiting movements (post-movement activity below 40%) is low before P9
+    (P5 11%, P6 16%, P7 10%, P8 15%) and about half at P10-12 (55%, 58%, 48%), varying with age as a sigmoid
+    with midpoint at P9 (V50 = 9.015, r2 = 0.75).
+  source: Results, Early SCEs correlate with spontaneous motor activity, paragraph 1; Figure 2C
+  quote: 'The proportion of ‘inhibiting’ movements was stable before P9 (P5: 11%; P6: 16%; P7: 10%, P8:
+    15%) ... (P10: 55%; P11: 58%; P12: 48%). The proportion of ‘inhibiting’ movements varies with age
+    as a sigmoid function with P9 being the transition time point (V50 = 9.015, r 2 = 0.75)'
+  expected:
+  - quantity: median proportion of inhibiting movements, P5
+    value: 11
+    tolerance: 1.1
+    unit: '%'
+  - quantity: median proportion of inhibiting movements, P6
+    value: 16
+    tolerance: 1.6
+    unit: '%'
+  - quantity: median proportion of inhibiting movements, P7
+    value: 10
+    tolerance: 1.0
+    unit: '%'
+  - quantity: median proportion of inhibiting movements, P8
+    value: 15
+    tolerance: 1.5
+    unit: '%'
+  - quantity: median proportion of inhibiting movements, P10
+    value: 55
+    tolerance: 5.5
+    unit: '%'
+  - quantity: median proportion of inhibiting movements, P11
+    value: 58
+    tolerance: 5.8
+    unit: '%'
+  - quantity: median proportion of inhibiting movements, P12
+    value: 48
+    tolerance: 4.8
+    unit: '%'
+  - quantity: sigmoid midpoint V50
+    value: 9.015
+    tolerance: 0.9015
+    unit: postnatal days
+  - quantity: r2 of the sigmoid fit
+    value: 0.75
+    tolerance: 0.075
+  criterion: 'A movement is inhibiting when its post-movement activity (fig2b, both readings) is below
+    40% (Methods; Results). The code''s default threshold of 50% (cicada_epochs_activity_ratio_analysis.py
+    lines 168-178) is not used, as the Methods come first. Per mouse, the proportion of its movements
+    that are inhibiting; per age, the median over mice (Sessions are those marked Y in the column for
+    this panel in Supplementary file 1, with the age it gives (2C)). Least-squares sigmoid of mouse values
+    on age in days. The function is open: V50 is the midpoint parameter of the Boltzmann sigmoid in GraphPad
+    Prism, which the paper used for statistics (Methods, Statistics); readings (a) Boltzmann sigmoid with
+    bottom, top, V50 and slope free; (b) the same with bottom 0 and top 100%. Reproduced when, under one
+    reading, V50 and r2 are within tolerance and the medians are within tolerance; partially reproduced
+    when V50 is within tolerance and all P5-8 medians are below all P10-12 medians.'
+  depends_on:
+  - fig2b-post-movement-activity
+- id: fig2d-immobility-cells-sigmoid
+  statement: The fraction of cells significantly associated with immobility increases with age along a
+    sigmoid (V50 = 9.022, r2 = 0.55).
+  source: Results, Early SCEs correlate with spontaneous motor activity, paragraph 1; Figure 2D
+  quote: the fraction of neurons significantly associated with immobility also increased with age, also
+    following a sigmoidal function ( Figure 2D , sigmoid fit V50 = 9.022, r 2 = 0.55)
+  expected:
+  - quantity: sigmoid midpoint V50
+    value: 9.022
+    tolerance: 0.9022
+    unit: postnatal days
+  - quantity: r2 of the sigmoid fit
+    value: 0.55
+    tolerance: 0.055
+  criterion: 'Per cell, transient onsets during immobility; 100 circular shifts of the onsets; a cell
+    is immobility-associated when its count is at or above the 99th percentile of its shifted counts (Methods,
+    Movement- and immobility-associated cells; cicada_activity_intervals_ratio_analysis.py lines 101-107,
+    416-419, 468). Immobility is all frames outside movement epochs, as the code takes it (lines 403-408).
+    Per mouse, the fraction of its cells; Sessions are those marked Y in the column for this panel in
+    Supplementary file 1, with the age it gives (2D). Which cells is open: readings (a) all cells not
+    classified as noise; (b) pyramidal cells only. Sigmoid as fig2c, both function readings. Reproduced
+    when, under one reading, V50 and r2 are within tolerance; partially reproduced when V50 is within
+    tolerance only, or when the P10-12 median fraction exceeds the P5-8 median with V50 outside.'
+- id: fig3a-p5-8-both-types-activated
+  statement: Between P5 and P8 both pyramidal cells and interneurons are activated above chance after
+    movement (pyramidal baseline 0.51%, peak 2.1%; interneuron baseline 2.1%, peak 7.9%; 17 mice, 33 sessions).
+  source: Results, GABAergic neurons remain activated by spontaneous movement throughout the first two
+    postnatal weeks, paragraph 1; Figure 3A
+  quote: '(P5–8: N = 17, n = 33, pyramidal cells: baseline value = 0.51%, peak value = 2.1%, interneurons:
+    baseline value = 2.1%, peak value 7.9%'
+  expected:
+  - quantity: pyramidal baseline, P5-8
+    value: 0.51
+    tolerance: 0.051
+    unit: '% active cells'
+  - quantity: pyramidal peak, P5-8
+    value: 2.1
+    tolerance: 0.21
+    unit: '% active cells'
+  - quantity: interneuron baseline, P5-8
+    value: 2.1
+    tolerance: 0.21
+    unit: '% active cells'
+  - quantity: interneuron peak, P5-8
+    value: 7.9
+    tolerance: 0.79
+    unit: '% active cells'
+  criterion: 'PMTH as the Methods (Peri-movement time histograms) define it: a 20 s window centred on
+    each movement onset; per frame bin, the number of cells active (binary DeepCINAC raster, onset to
+    peak) summed over cells; per session the median over movements divided by the number of cells, times
+    100; per age group the median over the session medians. Bins are single imaging frames and sessions
+    are put on a common grid of 1000/(lowest frame rate) ms when combined, as cicada_psth_analysis.py
+    does (lines 1018-1019, 1401-1427). Chance level from 500 surrogate rasters per session, each cell
+    rolled by a random integer between 1 and the number of frames (Methods; code lines 914-915), passed
+    through the same procedure. All movement types are combined (Methods, Behavior). Computed for pyramidal
+    cells and for interneurons separately, each normalised by the number of cells of its type; interneurons
+    are labelled and inferred interneurons together, noise removed (Methods, Cell-type prediction). Sessions
+    are those marked Y in the column for this panel in Supplementary file 1, with the age it gives (3A),
+    P5-8 pooled. Open in the paper and the code: how the surrogate percentiles are formed for the group.
+    Readings (a) the 5th and 95th percentiles over all bins of all surrogate median PMTHs of the group,
+    as constant lines (the legend calls them straight lines); (b) the 5th and 95th percentiles across
+    surrogates at each bin. Also open: which post-onset bins count; the window is taken as 0 to 2 s after
+    onset, the post-movement window of the Methods, with any bin in 0 to 10 s shown as a variant. Peak
+    is the maximum of the group median after onset (0 to 10 s). Baseline is open: readings (a) the median
+    of the group median PMTH from -10 s to onset; (b) the median of the surrogate group PMTH. Reproduced
+    when both types exceed the 95th surrogate percentile after onset and, under one reading, the four
+    values are within tolerance; partially reproduced when both are activated but some values fall outside.'
+  depends_on:
+  - session-table-link
+- id: fig3b-p10-12-pyramidal-inhibited-interneurons-activated
+  statement: Between P10 and P12 pyramidal cells are reduced below chance after movement (baseline 1.3%,
+    trough 0.4%) while interneurons remain significantly activated (baseline 3.9%, peak 10%; 7 mice, 9
+    sessions).
+  source: Results, GABAergic neurons remain activated by spontaneous movement throughout the first two
+    postnatal weeks, paragraph 1; Figure 3B
+  quote: 'pups older than P9 showed a significant reduction (below chance level) in the proportion of
+    active pyramidal cells following movement ( Figure 3B P10–12: N = 7, n = 9, baseline value = 1.3%,
+    trough value = 0.4%). In contrast, interneurons remained significantly activated following movement
+    even past P9 (P10–12: N = 7, n = 9, baseline value = 3.9%, peak value = 10%'
+  expected:
+  - quantity: pyramidal baseline, P10-12
+    value: 1.3
+    tolerance: 0.13
+    unit: '% active cells'
+  - quantity: pyramidal trough, P10-12
+    value: 0.4
+    tolerance: 0.04
+    unit: '% active cells'
+  - quantity: interneuron baseline, P10-12
+    value: 3.9
+    tolerance: 0.39
+    unit: '% active cells'
+  - quantity: interneuron peak, P10-12
+    value: 10
+    tolerance: 1.0
+    unit: '% active cells'
+  criterion: As fig3a, with the sessions marked Y under 3B in Supplementary file 1 (P10-12 pooled). Trough
+    is the minimum of the group median after onset (0 to 10 s). Reproduced when the pyramidal median falls
+    below the 5th surrogate percentile and the interneuron median exceeds the 95th after onset, and under
+    one reading the four values are within tolerance; partially reproduced when the two directions hold
+    but some values fall outside.
+  depends_on:
+  - fig3a-p5-8-both-types-activated
+- id: fig3s1e-labeled-and-inferred-interneurons
+  statement: Both labelled (tdTomato) and inferred interneurons are activated after movement in the DF/F
+    signal, P5 to P12 (15 mice, 24 sessions).
+  source: Figure 3-figure supplement 1E
+  quote: showing the activation after movement of both ‘labeled’ and ‘inferred’ interneurons using the
+    DF/F signal
+  criterion: 'DF/F PMTHs (as fig2s1a, both DF/F readings) for labelled and for inferred interneurons separately,
+    sessions marked Y under 3S 1E in Supplementary file 2, P5-12 pooled. Significance as the legend states
+    for DF/F: the group median above the surrogate median. Reproduced when both groups are above within
+    2 s after onset.'
+  depends_on:
+  - session-table-link
+- id: fig3s3-no-switch-in-extrahippocampal-inputs
+  statement: Rabies retrograde tracing shows no major change between P5-9 and P9-13 in the extra-hippocampal
+    inputs to CA1 GABAergic and glutamatergic cells, which come mainly from entorhinal cortex, medial
+    septum and contralateral CA3 in all pups.
+  source: Results, GABAergic neurons remain activated, paragraph 2; Figure 3-figure supplement 3
+  quote: we found no striking difference in the retrogradely labeled extra-hippocampal regions between
+    the early and late groups ... (retrogradely labeled cells in these regions were found in four out
+    of four GAD1 Cre/+ pups and three out of three Emx Cre/+ pups
+  criterion: 'Histology, read from the images the paper describes: reproduced when retrogradely labelled
+    cells are present in entorhinal cortex, medial septum and contralateral CA3 in all 4 GAD1-Cre and
+    3 Emx-Cre pups, in both early and late groups. The paper gives no quantification.'
+- id: fig4b-syt2-rise-after-p9
+  statement: Synaptotagmin-2 coverage of the CA1 pyramidal layer, a marker of parvalbumin basket cell
+    boutons, is stable from P3 to P7 (0.34%, 0.57%, 0.49%) and rises after P9 (P9 1.03%, P11 1.48%), with
+    a significant effect of age.
+  source: Results, Abrupt emergence of a functional somatic GABAergic innervation, paragraph 1; Figure
+    4B
+  quote: 'between P3 and P7, PV innervation remained stable (median values: P3: 0.34%; P5: 0.57%; P7:
+    0.49%, three mice per group, Figure 4B ). However, after P9, an increase in the density of positive
+    labeling was observed (P9: 1.03%; P11: 1.48%'
+  statistics:
+  - test: one-way ANOVA
+    statistic: F = 13.11
+    p: 0.0005
+    n: three mice per age group, five ages
+  - about: pairwise differences between age groups
+    test: Bonferroni's test
+    p: 0.05
+    p_relation: <
+    corrected: Bonferroni
+  expected:
+  - quantity: median Syt2 coverage, P3
+    value: 0.34
+    tolerance: 0.034
+    unit: '%'
+  - quantity: median Syt2 coverage, P5
+    value: 0.57
+    tolerance: 0.057
+    unit: '%'
+  - quantity: median Syt2 coverage, P7
+    value: 0.49
+    tolerance: 0.049
+    unit: '%'
+  - quantity: median Syt2 coverage, P9
+    value: 1.03
+    tolerance: 0.103
+    unit: '%'
+  - quantity: median Syt2 coverage, P11
+    value: 1.48
+    tolerance: 0.148
+    unit: '%'
+  criterion: 'RINGO as the Methods (Histological quantifications) describe it: max projection of the top
+    6 um, background subtraction, max-entropy threshold, particles 0.4-4 um2, fraction of the pyramidal
+    layer covered; two images per slice averaged, slices averaged per mouse; one-way ANOVA over mouse
+    values. Reproduced when the medians are within tolerance and the ANOVA has p < 0.05.'
+- id: fig4s1-no-axonal-signal-before-p9
+  statement: GABAergic axonal arborisation in the CA1 stratum pyramidale is not visible in vivo before
+    P9.
+  source: Results, Abrupt emergence of a functional somatic GABAergic innervation, paragraph 1; Figure
+    4-figure supplement 1
+  quote: there was no fluorescent signal before P9 in the stratum pyramidale
+  criterion: 'Shown in the paper by example images only, with no measure. Judged on the axon-GCaMP and
+    tdTomato imaging of GAD1-Cre pups: reproduced when the mean image of every stratum pyramidale field
+    of view before P9 shows no axonal arbor that pyAMNESIA skeletonisation (Methods, Axon segmentation)
+    segments, while P9-10 fields do.'
+- id: fig4d-gabaergic-axons-active-after-movement
+  statement: At P9-10, DF/F of GABAergic axonal branches in the pyramidal layer increases after movement
+    (3 mice, 3 sessions).
+  source: Results, Abrupt emergence of a functional somatic GABAergic innervation, paragraph 1; Figure
+    4D
+  quote: 'an increase in the fluorescent signal from GABAergic axonal branches was observed following
+    movement (P9–10: n = 3 mice'
+  criterion: 'DF/F PMTH (as fig2s1a, both DF/F readings) over the axonal branch ROIs segmented by pyAMNESIA,
+    sessions marked Y under 4D in Supplementary file 1, pooled. Significance as the legend states: the
+    median above the surrogate median. Reproduced when it is above within 2 s after onset.'
+  depends_on:
+  - session-table-link
+- id: fig5c-crosscorrelogram-asymmetry
+  statement: During immobility, the cross-correlogram between interneuron and pyramidal cell activity
+    drops rapidly at positive lags at P9-12, suggesting inhibition of principal cells, while at P5-8 it
+    is symmetric and centred at zero.
+  source: Results, Increasing feedback inhibition in two-population models, paragraph 2; Figure 5C, left
+  quote: For P9–12, we observed a rapid drop in the correlation at positive time points, suggesting a
+    feedforward inhibition of principal cells’ activity. Such drop was absent for P5–8, where the cross-correlogram
+    was symmetric and centered at zero.
+  criterion: 'As the paper''s code computes it (somatic-inhibition, commit 98b243e4, src/correlations_exp.py
+    lines 88-160, 333-361; src/nwb_utils.py lines 30-180): E is the mean over pyramidal cells and I the
+    mean over all other cells of the binary raster; non-movement periods are the complement of all movement
+    epochs padded by 2 s on each side; only periods longer than 2*w+1 frames (w = 11 s) are used; each
+    signal is centred on its non-movement mean; scipy.signal.correlate(E, I, ''valid'') summed over periods
+    and sessions of each group (P5-8, P9-12), divided by its maximum, over lags of +-10 s. Positive lag
+    is E after I. Sessions marked Y under 5C in Supplementary file 1. The paper gives no measure of the
+    drop; readings: (a) asymmetry A = mean over (0, T] minus mean over [-T, 0), for T = 1, 2 and 5 s;
+    (b) the minimum over positive lags within 5 s falls below zero. Reproduced when, under one reading,
+    P9-12 shows the drop (A < 0, or a negative minimum) and P5-8 does not, with the P5-8 peak within one
+    frame interval of lag zero and its |A| less than half that of P9-12.'
+  depends_on:
+  - session-table-link
+- id: fig5s1a-movement-durations-lognormal
+  statement: Movement durations follow log-normal distributions with log-duration mean -0.37 and standard
+    deviation 0.64 at P5-8, and -0.05 and 0.86 at P9-12.
+  source: Figure 5-figure supplement 1A
+  quote: For the P5–8 datasets, the mean and standard deviation of the logarithm of the duration were,
+    respectively, μ = - 0.37 and σ = 0.64 . For the P9–12 datasets, they were µ = −0.05 and σ = 0.86
+  expected:
+  - quantity: mu, P5-8
+    value: -0.37
+    tolerance: 0.095
+  - quantity: sigma, P5-8
+    value: 0.64
+    tolerance: 0.064
+  - quantity: mu, P9-12
+    value: -0.05
+    tolerance: 0.095
+  - quantity: sigma, P9-12
+    value: 0.86
+    tolerance: 0.086
+  criterion: 'As src/correlations_exp.py (somatic-inhibition, lines 180-260) does it: durations in seconds
+    of all movement epochs (as fig5c defines them) of the P5-8 and P9-12 sessions; histogram of 50 bins
+    from 0 to 15 s, normalised to a density; weighted least-squares fit of the log-normal pdf (natural
+    log, scale exp(mu)). Which sessions is open: readings (a) all sessions with movement annotation; (b)
+    those marked Y under 5C. The tolerance on mu is log(1.1) = 0.095, 10% of the median duration exp(mu),
+    since 10% of a log value near zero is not meaningful; sigma uses 10%. Reproduced when all four are
+    within tolerance under one reading.'
+  depends_on:
+  - session-table-link
+- id: fig5b-model-strong-inhibition-undershoot
+  statement: In the rate and LIF two-population models, strengthening inhibitory-to-excitatory connections
+    (J_EI) reduces the pyramidal response to movement-like inputs and makes activity relax to baseline
+    with an undershoot.
+  source: Results, Increasing feedback inhibition in two-population models, paragraph 1; Figure 5B
+  quote: In the presence of strong inhibition, there is a reduction in response to movement inputs. In
+    addition, due to strong feedback inhibition following the movement responses, network activity relaxes
+    to the baseline with an undershoot
+  data: elsewhere
+  where: Model code, GitLab rouault-team-public/somatic-inhibition, archived at Software Heritage swh:1:rev:98b243e4bd38be6bc9addbe86bc750942cb89e21
+  criterion: Run the archived rate_model.py and lif_simulation.py with src/config/rate_model.toml (Jei_weak
+    = 0, Jei_strong = -1.6) and lif_model.toml (j_ei_weak = -0.0005, j_ei_strong = -0.005). Reproduced
+    when, in both models, the excitatory PMTH peak is lower with strong than weak J_EI and the strong-J_EI
+    PMTH falls below its pre-input baseline after the response.
+- id: fig5c-model-correlogram-undershoot
+  statement: Both models reproduce the experimental cross-correlograms, with an undershoot at positive
+    lags when inhibitory feedback is strong.
+  source: Results, Increasing feedback inhibition in two-population models, paragraph 2; Figure 5C, middle
+    and right
+  quote: Both the rate and LIF models displayed similar activity correlograms as the experimental data,
+    with an undershoot in the presence of strong inhibitory feedback for positive time points
+  data: elsewhere
+  where: Model code, GitLab rouault-team-public/somatic-inhibition, archived at Software Heritage swh:1:rev:98b243e4bd38be6bc9addbe86bc750942cb89e21
+  criterion: Run the archived models with the parameters of fig5b-model-strong-inhibition-undershoot,
+    signals convolved with a 2 s exponential kernel (Figure 5 legend). Reproduced when, in both models,
+    the E-I cross-correlogram with strong J_EI goes below zero at positive lags within 5 s and the weak-J_EI
+    one does not.
