@@ -40,8 +40,12 @@ outcomes:
     was not given and was not missed by the parser. Six movies have no stimulus file. The ROI detector
     finds 2626 ROIs (2624 after dropping two whose F0 reaches zero), against 1054 with a tolerance of
     105; the count rests on the detector, an assumption, as the paper's Caltracer detection with manual
-    supervision cannot be repeated and its cell selection is not described. A strict set of the 1054 strongest
-    ROIs is run as a sensitivity check; its count is set from the paper's and is not a test of this claim.
+    supervision cannot be repeated and its cell selection is not described. Two smaller sets are run as
+    sensitivity checks, their thresholds set from the paper's count, so their counts are not a test of
+    this claim; the strict set, the 1054 ROIs of highest detection strength (1053 after the F0 drops,
+    1052 with the literal halo), many of which lie in dark parts of a field, and the soma set, in each
+    field the ROIs brightest above their halo ring on the mean of the movies (1051), which sit on visible
+    somata.
   deviations:
   - Neurons are ROIs found again on the mean image of each field by a Laplacian-of-Gaussian blob detector
     with soma-sized area limits (ssc6.detect_rois), in place of Caltracer with manual supervision (Methods,
@@ -70,9 +74,9 @@ outcomes:
   outcome: blocked
   blocked_by: metadata_insufficient
   notes: The paper does not identify the mouse, field or ROI of the example neuron (claims file, open
-    detail 11), and the data set holds no ROI masks. Figure 2C shows about ten cell masks as circles on
-    a uniform grey background, with no image of the field, so only the arrangement of about ten centres
-    could be matched, against 2624 ROIs found again that are not the paper's; this point-pattern match
+    detail 11), and the data set holds no ROI masks. Figure 2C shows nine cell masks as circles on a uniform
+    grey background (checked on the paper's PDF), with no image of the field, so only the arrangement of
+    nine centres could be matched, against 2624 ROIs found again that are not the paper's; this point-pattern match
     was not attempted, as it could not identify the field. Asked of the paper's authors (methods_unavailable
     finding).
 - claim: responsive-fraction
@@ -85,10 +89,11 @@ outcomes:
     gives 44.7% of 2624 neurons; reading (b), any of the nine stimuli above zero with the BY correction
     over the field, gives 17.5% (33.9% with BH). Both are below 45.2 to 55.2%; (a) misses by 0.5 points.
     Mice range from 15.5% to 88.5% under (a). Section Sensitivity repeats the main reading with the literal
-    halo formula, with the 1054 ROIs of highest detection strength (a threshold set from the paper's count),
-    with both, and without the five fields that fail the clock check. Reading (a) gives 41.3%, 42.6% and
-    39.5% under the first three and 45.5%, just inside the tolerance, without the five fields, so the
-    outcome is fragile to the field and ROI sets. The paper does not define a responding neuron; the outcome
+    halo formula, with the strict set (1053 ROIs of highest detection strength, a threshold set from the
+    paper's count), with both, without the five fields that fail the clock check, and with the soma set
+    (1051 ROIs brightest above their halo ring). Reading (a) gives 41.3%, 42.6% and 39.5% under the first
+    three, 45.5%, just inside the tolerance, without the five fields, and 39.5% with the soma set, so the
+    outcome is fragile to the field set. The paper does not define a responding neuron; the outcome
     rests on the criterion's readings and on the re-detected ROIs.
   deviations:
   - The definition of a responding neuron is not in the paper; the two readings of the criterion were
@@ -107,8 +112,9 @@ outcomes:
     pooled value mixes very different mice, from 39.3% to 99.5% non-tuned, and 8 of 49 fields have no
     tuned neuron. For the three mice whose counts the paper gives the match does not hold mouse by mouse;
     22 of 349, 25 of 219 and 16 of 238 are tuned (6.3 to 11.4%) against 59 of 167, 39 of 102 and 47 of
-    117 (35 to 40%), and the most permissive reading gives at most 54, 28 and 43. The literal halo formula
-    gives 78.7%, the 1054 strongest ROIs 74.0%, and the 44 fields that pass the clock check 76.8%.
+    117 (35 to 40%); the largest counts over the 16 readings, each mouse's from whichever reading gives
+    it, are 54, 28 and 43. The literal halo formula gives 78.7%, the strict set 74.0%, the soma set 73.5%,
+    and the 44 fields that pass the clock check 76.8%.
   deviations:
   - The main reading for the analyses that use tuning is separate regressions (Figure 2B plots one line
     per waveform type), fdr_bh's default 'pdep' (the Methods name fdr_bh), the family of all p-values
@@ -117,6 +123,8 @@ outcomes:
   - Amplitudes enter the regression as 1, 3 and 5 (Figure 2B legend, "normalized to the smallest value")
     and responses as dF/F0 fractions; significance does not depend on these units.
   - Responses use the recordings that have a stimulus file (three in six fields).
+  - Rests on the ROIs found again by the detector of dataset-size, an assumption; section Sensitivity
+    reruns the main reading on the strict set and on the soma set (ROIs brightest above their halo ring).
 - claim: fig2e-all-categories
   outcome: reproduced
   assumed: true
@@ -125,7 +133,7 @@ outcomes:
   notes: Under the main reading, which reproduces fig2de-tuned-fraction, 36 neurons are tuned to position
     only, 183 to velocity only, 76 to acceleration only and 273 are mixed; all four classes are present
     under all 16 readings. All four classes are present under every sensitivity variant (22, 76, 33 and
-    143 with the 1054 strongest ROIs).
+    143 with the strict set, 19, 73, 39 and 147 with the soma set).
   deviations:
   - Rests on the ROIs found again (dataset-size) and on the main tuning reading of fig2de-tuned-fraction,
     as the criterion asks for the reading that reproduces that claim.
@@ -143,10 +151,12 @@ outcomes:
     one half 96.7% and 11.3%, so the second value matches only with all neurons as the denominator, which
     the paper does not state; under it most of the agreement comes from neurons non-tuned in both halves,
     each half having half the presentations. With the joint regression, 99.0% and 77.3%. Mice range from
-    60.7% to 99.5% for all three features. The literal halo formula gives 99.6% and 86.7%, the 1054 strongest
-    ROIs 99.3% and 82.2%.
+    60.7% to 99.5% for all three features. The literal halo formula gives 99.6% and 86.7%, the strict set
+    99.3% and 82.2%, the soma set 99.2% and 81.6%.
   deviations:
   - In the six fields whose first movie has no stimulus file the first half is recording 2 alone.
+  - Rests on the ROIs found again by the detector of dataset-size, an assumption; section Sensitivity
+    reruns the main reading on the strict set and on the soma set (ROIs brightest above their halo ring).
 - claim: shuffle-significance
   outcome: reproduced
   assumed: true
@@ -161,6 +171,7 @@ outcomes:
   deviations:
   - The shuffled p-value is two-sided, the fraction of shuffled slopes at least as large in magnitude
     as the observed one, as the criterion says.
+  - Rests on the ROIs found again by the detector of dataset-size, an assumption.
 - claim: fig3b-example-correlation
   outcome: blocked
   blocked_by: metadata_insufficient
@@ -183,10 +194,12 @@ outcomes:
     halo formula, (F - bg) - 0.7 H, they are 0.2193 and 0.1099. On dF/F0 the means are 0.1097 (0.1105
     with the literal halo), just above 0.0924 to 0.1084, and 0.0133 (within 0.0086 to 0.0134). One permutation
     gives the same shuffled means to three decimals. No reading puts both means within tolerance; the
-    1054 strongest ROIs give 0.2603 and 0.1398. Mice range from 0.081 to 0.397 (corrected).
+    strict set gives 0.2603 and 0.1398, the soma set 0.2709 and 0.1536. Mice range from 0.081 to 0.397 (corrected).
   deviations:
   - Recordings without a stimulus file are left out of the concatenated series, as their presentations
     cannot be shuffled.
+  - Rests on the ROIs found again by the detector of dataset-size, an assumption; section Sensitivity
+    reruns the main reading on the strict set and on the soma set (ROIs brightest above their halo ring).
   - The segments are those of the criterion, from an onset's first frame to the next onset's; frames before
     the first onset and after the last of a recording stay in place.
   - The halo correction is run under both readings of the Methods (halo fluorescence was scaled (optimal
@@ -203,11 +216,14 @@ outcomes:
     with each other than neurons, on corrected fluorescence (0.6123 and 0.6012 against 0.2328, or 0.2193
     with the literal halo) and on dF/F0 (0.5509 and 0.5416 against 0.1097 and 0.1105); higher in 49 of
     49 fields, Wilcoxon p = 3.6e-15 in every comparison. The neuropil means are far above 0.1792 (tolerance
-    0.1695 to 0.1889) under every reading.
+    0.1695 to 0.1889) under every reading. Neuropil is also higher than the neurons of the strict and
+    soma sets in 49 of 49 fields.
   deviations:
   - Neuropil traces are the raw mean minus the vessel background, without a halo; the paper does not say
     how they were corrected. Both signals of fig3c-correlation-above-shuffle are run (corrected fluorescence
     and dF/F0, F0 as for neurons).
+  - Rests on the ROIs found again by the detector of dataset-size, an assumption; section Sensitivity
+    reruns the main reading on the strict set and on the soma set (ROIs brightest above their halo ring).
 - claim: fig3d-example-correlation-distance
   outcome: blocked
   blocked_by: metadata_insufficient
@@ -223,10 +239,13 @@ outcomes:
   notes: Slopes of correlation on distance are below shuffled under every reading (true below shuffled
     in 42 to 48 of 49 fields, Wilcoxon p from 1.1e-14 to 8.1e-09). The true median is within tolerance
     in four of the five readings (-0.287 per mm on corrected fluorescence, -0.328 with the literal halo,
-    -0.237 on dF/F0) and just outside in the fifth (-0.225, dF/F0 with the literal halo); pairs up to
-    300 um give the same. The shuffled median is outside the tolerance under every reading (-0.094 for
-    both halo readings, -0.024 over the whole series, -0.021 on dF/F0, against -0.0202 to 0.0078), and
-    with the 1054 strongest ROIs (-0.093). Only 0.9% of pairs are over 300 um apart.
+    -0.237 on dF/F0) and just outside in the fifth (-0.225, dF/F0 with the literal halo). Over pairs up
+    to 300 um the medians of the first four readings are within 0.006 per mm of those over all pairs, and
+    the fifth moves inside the tolerance (-0.246). The shuffled median is outside the tolerance under every reading (-0.094 for
+    both halo readings, -0.024 over the whole series, -0.021 on dF/F0, against -0.0202 to 0.0078), with
+    the strict set (-0.261 true, -0.093 shuffled) and with the soma set (-0.523 true, outside its tolerance,
+    and -0.170 shuffled; its ROIs lie mostly in the bright centre of each field, so its pairs are closer).
+    Only 0.9% of pairs are over 300 um apart.
   deviations:
   - Distances are between ROI centroids in the imaging plane (claims file, open detail 8), on the ROIs
     found again; the shuffled slope of a field is the mean over its 100 permutations.
@@ -248,12 +267,14 @@ outcomes:
     p = 0.459, median difference -0.025); shuffles over the whole series give p = 0.76, dF/F0 p = 0.412,
     and the literal halo formula p = 0.343 and 0.239. All 49 fields have more than 4 pairs over 200 um
     apart (25 to 437), where the paper has 30, so the field count is outside its tolerance, and the shuffled
-    median is just outside its tolerance (-0.194 to -0.024). With the 1054 strongest ROIs 43 fields qualify
-    and p = 0.706. Fitted over all pairs of those fields (the variant), slopes differ from shuffled (p
-    <= 3.1e-13).
+    median is just outside its tolerance (-0.194 to -0.024). With the strict set 43 fields qualify and
+    p = 0.706, with a true median of +0.074 per mm (+0.077 with the literal halo), outside -0.30 to +0.04;
+    with the soma set 23 fields qualify and p = 0.58; with the literal halo the shuffled median, -0.032,
+    is inside its tolerance. Fitted over all pairs of those fields (the variant), slopes differ from
+    shuffled (p <= 8.1e-09).
   deviations:
   - The shuffled slope over the far pairs is the mean over the field's 100 permutations of fig3c-correlation-above-shuffle;
-    distances rest on the ROIs found again.
+    distances rest on the ROIs found again (dataset-size), an assumption.
   - The halo correction is run under both readings of the Methods (halo fluorescence was scaled (optimal
     factor = 0.7) and subtracted from the background-subtracted mean fluorescence); (F - bg) - 0.7 (H
     - bg), the main reading, and the literal (F - bg) - 0.7 H. They differ by 0.7 bg(t), common to all
@@ -277,26 +298,34 @@ outcomes:
     are zero; the signed-rank test drops them (effective n 32), and counting them (zsplit or pratt) gives
     p = 0.623. Pairs of tuned neurons only (31 fields, p = 0.595), fields with two neurons tuned to a
     common feature (32 fields, p = 0.625), unit-length vectors (p = 0.231 to 0.735), the literal halo
-    formula (36 fields, p = 0.427) and the 1054 strongest ROIs (33 fields, p = 0.453) agree. The field
+    formula (36 fields, p = 0.427), the strict set (33 fields, p = 0.453) and the soma set (31 fields,
+    p = 0.554) agree. The field
     count, 35, is outside 23 to 29. On the raw scale the medians are near zero (0 and 2.7e-07 per mm);
     on the percent scale (SI x 1e4) the medians are 0 and 0.0027 per mm for all pairs and 0.97 and -0.15
     for tuned pairs; none is near the paper's -0.467.
   deviations:
   - The paper does not say which 26 fields enter; fields with at least two tuned neurons (main) and the
     variants of the criterion were run.
+  - Rests on the ROIs found again by the detector of dataset-size, an assumption; section Sensitivity
+    reruns the main reading on the strict set and on the soma set (ROIs brightest above their halo ring).
 - claim: fig4c-barrel-septum-tuned
   outcome: blocked
   blocked_by: metadata_insufficient
   notes: The histology files of experiments 8 to 10 are single-page Illustrator figures, rendered at full
     resolution in the data check. Only exp8 places its fields; five of its six fields (2, 4, 5, 6 and
     7) are drawn on the in vivo surface image with their neurons as coloured dots, and a second copy of
-    the surface carries the barrel outlines. exp9 shows coloured dots of neurons within two dashed squares
-    without field labels, and exp10 one dashed square only. The image of the cortical surface the Methods
-    used to align the somata (a single image of the cortical surface taken before starting the 2-photon
-    acquisition) is not deposited. The criterion pools the three mice, and the neurons of exp9 and exp10
-    cannot be placed on the barrel map. The per-mouse counts the claim also quotes fail without the map;
-    349, 219 and 238 ROIs (134, 82 and 101 in the strict set) against 167, 102 and 117, and 22, 25 and
-    16 tuned (17, 11 and 6) against 59, 39 and 47.
+    the surface carries the barrel outlines. exp9 shows coloured dots of neurons on its surface image within
+    two dashed squares, without field labels, and its sections carry traced vessels and two barrel outlines.
+    exp10 has barrel outlines on a section and on an in vivo surface image with a dashed square, but no
+    neurons or fields. The image of the cortical surface the Methods used to align the somata (a single
+    image of the cortical surface taken before starting the 2-photon acquisition) is not deposited. The
+    criterion pools the three mice, and the neurons of exp9 and exp10 cannot be placed on the barrel map.
+    A test on exp8 alone was not attempted; it would need the 349 ROIs found here registered by hand to
+    the drawn fields, and a one-mouse Fisher test is not the pooled test the criterion names. The per-mouse
+    counts the claim also quotes fail without the map; 349, 219 and 238 ROIs (134, 82 and 101 in the strict
+    set, 140, 87 and 96 in the soma set) against 167, 102 and 117, and 22, 25 and 16 tuned (17, 11 and
+    6; 15, 13 and 9) against 59, 39 and 47. The criterion scores only the Fisher test, so these counts
+    are not scored by the blocked outcome; asked of a reader in questions/martini-2017.yaml.
 - claim: fig4d-border-distance-by-feature
   outcome: blocked
   blocked_by: metadata_insufficient
@@ -329,8 +358,8 @@ findings:
     counts as a deflection; it has no response window and enters no analysis.
 - kind: metadata_insufficient
   statement: Of the histology figures of experiments 8 to 10 only exp8's places its fields and their neurons
-    on the surface image; exp9 shows neurons without field labels and exp10 a dashed square only, and
-    the surface image the paper used for the alignment is not deposited, so the barrel and septum analyses
+    on the surface image, next to barrel outlines; exp9 shows neurons without field labels and two barrel
+    outlines, and exp10 barrel outlines and a dashed square without neurons, and the surface image the paper used for the alignment is not deposited, so the barrel and septum analyses
     (Figure 4) cannot be repeated.
 - kind: metadata_error
   statement: The data description says 3 to 6 fields were acquired per mouse; the data hold 3 to 8 (8
@@ -504,3 +533,151 @@ verifications:
     outcome: blocked
     reason: It depends on fig4c's registration.
     response: No change; the notes name the reason as for fig4c.
+- date: '2026-12-08'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The full executed notebook of the first revision, with its conclusions and summary, the helper
+    module, the claims file and the attempt record, with the paper's full text.
+  results:
+  - claim: dataset-size
+    agrees: true
+    outcome: partially_reproduced
+    reason: Mice, fields and recordings match; the P1 count of 9 and the 2624 ROIs fail (cell 8). Point
+      1 partly resolved, in the cell 5 overlay many red markers of the strict set sit in dark regions with
+      no visible soma (exp1 field 5, exp3 field 7, exp4 fields 2 to 5, exp5 fields 3, 5 and 6); ranking
+      by detection strength on a locally normalised image matches the paper's count, not its selection
+      of cells, so the sensitivity run does not test whether a soma-only set would change the borderline
+      outcomes or the correlation magnitudes. The strict set is called the 1054 strongest ROIs throughout,
+      but cell 49 prints 1053 (1052 with the literal halo).
+    response: Added a soma set, in each field the ROIs brightest above their halo ring on the mean of the
+      movies (OGB-1 loaded somata stand out from the neuropil), the same share of each field as 1054 is
+      of all ROIs (1051 in all), drawn on the overlay of all 49 fields, where its ROIs sit on visible somata;
+      section Sensitivity reruns the main reading of every tested claim on it. No outcome changes. The
+      strict set is now described with its counts (1054 kept, 1053 after the F0 drops, 1052 with the
+      literal halo). Outcome unchanged.
+  - claim: stimulus-set
+    agrees: true
+    outcome: partially_reproduced
+    reason: 188 of 190 files share one order (cell 11).
+    response: No change.
+  - claim: fig2ab-example-neuron
+    agrees: true
+    outcome: blocked
+    reason: The fig2ab match is still not attempted. The notebook gives a reason (Figure 2C is circles on
+      a grey background); the verifier finds it plausible but did not check it against the figures. The
+      blocked outcome rests on that argument, not on a failed match.
+    response: Checked Figure 2C on the paper's PDF; it is a crop of nine cell masks drawn as circles on a
+      uniform grey background with a 25 um scale bar and no image of the field. The notes and the notebook
+      say so. Outcome unchanged.
+  - claim: responsive-fraction
+    agrees: true
+    outcome: not_reproduced
+    reason: The assumed readings are stated, and the record says the result is fragile (45.5% without the
+      clock-check fields, cell 49). Cell 50 says reading (a) is 41.3 to 44.7% under the other variants,
+      but cell 49 prints 39.5% for the strict ROIs with the literal halo. Whether a soma-only ROI set would
+      change this borderline outcome is not tested (point 1).
+    response: Corrected the range to 39.5 to 44.7%. The soma set gives 39.5% under reading (a), outside
+      the tolerance. Outcome unchanged.
+  - claim: fig2de-tuned-fraction
+    agrees: true
+    outcome: reproduced
+    reason: Agrees, but the match is weak. It holds pooled only; for exp8 to exp10, 6.3 to 11.4% of neurons
+      are tuned here against the paper's 35 to 40% (cell 18). The record states this. The notes' most permissive
+      reading gives at most 54, 28 and 43 are per-mouse maxima over all 16 readings, not the counts of one
+      reading. The ROI-detector assumption is not restated for this claim although it rests on it.
+    response: The notes and conclusion now say the 54, 28 and 43 are each mouse's largest count over the
+      16 readings, and state the ROI assumption. The soma set gives 73.5% non-tuned. Outcome unchanged.
+  - claim: fig2e-all-categories
+    agrees: true
+    outcome: reproduced
+    reason: Agrees.
+    response: Added the soma set (19, 73, 39 and 147) and stated the ROI assumption in the conclusion.
+      Outcome unchanged.
+  - claim: tuning-consistency
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. It holds only with all neurons as the denominator; with tuned neurons as the denominator
+      the all-three value is 43.8% or 11.3% (cell 24). The record states this. The ROI-detector assumption
+      is not restated for this claim although it rests on it.
+    response: Stated the ROI assumption in the deviations and conclusion; the soma set gives 99.2% and 81.6%.
+      Outcome unchanged.
+  - claim: shuffle-significance
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. The ROI-detector assumption is not restated for this claim although it rests on it.
+    response: Stated the ROI assumption in the deviations and conclusion. Outcome unchanged.
+  - claim: fig3b-example-correlation
+    agrees: true
+    outcome: blocked
+    reason: The fig3b match is still not attempted. The reason given (the Figure 3F inset is circles on
+      a grey background) is plausible, but the verifier did not check it against the figures; the blocked
+      outcome rests on that argument, not on a failed match.
+    response: Checked the Figure 3F inset on the paper's PDF; it is about ten masks drawn as circles on
+      a uniform grey background with no image of the field. The notebook says so. Outcome unchanged.
+  - claim: fig3c-correlation-above-shuffle
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees. The main halo reading is stated and both halo readings are run; both choices are reasonable.
+      The ROI-detector assumption is not restated for this claim although it rests on it.
+    response: Stated the ROI assumption; the soma set gives 0.2709 and 0.1536, both outside their tolerances.
+      Outcome unchanged.
+  - claim: neuropil-correlation
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees. The ROI-detector assumption is not restated for this claim although it rests on it.
+    response: Stated the ROI assumption; neuropil is more correlated than the soma-set neurons in 49 of
+      49 fields. Outcome unchanged.
+  - claim: fig3d-example-correlation-distance
+    agrees: true
+    outcome: blocked
+    reason: Agrees, with problem 6 (the example-figure match not attempted).
+    response: No change; see fig3b-example-correlation.
+  - claim: fig3e-correlation-falls-with-distance
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees. The notes say pairs up to 300 um give the same, but on dF/F0 with the literal halo all
+      pairs give -0.225 (outside the tolerance) and pairs up to 300 um give -0.246 (inside) (cell 36).
+    response: Corrected the notes; the first four readings move by at most 0.006 per mm and the fifth moves
+      inside the tolerance. Added the soma set (-0.523, outside the tolerance, and -0.170 shuffled). Outcome
+      unchanged.
+  - claim: correlation-gradient-beyond-200um
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. Cell 40 and the notes say the all-pairs slopes differ from shuffled with p <= 3.1e-13,
+      but cell 39 prints p = 3.1e-13, 8.1e-09, 1.1e-14, 2.5e-13 and 1.1e-14, so the bound should be <= 8.1e-09.
+      The Summary's only responsive-fraction moves across a bound is wrong; the beyond-200 um true median
+      is +0.074 with the strict ROIs and +0.077 with strict ROIs plus literal halo, outside -0.30 to +0.04,
+      and the shuffled median under the literal halo is -0.032, inside -0.194 to -0.024. No outcome changes,
+      because the claim is judged on its test.
+    response: Corrected the bound to p <= 8.1e-09 and rewrote the sensitivity result and the Summary to name
+      each magnitude that crosses a bound. The soma set gives 23 fields and p = 0.58. Outcome unchanged.
+  - claim: fig3f-example-si-distance
+    agrees: true
+    outcome: blocked
+    reason: Agrees, with problem 6 (the example-figure match not attempted).
+    response: No change; see fig3b-example-correlation.
+  - claim: fig3g-si-no-spatial-organization
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. The ROI-detector assumption is not restated for this claim although it rests on it.
+    response: Stated the ROI assumption; the soma set gives 31 fields and p = 0.554. Outcome unchanged.
+  - claim: fig4c-barrel-septum-tuned
+    agrees: true
+    outcome: blocked
+    reason: Blocked is defensible, because the criterion pools three mice and exp9 and exp10 have no field
+      labels, but the histology description is incomplete. exp9 has neuron dots on the surface image and
+      barrel outlines on the sections; exp10 has barrel outlines drawn over an in vivo surface image, not
+      only one dashed square; exp8 places five fields alongside barrel outlines, but a test on exp8 alone
+      was not attempted. The criterion scores only the Fisher test, so blocked leaves the per-mouse counts
+      unscored, although they fail (cell 47).
+    response: Rendered the exp9 and exp10 outlines at full resolution in the data check and corrected the
+      descriptions in cell 6, cell 47, the notes and the finding. The notes say why exp8 alone was not
+      tested (the ROIs would need registering by hand to the drawn fields, and a one-mouse test is not the
+      criterion's pooled test). The unscored per-mouse counts are asked of a reader in questions/martini-2017.yaml.
+      Outcome unchanged.
+  - claim: fig4d-border-distance-by-feature
+    agrees: true
+    outcome: blocked
+    reason: Agrees under the criterion, which pools three mice; the histology description is incomplete
+      (see fig4c).
+    response: Description corrected as for fig4c. Outcome unchanged.

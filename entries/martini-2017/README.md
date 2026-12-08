@@ -32,7 +32,7 @@ reasoning and the differences from the paper's method.
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/martini-2017-01.yaml`](../../attempts/martini-2017-01.yaml).
 
-- `reproduce_martini_2017.ipynb`: the analysis. It takes about 27 minutes, 17 of them streaming
+- `reproduce_martini_2017.ipynb`: the analysis. It takes about 36 minutes, about 13 of them streaming
   the 8 GB tar file and reducing each field to ROI traces.
 - `ssc6.py`: streaming the tar, registration, ROI detection, traces, dF/F0, responses, tuning
   regressions, the false discovery rate procedure, and the correlation shuffles. Other notebooks
