@@ -21,12 +21,12 @@ and the constant K (Equation 4).
 | 3D scaling | Partially reproduced |
 | 1D movements with targets | Partially reproduced |
 | 1D movements without targets | Partially reproduced |
-| Friedman test across tasks (Figure 6A) | Not reproduced (assumed main reading) |
+| Friedman test across tasks (Figure 6A) | Partially reproduced (assumed main reading) |
 | Conover post-hoc tests (Table S1) | Reproduced (assumed main reading) |
 | Range of exponents and correlations (Figure 6B, C) | Reproduced |
 | One-sample t-tests of the exponent (Table S4) | Reproduced |
 | K across tasks and subjects (Table 1, Table S5) | Partially reproduced |
-| x against y profiles (Table S2) | Not reproduced |
+| x against y profiles (Table S2) | Partially reproduced |
 | x, y and z profiles (Table S3) | Reproduced |
 | Noise simulation (Figures S1 to S3, simulated data, counted apart) | Partially reproduced (assumed details) |
 
@@ -42,12 +42,13 @@ with the reasons and the differences from the paper's method, is
 
 Checks made on the data: file counts per subject and task against the paper's design, the
 columns, the 120 Hz time step, units and extents of every task, the order of the ellipse sizes,
-task durations, and the axes. Problems found: the files' X and Y are the paper's y and x; S07's
+task durations, the axes, and the position scale against the ruler's 2.5 cm marks. Problems found: the files' X and Y are the paper's y and x; S07's
 cursive "boston" trials are named as capitals; S010 lacks one Spiral size; one file ends with a
-row of zeros; the ellipses are 1.3 to 1.4 times the stated sizes; the marker in each file and
+row of zeros; the ellipses are 1.3 to 1.4 times the stated sizes, although the 1D task's displacements confirm
+the position scale against the ruler's 2.5 cm marks; the marker in each file and
 the subjects' identities against the paper's Table S5 are not documented.
 
-- `reproduce_miranda_2018.ipynb`: the analysis. It takes about seven minutes: two to read the 431
-  files, five for the noise simulation.
+- `reproduce_miranda_2018.ipynb`: the analysis. It takes about eight minutes: two to read the 431
+  files, six for the noise simulation and its sweep of the open details.
 - `culm.py`: loading with checksums, the task names, the paper's axes, and the movement element
   pipeline with the Methods' thresholds. Other notebooks on this dataset can import it.
