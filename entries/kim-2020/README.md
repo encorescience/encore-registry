@@ -13,12 +13,12 @@ from 31 neurons, with the paper's Matlab analysis code and the DMR envelope.
 | PSP histogram modality, STRF significance groups, PSP amplitude ranges | Not reproduced |
 | Double peaks and harmonic ratios | Not reproduced |
 | Bandwidths of single- and double-peaked STRFs, same BF across event types, STRF Q above TRF Q30 | Reproduced |
-| No modulation difference between spikes and large PSPs; FSI of spikes and small PSPs above large PSPs; no correlation of PSP and spike nonlinearities | Reproduced |
-| Single-band bandwidths; spike threshold and transition covary | Partially reproduced |
-| bTMF and bSMF higher for small PSPs, bSMF-bTMF correlation, CF-BF correlation, bandwidth relations, total bandwidth, STRF narrower than TRF, latency, event rate, nonlinearity thresholds and transitions, FSI relationships | Not reproduced |
-| Voltage clamp: broader inhibition, higher EPSC rates, FSI of EPSCs and IPSCs | Reproduced |
+| No modulation difference between spikes and large PSPs; no correlation of PSP and spike nonlinearities | Reproduced |
+| Single-band bandwidths | Partially reproduced |
+| bTMF and bSMF higher for small PSPs, bSMF-bTMF correlation, CF-BF correlation, bandwidth relations, total bandwidth, STRF narrower than TRF, latency, event rate, FSI of spikes and small PSPs above large PSPs, nonlinearity thresholds and transitions, spike threshold and transition covary, FSI relationships | Not reproduced |
+| Voltage clamp: broader inhibition, higher EPSC rates, EPSC and IPSC bTMFs above spikes, FSI of EPSCs and IPSCs | Reproduced |
 | Voltage clamp: unimodal currents, matched E-I BFs | Partially reproduced |
-| Voltage clamp: double peaks, bSMF, bTMF, nonlinearity, latency | Not reproduced |
+| Voltage clamp: double peaks, bSMF, nonlinearity, latency | Not reproduced |
 | Supplementary Figs. 2 and 3 (reliability, intensity) | Blocked: data missing |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
@@ -33,8 +33,10 @@ variants. The claims on BF, bandwidth, latency and double peaks use only the neu
 of the type measured has a subfield kept by the cluster test (for example 15 of the 37 for the BF
 comparison). The verifier's second round found that the claims file's readings cannot tell a
 significant STRF from an empty one, so that the 37 are in effect the neurons with at least one
-spike; without the neurons with 1 and 3 spikes, the FSI and spike nonlinearity covariation claims
-fail and the claim that synaptic bTMFs exceed spike bTMFs meets its criterion. These three changes
-are proposed for a third verification round; the table gives the verified outcomes. The record,
+spike. Without the neurons of fewer than 10 spikes (or 50, or 100), the FSI and spike nonlinearity
+covariation claims fail and the claim that synaptic bTMFs exceed spike bTMFs meets its criterion,
+in 1 of 9 combinations of reading and event set. The verifier agreed with these three changes in
+a third round, and the table gives them; they rest on the minimum spike count, the attempt's own
+stand-in for the paper's significant STRFs. The record,
 with the reasons, the readings run and the questions for the paper's authors, is
 [`attempts/kim-2020-01.yaml`](../../attempts/kim-2020-01.yaml).
