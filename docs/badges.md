@@ -23,7 +23,7 @@ registry.
 
 ![Example badge](https://encorescience.org/badge/dandi/000003.svg)
 
-### What the badge counts
+### Counting
 
 The badge shows one number: the findings reproduced from the dataset. A finding counts when all of these are
 true:
@@ -140,7 +140,7 @@ registry.
 
 ![Example paper badge](https://encorescience.org/badge/papers/senzai-2017.svg)
 
-### What the badge counts
+### Counting
 
 The count follows the same rule as a dataset badge, for one paper:
 
@@ -208,7 +208,7 @@ dataset.
 
 ![Example author badge](https://encorescience.org/badge/authors/0000-0002-3100-4800.svg)
 
-### What the badge counts
+### Counting
 
 The count follows the same rule as a dataset badge, over all of the person's papers in the registry:
 
