@@ -61,11 +61,12 @@ outcomes:
   output: claim:methods-subjects-included
   measured:
   - 19
-  - 14
+  - 15
   notes: Under reading (a), the classification of [41] through the counts of its Supplementary Table
     2, the rule of Methods E excludes exactly four subjects, TWH103, TWH109, TWH111 and TWH125, the
     four with no clip-onset cell (every subject has at least one boundary or event cell in the MTL).
-    This keeps 14 of the 18 subjects whose spike times are on the trial clock, and 15 of all 19. P64CS
+    This keeps 15 of all 19 subjects (the values under measured), and 14 of the 18 whose spike times
+    are on the trial clock. P64CS
     and TWH120 are kept. The dataset holds 19 subjects with encoding sessions, as does [41] ("the
     neural results were analyzed across 19 subjects"); the paper's eighteen matches only once TWH138
     is set aside, whose spike times (about -7.0e12 s) cannot be aligned with its trial table, which
@@ -73,7 +74,8 @@ outcomes:
     four exclusions reproduce, and the count of 18 subjects does not. Under reading (b), the
     re-selection by the Methods of [41], 5 to 9 of 18 subjects are kept, P64CS never among them, and
     the excluded sets differ from the paper's, but that re-selection is not the selection of [41] (its
-    chance rate is about a tenth of theirs; see fig3a-dip-after-boundary). Whether the claims file
+    chance rate under the paired reading is about a hundredth of theirs for boundary cells and a ninth
+    for event cells; see fig3a-dip-after-boundary). Whether the claims file
     should expect 18 subjects when the dataset, [41] and the link claim have 19 is asked of a reader
     in questions/zhong-2026.yaml.
   deviations:
@@ -93,8 +95,9 @@ outcomes:
     unpaired post-against-baseline test and with SB and HB compared with NB each or pooled. It finds
     1 to 3 boundary and 7 event cells (8 to 10 in all) in the 18 usable subjects, where [41]'s table
     counts 42 and 34 for them (76), with a per-subject correlation of 0.27 to 0.57. With the boundary
-    labels shuffled (20 shuffles) the selection's chance rate is 0.02% for boundary and 0.25% for event
-    cells, against 2.11% and 2.26% in [41]. Following the protocol on chance levels, this selection is
+    labels shuffled (20 shuffles) the chance rate of the paired reading is 0.02% for boundary and 0.25%
+    for event cells, against 2.11% and 2.26% in [41], about a hundredth and a ninth of them; it was not
+    computed for the unpaired readings, which find as few cells (8 to 9). Following the protocol on chance levels, this selection is
     not the paper's (a second reason to block, methods_underspecified for reading 1b), and its results
     are not evidence either way. Under it, over the 5 to 9
     included subjects, a dip and a ramp are present in all 64 readings (selection 4, cuts 2, bins 2,
@@ -123,7 +126,10 @@ outcomes:
   - The encoding clock could be shown in only 7 of 18 sessions; results are also given over those
     sessions.
   - Spike times are sorted on loading; one unit (TWH116 unit 8) is stored with 3 spikes out of order,
-    by at most 4.1 ms. Sorting changed no printed result.
+    by at most 4.1 ms. Sorting changes none of that unit's 810 counts in 1 s windows around clip onsets,
+    cuts, NB virtual boundaries and recognition onsets, and 4 of its 324000 counts in 5 ms bins from -2
+    to 2 s around them, with no net change. The unsorted data are not run in the notebook; the numbers
+    of round 1, computed before sorting, are the same as after it.
 - claim: fig3b-individual-subjects
   outcome: blocked
   blocked_by: metadata_insufficient
@@ -212,10 +218,12 @@ findings:
     with no onset cell in their table, has one of the strongest responses. In those 11 sessions the
     population is not time-locked to clip onset in any shape (PSTH modulation against onsets moved by 5
     to 60 s, p 0.065 to 0.975), and no shift of the onsets over the whole session gives an onset
-    contrast above 4.61, against 12.72 to 43.96 near zero shift in the other 7. The encoding start_time
-    equals the stimulus-on marker of the event channel in every clip, so no constant offset relates
-    the spikes and the encoding table there; whether they share a clock in those 11 sessions could not
-    be shown.
+    contrast above 4.61, against 12.72 to 43.96 near zero shift in the other 7, so no constant offset
+    relates the spikes and the encoding table there. The encoding start_time equals the stimulus-on
+    marker of the event channel in every clip (450 markers per session), which ties the table to the
+    event channel, and TWH101, TWH110 and TWH113 respond at recognition image onsets; this suggests
+    that in those 3 sessions the spikes share the event clock and the population does not respond at
+    clip onset. Whether spikes and table share a clock in the 11 sessions could not be shown.
 - kind: selection_undocumented
   statement: The dandiset holds 565 units, all in the medial temporal lobe; Zheng et al. report 985
     neurons, 580 of them in the MTL. The dandiset does not say that units outside the MTL were left out,
@@ -233,8 +241,8 @@ findings:
     given; the results under each reading are in the notebook.
 - kind: methods_unavailable
   statement: The cell selection of Zheng et al. 2022, applied as its Methods describe to these files,
-    gives 1 to 3 boundary and 7 event cells and a chance rate near 0.02% and 0.25% where they report
-    42 and 36 cells and 2.11% and 2.26%; the dataset's example code has no selection code, and the
+    gives 1 to 3 boundary and 7 event cells, and under the paired reading a chance rate near 0.02% and
+    0.25%, where they report 42 and 36 cells and 2.11% and 2.26%; the dataset's example code has no selection code, and the
     Methods do not say whether the post-against-baseline test is paired.
 - kind: paper_inconsistency
   statement: Methods E says four of "eighteen" subjects in Zheng et al. were excluded; Zheng et al.
@@ -293,8 +301,10 @@ verifications:
       [41], and its shuffle chance rate is 0.02% and 0.25% against 2.11% and 2.26%, so it is not
       [41]'s selection. Its results also rested on spike arrays the notebook found unsorted (problem
       1); cell 7 shows no population response at clip onset in 11 of 18 sessions, which points to an
-      encoding-clock or spike-order problem, with offsets searched only over 12 s either way (problem
-      2). The NB reference is uninformative: the NB peak falls at about 1.0 s, so the ramp is set to
+      encoding-clock or spike-order problem, with offsets searched only over 12 s either way, and the
+      notebook reports a "clock shown" subset but still uses all sessions as "included" (problem 2). The
+      partial verdicts the notebook still shows under (1b) should not be read as evidence either way
+      (problem 3). The NB reference is uninformative: the NB peak falls at about 1.0 s, so the ramp is set to
       False mechanically and the dip test passes in 32 of 32 NB readings, and many dips sit at the edge
       of the 500 ms search window (problem 4).
     response: >-
@@ -382,3 +392,112 @@ verifications:
     outcome: blocked
     reason: Blocked, data_missing. Same; the Hindi source also has no DOI.
     response: Kept blocked_by other, as for fig4a-universal-slope.
+- date: '2026-12-08'
+  kind: agent
+  by: >-
+    Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: >-
+    Round 2. The full executed notebook with its conclusions and summary, the helper module, the claims
+    file, the attempt record, the README and the round-1 report, with the paper. Report in
+    transcripts/zhong-2026/verifier-2-report.md.
+  results:
+  - claim: link-zheng-table-s2
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 14: 19 of 19 subjects match on CBID, age and sex, and every file has units at most all
+      cells. The by-eye recheck of the Table S2 transcription cannot be checked from the notebook.
+    response: >-
+      No change; the recheck against page 16 of the supplementary PDF was made outside the notebook,
+      as the notes say. Outcome unchanged.
+  - claim: methods-subjects-included
+    agrees: true
+    outcome: partially_reproduced
+    reason: >-
+      Cells 21 and 22. The criterion gives no rule for a partial outcome, but "14 kept, the reason for
+      the 4 exclusions matches, and the 18 does not" is a fair reading. measured [19, 14] mixes two
+      subject sets: cell 21 gives 19 subjects with 15 kept, or 18 subjects with 14 kept; it should be
+      [19, 15], or [18, 14] with the TWH138 exclusion stated. The quote from [41], "analyzed across 19
+      subjects", cannot be checked from the notebook. The 18 against 19 question is still open on the
+      claims-file side.
+    response: >-
+      measured is now [19, 15], the analysis over all 19 subjects, which cell 21 lists first; the notes
+      say which set each count belongs to. The chance-rate wording in the notes now says a hundredth
+      for boundary cells and a ninth for event cells, under the paired reading. The 18 against 19
+      question stays with the reader in questions/zhong-2026.yaml. Outcome unchanged.
+  - claim: fig3a-dip-after-boundary
+    agrees: true
+    outcome: blocked
+    reason: >-
+      Blocked, metadata_insufficient. Reading (1a) cannot be run; reading (1b) fails the chance-level
+      comparison (cell 19). The chance rate, 0.02% against 2.11% for boundary cells and 0.25% against
+      2.26% for event cells, is about 1/100 and 1/9, so "about a tenth" holds only for event cells. It
+      was computed for the paired reading only, which the text should say; the conclusion is not at
+      risk, as the unpaired variants also find only 8 to 9 cells. Cell 26 says the NB boundary trace
+      peaks near 1 s, but in 12 of 32 readings it peaks at 713 to 725 ms. "Sorting changed no printed
+      result" cannot be checked from the notebook's outputs; it is consistent with the round-1 numbers,
+      and with only 3 spikes in 1 unit out of order it is accepted. Round-1 reasons omitted problem
+      2's point that all sessions are still counted as included, and the note that the (1b) partial
+      verdicts are not evidence either way.
+    response: >-
+      The notebook's conclusion and summary, the notes and the methods_unavailable finding now give the
+      chance rate as about a hundredth (boundary) and a ninth (event) of [41]'s, under the paired
+      reading, and say that the unpaired readings find as few cells. Cell 26 now says the NB boundary
+      trace peaks at 700 ms or later. The data check now prints, for TWH116 unit 8, the counts that
+      sorting changes, and the deviation says what it prints: none of 810 counts in 1 s windows and 4
+      of 324000 in 5 ms bins, with no net change. The two omitted round-1 points are added to the
+      round-1 reason. Outcome unchanged.
+  - claim: fig3b-individual-subjects
+    agrees: true
+    outcome: blocked
+    reason: Blocked, metadata_insufficient. Depends on fig3a.
+    response: No change. Outcome unchanged.
+  - claim: fig3c-onset-control
+    agrees: true
+    outcome: blocked
+    reason: >-
+      Blocked, metadata_insufficient. Depends on fig3a. The ramp test is degenerate here (cell 35).
+    response: No change. Outcome unchanged.
+  - claim: fig1d-basic-capacity-four
+    agrees: true
+    outcome: blocked
+    reason: These are simulations and a derivation.
+    response: No change.
+  - claim: fig1d-chunking-retrieves-six
+    agrees: true
+    outcome: blocked
+    reason: These are simulations and a derivation.
+    response: No change.
+  - claim: eq1-new-magic-number
+    agrees: true
+    outcome: blocked
+    reason: These are simulations and a derivation.
+    response: No change.
+  - claim: fig2b-hierarchical-retrieval
+    agrees: true
+    outcome: blocked
+    reason: These are simulations and a derivation.
+    response: No change.
+  - claim: figs2-delayed-hebbian-binding
+    agrees: true
+    outcome: blocked
+    reason: These are simulations and a derivation.
+    response: No change.
+  - claim: fig4a-universal-slope
+    agrees: true
+    outcome: blocked
+    reason: >-
+      Agrees on blocked. It gave data_missing in round 1; the record keeps other because the claims
+      file marks these claims data elsewhere, and records that they disagree. It accepts that, without
+      having docs/protocol.md to check the rule cited.
+    response: No change; blocked_by stays other.
+  - claim: fig4b-plateau-near-eight
+    agrees: true
+    outcome: blocked
+    reason: Agrees on blocked, and accepts blocked_by other, as for fig4a-universal-slope.
+    response: No change; blocked_by stays other.
+  - claim: fig4b-three-languages
+    agrees: true
+    outcome: blocked
+    reason: Agrees on blocked, and accepts blocked_by other, as for fig4a-universal-slope.
+    response: No change; blocked_by stays other.

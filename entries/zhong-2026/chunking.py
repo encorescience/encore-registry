@@ -92,6 +92,7 @@ class Session:
     ttl_on: np.ndarray | None = None  # acquisition/events timestamps with code 1 (stimulus on)
     unit_columns: tuple = ()
     unsorted: list = field(default_factory=list)  # (unit, spikes out of order, most negative step) as stored
+    unsorted_raw: dict = field(default_factory=dict)  # unit -> spike times as stored, for units out of order
 
     @property
     def patient(self) -> str:
@@ -156,6 +157,7 @@ def load_session(asset: dict, version: str = VERSION) -> Session:
             timediscrim_start=np.asarray(nwb.intervals["timediscrimination_table"]["start_time"].data[:]),
             fixcross=np.asarray(enc["fixcross_time"].data[:]), ttl_on=ev_t[ev_v == 1],
             unit_columns=tuple(nwb.units.colnames), unsorted=unsorted,
+            unsorted_raw={u: np.asarray(spikes[u]) for u, _, _ in unsorted},
         )
         io.close()
     return s
