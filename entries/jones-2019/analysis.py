@@ -58,7 +58,7 @@ def mouse_table(sess: pd.DataFrame) -> pd.DataFrame:
                "animal": grp.animal.iloc[0], "n_sessions": len(grp),
                "age_months": grp.age_months.mean(), "immobile_s": grp.immobile_s.mean()}
         for col in [x for x in grp.columns if x.startswith("rate_")] + [
-                "base", "sd", "ca3_sg_base", "ca3_sg_sd", "mua_during", "mua_pre400",
+                "base", "sd", "ca3_sg_base", "ca3_sg_sd", "ca3_sg_base_k5", "ca3_sg_sd_k5", "mua_during", "mua_pre400",
                 "mua_pre400_300", "mua_immobile_rate"]:
             if col in grp:
                 row[col] = grp[col].mean()
@@ -131,7 +131,8 @@ def apa_metrics(dpb: str = "dist_per_bout_walk_cm") -> pd.DataFrame:
 def scores(tab: pd.DataFrame, metrics, invert, population: str, geno_col="genotype"):
     """Performance score (Claims (E)) under a z-score population reading: 'e4' (the E4
     mice with the SWR measure, i.e. the rows given with genotype E4 and a value of
-    column 'x') or 'all' (all mice of the cohort in ``tab``)."""
+    column 'x') or 'all' (every row of ``tab``; pass the cohort's whole behavior table,
+    both genotypes, recorded or not, for the claims' reading (ii))."""
     if population == "e4":
         pop = (tab[geno_col] == "E4") & tab["x"].notna() if "x" in tab else tab[geno_col] == "E4"
     else:
@@ -143,7 +144,12 @@ def scores(tab: pd.DataFrame, metrics, invert, population: str, geno_col="genoty
 def corr_report(x, y, label: str = "") -> dict:
     """Pearson (Claims (F)) with leave-one-out p (loocv.m)."""
     r = stats.pearson(x, y)
-    loo = stats.loo_pearson(x, y) if r["n"] > 3 else {"n_above_alpha": np.nan, "p": []}
+    # leave-one-out over the mice with both values (loocv.m also deletes rows with a NaN,
+    # which leave R unchanged; counting them would inflate the number of removals)
+    xa, ya = np.asarray(x, dtype=float), np.asarray(y, dtype=float)
+    ok = np.isfinite(xa) & np.isfinite(ya)
+    loo = (stats.loo_pearson(xa[ok], ya[ok]) if r["n"] > 3
+           else {"n_above_alpha": np.nan, "p": []})
     r["loo_fail"] = loo["n_above_alpha"]
     r["loo_max_p"] = float(np.nanmax(loo["p"])) if len(loo["p"]) else np.nan
     print(f"{label:55s} n={r['n']:2d} R={r['r']:+.3f} R2={r['r2']:.3f} "

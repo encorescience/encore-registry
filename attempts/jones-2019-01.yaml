@@ -21,81 +21,100 @@ provenance:
     platform: GitHub Actions
     url: https://github.com/catalystneuro/encore/actions/runs/42720732785
 inputs:
-- what: The ripple filter kernels of the paper's code, Preprocessing/agripplefilter.mat (150-250 Hz, 199
-    taps) and agripplefilter3.mat (125-250 Hz, 396 taps), a method detail named in the claims file (method
-    A).
+- what: The ripple filter kernels of the paper's code, Preprocessing/agripplefilter.mat (150-250 Hz, 199 taps) and
+    agripplefilter3.mat (125-250 Hz, 396 taps), a method detail named in the claims file (method A).
   source: https://github.com/emilyasterjones/Jones_2019 at commit ca056a835631a8fea44a30cbf9845b53457dcbd1
 outcomes:
 - claim: fig1e-swr-abundance-genotype
   outcome: reproduced
   notebook: reproduce_jones_2019.ipynb
   output: claim:fig1e-swr-abundance-genotype
-  notes: Reproduced. E4 mice had lower SWR abundance than E3 mice, 0.113 against 0.245 Hz, t(27) = 8.21,
-    p = 8.2e-09 (paper t(27) = 8.42, p < 0.0001). The 3 SD and 125-250 Hz variants agree in direction
-    and significance.
+  notes: Reproduced. E4 mice had lower SWR abundance than E3 mice, 0.113 against 0.245 Hz, t(27) = 8.21, p = 8.2e-09
+    (paper t(27) = 8.42, p < 0.0001). The 3 SD and 125-250 Hz variants agree in direction and significance.
 - claim: fig1f-sg-power-genotype
   outcome: reproduced
   notebook: reproduce_jones_2019.ipynb
   output: claim:fig1f-sg-power-genotype
-  notes: "Reproduced. SG power during SWRs was lower in E4 mice in all three regions under every reading:\
-    \ CA1-sr t(27) = 6.48, CA3 t(27) = 4.82, DG U = 40 (p = 0.0054) under the Methods reading. The data's\
-    \ site labels give CA3 sites in all 29 mice, where the paper has 11 E3 and 13 E4 (t(22)), so the CA3\
-    \ test has 5 more mice than the paper's."
+  notes: 'Reproduced. SG power during SWRs was lower in E4 mice in all three regions under each of the four readings
+    (per session or pooled, window timed from the 3 SD crossing or from the 5 SD detection): with the claims file''s
+    3 tapers, CA1-sr t(27) = 7.29, CA3 t(27) = 5.35, DG U = 41 (p = 0.0061) per session. The DG readings restricted
+    to sites labelled ''val'', to hilus or to granule cell sites also give E4 lower with p < 0.05 (U = 40, 19 and
+    22), and so does the code''s 5-taper variant. The data''s site labels give CA3 sites in all 29 mice, where the
+    paper has 11 E3 and 13 E4 (t(22)), so the CA3 test has 5 more mice than the paper''s. Whether the claims file''s
+    3 tapers misread the code''s [3 5] is asked of a reader (questions/jones-2019.yaml).'
   deviations:
-  - CA3 sites are the deposited chinfo sites with area ca3 and layer pyr or sr (plotRTSstats.m); they
-    do not give the CA3 membership of Table S1 (screen cohort 16 E4 mice with CA3 labels, paper 13; replication
-    at 13-17 months 4 E3 and 11 E4, paper 9 and 14), so the CA3 tests use the mice the labels give.
-  - SG power read as in Claims method B, both open readings run (per session as the Methods, pooled over
-    sessions as plotRTSstats.m); they gave the same outcome. Code variants (3 SD trigger, 54.7 Hz bin)
-    shown.
-  - DG sites are the chinfo dg sites with layer gc or hil; the Methods' check for dentate spikes was not
-    run. Restricting DG to the sites labelled 'val' (perhaps validated) gives the same screen-cohort genotype
-    test (U = 40, p = 0.0054).
+  - CA3 sites are the deposited chinfo sites with area ca3 and layer pyr or sr (plotRTSstats.m); they do not give
+    the CA3 membership of Table S1 (screen cohort 16 E4 mice with CA3 labels, paper 13; replication at 13-17 months
+    4 E3 and 11 E4, paper 9 and 14), so the CA3 tests use the mice the labels give.
+  - SG power uses 3 tapers with time-bandwidth 3, as Claims method B states. The paper's code sets params.tapers
+    = [3 5] (SG Power/RTspecgram3.m), which in Chronux's [TW K] convention is 5 tapers; that is run as a variant,
+    and whether the claims file misreads the code is asked of a reader (questions/jones-2019.yaml).
+  - 'SG power read as in Claims method B with the readings the paper leaves open all run: per session (Methods)
+    or pooled over sessions (plotRTSstats.m), and the 100 ms window timed from the 3 SD crossing of the code''s
+    events (RTspecgram3.m triggers on threshind) or from the 5 SD crossing of a direct 5 SD detection (Methods,
+    ''SWR-associated SG power was calculated as the averaged z-scored power over the 30-50 Hz frequency band 0-100
+    ms after ripple detection'', with detection at 5 SD). Where they give different outcomes the first (per session,
+    timed from the 3 SD crossing) is adopted as an assumption. Code variants (3 SD trigger, 54.7 Hz bin) shown.'
+  - DG is every chinfo dg site with layer gc or hil (plotdspikes.m location string). The Methods keep only DG sites
+    'with visually confirmed dentate spikes'; the code (Dentate Spikes/ag_extractdspikes.m, plotdspikes.m) extracts
+    candidate dentate spikes and plots them for inspection, and the result of the inspection is not deposited, so
+    it cannot be repeated. Sites labelled 'val' (undocumented, 96% of DG gc and hil labels), hilus sites only and
+    granule cell sites only are run as further readings.
 - claim: figs1a-mua-during-swrs
   outcome: reproduced
   notebook: reproduce_jones_2019.ipynb
   output: claim:figs1a-mua-during-swrs
-  notes: Reproduced. MUA rose from before to during SWRs in both genotypes (E3 paired t(12) = 5.30, E4
-    t(15) = 3.91, whole 400 ms baseline; the same with the -400 to -300 ms bin), and the genotypes did
-    not differ before (p = 0.72) or during SWRs (p = 0.49).
+  notes: Reproduced. MUA rose from before to during SWRs in both genotypes (E3 paired t(12) = 5.30, E4 t(15) = 3.91,
+    whole 400 ms baseline; the same with the -400 to -300 ms bin), and the genotypes did not differ before (p =
+    0.72) or during SWRs (p = 0.49).
 - claim: fig1g-mwm-impaired
   outcome: reproduced
   notebook: reproduce_jones_2019.ipynb
   output: claim:fig1g-mwm-impaired
-  notes: Reproduced. The aligned rank transform ANOVA gives a genotype effect F(1,37) = 13.08, p = 0.0009,
-    as printed, with E4 slower; Sidak-adjusted Mann-Whitney tests are significant on days 1, 3 and 5 (adjusted
-    p 0.022, 0.039, 0.030) and not on days 2 and 4.
+  notes: Reproduced. The aligned rank transform ANOVA gives a genotype effect F(1,37) = 13.08, p = 0.0009, as printed,
+    with E4 slower; Sidak-adjusted Mann-Whitney tests are significant on days 1, 3 and 5 (adjusted p 0.022, 0.039,
+    0.030) and not on days 2 and 4.
 - claim: screen-88-comparisons
   outcome: not_reproduced
   notebook: reproduce_jones_2019.ipynb
   output: claim:screen-88-comparisons
-  measured: 5
-  notes: Not reproduced. 5 of the 88 correlations have p < 0.05 (the same 5 under the pooled SG reading),
-    against 9 in the paper; the one-sided binomial p is 0.45, not below 0.05.
+  measured: 4
+  notes: Not reproduced. 4 of the 88 correlations have p < 0.05 under each of the four SG readings, against 9 in
+    the paper; the one-sided binomial p is 0.65, not below 0.05. The variants give 5 (5 tapers) and 4 to 6 (DG restricted
+    to 'val', hilus or granule cell sites) significant correlations, none with binomial p below 0.05. Whether the
+    claims file's 3 tapers misread the code's [3 5] is asked of a reader (questions/jones-2019.yaml).
   deviations:
-  - CA3 sites are the deposited chinfo sites with area ca3 and layer pyr or sr (plotRTSstats.m); they
-    do not give the CA3 membership of Table S1 (screen cohort 16 E4 mice with CA3 labels, paper 13; replication
-    at 13-17 months 4 E3 and 11 E4, paper 9 and 14), so the CA3 tests use the mice the labels give.
-  - SG power read as in Claims method B, both open readings run (per session as the Methods, pooled over
-    sessions as plotRTSstats.m); they gave the same outcome. Code variants (3 SD trigger, 54.7 Hz bin)
-    shown.
-  - DG sites are the chinfo dg sites with layer gc or hil; the Methods' check for dentate spikes was not
-    run. Restricting DG to the sites labelled 'val' (perhaps validated) gives the same screen-cohort genotype
-    test (U = 40, p = 0.0054).
+  - CA3 sites are the deposited chinfo sites with area ca3 and layer pyr or sr (plotRTSstats.m); they do not give
+    the CA3 membership of Table S1 (screen cohort 16 E4 mice with CA3 labels, paper 13; replication at 13-17 months
+    4 E3 and 11 E4, paper 9 and 14), so the CA3 tests use the mice the labels give.
+  - SG power uses 3 tapers with time-bandwidth 3, as Claims method B states. The paper's code sets params.tapers
+    = [3 5] (SG Power/RTspecgram3.m), which in Chronux's [TW K] convention is 5 tapers; that is run as a variant,
+    and whether the claims file misreads the code is asked of a reader (questions/jones-2019.yaml).
+  - 'SG power read as in Claims method B with the readings the paper leaves open all run: per session (Methods)
+    or pooled over sessions (plotRTSstats.m), and the 100 ms window timed from the 3 SD crossing of the code''s
+    events (RTspecgram3.m triggers on threshind) or from the 5 SD crossing of a direct 5 SD detection (Methods,
+    ''SWR-associated SG power was calculated as the averaged z-scored power over the 30-50 Hz frequency band 0-100
+    ms after ripple detection'', with detection at 5 SD). Where they give different outcomes the first (per session,
+    timed from the 3 SD crossing) is adopted as an assumption. Code variants (3 SD trigger, 54.7 Hz bin) shown.'
+  - DG is every chinfo dg site with layer gc or hil (plotdspikes.m location string). The Methods keep only DG sites
+    'with visually confirmed dentate spikes'; the code (Dentate Spikes/ag_extractdspikes.m, plotdspikes.m) extracts
+    candidate dentate spikes and plots them for inspection, and the result of the inspection is not deposited, so
+    it cannot be repeated. Sites labelled 'val' (undocumented, 96% of DG gc and hil labels), hilus sites only and
+    granule cell sites only are run as further readings.
 - claim: fig2b-swr-slope-days-1-2
   outcome: not_reproduced
   notebook: reproduce_jones_2019.ipynb
   output: claim:fig2b-swr-slope-days-1-2
   measured: -0.471
-  notes: Not reproduced. R = -0.471 has the paper's sign but p = 0.066 (n = 16; paper R = -0.56, p = 0.024).
-    The 3 SD variant gives R = -0.332.
+  notes: Not reproduced. R = -0.471 has the paper's sign but p = 0.066 (n = 16; paper R = -0.56, p = 0.024). The
+    3 SD variant gives R = -0.332.
 - claim: figs1b-swr-slope-days-1-3
   outcome: partially_reproduced
   notebook: reproduce_jones_2019.ipynb
   output: claim:figs1b-swr-slope-days-1-3
   measured: -0.572
-  notes: "Partially reproduced. R = -0.572, p = 0.021 (n = 16): sign and significance hold, but R is outside\
-    \ the tolerance of -0.66 +- 0.066."
+  notes: 'Partially reproduced. R = -0.572, p = 0.021 (n = 16): sign and significance hold, but R is outside the
+    tolerance of -0.66 +- 0.066.'
 - claim: fig2c-swr-latency-day-3
   outcome: not_reproduced
   notebook: reproduce_jones_2019.ipynb
@@ -107,121 +126,220 @@ outcomes:
   notebook: reproduce_jones_2019.ipynb
   output: claim:fig2d-swr-overnight
   measured: -0.524
-  notes: "Partially reproduced. R = -0.524, p = 0.037 (n = 16): sign and significance hold, R is outside\
-    \ -0.64 +- 0.064. The 3 SD variant gives R = -0.267, p = 0.32."
+  notes: 'Partially reproduced. R = -0.524, p = 0.037 (n = 16): sign and significance hold, R is outside -0.64 +-
+    0.064. The 3 SD variant gives R = -0.267, p = 0.32.'
 - claim: fig2e-learning-score
   outcome: partially_reproduced
   notebook: reproduce_jones_2019.ipynb
   output: claim:fig2e-learning-score
   measured:
   - 0.375
-  - 0.612
-  notes: Partially reproduced. The learning score correlates with z-scored SWR abundance, R = +0.612,
-    p = 0.012 (n = 16), but R squared is 0.375 (0.377 with the all-mice z-score), outside 0.51 +- 0.051.
+  - 0.378
+  notes: Partially reproduced. The learning score correlates with z-scored SWR abundance, R = +0.612, p = 0.012
+    (n = 16), but R squared is 0.375 (0.378 with the z-score over all mice of the cohort's water maze table), outside
+    0.51 +- 0.051.
   deviations:
-  - Performance scores run under both z-score populations of Claims method E; the outcome holds under
-    either reading.
+  - 'Performance scores run under both z-score populations of Claims method E: the E4 mice in the correlation, and
+    every mouse of the cohort''s behavior table (both genotypes, recorded or not).'
 - claim: screen-features-independent
   outcome: not_reproduced
   notebook: reproduce_jones_2019.ipynb
   output: claim:screen-features-independent
-  notes: "Not reproduced. SWR abundance and CA3 SG power are correlated in the 16 E4 mice, R = -0.533,\
-    \ p = 0.034 (pooled: R = -0.543, p = 0.030); the learning and memory precision scores are not (R =\
-    \ -0.144, p = 0.60). The paper's test was on 13 mice with CA3 sites, which the data's labels do not\
-    \ identify."
+  notes: Not reproduced, resting on an assumption. SWR abundance and CA3 SG power are correlated in the 16 E4 mice,
+    R = -0.616, p = 0.011 (pooled R = -0.622; timed from the 5 SD detection R = -0.532 and -0.538, p < 0.05); the
+    learning and memory precision scores are not (R = -0.144, p = 0.60). In 98 of the 560 subsets of 13 of the 16
+    mice abundance and CA3 SG power are not correlated (p >= 0.05), so the outcome rests on using all 16 labelled
+    mice. Whether the claims file's 3 tapers misread the code's [3 5] is asked of a reader (questions/jones-2019.yaml).
   deviations:
-  - CA3 sites are the deposited chinfo sites with area ca3 and layer pyr or sr (plotRTSstats.m); they
-    do not give the CA3 membership of Table S1 (screen cohort 16 E4 mice with CA3 labels, paper 13; replication
-    at 13-17 months 4 E3 and 11 E4, paper 9 and 14), so the CA3 tests use the mice the labels give.
-  - SG power read as in Claims method B, both open readings run (per session as the Methods, pooled over
-    sessions as plotRTSstats.m); they gave the same outcome. Code variants (3 SD trigger, 54.7 Hz bin)
-    shown.
+  - CA3 sites are the deposited chinfo sites with area ca3 and layer pyr or sr (plotRTSstats.m); they do not give
+    the CA3 membership of Table S1 (screen cohort 16 E4 mice with CA3 labels, paper 13; replication at 13-17 months
+    4 E3 and 11 E4, paper 9 and 14), so the CA3 tests use the mice the labels give.
+  - SG power uses 3 tapers with time-bandwidth 3, as Claims method B states. The paper's code sets params.tapers
+    = [3 5] (SG Power/RTspecgram3.m), which in Chronux's [TW K] convention is 5 tapers; that is run as a variant,
+    and whether the claims file misreads the code is asked of a reader (questions/jones-2019.yaml).
+  - 'SG power read as in Claims method B with the readings the paper leaves open all run: per session (Methods)
+    or pooled over sessions (plotRTSstats.m), and the 100 ms window timed from the 3 SD crossing of the code''s
+    events (RTspecgram3.m triggers on threshind) or from the 5 SD crossing of a direct 5 SD detection (Methods,
+    ''SWR-associated SG power was calculated as the averaged z-scored power over the 30-50 Hz frequency band 0-100
+    ms after ripple detection'', with detection at 5 SD). Where they give different outcomes the first (per session,
+    timed from the 3 SD crossing) is adopted as an assumption. Code variants (3 SD trigger, 54.7 Hz bin) shown.'
+  - The deposited labels give CA3 sites in 16 screen E4 mice where Table S1 has 13, and the histology exclusions
+    cannot be identified. The claim was run on every subset of 13 of the 16 mice; where the subsets give different
+    outcomes, the outcome on all 16 labelled mice is adopted as an assumption, since the labels are the data set's
+    only record of site location.
+  - 'Performance scores run under both z-score populations of Claims method E: the E4 mice in the correlation, and
+    every mouse of the cohort''s behavior table (both genotypes, recorded or not).'
+  assumed: true
+  measured:
+  - -0.616
+  - -0.144
 - claim: fig2f-ca3-probe1-quadrant
   outcome: not_reproduced
   notebook: reproduce_jones_2019.ipynb
   output: claim:fig2f-ca3-probe1-quadrant
-  measured: 0.487
-  notes: Not reproduced. R = +0.487, p = 0.056 (per session) and +0.474, p = 0.063 (pooled), n = 16 (paper
-    R = 0.77, n = 13). The data's CA3 labels include 3 E4 mice the paper excluded.
+  measured: 0.298
+  notes: Not reproduced. With the claims file's 3 tapers, R = +0.298, p = 0.26 (per session), and the other readings
+    give R = +0.223 to +0.271, n = 16 (paper R = 0.77, n = 13). Every one of the 560 subsets of 13 of the 16 E4
+    mice is not reproduced (R from -0.043 to +0.455). The code's 5 tapers give R = +0.487, p = 0.056. Whether the
+    claims file's 3 tapers misread the code's [3 5] is asked of a reader (questions/jones-2019.yaml).
   deviations:
-  - CA3 sites are the deposited chinfo sites with area ca3 and layer pyr or sr (plotRTSstats.m); they
-    do not give the CA3 membership of Table S1 (screen cohort 16 E4 mice with CA3 labels, paper 13; replication
-    at 13-17 months 4 E3 and 11 E4, paper 9 and 14), so the CA3 tests use the mice the labels give.
-  - SG power read as in Claims method B, both open readings run (per session as the Methods, pooled over
-    sessions as plotRTSstats.m); they gave the same outcome. Code variants (3 SD trigger, 54.7 Hz bin)
-    shown.
+  - CA3 sites are the deposited chinfo sites with area ca3 and layer pyr or sr (plotRTSstats.m); they do not give
+    the CA3 membership of Table S1 (screen cohort 16 E4 mice with CA3 labels, paper 13; replication at 13-17 months
+    4 E3 and 11 E4, paper 9 and 14), so the CA3 tests use the mice the labels give.
+  - SG power uses 3 tapers with time-bandwidth 3, as Claims method B states. The paper's code sets params.tapers
+    = [3 5] (SG Power/RTspecgram3.m), which in Chronux's [TW K] convention is 5 tapers; that is run as a variant,
+    and whether the claims file misreads the code is asked of a reader (questions/jones-2019.yaml).
+  - 'SG power read as in Claims method B with the readings the paper leaves open all run: per session (Methods)
+    or pooled over sessions (plotRTSstats.m), and the 100 ms window timed from the 3 SD crossing of the code''s
+    events (RTspecgram3.m triggers on threshind) or from the 5 SD crossing of a direct 5 SD detection (Methods,
+    ''SWR-associated SG power was calculated as the averaged z-scored power over the 30-50 Hz frequency band 0-100
+    ms after ripple detection'', with detection at 5 SD). Where they give different outcomes the first (per session,
+    timed from the 3 SD crossing) is adopted as an assumption. Code variants (3 SD trigger, 54.7 Hz bin) shown.'
+  - The deposited labels give CA3 sites in 16 screen E4 mice where Table S1 has 13, and the histology exclusions
+    cannot be identified. The claim was run on every subset of 13 of the 16 mice; where the subsets give different
+    outcomes, the outcome on all 16 labelled mice is adopted as an assumption, since the labels are the data set's
+    only record of site location.
 - claim: figs1d-ca3-probe2-quadrant
   outcome: not_reproduced
   notebook: reproduce_jones_2019.ipynb
   output: claim:figs1d-ca3-probe2-quadrant
-  measured: 0.356
-  notes: Not reproduced. R = +0.356, p = 0.18 (n = 16; paper R = 0.57, p = 0.041).
+  measured: 0.233
+  notes: Not reproduced, resting on an assumption. R = +0.233, p = 0.39 (n = 16; paper R = 0.57); the other readings
+    give R = +0.204 to +0.247. Of the 560 subsets of 13 of the 16 E4 mice, 559 are not reproduced and 1 is reproduced
+    (R up to +0.586), so the outcome rests on using all 16 labelled mice. The 5-taper variant gives R = +0.356,
+    p = 0.18. Whether the claims file's 3 tapers misread the code's [3 5] is asked of a reader (questions/jones-2019.yaml).
   deviations:
-  - CA3 sites are the deposited chinfo sites with area ca3 and layer pyr or sr (plotRTSstats.m); they
-    do not give the CA3 membership of Table S1 (screen cohort 16 E4 mice with CA3 labels, paper 13; replication
-    at 13-17 months 4 E3 and 11 E4, paper 9 and 14), so the CA3 tests use the mice the labels give.
-  - SG power read as in Claims method B, both open readings run (per session as the Methods, pooled over
-    sessions as plotRTSstats.m); they gave the same outcome. Code variants (3 SD trigger, 54.7 Hz bin)
-    shown.
+  - CA3 sites are the deposited chinfo sites with area ca3 and layer pyr or sr (plotRTSstats.m); they do not give
+    the CA3 membership of Table S1 (screen cohort 16 E4 mice with CA3 labels, paper 13; replication at 13-17 months
+    4 E3 and 11 E4, paper 9 and 14), so the CA3 tests use the mice the labels give.
+  - SG power uses 3 tapers with time-bandwidth 3, as Claims method B states. The paper's code sets params.tapers
+    = [3 5] (SG Power/RTspecgram3.m), which in Chronux's [TW K] convention is 5 tapers; that is run as a variant,
+    and whether the claims file misreads the code is asked of a reader (questions/jones-2019.yaml).
+  - 'SG power read as in Claims method B with the readings the paper leaves open all run: per session (Methods)
+    or pooled over sessions (plotRTSstats.m), and the 100 ms window timed from the 3 SD crossing of the code''s
+    events (RTspecgram3.m triggers on threshind) or from the 5 SD crossing of a direct 5 SD detection (Methods,
+    ''SWR-associated SG power was calculated as the averaged z-scored power over the 30-50 Hz frequency band 0-100
+    ms after ripple detection'', with detection at 5 SD). Where they give different outcomes the first (per session,
+    timed from the 3 SD crossing) is adopted as an assumption. Code variants (3 SD trigger, 54.7 Hz bin) shown.'
+  - The deposited labels give CA3 sites in 16 screen E4 mice where Table S1 has 13, and the histology exclusions
+    cannot be identified. The claim was run on every subset of 13 of the 16 mice; where the subsets give different
+    outcomes, the outcome on all 16 labelled mice is adopted as an assumption, since the labels are the data set's
+    only record of site location.
+  assumed: true
 - claim: fig2g-ca3-probe1-crossings
   outcome: partially_reproduced
   notebook: reproduce_jones_2019.ipynb
   output: claim:fig2g-ca3-probe1-crossings
-  measured: 0.641
-  notes: "Partially reproduced. R = +0.641, p = 0.0075 (n = 16) per session, +0.625 pooled: sign and significance\
-    \ hold, R is outside 0.78 +- 0.078."
+  measured: 0.552
+  notes: 'Partially reproduced, resting on an assumption. R = +0.552, p = 0.027 (n = 16) per session timed from
+    the 3 SD crossing, and R = +0.529, p = 0.035 pooled: sign and significance hold, R is outside 0.78 +- 0.078.
+    Timed from the 5 SD detection, R = +0.512, p = 0.042 per session and +0.490, p = 0.054 pooled (not reproduced).
+    Of the 560 subsets of 13 of the 16 E4 mice, 286 are partially reproduced, 271 not reproduced and 3 reproduced
+    (R from +0.440 to +0.722). The 5-taper variant gives R = +0.641, p = 0.0075. Whether the claims file''s 3 tapers
+    misread the code''s [3 5] is asked of a reader (questions/jones-2019.yaml).'
   deviations:
-  - CA3 sites are the deposited chinfo sites with area ca3 and layer pyr or sr (plotRTSstats.m); they
-    do not give the CA3 membership of Table S1 (screen cohort 16 E4 mice with CA3 labels, paper 13; replication
-    at 13-17 months 4 E3 and 11 E4, paper 9 and 14), so the CA3 tests use the mice the labels give.
-  - SG power read as in Claims method B, both open readings run (per session as the Methods, pooled over
-    sessions as plotRTSstats.m); they gave the same outcome. Code variants (3 SD trigger, 54.7 Hz bin)
-    shown.
+  - CA3 sites are the deposited chinfo sites with area ca3 and layer pyr or sr (plotRTSstats.m); they do not give
+    the CA3 membership of Table S1 (screen cohort 16 E4 mice with CA3 labels, paper 13; replication at 13-17 months
+    4 E3 and 11 E4, paper 9 and 14), so the CA3 tests use the mice the labels give.
+  - SG power uses 3 tapers with time-bandwidth 3, as Claims method B states. The paper's code sets params.tapers
+    = [3 5] (SG Power/RTspecgram3.m), which in Chronux's [TW K] convention is 5 tapers; that is run as a variant,
+    and whether the claims file misreads the code is asked of a reader (questions/jones-2019.yaml).
+  - 'SG power read as in Claims method B with the readings the paper leaves open all run: per session (Methods)
+    or pooled over sessions (plotRTSstats.m), and the 100 ms window timed from the 3 SD crossing of the code''s
+    events (RTspecgram3.m triggers on threshind) or from the 5 SD crossing of a direct 5 SD detection (Methods,
+    ''SWR-associated SG power was calculated as the averaged z-scored power over the 30-50 Hz frequency band 0-100
+    ms after ripple detection'', with detection at 5 SD). Where they give different outcomes the first (per session,
+    timed from the 3 SD crossing) is adopted as an assumption. Code variants (3 SD trigger, 54.7 Hz bin) shown.'
+  - The deposited labels give CA3 sites in 16 screen E4 mice where Table S1 has 13, and the histology exclusions
+    cannot be identified. The claim was run on every subset of 13 of the 16 mice; where the subsets give different
+    outcomes, the outcome on all 16 labelled mice is adopted as an assumption, since the labels are the data set's
+    only record of site location.
+  assumed: true
 - claim: fig2h-ca3-probe1-auc
   outcome: not_reproduced
   notebook: reproduce_jones_2019.ipynb
   output: claim:fig2h-ca3-probe1-auc
-  measured: -0.46
-  notes: Not reproduced. R = -0.460, p = 0.073 (n = 16; paper R = -0.61, p = 0.027).
+  measured: -0.415
+  notes: Not reproduced, resting on an assumption. R = -0.415, p = 0.11 (n = 16; paper R = -0.61, p = 0.027); the
+    other readings give R = -0.391 to -0.421, p >= 0.10. Of the 560 subsets of 13 of the 16 E4 mice, 23 are reproduced
+    and 537 not. The 5-taper variant gives R = -0.460, p = 0.073. Whether the claims file's 3 tapers misread the
+    code's [3 5] is asked of a reader (questions/jones-2019.yaml).
   deviations:
-  - CA3 sites are the deposited chinfo sites with area ca3 and layer pyr or sr (plotRTSstats.m); they
-    do not give the CA3 membership of Table S1 (screen cohort 16 E4 mice with CA3 labels, paper 13; replication
-    at 13-17 months 4 E3 and 11 E4, paper 9 and 14), so the CA3 tests use the mice the labels give.
-  - SG power read as in Claims method B, both open readings run (per session as the Methods, pooled over
-    sessions as plotRTSstats.m); they gave the same outcome. Code variants (3 SD trigger, 54.7 Hz bin)
-    shown.
+  - CA3 sites are the deposited chinfo sites with area ca3 and layer pyr or sr (plotRTSstats.m); they do not give
+    the CA3 membership of Table S1 (screen cohort 16 E4 mice with CA3 labels, paper 13; replication at 13-17 months
+    4 E3 and 11 E4, paper 9 and 14), so the CA3 tests use the mice the labels give.
+  - SG power uses 3 tapers with time-bandwidth 3, as Claims method B states. The paper's code sets params.tapers
+    = [3 5] (SG Power/RTspecgram3.m), which in Chronux's [TW K] convention is 5 tapers; that is run as a variant,
+    and whether the claims file misreads the code is asked of a reader (questions/jones-2019.yaml).
+  - 'SG power read as in Claims method B with the readings the paper leaves open all run: per session (Methods)
+    or pooled over sessions (plotRTSstats.m), and the 100 ms window timed from the 3 SD crossing of the code''s
+    events (RTspecgram3.m triggers on threshind) or from the 5 SD crossing of a direct 5 SD detection (Methods,
+    ''SWR-associated SG power was calculated as the averaged z-scored power over the 30-50 Hz frequency band 0-100
+    ms after ripple detection'', with detection at 5 SD). Where they give different outcomes the first (per session,
+    timed from the 3 SD crossing) is adopted as an assumption. Code variants (3 SD trigger, 54.7 Hz bin) shown.'
+  - The deposited labels give CA3 sites in 16 screen E4 mice where Table S1 has 13, and the histology exclusions
+    cannot be identified. The claim was run on every subset of 13 of the 16 mice; where the subsets give different
+    outcomes, the outcome on all 16 labelled mice is adopted as an assumption, since the labels are the data set's
+    only record of site location.
+  assumed: true
 - claim: figs1f-ca3-probe2-auc
   outcome: not_reproduced
   notebook: reproduce_jones_2019.ipynb
   output: claim:figs1f-ca3-probe2-auc
-  measured: -0.27
-  notes: Not reproduced. R = -0.270, p = 0.31 (n = 16; paper R = -0.59).
+  measured: -0.208
+  notes: Not reproduced. R = -0.208, p = 0.44 (n = 16; paper R = -0.59); none of the 560 subsets of 13 of the 16
+    E4 mice is reproduced (R from -0.462 to +0.175). Whether the claims file's 3 tapers misread the code's [3 5]
+    is asked of a reader (questions/jones-2019.yaml).
   deviations:
-  - CA3 sites are the deposited chinfo sites with area ca3 and layer pyr or sr (plotRTSstats.m); they
-    do not give the CA3 membership of Table S1 (screen cohort 16 E4 mice with CA3 labels, paper 13; replication
-    at 13-17 months 4 E3 and 11 E4, paper 9 and 14), so the CA3 tests use the mice the labels give.
-  - SG power read as in Claims method B, both open readings run (per session as the Methods, pooled over
-    sessions as plotRTSstats.m); they gave the same outcome. Code variants (3 SD trigger, 54.7 Hz bin)
-    shown.
+  - CA3 sites are the deposited chinfo sites with area ca3 and layer pyr or sr (plotRTSstats.m); they do not give
+    the CA3 membership of Table S1 (screen cohort 16 E4 mice with CA3 labels, paper 13; replication at 13-17 months
+    4 E3 and 11 E4, paper 9 and 14), so the CA3 tests use the mice the labels give.
+  - SG power uses 3 tapers with time-bandwidth 3, as Claims method B states. The paper's code sets params.tapers
+    = [3 5] (SG Power/RTspecgram3.m), which in Chronux's [TW K] convention is 5 tapers; that is run as a variant,
+    and whether the claims file misreads the code is asked of a reader (questions/jones-2019.yaml).
+  - 'SG power read as in Claims method B with the readings the paper leaves open all run: per session (Methods)
+    or pooled over sessions (plotRTSstats.m), and the 100 ms window timed from the 3 SD crossing of the code''s
+    events (RTspecgram3.m triggers on threshind) or from the 5 SD crossing of a direct 5 SD detection (Methods,
+    ''SWR-associated SG power was calculated as the averaged z-scored power over the 30-50 Hz frequency band 0-100
+    ms after ripple detection'', with detection at 5 SD). Where they give different outcomes the first (per session,
+    timed from the 3 SD crossing) is adopted as an assumption. Code variants (3 SD trigger, 54.7 Hz bin) shown.'
+  - The deposited labels give CA3 sites in 16 screen E4 mice where Table S1 has 13, and the histology exclusions
+    cannot be identified. The claim was run on every subset of 13 of the 16 mice; where the subsets give different
+    outcomes, the outcome on all 16 labelled mice is adopted as an assumption, since the labels are the data set's
+    only record of site location.
 - claim: fig2i-memory-precision-score
   outcome: partially_reproduced
   notebook: reproduce_jones_2019.ipynb
   output: claim:fig2i-memory-precision-score
   measured:
-  - 0.641
-  - 0.411
-  notes: Partially reproduced. The memory precision score correlates with CA3 SG power, R = +0.641, p
-    = 0.0074 (n = 16; R squared 0.41), positive and significant under all four readings, but R is outside
-    0.844 +- 0.084 under each (largest 0.660).
+  - 0.494
+  - 0.244
+  notes: Partially reproduced, resting on an assumption. With the z-score over all mice of the cohort, the memory
+    precision score correlates with CA3 SG power, R = +0.505, p = 0.046 (n = 16), with R outside 0.844 +- 0.084
+    (R squared 0.256, against 0.71 and 0.77). With the E4 z-score R = +0.494, p = 0.052, and the pooled and 5 SD-timed
+    readings give R = +0.442 to +0.488 with p from 0.055 to 0.086, so the partial outcome rests on the per-session
+    reading timed from the 3 SD crossing. Of the 560 subsets of 13 of the 16 E4 mice, 85 are partially reproduced
+    and 475 not. Whether the claims file's 3 tapers misread the code's [3 5] is asked of a reader (questions/jones-2019.yaml).
   deviations:
-  - CA3 sites are the deposited chinfo sites with area ca3 and layer pyr or sr (plotRTSstats.m); they
-    do not give the CA3 membership of Table S1 (screen cohort 16 E4 mice with CA3 labels, paper 13; replication
-    at 13-17 months 4 E3 and 11 E4, paper 9 and 14), so the CA3 tests use the mice the labels give.
-  - SG power read as in Claims method B, both open readings run (per session as the Methods, pooled over
-    sessions as plotRTSstats.m); they gave the same outcome. Code variants (3 SD trigger, 54.7 Hz bin)
-    shown.
-  - Performance scores run under both z-score populations of Claims method E; the outcome holds under
-    either reading.
+  - CA3 sites are the deposited chinfo sites with area ca3 and layer pyr or sr (plotRTSstats.m); they do not give
+    the CA3 membership of Table S1 (screen cohort 16 E4 mice with CA3 labels, paper 13; replication at 13-17 months
+    4 E3 and 11 E4, paper 9 and 14), so the CA3 tests use the mice the labels give.
+  - SG power uses 3 tapers with time-bandwidth 3, as Claims method B states. The paper's code sets params.tapers
+    = [3 5] (SG Power/RTspecgram3.m), which in Chronux's [TW K] convention is 5 tapers; that is run as a variant,
+    and whether the claims file misreads the code is asked of a reader (questions/jones-2019.yaml).
+  - 'SG power read as in Claims method B with the readings the paper leaves open all run: per session (Methods)
+    or pooled over sessions (plotRTSstats.m), and the 100 ms window timed from the 3 SD crossing of the code''s
+    events (RTspecgram3.m triggers on threshind) or from the 5 SD crossing of a direct 5 SD detection (Methods,
+    ''SWR-associated SG power was calculated as the averaged z-scored power over the 30-50 Hz frequency band 0-100
+    ms after ripple detection'', with detection at 5 SD). Where they give different outcomes the first (per session,
+    timed from the 3 SD crossing) is adopted as an assumption. Code variants (3 SD trigger, 54.7 Hz bin) shown.'
+  - The deposited labels give CA3 sites in 16 screen E4 mice where Table S1 has 13, and the histology exclusions
+    cannot be identified. The claim was run on every subset of 13 of the 16 mice; where the subsets give different
+    outcomes, the outcome on all 16 labelled mice is adopted as an assumption, since the labels are the data set's
+    only record of site location.
+  - 'Performance scores run under both z-score populations of Claims method E: the E4 mice in the correlation, and
+    every mouse of the cohort''s behavior table (both genotypes, recorded or not).'
+  assumed: true
 - claim: rep-mwm-swr-slope-days-1-2
   outcome: not_reproduced
   notebook: reproduce_jones_2019.ipynb
@@ -250,89 +368,140 @@ outcomes:
   outcome: not_reproduced
   notebook: reproduce_jones_2019.ipynb
   output: claim:fig2n-rep-learning-score
-  measured: 0.017
-  notes: Not reproduced. The predicted learning score explains 1.7% of the variance of the actual score
-    in the 11 replication E4 mice (R = +0.131, p = 0.70), against 56%.
+  measured:
+  - 0.017
+  - 0.016
+  notes: Not reproduced. The predicted learning score explains 1.7% of the variance of the actual score in the 11
+    replication E4 mice (R = +0.131, p = 0.70), against 56%.
   deviations:
-  - Performance scores run under both z-score populations of Claims method E; the outcome holds under
-    either reading.
+  - 'Performance scores run under both z-score populations of Claims method E: the E4 mice in the correlation, and
+    every mouse of the cohort''s behavior table (both genotypes, recorded or not).'
 - claim: rep-mwm-ca3-probe1-quadrant
   outcome: not_reproduced
   notebook: reproduce_jones_2019.ipynb
   output: claim:rep-mwm-ca3-probe1-quadrant
-  measured: 0.034
-  notes: Not reproduced. R = +0.034, p = 0.94, in the 8 E4 mice whose deposited site labels include CA3
-    at 13-17 months (paper n = 10, R = 0.896).
+  measured: 0.087
+  notes: Not reproduced. R = +0.087, p = 0.84, in the 8 E4 mice whose deposited site labels include CA3 at 13-17
+    months (paper n = 10, R = 0.896); the other readings give R = +0.084 to +0.099. Whether the claims file's 3
+    tapers misread the code's [3 5] is asked of a reader (questions/jones-2019.yaml).
   deviations:
-  - CA3 sites are the deposited chinfo sites with area ca3 and layer pyr or sr (plotRTSstats.m); they
-    do not give the CA3 membership of Table S1 (screen cohort 16 E4 mice with CA3 labels, paper 13; replication
-    at 13-17 months 4 E3 and 11 E4, paper 9 and 14), so the CA3 tests use the mice the labels give.
-  - SG power read as in Claims method B, both open readings run (per session as the Methods, pooled over
-    sessions as plotRTSstats.m); they gave the same outcome. Code variants (3 SD trigger, 54.7 Hz bin)
-    shown.
+  - CA3 sites are the deposited chinfo sites with area ca3 and layer pyr or sr (plotRTSstats.m); they do not give
+    the CA3 membership of Table S1 (screen cohort 16 E4 mice with CA3 labels, paper 13; replication at 13-17 months
+    4 E3 and 11 E4, paper 9 and 14), so the CA3 tests use the mice the labels give.
+  - SG power uses 3 tapers with time-bandwidth 3, as Claims method B states. The paper's code sets params.tapers
+    = [3 5] (SG Power/RTspecgram3.m), which in Chronux's [TW K] convention is 5 tapers; that is run as a variant,
+    and whether the claims file misreads the code is asked of a reader (questions/jones-2019.yaml).
+  - 'SG power read as in Claims method B with the readings the paper leaves open all run: per session (Methods)
+    or pooled over sessions (plotRTSstats.m), and the 100 ms window timed from the 3 SD crossing of the code''s
+    events (RTspecgram3.m triggers on threshind) or from the 5 SD crossing of a direct 5 SD detection (Methods,
+    ''SWR-associated SG power was calculated as the averaged z-scored power over the 30-50 Hz frequency band 0-100
+    ms after ripple detection'', with detection at 5 SD). Where they give different outcomes the first (per session,
+    timed from the 3 SD crossing) is adopted as an assumption. Code variants (3 SD trigger, 54.7 Hz bin) shown.'
 - claim: rep-mwm-ca3-probe1-crossings
   outcome: not_reproduced
   notebook: reproduce_jones_2019.ipynb
   output: claim:rep-mwm-ca3-probe1-crossings
-  measured: 0.199
-  notes: Not reproduced. R = +0.199, p = 0.64 (n = 8; paper R = 0.792).
+  measured: 0.233
+  notes: Not reproduced. R = +0.233, p = 0.58 (n = 8; paper R = 0.792); the other readings give R = +0.243 to +0.262.
+    Whether the claims file's 3 tapers misread the code's [3 5] is asked of a reader (questions/jones-2019.yaml).
   deviations:
-  - CA3 sites are the deposited chinfo sites with area ca3 and layer pyr or sr (plotRTSstats.m); they
-    do not give the CA3 membership of Table S1 (screen cohort 16 E4 mice with CA3 labels, paper 13; replication
-    at 13-17 months 4 E3 and 11 E4, paper 9 and 14), so the CA3 tests use the mice the labels give.
-  - SG power read as in Claims method B, both open readings run (per session as the Methods, pooled over
-    sessions as plotRTSstats.m); they gave the same outcome. Code variants (3 SD trigger, 54.7 Hz bin)
-    shown.
+  - CA3 sites are the deposited chinfo sites with area ca3 and layer pyr or sr (plotRTSstats.m); they do not give
+    the CA3 membership of Table S1 (screen cohort 16 E4 mice with CA3 labels, paper 13; replication at 13-17 months
+    4 E3 and 11 E4, paper 9 and 14), so the CA3 tests use the mice the labels give.
+  - SG power uses 3 tapers with time-bandwidth 3, as Claims method B states. The paper's code sets params.tapers
+    = [3 5] (SG Power/RTspecgram3.m), which in Chronux's [TW K] convention is 5 tapers; that is run as a variant,
+    and whether the claims file misreads the code is asked of a reader (questions/jones-2019.yaml).
+  - 'SG power read as in Claims method B with the readings the paper leaves open all run: per session (Methods)
+    or pooled over sessions (plotRTSstats.m), and the 100 ms window timed from the 3 SD crossing of the code''s
+    events (RTspecgram3.m triggers on threshind) or from the 5 SD crossing of a direct 5 SD detection (Methods,
+    ''SWR-associated SG power was calculated as the averaged z-scored power over the 30-50 Hz frequency band 0-100
+    ms after ripple detection'', with detection at 5 SD). Where they give different outcomes the first (per session,
+    timed from the 3 SD crossing) is adopted as an assumption. Code variants (3 SD trigger, 54.7 Hz bin) shown.'
 - claim: rep-mwm-ca3-probe1-auc
   outcome: not_reproduced
   notebook: reproduce_jones_2019.ipynb
   output: claim:rep-mwm-ca3-probe1-auc
-  measured: 0.415
-  notes: Not reproduced. R = +0.415, p = 0.31 (n = 8), the opposite sign to the paper's -0.698.
+  measured: 0.566
+  notes: Not reproduced. R = +0.566, p = 0.14 (n = 8), the opposite sign to the paper's -0.698, under every reading.
+    Whether the claims file's 3 tapers misread the code's [3 5] is asked of a reader (questions/jones-2019.yaml).
   deviations:
-  - CA3 sites are the deposited chinfo sites with area ca3 and layer pyr or sr (plotRTSstats.m); they
-    do not give the CA3 membership of Table S1 (screen cohort 16 E4 mice with CA3 labels, paper 13; replication
-    at 13-17 months 4 E3 and 11 E4, paper 9 and 14), so the CA3 tests use the mice the labels give.
-  - SG power read as in Claims method B, both open readings run (per session as the Methods, pooled over
-    sessions as plotRTSstats.m); they gave the same outcome. Code variants (3 SD trigger, 54.7 Hz bin)
-    shown.
+  - CA3 sites are the deposited chinfo sites with area ca3 and layer pyr or sr (plotRTSstats.m); they do not give
+    the CA3 membership of Table S1 (screen cohort 16 E4 mice with CA3 labels, paper 13; replication at 13-17 months
+    4 E3 and 11 E4, paper 9 and 14), so the CA3 tests use the mice the labels give.
+  - SG power uses 3 tapers with time-bandwidth 3, as Claims method B states. The paper's code sets params.tapers
+    = [3 5] (SG Power/RTspecgram3.m), which in Chronux's [TW K] convention is 5 tapers; that is run as a variant,
+    and whether the claims file misreads the code is asked of a reader (questions/jones-2019.yaml).
+  - 'SG power read as in Claims method B with the readings the paper leaves open all run: per session (Methods)
+    or pooled over sessions (plotRTSstats.m), and the 100 ms window timed from the 3 SD crossing of the code''s
+    events (RTspecgram3.m triggers on threshind) or from the 5 SD crossing of a direct 5 SD detection (Methods,
+    ''SWR-associated SG power was calculated as the averaged z-scored power over the 30-50 Hz frequency band 0-100
+    ms after ripple detection'', with detection at 5 SD). Where they give different outcomes the first (per session,
+    timed from the 3 SD crossing) is adopted as an assumption. Code variants (3 SD trigger, 54.7 Hz bin) shown.'
 - claim: rep-mwm-ca3-probe2
   outcome: not_reproduced
   notebook: reproduce_jones_2019.ipynb
   output: claim:rep-mwm-ca3-probe2
   measured:
-  - 0.36
-  - -0.285
-  notes: Not reproduced. Percent time in quadrant on probe 2 R = +0.360, p = 0.38; area under the curve
-    R = -0.285, p = 0.49 (n = 8).
+  - 0.445
+  - -0.381
+  notes: Not reproduced. Percent time in quadrant on probe 2 R = +0.445, p = 0.27; area under the curve R = -0.381,
+    p = 0.35 (n = 8). Whether the claims file's 3 tapers misread the code's [3 5] is asked of a reader (questions/jones-2019.yaml).
   deviations:
-  - CA3 sites are the deposited chinfo sites with area ca3 and layer pyr or sr (plotRTSstats.m); they
-    do not give the CA3 membership of Table S1 (screen cohort 16 E4 mice with CA3 labels, paper 13; replication
-    at 13-17 months 4 E3 and 11 E4, paper 9 and 14), so the CA3 tests use the mice the labels give.
-  - SG power read as in Claims method B, both open readings run (per session as the Methods, pooled over
-    sessions as plotRTSstats.m); they gave the same outcome. Code variants (3 SD trigger, 54.7 Hz bin)
-    shown.
+  - CA3 sites are the deposited chinfo sites with area ca3 and layer pyr or sr (plotRTSstats.m); they do not give
+    the CA3 membership of Table S1 (screen cohort 16 E4 mice with CA3 labels, paper 13; replication at 13-17 months
+    4 E3 and 11 E4, paper 9 and 14), so the CA3 tests use the mice the labels give.
+  - SG power uses 3 tapers with time-bandwidth 3, as Claims method B states. The paper's code sets params.tapers
+    = [3 5] (SG Power/RTspecgram3.m), which in Chronux's [TW K] convention is 5 tapers; that is run as a variant,
+    and whether the claims file misreads the code is asked of a reader (questions/jones-2019.yaml).
+  - 'SG power read as in Claims method B with the readings the paper leaves open all run: per session (Methods)
+    or pooled over sessions (plotRTSstats.m), and the 100 ms window timed from the 3 SD crossing of the code''s
+    events (RTspecgram3.m triggers on threshind) or from the 5 SD crossing of a direct 5 SD detection (Methods,
+    ''SWR-associated SG power was calculated as the averaged z-scored power over the 30-50 Hz frequency band 0-100
+    ms after ripple detection'', with detection at 5 SD). Where they give different outcomes the first (per session,
+    timed from the 3 SD crossing) is adopted as an assumption. Code variants (3 SD trigger, 54.7 Hz bin) shown.'
 - claim: fig2r-rep-memory-score
   outcome: not_reproduced
   notebook: reproduce_jones_2019.ipynb
   output: claim:fig2r-rep-memory-score
-  measured: 0.02
-  notes: Not reproduced. The predicted memory precision score explains 2.0 to 3.2% of the variance across
-    readings (R = +0.142, p = 0.74 per session; n = 8), against 79%.
+  measured:
+  - 0.032
+  - 0.04
+  notes: Not reproduced. The predicted memory precision score explains 2.5 to 4.0% of the variance across readings
+    (R = +0.178, p = 0.67 per session with the E4 z-score; n = 8), against 79%. Whether the claims file's 3 tapers
+    misread the code's [3 5] is asked of a reader (questions/jones-2019.yaml).
   deviations:
-  - CA3 sites are the deposited chinfo sites with area ca3 and layer pyr or sr (plotRTSstats.m); they
-    do not give the CA3 membership of Table S1 (screen cohort 16 E4 mice with CA3 labels, paper 13; replication
-    at 13-17 months 4 E3 and 11 E4, paper 9 and 14), so the CA3 tests use the mice the labels give.
-  - SG power read as in Claims method B, both open readings run (per session as the Methods, pooled over
-    sessions as plotRTSstats.m); they gave the same outcome. Code variants (3 SD trigger, 54.7 Hz bin)
-    shown.
-  - Performance scores run under both z-score populations of Claims method E; the outcome holds under
-    either reading.
+  - CA3 sites are the deposited chinfo sites with area ca3 and layer pyr or sr (plotRTSstats.m); they do not give
+    the CA3 membership of Table S1 (screen cohort 16 E4 mice with CA3 labels, paper 13; replication at 13-17 months
+    4 E3 and 11 E4, paper 9 and 14), so the CA3 tests use the mice the labels give.
+  - SG power uses 3 tapers with time-bandwidth 3, as Claims method B states. The paper's code sets params.tapers
+    = [3 5] (SG Power/RTspecgram3.m), which in Chronux's [TW K] convention is 5 tapers; that is run as a variant,
+    and whether the claims file misreads the code is asked of a reader (questions/jones-2019.yaml).
+  - 'SG power read as in Claims method B with the readings the paper leaves open all run: per session (Methods)
+    or pooled over sessions (plotRTSstats.m), and the 100 ms window timed from the 3 SD crossing of the code''s
+    events (RTspecgram3.m triggers on threshind) or from the 5 SD crossing of a direct 5 SD detection (Methods,
+    ''SWR-associated SG power was calculated as the averaged z-scored power over the 30-50 Hz frequency band 0-100
+    ms after ripple detection'', with detection at 5 SD). Where they give different outcomes the first (per session,
+    timed from the 3 SD crossing) is adopted as an assumption. Code variants (3 SD trigger, 54.7 Hz bin) shown.'
+  - 'Performance scores run under both z-score populations of Claims method E: the E4 mice in the correlation, and
+    every mouse of the cohort''s behavior table (both genotypes, recorded or not).'
 - claim: rep-all-replicated
   outcome: not_reproduced
   notebook: reproduce_jones_2019.ipynb
   output: claim:rep-all-replicated
-  notes: Not reproduced. None of the 9 replication relationships has the paper's sign with p < 0.05.
+  notes: Not reproduced. None of the 9 replication relationships has the paper's sign with p < 0.05. The Holm-Sidak
+    adjusted p within the families of method F are all 0.118 or higher (the lowest is CA3 SG power against day 2
+    latency to first entrance, unadjusted p = 0.025, n = 7). Whether the claims file's 3 tapers misread the code's
+    [3 5] is asked of a reader (questions/jones-2019.yaml).
+  deviations:
+  - SG power uses 3 tapers with time-bandwidth 3, as Claims method B states. The paper's code sets params.tapers
+    = [3 5] (SG Power/RTspecgram3.m), which in Chronux's [TW K] convention is 5 tapers; that is run as a variant,
+    and whether the claims file misreads the code is asked of a reader (questions/jones-2019.yaml).
+  - 'SG power read as in Claims method B with the readings the paper leaves open all run: per session (Methods)
+    or pooled over sessions (plotRTSstats.m), and the 100 ms window timed from the 3 SD crossing of the code''s
+    events (RTspecgram3.m triggers on threshind) or from the 5 SD crossing of a direct 5 SD detection (Methods,
+    ''SWR-associated SG power was calculated as the averaged z-scored power over the 30-50 Hz frequency band 0-100
+    ms after ripple detection'', with detection at 5 SD). Where they give different outcomes the first (per session,
+    timed from the 3 SD crossing) is adopted as an assumption. Code variants (3 SD trigger, 54.7 Hz bin) shown.'
 - claim: cohort-swr-differences
   outcome: reproduced
   notebook: reproduce_jones_2019.ipynb
@@ -340,69 +509,131 @@ outcomes:
   measured:
   - 0.113
   - 0.197
-  - 16.18
-  - 11.43
-  notes: Reproduced, under reading (b) for the baseline. SWR abundance is 0.113 Hz in screen E4 mice against
-    0.197 Hz in replication E4 mice, t(29) = -4.52, p = 9.7e-05 (the paper's t(29) = 4.75). The baseline
-    of all mice is 16.18 against 11.43 int16 units, t(51) = 5.39, p = 1.8e-06, within tolerance of 16.2
-    and 11.5; the E4-only readings give 16.17 against 9.57 (t(29)) and 16.17 against 9.77 (t(25), reading
-    (c)), outside tolerance for the second value. The units are taken as microvolts, as the paper prints
-    them (as mV), which the data cannot confirm.
+  - 16.17
+  - 9.57
+  notes: Reproduced under reading (b) for the baseline, resting on an assumption about units. SWR abundance is 0.113
+    Hz in screen E4 mice against 0.197 Hz in replication E4 mice, t(29) = -4.52, p = 9.7e-05 (the paper's t(29)
+    = 4.75). The baseline of all mice is 16.18 against 11.43 int16 units, t(51) = 5.39, p = 1.8e-06, within tolerance
+    of 16.2 and 11.5; the E4-only readings give 16.17 against 9.57 (t(29)) and 16.17 against 9.77 (t(25), reading
+    (c), the one whose df fits), outside tolerance for the second value. The eeg structs hold int16 data with no
+    scale field, so the units are assumed to be the paper's (printed as mV, read as uV); the data cannot confirm
+    this.
+  assumed: true
+  deviations:
+  - 'Assumed: the deposited int16 LFP is taken to be in uV (the paper prints mV). The eeg structs have no scale
+    field and the descriptor gives none; the screen baseline of 16.2 int16 units matches the paper''s 16.2.'
 - claim: robust-single-point
-  outcome: not_reproduced
+  outcome: reproduced
   notebook: reproduce_jones_2019.ipynb
   output: claim:robust-single-point
-  notes: "Not reproduced. Of the 7 correlations that reproduced here at least in part, 2 lose significance\
-    \ when one mouse is removed: figs1b (1 removal) and fig2d (5 removals). The other 5 stay below 0.05\
-    \ for every removal."
+  notes: Reproduced, resting on an assumption. Taking the criterion's wording, 'every correlation claim reproduced
+    here', the two correlations of the one reproduced correlation claim (figs3fg, R = +0.904 and +0.773) stay below
+    p = 0.05 for every removal. Counting the partially reproduced claims too, 2 of 6 correlations lose significance
+    when one mouse is removed (figs1b, 1 removal; fig2d, 5 removals), which would make it not reproduced.
+  assumed: true
+  deviations:
+  - 'Assumed: ''every correlation claim reproduced here'' is read as the claims with outcome reproduced; counting
+    the partially reproduced ones too is run as a second reading and gives not reproduced. Leave-one-out is over
+    the mice with both values (loocv.m also deletes rows with a missing value, which cannot change R).'
 - claim: robust-detection-parameters
   outcome: not_reproduced
   notebook: reproduce_jones_2019.ipynb
   output: claim:robust-detection-parameters
-  notes: Not reproduced. Of the 26 of 36 correlations run, 8 have the expected sign with p < 0.05; the
-    10 not run (CA3 SG power of SWRs detected at 125-250 Hz) could not lift the count to the 32 needed.
+  notes: Not reproduced. Of the 26 of 36 correlations run, 8 have the expected sign with p < 0.05; the 10 not run
+    (CA3 SG power of SWRs detected at 125-250 Hz) could not lift the count to the 32 needed. Whether the claims
+    file's 3 tapers misread the code's [3 5] is asked of a reader (questions/jones-2019.yaml).
   deviations:
-  - The CA3 SG power of SWRs detected with the 125-250 Hz filter was not computed (the reduction keeps
-    SG power for the 150-250 Hz SWRs only), so 26 of the 36 correlations were run. The 125-250 Hz SWRs
-    use the 150-250 Hz noise channels of the other sites.
+  - The CA3 SG power of SWRs detected with the 125-250 Hz filter was not computed (the reduction keeps SG power
+    for the 150-250 Hz SWRs only), so 26 of the 36 correlations were run. The 125-250 Hz SWRs use the 150-250 Hz
+    noise channels of the other sites.
+  - SG power uses 3 tapers with time-bandwidth 3, as Claims method B states. The paper's code sets params.tapers
+    = [3 5] (SG Power/RTspecgram3.m), which in Chronux's [TW K] convention is 5 tapers; that is run as a variant,
+    and whether the claims file misreads the code is asked of a reader (questions/jones-2019.yaml).
+  - 'SG power read as in Claims method B with the readings the paper leaves open all run: per session (Methods)
+    or pooled over sessions (plotRTSstats.m), and the 100 ms window timed from the 3 SD crossing of the code''s
+    events (RTspecgram3.m triggers on threshind) or from the 5 SD crossing of a direct 5 SD detection (Methods,
+    ''SWR-associated SG power was calculated as the averaged z-scored power over the 30-50 Hz frequency band 0-100
+    ms after ripple detection'', with detection at 5 SD). Where they give different outcomes the first (per session,
+    timed from the 3 SD crossing) is adopted as an assumption. Code variants (3 SD trigger, 54.7 Hz bin) shown.'
 - claim: age-no-correlation
   outcome: reproduced
   notebook: reproduce_jones_2019.ipynb
   output: claim:age-no-correlation
-  notes: Reproduced. Age does not correlate with SWR abundance, CA3 SG power or the nine MWM score metrics
-    in the E4 mice of either cohort (0 of 11 with p < 0.05 in each).
+  notes: Reproduced. Age does not correlate with SWR abundance, CA3 SG power or the nine MWM score metrics in the
+    E4 mice of either cohort (0 of 11 with p < 0.05 in each). The deposited task.age of many mice lies outside the
+    paper's age groups (data check), and without those mice the count is again 0 of 11 in each cohort (12 and 9
+    mice). Whether the claims file's 3 tapers misread the code's [3 5] is asked of a reader (questions/jones-2019.yaml).
+  deviations:
+  - SG power uses 3 tapers with time-bandwidth 3, as Claims method B states. The paper's code sets params.tapers
+    = [3 5] (SG Power/RTspecgram3.m), which in Chronux's [TW K] convention is 5 tapers; that is run as a variant,
+    and whether the claims file misreads the code is asked of a reader (questions/jones-2019.yaml).
+  - 'SG power read as in Claims method B with the readings the paper leaves open all run: per session (Methods)
+    or pooled over sessions (plotRTSstats.m), and the 100 ms window timed from the 3 SD crossing of the code''s
+    events (RTspecgram3.m triggers on threshind) or from the 5 SD crossing of a direct 5 SD detection (Methods,
+    ''SWR-associated SG power was calculated as the averaged z-scored power over the 30-50 Hz frequency band 0-100
+    ms after ripple detection'', with detection at 5 SD). Where they give different outcomes the first (per session,
+    timed from the 3 SD crossing) is adopted as an assumption. Code variants (3 SD trigger, 54.7 Hz bin) shown.'
+  - The deposited task.age of many mice lies outside the paper's age groups; a variant without those mice is run.
 - claim: figs2-nonspatial-no-difference
   outcome: reproduced
   notebook: reproduce_jones_2019.ipynb
   output: claim:figs2-nonspatial-no-difference
-  notes: Reproduced. None of the 10 tests has p < 0.05 (smallest p = 0.118, visible-platform latency).
-    The hot plate has 12 E3 and 10 E4 mice in the data set, against 12 and 13 in the legend.
+  notes: 'Reproduced. None of the 10 tests has p < 0.05 (smallest p = 0.118, visible-platform latency). The hot
+    plate has 12 E3 and 10 E4 mice in the data set, against 12 and 13 in the legend: three E4 ear tags of the APA
+    mice are in no cell of the hot plate file (link check above). The visible platform has 13 E3 and 14 E4 mice:
+    one E3 mouse is not in the manifest and one E4 mouse has no visible trial values.'
   deviations:
-  - Hot plate has 12 E3 and 10 E4 mice in the data set (legend 12 and 13); the open field percent time
-    in centre is the sheet's CenT/TotT, a ratio of beam-break counts, as the file holds no time.
+  - Hot plate has 12 E3 and 10 E4 mice in the data set (legend 12 and 13); the open field percent time in centre
+    is the sheet's CenT/TotT, a ratio of beam-break counts, as the file holds no time.
 - claim: nonspatial-not-correlated
   outcome: not_reproduced
   notebook: reproduce_jones_2019.ipynb
   output: claim:nonspatial-not-correlated
-  notes: Not reproduced on the claim's test. 2 of 60 correlations have p < 0.05 (closed-arm distance against
-    SWR abundance, R = -0.60, p = 0.050 with n = 11; hot plate latency against CA3 SG power, R = -0.91,
-    n = 5), fewer than the 3 expected by chance.
+  notes: Not reproduced on the claim's test. With the walk-bout distance per bout, 2 of 60 correlations have p <
+    0.05 (closed-arm distance against SWR abundance, R = -0.60, p = 0.050 with n = 11; hot plate latency against
+    CA3 SG power, R = -0.99, n = 5), fewer than the 3 expected by chance (binomial p = 0.81). With the all-bouts
+    column, 3 of 60 (binomial p = 0.58). Whether the claims file's 3 tapers misread the code's [3 5] is asked of
+    a reader (questions/jones-2019.yaml).
   deviations:
-  - Performance scores run under both z-score populations of Claims method E; the outcome holds under
-    either reading.
-  - Distance per bout is the walk-bout column of pull_apa_metrics.py, the one whose day 1 genotype test
-    gives the printed Figure S3C statistic (U = 30); the all-bouts column (U = 45) is shown for fig3h-ca3-distance-per-bout
-    and figs3-apa-day1-and-probe.
+  - SG power uses 3 tapers with time-bandwidth 3, as Claims method B states. The paper's code sets params.tapers
+    = [3 5] (SG Power/RTspecgram3.m), which in Chronux's [TW K] convention is 5 tapers; that is run as a variant,
+    and whether the claims file misreads the code is asked of a reader (questions/jones-2019.yaml).
+  - 'SG power read as in Claims method B with the readings the paper leaves open all run: per session (Methods)
+    or pooled over sessions (plotRTSstats.m), and the 100 ms window timed from the 3 SD crossing of the code''s
+    events (RTspecgram3.m triggers on threshind) or from the 5 SD crossing of a direct 5 SD detection (Methods,
+    ''SWR-associated SG power was calculated as the averaged z-scored power over the 30-50 Hz frequency band 0-100
+    ms after ripple detection'', with detection at 5 SD). Where they give different outcomes the first (per session,
+    timed from the 3 SD crossing) is adopted as an assumption. Code variants (3 SD trigger, 54.7 Hz bin) shown.'
+  - Distance per bout is the walk-bout column of pull_apa_metrics.py, the one whose day 1 genotype test gives the
+    printed Figure S3C statistic (U = 30); the all-bouts column ('Avg Travel Away from SZ (cm)', first occurrence)
+    is run as a second reading. The port equals the paper's script run unmodified on the deposited tracking files
+    of days 1 and 2 (52 rows, largest difference 0.0).
 - claim: ca1-dg-not-predictive
-  outcome: not_reproduced
+  outcome: reproduced
   notebook: reproduce_jones_2019.ipynb
   output: claim:ca1-dg-not-predictive
-  notes: Not reproduced on the claim's test. 1 of the 44 correlations has p < 0.05 (DG SG power against
-    day 1 latency, R = -0.508, p = 0.045), where the claim requires none. No CA1-sr correlation is significant.
+  notes: Reproduced, resting on an assumption. With all DG gc and hil sites, none of the 44 correlations has p <
+    0.05 per session, pooled, timed from the 5 SD detection, or with DG restricted to sites labelled 'val' or to
+    granule cell sites. With DG restricted to hilus sites (10 mice), 2 of 44 have p < 0.05 (crossings on probes
+    2 and 3, R = +0.666 and -0.694), and the code's 5-taper variant gives 1 (DG against day 1 latency, p = 0.045).
+    The Methods' 'visually confirmed dentate spikes' cannot be repeated from the data, so the outcome rests on taking
+    every gc and hil site. Whether the claims file's 3 tapers misread the code's [3 5] is asked of a reader (questions/jones-2019.yaml).
   deviations:
-  - DG sites are the chinfo dg sites with layer gc or hil; the Methods' check for dentate spikes was not
-    run. Restricting DG to the sites labelled 'val' (perhaps validated) gives the same screen-cohort genotype
-    test (U = 40, p = 0.0054).
+  - SG power uses 3 tapers with time-bandwidth 3, as Claims method B states. The paper's code sets params.tapers
+    = [3 5] (SG Power/RTspecgram3.m), which in Chronux's [TW K] convention is 5 tapers; that is run as a variant,
+    and whether the claims file misreads the code is asked of a reader (questions/jones-2019.yaml).
+  - 'SG power read as in Claims method B with the readings the paper leaves open all run: per session (Methods)
+    or pooled over sessions (plotRTSstats.m), and the 100 ms window timed from the 3 SD crossing of the code''s
+    events (RTspecgram3.m triggers on threshind) or from the 5 SD crossing of a direct 5 SD detection (Methods,
+    ''SWR-associated SG power was calculated as the averaged z-scored power over the 30-50 Hz frequency band 0-100
+    ms after ripple detection'', with detection at 5 SD). Where they give different outcomes the first (per session,
+    timed from the 3 SD crossing) is adopted as an assumption. Code variants (3 SD trigger, 54.7 Hz bin) shown.'
+  - DG is every chinfo dg site with layer gc or hil (plotdspikes.m location string). The Methods keep only DG sites
+    'with visually confirmed dentate spikes'; the code (Dentate Spikes/ag_extractdspikes.m, plotdspikes.m) extracts
+    candidate dentate spikes and plots them for inspection, and the result of the inspection is not deposited, so
+    it cannot be repeated. Sites labelled 'val' (undocumented, 96% of DG gc and hil labels), hilus sites only and
+    granule cell sites only are run as further readings.
+  assumed: true
 - claim: e3-relationships
   outcome: not_reproduced
   notebook: reproduce_jones_2019.ipynb
@@ -410,13 +641,13 @@ outcomes:
   measured:
   - -0.548
   - 0.407
-  notes: Not reproduced. In screen E3 mice, day 2 latency against SWR abundance gives R = -0.548, p =
-    0.053 (n = 13); in the 6 replication E3 mice linked to behavior, R = +0.407, p = 0.42. The day 3 correlation
-    is absent (R = -0.015, p = 0.96), and E3 and E4 abundance overlap (E3 minimum 0.194, E4 maximum 0.210
-    Hz).
+  notes: Not reproduced. In screen E3 mice, day 2 latency against SWR abundance gives R = -0.548, p = 0.053 (n =
+    13); in the 6 replication E3 mice linked to behavior, R = +0.407, p = 0.42 (Cupcake, Honeycomb and Pavlova are
+    recorded at 13-17 months but are not in the APA manifest that links the 14-18 month water maze to recorded mice;
+    link check above). The day 3 correlation is absent (R = -0.015, p = 0.96), and E3 and E4 abundance overlap (E3
+    minimum 0.194, E4 maximum 0.210 Hz).
   deviations:
-  - Only 6 of the 9 replication E3 mice recorded at 13-17 months are linked to the 14-18 month MWM through
-    the manifest.
+  - Only 6 of the 9 replication E3 mice recorded at 13-17 months are linked to the 14-18 month MWM through the manifest.
 - claim: fig3b-apa-entrances-day1
   outcome: reproduced
   notebook: reproduce_jones_2019.ipynb
@@ -427,27 +658,41 @@ outcomes:
   outcome: partially_reproduced
   notebook: reproduce_jones_2019.ipynb
   output: claim:figs3-apa-day1-and-probe
-  notes: Partially reproduced. Path length (t(23) = -4.64), percent time opposite (t(23) = -2.27) and
-    probe pseudoshocks per entrance (t(18) = 2.76) reproduce the printed statistics with the stated directions.
-    Distance per bout reproduces the printed U = 30 (p = 0.0098, walk bouts), but E4 mice moved less far
-    per bout than E3 mice (median 1.37 against 3.80 cm), against the Results text.
+  notes: Partially reproduced. Path length (t(23) = -4.64), percent time opposite (t(23) = -2.27) and probe pseudoshocks
+    per entrance (t(18) = 2.76) reproduce the printed statistics with the stated directions. Distance per bout reproduces
+    the printed U = 30 (p = 0.0098, walk bouts), but E4 mice moved less far per bout than E3 mice (median 1.37 against
+    3.80 cm), against the Results text. The paper's own script, pull_apa_metrics.py, run unmodified on the tracking
+    files of days 1 and 2, gives the same values as the port (52 rows, largest difference 0.0) and the same direction
+    (E3 median 3.80, E4 1.37 cm), so the direction is not an error of the port.
   deviations:
-  - Distance per bout is the walk-bout column of pull_apa_metrics.py, the one whose day 1 genotype test
-    gives the printed Figure S3C statistic (U = 30); the all-bouts column (U = 45) is shown for fig3h-ca3-distance-per-bout
-    and figs3-apa-day1-and-probe.
-  - Pseudoshocks per entrance are the sheet's 'Probe - Shocks per Entrance' column; mice without a probe
-    entrance are left out (n = 20).
+  - Pseudoshocks per entrance are the sheet's 'Probe - Shocks per Entrance' column; mice without a probe entrance
+    are left out (n = 20).
+  - Distance per bout is the walk-bout column of pull_apa_metrics.py, the one whose day 1 genotype test gives the
+    printed Figure S3C statistic (U = 30); the all-bouts column ('Avg Travel Away from SZ (cm)', first occurrence)
+    is run as a second reading. The port equals the paper's script run unmodified on the deposited tracking files
+    of days 1 and 2 (52 rows, largest difference 0.0).
 - claim: apa-40-comparisons
   outcome: not_reproduced
   notebook: reproduce_jones_2019.ipynb
   output: claim:apa-40-comparisons
   measured: 2
-  notes: Not reproduced. 2 of the 40 correlations have p < 0.05 (one on day 1, one on day 2), binomial
-    p = 0.60, against 8.
+  notes: Not reproduced. With the walk-bout distance per bout, 2 of the 40 correlations have p < 0.05 (one on day
+    1, one on day 2), binomial p = 0.60, against 8; with the all-bouts column, 3 of 40 (binomial p = 0.32). Whether
+    the claims file's 3 tapers misread the code's [3 5] is asked of a reader (questions/jones-2019.yaml).
   deviations:
-  - Distance per bout is the walk-bout column of pull_apa_metrics.py, the one whose day 1 genotype test
-    gives the printed Figure S3C statistic (U = 30); the all-bouts column (U = 45) is shown for fig3h-ca3-distance-per-bout
-    and figs3-apa-day1-and-probe.
+  - SG power uses 3 tapers with time-bandwidth 3, as Claims method B states. The paper's code sets params.tapers
+    = [3 5] (SG Power/RTspecgram3.m), which in Chronux's [TW K] convention is 5 tapers; that is run as a variant,
+    and whether the claims file misreads the code is asked of a reader (questions/jones-2019.yaml).
+  - 'SG power read as in Claims method B with the readings the paper leaves open all run: per session (Methods)
+    or pooled over sessions (plotRTSstats.m), and the 100 ms window timed from the 3 SD crossing of the code''s
+    events (RTspecgram3.m triggers on threshind) or from the 5 SD crossing of a direct 5 SD detection (Methods,
+    ''SWR-associated SG power was calculated as the averaged z-scored power over the 30-50 Hz frequency band 0-100
+    ms after ripple detection'', with detection at 5 SD). Where they give different outcomes the first (per session,
+    timed from the 3 SD crossing) is adopted as an assumption. Code variants (3 SD trigger, 54.7 Hz bin) shown.'
+  - Distance per bout is the walk-bout column of pull_apa_metrics.py, the one whose day 1 genotype test gives the
+    printed Figure S3C statistic (U = 30); the all-bouts column ('Avg Travel Away from SZ (cm)', first occurrence)
+    is run as a second reading. The port equals the paper's script run unmodified on the deposited tracking files
+    of days 1 and 2 (52 rows, largest difference 0.0).
 - claim: apa-day2-variance
   outcome: partially_reproduced
   notebook: reproduce_jones_2019.ipynb
@@ -455,9 +700,9 @@ outcomes:
   measured:
   - 24.77
   - 47.97
-  notes: "Partially reproduced. The day 2 variance exceeds day 1 under all three readings, but no reading\
-    \ gives both values within tolerance: (a) 24.77 and 47.97, (b) 7.21 and 27.07, (c) 31.18 and 57.91,\
-    \ against 15.76 and 33.82."
+  notes: 'Partially reproduced. The day 2 variance exceeds day 1 under all three readings, but no reading gives
+    both values within tolerance: (a) 24.77 and 47.97, (b) 7.21 and 27.07, (c) 31.18 and 57.91, against 15.76 and
+    33.82.'
 - claim: figs3fg-day2-predicts-later
   outcome: reproduced
   notebook: reproduce_jones_2019.ipynb
@@ -465,9 +710,9 @@ outcomes:
   measured:
   - 0.904
   - 0.773
-  notes: "Reproduced. Day 2 entrances predict day 3 (R = +0.904, F(1,11) = 49.27) and day 4 (R = +0.773,\
-    \ F(1,11) = 16.32) entrances, as printed; the top half differs from the bottom half on days 3 and\
-    \ 4 and not on day 1 under both readings (reading (b): t(44) = -1.66, -5.06, -5.28)."
+  notes: 'Reproduced. Day 2 entrances predict day 3 (R = +0.904, F(1,11) = 49.27) and day 4 (R = +0.773, F(1,11)
+    = 16.32) entrances, as printed; the top half differs from the bottom half on days 3 and 4 and not on day 1 under
+    both readings (reading (b): t(44) = -1.66, -5.06, -5.28).'
 - claim: fig3c-swr-latency-first-entrance
   outcome: not_reproduced
   notebook: reproduce_jones_2019.ipynb
@@ -481,142 +726,199 @@ outcomes:
   measured:
   - 0.277
   - 0.28
-  notes: Not reproduced. Path length R = +0.277, p = 0.44; percent time opposite R = +0.280, p = 0.43
-    (n = 10).
+  notes: Not reproduced. Path length R = +0.277, p = 0.44; percent time opposite R = +0.280, p = 0.43 (n = 10).
 - claim: fig3f-apa-learning-score
   outcome: not_reproduced
   notebook: reproduce_jones_2019.ipynb
   output: claim:fig3f-apa-learning-score
-  measured: 0.107
-  notes: Not reproduced. The predicted APA learning score explains 10.7 to 12.6% of the variance across
-    readings (n = 10, p >= 0.31), against 75%.
+  measured:
+  - 0.126
+  - 0.125
+  notes: Not reproduced. The predicted APA learning score explains 10.7 to 12.6% of the variance across readings
+    (n = 10, p >= 0.31), against 75%.
   deviations:
-  - Performance scores run under both z-score populations of Claims method E; the outcome holds under
-    either reading.
+  - 'Performance scores run under both z-score populations of Claims method E: the E4 mice in the correlation, and
+    every mouse of the cohort''s behavior table (both genotypes, recorded or not).'
 - claim: fig3g-ca3-entrances
   outcome: not_reproduced
   notebook: reproduce_jones_2019.ipynb
   output: claim:fig3g-ca3-entrances
   measured:
-  - -0.591
-  - -0.418
-  - -0.16
-  notes: Not reproduced. In the 7 E4 mice with CA3 labels and APA, entrances on days 2, 3 and 4 give R
-    = -0.591, -0.418, -0.160, none with p < 0.05.
+  - -0.559
+  - -0.408
+  - -0.075
+  notes: Not reproduced. In the 7 E4 mice with CA3 labels and APA, entrances on days 2, 3 and 4 give R = -0.559,
+    -0.408, -0.075, none with p < 0.05 under any reading (paper n = 9). Whether the claims file's 3 tapers misread
+    the code's [3 5] is asked of a reader (questions/jones-2019.yaml).
   deviations:
-  - CA3 sites are the deposited chinfo sites with area ca3 and layer pyr or sr (plotRTSstats.m); they
-    do not give the CA3 membership of Table S1 (screen cohort 16 E4 mice with CA3 labels, paper 13; replication
-    at 13-17 months 4 E3 and 11 E4, paper 9 and 14), so the CA3 tests use the mice the labels give.
-  - SG power read as in Claims method B, both open readings run (per session as the Methods, pooled over
-    sessions as plotRTSstats.m); they gave the same outcome. Code variants (3 SD trigger, 54.7 Hz bin)
-    shown.
+  - CA3 sites are the deposited chinfo sites with area ca3 and layer pyr or sr (plotRTSstats.m); they do not give
+    the CA3 membership of Table S1 (screen cohort 16 E4 mice with CA3 labels, paper 13; replication at 13-17 months
+    4 E3 and 11 E4, paper 9 and 14), so the CA3 tests use the mice the labels give.
+  - SG power uses 3 tapers with time-bandwidth 3, as Claims method B states. The paper's code sets params.tapers
+    = [3 5] (SG Power/RTspecgram3.m), which in Chronux's [TW K] convention is 5 tapers; that is run as a variant,
+    and whether the claims file misreads the code is asked of a reader (questions/jones-2019.yaml).
+  - 'SG power read as in Claims method B with the readings the paper leaves open all run: per session (Methods)
+    or pooled over sessions (plotRTSstats.m), and the 100 ms window timed from the 3 SD crossing of the code''s
+    events (RTspecgram3.m triggers on threshind) or from the 5 SD crossing of a direct 5 SD detection (Methods,
+    ''SWR-associated SG power was calculated as the averaged z-scored power over the 30-50 Hz frequency band 0-100
+    ms after ripple detection'', with detection at 5 SD). Where they give different outcomes the first (per session,
+    timed from the 3 SD crossing) is adopted as an assumption. Code variants (3 SD trigger, 54.7 Hz bin) shown.'
 - claim: fig3h-ca3-distance-per-bout
   outcome: not_reproduced
   notebook: reproduce_jones_2019.ipynb
   output: claim:fig3h-ca3-distance-per-bout
   measured:
-  - -0.197
-  - -0.472
-  notes: Not reproduced. Distance per bout (walk bouts) gives R = -0.197 (day 2) and -0.472 (day 3), n
-    = 7, p > 0.28; over all bouts, day 3 gives R = -0.701, p = 0.080.
+  - -0.069
+  - -0.565
+  notes: Not reproduced. Distance per bout (walk bouts) gives R = -0.069 (day 2) and -0.565 (day 3), n = 7, p >=
+    0.19 under every reading; over all bouts, day 2 gives R = -0.159 (p = 0.73) and day 3 R = -0.764 (p = 0.045),
+    so one of the two days holds under that column. Whether the claims file's 3 tapers misread the code's [3 5]
+    is asked of a reader (questions/jones-2019.yaml).
   deviations:
-  - CA3 sites are the deposited chinfo sites with area ca3 and layer pyr or sr (plotRTSstats.m); they
-    do not give the CA3 membership of Table S1 (screen cohort 16 E4 mice with CA3 labels, paper 13; replication
-    at 13-17 months 4 E3 and 11 E4, paper 9 and 14), so the CA3 tests use the mice the labels give.
-  - SG power read as in Claims method B, both open readings run (per session as the Methods, pooled over
-    sessions as plotRTSstats.m); they gave the same outcome. Code variants (3 SD trigger, 54.7 Hz bin)
-    shown.
-  - Distance per bout is the walk-bout column of pull_apa_metrics.py, the one whose day 1 genotype test
-    gives the printed Figure S3C statistic (U = 30); the all-bouts column (U = 45) is shown for fig3h-ca3-distance-per-bout
-    and figs3-apa-day1-and-probe.
+  - CA3 sites are the deposited chinfo sites with area ca3 and layer pyr or sr (plotRTSstats.m); they do not give
+    the CA3 membership of Table S1 (screen cohort 16 E4 mice with CA3 labels, paper 13; replication at 13-17 months
+    4 E3 and 11 E4, paper 9 and 14), so the CA3 tests use the mice the labels give.
+  - SG power uses 3 tapers with time-bandwidth 3, as Claims method B states. The paper's code sets params.tapers
+    = [3 5] (SG Power/RTspecgram3.m), which in Chronux's [TW K] convention is 5 tapers; that is run as a variant,
+    and whether the claims file misreads the code is asked of a reader (questions/jones-2019.yaml).
+  - 'SG power read as in Claims method B with the readings the paper leaves open all run: per session (Methods)
+    or pooled over sessions (plotRTSstats.m), and the 100 ms window timed from the 3 SD crossing of the code''s
+    events (RTspecgram3.m triggers on threshind) or from the 5 SD crossing of a direct 5 SD detection (Methods,
+    ''SWR-associated SG power was calculated as the averaged z-scored power over the 30-50 Hz frequency band 0-100
+    ms after ripple detection'', with detection at 5 SD). Where they give different outcomes the first (per session,
+    timed from the 3 SD crossing) is adopted as an assumption. Code variants (3 SD trigger, 54.7 Hz bin) shown.'
+  - Distance per bout is the walk-bout column of pull_apa_metrics.py, the one whose day 1 genotype test gives the
+    printed Figure S3C statistic (U = 30); the all-bouts column ('Avg Travel Away from SZ (cm)', first occurrence)
+    is run as a second reading. The port equals the paper's script run unmodified on the deposited tracking files
+    of days 1 and 2 (52 rows, largest difference 0.0).
 - claim: fig3i-apa-memory-score
   outcome: not_reproduced
   notebook: reproduce_jones_2019.ipynb
   output: claim:fig3i-apa-memory-score
-  measured: 0.41
-  notes: Not reproduced. The predicted APA memory precision score explains 40 to 41% of the variance (R
-    = +0.64, p = 0.12, n = 7), against 73%.
+  measured:
+  - 0.367
+  - 0.319
+  notes: Not reproduced. The predicted APA memory precision score explains 32 to 38% of the variance across readings
+    (R = +0.606, p = 0.15 per session with the E4 z-score, n = 7), against 73%; with the all-bouts distance per
+    bout, 48% (R = +0.694, p = 0.084). Whether the claims file's 3 tapers misread the code's [3 5] is asked of a
+    reader (questions/jones-2019.yaml).
   deviations:
-  - CA3 sites are the deposited chinfo sites with area ca3 and layer pyr or sr (plotRTSstats.m); they
-    do not give the CA3 membership of Table S1 (screen cohort 16 E4 mice with CA3 labels, paper 13; replication
-    at 13-17 months 4 E3 and 11 E4, paper 9 and 14), so the CA3 tests use the mice the labels give.
-  - SG power read as in Claims method B, both open readings run (per session as the Methods, pooled over
-    sessions as plotRTSstats.m); they gave the same outcome. Code variants (3 SD trigger, 54.7 Hz bin)
-    shown.
-  - Performance scores run under both z-score populations of Claims method E; the outcome holds under
-    either reading.
-  - Distance per bout is the walk-bout column of pull_apa_metrics.py, the one whose day 1 genotype test
-    gives the printed Figure S3C statistic (U = 30); the all-bouts column (U = 45) is shown for fig3h-ca3-distance-per-bout
-    and figs3-apa-day1-and-probe.
+  - CA3 sites are the deposited chinfo sites with area ca3 and layer pyr or sr (plotRTSstats.m); they do not give
+    the CA3 membership of Table S1 (screen cohort 16 E4 mice with CA3 labels, paper 13; replication at 13-17 months
+    4 E3 and 11 E4, paper 9 and 14), so the CA3 tests use the mice the labels give.
+  - SG power uses 3 tapers with time-bandwidth 3, as Claims method B states. The paper's code sets params.tapers
+    = [3 5] (SG Power/RTspecgram3.m), which in Chronux's [TW K] convention is 5 tapers; that is run as a variant,
+    and whether the claims file misreads the code is asked of a reader (questions/jones-2019.yaml).
+  - 'SG power read as in Claims method B with the readings the paper leaves open all run: per session (Methods)
+    or pooled over sessions (plotRTSstats.m), and the 100 ms window timed from the 3 SD crossing of the code''s
+    events (RTspecgram3.m triggers on threshind) or from the 5 SD crossing of a direct 5 SD detection (Methods,
+    ''SWR-associated SG power was calculated as the averaged z-scored power over the 30-50 Hz frequency band 0-100
+    ms after ripple detection'', with detection at 5 SD). Where they give different outcomes the first (per session,
+    timed from the 3 SD crossing) is adopted as an assumption. Code variants (3 SD trigger, 54.7 Hz bin) shown.'
+  - Distance per bout is the walk-bout column of pull_apa_metrics.py, the one whose day 1 genotype test gives the
+    printed Figure S3C statistic (U = 30); the all-bouts column ('Avg Travel Away from SZ (cm)', first occurrence)
+    is run as a second reading. The port equals the paper's script run unmodified on the deposited tracking files
+    of days 1 and 2 (52 rows, largest difference 0.0).
+  - 'Performance scores run under both z-score populations of Claims method E: the E4 mice in the correlation, and
+    every mouse of the cohort''s behavior table (both genotypes, recorded or not).'
 - claim: figs3ij-mwm-predicts-apa
   outcome: partially_reproduced
   notebook: reproduce_jones_2019.ipynb
   output: claim:figs3ij-mwm-predicts-apa
   measured:
-  - 0.638
+  - 0.562
   - 0.626
-  notes: Partially reproduced. The learning scores correlate in the 10 E4 mice recorded at 13-17 months
-    with the two-metric APA learning score (R = +0.638, p = 0.047; +0.658, p = 0.039 with the all-mice
-    z-score), within tolerance of 0.665; with the three-metric score R = +0.562, p = 0.091. The memory
-    precision scores, in the 7 E4 mice with CA3 labels, give R = +0.626, p = 0.13. With all 11 E4 mice
-    that did both tasks (not the legend's mice) memory precision gives R = +0.687, p = 0.019.
+  notes: Partially reproduced. The learning scores correlate in the 10 E4 mice recorded at 13-17 months with the
+    two-metric APA learning score (R = +0.638, p = 0.047; +0.658, p = 0.039 with the z-score over all mice), within
+    tolerance of 0.665; with the three-metric score R = +0.562, p = 0.091. The memory precision scores, in the 7
+    E4 mice with CA3 labels, give R = +0.626, p = 0.13 (walk bouts) and R = +0.385, p = 0.39 (all bouts). With all
+    11 E4 mice that did both tasks (not the legend's mice) memory precision gives R = +0.687, p = 0.019 (walk bouts).
   deviations:
-  - Performance scores run under both z-score populations of Claims method E; the outcome holds under
-    either reading.
+  - Distance per bout is the walk-bout column of pull_apa_metrics.py, the one whose day 1 genotype test gives the
+    printed Figure S3C statistic (U = 30); the all-bouts column ('Avg Travel Away from SZ (cm)', first occurrence)
+    is run as a second reading. The port equals the paper's script run unmodified on the deposited tracking files
+    of days 1 and 2 (52 rows, largest difference 0.0).
+  - 'Performance scores run under both z-score populations of Claims method E: the E4 mice in the correlation, and
+    every mouse of the cohort''s behavior table (both genotypes, recorded or not).'
 - claim: figs4ab-young-deficits
   outcome: not_reproduced
   notebook: reproduce_jones_2019.ipynb
   output: claim:figs4ab-young-deficits
-  notes: Not reproduced. SWR abundance is lower in E4 mice (mixed-effects genotype F = 85.4, p = 3.8e-10;
-    5-8 months U = 22, adjusted p = 0.0027), but for CA3 SG power the genotype effect is F = 3.18, p =
-    0.087, with E4 lower at 5-8 months (adjusted p = 0.032) and not at 9-11 or 13-17 months.
+  notes: Not reproduced, resting on an assumption. SWR abundance is lower in E4 mice (mixed-effects genotype F =
+    85.4, p = 3.8e-10; 5-8 months U = 22, adjusted p = 0.0027). For CA3 SG power timed from the 3 SD crossing the
+    genotype effect is F = 3.22, p = 0.085, and E4 is lower only at 9-11 months (adjusted p = 0.022; 5-8 months
+    adjusted p = 0.28). Timed from the 5 SD detection the genotype effect holds (F = 4.65, p = 0.041) but the 5-8
+    month difference does not (adjusted p = 0.20), which would make the claim partially reproduced. The CA3 tests
+    have 4 E3 mice at 13-17 months against the paper's 9. Whether the claims file's 3 tapers misread the code's
+    [3 5] is asked of a reader (questions/jones-2019.yaml).
   deviations:
-  - CA3 sites are the deposited chinfo sites with area ca3 and layer pyr or sr (plotRTSstats.m); they
-    do not give the CA3 membership of Table S1 (screen cohort 16 E4 mice with CA3 labels, paper 13; replication
-    at 13-17 months 4 E3 and 11 E4, paper 9 and 14), so the CA3 tests use the mice the labels give.
-  - SG power read as in Claims method B, both open readings run (per session as the Methods, pooled over
-    sessions as plotRTSstats.m); they gave the same outcome. Code variants (3 SD trigger, 54.7 Hz bin)
-    shown.
-  - The data set holds 14 E4 mice at 5-8 months against 17 in Table S1, so 8 E4 mice have CA3 power at
-    5-8 months and the later behavior, against 10 or 11 in the paper.
+  - CA3 sites are the deposited chinfo sites with area ca3 and layer pyr or sr (plotRTSstats.m); they do not give
+    the CA3 membership of Table S1 (screen cohort 16 E4 mice with CA3 labels, paper 13; replication at 13-17 months
+    4 E3 and 11 E4, paper 9 and 14), so the CA3 tests use the mice the labels give.
+  - The data set holds 14 E4 mice at 5-8 months against 17 in Table S1, so 8 E4 mice have CA3 power at 5-8 months
+    and the later behavior, against 10 or 11 in the paper.
+  - SG power uses 3 tapers with time-bandwidth 3, as Claims method B states. The paper's code sets params.tapers
+    = [3 5] (SG Power/RTspecgram3.m), which in Chronux's [TW K] convention is 5 tapers; that is run as a variant,
+    and whether the claims file misreads the code is asked of a reader (questions/jones-2019.yaml).
+  - 'SG power read as in Claims method B with the readings the paper leaves open all run: per session (Methods)
+    or pooled over sessions (plotRTSstats.m), and the 100 ms window timed from the 3 SD crossing of the code''s
+    events (RTspecgram3.m triggers on threshind) or from the 5 SD crossing of a direct 5 SD detection (Methods,
+    ''SWR-associated SG power was calculated as the averaged z-scored power over the 30-50 Hz frequency band 0-100
+    ms after ripple detection'', with detection at 5 SD). Where they give different outcomes the first (per session,
+    timed from the 3 SD crossing) is adopted as an assumption. Code variants (3 SD trigger, 54.7 Hz bin) shown.'
+  assumed: true
 - claim: figs4ab-aging-increase
-  outcome: partially_reproduced
+  outcome: not_reproduced
   notebook: reproduce_jones_2019.ipynb
   output: claim:figs4ab-aging-increase
-  notes: Partially reproduced. E3 SWR abundance rises from 0.251 to 0.347 Hz (adjusted p = 0.0020); E4
-    CA3 SG power rises from 0.617 to 0.875 (p = 0.041, adjusted 0.117); E3 CA3 SG power does not change
-    (p = 0.95, 4 mice with CA3 labels at 13-17 months). Two of three increases hold under reading (b),
-    one under (a).
+  notes: 'Not reproduced. E3 SWR abundance rises from 0.251 to 0.347 Hz (adjusted p = 0.0020), but with the claims
+    file''s 3 tapers neither CA3 SG increase reaches p < 0.05: E4 0.469 to 0.673 (p = 0.083), E3 0.688 to 0.822
+    (p = 0.53, 4 mice with CA3 labels at 13-17 months). Timed from the 5 SD detection the same holds (E4 p = 0.078,
+    E3 p = 0.49). One of three increases holds under both readings of the adjustment. Whether the claims file''s
+    3 tapers misread the code''s [3 5] is asked of a reader (questions/jones-2019.yaml).'
   deviations:
-  - CA3 sites are the deposited chinfo sites with area ca3 and layer pyr or sr (plotRTSstats.m); they
-    do not give the CA3 membership of Table S1 (screen cohort 16 E4 mice with CA3 labels, paper 13; replication
-    at 13-17 months 4 E3 and 11 E4, paper 9 and 14), so the CA3 tests use the mice the labels give.
-  - SG power read as in Claims method B, both open readings run (per session as the Methods, pooled over
-    sessions as plotRTSstats.m); they gave the same outcome. Code variants (3 SD trigger, 54.7 Hz bin)
-    shown.
-  - The data set holds 14 E4 mice at 5-8 months against 17 in Table S1, so 8 E4 mice have CA3 power at
-    5-8 months and the later behavior, against 10 or 11 in the paper.
+  - CA3 sites are the deposited chinfo sites with area ca3 and layer pyr or sr (plotRTSstats.m); they do not give
+    the CA3 membership of Table S1 (screen cohort 16 E4 mice with CA3 labels, paper 13; replication at 13-17 months
+    4 E3 and 11 E4, paper 9 and 14), so the CA3 tests use the mice the labels give.
+  - The data set holds 14 E4 mice at 5-8 months against 17 in Table S1, so 8 E4 mice have CA3 power at 5-8 months
+    and the later behavior, against 10 or 11 in the paper.
+  - SG power uses 3 tapers with time-bandwidth 3, as Claims method B states. The paper's code sets params.tapers
+    = [3 5] (SG Power/RTspecgram3.m), which in Chronux's [TW K] convention is 5 tapers; that is run as a variant,
+    and whether the claims file misreads the code is asked of a reader (questions/jones-2019.yaml).
+  - 'SG power read as in Claims method B with the readings the paper leaves open all run: per session (Methods)
+    or pooled over sessions (plotRTSstats.m), and the 100 ms window timed from the 3 SD crossing of the code''s
+    events (RTspecgram3.m triggers on threshind) or from the 5 SD crossing of a direct 5 SD detection (Methods,
+    ''SWR-associated SG power was calculated as the averaged z-scored power over the 30-50 Hz frequency band 0-100
+    ms after ripple detection'', with detection at 5 SD). Where they give different outcomes the first (per session,
+    timed from the 3 SD crossing) is adopted as an assumption. Code variants (3 SD trigger, 54.7 Hz bin) shown.'
 - claim: figs4cd-baseline-sd-swr-band
   outcome: reproduced
   notebook: reproduce_jones_2019.ipynb
   output: claim:figs4cd-baseline-sd-swr-band
-  notes: Reproduced. The baseline falls in E3 (19.10 to 14.54, adjusted p = 0.020) and E4 mice (17.06
-    to 9.57, p < 1e-4), the SD falls in E4 mice (14.05 to 9.06, p < 1e-4) and not in E3 mice (adjusted
-    p = 1.0).
+  notes: Reproduced. The baseline falls in E3 (19.10 to 14.54, adjusted p = 0.020) and E4 mice (17.06 to 9.57, p
+    < 1e-4), the SD falls in E4 mice (14.05 to 9.06, p < 1e-4) and not in E3 mice (adjusted p = 1.0).
 - claim: figs4ef-ca3-sg-baseline-stable
   outcome: not_reproduced
   notebook: reproduce_jones_2019.ipynb
   output: claim:figs4ef-ca3-sg-baseline-stable
-  notes: Not reproduced on the claim's test. In E4 mice the CA3 SG baseline (U = 11, adjusted p = 0.002)
-    and SD (U = 28, adjusted p = 0.038) fall from 5-8 to 13-17 months; in E3 mice neither changes (adjusted
-    p 0.89 and 1.0, with 4 mice at 13-17 months).
+  notes: Not reproduced on the claim's test. In E4 mice the CA3 SG baseline falls from 5-8 to 13-17 months (U =
+    15, adjusted p = 0.004); its SD falls with unadjusted p = 0.043 (adjusted 0.12). In E3 mice neither changes
+    (adjusted p 0.95 and 1.0, with 4 mice at 13-17 months). The 5-taper variant gives adjusted p = 0.002 and 0.038
+    for the E4 baseline and SD. Whether the claims file's 3 tapers misread the code's [3 5] is asked of a reader
+    (questions/jones-2019.yaml).
   deviations:
-  - CA3 sites are the deposited chinfo sites with area ca3 and layer pyr or sr (plotRTSstats.m); they
-    do not give the CA3 membership of Table S1 (screen cohort 16 E4 mice with CA3 labels, paper 13; replication
-    at 13-17 months 4 E3 and 11 E4, paper 9 and 14), so the CA3 tests use the mice the labels give.
-  - SG power read as in Claims method B, both open readings run (per session as the Methods, pooled over
-    sessions as plotRTSstats.m); they gave the same outcome. Code variants (3 SD trigger, 54.7 Hz bin)
-    shown.
+  - CA3 sites are the deposited chinfo sites with area ca3 and layer pyr or sr (plotRTSstats.m); they do not give
+    the CA3 membership of Table S1 (screen cohort 16 E4 mice with CA3 labels, paper 13; replication at 13-17 months
+    4 E3 and 11 E4, paper 9 and 14), so the CA3 tests use the mice the labels give.
+  - SG power uses 3 tapers with time-bandwidth 3, as Claims method B states. The paper's code sets params.tapers
+    = [3 5] (SG Power/RTspecgram3.m), which in Chronux's [TW K] convention is 5 tapers; that is run as a variant,
+    and whether the claims file misreads the code is asked of a reader (questions/jones-2019.yaml).
+  - 'SG power read as in Claims method B with the readings the paper leaves open all run: per session (Methods)
+    or pooled over sessions (plotRTSstats.m), and the 100 ms window timed from the 3 SD crossing of the code''s
+    events (RTspecgram3.m triggers on threshind) or from the 5 SD crossing of a direct 5 SD detection (Methods,
+    ''SWR-associated SG power was calculated as the averaged z-scored power over the 30-50 Hz frequency band 0-100
+    ms after ripple detection'', with detection at 5 SD). Where they give different outcomes the first (per session,
+    timed from the 3 SD crossing) is adopted as an assumption. Code variants (3 SD trigger, 54.7 Hz bin) shown.'
 - claim: figs4g-young-no-deficit
   outcome: reproduced
   notebook: reproduce_jones_2019.ipynb
@@ -625,243 +927,876 @@ outcomes:
 - claim: table-s4-young-no-prediction
   outcome: blocked
   blocked_by: metadata_insufficient
-  notes: The claim correlates SWR abundance and CA3 SG power at 5-8 months with the 6-9 month MWM. The
-    6-9 month MWM spreadsheet identifies its 26 mice (13 E3, 13 E4) by an MWM ID of its own; neither the
-    manifest of the APA mouse list nor any other file in the data set maps these IDs to the recorded animals'
-    names, so the correlations cannot be formed. The genotype comparison of the same file is tested in
-    figs4g-young-no-deficit.
+  notes: The claim correlates SWR abundance and CA3 SG power at 5-8 months with the 6-9 month MWM. The 6-9 month
+    MWM spreadsheet identifies its 26 mice (13 E3, 13 E4) by an MWM ID of its own; neither the manifest of the APA
+    mouse list nor any other file in the data set maps these IDs to the recorded animals' names, so the correlations
+    cannot be formed. The genotype comparison of the same file is tested in figs4g-young-no-deficit.
 - claim: fig4bc-swr-not-stable
   outcome: reproduced
   notebook: reproduce_jones_2019.ipynb
   output: claim:fig4bc-swr-not-stable
-  notes: Reproduced. None of the four correlations across ages has p < 0.05 (smallest p = 0.096, E3 9-11
-    against 5-8 months).
+  notes: Reproduced. None of the four correlations across ages has p < 0.05 (smallest p = 0.096, E3 9-11 against
+    5-8 months).
   deviations:
-  - The data set holds 14 E4 mice at 5-8 months against 17 in Table S1, so 8 E4 mice have CA3 power at
-    5-8 months and the later behavior, against 10 or 11 in the paper.
+  - The data set holds 14 E4 mice at 5-8 months against 17 in Table S1, so 8 E4 mice have CA3 power at 5-8 months
+    and the later behavior, against 10 or 11 in the paper.
 - claim: fig4de-ca3-sg-stable
   outcome: not_reproduced
   notebook: reproduce_jones_2019.ipynb
   output: claim:fig4de-ca3-sg-stable
   measured:
-  - 0.835
-  - 0.983
-  - -0.084
-  - 0.372
-  notes: Not reproduced. The E3 correlations hold (R = +0.835, n = 7; R = +0.983, n = 4), but the E4 correlations
-    do not (R = -0.084, n = 11; R = +0.372, n = 10).
+  - 0.769
+  - 0.994
+  - 0.375
+  - 0.55
+  notes: Not reproduced. The E3 correlations hold (R = +0.769, p = 0.043, n = 7; R = +0.994, n = 4), but the E4
+    correlations do not (R = +0.375, n = 11; R = +0.550, p = 0.10, n = 10), under every reading. Whether the claims
+    file's 3 tapers misread the code's [3 5] is asked of a reader (questions/jones-2019.yaml).
   deviations:
-  - CA3 sites are the deposited chinfo sites with area ca3 and layer pyr or sr (plotRTSstats.m); they
-    do not give the CA3 membership of Table S1 (screen cohort 16 E4 mice with CA3 labels, paper 13; replication
-    at 13-17 months 4 E3 and 11 E4, paper 9 and 14), so the CA3 tests use the mice the labels give.
-  - SG power read as in Claims method B, both open readings run (per session as the Methods, pooled over
-    sessions as plotRTSstats.m); they gave the same outcome. Code variants (3 SD trigger, 54.7 Hz bin)
-    shown.
-  - The data set holds 14 E4 mice at 5-8 months against 17 in Table S1, so 8 E4 mice have CA3 power at
-    5-8 months and the later behavior, against 10 or 11 in the paper.
+  - CA3 sites are the deposited chinfo sites with area ca3 and layer pyr or sr (plotRTSstats.m); they do not give
+    the CA3 membership of Table S1 (screen cohort 16 E4 mice with CA3 labels, paper 13; replication at 13-17 months
+    4 E3 and 11 E4, paper 9 and 14), so the CA3 tests use the mice the labels give.
+  - The data set holds 14 E4 mice at 5-8 months against 17 in Table S1, so 8 E4 mice have CA3 power at 5-8 months
+    and the later behavior, against 10 or 11 in the paper.
+  - SG power uses 3 tapers with time-bandwidth 3, as Claims method B states. The paper's code sets params.tapers
+    = [3 5] (SG Power/RTspecgram3.m), which in Chronux's [TW K] convention is 5 tapers; that is run as a variant,
+    and whether the claims file misreads the code is asked of a reader (questions/jones-2019.yaml).
+  - 'SG power read as in Claims method B with the readings the paper leaves open all run: per session (Methods)
+    or pooled over sessions (plotRTSstats.m), and the 100 ms window timed from the 3 SD crossing of the code''s
+    events (RTspecgram3.m triggers on threshind) or from the 5 SD crossing of a direct 5 SD detection (Methods,
+    ''SWR-associated SG power was calculated as the averaged z-scored power over the 30-50 Hz frequency band 0-100
+    ms after ripple detection'', with detection at 5 SD). Where they give different outcomes the first (per session,
+    timed from the 3 SD crossing) is adopted as an assumption. Code variants (3 SD trigger, 54.7 Hz bin) shown.'
 - claim: ca3-sg-5-8-vs-13-17
   outcome: reproduced
   notebook: reproduce_jones_2019.ipynb
   output: claim:ca3-sg-5-8-vs-13-17
-  notes: Reproduced on the claim's test. In the 4 E3 mice with CA3 labels at both ages R = +0.891, p =
-    0.11; the E4 variant gives R = -0.275, p = 0.51 (n = 8).
+  notes: Reproduced on the claim's test. In the 4 E3 mice with CA3 labels at both ages R = +0.876, p = 0.12 (timed
+    from the 5 SD detection R = +0.895, p = 0.10; pooled R = +0.864, p = 0.14); the E4 variant gives R = +0.054,
+    p = 0.90 (n = 8). With 4 of the paper's 9 E3 mice, the absence of a correlation says little. Whether the claims
+    file's 3 tapers misread the code's [3 5] is asked of a reader (questions/jones-2019.yaml).
   deviations:
-  - CA3 sites are the deposited chinfo sites with area ca3 and layer pyr or sr (plotRTSstats.m); they
-    do not give the CA3 membership of Table S1 (screen cohort 16 E4 mice with CA3 labels, paper 13; replication
-    at 13-17 months 4 E3 and 11 E4, paper 9 and 14), so the CA3 tests use the mice the labels give.
-  - SG power read as in Claims method B, both open readings run (per session as the Methods, pooled over
-    sessions as plotRTSstats.m); they gave the same outcome. Code variants (3 SD trigger, 54.7 Hz bin)
-    shown.
-  - The data set holds 14 E4 mice at 5-8 months against 17 in Table S1, so 8 E4 mice have CA3 power at
-    5-8 months and the later behavior, against 10 or 11 in the paper.
+  - CA3 sites are the deposited chinfo sites with area ca3 and layer pyr or sr (plotRTSstats.m); they do not give
+    the CA3 membership of Table S1 (screen cohort 16 E4 mice with CA3 labels, paper 13; replication at 13-17 months
+    4 E3 and 11 E4, paper 9 and 14), so the CA3 tests use the mice the labels give.
+  - The data set holds 14 E4 mice at 5-8 months against 17 in Table S1, so 8 E4 mice have CA3 power at 5-8 months
+    and the later behavior, against 10 or 11 in the paper.
+  - SG power uses 3 tapers with time-bandwidth 3, as Claims method B states. The paper's code sets params.tapers
+    = [3 5] (SG Power/RTspecgram3.m), which in Chronux's [TW K] convention is 5 tapers; that is run as a variant,
+    and whether the claims file misreads the code is asked of a reader (questions/jones-2019.yaml).
+  - 'SG power read as in Claims method B with the readings the paper leaves open all run: per session (Methods)
+    or pooled over sessions (plotRTSstats.m), and the 100 ms window timed from the 3 SD crossing of the code''s
+    events (RTspecgram3.m triggers on threshind) or from the 5 SD crossing of a direct 5 SD detection (Methods,
+    ''SWR-associated SG power was calculated as the averaged z-scored power over the 30-50 Hz frequency band 0-100
+    ms after ripple detection'', with detection at 5 SD). Where they give different outcomes the first (per session,
+    timed from the 3 SD crossing) is adopted as an assumption. Code variants (3 SD trigger, 54.7 Hz bin) shown.'
+  measured: 0.876
 - claim: fig4g-young-ca3-slope-days-1-2
   outcome: not_reproduced
   notebook: reproduce_jones_2019.ipynb
   output: claim:fig4g-young-ca3-slope-days-1-2
-  measured: -0.032
-  notes: Not reproduced. R = -0.032, p = 0.94, in the 8 E4 mice with CA3 power at 5-8 months and MWM at
-    14-18 months (paper n = 11).
+  measured: 0.102
+  notes: Not reproduced. R = +0.102, p = 0.81, in the 8 E4 mice with CA3 power at 5-8 months and MWM at 14-18 months
+    (paper n = 11; three E4 mice of Table S1 at 5-8 months are not in the data set). Whether the claims file's 3
+    tapers misread the code's [3 5] is asked of a reader (questions/jones-2019.yaml).
   deviations:
-  - CA3 sites are the deposited chinfo sites with area ca3 and layer pyr or sr (plotRTSstats.m); they
-    do not give the CA3 membership of Table S1 (screen cohort 16 E4 mice with CA3 labels, paper 13; replication
-    at 13-17 months 4 E3 and 11 E4, paper 9 and 14), so the CA3 tests use the mice the labels give.
-  - SG power read as in Claims method B, both open readings run (per session as the Methods, pooled over
-    sessions as plotRTSstats.m); they gave the same outcome. Code variants (3 SD trigger, 54.7 Hz bin)
-    shown.
-  - The data set holds 14 E4 mice at 5-8 months against 17 in Table S1, so 8 E4 mice have CA3 power at
-    5-8 months and the later behavior, against 10 or 11 in the paper.
+  - CA3 sites are the deposited chinfo sites with area ca3 and layer pyr or sr (plotRTSstats.m); they do not give
+    the CA3 membership of Table S1 (screen cohort 16 E4 mice with CA3 labels, paper 13; replication at 13-17 months
+    4 E3 and 11 E4, paper 9 and 14), so the CA3 tests use the mice the labels give.
+  - The data set holds 14 E4 mice at 5-8 months against 17 in Table S1, so 8 E4 mice have CA3 power at 5-8 months
+    and the later behavior, against 10 or 11 in the paper.
+  - SG power uses 3 tapers with time-bandwidth 3, as Claims method B states. The paper's code sets params.tapers
+    = [3 5] (SG Power/RTspecgram3.m), which in Chronux's [TW K] convention is 5 tapers; that is run as a variant,
+    and whether the claims file misreads the code is asked of a reader (questions/jones-2019.yaml).
+  - 'SG power read as in Claims method B with the readings the paper leaves open all run: per session (Methods)
+    or pooled over sessions (plotRTSstats.m), and the 100 ms window timed from the 3 SD crossing of the code''s
+    events (RTspecgram3.m triggers on threshind) or from the 5 SD crossing of a direct 5 SD detection (Methods,
+    ''SWR-associated SG power was calculated as the averaged z-scored power over the 30-50 Hz frequency band 0-100
+    ms after ripple detection'', with detection at 5 SD). Where they give different outcomes the first (per session,
+    timed from the 3 SD crossing) is adopted as an assumption. Code variants (3 SD trigger, 54.7 Hz bin) shown.'
 - claim: fig4h-young-ca3-latency-day-3
   outcome: not_reproduced
   notebook: reproduce_jones_2019.ipynb
   output: claim:fig4h-young-ca3-latency-day-3
-  measured: 0.074
-  notes: Not reproduced. R = +0.074, p = 0.86 (n = 8).
+  measured: 0.201
+  notes: Not reproduced. R = +0.201, p = 0.63 (n = 8), the opposite sign to the paper's -0.74. Whether the claims
+    file's 3 tapers misread the code's [3 5] is asked of a reader (questions/jones-2019.yaml).
   deviations:
-  - CA3 sites are the deposited chinfo sites with area ca3 and layer pyr or sr (plotRTSstats.m); they
-    do not give the CA3 membership of Table S1 (screen cohort 16 E4 mice with CA3 labels, paper 13; replication
-    at 13-17 months 4 E3 and 11 E4, paper 9 and 14), so the CA3 tests use the mice the labels give.
-  - SG power read as in Claims method B, both open readings run (per session as the Methods, pooled over
-    sessions as plotRTSstats.m); they gave the same outcome. Code variants (3 SD trigger, 54.7 Hz bin)
-    shown.
-  - The data set holds 14 E4 mice at 5-8 months against 17 in Table S1, so 8 E4 mice have CA3 power at
-    5-8 months and the later behavior, against 10 or 11 in the paper.
+  - CA3 sites are the deposited chinfo sites with area ca3 and layer pyr or sr (plotRTSstats.m); they do not give
+    the CA3 membership of Table S1 (screen cohort 16 E4 mice with CA3 labels, paper 13; replication at 13-17 months
+    4 E3 and 11 E4, paper 9 and 14), so the CA3 tests use the mice the labels give.
+  - The data set holds 14 E4 mice at 5-8 months against 17 in Table S1, so 8 E4 mice have CA3 power at 5-8 months
+    and the later behavior, against 10 or 11 in the paper.
+  - SG power uses 3 tapers with time-bandwidth 3, as Claims method B states. The paper's code sets params.tapers
+    = [3 5] (SG Power/RTspecgram3.m), which in Chronux's [TW K] convention is 5 tapers; that is run as a variant,
+    and whether the claims file misreads the code is asked of a reader (questions/jones-2019.yaml).
+  - 'SG power read as in Claims method B with the readings the paper leaves open all run: per session (Methods)
+    or pooled over sessions (plotRTSstats.m), and the 100 ms window timed from the 3 SD crossing of the code''s
+    events (RTspecgram3.m triggers on threshind) or from the 5 SD crossing of a direct 5 SD detection (Methods,
+    ''SWR-associated SG power was calculated as the averaged z-scored power over the 30-50 Hz frequency band 0-100
+    ms after ripple detection'', with detection at 5 SD). Where they give different outcomes the first (per session,
+    timed from the 3 SD crossing) is adopted as an assumption. Code variants (3 SD trigger, 54.7 Hz bin) shown.'
 - claim: figs4h-young-ca3-slope-days-1-3
   outcome: not_reproduced
   notebook: reproduce_jones_2019.ipynb
   output: claim:figs4h-young-ca3-slope-days-1-3
-  measured: 0.18
-  notes: Not reproduced. R = +0.180, p = 0.67 (n = 8).
+  measured: 0.255
+  notes: Not reproduced. R = +0.255, p = 0.54 (n = 8), the opposite sign to the paper's -0.74. Whether the claims
+    file's 3 tapers misread the code's [3 5] is asked of a reader (questions/jones-2019.yaml).
   deviations:
-  - CA3 sites are the deposited chinfo sites with area ca3 and layer pyr or sr (plotRTSstats.m); they
-    do not give the CA3 membership of Table S1 (screen cohort 16 E4 mice with CA3 labels, paper 13; replication
-    at 13-17 months 4 E3 and 11 E4, paper 9 and 14), so the CA3 tests use the mice the labels give.
-  - SG power read as in Claims method B, both open readings run (per session as the Methods, pooled over
-    sessions as plotRTSstats.m); they gave the same outcome. Code variants (3 SD trigger, 54.7 Hz bin)
-    shown.
-  - The data set holds 14 E4 mice at 5-8 months against 17 in Table S1, so 8 E4 mice have CA3 power at
-    5-8 months and the later behavior, against 10 or 11 in the paper.
+  - CA3 sites are the deposited chinfo sites with area ca3 and layer pyr or sr (plotRTSstats.m); they do not give
+    the CA3 membership of Table S1 (screen cohort 16 E4 mice with CA3 labels, paper 13; replication at 13-17 months
+    4 E3 and 11 E4, paper 9 and 14), so the CA3 tests use the mice the labels give.
+  - The data set holds 14 E4 mice at 5-8 months against 17 in Table S1, so 8 E4 mice have CA3 power at 5-8 months
+    and the later behavior, against 10 or 11 in the paper.
+  - SG power uses 3 tapers with time-bandwidth 3, as Claims method B states. The paper's code sets params.tapers
+    = [3 5] (SG Power/RTspecgram3.m), which in Chronux's [TW K] convention is 5 tapers; that is run as a variant,
+    and whether the claims file misreads the code is asked of a reader (questions/jones-2019.yaml).
+  - 'SG power read as in Claims method B with the readings the paper leaves open all run: per session (Methods)
+    or pooled over sessions (plotRTSstats.m), and the 100 ms window timed from the 3 SD crossing of the code''s
+    events (RTspecgram3.m triggers on threshind) or from the 5 SD crossing of a direct 5 SD detection (Methods,
+    ''SWR-associated SG power was calculated as the averaged z-scored power over the 30-50 Hz frequency band 0-100
+    ms after ripple detection'', with detection at 5 SD). Where they give different outcomes the first (per session,
+    timed from the 3 SD crossing) is adopted as an assumption. Code variants (3 SD trigger, 54.7 Hz bin) shown.'
 - claim: fig4i-young-mwm-learning-score
   outcome: not_reproduced
   notebook: reproduce_jones_2019.ipynb
   output: claim:fig4i-young-mwm-learning-score
-  measured: 0.003
-  notes: Not reproduced. The predicted score explains 0.3% of the variance (R = -0.054, n = 8), against
-    50%.
+  measured:
+  - 0.03
+  - 0.028
+  notes: Not reproduced. The predicted score explains 2.1 to 3.0% of the variance (R = -0.172, n = 8), against 50%.
+    Whether the claims file's 3 tapers misread the code's [3 5] is asked of a reader (questions/jones-2019.yaml).
   deviations:
-  - CA3 sites are the deposited chinfo sites with area ca3 and layer pyr or sr (plotRTSstats.m); they
-    do not give the CA3 membership of Table S1 (screen cohort 16 E4 mice with CA3 labels, paper 13; replication
-    at 13-17 months 4 E3 and 11 E4, paper 9 and 14), so the CA3 tests use the mice the labels give.
-  - SG power read as in Claims method B, both open readings run (per session as the Methods, pooled over
-    sessions as plotRTSstats.m); they gave the same outcome. Code variants (3 SD trigger, 54.7 Hz bin)
-    shown.
-  - Performance scores run under both z-score populations of Claims method E; the outcome holds under
-    either reading.
-  - The data set holds 14 E4 mice at 5-8 months against 17 in Table S1, so 8 E4 mice have CA3 power at
-    5-8 months and the later behavior, against 10 or 11 in the paper.
+  - CA3 sites are the deposited chinfo sites with area ca3 and layer pyr or sr (plotRTSstats.m); they do not give
+    the CA3 membership of Table S1 (screen cohort 16 E4 mice with CA3 labels, paper 13; replication at 13-17 months
+    4 E3 and 11 E4, paper 9 and 14), so the CA3 tests use the mice the labels give.
+  - The data set holds 14 E4 mice at 5-8 months against 17 in Table S1, so 8 E4 mice have CA3 power at 5-8 months
+    and the later behavior, against 10 or 11 in the paper.
+  - SG power uses 3 tapers with time-bandwidth 3, as Claims method B states. The paper's code sets params.tapers
+    = [3 5] (SG Power/RTspecgram3.m), which in Chronux's [TW K] convention is 5 tapers; that is run as a variant,
+    and whether the claims file misreads the code is asked of a reader (questions/jones-2019.yaml).
+  - 'SG power read as in Claims method B with the readings the paper leaves open all run: per session (Methods)
+    or pooled over sessions (plotRTSstats.m), and the 100 ms window timed from the 3 SD crossing of the code''s
+    events (RTspecgram3.m triggers on threshind) or from the 5 SD crossing of a direct 5 SD detection (Methods,
+    ''SWR-associated SG power was calculated as the averaged z-scored power over the 30-50 Hz frequency band 0-100
+    ms after ripple detection'', with detection at 5 SD). Where they give different outcomes the first (per session,
+    timed from the 3 SD crossing) is adopted as an assumption. Code variants (3 SD trigger, 54.7 Hz bin) shown.'
+  - 'Performance scores run under both z-score populations of Claims method E: the E4 mice in the correlation, and
+    every mouse of the cohort''s behavior table (both genotypes, recorded or not).'
 - claim: fig4jk-young-ca3-apa
   outcome: not_reproduced
   notebook: reproduce_jones_2019.ipynb
   output: claim:fig4jk-young-ca3-apa
   measured:
-  - -0.07
-  - -0.155
-  notes: Not reproduced. Latency to first entrance R = -0.070 and path length R = -0.155 (n = 8), both
-    with the wrong sign.
+  - -0.047
+  - -0.084
+  notes: Not reproduced. Latency to first entrance R = -0.047 and path length R = -0.084 (n = 8, paper n = 10),
+    both with the wrong sign; the other readings give R from -0.077 to +0.009. Whether the claims file's 3 tapers
+    misread the code's [3 5] is asked of a reader (questions/jones-2019.yaml).
   deviations:
-  - CA3 sites are the deposited chinfo sites with area ca3 and layer pyr or sr (plotRTSstats.m); they
-    do not give the CA3 membership of Table S1 (screen cohort 16 E4 mice with CA3 labels, paper 13; replication
-    at 13-17 months 4 E3 and 11 E4, paper 9 and 14), so the CA3 tests use the mice the labels give.
-  - SG power read as in Claims method B, both open readings run (per session as the Methods, pooled over
-    sessions as plotRTSstats.m); they gave the same outcome. Code variants (3 SD trigger, 54.7 Hz bin)
-    shown.
-  - The data set holds 14 E4 mice at 5-8 months against 17 in Table S1, so 8 E4 mice have CA3 power at
-    5-8 months and the later behavior, against 10 or 11 in the paper.
+  - CA3 sites are the deposited chinfo sites with area ca3 and layer pyr or sr (plotRTSstats.m); they do not give
+    the CA3 membership of Table S1 (screen cohort 16 E4 mice with CA3 labels, paper 13; replication at 13-17 months
+    4 E3 and 11 E4, paper 9 and 14), so the CA3 tests use the mice the labels give.
+  - The data set holds 14 E4 mice at 5-8 months against 17 in Table S1, so 8 E4 mice have CA3 power at 5-8 months
+    and the later behavior, against 10 or 11 in the paper.
+  - SG power uses 3 tapers with time-bandwidth 3, as Claims method B states. The paper's code sets params.tapers
+    = [3 5] (SG Power/RTspecgram3.m), which in Chronux's [TW K] convention is 5 tapers; that is run as a variant,
+    and whether the claims file misreads the code is asked of a reader (questions/jones-2019.yaml).
+  - 'SG power read as in Claims method B with the readings the paper leaves open all run: per session (Methods)
+    or pooled over sessions (plotRTSstats.m), and the 100 ms window timed from the 3 SD crossing of the code''s
+    events (RTspecgram3.m triggers on threshind) or from the 5 SD crossing of a direct 5 SD detection (Methods,
+    ''SWR-associated SG power was calculated as the averaged z-scored power over the 30-50 Hz frequency band 0-100
+    ms after ripple detection'', with detection at 5 SD). Where they give different outcomes the first (per session,
+    timed from the 3 SD crossing) is adopted as an assumption. Code variants (3 SD trigger, 54.7 Hz bin) shown.'
 - claim: fig4l-young-apa-learning-score
   outcome: not_reproduced
   notebook: reproduce_jones_2019.ipynb
   output: claim:fig4l-young-apa-learning-score
-  measured: 0.005
-  notes: Not reproduced. The predicted score explains 0.2 to 2.0% of the variance (R between -0.14 and
-    -0.05, n = 8), against 71%.
+  measured:
+  - 0.003
+  - 0.002
+  notes: Not reproduced. The predicted score explains at most 0.3% of the variance (R between -0.055 and +0.002,
+    n = 8), against 71%. Whether the claims file's 3 tapers misread the code's [3 5] is asked of a reader (questions/jones-2019.yaml).
   deviations:
-  - CA3 sites are the deposited chinfo sites with area ca3 and layer pyr or sr (plotRTSstats.m); they
-    do not give the CA3 membership of Table S1 (screen cohort 16 E4 mice with CA3 labels, paper 13; replication
-    at 13-17 months 4 E3 and 11 E4, paper 9 and 14), so the CA3 tests use the mice the labels give.
-  - SG power read as in Claims method B, both open readings run (per session as the Methods, pooled over
-    sessions as plotRTSstats.m); they gave the same outcome. Code variants (3 SD trigger, 54.7 Hz bin)
-    shown.
-  - Performance scores run under both z-score populations of Claims method E; the outcome holds under
-    either reading.
-  - The data set holds 14 E4 mice at 5-8 months against 17 in Table S1, so 8 E4 mice have CA3 power at
-    5-8 months and the later behavior, against 10 or 11 in the paper.
+  - CA3 sites are the deposited chinfo sites with area ca3 and layer pyr or sr (plotRTSstats.m); they do not give
+    the CA3 membership of Table S1 (screen cohort 16 E4 mice with CA3 labels, paper 13; replication at 13-17 months
+    4 E3 and 11 E4, paper 9 and 14), so the CA3 tests use the mice the labels give.
+  - The data set holds 14 E4 mice at 5-8 months against 17 in Table S1, so 8 E4 mice have CA3 power at 5-8 months
+    and the later behavior, against 10 or 11 in the paper.
+  - SG power uses 3 tapers with time-bandwidth 3, as Claims method B states. The paper's code sets params.tapers
+    = [3 5] (SG Power/RTspecgram3.m), which in Chronux's [TW K] convention is 5 tapers; that is run as a variant,
+    and whether the claims file misreads the code is asked of a reader (questions/jones-2019.yaml).
+  - 'SG power read as in Claims method B with the readings the paper leaves open all run: per session (Methods)
+    or pooled over sessions (plotRTSstats.m), and the 100 ms window timed from the 3 SD crossing of the code''s
+    events (RTspecgram3.m triggers on threshind) or from the 5 SD crossing of a direct 5 SD detection (Methods,
+    ''SWR-associated SG power was calculated as the averaged z-scored power over the 30-50 Hz frequency band 0-100
+    ms after ripple detection'', with detection at 5 SD). Where they give different outcomes the first (per session,
+    timed from the 3 SD crossing) is adopted as an assumption. Code variants (3 SD trigger, 54.7 Hz bin) shown.'
+  - 'Performance scores run under both z-score populations of Claims method E: the E4 mice in the correlation, and
+    every mouse of the cohort''s behavior table (both genotypes, recorded or not).'
 - claim: table-s4-30-comparisons
   outcome: not_reproduced
   notebook: reproduce_jones_2019.ipynb
   output: claim:table-s4-30-comparisons
-  measured: 4
-  notes: Not reproduced. 4 of 30 correlations have p < 0.05 (within the tolerance of 5 +- 1), but the
-    binomial p is 0.061, not below 0.05; the significant ones are not the paper's (for example SWR abundance
-    against day 2 latency to first entrance, R = -0.926, the opposite sign to the claims' direction).
+  measured: 3
+  notes: Not reproduced. 3 of 30 correlations have p < 0.05 under both distance-per-bout columns, outside the tolerance
+    of 5 +- 1, with binomial p = 0.19; all three are SWR abundance, one with the opposite sign to the claims' direction
+    (day 2 latency to first entrance, R = -0.926). There are 8 E4 mice with both measures, against the paper's 10
+    or 11. Whether the claims file's 3 tapers misread the code's [3 5] is asked of a reader (questions/jones-2019.yaml).
   deviations:
-  - CA3 sites are the deposited chinfo sites with area ca3 and layer pyr or sr (plotRTSstats.m); they
-    do not give the CA3 membership of Table S1 (screen cohort 16 E4 mice with CA3 labels, paper 13; replication
-    at 13-17 months 4 E3 and 11 E4, paper 9 and 14), so the CA3 tests use the mice the labels give.
-  - SG power read as in Claims method B, both open readings run (per session as the Methods, pooled over
-    sessions as plotRTSstats.m); they gave the same outcome. Code variants (3 SD trigger, 54.7 Hz bin)
-    shown.
-  - The data set holds 14 E4 mice at 5-8 months against 17 in Table S1, so 8 E4 mice have CA3 power at
-    5-8 months and the later behavior, against 10 or 11 in the paper.
-  - Distance per bout is the walk-bout column of pull_apa_metrics.py, the one whose day 1 genotype test
-    gives the printed Figure S3C statistic (U = 30); the all-bouts column (U = 45) is shown for fig3h-ca3-distance-per-bout
-    and figs3-apa-day1-and-probe.
-  - Table S4's 15 metrics are taken as the 9 MWM metrics (slopes days 1-2 to 1-5, latency day 3, night
-    1, probe 1 percent time, crossings, area) and 6 APA day 2 and 3 metrics listed in the notebook.
+  - CA3 sites are the deposited chinfo sites with area ca3 and layer pyr or sr (plotRTSstats.m); they do not give
+    the CA3 membership of Table S1 (screen cohort 16 E4 mice with CA3 labels, paper 13; replication at 13-17 months
+    4 E3 and 11 E4, paper 9 and 14), so the CA3 tests use the mice the labels give.
+  - The data set holds 14 E4 mice at 5-8 months against 17 in Table S1, so 8 E4 mice have CA3 power at 5-8 months
+    and the later behavior, against 10 or 11 in the paper.
+  - Table S4's 15 metrics are taken as the 9 MWM metrics (slopes days 1-2 to 1-5, latency day 3, night 1, probe
+    1 percent time, crossings, area) and 6 APA day 2 and 3 metrics listed in the notebook.
+  - SG power uses 3 tapers with time-bandwidth 3, as Claims method B states. The paper's code sets params.tapers
+    = [3 5] (SG Power/RTspecgram3.m), which in Chronux's [TW K] convention is 5 tapers; that is run as a variant,
+    and whether the claims file misreads the code is asked of a reader (questions/jones-2019.yaml).
+  - 'SG power read as in Claims method B with the readings the paper leaves open all run: per session (Methods)
+    or pooled over sessions (plotRTSstats.m), and the 100 ms window timed from the 3 SD crossing of the code''s
+    events (RTspecgram3.m triggers on threshind) or from the 5 SD crossing of a direct 5 SD detection (Methods,
+    ''SWR-associated SG power was calculated as the averaged z-scored power over the 30-50 Hz frequency band 0-100
+    ms after ripple detection'', with detection at 5 SD). Where they give different outcomes the first (per session,
+    timed from the 3 SD crossing) is adopted as an assumption. Code variants (3 SD trigger, 54.7 Hz bin) shown.'
+  - Distance per bout is the walk-bout column of pull_apa_metrics.py, the one whose day 1 genotype test gives the
+    printed Figure S3C statistic (U = 30); the all-bouts column ('Avg Travel Away from SZ (cm)', first occurrence)
+    is run as a second reading. The port equals the paper's script run unmodified on the deposited tracking files
+    of days 1 and 2 (52 rows, largest difference 0.0).
 - claim: figs4i-young-ca3-predicts-later-swr
   outcome: not_reproduced
   notebook: reproduce_jones_2019.ipynb
   output: claim:figs4i-young-ca3-predicts-later-swr
-  measured: 0.447
-  notes: Not reproduced. In E4 mice R = +0.447, p = 0.19 (n = 10; paper R = 0.823, n = 15); in E3 mice
-    R = +0.126, p = 0.79.
+  measured: 0.194
+  notes: Not reproduced. In E4 mice R = +0.194, p = 0.59 (n = 10; paper R = 0.823, n = 15), and the other readings
+    give R = +0.189 and +0.219; in E3 mice R = +0.182, p = 0.70. Whether the claims file's 3 tapers misread the
+    code's [3 5] is asked of a reader (questions/jones-2019.yaml).
   deviations:
-  - CA3 sites are the deposited chinfo sites with area ca3 and layer pyr or sr (plotRTSstats.m); they
-    do not give the CA3 membership of Table S1 (screen cohort 16 E4 mice with CA3 labels, paper 13; replication
-    at 13-17 months 4 E3 and 11 E4, paper 9 and 14), so the CA3 tests use the mice the labels give.
-  - SG power read as in Claims method B, both open readings run (per session as the Methods, pooled over
-    sessions as plotRTSstats.m); they gave the same outcome. Code variants (3 SD trigger, 54.7 Hz bin)
-    shown.
-  - The data set holds 14 E4 mice at 5-8 months against 17 in Table S1, so 8 E4 mice have CA3 power at
-    5-8 months and the later behavior, against 10 or 11 in the paper.
+  - CA3 sites are the deposited chinfo sites with area ca3 and layer pyr or sr (plotRTSstats.m); they do not give
+    the CA3 membership of Table S1 (screen cohort 16 E4 mice with CA3 labels, paper 13; replication at 13-17 months
+    4 E3 and 11 E4, paper 9 and 14), so the CA3 tests use the mice the labels give.
+  - The data set holds 14 E4 mice at 5-8 months against 17 in Table S1, so 8 E4 mice have CA3 power at 5-8 months
+    and the later behavior, against 10 or 11 in the paper.
+  - SG power uses 3 tapers with time-bandwidth 3, as Claims method B states. The paper's code sets params.tapers
+    = [3 5] (SG Power/RTspecgram3.m), which in Chronux's [TW K] convention is 5 tapers; that is run as a variant,
+    and whether the claims file misreads the code is asked of a reader (questions/jones-2019.yaml).
+  - 'SG power read as in Claims method B with the readings the paper leaves open all run: per session (Methods)
+    or pooled over sessions (plotRTSstats.m), and the 100 ms window timed from the 3 SD crossing of the code''s
+    events (RTspecgram3.m triggers on threshind) or from the 5 SD crossing of a direct 5 SD detection (Methods,
+    ''SWR-associated SG power was calculated as the averaged z-scored power over the 30-50 Hz frequency band 0-100
+    ms after ripple detection'', with detection at 5 SD). Where they give different outcomes the first (per session,
+    timed from the 3 SD crossing) is adopted as an assumption. Code variants (3 SD trigger, 54.7 Hz bin) shown.'
 findings:
 - kind: metadata_error
-  statement: The data descriptor gives the MUA spike times in ms; in every Cohort 1 session the values
-    are spike times in samples at 30 kHz (they fall inside the recording only when divided by 30000, as
-    the paper's RTMUA.m does).
+  statement: The data descriptor gives the MUA spike times in ms; in every Cohort 1 session the values are spike
+    times in samples at 30 kHz (they fall inside the recording only when divided by 30000, as the paper's RTMUA.m
+    does).
 - kind: format_error
-  statement: All_Figures.pzfx is named as a Prism XML file but is Prism's binary format (header PCFFGRA4),
-    so the per-mouse values the descriptor says it holds cannot be read without Prism.
+  statement: All_Figures.pzfx is named as a Prism XML file but is Prism's binary format (header PCFFGRA4), so the
+    per-mouse values the descriptor says it holds cannot be read without Prism.
 - kind: selection_undocumented
-  statement: The deposited site labels (chinfo) do not give the CA3 membership of Table S1. In the screen
-    cohort all 29 mice have sites labelled ca3 pyr or sr, where the paper analyses CA3 SG power in 11
-    E3 and 13 E4 mice; at 13-17 months 4 E3 and 11 E4 mice have such labels, where the paper has 9 and
-    14. Labels also change across ages for the same mouse (for example JellyBean and KitKat have CA3 sites
-    at 5-8 and 9-11 months and none at 13-17 months). The histology-based site list the paper used is
-    not in the data set.
+  statement: 'The deposited site labels (chinfo) do not give the CA3 membership of Table S1. In the screen cohort
+    all 29 mice have sites labelled ca3 pyr or sr, where the paper analyses CA3 SG power in 11 E3 and 13 E4 mice;
+    at 13-17 months 4 E3 and 11 E4 mice have such labels, where the paper has 9 and 14 (9-11 months 7 and 14 against
+    11 and 16; 5-8 months 11 and 13 against 12 and 16). Labels change across ages for the same mouse: sites labelled
+    CA3 at one age are labelled deep, shallow, DG, CA1 or CA2 at another. The DG sites with ''visually confirmed
+    dentate spikes'' that the Methods use are not marked either; 96% of the DG gc and hil labels carry an undocumented
+    ''val'' prefix. The histology-based site lists the paper used are not in the data set.'
 - kind: data_missing
-  statement: The replication cohort holds 13 E3 and 14 E4 mice at 5-8 months and 12 E3 and 16 E4 at 9-11
-    months, against 13 and 17, and 12 and 17, in Table S1.
+  statement: The replication cohort holds 13 E3 and 14 E4 mice at 5-8 months and 12 E3 and 16 E4 at 9-11 months,
+    against 13 and 17, and 12 and 17, in Table S1.
 - kind: identifier_missing
-  statement: The 6-9 month MWM spreadsheet identifies mice by an MWM ID of its own, which no file maps
-    to the recorded animals; the 5-8 month recordings cannot be linked to the 6-9 month behavior that
-    Table S4 correlates with them.
+  statement: 'The 6-9 month MWM spreadsheet identifies mice only by an MWM ID of its own; it holds no ear tags or
+    names. Its IDs match the Blind # of the March 2016 control runs in the APA mouse list, not the recorded mice,
+    and no file maps them to the recorded animals, so the 5-8 month recordings cannot be linked to the 6-9 month
+    behavior that Table S4 correlates with them.'
 - kind: other
-  statement: "The behavior link of the replication cohort holds: the 14-18 month MWM file's 'Sheet1' values\
-    \ under each of 12 mouse names correlate with the escape latencies of the blind code the manifest\
-    \ gives that name (r 0.89 to 0.99, best match in every case). In Cohort 1 the code in parentheses\
-    \ of the MWM labels ('1360 (12)') is the NN of the recorded animal r?_NN_, with no genotype disagreement;\
-    \ ear tags 1386 and 1388 are each used by one E3 and one E4 mouse."
+  statement: 'The behavior link of the replication cohort holds: the 14-18 month MWM file''s ''Sheet1'' values under
+    each of 12 mouse names correlate with the escape latencies of the blind code the manifest gives that name (r
+    0.89 to 0.99, best match in every case). In Cohort 1 the code in parentheses of the MWM labels (''1360 (12)'')
+    is the NN of the recorded animal r?_NN_, with no genotype disagreement; ear tags 1386 and 1388 are each used
+    by one E3 and one E4 mouse.'
 - kind: metadata_insufficient
-  statement: The hot plate sheet lacks four E4 mice (Chocolate, Bonbon, Espresso, DevilsFoodCake), so
-    the data set has 12 E3 and 10 E4 hot plate values (excluding the mouse excluded from APA), against
-    12 and 13 in Figure S2. Cohort 1 mouse 1585 (19) is marked EUTH with no MWM data. Hidden-platform
-    sheets hold 7 days where the Methods describe 5.
+  statement: The hot plate sheet lacks three E4 mice of the APA list (ear tags 351, 363 and 374; Chocolate, Bonbon
+    and Espresso), so the data set has 12 E3 and 10 E4 hot plate values (excluding the mouse excluded from APA),
+    against 12 and 13 in Figure S2. Cohort 1 mouse 1585 (19) is marked EUTH with no MWM data. Hidden-platform sheets
+    hold 7 days where the Methods describe 5.
 - kind: metadata_insufficient
-  statement: The int16 LFP has no stated unit. The SWR-band baseline of the screen cohort is 16.2 int16
-    units, which matches the paper's 16.2 (printed as mV) if one unit is 1 uV; the data set does not say
-    so.
+  statement: The int16 LFP has no stated unit. The SWR-band baseline of the screen cohort is 16.2 int16 units, which
+    matches the paper's 16.2 (printed as mV) if one unit is 1 uV; the data set does not say so.
 - kind: paper_inconsistency
-  statement: The Results say apoE4-KI mice 'moved further from the shock zone in bouts of movement' on
-    APA day 1 (Figure S3C). The walk-bout distance of the paper's pull_apa_metrics.py reproduces the printed
-    U = 30 exactly, but with apoE4-KI mice moving less far (median 1.37 against 3.80 cm).
+  statement: The Results say apoE4-KI mice 'moved further from the shock zone in bouts of movement' on APA day 1
+    (Figure S3C). The walk-bout distance of the paper's pull_apa_metrics.py reproduces the printed U = 30 exactly,
+    but with apoE4-KI mice moving less far (median 1.37 against 3.80 cm).
 - kind: methods_unavailable
-  statement: Questions for the paper's authors. (1) Which CA3 sites and mice entered the CA3 SG analyses
-    at each age (Table S1 counts differ from the deposited chinfo labels)? (2) How are the 6-9 month MWM
-    IDs linked to the recorded animals? (3) Which distance-per-bout column of pull_apa_metrics.py (all
-    bouts or walk bouts) is Figure S3C and the memory precision score? (4) Was SG power averaged per session
-    (Methods) or pooled over sessions (plotRTSstats.m)? Here the two gave the same outcomes. (5) Which
-    mice form the z-score population of the performance scores? Here both readings gave the same outcomes.
+  statement: Questions for the paper's authors. (1) Which CA3 sites and mice entered the CA3 SG analyses at each
+    age (Table S1 counts differ from the deposited chinfo labels)? (2) Which DG sites had confirmed dentate spikes,
+    and does the 'val' label prefix mark them? (3) How are the 6-9 month MWM IDs linked to the recorded animals?
+    (4) Which distance-per-bout column of pull_apa_metrics.py (all bouts or walk bouts) is Figure S3C and the memory
+    precision score, and why does it show apoE4-KI mice moving less far when the Results say further? (5) Was SG
+    power averaged per session (Methods) or pooled over sessions (plotRTSstats.m), and was its window timed from
+    the 3 SD crossing of the code's events or from the 5 SD detection? (6) Which mice form the z-score population
+    of the performance scores? (7) In what unit is the int16 LFP?
 - kind: other
-  statement: "33 sessions are marked FAIL in task.env and are left out, as the paper's epoch filter does;\
-    \ 24 further sessions have less than 10 min of immobility and are left out by the Methods' rule (14\
-    \ of them E3 mice at 5-8 months). Several sessions are split or abbreviated (task.descript notes such\
-    \ as 'Split: first half' or 'abbreviated due to loose headstage'); they are used as deposited."
+  statement: '33 sessions are marked FAIL in task.env and are left out, as the paper''s epoch filter does; 24 further
+    sessions have less than 10 min of immobility and are left out by the Methods'' rule (14 of them E3 mice at 5-8
+    months). Several sessions are split or abbreviated (task.descript notes such as ''Split: first half'' or ''abbreviated
+    due to loose headstage''); they are used as deposited.'
+- kind: metadata_error
+  statement: The data descriptor says MUA is deposited for Cohort 1 only; MUA files of the detection site also exist
+    for 13 Cohort 2 sessions (5 at 9-11 months and 8 at 13-17 months, apoE4-KI).
+- kind: metadata_error
+  statement: 'The deposited task.age does not fit the paper''s age groups for many mice: in the 13-17 month group
+    12 mice have ages of 9.0 to 12.4 months, in the 9-11 month group 13 mice have 6.0 to 8.9, in the 5-8 month group
+    10 mice have 3.4 to 4.2, and in the screen cohort (12-18 months) 9 mice have 19.1 to 19.7. Either the ages or
+    the group names are wrong.'
+- kind: identifier_missing
+  statement: Ten recorded Cohort 2 mice (Cupcake, Honeycomb, Pavlova, IceCreamSandwich, Beta, Eclair, Froyo, Lollipop,
+    Snickers, Xuixo) are not in the APA manifest, the only file that links recorded mice to the 14-18 month MWM,
+    APA, open field, elevated plus maze and hot plate, and no near spelling of their names appears in it; their
+    behavior, if it was recorded, cannot be linked. Three of them (Cupcake, Honeycomb, Pavlova) are E3 mice recorded
+    at 13-17 months, so the replication E3 correlations have 6 mice where the paper has 9.
+verifications:
+- date: '2026-11-10'
+  kind: agent
+  by: Claude Code (claude-opus-5-5), verifier-1 run
+  reviewed: 'The round-1 handover of the author run: the executed notebook without its conclusions and summary,
+    swr.py, behavior.py, stats.py, analysis.py and claims/jones-2019.yaml.'
+  results:
+  - claim: fig1e-swr-abundance-genotype
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 13: t(27)=8.21, p=8e-09, E4 0.113 Hz against E3 0.245 Hz.'
+    response: No point of the report bears on this claim's method; re-run with the same numbers. Outcome unchanged.
+  - claim: fig1f-sg-power-genotype
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 15: E4 lower with p<0.05 in CA1-sr, CA3 and DG under all four readings. CA3 uses 13 E3 / 16 E4
+      mice against the paper''s 11/13 (B1). B1: CA3 mouse selection doesn''t match Table S1 or the claims file.
+      Screen cohort: CA3 values for 13 E3 / 16 E4 mice; the paper has 11/13. Replication 13-17 months: E3 4 against
+      9, E4 11 against 14; at 9-11 months: E3 7 against 11, E4 14 against 16. The notebook never shows these numbers
+      next to each other. A sensitivity run over all 560 subsets of 13 out of 16 E4 mice was cheap and wasn''t done.
+      Every CA3 claim rests on this.'
+    response: The main SG reading now uses the claims file's 3 tapers (it used the code's 5, which is kept as a
+      variant and asked of a reader), and the window timed from the 5 SD detection is run as a further reading (B3).
+      DG is also run on the 'val', hilus and granule cell sites (B2); every reading gives E4 lower in all three
+      regions. Outcome unchanged.
+  - claim: figs1a-mua-during-swrs
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 17: paired p ≤ 0.0015 in both genotypes under both baselines; genotype p = 0.49–0.72 before and
+      during.'
+    response: No point of the report bears on this claim's method; re-run with the same numbers. Outcome unchanged.
+  - claim: fig1g-mwm-impaired
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 19: ART F(1,37)=13.08, p=0.0009, the paper''s exact value. Sidak p<0.05 on days 1, 3 and 5.'
+    response: No point of the report bears on this claim's method; re-run with the same numbers. Outcome unchanged.
+  - claim: screen-88-comparisons
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 21: 5 of 88 significant, binomial p=0.45; tolerance is 9±1. Two of the five are CA3 at n=16 (B1);
+      the DG selection is also off (B2). B1: CA3 mouse selection doesn''t match Table S1 or the claims file. Screen
+      cohort: CA3 values for 13 E3 / 16 E4 mice; the paper has 11/13. Replication 13-17 months: E3 4 against 9,
+      E4 11 against 14; at 9-11 months: E3 7 against 11, E4 14 against 16. The notebook never shows these numbers
+      next to each other. A sensitivity run over all 560 subsets of 13 out of 16 E4 mice was cheap and wasn''t done.
+      Every CA3 claim rests on this. B2: DG uses every gc/hil site. The Methods'' restriction to sites with confirmed
+      dentate spikes isn''t applied, and the dgval variant is not that restriction.'
+    response: The main SG reading now uses the claims file's 3 tapers (it used the code's 5, which is kept as a
+      variant and asked of a reader), and the window timed from the 5 SD detection is run as a further reading (B3).
+      With 3 tapers the count is 4 of 88 under every reading; DG variants (B2) give 4 to 6. Outcome unchanged.
+  - claim: fig2b-swr-slope-days-1-2
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 25: R=-0.471, p=0.066.'
+    response: No point of the report bears on this claim's method; re-run with the same numbers. Outcome unchanged.
+  - claim: figs1b-swr-slope-days-1-3
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 27: R=-0.572, p=0.021; outside -0.66±0.066.'
+    response: No point of the report bears on this claim's method; re-run with the same numbers. Outcome unchanged.
+  - claim: fig2c-swr-latency-day-3
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 29: R=-0.434, p=0.093.'
+    response: No point of the report bears on this claim's method; re-run with the same numbers. Outcome unchanged.
+  - claim: fig2d-swr-overnight
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 31: R=-0.524, p=0.037; outside -0.64±0.064.'
+    response: No point of the report bears on this claim's method; re-run with the same numbers. Outcome unchanged.
+  - claim: fig2e-learning-score
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 59: R=0.61, R²=0.375–0.377, p=0.012; 0.51±0.051 needed.'
+    response: 'The second z-score population is now every mouse of the cohort''s water maze table (B12): R squared
+      0.378. Outcome unchanged.'
+  - claim: screen-features-independent
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 63: abundance against CA3 R=-0.53, p=0.034. This is on 16 E4 mice; the criterion asks for 13 (B1).
+      The score correlation is p=0.60. B1: CA3 mouse selection doesn''t match Table S1 or the claims file. Screen
+      cohort: CA3 values for 13 E3 / 16 E4 mice; the paper has 11/13. Replication 13-17 months: E3 4 against 9,
+      E4 11 against 14; at 9-11 months: E3 7 against 11, E4 14 against 16. The notebook never shows these numbers
+      next to each other. A sensitivity run over all 560 subsets of 13 out of 16 E4 mice was cheap and wasn''t done.
+      Every CA3 claim rests on this.'
+    response: The main SG reading now uses the claims file's 3 tapers (it used the code's 5, which is kept as a
+      variant and asked of a reader), and the window timed from the 5 SD detection is run as a further reading (B3).
+      All 560 subsets of 13 of the 16 screen E4 mice with CA3 labels are now run (B1), and a table of CA3 mice per
+      age against Table S1 is shown in the data check. Abundance and CA3 SG power are correlated (p = 0.011) with
+      all 16 mice and in 462 of 560 subsets; outcome unchanged, marked as resting on the assumption.
+  - claim: fig2f-ca3-probe1-quadrant
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 33: R=0.487, p=0.056 at n=16, where the paper has 13 (B1). B1: CA3 mouse selection doesn''t match
+      Table S1 or the claims file. Screen cohort: CA3 values for 13 E3 / 16 E4 mice; the paper has 11/13. Replication
+      13-17 months: E3 4 against 9, E4 11 against 14; at 9-11 months: E3 7 against 11, E4 14 against 16. The notebook
+      never shows these numbers next to each other. A sensitivity run over all 560 subsets of 13 out of 16 E4 mice
+      was cheap and wasn''t done. Every CA3 claim rests on this.'
+    response: The main SG reading now uses the claims file's 3 tapers (it used the code's 5, which is kept as a
+      variant and asked of a reader), and the window timed from the 5 SD detection is run as a further reading (B3).
+      All 560 subsets of 13 of the 16 screen E4 mice with CA3 labels are now run (B1), and a table of CA3 mice per
+      age against Table S1 is shown in the data check. With 3 tapers R = +0.298; every subset is not reproduced.
+      Outcome unchanged.
+  - claim: figs1d-ca3-probe2-quadrant
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 35: R=0.356, p=0.18 (n=16).'
+    response: The main SG reading now uses the claims file's 3 tapers (it used the code's 5, which is kept as a
+      variant and asked of a reader), and the window timed from the 5 SD detection is run as a further reading (B3).
+      All 560 subsets of 13 of the 16 screen E4 mice with CA3 labels are now run (B1), and a table of CA3 mice per
+      age against Table S1 is shown in the data check. One subset of 560 is reproduced, so the outcome is marked
+      as resting on the assumption that all labelled mice are used. Outcome unchanged.
+  - claim: fig2g-ca3-probe1-crossings
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 37: R=0.641, p=0.0075; outside 0.78±0.078 (n=16).'
+    response: 'The main SG reading now uses the claims file''s 3 tapers (it used the code''s 5, which is kept as
+      a variant and asked of a reader), and the window timed from the 5 SD detection is run as a further reading
+      (B3). All 560 subsets of 13 of the 16 screen E4 mice with CA3 labels are now run (B1), and a table of CA3
+      mice per age against Table S1 is shown in the data check. The outcome stays partially reproduced and is now
+      marked as resting on assumptions: the pooled 5 SD-timed reading gives p = 0.054, and the subsets give all
+      three outcomes.'
+  - claim: fig2h-ca3-probe1-auc
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 39: R=-0.460, p=0.073 (n=16).'
+    response: The main SG reading now uses the claims file's 3 tapers (it used the code's 5, which is kept as a
+      variant and asked of a reader), and the window timed from the 5 SD detection is run as a further reading (B3).
+      All 560 subsets of 13 of the 16 screen E4 mice with CA3 labels are now run (B1), and a table of CA3 mice per
+      age against Table S1 is shown in the data check. 23 of 560 subsets are reproduced; the outcome stays not reproduced,
+      now marked as resting on the assumption.
+  - claim: figs1f-ca3-probe2-auc
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 41: R=-0.270, p=0.31 (n=16).'
+    response: The main SG reading now uses the claims file's 3 tapers (it used the code's 5, which is kept as a
+      variant and asked of a reader), and the window timed from the 5 SD detection is run as a further reading (B3).
+      All 560 subsets of 13 of the 16 screen E4 mice with CA3 labels are now run (B1), and a table of CA3 mice per
+      age against Table S1 is shown in the data check. No subset is reproduced. Outcome unchanged.
+  - claim: fig2i-memory-precision-score
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 61: R=0.64–0.66, p<0.01; outside 0.844±0.084. R²=0.41–0.44, against 0.71 and 0.77 (n=16).'
+    response: The main SG reading now uses the claims file's 3 tapers (it used the code's 5, which is kept as a
+      variant and asked of a reader), and the window timed from the 5 SD detection is run as a further reading (B3).
+      All 560 subsets of 13 of the 16 screen E4 mice with CA3 labels are now run (B1), and a table of CA3 mice per
+      age against Table S1 is shown in the data check. The second z-score population is now every mouse of the cohort's
+      water maze table (B12). Outcome stays partially reproduced, now marked as resting on the per-session reading
+      (the pooled and 5 SD-timed readings give p > 0.05).
+  - claim: rep-mwm-swr-slope-days-1-2
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 43: R=-0.021, p=0.95, n=11 (matches the paper''s n).'
+    response: No point of the report bears on this claim's method; re-run with the same numbers. Outcome unchanged.
+  - claim: rep-mwm-swr-latency-day-3
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 45: R=-0.113, p=0.74.'
+    response: No point of the report bears on this claim's method; re-run with the same numbers. Outcome unchanged.
+  - claim: rep-mwm-swr-overnight
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 47: R=-0.087, p=0.80.'
+    response: No point of the report bears on this claim's method; re-run with the same numbers. Outcome unchanged.
+  - claim: rep-mwm-swr-slope-days-1-3
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 49: R=-0.250, p=0.46.'
+    response: No point of the report bears on this claim's method; re-run with the same numbers. Outcome unchanged.
+  - claim: fig2n-rep-learning-score
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 65: R²=0.017, p=0.70.'
+    response: The second z-score population is now every mouse of the cohort's tables (B12). Outcome unchanged.
+  - claim: rep-mwm-ca3-probe1-quadrant
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 51: R=0.03, p=0.94. n=8 against the paper''s 10 (B1). B1: CA3 mouse selection doesn''t match Table
+      S1 or the claims file. Screen cohort: CA3 values for 13 E3 / 16 E4 mice; the paper has 11/13. Replication
+      13-17 months: E3 4 against 9, E4 11 against 14; at 9-11 months: E3 7 against 11, E4 14 against 16. The notebook
+      never shows these numbers next to each other. A sensitivity run over all 560 subsets of 13 out of 16 E4 mice
+      was cheap and wasn''t done. Every CA3 claim rests on this.'
+    response: The main SG reading now uses the claims file's 3 tapers (it used the code's 5, which is kept as a
+      variant and asked of a reader), and the window timed from the 5 SD detection is run as a further reading (B3).
+      The CA3 mice per age are now set against Table S1 in the data check (B1); the labels give fewer replication
+      mice than the paper, and the sites labelled CA3 at one age carry other labels at other ages, so no defensible
+      site selection adds the missing mice. Outcome unchanged.
+  - claim: rep-mwm-ca3-probe1-crossings
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 53: R=0.20, p=0.64 (n=8).'
+    response: The main SG reading now uses the claims file's 3 tapers (it used the code's 5, which is kept as a
+      variant and asked of a reader), and the window timed from the 5 SD detection is run as a further reading (B3).
+      The CA3 mice per age are now set against Table S1 in the data check (B1); the labels give fewer replication
+      mice than the paper, and the sites labelled CA3 at one age carry other labels at other ages, so no defensible
+      site selection adds the missing mice. Outcome unchanged.
+  - claim: rep-mwm-ca3-probe1-auc
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 55: R=+0.415, wrong sign (n=8).'
+    response: The main SG reading now uses the claims file's 3 tapers (it used the code's 5, which is kept as a
+      variant and asked of a reader), and the window timed from the 5 SD detection is run as a further reading (B3).
+      The CA3 mice per age are now set against Table S1 in the data check (B1); the labels give fewer replication
+      mice than the paper, and the sites labelled CA3 at one age carry other labels at other ages, so no defensible
+      site selection adds the missing mice. Outcome unchanged.
+  - claim: rep-mwm-ca3-probe2
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 57: R=0.36 (p=0.38) and -0.285 (p=0.49), n=8.'
+    response: The main SG reading now uses the claims file's 3 tapers (it used the code's 5, which is kept as a
+      variant and asked of a reader), and the window timed from the 5 SD detection is run as a further reading (B3).
+      The CA3 mice per age are now set against Table S1 in the data check (B1); the labels give fewer replication
+      mice than the paper, and the sites labelled CA3 at one age carry other labels at other ages, so no defensible
+      site selection adds the missing mice. Outcome unchanged.
+  - claim: fig2r-rep-memory-score
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 67: R²=0.02–0.03, p≥0.67 (n=8).'
+    response: The main SG reading now uses the claims file's 3 tapers (it used the code's 5, which is kept as a
+      variant and asked of a reader), and the window timed from the 5 SD detection is run as a further reading (B3).
+      The CA3 mice per age are now set against Table S1 in the data check (B1); the labels give fewer replication
+      mice than the paper, and the sites labelled CA3 at one age carry other labels at other ages, so no defensible
+      site selection adds the missing mice. Outcome unchanged.
+  - claim: rep-all-replicated
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 69: 0 of 9 relationships hold.'
+    response: The Holm-Sidak adjusted p of the method F families are now printed (B9); all are 0.118 or higher.
+      The main SG reading now uses the claims file's 3 tapers (it used the code's 5, which is kept as a variant
+      and asked of a reader), and the window timed from the 5 SD detection is run as a further reading (B3). Outcome
+      unchanged.
+  - claim: cohort-swr-differences
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 71: abundance 0.113 against 0.197 Hz, p=9.7e-05. Baseline is within tolerance only under reading
+      (b): 16.18 against 11.43, t(51). Reading (c), the one whose df fits t(25), gives 9.77, out of tolerance. Units
+      were not established (B6). B6: int16 counts are compared with µV values without the units being established,
+      which the claims file asked the author to do. Only reading (b), with t(51), lands within tolerance; reading
+      (c), which fits t(25), doesn''t.'
+    response: 'The eeg struct fields are now printed: int16 data with no scale field, and the descriptor gives no
+      unit (B6). The outcome stays reproduced under reading (b), now marked as resting on the assumption that one
+      int16 unit is 1 uV, with a deviation saying so.'
+  - claim: robust-single-point
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 142: fig2d has 5 failing removals and figs1b has 1. If only fully "reproduced" claims count, it
+      would be reproduced (B4). B4: robust-single-point (cell 142) counts the partially reproduced claims as ''reproduced
+      here''. Counting only fully reproduced claims leaves the two figs3fg correlations, with 0 failing removals,
+      which would make it reproduced. Only one reading was run.'
+    response: 'Both readings are now run (B4): counting only the claims with outcome reproduced, as the criterion''s
+      wording says, gives reproduced (the two figs3fg correlations, 0 failing removals); counting partially reproduced
+      claims too gives not reproduced. Outcome changed to reproduced, resting on the first reading. Leave-one-out
+      now counts only mice with both values (B11).'
+  - claim: robust-detection-parameters
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 73: 8 of 26 hold. Even if the 10 uncomputed correlations all held, 18 of 36 is below the 32 needed.'
+    response: The main SG reading now uses the claims file's 3 tapers (it used the code's 5, which is kept as a
+      variant and asked of a reader), and the window timed from the 5 SD detection is run as a further reading (B3).
+      The text now says 10 of the 36 correlations were not computed (B10). Outcome unchanged.
+  - claim: age-no-correlation
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 75: 0 significant under both readings.'
+    response: The per-mouse task.age is now set against the paper's age groups in the data check (B14), and a variant
+      without the mice outside their group is run (0 of 11 significant in each cohort). Outcome unchanged.
+  - claim: figs2-nonspatial-no-difference
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 77: 0 of 10 tests have p<0.05.'
+    response: 'The mice lost in linking are now listed with the reason (B8): three E4 ear tags of the APA list are
+      in no cell of the hot plate file; one E3 visible-platform mouse is not in the manifest and one E4 mouse has
+      no visible trial values. Outcome unchanged.'
+  - claim: nonspatial-not-correlated
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 79: 2 of 60 significant, which is under the 3 expected by chance. The criterion is strict, so
+      this fails. One of the two has n=5 (hot plate against CA3).'
+    response: The main SG reading now uses the claims file's 3 tapers (it used the code's 5, which is kept as a
+      variant and asked of a reader), and the window timed from the 5 SD detection is run as a further reading (B3).
+      Every APA claim that uses distance per bout now also runs the all-bouts column, and the port is checked against
+      the paper's own script on the tracking files (B5). The all-bouts column gives 3 of 60. Outcome unchanged.
+  - claim: ca1-dg-not-predictive
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 81: DG against latency day 1 p=0.045 (1 of 44). Rests on unconfirmed DG sites (B2). B2: DG uses
+      every gc/hil site. The Methods'' restriction to sites with confirmed dentate spikes isn''t applied, and the
+      dgval variant is not that restriction.'
+    response: The main SG reading now uses the claims file's 3 tapers (it used the code's 5, which is kept as a
+      variant and asked of a reader), and the window timed from the 5 SD detection is run as a further reading (B3).
+      DG is now run on every gc and hil site, on sites labelled 'val', on hilus sites and on granule cell sites
+      (B2); the visual dentate-spike check cannot be repeated. With 3 tapers none of the 44 correlations is significant
+      with all gc and hil sites (the DG correlation with p = 0.045 came from the 5-taper reading), while the hilus-only
+      reading gives 2. Outcome changed to reproduced, resting on the DG site reading.
+  - claim: e3-relationships
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 83: screen E3 day 2 p=0.053; replication E3 R=+0.41 at n=6 (paper 9); the genotype ranges overlap.'
+    response: 'The replication E3 mice lost in linking are now listed (B8): Cupcake, Honeycomb and Pavlova are recorded
+      at 13-17 months but are not in the APA manifest that links the 14-18 month water maze. Outcome unchanged.'
+  - claim: fig3b-apa-entrances-day1
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 85: t(23)=3.43, Sidak p=0.009, matching the paper.'
+    response: No point of the report bears on this claim's method; re-run with the same numbers. Outcome unchanged.
+  - claim: figs3-apa-day1-and-probe
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 87: 3 of 4 hold. Distance per bout runs E3 > E4, against the text, but the sign of the port is
+      unchecked (B5). B5: the main distance-per-bout column is the walk-bout one, where claims (D) names the all-bouts
+      column. The U=30 match with Figure S3C doesn''t depend on the metric''s sign, so it doesn''t confirm the port''s
+      sign; the paper says E4 ''moved further'' and the port gives E4 lower. If the port''s sign is reversed relative
+      to the paper''s metric, figs3-apa-day1-and-probe becomes reproduced (4 of 4).'
+    response: The paper's pull_apa_metrics.py is now run unmodified on the tracking files of days 1 and 2 and matches
+      the port exactly, including the direction (E3 median 3.80, E4 1.37 cm), so the sign is the script's own (B5).
+      The outcome stays partially reproduced, with the paper inconsistency recorded.
+  - claim: apa-40-comparisons
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 89: 2 of 40 significant, 1 of them on day 2.'
+    response: The main SG reading now uses the claims file's 3 tapers (it used the code's 5, which is kept as a
+      variant and asked of a reader), and the window timed from the 5 SD detection is run as a further reading (B3).
+      Every APA claim that uses distance per bout now also runs the all-bouts column, and the port is checked against
+      the paper's own script on the tracking files (B5). The all-bouts column gives 3 of 40. Outcome unchanged.
+  - claim: apa-day2-variance
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 91: day 2 variance is higher under every reading, but no reading is within tolerance.'
+    response: No point of the report bears on this claim's method; re-run with the same numbers. Outcome unchanged.
+  - claim: figs3fg-day2-predicts-later
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 93: R=0.904 and 0.773. Group differences on days 3 and 4 but not day 1, under both readings.'
+    response: No point of the report bears on this claim's method; re-run with the same numbers. Outcome unchanged.
+  - claim: fig3c-swr-latency-first-entrance
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 95: R=0.32, p=0.37, n=10.'
+    response: No point of the report bears on this claim's method; re-run with the same numbers. Outcome unchanged.
+  - claim: fig3de-swr-path-and-quadrant
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 97: R=0.28 (p=0.44) and 0.28 (p=0.43).'
+    response: No point of the report bears on this claim's method; re-run with the same numbers. Outcome unchanged.
+  - claim: fig3f-apa-learning-score
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 104: R² ≤ 0.13, p ≥ 0.31 under both metric readings.'
+    response: The second z-score population is now every mouse of the cohort's tables (B12). Outcome unchanged.
+  - claim: fig3g-ca3-entrances
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 99: day 2 R=-0.59, p=0.16, n=7 (paper 9).'
+    response: The main SG reading now uses the claims file's 3 tapers (it used the code's 5, which is kept as a
+      variant and asked of a reader), and the window timed from the 5 SD detection is run as a further reading (B3).
+      The CA3 mice per age are now set against Table S1 in the data check (B1); the labels give fewer replication
+      mice than the paper, and the sites labelled CA3 at one age carry other labels at other ages, so no defensible
+      site selection adds the missing mice. Outcome unchanged.
+  - claim: fig3h-ca3-distance-per-bout
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cells 101–102: p ≥ 0.08 under both bout columns (n=7).'
+    response: The main SG reading now uses the claims file's 3 tapers (it used the code's 5, which is kept as a
+      variant and asked of a reader), and the window timed from the 5 SD detection is run as a further reading (B3).
+      The CA3 mice per age are now set against Table S1 in the data check (B1); the labels give fewer replication
+      mice than the paper, and the sites labelled CA3 at one age carry other labels at other ages, so no defensible
+      site selection adds the missing mice. Outcome unchanged.
+  - claim: fig3i-apa-memory-score
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 106: R²=0.41, p=0.12 (n=7).'
+    response: The main SG reading now uses the claims file's 3 tapers (it used the code's 5, which is kept as a
+      variant and asked of a reader), and the window timed from the 5 SD detection is run as a further reading (B3).
+      The CA3 mice per age are now set against Table S1 in the data check (B1); the labels give fewer replication
+      mice than the paper, and the sites labelled CA3 at one age carry other labels at other ages, so no defensible
+      site selection adds the missing mice. Every APA claim that uses distance per bout now also runs the all-bouts
+      column, and the port is checked against the paper's own script on the tracking files (B5). Outcome unchanged.
+  - claim: figs3ij-mwm-predicts-apa
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 108: learning R=0.638, p=0.047, within tolerance (2-metric score, E4 z-scores). Memory n=7, p=0.13.'
+    response: ' Every APA claim that uses distance per bout now also runs the all-bouts column, and the port is
+      checked against the paper''s own script on the tracking files (B5). The second z-score population is now every
+      mouse of the cohort''s tables (B12). Outcome unchanged.'
+  - claim: figs4ab-young-deficits
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 110: the CA3 genotype effect has p=0.087. That test has only 4 E3 mice at 13-17 months against
+      the paper''s 9 (B1). Abundance holds. B1: CA3 mouse selection doesn''t match Table S1 or the claims file.
+      Screen cohort: CA3 values for 13 E3 / 16 E4 mice; the paper has 11/13. Replication 13-17 months: E3 4 against
+      9, E4 11 against 14; at 9-11 months: E3 7 against 11, E4 14 against 16. The notebook never shows these numbers
+      next to each other. A sensitivity run over all 560 subsets of 13 out of 16 E4 mice was cheap and wasn''t done.
+      Every CA3 claim rests on this.'
+    response: The main SG reading now uses the claims file's 3 tapers (it used the code's 5, which is kept as a
+      variant and asked of a reader), and the window timed from the 5 SD detection is run as a further reading (B3).
+      The CA3 mice per age are now set against Table S1 in the data check (B1); the labels give fewer replication
+      mice than the paper, and the sites labelled CA3 at one age carry other labels at other ages, so no defensible
+      site selection adds the missing mice. Timed from the 5 SD detection the claim would be partially reproduced,
+      so the outcome is now marked as resting on the 3 SD-crossing reading. Outcome unchanged.
+  - claim: figs4ab-aging-increase
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 112: 2 of 3 hold under reading (b). CA3 E3 at 13-17 months is n=4.'
+    response: The main SG reading now uses the claims file's 3 tapers (it used the code's 5, which is kept as a
+      variant and asked of a reader), and the window timed from the 5 SD detection is run as a further reading (B3).
+      The CA3 mice per age are now set against Table S1 in the data check (B1); the labels give fewer replication
+      mice than the paper, and the sites labelled CA3 at one age carry other labels at other ages, so no defensible
+      site selection adds the missing mice. With 3 tapers neither CA3 SG increase reaches p < 0.05 (E4 p = 0.083),
+      so only 1 of 3 increases holds. Outcome changed from partially reproduced to not reproduced.
+  - claim: figs4cd-baseline-sd-swr-band
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 114: all three decreases have adjusted p<0.05; E3 SD p=0.97.'
+    response: No point of the report bears on this claim's method; re-run with the same numbers. Outcome unchanged.
+  - claim: figs4ef-ca3-sg-baseline-stable
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 116: E4 baseline (Sidak p=0.002) and E4 SD (p=0.038) both fall.'
+    response: The main SG reading now uses the claims file's 3 tapers (it used the code's 5, which is kept as a
+      variant and asked of a reader), and the window timed from the 5 SD detection is run as a further reading (B3).
+      The CA3 mice per age are now set against Table S1 in the data check (B1); the labels give fewer replication
+      mice than the paper, and the sites labelled CA3 at one age carry other labels at other ages, so no defensible
+      site selection adds the missing mice. With 3 tapers 1 of 4 changes has adjusted p < 0.05 (2 with 5 tapers).
+      Outcome unchanged.
+  - claim: figs4g-young-no-deficit
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 118: F=0.08, p=0.78.'
+    response: No point of the report bears on this claim's method; re-run with the same numbers. Outcome unchanged.
+  - claim: table-s4-young-no-prediction
+    agrees: true
+    outcome: blocked
+    reason: Cell 1. I agree after checking the archive (section C).
+    response: 'The 6-9 month file''s identifier columns are now printed next to the manifest''s (section C): its
+      only identifier is its own MWM ID, which matches the Blind # of the manifest''s March 2016 control runs, not
+      the recorded mice; it has no ear tags or names. The claim stays blocked.'
+  - claim: fig4bc-swr-not-stable
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 120: 0 of 4 significant.'
+    response: No point of the report bears on this claim's method; re-run with the same numbers. Outcome unchanged.
+  - claim: fig4de-ca3-sg-stable
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 122: E4 R=-0.08 and 0.37. E3 n=7 and 4 against the paper''s 11 and 9.'
+    response: The main SG reading now uses the claims file's 3 tapers (it used the code's 5, which is kept as a
+      variant and asked of a reader), and the window timed from the 5 SD detection is run as a further reading (B3).
+      The CA3 mice per age are now set against Table S1 in the data check (B1); the labels give fewer replication
+      mice than the paper, and the sites labelled CA3 at one age carry other labels at other ages, so no defensible
+      site selection adds the missing mice. The notes now say the Figure 4 tests run on 8 of the paper's 10 or 11
+      E4 mice because three 5-8 month E4 mice are not in the data set (B7). Outcome unchanged.
+  - claim: ca3-sg-5-8-vs-13-17
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 124: E3 p=0.11 meets the criterion, but on 4 of 9 mice with R=+0.89 against the printed 0.2.'
+    response: The main SG reading now uses the claims file's 3 tapers (it used the code's 5, which is kept as a
+      variant and asked of a reader), and the window timed from the 5 SD detection is run as a further reading (B3).
+      The CA3 mice per age are now set against Table S1 in the data check (B1); the labels give fewer replication
+      mice than the paper, and the sites labelled CA3 at one age carry other labels at other ages, so no defensible
+      site selection adds the missing mice. The conclusion now says that 4 of the paper's 9 E3 mice give little
+      power. Outcome unchanged.
+  - claim: fig4g-young-ca3-slope-days-1-2
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 126: R=-0.03, n=8 (paper 11; B7). B7: the archive holds 14 E4 mice at 5-8 months, not 17; Cohort_2/animaldef.m
+      lists exactly 14. So the Figure 4 and Table S4 claims run on 8 of 11 (MWM) and 8 of 10 (APA) mice. The notebook
+      doesn''t call these tests partial or flag the missing data.'
+    response: The main SG reading now uses the claims file's 3 tapers (it used the code's 5, which is kept as a
+      variant and asked of a reader), and the window timed from the 5 SD detection is run as a further reading (B3).
+      The CA3 mice per age are now set against Table S1 in the data check (B1); the labels give fewer replication
+      mice than the paper, and the sites labelled CA3 at one age carry other labels at other ages, so no defensible
+      site selection adds the missing mice. The notes now say the Figure 4 tests run on 8 of the paper's 10 or 11
+      E4 mice because three 5-8 month E4 mice are not in the data set (B7). Outcome unchanged.
+  - claim: fig4h-young-ca3-latency-day-3
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 128: R=+0.07 (n=8).'
+    response: The main SG reading now uses the claims file's 3 tapers (it used the code's 5, which is kept as a
+      variant and asked of a reader), and the window timed from the 5 SD detection is run as a further reading (B3).
+      The CA3 mice per age are now set against Table S1 in the data check (B1); the labels give fewer replication
+      mice than the paper, and the sites labelled CA3 at one age carry other labels at other ages, so no defensible
+      site selection adds the missing mice. The notes now say the Figure 4 tests run on 8 of the paper's 10 or 11
+      E4 mice because three 5-8 month E4 mice are not in the data set (B7). Outcome unchanged.
+  - claim: figs4h-young-ca3-slope-days-1-3
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 130: R=+0.18 (n=8).'
+    response: The main SG reading now uses the claims file's 3 tapers (it used the code's 5, which is kept as a
+      variant and asked of a reader), and the window timed from the 5 SD detection is run as a further reading (B3).
+      The CA3 mice per age are now set against Table S1 in the data check (B1); the labels give fewer replication
+      mice than the paper, and the sites labelled CA3 at one age carry other labels at other ages, so no defensible
+      site selection adds the missing mice. The notes now say the Figure 4 tests run on 8 of the paper's 10 or 11
+      E4 mice because three 5-8 month E4 mice are not in the data set (B7). Outcome unchanged.
+  - claim: fig4i-young-mwm-learning-score
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 134: R²=0.003.'
+    response: The main SG reading now uses the claims file's 3 tapers (it used the code's 5, which is kept as a
+      variant and asked of a reader), and the window timed from the 5 SD detection is run as a further reading (B3).
+      The CA3 mice per age are now set against Table S1 in the data check (B1); the labels give fewer replication
+      mice than the paper, and the sites labelled CA3 at one age carry other labels at other ages, so no defensible
+      site selection adds the missing mice. The notes now say the Figure 4 tests run on 8 of the paper's 10 or 11
+      E4 mice because three 5-8 month E4 mice are not in the data set (B7). Outcome unchanged.
+  - claim: fig4jk-young-ca3-apa
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 132: R=-0.07 and -0.155, wrong sign (n=8).'
+    response: The main SG reading now uses the claims file's 3 tapers (it used the code's 5, which is kept as a
+      variant and asked of a reader), and the window timed from the 5 SD detection is run as a further reading (B3).
+      The CA3 mice per age are now set against Table S1 in the data check (B1); the labels give fewer replication
+      mice than the paper, and the sites labelled CA3 at one age carry other labels at other ages, so no defensible
+      site selection adds the missing mice. The notes now say the Figure 4 tests run on 8 of the paper's 10 or 11
+      E4 mice because three 5-8 month E4 mice are not in the data set (B7). Outcome unchanged.
+  - claim: fig4l-young-apa-learning-score
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 136: R² ≤ 0.02.'
+    response: The main SG reading now uses the claims file's 3 tapers (it used the code's 5, which is kept as a
+      variant and asked of a reader), and the window timed from the 5 SD detection is run as a further reading (B3).
+      The CA3 mice per age are now set against Table S1 in the data check (B1); the labels give fewer replication
+      mice than the paper, and the sites labelled CA3 at one age carry other labels at other ages, so no defensible
+      site selection adds the missing mice. The notes now say the Figure 4 tests run on 8 of the paper's 10 or 11
+      E4 mice because three 5-8 month E4 mice are not in the data set (B7). Outcome unchanged.
+  - claim: table-s4-30-comparisons
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 138: 4 of 30, which is within the count tolerance, but binomial p=0.061 ≥ 0.05 (n=8).'
+    response: The main SG reading now uses the claims file's 3 tapers (it used the code's 5, which is kept as a
+      variant and asked of a reader), and the window timed from the 5 SD detection is run as a further reading (B3).
+      Every APA claim that uses distance per bout now also runs the all-bouts column, and the port is checked against
+      the paper's own script on the tracking files (B5). The notes now say the Figure 4 tests run on 8 of the paper's
+      10 or 11 E4 mice because three 5-8 month E4 mice are not in the data set (B7). With 3 tapers the count is
+      3 of 30, outside the tolerance. Outcome unchanged.
+  - claim: figs4i-young-ca3-predicts-later-swr
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 140: E4 R=0.447, p=0.19, n=10 (paper 15).'
+    response: The main SG reading now uses the claims file's 3 tapers (it used the code's 5, which is kept as a
+      variant and asked of a reader), and the window timed from the 5 SD detection is run as a further reading (B3).
+      The CA3 mice per age are now set against Table S1 in the data check (B1); the labels give fewer replication
+      mice than the paper, and the sites labelled CA3 at one age carry other labels at other ages, so no defensible
+      site selection adds the missing mice. The notes now say the Figure 4 tests run on 8 of the paper's 10 or 11
+      E4 mice because three 5-8 month E4 mice are not in the data set (B7). Outcome unchanged.

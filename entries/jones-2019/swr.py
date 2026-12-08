@@ -42,11 +42,18 @@ ca056a835631a8fea44a30cbf9845b53457dcbd1, file named.
   its start and end are both in such time (getvalidrips.m).
 - Detection site: the chinfo site with area 'ca1' whose layer contains 'pyr 1' (code,
   runcalcriprates.m; Claims (A)).
-- SG power (code, RTspecgram3.m and runRTS.m; Claims (B)): multitaper spectra with
-  time-bandwidth 3 and 5 tapers (Chronux tapers [3 5]) of 100 ms windows, FFT length 128
-  (Chronux default pad 0), so a 7.8125 Hz grid. SWR window: the 100 ms starting at the
-  SWR's threshold crossing (the code's window 5 of 8 non-overlapping windows from -0.4 s,
-  centred at +50 ms). Z-scored per frequency against the mean and SD over the immobile
+- SG power (Claims (B); code, RTspecgram3.m and runRTS.m): multitaper spectra of 100 ms
+  windows, FFT length 128 (Chronux default pad 0), so a 7.8125 Hz grid. Claims (B) fixes
+  "3 tapers (time-bandwidth 3)" (``TAPERS3``, the main reading, columns without a
+  suffix). The code sets params.tapers = [3 5], which in Chronux's [TW K] convention is
+  time-bandwidth 3 with 5 tapers (``TAPERS``, columns and triggers with ``k5``); that is
+  kept as the paper's variant and the claims file's reading is asked of a reader
+  (questions/jones-2019.yaml). SWR window: the
+  100 ms starting at the SWR's threshold crossing (the code's window 5 of 8
+  non-overlapping windows from -0.4 s, centred at +50 ms). Two timings are kept: from the
+  3 SD crossing of the code's events (trigger ``5sd``: events with maxthresh >= 5; ``3sd``:
+  all events) and from the 5 SD crossing of the direct 5 SD detection (trigger ``d5``,
+  the Methods' "0-100 ms after ripple detection" with detection at 5 SD). Z-scored per frequency against the mean and SD over the immobile
   LFP's non-overlapping 100 ms windows (here, the windows lying wholly in immobile time;
   the code concatenates the immobile samples first, a standard choice that cannot change
   a result materially). Bins 31.25, 39.06, 46.88 Hz (Methods' 30-50 Hz) and the code's
@@ -54,7 +61,12 @@ ca056a835631a8fea44a30cbf9845b53457dcbd1, file named.
 - Regions (code, plotRTSstats.m location string; Claims (B)): CA3 = area 'ca3' with
   layer containing 'pyr' or 'sr'; CA1-sr = area 'ca1' with layer containing 'sr'; DG =
   area 'dg' with layer containing 'gc' or 'hil'. The Methods restrict DG to sites "with
-  confirmed dentate spikes"; that check is not run here (see the notebook).
+  visually confirmed dentate spikes"; the code (Dentate Spikes/ag_extractdspikes.m,
+  plotdspikes.m) only extracts candidate dentate spikes and plots them for inspection,
+  and the result of the inspection is not deposited, so that check cannot be repeated.
+  Variants kept: DG hilus sites only (``dghil``), granule cell sites only (``dggc``), and
+  DG sites whose layer label starts with 'val' (``dgval``; the data set does not say what
+  'val' means, and 95% of the DG gc and hil labels carry it).
 - MUA (Cohort 1; code, RTMUA.m): spike counts of the detection site's deposited spike
   times in 0-100 ms after the SWR's threshold crossing, in the 400 ms before it, and in
   -400 to -300 ms.
@@ -100,7 +112,8 @@ IMMOBILE_CM_S = 1.0        # get2dstate immobilecutoff
 IMMOBILE_MIN_S = 30.0      # immobilitytime > 30
 SG_BINS = np.array([4, 5, 6, 7])   # FFT bins of a 128-point FFT at 1 kHz: 31.25-54.69 Hz
 WIN = 100                  # samples, 100 ms spectral window
-TAPERS = dpss(WIN, 3, 5)   # Chronux tapers [3 5]
+TAPERS = dpss(WIN, 3, 5)   # the code's Chronux tapers [3 5] (TW 3, K 5), a variant
+TAPERS3 = dpss(WIN, 3, 3)  # Claims (B): "3 tapers (time-bandwidth 3)", the main reading
 
 
 def conv(o):
@@ -241,14 +254,14 @@ def smooth(env: np.ndarray) -> np.ndarray:
     return oaconvolve(env, _G, mode="same")
 
 
-def mt_power(x: np.ndarray, starts: np.ndarray) -> np.ndarray:
+def mt_power(x: np.ndarray, starts: np.ndarray, tapers: np.ndarray = TAPERS) -> np.ndarray:
     """Multitaper power (Chronux mtspectrumc: mean over tapers of |FFT|^2, 128-point
     FFT) of the 100 ms windows beginning at ``starts``, at the SG bins. (n, 4)."""
     if len(starts) == 0:
         return np.zeros((0, len(SG_BINS)))
     idx = starts[:, None] + np.arange(WIN)[None, :]
     seg = x[idx]                                     # (n, 100)
-    J = np.fft.rfft(seg[:, None, :] * TAPERS[None, :, :], n=128, axis=-1)[..., SG_BINS]
+    J = np.fft.rfft(seg[:, None, :] * tapers[None, :, :], n=128, axis=-1)[..., SG_BINS]
     return (np.abs(J) ** 2).mean(axis=1)
 
 
@@ -275,7 +288,8 @@ def immobile_mask(pos: dict, t0: float, n: int) -> np.ndarray:
 
 def _site_groups(chinfo_sess: list) -> dict:
     """Site numbers (1-based) by role, from one session's chinfo (see docstring)."""
-    g = {"detect": [], "ca3": [], "ca1sr": [], "dg": [], "dead": [], "labels": []}
+    g = {"detect": [], "ca3": [], "ca1sr": [], "dg": [], "dghil": [], "dggc": [], "dead": [],
+         "labels": []}
     for c in chinfo_sess:
         if not isinstance(c, dict):
             continue
@@ -294,7 +308,9 @@ def _site_groups(chinfo_sess: list) -> dict:
             g["ca1sr"].append(site)
         if area == "dg" and ("gc" in layer or "hil" in layer):
             g["dg"].append(site)
+            g["dghil" if "hil" in layer else "dggc"].append(site)
     return g
+
 
 
 def process_session(chans: dict, groups: dict, kernels: dict, variant_filter: bool) -> dict:
@@ -302,10 +318,12 @@ def process_session(chans: dict, groups: dict, kernels: dict, variant_filter: bo
     det = groups["detect"][0]
     e0 = chans[det]
     t0 = float(e0["starttime"])
+    eeg_fields = {k: (str(v) if k == "descript" else type(v).__name__) for k, v in e0.items()}
+    eeg_fields["data_dtype"] = str(np.asarray(e0["data"]).dtype)
     n = min(len(c["data"]) for c in chans.values())
     k150 = kernels["150-250"][0]
     chan_ev = {}
-    out = {"t0": t0, "n": n, "sites": {}}
+    out = {"t0": t0, "n": n, "sites": {}, "eeg_fields": eeg_fields}
     raw_det = None
     for site, c in sorted(chans.items()):
         if site in groups["dead"]:
@@ -326,8 +344,7 @@ def process_session(chans: dict, groups: dict, kernels: dict, variant_filter: bo
                 b3, s3 = float(renv3.mean()), float(renv3.std(ddof=1))
                 out["det_events_125"] = extract_events(renv3, b3, s3)
                 out["det_base_125"], out["det_sd_125"] = b3, s3
-        is_probe = site in groups["ca3"] or site in groups["ca1sr"] or site in groups["dg"]
-        if is_probe:
+        if site in groups["ca3"] or site in groups["ca1sr"] or site in groups["dg"]:
             out["sites"][site] = {"x": x.astype(np.float32)}
     # noise rule: count channels with an event whose midpoint lies inside the detection
     # event and whose sustained level exceeds the detection site's baseline + 5 SD
@@ -352,12 +369,16 @@ def process_session(chans: dict, groups: dict, kernels: dict, variant_filter: bo
     for site, d in out["sites"].items():
         x = d.pop("x").astype(np.float64)
         d["win_power"] = mt_power(x, allstarts).astype(np.float32)
+        d["win_power3"] = mt_power(x, allstarts, TAPERS3).astype(np.float32)
         for key in ("det_events", "det_events_5sd"):
             st = out[key]["thresh"]
             ok = st + WIN <= n
             p = np.full((len(st), len(SG_BINS)), np.nan)
             p[ok] = mt_power(x, st[ok])
             d["swr_power_" + key] = p.astype(np.float32)
+            p3 = np.full((len(st), len(SG_BINS)), np.nan)
+            p3[ok] = mt_power(x, st[ok], TAPERS3)
+            d["swr_power3_" + key] = p3.astype(np.float32)
     out["det_site"] = det
     return out
 
@@ -388,10 +409,13 @@ def reduce_with_position(ses: dict, pos: dict | None) -> None:
     win_imm = mask[:nwin * WIN].reshape(nwin, WIN).all(axis=1)
     ses["n_immobile_windows"] = int(win_imm.sum())
     for site, d in ses["sites"].items():
-        wp = d.pop("win_power").astype(np.float64)
-        sel = wp[win_imm]
-        d["imm_mean"] = sel.mean(axis=0) if len(sel) > 1 else np.full(len(SG_BINS), np.nan)
-        d["imm_sd"] = sel.std(axis=0, ddof=1) if len(sel) > 1 else np.full(len(SG_BINS), np.nan)
+        for suf in ("", "3"):
+            if "win_power" + suf not in d:
+                continue
+            wp = d.pop("win_power" + suf).astype(np.float64)
+            sel = wp[win_imm]
+            d["imm_mean" + suf] = sel.mean(axis=0) if len(sel) > 1 else np.full(len(SG_BINS), np.nan)
+            d["imm_sd" + suf] = sel.std(axis=0, ddof=1) if len(sel) > 1 else np.full(len(SG_BINS), np.nan)
 
 
 MUA_SCALES = {"s": 1.0, "ms": 1e-3, "samples at 30 kHz": 1 / 30000}
@@ -643,29 +667,32 @@ def session_rows(res: list) -> list:
                                       & (mt >= 5)).sum())
                 row["n_swr_5sd"] = int((v & (mt >= 5)).sum())
                 row["n_swr_3sd"] = int(v.sum())
-                v5 = valid_events(ses, "det_events_5sd")
-                row["n_swr_direct5"] = int(v5.sum())
+                row["n_swr_direct5"] = int(valid_events(ses, "det_events_5sd").sum())
                 if "det_events_125" in ses:
                     v1 = valid_events(ses, "det_events_125")
                     m1 = ses["det_events_125"]["maxthresh"]
                     row["n_swr_125_5sd"] = int((v1 & (m1 >= 5)).sum())
                     row["n_swr_125_3sd"] = int(v1.sum())
                 # SG power per region, per reading
-                for trig, sel in (("5sd", v & (mt >= 5)), ("3sd", v)):
-                    for region in ("ca3", "ca1sr", "dg", "dgval"):
-                        if region == "dgval":
-                            sites = [s_ for s_ in g["dg"] if any(
-                                lab[0] == s_ and lab[2].startswith("val") for lab in g["labels"])]
-                        else:
-                            sites = g[region]
+                regions = {r_: g[r_] for r_ in ("ca3", "ca1sr", "dg", "dghil", "dggc")}
+                regions["dgval"] = [s_ for s_ in g["dg"] if any(
+                    lab[0] == s_ and lab[2].startswith("val") for lab in g["labels"])]
+                v5 = valid_events(ses, "det_events_5sd")
+                trigs = {}
+                for tname, tp in (("", "3"), ("-k5", "")):    # 3 tapers (Claims (B)), 5 (code)
+                    trigs["5sd" + tname] = ("det_events", v & (mt >= 5), tp)
+                    trigs["3sd" + tname] = ("det_events", v, tp)
+                    trigs["d5" + tname] = ("det_events_5sd", v5, tp)
+                for trig, (evkey, sel, tp) in trigs.items():
+                    for region, sites in regions.items():
                         for band, bi in BANDS.items():
                             vals, sums, ns = [], [], []
                             for site in sites:
                                 d = ses["sites"].get(site)
-                                if d is None:
+                                if d is None or f"swr_power{tp}_{evkey}" not in d:
                                     continue
-                                z = (d["swr_power_det_events"][sel][:, bi].astype(float)
-                                     - d["imm_mean"][bi]) / d["imm_sd"][bi]
+                                z = (d[f"swr_power{tp}_{evkey}"][sel][:, bi].astype(float)
+                                     - d["imm_mean" + tp][bi]) / d["imm_sd" + tp][bi]
                                 zm = np.nanmean(z, axis=1)
                                 zm = zm[np.isfinite(zm)]
                                 vals.append(zm.mean() if len(zm) else np.nan)
@@ -674,15 +701,16 @@ def session_rows(res: list) -> list:
                             row[k] = float(np.nanmean(vals)) if vals else np.nan
                             row[k + "_sitesum"] = sums
                             row[k + "_siten"] = ns
-                            row[f"sites_{region}"] = list(sites)
+                            row[f"sites_{region}"] = [s_ for s_ in sites if s_ in ses["sites"]]
                 # CA3 SG baseline and SD (immobile spectrogram), Methods bins
                 bi = BANDS["30-50"]
-                bm = [float(np.mean(ses["sites"][s_]["imm_mean"][bi])) for s_ in g["ca3"]
-                      if s_ in ses["sites"]]
-                bs = [float(np.mean(ses["sites"][s_]["imm_sd"][bi])) for s_ in g["ca3"]
-                      if s_ in ses["sites"]]
-                row["ca3_sg_base"] = float(np.mean(bm)) if bm else np.nan
-                row["ca3_sg_sd"] = float(np.mean(bs)) if bs else np.nan
+                for tname, tp in (("", "3"), ("_k5", "")):
+                    bm = [float(np.mean(ses["sites"][s_]["imm_mean" + tp][bi])) for s_ in g["ca3"]
+                          if s_ in ses["sites"]]
+                    bs = [float(np.mean(ses["sites"][s_]["imm_sd" + tp][bi])) for s_ in g["ca3"]
+                          if s_ in ses["sites"]]
+                    row["ca3_sg_base" + tname] = float(np.mean(bm)) if bm else np.nan
+                    row["ca3_sg_sd" + tname] = float(np.mean(bs)) if bs else np.nan
                 mu = a["mua"].get(s)
                 if mu and "during" in mu:
                     sel = v & (mt >= 5)

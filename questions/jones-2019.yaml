@@ -1,0 +1,27 @@
+# Questions from attempt jones-2019-01 (author revision after verifier round 1, 2026-12-08) about
+# claims/jones-2019.yaml, asked under docs/protocol.md, "Hand over for verification". The verifier
+# reported this as a place where the claims file may misread the paper's code (report, problem 13);
+# the attempt tests the claims as the file has them and shows the code's reading as a variant.
+dataset: crcns:hc-26
+paper: doi:10.1016/j.celrep.2019.10.056
+questions:
+- claim: fig2f-ca3-probe1-quadrant
+  attempt: jones-2019-01
+  asked: 2026-12-08
+  question: >-
+    Header method (B) says the code settles "3 tapers (time-bandwidth 3)". The code sets
+    params.tapers = [3 5] (SG Power/RTspecgram3.m, line 35), and in Chronux's convention
+    params.tapers = [TW K] gives time-bandwidth product 3 with K = 5 tapers. Should method (B) say
+    5 tapers with time-bandwidth 3? The question bears on every claim that uses SG power (method
+    B), not only fig2f-ca3-probe1-quadrant.
+  passage: >-
+    STAR Methods, "SWR-triggered spectrograms for each electrode site were calculated across all
+    SWRs with the multitaper method, as previously described (Carr et al., 2012), with a 100 ms
+    sliding window."; code, https://github.com/emilyasterjones/Jones_2019 at commit
+    ca056a835631a8fea44a30cbf9845b53457dcbd1, SG Power/RTspecgram3.m, line 35,
+    "params.tapers = [3 5];".
+  why: >-
+    The Methods do not give the taper count, so the code's setting decides it. The attempt tests
+    the claims file's 3 tapers as the main reading and shows 5 tapers as a variant, and in the
+    screen cohort the CA3 correlations differ between the two. For example, CA3 SG power against
+    probe 1 percent time in quadrant gives R = +0.30 with 3 tapers and R = +0.49 with 5 tapers.

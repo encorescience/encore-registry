@@ -66,6 +66,9 @@ EXCEL_MEMBERS = {
     },
 }
 APA_TRACK_DIR = "Behavior/APA Tracking/"
+APA_RAW_TRIALS = ("T01", "T02")  # trials whose raw tracking files are kept
+APA_SCRIPT_URL = ("https://raw.githubusercontent.com/emilyasterjones/Jones_2019/"
+                  "ca056a835631a8fea44a30cbf9845b53457dcbd1/pull_apa_metrics.py")
 MWM_AGES = {1: ("13-19mo",), 2: ("6-9mo", "14-18mo")}
 
 # Parsed results, so that repeated calls stream each tarball only once.
@@ -134,13 +137,16 @@ def _stream(cohort: int) -> dict:
     """Stream ``Cohort_<cohort>/Behavior.tar.gz`` once; keep needed members in memory.
 
     Returns {'excel': {key: {sheet: DataFrame}}, 'apa_tracks': {(code, trial, frame,
-    rerun): DataFrame}} (APA tracks for cohort 2 only).
+    rerun): DataFrame}, 'apa_tracks_raw': {basename: bytes}} (APA tracks for cohort 2
+    only).  'apa_tracks_raw' keeps the unparsed Arena and Room files of the trials in
+    ``APA_RAW_TRIALS`` (training days 1 and 2, about 60 MB), the input of
+    :func:`apa_script_check`.
     """
     key = ("tar", cohort)
     if key in _CACHE:
         return _CACHE[key]
     wanted = {v: k for k, v in EXCEL_MEMBERS[cohort].items()}
-    excel, tracks = {}, {}
+    excel, tracks, raw = {}, {}, {}
     pat = re.compile(r"(Arena|Room)Trac?k?_(\d{1,3})_([A-Za-z0-9]{1,5})_(Rerun_)?.*\.dat$")
     with fsspec.filesystem("http").open(TAR_URL[cohort], block_size=0) as f:
         with tarfile.open(fileobj=f, mode="r|gz") as tf:
@@ -150,17 +156,21 @@ def _stream(cohort: int) -> dict:
                 if m.name in wanted:
                     excel[wanted[m.name]] = _read_excel(tf.extractfile(m).read(), m.name)
                 elif cohort == 2 and m.name.startswith(APA_TRACK_DIR):
-                    mt = pat.match(m.name[len(APA_TRACK_DIR):])
+                    base = m.name[len(APA_TRACK_DIR):]
+                    mt = pat.match(base)
                     if mt:
                         k = (int(mt.group(2)), mt.group(3).upper(), mt.group(1).lower(),
                              bool(mt.group(4)))
-                        tracks[k] = _parse_dat(tf.extractfile(m).read())
+                        data = tf.extractfile(m).read()
+                        tracks[k] = _parse_dat(data)
+                        if k[1] in APA_RAW_TRIALS:
+                            raw[base] = data
                 if cohort == 1 and len(excel) == len(wanted):
                     break  # Cohort 1 needs only the summary sheet; stop streaming.
     missing = set(wanted.values()) - set(excel)
     if missing:
         raise RuntimeError(f"members not found in {TAR_URL[cohort]}: {missing}")
-    _CACHE[key] = {"excel": excel, "apa_tracks": tracks}
+    _CACHE[key] = {"excel": excel, "apa_tracks": tracks, "apa_tracks_raw": raw}
     return _CACHE[key]
 
 
@@ -711,6 +721,8 @@ def apa_distance_per_bout() -> pd.DataFrame:
     (12 E3, 13 E4; the Figure S3C legend prints U = 30, p = 0.008) and the all-bouts
     column U = 45, so _walk is probably the paper's metric; the direction is E3 > E4 for
     both (the Results say E4 "moved further from the shock zone in bouts").
+    :func:`apa_script_check` runs the unmodified script on T01 and T02: its all-bouts
+    and walk columns and bout counts equal this port for all 26 mice on both days.
     Data quirks handled: the room file of mouse 4 HAB is named 'RoomTrac_4_...'; mouse 37
     HAB has an original and a 'Rerun' pair, the rerun is used (``used``) as in the
     spreadsheet's 'Raw Data' sheet, which lists the rerun files.
@@ -741,6 +753,116 @@ def apa_distance_per_bout() -> pd.DataFrame:
     out["used"] = out["rerun"] | ~(out["mouse"].astype(str) + out["session"]).isin(has_rerun)
     _CACHE["apa_dpb"] = out
     return out.copy()
+
+
+class _KeptStringIO(io.StringIO):
+    """StringIO that survives ``close`` (the script closes its output with ``with``)."""
+
+    def close(self):
+        pass
+
+
+def apa_script_check(trials=APA_RAW_TRIALS) -> pd.DataFrame:
+    """Run the paper's own pull_apa_metrics.py on the tracking files and compare its
+    output with :func:`apa_distance_per_bout`.
+
+    Why (verifier's point): the day-1 Mann-Whitney U of the walk column matches the
+    Figure S3C legend (U = 30), but U is the same whichever group is larger, so the
+    match does not fix the sign of the metric.  In the script, the per-bout delta is
+    the distance from the shock-zone border line at the bout end minus the closest
+    approach over the second before and the first second of the bout, so positive
+    values are travel away from the shock zone.  Running the unmodified script gives
+    its values directly.
+
+    How: the script source is downloaded from the pinned commit (``APA_SCRIPT_URL``) and
+    executed with ``exec`` once per mouse and trial, in a namespace whose ``import os``
+    yields a stand-in with ``listdir`` returning only that mouse's Arena and Room
+    basenames of the trial, and whose ``open`` returns the decoded file text (matched on
+    basename, directory prefix ignored, universal newlines as the script's 'rU' mode) or,
+    for the output csv opened with 'wb', a capturing StringIO.  Its ``import numpy``
+    yields numpy with the NumPy 1 ``cross`` of two 2-vectors (the scalar z component),
+    which NumPy 2 removed; nothing else is changed.  From the captured CSV
+    (whose header repeats names) are taken '# of Bouts', '# Walk Bouts' and the 1st
+    (all bouts) and 4th (walk bouts) 'Avg Travel Away from SZ (cm)' columns.  If the
+    script raises (for example ZeroDivisionError, or a Room file it cannot find under
+    the name it builds), the error text is recorded and the row kept.
+
+    Columns: mouse (blinded code), session ('t1', 't2'), script_dpb_all_cm,
+    script_dpb_walk_cm, script_n_bouts, script_n_walk, error, and the port's
+    dist_per_bout_cm, dist_per_bout_walk_cm, n_bouts, n_bouts_walk (``used`` rows),
+    abs_diff_all_cm, abs_diff_walk_cm.
+    """
+    import builtins
+    import csv
+    import types
+    import warnings
+
+    with fsspec.open(APA_SCRIPT_URL, "rt") as f:
+        source = f.read()
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")  # invalid escape sequences of the Python 2 era source
+        code_obj = compile(source, "pull_apa_metrics.py", "exec")
+    # NumPy 2 removed 2-D vectors from numpy.cross; the script was written for NumPy 1,
+    # where cross of two 2-vectors is the scalar z component.  The script gets numpy
+    # with that one function restored.
+    np_compat = types.ModuleType("numpy")
+    np_compat.__dict__.update(np.__dict__)
+    np_compat.cross = lambda a, b: np.float64(a[0] * b[1] - a[1] * b[0])
+    raw = _stream(2)["apa_tracks_raw"]
+    pat = re.compile(r"(Arena|Room)Trac?k?_(\d{1,3})_([A-Za-z0-9]{1,5})_")
+    by_key = {}
+    for base in raw:
+        mt = pat.match(base)
+        by_key.setdefault((int(mt.group(2)), mt.group(3).upper()), []).append(base)
+    sess = {t: APA_SESSIONS[t][0] for t in trials}
+    rows = []
+    for (code, trial), names in sorted(by_key.items()):
+        if trial not in sess:
+            continue
+        out = _KeptStringIO()
+
+        def fake_open(path, mode="r", *a, **k):
+            if "w" in mode:
+                return out
+            base = re.split(r"[\\/]", str(path))[-1]
+            if base not in raw:
+                raise FileNotFoundError(base)
+            return io.StringIO(raw[base].decode("latin-1"), newline=None)
+
+        fake_os = types.SimpleNamespace(listdir=lambda d, n=sorted(names): list(n))
+
+        def fake_import(name, *a, **k):
+            if name in ("os", "numpy"):
+                return fake_os if name == "os" else np_compat
+            return builtins.__import__(name, *a, **k)
+
+        bi = dict(vars(builtins), open=fake_open, __import__=fake_import)
+        row = {"mouse": code, "session": sess[trial], "script_dpb_all_cm": np.nan,
+               "script_dpb_walk_cm": np.nan, "script_n_bouts": np.nan,
+               "script_n_walk": np.nan, "error": None}
+        try:
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore")  # numpy mean of empty lists
+                exec(code_obj, {"__builtins__": bi, "__name__": "__main__"})
+        except Exception as e:
+            row["error"] = f"{type(e).__name__}: {e}"
+        lines = list(csv.reader(io.StringIO(out.getvalue())))
+        if len(lines) >= 2:
+            hdr, vals = lines[0], lines[1]
+            away = [i for i, h in enumerate(hdr) if h == "Avg Travel Away from SZ (cm)"]
+            row["script_dpb_all_cm"] = float(vals[away[0]])
+            row["script_dpb_walk_cm"] = float(vals[away[3]])
+            row["script_n_bouts"] = int(vals[hdr.index("# of Bouts")])
+            row["script_n_walk"] = int(vals[hdr.index("# Walk Bouts")])
+        rows.append(row)
+    res = pd.DataFrame(rows)
+    port = apa_distance_per_bout()
+    port = port[port["used"]][["mouse", "session", "dist_per_bout_cm",
+                               "dist_per_bout_walk_cm", "n_bouts", "n_bouts_walk"]]
+    res = res.merge(port, on=["mouse", "session"], how="left")
+    res["abs_diff_all_cm"] = (res["script_dpb_all_cm"] - res["dist_per_bout_cm"]).abs()
+    res["abs_diff_walk_cm"] = (res["script_dpb_walk_cm"] - res["dist_per_bout_walk_cm"]).abs()
+    return res
 
 
 def open_field() -> pd.DataFrame:
@@ -952,3 +1074,193 @@ def counts() -> pd.DataFrame:
     add("C2 hot plate (all rows)", hp, "latency_s")
     add("C2 hot plate (excluded dropped)", hp[~hp["excluded"]], "latency_s")
     return pd.DataFrame(rows).pivot(index="dataset", columns="genotype", values="n")
+
+
+# ----------------------------------------------------------------------------- linking audits
+def _cell_strings(book: dict) -> list:
+    """(sheet, normalized text) of every non-empty cell of a workbook."""
+    out = []
+    for sh, df in book.items():
+        for v in df.values.ravel():
+            if isinstance(v, float) and math.isnan(v):
+                continue
+            out.append((sh, norm_name(v)))
+    return out
+
+
+def link_losses() -> pd.DataFrame:
+    """Why Cohort 2 mice drop out when behavior is linked to ephys or across tests.
+
+    One row per mouse and case; columns case, genotype, mouse (MWM blind code, if
+    any), mouse_number (ear tag, if any), ephys_name, ephys_ages, linked, reason.
+    ``attrs['counts']`` gives, per case and genotype, the number of mice with data.
+    Everything is derived from the files; Table S1 of the paper (Cohort 2 at 12-20
+    months: MWM 12 E3 / 15 E4, APA and hot plate 12 E3 / 13 E4) is the reference the
+    verifier compared against.
+
+    Cases:
+
+    * 'hot_plate': APA mice (excluded mouse dropped) without a hot plate value.  The
+      reason says whether the ear tag occurs in any cell of 'Hot Plate.xlsx'.  The
+      excluded mouse, which has a hot plate value, is listed with linked False.
+    * 'mwm_14_18_visible': mice of the 14-18 month 'Visible' sheet without visible
+      trial values, and mice whose blind code is not in the IPA Manifest (no ear tag,
+      so absent from APA, hot plate, open field and elevated plus maze).
+    * 'ephys_mwm_14_18': every Cohort 2 ephys animal of animaldef.m, linked True when
+      its name joins the manifest and its blind code has a 14-18 month MWM row with
+      data.  For unlinked animals the reason says whether the name, or a near spelling
+      (its first 5 letters), occurs in any cell of 'APA Mouse List.xlsx' or of the
+      14-18 month MWM file, so a spelling mismatch would show.
+    """
+    lt = link_table()
+    c2 = lt[(lt["cohort"] == 2) & lt["mwm_6_9_id"].isna()]
+    rows = []
+    # hot plate
+    hp = hot_plate()
+    hp_cells = {s for _, s in _cell_strings(_excel(2, "hot_plate"))}
+    a = apa(with_tracking=False)
+    a1 = a[(a["session"] == "t1") & a["entrances"].notna()]
+    for _, r in a1.iterrows():
+        if r["excluded"]:
+            has = r["mouse_number"] in set(hp["mouse_number"])
+            rows.append({"case": "hot_plate", "genotype": r["genotype"], "mouse": r["mouse"],
+                         "mouse_number": r["mouse_number"], "linked": False,
+                         "reason": "excluded from APA (motor impaired); hot plate value "
+                                   + ("present but dropped" if has else "absent")})
+        elif r["mouse_number"] not in set(hp["mouse_number"]):
+            where = ("ear tag occurs elsewhere in Hot Plate.xlsx"
+                     if str(r["mouse_number"]) in hp_cells else
+                     "ear tag not in any cell of Hot Plate.xlsx (sheet has no row)")
+            rows.append({"case": "hot_plate", "genotype": r["genotype"], "mouse": r["mouse"],
+                         "mouse_number": r["mouse_number"], "linked": False, "reason": where})
+    # 14-18 month visible platform
+    vis = mwm_visible(2, "14-18mo")
+    man_codes = set(_manifest()["MWM Blind Code"])
+    for _, r in vis.iterrows():
+        why = []
+        if r["n_trials"] == 0:
+            why.append("no visible trial values in the 'Visible' sheet")
+        if r["mouse"] not in man_codes:
+            why.append("blind code not in the IPA Manifest (no ear tag; not in APA, "
+                       f"hot plate, open field, EPM); sheet note: {r['notes']}")
+        if why:
+            rows.append({"case": "mwm_14_18_visible", "genotype": r["genotype"],
+                         "mouse": r["mouse"], "linked": False, "reason": "; ".join(why)})
+    # ephys animals and the 14-18 month MWM
+    hid = mwm_hidden(2, "14-18mo")
+    hid_codes = set(hid.loc[hid["latency_s"].notna(), "mouse"])
+    cells = _cell_strings(_excel(2, "manifest")) + _cell_strings(_excel(2, "mwm_14-18mo"))
+    for _, r in c2[c2["ephys_name"].notna()].iterrows():
+        code = r["blind_code"]
+        linked = pd.notna(code) and int(code) in hid_codes
+        if linked:
+            reason = "name in IPA Manifest; 14-18 month MWM row with data"
+        elif pd.isna(code):
+            key = r["ephys_key"]
+            exact = sorted({sh for sh, s in cells if key in s})
+            near = sorted({sh for sh, s in cells if key[:5] in s})
+            reason = ("name not in the IPA Manifest; "
+                      + (f"name found in sheets {exact}" if exact else
+                         f"near spelling '{key[:5]}' found in sheets {near}" if near else
+                         "no exact or near spelling in any cell of APA Mouse List.xlsx "
+                         "or the 14-18 month MWM file"))
+        else:
+            reason = "blind code has no 14-18 month MWM row with data"
+        rows.append({"case": "ephys_mwm_14_18", "genotype": r["genotype"],
+                     "mouse": code, "mouse_number": r["mouse_number"],
+                     "ephys_name": r["ephys_name"], "ephys_ages": r["ephys_ages"],
+                     "linked": bool(linked), "reason": reason})
+    out = pd.DataFrame(rows, columns=["case", "genotype", "mouse", "mouse_number",
+                                      "ephys_name", "ephys_ages", "linked", "reason"])
+    cnt = [("APA t1 (excluded dropped)", a1[~a1["excluded"]]),
+           ("hot plate (excluded dropped)", hp[~hp["excluded"] & hp["latency_s"].notna()]),
+           ("MWM 14-18mo hidden", hid[hid["latency_s"].notna()].drop_duplicates("mouse")),
+           ("MWM 14-18mo visible", vis[vis["n_trials"] > 0]),
+           ("MWM 14-18mo hidden, in manifest",
+            hid[hid["latency_s"].notna() & hid["mouse"].isin(man_codes)].drop_duplicates("mouse")),
+           ("MWM 14-18mo visible, in manifest",
+            vis[(vis["n_trials"] > 0) & vis["mouse"].isin(man_codes)])]
+    out.attrs["counts"] = pd.DataFrame(
+        {k: d["genotype"].value_counts() for k, d in cnt}).T.fillna(0).astype(int)
+    return out
+
+
+def mwm_6_9_id_check() -> dict:
+    """Can the 6-9 month MWM file be linked to ear tags, blind codes or names?
+
+    The file '6-9mo Morris Water Maze.xlsx' identifies mice by its own 'MWM ID'.  For
+    every sheet this lists the header cells (the row holding 'MWM ID' or, for summary
+    sheets, the first three rows) and the identifier-like columns (header containing
+    'ID', '#', 'code', 'name', 'tag' or 'blind') with example values.  It lists the
+    columns of every sheet of 'APA Mouse List.xlsx' with examples, and tests whether
+    the 6-9 month IDs (with their 'Mouse Line') match the IPA Manifest's 'Mouse #' (ear
+    tag), 'MWM Blind Code' or 'Name', and the 'Blind #' and 'Mouse #' of the other
+    manifest sheets, counting matches and how many of the matched genotypes agree
+    (E3/E4 read from both genotype strings; other lines compared on their first word,
+    so 'WT' agrees with 'WT (BACEhet tg-)').
+
+    Returns {'sheets': DataFrame (sheet, header, id_columns, examples),
+    'manifest_columns': DataFrame (sheet, column, examples), 'matches': DataFrame
+    (target sheet and column, mouse_line, n_ids, n_matched, n_genotype_agree)}.
+    """
+    book = _excel(2, "mwm_6-9mo")
+    idpat = re.compile(r"\bid\b|#|code|name|tag|blind", re.I)
+    sheets = []
+    ids = {}
+    for sh, df in book.items():
+        hr = next((i for i in range(min(len(df), 10))
+                   if "mwmid" in [norm_name(v) for v in df.iloc[i]]), None)
+        hdr_rows = [hr] if hr is not None else list(range(min(3, len(df))))
+        header = [str(v).strip() for i in hdr_rows for v in df.iloc[i]
+                  if not (isinstance(v, float) and math.isnan(v))]
+        idcols, ex = [], []
+        if hr is not None:
+            for c, v in enumerate(df.iloc[hr]):
+                if isinstance(v, str) and idpat.search(v):
+                    vals = [x for x in df.iloc[hr + 1:, c] if _is_int_like(x)]
+                    idcols.append(f"{v.strip()} (col {c})")
+                    ex.append(list(dict.fromkeys(int(x) for x in vals))[:8])
+                    lc = c + 1  # 'Mouse Line' follows the ID column in every sheet
+                    for i in range(hr + 1, len(df)):
+                        if _is_int_like(df.iat[i, c]) and isinstance(df.iat[i, lc], str):
+                            ids.setdefault(int(df.iat[i, c]), df.iat[i, lc].strip())
+        sheets.append({"sheet": sh, "header": header, "id_columns": idcols, "examples": ex})
+    mcols = []
+    targets = []
+    for sh, df in _excel(2, "manifest").items():
+        cols = [str(v).strip() for v in df.iloc[0]]
+        body = df.iloc[1:]
+        for c, name in enumerate(cols):
+            vals = [v for v in body.iloc[:, c] if not (isinstance(v, float) and math.isnan(v))]
+            mcols.append({"sheet": sh, "column": name, "examples": vals[:4]})
+        gcol = cols.index("Genotype") if "Genotype" in cols else None
+        for name in ("Mouse #", "MWM Blind Code", "Blind #", "Name"):
+            if name in cols:
+                c = cols.index(name)
+                pairs = [(body.iat[i, c], body.iat[i, gcol] if gcol is not None else None)
+                         for i in range(len(body))]
+                targets.append((sh, name, pairs))
+
+    def line_key(s):
+        g = re.search(r"e([34])", str(s).lower())
+        w = re.match(r"[a-z0-9]*", str(s).lower()).group(0)
+        return f"E{g.group(1)}" if g else w
+
+    match_rows = []
+    lines = sorted(set(ids.values()))
+    for sh, name, pairs in targets:
+        if name == "Name":
+            lookup = {norm_name(v): g for v, g in pairs if isinstance(v, str)}
+            keyf = lambda i: norm_name(i)  # noqa: E731  IDs are numbers, names text
+        else:
+            lookup = {int(v): g for v, g in pairs if _is_int_like(v)}
+            keyf = int
+        for ln in lines:
+            sel = [i for i, l in ids.items() if l == ln]
+            hit = [i for i in sel if keyf(i) in lookup]
+            agree = [i for i in hit if line_key(lookup[keyf(i)]) == line_key(ln)]
+            match_rows.append({"target": f"{sh} / {name}", "mouse_line": ln,
+                               "n_ids": len(sel), "n_matched": len(hit),
+                               "n_genotype_agree": len(agree)})
+    return {"sheets": pd.DataFrame(sheets), "manifest_columns": pd.DataFrame(mcols),
+            "matches": pd.DataFrame(match_rows)}
