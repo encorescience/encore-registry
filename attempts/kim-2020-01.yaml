@@ -102,6 +102,7 @@ outcomes:
   - Baseline s.d. pooled over the pre-tone segments, as for fig1-psp-amplitude-kinetics.
 - claim: fig1fgh-trf-bandwidth-narrowing
   outcome: partially_reproduced
+  assumed: true
   notebook: reproduce_kim_2020.ipynb
   output: claim:fig1fgh-trf-bandwidth-narrowing
   measured:
@@ -113,11 +114,15 @@ outcomes:
     spikes narrower. The spike mean and ratio are within tolerance, the PSP mean is not. Region (b) gives
     33 neurons (31 with both), 1.94 and 1.48 octaves, ratio 0.94, p = 0.00027. The contiguous reading
     of bandwidth (D15 (b)) gives 0.20 octaves for PSPs, as single presentations leave gaps between responsive
-    tones. The per-tone s.d. variant selects 18 neurons (PSP 3.02, spike 1.75 octaves, p = 2.7e-05).
+    tones. The per-tone s.d. variant selects 18 neurons (PSP 3.02, spike 1.75 octaves, median ratio 0.50,
+    p = 2.7e-05), all three values outside tolerance, so the grade is partial under either s.d.
   deviations:
   - Bandwidth30 at the threshold level + 30 dB (Methods, Stimuli); threshold 0 dB SPL in 64 neurons and
     10 dB SPL in 2 here, against 63 and 3 in the paper.
   - 28 of the 31 neurons have a responsive tone at that level for both PSPs and spikes.
+  - Baseline s.d. pooled over the pre-tone segments, as for fig1-psp-amplitude-kinetics (assumption);
+    it selects the neurons with NDR of at least 0.3 (fig1d). The per-tone s.d. is shown as a variant
+    and gives the same grade.
 - claim: fig2-psp-histogram-modality
   outcome: not_reproduced
   assumed: true
@@ -156,7 +161,12 @@ outcomes:
     6 (regions); subfields kept by a cluster test give 15 and 11, with 13 in other patterns and 1 with
     none; spikes by rate of rise change the counts by at most two. None gives 30 and 10. Open for the
     paper's authors - what made an STRF subfield significant; at p < 0.05 per pixel about 5% of the 2560
-    pixels pass by chance.
+    pixels pass by chance. As the verifier's second round found, D7 (a) and (b) as run here hold for any
+    non-empty event train (2.1 to 7.3% of the pixels of every large- and small-PSP STRF pass), and the
+    3 neurons with PSP but not spike STRFs are the 3 with no spike, so 37 and 3 are set by spike counts.
+    A count test (more significant positive pixels than the 95th percentile of the shifted STRFs' counts)
+    gives 3 and 16, also outside tolerance. Whether the claims file's D7 readings can express "lacked
+    significant spike STRF subfields" is asked of a reader (questions/kim-2020.yaml).
   deviations:
   - STRFs on the downsampled DMR envelope (5 ms, 64 channels 0.1 octave apart, 0 to 195 ms before the
     event), as the paper's wcr_strf.m names it and rtwstrfdb.m computes it.
@@ -184,7 +194,9 @@ outcomes:
   - The 37 neurons both D7 readings select (any significant positive pixel, and a contiguous region of
     at least 2 pixels, on the circular-shift null at p < 0.05), where the paper has 30; the code's analytic
     significance (29 neurons) and a cluster test on the shift null (15 neurons, the first round's group)
-    are shown as variants.
+    are shown as variants. The 37 are in effect the neurons with at least one spike, as the pixel
+    threshold passes about 5% of pixels in any STRF (the verifier's round-2 problem A); the 35 with at
+    least 10 spikes are shown as a further variant.
   - Events and amplitudes as for fig2-psp-histogram-modality.
   - Non-spiking events are kept above 4 x the s.d. of event-free 50-ms segments during the DMR (D3 (b));
     the pre-stimulus trace (D3 (a)) holds 11 to 115 spontaneous peaks and an s.d. of 6.32 mV (median)
@@ -295,7 +307,9 @@ outcomes:
   - The 37 neurons both D7 readings select (any significant positive pixel, and a contiguous region of
     at least 2 pixels, on the circular-shift null at p < 0.05), where the paper has 30; the code's analytic
     significance (29 neurons) and a cluster test on the shift null (15 neurons, the first round's group)
-    are shown as variants.
+    are shown as variants. The 37 are in effect the neurons with at least one spike, as the pixel
+    threshold passes about 5% of pixels in any STRF (the verifier's round-2 problem A); the 35 with at
+    least 10 spikes are shown as a further variant.
   - RTF on the native FFT grid of the 40 x 64 STRF (5 Hz, 0.156 cyc/oct), restricted to the DMR's 40 Hz
     and 4 cyc/oct, the 3 dB cutoff interpolated; the paper's code for this is not in the data set.
   - Non-spiking events are kept above 4 x the s.d. of event-free 50-ms segments during the DMR (D3 (b));
@@ -324,7 +338,8 @@ outcomes:
   output: claim:tab1-modulation-large-psp-like-spikes
   notes: In the 37 neurons, spikes against large PSPs, bTMF 9.34 against 10.51 Hz (p = 0.466), bSMF 0.88
     against 0.89 cyc/oct (p = 0.978). The variant groups agree (p = 0.218 and 0.252 in the 29; 0.845 and
-    0.987 in the 15).
+    0.987 in the 15; 0.0632 and 0.785 with at least 10 spikes). With at least 50 or 100 spikes the bTMF
+    differs under bandpass reading (b) (p = 0.0143, 0.0135).
   deviations:
   - As for fig4c-btmf-small-psp-higher.
 - claim: fig4b-bsmf-btmf-correlation
@@ -371,7 +386,9 @@ outcomes:
   - The 37 neurons both D7 readings select (any significant positive pixel, and a contiguous region of
     at least 2 pixels, on the circular-shift null at p < 0.05), where the paper has 30; the code's analytic
     significance (29 neurons) and a cluster test on the shift null (15 neurons, the first round's group)
-    are shown as variants.
+    are shown as variants. The 37 are in effect the neurons with at least one spike, as the pixel
+    threshold passes about 5% of pixels in any STRF (the verifier's round-2 problem A); the 35 with at
+    least 10 spikes are shown as a further variant.
   - Bands within an STRF (for BF, bandwidth, latency, duration, double peaks) are subfields whose summed
     value exceeds the 95th percentile of the largest subfield of the shifted STRFs, a cluster test this
     attempt adds (assumption); without it 36 to 40 of the 40 STRFs of each type are double-peaked.
@@ -396,7 +413,9 @@ outcomes:
   - The 37 neurons both D7 readings select (any significant positive pixel, and a contiguous region of
     at least 2 pixels, on the circular-shift null at p < 0.05), where the paper has 30; the code's analytic
     significance (29 neurons) and a cluster test on the shift null (15 neurons, the first round's group)
-    are shown as variants. Counts are compared as proportions of the group (the verifier's point 3), as
+    are shown as variants. The 37 are in effect the neurons with at least one spike, as the pixel
+    threshold passes about 5% of pixels in any STRF (the verifier's round-2 problem A); the 35 with at
+    least 10 spikes are shown as a further variant. Counts are compared as proportions of the group (the verifier's point 3), as
     no group has 30 neurons.
   - Bands within an STRF (for BF, bandwidth, latency, duration, double peaks) are subfields whose summed
     value exceeds the 95th percentile of the largest subfield of the shifted STRFs, a cluster test this
@@ -420,7 +439,9 @@ outcomes:
   - The 37 neurons both D7 readings select (any significant positive pixel, and a contiguous region of
     at least 2 pixels, on the circular-shift null at p < 0.05), where the paper has 30; the code's analytic
     significance (29 neurons) and a cluster test on the shift null (15 neurons, the first round's group)
-    are shown as variants.
+    are shown as variants. The 37 are in effect the neurons with at least one spike, as the pixel
+    threshold passes about 5% of pixels in any STRF (the verifier's round-2 problem A); the 35 with at
+    least 10 spikes are shown as a further variant.
   - Bands within an STRF (for BF, bandwidth, latency, duration, double peaks) are subfields whose summed
     value exceeds the 95th percentile of the largest subfield of the shifted STRFs, a cluster test this
     attempt adds (assumption); without it 36 to 40 of the 40 STRFs of each type are double-peaked.
@@ -443,7 +464,9 @@ outcomes:
   - The 37 neurons both D7 readings select (any significant positive pixel, and a contiguous region of
     at least 2 pixels, on the circular-shift null at p < 0.05), where the paper has 30; the code's analytic
     significance (29 neurons) and a cluster test on the shift null (15 neurons, the first round's group)
-    are shown as variants.
+    are shown as variants. The 37 are in effect the neurons with at least one spike, as the pixel
+    threshold passes about 5% of pixels in any STRF (the verifier's round-2 problem A); the 35 with at
+    least 10 spikes are shown as a further variant.
   - Bands within an STRF (for BF, bandwidth, latency, duration, double peaks) are subfields whose summed
     value exceeds the 95th percentile of the largest subfield of the shifted STRFs, a cluster test this
     attempt adds (assumption); without it 36 to 40 of the 40 STRFs of each type are double-peaked.
@@ -469,7 +492,9 @@ outcomes:
   - The 37 neurons both D7 readings select (any significant positive pixel, and a contiguous region of
     at least 2 pixels, on the circular-shift null at p < 0.05), where the paper has 30; the code's analytic
     significance (29 neurons) and a cluster test on the shift null (15 neurons, the first round's group)
-    are shown as variants. Delays on the 5-ms envelope frames.
+    are shown as variants. The 37 are in effect the neurons with at least one spike, as the pixel
+    threshold passes about 5% of pixels in any STRF (the verifier's round-2 problem A); the 35 with at
+    least 10 spikes are shown as a further variant. Delays on the 5-ms envelope frames.
   - Bands within an STRF (for BF, bandwidth, latency, duration, double peaks) are subfields whose summed
     value exceeds the 95th percentile of the largest subfield of the shifted STRFs, a cluster test this
     attempt adds (assumption); without it 36 to 40 of the 40 STRFs of each type are double-peaked.
@@ -490,7 +515,9 @@ outcomes:
   - The 37 neurons both D7 readings select (any significant positive pixel, and a contiguous region of
     at least 2 pixels, on the circular-shift null at p < 0.05), where the paper has 30; the code's analytic
     significance (29 neurons) and a cluster test on the shift null (15 neurons, the first round's group)
-    are shown as variants.
+    are shown as variants. The 37 are in effect the neurons with at least one spike, as the pixel
+    threshold passes about 5% of pixels in any STRF (the verifier's round-2 problem A); the 35 with at
+    least 10 spikes are shown as a further variant.
   - Event rate over the analysed DMR blocks (about 600 s), the claims file's standard choice.
   - Non-spiking events are kept above 4 x the s.d. of event-free 50-ms segments during the DMR (D3 (b));
     the pre-stimulus trace (D3 (a)) holds 11 to 115 spontaneous peaks and an s.d. of 6.32 mV (median)
@@ -498,6 +525,12 @@ outcomes:
 - claim: tab1-fsi-spikes-higher-than-large
   outcome: reproduced
   assumed: true
+  proposed:
+    outcome: not_reproduced
+    reason: The pass rests on two neurons with 1 and 3 spikes whose spike FSI is 1.00 (the verifier's
+      round-2 problem A). Without the neurons of fewer than 10 spikes, spikes do not exceed large PSPs
+      (p = 0.0544, 35 neurons), nor with at least 50 (p = 0.396) or 100 spikes (p = 0.792), so the criterion,
+      which needs spikes above large PSPs for either grade, fails under every minimum.
   notebook: reproduce_kim_2020.ipynb
   output: claim:tab1-fsi-spikes-higher-than-large
   measured:
@@ -507,13 +540,19 @@ outcomes:
   notes: In the 37 neurons, means 0.19, 0.11 and 0.13, all within tolerance; spikes above large PSPs (p
     = 0.0302), small above large (p = 0.00524), spikes and small not different (p = 0.11). Neither variant
     group meets the criterion - spikes do not exceed large PSPs in the 29 (p = 0.24) or the 15 (p = 0.395).
+    The pass rests on 171101003 and 17725003, with 1 and 3 spikes and spike FSI 1.00; spike count and
+    spike FSI correlate at Spearman r = -0.96. Without neurons of fewer than 10 spikes (35) the means are
+    0.15, 0.11 and 0.13 but spikes do not exceed large PSPs (p = 0.0544); with at least 50 or 100 spikes
+    p = 0.396 and 0.792. The outcome is the one round 2 reviewed; not reproduced is proposed.
   deviations:
   - FSI by the paper's calculate_whole_cell_fsi.m, on the STRF significant by the circular-shift null
     (D13 with D12 (a)); the code itself uses an analytic p = 0.001.
   - The 37 neurons both D7 readings select (any significant positive pixel, and a contiguous region of
     at least 2 pixels, on the circular-shift null at p < 0.05), where the paper has 30; the code's analytic
     significance (29 neurons) and a cluster test on the shift null (15 neurons, the first round's group)
-    are shown as variants.
+    are shown as variants. The 37 are in effect the neurons with at least one spike, as the pixel
+    threshold passes about 5% of pixels in any STRF (the verifier's round-2 problem A); the 35 with at
+    least 10 spikes are shown as a further variant.
   - Non-spiking events are kept above 4 x the s.d. of event-free 50-ms segments during the DMR (D3 (b));
     the pre-stimulus trace (D3 (a)) holds 11 to 115 spontaneous peaks and an s.d. of 6.32 mV (median)
     against 1.28 mV, and removes nearly every PSP, so (b) is adopted (assumption).
@@ -529,7 +568,8 @@ outcomes:
   notes: In the 37 neurons, thresholds 2.12, 0.84 and 1.12 s.d., all outside tolerance; spikes above large
     PSPs (p = 0.0328) but not small (p = 0.0571); the full STRF gives no difference (p = 0.096, 0.0515).
     The code's analytic group has spikes above large PSPs (p = 0.00417) but not small (p = 0.27). 20 of
-    111 fits have normalized m.s.e. above 0.5.
+    111 fits have normalized m.s.e. above 0.5. Without neurons of fewer than 10 spikes the spike mean is
+    1.57 s.d. and spikes exceed neither PSP type (p = 0.116, 0.212).
   deviations:
   - The fit form and procedure are the code's (ringach_malone_func.m, fio_to_fio_fit.m, 15 bins, 50 random
     starts), which settles the claims file's D12 form; fitted with scipy least squares in place of Matlab
@@ -537,7 +577,9 @@ outcomes:
   - The 37 neurons both D7 readings select (any significant positive pixel, and a contiguous region of
     at least 2 pixels, on the circular-shift null at p < 0.05), where the paper has 30; the code's analytic
     significance (29 neurons) and a cluster test on the shift null (15 neurons, the first round's group)
-    are shown as variants.
+    are shown as variants. The 37 are in effect the neurons with at least one spike, as the pixel
+    threshold passes about 5% of pixels in any STRF (the verifier's round-2 problem A); the 35 with at
+    least 10 spikes are shown as a further variant.
   - Non-spiking events are kept above 4 x the s.d. of event-free 50-ms segments during the DMR (D3 (b));
     the pre-stimulus trace (D3 (a)) holds 11 to 115 spontaneous peaks and an s.d. of 6.32 mV (median)
     against 1.28 mV, and removes nearly every PSP, so (b) is adopted (assumption).
@@ -563,19 +605,29 @@ outcomes:
   notes: In the 37 neurons none of the four correlations is significant (thresholds r = 0.159 and -0.078,
     transitions r = 0.216 and 0.306, smallest p 0.0653). The code's analytic group agrees (|r| <= 0.08).
     In the 15-neuron cluster-test group small-PSP and spike transitions correlate (r = 0.539, p = 0.0383),
-    the first round's outcome.
+    the first round's outcome. Without neurons of fewer than 10 spikes both transition correlations are
+    significant (small r = 0.363, p = 0.0322; large r = 0.338, p = 0.0472); with at least 50 or 100 spikes
+    none is (smallest p 0.0637, 0.0691). The grade depends on the minimum spike count, which nothing fixes,
+    so no change is proposed.
   deviations:
   - As for fig6b-tab1-threshold-spikes-higher.
 - claim: fig6d-spike-threshold-transition-covary
   outcome: partially_reproduced
   assumed: true
+  proposed:
+    outcome: not_reproduced
+    reason: The neurons with 1 and 3 spikes carry the two largest spike thresholds (10.90 and 12.44 s.d.)
+      with transitions near 0 (the verifier's round-2 problem A). Without the neurons of fewer than 10
+      spikes the spike correlation is r = -0.14 (p = 0.415, 35 neurons), and r = 0.01 and 0.03 with at
+      least 50 and 100 spikes; no PSP correlation is significant, which the criterion grades not reproduced.
   notebook: reproduce_kim_2020.ipynb
   output: claim:fig6d-spike-threshold-transition-covary
   measured: -0.37
   notes: In the 37 neurons spikes r = -0.37 (p = 0.0248), negative and significant but outside -0.64 +-
     0.064; large PSPs r = -0.09 (p = 0.61), small r = 0.28 (p = 0.0963). The code's analytic group gives
     spikes r = -0.41 (p = 0.0286) with small PSPs r = -0.64 (p = 0.000196); the cluster-test group spikes
-    r = -0.02.
+    r = -0.02. Without neurons of fewer than 10 spikes, spikes r = -0.14 (p = 0.415), large r = -0.09,
+    small r = 0.26 (p = 0.129). The outcome is the one round 2 reviewed; not reproduced is proposed.
   deviations:
   - As for fig6b-tab1-threshold-spikes-higher.
 - claim: fig6efg-fsi-relationships
@@ -590,7 +642,10 @@ outcomes:
   notes: In the 37 neurons the spike correlations have the right signs with p < 0.001 (raw r = 0.82, -0.58,
     -0.54; log r = 0.53, -0.79, -0.98) but all three are outside tolerance, where partial allows one;
     PSP event-rate correlations (raw r = -0.91, -0.84) are stronger than the spike one. The code's analytic
-    group would be partial (spike r = 0.38, p = 0.0407; -0.63 and -0.61 within tolerance).
+    group would be partial (spike r = 0.38, p = 0.0407; -0.63 and -0.61 within tolerance). Without neurons
+    of fewer than 10 spikes the raw spike r are 0.38 (p = 0.0232), -0.62 and -0.67, the last two within
+    tolerance (partial under D17 (a)); with at least 50 or 100 spikes the threshold correlation is not
+    significant (r = 0.22, 0.25). As the grade depends on the minimum spike count, no change is proposed.
   deviations:
   - As for fig6b-tab1-threshold-spikes-higher and tab1-fsi-spikes-higher-than-large.
 - claim: fig5df-strf-narrower-than-trf
@@ -615,7 +670,9 @@ outcomes:
   - The 37 neurons both D7 readings select (any significant positive pixel, and a contiguous region of
     at least 2 pixels, on the circular-shift null at p < 0.05), where the paper has 30; the code's analytic
     significance (29 neurons) and a cluster test on the shift null (15 neurons, the first round's group)
-    are shown as variants.
+    are shown as variants. The 37 are in effect the neurons with at least one spike, as the pixel
+    threshold passes about 5% of pixels in any STRF (the verifier's round-2 problem A); the 35 with at
+    least 10 spikes are shown as a further variant.
   - Bands within an STRF (for BF, bandwidth, latency, duration, double peaks) are subfields whose summed
     value exceeds the 95th percentile of the largest subfield of the shifted STRFs, a cluster test this
     attempt adds (assumption); without it 36 to 40 of the 40 STRFs of each type are double-peaked.
@@ -706,6 +763,9 @@ outcomes:
     peakfinder selectivity 20 and 40 pA (the Methods' ~20-40 pA), kept above 3 x the baseline s.d.; both
     D3 readings are run (event-free noise during the DMR, and the pre-stimulus current). The sign handling
     is an assumption, as the shipped code shows only the current-clamp call.
+  - The outcome rests on the pre-stimulus s.d. (D3 (a)) for currents, the opposite of the current-clamp
+    choice, where the event-free noise during the DMR (D3 (b)) is adopted because the pre-stimulus voltage
+    trace holds many spontaneous PSPs (assumption). The two clamp modes thus use opposite D3 readings.
   - Bands within an STRF (for BF, bandwidth, latency, duration, double peaks) are subfields whose summed
     value exceeds the 95th percentile of the largest subfield of the shifted STRFs, a cluster test this
     attempt adds (assumption); without it 36 to 40 of the 40 STRFs of each type are double-peaked.
@@ -731,6 +791,13 @@ outcomes:
 - claim: tab2-btmf-currents-higher-than-spikes
   outcome: not_reproduced
   assumed: true
+  proposed:
+    outcome: reproduced
+    reason: The spike bTMFs include the neurons with 1 and 3 spikes (the verifier's round-2 problem A).
+      Without the neurons of fewer than 10 spikes the spike bTMF under D11 (a) is 7.88 Hz, and at 40 pA
+      EPSCs (11.70 Hz, p = 0.0319) and IPSCs (16.04 Hz, p = 0.00071) both exceed it, both means within
+      tolerance, E-I p = 0.17; this holds with at least 50 and 100 spikes too. It is 1 of 9 combinations
+      of D11 reading and event set, which the criterion's "under one reading" allows.
   notebook: reproduce_kim_2020.ipynb
   output: claim:tab2-btmf-currents-higher-than-spikes
   measured:
@@ -739,7 +806,10 @@ outcomes:
   notes: EPSC and IPSC bTMFs similar under every reading and event set (E-I p >= 0.17); at 20 pA 11.60
     and 11.10 Hz, within tolerance; EPSCs exceed spikes under none (p >= 0.261; spikes 9.34 Hz under D11
     (a), 11.96 Hz under (b), in the 37 neurons). IPSCs exceed spikes only at 40 pA under D11 (a) (16.04
-    against 9.34 Hz, p = 0.0223).
+    against 9.34 Hz, p = 0.0223). Without neurons of fewer than 10 spikes (spikes 7.88 Hz), at 40 pA under
+    D11 (a) EPSCs (p = 0.0319) and IPSCs (p = 0.00071) both exceed spikes; at 20 pA EPSCs do (p = 0.0298)
+    but IPSCs do not (p = 0.137); under D11 (b) and the full STRF neither does. The outcome is the one round
+    2 reviewed; reproduced is proposed.
   deviations:
   - As for fig7f-tab2-ipsc-bsmf-lower.
 - claim: tab2-event-rate-excitation-higher
@@ -759,6 +829,9 @@ outcomes:
     peakfinder selectivity 20 and 40 pA (the Methods' ~20-40 pA), kept above 3 x the baseline s.d.; both
     D3 readings are run (event-free noise during the DMR, and the pre-stimulus current). The sign handling
     is an assumption, as the shipped code shows only the current-clamp call.
+  - The outcome rests on the pre-stimulus s.d. (D3 (a)) for currents, the opposite of the current-clamp
+    choice, where the event-free noise during the DMR (D3 (b)) is adopted because the pre-stimulus voltage
+    trace holds many spontaneous PSPs (assumption). The two clamp modes thus use opposite D3 readings.
   - The event rate depends strongly on the selectivity and the baseline reading; the criterion's 'under
     one reading' is applied over the claims file's D3 readings and the Methods' 20 and 40 pA.
 - claim: tab2-nonlinearity-ei
@@ -797,12 +870,18 @@ outcomes:
     within tolerance; EPSCs below spikes, large and small PSPs (p <= 0.0042); IPSCs differ from none (p
     = 0.163, 0.353, 0.0512, the last near the threshold). With the noise s.d. at 20 pA both means are
     0.01 below tolerance and IPSCs are below large and small PSPs (p <= 4.74e-05); at 40 pA IPSCs do not
-    exceed EPSCs (0.11 against 0.13, p = 0.127). The match holds in 1 of 3 event sets.
+    exceed EPSCs (0.11 against 0.13, p = 0.127). The match holds in 1 of 3 event sets. Against the current-clamp
+    neurons with at least 10 spikes it still holds (IPSCs against spikes, large and small p = 0.147, 0.352,
+    0.0618), and with at least 50 (smallest p 0.0509); with at least 100 spikes IPSCs fall below small
+    PSPs (p = 0.048).
   deviations:
   - Excitatory events are peaks of the inverted current and inhibitory events peaks of the current, with
     peakfinder selectivity 20 and 40 pA (the Methods' ~20-40 pA), kept above 3 x the baseline s.d.; both
     D3 readings are run (event-free noise during the DMR, and the pre-stimulus current). The sign handling
     is an assumption, as the shipped code shows only the current-clamp call.
+  - The outcome rests on the pre-stimulus s.d. (D3 (a)) for currents, the opposite of the current-clamp
+    choice, where the event-free noise during the DMR (D3 (b)) is adopted because the pre-stimulus voltage
+    trace holds many spontaneous PSPs (assumption). The two clamp modes thus use opposite D3 readings.
   - FSI by the paper's calculate_whole_cell_fsi.m, on the STRF significant by the circular-shift null
     (D13 with D12 (a)); the code itself uses an analytic p = 0.001.
 - claim: tab2-latency-duration-ei-no-difference
@@ -1229,3 +1308,308 @@ verifications:
       criterion says not reproduced when either measure differs; peak latency (D10 (a)), the Results'
       term, is adopted and differs in every event set (p = 0.00755, 0.0384, 0.0156), stated as an assumption
       in the deviations.
+- date: '2026-12-08'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebook of the round-1 revision, with its conclusions and summary,
+    the helper module, the claims file and the attempt record, with the paper. The verifier agreed with
+    43 of the 45 outcomes and held two, tab1-fsi-spikes-higher-than-large and fig6d-spike-threshold-transition-covary,
+    for its new problem A (the main group does not select significant STRFs). Its report on the claims
+    file's D7 readings was added to questions/kim-2020.yaml for a reader, without changing the claim.
+    Report in transcripts/kim-2020/verifier-2-report.md.
+  results:
+  - claim: cc-cohort-counts
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the outcome (section 1).
+    response: No change.
+  - claim: vc-cohort-counts
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the outcome (section 1).
+    response: No change.
+  - claim: fig1-psp-amplitude-kinetics
+    agrees: true
+    outcome: reproduced
+    reason: Agrees; the pooled baseline s.d. for tones is stated and reasonable. Round-1 points 10 and
+      11 are resolved.
+    response: No change.
+  - claim: fig1c-resting-potential-range
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the outcome (section 1).
+    response: No change.
+  - claim: fig1d-ndr-distribution
+    agrees: true
+    outcome: reproduced
+    reason: Agrees; the pooled s.d. and TRF region (a) are stated and reasonable. The summary's "The tone
+      and cohort findings use the paper's definitions" does not hold, as fig1d and fig1e reproduce only
+      under the attempt's adopted readings, not the paper's definitions (cells 27 and 30).
+    response: The summary sentence now says that the tone PSP and NDR findings reproduce only under readings
+      this attempt adopts (pooled baseline s.d., responsive tones as the TRF region).
+  - claim: fig1e-ndr-vs-rest-weak
+    agrees: true
+    outcome: reproduced
+    reason: Agrees; as for fig1d, it reproduces only under the attempt's adopted readings, not the paper's
+      definitions (cell 30).
+    response: As for fig1d-ndr-distribution.
+  - claim: fig1fgh-trf-bandwidth-narrowing
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees, but it carries no `assumed` flag, though it rests on the pooled s.d. just as fig1d
+      and fig1e do; the per-tone s.d. gives a PSP bandwidth of 3.02 octaves and a ratio of 0.50 (cell
+      33). The summary's claim that the tone findings reproduce does not hold, fig1fgh being only partially
+      reproduced (cell 34).
+    response: '`assumed: true` and a deviation for the pooled s.d. are added; the notes and the notebook
+      give the per-tone variant (18 neurons, PSP 3.02 and spike 1.75 octaves, ratio 0.50), which is also
+      partial. The summary sentence is corrected.'
+  - claim: fig2-psp-histogram-modality
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees; round-1 point 13 is resolved and point 14 is passed to a reader, which is appropriate.
+    response: No change.
+  - claim: fig2-strf-significance-groups
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees with the outcome. Problem A - strf_from_events thresholds every pixel at the 95th percentile
+      of the pooled shifted-STRF pixels, so about 5% of the 2560 pixels pass in any STRF with at least
+      one event, and the 37-neuron group is in effect "neurons with at least one detected spike"; the
+      3 "PSP but not spike" neurons are exactly the 3 with no spike (cell 6), so 37/3 is set by spike
+      counts, not by STRF significance. Under D6, the claims file's D7 readings (a) and (b) cannot tell
+      a significant STRF from an empty one, a weakness of the claims' readings of the paper.
+    response: Outcome kept. The notebook now prints the share of pixels passing in each STRF (2.1 to 7.3%
+      for PSP STRFs), the spike counts of the 3 PSP-only neurons (0) and a count test as a further variant
+      (3 and 16, also outside tolerance). The D7 weakness is added to questions/kim-2020.yaml for a reader;
+      the claim is unchanged.
+  - claim: fig2-psp-amplitude-ranges
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees with the outcome (section 1).
+    response: No change; the 35 neurons with at least 10 spikes also overlap (10.4 to 21.7 and 4.1 to 13.0
+      mV).
+  - claim: supfig2-strf-reliability
+    agrees: true
+    outcome: blocked
+    reason: Agrees; the archive listing and the missing outputs are resolved. The summary's "Every recording
+      the paper counts is present" does not hold for the Supplementary Fig. 2 and 3 neurons (2 and 5).
+    response: The summary sentence now says every recording the paper counts for the main figures is present.
+  - claim: supfig2-psp-more-reliable-than-spikes
+    agrees: true
+    outcome: blocked
+    reason: Agrees with the outcome (section 1).
+    response: No change.
+  - claim: supfig3-intensity-invariance
+    agrees: true
+    outcome: blocked
+    reason: Agrees; as for supfig2-strf-reliability, the summary's "Every recording the paper counts is
+      present" does not hold for these neurons.
+    response: As for supfig2-strf-reliability.
+  - claim: fig3d-double-peaked-counts
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees; the cluster test for bands is a stated assumption, justified by the printed 36 to
+      40 double peaks of 40 without it.
+    response: No change.
+  - claim: fig3e-harmonic-ratios
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees with the outcome (section 1).
+    response: No change.
+  - claim: fig3f-bandwidth-single-vs-double
+    agrees: true
+    outcome: reproduced
+    reason: Agrees, but it still rests on the cluster test plus D8 (a), and matches in 1 of 12 combinations,
+      with groups of 9 and 26, not 20 and 20 (remaining point 2).
+    response: Outcome kept, as the criterion allows a match under one reading; the notes already give
+      the 1 of 12 combinations and the 9 and 26 groups, and the summary and README now say that band
+      claims use the cluster-test subfields.
+  - claim: fig4c-btmf-small-psp-higher
+    agrees: true
+    outcome: not_reproduced
+    reason: Accepts the change since round 1 - in the main group it fails; its round-1 pass came from the
+      15-neuron group, which rests on the attempt's own cluster test.
+    response: No change; the 35 neurons with at least 10 spikes also fail (small above large p = 0.0608
+      under D11 (b)).
+  - claim: fig4d-bsmf-small-psp-higher
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees with the outcome (section 1).
+    response: No change.
+  - claim: tab1-modulation-large-psp-like-spikes
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the outcome (section 1); problem A bears on every spike-STRF measure in Table 1.
+    response: Outcome kept. Without neurons of fewer than 10 spikes no difference either (p = 0.0632, 0.785);
+      with at least 50 or 100 spikes the bTMF under bandpass reading (b) differs (p = 0.0143, 0.0135).
+      The notes report this dependence; no change is proposed, as no minimum spike count has a better
+      basis than another.
+  - claim: fig4b-bsmf-btmf-correlation
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees with the outcome, but the README's outcome table is missing fig4b-bsmf-btmf-correlation;
+      the rows cover 44 of the 45 claims.
+    response: The README row of not reproduced claims now lists the bSMF-bTMF correlation.
+  - claim: fig5a-cf-bf-correlation
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees; round-1 point 8 is resolved - the CF does not track the best frequency at loud levels
+      (r = -0.02), so fig5a's failure most likely lies in this attempt's CF.
+    response: No change.
+  - claim: fig5b-bf-same-across-events
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the outcome. The README's "The current-clamp STRF claims are graded on the 37 neurons"
+      does not hold for the claims that use bands - BF, bandwidth and latency need a subfield kept by
+      the cluster test; fig5b uses 15 of the 37, and its output is identical to the cluster-test group's
+      (cell 73).
+    response: The README and the summary now say that the claims on BF, bandwidth, latency and double peaks
+      use only the neurons with a cluster-test subfield of the type measured (15 of the 37 for fig5b).
+  - claim: fig5c-bandwidth-relationships
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees; round-1 point 3 is resolved, counts are compared as proportions.
+    response: No change.
+  - claim: tab1-single-band-small-psp-narrower
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees with the outcome (section 1).
+    response: No change.
+  - claim: tab1-total-bandwidth-no-difference
+    agrees: true
+    outcome: not_reproduced
+    reason: Accepts the change since round 1 - in the 37 neurons a pair differs (cell 82).
+    response: No change.
+  - claim: tab1-latency-duration
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees with the outcome (section 1).
+    response: No change.
+  - claim: tab1-event-rate-no-difference
+    agrees: true
+    outcome: not_reproduced
+    reason: Accepts the change since round 1 - in the 37 neurons a pair differs (cell 88).
+    response: No change.
+  - claim: tab1-fsi-spikes-higher-than-large
+    agrees: false
+    reason: The grade follows the letter of the criterion but passes only in the 37-neuron group; spikes
+      are not above large PSPs in the 29-neuron group (p = 0.24) or the 15-neuron group (p = 0.395). The
+      spike FSIs run up to 1.00 (s.d. 0.22, against 0.02 for large PSPs; cell 91), and the 37 include
+      neurons with 1 and 3 spikes, and an FSI from one or three events is noise. "I would hold this outcome
+      until it is re-run without the neurons that have very few spikes." The spike FSI against log event
+      rate, r = -0.98 (cell 106), fits an FSI that tracks event count.
+    response: Outcome kept, as round 2 may not change it; not_reproduced is proposed. The notebook prints
+      each neuron's spike count, spike FSI, threshold and transition, and re-runs the spike comparisons
+      without neurons of fewer than 10, 50 and 100 spikes. The two neurons with 1 and 3 spikes have FSI
+      1.00, and spike count and FSI correlate at Spearman r = -0.96. Without them spikes do not exceed
+      large PSPs (p = 0.0544), nor at 50 or 100 spikes (p = 0.396, 0.792).
+  - claim: fig6b-tab1-threshold-spikes-higher
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees with the outcome; it compares against the same spike values as tab1-fsi (remaining point
+      1).
+    response: No change; without neurons of fewer than 10 spikes spikes exceed neither PSP type (p = 0.116,
+      0.212).
+  - claim: fig6c-tab1-transition-spikes-lower
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees with the outcome (section 1).
+    response: No change; the restricted groups show no difference either.
+  - claim: fig6bc-no-correlation-psp-spike-nonlinearity
+    agrees: true
+    outcome: reproduced
+    reason: Accepts the change since round 1 - the 37- and 29-neuron groups agree; only the attempt's own
+      15-neuron variant disagrees.
+    response: Outcome kept. Without neurons of fewer than 10 spikes both transition correlations are significant
+      (p = 0.0322, 0.0472); with at least 50 or 100 spikes none is. The notes report this; no change is
+      proposed, as the grade depends on a minimum spike count that nothing fixes.
+  - claim: fig6d-spike-threshold-transition-covary
+    agrees: false
+    reason: The same concern as for tab1-fsi applies, less strongly - spike thresholds reach 12.44 s.d.
+      (cell 94); fig6d (partial) may depend on 1- and 3-spike neurons and needs a re-run with a minimum
+      spike count.
+    response: Outcome kept, as round 2 may not change it; not_reproduced is proposed. The neurons with
+      1 and 3 spikes have the two largest thresholds (10.90 and 12.44 s.d.) with transitions near 0; without
+      them the spike correlation is r = -0.14 (p = 0.415), and r = 0.01 and 0.03 at 50 and 100 spikes.
+  - claim: fig6efg-fsi-relationships
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees with the outcome; it compares against the same spike values (remaining point 1).
+    response: Outcome kept. Without neurons of fewer than 10 spikes the raw spike r are 0.38, -0.62 and
+      -0.67, which would be partial under D17 (a); at 50 or 100 spikes the threshold correlation is not
+      significant. The notes report this; no change is proposed, as the grade depends on the minimum.
+  - claim: fig5df-strf-narrower-than-trf
+    agrees: true
+    outcome: not_reproduced
+    reason: Accepts the change since round 1 - in the main group it fails; its round-1 pass came from the
+      15-neuron group, which rests on the attempt's own cluster test.
+    response: No change; with at least 10 spikes the spike difference (0.47 octaves) is also outside tolerance.
+  - claim: fig5e-q-strf-higher
+    agrees: true
+    outcome: reproduced
+    reason: Agrees; round-1 point 15 is resolved.
+    response: No change.
+  - claim: fig7-current-amplitude-unimodal
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees; the sign of the voltage-clamp events is a stated, reasonable assumption, and round-1
+      point 6 is resolved.
+    response: No change.
+  - claim: fig7c-ei-bf-matched
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees with the outcome (section 1).
+    response: No change.
+  - claim: fig7d-current-double-peaks
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees with the outcome (section 1).
+    response: No change.
+  - claim: fig7e-tab2-inhibition-broader
+    agrees: true
+    outcome: reproduced
+    reason: Accepts the change - it holds under one reading, as its criterion allows, in only 1 of 6 combinations,
+      but uses the same event set as tab2-event-rate and tab2-fsi (pre-stimulus s.d., 20 pA), which lessens
+      the multiplicity concern. D3 (b) is adopted for current clamp while three voltage-clamp outcomes
+      pass only under D3 (a); each is stated, but the record never says the two choices run opposite
+      ways.
+    response: A deviation now says that this outcome rests on D3 (a) for currents, the opposite of the
+      current-clamp choice, and why; the summary says so too.
+  - claim: fig7f-tab2-ipsc-bsmf-lower
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees; round-1 point 5 is resolved.
+    response: No change.
+  - claim: tab2-btmf-currents-higher-than-spikes
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees with the outcome; it compares against the same spike values as tab1-fsi, which may depend
+      on 1- and 3-spike neurons (remaining point 1).
+    response: Outcome kept, as round 2 may not change it; reproduced is proposed. Without neurons of fewer
+      than 10 spikes the spike bTMF under D11 (a) is 7.88 Hz, and at 40 pA EPSCs (p = 0.0319) and IPSCs
+      (p = 0.00071) both exceed it with both means within tolerance and E-I p = 0.17; it holds at 50
+      and 100 spikes too, in 1 of 9 combinations of reading and event set.
+  - claim: tab2-event-rate-excitation-higher
+    agrees: true
+    outcome: reproduced
+    reason: Accepts the change - it holds under one reading in 1 of 4 combinations; as for fig7e, the shared
+      event set lessens the multiplicity concern, and the record never says that D3 runs opposite ways
+      in the two clamp modes.
+    response: As for fig7e-tab2-inhibition-broader.
+  - claim: tab2-nonlinearity-ei
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees; round-1 points 5 and 6 are resolved, and the "5 of the other 10" matches the output.
+    response: No change.
+  - claim: tab2-fsi-ei
+    agrees: true
+    outcome: reproduced
+    reason: Accepts the change - it holds under one reading in 1 of 3 combinations, with the same event
+      set as fig7e. It compares against the same spike values as tab1-fsi (remaining point 1).
+    response: Outcome kept. Against the current-clamp neurons with at least 10 or 50 spikes it still holds;
+      at 100 spikes IPSCs fall below small PSPs (p = 0.048). The D3 deviation is added as for fig7e.
+  - claim: tab2-latency-duration-ei-no-difference
+    agrees: true
+    outcome: not_reproduced
+    reason: Accepts the outcome - the claims file's D10 itself ties reading (a) to the paper's "peak latency",
+      so adopting (a) is justified.
+    response: No change.

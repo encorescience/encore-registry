@@ -299,7 +299,8 @@ def strf_from_events(envf, frames, trig, niter=100, p=0.05):
     T = (np.max(trig) - np.min(trig)) / FS
     if n0 == 0:
         z = np.zeros((NF, NLAG))
-        return dict(rf=z, sig=z, n0=0, w0=0.0, thr=np.inf, mass_thr=np.inf)
+        return dict(rf=z, sig=z, n0=0, w0=0.0, thr=np.inf, mass_thr=np.inf, npos=0,
+                    npos_thr=np.inf)
     w0 = n0 / T
     C = envf.xcorr(frames) * (w0 / PP / n0)
     lags = np.arange(NLAG)
@@ -318,7 +319,14 @@ def strf_from_events(envf, frames, trig, niter=100, p=0.05):
         lab, n = ndimage.label(pos, structure=np.ones((3, 3)))
         masses.append(ndimage.sum(nl_, lab, range(1, n + 1)).max() if n else 0.0)
     mass_thr = float(np.quantile(masses, 0.95))
-    return dict(rf=rf, sig=sig, n0=n0, w0=w0, thr=thr, mass_thr=mass_thr)
+    # count test (a variant added in round 2 for the verifier's problem A): the number of
+    # significant positive pixels against the same count in each shifted STRF; with a pooled
+    # pixel threshold about 5% of pixels pass in any STRF, so a pixel count alone cannot tell a
+    # significant STRF from chance [assumption]
+    npos_null = [int((C[:, (lags - s) % envf.N] > thr).sum()) for s in shifts]
+    npos_thr = float(np.quantile(npos_null, 0.95))
+    return dict(rf=rf, sig=sig, n0=n0, w0=w0, thr=thr, mass_thr=mass_thr,
+                npos=int((sig > 0).sum()), npos_thr=npos_thr)
 
 
 def strf_analytic_sig(rf, n0, dur, p):
@@ -885,6 +893,8 @@ def analyse_strfs(r, envf, faxis, ev, cf=None, classes=("spike", "large", "small
         m = strf_measures(s["rf"], s["sig"], faxis, cf=cf, min_pix=min_pix,
                           mass_thr=s["mass_thr"] if cluster else None, rel=rel)
         m["n0"] = s["n0"]
+        m["npos"], m["npos_thr"] = s["npos"], s["npos_thr"]
+        m["sig_count"] = s["npos"] > s["npos_thr"]
         m["rate"] = s["w0"]
         m["frames"] = fr
         m["rf"], m["sig"] = s["rf"], s["sig"]
