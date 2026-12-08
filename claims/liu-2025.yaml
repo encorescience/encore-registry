@@ -1,0 +1,389 @@
+# Claims for Liu et al. (2025), "Mapping of blood flow and slow speckle tissue dynamics using
+# laser speckle contrast imaging", Biomedical Optics Express, doi:10.1364/boe.570754, tested on
+# DANDI:001541.
+#
+# Provenance: written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub
+# Actions"), 2026-12-08, protocol pilot-20 as stated in docs/protocol.md (Reader, steps 1 to 4).
+#
+# Text read: the version of record, open access, as served by Europe PMC (PMC12684006, JATS XML
+# flattened; paper/10.1364-boe.570754.txt): main text, Materials and methods, figure legends,
+# Discussion. The paper has no supplement. No PDF was supplied. The flattened text drops the
+# three display equations; they were read from the same record's JATS XML on Europe PMC
+# (fullTextXML for PMC12684006) and are, as transcribed there (to be checked against the
+# version of record before use):
+#   Eq. 1  K(T) = std(I(T)) / <I(T)>
+#   Eq. 2  K_FSD(T) = beta^0.5 { rho1^2 [e^(-2 sqrt(x1)) (4 x1 + 6 sqrt(x1) + 3) - 3 + 2 x1] / (2 x1^2)
+#            + 8 rho1 (1 - rho1) [e^(-sqrt(x1)) (2 x1 + 6 sqrt(x1) + 6) - 6 + x1] / x1^2
+#            + (1 - rho1)^2 }^0.5,  x1 = T / tau_c1  (multiple scattering, unordered motion)
+#   Eq. 3  K_SSD(T) = beta'^0.5 { rho'^2 [e^(-2 x2) - 1 + 2 x2] / (2 x2^2)
+#            + 4 rho' (1 - rho') [e^(-x2) - 1 + x2] / x2^2 + (1 - rho')^2 }^0.5,  x2 = T / tau_c2
+#   with beta' = beta (1 - rho1)^2 and rho' = rho2 / (1 - rho1), so rho2 = rho' (1 - rho1).
+#
+# Code: the paper links no repository. Its Data availability says "Data and code used to
+# generate the figures will be available on" DANDI 001541. The reader does not open the
+# dataset's files, so no code was read here; where the dataset holds the paper's code, the
+# author follows it for the details named open below (protocol, Reader step 2), and the
+# Methods come first where they disagree.
+#
+# Data the paper used (from the paper):
+# - Subjects: two C57BL/6 mice (Jackson Laboratory), a 17-week-old male and a 21-week-old
+#   female, each with a ~4 mm cranial window over the right frontoparietal cortex. One mouse
+#   had a permanent dMCA occlusion (FeCl3 thrombosis), the other a 90-minute transient dMCA
+#   compression with a glass micropipette. The paper does not say which mouse had which stroke,
+#   nor which mouse or session Figures 1 and 2 come from.
+# - Imaging: epi-illumination LSCI (853 nm laser, cross-polarized, Basler acA1440-220umNIR,
+#   8-bit). FSD recordings at 4.4 ms exposure, 224 Hz, 10 s; SSD recordings at 100 ms exposure,
+#   10 Hz, 10 min at baseline and from 3 h on, 5 min during the stroke (every 30 minutes),
+#   300 s in the Methods' contrast paragraph. For Figure 1, the same field also imaged with
+#   oblique illumination (~45 degrees). Follow-up at 3, 5, 7, 24 and 48 h after occlusion.
+# - OCT: spectral-domain, 1310 nm, 3.5 x 3.5 mm field, 1000 x 1000 pixels; attenuation map as the
+#   slope of a linear fit to log intensity over 300 um depth starting 250 to 300 um below the
+#   window, from the average of three C-scans.
+# - Measured variables: speckle contrast K(T) at synthetic exposures made by summing
+#   consecutive frames (Figure 1a, "frame binning"); per-pixel fitted beta, rho1, tau_c1 (Eq. 2,
+#   T from 4.4 to 440 ms, beta' fixed at 0.72, rho1 in [0, 1]) and beta', rho', tau_c2 (Eq. 3,
+#   T from 1 to 40 s, beta' fixed at the mean K^2 at the first fitting time point, rho' in
+#   [0, 1]); FSD rate 1/tau_c1, SSD rate 1/tau_c2, rho2; OCT attenuation coefficient.
+#
+# Method details the paper leaves open, with the readings it allows (each criterion names
+# those that bear on it):
+# - Synthetic exposure times: which multiples of T0 are used between 4.4 and 440 ms and between
+#   1 and 40 s. Readings (a) every integer multiple of T0 in the range; (b) a set spaced evenly
+#   on a log scale (powers of two or similar). Frame binning is non-overlapping consecutive
+#   frames (Figure 1a) in both.
+# - The 7 x 7 contrast window. Readings (a) sliding window, one value per pixel; (b)
+#   non-overlapping 7 x 7 blocks.
+# - beta' for SSD, "the mean spatial contrast K^2 at the first fitting timepoint". Readings
+#   (a) per pixel, K^2 at T = 1 s; (b) the field-of-view mean of K^2 at T = 1 s.
+# - Fit details not given (start values, weighting, bounds on tau_c, MATLAB fit options) use
+#   MATLAB fit defaults with nonlinear least squares, a standard choice. Start values can
+#   change a nonlinear fit (MATLAB's fit picks random start points by default for custom
+#   models), so the start values are fixed and stated in the notebook; if the dataset holds
+#   the paper's code, its start values are used.
+# - Pixel threshold for the "region" of reduced SSD in Figures 3(b) and 4(b): the paper gives
+#   none. Readings (a) 1/tau_c2 below half of the pixel's baseline; (b) below three quarters
+#   of it. Both are fixed here, not taken from the paper; (b) is named because the core ROI
+#   averages sit near half of baseline at times the paper still calls reduced (Figures 3(d)
+#   and 4(d)), where (a) would cut the region through the core.
+# - OCT time points: the paper does not list them. OCT could not be taken during the
+#   occlusion (Discussion, paragraph 2), and the Methods do not say whether OCT was taken
+#   before the stroke.
+# - Fitting accuracy "R > 0.95": R read as the correlation between measured and fitted K(T)
+#   (the square root of R^2 when R^2 is reported by the fit).
+# - Vessel and parenchyma masks for Figure 2c were drawn by hand; the stroke-core ROIs
+#   (boxes on the 48-h images of Figures 3 and 4) and the OCT outlines (purple dashed lines)
+#   have no stated coordinates or threshold. If the dataset holds the masks or ROIs, use them;
+#   otherwise they are drawn here and each claim on them rests on that assumption.
+# - Baseline for ratios in Figures 3 and 4 is the pre-stroke session of the same mouse.
+schema_version: 2
+paper: doi:10.1364/boe.570754
+claims:
+- id: fig1b-oblique-vessel-contamination
+  statement: With oblique illumination the FSD tau_c1 map shows more prominent vascular
+    features, and the SSD tau_c2 map shows more vessel contamination in the parenchyma, than
+    with epi-illumination of the same region.
+  source: Results, Fast and slow dynamics measured with oblique- and epi-illumination LSCI,
+    paragraph 1; Figure 1(b)
+  quote: In the oblique-illumination LSCI system, FSD measurements show more prominent vascular
+    features, potentially due to contributions from a larger depth range. For SSD measurements,
+    oblique illumination leads to greater vessel contamination in parenchymal regions compared to
+    epi-illumination.
+  criterion: The paper shows this with maps only. A measure is fixed here. Pixels are split into
+    vessel and parenchyma by a mask (the paper's Figure 2c mask if the dataset holds one;
+    otherwise vessels are pixels with 1/tau_c1 above the 90th percentile of the epi FSD map, an
+    assumption). Vascular contrast of a map is the ratio of median 1/tau_c over vessel pixels
+    to the median over parenchyma pixels. Reproduced when this ratio is larger for oblique
+    than for epi illumination in both the FSD and the SSD maps; partially reproduced when it
+    holds for one.
+- id: fig1c-tau-c1-means
+  statement: The mean tau_c1 over the imaged field is 0.31 ms with oblique illumination and 0.36
+    ms with epi-illumination.
+  source: Results, Fast and slow dynamics measured with oblique- and epi-illumination LSCI,
+    paragraph 1; Figure 1(c1)
+  quote: The mean τ c 1 values for FSD are 0.31 ms for oblique illumination and 0.36 ms for
+    epi-illumination.
+  expected:
+  - quantity: mean tau_c1, oblique illumination
+    value: 0.31
+    tolerance: 0.031
+    unit: ms
+  - quantity: mean tau_c1, epi-illumination
+    value: 0.36
+    tolerance: 0.036
+    unit: ms
+  criterion: Mean over all pixels of the fitted tau_c1 map of Figure 1(b1) (Eq. 2, T from 4.4 to
+    440 ms, beta' 0.72, rho1 in [0, 1]), per illumination. Under each reading of the open
+    exposure set, contrast window and pixel set (all pixels, or pixels with a converged fit),
+    reproduced when both means are within tolerance under one reading.
+- id: fig1c-tau-c2-epi-vs-oblique
+  statement: With epi-illumination the mean tau_c2 is about 1.8 s, while with oblique
+    illumination most tau_c2 values are below 100 ms, suggesting insufficient separation from
+    FSD.
+  source: Results, Fast and slow dynamics measured with oblique- and epi-illumination LSCI,
+    paragraph 1; Figure 1(c2)
+  quote: For SSD, epi-illumination yields a mean τ c 2 of approximately 1.8 s, whereas the
+    oblique-illumination setup shows most τ c 2 values below 100 ms, suggesting insufficient
+    separation from FSD.
+  expected:
+  - quantity: mean tau_c2, epi-illumination
+    value: 1.8
+    tolerance: 0.18
+    unit: s
+  criterion: Fitted tau_c2 maps of Figure 1(b2) (Eq. 3, T from 1 to 40 s). Reproduced when the
+    epi mean is within tolerance and more than half of the oblique pixels have tau_c2 below
+    100 ms, under one reading of the open exposure set, contrast window and beta' (per pixel or
+    field mean); partially reproduced when only one part holds.
+- id: fig1d-fit-accuracy
+  statement: The FSD and SSD model fits of K(T) at the example pixel reach high accuracy (R >
+    0.95).
+  source: Results, Fast and slow dynamics measured with oblique- and epi-illumination LSCI,
+    paragraph 1; Figure 1(d)
+  quote: Both curves achieve high fitting accuracy ( R > 0.95 )
+  criterion: The pixel marked by the white arrow in Figure 1(b) has no stated coordinates, so
+    the claim is judged on the distribution. R is the correlation between measured and fitted
+    K(T) over the fitting range, computed per pixel. Reproduced when the median of R over all
+    pixels exceeds 0.95 for each of the four fits (FSD and SSD, epi and oblique); partially
+    reproduced when it holds for the epi fits only. The use of the median over pixels and the
+    partial rule are fixed here, as the paper names only the one pixel.
+- id: fig1d-epi-higher-kssd
+  statement: In SSD measurements, epi-illumination gives higher K_SSD values than oblique
+    illumination, indicating greater sensitivity to slow dynamics.
+  source: Results, Fast and slow dynamics measured with oblique- and epi-illumination LSCI,
+    paragraph 1; Figure 1(d2)
+  quote: Notably, in SSD measurements, epi-illumination produces higher K S S D values than
+    oblique-illumination, further indicating enhanced sensitivity to slow dynamics.
+  criterion: K(T) from the SSD recordings (Eq. 1, 7 x 7 window, averaged over the recording) at
+    every synthetic exposure from 1 to 40 s. Reproduced when the field-of-view median K is
+    higher with epi than with oblique illumination at every exposure in that range; partially
+    reproduced when it is higher at most of them.
+- id: beta-calibration
+  statement: The coherence factor beta of the system, from a static phantom, is K^2 of about
+    0.72.
+  source: Materials and methods, Theory and model fitting for fast and slow dynamics, paragraph
+    5
+  quote: We calibrated the β parameter from a static phantom measurement [ 25 , 30 ], which is
+    obtained as β = K 2 ≈ 0.72 in our system
+  expected:
+  - quantity: beta, K^2 of the static phantom averaged over the field
+    value: 0.72
+    tolerance: 0.072
+  criterion: K from a 7 x 7 window averaged across the field of view of the phantom recording,
+    squared. Testable only when the dataset holds the phantom recording.
+- id: fig2a-fsd-highest-in-vessels
+  statement: rho1 and 1/tau_c1 are highest in the pial vessels, where blood flow is fastest and
+    blood volume largest.
+  source: Results, Fast and slow dynamics in parenchyma and pial vessels, paragraph 1; Figure
+    2(a)
+  quote: As expected, ρ 1 and 1 / τ c 1 were highest in the pial vessels, where blood flow is
+    fastest and blood volume is largest
+  criterion: With the vessel and parenchyma masks of Figure 2(c) (from the dataset if held;
+    otherwise drawn here by hand on the epi FSD map, an assumption), reproduced when the
+    median rho1 and the median 1/tau_c1 over vessel pixels both exceed those over parenchyma
+    pixels.
+- id: fig2b-rho2-lower-in-vessels
+  statement: The fraction of slow dynamics rho2 is lower in pial vessels than in the
+    parenchyma, while the SSD rate 1/tau_c2 is similar in the two compartments.
+  source: Results, Fast and slow dynamics in parenchyma and pial vessels, paragraph 1; Figure
+    2(b)
+  quote: ρ 2 was lower in vessels compared to the parenchyma, while the decay rate 1 / τ c 2 was
+    similar in the two compartments
+  criterion: rho2 = rho' (1 - rho1) per pixel. With the masks of Figure 2(c), reproduced when the
+    mean rho2 over vessel pixels is below that over parenchyma pixels and the mean 1/tau_c2 of
+    the two compartments differ by less than 10% of the parenchyma value (the paper gives no
+    test or threshold for "similar"; the 10% bound is fixed here, an assumption). Partially reproduced when
+    only the rho2 part holds.
+- id: fig2c-rho2-means
+  statement: The vessel region has a lower average rho2 (0.028) than the parenchyma (0.038).
+  source: Results, Fast and slow dynamics in parenchyma and pial vessels, paragraph 1; Figure
+    2(c)
+  quote: The vessel region exhibited a lower average ρ 2 value (0.028) compared to the parenchyma
+    (0.038).
+  depends_on:
+  - fig2b-rho2-lower-in-vessels
+  expected:
+  - quantity: mean rho2, vessel pixels
+    value: 0.028
+    tolerance: 0.0028
+  - quantity: mean rho2, parenchyma pixels
+    value: 0.038
+    tolerance: 0.0038
+  criterion: Means over the hand-segmented pixels of Figure 2(c). The masks are the paper's if
+    the dataset holds them; otherwise any mask drawn here makes the outcome rest on that
+    assumption. Reproduced when both means are within tolerance under one reading of the open
+    beta' (per pixel or field mean) and exposure set.
+- id: fig2c-rho2-not-zero-in-vessels
+  statement: For most vessel pixels rho2 does not approach zero, suggesting that LSCI keeps
+    sensitivity to SSD from tissue around and beneath the vessels.
+  source: Results, Fast and slow dynamics in parenchyma and pial vessels, paragraph 1; Figure
+    2(c)
+  quote: However, for most of the pixels, ρ 2 values did not approach zero
+  depends_on:
+  - fig2c-rho2-means
+  criterion: The paper sets no cut-off for "approach zero". One is fixed here as 10% of the
+    paper's mean vessel rho2 (0.0028), a stated assumption. Reproduced when more than half of
+    the vessel pixels have rho2 above it.
+- id: fig3a-permanent-fsd-reduced
+  statement: After permanent dMCA occlusion, the blood flow rate 1/tau_c1 is reduced by more
+    than 80% in ischemic regions, and the reduction persists over the 48 hours of imaging.
+  source: Results, Slow dynamics offer spatiotemporally distinct information from blood flow in
+    a permanently stroked mouse, paragraph 1; Figure 3(a, d)
+  quote: our results verified the decreased blood flow in FSD 1 / τ c 1 —reduced more than 80% in
+    ischemic regions—which persisted over the 48 hours of imaging
+  criterion: 1/tau_c1 averaged over the stroke-core ROI (box on the 48-h images, Figure 3), as a
+    fraction of the same ROI at baseline. The sentence can be read as (a) the reduction of more
+    than 80% persists, fraction below 0.2 at every post-occlusion time point to 48 h; (b) flow
+    is reduced by more than 80% at the first post-occlusion measurement and stays below
+    baseline (fraction below 1) at every time point to 48 h. Reproduced when the reading
+    holds; partially reproduced when the reduction persists but never exceeds 80%.
+- id: fig3c-permanent-core-expands
+  statement: The reduced blood flow after permanent occlusion is accompanied by a stroke core,
+    seen as raised OCT attenuation, that expands over time.
+  source: Results, Slow dynamics offer spatiotemporally distinct information from blood flow in
+    a permanently stroked mouse, paragraph 1; Figure 3(c)
+  quote: was accompanied by an expanding stroke core in OCT scattering
+  criterion: The paper gives no threshold for the outline of raised attenuation. Readings (a)
+    pixels above the baseline attenuation map's mean plus two standard deviations; (b) pixels
+    above 1.5 times the baseline median. Both are fixed here, not taken from the paper, and
+    need a pre-stroke OCT map, which the Methods do not mention; without one, the reference is
+    the first post-occlusion OCT map outside the 48-h LSCI core box, an assumption. Reproduced
+    when, under one reading, the area of the outline at 48 h exceeds its area at the first
+    post-occlusion OCT time point (the paper does not say which time point that is).
+- id: fig3b-permanent-ssd-fourfold-1h
+  statement: Within 1 h of permanent occlusion, the SSD rate 1/tau_c2 falls more than four-fold
+    over a cortical area in and around the stroke core.
+  source: Results, Slow dynamics offer spatiotemporally distinct information from blood flow in
+    a permanently stroked mouse, paragraph 1; Figure 3(b)
+  quote: Within 1 h of occlusion, the rate 1 / τ c 2 associated with SSD decreased more than
+    four-fold over a cortical area in and around the stroke core
+  criterion: 1/tau_c2 averaged over the stroke-core ROI at the measurement nearest 1 h after
+    occlusion (30 or 60 minutes), divided by baseline. Reproduced when the ratio is below 0.25
+    at one of the measurements within 1 h.
+- id: fig3b-permanent-ssd-region-contracts
+  statement: Beyond 3 h after permanent occlusion, the region of slowed SSD contracts, shows
+    fluctuations, and overlaps the stroke core seen by OCT attenuation.
+  source: Results, Slow dynamics offer spatiotemporally distinct information from blood flow in
+    a permanently stroked mouse, paragraph 1; Figure 3(b, c)
+  quote: Beyond 3 h post-occlusion, this region of slowed cellular dynamics contracted and showed
+    fluctuations in 1 / τ c 2 ( Fig. 3(b) ), overlapping with the stroke core (purple dashed lines)
+    identified by OCT attenuation
+  depends_on:
+  - fig3c-permanent-core-expands
+  criterion: The slowed region is the set of pixels with 1/tau_c2 below a fraction of the same
+    pixel's baseline, under readings (a) one half and (b) three quarters (header; thresholds
+    fixed here, as the paper gives none). Reproduced when its area at
+    every time point from 3 h on is smaller than at the 1 h measurement, and at 48 h more than
+    half of it lies within the OCT outline of fig3c-permanent-core-expands under the reading
+    used there.
+- id: fig3d-permanent-ssd-half-baseline
+  statement: In the permanent stroke core, while blood flow stays reduced, 1/tau_c2 gradually
+    increases and returns to about half of its baseline beyond 3 h.
+  source: Results, Slow dynamics offer spatiotemporally distinct information from blood flow in
+    a permanently stroked mouse, paragraph 1; Figure 3(d)
+  quote: While blood flow remained decreased, 1 / τ c 2 gradually increased and returned to ∼ 1 /
+    2 of its baseline value beyond 3 h
+  expected:
+  - quantity: core 1/tau_c2 beyond 3 h, fraction of baseline
+    value: 0.5
+    tolerance: 0.05
+  criterion: Core ROI averages (box on the 48-h images of Figure 3), each as a fraction of
+    baseline. The paper does not say which time points "beyond 3 h" means. Readings (a) the
+    mean over 3, 5, 7, 24 and 48 h; (b) each of these time points. Reproduced when, under (a)
+    or at a majority of points under (b), the fraction is within tolerance, it is above the 1 h
+    value, and 1/tau_c1 stays below baseline at all of them.
+- id: fig4a-transient-fsd-reduced
+  statement: During the 90-minute transient occlusion, 1/tau_c1 shows widespread decreases in
+    blood flow of over 80% compared with baseline.
+  source: Results, Reperfusion alters the evolution of fast and slow dynamics in a transiently
+    stroked mouse, paragraph 1; Figure 4(a)
+  quote: During the occlusion period, 1 / τ c 1 showed widespread decreases in blood flow of over
+    80% compared to baseline
+  criterion: 1/tau_c1 in the core ROI of Figure 4 as a fraction of baseline. Reproduced when it is
+    below 0.2 at every measurement during occlusion (30, 60 and 90 minutes).
+- id: fig4b-transient-ssd-region-contracts
+  statement: In the transient stroke, 1/tau_c2 is reduced in and around the stroke core up to 60
+    minutes of occlusion, and by about 90 minutes the region of reduced SSD has contracted to
+    closely match the stroke core.
+  source: Results, Reperfusion alters the evolution of fast and slow dynamics in a transiently
+    stroked mouse, paragraph 1; Figure 4(b, c)
+  quote: Similar to the permanent stroke results, 1 / τ c 2 was reduced in and around the stroke
+    core (purple dashed lines) leading up to 60 minutes of occlusion. At around 90 minutes, this
+    region of reduced SSD had contracted, closely matching the stroke core
+  criterion: Reduced region as in fig3b-permanent-ssd-region-contracts (pixels below one half,
+    or three quarters, of their baseline 1/tau_c2). Reproduced when the region is present at
+    30 and 60 minutes and its area at 90 minutes is smaller than at 60 minutes. "Closely
+    matching the stroke core" is not judged, since no OCT was taken during the occlusion
+    (Discussion, paragraph 2) and the paper gives no measure of the match; the overlap with
+    the OCT outline at the first post-occlusion OCT time point is reported.
+- id: fig4-reperfusion-fsd-recovers
+  statement: After the occlusion is released, 1/tau_c1 in the pial vessels recovers to baseline
+    between the 90-minute (pre-reperfusion) and 1.5 h (post-reperfusion) measurements.
+  source: Results, Reperfusion alters the evolution of fast and slow dynamics in a transiently
+    stroked mouse, paragraph 1; Figure 4(a)
+  quote: reperfusion was verified by the recovery of 1 / τ c 1 to baseline levels in the pial
+    vessels between 90 minute (pre-reperfusion) and 1.5 h (post-reperfusion) measurements
+  criterion: Mean 1/tau_c1 over pial vessel pixels in the ischemic territory (vessels masked as in
+    fig2a-fsd-highest-in-vessels on the baseline map), as a fraction of baseline. Reproduced
+    when it is more than 10% below baseline at 90 minutes and within 10% of baseline or above
+    it at 1.5 h. The paper does not say how long after the release the 1.5 h measurement was
+    taken; the author takes the first measurement after the release.
+- id: fig4b-transient-ssd-falls-then-recovers
+  statement: In contrast to blood flow, SSD 1/tau_c2 decreases further after reperfusion, while
+    the affected region gradually shrinks and returns to baseline within 5 h.
+  source: Results, Reperfusion alters the evolution of fast and slow dynamics in a transiently
+    stroked mouse, paragraph 1; Figure 4(b)
+  quote: In contrast, SSD 1 / τ c 2 further decreased after reperfusion, although the affected
+    region gradually shrank and returned to baseline within 5 h
+  criterion: Core ROI 1/tau_c2 lower at 1.5 h than at 90 minutes, and the area of the reduced
+    region (pixels below one half, or three quarters, of their baseline 1/tau_c2, as in
+    fig3b-permanent-ssd-region-contracts)
+    decreasing from 1.5 h to 3 h to 5 h, with less than 10% of its 1.5 h area left at 5 h (a
+    threshold fixed here for "returned to baseline"). Reproduced when all hold; partially
+    reproduced when the further decrease holds but the region does not return by 5 h.
+- id: fig4d-transient-ssd-half-to-quarter
+  statement: In the transient stroke core, 1/tau_c2 falls from about half of baseline before
+    reperfusion to about a quarter of baseline after reperfusion.
+  source: Results, Reperfusion alters the evolution of fast and slow dynamics in a transiently
+    stroked mouse, paragraph 1; Figure 4(d)
+  quote: Averaging over an ROI in the core showed that 1 / τ c 2 was reduced from ∼ 1 / 2 of
+    baseline pre-reperfusion to ∼ 1 / 4 of baseline after reperfusion
+  expected:
+  - quantity: core 1/tau_c2 at 90 minutes (pre-reperfusion), fraction of baseline
+    value: 0.5
+    tolerance: 0.05
+  - quantity: core 1/tau_c2 after reperfusion, fraction of baseline
+    value: 0.25
+    tolerance: 0.025
+  criterion: ROI as the box on the 48-h images of Figure 4. "After reperfusion" can be read as
+    (a) the 1.5 h measurement or (b) the minimum over measurements before 5 h. Reproduced
+    when both values are within tolerance under one reading.
+- id: fig4d-transient-above-baseline-late
+  statement: Beyond 5 h after transient occlusion, both 1/tau_c1 and 1/tau_c2 rise above their
+    baseline values, also outside the stroke core.
+  source: Results, Reperfusion alters the evolution of fast and slow dynamics in a transiently
+    stroked mouse, paragraph 1; Figure 4(d)
+  quote: Beyond 5 h, blood flow indicated by 1 / τ c 1 and cellular dynamics rate 1 / τ c 2 both
+    increased to a level higher than baseline values ( Fig. 4(d) ), not limited to the stroke core
+  criterion: Core ROI averages at 7, 24 and 48 h, and the field-of-view median outside the 48-h
+    OCT outline, as fractions of baseline. Reproduced when both rates are above 1 in the core
+    at a majority of these time points and above 1 outside the core at one or more of them;
+    partially reproduced when only the core part holds.
+checks:
+- date: 2026-12-08
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - Header, fit details. MATLAB fit draws random start points for custom models by default, so start values can change the fitted tau_c; no longer called a standard choice that cannot matter. Start values are now fixed and stated, the paper's code taking precedence if the dataset holds it.
+  - Header, new open detail on the pixel threshold for the region of reduced SSD. The paper gives none; the file fixed one half of baseline, but the core ROI sits near one half of baseline in Figures 3(d) and 4(d) when the paper still calls it reduced, so that threshold alone would split the core. Reading (b), three quarters, added; applied in fig3b-permanent-ssd-region-contracts, fig4b-transient-ssd-region-contracts and fig4b-transient-ssd-falls-then-recovers.
+  - Header, new open detail on OCT time points. The paper does not list them, says OCT could not be taken during occlusion (Discussion, paragraph 2) and does not say a pre-stroke OCT was taken.
+  - fig1c-tau-c2-epi-vs-oblique, statement. "too short to be separated from FSD" stated as fact what the paper offers as "suggesting insufficient separation from FSD"; now the paper's wording.
+  - fig1d-fit-accuracy, criterion. "the median pixel" of a map is undefined; now the median of per-pixel R over all pixels, with the median and the partial rule named as fixed here.
+  - fig2b-rho2-lower-in-vessels, criterion. The 10% bound for "similar" was called the protocol's default tolerance, which applies to reported numbers; now named as an assumption.
+  - fig2c-rho2-not-zero-in-vessels, statement. The paper's "suggesting" was stated as fact; restored.
+  - fig3a-permanent-fsd-reduced, criterion. "reduced more than 80% ... which persisted" allows two readings (the 80% reduction persists; the reduction persists after reaching 80%); both now named, the file had only the second.
+  - fig3c-permanent-core-expands, criterion. It asserted the first OCT time point is 3 h, which the paper does not say, and both thresholds need a pre-stroke OCT map the Methods do not mention; now the first post-occlusion OCT time point, with a stated fallback reference and the thresholds named as fixed here.
+  - fig4b-transient-ssd-region-contracts, criterion. The statement includes the reduction at 30 and 60 minutes and the match to the stroke core, which the criterion did not judge; the reduction up to 60 minutes is now required, and the match is said to be reported only, since no OCT exists during occlusion and the paper gives no measure.
+  - fig4-reperfusion-fsd-recovers, criterion. It required vessel 1/tau_c1 below 0.2 of baseline at 90 minutes, carrying the core-wide 80% of fig4a-transient-fsd-reduced to vessels where the paper states no size; now a reduction beyond 10% at 90 minutes, and the timing of the 1.5 h measurement after release is named as open.
+  - Open. Which mouse had which stroke, and which mouse and session Figures 1 and 2 show, are not stated; the author must find them in the dataset.
+  - Open. Several criteria rest on measures and thresholds fixed by the reader where the paper shows maps only (fig1b-oblique-vessel-contamination vessel percentile, fig2c-rho2-not-zero-in-vessels cut-off, fig3c OCT outline thresholds, fig4b 10% area for returned to baseline); each is named as an assumption and outcomes on them rest on it.
+  - Open. The display equations were transcribed from the JATS XML, not the flattened text; they should be checked against the version of record before use.
