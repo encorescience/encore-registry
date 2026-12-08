@@ -1,0 +1,298 @@
+schema_version: 3
+id: melillo-2015-01
+datasets:
+- archive: physionet
+  id: shareedb
+  version: 1.0.0
+  doi: 10.13026/c2rc7c
+  relation: primary
+paper: doi:10.1371/journal.pone.0118504
+date: 2026-12-08
+entry: melillo-2015
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/48060001672
+outcomes:
+- claim: cohort
+  outcome: reproduced
+  notebook: reproduce_melillo_2015.ipynb
+  output: claim:cohort
+  measured: [139, 49, 90, 71.76, 6.95, 17, 11, 3, 3]
+  notes: info.txt holds 139 patients, 49 F (one more coded m), 90 M, age 71.76 +/- 6.95 years, and 17
+    events (11 myocardial infarctions, 3 strokes, 3 syncopes). Every count matches exactly. One
+    patient (02328) is 46 years old, where the paper describes patients aged 55 and over.
+- claim: table1-values
+  outcome: reproduced
+  notebook: reproduce_melillo_2015.ipynb
+  output: claim:table1-values
+  notes: The dataset holds 10 of the 20 variables of Table 1 (age, sex, smoking, diastolic and
+    systolic pressure, BMI, BSA, IMT, LVMi, ejection fraction). All 20 of their values (two groups)
+    are within 10%, most to the printed decimal (age 71.43 and 74.12, LVMi 130.06 and 140.24,
+    systolic pressure 136.60 and 141.71). Family history of hypertension and of stroke, diabetes,
+    total, LDL and HDL cholesterol and the four drug classes are not in the dataset, so 20 of the
+    claim's 40 values are untested. The group sizes with a value (IMT 111 and 15, LVMi 111 and 17)
+    fit the paper's Table 4 denominators.
+  deviations:
+  - Half of Table 1 cannot be tested, as the dataset lacks those variables.
+- claim: table1-no-difference
+  outcome: reproduced
+  notebook: reproduce_melillo_2015.ipynb
+  output: claim:table1-no-difference
+  notes: No tested variable differs at p < 0.05 under Student's t-test and Pearson's chi-square
+    (smallest p 0.135 for LVMi, a difference of 10.17 g/m2), nor under Welch's test and the Yates
+    correction. Student's test gives the paper's p for age (0.136), systolic pressure, BMI, IMT,
+    LVMi and ejection fraction; Welch's gives its p for diastolic pressure (0.204, Student 0.219);
+    Pearson's chi-square gives its p for sex (0.277). Smoking (0.951 against 0.983) and BSA (0.458
+    against 0.442) differ slightly.
+  deviations:
+  - Tested on the 10 variables the dataset holds; the other 10 of Table 1 are untested.
+  - The paper does not say which t-test variant it used; its printed p-values fit Student's test
+    for six variables and Welch's for diastolic pressure.
+- claim: chi2-feature-ranking
+  outcome: not_reproduced
+  notebook: reproduce_melillo_2015.ipynb
+  output: claim:chi2-feature-ranking
+  assumed: true
+  notes: Over 20 repeats the median overlap of the top 10 with the paper's 10 features is 4 (MDL
+    discretisation before SMOTE), 3 (MDL after), 3 (equal-frequency before) and 3 (equal-frequency
+    after); the range over repeats is 0 to 6. CD and SampEn are never both in the top 3. With MDL
+    before SMOTE no feature has a non-zero statistic, as the 10 training events give no MDL cut,
+    and the top 10 is the file order. The five seeds give medians of 3 to 4 under every reading,
+    and the dataset's annotations (RR reading a) give 2 to 4, with CD and SampEn in the top 3 in 1
+    of 20 repeats under two readings.
+  deviations:
+  - RR intervals from gqrs on the ECG (claims file reading b), as the dataset's annotations mark
+    two or three beats per heartbeat in many records; the annotations (reading a) were run as a
+    variant and give the same outcome.
+  - Assumed, as the paper does not give them, an artefact rule (intervals between 0.3 and 2.0 s and
+    within 20% of the local median, segments with at least 95% kept), a form of the stationarity
+    test of Borgnat et al. (2010) for the unnamed reference [30], candidate segments every 10
+    minutes from 08:00 to 20:00, and the feature definitions listed in sharee.py (CD fit range,
+    DIV as 1/Lmax, recurrence lines). The outcome rests on these choices.
+  - For 12 of 139 records no stationary usable daytime segment was found; 5 take a usable segment
+    that failed the test and 7 the segment with the most clean intervals (below 95%).
+  - The pipeline (segment, split, SMOTE) is repeated 20 times and judged on the median, as the
+    claims file says; the HRV claims share one pipeline and so one generator, seeded from this
+    claim's id.
+- claim: cfs-subset
+  outcome: not_reproduced
+  notebook: reproduce_melillo_2015.ipynb
+  output: claim:cfs-subset
+  assumed: true
+  seed_sensitive: true
+  notes: Before SMOTE, CFS with MDL discretisation selects no feature in 19 of 20 repeats. After
+    SMOTE no subset is chosen twice; subsets hold a median of 9 features and a median of 3 of the
+    paper's 8 (range 1 to 5). The criterion's most frequent subset is then a tie among 20 subsets
+    chosen once; the first listed holds 13 features, 3 of them the paper's. Under the seeds +1000
+    to +4000 that subset's overlap is 4, 4, 4 and 3 (a partial result for three seeds), while the
+    median overlap is 3 under all five. The dataset's annotations give a median overlap of 3.
+  deviations:
+  - Weka's CfsSubsetEval and BestFirst re-implemented (symmetrical uncertainty on MDL-discretised
+    features, forward search stopping after 5 non-improving expansions), not Weka itself.
+  - The same RR, segment and feature assumptions as chi2-feature-ranking.
+- claim: fig1-rf-importance
+  outcome: not_reproduced
+  notebook: reproduce_melillo_2015.ipynb
+  output: claim:fig1-rf-importance
+  assumed: true
+  notes: By median rank over 20 repeats, 1 of the 9 selected features other than TP is in the top 10
+    under mean decrease in impurity and 1 under permutation importance (0 to 2 over the five seeds).
+    TP ranks 20.5 and 14.5, CD 13.5 and 26, SampEn 5.5 and 26. The dataset's annotations give 3 and
+    0 of 9.
+  deviations:
+  - RF importance from scikit-learn's forest (300 trees, 5 features, entropy splits) on the
+    SMOTE-balanced training set; permutation importance on the original training set by AUC, 5
+    permutations. The paper names neither the measure nor the settings.
+  - The same RR, segment and feature assumptions as chi2-feature-ranking.
+- claim: table2-best-feature-set
+  outcome: not_reproduced
+  notebook: reproduce_melillo_2015.ipynb
+  output: claim:table2-best-feature-set
+  assumed: true
+  notes: In 10-fold cross-validation on the SMOTE-balanced training set (medians over 10 repeats),
+    all 33 features give the highest AUC and accuracy for every classifier, for example AB 97.3
+    against 95.7 (chi-squared set) and NB 83.2 against 77.9 (CFS set). The text's choice matches
+    for RF and SVM only, 2 of 6 by AUC and by accuracy.
+  deviations:
+  - Only the paper's named subsets (reading 1) were cross-validated; the subsets selected here
+    (reading 2) were not, for time.
+  - 10 repeats under the base seed in place of 20, and no further seeds, as each repeat takes 24
+    cross-validations including an MLP of 1800 epochs; seed sensitivity is not known.
+  - Classifiers are scikit-learn equivalents of Weka's with the Table 2 parameters (C4.5 as an
+    entropy tree with Weka's pessimistic pruning but no subtree raising; AdaBoostM1 as SAMME;
+    MLP trained per instance as Weka does; SVM with C 1 and inputs scaled to 0 to 1).
+- claim: table2-cv-performance
+  outcome: partially_reproduced
+  notebook: reproduce_melillo_2015.ipynb
+  output: claim:table2-cv-performance
+  assumed: true
+  measured: [95.7, 86.0, 92.4, 81.0, 82.1, 79.1, 83.7, 73.8, 88.7, 84.6, 95.7, 74.2, 77.9, 70.2, 91.2,
+    45.4, 97.9, 91.9, 96.0, 88.4, 98.9, 92.2, 98.8, 87.1]
+  notes: Under SMOTE reading a (training set oversampled to 73 + 73, then cross-validated), 20 of
+    24 values are within 10% of Table 2; NB sensitivity and specificity (91.2 and 45.4 against
+    78.1 and 63.0) and the MLP and SVM sensitivities (95.7 and 98.8, above the band) miss. Under
+    reading b (SMOTE inside each training fold, validation on real patients) 6 of 24 hold, every
+    AUC is between 52.3 and 59.7, and the sensitivities between 10 and 60%. The values of reading
+    a come largely from synthetic copies of the validation fold's events made before the split.
+  deviations:
+  - 10 repeats under the base seed in place of 20, and no further seeds (see
+    table2-best-feature-set); the AUC range over repeats is reported per classifier.
+  - The same RR, segment, feature and classifier assumptions as above.
+- claim: table3-rf-test
+  outcome: not_reproduced
+  notebook: reproduce_melillo_2015.ipynb
+  output: claim:table3-rf-test
+  assumed: true
+  measured: [80.4, 14.3, 91.8, 54.9]
+  notes: Medians over 20 test sets of 7 events and 49 non-events; accuracy 80.4% and specificity
+    91.8% are within tolerance (55% and 90% of repeats), sensitivity 14.3% (no repeat within) and
+    AUC 54.9% (1 of 20 within) are not. AUC ranges from 37.0 to 86.2 over repeats. RF has the
+    highest median specificity but SVM the highest accuracy (81.2%). Under the five seeds the RF
+    AUC is 54.9 to 59.0 and the sensitivity 0 to 21.4%; with the dataset's annotations AUC 51.8%.
+    Predicting low risk for everyone gives 87.5% accuracy on these test sets.
+  deviations:
+  - The paper reports one unrecorded split; the claims file's 20-repeat median is used.
+  - The same RR, segment, feature and classifier assumptions as above.
+- claim: table3-other-classifiers
+  outcome: not_reproduced
+  notebook: reproduce_melillo_2015.ipynb
+  output: claim:table3-other-classifiers
+  assumed: true
+  measured: [58.3, 76.8, 21.4, 85.7, 52.4, 67.9, 28.6, 75.5, 59.2, 67.0, 28.6, 69.4, 58.7, 53.6, 71.4,
+    53.1, 54.5, 81.2, 14.3, 89.8]
+  notes: 6 of 20 values are within tolerance (AB specificity, C4.5 accuracy and specificity, MLP
+    AUC, SVM accuracy and specificity); 6 to 8 under the five seeds. Test AUCs are 52.4 to 59.2%.
+    With the subsets selected here (variant) 11 of 20 hold, mostly accuracies and specificities;
+    with the dataset's annotations 1 of 20.
+  deviations:
+  - The same RR, segment, feature and classifier assumptions as above.
+- claim: fig2-svm-highest-auc
+  outcome: not_reproduced
+  notebook: reproduce_melillo_2015.ipynb
+  output: claim:fig2-svm-highest-auc
+  assumed: true
+  measured: [54.5, 54.9]
+  notes: Median test AUCs, MLP 59.2, NB 58.7, AB 58.3, RF 54.9, SVM 54.5, C4.5 52.4%. SVM first and
+    RF second in 1 of 20 repeats. No seed puts SVM and RF in the top two; three seeds put RF first.
+  deviations:
+  - The same RR, segment, feature and classifier assumptions as above.
+- claim: table4-echographic
+  outcome: partially_reproduced
+  notebook: reproduce_melillo_2015.ipynb
+  output: claim:table4-echographic
+  measured: [63.51, 85.94, 11.76, 97.3, 49.19, 88.89, 6.67, 100.0]
+  notes: Over all patients with a value (17 events and 111 without for LVMi, 15 and 111 for IMT,
+    the paper's denominators) the AUCs are 63.51% (paper 63.5) and 49.19% (49.1). No reading
+    reproduces accuracy, sensitivity and specificity; each holds 2 of 8 values. With the cut-off
+    maximising accuracy (reading 1b, the values given as measured) both sensitivities are below
+    45% (11.8 and 6.7%), the partial result of the criterion; with Youden's cut-off (1a) LVMi
+    sensitivity is 76.5%; on the test sets with a cut-off chosen on the training set (2c) 71.4 and
+    16.7%. Test-set AUCs are 63.1 and 49.7%.
+  deviations:
+  - The paper does not give the decision rules' cut-offs; three readings named by the criterion
+    were run, and the outcome follows the criterion's rule of one reading.
+- claim: fig2-hrv-above-echo
+  outcome: not_reproduced
+  notebook: reproduce_melillo_2015.ipynb
+  output: claim:fig2-hrv-above-echo
+  assumed: true
+  notes: Every HRV classifier's median test AUC (52.4 to 59.2%, RF 54.9%, 54.9 to 59.0 over the
+    seeds) is below the AUC of LVMi (63.5% over all patients, 63.0% on the test sets), so the first
+    part fails under both readings. LVMi has a higher AUC than IMT (49.2%), as the paper says.
+  deviations:
+  - The same RR, segment, feature and classifier assumptions as above.
+- claim: other-clinical-auc
+  outcome: partially_reproduced
+  notebook: reproduce_melillo_2015.ipynb
+  output: claim:other-clinical-auc
+  notes: Diastolic pressure has AUC 0.420 over all patients (0.407 on the test sets), below 0.5;
+    systolic pressure 0.550 (0.526), above. Total cholesterol is not in the dataset. Of the other
+    variables, weight, height, BSA and ejection fraction are below 0.5 and age (0.616) and BMI
+    (0.502) above.
+  deviations:
+  - Total cholesterol, one of the three variables the criterion names, is not in the dataset.
+- claim: fig3-tree-rules
+  outcome: not_reproduced
+  notebook: reproduce_melillo_2015.ipynb
+  output: claim:fig3-tree-rules
+  assumed: true
+  notes: HRVTi is the root of the largest-weight tree of the AB model (chi-squared 10 of the paper,
+    120 iterations) in 2 of 20 repeats, with thresholds 18.7 and 11.4, neither within 13.6 +/- 1.36;
+    0 to 3 of 20 over the five seeds. No repeat has the paper's rule. Roots are LF% and SampEn 4
+    times each, HF and CD 3 each, HRVTi and SDNN twice, SD2 and LF peak once. HRVTi spans 2.35 to
+    23.08 (median 9.45), the scale of the paper's threshold.
+  deviations:
+  - AdaBoostM1 as SAMME boosting of a re-implemented C4.5 (Weka's pessimistic pruning, no subtree
+    raising), not Weka's.
+  - The same RR, segment and feature assumptions as above.
+findings:
+- kind: other
+  about: data
+  severity: major
+  notebook: reproduce_melillo_2015.ipynb
+  output: finding-qrs-multiple-detections
+  statement: The beat annotations (.qrs, unaudited) mark two or three beats per heartbeat in many
+    records. In 37 of 139 records they hold more than 1.5 marks per beat detected on the ECG by
+    gqrs in the daytime windows (11 above 2.5), and 40 records average more than 120 marks per
+    minute over the whole recording (up to 199). In record 02226 the marks come in threes, 0.26 s
+    apart, where the ECG has one beat per 0.97 s. RR intervals taken from the annotations are wrong
+    for these records, and no file flags them.
+- kind: data_missing
+  severity: major
+  notebook: reproduce_melillo_2015.ipynb
+  output: finding-clinical-missing
+  statement: info.txt holds 10 of the 20 clinical variables of the paper's Table 1. Family history
+    of hypertension and of stroke, diabetes, total, LDL and HDL cholesterol, and alpha-blockers,
+    beta-blockers, ACE inhibitors and dihydropyridines are not in the dataset, so half of Table 1
+    and the cholesterol ROC of the Results cannot be checked.
+- kind: metadata_error
+  severity: minor
+  notebook: reproduce_melillo_2015.ipynb
+  output: finding-info-header
+  statement: The header of info.txt names two columns SBP; the second holds the diastolic pressure
+    (54 to 100 mmHg; the legend lists DBP). One sex is coded m in place of M, and missing values are
+    coded both n/a and nan.
+- kind: other
+  about: data
+  severity: minor
+  notebook: reproduce_melillo_2015.ipynb
+  output: finding-clinical-missing
+  statement: Patient 02328 is 46 years old, where the paper and the README describe patients aged 55
+    and over.
+- kind: metadata_error
+  severity: minor
+  notebook: reproduce_melillo_2015.ipynb
+  output: finding-readme-suffix
+  statement: The README says the annotation files have the suffix .wqrs0; the files of version 1.0.0
+    are .qrs, and ANNOTATORS names the annotator qrs.
+- kind: methods_unavailable
+  statement: The paper does not give the QRS detector (reference [29] is not named in the text), how
+    ectopic beats and artefacts were handled, the daytime window, the stationarity test [30] and its
+    settings, the definitions of DIV and of the correlation dimension's fit, the classifier software
+    and its unstated defaults, or the random draws of the segment, split, SMOTE and folds. Questions
+    for the authors. Which detector produced the RR series, and were they the database's .qrs
+    annotations? How were artefacts and non-stationary segments handled, and what were the test's
+    settings? What software and seed produced Tables 2 and 3? This attempt chose gqrs, a 20%
+    artefact rule, a surrogate test after Borgnat et al. (2010) and scikit-learn equivalents of
+    Weka, and the HRV outcomes rest on these choices.
+- kind: other
+  about: paper
+  statement: The Table 2 denominators (multiples of 1/73) show that the 10 training events were
+    oversampled by SMOTE to 73 before the 10-fold cross-validation, so the folds validate on
+    synthetic instances made from the validation events. Here that procedure gives Table 2-like
+    values (20 of 24 within 10%), while SMOTE inside each training fold gives AUCs of 52 to 60%
+    and test-set AUCs of 52 to 59%.
+- kind: paper_inconsistency
+  statement: The Figure 3 legend gives the LF threshold as 0.001 s2 and the Results as 0.011 s2; the
+    LVMi accuracy of Table 4 (69.5%) lies outside its printed confidence interval (69.9 to 73.0);
+    RF with all 33 features uses 5 random features, below the lower bound log2(33)+1 of the S2
+    Appendix; and Table 4's denominators (17 events for LVMi) show it was computed on all patients,
+    while the Results describe the comparison of Figure 2 on the test set.
