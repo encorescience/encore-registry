@@ -1,0 +1,49 @@
+# Questions from attempt kim-2020-01 (author-revise-1, 2026-11-09) about the claims file
+# claims/kim-2020.yaml. Each is asked under docs/protocol.md, Author, step 1.6, and "Hand over for
+# verification": the round-1 verifier reported it, and the attempt tests the claims as the file
+# has them.
+paper: doi:10.1038/s41467-020-14835-7
+questions:
+- claim: fig2-psp-histogram-modality
+  also: [fig2-psp-amplitude-ranges, fig2-strf-significance-groups]
+  asked: 2026-11-09
+  question: Detail D2 gives reading (b) of the PSP amplitude as "peakfinder's amplitude above the
+    neighbouring minimum". The passage it rests on says the detector uses the amplitude difference
+    to nearby minima (about 3 mV) to find peaks, and then that "all the events used the same
+    absolute baseline". Read together, the 3 mV is the detector's selectivity, and the amplitude
+    is the value of the trace at the peak above one common baseline, which is also what
+    peakfinder returns. Should reading (b) be the peak value of the (baseline-subtracted) trace,
+    that is the magnitude peakfinder returns, in place of the amplitude above the neighbouring
+    minimum?
+  passage: Methods, Data analysis - "The peak finding algorithm is based on local maxima using the
+    first and second derivatives and the amplitude difference to nearby minima (~3 mV for
+    current-clamp recordings; ~20 - 40 pA for voltage-clamp recordings). Thus, all the events used
+    the same absolute baseline."
+  why: The amplitude reading sets the split into large and small PSPs and the histogram modality
+    (fig2-psp-histogram-modality), and the amplitude ranges of fig2-psp-amplitude-ranges. The
+    attempt ran the peak value of the processed trace as reading (b), as the verifier found the
+    paper's code does; an amplitude above the neighbouring minimum, as the claims file words it,
+    would be smaller for events that ride on earlier ones and could change the bimodal count. The
+    outcomes stay as tested; none of the claims reproduces under either amplitude run.
+- claim: fig2-strf-significance-groups
+  also: [fig2-psp-amplitude-ranges, tab1-fsi-spikes-higher-than-large, fig6d-spike-threshold-transition-covary]
+  asked: 2026-12-08
+  question: Detail D7 reads "significant STRF subfields" as (a) at least one significant positive
+    pixel (p < 0.05) or (b) a contiguous significant positive region of more than one pixel, with
+    pixels tested against the pooled pixels of the shifted STRFs (Methods; D6). Under that test
+    about 5% of the pixels of any STRF pass by construction, so both readings hold for every neuron
+    with at least one event, and neither can tell a significant STRF from an empty one. Can D7 be
+    read in a way that expresses "lacked significant spike-based STRF subfields", for example a
+    subfield, or a number of significant pixels, that exceeds what the shifted STRFs give by chance?
+  passage: Results, Spectrotemporal receptive fields, paragraph 3 - "A second group (25%, n = 10/40)
+    lacked significant spike-based STRF subfields but showed significant PSP-based STRF subfields".
+    Methods, Data analysis - "the pixels for all shuffled STRFs formed the null distribution from
+    which a threshold was set for significant pixels in STRFs calculated from real event trains
+    (p < 0.05)."
+  why: The round-2 verifier reported it. Under D7 (a) and (b) the attempt's group of 37 neurons with
+    all three STRFs is the set of neurons with at least one spike (the 3 left out have no spike), and
+    it includes neurons with 1 and 3 spikes, whose spike FSI and nonlinearity values decide
+    tab1-fsi-spikes-higher-than-large and fig6d-spike-threshold-transition-covary. A reading that
+    tests the STRF as a whole would change the group and these outcomes; a count test run as a
+    variant gives 3 neurons with all three STRFs and 16 with PSP but not spike STRFs. The outcomes
+    stay as tested on the claims file.
