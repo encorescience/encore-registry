@@ -77,7 +77,10 @@
 #   sessions, permutation test shuffling area labels within session) (Methods, Statistics and
 #   reproducibility; src/Utils.jl:962-1035). The Methods say the group p is the proportion of
 #   shuffles with a correlation greater than the observed; the code uses absolute values
-#   (Utils.jl:962-976). Both are to be shown; the Methods' one-sided form is the main reading.
+#   (Utils.jl:962-976). Read literally, the Methods' form gives p near 1 for the negative taus
+#   the paper reports with p < 10^-6 (Fig. 3d, Fig. 5b), and the Fig. 2e legend calls the test
+#   two-sided, so "greater" is read as greater in magnitude, as the code has it; the main
+#   reading. The one-sided form is shown as a variant for positive taus.
 # - Cortical depth for aggregation is the streamline depth, resampled to 20 common depths
 #   (Utils.jl:358-369); layers L1, L2/3, L4, L5, L6 from the CCFv3 labels; compartments
 #   superficial (L1, L2/3), middle (L4), deep (L5, L6) (Methods, Spike-LFP coupling).
@@ -235,8 +238,8 @@ claims:
     claim fig2e-theta-hierarchy (BH-corrected p < 0.01). Four parts. (1) In VISp the depth of
     the maximal median residual gamma lies in L1 or L2/3. (2) "No strong trend" is read as a
     median depth tau whose magnitude in each area is below the smallest theta value (0.23). (3)
-    During flash_250ms the group tau is significant at fewer depths than the theta tau of claim
-    fig2e-theta-hierarchy. (4) During spontaneous, tau is negative and significant at more than
+    "Weak correlation" is read as, during flash_250ms, the group tau being significant at fewer
+    depths than the theta tau of claim fig2e-theta-hierarchy, a reading. (4) During spontaneous, tau is negative and significant at more than
     half of the 20 depths; during Natural_Images, positive and significant at every depth outside
     L1. Reproduced when all four hold; partially reproduced when two or three hold.
 - id: fig2f-exponent-depth
@@ -391,11 +394,27 @@ claims:
     trials"; all flashes of the epoch are used, as the code does (Calculations.jl:332-333).
     Reproduced when at more than half of the depths the time-averaged median wavenumber is
     positive, and no depth in L5 or L6 has a negative median wavenumber in 0.0 to 0.15 s.
+- id: fig3e-flash-order-parameter
+  statement: During flash_250ms, when mice are not engaged in a task, the mean order parameter
+    lacks coherent upward propagation after onset, while superficial-to-deep propagation after
+    offset is still present.
+  source: Results, theta waves propagate bidirectionally across laminae, paragraph 5; Figure 3e
+  quote: (iv) it is present even when mice are disengaged from a task (Fig. 3 e)
+  depends_on:
+  - fig3c-flash-downward
+  criterion: R_theta (Eq. 10) per flash trial, all flashes of the epoch as in claim
+    fig3c-flash-downward, mean over trials per session and mean over sessions per area
+    (fig3.jl:646-675; the Figure 3e legend, "Mean order parameter ... (SD shaded)"). Windows are
+    those the paper uses for the task, 0.0 to 0.15 s after onset and 0.25 to 0.4 s, the flash
+    also lasting 250 ms. The paper gives no test for this panel; two-sided Wilcoxon signed-rank
+    tests of the session means against zero at p < 0.05 are a standard choice. Reproduced when
+    no area has a session-mean R_theta in 0.0 to 0.15 s significantly below zero, and VISp and
+    VISl have one significantly above zero in 0.25 to 0.4 s. The size of each value is reported.
 - id: fig3d-onset-order-parameter
   statement: In the task, the mean order parameter from 0.0 to 0.15 s after image onset is most
     negative in VISl and VISal, and translaminar propagation is weaker in the higher-order areas
     VISpm and VISam.
-  source: Results, theta waves propagate bidirectionally across laminae, paragraphs 2 and 4;
+  source: Results, theta waves propagate bidirectionally across laminae, paragraphs 2 and 3;
     Figure 3d; Supplementary Figure 7
   quote: Following the onset of the stimulus, the mean order parameter from 0.0–0.15 s is most
     negative in VISl and VISal, reflecting deep-to-superficial propagation in these intermediate
@@ -411,7 +430,7 @@ claims:
   statement: The post-offset (0.25 to 0.4 s) order parameter, indicating superficial-to-deep
     propagation, is negatively correlated with the anatomical hierarchy, with an individual-level
     Kendall's tau of -0.60 and a group-level tau of -0.54.
-  source: Results, theta waves propagate bidirectionally across laminae, paragraph 4; Figure 3d
+  source: Results, theta waves propagate bidirectionally across laminae, paragraph 3; Figure 3d
   quote: The trial-averaged, within-session post-offset (0.25–0.4s) order parameter is strongly
     negatively correlated to the anatomical hierarchy, with an individual-level Kendall’s τ =−0.60
     ± 0.13 (median ± IQR over sessions, p = 4 × 10 −10 against a probe-shuffled null, two-sided
@@ -452,7 +471,7 @@ claims:
   statement: A regularized LDA classifier trained on the order parameter in the 500 ms before
     image offset predicts hit against miss with a median balanced accuracy of 0.64, above the
     shuffled null of 0.5 (median difference 0.15).
-  source: Results, theta waves propagate bidirectionally across laminae, paragraph 5; Figure 3f
+  source: Results, theta waves propagate bidirectionally across laminae, paragraph 4; Figure 3f
   quote: when trained only on the 500 ms of data prior to the stimulus offset (and prior to the
     mouse’s reaction), can predict whether the mouse responded with a median balanced accuracy of
     0.64 ± 0.11 (median ± IQR across sessions; 5 folds, 20 repeats)... This performance is
@@ -490,14 +509,16 @@ claims:
     legend "pre-offset order parameters with shuffled labels", and the code shuffles trial
     labels on the full -0.5 to 0.75 s window because the cut window is unused
     (fig3.jl:218-221). The readings are (a) shuffled labels on the pre-offset window, the
-    legend's, the main reading, and (b) the code's, shown as a variant. Reproduced when the
+    legend's, the main reading, (b) the code's, shown as a variant, and (c) the Results'
+    "probe-shuffled", read as the six areas' pre-offset order parameters permuted across areas
+    independently for each trial, a reading. Reproduced when the
     median accuracy, null and difference are within tolerance (the IQRs for the first two, the
     95% CI for the third) and the right-tailed paired Wilcoxon signed-rank test gives p < 0.05.
     Partially reproduced when the test holds and the accuracy is outside tolerance.
 - id: fig3f-lda-post-offset
   statement: A classifier trained on the 500 ms after image offset reaches a median balanced
     accuracy of 0.68, comparable to the pre-offset classifier.
-  source: Results, theta waves propagate bidirectionally across laminae, paragraph 5; Figure 3f
+  source: Results, theta waves propagate bidirectionally across laminae, paragraph 4; Figure 3f
   quote: The pre-offset accuracy is also comparable to the performance of a classifier trained on
     the 500 ms of data following the stimulus offset (which can include the mouse’s reaction,
     termed post-offset; median balanced accuracy of 0.68 ± 0.10)
@@ -513,7 +534,7 @@ claims:
 - id: fig3f-lda-order-parameter-beats-lfp
   statement: Before offset, the order parameter predicts hit against miss better than the
     channel-mean theta LFP, whose median balanced accuracy is 0.59 (median difference 0.044).
-  source: Results, theta waves propagate bidirectionally across laminae, paragraph 5; Figure 3f
+  source: Results, theta waves propagate bidirectionally across laminae, paragraph 4; Figure 3f
   quote: the order parameter gives more accurate predictions than the channel-wise mean θ LFP
     (z-scored over time) in the same pre-offset time window, which has a median balanced accuracy
     of 0.59 ± 0.09... the median difference between pre-offset order parameter and θ LFP
@@ -546,7 +567,7 @@ claims:
   statement: The order parameter from 50 to 150 ms after onset in VISp, VISl and VISal is most
     informative of hit against miss, with negative weights (more coherent upward propagation on
     hits); after offset VISp has a more positive weight than any other area.
-  source: Results, theta waves propagate bidirectionally across laminae, paragraph 5; Figure 3g
+  source: Results, theta waves propagate bidirectionally across laminae, paragraph 4; Figure 3g
   quote: The pre-offset order parameter, particularly from 50–150 ms after the stimulus onset, is
     most informative of hit/miss performance in three lower-order visual regions... VISp, VISl,
     and VISal... after the stimulus offset, VISp has a more positive weight than any other region
@@ -560,11 +581,10 @@ claims:
     most negative weights, and averaged over 0.25 to 0.5 s VISp has the largest weight;
     partially reproduced when one of these holds.
 - id: supp3-task-engagement
-  statement: Coherent downward theta events (order parameter above 0.5) and upward events (below
-    -0.5) are more frequent than in channel-shuffled nulls in the task, flash and spontaneous
-    conditions; upward events are less common than downward ones except during spontaneous
-    activity. Compared with passive viewing of the same images, the active task has a less
-    negative order parameter after onset and a less positive one after offset.
+  statement: Coherent upward theta events (order parameter below -0.5) are less common than
+    downward events (above 0.5) except during spontaneous activity, but are more frequent than in
+    channel-shuffled nulls. Compared with passive viewing of the same images, the active task has
+    a less negative order parameter after onset and a less positive one after offset.
   source: Supplementary Figure 3
   quote: Compared to the passive condition, the active condition has a less negative order
     parameter after stimulus onset, and a less positive order parameter... Upward events are less
@@ -574,18 +594,20 @@ claims:
   - fig3d-onset-order-parameter
   criterion: Per session, the proportion of time points with R_theta above 0.5 (downward) and
     below -0.5 (upward), in each condition, against the same with channels shuffled within a
-    probe (legend). Reproduced when, per condition and direction, the median over sessions
+    probe (legend). Two parts. (1) Per condition, the median over sessions of upward events
     exceeds the null's, and the downward median exceeds the upward one for Natural_Images and
-    flash_250ms. The passive-replay comparison is tested on the passive epoch if the dataset
-    holds it; the difference of session-mean R_theta (active minus passive) in 0.0 to 0.15 s and
-    0.25 to 0.4 s is reported, and is a separate part. The main text's claim that onset
-    propagation is strongest during engagement reads oppositely to this legend; both are
-    reported.
+    flash_250ms; downward events against their null (panels c, d) are reported, as no sentence
+    states the comparison. (2) On the passive replay epoch, the difference of session-mean
+    R_theta (active minus passive, mean over sessions) is positive in 0.0 to 0.15 s and negative
+    in 0.25 to 0.4 s (the windows of Results, theta waves, paragraph 3; the legend gives none).
+    Reproduced when both parts hold; partially reproduced when one does. The main text's claim
+    that onset propagation is strongest during engagement reads oppositely to this legend; both
+    are reported.
 - id: supp2-offset-theta-frequency
   statement: Offset-evoked theta oscillations have a dominant frequency of about 4 Hz in VISp,
     varying between 4 and 6.5 Hz across areas, and are stronger and slower in lower-order areas.
   source: Supplementary Figure 2; Methods, theta traveling waves, paragraph 1; Results, Inter-areal
-    theta propagation, paragraph 3
+    theta propagation, paragraph 4
   quote: These θ oscillations, which have a characteristic frequency of ~4 Hz in VISp (as shown in
     Supplementary Fig. 2 )
   depends_on:
@@ -595,7 +617,7 @@ claims:
     value: 4
     tolerance: 0.4
     unit: Hz
-  - quantity: range of median frequencies across areas
+  - quantity: highest area median offset-evoked frequency
     value: 6.5
     tolerance: 0.65
     unit: Hz
@@ -611,7 +633,7 @@ claims:
     lower areas) after image onset, with the anatomical order parameter near -1 in deep layers at
     0.1 s, and feedforward after offset, near 1 in superficial layers at 0.1 s after offset; both
     extremes are significant against a probe-shuffled null.
-  source: Results, Inter-areal theta propagation switches hierarchical directionality, paragraph 2;
+  source: Results, Inter-areal theta propagation switches hierarchical directionality, paragraph 3;
     Figure 4b
   quote: Figure 4 b shows the mean anatomical order parameter during the task period, which is
     highly negative (approaching −1) in deeper layers at 0.1 s following the onset of the task
@@ -642,7 +664,7 @@ claims:
 - id: fig4d-functional-switch
   statement: The functional hierarchical order parameter switches from about -0.5 at 0.1 s after
     onset to about 0.5 at 0.1 s after offset, both significant against a probe-shuffled null.
-  source: Results, Inter-areal theta propagation switches hierarchical directionality, paragraph 2;
+  source: Results, Inter-areal theta propagation switches hierarchical directionality, paragraph 3;
     Figure 4d
   quote: Fig. 4 d shows the mean functional order parameter, which switches from a minimum value of
     approximately −0.5 at 0.1 s after onset to ~0.5 at 0.1 s after offset; in both cases, the peak
@@ -671,7 +693,7 @@ claims:
 - id: supp16-flash-no-interareal
   statement: During flash_250ms there is no significant inter-areal theta propagation along
     either the anatomical or the functional hierarchy.
-  source: Results, Inter-areal theta propagation switches hierarchical directionality, paragraph 2;
+  source: Results, Inter-areal theta propagation switches hierarchical directionality, paragraph 3;
     Supplementary Figure 16
   quote: We also found that during the flash stimulus, when mice passively view bright or dark
     flashes, there is no significant inter-areal propagation along either the functional or
@@ -708,15 +730,17 @@ claims:
     value: 125
     tolerance: 12.5
     unit: ms
-  criterion: The analyses of claims fig3f-lda-pre-offset, fig3d-offset-order-parameter-hierarchy
-    and fig4b-anatomical-switch rerun with the theta band set to 3 to 5 Hz and to 6 to 10 Hz, and
-    with a causal 8th-order Butterworth filter (Utils.jl:1281-1282). Three parts. (1) For both
-    narrow bands, the median pre-offset balanced accuracy is below that of 3 to 10 Hz and the
-    post-offset hierarchy tau is smaller in magnitude. (2) For 6 to 10 Hz, no point of A_theta is
-    significant at BH-corrected p < 0.001 (the threshold of Figure 4). (3) With the causal
-    filter, the lag maximizing the correlation between the session-mean VISl R_theta time
-    courses of the causal and zero-phase filters is within tolerance of 125 ms. Reproduced when
-    all three hold; partially reproduced when two hold.
+  criterion: The analyses of claims fig3f-lda-pre-offset and fig4b-anatomical-switch rerun with
+    the theta band set to 3 to 5 Hz and to 6 to 10 Hz, and with a causal 8th-order Butterworth
+    filter (Utils.jl:1281-1282). Three parts. (1) For both narrow bands, the median pre-offset
+    balanced accuracy is below that of 3 to 10 Hz. "Weaker behavioral correlations" names no
+    measure; the hit minus miss difference of the session-mean VISl R_theta in 0.0 to 0.15 s is
+    reported against that of 3 to 10 Hz, and is not part of the outcome. (2) For 6 to 10 Hz, no
+    point of A_theta is significant at BH-corrected p < 0.001 (the threshold of Figure 4). (3)
+    With the causal filter, the lag maximizing the correlation between the session-mean VISl
+    R_theta time courses of the causal and zero-phase filters is within tolerance of 125 ms (the
+    Methods) or of 150 ms (the Supplementary Figure 15 title, "~150 ms"), two readings.
+    Reproduced when all three hold; partially reproduced when two hold.
 - id: fig5a-packet-duration
   statement: Gamma packets during Natural_Images are short, typically 40.0 ms (SD 5.5 ms).
   source: Results, Localized gamma packets are nested within traveling theta waves, paragraph 1;
@@ -1002,7 +1026,26 @@ claims:
     the largest rank-biserial value (fig6.jl:982-1000, :1149). The readings are (a) the code's
     per-bin test and (b) one test on each unit's peak z-scored rate within 0 to 0.2 s; both run.
     Reproduced when, under one reading, supragranular units in VISp, VISl, VISrl and VISal have a
-    significant hit excess (corrected p < 0.01) with a significant bin or peak at 60 to 120 ms
-    ("~90 ms"), and the VISp and VISrl effect sizes are within tolerance. Partially reproduced
+    significant hit excess (corrected p < 0.01) with a significant bin or peak at 75 to 105 ms
+    (90 ms, "~90 ms", plus or minus one 15 ms bin, as 10% of 90 ms is below the bin width), and
+    the VISp and VISrl effect sizes are within tolerance. Partially reproduced
     when the significance holds in at least two of the four areas. The unit counts depend on the
     theta-sensitivity rule of claim fig6d-hit-miss-phase (both readings) and are reported.
+checks:
+- date: 2026-12-08
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - Header, hierarchy statistics. The group-level p is now read as the two-sided (absolute value) permutation test, the code's, because the Methods' literal one-sided form cannot give the reported p < 10^-6 for the negative taus of Fig. 3d and Fig. 5b and the Fig. 2e legend calls the test two-sided; the one-sided form is kept as a variant.
+  - Sources of fig3d-onset-order-parameter, fig3d-offset-order-parameter-hierarchy, fig3f-lda-pre-offset, fig3f-lda-post-offset, fig3f-lda-order-parameter-beats-lfp, fig3g-lda-weights, fig4b-anatomical-switch, fig4d-functional-switch, supp16-flash-no-interareal and supp2-offset-theta-frequency pointed one paragraph off; renumbered to the paragraphs that hold the quotes.
+  - fig2-gamma-depth-hierarchy. Part (3) named as a reading of "weak correlation", which the paper does not define.
+  - fig3f-lda-pre-offset. Added the Results' "probe-shuffled" null as a third reading; the criterion had only the legend's and the code's.
+  - supp3-task-engagement. The statement said downward events exceed the null; no sentence of the paper says so (the legend says it of upward events only), so that comparison is now reported and not required. The passive comparison, before an untested "separate part", is now part (2) of the outcome, with the task windows of Results, theta waves, paragraph 3.
+  - supp2-offset-theta-frequency. Expected quantity renamed to the highest area median frequency (6.5 Hz), which is what the Methods' "between 4 Hz and 6.5 Hz" gives; it was labelled a range.
+  - supp13-15-band-and-filter-variants. Part (1) used the post-offset hierarchy tau as the "behavioral correlations", which it is not; it now rests on decoding accuracy, and a hit minus miss order parameter difference is reported only. The causal-filter shift is 125 ms in the Methods and ~150 ms in the Supplementary Figure 15 title; both are now readings.
+  - fig6eg-hit-firing-rate. The timing window 60 to 120 ms for "~90 ms" had no stated reason; now 75 to 105 ms, one 15 ms PSTH bin either side, as 10% of 90 ms is below the bin width.
+  - Added claim fig3e-flash-order-parameter. Figure 3e and the Results' point (iv), offset propagation present without task engagement, had no claim.
+  - Open. The Fig. 6g legend says Benjamini-Hochberg correction across units, the code corrects across time bins; the criterion follows the code and this could not be settled from the text.
+  - Open. The tests in fig3a-bidirectional-wavenumber, fig3b-miss-weaker-onset, fig3e-flash-order-parameter, fig5b-packet-width and fig6ab-spike-coupling-superficial are standard choices, since the paper reports none for these panels.
+  - Open. Code citations were spot-checked at commit 2acf9b4 (group and individual Kendall tests, the LDA null, session filter, order parameter means, firing-rate test) and agree; the rest were not re-read, nor the external packages.
