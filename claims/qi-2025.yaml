@@ -1,0 +1,852 @@
+# Claims for Qi, Jang, Ryu, Bai, Shin, Gu, Iyer, Li, Ma, Liou, van der Meer, Qiang & Fang
+# (2025), "Stabilized carbon coating on microelectrodes for scalable and interoperable
+# neurotransmitter sensing", Nature Communications (doi:10.1038/s41467-025-58388-z), tested on
+# dandiset 002023.
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"),
+# 2026-12-09, protocol pilot-20 as stated in docs/protocol.md.
+#
+# Text read: the version of record, open access, as served by Europe PMC (PMC11977211, JATS
+# flattened; paper/10.1038-s41467-025-58388-z.txt): main text, figure legends, Methods, Data
+# and Code availability. The Supplementary Information PDF (41467_2025_58388_MOESM1_ESM.pdf:
+# Supplementary Table 1, Supplementary Figs. 1 to 43) is extracted into the same file and was
+# read. No PDF page was opened. Not read: the Source Data files, the Reporting Summary and the
+# peer review file, which are not under paper/.
+#
+# Code read: https://github.com/qiangy0819/dual-modal-sensing at commit
+# 07f6da1e9c717f67742b1b33670418e58f101562 (2025-02-20). It holds one notebook ("Dual-modal
+# sensing.ipynb") and the Intan loader importrhdutilities.py. The notebook loads an Intan .rhd
+# file and a DA trace from an Excel file (paths and column names blanked as 'PATH' and 'NAME'),
+# finds the TTL onsets on digital input 0, band-pass filters (2nd-order Butterworth with
+# scipy.signal.lfilter, 1 to 300 Hz for LFP and 60 to 100 Hz for high gamma) and subtracts the
+# across-channel median, removes the FSCV artifact, sorts spikes with MountainSort5, prints
+# curation measures, draws spectrograms, computes high-gamma power in 0.1 s bins and its
+# cross-correlation with DA. It does not compute the Wilcoxon tests, Fig. 5f, Supplementary
+# Fig. 32b or 37, and it holds nothing on the bench (materials, FSCV in vitro) experiments,
+# which were analysed in Origin and Excel (Methods, Statistical analysis). Where the Methods
+# are silent and the code settles a choice, the code is followed and cited as "code, cell N";
+# where they disagree, the Methods are followed and the code's choice is a variant.
+#
+# Dataset. DANDI 002023, "Electrophysiology recording in free moving rat with AMPH/Saline
+# Injection"; its description says it holds electrophysiology from 4 rats with AMPH or saline
+# injection, recorded with an Intan RHD recorder, used for this paper (9 NWB files,
+# ElectricalSeries). It is described as holding the electrophysiology of the dual-modal probe
+# only, not the FSCV (dopamine) recordings or any bench data. The paper's Data availability
+# says the electrophysiological data are also in Figshare (doi:10.6084/m9.figshare.28446950)
+# and that "Source data are provided with this paper" (Source Data 1 to 3, on the publisher's
+# site). Claims on bench and FSCV-only data are therefore `data: elsewhere`, pointing at the
+# Source Data; claims that need the DA traces together with the electrophysiology are
+# `data: with_inputs` (the DA concentration traces of each event, which the paper names only
+# as Source Data). Whether the Source Data hold the DA traces themselves, or only plotted
+# values, is the author's to find; the link between those traces and the dandiset's sessions
+# needs a link claim the author adds.
+#
+# Data the paper used, as it reports them.
+# - Bench. CCMs on 1 mil Kapton (and on Si for TEM and one 100-channel array): EIS of 4
+#   as-deposited and 4 annealed CCMs and CFEs over a 2-week soak in PBS at 37 C (Rct and Cdl
+#   from an R(CR) fit); GIXRD of 4 samples per group; EDS of 4 CCMs per group; CV of a
+#   100-channel array (99 of 100 channels; one open); FSCV (-0.4 to 1.1 V, 400 V/s, 10 Hz) DA
+#   calibration 50 to 1000 nM on 4 CCMs and CFEs; LOD from 6 CCMs; a second 100-channel array
+#   tested one channel at a time with 1 uM DA (98 of 100 working; two shorted); 5-HT, EP
+#   (50 to 1000 nM), ADE (0.5 to 10 uM, switching potential 1.5 V); Jackson waveform (0.2 to
+#   1.0 to -0.1 V, 1000 V/s) for 5-HT; flow cell with 100 injections of 100 uL 5 uM DA about
+#   every 30 s; 14-day soak (250 C) and 10-week soak (300 C).
+# - In vivo FSCV. Anesthetized Sprague Dawley rats (urethane), CCM in NAc core, MFB
+#   stimulation 60 Hz, 60 pulses, 300 uA, then 10 mg/kg AMPH; head-fixed female C57BL/6J mice
+#   given 0.3 mL 10% sucrose (number of animals not stated for either); freely behaving rats
+#   with spontaneous phasic DA transients (30 transients from 4 rats, n = 10, 8, 6, 6).
+# - Dual-modal probe, 4 freely moving rats ("Rat 1" to "Rat 4"). One CCM at the tip in NAc
+#   core (AP +1.2, ML +2.0, 7.1 mm deep) and 15 Pt-Ir sites along NAc, CPu and M1. FSCV
+#   conditioning 30 min, 30 min of spontaneous recording, then 0.9% saline i.p. and 10 min of
+#   recording, then AMPH 2.5 mg/kg i.p. and 65 min of recording; Rat 1 had no saline
+#   injection (Supplementary Fig. 34). Electrophysiology at 20 kHz on an Intan system; FSCV at
+#   10 Hz on a WaveNeuro, synchronised by a TTL pulse train from the WaveNeuro to an Intan
+#   digital input. Measured variables: the 15 electrophysiology channels, DA concentration
+#   from the CCM, the TTL train, injection times.
+#
+# Shared method for the electrophysiology claims, from the Methods unless said otherwise.
+# - FSCV artifact removal (Methods, Artifact removal) on 5 s snippets with a 2.5 s step, FFT,
+#   peaks at 10 Hz and its harmonics replaced by piecewise cubic Hermite interpolation over the
+#   full width of each peak at 75% of its maximum, inverse FFT. Variant (code, cells 20 and
+#   43) deletes a fixed band of +-1 Hz (11 bins of 0.2 Hz) around every multiple of 10 Hz,
+#   including 0 Hz, interpolates with PchipInterpolator, and keeps 1.5 s to 4 s of each 5 s
+#   snippet, so its output starts 1.5 s after the input; the code accordingly maps an FSCV
+#   time t to the electrophysiology time t + (first TTL onset) - 1.5 s (code, cells 36, 38, 42).
+# - LFP. Band-pass 1 to 300 Hz (Methods); the filter is a 2nd-order Butterworth applied with
+#   lfilter, followed by subtraction of the across-channel median (code, cell 14; Methods
+#   silent). Spectrograms with baseline power subtracted, the baseline being the mean from 10
+#   to 20 s before the injection (Methods, LFP analysis); the code's spectrogram uses
+#   nperseg 4000 (0.2 s) and noverlap 3500 (code, cell 39). Gamma power for Supplementary
+#   Fig. 32 uses 1 s of data and a 100 ms window for the PSD (Supplementary Fig. 32 legend);
+#   the code's PSD uses Welch with nperseg 4000 on 3 s segments (code, cell 47), a variant.
+# - High gamma (60 to 100 Hz). Band-pass as above (code, cell 43), artifact removal, power
+#   in each 0.1 s snippet (Methods, Correlation analysis) as the mean square of the filtered
+#   signal; snippets with power of 10000 or more set missing and linearly interpolated (code,
+#   cell 44; Methods silent, the noise peaks from head hits the Methods mention); then
+#   convolved with a boxcar "from 2 to 40 based on the length of data" (Methods), 30 bins in
+#   the code (code, cell 44). The code also smooths DA with a 30-sample boxcar (code, cell 42).
+# - Correlation. Normalised cross-correlation of DA and high-gamma power (mean removed,
+#   divided by the product of the norms) over lags of +-15 s at 0.1 s resolution, value taken
+#   at lag 0 (Methods). Variant (code, cell 45) takes the value at lag 2 bins (0.2 s). For
+#   Fig. 5f, the value of the channel with the highest coefficient (Fig. 5f legend); for
+#   Supplementary Fig. 37, the channel closest to the CCM.
+# - DA events (Methods, AMPH administration in behaving rats). A period of continuous DA
+#   fluctuation that begins with a DA background-subtracted voltammogram (oxidation peak near
+#   0.6 V, reduction near -0.25 V), lasts as long as that voltammogram persists, and whose
+#   peak current at 0.6 V exceeds 4 nA (about 50 nM). Events within 0 to 65 min after AMPH
+#   for Fig. 5f; 0 to 600 s after saline for Supplementary Fig. 41.
+# - Single units (Methods, Spike sorting). Band-pass 300 to 6000 Hz, common median reference
+#   and whitening, MountainSort4 and 5, threshold 5 to 5.5 SD, adjacency radius 100 um;
+#   the code runs MountainSort5 sorting_scheme2 with detect thresholds 5.5, detect radius
+#   50 and phase-1 radius 150 (code, cell 26). Curation keeps clusters that meet all of
+#   firing rate > 0.1 Hz, ISI (< 2 ms) violations < 1%, FWHM of the mean waveform 0.15 to
+#   0.75 ms, peak-to-valley 0.15 to 0.85 ms, L-ratio < 0.1, median SNR > 4. The code flags ISI
+#   violations above 1.5% (code, cell 31), a variant, and does not compute the L-ratio. The
+#   paper's curation was also manual.
+# - Brain regions. The paper assigns channels to M1, CPu and NAc by depth (Fig. 5b, inset;
+#   Supplementary Fig. 25 for the track). The code orders channels from shallow to deep as
+#   1, 4, 5, 6, 7, 2, 0, 14, 8, 13, 3, 12 (or 9), 9 (or 12), 10, 11 and calls the first six
+#   cortex and the other nine striatum (code, cells 36, 44, 45), for one probe mapping; it
+#   holds two rat pin maps (cells 10, 11) without naming the rats. The NAc and CPu boundary is
+#   not given; it is open, read from the dataset's electrode locations where they exist, and
+#   otherwise from the site depths against the Paxinos and Watson atlas the paper cites.
+schema_version: 2
+paper: doi:10.1038/s41467-025-58388-z
+claims:
+- id: fig1b-annealing-stabilizes-rct
+  statement: As-deposited CCMs lose more than two orders of magnitude of charge transfer
+    resistance (Rct) during soaking in PBS, while 250 C annealed CCMs keep a stable Rct with
+    only a minor reduction, comparable to commercial carbon fiber electrodes (CFEs).
+  source: Results, Carbon coating and stabilization, paragraph 1; Figure 1b; Supplementary Figs. 4
+    and 5
+  quote: revealed a similar instability of charge transfer resistance ( R ct ) of the CCM/electrolyte
+    interface with more than two orders of magnitude drop (Fig. 1b ) ... the annealing, although
+    mild, significantly stabilized the R ct (Fig. 1b ), with only a minor reduction comparable to
+    commercial CFEs
+  data: elsewhere
+  where: Source Data of the article (Nature Communications, doi:10.1038/s41467-025-58388-z)
+  criterion: Rct per CCM from the R(CR) fit (Methods, EIS analysis), n = 4 CCMs per group, mean
+    over CCMs at each soak time. The window of the drop is open; readings (a) day 0 to day 1
+    (the impedance drop is "within 1-day soaking"), (b) day 0 to the last soak time (14 days).
+    "Minor" and "comparable" are not quantified; the reading used is that the annealed fold
+    drop is below 10 (less than one order of magnitude) and within the range of the CFE fold
+    drops. Reproduced when, under one reading of the window, the as-deposited mean Rct falls
+    more than 100-fold and the annealed one meets both conditions.
+- id: fig1b-annealed-cdl-stable
+  statement: The double-layer capacitance (Cdl) of annealed CCMs changes negligibly over the soak,
+    with small variation between samples.
+  source: Results, Carbon coating and stabilization, paragraph 1; Figure 1b
+  quote: The double-layer capacitance ( C dl ) of the annealed CCM-electrolyte interface also
+    exhibited negligible change with minimal sample-to-sample variation (Fig. 1b )
+  data: elsewhere
+  where: Source Data of the article (Nature Communications, doi:10.1038/s41467-025-58388-z)
+  criterion: Cdl from the R(CR) fit, 4 annealed CCMs. "Negligible" is not quantified; the reading
+    used is that the mean Cdl at every soak time is within 10% of its day 0 value (the
+    registry's default tolerance) and the SD across CCMs is below 10% of the mean.
+- id: fig1d-interlayer-spacing
+  statement: Mild annealing decreases the stacking distance of the carbon flakes from 4.0 to 3.7
+    angstrom and improves their ordering (smaller FWHM of the GIXRD peak).
+  source: Results, Carbon coating and stabilization, paragraph 2; Figure 1d; Supplementary Fig. 6
+  quote: Grazing incidence X-ray diffraction demonstrated that the stacking distance decreased from
+    4.0 to 3.7 Å after mild annealing, and the carbon micro-flakes exhibited better ordering
+  data: elsewhere
+  where: Source Data of the article (Nature Communications, doi:10.1038/s41467-025-58388-z)
+  expected:
+  - quantity: interlayer spacing, as deposited
+    value: 4.0
+    tolerance: 0.4
+    unit: angstrom
+  - quantity: interlayer spacing, 250 C annealed
+    value: 3.7
+    tolerance: 0.37
+    unit: angstrom
+  criterion: Spacing from the 2-theta peak position by Bragg's law with Cu K-alpha 0.15406 nm
+    (Methods, GIXRD), mean of 4 samples per group. Reproduced when both values are within
+    tolerance, the annealed spacing is the smaller, and the annealed mean FWHM is the smaller
+    (Supplementary Fig. 6d).
+- id: fig1e-oxygen-content
+  statement: Annealing reduces the oxygen atomic ratio of the carbon coating from 15.9% (as
+    deposited) to 8.7%.
+  source: Results, Carbon coating and stabilization, paragraph 2; Figure 1e; Supplementary Fig. 7
+  quote: the decrease in interlayer spacing was accompanied by a reduction in oxygen content in the
+    carbon coating from 15.9% to 8.7%
+  data: elsewhere
+  where: Source Data of the article (Nature Communications, doi:10.1038/s41467-025-58388-z)
+  expected:
+  - quantity: O/(C+O) atomic ratio, as deposited
+    value: 15.9
+    tolerance: 1.59
+    unit: percent
+  - quantity: O/(C+O) atomic ratio, 250 C annealed
+    value: 8.7
+    tolerance: 0.87
+    unit: percent
+  criterion: O/(C+O) from EDS over the 30 x 30 um center of each CCM, mean of 4 CCMs per group
+    (Methods, EDS). The paper gives two values for the annealed group, 8.7% in the Results and
+    8.9% in the Supplementary Fig. 7 legend; both lie within the tolerance of 8.7, so either
+    reading is judged by the same expected value.
+- id: suppfig9-raman-id-ig
+  statement: The Raman D to G band intensity ratio (ID/IG) of the carbon coating decreases after
+    annealing, suggesting restoration of sp2 carbon.
+  source: Results, Carbon coating and stabilization, paragraph 3; Supplementary Fig. 9
+  quote: we observed a decreased intensity ratio of disorder-induced (D) and graphite (G) bands from
+    the Raman spectra post-annealing (Supplementary Fig. 9 ), suggesting a restoration of sp 2
+    carbon
+  data: elsewhere
+  where: Source Data of the article (Nature Communications, doi:10.1038/s41467-025-58388-z)
+  criterion: ID/IG of the as-deposited and the 250 C annealed spectra. The Supplementary Fig. 9
+    legend says instead that annealing increases ID/IG while restoring sp2 carbon, so the
+    direction is open; readings (a) decrease (Results), (b) increase (legend). Reproduced when
+    ID/IG decreases after annealing, the Results' reading; the legend's reading is reported.
+- id: fig2b-electrochemical-window
+  statement: All working CCMs of a 100-channel array show a wide electrochemical window from -0.6
+    to 1.5 V, while gold microelectrodes show a gold oxidation peak at 1.2 V; 99 of 100
+    channels gave a stable voltammogram, one being open circuit.
+  source: Results, CCM scalability and neurotransmitter sensing performance, paragraph 1; Figure
+    2b; Methods, Cyclic voltammetry characterization of 100-channel CCM array
+  quote: all the CCMs in the 100-channel array offer a wide electrochemical window from −0.6 V to
+    1.5 V; in contrast, the gold microelectrodes exhibit a significant peak at 1.2 V, indicating
+    gold oxidation
+  data: elsewhere
+  where: Source Data of the article (Nature Communications, doi:10.1038/s41467-025-58388-z)
+  expected:
+  - quantity: channels with a stable voltammogram
+    value: 99
+    tolerance: 9.9
+    unit: channels of 100
+  - quantity: gold oxidation peak potential
+    value: 1.2
+    tolerance: 0.12
+    unit: V vs Ag/AgCl
+  criterion: CV at 100 mV/s from -0.6 to 1.5 V in PBS (Methods). Reproduced when the counts and
+    the gold peak are within tolerance and no CCM voltammogram shows an oxidation peak
+    near 1.2 V.
+- id: suppfig10-array-impedance
+  statement: The 100-channel CCM array has a 1 kHz impedance of 85.5 +- 10.7 kOhm (mean +- SD).
+  source: Supplementary Fig. 10b
+  quote: Impedance histogram of the 100-channel CCM array with an average value of 85.5 ± 10.7 kΩ
+    (mean ± SD) at 1 kHz
+  data: elsewhere
+  where: Source Data of the article (Nature Communications, doi:10.1038/s41467-025-58388-z)
+  expected:
+    quantity: mean impedance at 1 kHz
+    value: 85.5
+    tolerance: 10.7
+    unit: kOhm
+- id: fig2d-dopamine-sensitivity
+  statement: CCMs respond linearly to DA from 50 nM to 1 uM with a sensitivity of 125.5 nA/uM,
+    against 15.5 nA/uM for commercial CFEs.
+  source: Results, CCM scalability and neurotransmitter sensing performance, paragraph 2; Figure 2c,
+    d
+  quote: CCMs exhibited a linear response to DA across physiologically relevant concentrations from
+    50 nM to 1 μM (Fig. 2c ), with sensitivity significantly outperformed that of commercial CFEs
+    (125.5 vs. 15.5 nA/μM, Fig. 2d )
+  data: elsewhere
+  where: Source Data of the article (Nature Communications, doi:10.1038/s41467-025-58388-z)
+  expected:
+  - quantity: CCM sensitivity to DA
+    value: 125.5
+    tolerance: 12.55
+    unit: nA/uM
+  - quantity: CFE sensitivity to DA
+    value: 15.5
+    tolerance: 1.55
+    unit: nA/uM
+  criterion: Sensitivity is the slope of a linear fit of the oxidation peak current at 0.6 V on
+    concentration over 50 to 1000 nM (Fig. 2d legend; Methods), on the mean of 4 CCMs. Whether
+    the fit has an intercept is open; readings with and without. Linearity is not quantified;
+    the reading used is R-squared of at least 0.99. No test is reported for "significantly".
+- id: fig2e-dopamine-lod
+  statement: CCMs detect DA down to 5 nM (three times the SD of the baseline divided by the
+    sensitivity).
+  source: Results, CCM scalability and neurotransmitter sensing performance, paragraph 2; Figure 2e;
+    Methods, CCMs for multiple neurotransmitter sensing, paragraph 2
+  quote: demonstrating a low limit of detection (LOD) of 5 nM (three times the standard deviation
+    of baseline signal, Fig. 2e )
+  data: elsewhere
+  where: Source Data of the article (Nature Communications, doi:10.1038/s41467-025-58388-z)
+  expected:
+    quantity: DA limit of detection
+    value: 5
+    tolerance: 0.5
+    unit: nM
+  criterion: LOD = 3 sigma / sensitivity, sigma the SD of the background current at 0.6 V and
+    sensitivity the calibration slope, from six CCMs (Methods). Whether the six are averaged
+    before or after the ratio is open; readings (a) mean of per-CCM LODs, (b) LOD from mean
+    sigma and mean slope.
+- id: fig2f-array-yield
+  statement: A 100-channel CCM array shows near-unity FSCV yield (98 of 100 channels sense DA) with
+    a narrow distribution of background current at 0.6 V.
+  source: Results, CCM scalability and neurotransmitter sensing performance, paragraph 2; Figure 2f
+    to h legend; Supplementary Fig. 14; Methods, Performance of 100-channel CCM array
+  quote: We were able to demonstrate 100-channel CCM arrays with a near unity yield of FSCV
+    capability with a narrow background current distribution at the DA oxidation potential (0.6 V)
+  data: elsewhere
+  where: Source Data of the article (Nature Communications, doi:10.1038/s41467-025-58388-z)
+  expected:
+    quantity: channels functioning for DA sensing
+    value: 98
+    tolerance: 9.8
+    unit: channels of 100
+  criterion: Count of channels that sense 1 uM DA, the two shorted channels (identical response and
+    background) excluded (Methods). "Narrow" is not quantified; the background current of the
+    working channels is reported with its coefficient of variation.
+- id: fig2g-array-pc-bc
+  statement: Across the 100-channel array, the ratio of DA peak current to background current at
+    0.6 V has a median of 5%, above that of typical commercial CFEs (2.4%).
+  source: Results, CCM scalability and neurotransmitter sensing performance, paragraph 2; Figure 2g
+  quote: Their sensitivity, characterized by peak current/background current, had a median value of
+    5% (Fig. 2g ), surpassing that of typical commercial CFEs (2.4%)
+  data: elsewhere
+  where: Source Data of the article (Nature Communications, doi:10.1038/s41467-025-58388-z)
+  expected:
+    quantity: median PC/BC over working channels
+    value: 5
+    tolerance: 0.5
+    unit: percent
+  criterion: PC is the oxidation peak current of the background-subtracted voltammogram for 1 uM
+    DA, BC the background current at 0.6 V (Methods). Median over the 98 working channels. The
+    CFE value is not measured on the array and is not tested.
+- id: fig2h-array-vpp
+  statement: The peak-to-peak potential distance (Vp-p) for 1 uM DA varies little across the array
+    channels (deviation below 0.02 V).
+  source: Results, CCM scalability and neurotransmitter sensing performance, paragraph 2; Figure 2h
+  quote: The peak-peak distance (V p-p ) exhibited minimal deviation (<0.02 V), suggesting that
+    precise oxidation peak potential can be obtained
+  data: elsewhere
+  where: Source Data of the article (Nature Communications, doi:10.1038/s41467-025-58388-z)
+  expected:
+    quantity: deviation of Vp-p across channels, upper bound
+    value: 0.02
+    tolerance: 0.002
+    unit: V
+  criterion: Vp-p is the potential difference between the oxidation and reduction peaks of 1 uM DA
+    (Methods). "Deviation" is open; readings (a) SD across working channels, (b) maximum absolute
+    difference from the median. Reproduced when, under one reading, it is below 0.022 V.
+- id: fig3-serotonin-epinephrine
+  statement: With the DA waveform, CCMs give distinct background-subtracted voltammograms for
+    serotonin (oxidation peaks 0.40 and 0.64 V) and epinephrine (0.62 V), with oxidation peak
+    currents linear in concentration.
+  source: Results, CCM scalability and neurotransmitter sensing performance, paragraph 3; Figure 3a,
+    b and legend; Supplementary Fig. 15a
+  quote: distinct background-subtracted cyclic voltammograms were obtained for serotonin (5-HT) and
+    epinephrine (EP), allowing for their identification (Fig. 3a, b ). The relationships between
+    oxidation peak current and 5-HT/EP concentrations are also linear across the physiological
+    range
+  data: elsewhere
+  where: Source Data of the article (Nature Communications, doi:10.1038/s41467-025-58388-z)
+  expected:
+  - quantity: 5-HT first oxidation peak
+    value: 0.40
+    tolerance: 0.04
+    unit: V
+  - quantity: 5-HT second oxidation peak
+    value: 0.64
+    tolerance: 0.064
+    unit: V
+  - quantity: EP oxidation peak
+    value: 0.62
+    tolerance: 0.062
+    unit: V
+  criterion: Peaks from the background-subtracted voltammograms at 50 to 1000 nM (Methods).
+    Linearity read as R-squared of at least 0.99 for a linear fit of peak current on
+    concentration, as for fig2d-dopamine-sensitivity.
+- id: fig3cd-adenosine
+  statement: With a 1.5 V switching potential CCMs sense adenosine (oxidation peaks 1.10 and 1.37
+    V) with linear dependence on concentration, and detect adenosine and DA together.
+  source: Results, CCM scalability and neurotransmitter sensing performance, paragraph 3; Figure 3c,
+    d and legend; Supplementary Figs. 15b and 16
+  quote: By extending the switching potential to 1.5 V, CCMs allow adenosine (ADE) sensing with good
+    linear dependence as well as simultaneous ADE and DA sensing
+  data: elsewhere
+  where: Source Data of the article (Nature Communications, doi:10.1038/s41467-025-58388-z)
+  expected:
+  - quantity: ADE primary oxidation peak
+    value: 1.10
+    tolerance: 0.11
+    unit: V
+  - quantity: ADE secondary oxidation peak
+    value: 1.37
+    tolerance: 0.137
+    unit: V
+  criterion: Linearity of primary and secondary peak currents over 0.5 to 10 uM read as R-squared
+    of at least 0.99. Simultaneous detection holds when the voltammogram of the 2 uM DA and 10
+    uM ADE mixture shows the DA peak near 0.6 V and both ADE peaks.
+- id: fig3e-jackson-serotonin
+  statement: With the Jackson waveform, 1 nM serotonin gives a clear oxidation peak, and the CCM
+    senses serotonin selectively over DA.
+  source: Results, CCM scalability and neurotransmitter sensing performance, paragraph 3; Figure 3e;
+    Supplementary Fig. 17
+  quote: When using a Jackson waveform, the CCM exhibits an ultra-low 5-HT detection limit, with 1
+    nM producing a clear oxidation peak (Fig. 3e ), meanwhile, the CCM demonstrates highly
+    selective sensing of 5-HT over DA
+  data: elsewhere
+  where: Source Data of the article (Nature Communications, doi:10.1038/s41467-025-58388-z)
+  criterion: Jackson waveform 0.2 to 1.0 to -0.1 V at 1000 V/s and 10 Hz (Methods). "Clear peak"
+    read as an oxidation peak above 3 SD of the baseline (the paper's LOD rule). Selectivity read
+    from Fig. 3e, right, as a larger oxidation current for 100 nM 5-HT than for 500 nM DA.
+- id: suppfig18-jackson-background
+  statement: With the Jackson waveform at 1000 V/s, the background current of a 60 x 60 um CCM
+    stays within 2 uA.
+  source: Results, CCM scalability and neurotransmitter sensing performance, paragraph 3;
+    Supplementary Fig. 18
+  quote: Even with a high scan rate of 1000 V/s applied to the CCM using the Jackson waveform, the
+    background current remains within 2 μA
+  data: elsewhere
+  where: Source Data of the article (Nature Communications, doi:10.1038/s41467-025-58388-z)
+  expected:
+    quantity: maximum absolute background current
+    value: 2
+    tolerance: 0.2
+    unit: uA
+- id: suppfig11-baseline-stability
+  statement: Annealing at 250 C gives CCMs a stable FSCV baseline current at 0.6 V, unlike
+    non-annealed CCMs.
+  source: Results, CCM scalability and neurotransmitter sensing performance, paragraph 2;
+    Supplementary Fig. 11
+  quote: The mild annealing achieved stable baseline and made the CCM compatible with FSCV sensing
+  data: elsewhere
+  where: Source Data of the article (Nature Communications, doi:10.1038/s41467-025-58388-z)
+  criterion: Current at 0.6 V over 2 min after 3 h conditioning, CCMs 1 to 4 non-annealed and 5 to
+    8 annealed (Supplementary Fig. 11). Stability read by the Methods' own criterion for a
+    stable background, drift below 0.5 per mille over 100 scans. Reproduced when all four
+    annealed CCMs meet it and at least three of four non-annealed ones do not.
+- id: fig4b-flow-response-time
+  statement: In a flow cell, CCMs respond to DA with a half-peak response time (t50%) of 0.30 +-
+    0.07 s over nine consecutive injections.
+  source: Results, CCM reliability and in vivo validation, paragraph 1; Figure 4b; Supplementary
+    Fig. 20
+  quote: The extracted current-time trace at the oxidation potential of DA reveals a fast time
+    response, with a half-peak response time ( t 50% ) of 0.30 ± 0.07 s
+  data: elsewhere
+  where: Source Data of the article (Nature Communications, doi:10.1038/s41467-025-58388-z)
+  expected:
+    quantity: mean t50% over nine injections
+    value: 0.30
+    tolerance: 0.07
+    unit: s
+  criterion: The paper does not define the start of t50%. Readings (a) from the start of the
+    current rise to half of the peak, (b) from half of the rise to the peak. Current at 0.6 V
+    sampled at 10 Hz.
+- id: fig4c-self-regeneration
+  statement: After 100 repetitions of DA sensing in the flow cell, the background-subtracted
+    voltammograms of a CCM remain nearly identical.
+  source: Results, CCM reliability and in vivo validation, paragraph 1; Figure 4c
+  quote: After 100 repetitions of DA sensing, the extracted waveforms remain nearly identical
+  data: elsewhere
+  where: Source Data of the article (Nature Communications, doi:10.1038/s41467-025-58388-z)
+  criterion: Voltammograms taken at the peak current time of each of the 100 events (Fig. 4c
+    legend). Peak height varies with manual injection speed (Methods), so the shape is judged.
+    The paper fixes no measure; readings (a) every peak-normalised voltammogram correlates with
+    the mean at r of at least 0.95, (b) the SD of the oxidation peak potential across events is
+    below 0.02 V (the deviation the paper calls minimal for Fig. 2h). Reproduced under either.
+- id: suppfig21-two-week-stability
+  statement: CCMs keep stable DA sensing over a 2-week soak at 37 C, more reliably than
+    glass-sealed CFEs.
+  source: Results, CCM reliability and in vivo validation, paragraph 1; Supplementary Figs. 21 and
+    22
+  quote: the CCMs exhibit 2-week stable DA sensing performance (Supplementary Fig. 21 ),
+    demonstrating superior reliability compared to commercial glass-sealed CFEs
+  data: elsewhere
+  where: Source Data of the article (Nature Communications, doi:10.1038/s41467-025-58388-z)
+  criterion: Baseline current at 0.6 V over the soak (Supplementary Fig. 22b, n = 4 CCMs) and the
+    1 uM DA response on days 0, 1, 3, 7 and 14. The paper notes the day 14 sensitivity was
+    restored by 15 min of cycling with the 1.3 V waveform. Stability is not quantified; reading
+    used, the CCM mean baseline current on day 14 within 10% of day 0 and a smaller relative
+    change than the CFE.
+- id: suppfig23-ten-week-stability
+  statement: CCMs annealed at 300 C keep stable DA sensing after 10 weeks of soaking in PBS at
+    37 C.
+  source: Results, CCM reliability and in vivo validation, paragraph 1; Supplementary Fig. 23
+  quote: When annealed at 300 °C, CCMs maintain stable performance for DA sensing even after 10
+    weeks of soaking at 37 °C in PBS
+  data: elsewhere
+  where: Source Data of the article (Nature Communications, doi:10.1038/s41467-025-58388-z)
+  criterion: One representative CCM. Reading used, the 1 uM DA oxidation peak current at 10 weeks
+    within 10% of its first value.
+- id: fig4d-stimulation-evoked-da
+  statement: In anesthetized rats, a CCM in NAc detects DA release evoked by MFB stimulation, with
+    a voltammogram like that of DA in vitro and a concentration around 45 nM.
+  source: Results, CCM reliability and in vivo validation, paragraph 2; Figure 4d; Supplementary
+    Fig. 24
+  quote: Using the CCM, we detected immediate voltammetric responses correlated with electrical
+    stimulation of the MFB, with the background-subtracted cyclic voltammogram resembling that of
+    in vitro analyzed DA ... the electrical stimulation evoked and sugar reward elicited DA
+    concentrations are around 45 and 80 nM, respectively
+  data: elsewhere
+  where: Source Data of the article (Nature Communications, doi:10.1038/s41467-025-58388-z)
+  expected:
+    quantity: peak evoked DA concentration
+    value: 45
+    tolerance: 4.5
+    unit: nM
+  criterion: Peak of the current at the DA oxidation potential after stimulation, converted with
+    the post-in vivo calibration factor (Methods; Supplementary Fig. 27). Resemblance read as
+    the oxidation peak near 0.6 V and the reduction peak near -0.25 V (the Methods' DA
+    signature). Which stimulation trial is the representative one is open; the mean over trials
+    and the representative trial are both reported.
+- id: suppfig26-amph-augments-evoked
+  statement: After AMPH (10 mg/kg i.p.), the DA release evoked by MFB stimulation increases
+    markedly.
+  source: Results, CCM reliability and in vivo validation, paragraph 2; Supplementary Fig. 26
+  quote: administration of amphetamine (AMPH), a psychostimulant known to augment evoked DA response
+    35 , resulted in a pronounced increase in release magnitude post-injection
+  data: elsewhere
+  where: Source Data of the article (Nature Communications, doi:10.1038/s41467-025-58388-z)
+  criterion: Peak evoked current at the DA oxidation potential before AMPH and 5 min after
+    (Methods; Supplementary Fig. 26). Reproduced when the post-AMPH peak exceeds the pre-AMPH
+    peak; the ratio is reported. No test is reported.
+- id: fig4e-sugar-reward-da
+  statement: In head-fixed mice, a CCM in NAc detects phasic DA release in response to sucrose
+    reward, at about 80 nM.
+  source: Results, CCM reliability and in vivo validation, paragraph 2; Figure 4e
+  quote: The CCM effectively detected phasic DA release in response to sugar feeding (Fig. 4e )
+  data: elsewhere
+  where: Source Data of the article (Nature Communications, doi:10.1038/s41467-025-58388-z)
+  expected:
+    quantity: peak reward-elicited DA concentration
+    value: 80
+    tolerance: 8
+    unit: nM
+  criterion: Peak DA after the start of eating (video at 40 frames/s; Methods, Sugar reward),
+    converted with the calibration factor; voltammogram with the DA signature.
+- id: fig4f-spontaneous-range
+  statement: Spontaneous phasic DA transients recorded with CCMs in freely behaving rats range
+    from 50 to 200 nM.
+  source: Results, CCM reliability and in vivo validation, paragraph 2; Figure 4f; Supplementary
+    Fig. 28
+  quote: In freely behaving rats, the spontaneous phasic DA transients detected at CCM ranged from
+    50–200 nM
+  data: elsewhere
+  where: Source Data of the article (Nature Communications, doi:10.1038/s41467-025-58388-z)
+  criterion: Peak concentrations of the 30 spontaneous transients from four rats (n = 10, 8, 6, 6;
+    Fig. 4g legend). A reported range; reproduced when all peaks lie within 45 to 220 nM (the
+    range widened by 10% of each bound).
+- id: fig4g-in-vivo-response-time
+  statement: Phasic DA transients in vivo have a half-peak response time of 0.15 +- 0.06 s,
+    averaged over 30 transients from four rats.
+  source: Results, CCM reliability and in vivo validation, paragraph 2; Figure 4g
+  quote: Temporal analysis of the representative phasic DA transients revealed sub-second temporal
+    resolution of CCMs with a t 50% of 0.15 ± 0.06 s (averaged from 30 DA transients from four
+    rats, Fig. 4g )
+  data: elsewhere
+  where: Source Data of the article (Nature Communications, doi:10.1038/s41467-025-58388-z)
+  expected:
+    quantity: mean t50% over 30 transients
+    value: 0.15
+    tolerance: 0.06
+    unit: s
+  criterion: Same readings of t50% as fig4b-flow-response-time. The Fig. 4g legend gives mean +-
+    SEM per rat, the text mean +- (SD or SEM, unstated) over all 30; the mean is judged.
+- id: suppfig29-transient-duration
+  statement: Spontaneous phasic DA transients last about 200 ms (width at half height), 0.25 +-
+    0.08 s over 30 transients; AMPH-evoked phasic transients last 0.19 +- 0.08 s.
+  source: Results, CCM reliability and in vivo validation, paragraph 2; Supplementary Fig. 29
+  quote: The duration of the phasic DA transients, defined as the width at half-height of the
+    current peak, is ~200 ms
+  data: elsewhere
+  where: Source Data of the article (Nature Communications, doi:10.1038/s41467-025-58388-z)
+  expected:
+  - quantity: mean duration of 30 spontaneous transients
+    value: 0.25
+    tolerance: 0.08
+    unit: s
+  - quantity: mean duration of 10 AMPH-evoked transients over 46 s
+    value: 0.19
+    tolerance: 0.08
+    unit: s
+- id: suppfig30-tonic-da-amph
+  statement: The CCM's stable baseline allows tonic DA increases after AMPH to be detected in the
+    NAc of behaving rats.
+  source: Results, CCM reliability and in vivo validation, paragraph 2; Supplementary Fig. 30
+  quote: Benefiting from the stable baseline current of CCM, tonic DA releases were also detected in
+    the NAc of behaving rats following AMPH administration
+  data: elsewhere
+  where: Source Data of the article (Nature Communications, doi:10.1038/s41467-025-58388-z)
+  criterion: Current at the DA oxidation potential after saline and after AMPH (1 mg/kg i.v., and
+    2.5 mg/kg i.p. at 10 min). Reproduced when the mean current over the post-AMPH window
+    exceeds that of the post-saline (or pre-injection) window of equal length; the window length
+    is open, read as the length shown in each panel.
+- id: fig5c-injection-da-events
+  statement: In the dual-modal recordings, a rapid DA transient appears 2 s after AMPH injection,
+    followed by a slower DA event 1 min after injection.
+  source: Results, Monolithic neural probe integrating CCM and electrical recording sites,
+    paragraph 2; Figure 5c
+  quote: we identified rapid DA transients 2 s post-AMPH injection and the subsequent slower DA
+    event 1 min post-injection
+  data: elsewhere
+  where: Source Data of the article (Nature Communications, doi:10.1038/s41467-025-58388-z)
+  criterion: DA events by the Methods' definition (DA voltammogram, above 4 nA at 0.6 V).
+    Reproduced when, in the Fig. 5c recording, an event starts within 1 s of 2 s after AMPH and
+    another near 1 min after it (within 10%, 54 to 66 s). Which rat Fig. 5c shows is not
+    stated; readings, each AMPH recording, and reproduced when one matches; all are reported.
+- id: suppfig34-saline-evoked-da
+  statement: Saline injection also evokes DA transients, so the transient 2 s after AMPH is read
+    as an injection-evoked response.
+  source: Results, Monolithic neural probe integrating CCM and electrical recording sites,
+    paragraph 2; Supplementary Fig. 34
+  quote: The DA transient occurring 2 s post-AMPH injection is attributed to an injection-evoked
+    response, as supported by previous studies 43 and the presence of DA events induced by saline
+    injection
+  data: elsewhere
+  where: Source Data of the article (Nature Communications, doi:10.1038/s41467-025-58388-z)
+  criterion: Rats 2, 3 and 4 (Rat 1 had no saline injection). Reproduced when at least one DA
+    event by the Methods' definition occurs within a few seconds of the saline injection in each
+    of them; the window is open, read as the first 10 s after injection.
+- id: fig5c-gamma-nac-m1
+  statement: Broad gamma-band (40 to 100 Hz) power rises in NAc and M1 at both the 2 s and the 1
+    min post-AMPH DA events.
+  source: Results, Monolithic neural probe integrating CCM and electrical recording sites,
+    paragraph 2; Figure 5c; Supplementary Fig. 32a
+  quote: Coinciding with both DA events, an increase in broad gamma-band power (40–100 Hz) was
+    observed in the NAc and M1
+  data: dataset
+  criterion: LFP processed as in the header (1 to 300 Hz, artifact removal). Gamma power from the
+    PSD of 1 s of data with a 100 ms window (Supplementary Fig. 32 legend), summed over 40 to
+    100 Hz, at 2 s and at 1 min after the AMPH injection, against "Before". "Before" is open;
+    readings (a) the 10 to 20 s before injection (Methods, LFP baseline), (b) the 1 s just
+    before injection. The DA event times are taken as 2 s and 60 s after injection, as the text
+    gives them. Region assignment as in the header. The paper shows a representative rat;
+    readings (a) at least 3 of 4 rats, (b) at least one rat. Reproduced when, under (a) of the
+    rat reading and either baseline reading, power at both times exceeds Before in the NAc
+    channels and the M1 channels (channel median within each region); partially reproduced when
+    only the one-rat reading holds. Variant, the code's Welch PSD (nperseg 4000) on 3 s.
+- id: fig5c-gamma-cpu-60hz
+  statement: In CPu, a gamma band of different composition (45 to 85 Hz, peaking at 60 Hz)
+    appears with the 1 min post-AMPH DA event.
+  source: Results, Monolithic neural probe integrating CCM and electrical recording sites,
+    paragraph 2; Figure 5c; Supplementary Fig. 32a
+  quote: a gamma band with a different frequency composition (45–85 Hz peaked at 60 Hz),
+    specifically occurred in the CPu associated with the 1-min post-AMPH DA event
+  data: dataset
+  expected:
+    quantity: frequency of the CPu gamma peak at 1 min post-AMPH
+    value: 60
+    tolerance: 6
+    unit: Hz
+  criterion: Baseline-subtracted PSD of the CPu channels at 1 min after AMPH (method and readings
+    as fig5c-gamma-nac-m1). The band is the range of frequencies within 30 to 100 Hz where the
+    baseline-subtracted power exceeds half of its maximum (the paper does not say how the band
+    edges were read; this half-maximum reading is the one used, and the edges must fall within
+    40.5 to 93.5 Hz, the range widened by 10% of each bound). Reproduced when the peak is within
+    tolerance, the band edges are within that range, and no such band is present in CPu at 2 s.
+- id: suppfig32b-gamma-by-region
+  statement: High-gamma (60 to 100 Hz) power after AMPH is stronger in NAc and M1 than in CPu.
+  source: Results, Monolithic neural probe integrating CCM and electrical recording sites,
+    paragraph 2; Supplementary Fig. 32b
+  quote: Spatial analysis revealed stronger high gamma-band power (60–100 Hz) in the NAc and M1
+    compared to the CPu
+  data: dataset
+  criterion: 60 to 100 Hz power per channel from 1 s of data and a 100 ms PSD window
+    (Supplementary Fig. 32 legend) at 2 s and 1 min after AMPH. Reproduced when, at the post-AMPH
+    times, the median channel power in NAc and in M1 each exceed that in CPu, in at least 3 of
+    the 4 rats (partially, in at least one). No test is reported.
+- id: suppfig32b-amph-vs-saline-gamma
+  statement: The gamma-band power increase is more prominent and lasts longer after AMPH than after
+    saline injection.
+  source: Results, Monolithic neural probe integrating CCM and electrical recording sites,
+    paragraph 2; Supplementary Figs. 32b and 33
+  quote: the gamma band exhibited a more prominent and prolonged power increase post-AMPH than
+    saline injection
+  data: dataset
+  criterion: Rats 2, 3 and 4 (Rat 1 had no saline). 60 to 100 Hz power, baseline the 10 to 20 s
+    before each injection (Methods). "More prominent" read as a larger increase over baseline at
+    2 s and 1 min (Supplementary Fig. 32b) after AMPH than after saline; "prolonged" read as a
+    longer time, after injection, before the 1 s power returns within the baseline mean plus 2
+    SD (of 1 s windows in the baseline); the return rule is the reader's reading, the paper
+    giving none, and the 185 s of Supplementary Fig. 33 bound the window after saline. Reproduced
+    when both hold in at least 2 of the 3 rats.
+- id: suppfig35-single-unit-yield
+  statement: Single-unit spikes were identified on 12 of the 15 electrophysiology channels across
+    the 6 mm depth of the probe.
+  source: Results, Monolithic neural probe integrating CCM and electrical recording sites,
+    paragraph 2; Supplementary Fig. 35 (Rat 4); Figure 5d
+  quote: We also demonstrated the high yield and reliability of the dual-modal neural probe in
+    recording single-unit spikes, which were identified in 12 out of 15 channels across the 6 mm
+    deep brain
+  data: dataset
+  expected:
+    quantity: channels with at least one curated single unit
+    value: 12
+    tolerance: 1.2
+    unit: channels of 15
+  criterion: Sorting and the curation thresholds as in the header (Methods, Spike sorting), with
+    each unit assigned to the channel of its most negative mean waveform (code, cell 27). The
+    manual part of the curation cannot be repeated, and the L-ratio needs features the Methods do
+    not give; readings (a) all automatic criteria with L-ratio on the whitened-PCA features of
+    the unit's channel, (b) without the L-ratio. Supplementary Fig. 35 is Rat 4; the count is
+    judged on Rat 4, and the counts of the other rats are reported.
+- id: fig5e-correlation-depth
+  statement: DA concentration changes after AMPH correlate highly and positively with high-gamma
+    power changes in the ventral striatum near the CCM and in cortex.
+  source: Results, Monolithic neural probe integrating CCM and electrical recording sites,
+    paragraph 3; Figure 5e (a Rat 3 event); Supplementary Fig. 36 (Rats 1, 2, 4)
+  quote: We observed that tonic DA releases were highly and positively correlated to high gamma
+    power change in the ventral striatum close to CCM and cortex
+  data: with_inputs
+  depends_on:
+  - fig5f-da-gamma-correlation
+  criterion: Correlation per channel at lag 0 as in the header, over the representative events of
+    Fig. 5e and Supplementary Fig. 36. "Highly" read as at least 0.3, the threshold the paper
+    uses (Fig. 5f legend). Reproduced when, in at least 3 of the 4 rats, the deepest striatal
+    channels (the three nearest the CCM) and at least one cortical channel have coefficients of
+    at least 0.3. Which event per rat is shown is open; readings, the event of the figure as
+    identified by its time after injection, else every event of fig5f-da-gamma-correlation.
+- id: fig5f-da-gamma-correlation
+  statement: Across tonic DA events in the 65 min after AMPH in 4 rats, DA concentration changes
+    correlate positively with high-gamma power changes, with a mean coefficient of 0.58 +- 0.21,
+    and each rat's coefficients exceed 0.3.
+  source: Results, Monolithic neural probe integrating CCM and electrical recording sites,
+    paragraph 3; Figure 5f and legend
+  quote: Analysis of multiple tonic DA events lasting seconds to minutes from 4 rats post-AMPH
+    injection further confirmed a robust positive correlation between the changes of DA
+    concentrations and high gamma power, with an average correlation coefficient of 0.58 ± 0.21
+  statistics:
+  - about: Rat 1, coefficients against 0.3
+    test: one-sample Wilcoxon signed-rank test
+    p: 0.0039
+    n: 9 DA events
+  - about: Rat 2, coefficients against 0.3
+    test: one-sample Wilcoxon signed-rank test
+    p: 0.0020
+    n: 9 DA events
+  - about: Rat 3, coefficients against 0.3
+    test: one-sample Wilcoxon signed-rank test
+    p: 0.021
+    n: 11 DA events
+  - about: Rat 4, coefficients against 0.3
+    test: one-sample Wilcoxon signed-rank test
+    p: 0.00098
+    n: 11 DA events
+  data: with_inputs
+  expected:
+  - quantity: mean correlation coefficient over all events
+    value: 0.58
+    tolerance: 0.21
+  - quantity: DA events, Rat 1
+    value: 9
+    tolerance: 0.9
+  - quantity: DA events, Rat 2
+    value: 9
+    tolerance: 0.9
+  - quantity: DA events, Rat 3
+    value: 11
+    tolerance: 1.1
+  - quantity: DA events, Rat 4
+    value: 11
+    tolerance: 1.1
+  criterion: Events by the Methods' definition within 0 to 65 min after AMPH; high-gamma power,
+    smoothing and correlation at lag 0 as in the header; per event, the coefficient of the
+    channel with the highest coefficient (Fig. 5f legend). Tolerance on the mean is the paper's
+    stated spread (SD). Open details and their readings. (1) Smoothing window, "from 2 to 40
+    based on the length of data" (Methods); readings 30 bins (code), 2 and 40. (2) Whether DA is
+    smoothed; readings with the code's 30-sample boxcar and without. (3) The side of the
+    Wilcoxon test; the printed p-values fit an exact two-sided test for Rats 1 and 4 (2/2^9,
+    2/2^11 with all events above 0.3) and a one-sided one for Rat 2 (1/2^9); readings two-sided
+    and one-sided (greater). (4) The rat order of the n and p lists, read as Rats 1 to 4. The
+    rat labels must be linked to the dandiset's subjects (author's link claim). Reproduced when,
+    under one combination of readings, the mean is within tolerance and the Wilcoxon test
+    against 0.3 gives p < 0.05 in every rat. Variant, the code's lag of 2 bins.
+- id: suppfig37-band-comparison
+  statement: DA correlates more strongly with high-gamma power than with any other LFP band; on
+    the channel nearest the CCM the mean coefficients over 40 events are delta 0.23, theta 0.25,
+    alpha 0.30, beta 0.34, gamma 0.41 and high gamma 0.50.
+  source: Results, Monolithic neural probe integrating CCM and electrical recording sites,
+    paragraph 3; Supplementary Fig. 37
+  quote: which is considerably higher than the correlation to any other LFP bands
+  data: with_inputs
+  depends_on:
+  - fig5f-da-gamma-correlation
+  expected:
+  - quantity: mean coefficient, delta (1 to 4 Hz)
+    value: 0.23
+    tolerance: 0.30
+  - quantity: mean coefficient, theta (4 to 8 Hz)
+    value: 0.25
+    tolerance: 0.33
+  - quantity: mean coefficient, alpha (8 to 14 Hz)
+    value: 0.30
+    tolerance: 0.29
+  - quantity: mean coefficient, beta (14 to 30 Hz)
+    value: 0.34
+    tolerance: 0.26
+  - quantity: mean coefficient, gamma (30 to 60 Hz)
+    value: 0.41
+    tolerance: 0.24
+  - quantity: mean coefficient, high gamma (60 to 100 Hz)
+    value: 0.50
+    tolerance: 0.24
+  criterion: The events of fig5f-da-gamma-correlation (n = 40), each band's power computed as for
+    high gamma with the band's own band-pass, on the electrophysiology channel closest to the CCM
+    (Supplementary Fig. 37 legend). Tolerances are the stated SDs. "Considerably higher" is not
+    tested by the paper; reproduced when the expected values hold and the high-gamma mean exceeds
+    every other band's mean.
+- id: suppfig38-lag-variation
+  statement: The peak of the DA and high-gamma cross-correlation lies within +-500 ms of zero lag.
+  source: Methods, Correlation analysis; Supplementary Fig. 38
+  quote: We observed that the peak value of correlation coefficients could vary within a lag of ±500
+    ms
+  data: with_inputs
+  depends_on:
+  - fig5f-da-gamma-correlation
+  criterion: Lag of the maximum of the normalised cross-correlation (+-15 s, 0.1 s steps) for each
+    event of fig5f-da-gamma-correlation on its best channel. Reproduced when at least 90% of the
+    events have the peak within +-0.5 s (the share is the reader's reading; the paper gives none).
+- id: fig5d-spikes-no-consistent-correlation
+  statement: Unlike gamma power, unit firing rates show no consistent positive or negative
+    correlation with DA transients across units and animals.
+  source: Results, Monolithic neural probe integrating CCM and electrical recording sites,
+    paragraph 3; Figure 5d; Supplementary Figs. 35 and 39
+  quote: Unlike gamma-band power, the spiking frequencies didn't show consistent positive or
+    negative correlations with DA transients across different units and animals
+  data: with_inputs
+  depends_on:
+  - suppfig35-single-unit-yield
+  - fig5f-da-gamma-correlation
+  criterion: A claim of absence for which the paper reports no test. Firing rate of each curated
+    unit in 0.1 s bins (the resolution the Methods use to match FSCV), smoothed and correlated
+    with DA at lag 0 as for high gamma, over the events of fig5f-da-gamma-correlation. Readings
+    (a) both signs occur among units within each rat; (b) the paper's correlation test (one-sample
+    Wilcoxon signed-rank) does not find the per-unit mean coefficients different from 0 at
+    p < 0.05. Reproduced when both hold; the median coefficient and its sign split are reported.
+- id: suppfig40-amph-more-da-events
+  statement: After AMPH, DA events are more frequent and of higher concentration than in the saline
+    period.
+  source: Results, Monolithic neural probe integrating CCM and electrical recording sites,
+    paragraph 3; Supplementary Figs. 40 and 41; Figure 5f
+  quote: We also observed more frequent DA events of higher concentrations post-AMPH injection
+    (Supplementary Fig. 40 ) than the saline group
+  data: elsewhere
+  where: Source Data of the article (Nature Communications, doi:10.1038/s41467-025-58388-z)
+  criterion: Events by the Methods' definition; rate is events per minute in the 0 to 600 s after
+    saline (Supplementary Fig. 41) and in the 0 to 65 min after AMPH (Fig. 5f), peak
+    concentration per event. Event counts in the paper (1, 3, 1 after saline in Rats 2 to 4;
+    9, 9, 11, 11 after AMPH) are the expected counts. Reproduced when, in Rats 2 to 4, the
+    AMPH rate and the median peak concentration both exceed the saline ones in at least 2 of 3
+    rats. No test is reported.
+- id: suppfig41-saline-correlation
+  statement: DA events without AMPH effect (injection-evoked DA, and events in the saline period)
+    also show a possible positive correlation with high-gamma power.
+  source: Results, Monolithic neural probe integrating CCM and electrical recording sites,
+    paragraph 3; Supplementary Figs. 41 and 42
+  quote: Notably, the injection-evoked DA (Supplementary Fig. 42 ), and DA events detected in the
+    saline group, without any AMPH effect, also indicate a potential positive correlation between
+    DA and high gamma power
+  data: with_inputs
+  depends_on:
+  - fig5f-da-gamma-correlation
+  expected:
+  - quantity: saline-period DA events, Rat 2
+    value: 1
+    tolerance: 0
+  - quantity: saline-period DA events, Rat 3
+    value: 3
+    tolerance: 0
+  - quantity: saline-period DA events, Rat 4
+    value: 1
+    tolerance: 0
+  criterion: Events in 0 to 600 s after saline (n = 1, 3, 1, Supplementary Fig. 41), and the
+    injection-evoked event after AMPH in Rats 2 to 4 (Supplementary Fig. 42), method as
+    fig5f-da-gamma-correlation (best channel, lag 0). Count tolerances are 0 because 10% of 1 to
+    3 events is below one event. The paper calls the correlation "potential" and reports no
+    test; reproduced when the best-channel coefficient is positive for every saline-period event
+    and the median over saline-period events is at least 0.3.
