@@ -99,7 +99,8 @@
 # - Transition probabilities (Results, Microstrokes induce place cell turn-over; Fig 2 legend;
 #   place_cell_transitions.py, stable_unstable_classification.py): for Fig 2B, C, per mouse
 #   and phase, the counts of tracked cells going from class A on one session to class B on the
-#   session 3 days later, summed over the session pairs of the phase (the pair belongs to the
+#   session 3 days later (for the healthy phase of Fig 2B the Results say the next day; see
+#   fig2b-healthy-transitions), summed over the session pairs of the phase (the pair belongs to the
 #   phase of its later session), row-normalised to percent, cells lost on either session left
 #   out. For Fig 2D and S3, the classes are the per-phase stable, unstable and noncoding
 #   classes, healthy to early and early to late. dP is the true percentage minus the mean
@@ -262,7 +263,9 @@ claims:
     value: -0.53
     tolerance: 0.053
   criterion: Per mouse with histology, the extrapolated whole-brain sphere count against its
-    mean SI task performance (bits) in the early phase (Figure 1F legend). Reproduced when r is
+    mean SI task performance (bits) in the early phase (Figure 1F legend). The legend does not
+    say which mice enter the post-stroke correlations; readings (a) all mice with sphere
+    counts, sham-operated included, (b) injected mice only. Reproduced when r is
     within tolerance and p <= 0.05; partially when r is negative with p <= 0.05 outside the
     tolerance. The healthy and late correlations are reported.
 - id: fig1g-performance-neural-correlations
@@ -283,8 +286,9 @@ claims:
     post-stroke phase, all three r are positive with intervals above 0 under a reading;
     partially when two of three are.
 - id: figs1h-no-region-effect
-  statement: A generalized linear model finds no significant association between the number of
-    microspheres in any brain region and the early post-stroke task performance.
+  statement: Regression models find no significant association between the number of
+    microspheres in any brain region and the early post-stroke task performance or metrics of
+    neural coding.
   source: Results, Microstrokes impair spatial memory and place cell stability, paragraph 4;
     Figure S1H
   quote: A generalized linear model revealed no significant association between the number of
@@ -305,9 +309,12 @@ claims:
   quote: We found no significant correlation between the number of microspheres stuck in visual
     areas and the task performance after stroke
   criterion: A claim of absence, judged on the paper's test, Pearson correlation (Table S1, S1G)
-    of the fraction of a mouse's spheres in Allen VIS areas against its relative task
-    performance, early and late, at p < 0.05. Reproduced when neither is significant; r is
-    reported.
+    of the fraction of a mouse's spheres in Allen VIS areas against its task performance,
+    early and late, at p < 0.05. The paper does not say which performance measure; readings
+    (a) performance relative to the healthy baseline (as Figure S1H), (b) SI in bits (as
+    Figure 1F); both are run. Reproduced when neither phase is significant under either
+    reading, not reproduced when a phase is significant under both; otherwise the outcome
+    rests on the reading and is marked so. r is reported.
 - id: figs2-transient-motor-deficit
   statement: Microstroke mice show only a transient neurological deficit and a forelimb grasping
     deficit on day 2 after stroke, with no impairment of locomotion or licking in the VR.
@@ -333,14 +340,16 @@ claims:
 - id: figs2-no-licking-speed-change
   statement: Microstrokes do not change running speed or licks per trial in the VR; sham and
     stroke mice do not differ before or after surgery.
-  source: Results, Microstrokes impair spatial memory and place cell stability, paragraph 3;
-    Figure S2D to S2F
+  source: Results, Microstrokes impair spatial memory and place cell stability, paragraphs 3
+    and 4; Figure S2D to S2F
   quote: Notably, microstrokes did not affect the licking rate itself, as sham and stroke mice
     did not show significant differences before and after stroke induction (Figure S2E, F ).
   criterion: A claim of absence. Per mouse and phase, mean running speed in the VR (Sham 11
     against Stroke 9) and mean licks per trial (Sham, Recovery, No Recovery); two-way RM ANOVA
-    with GG and Tukey-Kramer (Figure S2 legend). Reproduced when no between-group comparison
-    within a phase has p < 0.05; not reproduced when any has. Table S1 lists within-group
+    with GG. The Figure S2 legend names Tukey-Kramer comparisons and Table S1 (S2 D-F)
+    Bonferroni; both are run. Reproduced when no between-group comparison within a phase has
+    p < 0.05 under either; not reproduced when one has under both; otherwise the outcome
+    rests on the choice and is marked so. Table S1 lists within-group
     changes in licks (Sham healthy against early, p = 0.001; Recovery healthy against early, p
     = 0.048, early against late, p = 0.001), which the claim does not cover; they are reported.
 - id: figs2c-open-field
@@ -450,8 +459,8 @@ claims:
     Tukey-Kramer on the unstable fraction (Figure 1 legend), at p < 0.05. Reproduced when no
     comparison between groups or between phases is significant; not reproduced when any is.
 - id: fig2b-healthy-transitions
-  statement: In healthy networks, place cells remain place cells 3 days later more often than
-    chance (dP 13.5%), and noncoding cells become place cells less often than chance (dP
+  statement: In healthy networks, place cells remain place cells on the next day more often
+    than chance (dP 13.5%), and noncoding cells become place cells less often than chance (dP
     -1.3%).
   source: Results, Microstrokes induce place cell turn-over, paragraph 1; Figure 2B
   quote: >-
@@ -484,8 +493,13 @@ claims:
     value: -1.3
     tolerance: 0.4
     unit: percentage points
-  criterion: dP per mouse for healthy session pairs 3 days apart, as in the header, for the 20
-    mice; one-sample two-sided t-tests against 0, Bonferroni over the two transitions.
+  criterion: dP per mouse for healthy session pairs, as in the header, for the 20 mice. The
+    Results ("to be a place cell on the next day in healthy networks") and the Figure 2B legend
+    ("on the next days") pair consecutive healthy sessions, which were imaged on consecutive
+    days (Results, paragraph 5, "5 consecutive days pre-stroke"); the 3-day pairs of the
+    header (code, and Figure 2C legend for the post-stroke phases) are a second reading. The
+    two readings are run and reported. One-sample two-sided t-tests against 0, Bonferroni
+    over the two transitions.
     Reproduced when both means are within tolerance and both tests have p < 0.05 in the
     stated direction; partially when the signs and tests hold outside tolerance.
 - id: fig2c-early-turnover
@@ -1315,10 +1329,15 @@ claims:
   depends_on:
   - fig3a-outcome-groups
   criterion: Healthy sessions (the last three, as figure-5cd.py), pairwise dF/F r pooled per
-    pair class (place cell pairs, noncoding pairs). Reproduced when the place cell pair CDF lies
-    below the noncoding pair CDF at high r and, of pairs above the session's 95th percentile,
-    place cell pairs are overrepresented relative to their share of all pairs (more than 5% of
-    place cell pairs above the percentile, against less than 5% of noncoding pairs).
+    pair class (place cell pairs, noncoding pairs). Two parts. (1) The largest gap between the
+    two CDFs lies at about the 95th percentile of all pairs, with the place cell pair CDF
+    below (Figure 5C legend). (2) "Most cell pairs with high synchronous activity ... were
+    place cells"; readings (a) more than half of the pairs above the session's 95th
+    percentile are place cell pairs, (b) place cell pairs are overrepresented there relative
+    to their share of all pairs (more than 5% of place cell pairs above the percentile, against
+    less than 5% of noncoding pairs, the measure of Figure 5D and S5B). Reproduced when both
+    parts hold, part 2 under either reading; partially when one part holds. The percentile at
+    which the gap is largest is reported.
 - id: fig5d-synchronous-place-cell-pairs
   statement: Early after stroke, No-Recovery mice have a smaller share of place cell pairs among
     the highly correlated pairs than sham mice (8.3% against 18.4%), while Recovery mice
@@ -1525,7 +1544,8 @@ claims:
   depends_on:
   - fig1j-fewer-stable-place-cells
   criterion: The first part is a claim of absence, judged on the paper's test, per-mouse mean
-    distance of place fields to the next zone for unstable minus stable place cells, Wilcoxon
+    distance of place fields to the next zone for stable minus unstable place cells (positive
+    when unstable place cells are closer, Results, paragraph 3), Wilcoxon
     signed-rank against 0 with Bonferroni over groups and phases (Figure S6A legend);
     reproduced when none is significant. The second part pools place cells per group and
     phase, Pearson r of field distance against cross-session stability (Figure S6B); it holds
@@ -1542,8 +1562,10 @@ claims:
   - quantity: Pearson r, cell distance against pairwise dF/F correlation, all mice
     value: -0.04
     tolerance: 0.1
-  criterion: All cell pairs of all sessions of the 20 mice, Euclidean distance between ROI
-    centres against the pair's dF/F r. A tolerance of 10% of -0.04 would be 0.004, too fine
+  criterion: All cell pairs of the 20 mice, Euclidean distance between ROI centres against the
+    pair's dF/F r. The legend speaks of the pair's "average pairwise dF/F correlation" without
+    saying over what; readings (a) per pair, r averaged over its sessions, (b) each pair in
+    each session as one point. A tolerance of 10% of -0.04 would be 0.004, too fine
     for a value the paper calls "no strong relation"; 0.1 is used, so that |r| < 0.14 holds.
     Reproduced when r is within tolerance.
 - id: figs8-no-sex-difference
@@ -1565,5 +1587,42 @@ claims:
   criterion: A claim of absence, judged on the paper's tests (Figure S8 legend), sex from Table
     S2. Sphere counts by Mann-Whitney; relative VR performance by a mixed-effects model of sex
     and time; stable place cell percentage, PVC slope and mean cosine similarity by two-way RM
-    ANOVA with Bonferroni. Reproduced when no sex effect or sex comparison has p < 0.05; not
-    reproduced when any has.
+    ANOVA. The post-hoc correction is named three ways (Figure S8 legend Bonferroni, and
+    Tukey-Kramer for S8B; Table S1 Šídák); the sex main effects do not depend on it, and
+    the comparisons are run with Bonferroni and Šídák. Reproduced when no sex effect or sex
+    comparison has p < 0.05; not reproduced when any has under both corrections.
+checks:
+- date: 2026-12-09
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - fig2b-healthy-transitions, statement and criterion said healthy pairs 3 days apart; the
+    Results and Figure 2B legend say the next day and healthy sessions were on consecutive
+    days, so next-day pairs are the main reading and 3-day pairs (code) a second one; header
+    note added.
+  - figs1h-no-region-effect, statement covered only task performance while the quote and
+    criterion include the neural coding metrics (Figure S1I, OLS); statement widened to match.
+  - figs1g-visual-areas, the criterion fixed relative performance, which the paper does not
+    name; relative performance and SI in bits are now both named as readings.
+  - figs2-no-licking-speed-change, the Figure S2 legend says Tukey-Kramer and Table S1 says
+    Bonferroni; both are now run and the rule for disagreement stated; source extended to
+    paragraph 4, where running speed is cited.
+  - fig5c-synchronous-pairs-place-cells, the criterion did not test the legend's point that
+    the CDFs differ most at the 95th percentile, and replaced "most cell pairs ... were place
+    cells" by overrepresentation only; both parts and both readings of "most" are now named.
+  - figs6-reward-distance-stability, the criterion's difference had the sign opposite to the
+    Results (positive when unstable place cells are closer); corrected to stable minus
+    unstable.
+  - figs5a-distance-synchrony, the legend's "average pairwise correlation" does not say over
+    what; per-pair session average and per-session pairs named as readings.
+  - figs8-no-sex-difference, the post-hoc correction is Bonferroni in the legend, Tukey-Kramer
+    for S8B and Šídák in Table S1; criterion no longer fixes Bonferroni alone.
+  - fig1f-spheres-performance, which mice enter the post-stroke correlation is not stated;
+    with and without sham-operated mice named as readings.
+  - Open, not settled from the paper. The code-derived details in the header (transition
+    pairing, PVC slope window and scale, decoder zone widening, place cell rule over a phase)
+    could not be checked against the repository here, as only the paper is available to this
+    check.
+  - Open. How the one Recovery mouse excluded from Figure 3D to 3F was judged not above chance
+    is not stated; the criterion's per-mouse test is a reading.
