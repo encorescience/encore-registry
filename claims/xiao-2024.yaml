@@ -102,12 +102,13 @@ claims:
     unit: h
   - quantity: monkeys
     value: 13
-    tolerance: 1.3
+    tolerance: 0
   - quantity: fixations
     value: 4600000
     tolerance: 460000
   criterion: Count sessions and distinct subjects; sum session recording durations; count the
-    fixations the dataset holds. The paper does not say whether the fixation count is before or
+    fixations the dataset holds. The subject count is a small integer and must match exactly, as in
+    areas-per-monkey. The paper does not say whether the fixation count is before or
     after the selection in F; both counts are reported, and either within tolerance holds.
 - id: areas-per-monkey
   statement: Recordings covered V1, V2, V4, PIT, CIT and AIT, most in CIT and AIT (eight and seven
@@ -261,12 +262,6 @@ claims:
   data: with_inputs
   depends_on:
   - fig2b-face-neurons
-  statistics:
-  - test: two-tailed permutation test per neuron, FDR-corrected
-    p: 0.01
-    p_relation: "<"
-    corrected: FDR (two-stage Benjamini-Krieger-Yekutieli)
-    n: 6,312 neurons
   expected:
   - quantity: face neurons with different FSI
     value: 39
@@ -306,7 +301,8 @@ claims:
   criterion: Face neurons from fig2b-face-neurons; saccades between selected fixations, not
     starting from a zeroth fixation, classed by start and end fixation category (script_1a); rates
     as a 50-ms moving-average spike density sampled every 10 ms from -375 to 375 ms around
-    fixation onset, normalised per neuron by its minimum and maximum over time across the four
+    fixation onset (script_1a, sdf_suffix -mwa_50, t_step 10; the Methods give no binning for
+    these time courses), normalised per neuron by its minimum and maximum over time across the four
     categories (Methods, Face-specific analysis). Per monkey (M1 to M3), the population
     permutation test of C on nonface-to-face minus nonface-to-nonface, one-tailed, FDR 0.01 over
     time bins (Summary/Fig 2ce). Reproduced when, in every monkey, responses are higher after
@@ -346,10 +342,6 @@ claims:
   source: Results, General feature-selective responses were gaze-specific, paragraph 2; Figure 3b
   quote: Of all 66,260 neurons across sessions, 26,975 (40.7%) had return-fixation self-consistency
     r ≥ 0.1 and significantly above zero ( Fig. 3b ).
-  statistics:
-  - test: one-tailed permutation test per neuron, FDR-corrected (selection threshold)
-    p: 0.01
-    p_relation: "<"
   expected:
   - quantity: neurons
     value: 66260
@@ -374,12 +366,6 @@ claims:
     fixations, and 60.7% reached statistical significance.
   depends_on:
   - fig3b-visually-selective
-  statistics:
-  - test: one-tailed permutation test per neuron, return against same-image self-consistency
-    p: 0.01
-    p_relation: "<"
-    corrected: FDR
-    n: 26,975 neurons
   expected:
   - quantity: fraction with return > same-image self-consistency
     value: 95.7
@@ -437,8 +423,9 @@ claims:
     corrected: FDR
   criterion: Visually selective neurons (V), decorrelated current- and previous-return pairs (S),
     time courses T (both readings), means per monkey then over monkeys per area (C). The population
-    test of C on current minus previous, two-sided in the code's Summary/Fig 3h with the sign
-    giving the direction (the legend says one-tailed in each direction). Reproduced when in every
+    test of C on current minus previous, one-tailed in each direction as the Fig. 3h legend says
+    (main reading); the code's Summary/Fig 3h runs one two-sided test with the sign giving the
+    direction, run as a variant. Reproduced when in every
     area some bins after fixation onset show current significantly above previous and some bins
     before onset show previous significantly above current; partially reproduced when the first
     holds in every area and the second in fewer.
@@ -451,8 +438,10 @@ claims:
   depends_on:
   - fig3h-gaze-specific-dynamics
   criterion: As fig3h-gaze-specific-dynamics, separately for return pairs within one presentation
-    and pairs across presentations, pooled over areas as in Extended Data Fig. 2a. Reproduced when
-    both pair types show significant current-above-previous bins after onset; partially reproduced
+    and pairs across presentations. Whether Extended Data Fig. 2a pools areas or shows them
+    separately is open (the legend does not say, and the code's Summary folder has no notebook for
+    this panel); both are run. Reproduced when, under one reading (pooled, or every area), both
+    pair types show significant current-above-previous bins after onset; partially reproduced
     when one does.
 - id: ed2bc-zeroth-vs-nonzeroth
   statement: Return-fixation and same-image self-consistency were correlated between zeroth and
@@ -481,13 +470,15 @@ claims:
     tolerance: 0.035
   - quantity: zeroth minus nonzeroth, return-fixation self-consistency
     value: 0.03
-    tolerance: 0.003
+    tolerance: 0.005
   - quantity: zeroth minus nonzeroth, same-image self-consistency
     value: 0.08
     tolerance: 0.008
   criterion: Visually selective neurons; self-consistency as in fig3c-gaze-specific computed once
     with zeroth fixations only and once with nonzeroth fixations only (script_2d ifix_sel 0 and
-    1). Whether the difference is of means or medians is open; both are reported. Reproduced when
+    1). Whether the difference is of means or medians is open; both are reported. The tolerance on
+    the 0.03 difference is 0.005, half a unit of the printed precision, since 10% (0.003) is
+    smaller than the rounding of a one-digit value. Reproduced when
     the r values and one reading of the differences are within tolerance and both Wilcoxon tests
     give P below the stated bounds (P below 1e-100 for the second, read as "P ≈ 0").
 - id: fig4a-spatial-precision
@@ -641,15 +632,6 @@ claims:
   data: with_inputs
   depends_on:
   - fig2b-face-neurons
-  statistics:
-  - about: unmatched saccades, per neuron
-    test: one-tailed Mann-Whitney U test, FDR-corrected
-    p: 0.01
-    p_relation: "<"
-  - about: matched saccades, per neuron
-    test: one-tailed Wilcoxon test on paired samples, FDR-corrected
-    p: 0.01
-    p_relation: "<"
   criterion: Face neurons and saccade categories as in fig2e-face-responses-follow-fixation.
     Matching pairs each nonface-to-face saccade with a nonface-to-nonface saccade starting within 1
     dva and ending at least 4 dva away (Fig. 5d legend; script_1b). Per neuron and 10-ms time
@@ -668,10 +650,6 @@ claims:
     inputs.
   depends_on:
   - fig3b-visually-selective
-  statistics:
-  - test: one-tailed permutation test per neuron, FDR-corrected
-    p: 0.01
-    p_relation: "<"
   criterion: A claim of absence, judged on the paper's test. Visually selective neurons; for each
     current-return pair, each saccade matched as in fig5f (start within 1 dva, end at least 4 dva
     away) and the two match saccades must not form a return pair (Fig. 5g legend;
@@ -694,7 +672,9 @@ claims:
     padded with gray; Ridge regression alpha 1e5; fivefold cross-validation across images; Pearson
     r on held-out fixations; normalised fit = (r divided by return self-consistency, values <= 0
     excluded, clipped to 0 to 1) squared (Methods, Computational model). Responses in the 200-ms
-    window after latency (L). Means per monkey then over monkeys, bootstrap 95% CI. The paper gives
+    window after latency (L); the Methods do not name the window for Fig. 6b, and the code sets it
+    (Analysis/run_one_sess_6_fig6.sh runs script_5a with t_win 200; Summary/Fig 6b uses the
+    rsc_1pt return self-consistency as the ceiling for both fixation types). Means per monkey then over monkeys, bootstrap 95% CI. The paper gives
     no test of "similar"; readings are (a) the CIs of zeroth and nonzeroth fits overlap in every
     area, (b) in most areas. Reproduced when the fits are above zero in every area and (a) holds;
     partially reproduced under (b) alone.
@@ -716,10 +696,13 @@ claims:
   criterion: Model-based RF mapping as in the Methods (15 x 15 grid of 2 x 2 dva patches at -7 to 7
     dva, one model per offset, then the peak-location weights projected to a scalar map correlated
     with responses; maps clipped at 0 and squared, Gaussian fit). The example neuron is the one in
-    Fig. 6d from Pa array 1 (Summary/Fig 6de names it). Extent is read as the Gaussian FWHM
-    (2.355 x sqrt(ab), Extended Data Fig. 8 legend). Agreement with conventional mapping needs the
-    flashed-stimulus mapping sessions; it holds when, for the arrays with both, the median model
-    RF centre lies within the m.a.d. of the conventional centre.
+    Fig. 6d from Pa array 1 (Summary/Fig 6de names it). What "about 3 dva across" measures is open;
+    the readings are (a) the Gaussian FWHM (2.355 x sqrt(ab), the RF size measure of the Extended
+    Data Fig. 8 legend) and (b) twice the geometric-mean Gaussian s.d.; either within tolerance
+    holds. Agreement with conventional mapping needs the flashed-stimulus mapping sessions; the
+    paper gives no test of "consistent", so the rule here is chosen, not the paper's. It holds
+    when, for the arrays with both, the median model RF centre lies within the m.a.d. of the
+    conventional centre.
 - id: fig6f-rf-follows-saccade
   statement: Across areas, RF 1 was more evident before the saccade and RF 2 after it, and RF 2
     evidence exceeded the midpoint control only after saccade onset.
@@ -764,9 +747,12 @@ claims:
     RF 2 original minus adjusted match, one-tailed (Summary/Fig 7cd). Reproduced when V4 has
     significant bins within -50 to 0 ms; the midpoint peak time and the RF 1 and RF 2 peak times
     are reported per area (the expansion part holds when the midpoint peaks within one bin of
-    either). For history integration the paper names no test; the same test on RF 1 original
-    minus adjusted match after saccade onset is reported as a check, and the claim's history part
-    holds when it finds no significant bin after 50 ms.
+    either; this margin is chosen here, the paper gives none). For history integration the paper
+    names no test and judges by eye (solid against dashed green lines); the same test on RF 1
+    original minus adjusted match after saccade onset is reported as a check, and the claim's
+    history part holds when it finds no significant bin after 50 ms (a cut chosen here). The
+    adjustment is fitted to the RF 1 courses themselves, so this check is weak, and the curves are
+    shown.
 - id: ed9b-well-fit-prediction
   statement: Among well-fit neurons (normalised fit at least 0.5), V4 still showed predictive RF 2
     activity, and V2 and AIT additionally showed significant differences from -25 to 25 ms relative
@@ -783,3 +769,22 @@ claims:
     fit of at least 0.5 in fig6b. Reproduced when V4 has a significant bin before 0 ms and V2 and
     AIT each have a significant bin centred at 0 ms (the -25 to 25 ms bin); partially reproduced
     when two of the three hold.
+checks:
+- date: 2026-12-09
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - fig3b-visually-selective, fig3c-gaze-specific, fig2b-few-fsi-differ, fig5f-no-individual-face-prediction, fig5hi-no-individual-feature-prediction. Removed the statistics entries. Each was the per-neuron significance threshold used to count neurons (the protocol's example of a method, not a result); every criterion still names the test, so nothing an attempt needs was lost. The population-level per-bin tests of fig2e, fig3h, fig6f and fig7d are results and stay.
+  - dataset-scale. Tolerance on the 13 monkeys set to 0 (was 1.3); a subject count is a small integer, judged exactly as in areas-per-monkey.
+  - fig3h-gaze-specific-dynamics. The Fig. 3h legend says one-tailed tests in each direction, while the criterion did not say which reading is the main one. Under the protocol the paper comes before its code, so the legend's tests are now the main reading and the code's two-sided test (Summary/Fig 3h, stat_tests 'two-sided') is a variant.
+  - ed2a-within-between. The criterion said Extended Data Fig. 2a pools areas; neither the legend nor the code (no Summary notebook for that panel) says so. Pooled and per-area readings are now both named.
+  - ed2bc-zeroth-vs-nonzeroth. The tolerance on the 0.03 difference went from 0.003 to 0.005 (half a unit of the printed precision), with the reason stated; 10% was finer than the rounding of a one-digit value.
+  - fig6b-models-predict-free-viewing. The Methods name the fixed window for Figs. 2b, 3b, 3c and 5b, and for 6c and 6d, but not for 6b. The criterion now cites the code that sets it (run_one_sess_6_fig6.sh, t_win 200) and says the Methods leave it open.
+  - fig6d-example-rf. Reading "about 3 dva across" as the FWHM was a choice the paper does not make. FWHM and twice the s.d. are now named as readings. The agreement rule with conventional RFs is now marked as chosen here.
+  - fig7d-no-expansion-limited-prediction. The one-bin margin for the midpoint peak and the 50-ms cut for history are now marked as chosen here. The criterion notes that the match adjustment is fitted on the RF 1 courses, which makes the history check weak.
+  - fig2e-face-responses-follow-fixation. The 50-ms moving average sampled every 10 ms is now cited to script_1a, with a note that the Methods give no binning for these courses.
+  - Verified against the code at the cited commit. The FSI excludes face fixations followed by a face fixation (script_1a, fix_is_face & ~next_fix_is_face). The face-to-face against nonface-to-face test is two-sided (script_1a stat_tests_sacc). Fig. 5a,b use fixation_selective units and fix_on_latency-more. All three match the criteria.
+  - Open. Several judging rules the paper does not give remain this file's choices and are labelled so in each criterion. These are the fig1g windows, the fig2e-face-adaptation window, "remained different" in fig4c, "similar" in fig6b, and the partial-reproduction thresholds.
+  - Open. fig5c sets the tolerance on the mean difference (19 ms) to the stated s.d. across neurons (29 ms), as the protocol's "stated spread" allows. That tolerance is wide for a mean over 787 neurons. The one-tailed Wilcoxon test in the criterion keeps the claim's direction.
+  - Open. Some minor findings have no claim. These are Fig. 5h left (neuron-level current against previous), Extended Data Fig. 3 (other presentation durations), Extended Data Fig. 6 (RF mapping validated on simulated responses) and Extended Data Fig. 8 (RF summary per array). None is a main finding.
