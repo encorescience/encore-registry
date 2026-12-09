@@ -104,7 +104,9 @@ claims:
   criterion: Count mice by sensor and 10-min runs per mouse in the mesoscopic data (opening comment,
     R). The NE cohort session count can be read as 114 (Supplementary Table 2) or 123 (the Fig. 3,
     Extended Data Fig. 7 and 9 legends); both are compared. The mouse count must match exactly;
-    session counts within tolerance under one reading.
+    session counts within tolerance under one reading. Supplementary Table 2 (Extended Data Fig. 1)
+    gives the NE cohort sessions per mouse as [7, 9, 31, 18, 16, 14, 10, 9], which sum to 114; the
+    per-mouse counts are reported against them, in the cohort order of that table.
 - id: fig1c-global-irf-poor
   statement: A global, stationary IRF convolved with Ca2+ predicts HbT poorly, with a mean
     correlation of 0.32 +- 0.02 across 16 mice.
@@ -151,8 +153,7 @@ claims:
     reproduced when (1) and one other hold.
 - id: fig1ef-variant-irf-modest
   statement: Letting the alpha-function weights A and B vary pixel by pixel (Variant IRF) gives a
-    modest improvement, 0.39 +- 0.02 against 0.32 +- 0.02 for the Global IRF (paired Wilcoxon, p <
-    0.05).
+    modest improvement, 0.39 +- 0.02 against 0.32 +- 0.02 for the Global IRF.
   source: Results, Neurovascular coupling depends on neuromodulation and behavior, paragraph 1;
     Figure 1e and 1f legend
   quote: Relaxing the spatial homogeneity constraint of the convolution kernel and allowing the
@@ -172,7 +173,9 @@ claims:
   - fig1c-global-irf-poor
   criterion: Variant IRF model per run (P, M), aggregated as in F. Reproduced when the mean is
     within tolerance and the paired two-sided Wilcoxon signed-rank test (S) of Variant against
-    Global across the 16 mice gives p < 0.05 with Variant higher.
+    Global across the 16 mice gives p < 0.05 with Variant higher. The text does not say which pairs
+    of Fig. 1f carry the star; that Variant against Global is one of them is a reading, taken
+    because the Results call it an improvement. The mean difference is reported with the p.
 - id: fig1g-performance-falls-with-ne
   statement: The accuracy of the Ca2+-only IRF model, evaluated in 15-s sliding windows, falls as NE
     rises; in MOs the correlation between windowed model performance and global NE is -0.23 +- 0.07
@@ -546,8 +549,9 @@ claims:
     round(T/4) frames, performance maps averaged over the three shifts per run (Methods; MAIN.m
     shuffled), aggregated as in F. Reproduced when both performances are within tolerance, each is
     below its unshuffled model by the two-sample KS test (S) at p < 0.005, and each lies within the
-    range of the Global, SSp and Variant means widened by their SEMs (0.26 to 0.41); the lags are
-    reported.
+    range of the Global, SSp and Variant means widened by their SEMs (0.26 to 0.41); this range is
+    a reading of "reverted ... to that of the IRF models" chosen here, not from the paper. Which
+    pairs of Fig. 2k carry the star is not in the text. The lags are reported.
 - id: ext6-blocker-irf
   statement: After blocking alpha- and beta-adrenergic receptors (prazosin, propranolol,
     atipamezole), the Variant IRF with respect to Ca2+ has no undershoot and slow kinetics, and its
@@ -669,8 +673,9 @@ claims:
   criterion: As fig3g-ca-fc-increases-everywhere, for low-passed HbT. Reproduced when the
     high-minus-low difference is positive for MOs and VISp and negative for MOs and SSp-ll and the
     mixed-effects model gives p < 0.05 for both; partially reproduced when both signs hold but one
-    or both tests do not. The count of pairs with positive and with negative significant change is
-    reported.
+    or both tests do not. The text does not say which pairs of Fig. 3h carry "+"; that both example
+    pairs do is a reading, taken because the Results name them as examples. The count of pairs with
+    positive and with negative significant change is reported.
 - id: ext7-8-low-frequency-drives-hbt-fc
   statement: The region-specific effect of NE on HbT connectivity is driven by low-frequency HbT,
     below 0.1 Hz and peaking around 0.02 Hz.
@@ -716,10 +721,13 @@ claims:
   - fig3def-fc-diverges-with-ne
   criterion: Per region pair, the Pearson r over windows between FC Ca2+ and FC HbT time-courses
     (Methods, FC Analysis, last paragraph), before and after subtracting B times global NE from the
-    normalized low-passed HbT (MAIN.m NE_reg; the code subtracts without the lag tB), averaged over
-    runs and the 8 NE mice. Reproduced when at least one pair has a negative mean r before
-    regression and none after; partially reproduced when the number of negative pairs falls but
-    some remain. The direct regression of global NE is shown as a variant.
+    normalized low-passed HbT, averaged over runs and the 8 NE mice. Whether NE is shifted by the
+    fitted lag tB before subtraction is read two ways; (a) shifted by tB, as the Extended Data Fig.
+    9b legend says ("using the Linear regression model weights and lag"), the main reading; (b)
+    not shifted, as MAIN.m NE_reg does, a variant. Both are run. Reproduced when at least one pair
+    has a negative mean r before regression and none after; partially reproduced when the number of
+    negative pairs falls but some remain. The direct regression of global NE (Extended Data Fig.
+    9c, right) is shown as a variant.
 - id: discussion-ach-adds-nothing
   statement: Because ACh is highly similar to Ca2+ below about 0.5 Hz, it adds no value to Ca2+ for
     predicting HbT.
@@ -733,3 +741,18 @@ claims:
     ext2dh-ach-collinear-with-ca, and this claim is judged on that claim's outcome. As a variant,
     not counted, the Linear regression model (M) with global ACh in place of NE in the 8 ACh mice,
     its performance compared with the Variant IRF model of the same mice.
+checks:
+- date: 2026-12-09
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - fig1ef-variant-irf-modest. The statement said "paired Wilcoxon, p < 0.05" for Variant against Global, but the text does not say which pairs of Fig. 1f carry the star; dropped from the statement. The criterion keeps the test and now names it as a reading.
+  - ext9-ne-regression-removes-divergence. The criterion took the code's subtraction without the lag tB as the method, while the Extended Data Fig. 9b legend says the regression uses "the Linear regression model weights and lag". By the protocol the paper comes before the code, so the lagged subtraction is now the main reading and the code's unlagged one a variant.
+  - fig2jk-shuffled-ne-reverts. The 0.26 to 0.41 range for "reverted" is not the paper's; the criterion now says it is chosen here, and that the starred pairs of Fig. 2k are not in the text.
+  - fig3h-hbt-fc-region-specific. The criterion requires p < 0.05 for both example pairs, but the text does not say which pairs carry "+"; this is now named as a reading.
+  - methods-cohorts-sessions. Added the per-mouse NE session counts of Supplementary Table 2 (Extended Data Fig. 1; [7, 9, 31, 18, 16, 14, 10, 9], sum 114) to the criterion.
+  - Code checked at the cited commit (NIL-NeuroScience/Neuromodulation d7e38e8). The header matches MAIN.m, f_bpf.m, f_LR_varWeights.m, f_2alphaDeconvolve.m, f_lme.m, f_kstest.m and f_SRtest.m (15-s and 3-s and 30-s and 6-s windows with the NE moving mean, round(T/4) circular shifts, NE_reg without lag, IRF returned as [hrf1, -hrf2], fitlme Data ~ Group + (1|Mouse), kstest2, signrank). The kstest2 p for 3 against 3 fully separated values is 0.033, as Extended Data Fig. 6i prints.
+  - Open. Which pairs carry stars in Fig. 1f, Fig. 2k and Extended Data Figs. 3q and 5o, and which region pairs carry "+" in Fig. 3g,h, cannot be read from the text (no main-article PDF). The criteria that use these tests rest on readings.
+  - Open. Several pass rules are fixed here, not by the paper. These are the thresholds for "very similar" NE (ext2k), "no undershoot" and "slow kinetics" (ext6), the 2-photon diameter threshold (ext4), the region set read as anterior dorsal cortex (fig1h), the count rules (10 of 12 in ext2c, 60 of 66 in fig3g) and the band comparison for "driven by" (ext7-8). Each is labelled in its criterion, and outcomes rest on it.
+  - Open. The run exclusions of the Methods (putative sleep, little pupil fluctuation) have no threshold and the code excludes nothing; the NE cohort count is 114 sessions in Supplementary Table 2 and 123 in the Fig. 3 and Extended Data Figs. 7 and 9 legends. Readings are named in the header (R) and in methods-cohorts-sessions.
