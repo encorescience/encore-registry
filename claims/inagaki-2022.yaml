@@ -1,0 +1,1115 @@
+# Claims for Inagaki, Chen et al. (2022), Cell 185:1065-1081, "A midbrain-thalamus-cortex circuit
+# reorganizes cortical dynamics to initiate movement", on dandiset 000221.
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-08,
+# protocol pilot-20 as stated in docs/protocol.md. The writer did not look at the dandiset's data or
+# files; only its title and description on the archive were read.
+#
+# Text read: the accepted author manuscript (NIHMS1784450) as served by Europe PMC (PMC8990337, open
+# access JATS), flattened to text: main text, STAR Methods, the legends of Figures 1 to 7 and S1 to
+# S8, and the key resources table. Supplementary Table S1 (mice and conditions per experiment) was
+# read from supplement-11.pdf. The other supplement PDFs hold Tables S2 to S4 and the supplementary
+# figures; they were not needed, as every number used here is printed in the text or legends.
+#
+# Code read. The paper says "Recording data with example codes will be deposited at
+# Dandiarchive.org" and "This paper does not report the original code". The dandiset's description
+# links the example code, github.com/hidehikoinagaki/InagakiAndChenEtAl2022, commit 52dc9da (2022-06-14).
+# It holds three MATLAB scripts (plotNWBdata_PTsilencing.m, plotNWBdata_PPNstim.m,
+# plotNWBdata_PPNsilencing.m) that read one NWB file each and plot rasters and PSTHs, and
+# Session_spreadsheet.csv, which lists each session's animal, experiment, recording site, number of
+# units and figure. No analysis or statistics code is included. What the code fixes:
+# - Trial columns: SampleOnset, DelayOnset, CueTime, GoodTrials, HitR, HitL, ErrR, ErrL, NoLickR,
+#   NoLickL, StimTrials, PhotostimulationType. The scripts keep trials with GoodTrials true; its
+#   meaning is not documented.
+# - PhotostimulationType codes: 0 no stimulation; 1 Go cue omitted ("Go cue late", the Go cue given
+#   1.2 s after the normal time); 2 PPN/MRN-Th axon stimulation, 5 ms 20 mW at the time of the
+#   normal Go cue; 3 PPN/MRN-Th perturbation 1.2 s at 0.25 mW (the comment says it starts 600 ms
+#   "after the Go cue"; the Methods say it starts at T_delay + 0.6 s, 0.6 s before the Go cue, and
+#   the Methods are followed); 7 PT-lower silencing 0.5 mW from the Go cue for 1.0 s.
+# - The spreadsheet lists 262 sessions: PT silencing, ALM (Fig 2), 32 sessions, 4 mice; PPN/MRN
+#   stimulation, ALM (Fig 6), 77 sessions, 19 mice; PPN/MRN perturbation in ALM (Fig 7; hsyn+ 23,
+#   CamKII+ 20, Chat+ 8 sessions) and in midbrain (hsyn+ 11, CamKII+ 15 sessions); midbrain
+#   recordings (Fig 5), 76 sessions, 11 mice. Its midbrain totals (102 sessions, 2808 units) equal
+#   the Methods' midbrain totals. It marks 23 sessions as used in the session-based analysis of
+#   Figure 6, where the paper reports 21. It lists no thalamus, M1, auditory-task or whole-cell
+#   sessions. Whether the dandiset holds any data is the author's to find.
+#
+# Data the paper used (STAR Methods).
+# - Mice: male and female, older than P60; C57Bl/6J, PV-IRES-Cre x Ai32, ChAT-IRES-Cre,
+#   Vglut2-IRES-Cre and others (Table S1). Head-restrained, water-restricted.
+# - Tactile delayed-response task (all experiments but Figures S3A-D and S7): pole in reach for the
+#   sample epoch (1.4 s from pole movement onset to end of retraction), delay 1.2 s, Go cue a pure
+#   tone (3 or 3.4 kHz, 0.1 s). Licking the correct of two spouts is rewarded; licks before the Go
+#   cue (early lick) are punished with a 1 s timeout; no lick within 1.5 s of the Go cue is a no
+#   response trial. Trials: correct (hit), incorrect (error) and no lick, by instructed direction.
+#   For Figure 5G, mice trained on a 3 (or 12) kHz Go cue and to ignore the other tone, with Go cue
+#   omitted and different-tone trials on 25% of trials.
+# - Auditory delayed-response task (Figures S3A-D, S7): 3 or 12 kHz sample tones, Go cue 6 kHz FM
+#   (360 Hz modulation, 0.1 s); fake-cue variant with the Go cue sound 0.6 s into the delay.
+# - Extracellular recordings: Janelia HH-2 probes or Neuropixels; JRClust with manual curation (all
+#   but Figure S3A-D) or Kilosort2 with quality metrics. Tactile task: 9472 neurons, 300 sessions,
+#   53 mice; ALM 6030 neurons, 173 sessions, 37 mice; thalamus 640 neurons, 23 sessions, 4 mice;
+#   midbrain 2808 neurons, 102 sessions, 18 mice. Also published data: 611 thalamus and 116 SNr
+#   neurons (Guo et al., 2017, Nature 545:181, doi:10.1038/nature22324; the key resources table
+#   names no archive) and 554 DCN neurons (Gao et al., 2018; CRCNS, doi:10.6080/K0NS0S26).
+#   Auditory task: 13139 units, 76 sessions, 15 animals; analysed 5072 ALM, 655 M1, 607 thal-ALM,
+#   1145 SC and 1560 PPN/MRN units. Unit types: ALM putative pyramidal cells have trough-to-peak
+#   spike width > 0.5 ms; thalamus units > 0.35 ms; SNr units < 0.35 ms. ALM recording depth from
+#   manipulator readings; subcortical sites from CM-DiI tracks registered to the Allen CCF.
+# - Optogenetics on about 25% of trials, with a masking flash. PT-lower silencing (Fig 2): bilateral
+#   ALM, 8 spots, 0.5 mW per spot, 1 s from the Go cue with 100 ms ramp down. ALM photoinhibition
+#   during thalamus recording (Fig 3D-F): PV x Ai32, 1.6 s from delay onset. PPN/MRN-Th axon
+#   stimulation (Fig 6): 20 mW, 5 or 10 ms at T_delay + 1.2 s, in Go cue omitted trials' timing, with
+#   a delayed Go cue at T_delay + 2.4 s in omitted and stimulation trials. PPN/MRN-Th perturbation
+#   (Fig 7): stGtACR1, bilateral, from T_delay + 0.6 s for 1.2 s, 40 Hz sinusoid, 0.25 and 1 mW (10
+#   mW excluded). Muscimol in PPN/MRN (Fig S7): first 20 trials after infusion.
+# - Videography at 400 Hz, tongue, jaw and nose tracked with DeepLabCut.
+#
+# Methods used by many criteria (STAR Methods, Quantification and statistical analysis).
+# - Single-neuron latency (Extracellular recording analysis, paragraph 4): neurons with at least 40
+#   correct lick-right and 40 correct lick-left trials; 40 trials of each subsampled. Baseline rate
+#   in the 100 ms before the Go cue (T_go); the first time after T_go at which the rate is above or
+#   below the Poisson level alpha = 0.001 given the baseline (T_p=0.001); the latency is the last
+#   time in (T_go, T_p=0.001] at which the rate crosses alpha = 0.05. Go-up and go-down cells are
+#   those with increases and decreases. Area latency is "the time when 1% of cells show increase in
+#   spike rate", mean and S.E.M. by bootstrap.
+# - Selectivity (same section, paragraph 5): ranksum test of spike counts in correct lick-right
+#   against correct lick-left trials in (T_go - 0.6 s, T_go) for delay and (T_go, T_go + 0.6 s) for
+#   response selectivity, 40 trials of each subsampled, p < 0.05.
+# - Modes (Coding direction analysis, paragraph 1): w_t = r_lick-right,t - r_lick-left,t from
+#   correct unperturbed trials. CD_delay is w_t averaged over (T_go - 0.6 s, T_go), CD_response over
+#   (T_go, T_go + 0.4 s), orthogonalized to CD_delay by Gram-Schmidt. D_go is the mean of the two
+#   trial types' rate vectors in (T_go, T_go + 0.1 s) minus that in (T_go - 0.1 s, T_go), normalized.
+#   D_ramp separates mean activity in the 0.6 s before trial onset from that in the 0.1 s before
+#   the Go cue. In Figures 1F and S1I all directions are orthogonalized to each other.
+# - Session-based mode analysis (paragraph 2; Figures 2, 6, 7, S1H, S1J-L, S2, S6, S7, S8): in each
+#   session a random 50% of unperturbed correct trials define the directions; the other trials are
+#   projected. Projections are normalized per session: CD_delay so that the mean over (T_go - 0.1 s,
+#   T_go) is 0 in lick-left and 1 in lick-right trials; CD_response the same over (T_go, T_go +
+#   0.4 s); D_go so that the mean change across the Go cue (100 ms windows) is 1. Plots show grand
+#   medians; S.E.M. by hierarchical bootstrap. Neurons below 2 spikes per s are excluded. Sessions
+#   with fewer than five cells or without significant selectivity before the Go cue (100 ms window,
+#   ranksum p > 0.05) are excluded (34/129 sessions).
+# - Cell-pooled mode analysis (paragraph 3; Figures 1, S1I, 5): for each cell 20 correct trials of
+#   each direction define the directions and the other 20 are projected; cells with fewer than 40
+#   correct trials per direction excluded; projections causal-boxcar filtered (10 ms); 1000 cells
+#   subsampled with replacement (Figure 1, S1I), 226 per area in Figure 5 (116 for SNr, 23 for NLL);
+#   1000 iterations. Mode latency: the first time after T_go at which the projection passes 5 SD,
+#   then the last time in (T_go, T_std=5] at which it passes 2 SD. D_go is shown as the mean of
+#   lick-right and lick-left trials, CD_delay and CD_response as their difference.
+# - Hierarchical bootstrap (Behavioral analysis, paragraph 2): resample animals, then sessions of
+#   each animal, then trials of each session, with replacement; 1000 iterations (Statistics).
+#   Ranksum and signed rank tests are two-sided (Statistics).
+#
+# Details these sources leave open that several criteria share, with the readings allowed:
+# - Time resolution of spike-rate traces for latencies and projections: not stated. Readings, 1 ms
+#   bins (the reported latency bounds are whole milliseconds) and 2 ms bins.
+# - The Poisson test's counting window for single-neuron latency: not stated. Readings, (a) the
+#   count in a 5 ms causal boxcar (the filter of zoomed PSTHs, Extracellular recording analysis,
+#   paragraph 6) at each 1 ms step, over the 80 subsampled trials; (b) the count in each 1 ms bin.
+# - The SD for mode latency: the paper standardizes Figure 5E-F projections by (T_go - 0.1 s, T_go);
+#   the same baseline is the reading for Figure 1G.
+# - The 2 spikes per s exclusion: over what period is not stated. Readings, the mean rate over the
+#   whole trial, and over the session.
+# - Session inclusion ("significant selectivity before the Go cue"): readings, (a) a ranksum test of
+#   the held-out CD_delay projection, lick-right against lick-left, over (T_go - 0.1 s, T_go); (b) at
+#   least one neuron selective in that window by ranksum.
+# - Significance level for bootstrap tests reported only in figures: the paper uses p < 0.05
+#   throughout the Results; 0.05 is the reading.
+# Inconsistencies in the paper, each handled in its claim: 248 altered cells against 150 + 129 in
+# Figure 2E; Figure S2D's "n = 3 mice" against n = 4 in Figure 2C; M1 latency 20.6 +/- 5.1 ms, p =
+# 0.41 (Results) against 20.3 +/- 4.9 ms, P = 0.402 (Figure S3C), and 655 (Methods) against 674 M1
+# units (S3C); 3 (Results) against 4 (Figure S6G) mice with unilateral injection; 21 Figure 6E
+# sessions against 23 marked in the code's spreadsheet; session-based panels show n = 129 sessions
+# while 34/129 are said to be excluded.
+schema_version: 2
+paper: doi:10.1016/j.cell.2022.02.006
+claims:
+- id: fig1-selective-neurons
+  statement: Of 5136 putative pyramidal ALM neurons, 1926 are selective for lick direction during
+    the delay epoch and 2641 during the response epoch.
+  source: Results, A mode switch before movement initiation, paragraph 2
+  quote: ALM neurons showed spike rates selective for lick direction (selectivity; p < 0.05, ranksum
+    test) during the delay (1926/5136 neurons) and the response epochs (2641/5136 neurons)
+  expected:
+  - quantity: putative pyramidal ALM neurons analysed
+    value: 5136
+    tolerance: 513.6
+  - quantity: delay-selective neurons
+    value: 1926
+    tolerance: 192.6
+  - quantity: response-selective neurons
+    value: 2641
+    tolerance: 264
+  criterion: Neurons are ALM putative pyramidal cells (spike width > 0.5 ms) from tactile-task
+    sessions with at least 40 correct trials of each direction (Methods, Extracellular recording
+    analysis, paragraphs 2 and 4). Selectivity is the ranksum test of the Methods (paragraph 5),
+    with 40 trials of each direction subsampled. Open, with readings run each way, (1) whether
+    neurons below 2 spikes per s are excluded (that rule is stated for the session-based analysis
+    only); (2) the random subsample, a standard seed. Reproduced when the two counts are within
+    tolerance; when the pool differs from 5136, the fractions 0.375 and 0.514 within 10% are used.
+- id: fig1-selectivity-switch
+  statement: A subset of ALM neurons (177 of 5136) switch the sign of their selectivity between the
+    delay and the response epoch.
+  source: Results, A mode switch before movement initiation, paragraph 2; Figure S1D
+  quote: In addition, a subset of cells (177/5136 cells) switched selectivity
+  expected:
+    quantity: neurons switching selectivity
+    value: 177
+    tolerance: 17.7
+  depends_on:
+  - fig1-selective-neurons
+  criterion: The paper does not define a switch. Readings, (a) neurons significantly selective in
+    both the delay and the response window of fig1-selective-neurons with opposite signs of the
+    mean lick-right minus lick-left rate; (b) the same with signs taken from Figure S1D's windows,
+    the last 600 ms of the delay and the first 400 ms of the response epoch. Reproduced when the
+    count is within tolerance under one reading.
+- id: fig1d-population-selectivity-correlation
+  statement: The ALM population selectivity vector is highly correlated across time within the
+    delay epoch but weakly correlated between time points before and after the Go cue; the
+    population activity vector within each trial type behaves the same way.
+  source: Results, A mode switch before movement initiation, paragraph 3; Figure 1D; Figure S1B
+  quote: Pearson’s correlation of this population selectivity vector is high across time within the
+    delay epoch ... In contrast, population selectivity has a low correlation between time points
+    before and after the Go cue ... Similarly, the population activity of ALM neurons within each
+    trial type ( r lick-right, t, or r lick-left, t ) shows low correlation before versus after the
+    Go cue
+  depends_on:
+  - fig1-selective-neurons
+  criterion: w_t from the trial-averaged rates of the fig1-selective-neurons pool in correct trials,
+    10 ms bins (Figure 1D legend); Pearson's r between every pair of time bins. The extents of the
+    figure's boxes are not given. Readings, (a) within-delay pairs in (T_go - 0.6 s, T_go) against
+    cross pairs between (T_go - 0.6 s, T_go) and (T_go, T_go + 0.4 s), the mode windows; (b)
+    within-delay pairs over the whole 1.2 s delay against cross pairs between the whole delay and
+    (T_go, T_go + 0.4 s). No threshold for high or low is given. Reproduced when, under each
+    reading, the mean within-delay r exceeds the mean cross r, for w_t and for each trial type's
+    rate vector; all values are reported.
+- id: fig1f-selectivity-explained
+  statement: CD_delay and CD_response together explain 71.2% (95% interval 65.3 to 76.0%) of ALM
+    selectivity within 200 ms of the Go cue.
+  source: Results, A mode switch before movement initiation, paragraph 4; Figure 1F
+  quote: These two modes together explain 71.2 (65.3–76.0) % (mean, 2.5 – 97.5 % confidence
+    interval) of selectivity in ALM around the movement initiation (±200 ms from the Go cue
+  statistics:
+  - test: subsampling of cells with replacement, 1000 iterations
+    ci: {low: 65.3, high: 76.0, level: 0.95}
+  expected:
+    quantity: selectivity explained by CD_delay and CD_response, +/-200 ms from the Go cue
+    value: 71.2
+    tolerance: 5.9
+    unit: percent
+  depends_on:
+  - fig1-selective-neurons
+  criterion: The cell-pooled mode analysis of the opening comment (Methods, Coding direction
+    analysis, paragraph 3), 1000 cells with replacement, 1000 iterations; directions orthogonalized
+    to each other by Gram-Schmidt in the order CD_delay, CD_response, D_go, D_ramp (the Methods'
+    order of definition; the order is not stated). Selectivity explained is the squared sum of the
+    projected selectivity over the modes divided by the squared sum of selectivity across neurons.
+    Open, (1) whether the ratio is averaged over time points in +/-200 ms or taken from squares
+    summed over that window; (2) whether selectivity is from the 20 held-out trials or all 40.
+    Each reading is run. Reproduced when the mean lies in 65.3 to 76.0% (tolerance set to the wider
+    side of the paper's interval) under one reading.
+- id: figs1i-activity-explained
+  statement: CD_delay, CD_response, D_go and a ramping direction together account for 87.4% (95%
+    interval 84.8 to 89.6%) of ALM population activity within 200 ms of the Go cue.
+  source: Results, A mode switch before movement initiation, paragraph 5; Figure S1I
+  quote: account for nearly all (87.4, 84.8–89.6 %; mean, 2.5–97.5% confidence interval) of
+    population activity around the Go cue
+  statistics:
+  - test: subsampling of cells with replacement, 1000 iterations
+    ci: {low: 84.8, high: 89.6, level: 0.95}
+  expected:
+    quantity: activity explained by four modes, +/-200 ms from the Go cue
+    value: 87.4
+    tolerance: 2.6
+    unit: percent
+  depends_on:
+  - fig1f-selectivity-explained
+  criterion: As fig1f-selectivity-explained, with activity explained defined in the Methods
+    (Coding direction analysis, paragraph 3) as the squared sum of baseline-subtracted rates
+    (baseline, mean rate in the 0.6 s before sample onset) and its projection on the four modes.
+    Open, whether the two trial types are summed or averaged; both readings run, with the two
+    readings of fig1f for the window. Reproduced when the mean lies in 84.8 to 89.6% under one
+    reading.
+- id: fig1g-mode-latencies
+  statement: After the Go cue, activity along D_go changes at 20.0 ms (95% interval 16 to 24) and
+    activity along CD_response at 30.4 ms (18 to 44).
+  source: Results, A mode switch before movement initiation, paragraph 6; Figure 1G
+  quote: activity along D go and CD response changed rapidly after the Go cue (latencies, 20.0
+    (16–24) ms, 30.4 (18–44) ms, respectively; mean (2.5–97.5% confidence interval)
+  statistics:
+  - about: D_go latency
+    test: subsampling of cells with replacement, 1000 iterations
+    ci: {low: 16, high: 24, level: 0.95}
+  - about: CD_response latency
+    test: subsampling of cells with replacement, 1000 iterations
+    ci: {low: 18, high: 44, level: 0.95}
+  expected:
+  - quantity: D_go latency after the Go cue
+    value: 20.0
+    tolerance: 4
+    unit: ms
+  - quantity: CD_response latency after the Go cue
+    value: 30.4
+    tolerance: 13.6
+    unit: ms
+  depends_on:
+  - fig1f-selectivity-explained
+  criterion: Cell-pooled projections (opening comment), causal 10 ms boxcar; D_go as the mean of
+    lick-right and lick-left held-out trials, CD_response as their difference; latency by the
+    5 SD then 2 SD rule of the Methods (Coding direction analysis, paragraph 3) with the SD of
+    (T_go - 0.1 s, T_go) (a reading; the Methods state this baseline for Figures 5E-F only);
+    1000 cells, 1000 iterations. Open, the time resolution (1 ms and 2 ms
+    readings). Reproduced when each mean latency lies in the paper's interval (tolerance set to
+    the wider side) under one reading.
+- id: fig1g-precede-tongue
+  statement: The changes along D_go and CD_response precede movement onset, the first tongue
+    detection at 64.3 ms (95% interval 56 to 75) after the Go cue.
+  source: Results, A mode switch before movement initiation, paragraph 6; Figure 1G; STAR Methods,
+    Videography analysis, paragraph 4
+  quote: These changes precede movement onset (64.3 (56–75) ms; mean (2.5–97.5% confidence
+    interval); blue dashed line in Figure 1G )
+  statistics:
+  - test: hierarchical bootstrap, 1000 iterations
+    ci: {low: 56, high: 75, level: 0.95}
+  expected:
+    quantity: tongue movement onset after the Go cue
+    value: 64.3
+    tolerance: 10.7
+    unit: ms
+  depends_on:
+  - fig1g-mode-latencies
+  criterion: Tongue onset as in the Methods (Videography analysis, paragraph 3) from DeepLabCut
+    tongue detection in 400 Hz video; the c.d.f. of the first tongue detection after the Go cue
+    minus the c.d.f. of Go cue omitted trials; onset where the difference passes 0.05;
+    hierarchical bootstrap, 1000 iterations. Open, which sessions form Figure 1G's estimate; the
+    Methods give the same value for Figure 6D Go cue trials, so the reading is the Figure 6
+    stimulation sessions, which hold Go cue omitted trials. Reproduced when the onset is within
+    tolerance and exceeds both latencies of fig1g-mode-latencies.
+- id: figs1h-mode-angles
+  statement: Without explicit orthogonalization, CD_delay and CD_response are far from parallel and
+    closer to orthogonal, and D_go is near orthogonal to both.
+  source: Figure S1H
+  quote: angles between C D delay = w t ¯ (−0.6 s < t < 0 s; time from Go cue) and C D response = w
+    t ¯ (0 s < t < 0.4 s; time from Go cue) are significantly larger than 0 and closer to π/2
+    without explicit orthogonalization ... Middle and right, D go is near orthogonal to CD delay
+    and CD response
+  criterion: Per session (n = 129 in the legend), directions from the session-based analysis
+    without Gram-Schmidt; the angle between unit vectors. No test or threshold is given. Reading,
+    closer to pi/2 means the median angle over sessions exceeds pi/4; near orthogonal is read the
+    same way for D_go. Reproduced when all three median angles exceed pi/4; the distributions are
+    reported.
+- id: figs1j-mode-decoding
+  statement: Activity along CD_delay and CD_response decodes lick direction, whereas activity along
+    D_go is non-selective and cannot decode it.
+  source: Results, A mode switch before movement initiation, paragraphs 4 and 5; Figures 1E, S1J
+  quote: Activity along D go is non-selective ( Figure 1E ) and cannot decode lick direction (
+    Figure S1J )
+  criterion: Per session, ROC analysis of held-out correct lick-right against lick-left trials on
+    the projection along each mode in 50 ms bins (Figure S1J legend), AUC per bin. No test is given.
+    Readings (written here, not the paper's), CD_delay AUC over (T_go - 0.6 s, T_go) and
+    CD_response AUC over (T_go, T_go + 0.4 s) exceed 0.5 across sessions (two-sided signed rank,
+    p < 0.05), and the D_go AUC over (T_go, T_go + 0.4 s) does not differ from 0.5 by the same
+    test. Reproduced when all three hold; mean AUCs are reported.
+- id: figs1l-trial-correlation
+  statement: On single trials, activity along CD_delay before the Go cue is correlated with
+    activity along CD_response after it, unlike trial-shuffled controls and unlike activity along
+    D_go.
+  source: Results, A mode switch before movement initiation, paragraph 5; Figure S1L
+  quote: Activity projected onto CD delay and CD response is correlated at the level of single
+    trials ( Figure S1L )
+  criterion: Per session, held-out correct lick-right trials; Pearson's r across trials between the
+    CD_delay projection at times before the Go cue and the CD_response projection after it;
+    mean over sessions (Figure S1L legend). Window and test not given. Readings, (a) mean
+    projections over (T_go - 0.6 s, T_go) and (T_go, T_go + 0.4 s); (b) (T_go - 0.1 s, T_go) and
+    (T_go, T_go + 0.1 s). Reproduced when, under one reading, the mean r exceeds the 97.5th
+    percentile of trial-shuffled means and the mean r between CD_delay and D_go is lower; lick-left
+    trials are reported.
+- id: figs1ef-conductance-increase
+  statement: Whole-cell recordings in ALM show rapid increases in excitatory and inhibitory
+    conductance after the Go cue.
+  source: Results, A mode switch before movement initiation, paragraph 3; Figure S1E-F
+  quote: intracellular recordings of ALM neurons show that membrane conductances increase rapidly
+    after the Go cue
+  criterion: The recordings are those published with Guo et al. (2017) (Methods, In vivo whole-cell
+    recording); the paper names no archive for them. Membrane potential change from the 100 ms
+    before the Go cue, under negative current (depolarization after the Go cue) and positive
+    current (hyperpolarization). No test is given. Reproduced when the mean change in the 100 ms
+    after the Go cue has the stated sign under each current.
+- id: fig2c-ptlower-silencing-licks
+  statement: Bilateral silencing of PT-lower cells in ALM from the Go cue reduces the proportion of
+    trials with licks within 600 ms in both lick-right and lick-left trials.
+  source: Results, Mode switches without licking, paragraph 2; Figure 2C
+  quote: Bilateral optogenetic silencing of PT lower cells in ALM ... resulted in a loss of
+    cue-triggered licking
+  statistics:
+  - test: hierarchical bootstrap, null that the lick proportion in silencing trials is the same or
+      higher than in control
+    p: 0.001
+    p_relation: "<"
+    n: 4 mice, lick-right and lick-left trials each
+  criterion: Proportion of trials with a lick within 0.6 s of the Go cue, early-lick trials
+    excluded (Methods, Behavioral analysis, paragraph 1), control against 0.5 mW silencing trials
+    (code PhotostimulationType 7); hierarchical bootstrap of the opening comment. Reproduced when
+    p < 0.001 in both trial types.
+- id: figs2d-ptlower-lick-recovery
+  statement: After the end of PT-lower silencing mice lick, in the correct direction; licking
+    within 1.5 s of the Go cue is less affected than licking within 0.6 s.
+  source: Results, Mode switches without licking, paragraph 2; Figure S2D
+  quote: Following the end of the photostimulus, mice licked in the correct direction
+  statistics:
+  - test: bootstrap
+    p: 0.003
+    n: 3 mice (legend), 4 in Figure 2C
+  depends_on:
+  - fig2c-ptlower-silencing-licks
+  criterion: The comparison behind p = 0.003 is not stated. Reading, the control minus silencing
+    difference in lick proportion within 1.5 s is smaller than within 0.6 s, by hierarchical
+    bootstrap (one-sided). Run on all 4 mice and, as a variant, on each 3-mouse subset. Correct
+    rate excludes early-lick and no-response trials. Reproduced when the bootstrap p < 0.05 and
+    the correct rate in silencing trials exceeds 0.5.
+- id: fig2e-ptlower-modulated-cells
+  statement: During PT-lower silencing, 248 of 899 ALM cells change spike rate; 150 are silenced
+    (putative PT-lower cells) and 129 excited (PT-lower-inhibited cells).
+  source: Results, Mode switches without licking, paragraph 3; Figure 2E
+  quote: Spike rates were altered in 248/899 cells ( p < 0.05, ranksum test; Figures 2D – 2F , S2E
+    and S2F ). Cells silenced by the photostimulus (150/899) ... whereas excited cells (129/899)
+  expected:
+  - quantity: cells analysed
+    value: 899
+    tolerance: 89.9
+  - quantity: cells with altered rate
+    value: 248
+    tolerance: 24.8
+  - quantity: silenced cells
+    value: 150
+    tolerance: 15
+  - quantity: excited cells
+    value: 129
+    tolerance: 12.9
+  criterion: Ranksum test (p < 0.05) of spike rate, control against silencing trials, with correct,
+    incorrect and no-lick trials pooled (Methods, Extracellular recording analysis, paragraph 6).
+    Cells are putative pyramidal cells of the PT-silencing sessions (a reading; 899 is not
+    defined). Open, (1) the window, readings (a) the laser period (T_go, T_go + 1.0 s) and (b)
+    (T_go, T_go + 0.6 s); (2) the counts, as 150 + 129 = 279 exceeds 248, readings (i) 248 from
+    one test over all trials and 150 and 129 from tests in each trial type separately, a cell
+    counted if significant in either; (ii) all counts from one test. Reproduced when all counts
+    are within tolerance under one combination of readings.
+- id: fig2-silenced-cell-depth
+  statement: Strongly silenced cells (p < 0.001) lie in deep cortical layers, at 821 +/- 185 um
+    (56 cells), consistent with PT-lower cells.
+  source: Results, Mode switches without licking, paragraph 3
+  quote: Strongly silenced cells ( p < 0.001, ranksum test) were in deep cortical layers (821 ±
+    185μm; mean ± std.; 56 cells)
+  expected:
+  - quantity: mean depth of strongly silenced cells
+    value: 821
+    tolerance: 185
+    unit: um
+  - quantity: strongly silenced cells
+    value: 56
+    tolerance: 5.6
+  depends_on:
+  - fig2e-ptlower-modulated-cells
+  criterion: Cells with a decrease at ranksum p < 0.001 under the readings of
+    fig2e-ptlower-modulated-cells; depth from the recording site (manipulator reading, Methods,
+    Extracellular electrophysiology). The tolerance on depth is the paper's stated spread.
+    Reproduced when both values are within tolerance under one reading.
+- id: fig2g-ptlower-cdresponse-not-dgo
+  statement: PT-lower silencing attenuates activity along CD_response in lick-right trials without
+    affecting activity along D_go.
+  source: Results, Mode switches without licking, paragraph 4; Figures 2G and S2J
+  quote: The PT lower silencing attenuated activity along CD response in lick-right trials (when
+    recording in the left hemisphere), without affecting activity along D go
+  criterion: Session-based mode analysis (opening comment) on the PT-silencing sessions (24
+    sessions, 4 mice after exclusions). Quantified as in Figure S2J, the change after the Go cue
+    (mean over (T_go, T_go + 0.2 s) minus (T_go - 0.2 s, T_go)) along each direction; hierarchical
+    bootstrap, 1000 iterations, null that the change in control trials is smaller than or equal
+    to that in silencing trials. Open, which silencing trials are projected, readings (a) all
+    outcomes pooled, as in Figure 2F, (b) correct trials only. The attenuation holds at p < 0.05
+    for CD_response in lick-right trials; the absence for D_go is judged on the same test, not
+    reproduced if p < 0.05. Reproduced when both hold under one reading; effect sizes reported.
+- id: figs2g-network-effect
+  statement: CD_response defined from putative PT-lower cells collapses in both trial types during
+    silencing, whereas CD_response defined from the other pyramidal cells drops only in lick-right
+    trials, so the contralateral reduction is a network effect.
+  source: Results, Mode switches without licking, paragraph 4; Figure S2F-G
+  quote: CD response based on non-PT lower cells alone shows a contralateral reduction in CD
+    response activity during PT lower silencing
+  depends_on:
+  - fig2e-ptlower-modulated-cells
+  criterion: Cells pooled across sessions (150 putative PT-lower and 749 other cells, Figure S2G
+    legend) from fig2e-ptlower-modulated-cells. Directions from unperturbed correct trials,
+    projections of held-out control and silencing trials. The split is open; the Methods list S2
+    among the session-based figures (Coding direction analysis, paragraph 2) while the legend pools
+    cells. Readings, (a) a random 50% of each session's unperturbed correct trials define the
+    directions, with cells concatenated across sessions; (b) the cell-pooled method of paragraph 3
+    (20 trials of each direction per cell). No test is given. Reproduced when the mean CD_response projection
+    over (T_go, T_go + 0.4 s) falls in both trial types for PT-lower cells, and for the other cells
+    falls in lick-right trials by more than in lick-left trials.
+- id: figs2ij-no-response-trials
+  statement: In no-response trials, activity along CD_delay is attenuated during the delay and
+    activity along D_go still increases after the Go cue, but activity along CD_response does not
+    develop.
+  source: Results, Mode switches without licking, paragraph 5; Figures S2I-J
+  quote: Although activity along D go increases, activity along CD response does not develop after
+    the Go cue ( Figures S2I and S2J )
+  criterion: As fig2g-ptlower-cdresponse-not-dgo (24 sessions), control correct trials against
+    no-response unperturbed trials; CD_delay as the mean during the delay, D_go and CD_response as
+    the change across the Go cue (200 ms windows); hierarchical bootstrap. Reproduced when CD_delay
+    and the lick-right CD_response change are lower in no-response trials (p < 0.05) and the D_go
+    change in no-response trials is above zero (bootstrap interval excludes 0).
+- id: fig3b-thalamus-earlier-than-alm
+  statement: Go cue responses arrive earlier in ALM-projecting thalamus (16.5 +/- 1.5 ms) than in
+    ALM (25.0 +/- 0.8 ms).
+  source: Results, Thalamus conveys the Go cue signal to ALM, paragraph 2; Figure 3B
+  quote: The latency was shorter in thalamus (16.5 ± 1.5 ms; mean ± S.E.M.; time when 1% of cells
+    show increase in spike rate) compared to ALM (25.0 ± 0.8 ms; mean ± S.E.M.) ( p < 0.001;
+    bootstrap; Figures 3A and 3B )
+  statistics:
+  - test: bootstrap
+    p: 0.001
+    p_relation: "<"
+  expected:
+  - quantity: thal-ALM latency (1% of cells)
+    value: 16.5
+    tolerance: 1.5
+    unit: ms
+  - quantity: ALM latency (1% of cells)
+    value: 25.0
+    tolerance: 0.8
+    unit: ms
+  criterion: Single-neuron latency of the opening comment, go-up cells; the area latency is the time
+    at which the cumulative fraction of analysed cells with an increase reaches 1% (the
+    denominator is all analysed cells, "time point in which 1% of recorded cells increase
+    activity", Figure S3C-D legends); mean and S.E.M. over
+    bootstrap resamples of cells (the reading; the unit of resampling is not stated). Thal-ALM is
+    the thalamus within the ALM-projecting region defined by retrograde labeling (Methods,
+    Histology analysis). Open, which thalamic neurons, readings (a) this paper's 640; (b) these with
+    the 611 of Guo et al. (2017). Tolerances are the paper's S.E.M. Reproduced when both values are
+    within tolerance and thal-ALM is earlier at bootstrap p < 0.001.
+- id: fig3c-short-latency-segregated
+  statement: Short-latency (< 20 ms) thalamic neurons are widespread in thal-ALM and partly separate
+    from delay-selective neurons; 5.4% of delay-selective thal-ALM cells have short latency.
+  source: Results, Thalamus conveys the Go cue signal to ALM, paragraph 2; Figure 3C
+  quote: Neurons with short latencies (< 20 ms) were widespread in thal ALM , and appeared to be
+    partially spatially segregated from delay-selective neurons ( Figure 3C ; 5.4% of thal ALM
+    cells with delay selectivity had short latency)
+  expected:
+    quantity: delay-selective thal-ALM cells with latency < 20 ms
+    value: 5.4
+    tolerance: 0.54
+    unit: percent
+  depends_on:
+  - fig3b-thalamus-earlier-than-alm
+  criterion: Delay selectivity and latency as in the opening comment, on the thal-ALM cells of
+    fig3b under its readings. Reproduced when the percentage is within tolerance under one reading.
+- id: fig3e-alm-silencing-thalamus-delay
+  statement: Photoinhibition of ALM reduces delay-epoch activity in ALM-projecting thalamus.
+  source: Results, Thalamus conveys the Go cue signal to ALM, paragraph 3; Figure 3E
+  quote: Photoinhibition of ALM reduced the activity of thal ALM during the delay epoch
+  criterion: Thal-ALM cells recorded with ALM photoinhibition (n = 58 cells; PV x Ai32, 2 mice, 1.6 s
+    from delay onset); signed rank test across neurons (Figure 3E legend). The p-value is in the figure only. Delay window not stated; reading, the delay epoch
+    (T_go - 1.2 s, T_go). Reproduced when the two-sided signed rank test gives p < 0.05 with lower
+    rates during silencing.
+- id: fig3f-thalamus-go-response-unchanged
+  statement: ALM photoinhibition does not change the amplitude of the Go cue response in
+    ALM-projecting thalamus.
+  source: Results, Thalamus conveys the Go cue signal to ALM, paragraph 3; Figure 3F
+  quote: but did not change the amplitude of the Go cue response in thal ALM , although the
+    photoinhibition lasts until the response epoch
+  depends_on:
+  - fig3e-alm-silencing-thalamus-delay
+  criterion: A claim of absence, judged on the paper's test. Go cue activity is the change in
+    spike rate in the 100 ms after the Go cue from the 100 ms before (Figure 3F legend); two-sided
+    signed rank test across the 58 cells. Reproduced when p >= 0.05; the median change is reported.
+- id: fig3-m1-latency-similar
+  statement: M1 Go cue latency is similar to ALM's (20.6 +/- 5.1 ms, p = 0.41).
+  source: Results, Thalamus conveys the Go cue signal to ALM, paragraph 4; Figure S3C
+  quote: M1 showed latencies similar to ALM ( Figure S3 ; 20.6± 5.1 ms; mean ± S.E.M.; p = 0.41,
+    Bootstrap)
+  statistics:
+  - test: bootstrap, null that the M1 latency is equal to or shorter than ALM's
+    p: 0.41
+  expected:
+    quantity: M1 latency (1% of cells)
+    value: 20.6
+    tolerance: 5.1
+    unit: ms
+  criterion: Auditory-task recordings (Figure S3). Latency as in fig3b-thalamus-earlier-than-alm.
+    The Figure S3C legend gives 20.3 +/- 4.9 ms and P = 0.402 with ALM 21.1 +/- 0.5 ms; both
+    values fall within the tolerance. A claim of absence judged on the paper's one-sided bootstrap;
+    reproduced when M1 is within tolerance and p >= 0.05.
+- id: figs3d-auditory-task-latency-order
+  statement: In the auditory delayed-response task, Go cue latency is shortest in PPN/MRN, then SC,
+    thal-ALM and ALM (7.2, 10.1, 16.0 and 21.1 ms).
+  source: Figure S3D
+  quote: 'Latency (mean ± S.E.M.; time point in which 1% of recorded cells increase activity): 21.1
+    ± 0.5 ms (ALM; n = 5072 units); 16.0 ± 1.5 ms (thal ALM ; n = 607 units); 10.1 ± 0.8 ms (SC; n
+    = 1145 units); and 7.2 ± 0.5 ms (PPN/MRN; n = 1560 units)'
+  expected:
+  - quantity: ALM latency
+    value: 21.1
+    tolerance: 0.5
+    unit: ms
+  - quantity: thal-ALM latency
+    value: 16.0
+    tolerance: 1.5
+    unit: ms
+  - quantity: SC latency
+    value: 10.1
+    tolerance: 0.8
+    unit: ms
+  - quantity: PPN/MRN latency
+    value: 7.2
+    tolerance: 0.5
+    unit: ms
+  criterion: Auditory-task units (Methods, Extracellular recording analysis, paragraph 2), latency
+    as in fig3b-thalamus-earlier-than-alm. Tolerances are the paper's S.E.M. Reproduced when all
+    four are within tolerance; partially when the order holds but a value is outside.
+- id: fig4b-ppn-widespread-projection
+  statement: PPN/MRN neurons project widely across ALM-projecting thalamus, whereas SNr, SC and DCN
+    projections are localized, and PPN/MRN output overlaps the short-latency Go cue region.
+  source: Results, Inputs to ALM-projecting thalamus, paragraph 2; Figures 4A-B, S4D, S4F
+  quote: PPN/MRN neurons have widespread projections to thal ALM , whereas other structures have
+    relatively localized projections ( Figure 4B )
+  criterion: Anatomy (anterograde AAV labeling registered to the Allen CCF, normalized pixel
+    intensity averaged per thal-ALM nucleus; Methods, Histology analysis). The overlap is the
+    Figure S4F similarity, the inner product of each source's projection image and the density of
+    fast Go cue thal-ALM neurons, each normalized by its norm. No test or threshold is given.
+    Readings (written here), PPN/MRN has labeling above baseline in more thal-ALM nuclei than any
+    other source, and the highest S4F similarity. Reproduced when both hold.
+- id: fig4d-ppnth-no-medulla
+  statement: Thalamus-projecting PPN/MRN neurons lack a projection to the medulla and form a
+    population distinct from medulla-projecting PPN/MRN neurons.
+  source: Results, Inputs to ALM-projecting thalamus, paragraph 3; Figure 4C-D
+  quote: These experiments revealed that PPN/MRN Th neurons lack a projection to the medulla
+  criterion: Anatomy (AAV-retro-Cre in thal-ALM with AAV-FLEX-YFP in PPN/MRN). Reproduced when the
+    medulla shows no labeled axons above background in the intersectional labeling.
+- id: figs4h-ppnth-glutamatergic
+  statement: Most (75%) thalamus-projecting PPN/MRN neurons are glutamatergic (vglut2+), not
+    cholinergic or GABAergic.
+  source: Results, Inputs to ALM-projecting thalamus, paragraph 3; Figure S4G-J
+  quote: However, the majority (75%) of PPN/MRN Th neurons are glutamatergic ( vglut2 +), not
+    cholinergic or GABAergic ( gad1 +)
+  expected:
+    quantity: vglut2+ fraction of labeled PPN/MRN-Th cells
+    value: 75
+    tolerance: 7.5
+    unit: percent
+  criterion: FISH (HCR) of cells labeled by AAV-retro-CamKII-GFP (n = 880) or AAV-retro-CAG-GFP
+    (n = 404) from thal-ALM; cells with no transmitter probe excluded. Which population the 75% is
+    from is not stated; readings, the CAG-labeled cells, and both pooled.
+- id: figs4l-ppn-to-vm-synapses
+  statement: PPN/MRN glutamatergic axons make direct glutamatergic synapses on VM neurons; 48 of 74
+    VM neurons received input, at 2.8 +/- 0.7 ms latency, resistant to TTX and 4-AP and blocked by
+    CNQX, with paired-pulse depression.
+  source: Results, Inputs to ALM-projecting thalamus, paragraph 3; Figure S4K-Q
+  quote: Whole-cell patch-clamp recordings in acute brain slices confirmed direct glutamatergic
+    input from PPN/MRN to thal ALM neurons
+  statistics:
+  - about: EPSC before against after CNQX
+    test: two-tailed paired t-test
+    p: 0.05
+    p_relation: "<"
+    n: 11 neurons
+  expected:
+  - quantity: VM neurons receiving PPN input
+    value: 48
+    tolerance: 4.8
+  - quantity: VM neurons tested
+    value: 74
+    tolerance: 7
+  - quantity: EPSC latency
+    value: 2.8
+    tolerance: 0.7
+    unit: ms
+  criterion: Slice recordings (Methods, Acute slice recording). The latency tolerance is the
+    stated spread (SD, n = 37). Reproduced when the counts and latency are within tolerance and the
+    CNQX test gives p < 0.05.
+- id: fig5a-fast-go-responses
+  statement: Neurons with fast Go cue responses (< 15 ms) are found in NLL, PRN, MGB and PPN/MRN.
+  source: Results, Latency after the Go cue in thalamus-projecting brain areas, paragraph 1; Figure
+    5A-C
+  quote: We found neurons with fast Go cue responses (<15 ms) in multiple areas
+  criterion: Midbrain and hindbrain units of the tactile task assigned to areas in the Allen CCF;
+    single-neuron latency of the opening comment, go-up cells. Reproduced when each of NLL, PRN,
+    MGB and PPN/MRN has at least one cell with latency < 15 ms; counts per area reported.
+- id: figs5d-ppn-fast-fraction
+  statement: In PPN/MRN, 4.5% of neurons are go-up cells with latency under 15 ms and 0.15% are
+    go-down cells.
+  source: Figure S5D
+  quote: Fraction of Go-up cells (<15 ms latency) is 4.5 % and Go-down cells is 0.15 % in PPN/MRN
+  expected:
+  - quantity: PPN/MRN go-up cells with latency < 15 ms
+    value: 4.5
+    tolerance: 0.45
+    unit: percent
+  - quantity: PPN/MRN go-down cells (latency bound open, see criterion)
+    value: 0.15
+    tolerance: 0.015
+    unit: percent
+  depends_on:
+  - fig5a-fast-go-responses
+  criterion: As fig5a, over PPN/MRN cells with at least 40 correct trials of each direction.
+    Whether the < 15 ms bound applies to go-down cells is open; readings, go-down cells with
+    latency < 15 ms, and all go-down cells. Reproduced when both are within tolerance under one
+    reading.
+- id: fig5d-subcortical-earlier-than-thalamus
+  statement: Every subcortical area projecting to ALM-projecting thalamus (DCN, SNr, SC, PPN/MRN)
+    contains cells with Go cue latencies shorter than thal-ALM.
+  source: Results, Latency after the Go cue in thalamus-projecting brain areas, paragraph 2; Figure
+    5D
+  quote: All thal ALM -projecting subcortical areas contain cells with Go cue latencies shorter than
+    thal ALM
+  data: with_inputs
+  depends_on:
+  - fig3b-thalamus-earlier-than-alm
+  criterion: DCN units from Gao et al. (2018), CRCNS doi:10.6080/K0NS0S26; SNr units from Guo et
+    al. (2017), for which no archive is named; SC and PPN/MRN from this paper's midbrain recordings.
+    Latency as in the opening comment. The comparison is not defined. Readings, (a) each area's
+    shortest single-cell latency is below thal-ALM's shortest; (b) each area's 1%-of-cells latency
+    is below thal-ALM's. Reproduced when every area satisfies one reading; areas lacking data are
+    reported as such.
+- id: fig5e-dgo-ppn-first
+  statement: Among thal-ALM-projecting areas, D_go activity emerges first, or among the first, in
+    PPN/MRN after the Go cue.
+  source: Results, Latency after the Go cue in thalamus-projecting brain areas, paragraph 2; Figure
+    5E
+  quote: Among the thal ALM -projecting areas, PPN/MRN is one of the first where D go emerges after
+    the Go cue ( Figure 5E ; p = 0.07, the probability that PPN/MRN has the shortest latency,
+    hierarchical bootstrap)
+  statistics:
+  - test: hierarchical bootstrap
+    p: 0.07
+  data: with_inputs
+  depends_on:
+  - fig5d-subcortical-earlier-than-thalamus
+  criterion: Per area, cell-pooled D_go from 226 cells with replacement (116 for SNr), 1000
+    iterations; projections standardized by (T_go - 0.1 s, T_go); latency by the 5 SD then 2 SD
+    rule (Methods, Coding direction analysis, paragraph 3). Inputs as in fig5d. The meaning of
+    p = 0.07 is open; readings, (a) the fraction of iterations in which PPN/MRN is not the shortest
+    among DCN, SNr, SC and PPN/MRN is 0.07; (b) the fraction in which it is the shortest is 0.07.
+    The paper gives no rule for "one of the first"; reading (written here), reproduced when PPN/MRN
+    has the shortest median latency among those areas, or is within one bootstrap S.E.M. of the
+    shortest, and the fraction under either reading is within 10% of 0.07.
+- id: fig5f-cdresponse-simultaneous-later
+  statement: Activity along CD_response emerges almost simultaneously across brain areas and later
+    than D_go.
+  source: Results, Latency after the Go cue in thalamus-projecting brain areas, paragraph 2; Figure
+    5F
+  quote: the selective component of the Go cue response, i.e. activity along CD response in each
+    brain area, emerged almost simultaneously across brain areas, and later than D go
+  data: with_inputs
+  depends_on:
+  - fig5e-dgo-ppn-first
+  criterion: As fig5e for CD_response (the difference between lick-right and lick-left
+    projections). No threshold for almost simultaneous is given. Reading, the range of median
+    CD_response latencies across areas is smaller than the range of median D_go latencies, and in
+    each area the median CD_response latency exceeds the median D_go latency.
+- id: fig5e-ppn-before-thalamus
+  statement: Go cue latencies along D_go are shorter in PPN/MRN than in ALM-projecting thalamus.
+  source: Discussion, paragraph 2; Figure 5E
+  quote: Second, latencies after the Go cue are shorter in PPN/MRN than in thal ALM ( Figure 5E )
+  depends_on:
+  - fig5e-dgo-ppn-first
+  criterion: The Figure 5E D_go latencies of fig5e-dgo-ppn-first (226 cells per area with
+    replacement, 1000 iterations, 5 SD then 2 SD rule), PPN/MRN against thal-ALM under the readings
+    of fig3b-thalamus-earlier-than-alm for the thalamic cells. No test is given. Reading (written
+    here), reproduced when the median PPN/MRN latency is shorter than the thal-ALM median and
+    PPN/MRN is shorter in at least 95% of iterations; the fraction is reported.
+- id: fig5g-ppn-cue-specific
+  statement: Fast PPN/MRN responses are specific to the tone learned as the Go cue; there is no
+    response to the other tone or at the expected Go cue time without a sound.
+  source: Results, Latency after the Go cue in thalamus-projecting brain areas, paragraph 3; Figure
+    5G
+  quote: The fast Go cue responses in PPN/MRN are not simple auditory responses ... The response
+    does not reflect timing of the task because there was no response without the Go cue (
+    Figure 5G )
+  criterion: Mice trained on a 3 or 12 kHz Go cue with the other tone and Go cue omitted trials (25%
+    of trials) (Methods, Behavior, paragraph 3); n = 178 neurons (legend). The increase in spike
+    rate is read as the 100 ms after the sound (or expected time) minus the 100 ms before, the
+    window of the paper's Go cue activity (Figures 3F, S1C). No test is given. Reading (written
+    here), two-sided signed rank across neurons, Go cue against different tone and Go cue against
+    omitted, p < 0.05, with the Go cue increase larger. Reproduced when both hold.
+- id: figs5g-thalamus-cue-specific
+  statement: Responses in ALM-projecting thalamus are also specific to the Go cue, with no
+    response to the other tone.
+  source: Results, Latency after the Go cue in thalamus-projecting brain areas, paragraph 3; Figure
+    S5G
+  quote: Responses in thal ALM were also specific to the Go cue, with no response to the other tone
+  depends_on:
+  - fig5g-ppn-cue-specific
+  criterion: As fig5g-ppn-cue-specific for thal-ALM neurons in the different-tone sessions, lick
+    directions pooled (Figure S5G legend).
+- id: fig6b-stimulation-triggers-licks
+  statement: Brief photostimulation of PPN/MRN-Th axons in thalamus increases licking responses.
+  source: Results, Phasic stimulation of thalamus-projecting PPN/MRN neurons mimics the Go cue,
+    paragraph 1; Figure 6B
+  quote: Mimicking the phasic Go cue response with brief (5 or 10 ms) photostimulation of PPN/MRN
+    axons increased licking responses ( Figures 6B and S6H ; p < 0.001, bootstrap
+  statistics:
+  - test: hierarchical bootstrap, null that the lick proportion in stimulation trials is the same
+      or lower than in control
+    p: 0.001
+    p_relation: "<"
+    n: 20 mice
+  criterion: Proportion of trials with the first lick in (T_delay + 1.2 s, T_delay + 1.8 s), early-
+    lick trials excluded (Methods, Behavioral analysis, paragraphs 1 and 2). Control is the Go cue
+    omitted trials (code PhotostimulationType 1), as the Methods define the increase in lick
+    against them (Figure S6D, F, H). Hierarchical bootstrap. Reproduced when p < 0.001.
+- id: fig6c-stimulation-correct-direction
+  statement: When mice lick in response to PPN/MRN-Th stimulation, they lick in the direction
+    instructed by the trial type.
+  source: Results, Phasic stimulation of thalamus-projecting PPN/MRN neurons mimics the Go cue,
+    paragraph 1; Figure 6C
+  quote: Importantly, when mice licked in response to photostimulation, they licked in the correct
+    direction defined by the trial type
+  depends_on:
+  - fig6b-stimulation-triggers-licks
+  criterion: Correct rate of stimulation trials, the first lick direction in (T_delay + 1.2 s,
+    T_delay + 1.8 s), early-lick and no-response trials excluded; control, the correct rate of Go
+    cue trials (Methods, Behavioral analysis, paragraph 2). No test is printed. Reading, the
+    hierarchical bootstrap interval of the stimulation correct rate lies above 0.5. Control rate
+    reported.
+- id: figs6g-unilateral-correct-direction
+  statement: Mice with unilateral ChR2 expression in PPN/MRN and ipsilateral stimulation in thalamus
+    also lick in the correct direction.
+  source: Results, Phasic stimulation of thalamus-projecting PPN/MRN neurons mimics the Go cue,
+    paragraph 1; Figure S6G
+  quote: This was the case even in mice with unilateral injection of ChR2-expressing AAV in PPN/MRN
+    and ipsilateral photostimulation in thal ALM ( Figure S6G ; n = 3 mice
+  depends_on:
+  - fig6c-stimulation-correct-direction
+  criterion: Mice with unilateral injection (Table S1 lists 4; the S6G legend says one of 4 did not
+    lick). Correct rate of stimulation trials per mouse as in fig6c. No test is given. Reading
+    (written here), reproduced when each of the
+    mice that licked has a correct rate above 0.5 in both lick-right and lick-left trials.
+- id: fig6d-orofacial-onsets
+  statement: Orofacial movement onsets after the Go cue and after stimulation followed by a lick
+    are tongue 64.3 against 75.5 ms, jaw 33.2 against 69.7 ms and nose 43.0 against 61.9 ms, with
+    p = 0.194, 0.114 and 0.139 under the paper's null that Go cue onsets are shorter.
+  source: STAR Methods, Videography analysis, paragraph 4; Figure 6D
+  quote: 'tongue detection onset in Fig6D : (Go cue) 64.3 (56.0–75.0) ms; mean (2.5–97.5% confidence
+    interval); (stim followed by lick) 75.5 (50.0–118.0) ms; p = 0.194 (hierarchical bootstrap).
+    Jaw movement onse in Fig6D t: (Go cue) 33.2 (20.0–42.5) ms; (stim followed by lick) 69.7
+    (8.8–102.5) ms; p = 0.114 (hierarchical bootstrap). Nose movement onset in Fig6D : (Go cue)
+    43.0 (32.5–50.0) ms; (stim followed by lick) 61.9 (7.5–117.1) ms; p = 0.139'
+  statistics:
+  - about: tongue onset
+    test: hierarchical bootstrap, null that the onset in Go cue trials is shorter than in stimulation trials
+    p: 0.194
+  - about: jaw onset
+    test: hierarchical bootstrap, null that the onset in Go cue trials is shorter than in stimulation trials
+    p: 0.114
+  - about: nose onset
+    test: hierarchical bootstrap, null that the onset in Go cue trials is shorter than in stimulation trials
+    p: 0.139
+  expected:
+  - quantity: tongue onset, Go cue
+    value: 64.3
+    tolerance: 10.7
+    unit: ms
+  - quantity: tongue onset, stim followed by lick
+    value: 75.5
+    tolerance: 42.5
+    unit: ms
+  - quantity: jaw onset, Go cue
+    value: 33.2
+    tolerance: 13.2
+    unit: ms
+  - quantity: jaw onset, stim followed by lick
+    value: 69.7
+    tolerance: 60.9
+    unit: ms
+  - quantity: nose onset, Go cue
+    value: 43.0
+    tolerance: 10.5
+    unit: ms
+  - quantity: nose onset, stim followed by lick
+    value: 61.9
+    tolerance: 55.2
+    unit: ms
+  criterion: Methods, Videography analysis, paragraphs 2 and 3; jaw and nose dorsoventral position
+    normalized per session, detrended on (T_delay + 0.6 s, T_delay + 1.2 s), onset when movement
+    exceeds 3 SD of the 100 ms baseline; tongue as in fig1g-precede-tongue; hierarchical bootstrap,
+    1000 iterations. Tolerances are the wider side of each interval. Reproduced when the values are
+    within tolerance; the tests are reported. The paper's null (Videography analysis, paragraph 4)
+    is that Go cue onsets are shorter, so p >= 0.05 does not show that stimulation onsets are not
+    later; the statement claims no test result.
+- id: fig6e-stimulation-mode-switch
+  statement: In trials with stimulation-triggered licks, ALM activity changes along D_go and
+    CD_response, and activity along CD_delay collapses, as after the Go cue, within 50 ms of
+    stimulation and before movement.
+  source: Results, Phasic stimulation of thalamus-projecting PPN/MRN neurons mimics the Go cue,
+    paragraph 4; Figures 6E, S6L-M
+  quote: Namely, we observed a significant change in activity along D go and CD response ( Figures
+    6E and S6L ). Furthermore, activity along CD delay collapsed after the photostimulation,
+    similar to changes observed after the Go cue ( Figure 6E ). These changes happen before the
+    onset of movement (within 50 ms after the onset of stimulation
+  criterion: Session-based mode analysis (opening comment) on stimulation sessions with
+    stimulation-triggered licks (21 sessions, 12 mice); the code's spreadsheet marks 23 sessions,
+    run as a variant. As Figure S6L, the change along each direction in the 50 ms and 100 ms after
+    stimulation (or the normal Go cue time) from before; hierarchical bootstrap, null that the
+    change in Go cue omitted trials is at least that in stimulation trials. The before window is
+    not stated for S6L; reading, the same length before T_go. Reproduced when stimulation-followed-
+    by-lick trials exceed omitted trials at p < 0.05 for D_go and CD_response in the 50 ms window,
+    and (a reading; no measure of the collapse is given) the CD_delay projection after stimulation
+    falls toward that of the opposite trial type (lick-right and lick-left traces converge within
+    (T_go, T_go + 0.4 s)).
+- id: fig6e-no-lick-and-omitted
+  statement: In stimulation trials without licks the activity changes are much attenuated, and no
+    change occurs in Go cue omitted trials.
+  source: Results, Phasic stimulation of thalamus-projecting PPN/MRN neurons mimics the Go cue,
+    paragraph 4; Figure 6E
+  quote: In trials in which mice did not lick in response to photostimulation, changes in activity
+    were much attenuated ... No activity change was observed in Go cue omitted trials consistent
+    with the lack of movement
+  depends_on:
+  - fig6e-stimulation-mode-switch
+  criterion: As fig6e-stimulation-mode-switch. No test is given for either part. Reading (written
+    here), reproduced when the D_go and CD_response changes in stimulation-without-lick trials are smaller than in stimulation-followed-by-lick trials, and
+    the changes in Go cue omitted trials have bootstrap intervals that include 0.
+- id: figs6n-dgo-predicts-licks
+  statement: Trial by trial, the amplitude of activity along D_go predicts whether stimulation
+    triggers a lick, significantly in 4 of 7 sessions.
+  source: Results, Phasic stimulation of thalamus-projecting PPN/MRN neurons mimics the Go cue,
+    paragraph 5; Figure S6N
+  quote: The amplitude of activity along D go predicted whether photostimulation triggered licks on
+    a trial-by-trial basis ( Figure S6N ; p < 0.05 in 4 out of 7 sessions)
+  expected:
+  - quantity: sessions with significant prediction
+    value: 4
+    tolerance: 0
+  - quantity: sessions analysed
+    value: 7
+    tolerance: 0
+  depends_on:
+  - fig6e-stimulation-mode-switch
+  criterion: Sessions with more than five stimulation-triggered-lick trials; ROC of the increase
+    along D_go in the 100 ms after stimulation, lick against no lick; bootstrap with null AUC <=
+    0.5, p < 0.05 (Figure S6N legend). Counts are small, so exact. Reproduced when 4 of 7 sessions
+    are significant; partially when the count of significant sessions differs by one.
+- id: figs6k-population-similarity
+  statement: ALM population activity after stimulation-triggered licks resembles that after the Go
+    cue, with both increases and decreases in spike rate.
+  source: Results, Phasic stimulation of thalamus-projecting PPN/MRN neurons mimics the Go cue,
+    paragraph 3; Figures S6I-K
+  quote: in trials in which mice licked in response to photostimulation, neural activity in ALM
+    resembled activity triggered by the Go cue at the level of individual cells ( Figure S6I ) and
+    at the population level ( Figures S6J and S6K ) by both increasing and decreasing spike rates
+  criterion: Pearson's correlation of the population activity vector (mean of the two trial types)
+    across time and trial types, n = 211 cells pooled, the same number of trials subsampled per
+    trial type (Figure S6K legend). No threshold is given. Reading (written here), reproduced when
+    the correlation between
+    Go cue trials and stimulation-followed-by-lick trials over (T_go, T_go + 0.4 s) exceeds that
+    between Go cue trials and Go cue omitted trials.
+- id: figs6op-dgo-cddelay-shape-cdresponse
+  statement: Activity along CD_response after the Go cue or stimulation depends on both the D_go
+    increase and the CD_delay activity before it.
+  source: Results, Phasic stimulation of thalamus-projecting PPN/MRN neurons mimics the Go cue,
+    paragraph 5; Figures S6O-P
+  quote: Activity along CD response is determined by both activity along D go and CD delay (
+    Figures S6O and S6P )
+  depends_on:
+  - fig6e-stimulation-mode-switch
+  criterion: S6O, across 1000 bootstrap iterations the change along CD_response is correlated with
+    that along D_go (50 and 100 ms windows). S6P, single trials pooled over the 21 sessions, mean
+    CD_delay and CD_response in the 100 ms after the Go cue time; Fisher LDA separating lick-right
+    and lick-left trials; a negative boundary slope in Go cue and stimulation-followed-by-lick
+    trials and a near-vertical boundary in omitted trials. No test or threshold is given. Reading,
+    Pearson r > 0 with bootstrap interval excluding 0 for S6O, and the stated slopes for S6P.
+- id: figs6h-stim-licks-decline
+  statement: The proportion of stimulation-triggered licks decreases over sessions, as these licks
+    were not rewarded.
+  source: STAR Methods, Optogenetics, paragraph 5; Figure S6H
+  quote: Consequently, mice decreased stimulation-triggered licks over trials/sessions, presumably by
+    learning to distinguish stimulation and the actual Go cue
+  criterion: Per mouse, the proportion of stimulation trials with a lick in (T_delay + 1.2 s,
+    T_delay + 1.8 s) per session in order. No test is given. Reading, the slope over session index
+    is negative in a majority of mice that licked to stimulation.
+- id: figs7b-muscimol-blocks-licks
+  statement: Bilateral muscimol infusion in PPN/MRN reduces the response rate.
+  source: Results, Perturbation of thalamus-projecting PPN/MRN neurons blocks movement initiation,
+    paragraph 1; Figure S7B
+  quote: First, infusion of the GABA A receptor agonist muscimol bilaterally (2.5–5ng) in PPN/MRN
+    prevented mice from licking
+  statistics:
+  - test: two-tailed paired t-test, 0 against 5 ng muscimol
+    p: 0.00012
+    n: 6 animals
+  criterion: Auditory task; response rate over the first 20 trials after infusion (Methods,
+    Muscimol infusion). Reproduced when the paired t-test gives p < 0.05 with a lower rate under
+    muscimol.
+- id: figs7c-muscimol-alm-go-response
+  statement: Muscimol in PPN/MRN rapidly reduces the Go cue response in ALM.
+  source: Results, Perturbation of thalamus-projecting PPN/MRN neurons blocks movement initiation,
+    paragraph 1; Figures S7C-H
+  quote: Similar to licking, the Go cue response decreased rapidly after infusion ( Figures S7C – H )
+  depends_on:
+  - figs7b-muscimol-blocks-licks
+  criterion: ALM cells, n = 73 control and 250 muscimol cells in 6 mice; first 20 trials after
+    infusion; Go cue response per cell as the 100 ms after minus 100 ms before the Go cue. The test
+    behind "significantly attenuated" is not given. Reading, two-sided signed rank across cells,
+    before against after infusion, p < 0.05 with a smaller absolute response after muscimol, and
+    no such drop after control infusion.
+- id: fig7b-perturbation-blocks-licks
+  statement: Perturbing thalamus-projecting Syn+ or CamKII+ PPN/MRN neurons around the Go cue blocks
+    cue-triggered licks, whereas perturbing Chat+ neurons does not.
+  source: Results, Perturbation of thalamus-projecting PPN/MRN neurons blocks movement initiation,
+    paragraph 2; Figure 7B
+  quote: Optogenetic perturbation during the Go cue presentation blocked cue-triggered licks ...
+    Perturbation of glutamatergic PPN/MRN Th neurons (using AAV retro -CamKII-Cre; Figure S4H )
+    resulted in a similar behavioral effect ( Figure 7B ; in contrast, perturbation of cholinergic
+    neurons did not affect movement initiation)
+  criterion: Proportion of trials with licks, early-lick trials excluded (Methods, Behavioral
+    analysis), control against perturbation (0.25 and 1 mW; 10 mW excluded); hierarchical
+    bootstrap, null that the lick proportion in perturbation trials is the same or higher than in
+    control (Figure 7B legend; n = 4 Syn+, 4 CamKII+ and 2 Chat+ mice). The lick window is
+    not stated; readings, (a) 0.6 s after the Go cue (as Figure 2C), (b) 1.5 s (the response
+    window). Reproduced when Syn+ and CamKII+ give p < 0.05 and Chat+ gives p >= 0.05 (absence
+    judged on the same test) under one reading.
+- id: figs8c-licks-reduced-after-perturbation
+  statement: Licks remain reduced after the end of PPN/MRN-Th perturbation, unlike after PT-lower
+    silencing.
+  source: Results, Perturbation of thalamus-projecting PPN/MRN neurons blocks movement initiation,
+    paragraph 2; Figure S8C
+  quote: Even after the end of the perturbation, mice showed reduced licks ( Figure S8C )
+  depends_on:
+  - fig7b-perturbation-blocks-licks
+  criterion: Figure S8C is a lick raster; the paper gives no measure or test. Reading (written
+    here), proportion of trials with a first lick after the laser ends (T_go + 0.6 s) up to
+    T_go + 1.5 s, control against perturbation, early-lick trials excluded; hierarchical
+    bootstrap. Reproduced when lower in perturbation trials at p < 0.05.
+- id: fig7c-ppn-cells-perturbed
+  statement: Among PPN/MRN cells with Go cue latency under 50 ms, stGtACR1 perturbation excites 23
+    of 45 time-locked to the laser and silences 13 of 45, and the Go cue response is abolished in
+    both.
+  source: Results, Perturbation of thalamus-projecting PPN/MRN neurons blocks movement initiation,
+    paragraph 3; Figures 7C, S8D
+  quote: A subset of PPN/MRN neurons showed increases in spike rate time-locked to the sinusoidal
+    laser modulation (23/45 cells; p < 0.05, ranksum test; analyzed cells with latency to the Go
+    cue shorter than 50 ms) ... Other PPN/MRN neurons (13/45; p < 0.05, ranksum test) were silenced
+    ( Figures 7C and S8D ). In both cases, the Go cue response was abolished in perturbation trials
+  expected:
+  - quantity: PPN/MRN cells with Go cue increase within 50 ms
+    value: 45
+    tolerance: 4.5
+  - quantity: PPN/MRN cells analysed
+    value: 292
+    tolerance: 29
+  - quantity: excited cells
+    value: 23
+    tolerance: 2
+  - quantity: silenced cells
+    value: 13
+    tolerance: 1
+  criterion: CamKII+ perturbation sessions, midbrain units (Figure 7C legend, 45/292). Latency as in
+    the opening comment. Ranksum of spike rate, control against perturbation trials; the window is
+    not stated; readings, (a) the laser period before the Go cue (T_go - 0.6 s, T_go), (b) the whole
+    laser period (T_go - 0.6 s, T_go + 0.6 s). Abolished is read as a perturbation-trial Go cue
+    response (100 ms after minus 100 ms before) not above 0 across these cells by signed rank.
+    Reproduced when the counts are within tolerance under one reading and the Go cue response is
+    abolished in both groups.
+- id: fig7c-alm-go-response-lost
+  statement: ALM neurons lose their Go cue response when thalamus-projecting Syn+ or CamKII+ PPN/MRN
+    neurons are perturbed, but not when Chat+ neurons are.
+  source: Results, Perturbation of thalamus-projecting PPN/MRN neurons blocks movement initiation,
+    paragraph 4; Figures 7C, S8E, S8G
+  quote: ALM neurons showed a loss of Go cue response when Syn+ or CamKII+ PPN/MRN Th neurons were
+    perturbed, but not when Chat+ PPN/MRN neurons were perturbed
+  expected:
+  - quantity: ALM cells with Go cue increase within 50 ms (CamKII+ sessions)
+    value: 44
+    tolerance: 4
+  - quantity: ALM cells (CamKII+ sessions)
+    value: 635
+    tolerance: 63.5
+  criterion: ALM units of each perturbation group; Go cue response per cell as the 100 ms after
+    minus 100 ms before the Go cue (the paper's Go cue activity, Figure 3F). No test is given for
+    S8G. Reading, the grand-average response in perturbation trials is below half of that in
+    control trials for Syn+ and CamKII+ and at least half for Chat+, with a two-sided signed rank
+    across the go-up cells reported.
+- id: fig7d-modes-go-response-lost
+  statement: In activity space, the Go cue response disappears along all directions during
+    PPN/MRN-Th perturbation.
+  source: Results, Perturbation of thalamus-projecting PPN/MRN neurons blocks movement initiation,
+    paragraph 5; Figures 7D, S8I
+  quote: In activity space, the Go cue response disappeared across all directions ( Figures 7D and
+    S8I )
+  criterion: Session-based mode analysis on CamKII+ perturbation sessions in ALM (17 sessions, 4
+    mice). As Figure S8I, the change along each direction in the 50 and 100 ms after the Go cue;
+    hierarchical bootstrap, null that the control change is at most the perturbation change, per
+    lick direction. Which directions, trial types and window decide "all directions" is not
+    stated. Reading (written here), reproduced when p < 0.05 for D_go and CD_response (in its
+    preferred lick-right trials) in the 100 ms window; all p-values, CD_delay included, are
+    reported.
+- id: fig7e-attenuation-predicts-no-lick
+  statement: Larger attenuation of the Go cue response corresponds to a lower probability of
+    licking.
+  source: Results, Perturbation of thalamus-projecting PPN/MRN neurons blocks movement initiation,
+    paragraph 5; Figure 7E
+  quote: First, logistic regression showed that larger attenuation of the Go cue response
+    corresponds to lower probability of licking ( Figure 7E )
+  depends_on:
+  - fig7d-modes-go-response-lost
+  criterion: Logistic regression of lick (yes or no) on mean mode activity in 200 ms windows (Figure
+    7E legend), hierarchical bootstrap over 17 sessions. The regressors and window placement are
+    shown only in the figure schema. Readings, (a) D_go activity in (T_go, T_go + 0.2 s) alone; (b)
+    D_go in (T_go, T_go + 0.2 s) and at laser onset (T_go - 0.6 s, T_go - 0.4 s) together.
+    Reproduced when the Go cue window coefficient is positive at bootstrap p < 0.05 under one
+    reading.
+- id: fig7f-onset-not-correlated
+  statement: The amplitude of the laser-onset response along D_go is not correlated with the loss
+    of the Go cue response.
+  source: Results, Perturbation of thalamus-projecting PPN/MRN neurons blocks movement initiation,
+    paragraph 5; Figures 7F, S8H
+  quote: Second, the amplitude of the onset response was not correlated with the loss of the Go cue
+    response ( Figures 7F and S8H )
+  depends_on:
+  - fig7d-modes-go-response-lost
+  criterion: A claim of absence, judged on the paper's test, correlation between D_go activity at
+    the Go cue and at the laser onset (200 ms windows) across 17 sessions, hierarchical bootstrap
+    with null that the coefficient is below 0 (Figure 7F legend). Reproduced when p >= 0.05; the
+    coefficient is reported.
+- id: figs7ik-fake-cue
+  statement: A Go cue sound in the middle of the delay excites ALM but does not stop mice and ALM
+    from responding to the Go cue at the end of the delay.
+  source: Results, Perturbation of thalamus-projecting PPN/MRN neurons blocks movement initiation,
+    paragraph 5; Figures S7I-K
+  quote: Third, presenting a Go cue in the middle of the delay epoch does not preclude mice and ALM
+    activity from responding to another Go cue presented at the end of the delay epoch
+  criterion: Auditory task with a fake cue 0.6 s into the delay; n = 180 cells, 3 mice; all trial
+    outcomes pooled (Figure S7K legend). No test is given. Reading, the per-cell Go cue response
+    (100 ms after minus 100 ms before) in fake-cue trials does not differ from control by two-sided
+    signed rank, and mice lick after the real Go cue in fake-cue trials.
+- id: figs8f-sinusoidal-modulation
+  statement: PPN/MRN neurons follow the 40 Hz laser modulation, which is attenuated in ALM.
+  source: Results, Perturbation of thalamus-projecting PPN/MRN neurons blocks movement initiation,
+    paragraphs 3 and 4; Figure S8F
+  quote: The sinusoidal modulation was attenuated in ALM ( Figure S8F )
+  depends_on:
+  - fig7c-ppn-cells-perturbed
+  criterion: Amplitude and phase of mean spike activity at 40 Hz by FFT during the perturbation, for
+    the 45 PPN/MRN and 44 ALM cells of Figure 7C (Figure S8F legend). Reading, the median 40 Hz
+    amplitude increase over control is larger in PPN/MRN than in ALM (two-sided ranksum).
+checks:
+- date: 2026-12-08
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - fig1-selective-neurons, fig1-selectivity-switch, fig2e-ptlower-modulated-cells, fig2-silenced-cell-depth, figs4l-ppn-to-vm-synapses, fig7c-ppn-cells-perturbed, fig7c-alm-go-response-lost. Tolerances rounded up from 10% (514, 193, 18, 90, 25, 13, 6, 5, 5, 64) are now exactly 10% of the value (513.6, 192.6, 17.7, 89.9, 24.8, 12.9, 5.6, 4.8, 4.5, 63.5), as the protocol sets and no reason for more was given.
+  - fig1-selective-neurons. The spike-width rule is in Extracellular recording analysis paragraph 2, not 3; citation corrected.
+  - fig1g-mode-latencies. The SD baseline (T_go - 0.1 s, T_go) is stated in the Methods for Figures 5E-F only; the criterion now marks it as a reading, as the opening comment does.
+  - figs2g-network-effect. The criterion named the cell-pooled method as the only reading, but the Methods list S2 among the session-based figures (Coding direction analysis, paragraph 2); both splits are now named as readings.
+  - fig3b-thalamus-earlier-than-alm. The 1% area latency could be read as 1% of go-up cells; the Figure S3C-D legends say 1% of recorded cells, now stated (fig3-m1-latency-similar, figs3d and fig5d use it).
+  - fig4b-ppn-widespread-projection. The statement includes the overlap with the short-latency region (Figure S4F) but the criterion did not test it; added the S4F similarity measure as defined in the legend, and marked the thresholds as written here.
+  - figs5d-ppn-fast-fraction. The legend does not say whether the < 15 ms bound applies to go-down cells; both readings named and the quantity renamed.
+  - fig5e-dgo-ppn-first. The rule for "one of the first" (within one bootstrap S.E.M.) is the writer's; now marked as a reading.
+  - fig6d-orofacial-onsets. The statement said onsets are "not significantly later" after stimulation, but the paper's null (Videography analysis, paragraph 4) is that Go cue onsets are shorter, so its p-values cannot show that; statement now gives the values and p-values with the null, and the null is recorded in each test.
+  - fig6e-stimulation-mode-switch, fig6e-no-lick-and-omitted, figs6g-unilateral-correct-direction, figs6k-population-similarity, figs8c-licks-reduced-after-perturbation, fig7d-modes-go-response-lost. Decision rules the paper does not give were stated as if they were its method; each is now marked as a reading written here (figs8c also excludes early-lick trials, Behavioral analysis paragraph 1).
+  - fig5e-ppn-before-thalamus. Added; the Discussion (paragraph 2) lists shorter latencies in PPN/MRN than in thal-ALM (Figure 5E) as a line of evidence, and no claim covered it.
+  - Open. fig5e-dgo-ppn-first, the meaning of p = 0.07 ("the probability that PPN/MRN has the shortest latency") stays with two readings, and a 10% tolerance on a bootstrap fraction is near its sampling error at 1000 iterations.
+  - Open. figs5d-ppn-fast-fraction, 10% of 0.15% may be under one cell; the PPN/MRN denominator for Figure S5D is not printed, so no other tolerance could be justified.
+  - Open. fig1f-selectivity-explained and figs1i-activity-explained accept the paper's interval while expected uses the wider side, so the two disagree on the upper side by about 1 point; the criterion rules.
+  - Open. Inconsistencies listed in the opening comment (248 against 150 + 129, 3 against 4 mice, 21 against 23 sessions, M1 values) are in the paper and handled by readings.
