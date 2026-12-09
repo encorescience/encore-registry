@@ -34,7 +34,8 @@
 #     fig. S3). The electrode traces are in Data S1 (sheet Figure 1 D).
 #   - Whisker stimulation (air puffs 5 Hz, 50 ms, 10 s, every 60 s, 10 times) in awake stationary
 #     mice (Fig. 1G to I); with an electrode under KX (fig. S5, 8 repetitions); awake then KX in
-#     8 mice (fig. S6); 30 s puffs every 90 s, 10 times, under KX in 6 mice (fig. S15).
+#     8 mice (fig. S6); 30 s puffs every 90 s, 10 times, under KX in 6 mice (fig. S15; Data S1
+#     names them FB2311 and FB2316 to FB2320, IDs also in the Fig. 2 KX group).
 #   - 20-minute recordings under KX, 9 mice (8 of 20 min, 1 of 10 min; Data S1 IDs FB2311,
 #     FB2316 to FB2320, FB237 to FB239) (Fig. 2); the same 9 are the control group of Fig. 3N to R
 #     and the KX group of Fig. 4.
@@ -42,8 +43,8 @@
 #   - Microspheres (4 um, i.v.) under KX with simultaneous microsphere fluorescence, 5 mice
 #     (FB2352 to FB2355, FB2364) (Fig. 3J to X).
 #   - Awake head-fixed quiet wakefulness, 11 mice (F120, F134, F136, FB2312, FB2314, FB2315,
-#     ID400 to ID403, M189), and mice running on a sphere, 10 mice by the legend (Data S1 sheet
-#     Figure 4 H lists 7: ID01_Geriatric, ID02_Geriatric, ID03_Geriatric, ID13, ID14, ID18, ID20;
+#     ID400 to ID403, M189), and mice running on a sphere, 10 mice (Data S1 sheet Figure 4 H:
+#     ID01_Geriatric, ID02_Geriatric, ID03_Geriatric, ID13, ID14, ID18, ID20, ID23, ID25, ID26;
 #     the paper says nothing of their age) (Fig. 4).
 #   - Isoflurane: 10 min awake then isoflurane, 7 mice (fig. S13). Hyperoxia (30% O2 for 10 min
 #     after 10 min at 20%) under KX, 5 mice (fig. S14). Vessel distance in 8 awake mice (fig. S10).
@@ -305,16 +306,17 @@ claims:
     p_relation: "<"
     n: 3 mice
   criterion: >-
-    A claim of absence. The legend reports a significant RM ANOVA main effect with "no
-    statistically significant differences from baseline=0" without naming the follow-up test.
-    dF/F by the Methods (Fiber photometry): 560 nm signal against the least-squares fitted 405 nm
-    control, zero-phase filtered, downsampled by 100. Per O2 level (Data S1 sheet figure S4C has
-    six columns, 20, 40, 20, 30, 20 and 10%), the frame values are tested against 0. Open, the
-    test. Readings (a) one-sample t tests per level with Benjamini-Hochberg correction (the
-    Methods' one-sample procedure); (b) Dunnett comparisons of each level with the first 20%
-    period after the RM ANOVA. Reproduced when no level differs from 0 under the reading run as
-    the main one, (a); the size of each level's mean dF/F is reported. The photometry data may not
-    be in the dataset, which the paper describes as holding the microscope recordings.
+    A claim of absence, judged on the paper's test. The legend reports a significant RM ANOVA
+    main effect with "no statistically significant differences from baseline=0"; Data S1 sheet
+    figure S4C names the follow-up, one-sample t tests of each O2 level against 0 with
+    Benjamini-Hochberg correction at a false discovery rate of 5% (the Methods' lmerTest
+    procedure). Its t and p (t = 9.09 with p = 0.0119 for the first 20% period) imply 2 degrees of
+    freedom, so the unit is the per-mouse mean of each level (3 mice), not the frames. dF/F by
+    the Methods (Fiber photometry): 560 nm signal against the least-squares fitted 405 nm
+    control, zero-phase filtered, downsampled by 100. Levels as in Data S1 (20, 40, 20, 30, 20 and
+    10%). Reproduced when no level passes its Benjamini-Hochberg threshold; the mean dF/F of each
+    level is reported. The photometry data may not be in the dataset, which the paper describes as
+    holding the microscope recordings.
 - id: fig1i-whisker-raises-bli-awake
   statement: >-
     In awake head-fixed mice, BLI over the barrel cortex rises during each of ten 10 s trains of
@@ -351,13 +353,16 @@ claims:
     p: 0.9948
   data: with_inputs
   criterion: >-
-    A claim of absence, judged on the paper's test, a one-way comparison of the three 8-repetition
-    average traces (frames as samples, F(2, 1176)) with Tukey post hocs, at p < 0.05. BLI from two
-    rectangular regions (Methods, fig. S5B), normalized as dB/B; electrode pO2 from Data S1 sheet
-    figure S5C when the dataset lacks it. Open, the normalization that puts BLI (%) and pO2 (mmHg)
-    on one scale. Readings (a) each trace z-scored; (b) each trace divided by its maximum.
-    Reproduced when the group effect and both post hocs have p >= 0.05; the correlation of each
-    BLI trace with the electrode trace is reported.
+    A claim of absence, judged on the paper's test, a one-way comparison of the three traces
+    with Tukey post hocs, at p < 0.05. BLI from two rectangular regions (Methods, fig. S5B),
+    normalized as dB/B; electrode pO2 from Data S1 sheet figure S5C when the dataset lacks it.
+    Each trace is z-scored before the test (Data S1 sheet figure S5C, "no differences between
+    ROIs and electrode traces after z scoring"). Open, which samples enter the test: the residual
+    df of 1176 match neither the full traces of fig. S5C (about 500 samples each) nor the 56 s
+    averages of fig. S5E. Readings (a) all samples of the 8 repetitions of each trace (fig. S5E
+    windows); (b) the full traces of fig. S5C. Reproduced when the group effect and both post hocs
+    have p >= 0.05 under both readings; the correlation of each BLI trace with the electrode trace
+    is reported.
 - id: figs6-hyperemia-larger-awake
   statement: >-
     The BLI response to whisker stimulation differs between the awake and the KX state in the same
@@ -569,7 +574,7 @@ claims:
   statistics:
   - about: slope different from zero (Data S1, sheet figure S8B)
     test: linear regression
-    statistic: F(1, 7)
+    statistic: F(1, 7) = 4.949
     p: 0.0615
     n: 9 trials at 10% O2
   data: with_inputs
@@ -581,12 +586,16 @@ claims:
     value: 20.6
     tolerance: 2.06
     unit: "%"
+  - quantity: r squared of the 10% O2 fit
+    value: 0.4
+    tolerance: 0.04
   criterion: >-
     The legend fits the 10% O2 trials only (r2 0.4), with pO2 change on the x axis as a decrease
     from 20 mmHg, so a 2 mmHg reduction equals the 18 mmHg threshold. The BLI change predicted at
-    a 2 mmHg decrease from the regression of BLI change on pO2 change over the 9 trials. Open,
-    whether the 20.6% comes from this fit or the all-level fit of Fig. 1F; both are run.
-    Reproduced when the prediction is within tolerance under one of them.
+    a 2 mmHg decrease from the ordinary least squares regression of BLI change on pO2 change over
+    the 9 trials. Data S1 sheet figure S8B settles the fit (Y = 1.156*X - 18.23, r2 0.4142, which
+    gives -20.5% at X = -2); the all-level fit of Fig. 1F gives -0.3% there and is not a reading.
+    Reproduced when the prediction and r2 are within tolerance.
 - id: figs9-no-pockets-in-mneongreen
   statement: >-
     The fluorescence of mNeonGreen, which is absorbed by hemoglobin like BLI but does not depend
@@ -632,7 +641,10 @@ claims:
     code OxygenDynamics_VascularAnalysis_IndividualEvents.m), vessels identified from white light
     images. The paper's vessel annotations are manual PNGs not described as deposited; if the
     dataset holds white light images, arterioles and venules are annotated anew (an assumption),
-    else the claim is blocked. Reproduced when both means are within tolerance and the paired
+    else the claim is blocked. The legend says awake mice, but Data S1 sheet figure S10C names
+    FB237 to FB239 and FB2316 to FB2320, the IDs of the KX group of Fig. 2. Open, which
+    recordings. Readings (a) awake recordings of those mice, if the dataset holds them; (b) their
+    KX recordings of Fig. 2. Reproduced when both means are within tolerance and the paired
     comparison (RM ANOVA on pockets) gives p < 0.05 with venules closer.
 - id: figs11-low-hemoglobin-events
   statement: >-
@@ -797,7 +809,7 @@ claims:
   statistics:
   - about: before, during and after (Data S1, sheet Figure 3G)
     test: linear mixed effects model, atmosphere effect
-    statistic: F = 5.52
+    statistic: F(1, 14) = 5.52
     p: 0.0171
     n: 183, 59 and 181 pockets from 6 mice
   - about: before against hypercapnia
@@ -829,7 +841,7 @@ claims:
   statistics:
   - about: before, during and after (Data S1, sheet Figure 3H)
     test: linear mixed effects model, atmosphere effect
-    statistic: F = 0.5244
+    statistic: F(1, 14) = 0.5244
     p: 0.6031
     n: 183 and 59 pockets before and during, 6 mice
   - about: before against hypercapnia
@@ -1040,8 +1052,11 @@ claims:
     unit: "%"
   criterion: >-
     Whole-field BLI normalized to the first 600 s at 20% O2 (legend), compared with the 600 s at
-    30%. Reproduced when the increase is within tolerance and exceeds the hypercapnia increase of
-    fig3d-hypercapnia-raises-po2.
+    30%. Data S1 sheet figure S14D gives means of 111.3 (20%) and 166.3 (30%), so the 55% is a
+    difference in points of normalized BLI; the relative increase there is 49%. Readings (a) the
+    difference in points of normalized BLI (Data S1); (b) the relative increase over the 20%
+    level. Reproduced when the increase is within tolerance under one reading and exceeds the
+    hypercapnia increase of fig3d-hypercapnia-raises-po2.
 - id: figs14e-hyperoxia-few-fewer
   statement: >-
     Hyperoxia lowers the number of hypoxic pockets only by 11% (3.5 to 3.1 per mm2 per s), far
@@ -1626,6 +1641,27 @@ claims:
     A claim of absence, judged on the paper's tests at p < 0.05. Data S1 labels them repeated
     measures ANOVA with df 1,1, though the groups are different mice; an LME with group fixed and
     mouse random (the Methods' model for condition comparisons) is run as the test, the
-    printed test being unclear. Stimulated KX recordings (6 mice, 1200 values) against the mobile
-    group (Data S1 means 4.569 against 4.314 per mm2 per s; 0.963 against 0.936% area).
+    printed test being unclear. Stimulated KX recordings (6 mice) against the mobile group (Data
+    S1 means 4.569 against 4.314 per mm2 per s; 0.963 against 0.936% area). Data S1 lists 1200
+    values per group for count and area; the mobile mean equals that of Fig. 4D over 12000 values,
+    so these are likely per-second means over mice, and the unit of the paper's test is open.
     Reproduced when all five comparisons give p >= 0.05; the differences are reported.
+checks:
+- date: 2026-12-09
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - Header, Fig. 4 data. The header said Data S1 sheet Figure 4 H lists 7 running mice; it lists 10 (ID23, ID25 and ID26 were missing), as the legend says.
+  - Header, whisker stimulation. Added that Data S1 names the fig. S15 mice FB2311 and FB2316 to FB2320, IDs also in the Fig. 2 KX group, so the author can find those recordings.
+  - figs4-ph-unchanged-by-o2. The criterion called the follow-up test open and offered a Dunnett reading; Data S1 sheet figure S4C names one-sample t tests per level with Benjamini-Hochberg correction. Its t and p (t = 9.09, p = 0.0119) imply 2 df, so the unit is the per-mouse mean of 3 mice, not the frames as the criterion said. Criterion rewritten.
+  - figs5-bli-matches-electrode-whisker. The normalization was called open with a divide-by-maximum reading; Data S1 sheet figure S5C says the traces were z-scored. The criterion said the test used the 8-repetition averages, which the df (2, 1176) do not support; the samples are now named open with two readings.
+  - figs8b-hypoxic-threshold. Added the F value (4.949, Data S1 sheet figure S8B) and the legend's r2 0.4 as an expected value. The criterion left open whether 20.6% came from the 10% O2 fit or the Fig. 1F fit; the Data S1 equation (Y = 1.156*X - 18.23) gives -20.5% at a 2 mmHg decrease and the Fig. 1F fit gives -0.3%, so the second reading is dropped.
+  - figs10-closer-to-venules. Data S1 sheet figure S10C names the IDs of the Fig. 2 KX group, while the legend says awake mice; added as an open detail with two readings.
+  - figs14d-hyperoxia-raises-po2. Data S1 means (111.3 and 166.3) make the 55% a difference in points of normalized BLI (relative increase 49%); the criterion now names both readings.
+  - fig3g-hypercapnia-amplitude, fig3h-hypercapnia-shorter. Added the df (1, 14) from Data S1 to the LME statistics.
+  - figs15-stimulation-like-running. Added that Data S1 gives 1200 values per group for count and area, likely per-second means over mice, so the unit of the paper's test is open.
+  - Checked every p-value the quote checker could not find against Data S1 (41 values); all match the named sheets.
+  - Open. figs4-ph-unchanged-by-o2 records the RM ANOVA main effect (significant) from the legend; the one-sample tests that carry the finding are described in the criterion and not entered as statistics.
+  - Open. Many pocket metrics in the text disagree with Data S1 (fig. S13D and G, Fig. 4I and J, fig. S14H, Fig. 2I); the claims keep the text's numbers and name the disagreement, and the manual curation step (header D5) cannot be repeated.
+  - Open. fig. S14D's statistic in the legend (F(1, 2999) = 9529.9) differs from the one in Data S1 (time effect F(1799, 6600) = 8.459); the legend's is kept.
