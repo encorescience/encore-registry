@@ -1,0 +1,735 @@
+# Claims for Rauscher, Doran, Herrema, Chai, Bloniasz et al. (2026), Nature Neuroscience, "The
+# neurovascular impulse response function differentially reflects intrinsic neuromodulation across
+# cortical regions", doi:10.1038/s41593-026-02239-7, on dandiset 001543.
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-09,
+# protocol pilot-20 as stated in docs/protocol.md (Reader, steps 1 to 4).
+#
+# Text read. The accepted author manuscript in PubMed Central (PMC13196791, JATS flattened): main
+# text, Methods, the Extended Data legends (Extended Data Figs. 1 to 10) and the main figure
+# legends (Figs. 1 to 3, printed in that text under "Supplementary Material"), and the
+# Supplementary Information PDF (Supplementary Fig. 1, Supplementary Movies 1 and 2 legends,
+# Supplementary Tables 1 and 2). No PDF of the main article was available, so no figure was
+# viewed; no number below is read from a figure. Which panels of Fig. 1f, Fig. 2k, Extended Data
+# Figs. 3q and 5o carry significance stars, and which region pairs of Fig. 3g,h carry "+" marks,
+# cannot be read from the text; the criteria say so where it matters.
+#
+# Code read. https://github.com/NIL-NeuroScience/Neuromodulation, commit d7e38e8 (2026-02-06), the
+# repository the Code Availability statement links. MAIN.m fits every model per 10-min run from the
+# NWB files (f_extractNWB.m): Figure 1 (f_1xIRF.m, f_1xIRF_varWeights.m), Figure 2
+# (f_LR_varWeights.m, f_2alphaDeconvolve.m), Figure 3 (f_funConGram.m), HbO/HbR, unfiltered,
+# shuffled NE, NE regression, frequency-band FC and spectra. Figures/plotFig*.m average across runs
+# per mouse, then across mice, compute the bars as the mean over the standard FOV mask (refBM with
+# columns 1 to 300 set to NaN, the right hemisphere) and run the tests (f_SRtest.m: MATLAB signrank;
+# f_kstest.m: MATLAB kstest2; f_lme.m: fitlme, Data ~ Group + (1|Mouse)). The blocker experiment
+# (Extended Data Fig. 6) is plotted by plotFigE6.m from a file (blocker_metadata.mat) whose
+# producing script is not in the repository. The code does not exclude any run: every NWB file in
+# the folder is analysed.
+#
+# Data the paper used, as it reports them. Adult Thy1-jRGECO1a GP8.20 mice, head-fixed and awake,
+# chronic glass windows over the dorsal cortex, wide-field imaging at 10 Hz (four channels: jRGECO1a
+# for Ca2+, GRAB-NE3.1 or GRAB-ACh3.0, and 525/625 nm reflectance giving HbO, HbR and HbT), in
+# 10-min runs; face camera (eye pupil diameter, whisking) and an accelerometer under the bed.
+# Supplementary Table 1 lists 8 ACh mice (Thy1_110, 152, 153, 207, 211, 260, 293, 296), 8 NE mice
+# (Thy1_280, 288, 301, 302, 306, 307, 332, 335), Thy1_215 (NE, 2-photon only per Supplementary
+# Table 2) and 3 C57BL/6 GRAB-NE-mutant mice (B6_247, 248, 251). Supplementary Table 2: the ACh and
+# NE cohort have 16 mice and 164 sessions, the NE cohort 114 sessions, the ACh cohort 50; the
+# Fig. 3 and Extended Data Figs. 7 and 9 legends give n = 123 sessions for the NE cohort. The
+# blocker experiment (prazosin, propranolol, atipamezole, IP) used Thy1_301, 302 and 307, 5
+# baseline and 18 post-injection sessions. 2-photon imaging (Extended Data Fig. 4) of GRAB-NE,
+# jRGECO1a and Alexa 680 dextran in penetrating arterioles of Thy1_215, 8 sessions. Measured
+# variables: hemodynamically corrected dF/F of Ca2+ and GRAB (rfp_HD, gfp_HD), HbO, HbR, HbT,
+# pupil, whisking, accelerometer, brain mask, vessel mask and 12 Allen region masks (MOp, MOs,
+# SSp-bfd, SSp-tr, SSp-ll, SSp-ul, SSp-un, VISpm, VISrl, VISam, VISa, VISp, in that order in the
+# code). The text prints SSp-ll as "SSp-II" in places.
+#
+# Methods common to the claims, from the Methods and the code (each criterion cites these by letter):
+#   P. Preprocessing. HbT (and HbO, HbR) low-pass filtered below 0.5 Hz, Butterworth order 6
+#      applied forward and backward (f_bpf.m: butter(6) and filtfilt; the Methods say "6th-order
+#      Butterworth"). Signals divided pixel-wise by their standard deviation in time. Ca2+ is the
+#      hemodynamically corrected jRGECO1a signal; NE is the corrected GRAB-NE signal averaged over
+#      the brain mask with large vessels excluded (global NE; MAIN.m).
+#   M. Models (Methods, Global IRF, Variant IRF, Linear regression and Double IRF sections; code
+#      files above). Global IRF: Eq. 2, a two-alpha-function 10-s kernel fitted with fmincon (MSE)
+#      on 4x4-binned pixels; SSp IRF the same, fitted on SSp-tr and SSp-ll pixels only. Variant IRF:
+#      timing shared, A and B per pixel, 32x32 binning for the fit, then pixel-wise regression.
+#      Linear regression: Eq. 3, Ca2+ and NE (both low-passed below 0.5 Hz) shifted by global lags
+#      tA in 0 to 10 s and tB in -5 to 10 s, A and B per pixel. Double IRF: Eq. 4 to 6, one alpha
+#      function each for Ca2+ and NE, kernel from -5 to 10 s, t0A in 0 to 10 s; Ca2+ not filtered in
+#      the code. Performance is the pixel-wise Pearson r between predicted and measured HbT over the
+#      whole 10-min run, at full resolution.
+#   F. Aggregation (Methods, Global IRF section and Statistics; plotFig1.m, plotFig2.m). Pixel maps
+#      registered to the Allen atlas and to the standard FOV (right hemisphere; left-only subjects
+#      mirrored), averaged over runs within a mouse, then across mice; a subject's performance is
+#      the mean of its map over the standard FOV; values are mean +- SEM across mice.
+#   S. Statistics (Methods, Statistics & Reproducibility; f_SRtest.m, f_kstest.m, f_lme.m).
+#      Global, SSp and Variant compared by paired two-sided Wilcoxon signed-rank (MATLAB signrank;
+#      for n = 16 MATLAB uses the normal approximation). Groups of different subjects by
+#      two-sample two-sided Kolmogorov-Smirnov, p as MATLAB kstest2 computes it (asymptotic, with
+#      the sqrt(nm/(n+m)) small-sample correction); an exact p would differ for small n (for 3
+#      against 3 fully separated values, exact p = 0.1, kstest2 gives 0.033). FC low against high
+#      NE: per region pair, fitlme Data ~ Group + (1|Mouse) on per-run matrices, p of the group term.
+#   W. Sliding windows. Fig. 1g: 15-s window, step 3 s (MAIN.m corrWin = [15, 3]). Fig. 3: 30-s
+#      window, step 6 s (Methods and MAIN.m). The NE value of a window is, by the Methods, the mean
+#      global NE within the window; the code instead takes a moving mean over the step length (3 s
+#      or 6 s) at the window centre. The Methods reading is the main one, the code's a variant.
+#   N. Low and high NE: global NE below its 30th and above its 70th percentile within each run,
+#      over the window values (Methods, FC Analysis; MAIN.m computes the percentiles per run).
+#   R. Runs. The Methods exclude periods of putative sleep and "runs where there were little
+#      fluctuations in pupil diameter", with no threshold; the code excludes nothing. Readings: (a)
+#      every run in the dandiset for the mice of Supplementary Table 2; (b) the runs per figure that
+#      Supplementary Table 2 counts, if the dandiset marks them. Session counts are reported.
+#   H. Region masks are the 12 Allen masks stored with each run (the code uses them as given).
+schema_version: 2
+paper: doi:10.1038/s41593-026-02239-7
+claims:
+- id: methods-cohorts-sessions
+  statement: The study imaged 16 Thy1-jRGECO1a mice in the mesoscope, 8 expressing GRAB-ACh and 8
+    expressing GRAB-NE, with 164 sessions in all, 114 in the NE cohort and 50 in the ACh cohort.
+  source: Supplementary Table 1; Supplementary Table 2; Methods, Statistics & Reproducibility
+  inferred: Counts from Supplementary Tables 1 and 2 (figure-specific subject information); no
+    sentence of the text states them together.
+  expected:
+  - quantity: mice, ACh and NE cohorts
+    value: 16
+    tolerance: 0
+  - quantity: sessions, ACh and NE cohorts
+    value: 164
+    tolerance: 16.4
+  - quantity: sessions, NE cohort
+    value: 114
+    tolerance: 11.4
+  - quantity: sessions, ACh cohort
+    value: 50
+    tolerance: 5
+  criterion: Count mice by sensor and 10-min runs per mouse in the mesoscopic data (opening comment,
+    R). The NE cohort session count can be read as 114 (Supplementary Table 2) or 123 (the Fig. 3,
+    Extended Data Fig. 7 and 9 legends); both are compared. The mouse count must match exactly;
+    session counts within tolerance under one reading.
+- id: fig1c-global-irf-poor
+  statement: A global, stationary IRF convolved with Ca2+ predicts HbT poorly, with a mean
+    correlation of 0.32 +- 0.02 across 16 mice.
+  source: Results, Neurovascular coupling depends on neuromodulation and behavior, paragraph 1;
+    Figure 1c and 1f; Extended Data Fig. 1a
+  quote: Applying a classical hemodynamic response model, where a global (stationary in space and
+    time) IRF (see Methods ), is convolved with the neuronal variable ( Ca 2 + ) to return the
+    hemodynamic variable (HbT), produced poor results
+  expected:
+  - quantity: Global IRF model performance, mean r over the standard FOV, mean across mice
+    value: 0.32
+    tolerance: 0.02
+  criterion: Global IRF model per run (opening comment, P, M), performance aggregated as in F over
+    the 16 ACh and NE mice. Reproduced when the mean is within tolerance.
+- id: fig1d-ssp-irf-tradeoff
+  statement: An IRF estimated from the medial somatosensory regions (SSp-tr and SSp-ll), where the
+    global model performs best, improves the fit there but lowers it elsewhere, giving an overall
+    performance of 0.29 +- 0.03.
+  source: Results, Neurovascular coupling depends on neuromodulation and behavior, paragraph 1;
+    Figure 1d and 1f; Extended Data Fig. 1b
+  quote: Estimating the IRF for the medial part of the somatosensory regions of interest (ROI), where
+    the model's performance was better compared to other regions, further improved the fit for that
+    ROI but at the cost of reduced accuracy elsewhere
+  statistics:
+  - about: Global, SSp and Variant IRF model performance
+    test: paired, two-sided Wilcoxon signed-rank test
+    p: 0.05
+    p_relation: "<"
+    n: 16 mice
+  expected:
+  - quantity: SSp IRF model performance, mean r over the standard FOV, mean across mice
+    value: 0.29
+    tolerance: 0.03
+  depends_on:
+  - fig1c-global-irf-poor
+  criterion: SSp IRF and Global IRF models per run (P, M), aggregated per mouse as in F. Three
+    parts. (1) Overall performance within tolerance. (2) In the Global model, the mean r over
+    SSp-tr and SSp-ll pixels exceeds the mean over the rest of the standard FOV, in the mean across
+    mice. (3) The SSp model's mean r over SSp-tr and SSp-ll exceeds the Global model's, and its mean
+    r over the rest of the standard FOV is lower, across mice. The paper gives no test for (2) and
+    (3); a paired Wilcoxon signed-rank test (as in S) across the 16 mice is reported with them.
+    Which pairs of Fig. 1f carry stars is not in the text; the overall SSp against Global
+    comparison by the same test is reported. Reproduced when all three parts hold; partially
+    reproduced when (1) and one other hold.
+- id: fig1ef-variant-irf-modest
+  statement: Letting the alpha-function weights A and B vary pixel by pixel (Variant IRF) gives a
+    modest improvement, 0.39 +- 0.02 against 0.32 +- 0.02 for the Global IRF (paired Wilcoxon, p <
+    0.05).
+  source: Results, Neurovascular coupling depends on neuromodulation and behavior, paragraph 1;
+    Figure 1e and 1f legend
+  quote: Relaxing the spatial homogeneity constraint of the convolution kernel and allowing the
+    individual alpha-function weights (A and B in Eq. 2 , see Methods ) to vary pixel-by-pixel
+    produced a modest improvement
+  statistics:
+  - about: Global, SSp and Variant IRF model performance
+    test: paired, two-sided Wilcoxon signed-rank test
+    p: 0.05
+    p_relation: "<"
+    n: 16 mice
+  expected:
+  - quantity: Variant IRF model performance, mean r over the standard FOV, mean across mice
+    value: 0.39
+    tolerance: 0.02
+  depends_on:
+  - fig1c-global-irf-poor
+  criterion: Variant IRF model per run (P, M), aggregated as in F. Reproduced when the mean is
+    within tolerance and the paired two-sided Wilcoxon signed-rank test (S) of Variant against
+    Global across the 16 mice gives p < 0.05 with Variant higher.
+- id: fig1g-performance-falls-with-ne
+  statement: The accuracy of the Ca2+-only IRF model, evaluated in 15-s sliding windows, falls as NE
+    rises; in MOs the correlation between windowed model performance and global NE is -0.23 +- 0.07
+    across 8 NE mice, and -0.47 in the example mouse.
+  source: Results, Neurovascular coupling depends on neuromodulation and behavior, paragraph 2;
+    Figure 1g legend
+  quote: Indeed, the model performance decreased with an increase in the level of NE
+  expected:
+  - quantity: r between windowed SSp IRF performance in MOs and global NE, mean across NE mice
+    value: -0.23
+    tolerance: 0.07
+  - quantity: the same r in the example mouse (Thy1_332), averaged across its runs
+    value: -0.47
+    tolerance: 0.047
+  depends_on:
+  - fig1d-ssp-irf-tradeoff
+  criterion: As the Figure 1g legend and MAIN.m do. The SSp IRF model (M) of each run; pixel-wise r
+    between predicted and measured HbT in 15-s windows stepped by 3 s (W, f_HemCorrGram.m),
+    averaged over MOs pixels; global NE per window (W, the Methods mean as main reading, the code's
+    3-s moving mean as variant); per run the Pearson r between the two series, averaged over runs,
+    then over the 8 NE mice. The example mouse is Thy1_332 (Supplementary Table 2), whose run count
+    is 36 in the legend and 31 in Supplementary Table 2; both are reported. Reproduced when both
+    values are within tolerance under one NE reading; partially reproduced when the cohort value is
+    within tolerance and negative but the example is not.
+- id: fig1h-anterior-and-barrel
+  statement: The inverse relation between model performance and NE is strongest in the anterior
+    dorsal cortex and weaker in the barrel cortex.
+  source: Results, Neurovascular coupling depends on neuromodulation and behavior, paragraph 2;
+    Figure 1h and 1i
+  quote: In particular, this inverse correlation was observed in the anterior dorsal cortex and, to
+    a lesser extent, in the barrel cortex
+  depends_on:
+  - fig1g-performance-falls-with-ne
+  criterion: The r of fig1g-performance-falls-with-ne computed for each of the 12 Allen regions
+    (MAIN.m, SSp_perf_vs_GRAB_global), averaged over the 8 NE mice. Anterior dorsal cortex read as
+    MOs and MOp. Reproduced when MOs or MOp has the most negative mean r of the 12 regions, and
+    SSp-bfd has a negative mean r less negative than that of MOs; the ranks of all 12 regions are
+    reported.
+- id: ext2c-ne-pupil-and-behavior
+  statement: NE correlates highly with pupil diameter (r = 0.56 +- 0.04), and the optical signals
+    correlate with the behavioral readouts with the values of Extended Data Fig. 2c.
+  source: Results, Neurovascular coupling depends on neuromodulation and behavior, paragraph 2;
+    Extended Data Fig. 2c
+  quote: Consistent with previous reports and known role of NE in arousal ( 21 ), the level of NE
+    had high correlation with the eye pupil diameter
+  expected:
+  - quantity: r, ACh and pupil
+    value: 0.37
+    tolerance: 0.05
+  - quantity: r, ACh and whisking
+    value: 0.29
+    tolerance: 0.04
+  - quantity: r, ACh and movement
+    value: 0.26
+    tolerance: 0.07
+  - quantity: r, NE and pupil
+    value: 0.56
+    tolerance: 0.04
+  - quantity: r, NE and whisking
+    value: 0.15
+    tolerance: 0.02
+  - quantity: r, NE and movement
+    value: 0.23
+    tolerance: 0.02
+  - quantity: r, Ca2+ and pupil
+    value: 0.44
+    tolerance: 0.03
+  - quantity: r, Ca2+ and whisking
+    value: 0.30
+    tolerance: 0.02
+  - quantity: r, Ca2+ and movement
+    value: 0.35
+    tolerance: 0.04
+  - quantity: r, HbT and pupil
+    value: 0.08
+    tolerance: 0.05
+  - quantity: r, HbT and whisking
+    value: 0.12
+    tolerance: 0.02
+  - quantity: r, HbT and movement
+    value: 0.09
+    tolerance: 0.03
+  criterion: Per run, the Pearson r between space-averaged signals and pupil, whisking and
+    accelerometer (Methods, Lag Cross-Correlation and Correlation Analysis; MAIN.m Behavior.signals,
+    Ca2+ and GRAB unfiltered over the brain mask without vessels, HbT low-passed as in P over the
+    brain mask), averaged over runs, then over mice (ACh and NE n = 8 each, Ca2+ and HbT n = 16).
+    The order of the 12 printed values is read from plotFigE2.m (ACh, NE, Ca2+, HbT; pupil,
+    whisking, movement in each). Reproduced when NE and pupil is within tolerance and at least 10 of
+    the 12 values are; partially reproduced when NE and pupil is and 6 to 9 are.
+- id: ext2dh-ach-collinear-with-ca
+  statement: ACh covaries with low-pass filtered Ca2+ more than NE does (r = 0.70 +- 0.03 against
+    0.47 +- 0.06), so ACh is largely collinear with Ca2+ and NE only weakly dependent on it.
+  source: Results, Neurovascular coupling depends on neuromodulation and behavior, paragraph 3;
+    Extended Data Fig. 2d, 2g and 2h
+  quote: "Compared to NE, ACh and (low pass filtered) Ca 2 + had higher correlation (ACh:
+    r=0.70±0.03; NE: r=0.47±0.06"
+  expected:
+  - quantity: r, low-passed ACh and low-passed Ca2+, standard FOV mean, mean across ACh mice
+    value: 0.70
+    tolerance: 0.03
+  - quantity: r, low-passed NE and low-passed Ca2+, standard FOV mean, mean across NE mice
+    value: 0.47
+    tolerance: 0.06
+  criterion: Per run and pixel, the Pearson r between the GRAB and Ca2+ signals each low-passed below
+    0.5 Hz (P; MAIN.m Behavior.R.rfp_HD_low_gfp_HD_low), aggregated as in F (8 mice per cohort).
+    Reproduced when both values are within tolerance and the ACh value exceeds the NE value; the
+    paper reports no test between them.
+- id: ext2ei-ach-coherence-higher
+  statement: Below 0.5 Hz the coherence between ACh and Ca2+ is higher than that between NE and
+    Ca2+.
+  source: Results, Neurovascular coupling depends on neuromodulation and behavior, paragraph 3;
+    Extended Data Fig. 2e and 2i
+  quote: and coherence (below 0.5 Hz; Extended Data Fig. 2e , i )
+  depends_on:
+  - ext2dh-ach-collinear-with-ca
+  criterion: Coherence between GRAB and Ca2+ by Chronux coherencyc, 9 tapers, time-bandwidth product
+    5, per pixel and averaged over the brain mask without vessels, per run, then over runs and mice
+    (Methods, Spectral Analysis; MAIN.m). Reproduced when the mean coherence over 0 to 0.5 Hz is
+    higher for ACh than for NE in the mean across mice; the paper gives no test, and a two-sample
+    KS test of the per-mouse band means (S) is reported with it.
+- id: ext2j-ne-predicted-from-ca
+  statement: NE can be predicted from Ca2+ by a directly estimated IRF only moderately, with a mean
+    correlation of 0.61 +- 0.04.
+  source: Extended Data Fig. 2j
+  inferred: The value is in the Extended Data Fig. 2j legend only; no sentence of the Results
+    states it.
+  expected:
+  - quantity: r, predicted and measured NE, standard FOV mean, mean across NE mice
+    value: 0.61
+    tolerance: 0.04
+  criterion: As MAIN.m does (f_directDeco.m, low-passed NE predicted from Ca2+ with a kernel from -5
+    to 10 s, 4x4 binning, brain mask without vessels), aggregated as in F over 8 NE mice.
+    Reproduced when the mean is within tolerance.
+- id: ext2k-ne-uniform
+  statement: NE dynamics are very similar across the cortical field of view.
+  source: Results, Accounting for NE dramatically improves hemodynamic estimation, paragraph 1;
+    Extended Data Fig. 2k
+  quote: Although NE dynamics were very similar across our field of view (FOV, Extended Data Fig.
+    2k ), which is consistent with literature
+  criterion: The correlation matrix of NE between the 12 Allen regions per run, on linearly
+    detrended region means (MAIN.m GRAB_FC.FC_detrend, which plotFigE2.m plots), averaged over runs
+    and the 8 NE mice. The paper fixes no threshold for "very similar". Readings chosen here, not
+    from the paper; (a) the mean off-diagonal r is at least 0.8; (b) every off-diagonal r is at
+    least 0.7. Reproduced when (a) holds; the minimum, mean and the undetrended matrix are reported.
+- id: fig2b-weights-dilation-constriction
+  statement: In the Linear regression model the Ca2+ weights A are consistently positive
+    (vasodilation) and the NE weights B consistently negative (vasoconstriction).
+  source: Results, Accounting for NE dramatically improves hemodynamic estimation, paragraph 1;
+    Figure 2b; Extended Data Fig. 1f and 1g
+  quote: With this model, A-weights were consistently positive, indicating an increase in HbT, i.e.,
+    vasodilation. Conversely, B-weights were consistently negative, indicating a decrease in HbT,
+    i.e., vasoconstriction
+  criterion: Linear regression model per run (P, M), weight maps aggregated as in F over the 8 NE
+    mice. "Consistently" read two ways; (a) every one of the 8 mice has a positive mean A and a
+    negative mean B over the standard FOV; (b) the across-mouse mean map has A > 0 and B < 0 at
+    every standard-FOV pixel. Reproduced when (a) holds; the fraction of pixels with the stated sign
+    is reported under (b).
+- id: fig2c-lr-lags
+  statement: The fitted lags of the Linear regression model are tA = 0.70 +- 0.09 s for Ca2+ and
+    tB = -0.03 +- 0.05 s for NE.
+  source: Figure 2c legend
+  inferred: Values from the Figure 2c legend, which prints the second as "t A = − 0.03 ± 0.05" (a
+    typo for tB, as plotFig2.m confirms); no sentence of the Results states them.
+  expected:
+  - quantity: tA, mean across NE mice
+    value: 0.70
+    tolerance: 0.09
+    unit: s
+  - quantity: tB, mean across NE mice
+    value: -0.03
+    tolerance: 0.05
+    unit: s
+  depends_on:
+  - fig2b-weights-dilation-constriction
+  criterion: Lags of the Linear regression model (M) per run, in seconds (frames / 10 as in
+    plotFig2.m), averaged over runs then mice. Reproduced when both are within tolerance.
+- id: fig2de-lr-improves-accuracy
+  statement: Adding NE in the Linear regression model raises the mean correlation between predicted
+    and measured HbT from 0.32 +- 0.02 (Ca2+-IRF models, 16 mice) to 0.60 +- 0.03 (8 mice).
+  source: Results, Accounting for NE dramatically improves hemodynamic estimation, paragraph 2;
+    Figure 2d, 2e and 2k
+  quote: incorporation of NE dramatically improved the accuracy increasing the mean correlation (for
+    all pixels) between the predicted and experimentally obtained HbT from 0.32±0.02 (n=16 subjects)
+    to 0.60±0.03 (n=8 subjects
+  statistics:
+  - about: model performance across models
+    test: two-sample, two-sided Kolmogorov-Smirnov test
+    p: 0.005
+    p_relation: "<"
+    n: 16 mice for Global, SSp and Variant; 8 mice for Linear regression and Double IRF
+  expected:
+  - quantity: Linear regression model performance, mean across NE mice
+    value: 0.60
+    tolerance: 0.03
+  depends_on:
+  - fig1c-global-irf-poor
+  - fig1ef-variant-irf-modest
+  criterion: Linear regression model (P, M), aggregated as in F. Reproduced when the mean is within
+    tolerance and, against each of the Global, SSp and Variant IRF models (16 mice), the two-sample
+    KS test (S) gives p < 0.005 with the Linear regression model higher.
+- id: fig2fi-double-irf-improves-accuracy
+  statement: The Double IRF model, with stationary IRFs for Ca2+ and NE and pixel-wise weights,
+    likewise raises the mean prediction accuracy from 0.32 +- 0.02 to 0.59 +- 0.03.
+  source: Results, Accounting for NE dramatically improves hemodynamic estimation, paragraph 4;
+    Figure 2f to 2i and 2k; Extended Data Fig. 1e
+  quote: Similar to Linear regression model, the Double IRF model dramatically improved the
+    prediction accuracy over Ca 2 + -IRF models from 0.32±0.02 (n=16 subjects) to 0.59±0.03 (n=8
+    subjects
+  statistics:
+  - about: model performance across models
+    test: two-sample, two-sided Kolmogorov-Smirnov test
+    p: 0.005
+    p_relation: "<"
+    n: 16 mice for Global, SSp and Variant; 8 mice for Linear regression and Double IRF
+  expected:
+  - quantity: Double IRF model performance, mean across NE mice
+    value: 0.59
+    tolerance: 0.03
+  depends_on:
+  - fig1c-global-irf-poor
+  - fig1ef-variant-irf-modest
+  criterion: Double IRF model (P, M), aggregated as in F. Reproduced when the mean is within
+    tolerance and, against each of the Global, SSp and Variant IRF models, the two-sample KS test
+    (S) gives p < 0.005 with the Double IRF model higher.
+- id: fig2g-irf-ca-positive-ne-negative
+  statement: The estimated IRF for Ca2+ is consistently positive (vasodilation) and the IRF for NE
+    consistently negative (vasoconstriction).
+  source: Results, Accounting for NE dramatically improves hemodynamic estimation, paragraph 3;
+    Figure 2g
+  quote: The obtained IRF Ca2+ was consistently positive (i.e., vasodilation), while IRF NE –
+    consistently negative (i.e., vasoconstriction)
+  depends_on:
+  - fig2fi-double-irf-improves-accuracy
+  criterion: In the code the alpha kernels are positive and the returned IRF is [hrf1, -hrf2]
+    (f_2alphaDeconvolve.m), so the plotted sign of IRF NE is set by construction; the sign the data
+    decide is that of the regression weight on each convolved regressor. Per run, the pixel-wise
+    weights A (Ca2+) and B (NE) of the Double IRF model before rescaling, averaged over the standard
+    FOV, then over runs. Reproduced when every one of the 8 NE mice has a positive mean A and a
+    negative mean B; the fraction of standard-FOV pixels with each sign is reported.
+- id: fig2bf-weights-match-ca-irf-failures
+  statement: Ca2+ weights are high where the Ca2+-IRF models perform fairly and low where they
+    perform poorly, and NE weights are more negative where the Ca2+-IRF models perform poorly, in
+    both the Linear regression and the Double IRF model.
+  source: Results, Accounting for NE dramatically improves hemodynamic estimation, paragraphs 2 and
+    4; Figure 2b and 2f against Figure 1c and 1d
+  quote: Notably, the regression weights for the Ca 2 + signal were high in cortical areas where
+    performance of the global IRF was fair and low in those regions where Ca 2 + -IRF models
+    performed poorly ... The regression weights for the NE signal were typically more negative in
+    regions where performance of Ca 2 + -IRF models was poor
+  depends_on:
+  - fig2b-weights-dilation-constriction
+  - fig1c-global-irf-poor
+  criterion: The paper compares the maps by eye. Across-mouse mean maps (F) of A and B (Linear
+    regression and Double IRF) and of the Global and SSp IRF performance. Readings; (a) the Pearson
+    r across standard-FOV pixels; (b) the Pearson r across the 12 Allen region means. Reproduced
+    when, under one reading, for both models, A correlates positively and B correlates positively
+    (more negative B where performance is lower) with the Global IRF performance map; partially
+    reproduced when this holds for one model or one weight only. The SSp IRF map is shown as a
+    variant.
+- id: ext3-hbo-hbr-similar
+  statement: Substituting HbO or HbR for HbT gives similar results; the Linear regression model
+    reaches r = 0.69 +- 0.02 for HbO and 0.67 +- 0.01 for HbR, and the Double IRF model 0.67 +- 0.03
+    and 0.65 +- 0.02.
+  source: Results, Accounting for NE dramatically improves hemodynamic estimation, paragraphs 2 and
+    4; Extended Data Fig. 3
+  quote: "Similar results were obtained when HbT was substituted by HbO or HbR (HbO: r = 0.69±0.02;
+    HbR: r = 0.67±0.01"
+  statistics:
+  - about: model performance across models
+    test: two-sample, two-sided Kolmogorov-Smirnov test
+    p: 0.01
+    p_relation: "<"
+    n: 16 mice for Global, SSp and Variant; 8 mice for the NE models
+  expected:
+  - quantity: Linear regression performance, HbO
+    value: 0.69
+    tolerance: 0.02
+  - quantity: Linear regression performance, HbR
+    value: 0.67
+    tolerance: 0.01
+  - quantity: Double IRF performance, HbO
+    value: 0.67
+    tolerance: 0.03
+  - quantity: Double IRF performance, HbR
+    value: 0.65
+    tolerance: 0.02
+  - quantity: Linear regression tA, HbO
+    value: 0.39
+    tolerance: 0.08
+    unit: s
+  - quantity: Linear regression tB, HbO
+    value: 0.30
+    tolerance: 0.07
+    unit: s
+  - quantity: Linear regression tA, HbR
+    value: 0.28
+    tolerance: 0.08
+    unit: s
+  - quantity: Linear regression tB, HbR
+    value: 0.52
+    tolerance: 0.17
+    unit: s
+  criterion: Both models as in M with HbO or HbR low-passed in place of HbT (Methods, Shuffled,
+    HbO/HbR, and Unfiltered Models; MAIN.m Hb_model), aggregated as in F. Extended Data Fig. 3q
+    prints a value 0.67 +- 0.03 among its nine, and the Results give 0.67 +- 0.03 for the HbO
+    Double IRF model, which this claim uses. Reproduced when the four performance values are within
+    tolerance; the lags are reported, and the claim is partially reproduced when the performances
+    hold but fewer than three of the four lags do.
+- id: ext5-unfiltered-similar
+  statement: Using unfiltered HbT gives similar results, with performance 0.52 +- 0.02 (Linear
+    regression) and 0.53 +- 0.02 (Double IRF), above the Ca2+-only models.
+  source: Results, Accounting for NE dramatically improves hemodynamic estimation, paragraph 5;
+    Extended Data Fig. 5a to 5h and 5o
+  quote: The use of unfiltered HbT, however, produced similar results
+  statistics:
+  - about: model performance across models
+    test: two-sample, two-sided Kolmogorov-Smirnov test
+    p: 0.01
+    p_relation: "<"
+    n: 16 mice for Global, SSp and Variant; 8 mice for the NE models
+  expected:
+  - quantity: Linear regression performance, unfiltered HbT
+    value: 0.52
+    tolerance: 0.02
+  - quantity: Double IRF performance, unfiltered HbT
+    value: 0.53
+    tolerance: 0.02
+  - quantity: Linear regression tA, unfiltered HbT
+    value: 0.73
+    tolerance: 0.08
+    unit: s
+  - quantity: Linear regression tB, unfiltered HbT
+    value: -0.04
+    tolerance: 0.05
+    unit: s
+  criterion: Both models (M) with unfiltered HbT (MAIN.m, unfiltered), aggregated as in F.
+    Reproduced when both performances are within tolerance and each exceeds the Global, SSp and
+    Variant IRF performances by the two-sample KS test (S) at p < 0.01; the lags are reported.
+- id: fig2jk-shuffled-ne-reverts
+  statement: Circularly shifting NE (25, 50 and 75%) reverts the performance of both NE models to
+    that of the Ca2+-only IRF models (0.37 +- 0.03 each).
+  source: Results, Accounting for NE dramatically improves hemodynamic estimation, paragraph 5;
+    Figure 2j and 2k; Extended Data Fig. 5i to 5o
+  quote: As expected, NE shuffling reverted the model performance to that of the IRF models based on
+    Ca 2 + alone
+  statistics:
+  - about: model performance across models
+    test: two-sample, two-sided Kolmogorov-Smirnov test
+    p: 0.005
+    p_relation: "<"
+    n: 16 mice for Global, SSp and Variant; 8 mice for the NE models
+  expected:
+  - quantity: Linear regression performance, shuffled NE
+    value: 0.37
+    tolerance: 0.03
+  - quantity: Double IRF performance, shuffled NE
+    value: 0.37
+    tolerance: 0.03
+  - quantity: Linear regression tA, shuffled NE
+    value: 0.63
+    tolerance: 0.05
+    unit: s
+  - quantity: Linear regression tB, shuffled NE
+    value: 0.09
+    tolerance: 0.02
+    unit: s
+  depends_on:
+  - fig2de-lr-improves-accuracy
+  - fig2fi-double-irf-improves-accuracy
+  criterion: Both models (M) with global NE circularly shifted by round(T/4), 2 round(T/4) and 3
+    round(T/4) frames, performance maps averaged over the three shifts per run (Methods; MAIN.m
+    shuffled), aggregated as in F. Reproduced when both performances are within tolerance, each is
+    below its unshuffled model by the two-sample KS test (S) at p < 0.005, and each lies within the
+    range of the Global, SSp and Variant means widened by their SEMs (0.26 to 0.41); the lags are
+    reported.
+- id: ext6-blocker-irf
+  statement: After blocking alpha- and beta-adrenergic receptors (prazosin, propranolol,
+    atipamezole), the Variant IRF with respect to Ca2+ has no undershoot and slow kinetics, and its
+    performance in SSp-bfd rises from 0.30 +- 0.01 to 0.53 +- 0.04 (KS p = 0.033, 3 mice).
+  source: Results, Accounting for NE dramatically improves hemodynamic estimation, paragraph 5;
+    Extended Data Fig. 6g and 6i
+  quote: In the presence of blockers, the IRF estimated pixel-by-pixel with respect to Ca 2 + (the
+    Variant IRF model) had no undershoot, consistent with vasoconstrictive properties of NE, and
+    slow kinetics
+  statistics:
+  - about: Variant IRF performance in SSp-bfd, pre- against post-PPA
+    test: two-sample, two-sided Kolmogorov-Smirnov test
+    p: 3.3e-2
+    n: 3 mice
+  expected:
+  - quantity: Variant IRF performance in SSp-bfd, pre-PPA
+    value: 0.30
+    tolerance: 0.01
+  - quantity: Variant IRF performance in SSp-bfd, post-PPA
+    value: 0.53
+    tolerance: 0.04
+  criterion: Variant IRF model (M) per run for Thy1_301, 302 and 307, baseline sessions against
+    post-injection sessions 30 to 90 min after injection (Methods, Noradrenergic Receptor Blocker;
+    Supplementary Table 2, 5 and 18 sessions); performance averaged over the SSp-bfd mask of the
+    right hemisphere (plotFigE6.m), over runs, then mice. KS p as in S. The IRF is the mean of the
+    pixel-wise IRFs over SSp-tr and SSp-ll and over MOs, averaged over mice. "No undershoot" and
+    "slow kinetics" have no threshold in the paper; readings chosen here; no undershoot, (a) the
+    post-PPA mean IRF has no value below zero in 0 to 10 s, or (b) its minimum after the peak is
+    above -5% of the peak; slow kinetics, the post-PPA time to peak is later than the pre-PPA one.
+    Reproduced when both values are within tolerance, the KS p is below 0.05, and the IRF shape
+    holds under one reading for both regions; partially reproduced when the performance values hold
+    but the shape does not.
+- id: ext4-ne-negative-with-hbt-and-diameter
+  statement: NE correlates negatively with hemodynamic fluctuations in mesoscopic imaging and with
+    arteriolar diameter fluctuations in 2-photon imaging.
+  source: Results, Accounting for NE dramatically improves hemodynamic estimation, paragraph 3;
+    Extended Data Fig. 4c to 4e; Extended Data Fig. 2m
+  quote: the NE signal has a negative correlation with hemodynamic fluctuations as well as vessel
+    diameter fluctuations observed in 2-photon experiments
+  criterion: Mesoscopic part; lag cross-correlation between NE and low-passed HbT per pixel, averaged
+    over the brain mask without vessels (Methods, Lag Cross-Correlation; MAIN.m f_hemLag.m, lags up
+    to 10 s), over runs and the 8 NE mice. 2-photon part; for Thy1_215 (8 sessions), the
+    cross-correlation between FOV-averaged NE (arteriole ROI excluded) and arteriolar diameter
+    change (pixels above threshold in the Alexa 680 ROI, relative to the run mean) per arteriole
+    ROI, averaged by region (MOs, SSp, VISp; Methods, Two-photon imaging). The intensity threshold
+    is not given; the readings are Otsu's threshold and the mean intensity of the ROI (chosen
+    here). Reproduced when the extreme of each mean cross-correlation within plus or minus 10 s is
+    negative, mesoscopic and 2-photon; partially reproduced when only the mesoscopic part can be
+    tested or holds.
+- id: fig3def-fc-diverges-with-ne
+  statement: As NE rises, Ca2+ connectivity between MOs and SSp-ll increases (r with NE 0.43 +-
+    0.03) while HbT connectivity decreases on average (-0.13 +- 0.07), so the similarity of the Ca2+
+    and HbT connectivity matrices falls (-0.21 +- 0.06), consistently across 8 mice.
+  source: Results, Hemodynamic FC is a poor predictor of neuronal FC during arousal, paragraph 1;
+    Figure 3d to 3f
+  quote: This analysis revealed that FC Ca2+ consistently increased with an increase in NE, while FC
+    HbT was more variable but decreased on average ( Fig. 3d ). Thus, the correlation between FC
+    Ca2+ and FC HbT matrices decreased upon an increase in NE ( Fig. 3e ); this behavior was
+    consistent across subjects
+  expected:
+  - quantity: r between FC Ca2+ (MOs and SSp-ll) and global NE, mean across NE mice
+    value: 0.43
+    tolerance: 0.03
+  - quantity: r between FC HbT (MOs and SSp-ll) and global NE, mean across NE mice
+    value: -0.13
+    tolerance: 0.07
+  - quantity: r between r(FC Ca2+, FC HbT) and global NE, mean across NE mice
+    value: -0.21
+    tolerance: 0.06
+  - quantity: r between FC Ca2+ and NE, example mouse Thy1_288
+    value: 0.55
+    tolerance: 0.055
+  - quantity: r between FC HbT and NE, example mouse Thy1_288
+    value: -0.32
+    tolerance: 0.032
+  - quantity: r between r(FC Ca2+, FC HbT) and NE, example mouse Thy1_288
+    value: -0.43
+    tolerance: 0.043
+  criterion: As the Methods (FC Analysis) and MAIN.m do. Region time-courses from pixel-normalized
+    Ca2+ (unfiltered, vessels excluded) and low-passed HbT (P, H); FC in 30-s windows stepped by 6 s
+    (W); r(FC Ca2+, FC HbT) per window over the 66 region pairs above the diagonal; global NE per
+    window (W, Methods mean as main, the code's 6-s moving mean as variant); per run the Pearson r
+    of each series with NE, averaged over runs then over the 8 NE mice. The example mouse is
+    Thy1_288 (Supplementary Table 2; 10 runs in the legend, 9 sessions in the table). Reproduced
+    when the three cohort values are within tolerance under one NE reading; partially reproduced
+    when their signs match but not all values do. The example values are reported.
+- id: fig3g-ca-fc-increases-everywhere
+  statement: High NE is associated with an increase in Ca2+ connectivity across all region pairs.
+  source: Results, Hemodynamic FC is a poor predictor of neuronal FC during arousal, paragraph 2;
+    Figure 3g
+  quote: An increase in NE was associated with an increase in FC Ca2+ across all regions
+  statistics:
+  - about: FC Ca2+ per region pair, high against low NE
+    test: two-sided linear mixed-effects model
+    p: 0.05
+    p_relation: "<"
+    n: 123 sessions, 8 mice
+  criterion: FC matrices (12 regions) averaged over windows of low and of high NE (N) per run;
+    per region pair the linear mixed-effects model of S on the per-run matrices; matrices averaged
+    over runs then mice for the difference (Methods, FC Analysis; plotFig3.m). Reproduced when all
+    66 pairs have a positive high-minus-low difference; partially reproduced when at least 60 do.
+    The number of pairs significant at p < 0.05 is reported (the "+" marks of Fig. 3g are not in
+    the text).
+- id: fig3h-hbt-fc-region-specific
+  statement: High NE increases HbT connectivity between some regions (for example MOs and VISp) and
+    decreases it between others (for example MOs and SSp-ll).
+  source: Results, Hemodynamic FC is a poor predictor of neuronal FC during arousal, paragraph 2;
+    Figure 3h to 3j
+  quote: FC HbT , on the other hand, increased between some cortical regions (e.g., MOs and VISp)
+    but decreased between others (e.g., MOs and SSp-II
+  statistics:
+  - about: FC HbT per region pair, high against low NE
+    test: two-sided linear mixed-effects model
+    p: 0.05
+    p_relation: "<"
+    n: 123 sessions, 8 mice
+  depends_on:
+  - fig3g-ca-fc-increases-everywhere
+  criterion: As fig3g-ca-fc-increases-everywhere, for low-passed HbT. Reproduced when the
+    high-minus-low difference is positive for MOs and VISp and negative for MOs and SSp-ll and the
+    mixed-effects model gives p < 0.05 for both; partially reproduced when both signs hold but one
+    or both tests do not. The count of pairs with positive and with negative significant change is
+    reported.
+- id: ext7-8-low-frequency-drives-hbt-fc
+  statement: The region-specific effect of NE on HbT connectivity is driven by low-frequency HbT,
+    below 0.1 Hz and peaking around 0.02 Hz.
+  source: Results, Hemodynamic FC is a poor predictor of neuronal FC during arousal, paragraph 2;
+    Extended Data Figs. 7 and 8
+  quote: Spectral analysis revealed that the brain-region-specific effect of NE on FC HbT was driven
+    by low-frequency HbT (<0.1 Hz, peaking around 0.02 Hz
+  statistics:
+  - about: FC per region pair and band, high against low NE
+    test: two-sided linear mixed-effects model
+    p: 0.05
+    p_relation: "<"
+    n: 123 sessions, 8 mice
+  expected:
+  - quantity: frequency of the peak NE-related HbT spectral change
+    value: 0.02
+    tolerance: 0.002
+    unit: Hz
+  depends_on:
+  - fig3h-hbt-fc-region-specific
+  criterion: Band FC as in fig3g-ca-fc-increases-everywhere with HbT band-passed below 0.1 Hz and
+    0.1 to 0.5 Hz (Methods, FC Analysis; MAIN.m FC_fr). Band part; the MOs and SSp-ll decrease and
+    the MOs and VISp increase of HbT FC are present (sign, and p < 0.05) in the <0.1 Hz band, and
+    more pairs show a significant HbT FC decrease below 0.1 Hz than in 0.1 to 0.5 Hz. Peak part;
+    Morlet spectrogram of global HbT (FWHM 5 s, 300 log-spaced frequencies from 0.01 Hz to 5 Hz,
+    power times frequency; Methods, Spectral Analysis; MAIN.m). The peak can be read as (a) the
+    frequency of the largest absolute high-minus-low NE difference in the subject-averaged spectrum
+    (Extended Data Fig. 8d), or (b) the frequency of the largest change in the NE-event-triggered
+    spectrogram (Extended Data Fig. 8c; events from global NE low-passed below 0.02 Hz, slope
+    crossing 0.05%/s up and back, the midpoint as reference; 301 events in the paper). Reproduced
+    when the band part holds and the peak is within tolerance under one reading; partially
+    reproduced when the band part holds and the peak lies below 0.1 Hz. The event count is reported.
+- id: ext9-ne-regression-removes-divergence
+  statement: Regressing NE from HbT pixel by pixel with the Linear regression weights removes the
+    localized negative correlations between Ca2+ and HbT connectivity.
+  source: Results, Hemodynamic FC is a poor predictor of neuronal FC during arousal, paragraph 3;
+    Extended Data Fig. 9c
+  quote: Indeed, regression of NE from HbT, pixel-by-pixel using the weighting coefficients from the
+    Linear Regression model, removed localized negative correlations between the Ca 2 + and HbT
+    connectivity matrices
+  depends_on:
+  - fig2b-weights-dilation-constriction
+  - fig3def-fc-diverges-with-ne
+  criterion: Per region pair, the Pearson r over windows between FC Ca2+ and FC HbT time-courses
+    (Methods, FC Analysis, last paragraph), before and after subtracting B times global NE from the
+    normalized low-passed HbT (MAIN.m NE_reg; the code subtracts without the lag tB), averaged over
+    runs and the 8 NE mice. Reproduced when at least one pair has a negative mean r before
+    regression and none after; partially reproduced when the number of negative pairs falls but
+    some remain. The direct regression of global NE is shown as a variant.
+- id: discussion-ach-adds-nothing
+  statement: Because ACh is highly similar to Ca2+ below about 0.5 Hz, it adds no value to Ca2+ for
+    predicting HbT.
+  source: Discussion, paragraph 5
+  quote: In contrast to NE, mesoscale ACh signals had high similarity with mesoscale Ca 2 + signals
+    filtered below ~0.5 Hz, and therefore did not offer an additive value to that of Ca 2 + alone for
+    prediction of HbT
+  depends_on:
+  - ext2dh-ach-collinear-with-ca
+  criterion: The paper shows no model fitted with ACh; its support is the collinearity of
+    ext2dh-ach-collinear-with-ca, and this claim is judged on that claim's outcome. As a variant,
+    not counted, the Linear regression model (M) with global ACh in place of NE in the 8 ACh mice,
+    its performance compared with the Variant IRF model of the same mice.
