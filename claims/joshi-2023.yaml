@@ -189,6 +189,14 @@ claims:
     value: 0.008
     tolerance: 0.008
     unit: s
+  - quantity: plant to fingersplay offset IQR
+    value: 0.016
+    tolerance: 0.008
+    unit: s
+  - quantity: plant to touchdown offset IQR
+    value: 0.008
+    tolerance: 0.008
+    unit: s
   - quantity: annotated fingersplay plants
     value: 114
     tolerance: 11.4
@@ -199,7 +207,8 @@ claims:
     Zenodo deposit read by validate_plant_times.m. Offsets are plant time (opening comment, P) minus
     annotated time, median and IQR as in validate_plant_times.m. The tolerance on the offsets is one
     camera frame (8 ms at 125 frames/s), as the offsets are whole frames; 10% of one frame is below
-    the time resolution. Reproduced when both medians and both counts are within tolerance.
+    the time resolution. Reproduced when both medians, both IQRs and both counts are within
+    tolerance.
 - id: fig1c-stepping-8hz
   statement: On the centre arm each forelimb steps at a peak frequency of about 4 Hz, together
     giving a stepping frequency of about 8 Hz, matching the about 8 Hz theta rhythm.
@@ -222,7 +231,8 @@ claims:
     least 0.9 (Methods; code takes the maximum frequency among such peaks); the stepping
     frequency is the sum of the left and right forelimb peaks (code). Reproduced when the median
     over epochs of the single-forelimb peak and of the summed peak are within tolerance, and the
-    median theta peak of the same LFP spectra lies within 7 to 9 Hz.
+    median theta peak of the same LFP spectra lies within 7 to 9 Hz (the range the Discussion,
+    paragraph 2, gives for stepping and theta; the use of it here is chosen).
 - id: fig1d-peak-frequency-out-in
   statement: The peak stepping frequency on the centre arm does not differ between outbound and
     inbound trials (median 7.8 Hz in both; Kruskal-Wallis P = 0.11).
@@ -307,9 +317,12 @@ claims:
   criterion: A claim of absence. Per epoch and pass type the Pearson correlation of acceleration
     and theta frequency on the centre arm (T, R, F); a two-sided one-sample t-test of the epoch r
     against zero for each pass type. Reproduced when both give P >= 0.05; not reproduced when
-    either gives P < 0.05. The tolerance on the medians is 0.03 in place of 10%, because both values
-    are near zero and printed to one significant figure. The legend cites "Extended Data Fig. 1f"
-    for these coefficients; the panel meant is ED2f.
+    either gives P < 0.05. As a claim of absence it is judged under the Methods reading of F (F2,
+    with Fa); the other readings are shown. The tolerance on the medians is 0.03 in place of 10%,
+    because both values are near zero and printed to one significant figure. The legend cites
+    "Extended Data Fig. 1f" for these coefficients; the panel meant is ED2f. The Results sentence
+    citing ED2c says "running speed and acceleration"; the ED2c legend and panel concern theta
+    frequency and acceleration, which is followed here.
 - id: fig1e-steps-theta-outbound
   statement: On outbound runs along the centre arm, instantaneous forelimb stepping frequency is
     positively correlated with instantaneous theta frequency (t-test of epoch r against zero, P =
@@ -324,7 +337,7 @@ claims:
     outbound centre-arm bins (T, R, F). Reproduced when, under one reading of F, the epoch r have
     a positive mean and a two-sided one-sample t-test against zero gives P < 0.05, and in at least
     four of the five rats the per-rat test gives P < 0.05 after Benjamini-Hochberg adjustment (the
-    legend reports adjusted P below 0.002 for all five).
+    legend reports adjusted P below 0.002 for all five; four of five is chosen here).
 - id: ed2d-steps-theta-inbound-none
   statement: On inbound runs along the centre arm there is no consistent correlation between
     stepping frequency and theta frequency (P = 0.25).
@@ -336,8 +349,8 @@ claims:
     n: 61 epochs in 5 rats
   criterion: A claim of absence. As fig1e-steps-theta-outbound for the inbound bins; a two-sided
     one-sample t-test of the epoch r against zero. Reproduced when P >= 0.05; not reproduced when
-    P < 0.05. The mean r is reported either way. The reading of F is the one used for
-    fig1e-steps-theta-outbound; all readings are shown.
+    P < 0.05. The mean r is reported either way. As a claim of absence it is judged under the
+    Methods reading of F (F2, with Fa); all readings are shown.
 - id: fig1f-steps-theta-out-gt-in
   statement: Stepping-theta frequency correlations are larger on outbound than on inbound runs
     along the centre arm (average difference 0.14; Wilcoxon signed-rank P = 3.3 x 10^-8).
@@ -372,7 +385,8 @@ claims:
     Wilcoxon signed-rank test at P < 0.05 (the test of Figure 1f, chosen here as the paper reports
     none for this panel); partially reproduced when only the combined comparison holds.
 - id: discussion-steps-speed
-  statement: Stepping frequency, like theta frequency, increases with running speed.
+  statement: Stepping frequency, like theta frequency, increases roughly linearly with running
+    speed.
   source: Discussion, paragraph 2; Extended Data Figure 2e
   quote: "Furthermore, although theta and stepping frequencies both increase roughly linearly with speed"
   criterion: The paper shows density plots (ED2e) and reports no test. Per epoch the Pearson
@@ -380,7 +394,8 @@ claims:
     F; the code computes this as r4, on bins with speed inside its thresholds). Reproduced when,
     for outbound and for inbound, the epoch r have a positive mean with a two-sided one-sample
     t-test against zero at P < 0.05 (the test the paper applies to the other correlations of
-    ED2f).
+    ED2f). The Discussion cites Fig. 1e for this sentence, which plots stepping against theta
+    frequency; the stepping-speed density plots are ED2e, used here.
 - id: ed3-trotting
   statement: Left and right forelimb plants alternate, with a trough of the cross-correlogram at
     zero lag; the gait is trotting and both forelimbs rarely strike together.
@@ -392,7 +407,10 @@ claims:
     over runs. Reproduced when the pooled plant-time cross-correlogram has a local minimum within
     +-1 frame of zero lag, and in at least 90% of runs the stepping-cycle cross-correlation at zero
     lag is negative (the 90% is chosen here for "rarely if ever"); partially reproduced when the
-    first holds only.
+    first holds only. What ED3c plots is open, as the legend's "maxima (peaks) and minima (troughs)
+    values" of each run's cross-correlation may be the correlation values or their lags. The
+    zero-lag test above is a chosen proxy for both; the histograms of the peak and trough values
+    and of their lags are shown.
 - id: fig2b-plants-near-current-position
   statement: On outbound runs approaching the choice point, forelimb plants coincide with
     hippocampal representations close to the rat's actual position, and between plants the
@@ -449,7 +467,7 @@ claims:
     mean of the z-scored null, pooled and per rat with Benjamini-Hochberg adjustment. Reproduced
     when, under one reading of Z (Z1 or Z2), the pooled test gives P < 0.05 with scores above the
     null, the mean score is within tolerance, and at least three of the four rats give adjusted P
-    < 0.05; partially reproduced when the pooled test holds and the mean or the per-rat count does
+    < 0.05 (the legend reports all four; three of four is chosen here); partially reproduced when the pooled test holds and the mean or the per-rat count does
     not.
 - id: ed4c-mua-modulation-outbound
   statement: Hippocampal multiunit activity is modulated around forelimb plants on outbound runs
@@ -473,7 +491,8 @@ claims:
     Benjamini-Hochberg adjustment. Reproduced when, under one reading of Z, the pooled P < 0.05
     with scores above the null, the mean score is within tolerance, and at least three of five rats
     have adjusted P < 0.05 (the legend reports adjusted P of 0.005 or less in rats 1, 4 and 5, 0.09
-    in rat 2 and 0.5 in rat 3); partially reproduced when only the pooled test holds.
+    in rat 2 and 0.5 in rat 3; three of five is that count); partially reproduced when only the
+    pooled test holds.
 - id: step-parity-none
   statement: The arm represented after a left or right forelimb plant as the rat approaches the
     choice point shows no consistent organisation with the side of the plant (Kruskal-Wallis P =
@@ -658,14 +677,17 @@ claims:
     found; the Methods say sorted spikes were used only for Figure 1a, yet ED6 uses putative
     pyramidal cells. Open, with the readings the text allows. Cells, MountainSort clusters passing
     the Figure 1a quality metrics (SNR above 2, isolation above 0.90, noise overlap below 0.3), as
-    sorted units in the dataset if present; putative pyramidal by (a) mean rate below 5 Hz, or (b)
-    the dataset's own cell-type label if present; "active" as at least 10 spikes on the
+    sorted units in the dataset if present; putative pyramidal by (a) mean rate below 5 Hz (a
+    standard choice, not from the paper), or (b) the dataset's own cell-type label if present;
+    "active" as at least 10 spikes on the
     centre-arm passes of that type (chosen here). Measure, the correlation of linearised position
     against theta phase of each spike on the centre-arm passes, (a) circular-linear correlation,
     (b) Pearson r. Epochs, which three per rat is not stated; all included epochs of rats 1, 2
     and 3 are used, and every set of three is shown when feasible. Kruskal-Wallis test of
-    outbound against inbound r. Reproduced when p >= 0.05 under the readings used; not reproduced
-    when p < 0.05. Cell counts are reported against the expected values.
+    outbound against inbound r. As a claim of absence it is judged on one reading, the
+    circular-linear correlation, with the dataset's cell-type label when present and otherwise
+    reading (a); this rests on an assumption, and the other readings are shown. Reproduced when p
+    >= 0.05; not reproduced when p < 0.05. Cell counts are reported against the expected values.
 - id: ed7-centre-outbound-most-robust
   statement: Across track regions, decode-to-animal distance modulation by forelimb plants is most
     robust on outbound runs along the centre arm, with strong MUA modulation there as well.
@@ -691,14 +713,33 @@ claims:
   - about: decode-to-animal distance modulation, rats combined
     test: two-sided t-test
     p: 0.02
-    n: 24 epochs in 4 rats
+    n: 4 rats (rats 1, 2, 3 and 5; epoch count not stated)
   - about: MUA modulation, rats combined
     test: two-sided t-test
     p: 0.04
-    n: 61 epochs in 5 rats
+    n: 5 rats (epoch count not stated)
   depends_on:
   - ed7-centre-outbound-most-robust
   criterion: As ed7-centre-outbound-most-robust for inbound passes on the T-junction arm segments.
     Reproduced when, under one reading of Z, both pooled t-tests give P < 0.05 with scores above
     the null; partially reproduced when one does. Per-rat P (none below 0.05 in the paper) are
     shown.
+checks:
+- date: 2026-12-09
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - ed1-plant-validation. The statement gives the two IQRs (0.016 s and 0.008 s) but expected lacked them; added, with the same one-frame tolerance, and the criterion now requires them.
+  - fig1c-stepping-8hz. The 7 to 9 Hz window for the theta peak had no source; it is the range of the Discussion, paragraph 2, and its use as a test is now marked as chosen.
+  - ed2c-acceleration-theta-none. A claim of absence must be judged on one reading; it now names the Methods reading of F (F2, Fa). Also notes that the Results sentence says "running speed and acceleration" while the ED2c legend concerns theta frequency and acceleration.
+  - ed2d-steps-theta-inbound-none. The absence was judged under whatever reading made fig1e-steps-theta-outbound reproduce, which can leave several; it now names the Methods reading (F2, Fa), others shown.
+  - discussion-steps-speed. The paper says the frequencies increase "roughly linearly" with speed; added to the statement. The criterion notes that the Discussion cites Fig. 1e, while the stepping-speed plots are ED2e.
+  - ed3-trotting. What ED3c plots (peak and trough values or their lags) is not fixed by the legend; named as open, with the zero-lag test marked as a chosen proxy.
+  - fig1e-steps-theta-outbound, fig2d-decode-modulation-outbound. The per-rat counts (four of five, three of four) are not from the paper, which reports all rats significant; marked as chosen.
+  - ed4c-mua-modulation-outbound. Noted that three of five rats is the legend's own count of adjusted P below 0.05.
+  - ed6c-phase-precession-similar. A claim of absence was judged "under the readings used"; it now names one reading (circular-linear correlation, dataset cell-type label or else rate below 5 Hz) as an assumption, others shown. The 5 Hz rate cut is marked as a standard choice not from the paper.
+  - ed7-tjunction-inbound. The n of 24 and 61 epochs were not given for the T-junction tests in ED7; n now gives the rats listed in the legends and says the epoch count is not stated.
+  - Open. The tolerances of 10% on near-zero mean z-scores (0.27 and -0.13, so 0.027 and 0.013) follow the protocol default but may be below the run-to-run spread of the shuffle null; not changed.
+  - Open. The code repository was not re-read in this check; the code-derived parts of the opening comment (shuffle offset per epoch Z1, 125 ms bins F1, plant selection S, MUA epochs W) are taken as the writer reports them.
+  - Open. Phase precession (ED6b,c) and step parity have no method beyond the legend and Methods text and no code; their criteria rest on assumptions as stated.
