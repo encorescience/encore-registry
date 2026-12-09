@@ -630,6 +630,8 @@ claims:
   - quantity: optotagged Tac1 LHb neurons
     value: 25
     tolerance: 2.5
+  depends_on:
+  - ccf-region-link
   criterion: Units by Q, tagging by O, in the MHb-targeted sessions. "Hb neurons" can be read as
     (a) all units passing Q in the 18 sessions, whatever their region (the legend's panel shows
     units in MHb, LHb and "others"); (b) units passing Q in MHb and LHb only. Tagged counts are
@@ -650,6 +652,8 @@ claims:
   - quantity: sessions
     value: 10
     tolerance: 0
+  depends_on:
+  - ccf-region-link
   criterion: Units by Q in the septum-targeted sessions. "Septal neurons" can be read as (a) all
     units passing Q in those sessions; (b) units in MSC, TRS and LSX only. Reproduced when the mouse
     and session counts match (tolerance 0, as counts of the design) and the neuron count is within
@@ -694,6 +698,7 @@ claims:
   quote: All regions had mixtures of ramping-up and ramping-down neurons; however, in the Tac1 MHb
     population, the ramping-up population greatly outnumbered the ramping-down population
   depends_on:
+  - ccf-region-link
   - fig5jk-ephys-yield
   criterion: Single-unit ramping class by R for the populations of the code's ramping summary
     (MHb_analysis.m) tagged Tac1 MHb, all MHb, tagged Tac1 LHb, all LHb, PVT (from the MHb-targeted
@@ -745,6 +750,8 @@ claims:
   quote: Optotagged neurons were directly driven by the ChRmine stimulation and thus showed transient
     excitation. Other modulated units showed both excitation and inhibition, and a substation
     fraction had seconds-long return-to-baseline dynamics
+  depends_on:
+  - ccf-region-link
   criterion: Perturbation sessions; units by Q in CCF MH; tagging by O; recovery time by K on
     perturbation trials (10 ms bins, rates in spikes/s, as stim_tau_MHb.m). A unit is modulated when
     any window is significant after FDR (by analogy with the Methods' definition of task
@@ -834,6 +841,21 @@ claims:
   criterion: The paper reports no test. Per session %dF/F during reward (the 0 to 4 s window of
     Fig4_FPplots.m) against nth correct trial, linear slope per reward probability (1, 0.8, 0.5),
     averaged over mice. Reproduced when the slopes order 1 > 0.8 > 0.5.
+- id: ccf-region-link
+  kind: link
+  statement: The units' region ids in DANDI:000302 name Allen CCFv3 structures, so that units can be
+    grouped into the paper's regions with the structure tree the paper's code loads.
+  source: STAR Methods, Atlas registration; Key resources table (AllenCCF, github.com/cortex-lab/allenCCF)
+  quote: These coordinates determined the brain region label for each single unit based on the
+    annotations in the CCFv3
+  data: with_labels
+  criterion: Added by the author of attempt sylwestrak-2022-01. The units table's `region` is an
+    integer that the file describes as the "id" column of structure_tree_safe_2017.csv, which the
+    dandiset does not hold. The file is read from github.com/cortex-lab/allenCCF at commit
+    e5a57fe7e1c9fb333fec51c29a8471131c233a76. Ids are matched to the tree by value. Reproduced when
+    every unit's id is in the tree and, for every unit, the acronym the tree gives equals the
+    location the electrodes table stores for the unit's channel (`channel_index`); partially
+    reproduced when at least 95% of units satisfy both.
 checks:
 - date: 2026-12-09
   kind: agent
