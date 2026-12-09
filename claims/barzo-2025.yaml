@@ -1,0 +1,1595 @@
+# Claims for Barzo, Szocs, Tamas et al. (2025), eLife 13:RP100390, "Electrophysiology and
+# morphology of human cortical supragranular pyramidal cells in a wide age range", on dandiset
+# 001281.
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-09,
+# protocol pilot-20 as stated in docs/protocol.md. The writer did not look at the dandiset's data or
+# files; only its title and description on the archive were read (title as the paper's, 457 NWB
+# assets, human, electrophysiological approach).
+#
+# Text read: the version of record (open access), full text as served by Europe PMC (PMC11952751,
+# JATS), with the Results, figure and figure-supplement legends, Tables 1 to 4, the Materials and
+# methods, and both supplementary files (Supplementary file 1, patients' age, sex, brain region,
+# hemisphere and surgical procedure, 109 rows; Supplementary file 2, spine counts of the six
+# spine-analysed cells). No PDF was available, so no figure panel was seen; values are from the
+# text and tables. In Supplementary file 2 two cells are garbled by spreadsheet date parsing (SD of
+# branched spines in late adulthood, SD of stubby spines in infant) and are not used.
+#
+# Code read. The paper links no code. The Methods say features were measured with Fitmaster (HEKA)
+# and custom MATLAB scripts, morphology with NeuroExplorer and Origin 9, and statistics with
+# custom R scripts (R 4.1.2, mgcv 1.8.38); none of these scripts is published. Every method below is
+# therefore from the Methods, Table 4 (definitions of the features) and the legends.
+#
+# Data the paper used. Neurosurgically resected human neocortex (frontal, temporal, parietal,
+# occipital) from 109 patients aged 1 month to 85 years (64 female, 45 male; tumor removal,
+# ventriculoperitoneal shunt for hydrocephalus, other). 320 um acute slices; somatic whole-cell
+# current clamp of layer 2/3 pyramidal cells at about 36 C, biocytin filled. Stimulus, 800 ms
+# current steps from -100 pA in 20 pA increments. 498 cells in all (Figure 1B); 457 recordings from
+# 99 patients with series resistance up to 63.77 MOhm used for the subthreshold features (Table 1);
+# 331 cells with series resistance up to 30 MOhm used for the action potential and firing features
+# (Table 2) and the UMAP. Soma distance from the L1 border is known for 36% of cells. 63 cells were
+# reconstructed in 3D (Table 3); spines were labelled on 6 of them (3 infant cells of one 83-day-old
+# patient, 3 late adulthood cells of 3 patients). Age groups (Results, first paragraph) are by
+# patient age: infant <1 y, early childhood 1-6 y, late childhood 7-12 y, adolescence 13-19 y,
+# young adulthood 20-39 y, middle adulthood 40-59 y, late adulthood >=60 y. Whether the dandiset
+# holds the morphology, the spine labels, the series resistance and the soma depths is the author's
+# to find; the Data availability statement says the source data are in DANDI 001281.
+#
+# Methods fixed by the paper, used by the criteria below.
+# M1 Unit of analysis. Cells, pooled across patients (n=457 and n=331 cells in the tests).
+# M2 Group comparisons. Kruskal-Wallis across the seven age groups, post-hoc Dunn test (Statistics;
+#    Figure 2 to 5 legends). Significance at p<0.05 (Statistics).
+# M3 Pairwise comparisons. Two-sample t-test or Mann-Whitney test as the text or legend names it;
+#    where a legend allows both, the Statistics section chooses by the Lilliefors normality test.
+# M4 Cell sets. Subthreshold features on the 457 recordings (Methods, In vitro recordings; Table 1).
+#    Rheobase, AP half-width, up-stroke and amplitude only on cells with series resistance <=30
+#    MOhm, n=331 (same paragraph); Table 2 and Figure 3F use the same 331 cells for all features.
+# M5 Feature definitions, Table 4. Resting Vm, measured right after break-in at zero current,
+#    compensated for any holding current. Input resistance, from the mean of all hyperpolarizing
+#    steps. Tau, from the mean of all hyperpolarizing steps, measured between 0 and 63%. Sag ratio,
+#    maximal deflection against steady state on the -100 pA step. Rheobase, the smallest step that
+#    elicits a spike. AP half-width, width at half amplitude. AP up-stroke, mean over all APs of the
+#    maximal dV/dt between onset and peak. AP amplitude, mean over all APs, threshold to peak. F-I
+#    slope, slope of a line fitted to firing frequency against current. First AP latency, step onset
+#    to first AP on the rheobase step. Adaptation, average adaptation of the interspike interval
+#    between consecutive APs.
+# M6 Spines (Histology and reconstruction). Density in spines per um on each dendritic segment
+#    between two bifurcations; the percentage of a type is its share of all spines on that branch;
+#    only fully visible spines classified; Mann-Whitney test across segments of the two groups.
+#
+# Open details and the readings named for them. A criterion that cites one of these is judged
+# under every reading listed; the outcome rests on an assumption where the readings disagree.
+# O1 Resting Vm when the dandiset holds no break-in value. (a) a resting potential the dandiset
+#    stores per cell; (b) the pre-step baseline of the step sweeps, corrected for holding current by
+#    subtracting holding current times input resistance.
+# O2 Input resistance. (a) steady-state deflection over current for each hyperpolarizing step
+#    (-100 to -20 pA), averaged; (b) the slope of the voltage-current line over those steps. The
+#    steady-state window is not given; the last 100 ms of the step is used as a standard choice.
+# O3 Tau. (a) the time from step onset to 63% of the steady-state deflection, per step, averaged
+#    (the "0-63%" wording); (b) a single exponential fitted to the onset of each step, averaged.
+# O4 Sag ratio. Table 1 values (about 0.08 to 0.12) rule out peak over steady state taken
+#    literally. (a) (peak deflection - steady-state deflection) / peak deflection; (b) (peak -
+#    steady state) / steady-state deflection; (c) peak membrane potential / steady-state membrane
+#    potential - 1, in mV.
+# O5 AP detection and threshold. Not given. (a) onset where dV/dt first exceeds 20 mV/ms; (b) 10
+#    mV/ms. Spike counting by crossing of 0 mV is used as a standard choice.
+# O6 AP half-width set. (a) mean over all APs of the cell, as Table 4 states for up-stroke and
+#    amplitude; (b) the first AP of the rheobase step.
+# O7 F-I slope steps. (a) all steps from rheobase up; (b) all depolarizing steps, counting zero
+#    rates below rheobase. Frequency is APs per 800 ms step.
+# O8 Adaptation. (a) the mean over consecutive ISI pairs of (ISI(n+1) - ISI(n)) / (ISI(n+1) +
+#    ISI(n)), averaged over all sweeps with at least three APs (as Table 4 states for "ISI mean");
+#    (b) the same on the highest step only.
+# O9 Dunn p-values. Not said whether adjusted. (a) unadjusted; (b) Bonferroni over the 21 pairs.
+# O10 Series resistance. If the dandiset does not hold it, the 331-cell set cannot be formed; the
+#    author records this and reports the features on all cells with APs as a variant.
+#
+# Tolerances. Means in Tables 1 to 3 and counts take 10% of the reported value: the printed SDs are
+# the spread of cells, not an uncertainty of the means, and no SEM is given. Other tolerances carry
+# their reason in the claim. The Table 1 infant sag ratio is printed 0.079+-0.87; the SD is
+# probably a misprint and is not used.
+schema_version: 2
+paper: doi:10.7554/elife.100390
+claims:
+- id: fig1b-cohort
+  statement: Data were collected from 109 patients aged 1 month to 85 years and 498 layer 2/3
+    pyramidal cells, split into seven age groups with 6, 7, 7, 12, 22, 22 and 33 patients and 74,
+    33, 51, 63, 92, 66 and 120 cells from infant to late adulthood.
+  source: Results, Age-dependent differences in intrinsic subthreshold membrane properties,
+    paragraph 1; Figure 1B legend
+  quote: Data were collected from 109 patients aged 1 m to 85 y ( Figure 1B and C ) from 498 human
+    cortical layer 2/3 (L2/3) pyramidal cells ... Number of patients involved in age groups, (n=6,
+    7, 7, 12, 22, 22, 33 from infant to late adulthood, respectively). Dots show the number of
+    human layer 2/3 pyramidal cells in our dataset regarding the defined age groups (n=74, 33, 51,
+    63, 92, 66, 120 from infant to late adulthood, respectively)
+  expected:
+  - quantity: patients
+    value: 109
+    tolerance: 10.9
+  - quantity: cells
+    value: 498
+    tolerance: 49.8
+  - quantity: patients (Figure 1B), infant
+    value: 6
+    tolerance: 0.6
+  - quantity: patients (Figure 1B), early childhood
+    value: 7
+    tolerance: 0.7
+  - quantity: patients (Figure 1B), late childhood
+    value: 7
+    tolerance: 0.7
+  - quantity: patients (Figure 1B), adolescence
+    value: 12
+    tolerance: 1.2
+  - quantity: patients (Figure 1B), young adulthood
+    value: 22
+    tolerance: 2.2
+  - quantity: patients (Figure 1B), middle adulthood
+    value: 22
+    tolerance: 2.2
+  - quantity: patients (Figure 1B), late adulthood
+    value: 33
+    tolerance: 3.3
+  - quantity: cells (Figure 1B), infant
+    value: 74
+    tolerance: 7.4
+  - quantity: cells (Figure 1B), early childhood
+    value: 33
+    tolerance: 3.3
+  - quantity: cells (Figure 1B), late childhood
+    value: 51
+    tolerance: 5.1
+  - quantity: cells (Figure 1B), adolescence
+    value: 63
+    tolerance: 6.3
+  - quantity: cells (Figure 1B), young adulthood
+    value: 92
+    tolerance: 9.2
+  - quantity: cells (Figure 1B), middle adulthood
+    value: 66
+    tolerance: 6.6
+  - quantity: cells (Figure 1B), late adulthood
+    value: 120
+    tolerance: 12
+  criterion: Patients and cells are counted in the dandiset and assigned to the age groups of the
+    Results, paragraph 1, by patient age. The paper's 498 cells include cells not used in any
+    analysis (the 457 recordings of claim table1-sample-sizes are the largest analysed set), so
+    a dandiset holding only the analysed recordings may fall short of 498; the author reports
+    the counts and says which set the dandiset holds. Reproduced when all values are within
+    tolerance.
+- id: fig1s1-patient-metadata
+  statement: Of the 109 patients 64 were female and 45 male; tissue came from frontal (42),
+    temporal (35), parietal (22) and occipital (10) regions; children mostly had shunt surgery
+    for hydrocephalus and adults mostly tumor removal.
+  source: Materials and methods, Slice preparation; Figure 1-figure supplement 1; Supplementary
+    file 1
+  quote: (n=64 female n=45 male) ... tissue blocks were removed from parietal (n=22), temporal
+    (n=35), frontal (n=42), and occipital (n=10) regions
+  expected:
+  - quantity: female patients
+    value: 64
+    tolerance: 6.4
+  - quantity: male patients
+    value: 45
+    tolerance: 4.5
+  - quantity: frontal
+    value: 42
+    tolerance: 4.2
+  - quantity: temporal
+    value: 35
+    tolerance: 3.5
+  - quantity: parietal
+    value: 22
+    tolerance: 2.2
+  - quantity: occipital
+    value: 10
+    tolerance: 1
+  criterion: Counts per patient from the dandiset's subject metadata, compared with the Methods
+    and with Supplementary file 1. The paper is not consistent on regions, as Figure 1-figure
+    supplement 1D sums to 19 parietal and 13 occipital, and Supplementary file 1 has mixed
+    regions (temporo-occipital, parieto-occipital, fronto-temporal). Readings for the region
+    counts are (a) the Methods numbers above; (b) the Figure 1-figure supplement 1D numbers.
+    Reproduced when sex counts are within tolerance and the region counts match under one
+    reading.
+- id: fig1e-soma-depth
+  statement: For the 36% of cells whose soma was recovered, the soma lay 129.69 +- 130.77 um from
+    the L1 border.
+  source: Results, Age-dependent differences in intrinsic subthreshold membrane properties,
+    paragraph 1; Figure 1E
+  quote: 36% of the cells recovered their soma, with a distance of 129.69±130.77 μm from the L1
+    border
+  expected:
+  - quantity: fraction of cells with recovered soma
+    value: 36
+    tolerance: 3.6
+    unit: percent
+  - quantity: mean soma distance from the L1 border
+    value: 129.69
+    tolerance: 12.97
+    unit: um
+  criterion: The denominator of the 36% is not given. Readings are (a) the 498 cells of Figure 1B;
+    (b) the 457 analysed recordings. Reproduced when both values are within tolerance under one
+    reading.
+- id: table1-sample-sizes
+  statement: Subthreshold features were measured in 457 cells from 99 patients (Table 1 group
+    sizes 72, 28, 45, 54, 89, 56, 113), and the action potential and firing features in 331 cells
+    with series resistance up to 30 MOhm (Table 2 group sizes 51, 21, 25, 45, 63, 43, 83).
+  source: Results, Age-dependent differences in intrinsic subthreshold membrane properties,
+    paragraph 2; Materials and methods, In vitro electrophysiological recordings; Tables 1 and 2
+  quote: "sag ratio in 457 cortical pyramidal cells from 99 patients ... For the analysis of the
+    electrophysiological recordings n=457 recordings with a series resistance (Rs) of 24.93±11.18
+    MΩ (max: 63.77 MΩ) were used ... cells with Rs >30 MΩ were excluded. This reduced the data
+    set to n=331 cells with Rs 19.42±6.2 MΩ"
+  expected:
+  - quantity: cells with subthreshold features
+    value: 457
+    tolerance: 45.7
+  - quantity: patients with subthreshold features
+    value: 99
+    tolerance: 9.9
+  - quantity: cells with series resistance <=30 MOhm
+    value: 331
+    tolerance: 33.1
+  - quantity: mean series resistance, 457 cells
+    value: 24.93
+    tolerance: 2.49
+    unit: MOhm
+  - quantity: cells in Table 1, infant
+    value: 72
+    tolerance: 7.2
+  - quantity: cells in Table 1, early childhood
+    value: 28
+    tolerance: 2.8
+  - quantity: cells in Table 1, late childhood
+    value: 45
+    tolerance: 4.5
+  - quantity: cells in Table 1, adolescence
+    value: 54
+    tolerance: 5.4
+  - quantity: cells in Table 1, young adulthood
+    value: 89
+    tolerance: 8.9
+  - quantity: cells in Table 1, middle adulthood
+    value: 56
+    tolerance: 5.6
+  - quantity: cells in Table 1, late adulthood
+    value: 113
+    tolerance: 11.3
+  - quantity: cells in Table 2, infant
+    value: 51
+    tolerance: 5.1
+  - quantity: cells in Table 2, early childhood
+    value: 21
+    tolerance: 2.1
+  - quantity: cells in Table 2, late childhood
+    value: 25
+    tolerance: 2.5
+  - quantity: cells in Table 2, adolescence
+    value: 45
+    tolerance: 4.5
+  - quantity: cells in Table 2, young adulthood
+    value: 63
+    tolerance: 6.3
+  - quantity: cells in Table 2, middle adulthood
+    value: 43
+    tolerance: 4.3
+  - quantity: cells in Table 2, late adulthood
+    value: 83
+    tolerance: 8.3
+  criterion: Cells and patients counted in the dandiset, grouped by age as in the Results,
+    paragraph 1, and filtered by series resistance as in M4. Reproduced when all values are
+    within tolerance; if series resistance is not in the dandiset (O10), the Table 2 counts and
+    the 331 are recorded as untestable and the rest judged.
+- id: fig2-subthreshold-kruskal
+  statement: Resting membrane potential, input resistance, tau and sag ratio each differ across
+    the seven age groups, the infant group differing most from the others.
+  source: Results, Age-dependent differences in intrinsic subthreshold membrane properties,
+    paragraph 2; Figure 2A-D
+  quote: "We found that the subthreshold features from samples of infant significantly different
+    from those from other age groups ( Figure 2A, B, C and D ; resting membrane potential: p=3.53
+    × 10 –8 , input resistance: p=1.29 × 10 –16 , tau: p=1.31 × 10 –15 , sag ratio: p=5.2 × 10 –4
+    , Kruskal-Wallis test)"
+  statistics:
+  - about: resting membrane potential
+    test: Kruskal-Wallis
+    p: 3.53e-8
+    n: 457 cells in seven age groups
+  - about: input resistance
+    test: Kruskal-Wallis
+    p: 1.29e-16
+    n: 457 cells in seven age groups
+  - about: tau
+    test: Kruskal-Wallis
+    p: 1.31e-15
+    n: 457 cells in seven age groups
+  - about: sag ratio
+    test: Kruskal-Wallis
+    p: 5.2e-4
+    n: 457 cells in seven age groups
+  data: dataset
+  criterion: Features per M5 under readings O1 to O4, on the 457 recordings (M4), one value per
+    cell (M1); Kruskal-Wallis across the seven groups (M2). Reproduced when all four tests give
+    p<0.05; partially reproduced when two or three do. The p-values are reported against the
+    paper's.
+- id: fig2a-resting-vm-infant
+  statement: The resting membrane potential is more positive in the first year of life than in
+    the other age groups (Table 1 means from -60.64 mV in infants to -68.69 mV in young
+    adulthood).
+  source: Results, Age-dependent differences in intrinsic subthreshold membrane properties,
+    paragraph 2; Figure 2A; Table 1
+  quote: The resting membrane potential was significantly more positive in the first year of life
+    than in the other age groups.
+  expected:
+  - quantity: resting Vm, infant, mean (Table 1)
+    value: -60.64
+    tolerance: 6.064
+    unit: mV
+  - quantity: resting Vm, early childhood, mean (Table 1)
+    value: -65.44
+    tolerance: 6.544
+    unit: mV
+  - quantity: resting Vm, late childhood, mean (Table 1)
+    value: -65.17
+    tolerance: 6.517
+    unit: mV
+  - quantity: resting Vm, adolescence, mean (Table 1)
+    value: -67.86
+    tolerance: 6.786
+    unit: mV
+  - quantity: resting Vm, young adulthood, mean (Table 1)
+    value: -68.69
+    tolerance: 6.869
+    unit: mV
+  - quantity: resting Vm, middle adulthood, mean (Table 1)
+    value: -65.14
+    tolerance: 6.514
+    unit: mV
+  - quantity: resting Vm, late adulthood, mean (Table 1)
+    value: -67.05
+    tolerance: 6.705
+    unit: mV
+  depends_on:
+  - fig2-subthreshold-kruskal
+  criterion: Resting Vm per M5 and O1, 457 recordings. Post-hoc Dunn test (M2) of infant against
+    each other group, under O9 (a) and (b). Reproduced when the infant mean is the least negative
+    of the seven and infant differs from all six other groups at p<0.05 under one reading;
+    partially reproduced when the infant mean is the least negative and infant differs from
+    three to five groups. The Table 1 means are reported with their tolerances.
+- id: resting-vm-shift-before-40
+  statement: Before adulthood the resting membrane potential shifts negative across the groups,
+    from about -60 to -68 mV over the first part of life (under 40 years).
+  source: Results, Age-dependent differences in intrinsic subthreshold membrane properties,
+    paragraph 2; Discussion, Lifespan changes in electrophysiological properties, paragraph 1
+  quote: We found a progressive shift of the resting membrane potential from –60 to –68 mV in the
+    first part of the lifespan (<40 y)
+  expected:
+  - quantity: resting Vm, infant, mean (Table 1)
+    value: -60.64
+    tolerance: 6.06
+    unit: mV
+  - quantity: resting Vm, young adulthood, mean (Table 1)
+    value: -68.69
+    tolerance: 6.87
+    unit: mV
+  depends_on:
+  - fig2a-resting-vm-infant
+  criterion: Group means of resting Vm (M5, O1) for the five groups under 40 years. The paper
+    reports no trend test, and its own means are not strictly monotone (early childhood -65.44,
+    late childhood -65.17). Reproduced when the infant mean is the least negative and the young
+    adulthood mean the most negative of the five, with both values within tolerance.
+- id: fig2b-input-resistance
+  statement: Input resistance decreases with age, with the largest reduction after the first year
+    (Table 1 means 257.25 MOhm in infants against 64.79 to 90.14 MOhm in the other groups).
+  source: Results, Age-dependent differences in intrinsic subthreshold membrane properties,
+    paragraph 2; Figure 2B; Table 1
+  quote: A significant decrease in input resistance ( Table 1 ) was observed with the largest
+    reduction after the first year of age (p=1.88 × 10 –6 , Kruskal–Wallis test with post-hoc Dunn
+    test)
+  statistics:
+  - about: input resistance, infant against early childhood (the pair is not named; read from
+      "after the first year")
+    test: Kruskal-Wallis test with post-hoc Dunn test
+    p: 1.88e-6
+    n: 457 cells
+  expected:
+  - quantity: input resistance, infant, mean (Table 1)
+    value: 257.25
+    tolerance: 25.725
+    unit: MOhm
+  - quantity: input resistance, early childhood, mean (Table 1)
+    value: 75.27
+    tolerance: 7.527
+    unit: MOhm
+  - quantity: input resistance, late childhood, mean (Table 1)
+    value: 74.61
+    tolerance: 7.461
+    unit: MOhm
+  - quantity: input resistance, adolescence, mean (Table 1)
+    value: 64.79
+    tolerance: 6.479
+    unit: MOhm
+  - quantity: input resistance, young adulthood, mean (Table 1)
+    value: 70.45
+    tolerance: 7.045
+    unit: MOhm
+  - quantity: input resistance, middle adulthood, mean (Table 1)
+    value: 90.14
+    tolerance: 9.014
+    unit: MOhm
+  - quantity: input resistance, late adulthood, mean (Table 1)
+    value: 81.14
+    tolerance: 8.114
+    unit: MOhm
+  depends_on:
+  - fig2-subthreshold-kruskal
+  criterion: Input resistance per M5 and O2 on the 457 recordings. The pair behind p=1.88e-6 is not
+    named; readings are (a) infant against early childhood, the step "after the first year"; (b)
+    infant against all older cells pooled. Dunn p under O9 (a) and (b). Reproduced when the infant
+    mean is the highest, the drop from infant to early childhood is the largest between adjacent
+    groups' means, and the Dunn test of infant against early childhood gives p<0.05.
+- id: fig2c-tau
+  statement: The membrane time constant is lower in all older groups than in infants (23.88 ms),
+    and is conserved after infancy (8.49 to 10.39 ms).
+  source: Results, Age-dependent differences in intrinsic subthreshold membrane properties,
+    paragraph 2; Figure 2C; Table 1
+  quote: The membrane time constant also decreased significantly in the older groups compared to
+    the infant group, after infancy we found more conserved mean values of membrane time constant
+    into older age
+  expected:
+  - quantity: tau, infant, mean (Table 1)
+    value: 23.88
+    tolerance: 2.388
+    unit: ms
+  - quantity: tau, early childhood, mean (Table 1)
+    value: 8.49
+    tolerance: 0.849
+    unit: ms
+  - quantity: tau, late childhood, mean (Table 1)
+    value: 9.73
+    tolerance: 0.973
+    unit: ms
+  - quantity: tau, adolescence, mean (Table 1)
+    value: 8.99
+    tolerance: 0.899
+    unit: ms
+  - quantity: tau, young adulthood, mean (Table 1)
+    value: 8.76
+    tolerance: 0.876
+    unit: ms
+  - quantity: tau, middle adulthood, mean (Table 1)
+    value: 8.53
+    tolerance: 0.853
+    unit: ms
+  - quantity: tau, late adulthood, mean (Table 1)
+    value: 10.39
+    tolerance: 1.039
+    unit: ms
+  depends_on:
+  - fig2-subthreshold-kruskal
+  criterion: Tau per M5 and O3 on the 457 recordings. Dunn test (M2) of infant against each other
+    group under O9 (a) and (b). Reproduced when the infant mean is the highest and infant differs
+    from all six groups at p<0.05 under one reading; partially reproduced for three to five.
+    "Conserved" is judged on the means, which must be within tolerance of Table 1.
+- id: fig2d-sag-ratio
+  statement: The sag ratio is significantly higher in late adulthood (0.12) than in the early
+    stages of life.
+  source: Results, Age-dependent differences in intrinsic subthreshold membrane properties,
+    paragraph 2; Figure 2D; Table 1
+  quote: The ratio of the maximal deflection and the steady-state membrane potential during a
+    negative current step (sag ratio) is significantly higher in late adulthood than in the early
+    stages of life
+  expected:
+  - quantity: sag ratio, infant, mean (Table 1)
+    value: 0.079
+    tolerance: 0.0079
+  - quantity: sag ratio, early childhood, mean (Table 1)
+    value: 0.075
+    tolerance: 0.0075
+  - quantity: sag ratio, late childhood, mean (Table 1)
+    value: 0.082
+    tolerance: 0.0082
+  - quantity: sag ratio, adolescence, mean (Table 1)
+    value: 0.086
+    tolerance: 0.0086
+  - quantity: sag ratio, young adulthood, mean (Table 1)
+    value: 0.09
+    tolerance: 0.009
+  - quantity: sag ratio, middle adulthood, mean (Table 1)
+    value: 0.092
+    tolerance: 0.0092
+  - quantity: sag ratio, late adulthood, mean (Table 1)
+    value: 0.12
+    tolerance: 0.012
+  depends_on:
+  - fig2-subthreshold-kruskal
+  criterion: Sag ratio per M5 on the -100 pA step under each reading of O4. "Early stages of life"
+    is read as (a) infant; (b) infant and early childhood; (c) the three groups under 13 years.
+    Dunn test (M2) of late adulthood against each group of the reading, under O9 (a) and (b).
+    Reproduced when, under one combination of readings, late adulthood has the highest mean and
+    differs at p<0.05 from every group of the reading.
+- id: sag-increase-with-age
+  statement: The sag ratio increases consistently with age and peaks in late adulthood.
+  source: Discussion, Lifespan changes in electrophysiological properties, paragraph 3; Table 1
+  quote: When we assessed the voltage sag ratio with age we found a consistent increase that
+    peaked in late adulthood.
+  depends_on:
+  - fig2d-sag-ratio
+  criterion: Group means of sag ratio (O4 readings). The paper reports no trend test; in Table 1
+    the means rise in order from early childhood (0.075) to late adulthood (0.12), with infant
+    (0.079) above early childhood. Reproduced when late adulthood has the highest mean and the six
+    group means from early childhood to late adulthood rise in order, with at most one adjacent
+    inversion (a tolerance chosen here, since the paper states no measure of consistency).
+- id: aging-rin-tau-increase
+  statement: After 40 years the earlier trends reverse, input resistance and time constant
+    increasing in the older groups.
+  source: Discussion, Lifespan changes in electrophysiological properties, paragraph 1; Table 1
+  quote: However, in our human samples at later ages (>40 y) that we associate with the aging
+    brain, the previous trends of changes in intrinsic characteristics are reversed. Input
+    resistance and time constant increase
+  depends_on:
+  - fig2b-input-resistance
+  - fig2c-tau
+  criterion: Group means of input resistance (O2) and tau (O3). No test is reported. In Table 1
+    input resistance is higher in middle (90.14) and late adulthood (81.14) than in young
+    adulthood (70.45); tau is higher in late adulthood (10.39) than in young adulthood (8.76) but
+    not in middle adulthood (8.53). Reproduced when both older groups' input resistance means and
+    the late adulthood tau mean exceed the young adulthood means.
+- id: figs2-2-infant-first-year
+  statement: Within the infant group, resting potential, input resistance and tau change over the
+    first year, cells from the first and second half of the year differing; this is the source of
+    the high variance of the infant group.
+  source: Results, Age-dependent differences in intrinsic subthreshold membrane properties,
+    paragraph 2; Figure 2-figure supplement 2 legend
+  quote: Note that the high variance of the infant group data (e.g. resting membrane potential,
+    input resistance, tau) are due to the dynamic change over the 0–1 y period
+  depends_on:
+  - fig2-subthreshold-kruskal
+  criterion: Infant cells split at 0.5 years of patient age (the legend's first and second half of
+    the first year). Two-sample t-test for resting Vm, input resistance and tau, Mann-Whitney test
+    for sag ratio (legend, panels A-D); Mann-Whitney for rheobase, half-width, up-stroke and
+    amplitude (panels E-H); M3 for F-I slope, latency and adaptation (panels I-K, no test named).
+    Feature readings O1 to O8. The legend shows which panels are significant only as asterisks,
+    which were not seen, and no direction is stated. Reproduced when resting Vm, input resistance
+    and tau each differ at p<0.05; partially reproduced when one or two do. Directions and the
+    other eight features are reported. Supplementary file 1 puts four infant patients in the
+    first half and two in the second.
+- id: fig3-suprathreshold-kruskal
+  statement: Rheobase, AP half-width, AP up-stroke velocity and AP amplitude each differ across the
+    age groups, the infant group differing most.
+  source: Results, Suprathreshold properties across age-groups, paragraph 1; Figure 3A-D
+  quote: "We found that the infant group differs most from the other age groups in several of the
+    suprathreshold properties ( Figure 3 ), but other trends are also apparent (rheobase current:
+    p=8.71 × 10 –12 , AP half-width: p=9.57 × 10 –25 , AP up-stroke velocity: p=1.63 × 10 –12 ,
+    AP amplitude: p=2.24 × 10 –11 , Kruskal-Wallis test)"
+  statistics:
+  - about: rheobase
+    test: Kruskal-Wallis
+    p: 8.71e-12
+    n: 331 cells in seven age groups
+  - about: AP half-width
+    test: Kruskal-Wallis
+    p: 9.57e-25
+    n: 331 cells in seven age groups
+  - about: AP up-stroke velocity
+    test: Kruskal-Wallis
+    p: 1.63e-12
+    n: 331 cells in seven age groups
+  - about: AP amplitude
+    test: Kruskal-Wallis
+    p: 2.24e-11
+    n: 331 cells in seven age groups
+  criterion: Features per M5 under O5 and O6 on the 331 cells of M4 (O10 if series resistance is
+    missing). Kruskal-Wallis across the seven groups (M2). Reproduced when all four give p<0.05;
+    partially reproduced when two or three do.
+- id: fig3a-rheobase
+  statement: Rheobase is lowest in infants, rises to a maximum in adolescence (about three times
+    the infant value) and then declines to a significantly lower level in late adulthood (about
+    1.5 times lower).
+  source: Results, Suprathreshold properties across age-groups, paragraph 1; Figure 3A; Table 2;
+    Discussion, Lifespan changes in electrophysiological properties, paragraph 2
+  quote: the average rheobase current, the minimum current that can trigger an action potential,
+    is significantly lower in the early ages of life than in data collected from adolescence stage
+    ( Table 2 ) (infant vs. adolescence p=4.15 × 10 –13 , Kruskal–Wallis test with post-hoc Dunn
+    test). Further on the age scale, we found that rheobase current was increased with age
+    reaching a maximum value at the adolescent age and then declining to a significantly lower
+    level (adolescent vs. late adulthood, p=5.23 × 10 –4 , Kruskal–Wallis test with post-hoc Dunn
+    test, Figure 3A )
+  statistics:
+  - about: infant against adolescence
+    test: Kruskal-Wallis test with post-hoc Dunn test
+    p: 4.15e-13
+    n: 331 cells
+  - about: adolescence against late adulthood
+    test: Kruskal-Wallis test with post-hoc Dunn test
+    p: 5.23e-4
+    n: 331 cells
+  expected:
+  - quantity: rheobase, infant, mean (Table 2)
+    value: 104.51
+    tolerance: 10.451
+    unit: pA
+  - quantity: rheobase, early childhood, mean (Table 2)
+    value: 218.1
+    tolerance: 21.81
+    unit: pA
+  - quantity: rheobase, late childhood, mean (Table 2)
+    value: 252.8
+    tolerance: 25.28
+    unit: pA
+  - quantity: rheobase, adolescence, mean (Table 2)
+    value: 306.22
+    tolerance: 30.622
+    unit: pA
+  - quantity: rheobase, young adulthood, mean (Table 2)
+    value: 262.9
+    tolerance: 26.29
+    unit: pA
+  - quantity: rheobase, middle adulthood, mean (Table 2)
+    value: 219.07
+    tolerance: 21.907
+    unit: pA
+  - quantity: rheobase, late adulthood, mean (Table 2)
+    value: 207.71
+    tolerance: 20.771
+    unit: pA
+  - quantity: rheobase ratio, adolescence over infant (Discussion, "three times higher")
+    value: 3
+    tolerance: 0.3
+  - quantity: rheobase ratio, adolescence over late adulthood (Discussion, "1.5 times higher")
+    value: 1.5
+    tolerance: 0.15
+  depends_on:
+  - fig3-suprathreshold-kruskal
+  criterion: Rheobase per M5 (20 pA steps) on the 331 cells, spike detection per O5. Dunn tests
+    (M2) of infant against adolescence and adolescence against late adulthood, under O9 (a) and
+    (b). Reproduced when adolescence has the highest mean, infant the lowest, and both Dunn tests
+    give p<0.05 under one reading. The Table 2 means and the two ratios are reported against
+    their tolerances.
+- id: fig3b-ap-half-width
+  statement: AP half-width declines across the age groups (1.68 ms in infants to 0.62 to 0.88 ms
+    later), with significant differences between childhood and adulthood.
+  source: Results, Suprathreshold properties across age-groups, paragraph 1; Figure 3B; Table 2
+  quote: The AP half-width averages among a declining trend through the groups of age ( Table 2 )
+    varied considerably across age groups forming significant differences between childhood and
+    adulthood ages ( Figure 3B )
+  expected:
+  - quantity: AP half-width, infant, mean (Table 2)
+    value: 1.68
+    tolerance: 0.168
+    unit: ms
+  - quantity: AP half-width, early childhood, mean (Table 2)
+    value: 0.84
+    tolerance: 0.084
+    unit: ms
+  - quantity: AP half-width, late childhood, mean (Table 2)
+    value: 0.88
+    tolerance: 0.088
+    unit: ms
+  - quantity: AP half-width, adolescence, mean (Table 2)
+    value: 0.78
+    tolerance: 0.078
+    unit: ms
+  - quantity: AP half-width, young adulthood, mean (Table 2)
+    value: 0.76
+    tolerance: 0.076
+    unit: ms
+  - quantity: AP half-width, middle adulthood, mean (Table 2)
+    value: 0.62
+    tolerance: 0.062
+    unit: ms
+  - quantity: AP half-width, late adulthood, mean (Table 2)
+    value: 0.74
+    tolerance: 0.074
+    unit: ms
+  depends_on:
+  - fig3-suprathreshold-kruskal
+  criterion: Half-width per M5 under O5 and O6 on the 331 cells. Dunn tests (M2) under O9 (a) and
+    (b). "Childhood" is read as (a) early and late childhood; (b) those and infant. Reproduced
+    when the infant mean is the highest and at least one pair of a childhood group (reading) and
+    an adulthood group (young, middle or late) differs at p<0.05. Each pair is reported.
+- id: fig3c-ap-upstroke
+  statement: AP up-stroke velocity is significantly slower in infants (247.43 mV/ms) than in every
+    other age group.
+  source: Results, Suprathreshold properties across age-groups, paragraph 1; Figure 3C; Table 2
+  quote: Action potential up-stroke velocities were significantly slower in the infant APs than in
+    all the other ages ( Table 2 ; Figure 3C )
+  expected:
+  - quantity: AP up-stroke, infant, mean (Table 2)
+    value: 247.43
+    tolerance: 24.743
+    unit: mV/ms
+  - quantity: AP up-stroke, early childhood, mean (Table 2)
+    value: 413.68
+    tolerance: 41.368
+    unit: mV/ms
+  - quantity: AP up-stroke, late childhood, mean (Table 2)
+    value: 434.75
+    tolerance: 43.475
+    unit: mV/ms
+  - quantity: AP up-stroke, adolescence, mean (Table 2)
+    value: 424.69
+    tolerance: 42.469
+    unit: mV/ms
+  - quantity: AP up-stroke, young adulthood, mean (Table 2)
+    value: 418.49
+    tolerance: 41.849
+    unit: mV/ms
+  - quantity: AP up-stroke, middle adulthood, mean (Table 2)
+    value: 419.15
+    tolerance: 41.915
+    unit: mV/ms
+  - quantity: AP up-stroke, late adulthood, mean (Table 2)
+    value: 379.22
+    tolerance: 37.922
+    unit: mV/ms
+  depends_on:
+  - fig3-suprathreshold-kruskal
+  criterion: Up-stroke per M5 (mean over all APs) and O5 on the 331 cells. Dunn test of infant
+    against each other group under O9 (a) and (b). Reproduced when the infant mean is the lowest
+    and infant differs from all six groups at p<0.05 under one reading; partially reproduced for
+    three to five.
+- id: fig3d-ap-amplitude
+  statement: AP amplitude is significantly lower in infants than in the other age groups, and
+    decreases significantly with age within adulthood.
+  source: Results, Suprathreshold properties across age-groups, paragraph 1; Figure 3D; Table 2
+  quote: in the first year of life, the amplitude of APs were significantly lower than in other age
+    groups. In adulthood, a significant decrease with age was observed ( Figure 3D )
+  expected:
+  - quantity: AP amplitude, infant, mean (Table 2)
+    value: 74.62
+    tolerance: 7.462
+    unit: mV
+  - quantity: AP amplitude, early childhood, mean (Table 2)
+    value: 90
+    tolerance: 9
+    unit: mV
+  - quantity: AP amplitude, late childhood, mean (Table 2)
+    value: 88.82
+    tolerance: 8.882
+    unit: mV
+  - quantity: AP amplitude, adolescence, mean (Table 2)
+    value: 86.31
+    tolerance: 8.631
+    unit: mV
+  - quantity: AP amplitude, young adulthood, mean (Table 2)
+    value: 88.81
+    tolerance: 8.881
+    unit: mV
+  - quantity: AP amplitude, middle adulthood, mean (Table 2)
+    value: 87.28
+    tolerance: 8.728
+    unit: mV
+  - quantity: AP amplitude, late adulthood, mean (Table 2)
+    value: 82.02
+    tolerance: 8.202
+    unit: mV
+  depends_on:
+  - fig3-suprathreshold-kruskal
+  criterion: Amplitude per M5 (threshold to peak, mean over all APs) under O5 on the 331 cells.
+    Dunn tests (M2) under O9 (a) and (b). Part 1, infant has the lowest mean and differs from all
+    six groups at p<0.05. Part 2, the adulthood decrease, read as (a) young against late
+    adulthood; (b) middle against late adulthood; (c) young against middle adulthood, the older
+    group lower and p<0.05. Reproduced when part 1 holds and part 2 holds under one reading;
+    partially reproduced when one part holds.
+- id: fig3f-umap-infant-separate
+  statement: On a UMAP projection of eight electrophysiological features of 331 cells, the infant
+    cells are markedly separated from the older age groups.
+  source: Results, Suprathreshold properties across age-groups, paragraph 1; Figure 3F; Figure
+    3-figure supplement 2A
+  quote: Electrophysiological differences markedly separated the infant group from the older age
+    groups shown on UMAP projection ( Figure 3F , Figure 3-figure supplement 2 )
+  depends_on:
+  - fig2-subthreshold-kruskal
+  - fig3-suprathreshold-kruskal
+  criterion: UMAP of the eight features of the Figure 3F legend (resting Vm, input resistance, tau,
+    sag ratio, rheobase, AP half-width, up-stroke, amplitude) for the 331 cells. Open, the
+    feature scaling and the UMAP settings; readings are (a) z-scored features with the umap-learn
+    defaults (15 neighbours, min_dist 0.1); (b) the same on unscaled features; five seeds each.
+    The paper gives no measure of separation. Judged by eye from the plot, supported by the share
+    of each infant cell's 15 nearest neighbours in the embedding that are infant cells, against
+    the infant share of all cells (a description chosen here). Reproduced when infant cells
+    occupy a region where cells of other groups are rare, under one reading and most seeds. The
+    32-feature UMAP (Figure 3F top) is a variant.
+- id: fig4b-fi-slope-no-difference
+  statement: The slope of the firing frequency against current curve shows no significant
+    difference across the age groups.
+  source: Results, Suprathreshold properties across age-groups, paragraph 2; Figure 4B; Table 2
+  quote: The slope of the firing frequency versus the current curve (f-I slope) showed no
+    significant difference across the age groups (p=0.055, Kruskal-Wallis test)
+  statistics:
+  - test: Kruskal-Wallis
+    p: 0.055
+    n: 331 cells in seven age groups
+  expected:
+  - quantity: F-I slope, infant, mean (Table 2)
+    value: 0.142
+    tolerance: 0.0142
+    unit: Hz/pA
+  - quantity: F-I slope, early childhood, mean (Table 2)
+    value: 0.152
+    tolerance: 0.0152
+    unit: Hz/pA
+  - quantity: F-I slope, late childhood, mean (Table 2)
+    value: 0.144
+    tolerance: 0.0144
+    unit: Hz/pA
+  - quantity: F-I slope, adolescence, mean (Table 2)
+    value: 0.139
+    tolerance: 0.0139
+    unit: Hz/pA
+  - quantity: F-I slope, young adulthood, mean (Table 2)
+    value: 0.127
+    tolerance: 0.0127
+    unit: Hz/pA
+  - quantity: F-I slope, middle adulthood, mean (Table 2)
+    value: 0.176
+    tolerance: 0.0176
+    unit: Hz/pA
+  - quantity: F-I slope, late adulthood, mean (Table 2)
+    value: 0.165
+    tolerance: 0.0165
+    unit: Hz/pA
+  criterion: A claim of absence, judged on the paper's test. F-I slope per M5 under O7 on the 331
+    cells; Kruskal-Wallis across the seven groups. Reproduced when p>=0.05, not reproduced when
+    p<0.05; the p-value and the group means are reported either way. Readings O7 (a) and (b) are
+    both shown; the main result is O7 (a).
+- id: fig4c-first-ap-latency
+  statement: The latency of the first AP on the rheobase step is significantly longer in infants
+    than in the other groups, most of all against the oldest group.
+  source: Results, Suprathreshold properties across age-groups, paragraph 2; Figure 4C; Table 2
+  quote: in the first year of life the latency of the first spike is significantly higher than all
+    the other groups of age (p=7.67 × 10 –4 , Kruskal-Wallis test), which is the most prominent
+    with the oldest age group (p=8.41 × 10 –6 , Kruskal–Wallis test with post-hoc Dunn test)
+  statistics:
+  - about: across the seven groups
+    test: Kruskal-Wallis
+    p: 7.67e-4
+    n: 331 cells
+  - about: infant against late adulthood
+    test: Kruskal-Wallis test with post-hoc Dunn test
+    p: 8.41e-6
+    n: 331 cells
+  expected:
+  - quantity: first AP latency, infant, mean (Table 2)
+    value: 161.26
+    tolerance: 16.126
+    unit: ms
+  - quantity: first AP latency, early childhood, mean (Table 2)
+    value: 121.36
+    tolerance: 12.136
+    unit: ms
+  - quantity: first AP latency, late childhood, mean (Table 2)
+    value: 115.29
+    tolerance: 11.529
+    unit: ms
+  - quantity: first AP latency, adolescence, mean (Table 2)
+    value: 136.69
+    tolerance: 13.669
+    unit: ms
+  - quantity: first AP latency, young adulthood, mean (Table 2)
+    value: 132.42
+    tolerance: 13.242
+    unit: ms
+  - quantity: first AP latency, middle adulthood, mean (Table 2)
+    value: 140.61
+    tolerance: 14.061
+    unit: ms
+  - quantity: first AP latency, late adulthood, mean (Table 2)
+    value: 106.39
+    tolerance: 10.639
+    unit: ms
+  criterion: Latency per M5 (step onset to first AP on the rheobase step, O5) on the 331 cells.
+    Kruskal-Wallis across groups and Dunn tests (M2) under O9 (a) and (b). Reproduced when the
+    Kruskal-Wallis p<0.05, the infant mean is the highest, and infant against late adulthood
+    gives p<0.05 with the smallest p of the infant pairs. Infant against each other group is
+    reported; "significantly higher than all the other groups" holds in full when all six give
+    p<0.05.
+- id: fig4d-adaptation
+  statement: Spike frequency adaptation differs between the groups younger and older than 13
+    years, with the lowest adaptation in early childhood.
+  source: Results, Suprathreshold properties across age-groups, paragraph 2; Figure 4D; Table 2
+  quote: The adaptation of the AP frequency response to the same current injection stimulus also
+    showed differences (p=0.032, Kruskal-Wallis test) between the younger and the groups older
+    than 13 y patients, we found the lowest adaptation values in early childhood
+  statistics:
+  - test: Kruskal-Wallis
+    p: 0.032
+    n: 331 cells in seven age groups
+  expected:
+  - quantity: adaptation, infant, mean (Table 2)
+    value: 0.103
+    tolerance: 0.0103
+  - quantity: adaptation, early childhood, mean (Table 2)
+    value: 0.061
+    tolerance: 0.0061
+  - quantity: adaptation, late childhood, mean (Table 2)
+    value: 0.068
+    tolerance: 0.0068
+  - quantity: adaptation, adolescence, mean (Table 2)
+    value: 0.105
+    tolerance: 0.0105
+  - quantity: adaptation, young adulthood, mean (Table 2)
+    value: 0.119
+    tolerance: 0.0119
+  - quantity: adaptation, middle adulthood, mean (Table 2)
+    value: 0.114
+    tolerance: 0.0114
+  - quantity: adaptation, late adulthood, mean (Table 2)
+    value: 0.124
+    tolerance: 0.0124
+  criterion: Adaptation per M5 under O8 on the 331 cells; Kruskal-Wallis across the seven groups
+    (M2). Reproduced when p<0.05 and early childhood has the lowest mean. The younger against
+    older difference is read as (a) at least one Dunn pair (O9) between a group under 13 years and
+    a group of 13 years or more at p<0.05, the older group higher; (b) the three younger groups'
+    means all below the four older groups' means, as in Table 2. Reported under both.
+- id: depth-control
+  statement: Electrophysiological features do not differ overall between cells whose soma lies
+    more or less than 200 um from the L1 border, with a few exceptions within age groups (input
+    resistance and up-stroke in middle adulthood, AP amplitude and adaptation in adolescence).
+  source: Results, Suprathreshold properties across age-groups, paragraph 3; Figure 4-figure
+    supplements 2 to 4
+  quote: We did not find any overall differences related to distance of the soma from the L1
+    border within the age groups with a few exceptions. For example, the values of input
+    resistance (p=0.02, Mann-Whitney test) and AP up-stroke velocity (p=0.04, Mann-Whitney test)
+    differ significantly in the middle adulthood group. We found a significant difference in AP
+    amplitude (p=0.02, Mann-Whitney test) and adaptation (p=0.009, Mann-Whitney test) in the
+    adolescence age group
+  statistics:
+  - about: input resistance, middle adulthood
+    test: Mann-Whitney
+    p: 0.02
+  - about: AP up-stroke, middle adulthood
+    test: Mann-Whitney
+    p: 0.04
+  - about: AP amplitude, adolescence
+    test: Mann-Whitney
+    p: 0.02
+  - about: adaptation, adolescence
+    test: Mann-Whitney
+    p: 0.009
+  depends_on:
+  - fig1e-soma-depth
+  criterion: Cells with a recovered soma split at 200 um from the L1 border (legends); Mann-Whitney
+    test (legends) for the eleven features of Figure 4-figure supplements 2 to 4, for all ages
+    pooled and within each group. Part 1, absence judged on the paper's test, no pooled
+    comparison at p<0.05. Part 2, the four named exceptions each at p<0.05. Reproduced when both
+    hold; partially reproduced when one does. The count of other significant group-by-feature
+    tests is reported; "a few exceptions" holds when it is small against the 77 within-group
+    tests (no more than 4 beyond the four named, about the 5% expected by chance, a threshold
+    chosen here).
+- id: pathology-control-passive
+  statement: Passive properties do not differ between tumor and hydrocephalus (shunt) patients
+    from infancy to middle adulthood, except a lower time constant in hydrocephalus patients in
+    young and late adulthood.
+  source: Results, Morphological features of layer 2/3 pyramidal cells in different stages of
+    life, paragraph 3; Figure 6-figure supplement 2
+  quote: When comparing passive electrophysiological properties, we found no significant
+    differences between the different medical conditions in the age groups from infancy to middle
+    adulthood, only time constants were found to be significantly lower in the hydrocephalus
+    patients than in the tumor patients in the young adulthood (p=0.048, Mann-Whitney test) and
+    late adulthood groups (p=0.01, Mann-Whitney test)
+  statistics:
+  - about: tau, young adulthood, shunt against tumor
+    test: Mann-Whitney
+    p: 0.048
+  - about: tau, late adulthood, shunt against tumor
+    test: Mann-Whitney
+    p: 0.01
+  criterion: Cells of patients with tumor removal against shunt (Supplementary file 1; "other"
+    left out), Mann-Whitney test (legend) for resting Vm, input resistance, tau and sag ratio
+    within each group. Part 1, absence on the paper's test, no comparison at p<0.05 from infancy
+    to middle adulthood except the tau of young adulthood. Part 2, tau lower in shunt patients at
+    p<0.05 in young and late adulthood. Reproduced when both hold; partially reproduced when one
+    does. Every p-value is reported.
+- id: pathology-control-active
+  statement: Action potential and firing features show no overall differences between tumor and
+    hydrocephalus patients, with sporadic exceptions (half-width in young adulthood, rheobase in
+    early childhood, F-I slope, latency and adaptation in infancy and in late adulthood).
+  source: Results, Morphological features of layer 2/3 pyramidal cells in different stages of
+    life, paragraph 3; Figure 6-figure supplements 3 and 4
+  quote: Comparing the action potential kinetics and firing pattern-related parameters between the
+    different pathology groups we found no overall differences with some sporadic exceptions
+  statistics:
+  - about: AP half-width, young adulthood
+    test: Mann-Whitney
+    p: 0.01
+  - about: rheobase, early childhood
+    test: Mann-Whitney
+    p: 0.04
+  - about: F-I slope, infant
+    test: Mann-Whitney
+    p: 0.02
+  - about: first AP latency, infant
+    test: two-sample t-test
+    p: 0.006
+  - about: adaptation, infant
+    test: Mann-Whitney
+    p: 0.002
+  - about: F-I slope, late adulthood
+    test: Mann-Whitney
+    p: 0.04
+  - about: first AP latency, late adulthood
+    test: Mann-Whitney
+    p: 0.02
+  - about: adaptation, late adulthood
+    test: Mann-Whitney
+    p: 0.047
+  criterion: As in pathology-control-passive, for rheobase, half-width, up-stroke, amplitude, F-I
+    slope, latency and adaptation (tests as named in the text; M3 elsewhere). The text cites
+    Figure 6-figure supplement 2 for the action potential exceptions; supplement 3 is read as
+    meant. Part 1, absence on the paper's test, the pooled all-ages comparison not significant for
+    any of the seven features. Part 2, each of the eight named exceptions at p<0.05. Reproduced
+    when part 1 holds and at least six of the eight exceptions hold; partially reproduced when
+    one part holds. Every p-value is reported.
+- id: pathology-control-morphology
+  statement: Morphological features do not differ between tumor and hydrocephalus patients.
+  source: Results, Morphological features of layer 2/3 pyramidal cells in different stages of
+    life, paragraph 3; Figure 6-figure supplement 5
+  quote: Further comparison of morphological features revealed no statistical difference between
+    tumor and hydrocephalus groups ( Figure 6-figure supplement 5 )
+  criterion: A claim of absence, judged on the paper's test. The eight Table 3 features of the 63
+    reconstructed cells, tumor against shunt, Mann-Whitney test (legend), pooled and within each
+    group the legend lists. Reproduced when no comparison gives p<0.05.
+- id: sex-control-passive
+  statement: Among passive properties, resting potential differs by sex in adolescence (higher in
+    females) and input resistance in late childhood (lower in females).
+  source: Results, Morphological features of layer 2/3 pyramidal cells in different stages of
+    life, paragraph 4; Figure 6-figure supplement 6
+  quote: we found higher resting membrane potential values in adolescent females than in males
+    (p=0.04, Two-sample t-test) and input resistance was lower in female patients in the late
+    childhood group (p=0.03, Mann-Whitney test)
+  statistics:
+  - about: resting Vm, adolescence, female against male
+    test: two-sample t-test
+    p: 0.04
+  - about: input resistance, late childhood, female against male
+    test: Mann-Whitney
+    p: 0.03
+  criterion: Cells by patient sex (Supplementary file 1), tests as named. "Higher" resting
+    potential is read as (a) less negative; (b) larger in magnitude. Reproduced when both
+    comparisons give p<0.05 in the stated direction under one reading; partially when one does.
+    Other group-by-feature comparisons (M3) are reported.
+- id: sex-control-active
+  statement: Some action potential and firing features differ by sex within single age groups
+    (half-width higher in males in early childhood and adolescence, amplitude higher in males in
+    early childhood and late adulthood, first AP latency higher in males in young and middle
+    adulthood, adaptation higher in males in adolescence and lower in middle adulthood, latency
+    and adaptation in infancy).
+  source: Results, Morphological features of layer 2/3 pyramidal cells in different stages of
+    life, paragraph 4; Figure 6-figure supplements 7 and 8
+  quote: AP half-with cells from male patient showed higher values in early childhood (p=0.036)
+    and adolescence (p=0.02) ... AP amplitude was significantly higher in male patients in early
+    childhood (p=0.003) and late adulthood (p=0.035) age groups
+  statistics:
+  - about: AP half-width, early childhood, male higher
+    p: 0.036
+  - about: AP half-width, adolescence, male higher
+    p: 0.02
+  - about: AP up-stroke, young adulthood, female higher (printed p=0.34, above the paper's 0.05
+      threshold though reported as a difference)
+    p: 0.34
+  - about: AP amplitude, early childhood, male higher
+    p: 0.003
+  - about: AP amplitude, late adulthood, male higher
+    p: 0.035
+  - about: F-I slope, infant (printed p=0.2, reported as a significant difference)
+    test: Mann-Whitney
+    p: 0.2
+  - about: first AP latency, infant
+    test: two-sample t-test
+    p: 0.0096
+  - about: adaptation, infant
+    test: Mann-Whitney
+    p: 0.002
+  - about: first AP latency, young adulthood, male higher
+    test: Mann-Whitney
+    p: 0.03
+  - about: first AP latency, middle adulthood, male higher
+    test: Mann-Whitney
+    p: 0.018
+  - about: adaptation, adolescence, male higher
+    test: Mann-Whitney
+    p: 0.027
+  - about: adaptation, middle adulthood, male lower
+    test: Mann-Whitney
+    p: 0.034
+  criterion: Cells by patient sex; tests as named, M3 where none is named (the legends allow
+    Mann-Whitney or two-sample t-test). The printed p=0.34 (up-stroke) and p=0.2 (infant F-I
+    slope) are not significant as printed and are reported but not judged. Reproduced when at
+    least 8 of the other 10 comparisons give p<0.05 in the stated direction (direction not stated
+    for the infant comparisons); partially reproduced for 4 to 7.
+- id: sex-control-morphology
+  statement: Total and apical dendritic length and the number of bifurcations differ by sex in
+    young adulthood, and the apical terminal segment length in middle adulthood.
+  source: Results, Morphological features of layer 2/3 pyramidal cells in different stages of
+    life, paragraph 4; Figure 6-figure supplement 9
+  quote: we found differences in the young adulthood age group between cells from male and female
+    patients in total (p=0.03, Mann-Whitney test) and apical (p=0.03, Mann-Whitney test) dendritic
+    length and the total number of bifurcations (p=0.03, Mann-Whitney test), in the middle
+    adulthood group we found significant difference in the average apical terminal length across
+    males females(p=0.03, Mann-Whitney test)
+  statistics:
+  - about: total dendritic length, young adulthood
+    test: Mann-Whitney
+    p: 0.03
+  - about: apical dendritic length, young adulthood
+    test: Mann-Whitney
+    p: 0.03
+  - about: number of bifurcations, young adulthood
+    test: Mann-Whitney
+    p: 0.03
+  - about: apical terminal length, middle adulthood
+    test: Mann-Whitney
+    p: 0.03
+  criterion: Reconstructed cells by patient sex, Mann-Whitney test. No direction is stated. The
+    legend of Figure 6-figure supplement 9 lists infant, early and late childhood, adolescence
+    and late adulthood, not the groups the text names; the text is followed. Reproduced when all
+    four give p<0.05; partially reproduced for two or three.
+- id: fig5-morphology-no-change
+  statement: Total, apical and basal dendritic length, the number of dendritic nodes and the
+    maximal horizontal and vertical extent of 63 reconstructed cells do not change across the age
+    groups.
+  source: Results, Morphological features of layer 2/3 pyramidal cells in different stages of
+    life, paragraph 1; Figure 5B-G; Table 3
+  quote: We did not detect significant change in total dendritic length (p=0.37, Kruskal-Wallis
+    test) ( Table 3 ; Figure 5B ), apical dendritic length (p=0.6, Kruskal-Wallis test) ( Table 3
+    ; Figure 5C ), or basal dendritic length (p=0.28, Kruskal-Wallis test) ( Table 3 ; Figure 5D )
+    at different ages ... found no significant developmental changes (p=0.18, Kruskal-Wallis
+    test) ( Table 3 ; Figure 5E ). We also did not observe significant differences in the size of
+    dendritic branching when we measured the maximum horizontal (p=0.64, Kruskal-Wallis test) (
+    Table 3 ; Figure 5F ) and vertical (p=0.51, Kruskal-Wallis test)
+  statistics:
+  - about: total dendritic length
+    test: Kruskal-Wallis
+    p: 0.37
+    n: 63 cells
+  - about: apical dendritic length
+    test: Kruskal-Wallis
+    p: 0.6
+    n: 63 cells
+  - about: basal dendritic length
+    test: Kruskal-Wallis
+    p: 0.28
+    n: 63 cells
+  - about: total number of dendritic nodes
+    test: Kruskal-Wallis
+    p: 0.18
+    n: 63 cells
+  - about: maximal horizontal extension
+    test: Kruskal-Wallis
+    p: 0.64
+    n: 63 cells
+  - about: maximal vertical extension
+    test: Kruskal-Wallis
+    p: 0.51
+    n: 63 cells
+  expected:
+  - quantity: reconstructed cells
+    value: 63
+    tolerance: 6.3
+  - quantity: total dendritic length, infant, mean (Table 3)
+    value: 6.74
+    tolerance: 0.674
+    unit: mm
+  - quantity: total dendritic length, early childhood, mean (Table 3)
+    value: 8.5
+    tolerance: 0.85
+    unit: mm
+  - quantity: total dendritic length, late childhood, mean (Table 3)
+    value: 6.62
+    tolerance: 0.662
+    unit: mm
+  - quantity: total dendritic length, adolescence, mean (Table 3)
+    value: 9.27
+    tolerance: 0.927
+    unit: mm
+  - quantity: total dendritic length, young adulthood, mean (Table 3)
+    value: 6.76
+    tolerance: 0.676
+    unit: mm
+  - quantity: total dendritic length, middle adulthood, mean (Table 3)
+    value: 8.7
+    tolerance: 0.87
+    unit: mm
+  - quantity: total dendritic length, late adulthood, mean (Table 3)
+    value: 8.96
+    tolerance: 0.896
+    unit: mm
+  - quantity: apical dendritic length, infant, mean (Table 3)
+    value: 3.77
+    tolerance: 0.377
+    unit: mm
+  - quantity: apical dendritic length, early childhood, mean (Table 3)
+    value: 4.57
+    tolerance: 0.457
+    unit: mm
+  - quantity: apical dendritic length, late childhood, mean (Table 3)
+    value: 3.78
+    tolerance: 0.378
+    unit: mm
+  - quantity: apical dendritic length, adolescence, mean (Table 3)
+    value: 5.24
+    tolerance: 0.524
+    unit: mm
+  - quantity: apical dendritic length, young adulthood, mean (Table 3)
+    value: 3.88
+    tolerance: 0.388
+    unit: mm
+  - quantity: apical dendritic length, middle adulthood, mean (Table 3)
+    value: 4.52
+    tolerance: 0.452
+    unit: mm
+  - quantity: apical dendritic length, late adulthood, mean (Table 3)
+    value: 4.64
+    tolerance: 0.464
+    unit: mm
+  - quantity: basal dendritic length, infant, mean (Table 3)
+    value: 2.97
+    tolerance: 0.297
+    unit: mm
+  - quantity: basal dendritic length, early childhood, mean (Table 3)
+    value: 3.93
+    tolerance: 0.393
+    unit: mm
+  - quantity: basal dendritic length, late childhood, mean (Table 3)
+    value: 2.84
+    tolerance: 0.284
+    unit: mm
+  - quantity: basal dendritic length, adolescence, mean (Table 3)
+    value: 4.04
+    tolerance: 0.404
+    unit: mm
+  - quantity: basal dendritic length, young adulthood, mean (Table 3)
+    value: 2.88
+    tolerance: 0.288
+    unit: mm
+  - quantity: basal dendritic length, middle adulthood, mean (Table 3)
+    value: 4.18
+    tolerance: 0.418
+    unit: mm
+  - quantity: basal dendritic length, late adulthood, mean (Table 3)
+    value: 4.31
+    tolerance: 0.431
+    unit: mm
+  - quantity: total number of nodes, infant, mean (Table 3)
+    value: 37.42
+    tolerance: 3.742
+  - quantity: total number of nodes, early childhood, mean (Table 3)
+    value: 40.88
+    tolerance: 4.088
+  - quantity: total number of nodes, late childhood, mean (Table 3)
+    value: 35.36
+    tolerance: 3.536
+  - quantity: total number of nodes, adolescence, mean (Table 3)
+    value: 48.36
+    tolerance: 4.836
+  - quantity: total number of nodes, young adulthood, mean (Table 3)
+    value: 32.11
+    tolerance: 3.211
+  - quantity: total number of nodes, middle adulthood, mean (Table 3)
+    value: 47.33
+    tolerance: 4.733
+  - quantity: total number of nodes, late adulthood, mean (Table 3)
+    value: 48.38
+    tolerance: 4.838
+  - quantity: maximal horizontal extension, infant, mean (Table 3)
+    value: 403.33
+    tolerance: 40.333
+    unit: um
+  - quantity: maximal horizontal extension, early childhood, mean (Table 3)
+    value: 455.24
+    tolerance: 45.524
+    unit: um
+  - quantity: maximal horizontal extension, late childhood, mean (Table 3)
+    value: 417.2
+    tolerance: 41.72
+    unit: um
+  - quantity: maximal horizontal extension, adolescence, mean (Table 3)
+    value: 472.2
+    tolerance: 47.22
+    unit: um
+  - quantity: maximal horizontal extension, young adulthood, mean (Table 3)
+    value: 448.3
+    tolerance: 44.83
+    unit: um
+  - quantity: maximal horizontal extension, middle adulthood, mean (Table 3)
+    value: 393.7
+    tolerance: 39.37
+    unit: um
+  - quantity: maximal horizontal extension, late adulthood, mean (Table 3)
+    value: 420.93
+    tolerance: 42.093
+    unit: um
+  - quantity: maximal vertical extension, infant, mean (Table 3)
+    value: 498.12
+    tolerance: 49.812
+    unit: um
+  - quantity: maximal vertical extension, early childhood, mean (Table 3)
+    value: 521.21
+    tolerance: 52.121
+    unit: um
+  - quantity: maximal vertical extension, late childhood, mean (Table 3)
+    value: 463.83
+    tolerance: 46.383
+    unit: um
+  - quantity: maximal vertical extension, adolescence, mean (Table 3)
+    value: 529.58
+    tolerance: 52.958
+    unit: um
+  - quantity: maximal vertical extension, young adulthood, mean (Table 3)
+    value: 447.41
+    tolerance: 44.741
+    unit: um
+  - quantity: maximal vertical extension, middle adulthood, mean (Table 3)
+    value: 488.02
+    tolerance: 48.802
+    unit: um
+  - quantity: maximal vertical extension, late adulthood, mean (Table 3)
+    value: 490.45
+    tolerance: 49.045
+    unit: um
+  criterion: A claim of absence, judged on the paper's test. The 63 reconstructions (group sizes 7,
+    8, 11, 11, 9, 9, 8), features as named in Table 3 (computed in NeuroExplorer in the paper; the
+    exact definitions of nodes and extents are those of that software). Kruskal-Wallis across the
+    seven groups for each of the six features. Reproduced when none gives p<0.05, not reproduced
+    when any does; the p-values and the Table 3 means are reported.
+- id: fig5h-apical-terminal-length
+  statement: The average length of apical terminal dendritic segments differs across age groups,
+    while that of basal terminal segments does not.
+  source: Results, Morphological features of layer 2/3 pyramidal cells in different stages of
+    life, paragraph 1; Figure 5H-I; Table 3
+  quote: We found significant differences in the average length of the cut terminal segments of
+    apical (p=0.033, Kruskal-Wallis test) ( Table 3 ; Figure 5H ) but not of the basal dendrites
+    (p=0.85, Kruskal-Wallis test)
+  statistics:
+  - about: apical terminal segment length
+    test: Kruskal-Wallis
+    p: 0.033
+    n: 63 cells
+  - about: basal terminal segment length
+    test: Kruskal-Wallis
+    p: 0.85
+    n: 63 cells
+  expected:
+  - quantity: apical terminal segment length, infant, mean (Table 3)
+    value: 182.42
+    tolerance: 18.242
+    unit: um
+  - quantity: apical terminal segment length, early childhood, mean (Table 3)
+    value: 204.83
+    tolerance: 20.483
+    unit: um
+  - quantity: apical terminal segment length, late childhood, mean (Table 3)
+    value: 162.47
+    tolerance: 16.247
+    unit: um
+  - quantity: apical terminal segment length, adolescence, mean (Table 3)
+    value: 189.59
+    tolerance: 18.959
+    unit: um
+  - quantity: apical terminal segment length, young adulthood, mean (Table 3)
+    value: 199.68
+    tolerance: 19.968
+    unit: um
+  - quantity: apical terminal segment length, middle adulthood, mean (Table 3)
+    value: 151.23
+    tolerance: 15.123
+    unit: um
+  - quantity: apical terminal segment length, late adulthood, mean (Table 3)
+    value: 174.62
+    tolerance: 17.462
+    unit: um
+  - quantity: basal terminal segment length, infant, mean (Table 3)
+    value: 142.54
+    tolerance: 14.254
+    unit: um
+  - quantity: basal terminal segment length, early childhood, mean (Table 3)
+    value: 142.69
+    tolerance: 14.269
+    unit: um
+  - quantity: basal terminal segment length, late childhood, mean (Table 3)
+    value: 138.7
+    tolerance: 13.87
+    unit: um
+  - quantity: basal terminal segment length, adolescence, mean (Table 3)
+    value: 150.32
+    tolerance: 15.032
+    unit: um
+  - quantity: basal terminal segment length, young adulthood, mean (Table 3)
+    value: 155.29
+    tolerance: 15.529
+    unit: um
+  - quantity: basal terminal segment length, middle adulthood, mean (Table 3)
+    value: 131.6
+    tolerance: 13.16
+    unit: um
+  - quantity: basal terminal segment length, late adulthood, mean (Table 3)
+    value: 148.96
+    tolerance: 14.896
+    unit: um
+  criterion: Terminal segment length is measured from the terminal tip to the last branch point
+    before it (Histology and reconstruction), averaged per cell. The quote says "cut terminal
+    segments"; readings are (a) all terminal segments; (b) only those ending at a cut. Kruskal-
+    Wallis across groups. Reproduced when apical gives p<0.05 and basal p>=0.05 under one reading.
+- id: fig6b-spine-density
+  statement: Total, apical and basal spine density is higher on three infant cells (83-day-old
+    patient) than on three late adulthood cells (64.3 years).
+  source: Results, Morphological features of layer 2/3 pyramidal cells in different stages of
+    life, paragraph 2; Figure 6B
+  quote: We found that the total spine density was higher (p=7.57 × 10 –40 , Mann-Whitney test)
+    and also the spine density of both apical (p=2.02 × 10 –31 , Mann-Whitney test) and basal
+    (p=3.8 × 10 –12 , Mann-Whitney test) dendrites was higher in the infant than in the late
+    adult group
+  statistics:
+  - about: total spine density
+    test: Mann-Whitney
+    p: 7.57e-40
+    n: dendritic segments of 3 infant and 3 late adulthood cells
+  - about: apical spine density
+    test: Mann-Whitney
+    p: 2.02e-31
+    n: dendritic segments of 3 infant and 3 late adulthood cells
+  - about: basal spine density
+    test: Mann-Whitney
+    p: 3.8e-12
+    n: dendritic segments of 3 infant and 3 late adulthood cells
+  criterion: Spine density per M6 (spines per um on each segment between two bifurcations), the
+    segments of the three cells of each group pooled; Mann-Whitney test. The test unit is read
+    from M6 as segments; reading (b), the six cell means, is reported as a variant (it cannot
+    reach p<0.05 with 3 against 3 by Mann-Whitney). Reproduced when all three comparisons give
+    infant higher at p<0.05 under reading (a).
+- id: supp2-spine-counts
+  statement: The three infant cells carry 3039, 5883 and 4443 spines (mean 4455) and the three
+    late adulthood cells 1909, 2977 and 1553 (mean 2146.33), with mean counts by type as in
+    Supplementary file 2.
+  source: Supplementary file 2
+  inferred: Numbers from Supplementary file 2; no sentence of the text states them.
+  expected:
+  - quantity: total spines, infant, mean of 3 cells
+    value: 4455
+    tolerance: 445.5
+  - quantity: total spines, late adulthood, mean of 3 cells
+    value: 2146.33
+    tolerance: 214.63
+  - quantity: apical spines, infant, mean
+    value: 3058.67
+    tolerance: 305.87
+  - quantity: apical spines, late adulthood, mean
+    value: 1122.67
+    tolerance: 112.27
+  - quantity: basal spines, infant, mean
+    value: 1396.33
+    tolerance: 139.63
+  - quantity: basal spines, late adulthood, mean
+    value: 1023.67
+    tolerance: 102.37
+  - quantity: mushroom spines, infant, mean
+    value: 736.33
+    tolerance: 73.63
+  - quantity: mushroom spines, late adulthood, mean
+    value: 707
+    tolerance: 70.7
+  - quantity: thin spines, infant, mean
+    value: 1626
+    tolerance: 162.6
+  - quantity: thin spines, late adulthood, mean
+    value: 512.67
+    tolerance: 51.27
+  - quantity: filopodia, infant, mean
+    value: 1033
+    tolerance: 103.3
+  - quantity: filopodia, late adulthood, mean
+    value: 160.67
+    tolerance: 16.07
+  - quantity: branched spines, infant, mean
+    value: 48.67
+    tolerance: 4.87
+  - quantity: branched spines, late adulthood, mean
+    value: 2.67
+    tolerance: 0.27
+  - quantity: stubby spines, infant, mean
+    value: 83.33
+    tolerance: 8.33
+  - quantity: stubby spines, late adulthood, mean
+    value: 154.67
+    tolerance: 15.47
+  criterion: Spines counted per cell, by dendrite and type, from the dandiset's spine labels. The
+    per-cell totals (infant 3039, 5883, 4443; late adulthood 1909, 2977, 1553) are matched to the
+    dandiset's cells by total count. Reproduced when the per-cell totals match within 10% and at
+    least 13 of the 16 means are within tolerance.
+- id: fig6-spine-types-older
+  statement: Mushroom and stubby spines make up a higher percentage of spines on both apical and
+    basal dendrites in late adulthood than in infant cells.
+  source: Results, Morphological features of layer 2/3 pyramidal cells in different stages of
+    life, paragraph 2; Figure 6C, G, H, L
+  quote: mushrooms are present at a higher percentage on apical branches in late adulthood cells
+    (p=4.4 × 10 –9 , Mann-Whitney test), and on the basal processes (p=9.04 × 10 –8 , Mann-Whitney
+    test) ... Stubby spines were also more prevalent on the elderly pyramidal cells, either on the
+    apical (p=7.19 × 10 –5 , Mann-Whitney test) or basal (p=6.97 × 10 –9 , Mann-Whitney test)
+    processes
+  statistics:
+  - about: mushroom, apical
+    test: Mann-Whitney
+    p: 4.4e-9
+  - about: mushroom, basal
+    test: Mann-Whitney
+    p: 9.04e-8
+  - about: stubby, apical
+    test: Mann-Whitney
+    p: 7.19e-5
+  - about: stubby, basal
+    test: Mann-Whitney
+    p: 6.97e-9
+  depends_on:
+  - fig6b-spine-density
+  criterion: Per M6, the percentage of each type among classified spines on each branch, branches
+    of the three cells per group pooled; Mann-Whitney test. Whether "all the types" in the
+    percentage includes the not-classified spines is open; readings (a) classified spines only
+    (Results, "Only fully visible spines were included"); (b) all spines. Reproduced when all
+    four comparisons give late adulthood higher at p<0.05 under one reading; partially for two
+    or three.
+- id: fig6-spine-types-infant
+  statement: Thin spines, filopodia and branched spines make up a higher percentage of spines on
+    both apical and basal dendrites in infant cells than in late adulthood cells.
+  source: Results, Morphological features of layer 2/3 pyramidal cells in different stages of
+    life, paragraph 2; Figure 6D-F, I-K
+  quote: "In contrast, thin spines and filopodia are present in significantly higher numbers on
+    the apical ( Figure 6D and E ) (thin spines: p=7.34 × 10 –14 ; filopodia: p=1.11 × 10 –39 ,
+    Mann-Whitney test) and basal (thin: p=2.46 × 10 –8 ; filopodia: p=2.14 × 10 –12 ,
+    Mann-Whitney test) ( Figure 6I–J ) dendritic branches of the infant. Both apical and basal
+    infant branches had a significantly higher percentage of branched spines (apical: p=1.64 × 10
+    –11 ; basal: p=8.9 × 10 –5 , Mann-Whitney test)"
+  statistics:
+  - about: thin, apical
+    test: Mann-Whitney
+    p: 7.34e-14
+  - about: filopodia, apical
+    test: Mann-Whitney
+    p: 1.11e-39
+  - about: thin, basal
+    test: Mann-Whitney
+    p: 2.46e-8
+  - about: filopodia, basal
+    test: Mann-Whitney
+    p: 2.14e-12
+  - about: branched, apical
+    test: Mann-Whitney
+    p: 1.64e-11
+  - about: branched, basal
+    test: Mann-Whitney
+    p: 8.9e-5
+  depends_on:
+  - fig6b-spine-density
+  criterion: As in fig6-spine-types-older, with the same readings for the percentage. Reproduced
+    when all six comparisons give infant higher at p<0.05 under one reading; partially for three
+    to five.
+- id: figs6-1-spine-density-per-cell
+  statement: Comparing the six cells one by one, spine densities differ between the two age groups
+    as in the pooled comparison, with slight variation within each group.
+  source: Results, Morphological features of layer 2/3 pyramidal cells in different stages of
+    life, paragraph 2; Figure 6-figure supplement 1C
+  quote: Comparing the spine density of the six individual cells, we found differences across the
+    two age groups similar to those previously mentioned, alongside slight variation within age
+    groups.
+  depends_on:
+  - fig6b-spine-density
+  criterion: Segment spine densities (M6) of the six cells, apical and basal apart; Kruskal-Wallis
+    across the six cells with post-hoc Dunn test (legend), under O9 (a) and (b). Reproduced when,
+    for apical and for basal, every infant cell has a higher median than every late adulthood cell
+    and most of the nine cross-group Dunn pairs give p<0.05, while fewer of the six within-group
+    pairs do. Each pair is reported.
+- id: burst-firing-fraction
+  statement: About 10% of the pyramidal cells fire a burst at the start of the stimulus.
+  source: Discussion, Lifespan changes in electrophysiological properties, paragraph 5
+  quote: Note that in our sample only ~10% of pyramidal cells showed burst firing at the beginning
+    of stimulation
+  expected:
+    quantity: cells with burst firing at stimulus onset
+    value: 10
+    tolerance: 5
+    unit: percent
+  criterion: The paper gives no definition of a burst and no denominator; the tolerance is 5
+    percentage points because "~10%" is a rounded value. Readings named here, none fixed by the
+    paper, are (a) a first interspike interval under 10 ms on any suprathreshold step; (b) the
+    same on the rheobase step or the first step with at least three APs; denominators the 331 or
+    the 457 cells. The outcome rests on an assumption whichever reading is used; the author may
+    block the claim as methods_underspecified.
