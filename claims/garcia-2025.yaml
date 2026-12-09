@@ -60,8 +60,10 @@
 # the two-sided Wilcoxon rank-sum (Methods, Statistics), shown where a comparison is made.
 #
 # Inconsistencies in the text, named in the claims they touch: the L6 preference index is given with
-# n = 31 and 16 mice in the Figure 1p, q legend and n = 20 and 9 in the Results; the intensity p value
-# for A2 L4 against A2 L6 is 0.0388 in the Results and 0.039 in the Figure 2d legend.
+# n = 31 and 16 mice in the Figure 1p, q legend and n = 20 and 9 in the Results; the L6 waveform
+# clustering is said to use Cambridge Neurotech recordings only (23 A1 and 14 A2 mice, Methods) while
+# the Supplementary Figure 2c legend gives n = 31 and 16 mice. The intensity p value for A2 L4
+# against A2 L6 is 0.0388 in the Results and 0.039 in the Figure 2d legend, the same value rounded.
 schema_version: 2
 paper: doi:10.1038/s41467-025-61020-9
 claims:
@@ -240,9 +242,12 @@ claims:
   data: dataset
   datasets:
   - "001353"
-  criterion: Starter cells are EGFP+/mKate+ (Methods). Reproduced when, in each of the six TRIO mice,
-    starter cells are present and most lie in MGm/SG or rostral BIC (-3.5 to -4.1 mm, Methods). The
-    paper gives no count; "most" (more than half) is a standard reading.
+  criterion: Starter cells are EGFP+/mKate+ (Methods). One mouse (the lowest count in Supplementary
+    Fig. 8b) received AAV8-hSyn-Flex-TVA-P2A-GFP-2A-oG and EnvA-rabies-mCherry (Methods), so its
+    starter and input markers differ (GFP and mCherry); its starters are read as GFP+/mCherry+.
+    Reproduced when, in each of the six TRIO mice, starter cells are present and most lie in MGm/SG
+    or rostral BIC (-3.5 to -4.1 mm, Methods). The paper gives no count; "most" (more than half) is
+    a standard reading.
 - id: fig5f-trio-shell-input
   statement: The presynaptic partners of MGm/rostral BIC starter neurons projecting to A1 L6 or A2 L6
     lie predominantly in ECIC and DCIC and minimally in CIC.
@@ -253,8 +258,8 @@ claims:
   data: dataset
   datasets:
   - "001353"
-  criterion: Per mouse, EGFP+ input neurons in CIC, DCIC and ECIC as fractions of all IC inputs
-    (Fig. 5f legend), means over A1 L6 (n = 3) and A2 L6 (n = 3) mice. Reproduced when, in both
+  criterion: Per mouse, EGFP+ input neurons (mCherry+ in the one mouse given the Salk viruses,
+    Methods) in CIC, DCIC and ECIC as fractions of all IC inputs (Fig. 5f legend), means over A1 L6 (n = 3) and A2 L6 (n = 3) mice. Reproduced when, in both
     groups, the DCIC plus ECIC mean exceeds 0.5 and the CIC mean is the smallest division fraction;
     partially reproduced for one group.
 - id: fig5g-mgm-l6-ecic
@@ -371,9 +376,11 @@ claims:
   criterion: The paper gives no measure of position within AVCN and PVCN. Fixed here, a standard
     choice named as such. On each section, the distance of each labelled ventral cochlear nucleus
     cell to the nearest medial, dorsal or lateral border of the VCN, normalised by the VCN's
-    half-width on that section. Reproduced when the median normalised distance for DCIC and caudal
-    ECIC injections is below that of CIC injections (two-sided Wilcoxon rank-sum over cells,
-    Methods, Statistics, p < 0.05). The outcome rests on this choice.
+    half-width on that section. The paper names no comparison either. Readings (a) the median
+    normalised distance for DCIC and caudal ECIC injections is below that of CIC injections
+    (two-sided Wilcoxon rank-sum over cells, Methods, Statistics, p < 0.05); (b) it is below the
+    median for points spread uniformly over the same VCN sections. Reproduced when both readings
+    agree; the outcome rests on the measure, an assumption.
 - id: fig7c-rostral-ecic-more-avcn
   statement: Injections in rostral ECIC label a higher fraction of AVCN neurons than injections in
     caudal ECIC.
@@ -426,18 +433,6 @@ claims:
   quote: We confirmed these results in multi-unit spike latencies at both population (Fig. 1h, i )
     and individual unit levels ... The temporal difference was particularly striking in A2, where L6
     input preceded L4 by ~5 ms
-  statistics:
-  - about: layer latencies
-    test: two-way ANOVA followed by Tukey's HSD test
-    p: 0.05
-    p_relation: "<"
-    n: 31 A1 and 16 A2 mice
-  - about: A2 unit first-spike latencies across layers
-    test: two-sided Wilcoxon rank sum test
-    p: 0.05
-    p_relation: "<"
-    corrected: Bonferroni
-    n: 23, 86, 140, 74, 16 responsive units for L2/3, L4, L5, L6a, L6b
   data: elsewhere
   where: DANDI:001419 version 0.250521.2343
   depends_on:
@@ -449,6 +444,9 @@ claims:
     unit: ms
   criterion: Layer latency from channel-averaged PSTH crossing 3 SD of baseline; unit first-spike
     latency for significantly excited units only, 1 ms bins, deviation threshold p = 0.001 (Methods).
+    Tests as named in the legends, two-way ANOVA with Tukey's HSD for layers (Fig. 1i; 31 A1 and 16
+    A2 mice) and two-sided Wilcoxon rank-sum with Bonferroni correction for units (Fig. 1n; 23, 86,
+    140, 74, 16 units for L2/3, L4, L5, L6a, L6b); their p values are only in the Source Data.
     The 5 ms difference is read as (a) the difference of median layer latencies or (b) of median
     first-spike latencies of units, CSD or spikes. Reproduced when L6 precedes L4 in both areas
     (Tukey p < 0.05 for A2), A2 L6 units are faster than A2 L4 units (Bonferroni-corrected rank-sum
@@ -469,13 +467,16 @@ claims:
     tolerance: 0.2
     unit: ms
   criterion: Tone latencies from trials at BF and its two neighbours, BF the frequency with the most
-    spikes summed over all layers in 0 to 50 ms (Methods); 9- and 17-frequency sets both used. The
-    2 ms read as the mean over the four area-layer groups of the median difference, CSD or spikes.
-    Reproduced when L6 median latency precedes L4 in each area for CSD and spikes and the difference
-    is within tolerance under one measure.
+    spikes summed over all layers in 0 to 50 ms (Methods); 9- and 17-frequency sets both used. Which
+    intensity of the 17-frequency set enters is not stated; readings 70 dB SPL (the level of the
+    9-frequency set) or all four levels. How the 2 ms was formed is not stated; readings (a) the
+    mean over the four area-layer groups of the difference of median latencies; (b) the difference
+    in each area-layer group taken alone; each for CSD or spikes. Reproduced when L6 median latency
+    precedes L4 in each area for CSD and spikes and the difference is within tolerance under one
+    reading.
 - id: fig1pq-l6-preference
   statement: The L6 preference index is higher in A2 than in A1 for CSD and spikes, and higher for
-    clicks than for tones in CSD but not in spikes.
+    clicks than for tones, significantly so for CSD (p = 0.0213) and not for spikes (p = 0.360).
   source: Results, L6 of both A1 and A2 receives short-latency sound inputs, paragraph 4; Figure 1p,
     1q
   quote: This analysis revealed that A2 had significantly higher index values than A1 for both CSD
@@ -496,7 +497,9 @@ claims:
   data: elsewhere
   where: DANDI:001419 version 0.250521.2343
   criterion: Index (L6 - L4)/(L6 + L4) of the mean CSD sink or PSTH above baseline in a 5 ms window
-    after each layer's latency (Methods). Two-way ANOVA on area and sound. The sample is open, n =
+    after each layer's latency (Methods). For tones the Methods do not say which trials; the reading
+    is the BF and two neighbours used for tone latencies (Methods), the latency the window follows.
+    Two-way ANOVA on area and sound. The sample is open, n =
     20 and 9 mice in the Results and 31 and 16 in the legend; both are run. Reproduced when area has
     p < 0.05 with A2 higher for CSD and spikes and sound has p < 0.05 with clicks higher for CSD.
 - id: fig2-l6-broad-tuning
@@ -568,8 +571,9 @@ claims:
   where: DANDI:001419 version 0.250521.2343
   criterion: BF responses at 10, 30, 50, 70 dB SPL in the tuning windows, normalised to 70 dB; spike
     data only from experiments with at least 0.5 spikes in the window (Methods). Per area, two-way
-    ANOVA on layer and intensity; the layer effect is read as the test. Reproduced when the A2 CSD
-    layer effect has p < 0.05 with L6 lower at low intensity and the spike tests have p > 0.05.
+    ANOVA on layer and intensity. Which term the reported p is from is not stated; readings (a) the
+    layer main effect; (b) the layer by intensity interaction. Reproduced when, under one reading,
+    the A2 CSD test has p < 0.05 with L6 lower at low intensity and the spike tests have p > 0.05.
 - id: figs2-l6-waveform-clusters
   statement: L6 units with different spike waveforms do not differ in click latency, and L6 units
     with sound-evoked suppression have longer latencies than excited units.
@@ -582,10 +586,16 @@ claims:
   where: DANDI:001419 version 0.250521.2343
   criterion: k-means (10 repetitions, k = 3) on z-scored, 5-sample smoothed median waveforms, 82
     samples around the trough, Cambridge Neurotech recordings only (23 A1 and 14 A2 mice) (Methods).
-    A claim of absence for the clusters; the legend shows significance marks but the test is not
-    named for this panel; the Methods' two-sided Wilcoxon rank-sum with Bonferroni correction is
-    used. Reproduced when no cluster pair differs in first-spike latency and suppressed units have
-    later onset than excited units.
+    The legend gives n = 31 A1 and 16 A2 mice; the Methods sample is used and the legend's shown as
+    a variant. A claim of absence for the clusters; the test is not named for this panel; the
+    Methods' two-sided Wilcoxon rank-sum with Bonferroni correction is used on unit first-spike
+    latencies (Methods), and the onsets of the cluster-averaged PSTHs (Supplementary Fig. 2e) are
+    shown. Suppressed units are those crossing the suppression threshold (1.85 SD of baseline) and
+    not the excitation threshold (Methods); their onset is read from the averaged PSTHs of
+    Supplementary Fig. 2f (arrowheads), with the 3 SD crossing of the Methods taken below baseline
+    for suppression, a reading since no rule for suppression onsets is given. Reproduced when no
+    cluster pair differs in first-spike latency and suppressed units have later onset than excited
+    units.
 - id: figs3-rs-fs-broad
   statement: Both regular-spiking and fast-spiking units in L6 show broader frequency tuning than in
     A1 L4.
@@ -654,7 +664,8 @@ claims:
   criterion: Tolerances are the stated SEM. Channel multi-units, significantly excited only; first-
     spike latency as in fig1i; divisions on the Paxinos atlas, SG merged with MGm, MZMG excluded
     (Methods). Reproduced when the four means are within tolerance and the three tests have p <
-    0.05 after Bonferroni correction (number of pairs, six, is the standard reading).
+    0.05 after Bonferroni correction. The number of comparisons is not stated; readings six (the
+    four divisions of Fig. 4d) or fifteen (the six of Supplementary Fig. 5d).
 - id: fig4e-caudal-mgv-slower
   statement: Caudal MGv has significantly longer click latencies than rostral MGv.
   source: Results, MGm and BIC subpopulations transmit sound information with short latencies,
@@ -680,31 +691,31 @@ claims:
   expected:
   - quantity: MGm 5th percentile latency
     value: 3.5
-    tolerance: 0.5
+    tolerance: 1.0
     unit: ms
   - quantity: rostral BIC 5th percentile latency
     value: 4.5
-    tolerance: 0.5
+    tolerance: 1.0
     unit: ms
   - quantity: MGv 5th percentile latency
     value: 4.5
-    tolerance: 0.5
+    tolerance: 1.0
     unit: ms
   - quantity: MGd 5th percentile latency
     value: 8.5
-    tolerance: 0.85
+    tolerance: 1.0
     unit: ms
   - quantity: A1 L4, A1 L6 and A2 L6 5th percentile latency
     value: 6.5
-    tolerance: 0.65
+    tolerance: 1.0
     unit: ms
   - quantity: A2 L4 5th percentile latency
     value: 8.5
-    tolerance: 0.85
+    tolerance: 1.0
     unit: ms
   criterion: Over click first-spike latencies of responsive units (Fig. 1n, Supplementary Fig. 2a,
-    Fig. 4d). The values are multiples of 0.5 ms, the latency bin resolution, so tolerances below
-    0.5 ms use one bin (0.5 ms) in place of 10%. Cortical L6 read as (a) L6a or (b) L6a and L6b
+    Fig. 4d). First-spike latencies are found on PSTHs with 1 ms bins (Methods), so each tolerance is
+    one bin (1 ms), wider than 10% of every value here. Cortical L6 read as (a) L6a or (b) L6a and L6b
     pooled. Reproduced when all values fall within tolerance under one reading.
 - id: fig4fi-mgm-two-populations
   statement: MGm holds two subpopulations separated by spike peak-trough intervals around 0.4 ms;
@@ -737,25 +748,24 @@ claims:
     intervals (>0.4 ms)
   data: elsewhere
   where: DANDI:001421 version 0.250521.2343
-  criterion: As fig4fi-mgm-two-populations for BIC. Reproduced when the BIC elbow is at 2, both BIC
-    clusters' PSTH onsets are within 1 ms of the MGm short-P-T cluster (a standard choice), and more
-    than half of MGv and of MGd units have P-T intervals above 0.4 ms.
+  criterion: As fig4fi-mgm-two-populations for BIC. The paper gives no bound for "short-latency";
+    readings (a) both BIC clusters' PSTH onsets within 1 ms of the MGm short-P-T cluster (a
+    standard choice); (b) both earlier than the MGm broad-spike cluster. Reproduced when the BIC
+    elbow is at 2, the onsets pass under one reading, and more than half of MGv and of MGd units
+    have P-T intervals above 0.4 ms.
 - id: figs5-mgv-amplitude-rate
   statement: MGv shows larger spike amplitudes and higher spontaneous firing rates than the
     non-lemniscal MGN divisions.
   source: Supplementary Figure 5b, 5c, 5e, 5f
   quote: MGv shows larger spike amplitudes than non-lemniscal divisions ... Channels in MGv show
     higher rates ... than non-lemniscal divisions
-  statistics:
-  - test: two-sided Wilcoxon rank sum test
-    p: 0.05
-    p_relation: "<"
-    corrected: Bonferroni
-    n: 356, 41, 81, 48, 19, 30 units for MGv, MGd, MGm, BIC, SG, MZMG
   data: elsewhere
   where: DANDI:001421 version 0.250521.2343
-  criterion: Reproduced when MGv exceeds MGd, MGm and BIC in both measures at Bonferroni-corrected
-    p < 0.05; partially reproduced for some pairs.
+  criterion: All units, not only responsive ones (356, 41, 81, 48, 19, 30 units for MGv, MGd, MGm,
+    BIC, SG, MZMG; Supplementary Fig. 5e, f), SG kept apart from MGm (Methods). Test as the legend
+    names it, two-sided Wilcoxon rank-sum with Bonferroni correction; its p values are only in the
+    Source Data. Reproduced when MGv exceeds MGd, MGm and BIC in both measures at corrected p <
+    0.05; partially reproduced for some pairs.
 - id: fig6d-ic-latencies
   statement: Click latencies are short in CIC (6.2 ms), long in DCIC (14.7 ms) and intermediate in
     ECIC (8.0 ms), all three divisions differing.
@@ -795,17 +805,18 @@ claims:
     unit: ms
   - quantity: CIC 5th percentile latency
     value: 2.5
-    tolerance: 0.5
+    tolerance: 1.0
     unit: ms
   - quantity: DCIC 5th percentile latency
     value: 9.5
-    tolerance: 0.95
+    tolerance: 1.0
     unit: ms
   - quantity: ECIC 5th percentile latency
     value: 3.5
-    tolerance: 0.5
+    tolerance: 1.0
     unit: ms
-  criterion: Means with SEM tolerances; 5th percentiles at 10% or one 0.5 ms bin, whichever is wider.
+  criterion: Means with SEM tolerances; 5th percentiles at one 1 ms bin, the first-spike latency
+    resolution (Methods), wider than 10% of each.
     Divisions on the Allen CCF 2017 (Methods; save_layer_info_IC.m). Reproduced when values are within
     tolerance and the three tests have p < 0.05.
 - id: fig6g-rostral-ic-faster
@@ -865,3 +876,25 @@ claims:
   criterion: Not testable on the four dandisets. Reproduced when TRN axon signal is present at
     rostral BIC levels (-3.5 to -4.1 mm) and absent caudal to -4.1 mm in the four mice, and likewise
     for calbindin-1 in the Allen images.
+checks:
+- date: 2026-12-09
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - Header. Added the mismatch in the L6 waveform clustering sample (23 and 14 mice in the Methods, 31 and 16 in the Supplementary Fig. 2c legend); the 0.0388 against 0.039 p value is now called the same value rounded, not an inconsistency.
+  - fig1i-spike-latency-l6-before-l4. Removed the two statistics entries recorded as p < 0.05; the text gives no p value for these comparisons (Source Data only) and the bound came from the legend's asterisk key, not from a reported result. The criterion now names the legends' tests and samples.
+  - figs5-mgv-amplitude-rate. Removed the p < 0.05 statistics entry for the same reason. The criterion now says the measures use all units (Supplementary Fig. 5e, f n) and that SG is kept apart from MGm there (Methods).
+  - latency-5th-percentile and fig6d-ic-latencies. Tolerances of the 5th percentile latencies set to 1 ms; the file called 0.5 ms the latency bin, but the Methods find first-spike latencies on PSTHs with 1 ms bins.
+  - fig1jm-tone-latency. The criterion fixed one way of forming the "approximately 2 ms" and one tone set without saying the paper leaves them open; both are now named as open with their readings (the intensity of the 17-frequency set, and how the difference is formed).
+  - fig1pq-l6-preference. The statement said "not in spikes", a claim of absence the paper does not make; it now gives the click against tone p values as reported. The criterion names the tone trials used for the index as a reading.
+  - fig2dg-intensity. The criterion took the layer main effect as the reported test without saying so; the paper does not say which ANOVA term, so the layer effect and the layer by intensity interaction are named as readings.
+  - figs2-l6-waveform-clusters. The criterion now names the sample mismatch, says the rank-sum is on unit first-spike latencies with the cluster PSTH onsets shown, and gives the suppression threshold (1.85 SD, Methods) and that the rule for suppression onsets is a reading.
+  - fig4d-mgn-latencies. The Bonferroni count of six was called the standard reading; the paper does not give it, so six (Fig. 4d) and fifteen (Supplementary Fig. 5d) are named.
+  - figs6-bic-mgv-mgd-waveforms. The 1 ms bound for "short-latency" was the only reading of a term the paper does not define; added the reading that both BIC clusters precede the MGm broad-spike cluster.
+  - fig5e-starters-mgm-bic and fig5f-trio-shell-input. One TRIO mouse received the Salk TVA-GFP and rabies-mCherry viruses (Methods), so EGFP+/mKate+ cannot identify its starters or EGFP+ its inputs; the criteria now say which markers apply to it.
+  - fig7b-vcn-margins. The comparison with CIC injections was the file's own choice and was not named as such; a second reading (against points spread uniformly over the VCN) is added, and the outcome is marked as resting on the measure.
+  - Open. fig3f-mgv-border uses a 0.12 mm tolerance from the spacing of the Paxinos sections in the MGN recording code, while the tracing sections are 40 um and the paper calls the boundary approximate; left as written, since 10% (0.33 mm) is too wide to test it, but the reason is weak.
+  - Open. The main-text PDF and the Source Data were not supplied, so bar heights and distributions in Figs. 3, 5 and 7 and all p values marked "see Source data" could not be read.
+  - Open. The criteria of fig3g-l6-overlap-caudal-bias, fig5c-caudal-mgv-like-mgd and fig7b-vcn-margins rest on measures the paper does not define; each is labelled as a standard choice.
+  - Open. Minor findings have no claim, such as the MGv to MGm transition in Supplementary Fig. 5g to 5i, the Pearson rostrocaudal gradients of Figs. 4e, 6e and 6f and Supplementary Fig. 9d. They support main findings that have claims.
