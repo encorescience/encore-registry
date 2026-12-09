@@ -1,0 +1,821 @@
+# Claims for Liao & Kleinfeld (2023), Current Biology 33, "A change in behavioral state switches the
+# pattern of motor output that underlies rhythmic head and orofacial movements",
+# doi:10.1016/j.cub.2023.04.008, on dandiset 000540.
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-09,
+# protocol pilot-20 as stated in docs/protocol.md (Reader, steps 1 to 4).
+#
+# Text read. The accepted author manuscript in PubMed Central (PMC10225163, JATS flattened to text):
+# Summary, Introduction, Results, Discussion, STAR Methods (including the model) and the main figure
+# legends; and the publisher's Supplemental Information (mmc2.pdf, pages 24 to 34, as text): the
+# legends of Figures S1 to S4 and Table S1. The reference list is empty in the text, so reference 92
+# (cited for the MATLAB analysis code) could not be resolved. Table S1 (implants per rat) is garbled in
+# the text: its rat identifiers (SLR...) survive, but its columns cannot be assigned to muscles, so no
+# claim rests on it. No figure page was opened; no number below is read from a figure.
+#
+# Code read. None. The paper links no analysis code. Its Data and code availability says the data
+# "will be available at https://datadryad.org/" and the model code "at https://github.com/" upon
+# publication, naming no repository; the data are on DANDI (000540). Spectral analysis used Chronux
+# (chronux.org), a general toolbox, not read in this run; where a criterion names a coherence and its
+# 0.95 confidence level, these are Chronux's multitaper coherence (coherencyc) and its confidence
+# level, as the paper names that toolbox. Every other method detail below is from the STAR Methods,
+# the figure legends or the supplement, and the details they leave open are named.
+#
+# Data the paper used, as it reports them. 33 adult female Long Evans rats (240 to 430 g), food
+# restricted, searching in the dark for 0.1 g food pellets dropped one at a time at random locations
+# after an auditory cue in an open circular arena 1 m across. In all rats, a nasal thermocouple
+# (breathing; 0.1 to 100 Hz, sampled at 20 kHz in 27 rats and 40 kHz in 6, PowerLab) and a head
+# BNO055 orientation sensor (yaw, pitch, roll, 3-D angular velocity and acceleration at 100 Hz, saved
+# in files of at most 7 minutes, typically 6.5). In 17 rats a second BNO055 on the torso (T1 to T6),
+# giving head-torso (egocentric) angles and angular velocities by subtraction. EMG (bipolar
+# electrodes, sampled with the breathing signal) from neck muscles sternomastoid SM (3 bilateral, 4
+# unilateral rats), cleidomastoid CM (4, 4), clavotrapezius CT (6, 5), splenius SP (6, 4), biventer
+# cervicis BC (3, 4), and orofacial muscles vibrissa intrinsic VI (5 rats; 4 bilateral, 1
+# unilateral), nasolabialis NL (3 bilateral) and deflector nasi DN (7 rats; 3 bilateral, 4
+# unilateral). Overhead video at 20 fps with DeepLabCut tracking of the lower torso, the arena centre
+# from an ellipse fitted to the floor boundary. Video frames with scratching, dog-shaking, grooming,
+# urinating, defecating, biting or freezing were labelled by hand and excluded. Trials run from pellet
+# drop to the rat finding and consuming the pellet. The archive gives the dandiset only its title
+# ("Dataset for" the paper; NWB, Rattus norvegicus, behavioral approach); which of these streams,
+# labels and trial times it holds is for the author to find.
+#
+# Methods common to the claims (STAR Methods, Data recording and pre-processing, and Data analysis).
+# Breathing low-passed at 20 Hz (5th order Butterworth), high-passed at 1 Hz (3rd order), resampled
+# to 2 kHz. Inspiration onsets from the Hilbert transform of the thermocouple signal (local peaks,
+# maximal inhalation; troughs, maximal exhalation), each onset at the 10% rise time from a trough;
+# a sniff cycle runs from one onset to the next, with phase 0 at onset. EMG: the difference of the
+# electrode pair, filtered, rectified, low-passed at 50 Hz (3rd order) and resampled to 2 kHz (the
+# envelope). Head orientation interpolated to 20 kHz by cubic spline and low-passed at 25 Hz, torso
+# orientation low-passed at 4 Hz (3rd order), tracking low-passed at 4 Hz and interpolated to 2 kHz;
+# all filters forward and reverse. Head-torso yaw is head yaw minus torso yaw, with its mean over the
+# recording set to zero. Yaw velocity is positive clockwise seen from above; pitch is positive with
+# the head raised; head-torso yaw angle is positive with the head right of the midline (Figure 1B and
+# 6D legends). Peaks in movement signals have a minimum height at the 75th percentile and a minimum
+# prominence of 0.5 SD; peaks in EMG envelopes a minimum height at the 90th percentile, a maximum at
+# the 99.99th and a minimum prominence of 0.5 SD; percentiles and SD over all sessions of the rat.
+# States from head pitch (Figure 1F): foraging below -16.5 degrees, rearing above 43.5 degrees,
+# angles between not characterized. Open details, shared by the claims that use them (each criterion
+# says which):
+#   E. The EMG band. The Methods print "low passed at 300 Hz ... and high passed at 9,999 Hz", which
+#      leaves no band. Readings (a) band-pass 300 to 9,999 Hz, 3rd order Butterworth, the evident
+#      intent; (b) as printed is not a usable filter and is not run. Reading (a) is used; with 20 kHz
+#      sampling the upper edge sits just below Nyquist (10 kHz), and for 40 kHz files it is as stated.
+#   S. Which unit a state is assigned to. Readings (a) each sample by its pitch, cycles or windows
+#      kept when every sample lies in the state; (b) a sniff cycle or window by its pitch at the
+#      inspiration onset (or window centre); (c) by its mean pitch. Rearing epochs shorter than 0.4 s
+#      are not averaged (Figure 2D legend); whether this applies beyond Figure 2D is open (readings,
+#      applied to all triggered averages, or to Figure 2D only).
+#   X. Miscellaneous behaviours. Excluded when the dataset labels them; when it does not, the
+#      analysis runs without the exclusion and says so.
+#   C. Coherence. Chronux multitaper coherence of the two signals over non-overlapping segments,
+#      averaged over segments (trialave) pooled over rats where the legend says pooled, with the
+#      parameters the legend gives; significance is the 0.95 confidence level. Which breathing
+#      signal enters is open: (a) the pre-processed thermocouple signal (Figure 2A shows its
+#      spectrogram); (b) the inspiration onsets as a point process. Reading (a) is the main one, (b) a
+#      variant; the outcome is the one both give.
+#   P. The phase of a coherence "at the sniffing frequency" (Figure 7A legend). Readings (a) at the
+#      centre frequencies 11 Hz (foraging) and 8 Hz (rearing) of Figure 1H; (b) at the frequency of
+#      peak coherence within the significant band; (c) the circular mean of the phase over the
+#      significant band. Phase differences are wrapped to (-pi, pi].
+#   R. Rats. Where a legend says "Data shown from individual rats", the paper does not say how many
+#      rats bear the finding. Readings (a) pooled over rats (all cycles or segments together); (b) the
+#      finding holds in more than half of the rats with the recording. Reproduced when it holds under
+#      one reading; both are shown.
+schema_version: 2
+paper: doi:10.1016/j.cub.2023.04.008
+claims:
+- id: methods-cohort
+  statement: 33 rats were trained to search for food in a 1 m circular arena; all had a head
+    orientation sensor and a nasal thermocouple, and 17 had a second, torso orientation sensor.
+  source: Results, opening paragraph; STAR Methods, Experimental subjects and Surgical procedures
+  quote: We trained 33 food-restricted rats to search in the dark for food within an open circular
+    arena of 1 m in diameter ... In 17 animals, a second absolute orientation sensor was embedded
+    subcutaneously to measure movement and orientation of the torso
+  expected:
+  - quantity: rats with head sensor and thermocouple
+    value: 33
+    tolerance: 3.3
+    unit: rats
+  - quantity: rats with torso sensor
+    value: 17
+    tolerance: 1.7
+    unit: rats
+  criterion: Count the subjects with breathing and head orientation data, and those with torso
+    orientation (head-torso) data. The EMG counts per muscle in the opening comment (rats with SM,
+    CM, CT, SP, BC, VI, NL, DN; 7, 8, 11, 10, 7, 5, 3, 7) are reported next to the dataset's counts,
+    each within 10%.
+- id: fig1f-pitch-three-gaussians
+  statement: The probability density of head pitch, pooled over 29 rats, is well fit by three
+    Gaussians (r2 = 0.983), whose intersections set the foraging threshold at -16.5 degrees and the
+    rearing threshold at 43.5 degrees.
+  source: Results, Behavioral states are revealed when animals search inside an arena, paragraph 1;
+    Figure 1F
+  quote: The distribution is well fit with three Gaussians ( r 2 = 0.983 ; Figure 1F ). The
+    intersections between neighboring Gaussians provides a conservative metric to define a
+    threshold pitch for the foraging state, i.e., head pitch below −16.5°, and a threshold for the
+    rearing state, i.e., head pitch above 43.5°
+  expected:
+  - quantity: foraging threshold, lower intersection
+    value: -16.5
+    tolerance: 1.65
+    unit: degrees
+  - quantity: rearing threshold, upper intersection
+    value: 43.5
+    tolerance: 4.35
+    unit: degrees
+  - quantity: r2 of the three-Gaussian fit
+    value: 0.983
+    tolerance: 0.017
+  criterion: Head pitch samples (100 Hz) pooled over rats, miscellaneous behaviours excluded
+    (opening comment, X), as a probability density; a sum of three Gaussians fitted by least
+    squares; the thresholds are the pitch values where neighbouring weighted components are equal.
+    The r2 tolerance is the distance to 1, as 10% of 0.983 would admit any fit. Open, from neither
+    Methods nor legend, (1) which 29 of the 33 rats (readings, all 33; the 29 with the most pitch
+    data; any 29 the dataset marks), (2) the histogram bin width (readings 1 and 2 degrees; a plotting
+    choice that can move the fit), (3) whether samples are pooled or each rat weighted equally
+    (readings, samples pooled; per-rat densities averaged). Reproduced when, under one reading,
+    both thresholds and r2 are within tolerance; partially reproduced when the three-component fit
+    holds with one threshold within tolerance.
+- id: fig1g-yaw-single-gaussian
+  statement: The head-torso yaw angle, pooled over 17 rats, is well fit by a single Gaussian centred at
+    zero (r2 = 0.992, SD 19.7 degrees).
+  source: Results, Behavioral states are revealed when animals search inside an arena, paragraph 1;
+    Figure 1G legend
+  quote: the distribution of the head-torso yaw angle, i.e., head-turning in the horizontal plane, is
+    well fit by a single Gaussian distribution that is centered at zero ( r 2 = 0.992 ; Figure 1G )
+  expected:
+  - quantity: SD of the Gaussian fit
+    value: 19.7
+    tolerance: 1.97
+    unit: degrees
+  - quantity: r2 of the single-Gaussian fit
+    value: 0.992
+    tolerance: 0.008
+  criterion: Head-torso yaw angle samples of the 17 torso-sensor rats pooled, with each recording's
+    mean set to zero as the Methods do (so the centre at zero follows from pre-processing and is not
+    tested), as a density; one Gaussian of mean 0 fitted by least squares. The r2 tolerance is the
+    distance to 1. Open, the bin width (readings 1 and 2 degrees) and whether the mean is set to zero
+    per file or per rat over all files (readings, per file; per rat); "entire recording" in the
+    Methods allows both. Reproduced when, under one reading, SD and r2 are within tolerance.
+- id: fig1h-sniff-frequency-by-state
+  statement: Sniffing frequency depends on state, centred near 11 Hz in foraging and near 8 Hz in
+    rearing (Gaussian fits 10.7 Hz, SD 1.5, with a minor 5.5 Hz component in foraging; 8.1 Hz, SD 1.4
+    in rearing), and the separation is significant in 32 of 33 rats.
+  source: Results, Behavioral states are revealed when animals search inside an arena, paragraph 2;
+    Figure 1H legend; Discussion, paragraph 1
+  quote: Foraging occurred with a frequency centered near 11 Hz, while rearing occurred at a lower
+    frequency centered near 8 Hz. The separation of center frequencies for the two states was
+    significant ( p < 0.001 across 32 of 33 rats).
+  statistics:
+  - about: foraging against rearing sniff frequency, per rat
+    test: not named
+    p: 0.001
+    p_relation: "<"
+    n: 32 of 33 rats
+  expected:
+  - quantity: foraging main component mean
+    value: 10.7
+    tolerance: 1.07
+    unit: Hz
+  - quantity: foraging main component SD
+    value: 1.5
+    tolerance: 0.15
+    unit: Hz
+  - quantity: foraging minor component mean
+    value: 5.5
+    tolerance: 0.55
+    unit: Hz
+  - quantity: foraging main component relative amplitude
+    value: 0.9
+    tolerance: 0.09
+  - quantity: rearing component mean
+    value: 8.1
+    tolerance: 0.81
+    unit: Hz
+  - quantity: rearing component SD
+    value: 1.4
+    tolerance: 0.14
+    unit: Hz
+  - quantity: rats with significant separation
+    value: 32
+    tolerance: 3.2
+    unit: rats
+  criterion: Each sniff cycle's frequency is the inverse of the time between consecutive inspiration
+    onsets (the legend plots "periods" with fits in Hz); cycles assigned to foraging or rearing by
+    pitch (opening comment, S); pooled over the 33 rats, foraging fitted with two Gaussians and
+    rearing with one by least squares. The per-rat test is not named; readings (a) two-sample t-test,
+    (b) Mann-Whitney U test, (c) two-sample Kolmogorov-Smirnov test, of foraging against rearing cycle
+    frequencies, each at p < 0.001 with foraging higher. Reproduced when, under one reading of S and
+    of the test, the four means and SDs are within tolerance and at least 29 rats are significant;
+    partially reproduced when foraging is higher than rearing in most rats but the values miss.
+- id: fig1i-foraging-near-food
+  statement: Foraging and rearing are interspersed in time, but foraging dominates as the rat
+    approaches the food pellet (1,167 foraging trials from 10 rats).
+  source: Results, Behavioral states are revealed when animals search inside an arena, paragraph 2;
+    Figure 1I
+  quote: While foraging and rearing were interspersed across time (inset in Figure 1F ), the foraging
+    mode dominated the behavior as the rat approached the food pellet ( Figure 1I ).
+  criterion: Per trial (pellet drop to finding and consuming the pellet), the state of each time
+    point by pitch (opening comment, S, reading a), aligned to the time of finding the food; the
+    probability of foraging and of rearing per time bin over trials pooled from the rats with trial
+    times. Open, (1) the time axis (readings, time before finding the food; time normalised to each
+    trial's length), (2) what an "event" is (readings, time points; contiguous state epochs, counted
+    at their onset), (3) bin width (1 s, a plotting choice). Reproduced when, under one reading,
+    foraging probability exceeds rearing probability in every bin of the final quarter of the
+    approach and the foraging probability rises toward the find (Spearman correlation with time to
+    find negative, p < 0.05). The number of trials and rats used is reported against 1,167 and 10.
+- id: fig1j-rearing-near-wall
+  statement: Rearing is more frequent closer to the arena wall; the fractions of time spent foraging
+    and rearing both have significant linear-regression slopes against radial distance (p < 0.001, 17
+    rats).
+  source: Results, Behavioral states are revealed when animals search inside an arena, paragraph 2;
+    Figure 1J legend
+  quote: Rearing events were more frequent as the rat searched closer to the arena wall since the rat
+    reared to search along the wall ... the slopes of a linear regression are significant for both
+    cases, with p < 0.001
+  statistics:
+  - test: linear regression slope, foraging and rearing fractions against radial distance
+    p: 0.001
+    p_relation: "<"
+    n: 17 rats
+  criterion: Radial distance of the tracked torso from the arena centre (the ellipse fit of the floor
+    boundary when the dataset gives it; otherwise the centre of an ellipse fitted to the tracked
+    positions, an assumption); per distance bin, the fraction of time in foraging and in rearing
+    (pitch, opening comment S, reading a), per rat for 17 rats. Open, (1) the bins (readings, 5 cm and
+    10 cm from 0 to 0.5 m), (2) what is regressed (readings, the per-rat, per-bin fractions; the
+    across-rat averages per bin). The legend does not give the sign of the foraging slope.
+    Reproduced when, under one reading, the rearing slope is positive with p < 0.001 and the foraging
+    slope is significant at p < 0.001; its sign is reported.
+- id: fig2abc-yaw-breathing-coherence
+  statement: Head-torso yaw velocity has a slow component below 5 Hz and a fast one near the sniffing
+    frequency; it is strongly coherent with breathing at 8 to 12 Hz and weakly at 1 to 5 Hz.
+  source: Results, Head movements phase-locked to breathing during both foraging and rearing,
+    paragraph 1; Figure 2A to 2C legends
+  quote: Indeed, the two rhythms are strongly phase-locked in the 8 – 12 Hz band, albeit weakly
+    phase-locked in the 1 – 5 Hz band, that encompasses rhythmic head-turning.
+  criterion: Coherence of head-torso yaw velocity with breathing in foraging, 4 s segments,
+    half-bandwidth 2 Hz, 15 tapers (Figure 2C legend; opening comment, C), with its 0.95 confidence
+    level; phase-locking is significant coherence (Results). The paper shows one rat (582 windows);
+    which rat is not said, so readings (a) each torso-sensor rat, judged in more than half of them,
+    (b) all foraging segments pooled. Reproduced when, under one reading, coherence exceeds the
+    confidence level over at least half of 8 to 12 Hz, and its mean over 8 to 12 Hz is above its
+    mean over 1 to 5 Hz. The spectra of yaw velocity (4 s, half-bandwidth 1 Hz, 7 tapers; Figure 2B)
+    and their peaks near 2 and 11 Hz are reported.
+- id: fig2d-yaw-locked-both-states
+  statement: Head-torso and allocentric head yaw angular velocity, taken separately for clockwise and
+    counterclockwise movements, are rhythmic and phase-locked to breathing in both foraging and
+    rearing, while the sum of the two directions shows no correlation.
+  source: Results, Head movements phase-locked to breathing during both foraging and rearing,
+    paragraph 2; Figure 2D legend
+  quote: We observed that head-torso yaw angular velocity is rhythmic and phase-locked to breathing
+    for both foraging and rearing ... Lastly, phase-locking is also observed for allocentric head
+    yaw-angular velocity and breathing ( Figure 2D ). As a control, the correlation between yaw
+    movement and breathing was lost when the sum of the two directions is considered
+  criterion: Per rat and state, the yaw angular velocity averaged around inspiration onsets,
+    separately in CW and CCW epochs (Results; Figure 2D legend), then averaged over rats with SE
+    (egocentric 17/15 rats, allocentric 33/31 rats in foraging/rearing; rearing epochs under 0.4 s
+    left out). Open, how an epoch is assigned to a direction (readings, by the sign of the velocity at
+    each sample; by the sign of the slow, below 5 Hz, component); the averaging window (plus and
+    minus one sniff cycle, a plotting choice). Rhythmic and locked means a peak of the across-rat
+    average near the onset whose amplitude exceeds 2 SE of the across-rat mean, repeating at the
+    sniff period; the 2 SE bound is a choice made here, as the paper reports no test. Reproduced
+    when, under one reading, this holds for CW and CCW, egocentric and allocentric, in both states,
+    and the CW plus CCW sum has no peak above 2 SE.
+- id: fig2d-yaw-lag-difference
+  statement: The peak of head-torso yaw angular velocity lies close to inspiration onset for both CW
+    and CCW movements, with a time lag 11 ms greater in foraging than in rearing.
+  source: Results, Head movements phase-locked to breathing during both foraging and rearing,
+    paragraph 2; Figure 2D
+  quote: The peak amplitude occurs close to that of the onset of inspiration for both CW and CCW
+    movements and the time-lag is 11 ms greater for foraging than rearing
+  depends_on:
+  - fig2d-yaw-locked-both-states
+  expected:
+    quantity: foraging lag minus rearing lag
+    value: 11
+    tolerance: 1.1
+    unit: ms
+  criterion: The across-rat onset-triggered averages of fig2d-yaw-locked-both-states (egocentric);
+    the lag of the peak nearest the onset, foraging minus rearing. Open, whether the 11 ms is (a) for
+    CW, (b) for CCW, (c) the mean of the two (the sentence allows each). Reproduced when, under one
+    reading, the difference is within tolerance and both peaks lie within a quarter sniff cycle of
+    onset; partially reproduced when foraging lags rearing by a positive amount outside tolerance.
+- id: fig2d-cw-ccw-balance
+  statement: In foraging rats make about equal numbers of CW and CCW head movements, (NCCW - NCW) /
+    (NCCW + NCW) being -0.004 +/- 0.018 for head-torso turns (17 rats, 254 trials) and -0.017 +/-
+    0.028 for allocentric turns (33 rats, 471 trials).
+  source: Results, Head movements phase-locked to breathing during both foraging and rearing,
+    paragraph 2
+  quote: confirming that the rat makes approximately equal numbers of CW versus CCW movements in the
+    foraging state; ( N C C W - N C W ) / ( N C C W + N C W ) = - 0.004 ± 0.018 for egocentric head
+    turning ... and −0.017 ± 0.028 for allocentric head turning (471 total trials and an average
+    across 33 rats)
+  expected:
+  - quantity: egocentric CW/CCW asymmetry index
+    value: -0.004
+    tolerance: 0.018
+  - quantity: allocentric CW/CCW asymmetry index
+    value: -0.017
+    tolerance: 0.028
+  - quantity: trials, egocentric
+    value: 254
+    tolerance: 25.4
+  - quantity: trials, allocentric
+    value: 471
+    tolerance: 47.1
+  criterion: The tolerance is the spread the paper gives (it does not say SD or SEM). Per rat, NCW and
+    NCCW counted over all its trials in foraging, the index computed per rat and averaged over rats.
+    Open, what is counted (readings, (a) peaks of yaw velocity found with the Methods' movement-peak
+    rule, positive peaks CW and negative peaks CCW; (b) CW and CCW epochs of
+    fig2d-yaw-locked-both-states). Reproduced when, under one reading, both indices are within tolerance.
+- id: fig2e-pitch-phase-shift
+  statement: The timing of head pitch angular velocity relative to breathing advances from about a
+    quarter cycle after inspiration onset in foraging to about a quarter cycle before it in rearing,
+    a shift of half a cycle (pi radians).
+  source: Results, Head movements phase-locked to breathing during both foraging and rearing,
+    paragraph 3; Figure 2E legend
+  quote: The timing for the angular velocity of head-pitch relative to breathing advances from roughly
+    a quarter-cycle after the onset of inspiration to roughly a quarter-cycle before the onset. This
+    is half-a cycle in total or equivalently π radians in phase, as the rat changes state from
+    foraging to rearing ( Figure 2E ).
+  expected:
+    quantity: phase shift of pitch velocity relative to breathing, foraging to rearing
+    value: 1.0
+    tolerance: 0.1
+    unit: pi rad
+  criterion: Phase of the significant coherence between head pitch velocity and breathing,
+    half-bandwidth 2 Hz, with the Figure 2D data (33/31 rats), in each state (opening comment, C and
+    P); the shift is the rearing phase minus the foraging phase, wrapped. The Results say pi radians
+    and the Figure 2E legend says "about pi/2 radians"; the paper allows both, so readings (i) pi and
+    (ii) pi/2 (tolerance 0.05 pi), each under the readings of P. Reproduced when the shift is within
+    tolerance of pi under one reading of P; partially reproduced when it matches pi/2 only. The
+    onset-triggered pitch velocity peak lags (after onset in foraging, before onset in rearing) are
+    reported as a check.
+- id: fig2d-roll-state-dependent
+  statement: Head roll angular velocity is correlated with breathing during foraging but this
+    correlation is essentially absent during rearing.
+  source: Results, Head movements phase-locked to breathing during both foraging and rearing,
+    paragraph 3; Figure 2D
+  quote: the correlation of head-roll angular velocity with breathing is apparent during foraging but
+    is essentially absent during rearing (gray curve, Figure 2D )
+  criterion: The across-rat inspiration-onset-triggered average of head roll velocity per state, as
+    in fig2d-yaw-locked-both-states (33/31 rats). The paper gives no test; the 2 SE bound of that
+    claim is used. Reproduced when the foraging average has a peak near onset above 2 SE and the
+    rearing average has none; the peak-to-trough amplitudes are reported. Coherence of roll velocity
+    with breathing (half-bandwidth 2 Hz, opening comment C) is shown as a variant.
+- id: figs1-neck-locked-to-head
+  statement: The activity of each of the five neck muscles is phase-locked with head movement.
+  source: Results, Neck muscles phase-locked to breathing during both foraging and rearing, paragraph
+    2; Figure S1B to S1D legends
+  quote: The activities of all five neck muscles were phase-locked with head movements ( Figure S1B –
+    D ), thus confirming their individual roles as drivers of head movement.
+  criterion: Coherence of each neck muscle's EMG envelope with head yaw velocity in foraging, pooled
+    over rats (SM 7, CM 8, CT 11, SP 10, BC 7), 4 s segments, half-bandwidth 1 Hz, 7 tapers (Figure S1C
+    legend; opening comment, C), and with head-torso yaw velocity for the torso-sensor rats.
+    Phase-locking is coherence above the 0.95 confidence level (Results). Reproduced when, for all
+    five muscles, head yaw coherence is significant somewhere in the sniffing band (readings, 8 to 14
+    Hz; at 11 Hz); partially reproduced for three or four. Segment counts are reported against the
+    legend (SM 1803, CM 2039, CT 3013, SP 2557, BC 1435).
+- id: fig3e-neck-onset-modulation
+  statement: The EMG envelopes of all five neck muscles are correlated with inspiration onset; the
+    sternomastoid has its greatest modulation in rearing, while the other four have greater amplitude
+    and a simpler rhythm in foraging.
+  source: Results, Neck muscles phase-locked to breathing during both foraging and rearing, paragraph
+    2; Figure 3E legend
+  quote: We further observed that the activation of all five neck muscles were correlated with the
+    onset of sniffing ( Figure 3E ). ... The sternomastoid muscle is unique in that it has the greatest
+    amplitude of modulation for rearing, in concordance with the associated change in pitch. All other
+    ventral and dorsal muscles have a greater amplitude and present a simpler rhythmic pattern during
+    foraging as opposed to rearing.
+  criterion: Per rat and muscle, the EMG envelope averaged around inspiration onsets of sniff cycles
+    of 4 to 14 Hz (Figure 3E legend), with SE, by state (foraging, between, rearing; opening comment,
+    S). Correlated means a modulation (peak to trough within one cycle) larger than 2 SE, a bound
+    chosen here as no test is given. Amplitude is compared within a rat and muscle, so the
+    normalisation, not given for Figure 3E, does not matter. Rats per opening comment R. Reproduced
+    when all five muscles are modulated in foraging, SM's modulation is larger in rearing than in
+    foraging, and CM, CT, SP and BC are larger in foraging; partially reproduced when four of these
+    five comparisons hold. "Simpler rhythmic pattern" is not judged; the averages are shown. Onset
+    counts are reported against the legend's example rats.
+- id: fig4d-orofacial-timing
+  statement: From foraging to rearing the vibrissa intrinsic muscle changes its waveform from sine to
+    sawtooth with little change in timing, while nasolabialis and deflector nasi activity is delayed.
+  source: Results, Vibrissa, facial, and nose muscles lock to breathing for both foraging and rearing,
+    paragraph 2; Figure 4D legend
+  quote: A change in the shape of the waveform from sine- to sawtooth-like is seen for intrinsic muscle
+    activity (3 rats) in the transition from foraging to rearing, i.e., increasing pitch-angle,
+    although timing is largely unchanged. In contrast to the case for the intrinsic muscle,
+    nasolabialis activity (3 rats) and deflector nasi activity (7 rats) are retarded in time across the
+    transition from foraging to rearing.
+  criterion: Onset-triggered EMG envelope averages for VI, NL and DN as in fig3e-neck-onset-modulation
+    (4 to 14 Hz cycles; opening comment S and R). Timing is the lag of the largest peak within the
+    cycle after onset. Reproduced when the NL and DN peak lags are later in rearing than in foraging,
+    and the change for VI is smaller than the change for each of NL and DN. The waveform shape is
+    shown with the rise and fall times of the VI cycle; no threshold for "sawtooth" is in the paper,
+    so shape is reported, not judged.
+- id: fig5a-neck-subgroups
+  statement: In foraging sternomastoid and cleidomastoid fire most at exhalation and clavotrapezius,
+    splenius and biventer cervicis just after inspiration onset, about -0.75 pi apart; in rearing SM
+    and CM shift to inspiration onset, the second group's modulation weakens and moves toward
+    expiration, and the difference between the groups is kept.
+  source: Results, Shifts in phase among motor actions and breathing between foraging and rearing,
+    paragraph 1; Figure 5A
+  quote: During foraging, these two muscles are maximally activated upon exhalation ( Figure 5A ). When
+    the animal switched from the foraging to the rearing state, the activities of these muscles
+    dramatically shifted to coincide with the onset of inspiration. ... These three muscles were
+    maximally activated just after the onset of inspiration as the rat foraged, with a phase
+    difference of about - 0.75 π radians compared to the first subgroup ( Figure 5A ). Here, when the
+    animal switched from foraging to rearing, the modulation of the clavotrapezius, splenius, and
+    biventer cervicis muscles by breathing is diminished and shifted toward a peak modulation at
+    expiration. The phase difference between muscle subgroups is maintained.
+  expected:
+    quantity: phase of CT/SP/BC peak minus SM/CM peak, foraging
+    value: -0.75
+    tolerance: 0.075
+    unit: pi rad
+  criterion: Per rat and muscle, EMG envelope peaks (Methods' EMG peak rule), each given its phase in
+    its sniff cycle (0 at onset, 2 pi at the next onset; cycles of 4 to 14 Hz, as in the Figure 5C
+    legend), by state; the probability density of peak phase (Figure 5A); its mode is the phase of
+    maximal activation. Inspiration runs from onset to the thermocouple peak, expiration from there
+    to the next onset. Group phase is the circular mean of the members' modes. Open, the density
+    bin (readings, pi/8 and pi/16) and rats (opening comment, R). Reproduced when, under one reading,
+    (1) SM and CM modes lie in expiration in foraging and within pi/4 of onset in rearing, (2) CT, SP
+    and BC modes lie in inspiration in foraging and in expiration in rearing, with a smaller
+    modulation depth (maximum over minimum of the density) in rearing, (3) the foraging group
+    difference is within tolerance, and (4) the rearing group difference is within 0.25 pi of the
+    foraging one ("maintained"; a bound chosen here). Partially reproduced when three of the four
+    hold.
+- id: fig5b-neck-coherence-significant
+  statement: All five neck muscles are significantly coherent with breathing in foraging, at 8 to 14
+    Hz, and in rearing, at 6 to 11 Hz.
+  source: Results, Shifts in phase among motor actions and breathing between foraging and rearing,
+    paragraph 2; Figure 5B legend
+  quote: All five pairs of neck muscles were significantly modulated by breathing during both
+    foraging, at 8 to 14 Hz, and rearing, at 6 to 11 Hz ( Figure 5B )
+  criterion: Coherence of each muscle's EMG envelope with breathing per state, pooled over rats (SM 7,
+    CM 8, CT 11, SP 10, BC 7), 4 s segments, half-bandwidth 1 Hz, 7 tapers, jackknife SE, 0.95
+    confidence level (Figure 5B legend; opening comment, C and S for segment states). Reproduced when,
+    for all five muscles, coherence exceeds the confidence level over most (more than half) of 8 to
+    14 Hz in foraging and of 6 to 11 Hz in rearing; partially reproduced when this holds for all
+    five in foraging only. Segment counts are reported against the legend (foraging SM 1,803, CM
+    2,039, CT 3,013, SP 2,557, BC 1,435; rearing 67, 74, 158, 110, 115).
+- id: fig5b-neck-phase-shifts
+  statement: Sternomastoid, cleidomastoid, splenius and biventer cervicis shift their phase relative to
+    breathing by about pi radians from foraging to rearing; clavotrapezius, in phase with SP and BC in
+    foraging, shifts by only about pi/2.
+  source: Results, Shifts in phase among motor actions and breathing between foraging and rearing,
+    paragraph 2; Figure 5B; Figure 7A legend
+  quote: Four of the five neck muscles, i.e., the sternomastoid, cleidomastoid, splenius, and biventer
+    cervicis, shifted their phases with respect to breathing by ~ π radians as the animal switched
+    between foraging and rearing ( Figure 5B ). The exception is the clavotrapezius muscle, which is in
+    phase with the splenius and biventer cervicis muscles during foraging, but only shifted its phase
+    relationship with breathing by ~ π / 2 radians when the animal switched to rearing.
+  depends_on:
+  - fig5b-neck-coherence-significant
+  expected:
+  - quantity: absolute phase shift, SM
+    value: 1.0
+    tolerance: 0.1
+    unit: pi rad
+  - quantity: absolute phase shift, CM
+    value: 1.0
+    tolerance: 0.1
+    unit: pi rad
+  - quantity: absolute phase shift, SP
+    value: 1.0
+    tolerance: 0.1
+    unit: pi rad
+  - quantity: absolute phase shift, BC
+    value: 1.0
+    tolerance: 0.1
+    unit: pi rad
+  - quantity: absolute phase shift, CT
+    value: 0.5
+    tolerance: 0.05
+    unit: pi rad
+  criterion: The coherence phase of fig5b-neck-coherence-significant at the sniffing frequency in each
+    state (opening comment, P), rearing minus foraging, wrapped, absolute value. In phase in foraging
+    means the CT phase within 0.25 pi of the SP and BC phases (a bound chosen here). Reproduced when,
+    under one reading of P and C, the five shifts are within tolerance and CT is in phase with SP and
+    BC; partially reproduced when three or four shifts are.
+- id: fig5c-orofacial-activation-phase
+  statement: In foraging the vibrissa intrinsic muscle fires at the start of inspiration, the
+    nasolabialis after a delay, and the deflector nasi twice, mid and end of inspiration; in rearing
+    VI fires closer to onset, NL later, and DN during expiration.
+  source: Results, Shifts in phase among motor actions and breathing between foraging and rearing,
+    paragraph 3; Figure 5C legend
+  quote: During foraging, the intrinsic vibrissa muscles (4 bilaterally and 1 unilaterally implanted
+    rat) are activated at the start of inspiration, with the retractor nasolabialis (3 bilateral)
+    activated after a delay ( Figure 5C ). Interestingly, the EMG envelope of the deflector nasi
+    muscle (3 bilateral and 4 unilateral) consists of two peaks, one in the middle and one at the end
+    of inspiration ... A small change occurred for the intrinsic muscles, which are activated closer
+    to the onset of inspiration, and for the retractor nasolabialis, which is activated later in the
+    sniff-cycle. A large change occurred for the deflector nasi muscle, which is now activated during
+    expiration ( Figure 5C ).
+  criterion: Peak-phase densities per rat and muscle as in fig5a-neck-subgroups (cycles of 4 to 14 Hz,
+    Figure 5C legend; opening comment S and R). Inspiration is split into thirds for "start",
+    "middle" and "end" (a choice made here). Reproduced when, under one reading, in foraging the VI
+    mode is in the first third of inspiration, the NL mode is later than VI, and the DN density has
+    two local maxima within inspiration, one in its middle and one in its last third; in rearing the
+    VI mode is nearer onset than in foraging, the NL mode later than in foraging, and the DN mode in
+    expiration. Partially reproduced when the DN findings hold and one of the VI or NL ones fails.
+- id: fig5d-orofacial-phase-shifts
+  statement: From foraging to rearing the coherence phase with breathing shifts by about pi/4 for the
+    vibrissa intrinsic and nasolabialis muscles and by about 0.65 pi for the deflector nasi.
+  source: Results, Shifts in phase among motor actions and breathing between foraging and rearing,
+    paragraph 4; Figure 5D legend
+  quote: The phase shifts for the intrinsic and nasolabialis muscles are small, about π/4 radians,
+    between foraging and rearing. In contrast, the deflector nasi shifts its phase relationship with
+    breathing by ~ 0.65 π radians when the animal switches to rearing ( Figure 5D ).
+  expected:
+  - quantity: absolute phase shift, VI
+    value: 0.25
+    tolerance: 0.025
+    unit: pi rad
+  - quantity: absolute phase shift, NL
+    value: 0.25
+    tolerance: 0.025
+    unit: pi rad
+  - quantity: absolute phase shift, DN
+    value: 0.65
+    tolerance: 0.065
+    unit: pi rad
+  criterion: Coherence of each muscle's EMG envelope with breathing per state, pooled over rats (VI 5,
+    NL 3, DN 7), 4 s segments, half-bandwidth 1 Hz, 7 tapers (Figure 5D legend, "parameters as in panel
+    B"; opening comment C), significant at the 0.95 level in the sniff band of each state; the phase
+    shift as in fig5b-neck-phase-shifts (opening comment, P). Reproduced when, under one reading, all
+    three shifts are within tolerance; partially reproduced when the DN shift is within tolerance and
+    the VI and NL shifts are both below 0.5 pi. Window counts are reported against the legend (VI
+    648/72, NL 288/55, DN 1,668/122).
+- id: figs2ab-dn-unilateral
+  statement: Bilateral coactivation of the deflector nasi predominates in both states, but unilateral
+    activation is more common in foraging than in rearing (3 rats).
+  source: Results, Shifts in phase among motor actions and breathing between foraging and rearing,
+    paragraph 5; Figure S2A and S2B legends
+  quote: Bilateral coactivation of deflector nasi muscle predominates under all conditions, yet
+    unilateral activation is more prevalent during foraging than during rearing ( Figure S2A , B ).
+  criterion: In the 3 rats with bilateral DN, EMG peaks (Methods' EMG peak rule) on each side; a peak
+    is bilateral when the other side has a peak nearby, else unilateral. The window is not given;
+    readings (a) within a quarter of the rat's median sniff period, (b) within the same sniff cycle.
+    Also the coherence of right with left DN envelopes, 4 s segments, half-bandwidth 2 Hz, 15 tapers
+    (Figure S2B legend; 692 foraging and 20 rearing segments). Reproduced when, under one reading,
+    the unilateral fraction is below 0.5 in both states and higher in foraging than in rearing (pooled
+    over the 3 rats; per rat shown). The coherence at the sniffing frequency (lower in foraging is the
+    expected direction) is reported as support.
+- id: figs2c-dn-ct-order
+  statement: Nose twitching is phase-locked to head movement in both states; deflector nasi activation
+    lags clavotrapezius activation in foraging and precedes it in rearing.
+  source: Results, Shifts in phase among motor actions and breathing between foraging and rearing,
+    paragraph 5; Figure S2C legend
+  quote: Further to this point, nose twitching was phase-locked to head movement during both foraging
+    and rearing ( Figure S2C ). Yet activation of the defector nasi muscle lags activation of the
+    clavotrapezius muscle during foraging, but precedes activation of the clavotrapezius muscle during
+    rearing.
+  criterion: Coherence of the left DN with the left CT envelope, 3 rats, 4 s segments, half-bandwidth
+    2 Hz, 15 tapers, with jackknife SE and the 0.95 confidence level (Figure S2C legend; 842 foraging
+    and 87 rearing segments). Locked means coherence above the confidence level in the sniff band of
+    the state. Lead and lag are from the coherence phase at the sniffing frequency (opening comment,
+    P), with the sign fixed by the cross-spectrum convention checked on a shifted copy of one
+    signal. Reproduced when, under one reading of P, both states are locked and the sign of the
+    phase reverses with DN lagging in foraging and leading in rearing. The lag of the peak of the
+    envelope cross-correlation is shown as a variant.
+- id: figs2d-ipsilateral-whisk-nose
+  statement: During head turns the vibrissa intrinsic and deflector nasi muscles ipsilateral to the
+    turn are more active than the contralateral ones.
+  source: Results, Shifts in phase among motor actions and breathing between foraging and rearing,
+    paragraph 5; Figure S2D legend
+  quote: The most salient observation is that the vibrissa intrinsic and the deflector nasi muscles on
+    the side of the head ipsilateral to a head-turn have greater magnitudes than those on the
+    contralateral side ( Figure S2D ).
+  criterion: Per rat with bilateral VI or DN, each EMG envelope normalised with its median at zero and
+    its 10th to 90th percentile range set to one (Figure S2D legend), averaged around CCW and CW peaks
+    of head yaw velocity (Methods' movement peak rule). A CW turn (seen from above) turns the head
+    right, so the right muscle is ipsilateral; CCW the left. Magnitude is the peak of the average
+    within plus and minus 0.1 s of the yaw peak (a window chosen here, about one sniff cycle).
+    Reproduced when, for both VI and DN, the ipsilateral peak exceeds the contralateral peak for
+    both turn directions in more than half of the rats (opening comment, R). Head-torso yaw is a
+    variant.
+- id: fig6bc-two-yaw-clusters
+  statement: In foraging, peaks of head-torso yaw velocity, for both CW and CCW turns, fall in two
+    clusters in the sniff cycle, one inspiratory and one expiratory, centred near 0.96 and 4.28
+    radians (17 rats).
+  source: Results, Inspiration occurs at the transition from outward to inward horizontal turns,
+    paragraph 1; Figure 6B and 6C legends
+  quote: For both counterclockwise and clockwise head-turns, the location of the peaks forms two
+    clusters within the spectral band of sniffing. One cluster occurs during the inspiratory phase of
+    a head-turn and the other during the expiratory phase ( Figure 6B ).
+  expected:
+  - quantity: inspiratory cluster centre
+    value: 0.96
+    tolerance: 0.096
+    unit: rad
+  - quantity: expiratory cluster centre
+    value: 4.28
+    tolerance: 0.428
+    unit: rad
+  criterion: Peaks of head-torso yaw velocity (Methods' movement peak rule; positive CW, negative CCW)
+    in foraging, each given its phase in its sniff cycle; cycles of 8 to 14 Hz (Figure S3 legend, "8 -
+    14 Hz in panels C-F"; foraging). The density of phases pooled over 17 rats (Figure 6C). The Figure
+    6C legend uses the centres to define its windows, so the centres are a reading of the paper,
+    tested here as the two largest modes of the density. Open, the density bin (readings, pi/8 and
+    pi/16). Reproduced when, for CW and CCW, the density has two modes within tolerance of the two
+    centres; partially reproduced when bimodal with one mode outside tolerance.
+- id: fig6de-inward-on-inspiration
+  statement: In foraging, whether a head turn falls in inspiration or expiration depends on where the
+    head is relative to the midline (p < 0.001 in 16 of 17 rats); inward turns occur more often in
+    inspiration and outward turns in expiration, for both directions.
+  source: Results, Inspiration occurs at the transition from outward to inward horizontal turns,
+    paragraph 2; Figure 6D and 6E legends
+  quote: We found that the division of inspiration and expiration events depends on the location of
+    the head relative to the midline of the animal ( p < 0.001 in 16 of 17 rats, Kolmogorov-Smirnov
+    test) ( Figure 6D ). Inward turns, i.e., toward the midline, are more likely to occur during
+    inspiration for both counterclockwise and clockwise head rotations ( Figure 6E ).
+  statistics:
+  - about: head-torso yaw angle at INS against EXP peaks, per rat
+    test: Kolmogorov-Smirnov test
+    p: 0.001
+    p_relation: "<"
+    n: 16 of 17 rats
+  depends_on:
+  - fig6bc-two-yaw-clusters
+  expected:
+    quantity: rats with p < 0.001
+    value: 16
+    tolerance: 1.6
+    unit: rats
+  criterion: The peaks of fig6bc-two-yaw-clusters labelled INS or EXP by phase window. The paper gives
+    two windows, readings (a) pi/2 wide, centred at 0.96 and 4.28 rad (Figure 6C legend), (b) [0.05 pi,
+    0.55 pi] and [1.1 pi, 1.6 pi] (Figure S3 legend). Per rat, a two-sample Kolmogorov-Smirnov test of
+    the head-torso yaw angle at INS against EXP peaks. Open, the direction (readings, CW and CCW tested
+    separately, a rat counting when both are significant; peaks of both directions pooled). Inward is
+    CCW with the head right of the midline (angle positive) and CW with the head left (angle
+    negative). Reproduced when, under one reading, at least 15 rats are significant at p < 0.001 and,
+    pooled over rats, the median yaw angle at INS-CCW peaks exceeds that at EXP-CCW peaks and the
+    median at INS-CW is below that at EXP-CW; partially reproduced when the direction holds with 9 to
+    14 rats significant.
+- id: figs3ab-rearing-less-evident
+  statement: In rearing the dependence of inspiratory versus expiratory turns on head position is less
+    evident, significant for CCW turns (p = 0.0013, 269 INS and 458 EXP) but not for CW turns (p =
+    0.16, 400 INS and 424 EXP), pooled over 17 rats.
+  source: Results, Inspiration occurs at the transition from outward to inward horizontal turns,
+    paragraph 3; Figure S3A and S3B legends
+  quote: The inward versus outward dependence of horizontal head movement with sniffing is less evident
+    when the rat is in the rearing state ( p = 0.0013 for CCW and p = 0.16 for CW head movements;
+    Kolmogorov-Smirnov test)
+  statistics:
+  - about: CCW, yaw angle at INS against EXP scans, rearing
+    test: Kolmogorov-Smirnov test
+    p: 0.0013
+    n: 269 INS and 458 EXP scans from 17 rats
+  - about: CW, yaw angle at INS against EXP scans, rearing
+    test: Kolmogorov-Smirnov test
+    p: 0.16
+    n: 400 INS and 424 EXP scans from 17 rats
+  depends_on:
+  - fig6de-inward-on-inspiration
+  expected:
+  - quantity: INS CCW scans, rearing
+    value: 269
+    tolerance: 26.9
+  - quantity: EXP CCW scans, rearing
+    value: 458
+    tolerance: 45.8
+  - quantity: INS CW scans, rearing
+    value: 400
+    tolerance: 40
+  - quantity: EXP CW scans, rearing
+    value: 424
+    tolerance: 42.4
+  criterion: As fig6de-inward-on-inspiration in rearing, with INS and EXP windows [0.05 pi, 0.55 pi]
+    and [1.1 pi, 1.6 pi] and cycles of 6 to 10 Hz (Figure S3 legend), scans pooled over 17 rats, one
+    Kolmogorov-Smirnov test per direction. The CW result is a claim of absence, judged on this test at
+    p < 0.05. Reproduced when the CCW test gives p < 0.05, the CW test p >= 0.05, and the KS statistic
+    for each direction is smaller in rearing than in foraging (pooled the same way); the four counts
+    are reported against the expected values. Partially reproduced when the KS statistics are smaller
+    in rearing but the p-values fall otherwise.
+- id: figs3cdef-other-features
+  statement: Inspiratory and expiratory head turns also differ in distribution of radial position in
+    the arena (p < 0.01 in 5 of 17 rats), locomotion speed (p < 0.001 in 11 of 17) and head-turn speed
+    (p < 0.001 in 16 of 17).
+  source: Results, Inspiration occurs at the transition from outward to inward horizontal turns,
+    paragraph 4; Figure S3C to S3F legends
+  quote: We find a bimodal distribution for the radial location in the arena ( p < 0.01 in 5 of 17
+    rats, Kolmogorov-Smirnov test) ( Figure S3C , D ), for the locomotion speed ( p < 0.001 in 11 of 17
+    rats, Kolmogorov-Smirnov test) ( Figure S3E ), and for the instantaneous speed of the head-turn ( p
+    < 0.001 in 16 of 17 rats, Kolmogorov-Smirnov test) ( Figure S3F ).
+  statistics:
+  - about: radial location, INS against EXP
+    test: Kolmogorov-Smirnov test
+    p: 0.01
+    p_relation: "<"
+    n: 5 of 17 rats
+  - about: locomotion speed, INS against EXP
+    test: Kolmogorov-Smirnov test
+    p: 0.001
+    p_relation: "<"
+    n: 11 of 17 rats
+  - about: head-turn speed, INS against EXP
+    test: Kolmogorov-Smirnov test
+    p: 0.001
+    p_relation: "<"
+    n: 16 of 17 rats
+  depends_on:
+  - fig6de-inward-on-inspiration
+  expected:
+  - quantity: rats significant, radial location
+    value: 5
+    tolerance: 0.5
+    unit: rats
+  - quantity: rats significant, locomotion speed
+    value: 11
+    tolerance: 1.1
+    unit: rats
+  - quantity: rats significant, head-turn speed
+    value: 16
+    tolerance: 1.6
+    unit: rats
+  criterion: The INS and EXP foraging scans of fig6de-inward-on-inspiration (8 to 14 Hz cycles, both
+    window readings). Per scan, the distance to the arena wall (Figure S3D; arena radius 0.5 m, centre
+    as in fig1j-rearing-near-wall), the locomotion speed as the time derivative of the tracking data
+    (Figure S3E legend), and the head-torso yaw speed at the peak. Per rat, a two-sample
+    Kolmogorov-Smirnov test of INS against EXP for each, at p < 0.01, p < 0.001 and p < 0.001. Open,
+    whether CW and CCW are pooled (readings, pooled; separately, a rat counting when either is
+    significant). Reproduced when, under one reading, the three counts are within tolerance (counts
+    are whole rats, so 5 and 11 must match exactly, 16 within one); partially reproduced when two are.
+- id: figs3f-expiratory-turns-faster
+  statement: The maximal head speed is in general greater in expiratory turns than in inspiratory
+    turns.
+  source: Results, Inspiration occurs at the transition from outward to inward horizontal turns,
+    paragraph 4; Figure S3F; Discussion, paragraph 3
+  quote: In general, the maximal head-speed during expiratory turns is greater than the maximal speed
+    in inspiratory turns ( Figure S3F ).
+  depends_on:
+  - fig6de-inward-on-inspiration
+  criterion: The head-torso yaw speed at each INS and EXP foraging peak (fig6de-inward-on-inspiration,
+    both window readings). The paper shows one rat and gives no test. Reproduced when the median speed
+    of EXP peaks exceeds that of INS peaks in more than half of the 17 rats and pooled over rats
+    (opening comment, R, both readings); the per-rat medians are reported.
+- id: figs3g-bilateral-coactivation
+  statement: Left and right neck muscles are coactivated, their cross-correlation peaking at zero lag
+    for all five muscles; the cleidomastoid alone also shows peaks at plus and minus 0.25 s, tied to
+    slow head orientation.
+  source: Results, Inspiration occurs at the transition from outward to inward horizontal turns,
+    paragraph 5; Figure S3G legend
+  quote: This indicates that bilateral muscles are coactivated, as occurs at most joints 45 , and the
+    net torque determines the resultant direction of the head-rotation. Yet the cleidomastoid muscle,
+    unlike the other four neck muscles, showed peaks at ± 0.25 s in the cross-correlation between its
+    left and right instantiations ( Figure S3G )
+  expected:
+    quantity: lag of CM side peaks
+    value: 0.25
+    tolerance: 0.025
+    unit: s
+  criterion: Per rat with a bilateral neck implant, the cross-correlation of left and right EMG
+    envelopes in foraging, averaged over 4 s segments with SE (Figure S3G legend; SM and CM 34, CT 152,
+    SP and BC 144 segments in the example rats). The text's preceding sentence says "relative to
+    breathing", but the panels it cites (S1D, S3G) show left against right; the left-right reading is
+    used. Open, whether envelopes are mean-subtracted and normalised (readings, Pearson
+    cross-correlation coefficient; raw cross-covariance). Reproduced when, for all five muscles, the
+    largest peak is within 0.025 s of zero lag, and CM (but none of the other four) has local maxima
+    at plus and minus 0.25 s within tolerance that exceed 2 SE of the surrounding trough (a bound
+    chosen here); opening comment R for rats.
+- id: model-neck-three-oscillators
+  statement: In the three-oscillator model, with neck intrinsic frequency 9.5 Hz and breathing at 11
+    Hz (foraging) or 8 Hz (rearing), a delay of 20 ms with coupling 19.2 rad/s gives a phase shift of
+    pi between states, and an inhibitory neck-neck coupling of -13.2 rad/s gives the -0.75 pi offset
+    between neck groups.
+  source: STAR Methods, Model, Application, Breathing drives the neck oscillator; Figure S4A;
+    Discussion, Phase shift among behavioral states
+  quote: A plausible pair of solutions is τ = 20 m s and Γ B = 19.2 r a d / s . ... We find Γ N = -
+    13.2 r a d / s from Eq (23) .
+  expected:
+  - quantity: neck coupling strength for tau = 20 ms
+    value: 19.2
+    tolerance: 1.92
+    unit: rad/s
+  - quantity: neck-neck coupling
+    value: -13.2
+    tolerance: 1.32
+    unit: rad/s
+  criterion: A computation from the paper's equations, not a test on recorded data. Solve Eq (30) for
+    Gamma_B with tau = 20 ms, omega_N = 19 pi rad/s, omega_B = 22 pi and 16 pi rad/s and a shift of
+    magnitude pi, under the bound of Eq (24); and Eq (23) for Gamma_N with beta = -0.75 pi. Which
+    omega_B enters Eq (23) and which arcsine branch is taken are open; readings, foraging or rearing
+    omega_B, principal or second branch, the magnitude of Gamma_N compared and its sign from mutual
+    inhibition (Gamma_N < 0, Methods). Reproduced when both values are within tolerance under one
+    reading. A variant uses the centre frequencies and neck phase shifts measured in
+    fig1h-sniff-frequency-by-state and fig5b-neck-phase-shifts.
+- id: model-nose-two-oscillators
+  statement: In the two-oscillator model of breathing driving the nose, a delay of 10 ms with coupling
+    11.8 rad/s gives the 0.65 pi phase shift of the deflector nasi between states.
+  source: STAR Methods, Model, Application, Breathing drives the nose oscillator; Figure S4B;
+    Discussion, Phase shift among behavioral states, paragraph 3
+  quote: A plausible pair of solutions is τ = 10 m c and Γ B = 11.8 r a d / s .
+  expected:
+    quantity: nose coupling strength for tau = 10 ms
+    value: 11.8
+    tolerance: 1.18
+    unit: rad/s
+  criterion: A computation from the paper's equations, not a test on recorded data. Solve Eq (31) for
+    Gamma_B with tau = 10 ms ("10 m c" in the text, read as ms, as the Discussion gives 10 ms),
+    omega_N = 19 pi rad/s, omega_B = 22 pi and 16 pi rad/s and a shift of magnitude 0.65 pi, under the
+    bound of Eq (7). Reproduced when the solution is within tolerance. A variant uses the DN shift
+    measured in fig5d-orofacial-phase-shifts.
