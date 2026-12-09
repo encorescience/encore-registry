@@ -1,0 +1,1569 @@
+# Claims for Heiser, Kiessler, Roggenbach, Ibanez, Wieckhorst, Helmchen, Gjorgjieva & Wahl
+# (2025), "Brain-wide microstrokes affect the stability of memory circuits in the hippocampus",
+# Nature Communications, doi:10.1038/s41467-025-58688-4, on DANDI:001184.
+#
+# Provenance: written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub
+# Actions"), 2026-12-09, protocol pilot-20 as stated in docs/protocol.md (Reader, steps 1 to 4).
+#
+# Text read: the version of record (paper/10.1038-s41467-025-58688-4.txt, Europe PMC
+# PMC11992252, open access JATS): main text, figure legends, Methods, Data and Code
+# availability. The Supplementary Information (41467_2025_58688_MOESM1_ESM.pdf: Table S1 with
+# the test and exact p-value of every significant comparison, Table S2 with each mouse's ID,
+# strain, sex, group and neurons imaged per session, Figures S1 to S8 with legends) is in the
+# same text file and was read there; the PDF was not opened, as the text was legible. The
+# Source Data workbook and the Peer Review file are not under paper/ and were not read.
+# Figure panels were read from their legends and the Results; no claim needs a value read off
+# a plot.
+#
+# Code read (Code availability, Zenodo doi:10.5281/zenodo.14906653): the GitHub repository
+# Wahl-lab/Heiser_BrainwideMicrostrokes, tag v1, commit
+# 2bc9f982a7805f62087403634660c4a9a51cc74b (2025-01-28). It holds the DataJoint table code of
+# the analysis (vr_behavior/hheise_behav.py, experimental_groups/hheise_grouping.py,
+# 2p_imaging, single_cell_tracking, linear_corridor_analysis/hheise_placecell.py and
+# pc_classifier.py, place_cell_transitions, pvc/hheise_pvc.py, bayesian_decoder,
+# functional_connectivity with the Kiessler_Gjorgjieva scripts for Fig 4E to G and Fig 5A, C,
+# D), example files from one session of mouse 41, and animal_groups.csv (each mouse's group and
+# relative early and late performance). It is not runnable without the lab database. The
+# helper modules preprint.data_cleaning and placecell_heatmap_transition_functions
+# (transition_matrix, quantify_stability_split, stability_sankey) are imported but not in the
+# repository, and no code for Fig 1F, G, Fig 3A, Fig 5B, E, F, G, Figs S1 to S8 or the
+# statistics (run in Prism v10) is in it.
+#
+# Data the paper used (Methods; Table S2).
+# - 25 mice aged 5 to 7 months (5 male, 20 female): C57BL/6 with AAV GCaMP6f, GP5.17
+#   (Thy1-GCaMP6f) and one Snap25-Cre x CaMKII-tTA x Ai93D mouse. Table S2 lists the 20 mice
+#   the analyses use (IDs 33, 41, 63, 69, 83, 85, 86, 89, 90, 91, 93, 95, 108, 110, 111, 113,
+#   114, 115, 116, 122) with group: Sham 11 (33, 83, 91, 93, 95, 108, 111, 114, 115, 116, 122),
+#   Recovery 5 (85, 86, 89, 90, 113), No Recovery 4 (41, 63, 69, 110); Stroke is Recovery plus
+#   No Recovery (9). animal_groups.csv in the code also lists mouse 112 (Control); the code
+#   drops it from the neural analyses (no matched cells).
+# - Head-fixed mice ran a 4 m linear VR corridor with four 40 cm reward zones centred at 30,
+#   137, 243 and 350 cm; licks at a capacitive spout; rewards for licks in a zone. Two-photon
+#   imaging of CA1 (512 x 512 px, 830 x 830 um, 30 Hz), CaImAn ROIs and dF/F, CASCADE spike
+#   probabilities; cells matched across sessions by hand-confirmed tracking. Five baseline
+#   sessions over the healthy phase, microsphere (20 um) injection into the left common
+#   carotid artery or sham surgery on day 0 after the last baseline session, then sessions
+#   every third day up to 4 weeks. Histology 6 to 8 weeks after injection: microsphere counts
+#   and lesion volumes per Allen region, extrapolated to the whole brain. Sensorimotor tests
+#   (neurological deficit score, forelimb grasping, open field) outside the VR.
+# - Measured variables: VR position, running speed, licks, rewards, dF/F and deconvolved
+#   activity per ROI per session, ROI positions, cell matches across sessions; histology
+#   counts; sensorimotor scores.
+#
+# Definitions taken from the paper and code, used by the criteria below.
+# - Phases (Methods, Experimental stages & groups): healthy (before injection), early
+#   post-stroke (up to 7 days after injection), late post-stroke (more than 7 to 28 days).
+#   The code cuts differently in places: place_cell_transitions.py and
+#   stable_unstable_classification.py put days 1 to 7 in early (with days aligned to the 3-day
+#   grid, day 1 dropped from transitions); hheise_pvc.py puts pairs starting before day 6 in
+#   early; the Kiessler_Gjorgjieva utilities put days 1 to 6 in early and 7 on in late, and use
+#   the last three healthy sessions as healthy for Fig 5. The Methods cut is the main reading
+#   and the code's cut for the panel is a variant.
+# - Per-mouse values: "data points in figures represent individual animals, with analyses
+#   performed per session and averaged across days of each experimental phase" (Methods, Data
+#   management and statistical analysis). Values are mean +- SD unless a legend says SEM
+#   (Fig 5D, 5G, S5B).
+# - Task performance (Methods, Training protocol): licks binned in 120 spatial bins per
+#   session, lick probability per bin as the fraction of trials with at least one lick, spatial
+#   information SI = sum p_i (l_i / l) log2(l_i / l) with p_i the occupancy fraction. Relative
+#   performance divides by the mean of the last three healthy sessions (code README, section 2,
+#   and hheise_grouping.py, pre_days=3).
+# - Groups (Methods, Experimental stages & groups; Figure S7A; hheise_grouping.py): injected
+#   mice with mean relative performance below 75% in both early and late phases are No
+#   Recovery, below 75% in early only are Recovery; injected mice above 75% in both phases with
+#   sphere counts not above sham are pooled with sham. The code's early value is the mean over
+#   sessions from day 2 to the early cut (day 1 dropped unless include_d1); its late value is
+#   the mean of the last n sessions or of sessions from a late day, with n and the day held in
+#   the database, not the repository. Methods phase means are the main reading.
+# - Place cells (Methods, Linear corridor analysis): dF/F and occupancy binned in 5 cm bins
+#   (80 bins) over frames with speed above 5 cm/s, smoothed with a Gaussian (sigma 5 cm);
+#   putative fields above 25% of the difference between the maximum and the baseline (mean of
+#   the lowest quartile); fields at least 15 cm wide, mean dF/F in the field 6 times that
+#   outside, significant transients (at least 0.5 s above 3 sigma, sigma from the FWHM of the
+#   dF/F distribution) for at least 20% of the time in the field; p_pf from 1000 shuffles of
+#   50-frame pieces, p_pf <= 0.05. The parameter file in the code
+#   (linear_corridor_analysis/place_cell_params.txt) has trans_thresh 4 and fluo_infield 7
+#   where the Methods say 3 sigma and 6 times; the Methods are the main reading, the code's
+#   values a variant.
+# - Within-session stability (Methods): Pearson r of the spatial map between first and second
+#   halves of trials and between odd and even trials, Fisher z-transformed and averaged.
+# - Stable and unstable place cells (Methods, Linear corridor analysis, paragraph 3): per
+#   tracked cell, the Fisher-z mean of Pearson r between its spatial maps on session pairs 3
+#   days apart within a phase; the network baseline is the median of the healthy scores over
+#   all its tracked neurons; a place cell is stable in a phase when its score is above
+#   baseline, unstable when below; other cells are noncoding. Percentages use the tracked cells
+#   present in the phase as denominator (stable_unstable_classification.py, ignore_lost=True).
+#   How a cell counts as a place cell over a phase of several sessions is in the missing
+#   quantify_stability_split; readings (a) a place cell in at least one session of the phase,
+#   (b) in at least half of its sessions.
+# - Transition probabilities (Results, Microstrokes induce place cell turn-over; Fig 2 legend;
+#   place_cell_transitions.py, stable_unstable_classification.py): for Fig 2B, C, per mouse
+#   and phase, the counts of tracked cells going from class A on one session to class B on the
+#   session 3 days later, summed over the session pairs of the phase (the pair belongs to the
+#   phase of its later session), row-normalised to percent, cells lost on either session left
+#   out. For Fig 2D and S3, the classes are the per-phase stable, unstable and noncoding
+#   classes, healthy to early and early to late. dP is the true percentage minus the mean
+#   over shuffles in which the first-session (or first-phase) labels are permuted: 1000
+#   shuffles in place_cell_transitions.py, 500 in stable_unstable_classification.py.
+# - Population vector correlation (Methods, Population vector correlation; hheise_pvc.py): for
+#   cells matched on two sessions 3 days apart, PVC(x, y) as the Methods' equation 3 over the
+#   80-bin spatial maps; the curve is the mean over positions at each offset. The y-intercept
+#   is the curve at offset 0. The slope is the steepest negative first difference within the
+#   first 21 bins (0 to 105 cm; the Methods say 0 to 100 cm), as an absolute value; the paper
+#   gives no unit, and its values (about 0.3 to 1.4) and the README's example (1.45) are on
+#   the scale of PVC change per metre. The Methods say spatial activity maps (dF/F); the code
+#   uses binned CASCADE spike rates (bin_spikerate). The dF/F maps are the main reading, spike
+#   rates a variant. Session-pair phases follow Fig 4 and Table S1: Healthy-Healthy,
+#   Healthy-Stroke (last healthy to first post-injection session), Early-Early, Late-Late.
+# - Bayesian decoder (Methods, Bayesian decoder; hheise_decoder.py, decoder_params.txt): top
+#   100 neurons by within-session stability, dF/F, running frames only, spatial maps smoothed
+#   with a Gaussian of one bin, per-bin SD floored at the neuron's mean SD, likelihood from a
+#   window of +-0.5 s, occupancy prior, normal trials only; within session by leaving one trial
+#   out, averaged over trials; cross session trained on the whole last healthy session. Accuracy
+#   is the fraction of frames whose bin is predicted exactly; reward-zone sensitivity is the
+#   fraction of in-zone frames predicted in a zone, with zone borders widened by one bin each
+#   side (hheise_decoder.quantify_error). Chance is 1.25% and 43.75% (Fig 3 legend).
+# - Pairwise activity (Methods, Analysis of pairwise firing activity between neurons;
+#   figure-5cd.py and its precompute script): Pearson r of dF/F traces between all pairs of
+#   imaged cells per session; a pair is highly correlated when its r is above the session's
+#   95th percentile. The percentage of place cell pairs is the number of place cell to place
+#   cell pairs above the percentile over all place cell to place cell pairs
+#   (fraction_pc_pc_above_div_totalcount; chance 5%, Fig 5D legend). The healthy value is the
+#   mean of the last three healthy sessions (avg_over_columns, last3=True).
+# - Functional network similarity (Results, Stability, precision and persistence, paragraph 5;
+#   figure-4-extract-similarity-matrices.py): per session the Pearson correlation matrix of the
+#   tracked cells' spatial dF/F maps; for each pair of sessions the cosine similarity of the
+#   lower triangles over the cells present on both.
+# - Statistics (Methods, Data management; legends; Table S1): two-way repeated-measures ANOVA
+#   with Greenhouse-Geisser correction (group between mice, phase within) and Tukey-Kramer
+#   comparisons, run in Prism. Which comparisons form the Tukey family is not stated; readings
+#   (a) all group-by-phase cell means, (b) groups within each phase and phases within each
+#   group. Prism switches to a REML mixed-effects model when values are missing (Table S1
+#   lists it for Fig 2C and 3A); a mouse missing a phase is kept in that model. One-sample
+#   t-tests against 0 are Bonferroni-corrected; the family is read as the transitions the
+#   panel shows for that group (2 in Fig 2B, C; 9 in Fig 2D and S3).
+#
+# Details the paper and code leave open, with the readings named in the criteria: the phase
+# cut (Methods against code, above); how a cell is a place cell over a phase; the Tukey family;
+# the Bonferroni family; the unit of the PVC slope; which pairs and what "close" means for the
+# reward-zone analysis (fig5g claims); what "healthy-healthy" pools in Fig 4G; the number of
+# mice in some Fig 5 panels (S5B gives Recovery 4 and No Recovery 3 without saying which mice
+# were left out).
+#
+# Table S1 and the Results differ in three places, recorded in the claims: Fig 3F late
+# post-stroke Sham against No-Recovery (text p = 0.007, table 0.006); Fig 4C Healthy-Stroke
+# Recovery against Sham (text 0.009, table 0.010); the Results cite Figure S5D for noncoding
+# pairs, which the supplement and Table S1 call S5B.
+schema_version: 2
+paper: doi:10.1038/s41467-025-58688-4
+claims:
+- id: figs1-spheres-under-window
+  statement: Microspheres were directly visible under the hippocampal imaging window in 4 of 20
+    animals.
+  source: Results, Microstrokes impair spatial memory and place cell stability, paragraph 2;
+    Figure S1A
+  quote: Microspheres were found directly visible under the hippocampal window (Figure S1A ) in
+    4 out of 20 animals.
+  expected:
+  - quantity: animals with microspheres visible under the window
+    value: 4
+    tolerance: 0
+  criterion: Read from the imaging data (red-fluorescent spheres in the field of view) or the
+    session metadata if the dataset records them. The count is exact (tolerance 0), as a
+    count of 4 has no 10% margin; reproduced when the same 4 of the 20 mice are found.
+- id: figs1e-lesion-sphere-correlation
+  statement: Lesion volume and microsphere load are strongly correlated across mice
+    (Spearman rho 0.84, p < 0.001; linear regression R2 0.94, slope 0.001).
+  source: Results, Microstrokes impair spatial memory and place cell stability, paragraph 2;
+    Figure S1E
+  quote: >-
+    Lesion volume and microsphere load were strongly correlated (Spearman's ρ = 0.84, p < 0.001;
+    linear regression model: slope = 0.001, R² = 0.94; Figure S1E )
+  statistics:
+  - test: Spearman correlation
+    statistic: rho = 0.84
+    p: 0.001
+    p_relation: "<"
+    n: 13 mice
+  expected:
+  - quantity: Spearman rho, total lesion volume against microsphere count
+    value: 0.84
+    tolerance: 0.084
+  - quantity: R2 of the linear regression
+    value: 0.94
+    tolerance: 0.094
+  criterion: Per mouse, the extrapolated whole-brain microsphere count against the summed
+    lesion volume (Methods, Image analysis), over the 13 mice with lesion data (Figure S1E
+    legend). Reproduced when rho and R2 are within tolerance and the Spearman p < 0.001.
+- id: figs1f-region-distribution
+  statement: Most microspheres and lesions lie in the neocortex (spheres 39.3%, lesions 31.3%)
+    and the hippocampus (spheres 13.8%, lesions 14.2%), with others in subcortical regions
+    such as thalamus and striatum.
+  source: Results, Microstrokes impair spatial memory and place cell stability, paragraph 2;
+    Figure S1F
+  quote: >-
+    Most microspheres and lesions were located in the neocortex (spheres: 39.3 ± 2.2%, lesions:
+    31.3 ± 4.3%), and in the hippocampus (spheres: 13.8 ± 1.7%, lesions: 14.2 ± 3.5%; Figure S1F
+    ), but also subcortically, e.g. in the thalamus and striatum
+  expected:
+  - quantity: fraction of spheres in neocortex
+    value: 39.3
+    tolerance: 2.2
+    unit: percent
+  - quantity: fraction of lesion volume in neocortex
+    value: 31.3
+    tolerance: 4.3
+    unit: percent
+  - quantity: fraction of spheres in hippocampus
+    value: 13.8
+    tolerance: 1.7
+    unit: percent
+  - quantity: fraction of lesion volume in hippocampus
+    value: 14.2
+    tolerance: 3.5
+    unit: percent
+  criterion: Per mouse, the fraction of its spheres (22 mice) and of its lesion volume (16
+    mice) in each region group of Figure S1F (hippocampus, neocortex, striatum, thalamus,
+    white matter, other, as in the Methods, Image analysis), then the mean over mice.
+    Tolerances are the stated spreads. Reproduced when the four means are within tolerance.
+- id: fig1e-expert-licking
+  statement: Expert mice lick mainly in the reward zones, with more than 60% of licks inside
+    them.
+  source: Results, Microstrokes impair spatial memory and place cell stability, paragraph 3;
+    Figure 1E
+  quote: expert mice learned to lick for water primarily in reward zones ( > 60% licks within
+    reward zones, Fig. 1E )
+  expected:
+  - quantity: licks within reward zones in expert (healthy) sessions
+    value: 60
+    unit: percent, lower bound
+  criterion: Per healthy session, the percentage of licks whose position lies in a reward zone
+    (40 cm zones centred at 30, 137, 243 and 350 cm, Methods, Virtual environment and task),
+    averaged per mouse. The paper does not say whether the 60% holds for the mean mouse or
+    for each mouse; readings (a) the mean over the 20 mice exceeds 60%, (b) most mice exceed
+    60%. Reproduced when either holds. The Methods note six mice (33, 69, 91, 93, 110, 122)
+    with anticipatory licking for which lick hits understate performance; their values are
+    reported apart.
+- id: fig1f-spheres-performance
+  statement: The more microspheres a mouse has, the worse its VR task performance, most
+    clearly early after stroke (Pearson r = -0.53, p = 0.01).
+  source: Results, Microstrokes impair spatial memory and place cell stability, paragraph 4;
+    Figure 1F
+  quote: The more microspheres we found post-mortem in the brain, the worse was the performance
+    of the animals in the VR corridor, particularly early (within 7 days) after stroke (r =
+    -0.53, p = 0.01; Pearson correlation, Fig. 1F ).
+  statistics:
+  - about: early post-stroke
+    test: Pearson correlation
+    statistic: r = -0.53
+    p: 0.01
+  expected:
+  - quantity: Pearson r, sphere count against early post-stroke task performance
+    value: -0.53
+    tolerance: 0.053
+  criterion: Per mouse with histology, the extrapolated whole-brain sphere count against its
+    mean SI task performance (bits) in the early phase (Figure 1F legend). Reproduced when r is
+    within tolerance and p <= 0.05; partially when r is negative with p <= 0.05 outside the
+    tolerance. The healthy and late correlations are reported.
+- id: fig1g-performance-neural-correlations
+  statement: After microstrokes, mice with poor task performance have lower mean firing rates
+    of CA1 neurons, a lower place cell ratio and lower within-session stability; task
+    performance correlates positively with these three metrics.
+  source: Results, Microstrokes impair spatial memory and place cell stability, paragraph 4;
+    Figure 1G
+  quote: Similarly, after induction of microstrokes animals with poor task performance displayed
+    lower mean firing rates of CA1 neurons, a lower place cell ratio ... and a reduced stability
+    of place cells to remain place cells across trials in individual sessions
+  criterion: Per mouse and phase, mean SI task performance against (1) the place cell ratio
+    (percentage of imaged cells that are place cells), (2) the mean within-session stability of
+    its cells, (3) the mean firing rate from CASCADE spike probabilities (Methods, Two-photon
+    imaging); Pearson r with 95% confidence intervals (Figure 1G legend). The paper does not
+    say which cells enter (2); readings (a) all imaged cells, (b) place cells only (the
+    Results speak of "stability of place cells"). Reproduced when, in the early or the late
+    post-stroke phase, all three r are positive with intervals above 0 under a reading;
+    partially when two of three are.
+- id: figs1h-no-region-effect
+  statement: A generalized linear model finds no significant association between the number of
+    microspheres in any brain region and the early post-stroke task performance.
+  source: Results, Microstrokes impair spatial memory and place cell stability, paragraph 4;
+    Figure S1H
+  quote: A generalized linear model revealed no significant association between the number of
+    microspheres in a distinct brain region and the cognitive performance in the VR corridor
+    early after stroke (Figure S1H ) or metrics of neural coding (Figure S1I )
+  criterion: A claim of absence, judged on the paper's test (Methods, Image analysis, paragraph
+    3); a GLM (statsmodels, Gamma family, identity link) of the mean relative task performance
+    in early and in late phases on the sphere counts in hippocampus, neocortex, striatum,
+    thalamus, white matter and other; for the neural metrics an OLS regression on the same
+    counts. Reproduced when no region coefficient has p < 0.05; not reproduced when any has.
+    Coefficients and their 95% intervals are reported either way. The neural metrics of
+    Figure S1I are not named in the text; those of Figure 1G are used.
+- id: figs1g-visual-areas
+  statement: The relative number of microspheres in visual areas does not correlate
+    significantly with task performance after stroke.
+  source: Results, Microstrokes impair spatial memory and place cell stability, paragraph 4;
+    Figure S1G
+  quote: We found no significant correlation between the number of microspheres stuck in visual
+    areas and the task performance after stroke
+  criterion: A claim of absence, judged on the paper's test, Pearson correlation (Table S1, S1G)
+    of the fraction of a mouse's spheres in Allen VIS areas against its relative task
+    performance, early and late, at p < 0.05. Reproduced when neither is significant; r is
+    reported.
+- id: figs2-transient-motor-deficit
+  statement: Microstroke mice show only a transient neurological deficit and a forelimb grasping
+    deficit on day 2 after stroke, with no impairment of locomotion or licking in the VR.
+  source: Results, Microstrokes impair spatial memory and place cell stability, paragraph 4;
+    Figure S2A to S2E; Table S1
+  quote: Animals with microstrokes displayed only transient, very minor neurological deficits on
+    day 2 after stroke (Figure S2A, B ), whereas we observed no impairment of task-relevant motor
+    abilities
+  statistics:
+  - about: neurological deficit score, healthy against day 2
+    test: RM mixed-effects model with REML, Bonferroni
+    p: 0.018
+    corrected: Bonferroni
+    n: 13 mice
+  - about: grasping success, healthy against day 2
+    test: RM one-way ANOVA with GG, Bonferroni
+    p: 0.034
+    corrected: Bonferroni
+  criterion: Scores per test day as in Figure S2A, B, if the dataset holds them; healthy
+    against each later day with Bonferroni correction. Reproduced when day 2 differs from
+    healthy at p < 0.05 and no later day does. The VR parts are judged in
+    figs2-no-licking-speed-change.
+- id: figs2-no-licking-speed-change
+  statement: Microstrokes do not change running speed or licks per trial in the VR; sham and
+    stroke mice do not differ before or after surgery.
+  source: Results, Microstrokes impair spatial memory and place cell stability, paragraph 3;
+    Figure S2D to S2F
+  quote: Notably, microstrokes did not affect the licking rate itself, as sham and stroke mice
+    did not show significant differences before and after stroke induction (Figure S2E, F ).
+  criterion: A claim of absence. Per mouse and phase, mean running speed in the VR (Sham 11
+    against Stroke 9) and mean licks per trial (Sham, Recovery, No Recovery); two-way RM ANOVA
+    with GG and Tukey-Kramer (Figure S2 legend). Reproduced when no between-group comparison
+    within a phase has p < 0.05; not reproduced when any has. Table S1 lists within-group
+    changes in licks (Sham healthy against early, p = 0.001; Recovery healthy against early, p
+    = 0.048, early against late, p = 0.001), which the claim does not cover; they are reported.
+- id: figs2c-open-field
+  statement: In the open field in the first week after surgery, stroke mice moved more than
+    sham mice (2506 against 2472 cm, p = 0.006).
+  source: Figure S2C
+  quote: >-
+    Stroke mice were more active than sham mice in the post-stroke session (Sham: 2472±92 cm,
+    Stroke: 2506±96 cm, p=0.006).
+  statistics:
+  - test: RM two-way ANOVA, Fisher's LSD with Bonferroni
+    p: 0.006
+    n: 22 stroke and 15 sham mice
+  expected:
+  - quantity: sham distance moved, post-stroke
+    value: 2472
+    tolerance: 92
+    unit: cm
+  - quantity: stroke distance moved, post-stroke
+    value: 2506
+    tolerance: 96
+    unit: cm
+  criterion: Total distance in the 6 min open field session (Methods, Open Field test), if the
+    dataset holds it. Reproduced when both means are within tolerance and the post-stroke
+    group difference has p < 0.05. Table S1 gives this comparison as p = 0.024, which is
+    reported.
+- id: fig1j-fewer-stable-place-cells
+  statement: Mice with microstrokes have fewer stable place cells than sham mice both early
+    (2.9% against 14.7%) and late (10.8% against 24.4%) after stroke.
+  source: Results, Microstrokes impair spatial memory and place cell stability, paragraph 5;
+    Figure 1J
+  quote: >-
+    animals with microstrokes had significantly fewer stable place cells, both early and late
+    after stroke compared to sham animals (fraction of stable place cells early after stroke:
+    Sham: 14.7 ± 3.3% versus Stroke: 2.9 ± 1.3%, p = 0.005; fraction of stable place cells late
+    after stroke: Sham: 24.4 ± 4.5% versus Stroke: 10.8 ± 3.2%, p = 0.025; Fig. 1J )
+  statistics:
+  - about: early post-stroke, Sham against Stroke
+    test: two-way RM ANOVA with GG, Tukey-Kramer
+    p: 0.005
+    n: 11 sham and 9 stroke mice
+  - about: late post-stroke, Sham against Stroke
+    test: two-way RM ANOVA with GG, Tukey-Kramer
+    p: 0.025
+    n: 11 sham and 9 stroke mice
+  expected:
+  - quantity: stable place cells, sham, early
+    value: 14.7
+    tolerance: 3.3
+    unit: percent of tracked cells
+  - quantity: stable place cells, stroke, early
+    value: 2.9
+    tolerance: 1.3
+    unit: percent of tracked cells
+  - quantity: stable place cells, sham, late
+    value: 24.4
+    tolerance: 4.5
+    unit: percent of tracked cells
+  - quantity: stable place cells, stroke, late
+    value: 10.8
+    tolerance: 3.2
+    unit: percent of tracked cells
+  depends_on:
+  - fig3a-outcome-groups
+  criterion: Stable, unstable and noncoding cells per mouse and phase as defined in the
+    header; Stroke is the 9 Recovery and No Recovery mice. Two-way RM ANOVA with GG and
+    Tukey-Kramer, under the Tukey readings of the header. Reproduced when, under one reading
+    of the place cell rule and the phase cut, the four values are within tolerance and both
+    Sham against Stroke comparisons have p < 0.05 with Stroke lower; partially when the
+    comparisons hold but values fall outside tolerance, or one comparison holds.
+- id: fig1l-more-noncoding-cells
+  statement: Late after stroke, stroke mice have more noncoding cells than sham mice (79.3%
+    against 64.1%).
+  source: Results, Microstrokes impair spatial memory and place cell stability, paragraph 5;
+    Figure 1L
+  quote: >-
+    Stroke mice also had significantly more non-coding cells than sham animals (fraction of
+    non-coding cells late after stroke: Sham: 64.1 ± 5.5% versus Stroke: 79.3 ± 4.4%, p = 0.046;
+    Fig. 1L )
+  statistics:
+  - test: two-way RM ANOVA with GG, Tukey-Kramer
+    p: 0.046
+    n: 11 sham and 9 stroke mice
+  expected:
+  - quantity: noncoding cells, sham, late
+    value: 64.1
+    tolerance: 5.5
+    unit: percent of tracked cells
+  - quantity: noncoding cells, stroke, late
+    value: 79.3
+    tolerance: 4.4
+    unit: percent of tracked cells
+  depends_on:
+  - fig1j-fewer-stable-place-cells
+  criterion: As fig1j-fewer-stable-place-cells, for the noncoding class. Reproduced when both
+    values are within tolerance and the late Sham against Stroke comparison has p < 0.05 with
+    Stroke higher; partially when only one of the two holds.
+- id: fig1k-unstable-unchanged
+  statement: The fraction of unstable place cells does not change in either group.
+  source: Results, Microstrokes impair spatial memory and place cell stability, paragraph 5;
+    Figure 1K
+  quote: while the fraction of unstable place cells remained unchanged for both groups (Fig. 1K
+    )
+  depends_on:
+  - fig1j-fewer-stable-place-cells
+  criterion: A claim of absence, judged on the paper's test, two-way RM ANOVA with GG and
+    Tukey-Kramer on the unstable fraction (Figure 1 legend), at p < 0.05. Reproduced when no
+    comparison between groups or between phases is significant; not reproduced when any is.
+- id: fig2b-healthy-transitions
+  statement: In healthy networks, place cells remain place cells 3 days later more often than
+    chance (dP 13.5%), and noncoding cells become place cells less often than chance (dP
+    -1.3%).
+  source: Results, Microstrokes induce place cell turn-over, paragraph 1; Figure 2B
+  quote: >-
+    We found that place cells were more likely to remain place cells than chance level, and
+    noncoding cells less likely to become place cells than the chance level of 0 (place cell to
+    place cell (PC-PC) transitions: 13.5 ± 2.4%, p < 0.001; noncoding cell to place cell
+    transitions (NC-PC): -1.3 ± 0.4%, p = 0.004; Fig. 2B ).
+  statistics:
+  - about: PC-PC dP against 0
+    test: one-sample two-sided t-test
+    p: 0.001
+    p_relation: "<"
+    corrected: Bonferroni
+    n: 20 mice
+  - about: NC-PC dP against 0
+    test: one-sample two-sided t-test
+    p: 0.004
+    corrected: Bonferroni
+    n: 20 mice
+  - about: PC-PC against NC-NC
+    test: Wilcoxon matched-pairs signed-rank test
+    p: 0.001
+    p_relation: "<"
+  expected:
+  - quantity: PC-PC dP, healthy
+    value: 13.5
+    tolerance: 2.4
+    unit: percentage points
+  - quantity: NC-PC dP, healthy
+    value: -1.3
+    tolerance: 0.4
+    unit: percentage points
+  criterion: dP per mouse for healthy session pairs 3 days apart, as in the header, for the 20
+    mice; one-sample two-sided t-tests against 0, Bonferroni over the two transitions.
+    Reproduced when both means are within tolerance and both tests have p < 0.05 in the
+    stated direction; partially when the signs and tests hold outside tolerance.
+- id: fig2c-early-turnover
+  statement: Early after stroke, transitions of stroke mice are at chance level (PC-PC dP 1.4%,
+    p = 0.580; NC-PC -0.9%, p = 0.219), and PC-PC dP is lower than in sham mice, which keep
+    place cells above chance.
+  source: Results, Microstrokes induce place cell turn-over, paragraph 1; Figure 2C left
+  quote: >-
+    in stroke mice the probability of place cells keeping and non-coding cells changing their
+    functional identities were at chance level in the early phase after stroke (Stroke group
+    early post-stroke: PC-PC transitions: 1.4 ± 2.4%, p = 0.580; NC-PC transitions: -0.9 ± 0.7%,
+    p = 0.219; Fig. 2C left), and significantly lower than in sham mice (PC-PC transitions: Sham
+    group versus Stroke group: p < 0.001; Fig. 2C left)
+  statistics:
+  - about: stroke PC-PC dP against 0, early
+    test: one-sample two-sided t-test
+    p: 0.58
+    corrected: Bonferroni
+  - about: stroke NC-PC dP against 0, early
+    test: one-sample two-sided t-test
+    p: 0.219
+    corrected: Bonferroni
+  - about: PC-PC dP, Sham against Stroke, early
+    test: RM mixed-effects model with REML, Bonferroni
+    p: 0.001
+    p_relation: "<"
+    corrected: Bonferroni
+  - about: sham PC-PC dP against 0, early
+    test: one-sample two-sided t-test
+    p: 0.001
+    p_relation: "<"
+    corrected: Bonferroni
+  - about: sham NC-PC dP against 0, early
+    test: one-sample two-sided t-test
+    p: 0.008
+    corrected: Bonferroni
+  expected:
+  - quantity: stroke PC-PC dP, early
+    value: 1.4
+    tolerance: 2.4
+    unit: percentage points
+  - quantity: stroke NC-PC dP, early
+    value: -0.9
+    tolerance: 0.7
+    unit: percentage points
+  depends_on:
+  - fig2b-healthy-transitions
+  - fig3a-outcome-groups
+  criterion: dP per mouse for early session pairs, as in the header, Sham (11) and Stroke (9).
+    For the chance-level part, a claim of absence on the paper's test (one-sample t-tests,
+    Bonferroni over two); for the group difference, a mixed-effects model (REML) of dP on
+    group and transition type with Bonferroni comparisons. Reproduced when the stroke means
+    are within tolerance, neither stroke test is significant, sham PC-PC is above 0 (p < 0.05)
+    and Sham PC-PC exceeds Stroke PC-PC at p < 0.05; partially when the group difference holds
+    and one of the other parts fails.
+- id: fig2c-late-reconsolidation
+  statement: Late after stroke the turn-over is over; stroke mice again keep place cells above
+    chance (PC-PC dP 16.2%) and noncoding cells become place cells below chance (NC-PC -0.8%),
+    as in sham mice.
+  source: Results, Microstrokes induce place cell turn-over, paragraph 1; Figure 2C right
+  quote: >-
+    the turn-over was only transient and the network re-consolidated during the late post-stroke
+    phase, where stroke animals had place cells retaining their function above chance level and
+    non-coding cells switching function below chance level (Stroke group late post-stroke: PC-PC
+    transitions: 16.2 ± 3.8%, p = 0.004; NC-PC transitions: -0.8 ± 0.3%, p = 0.025; Fig. 2C
+    right)
+  statistics:
+  - about: stroke PC-PC dP against 0, late
+    test: one-sample two-sided t-test
+    p: 0.004
+    corrected: Bonferroni
+  - about: stroke NC-PC dP against 0, late
+    test: one-sample two-sided t-test
+    p: 0.025
+    corrected: Bonferroni
+  expected:
+  - quantity: stroke PC-PC dP, late
+    value: 16.2
+    tolerance: 3.8
+    unit: percentage points
+  - quantity: stroke NC-PC dP, late
+    value: -0.8
+    tolerance: 0.3
+    unit: percentage points
+  depends_on:
+  - fig2c-early-turnover
+  criterion: As fig2c-early-turnover, for late session pairs. Reproduced when both means are
+    within tolerance and both tests have p < 0.05 in the stated direction; partially when the
+    signs and the PC-PC test hold.
+- id: fig2d-sham-class-maintenance
+  statement: From the healthy to the early post-stroke phase, sham mice keep stable place cells
+    and noncoding cells in their class above chance (sPC-sPC dP 14.7%, NC-NC 6.8%), switch
+    between them below chance (NC-sPC -6.4%, sPC-NC -15.0%), and unstable place cells tend to
+    become stable (uPC-sPC 4.2%, uPC-NC -6.9%).
+  source: Results, Microstrokes induce place cell turn-over, paragraph 2; Figure 2D
+  quote: >-
+    in sham animals stable place cells (sPC, yellow) and noncoding cells (NC, grey) preferably
+    maintained their function compared to chance level (Sham group: NC-NC transitions: 6.8 ±
+    2.1%, p = 0.009; sPC-sPC transitions: 14.7 ± 2.2%, p < 0.001, Fig. 2D ). The transition to
+    other functional classes was less likely (Sham group: NC-sPC transitions: -6.4 ± 2.1%, p =
+    0.012; sPC-NC transitions: -15.0 ± 1.8%, p < 0.001)
+  statistics:
+  - about: sham NC-NC
+    test: one-sample two-sided t-test
+    p: 0.009
+    corrected: Bonferroni
+  - about: sham sPC-sPC
+    test: one-sample two-sided t-test
+    p: 0.001
+    p_relation: "<"
+    corrected: Bonferroni
+  - about: sham NC-sPC
+    test: one-sample two-sided t-test
+    p: 0.012
+    corrected: Bonferroni
+  - about: sham sPC-NC
+    test: one-sample two-sided t-test
+    p: 0.001
+    p_relation: "<"
+    corrected: Bonferroni
+  - about: sham uPC-sPC
+    test: one-sample two-sided t-test
+    p: 0.027
+    corrected: Bonferroni
+  - about: sham uPC-NC
+    test: one-sample two-sided t-test
+    p: 0.004
+    corrected: Bonferroni
+  expected:
+  - quantity: sham NC-NC dP
+    value: 6.8
+    tolerance: 2.1
+    unit: percentage points
+  - quantity: sham sPC-sPC dP
+    value: 14.7
+    tolerance: 2.2
+    unit: percentage points
+  - quantity: sham NC-sPC dP
+    value: -6.4
+    tolerance: 2.1
+    unit: percentage points
+  - quantity: sham sPC-NC dP
+    value: -15.0
+    tolerance: 1.8
+    unit: percentage points
+  - quantity: sham uPC-sPC dP
+    value: 4.2
+    tolerance: 1.6
+    unit: percentage points
+  - quantity: sham uPC-NC dP
+    value: -6.9
+    tolerance: 1.8
+    unit: percentage points
+  depends_on:
+  - fig1j-fewer-stable-place-cells
+  criterion: Per sham mouse, the healthy and early classes of cells tracked in both phases;
+    row-normalised transition percentages minus the shuffle mean (500 shuffles), as in the
+    header; one-sample t-tests against 0, Bonferroni over the nine transitions. Reproduced
+    when, under one reading of the place cell rule and phase cut, at least five of the six
+    means are within tolerance and the six tests have p < 0.05 in the stated direction;
+    partially when the four NC and sPC tests hold.
+- id: fig2d-stroke-class-loss
+  statement: In stroke mice, healthy to early transitions between all classes are at chance
+    level (e.g. sPC-sPC dP 2.6%, sPC-NC -2.8%), and stable place cells keep their class less
+    often (p = 0.004) and become noncoding more often (p < 0.001) than in sham mice.
+  source: Results, Microstrokes induce place cell turn-over, paragraph 2; Figure 2D
+  quote: >-
+    This was in strong contrast to stroke animals, where transition probabilities between all
+    three classes were at chance level early after stroke (Stroke group: e.g. sPC-sPC
+    transitions: 2.6 ± 1.6%, p = 0.134; sPC-NC transitions: -2.8 ± 1.7%, p = 0.142, Fig. 2D ),
+    and stable place cells retained their function significantly less often ( p = 0.004), while
+    becoming non-coding more often than in sham animals ( p < 0.001).
+  statistics:
+  - about: stroke sPC-sPC against 0
+    test: one-sample two-sided t-test
+    p: 0.134
+    corrected: Bonferroni
+  - about: stroke sPC-NC against 0
+    test: one-sample two-sided t-test
+    p: 0.142
+    corrected: Bonferroni
+  - about: sPC-sPC, Sham against Stroke
+    test: two-way RM ANOVA, Bonferroni
+    p: 0.004
+    corrected: Bonferroni
+  - about: sPC-NC, Sham against Stroke
+    test: two-way RM ANOVA, Bonferroni
+    p: 0.001
+    p_relation: "<"
+    corrected: Bonferroni
+  expected:
+  - quantity: stroke sPC-sPC dP
+    value: 2.6
+    tolerance: 1.6
+    unit: percentage points
+  - quantity: stroke sPC-NC dP
+    value: -2.8
+    tolerance: 1.7
+    unit: percentage points
+  depends_on:
+  - fig2d-sham-class-maintenance
+  criterion: As fig2d-sham-class-maintenance for the 9 stroke mice. The chance-level part is a
+    claim of absence on the paper's tests (one-sample t-tests, Bonferroni over nine); the
+    group part a two-way RM ANOVA of dP on group and transition with Bonferroni comparisons.
+    Reproduced when no stroke transition differs from 0, the two stroke means are within
+    tolerance, and both group comparisons have p < 0.05 in the stated direction; partially
+    when the group comparisons hold and another part fails.
+- id: figs3-late-partial-recovery
+  statement: From the early to the late phase, stroke mice show a trend toward recovered
+    stability, with stable place cell transitions resembling sham, but their transitions are
+    not different from chance except NC-NC, while sham mice keep several transitions off
+    chance.
+  source: Results, Microstrokes induce place cell turn-over, paragraph 2; Figure S3; Table S1
+  quote: On the long-term, stroke animals appeared to show a trend of recovering stability, with
+    transition probabilities of stable place cells becoming similar to sham animals, although
+    individual transitions were still not significantly different from chance level due to an
+    increased variance (Figure S3 ).
+  statistics:
+  - about: stroke NC-NC against 0
+    test: one-sample t-test
+    p: 0.027
+    corrected: Bonferroni
+    n: 6 to 9 stroke mice
+  - about: sham sPC-sPC against 0
+    test: one-sample t-test
+    p: 0.001
+    p_relation: "<"
+    corrected: Bonferroni
+    n: 11 sham mice
+  - about: sham sPC-NC against 0
+    test: one-sample t-test
+    p: 0.001
+    p_relation: "<"
+    corrected: Bonferroni
+    n: 11 sham mice
+  depends_on:
+  - fig2d-sham-class-maintenance
+  criterion: Early to late transitions as fig2d-sham-class-maintenance. Reproduced when, for
+    stroke mice, no sPC transition differs from 0 (Bonferroni over nine) and no sPC-sPC or
+    sPC-NC Sham against Stroke comparison (two-way RM ANOVA, Bonferroni) has p < 0.05, while
+    sham sPC-sPC is above and sPC-NC below 0 at p < 0.05.
+- id: fig3a-outcome-groups
+  statement: All stroke mice have a task deficit 3 days after stroke; four do not recover
+    (No-Recovery, chronic deficit) and five recover within 10 days (Recovery), while sham mice
+    keep their performance.
+  source: Results, Functional stability of spatial coding influences cognitive outcome,
+    paragraph 1; Figure 3A; Figure S7A; Table S2
+  quote: all stroke mice displayed a significant cognitive deficit 3 days after stroke ( < 75%
+    below their healthy baseline, Fig. 3A ). However, while some animals recovered from the
+    cognitive deficits within 10 days after stroke ("Recovery" group, Fig. 3A ), this was not the
+    case for other animals that showed a chronic cognitive deficit
+  expected:
+  - quantity: No-Recovery mice
+    value: 4
+    tolerance: 0
+  - quantity: Recovery mice
+    value: 5
+    tolerance: 0
+  criterion: Relative task performance and groups as in the header. Group sizes are counts of
+    a rule, so the tolerance is 0. Reproduced when the rule assigns each of the 20 mice of
+    Table S2 the group the table gives (No Recovery 41, 63, 69, 110; Recovery 85, 86, 89, 90,
+    113; the other injected mice above 75%), under the Methods phase means or the code's early
+    mean (day 1 left out); partially when at most two mice differ. The mice whose group
+    changes between readings are named. The sham-operated mice are those without injection
+    (hard-coded 91, 111, 115, 122 in hheise_grouping.py); the sphere-count condition for
+    pooling is judged with figs1c-sphere-counts. Later claims use the Table S2 groups.
+- id: fig3a-performance-time-course
+  statement: Task performance relative to baseline falls after stroke depending on the outcome
+    group, with a significant group by time interaction.
+  source: Figure 3A legend; Table S1
+  quote: >-
+    A mixed-effects model with the Greenhouse-Geisser correction and Tukey-Kramer multiple
+    comparisons test revealed significantly reduced task performances depending on the stroke
+    outcome group (F Group×Time (22, 180) = 5.380, p < 0.001).
+  statistics:
+  - about: group by time interaction
+    test: mixed-effects model (REML) with GG
+    statistic: F(22, 180) = 5.380
+    p: 0.001
+    p_relation: "<"
+  - about: day 3, No-Recovery against Sham
+    test: Tukey-Kramer
+    p: 0.001
+    p_relation: "<"
+  - about: day 3, Recovery against Sham
+    test: Tukey-Kramer
+    p: 0.001
+    p_relation: "<"
+  - about: day 18, No-Recovery against Sham
+    test: Tukey-Kramer
+    p: 0.001
+    p_relation: "<"
+  - about: day 18, No-Recovery against Recovery
+    test: Tukey-Kramer
+    p: 0.02
+  depends_on:
+  - fig3a-outcome-groups
+  criterion: Per mouse and session, relative SI performance; post-injection sessions aligned to
+    the 3-day grid (place_cell_transitions.py align_days); the interaction df (22) implies 3
+    groups and 12 time points. A mixed-effects model (REML) of performance on group, time and
+    their interaction, with GG. Reproduced when the interaction has p < 0.05 and both stroke
+    groups are below sham on day 3 at p < 0.05 (Tukey-Kramer); partially when only the
+    interaction holds.
+- id: figs1d-lesion-size-outcome
+  statement: No-Recovery mice have larger individual lesions than Recovery mice.
+  source: Results, Functional stability of spatial coding influences cognitive outcome,
+    paragraph 1; Figure S1D
+  quote: Notably, No-Recovery animals had also significantly larger lesions than Recovery mice in
+    post-mortem histological analysis (Figure S1D ).
+  statistics:
+  - test: Mann-Whitney test
+    p: 0.001
+    p_relation: "<"
+    n: 175 Recovery and 219 No-Recovery lesions
+  depends_on:
+  - fig3a-outcome-groups
+  criterion: Volumes of individual lesions (Methods, Image analysis, paragraph 2) pooled per
+    group; two-sided Mann-Whitney test. Reproduced when No-Recovery lesions are larger at p <
+    0.001; partially at p < 0.05.
+- id: figs1c-sphere-counts
+  statement: Extrapolated whole-brain microsphere counts are higher in Recovery and No-Recovery
+    mice than in sham-operated mice.
+  source: Figure S1C; Table S1
+  inferred: The legend describes the panel and its test; the group differences are read from
+    Table S1 (Sham against Recovery p = 0.049, Sham against No Recovery p = 0.025). No sentence
+    states them.
+  statistics:
+  - about: Sham against Recovery
+    test: Kruskal-Wallis, Dunn
+    p: 0.049
+    n: 2 sham, 9 no-deficit, 5 Recovery, 4 No-Recovery mice
+  - about: Sham against No Recovery
+    test: Kruskal-Wallis, Dunn
+    p: 0.025
+  depends_on:
+  - fig3a-outcome-groups
+  criterion: Kruskal-Wallis across Sham (2), No Deficit (9), Recovery (5) and No Recovery (4),
+    Dunn's comparisons. Reproduced when both stroke groups exceed Sham at p < 0.05 and No
+    Deficit does not; partially when one stroke group does. With two sham mice the test has
+    little power, so the counts are reported.
+- id: fig3b-stable-place-cells-outcome
+  statement: No-Recovery mice lose stable place cells in the long term (late 5.5% against 24.4%
+    in sham), while Recovery mice show only a transient early reduction (4.5% against 14.7%, p
+    = 0.050) and no difference from sham late (15.1%, p = 0.084).
+  source: Results, Functional stability of spatial coding influences cognitive outcome,
+    paragraph 1; Figure 3B
+  quote: >-
+    Animals with this chronic cognitive deficit lost a significant fraction of place cells with
+    stable place fields on long-term compared to sham animals (Stable place cells in late
+    post-stroke: No-Recovery group: 5.5 ± 2.8% versus Sham group: 24.4 ± 4.5%, p = 0.009, Fig. 3B
+    ). ... (Recovery group: 4.5 ± 2.1% versus Sham group: 14.7 ± 3.3%, p = 0.050), with the
+    number of stable place cells increasing again, late post-stroke with no significant
+    difference from sham animals (Recovery group: 15.1 ± 4.8%, versus Sham group: p = 0.084)
+  statistics:
+  - about: late, No-Recovery against Sham
+    test: two-way RM ANOVA with GG, Tukey-Kramer
+    p: 0.009
+    n: 11 Sham, 5 Recovery, 4 No-Recovery mice
+  - about: early, Recovery against Sham
+    test: two-way RM ANOVA with GG, Tukey-Kramer
+    p: 0.05
+  - about: late, Recovery against Sham
+    test: two-way RM ANOVA with GG, Tukey-Kramer
+    p: 0.084
+  - about: early, No-Recovery against Sham
+    test: two-way RM ANOVA with GG, Tukey-Kramer
+    p: 0.005
+  expected:
+  - quantity: stable place cells, No-Recovery, late
+    value: 5.5
+    tolerance: 2.8
+    unit: percent
+  - quantity: stable place cells, Sham, late
+    value: 24.4
+    tolerance: 4.5
+    unit: percent
+  - quantity: stable place cells, Recovery, early
+    value: 4.5
+    tolerance: 2.1
+    unit: percent
+  - quantity: stable place cells, Sham, early
+    value: 14.7
+    tolerance: 3.3
+    unit: percent
+  - quantity: stable place cells, Recovery, late
+    value: 15.1
+    tolerance: 4.8
+    unit: percent
+  depends_on:
+  - fig1j-fewer-stable-place-cells
+  - fig3a-outcome-groups
+  criterion: As fig1j-fewer-stable-place-cells with three groups. The legend says "out of all
+    imaged neurons" and Figure 1J "of all tracked cells"; the Sham values are the same in
+    both, so the tracked-cell denominator is used and all imaged cells is a variant.
+    Reproduced when the five values are within tolerance, late No-Recovery against Sham has p
+    < 0.05 and late Recovery against Sham has p >= 0.05; partially when the two comparisons
+    hold and values fall outside tolerance.
+- id: fig3d-decoder-healthy-above-chance
+  statement: In the healthy condition, the within-session decoder predicts position and detects
+    reward zones above chance in all groups.
+  source: Results, Functional stability of spatial coding influences cognitive outcome,
+    paragraph 2; Figure 3D, 3E
+  quote: The decoder was able to predict the correct position (Fig. 3D ) and detect reward zones
+    (Fig. 3E ) significantly above chance levels in all groups in the healthy condition.
+  depends_on:
+  - fig3a-outcome-groups
+  criterion: Within-session decoder per session as in the header, averaged per mouse over
+    healthy sessions. The test is not named for this panel; the one-sample two-sided t-test
+    against chance with Bonferroni of Figure 3F is used. Reproduced when accuracy is above
+    1.25% and sensitivity above 43.75% at p < 0.05 in each of the three groups. Figure 3D
+    excludes one Recovery mouse whose healthy accuracy was not above chance; the mouse is
+    not named, so it is identified by this test and reported.
+- id: fig3de-decoder-early-loss
+  statement: Early after stroke, decoder accuracy is lower in both stroke groups than in sham
+    (Sham 23.8%, Recovery 11.8%, No-Recovery 9.3%), and reward-zone sensitivity is lower in
+    No-Recovery mice (72.1% against 85.2%).
+  source: Results, Functional stability of spatial coding influences cognitive outcome,
+    paragraph 2; Figure 3D, 3E
+  quote: >-
+    However, the accuracy of the decoder and its sensitivity to predict reward zones were
+    significantly lower for both stroke groups compared to sham early post-stroke (Decoder
+    accuracy, Fig. 3D : Sham: 23.8 ± 2.6%, Recovery: 11.8 ± 0.7%, versus Sham: p = 0.003;
+    No-Recovery: 9.3 ± 1.1%, versus Sham: p < 0.001. Reward zone sensitivity, Fig. 3E : Sham:
+    85.2 ± 2.4%, Recovery: 72.5 ± 3.9%, versus Sham: p = 0.063; No-Recovery: 72.1 ± 1.6%, versus
+    Sham: p = 0.002)
+  statistics:
+  - about: accuracy, Recovery against Sham, early
+    test: two-way RM ANOVA with GG, Tukey-Kramer
+    p: 0.003
+    n: 11 Sham, 4 Recovery, 4 No-Recovery mice
+  - about: accuracy, No-Recovery against Sham, early
+    test: two-way RM ANOVA with GG, Tukey-Kramer
+    p: 0.001
+    p_relation: "<"
+  - about: sensitivity, Recovery against Sham, early
+    test: two-way RM ANOVA with GG, Tukey-Kramer
+    p: 0.063
+  - about: sensitivity, No-Recovery against Sham, early
+    test: two-way RM ANOVA with GG, Tukey-Kramer
+    p: 0.002
+  expected:
+  - quantity: accuracy, Sham, early
+    value: 23.8
+    tolerance: 2.6
+    unit: percent
+  - quantity: accuracy, Recovery, early
+    value: 11.8
+    tolerance: 0.7
+    unit: percent
+  - quantity: accuracy, No-Recovery, early
+    value: 9.3
+    tolerance: 1.1
+    unit: percent
+  - quantity: sensitivity, Sham, early
+    value: 85.2
+    tolerance: 2.4
+    unit: percent
+  - quantity: sensitivity, Recovery, early
+    value: 72.5
+    tolerance: 3.9
+    unit: percent
+  - quantity: sensitivity, No-Recovery, early
+    value: 72.1
+    tolerance: 1.6
+    unit: percent
+  depends_on:
+  - fig3d-decoder-healthy-above-chance
+  criterion: Within-session decoder as in the header, per mouse and phase, with the mouse
+    excluded by fig3d-decoder-healthy-above-chance left out; two-way RM ANOVA with GG and
+    Tukey-Kramer. Reproduced when at least five of the six values are within tolerance and
+    both early accuracy comparisons and the No-Recovery sensitivity comparison have p < 0.05
+    with the stroke group lower; partially when the comparisons hold but fewer values are
+    within tolerance, or two of the three comparisons hold.
+- id: fig3de-decoder-recovery-late
+  statement: In Recovery mice, decoder accuracy and reward-zone sensitivity improve from the
+    early to the late phase (accuracy 21.2%, sensitivity 83.5% late).
+  source: Results, Functional stability of spatial coding influences cognitive outcome,
+    paragraph 2; Figure 3D, 3E
+  quote: >-
+    The decoder showed a significantly improved accuracy and sensitivity to predict the animal's
+    position for the Recovery group in the late phase after stroke (Accuracy: late post-stroke:
+    21.2 ± 2.0%, versus early post-stroke: p = 0.038; Sensitivity: late post-stroke: 83.5 ± 1.9%,
+    versus early post-stroke: p = 0.045)
+  statistics:
+  - about: accuracy, Recovery, late against early
+    test: two-way RM ANOVA with GG, Tukey-Kramer
+    p: 0.038
+  - about: sensitivity, Recovery, late against early
+    test: two-way RM ANOVA with GG, Tukey-Kramer
+    p: 0.045
+  expected:
+  - quantity: accuracy, Recovery, late
+    value: 21.2
+    tolerance: 2.0
+    unit: percent
+  - quantity: sensitivity, Recovery, late
+    value: 83.5
+    tolerance: 1.9
+    unit: percent
+  depends_on:
+  - fig3de-decoder-early-loss
+  criterion: As fig3de-decoder-early-loss. Reproduced when both values are within tolerance and
+    both late against early comparisons have p < 0.05 with late higher; partially when one
+    comparison holds.
+- id: fig3f-cross-session-decoder
+  statement: A decoder trained on the last healthy session predicts position above chance
+    throughout the experiment in sham mice, but its accuracy is lost in No-Recovery mice
+    (early 2.0% against 9.1% in sham; late 2.2% against 6.4%).
+  source: Results, Functional stability of spatial coding influences cognitive outcome,
+    paragraph 3; Figure 3F
+  quote: >-
+    This long-term decoder could predict the corridor positions of sham mice significantly above
+    chance level throughout the entire experiment (Fig. 3F ). However, the ability of the
+    long-term decoder to predict the position of animals based on their population activity was
+    abolished for animals with micro-strokes and particularly for those with a chronic deficit
+    (Fig. 3F , Decoder accuracy in early post-stroke: Sham: 9.1 ± 1.3% versus No-Recovery: 2.0 ±
+    0.4%, p < 0.001; late post-stroke: Sham: 6.4 ± 0.8% versus No-Recovery: 2.2 ± 0.7%, p =
+    0.007).
+  statistics:
+  - about: early, Sham against No-Recovery
+    test: two-way RM ANOVA with GG, Tukey-Kramer
+    p: 0.001
+    p_relation: "<"
+    n: 11 Sham, 4 Recovery, 4 No-Recovery mice
+  - about: late, Sham against No-Recovery (Table S1 gives p = 0.006)
+    test: two-way RM ANOVA with GG, Tukey-Kramer
+    p: 0.007
+  - about: Sham against chance, healthy, early and late
+    test: one-sample two-sided t-test against 0.0125
+    p: 0.001
+    p_relation: "<"
+    corrected: Bonferroni
+  expected:
+  - quantity: cross-session accuracy, Sham, early
+    value: 9.1
+    tolerance: 1.3
+    unit: percent
+  - quantity: cross-session accuracy, No-Recovery, early
+    value: 2.0
+    tolerance: 0.4
+    unit: percent
+  - quantity: cross-session accuracy, Sham, late
+    value: 6.4
+    tolerance: 0.8
+    unit: percent
+  - quantity: cross-session accuracy, No-Recovery, late
+    value: 2.2
+    tolerance: 0.7
+    unit: percent
+  depends_on:
+  - fig3d-decoder-healthy-above-chance
+  criterion: Cross-session decoder as in the header; the top 100 neurons by within-session
+    stability among cells tracked into the test session (hheise_decoder.py,
+    BayesianDecoderLastPrestroke); accuracy averaged per mouse over the test sessions of a
+    phase, the healthy phase over the other healthy sessions. Reproduced when the four values
+    are within tolerance, both Sham against No-Recovery comparisons have p < 0.05, and sham
+    accuracy is above 1.25% in each phase (one-sample t-tests, Bonferroni); partially when the
+    comparisons hold and values fall outside tolerance.
+- id: fig4a-periodicity
+  statement: Sham mice keep periodic population vector correlation curves that follow the
+    corridor layout; No-Recovery mice lose this periodicity after stroke (flat curves), and it
+    re-emerges in Recovery mice.
+  source: Results, Stability, precision and persistence of functional network structure,
+    paragraph 1; Figure 4A; Figure S4B
+  quote: In contrast, periodicity was lost in No-Recovery mice with only flat population vector
+    curves after microstrokes (Fig. 4A ), while periodicity re-emerged in animals of the Recovery
+    group.
+  statistics:
+  - about: relative peak prominence, Healthy-Stroke, No-Recovery against Sham
+    test: RM two-way ANOVA with GG, Tukey-Kramer
+    p: 0.001
+    p_relation: "<"
+  - about: relative peak prominence, Late-Late, No-Recovery against Recovery
+    test: RM two-way ANOVA with GG, Tukey-Kramer
+    p: 0.011
+  depends_on:
+  - fig3a-outcome-groups
+  criterion: PVC curves as in the header; periodicity as the relative peak prominence (Methods,
+    Population vector correlation, paragraph 2), taken as avg_rel_prominence in
+    hheise_pvc.quantify_curve (mean over the peaks near bins 21 and 42 of prominence over peak
+    height, window 42 bins). Per mouse and session-pair phase; two-way RM ANOVA with GG and
+    Tukey-Kramer. Reproduced when No-Recovery is below Sham in Healthy-Stroke, Early-Early and
+    Late-Late, and below Recovery in Late-Late, at p < 0.05 (Table S1, S4B), with no group
+    difference in Healthy-Healthy (Figure S4B legend); partially when the Healthy-Stroke and
+    Late-Late differences hold.
+- id: figs4c-periodicity-not-licking
+  statement: Periodicity of the PVC curves relates only weakly to licks per trial (R2 < 0.1),
+    so its loss does not simply reflect lick rates.
+  source: Methods, Population vector correlation, paragraph 2; Figure S4C
+  quote: Figure S4C shows that although there is a measurable positive correlation between RPP
+    and mean licks per trial when considering sessions in the late post-stroke period as well as
+    the entire dataset, the relationship is weak (R 2 < 0.1)
+  expected:
+  - quantity: R2, relative peak prominence against licks per trial, all session pairs
+    value: 0.1
+    unit: upper bound
+  depends_on:
+  - fig4a-periodicity
+  criterion: Per session pair (215 pairs; Figure S4C legend), relative peak prominence against
+    the mean licks per trial; Pearson correlation and linear regression in each phase and
+    pooled. Reproduced when R2 < 0.1 in every set and the pooled and Late-Late correlations
+    are positive with p < 0.05.
+- id: fig4b-yintercept-consolidation
+  statement: Cross-session stability (PVC y-intercept) increases over time in Sham and
+    Recovery mice but not in No-Recovery mice, which stay lower late after stroke (0.41 against
+    0.59 in Sham and 0.64 in Recovery).
+  source: Results, Stability, precision and persistence of functional network structure,
+    paragraph 2; Figure 4B
+  quote: >-
+    mice in the Sham and Recovery groups displayed a significant increase in cross-session
+    stability of the neuronal network over time ... (y-intercept change over time: Sham group:
+    F(1.4,14.1) = 12.50, p = 0.002; Recovery group: F(2.1,8.5) = 6.94, p = 0.016; Fig. 4B ). In
+    contrast, animals with a chronic deficit did not show improved cross-session stability over
+    time (No-Recovery group: F(2.1,6.4) = 1.1, p = 0.405), which instead remained on a
+    significantly lower level late after stroke (y-intercept in late post-stroke: No-Recovery:
+    0.41 ± 0.03; Sham: 0.59 ± 0.03, versus No-Recovery: p = 0.003; Recovery: 0.64 ± 0.06, versus
+    No-Recovery: p = 0.030
+  statistics:
+  - about: Sham, time effect
+    test: one-way RM ANOVA with GG
+    statistic: F(1.4, 14.1) = 12.50
+    p: 0.002
+    n: 11 Sham mice
+  - about: Recovery, time effect
+    test: one-way RM ANOVA with GG
+    statistic: F(2.1, 8.5) = 6.94
+    p: 0.016
+    n: 5 Recovery mice
+  - about: No-Recovery, time effect
+    test: one-way RM ANOVA with GG
+    statistic: F(2.1, 6.4) = 1.1
+    p: 0.405
+    n: 4 No-Recovery mice
+  - about: Late-Late, Sham against No-Recovery
+    test: two-way RM ANOVA with GG, Tukey-Kramer
+    p: 0.003
+  - about: Late-Late, Recovery against No-Recovery
+    test: two-way RM ANOVA with GG, Tukey-Kramer
+    p: 0.03
+  expected:
+  - quantity: y-intercept, No-Recovery, Late-Late
+    value: 0.41
+    tolerance: 0.03
+  - quantity: y-intercept, Sham, Late-Late
+    value: 0.59
+    tolerance: 0.03
+  - quantity: y-intercept, Recovery, Late-Late
+    value: 0.64
+    tolerance: 0.06
+  depends_on:
+  - fig3a-outcome-groups
+  criterion: PVC y-intercept per session pair as in the header, averaged per mouse over the
+    pairs of each phase (Healthy-Healthy, Healthy-Stroke, Early-Early, Late-Late); one-way RM
+    ANOVA with GG per group over the four phases, and two-way RM ANOVA with GG and Tukey-Kramer
+    for the groups late. Reproduced when, under the dF/F maps or the code's spike-rate maps
+    and one phase cut, the time effect has p < 0.05 in Sham and Recovery and p >= 0.05 in
+    No-Recovery, both late comparisons have p < 0.05 with No-Recovery lower, and the three
+    values are within tolerance; partially when the late comparisons hold and another part
+    fails.
+- id: fig4c-precision-loss
+  statement: Spatial precision (PVC initial slope) drops in both stroke groups right after
+    stroke (Healthy-Stroke Sham 1.33, Recovery 0.49, No-Recovery 0.28) and stays low in
+    No-Recovery mice early (0.37 against 1.44), improving partly late (0.79 against 1.35, p =
+    0.087), while Recovery mice return to sham levels within the first week (early 0.93, p =
+    0.242; late 1.18, p = 0.678).
+  source: Results, Stability, precision and persistence of functional network structure,
+    paragraph 3; Figure 4C
+  quote: >-
+    (precision in the healthy versus the post-stroke network activity: Sham: 1.33 ± 0.17;
+    Recovery: 0.49 ± 0.16, versus Sham: p = 0.009; No-Recovery: 0.28 ± 0.07, versus Sham: p <
+    0.001; Fig. 4C ). However, the deficits were not permanent. Although No-Recovery mice showed
+    some improvement of spatial precision late post-stroke (early post-stroke: Sham: 1.44 ± 0.19
+    versus No-Recovery: 0.37 ± 0.11, p < 0.001; late post-stroke: Sham: 1.35 ± 0.15 versus
+    No-Recovery: 0.79 ± 0.17, p = 0.087), Recovery mice displayed a faster and more complete
+    re-establishment of spatial discrimination already within the first-week post-stroke,
+    similar to the sham group (early: Recovery: 0.93 ± 0.23, versus Sham: p = 0.242; late:
+    Recovery 1.18 ± 0.13, versus Sham: p = 0.678; Fig. 4C )
+  statistics:
+  - about: Healthy-Stroke, Recovery against Sham (Table S1 gives p = 0.010)
+    test: two-way RM ANOVA with GG, Tukey-Kramer
+    p: 0.009
+    n: 11 Sham, 5 Recovery, 4 No-Recovery mice
+  - about: Healthy-Stroke, No-Recovery against Sham
+    test: two-way RM ANOVA with GG, Tukey-Kramer
+    p: 0.001
+    p_relation: "<"
+  - about: Early-Early, No-Recovery against Sham
+    test: two-way RM ANOVA with GG, Tukey-Kramer
+    p: 0.001
+    p_relation: "<"
+  - about: Late-Late, No-Recovery against Sham
+    test: two-way RM ANOVA with GG, Tukey-Kramer
+    p: 0.087
+  - about: Early-Early, Recovery against Sham
+    test: two-way RM ANOVA with GG, Tukey-Kramer
+    p: 0.242
+  - about: Late-Late, Recovery against Sham
+    test: two-way RM ANOVA with GG, Tukey-Kramer
+    p: 0.678
+  expected:
+  - quantity: slope, Sham, Healthy-Stroke
+    value: 1.33
+    tolerance: 0.17
+  - quantity: slope, Recovery, Healthy-Stroke
+    value: 0.49
+    tolerance: 0.16
+  - quantity: slope, No-Recovery, Healthy-Stroke
+    value: 0.28
+    tolerance: 0.07
+  - quantity: slope, Sham, Early-Early
+    value: 1.44
+    tolerance: 0.19
+  - quantity: slope, No-Recovery, Early-Early
+    value: 0.37
+    tolerance: 0.11
+  - quantity: slope, Sham, Late-Late
+    value: 1.35
+    tolerance: 0.15
+  - quantity: slope, No-Recovery, Late-Late
+    value: 0.79
+    tolerance: 0.17
+  - quantity: slope, Recovery, Early-Early
+    value: 0.93
+    tolerance: 0.23
+  - quantity: slope, Recovery, Late-Late
+    value: 1.18
+    tolerance: 0.13
+  depends_on:
+  - fig4b-yintercept-consolidation
+  criterion: PVC slope as in the header, per metre, averaged per mouse per phase; two-way RM
+    ANOVA with GG and Tukey-Kramer. The values are judged on the per-metre scale; if the
+    values of all groups differ from the paper's by one common factor, the scale is named and
+    the comparisons alone are judged. Reproduced when at least seven of the nine values are
+    within tolerance, the three comparisons the paper finds significant have p < 0.05 with
+    the stroke group lower, and the three it finds not significant have p >= 0.05; partially
+    when the significant comparisons hold and another part fails.
+- id: fig4g-similarity-loss
+  statement: The pairwise correlation structure of spatial activity persists across sessions in
+    sham mice, but No-Recovery mice have a much lower similarity between post-stroke sessions
+    (0.05 against 0.21 in sham), with no group differences before stroke.
+  source: Results, Stability, precision and persistence of functional network structure,
+    paragraph 4; Figure 4F, 4G
+  quote: >-
+    Indeed, while there were no differences across the three groups of mice before stroke
+    induction, No-Recovery mice showed significantly lower pairwise correlation similarity after
+    stroke compared to Sham (Stroke-Stroke: No-Recovery: 0.05 ± 0.02, Sham: 0.21 ± 0.02, p <
+    0.001; Fig. 4G ).
+  statistics:
+  - about: Stroke-Stroke, No-Recovery against Sham
+    test: two-way RM ANOVA with GG, Tukey-Kramer
+    p: 0.001
+    p_relation: "<"
+    n: 11 Sham, 5 Recovery, 4 No-Recovery mice
+  expected:
+  - quantity: similarity, No-Recovery, Stroke-Stroke
+    value: 0.05
+    tolerance: 0.02
+  - quantity: similarity, Sham, Stroke-Stroke
+    value: 0.21
+    tolerance: 0.02
+  depends_on:
+  - fig3a-outcome-groups
+  criterion: Cosine similarity per session pair as in the header; per mouse, the mean over
+    pairs with both sessions healthy (Healthy-Healthy), one healthy and one post-stroke
+    (Healthy-Stroke), both post-stroke (Stroke-Stroke) (Figure 4G legend). The legend says
+    all similarities of Figure 4F; the Results speak of consecutive days for Healthy-Healthy.
+    Readings (a) all pairs of the category, (b) pairs of consecutive sessions only. Two-way
+    RM ANOVA with GG and Tukey-Kramer. Reproduced when, under one reading, both values are
+    within tolerance, the Stroke-Stroke difference has p < 0.05, and no Healthy-Healthy group
+    comparison has p < 0.05; partially when the difference holds and another part fails.
+- id: fig4g-sham-drift
+  statement: Sham mice show a slight drift, with lower similarity between healthy and
+    post-stroke sessions (0.13) than between healthy sessions (0.21), and No-Recovery mice fall
+    well below this drift (Healthy-Stroke 0.04).
+  source: Results, Stability, precision and persistence of functional network structure,
+    paragraph 4; Figure 4G
+  quote: >-
+    (Sham: Healthy-Stroke: 0.13 ± 0.02; Healthy-Healthy: 0.21 ± 0.02, vs. Healthy-Stroke: p <
+    0.001; Fig. 4G ). The similarity between pairwise correlations of No-Recovery mice separated
+    by many days, however, was significantly lower than this "normal" ongoing drift
+    (Healthy-Stroke: No-Recovery: 0.04 ± 0.01, vs. Sham: p < 0.001; Fig. 4G ).
+  statistics:
+  - about: Sham, Healthy-Healthy against Healthy-Stroke
+    test: two-way RM ANOVA with GG, Tukey-Kramer
+    p: 0.001
+    p_relation: "<"
+  - about: Healthy-Stroke, No-Recovery against Sham
+    test: two-way RM ANOVA with GG, Tukey-Kramer
+    p: 0.001
+    p_relation: "<"
+  expected:
+  - quantity: similarity, Sham, Healthy-Stroke
+    value: 0.13
+    tolerance: 0.02
+  - quantity: similarity, Sham, Healthy-Healthy
+    value: 0.21
+    tolerance: 0.02
+  - quantity: similarity, No-Recovery, Healthy-Stroke
+    value: 0.04
+    tolerance: 0.01
+  depends_on:
+  - fig4g-similarity-loss
+  criterion: As fig4g-similarity-loss, under the same readings. Reproduced when the three
+    values are within tolerance and both comparisons have p < 0.05 in the stated direction;
+    partially when the comparisons hold outside tolerance.
+- id: fig5b-mean-correlation-unchanged
+  statement: The mean pairwise dF/F correlation over all neuron pairs does not differ between
+    groups after stroke.
+  source: Results, Synchronous activity close to salient locations, paragraph 1; Figure 5B
+  quote: The average ΔF/F correlation of the whole network calculating the mean correlation
+    between all pairs of neurons per network did not reveal a significant difference between
+    experimental groups after stroke (Fig. 5B ).
+  depends_on:
+  - fig3a-outcome-groups
+  criterion: A claim of absence, judged on the paper's test. Per session, the mean Pearson r of
+    dF/F over all pairs of imaged cells, averaged per mouse and phase; two-way RM ANOVA with GG
+    and Tukey-Kramer (Figure 5 legend; Table S1 lists 5B with no significant comparison).
+    Reproduced when no between-group comparison in the early or late phase has p < 0.05; not
+    reproduced when any has.
+- id: fig5c-synchronous-pairs-place-cells
+  statement: In the healthy condition, the most synchronously active cell pairs are mostly
+    place cells, and the cumulative distributions of pairwise correlation for place cell and
+    noncoding cell pairs differ most at the 95th percentile.
+  source: Results, Synchronous activity close to salient locations, paragraph 1; Figure 5C
+  quote: Most cell pairs with high synchronous activity (the 95 th percentile at the dashed red
+    line) were place cells
+  depends_on:
+  - fig3a-outcome-groups
+  criterion: Healthy sessions (the last three, as figure-5cd.py), pairwise dF/F r pooled per
+    pair class (place cell pairs, noncoding pairs). Reproduced when the place cell pair CDF lies
+    below the noncoding pair CDF at high r and, of pairs above the session's 95th percentile,
+    place cell pairs are overrepresented relative to their share of all pairs (more than 5% of
+    place cell pairs above the percentile, against less than 5% of noncoding pairs).
+- id: fig5d-synchronous-place-cell-pairs
+  statement: Early after stroke, No-Recovery mice have a smaller share of place cell pairs among
+    the highly correlated pairs than sham mice (8.3% against 18.4%), while Recovery mice
+    increase it from early to late (15.9% to 24.5%).
+  source: Results, Synchronous activity close to salient locations, paragraph 1; Figure 5D
+  quote: >-
+    We found in animals of the No-Recovery group, a reduced percentage of synchronous active
+    place cells early after insult (Sham: 18.4 ± 2.1% vs. No-Recovery: 8.3 ± 2.3%, p = 0.048; Fig.
+    5D ), while animals with a recovery from the cognitive deficits (Recovery group) revealed an
+    increase of the percentage of synchronous active place cells after stroke (Early post-stroke:
+    15.9 ± 3.0% vs. Late post-stroke: 24.5 ± 3.6%, p = 0.025, Fig. 5D ).
+  statistics:
+  - about: early, Sham against No-Recovery
+    test: two-way RM ANOVA with GG, Tukey-Kramer
+    p: 0.048
+  - about: Recovery, early against late
+    test: two-way RM ANOVA with GG, Tukey-Kramer
+    p: 0.025
+  expected:
+  - quantity: place cell pairs above the 95th percentile, Sham, early
+    value: 18.4
+    tolerance: 2.1
+    unit: percent
+  - quantity: place cell pairs above the 95th percentile, No-Recovery, early
+    value: 8.3
+    tolerance: 2.3
+    unit: percent
+  - quantity: place cell pairs above the 95th percentile, Recovery, early
+    value: 15.9
+    tolerance: 3.0
+    unit: percent
+  - quantity: place cell pairs above the 95th percentile, Recovery, late
+    value: 24.5
+    tolerance: 3.6
+    unit: percent
+  depends_on:
+  - fig5c-synchronous-pairs-place-cells
+  criterion: The percentage of place cell pairs above the 95th percentile, per session, as in
+    the header (Pairwise activity), averaged per mouse and phase with the code's phase cut
+    (early days 1 to 6) and the Methods cut as readings; tolerances are the stated SEMs. A
+    second reading of the measure, the share of place cell pairs among all pairs above the
+    percentile, is run as the Results' wording allows it. Mice 112 and 121 are left out
+    (figure-5cd.py). Two-way RM ANOVA with GG and Tukey-Kramer. Reproduced when, under one
+    reading, the four values are within tolerance and both comparisons have p < 0.05 in the
+    stated direction; partially when the comparisons hold outside tolerance or one comparison
+    holds with its values.
+- id: figs5b-noncoding-synchronous-pairs
+  statement: Among highly correlated pairs, the share of noncoding pairs is higher in
+    No-Recovery mice than in sham mice both early (4.9% against 4.4%) and late (4.8% against
+    4.3%) after stroke.
+  source: Results, Synchronous activity close to salient locations, paragraph 1 (cited as
+    Figure S5D); Figure S5B; Table S1
+  quote: >-
+    Accordingly, the percentage of non-coding pairs of neurons with highly correlated activity was
+    higher in animals with a chronic cognitive deficit compared to sham animals after stroke
+    (Early post-stroke: Sham: 4.4 ± 0.1% vs. No-Recovery: 4.9 ± 0.1%, p = 0.015; Late
+    post-stroke: Sham: 4.3 ± 0.2% vs. No-Recovery: 4.8 ± 0.1%, p = 0.033; Figure S5D ).
+  statistics:
+  - about: early, Sham against No-Recovery
+    test: two-way RM ANOVA with GG, Tukey-Kramer
+    p: 0.015
+    n: 11 Sham, 4 Recovery, 3 No-Recovery mice
+  - about: late, Sham against No-Recovery
+    test: two-way RM ANOVA with GG, Tukey-Kramer
+    p: 0.033
+  - about: early, Sham against Recovery
+    test: two-way RM ANOVA with GG, Tukey-Kramer
+    p: 0.035
+  expected:
+  - quantity: noncoding pairs above the 95th percentile, Sham, early
+    value: 4.4
+    tolerance: 0.1
+    unit: percent
+  - quantity: noncoding pairs above the 95th percentile, No-Recovery, early
+    value: 4.9
+    tolerance: 0.1
+    unit: percent
+  - quantity: noncoding pairs above the 95th percentile, Sham, late
+    value: 4.3
+    tolerance: 0.2
+    unit: percent
+  - quantity: noncoding pairs above the 95th percentile, No-Recovery, late
+    value: 4.8
+    tolerance: 0.1
+    unit: percent
+  depends_on:
+  - fig5d-synchronous-place-cell-pairs
+  criterion: As fig5d-synchronous-place-cell-pairs for noncoding to noncoding pairs (chance 5%,
+    Figure S5B legend). Figure S5B has 4 Recovery and 3 No-Recovery mice; the paper does not
+    say which were left out, so the analysis runs on all and, where a mouse has too few
+    tracked cells (the figure-5cd.py comment names 63), without it. Reproduced when, under
+    one reading, the four values are within tolerance and both comparisons have p < 0.05 with
+    No-Recovery higher; partially when the comparisons hold outside tolerance.
+- id: fig5e-spatial-synchrony-decline
+  statement: The spatial correlation among highly correlated neurons declines in No-Recovery
+    mice early after stroke.
+  source: Results, Synchronous activity close to salient locations, paragraph 2; Figure 5E;
+    Table S1
+  quote: Correspondingly to the results in Fig. 5D we also found a decline of spatial correlation
+    in animals of the No-Recovery group early after stroke (Fig. 5E ).
+  statistics:
+  - about: No-Recovery, healthy against early
+    test: two-way RM ANOVA with GG, Tukey-Kramer
+    p: 0.026
+  - about: early, No-Recovery against Sham
+    test: two-way RM ANOVA with GG, Tukey-Kramer
+    p: 0.001
+  - about: Recovery, healthy against early
+    test: two-way RM ANOVA with GG, Tukey-Kramer
+    p: 0.001
+  - about: Recovery, early against late
+    test: two-way RM ANOVA with GG, Tukey-Kramer
+    p: 0.021
+  depends_on:
+  - fig3a-outcome-groups
+  criterion: Per session, the 95th percentile of the Pearson r between the spatial dF/F maps of
+    all pairs of imaged cells (Figure 5E legend), averaged per mouse and phase; two-way RM
+    ANOVA with GG and Tukey-Kramer. Reproduced when No-Recovery early is below its healthy
+    value and below Sham early at p < 0.05; partially when one of the two holds.
+- id: fig5g-sham-reward-zones
+  statement: In healthy sham mice, highly correlated place cells have more place fields in the
+    reward zones than far from them (44.5% against 24.6%).
+  source: Results, Synchronous activity close to salient locations, paragraph 2; Figure 5F, 5G
+  quote: >-
+    sham animals had significantly more place fields in the reward zones than at less salient
+    locations (far: 24.6 ± 3.1%, in: 44.5 ± 6.1%, p = 0.029; Fig. 5G )
+  statistics:
+  - about: healthy Sham, far against in
+    test: two-way RM ANOVA with GG, Tukey-Kramer
+    p: 0.029
+  expected:
+  - quantity: place fields far from reward zones, Sham, healthy
+    value: 24.6
+    tolerance: 3.1
+    unit: percent
+  - quantity: place fields in reward zones, Sham, healthy
+    value: 44.5
+    tolerance: 6.1
+    unit: percent
+  depends_on:
+  - fig5d-synchronous-place-cell-pairs
+  criterion: Place fields of the place cells in place cell pairs above the 95th percentile of
+    dF/F correlation (Figure 5F legend), per session, binned as in, close to, or far from a
+    reward zone, as percent of those fields; averaged per mouse and phase. Neither the paper
+    nor the code defines "close" or the field position. Readings (a) field centre of mass,
+    close within 20 cm of a zone border, (b) the same with 40 cm (one zone width), (c) the
+    non-zone bins split into nearer and farther halves by distance to the nearest zone; the
+    pairs may also be read as those of high spatial correlation (Fig 5E), run as a variant.
+    Two-way RM ANOVA with GG and Tukey-Kramer of percent on location and group per phase.
+    Reproduced when, under one reading, both values are within tolerance and in exceeds far at
+    p < 0.05; partially when the comparison holds outside tolerance.
+- id: fig5g-recovery-close-fields
+  statement: Late after stroke, highly correlated place cells of Recovery mice concentrate their
+    place fields close to reward zones (58.8% against 25.2% in and 16.1% far), unlike sham and
+    No-Recovery mice.
+  source: Results, Synchronous activity close to salient locations, paragraph 2; Figure 5G
+  quote: >-
+    Late after stroke, animals of the Recovery group revealed a significant increase of place
+    cell pairs with place fields close to reward zones (close: 58.8 ± 8.8%; in: 25.2 ± 6.9%, vs.
+    close: p = 0.003; far: 16.1 ± 2.9%, vs. close: p < 0.001; Fig. 5G ), indicative for a
+    re-organization of place fields close to salient locations in animals with a good outcome,
+    which was not detectable in mice with a chronic spatial memory deficit or Sham mice
+  statistics:
+  - about: late Recovery, close against in
+    test: two-way RM ANOVA with GG, Tukey-Kramer
+    p: 0.003
+  - about: late Recovery, close against far
+    test: two-way RM ANOVA with GG, Tukey-Kramer
+    p: 0.001
+    p_relation: "<"
+  - about: late, close, Recovery against Sham
+    test: two-way RM ANOVA with GG, Tukey-Kramer
+    p: 0.002
+  expected:
+  - quantity: fields close to reward zones, Recovery, late
+    value: 58.8
+    tolerance: 8.8
+    unit: percent
+  - quantity: fields in reward zones, Recovery, late
+    value: 25.2
+    tolerance: 6.9
+    unit: percent
+  - quantity: fields far from reward zones, Recovery, late
+    value: 16.1
+    tolerance: 2.9
+    unit: percent
+  depends_on:
+  - fig5g-sham-reward-zones
+  criterion: As fig5g-sham-reward-zones, under the same readings. Reproduced when the three
+    values are within tolerance, close exceeds in and far at p < 0.05, Recovery exceeds Sham
+    for close fields at p < 0.05, and close is not the largest bin in late Sham or No-Recovery
+    at p < 0.05; partially when the Recovery comparisons hold outside tolerance.
+- id: figs6-reward-distance-stability
+  statement: Place cell stability is not driven by distance to reward zones; the difference in
+    distance between unstable and stable place cells does not differ from 0 in any group or
+    phase, and only sham mice show a weak negative correlation between cross-session stability
+    and distance to the next zone after stroke.
+  source: Results, Synchronous activity close to salient locations, paragraph 3; Figure S6A, S6B
+  quote: suggested no connection between place cell stability and distance to reward, as all
+    datasets were not significantly different from 0 (Figure S6A ). ... While we found no
+    significant correlation for animals with a stroke, sham mice displayed weak but significant
+    negative correlation between cross-session stability and place field distance during early
+    and late post-stroke sessions.
+  depends_on:
+  - fig1j-fewer-stable-place-cells
+  criterion: The first part is a claim of absence, judged on the paper's test, per-mouse mean
+    distance of place fields to the next zone for unstable minus stable place cells, Wilcoxon
+    signed-rank against 0 with Bonferroni over groups and phases (Figure S6A legend);
+    reproduced when none is significant. The second part pools place cells per group and
+    phase, Pearson r of field distance against cross-session stability (Figure S6B); it holds
+    when Sham early and late have r < 0 at p < 0.05 and no stroke group does. Reproduced when
+    both parts hold; partially when one does.
+- id: figs5a-distance-synchrony
+  statement: Highly synchronous neurons are not located physically closer to each other; the
+    correlation between pairwise distance and dF/F correlation is near zero (r = -0.04).
+  source: Results, Synchronous activity close to salient locations, paragraph 4; Figure S5A
+  quote: >-
+    No strong relation (Pearson correlation coefficient r = -0.04) between physical distance and
+    ∆F/F correlation is visible.
+  expected:
+  - quantity: Pearson r, cell distance against pairwise dF/F correlation, all mice
+    value: -0.04
+    tolerance: 0.1
+  criterion: All cell pairs of all sessions of the 20 mice, Euclidean distance between ROI
+    centres against the pair's dF/F r. A tolerance of 10% of -0.04 would be 0.004, too fine
+    for a value the paper calls "no strong relation"; 0.1 is used, so that |r| < 0.14 holds.
+    Reproduced when r is within tolerance.
+- id: figs8-no-sex-difference
+  statement: Male and female mice do not differ in sphere counts, VR performance after stroke,
+    stable place cells, spatial precision or network similarity.
+  source: Methods, Animals; Figure S8
+  quote: Male and female mice did not display differences in behavioural, neural or histological
+    markers (Figure S8 ).
+  statistics:
+  - about: VR performance, sex effect
+    test: mixed-effects model with GG
+    statistic: F(1, 18) = 0.062
+    p: 0.81
+    n: 5 male and 15 female mice
+  - about: VR performance, sex by time
+    test: mixed-effects model with GG
+    statistic: F(11, 191) = 0.749
+    p: 0.69
+  criterion: A claim of absence, judged on the paper's tests (Figure S8 legend), sex from Table
+    S2. Sphere counts by Mann-Whitney; relative VR performance by a mixed-effects model of sex
+    and time; stable place cell percentage, PVC slope and mean cosine similarity by two-way RM
+    ANOVA with Bonferroni. Reproduced when no sex effect or sex comparison has p < 0.05; not
+    reproduced when any has.
