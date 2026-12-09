@@ -1,0 +1,704 @@
+# Claims for Joshi, Denovellis, Mankili, Meneksedag, Davidson, Gillespie, Guidera, Roumis & Frank
+# (2023), Nature, "Dynamic synchronization between hippocampal representations and stepping",
+# doi:10.1038/s41586-023-05928-6, on dandiset 000410.
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-09,
+# protocol pilot-20 as stated in docs/protocol.md (Reader, steps 1 to 4).
+#
+# Text read. The version of record, as the open access JATS text from Europe PMC (PMC10156593):
+# main text, Methods, the legends of Figures 1 to 3 and Extended Data Figures 1 to 7, and the Data
+# and Code availability statements. The supplementary information is the Reporting Summary and
+# three videos (legends read); no result rests on them alone. No PDF was available and no figure
+# was opened; no number below is read from a figure. The Extended Data legends are numbered here
+# as the text orders them: ED1 plant validation, ED2 task-phase correlations, ED3 forelimb
+# cross-correlations, ED4 outbound examples and MUA, ED5 inbound examples and MUA, ED6 theta
+# sequences and phase precession, ED7 track regions.
+#
+# Code read. github.com/LorenFrankLab/Joshi_et_al_2023 at commit f086b55b1430d28ca5726e7694c83123698713f9
+# (2023-03-27), the repository the Code availability statement points to (LorenFrankLab
+# organisation) and whose files are also deposited in Zenodo doi:10.5281/zenodo.7615939. It holds
+# MATLAB scripts: smooth_dlc_stepcycles_wtrack.m (plant times), dfa_speed_steps_theta_forelimb.m
+# and dfs_speed_steps_theta_perepoch.m (instantaneous frequencies and per-epoch correlations,
+# Figure 1e,f and ED2), dfs_plotpower_outbound_inbound_peranimal.m (Figure 1c,d),
+# dfa_ahead_behind_distance_muareldist.m (decode-to-animal distance trace and plant selection),
+# dfs_reldist_analysis_allcombination.m and dfs_mua_analysis_allcombination.m (modulation scores,
+# shuffles, z-scores and tests, Figures 2, 3, ED4, ED5, ED7), dfs_thetaseq_length.m (ED6a),
+# dfs_gait_motifs_analysis.m (ED3) and validate_plant_times.m (ED1). The scripts call the Frank
+# lab filter framework and tjd-shared-code (contfilt, mkfiltopt, periseg, getMUAtrace), which are
+# not in the repository, and load parameters and epoch lists (rat1_idx and so on, t_window,
+# minpeakheight, vel_thresh_min and other thresholds) from results files whose names are blanked.
+# The clusterless decoder is the state space model of ref. 36 (Denovellis et al. 2021); its
+# code is not linked by the paper beyond the LorenFrankLab organisation. No code was found for the
+# step-parity analysis or for phase precession (ED6b,c). The Zenodo record also holds the .mat
+# files behind the figures (EDFigure1.mat and others); they were not opened.
+#
+# Data the paper used, as it reports them. Five male Long-Evans rats (rats 1 to 5; the code names
+# them Jaq, Roqui, Lotus, Monty and Peanut in that order), dorsal CA1 tetrodes (30, 24 or 16
+# four-wire electrodes; rat 3 had 15 in the hippocampus), recorded with SpikeGadgets Trodes, and an
+# underfloor camera at 125 frames/s with DeepLabCut tracking of nose, forelimbs, hindlimbs and tail
+# base. W-track run sessions of 15 to 20 min (epochs) during learning and performance of the
+# spatial alternation task: rat 1, 10; rat 2, 17; rat 3, 14; rat 4, 12; rat 5, 8 (61 epochs).
+# Decoding analyses use 24 epochs from rats 1, 2, 3 and 5. A linear track (three rats) appears in
+# ED7 and in the plant validation of ED1. Measured variables used: LFP of a CA1 reference
+# tetrode (theta), spike waveform peak amplitudes on each tetrode (clusterless decoding and MUA),
+# DeepLabCut positions with likelihoods, the 2D and linearised nose position, and the task
+# epochs. The archive describes dandiset 000410 as CA1 electrophysiology from rats on a linear or
+# W-shaped track.
+#
+# Methods common to the claims, with their sources (each criterion refers to these by letter).
+#   T. Track regions and direction. Positions are linearised from the centre well (0 cm) along the
+#      centre arm, the T-junction arms and the outer arms, with 15 cm gaps between segments
+#      (Methods, Inputs to the model; track_linearization). The centre arm region is 30 to 100 cm
+#      for the frequency and correlation analyses (Results, Hippocampal theta and locomotion,
+#      paragraph 1; code out_min 30, out_max 100) and 60 to 100 cm for the decode and MUA analyses
+#      (Results, Synchronization in outbound trials, paragraph 2; code out_min 60, out_max 100).
+#      A pass is a contiguous stay in the region; following the code, a pass whose linear position
+#      changes by less than 15 cm is dropped, a pass with increasing position is outbound and one
+#      with decreasing position is inbound. The boundaries of the outer-arm and T-junction regions
+#      of ED2 and ED7 are given by neither the paper nor the code; the reading is the whole
+#      linearised segment of each kind.
+#   R. Run periods. Nose speed above 4 cm/s with a 250 ms buffer for the frequency analyses, above
+#      10 cm/s with a 250 ms buffer for the decode and MUA analyses (Methods, Behavioural task).
+#      The code adds a minimum run duration (1 s and 0.75 s) and uses no buffer for the decode
+#      runs; these are variants.
+#   P. Forelimb plant times (Methods, Forelimb plant times; smooth_dlc_stepcycles_wtrack.m). DLC
+#      positions with likelihood below 0.99 are interpolated and smoothed with a 0.01 s Gaussian
+#      (Methods, Behaviour tracking). Per forelimb, the stepping cycle is the absolute frame-to-frame
+#      difference of the position (the code differentiates the sum of the x and y coordinates;
+#      the Euclidean displacement is a variant), low-pass filtered at 6 Hz with roll-off at 8 Hz.
+#      Its first difference is the acceleration; lifts are its peaks and plants the peaks of its
+#      negative (code: minimum peak distance 0.125 s, minimum height 0.02), kept inside run
+#      periods. Stance runs from a plant to the next lift, kept when 0.05 to 0.5 s long; the plant
+#      time used in the paper is the midpoint of the 10 to 30% portion of the stance phase (Methods;
+#      the code's "midstance", marked there as the plant time of the paper). Left and right
+#      forelimb plants are pooled and sorted.
+#   F. Instantaneous frequencies (Methods, Instantaneous frequency; dfa_speed_steps_theta_forelimb.m).
+#      Theta, the reference CA1 tetrode LFP bandpass filtered 6 to 12 Hz (cut-offs 4 and 14 Hz),
+#      acausal, Hilbert phase. Stepping, each forelimb's stepping cycle bandpass filtered 1 to 6 Hz
+#      (roll-offs 0.5 and 8 Hz; code 0.5, 1, 6, 7 Hz), Hilbert phase; the code sums the left and
+#      right forelimb instantaneous frequencies into one stepping frequency. Speed, the nose speed
+#      smoothed with a 0.15 s Gaussian; acceleration, its frame-to-frame difference. The Methods
+#      average each quantity over t - 125 ms to t + 125 ms; the code takes means in consecutive
+#      non-overlapping 125 ms bins along each pass (time_step 0.125). Both are readings (F1 code,
+#      F2 Methods). The code then keeps bins above thresholds on speed, stepping and theta frequency
+#      whose values it loads from an unnamed file; the readings are (Fa) no exclusion beyond the
+#      run periods, and (Fb) speed above 4 cm/s, stepping frequency within 2 to 12 Hz (twice the
+#      per-limb passband) and theta frequency within 6 to 12 Hz. Per epoch and pass type, the
+#      Pearson correlation (code corrcoef) over all bins pooled across passes.
+#   D. Decoding (Methods, Clusterless decoding analysis). Spikes detected on the 600 Hz to 6 kHz
+#      signal at 100 uV on any channel; marks are the four peak amplitudes. Clusterless state space
+#      model of ref. 36 with a 20 uV mark kernel, an 8 cm position kernel, continuous (random walk,
+#      6 cm SD) and fragmented (uniform) dynamics, stay probability 0.968, uniform initial
+#      conditions, 2 ms time bins, 2.5 cm position bins, fivefold cross-validation, causal
+#      posterior (Methods; the code reads the causal posterior). The speed threshold for encoding
+#      is not stated; the code's posterior file name ("vel_0_nose_alltime5x") suggests all times,
+#      no speed threshold, which is the reading used. The decode-to-animal distance is the
+#      shortest-path distance on the track graph from the posterior maximum to the nose position,
+#      positive ahead (Methods, Outputs of the model). Following the code, it is low-pass filtered
+#      (30 Hz, roll-off 50 Hz), set to missing where the 50% HPD region exceeds 50 cm, set to
+#      missing over a whole pass whose mean HPD or mean absolute distance exceeds 50 cm, and gaps
+#      shorter than 5 bins (10 ms) are linearly interpolated.
+#   E. Decode epochs (Methods, Epoch inclusion criteria). The first epoch of each rat is excluded
+#      (Methods, Behavioural task). A run is noisy when its mean 50% HPD or its mean absolute
+#      decode-to-animal distance exceeds 50 cm; the decode noise metric is the noisy fraction of the
+#      data; an epoch is included when the metric is below 0.25 for each arm and the rat ran each
+#      arm at least 10 times. The code instead lists the included epochs by hand (rat1_idx and so
+#      on, values not given); the paper reports 24 epochs from rats 1, 2, 3 and 5.
+#   S. Plants used for the decode modulation (Methods, Decode-to-animal distance and MUA
+#      modulation score; dfa_ahead_behind_distance_muareldist.m). Peaks of the distance trace of
+#      at least 10 cm (code, at least 100 ms apart) mark non-local sequences; following the code,
+#      a sequence spans from the preceding to the following trough of the trace (troughs being
+#      minima at or below 10 cm), both shifted 60 ms earlier, and the plants inside it are kept.
+#      A plant is excluded when, within +-50 ms, more than 10 ms of bins have an HPD region above
+#      50 cm (Methods); the code uses +-60 ms and more than 10 missing bins (20 ms), a variant.
+#   M. MUA (Methods, MUA). Spikes above 100 uV on CA1 cell-layer tetrodes, counted in 1.5 ms bins,
+#      smoothed with a 15 ms SD Gaussian. All forelimb plants in the region and pass type are used.
+#   Z. Modulation score and null (Methods, modulation score and Shuffling analysis;
+#      dfs_reldist_analysis_allcombination.m, dfs_mua_analysis_allcombination.m). Per epoch, the
+#      plant-triggered average trace over +-70 ms; the raw score is the sum of absolute deviations
+#      of that average from its own mean. Null, 5,000 offsets drawn uniformly in -70 to 70 ms; the
+#      triggered segments of all shifted plants are pooled, and 1,000 times a number of segments
+#      equal to the observed plant count is drawn and averaged and scored. The modulation score is
+#      z = (raw - mean of null)/(SD of null); the code reports z minus the mean of the z-scored null
+#      (zero by construction). The offset is one value per shuffle for all plants of the epoch in
+#      the code ("keeping the inter-event times intact", Methods); the Results say the plant times
+#      "on each trial were shifted", so one offset per pass is a second reading (Z1 code, Z2 per
+#      pass). Tests across epochs: a two-sided one-sample t-test of the epoch z-scores against the
+#      mean of the z-scored null (code ttest), pooled over rats and per rat, with Benjamini-Hochberg
+#      adjustment over rats at FDR 0.05 (Methods, Statistical approach).
+#   W. MUA epochs. The legends give 61 epochs in 5 rats, every epoch. The code's MUA loop starts at
+#      the second epoch of each rat (56 epochs); this is a variant.
+schema_version: 2
+dataset:
+  archive: dandi
+  id: "000410"
+paper: doi:10.1038/s41586-023-05928-6
+claims:
+- id: methods-epochs
+  statement: The data are from five rats with 10, 17, 14, 12 and 8 W-track run epochs (61 in all),
+    and 24 epochs from rats 1, 2, 3 and 5 pass the decode quality criteria.
+  source: Methods, Behavioural task and neural recordings; Figure 2d legend
+  quote: "The data presented in this paper are from eight to twenty 15–20-min run sessions during learning and performance on the w-track task (number of epochs per rat"
+  expected:
+  - quantity: W-track run epochs, all rats
+    value: 61
+    tolerance: 6.1
+    unit: epochs
+  - quantity: W-track run epochs, rat 1
+    value: 10
+    tolerance: 1
+    unit: epochs
+  - quantity: W-track run epochs, rat 2
+    value: 17
+    tolerance: 1.7
+    unit: epochs
+  - quantity: W-track run epochs, rat 3
+    value: 14
+    tolerance: 1.4
+    unit: epochs
+  - quantity: W-track run epochs, rat 4
+    value: 12
+    tolerance: 1.2
+    unit: epochs
+  - quantity: W-track run epochs, rat 5
+    value: 8
+    tolerance: 0.8
+    unit: epochs
+  - quantity: epochs passing the decode criteria
+    value: 24
+    tolerance: 2.4
+    unit: epochs
+  criterion: Count the W-track run epochs per subject. Apply the decode epoch criteria (opening
+    comment, E, with decoding D) and count the epochs that pass, and the rats they come from.
+    Reproduced when every count is within tolerance and the passing epochs come from rats 1, 2, 3
+    and 5 and none from rat 4; partially reproduced when the W-track counts hold and the decode
+    count does not.
+- id: ed1-plant-validation
+  statement: Plant times detected by the algorithm fall close to manually annotated fingersplay
+    and touchdown times on a transparent linear track with a side mirror (median offsets 0.008 s,
+    IQR 0.016 s for 114 fingersplay and 0.008 s for 66 touchdown plants).
+  source: Methods, Forelimb plant times; Extended Data Figure 1c
+  quote: "We then compared these manually annotated times to the ‘plant times’ detected by our algorithm (above) and found a close correspondence between these times (plant–fingersplay median offset, IQR = 0.008s, 0.016 s; number of plants = 114; plant–touchdown median offset, IQR = 0.008s, 0.008s; number of plants = 66"
+  data: elsewhere
+  where: Zenodo doi:10.5281/zenodo.7615939 (EDFigure1.mat, with validate_plant_times.m)
+  expected:
+  - quantity: plant to fingersplay median offset
+    value: 0.008
+    tolerance: 0.008
+    unit: s
+  - quantity: plant to touchdown median offset
+    value: 0.008
+    tolerance: 0.008
+    unit: s
+  - quantity: annotated fingersplay plants
+    value: 114
+    tolerance: 11.4
+  - quantity: annotated touchdown plants
+    value: 66
+    tolerance: 6.6
+  criterion: The manual annotations are not described as part of the dandiset; they are in the
+    Zenodo deposit read by validate_plant_times.m. Offsets are plant time (opening comment, P) minus
+    annotated time, median and IQR as in validate_plant_times.m. The tolerance on the offsets is one
+    camera frame (8 ms at 125 frames/s), as the offsets are whole frames; 10% of one frame is below
+    the time resolution. Reproduced when both medians and both counts are within tolerance.
+- id: fig1c-stepping-8hz
+  statement: On the centre arm each forelimb steps at a peak frequency of about 4 Hz, together
+    giving a stepping frequency of about 8 Hz, matching the about 8 Hz theta rhythm.
+  source: Results, Hippocampal theta and locomotion, paragraph 3; Figure 1c
+  quote: "We found that as the rats traversed the centre arm, each forelimb rhythmically moved at a peak frequency of around 4 Hz, together propelling the rats at a stepping frequency of around 8 Hz"
+  expected:
+  - quantity: peak frequency of one forelimb
+    value: 4
+    tolerance: 0.4
+    unit: Hz
+  - quantity: combined forelimb stepping frequency
+    value: 8
+    tolerance: 0.8
+    unit: Hz
+  criterion: Per epoch and pass type on the centre arm (T, 30 to 100 cm; R, 4 cm/s), the power
+    spectral density of each forelimb's stepping cycle (P, filtered at 6 Hz) by Welch's method with
+    Hamming windows at 1 Hz resolution, normalised by its maximum (Methods, Power spectral analysis;
+    the code's window length is loaded from an unnamed file, and 1 s follows from the stated
+    resolution). The forelimb peak is the highest frequency among peaks of normalised height at
+    least 0.9 (Methods; code takes the maximum frequency among such peaks); the stepping
+    frequency is the sum of the left and right forelimb peaks (code). Reproduced when the median
+    over epochs of the single-forelimb peak and of the summed peak are within tolerance, and the
+    median theta peak of the same LFP spectra lies within 7 to 9 Hz.
+- id: fig1d-peak-frequency-out-in
+  statement: The peak stepping frequency on the centre arm does not differ between outbound and
+    inbound trials (median 7.8 Hz in both; Kruskal-Wallis P = 0.11).
+  source: Figure 1d; Results, Hippocampal theta and locomotion, paragraph 3
+  quote: "This peak frequency matched the approximately 8-Hz peak frequency of the theta rhythm and was not different between inbound and outbound trials (5 rats, 61 epochs, average difference = −0.26 Hz, Kruskal–Wallis test: P = 0.11"
+  statistics:
+  - test: Kruskal-Wallis test, outbound against inbound
+    p: 0.11
+    n: 61 epochs in 5 rats
+  depends_on:
+  - fig1c-stepping-8hz
+  expected:
+  - quantity: median peak stepping frequency, outbound
+    value: 7.8
+    tolerance: 0.78
+    unit: Hz
+  - quantity: median peak stepping frequency, inbound
+    value: 7.8
+    tolerance: 0.78
+    unit: Hz
+  - quantity: average difference, outbound minus inbound
+    value: -0.26
+    tolerance: 0.026
+    unit: Hz
+  criterion: A claim of absence. Per epoch the summed forelimb peak frequency, as in
+    fig1c-stepping-8hz, for outbound and for inbound passes. Kruskal-Wallis test of outbound
+    against inbound over the 61 epochs (Figure 1d legend). Reproduced when P >= 0.05; not
+    reproduced when P < 0.05. The medians and the mean difference are reported against their
+    expected values either way; the sign of the average difference is read as outbound minus
+    inbound, and the reverse is shown.
+- id: ed2-speed-theta-out-gt-in
+  statement: The correlation between running speed and theta frequency on the centre arm is
+    stronger on outbound than on inbound trials (average difference 0.14), and is above zero in
+    both.
+  source: Results, Hippocampal theta and locomotion, paragraph 2; Extended Data Figure 2b,f
+  quote: "Notably, we found that this correlation was stronger on outbound trials than inbound trials (5 rats, 61 epochs, outbound versus inbound, average difference = 0.14, Kruskal–Wallis test: P = 7.4 × 10 −6"
+  statistics:
+  - about: outbound against inbound correlations
+    test: Kruskal-Wallis test
+    p: 7.4e-6
+    n: 61 epochs in 5 rats
+  - about: outbound correlations against zero
+    test: t-test
+    p: 7.8e-18
+    n: 61 epochs in 5 rats
+  - about: inbound correlations against zero
+    test: t-test
+    p: 6.2e-5
+    n: 61 epochs in 5 rats
+  expected:
+  - quantity: average difference of correlation, outbound minus inbound
+    value: 0.14
+    tolerance: 0.014
+  criterion: Per epoch and pass type the Pearson correlation of speed and theta frequency in
+    the centre arm, 30 to 100 cm (T, R, F). Kruskal-Wallis test of outbound against inbound r
+    over epochs, and two-sided one-sample t-tests of each against zero (code ttest). Reproduced
+    when, under one reading of F (F1 or F2, Fa or Fb), the outbound r exceed the inbound r with
+    P < 0.05, both t-tests give P < 0.05 with positive mean, and the mean paired difference is
+    within tolerance; partially reproduced when the tests hold and the difference is outside
+    tolerance.
+- id: ed2c-acceleration-theta-none
+  statement: Theta frequency is not consistently correlated with acceleration on the centre arm,
+    on either outbound (median r 0.003, P = 0.41) or inbound (median r -0.03, P = 0.42) trials.
+  source: Extended Data Figure 2c,f; Results, Hippocampal theta and locomotion, paragraph 2
+  quote: "These variables were not consistently modulated across rats as evidenced by the distribution of correlation coefficients (r, Extended Data Fig. 1f ) on the centre arm during outbound and inbound trials (median correlation outbound: 3 x 10 −3 ; t-test for outbound values compared to 0, p = 0.41; median correlation inbound: −0.03; t-test for inbound values compared to 0, p = 0.42)"
+  statistics:
+  - about: outbound correlations against zero
+    test: t-test
+    p: 0.41
+    n: 61 epochs in 5 rats
+  - about: inbound correlations against zero
+    test: t-test
+    p: 0.42
+    n: 61 epochs in 5 rats
+  expected:
+  - quantity: median correlation, outbound
+    value: 0.003
+    tolerance: 0.03
+  - quantity: median correlation, inbound
+    value: -0.03
+    tolerance: 0.03
+  criterion: A claim of absence. Per epoch and pass type the Pearson correlation of acceleration
+    and theta frequency on the centre arm (T, R, F); a two-sided one-sample t-test of the epoch r
+    against zero for each pass type. Reproduced when both give P >= 0.05; not reproduced when
+    either gives P < 0.05. The tolerance on the medians is 0.03 in place of 10%, because both values
+    are near zero and printed to one significant figure. The legend cites "Extended Data Fig. 1f"
+    for these coefficients; the panel meant is ED2f.
+- id: fig1e-steps-theta-outbound
+  statement: On outbound runs along the centre arm, instantaneous forelimb stepping frequency is
+    positively correlated with instantaneous theta frequency (t-test of epoch r against zero, P =
+    4.8 x 10^-16).
+  source: Results, Hippocampal theta and locomotion, paragraph 4; Figure 1e; Extended Data Figure 2d,f
+  quote: "There was a consistent positive correlation between theta and forelimb stepping frequencies on outbound runs (5 rats, 61 epochs, t -test of r values compared to 0: P = 4.8 × 10 −16"
+  statistics:
+  - test: two-sided t-test of r values against 0
+    p: 4.8e-16
+    n: 61 epochs in 5 rats
+  criterion: Per epoch the Pearson correlation of stepping frequency and theta frequency over the
+    outbound centre-arm bins (T, R, F). Reproduced when, under one reading of F, the epoch r have
+    a positive mean and a two-sided one-sample t-test against zero gives P < 0.05, and in at least
+    four of the five rats the per-rat test gives P < 0.05 after Benjamini-Hochberg adjustment (the
+    legend reports adjusted P below 0.002 for all five).
+- id: ed2d-steps-theta-inbound-none
+  statement: On inbound runs along the centre arm there is no consistent correlation between
+    stepping frequency and theta frequency (P = 0.25).
+  source: Results, Hippocampal theta and locomotion, paragraph 4; Extended Data Figure 2d,f
+  quote: "but no consistent correlation on inbound runs (5 rats, 61 epochs, t -test of r values compared to 0: P = 0.25"
+  statistics:
+  - test: two-sided t-test of r values against 0
+    p: 0.25
+    n: 61 epochs in 5 rats
+  criterion: A claim of absence. As fig1e-steps-theta-outbound for the inbound bins; a two-sided
+    one-sample t-test of the epoch r against zero. Reproduced when P >= 0.05; not reproduced when
+    P < 0.05. The mean r is reported either way. The reading of F is the one used for
+    fig1e-steps-theta-outbound; all readings are shown.
+- id: fig1f-steps-theta-out-gt-in
+  statement: Stepping-theta frequency correlations are larger on outbound than on inbound runs
+    along the centre arm (average difference 0.14; Wilcoxon signed-rank P = 3.3 x 10^-8).
+  source: Figure 1f; Results, Hippocampal theta and locomotion, paragraph 4
+  quote: "Furthermore, the outbound correlations were significantly larger than the inbound correlations (5 rats, 61 epochs, average difference = 0.14, Wilcoxon signed-rank test: P = 3.3 × 10 −8"
+  statistics:
+  - test: paired two-sided Wilcoxon signed-rank test
+    p: 3.3e-8
+    n: 61 epochs in 5 rats
+  depends_on:
+  - fig1e-steps-theta-outbound
+  expected:
+  - quantity: average difference of correlation, outbound minus inbound
+    value: 0.14
+    tolerance: 0.014
+  criterion: The epoch r of fig1e-steps-theta-outbound and ed2d-steps-theta-inbound-none, paired by
+    epoch; a two-sided Wilcoxon signed-rank test. Reproduced when, under one reading of F, P < 0.05
+    with outbound larger and the mean paired difference is within tolerance; partially
+    reproduced when the test holds and the difference is outside tolerance. Per-rat tests (the
+    legend reports adjusted P of 0.03 or less in all five rats) are shown.
+- id: ed2g-speed-control
+  statement: Restricted to running speeds of 40 to 100 cm/s, the stepping-theta frequency
+    correlation on the centre arm remains higher on outbound than on inbound runs.
+  source: Extended Data Figure 2g; Results, Hippocampal theta and locomotion, paragraph 4
+  quote: "Running speed control: correlations controlled for the rat’s running speed on the centre region of the track during outbound and inbound trials. Analysis was restricted to running speeds of 40–100 cm/s"
+  depends_on:
+  - fig1f-steps-theta-out-gt-in
+  criterion: The paper shows binned scatter plots of all data combined and reports no test. As
+    fig1f-steps-theta-out-gt-in, keeping only bins with speed 40 to 100 cm/s. Reproduced when the
+    Pearson r of stepping against theta frequency over all outbound bins combined exceeds that over
+    all inbound bins combined, and the per-epoch outbound r exceed the inbound r by a two-sided
+    Wilcoxon signed-rank test at P < 0.05 (the test of Figure 1f, chosen here as the paper reports
+    none for this panel); partially reproduced when only the combined comparison holds.
+- id: discussion-steps-speed
+  statement: Stepping frequency, like theta frequency, increases with running speed.
+  source: Discussion, paragraph 2; Extended Data Figure 2e
+  quote: "Furthermore, although theta and stepping frequencies both increase roughly linearly with speed"
+  criterion: The paper shows density plots (ED2e) and reports no test. Per epoch the Pearson
+    correlation of stepping frequency and speed over the centre-arm bins of each pass type (T, R,
+    F; the code computes this as r4, on bins with speed inside its thresholds). Reproduced when,
+    for outbound and for inbound, the epoch r have a positive mean with a two-sided one-sample
+    t-test against zero at P < 0.05 (the test the paper applies to the other correlations of
+    ED2f).
+- id: ed3-trotting
+  statement: Left and right forelimb plants alternate, with a trough of the cross-correlogram at
+    zero lag; the gait is trotting and both forelimbs rarely strike together.
+  source: Extended Data Figure 3a-c; Methods, Forelimb plant times
+  quote: "Normalized cross-correlograms of left- and right-forelimb plant times on the w-track show a trough at zero indicating that the dominant gait motif in the reported running speeds corresponds to trotting, where the limbs strike the ground in alternating sequence"
+  criterion: The paper reports no number. Per run on the W-track, the cross-correlation of the
+    left and right forelimb stepping cycles (P) over lags of +-40 frames (dfs_gait_motifs_analysis.m,
+    maxlag_steps 40), normalised; and the cross-correlogram of left and right plant times pooled
+    over runs. Reproduced when the pooled plant-time cross-correlogram has a local minimum within
+    +-1 frame of zero lag, and in at least 90% of runs the stepping-cycle cross-correlation at zero
+    lag is negative (the 90% is chosen here for "rarely if ever"); partially reproduced when the
+    first holds only.
+- id: fig2b-plants-near-current-position
+  statement: On outbound runs approaching the choice point, forelimb plants coincide with
+    hippocampal representations close to the rat's actual position, and between plants the
+    representation moves ahead toward possible future locations before resetting at the next plant.
+  source: Results, Synchronization in outbound trials, paragraph 4; Figure 2a,b; Extended Data Figure 4a,b
+  quote: "We found that the plant times of the left and right forelimbs corresponded to hippocampal representations of position close to the actual location of the rat"
+  depends_on:
+  - methods-epochs
+  criterion: The paper shows examples and a plant-triggered average (rat 1, epoch 16) and reports
+    no number for this statement. Per included epoch (E), the plant-triggered average of the
+    decode-to-animal distance over +-70 ms for the selected outbound plants on 60 to 100 cm (D, S,
+    Z). Reproduced when, in the mean over epochs of these averages, the value within +-20 ms of the
+    plant is below the maximum of the trace and the maximum lies after the plant (positive lag),
+    and in at least half of the epochs the trace's minimum falls within -70 to +20 ms (the +-20 ms
+    and the half are chosen here; the Discussion places the return to the actual position just
+    before plants). The paper's own test of this relationship is fig2d-decode-modulation-outbound.
+- id: fig2d-decode-modulation-outbound
+  statement: On outbound runs along the centre arm (60 to 100 cm), decode-to-animal distance
+    modulation scores around forelimb plants exceed those of plant times shifted by up to +-70 ms
+    (t-test P = 1.6 x 10^-8), with a mean modulation score of 1.75.
+  source: Figure 2c,d; Results, Synchronization in outbound trials, paragraph 4; Results, Dynamic
+    coupling of space and steps, paragraph 2
+  quote: "The measured distribution of epoch-wise modulation scores was greater than the modulation computed from a series of shuffled datasets in which the plant times on each trial were shifted by a value chosen from a uniform distribution spanning ±70 ms (4 rats, 24 epochs, observed modulation versus mean of shuffles for each epoch, 60–100 cm on w-track: t -test: P = 1.6 × 10 −8"
+  statistics:
+  - about: pooled over rats
+    test: two-sided t-test, observed modulation scores against the mean of shuffles
+    p: 1.6e-8
+    n: 24 epochs in 4 rats
+  - about: rat 1
+    test: two-sided t-test
+    p: 0.007
+    corrected: Benjamini-Hochberg
+  - about: rat 2
+    test: two-sided t-test
+    p: 0.007
+    corrected: Benjamini-Hochberg
+  - about: rat 3
+    test: two-sided t-test
+    p: 0.002
+    corrected: Benjamini-Hochberg
+  - about: rat 5
+    test: two-sided t-test
+    p: 0.04
+    corrected: Benjamini-Hochberg
+  depends_on:
+  - methods-epochs
+  expected:
+  - quantity: mean modulation score, outbound centre arm
+    value: 1.75
+    tolerance: 0.175
+    unit: z
+  criterion: Per included epoch (E), the decode modulation score of the selected outbound plants
+    on 60 to 100 cm (T, R, D, S, Z). Two-sided one-sample t-test of the epoch scores against the
+    mean of the z-scored null, pooled and per rat with Benjamini-Hochberg adjustment. Reproduced
+    when, under one reading of Z (Z1 or Z2), the pooled test gives P < 0.05 with scores above the
+    null, the mean score is within tolerance, and at least three of the four rats give adjusted P
+    < 0.05; partially reproduced when the pooled test holds and the mean or the per-rat count does
+    not.
+- id: ed4c-mua-modulation-outbound
+  statement: Hippocampal multiunit activity is modulated around forelimb plants on outbound runs
+    along the centre arm, more than for shifted plant times (t-test P = 3.9 x 10^-7), with
+    consistent trends in four of five rats, and a mean modulation score of 1.48.
+  source: Results, Synchronization in outbound trials, paragraph 5; Extended Data Figure 4c
+  quote: "As expected from the relationship between plant times and theta sequences, there was a highly significant temporal modulation of MUA and plant times (5 rats, 61 epochs, 60–100 cm on w-track: t -test: P = 3.9 × 10 −7"
+  statistics:
+  - about: pooled over rats
+    test: two-sided t-test against the mean of the shuffled modulation scores
+    p: 3.9e-7
+    n: 61 epochs in 5 rats
+  expected:
+  - quantity: mean MUA modulation score, outbound centre arm
+    value: 1.48
+    tolerance: 0.148
+    unit: z
+  criterion: Per epoch, the MUA modulation score of all forelimb plants on outbound passes over 60
+    to 100 cm (T, R, M, Z), over the 61 epochs (W; the code's 56 epochs are a variant). Two-sided
+    one-sample t-test against the mean of the z-scored null, pooled and per rat with
+    Benjamini-Hochberg adjustment. Reproduced when, under one reading of Z, the pooled P < 0.05
+    with scores above the null, the mean score is within tolerance, and at least three of five rats
+    have adjusted P < 0.05 (the legend reports adjusted P of 0.005 or less in rats 1, 4 and 5, 0.09
+    in rat 2 and 0.5 in rat 3); partially reproduced when only the pooled test holds.
+- id: step-parity-none
+  statement: The arm represented after a left or right forelimb plant as the rat approaches the
+    choice point shows no consistent organisation with the side of the plant (Kruskal-Wallis P =
+    0.24).
+  source: Results, Synchronization in outbound trials, paragraph 6; Methods, Step-representational
+    content coupling
+  quote: "We did not observe a consistent organization in our data (4 rats, 24 epochs, Kruskal–Wallis test: P = 0.24"
+  statistics:
+  - test: Kruskal-Wallis test
+    p: 0.24
+    n: 24 epochs in 4 rats
+  depends_on:
+  - methods-epochs
+  criterion: A claim of absence. As the Methods describe, on outbound centre-arm runs, peaks of the
+    decode-to-animal distance of at least 10 cm are assigned to the arm (centre, right, left) at
+    the posterior maximum within +-10 ms of the peak, and each to the side of the preceding forelimb
+    plant; runs with at least two non-local representations are kept; per epoch, the proportion of
+    runs showing step-representation alternation and the proportion showing correspondence. No
+    code was found. What the Kruskal-Wallis test compares is not stated; the reading is the
+    alternation proportions against the correspondence proportions over the 24 epochs. Whether a
+    run "shows" alternation is open; the readings are (a) every assigned representation in the run
+    follows the alternation rule, (b) the majority does. Reproduced when P >= 0.05; not reproduced
+    when P < 0.05. As a claim of absence it is judged on this test under reading (a), with (b)
+    shown.
+- id: fig3d-decode-modulation-inbound-none
+  statement: On inbound runs along the centre arm the decode-to-animal distance modulation scores
+    are not consistently different from shuffles (t-test P = 0.08), with a mean modulation score of
+    0.27.
+  source: Results, Dynamic coupling of space and steps, paragraph 2; Figure 3c,d
+  quote: "This was evident in individual examples (Fig. 3b ) and in the distribution of the measured decode-to-animal distance modulation scores, which was not consistently different from the respective shuffled distributions (4 rats, 24 epochs, t -test: P = 0.08"
+  statistics:
+  - test: two-sided t-test against the mean of the shuffled modulation scores
+    p: 0.08
+    n: 24 epochs in 4 rats
+  depends_on:
+  - methods-epochs
+  expected:
+  - quantity: mean modulation score, inbound centre arm
+    value: 0.27
+    tolerance: 0.027
+    unit: z
+  criterion: A claim of absence. As fig2d-decode-modulation-outbound for inbound passes over 60 to
+    100 cm; the pooled two-sided one-sample t-test under the code's shuffle (Z1). Reproduced when P
+    >= 0.05; not reproduced when P < 0.05. The mean score is reported against its expected value
+    either way, and Z2 is shown.
+- id: fig3e-decode-out-gt-in
+  statement: Decode-to-animal distance modulation scores are larger on outbound than on inbound
+    centre-arm runs (mean 1.75 against 0.27; Wilcoxon signed-rank P = 4.3 x 10^-5).
+  source: Results, Dynamic coupling of space and steps, paragraph 2; Figure 3d inset
+  quote: "These inbound scores were significantly smaller than those observed during outbound runs, indicating a low degree of synchronization between the plant times and decode-to-animal distance trace during inbound trials (4 rats, 24 epochs, mean modulation score outbound: 1.75; mean modulation score inbound: 0.27; Wilcoxon signed-rank test: P = 4.3 × 10 −5"
+  statistics:
+  - test: Wilcoxon signed-rank test
+    p: 4.3e-5
+    n: 24 epochs in 4 rats
+  depends_on:
+  - fig2d-decode-modulation-outbound
+  - fig3d-decode-modulation-inbound-none
+  expected:
+  - quantity: mean modulation score, outbound
+    value: 1.75
+    tolerance: 0.175
+    unit: z
+  - quantity: mean modulation score, inbound
+    value: 0.27
+    tolerance: 0.027
+    unit: z
+  criterion: The epoch scores of the two claims it depends on, paired by epoch; a two-sided
+    Wilcoxon signed-rank test (code signrank). Reproduced when, under one reading of Z, P < 0.05
+    with outbound larger and both means are within tolerance; partially reproduced when the test
+    holds and a mean does not.
+- id: ed5c-mua-inbound-none
+  statement: Hippocampal MUA is not significantly modulated by forelimb plants on inbound centre-arm
+    runs (t-test P = 0.37).
+  source: Results, Dynamic coupling of space and steps, paragraph 2; Extended Data Figure 5c
+  quote: "Similarly, we did not find a significant modulation of hippocampal MUA by forelimb plant times during inbound runs"
+  statistics:
+  - test: two-sided t-test against the mean of the shuffled modulation scores
+    p: 0.37
+    n: 61 epochs in 5 rats
+  criterion: A claim of absence. As ed4c-mua-modulation-outbound for inbound passes; the pooled
+    two-sided one-sample t-test under Z1 over the 61 epochs (W). Reproduced when P >= 0.05; not
+    reproduced when P < 0.05; the mean score is reported, with Z2 and the 56-epoch variant shown.
+    The ED5c legend says the inbound distribution "is significantly different" from the shuffles
+    while giving p = 0.37; the main text, quoted, is followed.
+- id: ed5c-mua-out-gt-in
+  statement: MUA modulation scores are larger on outbound than on inbound centre-arm runs (mean
+    1.48 against -0.13; Wilcoxon signed-rank P = 1.7 x 10^-7).
+  source: Results, Dynamic coupling of space and steps, paragraph 2; Extended Data Figure 5c inset
+  quote: "and the MUA modulation scores were significantly smaller for inbound than for outbound runs (5 rats, 61 epochs, mean modulation score outbound: 1.48; mean modulation score inbound: −0.13, Wilcoxon signed-rank test: P = 1.7 × 10 −7"
+  statistics:
+  - test: paired two-sided Wilcoxon signed-rank test
+    p: 1.7e-7
+    n: 61 epochs in 5 rats
+  depends_on:
+  - ed4c-mua-modulation-outbound
+  - ed5c-mua-inbound-none
+  expected:
+  - quantity: mean MUA modulation score, outbound
+    value: 1.48
+    tolerance: 0.148
+    unit: z
+  - quantity: mean MUA modulation score, inbound
+    value: -0.13
+    tolerance: 0.013
+    unit: z
+  criterion: The epoch MUA scores of the two claims it depends on, paired by epoch; a two-sided
+    Wilcoxon signed-rank test. Reproduced when, under one reading of Z and of W, P < 0.05 with
+    outbound larger and both means are within tolerance; partially reproduced when the test holds
+    and a mean does not.
+- id: ed6a-sequence-peaks-similar
+  statement: The peak decode-to-animal distance of theta sequences does not differ between outbound
+    and inbound centre-arm runs (median 17 against 16 cm; Kruskal-Wallis p = 0.39).
+  source: Extended Data Figure 6a, left; Results, Dynamic coupling of space and steps, paragraph 2
+  quote: "Left, distribution of peaks (median per epoch) of the decode-to-animal distance trace on outbound and inbound task phases on the centre arm were not statistically different (n = 24 epochs in 4 rats; outbound median: 17 cm, inbound median: 16 cm inbound; Kruskal–Wallis test: p = 0.39"
+  statistics:
+  - test: Kruskal-Wallis test
+    p: 0.39
+    n: 24 epochs in 4 rats
+  depends_on:
+  - methods-epochs
+  expected:
+  - quantity: median peak distance, outbound
+    value: 17
+    tolerance: 1.7
+    unit: cm
+  - quantity: median peak distance, inbound
+    value: 16
+    tolerance: 1.6
+    unit: cm
+  criterion: A claim of absence. Per included epoch and pass type on 60 to 100 cm, the median over
+    the detected peaks (S, peaks of at least 10 cm) of the distance trace at the peak
+    (dfs_thetaseq_length.m, peaks_select_*_reldist); a Kruskal-Wallis test of outbound against
+    inbound epoch medians. Reproduced when p >= 0.05; not reproduced when p < 0.05; the medians are
+    reported against the expected values either way.
+- id: ed6a-sequence-length-similar
+  statement: Theta sequence length, parsed by theta troughs, does not differ consistently between
+    outbound and inbound centre-arm runs (median 22 against 19 cm; p = 0.08).
+  source: Extended Data Figure 6a, right
+  quote: "Here again, we did not find a consistent difference between inbound and outbound task phases on the centre arm (median length outbound: 22 cm, median length inbound 19 cm, p: 0.08"
+  statistics:
+  - test: Kruskal-Wallis test (named for the left panel; the code uses kruskalwallis for both)
+    p: 0.08
+    n: 24 epochs in 4 rats
+  depends_on:
+  - methods-epochs
+  expected:
+  - quantity: median sequence length, outbound
+    value: 22
+    tolerance: 2.2
+    unit: cm
+  - quantity: median sequence length, inbound
+    value: 19
+    tolerance: 1.9
+    unit: cm
+  criterion: A claim of absence. As dfs_thetaseq_length.m, per run, the distance trace between
+    consecutive theta troughs (peaks of the filtered theta LFP at least 80 ms apart and above 50 uV,
+    runs with more than 4 and fewer than 50 troughs, as dfa_speed_steps_theta_forelimb.m detects
+    them), each segment's length the maximum minus the minimum; the median over segments per epoch;
+    a Kruskal-Wallis test of outbound against inbound epoch medians. Reproduced when p >= 0.05; not
+    reproduced when p < 0.05; the medians are reported either way. Whether the theta troughs are
+    the maxima or the minima of the filtered LFP depends on the sign convention of the recording;
+    the code takes maxima, and minima are shown as a variant.
+- id: ed6c-phase-precession-similar
+  statement: Theta phase precession of putative pyramidal cells is similar on outbound and inbound
+    centre-arm runs (Kruskal-Wallis p = 0.42; 57 and 46 cells from 3 epochs in each of 3 rats).
+  source: Extended Data Figure 6b,c; Results, Dynamic coupling of space and steps, paragraph 2
+  quote: "These differences could not be explained by a difference in the structure of theta sequences or single-cell phase precession between outbound and inbound task phases"
+  statistics:
+  - test: Kruskal-Wallis test
+    p: 0.42
+    n: 57 outbound and 46 inbound cells, 3 epochs in each of 3 rats
+  expected:
+  - quantity: active putative pyramidal cells, outbound
+    value: 57
+    tolerance: 5.7
+    unit: cells
+  - quantity: active putative pyramidal cells, inbound
+    value: 46
+    tolerance: 4.6
+    unit: cells
+  criterion: A claim of absence. The paper gives no method for phase precession and no code was
+    found; the Methods say sorted spikes were used only for Figure 1a, yet ED6 uses putative
+    pyramidal cells. Open, with the readings the text allows. Cells, MountainSort clusters passing
+    the Figure 1a quality metrics (SNR above 2, isolation above 0.90, noise overlap below 0.3), as
+    sorted units in the dataset if present; putative pyramidal by (a) mean rate below 5 Hz, or (b)
+    the dataset's own cell-type label if present; "active" as at least 10 spikes on the
+    centre-arm passes of that type (chosen here). Measure, the correlation of linearised position
+    against theta phase of each spike on the centre-arm passes, (a) circular-linear correlation,
+    (b) Pearson r. Epochs, which three per rat is not stated; all included epochs of rats 1, 2
+    and 3 are used, and every set of three is shown when feasible. Kruskal-Wallis test of
+    outbound against inbound r. Reproduced when p >= 0.05 under the readings used; not reproduced
+    when p < 0.05. Cell counts are reported against the expected values.
+- id: ed7-centre-outbound-most-robust
+  statement: Across track regions, decode-to-animal distance modulation by forelimb plants is most
+    robust on outbound runs along the centre arm, with strong MUA modulation there as well.
+  source: Results, Dynamic coupling of space and steps, paragraph 4; Extended Data Figure 7b-e
+  quote: "We compared the decode-to-animal distance across track regions and found that the most robust modulation was observed during outbound runs on the centre arm"
+  depends_on:
+  - fig2d-decode-modulation-outbound
+  - ed4c-mua-modulation-outbound
+  criterion: For each of the six W-track task phases (centre, T-junction and outer arms, outbound and
+    inbound; T, with the whole segment as the region for arms whose bounds are not given), the
+    decode and MUA modulation scores per epoch (D, S, M, Z) and the pooled t-test against the
+    shuffles. Reproduced when the outbound centre arm has the smallest decode t-test p of the six
+    phases (the largest -log p, as plotted in ED7b) and its MUA t-test p is below 0.05; partially
+    reproduced when it has a decode p below 0.05 but not the smallest. The linear track (three
+    rats) is shown when present.
+- id: ed7-tjunction-inbound
+  statement: On inbound runs through the T-junction arms, a location that also precedes a choice,
+    there is some decode-to-animal distance and MUA modulation by plants when rats are combined (P
+    = 0.02 and P = 0.04), though not in any individual rat.
+  source: Results, Dynamic coupling of space and steps, paragraph 4; Extended Data Figure 7b,d
+  quote: "Furthermore, we found some evidence for decode-to-animal distance and MUA modulation on inbound runs on the T-junction arm—locations that also preceded a choice (decode-to-animal distance: t -test, P = 0.02; MUA: t -test, P = 0.04"
+  statistics:
+  - about: decode-to-animal distance modulation, rats combined
+    test: two-sided t-test
+    p: 0.02
+    n: 24 epochs in 4 rats
+  - about: MUA modulation, rats combined
+    test: two-sided t-test
+    p: 0.04
+    n: 61 epochs in 5 rats
+  depends_on:
+  - ed7-centre-outbound-most-robust
+  criterion: As ed7-centre-outbound-most-robust for inbound passes on the T-junction arm segments.
+    Reproduced when, under one reading of Z, both pooled t-tests give P < 0.05 with scores above
+    the null; partially reproduced when one does. Per-rat P (none below 0.05 in the paper) are
+    shown.
