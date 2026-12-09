@@ -193,7 +193,9 @@ claims:
     tolerance) of the mean of the ROIs from 90 to 100 degrees. The angle where the rise ends is
     the largest angle at which the mean value comes within 10% of the mean of the ROIs below 90
     degrees, a standard choice tied to the tolerance. Reproduced when the levels and that angle
-    are within tolerance at both frequencies and the plateau holds under P1 and P2.
+    are within tolerance at both frequencies and the plateau holds under P1 and P2; when P1 and P2
+    give different outcomes, the outcome follows the protocol for disagreeing readings, with both
+    shown.
 - id: fig2-frequency-dependence
   statement: Pairing pulses enhances electroporation at small angles and inhibits it at large
     angles in a frequency-dependent manner, with stronger cancellation at 833 kHz than at 1 Hz.
@@ -343,8 +345,9 @@ claims:
     Reproduced when, under both readings, YP near the apex in the paired-pulse image exceeds YP
     near each base electrode, and the ratio of apex to base YP is higher in the paired-pulse
     image than in the single-pulse image of Figure 4A (the contrast the paragraph draws); not
-    reproduced when this fails under both readings. The values near each electrode in both
-    images are reported.
+    reproduced when this fails under both readings. When the readings give different outcomes,
+    the outcome follows the protocol for disagreeing readings. The values near each electrode in
+    both images are reported.
 - id: fig4-comet-shape
   statement: Under paired pulses the electroporated cells form a comet-shaped region pointing from
     the apex electrode towards the base.
@@ -359,7 +362,9 @@ claims:
     electroporated. The readings for the region are background-subtracted YP above (a) half and
     (b) a quarter of its maximum in the paired-pulse image, after averaging over 200 x 200 um
     (the ROI size of Methods 4.4). Reproduced when, under both readings, the region touches the
-    apex footprint and extends further along the bisecting line toward the base than across it.
+    apex footprint and extends further along the bisecting line toward the base than across it;
+    when the readings give different outcomes, the outcome follows the protocol for disagreeing
+    readings, with both shown.
 - id: fig5-base-sawtooth
   statement: Cells between the base electrodes show sawtooth-like membrane potential changes in
     synchrony with the alternating pulses, about a 10% FluoVolt emission increase at the
@@ -384,7 +389,9 @@ claims:
     field gradient, normalized to whole-cell emission, averaged over the time-increment and
     decrement series and over the 5 cells. The location is the one the dataset labels as between
     the base electrodes; if unlabeled, Cell 2 (left and right poles), as the field between the
-    base electrodes runs along the base (Figure 1). Change is taken from the mean before the
+    base electrodes runs along the base (Figure 1). That assignment assumes the Figure 5 inset
+    draws the apex above the base; the inset was not read and the text does not say which cell
+    is at which location, so the assignment is an assumption. Change is taken from the mean before the
     first pulse, a standard choice. The peak is read as (a) the largest excursion over the train
     or (b) the mean of the per-pulse peaks; the paper does not say. Reproduced when both
     magnitudes are within tolerance under one reading and the sign of each pole's change
@@ -407,7 +414,22 @@ claims:
     tolerance: 2.5
     unit: percent
   criterion: Measure as in fig5-base-sawtooth, at the location the dataset labels as near the apex
-    (if unlabeled, Cell 1, top and bottom poles). Reproduced when the peak change is within
+    (if unlabeled, Cell 1, top and bottom poles, under the same assumption as in
+    fig5-base-sawtooth). Reproduced when the peak change is within
     tolerance under one peak reading, is more than twice the base-location peak ("More than a
     twofold larger polarization", same paragraph), and each pole's change keeps one sign through
     the train.
+checks:
+- date: 2026-12-09
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - fig2-facilitation-plateau. The criterion required the plateau under both P1 and P2 and gave no outcome when they differ; it now says disagreement follows the protocol rule for disagreeing readings (Reader, step 3), with both shown.
+  - fig4bc-paired-pulse-focal-apex. The criterion set outcomes when both "near" readings pass or both fail, and none when they differ; that case now follows the protocol rule for disagreeing readings.
+  - fig4-comet-shape. The same gap for the half-maximum and quarter-maximum readings; it now follows the protocol rule for disagreeing readings.
+  - fig5-base-sawtooth and fig5-apex-larger-polarization. Cell 2 was assigned to the base and Cell 1 to the apex with no stated basis beyond the field direction. The text does not say which cell is where (Figure 5 legend names poles only), and the inset was not read, so the criteria now mark the assignment as an assumption that the inset draws the apex above the base.
+  - Checked with no change. All sources, quotes, expected values and tolerances match Results 2.1 to 2.4, Discussion paragraphs 2 and 3 and the legends. The paper's findings each have a claim; the pyramid configuration (Figure 6) is a proposal without data, and the heating estimate and field non-uniformity are methods, so neither has a claim. No claim draws on another paper.
+  - Open. No PDF was supplied, so the Figure 3 p-values and which pairs of groups were tested are not read. The Figure 3 criteria test the pairs the Results text names at p < 0.05, a threshold the paper does not state.
+  - Open. The Figure 3 legend names a two-tailed Student's t-test without saying paired or unpaired; the file reads it as unpaired with equal variances. A paired test is possible if dishes were matched by day, and the text does not settle it.
+  - Open. Methods 4.4 and 4.5 refer the staining, analysis and strobe protocols to reference 17, which was not read. The background subtraction, the Figure 2 normalization and ROI layout, and the Figure 2 angles (taken from a field model whose geometry the text does not give) rest on readings named in the header.
