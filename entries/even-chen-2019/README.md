@@ -1,43 +1,48 @@
-# Even-Chen, Sheffer, Vyas, Ryu & Shenoy (2019) from dandiset 000121
+# Even-Chen, Sheffer, Vyas, Ryu and Shenoy (2019) from dandiset 000121
 
 Tests the findings of [Even-Chen et al. (2019)](https://doi.org/10.1371/journal.pcbi.1006808) on
-[DANDI:000121](https://dandiarchive.org/dandiset/000121/0.220124.2156), which holds 12 sessions of
-delayed center-out reaching recorded with Utah arrays: all 7 sessions of monkey R and 5 of the 16
-of monkey J.
+[DANDI:000121](https://dandiarchive.org/dandiset/000121/0.261209.0511), version 0.261209.0511,
+which holds threshold crossings of two 96-channel Utah arrays (PMd and M1) and hand tracking of
+monkeys J and R in an instructed-delay center-out reaching task with four target configurations
+(ring, horizontal line, vertical line, 3-rings). The analysis uses the PMd array only, as the
+paper does.
 
 | Claim | Outcome |
 |---|---|
-| Sessions have the configurations the Methods list | Partially reproduced |
-| R's trial counts per configuration | Partially reproduced |
-| J's 16 sessions | Blocked: data missing |
+| Sessions have the Methods' configurations | Partially reproduced (R's line sessions exchanged) |
+| R trial counts | Partially reproduced |
+| J's four sessions per configuration | Not reproduced (2 of 4 in the dandiset) |
 | Delays, reaction and reach times | Partially reproduced |
-| 74 (J) and 80 (R) channels tuned to target position | Reproduced |
-| Variance of the top PCs of condition averages | Not reproduced |
-| Variance in the spatial plane per task | Not reproduced |
-| Time course of the state in the spatial plane | Partially reproduced |
-| Single-trial neural deviations predict the hand at maximum speed | Reproduced |
-| The speed axis varies with speed within a distance | Partially reproduced |
-| Distance information remains after removing speed | Reproduced |
-| The distance axis projects half as much as speed onto the top PCs | Not reproduced |
-| Single-trial variance of the speed axis and the plane | Not reproduced |
-| Condition ellipses point along the condition mean | Reproduced |
-| On-axis deviations exceed off-axis ones | Partially reproduced |
+| 74 (J) and 80 (R) task-correlated PMd channels | Reproduced |
+| Cumulative variance of the top 6 PCs | Reproduced |
+| Variance captured by the spatial plane | Partially reproduced |
+| Time course in the spatial plane | Partially reproduced |
+| On- and off-axis deviations predict the hand at peak speed | Reproduced |
+| Speed axis within each distance | Reproduced (assumed) |
+| Distance information after regressing out speed | Reproduced |
+| Distance projection half the speed projection | Not reproduced |
+| Single-trial variance of the speed axis and plane | Not reproduced |
+| Ellipses oriented along the mean state | Reproduced |
+| On-axis deviation larger than off-axis | Partially reproduced |
 | Relative deviations fall with distance | Reproduced |
 | SVM accuracy for ring direction and distance | Not reproduced |
-| SVM accuracy per ring of the 3-rings task | Partially reproduced |
-| Arc-length errors do not depend on ring distance | Not reproduced |
-| Distance errors, and their rise after projection to the plane | Reproduced |
+| SVM accuracy by ring of the 3-rings task | Partially reproduced |
+| Arc-length errors the same across rings | Not reproduced |
+| Distance error rises after projection to the plane | Partially reproduced |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
 
-The units' `electrode_group` labels are swapped in every file; the analysis takes as PMd the array
-the data identify (units 96 to 191). The attempt record, with the reasons and the differences from
-the paper's method, is
-[`attempts/even-chen-2019-01.yaml`](../../attempts/even-chen-2019-01.yaml).
+The dandiset holds all 7 of R's sessions and 8 of J's 16 (two per configuration), so J's results
+rest on about half of the paper's trials. Method details the paper leaves open are those the
+claims file fixed; the helper module `evenchen.py` says where each parameter comes from.
 
-- `reproduce_even_chen_2019.ipynb`: the analysis. It takes about nine minutes, a third of it
-  streaming the files.
-- `premotor.py`: loading the sessions, reduced to delay-period counts, a time course around target
-  onset and hand kinematics per trial, and the spatial plane, on/off-axis split and SVM used by the
-  notebook. Other notebooks on this dandiset can import it.
+Checks made on the data (in the notebook's data check): the configuration of each session from
+its target positions; trial counts, delays, the fraction of trials without a delay, and lost
+hand samples per session; the hand position at peak speed against the target position (units in
+mm); the electrode group and location of each unit and the silent channels of each array; that
+spike times share the clock of the trials table (decoding the target from PMd counts before and
+after target onset, before and after the go cue, and with the next trial's target); and that no
+session is deposited twice (per-channel spike counts and trial times compared across sessions).
+
+Run time about 10 minutes; peak memory about 1.1 GB. The files are streamed from the archive.
