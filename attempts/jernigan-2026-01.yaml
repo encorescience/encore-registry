@@ -1,0 +1,674 @@
+schema_version: 3
+id: jernigan-2026-01
+datasets:
+- archive: dandi
+  id: 000578
+  version: 0.261027.1550
+  doi: 10.48324/dandi.000578/0.261027.1550
+  relation: primary
+paper: doi:10.1016/j.cell.2026.10.052
+date: '2026-12-09'
+entry: jernigan-2026
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/48238946605
+inputs:
+- what: Per-unit selectivity tables of the preprint for stimulus sets 1 and 2 (media-1, media-2), used for the visually
+    responsive units, their neuropil and depth, and as reference values for the link claim; its Table S1 (media-5),
+    mapping recording dates to sessions; its Table S2 (media-4), per-cell face and body CVs. Kept in entries/jernigan-2026/inputs
+    with their sha256, as bioRxiv refuses scripted downloads.
+  source: doi:10.1101/2024.04.11.589095 (version 1, supplementary material)
+outcomes:
+- claim: data-s1-unit-link
+  outcome: reproduced
+  notebook: reproduce_jernigan_2026.ipynb
+  output: claim:data-s1-unit-link
+  notes: Recording dates map to sessions through the preprint's Table S1 (media-5). The unit numbers do not map
+    to the dandiset's unit ids (the table numbers run past the file's unit count in 20 sessions), so units are matched
+    one to one by their published SI values other than front wasp and the side views (largest absolute difference
+    below 0.05). Of 1105 table units 1031 are found (93.3%); set 1 753 of 794 (94.8%), set 2 278 of 311 (89.4%).
+    Of the set 1 units not found, 9 are from a recording not in the dandiset (08Mar2022) and 10 from EXP2_4_18,
+    whose stimulus onsets are collapsed. Front wasp SI recomputed from the dandiset under reading S(a) agrees within
+    0.05 for 748 of 753 set 1 units (99.3%) and 277 of 278 set 2 units (99.6%); S(b) and S(c) agree for 85.8% and
+    63.9% (set 1), so S(a) is the table's reading. 5 of the table's 35 set 1 Wasp_cell units and 1 of 26 set 2 ones
+    are not found. At a match threshold of 0.02, 90.7% (set 1) and 81.7% (set 2) are found, all within 0.05 on front
+    wasp SI.
+  deviations:
+  - The criterion matches by recording date and unit number; the unit numbers are not in the dandiset, so units
+    are matched by the table's SI values (the protocol's summary values). The matching threshold of 0.05 is chosen
+    here, on the scale of the criterion's SI tolerance; 0.02 is shown.
+  - For set 2, the held-out group of reading S is the front wasp photos, patterns, front silhouettes and scrambles,
+    the grouping that reproduces the table's indices; the claims' reading S names the photos or the patterns as
+    set 2's front wasp category.
+- claim: methods-unit-counts
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notebook: reproduce_jernigan_2026.ipynb
+  output: claim:methods-unit-counts
+  notes: 'The wasp counts match: 31 files, 17 set 1, 3 set 2, 7 set 3, 4 set 4. Reading U(a) does not exist, as
+    the files hold every sorted cluster (4673, 610, 1908 and 881 units per set) and mark none as visually responsive.
+    Under U(b) the preprint tables give 794 set 1 units, 785 of them from recordings in the dandiset (the paper''s
+    785), and 311 set 2 units; sets 3 and 4 have no table, so their unit counts and the total of 1616 cannot be
+    formed.'
+- claim: fig1-example-units
+  outcome: reproduced
+  notebook: reproduce_jernigan_2026.ipynb
+  output: claim:fig1-example-units
+  notes: 'All three units are found (front wasp SI 0.374, 0.356, 0.611, equal to the table''s). Reading (a), the
+    six Figure 1 categories, one value per image: unit 186 of wasp 4 F = 13.51, p = 4.0e-12; unit 270 of wasp 2
+    F = 3.37, p = 5.4e-03; unit 365 of wasp 3 F = 8.55, p = 1.1e-07; front wasp has the highest mean in each. Reading
+    (b), nine categories: all p < 1e-10, and the front silhouette mean is highest for units 186 and 365. Tukey separates
+    front wasp from 5 of 5 categories for units 186 and 365 and from 0 of 5 for unit 270 under (a); reported, not
+    judged.'
+  deviations:
+  - Units are the preprint table's units (reading U(b)) matched to the dandiset by their published SI values, since
+    the dandiset's unit ids are not the paper's cluster numbers. 30 of the paper's 35 set 1 wasp cells are found;
+    the set 1 wasp cell population is 30 cells from 3 wasps.
+- claim: fig2a-positive-si
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notebook: reproduce_jernigan_2026.ipynb
+  output: claim:methods-unit-counts
+  notes: The count is over 1616 units of four sets; sets 3 and 4 have no unit selection (methods-unit-counts). Over
+    the 1031 units of sets 1 and 2, 845 have front wasp SI above 0 under S(a) (793 under S(b), 619 under S(c)).
+- claim: fig2a-selective-units
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notebook: reproduce_jernigan_2026.ipynb
+  output: claim:methods-unit-counts
+  notes: The count is over 1616 units of four sets; sets 3 and 4 have no unit selection. Over sets 1 and 2, 77 units
+    have front wasp SI above 0.33 under S(a) (42 set 1, 35 set 2), 40 under S(b) and 21 under S(c); SI >= 0.33 gives
+    the same.
+- claim: fig2a-other-categories-near-zero
+  outcome: reproduced
+  notebook: reproduce_jernigan_2026.ipynb
+  output: claim:fig2a-other-categories-near-zero
+  notes: Over 753 set 1 units under S(a), the median front wasp SI is 0.059 and the medians for natural objects,
+    cars, shapes, arthropods and side wasps are -0.034, -0.036, -0.029, -0.013 and -0.022; each has at most 1 unit
+    with SI above 0.33, against 42 for front wasp. S(b) and S(c) give front wasp medians of 0.041 and 0.029 with
+    the same pattern.
+  deviations:
+  - Set 1 units only (set 2 lacks natural objects and arthropods; sets 3 and 4 have no unit selection); the paper's
+    distributions are over all four sets.
+  - Units are the preprint table's units (reading U(b)) matched to the dandiset by their published SI values, since
+    the dandiset's unit ids are not the paper's cluster numbers. 30 of the paper's 35 set 1 wasp cells are found;
+    the set 1 wasp cell population is 30 cells from 3 wasps.
+- claim: figs3b-little-overlap
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notebook: reproduce_jernigan_2026.ipynb
+  output: claim:methods-unit-counts
+  notes: Depends on fig2a-selective-units. Of the 42 set 1 units with front wasp SI above 0.33 (S(a)), none is also
+    above 0.33 for natural objects, cars, shapes, arthropods or side wasps.
+- claim: fig2b-body-context-unit
+  outcome: reproduced
+  notebook: reproduce_jernigan_2026.ipynb
+  output: claim:fig2b-body-context-unit
+  measured: 14.03
+  notes: Unit 270 of wasp 2 (dandiset unit 196 of EXP2_4_10) fires 6.80 Hz on average to the 30 faces with a body
+    and 2.01 Hz to the same faces without one (16 head-only presentations each); paired t = 14.03, df = 29, p =
+    1.9e-14.
+  deviations:
+  - Head-only trials are those of category face_only with no body; the face_only category of this file also holds
+    5 silhouette face stimuli on a body and a head silhouette, left out.
+- claim: figs4-body-context-population
+  outcome: partially_reproduced
+  notebook: reproduce_jernigan_2026.ipynb
+  output: claim:figs4-body-context-population
+  measured:
+  - 316.56
+  - 1.15
+  - 1.34
+  notes: 'The head-only faces are in four recordings (EXP2_4_7, EXP2_4_9, EXP2_4_10, EXP2_4_11), not one. Reading
+    (i), the recording of unit 270: 4 units with front wasp SI above 0.2; body context F = 316.56 (one value per
+    unit, face and context, either z), 369.09 (per trial, Z(a)), 6077.16 (per trial, Z(b)); face F 1.34, 1.06, 21.77;
+    interaction F 1.15, 1.00, 21.98. Reading (ii), all four recordings: 19 units; body context F = 1194.80, 1501.72,
+    17484.39; face F 0.93, 0.82, 12.37; interaction F 1.52, 1.58, 22.61. Responses are higher with a body under
+    every reading (mean z 0.38 to 0.97 against -0.24 to -0.74), with p below 1e-40. No reading gives the paper''s
+    residual df of 3240 (55 units) or all three F within tolerance.'
+  deviations:
+  - The Methods say the head-only faces were shown for one wasp cell; the files hold them in four recordings, and
+    both readings are shown.
+  - Two-way ANOVA by ordinary least squares with sequential sums of squares (R's anova of lm).
+- claim: fig2g-localization-set1
+  outcome: partially_reproduced
+  notebook: reproduce_jernigan_2026.ipynb
+  output: claim:fig2g-localization-set1
+  measured:
+  - 42
+  - 30
+  - 11
+  notes: Under S(a), 42 set 1 units have front wasp SI above 0.33, 30 in CB (the lateral protocerebrum), 11 in MB
+    and 1 in Med_CB; 47, 35 and 11 expected. The MB count and the lateral protocerebrum holding most (71%) hold;
+    the other two counts are just outside tolerance (42.3 and 31.5). The 5 missing units are table Wasp_cell units
+    not found in the dandiset at the 0.05 match threshold; two of them match at distances 0.063 and 0.073 with front
+    wasp SI within 0.01 of the table, and at a threshold of 0.1 the counts are 44, 32 and 11, all within tolerance.
+    S(b) gives 29, 24, 5 and S(c) 20, 16, 4. The preprint table's own SI gives 47, 35 and 11.
+  deviations:
+  - Neuropil is the preprint table's est_neuropil (reading L(b)); the dandiset ties no unit to a channel.
+  - Units are the preprint table's units (reading U(b)) matched to the dandiset by their published SI values, since
+    the dandiset's unit ids are not the paper's cluster numbers. 30 of the paper's 35 set 1 wasp cells are found;
+    the set 1 wasp cell population is 30 cells from 3 wasps.
+- claim: wasp-cell-count
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notebook: reproduce_jernigan_2026.ipynb
+  output: claim:fig2g-localization-set1
+  notes: Sets 3 and 4 have no unit selection or position. Under S(a) there are 30 set 1 wasp cells (35 expected;
+    the 5 others are table units not found in the dandiset), and 35 set 2 units have front wasp SI above 0.33, which
+    cannot be localized from the dandiset (23 of them are labelled Wasp_cell in the table; the table has 26).
+- claim: figs5-tip-of-shank
+  outcome: not_reproduced
+  notebook: reproduce_jernigan_2026.ipynb
+  output: claim:figs5-tip-of-shank
+  notes: Front wasp selective units (S(a)) per depth bin of the preprint table, depth read from the tip. Set 1,
+    table bins from the tip 2, 9, 1, 22, 8; four equal bins over 0 to 800 um 3, 8, 1, 27. Set 2, table bins 2, 7,
+    21, 5; equal bins 6, 3, 21, 5. The bin nearest the tip never holds the most. With depth read from the top, set
+    1's deepest table bin holds 8 against 22 and set 2's holds 5 against 21, so neither orientation gives the claim
+    in both sets.
+  deviations:
+  - Unit depth is the preprint table's (depth, depth_bin); the dandiset gives no unit position. Units below 800
+    um (set 1, 43 units) fall outside the four equal bins.
+- claim: fig3c-silhouette-coselective
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notebook: reproduce_jernigan_2026.ipynb
+  output: claim:fig2g-localization-set1
+  notes: The count is over 77 wasp cells of four sets; sets 3 and 4 cannot be selected (wasp-cell-count). Of the
+    30 set 1 wasp cells, 29 have front silhouette SI above 0.33 (S(a), S(b) and S(c)); all 35 set 2 front wasp selective
+    units do.
+- claim: fig3d-silhouette-si-correlation
+  outcome: reproduced
+  notebook: reproduce_jernigan_2026.ipynb
+  output: claim:fig3d-silhouette-si-correlation
+  notes: Under S(a), r = 0.760 (p = 1.1e-194) over all 1031 units of sets 1 and 2, 0.836 over the 272 set 1 lateral
+    protocerebrum units, and 0.772 (p = 5.8e-07) over the 30 set 1 wasp cells; with the set 2 selective units added,
+    0.657 over 65. Under S(b) all are positive with p < 0.01; under S(c) r = 0.027 over all units (p = 0.39) and
+    0.209 over the wasp cells (p = 0.27).
+  deviations:
+  - Sets 1 and 2 only; wasp cells are those of set 1 (set 2 units cannot be localized from the dandiset).
+  - Units are the preprint table's units (reading U(b)) matched to the dandiset by their published SI values, since
+    the dandiset's unit ids are not the paper's cluster numbers. 30 of the paper's 35 set 1 wasp cells are found;
+    the set 1 wasp cell population is 30 cells from 3 wasps.
+- claim: fig3c-side-silhouette-few
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notebook: reproduce_jernigan_2026.ipynb
+  output: claim:fig2g-localization-set1
+  notes: The count is over 77 wasp cells of four sets. Of the 30 set 1 wasp cells, 1 has side silhouette SI above
+    0.33 under S(a) and S(b), 0 under S(c); set 2 has no separate side silhouette category.
+- claim: fig3c-front-only
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notebook: reproduce_jernigan_2026.ipynb
+  output: claim:fig2g-localization-set1
+  notes: The counts are over 77 wasp cells of four sets. Of the 30 set 1 wasp cells, 1 has front silhouette SI at
+    or below 0.33, and it has no other co-selectivity.
+- claim: fig3c-scramble-coselective
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notebook: reproduce_jernigan_2026.ipynb
+  output: claim:fig2g-localization-set1
+  notes: The count is over 77 wasp cells of four sets. Of the 30 set 1 wasp cells, 12 (S(a)), 9 (S(b)) and 4 (S(c))
+    have scramble SI above 0.33.
+- claim: fig3c-silhouette-and-scramble
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notebook: reproduce_jernigan_2026.ipynb
+  output: claim:fig2g-localization-set1
+  notes: The count is over 77 wasp cells of four sets. Of the 30 set 1 wasp cells, 12 (S(a)) have both front silhouette
+    and scramble SI above 0.33.
+- claim: scramble-coselective-also-silhouette
+  outcome: reproduced
+  notebook: reproduce_jernigan_2026.ipynb
+  output: claim:scramble-coselective-also-silhouette
+  notes: All 12 set 1 wasp cells with scramble SI above 0.33 have front silhouette SI above 0.33, and so do all
+    22 set 2 front wasp selective units with scramble SI above 0.33 (S(a)); none is an exception under S(b) or S(c)
+    either. The two counts the criterion's partial clause refers to (43 and 38 of 77) cannot be formed.
+  deviations:
+  - Sets 1 and 2 only.
+  - Units are the preprint table's units (reading U(b)) matched to the dandiset by their published SI values, since
+    the dandiset's unit ids are not the paper's cluster numbers. 30 of the paper's 35 set 1 wasp cells are found;
+    the set 1 wasp cell population is 30 cells from 3 wasps.
+- claim: fig3e-scramble-si-correlation
+  outcome: reproduced
+  notebook: reproduce_jernigan_2026.ipynb
+  output: claim:fig3e-scramble-si-correlation
+  notes: Under S(a), scramble and front wasp SI correlate over all 1031 units of sets 1 and 2 (r = 0.622, p = 2.7e-111)
+    and over the 272 set 1 lateral protocerebrum units (r = 0.465, p = 5.1e-16), and not over the 30 set 1 wasp
+    cells (r = -0.108, p = 0.57). Under S(b) and S(c) the wasp cells correlate negatively (r = -0.694 and -0.794,
+    p < 1e-4).
+  deviations:
+  - Sets 1 and 2 only; wasp cells are those of set 1.
+  - Units are the preprint table's units (reading U(b)) matched to the dandiset by their published SI values, since
+    the dandiset's unit ids are not the paper's cluster numbers. 30 of the paper's 35 set 1 wasp cells are found;
+    the set 1 wasp cell population is 30 cells from 3 wasps.
+- claim: fig4a-strongest-trial-colored
+  outcome: not_reproduced
+  notebook: reproduce_jernigan_2026.ipynb
+  output: claim:fig4a-strongest-trial-colored
+  measured: 15
+  notes: The strongest single trial is a front wasp image in 15 of 30 set 1 wasp cells (50.0%) in the total window,
+    16 (53.3%) in the peak window P(b) and 12 (40.0%) in P(c); 30 of 35 (85.7%) expected. The mean silhouette rate
+    exceeds the mean front wasp rate in 26 of 30 cells.
+  deviations:
+  - Units are the preprint table's units (reading U(b)) matched to the dandiset by their published SI values, since
+    the dandiset's unit ids are not the paper's cluster numbers. 30 of the paper's 35 set 1 wasp cells are found;
+    the set 1 wasp cell population is 30 cells from 3 wasps.
+- claim: fig4a-variance-wasp-higher
+  outcome: not_reproduced
+  notebook: reproduce_jernigan_2026.ipynb
+  output: claim:fig4a-variance-wasp-higher
+  notes: Unit 330 of wasp 3 has its highest trial to a front wasp and the largest front wasp variance (6.22 against
+    5.58 for silhouettes and 1.40 for scrambles); the three-category Bartlett test has p below 1e-4, but front wasp
+    against silhouette gives p = 0.44, where the criterion asks p < 0.05 for both. Over the 30 set 1 wasp cells,
+    8 have the three-category test significant with the front wasp variance highest, 5 of them also in the two-category
+    test.
+  deviations:
+  - Units are the preprint table's units (reading U(b)) matched to the dandiset by their published SI values, since
+    the dandiset's unit ids are not the paper's cluster numbers. 30 of the paper's 35 set 1 wasp cells are found;
+    the set 1 wasp cell population is 30 cells from 3 wasps.
+- claim: fig4b-cv-wasp-vs-silhouette
+  outcome: partially_reproduced
+  notebook: reproduce_jernigan_2026.ipynb
+  output: claim:fig4b-cv-wasp-vs-silhouette
+  measured: -8.854
+  notes: Net rate (N(a)), per stimulus, the front wasp CV exceeds the silhouette CV in 30 of 30 cells; paired t
+    (silhouette minus front wasp) = -8.854, df = 29, p = 9.7e-10. Per trial, 27 of 30, t = -4.998, p = 2.6e-05.
+    Without the baseline (N(b)), t = -10.248 and -5.124. Direction and significance hold under every reading; |t|
+    is outside 3.309 +/- 0.331. Per-cell F-tests are significant after Benjamini-Hochberg correction in 23 (per
+    stimulus) and 21 (per trial) of 30.
+  deviations:
+  - Units are the preprint table's units (reading U(b)) matched to the dandiset by their published SI values, since
+    the dandiset's unit ids are not the paper's cluster numbers. 30 of the paper's 35 set 1 wasp cells are found;
+    the set 1 wasp cell population is 30 cells from 3 wasps.
+- claim: figs3a-silhouette-selective-broad
+  outcome: partially_reproduced
+  notebook: reproduce_jernigan_2026.ipynb
+  output: claim:figs3a-silhouette-selective-broad
+  measured: 17.0
+  notes: Under S(a), 128 of 753 set 1 units (17.0%) have front silhouette SI above 0.33, outside 21.6 to 26.4% (the
+    preprint table's own SI give 17.6%); S(b) 13.7%, S(c) 12.4%. The denominator over all sets cannot be formed;
+    sets 1 and 2 give 28.6%. The rest holds. Every neuropil with at least 10 units has front silhouette selective
+    units (CB 56 of 272, MB 32 of 229, Medulla 31 of 200, Med_CB 4 of 18, Ped 2 of 21), and the side silhouette
+    (1.2%) and shape (0.1%) shares are below a quarter of the front silhouette share.
+  deviations:
+  - Neuropil from the preprint table (reading L(b)).
+  - Units are the preprint table's units (reading U(b)) matched to the dandiset by their published SI values, since
+    the dandiset's unit ids are not the paper's cluster numbers. 30 of the paper's 35 set 1 wasp cells are found;
+    the set 1 wasp cell population is 30 cells from 3 wasps.
+- claim: figs6b-scramble-lateral
+  outcome: not_reproduced
+  notebook: reproduce_jernigan_2026.ipynb
+  output: claim:figs6b-scramble-lateral
+  notes: Under S(a), 23 of 37 scramble selective set 1 units (62.2%) are in the lateral protocerebrum, outside 67.5
+    to 82.5%; 8.5% of lateral protocerebrum units are scramble selective against 11.0% front wasp selective, a relative
+    difference of 23%. One shape selective unit is in the lateral protocerebrum, fewer than the 23 scramble selective
+    ones. S(b) and S(c) give 58.3% and 53.3% for reading (a), and relative differences of 42% and 50%.
+  deviations:
+  - Reading (b)'s "within 10%" is taken as a relative difference; as an absolute difference of 10 percentage points
+    it would hold (8.5% against 11.0%).
+  - Units are the preprint table's units (reading U(b)) matched to the dandiset by their published SI values, since
+    the dandiset's unit ids are not the paper's cluster numbers. 30 of the paper's 35 set 1 wasp cells are found;
+    the set 1 wasp cell population is 30 cells from 3 wasps.
+- claim: fig4c-scramble-not-size-color
+  outcome: reproduced
+  notebook: reproduce_jernigan_2026.ipynb
+  output: claim:fig4c-scramble-not-size-color
+  notes: Across the 30 set 1 wasp cells, the correlation of body-averaged scramble and front wasp rates runs from
+    -0.52 to 0.50 (median -0.05); none has p < 0.05, uncorrected or after Benjamini-Hochberg correction. The cells'
+    r against their residual from the 1:1 SI line gives r = -0.037, p = 0.85.
+  deviations:
+  - Sets 2 and 4 variants not run (set 2 shows each face on one body; set 4 has no wasp cells here).
+  - Units are the preprint table's units (reading U(b)) matched to the dandiset by their published SI values, since
+    the dandiset's unit ids are not the paper's cluster numbers. 30 of the paper's 35 set 1 wasp cells are found;
+    the set 1 wasp cell population is 30 cells from 3 wasps.
+- claim: fig4d-scramble-si-declines
+  outcome: reproduced
+  notebook: reproduce_jernigan_2026.ipynb
+  output: claim:fig4d-scramble-si-declines
+  notes: SI per 40 ms bin from 0 to 1080 ms for the 30 set 1 wasp cells (326 of 2430 cell, bin and category values
+    undefined for lack of spikes, dropped). Pooled GAM, scramble below front wasp by 0.368 (p = 2.5e-24) and below
+    silhouette by 0.178 (p = 7.6e-07); with cell offsets 0.371 and 0.176 (p = 4.1e-27 and 2.5e-07). The fitted scramble
+    curve peaks at 60 ms and lies below both others from 100 to 500 ms (11 of 25 later bins); after the image goes
+    off (from 540 ms) the curves converge. Per-cell GAMs give the scramble below both, significant after correction,
+    in 5 of 30 cells.
+  deviations:
+  - GAM by least squares with B-spline regression splines of 6 degrees of freedom per category, centred as mgcv
+    centres its smooths, in place of mgcv's penalized thin plate splines (not available in Python).
+  - Reading (b), cell as a random effect, is run with a fixed offset per cell, as statsmodels has no GAM with random
+    effects.
+  - Units are the preprint table's units (reading U(b)) matched to the dandiset by their published SI values, since
+    the dandiset's unit ids are not the paper's cluster numbers. 30 of the paper's 35 set 1 wasp cells are found;
+    the set 1 wasp cell population is 30 cells from 3 wasps.
+- claim: fig4f-scramble-u-shape
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notebook: reproduce_jernigan_2026.ipynb
+  output: sanity
+  notes: The dandiset marks no unit as visually responsive and gives no unit's channel or position, and no public
+    table lists the paper's units for stimulus sets 3 and 4, so their wasp cells (front wasp selective units in
+    the lateral protocerebrum) cannot be identified. The files hold every sorted cluster (1908 units for set 3,
+    881 for set 4) with ids 0..N-1, so named example units cannot be found either. Unit 90 of wasp 31 cannot be
+    identified.
+- claim: fig5c-face-variation-exceeds-body
+  outcome: not_reproduced
+  notebook: reproduce_jernigan_2026.ipynb
+  output: claim:fig5c-face-variation-exceeds-body
+  measured:
+  - 11
+  - -1.873
+  notes: With the dandiset's face and body labels, the face CV exceeds the body CV in 11 of 30 set 1 wasp cells;
+    paired t = -1.873, df = 29, p = 0.071. The per-cell face CVs match the preprint Table S2 (largest difference
+    0.026) and the body CVs do not (up to 2.19). Table S2's body CVs fall inside the 5 to 95% range of body CVs
+    from labels permuted within face in 28 of 30 cells (correlation with the permuted mean 0.91), while the dandiset's
+    lie above that range in 24 of 30. The dandiset's body labels carry the bodies' shape, as each cell's body means
+    on the colored images correlate with its responses to the same bodies' silhouettes (mean r = 0.264, positive
+    in 23 of 30, sign test p = 0.0052). Table S2's own CVs give t = 9.175.
+  deviations:
+  - Units are the preprint table's units (reading U(b)) matched to the dandiset by their published SI values, since
+    the dandiset's unit ids are not the paper's cluster numbers. 30 of the paper's 35 set 1 wasp cells are found;
+    the set 1 wasp cell population is 30 cells from 3 wasps.
+- claim: fig5b-ftest-face-vs-body
+  outcome: not_reproduced
+  notebook: reproduce_jernigan_2026.ipynb
+  output: claim:fig5b-ftest-face-vs-body
+  measured: 1
+  notes: One of 30 set 1 wasp cells has face variance significantly above body variance after Benjamini-Hochberg
+    correction (12 expected, 11 in Table S2); example unit 206 of wasp 4 gives F = 0.81, p = 0.62 (Table S2 F =
+    6.89). Adding Table S2's p-values of the 5 cells not found to the correction leaves 1.
+  deviations:
+  - Units are the preprint table's units (reading U(b)) matched to the dandiset by their published SI values, since
+    the dandiset's unit ids are not the paper's cluster numbers. 30 of the paper's 35 set 1 wasp cells are found;
+    the set 1 wasp cell population is 30 cells from 3 wasps.
+- claim: face-cv-subsampled
+  outcome: not_reproduced
+  notebook: reproduce_jernigan_2026.ipynb
+  output: claim:face-cv-subsampled
+  notes: With 10 of the 30 faces drawn at random, none of the first 5 draws gives a face CV significantly above
+    the body CV (t from -2.31 to -1.62), nor do any of 1000 further draws; the same under the seeds plus 1000 to
+    4000.
+  deviations:
+  - Units are the preprint table's units (reading U(b)) matched to the dandiset by their published SI values, since
+    the dandiset's unit ids are not the paper's cluster numbers. 30 of the paper's 35 set 1 wasp cells are found;
+    the set 1 wasp cell population is 30 cells from 3 wasps.
+- claim: si-positive-units-face-variation
+  outcome: not_reproduced
+  notebook: reproduce_jernigan_2026.ipynb
+  output: claim:si-positive-units-face-variation
+  measured:
+  - 227
+  - 66
+  notes: Reading (a), set 1 lateral protocerebrum units with front wasp SI above 0, gives 227 units (within 242
+    +/- 24.2), 66 of them (29.1%) with body CV above face CV, against 5. Reading (b), all set 1 units with SI above
+    0, gives 608 units and 110 (18.1%).
+  deviations:
+  - Units are the preprint table's units (reading U(b)) matched to the dandiset by their published SI values, since
+    the dandiset's unit ids are not the paper's cluster numbers. 30 of the paper's 35 set 1 wasp cells are found;
+    the set 1 wasp cell population is 30 cells from 3 wasps.
+- claim: lmm-face-population
+  outcome: reproduced
+  notebook: reproduce_jernigan_2026.ipynb
+  output: claim:lmm-face-population
+  measured: 2.355
+  notes: Peak window P(b) (0 to 600 ms), z-scored per cell (Z(a)), 30 cells, 8931 trials, 3 wasps; face F = 2.355
+    (df 29), p = 5.2e-05; likelihood ratio chi2 = 58.60, p = 9.2e-04. Per cell, no face effect has p < 0.05, uncorrected
+    or corrected. With P(c), F = 1.911 (outside 2.311 to 2.825), p = 2.2e-03, and 1 cell uncorrected, 0 corrected.
+  deviations:
+  - Mixed models by statsmodels MixedLM (REML, crossed random effects as variance components) in place of lme4;
+    the F is the Wald statistic over the 29 face coefficients divided by 29, with a large-sample p (statsmodels
+    gives no Satterthwaite or Kenward-Roger df), and a likelihood ratio test as reading (c).
+  - Peak windows are not in the dandiset (reading P(a)); P(b) and P(c) are the claims' readings.
+  - Units are the preprint table's units (reading U(b)) matched to the dandiset by their published SI values, since
+    the dandiset's unit ids are not the paper's cluster numbers. 30 of the paper's 35 set 1 wasp cells are found;
+    the set 1 wasp cell population is 30 cells from 3 wasps.
+- claim: fig5d-idiosyncratic-preferences
+  outcome: reproduced
+  notebook: reproduce_jernigan_2026.ipynb
+  output: claim:fig5d-idiosyncratic-preferences
+  notes: The three wasp 3 wasp cells with the highest front wasp SI (14Mar2022 units 154, 341 and 331) have three
+    different top faces, with pairwise Spearman correlations of face means from -0.23 to 0.29 (P(b)) and -0.34 to
+    0.40 (P(c)). Over all 23 wasp 3 wasp cells, 15 (P(b)) and 16 (P(c)) distinct top faces, with correlations up
+    to 0.75 and 0.67.
+  deviations:
+  - Units are the preprint table's units (reading U(b)) matched to the dandiset by their published SI values, since
+    the dandiset's unit ids are not the paper's cluster numbers. 30 of the paper's 35 set 1 wasp cells are found;
+    the set 1 wasp cell population is 30 cells from 3 wasps.
+- claim: fig5e-neural-face-dimensionality
+  outcome: reproduced
+  notebook: reproduce_jernigan_2026.ipynb
+  output: claim:fig5e-neural-face-dimensionality
+  measured:
+  - 10
+  - 9
+  notes: The neural PCA of 30 faces by 30 set 1 wasp cells needs 10 PCs to exceed 75% under P(b) and P(c), unscaled
+    and scaled (cumulative 0.726 to 0.746 at 9 PCs). The face pattern stand-in needs 9 PCs with color rasters (9
+    under all five k-means seeds) and 8 with raw RGB. Both are within 8.1 to 11.
+  deviations:
+  - The face pattern distances come from a stand-in for the paper's patternize analysis (Tumulty et al.), whose
+    outputs (Data S4, S5) are not available. The face region of the 30 front wasp images on one body is clustered
+    into k = 3 colors and each face becomes a one-hot raster; PCA (centred) and Euclidean distances over all PCs.
+    Raw RGB values of the region are shown as a variant. This is an assumption.
+  - Units are the preprint table's units (reading U(b)) matched to the dandiset by their published SI values, since
+    the dandiset's unit ids are not the paper's cluster numbers. 30 of the paper's 35 set 1 wasp cells are found;
+    the set 1 wasp cell population is 30 cells from 3 wasps.
+  assumed: true
+- claim: fig5f-mantel-neural-face
+  outcome: not_reproduced
+  notebook: reproduce_jernigan_2026.ipynb
+  output: claim:fig5f-mantel-neural-face
+  measured: 0.056
+  notes: Over 24 readings (P(b), P(c); unscaled or scaled; all PCs, PCs to 75%, first 3; color rasters or RGB) R
+    runs from -0.103 to 0.071 and p from 0.21 to 0.86; the first reading gives R = 0.056, p = 0.2585 (0.2585 to
+    0.2612 over five seeds). Whether the paper's patternize distances would give a correlation with the same neural
+    distances is not known.
+  deviations:
+  - The face pattern distances come from a stand-in for the paper's patternize analysis (Tumulty et al.), whose
+    outputs (Data S4, S5) are not available. The face region of the 30 front wasp images on one body is clustered
+    into k = 3 colors and each face becomes a one-hot raster; PCA (centred) and Euclidean distances over all PCs.
+    Raw RGB values of the region are shown as a variant. This is an assumption.
+  - Units are the preprint table's units (reading U(b)) matched to the dandiset by their published SI values, since
+    the dandiset's unit ids are not the paper's cluster numbers. 30 of the paper's 35 set 1 wasp cells are found;
+    the set 1 wasp cell population is 30 cells from 3 wasps.
+  assumed: true
+- claim: figs9-mantel-single-wasps
+  outcome: not_reproduced
+  notebook: reproduce_jernigan_2026.ipynb
+  output: claim:figs9-mantel-single-wasps
+  measured:
+  - 23
+  - 0.04
+  - 6
+  - 0.06
+  notes: Wasp 3 has 23 wasp cells here (27 expected), R = 0.040, p = 0.32 (raw RGB R = -0.093); wasp 4 has 6 (7
+    expected), R = 0.060, p = 0.24 (RGB R = 0.021). The p-values vary by less than 0.005 over five seeds.
+  deviations:
+  - The face pattern distances come from a stand-in for the paper's patternize analysis (Tumulty et al.), whose
+    outputs (Data S4, S5) are not available. The face region of the 30 front wasp images on one body is clustered
+    into k = 3 colors and each face becomes a one-hot raster; PCA (centred) and Euclidean distances over all PCs.
+    Raw RGB values of the region are shown as a variant. This is an assumption.
+  - Units are the preprint table's units (reading U(b)) matched to the dandiset by their published SI values, since
+    the dandiset's unit ids are not the paper's cluster numbers. 30 of the paper's 35 set 1 wasp cells are found;
+    the set 1 wasp cell population is 30 cells from 3 wasps.
+  assumed: true
+- claim: scramble-mantel-null
+  outcome: reproduced
+  notebook: reproduce_jernigan_2026.ipynb
+  output: claim:scramble-mantel-null
+  notes: With the mean z-scored peak rate to the scrambles of each face, R = 0.075, p = 0.22 (RGB R = 0.033, p =
+    0.37); p from 0.213 to 0.217 over five seeds. No reading reproduces fig5f-mantel-neural-face, so the first reading
+    is used, and the contrast the paper draws (front wasp responses correlated, scramble responses not) is not shown.
+  deviations:
+  - The face pattern distances come from a stand-in for the paper's patternize analysis (Tumulty et al.), whose
+    outputs (Data S4, S5) are not available. The face region of the 30 front wasp images on one body is clustered
+    into k = 3 colors and each face becomes a one-hot raster; PCA (centred) and Euclidean distances over all PCs.
+    Raw RGB values of the region are shown as a variant. This is an assumption.
+  - Scramble trials name face_649_side_edit as face_659_side_edit; they are taken as the same face.
+  - Units are the preprint table's units (reading U(b)) matched to the dandiset by their published SI values, since
+    the dandiset's unit ids are not the paper's cluster numbers. 30 of the paper's 35 set 1 wasp cells are found;
+    the set 1 wasp cell population is 30 cells from 3 wasps.
+  assumed: true
+- claim: mb-mantel-null
+  outcome: reproduced
+  notebook: reproduce_jernigan_2026.ipynb
+  output: claim:mb-mantel-null
+  measured:
+  - 11
+  - 20
+  notes: Set 1 mushroom body units with front wasp SI above 0.33, 11 units, R = 0.110, p = 0.14; above 0.24, 20
+    units (26 expected), R = 0.103, p = 0.15. p varies by less than 0.004 over five seeds.
+  deviations:
+  - The face pattern distances come from a stand-in for the paper's patternize analysis (Tumulty et al.), whose
+    outputs (Data S4, S5) are not available. The face region of the 30 front wasp images on one body is clustered
+    into k = 3 colors and each face becomes a one-hot raster; PCA (centred) and Euclidean distances over all PCs.
+    Raw RGB values of the region are shown as a variant. This is an assumption.
+  - Neuropil from the preprint table (reading L(b)).
+  - Units are the preprint table's units (reading U(b)) matched to the dandiset by their published SI values, since
+    the dandiset's unit ids are not the paper's cluster numbers. 30 of the paper's 35 set 1 wasp cells are found;
+    the set 1 wasp cell population is 30 cells from 3 wasps.
+  assumed: true
+- claim: lp-relaxed-cutoff-mantel
+  outcome: not_reproduced
+  notebook: reproduce_jernigan_2026.ipynb
+  output: claim:lp-relaxed-cutoff-mantel
+  measured:
+  - 227
+  - 0.059
+  notes: Set 1 lateral protocerebrum units with front wasp SI above 0, 227 units (239 expected), R = 0.059, p =
+    0.25; above 0.24, 47 units, R = 0.062, p = 0.24.
+  deviations:
+  - The face pattern distances come from a stand-in for the paper's patternize analysis (Tumulty et al.), whose
+    outputs (Data S4, S5) are not available. The face region of the 30 front wasp images on one body is clustered
+    into k = 3 colors and each face becomes a one-hot raster; PCA (centred) and Euclidean distances over all PCs.
+    Raw RGB values of the region are shown as a variant. This is an assumption.
+  - Units are the preprint table's units (reading U(b)) matched to the dandiset by their published SI values, since
+    the dandiset's unit ids are not the paper's cluster numbers. 30 of the paper's 35 set 1 wasp cells are found;
+    the set 1 wasp cell population is 30 cells from 3 wasps.
+  assumed: true
+- claim: fig6-set3-face-discrimination
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notebook: reproduce_jernigan_2026.ipynb
+  output: sanity
+  notes: The dandiset marks no unit as visually responsive and gives no unit's channel or position, and no public
+    table lists the paper's units for stimulus sets 3 and 4, so their wasp cells (front wasp selective units in
+    the lateral protocerebrum) cannot be identified. The files hold every sorted cluster (1908 units for set 3,
+    881 for set 4) with ids 0..N-1, so named example units cannot be found either.
+- claim: fig6-region-tuning-examples
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notebook: reproduce_jernigan_2026.ipynb
+  output: sanity
+  notes: The dandiset marks no unit as visually responsive and gives no unit's channel or position, and no public
+    table lists the paper's units for stimulus sets 3 and 4, so their wasp cells (front wasp selective units in
+    the lateral protocerebrum) cannot be identified. The files hold every sorted cluster (1908 units for set 3,
+    881 for set 4) with ids 0..N-1, so named example units cannot be found either. Units 365 and 254 of wasp 6 and
+    unit 51 of wasp 7 cannot be identified.
+- claim: figs10-top-faces-across-bodies
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notebook: reproduce_jernigan_2026.ipynb
+  output: sanity
+  notes: The dandiset marks no unit as visually responsive and gives no unit's channel or position, and no public
+    table lists the paper's units for stimulus sets 3 and 4, so their wasp cells (front wasp selective units in
+    the lateral protocerebrum) cannot be identified. The files hold every sorted cluster (1908 units for set 3,
+    881 for set 4) with ids 0..N-1, so named example units cannot be found either.
+- claim: set3-pigment-proportion-null
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notebook: reproduce_jernigan_2026.ipynb
+  output: sanity
+  notes: The dandiset marks no unit as visually responsive and gives no unit's channel or position, and no public
+    table lists the paper's units for stimulus sets 3 and 4, so their wasp cells (front wasp selective units in
+    the lateral protocerebrum) cannot be identified. The files hold every sorted cluster (1908 units for set 3,
+    881 for set 4) with ids 0..N-1, so named example units cannot be found either.
+- claim: set4-pigment-location
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notebook: reproduce_jernigan_2026.ipynb
+  output: sanity
+  notes: The dandiset marks no unit as visually responsive and gives no unit's channel or position, and no public
+    table lists the paper's units for stimulus sets 3 and 4, so their wasp cells (front wasp selective units in
+    the lateral protocerebrum) cannot be identified. The files hold every sorted cluster (1908 units for set 3,
+    881 for set 4) with ids 0..N-1, so named example units cannot be found either.
+findings:
+- kind: metadata_insufficient
+  about: data
+  severity: major
+  notebook: reproduce_jernigan_2026.ipynb
+  output: sanity
+  statement: The units tables hold only spike times. They have no visually responsive flag, no channel, depth or
+    neuropil per unit and no quality label, and they hold every sorted cluster (8072 units over 31 files) where
+    the paper analyses 1616 visually responsive units. The paper's unit selection and localization cannot be repeated
+    from the files; for stimulus sets 1 and 2 they come only from the preprint's tables, and for sets 3 and 4 no
+    public source has them, which blocks every claim on those sets.
+- kind: identifier_missing
+  about: data
+  severity: major
+  notebook: reproduce_jernigan_2026.ipynb
+  output: claim:data-s1-unit-link
+  statement: Unit ids run 0..N-1 in each file and are not the paper's cluster numbers (the preprint table's numbers
+    run past the file's unit count in 20 of 20 sessions), so the paper's units can be found only by matching their
+    published selectivity indices. 74 of the 1105 table units of sets 1 and 2 are not found (19 of them from a recording
+    not in the dandiset or from EXP2_4_18), among them 5 of the 35 set 1 wasp cells (05May2022_237, 14Mar2022_281,
+    _394, _403, _412).
+- kind: metadata_error
+  about: data
+  severity: major
+  notebook: reproduce_jernigan_2026.ipynb
+  output: finding-onsets-collapsed
+  statement: In EXP2_4_18 (wasp 19, stimulus set 1) all 2464 stimulus onsets are 4488.56 or 4489.76 s, the end of
+    the recording (last spike 4488.56 s), so none of its trials can be aligned to the spikes.
+- kind: data_missing
+  about: data
+  severity: major
+  notebook: reproduce_jernigan_2026.ipynb
+  output: finding-spikes-end-early
+  statement: In EXP3_0_Pfus_11 (wasp 7, stimulus set 3) the last spike of any unit is at 4328.9 s while stimuli
+    run to 5026.3 s; 499 of 3568 trials have no spikes after them.
+- kind: metadata_error
+  about: data
+  severity: minor
+  notebook: reproduce_jernigan_2026.ipynb
+  output: finding-set4-description
+  statement: The four stimulus set 4 files (wasps 29 to 32) describe their stimulus_timing table as presenting "stimulus
+    set 3", while their subject descriptions say stimulus set 4.
+- kind: metadata_error
+  about: data
+  severity: minor
+  notebook: reproduce_jernigan_2026.ipynb
+  output: finding-scramble-face-label
+  statement: In all 17 set 1 files the scramble trials of face face_649_side_edit name the face face_659_side_edit,
+    a face no front wasp trial has.
+- kind: other
+  about: data
+  severity: minor
+  notebook: reproduce_jernigan_2026.ipynb
+  output: claim:fig2b-body-context-unit
+  statement: The Methods say the head-only faces were shown for one wasp cell; four set 1 files (EXP2_4_7, EXP2_4_9,
+    EXP2_4_10, EXP2_4_11) hold them, and their face_only category also holds silhouette faces on a body, which the
+    category name does not say.
+- kind: other
+  about: paper
+  statement: The preprint's Table S2 per-cell body CVs, on which the face against body claims rest, match those
+    of body labels permuted within face (28 of 30 cells inside the permutation range, correlation 0.91), while its
+    face CVs match the dandiset exactly. With the dandiset's body labels, which agree with the responses to the
+    same bodies' silhouettes, the body CV exceeds the face CV in 19 of 30 wasp cells. How the paper grouped trials
+    by body should be checked against its code (Data S9, not available here).
+- kind: methods_unavailable
+  about: paper
+  statement: The face pattern space (patternize settings, Data S4 and S5) is not available, so the Mantel and PCA
+    claims rest on a stand-in. Question for the authors. Which patternize procedure and settings (landmarks, colors,
+    rasters) produced the face pattern PCs, and which distance between faces was used in the Mantel tests?
+- kind: methods_unavailable
+  about: paper
+  statement: The peak window was chosen by hand for each unit and is neither in the paper nor in the dandiset. Question
+    for the authors. Can the per-unit peak windows be published, for example as a column of the unit tables?
