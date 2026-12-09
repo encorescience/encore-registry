@@ -100,9 +100,10 @@ outcomes:
     6.7 to 7.1 Hz in 7 of 9 sessions, 3.0 and 4.7 Hz in the other two.
   deviations:
   - 9 of the 58 kept sessions (evenly spaced in session id) are analysed, not 53; this applies to every
-    claim but session-selection. The per-session analysis takes 12 to 18 min, about 5 min of wall time
-    per session with three at a time (the most that fit in memory); all 58 would take about 4.7 h, and
-    the notebook must run within 60 min.
+    claim but session-selection. The per-session analysis takes 5 to 7 min of wall time per session with
+    three at a time (the most that fit in memory), depending on the streaming speed (the 9 sessions took
+    44.1 min in the run verifier-2 reviewed and 61.4 min in this revision's final run); all 58 would take
+    5 to 7 h, and the notebook must run within 60 min.
 - claim: fig2c-theta-power-depth
   outcome: partially_reproduced
   assumed: true
@@ -110,17 +111,22 @@ outcomes:
   output: claim:fig2c-theta-power-depth
   measured:
   - 0.614
-  - 0.509
+  - 0.497
   notes: Knee fit, 3 to 300 Hz denominator (the Methods), 9 sessions. Median depth taus are VISp 0.29,
-    VISl 0.57, VISrl 0.71, VISal 0.71, VISpm 0.51, VISam 0.61, every p of 1e-4 or less. VISam and VISpm
-    lie outside [0.15, 0.34] and [0.38, 0.48]. The 1 to 300 Hz denominator gives 0.37 to 0.69, the same
+    VISl 0.57, VISrl 0.71, VISal 0.72, VISpm 0.50, VISam 0.61, every p of 1e-4 or less. VISam and VISpm
+    lie outside [0.15, 0.34] and [0.38, 0.48]. The 1 to 300 Hz denominator gives 0.37 to 0.70, the same
     outcome. Under the code's fixed fit VISal (0.06, 0.08) and VISam (0.05, 0.12) are not significant
     at 0.01, so that reading is not reproduced.
   deviations:
   - The FOOOF model is open between the Methods (knee, Eq. 3; the Results' 1 to 300 Hz) and the code (fixed,
     3 to 300 Hz), as the claims file says, and the criterion runs both. They give different outcomes (knee
     partially reproduced, fixed not reproduced); the outcome follows the reading under which the claim
-    holds best, the same rule as for fig2e, fig2f, fig2h and fig5d.
+    holds best, the same rule as for fig2e, fig2f, fig2h, fig5d and fig5e.
+  - The rule picks the knee fit here and the fixed fit for fig2e, fig2f and fig2h, so no single fit reproduces
+    Figure 2. Under the knee fit fig2c, fig2e, fig2f and fig2h are partially reproduced, not reproduced,
+    not reproduced and partially reproduced; under the fixed fit not reproduced, partially reproduced,
+    reproduced and reproduced. Taking the better fit claim by claim makes Figure 2 look better than either
+    fit does on its own.
 - claim: fig2e-theta-hierarchy
   outcome: partially_reproduced
   assumed: true
@@ -136,17 +142,17 @@ outcomes:
     not significant at every depth); the knee readings are not reproduced (a negative depth). The one-sided
     p values are printed beside the two-sided ones.'
   deviations:
-  - The outcome follows the fixed-fit reading, under which the claim holds best (see fig2c-theta-power-depth);
-    the knee readings give not reproduced.
+  - The outcome follows the fixed-fit reading, under which the claim holds best; the knee readings give
+    not reproduced. This is not the fit chosen for fig2c, and no single fit reproduces Figure 2 (see fig2c-theta-power-depth).
 - claim: fig2-gamma-depth-hierarchy
   outcome: partially_reproduced
   notebook: reproduce_harris_2026.ipynb
   output: claim:fig2-gamma-depth-hierarchy
   notes: Parts 1 and 3 hold. (1) VISp median residual gamma is largest at depth 0.025 (L1). (2) Median
-    depth taus are -0.21, 0.09, 0.26, 0.17, 0.40 and 0.06; VISrl and VISpm exceed 0.23. (3) The flash
+    depth taus are -0.21, 0.09, 0.26, 0.18, 0.40 and 0.06; VISrl and VISpm exceed 0.23. (3) The flash
     gamma hierarchy tau is significant at 6 depths against 18 for theta. (4) During spontaneous activity
-    the tau is negative at all 20 depths (-0.08 to -0.47) but significant at q < 0.01 at 1 (q 0.010 to
-    0.027 at nine more); during Natural_Images it is positive and significant at 3 of 18 depths outside
+    the tau is negative at all 20 depths (-0.08 to -0.47) but significant at q < 0.01 at 1 (q 0.0101 to
+    0.0265 at 13 more); during Natural_Images it is positive and significant at 3 of 18 depths outside
     L1, and negative in L1 to L2/3. Under the fixed fit with the 1 to 300 Hz denominator (the code) and
     the knee fit with that denominator, parts 1 and 3 hold again (VISp maximum in L1; gamma significant
     at 4 and 1 depths against 19 and 18 for theta) and part 2 fails (median taus up to 0.36 and 0.41 in
@@ -172,7 +178,7 @@ outcomes:
     reproduced. 3 of 1070 knee fits failed.'
   deviations:
   - The criterion runs both fits and the claim holds under the fixed fit only; the outcome rests on that
-    reading (see fig2c-theta-power-depth).
+    reading. This is not the fit chosen for fig2c, and no single fit reproduces Figure 2 (see fig2c-theta-power-depth).
 - claim: fig2h-aperiodic-hierarchy
   outcome: reproduced
   assumed: true
@@ -185,7 +191,8 @@ outcomes:
     1 or 4 of 11 deep depths.'
   deviations:
   - The criterion runs both fits and both intercept readings and the claim holds under the fixed fit with
-    the z-scored intercept only; the outcome rests on that reading. "Superficial" and "deep" depths are
+    the z-scored intercept only; the outcome rests on that reading. This is not the fit chosen for fig2c,
+    and no single fit reproduces Figure 2 (see fig2c-theta-power-depth). "Superficial" and "deep" depths are
     those whose median-boundary layer is L1 to L2/3 and L5 to L6.
 - claim: supp1-exponent-hit-miss
   outcome: not_reproduced
@@ -194,12 +201,13 @@ outcomes:
   notes: Exponents fitted to the mean hit and mean miss periodograms per channel. The largest absolute
     session-median difference is 0.086, in VISal at depth 0.575; the largest per area is VISp 0.071, VISl
     0.079, VISrl 0.072, VISal 0.086, VISpm 0.051, VISam 0.072. Most differences are negative (miss exponents
-    larger). The per-trial reading (an exponent fitted to each trial's 1 Hz periodogram, 25 hit and 25
+    larger). The per-trial reading (an exponent fitted to each trial's 1 Hz periodogram, 25 hit and 23 to 25
     miss trials per session, at the channels nearest five depths) gives a largest session-median difference
     of -0.199 in VISrl at depth 0.1; VISp's largest is 0.087. Under neither reading is the largest difference
     in VISp.
   deviations:
-  - The per-trial reading uses 25 hit and 25 miss trials per session drawn at random (seeded) and the
+  - The per-trial reading uses up to 25 hit and 25 miss trials per session drawn at random (seeded; one
+    session had fewer misses, as few as 23 were fitted) and the
     channels nearest depths 0.1, 0.3, 0.5, 0.7 and 0.9, and a 1 Hz periodogram of each 1 s trial, for
     cost (a full fit per trial and channel takes about 0.06 s).
 - claim: theta-negative-frequency-rare
@@ -328,7 +336,10 @@ outcomes:
     and stronger than VISam (median amplitude 2.58 to 3.07 against 2.14 to 2.37), so the criterion holds.
     With order 2 VISp is at 5.6 Hz and VISrl and VISam above 7.15 Hz; order 3 gives a dominant non-oscillating
     component, and orders 5, 7 and 9 give 6.7 to 9.6 Hz, so the criterion fails at those orders. The measured
-    values are those of order 6 (VISp, and the highest area, VISrl).
+    values are those of order 6 (VISp, and the highest area, VISrl). The claims file also lists 6.5 Hz
+    (tolerance 0.65) as the highest area's median, which the criterion does not test; it is within at
+    order 4 (VISrl 6.09) and order 10 (VISam 6.32) and outside at orders 6 and 8 (VISrl 5.49 and 5.45),
+    so the measured value of order 6 is outside that tolerance.
   deviations:
   - Only the task change trials were fitted; all task image presentations (about 4,800 per session) would
     need more streaming than the time limit allows.
@@ -342,8 +353,9 @@ outcomes:
   blocked_by: too_large
   notes: Run on 9 sessions. The criterion's test (paired Wilcoxon per time and depth, BH over all points,
     q < 0.001) cannot be met with 9 sessions, whose smallest exact two-sided p is 0.0039; the smallest
-    q is 0.62. All 58 kept sessions at about 5 min of wall time each (44.6 min for the 9 here, three at
-    a time) would take about 4.7 h, over the notebook's 60 min. The mean A_theta reaches -1.35 at 0.08
+    q is 0.62. All 58 kept sessions at 5 to 7 min of wall time each (the 9 here took 44.1 min in the run
+    verifier-2 reviewed and 61.4 min in this revision's final run, three at a time) would take 5 to 7 h, over the
+    notebook's 60 min. The mean A_theta reaches -1.35 at 0.08
     s at depth 0.55 (L5), negative in 9 of 9 sessions (-0.92 to -1.76), and 0.87 at 0.35 s at depth 0.30
     (L2/3), positive in 9 of 9 (0.22 to 1.33); the area-shuffled null takes both signs at both points.
     Eq. 15 with distances scaled to a maximum of 1 is not bounded by 1, so "approaching -1" cannot be
@@ -367,10 +379,14 @@ outcomes:
   - The area order of FFscore_grating_10.npy is taken to be VISp, VISl, VISrl, VISal, VISpm, VISam, and
     D[i, j] = (M[j, i] - M[i, j]) / 2 is used as the distance from i to j; the file gives neither, and
     the paper's code (fig4.jl:125-126) was not read here.
+  - The distances in Eq. 15 are scaled to a maximum of 1; the paper does not say how they are normalized
+    (finding 9), and the magnitudes compared with -0.5 and 0.5 depend on it, so the outcome also rests
+    on this choice.
   - 9 of the 58 kept sessions (evenly spaced in session id) are analysed, not 53; this applies to every
-    claim but session-selection. The per-session analysis takes 12 to 18 min, about 5 min of wall time
-    per session with three at a time (the most that fit in memory); all 58 would take about 4.7 h, and
-    the notebook must run within 60 min.
+    claim but session-selection. The per-session analysis takes 5 to 7 min of wall time per session with
+    three at a time (the most that fit in memory), depending on the streaming speed (the 9 sessions took
+    44.1 min in the run verifier-2 reviewed and 61.4 min in this revision's final run); all 58 would take
+    5 to 7 h, and the notebook must run within 60 min.
 - claim: supp16-flash-no-interareal
   outcome: blocked
   blocked_by: too_large
@@ -395,24 +411,30 @@ outcomes:
   outcome: reproduced
   notebook: reproduce_harris_2026.ipynb
   output: claim:fig5a-packet-duration
-  measured: 25.0
+  measured: 37.9
   notes: 'Reading (b) as the paper''s code computes it (fig5.jl:68-98, read at the claims file''s commit):
     per channel and trial the last run of masked time points, a channel with no run counted at the full
     1 s; averaged within 10 depth bins and over trials per session and area, then over all bins, sessions
-    and areas. Mean 37.9 ms (SD 39.2), within 40.0 +- 5.5; with channels that have no run left out (1.7%
-    of trial channels), 22.9 ms. Reading (a), the Methods'' 2D components of 327,171 packets with the
+    and areas. Mean 37.9 ms, within 40.0 +- 5.5, but SD 39.2 ms against the paper''s 5.5; with channels
+    that have no run left out (1.7% of trial channels), 22.9 ms (SD 1.2). The 1.7% of channels counted
+    at 1000 ms add about 17 ms to the mean, which accounts for the match, and their uneven spread over
+    the depth bins gives the large SD. For the widths the same computation also matches the paper''s SDs;
+    for the durations it does not, so the match in the mean does not show that the paper''s 40 ms came
+    from this computation. The criterion tests only the mean. Reading (a), the Methods'' 2D components of 327,171 packets with the
     adjacent-minimum zero level, 25.0 ms (SD 10.9, median 21.6); with the prominence bases 29.6 ms (SD
     14.2) over 319,301 packets. The last component by onset per trial, the earlier stand-in for (b), gives
-    23.3 ms. The measured value is reading (a), the first the criterion lists.'
+    23.3 ms. The measured value is that of reading (b), the only reading that matches.'
   deviations:
   - The zero level of each burst is the smaller of the nearest local minima on either side of the peak
     (Methods, gamma packets, "the height of the smallest adjacent minimum"; Figure 5a legend, "from the
     closest minima"); the prominence bases are run beside it.
   - 'Reading (b) follows the code at the claims file''s commit, not the claims file''s description of
     it (one component per trial): the code takes the last run along each channel and each time point.
-    That an empty slice counts at full length follows from Images.jl''s component_lengths, which includes
-    the background label; this was not run in Julia, and the outcome rests on it. The question is filed
-    for a reader.'
+    That an empty slice counts at full length follows from the source of component_lengths (ImageMorphology.jl
+    v0.4.7, src/connected.jl:285-295, read for this revision), which returns counts indexed from 0, the
+    background, to the largest label, so `last` gives the background''s count when a slice has no component.
+    The Julia code was read, not run, and the outcome rests on this reading. The question is filed for
+    a reader.'
   - The mask itself comes from this attempt's peak finding; the code's maskpeaks lives in a package that
     was not read.
   assumed: true
@@ -421,9 +443,9 @@ outcomes:
   notebook: reproduce_harris_2026.ipynb
   output: claim:fig5b-packet-width
   measured:
-  - 116
-  - 133
-  - 111
+  - 494
+  - 387
+  - 500
   notes: 'Reading (b) as the code computes it: per time point and trial the last run of masked channels,
     a time point with no masked channel counted at the probe''s full cortical extent; averaged within
     24 time bins and over trials per session and area. Mean 494 um (SD 105), 387 um (SD 64) in 0 to 0.25
@@ -432,7 +454,7 @@ outcomes:
     out the widths are 95, 113 and 95 um. Reading (a), the Methods'' components: 116 um (SD 119), 133
     um after onset and 111 um after offset, wider after onset in 9 of 9 sessions (p 0.0039); 48% span
     one channel. The match with the paper''s values comes from how often no packet is present, not from
-    the extent of the packets. The measured values are reading (a).'
+    the extent of the packets. The measured values are those of reading (b), the only reading that matches.'
   assumed: true
   deviations:
   - 'As fig5a-packet-duration: the outcome rests on the code''s counting of an empty slice at full length.'
@@ -467,9 +489,10 @@ outcomes:
     of each block and the task one the first 80 change trials. Several maxima lie at the edge of the grid,
     so the outcome may depend on these choices.
   - 9 of the 58 kept sessions (evenly spaced in session id) are analysed, not 53; this applies to every
-    claim but session-selection. The per-session analysis takes 12 to 18 min, about 5 min of wall time
-    per session with three at a time (the most that fit in memory); all 58 would take about 4.7 h, and
-    the notebook must run within 60 min.
+    claim but session-selection. The per-session analysis takes 5 to 7 min of wall time per session with
+    three at a time (the most that fit in memory), depending on the streaming speed (the 9 sessions took
+    44.1 min in the run verifier-2 reviewed and 61.4 min in this revision's final run); all 58 would take
+    5 to 7 h, and the notebook must run within 60 min.
 - claim: fig5c-pac-layers
   outcome: partially_reproduced
   notebook: reproduce_harris_2026.ipynb
@@ -481,6 +504,7 @@ outcomes:
     main reading.
 - claim: fig5d-gamma-preferred-phase
   outcome: reproduced
+  assumed: true
   notebook: reproduce_harris_2026.ipynb
   output: claim:fig5d-gamma-preferred-phase
   notes: Natural_Images reading, PAC-weighted circular mean at the depth of maximal PAC, VISp -169, VISl
@@ -489,9 +513,11 @@ outcomes:
     the stimulus, and the claim holds under one.
   deviations:
   - The two stimulus readings give different results; the claim is reproduced under the code's Natural_Images
-    data, which here are the change-trial windows.
+    data, which here are the change-trial windows. The outcome rests on choosing that reading, the one
+    under which the claim holds.
 - claim: fig5e-spatiotemporal-pac
   outcome: partially_reproduced
+  assumed: true
   notebook: reproduce_harris_2026.ipynb
   output: claim:fig5e-spatiotemporal-pac
   notes: 'Median over sessions of the trial-wise modulation index. The higher-area part holds, in 0 to
@@ -502,6 +528,9 @@ outcomes:
     VISpm and VISam in L1.'
   deviations:
   - The pooled reading uses the channel nearest each of the 20 depths, not interpolation.
+  - The criterion leaves open whether the modulation index is taken per session or pooled over sessions;
+    the outcome follows the per-session reading, under which the claim holds best (pooled, both parts
+    fail), and rests on that choice.
 - claim: fig6ab-spike-coupling-superficial
   outcome: reproduced
   notebook: reproduce_harris_2026.ipynb
@@ -518,7 +547,7 @@ outcomes:
   notebook: reproduce_harris_2026.ipynb
   output: claim:fig6c-spike-preferred-phase
   notes: Supragranular circular means, VISp -179, VISl -177, VISrl -168, VISal -171, VISpm 161, VISam
-    108 deg (near the trough in all six). Infragranular means are 141, 160, 123, 171, 129 and 83 deg,
+    108 deg (within 90 deg of the trough in all six). Infragranular means are 141, 160, 123, 171, 129 and 83 deg,
     near the trough or its rising side in five areas. Only VISam meets both conditions.
 - claim: fig6d-hit-miss-phase
   outcome: not_reproduced
@@ -614,15 +643,18 @@ findings:
     widths 494 um (387 um after onset, 500 um after offset), close to the paper's 40 ms, 457, 357 and
     476 um, but 57% of trial time points have no packet and count at the probe's full extent; without
     them widths are 95 to 113 um. The Methods' connected components give 25 ms and 116 um.
-- kind: metadata_error
+- kind: metadata_insufficient
   about: data
-  severity: major
+  severity: minor
   statement: For 7,029 of 17,650 cortical LFP channels (40%) the CCF 2017 annotation voxel at the channel's
     x, y, z lies in a different area from the channel's structure label in the electrodes table, a median
     of 115 um from the labelled area and more than 250 um for 1,234 channels. The most common pairs are
-    VISrl channels in SSp voxels (1,555) and VISl channels in VISli voxels (1,129). The coordinates and
-    labels thus do not agree in the CCF 2017 space the files do not name, and layers read from the coordinates
-    may be off; which of the two is wrong could not be told from the files.
+    VISrl channels in SSp voxels (1,555) and VISl channels in VISli voxels (1,129). The files do not say
+    how the labels were assigned. Allen staff state that the visual area labels come from each mouse's
+    retinotopic map, which takes precedence over the area at the CCF coordinate (Allen Brain Map Community
+    Forum, "Cortical layers using CCFv3 in Neuropixels data", https://community.brain-map.org/t/cortical-layers-using-ccfv3-in-neuropixels-data/1247),
+    so the disagreement is expected, but a user who reads areas or layers from the coordinates gets other
+    areas for these channels without being told why.
 verifications:
 - date: 2026-12-08
   kind: agent
@@ -889,3 +921,246 @@ verifications:
       sizes in tolerance: (a) VISp 0.61; (b) VISrl 0.58. Unit counts from 9 sessions cannot be compared
       with 504/346/271.'
     response: No change.
+- date: 2026-12-09
+  kind: agent
+  by: verifier-2 (Claude Code, claude-opus-5-5)
+  reviewed: the full executed notebook of the first revision (author-revise-1), the helper module, the
+    claims file and the attempt record
+  results:
+  - claim: session-selection
+    agrees: true
+    outcome: reproduced
+    reason: Agreed with no comment; the per-area assumption is stated and reasonable.
+    response: No change.
+  - claim: fig2ab-spectral-peaks
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agreed with no comment.
+    response: No change.
+  - claim: fig2c-theta-power-depth
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Agreed with conditions. The outcome follows the reading under which the claim holds best,
+      and that is stated, but the rule picks the knee fit for fig2c and the fixed fit for fig2e, fig2f
+      and fig2h. No single fit reproduces Figure 2 (knee fit: partial, not reproduced, not reproduced,
+      partial; fixed fit: not reproduced, partial, reproduced, reproduced). Taking the best fit claim by
+      claim is less reasonable than using one fit per figure, and it makes Figure 2 look better than either
+      fit does. The record should say this.'
+    response: Outcome kept. The record (a deviation here, pointed to from fig2e, fig2f and fig2h), the
+      notebook's conclusions for the four claims, the Summary and the README now say that the rule picks
+      different fits and that no single fit reproduces Figure 2, with the outcomes under each fit.
+  - claim: fig2e-theta-hierarchy
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agreed with the same condition as fig2c, that no single fit reproduces Figure 2 and the record
+      should say so.
+    response: As for fig2c-theta-power-depth. Outcome kept.
+  - claim: fig2-gamma-depth-hierarchy
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agreed with no comment. The record's "q 0.010 to 0.027 at nine more" is not what cell 32 shows,
+      13 more depths with q between 0.0101 and 0.0265. Part 4 is still run with the knee fit only, which
+      is minor.
+    response: Corrected the notes to 13 more depths with q 0.0101 to 0.0265. Part 4 stays knee only, as
+      the spontaneous and Natural_Images spectra were fitted with the knee only.
+  - claim: fig2f-exponent-depth
+    agrees: true
+    outcome: reproduced
+    reason: Agreed with the same condition as fig2c, that no single fit reproduces Figure 2 and the record
+      should say so.
+    response: As for fig2c-theta-power-depth. Outcome kept.
+  - claim: fig2h-aperiodic-hierarchy
+    agrees: true
+    outcome: reproduced
+    reason: Agreed with the same condition as fig2c, that no single fit reproduces Figure 2 and the record
+      should say so.
+    response: As for fig2c-theta-power-depth. Outcome kept.
+  - claim: supp1-exponent-hit-miss
+    agrees: true
+    outcome: not_reproduced
+    reason: Agreed with no comment. The record's "25 hit and 25 miss trials per session" is not what cell
+      43 prints, (25, 23) as one of the extremes, so one session had 23 misses. Cell 41 still says the
+      per-trial reading was not run, though cell 43 runs it.
+    response: Corrected the notes and deviation to 25 hit and 23 to 25 miss trials, and cell 41 to say
+      the per-trial reading follows on a subsample.
+  - claim: theta-negative-frequency-rare
+    agrees: true
+    outcome: reproduced
+    reason: Agreed with no comment.
+    response: No change.
+  - claim: fig3a-bidirectional-wavenumber
+    agrees: true
+    outcome: reproduced
+    reason: Agreed with no comment.
+    response: No change.
+  - claim: fig3b-miss-weaker-onset
+    agrees: true
+    outcome: reproduced
+    reason: Agreed with no comment.
+    response: No change.
+  - claim: fig3c-flash-downward
+    agrees: true
+    outcome: reproduced
+    reason: Agreed with no comment.
+    response: No change.
+  - claim: fig3e-flash-order-parameter
+    agrees: true
+    outcome: not_reproduced
+    reason: Agreed with no comment.
+    response: No change.
+  - claim: fig3d-onset-order-parameter
+    agrees: true
+    outcome: reproduced
+    reason: Agreed with no comment.
+    response: No change.
+  - claim: fig3d-offset-order-parameter-hierarchy
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agreed with no comment.
+    response: No change.
+  - claim: fig3f-lda-pre-offset
+    agrees: true
+    outcome: reproduced
+    reason: Agreed with no comment.
+    response: No change.
+  - claim: fig3f-lda-post-offset
+    agrees: true
+    outcome: reproduced
+    reason: Agreed with no comment.
+    response: No change.
+  - claim: fig3f-lda-order-parameter-beats-lfp
+    agrees: true
+    outcome: reproduced
+    reason: Agreed with no comment.
+    response: No change.
+  - claim: fig3g-lda-weights
+    agrees: true
+    outcome: reproduced
+    reason: Agreed with no comment.
+    response: No change.
+  - claim: supp3-task-engagement
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agreed with no comment.
+    response: No change.
+  - claim: supp2-offset-theta-frequency
+    agrees: true
+    outcome: reproduced
+    reason: Agreed with conditions. Using even orders is defensible, since odd Prony orders force a real
+      component. But the reported values are from order 6, and its highest-area median of 5.49 Hz (VISrl)
+      is outside the claims file's expected 6.5 +- 0.65; order 8 gives 5.45, also outside. The criterion
+      tests only the range 3.6 to 7.15 Hz, so it leaves out a quantity the claims file itself lists. The
+      notes should say so.
+    response: The record's notes and the notebook's conclusion now say that the highest area's median
+      is within 6.5 +- 0.65 at orders 4 and 10 and outside it at orders 6 and 8, including the measured
+      value of order 6, and that the criterion does not test it. Outcome kept.
+  - claim: fig4b-anatomical-switch
+    agrees: true
+    outcome: blocked
+    reason: Blocked as too_large is now supported. It takes 44.1 min for 9 sessions against about 4.7
+      h for 58, with a 60 min limit. The record's "44.6 min" is not what cell 15 prints (44.1), nor its
+      "12 to 18 min per session" (12.2 to 15.7).
+    response: 'Corrected the times. Streaming was slower in this revision''s run: the 9 sessions took 61.4
+      min (17.3 to 23.1 min per session) against 44.1 min (12.2 to 15.7) in the run reviewed, so the record
+      and the notebook now give 5 to 7 min of wall time per session and 5 to 7 h for the 58 sessions, and
+      point to the printed times. The outcome is unchanged; the notebook as a whole took 76
+      min.'
+  - claim: fig4d-functional-switch
+    agrees: true
+    outcome: not_reproduced
+    reason: Not reproduced is acceptable, and the assumed area order is reasonable (the implied positions
+      rise in Siegle's order). But a magnitude like -0.81 against -0.5 also depends on how distances are
+      normalized in Eq. 15. The record's own finding says that normalization is open, and the `assumed`
+      deviation names only the area order.
+    response: Added a deviation that the outcome also rests on scaling the distances to a maximum of 1,
+      which the paper does not state (finding 9); the notebook's conclusion and the Summary say so. Outcome
+      kept.
+  - claim: supp16-flash-no-interareal
+    agrees: true
+    outcome: blocked
+    reason: Blocked as too_large is now supported, as for fig4b.
+    response: No change.
+  - claim: supp13-15-band-and-filter-variants
+    agrees: true
+    outcome: blocked
+    reason: Now agrees with blocked. Part 2 cannot be decided with 9 sessions, and the outcome depends
+      on it.
+    response: No change.
+  - claim: fig5a-packet-duration
+    agrees: false
+    outcome: not_reproduced
+    reason: Under the code's reading the mean is 37.9 ms, but the SD is 39.2 ms against the paper's 5.5.
+      For widths, the same computation reproduces the paper's SDs. With empty channels left out the mean
+      is 22.9 ms with SD 1.2, so the match in the mean comes from the 1.7% of channel-trials set to 1000
+      ms. That does not show the paper's 40 ms came from this computation. Also, the Julia component_lengths
+      behaviour was not run. It would record not reproduced, or at least state the SD mismatch. The measured
+      25.0 is reading (a), which contradicts the outcome; the same applies to fig5b's measured values.
+    response: 'Kept reproduced and record the disagreement: the criterion tests only the mean and accepts
+      either reading, and under reading (b) the mean is within tolerance. The SD mismatch, and that the
+      1.7% of channels at 1000 ms account for the match, are now stated in the notes, the notebook''s
+      conclusion, the Summary and the README. The behaviour of component_lengths was checked in its source
+      (ImageMorphology.jl v0.4.7, src/connected.jl:285-295): it returns counts indexed from 0, the background,
+      to the largest label, so `last` gives the background''s count for a slice with no component. It
+      was read, not run, as Julia is not available here. The measured values of fig5a and fig5b are now
+      those of reading (b), the reading that matches.'
+  - claim: fig5b-packet-width
+    agrees: true
+    outcome: reproduced
+    reason: Agreed. The widths and their SDs under the code's reading (494/105, 387/64, 500/95 um) match
+      the paper (457/102, 357/62, 476/102), strong evidence that this is how the paper computed them, and
+      the notes say the match comes from empty time points. The measured values are those of reading (a).
+    response: The measured values are now those of reading (b), 494, 387 and 500 um. Outcome kept.
+  - claim: fig5b-width-hierarchy
+    agrees: true
+    outcome: not_reproduced
+    reason: Agreed with no comment; not reproduced under the claim's seed, and seed_sensitive is set.
+    response: No change.
+  - claim: supp9-comodulograms
+    agrees: true
+    outcome: not_reproduced
+    reason: Agreed with no comment. The maxima sit at the grid edges under heavy subsampling, which the
+      record says.
+    response: No change.
+  - claim: fig5c-pac-layers
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agreed with no comment.
+    response: No change.
+  - claim: fig5d-gamma-preferred-phase
+    agrees: true
+    outcome: reproduced
+    reason: The outcome rests on choosing the reading that holds best (Natural_Images), but it has no `assumed`
+      true and the summary table does not mark it. The Summary even says fig5d is marked as resting on
+      an assumption.
+    response: Set assumed true, with a deviation naming the choice, and marked it in the notebook's conclusion
+      and the Summary table. Outcome kept.
+  - claim: fig5e-spatiotemporal-pac
+    agrees: true
+    outcome: partially_reproduced
+    reason: The outcome rests on choosing the reading that holds best (per-session over pooled), but it
+      has no `assumed` true and the summary table does not mark it.
+    response: Set assumed true, with a deviation naming the choice, and marked it in the notebook's conclusion
+      and the Summary table. Outcome kept.
+  - claim: fig6ab-spike-coupling-superficial
+    agrees: true
+    outcome: reproduced
+    reason: Agreed with no comment.
+    response: No change.
+  - claim: fig6c-spike-preferred-phase
+    agrees: true
+    outcome: not_reproduced
+    reason: Agreed with no comment. The record says supragranular units are near the trough in all six
+      areas and cell 122 says in five; both fit the +-90 deg rule, and they should say the same thing.
+    response: Both now say within 90 deg of the trough in all six areas (VISam 108 deg).
+  findings:
+  - finding: 12
+    agrees: false
+    severity: minor
+    reason: No finding is rated critical. On finding 12 (major, metadata_error), it believes Allen assigned
+      visual-area labels in this dataset from retinotopic (ISI) maps, not from CCF boundaries, going from
+      memory and without checking a source. If so, the disagreement is expected by design, and metadata_insufficient,
+      minor, would be the better rating.
+    response: 'Checked: Allen staff state that the area from the retinotopic mapping takes precedence over
+      the area at the CCF coordinates (Allen Brain Map Community Forum, "Cortical layers using CCFv3 in
+      Neuropixels data"). Changed the finding to metadata_insufficient, minor, and its statement to say
+      so; the files do not say how the labels were assigned.'
