@@ -6,13 +6,33 @@
 Reads targets/dandisets.json, targets/pilot.yaml, claims/, attempts/,
 entries/ and transcripts/, and writes:
 
-    index.html                    overview: numbers, breakdowns, latest attempts
+    index.html                    the home page: what Encore does and for whom
+    registry/index.html           overview of the registry: numbers, breakdowns, latest attempts
+    journals/index.html           what Encore offers a journal
+    institutions/index.html       what Encore offers a university or a research institute
+    funders/index.html            what Encore offers a funder of research
+    labs/index.html               what Encore offers a paper's authors and their lab
+    archives/index.html           what Encore offers a data archive and its curators
+    contact/index.html            the address to write to
+    institutions/details/         the same in technical detail, for research computing and IT
+    check/index.html              how to run the check on your own data
+    runners/index.html            how another organization adds attempts to the registry from its own runner
     datasets/index.html           every target, filterable and paginated
     datasets/<archive>/<id>/      one static page per attempted dataset, and one per earlier attempt
     dandisets/<id>/               redirects to the dataset's page, for links made before
     data/dandisets.json           rows for the list page
-    api/dandiset/<id>.json        one dandiset's results, for other sites
-    registry.json                 everything, as before
+    api/index.json                every dataset, paper, attempt and author: one row each, with the
+                                  addresses of its page and of its JSON file
+    api/datasets/<archive>/<id>.json  one dataset's results and claims, for other sites
+    api/dandiset/<id>.json        the same for a DANDI dataset, at its earlier address, with fewer fields
+    api/papers/<key>.json         one paper: its claims, the outcomes of each attempt on it, and its badges
+    api/attempts/<id>.json        one attempt, in full, as its page shows it
+    api/authors/<orcid>.json      one person's papers, datasets and badge
+    api/index.html                the documentation of these files: every field, the vocabularies, worked examples
+    api/schemas/<kind>.schema.json  a JSON Schema for each kind of file (index, dataset, paper, attempt, author),
+                                  and common.schema.json, which they share; copied from tools/api_schemas/
+    registry.json                 where the data are. It once held all of them; it now names the index,
+                                  the per-record files and the git repository of the records
     assets/                       app.css, list.js and progress.js from tools/site_assets/
 
 If <output>/notebooks/<entry>/<notebook>.html exists (the executed notebooks
@@ -42,6 +62,7 @@ import urllib.parse
 import random
 import re
 import shutil
+import subprocess
 import sys
 from collections import Counter
 from pathlib import Path
@@ -50,16 +71,23 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = Path(__file__).resolve().parent / "site_assets"
-REPO_URL = "https://github.com/catalystneuro/encore"
+REPO_URL = "https://github.com/encorescience/encore-registry"
 CN_URL = "https://www.catalystneuro.com"
 # Encore Science is the project: the `encore` tool (docs/encore.md) and this site, the Encore registry.
 SITE_NAME = "Encore Science"
-ENCORE_DOCS = REPO_URL + "/blob/main/docs/encore.md"
+# The protocol, the agents' instructions and the `encore` tool are in encore-protocol, at the version protocol.lock
+# names: the one the records were made under, linked as such.
+PROTOCOL_REPO_URL = "https://github.com/encorescience/encore-protocol"
+PROTOCOL_BLOB = f"{PROTOCOL_REPO_URL}/blob/{(ROOT / 'protocol.lock').read_text().strip()}"
+ENCORE_DOCS = PROTOCOL_BLOB + "/docs/encore.md"
+OUTSIDE_RUNS_DOCS = PROTOCOL_BLOB + "/docs/outside-runs.md"
+RUNNER_REPO_URL = "https://github.com/encorescience/encore-runner"
 SITE_URL = "https://encorescience.org/"
 SITE_DESCRIPTION = ("AI agents try to reproduce the key findings of papers from their open data, and record every "
                     "outcome and what they find about the data.")
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import use_protocol  # noqa: E402,F401  (the protocol's tools, laid or installed)
 import datasets  # noqa: E402
 from datasets import ARCHIVES, archive_name, key_of, split_key, targets as all_targets  # noqa: E402
 import paper_records  # noqa: E402
@@ -74,14 +102,23 @@ def page_of(key: str) -> str:
 
 
 # GitHub's mark (Octicons, mark-github), drawn in the text colour.
-# The site's mark, drawn like the favicon: a loop that comes back round, a result run again, with a tick inside it.
-# The loop takes the text colour and the tick the brand colour, so it suits both themes.
+# The site's mark, drawn like the favicon: a loop that comes back round, a result run again, and a tick that starts
+# inside the loop and leaves through its gap. The loop takes the text colour and the tick the brand colour, so it
+# suits both themes. The two paths are also the badges' mark (badge_mark) and the favicon's.
+MARK_LOOP = "M20.2 5.9A11 11 0 1 0 27 16"
+MARK_TICK = "M10.4 16.2l4.4 4.4L26.6 7.2"
 ENCORE_MARK = ('<svg class="mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">'
-               '<path d="M21.6 8.3A9.5 9.5 0 1 0 25.5 16" fill="none" stroke="currentColor" stroke-width="2.8" '
-               'stroke-linecap="round"/><path d="M18.9 10.7 24.1 5.5 24.7 11.3z" fill="currentColor" '
-               'stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path class="tick" '
-               'd="M11.3 16.3l3.3 3.3 5.9-6.8" fill="none" stroke-width="3" stroke-linecap="round" '
+               f'<path d="{MARK_LOOP}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>'
+               f'<path class="tick" d="{MARK_TICK}" fill="none" stroke-width="3.4" stroke-linecap="round" '
                'stroke-linejoin="round"/></svg>')
+
+
+def badge_mark(cx: float, cy: float) -> str:
+    """The mark in a badge, 13 pixels across and centred on (cx, cy), inside a group that sets its stroke."""
+    return (f'<g transform="translate({cx - 6.72:.2f} {cy - 6.72:.2f}) scale(.42)" stroke-width="3.6">'
+            f'<path d="{MARK_LOOP}"/><path d="{MARK_TICK}"/></g>')
+
+
 GITHUB_MARK = ('<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 '
                '8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 '
                '3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2'
@@ -106,6 +143,7 @@ BLOCKED_BY = {
     "metadata_insufficient": "Metadata insufficient",
     "methods_underspecified": "Methods underspecified",
     "data_unreadable": "Data unreadable",
+    "dataset_missing": "Dataset not available to the attempt",
     "too_large": "Too large to analyse",
     "not_runnable": "Method cannot be run here",
     "other": "Other",
@@ -138,6 +176,33 @@ VERIFICATION_TIER = {"agent": "agent_verified", "person": "human_verified",
 CAUTION = "A failure to reproduce is not a finding that the paper is wrong."
 
 
+def finding_severity(record: dict, finding: dict, n: int) -> dict:
+    """How severe finding `n` of an attempt record is, and whether it is one to present as a problem that changes
+    results (docs/protocol.md, the attempt record): rated `critical`, and checked against the notebook's outputs by
+    someone other than the attempt's author. The rating is the attempt's own (from pilot-18), checked by the verifier
+    in round 2; or, for an earlier attempt, the one a later review gave it (`findings_review` in the record), checked
+    in that review. `checked` is what the check said, for the page."""
+    own = finding.get("severity")
+    if own:
+        said = [x for v in record.get("verifications") or [] for x in v.get("findings") or [] if x["finding"] == n]
+        agreed, note = (said[-1]["agrees"], said[-1].get("reason")) if said else (False, None)
+        return {"severity": own, "changes_results": own == "critical" and agreed, "checked": squash(note) if agreed else None}
+    review = next((x for x in (record.get("findings_review") or {}).get("findings") or [] if x["finding"] == n), {})
+    agreed = review.get("confirmed") is True
+    return {"severity": review.get("severity"), "changes_results": review.get("severity") == "critical" and agreed,
+            "checked": squash(review.get("note")) if agreed else None}
+
+
+def records_updated() -> str:
+    """The time of the checkout's latest commit, in UTC: when the registry's records last changed. The time now when
+    there is no commit to read (a copy of the files outside Git)."""
+    r = subprocess.run(["git", "log", "-1", "--format=%cI"], cwd=ROOT, capture_output=True, text=True)
+    try:
+        when = datetime.datetime.fromisoformat(r.stdout.strip())
+    except ValueError:
+        when = datetime.datetime.now(datetime.timezone.utc)
+    return when.astimezone(datetime.timezone.utc).isoformat(timespec="seconds")
+
 def load_yaml(path: Path):
     # libyaml when PyYAML has it: the site reads every claims file and record, and the pure-Python parser
     # takes most of the build.
@@ -152,6 +217,18 @@ def tier_of(attempt: dict) -> str:
     claims = {o["claim"] for o in attempt["outcomes"]}
     agreed = {r["claim"] for r in latest.get("results", []) if r.get("agrees")}
     return VERIFICATION_TIER.get(latest["kind"], "runs") if claims <= agreed else "runs"
+
+
+# The GitHub organizations whose runs are Encore's own. A run from any other is an outside organization's, made in
+# its fork of encore-runner with its own API key and taken here by the intake (encore-protocol docs/outside-runs.md).
+CENTRAL_OWNERS = ("catalystneuro", "encorescience")
+
+
+def outside_of(provenance: dict) -> str | None:
+    """The GitHub organization an attempt was run in, when that is not Encore's own; None for Encore's runs."""
+    url = (provenance.get("runner") or {}).get("url") or ""
+    m = re.match(r"https://github\.com/([A-Za-z0-9-]+)/", url)
+    return m.group(1) if m and m.group(1).lower() not in CENTRAL_OWNERS else None
 
 
 def squash(text) -> str:
@@ -183,7 +260,7 @@ def asset(name: str) -> str:
 
 # --- collecting ---------------------------------------------------------------
 
-COLAB_URL = "https://colab.research.google.com/github/catalystneuro/encore/blob/colab/entries"
+COLAB_URL = "https://colab.research.google.com/github/encorescience/encore-registry/blob/colab/entries"
 
 
 def environment_of(entry_dir: Path) -> dict:
@@ -316,6 +393,7 @@ def collect(executed: Path | None = None) -> dict:
             "accountable": a["provenance"]["accountable"]["name"],
             "agent": a["provenance"].get("agent"),
             "runner": a["provenance"].get("runner"),
+            "outside": outside_of(a["provenance"]),
             "tier": tier_of(a),
             "deprecated": squash((a.get("deprecated") or {}).get("reason")),
             "deprecated_on": str((a.get("deprecated") or {}).get("date") or "") or None,
@@ -352,9 +430,14 @@ def collect(executed: Path | None = None) -> dict:
             # Every finding of the record, numbered as the record has them (a reconciliation names them by number);
             # split after reconcile() into those about the data (`findings`) and about the paper (`paper_notes`).
             "findings": [{"kind": f["kind"], "statement": squash(f["statement"]), "found": f.get("found"),
-                          "status": None, "n": n,
+                          "status": None, "n": n, **finding_severity(a, f, n),
                           "about": f.get("about") or ("paper" if f["kind"] in ABOUT_PAPER else "data"),
-                          "datasets": [str(x) for x in f.get("datasets") or []]}
+                          "datasets": [str(x) for x in f.get("datasets") or []],
+                          # The versions of the dataset it was seen in and the one that fixed it, and the cell
+                          # that shows it (docs/protocol.md, the attempt record); scoped in finish().
+                          "versions": [str(v) for v in f.get("versions") or []],
+                          "fixed_in": str(f["fixed_in"]) if f.get("fixed_in") else None,
+                          "notebook": f.get("notebook"), "output": f.get("output")}
                          for n, f in enumerate(a.get("findings") or [], 1)],
             "reconciliation": a.get("reconciliation"),
             "verifications": [{
@@ -372,10 +455,12 @@ def collect(executed: Path | None = None) -> dict:
     # Findings about the data belong to a dataset: `findings` is from here on those about this row's dataset (a record
     # is a row for each dataset it used; a finding that names its datasets is on those rows only). Those about the
     # paper are `paper_notes`, for the paper's page.
+    # A finding rated `none` is a check that passed, not a problem: the site lists problems only. The record keeps
+    # it, numbered as before (a reconciliation and a verifier name findings by number), and so do the counts above.
     for a in attempts:
         every = a["findings"]
         a["paper_notes"] = [f for f in every if f["about"] == "paper"]
-        a["findings"] = [f for f in every if f["about"] == "data"
+        a["findings"] = [f for f in every if f["about"] == "data" and f.get("severity") != "none"
                          and (not f["datasets"] or dir_of(a["key"]) in f["datasets"])]
     attempted = {a["key"] for a in attempts}
     targets = []
@@ -392,6 +477,9 @@ def collect(executed: Path | None = None) -> dict:
         targets.append({
             "key": key, "label": dataset_label(key), "name": t["name"], "size_gb": t["size_gb"],
             "files": t["asset_count"], "status": status, "match": match,
+            # The dataset's newest published version, as its archive's target list has it: what a finding on an
+            # earlier version is held against (finding_scope).
+            "version": str(t["published_version"]) if t.get("published_version") else None,
             "paper": first["doi"], "paper_title": first["title"] or t["name"],
             "papers": [p["doi"] for p in t["papers"]],
             "n_papers": len(t["papers"]),
@@ -466,6 +554,10 @@ def collect(executed: Path | None = None) -> dict:
         "transcripts": {**transcripts, **archived},
         "transcript_dirs": transcript_dirs,
         "generated": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
+        # When the registry's records last changed: the time of the checkout's commit. The files that say when they
+        # were made give this, not the build's own time, so that a build with no new records changes no file but the
+        # few that show the live queue, and publishing uploads only what changed (site.yml).
+        "records_updated": records_updated(),
         "queue_generated": queue["generated"],
         "queue_counts": {**queue["counts"], "with_a_paper": len(targets)},   # every archive's targets
         "attempts": attempts,
@@ -506,8 +598,43 @@ def pipeline_inputs() -> dict:
             "question_items": items, "paper_checks": paper_checks, "paper_questions": paper_questions}
 
 
+DATED_VERSION = re.compile(r"0\.\d{6}\.\d{4}")   # DANDI's: they sort as text, oldest first
+
+
+def finding_scope(finding: dict, tested: str | None, latest: str | None) -> tuple[str, list[str]]:
+    """Where a finding about the data stands against its dataset's newest published version, and the versions it
+    was seen in (its own `versions`, else the one its attempt read):
+
+    - `fixed`: the attempt looked for it in a later version and it was gone (`fixed_in`);
+    - `current`: seen in the newest version, or there is no newer published version to hold it against (a draft, an
+      archive without versions, a dataset that is not a target, a target list older than the attempt);
+    - `older`: seen only in an earlier version, and not looked for in the newest.
+
+    Only a current finding counts towards what a dataset's page and the lists say is wrong with the dataset now. A
+    fixed or older one still counts for the paper whose attempt found it."""
+    seen = finding.get("versions") or ([tested] if tested else [])
+    if finding.get("fixed_in"):
+        return "fixed", seen
+    real = [v for v in seen if v not in ("draft", "unversioned")]
+    if not latest or latest in ("draft", "unversioned") or len(real) < len(seen) or not real or latest in real:
+        return "current", seen
+    if DATED_VERSION.fullmatch(latest) and all(DATED_VERSION.fullmatch(v) for v in real) and max(real) > latest:
+        return "current", seen   # the target list is behind the attempt
+    return "older", seen
+
+
+def counts_now(f: dict) -> bool:
+    """Whether a finding is one of the dataset's problems that change results as it is now."""
+    return bool(f.get("changes_results")) and f.get("scope", "current") == "current"
+
+
 def finish(data: dict) -> dict:
     """Totals, and each target's status, derived from the attempts."""
+    newest = {t["key"]: t.get("version") for t in data["targets"]}
+    for a in data["attempts"]:
+        for f in a["findings"]:
+            f["scope"], f["seen_in"] = finding_scope(f, a.get("dataset_version"), newest.get(a["key"]))
+            f["newest"] = newest.get(a["key"])
     data["outcome_counts"] = outcome_counts(data["attempts"])
     data["outcome_counts_with_outside_data"] = outcome_counts(data["attempts"], "with_inputs")
     data["outcome_counts_elsewhere"] = outcome_counts(data["attempts"], "elsewhere")
@@ -560,8 +687,9 @@ def demo(data: dict, n: int, seed: int = 1) -> dict:
             "notebooks": [{"path": "figures.ipynb", "title": "Figures", "executed": None},
                           {"path": "behaviour.ipynb", "title": "Behaviour", "executed": None}],
             "outcomes": outcomes,
-            "findings": [{"kind": rng.choice(list(FINDING_KINDS)), "statement": sentence(rng.randint(12, 30))}
-                         for _ in range(rng.randint(1, 10))],
+            "findings": [{"kind": rng.choice(list(FINDING_KINDS)), "statement": sentence(rng.randint(12, 30)),
+                          "severity": None, "changes_results": False, "checked": None, "n": i}
+                         for i in range(1, rng.randint(1, 10) + 1)],
             "verifications": [] if tier == "runs" else [{
                 "date": date, "kind": "agent", "by": "Demo verifier", "reviewed": "Demo",
                 "agreed": n_claims, "of": n_claims, "disagreements": []}],
@@ -601,7 +729,9 @@ def reconcile(attempts: list[dict]) -> None:
                       "statement": then[f["finding"] - 1]["statement"] if f["finding"] <= len(then) else "",
                       "kind": then[f["finding"] - 1]["kind"] if f["finding"] <= len(then) else "other",
                       "about": then[f["finding"] - 1].get("about", "data") if f["finding"] <= len(then) else "data"}
-                     for f in rec["findings"] if f["status"] in ("fixed", "not_checked")],
+                     for f in rec["findings"] if f["status"] in ("fixed", "not_checked")
+                     # A check of the earlier attempt that passed was not a problem to be fixed.
+                     and not (f["finding"] <= len(then) and then[f["finding"] - 1].get("severity") == "none")],
             "outcomes": [{"claim": o["claim"], "earlier": o["earlier"], "note": squash(o["note"])}
                          for o in rec.get("outcomes") or []],
         }
@@ -1056,12 +1186,18 @@ def rows(data: dict) -> dict[str, list]:
             "blocked_by": sorted({o["blocked_by"] for o in outcomes if o["blocked_by"]}),
             "notebooks": sum(len(en["notebooks"]) for en in entries_for(data, t["key"])),
             "page": page_of(t["key"]) if atts else None, "url": archive_url(t["key"]),
-            "findings": sum(len(a["findings"]) for a in atts if not a.get("deprecated")) if atts else None,
-            "found": sorted({f["kind"] for a in atts or [] if not a.get("deprecated") for f in a["findings"]}),
+            # A finding a later version fixed is not open, and one seen only in an earlier version does not make
+            # the dataset one whose data change results now (finding_scope).
+            "findings": sum(1 for a in atts if not a.get("deprecated") for f in a["findings"]
+                            if f.get("scope") != "fixed") if atts else None,
+            "found": sorted({f["kind"] for a in atts or [] if not a.get("deprecated") for f in a["findings"]
+                             if f.get("scope") != "fixed"})
+                     + ([CHANGES_RESULTS] if any(counts_now(f) for a in atts or [] if not a.get("deprecated")
+                                                 for f in a["findings"]) else []),
             # For the datasets list, which a curator reads: the open findings by kind (most first), the versions
             # the attempts ran on, and how many papers were tested on the dataset.
             "found_counts": dict(Counter(f["kind"] for a in atts or [] if not a.get("deprecated")
-                                         for f in a["findings"]).most_common()),
+                                         for f in a["findings"] if f.get("scope") != "fixed").most_common()),
             "versions": list(dict.fromkeys(version_plain(a) for a in sorted(
                 atts or [], key=version_order, reverse=True) if not a.get("deprecated"))),
             "tested": sorted({version_state(a) for a in atts or [] if not a.get("deprecated")}),
@@ -1095,7 +1231,10 @@ def rows(data: dict) -> dict[str, list]:
                                "notebook": nb["executed"] if nb else None,
                                "notebook_title": nb["title"] if nb else None})
             for f in a["findings"]:
-                findings.append({**common, "kind": f["kind"], "statement": f["statement"]})
+                findings.append({**common, "kind": f["kind"], "statement": f["statement"],
+                                 "changes_results": f["changes_results"],
+                                 # current, fixed or older, against the dataset's newest version (finding_scope).
+                                 "scope": f.get("scope", "current")})
     return {"papers": paper_rows(data), "datasets": dandisets, "claims": claims, "findings": findings,
             "authors": author_rows(data)}
 
@@ -1168,6 +1307,7 @@ def papers_of(data: dict) -> list[dict]:
 
 
 AUTHORS_SHOWN = 12   # a paper's page names this many authors, and the rest on request
+DATASET_LINKS = 3     # a paper's page links each of up to this many datasets from its lead, and its table past that
 _AUTHORS: dict = {}
 
 
@@ -1178,8 +1318,11 @@ def authors_of(data: dict, doi: str) -> list[dict]:
 
 
 def contributors_of(data: dict, key: str) -> list[dict]:
-    """The people a dataset names as its contributors (targets/contributors.yaml): name, ORCID iD or none, roles."""
-    return (data.get("contributors") or {}).get(key) or []
+    """The people a dataset names as its contributors and asks to be cited with it (targets/contributors.yaml): name,
+    ORCID iD or none, roles. Those the archive's own flag leaves out of the dataset's citation (`cited`, DANDI's
+    includeInCitation or a DataCite contributor who is not a creator) are left out; a record written before the file
+    had the flag lists everyone."""
+    return [p for p in (data.get("contributors") or {}).get(key) or [] if p.get("cited", True)]
 
 
 def author_index(data: dict) -> dict[str, dict]:
@@ -1480,7 +1623,7 @@ def outcomes_badge_svg(o: dict) -> str:
             f'<g clip-path="url(#r)"><rect width="{lw:.0f}" height="22" fill="#2b2333"/>'
             f'<rect x="{lw:.0f}" width="{w - lw:.0f}" height="22" fill="#f3f1f6"/></g>'
             f'<g fill="none" stroke="#c4a3e8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'
-            f'<circle cx="13" cy="11" r="5.6"/><path d="M10.4 11.2l1.9 1.9 3.3-3.8"/></g>'
+            f'{badge_mark(13, 11)}</g>'
             f'<g font-family="Verdana,DejaVu Sans,Geneva,sans-serif" font-size="11" font-weight="bold">'
             f'<text x="24" y="15" fill="#fff" textLength="{_text_width("Encore"):.0f}">Encore</text>'
             f'<g fill="#2b2333">{legend}</g></g></svg>\n')
@@ -1505,7 +1648,7 @@ def card_badge_svg(o: dict) -> str:
             f'aria-label="{e(o["alt"])}"><title>{e(o["alt"])}</title>'
             f'<rect x=".5" y=".5" width="{w - 1}" height="95" rx="6" fill="#fff" stroke="#d9d4e0"/>'
             f'<g fill="none" stroke="#6a3d8f" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'
-            f'<circle cx="{pad + 6}" cy="19" r="5.6"/><path d="M{pad + 3.4} 19.2l1.9 1.9 3.3-3.8"/></g>'
+            f'{badge_mark(pad + 6, 19)}</g>'
             f'<g font-family="Verdana,DejaVu Sans,Geneva,sans-serif" font-size="11">'
             f'<text x="{pad + 17}" y="23" font-weight="bold" fill="#2b2333" textLength="{_text_width("Encore"):.0f}">Encore</text>'
             f'<text x="{w - pad}" y="23" text-anchor="end" fill="#6b6475">{e(tested)}</text>'
@@ -1654,7 +1797,7 @@ def badge_svg(badge: dict) -> str:
             f'<g clip-path="url(#r)"><rect width="{lw:.0f}" height="22" fill="#2b2333"/>'
             f'<rect x="{lw:.0f}" width="{tw:.0f}" height="22" fill="#e6f4e6"/></g>'
             f'<g fill="none" stroke="#c4a3e8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'
-            f'<circle cx="13" cy="11" r="5.6"/><path d="M10.4 11.2l1.9 1.9 3.3-3.8"/></g>'
+            f'{badge_mark(13, 11)}</g>'
             f'<g font-family="Verdana,DejaVu Sans,Geneva,sans-serif" font-size="11" font-weight="bold">'
             f'<text x="24" y="15" fill="#fff" textLength="{_text_width(label):.0f}">{e(label)}</text>'
             f'<text x="{lw + 9:.0f}" y="15" fill="#14601a" textLength="{_text_width(text):.0f}">{e(text)}</text></g></svg>\n')
@@ -1736,7 +1879,8 @@ def paper_rows(data: dict) -> list[dict]:
             "findings": sum(len(a["findings"]) for a in live) if live else None,
             # What the datasets list had, now that the papers are the one list: what was found about the data, and
             # whether CatalystNeuro converted any of the paper's datasets.
-            "found": sorted({f["kind"] for a in live for f in a["findings"]}),
+            "found": sorted({f["kind"] for a in live for f in a["findings"]})
+                     + ([CHANGES_RESULTS] if any(f["changes_results"] for a in live for f in a["findings"]) else []),
             "converted": "catalystneuro" if any(by_key.get(k, {}).get("catalystneuro") for k in p["datasets"]) else "other",
             "missing": sum(len(a.get("missing_datasets") or []) for a in live),
             "page": f"papers/{p['key']}/",
@@ -1885,9 +2029,17 @@ def cell_href(data: dict, attempt: dict, o: dict, root: str) -> str | None:
     return f'{data.get("notebooks_root") or root}{nb["executed"]}' + (f"#cell-id={cell}" if cell else "")
 
 
+def claim_sections(sections: list[tuple[str, str]], foot: str = "") -> str:
+    """The body of an open claim: each part under its own label (the paper's words, the result, the deviations
+    from its method), so that a long explanation reads as a record and not as one block of text."""
+    parts = "".join(f'<div class="claim-sec"><h5>{e(label)}</h5><div>{html_}</div></div>' for label, html_ in sections if html_)
+    return f'<div class="claim-body">{parts}{foot}</div>'
+
+
 def claim_item(o: dict, root: str, attempt: dict | None = None, asked: dict | None = None) -> str:
-    """One claim as an accordion: the outcome and statement show, the explanation opens on a click."""
-    blocked = f'<span class="why">· {e(BLOCKED_BY.get(o["blocked_by"], o["blocked_by"]))}</span>' \
+    """One claim as an accordion. Closed, it is the statement, then what was found in a line, then where the paper
+    says it, its tags and its id. Open, the explanation follows in labelled parts (claim_sections)."""
+    blocked = f'<span class="why">{e(BLOCKED_BY.get(o["blocked_by"], o["blocked_by"]))}</span>' \
         if o["blocked_by"] else ""
     source = f'<span class="source">{e(o["source"])}</span>' if o["source"] else ""
     tags = '<span class="tag">verifier disagreed at first</span>' if o["disagreed"] else ""
@@ -1906,48 +2058,51 @@ def claim_item(o: dict, root: str, attempt: dict | None = None, asked: dict | No
     if o.get("proposed"):
         tags += (f'<span class="tag">change to {e(OUTCOMES[o["proposed"]["outcome"]][0].lower())} '
                  f'proposed</span>')
-    body = f'<p class="notes">{e(o["notes"])}</p>' if o["notes"] else ""
+    found = f'<p class="notes">{e(o["notes"])}</p>' if o["notes"] else ""
     if o.get("proposed"):
-        body += (f'<p class="notes"><strong>Proposed after the last verification, not yet verified:</strong> '
-                 f'{e(OUTCOMES[o["proposed"]["outcome"]][0].lower())}. {e(squash(o["proposed"]["reason"]))}</p>')
+        found += (f'<p class="notes"><strong>Proposed after the last verification, not yet verified:</strong> '
+                  f'{e(OUTCOMES[o["proposed"]["outcome"]][0].lower())}. {e(squash(o["proposed"]["reason"]))}</p>')
     changed = next((c for c in ((attempt or {}).get("reconciliation") or {}).get("outcomes", [])
                     if c["claim"] == o["claim"]), None)
     if changed:
         then = attempt["reconciliation"]["earlier"].rsplit("-", 1)[1]
         tags += f'<span class="tag">was {e(OUTCOMES[changed["earlier"]][0].lower())} in attempt {e(then)}</span>'
-        body += (f'<p class="notes"><strong>Attempt {e(then)}:</strong> '
-                 f'{e(OUTCOMES[changed["earlier"]][0].lower())}. {e(changed["note"])}</p>')
-    if o["deviations"]:
-        items = "".join(f"<li>{e(d)}</li>" for d in o["deviations"])
-        body += (f'<p class="deviations-title">How the test differed from the paper’s method</p>'
-                 f'<ul class="deviations">{items}</ul>')
-    if not body:
-        body = '<p class="notes muted">No explanation recorded.</p>'
-    if o.get("statistics"):
-        items = "".join(f"<li>{e(statistic_text(s))}</li>" for s in o["statistics"])
-        body = f'<p class="deviations-title">What the paper reports</p><ul class="stats">{items}</ul>' + body
-    if o.get("inferred"):
-        body = f'<p class="inferred"><strong>Not quoted:</strong> {e(o["inferred"])}</p>' + body
+        found += (f'<p class="notes"><strong>Attempt {e(then)}:</strong> '
+                  f'{e(OUTCOMES[changed["earlier"]][0].lower())}. {e(changed["note"])}</p>')
+    # The paper's own words, or what the claim was drawn from when the paper does not say it in a sentence. Where
+    # in the paper is on the line above (source), so the quotation does not repeat it.
+    said = ""
     if o.get("quote"):
-        cite = f'<cite>{e(o["source"])}</cite>' if o["source"] else ""
-        body = f'<blockquote class="quote"><p>{e(o["quote"])}</p>{cite}</blockquote>' + body
-    # The claim's id, which the records, a verifier's notes and the author response form name it by: in view at
-    # the end of the claim's first line, once, with the link to the claim under it.
-    ident = (f'<span class="claim-ref"><code class="claim-id" title="The id of this claim">{e(o["claim"])}</code>'
-             f'<a class="claim-anchor" href="#claim-{e(o["claim"])}">link to this claim</a></span>')
+        said = f'<blockquote class="quote"><p>{e(o["quote"])}</p></blockquote>'
+    if o.get("inferred"):
+        said += f'<p class="inferred"><strong>Not quoted:</strong> {e(o["inferred"])}</p>'
+    reports = ('<ul class="stats">' + "".join(f"<li>{e(statistic_text(s))}</li>" for s in o["statistics"]) + "</ul>"
+               if o.get("statistics") else "")
+    differed = ('<ul class="deviations">' + "".join(f"<li>{e(d)}</li>" for d in o["deviations"]) + "</ul>"
+                if o["deviations"] else "")
+    sections = [("From the paper", said), ("Reported statistics", reports),
+                ("Result", found or '<p class="notes muted">No explanation recorded.</p>'),
+                ("Deviations from the paper’s method", differed)]
     # Open, the claim leads to the cell of the executed notebook that tests it (cell_href, set by the page).
+    foot = ""
     if o.get("cell"):
         at_cell = "#cell-id=" in o["cell"]
-        body += (f'<p class="claim-link"><a href="{e(o["cell"])}">See the notebook {"cell" if at_cell else ""} that tests '
-                 f'this claim</a> <span class="muted small">in the executed notebook, with its output</span></p>'
-                 ).replace("notebook  that", "notebook that")
+        foot = (f'<p class="claim-link"><a href="{e(o["cell"])}">See the notebook {"cell" if at_cell else ""} that tests '
+                f'this claim</a> <span class="muted small">in the executed notebook, with its output</span></p>'
+                ).replace("notebook  that", "notebook that")
+    # The claim's id, which the records, a verifier's notes and the author response form name it by: in view at the
+    # end of the line under the claim, once, and itself the link to the claim.
+    ident = (f'<a class="claim-id" href="#claim-{e(o["claim"])}" title="The id of this claim, and a link to it">'
+             f'{e(o["claim"])}</a>')
     # What was found, in a line under the statement while the claim is closed; open, the full notes show.
     lead = f'<p class="gist">{e(gist(o["notes"]))}</p>' if o["notes"] else ""
-    # The chip is not a link here: inside the summary a click should open the claim.
+    # The chip is not a link here: inside the summary a click should open the claim. Under an outcome's heading
+    # (by_outcome) it is not shown, as the heading and the claim's stripe already say it.
     return (f'<li class="claim" id="claim-{e(o["claim"])}" data-outcome="{e(o["outcome"])}"><details><summary>'
-            f'<div class="claim-head">{chip(o["outcome"])}{source}{blocked}{tags}{ident}</div>'
-            f'<p class="statement">{e(o["statement"])}</p>{lead}</summary>'
-            f'<div class="claim-body">{body}</div></details></li>')
+            f'<div class="claim-chip">{chip(o["outcome"])}</div>'
+            f'<p class="statement">{e(o["statement"])}</p>{lead}'
+            f'<div class="claim-meta">{blocked}{source}{tags}{ident}</div></summary>'
+            f'{claim_sections(sections, foot)}</details></li>')
 
 
 _ROWS: dict = {}
@@ -1980,8 +2135,7 @@ def head_tags(data: dict, title: str, path: str, description: str, structured: d
         f'<meta property="og:image" content="{card}">',
         '<meta property="og:image:width" content="1200">',
         '<meta property="og:image:height" content="630">',
-        f'<meta property="og:image:alt" content="{SITE_NAME}: can the findings of a paper be reproduced '
-        'from its open data?">',
+        f'<meta property="og:image:alt" content="{SITE_NAME}: do the deposited data support the paper?">',
         '<meta name="twitter:card" content="summary_large_image">',
         f'<meta name="twitter:title" content="{e(title)}">',
         f'<meta name="twitter:description" content="{e(description)}">',
@@ -2008,52 +2162,135 @@ def beacon(data: dict) -> str:
     return f"<script defer src=\"{BEACON_SRC}\" data-cf-beacon='{e(json.dumps({'token': token}))}'></script>"
 
 
+# Who to write to: the site's own address, on its contact page (page_contact), which every "Contact us" and
+# "Request a pilot" button opens.
+CONTACT_EMAIL = "contact@encorescience.org"
+
+
+def contact(root: str) -> str:
+    """The contact page."""
+    return f"{root}contact/"
+
+
+PROTOCOL_URL = PROTOCOL_BLOB + "/docs/protocol.md"
+# What Anthropic does with what is sent to its models, by kind of account: the source of the journals page's
+# statement on training and retention, read on 2026-11-22.
+DATA_USAGE_URL = "https://code.claude.com/docs/en/data-usage"
+
+# The pages of the registry itself, which share the second bar (shell): the overview of the record and its lists.
+REGISTRY_PAGES = ("overview", "papers", "datasets", "authors", "pipeline")
+
+
+def footer(data: dict, root: str) -> str:
+    """The foot of every page: where everything is, who is behind the site, and how to read an outcome."""
+    def column(head: str, links: list[tuple[str, str]]) -> str:
+        items = "".join(f'<li><a href="{e(href)}">{e(label)}</a></li>' for label, href in links)
+        return f'<div class="foot-col"><h2>{e(head)}</h2><ul>{items}</ul></div>'
+    columns = (
+        column("Registry", [("Overview", f"{root}registry/"), ("Papers", f"{root}papers/"),
+                            ("Datasets", f"{root}datasets/"), ("Authors", f"{root}authors/"),
+                            ("Pipeline", f"{root}pipeline/"), ("Data as JSON", f"{root}api/")])
+        + column("Method", [("Steps of a check", f"{root}method/"), ("Protocol", PROTOCOL_URL),
+                            ("Reading an outcome", f"{root}registry/#caution"),
+                            ("Badges", f"{REPO_URL}/blob/main/docs/badges.md"), ("Agent runs", f"{REPO_URL}/actions"),
+                            ("Run attempts yourself", f"{root}runners/")])
+        + column("Use Encore", [("For journals", f"{root}journals/"), ("For institutions", f"{root}institutions/"),
+                                ("For funders", f"{root}funders/"), ("For authors and labs", f"{root}labs/"),
+                                ("For archives", f"{root}archives/"), ("Check your own data", f"{root}check/"),
+                                ("Contact", contact(root)),
+                                ("Repository", REPO_URL)]))
+    return f'''<footer><div class="wrap">
+<div class="foot-grid">
+  <div class="foot-brand"><a class="brand" href="{root or "./"}">{ENCORE_MARK}<span>{SITE_NAME}</span></a>
+    <p>Checks datasets against the papers they came from. {SITE_NAME} is developed by
+    <a href="{CN_URL}">CatalystNeuro</a>.</p></div>
+  {columns}
+</div>
+<p class="foot-note">Outcomes describe what one attempt could reproduce from the data in the dataset, with the methods
+available. A failure to reproduce may be a failure of the agent, and is not a judgement of the paper.</p>
+<p class="foot-legal">Generated {e(data["records_updated"][:10])} from the registry's files. Code under the
+<a href="{REPO_URL}/blob/main/LICENSE">Apache-2.0 license</a>; the registry's records are in the public domain
+(<a href="{REPO_URL}/blob/main/LICENSE-data">CC0</a>).</p>
+</div></footer>'''
+
+
+# Who Encore is for, as the bar's menu "Encore for" lists them and in the order of the home page: the name of each
+# audience's page to shell (`active`), the label and the address.
+AUDIENCES = [("journals", "Journals", "journals/"), ("institutions", "Institutions", "institutions/"),
+             ("funders", "Funders", "funders/"), ("labs", "Authors and labs", "labs/"),
+             ("archives", "Archives", "archives/")]
+
+
+def audience_menu(root: str, active: str) -> str:
+    """The bar's menu "Encore for", with a page for each audience. It is a details element, so it opens with a
+    click, a tap or the keyboard and needs no script; THEME_JS only closes it on Escape and on a click outside.
+    The item of the page being read is marked as the current page, and the menu's name is lit with it. The
+    technical details for institutions are under the page for institutions, so that item is lit and is not marked
+    as the page."""
+    under = {"institutions-details": "institutions"}.get(active)
+    items = ""
+    for key, label, path in AUDIENCES:
+        current = ' aria-current="page"' if key == active else ' aria-current="true"' if key == under else ""
+        items += f'<li><a href="{root}{path}"{current}>{label}</a></li>'
+    lit = ' aria-current="true"' if under or any(key == active for key, _, _ in AUDIENCES) else ""
+    return (f'<details class="for-menu" id="audiences"><summary{lit}>Encore for</summary>'
+            f'<ul class="menu-items">{items}</ul></details>')
+
+
 def shell(data: dict, title: str, root: str, active: str, body: str, scripts: str = "", path: str = "",
-          description: str = SITE_DESCRIPTION, structured: dict | None = None) -> str:
+          description: str = SITE_DESCRIPTION, structured: dict | None = None, bleed: bool = False) -> str:
+    """One page: the bar, the registry's own bar on the registry's pages, the body and the foot.
+
+    The bar is the site's: the registry, how it works, and a menu of what it offers each audience (audience_menu).
+    The pages of the registry
+    (REGISTRY_PAGES) carry a second bar with its lists. With `bleed`, the body lays out its own full-width bands
+    (the home page); otherwise it sits in the page's column."""
     r = rows_cache(data)
     n_papers = sum(1 for p in papers_of(data) if p["attempts"])
     n_datasets = sum(1 for d in r["datasets"] if d["status"] == "attempted")
-    # The bar's tabs are the pages for readers. Pipeline, the maintainers' page of which step each paper is at, is
-    # in the phone menu (class "menuonly") and the footer, not in the bar on a wide screen.
-    tabs = [("overview", "Overview", root or "./", None, ""), ("papers", "Papers", f"{root}papers/", n_papers, ""),
-            ("datasets", "Datasets", f"{root}datasets/", n_datasets, ""),
-            ("authors", "Authors", f"{root}authors/", None, ""),
-            ("about", "About", f"{root}about/", None, ""),
-            ("pipeline", "Pipeline", f"{root}pipeline/", None, " menuonly")]
+    in_registry = active in REGISTRY_PAGES
     nav = ""
-    for key, label, href, n, extra in tabs:
-        current = ' aria-current="page"' if key == active else ""
-        count = f'<span class="n">{n:,}</span>' if n is not None else ""
-        nav += f'<a class="tab{extra}" href="{href}"{current}>{label}{count}</a>'
+    for key, label, href in [("registry", "Registry", f"{root}registry/"), ("method", "Method", f"{root}method/")]:
+        # The registry's tab is lit on every page of the registry; only its overview is the tab's own page.
+        current = (' aria-current="page"' if key == active or (key == "registry" and active == "overview")
+                   else ' aria-current="true"' if (key == "registry" and in_registry) else "")
+        nav += f'<a class="tab" href="{href}"{current}>{label}</a>'
+    nav += audience_menu(root, active)
+    subnav = ""
+    if in_registry:
+        for key, label, href, n in [("overview", "Overview", f"{root}registry/", None),
+                                    ("papers", "Papers", f"{root}papers/", n_papers),
+                                    ("datasets", "Datasets", f"{root}datasets/", n_datasets),
+                                    ("authors", "Authors", f"{root}authors/", None),
+                                    ("pipeline", "Pipeline", f"{root}pipeline/", None)]:
+            current = ' aria-current="page"' if key == active else ""
+            count = f'<span class="n">{n:,}</span>' if n is not None else ""
+            subnav += f'<a href="{href}"{current}>{label}{count}</a>'
+        subnav = f'<nav class="regnav" aria-label="The registry"><div class="wrap">{subnav}</div></nav>\n'
     banner = '<div class="demo">Demo data: made-up attempts, for testing the site only</div>' if data["demo"] else ""
     home = root or "./"
+    main = body if bleed else f'<div class="wrap page-body">\n{body}\n</div>'
     return f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)}</title>
 {head_tags(data, title, path, description, structured)}
-<script>try{{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}}catch(e){{}}</script>
+<script>document.documentElement.classList.add("js");try{{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}}catch(e){{}}</script>
 <link rel="icon" href="{root}assets/favicon.svg" type="image/svg+xml">
 <link rel="alternate icon" href="{root}assets/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="{root}assets/favicon-180.png">
+<link rel="preload" href="{root}assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{root}{asset("app.css")}"></head><body>
-{banner}<nav class="top" aria-label="Sections"><div class="wrap">
+{banner}<nav class="top" aria-label="Site"><div class="wrap">
   <a class="brand" href="{home}">{ENCORE_MARK}<span>{SITE_NAME}</span></a><a class="by" href="{CN_URL}">by CatalystNeuro</a><div class="tabrow" id="tabrow">{nav}
-  <a class="tab ext menuonly" href="{REPO_URL}/actions" title="The workflows that run the agents and check the entries">Agent runs</a>
   <a class="tab icon" href="{REPO_URL}" aria-label="The registry on GitHub" title="The registry on GitHub">{GITHUB_MARK}</a>
-  <a class="tab ext cta" href="{ENCORE_DOCS}" title="Run the same check on your own data with the encore command">Check your data</a></div>
+  <a class="tab quiet" href="{root}check/"{' aria-current="page"' if active == "check" else ""} title="Run the same check on your own data with the encore command">Check your data</a>
+  <a class="tab cta" href="{contact(root)}"{' aria-current="page"' if active == "contact" else ""}>Contact us</a></div>
   <button class="navtoggle" id="navtoggle" type="button" aria-expanded="false" aria-controls="tabrow" aria-label="Menu"><span aria-hidden="true"></span></button>
   <button class="theme" id="theme" type="button" aria-label="Colour theme: auto. Change theme" title="Colour theme"><span aria-hidden="true">◐</span><span class="t">Auto</span></button>
 </div></nav>
-<div class="wrap">
-{body}
-<footer>{SITE_NAME} is developed by <a href="{CN_URL}">CatalystNeuro</a>. Generated {e(data["generated"][:10])} from the registry's files ·
-<a href="{root}registry.json">Data as JSON</a> · <a href="{REPO_URL}">Repository</a> ·
-<a href="{root}pipeline/">Pipeline</a> · <a href="{REPO_URL}/actions">Agent runs</a> ·
-<a href="{REPO_URL}/blob/main/docs/design.md">How it works</a>. Outcomes describe what one attempt could reproduce from
-the data in the dataset, with the methods available. A failure to reproduce may be a failure of the agent, and is not
-a judgement of the paper.</footer>
-</div>
+{subnav}{main}
+{footer(data, root)}
 {THEME_JS}
 {scripts}{beacon(data)}
 </body></html>
@@ -2071,9 +2308,14 @@ try{t==='auto'?localStorage.removeItem('theme'):localStorage.setItem('theme',t);
 if(t==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t;show(t);});
 show(get());})();
 (function(){var n=document.getElementById('navtoggle'),bar=n&&n.closest('nav.top');if(!n)return;
-function set(o){bar.classList.toggle('open',o);n.setAttribute('aria-expanded',String(o));}
+var m=document.getElementById('audiences');
+function set(o){bar.classList.toggle('open',o);n.setAttribute('aria-expanded',String(o));if(m)m.open=o;}
 n.addEventListener('click',function(){set(!bar.classList.contains('open'));});
-document.addEventListener('keydown',function(ev){if(ev.key==='Escape')set(false);});})();</script>"""
+document.addEventListener('keydown',function(ev){if(ev.key!=='Escape')return;
+if(m&&m.open&&!bar.classList.contains('open')){m.open=false;if(m.contains(document.activeElement))m.firstElementChild.focus();}
+else set(false);});
+if(m)document.addEventListener('click',function(ev){if(m.open&&!bar.classList.contains('open')&&!m.contains(ev.target))m.open=false;});
+if(m)m.addEventListener('focusout',function(ev){if(!bar.classList.contains('open')&&ev.relatedTarget&&!m.contains(ev.relatedTarget))m.open=false;});})();</script>"""
 
 
 def caution_block() -> str:
@@ -2291,19 +2533,19 @@ def page_overview(data: dict) -> str:
     verified = sum(1 for atts in current.values() if weakest_tier(atts) != "runs")
     n_papers = sum(1 for q in papers_of(data) if q["attempts"])
     tiles = [
-        (f"{n_papers:,}", "papers attempted", "papers/?status=attempted"),
-        (f'{len(current):,} <span class="of">of {in_queue}</span>', "datasets attempted", "datasets/"),
-        (f"{n_claims:,}", "claims attempted", "papers/?status=attempted"),
+        (f"{n_papers:,}", "papers attempted", "../papers/?status=attempted"),
+        (f'{len(current):,} <span class="of">of {in_queue}</span>', "datasets attempted", "../datasets/"),
+        (f"{n_claims:,}", "claims attempted", "../papers/?status=attempted"),
         (f"{verified:,}", "datasets independently verified",
-         "papers/?tier=agent_verified,human_verified,author_endorsed"),
-        (f'{len(r["findings"]):,}', "findings about the data", "datasets/"),
+         "../papers/?tier=agent_verified,human_verified,author_endorsed"),
+        (f'{len(r["findings"]):,}', "findings about the data", "../datasets/"),
     ]
     tile_html = "".join(f'<a class="tile" href="{href}"><div class="n">{n}</div><div class="l">{e(label)}</div></a>'
                         for n, label, href in tiles)
 
     if n_claims:
-        outcomes = (bar(counts, f"Outcomes of {n_claims} claims", href=lambda k: f"papers/?has={k}")
-                    + legend(counts, href=lambda k: f"papers/?has={k}"))
+        outcomes = (bar(counts, f"Outcomes of {n_claims} claims", href=lambda k: f"../papers/?has={k}")
+                    + legend(counts, href=lambda k: f"../papers/?has={k}"))
     else:
         outcomes = '<p class="muted">No claims attempted yet.</p>'
 
@@ -2315,8 +2557,8 @@ def page_overview(data: dict) -> str:
     for t, c in sorted(by_technique.items(), key=lambda kv: -sum(kv[1].values()))[:8]:
         label = "Not stated" if t == "(none)" else t
         technique_rows += (
-            f'<a class="label" href="papers/?status=attempted&technique={e(t)}">{e(label)}</a>'
-            + bar(c, f"{label}: {sum(c.values())} claims", href=lambda k, t=t: f"papers/?technique={t}&has={k}")
+            f'<a class="label" href="../papers/?status=attempted&technique={e(t)}">{e(label)}</a>'
+            + bar(c, f"{label}: {sum(c.values())} claims", href=lambda k, t=t: f"../papers/?technique={t}&has={k}")
             + f'<span class="num">{sum(c.values()):,}</span>')
     technique_panel = (f'<div class="panel"><h2>Outcomes by technique</h2><div class="rows">{technique_rows}</div></div>'
                        if technique_rows else "")
@@ -2338,14 +2580,14 @@ def page_overview(data: dict) -> str:
 
     panels = "".join([
         technique_panel,
-        breakdown("Why claims could not be tested",
-                  ordered(blocked, BLOCKED_BY, lambda k: f"papers/?blocked_by={k}"),
-                  "papers/?has=blocked"),
-        breakdown("Findings about the data", ordered(kinds, FINDING_KINDS, lambda k: f"datasets/?found={k}"),
-                  "datasets/"),
+        breakdown("Blocked claims by reason",
+                  ordered(blocked, BLOCKED_BY, lambda k: f"../papers/?blocked_by={k}"),
+                  "../papers/?has=blocked"),
+        breakdown("Findings about the data", ordered(kinds, FINDING_KINDS, lambda k: f"../datasets/?found={k}"),
+                  "../datasets/"),
         breakdown("Verification of attempted datasets",
-                  ordered(tiers, TIERS, lambda k: f"papers/?status=attempted&tier={k}"),
-                  "papers/?status=attempted"),
+                  ordered(tiers, TIERS, lambda k: f"../papers/?status=attempted&tier={k}"),
+                  "../papers/?status=attempted"),
     ])
 
     paper_for = {q["doi"]: q for q in papers_of(data) if q["attempts"]}
@@ -2361,21 +2603,19 @@ def page_overview(data: dict) -> str:
                 out.append(a)
         return out[:n]
     recent = once_a_paper(sorted(attempts, key=lambda a: (a["date"], a["key"]), reverse=True))
-    recent_html = "".join(attempt_row(a, "", paper=its(a), data=data) for a in recent) or '<p class="empty">No attempts yet.</p>'
-    top_html = ("".join(attempt_row(a, "", share=True, paper=its(a), data=data)
+    recent_html = "".join(attempt_row(a, "../", paper=its(a), data=data) for a in recent) or '<p class="empty">No attempts yet.</p>'
+    top_html = ("".join(attempt_row(a, "../", share=True, paper=its(a), data=data)
                         for a in once_a_paper(most_reproduced(attempts, n=24)))
                 or '<p class="empty">No verified attempt yet.</p>')
 
     dashboard = progress_panel(data)
-    redirect = json.dumps({a["id"]: attempt_path(data, a) for a in data["attempts"]})
     body = f'''<header class="page" id="top">
-  <div class="eyebrow">The Encore registry</div>
-  <h1>Can the findings of a paper be reproduced from its open data?</h1>
-  <p class="lede">AI agents try to reproduce the key findings of papers from their open data. Independent agents check
-  each attempt, and every finding gets
-  an outcome, whether or not it reproduced. <a href="about/">How it works</a> ·
-  <a href="{ENCORE_DOCS}">Run the same check on your own data</a></p>
-  <form class="home-search" method="get" action="papers/" role="search">
+  <h1>The Encore registry</h1>
+  <p class="lede">Can the findings of a paper be reproduced from its open data? AI agents try, on the datasets in
+  public archives. Independent agents check each attempt, and every finding gets an outcome, whether or not it
+  reproduced. <a href="../method/">The method</a> ·
+  <a href="../check/">Run the same check on your own data</a></p>
+  <form class="home-search" method="get" action="../papers/" role="search">
     <input name="q" type="search" placeholder="Search papers" aria-label="Search papers">
     <button class="ghost" type="submit">Search</button>
   </form>
@@ -2392,26 +2632,1633 @@ def page_overview(data: dict) -> str:
     <div class="tabs" role="tablist"><button type="button" role="tab" data-panel="most-reproduced" aria-selected="true">Most
       reproduced</button><button type="button" role="tab" data-panel="latest" aria-selected="false">Latest</button></div>
     <section class="tabpanel" id="most-reproduced"><h2>Most reproduced</h2>
-      <p class="sub small"><a class="more" href="papers/?status=attempted&amp;sort=-reproduced">See all</a>Verified
+      <p class="sub small"><a class="more" href="../papers/?status=attempted&amp;sort=-reproduced">See all</a>Verified
       attempts with at least {TOP_MIN_CLAIMS} claims on the dataset, by the share of claims reproduced; a partial
       reproduction counts as half.</p>
       <div class="results">{top_html}</div></section>
     <section class="tabpanel" id="latest"><h2>Latest attempts</h2>
-      <p class="sub small"><a class="more" href="papers/?status=attempted&amp;sort=-date">See all</a>The most recent attempts,
+      <p class="sub small"><a class="more" href="../papers/?status=attempted&amp;sort=-date">See all</a>The most recent attempts,
       verified or not.</p>
       <div class="results">{recent_html}</div></section>
   </div>
 </main>'''
+    scripts = TABS_JS + CAUTION_JS + (f'<script src="../{asset("progress.js")}"></script>' if dashboard else "")
+    return shell(data, f"The Encore registry · {SITE_NAME}", "../", "overview", body, scripts, path="registry/",
+                 description="The public record of attempts to reproduce the findings of papers from their open "
+                             "data: every claim tested, its outcome, and what each attempt found about the data.")
+
+
+# --- the home page and the page for journals ----------------------------------------------------------------------
+# The home page says what Encore does and for whom, to a visitor who has not seen the registry: an editor, an author,
+# a curator. Everything it shows as evidence (the example, the numbers, the journals) is read from the registry when
+# the site is built, so it never drifts from the record. The registry's own overview is at registry/ (page_overview).
+
+HOME_STEPS = [
+    ("The claims are written from the paper",
+     "A reader agent records the paper's key findings as claims, each with the numbers it rests on, a tolerance, and "
+     "the test that will decide it. A second reader checks them against the paper. The claims are fixed before any "
+     "analysis is run, and the readers never see the data."),
+    ("Each claim is tested on the data",
+     "An author agent checks the dataset against its own description, then writes a notebook that streams the data "
+     "from the archive and tests each claim. What it learns about the data along the way is recorded as findings."),
+    ("An independent agent verifies the work",
+     "A verifier, in a separate run that has not seen the author's reasoning or conclusions, reviews the notebook and "
+     "the paper and decides its own outcome for each claim. The author answers each point and revises the analysis."),
+    ("The result is a record anyone can check",
+     "Every claim has an outcome and the reasoning behind it. The notebook runs again in a clean environment, and the "
+     "agents' transcripts are kept with the record."),
+    ("The paper's authors can respond",
+     "An author of the paper who thinks a check is wrong, or who has something to add, responds from the paper's "
+     "page. Once we confirm who wrote the response, it is shown there with the check, and a new check is run "
+     "with what the response adds."),
+]
+
+# The outcomes in a sentence each, as the protocol defines them (docs/protocol.md, "One outcome per claim").
+OUTCOME_MEANS = {
+    "reproduced": "The result matches the claim.",
+    "partially_reproduced": "The effect is present but weaker, or holds only in part.",
+    "not_reproduced": "The analysis ran and the result differs. This may be a failure of the attempt.",
+    "blocked": "The claim could not be tested, most often because data it needs are not in the dataset.",
+}
+
+
+def home_example(data: dict, attempts: list[dict], papers: dict) -> tuple[dict, dict] | None:
+    """The attempt the home page shows, with its paper: the most reproduced verified attempt (most_reproduced) whose
+    claims had at least three different outcomes and that has a finding about the data, so that the example shows
+    all a check returns. Failing that, one with two outcomes. None when the registry has no such attempt yet."""
+    ranked = [(a, papers.get(a["paper"].lower())) for a in most_reproduced(attempts, n=len(attempts)) if a["findings"]]
+    for least in (3, 2):
+        for a, paper in ranked:
+            if paper and sum(1 for n in outcome_counts(a, "paper").values() if n) >= least:
+                return a, paper
+    return None
+
+
+def example_card(data: dict, attempt: dict, paper: dict, root: str) -> str:
+    """One attempt as the registry records it, in brief: its outcomes, a claim of each outcome and a finding."""
+    row = next((r for r in rows_cache(data)["papers"] if r["id"] == paper["key"]), {})
+    counts = outcome_counts(attempt, "paper")
+    page = f'{root}papers/{paper["key"]}/'
+    claims = ""
+    for outcome in [k for k in OUTCOMES if counts[k]][:3]:
+        # The shortest statement of each outcome, so that the card stays a card.
+        o = min((o for o in attempt["outcomes"] if o["outcome"] == outcome), key=lambda o: len(o["statement"]), default=None)
+        if o:
+            claims += f'<li>{chip(outcome)}<span>{e(squash(o["statement"]))}</span></li>'
+    # A finding of a named kind before one of the kind "other", and the shortest of them.
+    finding = min(attempt["findings"], key=lambda f: (f["kind"] == "other", len(f["statement"])))
+    journal = f'<span class="sep" aria-hidden="true">·</span>{e(row["journal"])}' if row.get("journal") else ""
+    n, n_found = sum(counts.values()), len(attempt["findings"])
+    return f'''<figure class="shot">
+  <figcaption><span>From the registry</span>{quiet_tier(attempt["tier"])}</figcaption>
+  <p class="byline">{e(paper["byline"])}{journal}</p>
+  <p class="shot-title"><a href="{page}">{e(paper["title"])}</a></p>
+  {bar(counts, f"Outcomes of {n} claims")}{legend(counts, compact=True)}
+  <ul class="shot-claims">{claims}</ul>
+  <p class="shot-finding"><span class="tag">{e(FINDING_KINDS.get(finding["kind"], finding["kind"]))}</span>
+  {e(gist(finding["statement"], limit=170))}</p>
+  <p class="shot-more"><a href="{page}">Read the full record</a><span class="muted">{n} claims ·
+  {n_found} finding{"" if n_found == 1 else "s"} about the data</span></p>
+</figure>'''
+
+
+def journal_counts(data: dict) -> list[tuple[str, int]]:
+    """The journals of the papers attempted, with the number of papers in each, the most first. Preprints, the
+    journals the list groups as "Other journals" and the papers whose journal is not recorded are not journals a
+    reader would look for by name."""
+    counts: dict = {}
+    for p in rows_cache(data)["papers"]:
+        if (p["status"] == "attempted" and p.get("journal")
+                and p["journal"] not in ("Preprint", "Other journals", "Not recorded")):
+            counts[p["journal"]] = counts.get(p["journal"], 0) + 1
+    return sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))
+
+
+def journal_href(root: str, journal: str) -> str:
+    return f"{root}papers/?status=attempted&journal={urllib.parse.quote(journal)}"
+
+
+def page_home(data: dict) -> str:
+    r = rows_cache(data)
+    current = current_attempts(data)
+    attempts = [a for atts in current.values() for a in atts]
+    counts = outcome_counts(attempts)
+    n_claims = sum(counts.values())
+    n_papers = sum(1 for q in papers_of(data) if q["attempts"])
+    names = [ARCHIVES.get(k, {}).get("name", k) for k in attempted_archives(data)]
+    papers = {q["doi"]: q for q in papers_of(data) if q["attempts"]}
+    shown = home_example(data, attempts, papers)
+    example = example_card(data, *shown, "") if shown else ""
+
+    stats = [(f"{n_papers:,}", "papers checked", "papers/?status=attempted"),
+             (f"{n_claims:,}", "claims given an outcome", "registry/"),
+             (f'{len(r["findings"]):,}', "findings about the data", "datasets/"),
+             (f"{len(names):,}", "public archives", "datasets/")]
+    stats_html = "".join(f'<a class="stat" href="{href}"><span class="n">{n}</span><span class="l">{e(label)}</span></a>'
+                         for n, label, href in stats)
+    journals = journal_counts(data)
+    journals_html = ""
+    if journals:
+        some = ", ".join(f'<a href="{e(journal_href("", j))}">{e(j)}</a>' for j, _ in journals[:6])
+        journals_html = (f'<p class="journals-line">The papers checked so far were published in {len(journals)} journals, '
+                         f'among them {some}. <a href="papers/?status=attempted">Find the papers from your journal</a></p>')
+
+    blocked: dict = {}
+    for c in r["claims"]:
+        if c["outcome"] == "blocked":
+            blocked[c["blocked_by"]] = blocked.get(c["blocked_by"], 0) + 1
+    missing = blocked.get("data_missing", 0)
+    record = ""
+    if n_claims:
+        note = (f' Of the {counts["blocked"]:,} claims that could not be tested, {missing:,} were blocked because data '
+                f'they need are not in the dataset.' if missing else "")
+        record = f'''<section class="band alt" id="record"><div class="wrap">
+  <h2>The registry so far</h2>
+  <p class="band-lede">The registry is the public record of these checks on published papers and their datasets in
+  {e(", ".join(names[:-1]) + " and " + names[-1] if len(names) > 1 else (names[0] if names else "public archives"))}.{note}</p>
+  <div class="record">
+    {bar(counts, f"Outcomes of {n_claims} claims", href=lambda k: f"papers/?has={k}")}
+    {legend(counts, href=lambda k: f"papers/?has={k}")}
+  </div>
+  <div class="home-stats">{stats_html}</div>
+  {journals_html}
+</div></section>'''
+
+    steps = "".join(f'<li><h3>{e(head)}</h3><p>{e(text)}</p></li>' for head, text in HOME_STEPS)
+    means = "".join(f'<li>{chip(k)}<span>{e(text)}</span></li>' for k, text in OUTCOME_MEANS.items())
+    kinds: dict = {}
+    for f in r["findings"]:
+        kinds[f["kind"]] = kinds.get(f["kind"], 0) + 1
+    kinds_html = "".join(f'<li><a href="datasets/?found={e(k)}">{e(FINDING_KINDS.get(k, k))}</a><span class="num">{n:,}</span></li>'
+                         for k, n in sorted(kinds.items(), key=lambda kv: -kv[1])[:5] if k != "other")
+
+    body = f'''<header class="hero"><div class="wrap">
+  <div class="hero-text">
+    <h1>Do the deposited data support the paper?</h1>
+    <p class="lede">Encore tests each finding of a paper on the data its authors deposited. You get a report of what
+    reproduced, what did not, and what is missing from the dataset, with the code behind every result.</p>
+    <p class="hero-actions"><a class="button" href="journals/">Encore for journals</a>
+    <a class="button secondary" href="registry/">Browse the registry</a></p>
+    <p class="hero-by">Developed by <a href="{CN_URL}">CatalystNeuro</a>. The protocol, the code and every record are
+    public.</p>
+  </div>
+  {example}
+</div></header>
+<main class="home">
+{record}
+<section class="band" id="how"><div class="wrap">
+  <h2>The method</h2>
+  <p class="band-lede">Each check follows a <a href="{PROTOCOL_URL}">written protocol</a>, in a fixed sequence of
+  roles. The readers, the author and the verifiers are separate runs that do not share their reasoning.</p>
+  <ol class="how-steps">{steps}</ol>
+  <p class="band-more"><a href="method/">The method in full</a></p>
+</div></section>
+<section class="band alt" id="returns"><div class="wrap">
+  <h2>The report</h2>
+  <div class="returns">
+    <div><h3>An outcome for every claim</h3>
+      <ul class="means">{means}</ul></div>
+    <div><h3>Findings about the data</h3>
+      <p>The agents record what is wrong with or missing from the dataset as they work: units that do not match,
+      metadata that is missing, data the paper describes but the files do not hold. The most common kinds so far:</p>
+      <ul class="kinds-list">{kinds_html}</ul>
+      <h3>Notebooks that run</h3>
+      <p>Each check leaves the notebook that tested the claims. It streams its data from the archive and computes
+      every result from them, so anyone can run it again or build on it.</p></div>
+  </div>
+</div></section>
+<section class="band" id="for"><div class="wrap">
+  <h2>For journals, institutions, funders, authors and archives</h2>
+  <div class="audiences">
+    <div class="audience"><h3>Journals</h3>
+      <p>See whether the data deposited with a manuscript support its findings, before or after publication. The
+      report lists each claim with its outcome and each problem found in the dataset.</p>
+      <p><a href="journals/">Encore for journals</a></p></div>
+    <div class="audience"><h3>Institutions</h3>
+      <p>Your researchers are required to share the data and code behind their papers. Encore checks that
+      what they share supports what they published, before the paper goes out.</p>
+      <p><a href="institutions/">Encore for institutions</a></p></div>
+    <div class="audience"><h3>Funders</h3>
+      <p>You fund research on the condition that its data are shared. Encore checks that the shared data support
+      the published findings, across every lab you fund.</p>
+      <p><a href="funders/">Encore for funders</a></p></div>
+    <div class="audience"><h3>Authors and labs</h3>
+      <p>Run the same check on your own dataset before you deposit it. The <code>encore</code> command runs on your
+      machine, and the result stays there.</p>
+      <p><a href="labs/">Encore for authors and labs</a></p></div>
+    <div class="audience"><h3>Archives</h3>
+      <p>Each dataset in the registry has a page with what the checks found about its data, a badge the archive can
+      show, and a JSON file with the same numbers.</p>
+      <p><a href="archives/">Encore for archives</a></p></div>
+  </div>
+</div></section>
+<section class="band alt" id="limits"><div class="wrap split">
+  <h2>Reading an outcome</h2>
+  <div><p>{CAUTION} An outcome says what one attempt could recover from the data in a dataset, with the methods available
+  to it. A claim may fail to reproduce because of a mistake or a limitation in the agent's analysis, because the paper
+  does not describe its methods fully, or because the dataset differs from what the paper analysed.</p>
+  <p>Most checks are made by AI agents, and the agents make mistakes. Every record links to its code and its
+  reasoning, and an author who thinks an attempt is wrong can <a href="{RESPOND_URL}">respond to it</a>; the response
+  is shown on the paper's page. <a href="registry/#caution">More on reading outcomes</a></p></div>
+</div></section>
+<section class="band" id="behind"><div class="wrap behind">
+  <div><h2>Built by CatalystNeuro</h2>
+    <p>{SITE_NAME} is built by <a href="{CN_URL}">CatalystNeuro</a>, a team of research software engineers who trained
+    as neuroscientists. CatalystNeuro converts lab data to the NWB standard and publishes them on the DANDI Archive.</p>
+    <p>We believe recent advances in AI make it possible to raise the standard for open science: for the first time,
+    the reproducibility of computational results can be checked at scale. {SITE_NAME} is our first large step in that
+    direction.</p>
+    <p>Encore is led by Ben Dichter, founder and CEO of CatalystNeuro.</p></div>
+  <div><h2>Open by design</h2>
+    <p>The <a href="{PROTOCOL_URL}">protocol</a> the agents follow, the <a href="{PROTOCOL_REPO_URL}">code</a> that runs them
+    and the transcript of every run are public. The code is under the Apache-2.0 license and the registry's records
+    are in the public domain.</p></div>
+</div></section>
+<section class="band ink" id="contact"><div class="wrap">
+  <h2>Try it on your own papers</h2>
+  <p>Send us a few papers with deposited data, published or in review, and we will return a full report on each.</p>
+  <p class="hero-actions"><a class="button" href="{contact("")}">Request a pilot</a>
+  <a class="button secondary" href="journals/">Encore for journals</a></p>
+</div></section>
+</main>'''
+    # A link to #attempt-<id> on the home page was a link to an attempt, from when the overview listed them here.
+    redirect = json.dumps({a["id"]: attempt_path(data, a) for a in data["attempts"]})
     scripts = ('<script>(function(){var m=' + redirect + ',h=location.hash.match(/^#attempt-(.+)$/);'
-               'if(h&&m[h[1]])location.replace(m[h[1]]);})();</script>'
-               + TABS_JS + CAUTION_JS + (f'<script src="{asset("progress.js")}"></script>' if dashboard else ""))
+               'if(h&&m[h[1]])location.replace(m[h[1]]);})();</script>')
     structured = {
         "@context": "https://schema.org", "@type": "WebSite", "name": SITE_NAME, "alternateName": "The Encore registry",
         "url": SITE_URL, "description": SITE_DESCRIPTION,
         "publisher": {"@type": "Organization", "name": "CatalystNeuro", "url": "https://www.catalystneuro.com"},
     }
-    return shell(data, f"{SITE_NAME}: can the findings of a paper be reproduced from its open data?", "",
-                 "overview", body, scripts, path="", structured=structured)
+    return shell(data, f"{SITE_NAME}: do the deposited data support the paper?", "", "home", body, scripts,
+                 path="", structured=structured, bleed=True)
+
+
+def page_journals(data: dict) -> str:
+    """What Encore offers a journal, for an editor, in the order of the page for institutions: the gap a data policy
+    leaves, the check in three steps, what the report holds, the four ways to work with us, confidentiality, limits,
+    an example, the journals already in the registry, and the pilot. Its numbers are read from the registry."""
+    root = "../"
+    names = [ARCHIVES.get(k, {}).get("name", k) for k in attempted_archives(data)]
+    archives = (", ".join(names[:-1]) + " and " + names[-1]) if len(names) > 1 else (names[0] if names else "public archives")
+    evidence, shown = institutions_evidence(data)
+    evidence = f'<p class="lede">{evidence} A check finds this while the authors can still fix it.</p>' if evidence else ""
+    record = f'{root}papers/{shown[1]["key"]}/' if shown else f"{root}registry/"
+    example = (f'<div class="panel" id="example"><h2>An example record</h2><p class="sub">Each paper in the registry has a '
+               f'page like this one, with every claim, its outcome and the reasoning behind it.</p>'
+               f'{example_card(data, *shown, root)}</div>') if shown else ""
+    journals = journal_counts(data)
+    rows_ = "".join(f'<li><a href="{e(journal_href(root, j))}">{e(j)}</a><span class="num">{n:,}</span></li>'
+                    for j, n in journals[:12])
+    in_registry = (f'''<div class="panel" id="your-journal"><h2>Journals in the registry</h2>
+    <p class="sub">The public registry tests published papers whatever their journal. It holds checks of papers from
+    {len(journals)} journals so far. Each name opens that journal's papers.</p>
+    <ul class="kinds-list journals-list">{rows_}</ul>
+    <p class="small"><a href="{root}papers/?status=attempted">All papers, with a filter by journal</a></p></div>'''
+                   if journals else "")
+    steps = [
+        "Your editorial office sends us a manuscript and the location of its data.",
+        "Encore tests each finding of the manuscript on the data and lists every problem: data that are missing, "
+        "labels that are wrong, code that disagrees with the paper.",
+        "The editor gets a report to share with the reviewers and the authors. The authors fix each problem or "
+        "answer it.",
+    ]
+    report = [
+        ("An outcome for every claim", "Each key finding of the paper is a claim, marked reproduced, partially "
+                                       "reproduced, not reproduced, or blocked."),
+        ("Problems in the data", "Missing data, errors in the metadata, or a selection of units or sessions the paper "
+                                 "does not document."),
+        ("Notebooks that run", "The notebook that ran each test. The authors or a reviewer can run it again."),
+        ("Independent verification", "In a full check, the verdict of an independent verifier on every outcome."),
+    ]
+    steps_html = "".join(f'<li class="panel"><span class="offer-n">{n}</span><p>{e(text)}</p></li>'
+                         for n, text in enumerate(steps, 1))
+    report_html = "".join(f'<div class="benefit"><h3>{e(head)}</h3><p>{e(text)}</p></div>' for head, text in report)
+    body = f'''<header class="page">
+  <h1>Encore for journals</h1>
+  <p class="lede">Your journal asks authors to deposit their data. Encore tells you whether what they deposited is
+  enough to support the paper.</p>
+  {evidence}
+  <p class="hero-actions"><a class="button" href="{contact(root)}">Request a pilot</a>
+  <a class="button secondary" href="{record}">See an example record</a></p>
+</header>
+<main class="journals">
+  <div class="panel" id="gap"><h2>The gap</h2>
+    <div class="gap">
+      <div><p>Journals check manuscripts for plagiarism and figures for manipulation. The data deposited with a
+        paper are rarely checked.</p>
+        <p>A data policy is met today by a link to a repository. A link does not show that the data are complete,
+        labelled, or enough to support the paper. Gaps are found after publication, when a reader tries to reuse
+        the data.</p></div>
+      <table class="checks"><caption>Checks during review</caption>
+        <tbody>
+          <tr><th scope="row">Text</th><td>Plagiarism checkers</td></tr>
+          <tr><th scope="row">Images</th><td>Image-integrity checkers</td></tr>
+          <tr class="ours"><th scope="row">Data and code</th><td>Encore</td></tr>
+        </tbody></table>
+    </div></div>
+  <h2 class="section-head" id="check">The check</h2>
+  <ol class="steps">{steps_html}</ol>
+  <h2 class="section-head" id="report">The report</h2>
+  <div class="benefits">{report_html}</div>
+  <h2 class="section-head" id="offers">Four ways to work with us</h2>
+  <div class="grid2">
+    <div class="panel"><h2><span class="offer-n">1</span>A pilot on your own papers</h2>
+      <p>Send us a few papers with deposited data, published or in review. We run a full check on each and return
+      the reports. You see what a check finds on your journal's papers before you decide anything.</p></div>
+    <div class="panel"><h2><span class="offer-n">2</span>Checks during review</h2>
+      <p>We check each manuscript at the stage of review you choose. A quick check takes one to three hours of
+      computing. A full check adds two rounds of independent verification and takes several hours more.</p></div>
+    <div class="panel"><h2><span class="offer-n">3</span>A public record for published papers</h2>
+      <p>For accepted papers, we add the check to the public registry. The paper gets a page with every claim, its
+      outcome and the code behind it, and a <a href="{REPO_URL}/blob/main/docs/badges.md">badge</a> for the article
+      page that links there. An author's response is shown beside the check.</p></div>
+    <div class="panel"><h2><span class="offer-n">4</span>Run it yourselves</h2>
+      <p>The <a href="{root}check/"><code>encore</code> command</a> is open source and runs on your own machines,
+      with your own Claude account. It checks files in a directory, files at a URL, or a draft dataset in an
+      archive. We help your team set it up.</p></div>
+  </div>
+  <div class="grid2" id="terms">
+    <div class="panel" id="confidential"><h2>Confidentiality</h2>
+      <p>A manuscript under review does not go through the public registry. We run its check on our own machines,
+      and the result stays there until we send it to you. Nothing goes on the public registry unless the journal
+      and the authors ask for it.</p>
+      <p>The checks are made by an AI model. The manuscript and the data are sent to Anthropic's models under its
+      commercial terms. Under those terms Anthropic does not train models on them and keeps them for 30 days
+      (<a href="{DATA_USAGE_URL}">Anthropic's data usage policy</a>).</p>
+      <p>If the manuscript must stay on your own systems, your team can run the same check itself.</p></div>
+    <div class="panel" id="limits"><h2>Limits</h2>
+      <p>{CAUTION} A check reports what one attempt could recover from the deposited data, and the agents that make
+      it can be mistaken.</p>
+      <p>A blocked claim usually points to data the authors still need to deposit. A claim that did not reproduce is
+      a question to put to the authors, and the report gives them the notebook that ran the test. The editor and the
+      reviewers decide what follows. <a href="{root}registry/#caution">More on reading outcomes</a></p>
+      <p>Authors can <a href="{PROTOCOL_BLOB}/docs/author-responses.md">respond to an attempt</a>, to clarify a point
+      or to correct the agent where it made a mistake. The next attempt takes their response into account.</p>
+      <p>Most checks so far are of neuroscience papers, on data in {e(archives)}. We also take papers from
+      <a href="{root}papers/?status=attempted&amp;archive=dryad,figshare">other fields</a>.</p></div>
+  </div>
+  {example}
+  {in_registry}
+  <div class="panel contact-panel" id="contact"><h2>Pilot</h2>
+    <p>The checking tool and the public registry are available today. A pilot starts with a few of your papers.
+    You then decide where in review a check belongs.</p>
+    <p class="hero-actions"><a class="button" href="{contact(root)}">Request a pilot</a></p></div>
+  <p class="more-detail">Each step of a check is described in <a href="{root}method/">the method</a>.</p>
+</main>'''
+    return shell(data, f"Encore for journals · {SITE_NAME}", root, "journals", body, path="journals/",
+                 description="Encore checks the data deposited with a paper against the paper's findings: an outcome "
+                             "for every claim, and every problem found in the dataset, for journals and their editors.")
+
+
+# What separate runs of one paper agree on: the replicates of four papers, each run three to five times in all
+# (asari-2009, chandravadia-2020, martinez-conde-2019 and sohn-2019), as `python tools/replicates.py --all --json` gave
+# them on 2026-11-28. The replicates live on their own branches, which a build of the site does not read, so the
+# numbers are written here: run the command again before changing them.
+REPLICATES = {"papers": "four", "runs": "three to five", "claims": 87, "unanimous": 68, "reproduced_and_not": 6}
+RECORD_SCHEMA_URL = f"{PROTOCOL_REPO_URL}/blob/main/schemas/record.schema.json"
+
+
+def blocked_reasons(attempts: list[dict]) -> dict:
+    """Why the blocked claims that rest on the dataset alone could not be tested, with the number of each reason,
+    the most common first: the claims outcome_counts counts as blocked for the group "dataset"."""
+    reasons: dict = {}
+    for a in attempts:
+        for o in [] if a.get("deprecated") else a["outcomes"]:
+            if o["outcome"] == "blocked" and o.get("kind") != "link" and o.get("data") in (None, "dataset", "with_labels"):
+                reasons[o["blocked_by"]] = reasons.get(o["blocked_by"], 0) + 1
+    return dict(sorted(reasons.items(), key=lambda kv: (-kv[1], str(kv[0]))))
+
+
+def code_mismatch_papers(data: dict) -> int:
+    """The papers attempted for which a current attempt found that the published code disagrees with the paper."""
+    return sum(1 for q in papers_of(data) if q["attempts"]
+               and any(f["kind"] == "code_mismatch" for a in q["live"] for f in a.get("paper_notes") or []))
+
+
+def institutions_evidence(data: dict) -> tuple[str, tuple[dict, dict] | None]:
+    """The two numbers the page for institutions opens with, as a sentence read from the registry (empty when the
+    registry has no blocked claim yet), and the example the site shows (home_example)."""
+    papers = {q["doi"]: q for q in papers_of(data) if q["attempts"]}
+    attempts = [a for atts in current_attempts(data).values() for a in atts]
+    counts = outcome_counts(attempts)
+    n_papers, n_code = len(papers), code_mismatch_papers(data)
+    evidence = ""
+    if counts["blocked"]:
+        why = (", most often because data were missing"
+               if next(iter(blocked_reasons(attempts)), None) == "data_missing" else "")
+        code = (f" In {round(100 * n_code / n_papers)}% of the papers, the published code disagreed with the paper."
+                if n_code else "")
+        evidence = (f'In our public registry of {n_papers:,} papers, {shares(counts)["blocked"]}% of the papers&#x27; '
+                    f'claims could not be tested on the shared data{why}.{code}')
+    return evidence, home_example(data, attempts, papers)
+
+
+# The table "Institutions in the registry" on the page for institutions. It shows the institutions with at least as
+# many papers as the INSTITUTIONS_SHOWN-th, so that it does not end inside a tie.
+INSTITUTIONS_SHOWN = 20
+OPENALEX_URL = "https://openalex.org"
+# Names that authors list as an affiliation and that are not a place of research: Aligning Science Across
+# Parkinson's, a funding initiative whose grantees name it on their papers.
+NOT_INSTITUTIONS = {"https://ror.org/03zj4c476"}
+
+
+def institutions_known() -> dict:
+    """papers/institutions.yaml: the institutions the authors of each paper list, as tools/institutions.py wrote
+    them from OpenAlex. The site only reads the file."""
+    path = ROOT / "papers" / "institutions.yaml"
+    return (load_yaml(path) or {}) if path.is_file() else {}
+
+
+def counted_as(ror: str, institutions: dict) -> str:
+    """The institution a paper is counted for when its authors list this one (the rule is in the docstring of
+    tools/institutions.py). An institute, a hospital, a medical school or a campus that is part of a larger
+    institution is counted as that institution:
+
+    - one the file names by hand (`part_of`: Janelia Research Campus as the Howard Hughes Medical Institute, the
+      Zuckerman Institute as Columbia University);
+    - or one that is not a university and that OpenAlex places under exactly one university (Stanford Medicine as
+      Stanford University, the McGovern Institute as MIT). The nearest university is the one: an institute of
+      University College London is not counted as the University of London, which UCL is under.
+
+    A university is itself, and so is an institution under no university or one that several universities share."""
+    inst = institutions.get(ror) or {}
+    if inst.get("part_of") in institutions:
+        return inst["part_of"]
+    if inst.get("type") == "education":
+        return ror
+    above = [p for p in inst.get("parents") or [] if (institutions.get(p) or {}).get("type") == "education"]
+    nearest = [p for p in above if not any(p in (institutions[q].get("parents") or []) for q in above if q != p)]
+    return nearest[0] if len(nearest) == 1 else ror
+
+
+def institution_counts(data: dict) -> list[tuple[str, int]]:
+    """The institutions of the papers attempted, each with its number of papers, the most first and then by name.
+    A paper counts once for each institution any of its authors lists (counted_as), however many of its authors
+    list it. A paper whose affiliations OpenAlex does not have counts for none."""
+    known = institutions_known()
+    institutions, papers = known.get("institutions") or {}, known.get("papers") or {}
+    norm = lambda d: re.sub(r"^(10\.1101/[\d.]+)v\d+$", r"\1", (d or "").strip().lower())
+    counts: dict = {}
+    for q in papers_of(data):
+        if q["attempts"]:
+            for ror in {counted_as(r, institutions) for r in papers.get(norm(q["doi"])) or [] if r in institutions}:
+                if ror not in NOT_INSTITUTIONS:
+                    counts[ror] = counts.get(ror, 0) + 1
+    return sorted(((institutions[r]["name"], n) for r, n in counts.items()), key=lambda kv: (-kv[1], kv[0]))
+
+
+def institutions_table(data: dict) -> str:
+    """The panel "Institutions in the registry": the institutions with the most papers attempted and the number of
+    papers of each, and nothing about what the checks found. Empty when the registry has no affiliations."""
+    counts = institution_counts(data)
+    if len(counts) > INSTITUTIONS_SHOWN:
+        least = counts[INSTITUTIONS_SHOWN - 1][1]
+        shown = [c for c in counts if c[1] >= least]
+        # A long tie at the end (many institutions with one paper each) is left out whole.
+        counts = shown if len(shown) <= 1.5 * INSTITUTIONS_SHOWN else [c for c in counts if c[1] > least] or shown
+    if not counts:
+        return ""
+    # The roles keep the table a table for a screen reader where the stylesheet lays its rows out in two columns.
+    rows_ = "".join(f'<tr role="row"><th scope="row" role="rowheader">{e(name)}</th><td role="cell">{n:,}</td></tr>'
+                    for name, n in counts)
+    return f"""<div class="panel" id="registry"><h2>Institutions in the registry</h2>
+    <p>The public registry tests published papers whatever their institution. These institutions have the most
+    papers in it today.</p>
+    <table class="inst-counts" role="table">
+      <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Institution</th><th scope="col" role="columnheader">Papers</th></tr></thead>
+      <tbody role="rowgroup">{rows_}</tbody></table>
+    <p class="small counting">A paper is counted once for each institution its authors list, and an institute, a
+    hospital or a campus is counted under the institution it is part of. Affiliations are from <a href="{OPENALEX_URL}">OpenAlex</a>.</p></div>"""
+
+
+def page_institutions(data: dict) -> str:
+    """What Encore offers a university or a research institute, for the people who decide: the gap it fills, the
+    check in three steps, what an institution gains, and what a pilot is. It is short and has no technical detail,
+    which is on the page under it (page_institutions_details). It says what is built and gives no prices. Low on
+    the page, a table names the institutions with the most papers in the public registry (institutions_table)."""
+    root = "../"
+    evidence, shown = institutions_evidence(data)
+    evidence = f'<p class="lede">{evidence}</p>' if evidence else ""
+    example = f'{root}papers/{shown[1]["key"]}/' if shown else f"{root}registry/"
+    steps = [
+        "A lab runs Encore on its paper and its data before it submits.",
+        "Encore tests each claim of the paper on the data and lists every problem: data that are missing, labels "
+        "that are wrong, code that disagrees with the paper.",
+        "The lab fixes each problem or answers it. Your institution gets a record that the check was made and what "
+        "the lab did.",
+    ]
+    benefits = [
+        ("Compliance you can show", "For every paper, a record that its shared data were checked against the paper."),
+        ("Problems found early", "The lab hears about a gap from its own check, not from a reviewer or a reader."),
+        ("A standard for policy", "One rule for papers and theses: run the check and respond to every finding."),
+        ("Better shared data", "Each check leaves the lab with a list of problems to fix and the notebooks that "
+                               "tested its claims."),
+    ]
+    steps_html = "".join(f'<li class="panel"><span class="offer-n">{n}</span><p>{e(text)}</p></li>'
+                         for n, text in enumerate(steps, 1))
+    benefits_html = "".join(f'<div class="benefit"><h3>{e(head)}</h3><p>{e(text)}</p></div>' for head, text in benefits)
+    body = f"""<header class="page">
+  <h1>Encore for institutions</h1>
+  <p class="lede">Your researchers are required to share the data and code behind their papers. Encore checks that
+  what they share supports what they published, before the paper goes out.</p>
+  {evidence}
+  <p class="hero-actions"><a class="button" href="{contact(root)}">Request a pilot</a>
+  <a class="button secondary" href="{example}">See an example record</a></p>
+</header>
+<main class="journals institutions">
+  <div class="panel" id="gap"><h2>The gap</h2>
+    <div class="gap">
+      <div><p>Universities check manuscripts for plagiarism and figures for manipulation. Nobody checks the data.</p>
+        <p>Funders and journals now require data and code to be shared, and the institution answers for compliance.
+        A deposit that is incomplete or mislabelled is found later, by a reviewer, a reader or a funder.</p></div>
+      <table class="checks"><caption>Checks before submission</caption>
+        <tbody>
+          <tr><th scope="row">Text</th><td>Plagiarism checkers</td></tr>
+          <tr><th scope="row">Images</th><td>Image-integrity checkers</td></tr>
+          <tr class="ours"><th scope="row">Data and code</th><td>Encore</td></tr>
+        </tbody></table>
+    </div></div>
+  <h2 class="section-head" id="check">The check</h2>
+  <ol class="steps">{steps_html}</ol>
+  <h2 class="section-head" id="benefits">Benefits</h2>
+  <div class="benefits">{benefits_html}</div>
+  <div class="panel" id="policy"><h2>Policy</h2>
+    <p>The policy we suggest is &ldquo;before submitting a manuscript to a journal, run the check and respond to
+    every finding.&rdquo; A lab responds by fixing the data, by correcting the paper, or by explaining why the
+    finding is wrong.</p></div>
+  <div class="grid2">
+    <div class="panel" id="privacy"><h2>Privacy</h2>
+      <p>A lab's results are private. They are seen by the lab and, under your policy, by your institution. The
+      public registry on this site covers published papers only, and no agreement with an institution changes a
+      public record.</p>
+      <p>The checks are made by an AI model, and an institution with an enterprise licence can run them under its
+      own agreement with the provider.</p></div>
+    <div class="panel" id="limits"><h2>Limits</h2>
+      <p>The checks are made by AI agents, and agents make mistakes. A finding is a question for the lab to answer,
+      not a verdict on the paper.</p>
+      <p>Authors can respond to an attempt, to clarify a point or to correct the agent where it made a mistake.
+      The next attempt takes their response into account.</p></div>
+  </div>
+  {institutions_table(data)}
+  <div class="panel contact-panel" id="contact"><h2>Pilot</h2>
+    <p>The checking tool and the public registry are available today. The institutional record and its private
+    portal are being built with our first pilot institutions. A pilot starts with a few labs and the free tool.</p>
+    <p class="hero-actions"><a class="button" href="{contact(root)}">Request a pilot</a></p></div>
+  <p class="more-detail">For research computing and IT: <a href="details/">technical details</a>.</p>
+</main>"""
+    return shell(data, f"Encore for institutions · {SITE_NAME}", root, "institutions", body, path="institutions/",
+                 description="Your researchers are required to share the data and code behind their papers. Encore "
+                             "checks that what they share supports what they published, before the paper goes out.")
+
+
+def page_funders(data: dict) -> str:
+    """What Encore offers a funder of research, for the people who decide, in the shape of the page for institutions:
+    the gap a data-sharing policy leaves, the check in three steps, what a funder gains, the policy, the report on
+    papers already published, privacy, limits and what a pilot is. It names no funder, says what is built and gives
+    no prices. Its numbers are those of the page for institutions (institutions_evidence)."""
+    root = "../"
+    evidence, shown = institutions_evidence(data)
+    evidence = f'<p class="lede">{evidence}</p>' if evidence else ""
+    example = f'{root}papers/{shown[1]["key"]}/' if shown else f"{root}registry/"
+    steps = [
+        "A funded lab runs Encore on its paper and its data before it submits.",
+        "Encore tests each claim of the paper on the data and lists every problem: data that are missing, labels "
+        "that are wrong, code that disagrees with the paper.",
+        "The lab fixes each problem or answers it. You get a record for each paper, and a view across your portfolio.",
+    ]
+    benefits = [
+        ("Proof of open data", "For each funded paper, a record that its shared data were checked against its "
+                               "findings."),
+        ("A view of the portfolio", "Which programs share data others can use, and where the gaps are."),
+        ("Help for grantees", "Each lab gets a list of fixes before reviewers and readers find the gaps."),
+        # As the page for institutions says it: the notebooks tested the claims, whatever the outcome of each.
+        ("Data ready for reuse", "Each check leaves the notebooks that tested the paper's claims, a starting point "
+                                 "for the next lab."),
+    ]
+    steps_html = "".join(f'<li class="panel"><span class="offer-n">{n}</span><p>{e(text)}</p></li>'
+                         for n, text in enumerate(steps, 1))
+    benefits_html = "".join(f'<div class="benefit"><h3>{e(head)}</h3><p>{e(text)}</p></div>' for head, text in benefits)
+    body = f"""<header class="page">
+  <h1>Encore for funders</h1>
+  <p class="lede">You fund research on the condition that its data are shared. Encore checks that the shared data
+  support the published findings, across every lab you fund.</p>
+  {evidence}
+  <p class="hero-actions"><a class="button" href="{contact(root)}">Request a pilot</a>
+  <a class="button secondary" href="{example}">See an example record</a></p>
+</header>
+<main class="journals institutions funders">
+  <div class="panel" id="gap"><h2>The gap</h2>
+    <p>A data-sharing policy is met today by a link to a repository. A link does not show that the data are
+    complete, labelled, or enough to reproduce the paper.</p>
+    <p>Gaps are found later, when another lab tries to reuse the data, and by then the grant has often ended.</p></div>
+  <h2 class="section-head" id="check">The check</h2>
+  <ol class="steps">{steps_html}</ol>
+  <h2 class="section-head" id="benefits">Benefits</h2>
+  <div class="benefits">{benefits_html}</div>
+  <div class="grid2">
+    <div class="panel" id="policy"><h2>Policy</h2>
+      <p>The policy we suggest is &ldquo;before submitting a manuscript to a journal, run the check and respond to
+      every finding.&rdquo; A lab responds by fixing the data, by correcting the paper, or by explaining why the
+      finding is wrong.</p></div>
+    <div class="panel" id="published"><h2>Published papers</h2>
+      <p>The public registry already tests published papers with deposited data, whoever funded them. A pilot can
+      start with a report on the papers your grantees have already published.</p></div>
+  </div>
+  <div class="grid2">
+    <div class="panel" id="privacy"><h2>Privacy</h2>
+      <p>A lab's results before publication are private. They are seen by the lab and, under your policy, by you.
+      The public registry on this site covers published papers only, and no agreement with a funder changes a
+      public record.</p>
+      <p>The checks are made by an AI model, and a funder or institution with an enterprise licence can run them
+      under its own agreement with the provider.</p></div>
+    <div class="panel" id="limits"><h2>Limits</h2>
+      <p>The checks are made by AI agents, and agents make mistakes. A finding is a question for the lab to answer,
+      not a verdict on the paper.</p>
+      <p>Authors can respond to an attempt, to clarify a point or to correct the agent where it made a mistake.
+      The next attempt takes their response into account.</p></div>
+  </div>
+  <div class="panel contact-panel" id="contact"><h2>Pilot</h2>
+    <p>The checking tool and the public registry are available today. Records for funders and the portfolio view
+    are being built with our first pilot partners. A pilot covers one program: a report on its published papers,
+    then the check for new papers before submission.</p>
+    <p class="hero-actions"><a class="button" href="{contact(root)}">Request a pilot</a></p></div>
+  <p class="more-detail">For technical staff: <a href="{root}institutions/details/">technical details</a>.</p>
+</main>"""
+    return shell(data, f"Encore for funders · {SITE_NAME}", root, "funders", body, path="funders/",
+                 description="You fund research on the condition that its data are shared. Encore checks that the "
+                             "shared data support the published findings, across every lab you fund.")
+
+
+RUN_REQUEST_URL = f"{REPO_URL}/issues/new?template=run-request.yml"
+QUEUE_DOC_URL = f"{REPO_URL}/blob/main/docs/queue.md"
+BADGES_DOC_URL = f"{REPO_URL}/blob/main/docs/badges.md"
+RUNNER_URL = "https://github.com/encorescience/encore-runner"
+# The two paragraphs the pages for authors and labs and for archives give under "Limits": those of the page for
+# institutions.
+LIMITS_HTML = """<p>The checks are made by AI agents, and agents make mistakes. A finding is a question for the lab to answer,
+      not a verdict on the paper.</p>
+      <p>Authors can respond to an attempt, to clarify a point or to correct the agent where it made a mistake.
+      The next attempt takes their response into account.</p>"""
+
+
+def example_paper_badge(data: dict) -> tuple[dict, dict] | None:
+    """A real paper with a badge, and the badge, for the page for authors and labs: the paper the site shows as its
+    example (home_example) when it has one, or else the first paper with one, by key."""
+    with_attempts = [q for q in papers_of(data) if q["attempts"]]
+    attempts = [a for atts in current_attempts(data).values() for a in atts]
+    shown = home_example(data, attempts, {q["doi"]: q for q in with_attempts})
+    for q in ([shown[1]] if shown else []) + sorted(with_attempts, key=lambda q: q["key"]):
+        badge = paper_badge(data, q)
+        if badge:
+            return q, badge
+    return None
+
+
+def example_dataset_badge(data: dict) -> tuple[str, dict] | None:
+    """A real dataset with a badge, and the badge, for the page for archives: the first dataset with one, in the
+    order of the archives."""
+    order = list(ARCHIVES)
+    for key in sorted({a["key"] for a in data["attempts"]},
+                      key=lambda k: (order.index(split_key(k)[0]) if split_key(k)[0] in order else 99, k)):
+        badge = badge_of(data, key)
+        if badge:
+            return key, badge
+    return None
+
+
+def page_labs(data: dict) -> str:
+    """What Encore offers a paper's authors and their lab, in the shape of the page for institutions: the gap, the
+    check a lab runs itself (the how-to is page_check), what the public registry holds of their papers and how to
+    answer it, the badges, privacy and limits. Everything on it exists today, so it has no pilot."""
+    root = "../"
+    evidence, shown = institutions_evidence(data)
+    evidence = f'<p class="lede">{evidence}</p>' if evidence else ""
+    example = f'{root}papers/{shown[1]["key"]}/' if shown else f"{root}registry/"
+    steps = [
+        "You run Encore on your paper and your data, on your own machine, before you submit or upload.",
+        "Encore tests each claim of the paper on the data and lists every problem: data that are missing, labels "
+        "that are wrong, code that disagrees with the paper.",
+        "You fix each problem and run the check again. The report stays on your machine.",
+    ]
+    steps_html = "".join(f'<li class="panel"><span class="offer-n">{n}</span><p>{e(text)}</p></li>'
+                         for n, text in enumerate(steps, 1))
+    badged = example_paper_badge(data)
+    badge_html = ""
+    if badged:
+        q, badge = badged
+        snippet = f'<a href="{badge["url"]}"><img src="{badge["svg"]}" alt="{badge["alt"]}"></a>'
+        badge_html = (f'<div class="badge-example"><p><a href="{root}papers/{e(q["key"])}/"><img src="{root}badge/papers/'
+                      f'{e(q["key"])}.svg" alt="{e(badge["alt"])}" height="22"></a> <span class="small muted">The badge '
+                      f'of {e(q["byline"])}, and the code that shows it:</span></p>'
+                      f'<pre class="snippet"><code>{e(snippet)}</code></pre></div>')
+    body = f"""<header class="page">
+  <h1>Encore for authors and labs</h1>
+  <p class="lede">Journals and funders require your lab to share the data behind its papers. Encore checks your
+  data against your paper on your own machine, before you submit.</p>
+  {evidence}
+  <p class="hero-actions"><a class="button" href="{root}check/">Check your data</a>
+  <a class="button secondary" href="{root}authors/">Find your papers</a></p>
+</header>
+<main class="journals institutions labs">
+  <div class="panel" id="gap"><h2>The gap</h2>
+    <p>A journal or a funder accepts a link to a repository. A link does not show that the data are complete,
+    labelled, or enough to reproduce the paper.</p>
+    <p>A gap is found later, by a reviewer or a reader, when it is harder to fix.</p></div>
+  <h2 class="section-head" id="check">The check</h2>
+  <ol class="steps">{steps_html}</ol>
+  <div class="panel next-step"><p>The tool is free and open source, and it runs with your own Claude account.</p>
+    <p class="hero-actions"><a class="button" href="{root}check/">Check your data</a></p></div>
+  <h2 class="section-head" id="registry">The registry</h2>
+  <div class="grid2">
+    <div class="panel" id="find"><h2>Your papers</h2>
+      <p>The public registry tests published papers on the data their authors deposited. The
+      <a href="{root}authors/">list of authors</a> has a page for each author with an ORCID iD, with their papers and
+      datasets. The <a href="{root}papers/">list of papers</a> finds a paper by its title, first author, DOI or
+      dataset.</p></div>
+    <div class="panel" id="paper"><h2>A paper's page</h2>
+      <p>The page lists every claim of the paper with its outcome and the reasoning behind it. It has the notebooks
+      that tested the claims, and what was found about the data. <a href="{example}">See an example</a>.</p></div>
+    <div class="panel" id="respond"><h2>Responses</h2>
+      <p>An author who thinks an attempt is wrong, or has something to add, responds with the form on the paper's
+      page. Once we confirm who wrote it, the response is shown there and given to the next attempt
+      (<a href="{PROTOCOL_BLOB}/docs/author-responses.md">how responses are handled</a>).</p></div>
+    <div class="panel" id="request"><h2>New attempts</h2>
+      <p>After you fix your data, ask for a new attempt with the <a href="{RUN_REQUEST_URL}">run request form</a>
+      or with <code>encore request</code>. The request waits in <a href="{QUEUE_DOC_URL}">the queue</a>, and our
+      team approves it first. The new attempt reports which earlier findings are fixed.</p></div>
+  </div>
+  <div class="panel" id="badges"><h2>Badges</h2>
+    <p>A badge states how many of a paper's findings were reproduced, and links to the paper's page in the registry.
+    An author with an ORCID iD has one for all their papers. Show it beside the paper on your lab's site, in the
+    README of the paper's code, or on a profile.</p>
+    <p>The code to copy is at the end of each paper's page and each author's page
+    (<a href="{BADGES_DOC_URL}">what a badge counts</a>).</p>
+    {badge_html}</div>
+  <div class="grid2">
+    <div class="panel" id="privacy"><h2>Privacy</h2>
+      <p>A check you run yourself is registered nowhere, and its report stays on your machine.</p>
+      <p>The check is made by an AI model, so the model's provider receives what the agents read of the paper and
+      the data, under your own account.</p></div>
+    <div class="panel" id="limits"><h2>Limits</h2>
+      {LIMITS_HTML}</div>
+  </div>
+  <p class="more-detail">Every command and option is in the <a href="{ENCORE_DOCS}">documentation of the command</a>.</p>
+</main>"""
+    return shell(data, f"Encore for authors and labs · {SITE_NAME}", root, "labs", body, path="labs/",
+                 description="Journals and funders require your lab to share the data behind its papers. Encore "
+                             "checks your data against your paper on your own machine, before you submit.")
+
+
+def page_archives(data: dict) -> str:
+    """What Encore offers a data archive and its curators, in the shape of the page for institutions: the gap, the
+    check as a step of the archive's own review, what the public registry holds of the archive's datasets, how to
+    ask for more attempts or make them, and the limits. Everything on it exists today, so it has no pilot."""
+    root = "../"
+    r = rows_cache(data)
+    per: dict = {}
+    for d in r["datasets"]:
+        if d["status"] == "attempted":
+            per[d["archive"]] = per.get(d["archive"], 0) + 1
+    keys = [k for k in attempted_archives(data) if per.get(k)]
+    names = {k: ARCHIVES.get(k, {}).get("name", k).removeprefix("the ") for k in keys}
+    n_papers = sum(1 for q in papers_of(data) if q["attempts"])
+    n_datasets, n_findings = sum(per.values()), len(r["findings"])
+    evidence = (f'<p class="lede">In our public registry, checks of {n_papers:,} papers recorded {n_findings:,} '
+                f'findings about the data of {n_datasets:,} datasets, in {len(keys)} archives.</p>'
+                if n_findings and len(keys) > 1 else "")
+    # The archives with the most datasets first, and by name where two have as many.
+    rows_ = "".join(f'<li><a href="{root}datasets/?archive={e(k)}">{e(names[k])}</a><span class="num">{per[k]:,}</span></li>'
+                    for k in sorted(keys, key=lambda k: (-per[k], names[k].lower())))
+    steps = [
+        "A curator runs Encore on a submitted dataset and its paper, before the dataset is published.",
+        "Encore tests each claim of the paper on the data and lists every problem: data that are missing, labels "
+        "that are wrong, code that disagrees with the paper.",
+        "The curator sends the list to the depositor, who fixes the data before publication.",
+    ]
+    steps_html = "".join(f'<li class="panel"><span class="offer-n">{n}</span><p>{e(text)}</p></li>'
+                         for n, text in enumerate(steps, 1))
+    badged = example_dataset_badge(data)
+    badge_html = ""
+    if badged:
+        key, badge = badged
+        archive_, ident_ = split_key(key)
+        badge_html = (f'<p class="badge-example"><a href="{root}{e(page_of(key))}"><img src="{root}badge/{e(archive_)}/'
+                      f'{e(ident_)}.svg" alt="{e(badge["alt"])}" height="22"></a> <span class="small muted">The badge of '
+                      f'{e(dataset_label(key))}</span></p>')
+    body = f"""<header class="page">
+  <h1>Encore for archives</h1>
+  <p class="lede">Your archive accepts deposits, and your curators cannot open every file or compare a deposit
+  with its paper. Encore tests a dataset against the paper it supports, and lists what is missing or mislabelled.</p>
+  {evidence}
+  <p class="hero-actions"><a class="button" href="{root}datasets/">Browse the datasets</a>
+  <a class="button secondary" href="{contact(root)}">Contact us</a></p>
+</header>
+<main class="journals institutions archives">
+  <div class="panel" id="gap"><h2>The gap</h2>
+    <p>Curators review a deposit's files and its metadata. They cannot test whether the data are complete,
+    labelled, or enough to reproduce the paper.</p>
+    <p>A gap is found later, when someone tries to reuse the dataset.</p></div>
+  <h2 class="section-head" id="check">Checks during review</h2>
+  <ol class="steps">{steps_html}</ol>
+  <div class="panel next-step"><p>The check runs on your own machines, with your own Claude account. It reads a
+    directory of files, files at a URL, or a dataset in an archive, and for the DANDI Archive it can read a
+    draft.</p>
+    <p class="hero-actions"><a class="button" href="{root}check/">Check your data</a></p></div>
+  <h2 class="section-head" id="registry">The registry's data</h2>
+  <div class="grid2">
+    <div class="panel" id="yours"><h2>Your archive's datasets</h2>
+      <p>The <a href="{root}datasets/">list of datasets</a> is written for curators. It has every dataset a check
+      has used, with the version tested and the open findings about its data. Each name here opens the list for
+      one archive.</p>
+      <ul class="kinds-list">{rows_}</ul></div>
+    <div class="stack">
+      <div class="panel" id="dataset"><h2>A dataset's page</h2>
+        <p>The page lists the papers tested on the dataset and the open findings about its data, under the version
+        they were found in. Findings fixed since an earlier attempt are listed apart.</p></div>
+      <div class="panel" id="badges"><h2>Badges</h2>
+        <p>A dataset with findings reproduced from it has a badge, which your archive can show on the dataset's
+        own page. The badge links to the dataset's page in the registry, and a JSON file has the same numbers
+        (<a href="{BADGES_DOC_URL}">how to use the badges</a>).</p>
+        {badge_html}</div>
+      <div class="panel" id="open"><h2>Open data</h2>
+        <p>The registry's records are in the public domain
+        (<a href="{REPO_URL}/blob/main/LICENSE-data">CC0</a>). Each dataset, paper and attempt has a JSON file of
+        its own, and <a href="{root}api/index.json">the index</a> lists them all. <a href="{root}api/">The
+        guide to the files</a> says what each one holds. For every record at once, clone the
+        <a href="{REPO_URL}">registry's repository</a>.</p></div>
+    </div>
+  </div>
+  <h2 class="section-head" id="runs">More runs</h2>
+  <div class="grid2">
+    <div class="panel" id="request"><h2>Requests</h2>
+      <p>Ask for an attempt with the <a href="{RUN_REQUEST_URL}">run request form</a> or with
+      <code>encore request</code>: a first attempt on a dataset with a paper, or a repeat on a new version. The
+      request waits in <a href="{QUEUE_DOC_URL}">the queue</a>, and our team approves it first. A repeat attempt
+      reports which earlier findings are fixed.</p></div>
+    <div class="panel" id="own"><h2>Your own runs</h2>
+      <p>An archive can make attempts itself, with its own Claude account and its own computing, from its own copy
+      of <a href="{RUNNER_URL}">encore-runner</a>. The registry checks each attempt before it takes it, and the site
+      names the organization that ran it
+      (<a href="{PROTOCOL_BLOB}/docs/outside-runs.md">how outside runs work</a>).</p></div>
+  </div>
+  <div class="panel" id="limits"><h2>Limits</h2>
+    {LIMITS_HTML}</div>
+  <p class="more-detail">Each step of a check is described in <a href="{root}method/">the method</a>.</p>
+</main>"""
+    return shell(data, f"Encore for archives · {SITE_NAME}", root, "archives", body, path="archives/",
+                 description="Your archive accepts deposits, and your curators cannot open every file. Encore tests "
+                             "a dataset against the paper it supports, and lists what is missing or mislabelled.")
+
+
+def page_contact(data: dict) -> str:
+    """The site's contact page: a few words on who we would like to hear from, the address as a link and as text
+    to copy, and where to go for the two things that are not email. It has no form and no script."""
+    root = "../"
+    body = f"""<header class="page">
+  <h1>Contact</h1>
+  <p class="lede">We would like to hear from you, whether you are at a <a href="{root}institutions/">university</a>,
+  a <a href="{root}funders/">funder</a>, a <a href="{root}journals/">journal</a> or an
+  <a href="{root}archives/">archive</a>, or are an <a href="{root}labs/">author</a> whose paper is in the registry.
+  Write to us about a pilot, a question about a record, an idea, or anything else.</p>
+</header>
+<main class="journals contact-page">
+  <div class="panel" id="address"><h2>Address</h2>
+    <p class="address"><a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a></p></div>
+  <div class="panel" id="forms"><h2>Responses and run requests</h2>
+    <p>To respond to an attempt on your paper, use the response form on the paper's page. The
+    <a href="{root}papers/">list of papers</a> has every page.</p>
+    <p>To ask for a run on a dataset, use the <a href="{RUN_REQUEST_URL}">run request form</a>.</p></div>
+  <p class="more-detail">{SITE_NAME} is developed by <a href="{CN_URL}">CatalystNeuro</a>.</p>
+</main>"""
+    return shell(data, f"Contact · {SITE_NAME}", root, "contact", body, path="contact/",
+                 description=f"Write to {SITE_NAME} at {CONTACT_EMAIL} about a pilot, a question about a record, "
+                             "an idea, or anything else.")
+
+
+def page_institutions_details(data: dict) -> str:
+    """The technical page under the page for institutions, for research computing and IT: how a check runs and what
+    the model's provider receives, the record each check writes, the three kinds of run, what the ledger and the
+    portal will hold, the limits, and which of these exist today. It is linked from that page and is not in the bar."""
+    root = "../../"
+    names = [ARCHIVES.get(k, {}).get("name", k) for k in attempted_archives(data)]
+    archives = (", ".join(names[:-1]) + " and " + names[-1]) if len(names) > 1 else (names[0] if names else "public archives")
+    rep = REPLICATES
+    today, pilot = '<span class="tag">Available today</span>', '<span class="tag open">Being built with pilot institutions</span>'
+    body = f"""<header class="page">
+  <p class="crumbs"><a href="../">Encore for institutions</a> / Technical details</p>
+  <h1>Technical details for institutions</h1>
+  <p class="lede">This page is for research computing and IT. It describes how a check runs, what the check
+  records, where the paper and the data go, and which parts exist today.</p>
+</header>
+<main class="journals institutions">
+  <div class="grid2">
+    <div class="panel" id="tool"><h2>The tool</h2>
+      <p>The <a href="{root}check/"><code>encore</code> command</a> is free and open source. A lab runs
+      <code>encore check</code> on its own machine, as often as it likes. The run is registered nowhere. The report
+      and the record are written to the lab's machine and stay there.</p>
+      <p>The check is made by an AI model, so the model's provider receives what the agents read of the paper and
+      the data. The command runs the agents with Claude Code, signed in to a Claude account or with an API key. A
+      lab can use its own account. An institution with an enterprise licence can supply its own API key, and the
+      check then runs under the institution's own agreement with the provider
+      (<a href="{DATA_USAGE_URL}">Anthropic's data usage policy</a>).</p>
+      <p>The agents' commands run in a sandbox that can write only inside the run's directory and can reach only
+      the archives, Python's package index, GitHub and doi.org. A local dataset is read in place and never
+      changed. Every command and option is in the <a href="{ENCORE_DOCS}">documentation of the command</a>.</p></div>
+    <div class="panel" id="record"><h2>The record</h2>
+      <p>Every check writes a file, <code>record.json</code>, beside its report
+      (<a href="{RECORD_SCHEMA_URL}">its schema</a>). The record names:</p>
+      <ul class="receives">
+        <li>The paper file, by its SHA-256 hash.</li>
+        <li>The dataset, by its version in the archive. Files that are not in an archive are named by a hash.</li>
+        <li>The protocol, the model and the version of Encore.</li>
+        <li>The outcome of every claim: reproduced, partially reproduced, not reproduced, or blocked.</li>
+        <li>Every finding about the data, the paper and its code.</li>
+      </ul>
+      <p>The record is tied to that one version of the paper and of the data, so it shows exactly what was
+      checked.</p></div>
+  </div>
+  <h2 class="section-head" id="runs">Three kinds of run</h2>
+  <div class="panel runs-panel">
+    <p class="sub">All three follow the same <a href="{PROTOCOL_URL}">protocol</a>. They differ in when the lab runs
+    them and where they are registered.</p>
+    <table class="runs">
+      <thead><tr><th scope="col">Run</th><th scope="col">When</th><th scope="col">Registration</th><th scope="col">Status</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Personal</th>
+          <td data-label="When">While the lab prepares the data and the paper, as many times as it likes.</td>
+          <td data-label="Registration">Nowhere.</td>
+          <td data-label="Status">{today}</td></tr>
+        <tr><th scope="row">Registered</th>
+          <td data-label="When">When the lab is satisfied, before it submits.</td>
+          <td data-label="Registration">With the institution's private ledger, when the run starts.</td>
+          <td data-label="Status">{pilot}</td></tr>
+        <tr><th scope="row">Public registry</th>
+          <td data-label="When">After publication.</td>
+          <td data-label="Registration">On encorescience.org, in the <a href="{root}registry/">public registry</a>.</td>
+          <td data-label="Status">{today}</td></tr>
+      </tbody>
+    </table></div>
+  <div class="grid2">
+    <div class="panel" id="registration"><h2>Registration</h2>
+      <p>A registered run is registered when it starts. A finished personal run cannot be registered afterwards. So
+      the registered result is never one picked from several.</p>
+      <p>A personal run's record is the lab's own file, and no ledger holds a copy. A registered run's record will
+      also be in the institution's ledger, for the institution to audit.</p></div>
+    <div class="panel" id="public-record"><h2>Public record</h2>
+      <p>A registered run will be able to become the paper's public record when all four of these are true:</p>
+      <ul class="receives">
+        <li>The lab committed to a public record before the run started.</li>
+        <li>The run was a full check, on machines the lab does not control.</li>
+        <li>The published dataset is the version the run checked.</li>
+        <li>The published paper still matches the claims the run tested.</li>
+      </ul></div>
+  </div>
+  <h2 class="section-head" id="terms">Privacy, separation and limits</h2>
+  <div class="grid2">
+    <div class="stack">
+      <div class="panel" id="privacy"><h2>Privacy and data handling</h2>
+        <p>In a personal run, the model's provider receives what the agents read of the paper and the data, under
+        the account or the API key the check runs with. The report and the record are sent nowhere.</p>
+        <p>The ledger and the portal are being built with pilot institutions. This is their design:</p>
+        <ul class="receives">
+          <li>The manuscript and the data stay with the lab. The ledger does not hold them.</li>
+          <li>The institution's ledger will hold the outcome counts, the findings and the lab's responses.</li>
+          <li>Each institution will have its own private portal, on its own address, behind sign-in.</li>
+          <li>encorescience.org shows only the public registry. It will never show an institution's records.</li>
+        </ul></div>
+      <div class="panel" id="separation"><h2>Separation</h2>
+        <p>The public registry is separate from any agreement with an institution. No payment changes, delays or
+        removes a public record.</p></div>
+    </div>
+    <div class="panel" id="limits"><h2>Limits</h2>
+      <p>{CAUTION} The agents make mistakes, and a failure to reproduce may be the agent's.</p>
+      <p>Separate runs do not always agree. In replicate runs on {rep["papers"]} papers, each run {rep["runs"]} times,
+      {rep["unanimous"]} of {rep["claims"]} claims had the same outcome in every run, and {rep["reproduced_and_not"]}
+      were reproduced in one run and not reproduced in another.</p>
+      <p>A record shows that a check was run and that its findings were answered. It does not show that nothing is
+      left to find. <a href="{root}registry/#caution">More on reading outcomes</a></p>
+      <p>Most checks so far are of neuroscience papers, on data in {e(archives)}.</p></div>
+  </div>
+  <div class="panel" id="status"><h2>Status</h2>
+    <div class="status">
+      <div><h3>Available today</h3>
+        <ul class="receives">
+          <li>The <a href="{root}check/"><code>encore</code> command</a>, free and open source.</li>
+          <li>The record file, <code>record.json</code>.</li>
+          <li>The <a href="{root}registry/">public registry</a> of checks on published papers.</li>
+        </ul></div>
+      <div><h3>Being built with pilot institutions</h3>
+        <ul class="receives">
+          <li>Registered runs.</li>
+          <li>The institution's private ledger.</li>
+          <li>The institution's private portal.</li>
+        </ul></div>
+    </div></div>
+  <p class="more-detail"><a href="../">Encore for institutions</a>, the page for decision makers, has the request for
+  a pilot.</p>
+</main>"""
+    return shell(data, f"Technical details for institutions · {SITE_NAME}", root, "institutions-details", body,
+                 path="institutions/details/",
+                 description="For research computing and IT at an institution: how an Encore check runs, what the "
+                             "model's provider receives, the record each check writes, and what exists today.")
+
+
+def page_check(data: dict) -> str:
+    """How to run the same check on your own data with the `encore` command: what docs/encore.md says, in brief,
+    for an author or a lab; the document itself has every option."""
+    root = "../"
+    body = f'''<header class="page">
+  <h1>Check your own data</h1>
+  <p class="lede">Before you deposit a dataset, check it against your paper. The <code>encore</code> command runs the
+  same check as the registry, on your own machine: agents read the paper, write down each of its claims, and test the
+  claims on the data. You get an outcome for every claim and a list of what is wrong with or missing from the
+  dataset.</p>
+</header>
+<main class="journals check">
+  <div class="panel"><h2>Run a check</h2>
+    <pre class="snippet term">pip install encore-science
+
+encore check ./nwb/ --paper paper.pdf                    # a directory of files, before you upload them
+encore check s3://bucket/smith-2024/ --paper paper.pdf   # files at a URL
+encore check DANDI:001234 --draft --paper paper.pdf      # a dataset in an archive</pre>
+    <p>A quick check, the default, takes one to three hours: a reader writes the claims from the paper, a second
+    reader checks them, and an author tests them on the data. <code>--full</code> adds two rounds in which an
+    independent agent verifies the work, and takes several hours more. If a run stops, run the same command again and
+    it goes on from where it stopped.</p></div>
+  <div class="grid2">
+    <div class="panel"><h2>Requirements</h2>
+      <ul class="receives">
+        <li><a href="https://docs.claude.com/en/docs/claude-code">Claude Code</a>, signed in to a Claude account or
+        with an API key. The run counts against that account's usage.</li>
+        <li>Python 3.10 or later, and git.</li>
+        <li>The paper, as a PDF or a text file. A preprint is fine.</li>
+      </ul></div>
+    <div class="panel"><h2>The report</h2>
+      <p>The run writes <code>report.md</code>, which lists every claim with its outcome (reproduced, partially
+      reproduced, not reproduced, or blocked) and every finding about the data, and points to the notebooks that
+      tested them. A failure to reproduce may be the agent's: read the notes and the notebooks before acting on
+      one.</p></div>
+    <div class="panel"><h2>On your own machine</h2>
+      <p>A check you run yourself stays on your machine. The agents' commands run in a sandbox: they can write only
+      inside the run's directory and can reach only the archives, Python's package index, GitHub and doi.org. A
+      local dataset is read in place and never changed.</p></div>
+    <div class="panel"><h2>Put a dataset on the record</h2>
+      <p>To have a published dataset checked in the public registry, ask for a run with
+      <code>encore request</code>: a first attempt on a dataset with a paper, or a repeat after its data were
+      fixed. <a href="{REPO_URL}/blob/main/docs/queue.md">The queue</a></p>
+      <p>To run attempts for the registry from your own GitHub organization, see
+      <a href="{root}runners/">Add attempts to the registry</a>.</p></div>
+  </div>
+  <div class="panel contact-panel"><h2>The full documentation</h2>
+    <p>Every command and option is in the <a href="{ENCORE_DOCS}">documentation of the <code>encore</code>
+    command</a>, and the source is in the <a href="{PROTOCOL_REPO_URL}">protocol's repository</a>. Editors who want checks run for
+    their journal can read <a href="{root}journals/">Encore for journals</a>.</p></div>
+</main>'''
+    return shell(data, f"Check your own data · {SITE_NAME}", root, "check", body, path="check/",
+                 description="Run the Encore check on your own dataset before you deposit it: the encore command "
+                             "tests the claims of your paper on your data, on your own machine.")
+
+
+def page_runners(data: dict) -> str:
+    """How another organization adds attempts to the public registry from its own fork of encore-runner, with its
+    own Claude account and its own copy of the papers: what the protocol's docs/outside-runs.md says, in brief."""
+    root = "../"
+    body = f'''<header class="page">
+  <h1>Add attempts to the registry</h1>
+  <p class="lede">CatalystNeuro is not the only one who can add attempts to the registry. A lab, an archive or a
+  journal can run attempts on the papers it cares about, from its own GitHub organization, with its own Claude account.
+  The attempt comes to the registry with a signature for each run, the registry checks it, and the site names the
+  organization that ran it.</p>
+</header>
+<main class="journals check runners">
+  <h2 class="section-head" id="how">How it works</h2>
+  <ol class="steps">
+    <li class="panel"><span class="offer-n">1</span><div><h3>Your organization forks <a href="{RUNNER_REPO_URL}">encore-runner</a></h3><p>The fork runs the protocol's own workflows, with your Claude API key or subscription and your own private copy of the papers.</p></div></li>
+    <li class="panel"><span class="offer-n">2</span><div><h3>Each run is signed</h3><p>GitHub signs the output of every run as made by the protocol's workflow, in your repository, from the state the run before it left. A workflow in a fork cannot sign as the protocol's.</p></div></li>
+    <li class="panel"><span class="offer-n">3</span><div><h3>The registry checks the attempt</h3><p>It checks every signature, that each run started where the last one ended, and that each role changed only its own files. Then the notebooks run again from a clean environment, and a person merges the attempt.</p></div></li>
+    <li class="panel"><span class="offer-n">4</span><div><h3>The site names who ran it</h3><p>The attempt's page names the organization accountable for it, next to its claims, notebooks and findings.</p></div></li>
+  </ol>
+  <div class="grid2">
+    <div class="panel"><h2>Choose your papers</h2>
+      <p>Run the papers and datasets that matter to you: your lab's, your archive's or your field's. A paper the
+      registry does not list yet is added first; ask for it with <code>encore request</code> or an issue on the
+      <a href="{REPO_URL}">registry</a>.</p></div>
+    <div class="panel"><h2>Your account stays yours</h2>
+      <p>Your runs, your compute and your Claude account stay in your GitHub organization. CatalystNeuro never holds
+      your key. Your runs read the registry and never write to it.</p></div>
+    <div class="panel"><h2>Verification</h2>
+      <p>Your runner makes its own verification rounds, with the same prompts and the same isolation as
+      CatalystNeuro's: a verifier sees only its materials. The registry can add a verification round of its own to
+      any attempt.</p></div>
+    <div class="panel"><h2>Approval</h2>
+      <p>When your attempt is finished, you tell the registry with its <em>Outside attempt</em> form; the run's
+      summary links to it. Attempts from a new fork wait until a maintainer approves them. The registry can list a
+      fork whose attempts go straight on.</p></div>
+  </div>
+  <div class="panel"><h2>What the fork needs</h2>
+    <ul class="receives">
+      <li>A Claude API key, or a token for a Claude subscription, as a repository secret. Runs are billed to that
+      account, or count against that subscription.</li>
+      <li>A private repository of the papers, laid out as Encore's own store, and a read-only deploy key for it.
+      Papers are copyrighted, so each organization keeps its own copy.</li>
+      <li>The name the attempt records as accountable for it, for example a lab and its university.</li>
+    </ul>
+    <p>The fork itself is public, as a fork of a public repository is, and holds no papers and no keys.</p></div>
+  <div class="panel contact-panel"><h2>The full documentation</h2>
+    <p>Setting up a fork, the order of an attempt's runs and every check the registry makes are in
+    <a href="{OUTSIDE_RUNS_DOCS}">Attempts from encore-runner</a>. To check your own data without adding anything to
+    the registry, use the <a href="{root}check/"><code>encore</code> command</a>.</p></div>
+</main>'''
+    return shell(data, f"Add attempts to the registry · {SITE_NAME}", root, "runners", body, path="runners/",
+                 description="Run Encore attempts from your own GitHub organization with your own Claude account; "
+                             "the registry checks each signed run and names the organization that ran it.")
+
+
+# The registry's data as JSON (page_api): the page at api/, the schemas the build publishes beside the files, and the
+# meaning of every value the files use. The schemas are source files (tools/api_schemas/); the page's tables of
+# fields are drawn from them, so the page, the schemas and the files that the tests validate cannot disagree.
+API_SCHEMAS = Path(__file__).resolve().parent / "api_schemas"
+API_KINDS = ("index", "dataset", "paper", "attempt", "author")
+API_DOCS_URL = SITE_URL + "api/"
+API_SCHEMAS_URL = SITE_URL + "api/schemas/"
+ISSUES_URL = f"{REPO_URL}/issues"
+
+BLOCKED_MEANS = {
+    "data_missing": "Something the claim needs is not in the dataset and is not public anywhere else.",
+    "metadata_insufficient": "The data are there but cannot be interpreted or linked, for lack of a description, "
+                             "a label, an identifier or a mapping.",
+    "methods_underspecified": "Neither the paper nor its code fixes the procedure well enough to repeat it.",
+    "data_unreadable": "The files could not be read.",
+    "dataset_missing": "The claim rests on one of the paper's datasets that the attempt could not use. The attempt "
+                       "lists it under <code>missing_datasets</code>.",
+    "too_large": "The computation was too large to run.",
+    "not_runnable": "The paper's method could not be run: its software could not be installed, or it could not "
+                    "finish within the time limit.",
+    "other": "Another reason, which the outcome's notes give.",
+}
+SEVERITY_MEANS = {
+    "critical": "The data are wrong, and nothing in the files shows it. An analysis that takes them as given comes "
+                "out wrong.",
+    "major": "A main analysis is blocked or changed, and a user would notice.",
+    "minor": "The problem is evident from the values, or easy to work around.",
+    "none": "A check that passed. The files leave such a finding out of <code>findings</code>.",
+}
+SCOPE_MEANS = {
+    "current": "Seen in the dataset's newest published version, or there is no newer published version to hold it "
+               "against.",
+    "older": "Seen only in an earlier version, and not looked for in the newest.",
+    "fixed": "The attempt looked for it in a later version and it was gone (<code>fixed_in</code>).",
+}
+FINDING_STATUS_MEANS = {
+    "new": "The attempt before did not report it.",
+    "still_present": "The attempt before reported it, and it is still there.",
+    "partly_fixed": "The attempt before reported it, and part of it is fixed.",
+}
+STATUS_MEANS = {
+    "attempted": "The dataset has at least one attempt.",
+    "pilot": "The dataset is in the pilot and has no attempt yet.",
+    "open": "The dataset has a paper and no attempt yet.",
+    "no_match": "No paper was found to match the dataset.",
+}
+PAPER_STATUS_MEANS = {
+    "attempted": "The paper has at least one current attempt.",
+    "claims": "The paper's claims have been read, and no attempt has tested them yet.",
+    "open": "The paper is listed, and its claims have not been read yet.",
+}
+CLAIM_DATA_MEANS = {
+    "dataset": "The test uses the dataset alone.",
+    "with_labels": "The test uses the dataset with names for its own codes taken from elsewhere. It counts as the "
+                   "dataset alone.",
+    "with_inputs": "The test uses the dataset together with other data from outside it. It is counted apart.",
+    "elsewhere": "The test uses data the paper deposited in another archive, which the dataset does not hold. It "
+                 "is counted apart.",
+}
+CLAIM_KIND_MEANS = {
+    "finding": "A finding of the paper.",
+    "link": "The registry's own check that the dataset is the paper's data. It is not a finding of the paper and "
+            "counts in no paper's totals.",
+}
+RELATION_MEANS = {
+    "primary": "The dataset holds the data the paper was published with.",
+    "reuses": "The paper reuses the dataset from another study.",
+}
+VERIFIER_MEANS = {
+    "agent": "An independent agent, which did not write the notebook.",
+    "person": "A person.",
+    "paper_author": "An author of the paper.",
+}
+MADE_BY_MEANS = {
+    "agent": "An agent made the attempt.",
+    "person": "A person made the attempt.",
+}
+
+
+def api_vocabularies() -> list[dict]:
+    """Every vocabulary of the API files, for the page: the definition in common.schema.json that lists its values,
+    the fields that use it (as HTML), and what each value means. The values are the keys of the builder's own constants where
+    it has them, so a value the builder writes is one the page explains (the tests check both against the schemas)."""
+    about = {k: "about the paper" if k in ABOUT_PAPER else "about the data" for k in FINDING_KINDS}
+    by_tier = {tier: kind for kind, tier in VERIFICATION_TIER.items()}
+    tier_note = {"runs": "No verification has agreed with every outcome yet."}
+    return [
+        {"def": "outcome", "title": "Outcomes", "fields": "<code>outcome</code>, and the keys of every <code>outcome_counts</code>",
+         "values": {k: OUTCOME_MEANS[k] for k in OUTCOMES}},
+        {"def": "blocked_by", "title": "Blocked reasons", "fields": "<code>blocked_by</code>",
+         "values": {k: BLOCKED_MEANS[k] for k in BLOCKED_BY}},
+        {"def": "tier", "title": "Verification tiers", "fields": "<code>tier</code>",
+         "values": {k: f"{label}. " + tier_note.get(k, "The latest verification is of kind "
+                                                    f"<code>{by_tier.get(k)}</code> and agrees with every outcome.")
+                    for k, label in TIERS.items()}},
+        {"def": "finding_kind", "title": "Finding kinds", "fields": "<code>kind</code> of a finding",
+         "values": {k: f"{label}. A finding of this kind is {about[k]}, unless its record says otherwise."
+                    for k, label in FINDING_KINDS.items()}},
+        {"def": "severity", "title": "Severity", "fields": "<code>severity</code>", "values": SEVERITY_MEANS},
+        {"def": "finding_scope", "title": "Finding scope", "fields": "<code>scope</code>", "values": SCOPE_MEANS},
+        {"def": "finding_status", "title": "Finding status", "fields": "<code>status</code> of a finding",
+         "values": {k: FINDING_STATUS_MEANS[k] for k in FINDING_STATUS}},
+        {"def": "dataset_status", "title": "Dataset status", "fields": "<code>status</code> of a dataset",
+         "values": {k: STATUS_MEANS[k] for k in STATUS}},
+        {"def": "paper_status", "title": "Paper status", "fields": "<code>status</code> of a paper", "values": PAPER_STATUS_MEANS},
+        {"def": "claim_data", "title": "Claim data", "fields": "<code>data</code> of an outcome", "values": CLAIM_DATA_MEANS},
+        {"def": "claim_kind", "title": "Claim kinds", "fields": "<code>kind</code> of an outcome", "values": CLAIM_KIND_MEANS},
+        {"def": "relation", "title": "Relations", "fields": "<code>relation</code>", "values": RELATION_MEANS},
+        {"def": "verification_kind", "title": "Verification kinds", "fields": "<code>kind</code> of a verification",
+         "values": {k: VERIFIER_MEANS[k] for k in VERIFICATION_TIER}},
+        {"def": "provenance_kind", "title": "Attempt kinds", "fields": "<code>kind</code> of an attempt",
+         "values": MADE_BY_MEANS},
+    ]
+
+
+_API_SCHEMAS: dict = {}
+
+
+def api_schema(name: str) -> dict:
+    """One of the API's schemas (tools/api_schemas/<name>.schema.json): `common` or one of API_KINDS."""
+    if name not in _API_SCHEMAS:
+        _API_SCHEMAS[name] = json.loads((API_SCHEMAS / f"{name}.schema.json").read_text())
+    return _API_SCHEMAS[name]
+
+
+def api_ref(ref: str, home: str) -> tuple[str, str, dict]:
+    """What a `$ref` in the schema `home` names: the schema it is in, the definition's name and the definition."""
+    file, _, pointer = ref.partition("#/$defs/")
+    name = file.removesuffix(".schema.json") or home
+    return name, pointer, api_schema(name)["$defs"][pointer]
+
+
+# The definitions of common.schema.json that the page shows once, in a table of their own, and names from every
+# field that holds one.
+API_SHARED = ("attempt_fields", "dataset_attempt", "claim_outcome", "finding", "verification", "reconciliation",
+              "outcome_counts", "badge", "badges", "claims_file", "dataset_version", "notebook")
+
+
+def api_properties(node: dict, home: str, shared: bool = False) -> tuple[dict, set, list[str]]:
+    """The fields of an object in a schema: its own and those of each definition it takes whole (`allOf`). Returns
+    the properties, the names of the required ones, and the shared definitions it takes whole, which the page
+    names in place of their fields when `shared` is false; with `shared` their fields are merged in as well."""
+    props, required, named = {}, set(), []
+    for part in node.get("allOf") or []:
+        if "$ref" not in part:
+            continue
+        at, name, target = api_ref(part["$ref"], home)
+        if name in API_SHARED and not shared:
+            named.append(name)
+            continue
+        more, need, also = api_properties(target, at, shared)
+        props.update(more)
+        required |= need
+        named += also
+    props.update(node.get("properties") or {})
+    return props, required | set(node.get("required") or []), named
+
+
+def api_code(text: str) -> str:
+    """A schema's description as HTML: escaped, with `code` between backticks."""
+    return re.sub(r"`([^`]+)`", r"<code>\1</code>", e(text))
+
+
+def api_type(prop: dict, home: str, anchor: str) -> str:
+    """The type of a field, as the page's tables print it: its JSON type, the vocabulary or shared object it holds
+    (a link to that table), and `or null` where it may be null. `anchor` is the id of the table an object of its
+    own gets (api_table)."""
+    if "anyOf" in prop:
+        kinds = [api_type(p, home, anchor) for p in prop["anyOf"] if p.get("type") != "null"]
+        return " or ".join(kinds + ["null"] * any(p.get("type") == "null" for p in prop["anyOf"]))
+    if "allOf" in prop:
+        _, _, named = api_properties(prop, home)
+        return "object: " + " and ".join(
+            f'<a href="#o-{n}">{e(api_schema("common")["$defs"][n]["title"].lower())}</a>' for n in named)
+    if "$ref" in prop:
+        _, name, target = api_ref(prop["$ref"], home)
+        title = e(target.get("title", name).lower())
+        if "enum" in target:
+            return f'string: <a href="#v-{name}">{title}</a>'
+        if name in API_SHARED:
+            return f'object: <a href="#o-{name}">{title}</a>'
+        return f'{target.get("type", "object")} ({title})'
+    kinds = prop.get("type", "object")
+    kinds = list(kinds) if isinstance(kinds, list) else [kinds]
+    if "enum" in prop:
+        values = " or ".join(f"<code>{e(v)}</code>" for v in prop["enum"] if v is not None)
+        return values + (" or null" if None in prop["enum"] else "")
+    out = []
+    for kind in kinds:
+        if kind == "array":
+            item = api_type(prop.get("items") or {}, home, anchor)
+            many = re.sub(r"^(object|string)\b", r"\1s", item)
+            out.append("array of " + (many if many != item or " " in item else item + "s"))
+        elif kind == "object" and prop.get("title") and prop.get("properties"):
+            out.append(f'object: <a href="#{anchor}">{e(prop["title"].lower())}</a>')
+        elif kind == "string" and prop.get("format") == "uri":
+            out.append("string (URL)")
+        elif kind == "string" and prop.get("format") in ("date", "date-time"):
+            out.append("string (date and time)" if prop["format"] == "date-time" else "string (date)")
+        else:
+            out.append(kind)
+    return " or ".join(out)
+
+
+def api_table(node: dict, home: str, anchor: str, title: str, lead: str = "", level: int = 3) -> str:
+    """One object of a schema as a table of its fields (name, type, meaning), followed by a table for each object
+    of its own that a field holds (one with a title and fields, such as a row of the index). A field the schema
+    does not require is marked optional. The table scrolls sideways by itself on a narrow screen."""
+    props, required, named = api_properties(node, home)
+    rows_, nested = "", ""
+    for name, prop in props.items():
+        inner = prop.get("items", prop) if prop.get("type") == "array" else prop
+        own = f"{anchor}-{name}"
+        if inner.get("type") == "object" and inner.get("title") and inner.get("properties"):
+            nested += api_table(inner, home, own, f'{title}: <code>{e(name)}</code>',
+                                api_code(inner.get("description", "")), level=4)
+        optional = "" if name in required else ' <span class="opt">optional</span>'
+        rows_ += (f'<tr><th scope="row"><code>{e(name)}</code>{optional}</th>'
+                  f'<td>{api_type(prop, home, own)}</td><td>{api_code(prop.get("description", ""))}</td></tr>')
+    also = "".join(
+        f'<p class="fields-also">It also has every field of '
+        f'<a href="#o-{n}">{e(api_schema("common")["$defs"][n]["title"].lower())}</a>.</p>' for n in named)
+    lead = f'<p class="fields-lead">{lead}</p>' if lead else ""
+    return (f'<h{level} class="fields-head" id="{anchor}">{title}</h{level}>{lead}'
+            f'<div class="table-scroll"><table class="fields"><thead><tr><th scope="col">Field</th>'
+            f'<th scope="col">Type</th><th scope="col">Meaning</th></tr></thead><tbody>{rows_}</tbody></table></div>'
+            f'{also}{nested}')
+
+
+def api_example(data: dict) -> dict | None:
+    """A real dataset, paper, attempt, claim and person for the page's example links and its worked examples, chosen
+    from the data at each build so that the links never go stale: the first DANDI dataset, by id, with a badge (so
+    a verified attempt), whose current attempt has an open finding, a listed paper and an author with an ORCID iD.
+    None when the registry has no such dataset (a demo build)."""
+    people = author_index(data)
+    for key, atts in sorted(current_attempts(data).items()):
+        if split_key(key)[0] != "dandi" or not badge_of(data, key):
+            continue
+        for a in atts:
+            q = paper_of(data, a)
+            claim = next((o for o in a["outcomes"] if o["outcome"] != "blocked" and o["notes"]
+                          and re.fullmatch(r"[\w.-]+", o["claim"])), None)
+            orcid = next((p["orcid"] for p in (authors_of(data, q["doi"]) if q else [])
+                          if p.get("orcid") in people), None)
+            if (q and claim and orcid and not a.get("deprecated") and a["tier"] != "runs"
+                    and any(f.get("scope") != "fixed" for f in a["findings"])):
+                return {"key": key, "dataset": page_of(key).removeprefix("datasets/").rstrip("/"),
+                        "label": dataset_label(key), "paper": q["key"], "byline": q["byline"], "attempt": a["id"],
+                        "claim": claim["claim"], "orcid": orcid}
+    return None
+
+
+def api_examples(example: dict) -> list[dict]:
+    """The page's worked examples: for each, a title, a sentence, a command line with curl and jq, and the same in
+    Python with the standard library only. They read the published site, at addresses the build chose
+    (api_example); the tests run each one against the built files."""
+    index = SITE_URL + "api/index.json"
+    dataset = SITE_URL + f'api/datasets/{example["dataset"]}.json'
+    attempt = SITE_URL + f'api/attempts/{example["attempt"]}.json'
+    start = "import json\nfrom urllib.request import urlopen\n\n"
+    return [
+        {"id": "example-findings", "title": "Every open finding on one dataset",
+         "text": f'The findings about {example["label"]} in its current attempts, leaving out an attempt that was set '
+                 "aside and a finding that a later version of the dataset fixed. Each line has the finding's scope, "
+                 "its severity, its kind and its statement.",
+         "sh": f"curl -s {dataset} \\\n"
+               "  | jq -r '.attempts[] | select(.deprecated == \"\") | .findings[] | select(.scope != \"fixed\")\n"
+               "           | [.scope, .severity // \"unrated\", .kind, .statement] | @tsv'",
+         "py": start + f'with urlopen("{dataset}") as response:\n'
+               "    dataset = json.load(response)\n"
+               'for attempt in dataset["attempts"]:\n'
+               '    if attempt["deprecated"]:  # the reason it was set aside; empty for an attempt that stands\n'
+               "        continue\n"
+               '    for finding in attempt["findings"]:\n'
+               '        if finding["scope"] != "fixed":\n'
+               '            print(finding["scope"], finding["severity"] or "unrated", finding["kind"],\n'
+               '                  finding["statement"], sep="\\t")'},
+        {"id": "example-blocked", "title": "Every paper with a blocked claim",
+         "text": "From the index alone: each paper with at least one blocked claim in its current attempts, with the "
+                 "number of blocked claims and the paper's page.",
+         "sh": f"curl -s {index} \\\n"
+               "  | jq -r '.papers[] | select(.outcome_counts != null and .outcome_counts.blocked > 0)\n"
+               "           | [.key, .outcome_counts.blocked, .url] | @tsv'",
+         "py": start + f'with urlopen("{index}") as response:\n'
+               "    index = json.load(response)\n"
+               'for paper in index["papers"]:\n'
+               '    counts = paper["outcome_counts"]  # null for a paper with no attempt\n'
+               '    if counts and counts["blocked"] > 0:\n'
+               '        print(paper["key"], counts["blocked"], paper["url"], sep="\\t")'},
+        {"id": "example-claim", "title": "One claim's outcome and notes",
+         "text": f'The claim <code>{e(example["claim"])}</code> of {e(example["byline"])} in the attempt '
+                 f'<code>{e(example["attempt"])}</code>: its outcome, the reason if it was blocked, and the notes.',
+         "sh": f"curl -s {attempt} \\\n"
+               f"  | jq '.outcomes[] | select(.claim == \"{example['claim']}\") | {{outcome, blocked_by, notes}}'",
+         "py": start + f'with urlopen("{attempt}") as response:\n'
+               "    attempt = json.load(response)\n"
+               'for outcome in attempt["outcomes"]:\n'
+               f'    if outcome["claim"] == "{example["claim"]}":\n'
+               '        shown = {key: outcome[key] for key in ("outcome", "blocked_by", "notes")}\n'
+               "        print(json.dumps(shown, indent=2, ensure_ascii=False))"},
+        {"id": "example-totals", "title": "Counts of outcomes across the registry",
+         "text": "From the index alone: the four outcome counts summed over every current attempt that was not set "
+                 "aside. An attempt's counts in the index cover all the claims of its paper, wherever their data "
+                 "are.",
+         "sh": f"curl -s {index} \\\n"
+               "  | jq '[.attempts[] | select(.current and (.deprecated | not)) | .outcome_counts | to_entries[]]\n"
+               "        | group_by(.key) | map({(.[0].key): (map(.value) | add)}) | add'",
+         "py": "import json\nfrom collections import Counter\nfrom urllib.request import urlopen\n\n"
+               f'with urlopen("{index}") as response:\n'
+               "    index = json.load(response)\n"
+               "totals = Counter()\n"
+               'for attempt in index["attempts"]:\n'
+               '    if attempt["current"] and not attempt["deprecated"]:\n'
+               '        totals.update(attempt["outcome_counts"])\n'
+               "print(json.dumps(dict(sorted(totals.items())), indent=2))"},
+    ]
+
+
+def page_api(data: dict) -> str:
+    """The registry's data as JSON, for someone who builds on them: a developer, an archive's curator or an agent.
+    What the files are and where, every field of each (drawn from the schemas, api_table), what each value means
+    (api_vocabularies), worked examples (api_examples), and what is meant to stay as it is."""
+    root = "../"
+    example = api_example(data)
+    examples = api_examples(example) if example else []
+    address = {"index": "index.json",
+               "dataset": f'datasets/{example["dataset"]}.json' if example else None,
+               "paper": f'papers/{example["paper"]}.json' if example else None,
+               "attempt": f'attempts/{example["attempt"]}.json' if example else None,
+               "author": f'authors/{example["orcid"]}.json' if example else None}
+    holds = {
+        "index": "One short row for each dataset, paper, attempt and person, with its status or its outcome counts, "
+                 "its page and its JSON file. Start here.",
+        "dataset": "One dataset: the current attempts on it in full, its papers and the claims read from them, its "
+                   "contributors and its badges.",
+        "paper": "One paper: its claims, the outcome of each claim in each attempt, and its badges.",
+        "attempt": "One attempt in full, as its page shows it: each claim's outcome with its notes, the findings "
+                   "about each dataset, the verifications and the transcripts.",
+        "author": "One person: their papers, their datasets and their badges.",
+    }
+    names = {"index": "Index", "dataset": "Dataset", "paper": "Paper", "attempt": "Attempt", "author": "Person"}
+    files = "".join(
+        f'<tr><th scope="row">{names[k]}</th><td><code>{e(API_FILES[k])}</code></td>'
+        f'<td>{holds[k]}</td>'
+        f'<td>{f"""<a href="{e(address[k])}">{e(address[k].rsplit("/", 1)[-1])}</a>""" if address[k] else ""}</td>'
+        f'<td><a href="schemas/{k}.schema.json">Schema</a></td></tr>' for k in API_KINDS)
+    common = api_schema("common")
+    tables = "".join(
+        f'<div class="panel">'
+        + api_table(api_schema(k), k, f"f-{k}", f'{names[k]}: <code>{e(API_FILES[k])}</code>') + "</div>"
+        for k in API_KINDS)
+    shared = "".join(
+        '<div class="panel">'
+        + api_table(common["$defs"][n], "common", f"o-{n}", e(common["$defs"][n]["title"]),
+                    api_code(common["$defs"][n].get("description", ""))) + "</div>"
+        for n in API_SHARED)
+    vocabularies = "".join(
+        f'<div class="panel"><h3 class="fields-head" id="v-{v["def"]}">{e(v["title"])}</h3>'
+        f'<p class="fields-lead">In {v["fields"]}.</p>'
+        f'<div class="table-scroll"><table class="fields vocab"><thead><tr><th scope="col">Value</th>'
+        f'<th scope="col">Meaning</th></tr></thead><tbody>'
+        + "".join(f'<tr><th scope="row"><code>{e(k)}</code></th><td>{meaning}</td></tr>'
+                  for k, meaning in v["values"].items())
+        + "</tbody></table></div></div>" for v in api_vocabularies())
+    worked = "".join(
+        f'<div class="panel" id="{x["id"]}"><h3 class="fields-head">{x["title"]}</h3><p>{x["text"]}</p>'
+        f'<pre class="snippet term" data-example="sh">{e(x["sh"])}</pre>'
+        f'<pre class="snippet term" data-example="py">{e(x["py"])}</pre></div>' for x in examples)
+    worked = (f'''<h2 class="section-head" id="examples">Examples</h2>
+  <p class="section-lead">Each example is given twice: as a command line with <code>curl</code> and
+  <a href="https://jqlang.org/">jq</a>, and in Python with the standard library only. The addresses are those of
+  real records, chosen when the site was built.</p>
+  {worked}''' if worked else "")
+    body = f'''<header class="page">
+  <h1>The registry as JSON</h1>
+  <p class="lede">Every dataset, paper, attempt and person in the registry has a JSON file with its full record, and
+  one index lists them all. Use the files to show Encore's results on another site, to study the outcomes, or to give
+  them to an agent.</p>
+  <p class="hero-actions"><a class="button" href="index.json">Open the index</a>
+  <a class="button secondary" href="#fields">Fields</a>
+  <a class="button secondary" href="#examples">Examples</a></p>
+</header>
+<main class="journals check apidoc">
+  <div class="grid2">
+    <div class="panel" id="access"><h2>Access</h2>
+      <p>The files are static and are written again each time the site is built. Reading them needs no key and no
+      account, and the registry sets no rate limit of its own. Each address starts with
+      <code>{SITE_URL}</code>.</p>
+      <p>A copy may be kept for five minutes by a cache. A reader that needs every record should clone the
+      <a href="#bulk">repository</a>, not request every file.</p></div>
+    <div class="panel" id="license"><h2>License and caution</h2>
+      <p>The registry's records are in the public domain (<a href="{REPO_URL}/blob/main/LICENSE-data">CC0</a>). You
+      may use them without asking. A link back to the page of the record (<code>url</code>) is welcome.</p>
+      <p>Each file has a <code>caution</code> sentence to show next to any outcome: “{e(CAUTION)} It may be a failure
+      of the attempt.”</p></div>
+  </div>
+  <h2 class="section-head" id="files">Files</h2>
+  <div class="panel">
+    <div class="table-scroll"><table class="fields files"><thead><tr><th scope="col">File</th>
+    <th scope="col">Address</th><th scope="col">Contents</th><th scope="col">Example</th>
+    <th scope="col">Schema</th></tr></thead><tbody>{files}</tbody></table></div>
+    <p><code>&lt;archive&gt;</code> and <code>&lt;id&gt;</code> are the two parts of a dataset's key in lower case:
+    <code>dandi:000003</code> is at <code>api/datasets/dandi/000003.json</code>. <code>&lt;key&gt;</code> is a
+    paper's key, the last part of its page's address. An attempt's <code>&lt;id&gt;</code> is its paper's key and
+    a number. The index gives the address of every file in the <code>api</code> field of its row, so a reader
+    never needs to build an address.</p>
+    <p>Every dataset with a page has a file: one with an attempt, and one whose paper's claims have been read and
+    not yet tested. Every paper listed has a file, tested or not. Every attempt has a file, current or replaced.
+    Every person with an ORCID iD who is an author of a listed paper or a contributor of a listed dataset has a
+    file. Any other address answers 404.</p>
+    <p>The schemas are <a href="https://json-schema.org/draft/2020-12">JSON Schema 2020-12</a>, under
+    <code>api/schemas/</code>. They share their vocabularies and objects in
+    <a href="schemas/common.schema.json">common.schema.json</a>.</p></div>
+  <h2 class="section-head" id="fields">Fields</h2>
+  <p class="section-lead">One table for each file, drawn from its schema. A field marked optional is absent from
+  some files. Every other field is in every file, and may be <code>null</code> only where its type says so.</p>
+  {tables}
+  <h2 class="section-head" id="objects">Shared objects</h2>
+  <p class="section-lead">Objects that more than one file holds. A dataset's file and an attempt's file show an
+  attempt with the same fields.</p>
+  {shared}
+  <h2 class="section-head" id="vocabularies">Vocabularies</h2>
+  <p class="section-lead">The values a field can take, and what each means. The
+  <a href="{PROTOCOL_URL}">protocol</a> defines them in full.</p>
+  <div class="grid2 vocabs">{vocabularies}</div>
+  <div class="panel" id="counts"><h3 class="fields-head">Outcome counts</h3>
+    <p>A dataset's file counts its claims in four groups, so that an outcome that may reflect data from outside
+    the dataset is not read as a judgement of the dataset.</p>
+    <ul class="receives">
+      <li><code>outcome_counts</code>: the paper's findings that rest on the dataset alone
+      (<code>data</code> is <code>dataset</code> or <code>with_labels</code>).</li>
+      <li><code>outcome_counts_with_outside_data</code>: the findings whose test also uses data from outside the
+      dataset (<code>with_inputs</code>).</li>
+      <li><code>outcome_counts_elsewhere</code>: the findings on data the paper deposited in another archive
+      (<code>elsewhere</code>).</li>
+      <li><code>outcome_counts_links</code>: the registry's checks that the dataset is the paper's data
+      (<code>kind</code> is <code>link</code>). These are not findings of the paper.</li>
+    </ul>
+    <p>The <code>outcome_counts</code> of a paper, of an attempt in the index, of a result in a paper's file and
+    of a person are the first three groups together: every finding of the paper, wherever its data are. The
+    <code>outcome_counts</code> of a dataset in the index are the first group alone. A current attempt is the
+    latest attempt on a paper for a dataset. An attempt that was set aside (<code>deprecated</code>) counts in no
+    total.</p></div>
+  {worked}
+  <h2 class="section-head" id="stability">Stability</h2>
+  <div class="grid2">
+    <div class="panel"><h2>Addresses</h2>
+      <p>The five addresses under <a href="#files">Files</a> are meant to stay. An attempt's file stays at its
+      address when a later attempt replaces it, and its <code>current</code> turns <code>false</code>.</p>
+      <p>Two earlier addresses are kept for the sites that read them. A DANDI dataset with an attempt also has its
+      file at <code>api/dandiset/&lt;id&gt;.json</code>, with the fields from <code>dataset</code> to
+      <code>badges</code> and no others. <code>registry.json</code>, which once held every record in one file,
+      now holds only the addresses of the index and of the other files.</p></div>
+    <div class="panel"><h2>Fields</h2>
+      <p>The fields in the tables on this page are meant to keep their names, their types and their meanings. The
+      schemas mark each of them as required, apart from those marked optional. A test in the registry validates
+      every file of a build against its schema, and fails when a build writes a field that the schemas do not
+      describe.</p>
+      <p>Fields may be added, and a vocabulary may gain a value. A reader should ignore a field it does not know,
+      and should treat a value it does not know as it treats <code>other</code>.</p></div>
+    <div class="panel"><h2>Updates</h2>
+      <p>The site is built again on every change to the registry, so the files change when an attempt, a claims
+      file or a paper is merged. The <code>generated</code> field of each file is the time of the registry's
+      latest change in that build, in UTC. Two files with the same <code>generated</code> describe the same
+      state of the registry.</p>
+      <p>Counts can go down as well as up: a newer attempt replaces an older one, and an attempt can be set
+      aside.</p></div>
+    <div class="panel"><h2>Limits</h2>
+      <p>The files under <code>data/</code> feed the site's own lists and may change without notice. The objects
+      that the tables leave undescribed (<code>statistics</code>, <code>entries</code>, <code>agent</code>,
+      <code>runner</code>, <code>missing_datasets</code>) follow the
+      <a href="{PROTOCOL_REPO_URL}/tree/main/schemas">schemas of the source records</a>.</p></div>
+  </div>
+  <div class="panel contact-panel" id="bulk"><h2>Bulk use, badges and questions</h2>
+    <p>For every record at once, clone the <a href="{REPO_URL}">registry's repository</a>. It holds the source
+    records as YAML and JSON files (<code>attempts/</code>, <code>claims/</code>, <code>papers/</code>,
+    <code>targets/</code>), the notebooks of every attempt (<code>entries/</code>) and the agents' transcripts
+    (<code>transcripts/</code>).</p>
+    <p>To show a badge for a dataset, a paper or a person, see <a href="{BADGES_DOC_URL}">Badges</a>. To ask a
+    question or report a problem with these files, open an <a href="{ISSUES_URL}">issue in the registry</a>.</p></div>
+</main>'''
+    return shell(data, f"The registry as JSON · {SITE_NAME}", root, "api", body, path="api/",
+                 description="The Encore registry's JSON files: an index and one file for each dataset, paper, "
+                             "attempt and person, with every field, the vocabularies, schemas and worked examples.")
 
 
 ABOUT_STEPS = [
@@ -2437,22 +4284,30 @@ ABOUT_STEPS = [
     ("Record and publish",
      "The attempt is added to the registry's records. The notebook runs again in a clean environment, "
      "and once the checks pass the attempt is merged and appears here."),
+    ("The paper's authors respond",
+     "At any time after, an author of the paper who thinks the attempt is wrong, or who has something to add, can "
+     "respond with the form on the paper's page. Once a maintainer confirms who wrote the response, it is shown on "
+     "the paper's page with the attempt. What the response adds, such as how something was computed or where some "
+     "data are, goes to a new attempt as notes. Its author reads the notes with the paper, does not see the earlier "
+     "attempts, and tests every claim against the same criterion."),
 ]
 # Who does each step, as the diagram on the About page labels it (docs/pipeline.md, "Steps").
 ABOUT_ROLES = ["Queue runner", "Reader agents", "Author agent", "Verifier agent", "Verifier agent",
-               "Checks, then the recorder agent"]
+               "Checks, then the recorder agent", "Paper's authors"]
 
 
 def about_flow() -> str:
-    """The six steps of ABOUT_STEPS as a picture: one box a step, with who does it, and the author's revision after
-    each verification. Drawn with the site's colours, so that it follows the theme; the list beside it says the rest."""
-    w, box, gap, pill, pgap = 300, 46, 22, 26, 18
-    parts, y = [], 1
+    """The steps of ABOUT_STEPS as a picture: one box a step, with who does it, the author's revision after each
+    verification, and a line from the authors' response back to the first step, for the new attempt a response
+    can start. Drawn with the site's colours, so that it follows the theme; the list beside it says the rest."""
+    w, box, gap, pill, pgap, side = 300, 46, 22, 26, 18, 44
+    parts, y, tops = [], 1, []
     arrow = lambda y0, y1: (f'<line x1="{w // 2}" y1="{y0}" x2="{w // 2}" y2="{y1 - 2}" class="fa" '
                             f'marker-end="url(#flow-arrow)"/>')
     for i, (head, _) in enumerate(ABOUT_STEPS):
         if i:
             parts.append(arrow(y - gap, y))
+        tops.append(y)
         parts.append(f'<rect x="1" y="{y}" width="{w - 2}" height="{box}" rx="4" class="fb"/>'
                      f'<circle cx="19" cy="{y + box // 2}" r="11" class="fc"/>'
                      f'<text x="19" y="{y + box // 2 + 4}" class="fn">{i + 1}</text>'
@@ -2465,11 +4320,18 @@ def about_flow() -> str:
             parts.append(f'<rect x="{w // 2 - 70}" y="{top + pgap}" width="140" height="{pill}" rx="{pill // 2}" class="fp"/>'
                          f'<text x="{w // 2}" y="{top + pgap + 17}" class="fq">Author revises</text>')
             y = top + pgap + pill + gap
-    label = ("The six steps of an attempt, in order: " + "; ".join(
+    # From the last step round to the first: out of its right side, up beside the boxes, and in at the first's.
+    first, last, x = tops[0] + box // 2, tops[-1] + box // 2, w + side - 20
+    parts.append(f'<path d="M{w} {last}H{x - 8}a8 8 0 0 0 8-8V{first + 8}a8 8 0 0 0-8-8H{w + 3}" class="fl" '
+                 f'marker-end="url(#flow-arrow)"/>'
+                 f'<text transform="translate({x + 15} {(first + last) // 2}) rotate(-90)" class="fq">'
+                 f'New attempt, with the authors’ notes</text>')
+    label = ("The seven steps of an attempt, in order: " + "; ".join(
         f"{i + 1}, {head.lower()}, by the {ABOUT_ROLES[i][0].lower() + ABOUT_ROLES[i][1:]}"
-        for i, (head, _) in enumerate(ABOUT_STEPS)) + ". The author revises after each verification.")
+        for i, (head, _) in enumerate(ABOUT_STEPS)) + ". The author revises after each verification. After the "
+        "authors respond, a new attempt can start again at the first step, with the authors' notes.")
     h = y - gap + 1
-    return (f'<figure class="flow" id="flow"><svg viewBox="0 0 {w} {h}" role="img" aria-label="{e(label)}">'
+    return (f'<figure class="flow" id="flow"><svg viewBox="0 0 {w + side} {h}" role="img" aria-label="{e(label)}">'
             f'<title>{e(label)}</title><defs><marker id="flow-arrow" viewBox="0 0 10 10" refX="9" refY="5" '
             f'markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="fm"/></marker></defs>'
             + "".join(parts) + "</svg></figure>")
@@ -2520,12 +4382,15 @@ var steps=[].slice.call(document.getElementById('pstep').options,1).map(function
 var rank={done:0,waiting:1,deprecated:2,todo:3,none:4};
 var state={q:'',step:'',st:'',col:-1,dir:1,page:1,size:50};
 var $=function(id){return document.getElementById(id);};
+// As list.js: lower case, without accents, so that "jerome" finds "Jérôme".
+var FOLDED={'ß':'ss','æ':'ae','œ':'oe','ø':'o','ł':'l','đ':'d','ð':'d','þ':'th','ı':'i','ħ':'h'};
+function fold(t){return String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[ßæœøłđðþıħ]/g,function(c){return FOLDED[c];});}
 function key(tr,col){var td=tr.cells[col],t=td.textContent.trim();
   if(td.dataset.sort!==undefined)return [0,td.dataset.sort];
   return td.classList.contains('ps')?[rank[td.className.split(' ')[1]],t]:[0,t];}
 function cmp(a,b){return a[0]-b[0]||a[1].localeCompare(b[1],undefined,{numeric:true,sensitivity:'base'});}
 function shown(tr){
-  if(state.q&&(tr.cells[0].textContent+' '+tr.cells[1].textContent+' '+tr.cells[2].textContent).toLowerCase().indexOf(state.q)<0)return false;
+  if(state.q&&fold(tr.cells[0].textContent+' '+tr.cells[1].textContent+' '+tr.cells[2].textContent).indexOf(state.q)<0)return false;
   var keys=state.step?[state.step]:steps;
   if(state.st)return keys.some(function(k){return tr.dataset[k]===state.st;});
   return true;}
@@ -2552,7 +4417,7 @@ function draw(){
       return '<option value="'+s+'"'+(s===state.size?' selected':'')+'>'+s+' per page</option>';}).join('')+'</select>';}
 var timer;
 $('pq').addEventListener('input',function(){clearTimeout(timer);timer=setTimeout(function(){
-  state.q=$('pq').value.trim().toLowerCase();state.page=1;draw();},120);});
+  state.q=fold($('pq').value.trim());state.page=1;draw();},120);});
 $('pstep').addEventListener('change',function(){state.step=this.value;state.page=1;draw();});
 $('pstate').addEventListener('change',function(){state.st=this.value;state.page=1;draw();});
 table.tHead.addEventListener('click',function(ev){var b=ev.target.closest('button.sort');if(!b)return;
@@ -2651,7 +4516,7 @@ def page_pipeline(data: dict) -> str:
     html_ = f'''<header class="page">
   <h1>Pipeline</h1>
   <p class="lede">Every paper, and where it stands in the
-  <a href="{REPO_URL}/blob/main/docs/pipeline.md">pipeline</a>: the match to its datasets, its text, the claims
+  <a href="{PROTOCOL_BLOB}/docs/pipeline.md">pipeline</a>: the match to its datasets, its text, the claims
   read from it and their check, the attempt, the questions it raised, and verification. A dataset whose paper
   match is still to make is listed under the paper its archive names. {len(waiting):,}
   paper{"s are" if len(waiting) != 1 else " is"} waiting on a person, {papers_missing:,} of them for a text to
@@ -2690,37 +4555,24 @@ def attempted_archives(data: dict) -> list[str]:
 
 
 def page_about(data: dict) -> str:
-    """How an attempt is made: the agents, their roles, and where they run; and what the site has for a paper's
-    authors and for the archives that hold its data."""
+    """How an attempt is made: the agents, their roles, and where they run. Its last two panels point a paper's
+    authors and the archives that hold its data to their own pages (page_labs, page_archives)."""
     root = "../"
     names = [ARCHIVES.get(k, {}).get("name", k) for k in attempted_archives(data)]
     archives = (", ".join(names[:-1]) + " and " + names[-1]) if len(names) > 1 else (names[0] if names else "public archives")
     steps = "".join(f'<li><h3>{e(head)}</h3><p>{e(text.replace("{archives}", archives))}</p></li>'
                     for head, text in ABOUT_STEPS)
-    # The badge shown is that of the first dataset with one, so that it is always a real badge.
-    order = list(ARCHIVES)
-    shown = next((k for k in sorted({a["key"] for a in data["attempts"]},
-                                    key=lambda k: (order.index(split_key(k)[0]) if split_key(k)[0] in order else 99, k))
-                  if badge_of(data, k)), None)
-    if shown:
-        badge = badge_of(data, shown)
-        archive_, ident_ = split_key(shown)
-        example = (f'<p class="about-badge"><a href="{root}{e(page_of(shown))}"><img src="{root}badge/{e(archive_)}/'
-                   f'{e(ident_)}.svg" alt="{e(badge["alt"])}"></a> <span class="small muted">The badge of '
-                   f'{e(dataset_label(shown))}</span></p>')
-    else:
-        example = ""
     body = f'''<header class="page">
-  <h1>How the registry works</h1>
+  <h1>The method</h1>
   <p class="lede">Every attempt here is made by AI agents, in a fixed sequence of roles, following a
-  <a href="{REPO_URL}/blob/main/docs/protocol.md">written protocol</a>. The readers, the author and the verifiers are
+  <a href="{PROTOCOL_BLOB}/docs/protocol.md">written protocol</a>. The readers, the author and the verifiers are
   separate runs that do not share their reasoning.</p>
 </header>
 <main class="about">
   <div class="panel"><h2>An attempt, step by step</h2>
     <div class="flowwrap">{about_flow()}<ol class="steps">{steps}</ol></div></div>
   <div class="grid2" style="margin-top:16px">
-    <div class="panel"><h2>Where the agents run</h2>
+    <div class="panel"><h2>The agents' environment</h2>
       <p>Each role runs in GitHub Actions on a fresh machine with no personal configuration. The agent's commands
       cannot see the credentials it runs on, and a verifier sees only the materials it is given: the repository is
       removed before it starts. Each run commits its work, its cleaned transcript and its report, so every step can
@@ -2731,7 +4583,7 @@ def page_about(data: dict) -> str:
       <p>An outcome says what one attempt could recover from the data in a dataset, with the methods available to it.
       A failure to reproduce may be a failure of the attempt, and is not a finding that the paper is wrong. Claims that
       also use data from outside the dataset, or that rest on data the paper deposited in another archive, are counted
-      apart. <a href="{root}#caution">More on reading outcomes</a></p></div>
+      apart. <a href="{root}registry/#caution">More on reading outcomes</a></p></div>
     <div class="panel"><h2>Repeat attempts</h2>
       <p>When a dataset changes, for example after its data are corrected, or when the protocol changes, a new attempt
       can be made on the same paper. Its author does not see the earlier attempt. Once the new attempt is verified, a
@@ -2744,19 +4596,15 @@ def page_about(data: dict) -> str:
   </div>
   <div class="grid2" style="margin-top:16px">
     <div class="panel" id="authors"><h2>For authors</h2>
-      <p>Each paper's page and each attempt's page link to a <a href="{RESPOND_URL}">form for responding</a> to the
-      attempt. Once a maintainer confirms who wrote a response, it is shown on the paper's page
-      (<a href="{REPO_URL}/blob/main/docs/author-responses.md">how responses are handled</a>). Each author whose
-      ORCID iD the registry knows has a page with their papers, their datasets and their badges. Find yours in the
-      <a href="{root}authors/">list of authors</a>.</p></div>
+      <p>An author can find their papers in the <a href="{root}authors/">list of authors</a>, respond to an attempt
+      and show a badge. <a href="{root}labs/">Encore for authors and labs</a> says how.</p></div>
     <div class="panel" id="archives"><h2>For archives</h2>
-      <p>Each dataset an attempt has used has a page with what the attempts found about its data. The
-      <a href="{root}datasets/">list of datasets</a> has them all. A dataset with findings reproduced from it has a
-      badge, which an archive or the dataset's owner can show on their own page. Each of these datasets also has a JSON file
-      with the same numbers (<a href="{REPO_URL}/blob/main/docs/badges.md">how to use the badges</a>).</p>{example}</div>
+      <p>An archive can read what the attempts found about each of its datasets in the
+      <a href="{root}datasets/">list of datasets</a>, show a dataset's badge and ask for more attempts.
+      <a href="{root}archives/">Encore for archives</a> says how.</p></div>
   </div>
 </main>'''
-    return shell(data, f"How the registry works · {SITE_NAME}", root, "about", body, path="about/",
+    return shell(data, f"The method · {SITE_NAME}", root, "method", body, path="method/",
                  description="How AI agents attempt to reproduce papers from their open data in public archives: "
                              "the claims, the reader, author and verifier roles, and where the agents run.")
 
@@ -2833,7 +4681,7 @@ def page_list(data: dict, kind: str) -> str:
             "blocked_by": {**BLOCKED_BY, "(none)": "No blocked claim"},
             "tier": {**TIERS, "runs": "Not yet verified", "(none)": "Not attempted"},
             "status": {**STATUS, "claims": "Claims read, not yet attempted"} if kind == "papers" else STATUS,
-            "found": {**FINDING_KINDS, "(none)": "None recorded"},
+            "found": {CHANGES_RESULTS: CHANGES_LABEL, **FINDING_KINDS, "(none)": "None recorded"},
             "tested": {**VERSION_STATES, "(none)": "Attempt set aside, to redo"},
             "attempted": {"yes": "Has a paper attempted", "no": "None attempted yet"},
             "paper_count": {"one": "One paper", "several": "Several papers", "(none)": "None listed"},
@@ -3105,7 +4953,7 @@ def responses_block(data: dict, paper: dict, attempt: dict | None = None, root: 
     return (f'<div class="author-responses"><h2>Responses from the paper&rsquo;s authors</h2>'
             f'{"<ul>" + items + "</ul>" if items else ""}{wait}<p class="sub small">An author can say whether the '
             f'outcomes are right with the form linked under this ("Respond to this attempt"). '
-            f'<a href="{REPO_URL}/blob/main/docs/author-responses.md">How responses are handled</a>.</p></div>')
+            f'<a href="{PROTOCOL_BLOB}/docs/author-responses.md">Handling of responses</a>.</p></div>')
 
 
 def summary_para(text: str, label: str | None = None) -> str:
@@ -3189,21 +5037,84 @@ def attempts_timeline(data: dict, dandiset: str, root: str, shown: list[dict], p
             f'<p class="sub small" style="margin-top:10px">{intro}</p><ol class="timeline">{items}</ol></details>')
 
 
-def finding_tags(f: dict) -> str:
-    tags = (f'<span class="tag status-{e(f["status"])}">{FINDING_STATUS[f["status"]]}</span>'
-            if f.get("status") else "")
+CHANGES_RESULTS = "changes_results"   # in the lists' `found`, beside the kinds: a dataset or paper with such a finding
+CHANGES_LABEL = "Changes results"
+CHANGES_NOTE = ("The data are wrong in a way the files do not show, so an analysis that takes them as given comes out "
+                "wrong. Each was checked against the notebook&rsquo;s outputs by someone other than the "
+                "attempt&rsquo;s author.")
+
+
+def scope_tags(f: dict) -> str:
+    """For a finding seen in an earlier version of its dataset (finding_scope): that a later version fixed it, or
+    that nobody has looked for it in the newest."""
+    seen = ", ".join(f.get("seen_in") or [])
+    if f.get("scope") == "fixed":
+        return (f'<span class="tag status-fixed" title="Seen in version {e(seen)}. The attempt looked for it in '
+                f'{e(f["fixed_in"])} and it was gone.">Fixed in {e(f["fixed_in"])}</span>')
+    if f.get("scope") == "older":
+        return (f'<span class="tag status-older" title="Seen in version {e(seen)}. It has not been looked for in '
+                f'{e(f.get("newest") or "")}, the newest version, so it may be out of date.">Seen in {e(seen)}, '
+                f'not rechecked since</span>')
+    return ""
+
+
+def finding_tags(f: dict, paper: bool = False) -> str:
+    """A finding's tags. On a dataset's page a problem that changes results is marked as one only while it is in the
+    newest version; on a paper's page (`paper`) always, since the paper's attempt found it in the data it used."""
+    tags = ""
+    if f.get("changes_results") and (paper or counts_now(f)):
+        tags = (f'<span class="tag changes" title="The data are wrong in a way the files do not show; checked against '
+                f'the notebook&rsquo;s outputs">{CHANGES_LABEL}</span>')
+    elif f.get("changes_results"):
+        tags = ('<span class="tag" title="The data of that version were wrong in a way its files did not show; '
+                'checked against the notebook&rsquo;s outputs">Changed results in that version</span>')
+    tags += scope_tags(f)
+    tags += (f'<span class="tag status-{e(f["status"])}">{FINDING_STATUS[f["status"]]}</span>'
+             if f.get("status") else "")
     if f.get("found") == "on_prompt":
         tags += ('<span class="tag" title="Not found by the blind attempt; found when the reconcile step '
                  'checked the earlier finding">found on prompt</span>')
     return tags
 
 
-def findings_list(findings: list[dict], root: str, note=None) -> str:
+def finding_anchor(attempt: dict, f: dict) -> str:
+    """A finding's anchor on a page: the id of the attempt that found it and the finding's number in that attempt's
+    record (`n`, the number a reconciliation and a verifier name it by). Neither changes when a page orders its
+    findings differently, so a link to one finding keeps working, and an attempt lists a finding once on any page."""
+    return f'finding-{attempt["id"]}-{f["n"]}'
+
+
+def finding_open(anchor: str | None) -> str:
+    """The opening tag of a finding's list item: with its anchor, when it has one."""
+    return f'<li class="finding" id="{e(anchor)}">' if anchor else "<li>"
+
+
+def finding_link(anchor: str | None) -> str:
+    """A small link to the finding itself, for copying its address."""
+    return (f'<a class="finding-link" href="#{e(anchor)}" title="Link to this finding" '
+            f'aria-label="Link to this finding">#</a>') if anchor else ""
+
+
+def finding_code(href: str | None) -> str:
+    """A link from a finding to the cell of the executed notebook whose output shows it, as a claim has to the cell
+    that tests it (cell_href)."""
+    if not href:
+        return ""
+    return (f'<br><a class="finding-code small" href="{e(href)}">See the code that shows this finding</a> '
+            f'<span class="muted small">in the executed notebook, with its output</span>')
+
+
+def findings_list(findings: list[dict], root: str, note=None, anchor=None, code=None) -> str:
     """Findings about the data as a list, each with its kind (a link to the datasets with an open finding of that
-    kind) and, given `note`, a line under it (which attempt found it)."""
+    kind), given `note`, a line under it (which attempt found it), given `anchor` (finding -> its id on the page,
+    finding_anchor), an id and a link to itself, and given `code` (finding -> the address of the cell that shows it),
+    a link to that cell."""
     return "".join(
-        f'<li><span><a class="kind" href="{root}datasets/?found={e(f["kind"])}">'
+        f'{finding_open(anchor(f) if anchor else None)}<span><a class="kind" href="{root}datasets/?found={e(f["kind"])}">'
         f'{e(FINDING_KINDS.get(f["kind"], f["kind"]))}</a></span><span>{finding_tags(f)}{e(f["statement"])}'
+        f'{finding_link(anchor(f) if anchor else None)}'
+        + (finding_code(code(f)) if code else "")
+        + (f'<br><span class="muted small">Checked: {e(f["checked"])}</span>' if f.get("checked") else "")
         + (f'<br><span class="muted small">{note(f)}</span>' if note else "") + '</span></li>'
         for f in findings) or '<li><span></span><span class="muted">None recorded.</span></li>'
 
@@ -3232,6 +5143,10 @@ def page_dataset(data: dict, key: str) -> str:
                    f'; also about {e(", ".join(dataset_label(key_of_dir(x)) for x in named if key_of_dir(x) != key))}'
                    if len(named) > 1 else ""))
     findings = [(f, a) for a in atts for f in a["findings"]]
+    earlier = [(f, a) for f, a in findings if f.get("scope", "current") != "current"]
+    listed = lambda pairs: "".join(findings_list([f], root, note=lambda f, a=a: found_by(a, f),
+                                                 anchor=lambda f, a=a: finding_anchor(a, f),
+                                                 code=lambda f, a=a: cell_href(data, a, f, root)) for f, a in pairs)
     # Open findings under the version of the dataset they were found on, the newest version first: a finding on
     # an older version has not been checked on a newer one unless a later attempt on the same paper says so.
     by_version: dict = {}
@@ -3239,15 +5154,42 @@ def page_dataset(data: dict, key: str) -> str:
         by_version.setdefault(version_text(a), []).append(a)
     findings_html = ""
     for i, (version, group) in enumerate(by_version.items()):
-        n = sum(len(a["findings"]) for a in group)
+        # Under a version, the findings that are in the dataset as it is now; those a later version fixed, and
+        # those seen only in an earlier version, are listed after, apart (finding_scope).
+        now = lambda a: [f for f in a["findings"] if f.get("scope", "current") == "current"]
+        n = sum(len(now(a)) for a in group)
+        if not n and earlier:
+            continue   # every finding of this version is listed under "In earlier versions"
         dates = sorted({a["date"] for a in group})
         when = dates[0] if len(dates) == 1 else f"{dates[0]} to {dates[-1]}"
         older = ("" if i == 0 else ' <span class="tag" title="A newer version was tested too; these findings were '
                  'not checked on it">an older version</span>')
+        # Under its version, the problems that change results come first, under their own heading: a finding is
+        # about the version it was found on, these as much as the others.
+        worst = [(f, a) for a in group for f in now(a) if f["changes_results"]]
+        rest = [(f, a) for a in group for f in now(a) if not f["changes_results"]]
         findings_html += (f'<h3 class="vhead">Dataset {version}{older}<span class="muted small"> · tested {e(when)} · '
-                          f'{n} open finding{"" if n == 1 else "s"}</span></h3><ul class="findings">'
-                          + ("".join(findings_list([f], root, note=lambda f, a=a: found_by(a, f))
-                                     for a in group for f in a["findings"]) or findings_list([], root)) + "</ul>")
+                          f'{n} open finding{"" if n == 1 else "s"}</span></h3>')
+        if worst:
+            findings_html += (f'<h4 class="changes-head">Problems that change results <span class="count">{len(worst)}'
+                              f'</span></h4><p class="sub small" style="margin:4px 0 0">{CHANGES_NOTE}</p>'
+                              f'<ul class="findings">{listed(worst)}</ul>'
+                              + (f'<h4 class="changes-head">Other findings <span class="count">{len(rest)}</span></h4>'
+                                 if rest else ""))
+        if rest or not worst:
+            findings_html += f'<ul class="findings">{listed(rest) or findings_list([], root)}</ul>'
+    if earlier:
+        # Fixed first, then those nobody has looked for since; within each, the problems that changed results.
+        earlier.sort(key=lambda fa: (fa[0]["scope"] != "fixed", not fa[0]["changes_results"]))
+        n_fixed = sum(1 for f, _ in earlier if f["scope"] == "fixed")
+        said = ", ".join(x for x in (f"{n_fixed} fixed since" if n_fixed else "",
+                                     f"{len(earlier) - n_fixed} not rechecked" if len(earlier) - n_fixed else "") if x)
+        findings_html += (f'<h3 class="vhead">In earlier versions<span class="muted small"> · {e(said)}</span></h3>'
+                          '<p class="sub small" style="margin:4px 0 0">Seen in an earlier version of the dataset. '
+                          'A fixed finding was looked for in a later version and was gone. One not rechecked may be '
+                          'out of date: it has not been looked for in the newest version. Neither counts among the '
+                          'dataset&rsquo;s open findings; each still counts for the paper whose attempt found it.</p>'
+                          f'<ul class="findings">{listed(earlier)}</ul>')
     if not atts:
         findings_html = f'<ul class="findings">{findings_list([], root)}</ul>'
     # Findings of an earlier attempt that a repeat attempt found fixed, on the version it ran on.
@@ -3314,8 +5256,7 @@ def page_dataset(data: dict, key: str) -> str:
                   + '. <span class="muted small">Reproduced in full, by attempts an independent verifier checked.</span></p>') if badge else ""
     body = f'''<header class="page">
   <p class="crumbs"><a href="{root}datasets/">Datasets</a> / {e(dataset_label(key))}</p>
-  <div class="dhead"><h1>{e(dataset_label(key))}</h1></div>
-  <p class="sub">{e(name)}</p>
+  <div class="dhead"><h1>{e(name)}</h1></div>
   {people_html(data, contributors_of(data, key), root, noun="contributors")}
   <div style="display:flex;flex-wrap:wrap;gap:6px 8px;margin-top:8px">{tags}</div>
   {f'<p class="sub small" style="margin-top:8px">Tested on dataset {"; ".join(versions)}</p>' if versions else ""}
@@ -3327,7 +5268,7 @@ def page_dataset(data: dict, key: str) -> str:
     <p class="sub small" style="margin-top:12px">Each opens the paper&rsquo;s page, with every claim, its outcome
     and the notebook that tested it.</p>
     <div class="results" style="margin-top:12px">{paper_rows_html or '<p class="empty">None yet.</p>'}</div></section>
-  <section class="panel" id="findings"><h2>Open findings about the data <span class="count">{len(findings)}</span></h2>
+  <section class="panel" id="findings"><h2>Open findings about the data <span class="count">{len(findings) - len(earlier)}</span></h2>
     <p class="sub small" style="margin-top:12px">What the attempts that used this dataset found about the data
     themselves, for its owner and the archive, under the version of the dataset each was found on.</p>
     {findings_html}</section>
@@ -3496,19 +5437,14 @@ def page_dandiset(data: dict, dandiset: str, attempt: dict | None = None, paper:
                             f'<span class="muted small">{e(why)}</span></summary>'
                             f'{by_outcome(blocked, root, a, asked)}</details>')
 
-    all_findings = [f for a in atts for f in a["findings"]]
+    all_findings = [(f, a) for a in atts for f in a["findings"]]
 
-    def finding_tags(f):
-        tags = (f'<span class="tag status-{e(f["status"])}">{FINDING_STATUS[f["status"]]}</span>'
-                if f.get("status") else "")
-        if f.get("found") == "on_prompt":
-            tags += ('<span class="tag" title="Not found by the blind attempt; found when the reconcile step '
-                     'checked the earlier finding">found on prompt</span>')
-        return tags
+    all_findings.sort(key=lambda fa: not fa[0]["changes_results"])   # stable: the record's order within each
     findings_html = "".join(
-        f'<li><span><a class="kind" href="{root}datasets/?found={e(f["kind"])}">'
-        f'{e(FINDING_KINDS.get(f["kind"], f["kind"]))}</a></span><span>{finding_tags(f)}{e(f["statement"])}</span></li>'
-        for f in all_findings) or '<li><span></span><span class="muted">None recorded.</span></li>'
+        f'{finding_open(finding_anchor(a, f))}<span><a class="kind" href="{root}datasets/?found={e(f["kind"])}">'
+        f'{e(FINDING_KINDS.get(f["kind"], f["kind"]))}</a></span><span>{finding_tags(f, paper=True)}{e(f["statement"])}'
+        f'{finding_link(finding_anchor(a, f))}{finding_code(cell_href(data, a, f, root))}</span></li>'
+        for f, a in all_findings) or '<li><span></span><span class="muted">None recorded.</span></li>'
     for a in atts:
         rec = a.get("reconciliation")
         if not rec:
@@ -3590,7 +5526,9 @@ def page_dandiset(data: dict, dandiset: str, attempt: dict | None = None, paper:
         rows_ = [("Attempt record", record), ("Paper", f'<a href="https://doi.org/{e(a["paper"])}">'
                                                      f'{e(a.get("paper_title") or a["paper"])}</a>'),
                  ("Date", e(a["date"])),
-                 ("Made by", ("An agent" if a["kind"] == "agent" else "A person") + f', run by {e(a["accountable"])}')]
+                 ("Made by", ("An agent" if a["kind"] == "agent" else "A person") + f', run by {e(a["accountable"])}'
+                  + (f' in its own GitHub organization ({e(a["outside"])}), with its own API key. Encore&rsquo;s '
+                     f'verifiers check it here like any other attempt.' if a.get("outside") else ""))]
         # The datasets the attempt used, each with its version: a paper's attempt can use several.
         for x in (attempt_sets(data, a) if paper else [a]):
             rows_ += [("Dataset", (f'<a href="{root}{e(page_of(x["key"]))}">{e(x["label"])}</a> ' if paper else "")
@@ -3630,7 +5568,13 @@ def page_dandiset(data: dict, dandiset: str, attempt: dict | None = None, paper:
     archive_link = lambda k, text: (f'<a href="{e(archive_url(k))}" target="_blank" rel="noopener">{text}</a>')
     archive_of = lambda k: e(ARCHIVES.get(split_key(k)[0], {}).get("label", split_key(k)[0]))
     if paper:   # the paper's DOI is under its title, and each dataset's links are in the table of datasets
-        actions = []
+        # The lead also opens the page of each dataset the page's attempts used, where its findings about the data
+        # and its contributors are, so that a reader does not have to find it in the table at the side; a paper
+        # with many datasets links to the table instead.
+        pages = [k for k in about if current_attempts(data).get(k) or k in data.get("claim_files", {})]
+        actions = ([f'<a href="{root}{e(page_of(k))}">Dataset page: {e(dataset_label(k))}</a>' for k in pages]
+                   if len(pages) <= DATASET_LINKS else
+                   [f'<a href="#datasets">Pages of the {len(pages)} datasets</a>'])
     else:
         actions = [archive_link(dandiset, f"View on {archive_of(dandiset)}")]
         actions += [f'<a href="https://doi.org/{e(a["paper"])}">Paper</a>' for a in atts] if len(atts) == 1 else []
@@ -3639,7 +5583,7 @@ def page_dandiset(data: dict, dandiset: str, attempt: dict | None = None, paper:
         actions += [f'<a href="{root}papers/{e(q["key"])}/">{e(q["byline"])}: the paper&rsquo;s page</a>'
                     for q in papers_of(data) if q["doi"] in papers_here and q["attempts"]]
         actions += [f'<a href="{root}api/{page_of(dandiset).rstrip("/")}.json">JSON</a>']
-    actions += [f'<a href="{root}#caution">How to read outcomes</a>']
+    actions += [f'<a href="{root}registry/#caution">Reading outcomes</a>']
     # The author response form (docs/author-responses.md), filled in for the paper and, on an attempt's page or the
     # page of a paper with one current attempt, for the attempt. A response is to a paper's attempt, so the link is
     # on those two pages and not on a dataset's.
@@ -3748,14 +5692,16 @@ def page_dandiset(data: dict, dandiset: str, attempt: dict | None = None, paper:
                       f'<ul class="questions">{question_items}</ul>') if questions else ""
 
     # What the attempts found about the paper itself (its methods, its code, its own consistency): on its page.
-    notes = [f for a in atts for f in a.get("paper_notes") or []] if paper else []
+    notes = [(f, a) for a in atts for f in a.get("paper_notes") or []] if paper else []
     notes_panel = (f'<section class="tabpanel" id="notes"><h2>Notes on the paper</h2>'
                    f'<p class="sub small" style="margin-top:12px">What the attempts found about the paper itself: a '
                    f'method or rule it does not give, a place where it disagrees with itself, published code that '
                    f'does something else. What they found about the data is on each dataset&rsquo;s page.</p>'
                    f'<ul class="findings">' + "".join(
-                       f'<li><span><span class="kind">{e(FINDING_KINDS.get(f["kind"], f["kind"]))}</span></span>'
-                       f'<span>{finding_tags(f)}{e(f["statement"])}</span></li>' for f in notes)
+                       f'{finding_open(finding_anchor(a, f))}<span><span class="kind">'
+                       f'{e(FINDING_KINDS.get(f["kind"], f["kind"]))}</span></span>'
+                       f'<span>{finding_tags(f)}{e(f["statement"])}{finding_link(finding_anchor(a, f))}</span></li>'
+                       for f, a in notes)
                    + '</ul>'
                    # The questions asked about the paper's text are notes on the paper too: one tab holds both.
                    + (f'<h3 id="questions" style="margin-top:28px">Questions about the claims '
@@ -3805,7 +5751,7 @@ def page_dandiset(data: dict, dandiset: str, attempt: dict | None = None, paper:
         for k in listed:
             mine_ = used_rows.get(k, [])
             t = by_target.get(k) or {}
-            n_k = sum(len(x["findings"]) for x in mine_ if not x.get("deprecated"))
+            n_k = sum(1 for x in mine_ if not x.get("deprecated") for f in x["findings"] if f.get("scope") != "fixed")
             has_page = k in current or k in data.get("claim_files", {})
             name_ = (f'<a href="{root}{e(page_of(k))}">{e(dataset_label(k))}</a>' if has_page else e(dataset_label(k)))
             cells = [name_,
@@ -3814,7 +5760,7 @@ def page_dandiset(data: dict, dandiset: str, attempt: dict | None = None, paper:
                      (f'<span title="{t["size_gb"]:,.1f} GB, {t["files"]:,} files">{human_size(t["size_gb"])}</span>'
                       if t.get("size_gb") is not None else ""),
                      "" if not mine_ else
-                     f'<a href="{root}{e(page_of(k))}#findings">{n_k} finding{"" if n_k == 1 else "s"} about the data</a>'
+                     f'<a href="{root}{e(page_of(k))}#findings">{n_k} open finding{"" if n_k == 1 else "s"} about the data</a>'
                      if n_k else '<span class="muted">no findings about the data</span>',
                      archive_link(k, f"on {archive_of(k)}"),
                      f'<a href="{root}api/{page_of(k).rstrip("/")}.json">JSON</a>' if mine_ and k in current else ""]
@@ -3822,6 +5768,26 @@ def page_dandiset(data: dict, dandiset: str, attempt: dict | None = None, paper:
             # findings about it and its links (a cell that only breaks the line, before the findings).
             lines += ("<tr>" + f"<th scope=\"row\">{cells[0]}</th>" + "".join(f"<td>{c}</td>" for c in cells[1:3])
                       + '<td class="sets-break" aria-hidden="true"></td>' + "".join(f"<td>{c}</td>" for c in cells[3:]) + "</tr>")
+            # Under the dataset's line, each problem this paper's attempts found in it that changes results, with
+            # where it stands now: such a problem bears on the paper whichever version it was in, and the dataset's
+            # own page counts it only while it is in the newest version (finding_scope).
+            for x in mine_:
+                for f in ([] if x.get("deprecated") else x["findings"]):
+                    if not f.get("changes_results"):
+                        continue
+                    seen = e(", ".join(f.get("seen_in") or []))
+                    where = (f'A problem in version {seen} of this dataset changed results; version '
+                             f'{e(f["fixed_in"])} fixed it' if f["scope"] == "fixed" else
+                             f'A problem in version {seen} of this dataset changed results; it has not been looked '
+                             f'for in the newest version, {e(f.get("newest") or "")}' if f["scope"] == "older" else
+                             'A problem in this dataset changes results')
+                    # The dataset's page lists the findings of its current attempts: an attempt a later one
+                    # replaced has no anchor there to link to (senzai-2017-01, 2026-11-25).
+                    see = (f' <a href="{root}{e(page_of(k))}#{e(finding_anchor(x, f))}">See the finding</a>'
+                           if any(c["id"] == x["id"] for c in current.get(k, [])) else "")
+                    lines += (f'<tr class="sets-own"><td colspan="{len(cells)}"><span class="tag changes">'
+                              f'{CHANGES_LABEL if f["scope"] == "current" else "Changed results"}</span> {where}.'
+                              f'{see}</td></tr>')
             # Under the dataset's line, the claims that rest on it alone, when they are only some of the paper's:
             # the others also use outside data, or are on data in another archive. What the dataset's own page counts.
             own = outcome_counts([x for x in mine_ if not x.get("deprecated")]) if mine_ else {}
@@ -3834,8 +5800,8 @@ def page_dandiset(data: dict, dandiset: str, attempt: dict | None = None, paper:
                           'outside it, or are on data the paper deposited elsewhere.</span></td></tr>')
         heading = ("Data the paper reuses" if paper["relation"] == ["reuses"] else
                    "Dataset" if len(listed) == 1 else "Datasets")
-        sets = (f'<div class="sets"><table aria-label="{heading}"><caption>{heading}</caption><tbody>{lines}</tbody>'
-                f'</table></div>')
+        sets = (f'<div class="sets" id="datasets"><table aria-label="{heading}"><caption>{heading}</caption><tbody>'
+                f'{lines}</tbody></table></div>')
         # Under the datasets: what else the attempts used, by name. What was taken from each is under Provenance.
         others = other_sources(data, atts, root)
         SHOWN = 6
@@ -3845,7 +5811,7 @@ def page_dandiset(data: dict, dandiset: str, attempt: dict | None = None, paper:
         others_side = (f'<div class="srcs"><p class="srcs-head">Other data and code used</p><ul>'
                        + "".join(_src(o) for o in others[:SHOWN])
                        + (f'<li class="muted">and {len(others) - SHOWN} more</li>' if len(others) > SHOWN else "")
-                       + f'</ul><p class="small"><a href="#provenance">What was taken from each</a></p></div>'
+                       + f'</ul><p class="small"><a href="#provenance">Details of each source</a></p></div>'
                        ) if others else ""
         missing = [m for a in atts for m in a.get("missing_datasets") or []]
         # Why an attempt left a dataset out, in its own words: long, so on request.
@@ -3856,9 +5822,10 @@ def page_dandiset(data: dict, dandiset: str, attempt: dict | None = None, paper:
         here = (f'<a href="{root}papers/{e(paper["key"])}/">{e(paper["byline"])}</a> / Attempt {e(one["id"])}'
                 if one else e(paper["byline"]))
         top = (f'<p class="crumbs"><a href="{root}papers/">Papers</a> / {here}</p>'
-               f'<p class="eyebrow">{e(paper["byline"])}{(" · " + e(journal_name(paper["doi"]))) if journal_name(paper["doi"]) else ""}'
-               f'{(" · attempt " + e(one["id"])) if one else ""}</p>'
-               f'<div class="dhead"><h1>{e(paper["title"])}</h1></div>'
+               # The line above the title gives the journal. The paper's byline, and the attempt on an attempt's
+               # page, are in the crumbs just above it, so they are not said again.
+               + (f'<p class="eyebrow">{e(journal_name(paper["doi"]))}</p>' if journal_name(paper["doi"]) else "")
+               + f'<div class="dhead"><h1>{e(paper["title"])}</h1></div>'
                f'{authors_html(data, paper["doi"], root)}')
         # The result leads (the outcomes and the summary); what the paper is and which data were used are in a
         # column at the side, which goes under the result on a narrow screen.
@@ -3954,17 +5921,18 @@ def claims_list(files: list[dict], titles: dict) -> tuple[str, int]:
         items = ""
         for c in f["claims"]:
             n += 1
-            body = ""
+            said = ""
             if c["quote"]:
-                cite = f'<cite>{e(c["source"])}</cite>' if c["source"] else ""
-                body += f'<blockquote class="quote"><p>{e(c["quote"])}</p>{cite}</blockquote>'
-            if c["criterion"]:
-                body += f'<p class="deviations-title">How it will be judged</p><p class="notes">{e(c["criterion"])}</p>'
+                said = f'<blockquote class="quote"><p>{e(c["quote"])}</p></blockquote>'
+            judged = f'<p class="notes">{e(c["criterion"])}</p>' if c["criterion"] else ""
+            sections = [("From the paper", said or '<p class="notes muted">No quote recorded.</p>'),
+                        ("Criterion", judged)]
+            source = f'<span class="source">{e(c["source"])}</span>' if c["source"] else ""
             items += (f'<li class="claim" id="claim-{e(c["id"])}"><details><summary>'
-                      f'<div class="claim-head"><span class="tag">{e(c["id"])}</span></div>'
-                      f'<p class="statement">{e(c["statement"])}</p></summary>'
-                      f'<div class="claim-body">{body or '<p class="notes muted">No quote recorded.</p>'}</div>'
-                      f'</details></li>')
+                      f'<p class="statement">{e(c["statement"])}</p>'
+                      f'<div class="claim-meta">{source}<a class="claim-id" href="#claim-{e(c["id"])}" '
+                      f'title="The id of this claim, and a link to it">{e(c["id"])}</a></div></summary>'
+                      f'{claim_sections(sections)}</details></li>')
         paper = titles.get(f["paper"].lower()) or f["paper"]
         claims_html += (f'<p class="sub small" style="margin:14px 0 0">From the paper '
                         f'<a href="https://doi.org/{e(f["paper"])}">{e(paper)}</a> · '
@@ -3995,8 +5963,7 @@ def page_claims(data: dict, key: str) -> str:
     name = (target or {}).get("name") or dataset_label(key)
     body = f'''<header class="page">
   <p class="crumbs"><a href="{root}datasets/">Datasets</a> / {e(dataset_label(key))}</p>
-  <div class="dhead"><h1>{e(dataset_label(key))}</h1></div>
-  <p class="sub">{e(name)}</p>
+  <div class="dhead"><h1>{e(name)}</h1></div>
   <div style="display:flex;flex-wrap:wrap;gap:6px 8px;margin-top:8px">{tags}</div>
   <p class="lede">Not attempted yet. These are the claims read from its paper, which an attempt will
   test{("; next in the pipeline: " + e(row["next"].lower())) if row and row["next"] else ""}.</p>
@@ -4019,9 +5986,20 @@ def build(data: dict, output: Path) -> None:
     shutil.copytree(ASSETS, output / "assets", dirs_exist_ok=True)
     for sub in ("papers", "datasets", "dandisets", "data", "api/dandiset"):
         (output / sub).mkdir(parents=True, exist_ok=True)
-    (output / "index.html").write_text(page_overview(data))
+    (output / "index.html").write_text(page_home(data))
+    for sub, page in (("registry", page_overview), ("journals", page_journals),
+                      ("institutions", page_institutions), ("funders", page_funders), ("labs", page_labs),
+                      ("archives", page_archives), ("check", page_check), ("runners", page_runners),
+                      ("contact", page_contact), ("api", page_api)):
+        (output / sub).mkdir(exist_ok=True)
+        (output / sub / "index.html").write_text(page(data))
+    (output / "institutions" / "details").mkdir(exist_ok=True)
+    (output / "institutions" / "details" / "index.html").write_text(page_institutions_details(data))
+    (output / "method").mkdir(exist_ok=True)
+    (output / "method" / "index.html").write_text(page_about(data))
+    # The page was at about/ until it was named for what it holds; links to it there are kept working.
     (output / "about").mkdir(exist_ok=True)
-    (output / "about" / "index.html").write_text(page_about(data))
+    (output / "about" / "index.html").write_text(redirect_page("method/", "../"))
     (output / "pipeline").mkdir(exist_ok=True)
     (output / "pipeline" / "index.html").write_text(page_pipeline(data))
     (output / "data" / "pipeline.json").write_text(json.dumps(pipeline_rows(data), separators=(",", ":")) + "\n")
@@ -4041,7 +6019,7 @@ def build(data: dict, output: Path) -> None:
                 redirect_page(own, "../" * (page_of(key).count("/") + 1)) if own else page_dandiset(data, key, a))
         api = json.dumps({
             "dataset": {"archive": split_key(key)[0], "id": split_key(key)[1], "label": dataset_label(key)},
-            "page": page_of(key), "generated": data["generated"],
+            "page": page_of(key), "generated": data["records_updated"],
             "caution": CAUTION + " It may be a failure of the attempt.",
             "outcome_counts": outcome_counts(attempts),
             "outcome_counts_with_outside_data": outcome_counts(attempts, "with_inputs"),
@@ -4063,7 +6041,8 @@ def build(data: dict, output: Path) -> None:
             svg.with_name(f"{split_key(key)[1]}-outcomes.svg").write_text(outcomes_badge_svg(every))
             svg.with_name(f"{split_key(key)[1]}-card.svg").write_text(card_badge_svg(every))
         (output / "api" / page_of(key).rstrip("/")).parent.mkdir(parents=True, exist_ok=True)
-        (output / "api" / f'{page_of(key).rstrip("/")}.json').write_text(api)
+        (output / "api" / f'{page_of(key).rstrip("/")}.json').write_text(
+            json.dumps({**json.loads(api), **dataset_api_more(data, key)}, indent=1) + "\n")
         # The DANDI pages and API files were at dandisets/<id>/ before; links to them are kept working.
         if split_key(key)[0] == "dandi":
             old = output / "dandisets" / split_key(key)[1]
@@ -4091,7 +6070,7 @@ def build(data: dict, output: Path) -> None:
         (output / "api" / "papers" / f'{p["key"]}.json').write_text(json.dumps({
             "key": p["key"], "doi": p["doi"], "title": p["title"], "byline": p["byline"],
             "journal": journal_name(p["doi"]), "url": SITE_URL + f'papers/{p["key"]}/', "status": p["status"],
-            "generated": data["generated"], "caution": CAUTION + " It may be a failure of the attempt.",
+            "generated": data["records_updated"], "caution": CAUTION + " It may be a failure of the attempt.",
             "authors": [{"name": a["name"], "orcid": a.get("orcid"),
                          "url": SITE_URL + f'authors/{a["orcid"]}/' if a.get("orcid") else None}
                         for a in authors_of(data, p["doi"])],
@@ -4106,6 +6085,15 @@ def build(data: dict, output: Path) -> None:
             "badges": {"reproduced": badge["svg"] if badge else None,
                        "outcomes": every["svg_outcomes"] if every else None,
                        "card": every["svg_card"] if every else None},
+            # The paper's claims as read from it, and how each attempt on it judged them, current or replaced.
+            "claims": data.get("paper_claims", {}).get(p["key"], []),
+            "results": [{"attempt": a["id"], "date": a["date"], "tier": a["tier"],
+                         "current": a["id"] in {x["id"] for x in p["attempts"]},
+                         "deprecated": a.get("deprecated"), "outcome_counts": outcome_counts(a, "paper"),
+                         "outcomes": [{k: o.get(k) for k in ("claim", "outcome", "blocked_by", "data", "kind")}
+                                      for o in a["outcomes"]],
+                         "url": SITE_URL + attempt_path(data, a), "api": SITE_URL + f'api/attempts/{a["id"]}.json'}
+                        for a in paper_attempts(data, p)],
         }, indent=1) + "\n")
         # Every attempt on the paper has an address of its own, which stays when a later attempt replaces it. The
         # paper's one current attempt is read on the paper's page, and its address leads there.
@@ -4131,7 +6119,7 @@ def build(data: dict, output: Path) -> None:
         counts = {x["id"]: x for x in r["papers"]}
         (output / "api" / "authors" / f"{orcid}.json").write_text(json.dumps({
             "orcid": orcid, "name": author["name"], "page": f"authors/{orcid}/", "url": SITE_URL + f"authors/{orcid}/",
-            "generated": data["generated"], "caution": CAUTION + " It may be a failure of the attempt.",
+            "generated": data["records_updated"], "caution": CAUTION + " It may be a failure of the attempt.",
             "badge": badge,
             # Every outcome across their papers, verified or not, and the badges that show them.
             "outcome_counts": every["counts"] if every else None,
@@ -4153,13 +6141,146 @@ def build(data: dict, output: Path) -> None:
         page = output / page_of(key)
         page.mkdir(parents=True, exist_ok=True)
         (page / "index.html").write_text(page_dataset(data, key))
+        # Its JSON file has the same fields as an attempted dataset's, with no attempts yet.
+        (output / "api" / page_of(key).rstrip("/")).parent.mkdir(parents=True, exist_ok=True)
+        (output / "api" / f'{page_of(key).rstrip("/")}.json').write_text(json.dumps({
+            "dataset": {"archive": split_key(key)[0], "id": split_key(key)[1], "label": dataset_label(key)},
+            "page": page_of(key), "generated": data["records_updated"],
+            "caution": CAUTION + " It may be a failure of the attempt.",
+            "outcome_counts": None, "outcome_counts_with_outside_data": None, "outcome_counts_elsewhere": None,
+            "outcome_counts_links": None, "attempts": [], "entries": entries_for(data, key), "badge": None,
+            "badges": {"reproduced": None, "outcomes": None, "card": None},
+            **dataset_api_more(data, key)}, indent=1) + "\n")
     renamed_redirects(data, output)
     (output / "dandisets" / "index.html").write_text(redirect_page("datasets/", "../"))
     (output / "data" / "dandisets.json").write_text((output / "data" / "datasets.json").read_text())
-    (output / "registry.json").write_text(json.dumps(data, indent=1) + "\n")
+    write_api(data, output)
     (output / "sitemap.xml").write_text(sitemap(data))
     (output / "robots.txt").write_text(robots(data))
     (output / "404.html").write_text(page_not_found(data))
+
+
+# The addresses of the per-record JSON files, which the index and the old registry.json name.
+API_FILES = {
+    "index": "api/index.json",
+    "dataset": "api/datasets/<archive>/<id>.json",
+    "paper": "api/papers/<key>.json",
+    "attempt": "api/attempts/<id>.json",
+    "author": "api/authors/<ORCID iD>.json",
+}
+# The fields of an attempt's row that are about one of its datasets: an attempt on several datasets is a row for
+# each in data["attempts"], and its JSON file has these once for each dataset, under `by_dataset`.
+ATTEMPT_PER_DATASET = ("key", "label", "dataset", "dataset_version", "findings")
+
+
+def dataset_api_more(data: dict, key: str) -> dict:
+    """What a dataset's file under api/datasets/ has besides the fields of api/dandiset/<id>.json, which stay as they
+    were for the sites that read them: the dataset's name and status, its papers, its contributors and the claims
+    read from its papers."""
+    target = next((t for t in data["targets"] if t["key"] == key), {})
+    return {
+        "name": target.get("name") or dataset_label(key), "status": target.get("status"),
+        "url": SITE_URL + page_of(key),
+        "papers": [{"key": p["key"], "doi": p["doi"], "byline": p["byline"], "title": p["title"],
+                    "url": SITE_URL + f'papers/{p["key"]}/', "api": SITE_URL + f'api/papers/{p["key"]}.json'}
+                   for p in papers_of(data) if key in p["datasets"]],
+        "contributors": contributors_of(data, key),
+        "claims": data.get("claim_files", {}).get(key, []),
+    }
+
+
+def attempt_transcripts(data: dict, attempt: dict, current: bool) -> list[str]:
+    """The addresses of an attempt's transcripts in the registry's repository, found as its page finds them: under
+    the first of its datasets that has them, and under attempt-NN/ once a later attempt has replaced it."""
+    if data["demo"]:
+        return []
+    aside = "" if current else f'/attempt-{attempt["id"].rsplit("-", 1)[1]}'
+    keys = [r["key"] for r in attempt_sets(data, attempt)]
+    folder = next((k + aside for k in keys if data.get("transcripts", {}).get(k + aside)), None)
+    if not folder:
+        return []
+    where = (data.get("transcript_dirs") or {}).get(folder, dir_of(attempt["key"]))
+    return [f"{REPO_URL}/blob/main/transcripts/{where}/{name}" for name in data["transcripts"][folder]]
+
+
+def write_api(data: dict, output: Path) -> None:
+    """The registry's data as small JSON files: one for each attempt (api/attempts/), and an index of every dataset,
+    paper, attempt and author with the address of its page and of its file. registry.json, which once held the
+    whole of the builder's data in one file, now says where the data are.
+
+    The files for datasets, papers and authors are written with their pages (build). The builder's own bookkeeping,
+    such as the pipeline's inputs, the runners' queue and the transcripts' folders, is published in none of them."""
+    r = rows_cache(data)
+    caution = CAUTION + " It may be a failure of the attempt."
+    current_ids = {a["id"] for atts in current_attempts(data).values() for a in atts}
+    (output / "api" / "attempts").mkdir(parents=True, exist_ok=True)
+    # The schemas of these files, beside them, each at the address its `$id` names.
+    shutil.copytree(API_SCHEMAS, output / "api" / "schemas", dirs_exist_ok=True)
+    attempts, seen = [], set()
+    for a in sorted(data["attempts"], key=lambda a: (a["date"], a["id"])):
+        if a["id"] in seen:
+            continue
+        seen.add(a["id"])
+        q, path = paper_of(data, a), attempt_path(data, a)
+        record = {k: v for k, v in a.items() if k not in ATTEMPT_PER_DATASET}
+        # A page adds to each outcome the link to its notebook cell (cell), relative to that page: not for a file.
+        record["outcomes"] = [{k: v for k, v in o.items() if k != "cell"} for o in a.get("outcomes") or []]
+        api = f'api/attempts/{a["id"]}.json'
+        (output / api).write_text(json.dumps({
+            "id": a["id"], "url": SITE_URL + path, "page": path, "generated": data["records_updated"],
+            "caution": caution, "paper_key": q["key"] if q else None,
+            "paper_url": SITE_URL + f'papers/{q["key"]}/' if q else None,
+            # Whether it is the latest attempt on its paper for its datasets, or a later one replaced it.
+            "current": a["id"] in current_ids,
+            **{k: v for k, v in record.items() if k not in ("id",)},
+            "by_dataset": [{**{k: row.get(k) for k in ATTEMPT_PER_DATASET},
+                            "url": SITE_URL + page_of(row["key"]),
+                            "api": SITE_URL + f'api/{page_of(row["key"]).rstrip("/")}.json'}
+                           for row in attempt_sets(data, a)],
+            "transcripts": attempt_transcripts(data, a, a["id"] in current_ids),
+        }, indent=1) + "\n")
+        attempts.append({
+            "id": a["id"], "paper": q["key"] if q else None, "doi": a["paper"],
+            "datasets": [row["key"] for row in attempt_sets(data, a)], "date": a["date"], "tier": a["tier"],
+            "current": a["id"] in current_ids, "deprecated": bool(a.get("deprecated")),
+            "outcome_counts": outcome_counts(a, "paper"), "url": SITE_URL + path, "api": SITE_URL + api})
+    rows_by = {x["id"]: x for x in r["datasets"]}
+    datasets = []
+    for key in sorted(set(current_attempts(data)) | set(claims_only(data))):
+        row = rows_by.get(key, {})
+        datasets.append({
+            "key": key, "label": dataset_label(key), "name": row.get("name") or dataset_label(key),
+            "status": row.get("status"), "tier": row.get("tier"), "outcome_counts": row.get("counts"),
+            "url": SITE_URL + page_of(key), "api": SITE_URL + f'api/{page_of(key).rstrip("/")}.json'})
+    papers_by = {x["id"]: x for x in r["papers"]}
+    papers = [{"key": p["key"], "doi": p["doi"], "byline": p["byline"], "title": p["title"], "status": p["status"],
+               "tier": papers_by.get(p["key"], {}).get("tier"),
+               "outcome_counts": papers_by.get(p["key"], {}).get("counts"),
+               "url": SITE_URL + f'papers/{p["key"]}/', "api": SITE_URL + f'api/papers/{p["key"]}.json'}
+              for p in papers_of(data)]
+    authors = [{"orcid": orcid, "name": author["name"], "url": SITE_URL + f"authors/{orcid}/",
+                "api": SITE_URL + f"api/authors/{orcid}.json"}
+               for orcid, author in author_index(data).items()]
+    (output / "api" / "index.json").write_text(json.dumps({
+        "about": ("Every dataset, paper, attempt and person in the Encore registry, one row each, with the address "
+                  "of its page and of its JSON file. Each JSON file has the full record."),
+        "generated": data["records_updated"], "caution": caution,
+        "files": {k: SITE_URL + v for k, v in API_FILES.items()},
+        "repository": REPO_URL, "license": f"{REPO_URL}/blob/main/LICENSE-data",
+        "docs": API_DOCS_URL, "schemas": {k: f"{API_SCHEMAS_URL}{k}.schema.json" for k in API_KINDS},
+        "datasets": datasets, "papers": papers, "attempts": attempts, "authors": authors,
+    }, indent=1) + "\n")
+    (output / "registry.json").write_text(json.dumps({
+        "moved": ("This file no longer holds the registry's data. Each dataset, paper, attempt and person has a JSON "
+                  "file of its own, and the index lists them all with their addresses."),
+        "index": SITE_URL + API_FILES["index"],
+        "files": {k: SITE_URL + v for k, v in API_FILES.items() if k != "index"},
+        "repository": REPO_URL,
+        "bulk": ("For every record at once, clone the git repository. Its records are in the public domain (CC0), "
+                 "as YAML and JSON files."),
+        "license": f"{REPO_URL}/blob/main/LICENSE-data",
+        "docs": API_DOCS_URL,
+    }, indent=1) + "\n")
 
 
 def renamed_redirects(data: dict, output: Path) -> None:
@@ -4211,14 +6332,17 @@ def page_not_found(data: dict) -> str:
     body = f'''<header class="page">
   <h1>Page not found</h1>
   <p class="lede">There is no page at this address. It may have moved: the dataset pages are listed on the
-  <a href="/datasets/">datasets page</a>, and the <a href="/">overview</a> has where every attempt stands.</p>
+  <a href="/datasets/">datasets page</a>, and the <a href="/registry/">overview of the registry</a> has where every attempt stands.</p>
 </header>'''
     return shell(dict(data, noindex=True), f"Page not found · {SITE_NAME}", "/", "", body, path="404.html")
 
 
 def sitemap(data: dict) -> str:
     """Every page of the site, for search engines; each dataset page dated by its latest attempt."""
-    pages = [("", data["generated"][:10]), ("about/", data["generated"][:10]), ("pipeline/", data["generated"][:10])]
+    pages = [(p, data["generated"][:10])
+             for p in ("", "registry/", "journals/", "institutions/", "institutions/details/", "funders/", "labs/", "archives/", "check/",
+                       "runners/", "contact/", "method/",
+                       "pipeline/", "api/")]
     pages += [(f"{kind}/", data["generated"][:10]) for kind in INDEX_LISTS]
     pages += [(page_of(d), max(a["date"] for a in atts)) for d, atts in current_attempts(data).items()]
     pages += [(page_of(d), data["generated"][:10]) for d in claims_only(data)]

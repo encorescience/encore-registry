@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://encorescience.org/api/schemas/attempt.schema.json",
+  "title": "Encore registry API: an attempt",
+  "description": "api/attempts/<id>.json: one attempt in full, as its page shows it.",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "common.schema.json#/$defs/attempt_fields"
+    }
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "The attempt's id: the paper's key and a number, for example `senzai-2017-02`."
+    },
+    "url": {
+      "type": "string",
+      "format": "uri",
+      "description": "The page that shows the attempt: its own page, or its paper's page when it is the paper's one current attempt."
+    },
+    "page": {
+      "type": "string",
+      "description": "The same address, relative to the site's root."
+    },
+    "generated": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the registry's records last changed before this build, in UTC: the time of the latest commit to the registry. Every file of one build has the same value."
+    },
+    "caution": {
+      "type": "string",
+      "description": "A sentence to show next to any outcome: a failure to reproduce is not a finding that the paper is wrong."
+    },
+    "paper_key": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The key of the paper the attempt is on, or `null` when the paper is not listed."
+    },
+    "paper_url": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uri",
+      "description": "The paper's page."
+    },
+    "current": {
+      "type": "boolean",
+      "description": "Whether it is the latest attempt on its paper for its datasets. A later attempt replaces it otherwise."
+    },
+    "by_dataset": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "title": "Dataset of an attempt",
+        "description": "The part of an attempt that is about one of its datasets.",
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "The dataset's key."
+          },
+          "label": {
+            "type": "string",
+            "description": "The dataset's label."
+          },
+          "dataset": {
+            "$ref": "common.schema.json#/$defs/dataset_version",
+            "description": "The dataset as the attempt used it."
+          },
+          "dataset_version": {
+            "type": "string",
+            "description": "The version of the dataset the attempt read."
+          },
+          "findings": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/finding"
+            },
+            "description": "The findings about this dataset's data. A finding rated `none`, a check that passed, is left out."
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "The dataset's page."
+          },
+          "api": {
+            "type": "string",
+            "format": "uri",
+            "description": "The dataset's JSON file."
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "dataset",
+          "dataset_version",
+          "findings",
+          "url",
+          "api"
+        ]
+      },
+      "description": "One entry for each dataset the attempt used, with the findings about that dataset."
+    },
+    "transcripts": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "uri"
+      },
+      "description": "The addresses of the agents' transcripts in the repository."
+    }
+  },
+  "required": [
+    "id",
+    "url",
+    "page",
+    "generated",
+    "caution",
+    "paper_key",
+    "paper_url",
+    "current",
+    "by_dataset",
+    "transcripts"
+  ]
+}

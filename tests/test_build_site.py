@@ -6,6 +6,7 @@ import html
 import json
 import re
 import sys
+import urllib.parse
 from pathlib import Path
 
 import pytest
@@ -14,6 +15,7 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "tools"))
 
 import build_site as site  # noqa: E402
+import use_protocol  # noqa: E402
 
 OUTCOMES = [{"claim": "a", "outcome": "reproduced"}, {"claim": "b", "outcome": "blocked"}]
 
@@ -84,7 +86,9 @@ def built(tmp_path_factory):
 
 def test_every_page_is_built(built):
     data, out = built
-    for page in ("index.html", "datasets/index.html",
+    for page in ("index.html", "registry/index.html", "journals/index.html", "institutions/index.html",
+                 "institutions/details/index.html", "funders/index.html", "labs/index.html",
+                 "archives/index.html", "datasets/index.html",
                  "assets/app.css", "assets/list.js", "assets/favicon.svg", "assets/favicon-32.png",
                  "assets/favicon-180.png", "registry.json"):
         assert (out / page).is_file(), page
@@ -102,13 +106,28 @@ def test_rows_match_the_attempts(built):
     rows = {kind: json.loads((out / "data" / f"{kind}.json").read_text()) for kind in site.LISTS}
     assert len(rows["datasets"]) == data["queue_counts"]["with_a_paper"]
     assert sum(r["claims"] or 0 for r in rows["datasets"]) == sum(len(a["outcomes"]) for a in attempts)
-    assert sum(r["findings"] or 0 for r in rows["datasets"]) == sum(len(a["findings"]) for a in attempts)
+    # A finding that a later version of its dataset fixed is no longer open (finding_scope).
+    assert sum(r["findings"] or 0 for r in rows["datasets"]) == sum(
+        1 for a in attempts for f in a["findings"] if f["scope"] != "fixed")
     assert sum(1 for r in rows["datasets"] if r["status"] == "attempted") == len(current)
 
 
 def test_no_internal_link_is_broken(built):
     _, out = built
     assert broken_links(out) == []
+
+
+def test_a_replaced_attempts_page_does_not_link_to_findings_the_datasets_page_no_longer_lists(tmp_path):
+    # 2026-11-25: senzai-2017-01 found a problem that changes results; once senzai-2017-02 replaced it, its page
+    # still linked to that finding's anchor on the dataset's page, which lists the findings of current attempts.
+    data = site.collect()
+    latest = {a["id"] for atts in site.current_attempts(data).values() for a in atts}
+    replaced = next(a for a in data["attempts"] if a["id"] not in latest and not a.get("deprecated") and a["findings"])
+    replaced["findings"][0]["changes_results"] = True
+    site.build(data, tmp_path)
+    assert broken_links(tmp_path) == []
+    page = (tmp_path / site.attempt_path(data, replaced) / "index.html").read_text()
+    assert "changed results" in page or "changes results" in page      # the problem is still named there
 
 
 def test_pages_load_nothing_from_other_sites(built):
@@ -160,14 +179,14 @@ def test_every_claim_has_an_anchor_on_its_papers_page_and_none_on_a_datasets(bui
 
 def test_the_caution_is_on_the_overview_and_not_on_dandiset_pages(built):
     data, out = built
-    assert site.CAUTION in (out / "index.html").read_text()
+    assert site.CAUTION in (out / "registry" / "index.html").read_text()
     for dandiset in site.current_attempts(data):
         assert site.CAUTION not in (out / site.page_of(dandiset) / "index.html").read_text()
 
 
 def test_the_caution_shows_its_lead_and_keeps_the_rest_behind_a_disclosure(built):
     _, out = built
-    home = (out / "index.html").read_text()
+    home = (out / "registry" / "index.html").read_text()
     block = home[home.index('<div class="caution" id="caution">'):]
     block = block[:block.index("</details>") + len("</details>")]
     lead, details = block.split("<details>", 1)
@@ -207,9 +226,92 @@ def test_the_overview_stays_small_at_scale(tmp_path):
     data = site.demo(site.collect(), 150)
     site.build(data, tmp_path)
     assert len(list((tmp_path / "datasets" / "dandi").glob("*/index.html"))) == 150
-    assert (tmp_path / "index.html").stat().st_size < 100_000
-    assert "Demo data" in (tmp_path / "index.html").read_text()
+    for page in ("index.html", "registry/index.html"):
+        assert (tmp_path / page).stat().st_size < 100_000
+        assert "Demo data" in (tmp_path / page).read_text()
     assert broken_links(tmp_path) == []
+    # The index of the JSON files stays small: a short row for each record, not the records.
+    index = tmp_path / "api" / "index.json"
+    assert index.stat().st_size < 2_000_000   # 0.8 MB in November 2026
+    assert len(json.loads(index.read_text())["attempts"]) == len({a["id"] for a in data["attempts"]})
+
+
+# The builder's own bookkeeping, which no published file may hold.
+INTERNAL_KEYS = {"pipeline", "queue", "transcript_dirs", "issues_by_name", "issues", "responses", "noindex",
+                 "analytics", "notebooks_root", "demo"}
+
+
+def json_keys(value) -> set[str]:
+    """Every key of a JSON value, at any depth."""
+    if isinstance(value, dict):
+        return set(value) | {k for v in value.values() for k in json_keys(v)}
+    if isinstance(value, list):
+        return {k for v in value for k in json_keys(v)}
+    return set()
+
+
+def test_each_record_has_a_json_file_and_the_index_lists_them(built):
+    data, out = built
+    index = json.loads((out / "api" / "index.json").read_text())
+    assert index["repository"] == site.REPO_URL and "caution" in index and index["generated"] == data["records_updated"]
+    # Every dataset with a page, every paper, every attempt and every person with a page is in the index.
+    pages = set(site.current_attempts(data)) | set(site.claims_only(data))
+    assert {d["key"] for d in index["datasets"]} == pages
+    assert {p["key"] for p in index["papers"]} == {p["key"] for p in site.papers_of(data)}
+    assert {a["id"] for a in index["attempts"]} == {a["id"] for a in data["attempts"]}
+    assert {a["orcid"] for a in index["authors"]} == set(site.author_index(data))
+    # Each row's page and JSON file exist.
+    for kind in ("datasets", "papers", "attempts", "authors"):
+        for row in index[kind]:
+            for field in ("url", "api"):
+                assert row[field].startswith(site.SITE_URL), (kind, row[field])
+                path = out / row[field].removeprefix(site.SITE_URL)
+                assert (path / "index.html" if row[field].endswith("/") else path).is_file(), (kind, row[field])
+    # An attempt's file has the attempt in full, with what is about each of its datasets.
+    a = data["attempts"][0]
+    record = json.loads((out / "api" / "attempts" / f'{a["id"]}.json').read_text())
+    assert record["id"] == a["id"] and record["outcomes"] and "verifications" in record and "caution" in record
+    assert {d["key"] for d in record["by_dataset"]} == {r["key"] for r in data["attempts"] if r["id"] == a["id"]}
+    assert (out / record["page"] / "index.html").is_file()
+    # Not the link a page gives each outcome to its notebook cell, which is relative to that page.
+    assert all("cell" not in o for o in record["outcomes"])
+    # A paper's file has its claims and the outcome of each claim in each attempt.
+    q = next(q for q in site.papers_of(data) if q["attempts"])
+    paper = json.loads((out / "api" / "papers" / f'{q["key"]}.json').read_text())
+    assert paper["claims"] == data["paper_claims"].get(q["key"], [])
+    assert paper["results"] and all(r["outcomes"] and (out / r["api"].removeprefix(site.SITE_URL)).is_file()
+                                    for r in paper["results"])
+    # A dataset whose claims are read and not yet attempted has a file too, with no attempts.
+    for key in site.claims_only(data):
+        api = json.loads((out / "api" / f'{site.page_of(key).rstrip("/")}.json').read_text())
+        assert api["attempts"] == [] and api["claims"] and api["url"] == site.SITE_URL + site.page_of(key)
+
+
+def test_a_dandisets_json_file_stays_at_its_old_address_as_it_was(built):
+    # Other sites read api/dandiset/<id>.json: it keeps its fields, and api/datasets/ has those and more.
+    data, out = built
+    key = next(k for k in site.current_attempts(data) if site.split_key(k)[0] == "dandi")
+    old = json.loads((out / "api" / "dandiset" / f"{site.split_key(key)[1]}.json").read_text())
+    new = json.loads((out / "api" / f'{site.page_of(key).rstrip("/")}.json').read_text())
+    assert list(old) == ["dataset", "page", "generated", "caution", "outcome_counts",
+                         "outcome_counts_with_outside_data", "outcome_counts_elsewhere", "outcome_counts_links",
+                         "attempts", "entries", "badge", "badges"]
+    assert {k: new[k] for k in old} == old and {"name", "status", "url", "papers", "claims"} <= set(new)
+
+
+def test_registry_json_says_where_the_data_moved(built):
+    _, out = built
+    moved = json.loads((out / "registry.json").read_text())
+    assert moved["index"] == site.SITE_URL + "api/index.json" and moved["repository"] == site.REPO_URL
+    assert set(moved["files"]) == {"dataset", "paper", "attempt", "author"}
+    assert "attempts" not in moved and (out / "registry.json").stat().st_size < 5_000
+
+
+def test_no_published_json_file_holds_the_builders_bookkeeping(built):
+    _, out = built
+    for path in [out / "registry.json"] + sorted((out / "api").rglob("*.json")):
+        leaked = json_keys(json.loads(path.read_text())) & INTERNAL_KEYS
+        assert not leaked, (path.relative_to(out), leaked)
 
 
 @pytest.mark.parametrize("gb, text", [(38464.5, "38.5 TB"), (1379.1, "1.4 TB"), (352.1, "352 GB"),
@@ -241,8 +343,12 @@ def test_findings_are_on_the_datasets_page_and_counted_in_its_row(built):
     for dandiset, attempts in site.current_attempts(data).items():
         row = next(r for r in rows if r["id"] == dandiset)
         attempts = [a for a in attempts if not a.get("deprecated")]
-        assert row["findings"] == sum(len(a["findings"]) for a in attempts)
-        assert row["found"] == sorted({f["kind"] for a in attempts for f in a["findings"]})
+        # Open: not fixed by a later version of the dataset (finding_scope).
+        open_ = [f for a in attempts for f in a["findings"] if f["scope"] != "fixed"]
+        assert row["findings"] == len(open_)
+        kinds = sorted({f["kind"] for f in open_})
+        # Beside the kinds, the lists' filter has the datasets with a problem that changes results.
+        assert [k for k in row["found"] if k != site.CHANGES_RESULTS] == kinds
         page = (out / row["page"] / "index.html").read_text()
         assert "Open findings about the data" in page and "Papers tested on this dataset" in page
         for a in attempts:
@@ -250,13 +356,35 @@ def test_findings_are_on_the_datasets_page_and_counted_in_its_row(built):
                 assert site.e(f["statement"]) in page
         # The findings are under the version of the dataset they were found on, and the row has what a curator
         # reads: the versions tested, the open findings by kind, and the papers tested.
-        assert page.count('<h3 class="vhead">') == len({site.version_text(a) for a in attempts})
+        # One heading for each version with a finding that is in the dataset now, and one, "In earlier versions",
+        # for those a later version fixed or that were not looked for since.
+        earlier = [f for a in attempts for f in a["findings"] if f["scope"] != "current"]
+        now = {site.version_text(a) for a in attempts if any(f["scope"] == "current" for f in a["findings"])}
+        every = {site.version_text(a) for a in attempts}
+        assert page.count('<h3 class="vhead">') == (len(now) + 1 if earlier else len(every))
+        assert ("In earlier versions" in page) == bool(earlier)
         assert all(site.version_text(a) in page for a in attempts)
-        assert sum(row["found_counts"].values()) == row["findings"] and sorted(row["found_counts"]) == row["found"]
+        assert sum(row["found_counts"].values()) == row["findings"] and sorted(row["found_counts"]) == kinds
         assert row["versions"] == list(dict.fromkeys(
             site.version_plain(a) for a in sorted(attempts, key=site.version_order, reverse=True)))
         assert row["n_tested"] == len({a["paper"].lower() for a in attempts})
         assert '<a href="../../../datasets/">Datasets</a> / ' in page
+
+
+def test_every_finding_has_its_own_anchor_on_its_datasets_page(built):
+    """Each finding about the data can be linked to on its dataset's page by an id made of the attempt's id and the
+    finding's number in the attempt's record, so the link survives the page ordering findings differently."""
+    data, out = built
+    for dandiset, attempts in site.current_attempts(data).items():
+        page = (out / site.page_of(dandiset) / "index.html").read_text()
+        ids = re.findall(r'<li class="finding" id="(finding-[^"]+)"', page)
+        assert len(ids) == len(set(ids))
+        for a in attempts:
+            if a.get("deprecated"):
+                continue
+            for f in a["findings"]:
+                anchor = f'finding-{a["id"]}-{f["n"]}'
+                assert anchor in ids and f'href="#{anchor}"' in page
 
 
 def test_the_pipeline_chart_has_a_bar_per_step_whose_segments_sum_to_the_targets():
@@ -532,15 +660,15 @@ def test_the_dashboard_counts_each_dandiset_from_its_first_attempt():
 def test_the_overview_shows_the_dashboard(built):
     data, out = built
     if len(site.progress_data(data)["days"]) > 1:
-        page = (out / "index.html").read_text()
-        assert 'id="progress-data"' in page and "assets/progress.js" in page
+        page = (out / "registry" / "index.html").read_text()
+        assert 'id="progress-data"' in page and "../assets/progress.js" in page
         assert (out / "assets" / "progress.js").is_file()
 
 
 def test_the_overviews_outcomes_give_each_ones_share_of_the_claims(built):
     # Each outcome's count and its share, in whole percent that add up to 100; the compact legends have no shares.
     data, out = built
-    page = (out / "index.html").read_text()
+    page = (out / "registry" / "index.html").read_text()
     panel = page[page.index("claims that rest on the dataset alone"):page.index("</ul>", page.index("claims that rest"))]
     found = re.findall(r"<strong>([0-9,]+)</strong> ([A-Za-z ]+) <span class=\"pct\">(<?[0-9]+)%</span>", panel)
     assert [label for _, label, _ in found] == [v[0] for v in site.OUTCOMES.values()]
@@ -556,9 +684,9 @@ def test_the_overviews_outcomes_give_each_ones_share_of_the_claims(built):
 
 def test_the_overview_leads_with_outcomes_and_a_paper_search(built):
     data, out = built
-    page = (out / "index.html").read_text()
+    page = (out / "registry" / "index.html").read_text()
     # A plain form, so it works without scripts: the papers list reads q from the URL.
-    assert re.search(r'<form class="home-search" method="get" action="papers/"[^>]*>\s*<input name="q" type="search"', page)
+    assert re.search(r'<form class="home-search" method="get" action="\.\./papers/"[^>]*>\s*<input name="q" type="search"', page)
     # Under the lede, then the outcomes (with the caution attached), then the counters and charts.
     order = [page.index('class="lede"'), page.index('class="home-search"'), page.index("claims that rest on the dataset alone"),
              page.index('id="caution"'), page.index('class="progress"' if 'class="progress"' in page else 'class="tiles"')]
@@ -672,63 +800,721 @@ def test_a_preview_is_kept_out_of_search_results(tmp_path):
 
 def test_the_about_page_explains_the_roles_and_is_in_the_nav(built):
     data, out = built
-    about = (out / "about" / "index.html").read_text()
-    assert "How the registry works" in about and "First verification" in about
-    assert 'aria-current="page">About' in about
-    assert 'href="about/">About' in (out / "index.html").read_text()
-    assert f"<loc>{site.SITE_URL}about/</loc>" in (out / "sitemap.xml").read_text()
+    about = (out / "method" / "index.html").read_text()
+    assert "<h1>The method</h1>" in about and "First verification" in about
+    assert 'aria-current="page">Method' in about
+    assert 'href="method/">Method' in (out / "index.html").read_text()
+    assert f"<loc>{site.SITE_URL}method/</loc>" in (out / "sitemap.xml").read_text()
+    # The page was at about/: that address sends its readers on, anchor and all.
+    old = (out / "about" / "index.html").read_text()
+    assert 'url=../method/"' in old and "location.hash" in old
 
 
 def test_the_about_page_names_the_archives_draws_the_steps_and_points_authors_and_archives_on(built):
     data, out = built
-    about = (out / "about" / "index.html").read_text()
+    about = (out / "method" / "index.html").read_text()
     archives = {site.split_key(a["key"])[0] for a in data["attempts"]}
     assert archives and site.attempted_archives(data)
     for k in archives:
         assert html.escape(site.ARCHIVES[k]["name"]) in about
     assert "the only archive" not in about
-    # The diagram: one box a step, labelled for screen readers, and the list still in full.
-    assert 'id="flow"' in about and 'role="img" aria-label="The six steps of an attempt' in about
+    # The diagram: one box a step, the last of them the authors' response, labelled for screen readers, and the list still in full.
+    # A response can start a new attempt: the picture has the line back to the first step, and the step says so.
+    assert 'class="fl"' in about and "New attempt, with the authors’ notes" in about
+    assert "goes to a new attempt as notes" in about and "does not see the earlier" in about
+    assert 'id="flow"' in about and 'role="img" aria-label="The seven steps of an attempt' in about
+    assert site.ABOUT_STEPS[-1][0] == "The paper's authors respond" and "by the paper&#x27;s authors" in about
     for head, _ in site.ABOUT_STEPS:
         assert about.count(f">{html.escape(head)}<") >= 2
     assert html.escape(site.RESPOND_URL) in about and "docs/badges.md" in about
     assert 'href="../authors/"' in about and 'href="../datasets/"' in about
-    # The badge shown is a real one, of the first dataset with a badge.
-    shown = re.search(r'src="\.\./badge/([a-z]+)/([^"]+)\.svg"', about)
-    assert shown and (out / "badge" / shown[1] / f"{shown[2]}.svg").exists()
+    # Its last two panels keep their anchors and send authors and archives to their own pages.
+    authors = about[about.index('id="authors"'):about.index('id="archives"')]
+    archives_ = about[about.index('id="archives"'):about.index("</main>")]
+    assert '<a href="../labs/">Encore for authors and labs</a> says how.' in authors
+    assert '<a href="../archives/">Encore for archives</a> says how.' in archives_
 
 
-def test_the_bar_is_for_readers_and_check_your_data_is_its_button(built):
-    """Pipeline is the maintainers' page: in the footer, the phone menu (menuonly, hidden on a wide screen) and the
-    About page, not among the bar's tabs. "Check your data" is the bar's one button."""
-    import re
+def test_the_bar_is_the_sites_and_the_registrys_pages_have_a_bar_of_their_own(built):
+    """The bar has the registry, the method, the menu "Encore for" and one filled button, "Contact us". The
+    registry's pages carry a second bar with its lists, and Pipeline, the maintainers' page, is at its far end and
+    in the foot, not in the bar."""
     data, out = built
     home = (out / "index.html").read_text()
     bar = home[home.index('<nav class="top"'):home.index("</nav>")]
     footer = home[home.index("<footer>"):home.index("</footer>")]
-    assert 'href="pipeline/">Pipeline</a>' in footer
-    shown = [m for m in re.findall(r'<a class="(tab[^"]*)" href="([^"]*)"', bar) if "menuonly" not in m[0]]
-    assert [h for _, h in shown][:5] == ["./", "papers/", "datasets/", "authors/", "about/"]
-    assert not any("pipeline" in h for _, h in shown)
-    assert '<a class="tab menuonly" href="pipeline/">Pipeline</a>' in bar
-    assert re.search(rf'<a class="tab ext cta" href="{re.escape(site.ENCORE_DOCS)}" title="Run the same check', bar)
-    # The menu-only links are hidden in the bar and shown in the phone menu; the button is filled in the accent.
+    assert [h for _, h in re.findall(r'<a class="(tab)" href="([^"]*)"', bar)] == ["registry/", "method/"]
+    assert "pipeline" not in bar and 'href="pipeline/">Pipeline</a>' in footer
+    # "Check your data" is a page of the site, which points on to the command's full documentation.
+    assert '<a class="tab quiet" href="check/" title="Run the same check' in bar
+    check = (out / "check" / "index.html").read_text()
+    assert "<h1>Check your own data</h1>" in check and "pip install encore-science" in check
+    assert f'href="{site.ENCORE_DOCS}"' in check and 'href="../check/" aria-current="page"' in check
+    assert '<a class="tab cta" href="contact/">Contact us</a>' in bar
+    assert 'class="regnav"' not in home and "aria-current" not in bar     # the home page is none of the four
+    # The button is filled in ink, and the menu button shows only on a small screen.
     css = (site.ASSETS / "app.css").read_text()
-    wide = css[:css.index("@media (max-width:920px)")]
-    assert "nav.top a.tab.menuonly{display:none}" in wide and "nav.top a.tab.menuonly{display:flex}" in css
-    assert "background:var(--accent);color:var(--surface)" in wide[wide.index("nav.top a.tab.cta{"):]
-    pipeline = (out / "pipeline" / "index.html").read_text()
-    assert '<a class="tab menuonly" href="../pipeline/" aria-current="page">Pipeline</a>' in pipeline
-    assert 'href="../pipeline/">pipeline</a>' in (out / "about" / "index.html").read_text()
+    wide = css[:css.index("@media (max-width:860px)")]
+    assert "background:var(--text);color:var(--surface)" in wide[wide.index("nav.top a.tab.cta{"):]
+    assert "button.navtoggle{display:none}" in wide and "nav.top.open .tabrow{display:flex}" in css
+    # On a page of the registry the bar's Registry tab is lit, and the second bar marks the page itself.
+    for path, label, root in (("registry", "Overview", "../"), ("papers", "Papers", "../"), ("pipeline", "Pipeline", "../")):
+        page = (out / path / "index.html").read_text()
+        top = page[page.index('<nav class="top"'):page.index("</nav>")]
+        sub = page[page.index('<nav class="regnav"'):]
+        sub = sub[:sub.index("</nav>")]
+        assert f'<a class="tab" href="{root}registry/" aria-current=' in top
+        assert re.search(rf'<a href="{re.escape(root)}{path}/" aria-current="page">{label}', sub)
+        assert sub.count("aria-current") == 1
+        assert [h for h in re.findall(r'<a href="([^"]*)"', sub)] == [
+            f"{root}registry/", f"{root}papers/", f"{root}datasets/", f"{root}authors/", f"{root}pipeline/"]
+    paper = next(q for q in site.papers_of(data) if q["attempts"])
+    assert 'class="regnav"' in (out / "papers" / paper["key"] / "index.html").read_text()
+    for path in ("method", "journals", "institutions", "funders"):
+        assert 'class="regnav"' not in (out / path / "index.html").read_text()
+    assert 'href="../pipeline/">pipeline</a>' in (out / "method" / "index.html").read_text()
+
+
+def test_the_bars_menu_lists_the_audiences_and_marks_the_page_being_read(built):
+    """The pages for journals, institutions, funders, authors and labs, and archives are under one menu, "Encore
+    for": the audiences of the home page, in its order, each with a page of its own. The menu is a details element,
+    which opens without a script. The item of the page being read is marked, and the menu's name is lit."""
+    data, out = built
+
+    def menu_of(path):
+        page = (out / path / "index.html").read_text() if path else (out / "index.html").read_text()
+        bar = page[page.index('<nav class="top"'):page.index("</nav>")]
+        return bar, bar[bar.index('<details class="for-menu"'):bar.index("</details>")]
+
+    bar, menu = menu_of("")
+    assert "<summary>Encore for</summary>" in menu and "<script" not in bar and "onclick" not in bar
+    assert re.findall(r'<li><a href="([^"]*)">([^<]+)</a></li>', menu) == [
+        ("journals/", "Journals"), ("institutions/", "Institutions"), ("funders/", "Funders"),
+        ("labs/", "Authors and labs"), ("archives/", "Archives")]
+    home = (out / "index.html").read_text()
+    audiences = home[home.index('id="for"'):home.index('id="limits"')]
+    assert re.findall(r"<h3>([^<]+)</h3>", audiences) == [label for _, label, _ in site.AUDIENCES]
+    # Each audience's card on the home page links its own page, as the menu does.
+    assert re.findall(r'<p><a href="([^"]+)">Encore for [^<]+</a></p>', audiences) == [
+        path for _, _, path in site.AUDIENCES]
+    assert bar.index('class="tab" href="method/"') < bar.index("<details") < bar.index('class="tab icon"')
+    for path, label in (("journals", "Journals"), ("institutions", "Institutions"), ("funders", "Funders"),
+                        ("labs", "Authors and labs"), ("archives", "Archives")):
+        bar, menu = menu_of(path)
+        assert f'<a href="../{path}/" aria-current="page">{label}</a>' in menu
+        assert '<summary aria-current="true">Encore for</summary>' in menu and bar.count("aria-current") == 2
+    # The technical details are under the page for institutions: its item is lit and is not marked as this page.
+    bar, menu = menu_of("institutions/details")
+    assert '<a href="../../institutions/" aria-current="true">Institutions</a>' in menu
+    assert "<summary aria-current" in menu and 'aria-current="page"' not in bar
+    # "Check your data" is not an audience's page: its own link in the bar is the one lit there.
+    bar, menu = menu_of("check")
+    assert "aria-current" not in menu and '<a class="tab quiet" href="../check/" aria-current="page"' in bar
+    assert "aria-current" not in menu_of("method")[1] and "aria-current" not in menu_of("registry")[1]
+    # In the bar the items drop under the name. In the small screen's list they are a group under it, which the
+    # script opens with the list; where scripts do not run, the list is shown.
+    css = (site.ASSETS / "app.css").read_text()
+    wide, narrow = css.split("@media (max-width:860px)", 1)
+    assert "nav.top .menu-items{position:absolute" in wide and "nav.top .menu-items{position:static" in narrow
+    assert "html:not(.js) nav.top .tabrow{display:flex}" in narrow
+    assert 'document.documentElement.classList.add("js")' in home and "if(m)m.open=o" in site.THEME_JS
+    assert "@media (max-width:1080px){nav.top .by{display:none}" in css
+
+
+def test_the_home_page_says_what_encore_does_and_shows_the_registrys_own_numbers(built):
+    """The home page is for a visitor who has not seen the registry. Its evidence is read from the record: the
+    example is a verified attempt of a real paper, and the numbers are the registry's."""
+    data, out = built
+    home = (out / "index.html").read_text()
+    assert "<h1>Do the deposited data support the paper?</h1>" in home
+    assert '<a class="button" href="journals/">' in home and '<a class="button secondary" href="registry/">' in home
+    assert home.count('href="contact/"') >= 2 and site.CAUTION in home
+    for head, _ in site.HOME_STEPS:
+        assert f"<h3>{html.escape(head)}</h3>" in home
+    attempts = [a for atts in site.current_attempts(data).values() for a in atts]
+    counts = site.outcome_counts(attempts)
+    assert f'<span class="n">{sum(counts.values()):,}</span><span class="l">claims given an outcome</span>' in home
+    n_papers = sum(1 for q in site.papers_of(data) if q["attempts"])
+    assert f'<span class="n">{n_papers:,}</span><span class="l">papers checked</span>' in home
+    papers = {q["doi"]: q for q in site.papers_of(data) if q["attempts"]}
+    shown = site.home_example(data, attempts, papers)
+    if shown:
+        attempt, paper = shown
+        assert attempt["tier"] != "runs" and attempt["findings"]
+        assert sum(1 for n in site.outcome_counts(attempt, "paper").values() if n) >= 2
+        card = home[home.index('<figure class="shot">'):home.index("</figure>")]
+        assert f'href="papers/{paper["key"]}/"' in card and html.escape(paper["title"]) in card
+        assert any(html.escape(site.squash(o["statement"])) in card for o in attempt["outcomes"])
+    # A link to an attempt by its old anchor on the home page still reaches it.
+    assert "location.hash.match(/^#attempt-(.+)$/)" in home
+
+
+def test_the_journals_page_lists_the_journals_of_the_papers_attempted(built):
+    data, out = built
+    page = (out / "journals" / "index.html").read_text()
+    assert "<h1>Encore for journals</h1>" in page
+    assert site.CAUTION in page and 'href="../contact/"' in page
+    # The four ways to work with us are numbered, and what follows them has a heading of its own.
+    offers = page[page.index('id="offers"'):page.index('id="terms"')]
+    assert re.findall(r'<span class="offer-n">(\d)</span>', offers) == ["1", "2", "3", "4"] and offers.count('class="panel"') == 4
+    assert page.index('id="terms"') < page.index('id="confidential"') < page.index('id="limits"')
+    journals = site.journal_counts(data)
+    rows = [p for p in site.rows_cache(data)["papers"] if p["status"] == "attempted"]
+    assert all(name not in ("Preprint", "Other journals", "Not recorded") for name, _ in journals)
+    assert f"It holds checks of papers from {len(journals)} journals so far." in plain_text(page)
+    assert [n for _, n in journals] == sorted((n for _, n in journals), reverse=True)
+    for name, n in journals[:12]:
+        assert n == sum(1 for p in rows if p["journal"] == name)
+        assert f'journal={urllib.parse.quote(name)}">{html.escape(name)}</a><span class="num">{n:,}</span>' in page
+    for path in ("registry/", "journals/", "check/"):
+        assert f"<loc>{site.SITE_URL}{path}</loc>" in (out / "sitemap.xml").read_text()
+
+
+def test_the_journals_page_leads_with_the_gap_and_keeps_its_detail_low(built):
+    """The page for journals has the order of the page for institutions: the registry's numbers, the gap, the check
+    in three steps and what the report holds, before the four ways to work with us. Confidentiality and the limits
+    follow, then the example and the journals in the registry, and the pilot says what is available."""
+    data, out = built
+    page = (out / "journals" / "index.html").read_text()
+    main = page[page.index("<header"):page.index("<footer>")]
+    text = plain_text(main)
+    # The numbers at the top are the sentence the page for institutions gives, so the two pages agree.
+    evidence, shown = site.institutions_evidence(data)
+    assert evidence and f'<p class="lede">{evidence} A check finds this while the authors can still fix it.</p>' in main
+    assert f'<p class="lede">{evidence}</p>' in (out / "institutions" / "index.html").read_text()
+    assert main.count('<a class="button" href="../contact/">Request a pilot</a>') == 2
+    if shown:
+        assert f'<a class="button secondary" href="../papers/{shown[1]["key"]}/">See an example record</a>' in main
+        assert main.index('id="example"') < main.index(f'<p class="shot-title"><a href="../papers/{shown[1]["key"]}/">')
+
+    order = ["gap", "check", "report", "offers", "terms", "confidential", "limits", "example", "your-journal", "contact"]
+    assert [main.index(f'id="{i}"') for i in order] == sorted(main.index(f'id="{i}"') for i in order)
+    assert re.findall(r"<h2[^>]*>(?:<span[^>]*>\d</span>)?([^<]+)</h2>", main) == [
+        "The gap", "The check", "The report", "Four ways to work with us", "A pilot on your own papers",
+        "Checks during review", "A public record for published papers", "Run it yourselves", "Confidentiality",
+        "Limits", "An example record", "Journals in the registry", "Pilot"]
+    checks = main[main.index('<table class="checks">'):main.index("</table>")]
+    assert "<caption>Checks during review</caption>" in checks
+    assert re.findall(r'<th scope="row">([^<]+)</th><td>([^<]+)</td>', checks) == [
+        ("Text", "Plagiarism checkers"), ("Images", "Image-integrity checkers"), ("Data and code", "Encore")]
+    steps = main[main.index('<ol class="steps">'):main.index("</ol>")]
+    assert re.findall(r'<span class="offer-n">(\d)</span>', steps) == ["1", "2", "3"]
+    report = main[main.index('id="report"'):main.index('id="offers"')]
+    assert re.findall(r"<h3>([^<]+)</h3>", report) == [
+        "An outcome for every claim", "Problems in the data", "Notebooks that run", "Independent verification"]
+
+    # Confidentiality says where the manuscript goes, and the limits say that authors can respond.
+    confidential = plain_text(main[main.index('id="confidential"'):main.index('id="limits"')])
+    assert "A manuscript under review does not go through the public registry." in confidential
+    assert "sent to Anthropic's models under its commercial terms" in confidential and "30 days" in confidential
+    assert "your team can run the same check itself" in confidential
+    limits = plain_text(main[main.index('id="limits"'):main.index('id="example"' if shown else 'id="your-journal"')])
+    assert site.CAUTION in limits and "the agents that make it can be mistaken" in limits
+    assert "Authors can respond to an attempt , to clarify a point or to correct the agent" in limits
+    assert "The next attempt takes their response into account." in limits
+    assert "Most checks so far are of neuroscience papers" in limits
+    # The technical detail of a run is on the page of the command, one link away.
+    assert "sandbox" not in text and "sandbox" in (out / "check" / "index.html").read_text()
+    assert '<a href="../check/"><code>encore</code> command</a>' in main and '<a href="../method/">the method</a>' in main
+
+    # The pilot says what is available and promises nothing that is not built.
+    pilot = plain_text(main[main.index('id="contact"'):])
+    assert "The checking tool and the public registry are available today." in pilot
+    assert not re.search(r"\bportal|\bledger|\bdashboard|\bintegrat", text, re.I)
+    assert not re.search(r"[$€£]|\bUSD\b|\bper (year|seat|paper|run|check|manuscript)\b|\bpric", text, re.I)
+    house_style(main)
+
+
+def plain_text(markup: str) -> str:
+    return " ".join(html.unescape(re.sub(r"<[^>]+>", " ", markup)).split())
+
+
+def house_style(main: str) -> None:
+    """Headings are plain nouns, never questions, and the text never says "rather"."""
+    heads = re.findall(r"<h[23][^>]*>(.*?)</h[23]>", main)
+    assert not any(h.endswith("?") or re.match(r"(What|How|Why|Who|When|Where)\b", h) for h in heads), heads
+    assert not re.search(r"\brather\b", plain_text(main), re.I)
+
+
+
+def test_the_method_page_keeps_its_steps_in_one_column():
+    # The audience pages lay a short list of steps out as a three-column grid (.steps). The method page's seven
+    # steps sit in one column beside the diagram, so its own rule has to say so.
+    css = (site.ROOT / "tools" / "site_assets" / "app.css").read_text()
+    assert ".about .steps{display:block;" in css
+
+def test_the_institutions_page_is_for_decision_makers_and_gives_the_registrys_numbers(built):
+    """The page for institutions is linked where the page for journals is. It is short and has no technical detail:
+    the gap, the check in three steps, four benefits, the policy, privacy, limits and the pilot. Its numbers are the
+    registry's, and it says what is built."""
+    data, out = built
+    page = (out / "institutions" / "index.html").read_text()
+    main = page[page.index("<header"):page.index("<footer>")]
+    assert "<h1>Encore for institutions</h1>" in page
+    assert f"<loc>{site.SITE_URL}institutions/</loc>" in (out / "sitemap.xml").read_text()
+    home = (out / "index.html").read_text()
+    audiences = home[home.index('id="for"'):home.index('id="limits"')]
+    assert "<h2>For journals, institutions, funders, authors and archives</h2>" in audiences
+    assert re.findall(r"<h3>([^<]+)</h3>", audiences) == [
+        "Journals", "Institutions", "Funders", "Authors and labs", "Archives"]
+    assert '<a href="institutions/">Encore for institutions</a>' in audiences
+    assert '<a href="funders/">Encore for funders</a>' in audiences
+    footer = home[home.index("<footer>"):home.index("</footer>")]
+    assert (footer.index('href="journals/">For journals</a>') < footer.index('href="institutions/">For institutions</a>')
+            < footer.index('href="funders/">For funders</a>') < footer.index('href="labs/">For authors and labs</a>')
+            < footer.index('href="archives/">For archives</a>'))
+
+    # The numbers at the top are the registry's: the share of claims blocked, why most often, and the share of
+    # papers whose published code disagrees with the paper.
+    attempts = [a for atts in site.current_attempts(data).values() for a in atts]
+    counts = site.outcome_counts(attempts)
+    papers = [q for q in site.papers_of(data) if q["attempts"]]
+    reasons = site.blocked_reasons(attempts)
+    assert sum(reasons.values()) == counts["blocked"] and list(reasons.values()) == sorted(reasons.values(), reverse=True)
+    text = plain_text(main)
+    assert f'In our public registry of {len(papers):,} papers, {site.shares(counts)["blocked"]}% of the papers\' claims' in text
+    assert ("most often because data were missing" in text) == (next(iter(reasons)) == "data_missing")
+    n_code = site.code_mismatch_papers(data)
+    assert n_code == sum(1 for q in papers if any(f["kind"] == "code_mismatch" for a in q["live"] for f in a["paper_notes"]))
+    assert 0 < n_code < len(papers)
+    assert f"In {round(100 * n_code / len(papers))}% of the papers, the published code disagreed with the paper." in text
+
+    # The sections, in order: three numbered steps and four benefits between the gap and the policy.
+    order = ["gap", "check", "benefits", "policy", "privacy", "limits", "registry", "contact"]
+    assert [main.index(f'id="{i}"') for i in order] == sorted(main.index(f'id="{i}"') for i in order)
+    checks = main[main.index('<table class="checks">'):main.index("</table>")]
+    assert "<caption>Checks before submission</caption>" in checks
+    assert re.findall(r'<th scope="row">([^<]+)</th><td>([^<]+)</td>', checks) == [
+        ("Text", "Plagiarism checkers"), ("Images", "Image-integrity checkers"), ("Data and code", "Encore")]
+    steps = main[main.index('<ol class="steps">'):main.index("</ol>")]
+    assert re.findall(r'<span class="offer-n">(\d)</span>', steps) == ["1", "2", "3"]
+    benefits = main[main.index('<div class="benefits">'):main.index('id="policy"')]
+    assert re.findall(r"<h3>([^<]+)</h3>", benefits) == [
+        "Compliance you can show", "Problems found early", "A standard for policy", "Better shared data"]
+    policy = " ".join(main[main.index('id="policy"'):main.index('id="privacy"')].split())
+    assert "before submitting a manuscript to a journal, run the check and respond to every finding" in policy
+
+    # It is honest about what is built, asks for a pilot twice, shows the example the journals page shows, and
+    # gives no prices.
+    pilot = plain_text(main[main.index('id="contact"'):])
+    assert "The checking tool and the public registry are available today." in pilot
+    assert "are being built with our first pilot institutions" in pilot
+    assert main.count('<a class="button" href="../contact/">Request a pilot</a>') == 2
+    shown = site.home_example(data, attempts, {q["doi"]: q for q in papers})
+    if shown:
+        assert f'<a class="button secondary" href="../papers/{shown[1]["key"]}/">See an example record</a>' in main
+        assert f'href="../papers/{shown[1]["key"]}/"' in (out / "journals" / "index.html").read_text()
+    assert not re.search(r"[$€£]|\bUSD\b|\bper (year|seat|lab|run|check)\b|\bpric", text, re.I)
+    # No technical detail: no code, file names or hashes, and none of the words of the design. It is short, and
+    # the detail is one link away.
+    assert "<code" not in main and "<pre" not in main
+    assert not re.search(r"\.json\b|\bhash|SHA-?\d|\bprotocol|\bledger|\bsandbox|\bAPI\b", text, re.I)
+    table = main[main.index('id="registry"'):main.index('id="contact"')]
+    assert len(plain_text(main.replace(table, "")).split()) < 500           # two minutes of reading, before the table
+    assert 'For research computing and IT: <a href="details/">technical details</a>.' in main
+    house_style(main)
+
+
+def test_the_institutions_page_names_the_institutions_with_the_most_papers_and_only_counts_them(built):
+    """Low on the page for institutions, beside the statement that no agreement changes a public record, a table
+    names the institutions with the most papers attempted, with the number of papers of each: no outcomes, no
+    scores and no rank. The affiliations are read from papers/institutions.yaml, which tools/institutions.py
+    writes from OpenAlex; the build asks the network for nothing."""
+    data, out = built
+    page = (out / "institutions" / "index.html").read_text()
+    main = page[page.index("<header"):page.index("<footer>")]
+    panel = main[main.index('id="registry"'):main.index('id="contact"')]
+    assert main.index('id="privacy"') < main.index('id="registry"') and "<h2>Institutions in the registry</h2>" in panel
+    text = plain_text(panel)
+    assert ("The public registry tests published papers whatever their institution. These institutions have the "
+            "most papers in it today.") in text
+    assert ("A paper is counted once for each institution its authors list, and an institute, a hospital or a "
+            "campus is counted under the institution it is part of.") in text
+    assert f'Affiliations are from <a href="{site.OPENALEX_URL}">OpenAlex</a>.' in panel
+    # The rows are the counts, the most first and then by name, down to the last institution with as many papers
+    # as the twentieth.
+    counts = site.institution_counts(data)
+    assert counts == sorted(counts, key=lambda kv: (-kv[1], kv[0])) and len({name for name, _ in counts}) == len(counts)
+    rows = re.findall(r'<tr role="row"><th scope="row" role="rowheader">([^<]+)</th><td role="cell">([\d,]+)</td></tr>', panel)
+    assert [(html.unescape(name), int(n.replace(",", ""))) for name, n in rows] == counts[:len(rows)]
+    assert site.INSTITUTIONS_SHOWN <= len(rows) <= 1.5 * site.INSTITUTIONS_SHOWN
+    assert len(rows) == len(counts) or counts[len(rows)][1] < counts[len(rows) - 1][1]      # it does not end in a tie
+    assert '<th scope="col" role="columnheader">Institution</th><th scope="col" role="columnheader">Papers</th>' in panel
+    # A paper counts once for an institution, and only a paper attempted counts.
+    known = site.institutions_known()
+    attempted = {q["doi"] for q in site.papers_of(data) if q["attempts"]}
+    assert all(n <= len(attempted) for _, n in counts)
+    stanford = "https://ror.org/00f54p054"
+    assert known["institutions"][stanford]["name"] == "Stanford University"
+    n = sum(1 for doi in attempted
+            if stanford in {site.counted_as(r, known["institutions"]) for r in known["papers"].get(doi, [])})
+    assert ("Stanford University", n) in counts and n > 1
+    # Nothing about what the checks found, and no rank.
+    assert not re.search(r"reproduc|blocked|outcome|finding|score|rank|top|best|worst|%", text, re.I), text
+    assert 'class="chip' not in panel and "<ol" not in panel
+    assert all(name not in text for name in ("Aligning Science Across Parkinson",))
+    # The table is on this page alone.
+    for other in ("journals/index.html", "funders/index.html", "labs/index.html", "archives/index.html",
+                  "institutions/details/index.html", "index.html"):
+        assert 'class="inst-counts"' not in (out / other).read_text()
+
+
+def test_a_hospital_or_an_institute_is_counted_under_its_one_university():
+    institutions = {
+        "u": {"name": "A University", "type": "education"},
+        "system": {"name": "A University System", "type": "education"},
+        "campus": {"name": "A Campus", "type": "education", "parents": ["system"]},
+        "hospital": {"name": "A University Hospital", "type": "healthcare", "parents": ["u"]},
+        "unit": {"name": "A Unit", "type": "facility", "parents": ["campus", "system"]},
+        "shared": {"name": "A Shared Centre", "type": "facility", "parents": ["u", "campus"]},
+        "society": {"name": "A Society", "type": "nonprofit"},
+        "institute": {"name": "An Institute", "type": "facility", "parents": ["society"]},
+    }
+    as_ = lambda r: site.counted_as(r, institutions)
+    assert as_("u") == "u" and as_("hospital") == "u"
+    assert as_("campus") == "campus"                 # a university is itself, whatever it is under
+    assert as_("unit") == "campus"                   # the nearest university, not the one above it
+    assert as_("shared") == "shared"                 # several universities share it: it is itself
+    assert as_("institute") == "institute" and as_("society") == "society"
+    # A part named by hand is counted as the larger institution, university or not, and a paper that lists both
+    # counts once.
+    institutions["institute"]["part_of"] = "society"
+    institutions["campus"]["part_of"] = "u"
+    assert as_("institute") == "society" and as_("campus") == "u"
+    assert {as_(r) for r in ("institute", "society")} == {"society"}
+
+
+def test_the_parts_merged_by_hand_are_rows_of_the_larger_institution(built):
+    """tools/institutions.py names by hand the parts OpenAlex's lineage does not join to the institution they
+    belong to: the table has one row for the Howard Hughes Medical Institute, with Janelia's papers, and one for
+    Columbia University, with the Zuckerman Institute's."""
+    import institutions as tool
+    data, out = built
+    known = site.institutions_known()["institutions"]
+    for part, whole in tool.MERGES.items():
+        assert known[tool.ROR + part]["part_of"] == tool.ROR + whole and "part_of" not in known[tool.ROR + whole]
+        assert site.counted_as(tool.ROR + part, known) == tool.ROR + whole
+    assert sum(1 for inst in known.values() if "part_of" in inst) == len(tool.MERGES)
+    counts = dict(site.institution_counts(data))
+    for part in ("Janelia Research Campus", "Mortimer B. Zuckerman Mind Brain Behavior Institute", "NYU Langone Health",
+                 "Allen Institute for Brain Science"):
+        assert part not in counts
+    papers = site.institutions_known()["papers"]
+    attempted = {q["doi"] for q in site.papers_of(data) if q["attempts"]}
+    hhmi, janelia = tool.ROR + "006w34k90", tool.ROR + "013sk6x84"
+    assert counts["Howard Hughes Medical Institute"] == sum(
+        1 for doi in attempted if {hhmi, janelia} & set(papers.get(doi, [])))
+
+
+def test_the_institutions_file_names_each_institution_once_by_its_ror_id():
+    """papers/institutions.yaml as tools/institutions.py writes it: every institution a paper lists, and every one
+    above another, is in the file with a name and a type, under its ROR id."""
+    known = site.institutions_known()
+    institutions, papers = known["institutions"], known["papers"]
+    assert known["schema_version"] == 1 and papers and institutions
+    for ror, inst in institutions.items():
+        assert re.fullmatch(r"https://ror\.org/0[0-9a-z]{8}", ror), ror
+        assert inst["name"] == " ".join(inst["name"].split()) and inst["type"]
+        above = inst.get("parents", []) + ([inst["part_of"]] if "part_of" in inst else [])
+        assert all(p in institutions and p != ror for p in above)
+    for doi, rors in papers.items():
+        assert doi == doi.lower() and rors == sorted(set(rors)) and all(r in institutions for r in rors), doi
+    used = {r for rors in papers.values() for r in rors}
+    assert set(institutions) == used | {p for r in used for p in institutions[r].get("parents", [])
+                                        + ([institutions[r]["part_of"]] if "part_of" in institutions[r] else [])}
+
+
+def test_the_technical_details_for_institutions_say_what_is_not_built(built):
+    """The technical page is under the page for institutions and not in the bar. It has the tool, the record, the
+    three kinds of run, privacy, separation, the limits with the replicate numbers, and the status of each part."""
+    data, out = built
+    page = (out / "institutions" / "details" / "index.html").read_text()
+    main = page[page.index("<header"):page.index("<footer>")]
+    assert "<h1>Technical details for institutions</h1>" in main
+    assert '<p class="crumbs"><a href="../">Encore for institutions</a> / Technical details</p>' in main
+    assert f"<loc>{site.SITE_URL}institutions/details/</loc>" in (out / "sitemap.xml").read_text()
+    # The bar has no tab for it: the tab of the page above it is lit, and is not marked as this page.
+    bar = page[page.index('<nav class="top"'):page.index("</nav>")]
+    assert [h for h in re.findall(r'<a class="tab" href="([^"]*)"', bar)] == ["../../registry/", "../../method/"]
+    assert '<a href="../../institutions/" aria-current="true">Institutions</a>' in bar
+    assert 'aria-current="page"' not in bar and 'class="regnav"' not in page
+    home = (out / "index.html").read_text()
+    assert "institutions/details/" not in home
+
+    order = ["tool", "record", "runs", "registration", "public-record", "privacy", "separation", "limits", "status"]
+    assert [main.index(f'id="{i}"') for i in order] == sorted(main.index(f'id="{i}"') for i in order)
+    tool = plain_text(main[main.index('id="tool"'):main.index('id="record"')])
+    assert "the model's provider receives what the agents read of the paper and the data" in tool
+    assert "API key" in tool and "sandbox" in tool
+    record = main[main.index('id="record"'):main.index('id="runs"')]
+    assert "<code>record.json</code>" in record and f'href="{site.RECORD_SCHEMA_URL}"' in record and "SHA-256" in record
+    # The three kinds of run, in order, each with whether it exists.
+    runs = main[main.index('<table class="runs">'):main.index("</table>")]
+    assert re.findall(r'<th scope="row">([^<]+)</th>', runs) == ["Personal", "Registered", "Public registry"]
+    assert re.findall(r'<span class="tag[^"]*">([^<]+)</span>', runs) == [
+        "Available today", "Being built with pilot institutions", "Available today"]
+    assert "No payment changes, delays or" in main and site.CAUTION in main
+    rep = site.REPLICATES
+    limits = plain_text(main[main.index('id="limits"'):main.index('id="status"')])
+    assert f'{rep["unanimous"]} of {rep["claims"]}' in limits and rep["unanimous"] < rep["claims"]
+    assert f'on {rep["papers"]} papers' in limits
+    # What is not built is said to be so: in the status panel, and wherever the ledger and the portal are described.
+    status = main[main.index('id="status"'):]
+    available, building = status.split("<h3>Being built with pilot institutions</h3>")
+    assert "<h3>Available today</h3>" in available and "record.json" in available
+    assert "ledger" not in available and "portal" not in available
+    assert "Registered runs" in building and "ledger" in building and "portal" in building
+    privacy = main[main.index('id="privacy"'):main.index('id="separation"')]
+    assert "are being built with pilot institutions" in privacy and "will hold" in privacy and "will have" in privacy
+    assert not re.search(r"[$€£]|\bUSD\b|\bper (year|seat|lab|run|check)\b|\bpric", plain_text(main), re.I)
+    house_style(main)
+    # The three kinds of run are on this page alone.
+    for other in ("journals/index.html", "institutions/index.html", "funders/index.html", "index.html"):
+        assert 'class="runs"' not in (out / other).read_text()
+
+
+def test_the_funders_page_has_the_shape_of_the_institutions_page_and_names_no_funder(built):
+    """The page for funders is for the people who decide, as the page for institutions is: the gap, the check in
+    three steps, four benefits, the policy, the papers already published, privacy, limits and the pilot. Its numbers
+    are the registry's. It names no funder, says what is built and gives no prices."""
+    data, out = built
+    page = (out / "funders" / "index.html").read_text()
+    main = page[page.index("<header"):page.index("<footer>")]
+    text = plain_text(main)
+    assert "<h1>Encore for funders</h1>" in main and "<title>Encore for funders · " in page
+    assert f"<loc>{site.SITE_URL}funders/</loc>" in (out / "sitemap.xml").read_text()
+    assert ("You fund research on the condition that its data are shared. Encore checks that the shared data support "
+            "the published findings, across every lab you fund.") in text
+    # The evidence is the sentence the page for institutions gives, from the registry.
+    evidence, shown = site.institutions_evidence(data)
+    assert evidence and f'<p class="lede">{evidence}</p>' in main
+    assert f'<p class="lede">{evidence}</p>' in (out / "institutions" / "index.html").read_text()
+    assert main.count('<a class="button" href="../contact/">Request a pilot</a>') == 2
+    if shown:
+        assert f'<a class="button secondary" href="../papers/{shown[1]["key"]}/">See an example record</a>' in main
+
+    order = ["gap", "check", "benefits", "policy", "published", "privacy", "limits", "contact"]
+    assert [main.index(f'id="{i}"') for i in order] == sorted(main.index(f'id="{i}"') for i in order)
+    assert re.findall(r"<h2[^>]*>([^<]+)</h2>", main) == [
+        "The gap", "The check", "Benefits", "Policy", "Published papers", "Privacy", "Limits", "Pilot"]
+    steps = main[main.index('<ol class="steps">'):main.index("</ol>")]
+    assert re.findall(r'<span class="offer-n">(\d)</span>', steps) == ["1", "2", "3"]
+    assert "A funded lab runs Encore on its paper and its data before it submits." in steps
+    benefits = main[main.index('<div class="benefits">'):main.index('id="policy"')]
+    assert re.findall(r"<h3>([^<]+)</h3>", benefits) == [
+        "Proof of open data", "A view of the portfolio", "Help for grantees", "Data ready for reuse"]
+    # The notebooks are said to have tested the claims, as on the page for institutions: not every claim reproduces.
+    assert "the notebooks that tested the paper's claims" in plain_text(benefits) and "reproduce" not in benefits
+    policy = plain_text(main[main.index('id="policy"'):main.index('id="published"')])
+    assert ("The policy we suggest is “before submitting a manuscript to a journal, run the check and respond to "
+            "every finding.” A lab responds") in policy
+    privacy = plain_text(main[main.index('id="privacy"'):main.index('id="limits"')])
+    assert "A lab's results before publication are private." in privacy
+    assert "no agreement with a funder changes a public record" in privacy
+    limits = plain_text(main[main.index('id="limits"'):main.index('id="contact"')])
+    assert "The checks are made by AI agents, and agents make mistakes." in limits
+    assert "Authors can respond to an attempt" in limits and "The next attempt takes their response into account." in limits
+
+    # The pilot says what exists and what is being built, and the page gives no prices and names no funder.
+    pilot = plain_text(main[main.index('id="contact"'):])
+    assert "The checking tool and the public registry are available today." in pilot
+    assert "Records for funders and the portfolio view are being built with our first pilot partners." in pilot
+    assert "A pilot covers one program" in pilot
+    assert not re.search(r"[$€£]|\bUSD\b|\bper (year|seat|lab|run|check|grant|paper)\b|\bpric", text, re.I)
+    assert not re.search(r"\b(NIH|NSF|HHMI|Wellcome|Simons|Gates|Kavli|Sloan|Moore|Chan Zuckerberg|ERC|Foundation|Institutes?|"
+                         r"endors|partner(ed|s) with)\b", text.replace("pilot partners", ""))
+    assert "<code" not in main and "<pre" not in main and "<table" not in main
+    assert not re.search(r"\.json\b|\bhash|SHA-?\d|\bprotocol|\bledger|\bsandbox|\bAPI\b", text, re.I)
+    assert len(text.split()) < 550
+    assert 'For technical staff: <a href="../institutions/details/">technical details</a>.' in main
+    house_style(main)
+
+
+def test_the_contact_page_gives_the_address_and_every_contact_link_leads_to_it(built):
+    """The site has a contact page of its own: a few words on who we would like to hear from, the address, and
+    where to go for the two things that are not email. It has no form, and its link fills in no subject. The bar,
+    the foot and every "Request a pilot" button lead to it, and nothing links CatalystNeuro's contact page."""
+    data, out = built
+    page = (out / "contact" / "index.html").read_text()
+    main = page[page.index("<header"):page.index("<footer>")]
+    text = plain_text(main)
+    assert "<h1>Contact</h1>" in main and f"<loc>{site.SITE_URL}contact/</loc>" in (out / "sitemap.xml").read_text()
+    assert ("We would like to hear from you, whether you are at a university , a funder , a journal or an archive , "
+            "or are an author whose paper is in the registry. Write to us about a pilot, a question about a record, "
+            "an idea, or anything else.") in text
+    for path in ("institutions", "funders", "journals", "archives", "labs"):
+        assert f'<a href="../{path}/">' in main[:main.index("</header>")]
+    # The address is there once, as a link whose text is the address itself: it can be clicked, copied and read
+    # aloud. The link fills in no subject, and no entity or script hides the address.
+    address = site.CONTACT_EMAIL
+    assert address == "contact@encorescience.org"
+    assert main.count(f'<a href="mailto:{address}">{address}</a>') == 1 and main.count("mailto:") == 1
+    assert "subject=" not in page and "<form" not in main and "<input" not in main and "<script" not in main
+    assert "&#" not in main and "<li" not in main
+    # Responding to an attempt and asking for a run are not email: the page says where to go, a sentence each.
+    forms = main[main.index('id="forms"'):]
+    assert "To respond to an attempt on your paper, use the response form on the paper's page." in plain_text(forms)
+    assert '<a href="../papers/">' in forms and f'<a href="{site.RUN_REQUEST_URL}">run request form</a>' in forms
+    assert "Two things" not in text
+    paper = next(q for q in site.papers_of(data) if q["attempts"])
+    assert html.escape(site.RESPOND_URL) in (out / "papers" / paper["key"] / "index.html").read_text()
+    house_style(main)
+    bar = page[page.index('<nav class="top"'):page.index("</nav>")]
+    assert '<a class="tab cta" href="../contact/" aria-current="page">Contact us</a>' in bar
+
+    # Every page's bar and foot lead here, and so does every button, to the page itself.
+    for path, label, n in (("journals", "Request a pilot", 2), ("institutions", "Request a pilot", 2),
+                           ("funders", "Request a pilot", 2), ("archives", "Contact us", 1)):
+        other = (out / path / "index.html").read_text()
+        assert other.count(f'href="../contact/">{label}</a>') == n + (label == "Contact us"), path
+        assert '<a class="tab cta" href="../contact/">Contact us</a>' in other and 'href="../contact/">Contact</a>' in other
+    home = (out / "index.html").read_text()
+    assert '<a class="button" href="contact/">Request a pilot</a>' in home
+    assert 'href="/contact/"' in (out / "404.html").read_text()
+    # The old address is gone from every page, and no link carries an anchor of the contact page. CatalystNeuro's
+    # own site is still linked where a page says who develops Encore.
+    for html_page in out.rglob("*.html"):
+        assert not re.search(r"catalystneuro\.com/contact|contact/#", html_page.read_text()), html_page
+    assert f'href="{site.CN_URL}"' in home and not hasattr(site, "CONTACT_URL")
+
+
+def test_the_page_for_authors_and_labs_leads_to_the_check_and_to_their_papers_in_the_registry(built):
+    """The page for authors and labs has the shape of the page for institutions: the gap, the check a lab runs
+    itself, with the way on to "Check your data", what the registry holds of their papers and how to answer it, the
+    badges with a real one, privacy and limits. Everything it describes exists, so it has no pilot."""
+    data, out = built
+    page = (out / "labs" / "index.html").read_text()
+    main = page[page.index("<header"):page.index("<footer>")]
+    text = plain_text(main)
+    assert "<h1>Encore for authors and labs</h1>" in main and "<title>Encore for authors and labs · " in page
+    assert f"<loc>{site.SITE_URL}labs/</loc>" in (out / "sitemap.xml").read_text()
+    assert (out / "authors" / "index.html").is_file()          # authors/ stays the list of authors
+    evidence, shown = site.institutions_evidence(data)
+    assert evidence and f'<p class="lede">{evidence}</p>' in main
+    assert re.findall(r"<h2[^>]*>([^<]+)</h2>", main) == [
+        "The gap", "The check", "The registry", "Your papers", "A paper's page", "Responses", "New attempts", "Badges",
+        "Privacy", "Limits"]
+    order = ["gap", "check", "registry", "find", "paper", "respond", "request", "badges", "privacy", "limits"]
+    assert [main.index(f'id="{i}"') for i in order] == sorted(main.index(f'id="{i}"') for i in order)
+
+    # The check: three steps, and the button to the page that says how to run it, at the top and under the steps.
+    steps = main[main.index('<ol class="steps">'):main.index("</ol>")]
+    assert re.findall(r'<span class="offer-n">(\d)</span>', steps) == ["1", "2", "3"]
+    assert main.count('<a class="button" href="../check/">Check your data</a>') == 2
+    assert "The tool is free and open source, and it runs with your own Claude account." in text
+    # The registry: where an author finds their papers, what a paper's page has, the response and the run request.
+    registry = main[main.index('id="registry"'):main.index('id="badges"')]
+    for href in ("../authors/", "../papers/", f"{site.PROTOCOL_BLOB}/docs/author-responses.md",
+                 site.RUN_REQUEST_URL, site.QUEUE_DOC_URL):
+        assert f'<a href="{href}">' in registry, href
+    assert '<a class="button secondary" href="../authors/">Find your papers</a>' in main
+    assert site.RUN_REQUEST_URL.endswith("template=run-request.yml")
+    assert (REPO / ".github" / "ISSUE_TEMPLATE" / "run-request.yml").is_file() and (REPO / "docs" / "queue.md").is_file()
+    assert "<code>encore request</code>" in registry and "given to the next attempt" in plain_text(registry)
+    if shown:
+        assert f'<a href="../papers/{shown[1]["key"]}/">See an example</a>' in registry
+    # The badge shown is a real paper's, with the code a paper's own page gives for it.
+    badges = main[main.index('id="badges"'):main.index('id="privacy"')]
+    q, badge = site.example_paper_badge(data)
+    assert (out / "badge" / "papers" / f'{q["key"]}.svg').is_file()
+    assert f'<img src="../badge/papers/{q["key"]}.svg" alt="{html.escape(badge["alt"])}"' in badges
+    snippet = f'<a href="{badge["url"]}"><img src="{badge["svg"]}" alt="{badge["alt"]}"></a>'
+    assert f"<code>{html.escape(snippet)}</code>" in badges
+    assert html.escape(snippet) in (out / "papers" / q["key"] / "index.html").read_text()
+    assert f'href="{site.BADGES_DOC_URL}"' in badges
+    # Privacy says what the provider receives, and the limits are those of the page for institutions.
+    assert "the model's provider receives what the agents read of the paper and the data" in text
+    institutions = plain_text((out / "institutions" / "index.html").read_text())
+    for sentence in ("The checks are made by AI agents, and agents make mistakes.",
+                     "A finding is a question for the lab to answer, not a verdict on the paper.",
+                     "Authors can respond to an attempt, to clarify a point or to correct the agent where it made a mistake.",
+                     "The next attempt takes their response into account."):
+        assert sentence in text and sentence in institutions
+    assert "pilot" not in text.lower() and "being built" not in text
+    assert not re.search(r"[$€£]|\bUSD\b|\bpric", text, re.I)
+    assert len(plain_text(main.replace(html.escape(snippet), "")).split()) < 600      # beside the code of the badge
+    house_style(main)
+
+
+def test_the_page_for_archives_has_the_check_in_review_the_registrys_data_and_the_ways_to_more_runs(built):
+    """The page for archives has the shape of the page for institutions: the gap, the check as a step of the
+    archive's review, the registry's data on the archive's datasets, how to ask for more attempts or make them, and
+    the limits. Its numbers are the registry's, and everything it describes exists, so it has no pilot."""
+    data, out = built
+    page = (out / "archives" / "index.html").read_text()
+    main = page[page.index("<header"):page.index("<footer>")]
+    text = plain_text(main)
+    assert "<h1>Encore for archives</h1>" in main and "<title>Encore for archives · " in page
+    assert f"<loc>{site.SITE_URL}archives/</loc>" in (out / "sitemap.xml").read_text()
+    assert re.findall(r"<h2[^>]*>([^<]+)</h2>", main) == [
+        "The gap", "Checks during review", "The registry's data", "Your archive's datasets", "A dataset's page",
+        "Badges", "Open data", "More runs", "Requests", "Your own runs", "Limits"]
+    order = ["gap", "check", "registry", "yours", "dataset", "badges", "open", "runs", "request", "own", "limits"]
+    assert [main.index(f'id="{i}"') for i in order] == sorted(main.index(f'id="{i}"') for i in order)
+
+    # The numbers at the top, and the datasets of each archive, are the registry's.
+    rows = [d for d in site.rows_cache(data)["datasets"] if d["status"] == "attempted"]
+    archives = site.attempted_archives(data)
+    n_papers = sum(1 for q in site.papers_of(data) if q["attempts"])
+    assert (f'checks of {n_papers:,} papers recorded {len(site.rows_cache(data)["findings"]):,} findings about the '
+            f'data of {len(rows):,} datasets, in {len(archives)} archives.') in text
+    listed = re.findall(r'<li><a href="\.\./datasets/\?archive=([a-z]+)">([^<]+)</a><span class="num">([\d,]+)</span></li>', main)
+    assert sorted(k for k, _, _ in listed) == sorted(archives)
+    # The archives with the most datasets come first, and those with as many are in the order of their names.
+    assert listed == sorted(listed, key=lambda row: (-int(row[2].replace(",", "")), html.unescape(row[1]).lower()))
+    for k, name, n in listed:
+        assert name == html.escape(site.ARCHIVES[k]["name"].removeprefix("the "))
+        assert int(n.replace(",", "")) == sum(1 for d in rows if d["archive"] == k) > 0
+    # The datasets list has the filter those links set.
+    assert ("archive", "Archive") in site.LISTS["datasets"]["facets"]
+
+    # The check in review: three steps, the sources the command reads, and the page that says how to run it.
+    steps = main[main.index('<ol class="steps">'):main.index("</ol>")]
+    assert re.findall(r'<span class="offer-n">(\d)</span>', steps) == ["1", "2", "3"]
+    assert ("It reads a directory of files, files at a URL, or a dataset in an archive, and for the DANDI Archive it "
+            "can read a draft.") in text
+    assert '<a class="button" href="../check/">Check your data</a>' in main
+    check = (out / "check" / "index.html").read_text()
+    assert "a directory of files" in check and "files at a URL" in check and "--draft" in check
+    # A dataset's page has what the page says it has, and the badge shown is a real dataset's.
+    key, badge = site.example_dataset_badge(data)
+    archive, ident = site.split_key(key)
+    assert (out / "badge" / archive / f"{ident}.svg").is_file()
+    assert f'<a href="../{site.page_of(key)}"><img src="../badge/{archive}/{ident}.svg"' in main
+    dataset = (out / site.page_of(key) / "index.html").read_text()
+    assert "Papers tested on this dataset" in dataset and "Badges for this dataset" in dataset
+    assert f'href="{site.BADGES_DOC_URL}"' in main and (REPO / "docs" / "badges.md").is_file()
+    # The records are open data: the licence the foot of every page states, and the file with them all.
+    assert f'<a href="{site.REPO_URL}/blob/main/LICENSE-data">CC0</a>' in main and (REPO / "LICENSE-data").is_file()
+    # Each record has a JSON file of its own, which the index lists, and the repository has them all.
+    assert '<a href="../api/index.json">the index</a>' in main and (out / "api" / "index.json").is_file()
+    assert f'<a href="{site.REPO_URL}">registry\'s repository</a>' in main
+    assert '<a href="../api/">The\n' in main and (out / "api" / "index.html").is_file()
+    assert '<a href="../api/">Data as JSON</a>' in page and "registry.json" not in page
+    # More runs: the request form, the command and the queue, and an archive's own runs.
+    runs = main[main.index('id="runs"'):main.index('id="limits"')]
+    for href in (site.RUN_REQUEST_URL, site.QUEUE_DOC_URL, site.RUNNER_URL, f"{site.PROTOCOL_BLOB}/docs/outside-runs.md"):
+        assert f'<a href="{href}">' in runs, href
+    assert "<code>encore request</code>" in runs and "a repeat on a new version" in plain_text(runs)
+    assert (use_protocol.PROTOCOL / "docs" / "outside-runs.md").is_file()
+    limits = plain_text(main[main.index('id="limits"'):])
+    assert "The checks are made by AI agents, and agents make mistakes." in limits
+    assert "The next attempt takes their response into account." in limits
+    assert "pilot" not in text.lower() and "being built" not in text
+    assert not re.search(r"[$€£]|\bUSD\b|\bpric", text, re.I) and len(text.split()) < 600
+    house_style(main)
 
 
 def test_a_claim_shows_the_papers_own_words_when_quoted():
     claim = {"claim": "fig2", "statement": "Rates rise.", "source": "Figure 2B", "quote": "Firing rates rose <sharply>.",
              "outcome": "reproduced", "blocked_by": None, "notes": "It rose.", "deviations": [], "disagreed": False}
     html = site.claim_item(claim, "../")
-    assert '<blockquote class="quote"><p>Firing rates rose &lt;sharply&gt;.</p><cite>Figure 2B</cite>' in html
-    body = html.split("</summary>")[1]
-    assert body.index("blockquote") < body.index("It rose.")
+    assert '<blockquote class="quote"><p>Firing rates rose &lt;sharply&gt;.</p></blockquote>' in html
+    head, body = html.split("</summary>")
+    # Where the paper says it is on the claim's own line, once, and the open claim's parts are labelled, in order.
+    assert '<span class="source">Figure 2B</span>' in head and "Figure 2B" not in body
+    assert body.index("<h5>From the paper</h5>") < body.index("blockquote") < body.index("<h5>Result</h5>") < body.index("It rose.")
+    assert "Deviations from" not in body and "Reported statistics" not in body      # no empty parts
     assert "blockquote" not in site.claim_item({**claim, "quote": None}, "../")
 
 
@@ -800,11 +1586,13 @@ def test_a_claim_shows_its_id_which_the_response_form_asks_for():
     claim = {"claim": "fig2-rates", "statement": "Rates rise.", "source": "Figure 2B", "outcome": "reproduced",
              "blocked_by": None, "notes": "It rose.", "deviations": [], "disagreed": False}
     html = site.claim_item(claim, "../")
-    # In view without opening the claim, once, with the link to the claim under it.
+    # In view without opening the claim, once, at the end of the line under the statement, and itself the link to
+    # the claim.
     head = html.split("</summary>")[0]
-    assert ('<span class="claim-ref"><code class="claim-id" title="The id of this claim">fig2-rates</code>'
-            '<a class="claim-anchor" href="#claim-fig2-rates">link to this claim</a></span>') in head
-    assert html.count("fig2-rates</code>") == 1 and "Claim id" not in html
+    assert ('<a class="claim-id" href="#claim-fig2-rates" title="The id of this claim, and a link to it">'
+            'fig2-rates</a></div>') in head
+    assert head.index('class="statement"') < head.index('class="claim-meta"') < head.index('class="claim-id"')
+    assert html.count(">fig2-rates</a>") == 1 and "Claim id" not in html
     # Open, a claim tested in a notebook that has an executed copy leads to its cell there.
     assert "that tests this claim" not in html
     at_cell = site.claim_item({**claim, "cell": "../notebooks/demo/analysis.html#cell-id=ab12"}, "../")
@@ -819,7 +1607,7 @@ def test_a_claim_shows_its_id_which_the_response_form_asks_for():
     assert site.cell_href({}, attempt, {"notebook": "other.ipynb", "output": "claim:a"}, "../") is None
     # The form's hint names ids as the page shows them, not numbers the page does not have.
     form = (REPO / ".github" / "ISSUE_TEMPLATE" / "author-response.yml").read_text()
-    assert "C3, C7" not in form and "end of the claim's first line" in form
+    assert "C3, C7" not in form and "at the end of the line under the claim" in form
 
 
 def test_a_closed_claim_gives_the_first_sentence_of_its_notes():
@@ -859,7 +1647,7 @@ def test_an_outcome_that_rests_on_an_assumption_says_so():
 
 def test_the_schema_keeps_quotes_inferences_and_links_apart():
     from jsonschema import Draft202012Validator
-    schema = Draft202012Validator(json.loads((REPO / "schemas" / "claims.schema.json").read_text()))
+    schema = Draft202012Validator(json.loads((use_protocol.PROTOCOL / "schemas" / "claims.schema.json").read_text()))
     base = {"schema_version": 2, "dataset": {"archive": "dandi", "id": "000001"}, "paper": "doi:10.1000/x"}
     claim = {"id": "a", "statement": "S.", "source": "Figure 1"}
     assert schema.is_valid({**base, "claims": [{**claim, "quote": "Q."}]})
@@ -873,7 +1661,7 @@ def test_stylesheets_and_scripts_are_named_by_their_contents(built):
     data, out = built
     page = (out / "pipeline" / "index.html").read_text()
     assert re.search(r'href="\.\./assets/app\.css\?v=[0-9a-f]{10}"', page)
-    assert re.search(r'src="assets/progress\.js\?v=[0-9a-f]{10}"', (out / "index.html").read_text())
+    assert re.search(r'src="\.\./assets/progress\.js\?v=[0-9a-f]{10}"', (out / "registry" / "index.html").read_text())
 
 
 def test_old_dandiset_links_redirect_to_the_dataset_pages(built):
@@ -919,7 +1707,7 @@ def test_a_dataset_with_claims_and_no_attempt_has_a_page_leading_to_its_papers_c
 def test_a_dataset_waiting_on_a_person_links_its_issue():
     data = site.collect()
     label = data["targets"][0]["label"]
-    data["issues"] = {label: "https://github.com/catalystneuro/encore/issues/1"}
+    data["issues"] = {label: "https://github.com/encorescience/encore-registry/issues/1"}
     row = next(r for r in site.pipeline_rows(data) if r["dataset"] == label)
     assert row["issue"] == data["issues"][label]
     page = site.page_pipeline(data)
@@ -1129,7 +1917,7 @@ def test_each_attempted_paper_has_a_page_listed_under_results(built):
     # Findings about the data belong to the dataset: the paper's page points to them.
     assert 'id="findings"' not in page and 'datasets/dandi/000233/#findings">' in page
     # The header has one table of the paper's datasets, each with its version, findings and links, once.
-    assert page.count('<div class="sets">') == 1 and ">Paper</a>" not in page and "JSON (" not in page
+    assert page.count('<div class="sets" id="datasets">') == 1 and ">Paper</a>" not in page and "JSON (" not in page
     assert '<a href="../../papers/">Papers</a>' in page and 'href="../../datasets/dandi/000233/"' in page
     # Every attempted paper's page has each claim of its latest attempts, once.
     import build_site
@@ -1146,7 +1934,7 @@ def test_each_attempted_paper_has_a_page_listed_under_results(built):
         text = site.joinpath(*path, "index.html").read_text()
         head = text[text.index('<header class="page"'):text.index("</header>")]
         result, summary = head.index('<div class="result">'), head.index('<div class="attempt-summary">')
-        side, sets = head.index('<aside class="phead-side"'), head.index('<div class="sets">')
+        side, sets = head.index('<aside class="phead-side"'), head.index('<div class="sets" id="datasets">')
         assert head.index("<h1>") < result < summary < side < sets, path
         assert '<div class="bar" role="img" aria-label="Outcomes of ' in head[result:summary]
         assert 'class="tier' in head[side:] and "doi:" in head[side:] and "doi:" not in head[:side]
@@ -1373,7 +2161,7 @@ def test_a_finding_is_about_the_data_or_the_paper_and_shown_where_it_belongs(bui
 
 def test_a_finding_that_names_its_datasets_is_on_those_datasets_only():
     import jsonschema, json
-    schema = json.loads((REPO / "schemas" / "attempt.schema.json").read_text())["properties"]["findings"]
+    schema = json.loads((use_protocol.PROTOCOL / "schemas" / "attempt.schema.json").read_text())["properties"]["findings"]
     ok = [{"kind": "other", "statement": "S.", "about": "data", "datasets": ["000001"]}]
     jsonschema.validate(ok, schema)
     for bad in ([{"kind": "other", "statement": "S.", "about": "both"}], [{"kind": "other", "statement": "S.", "datasets": []}]):
@@ -1383,6 +2171,59 @@ def test_a_finding_that_names_its_datasets_is_on_those_datasets_only():
             continue
         raise AssertionError(bad)
 
+
+
+def test_a_critical_finding_is_presented_as_one_only_when_someone_else_checked_it():
+    # The attempt's own rating (pilot-18 on), which the verifier reviews in round 2.
+    f = {"kind": "other", "statement": "Two sessions are one.", "about": "data", "severity": "critical"}
+    rounds = lambda agrees: [{"results": []}, {"results": [], "findings": [{"finding": 1, "agrees": agrees, "reason": "Cell 4 shows it."}]}]
+    assert site.finding_severity({"findings": [f]}, f, 1) == {"severity": "critical", "changes_results": False, "checked": None}
+    assert site.finding_severity({"verifications": rounds(True)}, f, 1) == {
+        "severity": "critical", "changes_results": True, "checked": "Cell 4 shows it."}
+    assert not site.finding_severity({"verifications": rounds(False)}, f, 1)["changes_results"]
+    assert not site.finding_severity({"verifications": rounds(True)}, {**f, "severity": "major"}, 1)["changes_results"]
+    assert not site.finding_severity({"verifications": rounds(True)}, f, 2)["changes_results"]   # another finding's review
+    # An earlier attempt's finding, rated by a later review (`findings_review`), and checked in it or not.
+    old = {"kind": "other", "statement": "Two sessions are one.", "about": "data"}
+    review = lambda **more: {"findings_review": {"findings": [{"finding": 1, "severity": "critical", **more}]}}
+    assert site.finding_severity(review(), old, 1) == {"severity": "critical", "changes_results": False, "checked": None}
+    assert site.finding_severity(review(confirmed=True, note="Cell 9."), old, 1) == {
+        "severity": "critical", "changes_results": True, "checked": "Cell 9."}
+    assert not site.finding_severity(review(confirmed=False, note="Not shown."), old, 1)["changes_results"]
+    assert site.finding_severity({}, old, 1) == {"severity": None, "changes_results": False, "checked": None}
+
+
+def test_problems_that_change_results_come_first_under_their_version_on_a_datasets_page(built):
+    data, out = built
+    rows = {r["id"]: r for r in json.loads((out / "data" / "datasets.json").read_text())}
+    overview = (out / "index.html").read_text()
+    hit = set()
+    for key, atts in site.current_attempts(data).items():
+        live = [a for a in atts if not a.get("deprecated")]
+        if not live:
+            continue
+        # Only a problem that is in the dataset's newest version counts as one that changes results now.
+        worst = [f for a in live for f in a["findings"] if site.counts_now(f)]
+        page = (out / site.page_of(key) / "index.html").read_text()
+        # The heading is there only with such a finding; each is listed once, under it, with what the check found.
+        rest = [f for a in live for f in a["findings"] if not f["changes_results"] and f["scope"] == "current"]
+        for f in worst[:1]:
+            for g in rest[:1]:
+                # With more than one version tested, the two can sit under different versions, and then the page has
+                # no "Other findings" heading at all; test that first, as page.index raises when the heading is absent.
+                assert len({site.version_text(a) for a in live}) > 1 \
+                    or page.index(site.e(f["statement"])) < page.index("Other findings") < page.index(site.e(g["statement"]))
+        assert ("Problems that change results" in page) == bool(worst)
+        assert (site.CHANGES_RESULTS in rows[key]["found"]) == bool(worst)
+        for f in worst:
+            assert f["severity"] == "critical" and f["checked"]
+            assert page.count(site.e(f["statement"])) == 1 and f"Checked: {site.e(f['checked'])}" in page
+            # Under the version of the dataset it was found on, before that version's other findings.
+            assert page.index('<h3 class="vhead">Dataset') < page.index("Problems that change results") < page.index(site.e(f["statement"]))
+        if worst:
+            hit.add(key)
+    # The Overview does not count them.
+    assert hit and "changes results" not in overview and site.CHANGES_RESULTS not in overview
 
 
 def test_a_papers_page_names_its_authors_and_each_with_an_orcid_has_a_page_of_their_papers(built):
@@ -1466,17 +2307,90 @@ def test_the_contributors_file_names_people_given_name_first_with_roles_in_words
     import contributors
     assert contributors.given_first("Buzsáki, György") == "György Buzsáki" and contributors.given_first("IBL") == "IBL"
     assert contributors.role("dcite:ContactPerson") == "Contact person" and contributors.role("Creator") == "Creator"
-    people = [{"name": "A B", "orcid": "0000-0001-0000-0001", "roles": ["Author"]},
-              {"name": "A B", "orcid": "0000-0001-0000-0001", "roles": ["Author", "Data curator"]},
-              {"name": "C D", "orcid": None, "roles": ["Creator"]}]
-    assert contributors.once(people) == [{"name": "A B", "orcid": "0000-0001-0000-0001", "roles": ["Author", "Data curator"]},
-                                         {"name": "C D", "orcid": None, "roles": ["Creator"]}]
+    # A person listed twice is cited when either listing is.
+    people = [{"name": "A B", "orcid": "0000-0001-0000-0001", "roles": ["Author"], "cited": False},
+              {"name": "A B", "orcid": "0000-0001-0000-0001", "roles": ["Author", "Data curator"], "cited": True},
+              {"name": "C D", "orcid": None, "roles": ["Creator"], "cited": True}]
+    assert contributors.once(people) == [
+        {"name": "A B", "orcid": "0000-0001-0000-0001", "roles": ["Author", "Data curator"], "cited": True},
+        {"name": "C D", "orcid": None, "roles": ["Creator"], "cited": True}]
     known = site.load_yaml(site.ROOT / "targets" / "contributors.yaml")["datasets"]
     for key, listed in known.items():
         ids = [p["orcid"] for p in listed if p["orcid"]]
         assert len(ids) == len(set(ids)), key
         assert all(p["name"] and "," not in p["name"] and (p["orcid"] is None or contributors.ORCID.fullmatch(p["orcid"]))
                    for p in listed), key
+        # A record says who is cited, or (written before the flag) says it of nobody.
+        assert all(isinstance(p.get("cited"), bool) for p in listed) or not any("cited" in p for p in listed), key
+
+
+def test_the_contributors_file_says_whom_each_dataset_asks_to_be_cited(monkeypatch):
+    import contributors
+    # On DANDI, a contributor's "Include contributor in citation" box, which is ticked unless the owner unticks it.
+    dandiset = {"contributor": [
+        {"schemaKey": "Person", "name": "Zhai, Shenyu", "identifier": "https://orcid.org/0000-0002-7097-9387",
+         "roleName": ["dcite:Author"], "includeInCitation": True},
+        {"schemaKey": "Person", "name": "Curator, Data", "roleName": ["dcite:DataCurator", "dcite:Software"],
+         "includeInCitation": False},
+        {"schemaKey": "Person", "name": "Older, Record", "roleName": ["dcite:Author"]},
+        {"schemaKey": "Organization", "name": "A lab", "includeInCitation": True}]}
+    monkeypatch.setattr(contributors, "get", lambda url: dandiset)
+    assert [(p["name"], p["orcid"], p["cited"]) for p in contributors.of_dandiset("000001")] == [
+        ("Shenyu Zhai", "0000-0002-7097-9387", True), ("Data Curator", None, False), ("Record Older", None, True)]
+    # At DataCite, the creators, who are the authors of the dataset's citation; a creator who is also listed as a
+    # contributor is still cited.
+    person = lambda given, family, **more: {"name": f"{family}, {given}", "givenName": given, "familyName": family,
+                                            "nameIdentifiers": [], **more}
+    record = {"data": {"attributes": {
+        "creators": [person("Ada", "Lovelace")],
+        "contributors": [person("Grace", "Hopper", contributorType="DataCurator"),
+                         person("Ada", "Lovelace", contributorType="ContactPerson")]}}}
+    monkeypatch.setattr(contributors, "get", lambda url: record)
+    assert [(p["name"], p["roles"], p["cited"]) for p in contributors.of_doi("10.5281/zenodo.1")] == [
+        ("Ada Lovelace", ["Creator", "Contact person"], True), ("Grace Hopper", ["Data curator"], False)]
+
+
+def test_a_datasets_page_names_only_the_contributors_it_asks_to_be_cited(built):
+    data, _ = built
+    key = next(k for k, people in data["contributors"].items()
+               if site.current_attempts(data).get(k) and sum(1 for p in people if p.get("orcid")) >= 2)
+    records = data["contributors"][key]
+    left_out = next(p for p in reversed(records) if p.get("orcid"))
+    flagged = dict(data, contributors=dict(data["contributors"], **{
+        key: [dict(p, cited=p is not left_out) for p in records]}))
+    assert [p["name"] for p in site.contributors_of(flagged, key)] == [p["name"] for p in records if p is not left_out]
+    # A record written before the file had the flag names everyone.
+    assert site.contributors_of(data, key) == [p for p in records if p.get("cited", True)]
+    page = site.page_dataset(flagged, key)
+    named = re.search(r'<div class="authors">.*?</div>|<p class="authors">.*?</p>', page, re.S).group(0)
+    assert site.e(left_out["name"]) not in named
+    assert all(site.e(p["name"]) in named for p in records if p is not left_out)
+    # Nor do they count as a contributor of the dataset on their own page.
+    assert key not in [d["key"] for d in (site.author_index(flagged).get(left_out["orcid"]) or {}).get("datasets", [])]
+
+
+def test_a_papers_lead_opens_the_page_of_each_dataset_it_was_tested_on(built):
+    data, out = built
+    # Zhai et al. 2025, tested on dandiset 001538: the link is in the lead, by the outcomes, as well as in the table
+    # of datasets at the side.
+    page = (out / "papers" / "zhai-2025" / "index.html").read_text()
+    lead = page[page.index('<div class="phead-main">'):page.index('<aside class="phead-side"')]
+    assert '<a href="../../datasets/dandi/001538/">Dataset page: DANDI:001538</a>' in lead
+    many = 0
+    for q in site.papers_of(data):
+        if not q["attempts"]:
+            continue
+        page = (out / "papers" / q["key"] / "index.html").read_text()
+        lead = page[page.index('<div class="phead-main">'):page.index('<aside class="phead-side"')]
+        used = list(dict.fromkeys(k for a in q["attempts"] for k in a.get("datasets") or [a["key"]]))
+        pages = [k for k in used if site.current_attempts(data).get(k) or k in data["claim_files"]]
+        if len(pages) <= site.DATASET_LINKS:
+            for k in pages:
+                assert f'<a href="../../{site.page_of(k)}">Dataset page: {site.e(site.dataset_label(k))}</a>' in lead, q["key"]
+        else:
+            many += 1
+            assert f'<a href="#datasets">Pages of the {len(pages)} datasets</a>' in lead and 'id="datasets"' in page
+    assert many   # papers tested on more datasets than the lead links one by one
 
 
 def test_a_lists_filters_open_again_when_a_narrow_window_is_widened():
@@ -1706,3 +2620,254 @@ def test_summaries_hold_no_agent_chatter():
     found = [p.name for p in (Path(site.ROOT) / "summaries").glob("*.md")
              if p.name != "README.md" and chatter.search(p.read_text())]
     assert found == []
+
+
+@pytest.mark.parametrize("url,owner", [
+    ("https://github.com/acme-lab/encore-registry/actions/runs/1", "acme-lab"),
+    ("https://github.com/catalystneuro/encore/actions/runs/1", None),
+    ("https://github.com/CatalystNeuro/reproduction-registry/actions/runs/1", None),
+    ("https://github.com/encorescience/encore-registry/actions/runs/1", None),
+    (None, None),
+])
+def test_an_outside_run_is_known_by_its_runner(url, owner):
+    assert site.outside_of({"runner": {"url": url} if url else None}) == owner
+
+
+def test_an_outside_run_says_who_ran_it_under_provenance(tmp_path):
+    # An outside organization's attempt (encore-protocol docs/outside-runs.md): its paper's page names the
+    # organization and says that Encore's verifiers check it here.
+    data = site.collect()
+    # A paper's page describes its latest attempt: the first attempt in the list can be one a later attempt replaced.
+    latest = [a for atts in site.current_attempts(data).values() for a in atts]
+    attempt = next(a for a in latest if not a.get("deprecated") and a["kind"] == "agent")
+    attempt.update(accountable="Acme Lab", outside="acme-lab",
+                   runner={"platform": "GitHub Actions", "url": "https://github.com/acme-lab/encore-registry/actions/runs/1"})
+    site.build(data, tmp_path)
+    page = _paper_page(data, tmp_path, attempt)
+    assert "run by Acme Lab in its own GitHub organization (acme-lab)" in page
+    assert "https://github.com/acme-lab/encore-registry/actions/runs/1" in page
+
+
+# A finding against its dataset's newest version (finding_scope).
+
+def test_a_finding_is_current_fixed_or_seen_only_in_an_earlier_version():
+    scope = lambda f, tested, latest: site.finding_scope(f, tested, latest)[0]
+    new, old = "0.240923.1441", "0.240503.0152"
+    # The attempt read the newest version, or there is nothing newer to hold the finding against.
+    assert scope({}, new, new) == "current"
+    assert scope({}, "draft", new) == scope({}, "unversioned", None) == scope({}, old, None) == "current"
+    # The attempt read an earlier version and nobody has looked since.
+    assert scope({}, old, new) == "older"
+    # The finding says which versions it was seen in: the one the paper cites, whatever the attempt read.
+    assert site.finding_scope({"versions": [old]}, new, new) == ("older", [old])
+    assert scope({"versions": [old, new]}, new, new) == "current"
+    assert scope({"versions": [old], "fixed_in": new}, new, new) == "fixed"
+    # A target list that is behind the attempt does not make the attempt's version an earlier one.
+    assert scope({}, new, old) == "current"
+
+
+def test_only_a_current_finding_makes_a_dataset_one_whose_data_change_results():
+    assert site.counts_now({"changes_results": True, "scope": "current"})
+    assert site.counts_now({"changes_results": True})   # a finding with no scope is about the version read
+    assert not site.counts_now({"changes_results": True, "scope": "fixed"})
+    assert not site.counts_now({"changes_results": True, "scope": "older"})
+    assert not site.counts_now({"changes_results": False, "scope": "current"})
+    fixed = {"changes_results": True, "scope": "fixed", "seen_in": ["0.1"], "fixed_in": "0.2", "newest": "0.2"}
+    # On the dataset's page a fixed problem is marked fixed, not as one that changes results; on the paper's it is.
+    assert "Fixed in 0.2" in site.finding_tags(fixed) and site.CHANGES_LABEL not in site.finding_tags(fixed)
+    assert site.CHANGES_LABEL in site.finding_tags(fixed, paper=True)
+    older = {"changes_results": False, "scope": "older", "seen_in": ["0.1"], "newest": "0.2"}
+    assert "not rechecked since" in site.finding_tags(older)
+    assert "See the code that shows this finding" in site.finding_code("notebooks/x/a.html#cell-id=c1")
+    assert site.finding_code(None) == ""
+
+
+def test_runners_page(built):
+    """The page for an organization that runs attempts from its own fork of encore-runner: it is linked from the
+    foot of every page and from the check page, and points to the protocol's documentation of outside runs."""
+    data, out = built
+    page = (out / "runners" / "index.html").read_text()
+    assert "<h1>Add attempts to the registry</h1>" in page
+    assert f'href="{site.RUNNER_REPO_URL}"' in page and f'href="{site.OUTSIDE_RUNS_DOCS}"' in page
+    assert page.count('<li class="panel"><span class="offer-n">') == 4
+    home = (out / "index.html").read_text()
+    footer = home[home.index("<footer>"):home.index("</footer>")]
+    assert '<a href="runners/">Run attempts yourself</a>' in footer
+    assert 'href="../runners/">Add attempts to the registry</a>' in (out / "check" / "index.html").read_text()
+    assert f"{site.SITE_URL}runners/" in (out / "sitemap.xml").read_text()
+
+
+# The JSON files and their documentation: the page at api/, and the schemas the build publishes under api/schemas/.
+
+def api_validators():
+    """A validator for each kind of API file, from the schemas as the build publishes them, and one for the fields a
+    DANDI dataset's file keeps at its earlier address. The schemas name each other by address (`$ref`), so they
+    are given to the validators together."""
+    jsonschema = pytest.importorskip("jsonschema")
+    referencing = pytest.importorskip("referencing")
+    schemas = {name: site.api_schema(name) for name in ("common",) + site.API_KINDS}
+    registry = referencing.Registry().with_resources(
+        [(s["$id"], referencing.Resource.from_contents(s)) for s in schemas.values()])
+    for s in schemas.values():
+        jsonschema.Draft202012Validator.check_schema(s)
+    validators = {name: jsonschema.Draft202012Validator(s, registry=registry) for name, s in schemas.items()}
+    validators["dandiset"] = jsonschema.Draft202012Validator(
+        {"$ref": schemas["common"]["$id"] + "#/$defs/dataset_results"}, registry=registry)
+    return validators
+
+
+def api_files(out: Path) -> dict[str, list[Path]]:
+    """Every API file of a build, by the kind of its schema."""
+    api = out / "api"
+    return {"index": [api / "index.json"], "dataset": sorted((api / "datasets").glob("*/*.json")),
+            "dandiset": sorted((api / "dandiset").glob("*.json")), "paper": sorted((api / "papers").glob("*.json")),
+            "attempt": sorted((api / "attempts").glob("*.json")), "author": sorted((api / "authors").glob("*.json"))}
+
+
+def undescribed(node: dict, home: str, value, path: str = "") -> set[str]:
+    """The fields of a JSON value that its schema does not describe, as paths. An object the schema leaves open (one
+    with no fields of its own, such as an entry or a statistic) is not looked into."""
+    found = set()
+    if "$ref" in node:
+        home, _, node = site.api_ref(node["$ref"], home)
+    for part in node.get("anyOf") or []:
+        if part.get("type") != "null" and value is not None:
+            found |= undescribed(part, home, value, path)
+    if isinstance(value, list) and "items" in node:
+        for item in value:
+            found |= undescribed(node["items"], home, item, path + "[]")
+    props, _, _ = site.api_properties(node, home, shared=True)
+    if isinstance(value, dict) and props:
+        for key, inner in value.items():
+            if key not in props:
+                found.add(f"{path}.{key}")
+            else:
+                found |= undescribed(props[key], home, inner, f"{path}.{key}")
+    return found
+
+
+def test_every_api_file_is_valid_against_its_published_schema(built):
+    """Every JSON file under api/ is valid against the schema of its kind, and has no field that the schema does
+    not describe: a field the build adds must be added to the schema, and so to the page."""
+    _, out = built
+    validators, files = api_validators(), api_files(out)
+    for kind, paths in files.items():
+        assert paths, kind
+        home = "common" if kind == "dandiset" else kind
+        schema = site.api_schema("common")["$defs"]["dataset_results"] if kind == "dandiset" else site.api_schema(kind)
+        for path in paths:
+            value = json.loads(path.read_text())
+            errors = [f"{'/'.join(map(str, x.absolute_path))}: {x.message[:200]}" for x in validators[kind].iter_errors(value)]
+            assert not errors, (path.relative_to(out), errors[:5])
+            assert not undescribed(schema, home, value), (path.relative_to(out), undescribed(schema, home, value))
+    # The schemas do reject a file that lacks a field or holds a value outside a vocabulary.
+    attempt = json.loads(files["attempt"][0].read_text())
+    assert not validators["attempt"].is_valid({k: v for k, v in attempt.items() if k != "outcomes"})
+    assert not validators["attempt"].is_valid({**attempt, "tier": "checked"})
+    assert undescribed(site.api_schema("attempt"), "attempt", {**attempt, "extra": 1}) == {".extra"}
+
+
+def test_the_api_schemas_are_published_at_their_own_addresses(built):
+    _, out = built
+    for name in ("common",) + site.API_KINDS:
+        published = json.loads((out / "api" / "schemas" / f"{name}.schema.json").read_text())
+        assert published == site.api_schema(name)
+        assert published["$id"] == f"{site.SITE_URL}api/schemas/{name}.schema.json"
+        assert published["$schema"] == "https://json-schema.org/draft/2020-12/schema"
+        # Fields may be added, so no schema closes the top of its file.
+        assert "additionalProperties" not in published
+    index = json.loads((out / "api" / "index.json").read_text())
+    assert index["schemas"] == {k: f"{site.SITE_URL}api/schemas/{k}.schema.json" for k in site.API_KINDS}
+    assert index["docs"] == site.SITE_URL + "api/" == json.loads((out / "registry.json").read_text())["docs"]
+
+
+def test_the_api_vocabularies_are_the_builders_and_the_records(built):
+    """The values the page explains are those the schemas allow, those of the builder's own constants, and those
+    the schema of the source records allows: a value an attempt may record is one the page explains."""
+    defs = site.api_schema("common")["$defs"]
+    explained = {v["def"]: list(v["values"]) for v in site.api_vocabularies()}
+    record = json.loads((use_protocol.PROTOCOL / "schemas" / "attempt.schema.json").read_text())["properties"]
+
+    def record_enum(*path):
+        return record[path[0]]["properties"][path[1]]["enum"]
+    for name, values in explained.items():
+        assert values == defs[name]["enum"], name
+    assert set(explained) == {name for name, d in defs.items() if "enum" in d}
+    assert explained["outcome"] == list(site.OUTCOMES) and explained["blocked_by"] == list(site.BLOCKED_BY)
+    assert explained["tier"] == list(site.TIERS) and explained["finding_kind"] == list(site.FINDING_KINDS)
+    assert explained["finding_status"] == list(site.FINDING_STATUS) and explained["dataset_status"] == list(site.STATUS)
+    assert explained["verification_kind"] == list(site.VERIFICATION_TIER)
+    assert explained["provenance_kind"] == record_enum("provenance", "kind")
+    outcome, finding = record["outcomes"]["items"]["properties"], record["findings"]["items"]["properties"]
+    assert outcome["outcome"]["enum"] == explained["outcome"]
+    assert set(outcome["blocked_by"]["enum"]) == set(explained["blocked_by"])
+    assert finding["kind"]["enum"] == explained["finding_kind"] and finding["severity"]["enum"] == explained["severity"]
+    assert record["verifications"]["items"]["properties"]["kind"]["enum"] == defs["verification_kind"]["enum"]
+    # And the files of a build use no other value of a finding's scope or a paper's status.
+    data, _ = built
+    assert {f["scope"] for a in data["attempts"] for f in a["findings"]} <= set(explained["finding_scope"])
+    assert {p["status"] for p in site.papers_of(data)} <= set(explained["paper_status"])
+
+
+def test_api_page(built):
+    """The documentation of the JSON files: linked from the foot of every page, it links the index, an example of
+    each kind of file and each schema, has a row for every field of every schema and every value of every
+    vocabulary, and says where to ask."""
+    data, out = built
+    page = (out / "api" / "index.html").read_text()
+    assert "<h1>The registry as JSON</h1>" in page and '<a class="button" href="index.json">' in page
+    for heading in ("Files", "Fields", "Shared objects", "Vocabularies", "Examples", "Stability"):
+        assert re.search(rf'<h2 class="section-head" id="[a-z]+">{heading}</h2>', page), heading
+    example = site.api_example(data)
+    assert example and site.split_key(example["key"])[0] == "dandi"
+    for href in ("index.json", f'datasets/{example["dataset"]}.json', f'papers/{example["paper"]}.json',
+                 f'attempts/{example["attempt"]}.json', f'authors/{example["orcid"]}.json'):
+        assert f'<a href="{href}">' in page and (out / "api" / href).is_file(), href
+    for kind in site.API_KINDS:
+        assert f'<a href="schemas/{kind}.schema.json">Schema</a>' in page
+        assert f"<code>{html.escape(site.API_FILES[kind])}</code>" in page
+        for name in site.api_properties(site.api_schema(kind), kind)[0]:
+            assert f'<th scope="row"><code>{name}</code>' in page, (kind, name)
+    for name in site.API_SHARED:
+        assert f'id="o-{name}"' in page
+    for v in site.api_vocabularies():
+        section = page[page.index(f'id="v-{v["def"]}"'):]
+        for value in v["values"]:
+            assert f'<th scope="row"><code>{value}</code></th>' in section[:section.index("</table>")], value
+    assert f'href="{site.REPO_URL}/blob/main/LICENSE-data"' in page and html.escape(site.CAUTION) in page
+    assert f'href="{site.ISSUES_URL}"' in page and f'href="{site.BADGES_DOC_URL}"' in page
+    assert "api/dandiset/&lt;id&gt;.json" in page
+    home = (out / "index.html").read_text()
+    footer = home[home.index("<footer>"):home.index("</footer>")]
+    assert '<a href="api/">Data as JSON</a>' in footer
+    assert f"{site.SITE_URL}api/</loc>" in (out / "sitemap.xml").read_text()
+    assert "https://encorescience.org/api/" in (REPO / "docs" / "badges.md").read_text()
+
+
+def test_the_api_pages_examples_run_as_written(built, monkeypatch, capsys):
+    """Each worked example of the page runs as written, against the files of this build in place of the published
+    ones, and prints something; where jq is installed, its command line prints the same as its Python."""
+    import shutil
+    import subprocess
+    import urllib.request
+    _, out = built
+    page = (out / "api" / "index.html").read_text()
+    blocks = [(kind, html.unescape(code)) for kind, code in
+              re.findall(r'<pre class="snippet term" data-example="(sh|py)">(.*?)</pre>', page, re.S)]
+    assert [kind for kind, _ in blocks] == ["sh", "py"] * 4
+
+    def local(url):
+        assert url.startswith(site.SITE_URL), url
+        return (out / url.removeprefix(site.SITE_URL)).open("rb")
+    monkeypatch.setattr(urllib.request, "urlopen", local)
+    for (_, sh), (_, py) in zip(blocks[::2], blocks[1::2]):
+        assert "import json" in py and not re.search(r"^(?:import|from) (?!json|collections|urllib)", py, re.M)
+        exec(compile(py, "example", "exec"), {})
+        printed = capsys.readouterr().out
+        assert printed.strip(), py
+        command = re.fullmatch(r"curl -s (\S+) \\\n  \| (jq .*)", sh, re.S)
+        assert command and command.group(1).startswith(site.SITE_URL), sh
+        if shutil.which("jq"):
+            ran = subprocess.run(["sh", "-c", f'{command.group(2)} < "$0"', str(out / command.group(1).removeprefix(site.SITE_URL))],
+                                 capture_output=True, text=True, check=True)
+            assert ran.stdout == printed, sh

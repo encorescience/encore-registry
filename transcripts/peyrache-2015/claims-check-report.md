@@ -1,22 +1,20 @@
-The claims file is ready for an attempt: the new `checks` entry says `ready: true`. Only `claims/peyrache-2015.yaml` changed, and nothing is committed or pushed.
+The claims file for `peyrache-2015` is ready for an attempt. I made five small fixes and left four problems open, all recorded under `checks`.
 
-**Checker result:** before my edits, `34 claims, 33 quotes, 31 statistical values, 0 problems`. After them, `claims/peyrache-2015.yaml: 35 claims, 34 quotes, 32 statistical values, 0 problems`.
+**Checker result:** `claims/peyrache-2015.yaml: 35 claims, 34 quotes, 33 statistical values, 0 problems`. I got the same line before and after my edits. The paper text is `paper/10.1038-nn.3968.txt`, not `peyrache-2015.txt`.
 
-**Changes, by claim**
-- **fig6a-fast-oscillation:** the statement was wrong. It said "periods of about 1 to 5 ms (130 to 160 Hz)", but the Results speak of *windows* of 1 to 5 ms, and 130 to 160 Hz is a period of about 6 to 8 ms. It now states the windows and the frequency band separately.
-- **fig2e-decoded-speed:** added an open reading. The Fig. 2e legend says "actual or Bayesian estimates of HD angular speed", so waking speed can come from the decoded HD or from the actual head direction. Both are now named.
-- **fig3b-packet-coherence:** added open readings. The Methods say the 5000 reference vectors are "randomly chosen from the wake recordings", which also allows random waking bins. The criterion had also picked the median over time bins without saying so; mean or median are now both named.
-- **fig5b-sleep-tuning-similar:** the statement and quote cover decoding in both directions, but the criterion tested only PoS cells decoded from ADn. It now tests both directions.
-- **fig6b-adn-synchrony:** neither the text nor the legend says which state Fig. 6b and its p < 1e-10 refer to. The criterion had assumed waking; it now names waking or the three states pooled as readings.
-- **fig7-adn-pos-connections:** the Fig. 7a legend uses a baseline from spikes jittered by ±10 ms. This is now a variant beside the Methods' smoothed baseline.
-- **fig2b-pair-correlations-preserved:** the criterion now says its bins come from the Fig. 3a legend, because Fig. 2b gives none.
-- **hd-cell-fraction:** added a note. Averaging the per-animal fractions in Supplementary Table 1 gives 49%, not the paper's 41%, so only the mean-over-sessions reading fits the paper's numbers.
-- **fig3a-packet-60-degrees:** added the checklist's p < 1e-10 (Pearson) for ADn-ADn and ADn-PoS pairs in all states and PoS-PoS pairs in waking. Only the REM PoS-PoS value had been recorded.
-- **sleep-duration (new claim):** the Results report 5 h ± 1 s.d. of sleep per session, a number that had no claim. Its criterion offers two readings of what counts as sleep, because the Methods describe two sessions of about 2 h each.
+I also checked every statement, quote, p-value and n against the Results, the figure legends, Supplementary Table 1 and the reporting checklist. They match. I recomputed several numbers from the table and they agree: 242 of 720 and 111 of 357 cells, 50 sessions with 21 recorded in both structures, and a 49% mean of the per-animal fractions. The binomial note in `fig7-adn-pos-connections` is also right: 14 of 20 against one half gives a two-sided p of about 0.12, not 0.014. Every main finding has a claim, and nothing comes from outside the paper apart from the estimator noted below.
 
-All other claims checked out against the text, the legends, Supplementary Table 1 and the reporting checklist: statements, sources, statistics, expected values, and the open details already named.
+**Changes, by claim:**
+- **`recording-sample`:** the second way to pass ("or the total matches the table's 50") said nothing about the other three values. It now requires those three within tolerance and the total within 10% of 50.
+- **`ensemble-sizes`:** the statement now says the units are HD neurons, as the quote and the criterion do.
+- **`adn-pos-peak-rate`:** the lower bound of 2.5 for "almost three times" is now marked as set by the file, not the paper.
+- **`fig6a-fast-oscillation`:** the criterion looked for the peak "above 80 Hz", a band the paper never gives for Fig. 6. It is now listed as open (o-e) and set to 80 to 250 Hz, the high-frequency band named in the Fig. 7c legend.
+- **`fig5e-adn-predicts-pos`:** the measure used to judge "especially during SWS" is now marked as set by the file.
 
-**Still open**
-- The Results sentence "HD cell ensembles covered the full span of head-directions" has no claim. The paper gives no measure for it, so I added none.
-- No PDF of the article is under `paper/`, so values printed only inside the figures (Fig. 2a,b r values, Fig. 4d errors) could not be read. The thresholds the criteria set in their place remain assumptions.
-- Some criteria use made-up thresholds or estimators that are labelled as such: the 30° error in decoding-tracks-hd, 0.5 in fig5b, and the OLE estimator, which the Methods never define.
+**Still open:**
+- **Optimal linear estimator:** `fig4d-ole-near-bayesian` and `fig4e-ole-covariance` use an estimator the Results refer to the Methods for, but the Methods never define. The form used (Salinas and Abbott) comes from outside the paper, and both criteria say so.
+- **Values printed only in figures:** the r values in the Fig. 2a,b insets, the Fig. 4d errors and the Fig. 6c band cannot be read, because there is no article PDF under `paper/`. The thresholds of 0.7 and 0.5 for "strongly" and "robustly similar" are therefore the file's choice.
+- **Session count and HD fraction:** the text says 42 sessions while Supplementary Table 1 adds up to 50. The "41% on average" thalamic HD fraction matches neither the pooled fraction (34%) nor the per-animal mean (49%). Both are listed as readings; the paper cannot settle them.
+- **Paragraph numbers in sources:** these cannot be checked, because the extracted text has no paragraph breaks. Each source also names its figure panel, so the place can still be found.
+
+Only `claims/peyrache-2015.yaml` was changed. Nothing was committed or pushed.
