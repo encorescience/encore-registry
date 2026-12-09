@@ -6,9 +6,9 @@
 #
 # Text read. The open access author manuscript in Europe PMC (PMC10387374, JATS, flattened): main
 # text, STAR Methods, main figure legends, and the supplementary legends of Figures S1 to S7 (taken
-# from the supplement PDF NIHMS1907966-supplement-4). Table S1 (multiple comparisons for Figure 2)
-# is a separate PDF that no tool here could read; no claim rests on it. No figure page was opened;
-# no number below is read from a figure.
+# from the supplement PDF NIHMS1907966-supplement-4), and Table S1 (multiple comparisons for Figure
+# 2), which is extracted in the same text file. No figure page was opened; no number below is read
+# from a figure.
 #
 # Code read.
 #   E. github.com/youngju-jo/YJ_neuropixels, commit 4c74ea3 (2023-05-04), the in vivo
@@ -113,19 +113,24 @@ claims:
     tolerance: 0
   criterion: The Methods describe the STARmap chemistry and imaging but not the segmentation,
     normalization or clustering, so the cluster count can only be checked against the deposited
-    cell table if it carries the authors' cluster labels. Reproduced when the deposited cells
+    cell table if it carries the authors' cluster labels (tolerance 0 on that count, as a count of
+    labels). Reproduced when the deposited cells
     number within tolerance of 1440 and fall in six labelled clusters, and Tac1 and Chat expressing
     cells (z-scored amplicon count above 0.5, as in the Figure S1C legend) overlap little. How
     little is not stated; the overlap fractions are reported.
 - id: fig1i-ish-overlap
   statement: Quadruple in situ hybridization of Th, Tac1, Chat and Calb1 (3639 neurons) confirmed the
-    expression patterns, the four genes largely marking distinct populations.
+    expression patterns seen with STARmap.
   source: Results, Molecular characterization of the habenula, paragraph 2; Figure 1H and 1I
   quote: Expression patterns were confirmed by quadruple in situ hybridization
   expected:
     quantity: neurons scored
     value: 3639
     tolerance: 364
+  criterion: From the Methods (In situ hybridization, quantification), DAPI cells scored for the
+    presence of each transcript. Reproduced when the scored count is within tolerance; the pairwise
+    overlap fractions (Figure 1I) are reported, as the text gives no threshold for confirming the
+    STARmap pattern.
 - id: fig2f-th-cue
   statement: Cue illumination significantly increased TH+ neuron activity on all trial types in the
     3CSRTT.
@@ -149,14 +154,22 @@ claims:
   statement: Only ChAT+ neurons showed pre-cue activity predictive of trial outcome.
   source: Results, Cell-type-specific neural dynamics in a visuospatial task, paragraph 2; Figure 2F
   quote: Only ChAT neurons showed pre-cue activity predictive of trial outcome
+  statistics:
+  - about: pre-cue, correct against incorrect, ChAT+
+    test: multiple comparison after two-way ANOVA with repeated measures correction (Table S1)
+    p: 0.01
   data: elsewhere
   where: GitHub SylwestrakLab/HbRewardCellTypes, commit a4e5ad1ca37fd33f1c3c2cdc993e9cef8e68f442,
     FP/StandardTask
-  criterion: The paper gives no test for this sentence, and the Figure 2F legend lists no ChAT
-    statistic. From Fig2_FPplots.m, the mean %dF/F in -1 to 0 s before cue onset per mouse and
-    outcome; a one-way repeated measures ANOVA on outcome per cell type (a choice made here, in the
-    family of tests the legend uses). Reproduced when ChAT is the only cell type with an outcome
-    effect at p < 0.05.
+  criterion: From Fig2_FPplots.m, the mean %dF/F in -1 to 0 s before cue onset per mouse and
+    outcome, in the two-way repeated measures ANOVA of claim fig2f-th-cue; Table S1 gives the
+    pre-cue comparisons correct against incorrect and correct against omitted (ChAT 0.01 and n/a,
+    TH 0.36 and 0.07, Tac1 0.26 and 0.08, Calb1 and LHb n/a). The multiple comparison test is not
+    named; readings (a) paired t tests on the per-mouse means, uncorrected; (b) the same with
+    Holm-Sidak correction over the comparisons of each cell type. Reproduced when, under one
+    reading, ChAT correct against incorrect has p < 0.05 and no pre-cue comparison of TH or Tac1
+    does; for Calb1 and LHb, where Table S1 makes no comparison, the outcome effect in the pre-cue
+    epoch is reported.
 - id: fig2g-post-poke-outcome
   statement: After the nose poke, activity depended on trial outcome in TH+, Tac1+, ChAT+ and LHb
     populations, differing between rewarded and unrewarded trials; before the poke only Tac1+ showed
@@ -182,13 +195,24 @@ claims:
     test: two-way ANOVA with repeated measures correction
     p: 0.05
     p_relation: "<"
+  - about: pre-poke, correct against incorrect, Tac1+
+    test: multiple comparison after two-way ANOVA with repeated measures correction (Table S1)
+    p: 0.04
+  - about: post-poke, correct against incorrect and against omitted, LHb
+    test: multiple comparison after two-way ANOVA with repeated measures correction (Table S1)
+    p: 0.01
+    p_relation: "<"
   data: elsewhere
   where: GitHub SylwestrakLab/HbRewardCellTypes, commit a4e5ad1ca37fd33f1c3c2cdc993e9cef8e68f442,
     FP/StandardTask
   criterion: As in Fig2_FPplots.m, per mouse and outcome the mean %dF/F in -1 to 0 s against 0 to
-    1 s from the nose poke; two-way repeated measures ANOVA (epoch by outcome) per cell type.
-    Reproduced when the outcome by epoch interaction has p < 0.05 for TH, Tac1 and ChAT. The LHb
-    result, which the text names but the legend gives no statistic for, is reported.
+    1 s from the nose poke; two-way repeated measures ANOVA (epoch by outcome) per cell type, with
+    the multiple comparisons of Table S1 (correct against incorrect and against omitted, pre-poke
+    and post-poke). The multiple comparison test is not named; readings as in claim
+    fig2f-chat-precue. Reproduced when the outcome by epoch interaction has p < 0.05 for TH, Tac1
+    and ChAT; at least one post-poke comparison has p < 0.05 for TH, Tac1, ChAT and LHb; and,
+    pre-poke, Tac1 correct against incorrect has p < 0.05 and no other pre-poke comparison does
+    (Table S1 gives 0.04 for Tac1 and 0.17 to 0.84 for the others), under one reading.
 - id: fig2h-reward-modulation
   statement: At reward port entry TH+, Tac1+ and ChAT+ signals were significantly modulated by
     reward, with distinct dynamics (TH+ peaking on approach, Tac1+ rising during consumption, ChAT+
@@ -292,14 +316,19 @@ claims:
     and partially reproduced when the order holds (unrewarded faster than rewarded for both) without
     the values.
 - id: figs2j-chat-epm
-  statement: In the elevated plus maze ChAT+ activity was higher in the closed arms than the open
-    arms and center, consistent with a role in anxiety.
+  statement: In the elevated plus maze ChAT+ activity differed between closed and open arms and
+    between center and open arms, and LHb activity between closed and open arms; the paper reads the
+    ChAT+ result as consistent with a role in anxiety.
   source: Results, Cell-type-specific neural dynamics in a visuospatial task, paragraph 3; Figure S2I
     and S2J
   quote: For ChAT + signals, there was little modulation in the 3CSRTT overall, but we observed
     behaviorally correlated activity in the same cohort of animals while in the elevated plus maze
   statistics:
-  - about: ChAT+, closed against open and center against open
+  - about: ChAT+, closed against open
+    test: one-way ANOVA with repeated measures and FDR correction
+    p: 0.05
+    p_relation: "<"
+  - about: ChAT+, center against open
     test: one-way ANOVA with repeated measures and FDR correction
     p: 0.05
     p_relation: "<"
@@ -307,6 +336,11 @@ claims:
     test: one-way ANOVA with repeated measures and FDR correction
     p: 0.05
     p_relation: "<"
+  criterion: From the Figure S2J legend and Methods (Elevated plus maze), per animal the mean z
+    score in closed arms, open arms and center over the 10 min session; one-way repeated measures
+    ANOVA per cell type with FDR-corrected pairwise comparisons. Reproduced when ChAT closed against
+    open and center against open, and LHb closed against open, have corrected p < 0.05. The text
+    gives no direction; the sign of each difference is reported.
 - id: fig3b-cue-shortens-latency
   statement: Mice entered the reward port faster when the port light was on, showing a learned
     association between the light and reward.
@@ -343,11 +377,13 @@ claims:
   data: elsewhere
   where: GitHub SylwestrakLab/HbRewardCellTypes, commit a4e5ad1ca37fd33f1c3c2cdc993e9cef8e68f442,
     FP/WithheldRewards/ThRewLight.mat
-  criterion: Per mouse and the four trial types of Figure 3A, %dF/F post minus pre around reward
-    port entry, with the approach and consumption windows of claim fig2jk-approach-consumption
-    (the Figure 3 legend names approach and consumption for TH); one-way repeated measures ANOVA
-    with FDR-corrected pairwise comparisons. Reproduced when light-on types exceed light-off types
-    at p < 0.05 and rewarded against withheld (same light) is not significant at 0.05.
+  criterion: As in Fig3_FPplots.m, correct trials split into the four trial types of Figure 3A by
+    rewardDel, per mouse the mean post minus pre around reward port entry, consumption 0 to 2 s
+    minus -1 to 0 s and, for TH, approach -0.5 to 0.5 s minus -2 to -1 s (the Figure 3 legend names
+    approach and consumption for TH); one-way repeated measures ANOVA with FDR-corrected pairwise
+    comparisons. The legend measures %dF/F and the code z score; %dF/F is used and z score is
+    shown as a variant. Reproduced when, in either window, light-on types exceed light-off types at
+    p < 0.05 and rewarded against withheld (same light) is not significant at 0.05.
 - id: fig3d-tac1-withheld
   statement: In the withheld reward task Tac1+ neurons responded rapidly and robustly on unrewarded
     trials, particularly those with a reward cue, while ChAT+ activity did not depend on the
@@ -366,8 +402,9 @@ claims:
   where: GitHub SylwestrakLab/HbRewardCellTypes, commit a4e5ad1ca37fd33f1c3c2cdc993e9cef8e68f442,
     FP/WithheldRewards
   criterion: As fig3c-th-cue-not-reward, consumption window. Reproduced when Tac1 cued withheld
-    trials show the largest positive change of the four types, and ChAT shows no trial type effect
-    at p < 0.05 by the same ANOVA.
+    trials show a positive change that is the largest of the four types (a reading chosen here for
+    "particularly those with a reward cue"), and ChAT shows no trial type effect at p < 0.05 by the
+    same ANOVA. "Modest" has no threshold; the Calb1 differences are reported.
 - id: fig3jk-tac1-lhb-withheld
   statement: LHb-targeted Tac1+ neurons responded reliably to withheld rewards and did not show the
     reward-associated activity of the MHb-enriched Tac1+ population.
@@ -380,9 +417,10 @@ claims:
     FP/WithheldRewards/Int-LHb27.mat and TacLHbRewLight.mat
   criterion: The paper reports no test for Figure 3K (n = 7 animals). Per animal, the mean z score
     in 0 to 2 s after port entry minus -1 to 0 s (the consumption window of Fig2_FPplots.m) on
-    rewarded and withheld trials. Reproduced when the withheld change exceeds zero and exceeds the
-    rewarded change in at least 6 of 7 animals (a count chosen here, as the paper gives none), and
-    the rewarded change is not above zero by a one-sample t test at 0.05.
+    rewarded and withheld trials (Fig3_TacLHB_FPplots.m). Reproduced when the withheld change exceeds
+    zero and exceeds the rewarded change in at least 6 of 7 animals (a count chosen here, as the
+    paper gives none), and the rewarded change is not above zero by a one-sample t test at 0.05 (a
+    test chosen here).
 - id: fig3h-serotype-tropism
   statement: AAV1 and AAV8 differ in tropism for MHb and LHb neurons, allowing MHb-targeted (82% of
     neurons in MHb) and LHb-targeted (88% in LHb) Tac1+ recordings.
@@ -417,6 +455,13 @@ claims:
     p: 0.05
     p_relation: "<"
     n: 4 animals
+  criterion: From the Figure S3 legends. Free rewards (S3H), per mouse the mean z score aligned to
+    reward port entry for cued and uncued rewards, t test; the window is not stated, and the readings
+    are (a) 0 to 4 s after entry minus the 1 s before it (the S3J measure); (b) the 1 s before
+    entry. Reward size (S3B), TH small against large rewards by the same measure, no test given; the
+    difference is reported. Reversal (S3M), the mean z score in the 500 ms before port entry on each
+    of five reversal days, linear regression on day. Reproduced when cued exceeds uncued at p <
+    0.05 under one reading and the reversal slope is negative with p < 0.05.
 - id: figs3b-tac1-reward-size
   statement: Tac1+ and LHb responses differed between small rewards and none, and Tac1+ activity
     decreased for larger than expected rewards.
@@ -434,6 +479,13 @@ claims:
   - about: small against large reward, Tac1
     p: 0.03
     n: 7 mice, 3572 trials
+  criterion: The Figure S3B to S3D legend names no test or window. Per trial the mean z score after
+    reward port entry, by reward size (none, 10 ul, 20 ul). Readings for the window (a) 0 to 4 s
+    after entry minus the 1 s before it (the S3J measure); (b) 0 to 2 s minus the 1 s before it
+    (the consumption window of Fig3_FPplots.m); for the test (a) two-sample t test on trials (the
+    legend gives trial counts); (b) paired t test on per-animal means. Reproduced when, under one
+    reading, small rewards differ from none at p < 0.05 for Tac1 and LHb, and Tac1 large rewards
+    are below small rewards at p < 0.05.
 - id: fig4bc-tac1-ramping-photometry
   statement: Tac1+ reward responses grew across the session (little response to early rewards, more
     robust later), while Tac1 LHb, TH+ and ChAT+ populations lacked this ramping.
@@ -487,10 +539,13 @@ claims:
   quote: Silencing during this time period degraded adaptive transitions and behavioral performance
     ( Figures 4 and S4F – S4I ), though no changes were observed in a real-time place preference
     assay
-  criterion: The paper reports no test. From the Figure 4J legend and Methods, per animal (n = 5)
-    the fraction of high probability port choices on trials 10 to 15 after a block switch, light
-    against control blocks, first three switches of a session excluded. Reproduced when the light
-    fraction is lower in at least 4 of 5 animals (a count chosen here).
+  criterion: The paper reports no test. From the Figure 4J legend and Methods (Reward
+    history-guided decision-making), per animal (n = 5) the fraction of high probability port
+    choices on trials 10 to 15 after a block switch, light against control blocks, first three
+    switches of a session excluded, and only sessions whose high port choice on trials 10 to 15
+    exceeds 0.5 over all switches. Reproduced when the light fraction is lower in at least 4 of 5
+    animals (a count chosen here). The place preference result (Figure 4K, n = 6, time in the
+    stimulated side) has no test either and is reported.
 - id: fig5-imaging-task-modulated
   statement: About 40% of Tac1+ and 25% of TH+ MHb cells imaged with two-photon microscopy were task
     modulated.
@@ -506,11 +561,14 @@ claims:
     value: 0.25
     tolerance: 0.025
   criterion: The criterion for task modulation in the imaging data is not given (the Methods give one
-    for electrophysiology only); the values are judged under the electrophysiology criterion applied
-    to the 1 s windows of the imaging trials, as the only one the paper states.
+    for electrophysiology only, Data analysis). As an assumption, the values are judged under that
+    criterion (paired two-sided Wilcoxon signed-rank tests of a pre-cue baseline against four
+    sequential 1 s windows from cue onset, per trial type, Benjamini-Hochberg FDR at 0.01 across
+    neurons and windows) applied to the imaging trials, whose pre-cue period is 0.5 s; the outcome
+    rests on this assumption.
 - id: fig5eg-imaging-population-ramp
-  statement: Across the session the reward-period activity of Tac1 MHb populations increased
-    (p = 1.7e-22) while TH+ populations decreased slightly (p = 3.6e-5).
+  statement: Across the session the reward-period activity of reward-responsive Tac1 MHb neurons
+    increased (p = 1.7e-22) while that of TH+ neurons decreased slightly (p = 3.6e-5).
   source: Figure 5E and 5G
   quote: Across the session, Tac1 MHb populations showed stereotyped and statistically significant
     increasing population activity (p = 1.7×10 −22 ) and TH + populations showed more variable and
@@ -524,6 +582,13 @@ claims:
     test: linear regression, slope against zero
     p: 3.6e-5
     n: 2 mice
+  criterion: From the Figure 5E and 5G legend, reward-responsive cells (z score above 0.25 in the 1
+    s reward period, the 5F legend's definition, taken here as the selection), their mean activity
+    in the reward period on each trial normalized to the first trial, regressed on trial index. How
+    the two mice are combined is not stated; readings (a) trials pooled over mice; (b) the mean over
+    mice per trial. Reproduced when, under one reading, the Tac1 slope is positive and the TH slope
+    negative, each with p < 0.05; the p-values are reported against the paper's (their size depends
+    on the trial count).
 - id: fig5fh-imaging-responsive-fraction
   statement: The fraction of reward-responsive cells (z score above 0.25 in the 1 s reward period)
     increased across the session in Tac1 MHb mice (p = 6.4e-15) and decreased in TH+ mice (p =
@@ -539,6 +604,10 @@ claims:
   - about: TH+
     test: linear regression, slope against zero
     p: 5.8e-4
+  criterion: From the Figure 5F and 5H legend, per trial the fraction of cells with a z score above
+    0.25 in the 1 s reward period, regressed on trial index; how the two mice are combined is open,
+    with the readings of claim fig5eg-imaging-population-ramp. Reproduced when, under one reading,
+    the Tac1 slope is positive and the TH slope negative, each with p < 0.05.
 - id: fig5jk-ephys-yield
   statement: Neuropixels recordings targeting MHb in 7 mice over 18 sessions yielded 6099 habenula
     neurons, of which 29 were optotagged Tac1 MHb and 25 optotagged Tac1 LHb neurons.
@@ -564,8 +633,9 @@ claims:
   criterion: Units by Q, tagging by O, in the MHb-targeted sessions. "Hb neurons" can be read as
     (a) all units passing Q in the 18 sessions, whatever their region (the legend's panel shows
     units in MHb, LHb and "others"); (b) units passing Q in MHb and LHb only. Tagged counts are
-    tagged units in CCF MH and LH. Reproduced when the animal and session counts match and the
-    three unit counts are within tolerance under one reading.
+    tagged units in CCF MH and LH. Animal and session counts are counts of the design, so their
+    tolerance is 0. Reproduced when the animal and session counts match and the three unit counts
+    are within tolerance under one reading.
 - id: figs5b-septum-yield
   statement: Septum-targeted recordings yielded 2181 septal neurons from 10 mice in 10 sessions.
   source: Figure S5B legend
@@ -582,7 +652,8 @@ claims:
     tolerance: 0
   criterion: Units by Q in the septum-targeted sessions. "Septal neurons" can be read as (a) all
     units passing Q in those sessions; (b) units in MSC, TRS and LSX only. Reproduced when the mouse
-    and session counts match and the neuron count is within tolerance under one reading.
+    and session counts match (tolerance 0, as counts of the design) and the neuron count is within
+    tolerance under one reading.
 - id: fig5n-tac1-mhb-ramping
   statement: The population-averaged baseline firing rate of optotagged Tac1 MHb neurons ramped up
     across rewarded trials (p = 4.6e-16), and single optotagged Tac1 MHb neurons ramped as well.
@@ -658,6 +729,14 @@ claims:
   - test: Wilcoxon rank-sum test
     p: 0.01
     p_relation: "<"
+  depends_on:
+  - fig6c-line-vs-point-attractor
+  criterion: From the Results and the Figure S6E legend, in the Tac1 trLFADS models, the shift of
+    the single-trial initial state (before cue onset) along the total activity mode from one trial
+    to the next, rewarded against unrewarded trials, Wilcoxon rank-sum test. The Methods do not
+    define the shift; readings (a) the next trial's pre-cue projection minus this trial's; (b) the
+    projection at the end of the trial minus that before its cue. Reproduced when, under one
+    reading, rewarded shifts exceed unrewarded shifts at p < 0.01.
 - id: fig7g-perturbation-recovery
   statement: Transient optogenetic perturbation of Tac1 MHb neurons evoked diverse MHb single-neuron
     responses; optotagged neurons showed transient excitation, and among other modulated units a
@@ -668,13 +747,15 @@ claims:
     fraction had seconds-long return-to-baseline dynamics
   criterion: Perturbation sessions; units by Q in CCF MH; tagging by O; recovery time by K on
     perturbation trials (10 ms bins, rates in spikes/s, as stim_tau_MHb.m). A unit is modulated when
-    any window is significant after FDR; its response sign in the first 0.5 s window is that of the
-    signed-rank statistic (stim_tau_MHb.m). Reproduced when (1) most tagged MHb units have a
-    significant increase in the first window and recover within 1.5 s; (2) modulated untagged units
-    include both increases and decreases; and (3) a "substantial fraction" of modulated units have
-    recovery times of 1 s or more. The paper gives no number for "substantial"; the readings are at
-    least 10% and at least 25% (fractions chosen here). Partially reproduced when (1) and (2) hold
-    and (3) does not.
+    any window is significant after FDR (by analogy with the Methods' definition of task
+    modulation); its response sign in a window is that of the signed-rank statistic
+    (stim_tau_MHb.m). Reproduced when (1) more than half of tagged MHb units (a share chosen here)
+    have a significant increase in the first 0.5 s window; (2) modulated untagged units include
+    significant increases and significant decreases; and (3) a "substantial fraction" of modulated
+    units have recovery times of 1 s or more ("seconds-long", read here as 1 s or more). The paper
+    gives no number for "substantial"; the readings are at least 10% and at least 25% (fractions
+    chosen here). "Transient" is not quantified; the recovery times of tagged units are reported.
+    Partially reproduced when (1) and (2) hold and (3) does not.
 - id: fig7h-rewarded-trials-integrate
   statement: In Tac1 MHb perturbation sessions, rewarded trials raised the firing rate at the end of
     the trial above its pre-cue baseline (integration), as the line attractor model predicts.
@@ -692,7 +773,8 @@ claims:
   - quantity: mice
     value: 2
     tolerance: 0
-  criterion: By B on rewarded trials of the 4 perturbation sessions. The neurons (n = 1,078) can be
+  criterion: By B on rewarded trials of the 4 perturbation sessions (session and mouse counts are
+    counts of the design, tolerance 0). The neurons (n = 1,078) can be
     read as (a) units passing Q in CCF MH; (b) all units passing Q in those sessions. Reproduced when
     the bootstrap fraction of resampled 5 to 7 s means at or below zero is below 0.05 under the
     reading whose unit count matches 1078 within tolerance (or under either, when neither matches,
@@ -721,8 +803,9 @@ claims:
     perturbations
   depends_on:
   - fig7h-rewarded-trials-integrate
-  criterion: The paper reports no test. As perturbation_analysis_MHb.m, perturbation trials of each
-    session split into early and late halves, z-scored rates (Z), hierarchical bootstrap (100
+  criterion: The paper reports no test. As perturbation_analysis_MHb.m and align_MHb.m, each
+    session's trials split at its middle trial into early and late halves and the perturbation
+    trials of each half taken, z-scored rates (Z), hierarchical bootstrap (100
     iterations) of the population mean in -2 to 0 s (pre) and 5 to 7 s (post) after perturbation
     onset. Reproduced when the late pre mean exceeds the early pre mean by more than the sum of
     their bootstrap SDs (a margin chosen here), and in each half the fraction of iterations with
@@ -751,3 +834,26 @@ claims:
   criterion: The paper reports no test. Per session %dF/F during reward (the 0 to 4 s window of
     Fig4_FPplots.m) against nth correct trial, linear slope per reward probability (1, 0.8, 0.5),
     averaged over mice. Reproduced when the slopes order 1 > 0.8 > 0.5.
+checks:
+- date: 2026-12-09
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - Header. Table S1 is extracted in the paper text (Supplement, Table S1), so the note that no tool could read it is corrected.
+  - fig1i-ish-overlap. Statement cut to what the text says (ISH confirmed the expression patterns); criterion added, as the count alone does not settle the claim.
+  - fig2f-chat-precue. The made-up one-way ANOVA is replaced by the Table S1 pre-cue comparisons the Figure 2F legend points to (ChAT correct against incorrect p = 0.01); the unnamed multiple comparison test is named open with two readings.
+  - fig2g-post-poke-outcome. Table S1 statistics added (Tac1 pre-poke p = 0.04, LHb post-poke p < 0.01); criterion now tests the pre-poke part of the statement and the LHb result from Table S1.
+  - figs2j-chat-epm. Statement said ChAT activity was higher in closed arms than in open arms and center; the S2J legend gives closed against open and center against open, with no direction in the text, and an LHb result. Statement rewritten, statistics split, criterion added.
+  - fig3c-th-cue-not-reward. Criterion took the Figure 2 approach windows; Fig3_FPplots.m uses consumption 0 to 2 s minus -1 to 0 s and TH approach -0.5 to 0.5 s minus -2 to -1 s. Corrected; legend %dF/F used, the code's z score named as a variant.
+  - fig3d-tac1-withheld. The "largest of four" reading is marked as chosen; Calb1 "modest" is named as unquantified and reported.
+  - fig3jk-tac1-lhb-withheld. Code file cited; the one-sample t test marked as chosen here.
+  - figs3-th-learned-cue, figs3b-tac1-reward-size, fig5eg-imaging-population-ramp, fig5fh-imaging-responsive-fraction, figs6e-reward-input-shifts. Criteria added from the legends, with open windows, tests and pooling named as readings; figs6e now depends on fig6c.
+  - fig5eg-imaging-population-ramp. Statement now says reward-responsive neurons, as the legend does.
+  - fig4j-tac1-inhibition-behavior. Session inclusion rule from the Methods (high port choice above 0.5 on trials 10 to 15) added; the place preference part is reported, as it has no test.
+  - fig5-imaging-task-modulated. Applying the electrophysiology criterion to imaging is marked as an assumption the outcome rests on.
+  - fig7g-perturbation-recovery. Thresholds not in the paper (most tagged units, recovery within 1.5 s) removed or marked as chosen; "modulated" marked as an analogy with the Methods' task modulation.
+  - fig7i-baseline-ramps-despite-perturbation. Early and late halves described as align_MHb.m makes them (session trials split at the middle, then perturbation trials taken).
+  - fig1-starmap-clusters, fig5jk-ephys-yield, figs5b-septum-yield, fig7h-rewarded-trials-integrate. Reason given for tolerance 0 on design counts.
+  - Open. Figure 1J (IPN projection patterns), Figure S2H (no response to unrewarded entries in other cell types) and Figure S3E to S3G (TH orienting and house light) have no claim; they are supporting observations and were left out.
+  - Open. Many claims rest on data not in DANDI:000302 (STARmap, ISH, EPM, reward size, inhibition behavior, two-photon imaging, trLFADS models, Figure 7K photometry); the author will block them as missing.
