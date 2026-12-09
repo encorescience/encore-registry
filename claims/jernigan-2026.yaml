@@ -1,0 +1,1032 @@
+# Claims for Jernigan et al. (2026), Cell, "Neural correlates of facial recognition in a social
+# wasp", doi:10.1016/j.cell.2026.10.052, on dandiset 000578.
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-09,
+# protocol pilot-20 as stated in docs/protocol.md (Reader, steps 1 to 4).
+#
+# Text read. The accepted author manuscript as served by PubMed Central (PMC13795034, JATS
+# flattened): Summary, Introduction, Results, Discussion, Limitations, STAR Methods, figure legends
+# of Figures 1 to 6, the list of supplementary items and the Key Resources Table. Not supplied: the
+# Cell supplement (Figures S1 to S12, Tables S1 to S3, Video S1) and Data S1 to S9, of which Data S9
+# is the paper's R script for its statistics and figure panels. Supplied instead, and read: five
+# tables of the bioRxiv preprint (doi:10.1101/2024.04.11.589095), stored as paper/...supp-media-1
+# to -5.csv, which may differ from the Cell files. By their columns they are (1) per-unit
+# selectivity indices, depth, neuropil and label for 794 stimulus set 1 units (the paper reports
+# 785; 47 have front wasp SI > 0.33 and 35 are labelled Wasp_cell, as the paper reports); (2) the
+# same for 311 stimulus set 2 units; (3) 472 units with stimulus set and tract, probably the ANOVA
+# list of Data S3; (4) the per-cell face against body F-tests of Table S2 for 35 wasp cells; (5)
+# recording metadata of Table S1 for 28 wasps (stimulus sets 1 to 3; the stimulus set 4 wasps are
+# missing). No PDF was supplied and no figure was read; no number below is read from a figure.
+#
+# Code read. None. The paper links no repository; its code is Data S9, not supplied. Two details
+# are settled by the preprint's Table S2 (media-4): the per-cell face against body F-test is R's
+# two-sided var.test of the variance of the 30 face means over that of the 10 body means (its
+# printed p-values are twice the upper F(29, 9) tail, checked for two rows), and its padj column
+# is a Benjamini-Hochberg adjustment over the 35 cells.
+#
+# Data the paper used, as it reports them. Wild-caught reproductive female Polistes fuscatus, head
+# fixed, a 64-channel Cambridge Neurotech H5 or H8 silicon probe inserted through the mushroom
+# bodies along one of three tracts (central, lateral, medial), recorded at 25 kHz with an Intan
+# RHD2000, spike sorted with Kilosort3 (stimulus sets 1 and 2) or Kilosort4 (sets 3 and 4) and
+# curated in Phy. Tracts were labelled with micro-ruby and localized by confocal microscopy. Images
+# were shown for 600 ms with 1200 ms of grey between them, on a 60 Hz monitor 13.5 cm from the
+# wasp, with a small looming motion; onsets were aligned by an audio signal on an analog channel
+# and a photodiode. 1616 visually responsive units from 31 wasps: 785 units from 17 wasps with
+# stimulus set 1 (three tracts), 311 from 3 wasps with set 2 (central tract), 265 from 7 wasps
+# with set 3 and 255 from 4 wasps with set 4. Stimulus set 1: 300 front-facing wasp images (30
+# faces on 10 bodies) and 300 matched pixel scrambles, each shown once; cars, natural objects,
+# geometric shapes, front-facing non-wasp arthropods, side-view wasps and side-view wasp
+# silhouettes, 16 images each shown 16 times; front-facing wasp silhouettes of the 10 bodies (the
+# number of presentations is not stated; 2,296 presentations in all imply 160, so 16 each); in one
+# recording also the 30 faces without a body. Set 2: front wasp silhouettes (3), patterns (12),
+# photos (12), side wasps (6), side silhouettes (6), cars (5), shapes (18), scrambles (12), each 16
+# times. Set 3: 42 combinatorial faces (2 frons x 3 inner eye x 7 clypeus) on 3 bodies, plus
+# contrast categories, each 10 times. Set 4: the set 1 categories, scrambles chunked into 3, 7, 30
+# and 500 sections, and 81 images with a fixed area of yellow on a black face, each 5 times. The
+# measured variables are spike times per unit, stimulus identities and onsets, channel positions
+# and the tract or neuropil of each unit. The archive's dandiset is titled "Neural correlates of
+# individual facial recognition in a social wasp" (the preprint's title); the paper says it holds
+# the raw recordings, sorted spike tables, stimuli and metadata.
+#
+# Methods common to many claims (STAR Methods, Quantification and Statistical Analyses and Stimulus
+# category selectivity). Total response rate is the mean firing rate from 0 to 1080 ms after
+# onset; comparisons between categories use it. Peak rate is the rate in a peak window chosen by
+# hand for each unit in the 'on' response from its PSTH; comparisons within a category (faces,
+# bodies) use it. For set 4, net rate is the response rate minus the mean rate in the 40 ms before
+# onset over the whole session, averaged over the 5 presentations. The selectivity index (SI) of a
+# unit for a target category is (FR_target - mean of FR over the other categories) / (FR_target +
+# that mean), FR being the mean total response rate of a category. A unit is selective for a
+# category when SI > 0.33 (the Results also write ">=0.33"; the boundary is a variant). A wasp cell
+# is a front wasp selective unit localized to the lateral protocerebrum. Open details, shared by
+# the claims that use them (each criterion names those it uses):
+#   U. Which units are visually responsive. The paper chose them by hand from rasters and PSTHs and
+#      dropped units with mean inter-spike interval below 4 ms or too few spikes. Readings: (a) the
+#      units the dandiset marks as visually responsive or lists in its unit tables, if it marks
+#      them; (b) the units of the preprint tables (media-1 and media-2, by CellID date_unit) for
+#      sets 1 and 2. No reading lets the selection be redone from the spikes; counts that depend
+#      on it are judged under (a) or (b) and blocked where neither exists.
+#   S. Which categories enter the SI. Set 1 categories are cars, natural objects, shapes,
+#      arthropods, side wasps, side silhouettes, front wasps, front silhouettes and scrambles. The
+#      Methods say the front wasp, front silhouette and scramble responses were "excluded ... from
+#      being directly contrasted against each other" and "treated ... as a single response
+#      category when they were the non-target categories". Readings: (a) for a target among those
+#      three, the other two are left out; for any other target, the three are pooled as one
+#      non-target category; (b) as (a), but for a target among the three the other two are pooled
+#      as one non-target category; (c) all categories separate (the Methods say no finding changes).
+#      For set 2 the front wasp category is (a) the photos or (b) the patterns; set 3 leaves out
+#      arthropod silhouettes and human faces; set 4 uses its core categories.
+#   L. Where a unit is. The paper localized units by the stained tract (histology) and the channel
+#      position. Readings: (a) the neuropil or region the dandiset records per unit or electrode;
+#      (b) the est_neuropil column of the preprint table (media-1; "CB" read as central brain, the
+#      lateral protocerebrum near the optic glomeruli), for set 1. The lateral protocerebrum for
+#      sets 2 to 4 is taken as the dandiset records it.
+#   P. The peak window. Chosen by hand per unit and not given. Readings: (a) a window the dandiset
+#      records per unit; (b) the whole 'on' period, 0 to 600 ms; (c) a 200 ms window centred on the
+#      peak of the unit's mean PSTH (10 ms bins) over front wasp trials within 0 to 600 ms (the
+#      width is chosen here, not by the paper).
+#   N. Net rate for sets 1 to 3, named but defined only for set 4. Readings: (a) the set 4
+#      definition (session mean of the 40 ms before onset subtracted); (b) the total response
+#      rate without subtraction.
+#   Z. z-scored rate. Readings: (a) each unit's per-trial rates z-scored over all its trials of the
+#      stimuli analysed, then averaged as the analysis needs; (b) the per-stimulus means z-scored
+#      over stimuli within the unit.
+schema_version: 2
+paper: doi:10.1016/j.cell.2026.10.052
+claims:
+- id: data-s1-unit-link
+  kind: link
+  statement: The dandiset's units for stimulus sets 1 and 2 can be matched to the units of the
+    paper's per-unit selectivity table (preprint version, media-1 and media-2), and the front wasp
+    SI computed from the dandiset agrees with the table's.
+  source: Supplementary Data S1 (preprint version, paper/...supp-media-1.csv and -2.csv); Data and
+    code availability
+  data: with_labels
+  criterion: Units are matched by recording date and unit number (CellID date_unit) to the
+    dandiset's sessions and unit ids. The link holds (reproduced) when at least 90% of the table's
+    units are found and, for those, the front wasp SI computed here (0 to 1080 ms, reading S(a))
+    is within 0.05 of the table's front_wasp_index (set 1) or wasp_pic_index (set 2) for at least
+    90% of units. Partially reproduced when 50 to 90% are matched or agree. The other readings of
+    S are shown; the one that agrees best is used by the claims that cite reading U(b).
+- id: methods-unit-counts
+  statement: The paper recorded 1616 visually responsive units from 31 wasps across four stimulus
+    sets, 785 units from 17 wasps with set 1, 311 from 3 wasps with set 2, 265 from 7 wasps with
+    set 3 and 255 from 4 wasps with set 4.
+  source: STAR Methods, Quantification and Statistical Analyses, paragraph 1
+  quote: We recorded a total of 1616 visually responsive units from 31 wasps across four stimulus
+    sets. We recorded a total of 785 visually responsive units across three tracts using stimulus
+    set 1 (17 wasps), 311 visually responsive units in the central tract using stimulus set 2 (3
+    wasps), 265 visually responsive units using stimulus set 3 (7 wasps), and 255 visually
+    responsive units using stimulus set 4 (4 wasps).
+  expected:
+  - quantity: visually responsive units, all sets
+    value: 1616
+    tolerance: 161.6
+  - quantity: wasps, all sets
+    value: 31
+    tolerance: 3.1
+  - quantity: units, set 1
+    value: 785
+    tolerance: 78.5
+  - quantity: wasps, set 1
+    value: 17
+    tolerance: 1.7
+  - quantity: units, set 2
+    value: 311
+    tolerance: 31.1
+  - quantity: wasps, set 2
+    value: 3
+    tolerance: 0.3
+  - quantity: units, set 3
+    value: 265
+    tolerance: 26.5
+  - quantity: wasps, set 3
+    value: 7
+    tolerance: 0.7
+  - quantity: units, set 4
+    value: 255
+    tolerance: 25.5
+  - quantity: wasps, set 4
+    value: 4
+    tolerance: 0.4
+  criterion: Count units and subjects per stimulus set under reading U (a, else b). The stimulus
+    set of a session is taken from the dandiset's session metadata. The preprint Table S1 (media-5)
+    lists 18 set 1 wasps; if the dandiset holds 18, the count is reported both ways.
+- id: fig1-example-units
+  statement: Three example units from three animals (unit 186 of wasp 4, unit 270 of wasp 2, unit
+    365 of wasp 3) fire selectively to front-facing wasp images, their mean firing rate to front
+    wasps differing from the other categories.
+  source: Figure 1D to 1F and legend; Results, Neurons selective for forward-facing wasp images,
+    paragraph 1
+  quote: Example raster plots for three units from 3 different animals that show selective firing
+    to front-facing wasp images. ... Letters in the boxplots indicate significant differences in
+    mean firing rate between categories.
+  criterion: From STAR Methods, Within neuron stimulus category response differences, per unit an
+    ANOVA of the total response rate (0 to 1080 ms, per presentation) on stimulus category (the six
+    Figure 1 categories, set 1), then Tukey HSD. Reproduced when, for each of the three units, the
+    ANOVA has p < 0.05, front wasp has the highest mean, and Tukey separates front wasp from every
+    other category at p < 0.05; partially reproduced for one or two units. Wasp numbers are those
+    of Table S1 (preprint media-5 maps them to dates, wasp 2 18July2022, wasp 3 14Mar2022, wasp 4
+    05May2022).
+- id: fig2a-positive-si
+  statement: Most visually responsive units have a positive SI for front-facing wasp images (1212
+    of 1616).
+  source: Results, Neurons selective for forward-facing wasp images, paragraph 2; Figure 2A
+  quote: Most visually responsive units had a positive selectivity to front-facing wasp images
+    compared to other stimulus categories (n=1212/1616, SI > 0).
+  depends_on:
+  - methods-unit-counts
+  expected:
+  - quantity: units with front wasp SI > 0
+    value: 1212
+    tolerance: 121.2
+  criterion: Front wasp SI per unit over all four sets (readings S and U). Reproduced when the
+    count is within tolerance under one reading, and the share above 0 exceeds one half.
+- id: fig2a-selective-units
+  statement: 103 of 1616 visually responsive units are selective for front-facing wasp images (SI
+    > 0.33).
+  source: Results, Neurons selective for forward-facing wasp images, paragraph 2; Figure 2A
+  quote: A subset of units were selective for front-facing wasp images ( Figure 2A , n=103/1616
+    units, SI > 0.33, Data S1 ).
+  depends_on:
+  - methods-unit-counts
+  expected:
+  - quantity: front wasp selective units
+    value: 103
+    tolerance: 10.3
+  criterion: Count of units with front wasp SI > 0.33 over all sets (readings S and U); SI >= 0.33
+    is shown as a variant. Reproduced when the count is within tolerance under one reading.
+- id: fig2a-other-categories-near-zero
+  statement: SI distributions for the five other image categories are centred near 0 with few
+    selective units, while the front wasp distribution is shifted right with a median SI above 0.
+  source: Results, Neurons selective for forward-facing wasp images, paragraph 2; Figure 2A; Figure
+    S3 (not supplied)
+  quote: The distribution of SI scores was centered near 0 for the other 5 image categories, with
+    few units showing evidence of selectivity to non-wasp categories ( Figures 2A , S3 ). In
+    contrast, the distribution for front-facing wasps was shifted to the right, with the median SI
+    score being greater than 0
+  depends_on:
+  - methods-unit-counts
+  criterion: The other five categories are natural objects, cars, shapes, arthropods and side
+    wasps (Figure 1C), over the units shown each. The paper gives no test. Reproduced when the
+    median front wasp SI is above 0 and above each of the other five medians, and for each of the
+    five the count of units with SI > 0.33 is below the front wasp count (103). Readings S and U.
+- id: figs3b-little-overlap
+  statement: Of the 103 front wasp selective units, only 3 are also selective for one of the other
+    five image categories.
+  source: Results, Neurons selective for forward-facing wasp images, paragraph 2; Figure S3B (not
+    supplied)
+  quote: Of the 103 front-facing wasp selective units with selectivity indices ≥0.33, only 3 units
+    had overlapping selectivity with one of the other 5 image categories
+  depends_on:
+  - fig2a-selective-units
+  expected:
+  - quantity: front wasp selective units also selective for another of the five categories
+    value: 3
+    tolerance: 0.3
+  criterion: Among units with front wasp SI > 0.33, count those with SI > 0.33 for natural objects,
+    cars, shapes, arthropods or side wasps (readings S and U). Reproduced when the count is 3
+    under one reading; the tolerance of a count of 3 admits no other value.
+- id: fig2b-body-context-unit
+  statement: Wasp cell 270 of wasp 2 responds much more weakly to the 30 faces shown without a body
+    than with one.
+  source: Results, Neurons selective for forward-facing wasp images, paragraph 2; Figure 2B; STAR
+    Methods, Comparing wasp cell responses to wasp images with and without body context
+  quote: This unit showed substantially weaker responses to images of only the head of a wasp
+  statistics:
+  - test: paired t-test
+    statistic: t = 14.08, df = 29
+    p: 1.71e-14
+    n: 30 faces, one unit
+  expected:
+  - quantity: paired t
+    value: 14.08
+    tolerance: 1.41
+  criterion: From the Methods and the Figure 2B legend, for each of the 30 faces the mean total
+    response rate (0 to 1080 ms) with body context (averaged over its 10 bodies) and without (its
+    head-only presentations), paired t-test in R's form. Reproduced when the with-body rate is
+    higher, p < 0.05 and t is within tolerance.
+- id: figs4-body-context-population
+  statement: Across units with front wasp SI above 0.2, body context strongly raises responses to
+    faces, with effects of body context, face and their interaction.
+  source: Results, Neurons selective for forward-facing wasp images, paragraph 2; Figure S4 (not
+    supplied)
+  quote: This pattern was robust across a larger population of units with an SI score greater than
+    0.2 to front wasp images
+  statistics:
+  - about: body context
+    test: ANOVA, z-scored mean firing rate ~ body context * face
+    statistic: F(1, 3240) = 1080.17
+    p: 2.0e-16
+    p_relation: <
+  - about: body context x face
+    test: ANOVA, z-scored mean firing rate ~ body context * face
+    statistic: F(29, 3240) = 4.42
+    p: 4.35e-14
+  - about: face
+    test: ANOVA, z-scored mean firing rate ~ body context * face
+    statistic: F(29, 3240) = 5.83
+    p: 2.0e-16
+    p_relation: <
+  expected:
+  - quantity: F, body context
+    value: 1080.17
+    tolerance: 108.0
+  - quantity: F, body context x face
+    value: 4.42
+    tolerance: 0.44
+  - quantity: F, face
+    value: 5.83
+    tolerance: 0.58
+  criterion: Units with front wasp SI > 0.2 that were shown the head-only faces. The Methods say
+    only one wasp cell had them; the residual df (3240 = 3300 - 60) imply 3300 observations, 55
+    units with one value per face and context, so the head-only stimuli were shown in more than
+    one recording. Per unit, the mean total response rate per face and context, z-scored (reading
+    Z(b)); a two-way ANOVA with interaction. Reproduced when the body context effect has p < 0.05
+    with higher rates with a body and all three F within tolerance; partially reproduced when the
+    direction and significance hold but an F is outside. The unit count is reported.
+- id: fig2g-localization-set1
+  statement: Of the 47 front wasp selective units recorded with stimulus set 1, 35 (75%) are in
+    the lateral protocerebrum near the optic glomeruli and 11 in the mushroom bodies.
+  source: Results, Neurons selective for forward-facing wasp images, paragraph 3; Figure 2G
+  quote: Most wasp selective units in these recordings (75%, 35/47 wasp cells shown stimulus set 1)
+    were located in the lateral protocerebrum near the optic glomeruli ( Figure 2G ). The other
+    wasp selective units were predominantly located in the mushroom bodies (11/47).
+  depends_on:
+  - methods-unit-counts
+  expected:
+  - quantity: front wasp selective units, set 1
+    value: 47
+    tolerance: 4.7
+  - quantity: of those in the lateral protocerebrum
+    value: 35
+    tolerance: 3.5
+  - quantity: of those in the mushroom bodies
+    value: 11
+    tolerance: 1.1
+  criterion: Set 1 units with front wasp SI > 0.33 (readings S, U), located by reading L. Reproduced
+    when the three counts are within tolerance under one reading and the lateral protocerebrum
+    holds the most.
+- id: wasp-cell-count
+  statement: 77 wasp cells (front wasp selective units in the lateral protocerebrum) were recorded
+    across all stimulus sets, 35 with set 1, 8 with set 3 and 8 with set 4 (so 26 with set 2).
+  source: Results, Neurons selective for forward-facing wasp images, paragraph 3; Results, Wasp
+    cells selective to silhouettes, paragraph 1; STAR Methods, Wasp cell response to faces and
+    facial features, and Wasp cell responses to color content on the face
+  quote: We use the term “ wasp cells” to refer to front-facing wasp selective units that were
+    localized to the lateral protocerebrum (n=77 wasp cells recorded across all stimulus sets).
+  depends_on:
+  - fig2g-localization-set1
+  expected:
+  - quantity: wasp cells, all sets
+    value: 77
+    tolerance: 7.7
+  - quantity: wasp cells, set 1
+    value: 35
+    tolerance: 3.5
+  - quantity: wasp cells, set 3
+    value: 8
+    tolerance: 0.8
+  - quantity: wasp cells, set 4
+    value: 8
+    tolerance: 0.8
+  criterion: Readings S, U and L. The set 2 count of 26 is derived (77 - 35 - 8 - 8) and agrees with
+    the 26 units labelled Wasp_cell in the preprint table media-2; it is reported, not judged. The
+    Results give n=9 set 3 wasp cells once (claim set3-pigment-proportion-null) and n=8 elsewhere.
+    Reproduced when all four counts are within tolerance under one reading. The wasp cells found
+    here, per set, are the population used by the claims that depend on this one.
+- id: figs5-tip-of-shank
+  statement: Wasp cells are more numerous toward the tip of the recording shank, consistent with
+    the lateral protocerebrum localization (stimulus sets 1 and 2).
+  source: Results, Neurons selective for forward-facing wasp images, paragraph 3; Figure S5 (not
+    supplied)
+  quote: We also conducted analyses based on the channel position along the electrode shank where
+    units were recorded rather than neuropil and found consistently higher numbers of wasp cells
+    toward the tip of the recording shank
+  depends_on:
+  - wasp-cell-count
+  criterion: Figure S5 is not supplied, so the bins are open. Units of sets 1 and 2 are binned by
+    the distance of their main channel from the shank tip, (a) in the depth bins of the preprint
+    tables (media-1 and -2, depth_bin, about 250 um each, read with depth measured from the tip
+    as the column's 0 suggests) or (b) in four equal bins over the shank. Reproduced when, in
+    each set, the bin nearest the tip holds more front wasp selective units than any other bin
+    under one reading.
+- id: fig3c-silhouette-coselective
+  statement: Most wasp cells (68 of 77) are also selective for black silhouettes of front-facing
+    wasps.
+  source: Results, Wasp cells have complex responses to color and shape, paragraph 2; Figure 3C
+  quote: Most wasp cells were also strongly co-selective to black silhouettes (SI > 0.33) of the
+    front-facing wasp images (n = 68/77, Figure 3C , all stimulus sets).
+  depends_on:
+  - wasp-cell-count
+  expected:
+  - quantity: wasp cells with front silhouette SI > 0.33
+    value: 68
+    tolerance: 6.8
+  criterion: Among the wasp cells, the count with front silhouette SI > 0.33 (reading S).
+- id: fig3d-silhouette-si-correlation
+  statement: Front wasp and front silhouette SI are strongly correlated across units, and
+    especially among wasp cells.
+  source: Results, Wasp cells have complex responses to color and shape, paragraph 2; Figure 3D
+  quote: Indeed, there was a strong correlation between front wasp and front silhouette
+    selectivity indices ( Figure 3D ), but especially for wasp cells
+  depends_on:
+  - wasp-cell-count
+  criterion: Pearson correlation in R's form (STAR Methods names Pearson for the scramble analogue
+    and for all selectivity relationships), front wasp SI against front silhouette SI, (1) over
+    all visually responsive units and (2) over wasp cells; which units Figure 3D plots is open,
+    (a) the lateral protocerebrum units as in Figure 3C, or (b) all units. Reproduced when both
+    correlations are positive with p < 0.05 under one reading; the r of each is reported.
+    "Especially" is not judged beyond this, as the paper gives no comparison.
+- id: fig3c-side-silhouette-few
+  statement: Only 3 of 77 wasp cells (4%) are co-selective for side-view wasp silhouettes.
+  source: Results, Wasp cells have complex responses to color and shape, paragraph 2; Figure 3C
+  quote: In contrast, only 4% (3/77) of the wasp cells were co-selective for silhouettes of
+    side-view wasps
+  depends_on:
+  - wasp-cell-count
+  expected:
+  - quantity: wasp cells with side silhouette SI > 0.33
+    value: 3
+    tolerance: 0.3
+  criterion: Count among wasp cells with side silhouette SI > 0.33 (reading S). Reproduced when the
+    count is 3; partially reproduced when it is at most 5 (under 7% of 77), which keeps the
+    finding that few are.
+- id: fig3c-front-only
+  statement: 9 of 77 wasp cells (12%) are selective to front wasp images but not front
+    silhouettes, 4 of them with no other co-selectivity.
+  source: Results, Wasp cells have complex responses to color and shape, paragraph 2; Figure 3C
+  quote: it is important to note that 12% of wasp cells were only strongly selective to the front
+    wasp images and not front silhouettes (n=9/77; 4 of which were only selective to front-facing
+    wasp images with no other co-selectivity, Figure 3C )
+  depends_on:
+  - wasp-cell-count
+  expected:
+  - quantity: wasp cells without front silhouette selectivity
+    value: 9
+    tolerance: 0.9
+  - quantity: of those with no other co-selectivity
+    value: 4
+    tolerance: 0.4
+  criterion: Among wasp cells, those with front silhouette SI <= 0.33; of those, the ones with SI
+    <= 0.33 for every other category of their stimulus set (reading S). The first count is the
+    complement of fig3c-silhouette-coselective.
+- id: fig3c-scramble-coselective
+  statement: A little more than half of the wasp cells (43 of 77) are co-selective for the static
+    scrambles of front-facing wasp images.
+  source: Results, Wasp cells have complex responses to color and shape, paragraph 3; Figure 3C
+  quote: A little more than half of the wasp cells (n=43/77) showed strong co-selectivity (SI
+    >0.33) toward a white-noise like static scramble of the front-facing wasp images
+  depends_on:
+  - wasp-cell-count
+  expected:
+  - quantity: wasp cells with scramble SI > 0.33
+    value: 43
+    tolerance: 4.3
+  criterion: Count among wasp cells with scramble SI > 0.33 (reading S).
+- id: fig3c-silhouette-and-scramble
+  statement: About half of all wasp cells (38 of 77) are co-selective to both front silhouettes and
+    scrambles.
+  source: Results, Wasp cells have complex responses to color and shape, paragraph 3; Figure 3C
+  quote: Overall, about half of all wasp cells (n=38/77), were co-selective to both front
+    silhouettes and scrambles
+  depends_on:
+  - wasp-cell-count
+  expected:
+  - quantity: wasp cells with front silhouette and scramble SI > 0.33
+    value: 38
+    tolerance: 3.8
+  criterion: Count among wasp cells with both SI > 0.33 (reading S).
+- id: scramble-coselective-also-silhouette
+  statement: All units co-selective for front wasps and scrambles are also strongly selective to
+    front-facing silhouettes, so they do not respond to color alone.
+  source: Results, Wasp cells selective for scrambled images are sensitive to shape information,
+    paragraph 3
+  quote: All units that were co-selective for front wasps and scrambles were also strongly
+    selective to the front-facing silhouettes, indicating that they did not respond to color
+    alone.
+  depends_on:
+  - fig3c-scramble-coselective
+  - fig3c-silhouette-and-scramble
+  criterion: Among wasp cells with scramble SI > 0.33, count those with front silhouette SI <=
+    0.33 (reading S). Reproduced when there are none. The paper's own counts (43 scramble
+    co-selective, 38 of them also silhouette co-selective) imply 5 exceptions; the count found is
+    reported against both, and the claim is partially reproduced when the exceptions are at most
+    5 and the counts of the two claims it depends on hold.
+- id: fig3e-scramble-si-correlation
+  statement: Across all visually responsive units scramble SI correlates with front wasp SI, but
+    among wasp cells there is no correlation between the two.
+  source: Results, Wasp cells have complex responses to color and shape, paragraph 3; Figure 3E;
+    STAR Methods, Wasp cell responses to scramble images, paragraph 1
+  quote: While there was an overall correlation between scramble and wasp selectivity across all
+    visually responsive units ( Figure 3E , black points), there was no correlation between the
+    level of selectivity to front wasp images and their scrambled images when considering only
+    wasp cells ( Figure 3E , red points).
+  depends_on:
+  - wasp-cell-count
+  criterion: Pearson correlation in R's form (STAR Methods), front wasp SI against scramble SI. The
+    overall correlation holds when r > 0 with p < 0.05 over all units (readings (a) lateral
+    protocerebrum units as Figure 3C, (b) all units). The absence among wasp cells is judged by
+    the same test at p < 0.05, and it holds when p >= 0.05, and r is reported either way. Reproduced
+    when both parts hold.
+- id: fig4a-strongest-trial-colored
+  statement: Among 35 set 1 wasp cells, which fire more on average to front silhouettes, 30 (85.7%)
+    have their strongest single-trial response to a colored wasp image and not a silhouette.
+  source: Results, Wasp cells selective to silhouettes also attend to color information, paragraph
+    1; Figure 4A
+  quote: While wasp cells tended to fire more on average to front-facing silhouettes, most of these
+    wasp cells’ strongest single trial response was to a colored wasp image rather than a
+    silhouette (85.7%, 30/35, Figure 4A , stimulus set 1).
+  depends_on:
+  - wasp-cell-count
+  expected:
+  - quantity: set 1 wasp cells whose strongest trial is a colored front wasp
+    value: 30
+    tolerance: 3
+  criterion: Per set 1 wasp cell, the maximum single-trial rate over its 300 front wasp trials
+    against that over its front silhouette trials, in (a) the total response window 0 to 1080 ms
+    (Figure 4A per-trial firing rate) or (b) the peak window (reading P). Reproduced when the
+    count is within tolerance under one reading. The mean silhouette rate exceeding the mean
+    front wasp rate in most cells ("tended") is reported, not judged.
+- id: fig4a-variance-wasp-higher
+  statement: Wasp cells vary more in firing to front wasp images than to silhouettes and scrambles;
+    example unit 330 of wasp 3 has its highest response to a front wasp and significantly higher
+    variance to front wasps than to the other two categories.
+  source: Figure 4A legend; STAR Methods, Potential for wasp cell information content encoding,
+    paragraph 2
+  quote: It has significantly higher variation in its firing rate to front-facing wasp stimuli
+    when compared to other two stimulus categories (Bartlett test of homogeneity of variances).
+  statistics:
+  - about: unit 330, front wasp against silhouette and scramble
+    test: Bartlett test of homogeneity of variances
+    p: 0.05
+    p_relation: <
+  depends_on:
+  - wasp-cell-count
+  criterion: Per-trial total response rate (0 to 1080 ms), Bartlett test in R's form over the three
+    categories, then over front wasp and silhouette alone, as the Methods describe. Reproduced
+    when, for unit 330 of wasp 3 (14Mar2022), both tests have p < 0.05 with the front wasp
+    variance highest and its highest single trial a front wasp. Over the 35 set 1 wasp cells (the
+    Methods' "We found significantly higher variation in firing rate to front-facing wasp stimuli
+    versus the other two"), the count with p < 0.05 and front wasp variance highest is reported.
+- id: fig4b-cv-wasp-vs-silhouette
+  statement: As a population, set 1 wasp cells have a significantly greater coefficient of
+    variation of normalized firing to front wasp images than to their silhouettes.
+  source: Results, Wasp cells selective to silhouettes also attend to color information, paragraph
+    1; Figure 4B; STAR Methods, Potential for wasp cell information content encoding, paragraph 1
+  quote: This resulted in the population of wasp cells having a significantly greater coefficient
+    of variation to front wasp images than to their silhouettes as measured by their normalized
+    firing
+  statistics:
+  - test: paired t-test
+    statistic: t = -3.309, df = 34
+    p: 0.002
+    n: 35 set 1 wasp cells
+  depends_on:
+  - wasp-cell-count
+  expected:
+  - quantity: paired t (silhouette CV minus front wasp CV, as the sign implies)
+    value: -3.309
+    tolerance: 0.331
+  criterion: Per wasp cell, the CV (sd over mean) of the net rate over the total window (reading N)
+    across front wasp stimuli and across silhouette stimuli. Open as well is the unit of
+    variation, (a) per stimulus (300 front wasp images, each shown once, against the 10
+    silhouettes averaged over their presentations) or (b) per trial (all front wasp and all
+    silhouette trials). Paired t-test over the 35 cells. Reproduced when the front wasp CV is
+    greater, p < 0.05 and |t| within tolerance under one reading; partially reproduced when the
+    direction and p < 0.05 hold. The per-cell F-tests with Benjamini-Hochberg correction the
+    Methods also name are reported.
+- id: figs3a-silhouette-selective-broad
+  statement: 24% of all visual units recorded with set 1 are strongly selective to front
+    silhouettes, broadly across all measured visual neuropils including early ones, while few
+    are selective to side-view silhouettes or geometric shapes.
+  source: Results, Wasp cells selective to silhouettes also attend to color information, paragraph
+    2; Figures S3A and S6A (not supplied)
+  quote: We find that 24% of all visual neurons recorded were strongly selective to front
+    silhouettes and these units were broadly abundant across all measured visual neuropils
+    ( Figures S3A , S6A , stimulus set 1). However, the same is not true for the side-view wasp
+    silhouettes or solid geometric shapes, for which we find few selective units
+  depends_on:
+  - methods-unit-counts
+  expected:
+  - quantity: share of set 1 units with front silhouette SI > 0.33
+    value: 24
+    tolerance: 2.4
+    unit: percent
+  criterion: Set 1 units, front silhouette, side silhouette and shape SI (readings S, U), located by
+    reading L. Reproduced when the front silhouette share is within tolerance under one reading,
+    every neuropil with at least 10 units has at least one front silhouette selective unit
+    (including medulla or lobula), and the side silhouette and shape shares are each below a
+    quarter of the front silhouette share (the threshold for "few" is chosen here; the shares are
+    reported).
+- id: figs6b-scramble-lateral
+  statement: Scramble selectivity is found in the lateral protocerebrum in a proportion similar to
+    front wasp selectivity, while geometric shapes of single wasp colors drive no such pattern.
+  source: Results, Wasp cells selective for scrambled images are sensitive to shape information,
+    paragraph 2; Figure S6B (not supplied)
+  quote: Scramble image selectivity was found in the lateral protocerebrum in a similar proportion
+    to what we found for front wasp images ( Figure S6B , stimulus set 1). Notably, we did not see
+    this pattern toward geometric shapes made up of single solid wasp colors
+  depends_on:
+  - fig2g-localization-set1
+  criterion: Set 1 units (readings S, U, L). "Similar proportion" is read as (a) the share of
+    scramble selective units that lie in the lateral protocerebrum within 75 +/- 7.5% (the front
+    wasp share of fig2g-localization-set1, with the default tolerance), or (b) the share of
+    lateral protocerebrum units selective for scrambles within 10% of the share selective for
+    front wasps. Reproduced when one reading holds and shape selective units are fewer than
+    scramble selective units in the lateral protocerebrum.
+- id: fig4c-scramble-not-size-color
+  statement: Across wasp cells there is generally no relationship between firing to scramble images
+    and to the front wasp body images they were made from, so responses are not driven by image
+    size or color ratio.
+  source: Results, Wasp cells selective for scrambled images are sensitive to shape information,
+    paragraph 2; Figure 4C; STAR Methods, Wasp cell responses to scramble images, paragraph 1
+  quote: However, when we compared the firing rates between scramble images and the front-facing
+    wasp body image that they were based upon (matching image area and color), we generally found
+    no relationship across wasp cells ( Figure 4C ).
+  depends_on:
+  - wasp-cell-count
+  criterion: Per set 1 wasp cell, Pearson correlation in R's form between the total response rate
+    averaged by body (10 values) for scrambles and for front wasps (Methods, "averaged by body").
+    Reproduced when most wasp cells (more than half) show no correlation at p < 0.05, both
+    uncorrected and after Benjamini-Hochberg correction over cells (the Methods use it in this
+    analysis); the number significant is reported. Sets 2 and 4 ("across stimulus sets") are
+    shown as variants. The Methods' further test, of these r against each cell's residual from
+    the 1:1 selectivity line, is reported (no relationship after Benjamini-Hochberg).
+- id: fig4d-scramble-si-declines
+  statement: In 40 ms bins, wasp cells' SI to scramble images drops quickly below their SI to front
+    wasps and silhouettes, especially after the onset response, as scramble responses are phasic.
+  source: Results, Wasp cells selective for scrambled images are sensitive to shape information,
+    paragraph 3; Figure 4D; Figure S7 (not supplied); STAR Methods, Wasp cell responses to
+    scramble images, paragraph 2
+  quote: When we examined the SI over smaller time-bin windows, we observed that the SI to scramble
+    images quickly dropped lower than either the front wasps or their silhouettes, particularly
+    after the initial onset response regardless of the temporal firing pattern of the wasp cell
+  depends_on:
+  - wasp-cell-count
+  criterion: Per set 1 wasp cell, SI (reading S) in 40 ms bins from 0 to 1080 ms (27 bins) for
+    front wasp, front silhouette and scramble. A GAM (mgcv) of SI on category and time with
+    category-by-time smooths, across wasp cells (cell as a random effect, as "across wasp cells"
+    allows) and per cell; the smooth basis is mgcv's default. Reproduced when, in the population
+    GAM, the scramble SI is lower than both other categories with p < 0.05 and the scramble
+    smooth falls below both after its first peak bin; the count of cells where the per-cell GAM
+    agrees, after Benjamini-Hochberg correction, is reported. Data S2 (binned SI) is not
+    supplied.
+- id: fig4f-scramble-u-shape
+  statement: Wasp cells shown set 4 fire more to the most intact chunked scrambles and to the fully
+    pixelated ones than to intermediate scrambles, a U-shape.
+  source: Results, Wasp cells selective for scrambled images are sensitive to shape information,
+    paragraph 4; Figure 4E and 4F; STAR Methods, Wasp cell responses to scramble images,
+    paragraph 3
+  quote: We found that wasp cells showed a U-shaped firing pattern to scramble ‘chunk’ size.
+  statistics:
+  - test: ANOVA, mean net firing rate ~ scramble level, Tukey HSD post hoc
+    statistic: F(5, 594) = 37.52
+    p: 2.0e-16
+    p_relation: <
+    corrected: Bonferroni (alpha for the post hoc tests)
+  depends_on:
+  - wasp-cell-count
+  expected:
+  - quantity: F, scramble level
+    value: 37.52
+    tolerance: 3.75
+  criterion: Six levels (3, 7, 30 and 500 sections, full pixel scramble, intact front wasp), per
+    image the net rate (set 4 definition) averaged over its 5 presentations. The df (5, 594) give
+    600 values, 100 images per level from one unit, so the F is read as that of the example unit
+    90 of wasp 31 (Figure 4F); pooling the 8 set 4 wasp cells is a variant. The window is (a) the
+    total window (Methods) or (b) the peak window (Figure 4F legend, reading P). Reproduced when,
+    for unit 90, F is within tolerance under one reading and Tukey HSD (Bonferroni-adjusted
+    alpha 0.05/15) puts the 3-section and full pixel levels above the 30-section level; the count
+    of set 4 wasp cells with that U-shape is reported. Partially reproduced when the U-shape and
+    p < 0.05 hold but F is outside tolerance.
+- id: fig5c-face-variation-exceeds-body
+  statement: All 35 set 1 wasp cells vary more in firing across the 30 faces than across the 10
+    bodies, and as a population the coefficient of variation is significantly higher across faces.
+  source: Results, Wasp cells are more sensitive to wasp facial color pattern variation than
+    posture, paragraph 2; Figure 5C; STAR Methods, Potential for wasp cell information content
+    encoding, paragraph 2
+  quote: As a population they exhibited significantly higher response variation across faces
+    compared to body shape
+  statistics:
+  - test: paired t-test
+    statistic: t = 9.175, df = 34
+    p: 1.008e-10
+    n: 35 set 1 wasp cells
+  depends_on:
+  - wasp-cell-count
+  expected:
+  - quantity: wasp cells with face CV above body CV
+    value: 35
+    tolerance: 0
+  - quantity: paired t
+    value: 9.175
+    tolerance: 0.918
+  criterion: Per wasp cell, the mean total response rate (0 to 1080 ms) per face (over its 10
+    bodies) and per body (over its 30 faces); CV (sd over mean) across the 30 face means and
+    across the 10 body means; paired t-test. Reproduced when every cell has the face CV higher
+    (the Figure 5C legend says all are positive; the tolerance is 0 for that reason) and t is
+    within tolerance with p < 0.05; partially reproduced when the t-test holds and at least 33
+    cells have the face CV higher. The preprint Table S2 (media-4) lists the per-cell CVs and is
+    compared cell by cell.
+- id: fig5b-ftest-face-vs-body
+  statement: 12 of 35 set 1 wasp cells show significantly greater variation across faces than
+    across bodies after correction for multiple comparisons.
+  source: Results, Wasp cells are more sensitive to wasp facial color pattern variation than
+    posture, paragraph 2; Figure 5B; Table S2 (preprint version media-4)
+  quote: many showed a significantly greater level of variation across faces than bodies when
+    correcting for multiple comparisons (34%, 12/35, F-test, example wasp cell
+  depends_on:
+  - wasp-cell-count
+  expected:
+  - quantity: wasp cells with significant face over body variance
+    value: 12
+    tolerance: 1.2
+  criterion: Per wasp cell, R's var.test (two-sided) of the variance of the 30 face means over that
+    of the 10 body means (total response window), Benjamini-Hochberg over the 35 cells, padj <
+    0.05, as the preprint Table S2 shows (its p-values are the two-sided F(29, 9) values). The
+    preprint table has 11 cells with padj < 0.05, so 11 also falls within tolerance. Reproduced
+    when the count is within tolerance and example unit 206 of wasp 4 is among them.
+- id: face-cv-subsampled
+  statement: The higher face than body CV holds when faces are subsampled to 10 to match the number
+    of bodies, in each of 5 random runs.
+  source: Results, Wasp cells are more sensitive to wasp facial color pattern variation than
+    posture, paragraph 2; STAR Methods, Potential for wasp cell information content encoding,
+    paragraph 2
+  quote: Further we subsampled random pools of 10 faces going into the coefficient of variation
+    calculation and across all subsamples tested we found significant differences in the
+    coefficient of variation with face responses having greater coefficient of variation than
+    bodies across all runs, run 5 times with randomly selected sets of faces.
+  depends_on:
+  - fig5c-face-variation-exceeds-body
+  criterion: As fig5c, with the face CV over 10 faces drawn at random without replacement. The
+    paper ran 5 draws with an unstated seed; here 5 draws from a fixed seed and, as a check, 1000
+    draws. Reproduced when all 5 draws give a paired t-test with p < 0.05 and face CV higher, and
+    at least 95% of the 1000 draws do.
+- id: si-positive-units-face-variation
+  statement: Among the set 1 units with front wasp SI above 0, only 5 of 242 vary more to bodies
+    than to faces.
+  source: STAR Methods, Potential for wasp cell information content encoding, paragraph 2
+  quote: We also performed this analysis for all units shown stimulus set 1 that had a selectivity
+    index score greater than 0 for front-facing wasp images and we found similar patterns to wasp
+    cells with only 5 units in this population of 242 that showed greater variation in firing to
+    bodies than to faces.
+  depends_on:
+  - methods-unit-counts
+  expected:
+  - quantity: units in the population
+    value: 242
+    tolerance: 24.2
+  - quantity: units with body CV above face CV
+    value: 5
+    tolerance: 0.5
+  criterion: The population is open. Set 1 has 785 units and about three quarters of units have SI
+    > 0, so 242 is far below all set 1 units with SI > 0. Readings are (a) the set 1 lateral
+    protocerebrum units with front wasp SI > 0 (the Methods give 239 such units for the Mantel
+    analysis), (b) all set 1 units with front wasp SI > 0. CV as in fig5c. Reproduced when, under
+    a reading whose population is within tolerance, the count with body CV above face CV is 5;
+    partially reproduced when it is at most 5% of the population.
+- id: lmm-face-population
+  statement: Wasp cell population activity differs significantly among the 30 facial patterns,
+    while no individual wasp cell does.
+  source: Results, Neural correlates of facial identity discrimination by wasp cells, paragraph 1;
+    STAR Methods, Wasp cell response to faces and facial features, paragraph 1
+  quote: Wasp cell population activity significantly differentiated among facial patterns (linear
+    mixed-effects model, z-score peak firing rate ~ face + (1| body) + (1|wasp ID), face ... F value=
+    2.568, df=29, p=7.66×10 −6 , n=35 wasp cells , stimulus set 1). This was not the case at the
+    individual wasp cell level
+  statistics:
+  - about: population
+    test: linear mixed-effects model, z-score peak firing rate ~ face + (1|body) + (1|wasp ID)
+    statistic: F = 2.568, df = 29
+    p: 7.66e-6
+    n: 35 set 1 wasp cells
+  depends_on:
+  - wasp-cell-count
+  expected:
+  - quantity: F, face, population model
+    value: 2.568
+    tolerance: 0.257
+  criterion: Peak rate per trial (reading P), z-scored per cell (reading Z(a)), lme4. The p-value
+    for F is not specified (lme4 gives none); readings are (a) lmerTest with Satterthwaite df, (b)
+    Kenward-Roger, (c) a likelihood ratio test against the model without face. The population
+    part holds when F is within tolerance and p < 0.05 under one reading. The individual part is
+    a claim of absence judged on the paper's test, per cell peak rate ~ face + (1|body) with
+    Benjamini-Hochberg over the 35 cells at 0.05, and it holds when no cell is significant. Reproduced
+    when both parts hold; the number of significant cells is reported.
+- id: fig5d-idiosyncratic-preferences
+  statement: Ranked face preferences differ between individual wasp cells, even ones recorded
+    simultaneously in the same animal.
+  source: Results, Neural correlates of facial identity discrimination by wasp cells, paragraph 1;
+    Figure 5D
+  quote: Indeed, we found that the ranked face-preferences differed for individual wasp cells ,
+    even from the same animal ( Figure 5D , stimulus set 1).
+  depends_on:
+  - wasp-cell-count
+  criterion: The paper gives no test. Per wasp cell of wasp 3 (14Mar2022), the 30 faces ranked by
+    mean peak rate (reading P). Reproduced when the three Figure 5D cells (not identified in the
+    legend; read as the three with the highest front wasp SI in wasp 3, and as all wasp 3 wasp
+    cells as a variant) differ in their top-ranked face and their pairwise Spearman correlations
+    of face means are all below 0.5. The threshold 0.5 is chosen here; the correlations are
+    reported.
+- id: fig5e-neural-face-dimensionality
+  statement: The neural PC space of the 35 wasp cells and the facial pattern PC space of the 30
+    faces have similar dimensionality, each needing 9 to 10 PCs to explain more than 75% of the
+    variance.
+  source: Results, Neural correlates of facial identity discrimination by wasp cells, paragraph 2;
+    Figure 5E; STAR Methods, Wasp cell population response comparison to phenotype space
+  quote: Both the neural principal component (PC) space and the facial pattern PC space showed
+    similar dimensionality, despite having very different data inputs, each taking 9–10 PCs to
+    explain >75% of the variance of each space
+  depends_on:
+  - wasp-cell-count
+  data: with_inputs
+  expected:
+  - quantity: neural PCs to exceed 75% of variance
+    value: 9.5
+    tolerance: 1.45
+  - quantity: facial pattern PCs to exceed 75% of variance
+    value: 9.5
+    tolerance: 1.45
+  criterion: Neural PCA (R prcomp, centred; scaling open, (a) unscaled, (b) scaled) of the 30 faces
+    by 35 cells matrix of mean z-scored peak rates (readings P and Z). The tolerance covers the
+    reported range 9 to 10 widened by 10% of each bound (8.1 to 11). The facial pattern PCA needs
+    the face images (in the dandiset, the paper says) run through patternize as in Tumulty et al.
+    (ref. 31); its result Data S4 is not supplied, so the face part rests on that outside
+    procedure. Reproduced when both counts fall in 8.1 to 11 under one reading; partially
+    reproduced when only the neural count can be computed and does.
+- id: fig5f-mantel-neural-face
+  statement: Distances between faces in neural PC space and in facial pattern PC space are
+    significantly correlated, so wasp cell population responses are predicted by facial pattern
+    similarity.
+  source: Results, Neural correlates of facial identity discrimination by wasp cells, paragraph 2;
+    Figure 5F; STAR Methods, Wasp cell population response comparison to phenotype space
+  quote: Remarkably, the distances between faces in neural and face PC space were significantly
+    correlated ( Figure 5F , Mantel test, R=0.28, p=0.002, 100,000 permutations, stimulus set 1).
+  statistics:
+  - test: Mantel test, 100,000 permutations
+    statistic: R = 0.28
+    p: 0.002
+    n: 30 faces, 35 set 1 wasp cells
+  depends_on:
+  - fig5e-neural-face-dimensionality
+  data: with_inputs
+  expected:
+  - quantity: Mantel R
+    value: 0.28
+    tolerance: 0.028
+  criterion: Euclidean distances between the 30 faces in neural PC space against the face pattern
+    distance matrix (Data S5, not supplied; recomputed with patternize as Tumulty et al.),
+    ade4 mantel.rtest with 100,000 permutations (one-sided). The PCs used are open, (a) all PCs,
+    (b) the PCs reaching 75% of variance, (c) the first 3 (Figure 5F). Reproduced when R is
+    within tolerance and p < 0.05 under one reading; partially reproduced when p < 0.05 with R
+    outside tolerance.
+- id: figs9-mantel-single-wasps
+  statement: The neural to facial pattern correlation holds within each of two single animals
+    with enough wasp cells.
+  source: Results, Neural correlates of facial identity discrimination by wasp cells, paragraph 2;
+    Figure S9 (not supplied)
+  quote: this significant relationship continued to hold true for each population of wasp cells run
+    independently ( Figure S9 , Mantel test, 100,000 permutations, Wasp3 ... R=0.18, p=0.036, n=27;
+    Wasp4 ... R=0.22, p=0.017, n=7, stimulus set 1)
+  statistics:
+  - about: wasp 3
+    test: Mantel test, 100,000 permutations
+    statistic: R = 0.18
+    p: 0.036
+    n: 27 wasp cells
+  - about: wasp 4
+    test: Mantel test, 100,000 permutations
+    statistic: R = 0.22
+    p: 0.017
+    n: 7 wasp cells
+  depends_on:
+  - fig5f-mantel-neural-face
+  data: with_inputs
+  expected:
+  - quantity: wasp 3 wasp cells
+    value: 27
+    tolerance: 2.7
+  - quantity: wasp 3 Mantel R
+    value: 0.18
+    tolerance: 0.018
+  - quantity: wasp 4 wasp cells
+    value: 7
+    tolerance: 0.7
+  - quantity: wasp 4 Mantel R
+    value: 0.22
+    tolerance: 0.022
+  criterion: As fig5f-mantel-neural-face, run on the wasp cells of wasp 3 (14Mar2022) and of wasp 4
+    (05May2022) alone. Reproduced when both have p < 0.05 and R within tolerance under one
+    reading; partially reproduced when both have p < 0.05.
+- id: scramble-mantel-null
+  statement: When peak responses to the matched scrambles replace those to the front wasp images,
+    the correlation with facial pattern space disappears.
+  source: Results, Neural correlates of facial identity discrimination by wasp cells, paragraph 2;
+    STAR Methods, Wasp cell population response comparison to phenotype space
+  quote: When we substituted the peak firing rates to matched scramble stimuli, which lacked shape
+    and pattern information but retained color proportions, this significant relationship fell
+    apart (Mantel test, R=0.02, p>0.4).
+  statistics:
+  - test: Mantel test
+    statistic: R = 0.02
+    p: 0.4
+    p_relation: '>'
+  depends_on:
+  - fig5f-mantel-neural-face
+  data: with_inputs
+  criterion: A claim of absence, judged on the paper's test. As fig5f, with each face's value the
+    mean peak rate to the scrambles of its 10 face and body images. Reproduced when the Mantel
+    test has p >= 0.05 under the reading that reproduces fig5f; R is reported.
+- id: mb-mantel-null
+  statement: Front wasp selective units of the mushroom bodies show no relationship between neural
+    and facial pattern distance, at SI 0.33 (11 units) or at a relaxed SI 0.24 (26 units).
+  source: Results, Neural correlates of facial identity discrimination by wasp cells, paragraph 3
+  quote: When we conducted identical analyses as those described above on the 11 mushroom body
+    front-facing wasp selective units in response to the same stimulus set, we found no
+    relationship between neural distance with facial pattern distance (Mantel test, R=0.08,
+    p=0.187).
+  statistics:
+  - about: 11 units, SI > 0.33
+    test: Mantel test
+    statistic: R = 0.08
+    p: 0.187
+  - about: 26 units, SI > 0.24
+    test: Mantel test
+    statistic: R = 0.08
+    p: 0.184
+  depends_on:
+  - fig2g-localization-set1
+  - fig5f-mantel-neural-face
+  data: with_inputs
+  expected:
+  - quantity: mushroom body units, SI > 0.33
+    value: 11
+    tolerance: 1.1
+  - quantity: mushroom body units, SI > 0.24
+    value: 26
+    tolerance: 2.6
+  criterion: A claim of absence, judged on the paper's test, as fig5f, on set 1 mushroom body units
+    (reading L) with front wasp SI above 0.33 and above 0.24. Reproduced when both Mantel tests
+    have p >= 0.05; R and the unit counts are reported.
+- id: lp-relaxed-cutoff-mantel
+  statement: In the lateral protocerebrum the correlation with facial pattern space holds with a
+    relaxed cutoff and with all 239 units with front wasp SI above 0 (R = 0.28), as with the 35
+    wasp cells.
+  source: Results, Neural correlates of facial identity discrimination by wasp cells, paragraph 3;
+    STAR Methods, Wasp cell population response comparison to phenotype space
+  quote: Using this approach, we found a nearly identical correlation to that of just using the 35
+    wasp cells (including all 239 front-facing wasp cells with SI > 0 Mantel test ... R= 0.28,
+    p-value= 0.003 stimulus set 1).
+  statistics:
+  - about: 239 lateral protocerebrum units with SI > 0
+    test: Mantel test
+    statistic: R = 0.28
+    p: 0.003
+  depends_on:
+  - fig5f-mantel-neural-face
+  data: with_inputs
+  expected:
+  - quantity: lateral protocerebrum set 1 units with front wasp SI > 0
+    value: 239
+    tolerance: 23.9
+  - quantity: Mantel R, those units
+    value: 0.28
+    tolerance: 0.028
+  criterion: As fig5f, on set 1 lateral protocerebrum units (reading L) with front wasp SI > 0, and
+    with SI > 0.24 (the relaxed cutoff of the Results, whose R the paper does not print; judged
+    on p < 0.05 and R within 0.028 of the 35-cell value). Reproduced when the 239-unit test has R
+    within tolerance and p < 0.05 and the relaxed-cutoff test has p < 0.05.
+- id: fig6-set3-face-discrimination
+  statement: Half of the set 3 wasp cells (4 of 8) vary their peak firing significantly between the
+    42 combinatorial faces, and cells from the same animal rank faces differently.
+  source: Results, Neural correlates of facial identity discrimination by wasp cells, paragraph 4;
+    Figure 6B, 6F, 6J; STAR Methods, Wasp cell response to faces and facial features, paragraph 2
+  quote: In half of these wasp cells (n= 4/8), peak firing rates significantly varied between face
+    images, often but not always in relation to specific facial pattern elements
+  depends_on:
+  - wasp-cell-count
+  expected:
+  - quantity: set 3 wasp cells varying between faces
+    value: 4
+    tolerance: 0.4
+  criterion: Per set 3 wasp cell, z-scored peak rate per trial (readings P, Z). The test is open
+    between the two the Methods give, (a) a linear mixed model of peak rate on holistic face with
+    body as random effect, face effect p < 0.05, and (b) per face unpaired t-tests of the z-scored
+    rate against 0 with Benjamini-Hochberg correction, any face significant. Reproduced when the
+    count is 4 under one reading and units 365 and 254 of wasp 6 differ in their top-ranked face.
+- id: fig6-region-tuning-examples
+  statement: Some set 3 wasp cells discriminate single facial regions; unit 365 of wasp 6 varies
+    only with the clypeal pattern, unit 254 of wasp 6 only with the frons ('eyebrow') stripe, and
+    unit 51 of wasp 7 only across holistic faces and with no single region.
+  source: Results, Neural correlates of facial identity discrimination by wasp cells, paragraph 4;
+    Figure 6B to 6M and legend
+  quote: For example, one wasp cell only significantly varied in its firing to the different
+    clypeal patterns ( Figure 6B – E , stimulus set 3) while another wasp cell from the same animal
+    only significantly varied in response to the presence or absence of an ‘eyebrow’ like stripe
+    above the antenna
+  depends_on:
+  - fig6-set3-face-discrimination
+  criterion: Per unit, the Methods' model peak rate ~ frons * inner eye * clypeus + (1|body),
+    lme4, with p-values by the readings of lmm-face-population, and the holistic face test of
+    fig6-set3-face-discrimination. Reproduced when unit 365 has only the clypeus term at p < 0.05,
+    unit 254 only the frons term, and unit 51 no region term but a significant holistic face
+    effect; partially reproduced for two of the three. Wasp 6 is 23Oct2023 and wasp 7 25Oct2023
+    in the preprint Table S1. Whether any set 3 wasp cell varies with several regions ("At least
+    one") is reported.
+- id: figs10-top-faces-across-bodies
+  statement: The holistic faces with the highest firing rates are generally the same regardless of
+    the body they are shown on.
+  source: Results, Neural correlates of facial identity discrimination by wasp cells, paragraph 4;
+    Figure S10 (not supplied)
+  quote: The holistic faces that had the highest firing rates were generally consistent regardless
+    of the body context
+  depends_on:
+  - fig6-set3-face-discrimination
+  criterion: Figure S10 is not supplied and the paper gives no test. Per set 3 wasp cell, the peak
+    rate (reading P) per face on each of the 3 bodies; Spearman correlations of the 42 face values
+    between each pair of bodies. Reproduced when the mean correlation over pairs is positive in
+    most cells (more than half). The top five faces per body are reported.
+- id: set3-pigment-proportion-null
+  statement: The proportion of brown or yellow pigment on the face does not systematically affect
+    the firing of any set 3 wasp cell.
+  source: Results, Neural correlates of facial identity discrimination by wasp cells, paragraph 5;
+    STAR Methods, Wasp cell responses to color content on the face, paragraph 1
+  quote: We found that simple proportion of each pigment (brown and/or yellow) present on the face
+    did not systematically impact the firing rate of any wasp cell (n=9, stimulus set 3, absolute
+    value of Pearson correlations <0.18, p>0.05 for all wasp cell s tested).
+  statistics:
+  - test: Pearson correlation
+    statistic: absolute r < 0.18
+    p: 0.05
+    p_relation: '>'
+    n: 9 set 3 wasp cells (8 in the Methods)
+  depends_on:
+  - wasp-cell-count
+  criterion: A claim of absence, judged on the paper's test. Per set 3 wasp cell, Pearson
+    correlation between peak rate (reading P) and the face area of yellow pixels, brown pixels,
+    and their sum (Data S6 is not supplied; areas counted from the stimulus images). The unit of
+    observation is open, (a) per trial, (b) per image (face on body), (c) per face averaged over
+    bodies. Reproduced when no correlation has p < 0.05 under the reading used; |r| is reported
+    against 0.18. The n is 9 in the Results and 8 in the Methods; both counts are reported.
+- id: set4-pigment-location
+  statement: With the yellow area held equal, set 4 wasp cells still differentiate among facial
+    pattern locations; all 8 set 4 wasp cells fire differently depending on where the pigment is.
+  source: Results, Neural correlates of facial identity discrimination by wasp cells, paragraph 6;
+    Figure S11D and S11E and Table S3 (not supplied); STAR Methods, Wasp cell responses to color
+    content on the face, paragraph 2
+  quote: Overall, we found that all wasp cells shown stimulus set 4 (N=8/8) showed significant
+    differences in their firing depending on the location of the pigment despite equivalent
+    pigment area across all facial stimuli
+  depends_on:
+  - wasp-cell-count
+  expected:
+  - quantity: set 4 wasp cells differing by pigment location
+    value: 8
+    tolerance: 0.8
+  criterion: From the Methods, per wasp cell, the spike density function (SDF) of each trial from
+    200 ms before to 200 ms after the stimulus window, minus the median rate in -200 to -50 ms;
+    lme4 model SDF ~ time + face pattern + pattern size + (1|trial) + (1|body); emmeans pairwise
+    contrasts of the three pattern locations (frons, clypeus, inner eye), alpha 0.0003. The SDF
+    kernel is not given; readings are Gaussian kernels of 10, 20 and 50 ms sd (chosen here). The
+    SDF time step is 1 ms (a standard choice). Reproduced when all 8 cells have at least one
+    location contrast below 0.0003 under one kernel; partially reproduced for 6 or 7. Table S3,
+    with the paper's model outputs, is not supplied.
