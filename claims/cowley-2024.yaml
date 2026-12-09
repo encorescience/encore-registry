@@ -1,0 +1,930 @@
+# Claims for Cowley, Calhoun, Rangarajan, Ireland, Turner, Pillow & Murthy (2024), Nature,
+# "Mapping model units to visual neurons reveals population code for social behaviour",
+# doi:10.1038/s41586-024-07451-8, on dandiset 000951 ("Dataset for Mapping model units to visual
+# neurons reveals population code for social behavior"; behavioural and cell population imaging
+# data of Drosophila melanogaster).
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-09,
+# protocol pilot-20 as stated in docs/protocol.md (Reader, steps 1 to 4).
+#
+# Text read. The version of record, as the open access JATS text from Europe PMC (PMC11136655):
+# main text, Methods, the legends of Figures 1 to 5 and of Extended Data Figures 1 to 12, data and
+# code availability. The supplement read is the Supplementary Tables PDF (41586_2024_7451_MOESM1_ESM;
+# genetic lines of the silencing and imaging experiments). The figures themselves are not under
+# paper/ (no PDF of the article), so no value below is read from a figure: values shown only in a
+# figure (the R2 of Figure 1f, the correlations of Figure 1g,h and Extended Data Figure 4) have no
+# expected number. The reference list is not in the text read; references cited by number (for
+# example ref. 59 for the noise-corrected R2) are named by number.
+#
+# Code read. github.com/murthylab/one2one-mapping at commit 211e49886f74bd954866ded2474cace72187f4a6
+# (2025-01-10), linked in Code availability. It holds the trained weights of the 10 knockout (KO),
+# 10 dropout (DO) and 10 no-knockout (noKO) networks (saved_models/, Keras), the network class
+# (classes/class_model.py; architecture, output order forward, lateral and angular velocity, Pfast,
+# Pslow and sine song; inactivation either to 0, "knockout", or to the unit's mean over the
+# sequence, "knockout-centered", which its comment says is the one used in Figure 4), the visual
+# input reconstruction from tracks (classes/class_reconstruct.py), the three simple stimulus
+# sequences of Figures 3f and 4d-f (stimuli/simple_seqs: vary size, vary position, vary rotation),
+# scripts that pass these through KO_model0 and inactivate each unit alone or all but one, and the
+# linear-network simulations of Extended Data Figure 2. It holds no training script, no data split,
+# no behavioural statistics, no imaging analysis (d', noise-corrected R2), no cumulative
+# inactivation procedure (CLIP) and no connectome analysis. Choices it settles, used below: the
+# scripts for Figures 3 and 4 load KO_model0, read here as the paper's "network run 1"; the Pslow
+# example of Figure 4e uses the vary rotation sequence (script_inactivate_each_model_LC_unit.py).
+# Where code and Methods differ: (1) initialize_model defaults to a learning rate of 1e-2, the
+# Methods give 1e-3 (only matters for retraining; Methods followed); (2) class_reconstruct.py
+# normalises female size so that 1 is 90 visual degrees (arctan(w/2/d)/pi*4), the Methods say 1 is
+# 180 visual degrees. The Methods are followed for the main result and the code's scale is a
+# variant; the released weights were fit to inputs made one of these two ways, which the paper does
+# not say.
+#
+# Data the paper used, as it reports them. (1) Courtship. 459 pairs of a male (4 to 7 days old,
+# virgin) with a pheromone-insensitive and blind (PIBL) female, in a round chamber with 16
+# microphones; video at 60 Hz, tracking downsampled to 30 Hz; audio at 10 kHz; recordings stopped at
+# 30 min or copulation; no session dropped. Males carried UAS-TNT (synaptic silencing) in one of 23
+# LC or LPLC split-GAL4 lines, or the empty split-GAL4 control: LC4 17, LC6 19, LC9 18, LC10a 13,
+# LC10ad 15, LC10bc 16, LC10d 16, LC11 14, LC12 14, LC13 17, LC15 16, LC16 19, LC17 14, LC18 14,
+# LC20 16, LC21 15, LC22 22, LC24 18, LC25 16, LC26 18, LC31 24, LPLC1 16, LPLC2 17, control 75
+# pairs. Control sessions came from two collections, 2017 and 2021. Measured variables: SLEAP joint
+# positions of both flies per frame (head, thorax, tail at least), and per frame the presence of
+# sine, Pfast and Pslow song from the song segmenter. From these the paper derives forward, lateral
+# and angular velocity of the male, the three song probabilities, male-to-female distance, and the
+# female's size, position and rotation in the male's view. (2) Blind and wild-type CSTul males
+# (Extended Data Figure 1) come from refs. 9 and 52, recorded in an 8-microphone chamber; the paper
+# does not say they are in the dandiset. (3) Two-photon imaging of GCaMP6f in head-fixed males
+# walking on a ball, single plane at 50 Hz, right hemisphere, one glomerulus per fly: LC6 5 flies,
+# LC11 5, LC12 6, LC15 4, LC17 5. Stimuli on a screen in the right visual hemifield: a 20 degree spot
+# moving left to right at 1, 2, 5, 10, 20, 40 or 80 deg/s (2 s); a looming spot, r/v 10, 20, 40 or
+# 80 ms, 80 to 180 degrees; a linearly growing spot from 10 degrees at 10, 20, 40 or 80 deg/s; and 9
+# fictive-female sequences of 10 s (vary female size, position, rotation; optimize forward, lateral,
+# angular velocity; forward velocity with fixed position; lateral velocity with multiple
+# transitions; a natural sequence), each shown 3 times in a row per block, blocks in random order,
+# usually 3 to 4 rounds, 9 or more repeats per sequence per fly. Measured variable: dF/F0 of a hand
+# drawn glomerulus ROI with a far, unresponsive baseline ROI. (4) The FlyWire connectome, public
+# release 630 (codex.flywire.ai), for Figure 5b,c. (5) The trained networks, from the code above.
+#
+# Shared methods and open details. Statistics are permutation tests with 1,000 runs, two-sided
+# and non-paired unless stated, P < 0.001 the floor (Methods, Statistical analysis). Shared open
+# details, cited by letter in the criteria:
+#   T. The test statistic of the permutation tests is not named. Readings: (a) difference of means
+#      (the legends show means); (b) difference of medians. Same for paired tests (mean of paired
+#      differences).
+#   S. The released networks were trained on all courtship frames outside a random test set (3-s
+#      windows, 15 min per LC type and control) and a control validation set; the split is not
+#      published. Readings for any "held-out" evaluation: (a) the released KO_model0 (and DO/noKO
+#      models) on 3-s windows drawn from courtship frames as the Methods describe, knowing most were
+#      training frames for these weights; (b) networks retrained as the Methods describe on a new
+#      split, evaluated on that split's test set. The notes say which was run.
+#   C. Courtship frames (Methods, Courtship experiments). A frame counts when, in the 20-s window
+#      centred on it, any one holds: mean thorax-to-thorax distance below 5 mm; song (any of sine,
+#      Pfast, Pslow) in more than 0.1 of frames; mean angle of the female from the male's heading,
+#      taken at the male's head, no more than 45 degrees; mean speed of the male towards the female
+#      at least 4.5 mm/s. Open: whether the angle is averaged as absolute values (a) or signed then
+#      made absolute (b); "towards the female" read as the male's velocity projected on the unit
+#      vector from male to female.
+#   R. Run numbering. The paper's "network run 1" is read as KO_model0 (with DO_model0 and
+#      noKO_model0 as its pairs), as the code's figure scripts load it; runs 1 to 10 are models 0
+#      to 9.
+schema_version: 2
+paper: doi:10.1038/s41586-024-07451-8
+claims:
+- id: methods-courtship-sessions
+  statement: >-
+    Courtship was recorded and analysed from 459 male-female pairs, 75 control pairs and 13 to 24
+    pairs for each of 23 silenced LC types, with no session dropped.
+  source: Methods, Courtship experiments, paragraph 1 and the table that follows
+  quote: >-
+    All flies were used; we did not use any criteria ... to drop fly sessions from analyses. In
+    total, behaviour was recorded and analysed from 459 pairs
+  expected:
+  - quantity: courtship sessions in total
+    value: 459
+    tolerance: 0
+  - quantity: control sessions
+    value: 75
+    tolerance: 0
+  criterion: >-
+    Count courtship sessions by genotype (the 23 LC lines and the control). Reproduced when the
+    total is 459 and every per-type count matches the Methods table (LC4 17, LC6 19, LC9 18, LC10a
+    13, LC10ad 15, LC10bc 16, LC10d 16, LC11 14, LC12 14, LC13 17, LC15 16, LC16 19, LC17 14, LC18
+    14, LC20 16, LC21 15, LC22 22, LC24 18, LC25 16, LC26 18, LC31 24, LPLC1 16, LPLC2 17, control
+    75); partially reproduced when the total is within 10% and at least 20 of the 24 counts match.
+    The LC31 count pools the two LC31 lines of Supplementary Table 1.
+- id: methods-courtship-frames
+  statement: >-
+    About 70% of all frames in control sessions are courtship frames; LC9-silenced males have the
+    lowest share, 42%, and the average over LC types is about 70%.
+  source: Methods, Courtship experiments, paragraph after the four criteria
+  quote: >-
+    roughly 70% of all frames in control sessions were considered as courtship frames ...
+    LC9-silenced males had the lowest percentage of courtship frames over the entire session at 42%
+    ... the average across LC types was roughly 70% and similar to that of control sessions
+  expected:
+  - quantity: share of courtship frames, control sessions
+    value: 70
+    tolerance: 7
+    unit: percent
+  - quantity: share of courtship frames, LC9 sessions
+    value: 42
+    tolerance: 4.2
+    unit: percent
+  - quantity: share of courtship frames, average over LC types
+    value: 70
+    tolerance: 7
+    unit: percent
+  criterion: >-
+    Courtship frames as in shared detail C, on the 30 Hz tracks. The share is pooled frames over
+    sessions of a type (reading a) or the mean of per-session shares (reading b); the readings of
+    C and of the pooling are all run, and the claim holds when one reading puts all three values
+    within tolerance and LC9 has the lowest share of the 23 LC types.
+- id: fig1e-distance-changes
+  statement: >-
+    Silencing LC10a or LC9 increases the session-averaged male-to-female distance (failures to
+    initiate chasing), while silencing LC6 or LC26 decreases it (stronger, more persistent
+    chasing).
+  source: Results, A deep network model of vision to behaviour, paragraph 3; Figure 1e (top) and
+    Extended Data Figure 1c
+  quote: >-
+    we found that silencing LC10a neurons resulted in failures to initiate chasing, as
+    male-to-female distances remained large over time ... we found similar results with silencing
+    LC9 ... silencing LC6 and LC26 neurons resulted in stronger and more persistent chasing, as
+    male-to-female distances remained small over time
+  statistics:
+  - test: permutation test, two-sided, against control sessions
+    p: 0.05
+    p_relation: "<"
+    corrected: Benjamini-Hochberg false discovery rate
+    n: more than 12 sessions per LC type
+  criterion: >-
+    Per session, the mean over all frames of the thorax-to-thorax distance (Extended Data Figure 1c,
+    "averaged across the entire session"; thorax as in the Methods' courtship-frame criterion; the
+    head-to-head distance is a variant). Each LC type against the 75 control sessions by a
+    two-sided non-paired permutation test with 1,000 runs (statistic per shared detail T),
+    Benjamini-Hochberg at alpha 0.05 over the 23 LC types. Reproduced when LC10a and LC9 are
+    significantly above control and LC6 and LC26 significantly below; partially reproduced when
+    three of the four are significant in the stated direction and the fourth has the stated sign.
+    The list of other significant types is reported.
+- id: extfig1c-distance-values
+  statement: >-
+    Relative to control, the mean male-to-female distance rises by 1.03 mm when LC10a is silenced
+    and falls by 2.15 mm when LC6 is silenced, the largest changes among LC types.
+  source: Extended Data Figure 1c legend
+  quote: >-
+    the largest change between an LC type and control (for LC10a, an average of +1.03 mm; for LC6,
+    −2.15 mm)
+  depends_on:
+  - fig1e-distance-changes
+  expected:
+  - quantity: LC10a minus control, mean session distance
+    value: 1.03
+    tolerance: 0.103
+    unit: mm
+  - quantity: LC6 minus control, mean session distance
+    value: -2.15
+    tolerance: 0.215
+    unit: mm
+  criterion: >-
+    Session distances as in fig1e-distance-changes; the change is the mean over sessions of the
+    type minus the mean over control sessions. Reproduced when both values are within tolerance
+    and they are the largest increase and the largest decrease among the 23 LC types.
+- id: extfig1c-blind-larger
+  statement: >-
+    Blinding increases the male-to-female distance by 4.80 mm in CSTul males, far more than
+    silencing any single LC type changes it.
+  source: Extended Data Figure 1c legend; Extended Data Figure 1 legend, first sentence
+  quote: >-
+    the change in male-female distance between control and blind flies (an average of +4.80 mm) was
+    substantially larger than the largest change between an LC type and control
+  statistics:
+  - about: blind against control CSTul males
+    test: permutation test
+    p: 0.05
+    p_relation: "<"
+    n: at least 15 sessions per group
+  data: elsewhere
+  where: >-
+    CSTul control and blind male sessions of refs. 9 and 52 (8-microphone chamber); the text read
+    gives no archive or identifier, and the reference list is not in it
+  depends_on:
+  - extfig1c-distance-values
+  expected:
+  - quantity: blind minus control CSTul, mean session distance
+    value: 4.8
+    tolerance: 0.48
+    unit: mm
+  criterion: >-
+    Session distances as in fig1e-distance-changes, on the CSTul sessions. Reproduced when the
+    blind minus control difference is within tolerance, significant by a two-sided permutation
+    test (1,000 runs), and larger in magnitude than every LC-type change of extfig1c-distance-values.
+- id: fig1e-sine-proportion
+  statement: >-
+    Silencing LC4, LC6, LC11, LPLC1, LPLC2 or LC10bc significantly increases the proportion of song
+    that is sine song.
+  source: Results, A deep network model of vision to behaviour, paragraph 3; Figure 1e (bottom) and
+    Extended Data Figure 1d
+  quote: >-
+    We observed a large number of LC types (LC4, LC6, LC11, LPLC1, LPLC2 and LC10bc) that, after
+    silencing, significantly increased the amount of sine song relative to pulse song
+  statistics:
+  - test: permutation test, two-sided, against control sessions
+    p: 0.05
+    p_relation: "<"
+    corrected: Benjamini-Hochberg false discovery rate
+    n: more than 12 sessions per LC type
+  criterion: >-
+    Per session, the proportion of sine song given song production (Extended Data Figure 1d). The
+    paper does not fix the ratio. Readings: (a) sine frames over frames with any song; (b) sine
+    frames over sine plus Pfast plus Pslow frames. Over the whole session. Each LC type against
+    control by a two-sided permutation test (1,000 runs, statistic per shared detail T),
+    Benjamini-Hochberg at alpha 0.05 over the 23 types. Reproduced when, under one reading, all six
+    types are significantly above control; partially reproduced when four or five are. Other
+    significant types are reported.
+- id: extfig1f-lc10a-lc9-less-song
+  statement: >-
+    Silencing LC10a or LC9 tends to reduce production of all three song types.
+  source: Extended Data Figure 1f and its legend
+  quote: >-
+    Both LC types tend towards a reduction in song production for all three song types
+  criterion: >-
+    Per session, the fraction of frames with sine, Pfast and Pslow song (Extended Data Figure 1f).
+    Reproduced when, for both LC10a and LC9, the mean over sessions is below the control mean for
+    all three song types (six comparisons); partially reproduced for four or five. No test is
+    required ("tend towards"); two-sided permutation tests are reported.
+- id: extfig1b-female-in-front
+  statement: >-
+    Silencing LC9, LC10a, LC10ad or LC21 noticeably decreases the time the female spends in front
+    of the male, though no single silenced type abolishes chasing.
+  source: Extended Data Figure 1b legend
+  quote: >-
+    Silencing any single LC neuron type did not extinguish courtship chasing ... silencing some LC
+    types did lead to a noticeable decrease in the amount of time females were positioned in front
+    of the male versus control sessions (e.g., compare LC9, LC10a, LC10ad, and LC21 to control)
+  criterion: >-
+    "In front" is not defined. Readings: (a) female position within 45 degrees of the male's
+    heading, taken at the male's head (the angle used for courtship frames, Methods); (b) female
+    position (Methods, Visual input reconstruction) between -0.25 and 0.25, the central 90 degrees.
+    Per session, the fraction of frames with the female in front. Reproduced when, under one
+    reading, the mean fraction for each of LC9, LC10a, LC10ad and LC21 is below the control mean;
+    the two-sided permutation test of each against control is reported. The heat maps are density
+    of female position in the male's egocentric frame, multiple sessions pooled.
+- id: extfig1g-control-years
+  statement: >-
+    Control sessions from 2017 and 2021 do not differ in movement and song statistics, except for
+    Pfast song.
+  source: Extended Data Figure 1g legend
+  quote: >-
+    found no significant difference between them across the movement and song statistics (n.s.
+    denotes p > 0.05, permutation test) except for Pfast song (asterisk, p < 0.05, permutation
+    test, n > 10)
+  statistics:
+  - about: 2017 against 2021 controls, movement and song statistics other than Pfast
+    test: permutation test
+    p: 0.05
+    p_relation: ">"
+  - about: 2017 against 2021 controls, Pfast song
+    test: permutation test
+    p: 0.05
+    p_relation: "<"
+    n: more than 10 sessions per group
+  criterion: >-
+    A claim of absence for all but Pfast. Per session, the measures of Extended Data Figure 1c-f:
+    mean distance, mean forward velocity, mean absolute lateral velocity, mean absolute angular
+    velocity, and the probabilities of sine, Pfast and Pslow song (the proportion of sine song of
+    Figure 1e is a variant). The year of each control session is taken from the dataset's session
+    dates. Two-sided permutation test (1,000 runs, statistic per shared detail T), uncorrected as
+    the legend gives no correction. Reproduced when Pfast differs at p < 0.05 and no other measure
+    does; partially reproduced when Pfast differs and one other measure does; not reproduced
+    otherwise. Effect sizes are given for every measure.
+- id: fig1f-behaviour-prediction
+  statement: >-
+    The 1-to-1 (KO) network predicts the male's frame-by-frame behaviour from his reconstructed
+    visual input on held-out courtship frames, with R2 of about 0.5 for forward velocity and about
+    0.15 for lateral and angular velocity.
+  source: Figure 1f; Extended Data Figure 3c legend
+  quote: >-
+    We note that R 2 values for movement (left column, R 2 ≈ 0.5 for forward velocity, R 2 ≈ 0.15
+    for lateral and angular velocity) were not close to 1
+  data: with_inputs
+  expected:
+  - quantity: R2, forward velocity
+    value: 0.5
+    tolerance: 0.05
+  - quantity: R2, lateral velocity
+    value: 0.15
+    tolerance: 0.015
+  - quantity: R2, angular velocity
+    value: 0.15
+    tolerance: 0.015
+  criterion: >-
+    Inputs from the dataset's tracks through the paper's reconstruction (Methods, Visual input
+    reconstruction; classes/class_reconstruct.py; the size scale per the opening comment), 10
+    most recent frames at 30 Hz, courtship frames per shared detail C, the network of shared
+    detail R and frames per shared detail S. Outputs as in Methods, Courtship experiments (forward
+    velocity projected on the thorax-to-head axis, lateral velocity rightward positive, angular
+    velocity rightward positive), z-scored on control data as in training or converted back with
+    the code's constants. R2 is the coefficient of determination, over test frames of all LC types
+    and control (Extended Data Figure 3c pools 459 sessions) and, as a variant, over control frames
+    only (Figure 1f). The "approximately" values carry the 10% tolerance. Reproduced when all three
+    are within tolerance under one reading; partially reproduced when forward velocity is.
+- id: fig1gh-mean-change-prediction
+  statement: >-
+    Across the 23 silenced LC types the KO network's predicted mean behaviour correlates
+    significantly with the real mean, for forward velocity and for sine song among others.
+  source: Figure 1g,h and legend; Extended Data Figure 4a
+  quote: >-
+    The 1-to-1 network also reliably predicts overall mean changes in behaviour across males with
+    different silenced LC neuron types, such as forward velocity ( g ) and sine song ( h ).
+    Correlation ρ values were significant ( P < 0.002, permutation test; n = 23)
+  statistics:
+  - test: permutation test of the correlation
+    p: 0.002
+    p_relation: "<"
+    n: 23 LC types
+  data: with_inputs
+  criterion: >-
+    Per LC type, the mean over its held-out courtship frames of the real behaviour and of the KO
+    network's prediction with that type's unit knocked out (set to 0, as in training); control
+    frames with no unit knocked out are plotted but left out of the correlation (Extended Data
+    Figure 4a). Frames per shared detail S, network per R. Pearson correlation across the 23 types
+    (the paper writes rho without naming it; Spearman is a variant), significance by permuting the
+    pairing of types (1,000 runs here; the paper's P < 0.002 implies at least 500). Reproduced when
+    forward velocity and sine song each have rho > 0 with p < 0.002 (or p < 0.001 at 1,000 runs);
+    partially reproduced when one does. The other four outputs are reported.
+- id: extfig4d-ko-beats-do-nok-means
+  statement: >-
+    Over 10 training runs, the KO networks predict mean behavioural changes across LC types better
+    than DO and noKO networks for each of the six behavioural outputs.
+  source: Extended Data Figure 4d legend
+  quote: >-
+    For each of the six behavioral outputs, we found that the KO network predicted the changes in
+    behavior across LC types better than the predicted changes for the DO and noKO networks
+  statistics:
+  - test: paired, one-tailed permutation test
+    p: 0.05
+    p_relation: "<"
+    n: 10 networks
+  data: with_inputs
+  depends_on:
+  - fig1gh-mean-change-prediction
+  criterion: >-
+    The correlation of fig1gh-mean-change-prediction for each of the 10 KO, DO and noKO saved
+    models; DO and noKO evaluated with no unit inactivated (Extended Data Figure 4b). For each
+    output, a paired one-sided permutation test (1,000 runs, mean of paired differences) of KO
+    against DO and of KO against noKO across the 10 runs. Reproduced when KO is significantly
+    greater than both for all six outputs; partially reproduced for three to five outputs.
+- id: extfig3d-ko-vs-do-nok-runs
+  statement: >-
+    In predicting forward velocity across LC types, KO networks outperform DO networks in 8 of 10
+    training runs and noKO networks in 5 of 10.
+  source: Extended Data Figure 3d legend
+  quote: >-
+    We found that for 8 of the 10 runs, KO networks outperformed DO networks (left); 5 of the 10
+    runs, KO networks outperformed noKO networks (right) in predicting forward velocity
+  statistics:
+  - test: paired, one-sided permutation test, per run
+    p: 0.05
+    p_relation: "<"
+    n: 23 LC types
+  data: with_inputs
+  expected:
+  - quantity: runs with KO above DO
+    value: 8
+    tolerance: 1
+  - quantity: runs with KO above noKO
+    value: 5
+    tolerance: 1
+  criterion: >-
+    Per run (models 0 to 9) and LC type, the R2 of forward velocity on that type's held-out frames
+    (shared detail S), the KO model with the type's unit knocked out, DO and noKO with none.
+    "Outperformed" read as a significant paired one-sided permutation test across the 23 types
+    (the legend's asterisk), 1,000 runs. The tolerance of one run is chosen here for counts out of
+    10. Reproduced when both counts are within tolerance.
+- id: methods-imaging-flies
+  statement: >-
+    Calcium responses were recorded from LC6 in 5 flies, LC11 in 5, LC12 in 6, LC15 in 4 and LC17
+    in 5.
+  source: Methods, Two-photon calcium imaging, paragraph 3
+  quote: >-
+    We recorded a number of sessions for each targeted LC type: LC6 (5 flies), LC11 (5 flies), LC12
+    (6 flies), LC15 (4 flies) and LC17 (5 flies)
+  expected:
+  - quantity: imaged flies, total
+    value: 25
+    tolerance: 0
+  criterion: >-
+    Count imaged males by LC type. Reproduced when all five counts match; partially reproduced when
+    the total is within 10%.
+- id: extfig8a-reliable-combinations
+  statement: >-
+    Of the 45 combinations of LC type and fictive-female stimulus sequence, 27 give a reliable
+    response (d' > 1); every LC type responds reliably to varying female position, none to the two
+    sequences optimised for lateral velocity, and LC15 only to varying female position and the
+    natural sequence.
+  source: Methods, Two-photon calcium imaging, paragraph 3; Extended Data Figure 8a legend
+  quote: >-
+    After this procedure, a total of 27 combinations of stimulus sequence and LC type out of a
+    possible 45 combinations remained
+  expected:
+  - quantity: reliable LC type and sequence combinations
+    value: 27
+    tolerance: 2.7
+  criterion: >-
+    As the Methods describe. dF/F0 of the glomerulus ROI; repeats of each sequence pooled across
+    flies; each repeat z-scored over time, then rescaled to the mean and standard deviation of the
+    repeat-averaged trace. Per combination, 50 random splits of the repeats into two equal halves,
+    R2 as the squared Pearson correlation of the two half-averages; a null of 50 splits drawn from
+    the repeats of all sequences of that LC type, each repeat randomly reversed in time or flipped
+    in sign; d' = (mean of actual R2 minus mean of null R2) / sqrt of the average of the two
+    variances (the usual sensitivity index, ref. 58); reliable when d' > 1. Open: with an odd
+    number of repeats one is left out at random (a) or the halves differ by one (b); whether the
+    null for a sequence draws from all sequences' repeats including its own (as written) or only
+    others (variant). Reproduced when, under one reading, the count is within tolerance, vary
+    female position is reliable for all five types, the two lateral-velocity sequences for none,
+    and LC15 for exactly vary female position and the natural sequence; partially reproduced when
+    the count is within tolerance and two of the three patterns hold.
+  depends_on:
+  - methods-imaging-flies
+- id: fig2-artificial-responses
+  statement: >-
+    Real LC6 responds more to a looming spot than to a moving spot or a linearly growing spot, and
+    real LC11 responds to a small moving spot and is suppressed by loom and linear growth; the
+    1-to-1 network predicts these selectivities.
+  source: Extended Data Figure 7c legend; Figure 2b,c,f
+  quote: >-
+    For LC6, the 1-to-1 network correctly predicts a larger response to loom than responses to a
+    moving spot and a spot varying its size linearly ... For LC11, the model accurately identifies
+    LC11’s object selectivity (‘moving spot’) and suppression to loom and linear size
+  criterion: >-
+    Real responses: per fly and stimulus, dF/F0 averaged over repeats, then the peak (reading a) or
+    the mean over the stimulus period (reading b) of the trace minus the 400-ms grey pre-stimulus
+    baseline, averaged over the stimulus parameters (speeds, r/v values) and flies. Reproduced
+    (data part) when, under one reading, LC6 loom exceeds LC6 moving spot and linear size, LC11
+    moving spot is positive, and LC11 loom and linear size are below baseline. The model part
+    (KO_model0, fictive female facing away matched in size and position to the spot, adaptation
+    decay of 0.1 for repeated frames, unsmoothed unit output, Methods, Predicting real neural
+    responses) is reported with the same comparisons and is needed for "reproduced"; data part
+    alone gives partially reproduced.
+  data: with_inputs
+  depends_on:
+  - methods-imaging-flies
+- id: fig2e-noise-corrected-r2
+  statement: >-
+    Reading out a single pre-specified model LC unit, the 1-to-1 network predicts real LC responses
+    to fictive-female sequences with an average noise-corrected R2 of about 0.35, without ever
+    seeing neural data.
+  source: Results, Comparing real and model neural activity, paragraph 2; Figure 2d,e
+  quote: >-
+    found reliable matches between real LC responses and their corresponding model LC responses
+    ... yielding an average noise-corrected R 2 of approximately 0.35
+  data: with_inputs
+  depends_on:
+  - extfig8a-reliable-combinations
+  expected:
+  - quantity: mean noise-corrected R2 over reliable combinations, KO network run 1
+    value: 0.35
+    tolerance: 0.035
+  criterion: >-
+    Over the 27 reliable combinations of extfig8a-reliable-combinations (or those this attempt
+    finds), the model response is the output of the KO_model0 unit of the same LC type to the same
+    sequence on a white background, smoothed by a causal linear filter over the 10 past frames
+    with a fitted relu offset, both fit to the real repeat-averaged response (Methods, Predicting
+    real neural responses; fit in sample, as written). Noise-corrected R2 by the estimator of ref.
+    59 (not named in the text read; to be taken from the paper's reference list), which ignores
+    mean, scale and sign. Open: the fitting objective (least squares on z-scored traces, reading
+    a, or on raw dF/F0, reading b). The stimulus parameters per frame come from the dataset or the
+    paper's code; the notes say which. Reproduced when the mean is within tolerance under one
+    reading.
+- id: fig2e-ko-beats-other-networks
+  statement: >-
+    The KO network predicts real LC responses better than networks of the same architecture
+    trained with dropout or without knockout, and these beat an untrained network.
+  source: Figure 2e legend; Results, Comparing real and model neural activity, paragraph 2
+  quote: >-
+    The knockout network outperformed all other networks (* P < 0.05, paired, one-sided permutation
+    test; n = 27)
+  statistics:
+  - test: paired, one-sided permutation test
+    p: 0.05
+    p_relation: "<"
+    n: 27 LC type and stimulus pairs
+  data: with_inputs
+  depends_on:
+  - fig2e-noise-corrected-r2
+  criterion: >-
+    The noise-corrected R2 of fig2e-noise-corrected-r2 for run 1 of KO, DO, noKO and an untrained
+    network (same initialisation as run 1, which the repository does not hold; a fresh Keras
+    default initialisation is used and said to be one), each with its own fitted filter. Paired
+    one-sided permutation test (1,000 runs, mean of paired differences) of KO against each.
+    Reproduced when KO beats all three at p < 0.05; partially reproduced when it beats two. That
+    DO and noKO exceed untrained is reported.
+- id: extfig8b-all-runs
+  statement: >-
+    Combining all ten training runs, KO networks predict real LC responses significantly better
+    than DO, noKO and untrained networks.
+  source: Extended Data Figure 8b legend
+  quote: >-
+    combining across all runs, the KO network performed significantly better (‘all runs’, p < 0.002
+    for comparisons between KO and other networks, paired, one-sided permutation test, n = 270)
+  statistics:
+  - test: paired, one-sided permutation test
+    p: 0.002
+    p_relation: "<"
+    n: 270 (27 combinations by 10 runs)
+  data: with_inputs
+  depends_on:
+  - fig2e-ko-beats-other-networks
+  criterion: >-
+    As fig2e-ko-beats-other-networks for models 0 to 9 of each kind, pooled to 270 pairs. Reproduced
+    when KO beats DO and noKO at p < 0.002 (p < 0.001 at 1,000 permutations is the floor; 1,000
+    runs give p at or below 0.001 when no permutation reaches the observed value); untrained
+    networks of ten fresh initialisations are a variant.
+- id: extfig8d-linear-mapping
+  statement: >-
+    Fitting a cross-validated linear mapping from all 23 model LC units to each real LC type raises
+    the noise-corrected R2 to about 0.65, and with this mapping KO, DO and noKO networks perform
+    similarly.
+  source: Results, Comparing real and model neural activity, paragraph 3; Extended Data Figure 8c,d
+  quote: >-
+    We found that held-out prediction improved to a noise-corrected R 2 of approximately 0.65
+  data: with_inputs
+  depends_on:
+  - fig2e-noise-corrected-r2
+  expected:
+  - quantity: mean cross-validated noise-corrected R2, KO run 1, linear mapping
+    value: 0.65
+    tolerance: 0.065
+  criterion: >-
+    Per reliable combination, ridge regression from the 23 KO_model0 unit responses to the real
+    response, 4 folds, each training on a random 75% of time points and predicting the held-out
+    25%, predictions concatenated, then the noise-corrected R2 as in fig2e-noise-corrected-r2
+    (Extended Data Figure 8c). Open: the ridge penalty (readings: chosen by inner cross-validation
+    on the training time points, a; a fixed small penalty, alpha 1 on z-scored responses, b) and
+    whether the causal smoothing filter is applied first (not said; with and without). Reproduced
+    when the KO mean is within tolerance under one reading; the DO and noKO means are reported and
+    "similar" holds when each is within 0.1 of KO.
+- id: extfig6d-neural-consistency
+  statement: >-
+    Across ten training runs, model LC responses of KO networks are more consistent than those of
+    DO and noKO networks for the vary size, position and rotation sequences.
+  source: Extended Data Figure 6d,e legend
+  quote: >-
+    We computed the mean correlation (dots) across all 45 pairs of networks and found that the KO
+    networks had significantly larger mean correlations than DO networks
+  statistics:
+  - test: paired, one-sided permutation test
+    p: 0.05
+    p_relation: "<"
+    n: 45 pairs of networks
+  data: elsewhere
+  where: GitHub murthylab/one2one-mapping at commit 211e49886f74bd954866ded2474cace72187f4a6
+    (saved_models, stimuli/simple_seqs)
+  criterion: >-
+    For each LC unit and each of the three simple sequences, unit responses of the 10 runs z-scored
+    and sign-flipped to maximise the mean correlation (Extended Data Figure 6a); Pearson correlation
+    over time for all 45 pairs of runs, averaged. Paired one-sided permutation tests (1,000 runs) of
+    KO against DO and against noKO across the 45 pairs. Open: whether the panel d statistic is per
+    LC unit then averaged over units (reading a) or per unit (reading b, each unit a test).
+    Reproduced when, under one reading, KO exceeds both DO and noKO significantly for all three
+    sequences; partially reproduced for one or two.
+- id: extfig5c-behaviour-consistency
+  statement: >-
+    Across ten training runs, KO networks agree more than DO and noKO networks on how inactivating
+    each LC unit changes behaviour, for all three simple sequences and six outputs.
+  source: Extended Data Figure 5c legend
+  quote: >-
+    The KO networks had significantly larger mean pairwise correlations (asterisk denotes p < 0.05,
+    paired permutation test, n = 45) than those for the DO and noKO networks
+  statistics:
+  - test: paired permutation test
+    p: 0.05
+    p_relation: "<"
+    n: 45 pairs of networks
+  data: elsewhere
+  where: GitHub murthylab/one2one-mapping at commit 211e49886f74bd954866ded2474cace72187f4a6
+    (saved_models, stimuli/simple_seqs)
+  criterion: >-
+    Per network, sequence, output and LC unit, the time-averaged residual between the output with
+    that unit inactivated and the output with none (Extended Data Figure 5a). Inactivation is to
+    0 (reading a, as in knockout training) or to the unit's mean (reading b, the code's
+    "knockout-centered"); the legend does not say. Correlation across the 23 units of the residuals
+    between two runs, for all 45 pairs; two-sided paired permutation test (1,000 runs) of KO against
+    DO and noKO. Reproduced when, under one reading, KO is significantly higher than both for all
+    18 sequence-output pairs; partially reproduced for at least 12.
+- id: fig3a-units-respond
+  statement: >-
+    Most of the 23 model LC units respond to changes in female position, size and rotation.
+  source: Results, Visual feature encoding of the model LC units, paragraph 1; Figure 3a
+  quote: >-
+    We found that the majority of model LC units in the 1-to-1 network responded to changes in
+    female position, size and rotation
+  data: with_inputs
+  criterion: >-
+    KO_model0 unit responses to natural sequences from control courtship sessions (Figure 3a,b),
+    reconstructed from the dataset's tracks. "Responds" read as a cross-validated R2 above 0.05 for
+    the parameter (reading a, chosen here), or a nonzero response variance over the sequence
+    (reading b). Reproduced when, under one reading, more than 11 of 23 units respond to each of the
+    three parameters.
+- id: fig3b-no-single-unit-code
+  statement: >-
+    Almost no single model LC unit encodes any one visual parameter of the female, but a linear
+    combination of all units does.
+  source: Results, Visual feature encoding of the model LC units, paragraph 1; Figure 3b legend
+  quote: >-
+    almost no model LC unit directly encoded any single visual parameter (Fig. 3b , low R 2 values
+    for any one LC type, but high R 2 for a linear mapping of all LC types)
+  data: with_inputs
+  criterion: >-
+    Natural sequences from control sessions passed through KO_model0. Per unit and parameter,
+    cross-validated R2 of a linear fit of the parameter from the unit's response; position and
+    rotation as [cos(x), sin(x)] with the larger of the two R2 kept (Methods, Analysing model LC
+    responses); the "all" column a ridge regression from all 23 units. Open: which frames (control
+    test frames, reading a, per shared detail S; all control courtship frames, reading b), the folds
+    (10 contiguous blocks, chosen here) and the ridge penalty (inner cross-validation). Reproduced
+    when, for each parameter, the all-unit R2 exceeds every single-unit R2 and is above 0.30, and
+    no more than a quarter of the 69 unit-parameter R2 values exceed 0.30 (the cut of Figure 5a; the
+    quarter is chosen here for "almost no").
+- id: fig3e-variance-decomposition
+  statement: >-
+    In tuning maps over static female size, position and rotation, most model LC units encode
+    position, about half encode size, rotation is weakly encoded, and nonlinear interactions carry
+    on average about 25% of each unit's response variance.
+  source: Results, Visual feature encoding of the model LC units, paragraph 3; Figure 3e
+  quote: >-
+    Most model LC units encoded changes in female position (Fig. 3e , orange bars), roughly half
+    encoded female size (Fig. 3e , blue bars), and female rotation was weakly encoded ... almost all
+    model LC units encoded some nonlinear interaction among the three visual parameters (Fig. 3e ,
+    black bars; on average around 25% of the response variance for each model LC unit)
+  data: elsewhere
+  where: GitHub murthylab/one2one-mapping at commit 211e49886f74bd954866ded2474cace72187f4a6
+    (saved_models/KO_models/KO_model0, classes/class_stimuli.py, data/stripes360deg)
+  expected:
+  - quantity: mean interaction share of response variance over the 23 units
+    value: 25
+    tolerance: 2.5
+    unit: percent
+  criterion: >-
+    KO_model0 on 125,000 static sequences (10 identical frames): size 50 values from 0.3 to 1.1,
+    position 50 values from -1 to 1, rotation 50 values from -180 to 180 degrees (Methods). Marginal
+    variance of each parameter is the variance over its 50 values of the response averaged over the
+    other two; interaction share is the total variance minus the three marginals, over the total.
+    Images drawn with the repository's patches; size scale per the opening comment (code scale as
+    variant). "Encodes" is not thresholded in the paper; read as a marginal share of at least 0.1
+    (a) or 0.2 (b), chosen here. Reproduced when, under one reading, the mean interaction share is
+    within tolerance, more than 11 units encode position, 8 to 15 encode size (chosen for "roughly
+    half"), and the mean rotation share is below the mean position and size shares.
+- id: fig3d-tuning-examples
+  statement: >-
+    Model LC31 is driven by a female in front of the male regardless of her size and rotation,
+    LPLC2 by large female sizes, and LC10a by a female in front only when she is close and facing
+    away.
+  source: Results, Visual feature encoding of the model LC units, paragraph 2; Figure 3d
+  quote: >-
+    Some model LC units, such as LC31, were driven by the position of the female (in front of the
+    male), independent of female size and rotation ... whereas other model LC units, such as LPLC2,
+    were driven by large female sizes ... Model LC10a was driven by female position (in front of the
+    male), consistent with prior work 11 , 23 , but we found this was only true for conditions in
+    which he is close and directly behind her
+  data: elsewhere
+  where: GitHub murthylab/one2one-mapping at commit 211e49886f74bd954866ded2474cace72187f4a6
+    (saved_models/KO_models/KO_model0)
+  depends_on:
+  - fig3e-variance-decomposition
+  criterion: >-
+    On the tuning maps of fig3e-variance-decomposition. LC31 holds when its position marginal peaks
+    within |position| < 0.25 and its position share exceeds its size, rotation and interaction
+    shares. LPLC2 holds when its size marginal rises with size (Spearman rho > 0.8 over the 50
+    sizes) and its size share exceeds its position and rotation shares. LC10a holds when the
+    position tuning (response at |position| < 0.25 minus the mean over all positions) is larger at
+    the top fifth of sizes than at the bottom fifth, and larger at |rotation| < 45 degrees (facing
+    away) than at |rotation| > 135 degrees. These thresholds are chosen here; the paper shows heat
+    maps. Reproduced when all three hold; partially reproduced for two.
+- id: fig3g-size-encoders
+  statement: >-
+    For sequences varying one female parameter at a time, model LC10a encodes size, LC17 a delayed
+    version of size and LC13 the speed of size change; LC4, LC6, LC15, LC16, LC17, LC18, LC21 and
+    LC26 all encode female size.
+  source: Results, Visual feature encoding of the model LC units, paragraphs 4 and 5; Figure 3f,g
+  quote: >-
+    some model LC units perfectly encoded female size (Fig. 3f , top left, LC10a), some model LC
+    units encoded a time-delayed version of size (Fig. 3f , top, middle, LC17), whereas other model
+    LC units encoded the speed at which female size changed ... Model units LC4, LC6, LC15, LC16,
+    LC17, LC18, LC21 and LC26 all encode female size
+  data: elsewhere
+  where: GitHub murthylab/one2one-mapping at commit 211e49886f74bd954866ded2474cace72187f4a6
+    (saved_models/KO_models/KO_model0, stimuli/simple_seqs, code/script_get_model_LC_responses_to_simple_stim.py)
+  criterion: >-
+    KO_model0 on the vary-size sequence of the repository (Methods, Analysing model LC responses:
+    size 0.5 to 0.9 and back, periods of 150, 100, 50 and 10 frames). R2 is the squared Pearson
+    correlation over time between the unit response and size, speed (absolute frame-to-frame
+    difference) and velocity (signed difference). A unit encodes a feature at R2 > 0.30 (Figure 5a
+    cut). "Delayed" read as the R2 with size peaking at a lag of at least 2 frames (chosen here).
+    Reproduced when LC10a encodes size, LC13 encodes speed with a higher R2 than for size, LC17's
+    size R2 peaks at a positive lag, and at least 7 of the 8 named units encode size or a feature
+    derived from it in Figure 3g's top row (size, speed, velocity); partially reproduced when the
+    8-unit part holds and one of the three examples fails.
+- id: fig3g-distributed-code
+  statement: >-
+    Model LC units encode visual stimuli in a distributed way, each feature by several units and
+    each unit several features.
+  source: Results, Visual feature encoding of the model LC units, paragraph 6; Figure 3g
+  quote: >-
+    We conclude that the model LC units encode visual stimuli in a distributed way: each visual
+    stimulus feature is encoded by multiple model LC units
+  data: elsewhere
+  where: GitHub murthylab/one2one-mapping at commit 211e49886f74bd954866ded2474cace72187f4a6
+    (saved_models/KO_models/KO_model0, stimuli/simple_seqs)
+  depends_on:
+  - fig3g-size-encoders
+  criterion: >-
+    The R2 matrix of fig3g-size-encoders extended to all three simple sequences, with features
+    size, position, rotation, their speeds and velocities on their own sequences. At R2 > 0.30:
+    reproduced when every feature row with any entry above 0.30 has at least two units above it,
+    and more than half of the 23 units exceed 0.30 for at least two features; partially reproduced
+    when one of the two holds.
+- id: extfig11-one-hot
+  statement: >-
+    One-hot maximising stimuli selected from courtship drive only the targeted unit for LC9, LC10a,
+    LC11, LC12 and LC15; for the other model LC units, other units respond about as strongly.
+  source: Extended Data Figure 11b legend
+  quote: >-
+    One hot maximization worked for a handful of model LC units (LC9, LC10a, LC11, LC12, LC15 ...
+    one-hot maximization failed to drive a single model LC unit for many of the other LC types
+  data: with_inputs
+  criterion: >-
+    Candidate sequences, 500,000 sequences of 10 frames from control-session training data
+    (Extended Data Figure 11a), reconstructed from the dataset's tracks; drawn at random from
+    control courtship frames (shared details C and S; the paper's draw is not published). Per unit,
+    the sequence maximising exp(r_i) / sum over j not i of exp(r_j) with KO_model0. "Worked" when the
+    target's response exceeds every other unit's response on that sequence; the legend's "similar
+    value" is not quantified, so readings are (a) strictly largest and (b) larger than every other
+    by at least 20% of the target response (chosen here). Reproduced when, under one reading, the
+    set of units for which it works equals the five named; partially reproduced when it contains at
+    least four of them and at most two others.
+- id: fig4-single-inactivation-small
+  statement: >-
+    Inactivating any single model LC unit causes little drop in predicting control behaviour,
+    whereas cumulative inactivation eventually reduces performance.
+  source: Results, Linking model LC units to behaviour, paragraph 2; Extended Data Figure 12 legend
+  quote: >-
+    Separately inactivating each model LC unit resulted in little to no drop in prediction
+    performance
+  data: with_inputs
+  criterion: >-
+    KO_model0 on held-out control courtship frames (shared detail S); a unit is inactivated by
+    setting it to its mean over the frames ("knockout-centered", Methods and code). Performance is
+    R2 for the movement outputs and 1 minus binary cross-entropy for song. Normalized change per
+    Methods (none minus K, divided by none minus all inactivated). Reproduced when for every unit
+    and output the single-unit normalized change is below 0.30 (the Figure 5a cut) and inactivating
+    all units drops each output's performance; partially reproduced when 90% of the 138 unit-output
+    pairs are below 0.30.
+- id: fig4bc-clip-contributors
+  statement: >-
+    Cumulative inactivation shows that LC13 and LC22 contribute most to forward velocity, LC31 to
+    all song types, LC22 to Pfast song, LC13 to turning and sine song and LC10a to sine song, and
+    most model LC units contribute to several behaviours, each behaviour being driven by several
+    units.
+  source: Results, Linking model LC units to behaviour, paragraphs 2 and 3; Figure 4b,c
+  quote: >-
+    The model LC units with the largest changes in performance (for example, LC13 and LC22)
+    contribute the most ... most model LC units contributed to multiple behavioural outputs ... It
+    uncovered a role for LC31 in all types of song production, for LC22 in male forward velocity
+    and Pfast song production ... and for LC13 in turning and the production of sine song. We also
+    found a new role for LC10a in the production of sine song
+  data: with_inputs
+  depends_on:
+  - fig4-single-inactivation-small
+  criterion: >-
+    CLIP as in the Methods on held-out control frames (shared detail S) with KO_model0: greedily
+    inactivate (to the mean) the unit whose removal keeps performance highest, until one unit is
+    left; normalized change per unit as in fig4-single-inactivation-small, increases clipped to 1
+    as the Methods say (the Extended Data Figure 12 legend says positive differences were clipped;
+    both read as no negative contribution). Contribution at normalized change > 0.30 (Figure 5a).
+    "Turning" read as angular velocity (and lateral velocity, a variant). Reproduced when LC13 and
+    LC22 are among the last three units of the forward-velocity order, LC31 contributes to all three
+    song outputs, LC22 to forward velocity and Pfast, LC13 to angular velocity and sine, LC10a to
+    sine, and more than half of the units contribute to at least two outputs; partially reproduced
+    when at least four of these six parts hold.
+- id: fig4d-size-forward-sufficient-necessary
+  statement: >-
+    For a female varying only her size, inactivating 10 model LC units leaves the predicted forward
+    velocity unchanged, while inactivating the remaining units causes a large deficit, so those
+    units are sufficient and necessary.
+  source: Results, Linking model LC units to behaviour, paragraph 4; Figure 4d
+  quote: >-
+    inactivating 10 different model LC units ... resulted in no change in forward velocity ... We
+    then inactivated these ‘sufficient’ model LC units (keeping all other model LC units activated)
+    and found a large behavioural deficit
+  data: elsewhere
+  where: GitHub murthylab/one2one-mapping at commit 211e49886f74bd954866ded2474cace72187f4a6
+    (saved_models/KO_models/KO_model0, stimuli/simple_seqs)
+  criterion: >-
+    CLIP on the vary-size sequence with KO_model0, the intact output as ground truth (Methods); the
+    10 units inactivated are the first 10 of the CLIP order for forward velocity. Inactivation to
+    each unit's mean over the sequence (code). R2 of the inactivated output against the intact
+    output; normalized change = 1 minus R2. Reproduced when the 10 weakest give a normalized change
+    below 0.30 and inactivating the other 13 gives one above 0.30 (the Figure 5a cut); partially
+    reproduced when one holds.
+- id: fig4e-pslow-all-but-two
+  statement: >-
+    For predicting Pslow song, all model LC units but LC11 and LC25 are required.
+  source: Figure 4e legend
+  quote: >-
+    For predicting Pslow song (right column), all but LC11 and LC25 were required, although not
+    every LC type contributed as strongly
+  data: elsewhere
+  where: GitHub murthylab/one2one-mapping at commit 211e49886f74bd954866ded2474cace72187f4a6
+    (saved_models/KO_models/KO_model0, stimuli/simple_seqs, code/script_inactivate_each_model_LC_unit.py)
+  criterion: >-
+    The stimulus is the vary-rotation sequence, as the repository's script pairs it with Pslow.
+    CLIP for Pslow with the intact output as ground truth, 1 minus cross-entropy, inactivation to
+    the mean. Reproduced when LC11 and LC25 are the first two units of the CLIP order and
+    inactivating them together gives a normalized change below 0.30, while adding any third unit
+    raises it above 0.30 (reading a) or above the change for LC11 and LC25 (reading b); partially
+    reproduced when LC11 and LC25 are among the first three.
+- id: fig4f-simple-stimuli-contributors
+  statement: >-
+    For the simple sequences, multiple model LC units contribute to each behaviour and most units
+    to several; LC16, LC17 and LPLC1 contribute to angular velocity when female size varies, and
+    LC12 contributes nothing there though it does for natural courtship.
+  source: Results, Linking model LC units to behaviour, paragraph 5; Figure 4f
+  quote: >-
+    LC16, LC17, and LPLC1 contribute to the angular velocity of the male in our model (Fig. 4f ,
+    ‘vary female size’) ... The results for these simple stimuli differed slightly from those for
+    natural courtship stimuli (for example, white squares for LC12 in Fig. 4f and red squares for
+    LC12 in Fig. 4c )
+  data: elsewhere
+  where: GitHub murthylab/one2one-mapping at commit 211e49886f74bd954866ded2474cace72187f4a6
+    (saved_models/KO_models/KO_model0, stimuli/simple_seqs)
+  criterion: >-
+    CLIP on each of the three simple sequences and six outputs, intact output as ground truth,
+    contribution at normalized change > 0.30. Reproduced when LC16, LC17 and LPLC1 contribute to
+    angular velocity on vary size, LC12 contributes to no output on any of the three sequences,
+    every output on every sequence has at least two contributing units, and more than half of the
+    units contribute to at least two sequence-output pairs; partially reproduced when three of the
+    four hold. The LC12 contrast with Figure 4c uses fig4bc-clip-contributors.
+- id: fig5bc-connectome-sharing
+  statement: >-
+    In the FlyWire connectome, 60.2% of presynaptic neuron types project to 2 or more of the LC
+    types and 45.7% to 3 or more; 55.6% of postsynaptic types receive input from 2 or more and
+    32.5% from 3 or more; Li32 projects to 27 of 28 LC types and DNp35 reads out from 7 of 28.
+  source: Results, Distributed connections of the LC population, paragraph 2; Figure 5b,c
+  quote: >-
+    We found that 60.2% of presynaptic neuron types projected to 2 or more LC types and 45.7%
+    projected to 3 or more LC types ... Similarly, 55.6% of downstream neurons of the same type
+    received input from 2 or more LC types and 32.5% received input from 3 or more LC types
+  data: elsewhere
+  where: FlyWire connectome, public release 630, synaptic connection table at codex.flywire.ai
+  expected:
+  - quantity: presynaptic types to 2 or more LC types
+    value: 60.2
+    tolerance: 6.02
+    unit: percent
+  - quantity: presynaptic types to 3 or more LC types
+    value: 45.7
+    tolerance: 4.57
+    unit: percent
+  - quantity: postsynaptic types from 2 or more LC types
+    value: 55.6
+    tolerance: 5.56
+    unit: percent
+  - quantity: postsynaptic types from 3 or more LC types
+    value: 32.5
+    tolerance: 3.25
+    unit: percent
+  - quantity: LC types Li32 projects to
+    value: 27
+    tolerance: 0
+  - quantity: LC types DNp35 receives from
+    value: 7
+    tolerance: 0
+  criterion: >-
+    Synapses summed over all neurons of a type; a connection at 5 or more synapses between an LC
+    type and a partner type (Methods, Connectome analysis). The 28 LC types are the silenced ones
+    split as FlyWire types; the legend names LC10a-f, LC20a-b and LC33a-c, while the Methods list
+    LC31a-c, so readings are (a) LC4, LC6, LC9, LC10a-f, LC11, LC12, LC13, LC15, LC16, LC17, LC18,
+    LC20a-b, LC21, LC22, LC24, LC25, LC26, LC31a-c, LPLC1, LPLC2 and (b) the same with LC33a-c in
+    place of LC31a-c. Denominators are partner types with at least one connection (the paper counts
+    538 presynaptic and 956 postsynaptic types over all 57 LC types; over the 28 is a reading).
+    Whether LC types count as partners of each other is as in Figure 5b,c (they do). Reproduced when
+    all six values are within tolerance under one reading; partially reproduced for four or five.
+- id: extfig2-simulation-recovery
+  statement: >-
+    In simulations with two-layer linear networks, knockout training recovers both the silenced
+    output and the hidden-unit activity of a ground-truth network better than training without
+    knockout, except for hidden units that contribute little to the output, and still does so when
+    only 8 of 16 hidden units are silenced.
+  source: Extended Data Figure 2a-e legend
+  quote: >-
+    the KO network substantially better predicted the activity of the ground truth’s hidden units
+    versus the noKO network’s predictions ... we conclude that knockout training still works to
+    identify a one-to-one mapping (predicting both output/behavior and response) for hidden units
+    that have been silenced
+  data: elsewhere
+  where: GitHub murthylab/one2one-mapping at commit 211e49886f74bd954866ded2474cace72187f4a6
+    (code/extfig2_KO_simulations)
+  criterion: >-
+    Run the repository's simulation scripts (48 inputs, 8 or 16 hidden units, 1 output; 1,000
+    samples per silenced unit and control; independent test set). Reproduced when, in the 8-unit
+    case, KO's R2 of hidden activity exceeds noKO's for at least 6 of 8 units and KO's output R2
+    exceeds noKO's for most silenced units, and in the 16-unit case KO's hidden-activity R2 exceeds
+    noKO's for most of units 1 to 8 and neither recovers units 9 to 16 (R2 below 0.3 for both;
+    chosen here). The simulations draw random weights; the paper's seed is not given, so 10 seeds
+    are run and the outcome taken over seeds (a standard choice).
