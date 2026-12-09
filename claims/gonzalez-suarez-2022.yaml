@@ -1,0 +1,724 @@
+# Claims for Gonzalez-Suarez, Zavatone-Veth, Chen, Matulis, Badwan & Clark (2022), Current Biology
+# 32, "Excitatory and inhibitory neural dynamics jointly tune motion detection", on dandiset 000296.
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-09,
+# under protocol pilot-20 (docs/protocol.md, Reader).
+#
+# Text read: the accepted author manuscript in PubMed Central (PMC9474608, JATS full text), with its
+# Results, Discussion, STAR Methods and main figure legends, and the publisher's Supplemental
+# Information (mmc1.pdf, legends of Figures S1 to S7), both in paper/10.1016-j.cub.2022.06.075.txt.
+# No PDF of the main text was supplied, so the main figures (Figures 1 to 7) could not be looked
+# at: which panels of Figures 3 to 6 carry significance stars, and at which velocities, is not
+# known from the text. Claims below rest on what the Results and legends say in words.
+#
+# Code read: https://github.com/ClarkLabCode/TimingModels at commit
+# 100bb2f52cb9628477c3883e4b17774b0b244e67 (2022-05-02), the only code the paper links (Data and
+# Code Availability, "All original modeling code"). It holds the modelling alone. BLM/ has the
+# lowpass Barlow-Levick (BL) model of Figure 1 and S1 and the rise-time model of Figure S7N-P (no
+# script for the pure delay model of Figure 1B-D). CircuitModel/ has the circuit model of Figure 7
+# and S6-S7 (SetModelParameters.m, models/ComputeSynapticModelResponseWithMeasuredFilters.m,
+# GenerateMeasuredFilter*.m, GenerateSyntheticFilter*.m) and three files of averaged measured
+# kernels (filterData_200ms/250ms/300ms_deconv_20220206.mat, kernels already deconvolved with a 200,
+# 250 or 300 ms indicator time constant). No code for imaging analysis (ROI extraction, kernel
+# extraction, tuning curves, statistics) is linked; the Methods say it was custom MATLAB.
+#
+# Dandiset: "Drosophila visual neural responses to stochastic stimuli", whose description is the
+# paper's summary. Whether it holds the kernel recordings only (stochastic flicker), or also the T4
+# tuning, ArcLight and behavioural recordings, is the author's to find.
+#
+# Data the paper used, as it reports them. Non-virgin female Drosophila melanogaster, 24 to 48 h
+# after staging (12 to 24 h after eclosion), two-photon calcium imaging (GCaMP6f) at about 13 Hz
+# (imaging interval taken as 70 ms in the deconvolution) of:
+# - Medulla input neurons Mi1 (R19F01-Gal4; layers M1, M5, M9/10), Tm3 (R13E12-Gal4; M1, M4/5,
+#   M9/10), Mi4 (R48A07-AD; R79H02-DBD; M2/3/4/5, M8/9/10), CT1 (R65E11-AD; R20C09-DBD; medulla
+#   M10 and lobula terminals) and Mi9 (model kernel only), each wild type or with slo
+#   over-expression, slo-RNAi (TRiP; a VDRC construct "v2" in Tm3), cac-RNAi, NaChBac, or the
+#   screen manipulations of Figure S2 (GluCla1-RNAi, nAChRa1-RNAi, para-RNAi, Sh-DN, eag-DN), driven
+#   by full-field binary flicker of 0.9 contrast updated at 30 Hz (a 15 s snippet repeated each
+#   minute), with probe stimuli (2 s ON/OFF full-field flashes, a light 10 degree bar moving in four
+#   directions at 30 deg/s). Fly counts for wild type are Mi1 68, Tm3 25, Mi4 15, CT1 17 (Figure 2E).
+# - ArcLight voltage imaging of Mi1 and Tm3 with flicker at 120 Hz (Figures S1, S3).
+# - T4 axon terminals in the lobula plate (R42F06-LexA > LexAop-GCaMP6f) while an input neuron
+#   expressed slo, slo-RNAi, cac-RNAi or TNT (Gal4 or split-Gal4), with periodic light 5 degree bars
+#   30 degrees apart moving right or left at 8, 16, 32, 64, 128, 256 or 512 deg/s, 5 s epochs with
+#   5 s of stationary bars between; probes of square waves (four directions) and light and dark
+#   edges (left, right) at 30 deg/s; in Figure S6 also isolated bars, random 1D checkerboards and
+#   sinusoidal gratings.
+# - Walking behaviour on a ball (optomotor turning to sinusoidal gratings, 0.25 to 32 Hz) for
+#   T4T5 > TNT and controls (Figure S5M).
+# The paper's fly counts differ in places between figures (Mi1/+ T4 control n = 36 in Figure 5D, 43
+# in Figure S5F; slo-RNAi/+ 12 against 10; Mi1 > slo-RNAi 8 against 7; Tm3 > slo-RNAi 10 against
+# 12; CT1/+ 11 against 12; cac-RNAi/+ 7 against 8; Mi1 > NaChBac 5 in Figure S2Q, 7 in S3A and S4A).
+# One Tm3 > GC6f fly with a kernel fall time of 1.5 s was excluded throughout (Methods, ROI
+# Selection).
+#
+# Shared methods. Criteria below refer to these by letter. Each part is cited; a part none of the
+# sources fixes is named as open, with the readings the paper allows.
+# K. Kernels (Methods, Filter extraction; Statistical analysis; ROI Analysis; ROI Selection).
+#   ROIs by hand, one neuron each (open whether the dataset holds them; the author uses its ROIs).
+#   dF/F with F0 an exponential fit to the whole trace (the flicker has no interleave). ROIs kept
+#   by their probe responses: ON-preferring to full-field flashes (OFF for CT1 lobula terminals), or
+#   responding to at least two directions of the moving light bar; the threshold is not given
+#   (cited to ref. 39) and is open (readings: (a) a positive flash response of the right polarity
+#   in the mean probe trace; (b) all ROIs the dataset marks as selected, if it does). Kernel by
+#   ordinary least squares of response on preceding stimulus contrast, including a few acausal
+#   lags. Open: the kernel length L and number of acausal lags (Figure S4 shows kernels in frames
+#   of 1/30 s; readings: 1 s or 2 s of causal lags), and how ~13 Hz responses meet the 30 Hz
+#   stimulus (readings: (a) responses interpolated to 30 Hz; (b) each imaging frame paired with
+#   the stimulus history at its acquisition time). Kernels averaged over a fly's ROIs, then
+#   normalized by the peak; half-rise, peak and half-fall times measured on that per-fly kernel.
+#   Open: whether half-fall is timed from stimulus (lag 0) or from the peak, and frame resolution
+#   or linear interpolation; readings (a) times from lag 0 at frame resolution, (b) from lag 0
+#   linearly interpolated, (c) half-fall from the peak. Deconvolution (Methods): OLS with the
+#   response modelled as r_t = alpha r_(t-1) + sum k_j s_(t-j), alpha = 0.8 (tau 250 ms, dt 70 ms).
+#   The code instead divides the kernel by a 250 ms exponential in Fourier space
+#   (utils/LoadAndUpsampleMeasuredTemporalFilters.m), or uses its pre-deconvolved file; the
+#   Methods' recurrence is the main reading and the code's division a variant.
+# T. T4 tuning (Methods, Tuning curves and center of mass; ROI Selection; Statistical analysis).
+#   ROIs by watershed on the mean image; kept when ESI > 0.3 and DSI > 0.4 (progressive) or
+#   DSI < -0.4 (regressive), from the edge probe. ESI and DSI formulas are cited to refs. 25 and 33
+#   and are open; readings: (a) (R_pref - R_null)/(R_pref + R_null) of the mean dF/F over each edge
+#   epoch, (b) the same on peak responses. Per ROI, the mean dF/F over each 5 s epoch and over its
+#   presentations; ROIs averaged within a fly; progressive and regressive layers combined into one
+#   PD curve and one ND curve per fly (open whether by averaging the two layer curves or pooling
+#   ROIs; both readings are run). Each fly's PD curve normalized to its maximum; group curve is the
+#   mean, renormalized to a maximum of 1. Center of mass per fly, log M = sum R(v) log v / sum R(v),
+#   with negative R(v) set to 0 (a scale-free measure, so normalization does not change it).
+# S. Statistics (figure legends of Figures 3 to 6, S2 to S6). Flies are the unit. The legends name
+#   "Wilcoxon signed-rank tests across flies", but the groups are different flies of unequal
+#   number, so a paired test cannot be run as written. Readings: (a) the Wilcoxon rank-sum
+#   (Mann-Whitney) test, two-sided, which the design requires; (b) a signed-rank test of the
+#   manipulated flies' values against the control median. Reading (a) is the main one. With two
+#   controls, the reported significance is the larger p of the two comparisons (Figures 5, 6
+#   legends). Significance at p < 0.05.
+# M. Circuit model (Methods, Circuit models for T4 neurons; Synthetic filters; Visual stimuli;
+#   Numerical methods; Smoothing measured temporal filters). Gaussian spatial filters, FWHM 5.7
+#   degrees; input spacing 5 degrees; rectified inputs; g_exc = 0.1 (Mi1 + Tm3)/2, g_inh =
+#   0.3 (Mi9 + Mi4) or 0.3 (Mi9 + (Mi4 + CT1)/2), in units of g_leak; V_m = (g_inh E_inh + g_exc
+#   E_exc)/(g_leak + g_inh + g_exc); calcium = half-square of V_m. E_exc = +60 and E_inh = -30 are
+#   from the code (SetModelParameters.m; the Methods give no values). Filters l2-normalized;
+#   dt 1/240 s, dx 0.5 degree; 5 degree bars, period 30 degrees, contrast 1 on 0; 5 s of motion
+#   averaged. Kernels: deconvolved (tau 250 ms), projected on the five lowest discrete Laguerre
+#   functions (alpha 0.2), renormalized. The code interpolates kernels to 1/240 s with pchip and
+#   samples velocities 2^3 to 2^9 deg/s in steps of 0.1 in log2 (GenerateMeasuredFilter
+#   MovingBarTimingFigures.m). Main reading: kernels extracted from the dataset under K, averaged
+#   over flies; variant: the code's filterData_250ms_deconv_20220206.mat (outside input, reported
+#   apart).
+# B. Toy BL models (Methods, Toy Barlow-Levick models). Periodic delta stimulus, period 30
+#   degrees; inputs 5 degrees apart; spatial filters delta or Gaussian (FWHM 5 degrees);
+#   first-order lowpass kernels exp(-t/tau)/tau; response max(S_exc - A S_inh, 0), A = 6 for Figure
+#   1 and S1 and 2 for Figure S7 (Methods). The code uses A = 2 for all (BLM/*.m), a variant
+#   reported apart; it samples 5 to 500 deg/s in 5 deg/s steps (vRange 1 to 100 with spatial period
+#   6 units). These claims need no recordings.
+schema_version: 2
+dataset:
+  archive: dandi
+  id: "000296"
+paper: doi:10.1016/j.cub.2022.06.075
+claims:
+- id: fig1d-pure-delay-peak
+  statement: In a BL model with a pure delay, suppression of null-direction responses peaks at the
+    velocity equal to the spacing of the inputs divided by the delay.
+  source: Results, Delays tune direction-selective signals in simple models, paragraph 2; Figure 1C-D
+  quote: The peak ND suppression happens at velocities equal to the spatial distance between the
+    receptors divided by the delay
+  criterion: Model B with pure delays of 75, 100 and 125 ms (Figure 1C legend) and Gaussian spatial
+    filters (Figure 1D legend, "with spatial filters"); no code exists for this model. Whether the
+    moving point is periodic or isolated is open; both are run. Reproduced when, for each delay,
+    the velocity of strongest ND suppression lies within one sampled velocity step of 5 degrees
+    divided by the delay (66.7, 50 and 40 deg/s).
+- id: fig1j-excitatory-tau
+  statement: In the lowpass BL model, ND motion is suppressed, PD responses are most suppressed at
+    high speeds, and faster excitatory filters give stronger responses to fast PD motion.
+  source: Results, Delays tune direction-selective signals in simple models, paragraph 4; Figure
+    1H-J
+  quote: As expected, ND motion is suppressed, while PD responses are most suppressed at high
+    speeds ... Interestingly, when we changed the excitatory filter time constant, faster and
+    slower filters resulted in stronger or weaker responses to fast PD motion, respectively
+  criterion: Model B, no spatial filter, tau_exc 20, 40 and 60 ms with tau_inh 100 ms (Figure 1I).
+    Reproduced when, for each tau_exc, the mean ND response is below the mean PD response at every
+    velocity, PD responses fall from their peak toward 500 deg/s, and the PD response at 500 deg/s
+    and the log-velocity center of mass of the PD curve are both ordered 20 > 40 > 60 ms. Run with
+    A = 6 (Methods) and A = 2 (code) as a variant.
+- id: fig1m-inhibitory-tau
+  statement: In the lowpass BL model, faster inhibitory decay gives stronger responses to fast PD
+    motion, so speeding either input shifts PD tuning to faster velocities.
+  source: Results, Delays tune direction-selective signals in simple models, paragraph 4; Figure
+    1K-M
+  quote: Similarly, when we manipulated the decay time constant of the inhibitory filter ...
+    faster and slower filters resulted in stronger or weaker responses to fast PD motion,
+    respectively ... Thus, this BL model with lowpass filters predicts that speeding up the
+    excitatory or inhibitory input timing should shift the tuning of PD responses to faster
+    velocities
+  criterion: Model B, tau_inh 75, 100 and 125 ms with tau_exc 40 ms (Figure 1L). Reproduced when the
+    PD response at 500 deg/s and the PD center of mass are both ordered 75 > 100 > 125 ms. A = 6,
+    with A = 2 (code) as a variant.
+- id: figs1-spatial-and-isolated
+  statement: The lowpass BL model's tuning shifts hold with spatial filtering of the inputs and
+    change only slightly for an isolated moving point.
+  source: Results, Delays tune direction-selective signals in simple models, paragraph 4; Figure
+    S1A-D
+  quote: These qualitative results hold with and without spatial filtering of inputs, and change
+    only slightly when isolated ... periodic inputs, are used
+  criterion: Model B as in fig1j-excitatory-tau and fig1m-inhibitory-tau, with Gaussian spatial
+    filters (FWHM 5 degrees; the code's sigmaSpace equals this), and separately with a single point
+    swept from -500 to 500 deg/s (Figure S1C-D). Reproduced when the orderings of those two claims
+    hold in both cases.
+- id: fig2e-kernel-order
+  statement: Mi1 kernels are slower than Tm3 kernels, and both are faster than Mi4 kernels.
+  source: Results, Measuring the response dynamics of medulla neurons, paragraph 1; Figure 2E
+  quote: Mi1 dynamics were slower than Tm3 ... while both Mi1 and Tm3 responses were faster than Mi4
+  criterion: Method K on wild-type flies (Mi1 68, Tm3 25, Mi4 15 flies). No test is reported. The
+    measure of speed is open; readings are the half-rise, the peak and the half-fall time.
+    Reproduced when, under one reading, the means across flies are ordered Tm3 < Mi1 < Mi4.
+- id: figs1-linear-prediction
+  statement: The extracted kernels predict each cell type's response to the stochastic stimulus,
+    with the lowest fit for CT1, whose signals are smallest.
+  source: Results, Measuring the response dynamics of medulla neurons, paragraph 1; Figure S1F-I
+  quote: The kernels we extracted predicted each cell’s response to stochastic stimuli
+  criterion: As the Figure S1F legend says, the linear prediction is compared with the mean response
+    over the repeats of the 15 s snippet (12 per experiment), both mean-subtracted, and r2 is the
+    fraction of variance of the mean trace explained. The r2 values appear only in the figure.
+    Reproduced when r2 > 0 for every genotype of Figure S1F-I and CT1's r2 is the lowest of the
+    wild types.
+- id: figs1-deconvolved-peak-between
+  statement: For Mi1 and Tm3, the peak of the deconvolved calcium kernel lies between the peaks of
+    the raw calcium kernel and the ArcLight voltage kernel.
+  source: Results, Measuring the response dynamics of medulla neurons, paragraph 1; Figure S1J-K
+  quote: The peak response of the deconvolved calcium kernels lies in between that of the raw
+    calcium kernels and membrane voltage kernels we measured using the indicator ArcLight
+  criterion: Method K for calcium (Mi1 68, Tm3 25 flies) with deconvolution; ArcLight kernels with the
+    temporal super-resolution method of ref. 95 at about 120 Hz (Methods; details open, standard
+    reading a 120 Hz stimulus regressor with responses at their acquisition times), sign inverted
+    since ArcLight dims with depolarization (Figure S3H legend) (Mi1 19, Tm3 8 flies). Reproduced
+    when, for both cells, the peak time of the mean kernel orders voltage < deconvolved calcium <
+    raw calcium.
+- id: fig3b-mi1-slo-rnai-slower
+  statement: slo-RNAi in Mi1 slows its kernel slightly.
+  source: Results, Manipulating endogenous ion channel expression alters neural dynamics, paragraph
+    1; Figure 3A-B
+  quote: slowed the kernel of Mi1 slightly, demonstrating that slowpoke is necessary for wildtype
+    dynamics
+  statistics:
+  - test: Wilcoxon signed-rank tests across flies
+    p: 0.05
+    p_relation: "<"
+    n: Mi1 > GC6f 68 flies, Mi1 > GC6f, slo-RNAi 19 flies
+  criterion: Methods K and S. Reproduced when at least one of the half-rise, peak and half-fall times
+    is later in slo-RNAi flies with p < 0.05 and none is significantly earlier.
+- id: fig3d-mi1-slo-faster
+  statement: Over-expressing slo in Mi1 speeds its responses, with earlier kernel peak and fall
+    times.
+  source: Results, Manipulating endogenous ion channel expression alters neural dynamics, paragraph
+    1; Figure 3C-D
+  quote: Indeed, when slo was over-expressed in Mi1, responses became faster, as quantified by faster
+    kernel peak and fall times
+  statistics:
+  - test: Wilcoxon signed-rank tests across flies
+    p: 0.05
+    p_relation: "<"
+    n: Mi1 > GC6f 68 flies, Mi1 > GC6f, slo 16 flies
+  criterion: Methods K and S. Reproduced when both the peak and the half-fall times are earlier in
+    slo flies with p < 0.05; partially reproduced when one of them is.
+- id: fig3f-tm3-slo-rnai-faster
+  statement: slo-RNAi in Tm3 speeds its responses, significantly reducing the kernel fall time.
+  source: Results, Manipulating endogenous ion channel expression alters neural dynamics, paragraph
+    2; Figure 3E-F
+  quote: Expressing slo -RNAi in Tm3 resulted in faster responses, significantly reducing the kernel
+    fall time
+  statistics:
+  - test: Wilcoxon signed-rank tests across flies
+    p: 0.05
+    p_relation: "<"
+    n: Tm3 > GC6f 25 flies, Tm3 > GC6f, slo-RNAi 19 flies
+  criterion: Methods K and S. Reproduced when the half-fall time is earlier in slo-RNAi flies with
+    p < 0.05.
+- id: fig3h-tm3-slo-slower
+  statement: Over-expressing slo in Tm3 slows its responses, the opposite of its effect in Mi1.
+  source: Results, Manipulating endogenous ion channel expression alters neural dynamics, paragraph
+    2; Figure 3G-H
+  quote: while over-expressing slo in Tm3 resulted in slower responses
+  statistics:
+  - test: Wilcoxon signed-rank tests across flies
+    p: 0.05
+    p_relation: "<"
+    n: Tm3 > GC6f 25 flies, Tm3 > GC6f, slo 8 flies
+  criterion: Methods K and S. Reproduced when at least one of the half-rise, peak and half-fall times
+    is later in slo flies with p < 0.05 and none is significantly earlier.
+- id: figs2o-second-slo-rnai
+  statement: A second, independent slo-RNAi construct (VDRC) has a similarly strong effect on Tm3,
+    arguing against off-target effects.
+  source: Results, Manipulating endogenous ion channel expression alters neural dynamics, paragraph
+    2; Figure S2O-P
+  quote: showed similarly strong effects on the response in Tm3, arguing against off-target effects
+  criterion: Methods K and S, Tm3 > GC6f, slo-RNAi (v2), 10 flies, against Tm3 > GC6f, 17 flies
+    (Figure S2O legend). Reproduced when the half-fall time is earlier with p < 0.05, as for the
+    first construct (fig3f-tm3-slo-rnai-faster).
+- id: figs2-nachbac-opposite
+  statement: Expressing NaChBac changes Mi1 and Tm3 response timing in opposite directions, speeding
+    Mi1.
+  source: Results, Manipulating endogenous ion channel expression alters neural dynamics, paragraphs
+    2 and 3; Figure S2Q-T
+  quote: was expressed in either Mi1 or Tm3 cells, there were also opposite changes in the response
+    timing of the two cell types
+  statistics:
+  - test: Wilcoxon signed-rank tests across flies
+    p: 0.05
+    p_relation: "<"
+    n: Mi1 > GC6f, NaChBac 5 flies against 68; Tm3 > GC6f, NaChBac 15 flies against 25
+  criterion: Methods K and S. That Mi1 is sped up comes from paragraph 3 ("NaChBac in Mi1 ... sped up
+    each cell’s membrane potential kernel, consistent with the calcium measurements"). Reproduced
+    when at least one kernel time is significantly earlier in Mi1 > NaChBac and at least one is
+    significantly later in Tm3 > NaChBac, with none significantly in the other direction.
+- id: figs2-screen-slo-cac-largest
+  statement: Of the candidate channel manipulations screened in Mi1, slo-RNAi and cac-RNAi
+    significantly alter Mi1 kernels and have the largest effect sizes.
+  source: Results, Manipulating endogenous ion channel expression alters neural dynamics, paragraph
+    1; Figure S2A-N
+  quote: Based on these experiments, we chose to pursue manipulations using the channels slowpoke and
+    cacophony because they (1) had the largest effect sizes
+  statistics:
+  - test: Wilcoxon signed-rank tests across flies
+    p: 0.05
+    p_relation: "<"
+    n: Mi1 > GC6f 68 flies; manipulations 7 to 19 flies
+  criterion: Methods K and S for GluCla1-RNAi (9), nAChRa1-RNAi (12), para-RNAi (9), Sh-DN (8),
+    eag-DN (7), cac-RNAi (9) and slo-RNAi (19) against wild-type Mi1. Effect size is not defined;
+    readings are the largest absolute difference of group mean (a) half-rise, (b) peak, (c)
+    half-fall time from wild type. Reproduced when slo-RNAi and cac-RNAi each differ from wild type
+    with p < 0.05 in at least one time and, under one reading, rank first and second among the
+    seven.
+- id: figs3-axons-and-dendrites
+  statement: The kernel changes in Mi1 and Tm3 are present in both dendrites and axon terminals.
+  source: Results, Manipulating endogenous ion channel expression alters neural dynamics, paragraph
+    2; Figure S3A-C
+  quote: The changes in Mi1 and Tm3 kernels were present in both dendrites and axon terminals
+  criterion: Methods K and S on axon-terminal ROIs (layers M9/10 for Mi1 and Tm3; Methods, ROI
+    Identification) for Mi1 > NaChBac (10 flies against 10), Mi1 > slo (11 against 10) and Tm3 >
+    slo-RNAi (11 against 17). Reproduced when, for each manipulation, the axon kernel times shift
+    in the same direction as the dendritic ones, with at least one significant at p < 0.05.
+- id: figs3-deconvolved-same-pattern
+  statement: After deconvolving indicator dynamics, the effects of the manipulations are of similar
+    relative size to those on raw calcium kernels.
+  source: Results, Manipulating endogenous ion channel expression alters neural dynamics, paragraph
+    2; Figure S3D-G
+  quote: With these genetic perturbations, the relative magnitude of the effects in the deconvolved
+    kernels were similar to those in the raw calcium indicator kernels
+  criterion: Method K with deconvolution for Mi1 and Tm3 (slo, slo-RNAi), Mi4 and CT1 (cac-RNAi).
+    "Similar" has no stated measure; reading, the sign of the change in each of the three kernel
+    times, deconvolved against raw. Reproduced when the signs agree for every time that changes
+    significantly in the raw kernels.
+- id: figs3-voltage-kernels
+  statement: Voltage (ArcLight) kernels are sped up by NaChBac in Mi1, by slo-RNAi in Tm3 and
+    significantly by cac-RNAi in Tm3, matching the calcium results.
+  source: Results, Manipulating endogenous ion channel expression alters neural dynamics, paragraphs
+    3 and 5; Figure S3H-J
+  quote: Expressing slo -RNAi in Tm3 and NaChBac in Mi1 each sped up each cell’s membrane potential
+    kernel, consistent with the calcium measurements
+  statistics:
+  - test: Wilcoxon signed-rank tests across flies
+    p: 0.05
+    p_relation: "<"
+    n: Mi1 > ArcLD, NaChBac 5 against 19; Tm3 > ArcLD, slo-RNAi 5 against 8; Tm3 > ArcLD, cac-RNAi
+      11 against 8 flies
+  criterion: ArcLight kernels as in figs1-deconvolved-peak-between; method S. Reproduced when each of
+    the three manipulations makes at least one kernel time earlier, with p < 0.05 for Tm3 >
+    cac-RNAi ("significantly faster", Results paragraph 5), and none later.
+- id: figs4-mi1-tm3-nonlinearity-amplitude
+  statement: The slo, slo-RNAi and NaChBac manipulations of Mi1 and Tm3 do not strongly change
+    calcium nonlinearities or kernel amplitudes.
+  source: Results, Manipulating endogenous ion channel expression alters neural dynamics, paragraph
+    3; Figure S4A-F
+  quote: This suite of manipulations in Mi1 and Tm3 cells did not strongly affect calcium response
+    nonlinearities or kernel amplitudes
+  criterion: A claim of absence. Amplitude is the maximum of each fly's un-normalized kernel (Figure
+    S4A legend), tested by method S; the claim holds for amplitude when no manipulation of
+    Figure S4A-F differs significantly from its wild type. Nonlinearity as in Methods (binned
+    measured response against linear prediction with normalized variance); the paper gives no test
+    for it, so its sizes are reported only. Reproduced when no amplitude difference is significant;
+    the effect sizes are given either way.
+- id: figs4-mi1-cac-leaves-tm3
+  statement: Speeding Mi1 with cac-RNAi does not change Tm3's kernel shape, amplitude or
+    nonlinearity.
+  source: Results, Manipulating endogenous ion channel expression alters neural dynamics, paragraph
+    4; Figure S4I-M
+  quote: Under this manipulation of Mi1, we observed no significant change in Tm3’s response kernel
+    shape, amplitude, or nonlinearity
+  statistics:
+  - test: Wilcoxon signed-rank tests across flies
+    p: 0.05
+    p_relation: ">"
+    n: Tm3 > GC6f, Mi1 > cac-RNAi 9 flies, Tm3 > GC6f, Mi1 > + 9 flies
+  criterion: A claim of absence, judged by method S on the three kernel times and the kernel maximum.
+    Reproduced when none differs with p < 0.05; not reproduced when any does. Effect sizes are
+    reported either way.
+- id: figs4-cac-speeds-mi1-tm3
+  statement: cac-RNAi speeds up both Mi1 and Tm3 kernels.
+  source: Results, Manipulating endogenous ion channel expression alters neural dynamics, paragraph
+    6; Figure S4N-Q
+  quote: sped up both Mi1 and Tm3 kernels
+  statistics:
+  - test: Wilcoxon signed-rank tests across flies
+    p: 0.05
+    p_relation: "<"
+    n: Mi1 > GC6f, cac-RNAi 9 against 68; Tm3 > GC6f, cac-RNAi 10 against 17 flies
+  criterion: Methods K and S. Reproduced when, in each cell type, at least one kernel time is
+    earlier with p < 0.05 and none is significantly later.
+- id: fig4ab-mi4-cac-faster
+  statement: cac-RNAi in Mi4 makes its calcium responses significantly faster.
+  source: Results, Manipulating endogenous ion channel expression alters neural dynamics, paragraph
+    6; Figure 4A-B
+  quote: Similarly, when we used RNAi to knock-down cac in Mi4 and CT1, it made their calcium
+    responses significantly faster
+  statistics:
+  - test: Wilcoxon signed-rank tests across flies
+    p: 0.05
+    p_relation: "<"
+    n: Mi4 > GC6f 15 flies, Mi4 > GC6f, cac-RNAi 11 flies
+  criterion: Methods K and S. Reproduced when at least one kernel time is earlier with p < 0.05 and
+    none is significantly later.
+- id: fig4cd-ct1-cac-faster
+  statement: cac-RNAi in CT1 speeds its kernels at both medulla and lobula terminals.
+  source: Results, Manipulating endogenous ion channel expression alters neural dynamics, paragraph
+    6; Figure 4C-D and Figure S5A-B
+  quote: Expressing cac -RNAi in CT1 sped up its kernels at terminals in both the medulla
+  statistics:
+  - about: medulla terminals
+    test: Wilcoxon signed-rank tests across flies
+    p: 0.05
+    p_relation: "<"
+    n: CT1 > GC6f 17 flies, CT1 > GC6f, cac-RNAi 11 flies
+  criterion: Methods K and S, medulla M10 terminals and, separately, lobula terminals (CT1 > cac-RNAi
+    10 against 17 flies; OFF-selected, Methods, ROI Selection). Reproduced when, at both sites, at
+    least one kernel time is earlier with p < 0.05 and none later; partially reproduced at one site.
+- id: figs4-mi4-ct1-amplitude-down
+  statement: cac-RNAi decreases the calcium kernel amplitude of Mi4 and CT1, with little change in
+    their nonlinearities.
+  source: Results, Manipulating endogenous ion channel expression alters neural dynamics, paragraph
+    6; Figure S4G-H
+  quote: the calcium kernel amplitudes of both Mi4 and CT1 responses were decreased ... However,
+    there was little change in the measured nonlinearities
+  criterion: Method K, amplitude the maximum of each fly's un-normalized kernel (Figure S4A legend),
+    method S. Reproduced when the amplitude is lower in both Mi4 > cac-RNAi and CT1 > cac-RNAi, each
+    with p < 0.05; partially reproduced for one. Nonlinearities are shown, without a test, as the
+    paper gives none.
+- id: fig5d-wildtype-peak-32
+  statement: Wild-type T4 PD tuning curves to periodic light bars peak at around 32 deg/s.
+  source: Results, Excitatory and inhibitory input dynamics regulate T4 tuning to motion velocity,
+    paragraph 1; Figure 5B and 5D
+  quote: These tuning curves peaked at around 32°/s.
+  expected:
+  - quantity: velocity of the maximum of the mean normalized PD tuning curve of control flies
+    value: 32
+    unit: deg/s
+  criterion: Method T on the control genotypes of Figures 5 and 6 (pooled, as in Figure 5B, and each
+    alone). The velocities are octaves apart, so a 10% tolerance admits only 32 deg/s; that is the
+    tolerance. Reproduced when the pooled control curve peaks at 32 deg/s; the peak of each control
+    genotype is reported.
+- id: fig5e-mi1-slo-t4-faster
+  statement: Speeding Mi1 by slo over-expression increases T4 sensitivity to fast bars and shifts the
+    tuning center of mass to higher velocities.
+  source: Results, Excitatory and inhibitory input dynamics regulate T4 tuning to motion velocity,
+    paragraph 3; Figure 5C-E
+  quote: With this manipulation, we observed an increase in T4 sensitivity to bars moving at high
+    speeds and a shift of the curve’s center of mass to higher velocities
+  statistics:
+  - test: Wilcoxon signed-rank tests across flies, larger p of the two control comparisons
+    p: 0.05
+    p_relation: "<"
+    n: Mi1 > slo 9 flies; controls Mi1/+ 36 and slo/+ 11 flies
+  criterion: Methods T and S. The stars of Figure 5D-E could not be seen, so which measures were
+    tested is open; readings are (a) the per-fly center of mass, (b) the per-fly normalized PD
+    response at each of 128, 256 and 512 deg/s. Reproduced when the center of mass is higher than
+    both controls with p < 0.05 (reading a) and the normalized response is higher than both controls
+    at one or more of the fast velocities (reading b, p < 0.05); partially reproduced when only one
+    holds.
+- id: fig5i-mi1-slo-rnai-t4-not-significant
+  statement: Slowing Mi1 by slo-RNAi causes only a small, non-significant decrease in T4 sensitivity
+    to high velocities.
+  source: Results, Excitatory and inhibitory input dynamics regulate T4 tuning to motion velocity,
+    paragraph 3; Figure 5G-I
+  quote: Slowing Mi1 kernels by expressing slo -RNAi, caused a small, insignificant decrease in
+    sensitivity to high velocities
+  statistics:
+  - test: Wilcoxon signed-rank tests across flies, larger p of the two control comparisons
+    p: 0.05
+    p_relation: ">"
+    n: Mi1 > slo-RNAi 8 flies; controls Mi1/+ 36 and slo-RNAi/+ 12 flies
+  criterion: A claim of absence, judged by methods T and S as the paper did, on the per-fly center of
+    mass and the normalized PD responses at 128, 256 and 512 deg/s. Reproduced when none of these
+    shows a difference with the larger of the two control p-values below 0.05; the direction and
+    size of the change are reported either way.
+- id: fig5m-tm3-slo-t4-slower
+  statement: Slowing Tm3 by slo over-expression reduces T4 sensitivity to high velocities and shifts
+    the center of mass to slower velocities.
+  source: Results, Excitatory and inhibitory input dynamics regulate T4 tuning to motion velocity,
+    paragraph 3; Figure 5K-M
+  quote: When Tm3 was slowed down by slo over-expression, T4 sensitivity to high velocities was
+    reduced and the center of mass shifted to slower velocities
+  statistics:
+  - test: Wilcoxon signed-rank tests across flies, larger p of the two control comparisons
+    p: 0.05
+    p_relation: "<"
+    n: Tm3 > slo 7 flies; controls Tm3/+ 11 and slo/+ 11 flies
+  criterion: As fig5e-mi1-slo-t4-faster, with the center of mass lower than both controls and the
+    fast-velocity responses lower.
+- id: fig5q-tm3-slo-rnai-t4-faster
+  statement: Speeding Tm3 by slo-RNAi makes T4 significantly more sensitive to fast bars.
+  source: Results, Excitatory and inhibitory input dynamics regulate T4 tuning to motion velocity,
+    paragraph 3; Figure 5O-Q
+  quote: Likewise, when Tm3 kernels were sped up by expressing slo -RNAi, T4 cells were significantly
+    more sensitive to bars moving at high speeds
+  statistics:
+  - test: Wilcoxon signed-rank tests across flies, larger p of the two control comparisons
+    p: 0.05
+    p_relation: "<"
+    n: Tm3 > slo-RNAi 10 flies; controls Tm3/+ 11 and slo-RNAi/+ 12 flies
+  criterion: As fig5e-mi1-slo-t4-faster (center of mass higher, fast-velocity responses higher).
+- id: figs5-nd-near-zero
+  statement: T4 responses to null-direction motion stay near zero under every genetic manipulation,
+    and speeding Mi4 or CT1 does not strongly change them.
+  source: Results, Excitatory and inhibitory input dynamics regulate T4 tuning to motion velocity,
+    paragraphs 3 and 5; Figure S5F-K
+  quote: but in all cases, T4 responses to motion in the ND remained near zero, regardless of the
+    genetic manipulation
+  criterion: Method T, un-normalized mean ND and PD curves per genotype. "Near zero" has no stated
+    bound; the paper calls the circuit model's ND response at about 1/4 of its PD response "larger
+    than the experimental ND responses" (Results, A data-driven circuit model, paragraph 2), so the
+    bound is taken from that. Reproduced when, for every genotype of Figure S5F-K, the mean ND
+    response at every velocity is below 1/4 of that genotype's maximum mean PD response.
+- id: fig6-mi4-cac-t4-slower
+  statement: Speeding Mi4 by cac-RNAi significantly decreases T4 sensitivity to fast PD motion,
+    contrary to the predictions of both BL models.
+  source: Results, Excitatory and inhibitory input dynamics regulate T4 tuning to motion velocity,
+    paragraph 5; Figure 6A-D
+  quote: When we sped up Mi4 and CT1 by expressing cac -RNAi, we observed a significant decrease in
+    T4’s sensitivity to fast velocities moving in the PD
+  statistics:
+  - test: Wilcoxon signed-rank tests across flies, larger p of the two control comparisons
+    p: 0.05
+    p_relation: "<"
+    n: Mi4 > cac-RNAi 8 flies; controls Mi4/+ 12 and cac-RNAi/+ 7 flies
+  criterion: As fig5e-mi1-slo-t4-faster, with the center of mass lower than both controls and the
+    fast-velocity responses lower.
+- id: fig6-ct1-cac-t4-slower
+  statement: Speeding CT1 by cac-RNAi significantly decreases T4 sensitivity to fast PD motion, a
+    functional role for CT1 in tuning T4.
+  source: Results, Excitatory and inhibitory input dynamics regulate T4 tuning to motion velocity,
+    paragraph 5; Figure 6E-H
+  quote: Our results show that manipulating CT1 channel expression and response timing alters the
+    tuning of T4.
+  statistics:
+  - test: Wilcoxon signed-rank tests across flies, larger p of the two control comparisons
+    p: 0.05
+    p_relation: "<"
+    n: CT1 > cac-RNAi 7 flies; controls CT1/+ 11 and cac-RNAi/+ 7 flies
+  criterion: As fig5e-mi1-slo-t4-faster, with the center of mass lower than both controls and the
+    fast-velocity responses lower.
+- id: figs5-tnt-no-change
+  statement: Silencing Mi4 or CT1 with tetanus toxin does not change T4 tuning.
+  source: Results, Excitatory and inhibitory input dynamics regulate T4 tuning to motion velocity,
+    paragraph 6; Figure S5N-O
+  quote: Surprisingly, silencing Mi4 or CT1 with tetanus toxin did not result in changes in T4 tuning
+  statistics:
+  - test: Wilcoxon signed-rank tests across flies
+    p: 0.05
+    p_relation: ">"
+    n: CT1 > TNT 7 and Mi4 > TNT 10 flies; controls CT1/+ 12, Mi4/+ 12, TNT/+ 7 flies
+  criterion: A claim of absence, judged by methods T and S (larger p of the two control comparisons)
+    on the per-fly center of mass. Reproduced when neither CT1 > TNT nor Mi4 > TNT differs with
+    p < 0.05; the shifts are reported either way.
+- id: figs5m-tnt-blocks-t4t5-behavior
+  statement: Expressing tetanus toxin in T4 and T5 reduces optomotor turning compared with both
+    genetic controls, verifying that the toxin acts.
+  source: Figure S5M
+  inferred: The legend gives the purpose of the experiment, not its result; the reduction is the
+    reading the purpose implies.
+  criterion: Behavioral analysis (Methods) with sinewave gratings of 25% contrast, wavelength 30
+    degrees, 0.25 to 32 Hz, 1 s epochs; turning averaged over the epoch and trials per fly, then over
+    flies; direction-signed turning taken as the mean of rightward and sign-flipped leftward
+    responses (standard choice). Reproduced when T4T5 > TNT (11 flies) turns less than T4T5/+ (15)
+    and TNT/+ (13) at the temporal frequency of each control's peak, by method S at p < 0.05.
+- id: figs6-other-stimuli
+  statement: With isolated bars, random checkerboards and sinusoidal gratings, the T4 tuning shifts
+    from CT1 > cac-RNAi and Mi1 > slo are qualitatively the same as with periodic bars; isolated bars
+    give tuning that peaks at slow speeds with smaller phenotypes.
+  source: Results, Excitatory and inhibitory input dynamics regulate T4 tuning to motion velocity,
+    paragraph 7; Figure S6C-O
+  quote: The shifts observed in T4 tuning in response to isolated moving bars, moving stochastic
+    patterns, and sinusoids were all qualitatively similar to the original measurements using
+    periodic bars ... The sensitivity to isolated moving bars was quite different from the others,
+    peaking at slow speeds and exhibiting small responses to fast stimuli
+  criterion: Method T with the stimuli of the Visual Stimuli table (isolated bars with the response
+    divided per passing bar; checkerboards 8 to 512 deg/s; gratings 0.25 to 16 Hz). Reproduced when
+    the center of mass moves lower for CT1 > cac-RNAi and higher for Mi1 > slo, against the mean of
+    both controls, for all three stimuli, the isolated-bar control curves peak at 8 or 16 deg/s, and
+    the isolated-bar center-of-mass shifts are the smallest of the three stimuli for each
+    manipulation. Significance by method S is reported, not required, as the text claims only a
+    qualitative match.
+- id: figs6-unnormalized-peaks
+  statement: The un-normalized mean peak dF/F of T4 PD responses to the other stimuli are as listed
+    in the Figure S6 legends.
+  source: Figure S6C, F, H, J, L, N legends
+  quote: Un-normalized, the mean DF/F peak responses of each genotype where 0.67 (T4T5 > GC6f,
+    CT1/+), 0.55 (T4T5 > GC6f, cac-RNAi/+), and 0.47 (T4T5 > GC6f, CT1 > cac-RNAi)
+  expected:
+  - {quantity: "isolated bars, CT1/+", value: 0.67, tolerance: 0.067, unit: dF/F}
+  - {quantity: "isolated bars, cac-RNAi/+", value: 0.55, tolerance: 0.055, unit: dF/F}
+  - {quantity: "isolated bars, CT1 > cac-RNAi", value: 0.47, tolerance: 0.047, unit: dF/F}
+  - {quantity: "isolated bars, Mi1/+", value: 0.33, tolerance: 0.033, unit: dF/F}
+  - {quantity: "isolated bars, slo/+", value: 0.61, tolerance: 0.061, unit: dF/F}
+  - {quantity: "isolated bars, Mi1 > slo", value: 1.1, tolerance: 0.11, unit: dF/F}
+  - {quantity: "checkerboard, CT1/+", value: 0.65, tolerance: 0.065, unit: dF/F}
+  - {quantity: "checkerboard, cac-RNAi/+", value: 0.48, tolerance: 0.048, unit: dF/F}
+  - {quantity: "checkerboard, CT1 > cac-RNAi", value: 0.28, tolerance: 0.028, unit: dF/F}
+  - {quantity: "checkerboard, Mi1/+", value: 0.88, tolerance: 0.088, unit: dF/F}
+  - {quantity: "checkerboard, slo/+", value: 0.71, tolerance: 0.071, unit: dF/F}
+  - {quantity: "checkerboard, Mi1 > slo", value: 1.0, tolerance: 0.1, unit: dF/F}
+  - {quantity: "sinusoids, CT1/+", value: 1.0, tolerance: 0.1, unit: dF/F}
+  - {quantity: "sinusoids, cac-RNAi/+", value: 0.90, tolerance: 0.09, unit: dF/F}
+  - {quantity: "sinusoids, CT1 > cac-RNAi", value: 0.37, tolerance: 0.037, unit: dF/F}
+  - {quantity: "sinusoids, Mi1/+", value: 0.83, tolerance: 0.083, unit: dF/F}
+  - {quantity: "sinusoids, slo/+", value: 0.53, tolerance: 0.053, unit: dF/F}
+  - {quantity: "sinusoids, Mi1 > slo", value: 1.5, tolerance: 0.15, unit: dF/F}
+  criterion: Method T before normalization. "Mean peak" is open; readings are (a) the maximum over
+    velocities of the mean (across flies) un-normalized PD curve, (b) the mean across flies of each
+    fly's maximum. Reproduced when, under one reading, at least 15 of the 18 values are within
+    tolerance; partially reproduced for 9 to 14.
+- id: figs7-mi4-cac-direction-kept
+  statement: With cac-RNAi in Mi4, T4 layer 1 ROIs still prefer progressive and layer 2 ROIs
+    regressive motion, so the direction preference does not reverse.
+  source: Figure S7A-C; Results, A data-driven circuit model, paragraph 3
+  quote: Expressing RNAi against cacophony in Mi4 does not switch the direction preference of the
+    progressive and regressive layers
+  criterion: Method T on T4T5 > GC6f, Mi4 > cac-RNAi flies (8), ROIs assigned to layers by the
+    edge-probe DSI sign. Reproduced when, at 16 deg/s and averaged over velocities, the mean response
+    of layer 1 ROIs to progressive bars exceeds that to regressive bars and the reverse holds for
+    layer 2, in the mean over flies.
+- id: disc-inhibitory-kernel-timing
+  statement: The peak of the deconvolved calcium kernels of CT1 and Mi4 is close to the ~150 ms peak
+    of inhibition measured electrophysiologically in T4, while the deconvolved excitatory kernels
+    are slower than the 80 ms excitation timescale.
+  source: Discussion, Using calcium indicators to measure dynamics in non-spiking cells, paragraph 1
+  quote: This peak response timing is similar to the dynamics of the deconvolved calcium kernels
+    measured in CT1 and Mi4 ... the excitatory inputs excited T4 on a timescale of 80 ms, which is
+    faster than the deconvolved calcium responses we measured
+  expected:
+  - quantity: peak time of the deconvolved wild-type Mi4 kernel
+    value: 150
+    tolerance: 33
+    unit: ms
+  - quantity: peak time of the deconvolved wild-type CT1 kernel
+    value: 150
+    tolerance: 33
+    unit: ms
+  criterion: Method K with deconvolution, mean kernel across wild-type flies. The 150 ms is from ref.
+    29, not these data. The tolerance is one kernel frame (1/30 s), since 10% of 150 ms contains no
+    frame time. Reproduced when both peaks are within tolerance and the deconvolved Mi1 and Tm3
+    peaks are later than 80 ms.
+- id: fig7d-model-wildtype
+  statement: The data-driven circuit model's PD tuning has a center of mass near 32 deg/s, and its
+    ND response is about 1/4 of its PD response, larger than measured ND responses.
+  source: Results, A data-driven circuit model qualitatively reproduces T4 velocity tuning,
+    paragraph 2; Figure 7D
+  quote: The model’s PD response center of mass was ~32°/s, while its ND response was ~1/4 the
+    amplitude of its PD response, larger than the experimental ND responses
+  expected:
+  - quantity: model PD center of mass
+    value: 32
+    tolerance: 3.2
+    unit: deg/s
+  - quantity: model ND to PD response ratio
+    value: 0.25
+    tolerance: 0.025
+  criterion: Method M with Mi9, Mi1, Tm3 and Mi4 (gCT1 0) and wild-type kernels. The ratio is open;
+    readings are (a) ND maximum over PD maximum, (b) mean ND over mean PD across sampled velocities.
+    Reproduced when the center of mass and, under one reading, the ratio are within tolerance, and
+    the model ratio exceeds the measured ratio of figs5-nd-near-zero.
+- id: fig7fh-model-excitatory-shifts
+  statement: In the circuit model, the Mi1 > slo and Tm3 > slo-RNAi kernels shift sensitivity to
+    faster velocities, and the Mi1 > slo-RNAi and Tm3 > slo kernels to slower ones, matching the
+    experiments.
+  source: Results, A data-driven circuit model, paragraph 2; Figure 7E-H
+  quote: In the model, the faster kernel of Mi1 > slo shifted the model’s sensitivity toward faster
+    velocities, while the Mi1 > slo -RNAi kernel shifted the sensitivity to slower velocities ...
+    shifted the model’s sensitivity to slower and faster velocities, respectively
+  criterion: Method M (three-input model), replacing one kernel at a time. Reproduced when the PD
+    center of mass moves in the stated direction for all four manipulations; partially reproduced
+    for two or three.
+- id: fig7jl-model-reversal
+  statement: In the three-input model, replacing the Mi4 kernel with Mi4 > cac-RNAi, or using CT1 as
+    the delayed inhibitory input with the CT1 > cac-RNAi kernel, reverses the model's direction
+    preference, which the T4 data do not show.
+  source: Results, A data-driven circuit model, paragraph 3; Figure 7I-L
+  quote: the model’s direction preference reversed, so that the response to periodic light bars
+    moving in the former ND was greater than the response to those in the former PD ... also caused
+    the model to reverse its direction preference
+  criterion: Method M, three-input model, with the Mi4 > cac-RNAi kernel in the Mi4 slot, and with
+    the CT1 then the CT1 > cac-RNAi kernel in that slot. Reproduced when, for both manipulated
+    kernels, the mean ND response over velocities exceeds the mean PD response while it does not
+    for the wild-type kernel in the same slot.
+- id: fig7op-parallel-model-excitatory
+  statement: The model with parallel Mi4 and CT1 inhibition has tuning like the three-input model
+    and responds to the Mi1 and Tm3 kernel manipulations as before.
+  source: Results, A data-driven circuit model, paragraph 4; Figure 7M-P
+  quote: this model architecture produced a velocity tuning curve that qualitatively resembled that
+    of the previous model ... Similarly, adding the parallel, delayed inhibitory input did not
+    change the model’s response to perturbations of the Mi1 or Tm3 inputs
+  criterion: Method M with g_inh 0.3 (Mi9 + (Mi4 + CT1)/2) (the code's gMi4 = gCT1 = 0.15).
+    Reproduced when the wild-type PD center of mass is within 10% of the three-input model's and
+    the four shifts of fig7fh-model-excitatory-shifts keep their directions.
+- id: fig7qr-parallel-model-inhibitory
+  statement: In the parallel-inhibition model, Mi4 > cac-RNAi or CT1 > cac-RNAi kernels keep the
+    direction preference and shift sensitivity to slower velocities, matching the direction of the
+    T4 changes.
+  source: Results, A data-driven circuit model, paragraph 4; Figure 7Q-R
+  quote: this model’s direction preference remained intact ... In both cases, the model’s
+    sensitivity shifted towards slower velocities
+  criterion: Method M, parallel model, replacing one inhibitory kernel at a time. Reproduced when, for
+    both, the mean PD response exceeds the mean ND response and the PD center of mass is lower than
+    with wild-type kernels.
+- id: fig7-model-shifts-smaller
+  statement: The circuit model's tuning shifts are smaller than those measured in T4.
+  source: Results, A data-driven circuit model, paragraph 2; Discussion, Manipulating single neuron
+    type response dynamics, paragraph 2
+  quote: First, the magnitude of the tuning curve shifts for different genetic manipulations tended
+    to be much smaller in the model than in the T4 measurements
+  depends_on:
+  - fig5e-mi1-slo-t4-faster
+  - fig5m-tm3-slo-t4-slower
+  - fig5q-tm3-slo-rnai-t4-faster
+  - fig6-mi4-cac-t4-slower
+  - fig6-ct1-cac-t4-slower
+  criterion: Shift measured as the change in log2 center of mass; experimental shift is the mean over
+    manipulated flies minus the mean over both controls' flies (method T), model shift as in
+    fig7fh-model-excitatory-shifts and fig7qr-parallel-model-inhibitory (parallel model).
+    Reproduced when the model shift is smaller in magnitude for at least four of the six
+    manipulations of Figures 5 and 6 ("tended to be").
+- id: figs7-model-robustness
+  statement: The model's qualitative shifts hold across deconvolution time constants and with
+    synthetic filters; reducing Mi4 or CT1 amplitude alone shifts tuning the opposite way; silencing
+    Mi4 or CT1 shifts model sensitivity to higher velocities, unlike the experiments.
+  source: Results, A data-driven circuit model, paragraph 5; Figure S7D-X
+  quote: altering the deconvolution time constant used to generate the data-driven kernels did not
+    alter the qualitative shifts in the model’s tuning ... Tuning shifts remained consistent when we
+    replaced the data-driven kernels with synthetic high- and lowpass filters ... including only the
+    reduction in amplitude in Mi4 or CT1 kernels, without changing the timing, resulted in T4
+    tuning changes in the opposite direction of our experiments ... Silencing Mi4 or CT1 in the
+    model caused the model sensitivity to shift to higher velocities
+  criterion: Method M. (1) Deconvolution with 200, 250 and 300 ms (the code's three filter files;
+    the Methods name no values), the center-of-mass shift directions of fig7fh and fig7qr hold at
+    each. (2) Synthetic filters (Methods, Synthetic filters; time constants 75, 150, 225 ms from
+    Figure S7I-M), faster excitatory filters move the center of mass higher, and in the parallel
+    model a 75 ms highpass PD-side inhibitory filter moves it lower. (3) Mi4 gain scaled from 0 to 4
+    times its value (Methods), lower gain gives a higher center of mass. (4) Mi4 or CT1 output set to
+    zero, the center of mass rises. Reproduced when all four hold; partially when two or three do.
+- id: figs7-bl-inhibitory-rise
+  statement: In a BL model, a faster-rising inhibitory kernel shifts the PD response to peak at
+    slightly slower velocities, like the circuit model and the data.
+  source: Results, A data-driven circuit model, paragraph 6; Figure S7N-P
+  quote: In this model, when the kernel was made to rise faster, responses shifted to peak at slightly
+    slower PD velocities
+  criterion: Model B with the inhibitory kernel p (t/tau1^2) e^(-t/tau1) + (1 - p)(t/tau2^2)
+    e^(-t/tau2), p = 0, 0.1, 0.2, tau1 15 ms, tau2 100 ms; excitatory kernel p = 0, tau2 40 ms;
+    A = 2 (Methods; the code agrees). Reproduced when the PD center of mass falls as p rises from 0
+    to 0.2.
