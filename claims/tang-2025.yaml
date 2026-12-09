@@ -1,0 +1,737 @@
+# Claims for Tang, Kelley, Kureli et al. (2025), "Capillaries susceptible to frequent stall
+# dynamics revealed by comparing OCT and bessel-2PM measurements", J Cereb Blood Flow Metab,
+# doi:10.1177/0271678x251353141, tested on DANDI:001537.
+#
+# Provenance: written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"),
+# 2026-12-09, protocol pilot-20 (docs/protocol.md, Reader).
+#
+# Text read: the version of record, open access, as served by Europe PMC (PMC12202391, JATS
+# flattened): main text, Materials and methods, figure legends. Supplement 2 (equations and
+# Tables S1 to S4) is in the same text file. Supplement 1 (Supplementary Figures S1 to S8) has no
+# extracted text; its eight pages were read from the PDF (paper/...supp-sj-pdf-1...pdf), and claims
+# on those figures quote the main-text sentence that cites them. The main figures have no PDF here;
+# what they show is taken from the text and legends only.
+#
+# Code read: github.com/BUNPC/OCTBesselStalls, commit 17dfa0461761fbbb435702885c007367780399c4,
+# the only content being OCT-Bessel-github.zip. It holds MATLAB scripts Figure2.m to Figure7.m and
+# FigureSupp.m, README files, and derived data (stall-o-grams and per-dataset statistics); only the
+# scripts and READMEs were read, no data file was opened. What the scripts settle, used below:
+#   - frame period 7.5 s for OCT (8 frames per min) and 1.75 s for Bessel-2PM (35 frames per min);
+#     the Methods give ~0.125 Hz and ~0.57 Hz, the Results 1.8 s for Bessel.
+#   - a stall is a run of consecutive stalled frames in a capillary's row of the stall-o-gram;
+#     its duration is the number of frames times the frame period; a capillary's stall rate is its
+#     number of stalls divided by 20 min (Figure3.m).
+#   - Bessel plasma-only stalls (code 2 in the stall-o-gram) are set to not stalled before every
+#     analysis, as the Methods say.
+#   - cumulative incidence curves are in percent; double and single exponential fits use MATLAB
+#     fit with start points [1 10 1 90 1] and [1 10 1], lower bounds 0, upper bounds 100 for
+#     amplitudes and prevalence and Inf for time constants, and weights 1/variance across datasets
+#     at each time point (Figure2.m, Figure7.m); goodness of fit is the squared correlation of the
+#     mean curve with the fit.
+#   - histogram bins (MATLAB hist, bin centres; a value on an edge falls in the lower bin) are 0.05
+#     stalls/min for rates (centres 0.025 to 1.975), 7.5 s for OCT durations (centres 3.75 to
+#     236.25), 1.75 s for Bessel durations, 0.1 stalls/min for stroke rates (centres 0.05 to 1.95);
+#     a Bessel duration bin joins the OCT bin its centre falls in (Figure4.m).
+#   - Figure 5 values are typed into Figure5.m as means, with "corrected stdev"; the code that
+#     computed them is not in the repository. Figure 6 uses precomputed counts (OCTRepeatRate.mat,
+#     BesselRepeatRate_NoPlasma.mat), whose README defines them (see fig6c).
+#   - none of the paper's tests (t-tests, Welch's t-tests, weighted log-rank, permutation, Fisher)
+#     is in the code.
+#
+# Data the paper used, as it reports them:
+#   - 7 healthy C57BL/6 mice (3 female, 4 male; the code names them Mouse001 to Mouse007, females
+#     001 to 003), awake and head-fixed, 12 to 16 weeks old. Each imaged on the same day with OCT
+#     (20 min, 160 volumes, 600 x 600 um, 400 x 400 px, a ~100 um slab from ~200 um depth, maximum
+#     intensity projection) and then, 1 to 3 h later, with Bessel-2PM (20 min, 700 frames,
+#     713 x 713 um, 512 x 512 px, Texas Red dextran). 12 datasets (OCT and Bessel pairs) from 7 mice
+#     in 8 ROIs: four mice repeated one week later (Mouse001 to Mouse004, timepoints _1 and _2 in the
+#     code), one mouse imaged in a second ROI (Mouse002_3 in the code). One mouse (Mouse002 in the
+#     code) also had a 1-hour OCT recording in a new ROI (Supp. Fig. S1).
+#   - stall annotations: OCT manual, Bessel-2PM semi-automated with manual correction, giving
+#     stall-o-grams (capillary by frame, binary). Total capillaries counted in 2D images.
+#   - a control experiment in 3 further mice: OCT, then a second OCT after Texas Red injection.
+#   - 8 stroke mice (photothrombosis, somatosensory cortex; Mouse008 to Mouse015 in the code):
+#     10-min OCT (80 frames) of one ROI at baseline, day 2, weeks 1, 2 and 4.
+#   - branch order of Bessel-2PM capillaries in 6 mice (Supp. Fig. S8).
+# DANDI:001537 has the paper's title and abstract as its description and lists 7 subjects and 12
+# files, so it is taken to hold the 12 healthy datasets; whether it holds the stall annotations or
+# only the angiograms is the author's to find. The stroke stall-o-grams (and the healthy ones) are
+# deposited in the GitHub repository above; the stroke claims use them as data elsewhere.
+schema_version: 2
+paper: doi:10.1177/0271678x251353141
+claims:
+- id: fig2ab-double-exponential-fits-better
+  statement: Over the 20-minute recordings, the average cumulative incidence curve of both
+    Bessel-2PM (12 datasets) and OCT is fit better by a two-population double exponential model
+    than by the single exponential model used for shorter recordings, with a larger improvement for
+    Bessel-2PM.
+  source: Results, paragraph 2; Figure 2(a) and (b); Discussion, Limitations of exponential models,
+    paragraph 1
+  quote: However, this model did not fit these 20-minute recordings as well as expected ( Figure 2(a)
+    and (b) ), and a two-population double exponential model ( equation (3) ) was empirically found
+    to be a more accurate fit
+  criterion: Per method, the cumulative incidence curve of each dataset (cumulative count of
+    capillaries that have stalled at least once, divided by the total number of capillaries, in
+    percent; Methods, Statistical analyses), averaged over datasets, and fit with equation (3) and
+    with Supp. Eq. S1 as in Figure2.m (start points, bounds and 1/variance weights in the header).
+    Goodness of fit is the squared correlation between the mean curve and each fit, as Figure2.m
+    computes it. Reproduced when the double exponential has the higher value for both methods and
+    the gain over the single exponential is larger for Bessel-2PM than for OCT; partially
+    reproduced when the double exponential is better for both but the gain is not larger for
+    Bessel-2PM. The Figure 2(b) legend gives n = 13 OCT datasets while the text and the code have 12
+    (one per Bessel dataset); this is open, with readings (a) the 12 OCT datasets paired with
+    Bessel-2PM and (b) those 12 plus the first 20 min of the 1-hour OCT recording; both are run.
+- id: tables2-single-exponential-coefficients
+  statement: The single exponential fits of the mean cumulative incidence curves give A = 17.61%,
+    tau = 8.42 min and prevalence 1.34% for Bessel-2PM, and A = 14.36%, tau = 12.34 min and
+    prevalence 1.28% for OCT.
+  source: Supplementary Table S2
+  quote: Supplementary Table S2. Fitting coefficients for the single exponential models of Fig.
+    2a,b.
+  depends_on:
+  - fig2ab-double-exponential-fits-better
+  expected:
+  - quantity: Bessel-2PM A
+    value: 17.61
+    tolerance: 0.18
+    unit: '%'
+  - quantity: Bessel-2PM tau
+    value: 8.42
+    tolerance: 0.21
+    unit: min
+  - quantity: Bessel-2PM prevalence
+    value: 1.34
+    tolerance: 0.068
+    unit: '%'
+  - quantity: OCT A
+    value: 14.36
+    tolerance: 0.49
+    unit: '%'
+  - quantity: OCT tau
+    value: 12.34
+    tolerance: 0.83
+    unit: min
+  - quantity: OCT prevalence
+    value: 1.28
+    tolerance: 0.095
+    unit: '%'
+  criterion: The fit of fig2ab-double-exponential-fits-better. Tolerances are the table's own plus
+    or minus (taken to be the fit's standard error). Reproduced when all six values are within
+    tolerance; partially reproduced when at least four are, or when all six are within 10% of the
+    reported values.
+- id: tables3-double-exponential-populations
+  statement: The double exponential fits show a small population of capillaries (A fast below 10%)
+    with a short time constant (tau fast 1 to 3 minutes) and a larger population with a long time
+    constant (tau slow above 20 minutes); OCT has shorter time constants in a smaller fraction of
+    the population than Bessel-2PM.
+  source: Results, paragraph 2; Supplementary Table S3
+  quote: The short time constant τ fast (1–3 minutes) suggests the existence of a small population
+    of capillaries ( A fast < 10 % ) with a high rate of stalls (Supp. Table S3). The long time
+    constant τ slow (>20 minutes) suggests a larger population A slow with a low rate of stalls ...
+    The fit parameters are different between OCT and Bessel-2PM, with OCT having shorter time
+    constants in a smaller fraction of the capillary population
+  depends_on:
+  - fig2ab-double-exponential-fits-better
+  expected:
+  - quantity: Bessel-2PM A fast
+    value: 7.15
+    tolerance: 0.36
+    unit: '%'
+  - quantity: Bessel-2PM tau fast
+    value: 2.76
+    tolerance: 0.13
+    unit: min
+  - quantity: Bessel-2PM prevalence
+    value: 0.85
+    tolerance: 0.025
+    unit: '%'
+  - quantity: OCT A fast
+    value: 1.74
+    tolerance: 0.21
+    unit: '%'
+  - quantity: OCT tau fast
+    value: 1.13
+    tolerance: 0.24
+    unit: min
+  - quantity: OCT A slow
+    value: 18.46
+    tolerance: 1.4
+    unit: '%'
+  - quantity: OCT tau slow
+    value: 24.64
+    tolerance: 3.4
+    unit: min
+  - quantity: OCT prevalence
+    value: 0.77
+    tolerance: 0.079
+    unit: '%'
+  criterion: The double exponential fit of fig2ab-double-exponential-fits-better. Tolerances are
+    Table S3's plus or minus. The Bessel-2PM A slow (100 plus or minus 100, at its upper bound) and
+    tau slow (188.40 plus or minus 210) are not determined by the fit, as the Results say of tau
+    slow, and are checked only as tau slow above 20 min. Reproduced when the eight values are
+    within tolerance and the stated relations hold (A fast below 10% and tau fast within 0.9 to 3.3
+    min, the 1 to 3 min range widened by 10%, for both methods; tau slow above 20 min for both;
+    OCT A fast and tau fast below the Bessel-2PM values). Partially reproduced when the relations
+    hold but some values are out of tolerance.
+- id: fig2c-downsampled-bessel-matches-oct
+  statement: When each Bessel-2PM stall-o-gram is split into four subsets of every fourth frame,
+    matching the longer OCT off time, the resulting cumulative incidence is similar to that of OCT,
+    so differences in detection off time can account for the differences between the methods.
+  source: Results, paragraph 3; Figure 2(c)
+  quote: The resulting cumulative incidence dynamics from the down-sampled data are similar to the
+    OCT dynamics ( Figure 2(c) ), suggesting that differences in absolute detection off time can
+    account for differences in the quantified stalls between the two methods
+  depends_on:
+  - fig2ab-double-exponential-fits-better
+  criterion: Per Bessel-2PM dataset, four down-sampled stall-o-grams (frames 1, 5, 9 and so on;
+    2, 6, 10; 3, 7, 11; 4, 8, 12), a cumulative incidence curve from each (Methods, Statistical
+    analyses); the code for Figure 2(c) is not in the repository. Open details, with readings run
+    for each, (i) how the four curves enter the mean, (a) averaged per dataset first, or (b) all
+    48 pooled; (ii) what "similar" means, as the paper gives no test, (a) the mean down-sampled
+    Bessel curve lies within the OCT mean plus or minus one SD (the shaded band of Figure 2) at
+    every OCT time point, or (b) its value at 20 min is within 10% of the OCT value at 20 min.
+    Reproduced when, under one reading, the down-sampled curve is similar to OCT and closer to OCT
+    at 20 min than the full Bessel-2PM curve is.
+- id: fig2c-long-stalls-similar
+  statement: Counting only stalls longer than about 8 s (at least 4 Bessel-2PM frames, at least 2
+    OCT frames), the cumulative incidence curves of the two methods are similar, so both capture
+    long stalls equally.
+  source: Results, paragraph 3; Figure 2(c); Methods, Statistical analyses, paragraph 3
+  quote: The resulting cumulative incidence curves for these longer duration stalls are similar,
+    suggesting that there are no differences in each method’s capability of capturing long-duration
+    stalls ( Figure 2(c) )
+  depends_on:
+  - fig2ab-double-exponential-fits-better
+  criterion: Stalls of fewer than 4 consecutive frames are removed from the Bessel-2PM stall-o-grams
+    and 1-frame stalls from the OCT stall-o-grams before computing cumulative incidence (Methods).
+    Similarity is open as in fig2c-downsampled-bessel-matches-oct, with the same two readings,
+    here (a) the mean Bessel-2PM curve within the OCT mean plus or minus one SD at every OCT time
+    point, (b) the 20-min values within 10% of each other. Reproduced when one reading holds.
+- id: figs1-one-hour-shifts-to-slow
+  statement: In a 1-hour OCT recording (one mouse), the double exponential fit of the cumulative
+    incidence shifts toward the low-rate, long time constant population and the curve appears
+    linear, implying that most or all capillaries are susceptible to infrequent stalling.
+  source: Results, paragraph 2; Supplementary Figure S1
+  quote: When recording duration was extended to 1 hour (n = 1), the double exponential fit on the
+    cumulative incidence shifted toward the low-rate, long time constant population and the curve
+    appeared linear
+  criterion: As in FigureSupp.m, the cumulative incidence of the 1-hour OCT stall-o-gram in percent
+    of 151 capillaries (the total the code uses), time in min at 8 frames per min, fit with
+    equation (3), unweighted, start [1 10 1 90 1], bounds as in the header. The paper gives no
+    measure of the shift or of linearity, so the comparison it names is used, with the 20-min OCT
+    fit of Table S3. Reproduced when A slow divided by (A fast + A slow) exceeds that of the 20-min
+    OCT fit (0.91) and tau slow is longer than the 60-min recording; partially reproduced when only
+    one holds. A straight-line fit's R squared is reported as well.
+- id: fig3a-rates-exponential-minority-frequent
+  statement: Per-capillary stalling rates follow an exponential-like distribution in both OCT
+    (247 capillaries) and Bessel-2PM (320 capillaries); a minority of capillaries stall at a high
+    rate and the majority at a low rate.
+  source: Results, paragraph 4; Figure 3(a); Supplementary Figure S2
+  quote: Calculating the stalling rate for each capillary revealed an exponential probability
+    distribution of different rates as observed by both OCT and Bessel-2PM ( Figure 3(a) ). This
+    further emphasizes that a minority population of capillaries has a high rate of stalls while
+    the majority of capillaries have a low rate of stalls
+  expected:
+  - quantity: OCT stalling capillaries
+    value: 247
+    tolerance: 24.7
+  - quantity: Bessel-2PM stalling capillaries
+    value: 320
+    tolerance: 32
+  criterion: Rates per stalling capillary as in Figure3.m (stalls per 20 min, plasma-only stalls
+    excluded), pooled over the 12 datasets of each method. High rate is the code's fast-rate group
+    (Figure4.m, calc_stats), at least 0.3 stalls/min. The paper does not define low rate, which is
+    open, with readings (a) the code's slow-rate group, at most 0.1 stalls/min, and (b) below the
+    high-rate threshold, 0.3 stalls/min; Supp. Fig. S2 shows about 0.49 of OCT capillaries at
+    most 0.1 stalls/min, so reading (a) sits at the boundary on the paper's own figure.
+    Reproduced when, in both methods, fewer than half of the capillaries have a high rate and,
+    under one reading, more than half a low rate, and the counts are within tolerance. Supp. Fig. S3
+    gives 321 Bessel-2PM capillaries, also within tolerance. The paper does not test the
+    exponential form; an exponential fitted by least squares to the histogram counts (0.05
+    stalls/min bins) is reported with its R squared, and a count that does not fall from the first
+    to the third bin counts against the claim.
+- id: fig3b-oct-fewer-low-rate
+  statement: OCT detects a lower proportion of low-rate stalling capillaries than Bessel-2PM; the
+    normalized cumulative distributions of stalling rate differ by t-test at low rates.
+  source: Results, paragraph 4; Figure 3(b); Discussion, Comparison of stall rate and duration
+    distributions, paragraph 1
+  quote: The cumulative distributions of stalling rates indicate that OCT detects a lower proportion
+    of low-rate stalls compared to Bessel-2PM ( Figure 3(a) and (b) )
+  statistics:
+  - test: t-test at each stall rate bin
+    p: 0.05
+    p_relation: <
+    n: 12 OCT and 12 Bessel-2PM datasets
+  depends_on:
+  - fig3a-rates-exponential-minority-frequent
+  criterion: Per dataset, the histogram of stalling rates in the bins of Figure3.m (0.05
+    stalls/min), divided by the number of stalling capillaries, then cumulatively summed; at each
+    bin a t-test of OCT against Bessel-2PM over the 12 datasets (Methods, Statistical analyses).
+    Whether the t-test is paired over the 12 same-day dataset pairs ("pairwise") or a two-sample
+    test is open; both are run. Which bins carry the figure's stars is not in the text, so no bin
+    is named. Reproduced when, under one reading, the Bessel-2PM mean exceeds the OCT mean with p <
+    0.05 in at least one bin and OCT is not significantly higher in any bin; the per-bin means and
+    p-values are reported.
+- id: figs3-duration-not-related-to-rate
+  statement: Capillaries with a higher stall rate do not have significantly different average stall
+    durations from capillaries with a lower rate.
+  source: Results, paragraph 4; Supplementary Figure S3
+  quote: We suspected that capillaries with a higher rate of stalls may tend to have shorter average
+    stall durations than capillaries with a lower rate of stalls, but no significant differences
+    were observed (Supp. Fig. S3)
+  depends_on:
+  - fig3a-rates-exponential-minority-frequent
+  criterion: A claim of absence, but the paper names neither the test nor the groups. The code
+    (Figure4.m, calc_stats) splits stall durations into those of capillaries with rate at least 0.3
+    and at most 0.1 stalls/min, and FigureSupp.m plots each capillary's mean duration against its
+    rate. Readings, (a) per-capillary mean durations, rate at least 0.3 against at most 0.1, by a
+    two-sided Wilcoxon rank-sum test; (b) the same by a two-sample t-test; (c) the individual stall
+    durations of the two groups by a rank-sum test; (d) a Spearman correlation of mean duration
+    with rate over all capillaries. Each per method, at p < 0.05. Reproduced when no reading finds a
+    significant difference in either method; not reproduced when the readings agree on one; the
+    effect sizes are given either way.
+- id: figs4-imaging-sequence-no-effect
+  statement: In 3 control mice imaged on the same schedule but with a second OCT recording after
+    Texas Red injection in place of Bessel-2PM, the cumulative incidence curves and stall rate
+    distributions of the two recordings are identical, so the OCT and Bessel-2PM differences are
+    not due to injection, sequence or stress.
+  source: Results, paragraph 4; Supplementary Figure S4; Methods, In-vivo imaging, paragraph 2
+  quote: The average cumulative incidence curves and stall rate distributions of the two groups were
+    identical (Supp. Fig. S4), providing support that our observed differences between OCT and
+    Bessel-2PM stall dynamics are not due to systematic changes in physiology between the two
+    imaging sessions
+  criterion: A claim of absence. Supp. Fig. S4C marks the normalized cumulative rate distributions
+    "n.s." without naming the test; the paper's test for this comparison elsewhere (Figure 3(b)) is
+    a t-test at each 0.05 stalls/min bin, which is used here over the 3 mice, paired and unpaired
+    as readings. Reproduced when no bin differs at p < 0.05; not reproduced when any does. The
+    cumulative incidence curves are compared by the difference of their 20-min values, reported.
+    These mice are not among the 7 the dataset is taken to hold; if their data are absent the claim
+    cannot be tested.
+- id: fig4-most-stalls-short
+  statement: A large majority of stalls are short, 80% lasting less than 10 s, in both Bessel-2PM
+    (662 stalls) and OCT (809 stalls).
+  source: Results, paragraph 5; Figure 4(a); Supplementary Figure S5
+  quote: The histogram of average stall durations for all capillaries showed that a large majority
+    of stalls are of short duration, with 80% lasting less than 10 s ( Figure 4(a) and (b) )
+  expected:
+  - quantity: fraction of stalls shorter than 10 s
+    value: 0.8
+    tolerance: 0.08
+  - quantity: Bessel-2PM stalls
+    value: 662
+    tolerance: 66.2
+  - quantity: OCT stalls
+    value: 809
+    tolerance: 80.9
+  criterion: Stalls and their durations as in Figure4.m (calc_stats), pooled over the 12 datasets
+    of each method. "Less than 10 s" is open, with readings (a) stalls whose duration (frames times
+    frame period) is below 10 s, that is 1-frame OCT stalls and Bessel-2PM stalls of up to 5 frames;
+    (b) the first bin of the merged OCT histogram (up to 7.5 s), as plotted in Supp. Fig. S5; (c)
+    the text's "histogram of average stall durations" read as per-capillary mean durations below
+    10 s. Reproduced when, under one reading, the fraction is within tolerance for both methods and
+    the stall counts are within tolerance; partially reproduced when the fraction holds for one
+    method.
+- id: fig4-duration-distributions-comparable
+  statement: After Bessel-2PM duration bins are grouped into the OCT bins, the stall duration
+    distributions of the two methods are comparable, despite different sensitivity to the shortest
+    stalls.
+  source: Results, paragraph 5; Figure 4(b); Discussion, Comparison of stall rate and duration
+    distributions, paragraph 1
+  quote: The distributions of stall duration for both OCT and Bessel-2PM were similar after
+    Bessel-2PM histogram bins were merged to match OCT bins
+  depends_on:
+  - fig4-most-stalls-short
+  criterion: A claim of absence, judged on the paper's test, a t-test at each OCT duration bin of
+    the per-dataset normalized cumulative duration distributions, Bessel-2PM grouped into OCT bins
+    as in Figure4.m (Methods, Statistical analyses; Figure 4(b) legend, which lists no
+    significance marks). Paired over the 12 dataset pairs and two-sample are both run, as in
+    fig3b-oct-fewer-low-rate. Reproduced when no bin differs at p < 0.05; not reproduced
+    when any does; the largest difference is given either way.
+- id: fig5a-repeatability-10min
+  statement: For 10-minute periods, OCT shows 67% repeatability between consecutive periods and
+    50% one week later, while Bessel-2PM has lower repeatability, 47% and 39%.
+  source: Results, paragraph 6; Figure 5(a); Discussion, Repeatability comparison, paragraph 1
+  quote: Consistent with prior results, OCT showed a 67% repeatability in consecutive 10 min periods
+    and a 50% repeatability one week later ( Figure 5(a) ). 5 However, Bessel-2PM had lower
+    repeatability, at 47% and 39% respectively
+  statistics:
+  - about: OCT against Bessel-2PM (significance marks in Figure 5(a); which pairs carry them is not
+      in the text)
+    test: Welch's t-test
+    p: 0.05
+    p_relation: <
+    n: 12 datasets each (consecutive), 4 datasets each (1 week)
+  expected:
+  - quantity: OCT repeatability, consecutive 10-min periods
+    value: 67
+    tolerance: 6.7
+    unit: '%'
+  - quantity: OCT repeatability, 1 week, 10 min
+    value: 50
+    tolerance: 5
+    unit: '%'
+  - quantity: Bessel-2PM repeatability, consecutive 10-min periods
+    value: 47
+    tolerance: 4.7
+    unit: '%'
+  - quantity: Bessel-2PM repeatability, 1 week, 10 min
+    value: 39
+    tolerance: 3.9
+    unit: '%'
+  criterion: Per dataset, consecutive is the first against the last 10 min of one recording (OCT
+    frames 1 to 80 and 81 to 160; Bessel-2PM 1 to 350 and 351 to 700); 1 week is the first 10 min
+    of the week-0 recording against the first 10 min of the week-1 recording (4 mice). The mean over
+    datasets is compared. Equation (4) divides common stalling capillaries by the adjusted total
+    (capillaries visible in both recordings), which cannot give values near 67% at incidences near
+    15%; the Results call it the "fraction of total capillaries that stalled in both". The
+    denominator is open, with readings (a) capillaries that stalled in either period; (b)
+    capillaries that stalled in the first period; (c) capillaries that stalled in the second
+    period; (d) the adjusted total of equation (4), as written. Figure5.m types the means as 67.34,
+    46.48, 46.92 and 38.62; its 46.92 for OCT at 1 week is below the text's 50 but inside the
+    tolerance. Reproduced when, under one reading, all four values are within tolerance and the
+    Bessel-2PM mean is below the OCT mean at both separations; partially reproduced when the
+    ordering holds and at least two values are within tolerance. Welch's t-tests of OCT against
+    Bessel-2PM at each separation are reported.
+- id: fig5b-repeatability-20min
+  statement: For full 20-minute recordings both methods have a 1-week repeatability of about 50%,
+    but the repeatability between sequential OCT and Bessel-2PM recordings is only 35%.
+  source: Results, paragraph 6; Figure 5(b); Discussion, Repeatability comparison, paragraph 1
+  quote: When the full 20-minute recordings were compared, both methods had a 1-week repeatability
+    of ∼50%. However, the repeatability between methods with data taken sequentially was only 35%
+  expected:
+  - quantity: OCT repeatability, 1 week, 20 min
+    value: 50
+    tolerance: 5
+    unit: '%'
+  - quantity: Bessel-2PM repeatability, 1 week, 20 min
+    value: 50
+    tolerance: 5
+    unit: '%'
+  - quantity: OCT against Bessel-2PM repeatability, same day
+    value: 35
+    tolerance: 3.5
+    unit: '%'
+  depends_on:
+  - fig5a-repeatability-10min
+  criterion: As fig5a-repeatability-10min, with the same denominator readings, on whole 20-min
+    recordings, 4 one-week pairs per method and 12 same-day OCT and Bessel-2PM pairs, counting only
+    capillaries visible in both techniques (Discussion, Considerations). Figure5.m types 53.61,
+    48.65 and 34.88; the Discussion gives 34% for the between-method value, inside the tolerance.
+    Reproduced when, under one reading, all three are within tolerance; partially reproduced when
+    the between-method value is the lowest of the three and below both 1-week values.
+- id: fig5-bessel-repeatability-rises-with-duration
+  statement: Comparing 1-week repeatability of 20-minute recordings with that of 10-minute
+    recordings, repeatability increases with both methods, but significantly only for Bessel-2PM
+    (p = 0.037, Welch's t-test), and stays below the 82% predicted by a single exponential model.
+  source: Discussion, Repeatability comparison, paragraph 2; Figure 5
+  quote: When considering 20-minute measurements spaced 1 week apart, repeatability with both
+    methods increased, but the increase was only significant for Bessel-2PM (p = 0.037, Welch’s
+    t-test), and was lower than the 82% previously predicted based on a single exponential model
+  statistics:
+  - about: Bessel-2PM 1-week repeatability, 20 min against 10 min
+    test: Welch's t-test
+    p: 0.037
+    n: 4 dataset pairs each
+  depends_on:
+  - fig5a-repeatability-10min
+  - fig5b-repeatability-20min
+  criterion: The 1-week values of fig5a-repeatability-10min and fig5b-repeatability-20min, under
+    the same denominator reading. Welch's t-test of 20-min against 10-min 1-week repeatability over
+    the 4 pairs, per method. Reproduced when both means increase, the Bessel-2PM test has p < 0.05,
+    the OCT test has p of at least 0.05 (the absence half, judged on the paper's test), and both
+    20-min values are below 82%. Partially reproduced when the Bessel-2PM increase is significant
+    but the OCT test is too, or the OCT mean does not increase.
+- id: fig6c-frequent-stallers-repeat
+  statement: High stall rate capillaries tend to stall in both 10-minute periods of a recording,
+    and capillaries with more stalls in the first period are more likely to stall in the second, in
+    both OCT and Bessel-2PM.
+  source: Results, paragraph 7; Figure 6(a) to (c)
+  quote: For both OCT and Bessel-2PM, high stall rate capillaries tended to stall in both periods (
+    Figure 6(a) and (b) ). Furthermore, capillaries which had a higher stalling rate in the initial
+    10 minutes were more likely to stall in the second period ( Figure 6(c) )
+  criterion: Capillaries that stalled at least once in either 10-min period, pooled over the 12
+    datasets of each method (247 OCT and 320 Bessel-2PM, Figure 6 legend). The data README of the
+    code defines what Figure6.m plots in panel (c), for x = 1 to 4, the number of capillaries with
+    at least x stalls in at least one period and at least one stall in both, divided by the number
+    with at least x stalls in at least one period. The text reads it as at least x stalls in the
+    first period; both readings are run. The paper gives no test; reproduced when, under one
+    reading and for both methods, the fraction at x = 4 exceeds that at x = 1 and no step from x to
+    x + 1 decreases it by more than 0.05; the values are reported.
+- id: fig6d-oct-more-frequent-stallers
+  statement: Among capillaries that stalled in either 10-minute period, OCT detects a higher
+    proportion of frequently stalling capillaries (a lower proportion of infrequently stalling
+    ones) than Bessel-2PM.
+  source: Results, paragraph 7; Figure 6(d)
+  quote: The survival curves of capillaries based on stall count showed that OCT detected a higher
+    proportion of these frequently stalling capillaries
+  depends_on:
+  - fig6c-frequent-stallers-repeat
+  criterion: As Figure6.m and the data README define panel (d), for x = 1 to 4, the number of
+    capillaries with at least x stalls in at least one 10-min period divided by the number with at
+    least one stall in either period. No test is given. Reproduced when the OCT proportion exceeds
+    the Bessel-2PM proportion at x = 2, 3 and 4; partially reproduced at two of the three.
+- id: fig7a-stroke-incidence-differs
+  statement: After photothrombotic stroke (8 mice, 10-minute OCT recordings), cumulative incidence
+    curves differ significantly from baseline at 2 days (p = 0.0001) and 1 week (p = 0.005) by
+    weighted log-rank test.
+  source: Results, paragraph 8; Figure 7(a)
+  quote: The cumulative incidence curves were significantly different from baseline at 2 days and
+    1-week post-stroke by weighted log-rank test (p = 0.0001 and p = 0.005, respectively) ( Figure
+    7(a) )
+  statistics:
+  - about: day 2 against baseline
+    test: weighted log-rank test
+    p: 0.0001
+    n: 8 mice
+  - about: week 1 against baseline
+    test: weighted log-rank test
+    p: 0.005
+    n: 8 mice
+  data: elsewhere
+  where: GitHub BUNPC/OCTBesselStalls, commit 17dfa0461761fbbb435702885c007367780399c4,
+    OCT-Bessel-github.zip, Data/Stroke_OCT_Stallograms (stall-o-grams of stalling capillaries) and
+    the total capillary counts typed into Figure7.m (ncapstot)
+  criterion: Per mouse and timepoint, the cumulative incidence over the 80 frames (7.5 s) as in
+    Figure7.m, with the total capillaries of ncapstot. The log-rank test is not in the code. Open,
+    with readings run for each, (i) the unit, each capillary's time to first stall, non-stalling
+    capillaries censored at 10 min, pooled over the 8 mice; (ii) the weights, (a) Gehan-Breslow
+    (Wilcoxon), (b) Tarone-Ware, (c) Fleming-Harrington with rho = 1, gamma = 0 (Peto-Peto like).
+    Reproduced when, under one weighting, both day 2 and week 1 differ from baseline at p < 0.05
+    with higher incidence; partially reproduced when one does. Weeks 2 and 4 against baseline are
+    reported; the text does not call them significant, and the Discussion calls week 4 comparable to
+    baseline.
+- id: tables4-stroke-prevalence
+  statement: The double exponential fits of the stroke cumulative incidence curves give a
+    prevalence of 0.70% at baseline, 2.90% at day 2, 2.02% at week 1, 1.08% at week 2 and 0.91% at
+    week 4.
+  source: Supplementary Table S4
+  quote: Supplementary Table S4. Fitting coefficients for the double exponential models of Fig. 7a
+    using OCT stroke data.
+  data: elsewhere
+  where: GitHub BUNPC/OCTBesselStalls, commit 17dfa0461761fbbb435702885c007367780399c4,
+    OCT-Bessel-github.zip, Data/Stroke_OCT_Stallograms and Figure7.m (ncapstot)
+  depends_on:
+  - fig7a-stroke-incidence-differs
+  expected:
+  - quantity: prevalence, baseline
+    value: 0.7
+    tolerance: 0.14
+    unit: '%'
+  - quantity: prevalence, day 2
+    value: 2.9
+    tolerance: 0.31
+    unit: '%'
+  - quantity: prevalence, week 1
+    value: 2.02
+    tolerance: 0.2
+    unit: '%'
+  - quantity: prevalence, week 2
+    value: 1.08
+    tolerance: 0.06
+    unit: '%'
+  - quantity: prevalence, week 4
+    value: 0.91
+    tolerance: 0.16
+    unit: '%'
+  criterion: The fit of Figure7.m (mean over 8 mice of the percent cumulative incidence, equation
+    (3), 1/variance weights, start and bounds as in the header). Tolerances are Table S4's plus or
+    minus. The other coefficients of Table S4 have uncertainties larger than their values for most
+    timepoints and are reported, not tested. Reproduced when all five prevalences are within
+    tolerance; partially reproduced when at least three are and day 2 is the highest.
+- id: fig7bc-stroke-shift-to-frequent
+  statement: At 2 days and 1 week after stroke the stall rate distribution shifts toward frequently
+    stalling capillaries; the proportion of stall rates below 0.5 stalls/min is significantly
+    decreased compared to baseline.
+  source: Results, paragraph 8; Figure 7(b) and (c); Discussion, Increase in high stalling rate
+    capillaries, paragraph 1
+  quote: The stall rate distributions for each post-stroke timepoint provided more information,
+    indicating a higher proportion of frequently stalling capillaries at 2 days and 1 week ( Figure
+    7(b) ) ... the proportion of stall rates <0.5 stalls/min was significantly decreased compared to
+    baseline ( Figure 7(c) )
+  statistics:
+  - test: t-test comparison to baseline
+    p: 0.05
+    p_relation: <
+    n: 8 mice
+  data: elsewhere
+  where: GitHub BUNPC/OCTBesselStalls, commit 17dfa0461761fbbb435702885c007367780399c4,
+    OCT-Bessel-github.zip, Data/Stroke_OCT_Stallograms
+  expected:
+  - quantity: stalling capillaries, baseline
+    value: 140
+    tolerance: 14
+  - quantity: stalling capillaries, day 2
+    value: 181
+    tolerance: 18.1
+  - quantity: stalling capillaries, week 1
+    value: 179
+    tolerance: 17.9
+  - quantity: stalling capillaries, week 2
+    value: 170
+    tolerance: 17
+  - quantity: stalling capillaries, week 4
+    value: 180
+    tolerance: 18
+  criterion: As Figure7.m, each stalling capillary's rate is its stall count per minute of the
+    10-min recording; per mouse, the histogram in 0.1 stalls/min bins divided by that mouse's
+    stalling capillaries and cumulatively summed. Rates are multiples of 0.1 stalls/min, so a rate
+    of exactly 0.5 (5 stalls) sits on a bin edge; the bin centred on 0.45, as MATLAB hist assigns
+    edge values to the lower bin, gives the proportion at or below 0.5, while the text says below
+    0.5. This is open, with readings (a) at or below 0.5 (the bin centred on 0.45) and (b) below 0.5
+    (the bin centred on 0.35). A t-test of each post-stroke timepoint against baseline over
+    the 8 mice; paired (same mice) and two-sample are both run, as the paper does not say.
+    Reproduced when, under one reading, the proportion below 0.5 is lower than baseline with p <
+    0.05 at both day 2 and week 1 and the capillary counts are within tolerance; partially
+    reproduced when that holds at one of the two.
+- id: fig7d-stroke-more-stalls
+  statement: The total number of stalls increases at 2 days and 1 week after stroke, with stalls of
+    every duration increasing.
+  source: Results, paragraph 8; Figure 7(d); Discussion, Increase in high stalling rate capillaries,
+    paragraph 1
+  quote: the histograms of stall duration showed that while the total number of stalls increased at
+    2 days and 1 week post-stroke ( Figure 7(d) )
+  data: elsewhere
+  where: GitHub BUNPC/OCTBesselStalls, commit 17dfa0461761fbbb435702885c007367780399c4,
+    OCT-Bessel-github.zip, Data/Stroke_OCT_Stallograms
+  criterion: Stalls counted over the 8 mice per timepoint. Figure7.m leaves out the first stall of
+    each capillary when it builds the duration histograms; the Methods say stroke statistics were
+    computed as for the other OCT data, which count every stall, so every stall is counted and the
+    code's count is a variant. The paper gives no test. "Every duration" (Discussion) is judged on
+    the 7.5 s bins of Figure7.m that hold at least one baseline stall. Reproduced when the pooled
+    count at day 2 and at week 1 exceeds baseline, in total and in each such bin; partially
+    reproduced when the totals exceed baseline but some such bin does not. Per-mouse counts are
+    reported.
+- id: fig7e-stroke-short-stalls-fraction
+  statement: Short stalls account for a smaller fraction of all stalls than at baseline even at week
+    2 (stalls under 30 s) and week 4 (stalls under 10 s), suggesting a shift toward longer stalls.
+  source: Results, paragraph 8; Figure 7(e); Discussion, Increase in high stalling rate
+    capillaries, paragraph 1
+  quote: short stalls were disproportionately affected and accounted for a smaller fraction of total
+    stalls even at week 2 (<30 s stalls) and week 4 (<10 s stalls) compared to baseline ( Figure 7(e)
+    )
+  statistics:
+  - test: t-test comparison to baseline
+    p: 0.05
+    p_relation: <
+    n: 8 mice
+  data: elsewhere
+  where: GitHub BUNPC/OCTBesselStalls, commit 17dfa0461761fbbb435702885c007367780399c4,
+    OCT-Bessel-github.zip, Data/Stroke_OCT_Stallograms
+  depends_on:
+  - fig7d-stroke-more-stalls
+  criterion: Per mouse and timepoint, the histogram of stall durations in 7.5 s bins as in Figure7.m,
+    divided by its stall count and cumulatively summed; a t-test against baseline over the 8 mice at
+    each bin, paired and two-sample both run. Durations are multiples of 7.5 s, so "under 10 s" is
+    the first bin (1-frame stalls) and "under 30 s" is read as (a) the bins up to 22.5 s or (b) the
+    bins up to 30 s. Every stall is counted, as in fig7d-stroke-more-stalls; the code's leaving out
+    of each capillary's first stall is run as a variant. The Discussion says both that the
+    proportions at day 2 and week 1 were not significantly different from baseline and that some
+    shorter durations were significantly decreased at week 1; as the two conflict at week 1, the
+    per-bin results at day 2 and week 1 are reported, not tested. Reproduced when, under one reading, the cumulative fraction is lower
+    than baseline with p < 0.05 in at least one bin under 30 s at week 2 and in the first bin at
+    week 4; partially reproduced when that holds at one of the two.
+- id: discussion-more-stalling-in-bessel
+  statement: More stalling capillaries are typically detected with Bessel-2PM than with OCT in the
+    same region.
+  source: Discussion, Repeatability comparison, paragraph 1; Figure 1; Figure 3(a) legend
+  quote: despite more stalling capillaries typically being detected in Bessel-2PM ( Figure 1 )
+  depends_on:
+  - fig3a-rates-exponential-minority-frequent
+  criterion: Stalling capillaries counted per dataset, plasma-only stalls excluded. "Typically" is
+    read as more than half of the 12 same-day pairs, as the paper gives no test. Reproduced when
+    Bessel-2PM has more stalling capillaries than OCT in at least 7 of the 12 pairs and in total
+    (320 against 247 in Figure 3(a)).
+- id: discussion-plasma-only-stalls
+  statement: Plasma-only stalls, excluded from the Bessel-2PM analysis, were infrequent, adding
+    about 3% to stall incidence on average and 16% to the number of stalling capillaries, and their
+    exclusion did not significantly affect the main findings.
+  source: Discussion, Considerations, paragraph 3
+  quote: In either case, these events were infrequent, contributing an ∼3% increased stall
+    incidence on average, or a 16% increase in the number of stalling capillaries, and their
+    exclusion did not significantly affect our main findings
+  expected:
+  - quantity: increase in stall incidence from plasma-only stalls
+    value: 3
+    tolerance: 0.3
+    unit: '%'
+  - quantity: increase in the number of stalling capillaries
+    value: 16
+    tolerance: 1.6
+    unit: '%'
+  criterion: Bessel-2PM stall-o-grams with code 2 counted as stalled against code 2 set to not
+    stalled (the code's _w_Plasma statistics files are the paper's version of this). "3% increased
+    incidence" is open, with readings (a) the difference in incidence, in percentage points, mean
+    over 12 datasets; (b) the relative increase in incidence, mean over datasets; (c) either
+    computed on pooled counts. The 16% is read as the relative increase in stalling capillaries,
+    per dataset mean or pooled. Reproduced when, under one reading, both values are within
+    tolerance. "Did not significantly affect our main findings" is not tested, as the paper does
+    not say which analyses were repeated.
+- id: figs7-10min-fits-equal
+  statement: On the first 10 minutes of the Bessel-2PM data, the single and double exponential
+    models fit the cumulative incidence equally well (R squared 0.999 for both).
+  source: Discussion, Limitations of exponential models, paragraph 1; Supplementary Figure S7
+  quote: When only considering 10 minutes of data, the two models were identical in goodness of fit
+    (Supp. Fig. S7)
+  expected:
+  - quantity: R squared, double exponential, 10-min Bessel-2PM
+    value: 0.999
+    tolerance: 0.001
+  - quantity: R squared, single exponential, 10-min Bessel-2PM
+    value: 0.999
+    tolerance: 0.001
+  depends_on:
+  - fig2ab-double-exponential-fits-better
+  criterion: As FigureSupp.m, the first 350 Bessel-2PM frames of each dataset's cumulative
+    incidence curve, fits as in Figure2.m, R squared as the squared correlation of mean curve and
+    fit. The tolerance is the precision printed (three decimals), as 10% of 0.999 would not
+    constrain an R squared. Reproduced when both are within tolerance.
+- id: figs8-branch-order-venous
+  statement: Bessel-2PM capillaries (6 mice, 622 segments, 124 stalling) are mostly on the venous
+    side by branch order; high-rate and long-duration stalling capillaries tend to be venous, but
+    arterial and venous capillaries do not differ significantly (permutation test p = 0.20, Fisher's
+    exact test p = 0.20; 10 arterial-side capillaries).
+  source: Discussion, Comparison of stall rate and duration distributions, paragraph 3;
+    Supplementary Figure S8
+  quote: The branch order distribution was heavily venous, similar to OCT reported in literature 5
+    (Supp. Fig. 8a,b) ... Capillaries with high rate and long average duration of stalls tended to
+    be on the venous side (Supp. Fig. 8c,d), but permutation test (p = 0.20) and Fisher’s exact test
+    (p = 0.20) comparing arterial and venous capillaries did not show significant differences,
+    likely due to low numbers of capillaries on the arterial side (n = 10)
+  statistics:
+  - about: arterial against venous capillaries
+    test: permutation test
+    p: 0.2
+    n: 10 arterial-side stalling capillaries; 124 stalling capillaries, 6 mice
+  - about: arterial against venous capillaries
+    test: Fisher's exact test
+    p: 0.2
+  expected:
+  - quantity: capillary segments with branch order
+    value: 622
+    tolerance: 62.2
+  - quantity: stalling capillaries with branch order
+    value: 124
+    tolerance: 12.4
+  criterion: Branch order was found by hand, counting branches to the nearest arteriole or venule
+    (Methods, Two-photon bessel beam microscopy); the dataset may not hold it. The statistic
+    compared by each test is not given; readings, (a) a permutation test of mean stall rate and of
+    mean stall duration, arterial (A1 to A5) against venous (V1 to V6) stalling capillaries; (b) a
+    Fisher's exact test of the proportion of stalling capillaries, arterial against venous, among
+    all segments. Reproduced when more than half of all and of stalling segments are venous and,
+    for the absence half, no test finds a difference at p < 0.05; not reproduced when one does.
+checks:
+- date: 2026-12-09
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - fig3a-rates-exponential-minority-frequent, low rate made open with readings at most 0.1 (the code's slow group) and below 0.3, as the paper does not define it and Supp. Fig. S2 puts OCT at about 0.49 for at most 0.1, so the single reading failed on the paper's own figure.
+  - fig3b-oct-fewer-low-rate, dropped the required significant lowest bin and the 0.2 stalls/min limit, neither of which the paper gives (it does not say which bins carry stars); now at least one significant bin with Bessel-2PM higher and none with OCT significantly higher.
+  - fig4-duration-distributions-comparable, dropped the made-up 60 s limit on the bins tested; all OCT duration bins are tested.
+  - fig7bc-stroke-shift-to-frequent, the bin centred on 0.45 gives the proportion at or below 0.5 stalls/min (rates are multiples of 0.1, edge values go to the lower bin), not below 0.5 as the text says; both readings are now named.
+  - fig7d-stroke-more-stalls, the statement's "stalls of every duration increasing" (Discussion) was untested; it is now judged on bins holding baseline stalls, with partial reproduction when only totals rise.
+  - fig7e-stroke-short-stalls-fraction, removed from the statement the claim that day 2 and week 1 do not differ from baseline, since the criterion did not test it and the Discussion contradicts itself at week 1; the criterion now reports those timepoints without testing them.
+  - Verified against Supplement 1 figures (rendered from the PDF) the values taken from them, Supp. Fig. S3 n = 247 and 321, S7 R squared 0.999 for both fits, S8 n = 622 and 124 with about 10 arterial-side stalling capillaries, S4C marked n.s., and S5 first bin near 0.8 for both methods.
+  - Open, not settled here, the statements in the header and criteria about the GitHub code (frame periods, bins, thresholds, fit settings, the 151 capillaries of the 1-hour recording, Figure5.m means, Figure7.m leaving out first stalls) were not checked, as the repository is not in this checkout.
+  - Open, the denominator of repeatability (fig5a, fig5b, fig5-bessel-repeatability-rises-with-duration) remains a set of readings; equation (4) as written cannot give the reported values.
+  - Open, whether DANDI:001537 holds stall-o-grams, the 3 control mice (figs4) and branch order (figs8) is not known from the paper.
