@@ -73,24 +73,26 @@
 #      no second lobe, (b) the total area of the filter with the sign of the first lobe against
 #      the total area of the opposite sign ("the fraction of the filter area in the positive
 #      versus negative lobe", Results, Mi1 calcium measurements, paragraph 2).
-#   M7 Window shape test (Figures S4, S6, S7). Each fly's filter divided by its first peak
-#      (figures show OFF cells' first lobe at -1, so readings (a) divided by the signed peak,
-#      (b) by its absolute value), then the mean over "a defined time window following the
-#      initial peak", sparse against dense. The windows are given only as shaded areas; their
+#   M7 Window shape test (Figures S4, S6, S7). Each fly's filter divided by the absolute value
+#      of its first peak, as the normalized traces of S4, S6B and S7 show (OFF cells' first lobe
+#      at -1), then the mean over "a defined time window following the initial peak", sparse
+#      against dense. The S4 and S7 bars plot the window means with the traces' sign; the S6B
+#      bars for Tm1 and Tm2 plot them with the opposite sign (as if divided by the signed peak).
+#      The sign convention cannot change the test; directions in the criteria follow the traces. The windows are given only as shaded areas; their
 #      approximate bounds as read from the PDF figures are in each criterion and are a reading
 #      of the figure; the author reports the result for bounds 0.05 s wider and narrower too.
 #   M8 Tests. Wilcoxon signed-rank tests across flies, the test every legend names. The
 #      Quantification section reads "Wilcoxon signed-rank tests (unpaired data) and Wilcoxon
 #      rank-sum tests (paired data)", which swaps the usual use; for paired comparisons (same
-#      flies) the signed-rank test is used, for unpaired groups the rank-sum test. Two-sided,
-#      p < 0.05, with the paper's star levels reported (* 0.05, ** 0.01, *** 0.001).
+#      flies) the signed-rank test is used, for unpaired groups the rank-sum test. Two-sided
+#      (the paper does not say; a standard choice), p < 0.05, with the paper's star levels reported (* 0.05, ** 0.01, *** 0.001).
 schema_version: 2
 paper: doi:10.1016/j.cub.2024.10.053
 claims:
 - id: fig1b-natural-sparsity-varies
-  statement: The sparsity index of patches of natural scenes varies substantially across scenes
-    and spatial scales (5, 21 and 41 degree patches), and sparsity and contrast are distinct
-    properties of a patch.
+  statement: The sparsity index of natural scene patches varies substantially across scenes,
+    at each of three spatial scales (5, 21 and 41 degree patches), and sparsity and contrast
+    are distinct properties of a patch.
   source: Results, Sparsity varies within natural scenes, paragraph 1; Figures 1A, 1B, S1A-C
   quote: The distribution of sparsity at different spatial scales over many images ( Figure 1B )
     revealed substantial variability in sparsity across scenes.
@@ -99,11 +101,13 @@ claims:
     archive or version. 44 images, indoor and architectural scenes left out, not listed.
   criterion: Natural scene characterization (STAR Methods), patches of 5, 21 and 41 degrees,
     local contrast against the patch mean, contrasts below c0 = 0.01 set to 0, patches with all
-    zero contrasts left out, SI = 1 - mean|c| / sqrt(mean c^2). Reproduced when the SI
-    distributions span from near 0.1 to above 0.5 at every patch size and the SI is weakly
-    related to RMS contrast (|Spearman r| < 0.5 over patches). The paper gives no test; the
-    0.5 bound and the r bound are choices made here, as the figure shows a spread and no
-    number. The image selection is not reproducible exactly.
+    zero contrasts left out, SI = 1 - mean|c| / sqrt(mean c^2). The window stride is not given
+    (open; a 1 pixel stride is the reading used, and non-overlapping windows a variant).
+    Figure S1C prints r = 0.136 between SI and contrast (std) over 1000 random 21 degree
+    patches; the kind of correlation is not stated (readings Pearson, Spearman). Reproduced
+    when the SI distributions span from near 0.1 to above 0.5 at every patch size and |r| <
+    0.5 at 21 degrees under a reading. The paper gives no test; the 0.5 bounds are choices
+    made here, loose because the image selection is not reproducible exactly.
 - id: stim-sparsity-index-values
   statement: The sparsity index of the ternary stimuli follows from the fill fraction F; the
     sparsest full-field epoch (F = 1/30) has SI of about 0.82 and the sparsest moving bar epoch
@@ -155,7 +159,7 @@ claims:
   criterion: Per fly shape index (M6) of the filters of M3, each fill fraction. Reproduced when,
     under a reading of M3 and M6, the across-fly mean is negative at 1/30 and positive at
     30/30, rises from 1/30 to 30/30 (Spearman correlation of the six means with fill fraction
-    above 0), and the signed-rank test (M8) of 1/30 against 30/30 gives p < 0.001; partially
+    above 0, a choice made here), and the signed-rank test (M8) of 1/30 against 30/30 gives p < 0.001; partially
     reproduced when all hold but p is between 0.001 and 0.05.
 - id: fig1ij-mi1-baseline-rises
   statement: The baseline Mi1 calcium signal increases with increasing fill fraction.
@@ -214,7 +218,7 @@ claims:
   criterion: Baseline-subtracted impulse responses (M5) at 30/30, across-fly mean. Reproduced
     when the light response has a positive peak and the dark a negative one within 0.5 s, and
     the correlation between the light response and the negated dark response over 0 to 2 s is
-    above 0.9. The paper notes that this symmetry is imposed by the dense binary stimulus (STAR
+    above 0.9 (the 0.5 s and 0.9 bounds are choices made here). The paper notes that this symmetry is imposed by the dense binary stimulus (STAR
     Methods, NL model), so the claim is mostly a check of the analysis.
 - id: figs1k-mi1-uniform-noise
   statement: With contrasts drawn from a uniform distribution, which does not impose symmetry,
@@ -227,9 +231,9 @@ claims:
     different and the responses to the dense stimulus were predominantly linear ( Figures S1I –
     K ).
   criterion: Mi1 GCaMP6f, full-field uniform noise sparsity sweep, 7 flies. Impulse responses
-    (M5) for contrast bins; the bins are not given in the paper (open; readings, four equal bins
-    on each side of 0, or bins of width 0.25 from -1 to 1). Reproduced when, under a reading,
-    at the densest epoch the response to the brightest bin and the negated response to the
+    (M5) for contrast bins of width 0.2 from -1 to 1 (the bin keys of Figures S1J and S1K, 0.00
+    to 0.20 up to 0.80 to 1.00 and -0.20 to 0.00 down to -1.00 to -0.80). Reproduced when at
+    the densest epoch the response to the brightest bin and the negated response to the
     darkest bin correlate above 0.8 over 0 to 2 s, and at the sparsest epoch the darkest bin's
     response has a delayed positive peak (after 0.2 s) larger than any positive peak of the
     dense darkest-bin response. The thresholds are choices made here.
@@ -252,9 +256,8 @@ claims:
     Figures 2B and S2B
   quote: In dense stimuli, the filter amplitude varied with contrast, consistent with earlier
     measures of contrast adaptation ( Figure S2B )
-  criterion: Dense filters of fig2c-shape-independent-of-contrast; amplitude the filter's peak
-    (the paper defines "filter gain" in S2A-B no further; reading (b), the L2 norm, is shown as
-    a variant). Reproduced when the across-fly mean amplitude falls with contrast (Spearman
+  criterion: Dense filters of fig2c-shape-independent-of-contrast; amplitude the filter's
+    maximum, as the "Max gain" axis of Figure S2A-B labels it. Reproduced when the across-fly mean amplitude falls with contrast (Spearman
     correlation of the five means below 0) and the contrast 0.1 amplitude exceeds the contrast
     1 amplitude by a signed-rank test (M8) at p < 0.05. The test is a choice made here.
   depends_on:
@@ -267,10 +270,11 @@ claims:
   quote: Like the filters, light and dark impulse responses to sparse and dense stimuli both had
     consistent shapes across the tested contrast range
   criterion: Baseline-subtracted impulse responses (M5), across-fly means, 7 flies. Reproduced
-    when, for each contrast from 0.2 to 1, the sparse dark response has a delayed positive peak
-    (after 0.2 s) and the dense dark response is negative at its extreme, and the sparse light
-    response is positive at its first extreme; contrast 0.1 is reported apart, as Figure 2D
-    shows it near noise. Partially reproduced when this holds at three of the four contrasts.
+    when, for each of the five contrasts from 0.1 to 1, the sparse dark response has a delayed
+    positive peak (after 0.2 s) and the dense dark response is negative at its extreme, and the
+    sparse light response is positive at its first extreme. Partially reproduced when this
+    holds at four of the five (Figure 2D shows the 0.1 responses small). The 0.2 s bound is a
+    choice made here.
 - id: figs2-mi1-gcamp7b
   statement: Mi1 responses measured with GCaMP7b align closely with the GCaMP6f results,
     including the change of filter shape index with sparsity.
@@ -512,7 +516,8 @@ claims:
   criterion: Tm3 GCaMP6f, 11 flies, filters M3, window test M7 over about 0.2 to 0.55 s
     (Figure S4G shading). Reproduced when the sparse window mean is below the dense one at p <
     0.05 by signed-rank test (M8), and the sparse-minus-dense difference of the Tm3 normalized
-    filter minimum is smaller than that of Mi1 (Figure 1 data, same normalization).
+    filter minimum is smaller than that of Mi1 (Figure 1 data, same normalization). The paper
+    gives no measure for "not as pronounced"; the normalized minimum is a choice made here.
 - id: fig4ef-tm1-tm2-adapt
   statement: In the OFF pathway, Tm1 and Tm2 both adapt to stimulus sparsity, Tm1 with stronger
     filter shape changes than Tm2.
@@ -535,7 +540,9 @@ claims:
     0.25 to 0.9 s (Tm1, S4H) and 0.1 to 0.55 s (Tm2, S4I). Reproduced when both cells' sparse
     window means are positive and above the dense ones at p < 0.05 by signed-rank test (M8),
     and the sparse-minus-dense window difference is larger for Tm1 than for Tm2; partially
-    reproduced when both adapt but Tm1 is not the larger.
+    reproduced when both adapt but Tm1 is not the larger. The paper gives no measure for
+    "stronger"; the window difference is a choice made here, and Figure S4H-I bars do not
+    show a clear gap between the two cells.
 - id: fig4-delayed-nc-activation
   statement: Tm1, Tm2 and Tm3 all show delayed activation to sparse impulses of their
     non-preferred contrast.
@@ -547,7 +554,8 @@ claims:
     is dark for Tm3 and light for Tm1 and Tm2. Reproduced when, for each cell type, the
     across-fly mean non-preferred response has a positive peak later than the peak of the
     preferred response, and the per fly peak value (maximum in 0.2 to 1.5 s) is above 0 by a
-    signed-rank test (M8) at p < 0.05; partially reproduced for two of the three.
+    signed-rank test (M8) at p < 0.05; partially reproduced for two of the three. The 0.2 to
+    1.5 s window and the test are choices made here; the paper gives no test.
 - id: figs4mn-tm1-contrast-sweep
   statement: Tm1 responses to sparse and dense stimuli swept over contrast resemble those of
     Mi1, so its sparsity adaptation is not due to the lower contrast of sparse stimuli.
@@ -599,6 +607,28 @@ claims:
   criterion: The 0 degree slice of the receptive fields of fig5d-rf-center-not-surround.
     Reproduced when the shape index (M6) of the across-fly mean slice is negative for sparse
     and positive for dense, under a reading of M6.
+- id: figs5-spatiotemporal-impulse-responses
+  statement: At the Mi1 receptive field center, light and dark spatiotemporal impulse responses
+    are distinct under sparse noise and roughly equal and opposite under dense noise, and
+    sparsity alters the impulse responses in the receptive field surround.
+  source: Results, Sparsity adaptation in Mi1 is localized to its receptive field center,
+    paragraph 1; Figure S5
+  quote: The impulse responses at the receptive field center aligned with the previously
+    observed pattern ... Stimulus sparsity did alter impulse responses in Mi1’s surround
+    receptive field.
+  depends_on:
+  - fig5d-rf-center-not-surround
+  criterion: Mi1 GCaMP6f, one-dimensional ternary noise, 14 flies, ROIs and alignment as
+    fig5d-rf-center-not-surround. Light and dark impulse responses at each bar location,
+    baseline-subtracted, averaged within fly and normalized as the receptive fields
+    (Spatiotemporal receptive fields). Center part, at the 0 degree slice, reproduced when the
+    sparse dark response has a negative extreme followed by a larger positive peak after 0.2 s,
+    and the dense light response and the negated dense dark response correlate above 0.8 over
+    0 to 2 s. Surround part, per fly mean of the dark impulse response over the surround
+    regions of Figure 5B (about 10 to 20 degrees on each side) and 0.1 to 2 s, sparse against
+    dense by signed-rank test (M8), p < 0.05; the light response is reported too. The paper
+    gives no test or region for this; the regions, bounds and test are choices made here.
+    Reproduced when both parts hold, partially when one does.
 - id: fig6c-mi1-moving-bar-impulses
   statement: With moving bars, Mi1 sparse light bars evoke transient activity that returns
     quickly to baseline, dark bars evoke a brief negative response and a large delayed positive
@@ -648,7 +678,8 @@ claims:
     type, reproduced when the dense window mean is of opposite sign to the first lobe and
     larger in size than the sparse one, by signed-rank test (M8) at p < 0.05. The claim is
     reproduced when all four cell types pass, partially when two or three do. Fly counts are
-    from the Figure 6 legend.
+    from the Figure 6 legend. The S6B bars for Tm1 and Tm2 show the dense means as negative
+    while their traces show a positive second lobe (M7); the test is the same either way.
 - id: figs6c-speed-reverses-trend
   statement: At slow bar speeds denser stimuli give more biphasic Mi1 filters, but at high speeds
     sparser stimuli do, so bar speed combines with receptive field structure to set the filter
@@ -677,6 +708,8 @@ claims:
     legend). Reproduced when, for each cell type, the per fly maximum of the NC response at 30
     deg/s and slower is above 0 by signed-rank test (M8) at p < 0.05, and the NC peak time is
     later than the PC peak time at more than half of the six speeds in the across-fly mean.
+    The paper gives no test; the speed range, the test and the "more than half" rule are
+    choices made here.
 - id: fig7b-nc-tuned-slower
   statement: In T4 and T5, maximum responses to preferred contrast bars are larger than to
     non-preferred contrast bars, and the non-preferred contrast velocity tuning has a lower
@@ -768,9 +801,11 @@ claims:
   - fig7cd-t4-sparsity-adaptation
   - fig7ef-t5-inverted-polarity
   criterion: The across-fly mean impulse responses (not baseline-subtracted) of T4 and T5 at 1/12
-    and 12/12, and their sum. Fluctuation the mean of the response minus its pre-bar baseline
-    over about 0 to 1 s (sparse) and 0.1 to 0.5 s (dense), the Figure 7G shading; dense values
-    divided by the baseline (Figure 7H legend). Sparse part, for light and dark bars, the sum's
+    and 12/12, and their sum. Fluctuation the mean over about 0 to 1 s (sparse) and 0.1 to 0.5
+    s (dense), the Figure 7G shading; dense values are the fractional change from baseline,
+    (mean - baseline) / baseline (Figure 7H legend). For sparse values the legend does not say
+    whether the baseline is removed (open; readings (a) the mean minus the pre-bar baseline,
+    (b) the mean of the trace as plotted). Sparse part, for light and dark bars, the sum's
     fluctuation exceeds each cell's. Dense part, readings (a) the sum's absolute fractional
     fluctuation is below the larger of T4's and T5's, (b) below both (Figure 7H shows the
     light bar sum near -0.055 against T4 near 0.045, so (b) fails in the figure itself). The
@@ -794,3 +829,24 @@ claims:
   - fig7gh-t4-t5-sum
   criterion: A summary of the claims it depends on. Reproduced when those claims are
     reproduced; partially reproduced when most are.
+checks:
+- date: 2026-12-09
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - Checked against the PDF figures (rendered locally) every significance mark and shaded window the file reads from figures (1H, 1M, 3C, 5D, S4D-L, S6B, 7B, S7C-D) and the Figure 7H values; all match, and no change was needed there.
+  - Header M7. It offered two normalizations (signed peak, absolute peak) as open; the S4, S6B and S7 traces show OFF cells' first lobe at -1, which settles division by the absolute peak. Noted that the S6B bars for Tm1 and Tm2 plot the window means with the opposite sign to their traces, which cannot change the test.
+  - Header M8. Two-sided testing is not stated in the paper; now marked as a standard choice.
+  - fig1b-natural-sparsity-varies. The statement said SI varies across spatial scales; the paper says it varies across scenes, shown at three scales. Reworded. The criterion now cites the r = 0.136 between SI and contrast printed in Figure S1C (21 degree patches, 1000 patches) and names the correlation type and window stride as open.
+  - fig1h-mi1-shape-index and fig1n-mi1-dense-symmetric. The Spearman rule and the 0.5 s and 0.9 bounds were not marked as choices made here; now they are.
+  - figs1k-mi1-uniform-noise. The criterion called the contrast bins open, but the keys of Figures S1J and S1K give ten bins of width 0.2 from -1 to 1; the criterion now uses them.
+  - figs2b-dense-gain-varies-with-contrast. The criterion called "filter gain" undefined and added an L2 norm variant; the S2A-B axis reads "Max gain", so the filter maximum is used and the variant is dropped.
+  - fig2de-impulse-shapes-across-contrast. The criterion set contrast 0.1 aside on a reading of the figure, which narrowed the paper's "across the tested contrast range". It now requires all five contrasts, with four of five as partial.
+  - fig4d-tm3-adapts, fig4ef-tm1-tm2-adapt, fig4-delayed-nc-activation, fig7a-t4-t5-respond-to-nc. Measures, windows and tests the paper does not give were not marked as choices made here; now they are.
+  - figs6b-moving-bar-filters-reversed. Added the note on the S6B bar sign for Tm1 and Tm2. Figure 6E-F and S6B confirm that Tm1 and Tm2 also show the reversed trend, so the claim stands for all four cells.
+  - fig7gh-t4-t5-sum. The criterion took the sparse fluctuation as baseline-subtracted, which the Figure 7H legend does not say; it now names readings (a) baseline removed and (b) the plotted trace.
+  - Added claim figs5-spatiotemporal-impulse-responses. The Results state a finding from Figure S5 (center impulse responses as before; sparsity alters surround impulse responses) that had no claim.
+  - Open. The paper's code (github.com/ClarkLabCode/SparsityLNL, 404) and Dryad figure code were not read, as in the first reading; methods the code may settle (M1 bar threshold, M3 frame pairing, M4 time base, M5 baseline, M6 lobe bounds, M7 windows read from figures, the ArcLight filter method of ref 73) stay open with the readings listed.
+  - Open. fig4ef-tm1-tm2-adapt, "Tm1 stronger than Tm2" has no measure in the paper and the S4H-I bars show no clear gap; the outcome may rest on the chosen measure.
+  - Open. figs4a-l3-amplitude-not-shape, the text says L3 lacks the characteristic adaptation while Figure S4J marks the window test p < 0.01; the criterion reads the claim as absence of an opposite-sign lobe, which is a reading of the text.
