@@ -477,6 +477,30 @@ findings:
     the photometry repository has a poke trace, in the stored matrices or in the nested data struct they were built
     from; Fig2_FPplots.m builds no other poke value for them. How the omitted-trial values at the poke were made is not
     described.
+- kind: code_mismatch
+  found: on_prompt
+  statement: The Figure 4C legend measures every cohort 4 s after head entry into the reward port, but Fig4_FPplots.m
+    averages the TH reward responses over the 1 s before reward port entry (round((time_Win-1)*sr:(time_Win)*sr)), as its
+    header comment says, and the other cohorts over 0 to 4 s after it.
+  notebook: earlier_findings.ipynb
+  output: earlier-finding-7
+- kind: other
+  about: paper
+  found: on_prompt
+  statement: In the paper's photometry repository the standard task files of ChAT (chat6.mat, 6 of 20 sessions) and
+    nonspecific LHb (LHbCombo6.mat, 1 of 12) hold stage 5 sessions, while Fig2_FPplots.m and Fig4_FPplots.m load them as
+    protocol '6' ("Stage 6 after training") without filtering by stage. The Tac1 LHb file of the standard task
+    (Int-LHb26.mat) has rewLat NaN for all 2524 trials, so it holds no reward latencies.
+  notebook: earlier_findings.ipynb
+  output: earlier-finding-8
+- kind: methods_unavailable
+  found: on_prompt
+  statement: Questions for the authors. Which multiple comparison test follows the two-way repeated measures ANOVAs of
+    Figure 2, whose p values Table S1 gives without naming it? Which tests form the family of the FDR correction of Figure
+    4C ("All p values are FDR-corrected")? Fig2_FPplots.m exports the Figure 2F and 2G values and runs no ANOVA or
+    multiple comparison test, and Fig4_FPplots.m runs no test.
+  notebook: earlier_findings.ipynb
+  output: earlier-finding-9
 verifications:
 - date: '2026-12-10'
   kind: agent
@@ -961,3 +985,88 @@ verifications:
     outcome: blocked
     reason: Agreed (cell 52). A blocked photometry claim that the README's text left out of its list.
     response: As figs2j-chat-epm.
+reconciliation:
+  earlier: sylwestrak-2022-01
+  date: 2026-12-10
+  blind: true
+  findings:
+  - finding: 1
+    status: still_present
+    now: 1
+    note: Both report the perturbation pulses of the 4 perturbation sessions stored in the stim table with width, frequency
+      and power 0; sylwestrak-2022-02 counts 15 per trial at 30 Hz (its finding 1).
+  - finding: 2
+    status: still_present
+    now: 2
+    note: Session 174_20210910 (sub-ANM-0174_ses-20210910) still has no pulse tables and NaN optotagging metrics for all
+      281 units (finding 2 of sylwestrak-2022-02).
+  - finding: 3
+    status: still_present
+    now: 5
+    note: The region ids still need structure_tree_safe_2017.csv, which the dandiset neither holds nor links (finding 5 of
+      sylwestrak-2022-02), and the trials tables still hold cue onsets only, without premature trials or trial ends (its
+      finding 4).
+  - finding: 4
+    status: still_present
+    now: 3
+    note: The units tables still hold all 10548 units above 0.2 Hz, 1190 of them with isi_violation 0.5 or more, and
+      nothing gives the paper's selection (finding 3 of sylwestrak-2022-02).
+  - finding: 5
+    status: still_present
+    now: 12
+    note: None of the 3941 omitted trials of the standard task files has a poke trace, while Table S1 reports correct
+      against omitted comparisons at the poke (finding 12 of sylwestrak-2022-02).
+  - finding: 6
+    status: still_present
+    now: 6
+    note: The NeMO collection the paper links for the STARmap data still lists no files, and NeMO:9ACQ8G1 does not
+      resolve (finding 6 of sylwestrak-2022-02).
+  - finding: 7
+    status: still_present
+    now: 13
+    note: The Figure 3 part, z scores exported where the legend gives %dF/F, is finding 9 of sylwestrak-2022-02.
+      Fig4_FPplots.m still sets the TH window to the 1 s before reward port entry against the legend's 4 s after head
+      entry (earlier_findings.ipynb, earlier-finding-7), added as finding 13.
+  - finding: 8
+    status: still_present
+    now: 14
+    note: The Figure S4 count of 2860 trials against the file's 3796 is finding 10 of sylwestrak-2022-02. The stage 5
+      sessions (6 of 20 in chat6.mat, 1 of 12 in LHbCombo6.mat) and the all-NaN rewLat of Int-LHb26.mat are still there
+      (earlier_findings.ipynb, earlier-finding-8), added as finding 14.
+  - finding: 9
+    status: still_present
+    now: 15
+    note: Questions 2, 3 and 5 and the omitted-trial part of question 1 are findings 7, 11, 8, 10 and 12 of
+      sylwestrak-2022-02. The multiple comparison test after the Figure 2 ANOVAs and the FDR family of Figure 4C are named
+      neither in the paper nor in the scripts (earlier_findings.ipynb, earlier-finding-9), added as finding 15.
+  outcomes:
+  - claim: fig3c-th-cue-not-reward
+    earlier: partially_reproduced
+    cause: reading
+    choice: Which FDR method follows the one-way repeated measures ANOVA of Figure 3C, run in Prism; sylwestrak-2022-01
+      used Benjamini-Hochberg, and sylwestrak-2022-02 assumed Prism's default, the two-stage method of Benjamini, Krieger
+      and Yekutieli.
+    note: Both attempts have the same values (approach ANOVA p 0.0004; L+NoR against NoL+NoR uncorrected 0.042, FDR p
+      0.063 by Benjamini-Hochberg, with the other three light pairs at 0.0013 to 0.031). By Benjamini-Hochberg that pair
+      fails in both; by the two-stage method, which only sylwestrak-2022-02 ran, all four light pairs are significant and
+      rewarded against withheld is not.
+    confidence: high
+  - claim: fig3d-tac1-withheld
+    earlier: partially_reproduced
+    cause: reading
+    choice: Whether the one-way repeated measures ANOVA of Figure 3D carries a sphericity correction; sylwestrak-2022-01
+      used none, and sylwestrak-2022-02 assumed the Greenhouse-Geisser correction.
+    note: Both get the same ChAT trial type effect without correction (p 0.045), which fails the claimed absence; with the
+      Greenhouse-Geisser correction (epsilon 0.50) sylwestrak-2022-02 gets p 0.098 and the absence holds. In z scores,
+      the values Fig3_FPplots.m exports to Prism, ChAT has a type effect with and without the correction (0.012 and
+      0.036).
+    confidence: high
+  - claim: fig4bc-tac1-ramping-photometry
+    earlier: not_reproduced
+    cause: label
+    note: The numbers are the same in both (Tac1 late 1.09 against early 0.23 z, 5 of 7 mice, paired p 0.026, FDR p 0.078
+      over six cohorts and 0.065 over five; TH, Tac1 LHb and ChAT not significant). The criterion's Tac1 part fails after
+      correction and its three absence parts hold, which sylwestrak-2022-01 recorded as not reproduced and
+      sylwestrak-2022-02 as partially reproduced, the protocol's holding in part.
+    supports: partially_reproduced
+    confidence: high
