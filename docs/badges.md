@@ -285,24 +285,8 @@ Each row of `https://encorescience.org/data/authors.json` has a `badge` field wi
 ## JSON files
 
 The badges' JSON files are part of a set: each dataset, paper, attempt and person in the registry has a JSON file of
-its own. One index lists them all.
-
-| File | What it holds |
-|---|---|
-| `api/index.json` | One short row for each dataset, paper, attempt and person, with its status or outcome counts, its page (`url`) and its JSON file (`api`). Start here. |
-| `api/datasets/<archive>/<id>.json` | One dataset: its attempts, its papers and the claims read from them, and its badges. |
-| `api/papers/<key>.json` | One paper: its claims, the outcome of each claim in each attempt, and its badges. |
-| `api/attempts/<id>.json` | One attempt in full, as its page shows it: each claim's outcome with its notes, the findings about each dataset, the verifications and the transcripts. |
-| `api/authors/<ORCID iD>.json` | One person: their papers, their datasets and their badges. |
-
-Each address starts with `https://encorescience.org/`. Each file allows requests from any origin, and each has a
-`caution` sentence to show next to any outcome.
-
-The site once had one file with everything, `registry.json`. It grew by about a megabyte a day, so it was split
-into these files. The old address now holds a short file that points here.
-
-For every record at once, clone the [registry's repository](https://github.com/encorescience/encore-registry). Its
-records are in the public domain ([CC0](https://github.com/encorescience/encore-registry/blob/main/LICENSE-data)).
+its own, and one index lists them all. [The registry as JSON](https://encorescience.org/api/) documents the set: the
+address of each file, every field, the values a field can take, a JSON Schema for each file, and worked examples.
 
 ## Updates
 
