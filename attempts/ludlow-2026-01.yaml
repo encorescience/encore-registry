@@ -1,0 +1,437 @@
+schema_version: 3
+id: ludlow-2026-01
+datasets:
+- archive: dandi
+  id: "001851"
+  version: 0.260521.0237
+  doi: 10.48324/dandi.001851/0.260521.0237
+  relation: primary
+paper: doi:10.7554/elife.112125
+date: 2026-12-10
+entry: ludlow-2026
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/48552713631
+inputs:
+- what: Method details only, no data. The roll controller fit (half-stroke amplitudes, delay grid,
+    delay selection, fit window), the quasi-steady model and its constants, and the sign
+    conventions of the wing and body angles, read from the MATLAB code the paper's Data
+    availability statement links.
+  source: https://github.com/itaicohengroup/Fly-Hull-Reconstruction at commit a201b11eff90a6f9eacfeb1241e4d769c2489472
+outcomes:
+- claim: fig1ij-stroke-amplitude-asymmetry
+  outcome: partially_reproduced
+  notebook: reproduce_ludlow_2026.ipynb
+  output: claim:fig1ij-stroke-amplitude-asymmetry
+  notes: >-
+    16 of the 17 control roll perturbation movies (SS01062 > UAS-GtACR1) are measured; one has no
+    complete pre-perturbation wingbeat. The upper wing's stroke amplitude falls in all 16 (mean
+    -35.3 degrees, range -62.0 to -17.8; Wilcoxon p = 3.1e-05; 95% bootstrap interval -40.6 to
+    -30.7). The lower wing's mean change is +6.6 degrees (median 7.8, increase in 9 of 16), not
+    significant (Wilcoxon p = 0.25; bootstrap interval -2.0 to 15.3, which includes zero under all
+    five seeds, lower bound -2.0 to -1.8). With the code's amplitude (O1b) the values are -34.6 and
+    +5.9 (p = 3.1e-05 and 0.23). The upper decrease is larger than the lower change. The criterion's
+    two readings of the control set (all control perturbation movies, or the 17 of Figure 1I) are
+    the same movies here. Only the upper-wing part holds, which the criterion calls partial.
+  deviations:
+  - The files end at 40 ms, so the peak corrective wingbeat is sought within 22 to 40 ms, not 22 to
+    50 ms (Methods, Mechanical perturbation experiments, paragraph 4).
+  - Nothing in the files marks the roll perturbation movies; they are the GtACR1 experiments whose
+    median roll excursion from 15 to 30 ms exceeds 10 degrees (helper, movie_table).
+  - The upper wing is taken from the sign of the roll change; the files do not document that sign,
+    and the notebook finds it from the data (cell roll-sign), opposite to the convention of the
+    paper's code.
+  - The lower wing's corrective wingbeat is the one overlapping most with the upper wing's peak
+    corrective wingbeat; the Methods define one peak corrective wingbeat without saying how the two
+    wings' wingbeats are paired (a choice that cannot change which wingbeat is used by more than
+    the half-stroke offset between wings).
+- claim: fig1lm-wing-pitch-changes
+  outcome: reproduced
+  notebook: reproduce_ludlow_2026.ipynb
+  output: claim:fig1lm-wing-pitch-changes
+  notes: >-
+    Upper wing peak wing pitch change mean -9.0 degrees (median -5.1, range -46.6 to 11.9),
+    Wilcoxon p = 0.044, 95% bootstrap interval -16.7 to -2.2 (upper bound -2.21 to -2.00 over the
+    five seeds), decrease in 10 of 16 movies, more than half. Lower wing pitch amplitude change
+    mean -15.6 degrees (Wilcoxon p = 0.00021). The same holds with the peak corrective wingbeat
+    chosen under O1b (-8.9, p = 0.044, 10 of 16; -15.8).
+  deviations:
+  - As for fig1ij-stroke-amplitude-asymmetry (window to 40 ms, perturbation movies found by their
+    roll, roll sign from the data).
+- claim: fig1n-upper-stroke-unchanged-by-inhibition
+  outcome: partially_reproduced
+  notebook: reproduce_ludlow_2026.ipynb
+  output: claim:fig1n-upper-stroke-unchanged-by-inhibition
+  notes: >-
+    Groups in the dataset, as filed, control 16, i1 21, i2 29, b3 12 movies (O1a). Median upper
+    stroke change control -33.0, i1 -35.1, i2 -34.7, b3 -24.5 degrees. O3(a), two-group
+    Kruskal-Wallis against control with Bonferroni over three groups, corrected p 1, 1 and 0.23
+    (0.39 for b3 with the paper's five comparisons); O3(b) omnibus p = 0.55, corrected 1. No
+    difference under either reading, either amplitude reading, or any way of counting the 21
+    recordings filed under both i1 and i2. b1 and b2 are not in the dataset, so the claim is at
+    most partially reproduced. All 21 i1 movies are copies of i2 movies, so i1 inhibition is not
+    tested on data of its own.
+  deviations:
+  - b1 and b2 (Kir2.1, Whitehead et al. 2022) are not in the dataset; three of the five groups are
+    tested.
+  - Bonferroni over the three comparisons the dataset allows; the paper's five are shown as a
+    variant.
+  - The criterion's two readings of the control movies are the same 17 movies here.
+- claim: fig1o-lower-stroke-unchanged-by-inhibition
+  outcome: partially_reproduced
+  notebook: reproduce_ludlow_2026.ipynb
+  output: claim:fig1o-lower-stroke-unchanged-by-inhibition
+  notes: >-
+    Median lower stroke change control 7.8, i1 1.5, i2 1.7, b3 6.8 degrees (O1a). O3(a) corrected
+    p all 1 (O1a) and at least 0.27 (O1b); O3(b) omnibus p = 0.80 (O1a) and 0.39 (O1b), corrected
+    1. The smallest corrected omnibus p over the variants of the shared recordings is 0.56. No
+    difference; b1 and b2 missing, so partially reproduced.
+  deviations:
+  - As for fig1n-upper-stroke-unchanged-by-inhibition.
+- claim: fig1pq-wing-pitch-unchanged-by-inhibition
+  outcome: partially_reproduced
+  notebook: reproduce_ludlow_2026.ipynb
+  output: claim:fig1pq-wing-pitch-unchanged-by-inhibition
+  notes: >-
+    Upper wing peak pitch change medians control -5.1, i1 -4.3, i2 -2.5, b3 -4.2 degrees; lower
+    wing control -12.6, i1 -3.9, i2 -4.8, b3 -6.3. O3(a) corrected p at least 0.40 (lower wing, i1)
+    and O3(b) omnibus corrected p 1 for both panels, under every variant. Neither panel shows a
+    difference; the cap for b1 and b2 in fig1n-upper-stroke-unchanged-by-inhibition applies, so
+    partially reproduced.
+  deviations:
+  - As for fig1n-upper-stroke-unchanged-by-inhibition.
+- claim: figs1-2-controller-gains-unchanged
+  outcome: partially_reproduced
+  notebook: reproduce_ludlow_2026.ipynb
+  output: claim:figs1-2-controller-gains-unchanged
+  notes: >-
+    All 79 perturbation movies give a fit; 22 with the delay at the 2 ms bound are excluded (10 in
+    the code's variant). Medians, control K_i 0.72, K_p 0.0036 s, delay 3.7 ms (n = 15); i1 0.62,
+    0.0044, 4.0 ms; i2 0.63, 0.0045, 4.2 ms; b3 0.74, 0.0036, 3.9 ms. No parameter differs under
+    O3(a) (smallest corrected p 0.34, K_p of i2 with the shared recordings counted once) or O3(b) (corrected p 1), and in the code's variant (rho not
+    offset) the smallest corrected p is 0.31. b1 and b2 missing, so partially reproduced.
+  deviations:
+  - Fit window 5 to 40 ms, as the files end at 40 ms (the code's window ends at 50 ms).
+  - The files' roll angle is negated so that the gains are positive for a stable system, as the
+    Methods state; its sign is opposite to the code's (cell roll-sign).
+  - The gains are fit by linear least squares at each delay; the model is linear in them, so this
+    is the minimum the code's Levenberg-Marquardt fit reaches.
+  - Body roll is low-pass filtered at 100 Hz (Methods) with a 2nd-order zero-phase Butterworth
+    filter, a standard choice.
+- claim: fig2abc-i1-activation
+  outcome: reproduced
+  notebook: reproduce_ludlow_2026.ipynb
+  output: claim:fig2abc-i1-activation
+  notes: >-
+    58 of 62 i1 activation movies and 222 control movies (reading B) are measured. Stroke amplitude
+    change median -29.8 against -1.4 degrees (corrected p below 1e-4 under every reading); peak wing
+    pitch -5.9 against -0.4 (p below 1e-4); mean wing pitch amplitude change -9.1. Body pitch from
+    onset to 40 ms mean -7.7 against +0.9 degrees (corrected p below 1e-4), stim minus pre-stim
+    -2.2 against 1.1 (corrected p 0.0033). Mean roll changes 3.3 and 0.35, yaw 0.30 and 0.62,
+    smaller than the pitch changes (7.7 and 2.2). The same holds with the control as filed (A) and
+    with the 195 files of the paper's count (C).
+  deviations:
+  - Pre-stim holds one or two wingbeats (the files start at -10 ms), not four.
+  - The body-angle end point is 40 ms, where the files end, not 45 ms.
+  - The CsChrimson control excludes the 47 recordings also filed as i2 activation (reading B); the
+    filed set (A) and the 195 files of the paper's count (C) are shown and give the same outcome.
+- claim: fig2def-i2-activation
+  outcome: partially_reproduced
+  notebook: reproduce_ludlow_2026.ipynb
+  output: claim:fig2def-i2-activation
+  notes: >-
+    32 of the 47 i2 activation movies are measured. Stroke amplitude change median -28.5 against
+    -1.4 degrees (p below 1e-4); peak wing pitch change mean -4.1, significant with the two wings
+    entered (corrected p 0.0015 under B, 0.0065 under A, 0.0020 under C) and with wings averaged
+    under B and C (0.030, 0.038), not under A (0.070); mean wing pitch amplitude change -1.2. Body
+    pitch does not fall significantly against control, from onset to 40 ms (mean -1.1 against +0.9,
+    corrected p 0.32) or by period (corrected p 1.0). The stroke result holds and the body pitch part
+    fails, so partially reproduced. The 47 files are copies of 47 files filed as CsChrimson
+    controls; under reading A the same recordings are on both sides of the test.
+  deviations:
+  - As for fig2abc-i1-activation.
+- claim: fig2ghi-b3-inhibition
+  outcome: reproduced
+  notebook: reproduce_ludlow_2026.ipynb
+  output: claim:fig2ghi-b3-inhibition
+  notes: >-
+    135 of 139 b3 inhibition movies are measured. Stroke amplitude change median +5.2 against -0.4
+    (GtACR1 control, 141 movies) and -1.4 degrees (CsChrimson control), corrected p below 1e-4 for
+    both. Body pitch from onset to 40 ms mean +4.5 against +2.3 (GtACR1, corrected p 0.028) and
+    +0.9 (CsChrimson, corrected p 0.0001); stim minus pre-stim not significant (corrected p 1.0
+    for both). Median peak wing pitch change +0.47 degrees against -5.86 for i1 activation. The
+    criterion holds under the first time reading and both controls; under the second time reading
+    the body pitch part fails.
+  deviations:
+  - As for fig2abc-i1-activation (pre-stim wingbeats, end point 40 ms).
+- claim: fig2s1-no-effect-other-manipulations
+  outcome: not_reproduced
+  notebook: reproduce_ludlow_2026.ipynb
+  output: claim:fig2s1-no-effect-other-manipulations
+  notes: >-
+    i1 inhibition (26 movies) shows no difference from the GtACR1 control in stroke amplitude, peak
+    wing pitch or body pitch (corrected p 1). i2 inhibition (33 movies) increases stroke amplitude,
+    median +2.1 against -0.4 degrees (mean +2.6 against -0.2), corrected p 0.025 (O1a, wings
+    averaged), 0.014 (two wings), 0.046 and 0.032 (O1b); the omnibus test over control, i1 and i2
+    inhibition gives p = 0.019, corrected over two panels 0.037. Peak wing pitch and body pitch do
+    not differ. A difference is found under every reading, so the absence is not reproduced. There
+    are no b3 activation files, so its part of the claim is not tested.
+  deviations:
+  - No b3 activation data; the supplement's third group is not tested.
+  - The criterion's two control readings are the same here (the GtACR1 control for i1 and i2).
+- claim: fig2jk-two-functional-groups
+  outcome: partially_reproduced
+  notebook: reproduce_ludlow_2026.ipynb
+  output: claim:fig2jk-two-functional-groups
+  notes: >-
+    Median stroke amplitude change control -1.4, i1 -29.8, i2 -28.5, b3 +5.2 degrees (omnibus p =
+    4.2e-42); peak wing pitch control -0.4, i1 -5.9, i2 -3.4, b3 +0.5 (omnibus p = 1.8e-11). Of
+    the claims this one depends on, fig2abc and fig2ghi are reproduced and fig2def is partially
+    reproduced; b1 and b2 are not in the dataset. Partially reproduced.
+  deviations:
+  - b1 and b2 activation (Whitehead et al. 2022) are not in the dataset.
+- claim: fig3de-stroke-amplitude-little-roll-torque
+  outcome: reproduced
+  notebook: reproduce_ludlow_2026.ipynb
+  output: claim:fig3de-stroke-amplitude-little-roll-torque
+  notes: >-
+    16 full-length control perturbation movies. On the average wingbeats (O5b, ellipse area) the
+    roll y-contrasts of lower and upper stroke are 3.1 and 5.6 x 1e-10 N m against x-contrasts of
+    12.8 and 10.4; the condition holds under all three contrast readings, and in 0.69 of the movies
+    (O5a) under each. With the code's wing area it holds on the average under all readings and in
+    0.56 to 0.62 of movies. As a check of the model, the wingbeat-mean force is 0.50 of the fly's
+    weight with the ellipse area and 1.89 with the code's.
+  deviations:
+  - The paper's single hand-picked movie is not identified; the claim's readings, every movie by
+    majority (O5a) and the average wingbeats (O5b), are run.
+  - Selection criterion 1 (in view from -20 to 50 ms) cannot be checked, the files holding -10 to
+    40 ms; full-length files are used. Criterion 2 (no volitional maneuver) has no definition and
+    is not applied.
+  - The maximally corrective wingbeat is sought within 22 to 40 ms, as for Figure 1.
+  - Wing velocities are central differences on the 50-point wingbeat over its duration (the code's
+    spline derivative is not in the repository), and no body motion enters (the files hold no
+    centre-of-mass track; the Methods do not say it was used). A standard choice; one time base
+    serves every profile of a heatmap.
+- claim: fig3f-upper-wing-pitch-drives-roll-torque
+  outcome: reproduced
+  notebook: reproduce_ludlow_2026.ipynb
+  output: claim:fig3f-upper-wing-pitch-drives-roll-torque
+  notes: >-
+    On the average wingbeats the upper wing pitch roll y-contrast is 8.0 x 1e-10 N m (readings a,
+    b, c 8.0, 9.2, 6.7), in the corrective direction (the all-variable change is +15.9) and larger
+    than every other variable's (lower stroke 3.1, upper stroke 5.6, lower pitch 2.4, upper
+    deviation -2.2, lower deviation -1.2). It holds under all readings with the ellipse area, and
+    in 0.56 of the movies under contrast readings a and b (0.38 under c). With the code's area it
+    holds on the average under readings a and b.
+  deviations:
+  - As for fig3de-stroke-amplitude-little-roll-torque.
+- claim: fig3hj-stroke-amplitude-drives-z-torque
+  outcome: not_reproduced
+  notebook: reproduce_ludlow_2026.ipynb
+  output: claim:fig3hj-stroke-amplitude-drives-z-torque
+  notes: >-
+    On the average wingbeats both stroke z y-contrasts are corrective and not little (lower -5.9,
+    upper -13.8 x 1e-10 N m, corrective sign negative, all-variable change -9.0), but the upper
+    wing pitch z y-contrast is 6.8, above 5e-10 N m (rule i) and above a quarter of the largest z
+    contrast, 16.0 (rule ii). The condition fails under every reading on the average, and holds in
+    at most 0.44 of the movies (0.50 with the code's area), never a majority.
+  deviations:
+  - As for fig3de-stroke-amplitude-little-roll-torque.
+- claim: fig3s2-other-variables-small-torque
+  outcome: reproduced
+  notebook: reproduce_ludlow_2026.ipynb
+  output: claim:fig3s2-other-variables-small-torque
+  notes: >-
+    On the average wingbeats the roll and z y-contrasts of lower wing pitch (2.4, 4.4), upper
+    deviation (-2.2, -0.8) and lower deviation (-1.2, 0.1 x 1e-10 N m) are all below 5e-10 N m
+    (rule i), under all three contrast readings. Under rule ii the lower pitch z contrast (4.4)
+    exceeds a quarter of the largest (16.0). On single movies the condition holds in at most 0.25 (0.31 with the code's area).
+    With the code's area it holds on the average only under contrast reading c and rule ii. The
+    outcome rests on O5b with rule i.
+  deviations:
+  - As for fig3de-stroke-amplitude-little-roll-torque.
+- claim: fig4cf-i1-unilateral-torques
+  outcome: not_reproduced
+  notebook: reproduce_ludlow_2026.ipynb
+  output: claim:fig4cf-i1-unilateral-torques
+  notes: >-
+    46 of 56 full-length i1 activation movies have a pre-stimulus and a post-stimulus wingbeat. On
+    the average wingbeats the right-wing stroke roll y-contrast is 9.6 x 1e-10 N m and the wing
+    pitch one 7.7 (readings b and c 11.5 against 10.8, 7.2 against 4.9): the stroke contributes
+    more roll torque than wing pitch, the reverse of the claim. The stroke z y-contrast (-16.6) is
+    most of the all-variable z change (-20.7) and the pitch z contrast is small (0.04). The
+    condition fails under every reading on the average and holds in at most 0.15 of the movies.
+  deviations:
+  - The post-stimulus wingbeat is the first complete one beginning 30 to 40 ms after onset, in
+    place of one chosen by hand; it must end by 40 ms where the files end.
+  - The corrective signs are those of the Figure 3 analysis under the same O5 reading.
+  - As for fig3de-stroke-amplitude-little-roll-torque (model, derivatives, criterion 1 and 2).
+- claim: fig4gj-i2-unilateral-torques
+  outcome: reproduced
+  notebook: reproduce_ludlow_2026.ipynb
+  output: claim:fig4gj-i2-unilateral-torques
+  notes: >-
+    26 of 34 full-length i2 activation movies are used. On the average wingbeats the stroke roll
+    y-contrast (9.6 x 1e-10 N m) is corrective and larger than the wing pitch one (5.5), the stroke
+    z y-contrast (-13.0) is corrective and not little, and the pitch z y-contrast (-0.45) is little
+    under both rules; this holds under all three contrast readings with the ellipse area. On
+    single movies it holds in at most 0.42. These i2 files are copies of files also filed as
+    CsChrimson controls; their phenotype is that of activation (stroke amplitude -28.5 degrees).
+  deviations:
+  - As for fig4cf-i1-unilateral-torques.
+- claim: fig4kp-stroke-increase-torques
+  outcome: partially_reproduced
+  notebook: reproduce_ludlow_2026.ipynb
+  output: claim:fig4kp-stroke-increase-torques
+  measured: 4.3
+  notes: >-
+    Only b3 inhibition is in the dataset, so the ratio has two pairs (i1/b3, i2/b3), not six. On
+    the average wingbeats (O5b) the median ratio is 7.1 to 8.4 for z torque, 5.5 to 6.5 for roll
+    under contrast readings a and b, and 4.30 for roll under reading c (in range 1.8 to 4.4). On
+    single movies (O5a, median magnitudes) it is 1.9 to 4.0 under every reading, in range. The b3
+    pattern (roll y-contrast little, z y-contrast corrective and larger than roll; roll 1.7, z -1.9
+    x 1e-10 N m on the average) holds on the average under rule i, and in at most 0.33 of movies.
+    Ratio and b3 pattern hold together only on the average wingbeats, roll torque, contrast reading
+    c and rule i (measured 4.30). b1 and b2 missing, so partially reproduced. The result rests on
+    that one combination of readings.
+  deviations:
+  - b1 and b2 (Whitehead et al. 2022) are not in the dataset; the ratio uses two pairs.
+  - Under O5a the ratio uses the median of per-movie contrast magnitudes per condition; the
+    criterion does not say how per-movie values combine.
+  - As for fig4cf-i1-unilateral-torques.
+- claim: fig5c-two-input-clusters
+  outcome: blocked
+  blocked_by: not_runnable
+  notes: >-
+    The claim rests on the BANC (Brain and Nerve Cord) electron-microscopy connectome, outside the
+    dandiset. The paper names no version, materialization or link; the dataset is served through
+    CAVE and Codex, which need a user account and token that this run does not have, so no pinned
+    copy could be read.
+- claim: fig5d-midline-pathways-cluster
+  outcome: blocked
+  blocked_by: not_runnable
+  notes: >-
+    As fig5c-two-input-clusters; the BANC connectome could not be read here, and the paper does not
+    identify the example pathway's neurons.
+findings:
+- kind: other
+  about: data
+  severity: critical
+  statement: >-
+    69 recordings are deposited twice, with identical traces, under two genotypes. All 21 roll
+    perturbation movies filed as SS41039 > UAS-GtACR1 (i1 inhibition) are also filed as SS37246 >
+    UAS-GtACR1 (i2 inhibition), and one perturbation movie is filed under both SS37246 and SS98650
+    > UAS-GtACR1 (b3). Nothing in the files shows which genotype is right, so an analysis that
+    takes them as given counts the same flights as two motor neuron conditions.
+  notebook: reproduce_ludlow_2026.ipynb
+  output: finding-duplicate-recordings
+- kind: other
+  about: data
+  severity: critical
+  statement: >-
+    All 47 files of i2 activation (SS37246 > UAS-CsChrimson, experiment 25072018/Expr_13) are the
+    same recordings as 47 files filed as the CsChrimson genetic control (SS010162 >
+    UAS-CsChrimson). Their data show the activation phenotype (median stroke amplitude change -28.5
+    degrees, against -4.0 to +1.7 in every other control experiment), so the control set is
+    contaminated with activation flights.
+  notebook: reproduce_ludlow_2026.ipynb
+  output: finding-i2-activation-filed-as-control
+- kind: metadata_insufficient
+  about: data
+  severity: major
+  statement: >-
+    Nothing in the files marks the magnetic roll perturbation. Every file is described as a "Free
+    flight optogenetics experiment", the timing of the magnetic pulse is not recorded, and the
+    roll perturbation movies can only be told apart from free-flight movies by the body roll they
+    show (median excursion 20 to 68 degrees per perturbation experiment, 2 to 9 in free flight).
+    One single-movie experiment (08042025/Expr_213, 7 degrees) cannot be classified from the data.
+  notebook: reproduce_ludlow_2026.ipynb
+  output: finding-no-perturbation-marker
+- kind: metadata_insufficient
+  about: data
+  severity: major
+  statement: >-
+    The sign convention of the body roll angle is not documented, and it is the opposite of the
+    convention of the analysis code the paper links. The quasi-steady roll torque of the labelled
+    wings, in the code's geometry, falls as the measured roll acceleration rises (Spearman rho =
+    -0.69 over 251 wingbeats after perturbations). A user who takes the code's convention assigns
+    the upper and lower wings the wrong way round.
+  notebook: reproduce_ludlow_2026.ipynb
+  output: finding-roll-sign-undocumented
+- kind: data_missing
+  about: data
+  severity: major
+  statement: >-
+    The files hold 50 ms per movie, from 10 ms before to 40 ms after LED onset (73 files end
+    earlier). The paper's analyses use the four wingbeats before onset (about 18 ms), a correction
+    window up to 50 ms, flight in view up to 45 ms, and movies in view from -20 to 50 ms for the
+    quasi-steady analysis, so none of these can be repeated as described.
+  notebook: reproduce_ludlow_2026.ipynb
+  output: finding-time-window
+- kind: data_missing
+  about: data
+  severity: major
+  statement: >-
+    The b3 activation flights (SS98650 > UAS-CsChrimson, 68 movies in the paper) are not in the
+    dandiset, although the paper says all behavioral data collected for it are deposited there.
+    Several group counts are far from the paper's legends, for i1 activation 62 files against 119,
+    i1 inhibition 28 against 100, the GtACR1 control 167 against 557 or 345, and the CsChrimson
+    control 310 against 195. The b1 and b2 data the paper reuses from Whitehead et al. (2022) are
+    not in it either.
+  notebook: reproduce_ludlow_2026.ipynb
+  output: finding-group-counts
+- kind: metadata_error
+  about: data
+  severity: major
+  statement: >-
+    The OptogeneticSeries holds the same value, 0.232 W, at every sample from -10 to 40 ms,
+    including before LED onset, with a rate of NaN, so it does not show the 50 ms stimulus. Every
+    file gives an excitation wavelength of 625 nm, including the GtACR1 files, for which the paper
+    used a 565 nm green LED. The session descriptions give the stimulus as "from 0.0ms to 0.05ms
+    (duration 0.05ms)", which is 50 ms written in seconds with a millisecond unit, and the
+    stimulus site's location is "TBD".
+  notebook: reproduce_ludlow_2026.ipynb
+  output: finding-optogenetic-metadata
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: >-
+    The genetic control crossed to CsChrimson is filed as SS010162 in its genotype, session ids
+    and file names; the paper's line is SS01062. The strain strings read "SS01062>UAS-UAS-GtACR1".
+    One b3 experiment is dated 29012014 (Expr_97, between Expr_99 and Expr_100 of 2024), before
+    these lines were made.
+  notebook: reproduce_ludlow_2026.ipynb
+  output: finding-labels
+- kind: data_missing
+  about: data
+  severity: minor
+  statement: >-
+    The files hold no centre-of-mass position, one of the 12 degrees of freedom the paper's hull
+    reconstruction gives per frame. No analysis tested here needs it.
+- kind: methods_unavailable
+  about: paper
+  statement: >-
+    Questions for the authors, where the paper leaves a method open and this attempt ran each
+    reading. How is stroke amplitude per wingbeat computed (maximum minus minimum stroke angle,
+    or the code's flip-to-flip differences)? How is the Kruskal-Wallis test with Bonferroni
+    correction applied (each group against control, or an omnibus test), and which control movies
+    enter Figure 1N to Q? At what time are the body angle changes of Figure 2 read? Which movies
+    were the representative ones of Figures 3 and 4, and was body motion included in the
+    quasi-steady torques? Which wing area was used (the Methods' ellipse gives half the fly's
+    weight here, the code's area 1.9 times it)?
+- kind: paper_inconsistency
+  about: paper
+  statement: >-
+    The Methods cite panels Figure 1F-H, J-L, O-R, Figure 1S-V and Figure 1T-V, and the legend of
+    Figure 1 supplement 2 refers to panel R, but Figure 1 has panels A to Q. Figure 2J lists one
+    control (N = 195, the CsChrimson control) for all groups, including b3 inhibition, which panel
+    G compares with the GtACR1 control (N = 557); the Figure 2 supplement gives the GtACR1 control
+    as N = 345.
