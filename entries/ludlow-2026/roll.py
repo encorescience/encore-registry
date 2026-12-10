@@ -90,6 +90,8 @@ META = {
     "session_description": "session_description",
     "excitation_lambda": "general/optogenetics/OptogeneticStimulusSite/excitation_lambda",
     "subject_id": "general/subject/subject_id",
+    "strain": "general/subject/strain",
+    "stim_location": "general/optogenetics/OptogeneticStimulusSite/location",
 }
 # Genotype as filed -> group. SS010162 is how the files spell the control line SS01062 crossed
 # to UAS-CsChrimson (session descriptions and subject ids; the paper has no SS010162).
