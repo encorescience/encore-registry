@@ -1,0 +1,862 @@
+schema_version: 3
+id: jones-2026-01
+datasets:
+- archive: dandi
+  id: '001701'
+  version: 0.260120.0303
+  doi: 10.48324/dandi.001701/0.260120.0303
+  relation: primary
+paper: doi:10.1038/s41593-026-02232-0
+date: '2026-12-10'
+entry: jones-2026
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/48486555375
+inputs:
+- what: The MEC dorsal border depth per mouse (border_dict), the track graph's edges, edge order and spacing
+    (Position/arena.py), the decoder's parameters (Sequences/sequences.py build_model) and the field and
+    recruitment procedures, from the paper's code.
+  source: https://github.com/emilyasterjones/AeryJones_2025 at commit dfbbde116929d420523421d7bfe5d441eb91568a
+outcomes:
+- claim: fig1bd-task-learning
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'No file holds a trial table, nosepoke events or trial outcomes (finding 2), so percent correct
+    cannot be computed. A reconstruction of choices from the position track was not attempted: the claim
+    needs the paper''s trial data, which the Data availability says are deposited.'
+- claim: ed1b-quarter-immobile
+  outcome: reproduced
+  notebook: reproduce_jones_2026.ipynb
+  output: claim:ed1b-quarter-immobile
+  measured: 25.9
+  notes: Over 12 mice, 25.9% of session time is below 2 cm/s on days 1 to 20 (s.e.m. 1.5, per mouse 16.8
+    to 32.3%) and 27.0% on days 1 to 10; both readings are within 25 ± 2.5. The 7 decoded mice give 24.8%.
+  deviations:
+  - Speed from the deposited position at the stated frame rate (Hanning 15 frames on position and on speed,
+    Methods, Position tracking); for the 51-frame/s mice the rate error scales speed by about 1.4%.
+- claim: ed1d-pause-at-rewards
+  outcome: reproduced
+  notebook: reproduce_jones_2026.ipynb
+  output: claim:ed1d-pause-at-rewards
+  notes: Immobile 42.8% of the time within 10 cm of an arm end against 6.3% elsewhere (12 mice, paired
+    t = 21.74, p = 2.2e-10); the mean over mice is higher at the arm ends on all 20 days and in every
+    mouse on each of its days.
+  deviations:
+  - Arm ends are the estimated poke positions (track nodes estimated from occupancy, assumption).
+- claim: fig1gh-unit-yield
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notebook: reproduce_jones_2026.ipynb
+  output: claim:fig1gh-unit-yield
+  notes: MEC part holds; all 114 single-probe sessions have at least 24 MEC units (per mouse medians 83
+    to 444.5) and 67 have 100 or more. In the 104 dual-probe sessions all units point at probe 0 electrodes
+    and none can be assigned to MEC or CA1 (49 to 468 units per session sit on electrodes labelled CA1,
+    but these labels cannot be trusted), so the CA1 counts cannot be made.
+- claim: fig2bc-movement-local
+  outcome: partially_reproduced
+  notebook: reproduce_jones_2026.ipynb
+  output: claim:fig2bc-movement-local
+  notes: Movement decoded with 5-fold cross-validation on the first two MEC days of each mouse (14 sessions);
+    pooled median distance 4 cm. Bins beyond 20 cm are fewer during movement than immobility in 6 of 7
+    mice (AppleBottom 32.9% against 31.7%). Immobility distances beyond 20 cm peak in the 110 to 120 cm
+    bin, at the edge of the 15-cm window around 130 cm, with a second mode at 90 to 100 cm; on these estimated
+    tracks the opposite-side pokes are 122 cm apart and same-side pokes 97 cm (medians), so the mode sits
+    at the opposite side. The criterion asks for every mouse.
+  deviations:
+  - 'Seven of the paper''s 12 mice: the six MEC-only mice and Lamarr''s days 8 to 19 (114 sessions), as
+    MEC units cannot be identified in the dual-probe sessions (finding 1).'
+  - Decoder re-implemented in numpy and numba (xmaze.py) with the structure of the code's build_model
+    (Sequences/sequences.py at dfbbde1) and the Methods, Decoding (three dynamics, 2-cm bins, movement
+    variance 1, 2% switching, decoded bin as the argmax of the posterior summed over dynamics). replay_trajectory_classification
+    1.4.1 installs but fails with current numpy in Environment.fit_place_grid, and its dense transition
+    is too slow for 2-ms bins here.
+  - Place fields are 2-cm histograms smoothed with a 6-cm Gaussian along each edge, standing in for the
+    package's KDE with position_std 6 cm (assumption).
+  - Each immobility bout is decoded with 1 s of context on either side from uniform initial conditions,
+    where the code decodes the whole session (assumption, for time).
+  - The track graph's nodes (four pokes, two junctions) are estimated from each session's occupancy, as
+    the arena files the code reads were not deposited; arms come out 42 to 55 cm and the centre hallway
+    20 to 31 cm (paper 50 and 30 cm).
+  - Frame rate fitted per session from the sharpness of spatial tuning where it differs from the stated
+    rate by more than 0.25 frames/s (Lamarr days 8 to 19, 51.0 to 51.7; three 59-frame/s sessions, to
+    60); finding 3.
+  - Movement cross-validation on two sessions per mouse only (time); folds are five contiguous blocks
+    of movement bins (assumption).
+- claim: fig2fgh-nonlocal-prevalence
+  outcome: not_reproduced
+  notebook: reproduce_jones_2026.ipynb
+  output: claim:fig2fgh-nonlocal-prevalence
+  measured:
+  - 300.0
+  - 45.8
+  - 25.3
+  notes: 'Days 1 to 20, fragmented included (the code''s reading): duration 300.0 ms (s.e.m. over mice
+    58.1), 45.8% of bouts, 25.3% of time. Fragmented excluded: 300.0 ms, 40.7%, 23.2%. Days 1 to 10: 280.2
+    ms, 43.2%, 22.9% (included) and 280.2 ms, 38.5%, 20.7% (excluded). Only the time share is within the
+    s.e.m. in three readings; no reading has all three within 10% of 268 ms, 49.0% and 23.8% (days 1 to
+    10 included misses on the bout share, 43.2 against a 44.1 lower bound). Per mouse the bout share is
+    26.2 to 62.7%.'
+  deviations:
+  - 'Seven of the paper''s 12 mice: the six MEC-only mice and Lamarr''s days 8 to 19 (114 sessions), as
+    MEC units cannot be identified in the dual-probe sessions (finding 1).'
+  - Decoder re-implemented in numpy and numba (xmaze.py) with the structure of the code's build_model
+    (Sequences/sequences.py at dfbbde1) and the Methods, Decoding (three dynamics, 2-cm bins, movement
+    variance 1, 2% switching, decoded bin as the argmax of the posterior summed over dynamics). replay_trajectory_classification
+    1.4.1 installs but fails with current numpy in Environment.fit_place_grid, and its dense transition
+    is too slow for 2-ms bins here.
+  - Place fields are 2-cm histograms smoothed with a 6-cm Gaussian along each edge, standing in for the
+    package's KDE with position_std 6 cm (assumption).
+  - Each immobility bout is decoded with 1 s of context on either side from uniform initial conditions,
+    where the code decodes the whole session (assumption, for time).
+  - The track graph's nodes (four pokes, two junctions) are estimated from each session's occupancy, as
+    the arena files the code reads were not deposited; arms come out 42 to 55 cm and the centre hallway
+    20 to 31 cm (paper 50 and 30 cm).
+  - Frame rate fitted per session from the sharpness of spatial tuning where it differs from the stated
+    rate by more than 0.25 frames/s (Lamarr days 8 to 19, 51.0 to 51.7; three 59-frame/s sessions, to
+    60); finding 3.
+  - Nonlocal bouts are runs of immobile non-fragmented 2-ms bins beyond 20 cm, as the code's extraction
+    notebook; their mean duration is the mean of per-mouse means (claims).
+- claim: fig2i-longer-bouts-nonlocal
+  outcome: reproduced
+  notebook: reproduce_jones_2026.ipynb
+  output: claim:fig2i-longer-bouts-nonlocal
+  notes: Bouts with nonlocal content 2.05 s against 0.77 s for local-only bouts (mean over 7 mice; paired
+    t(6) = 8.95, p = 0.00011); longer in every mouse. Days 1 to 20.
+  deviations:
+  - 'Seven of the paper''s 12 mice: the six MEC-only mice and Lamarr''s days 8 to 19 (114 sessions), as
+    MEC units cannot be identified in the dual-probe sessions (finding 1).'
+  - Decoder re-implemented in numpy and numba (xmaze.py) with the structure of the code's build_model
+    (Sequences/sequences.py at dfbbde1) and the Methods, Decoding (three dynamics, 2-cm bins, movement
+    variance 1, 2% switching, decoded bin as the argmax of the posterior summed over dynamics). replay_trajectory_classification
+    1.4.1 installs but fails with current numpy in Environment.fit_place_grid, and its dense transition
+    is too slow for 2-ms bins here.
+  - Place fields are 2-cm histograms smoothed with a 6-cm Gaussian along each edge, standing in for the
+    package's KDE with position_std 6 cm (assumption).
+  - Each immobility bout is decoded with 1 s of context on either side from uniform initial conditions,
+    where the code decodes the whole session (assumption, for time).
+  - The track graph's nodes (four pokes, two junctions) are estimated from each session's occupancy, as
+    the arena files the code reads were not deposited; arms come out 42 to 55 cm and the centre hallway
+    20 to 31 cm (paper 50 and 30 cm).
+  - Frame rate fitted per session from the sharpness of spatial tuning where it differs from the stated
+    rate by more than 0.25 frames/s (Lamarr days 8 to 19, 51.0 to 51.7; three 59-frame/s sessions, to
+    60); finding 3.
+- claim: ed3bc-stable-over-days
+  outcome: not_reproduced
+  notebook: reproduce_jones_2026.ipynb
+  output: claim:ed3bc-stable-over-days
+  notes: No mouse has all 20 days (1 has all of days 1 to 20 in the decoded set, 2 all of days 1 to 10),
+    so the paper's repeated measures ANOVA or Friedman cannot be run. With a mixed model (day as a factor,
+    random intercept per mouse, likelihood ratio test), days 1 to 10 show no change (time p = 0.585, bouts
+    p = 0.561) and days 1 to 20 show none in the bout share (p = 0.408) but a change in the time share
+    (chi2(19) = 31.4, p = 0.037; daily means 19.6 to 37.7%). The criterion asks for no change under both
+    readings of the days. The paper's test with missing days is a question for the authors.
+  deviations:
+  - 'Seven of the paper''s 12 mice: the six MEC-only mice and Lamarr''s days 8 to 19 (114 sessions), as
+    MEC units cannot be identified in the dual-probe sessions (finding 1).'
+  - Decoder re-implemented in numpy and numba (xmaze.py) with the structure of the code's build_model
+    (Sequences/sequences.py at dfbbde1) and the Methods, Decoding (three dynamics, 2-cm bins, movement
+    variance 1, 2% switching, decoded bin as the argmax of the posterior summed over dynamics). replay_trajectory_classification
+    1.4.1 installs but fails with current numpy in Environment.fit_place_grid, and its dense transition
+    is too slow for 2-ms bins here.
+  - Place fields are 2-cm histograms smoothed with a 6-cm Gaussian along each edge, standing in for the
+    package's KDE with position_std 6 cm (assumption).
+  - Each immobility bout is decoded with 1 s of context on either side from uniform initial conditions,
+    where the code decodes the whole session (assumption, for time).
+  - The track graph's nodes (four pokes, two junctions) are estimated from each session's occupancy, as
+    the arena files the code reads were not deposited; arms come out 42 to 55 cm and the centre hallway
+    20 to 31 cm (paper 50 and 30 cm).
+  - Frame rate fitted per session from the sharpness of spatial tuning where it differs from the stated
+    rate by more than 0.25 frames/s (Lamarr days 8 to 19, 51.0 to 51.7; three 59-frame/s sessions, to
+    60); finding 3.
+  - 'Assumption: a linear mixed model with day as a categorical factor and a random intercept per mouse,
+    tested by likelihood ratio, replaces the repeated measures test, which drops every mouse with a missing
+    day; the code''s handling of missing days was not found.'
+  assumed: true
+- claim: ed3d-fragmented-excluded
+  outcome: reproduced
+  notebook: reproduce_jones_2026.ipynb
+  output: claim:ed3d-fragmented-excluded
+  measured: 6.55
+  notes: Mean of per-mouse percentages 6.55% (days 1 to 20) and 6.51% (days 1 to 10), within 7.2 ± 0.72
+    (reading b). Pooled over bins 6.32% and 6.37% (reading a), just outside. Per mouse 4.2 to 8.8%.
+  deviations:
+  - 'Seven of the paper''s 12 mice: the six MEC-only mice and Lamarr''s days 8 to 19 (114 sessions), as
+    MEC units cannot be identified in the dual-probe sessions (finding 1).'
+  - Decoder re-implemented in numpy and numba (xmaze.py) with the structure of the code's build_model
+    (Sequences/sequences.py at dfbbde1) and the Methods, Decoding (three dynamics, 2-cm bins, movement
+    variance 1, 2% switching, decoded bin as the argmax of the posterior summed over dynamics). replay_trajectory_classification
+    1.4.1 installs but fails with current numpy in Environment.fit_place_grid, and its dense transition
+    is too slow for 2-ms bins here.
+  - Place fields are 2-cm histograms smoothed with a 6-cm Gaussian along each edge, standing in for the
+    package's KDE with position_std 6 cm (assumption).
+  - Each immobility bout is decoded with 1 s of context on either side from uniform initial conditions,
+    where the code decodes the whole session (assumption, for time).
+  - The track graph's nodes (four pokes, two junctions) are estimated from each session's occupancy, as
+    the arena files the code reads were not deposited; arms come out 42 to 55 cm and the centre hallway
+    20 to 31 cm (paper 50 and 30 cm).
+  - Frame rate fitted per session from the sharpness of spatial tuning where it differs from the stated
+    rate by more than 0.25 frames/s (Lamarr days 8 to 19, 51.0 to 51.7; three 59-frame/s sessions, to
+    60); finding 3.
+- claim: ed3e-posterior-spread-similar
+  outcome: not_reproduced
+  notebook: reproduce_jones_2026.ipynb
+  output: claim:ed3e-posterior-spread-similar
+  notes: 95% HPD as a share of track bins 39.6% for nonlocal against 22.8% for local bouts (days 1 to
+    20; paired t(6) = -8.77, p = 0.00012), wider in every mouse; days 1 to 10 give 39.6% against 22.0%
+    (p = 0.00012). The paper's test found no difference (t(11) = 1.9, p = 0.084).
+  deviations:
+  - 'Seven of the paper''s 12 mice: the six MEC-only mice and Lamarr''s days 8 to 19 (114 sessions), as
+    MEC units cannot be identified in the dual-probe sessions (finding 1).'
+  - Decoder re-implemented in numpy and numba (xmaze.py) with the structure of the code's build_model
+    (Sequences/sequences.py at dfbbde1) and the Methods, Decoding (three dynamics, 2-cm bins, movement
+    variance 1, 2% switching, decoded bin as the argmax of the posterior summed over dynamics). replay_trajectory_classification
+    1.4.1 installs but fails with current numpy in Environment.fit_place_grid, and its dense transition
+    is too slow for 2-ms bins here.
+  - Place fields are 2-cm histograms smoothed with a 6-cm Gaussian along each edge, standing in for the
+    package's KDE with position_std 6 cm (assumption).
+  - Each immobility bout is decoded with 1 s of context on either side from uniform initial conditions,
+    where the code decodes the whole session (assumption, for time).
+  - The track graph's nodes (four pokes, two junctions) are estimated from each session's occupancy, as
+    the arena files the code reads were not deposited; arms come out 42 to 55 cm and the centre hallway
+    20 to 31 cm (paper 50 and 30 cm).
+  - Frame rate fitted per session from the sharpness of spatial tuning where it differs from the stated
+    rate by more than 0.25 frames/s (Lamarr days 8 to 19, 51.0 to 51.7; three 59-frame/s sessions, to
+    60); finding 3.
+  - HPD computed per 2-ms bin on the posterior summed over dynamics and averaged over the bout, as the
+    claim gives sequences.py pos_bins_in_hpd; the HPD is the smallest set of bins holding 95% of the mass.
+- claim: ed3ghi-cell-activity-similar
+  outcome: partially_reproduced
+  notebook: reproduce_jones_2026.ipynb
+  output: claim:ed3ghi-cell-activity-similar
+  notes: 'Durations matched by nearest duration within session. Days 1 to 20: firing rate 28.65 against
+    29.03 Hz (p = 0.60), percent active 32.9 against 31.0 (paired t = 5.15, p = 0.0021), spatial information
+    0.193 against 0.184 bits/spike (p = 0.35). Days 1 to 10 give p = 0.50, 0.0017 and 0.31. Two of three
+    tests have p >= 0.05. Without matching, firing rate also differs (p = 0.017).'
+  deviations:
+  - 'Seven of the paper''s 12 mice: the six MEC-only mice and Lamarr''s days 8 to 19 (114 sessions), as
+    MEC units cannot be identified in the dual-probe sessions (finding 1).'
+  - Decoder re-implemented in numpy and numba (xmaze.py) with the structure of the code's build_model
+    (Sequences/sequences.py at dfbbde1) and the Methods, Decoding (three dynamics, 2-cm bins, movement
+    variance 1, 2% switching, decoded bin as the argmax of the posterior summed over dynamics). replay_trajectory_classification
+    1.4.1 installs but fails with current numpy in Environment.fit_place_grid, and its dense transition
+    is too slow for 2-ms bins here.
+  - Place fields are 2-cm histograms smoothed with a 6-cm Gaussian along each edge, standing in for the
+    package's KDE with position_std 6 cm (assumption).
+  - Each immobility bout is decoded with 1 s of context on either side from uniform initial conditions,
+    where the code decodes the whole session (assumption, for time).
+  - The track graph's nodes (four pokes, two junctions) are estimated from each session's occupancy, as
+    the arena files the code reads were not deposited; arms come out 42 to 55 cm and the centre hallway
+    20 to 31 cm (paper 50 and 30 cm).
+  - Frame rate fitted per session from the sharpness of spatial tuning where it differs from the stated
+    rate by more than 0.25 frames/s (Lamarr days 8 to 19, 51.0 to 51.7; three 59-frame/s sessions, to
+    60); finding 3.
+  - 'Duration matching: for each local bout the nonlocal bout of the same session nearest in duration,
+    with replacement (the criterion''s nearest-duration reading).'
+  - Spatial information of a cell is Skaggs bits per spike from its unsmoothed movement rate map on the
+    2-cm linear bins (standard measure; the code's calc_interval_metrics uses per-cell spatial information).
+- claim: fig3b-local-cells-persist
+  outcome: reproduced
+  notebook: reproduce_jones_2026.ipynb
+  output: claim:fig3b-local-cells-persist
+  measured:
+  - 15.8
+  - 18.7
+  notes: Days 1 to 10, 56 sessions, 66.6% of cells with a field. Animal-position cells are 15.8% of active
+    cells in local and 14.7% in nonlocal bouts (paired t = 1.26, p = 0.25) and 18.7% and 15.6% of spikes
+    (t = 2.11, p = 0.079); both proportions are within tolerance in local bouts. Under the five field
+    seeds (matrix computation counting bouts with no active cell as zero) the values are 15.57 to 15.62%
+    and 18.34 to 18.42% for local bouts, p 0.24 to 0.26 and 0.069 to 0.072; all give the same outcome.
+  deviations:
+  - 'Seven of the paper''s 12 mice: the six MEC-only mice and Lamarr''s days 8 to 19 (114 sessions), as
+    MEC units cannot be identified in the dual-probe sessions (finding 1).'
+  - Decoder re-implemented in numpy and numba (xmaze.py) with the structure of the code's build_model
+    (Sequences/sequences.py at dfbbde1) and the Methods, Decoding (three dynamics, 2-cm bins, movement
+    variance 1, 2% switching, decoded bin as the argmax of the posterior summed over dynamics). replay_trajectory_classification
+    1.4.1 installs but fails with current numpy in Environment.fit_place_grid, and its dense transition
+    is too slow for 2-ms bins here.
+  - Place fields are 2-cm histograms smoothed with a 6-cm Gaussian along each edge, standing in for the
+    package's KDE with position_std 6 cm (assumption).
+  - Each immobility bout is decoded with 1 s of context on either side from uniform initial conditions,
+    where the code decodes the whole session (assumption, for time).
+  - The track graph's nodes (four pokes, two junctions) are estimated from each session's occupancy, as
+    the arena files the code reads were not deposited; arms come out 42 to 55 cm and the centre hallway
+    20 to 31 cm (paper 50 and 30 cm).
+  - Frame rate fitted per session from the sharpness of spatial tuning where it differs from the stated
+    rate by more than 0.25 frames/s (Lamarr days 8 to 19, 51.0 to 51.7; three 59-frame/s sessions, to
+    60); finding 3.
+  - Field shuffles draw each cell's spikes over the occupied movement bins as a multinomial in proportion
+    to occupancy, which equals the code's permutation of the animal's bin when no 2-ms bin holds two spikes
+    of a cell (assumption, for speed).
+  - Fields use the code's find_fields rule (Gaussian sigma 1 bin, 95th percentile of 1,000 shuffles, at
+    least 8 contiguous bins, field bins np.arange(start, end)).
+- claim: fig3c-decoded-cells-dominate
+  outcome: reproduced
+  notebook: reproduce_jones_2026.ipynb
+  output: claim:fig3c-decoded-cells-dominate
+  notes: 'Nonlocal bouts, days 1 to 10: decoded-position cells 23.8% of active cells against 14.7% animal-position
+    (paired t = -3.71, p = 0.0099) and 3.3% both (t = 16.27, p = 3.4e-06); spikes 27.5% against 15.6%
+    (p = 0.0090) and 4.0% (p = 7.4e-06). TopCoat and BaggySweatpants show near-equal values. The five
+    field seeds give p 0.0101 to 0.0107 and 0.0090 to 0.0095.'
+  deviations:
+  - 'Seven of the paper''s 12 mice: the six MEC-only mice and Lamarr''s days 8 to 19 (114 sessions), as
+    MEC units cannot be identified in the dual-probe sessions (finding 1).'
+  - Decoder re-implemented in numpy and numba (xmaze.py) with the structure of the code's build_model
+    (Sequences/sequences.py at dfbbde1) and the Methods, Decoding (three dynamics, 2-cm bins, movement
+    variance 1, 2% switching, decoded bin as the argmax of the posterior summed over dynamics). replay_trajectory_classification
+    1.4.1 installs but fails with current numpy in Environment.fit_place_grid, and its dense transition
+    is too slow for 2-ms bins here.
+  - Place fields are 2-cm histograms smoothed with a 6-cm Gaussian along each edge, standing in for the
+    package's KDE with position_std 6 cm (assumption).
+  - Each immobility bout is decoded with 1 s of context on either side from uniform initial conditions,
+    where the code decodes the whole session (assumption, for time).
+  - The track graph's nodes (four pokes, two junctions) are estimated from each session's occupancy, as
+    the arena files the code reads were not deposited; arms come out 42 to 55 cm and the centre hallway
+    20 to 31 cm (paper 50 and 30 cm).
+  - Frame rate fitted per session from the sharpness of spatial tuning where it differs from the stated
+    rate by more than 0.25 frames/s (Lamarr days 8 to 19, 51.0 to 51.7; three 59-frame/s sessions, to
+    60); finding 3.
+- claim: fig3de-removal-reduces-nonlocal
+  outcome: reproduced
+  notebook: reproduce_jones_2026.ipynb
+  output: claim:fig3de-removal-reduces-nonlocal
+  notes: Removing decoded-position cells' spikes in each nonlocal bout and decoding again lowers bouts
+    with nonlocal content from 45.5% to 38.9% (paired t = 7.81, p = 0.00023) and nonlocal time from 21.5%
+    to 16.2% (p = 0.0014); lower in every mouse. 56 sessions, days 1 to 10. Fields under the claim-chain
+    seed of fig3b only.
+  deviations:
+  - 'Seven of the paper''s 12 mice: the six MEC-only mice and Lamarr''s days 8 to 19 (114 sessions), as
+    MEC units cannot be identified in the dual-probe sessions (finding 1).'
+  - Decoder re-implemented in numpy and numba (xmaze.py) with the structure of the code's build_model
+    (Sequences/sequences.py at dfbbde1) and the Methods, Decoding (three dynamics, 2-cm bins, movement
+    variance 1, 2% switching, decoded bin as the argmax of the posterior summed over dynamics). replay_trajectory_classification
+    1.4.1 installs but fails with current numpy in Environment.fit_place_grid, and its dense transition
+    is too slow for 2-ms bins here.
+  - Place fields are 2-cm histograms smoothed with a 6-cm Gaussian along each edge, standing in for the
+    package's KDE with position_std 6 cm (assumption).
+  - Each immobility bout is decoded with 1 s of context on either side from uniform initial conditions,
+    where the code decodes the whole session (assumption, for time).
+  - The track graph's nodes (four pokes, two junctions) are estimated from each session's occupancy, as
+    the arena files the code reads were not deposited; arms come out 42 to 55 cm and the centre hallway
+    20 to 31 cm (paper 50 and 30 cm).
+  - Frame rate fitted per session from the sharpness of spatial tuning where it differs from the stated
+    rate by more than 0.25 frames/s (Lamarr days 8 to 19, 51.0 to 51.7; three 59-frame/s sessions, to
+    60); finding 3.
+  - Both before and after use all immobile bins of a bout (the code's Fig. 2 measure); the removal zeroes
+    the cells in the nonlocal bout's bins only, as the legend says.
+- claim: ed4c-recruited-fraction
+  outcome: reproduced
+  notebook: reproduce_jones_2026.ipynb
+  output: claim:ed4c-recruited-fraction
+  measured: 19.34
+  notes: 19.34% of cells recruited (mean over 56 mouse-days; s.e.m. over mice 2.67), within 21.7 ± 3.0.
+    The five seeds give 19.34 to 19.51%. Per mouse 11.1 to 31.9%.
+  deviations:
+  - 'Seven of the paper''s 12 mice: the six MEC-only mice and Lamarr''s days 8 to 19 (114 sessions), as
+    MEC units cannot be identified in the dual-probe sessions (finding 1).'
+  - Decoder re-implemented in numpy and numba (xmaze.py) with the structure of the code's build_model
+    (Sequences/sequences.py at dfbbde1) and the Methods, Decoding (three dynamics, 2-cm bins, movement
+    variance 1, 2% switching, decoded bin as the argmax of the posterior summed over dynamics). replay_trajectory_classification
+    1.4.1 installs but fails with current numpy in Environment.fit_place_grid, and its dense transition
+    is too slow for 2-ms bins here.
+  - Place fields are 2-cm histograms smoothed with a 6-cm Gaussian along each edge, standing in for the
+    package's KDE with position_std 6 cm (assumption).
+  - Each immobility bout is decoded with 1 s of context on either side from uniform initial conditions,
+    where the code decodes the whole session (assumption, for time).
+  - The track graph's nodes (four pokes, two junctions) are estimated from each session's occupancy, as
+    the arena files the code reads were not deposited; arms come out 42 to 55 cm and the centre hallway
+    20 to 31 cm (paper 50 and 30 cm).
+  - Frame rate fitted per session from the sharpness of spatial tuning where it differs from the stated
+    rate by more than 0.25 frames/s (Lamarr days 8 to 19, 51.0 to 51.7; three 59-frame/s sessions, to
+    60); finding 3.
+  - The 2-ms bin permutation is drawn with replacement (rng.integers) in place of a permutation; the nonlocal
+    bins are a small part of the session (assumption, for speed).
+- claim: fig3fg-ventral-recruitment
+  outcome: not_reproduced
+  notebook: reproduce_jones_2026.ipynb
+  output: claim:fig3fg-ventral-recruitment
+  notes: 'First MEC day of each mouse (Lamarr day 8), 1065 cells: within mice recruited cells are 259
+    um deeper, LRT chi2(1) = 3.54, p = 0.060 (the fit warns that its Hessian is not positive definite).
+    Percent recruited per depth bin, days 1 to 10: equal-width bins 46.7, 13.6, 12.7, 29.6% with 1, 7,
+    6 and 5 mice; Friedman over the three bins held by 5 mice p = 0.55; quartiles 15.4, 12.6, 12.3, 29.5%,
+    Friedman p = 0.52 (rm ANOVA p = 0.043). Depth is rel_z minus the code''s border_dict value; for Lamarr''s
+    4-shank probe the border of the unit''s shank, shank = rel_y // 250. Lamarr''s units lie mostly above
+    their shank borders (negative depths), which spreads the equal-width bins.'
+  deviations:
+  - 'Seven of the paper''s 12 mice: the six MEC-only mice and Lamarr''s days 8 to 19 (114 sessions), as
+    MEC units cannot be identified in the dual-probe sessions (finding 1).'
+  - Decoder re-implemented in numpy and numba (xmaze.py) with the structure of the code's build_model
+    (Sequences/sequences.py at dfbbde1) and the Methods, Decoding (three dynamics, 2-cm bins, movement
+    variance 1, 2% switching, decoded bin as the argmax of the posterior summed over dynamics). replay_trajectory_classification
+    1.4.1 installs but fails with current numpy in Environment.fit_place_grid, and its dense transition
+    is too slow for 2-ms bins here.
+  - Place fields are 2-cm histograms smoothed with a 6-cm Gaussian along each edge, standing in for the
+    package's KDE with position_std 6 cm (assumption).
+  - Each immobility bout is decoded with 1 s of context on either side from uniform initial conditions,
+    where the code decodes the whole session (assumption, for time).
+  - The track graph's nodes (four pokes, two junctions) are estimated from each session's occupancy, as
+    the arena files the code reads were not deposited; arms come out 42 to 55 cm and the centre hallway
+    20 to 31 cm (paper 50 and 30 cm).
+  - Frame rate fitted per session from the sharpness of spatial tuning where it differs from the stated
+    rate by more than 0.25 frames/s (Lamarr days 8 to 19, 51.0 to 51.7; three 59-frame/s sessions, to
+    60); finding 3.
+  - Depth bins of Fig. 3g are not stated; equal-width bins over the recorded range (the criterion's reading)
+    and quartiles (its variant) are both shown.
+  - Day 1 is each mouse's first MEC day; Lamarr's day-1 MEC units are not identifiable (finding 1).
+  - Random slope per mouse only; with one session per mouse the animal:session term is the mouse's.
+- claim: ed4de-field-size-not-larger
+  outcome: reproduced
+  notebook: reproduce_jones_2026.ipynb
+  output: claim:ed4de-field-size-not-larger
+  notes: Mean field size 28.5 cm recruited against 30.3 cm not (705 cells with fields on the first MEC
+    day); LRT chi2(1) = 0.70, p = 0.40, log sizes p = 0.14. Percent recruited by field-size quartile 25.6,
+    20.0, 17.2, 18.0% (rm ANOVA F = 7.10, p = 0.0024), reported and not judged.
+  deviations:
+  - 'Seven of the paper''s 12 mice: the six MEC-only mice and Lamarr''s days 8 to 19 (114 sessions), as
+    MEC units cannot be identified in the dual-probe sessions (finding 1).'
+  - Decoder re-implemented in numpy and numba (xmaze.py) with the structure of the code's build_model
+    (Sequences/sequences.py at dfbbde1) and the Methods, Decoding (three dynamics, 2-cm bins, movement
+    variance 1, 2% switching, decoded bin as the argmax of the posterior summed over dynamics). replay_trajectory_classification
+    1.4.1 installs but fails with current numpy in Environment.fit_place_grid, and its dense transition
+    is too slow for 2-ms bins here.
+  - Place fields are 2-cm histograms smoothed with a 6-cm Gaussian along each edge, standing in for the
+    package's KDE with position_std 6 cm (assumption).
+  - Each immobility bout is decoded with 1 s of context on either side from uniform initial conditions,
+    where the code decodes the whole session (assumption, for time).
+  - The track graph's nodes (four pokes, two junctions) are estimated from each session's occupancy, as
+    the arena files the code reads were not deposited; arms come out 42 to 55 cm and the centre hallway
+    20 to 31 cm (paper 50 and 30 cm).
+  - Frame rate fitted per session from the sharpness of spatial tuning where it differs from the stated
+    rate by more than 0.25 frames/s (Lamarr days 8 to 19, 51.0 to 51.7; three 59-frame/s sessions, to
+    60); finding 3.
+  - A cell's field size is the mean of its fields' sizes (assumption; the code's per-cell value is not
+    stated in the claim).
+- claim: fig5bc-location
+  outcome: reproduced
+  notebook: reproduce_jones_2026.ipynb
+  output: claim:fig5bc-location
+  notes: 'Days 1 to 10, 19226 bouts. Bout length by segment: rm ANOVA F = 19.91, p = 2.4e-07 (Friedman
+    p = 0.00016), longest at the choice reward. Percent nonlocal per bout: F = 18.24, p = 5.3e-07, highest
+    in the centre arm, and each non-reward segment above both reward segments (means over 7 mice). With
+    7 mice the code''s rule always takes the parametric test.'
+  deviations:
+  - 'Seven of the paper''s 12 mice: the six MEC-only mice and Lamarr''s days 8 to 19 (114 sessions), as
+    MEC units cannot be identified in the dual-probe sessions (finding 1).'
+  - Decoder re-implemented in numpy and numba (xmaze.py) with the structure of the code's build_model
+    (Sequences/sequences.py at dfbbde1) and the Methods, Decoding (three dynamics, 2-cm bins, movement
+    variance 1, 2% switching, decoded bin as the argmax of the posterior summed over dynamics). replay_trajectory_classification
+    1.4.1 installs but fails with current numpy in Environment.fit_place_grid, and its dense transition
+    is too slow for 2-ms bins here.
+  - Place fields are 2-cm histograms smoothed with a 6-cm Gaussian along each edge, standing in for the
+    package's KDE with position_std 6 cm (assumption).
+  - Each immobility bout is decoded with 1 s of context on either side from uniform initial conditions,
+    where the code decodes the whole session (assumption, for time).
+  - The track graph's nodes (four pokes, two junctions) are estimated from each session's occupancy, as
+    the arena files the code reads were not deposited; arms come out 42 to 55 cm and the centre hallway
+    20 to 31 cm (paper 50 and 30 cm).
+  - Frame rate fitted per session from the sharpness of spatial tuning where it differs from the stated
+    rate by more than 0.25 frames/s (Lamarr days 8 to 19, 51.0 to 51.7; three 59-frame/s sessions, to
+    60); finding 3.
+  - Sample side is the TL and BL pokes, as the code's sequences.py; reward is a closest approach under
+    10 cm to a port (code AT_LOC_THRESH).
+- claim: fig5dh-rewards-overrepresented
+  outcome: partially_reproduced
+  notebook: reproduce_jones_2026.ipynb
+  output: claim:fig5dh-rewards-overrepresented
+  notes: For all five animal segments the omnibus test is significant (rm ANOVA p 0.0001 to 0.016), the
+    summed reward share (58.7 to 63.5%) is above its chance (15.1 to 24.1%) and above every non-reward
+    segment, and the arm shares are below chance in 10 of 10 arm cases. The centre arm share is 5.0% at
+    the sample reward, 4.8% at the sample arm, 0.3% in the centre, 6.4% at the choice arm and 4.8% at
+    the choice reward, so it is below 5% in 3 of 5.
+  deviations:
+  - 'Seven of the paper''s 12 mice: the six MEC-only mice and Lamarr''s days 8 to 19 (114 sessions), as
+    MEC units cannot be identified in the dual-probe sessions (finding 1).'
+  - Decoder re-implemented in numpy and numba (xmaze.py) with the structure of the code's build_model
+    (Sequences/sequences.py at dfbbde1) and the Methods, Decoding (three dynamics, 2-cm bins, movement
+    variance 1, 2% switching, decoded bin as the argmax of the posterior summed over dynamics). replay_trajectory_classification
+    1.4.1 installs but fails with current numpy in Environment.fit_place_grid, and its dense transition
+    is too slow for 2-ms bins here.
+  - Place fields are 2-cm histograms smoothed with a 6-cm Gaussian along each edge, standing in for the
+    package's KDE with position_std 6 cm (assumption).
+  - Each immobility bout is decoded with 1 s of context on either side from uniform initial conditions,
+    where the code decodes the whole session (assumption, for time).
+  - The track graph's nodes (four pokes, two junctions) are estimated from each session's occupancy, as
+    the arena files the code reads were not deposited; arms come out 42 to 55 cm and the centre hallway
+    20 to 31 cm (paper 50 and 30 cm).
+  - Frame rate fitted per session from the sharpness of spatial tuning where it differs from the stated
+    rate by more than 0.25 frames/s (Lamarr days 8 to 19, 51.0 to 51.7; three 59-frame/s sessions, to
+    60); finding 3.
+  - Chance is computed on each session's estimated track by the Methods, Statistics rule (share of the
+    track beyond 20 cm per decoded segment, averaged over positions in the animal's segment), then averaged;
+    at the sample reward it is 5.0, 32.0, 13.2, 39.7, 10.1% against the paper's 4.8, 33.3, 14.3, 38.1,
+    9.5%.
+- claim: fig5-opposite-side-reward
+  outcome: not_reproduced
+  notebook: reproduce_jones_2026.ipynb
+  output: claim:fig5-opposite-side-reward
+  notes: At the sample reward the choice reward share is 41.0% against 18.0% for the sample reward (paired
+    t = 2.84, Holm-corrected p = 0.24 over 10 pairs); at the choice reward the sample reward share is
+    43.8% against 19.7% (t = -3.87, Holm p = 0.066). Divided by chance the shares are 407 against 359
+    and 435 against 392 (Holm p = 1). The direction holds in both but neither difference is significant
+    under either reading, n = 7.
+  deviations:
+  - 'Seven of the paper''s 12 mice: the six MEC-only mice and Lamarr''s days 8 to 19 (114 sessions), as
+    MEC units cannot be identified in the dual-probe sessions (finding 1).'
+  - Decoder re-implemented in numpy and numba (xmaze.py) with the structure of the code's build_model
+    (Sequences/sequences.py at dfbbde1) and the Methods, Decoding (three dynamics, 2-cm bins, movement
+    variance 1, 2% switching, decoded bin as the argmax of the posterior summed over dynamics). replay_trajectory_classification
+    1.4.1 installs but fails with current numpy in Environment.fit_place_grid, and its dense transition
+    is too slow for 2-ms bins here.
+  - Place fields are 2-cm histograms smoothed with a 6-cm Gaussian along each edge, standing in for the
+    package's KDE with position_std 6 cm (assumption).
+  - Each immobility bout is decoded with 1 s of context on either side from uniform initial conditions,
+    where the code decodes the whole session (assumption, for time).
+  - The track graph's nodes (four pokes, two junctions) are estimated from each session's occupancy, as
+    the arena files the code reads were not deposited; arms come out 42 to 55 cm and the centre hallway
+    20 to 31 cm (paper 50 and 30 cm).
+  - Frame rate fitted per session from the sharpness of spatial tuning where it differs from the stated
+    rate by more than 0.25 frames/s (Lamarr days 8 to 19, 51.0 to 51.7; three 59-frame/s sessions, to
+    60); finding 3.
+  - Post hoc tests with pingouin pairwise_tests, parametric, Holm over the 10 pairs (claims).
+- claim: ed8bc-not-vte
+  outcome: not_reproduced
+  notebook: reproduce_jones_2026.ipynb
+  output: claim:ed8bc-not-vte
+  notes: 'Days 1 to 10: head direction circular variance 0.0027 local against 0.0014 nonlocal (paired
+    t = 9.76, p = 6.6e-05); decoded position ahead of the animal 79.8% local against 29.6% nonlocal (t
+    = 9.93, p = 6.0e-05). Days 1 to 20 give the same. The ahead part holds; the variance test, where the
+    paper finds no difference, finds less head movement during nonlocal coding.'
+  deviations:
+  - 'Seven of the paper''s 12 mice: the six MEC-only mice and Lamarr''s days 8 to 19 (114 sessions), as
+    MEC units cannot be identified in the dual-probe sessions (finding 1).'
+  - Decoder re-implemented in numpy and numba (xmaze.py) with the structure of the code's build_model
+    (Sequences/sequences.py at dfbbde1) and the Methods, Decoding (three dynamics, 2-cm bins, movement
+    variance 1, 2% switching, decoded bin as the argmax of the posterior summed over dynamics). replay_trajectory_classification
+    1.4.1 installs but fails with current numpy in Environment.fit_place_grid, and its dense transition
+    is too slow for 2-ms bins here.
+  - Place fields are 2-cm histograms smoothed with a 6-cm Gaussian along each edge, standing in for the
+    package's KDE with position_std 6 cm (assumption).
+  - Each immobility bout is decoded with 1 s of context on either side from uniform initial conditions,
+    where the code decodes the whole session (assumption, for time).
+  - The track graph's nodes (four pokes, two junctions) are estimated from each session's occupancy, as
+    the arena files the code reads were not deposited; arms come out 42 to 55 cm and the centre hallway
+    20 to 31 cm (paper 50 and 30 cm).
+  - Frame rate fitted per session from the sharpness of spatial tuning where it differs from the stated
+    rate by more than 0.25 frames/s (Lamarr days 8 to 19, 51.0 to 51.7; three 59-frame/s sessions, to
+    60); finding 3.
+  - 'Assumption: head direction variance is the circular variance of head direction over the bout, and
+    a decoded bin is ahead when it is the animal''s bin or lies in the half-plane the head points to;
+    the code''s HD_var and ahead-behind distance on the track graph were not reproduced exactly.'
+  - Head direction read as radians (finding 4); it follows the movement direction (mean resultant 0.90
+    at speeds above 10 cm/s).
+  assumed: true
+- claim: ed8dg-quality-reward-vs-not
+  outcome: partially_reproduced
+  notebook: reproduce_jones_2026.ipynb
+  output: claim:ed8dg-quality-reward-vs-not
+  notes: 'Nonlocal bouts within 10 cm of an arm end against others, durations matched: HPD 0.402 against
+    0.405 (p = 0.87), firing rate 47.1 against 45.5 Hz (p = 0.51), percent active 23.0 against 23.5 (p
+    = 0.22), spatial information 0.225 against 0.200 bits/spike (paired t = 3.21, p = 0.019). Three of
+    four have p >= 0.05.'
+  deviations:
+  - 'Seven of the paper''s 12 mice: the six MEC-only mice and Lamarr''s days 8 to 19 (114 sessions), as
+    MEC units cannot be identified in the dual-probe sessions (finding 1).'
+  - Decoder re-implemented in numpy and numba (xmaze.py) with the structure of the code's build_model
+    (Sequences/sequences.py at dfbbde1) and the Methods, Decoding (three dynamics, 2-cm bins, movement
+    variance 1, 2% switching, decoded bin as the argmax of the posterior summed over dynamics). replay_trajectory_classification
+    1.4.1 installs but fails with current numpy in Environment.fit_place_grid, and its dense transition
+    is too slow for 2-ms bins here.
+  - Place fields are 2-cm histograms smoothed with a 6-cm Gaussian along each edge, standing in for the
+    package's KDE with position_std 6 cm (assumption).
+  - Each immobility bout is decoded with 1 s of context on either side from uniform initial conditions,
+    where the code decodes the whole session (assumption, for time).
+  - The track graph's nodes (four pokes, two junctions) are estimated from each session's occupancy, as
+    the arena files the code reads were not deposited; arms come out 42 to 55 cm and the centre hallway
+    20 to 31 cm (paper 50 and 30 cm).
+  - Frame rate fitted per session from the sharpness of spatial tuning where it differs from the stated
+    rate by more than 0.25 frames/s (Lamarr days 8 to 19, 51.0 to 51.7; three 59-frame/s sessions, to
+    60); finding 3.
+  - 'Duration matching: for each bout elsewhere the reward bout of the same session nearest in duration,
+    with replacement.'
+- claim: shuffle-model-controls
+  outcome: partially_reproduced
+  notebook: reproduce_jones_2026.ipynb
+  output: claim:shuffle-model-controls
+  notes: Decoder trained on the session's 2-ms bins permuted in time and applied to the real nonlocal
+    bouts. Reward shares are higher than the shuffled model in all 10 animal-segment cases and significant
+    after Holm correction over the five decoded locations in 8; the two misses are the same-side reward
+    at each reward (sample reward at the sample reward 18.0 against 6.4%, p = 0.054; choice reward at
+    the choice reward 19.7 against 9.2%, p = 0.071). Arm shares are lower in 7 of 10 and the centre arm
+    is not different in 4 of 5 (lower in the centre segment, 0.3 against 3.7%, p = 0.001). Computed under
+    the claim's seed only, not the four further seeds.
+  deviations:
+  - 'Seven of the paper''s 12 mice: the six MEC-only mice and Lamarr''s days 8 to 19 (114 sessions), as
+    MEC units cannot be identified in the dual-probe sessions (finding 1).'
+  - Decoder re-implemented in numpy and numba (xmaze.py) with the structure of the code's build_model
+    (Sequences/sequences.py at dfbbde1) and the Methods, Decoding (three dynamics, 2-cm bins, movement
+    variance 1, 2% switching, decoded bin as the argmax of the posterior summed over dynamics). replay_trajectory_classification
+    1.4.1 installs but fails with current numpy in Environment.fit_place_grid, and its dense transition
+    is too slow for 2-ms bins here.
+  - Place fields are 2-cm histograms smoothed with a 6-cm Gaussian along each edge, standing in for the
+    package's KDE with position_std 6 cm (assumption).
+  - Each immobility bout is decoded with 1 s of context on either side from uniform initial conditions,
+    where the code decodes the whole session (assumption, for time).
+  - The track graph's nodes (four pokes, two junctions) are estimated from each session's occupancy, as
+    the arena files the code reads were not deposited; arms come out 42 to 55 cm and the centre hallway
+    20 to 31 cm (paper 50 and 30 cm).
+  - Frame rate fitted per session from the sharpness of spatial tuning where it differs from the stated
+    rate by more than 0.25 frames/s (Lamarr days 8 to 19, 51.0 to 51.7; three 59-frame/s sessions, to
+    60); finding 3.
+  - One shuffled model per session under the claim's seed; the protocol's five-seed range was not computed
+    for time.
+- claim: fig3j-reward-cells-less-recruited
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs trial outcomes (correct or incorrect), the trial's sample arm or rewarded and unrewarded
+    pokes, or inbound and outbound passes by trial; no file holds a trial table or poke events (finding
+    2).
+- claim: fig5j-sample-reward-paired
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs trial outcomes (correct or incorrect), the trial's sample arm or rewarded and unrewarded
+    pokes, or inbound and outbound passes by trial; no file holds a trial table or poke events (finding
+    2).
+- claim: fig5l-choice-reward-paired
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs trial outcomes (correct or incorrect), the trial's sample arm or rewarded and unrewarded
+    pokes, or inbound and outbound passes by trial; no file holds a trial table or poke events (finding
+    2).
+- claim: ed9ab-paired-stable-days
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs trial outcomes (correct or incorrect), the trial's sample arm or rewarded and unrewarded
+    pokes, or inbound and outbound passes by trial; no file holds a trial table or poke events (finding
+    2).
+- claim: ed9cd-nonmatch-paired
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs trial outcomes (correct or incorrect), the trial's sample arm or rewarded and unrewarded
+    pokes, or inbound and outbound passes by trial; no file holds a trial table or poke events (finding
+    2).
+- claim: ed9e-center-pauses
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs trial outcomes (correct or incorrect), the trial's sample arm or rewarded and unrewarded
+    pokes, or inbound and outbound passes by trial; no file holds a trial table or poke events (finding
+    2).
+- claim: ed9fg-center-no-destination
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs trial outcomes (correct or incorrect), the trial's sample arm or rewarded and unrewarded
+    pokes, or inbound and outbound passes by trial; no file holds a trial table or poke events (finding
+    2).
+- claim: fig5m-more-nonlocal-after-correct
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs trial outcomes (correct or incorrect), the trial's sample arm or rewarded and unrewarded
+    pokes, or inbound and outbound passes by trial; no file holds a trial table or poke events (finding
+    2).
+- claim: fig5m-logistic-accuracy
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs trial outcomes (correct or incorrect), the trial's sample arm or rewarded and unrewarded
+    pokes, or inbound and outbound passes by trial; no file holds a trial table or poke events (finding
+    2).
+- claim: fig3hi-cell-types-equal
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Cell types are classified in the open field; the dandiset holds only X-maze sessions (all 218
+    described "X Maze", one per day), finding 5.
+- claim: ed5b-swr-nonlocal
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: Needs MEC decoding and CA1 units or CA1 LFP in the same session, which only the dual-probe sessions
+    have. In all 104 of them every unit references an electrode of probe 0 (indices up to 382) and none
+    sits on an MEC electrode, though probe 1 lies in MEC, so MEC and CA1 units cannot be told apart (finding
+    1). Their LFP channels are labelled CA1, CA3, DG-mo or cing.
+- claim: ed5c-nonlocal-mostly-outside-swr
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: Needs MEC decoding and CA1 units or CA1 LFP in the same session, which only the dual-probe sessions
+    have. In all 104 of them every unit references an electrode of probe 0 (indices up to 382) and none
+    sits on an MEC electrode, though probe 1 lies in MEC, so MEC and CA1 units cannot be told apart (finding
+    1). Their LFP channels are labelled CA1, CA3, DG-mo or cing.
+- claim: ed6ab-mua-swr
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: Needs MEC decoding and CA1 units or CA1 LFP in the same session, which only the dual-probe sessions
+    have. In all 104 of them every unit references an electrode of probe 0 (indices up to 382) and none
+    sits on an MEC electrode, though probe 1 lies in MEC, so MEC and CA1 units cannot be told apart (finding
+    1). Their LFP channels are labelled CA1, CA3, DG-mo or cing.
+- claim: ed5d-fewer-swr-in-nonlocal-bouts
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: Needs MEC decoding and CA1 units or CA1 LFP in the same session, which only the dual-probe sessions
+    have. In all 104 of them every unit references an electrode of probe 0 (indices up to 382) and none
+    sits on an MEC electrode, though probe 1 lies in MEC, so MEC and CA1 units cannot be told apart (finding
+    1). Their LFP channels are labelled CA1, CA3, DG-mo or cing.
+- claim: ed5ef-mec-ca1-incoherent-in-swr
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: Needs MEC decoding and CA1 units or CA1 LFP in the same session, which only the dual-probe sessions
+    have. In all 104 of them every unit references an electrode of probe 0 (indices up to 382) and none
+    sits on an MEC electrode, though probe 1 lies in MEC, so MEC and CA1 units cannot be told apart (finding
+    1). Their LFP channels are labelled CA1, CA3, DG-mo or cing.
+- claim: ed6cf-overlap-bout-properties
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: Needs MEC decoding and CA1 units or CA1 LFP in the same session, which only the dual-probe sessions
+    have. In all 104 of them every unit references an electrode of probe 0 (indices up to 382) and none
+    sits on an MEC electrode, though probe 1 lies in MEC, so MEC and CA1 units cannot be told apart (finding
+    1). Their LFP channels are labelled CA1, CA3, DG-mo or cing.
+- claim: ed6gi-swr-with-nonlocal-properties
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: Needs MEC decoding and CA1 units or CA1 LFP in the same session, which only the dual-probe sessions
+    have. In all 104 of them every unit references an electrode of probe 0 (indices up to 382) and none
+    sits on an MEC electrode, though probe 1 lies in MEC, so MEC and CA1 units cannot be told apart (finding
+    1). Their LFP channels are labelled CA1, CA3, DG-mo or cing.
+- claim: fig4c-mec-ca1-same-position
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: Needs MEC decoding and CA1 units or CA1 LFP in the same session, which only the dual-probe sessions
+    have. In all 104 of them every unit references an electrode of probe 0 (indices up to 382) and none
+    sits on an MEC electrode, though probe 1 lies in MEC, so MEC and CA1 units cannot be told apart (finding
+    1). Their LFP channels are labelled CA1, CA3, DG-mo or cing.
+- claim: ed7b-mec-ca1-distance
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: Needs MEC decoding and CA1 units or CA1 LFP in the same session, which only the dual-probe sessions
+    have. In all 104 of them every unit references an electrode of probe 0 (indices up to 382) and none
+    sits on an MEC electrode, though probe 1 lies in MEC, so MEC and CA1 units cannot be told apart (finding
+    1). Their LFP channels are labelled CA1, CA3, DG-mo or cing.
+- claim: ed7cd-ca1-nonlocal-independent
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: Needs MEC decoding and CA1 units or CA1 LFP in the same session, which only the dual-probe sessions
+    have. In all 104 of them every unit references an electrode of probe 0 (indices up to 382) and none
+    sits on an MEC electrode, though probe 1 lies in MEC, so MEC and CA1 units cannot be told apart (finding
+    1). Their LFP channels are labelled CA1, CA3, DG-mo or cing.
+- claim: fig4e-fewer-cofiring-pairs
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: Needs MEC decoding and CA1 units or CA1 LFP in the same session, which only the dual-probe sessions
+    have. In all 104 of them every unit references an electrode of probe 0 (indices up to 382) and none
+    sits on an MEC electrode, though probe 1 lies in MEC, so MEC and CA1 units cannot be told apart (finding
+    1). Their LFP channels are labelled CA1, CA3, DG-mo or cing.
+- claim: fig4f-cofiring-pairs-differ
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: Needs MEC decoding and CA1 units or CA1 LFP in the same session, which only the dual-probe sessions
+    have. In all 104 of them every unit references an electrode of probe 0 (indices up to 382) and none
+    sits on an MEC electrode, though probe 1 lies in MEC, so MEC and CA1 units cannot be told apart (finding
+    1). Their LFP channels are labelled CA1, CA3, DG-mo or cing.
+- claim: fig4g-fewer-cospikes
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: Needs MEC decoding and CA1 units or CA1 LFP in the same session, which only the dual-probe sessions
+    have. In all 104 of them every unit references an electrode of probe 0 (indices up to 382) and none
+    sits on an MEC electrode, though probe 1 lies in MEC, so MEC and CA1 units cannot be told apart (finding
+    1). Their LFP channels are labelled CA1, CA3, DG-mo or cing.
+- claim: ed7fg-fast-gamma-decrease
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: Needs MEC decoding and CA1 units or CA1 LFP in the same session, which only the dual-probe sessions
+    have. In all 104 of them every unit references an electrode of probe 0 (indices up to 382) and none
+    sits on an MEC electrode, though probe 1 lies in MEC, so MEC and CA1 units cannot be told apart (finding
+    1). Their LFP channels are labelled CA1, CA3, DG-mo or cing.
+- claim: ed10-bayesian-replication
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: Depends on fig4c-mec-ca1-same-position, blocked because MEC and CA1 units cannot be told apart;
+    the naive Bayesian decoder was not run.
+- claim: ed3jm-decoder-robust
+  outcome: blocked
+  blocked_by: other
+  notes: 'Not run within this attempt''s time: the three X-maze variants (movement variance 6, training
+    on all times, naive Bayesian decoder) each need a further decode of every session (about 20 minutes
+    each with this implementation). The 2D open-field variant has no data (finding 5).'
+- claim: ed6jn-mec-lfp
+  outcome: blocked
+  blocked_by: other
+  notes: Not run within this attempt's time. The single-probe sessions hold one MEC LFP channel each,
+    but on 39 of 114 the channel is labelled 'root' and it varies over days, where the code names one
+    theta channel per mouse; whether the deposited channel is that one was not checked.
+findings:
+- kind: metadata_error
+  severity: critical
+  notebook: reproduce_jones_2026.ipynb
+  output: finding-units-on-probe0
+  statement: In all 104 dual-probe sessions (Curie, Franklin, Lamarr days 1 to 7, Lovelace, Noether, Payne)
+    every unit's electrode_group is probe_0 and its electrode index is 382 or lower, so every unit is
+    located on the hippocampal probe, although probe_1's electrodes lie in MEC (for example ENTm2 in Curie).
+    No unit in these sessions is labelled MEC. Lamarr's unit count falls from 851 on day 7 to 577 on day
+    8, when the CA1 probe was lost, so the files hold units of both probes under probe 0 locations. MEC
+    and CA1 units cannot be told apart, and an analysis that takes the locations as given treats MEC units
+    as hippocampal.
+- kind: data_missing
+  severity: major
+  notebook: reproduce_jones_2026.ipynb
+  output: finding-no-trials
+  statement: No file has a trials table, intervals, nosepoke or reward events, although the paper's Data
+    availability lists trial data among the deposited data. Percent correct, trial outcomes, sample and
+    choice arms by trial and reward delivery cannot be read, which blocks the paper's behavioural and
+    trial-type analyses (Fig. 1b,d, Fig. 3j, Fig. 5i to 5n, Extended Data Fig. 9).
+- kind: metadata_error
+  severity: critical
+  notebook: reproduce_jones_2026.ipynb
+  output: finding-frame-rate
+  statement: Position and head direction are stored with a starting time and a rate. For Franklin, Lamarr
+    and Payne the rate is 51.0 frames/s, but the units' spatial tuning is sharpest at 51.7 (Lamarr day
+    10, 0.32 against 1.00 bits/spike; Franklin day 10, 0.40 against 0.72), so at the stated rate the position
+    drifts against the spikes by about 17 s over a 20-minute session and runs 7 to 131 s past the last
+    spike. Three sessions stored at 59 frames/s (AppleBottom days 16 and 19, StickPin day 3) fit 60. Decoding
+    Lamarr day 10 at the stated rate gives 79% nonlocal immobile time against 10% at the fitted rate.
+- kind: metadata_error
+  severity: minor
+  notebook: reproduce_jones_2026.ipynb
+  output: finding-head-direction-radians
+  statement: Head direction is labelled degrees but holds radians from -pi to pi; read as radians it follows
+    the direction of movement (mean resultant 0.90 while running).
+- kind: data_missing
+  severity: major
+  notebook: reproduce_jones_2026.ipynb
+  output: sanity
+  statement: The dandiset holds only X-maze sessions (one per mouse and day, all described "X Maze").
+    The open-field sessions the paper used to classify grid, border, spatial aperiodic, speed and head
+    direction cells (Fig. 3h,i, Extended Data Fig. 3k) are not in it.
+- kind: metadata_error
+  severity: minor
+  notebook: reproduce_jones_2026.ipynb
+  output: finding-lfp-scale
+  statement: The LFP is labelled volts with a conversion of 1,000,000; the stored values have a standard
+    deviation of about 44, so the converted signal is tens of megavolts. The conversion is likely 1e-6
+    (values in microvolts). On 39 of the 114 single-probe sessions the LFP channel's location is 'root'.
+- kind: metadata_insufficient
+  severity: minor
+  statement: The arena coordinates (poke, door and junction positions) that the paper's code uses to build
+    the track graph, linearize position and assign maze segments are not in the files; they had to be
+    estimated from each session's occupancy.
+- kind: methods_unavailable
+  statement: 'Question for the authors: how were the repeated measures tests over days (Extended Data
+    Fig. 3b,c and 9a,b) run when mice miss days? Every mouse in the dandiset misses at least one day,
+    so a repeated measures ANOVA or Friedman test drops them; this attempt used a mixed model with day
+    as a factor (ed3bc-stable-over-days).'
+- kind: methods_unavailable
+  statement: 'Question for the authors: how were the four depth bins of Fig. 3g defined (fixed depths
+    below the MEC border, or quantiles), and how was the border applied to Lamarr''s 4-shank MEC probe
+    after its CA1 probe was lost? This attempt used equal-width bins over the recorded range and quartiles
+    (fig3fg-ventral-recruitment).'
+- kind: methods_unavailable
+  statement: 'Question for the authors: how are head direction variance and the ahead-of-animal fraction
+    of Extended Data Fig. 8b,c computed (sequences.py HD_var and frac_ahead_of_animal were not reproduced
+    exactly)? This attempt used the circular variance over the bout and the half-plane the head points
+    to (ed8bc-not-vte).'
