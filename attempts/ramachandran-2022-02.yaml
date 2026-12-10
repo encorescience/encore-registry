@@ -25,13 +25,14 @@ outcomes:
   outcome: not_reproduced
   notebook: reproduce_ramachandran_2022.ipynb
   output: claim:fig3a-psth-shape
-  notes: The average PSTH over the 1,119 units of the main sessions in the 120 trials before ultrasound shows a burst
-    at 0-20 ms (0.16 spikes per trial in the 10-20 ms bin), a trough at 20-60 ms and a lower, longer second wave peaking
-    at 80-90 ms (0.025), but the trough stays above baseline (lowest bin 0.0052 at 50 ms with 10 ms bins, 3.2 SDs of
-    the average's baseline bins; 2.7 SDs with 5 ms and 3.4 with 20 ms bins), and the average is 0.0099 above baseline
-    at 0.5 s. So the criterion's bins at or below baseline are absent with 5, 10 and 20 ms bins. The full shape holds
-    for 44.5%, 40.4% and 33.0% of single units, for the average of 28 of 60 sessions (10 ms bins) and for the average
-    of the 10 Hz sessions; in 45 of 60 sessions the lowest bin after the burst is at or below baseline within 0.1 s.
+  notes: The average PSTH over all 1,119 units of the main sessions (1,114 with a spike in the window) in the 120 trials
+    before ultrasound shows a burst at 0-20 ms (0.16 spikes per trial in the 10-20 ms bin), a trough at 20-60 ms and
+    a lower, longer second wave peaking at 80-90 ms (0.025), but the trough stays above baseline (lowest bin 0.0052 at
+    50 ms with 10 ms bins, 3.2 SDs of the average's baseline bins; 2.7 SDs with 5 ms and 3.4 with 20 ms bins), and the
+    average is 0.0099 above baseline at 0.5 s. So the criterion's bins at or below baseline are absent with 5, 10 and
+    20 ms bins. The full shape holds for 44.5%, 40.4% and 33.0% of the 1,114 single units with a spike, for the average
+    of 28 of 60 sessions (10 ms bins) and for the average of the 10 Hz sessions; in 45 of 60 sessions the lowest bin
+    after the burst is at or below baseline within 0.1 s.
   deviations:
   - The stimulus times, the end of ultrasound and the split of each file into its ultrasound and sham sessions are recovered
     from the spikes, as the dataset holds none of them (assumed; see the notebook's layout section and clock check).
@@ -146,9 +147,9 @@ outcomes:
   blocked_by: data_missing
   notes: No file or session in the dataset is labelled as a control or baseline session; every identifier names an SRF
     and sham (cell finding-condition-counts). The five control sessions in three rats the paper reports cannot be identified.
-    In eight files 6 to 29 min of recording lie between the end of an ultrasound session's 60 min block and the start
-    of the sham part (66 to 89 min where the protocol gives 60; layout cell); they are unlabelled and far shorter than
-    a 95 min session, so they cannot be taken as control sessions.
+    In eight files 66 to 89 min pass between the end of ultrasound and the start of the sham part, where the protocol
+    gives 60 (layout cell). No join is found between them, so the extra 6 to 29 min run on from the ultrasound session's
+    post block; they are unlabelled and far shorter than a 95 min session, so they cannot be taken as control sessions.
 - claim: control-vs-sham-firing
   outcome: blocked
   blocked_by: data_missing
@@ -157,14 +158,16 @@ outcomes:
   outcome: reproduced
   notebook: reproduce_ramachandran_2022.ipynb
   output: claim:fig3c-increase-duration
-  measured: 10.0
-  notes: Under E1, 21 of 34 usable ultrasound sessions (of 38) have an elevated first post bin; median duration 10 min,
-    9 stay elevated to the last bin (3 of them in post blocks shorter than 55 min). Under E2, 26 sessions, median 17.5
-    min, 13 to the last bin. Both in 9 to 22 min. With only sessions whose post block is 55 min or more, the medians
-    are 15 min (E1, 6 to the end) and 22.5 min (E2). For reference 4 of 22 sham sessions have an elevated first bin under
-    E1 (none to the end) and 9 under E2 (median 25 min). Four ultrasound sessions have fewer than three pre-ultrasound
-    bins. A session's series now ends at its first bin outside the block (a standard choice; before the first verification
-    missing bins were dropped wherever they fell).
+  measured: 15.0
+  notes: 'In the main analysis, the 30 ultrasound sessions of 38 whose post block is 55 min or more (27 usable), 15 have
+    an elevated first post bin under E1; median duration 15 min, 6 to the last bin. Under E2, 20 sessions, median 22.5
+    min (just outside 9 to 22), 9 to the last bin. The E1 median meets the criterion. The median pools the two groups
+    the claim names: under E1, 7 of the 15 last 5 min, 2 last 15 min and 6 last to the end, so the median over the 9
+    that end is 5 min and only 2 fall in 10 to 20 min, and 6 of 15 lasting to the end is more than occasionally; this
+    is asked of a reader in questions/ramachandran-2022.yaml. With every post-block length, E1 gives 21 sessions, median
+    10 min, 9 to the end, and E2 26, median 17.5 min, 13 to the end. For reference 4 of 22 sham sessions have an elevated
+    first bin under E1 (none to the end) and 9 under E2 (median 25 min). A session''s series ends at its first bin outside
+    the block (a standard choice; before the first verification missing bins were dropped wherever they fell).'
   deviations:
   - The stimulus times, the end of ultrasound and the split of each file into its ultrasound and sham sessions are recovered
     from the spikes, as the dataset holds none of them (assumed; see the notebook's layout section and clock check).
@@ -177,8 +180,10 @@ outcomes:
     Preprocessing and Analysis, paragraph 1). The lock check was added after the first verification and drops four sessions
     that the earlier selection kept. Variants with every session length, without the lock check and with the stricter
     G2 are in cell variant-selection; the STTC windows are clipped to each session''s blocks.'
-  - A session whose post block is shorter than 60 min counts as lasting to the end when elevated through its last bin;
-    the variant with post blocks of 55 min or more is shown (assumed).
+  - A post block much shorter than the protocol's 60 min cannot show whether a change lasts to the end of the session,
+    so the duration claims use only the sessions whose post block is 55 min or more (assumed). Before the second revision
+    such sessions counted as lasting to the end when elevated through their last bin; the verifier found that unreasonable
+    for blocks far shorter than 60 min, and that analysis is shown as a variant.
   assumed: true
 - claim: fig4a-correlation-vs-sham
   outcome: not_reproduced
@@ -187,10 +192,12 @@ outcomes:
   notes: 'Pair STTC change against sham; 50, 100 and 125 Hz differ (corrected p 4.6e-12, 3.5e-41, 2.5e-13 under B1),
     75 Hz does not (mean 0.0068 against 0.0010, p 0.71), and 10 Hz does (corrected p 0.025 under B1, 0.006 under B2),
     so neither the full nor the partial criterion holds. The 10 Hz difference rests on one session: leaving out BH256_10sham
-    gives p 0.86, leaving out any other gives corrected p 0.007 to 0.022 under B1. With one mean per session no SRF differs
-    from sham (uncorrected p 0.059 to 0.95). The outcome rests on the session selection: with every session length all
-    four differ and 10 Hz does not under B1 (0.064), which reproduces the claim; pooling every sham copy (10 Hz 0.060
-    under B1) and G2 give three of four with 10 Hz not differing, the partial outcome.'
+    gives p 0.86, leaving out any other gives corrected p 0.007 to 0.022 under B1. BH256_10sham is weakly locked; it
+    passes G1 but fails G2 (lock ratio 1.46), has a single 10-min baseline bin and an 18.2-min post block. With one mean
+    per session no SRF differs from sham (uncorrected p 0.059 to 0.95). The outcome rests on the session selection: with
+    every session length all four differ and 10 Hz does not under B1 (0.064), which reproduces the claim; pooling every
+    sham copy (10 Hz 0.060 under B1) and G2 give three of four with 10 Hz not differing, the partial outcome. So the
+    outcome rests on the length rule and on choosing G1 over G2.'
   deviations:
   - The stimulus times, the end of ultrasound and the split of each file into its ultrasound and sham sessions are recovered
     from the spikes, as the dataset holds none of them (assumed; see the notebook's layout section and clock check).
@@ -220,7 +227,7 @@ outcomes:
   notes: 100 Hz has the highest mean (0.040) and median (0.022) pair change and differs from 10, 50, 75, 125 Hz and sham
     (corrected p 0.010 or smaller under B1 and B2; against 125 Hz uncorrected p 4.8e-4), five of the six other groups,
     under readings (a) and (b). Control, the sixth, is missing. Without the lock check it differs from four (not 125
-    Hz, corrected p 0.87 under B1).
+    Hz, corrected p 0.87 under B1, 0.25 under B2).
   deviations:
   - The stimulus times, the end of ultrasound and the split of each file into its ultrasound and sham sessions are recovered
     from the spikes, as the dataset holds none of them (assumed; see the notebook's layout section and clock check).
@@ -338,16 +345,18 @@ outcomes:
   notebook: reproduce_ramachandran_2022.ipynb
   output: claim:fig4ce-correlation-duration
   measured:
-  - 0.509
+  - 0.46
   - 10.0
-  notes: With the cases taken as all ultrasound sessions (b), 5-min bins and rule E1, the fraction of significant-pair
-    groups lasting to the last bin is 0.509 (S1, 10-min baseline, 55 cases), 0.500 (S2, 10-min), 0.547 and 0.523 (S1,
-    S2, 5-min), with a median duration of the others of 10 min; 6 of 48 readings meet the full criterion. With the 50
-    Hz sessions only (a) the fraction is 0.67 to 0.87. Eight of the cases lasting to the end (S1, 10-min) are in post
-    blocks shorter than 55 min; without those sessions 45 cases remain, 0.444 last to the end and the others' median
-    is 10 min, inside the partial band only. A case's series ends at its first bin outside the block (a standard choice,
-    changed after the first verification). Measured values are for the first matching reading the criterion lists, (b)
-    S1 with 10-min baseline, 5-min bins, E1.
+  notes: In the main analysis, the ultrasound sessions whose post block is 55 min or more, 8 of 48 readings meet the
+    full criterion. With all ultrasound sessions (b), 5-min bins and E1, S1 and S2 with 5-min baselines give fractions
+    lasting to the last bin of 0.460 (50 cases) and 0.451 (51), median of the others 10 min; under S3 with either baseline,
+    5-min bins and E2 give 0.489 (b) and 0.500 (a, 50 Hz sessions), medians 15 and 17.5 min, and 10-min bins and E1 give
+    0.488 (b), median 10 min. The first reading, S1 with a 10-min baseline, 5-min bins and E1, gives 0.444 (45 cases),
+    in the partial band only; 27 of the 48 readings are in the partial band only and 13 outside it, so the pass is narrow.
+    With every post-block length (the analysis before the second revision) 6 of 48 readings meet the criterion (S1, 10-min
+    baseline, 0.509 of 55 cases) and 8 of the cases lasting to the end are in post blocks shorter than 55 min. A case's
+    series ends at its first bin outside the block (a standard choice, changed after the first verification). Measured
+    values are for the first matching reading in the notebook's order, (b) S1 with 5-min baseline, 5-min bins, E1.
   deviations:
   - The stimulus times, the end of ultrasound and the split of each file into its ultrasound and sham sessions are recovered
     from the spikes, as the dataset holds none of them (assumed; see the notebook's layout section and clock check).
@@ -360,8 +369,10 @@ outcomes:
     Preprocessing and Analysis, paragraph 1). The lock check was added after the first verification and drops four sessions
     that the earlier selection kept. Variants with every session length, without the lock check and with the stricter
     G2 are in cell variant-selection; the STTC windows are clipped to each session''s blocks.'
-  - A session whose post block is shorter than 60 min counts as lasting to the end when elevated through its last bin;
-    the variant with post blocks of 55 min or more is shown (assumed).
+  - A post block much shorter than the protocol's 60 min cannot show whether a change lasts to the end of the session,
+    so the duration claims use only the sessions whose post block is 55 min or more (assumed). Before the second revision
+    such sessions counted as lasting to the end when elevated through their last bin; the verifier found that unreasonable
+    for blocks far shorter than 60 min, and that analysis is shown as a variant.
   assumed: true
 - claim: fig4fh-few-neurons-drive-changes
   outcome: reproduced
@@ -371,7 +382,8 @@ outcomes:
     sessions, a median 12.5% of the units of those sessions. Under S3, hub pairs are more than half of the significant
     pairs in 3 of 3 100 Hz hub sessions and 1 of 3 50 Hz hub sessions (BH246_50sham, 0.80; the others 0.36 and 0.44),
     so the criterion holds under R1 and not under R2; under S1 and S2 in 2 100 Hz sessions and no 50 Hz session, so the
-    outcome rests on reading S3 and on R1.
+    outcome rests on reading S3, on R1, and at 50 Hz on the single session BH246_50sham. Sham sessions have hubs at a
+    similar rate (3 of 22).
   deviations:
   - The stimulus times, the end of ultrasound and the split of each file into its ultrasound and sham sessions are recovered
     from the spikes, as the dataset holds none of them (assumed; see the notebook's layout section and clock check).
@@ -453,22 +465,29 @@ findings:
 - kind: other
   about: data
   severity: critical
+  versions: &id001
+  - 0.220820.1811
+  - 0.220927.0404
   statement: Each rat's sham session is deposited in every file of that rat (two or three files), each copy sorted separately.
-    Every file holds its own ultrasound session followed by the rat's sham session; in the shared part the same spikes
-    fall on the same samples at a fixed lag (for BH249, 27 to 29% of spikes against 0.2% at chance). Nothing in the files
-    or the identifiers (BH249_100sham, BH249_125sham, BH249_50sham) says that the sham part is the same recording, so
-    an analysis that takes each file's sham part as a session counts most sham recordings two or three times.
+    Every file holds its own ultrasound session followed by the rat's sham session. In all 56 files of the 27 rats with
+    more than one file (three rats have a single file), a stretch of the file holds spikes that fall on the same samples
+    as another file's spikes at a fixed lag, at least 4% of spikes in the best 10 min against at most 0.3% at chance;
+    for BH249, 27 to 29% against 0.2%. Nothing in the files or the identifiers (BH249_100sham, BH249_125sham, BH249_50sham)
+    says that the sham part is the same recording, so an analysis that takes each file's sham part as a session counts
+    most sham recordings two or three times.
   notebook: reproduce_ramachandran_2022.ipynb
   output: finding-sham-shared
 - kind: other
   about: data
   severity: major
+  versions: *id001
   statement: The 118 assets are 59 recordings; 57 are deposited twice and one (BH243_100sham) three times, under different
     asset paths, with identical spike times. Only BH274_75sham is deposited once.
   notebook: reproduce_ramachandran_2022.ipynb
   output: finding-duplicate-assets
 - kind: metadata_insufficient
   severity: major
+  versions: *id001
   statement: The files hold only spike times. There are no peripheral stimulus times (the paper's EMG artifact times),
     no ultrasound times, no epochs or trials, and nothing that says each file holds two sessions or where they and the
     30 min and 60 min blocks begin. The ultrasound period itself is not in the recording; the blocks are joined. This
@@ -478,12 +497,14 @@ findings:
   output: finding-no-timing-or-depth
 - kind: data_missing
   severity: major
+  versions: *id001
   statement: There is no electrodes table and no unit depth or channel, so the paper's layer analysis (Figure 5) cannot
     be repeated.
   notebook: reproduce_ramachandran_2022.ipynb
   output: finding-no-timing-or-depth
 - kind: data_missing
   severity: major
+  versions: *id001
   statement: No control (no-ultrasound baseline) session is in the dataset; the paper reports five in three rats. The
     counts also differ from the paper's, 16 recordings at 100 Hz and 13 at 50 Hz where the paper reports 15 and 15 (10,
     75 and 125 Hz match at 10).
@@ -491,6 +512,7 @@ findings:
   output: finding-condition-counts
 - kind: metadata_error
   severity: minor
+  versions: *id001
   statement: 56 of the 118 asset paths carry a session date (ses-20211103 in 55, ses-20211021 in one) that is not the
     file's session_start_time; one copy of almost every recording is filed under 2021-11-03 whatever the rat.
   notebook: reproduce_ramachandran_2022.ipynb
@@ -508,9 +530,11 @@ findings:
     sessions (15, 15, 10, 10, 10) and a sham session in each of 30 rats, plus five control sessions.
 - kind: metadata_insufficient
   severity: minor
+  versions: *id001
   statement: 'In eight files (BH243_100sham, BH243_50sham, BH247_100sham, BH266_50sham, BH270_75sham, BH272_75sham, BH275_75sham,
     BH277_100sham) 66 to 89 min pass between the end of ultrasound and the start of the sham part, where the protocol
-    gives 60: 6 to 29 min of recording that nothing in the files labels or explains.'
+    gives 60: 6 to 29 min of recording, continuous with the ultrasound session''s post block, that nothing in the files
+    labels or explains.'
 verifications:
 - date: '2026-12-10'
   kind: agent
@@ -522,8 +546,9 @@ verifications:
     variant crossed into neighbouring blocks (now clipped); there was no quality gate on the recovered stimulus times
     (the lock check G1 is now part of the selection, with G2 and no check as variants); stimulus_times absorbs a latency
     change after ultrasound, which it judged minor with 0.5 s windows (now said in the helper''s docstring, no change);
-    pooling pairs as independent observations follows the paper but makes the paper''s p bounds not comparable (session-level
-    tests now shown for the firing and correlation group claims). Its report is transcripts/ramachandran-2022/verifier-1-report.md.'
+    pooling pairs as independent observations follows the paper but makes the paper''s p bounds not comparable, and BH249
+    has three ultrasound files and the kept session counts differ from the paper''s, which it said does not bear on a
+    conclusion (session-level tests now shown for the firing and correlation group claims). Its report is transcripts/ramachandran-2022/verifier-1-report.md.'
   results:
   - claim: fig3a-psth-shape
     agrees: true
@@ -725,3 +750,178 @@ verifications:
     outcome: blocked
     reason: Same reason as fig5-condition-levels-kept.
     response: No change.
+- date: '2026-12-10'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: 'The full executed notebook of the first revision, the helper module tfus.py, the claims file and the attempt
+    record, with the paper''s full text. Besides the outcomes it found sentences the outputs did not support: the summary
+    said every recording is deposited two or three times (BH274_75sham is deposited once) and that one copy of every
+    recording is filed under 2021-11-03 (55 of 59), and the summary, README and finding 1 said the sham session is in
+    every file of the rat where cell 12 finds a shared part in 55 of 59 files (none for BH252_100sham, BH265_75sham,
+    BH279_100sham, BH280_100sham). In reply the finding cell now tests every file: three of those four files are their
+    rat''s only file, and BH252_100sham shares its sham part with BH252_50sham at a fraction (4%) below the layout helper''s
+    threshold, so all 56 files of rats with more than one file share it; the summary and README now give these counts.
+    Its report is transcripts/ramachandran-2022/verifier-2-report.md.'
+  results:
+  - claim: fig3a-psth-shape
+    agrees: true
+    outcome: not_reproduced
+    reason: The lowest bin after the burst is 2.7 to 3.4 baseline SDs above baseline. The assumption is stated. Separately,
+      the text says the average PSTH is over the 1,119 units while the cell counts shapes of 1114 units, and the outputs
+      do not show which units the average uses.
+    response: The cell now prints that the average is over all 1,119 units, 1,114 of them with a spike in the window,
+      and that the per-unit shape counts use those 1,114; the conclusion and notes say so. No change of outcome.
+  - claim: fig3b-ultrasound-increase-vs-sham
+    agrees: true
+    outcome: reproduced
+    reason: 5 of 5 SRFs hold under both B1 and B2. The pooled-units assumption is stated, and the session-level p values
+      (0.11 to 0.50) are disclosed.
+    response: No change of outcome.
+  - claim: fig3b-sham-no-increase
+    agrees: true
+    outcome: reproduced
+    reason: Agreed (cell 29).
+    response: No change of outcome.
+  - claim: fig3b-10hz-highest
+    agrees: true
+    outcome: not_reproduced
+    reason: Agreed (cell 32).
+    response: No change of outcome.
+  - claim: fig3b-75hz-least
+    agrees: true
+    outcome: not_reproduced
+    reason: Agreed (cell 35).
+    response: No change of outcome.
+  - claim: fig3b-control
+    agrees: true
+    outcome: blocked
+    reason: Agreed, shown in cells 4, 7 and 10. The notes and cell 72 say the extra minutes lie between the end of an
+      ultrasound session's 60 min block and the start of the sham part, but cell 12 shows no join near 60 min in these
+      files (BH243_50sham has joins at 30.4, 97.3 and 127.5) and the post blocks run 66.9 to 71.4 min; the extra minutes
+      are continuous with the post block, not a separate segment.
+    response: The notes, the section on claims not tested and finding 9 now say the extra minutes run on from the post
+      block with no join between. No change of outcome.
+  - claim: control-vs-sham-firing
+    agrees: true
+    outcome: blocked
+    reason: Agreed, shown in cells 4, 7 and 10.
+    response: No change of outcome.
+  - claim: fig3c-increase-duration
+    agrees: true
+    outcome: reproduced
+    reason: 'It holds in the variant without short post blocks too (E1 median 15 min). The claims file''s criterion takes
+      the median over all sessions with an elevated first bin, so it mixes the generally and occasionally groups: under
+      E1, 9 of 21 sessions last 5 min and 9 last to the end, only 3 fall in 10 to 20 min, and the median over the sessions
+      that end is 5 min. Occasionally sits poorly with 9 of 21.'
+    response: 'The analysis now uses only sessions whose post block is 55 min or more (see fig4ce-correlation-duration):
+      E1 median 15 min, 6 of 15 to the end, measured 15. The cell now prints the median over the sessions that end (5
+      min under E1) and how many fall in 10 to 20 min (2); the notes and conclusion state the weakness, and it is asked
+      of a reader in questions/ramachandran-2022.yaml. The criterion is applied as written. No change of outcome.'
+  - claim: fig4a-correlation-vs-sham
+    agrees: true
+    outcome: not_reproduced
+    reason: Agreed, but fragile. The 10 Hz difference that decides it comes from BH256_10sham, which the record does
+      not flag. That session fails G2 (ratio 1.46), has a single 10-min baseline bin and an 18.2-min post block. Under
+      G2 the outcome would be partial, so the outcome rests on choosing G1 over G2 as well as on the length rule.
+    response: The notes and the conclusion now flag BH256_10sham, its G2 failure, single baseline bin and short post
+      block (printed in the claim cell), and say the outcome rests on the length rule and on G1 over G2. No change of
+      outcome.
+  - claim: fig4a-control-only-100hz
+    agrees: true
+    outcome: blocked
+    reason: Agreed, shown in cells 4, 7 and 10.
+    response: No change of outcome.
+  - claim: fig4a-100hz-highest
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agreed (cell 46). The notes cite corrected p 0.87 under B1 without the lock check, which the current outputs
+      do not print; cell 19 gives only the count 4.
+    response: The claim cell now prints 100 against 125 Hz without the lock check (uncorrected p 0.042, corrected 0.87
+      under B1 and 0.25 under B2). No change of outcome.
+  - claim: fig4a-50hz-lowest
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agreed (cell 49).
+    response: No change of outcome.
+  - claim: fig4a-direction-by-srf
+    agrees: true
+    outcome: reproduced
+    reason: Agreed (cell 52).
+    response: No change of outcome.
+  - claim: fig4b-significant-change-ratio
+    agrees: true
+    outcome: reproduced
+    reason: Agreed (cell 55).
+    response: No change of outcome.
+  - claim: fig4-mixed-changes
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agreed (cell 58).
+    response: No change of outcome.
+  - claim: fig4ce-correlation-duration
+    agrees: false
+    outcome: partially_reproduced
+    reason: 'The main reading gives 0.509, but it depends on the assumption that a case lasting through a short post
+      block lasts to the end. That assumption is stated but not reasonable for blocks far shorter than 60 min: BH269_10sham
+      (11.5 min), BH301_50sham (25.2) and BH249_50sham (28.5) count as lasting the session. Without the post blocks under
+      55 min the fraction is 0.444, inside the partial band only, and that variant is shown for one reading only. Unless
+      some reading reaches 0.45 to 0.55 without those blocks, it rates this partially_reproduced. The pass also comes
+      from 6 of 48 readings.'
+    response: 'The assumption is revised: both duration claims now use only the sessions whose post block is 55 min or
+      more, and the cell runs all 48 readings that way. 8 of 48 meet the full criterion, among them (b) S1 and S2 with
+      5-min baselines, 5-min bins, E1 (0.460 and 0.451, median of the others 10 min) and S3 with E2 (0.489 for (b), 0.500
+      for (a)). As a reading reaches 0.45 to 0.55 without the short blocks, the condition the verifier set is met, and
+      the verified outcome is kept, reproduced, with measured 0.46 and 10 min. The disagreement is recorded here; the
+      notes say the first reading (S1, 10-min baseline) gives 0.444 and the pass is narrow.'
+  - claim: fig4fh-few-neurons-drive-changes
+    agrees: true
+    outcome: reproduced
+    reason: Agreed, with reservations. Reading R1 is stated. It rests on S3 and on a single 50 Hz session, BH246_50sham
+      at 0.80; under S1 and S2 no 50 Hz session holds. Sham has hubs at a similar rate (3 of 22 sessions).
+    response: The notes and the conclusion now say the outcome rests on S3, R1 and the single 50 Hz session BH246_50sham,
+      and that sham has hubs at a similar rate. No change of outcome.
+  - claim: correlation-75hz-least
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agreed (cell 67).
+    response: No change of outcome.
+  - claim: large-correlation-change-with-firing-change
+    agrees: true
+    outcome: reproduced
+    reason: Agreed, under F1, which is the claims file's own reading (cell 70).
+    response: No change of outcome.
+  - claim: fig5-condition-levels-kept
+    agrees: true
+    outcome: blocked
+    reason: Agreed, shown in cells 4, 7 and 10.
+    response: No change of outcome.
+  - claim: fig5b-100hz-l3-above-l5
+    agrees: true
+    outcome: blocked
+    reason: Agreed, shown in cells 4, 7 and 10.
+    response: No change of outcome.
+  - claim: fig5c-50hz-no-layer-difference
+    agrees: true
+    outcome: blocked
+    reason: Agreed, shown in cells 4, 7 and 10.
+    response: No change of outcome.
+  - claim: fig5d-sham-l5-not-significant
+    agrees: true
+    outcome: blocked
+    reason: Agreed, shown in cells 4, 7 and 10.
+    response: No change of outcome.
+  findings:
+  - finding: 1
+    agrees: true
+    reason: 'Cell 8 shows BH249_100sham against BH249_125sham and BH249_50sham: at fixed lags of -73.7 s and -1967.9
+      s, 0.275 and 0.290 of spikes fall on the same sample, against 0.002 at chance, exactly what the finding states
+      for BH249. Cell 8 does not show the general statement (every file); cell 12 supports it for 55 of 59 files, and
+      the statement should say 55 of 59 or name the exceptions. The finding gives no versions or fixed_in. Critical is
+      right: one sham recording is deposited as two or three sessions inside files whose identifiers name different SRFs,
+      nothing in the files says so, and an analysis that takes each file''s sham part as a session counts sham recordings
+      two or three times.'
+    response: 'Severity kept at critical. Cell finding-sham-shared now tests every file: all 56 files of the 27 rats
+      with more than one file share a stretch with another file of the rat (at least 4% of spikes in the best 10 min
+      against at most 0.3% at chance); the other three are their rat''s only file. The statement now says so. The version
+      cell now shows that both published versions and the draft hold the same asset ids, so the finding, and the other
+      findings about the data, give versions 0.220820.1811 and 0.220927.0404.'
