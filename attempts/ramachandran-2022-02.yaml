@@ -535,6 +535,18 @@ findings:
     BH277_100sham) 66 to 89 min pass between the end of ultrasound and the start of the sham part, where the protocol
     gives 60: 6 to 29 min of recording, continuous with the ultrasound session''s post block, that nothing in the files
     labels or explains.'
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: Each of the 30 rats has a single session_start_time, at midnight, on 30 consecutive days from 2021-11-03
+    to 2021-12-02 in the order of the animal numbers, so every file of a rat carries the same date. These look like
+    placeholders, not recording dates.
+  notebook: earlier_findings.ipynb
+  output: earlier-finding-4
+  versions:
+  - 0.220820.1811
+  - 0.220927.0404
+  found: on_prompt
 verifications:
 - date: '2026-12-10'
   kind: agent
@@ -925,3 +937,85 @@ verifications:
       against at most 0.3% at chance); the other three are their rat''s only file. The statement now says so. The version
       cell now shows that both published versions and the draft hold the same asset ids, so the finding, and the other
       findings about the data, give versions 0.220820.1811 and 0.220927.0404.'
+reconciliation:
+  earlier: ramachandran-2022-01
+  date: '2026-12-10'
+  blind: true
+  findings:
+  - finding: 1
+    status: still_present
+    now: 1
+    note: Both attempts find that each file holds its own ultrasound session followed by the rat's sham session, the same recording in every file of the rat; this attempt shows it by spikes on the same samples at a fixed lag in all 56 files of the 27 rats with more than one file.
+  - finding: 2
+    status: still_present
+    now: 3
+    note: This attempt finds no stimulus or ultrasound times (its finding 3), no electrodes table or unit depths (finding 4) and no control sessions (finding 5), the same gaps the earlier finding lists.
+  - finding: 3
+    status: still_present
+    now: 2
+    note: Both find the 118 assets are 59 recordings with identical spike times, 57 deposited twice and BH243_100sham three times.
+  - finding: 4
+    status: still_present
+    now: 10
+    note: This attempt reports only the asset path dates (its finding 6); earlier_findings.ipynb, cell earlier-finding-4, shows one session_start_time per rat on 30 consecutive days from 2021-11-03 to 2021-12-02 in animal order, all at midnight, and 59 of 118 paths labelled ses-20211103.
+  - finding: 5
+    status: still_present
+    now: 5
+    note: Both find 16 recordings at 100 Hz and 13 at 50 Hz where the Methods give 15 each, with 10, 75 and 125 Hz matching at 10.
+  - finding: 6
+    status: still_present
+    now: 7
+    note: This attempt asks the same question, which standard deviation of the baseline correlation defines a significant change, as the first of its questions for the authors.
+  - finding: 7
+    status: still_present
+    now: 8
+    note: Both point to the same passage, the thirty sessions of Statistical Analysis against the 60 ultrasound, 30 sham and five control sessions of the Methods.
+  outcomes:
+  - claim: fig3a-psth-shape
+    earlier: blocked
+    cause: reading
+    choice: Whether the peripheral stimulus onsets, which the paper takes from the EMG artifact and the files do not hold, may be recovered from the stimulus-locked phase of the spikes; the earlier attempt did not recover them and blocked, this attempt recovered them as an assumption.
+    note: The earlier attempt blocked it because the stimulus onsets, which the paper takes from the EMG artifact, are not in the dandiset; this attempt recovered them from the 5 s stimulus lock of the spikes (periodic within each block, phased at the population response) and tested the claim. This attempt finds the burst, trough and second wave in the average PSTH of 1,114 units, but the trough stays above baseline (lowest bin 0.0052, 3.2 SDs of the baseline bins).
+    confidence: high
+  - claim: fig3b-ultrasound-increase-vs-sham
+    earlier: blocked
+    cause: reading
+    choice: Whether the peripheral stimulus onsets, which the paper takes from the EMG artifact and the files do not hold, may be recovered from the stimulus-locked phase of the spikes; the earlier attempt did not recover them and blocked, this attempt recovered them as an assumption.
+    note: The earlier attempt blocked it because the stimulus onsets, which the paper takes from the EMG artifact, are not in the dandiset; this attempt recovered them from the 5 s stimulus lock of the spikes (periodic within each block, phased at the population response) and tested the claim. This attempt finds every SRF above sham (mean change 0.03 to 0.30 against -0.17, corrected p 1.4e-9 to 2.1e-3 under B1).
+    confidence: high
+  - claim: fig3b-sham-no-increase
+    earlier: blocked
+    cause: reading
+    choice: Whether the peripheral stimulus onsets, which the paper takes from the EMG artifact and the files do not hold, may be recovered from the stimulus-locked phase of the spikes; the earlier attempt did not recover them and blocked, this attempt recovered them as an assumption.
+    note: The earlier attempt blocked it because the stimulus onsets, which the paper takes from the EMG artifact, are not in the dandiset; this attempt recovered them from the 5 s stimulus lock of the spikes (periodic within each block, phased at the population response) and tested the claim. This attempt finds a sham mean change of -0.17 (415 units, 22 sessions), with the outlier decreases from 2 sessions under O1.
+    confidence: high
+  - claim: fig3b-10hz-highest
+    earlier: blocked
+    cause: reading
+    choice: Whether the peripheral stimulus onsets, which the paper takes from the EMG artifact and the files do not hold, may be recovered from the stimulus-locked phase of the spikes; the earlier attempt did not recover them and blocked, this attempt recovered them as an assumption.
+    note: The earlier attempt blocked it because the stimulus onsets, which the paper takes from the EMG artifact, are not in the dandiset; this attempt recovered them from the 5 s stimulus lock of the spikes (periodic within each block, phased at the population response) and tested the claim. This attempt finds the highest mean change at 10 Hz (0.30) but not significantly above 75 Hz (p 0.17) or, under B1, 125 Hz (corrected 0.52).
+    confidence: high
+  - claim: fig3b-75hz-least
+    earlier: blocked
+    cause: reading
+    choice: Whether the peripheral stimulus onsets, which the paper takes from the EMG artifact and the files do not hold, may be recovered from the stimulus-locked phase of the spikes; the earlier attempt did not recover them and blocked, this attempt recovered them as an assumption.
+    note: The earlier attempt blocked it because the stimulus onsets, which the paper takes from the EMG artifact, are not in the dandiset; this attempt recovered them from the 5 s stimulus lock of the spikes (periodic within each block, phased at the population response) and tested the claim. This attempt finds the least firing change at 50 Hz (0.03), with 75 Hz third lowest (0.15).
+    confidence: high
+  - claim: fig3c-increase-duration
+    earlier: blocked
+    cause: reading
+    choice: Whether the peripheral stimulus onsets, which the paper takes from the EMG artifact and the files do not hold, may be recovered from the stimulus-locked phase of the spikes; the earlier attempt did not recover them and blocked, this attempt recovered them as an assumption.
+    note: The earlier attempt blocked it because the stimulus onsets, which the paper takes from the EMG artifact, are not in the dandiset; this attempt recovered them from the 5 s stimulus lock of the spikes (periodic within each block, phased at the population response) and tested the claim. This attempt measures a median duration of 15.0 min under E1 in 15 sessions with an elevated first post bin.
+    confidence: high
+  - claim: correlation-75hz-least
+    earlier: blocked
+    cause: reading
+    choice: Whether the peripheral stimulus onsets, which the paper takes from the EMG artifact and the files do not hold, may be recovered from the stimulus-locked phase of the spikes; the earlier attempt did not recover them and blocked, this attempt recovered them as an assumption.
+    note: The earlier attempt blocked it because the stimulus onsets, which the paper takes from the EMG artifact, are not in the dandiset; this attempt recovered them from the 5 s stimulus lock of the spikes (periodic within each block, phased at the population response) and tested the claim. Both attempts find the smallest correlation change at 75 Hz (earlier 0.0037, not judged; this attempt 0.0068); this attempt tests the firing part too and finds the least firing change at 50 Hz, so the claim holds in part.
+    confidence: high
+  - claim: large-correlation-change-with-firing-change
+    earlier: blocked
+    cause: reading
+    choice: Whether the peripheral stimulus onsets, which the paper takes from the EMG artifact and the files do not hold, may be recovered from the stimulus-locked phase of the spikes; the earlier attempt did not recover them and blocked, this attempt recovered them as an assumption.
+    note: The earlier attempt blocked it because the stimulus onsets, which the paper takes from the EMG artifact, are not in the dandiset; this attempt recovered them from the 5 s stimulus lock of the spikes (periodic within each block, phased at the population response) and tested the claim. This attempt finds a firing change in 0.543 to 0.564 of units in a significant pair under F1, against 0.319 to 0.444 of the others; under F2 only 0.012 to 0.018.
+    confidence: high
