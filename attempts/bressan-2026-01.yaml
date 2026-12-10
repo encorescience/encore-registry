@@ -23,26 +23,29 @@ provenance:
 inputs: []
 outcomes:
 - claim: fig1e-peak-frequency
-  outcome: not_reproduced
+  outcome: partially_reproduced
   notebook: reproduce_bressan_2026.ipynb
   output: claim:fig1e-peak-frequency
-  notes: Under both of the criterion's frequency readings (all frequencies, and above 0.1 Hz), and
-    under both Stim readings and both normalizations, the Control Baseline group-mean spectrum peaks
-    at 2.57 Hz, in the respiratory range; the other seven group and period spectra peak at 0.26 to
-    0.32 Hz with Stim as the hour (Control Stim 0.40 Hz with Stim as thirds). So 7 of 8 lie in 0.2 to
-    0.4 Hz and 2 or 3 of 8 within 0.25 +/- 0.025 Hz under every reading, which meets neither the
-    reproduced nor the partially reproduced rule. In 24 of 32 Control Baseline datasets the maximum
-    above 0.1 Hz is above 1 Hz. Below 1 Hz (a variant the criterion does not list) all eight peaks lie
-    in 0.2 to 0.4 Hz, which would be partially reproduced; the per-dataset median peaks below 1 Hz are
-    0.24 to 0.31 Hz. A question to a reader asks whether the criterion should bound the search above
-    (questions/bressan-2026.yaml).
+  notes: Below 1 Hz, under both of the amended criterion's readings ((a) all CWT frequencies below 1
+    Hz, (b) 0.1 to 1 Hz, which give the same peaks), every group and period peaks in 0.2 to 0.4 Hz (8
+    of 8) - at 0.26 to 0.32 Hz with Stim as the whole hour and 0.26 to 0.40 Hz with Stim as thirds,
+    under both normalizations - but only 2 or 3 of 8 lie within 0.25 +/- 0.025 Hz; most fall on the
+    grid frequency 0.280 Hz, just above 0.275 Hz. The per-dataset median peaks between 0.1 and 1 Hz
+    are 0.24 to 0.31 Hz. What the answer changed - the first run of this attempt applied the criterion
+    as it then stood, with no upper bound (all frequencies, and above 0.1 Hz), and found the Control
+    Baseline group-mean spectrum peaking at 2.57 Hz, in the respiratory range (in 24 of 32 Control
+    Baseline datasets the maximum above 0.1 Hz is above 1 Hz), so 7 of 8 in the band and not
+    reproduced. A question to a reader asked whether the search should be bounded above
+    (questions/bressan-2026.yaml); the reader amended the criterion to seek the peak below 1 Hz, and
+    the claim was re-run as amended, which moves the outcome from not reproduced to partially
+    reproduced. The unbounded readings are still shown in the notebook.
   deviations:
   - The CWT is a Python implementation of MATLAB's analytic Morlet ('amor') with L1 normalization and
     10 voices per octave (Methods, Data processing). The frequency grid (0.014 to 4.18 Hz, 83
     frequencies, the grid for a 200 s segment used for every period) and the symmetric extension by
     half the signal length follow MATLAB's documented defaults approximately, standard choices.
   - Stim spectra are computed over the whole deposited hour (adopted, see fig3c-genus-stim-vs-baseline)
-    and, as a variant, as the mean of three 200 s segments; near-zero dark frames at the start of Stim
+    and, as a reading, as the mean of three 200 s segments; near-zero dark frames at the start of Stim
     are interpolated over first, a standard choice the paper does not mention.
 - claim: fig2d-control-stim-005hz-peak
   outcome: not_reproduced
@@ -67,11 +70,17 @@ outcomes:
   outcome: not_reproduced
   notebook: reproduce_bressan_2026.ipynb
   output: claim:figs5-fft-peak
-  notes: Over all frequencies the group-mean FFT magnitude and Welch spectra peak below 0.05 Hz in
-    every group and period. Above 0.1 Hz they peak at 0.105 to 0.235 Hz, mostly near 0.1 Hz. Under no
-    reading (FFT or Welch, Stim as hour or thirds, all or above 0.1 Hz) is any of the eight peaks
-    within 0.025 Hz of the CWT peak, and at most 2 of 8 lie within 0.25 +/- 0.025 Hz. The criterion's
-    FFT settings are readings of the claims file, since Supplementary Figure S5 was not available.
+  notes: Under the frequency readings of fig1e-peak-frequency as amended, below 1 Hz the group-mean
+    FFT magnitude and Welch spectra peak at 0.005 to 0.04 Hz in every group and period, and from 0.1
+    to 1 Hz at 0.100 to 0.235 Hz, mostly at or near 0.1 Hz, the lower edge of the range. Under no
+    reading (FFT or Welch, Stim as hour or thirds, either frequency range) is any of the eight peaks
+    within 0.025 Hz of the CWT peak of the same reading, and at most 2 of 8 lie within 0.25 +/- 0.025
+    Hz. What the answer changed - the criterion takes its frequency readings from
+    fig1e-peak-frequency, so the answer there bounded this search below 1 Hz too, and the CWT peak it
+    is compared with is now the one below 1 Hz (0.26 to 0.32 Hz in place of 2.57 Hz for Control
+    Baseline). The claim was re-run; the counts are the same as under the earlier unbounded readings
+    and the outcome is unchanged. The criterion's FFT settings are readings of the claims file, since
+    Supplementary Figure S5 was not available.
   deviations:
   - FFT magnitude of each mean-normalized segment (Stim as the whole hour, or the three 200 s
     segments averaged) and a Welch estimate with MATLAB pwelch defaults (8 Hamming windows, 50%
@@ -389,6 +398,6 @@ findings:
     mean (Methods) or by the Baseline mean (Results)? The male coefficient of Model 2 is
     significant under the second. (3) Were the tests of an EMM against zero adjusted for multiple
     comparisons? (4) How were the near-zero frames at the start of the Stim recordings handled? (5)
-    Over which frequencies were the spectral peaks of Figures 1E and 2D and Supplementary Figure S5
-    sought, and how were the FFT spectra formed? (6) Can the days after craniotomy of each session,
+    How were the FFT spectra of Supplementary Figure S5 formed, and over which frequencies was their
+    peak sought? (6) Can the days after craniotomy of each session,
     the widefield images or map registrations, and the whisker video be added to the dandiset?

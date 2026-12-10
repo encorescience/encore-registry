@@ -8,7 +8,7 @@ stimulation hour, 0 and 30 min after it, and in 35 sessions 24 h after it.
 
 | Claim | Outcome |
 |---|---|
-| Spectral peak near 0.25 Hz in every period and group | Not reproduced (a 2.57 Hz peak in Control Baseline; below 1 Hz, 0.26 to 0.32 Hz) |
+| Spectral peak near 0.25 Hz in every period and group | Partially reproduced (below 1 Hz, 0.26 to 0.32 Hz; most just above 0.275 Hz) |
 | Extra 0.05 Hz peak during Control stimulation | Not reproduced, on an assumption (reproduced with Stim as three 200 s segments) |
 | FFT peak agrees with the CWT peak | Not reproduced |
 | No change in mean BFI (Model 1) | Reproduced |
