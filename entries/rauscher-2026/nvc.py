@@ -36,7 +36,8 @@ FS = 10.0  # Hz, the files' rate and the Methods' 10 Hz
 # (see the notebook's finding-region-labels cell).
 REGIONS = ["MOp", "MOs", "SSp-bfd", "SSp-tr", "SSp-ll", "SSp-ul", "SSp-un",
            "VISpm", "VISrl", "VISam", "VISa", "VISp"]
-BIN = 2  # [A] spatial binning applied while streaming (memory); the paper evaluates at full resolution
+BIN = 2  # [A] spatial binning applied while streaming (memory); the paper evaluates at full resolution,
+# which in two runs gives performance 0.002 to 0.008 lower (runs notebook, check-binning)
 
 
 def list_assets():
@@ -80,11 +81,13 @@ def _get(url, start, stop):
     raise IOError(f"range read failed: {url} {start}-{stop}")
 
 
-def read_series(url, f, name, scale, b=BIN, block=25, threads=16):
+def read_series(url, f, name, scale, b=BIN, block=25, threads=16, keep=None):
     """Stream an uncompressed contiguous (T, H, W) float64 series, binned b x b.
 
     NaN is set to 0 before binning, as f_extractNWB.m does; `scale` is the
-    code's factor (100 for dF/F to percent, 1e6 for Hb, f_extractNWB.m).
+    code's factor (100 for dF/F to percent, 1e6 for Hb, f_extractNWB.m). With
+    `keep`, a full-resolution (H, W) boolean image, also returns the unbinned
+    values of those pixels, (T, keep.sum()).
     """
     ds = f[name]
     assert ds.chunks is None and ds.compression is None and ds.dtype == np.float64
@@ -93,16 +96,20 @@ def read_series(url, f, name, scale, b=BIN, block=25, threads=16):
     fr = H * W * 8
     h, w = H // b, W // b
     out = np.empty((T, h, w), np.float32)
+    full = None if keep is None else np.empty((T, int(keep.sum())), np.float32)
 
     def job(t0):
         n = min(block, T - t0)
         a = np.frombuffer(_get(url, off + t0 * fr, off + (t0 + n) * fr), "<f8").reshape(n, H, W)
-        a = np.nan_to_num(a, nan=0.0)[:, :h * b, :w * b]
+        a = np.nan_to_num(a, nan=0.0)
+        if full is not None:
+            full[t0:t0 + n] = (a[:, keep] * scale).astype(np.float32)
+        a = a[:, :h * b, :w * b]
         out[t0:t0 + n] = (a.reshape(n, h, b, w, b).mean((2, 4)) * scale).astype(np.float32)
 
     with ThreadPoolExecutor(threads) as ex:
         list(ex.map(job, range(0, T, block)))
-    return out
+    return out if keep is None else (out, full)
 
 
 def bin_mask(m, b=BIN):
@@ -123,13 +130,15 @@ def load_masks(f):
 
 
 def hemisphere_split(masks):
-    """Column dividing the two hemispheres, and which hemisphere each pixel is in.
+    """Column dividing the two hemispheres (the gap between the two groups of Allen
+    masks), or None when the masks form one group (one hemisphere).
 
     [A] The standard FOV of the Methods is the right hemisphere after registration
-    to the Allen atlas, which the files do not hold. Here a pixel's hemisphere is
-    the side of the gap between the two groups of Allen masks; the right
-    hemisphere is the right side of the image (Thy1_296, left hemisphere only in
-    Supplementary Table 1, has all its masks on the left of its midline gap).
+    to the Allen atlas, which the files do not hold. The right hemisphere is taken
+    to be the right side of the image: the code keeps columns 301 onwards of its
+    registered frame as the right hemisphere (MAIN_plotFigures.m), and in the
+    single-sided mice the medial masks lie on the side that Supplementary Table 1's
+    hemisphere implies for an unmirrored dorsal view (notebook, orientation check).
     """
     cols = masks["allen"].any(0).any(0)
     idx = np.nonzero(cols)[0]
@@ -314,12 +323,21 @@ def _multistart(fun, starts, bounds):
 # Models
 
 
-def fit_global_irf(G, c, yy):
+CODE_STARTS = dict(irf=(1, 5, 5.3), lr=(9, 1), dbl=(1, -10, 5, 5.3))  # [code] f_1xIRF.m, f_1xIRF_varWeights.m,
+# f_LR_varWeights.m, f_2alphaDeconvolve.m default initialParam(s), in samples
+MORE_STARTS = [(0, 10, 30), (5, 15, 40), (0, 20, 8), (10, 8, 25)]
+
+
+def fit_global_irf(G, c, yy, multistart=True):
     """[M] Global IRF (Eq. 2), fitted by least squares on the sum over pixels (MSE),
     kernel 0 to 10 s (101 samples, f_1xIRF.m win = [0, 100]). A and B are solved
-    exactly for each timing (t0, tauD, tauC); the timing is searched from the code's
-    start (1, 5, 5.3 samples) and [A] four more starts, keeping the best fit; bounds
-    as f_1xIRF.m (t0, tau in [0, 100] and [0.01, 100] samples)."""
+    exactly for each timing (t0, tauD, tauC); the timing is searched by a bounded
+    local search from the code's start (1, 5, 5.3 samples; f_1xIRF.m runs fmincon
+    from it) and [A] four more starts, keeping the best fit, as the Methods ask for
+    the least-squares fit and a local search from one start can stop short of it (a
+    Variant fit worse than the Global fit it contains shows that it did);
+    multistart=False gives the code-start-only variant. Bounds as f_1xIRF.m (t0,
+    tau in [0, 100] and [0.01, 100] samples)."""
     K = len(c)
 
     def solve(p):
@@ -338,16 +356,17 @@ def fit_global_irf(G, c, yy):
         return ab, yy - v @ ab
 
     fun = lambda p: solve(p)[1] / yy
-    starts = [(1, 5, 5.3), (0, 10, 30), (5, 15, 40), (0, 20, 8), (10, 8, 25)]
+    starts = [CODE_STARTS["irf"]] + (MORE_STARTS if multistart else [])
     x, v = _multistart(fun, starts, [(0, 100), (0.01, 100), (0.01, 100)])
     ab, _ = solve(x)
     irf = ab[0] * alpha(x[0], x[1], 0, K) + ab[1] * alpha(x[0], x[2], 0, K)
     return dict(t0=x[0], tauD=x[1], tauC=x[2], A=ab[0], B=ab[1], irf=irf, cost=v)
 
 
-def fit_variant_irf(Gp, cp, yyp):
+def fit_variant_irf(Gp, cp, yyp, multistart=True):
     """[M] Variant IRF: timing (t0, tauD, tauC) shared, weights A and B per 32 x 32 bin
-    (Methods, Variant IRF Model; f_1xIRF_varWeights.m), least squares summed over bins."""
+    (Methods, Variant IRF Model; f_1xIRF_varWeights.m), least squares summed over bins;
+    started as fit_global_irf."""
     K = cp.shape[1]
 
     def cost(p):
@@ -366,7 +385,7 @@ def fit_variant_irf(Gp, cp, yyp):
             return np.inf
         return (yyp.sum() - q.sum()) / yyp.sum()
 
-    starts = [(1, 5, 5.3), (0, 10, 30), (5, 15, 40), (0, 20, 8), (10, 8, 25)]
+    starts = [CODE_STARTS["irf"]] + (MORE_STARTS if multistart else [])
     x, v = _multistart(cost, starts, [(0, 100), (0.01, 100), (0.01, 100)])
     return dict(t0=x[0], tauD=x[1], tauC=x[2], cost=v)
 
@@ -386,19 +405,20 @@ def pixel_regress(Y, regs):
     return w, pred
 
 
-def fit_lr(HbTb, Cab, NEb):
+def fit_lr(HbTb, Cab, NEb, multistart=True):
     """[M] Linear regression model (Eq. 3): lags tA in [0, 10] s and tB in [-5, 10] s
     (samples 0..100 and -50..100), kernel window [-50, 100] samples (MAIN.m win =
-    [-5, 10] s). [A] Started from the best point of a grid every 0.5 s and from the
-    code's start (9, 1 samples), keeping the better fit."""
+    [-5, 10] s). Started from the code's start (9, 1 samples; f_LR_varWeights.m)
+    and [A] the best point of a grid every 0.5 s, keeping the better fit;
+    multistart=False gives the code-start-only variant."""
     w0, K = -50, 151
     k1 = lambda p: delta(p[0], w0, K)
     k2 = lambda p: delta(p[1], w0, K)
-    grid = [(a, b) for a in range(0, 101, 5) for b in range(-50, 101, 5)]
     costf = _two_reg_cost(HbTb, Cab, NEb, k1, k2, w0, K)
-    vals = [(costf(np.array(g, float)), g) for g in grid]
-    vals.sort()
-    starts = [vals[0][1], (9, 1)]
+    starts = [CODE_STARTS["lr"]]
+    if multistart:
+        grid = [(a, b) for a in range(0, 101, 5) for b in range(-50, 101, 5)]
+        starts.append(min((costf(np.array(g, float)), g) for g in grid)[1])
     x, v = _multistart(costf, starts, [(0, 100), (-50, 100)])
     return dict(tA=x[0], tB=x[1], cost=v)
 
@@ -427,19 +447,20 @@ def _two_reg_cost(Yb, Xb1, Xb2, kern1, kern2, w0, K):
     return cost
 
 
-def fit_double_irf(HbTb, Cab, NEb):
+def fit_double_irf(HbTb, Cab, NEb, multistart=True):
     """[M] Double IRF model (Eq. 4 to 6): one alpha function each for Ca2+ and NE on
     a kernel from -5 to 10 s, t0A in [0, 10] s, t0B in [-5, 10] s and tau in
     [0.01, 100] samples (f_2alphaDeconvolve.m bounds). Started from the code's
     start (1, -10, 5, 5.3 samples) and [A] the two best points of a coarse grid,
-    keeping the best fit."""
+    keeping the best fit; multistart=False gives the code-start-only variant."""
     w0, K = -50, 151
     k1 = lambda p: alpha(p[0], p[2], w0, K)
     k2 = lambda p: alpha(p[1], p[3], w0, K)
     costf = _two_reg_cost(HbTb, Cab, NEb, k1, k2, w0, K)
-    grid = [(a, b, ta, tb) for a in (0, 5, 15) for b in (-30, -10, 0, 10) for ta in (3, 8) for tb in (5, 15)]
-    vals = sorted((costf(np.array(g, float)), g) for g in grid)
-    starts = [v[1] for v in vals[:2]] + [(1, -10, 5, 5.3)]
+    starts = [CODE_STARTS["dbl"]]
+    if multistart:
+        grid = [(a, b, ta, tb) for a in (0, 5, 15) for b in (-30, -10, 0, 10) for ta in (3, 8) for tb in (5, 15)]
+        starts += [v[1] for v in sorted((costf(np.array(g, float)), g) for g in grid)[:2]]
     x, v = _multistart(costf, starts, [(0, 100), (-50, 100), (0.01, 100), (0.01, 100)])
     return dict(t0A=x[0], t0B=x[1], tauA=x[2], tauB=x[3], cost=v,
                 irfCa=alpha(x[0], x[2], w0, K), irfNE=alpha(x[1], x[3], w0, K))
@@ -530,8 +551,9 @@ def xcorr_norm(x, y, maxlag):
 
 
 def morlet(y, nf=300, fwin=(0.01, 5.0), fwhm=5.0):
-    """Morlet spectrogram as f_morlet.m (FWHM 5 s, 300 log-spaced frequencies,
-    precision 3 sigma), power |P|^2, (T, nf)."""
+    """Morlet spectrogram as f_morlet.m (morletFWHM = 5, 300 log-spaced frequencies,
+    precision 3 sigma), power |P|^2, (T, nf). As in f_morlet.m, the Gaussian's width
+    in time is sigma_tc / f, so the FWHM is 5 s at 1 Hz and 5 cycles at any frequency."""
     f = np.logspace(np.log10(fwin[0]), np.log10(fwin[1]), nf)
     sig_tc = fwhm / np.sqrt(8 * np.log(2))
     out = np.empty((len(y), nf))
@@ -578,6 +600,128 @@ def load_run(asset_id, channels=("rfp_HD", "gfp_HD", "HbO", "Hb")):
     return arr, beh, masks
 
 
+def load_run_fullres(asset_id, channels=("rfp_HD", "gfp_HD", "HbO", "Hb")):
+    """As load_run, and also the unbinned values of the standard-FOV pixels
+    (std_fov on the full-resolution masks), for the binning check."""
+    scale = {"rfp_HD": 100.0, "gfp_HD": 100.0, "HbO": 1e6, "Hb": 1e6}
+    url, f = open_nwb(asset_id)
+    seg = f["processing/ophys/ImageSegmentation"]
+    fm = dict(brain=bin_mask(seg["brain_mask/image_mask"][0], 1),
+              allen=np.stack([bin_mask(m, 1) for m in seg["allen_masks/image_mask"][:]]))
+    fov_full, fovreg_full, _ = std_fov(fm)
+    arr, full = {}, {}
+    for c in channels:
+        if f"acquisition/{c}" in f:
+            arr[c], full[c] = read_series(url, f, f"acquisition/{c}/data", scale[c], keep=fov_full)
+    beh = {k: f[f"processing/behavior/Behavior/{k}/data"][:] for k in ("Pupil diameter", "Whisking", "Accelerometer")}
+    return arr, beh, load_masks(f), full
+
+
+def light_run(arr, beh, masks, full=None):
+    """The per-run measures the checks notebook compares across runs: Global, SSp and
+    Variant IRF performance, the windowed SSp IRF performance in MOs
+    against NE (fig1g), the Linear regression weights, the NE and HbT cross-correlation,
+    and the global traces; with `full` (load_run_fullres), the same performances over
+    the unbinned standard-FOV pixels, the models fitted as in process_run."""
+    pix = masks["brain"]
+    nov_img = masks["novessel"]
+    nov = nov_img[pix]
+    allen = masks["allen"][:, pix]
+    fov_img, fovreg_img, side = std_fov(masks)
+    fov = fov_img[pix]
+    Ca = arr.pop("rfp_HD")[:, pix]
+    HbT = arr.pop("HbO")[:, pix]
+    HbT += arr.pop("Hb")[:, pix]
+    G = arr.pop("gfp_HD")[:, pix] if "gfp_HD" in arr else None
+    HbT_low = lowpass(HbT)
+    del HbT
+    Can = norm(Ca)
+    out = dict(side=side, T=Ca.shape[0])
+    ssp_img = (masks["allen"][3] | masks["allen"][4]) & pix
+    g = fit_global_irf(*gram(norm(block_bin(Ca, pix, 2)), norm(block_bin(HbT_low, pix, 2)), 101))
+    s = fit_global_irf(*gram(norm(block_bin(Ca, pix, 2, ssp_img)), norm(block_bin(HbT_low, pix, 2, ssp_img)), 101))
+    v = fit_variant_irf(*gram(norm(block_bin(Ca, pix, 16)), norm(block_bin(HbT_low, pix, 16)), 101, summed=False))
+    perf = {}
+    pred = conv_win(Can, g["irf"], 0)
+    perf["global"] = _fov_mean(corr_cols(HbT_low, pred), fov)
+    pred = conv_win(Can, s["irf"], 0)
+    perf["ssp"] = _fov_mean(corr_cols(HbT_low, pred), fov)
+    anyreg = allen.any(0)
+    wr = windowed_r(HbT_low[:, anyreg], pred[:, anyreg], 150, 30)
+    pdt = np.stack([wr[:, m].mean(1) for m in allen[:, anyreg]], 1)  # per region, as process_run
+    del pred, wr
+    kD, kC = alpha(v["t0"], v["tauD"], 0, 101), alpha(v["t0"], v["tauC"], 0, 101)
+    w, pred = pixel_regress(norm(HbT_low), [conv_win(Can, kD, 0), conv_win(Can, kC, 0)])
+    perf["variant"] = _fov_mean(corr_cols(HbT_low, pred), fov)
+    del pred, w
+    out["perf"] = perf
+    out["params"] = dict(global_={k: g[k] for k in ("t0", "tauD", "tauC", "A", "B")},
+                         ssp={k: s[k] for k in ("t0", "tauD", "tauC", "A", "B")},
+                         variant={k: v[k] for k in ("t0", "tauD", "tauC")})
+    out["global_Ca"] = Ca[:, nov].mean(1)
+    out["global_HbT_low"] = HbT_low[:, nov].mean(1)
+    if full is not None:
+        Caf = full.pop("rfp_HD")
+        Hf = full.pop("HbO")
+        Hf += full.pop("Hb")
+        Hf = lowpass(Hf)
+        Canf = norm(Caf)
+        pf = {}
+        pf["global"] = float(np.nanmean(corr_cols(Hf, conv_win(Canf, g["irf"], 0))))
+        pf["ssp"] = float(np.nanmean(corr_cols(Hf, conv_win(Canf, s["irf"], 0))))
+        _, pred = pixel_regress(norm(Hf), [conv_win(Canf, kD, 0), conv_win(Canf, kC, 0)])
+        pf["variant"] = float(np.nanmean(corr_cols(Hf, pred)))
+        del pred
+        out["perf_full"] = pf
+        out["n_full"] = int(Caf.shape[1])
+    if G is None:
+        return out
+    gNE_raw = G[:, nov].mean(1).astype(np.float64)
+    out["global_GRAB"] = gNE_raw.astype(np.float32)
+    ne15 = dict(methods=window_mean(gNE_raw, 150, 30), code=window_movmean(gNE_raw, 150, 30))
+    out["fig1h_regions"] = {w: [float(np.corrcoef(pdt[:, k], ne)[0, 1]) for k in range(12)] for w, ne in ne15.items()}
+    out["fig1g_mos"] = {w: v[1] for w, v in out["fig1h_regions"].items()}
+    # connectivity as process_run (Figure 3)
+    FCca = fc_windows(region_means(Can, allen & nov[None]), 300, 60)
+    FChb = fc_windows(region_means(norm(HbT_low), allen), 300, 60)
+    sim = fc_similarity(FCca, FChb)
+    f3 = {}
+    for w, ne in (("methods", window_mean(gNE_raw, 300, 60)), ("code", window_movmean(gNE_raw, 300, 60))):
+        lo, hi = np.percentile(ne, [30, 70])
+        L, H = ne < lo, ne > hi
+        f3[w] = dict(r_fc_ca=float(np.corrcoef(FCca[:, 1, 4], ne)[0, 1]), r_fc_hbt=float(np.corrcoef(FChb[:, 1, 4], ne)[0, 1]),
+                     r_sim=float(np.corrcoef(sim, ne)[0, 1]), low_Ca=FCca[L].mean(0), high_Ca=FCca[H].mean(0),
+                     low_HbT=FChb[L].mean(0), high_HbT=FChb[H].mean(0))
+    out["fig3"] = f3
+    out["r_NE_pupil"] = float(np.corrcoef(gNE_raw, np.asarray(beh["Pupil diameter"], float)[:len(gNE_raw)])[0, 1])
+    Ca_low = lowpass(Ca)
+    out["r_Ca_GRAB_low"] = _fov_mean(corr_cols(Ca_low, lowpass(G)), fov)
+    out["xcorr_NE_HbT"] = xcorr_norm(block_bin(G, pix, 2, nov_img).astype(np.float64),
+                                     block_bin(HbT_low, pix, 2, nov_img).astype(np.float64), 100).mean(1)
+    globalNE = norm(G)[:, nov].mean(1)
+    del G
+    NE_low = lowpass(globalNE[:, None])[:, 0]
+    out["LR"] = _lr_full(HbT_low, Ca_low, NE_low, pix, fov)
+    out["IRFx2"] = _dbl_full(HbT_low, Ca, globalNE, pix, fov)
+    if full is not None:
+        Gf = full.pop("gfp_HD")
+        Caf_low = lowpass(Caf)
+        out["perf_full"]["r_Ca_GRAB_low"] = float(np.nanmean(corr_cols(Caf_low, lowpass(Gf))))
+        del Gf
+        lr = out["LR"]
+        rc = conv_win(norm(Caf_low), delta(lr["tA"] * FS, -50, 151), -50)
+        rn = conv_win(norm(NE_low[:, None]), delta(lr["tB"] * FS, -50, 151), -50)
+        _, pred = pixel_regress(norm(Hf), [rc, rn])
+        out["perf_full"]["LR"] = float(np.nanmean(corr_cols(Hf, pred)))
+        del rc, pred, Caf_low
+        d = out["IRFx2"]
+        rc = conv_win(Canf, d["irfCa"], -50)
+        rn = conv_win(norm(globalNE[:, None]), d["irfNE"], -50)
+        _, pred = pixel_regress(norm(Hf), [rc, rn])
+        out["perf_full"]["IRFx2"] = float(np.nanmean(corr_cols(Hf, pred)))
+    return out
+
+
 def _fov_mean(r, fov):
     return float(np.nanmean(r[fov]))
 
@@ -609,50 +753,58 @@ def process_run(arr, beh, masks, ne_models=True):
 
     # ---- Figure 1: Ca2+-only IRF models (f_1xIRF.m, f_1xIRF_varWeights.m)
     Can = norm(Ca)
-    Hb4 = norm(block_bin(HbT_low, pix, 2))
-    Ca4 = norm(block_bin(Ca, pix, 2))
-    g = fit_global_irf(*gram(Ca4, Hb4, 101))
-    pred_g = conv_win(Can, g["irf"], 0)
-    r_g = corr_cols(HbT_low, pred_g)
-    del pred_g
-    ssp_img = (masks["allen"][3] | masks["allen"][4]) & pix
-    HbS = norm(block_bin(HbT_low, pix, 2, ssp_img))
-    CaS = norm(block_bin(Ca, pix, 2, ssp_img))
-    s = fit_global_irf(*gram(CaS, HbS, 101))
-    pred_s = conv_win(Can, s["irf"], 0)
-    r_s = corr_cols(HbT_low, pred_s)
-    # windowed SSp IRF performance, 15 s windows stepped by 3 s ([C W], MAIN.m corrWin)
-    anyreg = allen.any(0)
-    wr = windowed_r(HbT_low[:, anyreg], pred_s[:, anyreg], 150, 30)
-    sub = allen[:, anyreg]
-    out["perf_dt_regions"] = np.stack([wr[:, m].mean(1) for m in sub], 1)
-    del pred_s, wr
-    Hb32 = norm(block_bin(HbT_low, pix, 16))
-    Ca32 = norm(block_bin(Ca, pix, 16))
-    v = fit_variant_irf(*gram(Ca32, Hb32, 101, summed=False))
-    D = conv_win(Can, alpha(v["t0"], v["tauD"], 0, 101), 0)
-    C = conv_win(Can, alpha(v["t0"], v["tauC"], 0, 101), 0)
     HbTn = norm(HbT_low)
-    w, pred_v = pixel_regress(HbTn, [D, C])
-    del D, C
-    r_v = corr_cols(HbT_low, pred_v)
-    del pred_v
-    irf_v = {}
-    for name, m in (("SSp-tr/ll", fovreg[3] | fovreg[4]), ("MOs", fovreg[1]), ("SSp-bfd", fovreg[2])):
-        A, B = w[m, 0].mean(), w[m, 1].mean()
-        irf_v[name] = A * alpha(v["t0"], v["tauD"], 0, 101) + B * alpha(v["t0"], v["tauC"], 0, 101)
-    out["fig1"] = dict(
-        global_=dict(params={k: g[k] for k in ("t0", "tauD", "tauC", "A", "B")}, irf=g["irf"]),
-        ssp=dict(params={k: s[k] for k in ("t0", "tauD", "tauC", "A", "B")}, irf=s["irf"]),
-        variant=dict(params={k: v[k] for k in ("t0", "tauD", "tauC")}, irf_regions=irf_v),
-        perf={k: _fov_mean(r, fov) for k, r in (("global", r_g), ("ssp", r_s), ("variant", r_v))},
-        perf_brain={k: float(np.nanmean(r)) for k, r in (("global", r_g), ("ssp", r_s), ("variant", r_v))},
-        perf_regions={k: [float(np.nanmean(r[m])) if m.any() else np.nan for m in fovreg]
-                      for k, r in (("global", r_g), ("ssp", r_s), ("variant", r_v))},
-        perf_sspmask={k: (float(np.nanmean(r[fov & (fovreg[3] | fovreg[4])])), float(np.nanmean(r[fov & ~(fovreg[3] | fovreg[4])])))
-                      for k, r in (("global", r_g), ("ssp", r_s))},
-    )
-    del r_g, r_s, r_v, w
+    ssp_img = (masks["allen"][3] | masks["allen"][4]) & pix
+    G4 = gram(norm(block_bin(Ca, pix, 2)), norm(block_bin(HbT_low, pix, 2)), 101)
+    GS = gram(norm(block_bin(Ca, pix, 2, ssp_img)), norm(block_bin(HbT_low, pix, 2, ssp_img)), 101)
+    G32 = gram(norm(block_bin(Ca, pix, 16)), norm(block_bin(HbT_low, pix, 16)), 101, summed=False)
+    anyreg = allen.any(0)
+    sub = allen[:, anyreg]
+
+    def fig1_models(multistart):
+        g = fit_global_irf(*G4, multistart=multistart)
+        pred = conv_win(Can, g["irf"], 0)
+        r_g = corr_cols(HbT_low, pred)
+        s = fit_global_irf(*GS, multistart=multistart)
+        pred = conv_win(Can, s["irf"], 0)
+        r_s = corr_cols(HbT_low, pred)
+        res = {}
+        if multistart:
+            # windowed SSp IRF performance, 15 s windows stepped by 3 s ([C W], MAIN.m corrWin)
+            wr = windowed_r(HbT_low[:, anyreg], pred[:, anyreg], 150, 30)
+            res["perf_dt_regions"] = np.stack([wr[:, m].mean(1) for m in sub], 1)
+            del wr
+        del pred
+        v = fit_variant_irf(*G32, multistart=multistart)
+        D = conv_win(Can, alpha(v["t0"], v["tauD"], 0, 101), 0)
+        C = conv_win(Can, alpha(v["t0"], v["tauC"], 0, 101), 0)
+        w, pred = pixel_regress(HbTn, [D, C])
+        del D, C
+        r_v = corr_cols(HbT_low, pred)
+        del pred
+        irf_v = {}
+        for name, m in (("SSp-tr/ll", fovreg[3] | fovreg[4]), ("MOs", fovreg[1]), ("SSp-bfd", fovreg[2])):
+            A, B = w[m, 0].mean(), w[m, 1].mean()
+            irf_v[name] = A * alpha(v["t0"], v["tauD"], 0, 101) + B * alpha(v["t0"], v["tauC"], 0, 101)
+        rs = (("global", r_g), ("ssp", r_s), ("variant", r_v))
+        res["fig1"] = dict(
+            global_=dict(params={k: g[k] for k in ("t0", "tauD", "tauC", "A", "B")}, irf=g["irf"], cost=g["cost"]),
+            ssp=dict(params={k: s[k] for k in ("t0", "tauD", "tauC", "A", "B")}, irf=s["irf"], cost=s["cost"]),
+            variant=dict(params={k: v[k] for k in ("t0", "tauD", "tauC")}, irf_regions=irf_v, cost=v["cost"]),
+            perf={k: _fov_mean(r, fov) for k, r in rs},
+            perf_brain={k: float(np.nanmean(r)) for k, r in rs},
+            perf_regions={k: [float(np.nanmean(r[m])) if m.any() else np.nan for m in fovreg] for k, r in rs},
+            perf_sspmask={k: (float(np.nanmean(r[fov & (fovreg[3] | fovreg[4])])), float(np.nanmean(r[fov & ~(fovreg[3] | fovreg[4])])))
+                          for k, r in (("global", r_g), ("ssp", r_s))},
+            r_global_fov=r_g[fov].astype(np.float32),
+        )
+        return res
+
+    main = fig1_models(True)
+    out["perf_dt_regions"] = main["perf_dt_regions"]
+    out["fig1"] = main["fig1"]
+    out["fig1_codestart"] = fig1_models(False)["fig1"]
+    del main, G4, GS, G32
 
     # ---- behaviour and signal relations (Extended Data Fig. 2)
     beh_sig = dict(Ca=Ca[:, nov].mean(1), HbT=HbT_low.mean(1))
@@ -717,6 +869,8 @@ def process_run(arr, beh, masks, ne_models=True):
     res = {}
     res["LR"] = _lr_full(HbT_low, Ca_low, NE_low, pix, fov, keep_maps=True, fovreg=fovreg)
     res["IRFx2"] = _dbl_full(HbT_low, Ca, globalNE, pix, fov, keep_maps=True, fovreg=fovreg)
+    res["LR_codestart"] = _lr_full(HbT_low, Ca_low, NE_low, pix, fov, multistart=False)
+    res["IRFx2_codestart"] = _dbl_full(HbT_low, Ca, globalNE, pix, fov, multistart=False)
     HbO_low = lowpass(HbO); del HbO
     res["HbO_LR"] = _lr_full(HbO_low, Ca_low, NE_low, pix, fov)
     res["HbO_IRFx2"] = _dbl_full(HbO_low, Ca, globalNE, pix, fov)
@@ -762,10 +916,13 @@ def process_run(arr, beh, masks, ne_models=True):
         fhb = lowpass(HbT, hi_f) if lo_f == 0 else bandpass(HbT, lo_f, hi_f)
         Fc = fc_windows(region_means(norm(fca), allen_nov), 300, 60)
         Fh = fc_windows(region_means(norm(fhb), allen_nov), 300, 60)
+        # variant: HbT regions with the vessels, as the main FC (MAIN.m Fig3.HbT); FC_fr uses vessel_mask .* allen_masks
+        Fv = fc_windows(region_means(norm(fhb), allen), 300, 60)
         del fca, fhb
         L, H = f3["masks_methods"]
         Lc, Hc = f3["masks_code"]
-        bands[bname] = dict(low=dict(Ca=Fc[L].mean(0), HbT=Fh[L].mean(0)), high=dict(Ca=Fc[H].mean(0), HbT=Fh[H].mean(0)),
+        bands[bname] = dict(low=dict(Ca=Fc[L].mean(0), HbT=Fh[L].mean(0), HbT_vessels=Fv[L].mean(0)),
+                            high=dict(Ca=Fc[H].mean(0), HbT=Fh[H].mean(0), HbT_vessels=Fv[H].mean(0)),
                             low_code=dict(Ca=Fc[Lc].mean(0), HbT=Fh[Lc].mean(0)), high_code=dict(Ca=Fc[Hc].mean(0), HbT=Fh[Hc].mean(0)))
     f3["bands"] = bands
     # NE regression from HbT (Extended Data Fig. 9; MAIN.m NE_reg)
@@ -777,12 +934,19 @@ def process_run(arr, beh, masks, ne_models=True):
     hb_lag = HbTn - B[None, :].astype(np.float32) * ne_lag[:, None].astype(np.float32)
     FCr_lag = fc_windows(region_means(hb_lag, allen), 300, 60)
     del hb_lag
+    # two more variants that change one thing at a time: low-passed normalised NE without the lag,
+    # and the unfiltered NE of MAIN.m with the lag
+    ne_low_n = norm(NE_low[:, None])[:, 0]
+    FCr_low0 = fc_windows(region_means(HbTn - B[None, :].astype(np.float32) * ne_low_n[:, None].astype(np.float32), allen), 300, 60)
+    ne_raw_lag = conv_win(globalNE[:, None], delta(res["LR"]["tB"], -50, 151), -50)[:, 0]
+    FCr_rawlag = fc_windows(region_means(HbTn - B[None, :].astype(np.float32) * ne_raw_lag[:, None].astype(np.float32), allen), 300, 60)
     beta = np.linalg.lstsq(globalNE[:, None], Rhb, rcond=None)[0]
     FCr_glob = fc_windows(Rhb - globalNE[:, None] * beta, 300, 60)
     def pair_r(F1, F2):
         return np.array([np.corrcoef(F1[:, i, j], F2[:, i, j])[0, 1] for i, j in zip(*IU)])
     f3["pair_r"] = dict(before=pair_r(FCca, FChb), lagged=pair_r(FCca, FCr_lag), unlagged=pair_r(FCca, FCr_unl),
-                        global_=pair_r(FCca, FCr_glob))
+                        global_=pair_r(FCca, FCr_glob), lowpassed_unlagged=pair_r(FCca, FCr_low0),
+                        unfiltered_lagged=pair_r(FCca, FCr_rawlag))
     # spectrogram of global HbT (Methods, Spectral Analysis; f_morlet.m)
     fr, spg = morlet(HbT.mean(1).astype(np.float64))
     spg = spg * fr[None, :]
@@ -798,12 +962,12 @@ def process_run(arr, beh, masks, ne_models=True):
     return out
 
 
-def _lr_full(Y, Ca_low, NE_low, pix, fov, keep_maps=False, fovreg=None):
+def _lr_full(Y, Ca_low, NE_low, pix, fov, keep_maps=False, fovreg=None, multistart=True):
     """Linear regression model: fit on 32 x 32 bins, then per pixel (f_LR_varWeights.m)."""
     Yb = norm(block_bin(Y, pix, 16))
     Cb = norm(block_bin(Ca_low, pix, 16))
     Nb = norm(NE_low[:, None])
-    p = fit_lr(Yb, Cb, Nb)
+    p = fit_lr(Yb, Cb, Nb, multistart=multistart)
     rc = conv_win(norm(Ca_low), delta(p["tA"], -50, 151), -50)
     rn = conv_win(norm(NE_low[:, None]), delta(p["tB"], -50, 151), -50)
     w, pred = pixel_regress(norm(Y), [rc, rn])
@@ -813,18 +977,20 @@ def _lr_full(Y, Ca_low, NE_low, pix, fov, keep_maps=False, fovreg=None):
                fracA_pos=float((w[fov, 0] > 0).mean()), fracB_neg=float((w[fov, 1] < 0).mean()))
     if keep_maps:
         out["B_map"] = w[:, 1]
+        out["A_fov"] = w[fov, 0].astype(np.float32)
+        out["B_fov"] = w[fov, 1].astype(np.float32)
         out["A_regions"] = [float(w[m, 0].mean()) for m in fovreg]
         out["B_regions"] = [float(w[m, 1].mean()) for m in fovreg]
     return out
 
 
-def _dbl_full(Y, Ca, NE, pix, fov, keep_maps=False, fovreg=None):
+def _dbl_full(Y, Ca, NE, pix, fov, keep_maps=False, fovreg=None, multistart=True):
     """Double IRF model: fit on 32 x 32 bins, then per pixel (f_2alphaDeconvolve.m).
     Ca2+ and NE are not low-passed here, as in the code; Y is the given HbT series."""
     Yb = norm(block_bin(Y, pix, 16))
     Cb = norm(block_bin(Ca, pix, 16))
     Nb = norm(NE[:, None])
-    p = fit_double_irf(Yb, Cb, Nb)
+    p = fit_double_irf(Yb, Cb, Nb, multistart=multistart)
     rc = conv_win(norm(Ca), p["irfCa"], -50)
     rn = conv_win(norm(NE[:, None]), p["irfNE"], -50)
     w, pred = pixel_regress(norm(Y), [rc, rn])
@@ -834,6 +1000,8 @@ def _dbl_full(Y, Ca, NE, pix, fov, keep_maps=False, fovreg=None):
                fracA_pos=float((w[fov, 0] > 0).mean()), fracB_neg=float((w[fov, 1] < 0).mean()),
                irfCa=p["irfCa"], irfNE=p["irfNE"])
     if keep_maps:
+        out["A_fov"] = w[fov, 0].astype(np.float32)
+        out["B_fov"] = w[fov, 1].astype(np.float32)
         out["A_regions"] = [float(w[m, 0].mean()) for m in fovreg]
         out["B_regions"] = [float(w[m, 1].mean()) for m in fovreg]
     return out
@@ -852,19 +1020,27 @@ def process_blocker(arr, masks):
     HbT_low = lowpass(HbT)
     del HbT
     Can = norm(Ca)
-    Hb32 = norm(block_bin(HbT_low, pix, 16))
-    Ca32 = norm(block_bin(Ca, pix, 16))
-    v = fit_variant_irf(*gram(Ca32, Hb32, 101, summed=False))
-    D = conv_win(Can, alpha(v["t0"], v["tauD"], 0, 101), 0)
-    C = conv_win(Can, alpha(v["t0"], v["tauC"], 0, 101), 0)
-    w, pred = pixel_regress(norm(HbT_low), [D, C])
-    del D, C
-    r = corr_cols(HbT_low, pred)
-    irf = {}
-    for name, m in (("SSp-tr/ll", fovreg[3] | fovreg[4]), ("MOs", fovreg[1]), ("SSp-bfd", fovreg[2])):
-        irf[name] = w[m, 0].mean() * alpha(v["t0"], v["tauD"], 0, 101) + w[m, 1].mean() * alpha(v["t0"], v["tauC"], 0, 101)
-    return dict(side=side, params=v, irf=irf, perf=_fov_mean(r, fov),
-                perf_regions=[float(np.nanmean(r[m])) if m.any() else np.nan for m in fovreg])
+    Gp = gram(norm(block_bin(Ca, pix, 16)), norm(block_bin(HbT_low, pix, 16)), 101, summed=False)
+    HbTn = norm(HbT_low)
+    out = dict(side=side)
+    for key, ms in (("main", True), ("codestart", False)):
+        v = fit_variant_irf(*Gp, multistart=ms)
+        D = conv_win(Can, alpha(v["t0"], v["tauD"], 0, 101), 0)
+        C = conv_win(Can, alpha(v["t0"], v["tauC"], 0, 101), 0)
+        w, pred = pixel_regress(HbTn, [D, C])
+        del D, C
+        r = corr_cols(HbT_low, pred)
+        del pred
+        irf = {}
+        for name, m in (("SSp-tr/ll", fovreg[3] | fovreg[4]), ("MOs", fovreg[1]), ("SSp-bfd", fovreg[2])):
+            irf[name] = w[m, 0].mean() * alpha(v["t0"], v["tauD"], 0, 101) + w[m, 1].mean() * alpha(v["t0"], v["tauC"], 0, 101)
+        res = dict(params=v, irf=irf, perf=_fov_mean(r, fov),
+                   perf_regions=[float(np.nanmean(r[m])) if m.any() else np.nan for m in fovreg])
+        if key == "main":
+            out.update(res)
+        else:
+            out["codestart"] = res
+    return out
 
 
 # ----------------------------------------------------------------------------
@@ -894,9 +1070,11 @@ def signrank(x, y):
     return float(r.statistic), float(r.pvalue)
 
 
-def lme_group(values_low, values_high, mouse):
+def lme_group(values_low, values_high, mouse, dist="t"):
     """[C S] Data ~ Group + (1|Mouse) per region pair (f_lme.m, fitlme); p of the
-    group term. values_* are per run, mouse the run's subject."""
+    group term. values_* are per run, mouse the run's subject. As fitlme by default
+    (DFMethod 'residual'), p is from t with n - 2 degrees of freedom (n observations,
+    2 fixed effects); dist="z" gives the Wald z p of statsmodels."""
     import warnings
     import pandas as pd
     import statsmodels.formula.api as smf
@@ -906,7 +1084,11 @@ def lme_group(values_low, values_high, mouse):
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         fit = smf.mixedlm("y ~ g", df, groups=df["m"]).fit(reml=True)
-    return float(fit.params["g"]), float(fit.pvalues["g"])
+    if dist == "z":
+        return float(fit.params["g"]), float(fit.pvalues["g"])
+    from scipy import stats
+    t = fit.params["g"] / fit.bse["g"]
+    return float(fit.params["g"]), float(2 * stats.t.sf(abs(t), len(df) - 2))
 
 
 # ----------------------------------------------------------------------------

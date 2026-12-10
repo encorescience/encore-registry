@@ -21,8 +21,8 @@ provenance:
     platform: GitHub Actions
     url: https://github.com/encorescience/encore-registry/actions/runs/48453969704
 inputs:
-- what: The paper's analysis code, read for method details (MAIN.m, the IRF_modeling, connectivity and
-    spectral functions, f_extractNWB.m); no data are taken from it.
+- what: The paper's analysis code, read for method details (MAIN.m, the IRF_modeling, connectivity and spectral functions,
+    f_extractNWB.m); no data are taken from it.
   source: https://github.com/NIL-NeuroScience/Neuromodulation at commit d7e38e8
 outcomes:
 - claim: methods-cohorts-sessions
@@ -34,68 +34,79 @@ outcomes:
   - 164
   - 114
   - 50
-  notes: 16 Thy1 mice, 8 GRAB_ACh and 8 GRAB_NE; 164 resting-state runs, 114 NE and 50 ACh. NE runs per
-    mouse in the order of Supplementary Table 2 (Thy1_280, 288, 332, 335, 301, 302, 306, 307) are [7,
-    9, 31, 18, 16, 14, 10, 9], equal to the table. 114 is also within 10% of the legends' 123. Five of
-    the 114 NE runs are the same recordings as five blocker-baseline files (finding 2); they are counted
-    here as resting-state runs, as the table does. The files also hold 9 runs of 3 GRAB-NE-mutant mice
-    and 23 blocker runs.
+  notes: 16 Thy1 mice, 8 GRAB_ACh and 8 GRAB_NE; 164 resting-state runs, 114 NE and 50 ACh. NE runs per mouse in the
+    order of Supplementary Table 2 (Thy1_280, 288, 332, 335, 301, 302, 306, 307) are [7, 9, 31, 18, 16, 14, 10, 9], equal
+    to the table. 114 is also within 10% of the legends' 123. Five of the 114 NE runs are the same recordings as five
+    blocker-baseline files (finding 2); they are counted here as resting-state runs, as the table does. The files also
+    hold 9 runs of 3 GRAB-NE-mutant mice and 23 blocker runs.
+  deviations: []
 - claim: fig1c-global-irf-poor
   outcome: not_reproduced
   notebook: reproduce_rauscher_2026.ipynb
   output: claim:fig1c-global-irf-poor
   measured:
-  - 0.375
-  notes: Global IRF performance 0.375 +- 0.041 (mean +- SEM, 16 mice, one run each), outside 0.32 +- 0.02;
-    0.369 over the whole brain mask; ACh mice 0.394, NE mice 0.357; per mouse 0.107 to 0.673. The fitted
-    IRFs vary between mice, and in 3 mice (Thy1_207, 280, 306) the fit puts one alpha function at the
-    bound tau = 0.01 samples. No result depends on random draws, so no seed was used.
+  - 0.374
+  notes: Global IRF performance 0.374 +- 0.040 (mean +- SEM, 16 mice, one run each), outside 0.32 +- 0.02; 0.367 over
+    the whole brain mask; ACh mice 0.390, NE mice 0.357; per mouse 0.161 to 0.673. Fitted from the code's start alone,
+    0.372; in 5 mice that start ends at a higher cost than the multi-start fit. At full resolution the value of a run
+    falls by 0.003 to 0.004 (two runs). In the multi-start fit one alpha function of Thy1_207 and of Thy1_280 sits at
+    or near the bound tau = 0.01 samples, a near-delta kernel; in the code-start fit those of Thy1_296 and Thy1_335 do.
+    No result depends on random draws, so no seed was used.
   deviations:
-  - One run per mouse (the first resting-state run of 6000 frames), where the paper averages every run;
-    streaming all 164 runs at about 200 MB/s would take more than 6 hours.
-  - Images binned 2 x 2 as they stream, for memory; performance is the r per binned pixel, where the paper
-    uses the files' full resolution (Methods, Global IRF and SSp IRF model, 'original (not spatially binned)
-    Ca2+ signal'). The model fits use 4 x 4 and 32 x 32 bins of the full-resolution image, as the Methods
-    and MAIN.m do.
-  - Assumption. The standard FOV (Methods, Global IRF and SSp IRF model; Extended Data Fig. 1) is defined
-    after registering every run to the Allen atlas, which the files do not hold. It is read here as the
-    union of the 12 Allen masks of the right hemisphere (the right side of the image, as Thy1_296, left
-    hemisphere only per Supplementary Table 1, has its masks on the left), or of the only hemisphere of
-    single-sided mice. The Methods call these regions 'always visible within the optical window', which
-    makes them the best available stand-in. The whole brain mask is shown as a variant.
-  - The timing parameters are fitted with the weights solved exactly for each timing (equivalent to the
-    code's joint fmincon fit) and searched from the code's start and further starts, keeping the best
-    fit (Assumption; the paper intends the least-squares fit, and a single local start can stop elsewhere).
+  - One run per mouse (the first resting-state run of 6000 frames), where the paper averages every run; streaming all
+    164 runs at about 200 MB/s would take more than 6 hours.
+  - Images binned 2 x 2 as they stream, for memory; performance is the r per binned pixel, where the paper uses the files'
+    full resolution (Methods, Global IRF and SSp IRF model, 'original (not spatially binned) Ca2+ signal'). The model
+    fits use 4 x 4 and 32 x 32 bins of the full-resolution image, as the Methods and MAIN.m do. Measured in runs_rauscher_2026.ipynb
+    (check-binning) on one NE and one ACh run, full resolution lowers every performance value by 0.002 to 0.008 against
+    the 2 x 2 bins, so the binning explains little of the differences from the paper.
+  - Assumption. The standard FOV (Methods, Global IRF and SSp IRF model; Extended Data Fig. 1) is defined after registering
+    every run to the Allen atlas, which the files do not hold. It is read here as the union of the 12 Allen masks of
+    the right hemisphere (the right side of the image; the masks put anterior up in all 16 runs, the single-sided mice's
+    masks lie on the hemisphere Supplementary Table 1 gives in 7 of 7, and the code keeps columns 301 onwards of its
+    registered frame as the right hemisphere), or of the only hemisphere of single-sided mice. The Methods call these
+    regions 'always visible within the optical window', which makes them the best available stand-in. The whole brain
+    mask is shown as a variant.
+  - Assumption. The timing parameters are fitted with the weights solved exactly for each timing (equivalent to the code's
+    joint fmincon fit) and searched from the code's start and further starts, keeping the best fit. The Methods ask for
+    the least-squares fit, and a local search from the code start alone stops short of it in some runs; from that start
+    the Variant IRF fit is worse than the Global fit it contains in 2 of 16 mice. The code-start-only fit is shown for
+    every model as a variant (Global 0.372, SSp 0.333, Variant 0.443, Linear regression 0.601, Double IRF 0.558).
   assumed: true
 - claim: fig1d-ssp-irf-tradeoff
   outcome: not_reproduced
   notebook: reproduce_rauscher_2026.ipynb
   output: claim:fig1d-ssp-irf-tradeoff
   measured:
-  - 0.331
-  notes: (1) SSp IRF overall 0.331 +- 0.052, outside 0.29 +- 0.03. (2) Global model, SSp-tr/ll 0.470 against
-    the rest of the FOV 0.362 (11 of 16 mice, signrank p = 0.039), holds. (3) SSp model in SSp-tr/ll 0.602
-    against Global 0.470 (16 of 16 higher, p = 0.00044), and in the rest 0.291 against 0.362 (14 of 16
-    lower, p = 0.0061), holds. SSp below Global overall by 0.045 (p = 0.011). The criterion allows partial
-    only when (1) holds, so the outcome is not reproduced although the trade-off itself is present.
+  - 0.332
+  notes: (1) SSp IRF overall 0.332 +- 0.053, outside 0.29 +- 0.03 (code-start fit 0.333). (2) Global model, SSp-tr/ll
+    0.467 against the rest of the FOV 0.360 (11 of 16 mice, signrank p = 0.039), holds. (3) SSp model in SSp-tr/ll 0.602
+    against Global 0.467 (16 of 16 higher, p = 0.00044), and in the rest 0.293 against 0.360 (13 of 16 lower, p = 0.017),
+    holds. SSp below Global overall by 0.042 (p = 0.030). The criterion allows partial only when (1) holds, so the outcome
+    is not reproduced although the trade-off itself is present. The SSp IRF of Thy1_288 (-0.106) has tauD at the upper
+    bound (100 samples) with a positive weight on both alpha functions.
   deviations:
-  - One run per mouse (the first resting-state run of 6000 frames), where the paper averages every run;
-    streaming all 164 runs at about 200 MB/s would take more than 6 hours.
-  - Images binned 2 x 2 as they stream, for memory; performance is the r per binned pixel, where the paper
-    uses the files' full resolution (Methods, Global IRF and SSp IRF model, 'original (not spatially binned)
-    Ca2+ signal'). The model fits use 4 x 4 and 32 x 32 bins of the full-resolution image, as the Methods
-    and MAIN.m do.
-  - Assumption. The standard FOV (Methods, Global IRF and SSp IRF model; Extended Data Fig. 1) is defined
-    after registering every run to the Allen atlas, which the files do not hold. It is read here as the
-    union of the 12 Allen masks of the right hemisphere (the right side of the image, as Thy1_296, left
-    hemisphere only per Supplementary Table 1, has its masks on the left), or of the only hemisphere of
-    single-sided mice. The Methods call these regions 'always visible within the optical window', which
-    makes them the best available stand-in. The whole brain mask is shown as a variant.
-  - The timing parameters are fitted with the weights solved exactly for each timing (equivalent to the
-    code's joint fmincon fit) and searched from the code's start and further starts, keeping the best
-    fit (Assumption; the paper intends the least-squares fit, and a single local start can stop elsewhere).
-  - Region masks are taken in the order of the Methods (MOp, MOs, SSp-bfd, SSp-tr, SSp-ll, SSp-ul, SSp-un,
-    VISpm, VISrl, VISam, VISa, VISp), as MAIN.m does by index, not by the files' labels (finding 1).
+  - One run per mouse (the first resting-state run of 6000 frames), where the paper averages every run; streaming all
+    164 runs at about 200 MB/s would take more than 6 hours.
+  - Images binned 2 x 2 as they stream, for memory; performance is the r per binned pixel, where the paper uses the files'
+    full resolution (Methods, Global IRF and SSp IRF model, 'original (not spatially binned) Ca2+ signal'). The model
+    fits use 4 x 4 and 32 x 32 bins of the full-resolution image, as the Methods and MAIN.m do. Measured in runs_rauscher_2026.ipynb
+    (check-binning) on one NE and one ACh run, full resolution lowers every performance value by 0.002 to 0.008 against
+    the 2 x 2 bins, so the binning explains little of the differences from the paper.
+  - Assumption. The standard FOV (Methods, Global IRF and SSp IRF model; Extended Data Fig. 1) is defined after registering
+    every run to the Allen atlas, which the files do not hold. It is read here as the union of the 12 Allen masks of
+    the right hemisphere (the right side of the image; the masks put anterior up in all 16 runs, the single-sided mice's
+    masks lie on the hemisphere Supplementary Table 1 gives in 7 of 7, and the code keeps columns 301 onwards of its
+    registered frame as the right hemisphere), or of the only hemisphere of single-sided mice. The Methods call these
+    regions 'always visible within the optical window', which makes them the best available stand-in. The whole brain
+    mask is shown as a variant.
+  - Assumption. The timing parameters are fitted with the weights solved exactly for each timing (equivalent to the code's
+    joint fmincon fit) and searched from the code's start and further starts, keeping the best fit. The Methods ask for
+    the least-squares fit, and a local search from the code start alone stops short of it in some runs; from that start
+    the Variant IRF fit is worse than the Global fit it contains in 2 of 16 mice. The code-start-only fit is shown for
+    every model as a variant (Global 0.372, SSp 0.333, Variant 0.443, Linear regression 0.601, Double IRF 0.558).
+  - Region masks are taken in the order of the Methods (MOp, MOs, SSp-bfd, SSp-tr, SSp-ll, SSp-ul, SSp-un, VISpm, VISrl,
+    VISam, VISa, VISp), as MAIN.m does by index, not by the files' labels (finding 1).
   assumed: true
 - claim: fig1ef-variant-irf-modest
   outcome: partially_reproduced
@@ -103,63 +114,79 @@ outcomes:
   output: claim:fig1ef-variant-irf-modest
   measured:
   - 0.471
-  notes: Variant IRF 0.471 +- 0.027, outside 0.39 +- 0.02; above Global in 16 of 16 mice (mean difference
-    0.096, signrank p = 0.00044) and above SSp (0.141, p = 0.00044). The improvement holds and the value
-    does not; the criterion names no partial outcome, so the protocol's 'holds only in part' is applied.
+  notes: Variant IRF 0.471 +- 0.027, outside 0.39 +- 0.02; above Global in 16 of 16 mice (mean difference 0.098, signrank
+    p = 0.00044) and above SSp (0.139, p = 0.00044). Fitted from the code's start alone, 0.443 (above Global in 14 of
+    16, p = 0.0072). The improvement holds and the value does not; the criterion names no partial outcome, so the protocol's
+    'holds only in part' is applied. The verifier would give not reproduced (verifications).
   deviations:
-  - One run per mouse (the first resting-state run of 6000 frames), where the paper averages every run;
-    streaming all 164 runs at about 200 MB/s would take more than 6 hours.
-  - Images binned 2 x 2 as they stream, for memory; performance is the r per binned pixel, where the paper
-    uses the files' full resolution (Methods, Global IRF and SSp IRF model, 'original (not spatially binned)
-    Ca2+ signal'). The model fits use 4 x 4 and 32 x 32 bins of the full-resolution image, as the Methods
-    and MAIN.m do.
-  - Assumption. The standard FOV (Methods, Global IRF and SSp IRF model; Extended Data Fig. 1) is defined
-    after registering every run to the Allen atlas, which the files do not hold. It is read here as the
-    union of the 12 Allen masks of the right hemisphere (the right side of the image, as Thy1_296, left
-    hemisphere only per Supplementary Table 1, has its masks on the left), or of the only hemisphere of
-    single-sided mice. The Methods call these regions 'always visible within the optical window', which
-    makes them the best available stand-in. The whole brain mask is shown as a variant.
-  - The timing parameters are fitted with the weights solved exactly for each timing (equivalent to the
-    code's joint fmincon fit) and searched from the code's start and further starts, keeping the best
-    fit (Assumption; the paper intends the least-squares fit, and a single local start can stop elsewhere).
+  - One run per mouse (the first resting-state run of 6000 frames), where the paper averages every run; streaming all
+    164 runs at about 200 MB/s would take more than 6 hours.
+  - Images binned 2 x 2 as they stream, for memory; performance is the r per binned pixel, where the paper uses the files'
+    full resolution (Methods, Global IRF and SSp IRF model, 'original (not spatially binned) Ca2+ signal'). The model
+    fits use 4 x 4 and 32 x 32 bins of the full-resolution image, as the Methods and MAIN.m do. Measured in runs_rauscher_2026.ipynb
+    (check-binning) on one NE and one ACh run, full resolution lowers every performance value by 0.002 to 0.008 against
+    the 2 x 2 bins, so the binning explains little of the differences from the paper.
+  - Assumption. The standard FOV (Methods, Global IRF and SSp IRF model; Extended Data Fig. 1) is defined after registering
+    every run to the Allen atlas, which the files do not hold. It is read here as the union of the 12 Allen masks of
+    the right hemisphere (the right side of the image; the masks put anterior up in all 16 runs, the single-sided mice's
+    masks lie on the hemisphere Supplementary Table 1 gives in 7 of 7, and the code keeps columns 301 onwards of its
+    registered frame as the right hemisphere), or of the only hemisphere of single-sided mice. The Methods call these
+    regions 'always visible within the optical window', which makes them the best available stand-in. The whole brain
+    mask is shown as a variant.
+  - Assumption. The timing parameters are fitted with the weights solved exactly for each timing (equivalent to the code's
+    joint fmincon fit) and searched from the code's start and further starts, keeping the best fit. The Methods ask for
+    the least-squares fit, and a local search from the code start alone stops short of it in some runs; from that start
+    the Variant IRF fit is worse than the Global fit it contains in 2 of 16 mice. The code-start-only fit is shown for
+    every model as a variant (Global 0.372, SSp 0.333, Variant 0.443, Linear regression 0.601, Double IRF 0.558).
   assumed: true
 - claim: fig1g-performance-falls-with-ne
-  outcome: not_reproduced
-  notebook: reproduce_rauscher_2026.ipynb
-  output: claim:fig1g-performance-falls-with-ne
+  outcome: reproduced
+  notebook: runs_rauscher_2026.ipynb
+  output: check-runs
   measured:
-  - -0.097
-  - -0.06
-  notes: MOs r between windowed SSp IRF performance and global NE, mean over 8 NE mice, -0.097 +- 0.130
-    with the Methods' window means and -0.100 +- 0.110 with the code's 3-s moving mean, both outside -0.23
-    +- 0.07. Thy1_332 gives -0.060 (one run; the legend averages 36), not -0.47 +- 0.047. Six of 8 mice
-    are negative; Thy1_280 is +0.600 and Thy1_307 +0.156. With one run per mouse the per-mouse value is
-    a single run's.
+  - -0.249
+  - -0.475
+  notes: Over 2 to 8 runs per NE mouse (runs notebook), the MOs r between windowed SSp IRF performance and global NE
+    is -0.271 +- 0.071 with the Methods' window means and -0.249 +- 0.064 with the code's 3-s moving mean, both within
+    -0.23 +- 0.07, negative in 8 of 8 mice. Thy1_332 over 8 of its 31 runs gives -0.519 +- 0.084 (Methods windows, outside
+    -0.47 +- 0.047 by 0.002) and -0.475 +- 0.082 (code windows, within). Both values are within tolerance under the code's
+    NE reading, which the criterion accepts. The per-run r varies widely within a mouse (between-run SD 0.006 to 0.44;
+    Thy1_332 -0.060 to -0.809; Thy1_280 +0.600 on 24-04-16 to -0.681 on 24-04-19), so the main notebook's one run per
+    mouse gave -0.097 (Methods) and -0.100 (code), with Thy1_332 at -0.060. Measured values are the code reading.
   deviations:
-  - One run per mouse (the first resting-state run of 6000 frames), where the paper averages every run;
-    streaming all 164 runs at about 200 MB/s would take more than 6 hours.
-  - Images binned 2 x 2 as they stream, for memory; performance is the r per binned pixel, where the paper
-    uses the files' full resolution (Methods, Global IRF and SSp IRF model, 'original (not spatially binned)
-    Ca2+ signal'). The model fits use 4 x 4 and 32 x 32 bins of the full-resolution image, as the Methods
-    and MAIN.m do.
-  - Region masks are taken in the order of the Methods (MOp, MOs, SSp-bfd, SSp-tr, SSp-ll, SSp-ul, SSp-un,
-    VISpm, VISrl, VISam, VISa, VISp), as MAIN.m does by index, not by the files' labels (finding 1).
+  - Judged on 27 resting-state runs of the 8 NE mice in runs_rauscher_2026.ipynb (every run of Thy1_280, the first two
+    runs of each imaging day of Thy1_332, the first two 6000-frame runs of each other NE mouse; 2 to 8 per mouse), averaged
+    per mouse, then over mice, where the paper uses all 114. The runs were chosen by that rule after the round-1 verification
+    asked for more runs, before any of them was read. The main notebook, on one run per mouse, gives the values in the
+    notes.
+  - Images binned 2 x 2 as they stream, for memory; performance is the r per binned pixel, where the paper uses the files'
+    full resolution (Methods, Global IRF and SSp IRF model, 'original (not spatially binned) Ca2+ signal'). The model
+    fits use 4 x 4 and 32 x 32 bins of the full-resolution image, as the Methods and MAIN.m do. Measured in runs_rauscher_2026.ipynb
+    (check-binning) on one NE and one ACh run, full resolution lowers every performance value by 0.002 to 0.008 against
+    the 2 x 2 bins, so the binning explains little of the differences from the paper.
+  - Region masks are taken in the order of the Methods (MOp, MOs, SSp-bfd, SSp-tr, SSp-ll, SSp-ul, SSp-un, VISpm, VISrl,
+    VISam, VISa, VISp), as MAIN.m does by index, not by the files' labels (finding 1).
 - claim: fig1h-anterior-and-barrel
-  outcome: not_reproduced
-  notebook: reproduce_rauscher_2026.ipynb
-  output: claim:fig1h-anterior-and-barrel
-  notes: Mean r per region over the 8 NE mice (Methods windows); MOs -0.097 is the most negative, but
-    every other region is positive, SSp-bfd 0.156 and MOp 0.116. The code's windows give the same order
-    at the top (MOs -0.100, MOp 0.088, SSp-bfd 0.128).
+  outcome: reproduced
+  notebook: runs_rauscher_2026.ipynb
+  output: check-runs-fc
+  notes: Over 2 to 8 runs per NE mouse (runs notebook), mean r per region with the Methods windows; MOs -0.271 is the
+    most negative of the 12, then MOp -0.033 and SSp-bfd -0.014, which is negative and less negative than MOs; the other
+    9 regions are positive (up to SSp-ll 0.182). The code's windows give the same three at the top (MOs -0.249, MOp -0.042,
+    SSp-bfd -0.022). On the main notebook's one run per mouse SSp-bfd was positive (0.156) and only MOs negative (-0.097).
   deviations:
-  - One run per mouse (the first resting-state run of 6000 frames), where the paper averages every run;
-    streaming all 164 runs at about 200 MB/s would take more than 6 hours.
-  - Images binned 2 x 2 as they stream, for memory; performance is the r per binned pixel, where the paper
-    uses the files' full resolution (Methods, Global IRF and SSp IRF model, 'original (not spatially binned)
-    Ca2+ signal'). The model fits use 4 x 4 and 32 x 32 bins of the full-resolution image, as the Methods
-    and MAIN.m do.
-  - Region masks are taken in the order of the Methods (MOp, MOs, SSp-bfd, SSp-tr, SSp-ll, SSp-ul, SSp-un,
-    VISpm, VISrl, VISam, VISa, VISp), as MAIN.m does by index, not by the files' labels (finding 1).
+  - Judged on 27 resting-state runs of the 8 NE mice in runs_rauscher_2026.ipynb (every run of Thy1_280, the first two
+    runs of each imaging day of Thy1_332, the first two 6000-frame runs of each other NE mouse; 2 to 8 per mouse), averaged
+    per mouse, then over mice, where the paper uses all 114. The runs were chosen by that rule after the round-1 verification
+    asked for more runs, before any of them was read. The main notebook, on one run per mouse, gives the values in the
+    notes.
+  - Images binned 2 x 2 as they stream, for memory; performance is the r per binned pixel, where the paper uses the files'
+    full resolution (Methods, Global IRF and SSp IRF model, 'original (not spatially binned) Ca2+ signal'). The model
+    fits use 4 x 4 and 32 x 32 bins of the full-resolution image, as the Methods and MAIN.m do. Measured in runs_rauscher_2026.ipynb
+    (check-binning) on one NE and one ACh run, full resolution lowers every performance value by 0.002 to 0.008 against
+    the 2 x 2 bins, so the binning explains little of the differences from the paper.
+  - Region masks are taken in the order of the Methods (MOp, MOs, SSp-bfd, SSp-tr, SSp-ll, SSp-ul, SSp-un, VISpm, VISrl,
+    VISam, VISa, VISp), as MAIN.m does by index, not by the files' labels (finding 1).
 - claim: ext2c-ne-pupil-and-behavior
   outcome: partially_reproduced
   notebook: reproduce_rauscher_2026.ipynb
@@ -177,13 +204,12 @@ outcomes:
   - 0.205
   - 0.154
   - 0.105
-  notes: NE and pupil 0.579 +- 0.076, within 0.56 +- 0.04. 6 of 12 values within tolerance (ACh whisking
-    0.286, ACh movement 0.268, NE pupil, Ca pupil 0.448, Ca movement 0.315, HbT movement 0.105). Outside
-    are ACh pupil 0.431, NE whisking 0.126, NE movement 0.148, Ca whisking 0.331, HbT pupil 0.205 and
-    HbT whisking 0.154.
+  notes: NE and pupil 0.579 +- 0.076, within 0.56 +- 0.04. 6 of 12 values within tolerance (ACh whisking 0.286, ACh movement
+    0.268, NE pupil, Ca pupil 0.448, Ca movement 0.315, HbT movement 0.105). Outside are ACh pupil 0.431, NE whisking
+    0.126, NE movement 0.148, Ca whisking 0.331, HbT pupil 0.205 and HbT whisking 0.154.
   deviations:
-  - One run per mouse (the first resting-state run of 6000 frames), where the paper averages every run;
-    streaming all 164 runs at about 200 MB/s would take more than 6 hours.
+  - One run per mouse (the first resting-state run of 6000 frames), where the paper averages every run; streaming all
+    164 runs at about 200 MB/s would take more than 6 hours.
 - claim: ext2dh-ach-collinear-with-ca
   outcome: partially_reproduced
   notebook: reproduce_rauscher_2026.ipynb
@@ -191,22 +217,24 @@ outcomes:
   measured:
   - 0.702
   - 0.532
-  notes: r between low-passed GRAB and Ca2+, standard FOV mean, ACh 0.702 +- 0.033 (within 0.70 +- 0.03),
-    NE 0.532 +- 0.059 (outside 0.47 +- 0.06 by 0.002); ACh above NE (KS p = 0.050). The criterion names
-    no partial outcome; the ACh value and the ordering hold and the NE value does not.
+  notes: r between low-passed GRAB and Ca2+, standard FOV mean, ACh 0.702 +- 0.033 (within 0.70 +- 0.03), NE 0.532 +-
+    0.059 (outside 0.47 +- 0.06 by 0.002); ACh above NE (KS p = 0.050). The criterion names no partial outcome; the ACh
+    value and the ordering hold and the NE value does not.
   deviations:
-  - One run per mouse (the first resting-state run of 6000 frames), where the paper averages every run;
-    streaming all 164 runs at about 200 MB/s would take more than 6 hours.
-  - Images binned 2 x 2 as they stream, for memory; performance is the r per binned pixel, where the paper
-    uses the files' full resolution (Methods, Global IRF and SSp IRF model, 'original (not spatially binned)
-    Ca2+ signal'). The model fits use 4 x 4 and 32 x 32 bins of the full-resolution image, as the Methods
-    and MAIN.m do.
-  - Assumption. The standard FOV (Methods, Global IRF and SSp IRF model; Extended Data Fig. 1) is defined
-    after registering every run to the Allen atlas, which the files do not hold. It is read here as the
-    union of the 12 Allen masks of the right hemisphere (the right side of the image, as Thy1_296, left
-    hemisphere only per Supplementary Table 1, has its masks on the left), or of the only hemisphere of
-    single-sided mice. The Methods call these regions 'always visible within the optical window', which
-    makes them the best available stand-in. The whole brain mask is shown as a variant.
+  - One run per mouse (the first resting-state run of 6000 frames), where the paper averages every run; streaming all
+    164 runs at about 200 MB/s would take more than 6 hours.
+  - Images binned 2 x 2 as they stream, for memory; performance is the r per binned pixel, where the paper uses the files'
+    full resolution (Methods, Global IRF and SSp IRF model, 'original (not spatially binned) Ca2+ signal'). The model
+    fits use 4 x 4 and 32 x 32 bins of the full-resolution image, as the Methods and MAIN.m do. Measured in runs_rauscher_2026.ipynb
+    (check-binning) on one NE and one ACh run, full resolution lowers every performance value by 0.002 to 0.008 against
+    the 2 x 2 bins, so the binning explains little of the differences from the paper.
+  - Assumption. The standard FOV (Methods, Global IRF and SSp IRF model; Extended Data Fig. 1) is defined after registering
+    every run to the Allen atlas, which the files do not hold. It is read here as the union of the 12 Allen masks of
+    the right hemisphere (the right side of the image; the masks put anterior up in all 16 runs, the single-sided mice's
+    masks lie on the hemisphere Supplementary Table 1 gives in 7 of 7, and the code keeps columns 301 onwards of its
+    registered frame as the right hemisphere), or of the only hemisphere of single-sided mice. The Methods call these
+    regions 'always visible within the optical window', which makes them the best available stand-in. The whole brain
+    mask is shown as a variant.
   assumed: true
 - claim: ext2ei-ach-coherence-higher
   outcome: reproduced
@@ -214,31 +242,33 @@ outcomes:
   output: claim:ext2ei-ach-coherence-higher
   notes: Mean multitaper coherence with Ca2+ over 0 to 0.5 Hz, ACh 0.707 and NE 0.584 (KS p = 0.0098).
   deviations:
-  - One run per mouse (the first resting-state run of 6000 frames), where the paper averages every run;
-    streaming all 164 runs at about 200 MB/s would take more than 6 hours.
-  - Coherence per 4 x 4 bin of the full-resolution image (brain mask without vessels), where the paper
-    computes it per pixel; a standard choice for speed.
+  - One run per mouse (the first resting-state run of 6000 frames), where the paper averages every run; streaming all
+    164 runs at about 200 MB/s would take more than 6 hours.
+  - Coherence per 4 x 4 bin of the full-resolution image (brain mask without vessels), where the paper computes it per
+    pixel; a standard choice for speed.
 - claim: ext2j-ne-predicted-from-ca
   outcome: reproduced
   notebook: reproduce_rauscher_2026.ipynb
   output: claim:ext2j-ne-predicted-from-ca
   measured:
   - 0.627
-  notes: r between predicted and measured low-passed NE, standard FOV mean, 0.627 +- 0.064, within 0.61
-    +- 0.04 (per mouse 0.296 to 0.824).
+  notes: r between predicted and measured low-passed NE, standard FOV mean, 0.627 +- 0.064, within 0.61 +- 0.04 (per
+    mouse 0.296 to 0.824).
   deviations:
-  - One run per mouse (the first resting-state run of 6000 frames), where the paper averages every run;
-    streaming all 164 runs at about 200 MB/s would take more than 6 hours.
-  - Images binned 2 x 2 as they stream, for memory; performance is the r per binned pixel, where the paper
-    uses the files' full resolution (Methods, Global IRF and SSp IRF model, 'original (not spatially binned)
-    Ca2+ signal'). The model fits use 4 x 4 and 32 x 32 bins of the full-resolution image, as the Methods
-    and MAIN.m do.
-  - Assumption. The standard FOV (Methods, Global IRF and SSp IRF model; Extended Data Fig. 1) is defined
-    after registering every run to the Allen atlas, which the files do not hold. It is read here as the
-    union of the 12 Allen masks of the right hemisphere (the right side of the image, as Thy1_296, left
-    hemisphere only per Supplementary Table 1, has its masks on the left), or of the only hemisphere of
-    single-sided mice. The Methods call these regions 'always visible within the optical window', which
-    makes them the best available stand-in. The whole brain mask is shown as a variant.
+  - One run per mouse (the first resting-state run of 6000 frames), where the paper averages every run; streaming all
+    164 runs at about 200 MB/s would take more than 6 hours.
+  - Images binned 2 x 2 as they stream, for memory; performance is the r per binned pixel, where the paper uses the files'
+    full resolution (Methods, Global IRF and SSp IRF model, 'original (not spatially binned) Ca2+ signal'). The model
+    fits use 4 x 4 and 32 x 32 bins of the full-resolution image, as the Methods and MAIN.m do. Measured in runs_rauscher_2026.ipynb
+    (check-binning) on one NE and one ACh run, full resolution lowers every performance value by 0.002 to 0.008 against
+    the 2 x 2 bins, so the binning explains little of the differences from the paper.
+  - Assumption. The standard FOV (Methods, Global IRF and SSp IRF model; Extended Data Fig. 1) is defined after registering
+    every run to the Allen atlas, which the files do not hold. It is read here as the union of the 12 Allen masks of
+    the right hemisphere (the right side of the image; the masks put anterior up in all 16 runs, the single-sided mice's
+    masks lie on the hemisphere Supplementary Table 1 gives in 7 of 7, and the code keeps columns 301 onwards of its
+    registered frame as the right hemisphere), or of the only hemisphere of single-sided mice. The Methods call these
+    regions 'always visible within the optical window', which makes them the best available stand-in. The whole brain
+    mask is shown as a variant.
   assumed: true
 - claim: ext2k-ne-uniform
   outcome: reproduced
@@ -246,38 +276,48 @@ outcomes:
   output: claim:ext2k-ne-uniform
   measured:
   - 0.916
-  notes: Detrended NE correlation between the 12 regions, averaged over 8 NE mice; mean off-diagonal 0.916,
-    minimum 0.827; reading (b) holds too. Undetrended, 0.921 and 0.838. Per mouse the minimum is 0.526
-    (Thy1_307) to 0.925.
+  notes: Detrended NE correlation between the 12 regions, averaged over 8 NE mice; mean off-diagonal 0.916, minimum 0.827;
+    reading (b) holds too. Undetrended, 0.921 and 0.838. Per mouse the minimum is 0.526 (Thy1_307) to 0.925.
   deviations:
-  - One run per mouse (the first resting-state run of 6000 frames), where the paper averages every run;
-    streaming all 164 runs at about 200 MB/s would take more than 6 hours.
-  - Region masks are taken in the order of the Methods (MOp, MOs, SSp-bfd, SSp-tr, SSp-ll, SSp-ul, SSp-un,
-    VISpm, VISrl, VISam, VISa, VISp), as MAIN.m does by index, not by the files' labels (finding 1).
+  - One run per mouse (the first resting-state run of 6000 frames), where the paper averages every run; streaming all
+    164 runs at about 200 MB/s would take more than 6 hours.
+  - Region masks are taken in the order of the Methods (MOp, MOs, SSp-bfd, SSp-tr, SSp-ll, SSp-ul, SSp-un, VISpm, VISrl,
+    VISam, VISa, VISp), as MAIN.m does by index, not by the files' labels (finding 1).
 - claim: fig2b-weights-dilation-constriction
-  outcome: partially_reproduced
-  notebook: reproduce_rauscher_2026.ipynb
-  output: claim:fig2b-weights-dilation-constriction
-  notes: Mean A over the standard FOV is positive in all 8 mice (0.214 to 0.618); mean B is negative in
-    7 and positive in Thy1_280 (0.440, 0.7% of its pixels negative). In the other 7, 74 to 100% of FOV
-    pixels have B < 0; A > 0 in 79 to 100% of pixels in every mouse. Reading (a) fails in one mouse of
-    8; the criterion names no partial outcome.
+  outcome: reproduced
+  notebook: runs_rauscher_2026.ipynb
+  output: check-runs
+  notes: Reading (a) over 2 to 8 runs per NE mouse (runs notebook); mean A over the standard FOV is positive in 8 of
+    8 mice (0.206 to 0.630) and mean B negative in 8 of 8 (-0.750 to -0.061). Thy1_280 is the weakest; B is positive
+    in its three runs of 24-04-16 (0.25 to 0.44, under 4% of pixels negative) and negative in its four later runs (-0.14
+    to -0.70, 68 to 100% of pixels negative), mean -0.061. In those three runs global NE and HbT correlate positively
+    (r 0.37 to 0.63), and negatively or near zero in the later runs (-0.53 to -0.03); the cause is not known. On the
+    main notebook's one run per mouse (the first of those three for Thy1_280) B was positive in Thy1_280 and reading
+    (a) failed. Reading (b), one run per mouse; fraction of standard-FOV pixels with A > 0 0.80 to 1.00 per mouse, with
+    B < 0 0.74 to 1.00 in 7 mice and 0.007 in Thy1_280.
   deviations:
-  - One run per mouse (the first resting-state run of 6000 frames), where the paper averages every run;
-    streaming all 164 runs at about 200 MB/s would take more than 6 hours.
-  - Images binned 2 x 2 as they stream, for memory; performance is the r per binned pixel, where the paper
-    uses the files' full resolution (Methods, Global IRF and SSp IRF model, 'original (not spatially binned)
-    Ca2+ signal'). The model fits use 4 x 4 and 32 x 32 bins of the full-resolution image, as the Methods
-    and MAIN.m do.
-  - Assumption. The standard FOV (Methods, Global IRF and SSp IRF model; Extended Data Fig. 1) is defined
-    after registering every run to the Allen atlas, which the files do not hold. It is read here as the
-    union of the 12 Allen masks of the right hemisphere (the right side of the image, as Thy1_296, left
-    hemisphere only per Supplementary Table 1, has its masks on the left), or of the only hemisphere of
-    single-sided mice. The Methods call these regions 'always visible within the optical window', which
-    makes them the best available stand-in. The whole brain mask is shown as a variant.
-  - The timing parameters are fitted with the weights solved exactly for each timing (equivalent to the
-    code's joint fmincon fit) and searched from the code's start and further starts, keeping the best
-    fit (Assumption; the paper intends the least-squares fit, and a single local start can stop elsewhere).
+  - Judged on 27 resting-state runs of the 8 NE mice in runs_rauscher_2026.ipynb (every run of Thy1_280, the first two
+    runs of each imaging day of Thy1_332, the first two 6000-frame runs of each other NE mouse; 2 to 8 per mouse), averaged
+    per mouse, then over mice, where the paper uses all 114. The runs were chosen by that rule after the round-1 verification
+    asked for more runs, before any of them was read. The main notebook, on one run per mouse, gives the values in the
+    notes.
+  - Images binned 2 x 2 as they stream, for memory; performance is the r per binned pixel, where the paper uses the files'
+    full resolution (Methods, Global IRF and SSp IRF model, 'original (not spatially binned) Ca2+ signal'). The model
+    fits use 4 x 4 and 32 x 32 bins of the full-resolution image, as the Methods and MAIN.m do. Measured in runs_rauscher_2026.ipynb
+    (check-binning) on one NE and one ACh run, full resolution lowers every performance value by 0.002 to 0.008 against
+    the 2 x 2 bins, so the binning explains little of the differences from the paper.
+  - Assumption. The standard FOV (Methods, Global IRF and SSp IRF model; Extended Data Fig. 1) is defined after registering
+    every run to the Allen atlas, which the files do not hold. It is read here as the union of the 12 Allen masks of
+    the right hemisphere (the right side of the image; the masks put anterior up in all 16 runs, the single-sided mice's
+    masks lie on the hemisphere Supplementary Table 1 gives in 7 of 7, and the code keeps columns 301 onwards of its
+    registered frame as the right hemisphere), or of the only hemisphere of single-sided mice. The Methods call these
+    regions 'always visible within the optical window', which makes them the best available stand-in. The whole brain
+    mask is shown as a variant.
+  - Assumption. The timing parameters are fitted with the weights solved exactly for each timing (equivalent to the code's
+    joint fmincon fit) and searched from the code's start and further starts, keeping the best fit. The Methods ask for
+    the least-squares fit, and a local search from the code start alone stops short of it in some runs; from that start
+    the Variant IRF fit is worse than the Global fit it contains in 2 of 16 mice. The code-start-only fit is shown for
+    every model as a variant (Global 0.372, SSp 0.333, Variant 0.443, Linear regression 0.601, Double IRF 0.558).
   assumed: true
 - claim: fig2c-lr-lags
   outcome: reproduced
@@ -286,39 +326,47 @@ outcomes:
   measured:
   - 0.686
   - -0.058
-  notes: tA 0.686 +- 0.125 s and tB -0.058 +- 0.069 s, both within tolerance. In 4 mice tB is at -0.200
-    s and Thy1_306 has tA = 0.
+  notes: tA 0.686 +- 0.125 s and tB -0.058 +- 0.069 s, both within tolerance. In 4 mice tB is at -0.200 s and Thy1_306
+    has tA = 0. The code-start-only fit gives the same lags (performance 0.601).
   deviations:
-  - One run per mouse (the first resting-state run of 6000 frames), where the paper averages every run;
-    streaming all 164 runs at about 200 MB/s would take more than 6 hours.
-  - The timing parameters are fitted with the weights solved exactly for each timing (equivalent to the
-    code's joint fmincon fit) and searched from the code's start and further starts, keeping the best
-    fit (Assumption; the paper intends the least-squares fit, and a single local start can stop elsewhere).
+  - One run per mouse (the first resting-state run of 6000 frames), where the paper averages every run; streaming all
+    164 runs at about 200 MB/s would take more than 6 hours.
+  - Assumption. The timing parameters are fitted with the weights solved exactly for each timing (equivalent to the code's
+    joint fmincon fit) and searched from the code's start and further starts, keeping the best fit. The Methods ask for
+    the least-squares fit, and a local search from the code start alone stops short of it in some runs; from that start
+    the Variant IRF fit is worse than the Global fit it contains in 2 of 16 mice. The code-start-only fit is shown for
+    every model as a variant (Global 0.372, SSp 0.333, Variant 0.443, Linear regression 0.601, Double IRF 0.558).
 - claim: fig2de-lr-improves-accuracy
   outcome: partially_reproduced
   notebook: reproduce_rauscher_2026.ipynb
   output: claim:fig2de-lr-improves-accuracy
   measured:
   - 0.601
-  notes: Linear regression 0.601 +- 0.039, within 0.60 +- 0.03. Two-sample KS against the 16-mouse Ca2+-only
-    models, Global (0.375) p = 0.0006, SSp (0.331) p = 0.0006, Variant (0.471) p = 0.041, so the p < 0.005
-    part fails against the Variant model.
+  notes: Linear regression 0.601 +- 0.039, within 0.60 +- 0.03. Two-sample KS against the 16-mouse Ca2+-only models,
+    Global (0.374) p = 0.0006, SSp (0.332) p = 0.0006, Variant (0.471) p = 0.041, so the p < 0.005 part fails against
+    the Variant model. With every model fitted from the code start only, LR 0.601 and p = 0.0006, 0.0006 and 0.0061 (against
+    Variant 0.443), still above 0.005. Over 2 to 8 runs per NE mouse (runs notebook) the mean of the per-mouse means
+    is 0.573, just outside the tolerance. At full resolution a run's value falls by 0.004 to 0.008.
   deviations:
-  - One run per mouse (the first resting-state run of 6000 frames), where the paper averages every run;
-    streaming all 164 runs at about 200 MB/s would take more than 6 hours.
-  - Images binned 2 x 2 as they stream, for memory; performance is the r per binned pixel, where the paper
-    uses the files' full resolution (Methods, Global IRF and SSp IRF model, 'original (not spatially binned)
-    Ca2+ signal'). The model fits use 4 x 4 and 32 x 32 bins of the full-resolution image, as the Methods
-    and MAIN.m do.
-  - Assumption. The standard FOV (Methods, Global IRF and SSp IRF model; Extended Data Fig. 1) is defined
-    after registering every run to the Allen atlas, which the files do not hold. It is read here as the
-    union of the 12 Allen masks of the right hemisphere (the right side of the image, as Thy1_296, left
-    hemisphere only per Supplementary Table 1, has its masks on the left), or of the only hemisphere of
-    single-sided mice. The Methods call these regions 'always visible within the optical window', which
-    makes them the best available stand-in. The whole brain mask is shown as a variant.
-  - The timing parameters are fitted with the weights solved exactly for each timing (equivalent to the
-    code's joint fmincon fit) and searched from the code's start and further starts, keeping the best
-    fit (Assumption; the paper intends the least-squares fit, and a single local start can stop elsewhere).
+  - One run per mouse (the first resting-state run of 6000 frames), where the paper averages every run; streaming all
+    164 runs at about 200 MB/s would take more than 6 hours.
+  - Images binned 2 x 2 as they stream, for memory; performance is the r per binned pixel, where the paper uses the files'
+    full resolution (Methods, Global IRF and SSp IRF model, 'original (not spatially binned) Ca2+ signal'). The model
+    fits use 4 x 4 and 32 x 32 bins of the full-resolution image, as the Methods and MAIN.m do. Measured in runs_rauscher_2026.ipynb
+    (check-binning) on one NE and one ACh run, full resolution lowers every performance value by 0.002 to 0.008 against
+    the 2 x 2 bins, so the binning explains little of the differences from the paper.
+  - Assumption. The standard FOV (Methods, Global IRF and SSp IRF model; Extended Data Fig. 1) is defined after registering
+    every run to the Allen atlas, which the files do not hold. It is read here as the union of the 12 Allen masks of
+    the right hemisphere (the right side of the image; the masks put anterior up in all 16 runs, the single-sided mice's
+    masks lie on the hemisphere Supplementary Table 1 gives in 7 of 7, and the code keeps columns 301 onwards of its
+    registered frame as the right hemisphere), or of the only hemisphere of single-sided mice. The Methods call these
+    regions 'always visible within the optical window', which makes them the best available stand-in. The whole brain
+    mask is shown as a variant.
+  - Assumption. The timing parameters are fitted with the weights solved exactly for each timing (equivalent to the code's
+    joint fmincon fit) and searched from the code's start and further starts, keeping the best fit. The Methods ask for
+    the least-squares fit, and a local search from the code start alone stops short of it in some runs; from that start
+    the Variant IRF fit is worse than the Global fit it contains in 2 of 16 mice. The code-start-only fit is shown for
+    every model as a variant (Global 0.372, SSp 0.333, Variant 0.443, Linear regression 0.601, Double IRF 0.558).
   assumed: true
 - claim: fig2fi-double-irf-improves-accuracy
   outcome: partially_reproduced
@@ -326,73 +374,89 @@ outcomes:
   output: claim:fig2fi-double-irf-improves-accuracy
   measured:
   - 0.596
-  notes: Double IRF 0.596 +- 0.040, within 0.59 +- 0.03. KS against Global p = 0.0020, SSp p = 0.0006,
-    Variant p = 0.041. An earlier run of the notebook, whose optimizer could leave the parameter bounds,
-    gave degenerate Ca2+ kernels in some mice; the search was bounded before the run used here, and nothing
-    from the earlier run is used.
+  notes: Double IRF 0.596 +- 0.040, within 0.59 +- 0.03. KS against Global p = 0.0020, SSp p = 0.0006, Variant p = 0.041.
+    With every model fitted from the code start only, 0.558 (outside) and p = 0.017, 0.0061 and 0.041. An earlier run
+    of the notebook, whose optimizer could leave the parameter bounds, gave degenerate Ca2+ kernels in some mice; the
+    search was bounded before the runs used here.
   deviations:
-  - One run per mouse (the first resting-state run of 6000 frames), where the paper averages every run;
-    streaming all 164 runs at about 200 MB/s would take more than 6 hours.
-  - Images binned 2 x 2 as they stream, for memory; performance is the r per binned pixel, where the paper
-    uses the files' full resolution (Methods, Global IRF and SSp IRF model, 'original (not spatially binned)
-    Ca2+ signal'). The model fits use 4 x 4 and 32 x 32 bins of the full-resolution image, as the Methods
-    and MAIN.m do.
-  - Assumption. The standard FOV (Methods, Global IRF and SSp IRF model; Extended Data Fig. 1) is defined
-    after registering every run to the Allen atlas, which the files do not hold. It is read here as the
-    union of the 12 Allen masks of the right hemisphere (the right side of the image, as Thy1_296, left
-    hemisphere only per Supplementary Table 1, has its masks on the left), or of the only hemisphere of
-    single-sided mice. The Methods call these regions 'always visible within the optical window', which
-    makes them the best available stand-in. The whole brain mask is shown as a variant.
-  - The timing parameters are fitted with the weights solved exactly for each timing (equivalent to the
-    code's joint fmincon fit) and searched from the code's start and further starts, keeping the best
-    fit (Assumption; the paper intends the least-squares fit, and a single local start can stop elsewhere).
-  - Ca2+ and NE are not low-passed in this model, as in f_2alphaDeconvolve.m called from MAIN.m; the Methods
-    name only HbT as filtered.
+  - One run per mouse (the first resting-state run of 6000 frames), where the paper averages every run; streaming all
+    164 runs at about 200 MB/s would take more than 6 hours.
+  - Images binned 2 x 2 as they stream, for memory; performance is the r per binned pixel, where the paper uses the files'
+    full resolution (Methods, Global IRF and SSp IRF model, 'original (not spatially binned) Ca2+ signal'). The model
+    fits use 4 x 4 and 32 x 32 bins of the full-resolution image, as the Methods and MAIN.m do. Measured in runs_rauscher_2026.ipynb
+    (check-binning) on one NE and one ACh run, full resolution lowers every performance value by 0.002 to 0.008 against
+    the 2 x 2 bins, so the binning explains little of the differences from the paper.
+  - Assumption. The standard FOV (Methods, Global IRF and SSp IRF model; Extended Data Fig. 1) is defined after registering
+    every run to the Allen atlas, which the files do not hold. It is read here as the union of the 12 Allen masks of
+    the right hemisphere (the right side of the image; the masks put anterior up in all 16 runs, the single-sided mice's
+    masks lie on the hemisphere Supplementary Table 1 gives in 7 of 7, and the code keeps columns 301 onwards of its
+    registered frame as the right hemisphere), or of the only hemisphere of single-sided mice. The Methods call these
+    regions 'always visible within the optical window', which makes them the best available stand-in. The whole brain
+    mask is shown as a variant.
+  - Assumption. The timing parameters are fitted with the weights solved exactly for each timing (equivalent to the code's
+    joint fmincon fit) and searched from the code's start and further starts, keeping the best fit. The Methods ask for
+    the least-squares fit, and a local search from the code start alone stops short of it in some runs; from that start
+    the Variant IRF fit is worse than the Global fit it contains in 2 of 16 mice. The code-start-only fit is shown for
+    every model as a variant (Global 0.372, SSp 0.333, Variant 0.443, Linear regression 0.601, Double IRF 0.558).
+  - Ca2+ and NE are not low-passed in this model, as in f_2alphaDeconvolve.m called from MAIN.m; the Methods name only
+    HbT as filtered.
   assumed: true
 - claim: fig2g-irf-ca-positive-ne-negative
-  outcome: partially_reproduced
-  notebook: reproduce_rauscher_2026.ipynb
-  output: claim:fig2g-irf-ca-positive-ne-negative
-  notes: Weight on the Ca2+ kernel A positive in all 8 mice; weight on the NE kernel B negative in 7 and
-    positive in Thy1_280 (0.051; 0.8% of its pixels negative), as in the Linear regression model.
+  outcome: reproduced
+  notebook: runs_rauscher_2026.ipynb
+  output: check-runs
+  notes: Over 2 to 8 runs per NE mouse (runs notebook), the mean weight on the Ca2+ kernel A is positive in 8 of 8 mice
+    and the mean weight on the NE kernel B negative in 8 of 8 (-0.119 to -0.002). Thy1_280 is barely negative (-0.002),
+    its three runs of 24-04-16 positive and its four later runs negative, as for the Linear regression model. On the
+    main notebook's one run per mouse Thy1_280 had B = 0.051 (0.8% of its pixels negative) and the criterion failed.
   deviations:
-  - One run per mouse (the first resting-state run of 6000 frames), where the paper averages every run;
-    streaming all 164 runs at about 200 MB/s would take more than 6 hours.
-  - Images binned 2 x 2 as they stream, for memory; performance is the r per binned pixel, where the paper
-    uses the files' full resolution (Methods, Global IRF and SSp IRF model, 'original (not spatially binned)
-    Ca2+ signal'). The model fits use 4 x 4 and 32 x 32 bins of the full-resolution image, as the Methods
-    and MAIN.m do.
-  - Assumption. The standard FOV (Methods, Global IRF and SSp IRF model; Extended Data Fig. 1) is defined
-    after registering every run to the Allen atlas, which the files do not hold. It is read here as the
-    union of the 12 Allen masks of the right hemisphere (the right side of the image, as Thy1_296, left
-    hemisphere only per Supplementary Table 1, has its masks on the left), or of the only hemisphere of
-    single-sided mice. The Methods call these regions 'always visible within the optical window', which
-    makes them the best available stand-in. The whole brain mask is shown as a variant.
-  - The timing parameters are fitted with the weights solved exactly for each timing (equivalent to the
-    code's joint fmincon fit) and searched from the code's start and further starts, keeping the best
-    fit (Assumption; the paper intends the least-squares fit, and a single local start can stop elsewhere).
+  - Judged on 27 resting-state runs of the 8 NE mice in runs_rauscher_2026.ipynb (every run of Thy1_280, the first two
+    runs of each imaging day of Thy1_332, the first two 6000-frame runs of each other NE mouse; 2 to 8 per mouse), averaged
+    per mouse, then over mice, where the paper uses all 114. The runs were chosen by that rule after the round-1 verification
+    asked for more runs, before any of them was read. The main notebook, on one run per mouse, gives the values in the
+    notes.
+  - Images binned 2 x 2 as they stream, for memory; performance is the r per binned pixel, where the paper uses the files'
+    full resolution (Methods, Global IRF and SSp IRF model, 'original (not spatially binned) Ca2+ signal'). The model
+    fits use 4 x 4 and 32 x 32 bins of the full-resolution image, as the Methods and MAIN.m do. Measured in runs_rauscher_2026.ipynb
+    (check-binning) on one NE and one ACh run, full resolution lowers every performance value by 0.002 to 0.008 against
+    the 2 x 2 bins, so the binning explains little of the differences from the paper.
+  - Assumption. The standard FOV (Methods, Global IRF and SSp IRF model; Extended Data Fig. 1) is defined after registering
+    every run to the Allen atlas, which the files do not hold. It is read here as the union of the 12 Allen masks of
+    the right hemisphere (the right side of the image; the masks put anterior up in all 16 runs, the single-sided mice's
+    masks lie on the hemisphere Supplementary Table 1 gives in 7 of 7, and the code keeps columns 301 onwards of its
+    registered frame as the right hemisphere), or of the only hemisphere of single-sided mice. The Methods call these
+    regions 'always visible within the optical window', which makes them the best available stand-in. The whole brain
+    mask is shown as a variant.
+  - Assumption. The timing parameters are fitted with the weights solved exactly for each timing (equivalent to the code's
+    joint fmincon fit) and searched from the code's start and further starts, keeping the best fit. The Methods ask for
+    the least-squares fit, and a local search from the code start alone stops short of it in some runs; from that start
+    the Variant IRF fit is worse than the Global fit it contains in 2 of 16 mice. The code-start-only fit is shown for
+    every model as a variant (Global 0.372, SSp 0.333, Variant 0.443, Linear regression 0.601, Double IRF 0.558).
   assumed: true
 - claim: fig2bf-weights-match-ca-irf-failures
   outcome: reproduced
   notebook: reproduce_rauscher_2026.ipynb
   output: claim:fig2bf-weights-match-ca-irf-failures
-  notes: Reading (b), 12 region means of the across-mouse mean maps; Linear regression r(A, Global performance)
-    0.942, r(B) 0.695; Double IRF 0.939 and 0.677. Against the 8 NE mice' Global map 0.961/0.624 and 0.960/0.613;
-    against the SSp IRF map 0.914/0.930 and 0.898/0.923. Reading (a), across standard-FOV pixels, could
-    not be run, as it needs the runs registered to a common frame.
+  notes: Reading (b), 12 region means of the across-mouse mean maps; Linear regression r(A, Global performance) 0.943,
+    r(B) 0.691; Double IRF 0.939 and 0.674. Against the 8 NE mice' Global map 0.961/0.625 and 0.960/0.614; against the
+    SSp IRF map 0.918/0.927 and 0.901/0.920. Reading (a), across standard-FOV pixels of mean maps, needs the runs in
+    a common frame and was not run. A registration-free variant, r across each mouse's own FOV pixels averaged over mice,
+    gives A 0.480 (6 of 8 mice positive) and B 0.059 (5 of 8) for Linear regression, 0.485 and 0.061 for Double IRF.
   deviations:
-  - One run per mouse (the first resting-state run of 6000 frames), where the paper averages every run;
-    streaming all 164 runs at about 200 MB/s would take more than 6 hours.
-  - Images binned 2 x 2 as they stream, for memory; performance is the r per binned pixel, where the paper
-    uses the files' full resolution (Methods, Global IRF and SSp IRF model, 'original (not spatially binned)
-    Ca2+ signal'). The model fits use 4 x 4 and 32 x 32 bins of the full-resolution image, as the Methods
-    and MAIN.m do.
-  - Assumption. The standard FOV (Methods, Global IRF and SSp IRF model; Extended Data Fig. 1) is defined
-    after registering every run to the Allen atlas, which the files do not hold. It is read here as the
-    union of the 12 Allen masks of the right hemisphere (the right side of the image, as Thy1_296, left
-    hemisphere only per Supplementary Table 1, has its masks on the left), or of the only hemisphere of
-    single-sided mice. The Methods call these regions 'always visible within the optical window', which
-    makes them the best available stand-in. The whole brain mask is shown as a variant.
+  - One run per mouse (the first resting-state run of 6000 frames), where the paper averages every run; streaming all
+    164 runs at about 200 MB/s would take more than 6 hours.
+  - Images binned 2 x 2 as they stream, for memory; performance is the r per binned pixel, where the paper uses the files'
+    full resolution (Methods, Global IRF and SSp IRF model, 'original (not spatially binned) Ca2+ signal'). The model
+    fits use 4 x 4 and 32 x 32 bins of the full-resolution image, as the Methods and MAIN.m do. Measured in runs_rauscher_2026.ipynb
+    (check-binning) on one NE and one ACh run, full resolution lowers every performance value by 0.002 to 0.008 against
+    the 2 x 2 bins, so the binning explains little of the differences from the paper.
+  - Assumption. The standard FOV (Methods, Global IRF and SSp IRF model; Extended Data Fig. 1) is defined after registering
+    every run to the Allen atlas, which the files do not hold. It is read here as the union of the 12 Allen masks of
+    the right hemisphere (the right side of the image; the masks put anterior up in all 16 runs, the single-sided mice's
+    masks lie on the hemisphere Supplementary Table 1 gives in 7 of 7, and the code keeps columns 301 onwards of its
+    registered frame as the right hemisphere), or of the only hemisphere of single-sided mice. The Methods call these
+    regions 'always visible within the optical window', which makes them the best available stand-in. The whole brain
+    mask is shown as a variant.
   - Only reading (b) of the criterion could be run.
   assumed: true
 - claim: ext3-hbo-hbr-similar
@@ -408,25 +472,29 @@ outcomes:
   - 0.424
   - 0.444
   - 0.445
-  notes: Performances all within tolerance; Linear regression HbO 0.687, HbR 0.661; Double IRF HbO 0.665,
-    HbR 0.640 (KS against Global p 0.0002 for each). Lags 1 of 4 within; HbO tA 0.483 s, HbO tB 0.424
-    s, HbR tA 0.444 s outside, HbR tB 0.445 s within.
+  notes: Performances all within tolerance; Linear regression HbO 0.687, HbR 0.661; Double IRF HbO 0.665, HbR 0.640 (KS
+    against Global p 0.0002 for each). Lags 1 of 4 within; HbO tA 0.483 s, HbO tB 0.424 s, HbR tA 0.444 s outside, HbR
+    tB 0.445 s within.
   deviations:
-  - One run per mouse (the first resting-state run of 6000 frames), where the paper averages every run;
-    streaming all 164 runs at about 200 MB/s would take more than 6 hours.
-  - Images binned 2 x 2 as they stream, for memory; performance is the r per binned pixel, where the paper
-    uses the files' full resolution (Methods, Global IRF and SSp IRF model, 'original (not spatially binned)
-    Ca2+ signal'). The model fits use 4 x 4 and 32 x 32 bins of the full-resolution image, as the Methods
-    and MAIN.m do.
-  - Assumption. The standard FOV (Methods, Global IRF and SSp IRF model; Extended Data Fig. 1) is defined
-    after registering every run to the Allen atlas, which the files do not hold. It is read here as the
-    union of the 12 Allen masks of the right hemisphere (the right side of the image, as Thy1_296, left
-    hemisphere only per Supplementary Table 1, has its masks on the left), or of the only hemisphere of
-    single-sided mice. The Methods call these regions 'always visible within the optical window', which
-    makes them the best available stand-in. The whole brain mask is shown as a variant.
-  - The timing parameters are fitted with the weights solved exactly for each timing (equivalent to the
-    code's joint fmincon fit) and searched from the code's start and further starts, keeping the best
-    fit (Assumption; the paper intends the least-squares fit, and a single local start can stop elsewhere).
+  - One run per mouse (the first resting-state run of 6000 frames), where the paper averages every run; streaming all
+    164 runs at about 200 MB/s would take more than 6 hours.
+  - Images binned 2 x 2 as they stream, for memory; performance is the r per binned pixel, where the paper uses the files'
+    full resolution (Methods, Global IRF and SSp IRF model, 'original (not spatially binned) Ca2+ signal'). The model
+    fits use 4 x 4 and 32 x 32 bins of the full-resolution image, as the Methods and MAIN.m do. Measured in runs_rauscher_2026.ipynb
+    (check-binning) on one NE and one ACh run, full resolution lowers every performance value by 0.002 to 0.008 against
+    the 2 x 2 bins, so the binning explains little of the differences from the paper.
+  - Assumption. The standard FOV (Methods, Global IRF and SSp IRF model; Extended Data Fig. 1) is defined after registering
+    every run to the Allen atlas, which the files do not hold. It is read here as the union of the 12 Allen masks of
+    the right hemisphere (the right side of the image; the masks put anterior up in all 16 runs, the single-sided mice's
+    masks lie on the hemisphere Supplementary Table 1 gives in 7 of 7, and the code keeps columns 301 onwards of its
+    registered frame as the right hemisphere), or of the only hemisphere of single-sided mice. The Methods call these
+    regions 'always visible within the optical window', which makes them the best available stand-in. The whole brain
+    mask is shown as a variant.
+  - Assumption. The timing parameters are fitted with the weights solved exactly for each timing (equivalent to the code's
+    joint fmincon fit) and searched from the code's start and further starts, keeping the best fit. The Methods ask for
+    the least-squares fit, and a local search from the code start alone stops short of it in some runs; from that start
+    the Variant IRF fit is worse than the Global fit it contains in 2 of 16 mice. The code-start-only fit is shown for
+    every model as a variant (Global 0.372, SSp 0.333, Variant 0.443, Linear regression 0.601, Double IRF 0.558).
   assumed: true
 - claim: ext5-unfiltered-similar
   outcome: partially_reproduced
@@ -437,26 +505,30 @@ outcomes:
   - 0.562
   - 0.692
   - -0.061
-  notes: Unfiltered HbT; Linear regression 0.539 +- 0.038 (within 0.52 +- 0.02), Double IRF 0.562 +- 0.037
-    (outside 0.53 +- 0.02). KS p against Global, SSp, Variant 0.093, 0.041, 0.354 (Linear regression)
-    and 0.017, 0.006, 0.191 (Double IRF), none of the three sets all below 0.01. Lags tA 0.692 s and tB
-    -0.061 s, both within tolerance. The criterion names no partial outcome.
+  notes: Unfiltered HbT; Linear regression 0.539 +- 0.038 (within 0.52 +- 0.02), Double IRF 0.562 +- 0.037 (outside 0.53
+    +- 0.02). KS p against Global, SSp, Variant 0.041, 0.041, 0.354 (Linear regression) and 0.017, 0.006, 0.191 (Double
+    IRF), none of the three sets all below 0.01. Lags tA 0.692 s and tB -0.061 s, both within tolerance. The criterion
+    names no partial outcome.
   deviations:
-  - One run per mouse (the first resting-state run of 6000 frames), where the paper averages every run;
-    streaming all 164 runs at about 200 MB/s would take more than 6 hours.
-  - Images binned 2 x 2 as they stream, for memory; performance is the r per binned pixel, where the paper
-    uses the files' full resolution (Methods, Global IRF and SSp IRF model, 'original (not spatially binned)
-    Ca2+ signal'). The model fits use 4 x 4 and 32 x 32 bins of the full-resolution image, as the Methods
-    and MAIN.m do.
-  - Assumption. The standard FOV (Methods, Global IRF and SSp IRF model; Extended Data Fig. 1) is defined
-    after registering every run to the Allen atlas, which the files do not hold. It is read here as the
-    union of the 12 Allen masks of the right hemisphere (the right side of the image, as Thy1_296, left
-    hemisphere only per Supplementary Table 1, has its masks on the left), or of the only hemisphere of
-    single-sided mice. The Methods call these regions 'always visible within the optical window', which
-    makes them the best available stand-in. The whole brain mask is shown as a variant.
-  - The timing parameters are fitted with the weights solved exactly for each timing (equivalent to the
-    code's joint fmincon fit) and searched from the code's start and further starts, keeping the best
-    fit (Assumption; the paper intends the least-squares fit, and a single local start can stop elsewhere).
+  - One run per mouse (the first resting-state run of 6000 frames), where the paper averages every run; streaming all
+    164 runs at about 200 MB/s would take more than 6 hours.
+  - Images binned 2 x 2 as they stream, for memory; performance is the r per binned pixel, where the paper uses the files'
+    full resolution (Methods, Global IRF and SSp IRF model, 'original (not spatially binned) Ca2+ signal'). The model
+    fits use 4 x 4 and 32 x 32 bins of the full-resolution image, as the Methods and MAIN.m do. Measured in runs_rauscher_2026.ipynb
+    (check-binning) on one NE and one ACh run, full resolution lowers every performance value by 0.002 to 0.008 against
+    the 2 x 2 bins, so the binning explains little of the differences from the paper.
+  - Assumption. The standard FOV (Methods, Global IRF and SSp IRF model; Extended Data Fig. 1) is defined after registering
+    every run to the Allen atlas, which the files do not hold. It is read here as the union of the 12 Allen masks of
+    the right hemisphere (the right side of the image; the masks put anterior up in all 16 runs, the single-sided mice's
+    masks lie on the hemisphere Supplementary Table 1 gives in 7 of 7, and the code keeps columns 301 onwards of its
+    registered frame as the right hemisphere), or of the only hemisphere of single-sided mice. The Methods call these
+    regions 'always visible within the optical window', which makes them the best available stand-in. The whole brain
+    mask is shown as a variant.
+  - Assumption. The timing parameters are fitted with the weights solved exactly for each timing (equivalent to the code's
+    joint fmincon fit) and searched from the code's start and further starts, keeping the best fit. The Methods ask for
+    the least-squares fit, and a local search from the code start alone stops short of it in some runs; from that start
+    the Variant IRF fit is worse than the Global fit it contains in 2 of 16 mice. The code-start-only fit is shown for
+    every model as a variant (Global 0.372, SSp 0.333, Variant 0.443, Linear regression 0.601, Double IRF 0.558).
   assumed: true
 - claim: fig2jk-shuffled-ne-reverts
   outcome: partially_reproduced
@@ -467,26 +539,29 @@ outcomes:
   - 0.39
   - 1.803
   - 3.264
-  notes: Shifted NE (round(T/4) x 1, 2, 3, averaged); Linear regression 0.408 +- 0.064 (outside 0.37 +-
-    0.03), Double IRF 0.390 +- 0.070 (within). Both inside 0.26 to 0.41. Below the unshuffled models by
-    KS p = 0.0098 and 0.050, not below 0.005. Lags tA 1.80 s and tB 3.26 s, far from 0.63 and 0.09 s.
-    Shifts are deterministic; no seed.
+  notes: Shifted NE (round(T/4) x 1, 2, 3, averaged); Linear regression 0.408 +- 0.064 (outside 0.37 +- 0.03), Double
+    IRF 0.390 +- 0.070 (within). Both inside 0.26 to 0.41. Below the unshuffled models by KS p = 0.0098 and 0.050, not
+    below 0.005. Lags tA 1.80 s and tB 3.26 s, far from 0.63 and 0.09 s. Shifts are deterministic; no seed.
   deviations:
-  - One run per mouse (the first resting-state run of 6000 frames), where the paper averages every run;
-    streaming all 164 runs at about 200 MB/s would take more than 6 hours.
-  - Images binned 2 x 2 as they stream, for memory; performance is the r per binned pixel, where the paper
-    uses the files' full resolution (Methods, Global IRF and SSp IRF model, 'original (not spatially binned)
-    Ca2+ signal'). The model fits use 4 x 4 and 32 x 32 bins of the full-resolution image, as the Methods
-    and MAIN.m do.
-  - Assumption. The standard FOV (Methods, Global IRF and SSp IRF model; Extended Data Fig. 1) is defined
-    after registering every run to the Allen atlas, which the files do not hold. It is read here as the
-    union of the 12 Allen masks of the right hemisphere (the right side of the image, as Thy1_296, left
-    hemisphere only per Supplementary Table 1, has its masks on the left), or of the only hemisphere of
-    single-sided mice. The Methods call these regions 'always visible within the optical window', which
-    makes them the best available stand-in. The whole brain mask is shown as a variant.
-  - The timing parameters are fitted with the weights solved exactly for each timing (equivalent to the
-    code's joint fmincon fit) and searched from the code's start and further starts, keeping the best
-    fit (Assumption; the paper intends the least-squares fit, and a single local start can stop elsewhere).
+  - One run per mouse (the first resting-state run of 6000 frames), where the paper averages every run; streaming all
+    164 runs at about 200 MB/s would take more than 6 hours.
+  - Images binned 2 x 2 as they stream, for memory; performance is the r per binned pixel, where the paper uses the files'
+    full resolution (Methods, Global IRF and SSp IRF model, 'original (not spatially binned) Ca2+ signal'). The model
+    fits use 4 x 4 and 32 x 32 bins of the full-resolution image, as the Methods and MAIN.m do. Measured in runs_rauscher_2026.ipynb
+    (check-binning) on one NE and one ACh run, full resolution lowers every performance value by 0.002 to 0.008 against
+    the 2 x 2 bins, so the binning explains little of the differences from the paper.
+  - Assumption. The standard FOV (Methods, Global IRF and SSp IRF model; Extended Data Fig. 1) is defined after registering
+    every run to the Allen atlas, which the files do not hold. It is read here as the union of the 12 Allen masks of
+    the right hemisphere (the right side of the image; the masks put anterior up in all 16 runs, the single-sided mice's
+    masks lie on the hemisphere Supplementary Table 1 gives in 7 of 7, and the code keeps columns 301 onwards of its
+    registered frame as the right hemisphere), or of the only hemisphere of single-sided mice. The Methods call these
+    regions 'always visible within the optical window', which makes them the best available stand-in. The whole brain
+    mask is shown as a variant.
+  - Assumption. The timing parameters are fitted with the weights solved exactly for each timing (equivalent to the code's
+    joint fmincon fit) and searched from the code's start and further starts, keeping the best fit. The Methods ask for
+    the least-squares fit, and a local search from the code start alone stops short of it in some runs; from that start
+    the Variant IRF fit is worse than the Global fit it contains in 2 of 16 mice. The code-start-only fit is shown for
+    every model as a variant (Global 0.372, SSp 0.333, Variant 0.443, Linear regression 0.601, Double IRF 0.558).
   assumed: true
 - claim: ext6-blocker-irf
   outcome: not_reproduced
@@ -495,206 +570,446 @@ outcomes:
   measured:
   - 0.32
   - 0.572
-  notes: All 23 blocker runs (5 baseline, 18 at 30 to 90 min). SSp-bfd Variant IRF performance pre 0.320
-    +- 0.028 (outside 0.30 +- 0.01), post 0.572 +- 0.034 (outside 0.53 +- 0.04 by 0.002); all 3 mice rise;
-    KS p = 0.033 as printed in the paper. Post-injection IRF has an undershoot under both readings (SSp-tr/ll
-    minimum -0.0057 against peak 0.0231; MOs -0.0103 against 0.0149) and peaks later than before (2.1
-    against 0.5 s; 2.0 against 0.5 s). The direction and the test hold; the values are just outside and
-    the shape fails, so the criterion gives not reproduced.
+  notes: All 23 blocker runs (5 baseline, 18 at 30 to 90 min). SSp-bfd Variant IRF performance pre 0.320 +- 0.028 (outside
+    0.30 +- 0.01), post 0.572 +- 0.034 (outside 0.53 +- 0.04 by 0.002); all 3 mice rise; KS p = 0.033 as printed in the
+    paper. Post-injection IRF has an undershoot under both readings (SSp-tr/ll minimum -0.0057 against peak 0.0231; MOs
+    -0.0103 against 0.0150) and peaks later than before (2.1 against 0.5 s; 2.0 against 0.5 s). Fitted from the code
+    start only, pre 0.320 and post 0.561 (within), KS p = 0.033, and the undershoot remains (-0.0049 and -0.0077). The
+    pre value and the shape fail under both fits, so the criterion gives not reproduced.
   deviations:
-  - Images binned 2 x 2 as they stream, for memory; performance is the r per binned pixel, where the paper
-    uses the files' full resolution (Methods, Global IRF and SSp IRF model, 'original (not spatially binned)
-    Ca2+ signal'). The model fits use 4 x 4 and 32 x 32 bins of the full-resolution image, as the Methods
-    and MAIN.m do.
-  - The timing parameters are fitted with the weights solved exactly for each timing (equivalent to the
-    code's joint fmincon fit) and searched from the code's start and further starts, keeping the best
-    fit (Assumption; the paper intends the least-squares fit, and a single local start can stop elsewhere).
-  - Region masks are taken in the order of the Methods (MOp, MOs, SSp-bfd, SSp-tr, SSp-ll, SSp-ul, SSp-un,
-    VISpm, VISrl, VISam, VISa, VISp), as MAIN.m does by index, not by the files' labels (finding 1).
-  - The blocker files lack the GRAB channels, which the claim does not use. The mice are single-sided;
-    their one hemisphere is the FOV.
+  - Images binned 2 x 2 as they stream, for memory; performance is the r per binned pixel, where the paper uses the files'
+    full resolution (Methods, Global IRF and SSp IRF model, 'original (not spatially binned) Ca2+ signal'). The model
+    fits use 4 x 4 and 32 x 32 bins of the full-resolution image, as the Methods and MAIN.m do. Measured in runs_rauscher_2026.ipynb
+    (check-binning) on one NE and one ACh run, full resolution lowers every performance value by 0.002 to 0.008 against
+    the 2 x 2 bins, so the binning explains little of the differences from the paper.
+  - Assumption. The timing parameters are fitted with the weights solved exactly for each timing (equivalent to the code's
+    joint fmincon fit) and searched from the code's start and further starts, keeping the best fit. The Methods ask for
+    the least-squares fit, and a local search from the code start alone stops short of it in some runs; from that start
+    the Variant IRF fit is worse than the Global fit it contains in 2 of 16 mice. The code-start-only fit is shown for
+    every model as a variant (Global 0.372, SSp 0.333, Variant 0.443, Linear regression 0.601, Double IRF 0.558).
+  - Region masks are taken in the order of the Methods (MOp, MOs, SSp-bfd, SSp-tr, SSp-ll, SSp-ul, SSp-un, VISpm, VISrl,
+    VISam, VISa, VISp), as MAIN.m does by index, not by the files' labels (finding 1).
+  - The blocker files lack the GRAB channels, which the claim does not use. The mice are single-sided; their one hemisphere
+    is the FOV.
 - claim: ext4-ne-negative-with-hbt-and-diameter
   outcome: partially_reproduced
-  notebook: reproduce_rauscher_2026.ipynb
-  output: claim:ext4-ne-negative-with-hbt-and-diameter
-  notes: Mesoscopic part; mean cross-correlation of NE and low-passed HbT over 8 NE mice has its extreme
-    at -0.103 (lag 0.2 s; range -0.103 to 0.049). 5 mice have a negative extreme, 3 (Thy1_280, 302, 307)
-    a positive one. The 2-photon part cannot be tested; there is no file of Thy1_215 in the dandiset and
-    no other public deposit was named by the paper (finding 5).
+  notebook: runs_rauscher_2026.ipynb
+  output: check-runs
+  notes: Mesoscopic part over 2 to 8 runs per NE mouse (runs notebook); the mean cross-correlation of NE and low-passed
+    HbT over the 8 mice has its extreme at -0.179 (lag 0.2 s); the per-mouse mean extreme is negative in 5 mice and positive
+    in 3 (Thy1_280 0.078, 302 0.120, 307 0.054). On one run per mouse (main notebook) the extreme was -0.103. The 2-photon
+    part cannot be tested; there is no file of Thy1_215 in the dandiset and no other public deposit was named by the
+    paper (finding 5).
   deviations:
-  - One run per mouse (the first resting-state run of 6000 frames), where the paper averages every run;
-    streaming all 164 runs at about 200 MB/s would take more than 6 hours.
-  - Cross-correlation per 4 x 4 bin of the brain mask without vessels, a standard choice for speed; the
-    paper computes it per pixel.
+  - Judged on 27 resting-state runs of the 8 NE mice in runs_rauscher_2026.ipynb (every run of Thy1_280, the first two
+    runs of each imaging day of Thy1_332, the first two 6000-frame runs of each other NE mouse; 2 to 8 per mouse), averaged
+    per mouse, then over mice, where the paper uses all 114. The runs were chosen by that rule after the round-1 verification
+    asked for more runs, before any of them was read. The main notebook, on one run per mouse, gives the values in the
+    notes.
+  - Cross-correlation per 4 x 4 bin of the brain mask without vessels, a standard choice for speed; the paper computes
+    it per pixel.
 - claim: fig3def-fc-diverges-with-ne
   outcome: partially_reproduced
-  notebook: reproduce_rauscher_2026.ipynb
-  output: claim:fig3def-fc-diverges-with-ne
+  notebook: runs_rauscher_2026.ipynb
+  output: check-runs-fc
   measured:
-  - 0.411
-  - -0.275
-  - -0.108
-  - 0.689
+  - 0.478
+  - -0.301
+  - -0.205
+  - 0.734
   - -0.716
-  - -0.523
-  notes: Methods NE windows; r(FC Ca2+ MOs-SSp-ll, NE) 0.411 +- 0.089 (within 0.43 +- 0.03), r(FC HbT,
-    NE) -0.275 +- 0.142 (outside -0.13 +- 0.07), r(r(FC Ca2+, FC HbT), NE) -0.108 +- 0.139 (outside -0.21
-    +- 0.06); all signs match. Code windows 0.351, -0.254, -0.113, none within. Thy1_288 (one run) 0.689,
-    -0.716, -0.523 against 0.55, -0.32, -0.43. Per mouse, FC HbT is positive in 2 mice and r(FC) positive
-    in 3.
+  - -0.537
+  notes: Over 2 to 8 runs per NE mouse (runs notebook), Methods NE windows; r(FC Ca2+ MOs-SSp-ll, NE) 0.478 +- 0.061
+    (outside 0.43 +- 0.03), r(FC HbT, NE) -0.301 +- 0.110 (outside -0.13 +- 0.07), r(r(FC Ca2+, FC HbT), NE) -0.205 +-
+    0.083 (within -0.21 +- 0.06); all signs match. Code windows 0.405 (within), -0.242 (outside), -0.176 (within). Thy1_288
+    (2 runs) 0.734, -0.716, -0.537 against 0.55, -0.32, -0.43. On one run per mouse (main notebook) 0.411, -0.275, -0.108.
   deviations:
-  - One run per mouse (the first resting-state run of 6000 frames), where the paper averages every run;
-    streaming all 164 runs at about 200 MB/s would take more than 6 hours.
-  - Region masks are taken in the order of the Methods (MOp, MOs, SSp-bfd, SSp-tr, SSp-ll, SSp-ul, SSp-un,
-    VISpm, VISrl, VISam, VISa, VISp), as MAIN.m does by index, not by the files' labels (finding 1).
+  - Judged on 27 resting-state runs of the 8 NE mice in runs_rauscher_2026.ipynb (every run of Thy1_280, the first two
+    runs of each imaging day of Thy1_332, the first two 6000-frame runs of each other NE mouse; 2 to 8 per mouse), averaged
+    per mouse, then over mice, where the paper uses all 114. The runs were chosen by that rule after the round-1 verification
+    asked for more runs, before any of them was read. The main notebook, on one run per mouse, gives the values in the
+    notes.
+  - Region masks are taken in the order of the Methods (MOp, MOs, SSp-bfd, SSp-tr, SSp-ll, SSp-ul, SSp-un, VISpm, VISrl,
+    VISam, VISa, VISp), as MAIN.m does by index, not by the files' labels (finding 1).
 - claim: fig3g-ca-fc-increases-everywhere
   outcome: reproduced
-  notebook: reproduce_rauscher_2026.ipynb
-  output: claim:fig3g-ca-fc-increases-everywhere
-  notes: High minus low NE FC Ca2+ is positive for 66 of 66 pairs (0.020 to 0.197), and all 66 have mixed-model
-    p < 0.05; the same with the code's windows. With one run per mouse the mixed model has 16 observations
-    per pair.
+  notebook: runs_rauscher_2026.ipynb
+  output: check-runs-fc
+  notes: Over 27 runs of the 8 NE mice (runs notebook), high minus low NE FC Ca2+ is positive for 66 of 66 pairs and
+    all 66 have mixed-model p < 0.05 (t with residual degrees of freedom, as fitlme). On one run per mouse (main notebook)
+    66 of 66 positive (0.020 to 0.197) and 66 significant with t or Wald z p, and the same with the code's windows.
   deviations:
-  - One run per mouse (the first resting-state run of 6000 frames), where the paper averages every run;
-    streaming all 164 runs at about 200 MB/s would take more than 6 hours.
-  - Region masks are taken in the order of the Methods (MOp, MOs, SSp-bfd, SSp-tr, SSp-ll, SSp-ul, SSp-un,
-    VISpm, VISrl, VISam, VISa, VISp), as MAIN.m does by index, not by the files' labels (finding 1).
+  - Judged on 27 resting-state runs of the 8 NE mice in runs_rauscher_2026.ipynb (every run of Thy1_280, the first two
+    runs of each imaging day of Thy1_332, the first two 6000-frame runs of each other NE mouse; 2 to 8 per mouse), averaged
+    per mouse, then over mice, where the paper uses all 114. The runs were chosen by that rule after the round-1 verification
+    asked for more runs, before any of them was read. The main notebook, on one run per mouse, gives the values in the
+    notes.
+  - Region masks are taken in the order of the Methods (MOp, MOs, SSp-bfd, SSp-tr, SSp-ll, SSp-ul, SSp-un, VISpm, VISrl,
+    VISam, VISa, VISp), as MAIN.m does by index, not by the files' labels (finding 1).
 - claim: fig3h-hbt-fc-region-specific
   outcome: not_reproduced
-  notebook: reproduce_rauscher_2026.ipynb
-  output: claim:fig3h-hbt-fc-region-specific
-  notes: High minus low NE HbT FC; MOs and SSp-ll -0.199 (p = 0.024), MOs and VISp -0.074 (p = 0.18),
-    where the paper reports an increase. 25 pairs rise and 41 fall; 3 rise and 4 fall significantly. The
-    code's windows give the same signs.
+  notebook: runs_rauscher_2026.ipynb
+  output: check-runs-fc
+  notes: Over 27 runs of the 8 NE mice (runs notebook), high minus low NE HbT FC; MOs and SSp-ll -0.199 (p = 0.0098),
+    MOs and VISp -0.032 (p = 0.24), where the paper reports an increase. 32 pairs rise and 34 fall; 32 rise and 9 fall
+    significantly. On one run per mouse (main notebook) MOs and SSp-ll -0.199 (p = 0.040 with t, 0.024 with Wald z),
+    MOs and VISp -0.074 (p = 0.20); the code's windows give the same signs.
   deviations:
-  - One run per mouse (the first resting-state run of 6000 frames), where the paper averages every run;
-    streaming all 164 runs at about 200 MB/s would take more than 6 hours.
-  - Region masks are taken in the order of the Methods (MOp, MOs, SSp-bfd, SSp-tr, SSp-ll, SSp-ul, SSp-un,
-    VISpm, VISrl, VISam, VISa, VISp), as MAIN.m does by index, not by the files' labels (finding 1).
+  - Judged on 27 resting-state runs of the 8 NE mice in runs_rauscher_2026.ipynb (every run of Thy1_280, the first two
+    runs of each imaging day of Thy1_332, the first two 6000-frame runs of each other NE mouse; 2 to 8 per mouse), averaged
+    per mouse, then over mice, where the paper uses all 114. The runs were chosen by that rule after the round-1 verification
+    asked for more runs, before any of them was read. The main notebook, on one run per mouse, gives the values in the
+    notes.
+  - Region masks are taken in the order of the Methods (MOp, MOs, SSp-bfd, SSp-tr, SSp-ll, SSp-ul, SSp-un, VISpm, VISrl,
+    VISam, VISa, VISp), as MAIN.m does by index, not by the files' labels (finding 1).
 - claim: ext7-8-low-frequency-drives-hbt-fc
   outcome: not_reproduced
   notebook: reproduce_rauscher_2026.ipynb
   output: claim:ext7-8-low-frequency-drives-hbt-fc
-  notes: Below 0.1 Hz, MOs and SSp-ll -0.176 (p = 0.11), MOs and VISp -0.054 (p = 0.52); 3 significant
-    decreases below 0.1 Hz against 0 in 0.1 to 0.5 Hz, so only that part holds. Peak of the NE-related
-    HbT spectral change 0.114 Hz under reading (a) and 0.364 Hz under reading (b), both outside 0.02 +-
-    0.002 and (b) above 0.1 Hz. 16 NE events in 8 runs (the paper reports 301 in its runs, about 2.4 per
-    run).
+  notes: Below 0.1 Hz, MOs and SSp-ll -0.176 (p = 0.13), MOs and VISp -0.054 (p = 0.53); 3 significant decreases below
+    0.1 Hz against 0 in 0.1 to 0.5 Hz, so only that part holds (p from t with residual degrees of freedom, as fitlme;
+    Wald z gives the same counts, and HbT regions with the vessels 2 and 0). Peak of the NE-related HbT spectral change
+    0.114 Hz under reading (a) and 0.364 Hz under reading (b), both outside 0.02 +- 0.002 and (b) above 0.1 Hz. 16 NE
+    events in 8 runs (the paper reports 301 in its runs, about 2.4 per run). The Morlet wavelet follows f_morlet.m, whose
+    width scales as 1/f (FWHM 5 s at 1 Hz, 250 s at 0.02 Hz), so a 600-s run resolves 0.02 Hz poorly and reading (b)'s
+    20-s windows cannot.
   deviations:
-  - One run per mouse (the first resting-state run of 6000 frames), where the paper averages every run;
-    streaming all 164 runs at about 200 MB/s would take more than 6 hours.
-  - Region masks are taken in the order of the Methods (MOp, MOs, SSp-bfd, SSp-tr, SSp-ll, SSp-ul, SSp-un,
-    VISpm, VISrl, VISam, VISa, VISp), as MAIN.m does by index, not by the files' labels (finding 1).
-  - Reading (b) compares the mean spectrogram 20 s after each NE event with the 20 s before; the window
-    is a choice made here, as the paper gives none.
+  - One run per mouse (the first resting-state run of 6000 frames), where the paper averages every run; streaming all
+    164 runs at about 200 MB/s would take more than 6 hours.
+  - Region masks are taken in the order of the Methods (MOp, MOs, SSp-bfd, SSp-tr, SSp-ll, SSp-ul, SSp-un, VISpm, VISrl,
+    VISam, VISa, VISp), as MAIN.m does by index, not by the files' labels (finding 1).
+  - Reading (b) compares the mean spectrogram 20 s after each NE event with the 20 s before; the window is a choice made
+    here, as the paper gives none.
 - claim: ext9-ne-regression-removes-divergence
   outcome: reproduced
   notebook: reproduce_rauscher_2026.ipynb
   output: claim:ext9-ne-regression-removes-divergence
-  notes: Pairs with negative mean r(FC Ca2+, FC HbT) over 8 NE mice; 11 of 66 before, 0 after the lagged
-    NE regression (main reading; minimum 0.008), 3 after the unlagged regression of MAIN.m, 3 after direct
-    global regression.
+  notes: Pairs with negative mean r(FC Ca2+, FC HbT) over 8 NE mice; 11 of 66 before, 0 after the lagged NE regression
+    (main reading; minimum 0.008), 3 after the unlagged regression of MAIN.m, 3 after direct global regression. The two
+    readings differ in the filter more than in the lag; low-passed NE without the lag also leaves 0 (minimum 0.004),
+    and unfiltered NE with the lag leaves 3.
   deviations:
-  - One run per mouse (the first resting-state run of 6000 frames), where the paper averages every run;
-    streaming all 164 runs at about 200 MB/s would take more than 6 hours.
-  - Images binned 2 x 2 as they stream, for memory; performance is the r per binned pixel, where the paper
-    uses the files' full resolution (Methods, Global IRF and SSp IRF model, 'original (not spatially binned)
-    Ca2+ signal'). The model fits use 4 x 4 and 32 x 32 bins of the full-resolution image, as the Methods
-    and MAIN.m do.
-  - The timing parameters are fitted with the weights solved exactly for each timing (equivalent to the
-    code's joint fmincon fit) and searched from the code's start and further starts, keeping the best
-    fit (Assumption; the paper intends the least-squares fit, and a single local start can stop elsewhere).
-  - Region masks are taken in the order of the Methods (MOp, MOs, SSp-bfd, SSp-tr, SSp-ll, SSp-ul, SSp-un,
-    VISpm, VISrl, VISam, VISa, VISp), as MAIN.m does by index, not by the files' labels (finding 1).
+  - One run per mouse (the first resting-state run of 6000 frames), where the paper averages every run; streaming all
+    164 runs at about 200 MB/s would take more than 6 hours.
+  - Images binned 2 x 2 as they stream, for memory; performance is the r per binned pixel, where the paper uses the files'
+    full resolution (Methods, Global IRF and SSp IRF model, 'original (not spatially binned) Ca2+ signal'). The model
+    fits use 4 x 4 and 32 x 32 bins of the full-resolution image, as the Methods and MAIN.m do. Measured in runs_rauscher_2026.ipynb
+    (check-binning) on one NE and one ACh run, full resolution lowers every performance value by 0.002 to 0.008 against
+    the 2 x 2 bins, so the binning explains little of the differences from the paper.
+  - Assumption. The timing parameters are fitted with the weights solved exactly for each timing (equivalent to the code's
+    joint fmincon fit) and searched from the code's start and further starts, keeping the best fit. The Methods ask for
+    the least-squares fit, and a local search from the code start alone stops short of it in some runs; from that start
+    the Variant IRF fit is worse than the Global fit it contains in 2 of 16 mice. The code-start-only fit is shown for
+    every model as a variant (Global 0.372, SSp 0.333, Variant 0.443, Linear regression 0.601, Double IRF 0.558).
+  - Region masks are taken in the order of the Methods (MOp, MOs, SSp-bfd, SSp-tr, SSp-ll, SSp-ul, SSp-un, VISpm, VISrl,
+    VISam, VISa, VISp), as MAIN.m does by index, not by the files' labels (finding 1).
 - claim: discussion-ach-adds-nothing
   outcome: partially_reproduced
   notebook: reproduce_rauscher_2026.ipynb
   output: claim:discussion-ach-adds-nothing
-  notes: Judged on ext2dh-ach-collinear-with-ca, as the criterion says. Variant, not counted; the Linear
-    regression model with global ACh in place of NE gives 0.544 against the Variant IRF model's 0.472
-    in the same 8 ACh mice (signrank p = 0.023), and its ACh weight is positive in 5 mice and negative
-    in 3, so in these runs ACh does add to Ca2+.
+  notes: Judged on ext2dh-ach-collinear-with-ca, as the criterion says. Variant, not counted; the Linear regression model
+    with global ACh in place of NE gives 0.544 against the Variant IRF model's 0.472 in the same 8 ACh mice (signrank
+    p = 0.023), and its ACh weight is positive in 5 mice and negative in 3, so in these runs ACh does add to Ca2+.
   deviations:
-  - One run per mouse (the first resting-state run of 6000 frames), where the paper averages every run;
-    streaming all 164 runs at about 200 MB/s would take more than 6 hours.
-  - Images binned 2 x 2 as they stream, for memory; performance is the r per binned pixel, where the paper
-    uses the files' full resolution (Methods, Global IRF and SSp IRF model, 'original (not spatially binned)
-    Ca2+ signal'). The model fits use 4 x 4 and 32 x 32 bins of the full-resolution image, as the Methods
-    and MAIN.m do.
-  - Assumption. The standard FOV (Methods, Global IRF and SSp IRF model; Extended Data Fig. 1) is defined
-    after registering every run to the Allen atlas, which the files do not hold. It is read here as the
-    union of the 12 Allen masks of the right hemisphere (the right side of the image, as Thy1_296, left
-    hemisphere only per Supplementary Table 1, has its masks on the left), or of the only hemisphere of
-    single-sided mice. The Methods call these regions 'always visible within the optical window', which
-    makes them the best available stand-in. The whole brain mask is shown as a variant.
-  - The timing parameters are fitted with the weights solved exactly for each timing (equivalent to the
-    code's joint fmincon fit) and searched from the code's start and further starts, keeping the best
-    fit (Assumption; the paper intends the least-squares fit, and a single local start can stop elsewhere).
+  - One run per mouse (the first resting-state run of 6000 frames), where the paper averages every run; streaming all
+    164 runs at about 200 MB/s would take more than 6 hours.
+  - Images binned 2 x 2 as they stream, for memory; performance is the r per binned pixel, where the paper uses the files'
+    full resolution (Methods, Global IRF and SSp IRF model, 'original (not spatially binned) Ca2+ signal'). The model
+    fits use 4 x 4 and 32 x 32 bins of the full-resolution image, as the Methods and MAIN.m do. Measured in runs_rauscher_2026.ipynb
+    (check-binning) on one NE and one ACh run, full resolution lowers every performance value by 0.002 to 0.008 against
+    the 2 x 2 bins, so the binning explains little of the differences from the paper.
+  - Assumption. The standard FOV (Methods, Global IRF and SSp IRF model; Extended Data Fig. 1) is defined after registering
+    every run to the Allen atlas, which the files do not hold. It is read here as the union of the 12 Allen masks of
+    the right hemisphere (the right side of the image; the masks put anterior up in all 16 runs, the single-sided mice's
+    masks lie on the hemisphere Supplementary Table 1 gives in 7 of 7, and the code keeps columns 301 onwards of its
+    registered frame as the right hemisphere), or of the only hemisphere of single-sided mice. The Methods call these
+    regions 'always visible within the optical window', which makes them the best available stand-in. The whole brain
+    mask is shown as a variant.
+  - Assumption. The timing parameters are fitted with the weights solved exactly for each timing (equivalent to the code's
+    joint fmincon fit) and searched from the code's start and further starts, keeping the best fit. The Methods ask for
+    the least-squares fit, and a local search from the code start alone stops short of it in some runs; from that start
+    the Variant IRF fit is worse than the Global fit it contains in 2 of 16 mice. The code-start-only fit is shown for
+    every model as a variant (Global 0.372, SSp 0.333, Variant 0.443, Linear regression 0.601, Double IRF 0.558).
 findings:
 - kind: metadata_error
   about: data
   severity: critical
   notebook: reproduce_rauscher_2026.ipynb
   output: finding-region-labels
-  statement: The region labels stored with the 12 Allen masks (allen_masks/region) are MOp, MOs, SSp-bfd,
-    SSp-ll, SSp_ul, SSp-m, SSp-n, SSs, VISp, VISl, VISal, VISpm in every file, while the Methods list
-    the masks as MOp, MOs, SSp-bfd, SSp-tr, SSp-ll, SSp-ul, SSp-un, VISpm, VISrl, VISam, VISa, VISp and
-    the paper's code uses them by index in that order. Nine of 12 labels disagree, and the masks' positions
-    follow the Methods; the mask labelled SSs lies at the posterior medial edge (71 columns from the midline,
-    where VISpm is), the one labelled VISpm is the largest posterior mask (VISp), and the one labelled
-    VISl is medial (VISam). A user who selects regions by label analyses the wrong areas.
+  statement: The region labels stored with the 12 Allen masks (allen_masks/region) are MOp, MOs, SSp-bfd, SSp-ll, SSp_ul,
+    SSp-m, SSp-n, SSs, VISp, VISl, VISal, VISpm in every file, while the Methods list the masks as MOp, MOs, SSp-bfd,
+    SSp-tr, SSp-ll, SSp-ul, SSp-un, VISpm, VISrl, VISam, VISa, VISp and the paper's code uses them by index in that order.
+    Nine of 12 labels disagree, and the masks' positions follow the Methods; the mask labelled SSs lies at the posterior
+    medial edge (71 columns from the midline, where VISpm is), the one labelled VISpm is the largest posterior mask (VISp),
+    and the one labelled VISl is medial (VISam). A user who selects regions by label analyses the wrong areas.
 - kind: other
   about: data
   severity: minor
   notebook: reproduce_rauscher_2026.ipynb
   output: finding-duplicate-recordings
-  statement: Five recordings are each deposited twice, once as a resting-state run and once as a blocker
-    baseline (Thy1_301 24-12-18 Run02, Thy1_302 24-11-18 Run01 and Run02, Thy1_307 24-11-25 Run01 and
-    Run02). The two files share the identifier, the accelerometer trace and the imaging frames (frame
-    3000 identical); the blocker copies lack the GRAB channels. Counting files counts these recordings
-    twice.
+  statement: Five recordings are each deposited twice, once as a resting-state run and once as a blocker baseline (Thy1_301
+    24-12-18 Run02, Thy1_302 24-11-18 Run01 and Run02, Thy1_307 24-11-25 Run01 and Run02). The two files share the identifier,
+    the accelerometer trace and the imaging frames (frame 3000 identical); the blocker copies lack the GRAB channels.
+    Counting files counts these recordings twice.
 - kind: metadata_error
   about: data
   severity: minor
   notebook: reproduce_rauscher_2026.ipynb
   output: finding-hb-units
-  statement: Hb and HbO carry the unit 'Delta microMolar' but hold values of the order of 1e-6, that is
-    molar (the paper's code multiplies them by 1e6). Their descriptions say they are calculated 'from
-    525 and 525 nm reflectance', where the Methods use 525 and 625 nm, and 'Hb' is HbR, which the files
-    do not say.
+  statement: Hb and HbO carry the unit 'Delta microMolar' but hold values of the order of 1e-6, that is molar (the paper's
+    code multiplies them by 1e6). Their descriptions say they are calculated 'from 525 and 525 nm reflectance', where
+    the Methods use 525 and 625 nm, and 'Hb' is HbR, which the files do not say.
 - kind: other
   about: data
   severity: minor
   notebook: reproduce_rauscher_2026.ipynb
   output: finding-run-lengths
-  statement: Eight resting-state runs are 6800 to 10800 frames (11 to 18 min) long, where the Methods
-    describe 10-min runs of 6000 frames.
+  statement: Eight resting-state runs are 6800 to 10800 frames (11 to 18 min) long, where the Methods describe 10-min
+    runs of 6000 frames.
 - kind: data_missing
   about: data
   severity: major
   notebook: reproduce_rauscher_2026.ipynb
   output: claim:ext4-ne-negative-with-hbt-and-diameter
-  statement: The 2-photon recordings of Thy1_215 (Extended Data Fig. 4; 8 sessions per Supplementary Table
-    2) are not in the dandiset, which has no file of that subject; the Data Availability statement says
-    all data are on DANDI 001543.
+  statement: The 2-photon recordings of Thy1_215 (Extended Data Fig. 4; 8 sessions per Supplementary Table 2) are not
+    in the dandiset, which has no file of that subject; the Data Availability statement says all data are on DANDI 001543.
 - kind: metadata_insufficient
   about: data
   severity: minor
-  statement: The files hold per-run Allen masks but not the registration of each run to the paper's standard
-    FOV, over which every performance value of the paper is averaged, so the paper's averages cannot be
-    repeated exactly.
+  statement: The files hold per-run Allen masks but not the registration of each run to the paper's standard FOV, over
+    which every performance value of the paper is averaged, so the paper's averages cannot be repeated exactly.
 - kind: methods_unavailable
   about: paper
-  statement: Question for the authors. Which pixels form the standard FOV of Extended Data Fig. 1 in each
-    run's image, and could the registration of each run be published? This attempt used the 12 Allen masks
-    of the right hemisphere (or the only hemisphere); the mean performance over the whole brain mask differs
-    from it by up to 0.013.
+  statement: Question for the authors. Which pixels form the standard FOV of Extended Data Fig. 1 in each run's image,
+    and could the registration of each run be published? This attempt used the 12 Allen masks of the right hemisphere
+    (or the only hemisphere); the mean performance over the whole brain mask differs from it by up to 0.013.
 - kind: methods_unavailable
   about: paper
-  statement: Question for the authors. The Methods exclude periods of putative sleep and runs with little
-    pupil fluctuation, with no threshold, and the code excludes nothing; which runs or periods were excluded
-    from the figures?
+  statement: Question for the authors. The Methods exclude periods of putative sleep and runs with little pupil fluctuation,
+    with no threshold, and the code excludes nothing; which runs or periods were excluded from the figures?
 - kind: paper_inconsistency
   about: paper
-  statement: Supplementary Table 2 gives 114 NE-cohort sessions, and the Fig. 3 and Extended Data Figs.
-    7 and 9 legends give n = 123 sessions. The dandiset holds 114.
+  statement: Supplementary Table 2 gives 114 NE-cohort sessions, and the Fig. 3 and Extended Data Figs. 7 and 9 legends
+    give n = 123 sessions. The dandiset holds 114.
+verifications:
+- date: '2026-12-10'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The executed notebooks reproduce_rauscher_2026.ipynb and blocker_rauscher_2026.ipynb with the conclusion
+    cells and the summary removed, the helper module nvc.py and the claims file, with the paper's full text. The verifier
+    tested helpers on synthetic inputs (gram, conv_win, delta, alpha, fit_global_irf, kstest2, signrank, lme_group) and
+    checked the archive's file list for the blocked 2-photon part. It had no attempt record. Its report is transcripts/rauscher-2026/verifier-1-report.md.
+    Its problem 10 (the run selection rule is the author's own, and disclosed) needed no change; problem 11 found the
+    region-label check sound.
+  results:
+  - claim: methods-cohorts-sessions
+    agrees: true
+    outcome: reproduced
+    reason: Cell 18 gives 8 ACh and 8 NE mice, runs 164 / 114 / 50, and NE runs per mouse exactly [7, 9, 31, 18, 16,
+      14, 10, 9]. Checked against the archive; 196 files, 19 subjects.
+    response: No change.
+  - claim: fig1c-global-irf-poor
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 20 gives 0.374 +- 0.040 against 0.32 +- 0.02. The tolerance-based outcome is provisional with one run
+      per mouse (problem 1). Spatial binning may bias r upward (problem 2), and the multi-start search lands on degenerate
+      near-delta kernels, Thy1_207 A = 2e15 with tauD = 0.01 and Thy1_280 B = 1e29 with tauC = 0.012, so a better in-sample
+      fit may push the Ca2+-only performance above the paper (problem 3). The hemisphere orientation is unverified, as
+      Thy1_296 is reported as single (problem 8).
+    response: A new notebook, runs_rauscher_2026.ipynb, measures the binning on one NE and one ACh run; full resolution
+      lowers every performance value by 0.002 to 0.008, so binning explains little. The code-start-only fit gives 0.372.
+      The multi-start fit is kept as the main reading, now with its reason stated; from the code start alone the Variant
+      fit is worse than the Global fit it contains in 2 of 16 mice, so that start does not reach the least-squares fit
+      the Methods ask for. A new cell checks the orientation from the masks; anterior is up in 16 of 16 runs and the
+      single-sided mice's masks lie on the hemisphere Supplementary Table 1 gives in 7 of 7. The helper's docstring now
+      cites that check and MAIN_plotFigures.m. Outcome unchanged.
+  - claim: fig1d-ssp-irf-tradeoff
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 22; part (1) is 0.332 against 0.29 +- 0.03, so it fails. Parts (2) and (3) hold. The criterion allows
+      partial only when (1) holds. The SSp IRF parameters per mouse were not printed, and Thy1_288 SSp performance of
+      -0.106 is unexplained.
+    response: The SSp IRF parameters and fit cost of every mouse are now printed; Thy1_288 has tauD at the upper bound
+      with positive weights on both alpha functions. Fits from the code's start alone are now run for every model and
+      shown beside the multi-start fits (problem 3). The code-start fit gives 0.333. Outcome unchanged.
+  - claim: fig1ef-variant-irf-modest
+    agrees: false
+    outcome: not_reproduced
+    reason: Cell 24; 0.471 against 0.39 +- 0.02. Variant beats Global in 16/16 mice (signrank p = 4e-4), but the value
+      is out of tolerance.
+    response: Kept as partially reproduced, and the disagreement recorded. The claim has two parts, the value and the
+      test of Variant against Global; the test holds and the value does not, which the protocol's 'holds only in part'
+      describes, as the verifier also judged fig2de and ext2dh, where one of two parts fails. Fits from the code's start
+      alone are now run for every model and shown beside the multi-start fits (problem 3). The code-start fit gives 0.443,
+      also outside.
+  - claim: fig1g-performance-falls-with-ne
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 26; MOs r is -0.097 (Methods NE) or -0.100 (code NE), against -0.23 +- 0.07. Thy1_332 is -0.06 against
+      -0.47, from 1 run where the paper uses 31 or 36. Per-mouse values run from +0.60 to -0.66. Fig1g for all of Thy1_332
+      runs and the per-mouse spread across runs were asked for (problem 1).
+    response: The runs notebook reads 27 runs of the 8 NE mice (every run of Thy1_280, the first two of each day of Thy1_332,
+      two of each other mouse). Averaged per mouse, the cohort value is -0.271 (Methods) and -0.249 (code), both within
+      tolerance, and Thy1_332 over 8 runs gives -0.519 and -0.475, the latter within. The between-run SD within a mouse
+      is up to 0.44. The outcome is now judged on these runs, as the claim averages over runs, and changed to reproduced
+      (code NE reading). All of Thy1_332 31 runs were not read, for time.
+  - claim: fig1h-anterior-and-barrel
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 28; MOs is the most negative region, but SSp-bfd is +0.156 (the criterion needs it negative). Every
+      region except MOs is positive. Provisional with one run per mouse (problem 1).
+    response: Judged on the 27 runs of the runs notebook, averaged per mouse; MOs -0.271 is the most negative and SSp-bfd
+      -0.014 is negative and less negative than MOs under both NE readings. Changed to reproduced.
+  - claim: ext2c-ne-pupil-and-behavior
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 30; NE-pupil is 0.579 (within 0.56 +- 0.04). 6 of 12 values are within tolerance, which is the criterion's
+      6 to 9 partial band.
+    response: No change.
+  - claim: ext2dh-ach-collinear-with-ca
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 32; ACh 0.702 is within tolerance and ACh > NE. NE is 0.532, which misses 0.47 +- 0.06 by 0.002. The
+      criterion has no partial clause, so this is my call. Binning may raise the NE value (problem 2).
+    response: Full resolution lowers r(Ca, low-passed GRAB) by 0.005 (NE run) and 0.002 (ACh run) in the runs notebook,
+      so NE stays just outside. No change.
+  - claim: ext2ei-ach-coherence-higher
+    agrees: true
+    outcome: reproduced
+    reason: Cell 34; mean coherence below 0.5 Hz is 0.707 for ACh and 0.584 for NE. KS p = 0.0098.
+    response: No change.
+  - claim: ext2j-ne-predicted-from-ca
+    agrees: true
+    outcome: reproduced
+    reason: Cell 36; 0.627 +- 0.064, within 0.61 +- 0.04.
+    response: No change.
+  - claim: ext2k-ne-uniform
+    agrees: true
+    outcome: reproduced
+    reason: Cell 38; mean off-diagonal r is 0.916 (detrended), minimum 0.827.
+    response: No change.
+  - claim: fig2b-weights-dilation-constriction
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 40; reading (a) fails only because Thy1_280 has mean B = +0.44 (only 0.7% of its pixels have B < 0).
+      The other 7 mice have A > 0 and B < 0. Thy1_280 Run02 is anomalous in every NE measure (LR B > 0 in 99% of pixels,
+      NE-HbT cross-correlation +0.58, MOs r +0.60); nobody looked into it and no other run of Thy1_280 was tried. A plot
+      of its traces and the B sign and cross-correlation of its other 6 runs were asked for.
+    response: The runs notebook reads all 7 runs of Thy1_280 and plots their global Ca2+, NE and HbT. B is positive in
+      the three runs of 24-04-16 and negative in the four later runs; in those three runs global NE and HbT correlate
+      positively (0.37 to 0.63). Averaged over each mouse runs (2 to 8), A > 0 and B < 0 in 8 of 8 mice, so reading (a)
+      holds. Changed to reproduced, judged on those runs. Why the first imaging day of Thy1_280 differs is not known.
+  - claim: fig2c-lr-lags
+    agrees: true
+    outcome: reproduced
+    reason: Cell 42; tA = 0.686 s and tB = -0.058 s, both within tolerance.
+    response: No change; the code-start fit gives the same lags.
+  - claim: fig2de-lr-improves-accuracy
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 44; 0.601 is within 0.60 +- 0.03. The KS test against Variant gives p = 0.041, above the required 0.005.
+      Against Global and SSp, p = 6e-4. The multi-start fits feed into these KS comparisons (problem 3).
+    response: Fits from the code's start alone are now run for every model and shown beside the multi-start fits (problem
+      3). With every model fitted from the code start, LR 0.601 and KS p against Variant 0.0061, still above 0.005. Over
+      2 to 8 runs per NE mouse the LR value is 0.573, just outside. Outcome unchanged.
+  - claim: fig2fi-double-irf-improves-accuracy
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 46; 0.596 is within tolerance. KS p against Variant is 0.041, above 0.005.
+    response: Fits from the code's start alone are now run for every model and shown beside the multi-start fits (problem
+      3). From the code start the Double IRF gives 0.558 (outside) and KS p 0.017, 0.0061 and 0.041. Outcome unchanged.
+  - claim: fig2g-irf-ca-positive-ne-negative
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 48; Thy1_280 again has B > 0 (+0.051). The other 7 mice have A > 0 and B < 0. Provisional with one run
+      per mouse (problem 1).
+    response: Averaged over 2 to 8 runs per mouse in the runs notebook, A > 0 and B < 0 in 8 of 8 mice, Thy1_280 barely
+      (-0.002). Changed to reproduced, judged on those runs.
+  - claim: fig2bf-weights-match-ca-irf-failures
+    agrees: true
+    outcome: reproduced
+    reason: Cell 50, reading (b) only; across region means r(A) = 0.94 / 0.94 and r(B) = 0.69 / 0.67 against the Global
+      map, for LR / Double IRF. Reading (a) was not run. The files hold the 12 Allen masks per run and the Methods register
+      runs using the Allen regions as landmarks, so an approximate common-frame registration was possible (problem 9).
+    response: Reading (a) is still not run; building a registration from the masks would be a method of this attempt
+      with no passage to follow, and the time went to the runs the verifier asked for. A registration-free variant, the
+      pixel r within each mouse averaged over mice, is added (A 0.48, B 0.06). Outcome unchanged.
+  - claim: ext3-hbo-hbr-similar
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 52; all 4 performances are within tolerance but only 1 of 4 lags is. The criterion calls that partial.
+    response: No change.
+  - claim: ext5-unfiltered-similar
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 54; LR 0.539 is within tolerance, Double IRF 0.562 is outside (0.53 +- 0.02). Both are above the Ca2+-only
+      means, but 5 of 6 KS tests have p >= 0.01, and against Variant p = 0.35 and 0.19. No partial clause, so this is
+      my call.
+    response: No change; binning lowers a run value by at most 0.008 at full resolution, so the Double IRF value stays
+      outside.
+  - claim: fig2jk-shuffled-ne-reverts
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 56; Double IRF 0.390 is within tolerance, LR 0.408 is not. KS against unshuffled gives p = 0.0098 and
+      0.0497, both above 0.005. Both values sit in the 0.26 to 0.41 range.
+    response: No change.
+  - claim: ext6-blocker-irf
+    agrees: true
+    outcome: not_reproduced
+    reason: Blocker cell 5; pre 0.320 (against 0.30 +- 0.01) and post 0.572 (against 0.53 +- 0.04) are both outside.
+      KS p = 0.033 matches. An undershoot is present under both readings in both regions; the slow kinetics part holds.
+      The multi-start fit and binning may raise these values (problems 2 and 3).
+    response: The blocker notebook now also gives the code-start fit; pre 0.320, post 0.561 (within), and the undershoot
+      remains, so the outcome is unchanged.
+  - claim: ext4-ne-negative-with-hbt-and-diameter
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 58; the mesoscopic mean extreme is -0.103 at 0.2 s. Three of 8 mice have positive extremes. The 2-photon
+      part is missing from the data (confirmed on the archive; no file belongs to Thy1_215).
+    response: Over 2 to 8 runs per mouse the mesoscopic extreme is -0.179; still 3 of 8 mice positive. Outcome unchanged.
+  - claim: fig3def-fc-diverges-with-ne
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 60, Methods NE reading; FC Ca 0.411 is within tolerance. FC HbT is -0.275 and the matrix similarity
+      is -0.108, both outside, but all signs match. The Thy1_288 example misses on all three values.
+    response: Judged now on the 27 runs of the runs notebook; Methods windows 0.478, -0.301 and -0.205, code windows
+      0.405, -0.242 and -0.176, signs all match and not all values; Thy1_288 (2 runs) still misses. Outcome unchanged.
+  - claim: fig3g-ca-fc-increases-everywhere
+    agrees: true
+    outcome: reproduced
+    reason: Cell 62; all 66 of 66 pairs increase, under both readings. The mixed-model p values are Wald z (statsmodels)
+      where fitlme uses t with residual degrees of freedom, so the significant-pair counts are overstated (problem 4).
+    response: lme_group now gives p from t with n - 2 degrees of freedom, as fitlme does by default; Wald z is a variant.
+      With t all 66 pairs stay significant, on one run per mouse and on the 27 runs. Outcome unchanged.
+  - claim: fig3h-hbt-fc-region-specific
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 64; MOs-VISp goes down (-0.074, p = 0.18) instead of up. MOs-SSp-ll goes down as stated (p = 0.024).
+    response: With t p values and on the 27 runs of the runs notebook, MOs-VISp still falls (-0.032, p = 0.24) and MOs-SSp-ll
+      falls (p = 0.0098). Outcome unchanged.
+  - claim: ext7-8-low-frequency-drives-hbt-fc
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 66; in the band below 0.1 Hz neither example pair is significant (p = 0.52 and 0.11), and MOs-VISp has
+      the wrong sign. The spectral peak is at 0.114 Hz by reading (a) and 0.364 Hz by reading (b). The Morlet width scales
+      with 1/f, so the FWHM is 5 s only at 1 Hz, and at 0.02 Hz the kernel is longer than the run (problem 5). The band
+      FC uses vessel-free HbT regions while the main FC uses regions with vessels (problem 7).
+    response: f_morlet.m at the cited commit defines the width the same way (sigma_t = sigma_tc / f with morletFWHM =
+      5), so the helper follows the code; the docstring and the notebook now say so and what it implies at 0.02 Hz. The
+      band FC follows MAIN.m FC_fr, which uses vessel_mask .* allen_masks for HbT; HbT regions with the vessels are added
+      as a variant (2 and 0 significant decreases). p values now from t. Outcome unchanged.
+  - claim: ext9-ne-regression-removes-divergence
+    agrees: true
+    outcome: reproduced
+    reason: Cell 68, main (lagged) reading; negative pairs go from 11 to 0, but the new minimum is only +0.008. The unlagged
+      variant leaves 3 negative pairs. The lagged and unlagged variants differ in two ways, low-passed normalised NE
+      against unfiltered NE, so the difference cannot be attributed to the lag (problem 6).
+    response: Two variants that change one thing each are added; low-passed NE without the lag leaves 0 negative pairs
+      and unfiltered NE with the lag leaves 3, so the filter, not the lag, makes the difference. The notes say so. Outcome
+      unchanged.
+  - claim: discussion-ach-adds-nothing
+    agrees: true
+    outcome: partially_reproduced
+    reason: The criterion judges this claim on ext2dh's outcome. The uncounted variant (cell 70) has LR with ACh beating
+      the Variant IRF (0.544 against 0.472, p = 0.023), but that comparison is confounded by model structure.
+    response: No change.
