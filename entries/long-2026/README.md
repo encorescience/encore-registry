@@ -5,8 +5,8 @@ on [DANDI:001700](https://dandiarchive.org/dandiset/001700/0.260729.2330), which
 photometry, hand-scored behavior and behavior videos of 45 wild-type and Oxtr 1-/- prairie voles in
 the introduction, mating, partner preference test, reunion and stranger assays.
 
-Of 50 claims, 31 are reproduced, 10 partially reproduced, 8 not reproduced and 1 blocked (the
-mixed-effects survival regression, whose R model cannot be run here). The outcomes and the numbers
+Of 50 claims, 30 are reproduced, 9 partially reproduced, 10 not reproduced and 1 blocked (quiet
+rest, where the claims file's reading of rest is not the paper's). The outcomes and the numbers
 behind them are in the attempt record,
 [`attempts/long-2026-01.yaml`](../../attempts/long-2026-01.yaml), and in the notebook's summary.
 
@@ -23,10 +23,14 @@ Checks made in the notebook: counts of subjects, sessions and groups against the
 sampling rate and unit of the Delta F/F; the video frame rate against the rate the scoring
 assumed; the clock of the behavior against the Delta F/F (responses at true against shifted sniff
 onsets); duplicate recordings; and the trace counts and F test degrees of freedom against the
-paper's legends and Supplementary File 1.
+paper's legends and Supplementary File 1; the helper's mixed-effects Cox regression against
+statsmodels on simulated data; and the paper's demodulation of the raw channels, by rebuilding the
+Delta F/F and comparing its event responses with those of the stored dFF.
 
-- `reproduce_long_2026.ipynb`: the analysis. It takes about 20 minutes, most of it streaming the
-  250 files (about 12 minutes) and the tdTomato channel of the introductions (about 3 minutes).
+- `reproduce_long_2026.ipynb`: the analysis. It takes about 22 minutes: streaming the 250 files
+  (6 to 10 minutes), the per-sample assay-start tests (about 6 minutes) and the raw channels of the
+  introductions and stranger rejection assays (about 6 minutes).
 - `voles.py`: loading with the clock conversion, the events and traces of the paper's neural
-  method, the behavior measures, the random-intercept LME and the paper's exclusions. Other
+  method, the behavior measures, the random-intercept LME, the mixed-effects Cox regression, the
+paper's demodulation of the raw channels and the paper's exclusions. Other
   notebooks on this dandiset can import it.

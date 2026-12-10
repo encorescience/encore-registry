@@ -21,6 +21,10 @@ Where each parameter comes from:
 - The F test denominator degrees of freedom (N minus the number of fixed effects) is MATLAB
   fitlme's default residual method, which the paper's code (runLME.m) uses; the fit is by maximum
   likelihood, fitlme's default. Both are assumptions about the code's defaults, stated here.
+- The mixed-effects Cox regression (`coxme`): the Methods (Survival regressions) name R's coxme;
+  the fit follows coxme's method, with Breslow ties in place of Efron's (stated in the notebook).
+- The demodulation of the raw channels (`demod_paper`): the paper's code
+  (preprocessData_withTrimming.m, segSpectrogram.m), each setting cited in the docstring.
 """
 from __future__ import annotations
 
@@ -656,26 +660,159 @@ def markov(s, t_len=1800.0):
     return np.divide(M, rs, out=np.full_like(M, np.nan), where=rs > 0)
 
 
-def load_red(asset, ts):
-    """Stream the raw tdTomato photoreceiver channel of one file and demodulate it to the dFF
-    time base. The paper's lock-in (preprocessData_withTrimming.m, as the claims file gives it:
-    FFT band around the 320 Hz modulation, low-pass at 100 Hz) is replaced by a standard
-    quadrature lock-in: the modulation frequency is the spectral peak between 250 and 400 Hz in
-    the first 60 s, the signal is mixed with it, averaged over blocks of 64 raw samples (the dFF
-    step, 95.37 Hz) and its magnitude taken. An assumption about a detail that should not change
-    a z-scored trace much; stated in the notebook."""
+# ----------------------------------------------------------------------------------------------
+# Mixed-effects Cox regression
+
+def _cox_derivs(W, time, event, gam):
+    """Breslow partial log-likelihood of eta = W gam, with its gradient and negative Hessian."""
+    o = np.argsort(-time, kind="stable")
+    W, time, event = W[o], time[o], event[o]
+    eta = W @ gam
+    w = np.exp(eta - eta.max())
+    S0 = np.cumsum(w)
+    S1 = np.cumsum(w[:, None] * W, axis=0)
+    S2 = np.cumsum(w[:, None, None] * (W[:, :, None] * W[:, None, :]), axis=0)
+    # within tied times the risk set is the last row of the tie (time sorted descending)
+    last = np.r_[np.flatnonzero(time[1:] != time[:-1]), len(time) - 1]
+    idx = np.searchsorted(last, np.arange(len(time)))
+    idx = last[idx]
+    e = event.astype(bool)
+    s0, s1, s2 = S0[idx][e], S1[idx][e], S2[idx][e]
+    ll = float((eta[e] - eta.max()).sum() - np.log(s0).sum())
+    grad = W[e].sum(0) - (s1 / s0[:, None]).sum(0)
+    m = s1 / s0[:, None]
+    H = (s2 / s0[:, None, None]).sum(0) - np.einsum("ij,ik->jk", m, m)
+    return ll, grad, H
+
+
+def coxme(X, time, event, group, theta=None):
+    """Cox regression with a normal random intercept per group (frailty b_g ~ N(0, theta)), fit as
+    R's coxme does: the penalized partial likelihood is maximized over the fixed and random
+    effects for a given theta, and theta maximizes its Laplace approximation of the integrated
+    partial likelihood, PPL - log det(I + theta H_bb) / 2. Ties by Breslow's method (coxme uses
+    Efron's; the latencies here are times in seconds and rarely tie). Wald z for the fixed
+    effects from the inverse of the penalized information. An implementation of the paper's
+    model (Methods, Survival regressions: mixed effects Cox regression, R coxme), written here
+    because R is not in the entry's environment."""
+    from scipy.optimize import minimize_scalar
+    X = np.asarray(X, float)
+    levels, gi = np.unique(np.asarray(group), return_inverse=True)
+    Z = np.zeros((len(gi), len(levels)))
+    Z[np.arange(len(gi)), gi] = 1.0
+    W = np.hstack([X, Z])
+    p, q = X.shape[1], Z.shape[1]
+    time, event = np.asarray(time, float), np.asarray(event, int)
+
+    def fit(th, start=None):
+        gam = np.zeros(p + q) if start is None else start.copy()
+        P = np.zeros((p + q, p + q))
+        P[p:, p:] = np.eye(q) / th
+        def obj(g):
+            ll, gr, H = _cox_derivs(W, time, event, g)
+            return ll - 0.5 * g @ P @ g, gr - P @ g, H + P
+        f, gr, H = obj(gam)
+        for _ in range(100):
+            step = np.linalg.solve(H, gr)
+            t = 1.0
+            while True:
+                f2, gr2, H2 = obj(gam + t * step)
+                if f2 >= f - 1e-10 or t < 1e-6:
+                    break
+                t /= 2
+            gam = gam + t * step
+            done = abs(f2 - f) < 1e-9
+            f, gr, H = f2, gr2, H2
+            if done:
+                break
+        Hbb = H[p:, p:] - P[p:, p:]
+        lap = f - 0.5 * np.linalg.slogdet(np.eye(q) + th * Hbb)[1]
+        return lap, gam, H
+
+    if theta is None:
+        r = minimize_scalar(lambda lt: -fit(np.exp(lt))[0], bounds=(np.log(1e-6), np.log(10.0)), method="bounded")
+        theta = float(np.exp(r.x))
+    lap, gam, H = fit(theta)
+    cov = np.linalg.inv(H)[:p, :p]
+    beta = gam[:p]
+    se = np.sqrt(np.diag(cov))
+    z = beta / se
+    return dict(beta=beta, se=se, z=z, p=2 * stats.norm.sf(np.abs(z)), hr=np.exp(beta),
+                theta=theta, loglik=lap, b=gam[p:])
+
+
+def ri_intercept_tests(Y, g):
+    """For each column of Y (n x m), the ML fit of y = b + u_g + e (random intercept per group)
+    and the F test of b = 0 on 1 and n - 1 df: the same model and test as `lme` with no factors,
+    computed for all columns at once (a vectorized golden-section search over log var(u)/var(e)
+    in [-20, 8], as `_ri_fit`'s bounded search). Returns (b, p)."""
+    Y = np.asarray(Y, float)
+    levels, gi = np.unique(np.asarray(g), return_inverse=True)
+    G = np.zeros((len(levels), len(gi)))
+    G[gi, np.arange(len(gi))] = 1.0
+    ns = G.sum(1)[:, None]
+    N = Y.shape[0]
+    sy, syy, gy = Y.sum(0), (Y ** 2).sum(0), G @ Y
+
+    def solve(lg):
+        gam = np.exp(lg) if np.ndim(lg) else np.full(Y.shape[1], np.exp(lg))
+        w = gam / (1 + ns * gam)                       # q x m
+        A = N - (w * ns ** 2).sum(0)
+        c = sy - (w * ns * gy).sum(0)
+        b = c / A
+        rr = syy - 2 * b * sy + N * b ** 2 - (w * (gy - ns * b) ** 2).sum(0)
+        s2 = rr / N
+        nll = 0.5 * (N * np.log(2 * np.pi * s2) + np.log1p(ns * gam).sum(0) + N)
+        return nll, b, s2 / A
+
+    lo, hi = np.full(Y.shape[1], -20.0), np.full(Y.shape[1], 8.0)
+    r = (np.sqrt(5) - 1) / 2
+    x1, x2 = hi - r * (hi - lo), lo + r * (hi - lo)
+    f1, f2 = solve(x1)[0], solve(x2)[0]
+    for _ in range(80):
+        left = f1 < f2
+        hi = np.where(left, x2, hi); lo = np.where(left, lo, x1)
+        x2n = np.where(left, x1, lo + r * (hi - lo)); x1n = np.where(left, hi - r * (hi - lo), x2)
+        x1, x2 = x1n, x2n
+        f1, f2 = solve(x1)[0], solve(x2)[0]
+    lg = (lo + hi) / 2
+    nll, b, vb = solve(lg)
+    nll0, b0, vb0 = solve(-np.inf)
+    use0 = nll0 <= nll
+    b, vb = np.where(use0, b0, b), np.where(use0, vb0, vb)
+    return b, stats.f.sf(b ** 2 / vb, 1, N - 1)
+
+
+def demod_paper(asset, ts):
+    """The paper's demodulation of both raw channels (preprocessData_withTrimming.m and
+    segSpectrogram.m of the paper's code, github.com/manolilab/Long_et_al_NatComms2026 at commit
+    b011f342): a spectrogram with a 256-sample Hamming window (2^nextpow2(0.04 s x Fs)) and a
+    64-sample step (overlap 192, 0.01 s asked), evaluated at 100:5:500 Hz with 217 Hz inserted; the
+    mean magnitude over the 8 frequencies on either side of 217 Hz (GCaMP) and 320 Hz (tdTomato);
+    then MATLAB's designfilt('lowpassiir', FilterOrder 8, PassbandFrequency 100, PassbandRipple
+    0.01, SampleRate Fs), a Chebyshev type I filter designed at the raw rate Fs, applied with
+    filtfilt to the 95.37 Hz series, as the code does. Returns the filtered GCaMP and tdTomato
+    series interpolated to the dFF timestamps `ts` (window centres, from the start of the raw
+    series)."""
+    from numpy.lib.stride_tricks import sliding_window_view
+    from scipy.signal import cheby1, sosfiltfilt
+    freqs = np.r_[np.arange(100, 216, 5), 217, np.arange(220, 501, 5)].astype(float)
+    out = {}
     with h5py.File(remfile.File(s3_url(asset["asset_id"])), "r") as h:
-        d = h["acquisition/tdTomato_response_series"]
-        fs = float(d["starting_time"].attrs["rate"])
-        x = d["data"][:].astype(np.float32)
-    seg = x[: int(60 * fs)] - x[: int(60 * fs)].mean()
-    f = np.fft.rfftfreq(len(seg), 1 / fs); P = np.abs(np.fft.rfft(seg))
-    band = (f > 250) & (f < 400)
-    f0 = f[band][np.argmax(P[band])]
-    n = np.arange(len(x), dtype=np.float64)
-    m = len(x) // 64
-    I = (x * np.cos(2 * np.pi * f0 * n / fs).astype(np.float32))[: m * 64].reshape(m, 64).mean(1)
-    Q = (x * np.sin(2 * np.pi * f0 * n / fs).astype(np.float32))[: m * 64].reshape(m, 64).mean(1)
-    amp = 2 * np.hypot(I, Q)
-    t = (np.arange(m) * 64 + 32) / fs
-    return np.interp(ts, t, amp), f0
+        for name, f0 in [("GCaMP_response_series", 217.0), ("tdTomato_response_series", 320.0)]:
+            d = h[f"acquisition/{name}"]
+            fs = float(d["starting_time"].attrs["rate"])
+            x = d["data"][:].astype(np.float32)
+            k = int(np.flatnonzero(freqs == f0)[0])
+            band = freqs[k - 8:k + 9]
+            nwin = 2 ** int(np.ceil(np.log2(fs * 0.04)))
+            step = nwin - int(np.ceil(nwin - nwin * (0.01 / 0.04)))
+            n = np.arange(nwin)
+            K = (np.hamming(nwin)[:, None] * np.exp(-2j * np.pi * band[None, :] * n[:, None] / fs)).astype(np.complex64)
+            fr = sliding_window_view(x, nwin)[::step]
+            mag = np.concatenate([np.abs(fr[i:i + 20000] @ K).mean(1) for i in range(0, len(fr), 20000)])
+            sos = cheby1(8, 0.01, 100, fs=fs, output="sos")
+            filt = sosfiltfilt(sos, mag.astype(np.float64))
+            t = (np.arange(len(mag)) * step + nwin / 2) / fs
+            out[name] = np.interp(ts, t, filt)
+            del x, fr
+    return out["GCaMP_response_series"], out["tdTomato_response_series"]

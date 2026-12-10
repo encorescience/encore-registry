@@ -22,7 +22,8 @@ provenance:
     url: https://github.com/encorescience/encore-registry/actions/runs/48480515973
 inputs:
 - what: 'Method details only, no data: the conversion of BORIS times to video frame times (getInterpTimes.m),
-    the event filter (transitionExportV2.m) and the panel settings of figure_1.m, read to settle details
+    the event filter (transitionExportV2.m), the panel settings of figure_1.m and the demodulation of
+    the raw photometry channels (preprocessData_withTrimming.m, segSpectrogram.m), read to settle details
     the claims file leaves open.'
   source: https://github.com/manolilab/Long_et_al_NatComms2026 at commit b011f342c34af63369fa1fa9395b61f26fcecf2b
 outcomes:
@@ -32,14 +33,14 @@ outcomes:
   output: claim:dataset-groups-link
   notes: 'Introduction voles after the exclusions: WT female 8, MU female 9, WT male 11, MU male 9, as
     Fig. 1f. AG sniff traces 268, 160, 219, 259 (FWT, FMU, MWT, MMU), within 1% of the expected 269, 160,
-    219, 257. Variant, the counts printed under Fig. 1n (393, 272, 358, 435): the AG counts are 32% to 41%
-    below them, and the non-AG sniff traces (393, 276, 361, 437) match them within 1.5%. Totals 906 AG and
-    1467 non-AG traces, against the 905 and 1458 that the paper''s F df imply. What the answer changed: the
-    criterion first expected the Fig. 1n counts, and the outcome was partially reproduced. The question asked
-    whether the legend''s two count lists are swapped; the reader agreed (questions/long-2026.yaml) and amended
-    the criterion to expect the Fig. 1q counts, with the Fig. 1n counts as a variant, so the outcome is now
-    reproduced. Per-group median percent social time 28.6, 9.9, 13.2, 28.1 against the supplement''s 30.4,
-    9.3, 13.0, 28.6.'
+    219, 257. Variant, the counts printed under Fig. 1n (393, 272, 358, 435): the AG counts are 32% to
+    41% below them, and the non-AG sniff traces (393, 276, 361, 437) match them within 1.5%. Totals 906
+    AG and 1467 non-AG traces, against the 905 and 1458 that the paper''s F df imply. What the answer
+    changed: the criterion first expected the Fig. 1n counts, and the outcome was partially reproduced.
+    The question asked whether the legend''s two count lists are swapped; the reader agreed (questions/long-2026.yaml)
+    and amended the criterion to expect the Fig. 1q counts, with the Fig. 1n counts as a variant, so the
+    outcome is now reproduced. Per-group median percent social time 28.6, 9.9, 13.2, 28.1 against the
+    supplement''s 30.4, 9.3, 13.0, 28.6.'
   deviations:
   - Annotation times are converted from BORIS media time to the timestamp of their video frame, as the
     paper's code does (getInterpTimes.m); the files store the media times (finding 1).
@@ -154,16 +155,23 @@ outcomes:
   - Annotation times are converted from BORIS media time to the timestamp of their video frame, as the
     paper's code does (getInterpTimes.m); the files store the media times (finding 1).
 - claim: survival-auc-predicts-latency-wt-males
-  outcome: blocked
-  blocked_by: not_runnable
+  outcome: not_reproduced
   notebook: reproduce_long_2026.ipynb
   output: claim:survival-auc-predicts-latency-wt-males
-  notes: 'The paper''s mixed-effects Cox regression (R coxme) cannot be installed in the entry''s locked
-    Python environment; statsmodels and lifelines fit no frailty Cox model. The notebook shows a Cox regression
-    stratified by vole for the four readings, which is not the paper''s model: three-way term p = 0.46
-    to 0.80; WT male AUC hazard ratio 0.85 to 0.88.'
+  notes: 'Mixed-effects Cox regression (the helper''s coxme), 37 voles. Sex by genotype by AUC term: (a)(i)
+    z = -0.14, p = 0.89; (a)(ii) z = -0.33, p = 0.74; (b)(i) z = -0.53, p = 0.60; (b)(ii) z = -1.28, p
+    = 0.20; paper z = -3.03, p = 0.0024. WT male AUC hazard ratio 0.84 to 0.88 (Sidak p 0.00056 to 0.27),
+    MU male 0.84 to 0.93 (Sidak p 0.0084 to 0.13); WT female 0.855, Sidak p = 0.045 under (a)(i). Vole
+    variance 0.04 to 0.065. Cox stratified by vole, a variant: three-way p = 0.46 to 0.80. The model is
+    checked on simulated data (matches statsmodels with the variance fixed near 0, recovers a variance
+    of 0.41 for a sample variance of 0.44), not against R. First round: blocked as not runnable; the verifier
+    asked for a coxme or frailty fit, which is now run.'
   deviations:
-  - Not run with the paper's model; a stratified Cox model is shown and does not decide the outcome.
+  - Annotation times are converted from BORIS media time to the timestamp of their video frame, as the
+    paper's code does (getInterpTimes.m); the files store the media times (finding 1).
+  - The paper's R coxme model is implemented in the helper (normal random intercept per vole, penalized
+    partial likelihood, Laplace approximation for the variance) with Breslow ties in place of Efron's;
+    effects coding for sex and genotype and a standardized AUC.
 - claim: supp5-female-reunion-ag-investigation
   outcome: reproduced
   notebook: reproduce_long_2026.ipynb
@@ -229,26 +237,33 @@ outcomes:
   notebook: reproduce_long_2026.ipynb
   output: claim:supp6-female-mating-no-genotype-difference
   notes: 'WT 8, MU 10 females. Percent time t tests p = 0.38 to 0.82 (Welch and Mann-Whitney similar).
-    Generalized Poisson GLM on counts: side-by-side events p = 0.040 (medians 120.5 WT, 79.5 MU); other
-    counts p = 0.14 to 0.90. The supplement tests no side-by-side count; without it the claim would hold.'
+    Generalized Poisson GLM on counts, the criterion''s test: side-by-side events p = 0.040 (medians 120.5
+    WT, 79.5 MU); other counts p = 0.14 to 0.90. Variants for the side-by-side count: negative binomial
+    GLM p = 0.031; permutation test of the mean difference p = 0.083 (0.077 to 0.085 over five seeds).
+    Supplementary File 1 (sheet S6) tests only the numbers of social and mating bouts, not this count;
+    without it the claim would hold.'
   deviations:
   - Annotation times are converted from BORIS media time to the timestamp of their video frame, as the
     paper's code does (getInterpTimes.m); the files store the media times (finding 1).
   - Student t, Welch and Mann-Whitney tests are all shown; the generalized Poisson GLM is statsmodels'
-    GeneralizedPoisson (p = 1).
+    GeneralizedPoisson (p = 1); a negative binomial GLM and a permutation test are shown as variants for
+    the counts.
 - claim: supp6g-l-mounting-activity-decrease
   outcome: reproduced
   notebook: reproduce_long_2026.ipynb
   output: claim:supp6g-l-mounting-activity-decrease
-  notes: 'Without the 2 s rule (729 mounts, 245 followed by intromission): 0 to 2 s mean z -0.77 vs -0.46,
-    LME on Box-Cox AUC p = 0.0065; 0 to 5 s -1.12 vs -0.41, p = 2.3e-05. With the 2 s rule (135 mounts,
-    9 followed by intromission): 0 to 2 s p = 0.30; 0 to 5 s p = 0.0021.'
+  notes: 'Reading (A), the split that gives the paper''s counts (mount directly followed by an intromission
+    and not directly preceded by one, against a mount not followed by one; no 2 s rule): with intromission
+    26 WT and 16 MU traces from 3 and 3 voles, without 237 and 247 from 7 and 7 (Supp. Fig. 6g, 6j: 26/3,
+    16/3, 233/7, 244/7); 203 mounts between two intromissions left out. 0 to 2 s: mean z -1.14 vs -0.46,
+    LME on Box-Cox AUC p = 0.0072; 0 to 5 s: -2.27 vs -0.41, p = 2.4e-08. Reading (B), every mount followed
+    by intromission (245 traces): p = 0.0065 and 2.3e-05. With the 2 s rule (9 with intromission): 0 to
+    2 s p = 0.30, 0 to 5 s p = 0.0021.'
   deviations:
   - Annotation times are converted from BORIS media time to the timestamp of their video frame, as the
     paper's code does (getInterpTimes.m); the files store the media times (finding 1).
-  - 'Assumed: mount onsets without the 2 s clear baseline, as the code''s saved tables are of ''Mounts
-    and Trans to Mounts''; the other reading is shown and agrees over 0 to 5 s only.'
-  - A mount is followed by intromission when the next scored behavior is an intromission.
+  - 'Assumed: mounts are split by reading (A), which gives the trace counts of Supp. Fig. 6g and 6j, without
+    the 2 s clear baseline; reading (B) agrees, and the 2 s rule agrees over 0 to 5 s only.'
   assumed: true
 - claim: supp6m-x-female-mating-side-by-side-activity
   outcome: reproduced
@@ -322,7 +337,9 @@ outcomes:
   notes: 'Methods filter: AUC stimulus F = 7.84, p = 0.0053, partner higher; genotype by stimulus p =
     0.0145 (peak 0.28). Traces 112, 147, 102, 76. Code filter (variant): traces 185, 197, 159, 120 against
     the legend''s 184, 182, 160, 115; AUC stimulus p < 0.0001, interaction p = 0.12, peak interaction
-    0.71 (paper 0.76). The paper''s counts fit the code''s filter, under which the claim holds.'
+    0.71 (paper 0.76). The paper''s counts fit the code''s filter, under which the claim holds. The verifier
+    reported that the paper''s counts fit the code''s filter; this is asked of a reader (questions/long-2026.yaml),
+    and the outcome stays as tested on the criterion.'
   deviations:
   - Annotation times are converted from BORIS media time to the timestamp of their video frame, as the
     paper's code does (getInterpTimes.m); the files store the media times (finding 1).
@@ -333,7 +350,8 @@ outcomes:
   output: claim:fig2l-n-mutant-female-stranger-exit-activity
   notes: 'Methods filter: peak interaction p = 0.022, AUC 0.098; MU vs WT stranger Sidak p = 0.71 (peak),
     0.48 (AUC). Code filter: traces 190, 201, 153, 124 (legend 187, 195, 150, 121); peak interaction 0.012,
-    AUC 0.047; MU vs WT stranger 0.61 and 0.31. Medians of MU stranger exits are the highest.'
+    AUC 0.047; MU vs WT stranger 0.61 and 0.31. Medians of MU stranger exits are the highest. Which filter
+    is the main reading is asked of a reader with fig2i-k (questions/long-2026.yaml).'
   deviations:
   - Annotation times are converted from BORIS media time to the timestamp of their video frame, as the
     paper's code does (getInterpTimes.m); the files store the media times (finding 1).
@@ -342,10 +360,12 @@ outcomes:
   outcome: not_reproduced
   notebook: reproduce_long_2026.ipynb
   output: claim:supp8-male-mating-no-difference
-  notes: 'WT 12, MU 11. Percent time t tests p = 0.23 to 0.59. Counts: AG sniffs p = 0.016, side-by-side
-    p = 0.047, others 0.28 to 0.79. Neural (non-AG, AG, side-by-side, mount without the 2 s rule): p =
-    0.15 to 0.89; with the rule, 2 mounts remain. The supplement tests percent time, bouts and neural
-    measures only.'
+  notes: 'WT 12, MU 11. Percent time t tests p = 0.23 to 0.59. Generalized Poisson GLM on counts, the
+    criterion''s test: AG sniffs p = 0.016, side-by-side p = 0.047, others 0.28 to 0.79. Variants: negative
+    binomial GLM p = 0.81 and 0.29, permutation p = 0.80 and 0.25 (0.79 to 0.80 and 0.25 to 0.26 over
+    five seeds), so the two count differences rest on the generalized Poisson GLM alone. Neural (non-AG,
+    AG, side-by-side, mount without the 2 s rule): p = 0.15 to 0.89; with the rule, 2 mounts remain. The
+    supplement tests percent time, bouts and neural measures only.'
   deviations:
   - Annotation times are converted from BORIS media time to the timestamp of their video frame, as the
     paper's code does (getInterpTimes.m); the files store the media times (finding 1).
@@ -386,7 +406,8 @@ outcomes:
   output: claim:supp9c-f-male-chamber-transitions
   notes: 'Every reading reproduces. Methods filter, groups by preference: entries AUC stimulus p = 0.0019
     (partner higher), interaction 0.93; exits AUC stimulus p = 0.030 (stranger higher), interaction 0.22.
-    Interactions over all readings p = 0.087 to 0.93.'
+    Interactions over all readings p = 0.087 to 0.93. Which filter is the main reading is asked of a reader
+    with fig2i-k (questions/long-2026.yaml).'
   deviations:
   - Annotation times are converted from BORIS media time to the timestamp of their video frame, as the
     paper's code does (getInterpTimes.m); the files store the media times (finding 1).
@@ -551,57 +572,67 @@ outcomes:
   - Annotation times are converted from BORIS media time to the timestamp of their video frame, as the
     paper's code does (getInterpTimes.m); the files store the media times (finding 1).
 - claim: supp11y-bb-transition-activity-predicts-preference
-  outcome: partially_reproduced
+  outcome: not_reproduced
   notebook: reproduce_long_2026.ipynb
   output: claim:supp11y-bb-transition-activity-predicts-preference
   notes: 'MU (6): peak vs partner R2 = 0.944, p = 0.0012; vs stranger p = 0.015; AUC p = 0.0069 and 0.041.
     WT (10): peak vs stranger R2 = 0.45, p = 0.034; AUC vs stranger R2 = 0.59, p = 0.0098; vs partner
-    p = 0.69 and 0.73.'
+    p = 0.69 and 0.73. The criterion requires that no WT regression has p < 0.05, and has no partial clause;
+    the first round recorded partially reproduced, and the verifier''s reading is adopted.'
   deviations:
   - Annotation times are converted from BORIS media time to the timestamp of their video frame, as the
     paper's code does (getInterpTimes.m); the files store the media times (finding 1).
 - claim: supp12a-e-rest-activity-decrease
-  outcome: not_reproduced
+  outcome: blocked
   notebook: reproduce_long_2026.ipynb
   output: claim:supp12a-e-rest-activity-decrease
-  notes: 'Introduction: 419 rest onsets, 37 voles; median dFF pre -0.0040, post -0.0040; LME p = 0.41
-    (per trace), 0.57 (per vole); per-animal change -0.0005, t(36) = -0.44, p = 0.66. All five assays:
-    1181 onsets, 45 voles; LME p = 0.0008; change -0.0033, t(44) = -2.95, p = 0.005. The paper''s t(36)
-    and F(1,1118) imply 37 animals and about 560 onsets.'
+  notes: 'Blocked on the criterion''s own clause: it reads rest as no interaction lasting 30 s or more
+    and is blocked if the dataset marks rest otherwise; the legend of Supp. Fig. 12a takes side-by-side
+    bouts of 30 s or more (560 traces, 37 animals), which the dataset marks. Asked of a reader (questions/long-2026.yaml).
+    Criterion''s reading: introduction 419 onsets, 37 voles, LME p = 0.41, per-animal change -0.0005,
+    t(36) = -0.44, p = 0.66; all five assays 1181 onsets, 45 voles, LME p = 0.0008, t(44) = -2.95, p =
+    0.005. Legend''s reading: PPT 563 bouts from 37 voles; LME with vole and trace p = 1.1e-21; per-animal
+    change of the medians -0.025, t(36) = -1.99, p = 0.054; of AUC t(36) = -2.23, p = 0.032. Over all
+    five assays 866 bouts from 44 voles, t(43) = -2.50, p = 0.016.'
   deviations:
   - Annotation times are converted from BORIS media time to the timestamp of their video frame, as the
     paper's code does (getInterpTimes.m); the files store the media times (finding 1).
-  - 'Assumed: the introduction, whose 37 animals match the paper''s t(36); the all-assay reading is shown.'
-  - One random intercept (per trace, and per vole, each shown) in place of the paper's two crossed random
-    effects.
-  assumed: true
+  - One random intercept (per trace, and per vole, each shown) in place of the paper's two random effects
+    for the criterion's reading; both (statsmodels MixedLM, trace as a variance component within vole)
+    for the legend's reading.
+  blocked_by: other
 - claim: supp12f-m-assay-start-increase
-  outcome: reproduced
+  outcome: not_reproduced
   notebook: reproduce_long_2026.ipynb
   output: claim:supp12f-m-assay-start-increase
-  measured: 100
-  notes: '194 animal-assay PETHs. Pre-assay mean 0.0229. Mean dFF 0.067 at 0 s, 0.076 at 10 s, 0.054 at
-    30 s, 0.037 at 60 s, 0.038 at 100 s. Above the data''s constant: significant at 82 of 180 s, first
-    gap at 59 s, last significant 100 s. Against 0.0237: last significant 87 s.'
+  measured: 73.0
+  notes: '194 animal-assay PETHs from 45 voles, every sample (95.37 Hz) from -10 to 180 s. Constant, the
+    mean of every sample from -10 to 0 s: 0.0252 (paper 0.0237). Significantly above from the start, at
+    33% of post-start samples; first gap 46.1 s; last significant 73.0 s, with the correction over all
+    samples or over the post-start samples only. Against 0.0237: last significant 87.8 s. One sample per
+    second: 86 s (every-sample constant), 87 s (0.0237), and 100 s only with the constant taken from the
+    ten whole seconds (0.0229), the first round''s reading, which the verifier found fragile.'
   deviations:
   - Annotation times are converted from BORIS media time to the timestamp of their video frame, as the
     paper's code does (getInterpTimes.m); the files store the media times (finding 1).
-  - One time point per second; the constant is the data's own pre-assay mean, as the criterion defines
-    it, with the paper's 0.0237 shown.
+  - Every sample is tested and the constant is the mean of every sample from -10 to 0 s, as the criterion
+    defines it; the paper's 0.0237 and one sample per second are shown as variants.
 - claim: supp12o-r-tdtomato-no-motion-artifact
   outcome: partially_reproduced
   notebook: reproduce_long_2026.ipynb
   output: claim:supp12o-r-tdtomato-no-motion-artifact
-  notes: 'tdTomato/GCaMP mean peak: AG 0.586, non-AG 0.585, strike 0.356. Mean AUC tdTomato 0.18, -1.16,
-    -3.58 against GCaMP 161, 157, 384. Modulation peaks at 314 to 360 Hz across files.'
+  notes: 'Both raw channels demodulated as the paper''s code does; the Delta F/F rebuilt from them gives
+    AG sniff peaks that correlate r = 0.993 with the stored dFF''s over 916 traces (mean 3.240 against
+    3.263). tdTomato/GCaMP mean peak: AG 0.667, non-AG 0.688, strike 0.421; mean AUC tdTomato 1.4, 11.4,
+    -50 against GCaMP 161, 157, 384. Legend''s events (variant): stranger rejection strikes 336 female
+    and 55 male traces (legend 331 and 55), ratio 0.455; AG sniffs 0.667. The event set is asked of a
+    reader (questions/long-2026.yaml).'
   deviations:
   - Annotation times are converted from BORIS media time to the timestamp of their video frame, as the
     paper's code does (getInterpTimes.m); the files store the media times (finding 1).
-  - 'Assumed: a quadrature lock-in at the spectral peak between 250 and 400 Hz, block-averaged over 64
-    samples, in place of the paper''s FFT band method; the z-scored traces of a control signal should
-    not depend much on it.'
+  - The raw channels are demodulated as the paper's code does (preprocessData_withTrimming.m, segSpectrogram.m);
+    the first round's quadrature lock-in, an assumption, is dropped.
   - Strike onsets are kept when no other strike falls in the 2 s before (Methods).
-  assumed: true
 findings:
 - kind: metadata_error
   about: data
@@ -663,10 +694,296 @@ findings:
     The legend's trace counts for Fig. 2i to 2n fit the code's rule (185, 197, 159, 120 here against 184,
     182, 160, 115), not the Methods' (112, 147, 102, 76), and the outcome of fig2i-k depends on the choice.
 - kind: methods_unavailable
-  statement: 'Questions for the authors. (1) Supp. Fig. 12a to e: how was quiet rest scored, and which
-    assays entered? Read here as no interaction lasting 30 s or more in the introduction (37 animals,
-    as t(36)); over all assays the decrease holds, in the introduction it does not. (2) Supp. Fig. 6g
-    to l: were mount onsets required to have 2 s without other behavior? Assumed not, from the code''s
-    table names. (3) Results, last paragraph of the section on trajectories: how was the 73.8% of side-by-side
-    events preceded by sniffs computed? No reading tried gives more than 61%. (4) The survival regressions''
-    R code is not released, nor which bouts count as initiated by sniffing.'
+  statement: 'Questions for the authors. (1) Supp. Fig. 12a to e: which assay and measure enter the per-animal
+    t test? Side-by-side bouts of 30 s or more in the PPT give the legend''s 563 traces from 37 voles;
+    the decrease holds in the LME (p = 1e-21) and in the per-animal change of AUC (p = 0.032) but not
+    of the medians (p = 0.054). (2) Supp. Fig. 6g to l: how were mounts split by progress to intromission?
+    Assumed: a mount directly followed by an intromission and not directly preceded by one, which gives
+    the legend''s counts. (3) Results, last paragraph of the section on trajectories: how was the 73.8%
+    of side-by-side events preceded by sniffs computed? No reading tried gives more than 61%. (4) The
+    survival regressions'' R code is not released, nor which bouts count as initiated by sniffing.'
+verifications:
+- date: '2026-12-10'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: 'The first executed notebook with the conclusion cells and the summary removed (cell 0 still
+    held the outcome table), the helper module and the claims file, with the paper''s full text. The verifier
+    tested V.lme, _ri_fit, rm_anova_2x2, mad_outlier, media_to_clock and V.genpoisson on synthetic data
+    and checked the archive''s asset list. Its report is transcripts/long-2026/verifier-1-report.md. Problems
+    it raised that bear on no single claim: the Sidak post hoc tests after the RM ANOVA use separate t
+    tests, not the pooled error (problem 8; the deviation says so, unchanged); cell 0 held the author''s
+    outcomes (problem 11; the header table now says only tested or blocked); cell 88 computed an unused
+    table (problem 12; removed).'
+  results:
+  - claim: dataset-groups-link
+    agrees: true
+    outcome: reproduced
+    reason: All Fig. 1f animals are present (cell 16). AG sniff traces are 268/160/259/219 against 269/160/257/219,
+      each within 1%.
+  - claim: fig1f-social-time-sex-by-genotype
+    agrees: true
+    outcome: reproduced
+    reason: Interaction F(1,33)=37.85 raw and 32.89 log, both p<1e-5. MU<WT in females and MU>WT in males,
+      Sidak p≤0.01 under every reading (cell 18).
+  - claim: fig1g-i-behaviors-sex-by-genotype
+    agrees: true
+    outcome: reproduced
+    reason: All three interactions p≤0.0011 under every transform, with MU females below WT females. The
+      AG rank F of 28.05 equals the paper's (cell 20).
+  - claim: fig1j-contact-breakdown
+    agrees: true
+    outcome: reproduced
+    reason: Three-way p=0.0044 raw (paper 0.0045) and 0.0012 Box-Cox (cell 22).
+  - claim: fig1k-bout-initiation-no-interaction
+    agrees: true
+    outcome: reproduced
+    reason: Three-way p=0.637 (paper 0.65).
+  - claim: fig1m-markov-ag-to-side-by-side
+    agrees: true
+    outcome: reproduced
+    reason: F=14.20, Sidak-corrected permutation p 0.0096 to 0.0155 over five seeds. Female post hoc Sidak
+      p=0.0043 with MU lower (cell 26).
+    response: 'No change (problem 9: states scored during intervention are kept; the F values match the
+      supplement).'
+  - claim: fig1n-p-ag-sniff-female-activity-lower
+    agrees: true
+    outcome: partially_reproduced
+    reason: AUC passes every condition. Peak has interaction p=0.017, but FWT vs FMU Sidak p=0.081 (cell
+      28).
+  - claim: fig1q-s-non-ag-sniff-no-difference
+    agrees: true
+    outcome: reproduced
+    reason: Interaction p=0.64 for peak and for AUC (cell 30).
+  - claim: fig1-side-by-side-bouts-no-difference
+    agrees: true
+    outcome: reproduced
+    reason: Interaction p≥0.80 and every post hoc ≥0.74 (cell 32). Counts 92/33/172/173 match Supp. Fig.
+      4q (94/33/172/172).
+  - claim: supp4e-k-mutant-males-no-strikes
+    agrees: true
+    outcome: reproduced
+    reason: 0 of 9 MU males strike, against 6 of 11 WT. Binomial p=0.0008, Fisher p=0.014. The generalized
+      Poisson GLM is degenerate (problem 7).
+    response: The notebook now prints that the generalized Poisson fit is degenerate (problem 7).
+  - claim: survival-auc-predicts-latency-wt-males
+    agrees: true
+    outcome: blocked
+    reason: The data are complete; only the model was not available. The notebook's vole-stratified Cox
+      gives three-way p=0.46 to 0.80 under all four readings, against the paper's z=−3.03, p=0.0024 (Supplementary
+      File 1, "Text Results Section").
+    response: 'Added the output asked for: the helper now fits the mixed-effects Cox model as coxme does
+      (normal random intercept per vole, Laplace approximation, Breslow ties), checked on simulated data.
+      The three-way term has p = 0.20 to 0.89 under all four readings, so the outcome changes from blocked
+      to not reproduced.'
+  - claim: supp5-female-reunion-ag-investigation
+    agrees: true
+    outcome: reproduced
+    reason: WT intro > reunion, Sidak p=0.0006. MU p=1.0. WT vs MU at reunion p=1.0 (cell 40).
+  - claim: supp5d-female-side-by-side-reunion
+    agrees: true
+    outcome: reproduced
+    reason: Reunion is higher in WT (p=0.0075) and in MU (p=0.0039).
+  - claim: supp5c-female-stranger-ag-investigation
+    agrees: true
+    outcome: reproduced
+    reason: WT lower at stranger, Sidak p=0.030; MU p=1.0.
+  - claim: supp5e-g-female-non-ag-activity-reunion
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'MU reunion > intro holds in both models. WT fails in both: AUC Sidak p=0.12 in the two-assay
+      model and 0.21 in the three-assay model.'
+  - claim: supp5h-q-female-activity-similar-after-bonding
+    agrees: true
+    outcome: reproduced
+    reason: No WT vs MU comparison at reunion or stranger has corrected p<0.05 in either reading's model.
+      The single p=0.048 comes from an extra two-assay variant that is outside the criterion.
+  - claim: supp6-female-mating-no-genotype-difference
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Under the criterion, side-by-side count GLM p=0.040 (cell 50). This is fragile: the paper
+      did not test that count, and the GLM appears anti-conservative (problems 5 and 7).'
+    response: Added a negative binomial GLM and a permutation test for every count (problem 5). The side-by-side
+      count gives p = 0.031 and 0.083 (0.077 to 0.085 over five seeds). The outcome stays on the criterion's
+      generalized Poisson GLM; the notes say the difference is fragile and that Supplementary File 1 tests
+      only bout numbers.
+  - claim: supp6g-l-mounting-activity-decrease
+    agrees: false
+    outcome: partially_reproduced
+    reason: Mean z is below 0 for both kinds of mount. The "deeper for intromission" result rests on a
+      split that yields 245 intromission traces against the paper's 42 (problem 4).
+    response: Added the per-session counts of mounts directly followed by intromission (problem 4). Directly
+      adjacent gives the same 245; a mount directly followed by an intromission and not directly preceded
+      by one gives 26 and 16 traces from 3 and 3 voles, the legend's counts exactly, with 237 and 247
+      without (legend 233, 244). That split is adopted, as an assumption, and the claim holds over both
+      windows (p = 0.0072 and 2.4e-08); the old split also holds. The outcome stays reproduced.
+  - claim: supp6m-x-female-mating-side-by-side-activity
+    agrees: true
+    outcome: reproduced
+    reason: 'Side-by-side: MU higher, p=0.044 for peak and 0.015 for AUC. The other behaviors have p>0.5.
+      Counts 224/180 equal the paper''s.'
+  - claim: fig2b-female-partner-preference
+    agrees: true
+    outcome: reproduced
+    reason: Stimulus F(1,16)=107.1. Partner > stranger in each genotype, Sidak p<0.001.
+  - claim: fig2c-female-side-by-side-index-no-difference
+    agrees: true
+    outcome: partially_reproduced
+    reason: p=0.44 and medians above 0, but EMD=0.095 is outside 0.079±0.0079.
+  - claim: fig2d-e-female-stranger-chamber-entries
+    agrees: true
+    outcome: not_reproduced
+    reason: Genotype x chamber p=0.64, and EMD p=0.54 (EMD 0.094 against the paper's 0.14).
+  - claim: supp7c-female-stranger-side-by-side-avoidance
+    agrees: true
+    outcome: reproduced
+    reason: All 8 WT females have ≥2 bouts (minimum 2). MU counts are lower, generalized Poisson p=0.0055.
+  - claim: fig2f-h-female-stranger-activity-lower
+    agrees: true
+    outcome: partially_reproduced
+    reason: Interactions p=0.030 and 0.011, and MU stranger < MU partner. MU stranger vs WT stranger is
+      not significant (Sidak 0.37 and 0.56).
+  - claim: fig2i-k-partner-chamber-entry-auc
+    agrees: true
+    outcome: not_reproduced
+    reason: Under the Methods filter the stimulus effect holds (p=0.005) but the genotype x stimulus term
+      is p=0.015. The code variant passes (stimulus p<1e-4, interaction p=0.12), and its trace counts
+      match the legend (problem 1).
+    response: Kept on the criterion's Methods filter; added a question for a reader on the filter, covering
+      fig2l-n and supp9c-f too (problem 1).
+  - claim: fig2l-n-mutant-female-stranger-exit-activity
+    agrees: true
+    outcome: partially_reproduced
+    reason: Peak interaction p=0.022 (Methods filter) and 0.012 (code filter). MU stranger vs WT stranger
+      Sidak p≥0.48.
+    response: No change; the filter is asked of a reader with fig2i-k (problem 1).
+  - claim: supp8-male-mating-no-difference
+    agrees: true
+    outcome: not_reproduced
+    reason: AG sniff count GLM p=0.016 and side-by-side count GLM p=0.047. All neural tests have p>0.15.
+      Same caveat as supp6.
+    response: Added a negative binomial GLM and a permutation test for every count (problem 5); neither
+      finds the AG sniff or side-by-side count differences (p = 0.25 to 0.81). The outcome stays on the
+      criterion's generalized Poisson GLM, with this in the notes.
+  - claim: fig3b-male-partner-preference-disrupted
+    agrees: true
+    outcome: reproduced
+    reason: Interaction F(1,17)=4.74, p=0.044. WT partner > stranger (p<1e-6); MU not (Sidak p=0.42).
+  - claim: fig3c-male-preference-index-distribution
+    agrees: true
+    outcome: reproduced
+    reason: EMD p is about 0.013 for the social index and 0.014 to 0.019 for the side-by-side index, over
+      all seeds.
+  - claim: fig3c-male-preference-subgroups
+    agrees: true
+    outcome: reproduced
+    reason: 5 of 9 MU males above 0.5 and 3 below −0.5. All WT males are above 0.5 (minimum 0.83).
+  - claim: supp9c-f-male-chamber-transitions
+    agrees: true
+    outcome: reproduced
+    reason: The AUC stimulus effects run in the stated directions with no interaction, under both filters
+      and both groupings (cell 80).
+    response: No change; the filter is asked of a reader with fig2i-k (problem 1).
+  - claim: fig3f-h-partner-activity-greater-wt-ppref
+    agrees: true
+    outcome: partially_reproduced
+    reason: Interactions p≤0.0003, and partner > stranger in WT and in PPref. PPref partner > WT partner
+      on AUC has Sidak p=0.17.
+  - claim: fig3f-h-spref-minimal-difference
+    agrees: true
+    outcome: reproduced
+    reason: SPref partner vs stranger p≥0.89. PPref > SPref partner, p=0.0045 for peak and 0.013 for AUC.
+  - claim: fig3i-spref-smaller-difference-trend
+    agrees: true
+    outcome: reproduced
+    reason: SPref has the smallest difference. Peak permutation p=0.046 to 0.053, below 0.07.
+  - claim: fig3j-k-mutant-auc-difference-predicts-interaction
+    agrees: true
+    outcome: reproduced
+    reason: With 9 MU males, r=0.854 and −0.915, both within tolerance and p<0.004. WT p=0.49 and 0.87.
+  - claim: supp11-male-chemoinvestigation-trajectories
+    agrees: true
+    outcome: not_reproduced
+    reason: Non-AG sniff genotype x assay p=0.0055, and MU non-AG activity is not higher at reunion. Only
+      the side-by-side part holds.
+  - claim: fig4b-mutant-males-more-social-at-intro
+    agrees: true
+    outcome: reproduced
+    reason: t(15)=3.89, p=0.0015 with V3975 included (Supp. Fig. 11o confirms 10 vs 7). PPref vs SPref
+      p=1.
+  - claim: fig4c-intro-behavior-breakdown
+    agrees: true
+    outcome: reproduced
+    reason: Behavior effect F(1.175,15.28)=11.48, p=0.003. SPref has the larger side-by-side share (73
+      vs 40) and PPref the larger AG share (34 vs 10).
+  - claim: fig4e-intro-behavior-predicts-ppt
+    agrees: true
+    outcome: reproduced
+    reason: 'With all 7 males: AG share R²=0.84 (positive slope, p=0.003) and side-by-side share R²=0.76
+      (negative slope, p=0.011).'
+  - claim: fig4f-h-intro-non-ag-no-difference
+    agrees: true
+    outcome: reproduced
+    reason: Group p=0.34 for peak and AUC. Counts 339/137/123 against 338/138/123.
+  - claim: fig4i-k-intro-ag-activity-spref-higher
+    agrees: true
+    outcome: not_reproduced
+    reason: AUC group F=2.57, p=0.078 (paper 3.40, p=0.035), with trace counts identical to the legend.
+  - claim: fig4l-m-intro-ag-activity-predicts-ppt-huddling
+    agrees: true
+    outcome: reproduced
+    reason: 'MU: R²=0.90 (negative slope) and 0.69 (positive slope), both p<0.05 and within tolerance.
+      WT p=0.69 and 0.19.'
+  - claim: fig4n-o-intro-activity-predicts-ppt-activity
+    agrees: true
+    outcome: partially_reproduced
+    reason: MU slope is negative with p=0.023, but R²=0.76 is outside 0.88±0.088. WT p=0.085.
+  - claim: side-by-side-preceded-by-sniffs
+    agrees: true
+    outcome: not_reproduced
+    reason: Every one of the six readings gives 32 to 61%, against 66.4 to 81.2%.
+  - claim: fig4p-q-spref-more-side-by-side-at-intro
+    agrees: true
+    outcome: partially_reproduced
+    reason: Omnibus p≈0.006 with SPref highest. SPref > PPref has Sidak p≈0.27.
+  - claim: fig4r-t-transition-activity-spref-higher
+    agrees: true
+    outcome: reproduced
+    reason: Peak group p=0.0077, and SPref > PPref with Sidak p=0.005 (SPref highest median). Counts 96/98/82
+      against 97/98/82.
+  - claim: supp11y-bb-transition-activity-predicts-preference
+    agrees: false
+    outcome: not_reproduced
+    reason: The MU regressions are significant, but WT stranger regressions are also significant (peak
+      p=0.034, AUC p=0.0098). The criterion requires that no WT regression is; it has no partial clause.
+      The notebook's own table calls this partial.
+    response: 'Agreed: the criterion has no partial clause. Changed to not reproduced.'
+  - claim: supp12a-e-rest-activity-decrease
+    agrees: false
+    outcome: blocked
+    reason: The claims file's rest reading ("No interaction" ≥30 s) contradicts Supp. Fig. 12a, which
+      uses side-by-side bouts ≥30 s (560 traces, 37 animals; F(1,1118) and t(36) in Supplementary File
+      1). The notebook's null does not test the claim. It can be tested from the data.
+    response: 'Agreed: changed to blocked (other), on the criterion''s clause that blocks the claim if
+      the dataset marks rest otherwise. The legend''s reading is run as a variant: side-by-side bouts
+      of 30 s or more in the PPT give 563 traces from 37 voles (legend 560 from 37), with the LME decrease
+      p = 1e-21 and the per-animal t test p = 0.054 (medians) and 0.032 (AUC). Added a question for a
+      reader (problem 2).'
+  - claim: supp12f-m-assay-start-increase
+    agrees: true
+    outcome: reproduced
+    reason: The last significant second is 100 with the constant taken from the data (0.0229), but 87,
+      outside tolerance, with the paper's 0.0237. Significance first lapses at 59 s. (The verifier marked
+      this outcome as fragile.)
+    response: 'Added the output asked for (problem 6): Benjamini-Yekutieli over every sample, over all
+      samples and over those after the start. With the constant as the mean of every pre-start sample
+      (0.0252; the ten whole seconds gave 0.0229) the last significant point is 73.0 s, and 87.8 s against
+      0.0237. The outcome changes to not reproduced.'
+  - claim: supp12o-r-tdtomato-no-motion-artifact
+    agrees: true
+    outcome: partially_reproduced
+    reason: tdTomato/GCaMP peak ratio is 0.59 for AG sniffs, 0.59 for non-AG sniffs and 0.36 for strikes.
+      The strike part uses introduction strikes; the paper uses stranger-rejection strikes (problem 3).
+    response: Replaced the lock-in with the paper's own demodulation, read from its code; the Delta F/F
+      rebuilt from the two channels matches the stored dFF at AG sniff peaks (r = 0.993). Ratios are now
+      0.667, 0.688 and 0.421, still partial. Added stranger rejection strikes as a variant (ratio 0.455)
+      and a question for a reader on the event set (problem 3). The outcome no longer rests on an assumption.
