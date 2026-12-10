@@ -45,7 +45,12 @@ outcomes:
     16 cells (14 NFSI there are EXC, 2 are FSI) and whose counts equal Supplementary Table 1. With these labels
     the cross-area cells with Rin are EXC 93 and 97, NFSI 124 and 88, FSI 20 and 15 (LPFC, V1), against 94 and 99,
     128 and 91, 22 and 16; total 437 against 450; all six within 10%. With the ''Table 1'' labels LPFC FSI are 18,
-    outside (5 of 6). The 8 rows left unlinked are all among the 450 of Figure 4.'
+    outside (5 of 6). The 8 rows left unlinked are all among the 450 of Figure 4. The ''Figure 4'' labels follow
+    the dendritic type the Source Data give the same cells (Figure 3E rows, whose 464 labels repeat the sequence
+    of sheet ''Table 1''): the 14 relabelled EXC are all spiny, no spiny cell of the 450 stays NFSI, and the 2 relabelled
+    FSI are aspiny, so the change to EXC is the Methods'' rule that spiny cells are EXC. In the files, 7 of the 13
+    linked cells relabelled EXC are spiny and 6 have no type. Four of the 450 (3 FSI, 1 NFSI) are in layer 4 or
+    deeper in the files and are left out of the main set.'
   deviations:
   - 'The criterion''s first route, a cell identifier, does not exist in the files'' metadata; its fallback, re-running
     the classification with the AIBS cells, was not run. The link uses the summary-value route of docs/protocol.md
@@ -147,6 +152,7 @@ outcomes:
   - The e-type labels come from the paper's Source Data, linked to the files through feature values (claim etype-labels),
     since no identifier is shared; the claim's results rest on that link, which assigned 456 of 464 rows to files.
   - Prediction is the classifier's label of sheet 'Table 1'; the 'Figure 4' labels are a variant.
+  assumed: true
 - claim: layer-selection-450
   outcome: reproduced
   notebook: reproduce_feyerabend_2026.ipynb
@@ -177,7 +183,8 @@ outcomes:
     instantaneous rate. Over every reading and cell set (main, ''Table 1'' labels, the paper''s 450 cells), EXC
     differ in 7 or 8, FSI in 4 to 6, NFSI in 3 to 6; no reading has every count within one. The paper''s own per-cell
     values, tested the same way with RinHD and AdaIdx, give 7, 7 and 5. Measured is the main set with RinHD and
-    (a), the first listed.'
+    (a), the first listed. The NFSI tau difference, one of the 5 NFSI features, is significant only with MATFX''s
+    tau (corrected p 0.0385), not with the Supplementary Table 2 tau (0.089); the outcome does not depend on it.'
   deviations:
   - The e-type labels come from the paper's Source Data, linked to the files through feature values (claim etype-labels),
     since no identifier is shared; the claim's results rest on that link, which assigned 456 of 464 rows to files.
@@ -211,7 +218,9 @@ outcomes:
     criterion has no partial rule; the effects hold in full and one reported value is out, so the outcome is partial.
     With the ''Table 1'' labels (86 and 91 cells) all four medians are within tolerance (199.9, 464.5, 90, 27);
     the paper''s 450 cells give the main set''s values; the paper''s own per-cell values give 205.25, 463.5, 85
-    and 25.'
+    and 25. The verifier of round 2 judged that, without a partial rule, the criterion makes this not reproduced;
+    the verified outcome is kept and that change is proposed. The outcome rests on the label source: not reproduced
+    with the ''Figure 4'' labels, reproduced with the ''Table 1'' labels.'
   deviations:
   - The e-type labels come from the paper's Source Data, linked to the files through feature values (claim etype-labels),
     since no identifier is shared; the claim's results rest on that link, which assigned 456 of 464 rows to files.
@@ -230,6 +239,12 @@ outcomes:
     defines tau as the maximum over the steps at 66% and Vm over all sweeps. Assumed; the Supplementary Table 2
     readings are variants. Per-cell agreement with the Source Data is printed in the etype-labels cells.
   assumed: true
+  proposed:
+    outcome: not_reproduced
+    reason: The criterion has no partial rule, and with the labels assumed here (sheet 'Figure 4') the V1 EXC rheobase
+      median is 30 pA, outside 25 plus or minus 2.5 (cell claim:table1-exc-rin-rheobase), so the criterion as written
+      gives not reproduced, as it did for fig5f-residual-burst-correlation. The verifier of round 2 gives the same.
+      With the 'Table 1' labels all four medians are within tolerance and the claim would be reproduced.
 - claim: table1-fsi-rin-rheobase
   outcome: reproduced
   notebook: reproduce_feyerabend_2026.ipynb
@@ -243,7 +258,9 @@ outcomes:
     160 pA (corrected p = 0.025), all four medians within tolerance, 20 LPFC and 15 V1 FSI. The Rin test is close
     to the threshold and fails in the variants: corrected p = 0.061 in the paper''s 450 cells (22 and 16 FSI), 0.10
     with the ''Table 1'' labels (18 and 15), and 0.056 with RinSS. The rheobase test holds in every set (corrected
-    p 0.025 to 0.042). The paper''s own values give 0.037 and 0.031.'
+    p 0.025 to 0.042). The paper''s own values give 0.037 and 0.031. The main set and the paper''s 450 cells differ
+    in their FSI because the files place 3 of the 38 FSI of the 450 (2 LPFC, 1 V1) in layer 4 or deeper, and the
+    main set drops them; the outcome rests on that layer choice.'
   deviations:
   - The e-type labels come from the paper's Source Data, linked to the files through feature values (claim etype-labels),
     since no identifier is shared; the claim's results rest on that link, which assigned 456 of 464 rows to files.
@@ -270,8 +287,9 @@ outcomes:
   - 481.8
   - 605.15
   notes: NFSI RinHD 481.8 MOhm in LPFC and 605.15 in V1, corrected p = 0.0015 with V1 higher; 124 and 88 cells.
-    Every cell set gives the same with RinHD (corrected p 0.0004 to 0.0021); RinSS does not (corrected p 0.035 to
-    0.082, medians outside).
+    Every cell set gives the same with RinHD (corrected p 0.0004 to 0.0021). RinSS fails in every set, in the main
+    set and the paper's 450 cells on the test (corrected p 0.067 and 0.082) and the medians, with the 'Table 1'
+    labels on the medians only (356.2 and 420.65, corrected p 0.035).
   deviations:
   - The e-type labels come from the paper's Source Data, linked to the files through feature values (claim etype-labels),
     since no identifier is shared; the claim's results rest on that link, which assigned 456 of 464 rows to files.
@@ -380,6 +398,8 @@ outcomes:
     weaker than -0.715 plus or minus 0.0715; the criterion has no partial rule, and the outcome is partial as the
     effect is present but weaker. With the 'Table 1' labels (17 cells) tau is -0.662 (p = 8.2e-5), within tolerance.
     The paper's own values for its 23 cells give -0.715. The dataset holds 24 reconstructions in all (finding 5).
+    The verifier of round 2 judged that, without a partial rule, the criterion makes this not reproduced; the verified
+    outcome is kept and that change is proposed. The outcome rests on the label source.
   deviations:
   - The e-type labels come from the paper's Source Data, linked to the files through feature values (claim etype-labels),
     since no identifier is shared; the claim's results rest on that link, which assigned 456 of 464 rows to files.
@@ -389,6 +409,12 @@ outcomes:
     the paper's cross-area numbers use. The 'Table 1' labels are run as a variant.
   - Total length is summed over SWC segments, not Neurolucida Explorer; the lengths equal the paper's for 18 cells.
   assumed: true
+  proposed:
+    outcome: not_reproduced
+    reason: The criterion has no partial rule and asks for tau within -0.715 plus or minus 0.0715 under one reading;
+      with the labels assumed here (sheet 'Figure 4') tau is -0.614 with RinHD and -0.591 with RinSS (cell claim:fig4b-exc-length-rin),
+      both outside, so the criterion as written gives not reproduced, as it did for fig5f-residual-burst-correlation.
+      The verifier of round 2 gives the same. With the 'Table 1' labels tau is -0.662 and the claim would be reproduced.
 - claim: fig4e-exc-surface-correlations
   outcome: not_reproduced
   notebook: reproduce_feyerabend_2026.ipynb
@@ -880,7 +906,7 @@ outcomes:
   blocked_by: data_missing
   notebook: reproduce_feyerabend_2026.ipynb
   output: claim:fig6f-fsi-axon
-  notes: The dataset holds 24 of the paper's 45 reconstructions; 3 carry an FSI label, 1 in LPFC (a cell the classifier's
+  notes: The dataset holds 24 reconstructions against the paper's 45; 3 carry an FSI label, 1 in LPFC (a cell the classifier's
     'Table 1' labels NFSI) and 2 in V1, against 9 or 10 and 4 in the paper. With 1 and 2 cells no rank-sum test
     can reach p < 0.05, so the area comparison cannot be made.
 - claim: fig6e-fsi-dendrite-no-difference
@@ -984,20 +1010,28 @@ findings:
     in the files.
   notebook: reproduce_feyerabend_2026.ipynb
   output: claim:etype-labels
-- kind: metadata_error
+- kind: metadata_insufficient
   about: data
   severity: minor
-  statement: The stimulus series are described as generated from the protocol settings, but in 105 files (the Göttingen
-    recordings) they are recorded currents that include a holding current, offset by up to 434 pA before the pulse.
-    The step sizes agree with the recordings table within 5 pA.
+  statement: In 105 of the 147 files of the Institute for Neuroanatomy (Göttingen), the stimulus series sit off zero
+    before the pulse, by up to 433.6 pA, and their description ('Current applied during current clamp') does not
+    say what the offset is or whether the trace was recorded. No file of the other two institutions has an offset
+    over 1 pA, and the Labor Neurophysik file printed for comparison is described as generated from the protocol
+    settings. The step sizes agree with the recordings table within
+    5.15 pA.
+  notebook: reproduce_feyerabend_2026.ipynb
+  output: finding-stimulus-holding-current
 - kind: paper_inconsistency
   about: paper
   notebook: reproduce_feyerabend_2026.ipynb
   output: claim:etype-labels
   statement: 'The Source Data give 16 marmoset cells two e-types: the classifier''s label in sheet ''Table 1'' (also
     used in Figure 3E) and another in sheet ''Figure 4'', the cells of the cross-area analysis (14 classifier NFSI
-    are EXC there and 2 are FSI). The cross-area counts of Supplementary Table 1 follow ''Figure 4''. The paper
-    does not say that any label was changed for the cross-area analysis, or why.'
+    are EXC there and 2 are FSI). The cross-area counts of Supplementary Table 1 follow ''Figure 4''. The 14 made EXC
+    are all spiny in the Source Data''s Figure 3E, as the Methods'' rule ''Cells that had a spiny dendritic type were
+    considered EXC'' would make them, but that sentence is given for the ground truth of the classifier, and the
+    paper does not say that it overrode the classifier''s labels in the cross-area analysis. The 2 made FSI are
+    aspiny, and no passage explains them.'
 - kind: paper_inconsistency
   about: paper
   notebook: reproduce_feyerabend_2026.ipynb
@@ -1326,3 +1360,305 @@ verifications:
       data blocks them; they should be recorded as not attempted.'
     response: Kept as blocked, other, since the outcomes have no 'not attempted'; the notes, the notebook header
       and the summary now say that the claim was not attempted and that nothing in the data blocks it.
+- date: '2026-12-10'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The full executed notebook after the round 1 revision (its cell numbers are those quoted here; the revision
+    since inserted cells), the helper module, the claims file and the attempt record, with the paper's full text. No
+    finding is rated critical, so none was reviewed as such; the verifier agreed that none should be, and that the ratings
+    of findings 1 to 7 and 11 are appropriate. Its report is transcripts/feyerabend-2026/verifier-2-report.md.
+    In reply, besides the claims below, the revision corrected the data-check text on the stimulus difference (5.15
+    pA), the text on the reconstructions matched to the paper (RinHD equal for 16 of 18; 3 FSI and one cell not checked)
+    and the README's reconstruction count, and gave finding 11 a cell of its own, finding-stimulus-holding-current,
+    whose output showed that the Göttingen stimulus series are not described as generated, so the finding's statement
+    and kind were corrected. Finding 12 now says that the 14 cells made EXC are spiny.
+  results:
+  - claim: etype-labels
+    agrees: true
+    outcome: reproduced
+    reason: 'The value link is now well supported: the 7 cells named in their SWC tables all link to the same file (cell
+      19), and area agrees in 453 of 456 pairs (cell 18). Under the ''Figure 4'' labels the count check is close to circular,
+      because those labels define the 450 cells. The record says the outcome rests on that assumption. The label choice
+      (''Figure 4'' labels, assumed) is reasonable: the ''Figure 4'' counts equal Supplementary Table 1 exactly (cell
+      20), the Methods say ''Cells that had a spiny dendritic type were considered EXC'', and cell 119 shows that the
+      7 typed ''Table 1'' NFSI that are EXC in ''Figure 4'' are all spiny. Recommended check: whether all 16 relabelled
+      cells are spiny or aspiny in the Source Data.'
+    response: 'Outcome kept. The check it recommended is added (new etype-labels cell): the Source Data''s Figure 3E
+      rows repeat the 464 labels of sheet ''Table 1'' in order, and over the 450 cells of ''Figure 4'' the 14 ''Table
+      1'' NFSI made EXC are all spiny, no spiny cell stays NFSI, and the 2 made FSI are aspiny. The result, the notes
+      and finding 12 now say so. The claims file''s reading of the label is asked of a reader (questions/feyerabend-2026.yaml).'
+  - claim: cohort-qc
+    agrees: true
+    outcome: reproduced
+    reason: 'Agreed (report, section 1: ''The 5 blocked claims and the 5 not-attempted claims, and the remaining outcomes:
+      I agree with all of them''). Its text check found every other Result sentence, the Summary, the README and the
+      record''s notes to match the printed numbers.'
+    response: No change.
+  - claim: cohort-subjects
+    agrees: true
+    outcome: reproduced
+    reason: 'Agreed (report, section 1: ''The 5 blocked claims and the 5 not-attempted claims, and the remaining outcomes:
+      I agree with all of them''). Its text check found every other Result sentence, the Summary, the README and the
+      record''s notes to match the printed numbers.'
+    response: No change.
+  - claim: fig2b-aspiny-two-clusters
+    agrees: true
+    outcome: blocked
+    reason: 'Agreed (report, section 1: ''The 5 blocked claims and the 5 not-attempted claims, and the remaining outcomes:
+      I agree with all of them''). Its text check found every other Result sentence, the Summary, the README and the
+      record''s notes to match the printed numbers.'
+    response: No change.
+  - claim: fig3b-marmoset-umap-better
+    agrees: true
+    outcome: blocked
+    reason: 'Agreed (report, section 1: ''The 5 blocked claims and the 5 not-attempted claims, and the remaining outcomes:
+      I agree with all of them''). Its text check found every other Result sentence, the Summary, the README and the
+      record''s notes to match the printed numbers.'
+    response: No change.
+  - claim: fig3b-mouse-features-better
+    agrees: true
+    outcome: blocked
+    reason: 'Agreed (report, section 1: ''The 5 blocked claims and the 5 not-attempted claims, and the remaining outcomes:
+      I agree with all of them''). Its text check found every other Result sentence, the Summary, the README and the
+      record''s notes to match the printed numbers.'
+    response: No change.
+  - claim: sfig4c-human-accuracy
+    agrees: true
+    outcome: blocked
+    reason: 'Agreed (report, section 1: ''The 5 blocked claims and the 5 not-attempted claims, and the remaining outcomes:
+      I agree with all of them''). Its text check found every other Result sentence, the Summary, the README and the
+      record''s notes to match the printed numbers.'
+    response: No change.
+  - claim: fig3d-ppv
+    agrees: true
+    outcome: blocked
+    reason: 'Agreed (report, section 1: ''The 5 blocked claims and the 5 not-attempted claims, and the remaining outcomes:
+      I agree with all of them''). Its text check found every other Result sentence, the Summary, the README and the
+      record''s notes to match the printed numbers.'
+    response: No change.
+  - claim: fig3e-dendritic-type-by-prediction
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Agreed with the outcome. fig3e-dendritic-type-by-prediction rests on the value link, as its own deviation
+      states, but lacks assumed: true.'
+    response: 'assumed: true added; the result now says the outcome rests on the value link of the labels.'
+  - claim: layer-selection-450
+    agrees: true
+    outcome: reproduced
+    reason: 'Agreed (report, section 1: ''The 5 blocked claims and the 5 not-attempted claims, and the remaining outcomes:
+      I agree with all of them''). Its text check found every other Result sentence, the Summary, the README and the
+      record''s notes to match the printed numbers.'
+    response: No change.
+  - claim: table1-feature-counts
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Agreed (report, section 1: ''The 5 blocked claims and the 5 not-attempted claims, and the remaining outcomes:
+      I agree with all of them''). Its text check found every other Result sentence, the Summary, the README and the
+      record''s notes to match the printed numbers. What remains: NFSI tau is still significant only under MATFX tau
+      (corrected p 0.0385, cell 36). It contributes to the NFSI count of 5 in table1-feature-counts, which is not reproduced
+      anyway.'
+    response: Outcome kept. The result and the notes now say that the NFSI tau difference holds only with MATFX's tau
+      (0.0385, 0.089 with the Supplementary Table 2 tau) and that the outcome does not depend on it.
+  - claim: table1-exc-rin-rheobase
+    agrees: false
+    outcome: not_reproduced
+    reason: 'Neither criterion has a partial rule, and the record says so in both notes. For fig5f-residual-burst-correlation
+      it took the same situation as making the outcome not reproduced. The three claims should be treated alike. On the
+      criteria as written, these two are not_reproduced under the main labels: EXC, the V1 rheobase median is 30 against
+      25 plus or minus 2.5 (cell 40). Under the ''Table 1'' labels both are reproduced. That should be said as the dependency
+      it is.'
+    response: Agreed. In round 2 the outcome may not change, so the verified partially_reproduced is kept and not_reproduced
+      is written under proposed, with the reason. The result, the notes, the summary and the README say that the change
+      is proposed and that the outcome depends on the label source (not reproduced with the 'Figure 4' labels, reproduced
+      with the 'Table 1' labels).
+  - claim: table1-fsi-rin-rheobase
+    agrees: true
+    outcome: reproduced
+    reason: 'It meets the criterion in the main set (cell 43, Rin corrected p 0.047), but it is fragile: on the paper''s
+      own 450 cells (22 and 16 FSI) the Rin test fails (corrected p 0.061). The main set drops 3 of those FSI because
+      the files place them in layer 4 or deeper (cells 20 and 21). The notes report the failure in the variants. They
+      do not say why the main set and the paper''s set differ.'
+    response: Outcome kept. The new etype-labels cell lists the 4 cells of the 450 that the files place in layer 4 or
+      deeper (3 FSI, 2 LPFC and 1 V1, and 1 NFSI); the result and the notes now say that the main set drops these 3 FSI
+      and that the outcome rests on that layer choice.
+  - claim: table1-nfsi-rin
+    agrees: true
+    outcome: reproduced
+    reason: 'Agreed (report, section 1: ''The 5 blocked claims and the 5 not-attempted claims, and the remaining outcomes:
+      I agree with all of them''). Its text check found every other Result sentence, the Summary, the README and the
+      record''s notes to match the printed numbers. Except, in the notes: ''RinSS does not (corrected p 0.035 to 0.082...)''.
+      With the ''Table 1'' labels the RinSS corrected p is 0.035, which is significant (cell 46). The claim fails there
+      only on the medians, so the sentence should say that.'
+    response: 'The notes are corrected: RinSS fails in the main set and the paper''s 450 cells on the test (0.067, 0.082)
+      and the medians, and with the ''Table 1'' labels on the medians only (corrected p 0.035).'
+  - claim: fig4c-exc-ap-width
+    agrees: true
+    outcome: reproduced
+    reason: 'Agreed (report, section 1: ''The 5 blocked claims and the 5 not-attempted claims, and the remaining outcomes:
+      I agree with all of them''). Its text check found every other Result sentence, the Summary, the README and the
+      record''s notes to match the printed numbers.'
+    response: No change.
+  - claim: fig4f-fsi-ap-width
+    agrees: true
+    outcome: reproduced
+    reason: 'Agreed (report, section 1: ''The 5 blocked claims and the 5 not-attempted claims, and the remaining outcomes:
+      I agree with all of them''). Its text check found every other Result sentence, the Summary, the README and the
+      record''s notes to match the printed numbers.'
+    response: No change.
+  - claim: fig4f-nfsi-ap-width-no-difference
+    agrees: true
+    outcome: reproduced
+    reason: 'Agreed (report, section 1: ''The 5 blocked claims and the 5 not-attempted claims, and the remaining outcomes:
+      I agree with all of them''). Its text check found every other Result sentence, the Summary, the README and the
+      record''s notes to match the printed numbers.'
+    response: No change.
+  - claim: fig4b-exc-length-rin
+    agrees: false
+    outcome: not_reproduced
+    reason: 'Neither criterion has a partial rule, and the record says so in both notes. For fig5f-residual-burst-correlation
+      it took the same situation as making the outcome not reproduced. The three claims should be treated alike. On the
+      criteria as written, these two are not_reproduced under the main labels: fig4b, tau is -0.614 against -0.715 plus
+      or minus 0.0715 (cell 67). Under the ''Table 1'' labels both are reproduced. That should be said as the dependency
+      it is.'
+    response: Agreed. The verified partially_reproduced is kept and not_reproduced is written under proposed, with the
+      reason; the result, the notes, the summary and the README say so and state the dependency on the label source.
+  - claim: fig4e-exc-surface-correlations
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Agreed (report, section 1: ''The 5 blocked claims and the 5 not-attempted claims, and the remaining outcomes:
+      I agree with all of them''). Its text check found every other Result sentence, the Summary, the README and the
+      record''s notes to match the printed numbers.'
+    response: No change.
+  - claim: fig4d-ap-width-mixed-model
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Agreed (report, section 1: ''The 5 blocked claims and the 5 not-attempted claims, and the remaining outcomes:
+      I agree with all of them''). Its text check found every other Result sentence, the Summary, the README and the
+      record''s notes to match the printed numbers.'
+    response: No change.
+  - claim: fig4h-fsi-rin-ap-width
+    agrees: true
+    outcome: reproduced
+    reason: 'Agreed (report, section 1: ''The 5 blocked claims and the 5 not-attempted claims, and the remaining outcomes:
+      I agree with all of them''). Its text check found every other Result sentence, the Summary, the README and the
+      record''s notes to match the printed numbers.'
+    response: No change.
+  - claim: fig4g-nfsi-rin-ap-width-no-correlation
+    agrees: true
+    outcome: reproduced
+    reason: 'Agreed (report, section 1: ''The 5 blocked claims and the 5 not-attempted claims, and the remaining outcomes:
+      I agree with all of them''). Its text check found every other Result sentence, the Summary, the README and the
+      record''s notes to match the printed numbers.'
+    response: No change.
+  - claim: table1-sag-ratio-v1-higher
+    agrees: true
+    outcome: reproduced
+    reason: 'Agreed (report, section 1: ''The 5 blocked claims and the 5 not-attempted claims, and the remaining outcomes:
+      I agree with all of them''). Its text check found every other Result sentence, the Summary, the README and the
+      record''s notes to match the printed numbers.'
+    response: No change.
+  - claim: fig5a-burst-index
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Agreed (report, section 1: ''The 5 blocked claims and the 5 not-attempted claims, and the remaining outcomes:
+      I agree with all of them''). Its text check found every other Result sentence, the Summary, the README and the
+      record''s notes to match the printed numbers.'
+    response: No change.
+  - claim: fig5a-burst-order
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Agreed (report, section 1: ''The 5 blocked claims and the 5 not-attempted claims, and the remaining outcomes:
+      I agree with all of them''). Its text check found every other Result sentence, the Summary, the README and the
+      record''s notes to match the printed numbers.'
+    response: No change.
+  - claim: fig5b-adaptation
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Correct under the claims file''s readings. Cell 88 shows that the paper''s measure is 1 minus AdaRatB1BLast
+      (51 of 51 ''Figure 3'' cells). The claims file''s reading (a) has the scale inverted: this is a claims-file gap,
+      which the record correctly puts to a reader.'
+    response: No change.
+  - claim: fig5d-burst-adaptation-correlation
+    agrees: true
+    outcome: partially_reproduced
+    reason: Under reading (b) the EXC pattern holds and the FSI part fails (cell 91). This is the criterion's partial
+      rule.
+    response: No change.
+  - claim: fig5c-lpfc-fsi-rheobase-bursts
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Agreed (report, section 1: ''The 5 blocked claims and the 5 not-attempted claims, and the remaining outcomes:
+      I agree with all of them''). Its text check found every other Result sentence, the Summary, the README and the
+      record''s notes to match the printed numbers.'
+    response: No change.
+  - claim: fsi-burst-latency-ahp
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Agreed (report, section 1: ''The 5 blocked claims and the 5 not-attempted claims, and the remaining outcomes:
+      I agree with all of them''). Its text check found every other Result sentence, the Summary, the README and the
+      record''s notes to match the printed numbers.'
+    response: No change.
+  - claim: fig5f-rheobase-model-fit
+    agrees: true
+    outcome: reproduced
+    reason: The 'all classified cells' reading is one the criterion names (cell 100).
+    response: No change.
+  - claim: fig5f-residual-burst-correlation
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Agreed (report, section 1: ''The 5 blocked claims and the 5 not-attempted claims, and the remaining outcomes:
+      I agree with all of them''). Its text check found every other Result sentence, the Summary, the README and the
+      record''s notes to match the printed numbers.'
+    response: No change.
+  - claim: table1-other-area-differences
+    agrees: true
+    outcome: partially_reproduced
+    reason: 4 of 7 comparisons hold (cell 61), which meets the criterion's partial rule.
+    response: No change.
+  - claim: fig6b-exc-dendrite-length
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Agreed (report, section 1: ''The 5 blocked claims and the 5 not-attempted claims, and the remaining outcomes:
+      I agree with all of them''). Its text check found every other Result sentence, the Summary, the README and the
+      record''s notes to match the printed numbers.'
+    response: No change.
+  - claim: fig6b-exc-dendrite-endings
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Agreed (report, section 1: ''The 5 blocked claims and the 5 not-attempted claims, and the remaining outcomes:
+      I agree with all of them''). Its text check found every other Result sentence, the Summary, the README and the
+      record''s notes to match the printed numbers.'
+    response: No change.
+  - claim: fig6b-exc-soma-depth
+    agrees: true
+    outcome: blocked
+    reason: Now data_missing. I accept this. Cell 112 shows the SWC coordinates are not referenced to the pia, so a measurement
+      is missing, not a description.
+    response: No change.
+  - claim: fig6c-soma-depth-basal-length
+    agrees: true
+    outcome: blocked
+    reason: Now data_missing. I accept this. Cell 112 shows the SWC coordinates are not referenced to the pia, so a measurement
+      is missing, not a description.
+    response: No change.
+  - claim: fig6f-fsi-axon
+    agrees: true
+    outcome: blocked
+    reason: 'Agreed. Cell 0 (the claims table) says ''blocked: no LPFC FSI reconstruction in the dataset'', but cell
+      115 prints {''V1'': 2, ''PFC'': 1}, and the Summary says ''one of them of an LPFC FSI''. The block itself still
+      stands, because 1 and 2 cells are too few for any test. No Result cell after cell 115.'
+    response: The header table now says one LPFC FSI reconstruction (and 2 in V1), too few for a test, and a Result cell
+      is added after the claim's cell.
+  - claim: fig6e-fsi-dendrite-no-difference
+    agrees: true
+    outcome: blocked
+    reason: 'As fig6f-fsi-axon: the header''s ''no LPFC FSI reconstruction'' contradicts cell 115; the block stands;
+      no Result cell.'
+    response: As fig6f-fsi-axon.
+  - claim: sfig2-amplifier-ap-height
+    agrees: true
+    outcome: blocked
+    reason: 'Agreed (report, section 1: ''The 5 blocked claims and the 5 not-attempted claims, and the remaining outcomes:
+      I agree with all of them''). Its text check found every other Result sentence, the Summary, the README and the
+      record''s notes to match the printed numbers. No Result cell after cell 117.'
+    response: A Result cell is added after the claim's cell.
