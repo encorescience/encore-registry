@@ -30,7 +30,7 @@ repository, and the Scala et al. data from that study's repository.
 | Human example cells and FREM3 correlations (three claims) | Reproduced |
 | Mouse Pvalb Sema3e correlations and example cells | Reproduced |
 | Human mixed models of electrophysiology | Reproduced |
-| Mouse mixed models of electrophysiology (two claims) | Blocked: too large |
+| Mouse mixed models of electrophysiology (two claims) | Reproduced |
 | Scala mixed models of electrophysiology | Reproduced |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
@@ -50,6 +50,8 @@ IPFX's own reader; and the mixed-model fit against statsmodels.
   streaming and extracting the 318 files.
 - `gouwens_mouse.ipynb`: the mouse cells, DANDI:000020. About eleven minutes: the seal sweep and
   session start time of all 4,435 files, and full features of the 176 Pvalb Sema3e cells.
+- `gouwens_models.ipynb`: the mixed models of electrophysiology on the mouse cells, DANDI:000020.
+  About 42 minutes, most of it streaming and extracting the 4,193 files of the cells analysed.
 - `scores_scala.ipynb`: the score summaries and the Scala et al. claims. About a minute.
 - `microglia.py`: loading the paper's tables, IPFX feature extraction from streamed files, and the
   mixed models and variance partitions. Other notebooks on these dandisets can import it.

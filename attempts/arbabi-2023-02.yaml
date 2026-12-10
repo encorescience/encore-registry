@@ -34,7 +34,9 @@ inputs:
     the Allen metadata sheets (data/patchseq/20200625_patchseq_metadata_human.csv, 20200711_patchseq_metadata_mouse.csv),
     the donor histology (data/patchseq/pathology_scoring.csv), and, for the link claims and as reference only, the
     paper's IPFX feature tables (data/processed_ephys/ephys_features_berg_w_QC.csv, ephys_features_gouwens_w_QC.csv)
-    and its model outputs (output/aibs_ephys_assocs.csv, scala_ephys_assocs.csv). Read at run time.
+    and its model outputs (output/aibs_ephys_assocs.csv, scala_ephys_assocs.csv), and the scores before the code rescales
+    them (data/patchseq/human_qcMetrics.csv, mouse_qcMetrics.csv), for the example cells of fig4c-human-example-cells
+    only. Read at run time.
   source: https://github.com/keon-arbabi/patch-seq-microglia at commit bb5c0e206c6f01a0a5639fa3ef843641ecf4cb7e
 - what: The Scala et al. (2021) metadata and electrophysiological features (data/m1_patchseq_meta_data.csv, data/m1_patchseq_ephys_features.csv),
     which the paper's code reads from the repository's master branch; pinned at the head of that branch.
@@ -180,14 +182,18 @@ outcomes:
     \ to 0.63%). Without the filter (the code, 250 cells) only seal resistance (1.64%) is outside. On the cells\
     \ the paper's table has QC values for (its IPFX extraction ran; 244 cells) and no filter, the values are 20.28,\
     \ 9.25, 2.36 (R-a) or 2.40 (R-b), 2.16 and 1.66%, total 34.80%: the paper's numbers. IBA1 and GFAP explain -0.09\
-    \ to 0.04%."
+    \ to 0.04%. The cells that variant leaves out are the 8 whose F-a extraction fails here, which are exactly the 8\
+    \ cells of the analysis set without a recording date or seal resistance in the paper's table (6 of them have every\
+    \ variable here). The paper's numbers thus come from the code's unfiltered set, as its feature table leaves it,\
+    \ while the Methods state the filter of 20 or more cells that the criterion takes as the main set."
   deviations:
   - Read from DANDI:000023 (link-berg-dandi).
   - Break-in time and seal resistance are computed for every file; the paper's table lacks them for cells whose
     IPFX extraction failed, which drops those cells from the paper's model. That cell set is shown as a variant,
     and it is what gives the paper's values.
   - Reading R-a treats a continuous term as a random intercept on its distinct values, the literal reading of the
-    Methods.
+    Methods. For a continuous term whose values are all distinct (seal resistance, break-in time here) that intercept
+    cannot be told from the residual, and R-a gives what R-b gives; the two differ only for t-type and depth.
 - claim: fig2f-gouwens-variance-partition
   outcome: reproduced
   notebook: gouwens_mouse.ipynb
@@ -198,13 +204,17 @@ outcomes:
   - 5.32
   notes: On 4,155 cells (979 animals, 40 t-types, Serpinf1 removed), animal explains 2.88%, t-type 2.12% (R-a) or
     2.09% (R-b), total 5.32%, all within tolerance; sex 0.19 to 0.20%, age 0.03%, break-in time 0.00 to 0.05% and
-    seal resistance -0.03 to 0.07%. The code's cell set gives 2.86, 2.15 or 2.12, and 5.33%.
+    seal resistance -0.03 to 0.07%. The code's cell set gives 2.86, 2.15 or 2.12, and 5.33%. With access resistance
+    in place of seal resistance (gouwens_models.ipynb; 4,124 cells that have both) animal explains 3.01%, t-type 2.08%
+    (R-a) or 2.02% (R-b), access resistance 0.10 to 0.13% and the total is 5.48%, all within tolerance. The code maps
+    the ages 9 and 6 weeks (15 cells) to P90 and P60; with 63 and 42 days every share changes by at most 0.01 points.
   deviations:
   - Break-in time is from each file's session start time (equal to IPFX's recording date within 1 s on the 176 files
     extracted in full), and seal resistance from a reader of the seal sweep alone (equal to IPFX's on the same files
     and to the paper's table in all 4,413 cells that have both).
-  - The Results name access resistance; it is not computed here, as it needs the break-in sweep analysis of every
-    file. The Methods and the code use seal resistance, which is followed.
+  - The Results name access resistance; the Methods and the code use seal resistance, which is followed. Access resistance
+    (IPFX's initial access resistance) is the criterion's variant, in gouwens_models.ipynb, and gives the same outcome.
+  - Age follows the code's mapping of ages given in weeks (2-variable-analysis.Rmd, lines 480 to 483).
 - claim: figs5e-scala-variance-partition
   outcome: reproduced
   notebook: scores_scala.ipynb
@@ -254,7 +264,9 @@ outcomes:
   notes: "Sessions 732091715 and 732048771 (donor H18.03.314, FREM3, 331 and 355 um): input resistance 96.6 and\
     \ 168.0 MOhm, rheobase 110 and 70 pA, resting potential -67.8 and -70.6 mV, AP trough -42.8 and -45.9 mV under\
     \ F-a, and the same to 0.01 under F-b; every value within tolerance and every difference with the paper's sign.\
-    \ In the paper's score table the two cells have scores 0.81 and 0.072, where the text gives 1.00 and 0.06 (finding)."
+    \ In the paper's score table the two cells have scores 0.81 and 0.072, where the text gives 1.00 and 0.06; the\
+    \ text's values are their scores before the code rescales the scores to 0 to 1 (1.003 and 0.064), while the text\
+    \ gives the mouse example cells their rescaled scores (finding). The criterion does not test the scores."
   deviations:
   - Read from DANDI:000023 (link-berg-dandi).
 - claim: fig4ab-human-frem3-correlations
@@ -322,18 +334,38 @@ outcomes:
     implementation of lme4's profiled deviance, and p-values are Wald z tests where the paper used lmerTest's Satterthwaite
     t tests.
 - claim: fig4g-gouwens-mixed-models
-  outcome: blocked
-  blocked_by: too_large
-  notes: Needs IPFX features of all 4,193 cells. In a preparatory run, outside the notebook, the extraction of the
-    4,435 files under F-a and F-b took 76 minutes with four processes, and F-a alone was estimated at 49 minutes
-    from 160 files read by range requests; with the rest of the notebook either is over the 60 minute limit. The
-    notebook extracts full features only for the 176 Pvalb Sema3e cells (fig4def-mouse-pvalb-sema3e). No model was
-    fitted in the notebook.
+  outcome: reproduced
+  notebook: gouwens_models.ipynb
+  output: claim:fig4g-gouwens-mixed-models
+  measured:
+  - -0.315
+  - 0.211
+  - 0.294
+  - 0.239
+  notes: Under F-a, over every cell of the t-types of 20 or more with the feature (4,172 to 4,175 cells, 978 animals),
+    input resistance beta -0.315 (SE 0.046, p < 1e-4), AP threshold 0.211 (0.066, p = 0.0014), AP trough 0.294
+    (0.060, p < 1e-4) and resting potential 0.239 (0.067, p = 0.0003), each within tolerance with p < 0.05 and within
+    0.001 of the code's own output (-0.315, 0.212, 0.294, 0.239). Under F-b (4,187 to 4,188 cells) -0.310, 0.229,
+    0.305 and 0.232, also within tolerance with p < 0.05. The code's cell set (cells its table dates) gives the same
+    values under F-a. Rheobase is also significant (0.150, p = 0.0007); width, sag and adaptation are not. The F-a
+    features of 4,133 of the 4,193 cells (98.6%) equal the paper's table within 0.1%.
+  deviations:
+  - Tested in a notebook of its own (gouwens_models.ipynb), which extracts IPFX features of the 4,193 files in about
+    33 minutes with eight processes; the first round had blocked it as too large for one notebook.
+  - Cells are dated by the session start time of their file, which every file has; the code's set is a variant and
+    gives the same F-a values.
+  - Mixed models are fitted by ML with this entry's implementation of lme4's profiled deviance, and p-values are Wald
+    z tests where the paper used lmerTest's Satterthwaite t tests.
 - claim: fig4g-gouwens-fi-slope-trend
-  outcome: blocked
-  blocked_by: too_large
-  notes: "As fig4g-gouwens-mixed-models: the f-I slope of all 4,193 cells needs the full extraction, over the notebook's\
-    \ time limit."
+  outcome: reproduced
+  notebook: gouwens_models.ipynb
+  output: claim:fig4g-gouwens-fi-slope-trend
+  measured: -0.103
+  notes: Under F-a the f-I slope beta is -0.103 (SE 0.055, p = 0.0595, the paper's 0.059) over 4,175 cells, negative
+    and within tolerance. Under F-b it is -0.128 (p = 0.0081), and -0.136 (p = 0.0047) on the code's cell set, so under
+    IPFX's default settings the trend is significant.
+  deviations:
+  - As fig4g-gouwens-mixed-models.
 - claim: figs7-scala-mixed-models
   outcome: reproduced
   notebook: scores_scala.ipynb
@@ -361,7 +393,9 @@ outcomes:
     \ cells (93.5%): every subthreshold feature in all 278, the rheobase spike in 271, the adaptation index in 273,\
     \ seal resistance and recording date in 270 (the other 8 are cells whose F-a extraction fails here and that\
     \ have no QC values in the paper's table). By the criterion the link is partial, as the cells are public but\
-    \ not in the dandiset the paper names."
+    \ not in the dandiset the paper names. The 18 files of DANDI:000209 from donors that are also in DANDI:000023 start\
+    \ more than 130 s from every file of DANDI:000023, so as far as the start times show none of them is one of the\
+    \ paper's cells deposited again."
   deviations:
   - The paper's human cells were found in DANDI:000023, which is read in place of DANDI:000209 for every human claim.
 - claim: link-gouwens-dandi
@@ -372,9 +406,11 @@ outcomes:
     Of the 176 cells extracted in full (the Pvalb Sema3e cells, which include the two examples), 173 (98.3%) have
     every F-a feature equal to the paper's table within 0.1%; the subthreshold features agree in all. Seal resistance
     equals the paper's in all 4,413 cells that have it in both; 18 have one only here, and 4 files hold two response
-    series and are read by neither.
+    series and are read by neither. Over the 4,193 cells of the association analyses (gouwens_models.ipynb, sanity cell)
+    4,133 (98.6%) have every F-a feature equal, and the subthreshold features agree in all.
   deviations:
-  - Full features were compared on the 176 cells analysed here; the seal resistance on all files.
+  - Full features were compared on the 176 cells analysed in gouwens_mouse.ipynb and on the 4,193 of gouwens_models.ipynb;
+    the seal resistance on all files.
 findings:
 - kind: data_missing
   about: data
@@ -399,10 +435,13 @@ findings:
     has no values for these cells.
   notebook: gouwens_mouse.ipynb
   output: finding-two-response-series
-- kind: code_mismatch
-  statement: The text gives the two example human FREM3 cells of Figure 4C scores of 0.06 and 1.00, but the paper's
-    own score table (output/human_qcMetrics.csv at bb5c0e2) gives the same two cells (sessions 732048771 and 732091715)
-    0.072 and 0.81. The mouse examples (0.005 and 0.64) agree.
+- kind: paper_inconsistency
+  statement: The text gives the two example human FREM3 cells of Figure 4C scores of 0.06 and 1.00, but the score
+    table the paper's analyses use (output/human_qcMetrics.csv at bb5c0e2) gives the same two cells (sessions 732048771
+    and 732091715) 0.072 and 0.81. The text's values are the scores before the code rescales them to 0 to 1 (0.064 and
+    1.003, data/patchseq/human_qcMetrics.csv), while the mouse examples are given on the rescaled scale (0.005 and
+    0.64, against -0.0004 and 0.668 before rescaling). The two scales correlate perfectly, so only the printed values
+    differ.
   notebook: berg_human.ipynb
   output: claim:fig4c-human-example-cells
 - kind: code_mismatch
@@ -419,3 +458,289 @@ findings:
     \ and 5.08%; raw input resistance gives 3.19% and 5.10%, and IPFX's default settings 1.35 to 2.75% for contamination."
   notebook: berg_human.ipynb
   output: claim:fig4a-human-variance-explained
+- kind: code_mismatch
+  statement: The paper's code (2-variable-analysis.Rmd at bb5c0e2, lines 480 to 483) maps the mouse ages given in
+    weeks to days as "9 wks" to P90 and "6 wks" to P60, where 9 and 6 weeks are 63 and 42 days. It touches 15 of the
+    Gouwens cells and the variance partition of Figure 2F; with the correct days every share changes by at most 0.01
+    percentage points, and age explains 0.03% either way.
+  notebook: gouwens_models.ipynb
+  output: claim:fig2f-gouwens-variance-partition
+verifications:
+- date: '2026-12-10'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebooks)
+  reviewed: Round 1. The executed notebooks berg_human.ipynb, gouwens_mouse.ipynb and scores_scala.ipynb with the conclusion
+    cells and the summaries removed, the helper module microglia.py and the claims file, with the paper's full text. The
+    verifier tested fit_lmm, r2_nakagawa and break_in_hours on synthetic inputs and checked the file lists and asset metadata
+    of DANDI:000020, 000023 and 000209. It had no attempt record and not the paper's code repository. Its report is transcripts/arbabi-2023/verifier-1-report.md.
+  results:
+  - claim: fig1-microglial-markers-in-neurons
+    agrees: true
+    outcome: blocked
+    reason: blocked (data_missing). Not run in any notebook. The archive check found only *_icephys.nwb files in 000020
+      (4,435), 000023 (318) and 000209 (291), and no transcriptomes. (Problem 10) The archive check confirms they are not
+      in DANDI. However, the notebooks did test other elsewhere claims from external repositories, and the Allen counts
+      are public, so blocking these six is a scope choice. The recorded reason is in the attempt record, which I could not
+      see.
+    response: No change of outcome. The record blocks these claims as not_runnable (the Seurat, DESeq2 and hypeR methods
+      are R packages, which cannot be installed in the entry's locked Python environment) or, for fig1-microglial-markers-in-neurons,
+      for lack of time. The mouse counts are not in the paper's code repository (its file list at bb5c0e2 has the human
+      counts only) and were not fetched in this attempt, so the claims that need both species stay blocked; the verifier's
+      outcome and ours are the same.
+  - claim: fig1-umap-clustering-by-contamination
+    agrees: true
+    outcome: blocked
+    reason: blocked (data_missing). Same reason. The archive check found only *_icephys.nwb files in 000020 (4,435), 000023
+      (318) and 000209 (291), and no transcriptomes. (Problem 10) The archive check confirms they are not in DANDI. However,
+      the notebooks did test other elsewhere claims from external repositories, and the Allen counts are public, so blocking
+      these six is a scope choice. The recorded reason is in the attempt record, which I could not see.
+    response: No change of outcome. The record blocks these claims as not_runnable (the Seurat, DESeq2 and hypeR methods
+      are R packages, which cannot be installed in the entry's locked Python environment) or, for fig1-microglial-markers-in-neurons,
+      for lack of time. The mouse counts are not in the paper's code repository (its file list at bb5c0e2 has the human
+      counts only) and were not fetched in this attempt, so the claims that need both species stay blocked; the verifier's
+      outcome and ours are the same.
+  - claim: fig1eh-mean-contamination-scores
+    agrees: true
+    outcome: reproduced
+    reason: 'scores_scala [4]: means are 0.346, 0.192, 0.145 and 0.138; SDs are 0.251, 0.220, 0.141 and 0.141. All are within
+      tolerance and the human mean is the highest.'
+    response: No change.
+  - claim: fig2a-donor-differences-human
+    agrees: true
+    outcome: reproduced
+    reason: 'berg [11]: 29 donors, p = 4.3e-06.'
+    response: No change.
+  - claim: fig2b-histology-iba1-gfap
+    agrees: true
+    outcome: reproduced
+    reason: 'berg [13]: the high group has the higher median for both markers (+0.084, +0.089). p = 0.0666 and 0.101, against
+      the paper''s 0.067 and 0.10.'
+    response: No change.
+  - claim: fig2c-break-in-time
+    agrees: true
+    outcome: reproduced
+    reason: 'berg [15]: R = -0.318 (within 0.033 of -0.33), p = 3.7e-7.'
+    response: No change.
+  - claim: figs2b-seal-resistance
+    agrees: true
+    outcome: reproduced
+    reason: 'berg [17]: R = -0.143 (within 0.015 of -0.15), p = 0.019.'
+    response: No change.
+  - claim: fig2d-gouwens-subclass
+    agrees: true
+    outcome: reproduced
+    reason: 'gouwens [12]: p = 1e-8, and all 6 of 6 pairs are ordered as the claim says.'
+    response: No change.
+  - claim: fig2e-gouwens-ttype
+    agrees: true
+    outcome: reproduced
+    reason: 'gouwens [14]: one test across 41 t-types, p = 2.2e-8.'
+    response: No change.
+  - claim: figs3-gouwens-layer
+    agrees: true
+    outcome: reproduced
+    reason: 'gouwens [16]: p = 4.6e-7.'
+    response: No change.
+  - claim: figs5c-scala-ttype
+    agrees: true
+    outcome: reproduced
+    reason: 'scores_scala [6]: glutamatergic p = 1.8e-12; GABAergic p = 0.097.'
+    response: No change.
+  - claim: figs5d-gouwens-scala-matched-types
+    agrees: true
+    outcome: reproduced
+    reason: 'scores_scala [8]: median per t-type gives R = 0.393 (within 0.038). Pvalb Vipr2 is highest in both datasets.
+      The mean variant gives R = 0.22.'
+    response: No change.
+  - claim: figs5a-scala-depth
+    agrees: true
+    outcome: reproduced
+    reason: 'scores_scala [10]: R = -0.148 and -0.271, both p < 0.05.'
+    response: No change.
+  - claim: fig2f-human-variance-partition
+    agrees: true
+    outcome: partially_reproduced
+    reason: berg [19]. Under the criterion's main cell set (t-types of 20 or more cells, which is in the Methods), donor
+      is 18.02, seal 1.41, medical condition 1.66 to 1.01 and total 30.6, all outside tolerance; donor is largest and break-in
+      time second. Every value matches the paper exactly only in the variant "all t-types, cells with F-a features". (Problem
+      2) The set labelled "all t-types (code)" keeps 8 cells for which the paper's table has no seal or date; the evidence
+      for those 8 cells is indirect, and the notebook never prints that these are the cells whose F-a extraction failed.
+      The Methods state the filter of 20 or more cells for Berg, so the claims file's main set is a fair reading; the paper's
+      own numbers come from the unfiltered set. This is a Methods/code inconsistency, not a misreading. (Problem 3) For
+      a continuous term a random intercept on its values cannot be told apart from the residual, so R-a collapses to R-b;
+      for continuous terms R-a is not a distinct reading.
+    response: 'Outcome kept. Added the output the verifier asked for (berg_human.ipynb, second cell of the section): a cross-tabulation
+      of the analysis set by whether F-a extraction ran here and whether the paper''s table has a recording date and seal
+      resistance gives 8 and 261 on the diagonal and 0 off it, and the 8 cells are listed with their IPFX errors and the
+      paper''s empty values (6 of them are in the variance-partition set). The conclusion, the notes and the existing code_mismatch
+      finding now say that the paper''s numbers come from the code''s unfiltered set as its feature table leaves it. On
+      problem 3, the helper''s docstring of variance_partition and the claim''s deviation now say that R-a equals R-b for
+      continuous terms with distinct values and differs only for t-type and depth here.'
+  - claim: fig2f-gouwens-variance-partition
+    agrees: true
+    outcome: reproduced
+    reason: 'gouwens [18]: animal 2.88, t-type 2.12, total 5.32. The other terms are each under 1%. This holds under R-a
+      and R-b and in both cell sets. (Problem 7) The access-resistance variant that the criterion asks for is not shown.
+      The seal-resistance reading passes on its own. (Problem 4) mouse_cells maps age "9 wks" to P90 and "6 wks" to P60;
+      the correct values are 63 and 42 days. The code may have done the same, but I could not check. Age explains 0.03%
+      in the model.'
+    response: 'Outcome kept. Added the access-resistance variant (gouwens_models.ipynb, IPFX''s initial access resistance,
+      4,124 cells): animal 3.01%, t-type 2.08% (R-a) or 2.02% (R-b), access resistance 0.10 to 0.13%, total 5.48%, all within
+      tolerance. The age mapping is the code''s own (2-variable-analysis.Rmd at bb5c0e2, lines 480 to 483), now cited in
+      the helper; a variant with 63 and 42 days changes every share by at most 0.01 points, and the mapping is recorded
+      as a code_mismatch finding about the paper.'
+  - claim: figs5e-scala-variance-partition
+    agrees: true
+    outcome: reproduced
+    reason: 'scores_scala [12]: all four values are within tolerance under both readings, and the other terms are each under
+      2%.'
+    response: No change.
+  - claim: fig3a-patchseq-contamination-signature
+    agrees: true
+    outcome: blocked
+    reason: blocked (data_missing). Transcriptomes are not in any of the dandisets (archive checked). The archive check
+      found only *_icephys.nwb files in 000020 (4,435), 000023 (318) and 000209 (291), and no transcriptomes. (Problem 10)
+      The archive check confirms they are not in DANDI. However, the notebooks did test other elsewhere claims from external
+      repositories, and the Allen counts are public, so blocking these six is a scope choice. The recorded reason is in
+      the attempt record, which I could not see.
+    response: No change of outcome. The record blocks these claims as not_runnable (the Seurat, DESeq2 and hypeR methods
+      are R packages, which cannot be installed in the entry's locked Python environment) or, for fig1-microglial-markers-in-neurons,
+      for lack of time. The mouse counts are not in the paper's code repository (its file list at bb5c0e2 has the human
+      counts only) and were not fetched in this attempt, so the claims that need both species stay blocked; the verifier's
+      outcome and ours are the same.
+  - claim: fig3a-general-and-distinct-signatures
+    agrees: true
+    outcome: blocked
+    reason: blocked (data_missing). Transcriptomes are not in any of the dandisets (archive checked). The archive check
+      found only *_icephys.nwb files in 000020 (4,435), 000023 (318) and 000209 (291), and no transcriptomes. (Problem 10)
+      The archive check confirms they are not in DANDI. However, the notebooks did test other elsewhere claims from external
+      repositories, and the Allen counts are public, so blocking these six is a scope choice. The recorded reason is in
+      the attempt record, which I could not see.
+    response: No change of outcome. The record blocks these claims as not_runnable (the Seurat, DESeq2 and hypeR methods
+      are R packages, which cannot be installed in the entry's locked Python environment) or, for fig1-microglial-markers-in-neurons,
+      for lack of time. The mouse counts are not in the paper's code repository (its file list at bb5c0e2 has the human
+      counts only) and were not fetched in this attempt, so the claims that need both species stay blocked; the verifier's
+      outcome and ours are the same.
+  - claim: fig3c-human-enrichment
+    agrees: true
+    outcome: blocked
+    reason: blocked (data_missing). Transcriptomes are not in any of the dandisets (archive checked). The archive check
+      found only *_icephys.nwb files in 000020 (4,435), 000023 (318) and 000209 (291), and no transcriptomes. (Problem 10)
+      The archive check confirms they are not in DANDI. However, the notebooks did test other elsewhere claims from external
+      repositories, and the Allen counts are public, so blocking these six is a scope choice. The recorded reason is in
+      the attempt record, which I could not see.
+    response: No change of outcome. The record blocks these claims as not_runnable (the Seurat, DESeq2 and hypeR methods
+      are R packages, which cannot be installed in the entry's locked Python environment) or, for fig1-microglial-markers-in-neurons,
+      for lack of time. The mouse counts are not in the paper's code repository (its file list at bb5c0e2 has the human
+      counts only) and were not fetched in this attempt, so the claims that need both species stay blocked; the verifier's
+      outcome and ours are the same.
+  - claim: figs6c-mouse-enrichment-similar
+    agrees: true
+    outcome: blocked
+    reason: blocked (data_missing). Transcriptomes are not in any of the dandisets (archive checked). The archive check
+      found only *_icephys.nwb files in 000020 (4,435), 000023 (318) and 000209 (291), and no transcriptomes. (Problem 10)
+      The archive check confirms they are not in DANDI. However, the notebooks did test other elsewhere claims from external
+      repositories, and the Allen counts are public, so blocking these six is a scope choice. The recorded reason is in
+      the attempt record, which I could not see.
+    response: No change of outcome. The record blocks these claims as not_runnable (the Seurat, DESeq2 and hypeR methods
+      are R packages, which cannot be installed in the entry's locked Python environment) or, for fig1-microglial-markers-in-neurons,
+      for lack of time. The mouse counts are not in the paper's code repository (its file list at bb5c0e2 has the human
+      counts only) and were not fetched in this attempt, so the claims that need both species stay blocked; the verifier's
+      outcome and ours are the same.
+  - claim: fig4c-human-example-cells
+    agrees: true
+    outcome: reproduced
+    reason: 'berg [21]: all eight values are within tolerance and all four signs match, under both F-a and F-b. (Problem
+      5) The paper''s per-cell scores for the two example cells are 0.812 and 0.072, while the text says 1.00 and 0.06.
+      Donor, t-type, depths and features all match, so these are the right cells. The notebook does not note the mismatch,
+      and the criterion does not test the scores. Printing the other score columns of human_qcMetrics.csv for the two example
+      cells would explain 1.00/0.06 against 0.81/0.07.'
+    response: 'Outcome kept. Added a cell that prints both of the paper''s score tables for the two cells: the text''s 1.00
+      and 0.06 are their scores before the code rescales the scores to 0 to 1 (1.003 and 0.064, data/patchseq/human_qcMetrics.csv;
+      the two scales correlate at 1.000 over the 278 cells), while the mouse example cells are given their rescaled scores
+      (0.642 and 0.005). The conclusion now notes it, and the finding is restated as a paper_inconsistency with this explanation.'
+  - claim: fig4ab-human-frem3-correlations
+    agrees: true
+    outcome: reproduced
+    reason: 'berg [23], F-a with log10 input resistance: R = -0.223 (p = 0.009) and 0.176 (p = 0.041). The other three combinations
+      fail. (Problem 6) fig4ab, fig4a-human-variance-explained and fig4def pass under one combination out of 4 to 8 (two
+      feature readings, raw or log10 input resistance, filters). The criterion allows this, and F-a with log10 is the code''s
+      choice. But all three fail under F-b, so the results are fragile.'
+    response: Outcome kept, as the criterion takes the outcome from one reading and F-a is the setting of the paper's own
+      extraction notebook, whose features match the paper's per-cell table (link claims). The notes already give every combination
+      and say that the result holds under F-a only.
+  - claim: fig4a-human-variance-explained
+    agrees: true
+    outcome: reproduced
+    reason: 'berg [25], F-a with log10 input resistance: score 4.99%, depth 5.08%. The other three combinations fail. (Problem
+      6) fig4ab, fig4a-human-variance-explained and fig4def pass under one combination out of 4 to 8 (two feature readings,
+      raw or log10 input resistance, filters). The criterion allows this, and F-a with log10 is the code''s choice. But
+      all three fail under F-b, so the results are fragile.'
+    response: Outcome kept, as the criterion takes the outcome from one reading and F-a is the setting of the paper's own
+      extraction notebook, whose features match the paper's per-cell table (link claims). The notes already give every combination
+      and say that the result holds under F-a only.
+  - claim: fig4def-mouse-pvalb-sema3e
+    agrees: true
+    outcome: reproduced
+    reason: 'gouwens [20], F-a with the code''s filters: R = -0.209/-0.206 and 0.178, both p < 0.05. In the example pair,
+      the high-score cell stops at 2 and 4 spikes (last spike at 0.07 and 0.12 s); the low-score cell fires 43 and 64. Under
+      F-b the resting-potential p is 0.067, so F-b fails. (Problem 6) fig4ab, fig4a-human-variance-explained and fig4def
+      pass under one combination out of 4 to 8 (two feature readings, raw or log10 input resistance, filters). The criterion
+      allows this, and F-a with log10 is the code''s choice. But all three fail under F-b, so the results are fragile.'
+    response: Outcome kept, as the criterion takes the outcome from one reading and F-a is the setting of the paper's own
+      extraction notebook, whose features match the paper's per-cell table (link claims). The notes already give every combination
+      and say that the result holds under F-a only.
+  - claim: fig4g-human-mixed-models
+    agrees: true
+    outcome: reproduced
+    reason: 'berg [27]: betas -0.695, 0.586 and 0.687, all p < 0.05, under F-a and F-b. These agree with the code''s own
+      aibs_ephys_assocs.csv. (Problem 8) fit_lmm and coef give Wald z p-values in place of Satterthwaite t; the notebook
+      states this. I tested fit_lmm on synthetic data with two crossed random intercepts (n = 1,500); it matched statsmodels''
+      ML fit.'
+    response: No change; the Wald z deviation was already recorded.
+  - claim: fig4g-gouwens-mixed-models
+    agrees: false
+    outcome: blocked
+    reason: blocked (too_large), contested. No outputs. The data are present and readable. (Problem 1) The "too large" block
+      rests on a 60-minute notebook limit. But the notebook says the full extraction already ran in a preparatory run (76
+      min with 4 processes), and F-a alone is estimated at 49 min. The archive holds all 4,435 files, and the notebook shows
+      them readable (seal for 4,431 files; full features for 176). Both claims could be tested under F-a in a separate notebook
+      or with more workers.
+    response: Outcome changed from blocked to reproduced. A new notebook, gouwens_models.ipynb, extracts F-a and F-b features
+      of the 4,193 cells with eight processes (33 minutes in the entry's run). Under F-a the betas are -0.315, 0.211, 0.294
+      and 0.239, each within tolerance with p < 0.05 and within 0.001 of the code's own output; under F-b -0.310, 0.229,
+      0.305 and 0.232, also within tolerance.
+  - claim: fig4g-gouwens-fi-slope-trend
+    agrees: false
+    outcome: blocked
+    reason: blocked (too_large), contested. No outputs. The data are present and readable. (Problem 1) The "too large" block
+      rests on a 60-minute notebook limit. But the notebook says the full extraction already ran in a preparatory run (76
+      min with 4 processes), and F-a alone is estimated at 49 min. The archive holds all 4,435 files, and the notebook shows
+      them readable (seal for 4,431 files; full features for 176). Both claims could be tested under F-a in a separate notebook
+      or with more workers.
+    response: Outcome changed from blocked to reproduced, in gouwens_models.ipynb. Under F-a the f-I slope beta is -0.103
+      (SE 0.055, p = 0.0595), negative and within tolerance; under F-b -0.128 (p = 0.0081).
+  - claim: figs7-scala-mixed-models
+    agrees: true
+    outcome: reproduced
+    reason: 'scores_scala [14]: -0.618, -0.407 and 0.997, all p < 0.05, under ML and REML. (Problem 8) The closest case
+      is the Scala GABAergic input resistance, p = 0.0484, against the code''s 0.0494; both are below 0.05.'
+    response: No change.
+  - claim: link-berg-dandi
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'berg [3, 9]: 0 of 278 cells are in 000209 and 278 of 278 are in 000023. Each subject holds one donor, and 93.5%
+      of cells have every feature equal. The criterion''s fallback rule then gives "partially reproduced". (Problem 9) 000209
+      holds 18 files from donors shared with 000023, dated 2018. The notebook did not check whether these are re-exports
+      of the paper''s cells under new session ids. The criterion matches by session id, so the outcome stands.'
+    response: 'Outcome kept. Added the check (berg_human.ipynb, second cell of the section): the session start times of
+      the 18 files of DANDI:000209 from the 15 shared subjects lie more than 130 s from every file of DANDI:000023 (the
+      closest 133 s, in the same subject), so as far as the start times show none is one of the paper''s cells deposited
+      again; the notes say so.'
+  - claim: link-gouwens-dandi
+    agrees: true
+    outcome: reproduced
+    reason: 'gouwens [8]: 4,435 of 4,435 cells match a file and each subject holds one animal. All features are equal for
+      98.3% of the 176 cells extracted, and seal resistance is equal for 4,413 of 4,413.'
+    response: 'No change of outcome. gouwens_models.ipynb now compares the F-a features of all 4,193 cells of the association
+      analyses with the paper''s table: 4,133 (98.6%) are equal in every feature; the notes say so.'

@@ -153,6 +153,7 @@ def mouse_cells() -> pd.DataFrame:
     leave = set(counts[counts < 20].index) | {"", " NA", "NA NA"}
     m["ttype_kept"] = ~m["ttype"].isin(leave) & m["subclass"].notna()
     m["layer"] = m["structure"].astype(str).str.extract(r"([0-9].?[0-9]?)")[0]
+    # as the code (2-variable-analysis.Rmd, lines 480 to 483), which maps 9 and 6 weeks to P90 and P60
     age = m["age"].astype(str).replace({"10 wks": "P70", "9 wks": "P90", "6 wks": "P60"})
     m["age_days"] = pd.to_numeric(age.str.replace("P", ""), errors="coerce")
     return m
@@ -729,7 +730,11 @@ def coef(fit: dict, name: str) -> tuple[float, float, float]:
 def variance_partition(df: pd.DataFrame, response: str, fixed: list[str], donor: str, reading: str) -> pd.DataFrame:
     """R2 of each fixed term: marginal R2 of the full model minus that of a reduced model, and the
     donor's share, conditional minus marginal R2 of the full model (Methods, Quantification).
-    Reading "R-a" replaces the term by a random intercept on its values; "R-b" drops it (the code)."""
+    Reading "R-a" replaces the term by a random intercept on its values; "R-b" drops it (the code).
+    For a continuous term whose values are all distinct (seal resistance in the human cells), the
+    random intercept of R-a cannot be told from the residual, so R-a gives what R-b gives; the two
+    differ for categorical terms and for continuous terms with repeated values (depth; break-in time in
+    the mouse cells, zero for each animal's first cell)."""
     full = lmm(df, response, fixed, [donor])
     fm, fc = r2_nakagawa(full)
     rows = []
