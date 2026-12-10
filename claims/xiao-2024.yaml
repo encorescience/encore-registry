@@ -1,0 +1,790 @@
+# Claims for Xiao, Sharma, Kreiman & Livingstone (2024), Nature Neuroscience, "Feature-selective
+# responses in macaque visual cortex follow eye movements during natural vision",
+# doi:10.1038/s41593-024-01631-5, on dandiset 000628.
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-09,
+# protocol pilot-20 as stated in docs/protocol.md (Reader, steps 1 to 4).
+#
+# Text read. The version of record: the open access JATS text from Europe PMC (PMC11156562; main
+# text, figure legends, Methods, Extended Data figure legends 1 to 9, Data and Code availability).
+# The Supplementary Information file (the Nature Portfolio Reporting Summary) was not provided; no
+# result rests on it. No PDF was provided and no figure page was opened; no number below is read
+# from a figure.
+#
+# Code read. https://github.com/willwx/free_viewing at commit 8b0c4af8e93d2855696dd46644ba107660038ae3
+# (2025-03-12). It holds per-session analysis notebooks (Analysis/script_*.ipynb, run with
+# papermill), postprocessing of per-neuron latency and RF estimates (Postprocessing/), shared
+# routines (lib/, notably self_consistency.py, stats_utils.py, summary_utils.py), precomputed
+# tables (db/: per-unit latency and RF, unit lists, array regions, eye-tracker lags, face ROIs per
+# image) and one summary notebook per figure panel (Summary/). Its test_data folder holds dataset
+# files; they were not opened.
+#
+# Data the paper used, as it reports them. 13 macaques (11 Macaca mulatta, 2 M. nemestrina), 679
+# sessions, 883 h of recording, 4.6 million fixations on thousands of natural images. Chronic arrays
+# (32- or 128-channel floating arrays, 64-channel microwire bundles), Plexon OmniPlex at 40 kHz,
+# threshold-crossing multi-units and online-sorted units ("neurons", counted as sums over
+# sessions). Areas V1 (2 monkeys), V2 (1), V4 (3), PIT (1), CIT (8) and AIT (7). Free viewing of
+# images typically 16 x 16 dva for typically 1.5 s, in a pseudorandom block design, interrupted
+# when gaze left the image; a fixation dot before some presentations. Eye tracking at 1 kHz (ISCAN
+# or EyeLink), fixations and saccades detected with ClusterFix. Face-patch arrays in three monkeys
+# (M1 CIT; M2 and M3 AIT; the code names them Pa arrays 1 and 2, Bo array 3, Re array 6).
+# Measured variables are spike times per unit, eye position and fixations, image identity, size,
+# position and timing per presentation. The images and TTL events for one analysis are on OSF
+# (https://osf.io/sde8m/), which the paper and the code name; the face ROIs are in the code's
+# db/ROIs; the DNN is the public timm model vit_large_patch16_384. The archive title is
+# "Extracellular recording along macaque ventral visual pathway during natural image free viewing",
+# and its description gives the same 679 sessions, 883 h, 13 monkeys and 4.6 million fixations.
+#
+# Methods shared by the claims (each criterion says which it uses).
+#   F. Fixations. ClusterFix fixations with default parameters (Methods, Fixation detection); a
+#      fixation is kept if it lasts at least 100 ms and lands in the image. Eye times are shifted by
+#      the measured tracker lag of the rig (Methods, Eye tracking; 46, 37, 24 or 5 ms; the code's
+#      db/rig_eye_latency.csv and db/sess_rig_info.csv give the rig per session). The code
+#      (script_0c) also drops fixations within 500 ms of the recording's ends. Zeroth fixation is
+#      the period from image onset to the first eye movement, clipped to image onset (script_0a).
+#   U. Units. Units with no spikes in the second half of a session, or with mean rates differing by
+#      more than 50% between halves, are removed (Methods, Neuron selection). The Methods compare
+#      first and second half; the code (script_0a) compares the second-half rate with the whole
+#      session rate. The Methods reading is the main one, the code's a variant.
+#   L. Per-neuron response latency, which sets the start of the fixed response windows (Methods,
+#      Per-neuron parameter estimates). It is the crossing point of the decorrelated previous- and
+#      current-return self-consistency time courses, estimated hierarchically (array, bank,
+#      electrode, unit), with 200 bootstraps, kept when the bootstrap s.d. is below 25 ms and no
+#      other crossing is within 100 ms, otherwise imputed from the electrode, then the array in the
+#      session, then the array across sessions, then a default per region (40, 40, 50, 65, 80 and
+#      100 ms for V1, V2, V4, PIT, CIT, AIT), lower-bounded at 40 ms. Readings: (a) re-estimated as
+#      the Methods say; (b) the code's precomputed table db/per_unit_latency-fix_on.csv.gz (an
+#      outside input from the paper's own analysis); (c) the region defaults alone, as a check.
+#   S. Return-fixation self-consistency (Results, General feature-selective responses; Methods,
+#      Return-fixation self-consistency; lib/self_consistency.py). Pairs of selected fixations on
+#      the same image within 1 dva, within or across presentations; per neuron, Pearson r between
+#      the two fixations' single-fixation rates across pairs. The code uses at most 10,000 pairs
+#      (random subset), randomises the order within each pair, and tests r > 0 one-tailed by
+#      permuting the partner of each pair (10,000 permutations). Decorrelated pairs exclude pairs
+#      whose nonpaired (preceding or following) fixations, within 100 ms of the saccade, are within
+#      4 dva (Results; script_2a min_sep 4, min_sep_win 100).
+#   V. Visually selective neurons. Return-fixation self-consistency r >= 0.1 and P < 0.01 in the
+#      200-ms window after the neuron's latency (Methods, Neuron selection and Return-fixation
+#      self-consistency). The code (Summary/Fig 3bc) applies the two-stage Benjamini-Krieger-
+#      Yekutieli FDR at q = 0.01 to the P values of all units pooled, and lists the result in
+#      db/unit_sel/visually_selective.csv.gz.
+#   C. Centre estimates and population tests (Methods, Center estimates and statistical tests;
+#      lib/stats_utils.py, lib/summary_utils.py). Means or medians first over neurons per monkey,
+#      then over monkeys; spread by bootstrapping monkeys, then neurons per monkey, 1,000 times.
+#      Population tests permute (sign-flip) per-neuron differences, average over neurons per monkey
+#      and then over monkeys, 10,000 permutations, FDR (two-stage BKY) at 0.01 per analysis.
+#      Neuron-level tests are per neuron per session, FDR-corrected. Per plot, monkeys with fewer
+#      than 5% of the median neuron count across monkeys in a region are excluded, and only neurons
+#      with valid values in all bins and conditions are kept. Monkeys are identified by the session
+#      name's two-letter prefix (code); regions by db/bank_array_regions.csv or the dataset's
+#      electrode metadata.
+#   T. Self-consistency time courses. The Methods say 50-ms bins in 25-ms steps; the code
+#      (script_2a) uses a 50-ms moving-average spike density sampled every 10 ms from -375 to 375 ms
+#      around fixation onset. The Methods reading is the main one; the code's is a variant.
+schema_version: 2
+dataset:
+  archive: dandi
+  id: "000628"
+paper: doi:10.1038/s41593-024-01631-5
+claims:
+- id: dataset-scale
+  statement: The study comprises 679 sessions, 883 h of recording from 13 monkeys and 4.6 million
+    fixations on thousands of natural images.
+  source: Introduction, last paragraph
+  quote: The results summarize 679 experimental sessions, containing 883 h of recording from 13
+    monkeys making 4.6 million fixations on thousands of natural images.
+  expected:
+  - quantity: sessions
+    value: 679
+    tolerance: 67.9
+  - quantity: hours of recording
+    value: 883
+    tolerance: 88.3
+    unit: h
+  - quantity: monkeys
+    value: 13
+    tolerance: 0
+  - quantity: fixations
+    value: 4600000
+    tolerance: 460000
+  criterion: Count sessions and distinct subjects; sum session recording durations; count the
+    fixations the dataset holds. The subject count is a small integer and must match exactly, as in
+    areas-per-monkey. The paper does not say whether the fixation count is before or
+    after the selection in F; both counts are reported, and either within tolerance holds.
+- id: areas-per-monkey
+  statement: Recordings covered V1, V2, V4, PIT, CIT and AIT, most in CIT and AIT (eight and seven
+    monkeys), then V4 (three), V1 (two), V2 and PIT (one each).
+  source: Results, paragraph 2
+  quote: Most data were collected in CIT and AIT (eight and seven monkeys ... followed by V4 (three
+    monkeys), V1 (two), V2 and PIT (one each).
+  expected:
+  - quantity: monkeys with CIT recordings
+    value: 8
+    tolerance: 0
+  - quantity: monkeys with AIT recordings
+    value: 7
+    tolerance: 0
+  - quantity: monkeys with V4 recordings
+    value: 3
+    tolerance: 0
+  - quantity: monkeys with V1 recordings
+    value: 2
+    tolerance: 0
+  - quantity: monkeys with V2 recordings
+    value: 1
+    tolerance: 0
+  - quantity: monkeys with PIT recordings
+    value: 1
+    tolerance: 0
+  criterion: Per region, the number of distinct subjects with units recorded there, from the
+    dataset's electrode or array location metadata (or the code's db/bank_array_regions.csv as a
+    variant). Counts are small integers, so they must match exactly.
+- id: presentation-design
+  statement: Image presentations typically lasted up to 1.5 s (410 of 679 sessions) and images were
+    typically 16 x 16 dva (487 of 679 sessions).
+  source: Results, paragraph 1
+  quote: Each image presentation lasted up to 1.5 s typically (in 410 of 679 sessions; range 0.3–60
+    s in other sessions) ... The images were typically shown at a size of 16 × 16 degrees of visual
+    angle (dva; 487 of 679 sessions; range 8 × 8 to 26 × 26 dva in other sessions).
+  expected:
+  - quantity: sessions with 1.5-s presentations
+    value: 410
+    tolerance: 41
+  - quantity: sessions with 16 x 16 dva images
+    value: 487
+    tolerance: 48.7
+  criterion: Per session, the nominal presentation duration and image size from the task
+    parameters the dataset holds. The code (Summary/Fig 1g) takes a session's duration as the mode
+    of its presentation durations ("mode_dur"); that reading is used, and the maximum duration is a
+    variant.
+- id: fig1cde-eye-movements
+  statement: An average fixation lasted 276 ms, an average saccade 50 ms, and saccades subtended 5.4
+    dva (mean and s.d. across monkeys 276 +/- 49 ms, 50 +/- 5 ms, 5.4 +/- 0.9 dva).
+  source: Results, paragraph 1; Figure 1c to 1e
+  quote: An average fixation lasted 276 ± 49 ms; an average saccade took 50 ± 5 ms and subtended 5.4
+    ± 0.9 dva (all mean ± s.d. across subjects; Fig. 1c – e ).
+  expected:
+  - quantity: mean fixation duration across monkeys
+    value: 276
+    tolerance: 49
+    unit: ms
+  - quantity: mean saccade duration across monkeys
+    value: 50
+    tolerance: 5
+    unit: ms
+  - quantity: mean saccade size across monkeys
+    value: 5.4
+    tolerance: 0.9
+    unit: dva
+  - quantity: s.d. across monkeys of fixation duration
+    value: 49
+    tolerance: 4.9
+    unit: ms
+  criterion: As in the code (Summary/Fig 1cde), all ClusterFix fixations in presentations, with
+    tracker lag corrected (F), excluding the first fixation of each presentation (clipped to
+    onset); saccades are pairs of consecutive fixations in a presentation, duration the gap
+    between them and size the distance between their positions. Per monkey the mean over all
+    fixations or saccades, then the mean and s.d. over the 13 monkeys. The tolerances are the
+    paper's stated s.d. across subjects. The code applies no 100-ms minimum here; applying it is a
+    variant.
+- id: fig1g-fr-follows-presentation
+  statement: In every area, mean firing rates rose after image onset, stayed elevated while the
+    monkey explored the image and returned to baseline after image offset.
+  source: Results, paragraph 2; Figure 1g
+  quote: mean firing rates (FRs) increased following image onset, remained elevated as the monkey
+    explored the image and returned to baseline after image offset.
+  criterion: All units passing U (not only visually selective ones; Methods, Neuron selection),
+    sessions whose modal presentation lasts 1.5 s, image-onset-aligned rates normalised per unit
+    by its 95th percentile over time (Summary/Fig 1g), averaged per monkey then over monkeys (C).
+    Reproduced when, in every area, the mean over 0.1 to 1.5 s after onset exceeds the mean over
+    the 0.2 s before onset with the bootstrap 95% CIs not overlapping, and the mean over 0.3 to 0.5
+    s after offset is closer to the pre-onset mean than to the presentation mean. The windows are
+    chosen here; the paper fixes none.
+- id: fig2b-face-neurons
+  statement: Of 6,312 neurons recorded from face-patch arrays, 2,683 (42.5%) had a zeroth-fixation
+    face selectivity index of at least 0.2.
+  source: Results, Face-neuron responses were gaze-specific, paragraph 1; Figure 2b
+  quote: Across sessions, we recorded 6,312 neurons from face-patch arrays. Of these neurons, 2,683
+    (42.5%) passed the FSI threshold.
+  data: with_inputs
+  depends_on:
+  - fig3b-visually-selective
+  expected:
+  - quantity: neurons from face-patch arrays
+    value: 6312
+    tolerance: 631
+  - quantity: face neurons (zeroth-fixation FSI >= 0.2)
+    value: 2683
+    tolerance: 268
+  - quantity: fraction of face neurons
+    value: 42.5
+    tolerance: 4.25
+    unit: '%'
+  criterion: Neurons are the visually selective ones (V) on the face-patch arrays (Pa 1 and 2, Bo
+    3, Re 6, per Summary/Fig 2b) with valid FSI in both fixation types; the code shows the 6,312
+    are this set, not all face-patch units. FSI = (a - b)/(a + b) of mean rates in the 150-ms
+    window after the neuron's latency (L) for face and nonface zeroth fixations (Methods,
+    Face-specific analysis). Face fixations are those placing the RF on a face ROI (the code's
+    db/ROIs, an outside input), excluding face fixations followed by a face fixation; nonface
+    fixations put the RF on no ROI and are on images from folders with face ROIs. The RF centre and
+    size per neuron come from the code's db/per_unit_rf.csv.gz (re-estimating them needs the
+    images and the model of fig6b). Classification, open between the Methods ("within 1 s.d. of
+    the neuronal RF center") and the code (the RF centre falls in the ROI dilated by half the RF
+    size column r), is run both ways.
+- id: fig2b-fsi-correlated
+  statement: Face selectivity was correlated between zeroth (passive-like) and nonzeroth (active)
+    fixations across neurons in face-patch arrays (r = 0.63, n = 6,312).
+  source: Results, Face-neuron responses were gaze-specific, paragraph 2; Figure 2b
+  quote: Neurons had correlated FSI in the two conditions ( Fig. 2b ; r = 0.63, n = 6,312,
+    one-tailed P < 10 −4 ;
+  data: with_inputs
+  depends_on:
+  - fig2b-face-neurons
+  statistics:
+  - test: permutation test of Pearson correlation, one-tailed, 10,000 permutations
+    statistic: r = 0.63
+    p: 0.0001
+    p_relation: "<"
+    n: 6,312 neurons
+  expected:
+  - quantity: Pearson r of zeroth- and nonzeroth-fixation FSI
+    value: 0.63
+    tolerance: 0.063
+  criterion: FSI per neuron for zeroth and for nonzeroth fixations as in fig2b-face-neurons;
+    Pearson r across the neurons and a one-tailed permutation P (shuffling one variable, 10,000
+    permutations, as lib/stats_utils.corr_perm_test). Reproduced when r is within tolerance and P <
+    1e-4.
+- id: fig2b-few-fsi-differ
+  statement: Few neurons had significantly different FSI between zeroth and nonzeroth fixations,
+    39 of 2,683 (1.5%) face neurons and 108 of 6,312 (1.7%) neurons in face-patch arrays.
+  source: Results, Face-neuron responses were gaze-specific, paragraph 2; Figure 2b legend
+  quote: Few neurons had significantly different FSI between zeroth and nonzeroth fixations ( Fig. 2b
+    ; 39 of 2,683 (1.5%) face neurons and 108 of 6,312 (1.7%) neurons in face-patch arrays
+  data: with_inputs
+  depends_on:
+  - fig2b-face-neurons
+  expected:
+  - quantity: face neurons with different FSI
+    value: 39
+    tolerance: 3.9
+  - quantity: fraction of face neurons with different FSI
+    value: 1.5
+    tolerance: 0.15
+    unit: '%'
+  - quantity: face-patch neurons with different FSI
+    value: 108
+    tolerance: 10.8
+  - quantity: fraction of face-patch neurons with different FSI
+    value: 1.7
+    tolerance: 0.17
+    unit: '%'
+  criterion: Per neuron, the difference of nonzeroth minus zeroth FSI against a null made by
+    shuffling fixations between the zeroth and nonzeroth sets within face and within nonface
+    responses (script_1a fsi_perm_test, 10,000 permutations, two-sided), FDR at 0.01 over the
+    6,312 neurons (Summary/Fig 2b). The counts must be within tolerance; the finding (few
+    differ) holds when both fractions are below 5%.
+- id: fig2e-face-responses-follow-fixation
+  statement: Face-neuron responses followed the fixation category across saccades; responses after
+    nonface-to-face saccades exceeded those after nonface-to-nonface saccades, with differences
+    significant before fixation onset.
+  source: Results, Face-neuron responses were gaze-specific, paragraph 3; Figure 2e
+  quote: Responses following nonface-to-face saccades were higher than nonface-to-nonface
+    responses, and the differences became statistically significant before fixation onsets ( Fig.
+    2e ).
+  data: with_inputs
+  depends_on:
+  - fig2b-face-neurons
+  statistics:
+  - test: one-tailed permutation test, population level, per time bin
+    p: 0.01
+    p_relation: "<"
+    corrected: FDR
+  criterion: Face neurons from fig2b-face-neurons; saccades between selected fixations, not
+    starting from a zeroth fixation, classed by start and end fixation category (script_1a); rates
+    as a 50-ms moving-average spike density sampled every 10 ms from -375 to 375 ms around
+    fixation onset (script_1a, sdf_suffix -mwa_50, t_step 10; the Methods give no binning for
+    these time courses), normalised per neuron by its minimum and maximum over time across the four
+    categories (Methods, Face-specific analysis). Per monkey (M1 to M3), the population
+    permutation test of C on nonface-to-face minus nonface-to-nonface, one-tailed, FDR 0.01 over
+    time bins (Summary/Fig 2ce). Reproduced when, in every monkey, responses are higher after
+    fixation onset and at least one significant bin lies before 0 ms; partially reproduced when
+    this holds in one or two monkeys.
+- id: fig2e-face-adaptation
+  statement: After face-to-face saccades, face-neuron responses were lower than after
+    nonface-to-face saccades, consistent with adaptation.
+  source: Results, Face-neuron responses were gaze-specific, paragraph 3; Figure 2e
+  quote: in face-to-face saccades, responses were lower than responses following nonface-to-face
+    saccades, consistent with response adaptation.
+  data: with_inputs
+  depends_on:
+  - fig2e-face-responses-follow-fixation
+  criterion: Same neurons, saccades and normalised responses as fig2e-face-responses-follow-fixation.
+    The paper reports no test for this; the code (script_1a stat_tests_sacc) runs a two-sided
+    comparison of nonface-to-face with face-to-face, so the population test of C, two-sided, FDR
+    0.01 over bins, is used. Reproduced when in every monkey the median normalised response from 0
+    to 200 ms after fixation onset is lower for face-to-face, with at least one significant bin in
+    that window (the window is chosen here).
+- id: ed1-large-saccades
+  statement: Significant prefixation differences between nonface-to-face and nonface-to-nonface
+    responses persisted for saccades of at least 4 dva.
+  source: Results, Face-neuron responses were gaze-specific, paragraph 3; Extended Data Fig. 1
+  quote: Significant prefixation differences persisted for large (≥4 dva) saccades ( Extended Data
+    Fig. 1 ),
+  data: with_inputs
+  depends_on:
+  - fig2e-face-responses-follow-fixation
+  criterion: As fig2e-face-responses-follow-fixation, restricted to saccades of at least 4 dva
+    whose surrounding fixations within 100 ms of the saccade are also at least 4 dva apart
+    (script_0c, large saccade subset). Reproduced when at least one significant bin lies before 0
+    ms in every monkey; partially reproduced in one or two.
+- id: fig3b-visually-selective
+  statement: Of 66,260 neurons, 26,975 (40.7%) had return-fixation self-consistency of at least 0.1
+    and significantly above zero.
+  source: Results, General feature-selective responses were gaze-specific, paragraph 2; Figure 3b
+  quote: Of all 66,260 neurons across sessions, 26,975 (40.7%) had return-fixation self-consistency
+    r ≥ 0.1 and significantly above zero ( Fig. 3b ).
+  expected:
+  - quantity: neurons
+    value: 66260
+    tolerance: 6626
+  - quantity: visually selective neurons
+    value: 26975
+    tolerance: 2698
+  - quantity: fraction visually selective
+    value: 40.7
+    tolerance: 4.07
+    unit: '%'
+  criterion: Units after U; fixations F; self-consistency S with all return pairs (not
+    decorrelated) in the 200-ms window after the neuron's latency (L, readings a and b); selection
+    V. The denominator is open between all units after U and the units with a valid
+    self-consistency (the code prints the fraction over the latter); both are reported, and the
+    claim holds when the counts match under either.
+- id: fig3c-gaze-specific
+  statement: Of the visually selective neurons, 95.7% had higher self-consistency for return
+    fixations than for any two fixations on the same image, and 60.7% significantly so.
+  source: Results, General feature-selective responses were gaze-specific, paragraph 3; Figure 3c
+  quote: Of the 26,975 feature-selective neurons, 95.7% showed higher self-consistency during return
+    fixations, and 60.7% reached statistical significance.
+  depends_on:
+  - fig3b-visually-selective
+  expected:
+  - quantity: fraction with return > same-image self-consistency
+    value: 95.7
+    tolerance: 9.57
+    unit: '%'
+  - quantity: fraction significantly higher
+    value: 60.7
+    tolerance: 6.07
+    unit: '%'
+  criterion: Same window and pairs as fig3b-visually-selective; same-image pairs are all pairs of
+    selected fixations on the same image regardless of distance (script_2d, positions set to zero).
+    The test permutes pairs between the two conditions (lib/self_consistency.py,
+    pairwise_self_consistency_perm_test, unpaired, 10,000 permutations), one-tailed, FDR at 0.01
+    over all neurons (Summary/Fig 3bc). Both fractions are over the visually selective neurons.
+- id: fig3e-example-neuron
+  statement: For an example neuron, responses paired by current-return fixations were more
+    self-consistent after fixation onset than before (r = 0.57 against 0.29), and responses paired
+    by previous-return fixations were more self-consistent before onset (0.59) and less after
+    (0.35).
+  source: Results, General feature-selective responses were gaze-specific, paragraph 4; Figure 3e
+  quote: Responses were more self-consistent after fixation onsets than before ( r = 0.57 versus
+    0.29). ... self-consistency was higher prefixation ( Fig. 3e , third versus first subplot; r =
+    0.59 versus 0.29) and lower postfixation (second versus fourth subplots; r = 0.57 versus 0.35).
+  expected:
+  - quantity: current-return r, 0 to 200 ms
+    value: 0.57
+    tolerance: 0.057
+  - quantity: current-return r, -200 to 0 ms
+    value: 0.29
+    tolerance: 0.029
+  - quantity: previous-return r, -200 to 0 ms
+    value: 0.59
+    tolerance: 0.059
+  - quantity: previous-return r, 0 to 200 ms
+    value: 0.35
+    tolerance: 0.035
+  criterion: The example neuron is session Pa200515, unit 4a (Summary/Fig 3efg). Rates in -200 to 0
+    and 0 to 200 ms around fixation onset; Pearson r across return pairs paired by the current or
+    previous fixation (S). Whether these pairs are decorrelated is open (the notebook loads both
+    the decorrelated and the plain results); both are reported, and either within tolerance holds.
+- id: fig3h-gaze-specific-dynamics
+  statement: In every area, decorrelated self-consistency was higher for current-return than for
+    previous-return pairs after fixation onset, and the reverse before it, showing gaze-specific
+    responses across areas.
+  source: Results, General feature-selective responses were gaze-specific, last paragraph (after the Figure 5 legend); Figure 3h
+  quote: Figure 3h shows the average decorrelated self-consistency time courses for visually
+    selective neurons, separately per visual area. The responses showed gaze specificity across
+    areas.
+  depends_on:
+  - fig3b-visually-selective
+  statistics:
+  - test: one-tailed permutation test, population level, per time bin
+    p: 0.01
+    p_relation: "<"
+    corrected: FDR
+  criterion: Visually selective neurons (V), decorrelated current- and previous-return pairs (S),
+    time courses T (both readings), means per monkey then over monkeys per area (C). The population
+    test of C on current minus previous, one-tailed in each direction as the Fig. 3h legend says
+    (main reading); the code's Summary/Fig 3h runs one two-sided test with the sign giving the
+    direction, run as a variant. Reproduced when in every
+    area some bins after fixation onset show current significantly above previous and some bins
+    before onset show previous significantly above current; partially reproduced when the first
+    holds in every area and the second in fewer.
+- id: ed2a-within-between
+  statement: Gaze specificity held for within-presentation and between-presentation return
+    fixations analysed separately.
+  source: Results, General feature-selective responses were gaze-specific, last paragraph; Extended Data Fig. 2a
+  quote: This conclusion did not change for within- and between-presentation return fixations
+    analyzed separately ( Extended Data Fig. 2a ).
+  depends_on:
+  - fig3h-gaze-specific-dynamics
+  criterion: As fig3h-gaze-specific-dynamics, separately for return pairs within one presentation
+    and pairs across presentations. Whether Extended Data Fig. 2a pools areas or shows them
+    separately is open (the legend does not say, and the code's Summary folder has no notebook for
+    this panel); both are run. Reproduced when, under one reading (pooled, or every area), both
+    pair types show significant current-above-previous bins after onset; partially reproduced
+    when one does.
+- id: ed2bc-zeroth-vs-nonzeroth
+  statement: Return-fixation and same-image self-consistency were correlated between zeroth and
+    nonzeroth fixations (r = 0.28 and 0.35) and slightly lower for nonzeroth fixations (by 0.03 and
+    0.08).
+  source: Extended Data Fig. 2b and 2c legend
+  quote: The self-consistency was correlated between zeroth and nonzeroth fixations ( r = 0.28.
+    0.35) and slightly lower for non-zeroth fixations (difference = 0.03, 0.08; P < 10 −156 , P ≈
+    0, Wilcoxon signed-rank test, uncorrected)
+  depends_on:
+  - fig3b-visually-selective
+  statistics:
+  - about: return-fixation self-consistency, zeroth against nonzeroth
+    test: Wilcoxon signed-rank test, uncorrected
+    p: 1.0e-156
+    p_relation: "<"
+  - about: same-image self-consistency, zeroth against nonzeroth
+    test: Wilcoxon signed-rank test, uncorrected
+    p: 0
+  expected:
+  - quantity: r across neurons, return-fixation self-consistency
+    value: 0.28
+    tolerance: 0.028
+  - quantity: r across neurons, same-image self-consistency
+    value: 0.35
+    tolerance: 0.035
+  - quantity: zeroth minus nonzeroth, return-fixation self-consistency
+    value: 0.03
+    tolerance: 0.005
+  - quantity: zeroth minus nonzeroth, same-image self-consistency
+    value: 0.08
+    tolerance: 0.008
+  criterion: Visually selective neurons; self-consistency as in fig3c-gaze-specific computed once
+    with zeroth fixations only and once with nonzeroth fixations only (script_2d ifix_sel 0 and
+    1). Whether the difference is of means or medians is open; both are reported. The tolerance on
+    the 0.03 difference is 0.005, half a unit of the printed precision, since 10% (0.003) is
+    smaller than the rounding of a one-digit value. Reproduced when
+    the r values and one reading of the differences are within tolerance and both Wilcoxon tests
+    give P below the stated bounds (P below 1e-100 for the second, read as "P ≈ 0").
+- id: fig4a-spatial-precision
+  statement: Self-consistency increased for closer return fixations, down to a threshold of 0.25
+    dva, in all areas.
+  source: Results, Precise spatial selectivity and no fixation integration, paragraph 1; Figure 4a
+  quote: The self-consistency increased for closer-by fixations (that is, lower thresholds; Fig. 4a
+    ) down to 0.25 dva across all areas, approaching our eye-tracking resolution.
+  depends_on:
+  - fig3b-visually-selective
+  criterion: Visually selective neurons; self-consistency (S, 200-ms window after latency, as in
+    Fig. 3b) for return thresholds 0.25, 0.5, 1, 2, 4, 8 and 16 dva (Summary/Fig 4a); median over
+    neurons per monkey then over monkeys, with bootstrap m.a.d. (legend). Reproduced when in every
+    area the value at 0.25 dva is the highest and the values fall from 0.25 to 16 dva without a
+    rise larger than the bootstrap m.a.d.; partially reproduced when this holds down to 0.5 or 1
+    dva only.
+- id: fig4c-no-integration
+  statement: Self-consistency for return fixations (within 1 dva), all same-image fixations and
+    distant fixations (more than 8 dva apart) remained different throughout 1.5-s presentations,
+    consistent with retinotopic responses and against an integrating stable representation; all
+    three dropped over the presentation.
+  source: Results, Precise spatial selectivity and no fixation integration, paragraph 2; Figure 4c
+  quote: The self-consistency measures remained different throughout an image presentation,
+    consistent with the null, retinotopic, hypothesis and contradicting the hypothesis of an
+    integrating stable representation.
+  depends_on:
+  - fig3b-visually-selective
+  criterion: Visually selective neurons; sessions with 1.5-s presentations; rates in 200-ms bins
+    with 50-ms steps; two bins paired when any two fixations overlapping them satisfy the rule
+    (return within 1 dva, same image, distant beyond 8 dva) (Methods, Return-fixation
+    self-consistency); means per monkey then over monkeys per area, with bootstrap 95% CI;
+    areas with at least 25 neurons (Summary/Fig 4c). The paper gives no test. "Remained different"
+    is read as (a) return above same-image above distant at every bin from 0 to 1.5 s, and (b) the
+    same with non-overlapping 95% CIs at every bin. Reproduced when (a) holds in every area and
+    (b) in most; the drop is reported as the change from the first to the last bin.
+- id: fig5ab-latency
+  statement: Feature-selective response latencies after fixation onset were mostly positive and
+    increased along the hierarchy; the fraction of negative-latency neurons ranged from none in PIT
+    to 11% in AIT and 15% in V1, and their latencies from -4 ms in V1 to -32 ms in V2.
+  source: Results, Limited evidence for predictive remapping, paragraph 1; Figure 5a and 5b
+  quote: The fraction of negative-latency neurons ranged from none in PIT to 11% (6% to 15%) in AIT
+    and 15% (0% to 45%) in V1 (mean and bootstrap 95% confidence interval (95% CI)). The negative
+    latencies ranged from −4 ms (−9 to −1 ms) in V1 to −32 ms (−41 to −23 ms) in V2
+  depends_on:
+  - fig3c-gaze-specific
+  statistics:
+  - about: fraction of negative-latency neurons, AIT
+    ci:
+      level: 0.95
+      low: 6
+      high: 15
+      unit: '%'
+  - about: fraction of negative-latency neurons, V1
+    ci:
+      level: 0.95
+      low: 0
+      high: 45
+      unit: '%'
+  - about: mean negative latency, V1
+    ci:
+      level: 0.95
+      low: -9
+      high: -1
+      unit: ms
+  - about: mean negative latency, V2
+    ci:
+      level: 0.95
+      low: -41
+      high: -23
+      unit: ms
+  expected:
+  - quantity: fraction negative latency, AIT
+    value: 11
+    tolerance: 5
+    unit: '%'
+  - quantity: fraction negative latency, V1
+    value: 15
+    tolerance: 30
+    unit: '%'
+  - quantity: fraction negative latency, PIT
+    value: 0
+    tolerance: 0
+    unit: '%'
+  - quantity: mean negative latency, V1
+    value: -4
+    tolerance: 5
+    unit: ms
+  - quantity: mean negative latency, V2
+    value: -32
+    tolerance: 9
+    unit: ms
+  criterion: Neurons are the fixation-selective ones (visually selective and significant in
+    fig3c-gaze-specific; Summary/Fig 5ab). Latency is the crossing point of L, at unit level, not
+    imputed. Which estimates are kept is open between the Methods (bootstrap s.d. below 25 ms, no
+    other crossing within 100 ms) and the code's Fig. 5a,b input (fix_on_latency-more, bootstrap
+    s.d. and bias below 50 ms, at least 25% of bootstraps valid); both are run. Means per monkey
+    then over monkeys, bootstrap 95% CI (C). The tolerances are the larger distance from each value
+    to a bound of the paper's 95% CI; the value must also lie inside that CI. Reproduced when,
+    under one reading, each value lies in its interval (the PIT fraction is zero), and the mean
+    latency increases from V1 or V2 to AIT.
+- id: fig5c-fixation-faster-than-image
+  statement: In 787 neurons with both estimates, fixation- and image-onset latencies covaried (r =
+    0.27) and fixation-onset latencies were smaller by 19 +/- 29 ms.
+  source: Results, Limited evidence for predictive remapping, paragraph 2; Figure 5c
+  quote: We directly compared the fixation- and image-onset latencies in 787 neurons for which we
+    could estimate both with bootstrap s.d. < 25 ms. The two latencies covaried across neurons (
+    Fig. 5c ; r = 0.27, P < 10 −4 ). Fixation-onset latencies were statistically smaller than
+    image-onset latencies by 19 ± 29 ms (mean ± s.d. across neurons; P < 10 −62 , one-tailed
+    Wilcoxon signed-rank test)
+  depends_on:
+  - fig5ab-latency
+  statistics:
+  - about: correlation of the two latencies
+    test: permutation test of Pearson correlation
+    statistic: r = 0.27
+    p: 0.0001
+    p_relation: "<"
+    n: 787 neurons
+  - about: fixation-onset against image-onset latency
+    test: one-tailed Wilcoxon signed-rank test
+    p: 1.0e-62
+    p_relation: "<"
+    n: 787 neurons
+  expected:
+  - quantity: neurons with both latencies
+    value: 787
+    tolerance: 78.7
+  - quantity: Pearson r between latencies
+    value: 0.27
+    tolerance: 0.027
+  - quantity: image-onset minus fixation-onset latency, mean
+    value: 19
+    tolerance: 29
+    unit: ms
+  criterion: Fixation-onset latency as in fig5ab-latency with the strict criteria (s.d. below 25
+    ms); image-onset latency from zeroth-fixation return self-consistency, the time it rises above
+    half its peak nearest a central time, with the same hierarchy and bootstraps (Methods,
+    Response latency estimates), image-onset latency clamped above 0 (Postprocessing/Latency);
+    fixation-selective neurons with both kept. The tolerance on the mean is the stated s.d. across
+    neurons. Reproduced when the counts and r are within tolerance, the correlation permutation P
+    < 1e-4, and the one-tailed Wilcoxon P < 1e-62 with fixation-onset latencies smaller.
+- id: fig5f-no-individual-face-prediction
+  statement: Without saccade matching, the fraction of face neurons responding more to
+    nonface-to-face than nonface-to-nonface saccades exceeded chance before fixation onset in all
+    monkeys; with matched saccades it did so only after fixation onset.
+  source: Results, Limited evidence for predictive remapping, paragraph 3; Figure 5f
+  quote: Without matching saccades, this fraction exceeded the chance level before fixation onsets
+    in all monkeys ( Fig. 5f , left), consistent with the population-level statistics ( Fig. 2e ).
+    With matched saccades, more neurons than chance showed statistical differences only after
+    fixation onsets ( Fig. 5f , right).
+  data: with_inputs
+  depends_on:
+  - fig2b-face-neurons
+  criterion: Face neurons and saccade categories as in fig2e-face-responses-follow-fixation.
+    Matching pairs each nonface-to-face saccade with a nonface-to-nonface saccade starting within 1
+    dva and ending at least 4 dva away (Fig. 5d legend; script_1b). Per neuron and 10-ms time
+    point, the one-tailed tests named, with FDR at 0.01 per time point across neurons
+    (Summary/Fig 5ef); the code's paired test is the Wilcoxon signed-rank test. Chance is 0.01 (the
+    notebook's dashed line). "Exceeded chance" is read as (a) the fraction above 0.01, and (b) the
+    lower bound of its bootstrap 95% CI above 0.01. Reproduced when, under one reading, every
+    monkey exceeds chance at some time before 0 without matching, and with matching no monkey does
+    before 0 while some do after.
+- id: fig5hi-no-individual-feature-prediction
+  statement: No individual neuron had significantly higher self-consistency before fixation onset
+    for return-fixation pairs than for matched nonreturn pairs.
+  source: Results, Limited evidence for predictive remapping, paragraph 4; Figure 5h and 5i
+  quote: Figure 5h , right, and 5i compare matched saccades and show that no individual neuron had
+    significantly higher self-consistency before fixation onsets than explained by presaccadic
+    inputs.
+  depends_on:
+  - fig3b-visually-selective
+  criterion: A claim of absence, judged on the paper's test. Visually selective neurons; for each
+    current-return pair, each saccade matched as in fig5f (start within 1 dva, end at least 4 dva
+    away) and the two match saccades must not form a return pair (Fig. 5g legend;
+    script_2b); per neuron and time bin (T), the one-tailed permutation test of return minus match
+    self-consistency (lib/self_consistency.py, 10,000 permutations), FDR at 0.01. Reproduced when
+    no neuron is significant in any bin ending before fixation onset; not reproduced when any is.
+    The number of significant neurons per bin is reported either way.
+- id: fig6b-models-predict-free-viewing
+  statement: Image-computable models (a pretrained ViT plus a linear mapping) predicted single-fixation
+    free-viewing responses and captured a similar fraction of the explainable response during
+    zeroth and nonzeroth fixations.
+  source: Results, Computational models predicted per-fixation responses, paragraph 2; Figure 6b
+  quote: Models captured a similar fraction of the explainable (that is, self-consistent) responses
+    during passive-viewing-like zeroth fixations and free viewing (nonzeroth fixations).
+  data: with_inputs
+  depends_on:
+  - fig3b-visually-selective
+  criterion: Images from OSF (sde8m); timm vit_large_patch16_384, layer blocks.13.attn.qkv, features
+    averaged over tokens (3,072 dimensions); 4 x 4 dva fixation-centred patches on a 1-dva grid,
+    padded with gray; Ridge regression alpha 1e5; fivefold cross-validation across images; Pearson
+    r on held-out fixations; normalised fit = (r divided by return self-consistency, values <= 0
+    excluded, clipped to 0 to 1) squared (Methods, Computational model). Responses in the 200-ms
+    window after latency (L); the Methods do not name the window for Fig. 6b, and the code sets it
+    (Analysis/run_one_sess_6_fig6.sh runs script_5a with t_win 200; Summary/Fig 6b uses the
+    rsc_1pt return self-consistency as the ceiling for both fixation types). Means per monkey then over monkeys, bootstrap 95% CI. The paper gives
+    no test of "similar"; readings are (a) the CIs of zeroth and nonzeroth fits overlap in every
+    area, (b) in most areas. Reproduced when the fits are above zero in every area and (a) holds;
+    partially reproduced under (b) alone.
+- id: fig6d-example-rf
+  statement: The model-mapped RF of an example CIT neuron contained a focal region of high model fit
+    about 3 dva across, and free-viewing RFs agreed with conventionally mapped RFs.
+  source: Results, Models revealed retinotopic RFs, paragraph 2; Figure 6d; Extended Data Fig. 7
+  quote: The RF contains a focal region of high model fit about 3 dva across. RFs inferred from
+    free-viewing data were consistent with conventionally mapped RFs in this and other arrays (
+    Extended Data Fig. 7 ; example neuron from Pa array 1).
+  data: with_inputs
+  depends_on:
+  - fig6b-models-predict-free-viewing
+  expected:
+  - quantity: example RF extent
+    value: 3
+    tolerance: 0.3
+    unit: dva
+  criterion: Model-based RF mapping as in the Methods (15 x 15 grid of 2 x 2 dva patches at -7 to 7
+    dva, one model per offset, then the peak-location weights projected to a scalar map correlated
+    with responses; maps clipped at 0 and squared, Gaussian fit). The example neuron is the one in
+    Fig. 6d from Pa array 1 (Summary/Fig 6de names it). What "about 3 dva across" measures is open;
+    the readings are (a) the Gaussian FWHM (2.355 x sqrt(ab), the RF size measure of the Extended
+    Data Fig. 8 legend) and (b) twice the geometric-mean Gaussian s.d.; either within tolerance
+    holds. Agreement with conventional mapping needs the flashed-stimulus mapping sessions; the
+    paper gives no test of "consistent", so the rule here is chosen, not the paper's. It holds
+    when, for the arrays with both, the median model RF centre lies within the m.a.d. of the
+    conventional centre.
+- id: fig6f-rf-follows-saccade
+  statement: Across areas, RF 1 was more evident before the saccade and RF 2 after it, and RF 2
+    evidence exceeded the midpoint control only after saccade onset.
+  source: Results, Models revealed retinotopic RFs, paragraphs 4 and 5; Figure 6f
+  quote: RF 2 evidence exceeded the midpoint control only after saccade onsets at the population
+    level ( Fig. 6f , top horizontal purple bars)
+  data: with_inputs
+  depends_on:
+  - fig6d-example-rf
+  statistics:
+  - test: one-tailed permutation test, population level, per time bin
+    p: 0.01
+    p_relation: "<"
+    corrected: FDR
+  criterion: RF maps anchored to the pre-saccadic fixation, the post-saccadic fixation and their
+    midpoint, responses aligned to saccade onset in 50-ms bins from -375 to 375 ms in 25-ms steps,
+    each bin modelled separately; RF presence is the Gaussian goodness-of-fit across the 5 x 4
+    directed pairs of CV splits (Methods). Population test of C, RF 2 minus midpoint, one-tailed
+    (Summary/Fig 6f). "After saccade onset" is read as bins whose centre, or as bins whose start,
+    is at or after 0 ms. Reproduced when, in every area, under one reading, all significant RF 2
+    bins are after onset, and RF 1 exceeds RF 2 before onset and RF 2 exceeds RF 1 after it.
+- id: fig7d-no-expansion-limited-prediction
+  statement: The midpoint RF evidence peaked with RF 1 and RF 2, unlike perisaccadic expansion; V4
+    showed significantly higher predictive RF 2 evidence than match saccades from -50 to 0 ms
+    relative to saccade onset; no similar evidence was found for history integration.
+  source: Results, Modeling showed no perisaccadic RF prediction or expansion, paragraphs 2 and 3;
+    Figure 7d
+  quote: Population-level statistical tests identified a time window (−50 to 0 ms to saccade onsets)
+    in which V4 neurons had significantly higher predictive RF 2 evidence than for match saccades,
+    even after adjusting for overall lower model fits due to imperfect matching ( Fig. 7d ).
+  data: with_inputs
+  depends_on:
+  - fig6f-rf-follows-saccade
+  statistics:
+  - test: one-tailed permutation test, population level, per time bin
+    p: 0.01
+    p_relation: "<"
+    corrected: FDR
+  criterion: Saccade-normalised maps at relative positions -0.5 to 1.5 in steps of 0.25 (Methods);
+    match saccades as in fig5f; the match RF 2 course adjusted by the linear fit of the match RF 1
+    course to the original over all neurons (Methods, Adjusting model fit). Population test of C,
+    RF 2 original minus adjusted match, one-tailed (Summary/Fig 7cd). Reproduced when V4 has
+    significant bins within -50 to 0 ms; the midpoint peak time and the RF 1 and RF 2 peak times
+    are reported per area (the expansion part holds when the midpoint peaks within one bin of
+    either; this margin is chosen here, the paper gives none). For history integration the paper
+    names no test and judges by eye (solid against dashed green lines); the same test on RF 1
+    original minus adjusted match after saccade onset is reported as a check, and the claim's
+    history part holds when it finds no significant bin after 50 ms (a cut chosen here). The
+    adjustment is fitted to the RF 1 courses themselves, so this check is weak, and the curves are
+    shown.
+- id: ed9b-well-fit-prediction
+  statement: Among well-fit neurons (normalised fit at least 0.5), V4 still showed predictive RF 2
+    activity, and V2 and AIT additionally showed significant differences from -25 to 25 ms relative
+    to saccade onset.
+  source: Results, Modeling showed no perisaccadic RF prediction or expansion, paragraph 3; Extended
+    Data Fig. 9b
+  quote: Considering only well-fit neurons, the V4 population still showed predictive RF 2 activity,
+    while the V2 and AIT populations additionally showed statistically significant differences −25
+    to 25 ms relative to saccade onset ( Extended Data Fig. 9b ).
+  data: with_inputs
+  depends_on:
+  - fig7d-no-expansion-limited-prediction
+  criterion: As fig7d-no-expansion-limited-prediction, restricted to neurons with normalised model
+    fit of at least 0.5 in fig6b. Reproduced when V4 has a significant bin before 0 ms and V2 and
+    AIT each have a significant bin centred at 0 ms (the -25 to 25 ms bin); partially reproduced
+    when two of the three hold.
+checks:
+- date: 2026-12-09
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - fig3b-visually-selective, fig3c-gaze-specific, fig2b-few-fsi-differ, fig5f-no-individual-face-prediction, fig5hi-no-individual-feature-prediction. Removed the statistics entries. Each was the per-neuron significance threshold used to count neurons (the protocol's example of a method, not a result); every criterion still names the test, so nothing an attempt needs was lost. The population-level per-bin tests of fig2e, fig3h, fig6f and fig7d are results and stay.
+  - dataset-scale. Tolerance on the 13 monkeys set to 0 (was 1.3); a subject count is a small integer, judged exactly as in areas-per-monkey.
+  - fig3h-gaze-specific-dynamics. The Fig. 3h legend says one-tailed tests in each direction, while the criterion did not say which reading is the main one. Under the protocol the paper comes before its code, so the legend's tests are now the main reading and the code's two-sided test (Summary/Fig 3h, stat_tests 'two-sided') is a variant.
+  - ed2a-within-between. The criterion said Extended Data Fig. 2a pools areas; neither the legend nor the code (no Summary notebook for that panel) says so. Pooled and per-area readings are now both named.
+  - ed2bc-zeroth-vs-nonzeroth. The tolerance on the 0.03 difference went from 0.003 to 0.005 (half a unit of the printed precision), with the reason stated; 10% was finer than the rounding of a one-digit value.
+  - fig6b-models-predict-free-viewing. The Methods name the fixed window for Figs. 2b, 3b, 3c and 5b, and for 6c and 6d, but not for 6b. The criterion now cites the code that sets it (run_one_sess_6_fig6.sh, t_win 200) and says the Methods leave it open.
+  - fig6d-example-rf. Reading "about 3 dva across" as the FWHM was a choice the paper does not make. FWHM and twice the s.d. are now named as readings. The agreement rule with conventional RFs is now marked as chosen here.
+  - fig7d-no-expansion-limited-prediction. The one-bin margin for the midpoint peak and the 50-ms cut for history are now marked as chosen here. The criterion notes that the match adjustment is fitted on the RF 1 courses, which makes the history check weak.
+  - fig2e-face-responses-follow-fixation. The 50-ms moving average sampled every 10 ms is now cited to script_1a, with a note that the Methods give no binning for these courses.
+  - Verified against the code at the cited commit. The FSI excludes face fixations followed by a face fixation (script_1a, fix_is_face & ~next_fix_is_face). The face-to-face against nonface-to-face test is two-sided (script_1a stat_tests_sacc). Fig. 5a,b use fixation_selective units and fix_on_latency-more. All three match the criteria.
+  - Open. Several judging rules the paper does not give remain this file's choices and are labelled so in each criterion. These are the fig1g windows, the fig2e-face-adaptation window, "remained different" in fig4c, "similar" in fig6b, and the partial-reproduction thresholds.
+  - Open. fig5c sets the tolerance on the mean difference (19 ms) to the stated s.d. across neurons (29 ms), as the protocol's "stated spread" allows. That tolerance is wide for a mean over 787 neurons. The one-tailed Wilcoxon test in the criterion keeps the claim's direction.
+  - Open. Some minor findings have no claim. These are Fig. 5h left (neuron-level current against previous), Extended Data Fig. 3 (other presentation durations), Extended Data Fig. 6 (RF mapping validated on simulated responses) and Extended Data Fig. 8 (RF summary per array). None is a main finding.

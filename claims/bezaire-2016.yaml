@@ -1,0 +1,1082 @@
+# Claims for Bezaire, Raikov, Burk, Vyas and Soltesz (2016), eLife 5:e18566,
+# doi:10.7554/elife.18566, on CRCNS sim-1.
+# Provenance: written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"),
+# 2026-12-08, protocol pilot-20 as stated in docs/protocol.md.
+#
+# Text read: the version of record, open access, as served by Europe PMC (PMC5313080, JATS
+# flattened to paper/10.7554-elife.18566.txt): main text, figure legends, figure supplements and
+# source-data legends, Tables 1 to 7, Materials and methods, Discussion and Appendix 1 (experimental
+# and model cell characterization, inhibitory connectivity, ion channels). No PDF was supplied;
+# the tables are readable in the flattened text, so no figure or table had to be opened. The
+# figures themselves (bar heights of Figure 6, the histograms of Figure 5A) were not seen; the
+# numbers behind Figure 6 are in Table 7, and those behind Figure 5 in Table 5. The Appendix
+# single-cell and paired-recording characterizations (Figure 2, Appendix 1 figures) come from
+# single-cell simulations that are not network results; no claim was written for them.
+# The data descriptor paper/sim-1.data-description.txt was read only to know which simulations
+# the dataset is meant to hold (the 4 s control, the Figure 6 perturbations, the benchmarks).
+#
+# Code read:
+#   - SimTracker, the paper's analysis tool (Methods, Analysis of simulation results;
+#     Accessibility), GitHub mbezaire/SimTracker, commit 94fd13983d2aceb9ebc6d77a2ae337d71cca486f
+#     (2016-12-02, "pulling over from mercurial"). Files used: outputtypes/plot_spectral.m (SDF
+#     and Welch periodogram, theta, gamma and peak search), outputtypes/plot_phasemod.m (spike
+#     theta phases, modulation, Rayleigh test), outputtypes/mikkofilter.m (LFP band-pass),
+#     outputtypes/NearElectrode.m (cells near the electrode), outputtypes/plot_firingrates.m,
+#     getoscphaseamp.m (Hilbert phase and envelope), mynormpdf.m.
+#   - The model code, GitHub mbezaire/ca1, commit f6fdf4fceca5f2ddc92121e83b340c7cb0f4d58a (the
+#     current version; the paper names ModelDB 187604 as the version used and Open Source Brain
+#     nc_ca1 as the most recent; the ModelDB copy was not read). Used for the parameter files
+#     datasets/conndata_430.dat and conndata_431.dat (neurogliaform output weights, claim
+#     gabaa-weight-300x) and setupfiles/*_lfp.hoc.
+#   - FinalMakePaperFigs.m and GABAab.m in SimTracker refer to dissertation runs and saved .mat
+#     files, not to the runs of this paper; they fix no detail used below.
+#
+# Data the paper used: simulations, not recordings. A full-scale model of the isolated rat CA1
+# in parallel NEURON 7.4: 338,740 cells (311,500 pyramidal cells; interneurons 1470 axo-axonic,
+# 2210 bistratified, 3600 CCK+ basket, 8810 ivy, 3580 neurogliaform, 1640 O-LM, 5530 PV+ basket,
+# 400 Schaffer collateral-associated) and 454,700 artificial afferent cells (CA3 and ECIII),
+# each firing an independent Poisson train. Time step 0.01 to 0.025 ms; runs of 2000 or 4000 ms
+# (except one 1600 ms run in Figure 6D; the paper does not say which). The control network
+# (afferents at 0.65 Hz) was run for 4 s (Figures 3 to 5, Table 5). Perturbations (Figure 6, Table 7): afferent rates 0.2 to 1.4 Hz; output of
+# each cell type muted; pyramidal-to-pyramidal connections doubled, halved or removed; 50% muting
+# of PV+ or SOM+ outputs; all interneurons given one electrophysiological profile (PV+ basket,
+# CCK+ basket, neurogliaform, O-LM); stepwise conversion of all interneurons to PV+ basket cells,
+# with a variable resting potential (SD 8 mV); the all-PV+ network at afferent rates 0.01 to
+# 1.2 Hz; neurogliaform GABA-B removed (GABA-A only) or replaced by a strengthened GABA-A
+# (GABA-A strong), three statistically independent runs each with three controls. Benchmark
+# runs on Comet and Stampede (Table 2). Variables recorded per run: all spike times and gids,
+# cell positions, cell type ranges, an LFP analog (Schomburg et al. 2012 method, electrode in
+# stratum pyramidale at longitudinal 200 um, transverse 500 um, 120 um from the base of stratum
+# oriens), somatic traces of selected cells, connection counts, run times and memory.
+#
+# Methods fixed by the paper and its code, used by the criteria below:
+#   - Local cells. Cells within 100 um of the reference electrode point (Figure 5 legend, Figure
+#     6 legend, Figure 4 supplement 1 legend). NearElectrode.m measures the distance in the
+#     longitudinal-transverse (XY) plane only, from soma positions, against the electrode point.
+#   - Spike density function (SDF). Methods, Spike density function; plot_spectral.m compfft.
+#     Spikes of the local cells of a type with time above the crop of 50 ms and below the end of
+#     the window, counted in 1 ms bins, convolved with a Gaussian of SD 3 ms (normal pdf sampled
+#     at -9 to +9 ms, 'same' convolution), mean subtracted.
+#   - Spectrum. Methods, Oscillations; plot_spectral.m: MATLAB pwelch(sdf,[],[],[],1000,
+#     'onesided','power'), that is 8 segments with 50% overlap, Hamming window, nfft the larger
+#     of 256 and the next power of two of the segment length, power (not density) scaling. On a
+#     1950-sample SDF this gives a 512-point FFT and a 1.953 Hz frequency grid, which is why the
+#     paper's frequencies are 5.9, 7.8, 9.8 Hz and so on. Theta peak is the maximum within 5 to
+#     10 Hz inclusive, gamma within 25 to 80 Hz, overall peak within above 2 to 100 Hz
+#     (plot_spectral.m, 'table' output, which is the layout of Table 7). Theta power in Figure 6
+#     is the power at the theta peak (Figure 6 legend).
+#   - Window. plot_spectral.m hard-codes the window end at 2000 ms (timewindow=2000), so the
+#     spectra use 50 to 2000 ms; Figure 4 supplement 1 says the full simulation except the first
+#     50 ms. These agree for 2000 ms runs and differ for the 4000 ms control and the one 1600 ms run
+#     of Figure 6D (open detail 1).
+#   - Spike phases and modulation. Methods, Spike phases and theta modulation; plot_phasemod.m.
+#     The LFP analog is band-passed 5 to 10 Hz (mikkofilter.m, Kaiser-window FIR, 1 Hz transition
+#     bands, 35 dB, used by plot_phasemod.m when the run is longer than 3500 ms); troughs are the
+#     local minima of the filtered LFP; each spike after 50 ms is given a phase by linear
+#     interpolation between the troughs before and after it, trough = 0/360 degrees; a type's
+#     preferred phase is the angle of the mean resultant vector of its spike phases, the
+#     modulation level is its length, and theta modulation is tested with the Rayleigh test
+#     (circ_rtest). Local cells only when cell positions are loaded (open detail 2).
+#   - Firing rates. Methods, Firing rates; plot_firingrates.m. Spikes after 50 ms of all cells of
+#     a type, divided by the number of cells of the type and by (duration - 50 ms); an alternate
+#     rate divides by the active cells only.
+#   - Theta-gamma coupling. Methods, Cross correlation of theta and gamma; getoscphaseamp.m. LFP
+#     analog band-passed 5 to 10 Hz and 25 to 80 Hz (mikkofilter.m), Hilbert transform of each;
+#     theta phase = angle of the analytic signal in degrees + 180, so the trough is 0/360; gamma
+#     envelope = modulus of the analytic gamma signal.
+#   - GABA-B test. Methods, Statistical comparison of theta power: three runs per condition and
+#     an ANOVA on theta power among the conditions.
+#
+# Details the paper and code leave open, with the readings named in the criteria:
+#   1. Window of the 4 s control spectra. (a) 50 to 2000 ms, as the code's fixed window gives;
+#      (b) 50 to 4000 ms, as the Figure 4 supplement 1 legend says.
+#   2. Cells in Table 5. (a) local cells within 100 um, as the Figure 5 legend says and the code
+#      does when positions are loaded; (b) all cells of the type, as the Methods ("all the spikes
+#      of that cell type") and the Figure 5 source-data legends ("All spike times from all ...
+#      cells") can be read. Firing rates in Table 5 follow plot_firingrates.m (all cells), with
+#      the active-cell rate of the Methods as reading (b).
+#   3. The control run of Table 7 and Figure 6. The paper does not name it. (a) the 4 s control
+#      of Figures 3 to 5, analysed per detail 1; (b) one of the 2000 ms control repeats run for
+#      Figure 6H. The Ctrl row is the same in every block of Table 7, so one run is meant.
+#   4. Distance to the electrode. (a) XY plane, as NearElectrode.m; (b) three-dimensional, with
+#      the electrode height of 120 um given in the Methods, LFP analog.
+#   5. Spectrogram of Figure 4A. A Goutagny et al. (2009) script around Chronux mtspecgramc; its
+#      window, step, time-bandwidth and taper count are not given (claim fig4a-theta-stable).
+#   6. How "theta absent" is judged. The paper's figure supplement 1 of Figure 6 says the
+#      oscillation was "shifted out of range" or theta "disrupted"; Table 7 lists, per condition,
+#      the theta peak and the overall peak (above 2 to 100 Hz). The criteria read theta as lost
+#      when the overall peak of the pyramidal SDF lies outside 5 to 10 Hz or no local pyramidal
+#      cell spiked, and as kept when it lies inside; this reading matches every row of Table 7
+#      against the paper's text, and is stated as the reader's.
+schema_version: 2
+paper: doi:10.7554/elife.18566
+claims:
+- id: network-size
+  statement: The full-scale model contains 338,740 cells, 311,500 pyramidal cells and 27,240
+    interneurons (1470 axo-axonic, 2210 bistratified, 3600 CCK+ basket, 8810 ivy, 3580
+    neurogliaform, 1640 O-LM, 5530 PV+ basket and 400 Schaffer collateral-associated cells),
+    with 454,700 artificial afferent cells and 5.19 billion synaptic connections.
+  source: Results, Development of a data-driven, full-scale model of the isolated CA1, paragraph 1;
+    Figure 1D; Appendix 1, section headings of each cell type
+  quote: The model network contained 338,740 cells (similar to the biological CA1 in rats,
+    including 311,500 pyramidal cells and 27,240 interneurons) ... the network also incorporated
+    454,700 artificial stimulating cells ... for a total of 5.19 billion synaptic connections in
+    the model network
+  expected:
+  - quantity: model cells
+    value: 338740
+    tolerance: 0
+  - quantity: pyramidal cells
+    value: 311500
+    tolerance: 0
+  - quantity: interneurons
+    value: 27240
+    tolerance: 0
+  - quantity: axo-axonic cells
+    value: 1470
+    tolerance: 0
+  - quantity: bistratified cells
+    value: 2210
+    tolerance: 0
+  - quantity: CCK+ basket cells
+    value: 3600
+    tolerance: 0
+  - quantity: ivy cells
+    value: 8810
+    tolerance: 0
+  - quantity: neurogliaform cells
+    value: 3580
+    tolerance: 0
+  - quantity: O-LM cells
+    value: 1640
+    tolerance: 0
+  - quantity: PV+ basket cells
+    value: 5530
+    tolerance: 0
+  - quantity: Schaffer collateral-associated cells
+    value: 400
+    tolerance: 0
+  - quantity: artificial afferent cells
+    value: 454700
+    tolerance: 0
+  - quantity: synaptic connections
+    value: 5.19e+9
+    tolerance: 0.519e+9
+  criterion: Cell counts are model constants, so their tolerance is zero. Counts are taken from
+    the cell type ranges of the control run of Figures 3 to 5. The synapse total is the sum over
+    all connections of the synapses each comprises, local and afferent, as Table 1 counts
+    synapses. The entries of Table 1 sum to 5.14e9, not 5.19e9, and their rounding cannot
+    account for the difference, so the paper does not say exactly what the 5.19 billion
+    counts; the total therefore keeps the default 10% tolerance, and the run's total is
+    reported beside both 5.19e9 and the Table 1 sum of 5.14e9. Reproduced when every cell
+    count matches and the total is within tolerance.
+- id: table1-synapse-counts
+  statement: The numbers of synapses between each pair of presynaptic and postsynaptic cell
+    types are those of Table 1, the largest being CA3 to pyramidal cells (3.73e9).
+  source: Table 1
+  quote: Number of synapses between each cell type. Connections between cells generally comprise
+    1–10 synapses each.
+  expected:
+  - quantity: CA3 to pyramidal synapses
+    value: 3.73e+9
+    tolerance: 0.005e+9
+  - quantity: ECIII to pyramidal synapses
+    value: 8.09e+8
+    tolerance: 0.005e+8
+  - quantity: pyramidal to pyramidal synapses
+    value: 6.14e+7
+    tolerance: 0.005e+7
+  - quantity: PV+ basket to pyramidal synapses
+    value: 5.83e+7
+    tolerance: 0.005e+7
+  - quantity: ivy to pyramidal synapses
+    value: 1.28e+8
+    tolerance: 0.005e+8
+  - quantity: neurogliaform to pyramidal synapses
+    value: 4.36e+7
+    tolerance: 0.005e+7
+  depends_on:
+  - network-size
+  criterion: Every entry of Table 1 (presynaptic rows, including CA3 and ECIII, by postsynaptic
+    columns) is compared with the synapse count from the run's connection records of the
+    control network; tolerance is half the last printed digit, as the table prints three
+    digits, and an entry printed 0.00e+00 must be zero. Reproduced when every entry matches;
+    partially reproduced when at least 90% of entries match (the reader's threshold).
+- id: table2-benchmarks
+  statement: Simulation times of the benchmark runs fall from about 2600 s on 1680 to 1728
+    Comet processors to 1642 s on 3488 Stampede processors, with load balance of 0.999 or more.
+  source: Table 2; Results, Development of a data-driven, full-scale model of the isolated CA1,
+    paragraph 1
+  quote: Simulation time, exchange time, and load balance for simulations executed on various
+    supercomputers and numbers of processors.
+  expected:
+  - quantity: sim time, Comet, 1680 processors
+    value: 2610.28
+    tolerance: 261.0
+    unit: s
+  - quantity: sim time, Comet, 1704 processors
+    value: 2566.76
+    tolerance: 256.7
+    unit: s
+  - quantity: sim time, Comet, 1728 processors
+    value: 2601.22
+    tolerance: 260.1
+    unit: s
+  - quantity: sim time, Comet via NSG, 1728 processors
+    value: 2060.88
+    tolerance: 206.1
+    unit: s
+  - quantity: sim time, Stampede via NSG, 2048 processors
+    value: 2471.64
+    tolerance: 247.2
+    unit: s
+  - quantity: sim time, Stampede, 2048 processors
+    value: 2578.32
+    tolerance: 257.8
+    unit: s
+  - quantity: sim time, Stampede, 2528 processors
+    value: 2189.56
+    tolerance: 219.0
+    unit: s
+  - quantity: sim time, Stampede, 3008 processors
+    value: 1844.22
+    tolerance: 184.4
+    unit: s
+  - quantity: sim time, Stampede, 3488 processors
+    value: 1641.91
+    tolerance: 164.2
+    unit: s
+  criterion: Simulation time per benchmark run as recorded by the run (run time and receipt
+    records), matched to the table rows by supercomputer and processor count. Load balance and
+    exchange time are compared where the run records them (load balance 0.999 to 1.000).
+    Reproduced when all nine times are within tolerance.
+- id: resources-4s
+  statement: A four-second simulation of the full-scale model needs 3 to 4 TB of RAM and four
+    hours on about 3000 processors, or up to 12 hours when a high-accuracy LFP analog is computed.
+  source: Results, Development of a data-driven, full-scale model of the isolated CA1, paragraph 1
+  quote: For a four second simulation, the full-scale model required 3–4 terabytes (TB) of RAM
+    and four hours of execution time on a supercomputer using ~3000 processors (or up to 12 hr
+    for simulations calculating a high-accuracy local field potential (LFP) analog)
+  expected:
+  - quantity: RAM for a 4 s simulation, lower bound
+    value: 3
+    tolerance: 0.3
+    unit: TB
+  - quantity: RAM for a 4 s simulation, upper bound
+    value: 4
+    tolerance: 0.4
+    unit: TB
+  - quantity: execution time without high-accuracy LFP
+    value: 4
+    tolerance: 0.4
+    unit: h
+  - quantity: execution time with high-accuracy LFP, upper bound
+    value: 12
+    tolerance: 1.2
+    unit: h
+  criterion: From the memory and run-time records of the 4000 ms runs. Total memory is the sum
+    over processors of the last memory reading; time is the run's recorded execution time. The
+    claim holds when total memory lies in 2.7 to 4.4 TB (the range widened by 10% of each
+    bound), a 4 s run without high-accuracy LFP takes 3.6 to 4.4 h, and a run with it takes
+    no more than 13.2 h. Run times scale with the processor count, so runs far from 3000
+    processors are reported but judged only on memory. Not testable for the time part when
+    no 4 s run without LFP is present.
+- id: fig4-pyr-theta-peak
+  statement: In the control network the spike density function of the local pyramidal cells
+    peaks in the theta range at 7.8 Hz, which is also the overall peak; its gamma peak is at
+    25.4 Hz.
+  source: Results, Emergence of spontaneous theta and gamma oscillations, paragraph 1; Figure 4;
+    Table 7, Ctrl row
+  quote: The pyramidal cell spikes ( Figures 3C and D ) exhibited peak power around the theta
+    frequency of 7.8 Hz ( Figure 4 and Table 7 )
+  expected:
+  - quantity: theta peak frequency, pyramidal SDF
+    value: 7.8
+    tolerance: 0.78
+    unit: Hz
+  - quantity: theta peak power, pyramidal SDF
+    value: 5.0e+5
+    tolerance: 0.5e+5
+  - quantity: gamma peak frequency, pyramidal SDF
+    value: 25.4
+    tolerance: 2.54
+    unit: Hz
+  - quantity: gamma peak power, pyramidal SDF
+    value: 2.0e+5
+    tolerance: 0.2e+5
+  - quantity: overall peak frequency, pyramidal SDF
+    value: 7.8
+    tolerance: 0.78
+    unit: Hz
+  criterion: SDF of the local pyramidal cells and its Welch spectrum as in the header (methods
+    from the Methods and plot_spectral.m). Frequencies lie on a 1.953 Hz grid, so the tolerance
+    admits only the reported bin. Readings of the control run and window per open details 1, 3
+    and 4. Reproduced when, under one reading, all five values are within tolerance; partially
+    reproduced when both frequencies match but a power does not.
+- id: fig4b-celltype-theta
+  statement: The Welch periodograms of the spike density functions of the cell types near the
+    electrode show a dominant network theta frequency of 7.8 Hz.
+  source: Figure 4B legend
+  quote: ( B , D ) Welch’s periodogram of the spike density function for each cell type,
+    normalized by cell type and by displayed frequency range, shows the dominant network
+    frequencies of ( B ) theta (7.8 Hz) and ( D ) gamma (71 Hz)
+  expected:
+  - quantity: theta peak frequency of each cell type's SDF
+    value: 7.8
+    tolerance: 0.78
+    unit: Hz
+  criterion: Per cell type, the SDF of its local cells and the Welch spectrum as in the header;
+    the peak within 5 to 10 Hz. Readings (a) every type with spikes peaks at 7.8 Hz; (b) the
+    type spectra normalized and summed, as the figure overlays them, peak at 7.8 Hz; (c) the
+    Methods (Analysis of simulation results) take the dominant frequency from the spectrum of
+    the LFP analog and say it is identical for the SDF, so the Welch spectrum of the LFP
+    analog peaks at 7.8 Hz within 5 to 10 Hz. Windows and runs per open details 1, 3 and 4.
+    Reproduced when (a) holds under one run and window; partially reproduced when only (b) or
+    (c) holds.
+- id: fig4d-gamma-71hz
+  statement: The network also oscillates in the gamma range (25 to 80 Hz), with a dominant gamma
+    frequency of 71 Hz in the cell-type spike density functions.
+  source: Figure 4D legend; Results, Emergence of spontaneous theta and gamma oscillations,
+    paragraph 2
+  quote: In addition to theta rhythm, the model network displayed gamma oscillations (25–80 Hz;
+    Figures 3B and 4D )
+  expected:
+  - quantity: dominant gamma frequency
+    value: 71
+    tolerance: 7.1
+    unit: Hz
+  criterion: Per cell type, the local-cell SDF and Welch spectrum as in the header; the peak
+    within 25 to 80 Hz. Table 7 gives 25.4 Hz for the pyramidal SDF of the same control, so the
+    71 Hz of Figure 4D cannot be the pyramidal type alone; the paper does not say which types
+    carry it. Readings (a) the majority of interneuron types peak within 71 +- 7.1 Hz; (b) the
+    sum of the normalized type spectra peaks there; (c) the SDF of all local cells pooled peaks
+    there; (d) the Welch spectrum of the LFP analog peaks there within 25 to 80 Hz, as the
+    Methods (Analysis of simulation results) take the dominant gamma frequency from the LFP
+    analog spectrum and say it is identical for the SDF. Reproduced when one reading holds under one run and window (open details 1, 3, 4).
+    The pyramidal gamma peak is reported beside it.
+- id: fig4a-theta-onset
+  statement: Theta appears within one theta period of the start of the simulation, in every
+    measure of network activity.
+  source: Results, Emergence of spontaneous theta and gamma oscillations, paragraph 1
+  quote: In all of these measures of network activity, theta was apparent within one theta
+    period of the simulation start.
+  criterion: The paper names no measure of onset. On the 4 s control, the theta-filtered LFP
+    analog (5 to 10 Hz, mikkofilter.m) and the local pyramidal SDF (before the 50 ms crop) are
+    examined over 0 to 400 ms. Reader's reading, stated as such; the first trough of the
+    filtered LFP falls before 128 ms (one period at 7.8 Hz), the following trough-to-trough
+    intervals lie in 100 to 200 ms (5 to 10 Hz), and the pyramidal spike count per cycle peaks
+    within 90 degrees of the trough from the first full cycle on. Reproduced when all three
+    hold; the first cycle with theta-locked pyramidal firing is reported either way.
+- id: fig4a-theta-stable
+  statement: The theta oscillation is stable, with a steady power level throughout the 4 s
+    control simulation.
+  source: Results, Emergence of spontaneous theta and gamma oscillations, paragraph 1; Figure 4A
+  quote: The theta oscillation was stable, maintaining a steady power level throughout the
+    duration of the oscillation ( Figure 4A )
+  criterion: Spectrogram of the LFP analog of the 4 s control with a multitaper method as in
+    Chronux mtspecgramc (Methods, Oscillations). The script's parameters are not given (open
+    detail 5); readings (a) 1 s windows stepped by 0.1 s, time-bandwidth 3, 5 tapers; (b) 0.5 s
+    windows stepped by 0.05 s, time-bandwidth 2, 3 tapers. Theta power per window is the peak
+    power within 5 to 10 Hz. Reader's threshold, as the paper gives none; reproduced when, after
+    the first window, every window's theta peak lies within 5 to 10 Hz and its power stays
+    within a factor of 2 of the median over windows; the coefficient of variation is reported.
+    The Methods (Oscillations) compute the spectrogram of the pyramidal SDF as well; the same
+    measures on it are reported beside the LFP result.
+- id: fig4c-gamma-at-trough
+  statement: The gamma envelope of the LFP analog is modulated by theta phase, with the largest
+    gamma amplitudes at the theta trough (0/360 degrees).
+  source: Figure 4C; Results, Emergence of spontaneous theta and gamma oscillations, paragraph 2
+  quote: The highest amplitude of the gamma oscillations in the model was observed at the theta
+    trough (0°/360°) in the pyramidal layer LFP analog ( Figure 4C )
+  criterion: Methods, Cross correlation of theta and gamma, with getoscphaseamp.m and
+    mikkofilter.m. Theta phase of each LFP sample (Hilbert, trough 0/360) and gamma envelope
+    (25 to 80 Hz); the mean envelope in 30 phase bins of 12 degrees (the bin count of
+    plot_phasemod.m), over the 4 s control after 50 ms. Reproduced when the bin of largest mean
+    envelope lies within 45 degrees of the trough (315 to 45 degrees; the paper gives no spread,
+    so a quarter cycle centred on the trough is the reader's tolerance) and a Kruskal-Wallis
+    test across bins of the envelope samples, decimated to one per 5 ms, has p < 0.05
+    (the reader's test of modulation, as the paper reports none).
+- id: table5-phases
+  statement: Model cell types fire at preferred theta phases of 163.4 (axo-axonic), 340.0
+    (bistratified), 202.8 (CCK+ basket), 142.1 (ivy), 176.3 (neurogliaform), 334.7 (O-LM), 339.7
+    (pyramidal), 356.8 (PV+ basket) and 197.9 degrees (Schaffer collateral-associated), with the
+    trough at 0 degrees, the pyramidal cells firing around the trough.
+  source: Table 5; Results, Mechanism of theta generation, paragraph 1; Figure 5A
+  quote: Preferred theta firing phases for each model cell type.
+  expected:
+  - quantity: preferred phase, axo-axonic
+    value: 163.4
+    tolerance: 36
+    unit: degrees
+  - quantity: preferred phase, bistratified
+    value: 340.0
+    tolerance: 36
+    unit: degrees
+  - quantity: preferred phase, CCK+ basket
+    value: 202.8
+    tolerance: 36
+    unit: degrees
+  - quantity: preferred phase, ivy
+    value: 142.1
+    tolerance: 36
+    unit: degrees
+  - quantity: preferred phase, neurogliaform
+    value: 176.3
+    tolerance: 36
+    unit: degrees
+  - quantity: preferred phase, O-LM
+    value: 334.7
+    tolerance: 36
+    unit: degrees
+  - quantity: preferred phase, pyramidal
+    value: 339.7
+    tolerance: 36
+    unit: degrees
+  - quantity: preferred phase, PV+ basket
+    value: 356.8
+    tolerance: 36
+    unit: degrees
+  - quantity: preferred phase, Schaffer collateral-associated
+    value: 197.9
+    tolerance: 36
+    unit: degrees
+  criterion: Phases as in the header (Methods, Spike phases and theta modulation, and
+    plot_phasemod.m) on the 4 s control, with cells per open details 2 and 4. Tolerance is 36
+    degrees, 10% of the cycle, as a phase's own value depends on where zero is; differences
+    are circular. Reproduced when, under one reading, all nine phases are within tolerance;
+    partially reproduced when at least seven are.
+- id: table5-modulation
+  statement: Theta modulation levels are 0.07 (axo-axonic), 0.76 (bistratified), 0.10 (CCK+
+    basket), 0.33 (ivy), 0.07 (neurogliaform), 0.76 (O-LM), 0.74 (pyramidal), 0.46 (PV+ basket)
+    and 0.03 (Schaffer collateral-associated), all significant by Rayleigh test.
+  source: Table 5; Materials and methods, Spike phases and theta modulation
+  quote: Preferred theta firing phases for each model cell type.
+  statistics:
+  - about: axo-axonic theta modulation
+    test: Rayleigh test
+    p: 4.58e-130
+  - about: neurogliaform theta modulation
+    test: Rayleigh test
+    p: 1.46e-32
+  - about: Schaffer collateral-associated theta modulation
+    test: Rayleigh test
+    p: 1.13e-07
+  - about: bistratified, CCK+ basket, ivy, O-LM, pyramidal and PV+ basket theta modulation
+    test: Rayleigh test
+    p: 0
+  expected:
+  - quantity: modulation level, axo-axonic
+    value: 0.07
+    tolerance: 0.007
+  - quantity: modulation level, bistratified
+    value: 0.76
+    tolerance: 0.076
+  - quantity: modulation level, CCK+ basket
+    value: 0.10
+    tolerance: 0.01
+  - quantity: modulation level, ivy
+    value: 0.33
+    tolerance: 0.033
+  - quantity: modulation level, neurogliaform
+    value: 0.07
+    tolerance: 0.007
+  - quantity: modulation level, O-LM
+    value: 0.76
+    tolerance: 0.076
+  - quantity: modulation level, pyramidal
+    value: 0.74
+    tolerance: 0.074
+  - quantity: modulation level, PV+ basket
+    value: 0.46
+    tolerance: 0.046
+  - quantity: modulation level, Schaffer collateral-associated
+    value: 0.03
+    tolerance: 0.005
+  depends_on:
+  - table5-phases
+  criterion: Mean resultant length of the spike phases computed for table5-phases, and the
+    Rayleigh test (circ_rtest) on them, same readings. Values printed to two decimals, so a
+    value within the larger of 10% and 0.005 matches. Reproduced when, under one reading, all
+    nine levels match and every Rayleigh p is below 0.05; partially reproduced when at least
+    seven levels match and every p is below 0.05.
+- id: table5-firing-rates
+  statement: Mean firing rates in the control network are 8.9 Hz (axo-axonic), 18.0 (bistratified),
+    54.4 (CCK+ basket), 43.3 (ivy), 55.1 (neurogliaform), 17.4 (O-LM), 6.0 (pyramidal), 0.9 (PV+
+    basket) and 5.2 Hz (Schaffer collateral-associated); pyramidal cells fire more than in vivo.
+  source: Table 5; Figure 5 supplement 1; Results, Emergence of spontaneous theta and gamma
+    oscillations, paragraph 3
+  inferred: The rates are only in Table 5, in its first numeric column, headed "Firing rate
+    (Hz)"; no sentence of the paper states them. The Results sentence on pyramidal firing
+    above in vivo levels gives no number.
+  expected:
+  - quantity: firing rate, axo-axonic
+    value: 8.9
+    tolerance: 0.89
+    unit: Hz
+  - quantity: firing rate, bistratified
+    value: 18.0
+    tolerance: 1.8
+    unit: Hz
+  - quantity: firing rate, CCK+ basket
+    value: 54.4
+    tolerance: 5.44
+    unit: Hz
+  - quantity: firing rate, ivy
+    value: 43.3
+    tolerance: 4.33
+    unit: Hz
+  - quantity: firing rate, neurogliaform
+    value: 55.1
+    tolerance: 5.51
+    unit: Hz
+  - quantity: firing rate, O-LM
+    value: 17.4
+    tolerance: 1.74
+    unit: Hz
+  - quantity: firing rate, pyramidal
+    value: 6.0
+    tolerance: 0.6
+    unit: Hz
+  - quantity: firing rate, PV+ basket
+    value: 0.9
+    tolerance: 0.09
+    unit: Hz
+  - quantity: firing rate, Schaffer collateral-associated
+    value: 5.2
+    tolerance: 0.52
+    unit: Hz
+  criterion: Methods, Firing rates, and plot_firingrates.m, on the 4 s control. Readings (a)
+    spikes after 50 ms of all cells of the type over number of cells and (duration - 50 ms), as
+    the code does; (b) the same over active cells only (the Methods' alternate rate); (c) as
+    (a) but local cells only, as the Figure 5 legend says of all model results; (d) as (a) over
+    the full duration. Reproduced when, under one reading, all nine rates are within tolerance;
+    partially reproduced when at least seven are.
+- id: fig5a-two-phase-groups
+  statement: Interneurons fall into two groups by theta phase; PV+ basket, bistratified and O-LM
+    cells fire most at the trough, while ivy, neurogliaform, CCK+ basket and axo-axonic cells
+    fire least at the trough, an inverted distribution.
+  source: Results, Mechanism of theta generation, paragraph 2; Figure 5A
+  quote: The cells belonging to the first group, including the PV+ basket cells, bistratified
+    cells and O-LM cells, were most likely to fire at the theta trough compared to other theta
+    phases ... the second group of cells, including the ivy and neurogliaform cells, the CCK+
+    basket cells and the axo-axonic cells, fired least around the theta trough
+  depends_on:
+  - table5-phases
+  criterion: Phase histograms of the local cells of each type on the 4 s control, 30 bins per
+    cycle as in plot_phasemod.m, phases as in table5-phases. "At the trough" is read as the bin
+    pair spanning 0/360 degrees (348 to 12 degrees). Reproduced when, for each of the three
+    first-group types, the trough bins hold the histogram maximum or lie within 30 degrees of
+    it, and for each of the four second-group types the trough bins hold the minimum or lie
+    within 30 degrees of it (30 degrees, 2.5 bins, is the reader's allowance, as the paper
+    reads the histograms by eye). The preferred phases of table5-phases are reported beside it.
+- id: fig5c-phase-modulation
+  statement: Theta phase preference and modulation level are correlated across cell types; the
+    types that fire around the trough are all strongly modulated.
+  source: Results, Mechanism of theta generation, paragraph 2; Figure 5C
+  quote: there was a correlation between the phase preference and the strength of modulation
+    ( Figure 5C ; see Materials and methods), with the cells discharging around the trough all
+    showing strong modulation of firing
+  depends_on:
+  - table5-phases
+  - table5-modulation
+  criterion: The paper reports no test. Per cell type (nine, including pyramidal), the circular
+    distance of its preferred phase from 0 degrees and its modulation level, from
+    table5-phases and table5-modulation. Reader's criterion; reproduced when every type whose
+    phase lies within 90 degrees of the trough has a higher modulation level than every type
+    outside it, and the Spearman correlation of distance with modulation is negative. The
+    Spearman rho and its p (n = 9) are reported; with and without the pyramidal cells.
+- id: fig5d-similar-to-anesthetized
+  statement: Five of the seven interneuron types with experimental data (CCK+ basket,
+    axo-axonic, bistratified, O-LM and neurogliaform cells, 71%) have model phase preferences
+    similar to those of anesthetized animals; the largest differences are for PV+ basket and
+    ivy cells.
+  source: Results, Mechanism of theta generation, paragraph 3; Figure 5B and 5D; Table 6
+  quote: Specifically, the majority (71%; 5/7) of the interneuron types for which there were
+    experimental data, including the CCK+ basket, axo-axonic, bistratified, O-LM and
+    neurogliaform cells, showed similar preferential maxima in their firing probabilities in the
+    model ( Figure 5A ) and in vivo ( Figure 5B ). The largest differences between the model and
+    the in vivo phase-preferential firing occurred for the PV+ basket cells and the ivy cells
+  expected:
+  - quantity: fraction of interneuron types with similar phase
+    value: 0.71
+    tolerance: 0
+  depends_on:
+  - table5-phases
+  criterion: Model phases from table5-phases against the anesthetized phases of Table 6 (rat,
+    urethane with ketamine and xylazine); axo-axonic 185, bistratified 1, CCK+ basket 174, ivy
+    31, neurogliaform 196, O-LM 19, PV+ basket 271 and 234 degrees (the nearer of the two is
+    used). The paper gives no threshold for "similar". Reproduced when PV+ basket and ivy cells
+    have the two largest circular differences of the seven types; the seven differences are
+    reported. The experimental phases are taken from the paper's Table 6.
+- id: discussion-axo-pv-state
+  statement: The model axo-axonic phase (163 degrees) is closer to the anesthetized (185) than to
+    the awake phase (251), while the model PV+ basket phase (357) is closer to awake (289 to 310)
+    than to anesthetized data (234 to 271).
+  source: Discussion, Rationale for bases of comparison, paragraph 1
+  quote: the phase preference of the axo-axonic cell in the model (163°) was closer to the
+    anesthetized phase (185°) than to the awake phase (251°), whereas the PV+ basket cells in
+    the model displayed phase preferential firing (357°) closer to data reported from awake
+    (289°–310°) than anesthetized animals (234°–271°)
+  expected:
+  - quantity: model axo-axonic phase
+    value: 163
+    tolerance: 36
+    unit: degrees
+  - quantity: model PV+ basket phase
+    value: 357
+    tolerance: 36
+    unit: degrees
+  depends_on:
+  - table5-phases
+  criterion: Model phases from table5-phases. Reproduced when the axo-axonic phase is circularly
+    nearer 185 than 251 degrees and the PV+ basket phase is nearer the closest of 289 to 310
+    than the closest of 234 to 271 degrees, and both phases are within tolerance.
+- id: scaled-inhibition-sparse-firing
+  statement: With inhibition onto pyramidal cells scaled up to the electron-microscopy synapse
+    counts, only 1% of pyramidal cells are active, firing at 1.8 Hz.
+  source: Results, Emergence of spontaneous theta and gamma oscillations, paragraph 3
+  quote: In simulations with the model containing this rationally scaled up inhibition, only 1%
+    of the pyramidal cells were active, and they fired at a low rate of 1.8 Hz (data not shown)
+  expected:
+  - quantity: fraction of pyramidal cells active
+    value: 0.01
+    tolerance: 0.001
+  - quantity: firing rate of active pyramidal cells
+    value: 1.8
+    tolerance: 0.18
+    unit: Hz
+  criterion: In the scaled-up-inhibition run (the paper shows no data and names no run), active
+    means at least one spike after 50 ms; the rate is the active-cell rate of the Methods,
+    Firing rates. Reproduced when both values are within tolerance. Blocked when no such run
+    is present.
+- id: fig6a-excitation-levels
+  statement: Spontaneous theta appears only at some afferent excitation levels; below 0.65 Hz
+    theta falls apart, and above 0.80 Hz theta power drops as the frequency rises out of the
+    theta range.
+  source: Results, Perturbation experiments, paragraph 1; Figure 6A; Figure 6 supplement 1A;
+    Table 7, tonic excitation block
+  quote: When the excitation level decreased below 0.65 Hz, the theta rhythm fell apart, and when
+    the excitation level increased beyond 0.80 Hz, theta power also started to drop
+    significantly as the oscillation frequency rose out of theta range
+  expected:
+  - quantity: theta power, 0.40 Hz
+    value: 5.6e+4
+    tolerance: 0.56e+4
+  - quantity: overall peak frequency, 0.40 Hz
+    value: 13.7
+    tolerance: 1.37
+    unit: Hz
+  - quantity: theta power, 0.50 Hz
+    value: 8.1e+4
+    tolerance: 0.81e+4
+  - quantity: overall peak frequency, 0.50 Hz
+    value: 19.5
+    tolerance: 1.95
+    unit: Hz
+  - quantity: theta power, 0.80 Hz
+    value: 7.8e+5
+    tolerance: 0.78e+5
+  - quantity: theta peak frequency, 0.80 Hz
+    value: 9.8
+    tolerance: 0.98
+    unit: Hz
+  - quantity: theta power, 1.00 Hz
+    value: 6.8e+5
+    tolerance: 0.68e+5
+  - quantity: theta power, 1.20 Hz
+    value: 5.1e+5
+    tolerance: 0.51e+5
+  - quantity: overall peak frequency, 1.20 Hz
+    value: 11.7
+    tolerance: 1.17
+    unit: Hz
+  - quantity: theta power, 1.40 Hz
+    value: 1.9e+5
+    tolerance: 0.19e+5
+  - quantity: overall peak frequency, 1.40 Hz
+    value: 11.7
+    tolerance: 1.17
+    unit: Hz
+  - quantity: theta power, 0.20 Hz (no pyramidal spikes)
+    value: 0
+    tolerance: 0
+  criterion: Pyramidal SDF spectra of the runs at afferent rates 0.2, 0.4, 0.5, 0.8, 1.0, 1.2 and
+    1.4 Hz, against the control (open detail 3), methods as in the header. The pattern (open
+    detail 6) is that theta is lost at 0.2, 0.4 and 0.5 Hz (no spikes, or overall peak outside 5
+    to 10 Hz), kept at 0.65, 0.8 and 1.0 Hz, and lost again at 1.2 and 1.4 Hz with overall peaks
+    above 10 Hz and theta power falling from 0.8 to 1.4 Hz. Reproduced when the pattern holds and
+    the values are within tolerance; partially reproduced when the pattern holds and some values
+    miss; not reproduced when the pattern fails. The paper reports no test for "significantly".
+- id: fig6b-muting-cell-types
+  statement: Muting pyramidal cell output abolishes theta; muting PV+ basket, axo-axonic,
+    bistratified, CCK+ basket or neurogliaform cell output strongly reduces theta power; muting
+    Schaffer collateral-associated, O-LM or ivy cells has no effect.
+  source: Results, Perturbation experiments, paragraphs 2 and 3; Figure 6B; Table 7, outputs muted
+    from each cell type
+  quote: When we muted all the outputs from pyramidal cells, theta rhythm disappeared ... Silencing
+    the output from any of the fast-spiking, PV family interneurons (PV+ basket, axo-axonic, or
+    bistratified cells), CCK+ basket cells, or neurogliaform cells also strongly reduced theta
+    power in the network ( Figure 6B ). In contrast, muting other interneuronal types (S.C.-A
+    cells, O-LM cells, or ivy cells) had no effect on this form of theta oscillations
+  expected:
+  - quantity: theta power, pyramidal muted
+    value: 1.1
+    tolerance: 0.11
+  - quantity: theta power, PV+ basket muted
+    value: 8.8e+3
+    tolerance: 0.88e+3
+  - quantity: theta power, Schaffer collateral-associated muted
+    value: 4.9e+5
+    tolerance: 0.49e+5
+  - quantity: theta power, O-LM muted
+    value: 5.1e+5
+    tolerance: 0.51e+5
+  - quantity: theta power, neurogliaform muted
+    value: 5.2e+3
+    tolerance: 0.52e+3
+  - quantity: theta power, ivy muted
+    value: 5.3e+5
+    tolerance: 0.53e+5
+  - quantity: theta power, CCK+ basket muted
+    value: 5.5e+3
+    tolerance: 0.55e+3
+  - quantity: theta power, bistratified muted
+    value: 1.3e+4
+    tolerance: 0.13e+4
+  - quantity: theta power, axo-axonic muted
+    value: 4.0e+3
+    tolerance: 0.40e+3
+  criterion: Pyramidal SDF spectra of the nine muted runs against the control (open detail 3),
+    methods as in the header. The paper reports no test. Pattern; theta power of the six
+    reduced conditions (pyramidal, PV+ basket, axo-axonic, bistratified, CCK+ basket,
+    neurogliaform) below 10% of control, and of the three unaffected (Schaffer
+    collateral-associated, O-LM, ivy) within 10% of control (the paper's values are below 3%
+    and within 6% respectively; the paper reports no test or threshold for "no effect", so
+    10%, the default tolerance, is the reader's threshold). Reproduced when the pattern holds
+    and the values are within tolerance; partially reproduced when the pattern holds and some
+    values miss; not reproduced when the pattern fails.
+- id: fig6-supp1b-muting-frequency
+  statement: Muting neurogliaform, CCK+ basket or axo-axonic cells shifts the oscillation out of
+    the theta range; muting pyramidal, PV+ basket or bistratified cells disrupts theta but not
+    gamma; muting Schaffer collateral-associated, O-LM or ivy cells has little effect.
+  source: Figure 6 supplement 1B legend; Table 7, outputs muted from each cell type
+  quote: ( B ) Muting each cell type shifted the oscillation out of range (neurogliaform, CCK+
+    basket, and axo-axonic cells), disrupted theta but not gamma (not shown; pyramidal, PV+
+    basket, and bistratified cells), or had little effect (S.C.-A., O-LM, and ivy cells).
+  expected:
+  - quantity: overall peak frequency, neurogliaform muted
+    value: 13.7
+    tolerance: 1.37
+    unit: Hz
+  - quantity: overall peak frequency, CCK+ basket muted
+    value: 3.9
+    tolerance: 0.39
+    unit: Hz
+  - quantity: overall peak frequency, axo-axonic muted
+    value: 15.6
+    tolerance: 1.56
+    unit: Hz
+  - quantity: overall peak frequency, pyramidal muted
+    value: 70.3
+    tolerance: 7.03
+    unit: Hz
+  - quantity: overall peak frequency, PV+ basket muted
+    value: 29.3
+    tolerance: 2.93
+    unit: Hz
+  - quantity: overall peak frequency, bistratified muted
+    value: 29.3
+    tolerance: 2.93
+    unit: Hz
+  - quantity: overall peak frequency, Schaffer collateral-associated muted
+    value: 9.8
+    tolerance: 0.98
+    unit: Hz
+  - quantity: overall peak frequency, O-LM muted
+    value: 7.8
+    tolerance: 0.78
+    unit: Hz
+  - quantity: overall peak frequency, ivy muted
+    value: 7.8
+    tolerance: 0.78
+    unit: Hz
+  depends_on:
+  - fig6b-muting-cell-types
+  criterion: Overall peak (above 2 to 100 Hz) of the pyramidal SDF spectra of fig6b. Pattern;
+    neurogliaform, CCK+ basket and axo-axonic overall peaks outside 5 to 10 Hz and below 25 Hz;
+    pyramidal, PV+ basket and bistratified overall peaks within the gamma range 25 to 80 Hz;
+    Schaffer collateral-associated, O-LM and ivy overall peaks within 5 to 10 Hz. Reproduced when
+    the pattern holds and the values match; partially reproduced when the pattern holds alone.
+- id: fig6c-pyr-pyr-connections
+  statement: Removing the pyramidal-to-pyramidal connections collapses theta, and doubling or
+    halving them from the observed 197 per cell strongly reduces theta power; doubling raises
+    the frequency, while halving or removing them loses the slow oscillation but keeps gamma.
+  source: Results, Perturbation experiments, paragraph 3; Figure 6C; Figure 6 supplement 1C;
+    Table 7, Pyr to Pyr block
+  quote: muting the relatively rare CA1 pyramidal cell to pyramidal cell excitatory connections
+    alone (each pyramidal cell contacts 197 other pyramidal cells in the CA1; Bezaire and
+    Soltesz, 2013 ) was sufficient to collapse the theta rhythm ... theta power dramatically
+    decreased when these connections were either increased (doubled) or decreased (halved) from
+    the biologically observed 197
+  expected:
+  - quantity: theta power, pyramidal-pyramidal doubled
+    value: 1.1e+5
+    tolerance: 0.11e+5
+  - quantity: overall peak frequency, doubled
+    value: 13.7
+    tolerance: 1.37
+    unit: Hz
+  - quantity: theta peak frequency, doubled
+    value: 9.8
+    tolerance: 0.98
+    unit: Hz
+  - quantity: theta power, pyramidal-pyramidal halved
+    value: 8.0e+4
+    tolerance: 0.8e+4
+  - quantity: overall peak frequency, halved
+    value: 29.3
+    tolerance: 2.93
+    unit: Hz
+  - quantity: theta power, pyramidal-pyramidal removed
+    value: 1.1
+    tolerance: 0.11
+  - quantity: overall peak frequency, removed
+    value: 70.3
+    tolerance: 7.03
+    unit: Hz
+  criterion: Pyramidal SDF spectra of the doubled, halved and removed runs against the control
+    (open detail 3). Pattern; theta power of all three below 25% of control (the paper's
+    values are 22%, 16% and near 0); the doubled run's theta peak (within 5 to 10 Hz, the
+    measure Figure 6 supplement 1C plots) above the control's 7.8 Hz, and its overall peak
+    above 10 Hz and below 25 Hz;
+    the halved and removed runs' overall peaks within 25 to 80 Hz. Reproduced when the pattern
+    holds and the values match; partially reproduced when the pattern holds alone. The 197
+    contacts per pyramidal cell are checked from the connection records where present.
+- id: fig6d-pv-vs-som-disinhibition
+  statement: Partially (50%) muting all PV+ outputs (PV+ basket, bistratified and axo-axonic
+    cells) disrupts theta more than partially muting all SOM+ outputs (O-LM and bistratified
+    cells).
+  source: Results, Perturbation experiments, paragraph 3; Figure 6D; Figure 6 supplement 1D;
+    Table 7, outputs muted block
+  quote: partial muting of all PV+ outputs (PV+ basket, bistratified, and axo-axonic cells
+    together) had a larger effect than partial muting of all SOM+ outputs (O-LM and bistratified
+    cells)
+  expected:
+  - quantity: theta power, PV+ outputs 50% muted
+    value: 3.2e+4
+    tolerance: 0.32e+4
+  - quantity: overall peak frequency, PV+ muted
+    value: 13.7
+    tolerance: 1.37
+    unit: Hz
+  - quantity: theta power, SOM+ outputs 50% muted
+    value: 4.7e+5
+    tolerance: 0.47e+5
+  - quantity: overall peak frequency, SOM+ muted
+    value: 7.8
+    tolerance: 0.78
+    unit: Hz
+  criterion: Pyramidal SDF spectra of the two disinhibition runs against the control (open
+    detail 3). The Methods (Model development) say one Figure 6D simulation ran for 1600 ms,
+    without saying which; each run is analysed over 50 ms to its own end or to 2000 ms,
+    whichever is earlier, as plot_spectral.m does. Reproduced when the PV+ run's theta power is
+    lower than the SOM+ run's and the values are within tolerance; partially reproduced when
+    the order holds alone. Figure 6 supplement 1D says both runs shifted out of theta or lost
+    the slow oscillation, which Table 7 contradicts for SOM+ (peak 7.8 Hz); the Table 7 values
+    are used, and the SOM+ overall peak is reported.
+- id: fig6e-single-ephys-profile
+  statement: Giving all interneurons a single electrophysiological profile (PV+ basket, CCK+
+    basket, neurogliaform or O-LM) abolishes spontaneous theta, whichever profile is used.
+  source: Results, Perturbation experiments, paragraph 4; Figure 6E; Figure 6 supplement 1E; Table
+    7, single interneuron electrophysiological profile block
+  quote: giving all interneurons a single electrophysiological profile appeared to create
+    conditions that were not conducive for the appearance of spontaneous theta oscillations
+    regardless of which interneuronal profile was used
+  expected:
+  - quantity: theta power, all O-LM profile
+    value: 0
+    tolerance: 0
+  - quantity: theta power, all PV+ basket profile
+    value: 0
+    tolerance: 0
+  - quantity: theta power, all CCK+ basket profile
+    value: 5.7e+3
+    tolerance: 0.57e+3
+  - quantity: overall peak frequency, all CCK+ basket profile
+    value: 62.5
+    tolerance: 6.25
+    unit: Hz
+  - quantity: theta power, all neurogliaform profile
+    value: 2.6e+4
+    tolerance: 0.26e+4
+  - quantity: overall peak frequency, all neurogliaform profile
+    value: 39.1
+    tolerance: 3.91
+    unit: Hz
+  criterion: Pyramidal SDF spectra of the four runs. Pattern (open detail 6); in each run either
+    no local pyramidal cell spikes or the overall peak lies outside 5 to 10 Hz. Reproduced when
+    the pattern holds for all four and the values match; partially reproduced when the pattern
+    holds alone; not reproduced when any run keeps its overall peak in 5 to 10 Hz.
+- id: fig6f-converge-to-pv
+  statement: Converting all interneurons stepwise into PV+ basket cells (electrophysiology, then
+    input weights, then input numbers, then all properties) never restores theta.
+  source: Results, Perturbation experiments, paragraph 4; Figure 6F; Figure 6 supplement 1F; Table
+    7, interneurons converge to PV+ basket cells block
+  quote: Theta was not apparent in any intermediate steps nor in the final network where all
+    interneurons had become PV+ basket cells (‘All PV+B’ in Figure 6F ).
+  expected:
+  - quantity: theta power, electrophysiology step
+    value: 0
+    tolerance: 0
+  - quantity: theta power, plus input weights
+    value: 6.8e+2
+    tolerance: 0.68e+2
+  - quantity: overall peak frequency, plus input weights
+    value: 21.5
+    tolerance: 2.15
+    unit: Hz
+  - quantity: theta power, plus input numbers
+    value: 6.1e+3
+    tolerance: 0.61e+3
+  - quantity: overall peak frequency, plus input numbers
+    value: 15.6
+    tolerance: 1.56
+    unit: Hz
+  - quantity: theta power, all PV+ basket
+    value: 0
+    tolerance: 0
+  criterion: Pyramidal SDF spectra of the four conversion runs. Pattern as fig6e. Reproduced when
+    the pattern holds for every step and the values match; partially reproduced when the
+    pattern holds alone. The Results put the synaptic kinetics in the second step, with the
+    input weights, while the Figure 6F legend puts the kinetics in the last step, with the
+    output numbers and weights; runs are matched to the Table 7 rows (E'phys., +input wgt,
+    +input #, All PV+B) by their description.
+- id: fig6f-variable-rmp
+  statement: Adding cell-to-cell variability of the resting membrane potential (SD 8 mV, and also
+    5 mV and 2 mV) to the all-PV+ basket network does not restore theta.
+  source: Results, Perturbation experiments, paragraph 4; Figure 6F; Table 7, Var. PV+B row
+  quote: introduction of cell to cell variability in the resting membrane potential of
+    interneurons in the ‘All PV+B’ configuration at the biologically observed values for PV+
+    basket cells also failed to restore theta
+  expected:
+  - quantity: theta power, all PV+ basket with RMP SD 8 mV
+    value: 0
+    tolerance: 0
+  depends_on:
+  - fig6f-converge-to-pv
+  criterion: Pattern as fig6e for the SD 8 mV run, and for the SD 5 mV and 2 mV runs where
+    present (the paper shows no data for them). Reproduced when no run has its overall
+    pyramidal SDF peak in 5 to 10 Hz and the SD 8 mV value matches.
+- id: fig6g-all-pv-excitation
+  statement: In the all-PV+ basket network, no afferent excitation level from 0.01 to 1.2 Hz
+    produces spontaneous theta.
+  source: Results, Perturbation experiments, paragraph 5; Figure 6G; Figure 6 supplement 1G;
+    Table 7, Pyr and PV+ B. network block
+  quote: Theta rhythm did not appear at any of these excitation levels.
+  expected:
+  - quantity: theta power, all-PV+ network at 0.40 Hz
+    value: 2.3e+2
+    tolerance: 0.23e+2
+  - quantity: overall peak frequency, all-PV+ network at 0.40 Hz
+    value: 3.9
+    tolerance: 0.39
+    unit: Hz
+  - quantity: theta power, all-PV+ network at 0.01, 0.05, 0.1, 0.2, 0.65, 0.8 and 1.2 Hz
+    value: 0
+    tolerance: 0
+  criterion: Pyramidal SDF spectra of the all-PV+ runs at 0.01, 0.05, 0.1, 0.2, 0.4, 0.65, 0.8 and
+    1.2 Hz. Pattern as fig6e. Reproduced when no level has its overall peak in 5 to 10 Hz and the
+    values match; partially reproduced when the pattern holds alone.
+- id: fig6h-gabab-theta
+  statement: Removing the GABA-B component of neurogliaform cell outputs strongly reduces theta
+    power, and replacing it by a strengthened GABA-A component with a similar charge transfer
+    restores theta power.
+  source: Results, Neurogliaform cell signaling and theta generation, paragraph 1; Figure 6H
+  quote: Indeed, when we selectively removed the GABA B component of all neurogliaform cell
+    outgoing synaptic connections, theta power was strongly reduced ( Figure 6H ) ... theta
+    activity was restored when the neurogliaform cell output synapses had no slow GABA B
+    component, only a scaled up fast GABA A IPSP with a charge transfer equivalent to the mixed
+    GABA A,B synapses
+  statistics:
+  - test: ANOVA
+    p: 1.8e-05
+    n: 3 simulations per condition
+  criterion: Theta power (peak within 5 to 10 Hz of the local pyramidal SDF, as in the header)
+    of three control, three GABA-A only and three GABA-A strong runs. The Methods name an ANOVA
+    among the conditions; readings (a) one-way ANOVA over the three conditions; (b) one-way
+    ANOVA (equal to a two-sample t-test) of control against GABA-A only. Controls per open
+    detail 3, with the 4 s control analysed per detail 1 as the third control under reading
+    (a) of detail 3. Reproduced when, under one reading, p < 0.05, the GABA-A only mean is below
+    the control mean, and the GABA-A strong mean is above the GABA-A only mean and at least half
+    the control mean (the reader's reading of "restored", as the paper shows only bars).
+- id: fig6-supp1h-gabab-frequency
+  statement: Removing GABA-B from neurogliaform outputs increases the oscillation frequency.
+  source: Figure 6 supplement 1H legend
+  quote: ( H ) Removing GABA B increased the oscillation frequency.
+  depends_on:
+  - fig6h-gabab-theta
+  criterion: Peak frequencies of the runs of fig6h. Readings (a) the theta peak frequency (5 to
+    10 Hz), as the supplement's title "Peak theta frequency (within 5–10 Hz)" says; (b) the
+    overall peak (above 2 to 100 Hz). Reproduced when, under one reading, the mean over the three
+    GABA-A only runs exceeds the control mean by at least one frequency bin (1.95 Hz).
+- id: gabaa-weight-300x
+  statement: To give fast GABA-A synapses a charge transfer like that of the GABA-B synapses, the
+    GABA-A conductance of neurogliaform outputs had to be raised almost 300 times.
+  source: Discussion, Emergence of theta oscillations, paragraph 4
+  quote: However, we had to increase the conductance of the GABA A synapse almost 300 times to
+    achieve a similar charge transfer as that conveyed by the GABA B synapse.
+  data: with_inputs
+  expected:
+  - quantity: ratio of GABA-A strong to control neurogliaform output weights
+    value: 300
+    tolerance: 30
+  criterion: The ratio of the neurogliaform output synaptic weights of the GABA-A strong runs to
+    those of the control, from the run parameters, using the model's connection parameter files
+    (mbezaire/ca1 datasets/conndata_*.dat at the commit in the header, or ModelDB 187604). At
+    that commit conndata_431 against conndata_430 gives 270 for every target type. "Almost 300"
+    is read as 270 to 300; reproduced when the ratio lies within the tolerance, which includes
+    270.
+- id: afferent-spikes-per-cycle
+  statement: The results of Figures 3 to 5 use an afferent rate of 0.65 Hz; with 454,700 afferents
+    this gives about 37,900 afferent spikes per theta cycle at 7.8 Hz, close to the estimated
+    37,750 spikes per cycle arriving from CA3 and ECIII in vivo.
+  source: Discussion, Emergence of theta oscillations, paragraphs 2 to 4, Equations 1 to 3;
+    Results, Perturbation experiments, paragraph 1
+  quote: When the 454,700 stimulating afferents in the model (representing the CA3 and entorhinal
+    synapses; calculated in Bezaire and Soltesz (2013) ) are active at a Poisson mean of 0.65 Hz,
+    they generate approximately 37,900 incoming spikes / theta cycle, given a theta frequency of
+    7.8 Hz
+  expected:
+  - quantity: afferent spikes per theta cycle
+    value: 37892
+    tolerance: 3789
+  - quantity: mean afferent firing rate in the control
+    value: 0.65
+    tolerance: 0.065
+    unit: Hz
+  criterion: In the 4 s control, the spikes of the CA3 and ECIII artificial cells after 50 ms,
+    over their number and the duration, give the mean afferent rate; spikes per cycle are the
+    total afferent spike rate over the theta frequency found in fig4-pyr-theta-peak. Reproduced
+    when both values are within tolerance. The in vivo estimate of 37,750 is a calculation from
+    the literature and is not tested.
+checks:
+- date: 2026-12-08
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - network-size, the entries of Table 1 sum to 5.14e9, not about 5.19e9 as the criterion said, and rounding cannot explain the gap; the synapse total now has the default 10% tolerance in place of half a digit, and the criterion reports the run's total against both numbers.
+  - fig6d-pv-vs-som-disinhibition, the Methods (Model development) say only one Figure 6D simulation ran for 1600 ms, not both; the criterion now analyses each run over its own length up to 2000 ms. The header said the same in two places and is corrected.
+  - fig4b-celltype-theta, the statement said every cell type's SDF peaks at 7.8 Hz, more than the Figure 4B legend says ("shows the dominant network frequencies"); it now says what the legend says, and reading (a) keeps the per-type test.
+  - fig4b-celltype-theta and fig4d-gamma-71hz, the Methods (Analysis of simulation results) take the dominant theta and gamma frequencies from the LFP analog spectrum and say they are identical for the SDF; that reading was missing and is added.
+  - fig4a-theta-stable, the Methods (Oscillations) compute the stability spectrogram of the SDF as well as of the LFP analog; the SDF result is now reported beside the LFP one.
+  - table5-modulation, the Schaffer collateral-associated tolerance was 0.003 while the criterion says the larger of 10% and 0.005 (half the printed digit); set to 0.005.
+  - table5-firing-rates, the inferred note said the Table 5 header was garbled; the text heads the first column "Firing rate (Hz)", and the note now says so.
+  - table1-synapse-counts, the 90% partial threshold is not the paper's; marked as the reader's.
+  - fig6b-muting-cell-types, the 10% bound for "no effect" is not the paper's (it reports no test); marked as the reader's threshold.
+  - fig6c-pyr-pyr-connections, Figure 6 supplement 1C says doubling increased the theta frequency, and Table 7 gives a theta peak of 9.8 Hz against 7.8 Hz; this expected value and its test were missing and are added.
+  - fig6f-converge-to-pv, the note on the order of the conversion steps contradicted itself; it now says the Results put the synaptic kinetics in step 2 and the Figure 6F legend in the last step.
+  - Checked against SimTracker at the commit in the header (plot_spectral.m, plot_phasemod.m, getspikephase.m), the SDF kernel (Gaussian, SD 3 ms, called a 3 ms window in both the Methods and the code), the Welch call, the 2000 ms window, the peak ranges, the 30 phase bins, the interpolated spike phases and the Rayleigh test are as the header says.
+  - Open, not settled, what the 5.19 billion synaptic connections count, given that Table 1 sums to 5.14e9.
+  - Open, not settled, which Figure 6D run lasted 1600 ms, and which control run Table 7 and Figure 6H use (open detail 3).
+  - Open, not settled, the conndata_430 and conndata_431 weight ratio of 270 quoted under gabaa-weight-300x was not re-read; the model repository and ModelDB 187604 were not opened in this check.
