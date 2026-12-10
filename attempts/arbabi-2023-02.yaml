@@ -181,8 +181,11 @@ outcomes:
     \ outside tolerance; donor is the largest and break-in time second, and age, sex and depth are under 1% (0.03\
     \ to 0.63%). Without the filter (the code, 250 cells) only seal resistance (1.64%) is outside. On the cells\
     \ the paper's table has QC values for (its IPFX extraction ran; 244 cells) and no filter, the values are 20.28,\
-    \ 9.25, 2.36 (R-a) or 2.40 (R-b), 2.16 and 1.66%, total 34.80%: the paper's numbers. IBA1 and GFAP explain -0.09\
-    \ to 0.04%. The cells that variant leaves out are the 8 whose F-a extraction fails here, which are exactly the 8\
+    \ 9.25, 2.36 (R-a) or 2.40 (R-b), 2.16 and 1.66%, the paper's values to their rounding, and the total 34.80%,\
+    \ within tolerance of the paper's 35.6%. IBA1 and GFAP explain -0.09\
+    \ to 0.04%. With the filter on the cells with F-a features (227 cells) donor explains 18.64%, seal resistance\
+    \ 1.91% and medical condition 1.08%, all still outside tolerance, so the filter accounts for most of the gap.\
+    \ The cells that variant leaves out are the 8 whose F-a extraction fails here, which are exactly the 8\
     \ cells of the analysis set without a recording date or seal resistance in the paper's table (6 of them have every\
     \ variable here). The paper's numbers thus come from the code's unfiltered set, as its feature table leaves it,\
     \ while the Methods state the filter of 20 or more cells that the criterion takes as the main set."
@@ -279,11 +282,14 @@ outcomes:
   notes: "Under F-a with log10 input resistance (the code's axis), 135 FREM3 cells: R = -0.223 (p = 0.0092) for\
     \ input resistance and 0.176 (p = 0.041) for AP trough, both within tolerance. With raw input resistance R =\
     \ -0.179 (p = 0.038), outside. Under F-b (138 cells) R = -0.166 (p = 0.052) or -0.116 (raw) and 0.160 (p = 0.061):\
-    \ the result holds under the paper's own extraction settings only."
+    \ the result holds under F-a only. F-a is the setting of the paper's notebook for its example cells; that the\
+    \ paper's full feature table used the same settings is an inference from the agreement of the features (93.5%\
+    \ of human cells, 98.6% of mouse cells), which the paper does not state."
   deviations:
   - Read from DANDI:000023 (link-berg-dandi).
-  - The reading that matches is F-a, the settings of the paper's 4b-ephys-analysis.ipynb, which also give the paper's
-    per-cell table (link-berg-dandi).
+  - The reading that matches is F-a, the settings of the paper's 4b-ephys-analysis.ipynb for its example cells. Its
+    features agree with the paper's per-cell table (link-berg-dandi), from which we infer that the table was made
+    with the same settings.
 - claim: fig4a-human-variance-explained
   outcome: reproduced
   notebook: berg_human.ipynb
@@ -350,8 +356,8 @@ outcomes:
     values under F-a. Rheobase is also significant (0.150, p = 0.0007); width, sag and adaptation are not. The F-a
     features of 4,133 of the 4,193 cells (98.6%) equal the paper's table within 0.1%.
   deviations:
-  - Tested in a notebook of its own (gouwens_models.ipynb), which extracts IPFX features of the 4,193 files in about
-    33 minutes with eight processes; the first round had blocked it as too large for one notebook.
+  - Tested in a notebook of its own (gouwens_models.ipynb), which extracts IPFX features of the 4,193 files with
+    eight processes in 30 to 42 minutes in the entry's runs, depending on the network; the first round had blocked it as too large for one notebook.
   - Cells are dated by the session start time of their file, which every file has; the code's set is a variant and
     gives the same F-a values.
   - Mixed models are fitted by ML with this entry's implementation of lme4's profiled deviance, and p-values are Wald
@@ -390,9 +396,10 @@ outcomes:
   notes: "None of the 278 scored cells (and none of the 318 of the Allen sheet) is a file of DANDI:000209 0.230522.1918;\
     \ the two dandisets share no session. All 278 are files of DANDI:000023 0.210914.1900 (318 of 318 of the sheet),\
     \ where each subject holds one donor, and the F-a features equal the paper's table within 0.1% for 260 of 278\
-    \ cells (93.5%): every subthreshold feature in all 278, the rheobase spike in 271, the adaptation index in 273,\
-    \ seal resistance and recording date in 270 (the other 8 are cells whose F-a extraction fails here and that\
-    \ have no QC values in the paper's table). By the criterion the link is partial, as the cells are public but\
+    \ cells (93.5%): every subthreshold feature in the 270 cells that have it in both, the rheobase spike in 271,\
+    \ the adaptation index in 273, seal resistance and recording date in 270. The other 8 are cells whose F-a\
+    \ extraction fails here and whose features and QC values are also missing from the paper's table, so for them\
+    \ the two agree only in that both are missing. By the criterion the link is partial, as the cells are public but\
     \ not in the dandiset the paper names. The 18 files of DANDI:000209 from donors that are also in DANDI:000023 start\
     \ more than 130 s from every file of DANDI:000023, so as far as the start times show none of them is one of the\
     \ paper's cells deposited again."
@@ -429,7 +436,7 @@ findings:
   severity: minor
   datasets:
   - '000020'
-  statement: Four files of one animal (sub-636828314, sessions 637823738, 637824890, 637833126 and 637838825) hold
+  statement: Four files of one animal (animal 349020, subject sub-636828314, sessions 637823738, 637824890, 637833126 and 637838825) hold
     two response and two stimulus series for the same sweep number (data_00001_AD0 and AD1, DA0 and DA1), two amplifier
     channels, with nothing saying which channel is the cell. IPFX cannot read them, and the paper's feature table
     has no values for these cells.
@@ -561,7 +568,7 @@ verifications:
     agrees: true
     outcome: partially_reproduced
     reason: berg [19]. Under the criterion's main cell set (t-types of 20 or more cells, which is in the Methods), donor
-      is 18.02, seal 1.41, medical condition 1.66 to 1.01 and total 30.6, all outside tolerance; donor is largest and break-in
+      is 18.02, seal 1.41, medical condition 1.01 against the paper's 1.66 and total 30.6, all outside tolerance; donor is largest and break-in
       time second. Every value matches the paper exactly only in the variant "all t-types, cells with F-a features". (Problem
       2) The set labelled "all t-types (code)" keeps 8 cells for which the paper's table has no seal or date; the evidence
       for those 8 cells is indirect, and the notebook never prints that these are the cells whose F-a extraction failed.
@@ -744,3 +751,210 @@ verifications:
       98.3% of the 176 cells extracted, and seal resistance is equal for 4,413 of 4,413.'
     response: 'No change of outcome. gouwens_models.ipynb now compares the F-a features of all 4,193 cells of the association
       analyses with the paper''s table: 4,133 (98.6%) are equal in every feature; the notes say so.'
+- date: '2026-12-10'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebooks)
+  reviewed: Round 2. The full executed notebooks berg_human.ipynb, gouwens_mouse.ipynb, gouwens_models.ipynb and scores_scala.ipynb
+    with their conclusions and summaries, the attempt record, the entry's README, the helper module microglia.py and the claims
+    file, with the paper's full text. No finding is rated critical, so none was reviewed for its rating; the verifier found
+    the major rating of finding 1 and the minor rating of finding 2 right. Its report is transcripts/arbabi-2023/verifier-2-report.md.
+    The README's check that every cell has a positive input resistance (berg [7] shows 306 of 307, minimum -18.75 MOhm; gouwens_models
+    [4] 4172 of 4175, minimum -88.37 MOhm) is corrected to those counts.
+  results:
+  - claim: fig1-microglial-markers-in-neurons
+    agrees: true
+    outcome: blocked
+    reason: 'I agree. The record now gives its reasons: not_runnable for fig1-umap and the four fig3 claims, and `other` (lack
+      of time) for fig1-microglial-markers. The outcome is the same as in my round 1. The reasons are stated and plausible,
+      but blocking these claims is a scope choice; the human counts are in the paper''s code repository.'
+    response: No change of outcome; the scope choice stands as recorded in the notes.
+  - claim: fig1-umap-clustering-by-contamination
+    agrees: true
+    outcome: blocked
+    reason: 'I agree. The record now gives its reasons: not_runnable for fig1-umap and the four fig3 claims, and `other` (lack
+      of time) for fig1-microglial-markers. The outcome is the same as in my round 1. The reasons are stated and plausible,
+      but blocking these claims is a scope choice; the human counts are in the paper''s code repository.'
+    response: No change of outcome; the scope choice stands as recorded in the notes.
+  - claim: fig1eh-mean-contamination-scores
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the outcome; the Result sentence and the record's numbers match the outputs.
+    response: No change.
+  - claim: fig2a-donor-differences-human
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the outcome; the Result sentence and the record's numbers match the outputs.
+    response: No change.
+  - claim: fig2b-histology-iba1-gfap
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the outcome; the Result sentence and the record's numbers match the outputs.
+    response: No change.
+  - claim: fig2c-break-in-time
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the outcome; the Result sentence and the record's numbers match the outputs.
+    response: No change.
+  - claim: figs2b-seal-resistance
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the outcome; the Result sentence and the record's numbers match the outputs.
+    response: No change.
+  - claim: fig2d-gouwens-subclass
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the outcome; the Result sentence and the record's numbers match the outputs.
+    response: No change.
+  - claim: fig2e-gouwens-ttype
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the outcome; the Result sentence and the record's numbers match the outputs.
+    response: No change.
+  - claim: figs3-gouwens-layer
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the outcome; the Result sentence and the record's numbers match the outputs.
+    response: No change.
+  - claim: figs5c-scala-ttype
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the outcome; the Result sentence and the record's numbers match the outputs.
+    response: No change.
+  - claim: figs5d-gouwens-scala-matched-types
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the outcome; the Result sentence and the record's numbers match the outputs.
+    response: No change.
+  - claim: figs5a-scala-depth
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the outcome; the Result sentence and the record's numbers match the outputs.
+    response: No change.
+  - claim: fig2f-human-variance-partition
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Partially reproduced is correct under the criterion. The main cell set uses the Methods'' filter of 20 or more
+      cells per t-type, which the paper''s text confirms in STAR Methods, Associations. On that set, berg [25] has donor at
+      18.02, seal resistance 1.41, medical condition 1.01 and the total 30.64, all outside tolerance; donor is the largest
+      term and break-in time the second. The berg [42] Summary sentence that break-in times and seal resistances are what
+      separates the main variance partition from the paper''s numbers is contradicted by berg [25]: the main set also differs
+      by the t-type filter, and on the filtered set with F-a cells only, donor is 18.64, seal 1.91 and medical condition 1.08,
+      all still outside tolerance. The filter accounts for most of the gap. The record''s "total 34.80%: the paper''s numbers"
+      is within tolerance but is not the paper''s number, which is 35.6%. My round-1 "medical condition 1.66 to 1.01" reads
+      as a range and should read "1.01 against the paper''s 1.66".'
+    response: Outcome kept. The berg_human.ipynb Summary now says that the main partition differs from the paper's numbers
+      mostly through the Methods' t-type filter, and gives the filtered F-a variant. The notes now say the unfiltered F-a
+      values match the paper's to their rounding with a total of 34.80% against the paper's 35.6%, and add the filtered F-a
+      variant (227 cells; donor 18.64%, seal resistance 1.91%, medical condition 1.08%); the conclusion cell says the same
+      of the total. The round-1 reason now reads "1.01 against the paper's 1.66".
+  - claim: fig2f-gouwens-variance-partition
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the outcome; the Result sentence and the record's numbers match the outputs.
+    response: No change.
+  - claim: figs5e-scala-variance-partition
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the outcome; the Result sentence and the record's numbers match the outputs.
+    response: No change.
+  - claim: fig3a-patchseq-contamination-signature
+    agrees: true
+    outcome: blocked
+    reason: 'I agree. The record now gives its reasons: not_runnable for fig1-umap and the four fig3 claims, and `other` (lack
+      of time) for fig1-microglial-markers. The outcome is the same as in my round 1. The reasons are stated and plausible,
+      but blocking these claims is a scope choice; the human counts are in the paper''s code repository.'
+    response: No change of outcome; the scope choice stands as recorded in the notes.
+  - claim: fig3a-general-and-distinct-signatures
+    agrees: true
+    outcome: blocked
+    reason: 'I agree. The record now gives its reasons: not_runnable for fig1-umap and the four fig3 claims, and `other` (lack
+      of time) for fig1-microglial-markers. The outcome is the same as in my round 1. The reasons are stated and plausible,
+      but blocking these claims is a scope choice; the human counts are in the paper''s code repository.'
+    response: No change of outcome; the scope choice stands as recorded in the notes.
+  - claim: fig3c-human-enrichment
+    agrees: true
+    outcome: blocked
+    reason: 'I agree. The record now gives its reasons: not_runnable for fig1-umap and the four fig3 claims, and `other` (lack
+      of time) for fig1-microglial-markers. The outcome is the same as in my round 1. The reasons are stated and plausible,
+      but blocking these claims is a scope choice; the human counts are in the paper''s code repository.'
+    response: No change of outcome; the scope choice stands as recorded in the notes.
+  - claim: figs6c-mouse-enrichment-similar
+    agrees: true
+    outcome: blocked
+    reason: 'I agree. The record now gives its reasons: not_runnable for fig1-umap and the four fig3 claims, and `other` (lack
+      of time) for fig1-microglial-markers. The outcome is the same as in my round 1. The reasons are stated and plausible,
+      but blocking these claims is a scope choice; the human counts are in the paper''s code repository.'
+    response: No change of outcome; the scope choice stands as recorded in the notes.
+  - claim: fig4c-human-example-cells
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the outcome; the Result sentence and the record's numbers match the outputs.
+    response: No change.
+  - claim: fig4ab-human-frem3-correlations
+    agrees: true
+    outcome: reproduced
+    reason: 'I agree. The notes'' "holds under the paper''s own extraction settings only" needs care: F-a is the setting of
+      the paper''s notebook for its example cells; that the full table used the same settings is an inference from the feature
+      agreement (93.5% and 98.6%), which the paper does not state. This is fair, but it should be worded as an inference.
+      fig4ab, fig4a and fig4def pass only under F-a, which does not change an outcome under the criterion.'
+    response: Outcome kept. The notes and the deviation now say that F-a is the setting of the paper's notebook for its example
+      cells and that its use for the full table is inferred from the agreement of the features, which the paper does not state.
+  - claim: fig4a-human-variance-explained
+    agrees: true
+    outcome: reproduced
+    reason: I agree. fig4ab, fig4a and fig4def pass only under F-a; neither this nor the Gouwens f-I slope becoming significant
+      under F-b changes an outcome under the criterion.
+    response: No change.
+  - claim: fig4def-mouse-pvalb-sema3e
+    agrees: true
+    outcome: reproduced
+    reason: 'I agree. Only this claim has assumed: true. The assumption is that failure to sustain firing is measured by the
+      time of the last spike and the spike rate; the record states this in its deviations, and the criterion itself names
+      the measure as a standard choice, so it is reasonable. The example contrast is large: gouwens_mouse [25] shows 2 and
+      4 spikes against 43 and 64. It passes only under F-a, which does not change the outcome under the criterion.'
+    response: No change.
+  - claim: fig4g-human-mixed-models
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the outcome; the Result sentence and the record's numbers match the outputs.
+    response: No change.
+  - claim: fig4g-gouwens-mixed-models
+    agrees: true
+    outcome: reproduced
+    reason: 'I agree; in round 1 I contested this as blocked and it now has outputs. gouwens_models [6]: under F-a the betas
+      are -0.315, 0.211, 0.294 and 0.239, all with p < 0.05; under F-b -0.310, 0.229, 0.305 and 0.232. All are within tolerance
+      and match the code''s own output to within 0.001. The record''s deviation "in about 33 minutes" does not match [2],
+      which prints 30.1 min, and the README''s "About 42 minutes" does not match [14], which prints 30.8 min.'
+    response: Outcome kept. The deviation now gives 30 to 42 minutes for the extraction (30.1 min in the run the verifier
+      read, 41.6 min in this revision's run), and the README 30 to 45 minutes for the notebook. The run times of the other
+      notebooks in the README and in berg_human.ipynb and gouwens_mouse.ipynb were corrected to the printed times.
+  - claim: fig4g-gouwens-fi-slope-trend
+    agrees: true
+    outcome: reproduced
+    reason: 'I agree; in round 1 I contested this as blocked and it now has outputs. gouwens_models [9]: the f-I slope beta
+      is -0.103 (p = 0.0595). In the other direction, the f-I slope becomes significant under F-b (p = 0.008); this does not
+      change the outcome under the criterion.'
+    response: No change.
+  - claim: figs7-scala-mixed-models
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the outcome; the Result sentence and the record's numbers match the outputs.
+    response: No change.
+  - claim: link-berg-dandi
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'I agree; partially reproduced follows the criterion''s fallback rule (berg [3], [9]). The notes'' "every subthreshold
+      feature in all 278" is not supported as written: for the 8 cells in berg [26] whose F-a extraction fails, the paper''s
+      table is also empty (paper_input_resistance is NaN), so for those 8 cells "equal" means that both values are missing.'
+    response: Outcome kept. The notes now say the subthreshold features are equal in the 270 cells that have them in both
+      tables, and that for the other 8 the two agree only in that both are missing.
+  - claim: link-gouwens-dandi
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the outcome. Finding 2 names four session ids and "one animal"; gouwens_mouse [6] prints only the
+      count (4) and the first file (sub-636828314, ses-637823738). The other three sessions, and the fact that all four belong
+      to one animal, are not printed anywhere. Finding 2 is supported in part; minor is right, because IPFX raises an error
+      on these files.
+    response: 'Outcome kept. The cell finding-two-response-series now prints the four files with their animal: sessions 637823738,
+      637824890, 637833126 and 637838825 of subject sub-636828314, all animal 349020 (1 animal, 1 subject). Finding 2 now
+      names the animal.'

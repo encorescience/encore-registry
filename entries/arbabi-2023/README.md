@@ -42,16 +42,17 @@ The attempt record, with the reasons and the differences from the paper's method
 Checks made on the data (each notebook's `sanity` cell): counts of files, subjects, donors and cells
 against the metadata sheets; one donor or animal per DANDI subject; the session id in each file
 against its file name; the session start time against IPFX's recording date; ranges and units of
-every feature used; that the voltage of every cell follows its current steps (positive input
-resistance); the reading of the files with a faster reader, and of the seal sweep alone, against
+every feature used; that input resistance is positive, which holds under F-a in 306 of 307 human
+cells (minimum -18.75 MOhm) and in 4,172 of 4,175 mouse cells of the association analyses (minimum
+-88.37 MOhm); the reading of the files with a faster reader, and of the seal sweep alone, against
 IPFX's own reader; and the mixed-model fit against statsmodels.
 
-- `berg_human.ipynb`: the human cells, DANDI:000209 and DANDI:000023. About ten minutes, most of it
+- `berg_human.ipynb`: the human cells, DANDI:000209 and DANDI:000023. Four to five minutes, most of it
   streaming and extracting the 318 files.
-- `gouwens_mouse.ipynb`: the mouse cells, DANDI:000020. About eleven minutes: the seal sweep and
+- `gouwens_mouse.ipynb`: the mouse cells, DANDI:000020. About eight minutes: the seal sweep and
   session start time of all 4,435 files, and full features of the 176 Pvalb Sema3e cells.
 - `gouwens_models.ipynb`: the mixed models of electrophysiology on the mouse cells, DANDI:000020.
-  About 42 minutes, most of it streaming and extracting the 4,193 files of the cells analysed.
+  30 to 45 minutes, depending on the network, most of it streaming and extracting the 4,193 files of the cells analysed.
 - `scores_scala.ipynb`: the score summaries and the Scala et al. claims. About a minute.
 - `microglia.py`: loading the paper's tables, IPFX feature extraction from streamed files, and the
   mixed models and variance partitions. Other notebooks on these dandisets can import it.
