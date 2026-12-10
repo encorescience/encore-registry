@@ -1,0 +1,421 @@
+schema_version: 3
+id: arbabi-2023-02
+datasets:
+- archive: dandi
+  id: "000020"
+  version: 0.210913.1639
+  doi: 10.48324/dandi.000020/0.210913.1639
+  relation: reuses
+- archive: dandi
+  id: "000209"
+  version: 0.230522.1918
+  doi: 10.48324/dandi.000209/0.230522.1918
+  relation: reuses
+paper: doi:10.1016/j.isci.2023.107329
+date: 2026-12-10
+entry: arbabi-2023
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/48440405954
+inputs:
+- what: DANDI:000023 version 0.210914.1900 (doi 10.48324/dandi.000023/0.210914.1900), the Allen human Patch-seq
+    release of June 2020, which holds the paper's human cells (link-berg-dandi); every human electrophysiology claim
+    is tested on it.
+  source: https://dandiarchive.org/dandiset/000023/0.210914.1900
+- what: The paper's per-cell microglial contamination scores (output/human_qcMetrics.csv, mouse_qcMetrics.csv, scala_qcMetrics.csv),
+    the Allen metadata sheets (data/patchseq/20200625_patchseq_metadata_human.csv, 20200711_patchseq_metadata_mouse.csv),
+    the donor histology (data/patchseq/pathology_scoring.csv), and, for the link claims and as reference only, the
+    paper's IPFX feature tables (data/processed_ephys/ephys_features_berg_w_QC.csv, ephys_features_gouwens_w_QC.csv)
+    and its model outputs (output/aibs_ephys_assocs.csv, scala_ephys_assocs.csv). Read at run time.
+  source: https://github.com/keon-arbabi/patch-seq-microglia at commit bb5c0e206c6f01a0a5639fa3ef843641ecf4cb7e
+- what: The Scala et al. (2021) metadata and electrophysiological features (data/m1_patchseq_meta_data.csv, data/m1_patchseq_ephys_features.csv),
+    which the paper's code reads from the repository's master branch; pinned at the head of that branch.
+  source: https://github.com/berenslab/mini-atlas at commit 3bf98a524b8e48aa8647e1b9ae8f2351d9c712c9
+outcomes:
+- claim: fig1-microglial-markers-in-neurons
+  outcome: blocked
+  blocked_by: other
+  notes: Not attempted within the run's five hours, which went to the electrophysiology claims. The human Patch-seq
+    counts are in the paper's code repository (data/patchseq/20200512_Human_PatchSeq_Release_cpm.csv at bb5c0e2);
+    the Gouwens mouse counts are in the Allen Institute's Cell Types Database, release v2 of 07/01/2020, which was
+    not fetched. Nothing in the dandisets bears on this claim.
+- claim: fig1-umap-clustering-by-contamination
+  outcome: blocked
+  blocked_by: not_runnable
+  notes: The criterion is the Seurat v3 workflow (R). R packages cannot be installed in the entry's locked Python
+    environment; Python ports (scanpy) normalise, select features and cluster differently, so a run with them would
+    test another method. The mouse counts (Allen Cell Types Database) were not fetched either. Not attempted in
+    this run.
+- claim: fig1eh-mean-contamination-scores
+  outcome: reproduced
+  notebook: scores_scala.ipynb
+  output: claim:fig1eh-mean-contamination-scores
+  measured:
+  - 0.346
+  - 0.192
+  - 0.145
+  - 0.138
+  - 0.251
+  - 0.22
+  - 0.141
+  - 0.141
+  notes: Means 0.346 (278 Berg), 0.192 (4,270 Gouwens cells with a t-type label), 0.145 (447 Scala glutamatergic)
+    and 0.138 (882 Scala GABAergic), SDs 0.251, 0.220, 0.141 and 0.141, all within tolerance; the human mean is
+    the highest. With the Scala classes of the code (from the top ALM/VISp cluster, 414 and 915 cells) the Scala
+    means are 0.139 and 0.141. All 4,435 Gouwens cells give 0.193.
+  deviations:
+  - The Scala class is taken from the paper's score table (major_type), whose counts the text does not give; the
+    code's class from the ALM/VISp cluster is shown too and also matches.
+  - The scores are the paper's own (code repository); they are not recomputed from the transcriptomes.
+- claim: fig2a-donor-differences-human
+  outcome: reproduced
+  notebook: berg_human.ipynb
+  output: claim:fig2a-donor-differences-human
+  notes: Kruskal-Wallis across donors with more than two cells, 245 cells of 29 donors, H = 74.4, p = 4.3e-06, the
+    paper's value. All donors of the histology-merged set give p = 1.4e-05 (269 cells, 44 donors), and all 278 scored
+    cells p = 4e-05.
+- claim: fig2b-histology-iba1-gfap
+  outcome: reproduced
+  notebook: berg_human.ipynb
+  output: claim:fig2b-histology-iba1-gfap
+  notes: GFAP high 150 cells (24 donors), median 0.320, against low 117 (19 donors), median 0.236, Wilcoxon p =
+    0.0666; IBA1 high 33 cells (6 donors), median 0.363, against low 236 (38 donors), median 0.274, p = 0.101. Both
+    p-values are the paper's 0.067 and 0.10; as the paper says, they are marginal.
+- claim: fig2c-break-in-time
+  outcome: reproduced
+  notebook: berg_human.ipynb
+  output: claim:fig2c-break-in-time
+  measured: -0.318
+  notes: Over donors with more than two cells, 245 cells, Pearson R = -0.318, p = 3.7e-07, within tolerance of -0.33.
+    The session start time gives the same value. Over all 269 cells R = -0.332 (p = 2.5e-08); on the cells the paper's
+    table has a date for (238 of donors with more than two cells), R = -0.327, p = 2.4e-07. Of 18 donors with more
+    than four cells, R is negative in 15 (median -0.24).
+  deviations:
+  - The human recordings are read from DANDI:000023, where the paper's cells are, and not from DANDI:000209 (link-berg-dandi).
+  - Recording times are IPFX's recording date of every file; the paper's table has one only for cells whose feature
+    extraction ran (8 cells fewer), shown as a variant.
+- claim: figs2b-seal-resistance
+  outcome: reproduced
+  notebook: berg_human.ipynb
+  output: claim:figs2b-seal-resistance
+  measured: -0.143
+  notes: Over the 269 cells of the code's set (scored cells with donor histology), Pearson R = -0.143, p = 0.019,
+    within tolerance of -0.15. On the 261 of them with F-a features (the cells the paper's table has a seal resistance
+    for) R = -0.152, p = 0.014, the paper's values; over all 278 scored cells R = -0.129, p = 0.031.
+  deviations:
+  - Read from DANDI:000023 (link-berg-dandi).
+- claim: fig2d-gouwens-subclass
+  outcome: reproduced
+  notebook: gouwens_mouse.ipynb
+  output: claim:fig2d-gouwens-subclass
+  notes: Over 4,193 cells in t-types of 20 or more, Kruskal-Wallis p = 1e-08 (9.3e-09 on the 4,175 cells the code's
+    table dates, the paper's value). Medians Vip 0.064, Lamp5 0.083, Pvalb 0.107, Sst 0.124, Sncg 0.143, Serpinf1
+    0.189; all six Vip/Lamp5 against Sst/Sncg/Serpinf1 pairs ordered as the paper says.
+  deviations:
+  - Cells are dated by the session start time of their file, which every file has; the code drops cells its feature
+    table has no date for (18 here), shown as a variant.
+- claim: fig2e-gouwens-ttype
+  outcome: reproduced
+  notebook: gouwens_mouse.ipynb
+  output: claim:fig2e-gouwens-ttype
+  notes: Across 41 t-types, p = 2.2e-08 (1.9e-08 on the code's set, the paper's value). Within subclasses (not the
+    paper's test) p is 0.006 for Pvalb and 0.0074 for Vip, and 0.08 to 0.66 for the others.
+  deviations:
+  - Cells dated by the session start time, as in fig2d-gouwens-subclass.
+- claim: figs3-gouwens-layer
+  outcome: reproduced
+  notebook: gouwens_mouse.ipynb
+  output: claim:figs3-gouwens-layer
+  notes: Across six layers (1, 2/3, 4, 5, 6a, 6b), 4,192 cells, Kruskal-Wallis p = 4.6e-07; medians 0.071 (layer
+    4) to 0.138 (6a).
+- claim: figs5c-scala-ttype
+  outcome: reproduced
+  notebook: scores_scala.ipynb
+  output: claim:figs5c-scala-ttype
+  notes: Glutamatergic, 391 cells in 10 t-types, p = 1.8e-12; GABAergic, 711 cells in 26 t-types, p = 0.097; both
+    the paper's values.
+- claim: figs5d-gouwens-scala-matched-types
+  outcome: reproduced
+  notebook: scores_scala.ipynb
+  output: claim:figs5d-gouwens-scala-matched-types
+  measured: 0.393
+  notes: Across 26 GABAergic t-types in both datasets, the medians correlate with Pearson R = 0.393 (p = 0.047,
+    the paper's 0.055), within tolerance of 0.38; Pvalb Vipr2 has the highest median in both (0.287 Gouwens, 0.194
+    Scala). With means R = 0.221 (p = 0.28), and Pvalb Vipr2 is still the highest in both.
+  deviations:
+  - The Gouwens t-types are those of 20 or more cells without the code's date filter; every file has a session start
+    time (gouwens_mouse.ipynb).
+- claim: figs5a-scala-depth
+  outcome: reproduced
+  notebook: scores_scala.ipynb
+  output: claim:figs5a-scala-depth
+  measured:
+  - -0.148
+  - -0.271
+  notes: After the code's t-type filter, GABAergic R = -0.148 (n = 676, p = 0.00012) and glutamatergic R = -0.271
+    (n = 389, p = 5.4e-08), the paper's values. All cells give -0.115 and -0.288.
+- claim: fig2f-human-variance-partition
+  outcome: partially_reproduced
+  notebook: berg_human.ipynb
+  output: claim:fig2f-human-variance-partition
+  measured:
+  - 18.02
+  - 8.36
+  - 2.23
+  - 1.41
+  - 1.01
+  - 30.64
+  notes: "With the Methods' filter (t-types of 20 or more, which drops CARM1P1; 233 cells, 39 donors), reading R-a\
+    \ gives donor 18.02%, break-in time 8.36%, t-type 2.23%, seal resistance 1.41%, medical condition 1.01% and\
+    \ total 30.64% (R-b the same but t-type 2.26%), so donor, seal resistance, medical condition and the total are\
+    \ outside tolerance; donor is the largest and break-in time second, and age, sex and depth are under 1% (0.03\
+    \ to 0.63%). Without the filter (the code, 250 cells) only seal resistance (1.64%) is outside. On the cells\
+    \ the paper's table has QC values for (its IPFX extraction ran; 244 cells) and no filter, the values are 20.28,\
+    \ 9.25, 2.36 (R-a) or 2.40 (R-b), 2.16 and 1.66%, total 34.80%: the paper's numbers. IBA1 and GFAP explain -0.09\
+    \ to 0.04%."
+  deviations:
+  - Read from DANDI:000023 (link-berg-dandi).
+  - Break-in time and seal resistance are computed for every file; the paper's table lacks them for cells whose
+    IPFX extraction failed, which drops those cells from the paper's model. That cell set is shown as a variant,
+    and it is what gives the paper's values.
+  - Reading R-a treats a continuous term as a random intercept on its distinct values, the literal reading of the
+    Methods.
+- claim: fig2f-gouwens-variance-partition
+  outcome: reproduced
+  notebook: gouwens_mouse.ipynb
+  output: claim:fig2f-gouwens-variance-partition
+  measured:
+  - 2.88
+  - 2.12
+  - 5.32
+  notes: On 4,155 cells (979 animals, 40 t-types, Serpinf1 removed), animal explains 2.88%, t-type 2.12% (R-a) or
+    2.09% (R-b), total 5.32%, all within tolerance; sex 0.19 to 0.20%, age 0.03%, break-in time 0.00 to 0.05% and
+    seal resistance -0.03 to 0.07%. The code's cell set gives 2.86, 2.15 or 2.12, and 5.33%.
+  deviations:
+  - Break-in time is from each file's session start time (equal to IPFX's recording date within 1 s on the 176 files
+    extracted in full), and seal resistance from a reader of the seal sweep alone (equal to IPFX's on the same files
+    and to the paper's table in all 4,413 cells that have both).
+  - The Results name access resistance; it is not computed here, as it needs the break-in sweep analysis of every
+    file. The Methods and the code use seal resistance, which is followed.
+- claim: figs5e-scala-variance-partition
+  outcome: reproduced
+  notebook: scores_scala.ipynb
+  output: claim:figs5e-scala-variance-partition
+  measured:
+  - 4.99
+  - 15.15
+  - 3.6
+  - 4.45
+  notes: Animal 4.99% (GABAergic, 676 cells, 211 animals) and 15.15% (glutamatergic, 389 cells, 143 animals); t-type
+    3.60% (R-a) or 3.55% (R-b) and 4.45%; all within tolerance under both readings. Age, sex and depth are each
+    under 2% (at most 1.13%, depth in GABAergic cells).
+- claim: fig3a-patchseq-contamination-signature
+  outcome: blocked
+  blocked_by: not_runnable
+  notes: The criterion is Seurat v3 FindMarkers with test.use = DESeq2 (R). R packages cannot be installed in the
+    entry's locked Python environment, and a Python DESeq2 (pydeseq2) behind a different fold-change computation
+    would test another method. The mouse counts (Allen Cell Types Database) were not fetched. Not attempted in this
+    run.
+- claim: fig3a-general-and-distinct-signatures
+  outcome: blocked
+  blocked_by: not_runnable
+  notes: Depends on fig3a-patchseq-contamination-signature, blocked; it also needs the Hodge et al. and Yao et al.
+    SMART-seq references (Allen Cell Types Database), which were not fetched.
+- claim: fig3c-human-enrichment
+  outcome: blocked
+  blocked_by: not_runnable
+  notes: Depends on the two signature claims, blocked; hypeR is an R package, and the gene sets come from the supplements
+    of four other papers, which were not collected.
+- claim: figs6c-mouse-enrichment-similar
+  outcome: blocked
+  blocked_by: not_runnable
+  notes: Depends on the two signature claims, blocked, as fig3c-human-enrichment.
+- claim: fig4c-human-example-cells
+  outcome: reproduced
+  notebook: berg_human.ipynb
+  output: claim:fig4c-human-example-cells
+  measured:
+  - 96.56
+  - 167.97
+  - 110
+  - 70
+  - -67.78
+  - -70.57
+  - -42.84
+  - -45.91
+  notes: "Sessions 732091715 and 732048771 (donor H18.03.314, FREM3, 331 and 355 um): input resistance 96.6 and\
+    \ 168.0 MOhm, rheobase 110 and 70 pA, resting potential -67.8 and -70.6 mV, AP trough -42.8 and -45.9 mV under\
+    \ F-a, and the same to 0.01 under F-b; every value within tolerance and every difference with the paper's sign.\
+    \ In the paper's score table the two cells have scores 0.81 and 0.072, where the text gives 1.00 and 0.06 (finding)."
+  deviations:
+  - Read from DANDI:000023 (link-berg-dandi).
+- claim: fig4ab-human-frem3-correlations
+  outcome: reproduced
+  notebook: berg_human.ipynb
+  output: claim:fig4ab-human-frem3-correlations
+  measured:
+  - -0.223
+  - 0.176
+  notes: "Under F-a with log10 input resistance (the code's axis), 135 FREM3 cells: R = -0.223 (p = 0.0092) for\
+    \ input resistance and 0.176 (p = 0.041) for AP trough, both within tolerance. With raw input resistance R =\
+    \ -0.179 (p = 0.038), outside. Under F-b (138 cells) R = -0.166 (p = 0.052) or -0.116 (raw) and 0.160 (p = 0.061):\
+    \ the result holds under the paper's own extraction settings only."
+  deviations:
+  - Read from DANDI:000023 (link-berg-dandi).
+  - The reading that matches is F-a, the settings of the paper's 4b-ephys-analysis.ipynb, which also give the paper's
+    per-cell table (link-berg-dandi).
+- claim: fig4a-human-variance-explained
+  outcome: reproduced
+  notebook: berg_human.ipynb
+  output: claim:fig4a-human-variance-explained
+  measured:
+  - 4.99
+  - 5.08
+  notes: Under F-a with log10 input resistance, squared Pearson R is 4.99% for score (135 cells) and 5.08% for depth
+    (128 cells), both within tolerance. Raw input resistance gives 3.19% and 5.10%; under F-b 2.75% and 6.58% (log10)
+    and 1.35% and 6.65% (raw).
+  deviations:
+  - Read from DANDI:000023 (link-berg-dandi).
+  - How the paper computed these is not stated; the criterion names the readings, and one of them (squared Pearson
+    R, log10 input resistance) matches. The question is recorded as a finding.
+- claim: fig4def-mouse-pvalb-sema3e
+  outcome: reproduced
+  notebook: gouwens_mouse.ipynb
+  output: claim:fig4def-mouse-pvalb-sema3e
+  measured:
+  - -0.209
+  - 0.178
+  assumed: true
+  notes: Under F-a with the code's filters, R = -0.209 (p = 0.0072, 165 cells) for log10 input resistance (-0.206
+    raw) and 0.178 (p = 0.022, 166 cells) for resting potential, both within tolerance (the first at its edge).
+    Without the filters R = -0.234 or -0.225 and 0.158, outside; under F-b R = -0.186 and 0.139 (p = 0.067). The
+    high-score cell (892424119, 0.642) fires 2 and 4 spikes at 230 and 250 pA, the last at 0.068 and 0.118 s of
+    the 1 s step; the low-score cell (892441714, 0.005) fires 43 and 64, the last at 0.975 and 0.981 s. The 176
+    Pvalb Sema3e cells come from 125 animals, so no per-animal breakdown is possible.
+  deviations:
+  - The paper gives no measure of failure to sustain firing; the time of the last spike and the mean rate in the
+    step are the standard choices the criterion names, and that part of the outcome rests on them.
+- claim: fig4g-human-mixed-models
+  outcome: reproduced
+  notebook: berg_human.ipynb
+  output: claim:fig4g-human-mixed-models
+  measured:
+  - -0.695
+  - 0.586
+  - 0.687
+  notes: "Under F-a, 253 to 254 cells: input resistance beta -0.695 (SE 0.196, p = 0.0004), AP threshold 0.586 (0.258,\
+    \ p = 0.023), AP trough 0.687 (0.251, p = 0.0063); under F-b -0.587 (p = 0.0029), 0.517 (p = 0.044), 0.685 (p\
+    \ = 0.006). All within tolerance with p < 0.05 under both readings. Rheobase is also significant (0.591, p =\
+    \ 0.0016); width, resting potential, sag, f-I slope and adaptation are not. The code's own output gives -0.688,\
+    \ 0.592 and 0.655."
+  deviations:
+  - Read from DANDI:000023 (link-berg-dandi).
+  - IPFX 2.1.2, the newest; the paper does not state its version. Mixed models are fitted by ML with this entry's
+    implementation of lme4's profiled deviance, and p-values are Wald z tests where the paper used lmerTest's Satterthwaite
+    t tests.
+- claim: fig4g-gouwens-mixed-models
+  outcome: blocked
+  blocked_by: too_large
+  notes: Needs IPFX features of all 4,193 cells. In a preparatory run, outside the notebook, the extraction of the
+    4,435 files under F-a and F-b took 76 minutes with four processes, and F-a alone was estimated at 49 minutes
+    from 160 files read by range requests; with the rest of the notebook either is over the 60 minute limit. The
+    notebook extracts full features only for the 176 Pvalb Sema3e cells (fig4def-mouse-pvalb-sema3e). No model was
+    fitted in the notebook.
+- claim: fig4g-gouwens-fi-slope-trend
+  outcome: blocked
+  blocked_by: too_large
+  notes: "As fig4g-gouwens-mixed-models: the f-I slope of all 4,193 cells needs the full extraction, over the notebook's\
+    \ time limit."
+- claim: figs7-scala-mixed-models
+  outcome: reproduced
+  notebook: scores_scala.ipynb
+  output: claim:figs7-scala-mixed-models
+  measured:
+  - -0.618
+  - -0.407
+  - 0.997
+  notes: Under ML, glutamatergic input resistance beta -0.618 (SE 0.288, p = 0.032, 387 cells), GABAergic -0.407
+    (0.206, p = 0.048, 670 cells), glutamatergic sag 0.997 (0.311, p = 0.0013); REML gives -0.615, -0.406 and 0.995
+    (p = 0.033, 0.049, 0.0014). All within tolerance with p < 0.05. The code's own output gives -0.616, -0.409 and
+    0.996.
+  deviations:
+  - The code passes REML = FALSE to tidy() and not to lmer(), so its fits are REML; ML (the claims file) and REML
+    are both shown and agree.
+  - Mixed models are fitted by ML with this entry's implementation of lme4's profiled deviance, and p-values are
+    Wald z tests where the paper used lmerTest's Satterthwaite t tests.
+- claim: link-berg-dandi
+  outcome: partially_reproduced
+  notebook: berg_human.ipynb
+  output: claim:link-berg-dandi
+  notes: "None of the 278 scored cells (and none of the 318 of the Allen sheet) is a file of DANDI:000209 0.230522.1918;\
+    \ the two dandisets share no session. All 278 are files of DANDI:000023 0.210914.1900 (318 of 318 of the sheet),\
+    \ where each subject holds one donor, and the F-a features equal the paper's table within 0.1% for 260 of 278\
+    \ cells (93.5%): every subthreshold feature in all 278, the rheobase spike in 271, the adaptation index in 273,\
+    \ seal resistance and recording date in 270 (the other 8 are cells whose F-a extraction fails here and that\
+    \ have no QC values in the paper's table). By the criterion the link is partial, as the cells are public but\
+    \ not in the dandiset the paper names."
+  deviations:
+  - The paper's human cells were found in DANDI:000023, which is read in place of DANDI:000209 for every human claim.
+- claim: link-gouwens-dandi
+  outcome: reproduced
+  notebook: gouwens_mouse.ipynb
+  output: claim:link-gouwens-dandi
+  notes: All 4,435 scored cells are files of DANDI:000020, matched by session; no subject holds more than one animal.
+    Of the 176 cells extracted in full (the Pvalb Sema3e cells, which include the two examples), 173 (98.3%) have
+    every F-a feature equal to the paper's table within 0.1%; the subthreshold features agree in all. Seal resistance
+    equals the paper's in all 4,413 cells that have it in both; 18 have one only here, and 4 files hold two response
+    series and are read by neither.
+  deviations:
+  - Full features were compared on the 176 cells analysed here; the seal resistance on all files.
+findings:
+- kind: data_missing
+  about: data
+  severity: major
+  datasets:
+  - 000209
+  statement: The paper names DANDI:000209 as the source of its human Patch-seq traces, but none of its 278 scored
+    human cells, and none of the 318 cells of the Allen metadata sheet its code reads, is a file of DANDI:000209
+    version 0.230522.1918 (the two share no session). All of them are files of DANDI:000023 version 0.210914.1900,
+    "Patch-seq recordings from human cortex (June 2020)". A user who follows the paper to DANDI:000209 does not
+    find its data.
+  notebook: berg_human.ipynb
+  output: finding-berg-not-in-000209
+- kind: format_error
+  about: data
+  severity: minor
+  datasets:
+  - '000020'
+  statement: Four files of one animal (sub-636828314, sessions 637823738, 637824890, 637833126 and 637838825) hold
+    two response and two stimulus series for the same sweep number (data_00001_AD0 and AD1, DA0 and DA1), two amplifier
+    channels, with nothing saying which channel is the cell. IPFX cannot read them, and the paper's feature table
+    has no values for these cells.
+  notebook: gouwens_mouse.ipynb
+  output: finding-two-response-series
+- kind: code_mismatch
+  statement: The text gives the two example human FREM3 cells of Figure 4C scores of 0.06 and 1.00, but the paper's
+    own score table (output/human_qcMetrics.csv at bb5c0e2) gives the same two cells (sessions 732048771 and 732091715)
+    0.072 and 0.81. The mouse examples (0.005 and 0.64) agree.
+  notebook: berg_human.ipynb
+  output: claim:fig4c-human-example-cells
+- kind: code_mismatch
+  statement: For the human variance partition (Figure 2F) the Methods exclude t-types with fewer than 20 cells,
+    which drops CARM1P1 (17 cells); the code applies no such filter, and only the code's set, with cells whose QC
+    values are in its IPFX table, gives the reported values (donor 20.3%, break-in time 9.25%, seal resistance 2.16%).
+    With the Methods' filter donor explains 18.0% and seal resistance 1.4%.
+  notebook: berg_human.ipynb
+  output: claim:fig2f-human-variance-partition
+- kind: methods_unavailable
+  statement: "Question for the authors: how were the 5.2% and 5.1% of variance in input resistance explained by\
+    \ contamination and by depth among human FREM3 cells computed? Neither the paper nor the code says. The squared\
+    \ Pearson correlation on log10 input resistance, with the IPFX settings of 4b-ephys-analysis.ipynb, gives 4.99%\
+    \ and 5.08%; raw input resistance gives 3.19% and 5.10%, and IPFX's default settings 1.35 to 2.75% for contamination."
+  notebook: berg_human.ipynb
+  output: claim:fig4a-human-variance-explained

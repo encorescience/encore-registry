@@ -1,43 +1,55 @@
-# Arbabi et al. (2023): microglial contamination in Patch-seq data
+# Arbabi et al. (2023) on the Allen Patch-seq dandisets
 
-Tests the findings of [Arbabi et al. (2023)](https://doi.org/10.1016/j.isci.2023.107329) on
-microglial contamination of human and mouse Patch-seq neurons. The electrophysiology is streamed
-from the Allen Patch-seq recordings on DANDI: mouse visual cortex from
-[DANDI:000020](https://dandiarchive.org/dandiset/000020/0.210913.1639), and human cortex from
-[DANDI:000023](https://dandiarchive.org/dandiset/000023/0.210914.1900). The paper names
-[DANDI:000209](https://dandiarchive.org/dandiset/000209/0.230522.1918) for its human traces, but that
-dandiset holds none of the paper's 278 human cells; DANDI:000023 holds all of them. The per-cell
-contamination scores, cell metadata and donor histology come from the paper's code repository
-(github.com/keon-arbabi/patch-seq-microglia at bb5c0e2), and the Scala et al. data from
-github.com/berenslab/mini-atlas at 3bf98a5.
+Tests the findings of [Arbabi et al. (2023)](https://doi.org/10.1016/j.isci.2023.107329), "Investigating
+microglia-neuron crosstalk by characterizing microglial contamination in human and mouse patch-seq
+datasets", on the dandisets the paper names for its electrophysiology:
+[DANDI:000020](https://dandiarchive.org/dandiset/000020/0.210913.1639) (mouse visual cortex, Gouwens et
+al.) and [DANDI:000209](https://dandiarchive.org/dandiset/000209/0.230522.1918) (human). None of the
+paper's human cells are in DANDI:000209; all of them are in
+[DANDI:000023](https://dandiarchive.org/dandiset/000023/0.210914.1900), which is read in its place.
+The contamination scores, the Allen metadata and the donor histology come from the paper's code
+repository, and the Scala et al. data from that study's repository.
 
 | Claim | Outcome |
 |---|---|
-| Mean contamination scores, human above mouse (Figure 1E, 1H) | Reproduced |
-| Donor, histology, break-in time and seal resistance associations in human cells (Figure 2A to 2C, S2B) | Reproduced |
-| Subclass, t-type and layer differences in Gouwens cells (Figure 2D, 2E, S3) | Reproduced |
-| Scala depth, t-type, matched t-types, variance partition and mixed models (Figure S5A, S5C to S5E, S7) | Reproduced |
-| Variance partition in human cells (Figure 2F, top) | Partially reproduced |
-| Human example cells, correlations, variance explained and mixed models (Figure 4A to 4C, 4G) | Reproduced |
-| Mouse Pvalb Sema3e correlations and example cells (Figure 4D to 4F) | Reproduced |
-| Links of the paper's cells to the dandisets | Mouse reproduced; human partially (cells in 000023, not 000209) |
-| Gouwens variance partition and mixed models (Figure 2F bottom, 4G) | Blocked: too large |
-| Transcriptome claims (Figure 1C, 1D, 1F, 1G, 3, S6) | Blocked: R software, outside data |
+| The human cells are in the dandiset the paper names, with its features | Partially reproduced (in DANDI:000023, not 000209) |
+| The mouse cells are in DANDI:000020, with the paper's features | Reproduced |
+| Microglial markers are common and astrocyte markers rare in Patch-seq neurons | Blocked |
+| Cells cluster in part by contamination (UMAP) | Blocked: not runnable |
+| Mean scores, human 0.34 against mouse 0.19, 0.15 and 0.14 | Reproduced |
+| Contamination differs between human donors (p = 4.3e-6) | Reproduced |
+| Higher GFAP and IBA1 staining goes with higher contamination | Reproduced |
+| Later recorded human cells are less contaminated (R = -0.33) | Reproduced |
+| Higher seal resistance goes with less contamination (R = -0.15) | Reproduced |
+| Mouse subclasses and t-types differ in contamination | Reproduced (two claims) |
+| Mouse layers differ in contamination | Reproduced |
+| Scala t-types, depth, matched types with Gouwens, variance partition | Reproduced (four claims) |
+| Human variance partition (donor 20.3%, break-in time 9.25%, ...) | Partially reproduced |
+| Mouse variance partition (animal 2.98%, t-type 2.05%) | Reproduced |
+| Contamination signature genes, general signatures, enrichments (four claims) | Blocked: not runnable |
+| Human example cells and FREM3 correlations (three claims) | Reproduced |
+| Mouse Pvalb Sema3e correlations and example cells | Reproduced |
+| Human mixed models of electrophysiology | Reproduced |
+| Mouse mixed models of electrophysiology (two claims) | Blocked: too large |
+| Scala mixed models of electrophysiology | Reproduced |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
 
-Checks made on the data: every scored cell was matched to a file by session; donors and animals map
-one to one to DANDI subjects; the IPFX features, seal resistances and recording dates computed from
-the files were compared with the paper's per-cell table, and agree for nearly all cells; units and
-ranges of each feature are printed in the `sanity` cells.
-
 The attempt record, with the reasons and the differences from the paper's method, is
-[`attempts/arbabi-2023-01.yaml`](../../attempts/arbabi-2023-01.yaml).
+[`attempts/arbabi-2023-02.yaml`](../../attempts/arbabi-2023-02.yaml).
 
-- `reproduce_arbabi_2023_scores.ipynb`: claims on the scores and metadata alone (under a minute).
-- `reproduce_arbabi_2023_human.ipynb`: human claims; streams 278 files, about 20 minutes.
-- `reproduce_arbabi_2023_mouse.ipynb`: mouse claims; streams the 176 Pvalb Sema3e files, about 13
-  minutes.
-- `microglia.py`: loading the paper's tables and the files, IPFX features under the paper's
-  settings, and the mixed models and variance partition of the paper's code.
+Checks made on the data (each notebook's `sanity` cell): counts of files, subjects, donors and cells
+against the metadata sheets; one donor or animal per DANDI subject; the session id in each file
+against its file name; the session start time against IPFX's recording date; ranges and units of
+every feature used; that the voltage of every cell follows its current steps (positive input
+resistance); the reading of the files with a faster reader, and of the seal sweep alone, against
+IPFX's own reader; and the mixed-model fit against statsmodels.
+
+- `berg_human.ipynb`: the human cells, DANDI:000209 and DANDI:000023. About ten minutes, most of it
+  streaming and extracting the 318 files.
+- `gouwens_mouse.ipynb`: the mouse cells, DANDI:000020. About eleven minutes: the seal sweep and
+  session start time of all 4,435 files, and full features of the 176 Pvalb Sema3e cells.
+- `scores_scala.ipynb`: the score summaries and the Scala et al. claims. About a minute.
+- `microglia.py`: loading the paper's tables, IPFX feature extraction from streamed files, and the
+  mixed models and variance partitions. Other notebooks on these dandisets can import it.

@@ -1,53 +1,54 @@
-I've finished steps 1 to 5 and the handover for arbabi-2023. Of 30 claims, 20 reproduced, 2 partially reproduced and 8 are blocked; none failed. The checks pass with 0 errors, and nothing is committed.
-
-The main thing I found: the paper says its human traces come from DANDI:000209, but none of its 278 human cells are in that dandiset. All 278 are in DANDI:000023 (the Berg et al. release of June 2020, version 0.210914.1900). I tested the human claims on 000023, listed it under `inputs`, and the registry should list this paper on 000023 (relation `reuses`).
+I've finished steps 1 to 6: the entry is at `entries/arbabi-2023`, the record at `attempts/arbabi-2023-02.yaml`, and the handover is built. `python tools/entry.py all` passes (0 check errors, all three notebooks executed), and the executed numbers match the conclusions. Of 30 claims, 20 are reproduced, 2 partially reproduced and 8 blocked; none is not reproduced. I did not come across any earlier attempt's results.
 
 **1. Outcomes**
 
 | Claim | Outcome |
 |---|---|
-| fig1eh-mean-contamination-scores | reproduced |
-| fig2a, fig2b, fig2d, fig2e, figs3 | reproduced |
-| figs5a, figs5c, figs5d, figs5e, figs7 (Scala) | reproduced |
-| fig2c-break-in-time, figs2b-seal-resistance | reproduced |
+| link-berg-dandi | partially reproduced (the cells are in DANDI:000023, not 000209) |
+| link-gouwens-dandi | reproduced |
+| fig1eh-mean-contamination-scores, fig2a-donor-differences-human, fig2b-histology-iba1-gfap, fig2c-break-in-time, figs2b-seal-resistance | reproduced |
+| fig2d-gouwens-subclass, fig2e-gouwens-ttype, figs3-gouwens-layer, fig2f-gouwens-variance-partition | reproduced |
+| figs5a-scala-depth, figs5c-scala-ttype, figs5d-gouwens-scala-matched-types, figs5e-scala-variance-partition, figs7-scala-mixed-models | reproduced |
 | fig2f-human-variance-partition | partially reproduced |
-| fig4c, fig4ab, fig4g-human | reproduced |
-| fig4a-human-variance-explained | reproduced, rests on an assumption |
-| fig4def-mouse-pvalb-sema3e | reproduced |
-| link-gouwens-dandi (added by me) | reproduced |
-| link-berg-dandi (added by me) | partially reproduced: cells in 000023, none in 000209 |
-| fig2f-gouwens, fig4g-gouwens-mixed-models, fig4g-gouwens-fi-slope-trend | blocked, too_large (about 300 min for 4,193 files, 133 GB) |
-| fig1-umap, fig3a (two claims), fig3c, figs6c | blocked, not_runnable (need Seurat, DESeq2 and hypeR in R) |
-| fig1-microglial-markers-in-neurons | blocked, other (the mouse counts' address in the paper's code returns 404) |
+| fig4c-human-example-cells, fig4ab-human-frem3-correlations, fig4a-human-variance-explained, fig4g-human-mixed-models | reproduced |
+| fig4def-mouse-pvalb-sema3e | reproduced (`assumed`: the firing measure is the criterion's standard choice) |
+| fig4g-gouwens-mixed-models, fig4g-gouwens-fi-slope-trend | blocked, `too_large` |
+| fig1-umap-clustering-by-contamination, fig3a-patchseq-contamination-signature, fig3a-general-and-distinct-signatures, fig3c-human-enrichment, figs6c-mouse-enrichment-similar | blocked, `not_runnable` (Seurat, DESeq2 and hypeR are R packages) |
+| fig1-microglial-markers-in-neurons | blocked, `other` (not attempted in the time; mouse counts not fetched) |
 
-**2. Dataset, assumptions and questions**
-- **Pinned versions:** DANDI:000020 at 0.210913.1639 and DANDI:000209 at 0.230522.1918, each the only published version.
-- **Mouse data:** every scored mouse cell is in 000020, with one animal per subject.
-- **Features match the paper:** with the settings of the paper's own notebook, IPFX features, seal resistance and recording dates from the files equal the paper's per-cell tables for nearly all cells. That is 270 of 270 human cells on input resistance and the other subthreshold features, and 167 of 167 mouse cells. No problem was found in the files themselves.
-- **fig2f-human (partial):** the paper's values (20.3, 9.25, 2.40, 2.16, 1.66) come out exactly, but only on the code's cell set. That set has no t-type filter and drops 6 cells whose feature extraction failed. On the Methods' set, which the claim names, donor is 18.0 and seal 1.4. Recorded as a `code_mismatch` finding.
-- **Other findings about the paper:**
-  - The Methods say "replaced by a random intercept" where the code drops the term.
-  - The Scala code fits REML where the Methods say maximum likelihood.
-  - The Figure 4C example cells have scores 0.81 and 0.072 in the paper's file, where the text says 1.00 and 0.06.
-  - The code converts 9 weeks to P90 and 6 weeks to P60 for 25 mice.
-- **Assumption (fig4a):** each correlation is taken over the cells that have its variables. This gives 4.99% and 5.08%. Over only the cells that have a depth, the score's share is 4.62%, outside tolerance.
-- **Question for the paper's authors:** how the 5.2% and 5.1% were computed.
-- **Questions to a reader:** none.
+- **fig2f human:** with the Methods' filter (t-types of 20 or more cells), donor explains 18.0% and seal resistance 1.41%, outside tolerance. Without the filter (as the code does), on the cells that have QC values in the paper's table, the paper's numbers come out: 20.28, 9.25, 2.40, 2.16 and 1.66%.
+- **fig4ab and fig4a:** these match only under reading F-a (the settings of the paper's own extraction notebook) with log10 input resistance. Under IPFX's defaults (F-b) they do not.
 
-**3. Where the protocol was unclear**
-1. It has no rule for a reused dataset that the paper cites wrongly when the data sit in another dandiset on the same archive. I used 000023 as an input, added a deviation to each human claim, and made the link claim partially reproduced.
-2. A link claim's `datasets` can only name the paper's listed datasets, and the protocol says dependent claims are blocked when the link fails. I tested the dependent claims anyway, because the link is complete in 000023, and said so in their notes.
-3. Link criteria are written by the author after seeing the data. I wrote them openly as author-added.
-4. It is unclear whether a cell-set choice the criterion calls a variant counts as a "reading". I kept the criterion's main set, which is why fig2f-human is partial.
-5. A `data: elsewhere` input whose address is dead cannot be `data_missing`. I used `other`.
-6. R-only methods cannot be locked in an entry. I used `not_runnable`.
-7. There is no guidance on caching intermediate results while developing. Any edit forces a full re-run, so I cached features in a temporary directory outside the entry, for development only.
+**2. What was found**
+
+Dataset findings:
+- **Major (000209):** none of the paper's 278 scored human cells, or the 318 in its Allen metadata sheet, is in DANDI:000209. All of them are in DANDI:000023 (version 0.210914.1900), which I read in its place and listed under `inputs`. The paper should be listed on DANDI:000023.
+- **Minor (000020):** four files from one animal hold two amplifier channels for the same sweep, with nothing saying which is the cell. IPFX cannot read them, and the paper's feature table has no values for them either.
+- **Checks that passed:** where my features were computed, they match the paper's per-cell IPFX tables: 93.5% of human cells and 98.3% of the 176 mouse cells extracted in full, and seal resistance in all 4,413 mouse cells that have it on both sides. Each subject holds one donor or animal, and the session start time equals IPFX's recording date.
+
+Paper findings:
+- **Code mismatch:** the text gives the human example cells scores of 1.00 and 0.06; the paper's own score table gives 0.81 and 0.072.
+- **Code mismatch:** only the code's cell set reproduces Figure 2F (human), not the Methods' t-type filter.
+
+Assumptions:
+- Pinned versions: both dandisets have only one published version, and the paper cites none.
+- The mini-atlas repository (Scala data) is pinned at commit 3bf98a5, the head of the master branch the code reads.
+
+One question for the authors: how the 5.2% and 5.1% (variance in input resistance explained by contamination and by depth) were computed.
+
+Questions to a reader: none.
+
+**3. Protocol points**
+
+1. The claims file says the supplement was missing, but `paper/` now holds it. I left the claims as written.
+2. The protocol says outside data must be pinned, but the paper's code reads the Scala data from a branch (`master`), not a commit. I pinned that branch's current head.
+3. A notebook cannot reuse expensive results from another notebook. The mouse mixed models need all 4,193 cells, so I blocked them as `too_large`, citing the preparatory timing.
+4. The rules for an analysis that cannot run in Python are unclear. I used `not_runnable` for the R-only methods (Seurat, DESeq2, hypeR), which cannot go in the locked Python environment, and said Python ports would test a different method.
+5. The rule to show that every data stream shares the trial clock assumes a trial table; patch-clamp files have none. I checked that each cell's input resistance is positive and reported this as consistent with the data, not as proven.
+6. Per step 1.4, DANDI:000023 is an outside dataset that holds the paper's data. I listed it under `inputs`, not `datasets`, so findings cannot name it.
 
 **4. Runtime and failures**
-- About 2 h 10 min of the 5 h (20:18 to about 22:27 UTC).
-- Two full runs. Final notebook times: scores 19 s, human 1,190 s, mouse 762 s. Peak worker memory was 3.9 GB.
-- IPFX found no long-square features for 8 human and 9 mouse cells. The paper's tables have none for them either.
-- Nothing else failed.
-- The working tree has untracked dotfiles and a `scripts` device file in the repository root that I did not create (the sandbox made them at 20:17). I left them alone.
 
-The record is `attempts/arbabi-2023-01.yaml`, the entry is `entries/arbabi-2023/`, and the claims file gained only the two link claims and their `depends_on` entries. The handover package is in `executed/arbabi-2023/handover/`.
+- The final run took 16 minutes: human notebook 7 min, mouse 8 min, Scala under 1 min.
+- A full-feature extraction of all 4,435 mouse files took 76 minutes in a preparatory run, which is what blocks the two mouse mixed-model claims.
+- Nothing else failed. The seal-only reader and the faster file reader both gave values identical to IPFX's own reader.
