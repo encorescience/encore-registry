@@ -1,0 +1,361 @@
+schema_version: 3
+id: joshi-2026-01
+datasets:
+- archive: dandi
+  id: "001634"
+  version: 0.260826.2320
+  doi: 10.48324/dandi.001634/0.260826.2320
+  relation: primary
+paper: doi:10.7554/elife.109375
+date: 2026-12-09
+entry: joshi-2026
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/48406238245
+inputs:
+- what: Group of each rat (targeted Winnie, Frodo, Totoro, Banner, Odins; control Wallie, Olive, Yoshi, Bilbo), the
+    W-track days the learning analysis uses, and the well numbering (port 2 home, ports 1 and 3 outer), from the
+    paper's code as the claims file gives it (alias table; notebooks/Behavior/learning_curves.ipynb cells 6, 8 and 20).
+  source: https://github.com/LorenFrankLab/ms_stim_analysis at commit 4c959d5dfb46621ea039c4723eb2219f6ff78787
+- what: W-track statescript logs of the four Joshi et al. 2023 control rats (Jaq, Lotus, Monty, Roqui), used for
+    fig3b-outbound-learning-impaired and fig3d-inbound-learning-spared.
+  source: https://github.com/LorenFrankLab/ms_stim_analysis at commit 4c959d5dfb46621ea039c4723eb2219f6ff78787
+    (notebooks/Behavior/Data)
+outcomes:
+- claim: group-labels-link
+  outcome: reproduced
+  notebook: reproduce_joshi_2026.ipynb
+  output: claim:group-labels-link
+  notes: All nine names of the code's group lists are subjects of the dandiset, five targeted and four control, and
+    every subject has a name. The paper's sixth targeted rat (Rat D) is not in the dandiset; the paper did not use it
+    in the rhythmic and closed-loop analyses. Two subjects have 32-channel probes (Banner, Odins), where the paper
+    names three probe rats, the third being Rat D. The files hold no group label, so the link rests on names alone.
+- claim: wtrack-trial-counts
+  outcome: reproduced
+  notebook: reproduce_joshi_2026.ipynb
+  output: claim:wtrack-trial-counts
+  notes: Under reading (b) the group means are 574.0 (control) and 532.2 (targeted) trials. Under reading (a) one
+    targeted rat, Winnie, has 202 trials (its only W-track day in the code's map), and the others 360 to 982.
+  deviations:
+  - Trials are moves between wells from the digital poke events, as the code's parser assigns them, first entries
+    left out; Bilbo's second W-track day (2023-08-04) has no raw file and its events come from a stored DIO table.
+- claim: fig3b-outbound-learning-impaired
+  outcome: reproduced
+  notebook: reproduce_joshi_2026.ipynb
+  output: claim:fig3b-outbound-learning-impaired
+  notes: Outbound accuracy over the first 100 trials is 0.674 in 8 control and 0.480 in 4 targeted rats (t = 4.02,
+    p = 0.0024; paper p = 0.010); over all trials 0.755 against 0.489 (p = 0.0003). With the four dandiset controls
+    alone, p = 0.0028 (first 100) and 0.0010 (all). Winnie has 79 outbound trials. With the 2023 rats' epochs in
+    reversed order (the code's ordering cannot be rebuilt), their first-100 accuracies change by -0.04 to +0.15.
+  deviations:
+  - The 2023 rats' epochs are concatenated in the order of their epoch numbers, not in the code's order (which its
+    in-place sort scrambles); the reversed order is shown as a bound.
+- claim: fig3d-inbound-learning-spared
+  outcome: reproduced
+  notebook: reproduce_joshi_2026.ipynb
+  output: claim:fig3b-outbound-learning-impaired
+  notes: Inbound accuracy over the first 100 trials is 0.806 (control) against 0.725 (targeted), difference 0.081,
+    t = 1.19, p = 0.261 (paper 0.126); over all trials 0.890 against 0.824, p = 0.344. No difference is found.
+- claim: fig3e-outbound-repeats-at-chance
+  outcome: partially_reproduced
+  notebook: reproduce_joshi_2026.ipynb
+  output: claim:fig3e-outbound-repeats-at-chance
+  notes: The control curve lies below the 95% chance band at every length from 1 to 7 (P(run > 1) = 0.225 against
+    0.5 at chance). The targeted curve is nearer chance (P(run > 1) = 0.366, P(run > 2) = 0.172 against 0.25) but is
+    also below the band at lengths 1 to 4, 6 and 7, so by this rule the targeted rats' choices are distinguishable
+    from random. The same lengths fall below the band under all five seeds. Outer-well visits are 1228 (control) and
+    1175 (targeted), against the paper's 1160 and 1233 trials.
+- claim: fig3f-running-speed
+  outcome: reproduced
+  notebook: reproduce_joshi_2026.ipynb
+  output: claim:fig3f-running-speed
+  measured:
+  - 36.73
+  - 44.45
+  notes: Treatment effect -1.43 cm/s (p = 0.867); treatment by trial-type interaction -6.14 cm/s on outbound trials
+    (p < 0.001), targeted rats slower. Under reading (a) with one mean per trial, the outbound medians are 36.73
+    (targeted) and 44.45 cm/s (control), both within tolerance; over all trials 39.90 and 45.84. Per sample the
+    outbound medians are 17.58 and 13.28 cm/s, as the trial windows hold slow samples outside the port zones; that
+    reading does not match. Olive and Winnie have low per-trial speeds (median 10 to 18 cm/s). Bilbo's second day has
+    no processed position and is left out of this claim.
+  deviations:
+  - All W-track epochs of the code's days are used; which "early" epochs the code's speed notebook keeps is not
+    known here.
+  - Port zones are 20 cm around well locations found as the median head position at the pokes, as the dandiset holds
+    no track geometry.
+- claim: fig3f-choice-point-occupancy
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: The dandiset holds no track geometry, linearization or choice point for the W-track (the code takes them
+    from a Spyglass track graph that was not exported), so the 20 cm circle around the choice point cannot be placed.
+    The wells do not lie on a line in camera coordinates, so the junction cannot be inferred from them reliably.
+- claim: fig1f-rhythmic-entrainment-10hz
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_joshi_2026.ipynb
+  output: claim:fig1f-rhythmic-entrainment-10hz
+  notes: Transfection coefficient 0.308, p = 1.4e-05. Pairs, 13430 targeted (Frodo, Totoro, Winnie) and 7447 control
+    (Bilbo 19, Olive, Wallie, Yoshi), against 19816 and 8517 in the paper. The probe rats' 10 Hz epoch has no LFP file.
+    Control rats' mean scores are 0.02 to 0.34, targeted 0.35 to 0.52.
+  deviations:
+  - The stimulation-off interval of each epoch is the longest gap between laser pulses when longer than 60 s, since
+    the files do not hold the intervals; the rest of the epoch is stimulation-on. This is an assumption.
+  - Laser power is taken as 77 mW where the epoch names do not give it (Methods, "77 mW, which was used for all
+    subsequent experiments"); open-loop epochs are recognised from regular inter-pulse intervals.
+- claim: figs1-entrainment-other-frequencies
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_joshi_2026.ipynb
+  output: claim:figs1-entrainment-other-frequencies
+  notes: Transfection coefficients 0.480 at 6.06 Hz (p = 0.024), 0.590 at 12.5 Hz (p = 3.0e-07) and 0.343 at 20 Hz
+    (p = 1.2e-05), all positive. At 8 Hz the coefficient is -0.219 (p = 0.121); targeted rats' 8 Hz scores are
+    negative (Winnie -0.51), as 8 Hz stimulation coincides with endogenous theta, which the off intervals also hold.
+  deviations:
+  - As fig1f-rhythmic-entrainment-10hz (stimulation intervals and laser power assumed).
+- claim: fig1i-phase-specific-suppression
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_joshi_2026.ipynb
+  output: claim:fig1i-phase-specific-suppression
+  notes: Transfection coefficient 0.457, p = 2.5e-12, 5 targeted and 4 control rats; mean scores 0.53 to 0.72 in
+    targeted and 0.08 to 0.33 in control rats. Pair counts (200463 targeted, 225685 control) are far above the
+    paper's 34268 and 14250 intervals, so the paper's pairing or bout selection differs from the claims file's.
+  deviations:
+  - Closed-loop epochs are recognised from irregular inter-pulse intervals with the 80 ms lockout; the target phase
+    is assumed to be 90 degrees where the epoch names do not give it (Methods, closed loop parameters). Banner and
+    Odins epochs named theta180 to theta360 are left out.
+  - Stimulation intervals as in fig1f-rhythmic-entrainment-10hz.
+- claim: running-velocity-unchanged
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_joshi_2026.ipynb
+  output: claim:running-velocity-unchanged
+  notes: By the paper's t-test, trials during stimulation-on are slower in targeted rats (57.66 against 60.44 cm/s,
+    difference -2.78 cm/s, n = 1592 and 741, p < 0.001) and in control rats (53.01 against 54.89 cm/s, difference
+    -1.88, n = 1242 and 567, p = 0.010). The same holds with samples above 10 cm/s (p = 0.002 and 0.007) and Welch's
+    test. The differences are 3 to 5% of the speed; with these trial counts the test detects them. The paper's trial
+    counts are not given, so the difference may come from the number of trials.
+  deviations:
+  - Trials run from one well entry to the next; speed is the mean over samples outside 20 cm port zones; a trial is
+    assigned by its midpoint. Which samples the paper averaged is not stated; both readings are shown.
+- claim: figs2a-phase-targeting-accuracy
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_joshi_2026.ipynb
+  output: claim:figs2a-phase-targeting-accuracy
+  measured:
+  - 0.149
+  - 26360
+  notes: Over 26360 pulses of the five targeted rats the mean vector length is 0.149 (expected 0.4) with mean phase
+    -52.7 degrees of the Hilbert angle (0 at the peak), Rayleigh p = 1.6e-255. The probe rats reach 0.392 (Banner,
+    2149 pulses) and 0.421 (Odins, 2270); the tetrode rats 0.045 (Totoro) to 0.282 (Frodo). Pulse times moved by 0.2
+    to 1 s give 0.007, so the LFP and the laser events share a clock. The pulse count is about three times the
+    paper's 9275, so the paper used a subset of epochs or rats; the probe rats alone (4419 pulses) match neither.
+  deviations:
+  - The 5 to 11 Hz band phase uses a zero-phase second-order Butterworth filter and the Hilbert transform, a
+    standard choice; the code's Spyglass phase function and its convention were not available. Rats and epochs are
+    the closed-loop 90 degree linear-track epochs found here.
+- claim: fig1g-theta-reduction-after-onset
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_joshi_2026.ipynb
+  output: claim:fig1g-theta-reduction-after-onset
+  measured: 393
+  notes: In the figure's targeted rat (Winnie, 479 trains) the 4 to 12 Hz envelope of the averaged trace stays below
+    its pre-onset band from 393 ms (reading a); reading (b) gives 6 ms, a crossing of a very narrow band. In the
+    figure's control rat (Olive, 372 trains) the envelope does not fall within 800 ms under either reading. Over the
+    five seeds Winnie's onset is 393 to 395 ms. Across rats under reading (a), targeted onsets are 79 (Odins), 182
+    (Banner), 393 (Winnie) and 395 ms (Frodo), with none for Totoro; three of four controls also cross (Wallie 10,
+    Yoshi 225, Bilbo 475 ms).
+  deviations:
+  - The first pulse of a train is a pulse after more than 0.5 s without pulses; the code takes a threshold from a
+    parameter table not in the dandiset. A fall must last 50 ms, and the last 200 ms of the window are left out for
+    the filter edge; both are choices made here.
+- claim: fig5b-swr-rate-unchanged
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_joshi_2026.ipynb
+  output: claim:fig5b-swr-rate-unchanged
+  notes: No rat's paired t-test of stimulation-on against -off epoch rates reaches p < 0.05 (p 0.208 to 0.935; rate
+    differences -0.022 to +0.023 per s). Group term -0.0126 per s, p = 0.682 (reading a) and group by interval term
+    -0.0126, p = 0.773 (reading b). Rates differ between rats (0.12 to 0.75 per s of stationary time).
+  deviations:
+  - Ripples are detected here from the stored LFP of all W-track epochs (all channels but the reference group's, 13
+    to 31 per rat) with the Methods' parameters and a zero-phase Butterworth band filter; the dandiset stores the
+    paper's ripple times for two rats only. Stimulation intervals as in fig1f-rhythmic-entrainment-10hz.
+  - One Bilbo epoch without position and one without a stimulation-off interval are left out.
+- claim: fig5b-swr-length-unchanged
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_joshi_2026.ipynb
+  output: claim:fig5b-swr-rate-unchanged
+  notes: No rat's paired t-test of epoch mean lengths reaches p < 0.05 (p 0.138 to 0.950). Group term -39.7 ms,
+    p = 0.164 (reading a); group by interval term -37.4 ms, p = 0.122 (reading b). The code's unpaired t-test of
+    ripple lengths, a variant, finds differences in Bilbo (p = 0.0005), Totoro (p = 0.0069) and Yoshi (p = 0.0012),
+    and under reading (b) the group main effect is 53.7 ms (p = 0.025). Totoro's stimulation-off ripples are long
+    (mean 226 ms against 109 ms on).
+  deviations:
+  - As fig5b-swr-rate-unchanged.
+- claim: fig2c-stim-triggered-mua
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: The sorted units are stored one per analysis file with spike times and either amplitudes or a label, but no
+    file says which sorting, sort group, curation or epoch a unit belongs to, and the same spike train appears in
+    several files (for Olive on 2022-06-29, a 2987-spike unit is in a labelled file and an amplitude file). Clusterless
+    waveform features are stored the same way. The set of curated units the paper sums cannot be rebuilt without
+    guessing the Spyglass stage of each file.
+- claim: figs3a-wtrack-mua
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: Needs the sorted units of fig2c-stim-triggered-mua, which cannot be assigned.
+- claim: fig2d-crosscorr-offsets-linear
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: Needs sorted units by epoch and their place fields (see fig2c-stim-triggered-mua). Stored cross-correlation
+    tables (`delays`) exist for Bilbo and Frodo only and do not say which interval they cover.
+- claim: figs3bc-crosscorr-offsets-wtrack
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: As fig2d-crosscorr-offsets-linear.
+- claim: figs3de-theta-sequence-correlation
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: As fig2d-crosscorr-offsets-linear.
+- claim: fig2g-place-fields-stable-linear
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: Stored place fields with stimulation-on and -off conditions exist for Bilbo and Frodo only (one control and
+    one targeted rat; the paper uses 4 and 3). Fitting them for the other rats needs sorted units by epoch, which
+    cannot be assigned (fig2c-stim-triggered-mua).
+- claim: figs3f-place-fields-stable-wtrack
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: As fig2g-place-fields-stable-linear.
+- claim: figs2b-extra-spikes-in-place-field
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: Needs sorted units and their place fields, as fig2g-place-fields-stable-linear.
+- claim: fig4i-ahead-behind-theta-peak
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: Stored decode distances exist for Bilbo and Frodo only. Decoding the other rats needs the clusterless
+    waveform features by tetrode and epoch, which the files do not identify, and a track graph, which is not
+    exported; it would also take far longer than this run (non_local_detector on about 100 W-track epochs).
+- claim: fig4cdgh-stim-triggered-decode
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: Needs the decoding of fig4i-ahead-behind-theta-peak.
+- claim: figs3g-nonlocal-extent-choice-point
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: Needs the decoding of fig4i-ahead-behind-theta-peak and the choice point (fig3f-choice-point-occupancy).
+- claim: figs4-rhythmic-stim-shifts-decode-rhythm
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: Needs the decoding of fig4i-ahead-behind-theta-peak on linear-track epochs; stored decode distances cover
+    Bilbo and Frodo only.
+- claim: fig5c-replay-content
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: Needs the decoder's state probabilities during ripples; the dandiset stores per-ripple traversal tables for
+    Bilbo and Frodo only and no state probabilities, and decoding the other rats is blocked as in
+    fig4i-ahead-behind-theta-peak.
+- claim: fig5a-replay-during-first-exposure
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: Depends on fig5c-replay-content.
+- claim: fig5d-replay-speed
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: Depends on fig5c-replay-content.
+findings:
+- kind: metadata_insufficient
+  severity: major
+  statement: The files do not say which stimulation each epoch received (open or closed loop, period, pulse length,
+    laser power, target phase) nor which part of an epoch was stimulation-on and which stimulation-off; the only
+    intervals table is the epochs table. Only the epoch names of Banner and Odins carry the protocol. Period, pulse
+    length and the stimulation-off gap can be recovered from the laser events; laser power and target phase cannot.
+  notebook: reproduce_joshi_2026.ipynb
+  output: finding-protocol-not-in-files
+- kind: metadata_insufficient
+  severity: major
+  statement: No file or dandiset field says which rats are targeted and which control (or gives the histology
+    behind the split); the subject metadata hold species, genotype and age only. The groups can be taken only from
+    the paper's code.
+  notebook: reproduce_joshi_2026.ipynb
+  output: finding-subjects-no-group
+- kind: metadata_insufficient
+  severity: major
+  statement: About 16,650 analysis files (`*_obj-<id>.nwb`) carry no description of what they hold or of the Spyglass
+    entry they come from. Sorted units are stored one per file without their sorting, sort group, curation or epoch,
+    the same spike train appears in more than one file, and waveform features are stored the same way, so the
+    paper's unit sets cannot be rebuilt.
+  notebook: reproduce_joshi_2026.ipynb
+  output: finding-analysis-files-unlabelled
+- kind: data_missing
+  severity: major
+  statement: Stored analysis results (ripple times, place fields, cross-correlation delays, decode distances,
+    credible intervals, replay traversals) exist for Bilbo and Frodo only; for the other seven rats the dandiset
+    holds none of these, and their sorted units cannot be assigned (previous finding), so the paper's unit, decoding
+    and replay analyses cannot be repeated for them.
+  notebook: reproduce_joshi_2026.ipynb
+  output: finding-results-two-rats
+- kind: data_missing
+  severity: major
+  statement: Eleven recording days have analysis files but no raw file (Bilbo ses-6, Frodo ses-6 and ses-7, Olive
+    2022-07-08, Totoro 2022-06-15 to 06-17, Wallie 2022-09-15, Winnie 2022-07-18 and 07-20, Yoshi 2022-05-16), so
+    their raw position, events and wideband data are missing. One is a W-track day the paper's learning analysis
+    uses (Bilbo 2023-08-04, ses-6), whose events survive in a stored DIO table but which has no processed position.
+  notebook: reproduce_joshi_2026.ipynb
+  output: sanity
+- kind: metadata_error
+  severity: minor
+  statement: The LFP (`scratch/filtered data`) is stored as int16 values in microvolts with unit "volts" and
+    conversion 1.
+  notebook: reproduce_joshi_2026.ipynb
+  output: finding-lfp-unit
+- kind: metadata_insufficient
+  severity: minor
+  statement: The dandiset holds no track geometry, linearization or choice-point location for the W-track (one
+    linear-track day of Banner has a linearized position table), which the choice-point analyses need.
+- kind: metadata_insufficient
+  severity: minor
+  statement: The 2023 days of Bilbo and Frodo are named ses-1 to ses-7 where the other rats' days carry their dates,
+    and the paper's code names them by date (Bilbo20230802, Frodo20230814); the date must be read from the files.
+- kind: data_missing
+  severity: minor
+  statement: The paper's sixth targeted rat (Rat D, a silicon probe rat not run at full power) is not in the
+    dandiset, which holds nine of the ten rats; the paper leaves it out of the stimulation analyses.
+- kind: other
+  about: data
+  severity: minor
+  statement: On Bilbo's first W-track epoch the head position at the well pokes lies a median 27 cm from the wells'
+    estimated locations, against under 1.1 cm on the other rats' first epochs, so for that epoch the agreement of
+    position and events could not be established. Bilbo's positions also span a different coordinate range (2 to 145
+    cm against 22 to 149 cm).
+  notebook: reproduce_joshi_2026.ipynb
+  output: sanity
+- kind: methods_unavailable
+  statement: For the paper's authors. (1) How were the stimulation-on and -off intervals of each epoch defined (the
+    code reads them from the manual OptoStimProtocol table)? This attempt used the longest gap between pulses. (2)
+    How was the onset of theta reduction in Figure 1G measured, and what off-time starts a new pulse train
+    (behavior_defined_off_threshold)? This attempt used the first time the 4 to 12 Hz envelope stays below the
+    pre-onset 95% band for 50 ms, and 0.5 s. (3) Which pulses, rats and epochs, which filter and which phase
+    convention give the mean vector length of 0.4 and the 9275 pulses of Supplementary Figure 2A? (4) Which samples
+    enter the per-trial average velocity of the linear-track test and how many trials it had?
+- kind: paper_inconsistency
+  statement: The Results give p = 0.68 for the effect of transfection on W-track running speed where the Figure 3F
+    legend gives p = 0.61, and the control choice-point occupancy is printed as median 0.7 s with IQR 1 to 1.7 s, a
+    median outside its own IQR.
+- kind: code_mismatch
+  statement: The Figure 5B legend names a paired t-test of SWR lengths per animal, while the code
+    (opto_ripple_analysis_difference.ipynb, as the claims file reads it) runs an unpaired t-test over ripple lengths;
+    with ripples detected here the unpaired test finds differences in three rats where the paired test finds none.
