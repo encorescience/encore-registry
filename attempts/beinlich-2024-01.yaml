@@ -271,7 +271,7 @@ outcomes:
     (3 trials) r2 0.419 but prediction -36.9%.
   deviations: *id001
 - claim: figs9-no-pockets-in-mneongreen
-  outcome: not_reproduced
+  outcome: partially_reproduced
   notebook: pockets_beinlich_2024.ipynb
   output: claim:figs9-no-pockets-in-mneongreen
   assumed: true
@@ -280,7 +280,9 @@ outcomes:
     5 hyperoxia mice before the O2 change) 0.06 (methods), 1.56 (code) and 2.18 (code_b). Under the adopted code_b
     reading (a) fails. Reading (b) with a grid of squares in place of the hand-drawn ones (sides 25, 50 and 100
     um): no mNeonGreen square reaches a 20.6% decrease for 3 to 150 s (median lowest dB/B -0.31 to -0.61%), against
-    0.34 to 1.11% of the KX BLI squares and 1.12 to 2.28% of the hyperoxia BLI squares, so (b) holds with the grid.'
+    0.34 to 1.11% of the KX BLI squares and 1.12 to 2.28% of the hyperoxia BLI squares, so (b) holds with the grid.
+    The grid measures dB/B against each square''s 3rd-degree polynomial trend, not the 20 s before the event. The
+    criterion gives partially reproduced when one reading holds; the round-3 verifier agreed.'
   deviations:
   - 'Detection under three readings (hypoxia.py): methods, code, and code_b, the code''s parameters with its automatic
     filters (20 s gap rule, correlation merging, noise drop; header D5 (b)) and its event Start and End (D7 (b));
@@ -297,13 +299,6 @@ outcomes:
   - Reading (b) of the criterion needs manually placed ROIs; it is run with a grid of squares (sides 25, 50 and 100
     um, the paper does not give its squares' size) over the first 300 frames, against the Fig. 2 KX and the hyperoxia
     BLI recordings.
-  proposed:
-    outcome: partially_reproduced
-    reason: The criterion gives partially reproduced when one reading holds. Reading (a) fails under the adopted
-      code_b (ratios 0.17 and 2.18), and reading (b), run with a grid of squares in place of the hand-drawn ones,
-      holds at every square size (mNeonGreen 0% of squares against 0.34 to 1.11% of the KX and 1.12 to 2.28% of
-      the hyperoxia BLI squares; notebook, cell claim:figs9-no-pockets-in-mneongreen). The verifier gave the same
-      outcome from the mNeonGreen events' mean decrease of 0.22 to 0.25%.
 - claim: figs10-closer-to-venules
   outcome: not_reproduced
   notebook: pockets_beinlich_2024.ipynb
@@ -733,25 +728,22 @@ outcomes:
     65.6 (p = 0.81). Reproduced under the adopted code_b; the methods reading would not reproduce it.'
   deviations: *id002
 - claim: fig4m-burden-lower-when-running
-  outcome: reproduced
+  outcome: not_reproduced
   notebook: pockets_beinlich_2024.ipynb
   output: claim:fig4m-burden-lower-when-running
   measured:
   - 47.9
   assumed: true
   notes: 'code_b with D6 (b): burden 47.9% lower in running mice (within 52 +/- 5.2; t test p = 0.085); with D6
-    (a) 38.3%; methods 32.3 and 38.5%; code 23.3 and 33.1%. The criterion accepts any reading. The absolute burdens
+    (a) 38.3%; methods 32.3 and 38.5%; code 23.3 and 33.1%. The absolute burdens
     (9853 to 109517) are far below Data S1''s 277267 and 132235, as the amplitudes are (fig2n-amplitude), so the
     matching ratio is weak support. Under code_b with D6 (b) the mean decrease is -0.01% (KX), 2.01% (awake)
-    and 1.73% (running), and 38%, 23% and 26% of the events are at or below 0 and add nothing to the burden.'
+    and 1.73% (running), and 38%, 23% and 26% of the events are at or below 0 and add nothing to the burden,
+    so that burden is mostly noise clipped at 0 and is not taken as a measure of the paper''s burden. Every reading
+    with a positive mean decrease (2.84 to 8.82%), including D6 (a), gives 23.3 to 38.5%, outside the tolerance.
+    This departs from the criterion''s wording, which accepts any reading; the round-3 verifier agreed with the
+    exception.'
   deviations: *id002
-  proposed:
-    outcome: not_reproduced
-    reason: The one reading within tolerance, code_b with the mean amplitude (D6 (b), 47.9%), measures no decrease
-      on average (KX -0.01%, awake 2.01%, running 1.73%), and 38%, 23% and 26% of its events are at or below 0 and
-      add nothing to the burden, so that burden is mostly noise clipped at 0 (notebook, cell claim:fig4m-burden-lower-when-running).
-      Every reading whose mean decrease is positive (2.84 to 8.82%), including D6 (a) that the attempt adopts for
-      amplitudes elsewhere (38.3%), gives 23.3 to 38.5%, outside 52 +/- 5.2. The criterion has no partial outcome.
 - claim: figs15-whisker-stimulation-fewer-pockets
   outcome: reproduced
   notebook: pockets_beinlich_2024.ipynb
@@ -1575,3 +1567,38 @@ verifications:
     reason: 'Keep at major. Cell 8 shows nm190910-01001''s pO2 range is 9.7 mmHg, so the wrong label is evident from the
       values; its identity as the fig. S5 session is an inference.'
     response: 'Severity kept at major.'
+- date: '2026-12-10'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebooks)
+  reviewed: Round 3. The two proposed changes of outcome (figs9-no-pockets-in-mneongreen, fig4m-burden-lower-when-running)
+    and the analysis behind them in pockets_beinlich_2024.ipynb. Its report is transcripts/beinlich-2024/verifier-3-report.md.
+    In reply both changes were applied and the text was corrected.
+  results:
+  - claim: figs9-no-pockets-in-mneongreen
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Agree with partially reproduced (cell 97). Reading (a) fails under the adopted code_b reading (0.17 against
+      the Fig. 2 KX recordings, 2.18 against the hyperoxia BLI at the same 6.75 um pixel size); the code reading also
+      fails (0.15 and 1.56), and under the Methods reading it holds (0.01 and 0.06). Reading (b) is now run with a grid
+      of squares: no mNeonGreen square crosses the bar at any of the three sides, against 0.34 to 1.11% of the KX and
+      1.12 to 2.28% of the hyperoxia squares, and the mNeonGreen median lowest dB/B is -0.31 to -0.61%. The same answer
+      holds at every square size and against both BLI comparisons. Even under the Methods detection the outcome is at
+      least partially reproduced. Caveats: square_events measures dB/B against each square''s 3rd-degree polynomial
+      trend, not the 20 s before the event, and the deviation names the grid but not this baseline; the introduction
+      in cell 96 still says reading (b) is not run.'
+    response: 'Outcome changed to partially reproduced. The notes now state the grid''s baseline, and the introduction
+      of the claim in the notebook says reading (b) is run with a grid and how its baseline differs from the Methods.'
+  - claim: fig4m-burden-lower-when-running
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Agree with not reproduced (cell 89), noting the criterion''s wording. Of six combinations of detection and
+      amplitude readings only code_b with D6 (b) is within 52 +/- 5.2 (47.9%, near the lower edge; p = 0.085); the
+      other five give 23.3 to 38.5%, including code_b with D6 (a) (38.3%), the amplitude reading adopted elsewhere.
+      The in-tolerance reading does not measure a decrease (mean -0.01% KX, 2.01% awake, 1.73% running; 38%, 23% and
+      26% of events at or below 0 and set to zero by the clip), so its burden is mostly noise clipped at 0. Taken
+      literally the criterion would count 47.9% as reproduced, but a reading whose KX pockets show no mean decrease
+      contradicts the paper''s premise and is not a valid measurement of its burden, and one hit of six is weak
+      evidence. This is a judgement, to be recorded as an exception to the criterion''s wording; the claims file
+      does not misread the paper.'
+    response: 'Outcome changed to not reproduced. The notes record the change as an exception to the criterion''s
+      wording, which accepts any reading, and say why.'

@@ -11,7 +11,7 @@ recordings with an electrode (fig. S5) are not in it.
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
 
-Of 54 claims, 9 are reproduced, 1 partially reproduced, 36 not reproduced and 8 blocked; the
+Of 54 claims, 8 are reproduced, 2 partially reproduced, 36 not reproduced and 8 blocked; the
 outcomes, with their reasons, are in
 [`attempts/beinlich-2024-01.yaml`](../../attempts/beinlich-2024-01.yaml). The hypoxic pocket
 detection runs under three readings: the Methods' parameters, the published code's parameters,
@@ -20,9 +20,9 @@ Under `code_b` the KX counts, durations and sizes come close to the paper's, and
 reproduced claims rest on it; the amplitudes stay far below the paper's (KX mean decreases of
 2.8 to 6.7% under the Methods' and the code's parameters, and under `code_b` 6.1% with the
 minimum and -0.01% with the mean, against 27.2%), and the manual curation of the code cannot be
-repeated. Changes of outcome are proposed for a third verification round:
-fig4m-burden-lower-when-running to not reproduced and figs9-no-pockets-in-mneongreen to
-partially reproduced.
+repeated. After a third verification round, fig4m-burden-lower-when-running is not reproduced
+(the one reading within tolerance measures noise clipped at 0) and figs9-no-pockets-in-mneongreen
+is partially reproduced (no mNeonGreen events in a grid of squares).
 
 Checks made: the counts of recordings, mice and frames per experiment against the claims
 file; pixel sizes from the files' comments; the clock of the electrode against BLI (lag by
