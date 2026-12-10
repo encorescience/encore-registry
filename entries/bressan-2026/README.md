@@ -13,8 +13,8 @@ stimulation hour, 0 and 30 min after it, and in 35 sessions 24 h after it.
 | FFT peak agrees with the CWT peak | Not reproduced |
 | No change in mean BFI (Model 1) | Reproduced |
 | Slight BFI decrease during Stim, increase at 0min | Reproduced |
-| Male sex lowers dBFI by 0.04 | Partially reproduced (-0.046) |
-| GENUS Stim dVOP +0.26 against Baseline | Partially reproduced, on an assumption (+0.12) |
+| Male sex lowers dBFI by 0.04 | Partially reproduced (-0.0455) |
+| GENUS Stim dVOP +0.26 against Baseline | Not reproduced, on an assumption (+0.12, p = 0.0500) |
 | GENUS above Control during Stim, +0.32 | Reproduced, on an assumption |
 | GENUS dVOP drops from Stim to 0min | Not reproduced, on an assumption |
 | GENUS 30min dVOP +0.23 against Baseline | Reproduced, on an assumption |
@@ -33,8 +33,10 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 reasoning and the differences from the paper's method.
 
 The paper's Model 2 needs the days after craniotomy, which the dandiset lacks; it is fitted here
-with the mouse's age in their place (an assumption), and with no covariate and the session count as
-variants. The Stim hour is measured whole (adopted) and as three 200 s segments. The attempt record,
+with the mouse's age in days in their place (an assumption; computed from the age in whole weeks and
+the session dates), and with no covariate, the session count and 7 times the weeks as variants. The
+26 Stim series interpolated from 2 Hz are used as deposited, and three other ways of handling them
+are shown. The Stim hour is measured whole (adopted) and as three 200 s segments. The attempt record,
 with the reasons and the differences from the paper's method, is
 [`attempts/bressan-2026-01.yaml`](../../attempts/bressan-2026-01.yaml).
 

@@ -55,6 +55,14 @@ Where each parameter comes from:
   deviance in the variance parameters). EMMs average the Sex levels with
   equal weights and hold continuous covariates at their mean (emmeans
   defaults, the claims file's "standard choice").
+- Model 2's covariate, days after craniotomy (Methods), is not in the
+  dandiset. An assumption stands in for it: the age in days from the whole
+  weeks and the session dates (``age_in_days``), which within a mouse moves
+  day for day with days after craniotomy; the notebook also fits the other
+  readings.
+- Stim series interpolated from 2 Hz (Methods, LSCI) are found by
+  ``linear_interp_fraction`` and used as deposited. ``to_2hz_and_back``
+  applies the same processing to a 10 Hz series, for the sensitivity check.
 """
 
 from __future__ import annotations
@@ -176,11 +184,62 @@ def clean_dropouts(x, frac=0.5):
 def linear_interp_fraction(x, factor=5):
     """Fraction of second differences that are exactly zero (to float precision).
 
-    A series linearly interpolated by ``factor`` from a lower rate has zero
-    second differences at (factor - 2)/factor of positions (0.6 for 2 to 10 Hz).
+    A series linearly interpolated by ``factor`` from a lower rate is straight
+    between the low-rate samples (knots), so its second differences are zero
+    except next to a knot. When the knots fall on the high-rate grid, one in
+    ``factor`` is non-zero (fraction 0.8 for 2 to 10 Hz); when they fall
+    between grid points, each knot bends two second differences, so two in
+    ``factor`` are non-zero (fraction 0.6). The deposited Stim series show the
+    second pattern (non-zero second differences in adjacent pairs, printed in
+    the notebook). A series recorded at 10 Hz gives 0.0, so any threshold
+    between, 0.5 here, separates the two.
     """
     d2 = np.abs(np.diff(np.asarray(x, float), 2))
     return float(np.mean(d2 < 1e-9 * np.mean(np.abs(x))))
+
+
+def to_2hz_and_back(x, factor=5):
+    """Keep every ``factor``-th sample and interpolate linearly back to the full rate.
+
+    Mimics the deposit's 2 Hz Stim series (sampled at 2 Hz, interpolated to
+    10 Hz, Methods, LSCI) on a series recorded at 10 Hz, to measure what the
+    interpolation alone does to VOP. Samples past the last knot are held at
+    its value.
+    """
+    x = np.asarray(x, float)
+    idx = np.arange(len(x))
+    knots = idx[::factor]
+    return np.interp(idx, knots, x[knots])
+
+
+def age_in_days(sessions):
+    """Each session's age in days, from the age in whole weeks and the session dates.
+
+    The files give the age as whole weeks (``P<n>W``) and the session date.
+    Within a mouse the dates fix the differences exactly; the age at the
+    first session is the middle of the interval that every session's whole
+    weeks allow (age at session i in [7 w_i, 7 w_i + 6] days, read as weeks
+    completed). Returns {path: days} and the width of the interval per mouse.
+    Days after craniotomy, which Model 2 uses, are this less a constant per
+    mouse (the craniotomy age), which the dandiset lacks.
+    """
+    import datetime as dt
+    by = {}
+    for s in sessions:
+        by.setdefault(s["subject"], []).append(s)
+    out, width = {}, {}
+    for subj, ss in by.items():
+        d0 = min(dt.date.fromisoformat(s["date"]) for s in ss)
+        el = {s["path"]: (dt.date.fromisoformat(s["date"]) - d0).days for s in ss}
+        lo = max(7 * s["age_weeks"] - el[s["path"]] for s in ss)
+        hi = min(7 * s["age_weeks"] + 6 - el[s["path"]] for s in ss)
+        if lo > hi:  # inconsistent weeks: fall back on the first session's
+            first = min(ss, key=lambda s: s["date"])
+            lo = hi = 7 * first["age_weeks"] + 3
+        width[subj] = hi - lo
+        for s in ss:
+            out[s["path"]] = (lo + hi) / 2 + el[s["path"]]
+    return out, width
 
 
 def stim_segments(x, how="centre", fs=FS, seg_s=SEG_S):
@@ -388,18 +447,21 @@ def tukey_p(t, k, df):
 
 
 def design(rows, response, timepoints, covariate=None, treat_levels=("Control", "GENUS"),
-           ref_time="0min"):
-    """Design matrix of y ~ Treatment * Timepoint [+ covariate] + Sex + (1|ID).
+           ref_time="0min", at=None):
+    """Design matrix of y ~ Treatment * Timepoint [+ covariates] + Sex + (1|ID).
 
     Treatment coding with reference levels Control, ``ref_time`` and Female
-    (Figure 3B legend). Returns y, X, groups, names, and an EMM function.
+    (Figure 3B legend). ``covariate`` is None, a column name, or a list of
+    them. EMMs hold each covariate at its mean (emmeans default) unless
+    ``at`` gives a value. Returns y, X, groups, names, and an EMM function.
     """
+    covs = [] if not covariate else ([covariate] if isinstance(covariate, str) else list(covariate))
+    at = at or {}
     times = [ref_time] + [t for t in timepoints if t != ref_time]
     names = ["Intercept", "GENUS"] + [f"T_{t}" for t in times[1:]] + [f"GENUS:T_{t}" for t in times[1:]]
-    if covariate:
-        names.append(covariate)
+    names += covs
     names.append("Male")
-    cov_mean = np.mean([r[covariate] for r in rows]) if covariate else None
+    cov_at = {c: at.get(c, np.mean([r[c] for r in rows])) for c in covs}
     y, X, g = [], [], []
     for r in rows:
         x = np.zeros(len(names))
@@ -410,8 +472,8 @@ def design(rows, response, timepoints, covariate=None, treat_levels=("Control", 
             x[names.index(f"T_{r['timepoint']}")] = 1
             if gen:
                 x[names.index(f"GENUS:T_{r['timepoint']}")] = 1
-        if covariate:
-            x[names.index(covariate)] = r[covariate]
+        for cv in covs:
+            x[names.index(cv)] = r[cv]
         x[names.index("Male")] = r["sex"] == "M"
         y.append(r[response])
         X.append(x)
@@ -426,15 +488,15 @@ def design(rows, response, timepoints, covariate=None, treat_levels=("Control", 
             L[names.index(f"T_{timepoint}")] = 1
             if gen:
                 L[names.index(f"GENUS:T_{timepoint}")] = 1
-        if covariate:
-            L[names.index(covariate)] = cov_mean
+        for cv in covs:
+            L[names.index(cv)] = cov_at[cv]
         L[names.index("Male")] = 0.5
         return L
 
     return np.array(y), np.array(X), np.array(g), names, emm_L
 
 
-def fit_model(rows, response, timepoints, covariate=None, ref_time="0min"):
+def fit_model(rows, response, timepoints, covariate=None, ref_time="0min", at=None):
     """Fit the model; return the fit, the EMM table and the pairwise contrasts.
 
     Pairwise contrasts carry three p-values: unadjusted, Tukey over all
@@ -444,7 +506,7 @@ def fit_model(rows, response, timepoints, covariate=None, ref_time="0min"):
     against zero carry the unadjusted p (reading i) and Bonferroni over the
     EMMs of the model (reading ii).
     """
-    y, X, g, names, emm_L = design(rows, response, timepoints, covariate, ref_time=ref_time)
+    y, X, g, names, emm_L = design(rows, response, timepoints, covariate, ref_time=ref_time, at=at)
     m = RandomInterceptLMM(y, X, g, names)
     cells = [(tr, t) for tr in ("Control", "GENUS") for t in timepoints]
     emms = {}
