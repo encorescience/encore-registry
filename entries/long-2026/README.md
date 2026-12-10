@@ -13,7 +13,7 @@ behind them are in the attempt record,
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning
 and the differences from the paper's method.
 
-The behavior annotations in the files are BORIS media times, not times on the photometry clock;
+The behavior annotations in the files fit BORIS media times, not times on the photometry clock;
 the notebook converts them to the timestamps of their video frames, as the paper's code does.
 Without this the behavior and the Delta F/F drift apart by up to two minutes within a session.
 Six sessions are deposited twice and one partner preference test is split over two files. The
@@ -28,7 +28,7 @@ statsmodels on simulated data; and the paper's demodulation of the raw channels,
 Delta F/F and comparing its event responses with those of the stored dFF.
 
 - `reproduce_long_2026.ipynb`: the analysis. It takes about 22 minutes: streaming the 250 files
-  (6 to 10 minutes), the per-sample assay-start tests (about 6 minutes) and the raw channels of the
+  (6 to 10 minutes), the per-sample assay-start tests (3 to 8 minutes) and the raw channels of the
   introductions and stranger rejection assays (about 6 minutes).
 - `voles.py`: loading with the clock conversion, the events and traces of the paper's neural
   method, the behavior measures, the random-intercept LME, the mixed-effects Cox regression, the
