@@ -14,13 +14,13 @@ values.
 | Cohort: 483 cells, 269 LPFC and 214 V1, 51 marmosets; their sex and age | Reproduced |
 | 450 cells in layers I to III for the cross-area analysis | Reproduced |
 | Numbers of features that differ between areas per e-type | Not reproduced |
-| EXC: lower Rin and higher rheobase in LPFC | Partially reproduced (change to not reproduced proposed) |
+| EXC: lower Rin and higher rheobase in LPFC | Not reproduced (assumed; reproduced with the "Table 1" labels) |
 | FSI: higher Rin and lower rheobase in LPFC | Reproduced (assumed) |
 | NFSI: higher Rin in V1 | Reproduced |
 | Wider APs in LPFC for EXC and FSI, no difference for NFSI | Reproduced |
 | Sag ratio higher in V1 for all e-types | Reproduced |
 | Other Table 1 differences (rates, fI-slope, latency, RMP, DFR) | Partially reproduced |
-| Dendritic length against Rin in EXC | Partially reproduced (change to not reproduced proposed) |
+| Dendritic length against Rin in EXC | Not reproduced (assumed; reproduced with the "Table 1" labels) |
 | Rin against AP width in FSI; none in NFSI | Reproduced |
 | Dendritic surface against AP width and capacitance | Not reproduced |
 | Mixed model of AP width on capacitance, area and amplifier | Not reproduced |

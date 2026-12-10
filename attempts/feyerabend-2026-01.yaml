@@ -204,7 +204,7 @@ outcomes:
     readings are variants. Per-cell agreement with the Source Data is printed in the etype-labels cells.
   assumed: true
 - claim: table1-exc-rin-rheobase
-  outcome: partially_reproduced
+  outcome: not_reproduced
   notebook: reproduce_feyerabend_2026.ipynb
   output: claim:table1-exc-rin-rheobase
   measured:
@@ -215,12 +215,12 @@ outcomes:
   notes: 'Main cell set, RinHD: LPFC EXC median Rin 207.1 against 471.7 MOhm in V1, rheobase 90 against 30 pA, corrected
     p < 1e-4 for both in the stated directions, 93 LPFC and 97 V1 cells. Three medians are within tolerance; the
     V1 rheobase median 30 is outside 25 plus or minus 2.5. RinSS gives Rin medians 172.9 and 390.8, outside. The
-    criterion has no partial rule; the effects hold in full and one reported value is out, so the outcome is partial.
-    With the ''Table 1'' labels (86 and 91 cells) all four medians are within tolerance (199.9, 464.5, 90, 27);
-    the paper''s 450 cells give the main set''s values; the paper''s own per-cell values give 205.25, 463.5, 85
-    and 25. The verifier of round 2 judged that, without a partial rule, the criterion makes this not reproduced;
-    the verified outcome is kept and that change is proposed. The outcome rests on the label source: not reproduced
-    with the ''Figure 4'' labels, reproduced with the ''Table 1'' labels.'
+    criterion has no partial rule, so with one reported value out the outcome is not reproduced, although the effects
+    hold in full. With the ''Table 1'' labels (86 and 91 cells) all four medians are within tolerance (199.9, 464.5,
+    90, 27); the paper''s 450 cells give the main set''s values; the paper''s own per-cell values give 205.25, 463.5,
+    85 and 25, so the gap in the V1 rheobase comes from the computed rheobase and the unlinked cells, not from the
+    labels. The outcome was partially reproduced until round 3, when the verifier agreed with the proposed change.
+    It rests on the label source: not reproduced with the ''Figure 4'' labels, reproduced with the ''Table 1'' labels.'
   deviations:
   - The e-type labels come from the paper's Source Data, linked to the files through feature values (claim etype-labels),
     since no identifier is shared; the claim's results rest on that link, which assigned 456 of 464 rows to files.
@@ -239,12 +239,6 @@ outcomes:
     defines tau as the maximum over the steps at 66% and Vm over all sweeps. Assumed; the Supplementary Table 2
     readings are variants. Per-cell agreement with the Source Data is printed in the etype-labels cells.
   assumed: true
-  proposed:
-    outcome: not_reproduced
-    reason: The criterion has no partial rule, and with the labels assumed here (sheet 'Figure 4') the V1 EXC rheobase
-      median is 30 pA, outside 25 plus or minus 2.5 (cell claim:table1-exc-rin-rheobase), so the criterion as written
-      gives not reproduced, as it did for fig5f-residual-burst-correlation. The verifier of round 2 gives the same.
-      With the 'Table 1' labels all four medians are within tolerance and the claim would be reproduced.
 - claim: table1-fsi-rin-rheobase
   outcome: reproduced
   notebook: reproduce_feyerabend_2026.ipynb
@@ -388,18 +382,20 @@ outcomes:
     readings are variants. Per-cell agreement with the Source Data is printed in the etype-labels cells.
   assumed: true
 - claim: fig4b-exc-length-rin
-  outcome: partially_reproduced
+  outcome: not_reproduced
   notebook: reproduce_feyerabend_2026.ipynb
   output: claim:fig4b-exc-length-rin
   measured: -0.614
   notes: Over the 19 reconstructed cells with the EXC label of the cross-area analysis, Kendall's tau between total
     dendritic length and Rin is -0.614 (p = 1.1e-4; corrected over the five Figure 4 correlations, 2.8e-4) with
     RinHD and -0.591 with RinSS; all 19 are in the cross-area set. The correlation is significant as claimed but
-    weaker than -0.715 plus or minus 0.0715; the criterion has no partial rule, and the outcome is partial as the
-    effect is present but weaker. With the 'Table 1' labels (17 cells) tau is -0.662 (p = 8.2e-5), within tolerance.
-    The paper's own values for its 23 cells give -0.715. The dataset holds 24 reconstructions in all (finding 5).
-    The verifier of round 2 judged that, without a partial rule, the criterion makes this not reproduced; the verified
-    outcome is kept and that change is proposed. The outcome rests on the label source.
+    weaker than -0.715 plus or minus 0.0715; the criterion has no partial rule, so the outcome is not reproduced.
+    None of the 19 cells is in a deep layer, so both cell-set readings give these values. The 19 include the A19W
+    cell, whose reconstruction has no apical dendrite and which matches no Source Data Figure 4B row, so the paper's
+    23 cells exclude it. With the 'Table 1' labels (17 cells) tau is -0.662 (p = 8.2e-5), within tolerance. The
+    paper's own values for its 23 cells give -0.715. The dataset holds 24 reconstructions in all (finding 5). The
+    outcome was partially reproduced until round 3, when the verifier agreed with the proposed change. It rests on
+    the label source.
   deviations:
   - The e-type labels come from the paper's Source Data, linked to the files through feature values (claim etype-labels),
     since no identifier is shared; the claim's results rest on that link, which assigned 456 of 464 rows to files.
@@ -409,12 +405,6 @@ outcomes:
     the paper's cross-area numbers use. The 'Table 1' labels are run as a variant.
   - Total length is summed over SWC segments, not Neurolucida Explorer; the lengths equal the paper's for 18 cells.
   assumed: true
-  proposed:
-    outcome: not_reproduced
-    reason: The criterion has no partial rule and asks for tau within -0.715 plus or minus 0.0715 under one reading;
-      with the labels assumed here (sheet 'Figure 4') tau is -0.614 with RinHD and -0.591 with RinSS (cell claim:fig4b-exc-length-rin),
-      both outside, so the criterion as written gives not reproduced, as it did for fig5f-residual-burst-correlation.
-      The verifier of round 2 gives the same. With the 'Table 1' labels tau is -0.662 and the claim would be reproduced.
 - claim: fig4e-exc-surface-correlations
   outcome: not_reproduced
   notebook: reproduce_feyerabend_2026.ipynb
@@ -1662,3 +1652,38 @@ verifications:
       I agree with all of them''). Its text check found every other Result sentence, the Summary, the README and the
       record''s notes to match the printed numbers. No Result cell after cell 117.'
     response: A Result cell is added after the claim's cell.
+- date: '2026-12-10'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The two changes of outcome proposed after round 2 (table1-exc-rin-rheobase and fig4b-exc-length-rin)
+    and the analysis behind them in the full executed notebook (its cell numbers are those quoted here), with the
+    attempt record and the claims file. Nothing else was reviewed. Its report is transcripts/feyerabend-2026/verifier-3-report.md.
+  results:
+  - claim: table1-exc-rin-rheobase
+    agrees: true
+    outcome: not_reproduced
+    reason: 'The criterion fails as written. It requires, under one Rin reading, all four medians within tolerance.
+      Rheobase does not depend on the Rin reading, so the V1 median of 30 against 25 plus or minus 2.5 fails under
+      both RinHD and RinSS. No other reading rescues it; the paper''s-450 variant gives the same 30. The criterion has
+      no partial rule, so the result is not reproduced. This matches how the record treated fig5f-residual-burst-correlation.
+      The label choice was not made to reach the result: it lowers this claim''s outcome. With these same labels the
+      paper''s own per-cell values give 25 (cell 42, 99 V1 cells), so the gap comes from the computed rheobase and
+      the 2 unlinked cells, not from the labels. Not reproduced is correct under the labels the paper''s own analysis
+      used; it should stay marked as assumed and as dependent on the label source.'
+    response: Applied. The outcome is not_reproduced and the proposal is removed; assumed stays true. The notes and
+      the result say that the gap comes from the computed rheobase and the unlinked cells, and that the outcome rests
+      on the label source (reproduced with the 'Table 1' labels). The summary and the README are updated.
+  - claim: fig4b-exc-length-rin
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 69 computes Kendall''s tau from SWC lengths and the computed Rin: -0.614 with RinHD and -0.591 with
+      RinSS, over 19 EXC cells. None of the 19 cells is in a deep layer, so both of the criterion''s cell-set readings
+      give these same values; every combination of cell set and Rin reading lies outside -0.715 plus or minus 0.0715.
+      With no partial rule the result is not reproduced. Cell 66 shows that the 19 include the A19W cell, whose reconstruction
+      has no apical dendrite, and cell 67 notes it matches no Source Data Figure 4B row. The criterion''s reading
+      is all reconstructed EXC cells with Rin, so including it is correct as written. The record could say that the
+      paper''s 23 cells exclude it. Not reproduced should stay marked as assumed and as dependent on the label source.'
+    response: Applied. The outcome is not_reproduced and the proposal is removed; assumed stays true. The notes and
+      the result now say that the 19 cells include the A19W cell, which the paper's 23 cells exclude, and that it is
+      kept as the criterion's reading asks; they state the dependency on the label source. The summary and the README
+      are updated.
