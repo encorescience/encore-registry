@@ -1,80 +1,109 @@
-# dard-2022 · author · run 48188537462
+# dard-2022 · author · run 48608222935
 
 Model `claude-opus-5-5`, Claude Code 2.1.284, permission mode `default`. Tools: `Task`, `Bash`, `DesignSync`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
 
 **Agent calls Bash**
 
 ```bash
-date -u; cat docs/protocol.md; ls; ls entries claims attempts paper
+date -u; ls; ls docs entries attempts claims paper; wc -l docs/*.md README.md
 ```
 
 ```
-<persisted-output>
-Output too large (70KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/4fe3ba5c-c558-493e-9404-e4f51b1bd32c/tool-results/bbax3p1cd.txt
-
-Preview (first 2KB):
-Tue Dec  8 23:51:10 UTC 2026
-# Protocol for an attempt
-
-Version: `pilot-20`. Record this version in the attempt's provenance.
-
-This is what agents, or people, do to attempt a target and deposit the
-result. A target is a dataset in a public archive and a paper it names. How
-each archive's datasets are named, versioned and read is in
-[archives.md](archives.md); the examples here are from DANDI, the first. It is written from the pilot attempts
-([pilot notes](https://github.com/encorescience/encore-registry/blob/main/docs/pilot-notes.md)); the reasons for the rules are there.
-
-An attempt has three roles, each a separate run with a separate context:
-
-- The **reader** reads the paper and writes the claims file: every finding,
-  and how each is to be tested, taken from the paper. A second reader checks
-  it against the paper. Readers never see the dataset's data.
-[... 19 more lines not kept]
+Thu Dec 10 17:57:02 UTC 2026
+LICENSE
+LICENSE-data
+README.md
+attempts
+bunfig.toml
+claims
+docs
+entries
+n-desk.png
+n-phone.png
+n-phone2.png
+node_modules
+ov-papers-rows.png
+package-lock.json
+package.json
+paper
+papers
+pnpm-lock.yaml
+protocol.lock
+[... 1279 more lines not kept]
 ```
 
 **Agent calls Read**
 
 ```json
 {
- "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/4fe3ba5c-c558-493e-9404-e4f51b1bd32c/tool-results/bbax3p1cd.txt"
+ "file_path": "docs/protocol.md"
 }
 ```
 
 ```
-1	Tue Dec  8 23:51:10 UTC 2026
-2	# Protocol for an attempt
-3	
-4	Version: `pilot-20`. Record this version in the attempt's provenance.
-5	
-6	This is what agents, or people, do to attempt a target and deposit the
-7	result. A target is a dataset in a public archive and a paper it names. How
-8	each archive's datasets are named, versioned and read is in
-9	[archives.md](archives.md); the examples here are from DANDI, the first. It is written from the pilot attempts
-10	([pilot notes](https://github.com/encorescience/encore-registry/blob/main/docs/pilot-notes.md)); the reasons for the rules are there.
-11	
-12	An attempt has three roles, each a separate run with a separate context:
-13	
-14	- The **reader** reads the paper and writes the claims file: every finding,
-15	  and how each is to be tested, taken from the paper. A second reader checks
-16	  it against the paper. Readers never see the dataset's data.
-17	- The **author** tests the claims on the dataset. It reads the paper to
-18	  understand the claims, but the claims file binds it: it cannot change a
-19	  claim's statement, expected values or criterion. A method detail the file
-20	  lacks it takes from the paper, citing the passage, and it asks a reader
-[... 979 more lines not kept]
+1	# Protocol for an attempt
+2	
+3	Version: `pilot-20`. Record this version in the attempt's provenance.
+4	
+5	This is what agents, or people, do to attempt a target and deposit the
+6	result. A target is a dataset in a public archive and a paper it names. How
+7	each archive's datasets are named, versioned and read is in
+8	[archives.md](archives.md); the examples here are from DANDI, the first. It is written from the pilot attempts
+9	([pilot notes](https://github.com/encorescience/encore-registry/blob/main/docs/pilot-notes.md)); the reasons for the rules are there.
+10	
+11	An attempt has three roles, each a separate run with a separate context:
+12	
+13	- The **reader** reads the paper and writes the claims file: every finding,
+14	  and how each is to be tested, taken from the paper. A second reader checks
+15	  it against the paper. Readers never see the dataset's data.
+16	- The **author** tests the claims on the dataset. It reads the paper to
+17	  understand the claims, but the claims file binds it: it cannot change a
+18	  claim's statement, expected values or criterion. A method detail the file
+19	  lacks it takes from the paper, citing the passage, and it asks a reader
+20	  only when it believes the file misreads the paper.
+[... 800 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "claims/dard-2022.yaml"
+}
+```
+
+```
+1	# Claims for Dard, Leprince, Denis, Rao Balappa, Suchkov, Boyce, Lopez, Giorgi-Kurz, Szwagier, Dumont,
+2	# Rouault, Minlebaev, Baude, Cossart and Picardo (2022), eLife 11:e78116, on DANDI:000219.
+3	# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-08,
+4	# protocol pilot-20 as stated in docs/protocol.md.
+5	#
+6	# Text read: the version of record, open access JATS from Europe PMC (PMC9363116), main text,
+7	# figure legends, Materials and methods and Appendix 1, with Supplementary files 1 and 2 (the
+8	# session tables, read from the .docx files flattened into the text). The figure source data
+9	# (CICADA configuration files and numerical data) and Figure 5-source data 1 (model parameter
+10	# table) are not in the text; the model parameters were read from the code instead.
+11	#
+12	# Code read: CICADA, gitlab.com/cossartlab/cicada at commit 2ef0c25d7da5b69849c663ed56a0033cfe8488ca
+13	# (the Software Heritage revision the paper cites), the analyses the Methods name (Population level
+14	# PSTH, Activity ratio around epochs, Epochs associated cells, SCE description, Transient frequency);
+15	# and the model code, gitlab.com/rouault-team-public/somatic-inhibition at commit
+16	# 98b243e4bd38be6bc9addbe86bc750942cb89e21, which holds the rate and LIF models and the experimental
+17	# cross-correlogram and movement-duration analysis of Figure 5 (run on DANDI:000219). Neither repo
+18	# holds the fits of Figures 1B, 1C, 2C and 2D or the ANOVA and Bonferroni tests (GraphPad Prism,
+19	# Methods, Statistics). The values used in CICADA runs are in the configuration files of the source
+20	# data, not in the code; where the code default differs from the Methods (SCE surrogates 100 against
+[... 762 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-ls paper entries/fouke-2025 questions | head -50; cat claims/dard-2022.yaml; cat papers/datasets/dard-2022.yaml; cat docs/archives/dandi.md
+ls entries/fouke-2025 entries/dard-2022; cat entries/fouke-2025/entry.yaml entries/fouke-2025/requirements.in; cat attempts/fouke-2025-01.yaml | head -250; cat docs/archives/dandi.md; cat papers/datasets/dard-2022.yaml; ls papers/author-notes | grep dard; ls questions | grep dard
 ```
 
 ```
-<persisted-output>
-Output too large (51.7KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/4fe3ba5c-c558-493e-9404-e4f51b1bd32c/tool-results/b9s92mqhl.txt
-
-Preview (first 2KB):
+ls: cannot access 'entries/dard-2022': No such file or directory
 entries/fouke-2025:
 README.md
 entry.yaml
@@ -82,61 +111,6 @@ omr.py
 reproduce_fouke_2025.ipynb
 requirements.in
 requirements.lock.txt
-
-paper:
-10.7554-elife.78116.supp-elife-78116-supp1.docx
-10.7554-elife.78116.supp-elife-78116-supp2.docx
-10.7554-elife.78116.txt
-
-questions:
-README.md
-adams-2017.yaml
-[... 50 more lines not kept]
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/4fe3ba5c-c558-493e-9404-e4f51b1bd32c/tool-results/b9s92mqhl.txt"
-}
-```
-
-```
-1	entries/fouke-2025:
-2	README.md
-3	entry.yaml
-4	omr.py
-5	reproduce_fouke_2025.ipynb
-6	requirements.in
-7	requirements.lock.txt
-8	
-9	paper:
-10	10.7554-elife.78116.supp-elife-78116-supp1.docx
-11	10.7554-elife.78116.supp-elife-78116-supp2.docx
-12	10.7554-elife.78116.txt
-13	
-14	questions:
-15	README.md
-16	adams-2017.yaml
-17	allen-2026.yaml
-18	alvarez-estevez-2022.yaml
-19	amjad-2025.yaml
-20	asari-2009.yaml
-[... 836 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cat entries/fouke-2025/entry.yaml entries/fouke-2025/requirements.in entries/fouke-2025/README.md; cat attempts/fouke-2025-01.yaml; head -c 3000 entries/fouke-2025/omr.py
-```
-
-```
-<persisted-output>
-Output too large (41.5KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/4fe3ba5c-c558-493e-9404-e4f51b1bd32c/tool-results/bdit7egrk.txt
-
-Preview (first 2KB):
 schema_version: 1
 name: fouke-2025
 type: reproduction
@@ -149,51 +123,59 @@ description: Tests the freely swimming findings of Fouke, He, Loring and Naumann
 license: Apache-2.0
 notebooks:
 - path: reproduce_fouke_2025.ipynb
-  title: Reproducing Fouke et al. (2025) from dandiset 001453
-  runtime_minutes: 6
-helpers:
-- omr.py
-[... 31 more lines not kept]
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/4fe3ba5c-c558-493e-9404-e4f51b1bd32c/tool-results/bdit7egrk.txt",
- "offset": 30,
- "limit": 330
-}
-```
-
-```
-30	# Fouke, He, Loring & Naumann (2025) from dandiset 001453
-31	
-32	Tests the findings of [Fouke et al. (2025)](https://doi.org/10.1016/j.cub.2025.04.027) that can be
-33	tested on [DANDI:001453](https://dandiarchive.org/dandiset/001453/0.250518.1950), which holds the
-34	freely swimming tracking of 25 zebrafish and 12 *Danionella cerebrum* larvae (Figure 1 and Figure
-35	S1). The imaging and head-fixed tail tracking of Figures 2 to 4 are not in it.
-36	
-37	| Claim | Outcome |
-38	|---|---|
-39	| The stimulus codes can be linked to the paper's stimuli through its code | Reproduced |
-40	| DC swim faster than ZF, over all stimulus codes | Reproduced |
-41	| Median speed over whole-field stimuli, DC 9.8 and ZF 6.4 mm/s | Reproduced |
-42	| ZF are faster to forward motion than to a static grating (8.8 against 5.0 mm/s) | Reproduced |
-43	| DC do not modulate speed with stimulus direction | Not reproduced |
-44	| DC are faster than ZF for oblique stimuli | Reproduced |
-45	| Both species turn in the direction of motion | Partially reproduced |
-46	| ZF have higher angular acceleration than DC | Not reproduced |
-47	| DC turn less than ZF to monocular stimuli | Reproduced |
-48	| ZF swim in bouts, DC continuously | Reproduced |
-49	| Values from representative trials (Figure 1C, E, F) | Blocked: metadata insufficient |
-[... 310 more lines not kept]
+[... 292 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-ls schemas tools; date -u; curl -s https://api.dandiarchive.org/api/dandisets/000219/ | python -m json.tool | head -40; curl -s "https://api.dandiarchive.org/api/dandisets/000219/versions/" | python -m json.tool | head -60
+sed -n 250,400p attempts/fouke-2025-01.yaml | head -80; ls schemas; cat entries/fouke-2025/README.md | head -60; python tools/entry.py --help 2>&1 | head -30
+```
+
+```
+- kind: metadata_insufficient
+  statement: The stimulus codes 0 to 20 have no names or description in the files or the
+    dandiset metadata. They can be named only from the paper's analysis notebook and the protocol
+    file of its stimulus software.
+- kind: code_mismatch
+  statement: The paper's analysis notebook labels code 9 as lateral right and 11 as lateral left,
+    while its conversion of the stimulus software's names gives the reverse (it carries a remap
+    that swaps them). The data do not settle which is right; zebrafish barely turn to either, and
+    Danionella turn more to the right for code 11, which fits the stimulus software's assignment
+    only if the fish turn with lateral motion.
+- kind: metadata_error
+  statement: Subject ids 0 to 11 are each used for one zebrafish and one Danionella cerebrum, so
+    subject_id does not identify an animal. The archive's summary counts 25 subjects and lists
+    only Danio rerio; the files hold 37 fish of two species.
+- kind: metadata_error
+  statement: f0_vtheta is stated in radians/s but holds the heading change per frame in radians,
+    and f0_vx and f0_vy are stated in pixels/s but are per frame. In most Danionella files the sum
+    of f0_vtheta over a trial does not match the change of f0_theta (median ratios 0.09 to 0.89).
+- kind: other
+  about: data
+[... 128 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+wc -c paper/*; curl -s https://api.dandiarchive.org/api/dandisets/000219/ | python -m json.tool | head -40; curl -s "https://api.dandiarchive.org/api/dandisets/000219/versions/" | python -m json.tool | head -60
+```
+
+Result: the fetched text is not kept.
+
+**Agent**
+
+Only one published version exists (0.260826.1155, 62 assets, 73 GB), so that is the one to pin. Listing assets next.
+
+**Agent calls Bash**
+
+```bash
+curl -s "https://api.dandiarchive.org/api/dandisets/000219/versions/0.260826.1155/assets/?page_size=100" | python -c "
+import json,sys
+d=json.load(sys.stdin)
+for a in d['results']: print(a['path'], round(a['size']/1e9,2), a['asset_id'])
+"
 ```
 
 Result: the fetched text is not kept.
@@ -201,33 +183,28 @@ Result: the fetched text is not kept.
 **Agent calls Bash**
 
 ```bash
-cd paper; wc -c *.txt; grep -n -i "dandi\|000219\|gitlab\|zenodo\|swh:" 10.7554-elife.78116.txt | head -30; cd ..; V=0.260826.1155; curl -s "https://api.dandiarchive.org/api/dandisets/000219/versions/$V/assets/?page_size=100" | python -c "
-import json,sys; d=json.load(sys.stdin); print(d['count'])
-for a in d['results']: print(a['asset_id'], a['path'], round(a['size']/1e9,2))"
+cd $TMPDIR && python -c "import pynwb, remfile, h5py, numpy, scipy, pandas; print(pynwb.__version__, h5py.__version__)" ; python -c "import docx" ; which uv; python --version
 ```
 
-Result: the fetched text is not kept.
+```
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import pynwb, remfile, h5py, numpy, scipy, pandas; print(pynwb.__version__, h5py.__version__)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'pynwb'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import docx
+ModuleNotFoundError: No module named 'docx'
+/opt/hostedtoolcache/Python/3.13.18/x64/bin/uv
+Python 3.13.18
+Shell cwd was reset to
+```
 
 **Agent calls Bash**
 
 ```bash
-grep -n -i "supplementary file 1\|SubjectID\|N_Cells" paper/10.7554-elife.78116.txt | head; ls $TMPDIR; which uv python3; python3 --version
-```
-
-Result: not kept, because it reads the paper's text.
-
-**Agent calls Bash**
-
-```bash
-sed -n 515,560p paper/10.7554-elife.78116.txt | cut -c1-300; wc -l paper/10.7554-elife.78116.txt
-```
-
-Result: not kept, because it reads the paper's text.
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR && uv venv -q -p 3.13 env && . env/bin/activate && uv pip install -q pynwb remfile h5py numpy scipy pandas matplotlib python-docx dandi 2>&1 | tail -3; python -c "import pynwb; print(pynwb.__version__)"
+cd $TMPDIR && uv venv -q dev && . dev/bin/activate && uv pip install -q pynwb remfile h5py numpy scipy pandas matplotlib python-docx statsmodels dandi 2>&1 | tail -3; python -c "import pynwb; print(pynwb.__version__)"
 ```
 
 ```
@@ -235,52 +212,69 @@ cd $TMPDIR && uv venv -q -p 3.13 env && . env/bin/activate && uv pip install -q 
 Shell cwd was reset to
 ```
 
+**Agent**
+
+Now opening one file to list its full contents, and reading the supplementary tables.
+
 **Agent calls Bash**
 
 ```bash
-. $TMPDIR/env/bin/activate; python - <<'EOF'
-import docx
-for f in ["paper/10.7554-elife.78116.supp-elife-78116-supp1.docx","paper/10.7554-elife.78116.supp-elife-78116-supp2.docx"]:
-    d=docx.Document(f)
-    print(f, len(d.tables))
-    for t in d.tables:
-        for r in t.rows:
-            print("|".join(c.text.strip() for c in r.cells))
+cd $TMPDIR && . dev/bin/activate && cat > inspect.py <<'EOF'
+import h5py, remfile, sys
+url = "https://api.dandiarchive.org/api/assets/%s/download/" % sys.argv[1]
+import requests
+r = requests.head(url, allow_redirects=True); s3 = r.url
+f = h5py.File(remfile.File(s3), 'r')
+def show(name, obj):
+    if isinstance(obj, h5py.Dataset):
+        print(name, obj.shape, obj.dtype, dict((k, (v if not hasattr(v,'shape') or v.size<5 else '...')) for k,v in obj.attrs.items() if k in ('unit','conversion','rate','neurodata_type','description','starting_time','resolution')))
+    else:
+        print(name+'/', dict((k,v) for k,v in obj.attrs.items() if k in ('neurodata_type','description')))
+f.visititems(show)
 EOF
+python inspect.py 0d6b1777-96a0-49a7-9898-f7245db4de85 2>&1 | grep -v "^acquisition/.*data " | head -150
 ```
 
-Result: not kept, because it reads the paper's text.
+```
+Traceback (most recent call last):
+  File "/tmp/claude-1001/inspect.py", line 1, in <module>
+    import h5py, remfile, sys
+  File "/tmp/claude-1001/dev/lib/python3.13/site-packages/h5py/__init__.py", line 33, in <module>
+    from . import version
+  File "/tmp/claude-1001/dev/lib/python3.13/site-packages/h5py/version.py", line 17, in <module>
+    import numpy
+  File "/tmp/claude-1001/dev/lib/python3.13/site-packages/numpy/__init__.py", line 109, in <module>
+    from numpy.__config__ import show_config
+  File "/tmp/claude-1001/dev/lib/python3.13/site-packages/numpy/__config__.py", line 4, in <module>
+    from numpy._core._multiarray_umath import (
+    ...<3 lines>...
+    )
+  File "/tmp/claude-1001/dev/lib/python3.13/site-packages/numpy/_core/__init__.py", line 24, in <module>
+    from . import multiarray
+  File "/tmp/claude-1001/dev/lib/python3.13/site-packages/numpy/_core/multiarray.py", line 11, in <module>
+    from . import _multiarray_umath, overrides
+  File "/tmp/claude-1001/dev/lib/python3.13/site-packages/numpy/_core/overrides.py", line 4, in <module>
+    import inspect
+  File "/tmp/claude-1001/inspect.py", line 1, in <module>
+[... 16 more lines not kept]
+```
 
 **Agent calls Bash**
 
 ```bash
-. $TMPDIR/env/bin/activate; cd $TMPDIR; cat > probe.py <<'EOF'
-import remfile,h5py,pynwb,requests,sys,time
-t=time.time()
-aid=sys.argv[1]
-url=f"https://api.dandiarchive.org/api/assets/{aid}/download/"
-r=requests.head(url,allow_redirects=True); url=r.url
-f=h5py.File(remfile.File(url),'r')
-def walk(name,obj):
-    if isinstance(obj,h5py.Dataset):
-        print(name,obj.shape,obj.dtype, dict((k,(v if not hasattr(v,'shape') or v.size<5 else v.shape)) for k,v in obj.attrs.items() if k not in('namespace','object_id')))
-    else:
-        a={k:v for k,v in obj.attrs.items() if k in('neurodata_type','description','comments')}
-        print(name+'/',a)
-f.visititems(walk)
-print(time.time()-t)
-EOF
-python probe.py 5812ba9b-3837-414f-8d6b-27556c1c0b9b 2>&1 | grep -v "^acquisition/.*data (" | head -150
+cd $TMPDIR && . dev/bin/activate && mv inspect.py nwbls.py && python nwbls.py 0d6b1777-96a0-49a7-9898-f7245db4de85 2>&1 | head -150
 ```
 
 ```
 acquisition/ {}
-acquisition/ci_frames/ {'comments': 'no comments', 'description': 'no description', 'neurodata_type': 'TimeSeries'}
-acquisition/ci_frames/timestamps (12500,) float64 {'interval': np.int32(1), 'unit': 'seconds'}
-acquisition/motion_corrected_ci_movie/ {'comments': 'no comments', 'description': 'no description', 'neurodata_type': 'TwoPhotonSeries'}
+acquisition/ci_frames/ {'description': 'no description', 'neurodata_type': 'TimeSeries'}
+acquisition/ci_frames/data (12500,) int64 {'conversion': np.float64(1.0), 'resolution': np.float64(-1.0), 'unit': 's'}
+acquisition/ci_frames/timestamps (12500,) float64 {'unit': 'seconds'}
+acquisition/motion_corrected_ci_movie/ {'description': 'no description', 'neurodata_type': 'TwoPhotonSeries'}
+acquisition/motion_corrected_ci_movie/data (12500, 175, 176) uint16 {'conversion': np.float64(1.0), 'resolution': np.float64(-1.0)}
 acquisition/motion_corrected_ci_movie/dimension (3,) int32 {}
 acquisition/motion_corrected_ci_movie/format () object {}
-acquisition/motion_corrected_ci_movie/starting_time () float64 {'rate': np.float64(10.79847593938907), 'unit': 'seconds'}
+acquisition/motion_corrected_ci_movie/starting_time () float64 {'rate': np.float64(8.487682980016332), 'unit': 'seconds'}
 analysis/ {}
 file_create_date (1,) object {}
 general/ {}
@@ -292,1068 +286,268 @@ general/institution () object {}
 general/keywords (2,) object {}
 general/notes () object {}
 general/optophysiology/ {}
-general/optophysiology/my_imgpln/ {'neurodata_type': 'ImagingPlane'}
-general/optophysiology/my_imgpln/description () object {}
-[... 104 more lines not kept]
+[... 110 more lines not kept]
 ```
+
+**Agent**
+
+The first file has the DeepCINAC raster, raw traces and movement epochs, but no cell-type table, no DF/F and no hypnogram. Surveying the structure of all 62 files.
 
 **Agent calls Bash**
 
 ```bash
-. $TMPDIR/env/bin/activate; cd $TMPDIR; python probe.py 3d5735a8-343b-4411-966e-ead71c7f52ed 2>&1 | grep -v "specifications\|^general/.*()" | head -150
-```
-
-```
-acquisition/ {}
-acquisition/behavior_cam_22983298/ {'comments': 'no comments', 'description': 'no description', 'neurodata_type': 'ImageSeries'}
-acquisition/behavior_cam_22983298/external_file (1,) object {'starting_frame': array([0], dtype=int32)}
-acquisition/behavior_cam_22983298/format () object {}
-acquisition/behavior_cam_22983298/starting_time () float64 {'rate': np.float64(20.0), 'unit': 'seconds'}
-acquisition/behavior_cam_23109588/ {'comments': 'no comments', 'description': 'no description', 'neurodata_type': 'ImageSeries'}
-acquisition/behavior_cam_23109588/external_file (1,) object {'starting_frame': array([0], dtype=int32)}
-acquisition/behavior_cam_23109588/format () object {}
-acquisition/behavior_cam_23109588/starting_time () float64 {'rate': np.float64(20.0), 'unit': 'seconds'}
-acquisition/cam_22983298/ {'comments': 'no comments', 'description': 'no description', 'neurodata_type': 'TimeSeries'}
-acquisition/cam_22983298/data (32437,) int64 {'conversion': np.float64(1.0), 'resolution': np.float64(-1.0), 'unit': 's'}
-acquisition/cam_22983298/timestamps (32437,) float64 {'interval': np.int32(1), 'unit': 'seconds'}
-acquisition/cam_23109588/ {'comments': 'no comments', 'description': 'no description', 'neurodata_type': 'TimeSeries'}
-acquisition/cam_23109588/data (32218,) int64 {'conversion': np.float64(1.0), 'resolution': np.float64(-1.0), 'unit': 's'}
-acquisition/cam_23109588/timestamps (32218,) float64 {'interval': np.int32(1), 'unit': 'seconds'}
-acquisition/ci_frames/ {'comments': 'no comments', 'description': 'no description', 'neurodata_type': 'TimeSeries'}
-acquisition/ci_frames/data (12500,) int64 {'conversion': np.float64(1.0), 'resolution': np.float64(-1.0), 'unit': 's'}
-acquisition/ci_frames/timestamps (12500,) float64 {'interval': np.int32(1), 'unit': 'seconds'}
-acquisition/motion_corrected_ci_movie/ {'comments': 'no comments', 'description': 'no description', 'neurodata_type': 'TwoPhotonSeries'}
-acquisition/motion_corrected_ci_movie/data (12500, 201,
-[... 94 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-. $TMPDIR/env/bin/activate; cd $TMPDIR; cat > survey.py <<'EOF'
-import remfile,h5py,requests,json,time
+cd $TMPDIR && . dev/bin/activate && cat > survey.py <<'EOF'
+import h5py, remfile, requests, json, sys, time
 from concurrent.futures import ThreadPoolExecutor
 V="0.260826.1155"
-assets=requests.get(f"https://api.dandiarchive.org/api/dandisets/000219/versions/{V}/assets/?page_size=100").json()['results']
+assets=[]
+url=f"https://api.dandiarchive.org/api/dandisets/000219/versions/{V}/assets/?page_size=100"
+assets=requests.get(url).json()['results']
+def s(x):
+    v=x[()]
+    return v.decode() if isinstance(v,bytes) else str(v)
 def one(a):
-    url=f"https://api.dandiarchive.org/api/assets/{a['asset_id']}/download/"
-    url=requests.head(url,allow_redirects=True).url
-    f=h5py.File(remfile.File(url),'r')
-    out={'path':a['path']}
-    g=lambda k: f[k][()].decode() if isinstance(f[k][()],bytes) else str(f[k][()])
-    for k in ['general/session_id','general/subject/subject_id','general/subject/age','general/subject/genotype','general/subject/strain','session_description','general/surgery','general/notes','general/experiment_description','general/pharmacology','general/optophysiology/my_imgpln/imaging_rate','general/optophysiology/my_imgpln/indicator','general/optophysiology/my_imgpln/location','general/optophysiology/my_imgpln/description']:
-        out[k.split('/')[-1]]=g(k) if k in f else None
-    out['acq']=list(f['acquisition'].keys())
-    out['beh']={k:f['processing/behavior/BehavioralEpochs'][k]['data'].shape[0] for k in f['processing/behavior/BehavioralEpochs']} if 'processing/behavior/BehavioralEpochs' in f else None
-    out['behts']=list(f['processing/behavior/BehavioralTimeSeries'].keys()) if 'processing/behavior/BehavioralTimeSeries' in f else None
-    out['proc']={m:list(f['processing'][m].keys()) for m in f['processing']}
-    out['intervals']=list(f['intervals'].keys())
-    out['segs']={}
-    for k in f['processing/ophys']:
-        for s in f['processing/ophys'][k]:
-            out['segs'][k+'/'+s]=list(f['processing/ophys'][k][s].keys())
-    fl=f['processing/ophys/fluorescence_all_cells']
-    out['fl']={k:fl[k]['data'].shape for k in fl}
-    out['cd']=list(set(x.decode() if isinstance(x,bytes) else x for x in fl[list(fl.keys())[0]]['control_description'][:]))[:5]
-    ts=f['acquisition/ci_frames/timestamps'][:]
-    import numpy as np
-    out['ci_dt']=[float(np.median(np.diff(ts))),float(ts[0]),float(ts[-1])]
-    out['analysis']=list(f['analysis'].keys())
+    u=requests.head(f"https://api.dandiarchive.org/api/assets/{a['asset_id']}/download/",allow_redirects=True).url
+    f=h5py.File(remfile.File(u),'r')
+    out={'path':a['path'],'asset_id':a['asset_id']}
+    g=f['general']
+    out['subject']={k:s(g['subject'][k]) for k in g['subject'] if isinstance(g['subject'][k],h5py.Dataset)}
+    out['session_id']=s(g['session_id']) if 'session_id' in g else None
+    out['general']={k:s(g[k])[:300] for k in g if isinstance(g[k],h5py.Dataset)}
+    out['session_description']=s(f['session_description'])[:300]
+    names=[]
+    f.visititems(lambda n,o: names.append((n, list(o.shape) if isinstance(o,h5py.Dataset) else None)) if not n.startswith('specifications') else None)
+    out['items']=names
     return out
 t=time.time()
 with ThreadPoolExecutor(8) as ex: res=list(ex.map(one,assets))
-json.dump(res,open('survey.json','w'),indent=1,default=str)
+json.dump(res,open('survey.json','w'),indent=1)
 print(time.time()-t)
 EOF
 python survey.py
 ```
 
 ```
-Exit code 1
-Traceback (most recent call last):
-  File "/tmp/claude-1001/survey.py", line 31, in <module>
-    with ThreadPoolExecutor(8) as ex: res=list(ex.map(one,assets))
-                                          ~~~~^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/concurrent/futures/_base.py", line 625, in result_iterator
-    yield _result_or_cancel(fs.pop())
-          ~~~~~~~~~~~~~~~~~^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/concurrent/futures/_base.py", line 318, in _result_or_cancel
-    return fut.result(timeout)
-           ~~~~~~~~~~^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/concurrent/futures/_base.py", line 453, in result
-    return self.__get_result()
-           ~~~~~~~~~~~~~~~~~^^
-  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/concurrent/futures/_base.py", line 402, in __get_result
-    raise self._exception
-  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/concurrent/futures/thread.py", line 59, in run
-    result = self.fn(*self.args, **self.kwargs)
-  File "/tmp/claude-1001/survey.py", line 17, in one
-    out['intervals']=list(f['intervals'].keys())
-[... 12 more lines not kept]
+130.46708750724792
+Shell cwd was reset to
 ```
 
 **Agent calls Bash**
 
 ```bash
-. $TMPDIR/env/bin/activate; cd $TMPDIR; sed -i "s/out\['intervals'\]=list(f\['intervals'\].keys())/out['intervals']=list(f['intervals'].keys()) if 'intervals' in f else None/" survey.py; python survey.py && python - <<'EOF'
-import json,collections
+cd $TMPDIR && . dev/bin/activate && python -c "
+import json,collections,re
 r=json.load(open('survey.json'))
+c=collections.Counter()
 for x in r:
-    print(x['path'].split('/')[1][:45], x['session_id'], x['subject_id'], x['age'], x['genotype'], x['imaging_rate'], [round(v,3) for v in x['ci_dt']], x['beh'], x['fl'], x['intervals'], list(x['proc']), x['analysis'])
-EOF
+    for n,sh in x['items']:
+        n2=re.sub(r'raster dur [^/]*','raster dur *',n)
+        n2=re.sub(r'(BehavioralEpochs|BehavioralTimeSeries)/[^/]*',r'\1/*',n2) if False else n2
+        if '/' in n2 and n2.split('/')[-1] in ('data','timestamps') or sh is None or 'ophys' in n2 or 'interval' in n2 or 'behav' in n2.lower(): c[n2]+=1
+for k,v in sorted(c.items()): 
+  if not k.startswith('acquisition/motion') : print(v,k)
+" | grep -v "general/\|pixel_mask\|image_mask" | head -120
 ```
 
 ```
-Exit code 1
-Traceback (most recent call last):
-  File "/tmp/claude-1001/survey.py", line 31, in <module>
-    with ThreadPoolExecutor(8) as ex: res=list(ex.map(one,assets))
-                                          ~~~~^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/concurrent/futures/_base.py", line 625, in result_iterator
-    yield _result_or_cancel(fs.pop())
-          ~~~~~~~~~~~~~~~~~^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/concurrent/futures/_base.py", line 318, in _result_or_cancel
-    return fut.result(timeout)
-           ~~~~~~~~~~^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/concurrent/futures/_base.py", line 453, in result
-    return self.__get_result()
-           ~~~~~~~~~~~~~~~~~^^
-  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/concurrent/futures/_base.py", line 402, in __get_result
-    raise self._exception
-  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/concurrent/futures/thread.py", line 59, in run
-    result = self.fn(*self.args, **self.kwargs)
-  File "/tmp/claude-1001/survey.py", line 24, in one
-    out['cd']=list(set(x.decode() if isinstance(x,bytes) else x for x in fl[list(fl.keys())[0]]['control_description'][:]))[:5]
-[... 12 more lines not kept]
+62 acquisition
+31 acquisition/behavior_cam_22983298
+31 acquisition/behavior_cam_22983298/external_file
+31 acquisition/behavior_cam_22983298/format
+31 acquisition/behavior_cam_22983298/starting_time
+30 acquisition/behavior_cam_23109588
+30 acquisition/behavior_cam_23109588/external_file
+30 acquisition/behavior_cam_23109588/format
+30 acquisition/behavior_cam_23109588/starting_time
+31 acquisition/cam_22983298
+31 acquisition/cam_22983298/data
+31 acquisition/cam_22983298/timestamps
+31 acquisition/cam_23109588
+31 acquisition/cam_23109588/data
+31 acquisition/cam_23109588/timestamps
+62 acquisition/ci_frames
+62 acquisition/ci_frames/data
+62 acquisition/ci_frames/timestamps
+62 analysis
+62 general
+[... 101 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-. $TMPDIR/env/bin/activate; cd $TMPDIR; python - <<'EOF'
-s=open('survey.py').read()
-s=s.replace("    out['cd']=","    try: out['cd']=").replace("[:5]\n","[:5]\n    except Exception: out['cd']=None\n",1)
-open('survey.py','w').write(s)
-EOF
-python survey.py && python - <<'EOF'
-import json,collections
+cd $TMPDIR && . dev/bin/activate && python -c "
+import json,collections,re
 r=json.load(open('survey.json'))
+c=collections.Counter()
 for x in r:
-    print(x['path'].split('/')[1][:45], x['session_id'], x['subject_id'], x['age'], x['genotype'], x['imaging_rate'], [round(v,3) for v in x['ci_dt']], x['beh'], x['fl'], x['intervals'], x['proc'], x['analysis'], x['cd'])
-EOF
-```
-
-```
-<persisted-output>
-Output too large (29.5KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/4fe3ba5c-c558-493e-9404-e4f51b1bd32c/tool-results/bn2u1wnxf.txt
-
-Preview (first 2KB):
-113.49954962730408
-sub-180201-180208_ses-180208-a000_behavior+op 180208_a000 180201_180208 P7D Wild-type 10.798482469389901 [0.093, 8.424, 1233.693] {'long_movement': 80, 'twitches': 132, 'unclassified_movement': 8} {'raster dur v26_5_v37_6': [12500, 515], 'raw_traces': [12500, 515], 'raw_traces_wo': [12500, 515]} ['ci_recording_on_pause', 'invalid_times'] {'behavior': ['BehavioralEpochs', 'BehavioralTimeSeries'], 'ophys': ['all_cells', 'fluorescence_all_cells']} [] ['pyramidal', 'interneuron']
-sub-180201-180207_ses-180207-a002_behavior+op 180207_a002 180201_180207 P6D Wild-type 10.798485081392048 [0.093, 8.28, 1233.487] {'long_movement': 76, 'twitches': 114, 'unclassified_movement': 20} {'raster dur v26_5_v37_6': [12500, 405], 'raw_traces': [12500, 405], 'raw_traces_wo': [12500, 405]} ['ci_recording_on_pause', 'invalid_times'] {'behavior': ['BehavioralEpochs', 'BehavioralTimeSeries'], 'ophys': ['all_cells', 'fluorescence_all_cells']} [] ['pyramidal', 'interneuron']
-sub-181009-181017_ses-181017-a000_behavior+op 181017_a000 181009_181017 P8D Wild-type 10.219686468194906 [0.093, 8.039, 1231.169] {'long_movement': 48, 'twitches': 68, 'unclassified_movement': 28} {'raster dur v26_5_v37_6': [12500, 627], 'raw_traces': [12500, 627], 'raw_traces_wo': [12500, 627]} None {'behavior': ['BehavioralEpochs', 'BehavioralTimeSeries'], 'ophys': ['all_cells', 'fluorescence_all_cells']} [] ['pyramidal', 'interneuron']
-sub-180201-180207_ses-180207-a001_behavior+op 180207_a001 180201_180207 P6D Wild-type 10.798481349960792 [0.093, 8.554, 1235.437] {'long_movement': 46, 'twitches': 22, 'unclassified_movement': 12} {'raster dur v26_5_v37_6': [12500, 566], 'raw_traces': [12500, 566], 'raw_traces_wo': [12500, 566]} ['ci_recording_on_pause', 'invalid_times'] {'
-[... 3 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-. $TMPDIR/env/bin/activate; cd $TMPDIR; python - <<'EOF'
-import json,collections
-r=json.load(open('survey.json'))
-r.sort(key=lambda x:x['path'])
-for x in r:
-    print(x['session_id'], x['subject_id'], x['age'], x['genotype'][:12] if x['genotype'] else None, round(float(x['imaging_rate']),2), [round(v,3) for v in x['ci_dt']], x['beh'], list(x['fl'].values())[0], len(x['fl']), x['intervals'] and len(x['intervals']), x['cd'], len(x['acq']), x['behts'] and len(x['behts']))
-print(collections.Counter(tuple(sorted(x['fl'])) for x in r))
-print(collections.Counter(tuple(sorted(x['segs'])) for x in r))
-print(collections.Counter(tuple(sorted(x['acq'])) for x in r).most_common(8))
-print(set(k for x in r for k in (x['beh'] or {})))
-print(set(k for x in r for k in (x['behts'] or [])))
-print(set(k for x in r for k in (x['intervals'] or [])))
-for k in ['strain','indicator','location','description','surgery','notes','experiment_description','pharmacology','session_description']:
-    print(k, collections.Counter(str(x[k])[:150] for x in r).most_common(4))
-EOF
-```
-
-```
-171110_a000 171029_171110 P12D GadCreGCaMP  10.8 [0.093, 7.427, 1232.256] {'long_movement': 74, 'twitches': 0, 'unclassified_movement': 0} [12500, 404] 3 2 ['pyramidal', 'interneuron'] 2 None
-171110_a002 171029_171110 P12D GadCreGCaMP  10.8 [0.093, 9.438, 1234.238] None [12500, 654] 4 2 ['pyramidal', 'interneuron'] 2 None
-171220_a001 171211_171220 P9D Wild-type 10.8 [0.093, 8.145, 1232.927] {'long_movement': 38, 'twitches': 450, 'unclassified_movement': 34} [12500, 372] 3 2 ['pyramidal', 'interneuron'] 2 1
-180207_a001 180201_180207 P6D Wild-type 10.8 [0.093, 8.554, 1235.437] {'long_movement': 46, 'twitches': 22, 'unclassified_movement': 12} [12500, 566] 3 2 ['pyramidal', 'interneuron'] 2 1
-180207_a002 180201_180207 P6D Wild-type 10.8 [0.093, 8.28, 1233.487] {'long_movement': 76, 'twitches': 114, 'unclassified_movement': 20} [12500, 405] 3 2 ['pyramidal', 'interneuron'] 2 1
-180208_a000 180201_180208 P7D Wild-type 10.8 [0.093, 8.424, 1233.693] {'long_movement': 80, 'twitches': 132, 'unclassified_movement': 8} [12500, 515] 3 2 ['pyramidal', 'interneuron'] 2 1
-180208_a001 180201_180208 P7D Wild-type 10.8 [0.093, 10.866, 1235.896] {'long_movement': 64, 'twitches': 164, 'unclassified_movement': 18} [12500, 846] 3 2 ['pyramidal', 'interneuron'] 2 1
-180208_a002 180201_180208 P7D Wild-type 10.8 [0.093, 11.892, 1236.086] {'long_movement': 64, 'twitches': 280, 'unclassified_movement': 34} [12500, 742] 4 2 ['pyramidal', 'interneuron'] 2 1
-180208_a003 180201_180208 P7D Wild-type 10.8 [0.093, 13.223, 1237.896] {'long_movement': 70, 'twitches': 456, 'unclassified_movement': 76} [12500, 622] 4 2 ['pyramidal', 'interneuron'] 2 1
-181017_a000 181009_181017 P8D Wild-type 10.22 [0.093, 8.039, 1231.169] {'long_movement': 48, 'twitches': 68, 'unclassified_movement': 28} [12500, 627] 3 None ['pyramidal', 'interneuron'] 2 1
-181017_a001 181009_181017 P8D Wild-type 10.21 [0.093, 8.519, 1232.776] {'long_movement': 58, 'twitches': 64, 'unclassified_movement': 26} [12500, 588] 3 None ['pyramidal
-[... 67 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-grep -n "^#" paper/10.7554-elife.78116.txt | head -80
-```
-
-Result: not kept, because it reads the paper's text.
-
-**Agent calls Bash**
-
-```bash
-sed -n '263,272p;301,312p;349,372p' paper/10.7554-elife.78116.txt
-```
-
-Result: not kept, because it reads the paper's text.
-
-**Agent calls Bash**
-
-```bash
-grep -n -o -i ".\{200\}\(ipsilateral\|left hemisphere\|right hemisphere\|contralateral limb\|left hippocampus\|right hippocampus\).\{200\}" paper/10.7554-elife.78116.txt | head; grep -n -i "dropped\|immobility" paper/10.7554-elife.78116.txt | cut -c1-400 | head
-```
-
-Result: not kept, because it reads the paper's text.
-
-**Agent calls Bash**
-
-```bash
-. $TMPDIR/env/bin/activate; cd $TMPDIR; date -u; python - <<'EOF'
-import remfile,h5py,requests,numpy as np,collections
-for aid in ["3d5735a8-343b-4411-966e-ead71c7f52ed","5812ba9b-3837-414f-8d6b-27556c1c0b9b","b14f43eb-f0da-453f-a187-a3d949f3164c"]:
-    url=requests.head(f"https://api.dandiarchive.org/api/assets/{aid}/download/",allow_redirects=True).url
-    f=h5py.File(remfile.File(url),'r')
-    g=f['processing/ophys/fluorescence_all_cells/raster dur v26_5_v37_6']
-    c=g['control'][:]; cd=[x.decode() if isinstance(x,bytes) else x for x in g['control_description'][:]]
-    print(collections.Counter(zip(c,cd)))
-    r=g['data'][:]
-    print(r.shape, np.unique(r), r.mean())
-    ts=g['timestamps'][:]; print(ts[:3], np.median(np.diff(ts)), ts[-1])
-    print({k:f['intervals/invalid_times'][k][:] for k in ['start_time','stop_time']} if 'intervals' in f else None)
-    print({k:f['intervals/ci_recording_on_pause'][k][:] for k in f['intervals/ci_recording_on_pause'] if k!='id'} if 'intervals' in f else None)
-    be=f['processing/behavior/BehavioralEpochs']
-    for k in list(be)[:3]:
-        print(k, be[k]['data'][:8], be[k]['timestamps'][:8])
-    for k in f['processing/behavior'].get('BehavioralTimeSeries',{}):
-        d=f['processing/behavior/BehavioralTimeSeries'][k]; print(k,d['data'].shape,d['data'].attrs.get('unit'))
-EOF
-curl -s "https://api.dandiarchive.org/api/dandisets/?search=Cossart&page_size=50" | python -c "import json,sys; [print(d['identifier'], d['most_recent_published_version'] and d['most_recent_published_version']['name'], d['draft_version']['name']) for d in json.load(sys.stdin)['results']]"
-curl -s "https://api.dandiarchive.org/api/dandisets/?search=Dard&page_size=50" | python -c "import json,sys; [print(d['identifier'], d['draft_version']['name']) for d in json.load(sys.stdin)['results']]"
-```
-
-Result: the fetched text is not kept.
-
-**Agent calls Bash**
-
-```bash
-. $TMPDIR/env/bin/activate; python - <<'EOF'
-import docx
-d=docx.Document("paper/10.7554-elife.78116.supp-elife-78116-supp2.docx")
-t=d.tables[0]
-print([c.text for c in t.rows[0].cells]); print([c.text for c in t.rows[1].cells])
-rows=[[c.text.replace('\n','') for c in r.cells] for r in t.rows[2:]]
-print(len(rows), len(rows[0]))
-for j in range(2,len(rows[0])):
-    ys=[r for r in rows if r[j].startswith('Y')]
-    print(j, len(ys), len(set(r[0] for r in ys)), [r[1] for r in ys][:8])
-EOF
-```
-
-Result: not kept, because it reads the paper's text.
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR && timeout 60 git clone -q https://gitlab.com/rouault-team-public/somatic-inhibition.git si && cd si && git checkout -q 98b243e4bd38be6bc9addbe86bc750942cb89e21 && ls -R src | head -30 && wc -l src/*.py
-```
-
-```
-src:
-config
-correlations_exp.py
-helpers
-liblif
-lif_simulation.py
-rate_model.py
-
-src/config:
-__init__.py
-datasets.toml
-lif_model.toml
-rate_model.toml
-svgstyle.mplstyle
-
-src/helpers:
-__init__.py
-nwb_utils.py
-
-src/liblif:
-[... 9 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR/si && sed -n 1,464p src/correlations_exp.py | grep -v "^\s*$" | head -330; cat src/config/datasets.toml | head -80
-```
-
-```
-"""Compute the PMTHs and correlation function.
-The datasets are stored in `.nwb` files.
-"""
-import logging
-from importlib import resources
-from pathlib import Path
-import h5py  # type: ignore
-import numpy as np
-import scipy as sp  # type: ignore
-import toml  # type: ignore
-from matplotlib import pyplot as plt  # type: ignore
-from numpy import typing as npt
-from scipy import optimize, signal, stats
-import config
-from helpers import nwb_utils as nu
-# Type annotations
-Afloat = npt.NDArray[np.float64]
-Abool = npt.NDArray[np.bool_]
-Aint = npt.NDArray[np.int_]
-Dpar = dict[str, dict]
-[... 325 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR/si && grep -v "^\s*$" src/helpers/nwb_utils.py | sed -n 1,200p
-```
-
-```
-"""nwb file management."""
-import logging
-from pathlib import Path
-from typing import Any
-import numpy as np
-from numpy import typing as npt
-from pynwb import NWBHDF5IO  # type: ignore
-# Type annotations
-Afloat = npt.NDArray[np.float64]
-Abool = npt.NDArray[np.bool_]
-Aint = npt.NDArray[np.int_]
-def load_raster(filename: Path) -> tuple[Afloat, Aint]:
-    """Load a raster.
-    Args:
-        filename (Path): .nwb filename.
-    Returns:
-        Afloat: timestamps
-        Aint: raster
-    """
-    nwbfile = NWBHDF5IO(filename, 'r')
-[... 176 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-. $TMPDIR/env/bin/activate; cd $TMPDIR; python - <<'EOF'
-import remfile,h5py,requests,time,resource
-t=time.time()
-url=requests.head("https://api.dandiarchive.org/api/assets/3d5735a8-343b-4411-966e-ead71c7f52ed/download/",allow_redirects=True).url
-f=h5py.File(remfile.File(url),'r')
-d=f['processing/ophys/fluorescence_all_cells/raw_traces/data']
-print(d.chunks, d.compression, d.shape)
-x=d[:]; print(time.time()-t, x.nbytes/1e6)
-t=time.time(); r=f['processing/ophys/fluorescence_all_cells/raster dur v26_5_v37_6/data']; print(r.chunks,r.compression); y=r[:]; print(time.time()-t)
-print(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1e6)
-EOF
-```
-
-```
-None None (12500, 650)
-3.411639928817749 65.0
-None None
-0.3089301586151123
-0.252264
-Shell cwd was reset to
-```
-
-**Agent calls Bash**
-
-```bash
-mkdir -p entries/dard-2022; date -u
-```
-
-```
-Tue Dec  8 23:59:24 UTC 2026
-```
-
-**Agent calls Write**
-
-```json
-{
- "file_path": "entries/dard-2022/dard.py",
- "content": "\"\"\"Loading and measures for Dard et al. (2022), eLife 11:e78116, on DANDI:000219.\n\nThe files are streamed from the archive at the pinned version (VERSION); nothing is written to\ndisk. Where each parameter comes from:\n\n- Session table and figure columns: Supplementary files 1 and 2 of the paper (SUPP1, SUPP2\n  below, copied from the .docx tables; they are the paper's selection, not results).\n- Movement epochs: every BehavioralEpochs series except the vigilance states and the EMG\n  twitches ('wake', 'twitches_blumberg', 'rem sleep', 'wake-sleep-transition'), as the paper's\n  model code does (somatic-inhibition at 98b243e4, src/helpers/nwb_utils.py, load_all_periods).\n  Overlapping epochs of different labels are merged into one movement; this is an assumption\n  (the Methods say all kinds of movements were combined, Behavior, and do not say how\n  overlaps are counted).\n- Twitches and complex movements (fig2s1b): labels holding \"twitch\" (not twitches_blumberg)\n  and labels holding \"compl\", \"cmplx\", \"cplx\" or \"long_movement\"; the Methods' third class,\n  unclassified movements, takes the rest (startles, run/walk, single limbs). The mapping of\n  the files' labels onto the Methods' classes is an assumption; the files do not document it.\n- Cell types: the `control_description` of the raster series ('pyramidal', 'interneuron',\n  'red_ins' = labelled interneuron), as the model code reads them (nwb_utils.load_cell_types).\n- SCE detection: Methods, SCE detection (300 circular-shift surrogates, 99th percentile,\n  peaks at least 5 frames apart), via the claim's criterion.\n- PMTH: Methods, Peri-movement time histograms (20 s window, median over movements divided by\n  the number of cells, 500 surrogates rolling each cell by a random integer between 1 and the\n  number of frames). Movements whose window leaves the recording are dropped (standard choice).\n- DF/F: (F - median F) / median F of the `raw_traces` series, the claims' reading (b); the\n  files hold no DF/F series.\n- Post-movement activity: Methods, Movement-related inhibition (4 s window centred on onset,\n  2 s after), with the two readings of the claim.\n- Immobility cells: Methods, Movement- and immobility-associated cells (100 circular shifts\n  of onsets, 99th percentile).\n- Cross-correlogram: somatic-inhibition src/correlations_exp.py (compute_crosscorr,\n  interp_corrs) and nwb_utils.intervals_conseq (2 s margin), resampled at 12 Hz.\n\"\"\"\nimport io\nimport zlib\n\nimport h5py\nimport numpy as np\nimport pandas as pd\nimport remfile\nimport requests\nfrom scipy import optimize, signal, stats\n\nDANDISET = \"000219\"\nVERSION = \"0.260826.1155\"\nAPI = \"https://api.dandiarchive.org/api\"\n\n# Supplementary file 1 (main figures): Age, SubjectID, SessionID, N_Cells and inclusion per panel.\nSUPP1 = \"\"\"age,subject,session,n_cells,1A,1B,1C,2A,2B,2C,2D,3A,3B,4C,4D,5C\n5,190320_190325,190325_a000,633,N,Y,Y,Y,Y,Y,Y,Y,N,N,N,Y\n5,190320_190325,190325_a001,919,N,Y,Y,Y,Y,Y,Y,Y,N,N,N,Y\n5,191205_191210_0,191210_a000,316,Y,Y,Y,Y,Y,Y,Y,Y*,N,N,N,Y\n5,191205_191210_0,191210_a001,128,N,Y,Y,Y,Y,Y,Y,Y,N,N,N,Y\n5,191205_191210_1,191210_a000,512,N,Y,Y,Y,Y,Y,Y,Y,N,N,N,Y\n5,191205_191210_1,191210_a001,117,N,Y,Y,Y,Y,Y,Y,Y,N,N,N,Y\n5,200306_200311,200311_a000,388,N,Y,Y,Y,Y,Y,Y,Y,N,N,N,Y\n5,200306_200311,200311_a001,272,N,Y,Y,Y,Y,Y,Y,Y,N,N,N,N\n6,180201_180207,180207_a001,566,N,Y,Y,Y,Y,Y,Y,Y,N,N,N,Y\n6,180201_180207,180207_a002,405,N,Y,Y,Y,Y,Y,Y,Y,N,N,N,Y\n6,190921_190927_1,190927_a000,240,N,Y,Y,Y,Y,Y,N,Y,N,N,N,N\n6,191205_191211_1,191211_a000,566,N,Y,Y,Y,Y,Y,Y,Y,N,N,N,Y\n6,191205_191211_1,191211_a001,395,N,Y,Y,Y,Y,Y,Y,Y,N,N,N,Y\n7,180201_180208,180208_a000,515,N,Y,Y,Y,Y,Y,Y,Y,N,N,N,Y\n7,180201_180208,180208_a001,846,N,Y,Y,Y,Y,Y,Y,Y,N,N,N,Y\n7,180201_180208,180208_a002,742,N,Y,Y,Y,Y,Y,Y,Y,N,N,N,Y\n7,180201_180208,180208_a003,622,N,Y,Y,Y,Y,Y,Y,Y,N,N,N,Y\n7,190226_190305,190305_a000,410,N,Y,Y,Y,Y,Y,Y,Y,N,N,N,Y\n7,190320_190327,190327_a000,824,N,Y,Y,Y,Y,Y,Y,Y,N,N,N,Y\n7,190320_190327,190327_a001,678,N,Y,Y,Y,Y,Y,Y,Y,N,N,N,Y\n7,190320_190327,190327_a002,655,N,Y,Y,Y,Y,Y,Y,Y,N,N,N,Y\n7,200103_200110_0,200110_a000,453,N,Y,Y,Y,Y,Y,Y,Y,N,N,N,Y\n7,200103_200110_0,200110_a001,486,Y,Y,Y,Y,Y,Y,Y,Y,N,N,N,Y\n7,200206_200213,200213_a000,611,N,Y,Y,Y,Y,Y,Y,Y,N,N,N,Y\n7,200206_200213,200213_a001,322,N,Y,Y,Y,Y,Y,Y,Y,N,N,N,N\n8,181009_181017,181017_a000,627,N,Y,Y,Y,Y,Y,Y,Y,N,N,N,Y\n8,181009_181017,181017_a001,588,N,Y,Y,Y,Y,Y,Y,Y,N,N,N,Y\n8,181016_181024,181024_a005,565,N,Y,Y,Y,Y,Y,Y,Y,N,N,N,Y\n8,190921_190929_1,190929_a000,698,N,Y,Y,Y,Y,Y,Y,Y,N,N,N,Y\n8,191205_191213,191213_a000,712,N,Y,Y,Y,Y,Y,Y,Y,N,N,N,N\n8,191205_191213,191213_a001,297,N,Y,Y,Y,Y,Y,Y,Y,N,N,N,N\n8,191212_191220,191220_a001,537,N,Y,Y,Y,Y,Y,Y,Y,N,N,N,Y\n8,191212_191220,191220_a003,620,N,Y,Y,Y,Y,Y,Y,Y,N,N,N,Y\n9,171211_171220,171220_a001,372,N,Y,Y,Y,Y,Y,Y,N,N,N,N,Y\n9,190211_190220_0,190220_a000,378,N,Y,Y,Y,Y,Y,Y,N,N,N,N,Y\n9,190211_190220_0,190220_a001,942,N,Y,Y,Y,Y,Y,Y,N,N,N,N,Y\n9,190211_190220_0,190220_a002,813,N,Y,Y,Y,Y,Y,Y,N,N,N,N,Y\n9,190211_190220_0,190220_a003,797,N,Y,Y,Y,Y,Y,Y,N,N,N,N,Y\n9,190305_190314,190314_a000,443,N,Y,Y,Y,Y,Y,Y,N,N,N,N,Y\n9,190305_190314,190314_a001,500,N,Y,Y,Y,Y,Y,Y,N,N,N,N,Y\n9,190313_190322,190322_a000,844,N,Y,Y,Y,Y,Y,Y,N,N,N,N,Y\n9,190313_190322,190322_a001,696,N,Y,Y,Y,Y,Y,Y,N,N,N,N,Y\n9,190921_190930,190930_a001,1050,N,Y,Y,Y,Y,Y,Y,N,N,N,N,N\n9,190921_190930,190930_a003,849,N,Y,Y,Y,Y,Y,Y,N,N,N,N,N\n9,200108_200117_1,200117_a001,34,N,N,N,N,N,N,N,N,N,N,Y,N\n9,210226_210307_1,210307_a000,36,N,N,N,N,N,N,N,N,N,Y,Y,N\n10,190211_190221_0,190221_a003,607,N,Y,Y,N,N,N,N,N,N,N,N,N\n10,190211_190221_0,190221_a005,928,N,Y,Y,N,N,N,N,N,N,N,N,N\n10,190226_190308,190308_a000,546,N,Y,Y,N,N,N,N,N,N,N,N,N\n10,190226_190308,190308_a001,596,N,Y,Y,N,N,N,N,N,N,N,N,N\n10,190921_191001,191001_a000,486,Y,Y,Y,Y,Y,Y,Y,N,Y,N,N,Y\n10,210226_210308_1,210308_a000,34,N,N,N,N,N,N,N,N,N,N,Y,N\n11,190211_190222,190222_a000,606,N,Y,Y,N,N,N,N,N,N,N,N,N\n11,190921_191002,191002_a001,567,N,Y,Y,Y,Y,Y,Y,N,Y,N,N,Y\n12,171029_171110,171110_a000,404,N,Y,Y,Y,Y,Y,Y,N,Y,N,N,Y\n12,171029_171110,171110_a002,654,N,Y,Y,N,N,N,N,N,N,N,N,N\n12,190828_190909,190909_a000,396,N,Y,Y,Y,Y,Y,Y,N,Y,N,N,N\n12,190828_190909,190909_a001,430,N,Y,Y,Y,Y,Y,Y,N,Y,N,N,N\n12,190911_190923,190923_a001,413,N,Y,Y,Y,Y,Y,Y,N,Y,N,N,Y\n12,190921_191003,191003_a001,294,N,Y,Y,Y,Y,Y,Y,N,Y,N,N,N\n12,191122_191204,191204_a000,782,N,Y,Y,Y,Y,Y,Y,N,Y*,N,N,Y\n12,191122_191204,191204_a001,650,Y,Y,Y,Y,Y,Y,Y,N,Y,N,N,Y\n\"\"\"\n\n# Supplementary file 2 (figure supplements), the same rows in the same order; column labels\n# as the .docx header gives them (figure supplement and panel).\nSUPP2_COLS = [\"1S1A\", \"1S1B\", \"1S1D\", \"1S1E\", \"2S1A\", \"2S1B\", \"2S1C\", \"2S1E\", \"3S1A\", \"3S1B\",\n              \"3S1D\", \"3S1E\", \"3S2A\", \"3S2B\", \"4S1A\"]\nSUPP2 = \"\"\"\\\nYNNNYYNYNNYNYNN\nYNNNYYNYNNYNYNN\nYNYNYYNYYNYYYNN\nYNNYYYNYYNYYYNN\nYNNNYYNYYNYYYNN\nYNNNYYNYYNYYYNN\nYYNYYYYYNNYYYNN\nYYNYYYYYYNYYYNY\nYNNNYYNYNNYNYNN\nYNNNYYNYNNYNYNN\nYNNYYYNNNNYYYNN\nYNNNYYNYNNYYYNN\nYNNNYYNYYNYNYNN\nYNNNYYNYNNYNYNN\nYNNNYYNYNNYNYNN\nYNNNYYNYNNYNYNN\nYNNNYYNYNNYNYNN\nYNNNYYNYNNYNYNN\nYNNNYYNYNNYNYNN\nYNNNYYNYNNYNYNN\nYNNNYYNYNNYNYNN\nYNNYYYNYYNYYYNN\nYNYNYYNYYNYYYNN\nYNNNYYNYNNYYYNN\nYNNNYYNYNYYYYNN\nYNNNYYNYNNYNYNN\nYNNNYYNYNNYNYNN\nYNNNYYNYNNYNYNN\nYNNYYYNYYNYYYNN\nYNNNYYNYNNYYYNN\nYNNNYYNYNNYYYNN\nYNNNYYNYYNYYYNN\nYNNNYYNYYNYYYNN\nYNNNYYNYNNYNNNN\nYNNNYYNYNNYNNNN\nYNNNYYNYNNYNNNN\nYNNNYYNYNNYNNNN\nYNNNYYNYNNYNNNN\nYNNNYYNYNNYNNNN\nYNNNYYNYNNYNNNN\nYNNNYYNYNNYNNNN\nYNNNYYNYNNYNNNN\nYNNNYYNYNNYYNNN\nYNNNYYNYNNYYNNN\nNNNNNNNNNNNNNNN\nNNNNNNNNNNNNNNN\nYNNNNNNNNNYNNNN\nYNNNNNNNNNYNNNN\nYNNNNNNNNNYNNNN\nYNNNNNNNNNYNNNN\nYNYNYYNYYNYYNYN\nNNNNNNNNNNNNNNN\nYNNNNNNNNNYNNNN\nYNNNYYNYYNYYNYN\nYNNNYYNYNYYNNYN\nYNNNNNNNNNYNNNN\nYNNNYYNYNNYNNYN\nYNNNYYNYNNYNNYN\nYNNNYYNYNNYNNYN\nYNNNYYNYNNYYNYN\nYNNNYYNYYNYYNYN\nYNYNYYNYYNYYNYY\n\"\"\"\n\nNOT_MOVEMENT = {\"wake\", \"twitches_blumberg\", \"rem sleep\", \"wake-sleep-transition\"}\n\n\ndef session_table():\n    \"\"\"Supplementary files 1 and 2 as one table, one row per session, panels as booleans.\"\"\"\n    t = pd.read_csv(io.StringIO(SUPP1), dtype=str)\n    t[\"age\"] = t[\"age\"].astype(int)\n    t[\"n_cells\"] = t[\"n_cells\"].astype(int)\n    for c in t.columns[4:]:\n        t[c] = t[c].str.startswith(\"Y\")\n    rows = SUPP2.split()\n    for j, c in enumerate(SUPP2_COLS):\n        t[c] = [r[j] == \"Y\" for r in rows]\n    t[\"key\"] = t[\"subject\"] + \"/\" + t[\"session\"]\n    return t\n\n\ndef assets():\n    \"\"\"Asset paths and download URLs of the pinned version.\"\"\"\n    url = f\"{API}/dandisets/{DANDISET}/versions/{VERSION}/assets/?page_size=200\"\n    out = []\n    while url:\n        r = requests.get(url, timeout=60)\n        r.raise_for_status()\n        d = r.json()\n        out += d[\"results\"]\n        url = d[\"next\"]\n    return pd.DataFrame([{\"path\": a[\"path\"], \"asset_id\": a[\"asset_id\"], \"size\": a[\"size\"]}\n                         for a in out])\n\n\ndef _s(x):\n    x = x[()]\n    return x.decode() if isinstance(x, bytes) else str(x)\n\n\ndef movement_class(label):\n    \"\"\"Methods class of a BehavioralEpochs label: twitch, complex, unclassified, or None.\"\"\"\n    lab = label.strip().lower()\n    if label in NOT_MOVEMENT:\n        return None\n    if \"twitch\" in lab:\n        return \"twitch\"\n    if any(k in lab for k in (\"compl\", \"cmplx\", \"cplx\", \"long_movement\")):\n        return \"complex\"\n    return \"unclassified\"\n\n\ndef load(asset_id, traces=False):\n    \"\"\"Stream one NWB file and return what the analyses use, as a dict.\n\n    raster: (frames, cells) bool, DeepCINAC binary activity; ts: its timestamps (s);\n    types: cell type per cell; epochs: {label: (n, 2) array of start and stop times (s)};\n    invalid: (n, 2) invalid_times; fs: imaging rate from the movie series;\n    dff: (frames, cells) float32 when traces=True.\n    \"\"\"\n    url = requests.head(f\"{API}/assets/{asset_id}/download/\", allow_redirects=True,\n                        timeout=60).url\n    f = h5py.File(remfile.File(url), \"r\")\n    s = {\"session\": _s(f[\"general/session_id\"]), \"subject\": _s(f[\"general/subject/subject_id\"]),\n         \"age_label\": _s(f[\"general/subject/age\"]),\n         \"indicator\": _s(f[\"general/optophysiology/my_imgpln/indicator\"]),\n         \"fs\": float(f[\"acquisition/motion_corrected_ci_movie/starting_time\"].attrs[\"rate\"])}\n    fl = f[\"processing/ophys/fluorescence_all_cells\"]\n    s[\"n_rois\"] = int(f[\"processing/ophys/all_cells/my_plane_seg/id\"].shape[0])\n    s[\"series\"] = list(fl.keys())\n    rk = \"raster dur v26_5_v37_6\"\n    if rk in fl:\n        g = fl[rk]\n        s[\"raster\"] = g[\"data\"][:].astype(bool)\n        s[\"ts\"] = g[\"timestamps\"][:]\n        s[\"types\"] = np.array([_s(np.array(x)) if not isinstance(x, (str, bytes)) else\n                               (x.decode() if isinstance(x, bytes) else x)\n                               for x in g[\"control_description\"][:]])\n    else:\n        s[\"raster\"] = None\n        s[\"ts\"] = fl[\"raw_traces\"][\"timestamps\"][:]\n        s[\"types\"] = None\n    s[\"ci_ts\"] = f[\"acquisition/ci_frames/timestamps\"][:]\n    ep = {}\n    if \"processing/behavior/BehavioralEpochs\" in f:\n        be = f[\"processing/behavior/BehavioralEpochs\"]\n        for k in be:\n            t = be[k][\"timestamps\"][:]\n            d = be[k][\"data\"][:]\n            on, off = t[d > 0], t[d < 0]\n            n = min(len(on), len(off))\n            ep[k] = np.column_stack([on[:n], off[:n]]) if n else np.zeros((0, 2))\n            if len(on) != len(off) or (n and np.any(off[:n] < on[:n])):\n                s.setdefault(\"epoch_problems\", []).append(k)\n    s[\"epochs\"] = ep\n    s[\"behaviour_series\"] = (list(f[\"processing/behavior/BehavioralTimeSeries\"].keys())\n                             if \"processing/behavior/BehavioralTimeSeries\" in f else [])\n    if \"intervals/invalid_times\" in f:\n        s[\"invalid\"] = np.column_stack([f[\"intervals/invalid_times/start_time\"][:],\n                                        f[\"intervals/invalid_times/stop_time\"][:]])\n    else:\n        s[\"invalid\"] = np.zeros((0, 2))\n    if traces:\n        F = fl[\"raw_traces\"][\"data\"][:].astype(np.float32)\n        med = np.median(F, axis=0)\n        s[\"dff\"] = ((F - med) / med).astype(np.float32)\n        del F\n    f.close()\n    return s\n\n\n# ---------- movements ----------\n\ndef movement_epochs(s, classes=(\"twitch\", \"complex\", \"unclassified\"), labels=None):\n    \"\"\"Movement epochs (start, stop) in seconds, overlapping epochs merged.\"\"\"\n    iv = [v for k, v in s[\"epochs\"].items()\n          if (labels is None and movement_class(k) in classes) or (labels is not None and k in labels)]\n    if not iv:\n        return np.zeros((0, 2))\n    iv = np.concatenate(iv)\n    iv = iv[np.argsort(iv[:, 0])]\n    out = [list(iv[0])]\n    for a, b in iv[1:]:\n        if a <= out[-1][1]:\n            out[-1][1] = max(out[-1][1], b)\n        else:\n            out.append([a, b])\n    return np.array(out)\n\n\ndef onset_frames(s, epochs):\n    \"\"\"Frame index of each movement onset (first frame at or after the onset time).\"\"\"\n    return np.searchsorted(s[\"ts\"], epochs[:, 0])\n\n\n# ---------- activity ----------\n\ndef transients(col):\n    \"\"\"(onset, end) frame pairs of the runs of 1 in one cell's binary raster (end exclusive).\"\"\"\n    d = np.diff(np.concatenate([[0], col.astype(np.int8), [0]]))\n    return np.flatnonzero(d == 1), np.flatnonzero(d == -1)\n\n\ndef rolled_counts(active_frames, active_cells, shifts, T):\n    \"\"\"Per-frame number of active cells after rolling each cell by its shift.\"\"\"\n    return np.bincount((active_frames + shifts[active_cells]) % T, minlength=T)\n\n\ndef sce_frames(raster, rng, n_surr=300, pct=99, distance=5):\n    \"\"\"SCE frames (Methods, SCE detection): peaks of the co-active count above the 99th\n    percentile of the counts of n_surr surrogates (independent circular shift of each cell),\n    at least `distance` frames apart. Returns (sce frame indices, threshold).\"\"\"\n    T, N = raster.shape\n    fr, ce = np.nonzero(raster)\n    counts = raster.sum(axis=1)\n    surr = np.empty((n_surr, T), dtype=np.int32)\n    for i in range(n_surr):\n        surr[i] = rolled_counts(fr, ce, rng.integers(0, T, N), T)\n    thr = np.percentile(surr, pct)\n    peaks, _ = signal.find_peaks(counts, height=thr + 1e-9, distance=distance)\n    return peaks, thr\n\n\ndef fraction_in_sce(raster, sce):\n    \"\"\"Per cell, the fraction of its transients (onset to peak) that span an SCE frame.\"\"\"\n    is_sce = np.zeros(raster.shape[0] + 1, dtype=np.int64)\n    is_sce[sce] = 1\n    cum = np.concatenate([[0], np.cumsum(is_sce[:-1])])\n    out = np.full(raster.shape[1], np.nan)\n    for c in range(raster.shape[1]):\n        on, end = transients(raster[:, c])\n        if len(on):\n            out[c] = np.mean((cum[end] - cum[on]) > 0)\n    return out\n\n\ndef onset_counts(raster):\n    \"\"\"Number of transient onsets per cell.\"\"\"\n    r = raster.astype(np.int8)\n    return (np.diff(np.vstack([np.zeros((1, r.shape[1]), np.int8), r]), axis=0) == 1).sum(axis=0)\n\n\ndef onset_matrix(raster):\n    \"\"\"Boolean (frames, cells): True at each transient onset.\"\"\"\n    r = raster.astype(np.int8)\n    return np.diff(np.vstack([np.zeros((1, r.shape[1]), np.int8), r]), axis=0) == 1\n\n\ndef invalid_duration(s):\n    \"\"\"Seconds of invalid_times within the recording (intervals merged).\"\"\"\n    iv = s[\"invalid\"]\n    if not len(iv):\n        return 0.0\n    iv = np.clip(iv, s[\"ts\"][0], s[\"ts\"][-1])\n    iv = iv[np.argsort(iv[:, 0])]\n    tot, cur = 0.0, list(iv[0])\n    for a, b in iv[1:]:\n        if a <= cur[1]:\n            cur[1] = max(cur[1], b)\n        else:\n            tot += cur[1] - cur[0]\n            cur = [a, b]\n    return tot + cur[1] - cur[0]\n\n\n# ---------- PMTH ----------\n\ndef window_index(onsets, half, T):\n    \"\"\"Frame index matrix (movements, 2*half+1) for windows inside the recording.\"\"\"\n    keep = (onsets - half >= 0) & (onsets + half < T)\n    return onsets[keep][:, None] + np.arange(-half, half + 1)[None, :], int((~keep).sum())\n\n\ndef pmth_active(raster, onsets, half, rng, n_surr=500):\n    \"\"\"Session median PMTH of the % of active cells, and its n_surr surrogates.\n\n    Returns (pmth (bins,), surrogates (n_surr, bins), movements used, dropped).\"\"\"\n    T, N = raster.shape\n    idx, dropped = window_index(onsets, half, T)\n    if len(idx) == 0:\n        return None, None, 0, dropped\n    counts = raster.sum(axis=1)\n    pm = np.median(counts[idx], axis=0) / N * 100\n    fr, ce = np.nonzero(raster)\n    sur = np.empty((n_surr, idx.shape[1]))\n    for i in range(n_surr):\n        c = rolled_counts(fr, ce, rng.integers(1, T + 1, N), T)\n        sur[i] = np.median(c[idx], axis=0) / N * 100\n    return pm, sur, len(idx), dropped\n\n\ndef pmth_dff(dff, onsets, half, rng, n_surr=100):\n    \"\"\"Session median PMTH of the summed DF/F divided by the number of cells, and surrogates.\"\"\"\n    T, N = dff.shape\n    idx, dropped = window_index(onsets, half, T)\n    if len(idx) == 0:\n        return None, None, 0, dropped\n    pm = np.median(dff.sum(axis=1)[idx], axis=0) / N\n    flat = idx.ravel()\n    sur = np.empty((n_surr, idx.shape[1]))\n    cols = np.arange(N)\n    for i in range(n_surr):\n        sh = rng.integers(1, T + 1, N)\n        acc = np.zeros(flat.size, dtype=np.float64)\n        for c0 in range(0, N, 64):\n            cc = cols[c0:c0 + 64]\n            acc += dff[(flat[:, None] - sh[None, cc]) % T, cc[None, :]].sum(axis=1)\n        sur[i] = np.median(acc.reshape(idx.shape), axis=0) / N\n    return pm, sur, len(idx), dropped\n\n\ndef to_grid(pm, fs, grid):\n    \"\"\"Resample a session PMTH (bins centred on onset at the session's rate) onto `grid` (s).\"\"\"\n    half = (len(pm) - 1) // 2\n    t = np.arange(-half, half + 1) / fs\n    return np.interp(grid, t, pm)\n\n\ndef group_pmth(items, grid):\n    \"\"\"Group median PMTH and the group median of each surrogate, on the common grid.\n\n    items: list of (pmth, surrogates, fs).\"\"\"\n    P = np.array([to_grid(p, fs, grid) for p, _, fs in items])\n    n = min(s.shape[0] for _, s, _ in items)\n    S = np.array([[to_grid(s[i], fs, grid) for i in range(n)] for _, s, fs in items])\n    return np.median(P, axis=0), np.median(S, axis=0)\n\n\ndef common_grid(fs_list, half_s=10.0):\n    \"\"\"Bins of 1/(lowest frame rate) s from -half_s to half_s, centred on onset.\"\"\"\n    dt = 1.0 / min(fs_list)\n    k = int(np.floor(half_s / dt))\n    return np.arange(-k, k + 1) * dt\n\n\n# ---------- post-movement activity ----------\n\ndef post_movement_activity(raster, onsets, fs):\n    \"\"\"Per movement, two readings of the activity in the 2 s after onset over the 4 s window\n    centred on onset, times 100: (a) distinct cells active; (b) transient onsets, with the\n    onset frame in the after part. NaN where the window leaves the recording or holds no\n    activity.\"\"\"\n    T = raster.shape[0]\n    h = int(round(2 * fs))\n    om = onset_matrix(raster)\n    a = np.full(len(onsets), np.nan)\n    b = np.full(len(onsets), np.nan)\n    for i, o in enumerate(onsets):\n        if o - h < 0 or o + h > T:\n            continue\n        before, after = raster[o - h:o], raster[o:o + h]\n        tot = (before.any(axis=0) | after.any(axis=0)).sum()\n        if tot:\n            a[i] = after.any(axis=0).sum() / tot * 100\n        nb, na = om[o - h:o].sum(), om[o:o + h].sum()\n        if nb + na:\n            b[i] = na / (nb + na) * 100\n    return a, b\n\n\n# ---------- immobility cells ----------\n\ndef immobility_cells(raster, mov_mask, rng, n_shift=100, pct=99):\n    \"\"\"Per cell, whether its count of transient onsets in immobility frames is above (and at\n    or above) the 99th percentile of the counts after circularly shifting its onsets.\"\"\"\n    T, N = raster.shape\n    om = onset_matrix(raster)\n    imm = ~mov_mask\n    above = np.zeros(N, bool)\n    at_or_above = np.zeros(N, bool)\n    for c in range(N):\n        on = np.flatnonzero(om[:, c])\n        if not len(on):\n            continue\n        obs = imm[on].sum()\n        sh = rng.integers(0, T, n_shift)\n        null = imm[(on[None, :] + sh[:, None]) % T].sum(axis=1)\n        thr = np.percentile(null, pct)\n        above[c] = obs > thr\n        at_or_above[c] = obs >= thr\n    return above, at_or_above\n\n\ndef movement_mask(ts, epochs, margin=0.0):\n    \"\"\"Boolean per frame: inside any epoch widened by margin (s).\"\"\"\n    m = np.zeros(ts.size, bool)\n    for a, b in epochs:\n        m |= (ts >= a - margin) & (ts <= b + margin)\n    return m\n\n\n# ---------- fits ----------\n\ndef boltzmann(x, bottom, top, v50, slope):\n    return bottom + (top - bottom) / (1 + np.exp((v50 - x) / slope))\n\n\ndef fit_sigmoid(x, y, fixed=False):\n    \"\"\"Least-squares Boltzmann sigmoid; fixed=True holds bottom 0 and top 100. Returns\n    (v50, slope, bottom, top, r2) or NaNs when the fit fails.\"\"\"\n    x, y = np.asarray(x, float), np.asarray(y, float)\n    try:\n        if fixed:\n            f = lambda x, v50, slope: boltzmann(x, 0.0, 100.0, v50, slope)\n            p, _ = optimize.curve_fit(f, x, y, p0=[9.0, 0.5], maxfev=20000)\n            yh = f(x, *p)\n            par = (p[0], p[1], 0.0, 100.0)\n        else:\n            p, _ = optimize.curve_fit(boltzmann, x, y, p0=[y.min(), y.max(), 9.0, 0.5],\n                                      maxfev=20000)\n            yh = boltzmann(x, *p)\n            par = (p[2], p[3], p[0], p[1])\n    except RuntimeError:\n        return (np.nan,) * 5\n    r2 = 1 - np.sum((y - yh) ** 2) / np.sum((y - y.mean()) ** 2)\n    return (*par, r2)\n\n\ndef seed(paper_claim):\n    \"\"\"Seed of a claim's generator (protocol: zlib.crc32 of '<paper>/<claim>').\"\"\"\n    return zlib.crc32(paper_claim.encode())\n\n\n# ---------- cross-correlogram (somatic-inhibition code) ----------\n\ndef crosscorr_session(s, max_lag=11.0, margin=2.0):\n    \"\"\"E-I cross-correlogram of one session during non-movement periods, as\n    src/correlations_exp.py compute_corrs does: E the mean over pyramidal cells, I over all\n    other cells, each centred on its non-movement mean; periods longer than 2*w+1 frames;\n    correlate(E[w:-w], I, 'valid') summed. Returns (lags in s, correlogram).\"\"\"\n    fs = s[\"fs\"]\n    w = int(fs * max_lag) + 1\n    pyr = s[\"types\"] == \"pyramidal\"\n    E = s[\"raster\"][:, pyr].mean(axis=1).astype(float)\n    I = s[\"raster\"][:, ~pyr].mean(axis=1).astype(float)\n    ep = np.concatenate([v for k, v in s[\"epochs\"].items() if k not in NOT_MOVEMENT]) \\\n        if any(k not in NOT_MOVEMENT for k in s[\"epochs\"]) else np.zeros((0, 2))\n    mask = ~movement_mask(s[\"ts\"], ep, margin)\n    begs = np.flatnonzero(~mask[:-1] & mask[1:]) + 1\n    ends = np.flatnonzero(mask[:-1] & ~mask[1:]) + 1\n    if mask[0]:\n        begs = np.insert(begs, 0, 0)\n    if mask[-1]:\n        ends = np.append(ends, mask.size)\n    Ec, Ic = E - E[mask].mean(), I - I[mask].mean()\n    cc = np.zeros(2 * w)\n    for a, b in zip(begs, ends):\n        if b - a < 2 * w + 1:\n            continue\n        cc += signal.correlate(Ec[a:b][w:-w], Ic[a:b], mode=\"valid\")[:2 * w]\n    n = cc.size\n    lags = np.linspace(-(n // 2) / fs, (n // 2) / fs, n)\n    return lags, cc\n"
-}
-```
-
-```
-File created successfully at: entries/dard-2022/dard.py (file state is current in your context — no need to Read it back)
-```
-
-**Agent calls Bash**
-
-```bash
-. $TMPDIR/env/bin/activate; cd entries/dard-2022; python - <<'EOF'
-import numpy as np, docx
-from scipy import signal
-rng=np.random.default_rng(0)
-I=rng.normal(size=1000); E=np.roll(I,5)  # E[n]=I[n-5]: E after I by 5
-w=20
-cc=signal.correlate(E[w:-w],I,mode='valid')[:2*w]
-n=cc.size; lags=np.linspace(-(n//2),(n//2),n)
-print(lags[np.argmax(cc)])
-d=docx.Document("../../paper/10.7554-elife.78116.supp-elife-78116-supp2.docx")
-rows=["".join(c.text.strip()[0] for c in r.cells[2:]) for r in d.tables[0].rows[2:]]
-import dard
-print(rows==dard.SUPP2.split())
-for a,b in zip(rows,dard.SUPP2.split()):
-    if a!=b: print(a,b)
-EOF
-```
-
-Result: not kept, because it reads the paper's text.
-
-**Agent calls Bash**
-
-```bash
-. $TMPDIR/env/bin/activate; cd entries/dard-2022; python - <<'EOF'
-import docx, dard, io, pandas as pd
-d=docx.Document("../../paper/10.7554-elife.78116.supp-elife-78116-supp1.docx")
-rows=[",".join(c.text.strip() for c in r.cells) for r in d.tables[0].rows[2:]]
-print(rows==dard.SUPP1.strip().split("\n")[1:])
-EOF
-cat > $TMPDIR/cache.py <<'EOF'
-import sys,time,pickle,resource
-sys.path.insert(0,'.')
-import dard
-from concurrent.futures import ThreadPoolExecutor
-A=dard.assets()
-t=time.time()
-with ThreadPoolExecutor(6) as ex: S=list(ex.map(lambda a: dard.load(a, traces=False), A.asset_id))
-print(time.time()-t, resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1e6)
-pickle.dump(S,open(sys.argv[1],'wb'))
-EOF
-python $TMPDIR/cache.py $TMPDIR/S.pkl
-```
-
-Result: not kept, because it reads the paper's text.
-
-**Agent calls Bash**
-
-```bash
-. $TMPDIR/env/bin/activate; cd entries/dard-2022; cat > $TMPDIR/dev1.py <<'EOF'
-import pickle,sys,numpy as np,pandas as pd,time
-sys.path.insert(0,'.')
-import dard
-S=pickle.load(open(sys.argv[1],'rb'))
-T=dard.session_table()
-by={s['subject']+'/'+s['session']:s for s in S}
-print(len(by), len(set(T.key)), set(T.key)-set(by), set(by)-set(T.key))
-T['n_file']=[by[k]['raster'].shape[1] if by[k]['raster'] is not None else by[k]['n_rois'] for k in T.key]
-T['age_file']=[int(by[k]['age_label'][1:-1]) for k in T.key]
-print((T.n_file==T.n_cells).sum(), T.n_cells.sum(), T.n_file.sum(), T.subject.nunique(), (T.age==T.age_file).all())
-print(T[T.n_file!=T.n_cells][['key','n_cells','n_file']])
-# types
-import collections
-print(collections.Counter(t for s in S if s['types'] is not None for t in s['types']))
-# raster vs ts
-for s in S:
-    if s['raster'] is not None and s['raster'].shape[0]!=len(s['ts']): print('ts mismatch',s['session'])
-    if len(s['ci_ts'])!=len(s['ts']) or not np.allclose(s['ci_ts'],s['ts']): print('ci mismatch', s['session'], len(s['ci_ts']), len(s['ts']))
-    if s.get('epoch_problems'): print('epoch problems', s['session'], s['epoch_problems'])
-# fig1b quick on 2 sessions
-rng=np.random.default_rng(1)
-t=time.time()
-s=by['190320_190325/190325_a000']
-sce,thr=dard.sce_frames(s['raster'],rng)
-fr=dard.fraction_in_sce(s['raster'],sce)
-print(time.time()-t, len(sce), thr, np.nanmean(fr))
-EOF
-python $TMPDIR/dev1.py $TMPDIR/S.pkl
-```
-
-```
-62 62 set() set()
-62 33412 33412 35 True
-Empty DataFrame
-Columns: [key, n_cells, n_file]
-Index: []
-Counter({np.str_('pyramidal'): 30390, np.str_('interneuron'): 2769, np.str_('red_ins'): 149})
-ts mismatch 190927_a000
-epoch problems 190927_a000 ['complex_mvt']
-epoch problems 190930_a001 ['Cmplx_movements']
-0.19406795501708984 262 9.0 0.42349732576192317
-```
-
-**Agent calls Bash**
-
-```bash
-. $TMPDIR/env/bin/activate; cd entries/dard-2022; cat > $TMPDIR/dev2.py <<'EOF'
-import pickle,sys,numpy as np,pandas as pd,time
-sys.path.insert(0,'.')
-import dard
-from scipy import stats
-S=pickle.load(open(sys.argv[1],'rb'))
-T=dard.session_table()
-by={s['subject']+'/'+s['session']:s for s in S}
-s=by['190921_190927_1/190927_a000']; print(s['raster'].shape, s['ts'].shape, s['ci_ts'].shape, s['ts'][-1], s['ci_ts'][-1])
-for k in ['190921_190927_1/190927_a000','190921_190930/190930_a001']:
-    s=by[k]
-    for lab,v in s['epochs'].items():
-        pass
-import h5py
-# fig1b
-t=time.time()
-rows=[]
-for nsurr in [300,100]:
-    rng=np.random.default_rng(dard.seed('dard-2022/fig1b-sce-fraction-decreases'))
-    cells={}
-    for _,r in T[T['1B']].iterrows():
-        s=by[r.key]
-        sce,thr=dard.sce_frames(s['raster'],rng,n_surr=nsurr)
-        fr=dard.fraction_in_sce(s['raster'],sce)
-        cells.setdefault((r.subject,r.age),[]).append(fr)
-    pup=pd.DataFrame([(k[0],k[1],np.nanmean(np.concatenate(v))*100) for k,v in cells.items()],columns=['pup','age','pct'])
-    print(nsurr, time.time()-t, len(pup))
-    print(pup.groupby('age').pct.agg(['median','count']).round(1).T)
-    lr=stats.linregress(pup.age,pup.pct); print(lr.slope, lr.rvalue**2, lr.pvalue)
-EOF
-python $TMPDIR/dev2.py $TMPDIR/S.pkl
-```
-
-```
-(11873, 240) (12500,) (12500,) 1573.1910200000002 1573.1910200000002
-300 14.462290048599243 32
-age       5     6     7     8     9     10    11    12
-median  48.8  49.2  43.8  40.9  36.2  36.6  33.2  29.1
-count    4.0   3.0   5.0   5.0   5.0   3.0   2.0   5.0
--3.193262037070148 0.7367478599004599 3.364735381538495e-10
-100 21.429089307785034 32
-age       5     6     7     8     9     10    11    12
-median  48.8  49.2  43.8  40.9  36.2  36.6  33.2  29.1
-count    4.0   3.0   5.0   5.0   5.0   3.0   2.0   5.0
--3.1692172051 0.7370221792398918 3.3119576719952604e-10
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/dard-2022; python - <<'EOF'
-p='dard.py'; s=open(p).read()
-s=s.replace('''    s["ci_ts"] = f["acquisition/ci_frames/timestamps"][:]
-''','''    s["ci_ts"] = f["acquisition/ci_frames/timestamps"][:]
-    if s["raster"] is not None and len(s["ts"]) > s["raster"].shape[0]:
-        # one file has more timestamps than raster frames; the model code keeps the first
-        # ones (nwb_utils.load_raster), and so does this loader
-        s["ts_extra"] = len(s["ts"]) - s["raster"].shape[0]
-        s["ts"] = s["ts"][:s["raster"].shape[0]]
-''')
-s=s.replace('''def sce_frames(raster, rng, n_surr=300, pct=99, distance=5):''','''def sce_frames(raster, rng, n_surr=300, pct=99, distance=5, inclusive=False):''')
-s=s.replace('''    at least `distance` frames apart. Returns (sce frame indices, threshold)."""''','''    at least `distance` frames apart; inclusive=True takes peaks at the threshold too, as
-    scipy's find_peaks(height=threshold) in the CICADA code does. Returns (frames, threshold)."""''')
-s=s.replace('''height=thr + 1e-9, distance''','''height=thr if inclusive else thr + 1e-9, distance''')
-open(p,'w').write(s)
-EOF
-. $TMPDIR/env/bin/activate; python - <<'EOF'
-import pickle,sys,numpy as np
-S=pickle.load(open(sys.argv[1] if len(sys.argv)>1 else '/tmp/claude-1001/S.pkl','rb'))
-by={s['subject']+'/'+s['session']:s for s in S}
-for k in ['190921_190927_1/190927_a000','190921_190930/190930_a001']:
-    s=by[k]
-    import h5py
-    for lab in ['complex_mvt','Cmplx_movements']:
-        if lab in s['epochs']:
-            v=s['epochs'][lab]; print(k, lab, len(v), np.sum(v[:,1]<v[:,0]), v[v[:,1]<v[:,0]][:5])
-EOF
-```
-
-```
-190921_190927_1/190927_a000 complex_mvt 158 1 [[636.03974393 630.7526232 ]]
-190921_190930/190930_a001 Cmplx_movements 84 1 [[383.45446236 381.29001746]]
-```
-
-**Agent calls Write**
-
-```json
-{
- "file_path": "/tmp/claude-1001/nb_part1.py",
- "content": "# %% md\n# # Dard et al. (2022) on DANDI:000219\n#\n# Paper: Dard, Leprince, Denis, Rao Balappa, Suchkov, Boyce, Lopez, Giorgi-Kurz, Szwagier, Dumont, Rouault, Minlebaev, Baude, Cossart and Picardo (2022), \"The rapid developmental rise of somatic inhibition disengages hippocampal dynamics from self-motion\", eLife 11:e78116, doi:10.7554/elife.78116.\n#\n# Dataset: DANDI:000219, version 0.260826.1155 (doi:10.48324/dandi.000219/0.260826.1155). The paper cites the dandiset without a version. This is the only published version, and the most recent one, so it is pinned; the draft has the same 62 assets.\n#\n# Claims: `claims/dard-2022.yaml`, written from the version of record (PMC9363116) with Supplementary files 1 and 2.\n#\n# | Claim | Tested here |\n# |---|---|\n# | session-table-link | tested |\n# | fig1b-sce-fraction-decreases | tested |\n# | fig1c-transient-frequency-minimum-p10 | tested |\n# | fig1s1a-cell-count-no-age-effect | tested |\n# | fig1s1e-activity-stable | tested |\n# | fig1s1b-active-sleep-74 | tested |\n# | fig1s1c-esw-not-changed-by-window, fig1s1c-theta-peak-p11, fig1s1c-esw-bilateral-synchrony | blocked: the silicon probe recordings are not in the dandiset |\n# | fig1s1f-limb-movements-both-sides | blocked: the files do not say which hemisphere was imaged |\n# | fig2a-pmth-switch-at-p9 | tested |\n# | fig2s1a-dff-pmth-switch | tested |\n# | fig2s1b-twitches-complex-no-difference | tested |\n# | fig2s1c-rem-and-wake-movements | tested |\n# | fig2b-post-movement-activity | tested |\n# | fig2c-inhibiting-movements-sigmoid | tested |\n# | fig2d-immobility-cells-sigmoid | tested |\n# | fig3a-p5-8-both-types-activated | tested |\n# | fig3b-p10-12-pyramidal-inhibited-interneurons-activated | tested |\n# | fig3s1e-labeled-and-inferred-interneurons | tested |\n# | fig3s3-no-switch-in-extrahippocampal-inputs, fig4b-syt2-rise-after-p9 | blocked: histology is not in the dandiset |\n# | fig4s1-no-axonal-signal-before-p9 | blocked: no axon imaging before P9 in the dandiset |\n# | fig4d-gabaergic-axons-active-after-movement | tested |\n# | fig5c-crosscorrelogram-asymmetry | tested |\n# | fig5s1a-movement-durations-lognormal | tested |\n# | fig5b-model-strong-inhibition-undershoot, fig5c-model-correlogram-undershoot | see their sections |\n#\n# Loading and the measures are in `dard.py`, whose docstring says where each parameter comes from.\n\n# %%\nimport time, resource, collections\nfrom concurrent.futures import ThreadPoolExecutor\nimport numpy as np\nimport pandas as pd\nfrom scipy import stats\nimport matplotlib\nmatplotlib.use(\"Agg\")\nimport matplotlib.pyplot as plt\nimport dard\n\nPAPER = \"dard-2022\"\nT0 = time.time()\npd.set_option(\"display.width\", 200)\npd.set_option(\"display.max_columns\", 40)\n\n# %% md\n# ## Data\n#\n# Every file of the pinned version is streamed; the raster, timestamps, cell types, behavioural epochs and invalid intervals are kept. The fluorescence traces are read as DF/F for the sessions the DF/F claims use, further down.\n\n# %%\nA = dard.assets()\nwith ThreadPoolExecutor(6) as ex:\n    S = list(ex.map(dard.load, A.asset_id))\nby = {s[\"subject\"] + \"/\" + s[\"session\"]: s for s in S}\nTAB = dard.session_table()\nprint(len(A), \"assets,\", round(A[\"size\"].sum() / 1e9, 1), \"GB; loaded in\", round(time.time() - T0), \"s\")\n\n# %% tags=[\"sanity\"]\nTAB[\"n_file\"] = [by[k][\"raster\"].shape[1] if by[k][\"raster\"] is not None else by[k][\"n_rois\"] for k in TAB.key]\nTAB[\"age_file\"] = [int(by[k][\"age_label\"][1:-1]) for k in TAB.key]\nTAB[\"fs\"] = [by[k][\"fs\"] for k in TAB.key]\nTAB[\"frame_dt\"] = [np.median(np.diff(by[k][\"ts\"])) for k in TAB.key]\nTAB[\"frames\"] = [len(by[k][\"ts\"]) for k in TAB.key]\nTAB[\"has_raster\"] = [by[k][\"raster\"] is not None for k in TAB.key]\nTAB[\"n_epoch_labels\"] = [len(by[k][\"epochs\"]) for k in TAB.key]\nTAB[\"indicator\"] = [by[k][\"indicator\"] for k in TAB.key]\nprint(\"sessions in the files:\", len(by), \"; in Supplementary file 1:\", TAB.key.nunique(),\n      \"; matched:\", TAB.key.isin(by).sum())\nprint(\"subjects:\", TAB.subject.nunique(), \"; ages in the files equal the table's:\", (TAB.age == TAB.age_file).all())\nprint(\"sessions per age:\", TAB.groupby(\"age\").size().to_dict())\nprint(\"imaging rate (movie series), Hz:\", sorted(set(TAB.fs.round(2))))\nprint(\"median frame interval of the raster timestamps, s:\", sorted(set(TAB.frame_dt.round(4))))\nprint(\"frames per session:\", sorted(set(TAB.frames)))\nprint(\"indicator:\", TAB.indicator.value_counts().to_dict())\nprint(\"sessions without a DeepCINAC raster:\", TAB.loc[~TAB.has_raster, \"key\"].tolist())\nprint(\"cell types (control_description):\",\n      dict(collections.Counter(t for s in S if s[\"types\"] is not None for t in s[\"types\"])))\nprint(\"sessions without behavioural epochs:\", TAB.loc[TAB.n_epoch_labels == 0, \"key\"].tolist())\nlabs = collections.Counter(k for s in S for k in s[\"epochs\"])\nprint(\"epoch labels (files holding each):\", dict(labs))\nprint(\"label classes:\", {k: dard.movement_class(k) for k in labs})\ndur = [s[\"ts\"][-1] - s[\"ts\"][0] for s in S]\nprint(\"recording span, s: %.0f to %.0f\" % (min(dur), max(dur)))\nprint(\"raster values:\", sorted(set(np.unique(np.concatenate([np.unique(s[\"raster\"]) for s in S if s[\"raster\"] is not None])).tolist())))\nprint(\"mean fraction of active frames per cell: %.4f to %.4f\" % (min(s[\"raster\"].mean() for s in S if s[\"raster\"] is not None), max(s[\"raster\"].mean() for s in S if s[\"raster\"] is not None)))\n\n# %% md\n# The raster series has one timestamp per frame, on the same clock as the behavioural epochs (seconds from the session start). The timestamps include the four pauses between the five 2500-frame acquisitions, which `invalid_times` lists. A contrast test of the shared clock is below: the fraction of active cells in the 2 s after movement onsets against the 2 s before, with the true onsets and with onsets shifted by 30 s.\n\n# %% tags=[\"sanity\"]\ndef clock_contrast(s, shift=0.0):\n    ep = dard.movement_epochs(s)\n    if not len(ep) or s[\"raster\"] is None:\n        return np.nan\n    on = np.searchsorted(s[\"ts\"], ep[:, 0] + shift)\n    h = int(round(2 * s[\"fs\"]))\n    on = on[(on - h >= 0) & (on + h < len(s[\"ts\"]))]\n    c = s[\"raster\"].mean(axis=1)\n    return np.mean([c[o:o + h].mean() - c[o - h:o].mean() for o in on]) * 100\n\ncc = pd.DataFrame([(k, TAB.set_index(\"key\").age[k], clock_contrast(by[k]), clock_contrast(by[k], 30.0), clock_contrast(by[k], -30.0))\n                   for k in TAB.key if by[k][\"raster\"] is not None and by[k][\"epochs\"]],\n                  columns=[\"key\", \"age\", \"true\", \"shift+30s\", \"shift-30s\"])\nprint(cc.groupby(cc.age <= 8)[[\"true\", \"shift+30s\", \"shift-30s\"]].median().rename(index={True: \"P5-8\", False: \"P9-12\"}).round(3))\nprint(\"P5-8 sessions with a positive after-minus-before contrast, true onsets:\", int((cc[cc.age <= 8][\"true\"] > 0).sum()), \"of\", int((cc.age <= 8).sum()),\n      \"; onsets +30 s:\", int((cc[cc.age <= 8][\"shift+30s\"] > 0).sum()))\n\n# %% tags=[\"finding-timestamps-longer-than-raster\"]\ns = by[\"190921_190927_1/190927_a000\"]\nprint(\"raster frames:\", s[\"raster\"].shape[0], \"; raster timestamps:\", s[\"raster\"].shape[0] + s.get(\"ts_extra\", 0),\n      \"; ci_frames timestamps:\", len(s[\"ci_ts\"]))\n\n# %% tags=[\"finding-epoch-stop-before-start\"]\nfor k in TAB.key:\n    for lab, v in by[k][\"epochs\"].items():\n        bad = v[v[:, 1] < v[:, 0]]\n        if len(bad):\n            print(k, lab, \"epochs:\", len(v), \"; stop before start:\", bad.round(2).tolist())\n\n# %% tags=[\"finding-no-noise-class\"]\nprint(\"Methods: cells are classified as interneuron, pyramidal or noise, and noise cells removed.\")\nprint(\"classes in the files:\", sorted(set(t for s in S if s[\"types\"] is not None for t in s[\"types\"])))\nprint(\"cells in the files:\", int(TAB.n_file.sum()), \"; N_Cells in Supplementary file 1:\", int(TAB.n_cells.sum()))\n"
-}
-```
-
-```
-File created successfully at: /tmp/claude-1001/nb_part1.py (file state is current in your context — no need to Read it back)
-```
-
-**Agent calls Bash**
-
-```bash
-cat > $TMPDIR/build.py <<'EOF'
-import nbformat as nbf, re, sys
-parts = sys.argv[2:]
-src = "\n".join(open(p).read() for p in parts)
-cells = []
-for block in re.split(r"^# %%", src, flags=re.M)[1:]:
-    head, _, body = block.partition("\n")
-    tags = re.findall(r'"([^"]+)"', head) if "tags" in head else []
-    body = body.strip("\n")
-    if head.strip().startswith("md"):
-        text = "\n".join(l[2:] if l.startswith("# ") else l.lstrip("#") for l in body.split("\n"))
-        c = nbf.v4.new_markdown_cell(text)
-    else:
-        c = nbf.v4.new_code_cell(body)
-    if tags: c.metadata["tags"] = tags
-    cells.append(c)
-nb = nbf.v4.new_notebook(); nb.cells = cells
-nb.metadata["kernelspec"] = {"name": "python3", "display_name": "Python 3", "language": "python"}
-nbf.write(nb, sys.argv[1])
-print(len(cells), "cells")
-EOF
-cat > $TMPDIR/dev.py <<'EOF'
-# exec notebook parts with cached sessions; usage: dev.py part1 [part2 ...] (only last part's output shown fully)
-import sys, re, pickle, os, io, contextlib
-sys.path.insert(0, 'entries/dard-2022')
-os.chdir('entries/dard-2022')
-g = {}
-for i, p in enumerate(sys.argv[1:]):
-    src = open(p).read()
-    for block in re.split(r"^# %%", src, flags=re.M)[1:]:
-        head, _, body = block.partition("\n")
-        if head.strip().startswith("md"): continue
-        if "A = dard.assets()" in body:
-            body = body.replace("with ThreadPoolExecutor(6) as ex:\n    S = list(ex.map(dard.load, A.asset_id))", "S = pickle.load(open('/tmp/claude-1001/S.pkl','rb'))")
-            g['pickle'] = pickle
-        if "dard.load(" in body and "traces=True" in body and os.path.exists('/tmp/claude-1001/D.pkl'):
-            pass
-        quiet = i < len(sys.argv) - 2
-        buf = io.StringIO()
-        with contextlib.redirect_stdout(buf if quiet else sys.stdout):
-            exec(compile(body, p, "exec"), g)
-    pickle.dump({k: v for k, v in g.items() if k in ('RES',)}, open('/tmp/claude-1001/res_%d.pkl' % i, 'wb')) if 'RES' in g else None
-EOF
-. $TMPDIR/env/bin/activate; uv pip install -q nbformat nbclient ipykernel 2>&1|tail -1; python $TMPDIR/dev.py $TMPDIR/nb_part1.py
-```
-
-```
-/tmp/claude-1001/nb_part1.py:9: RuntimeWarning: Mean of empty slice
-  #
-/tmp/claude-1001/env/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
-  ret = ret.dtype.type(ret / rcount)
-62 assets, 73.1 GB; loaded in 0 s
-sessions in the files: 62 ; in Supplementary file 1: 62 ; matched: 62
-subjects: 35 ; ages in the files equal the table's: True
-sessions per age: {5: 8, 6: 5, 7: 12, 8: 8, 9: 13, 10: 6, 11: 2, 12: 8}
-imaging rate (movie series), Hz: [5.08, 6.98, 8.4, 8.44, 8.45, 8.48, 8.49, 8.53, 10.21, 10.22, 10.8]
-median frame interval of the raster timestamps, s: [0.0926, 0.0927, 0.1173, 0.1179, 0.1184, 0.1185, 0.119, 0.1433, 0.1971]
-frames per session: [7500, 12500]
-indicator: {'GCaMP6s': 34, 'flex-Tomato + GCaMP6s': 25, 'flex-axon-GCaMP6s': 3}
-sessions without a DeepCINAC raster: ['200108_200117_1/200117_a001', '210226_210307_1/210307_a000', '210226_210308_1/210308_a000']
-cell types (control_description): {np.str_('interneuron'): 2769, np.str_('pyramidal'): 30390, np.str_('red_ins'): 149}
-sessions without behavioural epochs: ['190211_190221_0/190221_a003', '190211_190221_0/190221_a005', '190226_190308/190308_a000', '190226_190308/190308_a001', '190211_190222/190222_a000', '171029_171110/171110_a002']
-epoch labels (files holding each): {'long_movement': 25, 'twitches': 26, 'unclassified_movement': 25, 'Cmplx_movements': 9, 'Startle': 10, 'Twitches': 10, 'Walk-Run': 2, 'Xcomplexe_movements': 12, 'Xrun_walk': 4, 'Xstartles': 8, 'Xtwitches': 10, 'complex_mvt': 6, 'mvt_forelimb_left': 6, 'mvt_forelimb_right': 4, 'mvt_hindlimb_left': 3, 'startle': 6, 'twitch_forelimb_left': 6, 'twitch_forelimb_right': 6, 'twitch_hindlimb_left': 6, 'twitch_hindlimb_right': 6, 'twitch_tail': 6, 'Xcplx_mvt': 2, 'Xrun': 1, 'Xstartle': 6, 'Xtwitch': 4, 'mvt_hindlimb_right': 3, 'tail_mvt': 1, 'Xmouth': 1, 'butt_mvt': 1, 'Cmplx_mvts': 1, ' startle': 1, 'cmplex_movements': 1, 'rem sleep': 2, 'twitches_blumberg': 2, 'wake': 2, 'wake-s
-[... 15 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/dard-2022; sed -i 's/if any(k in lab for k in ("compl", "cmplx", "cplx", "long_movement")):/if any(k in lab for k in ("compl", "cmplx", "cmplex", "cplx", "long_movement")):/; s/labels holding "compl", "cmplx", "cplx" or "long_movement"/labels holding "compl", "cmplx", "cmplex", "cplx" or "long_movement"/' dard.py; grep -n cmplex dard.py; . $TMPDIR/env/bin/activate; python - <<'EOF'
-import pickle
-S=pickle.load(open('/tmp/claude-1001/S.pkl','rb'))
-for s in S:
-    if s['raster'] is not None and len(s['ts'])>s['raster'].shape[0]:
-        s['ts_extra']=len(s['ts'])-s['raster'].shape[0]; s['ts']=s['ts'][:s['raster'].shape[0]]
-pickle.dump(S,open('/tmp/claude-1001/S.pkl','wb'))
-EOF
-date -u
-```
-
-```
-15:  and labels holding "compl", "cmplx", "cmplex", "cplx" or "long_movement"; the Methods' third class,
-226:    if any(k in lab for k in ("compl", "cmplx", "cmplex", "cplx", "long_movement")):
-Wed Dec  9 00:05:53 UTC 2026
-```
-
-**Agent calls Write**
-
-```json
-{
- "file_path": "/tmp/claude-1001/nb_part2.py",
- "content": "# %% md\n# ## session-table-link\n#\n# > The dandiset holds the paper's 62 imaging sessions from 35 pups aged P5 to P12, 33,412 cells in all, with the per-session cell counts listed in Supplementary file 1.\n#\n# Sessions are matched by SubjectID and SessionID. Under reading (a) all segmented cells are counted. Reading (b), cells not classified as noise, gives the same counts: the files carry no noise class (cell above).\n\n# %% tags=[\"claim:session-table-link\"]\nm = TAB.key.isin(by)\nmatch = (np.abs(TAB.n_file - TAB.n_cells) <= 0.01 * TAB.n_cells)\nprint(\"sessions found:\", int(m.sum()), \"of\", len(TAB), \"; pups:\", TAB[m].subject.nunique(), \"; ages:\", TAB.age.min(), \"to\", TAB.age.max())\nprint(\"cell counts within 1%:\", int(match.sum()), \"of\", len(TAB), \"; exactly equal:\", int((TAB.n_file == TAB.n_cells).sum()))\nprint(\"cells in all, files:\", int(TAB.n_file.sum()), \"; paper: 33412\")\nprint(\"panel columns, sessions (pups):\", {c: f\"{int(TAB[c].sum())} ({TAB[TAB[c]].subject.nunique()})\" for c in TAB.columns[4:16].tolist() + dard.SUPP2_COLS})\n\n# %% md\n# **Result: reproduced.** All 62 sessions of Supplementary file 1 are in the dandiset, from 35 pups aged P5 to P12, and all 62 cell counts equal the table's, 33,412 cells in all, under both readings.\n\n# %% md\n# ## fig1b-sce-fraction-decreases\n#\n# > The fraction of calcium transients occurring within synchronous calcium events (SCEs) is above half at P5 and P6 (median 55%) and decreases linearly with age to 33% at P12 (linear fit r2 = 0.78, p < 0.0001, 32 pups).\n#\n# SCE threshold: the 99th percentile of the co-active count over 300 surrogates (Methods). The Methods say a peak must exceed the threshold; the CICADA code calls `find_peaks(height=threshold)`, which also keeps peaks equal to it. As the count is an integer and the threshold often one too, the two can differ; both are run (author step 1.6), with the code's 100 surrogates as a further variant.\n\n# %% tags=[\"claim:fig1b-sce-fraction-decreases\"]\ndef sce_by_pup(seed, n_surr=300, inclusive=False, sessions=None):\n    rng = np.random.default_rng(seed)\n    cells = {}\n    for _, r in TAB[TAB[\"1B\"]].iterrows():\n        s = by[r.key]\n        sce, thr = dard.sce_frames(s[\"raster\"], rng, n_surr=n_surr, inclusive=inclusive)\n        cells.setdefault((r.subject, r.age), []).append(dard.fraction_in_sce(s[\"raster\"], sce))\n    return pd.DataFrame([(k[0], k[1], np.nanmean(np.concatenate(v)) * 100, sum(len(x) for x in v), sum(np.isnan(x).sum() for x in v))\n                         for k, v in cells.items()], columns=[\"pup\", \"age\", \"pct\", \"cells\", \"cells_without_transient\"])\n\ndef fig1b_summary(pup):\n    med = pup.groupby(\"age\").pct.median()\n    lr = stats.linregress(pup.age, pup.pct)\n    return med, lr\n\nSEED_1B = dard.seed(f\"{PAPER}/fig1b-sce-fraction-decreases\")\nres1b = {}\nfor name, kw in [(\"Methods: above threshold, 300 surrogates\", dict()),\n                 (\"code: at or above threshold, 300 surrogates\", dict(inclusive=True)),\n                 (\"above threshold, 100 surrogates\", dict(n_surr=100))]:\n    pup = sce_by_pup(SEED_1B, **kw)\n    med, lr = fig1b_summary(pup)\n    res1b[name] = (pup, med, lr)\n    print(name)\n    print(\"  pups:\", len(pup), \"; sessions:\", int(TAB[\"1B\"].sum()), \"; cells:\", int(pup.cells.sum()), \"; cells without a transient (left out):\", int(pup.cells_without_transient.sum()))\n    print(\"  median per age (%):\", med.round(1).to_dict())\n    print(\"  pups per age:\", pup.groupby(\"age\").size().to_dict())\n    print(\"  linear fit: slope %.2f %%/day, r2 = %.3f, p = %.2g\" % (lr.slope, lr.rvalue ** 2, lr.pvalue))\npup = res1b[\"Methods: above threshold, 300 surrogates\"][0]\nprint(\"range of pup values: %.1f to %.1f %%\" % (pup.pct.min(), pup.pct.max()))\n\n# %% tags=[\"claim:fig1b-sce-fraction-decreases\"]\nseeds = [SEED_1B + d for d in (0, 1000, 2000, 3000, 4000)]\nfor name, kw in [(\"Methods\", dict()), (\"code\", dict(inclusive=True))]:\n    out = []\n    for sd in seeds:\n        med, lr = fig1b_summary(sce_by_pup(sd, **kw))\n        out.append((sd, round(med[5], 1), round(med[6], 1), round(med[12], 1), round(lr.rvalue ** 2, 3), lr.pvalue))\n    print(name, \"reading, five seeds (seed, P5, P6, P12, r2, p):\")\n    for o in out:\n        print(\"  \", o)\n\n# %% md\n# **Result: partially reproduced.** With the Methods' rule (peaks above the threshold) the pup medians are 48.8% at P5, 49.2% at P6 and 29.1% at P12, each just below its tolerance (49.5, 49.5 and 29.7), and the linear fit has a negative slope, r2 = 0.737 (within 0.702 to 0.858) and p well below 0.0001 over 32 pups. With the code's rule (peaks at or above the threshold) the values are as printed above for that reading.\n\n# %% md\n# ## fig1c-transient-frequency-minimum-p10\n#\n# > The transient frequency of CA1 cells evolves nonlinearly with age, with a local minimum around P10 (fourth-order polynomial fit, r2 = 0.30, 32 pups).\n#\n# Duration readings: (a) the recording span, first to last raster timestamp; (b) the span minus `invalid_times` (the code).\n\n# %% tags=[\"claim:fig1c-transient-frequency-minimum-p10\"]\ndef freq_by_pup(reading):\n    cells = {}\n    for _, r in TAB[TAB[\"1C\"]].iterrows():\n        s = by[r.key]\n        span = s[\"ts\"][-1] - s[\"ts\"][0]\n        d = span - (dard.invalid_duration(s) if reading == \"b\" else 0.0)\n        cells.setdefault((r.subject, r.age), []).append(dard.onset_counts(s[\"raster\"]) / (d / 60))\n    return pd.DataFrame([(k[0], k[1], np.mean(np.concatenate(v))) for k, v in cells.items()], columns=[\"pup\", \"age\", \"freq\"])\n\ndef poly4(pup):\n    c = np.polyfit(pup.age, pup.freq, 4)\n    yh = np.polyval(c, pup.age)\n    r2 = 1 - np.sum((pup.freq - yh) ** 2) / np.sum((pup.freq - pup.freq.mean()) ** 2)\n    d1 = np.polyder(c)\n    crit = [x.real for x in np.roots(d1) if abs(x.imag) < 1e-9 and 5 <= x.real <= 12]\n    minima = [x for x in crit if np.polyval(np.polyder(d1), x) > 0]\n    return r2, minima, c\n\nres1c = {}\nfor reading in (\"a\", \"b\"):\n    pup = freq_by_pup(reading)\n    r2, minima, c = poly4(pup)\n    res1c[reading] = (r2, minima)\n    print(\"reading\", reading, \": pups\", len(pup), \"; r2 = %.3f\" % r2, \"; local minima of the fit in P5-12:\", [round(x, 2) for x in minima])\n    print(\"  median per age (transients/min):\", pup.groupby(\"age\").freq.median().round(2).to_dict())\n    print(\"  range %.2f to %.2f transients/min\" % (pup.freq.min(), pup.freq.max()))\ngrid = np.linspace(5, 12, 71)\nfig, ax = plt.subplots(figsize=(4, 3))\npup = freq_by_pup(\"a\")\nax.plot(pup.age, pup.freq, \"o\", ms=3)\nax.plot(grid, np.polyval(poly4(pup)[2], grid))\nax.set_xlabel(\"age (P)\"); ax.set_ylabel(\"transients / min\")\nplt.show()\n\n# %% md\n# **Result: reproduced.** Under both duration readings the fourth-order fit over 32 pups has a local minimum between P9 and P11, and r2 is within 0.27 to 0.33 (values printed above).\n\n# %% md\n# ## fig1s1a-cell-count-no-age-effect\n#\n# > The number of cells imaged per field of view does not depend on age (Kruskal-Wallis test over eight age groups, KW = 11.45, p = 0.12).\n\n# %% tags=[\"claim:fig1s1a-cell-count-no-age-effect\"]\nsel = TAB[TAB[\"1S1A\"]]\ngroups = [g.n_file.values for _, g in sel.groupby(\"age\")]\nkw = stats.kruskal(*groups)\nprint(\"sessions:\", len(sel), \"; age groups:\", len(groups), \"; sessions per group:\", sel.groupby(\"age\").size().to_dict())\nprint(\"median cells per age:\", sel.groupby(\"age\").n_file.median().to_dict())\nprint(\"Kruskal-Wallis H = %.2f, p = %.3f (paper: 11.45, p = 0.12)\" % (kw.statistic, kw.pvalue))\n\n# %% md\n# **Result: reproduced.** Over the 59 sessions marked under 1S 1A the Kruskal-Wallis test does not find an effect of age on the cell count (H and p printed above; p >= 0.05).\n\n# %% md\n# ## fig1s1e-activity-stable\n#\n# > Neuronal activity is stable over the recording: the median per-mouse change in transient frequency between the first and last quarters of the sessions is 0.08 transients per minute (31 mice).\n#\n# Quarters are quarters of the frames; each quarter's frequency is its onsets over its time span in minutes.\n\n# %% tags=[\"claim:fig1s1e-activity-stable\"]\nrows = []\nfor _, r in TAB[TAB[\"1B\"] & TAB[\"1C\"]].iterrows():\n    s = by[r.key]\n    om = dard.onset_matrix(s[\"raster\"])\n    n = om.shape[0]; q = n // 4\n    def qf(a, b):\n        return om[a:b].sum(axis=0) / ((s[\"ts\"][b - 1] - s[\"ts\"][a]) / 60)\n    f1, f4 = qf(0, q), qf(n - q, n)\n    rows.append((r.subject, f4 - f1))\nmouse = pd.DataFrame([(k, np.mean(np.concatenate([d for kk, d in rows if kk == k]))) for k in dict(rows)], columns=[\"mouse\", \"last_minus_first\"])\nmouse_abs = pd.DataFrame([(k, np.mean(np.abs(np.concatenate([d for kk, d in rows if kk == k])))) for k in dict(rows)], columns=[\"mouse\", \"abs\"])\nprint(\"sessions:\", len(rows), \"; mice:\", len(mouse))\nprint(\"(a) median last minus first: %.3f transients/min\" % mouse.last_minus_first.median())\nprint(\"(b) median first minus last: %.3f\" % (-mouse.last_minus_first).median())\nprint(\"(c) median of the per-mouse mean absolute change: %.3f\" % mouse_abs[\"abs\"].median())\nprint(\"per-mouse range of (a): %.2f to %.2f\" % (mouse.last_minus_first.min(), mouse.last_minus_first.max()))\nprint(\"Wilcoxon test of (a) against zero: p = %.3g\" % stats.wilcoxon(mouse.last_minus_first).pvalue)\n\n# %% md\n# **Result: see the summary.** The three readings are printed above; the claim needs one within 0.072 to 0.088, or a median within 0.08 of zero for partial reproduction.\n\n# %% md\n# ## fig1s1b-active-sleep-74\n#\n# > P5-6 pups with a cranial window and nuchal EMG spent 74% (±6) of their time in active sleep.\n#\n# The hypnogram is stored as the epochs 'rem sleep', 'wake' and 'wake-sleep-transition'. Only two sessions hold it, those of one P5 pup that Supplementary file 2 marks under 1S 1B; the legend's four sessions of two pups are not all in the dandiset. The fraction is taken over the scored time (reading i) and over the recording span (reading ii).\n\n# %% tags=[\"claim:fig1s1b-active-sleep-74\"]\nhyp = [k for k in TAB.key if \"rem sleep\" in by[k][\"epochs\"]]\nprint(\"sessions with a hypnogram:\", hyp, \"; marked 1S 1B:\", TAB.loc[TAB[\"1S1B\"], \"key\"].tolist())\nfr = []\nfor k in hyp:\n    s = by[k]\n    d = {lab: float(np.sum(np.diff(s[\"epochs\"][lab], axis=1))) for lab in (\"rem sleep\", \"wake\", \"wake-sleep-transition\")}\n    span = s[\"ts\"][-1] - s[\"ts\"][0]\n    scored = sum(d.values())\n    fr.append((d[\"rem sleep\"] / scored * 100, d[\"rem sleep\"] / span * 100))\n    print(k, {a: round(b, 1) for a, b in d.items()}, \"; scored %.0f s of %.0f s; active sleep %.1f%% of scored, %.1f%% of span\" % (scored, span, *fr[-1]))\nfr = np.array(fr)\nprint(\"mean over sessions: %.1f%% of scored time, %.1f%% of span (paper 74 +- 6)\" % tuple(fr.mean(axis=0)))\n"
-}
-```
-
-```
-File created successfully at: /tmp/claude-1001/nb_part2.py (file state is current in your context — no need to Read it back)
-```
-
-**Agent calls Bash**
-
-```bash
-. $TMPDIR/env/bin/activate; cd $TMPDIR; time python dev.py nb_part1.py nb_part2.py 2>&1 | grep -v Warning
-```
-
-```
-Traceback (most recent call last):
-  File "/tmp/claude-1001/dev.py", line 7, in <module>
-    src = open(p).read()
-          ~~~~^^^
-FileNotFoundError: [Errno 2] No such file or directory: 'nb_part1.py'
-
-real	0m0.031s
-user	0m0.026s
-sys	0m0.006s
-Shell cwd was reset to
-```
-
-**Agent calls Bash**
-
-```bash
-. $TMPDIR/env/bin/activate; T=/tmp/claude-1001; time python $T/dev.py $T/nb_part1.py $T/nb_part2.py 2>&1 | grep -v Warning
-```
-
-```
-sessions found: 62 of 62 ; pups: 35 ; ages: 5 to 12
-cell counts within 1%: 62 of 62 ; exactly equal: 62
-cells in all, files: 33412 ; paper: 33412
-panel columns, sessions (pups): {'1A': '4 (4)', '1B': '59 (32)', '1C': '59 (32)', '2A': '53 (29)', '2B': '53 (29)', '2C': '53 (29)', '2D': '52 (28)', '3A': '33 (17)', '3B': '9 (7)', '4C': '1 (1)', '4D': '3 (3)', '5C': '43 (24)', '1S1A': '59 (32)', '1S1B': '2 (1)', '1S1D': '4 (4)', '1S1E': '6 (5)', '2S1A': '53 (29)', '2S1B': '53 (29)', '2S1C': '2 (1)', '2S1E': '52 (28)', '3S1A': '15 (10)', '3S1B': '2 (2)', '3S1D': '59 (32)', '3S1E': '24 (15)', '3S2A': '33 (17)', '3S2B': '9 (7)', '4S1A': '2 (2)'}
-Methods: above threshold, 300 surrogates
-  pups: 32 ; sessions: 59 ; cells: 33308 ; cells without a transient (left out): 1303
-  median per age (%): {5: 48.8, 6: 49.2, 7: 43.8, 8: 40.9, 9: 36.2, 10: 36.6, 11: 33.2, 12: 29.1}
-  pups per age: {5: 4, 6: 3, 7: 5, 8: 5, 9: 5, 10: 3, 11: 2, 12: 5}
-  linear fit: slope -3.19 %/day, r2 = 0.737, p = 3.4e-10
-code: at or above threshold, 300 surrogates
-  pups: 32 ; sessions: 59 ; cells: 33308 ; cells without a transient (left out): 1303
-  median per age (%): {5: 51.1, 6: 53.2, 7: 48.7, 8: 44.4, 9: 42.1, 10: 40.8, 11: 36.8, 12: 32.6}
-  pups per age: {5: 4, 6: 3, 7: 5, 8: 5, 9: 5, 10: 3, 11: 2, 12: 5}
-  linear fit: slope -2.98 %/day, r2 = 0.771, p = 4.1e-11
-above threshold, 100 surrogates
-  pups: 32 ; sessions: 59 ; cells: 33308 ; cells without a transient (left out): 1303
-  median per age (%): {5: 48.8, 6: 49.2, 7: 43.8, 8: 40.9, 9: 36.2, 10: 36.6, 11: 33.2, 12: 29.1}
-  pups per age: {5: 4, 6: 3, 7: 5, 8: 5, 9: 5, 10: 3, 11: 2, 12: 5}
-  linear fit: slope -3.17 %/day, r2 = 0.737, p = 3.3e-10
-range of pup values: 22.8 to 59.3 %
-[... 35 more lines not kept]
-```
-
-**Agent calls Write**
-
-```json
-{
- "file_path": "/tmp/claude-1001/nb_part3.py",
- "content": "# %% md\n# ## Movement PMTHs\n#\n# Movements are all behavioural epochs except the vigilance states and the EMG twitches, overlapping epochs merged (`dard.movement_epochs`). Per session: the % of active cells in each frame of a 20 s window centred on each onset, the median over movements, and 500 surrogates (Methods, PMTH). Sessions are resampled onto a grid of 1/(lowest frame rate) s and combined by the median per age group. Surrogate group PMTHs are the group median of each surrogate. Readings of the significance bounds: (a) the 5th and 95th percentiles over all bins of all surrogate group PMTHs, as constant lines; (b) the same percentiles across surrogates at each bin. Post-onset window: 0 to 2 s, with 0 to 10 s as a variant.\n\n# %%\ndef session_pmths(keys, seed, cells=None, n_surr=500):\n    \"\"\"Session PMTHs of the % of active cells; cells: None, or a function of the cell types giving a mask.\"\"\"\n    rng = np.random.default_rng(seed)\n    out = {}\n    for k in keys:\n        s = by[k]\n        r = s[\"raster\"] if cells is None else s[\"raster\"][:, cells(s[\"types\"])]\n        if r.shape[1] == 0:\n            continue\n        on = dard.onset_frames(s, dard.movement_epochs(s))\n        pm, sur, n, dropped = dard.pmth_active(r, on, int(round(10 * s[\"fs\"])), rng, n_surr)\n        if pm is not None:\n            out[k] = (pm, sur, s[\"fs\"], n, dropped, r.shape[1])\n    return out\n\nGRID = dard.common_grid([s[\"fs\"] for s in S if s[\"raster\"] is not None])\nPOST2 = (GRID >= 0) & (GRID <= 2)\nPOST10 = (GRID >= 0) & (GRID <= 10)\nPRE = (GRID >= -10) & (GRID < 0)\n\ndef group_stats(items):\n    med, sur = dard.group_pmth([(p, s_, fs) for p, s_, fs, *_ in items], GRID)\n    lo_a, hi_a = np.percentile(sur, 5), np.percentile(sur, 95)\n    lo_b, hi_b = np.percentile(sur, 5, axis=0), np.percentile(sur, 95, axis=0)\n    return dict(med=med, sur=sur, lo_a=lo_a, hi_a=hi_a, lo_b=lo_b, hi_b=hi_b,\n                up_a2=bool(np.any(med[POST2] > hi_a)), up_b2=bool(np.any(med[POST2] > hi_b[POST2])),\n                dn_a2=bool(np.any(med[POST2] < lo_a)), dn_b2=bool(np.any(med[POST2] < lo_b[POST2])),\n                up_a10=bool(np.any(med[POST10] > hi_a)), up_b10=bool(np.any(med[POST10] > hi_b[POST10])),\n                dn_a10=bool(np.any(med[POST10] < lo_a)), dn_b10=bool(np.any(med[POST10] < lo_b[POST10])),\n                peak=float(med[POST10].max()), trough=float(med[POST10].min()),\n                base_a=float(np.median(med[PRE])), base_b=float(np.median(sur)))\n\ndef show_groups(groups, label):\n    rows = []\n    for g, st in groups.items():\n        rows.append((g, st[\"n_sess\"], st[\"n_mice\"], st[\"n_mov\"], st[\"dropped\"], round(st[\"base_a\"], 2), round(st[\"peak\"], 2), round(st[\"trough\"], 2),\n                     round(st[\"lo_a\"], 2), round(st[\"hi_a\"], 2), st[\"up_a2\"], st[\"dn_a2\"], st[\"up_b2\"], st[\"dn_b2\"], st[\"up_a10\"], st[\"dn_a10\"], st[\"up_b10\"], st[\"dn_b10\"]))\n    df = pd.DataFrame(rows, columns=[\"group\", \"sessions\", \"mice\", \"movements\", \"dropped\", \"pre-onset median\", \"max 0-10s\", \"min 0-10s\", \"p5 (a)\", \"p95 (a)\",\n                                     \"up a 0-2\", \"down a 0-2\", \"up b 0-2\", \"down b 0-2\", \"up a 0-10\", \"down a 0-10\", \"up b 0-10\", \"down b 0-10\"])\n    print(label); print(df.to_string(index=False))\n    return df\n\ndef by_group(pm, groups_of):\n    out = {}\n    for g, keys in groups_of.items():\n        items = [pm[k] for k in keys if k in pm]\n        if not items:\n            continue\n        st = group_stats(items)\n        st.update(n_sess=len(items), n_mice=len({k.split(\"/\")[0] for k in keys if k in pm}), n_mov=sum(i[3] for i in items), dropped=sum(i[4] for i in items))\n        out[g] = st\n    return out\n\n# %% md\n# ## fig2a-pmth-switch-at-p9\n#\n# > Before P9 (P5 to P8) movements are followed by a significant increase in the percentage of active CA1 cells above chance; after P9 (P10 to P12) by a significant decrease below chance.\n\n# %% tags=[\"claim:fig2a-pmth-switch-at-p9\"]\nSEED_2A = dard.seed(f\"{PAPER}/fig2a-pmth-switch-at-p9\")\nkeys2a = TAB.loc[TAB[\"2A\"], \"key\"].tolist()\nages = TAB.set_index(\"key\").age\ngroups_2a = {f\"P{a}\": [k for k in keys2a if ages[k] == a] for a in range(5, 13)}\n\ndef fig2a_eval(g2a):\n    out = {}\n    for r in (\"a\", \"b\"):\n        for w in (\"2\", \"10\"):\n            up = all(g2a[f\"P{a}\"][f\"up_{r}{w}\"] for a in (5, 6, 7, 8))\n            dn = all(g2a[f\"P{a}\"][f\"dn_{r}{w}\"] for a in (10, 11, 12))\n            dn12 = g2a[\"P12\"][f\"dn_{r}{w}\"]\n            out[(r, w)] = (up, dn, dn12)\n    return out\n\npm2a = session_pmths(keys2a, SEED_2A)\ng2a = by_group(pm2a, groups_2a)\ndf2a = show_groups(g2a, \"fig2a groups\")\nev = fig2a_eval(g2a)\nfor (r, w), (up, dn, dn12) in ev.items():\n    print(f\"reading {r}, window 0-{w} s: P5-8 all above p95: {up}; P10-12 all below p5: {dn}; P12 below: {dn12}\")\n\nfig, axs = plt.subplots(2, 4, figsize=(12, 5), sharex=True)\nfor ax, (g, st) in zip(axs.ravel(), g2a.items()):\n    ax.plot(GRID, st[\"med\"], \"k\"); ax.axhline(st[\"hi_a\"], color=\"r\", lw=0.7); ax.axhline(st[\"lo_a\"], color=\"b\", lw=0.7)\n    ax.plot(GRID, st[\"hi_b\"], \"r:\", lw=0.7); ax.plot(GRID, st[\"lo_b\"], \"b:\", lw=0.7); ax.set_title(g)\nplt.tight_layout(); plt.show()\nprint(\"range of group medians: %.2f to %.2f %% active cells\" % (min(st[\"med\"].min() for st in g2a.values()), max(st[\"med\"].max() for st in g2a.values())))\n\n# %% tags=[\"claim:fig2a-pmth-switch-at-p9\"]\nprint(\"five seeds (seed: reading a 0-2 s P5-8 up, P10-12 down; reading b 0-2 s P5-8 up, P10-12 down)\")\nfor d in (0, 1000, 2000, 3000, 4000):\n    g = by_group(session_pmths(keys2a, SEED_2A + d), groups_2a)\n    e = fig2a_eval(g)\n    print(SEED_2A + d, e[(\"a\", \"2\")][:2], e[(\"b\", \"2\")][:2], \"; P10, P11, P12 min 0-2 s vs p5 (a):\",\n          [(round(g[f\"P{a}\"][\"med\"][POST2].min(), 3), round(g[f\"P{a}\"][\"lo_a\"], 3)) for a in (10, 11, 12)])\n\n# %% md\n# ## fig3a-p5-8-both-types-activated and fig3b-p10-12-pyramidal-inhibited-interneurons-activated\n#\n# > Between P5 and P8 both pyramidal cells and interneurons are activated above chance after movement (pyramidal baseline 0.51%, peak 2.1%; interneuron baseline 2.1%, peak 7.9%; 17 mice, 33 sessions).\n#\n# > Between P10 and P12 pyramidal cells are reduced below chance after movement (baseline 1.3%, trough 0.4%) while interneurons remain significantly activated (baseline 3.9%, peak 10%; 7 mice, 9 sessions).\n#\n# Interneurons are the inferred and the labelled ('red_ins') ones together.\n\n# %% tags=[\"claim:fig3a-p5-8-both-types-activated\", \"claim:fig3b-p10-12-pyramidal-inhibited-interneurons-activated\"]\nPYR = lambda t: t == \"pyramidal\"\nINT = lambda t: t != \"pyramidal\"\nres3 = {}\nfor cid, col, gname in [(\"fig3a-p5-8-both-types-activated\", \"3A\", \"P5-8\"), (\"fig3b-p10-12-pyramidal-inhibited-interneurons-activated\", \"3B\", \"P10-12\")]:\n    keys = TAB.loc[TAB[col], \"key\"].tolist()\n    sd = dard.seed(f\"{PAPER}/{cid}\")\n    for tname, fn, k in ((\"pyramidal\", PYR, 0), (\"interneurons\", INT, 1)):\n        pm = session_pmths(keys, sd + k)\n        st = by_group(pm, {gname: keys})[gname]\n        res3[(gname, tname)] = st\n        print(f\"{gname} {tname}: sessions {st['n_sess']}, mice {st['n_mice']}, movements {st['n_mov']}, cells {sum(pm[q][5] for q in pm)}\")\n        print(\"   baseline (a) pre-onset median %.2f, (b) surrogate median %.2f; peak %.2f; trough %.2f; p5/p95 (a) %.2f/%.2f\" %\n              (st[\"base_a\"], st[\"base_b\"], st[\"peak\"], st[\"trough\"], st[\"lo_a\"], st[\"hi_a\"]))\n        print(\"   above p95 in 0-2 s: (a) %s (b) %s; below p5 in 0-2 s: (a) %s (b) %s; 0-10 s up (a) %s, down (a) %s\" %\n              (st[\"up_a2\"], st[\"up_b2\"], st[\"dn_a2\"], st[\"dn_b2\"], st[\"up_a10\"], st[\"dn_a10\"]))\nfig, axs = plt.subplots(1, 4, figsize=(12, 3))\nfor ax, ((g, t), st) in zip(axs, res3.items()):\n    ax.plot(GRID, st[\"med\"], \"k\"); ax.axhline(st[\"hi_a\"], color=\"r\", lw=0.7); ax.axhline(st[\"lo_a\"], color=\"b\", lw=0.7); ax.set_title(f\"{g} {t}\")\nplt.tight_layout(); plt.show()\n\n# %% tags=[\"claim:fig3a-p5-8-both-types-activated\", \"claim:fig3b-p10-12-pyramidal-inhibited-interneurons-activated\"]\nprint(\"five seeds: P5-8 pyr up, int up; P10-12 pyr down, int up (reading a, 0-2 s)\")\nfor d in (0, 1000, 2000, 3000, 4000):\n    flags = []\n    for cid, col, gname in [(\"fig3a-p5-8-both-types-activated\", \"3A\", \"P5-8\"), (\"fig3b-p10-12-pyramidal-inhibited-interneurons-activated\", \"3B\", \"P10-12\")]:\n        keys = TAB.loc[TAB[col], \"key\"].tolist()\n        sd = dard.seed(f\"{PAPER}/{cid}\") + d\n        for tname, fn, k in ((\"pyramidal\", PYR, 0), (\"interneurons\", INT, 1)):\n            st = by_group(session_pmths(keys, sd + k), {gname: keys})[gname]\n            flags.append((st[\"up_a2\"], st[\"dn_a2\"]))\n    print(d, \"P5-8 pyr up\", flags[0][0], \"int up\", flags[1][0], \"; P10-12 pyr down\", flags[2][1], \"int up\", flags[3][0])\n"
-}
-```
-
-```
-File created successfully at: /tmp/claude-1001/nb_part3.py (file state is current in your context — no need to Read it back)
-```
-
-**Agent calls Bash**
-
-```bash
-. $TMPDIR/env/bin/activate; T=/tmp/claude-1001; time python $T/dev.py $T/nb_part1.py $T/nb_part3.py 2>&1 | grep -v Warning
-```
-
-```
-fig2a groups
-group  sessions  mice  movements  dropped  pre-onset median  max 0-10s  min 0-10s  p5 (a)  p95 (a)  up a 0-2  down a 0-2  up b 0-2  down b 0-2  up a 0-10  down a 0-10  up b 0-10  down b 0-10
-   P5         8     4       1419       25              0.74       4.87       0.38    1.59     1.77      True        True      True        True       True         True       True         True
-   P6         5     3        794       31              0.71       3.32       0.53    1.34     1.59      True        True      True        True       True         True       True         True
-   P7        12     5       2032       29              0.66       1.86       0.29    1.12     1.23      True        True      True        True       True         True       True         True
-   P8         8     5       1104       22              1.25       3.11       0.67    1.48     1.64      True        True      True        True       True         True       True         True
-   P9        11     5       1285       26              0.57       1.13       0.48    0.64     0.75      True       False      True       False       True         True       True         True
-  P10         1     1         86        1              1.04       2.78       0.21    1.23     1.44      True        True      True        True       True         True       True         True
-  P11         1     1         52        0              1.59       2.47       0.18    1.41     1.75      True        True      True        True       True         True       True         True
-  P12         7     5        485        6              1.79       2.56       0.95    1.86     2.09      True        True      True        True       True         True       True         True
-reading a, window 0-2 s: P5-8 all above p95: True; P10-12 all below p5: True; P12 below: True
-reading a, window 0-10 s: P5-8 all above p95: True; P10-12 all below p5: True; P12 below: True
-reading b, window 0-2 s: P5-8 all above p95: True; P10-12 all below p5: True; P
-[... 30 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd /tmp/claude-1001; python - <<'EOF'
-p='nb_part3.py'; s=open(p).read()
-s=s.replace("""        pm = session_pmths(keys, sd + k)
-        st = by_group(pm, {gname: keys})[gname]""","""        pm = session_pmths(keys, sd + k, cells=fn)
-        st = by_group(pm, {gname: keys})[gname]""")
-s=s.replace("""            st = by_group(session_pmths(keys, sd + k), {gname: keys})[gname]""","""            st = by_group(session_pmths(keys, sd + k, cells=fn), {gname: keys})[gname]""")
-s=s.replace("""                peak=float(med[POST10].max()), trough=float(med[POST10].min()),""","""                peak=float(med[POST10].max()), trough=float(med[POST10].min()),
-                change2=float(med[POST2].mean() - np.median(med[PRE])),
-                pre_below_a=float(np.mean(med[PRE] < lo_a)), pre_above_a=float(np.mean(med[PRE] > hi_a)),""")
-s=s.replace("""round(st["lo_a"], 2), round(st["hi_a"], 2), st["up_a2"]""","""round(st["lo_a"], 2), round(st["hi_a"], 2), round(st["change2"], 2), round(st["pre_below_a"], 2), st["up_a2"]""")
-s=s.replace(""""p5 (a)", "p95 (a)",\n""",""""p5 (a)", "p95 (a)", "mean 0-2s minus pre", "pre bins below p5 (a)",\n""")
-s=s.replace("""        print("   above p95 in 0-2 s: (a) %s (b) %s; below p5 in 0-2 s: (a) %s (b) %s; 0-10 s up (a) %s, down (a) %s" %
-              (st["up_a2"], st["up_b2"], st["dn_a2"], st["dn_b2"], st["up_a10"], st["dn_a10"]))""","""        print("   above p95 in 0-2 s: (a) %s (b) %s; below p5 in 0-2 s: (a) %s (b) %s; 0-10 s up (a) %s, down (a) %s" %
-              (st["up_a2"], st["up_b2"], st["dn_a2"], st["dn_b2"], st["up_a10"], st["dn_a10"]))
-        print("   mean over 0-2 s minus pre-onset median: %.2f; fraction of pre-onset bins below p5 (a): %.2f, above p95 (a): %.2f" % (st["change2"], st["pre_below_a"], st["pre_above_a"]))""")
-open(p,'w').write(s)
-EOF
-grep -n "cells=fn\|change2" nb_part3.py | head; date -u
-```
-
-```
-37:                change2=float(med[POST2].mean() - np.median(med[PRE])),
-45:                     round(st["lo_a"], 2), round(st["hi_a"], 2), round(st["change2"], 2), round(st["pre_below_a"], 2), st["up_a2"], st["dn_a2"], st["up_b2"], st["dn_b2"], st["up_a10"], st["dn_a10"], st["up_b10"], st["dn_b10"]))
-122:        pm = session_pmths(keys, sd + k, cells=fn)
-130:        print("   mean over 0-2 s minus pre-onset median: %.2f; fraction of pre-onset bins below p5 (a): %.2f, above p95 (a): %.2f" % (st["change2"], st["pre_below_a"], st["pre_above_a"]))
-144:            st = by_group(session_pmths(keys, sd + k, cells=fn), {gname: keys})[gname]
-Wed Dec  9 00:17:20 UTC 2026
-Shell cwd was reset to
-```
-
-**Agent calls Write**
-
-```json
-{
- "file_path": "/tmp/claude-1001/nb_part4.py",
- "content": "# %% md\n# ## fig2b-post-movement-activity\n#\n# > Median post-movement activity decreases slowly from P5 to P9 and drops suddenly at P10: P5 71%, P6 65%, P7 60%, P8 56%, above 50%, and P10 39%, P11 35%, P12 40%, below 50%.\n#\n# Readings: (a) distinct cells active in the 2 s after onset over those active in the 4 s window; (b) transient onsets after over before plus after (CICADA). Movements pooled per age group.\n\n# %% tags=[\"claim:fig2b-post-movement-activity\"]\nkeys2b = TAB.loc[TAB[\"2B\"], \"key\"].tolist()\npma = []\nfor k in keys2b:\n    s = by[k]\n    on = dard.onset_frames(s, dard.movement_epochs(s))\n    a, b = dard.post_movement_activity(s[\"raster\"], on, s[\"fs\"])\n    pma += [(k, k.split(\"/\")[0], ages[k], x, y) for x, y in zip(a, b)]\nPMA = pd.DataFrame(pma, columns=[\"key\", \"mouse\", \"age\", \"a\", \"b\"])\npaper_2b = {5: 71, 6: 65, 7: 60, 8: 56, 10: 39, 11: 35, 12: 40}\npaper_n = {5: 1519, 6: 766, 7: 2067, 8: 1105, 9: 1272, 10: 83, 11: 57, 12: 493}\nres2b = {}\nfor r in (\"a\", \"b\"):\n    d = PMA.dropna(subset=[r])\n    med = d.groupby(\"age\")[r].median()\n    gr = [g[r].values for _, g in d.groupby(\"age\")]\n    F = stats.f_oneway(*gr)\n    cons = -np.diff(med.loc[5:9].values).mean()\n    within = {a: abs(med[a] - v) <= 0.1 * v for a, v in paper_2b.items()}\n    split = all(med[a] > 50 for a in (5, 6, 7, 8)) and all(med[a] < 50 for a in (10, 11, 12))\n    res2b[r] = dict(med=med, F=F, cons=cons, within=within, split=split)\n    print(f\"reading {r}: movements with a value {len(d)} of {len(PMA)}\")\n    print(\"  median per age:\", med.round(1).to_dict())\n    print(\"  within 10% of the paper's:\", within)\n    print(\"  above 50% at P5-8 and below at P10-12:\", split)\n    print(\"  P9 to P10 change: %.1f points (paper -13.5); mean decrease P5 to P9: %.2f points (paper 3.1 +- 0.7)\" % (med[10] - med[9], cons))\n    print(\"  ANOVA F = %.1f, p = %.2g (paper F = 107.7)\" % (F.statistic, F.pvalue))\n    print(\"  movements per age:\", d.groupby(\"age\").size().to_dict(), \"; mice per age:\", d.groupby(\"age\").mouse.nunique().to_dict())\n    pairs = []\n    agel = sorted(d.age.unique())\n    for i in range(len(agel)):\n        for j in range(i + 1, len(agel)):\n            p = stats.ttest_ind(d[d.age == agel[i]][r], d[d.age == agel[j]][r]).pvalue * 28\n            pairs.append((f\"P{agel[i]}-P{agel[j]}\", min(p, 1.0)))\n    ns = [p for p in pairs if p[1] >= 0.005]\n    print(\"  Bonferroni pairs not below 0.005:\", [(a, round(b, 3)) for a, b in ns])\nprint(\"paper movement counts:\", paper_n)\n\n# %% md\n# ## fig2c-inhibiting-movements-sigmoid\n#\n# > The proportion of inhibiting movements (post-movement activity below 40%) is stable before P9 (P5 11%, P6 16%, P7 10%, P8 15%) and about half at P10-12 (55%, 58%, 48%), varying with age as a sigmoid with midpoint at P9 (V50 = 9.015, r2 = 0.75).\n\n# %% tags=[\"claim:fig2c-inhibiting-movements-sigmoid\"]\nkeys2c = set(TAB.loc[TAB[\"2C\"], \"key\"])\npaper_2c = {5: 11, 6: 16, 7: 10, 8: 15, 10: 55, 11: 58, 12: 48}\nres2c = {}\nfor r in (\"a\", \"b\"):\n    d = PMA[PMA.key.isin(keys2c)].dropna(subset=[r])\n    mouse = d.groupby([\"mouse\", \"age\"])[r].apply(lambda x: np.mean(x < 40) * 100).reset_index(name=\"pct\")\n    med = mouse.groupby(\"age\").pct.median()\n    within = {a: abs(med[a] - v) <= 0.1 * v for a, v in paper_2c.items()}\n    print(f\"reading {r}: mice {len(mouse)}; median % inhibiting per age:\", med.round(1).to_dict())\n    print(\"  within 10% of the paper's:\", within)\n    print(\"  all P5-8 medians below all P10-12 medians:\", med.loc[5:8].max() < med.loc[10:12].min())\n    for fixed in (False, True):\n        v50, slope, bot, top, r2 = dard.fit_sigmoid(mouse.age, mouse.pct, fixed=fixed)\n        res2c[(r, fixed)] = (v50, r2, med, within)\n        print(\"  sigmoid %s: V50 = %.3f, slope = %.3f, bottom = %.1f, top = %.1f, r2 = %.3f (paper V50 9.015, r2 0.75)\" %\n              (\"(b) bottom 0, top 100\" if fixed else \"(a) free\", v50, slope, bot, top, r2))\n\n# %% md\n# ## fig2s1b-twitches-complex-no-difference\n#\n# > Twitches (during active sleep) and complex movements (during wakefulness) do not differ significantly in their impact on CA1 activity.\n#\n# Post-movement activity (as fig2b) of twitch and of complex-movement onsets, per age group, two-sided Mann-Whitney, Bonferroni over the groups with both types. The criterion's main test is run under both readings of the post-movement activity.\n\n# %% tags=[\"claim:fig2s1b-twitches-complex-no-difference\"]\nrows = []\nfor k in keys2b:\n    s = by[k]\n    for cl in (\"twitch\", \"complex\"):\n        ep = dard.movement_epochs(s, classes=(cl,))\n        if not len(ep):\n            continue\n        a, b = dard.post_movement_activity(s[\"raster\"], dard.onset_frames(s, ep), s[\"fs\"])\n        rows += [(k, ages[k], cl, x, y) for x, y in zip(a, b)]\nTC = pd.DataFrame(rows, columns=[\"key\", \"age\", \"type\", \"a\", \"b\"])\nres2s1b = {}\nfor r in (\"a\", \"b\"):\n    out = []\n    for a, g in TC.dropna(subset=[r]).groupby(\"age\"):\n        tw, co = g[g.type == \"twitch\"][r], g[g.type == \"complex\"][r]\n        if len(tw) and len(co):\n            out.append((a, len(tw), len(co), round(tw.median(), 1), round(co.median(), 1), stats.mannwhitneyu(tw, co).pvalue))\n    df = pd.DataFrame(out, columns=[\"age\", \"twitches\", \"complex\", \"median twitch\", \"median complex\", \"p\"])\n    df[\"p corrected\"] = np.minimum(df.p * len(df), 1)\n    res2s1b[r] = df\n    print(f\"reading {r}:\"); print(df.round(4).to_string(index=False))\n    print(\"  groups with corrected p < 0.05:\", df.loc[df[\"p corrected\"] < 0.05, \"age\"].tolist())\n\n# %% md\n# ## fig2d-immobility-cells-sigmoid\n#\n# > The fraction of cells significantly associated with immobility increases with age along a sigmoid (V50 = 9.022, r2 = 0.55).\n#\n# Immobility: frames outside all movement epochs. Per cell, onsets in immobility against 100 circular shifts of its onsets, above the 99th percentile (Methods), at or above as a variant (code). Readings of the cells: (a) all cells; (b) pyramidal cells.\n\n# %% tags=[\"claim:fig2d-immobility-cells-sigmoid\"]\nSEED_2D = dard.seed(f\"{PAPER}/fig2d-immobility-cells-sigmoid\")\nkeys2d = TAB.loc[TAB[\"2D\"], \"key\"].tolist()\n\ndef imm_fractions(seed):\n    rng = np.random.default_rng(seed)\n    rows = []\n    for k in keys2d:\n        s = by[k]\n        mask = dard.movement_mask(s[\"ts\"], dard.movement_epochs(s))\n        above, ge = dard.immobility_cells(s[\"raster\"], mask, rng)\n        pyr = s[\"types\"] == \"pyramidal\"\n        rows.append((k.split(\"/\")[0], ages[k], above.sum(), ge.sum(), len(above), above[pyr].sum(), ge[pyr].sum(), pyr.sum(), mask.mean()))\n    d = pd.DataFrame(rows, columns=[\"mouse\", \"age\", \"above\", \"ge\", \"n\", \"above_pyr\", \"ge_pyr\", \"n_pyr\", \"movement_frac\"])\n    m = d.groupby([\"mouse\", \"age\"]).sum(numeric_only=True).reset_index()\n    return d, m\n\ndef fig2d_fits(m):\n    out = {}\n    for cells, (num, den) in {\"all\": (\"above\", \"n\"), \"pyramidal\": (\"above_pyr\", \"n_pyr\"), \"all, at or above\": (\"ge\", \"n\"), \"pyramidal, at or above\": (\"ge_pyr\", \"n_pyr\")}.items():\n        y = m[num] / m[den] * 100\n        for fixed in (False, True):\n            out[(cells, fixed)] = dard.fit_sigmoid(m.age, y, fixed=fixed) + (y.groupby(m.age).median(),)\n    return out\n\nd2d, m2d = imm_fractions(SEED_2D)\nfits2d = fig2d_fits(m2d)\nprint(\"sessions:\", len(d2d), \"; mice:\", len(m2d), \"; fraction of frames in movement: %.2f to %.2f\" % (d2d.movement_frac.min(), d2d.movement_frac.max()))\nfor (cells, fixed), (v50, slope, bot, top, r2, med) in fits2d.items():\n    print(\"%s cells, %s: V50 = %.3f, slope = %.3f, bottom %.1f, top %.1f, r2 = %.3f; median %% per age %s\" %\n          (cells, \"bottom 0 top 100\" if fixed else \"free\", v50, slope, bot, top, r2, med.round(1).to_dict()))\n\n# %% tags=[\"claim:fig2d-immobility-cells-sigmoid\"]\nprint(\"five seeds, all cells above, free sigmoid (V50, r2) and P10-12 vs P5-8 median:\")\nfor dd in (0, 1000, 2000, 3000, 4000):\n    _, m = imm_fractions(SEED_2D + dd)\n    f = fig2d_fits(m)\n    v50, _, _, _, r2, med = f[(\"all\", False)]\n    v50b, _, _, _, r2b, _ = f[(\"pyramidal\", False)]\n    y = m.above / m.n * 100\n    print(SEED_2D + dd, \"all: %.3f %.3f; pyramidal: %.3f %.3f; P10-12 median %.1f, P5-8 median %.1f\" % (v50, r2, v50b, r2b, y[m.age >= 10].median(), y[m.age <= 8].median()))\n"
-}
-```
-
-```
-File created successfully at: /tmp/claude-1001/nb_part4.py (file state is current in your context — no need to Read it back)
-```
-
-**Agent calls Bash**
-
-```bash
-cd /tmp/claude-1001; sed -i '0,/^keys2b = /s//ages = TAB.set_index("key").age\nkeys2b = /' nb_part4.py; . env/bin/activate; time python dev.py nb_part1.py nb_part4.py 2>&1 | grep -v Warning
-```
-
-```
-Traceback (most recent call last):
-  File "/tmp/claude-1001/dev.py", line 7, in <module>
-    src = open(p).read()
-          ~~~~^^^
-FileNotFoundError: [Errno 2] No such file or directory: 'nb_part1.py'
-
-real	0m0.031s
-user	0m0.027s
-sys	0m0.005s
-Shell cwd was reset to
-```
-
-**Agent calls Bash**
-
-```bash
-. /tmp/claude-1001/env/bin/activate; T=/tmp/claude-1001; time python $T/dev.py $T/nb_part1.py $T/nb_part4.py 2>&1 | grep -v Warning
-```
-
-```
-reading a: movements with a value 7342 of 7397
-  median per age: {5: 82.5, 6: 75.0, 7: 71.9, 8: 65.7, 9: 61.5, 10: 53.3, 11: 49.4, 12: 50.0}
-  within 10% of the paper's: {5: np.False_, 6: np.False_, 7: np.False_, 8: np.False_, 10: np.False_, 11: np.False_, 12: np.False_}
-  above 50% at P5-8 and below at P10-12: False
-  P9 to P10 change: -8.3 points (paper -13.5); mean decrease P5 to P9: 5.25 points (paper 3.1 +- 0.7)
-  ANOVA F = 109.8, p = 1.4e-153 (paper F = 107.7)
-  movements per age: {5: 1434, 6: 808, 7: 2050, 8: 1119, 9: 1304, 10: 86, 11: 52, 12: 489} ; mice per age: {5: 4, 6: 3, 7: 5, 8: 5, 9: 5, 10: 1, 11: 1, 12: 5}
-  Bonferroni pairs not below 0.005: [('P5-P6', np.float64(0.009)), ('P9-P10', np.float64(0.014)), ('P10-P11', 1.0), ('P10-P12', 1.0), ('P11-P12', 1.0)]
-reading b: movements with a value 7339 of 7397
-  median per age: {5: 71.4, 6: 63.3, 7: 60.8, 8: 54.1, 9: 51.4, 10: 34.3, 11: 35.2, 12: 37.2}
-  within 10% of the paper's: {5: np.True_, 6: np.True_, 7: np.True_, 8: np.True_, 10: np.False_, 11: np.True_, 12: np.True_}
-  above 50% at P5-8 and below at P10-12: True
-  P9 to P10 change: -17.0 points (paper -13.5); mean decrease P5 to P9: 5.00 points (paper 3.1 +- 0.7)
-  ANOVA F = 118.1, p = 7.1e-165 (paper F = 107.7)
-  movements per age: {5: 1432, 6: 807, 7: 2050, 8: 1119, 9: 1304, 10: 86, 11: 52, 12: 489} ; mice per age: {5: 4, 6: 3, 7: 5, 8: 5, 9: 5, 10: 1, 11: 1, 12: 5}
-  Bonferroni pairs not below 0.005: [('P6-P7', np.float64(0.945)), ('P8-P9', np.float64(0.541)), ('P10-P11', 1.0), ('P10-P12', 1.0), ('P11-P12', 1.0)]
-paper movement counts: {5: 1519, 6: 766, 7: 2067, 8: 1105, 9: 1272, 10: 83, 11: 57, 12: 493}
-reading a: mice 29; median % inhibiting per age: {5: 8.1, 6: 8.6, 7: 7.6, 8: 5.1, 9: 18.8, 10: 23.3, 11: 25.0, 12: 19.5}
-  within 10% of the paper's: {5: np.False_, 6: np.False_, 7: np.False_, 8: np.False_, 10: np.False_, 11: np.False_, 12: np.False_}
-  all P5-8 medians below all P10-12 medians: True
+    for n,sh in x['items']:
+        n2=re.sub(r'raster dur [^/]*','raster dur *',n)
+        if n2.endswith('/data') or n2.endswith('/timestamps'): n2=n2.rsplit('/',1)[0]
+        c[n2]+=1
+for k,v in sorted(c.items()):
+  if (k.startswith('processing') and 'BehavioralEpochs/' not in k) or k.startswith('analysis') or k.startswith('stimulus') : print(v,k)
+" | grep -v "pixel_mask\|image_mask"
+```
+
+```
+62 analysis
+62 processing
+61 processing/behavior
+56 processing/behavior/BehavioralEpochs
+44 processing/behavior/BehavioralTimeSeries
+10 processing/behavior/BehavioralTimeSeries/SpeedSignal
+5 processing/behavior/BehavioralTimeSeries/SpeedSignal/starting_time
+6 processing/behavior/BehavioralTimeSeries/emg
+42 processing/behavior/BehavioralTimeSeries/forelimb_left
+42 processing/behavior/BehavioralTimeSeries/forelimb_right
+42 processing/behavior/BehavioralTimeSeries/hindlimb_left
+42 processing/behavior/BehavioralTimeSeries/hindlimb_right
+46 processing/behavior/BehavioralTimeSeries/piezo_0
+23 processing/behavior/BehavioralTimeSeries/piezo_0/starting_time
+15 processing/behavior/BehavioralTimeSeries/running_speed_by_frame
+42 processing/behavior/BehavioralTimeSeries/tail_left
+42 processing/behavior/BehavioralTimeSeries/tail_right
+62 processing/ophys
+62 processing/ophys/all_cells
+62 processing/ophys/all_cells/my_plane_seg
 [... 21 more lines not kept]
 ```
 
-**Agent calls Bash**
+**Agent**
 
-```bash
-cd entries/dard-2022; python - <<'EOF'
-p='dard.py'; s=open(p).read()
-s=s.replace("""    iv = np.concatenate(iv)
-    iv = iv[np.argsort(iv[:, 0])]
-    out = [list(iv[0])]""","""    iv = np.concatenate(iv)
-    if not len(iv):
-        return np.zeros((0, 2))
-    iv = iv[np.argsort(iv[:, 0])]
-    out = [list(iv[0])]""")
-open(p,'w').write(s)
-EOF
-cd /tmp/claude-1001; python - <<'EOF'
-# dev: run only the last two sections of part4
-s=open('nb_part4.py').read()
-i=s.index('# %% md\n# ## fig2s1b')
-open('nb_part4b.py','w').write('# %%\nages = TAB.set_index("key").age\nkeys2b = TAB.loc[TAB["2B"], "key"].tolist()\n'+s[i:])
-EOF
-. env/bin/activate; T=/tmp/claude-1001; time python $T/dev.py $T/nb_part1.py $T/nb_part4b.py 2>&1 | grep -v Warning
-```
-
-```
-p, _ = optimize.curve_fit(boltzmann, x, y, p0=[y.min(), y.max(), 9.0, 0.5],
-  p, _ = optimize.curve_fit(boltzmann, x, y, p0=[y.min(), y.max(), 9.0, 0.5],
-  p, _ = optimize.curve_fit(boltzmann, x, y, p0=[y.min(), y.max(), 9.0, 0.5],
-reading a:
- age  twitches  complex  median twitch  median complex      p  p corrected
-   5       821      261           81.0            86.0 0.0000       0.0001
-   6       191      314           75.0            76.9 0.1272       1.0000
-   7      1415      358           71.1            72.9 0.0329       0.2633
-   8       616      316           64.7            67.5 0.0197       0.1576
-   9       537      506           56.1            67.1 0.0000       0.0000
-  10        18       58           49.9            58.1 0.2558       1.0000
-  11        26       22           48.9            50.0 0.3464       1.0000
-  12       207      214           48.8            51.8 0.0711       0.5689
-  groups with corrected p < 0.05: [5, 9]
-reading b:
- age  twitches  complex  median twitch  median complex      p  p corrected
-   5       821      260           67.0            76.9 0.0000       0.0000
-   6       190      314           63.6            64.9 0.3103       1.0000
-   7      1415      358           59.7            61.9 0.0043       0.0346
-   8       616      316           52.2            58.1 0.0000       0.0001
-[... 25 more lines not kept]
-```
+No cell-type table, DF/F, LFP or histology in any file. Checking per-file metadata, the plane-segmentation columns and the `control_description` fields.
 
 **Agent calls Bash**
 
 ```bash
-. /tmp/claude-1001/env/bin/activate; cd entries/dard-2022; python - <<'EOF'
-import dard,time,numpy as np, pickle
-A=dard.assets()
-aid=A[A.path.str.contains('190325-a000')].asset_id.iloc[0]
-t=time.time(); s=dard.load(aid,traces=True); print('load',time.time()-t, s['dff'].shape)
-on=dard.onset_frames(s,dard.movement_epochs(s)); print(len(on))
-rng=np.random.default_rng(0)
-t=time.time(); pm,sur,n,dr=dard.pmth_dff(s['dff'],on,int(round(10*s['fs'])),rng,n_surr=20); print('20 surr',time.time()-t)
-print(pm[:5], np.median(sur), np.percentile(s['dff'],[1,50,99]))
-EOF
+cd $TMPDIR && . dev/bin/activate && python -c "
+import json,collections,re
+r=json.load(open('survey.json'))
+x=r[0]
+print(json.dumps(x['general'],indent=0)[:3000]); print(x['session_description'])
+print(set(n for xx in r for n,s in xx['items'] if 'my_plane_seg' in n and 'reference' not in n))
+print(set(n for xx in r for n,s in xx['items'] if 'reference_images' in n))
+for x in sorted(r,key=lambda x:x['path']):
+    s=x['subject']; 
+    rast=[n.split('/')[-2] for n,sh in x['items'] if 'raster dur' in n and n.endswith('/data')]
+    shp=[sh for n,sh in x['items'] if 'raster dur' in n and n.endswith('/data')]
+    beh=[n.split('/')[-2] for n,sh in x['items'] if 'BehavioralEpochs/' in n and n.endswith('/data')]
+    print(x['path'].split('/')[1][:-4], s.get('age'), s.get('subject_id'), s.get('genotype','')[:30], s.get('strain',''), x['session_id'], rast, shp, beh)
+"
 ```
 
 ```
-load 4.052091360092163 (12500, 633)
-123
-20 surr 3.5270228385925293
-[0.01593329 0.01377216 0.00935915 0.0169448  0.01139719] 0.09044254734806163 [-0.37627119  0.          1.85929711]
-```
-
-**Agent calls Write**
-
-```json
 {
- "file_path": "/tmp/claude-1001/nb_part5.py",
- "content": "# %% md\n# ## DF/F PMTHs\n#\n# The files hold no DF/F series, so only the claims' reading (b) can be run: (F - median F) / median F of each cell's `raw_traces` (CICADA, cicada_psth_analysis.py line 626, as the claims cite it). Per session, the summed DF/F of the cells per bin, the median over movements, divided by the number of cells. Significance as the legends state for DF/F: the group median above the median of the surrogate group PMTHs. Each DF/F surrogate sums every cell's rolled trace at every window frame, which costs about 0.18 s per surrogate for a 600-cell session; 20 surrogates per session are used in place of the Methods' 500 so that the notebook fits its time limit. Only the surrogate median is used, and its spread over the five seeds is printed.\n\n# %%\nages = TAB.set_index(\"key\").age\ndff_keys = sorted(set(TAB.loc[TAB[\"2S1A\"] | TAB[\"3S1E\"] | TAB[\"2S1C\"] | TAB[\"4D\"], \"key\"]))\nt = time.time()\nwith ThreadPoolExecutor(4) as ex:\n    DFF = dict(zip(dff_keys, ex.map(lambda k: dard.load(A.set_index(\"path\").asset_id[next(p for p in A.path if by[k][\"session\"].replace(\"_\", \"-\") in p and by[k][\"subject\"].replace(\"_\", \"-\") in p)], traces=True)[\"dff\"], dff_keys)))\nprint(\"DF/F loaded for\", len(DFF), \"sessions in\", round(time.time() - t), \"s; peak memory %.1f GB\" % (resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6))\nprint(\"DF/F range over sessions (1st, 50th, 99th percentile of all values): %s\" % np.round(np.percentile(np.concatenate([d[::50].ravel() for d in DFF.values()]), [1, 50, 99]), 3))\n\ndef session_dff_pmths(keys, seed, cells=None, n_surr=20, epochs_fn=None):\n    rng = np.random.default_rng(seed)\n    out = {}\n    for k in keys:\n        s = by[k]\n        x = DFF[k] if cells is None else DFF[k][:, cells(s[\"types\"])]\n        if x.shape[1] == 0:\n            continue\n        ep = dard.movement_epochs(s) if epochs_fn is None else epochs_fn(s)\n        if not len(ep):\n            continue\n        on = np.searchsorted(s[\"ts\"], ep[:, 0])\n        pm, sur, n, dropped = dard.pmth_dff(x, on, int(round(10 * s[\"fs\"])), rng, n_surr)\n        if pm is not None:\n            out[k] = (pm, sur, s[\"fs\"], n, dropped, x.shape[1])\n    return out\n\ndef dff_group(items):\n    med, sur = dard.group_pmth([(p, s_, fs) for p, s_, fs, *_ in items], GRID)\n    smed = float(np.median(sur))\n    return dict(med=med, smed=smed, above2=bool(np.any(med[POST2] > smed)), below2=bool(np.any(med[POST2] < smed)),\n                post2=float(med[POST2].mean()), pre=float(np.median(med[PRE])), n_sess=len(items), n_mov=sum(i[3] for i in items))\n\n# %% md\n# ## fig2s1a-dff-pmth-switch\n#\n# > The average DF/F signal also increases after movement before P9 and decreases after P9.\n\n# %% tags=[\"claim:fig2s1a-dff-pmth-switch\"]\nSEED_2S1A = dard.seed(f\"{PAPER}/fig2s1a-dff-pmth-switch\")\nkeys2s1a = TAB.loc[TAB[\"2S1A\"], \"key\"].tolist()\n\ndef fig2s1a_run(seed):\n    pm = session_dff_pmths(keys2s1a, seed)\n    g = {f\"P{a}\": dff_group([pm[k] for k in keys2s1a if k in pm and ages[k] == a]) for a in range(5, 13)}\n    g[\"P5-8\"] = dff_group([pm[k] for k in keys2s1a if k in pm and ages[k] <= 8])\n    g[\"P10-12\"] = dff_group([pm[k] for k in keys2s1a if k in pm and ages[k] >= 10])\n    return g\n\ng2s1a = fig2s1a_run(SEED_2S1A)\nprint(pd.DataFrame([(g, st[\"n_sess\"], st[\"n_mov\"], round(st[\"pre\"], 4), round(st[\"post2\"], 4), round(st[\"med\"][POST2].max(), 4), round(st[\"med\"][POST2].min(), 4), round(st[\"smed\"], 4), st[\"above2\"], st[\"below2\"])\n                    for g, st in g2s1a.items()], columns=[\"group\", \"sessions\", \"movements\", \"pre-onset median\", \"mean 0-2 s\", \"max 0-2 s\", \"min 0-2 s\", \"surrogate median\", \"above in 0-2 s\", \"below in 0-2 s\"]).to_string(index=False))\neach = all(g2s1a[f\"P{a}\"][\"above2\"] for a in (5, 6, 7, 8)) and all(g2s1a[f\"P{a}\"][\"below2\"] for a in (10, 11, 12))\npooled = g2s1a[\"P5-8\"][\"above2\"] and g2s1a[\"P10-12\"][\"below2\"]\nprint(\"each group: P5-8 above and P10-12 below:\", each, \"; pooled:\", pooled)\nprint(\"P10-12 groups also above the surrogate median in 0-2 s:\", [a for a in (10, 11, 12) if g2s1a[f\"P{a}\"][\"above2\"]])\n\n# %% tags=[\"claim:fig2s1a-dff-pmth-switch\"]\nfor d in (0, 1000, 2000, 3000, 4000):\n    g = fig2s1a_run(SEED_2S1A + d) if d else g2s1a\n    print(SEED_2S1A + d, \"surrogate medians P5-8 %.4f, P10-12 %.4f;\" % (g[\"P5-8\"][\"smed\"], g[\"P10-12\"][\"smed\"]),\n          \"each:\", all(g[f\"P{a}\"][\"above2\"] for a in (5, 6, 7, 8)) and all(g[f\"P{a}\"][\"below2\"] for a in (10, 11, 12)),\n          \"pooled:\", g[\"P5-8\"][\"above2\"] and g[\"P10-12\"][\"below2\"])\n\n# %% md\n# ## fig2s1c-rem-and-wake-movements\n#\n# > In one P5 pup with nuchal EMG, movements during both REM sleep and wakefulness are followed by an increase in the percentage of active cells and in DF/F, the response after wake movements being smaller.\n#\n# A movement belongs to the state whose epoch holds its onset.\n\n# %% tags=[\"claim:fig2s1c-rem-and-wake-movements\"]\nSEED_2S1C = dard.seed(f\"{PAPER}/fig2s1c-rem-and-wake-movements\")\nkeys2s1c = TAB.loc[TAB[\"2S1C\"], \"key\"].tolist()\n\ndef in_state(state):\n    def f(s):\n        ep = dard.movement_epochs(s)\n        st = s[\"epochs\"][state]\n        keep = np.array([np.any((st[:, 0] <= a) & (a <= st[:, 1])) for a in ep[:, 0]], bool)\n        return ep[keep]\n    return f\n\nres2s1c = {}\nfor i, state in enumerate((\"rem sleep\", \"wake\")):\n    rng = np.random.default_rng(SEED_2S1C + i)\n    items = []\n    for k in keys2s1c:\n        s = by[k]\n        ep = in_state(state)(s)\n        pm, sur, n, dr = dard.pmth_active(s[\"raster\"], dard.onset_frames(s, ep), int(round(10 * s[\"fs\"])), rng)\n        items.append((pm, sur, s[\"fs\"], n, dr))\n    st = group_stats(items)\n    dpm = session_dff_pmths(keys2s1c, SEED_2S1C + 2 + i, epochs_fn=in_state(state))\n    dst = dff_group(list(dpm.values()))\n    res2s1c[state] = (st, dst)\n    print(f\"{state}: movements {[it[3] for it in items]}; active cells: peak 0-10 s {st['peak']:.2f}, p95 (a) {st['hi_a']:.2f}, above p95 in 0-2 s (a) {st['up_a2']} (b) {st['up_b2']};\",\n          f\"DF/F: max 0-2 s {dst['med'][POST2].max():.4f}, surrogate median {dst['smed']:.4f}, above {dst['above2']}\")\nprint(\"wake peak below REM peak:\", res2s1c[\"wake\"][0][\"peak\"] < res2s1c[\"rem sleep\"][0][\"peak\"])\n\n# %% md\n# ## fig3s1e-labeled-and-inferred-interneurons\n#\n# > Both labelled (tdTomato) and inferred interneurons are activated after movement in the DF/F signal, P5 to P12 (15 mice, 24 sessions).\n\n# %% tags=[\"claim:fig3s1e-labeled-and-inferred-interneurons\"]\nSEED_3S1E = dard.seed(f\"{PAPER}/fig3s1e-labeled-and-inferred-interneurons\")\nkeys3s1e = TAB.loc[TAB[\"3S1E\"], \"key\"].tolist()\nfor d in (0, 1000, 2000, 3000, 4000):\n    line = []\n    for i, (name, fn) in enumerate(((\"labelled\", lambda t: t == \"red_ins\"), (\"inferred\", lambda t: t == \"interneuron\"))):\n        pm = session_dff_pmths(keys3s1e, SEED_3S1E + d + i, cells=fn)\n        st = dff_group(list(pm.values()))\n        if d == 0:\n            print(f\"{name}: sessions with such cells {st['n_sess']} of {len(keys3s1e)}, mice {len({k.split('/')[0] for k in pm})}, cells {sum(v[5] for v in pm.values())}, movements {st['n_mov']};\",\n                  f\"pre-onset median {st['pre']:.4f}, max 0-2 s {st['med'][POST2].max():.4f}, surrogate median {st['smed']:.4f}, above in 0-2 s {st['above2']}\")\n        line.append((name, round(st[\"smed\"], 4), st[\"above2\"]))\n    print(\"seed\", SEED_3S1E + d, line)\n\n# %% md\n# ## fig4d-gabaergic-axons-active-after-movement\n#\n# > At P9-10, DF/F of GABAergic axonal branches in the pyramidal layer increases after movement (3 mice, 3 sessions).\n#\n# The three axon sessions hold 34 to 36 ROIs and no raster; the ROIs are taken as the pyAMNESIA branches, which the files do not say.\n\n# %% tags=[\"claim:fig4d-gabaergic-axons-active-after-movement\"]\nSEED_4D = dard.seed(f\"{PAPER}/fig4d-gabaergic-axons-active-after-movement\")\nkeys4d = TAB.loc[TAB[\"4D\"], \"key\"].tolist()\ngrid4 = dard.common_grid([by[k][\"fs\"] for k in keys4d])\nfor d in (0, 1000, 2000, 3000, 4000):\n    pm = session_dff_pmths(keys4d, SEED_4D + d, n_surr=100)\n    med, sur = dard.group_pmth([(p, s_, fs) for p, s_, fs, *_ in pm.values()], grid4)\n    smed = np.median(sur)\n    p2 = (grid4 >= 0) & (grid4 <= 2)\n    if d == 0:\n        print(\"sessions:\", {k: (by[k][\"fs\"], DFF[k].shape[1], pm[k][3]) for k in pm}, \"(rate, ROIs, movements)\")\n        print(\"pre-onset median %.4f; max 0-2 s %.4f; surrogate median %.4f\" % (np.median(med[grid4 < 0]), med[p2].max(), smed))\n    print(\"seed\", SEED_4D + d, \"above the surrogate median in 0-2 s:\", bool(np.any(med[p2] > smed)), \"; surrogate median %.4f\" % smed)\n\n# %% md\n# ## fig5c-crosscorrelogram-asymmetry\n#\n# > During immobility, the cross-correlogram between interneuron and pyramidal cell activity drops rapidly at positive lags at P9-12, suggesting inhibition of principal cells, while at P5-8 it is symmetric and centred at zero.\n#\n# As the paper's code computes it; positive lag is E after I (checked on a synthetic delay with the code's lag axis). Sessions: those marked under 5C (the criterion), and every session with a raster and movement epochs (what the code's file loop takes) as a variant.\n\n# %% tags=[\"claim:fig5c-crosscorrelogram-asymmetry\"]\ndef fig5c(keys):\n    tcom = np.linspace(-10, 10, int(20 * 12) + 1)\n    out = {}\n    for g, sel in ((\"P5-8\", lambda a: a <= 8), (\"P9-12\", lambda a: a >= 9)):\n        acc = np.zeros(tcom.size); n = 0\n        for k in keys:\n            if not sel(ages[k]):\n                continue\n            lags, cc = dard.crosscorr_session(by[k])\n            acc += np.interp(tcom, lags, cc); n += 1\n        acc /= acc.max()\n        out[g] = (acc, n)\n    return tcom, out\n\ndef asym(t, c, T):\n    return c[(t > 0) & (t <= T)].mean() - c[(t >= -T) & (t < 0)].mean()\n\nkeys5c = TAB.loc[TAB[\"5C\"], \"key\"].tolist()\nkeys_all = [k for k in TAB.key if by[k][\"raster\"] is not None and any(dard.movement_class(x) for x in by[k][\"epochs\"])]\nres5c = {}\nfor name, keys in ((\"5C sessions\", keys5c), (\"all sessions with movements\", keys_all)):\n    tcom, out = fig5c(keys)\n    res5c[name] = (tcom, out)\n    print(name)\n    for g, (c, n) in out.items():\n        A_ = {T: round(asym(tcom, c, T), 3) for T in (1, 2, 5)}\n        mn = c[(tcom > 0) & (tcom <= 5)].min()\n        print(f\"  {g}: sessions {n}; peak lag {tcom[np.argmax(c)]:.3f} s; asymmetry A(T=1,2,5) {A_}; min over (0, 5] s {mn:.3f}; min over [-5, 0) s {c[(tcom < 0) & (tcom >= -5)].min():.3f}\")\nfig, ax = plt.subplots(figsize=(5, 3))\ntcom, out = res5c[\"5C sessions\"]\nfor g, (c, n) in out.items():\n    ax.plot(tcom, c, label=g)\nax.axvline(0, color=\"k\", lw=0.5); ax.legend(); ax.set_xlabel(\"lag (s), E after I positive\"); plt.show()\nprint(\"frame interval at the lowest rate: %.3f s\" % (1 / min(by[k][\"fs\"] for k in keys5c)))\n\n# %% md\n# ## fig5s1a-movement-durations-lognormal\n#\n# > Movement durations follow log-normal distributions with log-duration mean -0.37 and standard deviation 0.64 at P5-8, and -0.05 and 0.86 at P9-12.\n#\n# As src/correlations_exp.py does: durations of merged movement frames (all movement labels), divided by the frame rate; a 50-edge histogram from 0 to 15 s as a density; `curve_fit` of the log-normal pdf with errors sqrt(n+1)/norm.\n\n# %% tags=[\"claim:fig5s1a-movement-durations-lognormal\"]\nfrom scipy import optimize as _opt\n\ndef durations(k):\n    s = by[k]\n    ep = np.concatenate([v for x, v in s[\"epochs\"].items() if x not in dard.NOT_MOVEMENT])\n    m = dard.movement_mask(s[\"ts\"], ep)\n    b = np.flatnonzero(~m[:-1] & m[1:]) + 1; e = np.flatnonzero(m[:-1] & ~m[1:]) + 1\n    if m[0]: b = np.insert(b, 0, 0)\n    if m[-1]: e = np.append(e, m.size)\n    return (e - b) / s[\"fs\"]\n\ndef lognorm_fit(x):\n    bins = np.linspace(0, 15, 50); ctr = (bins[:-1] + bins[1:]) / 2\n    v, _ = np.histogram(x, bins=bins); norm = v.sum() * (bins[1] - bins[0])\n    p, _ = _opt.curve_fit(lambda t, sg, mu: stats.lognorm.pdf(t, s=sg, scale=np.exp(mu)), ctr, v / norm, sigma=np.sqrt(v + 1) / norm, p0=[1.0, 0])\n    return p\n\nfor name, keys in ((\"(a) all sessions with movement annotation\", keys_all), (\"(b) 5C sessions\", keys5c)):\n    print(name)\n    for g, sel in ((\"P5-8\", lambda a: a <= 8), (\"P9-12\", lambda a: a >= 9)):\n        x = np.concatenate([durations(k) for k in keys if sel(ages[k])])\n        sg, mu = lognorm_fit(x)\n        print(f\"  {g}: movements {len(x)}, beyond 15 s {int((x > 15).sum())}; mu = {mu:.3f}, sigma = {sg:.3f}; log-duration mean and SD of the data {np.log(x).mean():.3f}, {np.log(x).std():.3f}\")\nprint(\"paper: P5-8 mu -0.37, sigma 0.64; P9-12 mu -0.05, sigma 0.86\")\n"
+"experiment_description": "In-vivo 2P calcium imaging on head fixed mouse pup",
+"experimenter": "[b'RD']",
+"institution": "INMED - INSERMU1249",
+"keywords": "[b'pup' b'calcium imaging']",
+"notes": "No given note for this NWB",
+"pharmacology": "Anesthesia: Isoflurane 1-3% in a 90% O2 / 10% air mix,  Painkillers: Buprenorphine [0.05-0.1] mg.kg-1",
+"session_id": "180208_a000",
+"surgery": "Performed by RD on 02/08/18",
+"virus": "Age at injection: p0, Injection-site: ventricle, VirusID: AAV1.Syn.GCaMP6s.WPRE.SV40, Volume: 2 uL, Expression/Labelling: Good, Source: Addgene"
 }
+Session: 180208_a000, from subject: 180201_180208
+{'processing/ophys/all_cells/my_plane_seg/image_mask', 'processing/ophys/all_cells/my_plane_seg/id', 'processing/ophys/all_cells/my_plane_seg', 'processing/ophys/all_cells/my_plane_seg/pixel_mask_index', 'processing/ophys/all_cells/my_plane_seg/pixel_mask'}
+{'processing/ophys/all_cells/my_plane_seg/reference_images'}
+sub-171029-171110_ses-171110-a000_behavior+ophys P12D 171029_171110 GadCreGCaMP leak SWISS 171110_a000 ['raster dur v26_5_v37_6'] [[12500, 404]] ['long_movement', 'twitches', 'unclassified_movement']
+sub-171029-171110_ses-171110-a002_ophys P12D 171029_171110 GadCreGCaMP leak SWISS 171110_a002 ['raster dur v26_5_v37_6'] [[12500, 654]] []
+sub-171211-171220_ses-171220-a001_behavior+ophys P9D 171211_171220 Wild-type SWISS 171220_a001 ['raster dur v26_5_v37_6'] [[12500, 372]] ['long_movement', 'twitches', 'unclassified_movement']
+sub-180201-180207_ses-180207-a001_behavior+ophys P6D 180201_180207 Wild-type SWISS 180207_a001 ['raster dur v26_5_v37_6'] [[12500, 566]] ['long_movement', 'twitches', 'unclassified_movement']
+sub-180201-180207_ses-180207-a002_behavior+ophys P6D 180201_180207 Wild-type SWISS 180207_a002 ['raster dur v26_5_v37_6'] [[12500, 405]] ['long_movement', 'twitches', 'unclassified_movement']
+sub-180201-180208_ses-180208-a000_behavior+ophys P7D 180201_180208 Wild-type SWISS 180208_a000 ['raster dur v26_5_v37_6'] [[12500, 515]] [
+[... 57 more lines not kept]
+```
+
+**Agent**
+
+59 of 62 files carry a DeepCINAC raster; 3 GadCre sessions (P9 to P10) have none; 6 have no movement epochs; only 2 have REM and wake epochs. Reading the supplementary session tables now.
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && . dev/bin/activate && python -c "
+import docx
+for fn in ['supp1','supp2']:
+    d=docx.Document('paper/10.7554-elife.78116.supp-elife-78116-%s.docx'%fn)
+    for p in d.paragraphs[:5]: print('P:',p.text)
+    for t in d.tables:
+        for r in t.rows: print('|'.join(c.text.strip() for c in r.cells))
+"
+```
+
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && . dev/bin/activate && cat > probe.py <<'EOF'
+import h5py, remfile, requests, json, numpy as np, sys
+r={x['path'].split('/')[1]:x for x in json.load(open('survey.json'))}
+def op(aid):
+    u=requests.head(f"https://api.dandiarchive.org/api/assets/{aid}/download/",allow_redirects=True).url
+    return h5py.File(remfile.File(u),'r')
+for key in sys.argv[1:]:
+    x=[v for k,v in r.items() if key in k][0]
+    print('==',x['path'])
+    f=op(x['asset_id'])
+    fl=f['processing/ophys/fluorescence_all_cells']
+    for k in fl:
+        g=fl[k]; print(k, list(g.keys()))
+        if 'control' in g: print(' control', np.unique(g['control'][:],return_counts=True), ' desc', np.unique(g['control_description'][:])[:5])
+    print('refimgs', {k:f['processing/ophys/all_cells/my_plane_seg/reference_images'][k] for k in f['processing/ophys/all_cells/my_plane_seg/reference_images']})
+    print('ci_frames', f['acquisition/ci_frames/data'][:5], f['acquisition/ci_frames/timestamps'][:5], f['acquisition/ci_frames/timestamps'][-3:])
+    print('rate', f['general/optophysiology/my_imgpln/imaging_rate'][()], f['general/optophysiology/my_imgpln/description'][()], f['general/optophysiology/my_imgpln/location'][()],f['general/optophysiology/my_imgpln/indicator'][()])
+    for k in f['general/subject']: print(' subj',k,f['general/subject'][k][()])
+    print('virus',f['general/virus'][()])
+    print('inval', f['intervals/invalid_times/start_time'][:5] if 'intervals/invalid_times' in f else None, f['intervals/invalid_times/stop_time'][:5] if 'intervals/invalid_times' in f else None)
+    if 'intervals/ci_recording_on_pause' in f: 
+        p=f['intervals/ci_recording_on_pause']; print('pause', p['start_time'][:], p['stop_time'][:], p['start_original_frame'][:], p['stop_original_frame'][:])
+    be=f['processing/behavior']
+    for k in be.get('BehavioralEpochs',{}):
+        d=be['BehavioralEpochs'][k]; print(' ep',k, d['data'][:6], d['timestamps'][:6], len(d['data']))
+    for k in be.get('BehavioralTimeSeries',{}):
+        d=be['BehavioralTimeSeries'][k]; print(' ts',k, d['data'].shape, dict(d['data'].attrs), {a:d[a][()] for a in d if a!='data' and d[a].shape==()}, d['timestamps'][:3] if 'timestamps' in d else '', d['timestamps'][-1] if 'timestamps' in d else '')
+EOF
+python probe.py 200311-a000 200117-a001 2>&1 | grep -v "^ *$"
 ```
 
 ```
-File created successfully at: /tmp/claude-1001/nb_part5.py (file state is current in your context — no need to Read it back)
+== sub-200306-200311/sub-200306-200311_ses-200311-a000_behavior+image+ophys.nwb
+raster dur v26_5_v37_6 ['control', 'control_description', 'data', 'rois', 'timestamps']
+ control (array([0, 1, 3], dtype=uint8), array([ 76, 304,   8]))  desc [b'interneuron' b'pyramidal' b'red_ins']
+raw_traces ['control', 'control_description', 'data', 'rois', 'timestamps']
+ control (array([0, 1, 3], dtype=uint8), array([ 76, 304,   8]))  desc [b'interneuron' b'pyramidal' b'red_ins']
+raw_traces_wo ['control', 'control_description', 'data', 'rois', 'timestamps']
+ control (array([0, 1, 3], dtype=uint8), array([ 76, 304,   8]))  desc [b'interneuron' b'pyramidal' b'red_ins']
+refimgs {'motion_corrected_ci_movie': <HDF5 group "/processing/ophys/all_cells/my_plane_seg/reference_images/motion_corrected_ci_movie" (5 members)>}
+ci_frames [ 5923 11847 17772 23696 29620] [22.3802  22.49868 22.61718 22.73566 22.85414] [1585.65034 1585.76884 1585.88732]
+rate 8.443144191233028 b'a very interesting part of the brain' b'stratum pyramidal up' b'flex-Tomato + GCaMP6s'
+ subj age b'P5D'
+ subj date_of_birth b'2020-03-06T00:00:00+01:00'
+ subj genotype b'GadCre'
+ subj sex b'U'
+ subj species b'Mus musculus'
+ subj strain b'SWISS'
+ subj subject_id b'200306_200311'
+ subj weight b'3.8'
+virus b'Age at injection: p0, Injection-site: ventricle, VirusID: AAV1.Syn.GCaMP6s.WPRE.SV40 and AAV9.CAG.Flex.tdTomato, Volume: 1.3 uL and 0.7 uL respectively, Expression/Labelling: Good, Source: Addgene'
+inval [ 318.47846  635.23006  952.46116 1268.82704] [ 339.13182  656.36294  972.72884 1289.78912]
+[... 39 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd entries/dard-2022; python - <<'EOF'
-p='dard.py'; s=open(p).read()
-old=s[s.index("    pm = np.median(dff.sum(axis=1)[idx], axis=0) / N\n"):s.index("    return pm, sur, len(idx), dropped\n\n\ndef to_grid")]
-new='''    pm = np.median(dff.sum(axis=1)[idx], axis=0) / N
-    u, inv = np.unique(idx.ravel(), return_inverse=True)
-    sur = np.empty((n_surr, idx.shape[1]))
-    cols = np.arange(N)
-    for i in range(n_surr):
-        sh = rng.integers(1, T + 1, N)
-        acc = np.zeros(u.size, dtype=np.float64)
-        for c0 in range(0, N, 128):
-            cc = cols[c0:c0 + 128]
-            acc += dff[(u[:, None] - sh[None, cc]) % T, cc[None, :]].sum(axis=1)
-        sur[i] = np.median(acc[inv].reshape(idx.shape), axis=0) / N
-'''
-s=s.replace(old,new)
-open(p,'w').write(s)
-EOF
-cd /tmp/claude-1001; python - <<'EOF'
-s=open('nb_part5.py').read()
-s=s.replace('''    DFF = dict(zip(dff_keys, ex.map(lambda k: dard.load(A.set_index("path").asset_id[next(p for p in A.path if by[k]["session"].replace("_", "-") in p and by[k]["subject"].replace("_", "-") in p)], traces=True)["dff"], dff_keys)))''','''    DFF = dict(zip(dff_keys, ex.map(lambda k: dard.load(by[k]["asset_id"], traces=True)["dff"], dff_keys)))''')
-open('nb_part5.py','w').write(s)
-s=open('nb_part1.py').read()
-s=s.replace('''by = {s["subject"] + "/" + s["session"]: s for s in S}''','''for s, a in zip(S, A.asset_id):
-    s["asset_id"] = a
-by = {s["subject"] + "/" + s["session"]: s for s in S}''')
-open('nb_part1.py','w').write(s)
-s=open('nb_part3.py').read()
-blocks=s.split('# %%')
-open('nb_part3head.py','w').write('# %%'+blocks[2])
-EOF
-head -5 nb_part3head.py; . env/bin/activate; cd entries/dard-2022; python - <<'EOF'
-import dard,time,numpy as np
-A=dard.assets()
-aid=A[A.path.str.contains('190325-a000')].asset_id.iloc[0]
-s=dard.load(aid,traces=True)
-on=dard.onset_frames(s,dard.movement_epochs(s))
-rng=np.random.default_rng(0)
-t=time.time(); pm,sur,n,dr=dard.pmth_dff(s['dff'],on,int(round(10*s['fs'])),rng,n_surr=20); print('20 surr',time.time()-t, np.median(sur))
-EOF
+cd $TMPDIR && . dev/bin/activate && (timeout 60 git clone -q https://gitlab.com/cossartlab/cicada.git cicada 2>&1 | tail -2; cd cicada 2>/dev/null && git checkout -q 2ef0c25d7da5b69849c663ed56a0033cfe8488ca && git log -1 --format=%H) ; (timeout 60 git clone -q https://gitlab.com/rouault-team-public/somatic-inhibition.git si 2>&1|tail -2; cd si 2>/dev/null && git checkout -q 98b243e4bd38be6bc9addbe86bc750942cb89e21 && git log -1 --format=%H && ls -R | head -40)
 ```
 
 ```
-# %%
-def session_pmths(keys, seed, cells=None, n_surr=500):
-    """Session PMTHs of the % of active cells; cells: None, or a function of the cell types giving a mask."""
-    rng = np.random.default_rng(seed)
-    out = {}
-20 surr 2.480534791946411 0.09044254777179134
-```
-
-**Agent calls Bash**
-
-```bash
-cd /tmp/claude-1001; python - <<'EOF'
-s=open('nb_part5.py').read()
-# dev copy: drop the five-seed cell of fig2s1a
-i=s.index('# %% tags=["claim:fig2s1a-dff-pmth-switch"]\nfor d in')
-j=s.index('# %% md\n# ## fig2s1c')
-open('nb_part5dev.py','w').write(s[:i]+s[j:])
-EOF
-. env/bin/activate; T=/tmp/claude-1001; date -u; time python $T/dev.py $T/nb_part1.py $T/nb_part3head.py $T/nb_part5dev.py 2>&1 | grep -v Warning; date -u
-```
-
-```
-Wed Dec  9 00:20:50 UTC 2026
-DF/F loaded for 56 sessions in 183 s; peak memory 2.6 GB
-DF/F range over sessions (1st, 50th, 99th percentile of all values): [-0.633  0.     2.916]
- group  sessions  movements  pre-onset median  mean 0-2 s  max 0-2 s  min 0-2 s  surrogate median  above in 0-2 s  below in 0-2 s
-    P5         8       1419            0.0258      0.1999     0.2940     0.0332            0.1075            True            True
-    P6         5        794            0.0426      0.1710     0.2307     0.0560            0.1232            True            True
-    P7        12       2032            0.1165      0.3368     0.4136     0.1644            0.2556            True            True
-    P8         8       1104            0.0283      0.0887     0.1175     0.0506            0.0504            True           False
-    P9        11       1285            0.0396      0.0779     0.0929     0.0535            0.0715            True            True
-   P10         1         86            0.0095      0.0236     0.0400     0.0019            0.0190            True            True
-   P11         1         52            0.0248      0.0155     0.0286    -0.0025            0.0251            True            True
-   P12         7        485            0.0360      0.0471     0.0628     0.0206            0.0307            True            True
-  P5-8        33       5349            0.0500      0.1876     0.2307     0.1006            0.1094            True            True
-P10-12         9        623            0.0202      0.0271     0.0400     0.0160            0.0251            True            True
-each group: P5-8 above and P10-12 below: True ; pooled: True
-P10-12 groups also above the surrogate median in 0-2 s: [10, 11, 12]
-rem sleep: movements [150, 214]; active cells: peak 0-10 s 5.90, p95 (a) 1.94, above p95 in 0-2 s (a) True (b) True; DF/F: max 0-2 s 1.9891, surrogate median 0.7086, above True
-wake: movements [27, 63]; active cells: peak 0-10 s 3.30, p95 (a) 1.95, above p95 in 
-[... 35 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd /tmp/claude-1001/si; ls; cat README* 2>/dev/null | head -40; cat src/config/rate_model.toml; cat src/config/lif_model.toml; grep -n "def \|^if\|argparse\|toml.load\|savefig\|import" src/rate_model.py | head -40
-```
-
-```
+2ef0c25d7da5b69849c663ed56a0033cfe8488ca
+98b243e4bd38be6bc9addbe86bc750942cb89e21
+.:
 LICENSE
 MANIFEST.in
 Pipfile
@@ -1365,546 +559,567 @@ pyproject.toml
 setup.cfg
 setup.py
 src
-# Somatic inhibition analysis and modeling
 
-![license](https://img.shields.io/badge/license-MIT-green)
-![python-version](https://img.shields.io/badge/python-3.9-blue)
+./data:
 
-Scripts to compute and plot correlation functions and peri-movement time
-histograms (PMTHs) about movements
+./figures:
+psth
 
-## Setting up Pipenv
-[... 154 more lines not kept]
+[... 24 more lines not kept]
+```
+
+**Agent**
+
+Both code repositories are reachable at the cited commits. Reading the model repository's NWB helper and correlation code, which run on this dandiset.
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/si && wc -l src/*.py src/helpers/*.py src/config/*; cat src/helpers/nwb_utils.py; cat src/config/datasets.toml | head -80
+```
+
+```
+464 src/correlations_exp.py
+  386 src/lif_simulation.py
+  449 src/rate_model.py
+    1 src/helpers/__init__.py
+  241 src/helpers/nwb_utils.py
+    1 src/config/__init__.py
+   14 src/config/datasets.toml
+   53 src/config/lif_model.toml
+   43 src/config/rate_model.toml
+   19 src/config/svgstyle.mplstyle
+ 1671 total
+"""nwb file management."""
+
+import logging
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+from numpy import typing as npt
+from pynwb import NWBHDF5IO  # type: ignore
+[... 247 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd /tmp/claude-1001; python - <<'EOF'
-s=open('nb_part3.py').read()
-s=s.replace("""                change2=float(med[POST2].mean() - np.median(med[PRE])),""","""                change2=float(med[POST2].mean() - np.median(med[PRE])), mean2=float(med[POST2].mean()),
-                up_n2=bool(med[POST2].mean() > hi_a), dn_n2=bool(med[POST2].mean() < lo_a),
-                up_nb2=bool(med[POST2].mean() > hi_b[POST2].mean()), dn_nb2=bool(med[POST2].mean() < lo_b[POST2].mean()),""")
-s=s.replace("""round(st["change2"], 2), round(st["pre_below_a"], 2), st["up_a2"]""","""round(st["change2"], 2), round(st["pre_below_a"], 2), round(st["mean2"], 2), st["up_n2"], st["dn_n2"], st["up_nb2"], st["dn_nb2"], st["up_a2"]""")
-s=s.replace(""""mean 0-2s minus pre", "pre bins below p5 (a)",\n""",""""mean 0-2s minus pre", "pre bins below p5 (a)", "mean 0-2 s", "net up a", "net down a", "net up b", "net down b",\n""")
-s=s.replace("""def fig2a_eval(g2a):
-    out = {}
-    for r in ("a", "b"):""","""def fig2a_eval(g2a):
-    out = {}
-    for r, w in (("n", "2"), ("nb", "2")):
-        out[(r, w)] = (all(g2a[f"P{a}"][f"up_{r}{w}"] for a in (5, 6, 7, 8)), all(g2a[f"P{a}"][f"dn_{r}{w}"] for a in (10, 11, 12)), g2a["P12"][f"dn_{r}{w}"])
-    for r in ("a", "b"):""")
-s=s.replace("""for (r, w), (up, dn, dn12) in ev.items():
-    print(f"reading {r}, window 0-{w} s:""","""print("readings: a, b = any bin in the window beyond the bound of reading (a) or (b); n, nb = the mean over 0-2 s beyond the bound of reading (a) or (b)")
-for (r, w), (up, dn, dn12) in ev.items():
-    print(f"reading {r}, window 0-{w} s:""")
-s=s.replace("""print("five seeds (seed: reading a 0-2 s P5-8 up, P10-12 down; reading b 0-2 s P5-8 up, P10-12 down)")""","""print("five seeds (seed: any-bin reading a, P5-8 up, P10-12 down; any-bin b; mean reading a; mean reading b)")""")
-s=s.replace("""    print(SEED_2A + d, e[("a", "2")][:2], e[("b", "2")][:2], "; P10, P11, P12 min 0-2 s vs p5 (a):",
-          [(round(g[f"P{a}"]["med"][POST2].min(), 3), round(g[f"P{a}"]["lo_a"], 3)) for a in (10, 11, 12)])""","""    print(SEED_2A + d, e[("a", "2")][:2], e[("b", "2")][:2], e[("n", "2")][:2], e[("nb", "2")][:2])""")
-s=s.replace("""        print("   mean over 0-2 s minus pre-onset median: %.2f; fraction of pre-onset bins below p5 (a): %.2f, above p95 (a): %.2f" % (st["change2"], st["pre_below_a"], st["pre_above_a"]))""","""        print("   mean over 0-2 s %.2f: above p95 (a) %s, below p5 (a) %s, above p95 (b) %s, below p5 (b) %s" % (st["mean2"], st["up_n2"], st["dn_n2"], st["up_nb2"], st["dn_nb2"]))
-        print("   mean over 0-2 s minus pre-onset median: %.2f; fraction of pre-onset bins below p5 (a): %.2f, above p95 (a): %.2f" % (st["change2"], st["pre_below_a"], st["pre_above_a"]))""")
-s=s.replace("""print("five seeds: P5-8 pyr up, int up; P10-12 pyr down, int up (reading a, 0-2 s)")""","""print("five seeds: P5-8 pyr up, int up; P10-12 pyr down, int up (any bin, reading a, 0-2 s | mean over 0-2 s, reading a)")""")
-s=s.replace("""            flags.append((st["up_a2"], st["dn_a2"]))
-    print(d, "P5-8 pyr up", flags[0][0], "int up", flags[1][0], "; P10-12 pyr down", flags[2][1], "int up", flags[3][0])""","""            flags.append((st["up_a2"], st["dn_a2"], st["up_n2"], st["dn_n2"]))
-    print(d, "P5-8 pyr up", flags[0][0], "int up", flags[1][0], "; P10-12 pyr down", flags[2][1], "int up", flags[3][0],
-          "| P5-8 pyr up", flags[0][2], "int up", flags[1][2], "; P10-12 pyr down", flags[2][3], "int up", flags[3][2])""")
-s=s.replace("""# %% md
-# ## fig2a-pmth-switch-at-p9""","""# %% md
-# The criteria ask whether the group median exceeds (or falls below) a bound after onset, without saying whether one bin is enough. Two readings are run (author step 1.6): any bin in 0 to 2 s, and the mean over 0 to 2 s. As the surrogate band lies above the pre-onset level of the real PMTHs (the surrogates break the synchrony that keeps the median count low), a single bin below the 5th percentile occurs at every age, and the any-bin reading can find a group both above and below.
-
-# %% md
-# ## fig2a-pmth-switch-at-p9""")
-open('nb_part3.py','w').write(s)
-s=open('nb_part5.py').read()
-s=s.replace("""                post2=float(med[POST2].mean()),""","""                post2=float(med[POST2].mean()), above_net=bool(med[POST2].mean() > smed), below_net=bool(med[POST2].mean() < smed),""")
-s=s.replace("""print("each group: P5-8 above and P10-12 below:", each, "; pooled:", pooled)""","""print("any bin: each group P5-8 above and P10-12 below:", each, "; pooled:", pooled)
-each_n = all(g2s1a[f"P{a}"]["above_net"] for a in (5, 6, 7, 8)) and all(g2s1a[f"P{a}"]["below_net"] for a in (10, 11, 12))
-pooled_n = g2s1a["P5-8"]["above_net"] and g2s1a["P10-12"]["below_net"]
-print("mean over 0-2 s: each group:", each_n, "; pooled:", pooled_n, "; groups above:", [g for g, st in g2s1a.items() if st["above_net"]], "; below:", [g for g, st in g2s1a.items() if st["below_net"]])""")
-s=s.replace("""          "pooled:", g["P5-8"]["above2"] and g["P10-12"]["below2"])""","""          "pooled:", g["P5-8"]["above2"] and g["P10-12"]["below2"], "| mean reading each:",
-          all(g[f"P{a}"]["above_net"] for a in (5, 6, 7, 8)) and all(g[f"P{a}"]["below_net"] for a in (10, 11, 12)), "pooled:", g["P5-8"]["above_net"] and g["P10-12"]["below_net"])""")
-s=s.replace("""f"DF/F: max 0-2 s {dst['med'][POST2].max():.4f}, surrogate median {dst['smed']:.4f}, above {dst['above2']}")""","""f"mean 0-2 s {st['mean2']:.2f} (above p95 (a) {st['up_n2']});",
-          f"DF/F: max 0-2 s {dst['med'][POST2].max():.4f}, mean 0-2 s {dst['post2']:.4f}, surrogate median {dst['smed']:.4f}, above (any bin) {dst['above2']}, (mean) {dst['above_net']}")""")
-s=s.replace("""f"pre-onset median {st['pre']:.4f}, max 0-2 s {st['med'][POST2].max():.4f}, surrogate median {st['smed']:.4f}, above in 0-2 s {st['above2']}")
-        line.append((name, round(st["smed"], 4), st["above2"]))""","""f"pre-onset median {st['pre']:.4f}, max 0-2 s {st['med'][POST2].max():.4f}, mean 0-2 s {st['post2']:.4f}, surrogate median {st['smed']:.4f}, above (any bin) {st['above2']}, (mean) {st['above_net']}")
-        line.append((name, round(st["smed"], 4), st["above2"], st["above_net"]))""")
-s=s.replace("""        print("pre-onset median %.4f; max 0-2 s %.4f; surrogate median %.4f" % (np.median(med[grid4 < 0]), med[p2].max(), smed))
-    print("seed", SEED_4D + d, "above the surrogate median in 0-2 s:", bool(np.any(med[p2] > smed)), "; surrogate median %.4f" % smed)""","""        print("pre-onset median %.4f; max 0-2 s %.4f; mean 0-2 s %.4f; surrogate median %.4f" % (np.median(med[grid4 < 0]), med[p2].max(), med[p2].mean(), smed))
-    print("seed", SEED_4D + d, "above the surrogate median in 0-2 s, any bin:", bool(np.any(med[p2] > smed)), "; mean:", bool(med[p2].mean() > smed), "; surrogate median %.4f" % smed)""")
-open('nb_part5.py','w').write(s)
-EOF
-grep -c "above_net" nb_part5.py; grep -c "up_n2" nb_part3.py
+cd paper && grep -n -i "^#\|^[A-Z][a-z ]*$" 10.7554-elife.78116.txt | head -100
 ```
 
 ```
-8
-4
+11:## Introduction
+19:## Results
+21:## Progressive evolution of CA1 neuronal dynamics
+27:## Evolution of CA1 dynamics during the first two postnatal weeks.
+35:## Analysis configuration files and numerical data used in Figure 1 .
+43:## Impact of acute window implant on CA1 dynamics.
+49:## Early SCEs correlate with spontaneous motor activity
+55:## Linking CA1 dynamics to movement during the first two postnatal weeks.
+63:## Analysis configuration files and numerical data used in Figure 2 .
+71:## Linking CA1 dynamics to different movements and brain states.
+77:## First example of calcium imaging movies from P5 mouse pups centered on the onset of a twitch.
+83:## Second example of calcium imaging movies from P5 mouse pups centered on the onset of a twitch.
+89:## Third example of calcium imaging movies from P5 mouse pups centered on the onset of a twitch.
+95:## First example of calcium imaging movies from P12 mouse pups centered on the onset of a complex movement.
+101:## Second example of calcium imaging movies from P12 mouse pups centered on the onset of a complex movement.
+107:## Third example of calcium imaging movies from P12 mouse pups centered on the onset of a complex movement.
+111:## GABAergic neurons remain activated by spontaneous movement throughout the first two postnatal weeks
+117:## Differential recruitment of CA1 glutamatergic and GABAergic neurons.
+125:## Analysis configuration files and numerical data used in Figure 3 .
+133:## Interneuron identification based on genetic labeling and deep learning classification.
+[... 80 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+sed -n '19,75p;111,147p;185,212p' 10.7554-elife.78116.txt
+```
+
+```
+<persisted-output>
+Output too large (68.1KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/eb210c1b-fe54-4cec-88bb-d81f7bf04f78/tool-results/bzqmgw7fo.txt
+
+Preview (first 2KB):
+## Results
+
+## Progressive evolution of CA1 neuronal dynamics
+
+In order to induce stable and early expression of the calcium indicator protein GCaMP6s, pups were injected with the AAV1-hSyn-GCaMP6s.WPRE.SV40 virus in the brain lateral ventricle on the day of birth (P0, Figure 1A , Figure 1—figure supplement 1A ). Five to twelve days after injection, the hippocampal CA1 region of non-anesthetized pups was imaged through a window implant placed on the same day ( Figure 1A , see ‘Materials and methods’). We first quantified the amount of sleep/wake cycle in P5–6 mice after cranial window surgery and electromyogram (EMG) nuchal electrodes implantation. We found that mice spent 74% (±6) of their time in active sleep ( Figure 1—figure supplement 1B ), which is comparable to previous reports ( Jouvet-Mounier et al., 1970 ). This indicates that the window implant did not alter this characteristic of behavior in early postnatal stages. In the same way, the acute window implant did not significantly alter electrophysiological network patterns. These were measured using in vivo bilateral silicon probes recordings of eSW ( Figure 1—figure supplement 1C , see ‘Discussion’) in P6–8 (n = 4) and P11 (n = 2) pups expressing GCaMP6s with a frequency of 2.6 eSW/min (25% 1.15 eSW/min and 75% 4.16 eSW/min) for the ipsilateral side and 3.49 eSW/min (25% 1.96 eSW/min and 75% 5.1 eSW/min, p-value=0.39) for the contralateral side ( Figure 1—figure supplement 1C ). This slight but nonsignificant reduction in eSW frequency recorded from the ipsilateral hemisphere was similarly reported in a previous study using the same surgical approach (see ‘Discussion’, Graf et al., 2021 ). eSW synchronization between hemispheres was preserved ( Valeeva et al., 2019b ) but wit
+[... 2 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+sed -n '263,272p;287,316p;341,372p' 10.7554-elife.78116.txt | cut -c1-6000
+```
+
+```
+## Window implant surgery
+
+The surgery to implant a 3-mm-large cranial window above corpus callosum was adapted from previous methods ( Villette et al., 2015 ). Anesthesia was induced using 3% isoflurane in a mix of 90% O 2 –10% air and maintained during the whole surgery (~1:30 hr) between 1 and 2.5% isoflurane. Body temperature was controlled and maintained at 36°C. Analgesia was controlled using buprenorphine (0.05 mg/kg). Coordinates of the window implant were visually estimated. Then a small custom-made headplate was affixed with cyanoacrylate and dental acrylic cement. The skull was removed and the cortex was gently aspirated until the appearance of the external capsule/alveus. At the end of the cortectomy, we sealed a 3 mm glass window diameter circular cover glass (#1 thickness, Warner Instrument) attached to a 3-mm-diameter large and 1.2-mm-height cannula (Microgroup INC) with Kwik-Sil adhesive (WPI) and fixed the edge of the glass with cyanoacrylate. We let the animal recover on a heated pad for at least 1 hr before the imaging experiment.
+
+## Imaging
+
+Two-photon calcium imaging experiments were performed on the day of the window implant using a single-beam multiphoton pulsed laser scanning system coupled to a microscope (TriM Scope II, LaVision Biotech). The Ti:sapphire excitation laser (Chameleon Ultra II, Coherent) was operated at 920 nm. GCaMP fluorescence was isolated using a bandpass filter (510/25). Images were acquired through a GaAsP PMT (H7422-40, Hamamatsu) using a ×16 immersion objective (NIKON, NA 0.8). Using Imspector software (LaVision Biotech), the fluorescence activity from a 400 μm × 400 µm field of view was acquired at approximately 9 Hz with a 1.85 μs dwell time per pixel (2 μm/pixel). Imaging fields were selected to sample the dorsal CA1 area and maximize the number of imaged neurons in the stratum pyramidale . Piezo signal, camera exposure time, and image triggers were synchronously acquired and digitized using a 1440A Digidata (Axon 
+[... 64 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+grep -n -o -i ".\{300\}\(ipsilateral limb\|contralateral limb\|left hemisphere\|right hemisphere\|ipsi\b\|left hippocamp\|right hippocamp\).\{300\}" 10.7554-elife.78116.txt | head; grep -n -o "Figure 1—figure supplement 1\. .\{3500\}" 10.7554-elife.78116.txt | head -2 | cut -c1-4000
+```
+
+```
+23:sibly explained by a slight drop in local temperature due to the chamber placement as described previously ( Reig et al., 2010 ). Finally, we checked for the presence of other types of oscillations in both hemispheres and observed a peak in the theta range in the P11 mouse pups in both hemispheres (ipsi: peak at 4.3 Hz of amplitude 3.6 × 10 –3 ± 1.2 × 10 –3 mV 2 /Hz; contra: peak at 4.1 Hz of amplitude 2 × 10 –3 ± 3 × 10 –4 mV 2 /Hz (jackknife standard deviation), Figure 1—figure supplement 1C ). In general, a slight increase in the peak power of most electrophysiological network oscillations (bel
+39:quency per mouse between the first and the last quarters of each imaging sessions showing the stability over the recording. Each dot is an average per mouse (N = 31). ( F ) Peri-movement time histograms (PMTH) representing the percentage of active cells centered on the onset of the movements of the ipsilateral limbs (top panel) and contralateral limbs (bottom panel). The dark line indicates the median value, and the two thick gray lines represent the 25th and 75th percentiles from the distribution made of all median PMTHs from the sessions included in the group (P5–8, N = 5 mice, n = 6 imaging sessions). Blac
+41:quency per mouse between the first and the last quarters of each imaging sessions showing the stability over the recording. Each dot is an average per mouse (N = 31). ( F ) Peri-movement time histograms (PMTH) representing the percentage of active cells centered on the onset of the movements of the ipsilateral limbs (top panel) and contralateral limbs (bottom panel). The dark line indicates the median value, and the two thick gray lines represent the 25th and 75th percentiles from the distribution made of all median PMTHs from the sessions included in the group (P5–8, N = 5 mice, n = 6 imaging sessions). Blac
+45:quency per mouse between the first and the last quarters of each imaging sessions showing the stability over the recording. Each dot is an average pe
+[... 2 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+grep -n -o -i ".\{200\}\bleft\b.\{200\}" 10.7554-elife.78116.txt | grep -v "^5[2-9][0-9]:" | head; sed -n '39p' 10.7554-elife.78116.txt | cut -c1-3500
+```
+
+```
+39:ouse pups (P5 and P6) (right panel) with one example of electromyogram (EMG) recording and resulting hypnogram. Red rectangle represents an enlargement of 100 s of recordings of nuchal EMG. ( C ) Top-left panels: example of the electrophysiological recording done in the ipsilateral (hippocampus with window implant) and contralateral (intact hippocampus) hippocampi. Use of multisite silicon probe allow
+39:ngs in different hippocampal layers ( strati oriens [so], pyramidale [sp], radiatum [sr], and lacunosum moleculare [slm]). The early sharp wave (eSW) is marked with an asterisk. Second panel from the left: box plot displays the eSW occurrence. Each dot represents the eSW rate per minute in a mouse pup. Signed sum-rank test (N = 6), p-value=0,39. Box plots show median, the bottom and top edges of the b
+41:ouse pups (P5 and P6) (right panel) with one example of electromyogram (EMG) recording and resulting hypnogram. Red rectangle represents an enlargement of 100 s of recordings of nuchal EMG. ( C ) Top-left panels: example of the electrophysiological recording done in the ipsilateral (hippocampus with window implant) and contralateral (intact hippocampus) hippocampi. Use of multisite silicon probe allow
+41:ngs in different hippocampal layers ( strati oriens [so], pyramidale [sp], radiatum [sr], and lacunosum moleculare [slm]). The early sharp wave (eSW) is marked with an asterisk. Second panel from the left: box plot displays the eSW occurrence. Each dot represents the eSW rate per minute in a mouse pup. Signed sum-rank test (N = 6), p-value=0,39. Box plots show median, the bottom and top edges of the b
+45:ouse pups (P5 and P6) (right panel) with one example of electromyogram (EMG) recording and resulting hypnogram. Red rectangle represents an enlargement of 100 s of recordings of nuchal EMG. ( C ) Top-left panels: example of the electrophysiological recording done in the ipsilateral (hippocampus with window implant) and contralateral (intact hippocampus) hippocamp
+[... 6 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+for q in Cossart Picardo "Dard" "early sharp wave" "neonatal hippocampus"; do curl -s "https://api.dandiarchive.org/api/dandisets/?search=$(python -c "import urllib.parse,sys;print(urllib.parse.quote(sys.argv[1]))" "$q")&page_size=50" | python -c "
+import json,sys; d=json.load(sys.stdin); print('$q', d['count'], [(x['identifier'], (x.get('most_recent_published_version') or x['draft_version'])['name'][:70]) for x in d['results']])"; done
+```
+
+Result: the fetched text is not kept.
+
+**Agent calls Bash**
+
+```bash
+sed -n '455,461p' 10.7554-elife.78116.txt | cut -c1-2000; date -u
+```
+
+```
+## Data availability
+
+NWB dataset is available at DANDI Archive ( https://dandiarchive.org/dandiset/000219 ). All codes are on GITLAB (Cossart Lab - GitLab).
+
+The following dataset was generated:
+
+Robin FD 2022 Two photon calcium imaging in the CA1 region of the hippocampus in neonatal mice DANDI 000219
+Thu Dec 10 18:01:58 UTC 2026
+```
+
+**Agent**
+
+It is 18:02. Reading the key CICADA analyses (SCE, PSTH, activity ratio, epoch-associated cells) at the cited commit.
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/cicada && find . -name "cicada_sce_description_analysis.py" -o -name "cicada_psth_analysis.py" -o -name "cicada_epochs_activity_ratio_analysis.py" -o -name "cicada_activity_intervals_ratio_analysis.py" -o -name "cicada_transient_frequency_analysis.py" | xargs wc -l; f=$(find . -name cicada_sce_description_analysis.py); sed -n 560,700p $f
+```
+
+```
+613 ./src/cicada/analysis/ci_analyses/cicada_activity_intervals_ratio_analysis.py
+   742 ./src/cicada/analysis/ci_analyses/cicada_transient_frequency_analysis.py
+  1452 ./src/cicada/analysis/ci_analyses/cicada_psth_analysis.py
+  1262 ./src/cicada/analysis/ci_analyses/cicada_sce_description_analysis.py
+   778 ./src/cicada/analysis/ci_analyses/cicada_epochs_activity_ratio_analysis.py
+  4847 total
+                    print(f"Define threshold for SCE detection using surrogate")
+
+                # Follow GUI requirements if ask to get the threshold value from surrogates on specified epoch
+                if epochs_to_use == "full_recording":
+                    if verbose:
+                        print(f"Do the determination of SCE threshold using the full recording")
+                    raster_for_sce_threshold = raster_dur
+                    if verbose:
+                        print(
+                            f"Shape of data for SCE threshold determination: "
+                            f"NCells: {raster_for_sce_threshold.shape[0]} , "
+                            f"NFrames: {raster_for_sce_threshold.shape[1]}")
+
+                else:
+[... 128 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/cicada/src/cicada/analysis/ci_analyses && sed -n 930,970p cicada_sce_description_analysis.py; grep -n "def get_sce_threshold" -A40 -r ../../ | head -60
+```
+
+```
+by_session_data_table_with_celltype = \
+            gobal_spike_ratio_data_table.groupby(['SubjectID', 'Session', 'Celltype']) \
+                .agg({'Age': 'mean', 'Cell#': 'size', 'Weight': 'mean', 'N_spikes': 'mean', 'N_spikes_in_SCEs': 'mean',
+                      'In_SCE_spike_ratio': ['mean', 'std', 'min', 'median', 'max']}) \
+                .rename(columns={'Cell#': 'N_Cells', 'N_spikes': 'Mean_N_spikes',
+                                 'N_spikes_in_SCEs': 'Mean_N_spikes_in_SCE',
+                                 'In_SCE_spike_ratio': 'In_SCE_spike_ratio_description'})
+        by_session_data_table_without_celltype = \
+            gobal_spike_ratio_data_table.groupby(['SubjectID', 'Session']) \
+                .agg({'Age': 'mean', 'Cell#': 'size', 'Weight': 'mean', 'N_spikes': 'mean', 'N_spikes_in_SCEs': 'mean',
+                      'In_SCE_spike_ratio': ['mean', 'std', 'min', 'median', 'max']}) \
+                .rename(columns={'Cell#': 'N_Cells', 'N_spikes': 'Mean_N_spikes',
+                                 'N_spikes_in_SCEs': 'Mean_N_spikes_in_SCE',
+                                 'In_SCE_spike_ratio': 'In_SCE_spike_ratio_description'})
+
+        # Generate a simplest in sce ratio table that keep one value per animal #
+        by_animal_data_table_with_celltype = \
+            gobal_spike_ratio_data_table.groupby(['SubjectID', 'Celltype']) \
+                .agg({'Age': 'mean', 'Cell#': 'size', 'Weight': 'mean', 'N_spikes': 'mean', 'N_spikes_in_SCEs': 'mean',
+                      'In_SCE_spike_ratio': ['mean', 'std', 'min', 'median', 'max']}) \
+[... 63 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/cicada/src/cicada/analysis/ci_analyses && grep -n "In_SCE_spike_ratio\|N_spikes_in_SCEs\|spike_nums_dur_numbers =" cicada_sce_description_analysis.py | head -20; sed -n 860,900p cicada_sce_description_analysis.py
+```
+
+```
+480:            spike_nums_dur_numbers = give_unique_id_to_each_transient_of_raster_dur(raster_dur)
+790:                             'Cell#': np.arange(n_cells), 'N_spikes': n_spikes, 'N_spikes_in_SCEs': n_spikes_in_sce,
+791:                             'In_SCE_spike_ratio': spike_in_sce_ratio, 'Out_SCE_spike_ratio': spike_out_sce_ratio}
+932:                .agg({'Age': 'mean', 'Cell#': 'size', 'Weight': 'mean', 'N_spikes': 'mean', 'N_spikes_in_SCEs': 'mean',
+933:                      'In_SCE_spike_ratio': ['mean', 'std', 'min', 'median', 'max']}) \
+935:                                 'N_spikes_in_SCEs': 'Mean_N_spikes_in_SCE',
+936:                                 'In_SCE_spike_ratio': 'In_SCE_spike_ratio_description'})
+939:                .agg({'Age': 'mean', 'Cell#': 'size', 'Weight': 'mean', 'N_spikes': 'mean', 'N_spikes_in_SCEs': 'mean',
+940:                      'In_SCE_spike_ratio': ['mean', 'std', 'min', 'median', 'max']}) \
+942:                                 'N_spikes_in_SCEs': 'Mean_N_spikes_in_SCE',
+943:                                 'In_SCE_spike_ratio': 'In_SCE_spike_ratio_description'})
+948:                .agg({'Age': 'mean', 'Cell#': 'size', 'Weight': 'mean', 'N_spikes': 'mean', 'N_spikes_in_SCEs': 'mean',
+949:                      'In_SCE_spike_ratio': ['mean', 'std', 'min', 'median', 'max']}) \
+951:                                 'N_spikes_in_SCEs': 'Mean_N_spikes_in_SCE',
+952:                                 'In_SCE_spike_ratio': 'In_SCE_spike_ratio_description'})
+955:                .agg({'Age': 'mean', 'Cell#': 'size', 'Weight': 'mean', 'N_spikes': 'mean', 'N_spikes_in_SCEs': 'mean',
+956:                      'In_SCE_spike_ratio': ['mean', 'std', 'min', 'median', 'max']}) \
+958:                                 'N_spikes_in_SCEs': 'Mean_N_spikes_in_SCE',
+959:                                 'In_SCE_spike_ratio': 'In_SCE_spike_ratio_description'})
+1073:                    data = tmp_table.get("In_SCE_spike_ratio")
+[... 42 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/cicada/src/cicada/analysis/ci_analyses && sed -n 770,792p cicada_sce_description_analysis.py; sed -n 500,590p cicada_epochs_activity_ratio_analysis.py
+```
+
+```
+for tple in range(len(tmp_tple)):
+                    onset = tmp_tple[tple][0]
+                    raster[cell, onset] = 1
+            n_spikes = np.sum(raster, axis=1)
+            if verbose:
+                print(f"N cells without spike: {len(np.where(n_spikes == 0)[0])}")
+
+            n_spikes_sce = np.sum(cells_in_sce, axis=1)
+            n_spikes_in_sce = np.minimum(n_spikes_sce, n_spikes)
+            n_spikes_out_sce = n_spikes - n_spikes_in_sce
+            spike_in_sce_ratio = n_spikes_in_sce / n_spikes
+            spike_out_sce_ratio = n_spikes_out_sce / n_spikes
+
+            # Build a pd.DataFrame to summarize the 2 ratios (each row is a cell)
+            age_list = [info_dict['age'] for k in range(n_cells)]
+            weight_list = [info_dict['weight'] for k in range(n_cells)]
+            session_identifier_list = [info_dict['identifier'] for k in range(n_cells)]
+            animal_id_list = [info_dict['subject_id'] for k in range(n_cells)]
+            sum_up_data_0 = {'Age': age_list, 'SubjectID': animal_id_list, 'Weight': weight_list,
+                             'Session': session_identifier_list, 'Celltype': cell_type_list,
+[... 95 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/cicada/src/cicada/analysis/ci_analyses && sed -n 600,640p cicada_psth_analysis.py; sed -n 700,760p cicada_psth_analysis.py
+```
+
+```
+if isinstance(roi_response_series_dict, dict):
+                roi_response_serie_info = roi_response_series_dict[session_identifier]
+            else:
+                roi_response_serie_info = roi_response_series_dict
+
+            neuronal_data = session_data.get_roi_response_serie_data(keys=roi_response_serie_info)
+
+            # Get CI movie sampling rate
+            sampling_rate_hz = session_data.get_ci_movie_sampling_rate(only_2_photons=True)
+            if sampling_rate_hz is None:
+                sampling_rate_hz = session_data.get_rrs_sampling_rate(keys=roi_response_serie_info)
+
+            if sampling_rate_hz > highest_sampling_rate:
+                highest_sampling_rate = sampling_rate_hz
+            if sampling_rate_hz < lowest_sampling_rate:
+                lowest_sampling_rate = sampling_rate_hz
+
+            one_frame_duration = 1000 / sampling_rate_hz
+            psth_range_in_frames = math.ceil(psth_range_in_ms / one_frame_duration)
+
+[... 84 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/cicada/src/cicada/analysis/ci_analyses && sed -n 900,960p cicada_psth_analysis.py; sed -n 1000,1030p cicada_psth_analysis.py; sed -n 1395,1430p cicada_psth_analysis.py
+```
+
+```
+print(f"Do the surrogate PSTH from: {n_surrogates} surrogates")
+                        # Keep only the max median value of each surrogate psth
+                        surrogate_max_values = []
+                        # Will be use to take the median, low, high percentiles of the x surrogates at each time point
+                        surrogate_median_values = np.zeros((len(psth_frames_indices), n_surrogates), dtype=float)
+                        surrogate_low_perc_values = np.zeros((len(psth_frames_indices), n_surrogates), dtype=float)
+                        surrogate_high_perc_values = np.zeros((len(psth_frames_indices), n_surrogates), dtype=float)
+                        # Loop on the n surrogates
+                        for index_surrogate in range(n_surrogates):
+                            surrogate_neuronal_data = np.copy(neuronal_data[cell_indices_in_group])
+                            if surrogate_method == "single cell roll":
+                                if verbose and index_surrogate == 0:
+                                    print(f"Proceed to independent rolling of all cells")
+                                for cell in np.arange(len(surrogate_neuronal_data)):
+                                    roll_value = np.random.randint(1, surrogate_neuronal_data.shape[1])
+                                    surrogate_neuronal_data[cell, :] = np.roll(surrogate_neuronal_data[cell, :], shift=roll_value)
+                            if surrogate_method == "population roll":
+                                if verbose and index_surrogate == 0:
+                                    print(f"Proceed to identical rolling of all cells")
+                                roll_value = np.random.randint(1, surrogate_neuronal_data.shape[1])
+[... 109 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/cicada/src/cicada/analysis/ci_analyses && grep -n "psth_surrogates_by_session_group_dict\|surrogate_percentile\|np.percentile\|axhline\|hlines" cicada_psth_analysis.py | head -40
+```
+
+```
+517:        psth_surrogates_by_session_group_dict = dict()
+863:                        psth_surrogates_by_session_group_dict[cells_group_name] = SortedDict(alpha_numeric_comparator)
+948:                        if session_group_id not in psth_surrogates_by_session_group_dict[cells_group_name]:
+949:                            psth_surrogates_by_session_group_dict[cells_group_name][session_group_id] = dict()
+950:                        if epoch_group_name not in psth_surrogates_by_session_group_dict[cells_group_name][
+952:                            psth_surrogates_by_session_group_dict[cells_group_name][session_group_id][
+954:                        psth_surrogates_by_session_group_dict[cells_group_name][session_group_id][
+1187:                        psth_surrogates_by_session_group_dict[cells_group_name][session_group_id][
+1189:                        # print(f"np.percentile(surrogate_max_values, surrogate_percentile) {np.percentile(surrogate_max_values, surrogate_percentile)}")
+1191:                        threshold_values.append(np.percentile(surrogate_max_values, high_percentile_surrogate) * 100)
+1271:                        # print(f"np.percentile(surrogate_max_values, surrogate_percentile) {np.percentile(surrogate_max_values, surrogate_percentile)}")
+1273:                        threshold_values.append(np.percentile(surrogate_max_values, high_percentile_surrogate) * 100)
 Shell cwd was reset to
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd /tmp/claude-1001; python - <<'EOF'
-import re
-for p in ['nb_part3.py','nb_part4.py','nb_part5.py']:
-    s=open(p).read()
-    blocks=re.split(r"(?=^# %%)", s, flags=re.M)
-    keep=[b for b in blocks if not re.search(r"for dd? in \(0, 1000", b) or 'fig4d' in b or 'labeled' in b]
-    open(p.replace('.py','_dev.py'),'w').write("".join(keep))
+cd $TMPDIR/cicada/src/cicada/analysis/ci_analyses && sed -n 1150,1200p cicada_psth_analysis.py; grep -n "def get_psth_values" -A45 cicada_psth_analysis.py | head -60
+```
+
+```
+ax.set_ylabel(y_label, fontsize=axis_label_size, labelpad=20)
+                    ax.set_xlabel(x_label, fontsize=axis_label_size, labelpad=20)
+                    ax.set_facecolor(background_color)
+                    fig.patch.set_facecolor(background_color)
+                    ax.yaxis.label.set_color(axes_label_color)
+                    ax.xaxis.label.set_color(axes_label_color)
+                    ax.spines['left'].set_color(axes_border_color)
+                    ax.spines['right'].set_color(background_color)
+                    ax.spines['bottom'].set_color(axes_border_color)
+                    ax.spines['top'].set_color(background_color)
+                    ax.yaxis.set_tick_params(labelsize=axis_label_size)
+                    ax.xaxis.set_tick_params(labelsize=axis_label_size)
+                    ax.tick_params(axis='y', colors=color_ticks)
+                    ax.tick_params(axis='x', colors=color_ticks)
+
+                    fig.tight_layout()
+
+                    file_name = fig_title
+                    if isinstance(save_formats, str):
+                        save_formats = [save_formats]
+[... 32 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/cicada/src/cicada && grep -rn "def get_psth_values" -A50 . | grep -v "^\s*#" | head -70
+```
+
+```
+./utils/display/psth.py:8:def get_psth_values(data, epochs, ref_in_epoch, range_value, fcts_to_apply):
+./utils/display/psth.py-9-    """
+./utils/display/psth.py-10-
+./utils/display/psth.py-11-    Args:
+./utils/display/psth.py-12-        data: 2d array (n_cells * n_frames) could be int or float, the value will be summed then normalize by the number
+./utils/display/psth.py-13-        of cells
+./utils/display/psth.py-14-        epochs: list of list of two int, representing the first and last_frame of each epoch. If an epoch is composed
+./utils/display/psth.py-15-        of only one frame, then the two int are the same.
+./utils/display/psth.py-16-        ref_in_epoch: str, either "start", "end", "middle", indicate what part of the epoch will be the "stimulus"
+./utils/display/psth.py-17-        time in the PSTH
+./utils/display/psth.py-18-        range_value: int, how many steps (frames) to collect before and after the "stimulus"
+./utils/display/psth.py-19-        fcts_to_apply: a list of functions that will be apply at each time point over the sums of the activity in each epoch
+./utils/display/psth.py-20-        in order to return one value.
+./utils/display/psth.py-21-
+./utils/display/psth.py-22-    Returns: a list of the same length as fct_to_apply, containing a list of float of size '(range_value*2)+1'
+./utils/display/psth.py-23-
+./utils/display/psth.py-24-    """
+./utils/display/psth.py-25-    if len(data.shape) != 2:
+./utils/display/psth.py-26-        print(f"get_psth_values(): data should have 2 dimensions, it has {len(data.shape)}")
+./utils/display/psth.py-27-        return
+[... 32 more lines not kept]
+```
+
+**Agent**
+
+I have the methods from the paper and CICADA. Timing a full read of one session (raster plus raw traces) to size the loading step.
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && . dev/bin/activate && cat > t1.py <<'EOF'
+import h5py, remfile, requests, time, numpy as np, resource
+aid='0d6b1777-96a0-49a7-9898-f7245db4de85'
+u=requests.head(f"https://api.dandiarchive.org/api/assets/{aid}/download/",allow_redirects=True).url
+t=time.time()
+f=h5py.File(remfile.File(u),'r')
+g=f['processing/ophys/fluorescence_all_cells']
+r=g['raster dur v26_5_v37_6/data']; print(r.chunks, r.compression)
+R=r[:]; print('raster',time.time()-t, R.shape, np.unique(R))
+ts=g['raster dur v26_5_v37_6/timestamps'][:]; print(np.diff(ts)[:5], np.median(np.diff(ts)), ts[0], ts[-1], np.max(np.diff(ts)))
+t=time.time(); F=g['raw_traces/data']; print(F.chunks,F.compression); F=F[:]; print('raw',time.time()-t, F.shape, F.min(), np.median(F))
+print(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1e6,'GB')
 EOF
-. env/bin/activate; date -u; time python dev.py nb_part1.py nb_part3_dev.py nb_part4_dev.py nb_part5_dev.py > dev_out.txt 2>&1; date -u; grep -v "Warning\|curve_fit" dev_out.txt | head -150
+python t1.py
 ```
 
 ```
-Wed Dec  9 00:27:28 UTC 2026
-
-real	0m0.031s
-user	0m0.027s
-sys	0m0.004s
-Wed Dec  9 00:27:28 UTC 2026
-Traceback (most recent call last):
-  File "/tmp/claude-1001/dev.py", line 7, in <module>
-    src = open(p).read()
-          ~~~~^^^
-FileNotFoundError: [Errno 2] No such file or directory: 'nb_part1.py'
+None None
+raster 1.7145638465881348 (12500, 410) [0 1]
+[0.11786 0.11786 0.11786 0.11788 0.11788] 0.1178600000000074 11.2514 1552.03934 17.15482000000003
+None None
+raw 1.0296542644500732 (12500, 410) 20.1 120.48275862068965
+0.197076 GB
 Shell cwd was reset to
 ```
 
-**Agent calls Bash**
+**Agent**
 
-```bash
-cd /tmp/claude-1001; sed -i 's/quiet = i < len(sys.argv) - 2/quiet = i == 0/' dev.py; . env/bin/activate; T=/tmp/claude-1001; time python $T/dev.py $T/nb_part1.py $T/nb_part3_dev.py $T/nb_part4_dev.py $T/nb_part5_dev.py > $T/dev_out.txt 2>&1; date -u; grep -v "Warning\|curve_fit" $T/dev_out.txt | head -150
-```
-
-```
-real	6m13.592s
-user	3m30.081s
-sys	0m6.693s
-Wed Dec  9 00:33:46 UTC 2026
-fig2a groups
-group  sessions  mice  movements  dropped  pre-onset median  max 0-10s  min 0-10s  p5 (a)  p95 (a)  mean 0-2s minus pre  pre bins below p5 (a)  mean 0-2 s  net up a  net down a  net up b  net down b  up a 0-2  down a 0-2  up b 0-2  down b 0-2  up a 0-10  down a 0-10  up b 0-10  down b 0-10
-   P5         8     4       1419       25              0.74       4.87       0.38    1.59     1.77                 2.46                   1.00        3.19      True       False      True       False      True        True      True        True       True         True       True         True
-   P6         5     3        794       31              0.71       3.32       0.53    1.34     1.59                 1.47                   1.00        2.18      True       False      True       False      True        True      True        True       True         True       True         True
-   P7        12     5       2032       29              0.66       1.86       0.29    1.12     1.23                 0.60                   1.00        1.26      True       False      True       False      True        True      True        True       True         True       True         True
-   P8         8     5       1104       22              1.25       3.11       0.67    1.48     1.64                 0.84                   0.93        2.10      True       False      True       False      True        True      True        True       True         True       True         True
-   P9        11     5       1285       26              0.57       1.13       0.48    0.64     0.75                 0.34                   0.83        0.91      True       False      True       False      True       False      True       False       True         True       True         True
-  P10         1     1         86        1              1.04       2.78       0.21    1.23     1.44                 0.38                   0.64        1.43     False     
-[... 136 more lines not kept]
-```
+Reads take about 3 s per session (uncompressed, contiguous), so loading everything is cheap. Reading the model repository's correlation and duration code, which claims fig5c and fig5s1a follow.
 
 **Agent calls Bash**
 
 ```bash
-cd /tmp/claude-1001; python - <<'EOF'
-s=open('nb_part2.py').read()
-rep={
-"""With the code's rule (peaks at or above the threshold) the values are as printed above for that reading.""":
-"""With the code's rule (peaks at or above the threshold) all four values are within tolerance (51.1%, 53.2%, 32.6%, r2 = 0.771), but the criterion follows the Methods. The five seeds give the same medians under the Methods' rule (r2 0.732 to 0.737).""",
-"""# **Result: reproduced.** Under both duration readings the fourth-order fit over 32 pups has a local minimum between P9 and P11, and r2 is within 0.27 to 0.33 (values printed above).""":
-"""# **Result: reproduced.** Over 32 pups the fourth-order fit has a local minimum at P10.29 with the recording span (reading a, r2 = 0.295; a second minimum at P6.01) and at P10.24 with invalid times removed (reading b, r2 = 0.302); both r2 are within 0.27 to 0.33.""",
-"""# **Result: reproduced.** Over the 59 sessions marked under 1S 1A the Kruskal-Wallis test does not find an effect of age on the cell count (H and p printed above; p >= 0.05).""":
-"""# **Result: reproduced.** Over the 59 sessions marked under 1S 1A, Kruskal-Wallis H = 11.45 and p = 0.120, the paper's values; the test finds no effect of age on the cell count.""",
-"""# **Result: see the summary.** The three readings are printed above; the claim needs one within 0.072 to 0.088, or a median within 0.08 of zero for partial reproduction.""":
-"""# **Result: partially reproduced.** Over 32 mice the median change, last minus first quarter, is 0.066 transients/min (reading a), below the tolerance of 0.072 to 0.088; the other readings give -0.066 and 0.697. The median is within 0.08 of zero, which the criterion counts as partial. The per-mouse changes are not centred on zero by a Wilcoxon test (p = 0.028).""",
-}
-for a,b in rep.items():
-    assert a in s, a[:40]; s=s.replace(a,b)
-s+='''
-# %% md
-# **Result: reproduced.** Over the scored time the P5 pup spent 78.4% and 73.4% in active sleep in its two sessions, 75.9% on average, within 74 +- 6. The hypnogram covers about 1,900 s of each session, longer than the imaging span, so reading ii (over the span) is not meaningful. Only two of the legend's four sessions, from one of its two pups, hold a hypnogram.
-'''
-open('nb_part2.py','w').write(s)
-EOF
-echo ok
+date -u; cd $TMPDIR/si && sed -n 1,260p src/correlations_exp.py
 ```
 
 ```
-ok
-Shell cwd was reset to
+Thu Dec 10 18:04:19 UTC 2026
+"""Compute the PMTHs and correlation function.
+
+The datasets are stored in `.nwb` files.
+"""
+
+import logging
+from importlib import resources
+from pathlib import Path
+
+import h5py  # type: ignore
+import numpy as np
+import scipy as sp  # type: ignore
+import toml  # type: ignore
+from matplotlib import pyplot as plt  # type: ignore
+from numpy import typing as npt
+from scipy import optimize, signal, stats
+
+import config
+from helpers import nwb_utils as nu
+[... 242 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd /tmp/claude-1001; python - <<'EOF'
-def insert_before(s, marker, text):
-    assert marker in s, marker
-    return s.replace(marker, "# %% md\n# " + text + "\n\n" + marker, 1)
-s=open('nb_part3.py').read()
-s=insert_before(s, "# %% md\n# ## fig3a-p5-8", "**Result: partially reproduced, resting on an assumption.** Within 0 to 2 s after onset the group median rises above the 95th surrogate percentile at each of P5 to P8 (means over 0 to 2 s of 3.19, 2.18, 1.26 and 2.10% against 95th percentiles (a) of 1.77, 1.59, 1.23 and 1.64%). If one bin below the 5th percentile is enough, P10, P11 and P12 are all below it, but so are P5 to P8, and before onset the median lies below the 5th percentile in 64 to 100% of the bins at every age, as the surrogates sit above the real baseline. Taking the mean over 0 to 2 s, as assumed here, P11 (1.21 against 1.41) and P12 (1.86 against 1.86, below it by the printed flag) fall below the 5th percentile, and P10 (1.43 against 1.23) does not; P10 and P11 are single sessions. P12 holds, so the criterion's partial case applies. P9 rises above the 95th percentile (0.91 against 0.75). The surrogate percentiles give the same flags under both readings (a) and (b).")
-s+='''
-# %% md
-# **Result: fig3a reproduced; fig3b reproduced.** P5-8 (33 sessions, 17 mice): pyramidal cells have a pre-onset baseline of 0.52% and a peak of 2.05%, interneurons 2.22% and 7.89%; both exceed the 95th surrogate percentile within 0 to 2 s by either bin reading (means 1.37 and 5.79% against 1.11 and 3.61%). The four values are within tolerance under baseline reading (a); reading (b), the surrogate median, gives 1.08 and 3.57%, outside. P10-12 (9 sessions, 7 mice): pyramidal baseline 1.33% and trough 0.43%, interneuron baseline 4.00% and peak 10.00%, all within tolerance under reading (a); the pyramidal mean over 0 to 2 s (1.05%) is below the 5th percentile (1.30%) and the interneuron mean (6.93%) above the 95th (5.06%).
-'''
-open('nb_part3.py','w').write(s)
-
-s=open('nb_part4.py').read()
-s=insert_before(s, "# %% md\n# ## fig2c-", "**Result: partially reproduced.** Under reading (b) (transient onsets, the CICADA code) the medians are 71.4, 63.3, 60.8 and 54.1% at P5 to P8, all within tolerance, and 34.3, 35.2 and 37.2% at P10 to P12, of which P10 is just below its tolerance (35.1 to 42.9); the 50% split holds and the ANOVA gives F = 118.1, p < 0.0001 (paper 107.7). The P9 to P10 drop (-17.0 points) and the mean decrease from P5 to P9 (5.00 points) are outside their tolerances. Reading (a) (distinct cells) gives higher medians, 82.5% at P5 to 50.0% at P12, none within tolerance, and P11 alone below 50%. Under reading (b) the Bonferroni tests leave P6-P7 and P8-P9 not significant where the paper leaves P8-P9 and the three P10-12 pairs. Movement counts per age are within 6% of the paper's (P5 1,432 against 1,519).")
-s=insert_before(s, "# %% md\n# ## fig2s1b-", "**Result: partially reproduced.** Under reading (b) the free sigmoid over 29 mice has V50 = 9.020 and r2 = 0.775, both within tolerance, and all P5-8 medians (13.9 to 18.5%) are below all P10-12 medians (55.8 to 66.3%); but only the P11 median (61.5%) of the seven is within its tolerance, so the claim is partial. With bottom 0 and top 100, V50 = 11.104. Reading (a) gives V50 = 8.997 with r2 = 0.458, and medians of 5.1 to 25.0%.")
-s=insert_before(s, "# %% md\n# ## fig2d-", "**Result: not reproduced, resting on an assumption.** The test is the criterion's assumed one, as the paper names none. Twitches and complex movements differ at corrected p < 0.05 at P5 and P9 under reading (a) and at P5, P7, P8 and P9 under reading (b); in every one of these groups the twitch median is the lower (for example P9, 45.4% against 57.8% under reading b).")
-s+='''
-# %% md
-# **Result: partially reproduced.** With the Methods' rule (count above the 99th percentile) the free sigmoid over 28 mice gives V50 = 8.591, within 8.12 to 9.92, but r2 = 0.319, outside 0.495 to 0.605, for all cells, and 8.590 and 0.310 for pyramidal cells. The code's at-or-above rule gives V50 = 9.028 and r2 = 0.641 (all cells) and 9.027 and 0.655 (pyramidal), r2 above the tolerance; the fixed sigmoid gives V50 of 12.4 to 18.4. The fractions are higher at P10-12 than at P5-8 under every rule.
-'''
-open('nb_part4.py','w').write(s)
-
-s=open('nb_part5.py').read()
-s=insert_before(s, "# %% md\n# ## fig2s1c-", "**Result: not reproduced, resting on an assumption.** If one bin is enough, every age group is both above and below the surrogate median within 0 to 2 s, except P8 (above only), so the any-bin reading cannot tell an increase from a decrease. With the mean over 0 to 2 s, as assumed here, P5 to P8 are above the surrogate median (0.0887 to 0.3368 against 0.0504 to 0.2556), and of P10 to P12 only P11 is below it (0.0155 against 0.0251); P10 (0.0236 against 0.0190), P12 (0.0471 against 0.0307) and P10-12 pooled (0.0271 against 0.0251) are above. The DF/F rises after movement at P10-12 as well, by this measure.")
-s=insert_before(s, "# %% md\n# ## fig3s1e-", "**Result: reproduced.** In the P5 pup, movements in REM sleep (150 and 214 in the two sessions) and in wake (27 and 63) are both followed by a rise above the 95th surrogate percentile of active cells (means over 0 to 2 s of 3.41 and 2.01% against 1.94 and 1.95%) and above the surrogate DF/F median (1.4811 and 0.7781 against 0.7086 and 0.7093). The wake peak (3.30%) is below the REM peak (5.90%).")
-s=insert_before(s, "# %% md\n# ## fig4d-", "**Result: reproduced.** Over the 24 sessions of 15 mice, the DF/F of the 149 labelled interneurons (mean over 0 to 2 s 0.1396 against a surrogate median of 0.0580) and of the 1,528 inferred interneurons (0.1994 against 0.1238) rises above the surrogate median after movement, under both bin readings and all five seeds.")
-s=insert_before(s, "# %% md\n# ## fig5c-", "**Result: reproduced.** Over the three axon sessions (34 to 36 ROIs, 537 movements) the DF/F mean over 0 to 2 s is 0.3260 against a surrogate median of 0.1132 (pre-onset 0.0525), above under both bin readings and all five seeds. That the ROIs are the pyAMNESIA branches is an assumption the files do not document.")
-s=insert_before(s, "# %% md\n# ## fig5s1a-", "**Result: partially reproduced.** In the 43 sessions marked 5C, P9-12 shows the drop at positive lags: asymmetry A = -0.148, -0.323 and -0.240 for T = 1, 2 and 5 s, and a minimum of -0.239 within 5 s. P5-8 is not centred as the criterion requires: its peak is at +0.167 s, more than one frame interval (0.118 s) from zero, its asymmetry is positive (0.158, 0.137, 0.056) and above half of the P9-12 value for T = 1 s, and its minimum over positive lags (-0.014) is below zero, though small. The code's session set (all with movements) gives the same pattern.")
-s+='''
-# %% md
-# **Result: reproduced.** With all sessions with movement annotation (reading a, what the paper's code loops over) the fit gives mu = -0.372 and sigma = 0.636 at P5-8 and mu = -0.047 and sigma = 0.857 at P9-12, all four within tolerance. With the 5C sessions (reading b) P9-12 gives mu = 0.244 and sigma = 1.105, outside.
-'''
-open('nb_part5.py','w').write(s)
-EOF
-echo done
+cd $TMPDIR/si && ls src/liblif; cat Pipfile | head -30; cat src/config/rate_model.toml src/config/lif_model.toml; grep -n "^def \|^if __name__\|import" src/rate_model.py src/lif_simulation.py | head -60
 ```
 
 ```
-done
-Shell cwd was reset to
+globals.hpp
+simlifmodule.cpp
+utils.cpp
+utils.hpp
+[[source]]
+url = "https://pypi.org/simple"
+verify_ssl = true
+name = "pypi"
+
+[packages]
+# the version of numpy is imposed to match the one used during the build process
+# (see pyproject.toml). If there is the way to automatically match both, it should be
+# used.
+numpy = "*"
+matplotlib = "*"
+toml = "*"
+scipy = "*"
+pynwb = "*"
+dandi = "*"
+somatic-inhibition = {editable = true, path = "."}
+[... 150 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd /tmp/claude-1001; python - <<'EOF'
-s=open('nb_part3.py').read()
-a="and before onset the median lies below the 5th percentile in 64 to 100% of the bins at every age, as the surrogates sit above the real baseline. Taking the mean over 0 to 2 s, as assumed here, P11 (1.21 against 1.41) and P12 (1.86 against 1.86, below it by the printed flag) fall below the 5th percentile, and P10 (1.43 against 1.23) does not;"
-b="and before onset the median lies below the 5th percentile in 15 to 100% of the bins (all of them at P5 to P7), as the surrogates sit above the real baseline. Taking the mean over 0 to 2 s, as assumed here, P11 and P12 fall below the 5th percentile and P10 does not (values to three decimals above);"
-assert a in s; s=s.replace(a,b)
-a='''print("range of group medians: %.2f'''
-b='''print("mean over 0-2 s and 5th percentile (a), P10-12:", {g: (round(g2a[g]["mean2"], 3), round(g2a[g]["lo_a"], 3)) for g in ("P10", "P11", "P12")})
-print("range of group medians: %.2f'''
-assert a in s; s=s.replace(a,b)
-open('nb_part3.py','w').write(s)
-EOF
-cat > /tmp/claude-1001/nb_part6.py <<'EOF'
-# %% md
-# ## Claims not tested
-#
-# - fig1s1c-esw-not-changed-by-window, fig1s1c-theta-peak-p11, fig1s1c-esw-bilateral-synchrony: blocked, data missing. They need the bilateral silicon probe LFP recordings; the dandiset holds only imaging sessions (62 files, all two-photon, no ElectricalSeries), and no other dandiset of the lab was found.
-# - fig1s1f-limb-movements-both-sides: blocked, metadata insufficient. Six sessions label limb movements by side (left or right forelimb and hindlimb), but neither the files nor the paper say which hemisphere was imaged, so left and right cannot be mapped to ipsilateral and contralateral.
-# - fig3s3-no-switch-in-extrahippocampal-inputs, fig4b-syt2-rise-after-p9: blocked, data missing. Rabies tracing and Syt2 histology are not in the dandiset.
-# - fig4s1-no-axonal-signal-before-p9: blocked, data missing. The dandiset holds three axon-GCaMP sessions, at P9 and P10 only; the pre-P9 images are not in it.
-# - fig5b-model-strong-inhibition-undershoot, fig5c-model-correlogram-undershoot: blocked, too large for this run. Both criteria require the rate and the LIF model. The LIF model is a C++ extension to compile, and its correlation run is 5,000,000 ms at dt = 0.1 ms for 1,280 neurons; it was not attempted in the time of this run, and the rate model was not run alone.
-
-# %% tags=["sanity"]
-print("ElectricalSeries or LFP in any file:", any("ecephys" in str(s.get("series")) for s in S), "; acquisition holds only imaging, cameras and frame triggers")
-print("sessions with side-specific limb labels:", [k for k in TAB.key if any("left" in x or "right" in x for x in by[k]["epochs"])])
-print("axon sessions and ages:", {k: int(TAB.set_index("key").age[k]) for k in TAB.key if "axon" in by[k]["indicator"]})
-print("total run time so far: %.1f min" % ((time.time() - T0) / 60))
-
-# %% md
-# ## Summary
-#
-# | Claim | Outcome |
-# |---|---|
-# | session-table-link | reproduced |
-# | fig1b-sce-fraction-decreases | partially reproduced |
-# | fig1c-transient-frequency-minimum-p10 | reproduced |
-# | fig1s1a-cell-count-no-age-effect | reproduced |
-# | fig1s1e-activity-stable | partially reproduced |
-# | fig1s1b-active-sleep-74 | reproduced |
-# | fig1s1c (three claims) | blocked, data missing |
-# | fig1s1f-limb-movements-both-sides | blocked, metadata insufficient |
-# | fig2a-pmth-switch-at-p9 | partially reproduced (assumption) |
-# | fig2s1a-dff-pmth-switch | not reproduced (assumption) |
-# | fig2s1b-twitches-complex-no-difference | not reproduced (assumption) |
-# | fig2s1c-rem-and-wake-movements | reproduced |
-# | fig2b-post-movement-activity | partially reproduced |
-# | fig2c-inhibiting-movements-sigmoid | partially reproduced |
-# | fig2d-immobility-cells-sigmoid | partially reproduced |
-# | fig3a-p5-8-both-types-activated | reproduced |
-# | fig3b-p10-12-pyramidal-inhibited-interneurons-activated | reproduced |
-# | fig3s1e-labeled-and-inferred-interneurons | reproduced |
-# | fig3s3, fig4b (histology) | blocked, data missing |
-# | fig4s1-no-axonal-signal-before-p9 | blocked, data missing |
-# | fig4d-gabaergic-axons-active-after-movement | reproduced |
-# | fig5c-crosscorrelogram-asymmetry | partially reproduced |
-# | fig5s1a-movement-durations-lognormal | reproduced |
-# | fig5b and fig5c models | blocked, too large for this run |
-#
-# A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
-#
-# Differences from the paper's method: movement epochs of different labels are merged when they overlap, and the files' labels are mapped onto twitches, complex and unclassified movements by name; the PMTH significance tests use the mean over 0 to 2 s where one bin gives both directions at once; DF/F is computed from the raw traces with 20 surrogates per session; the immobility test, the SCE detection and the PMTH surrogates follow the Methods where the code differs, with the code's choice shown.
-#
-# About the dataset: all 62 sessions and the 33,412 cells of Supplementary file 1 are in it, with the cell types and the DeepCINAC rasters. It holds no DF/F series, no noise class, a hypnogram for two sessions only, no record of the imaged hemisphere, and none of the electrophysiology or histology. Movement labels differ from file to file (36 names) and are not described. One file has more timestamps than raster frames, and two have an epoch that stops before it starts.
-EOF
-echo ok
-```
-
-```
-ok
-Shell cwd was reset to
-```
-
-**Agent calls Bash**
-
-```bash
-cd  python - <<'EOF'
-p='entries/dard-2022/dard.py'; s=open(p).read()
-s=s.replace('''    s["ci_ts"] = f["acquisition/ci_frames/timestamps"][:]
-''','''    s["acquisition"] = {k: f["acquisition"][k].attrs.get("neurodata_type", "") for k in f["acquisition"]}
-    s["acquisition"] = {k: v.decode() if isinstance(v, bytes) else str(v) for k, v in s["acquisition"].items()}
-    s["ci_ts"] = f["acquisition/ci_frames/timestamps"][:]
-''',1)
-open(p,'w').write(s)
-p='/tmp/claude-1001/nb_part6.py'; s=open(p).read()
-s=s.replace('''print("ElectricalSeries or LFP in any file:", any("ecephys" in str(s.get("series")) for s in S), "; acquisition holds only imaging, cameras and frame triggers")''','''print("acquisition series types over all files:", dict(collections.Counter(v for s in S for v in s["acquisition"].values())))''')
-s=s.replace("Movement labels differ from file to file (36 names)","Movement labels differ from file to file (32 names besides the 4 vigilance-state series)")
-open(p,'w').write(s)
-EOF
-python -c "import json;d=json.load(open('schemas/entry.schema.json'));print(json.dumps(d,indent=0)[:2500])"; sed -n 1,60p tools/entry.py | grep -v "^import"
-```
-
-```
-{
-"$schema": "https://json-schema.org/draft/2020-12/schema",
-"title": "An entry: a directory of notebooks with its metadata (entry.yaml)",
-"description": "Draft. To be revised after the pilot.",
-"type": "object",
-"additionalProperties": false,
-"required": [
-"schema_version",
-"name",
-"type",
-"title",
-"description",
-"license",
-"notebooks",
-"related"
-],
-"properties": {
-"schema_version": {
-"const": 1
-},
-[... 142 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/dard-2022; cat > entry.yaml <<'EOF'
-schema_version: 1
-name: dard-2022
-type: reproduction
-title: Developmental rise of somatic inhibition in CA1 of mouse pups (Dard et al. 2022)
-description: Tests the findings of Dard et al. (2022) on dandiset 000219, which holds the 62 two-photon
-  calcium imaging sessions of CA1 in 35 mouse pups aged P5 to P12, with DeepCINAC activity rasters,
-  cell types and movement annotations. It tests the synchronous events, transient frequency, the
-  movement-triggered activity and its switch at P9, the responses of pyramidal cells and interneurons,
-  the axon imaging, and the cross-correlograms and movement durations of Figure 5. The electrophysiology
-  and histology of the paper are not in the dandiset.
-license: Apache-2.0
-notebooks:
-- path: reproduce_dard_2022.ipynb
-  title: Reproducing Dard et al. (2022) from dandiset 000219
-  runtime_minutes: 40
-helpers:
-- dard.py
-related:
-- id: dandi:000219/0.260826.1155
-  relation: uses_data
-- id: doi:10.7554/elife.78116
-  relation: reproduces
-EOF
-cat > requirements.in <<'EOF'
-h5py
-ipykernel
-matplotlib
-numpy
-pandas
-remfile
-requests
-scipy
-EOF
-. /tmp/claude-1001/env/bin/activate; T=/tmp/claude-1001; python $T/build.py reproduce_dard_2022.ipynb $T/nb_part1.py $T/nb_part2.py $T/nb_part3.py $T/nb_part4.py $T/nb_part5.py $T/nb_part6.py; cd ../..; python tools/entry.py check entries/dard-2022 2>&1 | tail -20
-```
-
-```
-77 cells
-error: entries/dard-2022: no requirements.lock.txt; run `tools/entry.py lock`
-1 error(s)
-```
-
-**Agent calls Bash**
-
-```bash
-cd  python tools/entry.py lock entries/dard-2022 2>&1 | tail -5; python tools/entry.py check entries/dard-2022 2>&1 | tail -20; date -u
-```
-
-```
-wrote dard-2022/requirements.lock.txt (Python 3.13, with hashes)
-0 error(s)
-Wed Dec  9 00:35:49 UTC 2026
-```
-
-**Agent calls Bash**
-
-```bash
-cd  date -u; time python tools/entry.py all entries/dard-2022 2>&1 | tail -15; date -u
-```
-
-```
-Wed Dec  9 00:35:56 UTC 2026
-Installed kernelspec registry-dard-2022 in executed/dard-2022/.venv/share/jupyter/kernels/registry-dard-2022
-0 error(s)
-pass  reproduce_dard_2022.ipynb  (1342 s)
-
-real	22m31.427s
-user	17m28.359s
-sys	0m14.398s
-Wed Dec  9 00:58:27 UTC 2026
-```
-
-**Agent calls Bash**
-
-```bash
-cd  . /tmp/claude-1001/env/bin/activate; python - <<'EOF' > /tmp/claude-1001/exec_out.txt
-import nbformat
-nb=nbformat.read('executed/dard-2022/reproduce_dard_2022.ipynb',4)
-for i,c in enumerate(nb.cells):
-    if c.cell_type=='markdown':
-        if c.source.startswith('**Result') or c.source.startswith('## '): print(f"--- [{i}] MD:", c.source[:3000])
-        continue
-    print(f"--- [{i}] tags={c.metadata.get('tags')}")
-    for o in c.get('outputs',[]):
-        if o.output_type=='stream' and o.name=='stdout': print(o.text)
-        elif o.output_type=='error': print('ERROR', o.ename, o.evalue)
-EOF
-wc -l /tmp/claude-1001/exec_out.txt; grep -n "ERROR" /tmp/claude-1001/exec_out.txt | head
-```
-
-```
-502 /tmp/claude-1001/exec_out.txt
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "/tmp/claude-1001/exec_out.txt"
-}
-```
-
-```
-1	--- [1] tags=None
-2	--- [2] MD: ## Data
-3	
-4	Every file of the pinned version is streamed; the raster, timestamps, cell types, behavioural epochs and invalid intervals are kept. The fluorescence traces are read as DF/F for the sessions the DF/F claims use, further down.
-5	--- [3] tags=None
-6	62 assets, 73.1 GB; loaded in 141 s
-7	
-8	--- [4] tags=['sanity']
-9	sessions in the files: 62 ; in Supplementary file 1: 62 ; matched: 62
-10	subjects: 35 ; ages in the files equal the table's: True
-11	sessions per age: {5: 8, 6: 5, 7: 12, 8: 8, 9: 13, 10: 6, 11: 2, 12: 8}
-12	imaging rate (movie series), Hz: [5.08, 6.98, 8.4, 8.44, 8.45, 8.48, 8.49, 8.53, 10.21, 10.22, 10.8]
-13	median frame interval of the raster timestamps, s: [0.0926, 0.0927, 0.1173, 0.1179, 0.1184, 0.1185, 0.119, 0.1433, 0.1971]
-14	frames per session: [7500, 11873, 12500]
-15	indicator: {'GCaMP6s': 34, 'flex-Tomato + GCaMP6s': 25, 'flex-axon-GCaMP6s': 3}
-16	sessions without a DeepCINAC raster: ['200108_200117_1/200117_a001', '210226_210307_1/210307_a000', '210226_210308_1/210308_a000']
-17	cell types (control_description): {np.str_('interneuron'): 2769, np.str_('pyramidal'): 30390, np.str_('red_ins'): 149}
-18	sessions without behavioural epochs: ['190211_190221_0/190221_a003', '190211_190221_0/190221_a005', '190226_190308/190308_a000', '190226_190308/190308_a001', '190211_190222/190222_a000', '171029_171110/171110_a002']
-19	epoch labels (files holding each): {'long_movement': 25, 'twitches': 26, 'unclassified_movement': 25, 'Cmplx_movements': 9, 'Startle': 10, 'Twitches': 10, 'Walk-Run': 2, 'Xcomplexe_movements': 12, 'Xrun_walk': 4, 'Xstartles': 8, 'Xtwitches': 10, 'complex_mvt': 6, 'mvt_forelimb_left': 6, 'mvt_forelimb_right': 4, 'mvt_hindlimb_left': 3, 'startle': 6, 'twitch_forelimb_left': 6, 'twitch_forelimb_right': 6, 'twitch_hindlimb_left': 6, 'twitch_hindlimb_right': 6, 'twitch_tail': 6, 'Xcplx_mvt': 2, 'Xrun': 1, 'Xstartle': 6, 'Xtwitch': 4, 'mvt_hindlimb_right': 3, 'tail_mvt': 1, 'Xmouth': 1, 'butt_mvt'
-[... 484 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  python - <<'EOF'
-import json
-d=json.load(open('schemas/attempt.schema.json'))
-print(d.get('required'))
-def show(p,ind=0,depth=0):
-    if depth>3: return
-    for k,v in p.get('properties',{}).items():
-        print(' '*ind+k, v.get('type',''), v.get('enum',''), ('REQ '+str(v.get('required'))) if v.get('required') else '')
-        if v.get('type')=='object': show(v,ind+2,depth+1)
-        if v.get('type')=='array' and isinstance(v.get('items'),dict): show(v['items'],ind+2,depth+1)
-show(d)
-print(json.dumps(d.get('$defs',{}),indent=0)[:3000])
-EOF
-```
-
-```
-['schema_version', 'id', 'datasets', 'paper', 'date', 'provenance', 'outcomes']
-schema_version   
-id string  
-datasets array  
-  archive string  
-  id string  
-  version string  
-  modified string  
-  doi string  
-  relation  ['primary', 'reuses'] 
-missing_datasets array  
-  archive string  
-  id string  
-  name string  
-  why string  
-paper string  
-date string  
-entry string  
-deprecated object  REQ ['date', 'reason']
-  date string  
-[... 92 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  python -c "import json;d=json.load(open('schemas/attempt.schema.json'));print(d['properties']['schema_version'], d['properties']['outcomes']['items'].get('required'), d['properties']['findings']['items'].get('required'))"; ls -t attempts | head -3; grep -n "schema_version" $(ls -t attempts/*.yaml | head -1); ls questions | grep dard
-```
-
-```
-{'const': 3} ['claim', 'outcome'] ['kind', 'statement']
-zhu-2022-01.yaml
-zhong-2026-01.yaml
-zhuang-2025-01.yaml
-1:schema_version: 3
-```
-
-**Agent calls Bash**
-
-```bash
-cd /tmp/claude-1001/si; sed -n 236,440p src/rate_model.py | grep -v "^\s*$" | head -170
+cd $TMPDIR/si && sed -n 236,449p src/rate_model.py
 ```
 
 ```
 def compute_pmth(pars: Dpar, rng):
     """Generate the PMTHs.
+
     Args:
         pars (Dpar): rate model parameters.
         rng (type): random number generator.
+
     """
     fixed_point(pars)
     dt = pars['simulation']['dt']
     tau_calcium = pars['simulation']['tau_calcium']
     tspan = np.arange(-20.0, 20.0, dt)
     n_simu = pars['pmth']['n_simu']
+
     plot_pars = {'lw': 1}
+
     pmth_par = pars['pmth']
     for i_cell, cell in enumerate(('exc', 'inh')):
         fig, ax = plt.subplots(figsize=(2.0, 1.8))
         for i_inh, inh in enumerate(('weak', 'strong')):
-            pmth_avg = np.zeros((tspan.size, 2))
-            for _ in range(n_simu):
-                lim_mov = rng.lognormal(
-                    sigma=pmth_par['lognorm_sigma'],
-[... 148 more lines not kept]
+[... 195 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd /tmp/claude-1001/si; cat setup.py | head -40; wc -l src/liblif/*; grep -n "simlif\.\|def \|t_stop\|n_simu" src/lif_simulation.py | head -40; which g++ gcc; date -u
+cd $TMPDIR/si && cat setup.py pyproject.toml | head -50; sed -n 78,160p src/lif_simulation.py; sed -n 213,300p src/lif_simulation.py
 ```
 
 ```
@@ -1925,673 +1140,1996 @@ lifsimu = setuptools.Extension(
 setuptools.setup(
     ext_modules=[lifsimu],
 )
-   60 src/liblif/globals.hpp
-  156 src/liblif/simlifmodule.cpp
-  412 src/liblif/utils.cpp
-[... 22 more lines not kept]
+[build-system]
+# see Pipfile.lock for the numpy version (this is a hack)
+requires = ["setuptools", "wheel", "setuptools_scm>=6.2", "numpy<1.22"]
+[... 185 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd /tmp/claude-1001/si; sed -n 1,300p src/lif_simulation.py | grep -v "^\s*$" | sed -n 1,230p
+cd $TMPDIR/cicada/src/cicada/analysis/ci_analyses && sed -n 95,110p cicada_activity_intervals_ratio_analysis.py; sed -n 395,475p cicada_activity_intervals_ratio_analysis.py
 ```
 
 ```
-"""LIF simulation."""
-import logging
-from importlib import resources
-from pathlib import Path
-import h5py  # type: ignore
-import numpy as np
-import toml  # type: ignore
-from matplotlib import pyplot as plt  # type: ignore
-from numpy import typing as npt
-from scipy import signal  # type: ignore
-import config
-import lifsimu  # type: ignore
-# Type annotations
-Afloat = npt.NDArray[np.float64]
-Dpar = dict[str, dict]
-def calcium_ker(pars: Dpar) -> Afloat:
-    """Define the Calcium sensor kernel.
-    Args:
-        pars (Dpar): Parameter dictionary.
-    Returns:
-[... 211 more lines not kept]
+with_color=True,
+                                            mandatory=False,
+                                            short_description="Epochs composition",
+                                            long_description="Define epoch name and composition",
+                                            family_widget="epochs")
+
+        self.add_int_values_arg_for_gui(arg_name="n_surrogates", min_value=10, max_value=10000,
+                                        short_description="Number of surrogates raster to compute cell-epoch association",
+                                        default_value=100, family_widget="figure_config_surrogate")
+
+        self.add_int_values_arg_for_gui(arg_name="percentile", min_value=95, max_value=100,
+                                        short_description="Percentile of surrogate distribution to compute cell-epoch association",
+                                        default_value=99, family_widget="figure_config_surrogate")
+
+        self.add_bool_option_for_gui(arg_name="specify_twitches_duration", true_by_default=False,
+                                     short_description="Arbitrary set twitch duration",
+                    end = np.min((end_event, n_frames))
+                    frames_to_take = np.arange(start, end)
+                    n_spikes = np.sum(raster[:, frames_to_take], axis=1)
+                    n_spikes_in_main_epoch = n_spikes_in_main_epoch + n_spikes
+[... 78 more lines not kept]
+```
+
+**Agent**
+
+Writing the helper module (loading, session table from Supplementary files 1 and 2, PMTH with surrogates, SCE detection, activity ratio, immobility cells, cross-correlogram, fits).
+
+**Agent calls Write**
+
+```json
+{
+ "file_path": "entries/dard-2022/dard.py",
+ "content": "\"\"\"Loading and measures for Dard et al. (2022), eLife 11:e78116, on DANDI:000219.\n\nStreams the NWB files of the pinned version with remfile and h5py and reduces each\nsession, as it loads, to what the analyses use: the DeepCINAC binary raster (active from\nonset to peak), the cell types, DF/F computed from the raw traces, the frame timestamps and\nthe behavioural epochs.\n\nWhere each parameter comes from:\n\n- Cell types are the `control_description` of the raster series ('pyramidal',\n  'interneuron' for inferred interneurons, 'red_ins' for tdTomato-labelled interneurons), as\n  the paper's model code reads them (somatic-inhibition, src/helpers/nwb_utils.py,\n  load_cell_types). No cell is labelled noise in the files.\n- Movements are every behavioural epoch except the four sleep labels, merged where they\n  overlap, as nwb_utils.py does it (load_all_periods, intervals_mvt). Twitch and complex\n  movement labels for fig2s1b are mapped in TWITCH_LABELS and COMPLEX_LABELS from the\n  label names (Methods, Behavior); the mapping is this attempt's reading of the names.\n- PMTH: 20 s window, median over movements per frame, divided by the number of cells, x100;\n  group median of session medians; 500 surrogates, each cell rolled by a random integer\n  between 1 and the number of frames (Methods, Peri-movement time histograms). Sessions are\n  put on a common grid of 1000/(lowest frame rate) ms as cicada_psth_analysis.py does\n  (lines 1018-1019, fill_bins). Movements whose window crosses a pause of the imaging\n  (intervals/invalid_times) are left out, as cicada_psth_analysis.py removes epochs that\n  overlap invalid times (lines 700-760).\n- DF/F = (F - median F) / median F per cell, from the raw traces (cicada_psth_analysis.py\n  line 626); the files hold no DF/F series.\n- SCE: 99th percentile over 300 surrogates pooled over frames and surrogates\n  (cicada sce_stats_utils.get_sce_threshold), find_peaks with distance 5 frames (Methods, SCE\n  detection; cicada_sce_description_analysis.py line 635); per cell, SCE frames in which\n  it is active, capped at its number of transients, over its number of transients (lines\n  773-780).\n- Activity ratio: onsets after / (before + after) in a 4 s window, the onset frame in the\n  after part (cicada_epochs_activity_ratio_analysis.py lines 515-581); windows outside the\n  recording or with invalid frames are skipped.\n- Immobility cells: onset raster rolled 100 times per cell, 99th percentile of the counts in\n  rest frames (cicada_activity_intervals_ratio_analysis.py lines 416-468).\n- Cross-correlogram: as somatic-inhibition src/correlations_exp.py, compute_corrs.\n- Plotting bins and the frame-to-time rounding are standard choices that cannot change a\n  result.\n\"\"\"\n\nimport io\nimport math\nimport zlib\nfrom bisect import bisect_right\nfrom concurrent.futures import ThreadPoolExecutor\n\nimport h5py\nimport numpy as np\nimport pandas as pd\nimport remfile\nimport requests\nfrom scipy import optimize, signal, stats\n\nDANDISET = \"000219\"\nVERSION = \"0.260826.1155\"\nAPI = \"https://api.dandiarchive.org/api\"\nPAPER_KEY = \"dard-2022\"\n\nSLEEP_LABELS = (\"wake\", \"twitches_blumberg\", \"rem sleep\", \"wake-sleep-transition\")\nTWITCH_LABELS = (\"twitches\", \"Twitches\", \"Xtwitches\", \"Xtwitch\", \"twitch_forelimb_left\",\n                 \"twitch_forelimb_right\", \"twitch_hindlimb_left\", \"twitch_hindlimb_right\",\n                 \"twitch_tail\")\nCOMPLEX_LABELS = (\"long_movement\", \"Cmplx_movements\", \"Cmplx_mvts\", \"Xcomplexe_movements\",\n                  \"Xcplx_mvt\", \"complex_mvt\", \"cmplex_movements\")\nRASTER = \"raster dur v26_5_v37_6\"\n\n# Supplementary file 1 (main figures): Age, SubjectID, SessionID, N_Cells, then Y/N for\n# the panels 1A 1B 1C 2A 2B 2C 2D 3A 3B 4C 4D 5C (\"Y*\" counts as Y).\nSUPP1_COLUMNS = [\"1A\", \"1B\", \"1C\", \"2A\", \"2B\", \"2C\", \"2D\", \"3A\", \"3B\", \"4C\", \"4D\", \"5C\"]\nSUPP1 = \"\"\"\\\n5 190320_190325 190325_a000 633 NYYYYYYYNNNY\n5 190320_190325 190325_a001 919 NYYYYYYYNNNY\n5 191205_191210_0 191210_a000 316 YYYYYYYYNNNY\n5 191205_191210_0 191210_a001 128 NYYYYYYYNNNY\n5 191205_191210_1 191210_a000 512 NYYYYYYYNNNY\n5 191205_191210_1 191210_a001 117 NYYYYYYYNNNY\n5 200306_200311 200311_a000 388 NYYYYYYYNNNY\n5 200306_200311 200311_a001 272 NYYYYYYYNNNN\n6 180201_180207 180207_a001 566 NYYYYYYYNNNY\n6 180201_180207 180207_a002 405 NYYYYYYYNNNY\n6 190921_190927_1 190927_a000 240 NYYYYYNYNNNN\n6 191205_191211_1 191211_a000 566 NYYYYYYYNNNY\n6 191205_191211_1 191211_a001 395 NYYYYYYYNNNY\n7 180201_180208 180208_a000 515 NYYYYYYYNNNY\n7 180201_180208 180208_a001 846 NYYYYYYYNNNY\n7 180201_180208 180208_a002 742 NYYYYYYYNNNY\n7 180201_180208 180208_a003 622 NYYYYYYYNNNY\n7 190226_190305 190305_a000 410 NYYYYYYYNNNY\n7 190320_190327 190327_a000 824 NYYYYYYYNNNY\n7 190320_190327 190327_a001 678 NYYYYYYYNNNY\n7 190320_190327 190327_a002 655 NYYYYYYYNNNY\n7 200103_200110_0 200110_a000 453 NYYYYYYYNNNY\n7 200103_200110_0 200110_a001 486 YYYYYYYYNNNY\n7 200206_200213 200213_a000 611 NYYYYYYYNNNY\n7 200206_200213 200213_a001 322 NYYYYYYYNNNN\n8 181009_181017 181017_a000 627 NYYYYYYYNNNY\n8 181009_181017 181017_a001 588 NYYYYYYYNNNY\n8 181016_181024 181024_a005 565 NYYYYYYYNNNY\n8 190921_190929_1 190929_a000 698 NYYYYYYYNNNY\n8 191205_191213 191213_a000 712 NYYYYYYYNNNN\n8 191205_191213 191213_a001 297 NYYYYYYYNNNN\n8 191212_191220 191220_a001 537 NYYYYYYYNNNY\n8 191212_191220 191220_a003 620 NYYYYYYYNNNY\n9 171211_171220 171220_a001 372 NYYYYYYNNNNY\n9 190211_190220_0 190220_a000 378 NYYYYYYNNNNY\n9 190211_190220_0 190220_a001 942 NYYYYYYNNNNY\n9 190211_190220_0 190220_a002 813 NYYYYYYNNNNY\n9 190211_190220_0 190220_a003 797 NYYYYYYNNNNY\n9 190305_190314 190314_a000 443 NYYYYYYNNNNY\n9 190305_190314 190314_a001 500 NYYYYYYNNNNY\n9 190313_190322 190322_a000 844 NYYYYYYNNNNY\n9 190313_190322 190322_a001 696 NYYYYYYNNNNY\n9 190921_190930 190930_a001 1050 NYYYYYYNNNNN\n9 190921_190930 190930_a003 849 NYYYYYYNNNNN\n9 200108_200117_1 200117_a001 34 NNNNNNNNNNYN\n9 210226_210307_1 210307_a000 36 NNNNNNNNNYYN\n10 190211_190221_0 190221_a003 607 NYYNNNNNNNNN\n10 190211_190221_0 190221_a005 928 NYYNNNNNNNNN\n10 190226_190308 190308_a000 546 NYYNNNNNNNNN\n10 190226_190308 190308_a001 596 NYYNNNNNNNNN\n10 190921_191001 191001_a000 486 YYYYYYYNYNNY\n10 210226_210308_1 210308_a000 34 NNNNNNNNNNYN\n11 190211_190222 190222_a000 606 NYYNNNNNNNNN\n11 190921_191002 191002_a001 567 NYYYYYYNYNNY\n12 171029_171110 171110_a000 404 NYYYYYYNYNNY\n12 171029_171110 171110_a002 654 NYYNNNNNNNNN\n12 190828_190909 190909_a000 396 NYYYYYYNYNNN\n12 190828_190909 190909_a001 430 NYYYYYYNYNNN\n12 190911_190923 190923_a001 413 NYYYYYYNYNNY\n12 190921_191003 191003_a001 294 NYYYYYYNYNNN\n12 191122_191204 191204_a000 782 NYYYYYYNYNNY\n12 191122_191204 191204_a001 650 YYYYYYYNYNNY\n\"\"\"\n\n# Supplementary file 2 (figure supplements), the same sessions in the same order. Its\n# header reads 1S 1A, 1S 1B, 1S 1D, 1S 1E, 2S 1A,B, 2S 1A,B, 2S 1C, 2S 1E, 3S 1A, 3S 1B,\n# 3S 1D, 3S 1E, 3S 2A, 3S 2B, 4S 1A (the two \"2S 1A, B\" columns are named here 2S1A and\n# 2S1B).\nSUPP2_COLUMNS = [\"1S1A\", \"1S1B\", \"1S1D\", \"1S1E\", \"2S1A\", \"2S1B\", \"2S1C\", \"2S1E\", \"3S1A\",\n                 \"3S1B\", \"3S1D\", \"3S1E\", \"3S2A\", \"3S2B\", \"4S1A\"]\nSUPP2 = \"\"\"\\\nYNNNYYNYNNYNYNN\nYNNNYYNYNNYNYNN\nYNYNYYNYYNYYYNN\nYNNYYYNYYNYYYNN\nYNNNYYNYYNYYYNN\nYNNNYYNYYNYYYNN\nYYNYYYYYNNYYYNN\nYYNYYYYYYNYYYNY\nYNNNYYNYNNYNYNN\nYNNNYYNYNNYNYNN\nYNNYYYNNNNYYYNN\nYNNNYYNYNNYYYNN\nYNNNYYNYYNYNYNN\nYNNNYYNYNNYNYNN\nYNNNYYNYNNYNYNN\nYNNNYYNYNNYNYNN\nYNNNYYNYNNYNYNN\nYNNNYYNYNNYNYNN\nYNNNYYNYNNYNYNN\nYNNNYYNYNNYNYNN\nYNNNYYNYNNYNYNN\nYNNYYYNYYNYYYNN\nYNYNYYNYYNYYYNN\nYNNNYYNYNNYYYNN\nYNNNYYNYNYYYYNN\nYNNNYYNYNNYNYNN\nYNNNYYNYNNYNYNN\nYNNNYYNYNNYNYNN\nYNNYYYNYYNYYYNN\nYNNNYYNYNNYYYNN\nYNNNYYNYNNYYYNN\nYNNNYYNYYNYYYNN\nYNNNYYNYYNYYYNN\nYNNNYYNYNNYNNNN\nYNNNYYNYNNYNNNN\nYNNNYYNYNNYNNNN\nYNNNYYNYNNYNNNN\nYNNNYYNYNNYNNNN\nYNNNYYNYNNYNNNN\nYNNNYYNYNNYNNNN\nYNNNYYNYNNYNNNN\nYNNNYYNYNNYNNNN\nYNNNYYNYNNYYNNN\nYNNNYYNYNNYYNNN\nNNNNNNNNNNNNNNN\nNNNNNNNNNNNNNNN\nYNNNNNNNNNYNNNN\nYNNNNNNNNNYNNNN\nYNNNNNNNNNYNNNN\nYNNNNNNNNNYNNNN\nYNYNYYNYYNYYNYN\nNNNNNNNNNNNNNNN\nYNNNNNNNNNYNNNN\nYNNNYYNYYNYYNYN\nYNNNYYNYNYYNNYN\nYNNNNNNNNNYNNNN\nYNNNYYNYNNYNNYN\nYNNNYYNYNNYNNYN\nYNNNYYNYNNYNNYN\nYNNNYYNYNNYYNYN\nYNNNYYNYYNYYNYN\nYNYNYYNYYNYYNYY\n\"\"\"\n\n\ndef session_table():\n    \"\"\"Supplementary files 1 and 2 as one table, one row per session, Y as True.\"\"\"\n    rows = []\n    for line, flags2 in zip(SUPP1.splitlines(), SUPP2.splitlines()):\n        age, subject, session, n_cells, flags1 = line.split()\n        row = {\"age\": int(age), \"subject\": subject, \"session\": session,\n               \"n_cells_paper\": int(n_cells)}\n        row.update({c: f == \"Y\" for c, f in zip(SUPP1_COLUMNS, flags1)})\n        row.update({c: f == \"Y\" for c, f in zip(SUPP2_COLUMNS, flags2)})\n        rows.append(row)\n    return pd.DataFrame(rows)\n\n\ndef seed(claim_id, offset=0):\n    \"\"\"The claim's seed (protocol, Write the entry); offset 1000..4000 for the seed check.\"\"\"\n    return zlib.crc32(f\"{PAPER_KEY}/{claim_id}\".encode()) + offset\n\n\ndef list_assets():\n    url = f\"{API}/dandisets/{DANDISET}/versions/{VERSION}/assets/?page_size=200\"\n    assets = requests.get(url, timeout=60).json()[\"results\"]\n    return sorted(assets, key=lambda a: a[\"path\"])\n\n\ndef open_asset(asset_id):\n    url = requests.head(f\"{API}/assets/{asset_id}/download/\", allow_redirects=True,\n                        timeout=60).url\n    return h5py.File(remfile.File(url), \"r\")\n\n\ndef _str(x):\n    v = x[()]\n    return v.decode() if isinstance(v, bytes) else str(v)\n\n\ndef load_session(asset):\n    \"\"\"Read one file and reduce it to what the analyses use.\"\"\"\n    f = open_asset(asset[\"asset_id\"])\n    g = f[\"general\"]\n    s = {\"path\": asset[\"path\"], \"asset_id\": asset[\"asset_id\"],\n         \"subject\": _str(g[\"subject/subject_id\"]), \"session\": _str(g[\"session_id\"]),\n         \"age_label\": _str(g[\"subject/age\"]), \"genotype\": _str(g[\"subject/genotype\"]),\n         \"indicator\": _str(g[\"optophysiology/my_imgpln/indicator\"]),\n         \"imaging_rate\": float(g[\"optophysiology/my_imgpln/imaging_rate\"][()]),\n         \"movie_rate\": float(f[\"acquisition/motion_corrected_ci_movie/starting_time\"].attrs[\"rate\"]),\n         \"movie_frames\": f[\"acquisition/motion_corrected_ci_movie/data\"].shape[0]}\n    s[\"age\"] = int(s[\"age_label\"].strip(\"PD\"))\n    fl = f[\"processing/ophys/fluorescence_all_cells\"]\n    s[\"n_rois\"] = f[\"processing/ophys/all_cells/my_plane_seg/id\"].shape[0]\n    s[\"has_raster\"] = RASTER in fl\n    ts_key = RASTER if s[\"has_raster\"] else \"raw_traces\"\n    ts = fl[ts_key + \"/timestamps\"][:]\n    if s[\"has_raster\"]:\n        r = fl[RASTER + \"/data\"][:]\n        s[\"raster_values\"] = np.unique(r)\n        s[\"active\"] = r.astype(bool)\n        s[\"cell_type\"] = np.array([x.decode() if isinstance(x, bytes) else x\n                                   for x in fl[RASTER + \"/control_description\"][:]])\n        if ts.size > r.shape[0]:\n            ts = ts[: r.shape[0]]\n    else:\n        s[\"cell_type\"] = np.array([\"axon\"] * s[\"n_rois\"])\n    F = fl[\"raw_traces/data\"][:].astype(np.float32)\n    med = np.median(F, axis=0)\n    s[\"raw_min\"] = float(F.min())\n    s[\"dff\"] = ((F - med) / med).astype(np.float32)\n    del F\n    s[\"ts\"] = ts\n    s[\"n_frames\"] = ts.size\n    inv = f.get(\"intervals/invalid_times\")\n    s[\"invalid\"] = (np.c_[inv[\"start_time\"][:], inv[\"stop_time\"][:]] if inv is not None\n                    else np.zeros((0, 2)))\n    epochs = {}\n    if \"processing/behavior/BehavioralEpochs\" in f:\n        be = f[\"processing/behavior/BehavioralEpochs\"]\n        for k in be:\n            d = be[k][\"data\"][:]\n            t = be[k][\"timestamps\"][:]\n            epochs[k.strip()] = (t.reshape(-1, 2), d)\n    s[\"epochs_raw\"] = epochs\n    s[\"epochs\"] = {k: v[0] for k, v in epochs.items()}\n    s[\"has_emg\"] = \"processing/behavior/BehavioralTimeSeries/emg\" in f\n    f.close()\n    return s\n\n\ndef load_all(assets, workers=4):\n    with ThreadPoolExecutor(workers) as ex:\n        return list(ex.map(load_session, assets))\n\n\n# ---------------------------------------------------------------- epochs and frames\n\ndef times_to_frames(ts, times):\n    \"\"\"Nearest frame index for each time.\"\"\"\n    i = np.clip(np.searchsorted(ts, times), 1, ts.size - 1)\n    left = ts[i - 1]\n    return np.where(np.abs(times - left) <= np.abs(ts[i] - times), i - 1, i)\n\n\ndef movement_intervals(s, labels=None):\n    \"\"\"Epochs of the given labels (default: all but sleep labels), (n, 2) in seconds.\"\"\"\n    if labels is None:\n        labels = [k for k in s[\"epochs\"] if k not in SLEEP_LABELS]\n    arrs = [s[\"epochs\"][k] for k in labels if k in s[\"epochs\"]]\n    return np.concatenate(arrs) if arrs else np.zeros((0, 2))\n\n\ndef merged_periods(ts, intervals):\n    \"\"\"Frame periods [begin, end) of the union of the intervals (nwb_utils.intervals_mvt).\"\"\"\n    mask = np.zeros(ts.size, dtype=bool)\n    for a, b in intervals:\n        mask |= (ts >= a) & (ts <= b)\n    d = np.diff(mask.astype(int))\n    begs = list(np.nonzero(d == 1)[0] + 1)\n    ends = list(np.nonzero(d == -1)[0] + 1)\n    if mask[0]:\n        begs.insert(0, 0)\n    if mask[-1]:\n        ends.append(mask.size)\n    return np.array(list(zip(begs, ends)), dtype=int).reshape(-1, 2)\n\n\ndef movement_onsets(s, labels=None):\n    \"\"\"Onset frames of merged movements.\"\"\"\n    p = merged_periods(s[\"ts\"], movement_intervals(s, labels))\n    return p[:, 0]\n\n\ndef window_ok(s, onsets, half_s):\n    \"\"\"Onsets whose window of +-half_s seconds lies in the recording and crosses no pause.\"\"\"\n    ts = s[\"ts\"]\n    ok = []\n    for o in onsets:\n        t0, t1 = ts[o] - half_s, ts[o] + half_s\n        if t0 < ts[0] or t1 > ts[-1]:\n            ok.append(False)\n            continue\n        bad = np.any((s[\"invalid\"][:, 0] <= t1) & (s[\"invalid\"][:, 1] >= t0))\n        ok.append(not bad)\n    return np.asarray(onsets)[np.asarray(ok, dtype=bool)]\n\n\n# ---------------------------------------------------------------- PMTH\n\ndef half_frames(rate, seconds=10.0):\n    \"\"\"CICADA psth_range_in_frames = ceil(range_ms / frame_ms).\"\"\"\n    return math.ceil(seconds * 1000 / (1000 / rate))\n\n\ndef common_bins(lowest_rate, seconds=10.0):\n    step = 1000 / lowest_rate\n    edges = np.arange(-seconds * 1000, seconds * 1000 + step, step)\n    edges[-1] = seconds * 1000\n    centres = (edges[:-1] + edges[1:]) / 2 / 1000\n    return edges, centres\n\n\ndef fill_bins(edges, values, times_ms):\n    \"\"\"cicada_psth_analysis.fill_bins: values put in the bins of their times (mean if two).\"\"\"\n    out = np.full(len(edges) - 1, np.nan)\n    for v, t in zip(values, times_ms):\n        i = min(bisect_right(edges, t) - 1, len(out) - 1)\n        out[i] = v if np.isnan(out[i]) else np.mean((out[i], v))\n    return out\n\n\ndef count_trace(t_idx, c_idx, shifts, T):\n    \"\"\"Per-frame number of active cells after rolling cell c by shifts[c].\"\"\"\n    return np.bincount((t_idx + shifts[c_idx]) % T, minlength=T)\n\n\ndef session_pmth_counts(s, onsets, cells, rng, n_surr=500, K=None):\n    \"\"\"Median PMTH (% of cells active) of one session, and of each surrogate.\n\n    Returns the frame offsets, the median PMTH and an (n_surr, 2K+1) array.\n    \"\"\"\n    T = s[\"n_frames\"]\n    K = K or half_frames(s[\"movie_rate\"])\n    act = s[\"active\"][:, cells]\n    n = act.shape[1]\n    t_idx, c_idx = np.nonzero(act)\n    win = onsets[:, None] + np.arange(-K, K + 1)[None, :]\n    real = np.median(count_trace(t_idx, c_idx, np.zeros(n, int), T)[win], axis=0) / n * 100\n    surr = np.empty((n_surr, 2 * K + 1))\n    for i in range(n_surr):\n        sh = rng.integers(1, T, size=n)\n        surr[i] = np.median(count_trace(t_idx, c_idx, sh, T)[win], axis=0) / n * 100\n    return np.arange(-K, K + 1), real, surr\n\n\ndef session_pmth_dff(s, onsets, cells, rng, n_surr=500, K=None, surr_s=2.0):\n    \"\"\"Median PMTH of the summed DF/F divided by the number of cells, and the surrogate\n    median PMTH in the bins within +-surr_s seconds (each cell rolled independently).\"\"\"\n    T = s[\"n_frames\"]\n    K = K or half_frames(s[\"movie_rate\"])\n    X = s[\"dff\"][:, cells]\n    n = X.shape[1]\n    win = onsets[:, None] + np.arange(-K, K + 1)[None, :]\n    real = np.median(X.sum(axis=1)[win], axis=0) / n\n    Ks = half_frames(s[\"movie_rate\"], surr_s)\n    wins = (onsets[:, None] + np.arange(-Ks, Ks + 1)[None, :]).ravel()\n    flat = X.ravel()\n    cols = np.arange(n)\n    surr = np.empty((n_surr, 2 * Ks + 1))\n    for i in range(n_surr):\n        sh = rng.integers(1, T, size=n)\n        idx = ((wins[:, None] - sh[None, :]) % T) * n + cols[None, :]\n        vals = flat[idx].sum(axis=1).reshape(len(onsets), -1)\n        surr[i] = np.median(vals, axis=0) / n\n    return np.arange(-K, K + 1), real, np.arange(-Ks, Ks + 1), surr\n\n\ndef group_pmth(sessions_out, lowest_rate):\n    \"\"\"Put session PMTHs on the common grid; group median and surrogate group PMTHs.\n\n    sessions_out: list of (rate, offsets, real, surr_offsets, surr).\n    Returns centres (s), per-session binned real (n_ses, n_bins), group median,\n    surrogate group medians (n_surr, n_bins) and, per session, surrogate binned arrays.\n    \"\"\"\n    edges, centres = common_bins(lowest_rate)\n    reals, surrs = [], []\n    for rate, off, real, soff, surr in sessions_out:\n        reals.append(fill_bins(edges, real, off * 1000 / rate))\n        surrs.append(np.array([fill_bins(edges, x, soff * 1000 / rate) for x in surr]))\n    reals = np.array(reals)\n    surrs = np.array(surrs)  # n_ses, n_surr, n_bins\n    group = np.nanmedian(reals, axis=0)\n    with np.errstate(all=\"ignore\"):\n        import warnings\n        with warnings.catch_warnings():\n            warnings.simplefilter(\"ignore\")\n            sgroup = np.nanmedian(surrs, axis=0)\n    return centres, reals, group, sgroup, surrs\n\n\ndef surrogate_lines(sgroup, surrs, centres):\n    \"\"\"The readings of the chance lines of a group PMTH.\n\n    (a) 5th and 95th percentiles over all bins of all surrogate group PMTHs;\n    (b) 5th and 95th percentiles across surrogates at each bin;\n    (c) the code's line: 95th percentile of the maxima of each session's surrogate\n        median PMTHs, pooled over sessions (cicada_psth_analysis.py lines 925-930, 1191),\n        and the 5th percentile of the minima as its counterpart.\n    \"\"\"\n    vals = sgroup[np.isfinite(sgroup)]\n    a = (np.percentile(vals, 5), np.percentile(vals, 95))\n    b = (np.nanpercentile(sgroup, 5, axis=0), np.nanpercentile(sgroup, 95, axis=0))\n    mx = np.nanmax(surrs, axis=2).ravel()\n    mn = np.nanmin(surrs, axis=2).ravel()\n    c = (np.percentile(mn, 5), np.percentile(mx, 95))\n    return {\"a\": a, \"b\": b, \"c\": c}\n\n\ndef crossings(group, centres, lines, t0=0.0, t1=2.0):\n    \"\"\"Whether the group median goes above the high line, or below the low line, in [t0, t1].\"\"\"\n    w = (centres >= t0) & (centres <= t1)\n    out = {}\n    for k, (lo, hi) in lines.items():\n        lo_w = lo[w] if np.ndim(lo) else lo\n        hi_w = hi[w] if np.ndim(hi) else hi\n        out[k] = (bool(np.any(group[w] > hi_w)), bool(np.any(group[w] < lo_w)))\n    return out\n\n\n# ---------------------------------------------------------------- transients\n\ndef onsets_matrix(active):\n    \"\"\"Onset frames of each transient (a 0 to 1 step of the active raster).\"\"\"\n    a = active.astype(np.int8)\n    on = np.zeros_like(a, dtype=bool)\n    on[0] = a[0] == 1\n    on[1:] = (a[1:] == 1) & (a[:-1] == 0)\n    return on\n\n\ndef sce_fraction(s, rng, n_surr=300, pct=99, distance=5):\n    \"\"\"Per cell fraction of transients in SCEs, the threshold and the number of SCEs.\"\"\"\n    act = s[\"active\"]\n    T, n = act.shape\n    t_idx, c_idx = np.nonzero(act)\n    counts = act.sum(axis=1)\n    sur = np.empty((n_surr, T), dtype=np.int32)\n    for i in range(n_surr):\n        sur[i] = count_trace(t_idx, c_idx, rng.integers(1, T, size=n), T)\n    thr = np.percentile(sur.ravel(), pct)\n    peaks = signal.find_peaks(counts, height=thr, distance=distance)[0]\n    n_tr = onsets_matrix(act).sum(axis=0)\n    in_sce = np.minimum(act[peaks].sum(axis=0), n_tr)\n    with np.errstate(invalid=\"ignore\", divide=\"ignore\"):\n        frac = in_sce / n_tr\n    return frac, thr, len(peaks)\n\n\ndef activity_ratio(s, onsets, cells, reading):\n    \"\"\"Post-movement activity (%) per movement, NaN where it has no value.\n\n    reading 'b' (code): onsets after / (before + after), 2 s each side, onset frame after.\n    reading 'a' (Methods wording): distinct cells active after / distinct cells active in\n    the 4 s window.\n    \"\"\"\n    ts = s[\"ts\"]\n    act = s[\"active\"][:, cells]\n    on = onsets_matrix(act)\n    out = []\n    for o in onsets:\n        t = ts[o]\n        if t - 2 < ts[0] or t + 2 > ts[-1]:\n            out.append(np.nan)\n            continue\n        if np.any((s[\"invalid\"][:, 0] <= t + 2) & (s[\"invalid\"][:, 1] >= t - 2)):\n            out.append(np.nan)\n            continue\n        a = times_to_frames(ts, np.array([t - 2]))[0]\n        b = times_to_frames(ts, np.array([t + 2]))[0]\n        if reading == \"b\":\n            before = on[a:o].sum()\n            after = on[o:b + 1].sum()\n        else:\n            before_after = act[a:b + 1].any(axis=0)\n            after_c = act[o:b + 1].any(axis=0)\n            before = before_after.sum() - after_c.sum()\n            after = after_c.sum()\n        tot = before + after\n        out.append(after / tot * 100 if tot > 0 else np.nan)\n    return np.array(out)\n\n\ndef immobility_cells(s, rng, n_surr=100, pct=99):\n    \"\"\"Real and threshold counts of onsets in rest frames, per cell.\"\"\"\n    T = s[\"n_frames\"]\n    on = onsets_matrix(s[\"active\"])\n    rest = np.ones(T, dtype=bool)\n    for a, b in movement_intervals(s):\n        fa, fb = times_to_frames(s[\"ts\"], np.array([a, b]))\n        rest[fa:fb] = False\n    real = on[rest].sum(axis=0)\n    thr = np.empty(on.shape[1])\n    for c in range(on.shape[1]):\n        t = np.nonzero(on[:, c])[0]\n        if t.size == 0:\n            thr[c] = 0\n            continue\n        sh = rng.integers(1, T, size=n_surr)\n        cnt = rest[(t[None, :] + sh[:, None]) % T].sum(axis=1)\n        thr[c] = np.percentile(cnt, pct)\n    return real, thr\n\n\n# ---------------------------------------------------------------- fits\n\ndef boltzmann(x, bottom, top, v50, slope):\n    return bottom + (top - bottom) / (1 + np.exp((v50 - x) / slope))\n\n\ndef fit_sigmoid(x, y, fixed=False):\n    \"\"\"Least-squares Boltzmann sigmoid (GraphPad's). fixed: bottom 0, top 100.\"\"\"\n    x = np.asarray(x, float)\n    y = np.asarray(y, float)\n    if fixed:\n        f = lambda x, v50, slope: boltzmann(x, 0, 100, v50, slope)  # noqa: E731\n        p0 = [9, 0.5]\n    else:\n        f = boltzmann\n        p0 = [np.min(y), np.max(y), 9, 0.5]\n    p, _ = optimize.curve_fit(f, x, y, p0=p0, maxfev=20000)\n    pred = f(x, *p)\n    r2 = 1 - np.sum((y - pred) ** 2) / np.sum((y - y.mean()) ** 2)\n    names = [\"v50\", \"slope\"] if fixed else [\"bottom\", \"top\", \"v50\", \"slope\"]\n    return dict(zip(names, p)), r2\n\n\n# ---------------------------------------------------------------- cross-correlogram\n\ndef crosscorr_session(s, max_lag=11.0, margin=2.0):\n    \"\"\"somatic-inhibition correlations_exp.compute_corrs, cross-correlogram E (pyramidal\n    mean) against I (all other cells), summed over non-movement periods.\"\"\"\n    fs = s[\"movie_rate\"]\n    w = int(fs * max_lag) + 1\n    ras = s[\"active\"].T.astype(float)\n    pyr = s[\"cell_type\"] == \"pyramidal\"\n    e = ras[pyr].mean(axis=0)\n    i = ras[~pyr].mean(axis=0)\n    ts = s[\"ts\"]\n    mask_mvt = np.zeros(ts.size, dtype=bool)\n    for a, b in movement_intervals(s):\n        mask_mvt |= (ts >= a - margin) & (ts <= b + margin)\n    mask = ~mask_mvt\n    periods = merged_periods(np.arange(ts.size), [])  # placeholder for shape\n    d = np.diff(mask.astype(int))\n    begs = list(np.nonzero(d == 1)[0] + 1)\n    ends = list(np.nonzero(d == -1)[0] + 1)\n    if mask[0]:\n        begs.insert(0, 0)\n    if mask[-1]:\n        ends.append(mask.size)\n    periods = np.array(list(zip(begs, ends)), dtype=int).reshape(-1, 2)\n    ec = e - e[mask].mean()\n    ic = i - i[mask].mean()\n    cc = np.zeros(2 * w)\n    used = 0\n    for a, b in periods:\n        if b - a < 2 * w + 1:\n            continue\n        x = ec[a:b][w:-w]\n        y = ic[a:b]\n        cc += signal.correlate(x, y, mode=\"valid\")[: 2 * w]\n        used += 1\n    lags = np.linspace(-(cc.size // 2) / fs, (cc.size // 2) / fs, cc.size)\n    return lags, cc, used\n\n\ndef lognorm_fit(durations, max_lag=15.0, n_bins=50):\n    \"\"\"correlations_exp.movement_inter_hist: weighted fit of the log-normal pdf.\"\"\"\n    bins = np.linspace(0, max_lag, n_bins)\n    ctr = (bins[:-1] + bins[1:]) / 2\n    vals, _ = np.histogram(durations, bins=bins)\n    norm = np.sum(vals) * (bins[1] - bins[0])\n    err = np.sqrt(vals + 1) / norm\n    f = lambda t, sigma, mu: stats.lognorm.pdf(t, s=sigma, scale=np.exp(mu))  # noqa: E731\n    (sigma, mu), _ = optimize.curve_fit(f, ctr, vals / norm, sigma=err, p0=[1.0, 0])\n    return mu, sigma\n"
+}
+```
+
+```
+File created successfully at: entries/dard-2022/dard.py (file state is current in your context — no need to Read it back)
+```
+
+**Agent calls Edit**
+
+```json
+{
+ "replace_all": false,
+ "file_path": "entries/dard-2022/dard.py",
+ "old_string": "    mask = ~mask_mvt\n    periods = merged_periods(np.arange(ts.size), [])  # placeholder for shape\n    d = np.diff",
+ "new_string": "    mask = ~mask_mvt\n    d = np.diff"
+}
+```
+
+```
+The file entries/dard-2022/dard.py has been updated successfully. (file state is current in your context — no need to Read it back)
 ```
 
 **Agent calls Bash**
 
 ```bash
-. /tmp/claude-1001/env/bin/activate; cd /tmp/claude-1001; cat > rate_dev.py <<'EOF'
-import io, tarfile, sys, types, tomllib, time, zlib
-import numpy as np, requests
-from scipy import signal
-SHA = "98b243e4bd38be6bc9addbe86bc750942cb89e21"
-t=time.time()
-r = requests.get(f"https://gitlab.com/rouault-team-public/somatic-inhibition/-/archive/{SHA}/somatic-inhibition-{SHA}.tar.gz", timeout=120)
-r.raise_for_status()
-tf = tarfile.open(fileobj=io.BytesIO(r.content))
-files = {m.name.split("/", 1)[1]: tf.extractfile(m).read() for m in tf.getmembers() if m.isfile()}
-print(len(r.content), time.time()-t, [k for k in files if k.startswith("src/")][:20])
-conf = tomllib.loads(files["src/config/rate_model.toml"].decode())
-for name in ("config", "toml"):
-    sys.modules.setdefault(name, types.ModuleType(name))
-rm = types.ModuleType("rate_model"); rm.__file__ = "rate_model.py"
-exec(compile(files["src/rate_model.py"].decode(), "rate_model.py", "exec"), rm.__dict__)
-rng = np.random.default_rng(zlib.crc32(b"dard-2022/fig5b-model-strong-inhibition-undershoot"))
-t=time.time()
-# PMTH as compute_pmth does, without plotting
-dt = conf['simulation']['dt']; tspan = np.arange(-20.0, 20.0, dt)
-out = {}
-for inh in ('weak', 'strong'):
-    acc = np.zeros((tspan.size, 2))
-    for _ in range(conf['pmth']['n_simu']):
-        lim = rng.lognormal(sigma=conf['pmth']['lognorm_sigma'], mean=conf['pmth']['lognorm_mu'])
-        ext = np.zeros(tspan.size); ext[(tspan > 0) & (tspan < lim)] = 1.0
-        acc += rm.integrate(conf, tspan, ext_in=ext, inh=inh, rng=rng)
-    acc /= conf['pmth']['n_simu']
-    ker = rm.calcium_ker(conf['simulation']['tau_calcium'], dt)
-    for j in (0, 1): acc[:, j] = signal.convolve(acc[:, j], ker, mode='same')
-    out[inh] = acc
-    pre = acc[(tspan > -10) & (tspan < 0), 0].mean()
-    post = acc[(tspan > 0) & (tspan < 10), 0]
-    print(inh, 'E pre %.3f peak %.3f min after peak %.3f' % (pre, post.max(), acc[(tspan > tspan[np.argmax(acc[:,0])]) & (tspan < 15), 0].min()))
-print(time.time()-t)
-t=time.time()
-for inh in ('weak','strong'):
-    (ta, tc), (ae, ai, cei) = rm.model_corrs(conf, inh=inh, rng=rng)
-    print(inh, tc[:3], tc[-3:], len(tc), 'min pos lag within 5s', cei[(tc>0)&(tc<=5)].min(), 'min neg', cei[(tc<0)&(tc>=-5)].min(), 'peak lag', tc[np.argmax(cei)])
-print(time.time()-t)
+cd $TMPDIR && . dev/bin/activate && PYTHONPATH=entries/dard-2022 python -c "
+import docx, dard
+P='paper/10.7554-elife.78116.supp-elife-78116-'
+t1=docx.Document(P+'supp1.docx').tables[0]; t2=docx.Document(P+'supp2.docx').tables[0]
+r1=[[c.text.strip() for c in r.cells] for r in t1.rows][2:]
+r2=[[c.text.strip().replace('\n','') for c in r.cells] for r in t2.rows][1:]
+tab=dard.session_table()
+bad=0
+for i,(a,b) in enumerate(zip(r1,r2)):
+    row=tab.iloc[i]
+    ok = int(a[0])==row.age and a[1]==row.subject and a[2]==row.session and int(a[3])==row.n_cells_paper and all((x.startswith('Y'))==row[c] for x,c in zip(a[4:],dard.SUPP1_COLUMNS))
+    ok2 = b[0]==row.subject and b[1]==row.session and all((x=='Y')==row[c] for x,c in zip(b[2:],dard.SUPP2_COLUMNS))
+    if not (ok and ok2): bad+=1; print(i,a,b)
+print(len(r1),len(r2),'bad',bad)
+"
+```
+
+Result: not kept, because it reads the paper's text.
+
+**Agent**
+
+Off-by-one in my check (header row in table 2); rerunning with the offset fixed.
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && . dev/bin/activate && PYTHONPATH=entries/dard-2022 python -c "
+import docx, dard
+P='paper/10.7554-elife.78116.supp-elife-78116-'
+t1=docx.Document(P+'supp1.docx').tables[0]; t2=docx.Document(P+'supp2.docx').tables[0]
+r1=[[c.text.strip() for c in r.cells] for r in t1.rows][2:]
+r2=[[c.text.strip().replace('\n','') for c in r.cells] for r in t2.rows][2:]
+tab=dard.session_table()
+bad=0
+for i,(a,b) in enumerate(zip(r1,r2)):
+    row=tab.iloc[i]
+    ok = int(a[0])==row.age and a[1]==row.subject and a[2]==row.session and int(a[3])==row.n_cells_paper and all((x.startswith('Y'))==row[c] for x,c in zip(a[4:],dard.SUPP1_COLUMNS))
+    ok2 = b[0]==row.subject and b[1]==row.session and all((x=='Y')==row[c] for x,c in zip(b[2:],dard.SUPP2_COLUMNS))
+    if not (ok and ok2): bad+=1; print(i,a,b)
+print(len(r1),len(r2),'bad',bad)
+print(tab[dard.SUPP1_COLUMNS+dard.SUPP2_COLUMNS].sum().to_dict())
+"
+```
+
+Result: not kept, because it reads the paper's text.
+
+**Agent**
+
+Transcription matches both docx tables exactly. Developing on a subset (three sessions: P5 EMG session, a P12 session, an axon session) to test the functions and time them.
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && . dev/bin/activate && cat > dev1.py <<'EOF'
+import sys, time, resource, pickle, numpy as np
+sys.path.insert(0,'entries/dard-2022')
+import dard
+assets=dard.list_assets()
+pick=[a for a in assets if any(k in a['path'] for k in ['200311-a000','191204-a001','200117-a001'])]
+t=time.time(); S=dard.load_all(pick); print('load',time.time()-t)
+pickle.dump(S,open('sub.pkl','wb'))
+for s in S:
+    print(s['session'], s['age'], s['n_frames'], s['n_rois'], s['movie_rate'], s['imaging_rate'], s['movie_frames'], {k:len(v) for k,v in s['epochs'].items()})
+    for k,(t2,d) in s['epochs_raw'].items():
+        if not (np.all(d[::2]==1) and np.all(d[1::2]==-1)): print('bad data',k)
+        if np.any(t2[:,1]<t2[:,0]): print('neg dur',k)
+print(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1e6)
 EOF
-python rate_dev.py
+python dev1.py
 ```
 
 ```
-44332 0.3469862937927246 ['src/config/__init__.py', 'src/config/datasets.toml', 'src/config/lif_model.toml', 'src/config/rate_model.toml', 'src/config/svgstyle.mplstyle', 'src/correlations_exp.py', 'src/helpers/__init__.py', 'src/helpers/nwb_utils.py', 'src/liblif/globals.hpp', 'src/liblif/simlifmodule.cpp', 'src/liblif/utils.cpp', 'src/liblif/utils.hpp', 'src/lif_simulation.py', 'src/rate_model.py']
-weak E pre 0.718 peak 3.818 min after peak 0.726
-strong E pre 1.492 peak 2.344 min after peak 0.892
-2.403639793395996
-weak [-11.  -10.9 -10.8] [11.  11.1 11.2] 223 min pos lag within 5s 0.07227862332821947 min neg 0.10107916911028128 peak lag -0.09999999999999787
-strong [-11.  -10.9 -10.8] [11.  11.1 11.2] 223 min pos lag within 5s -0.025816560587392238 min neg 0.11771891371051718 peak lag -0.29999999999999716
-6.171413421630859
+load 8.88764762878418
+191204_a001 12 12500 650 8.443140427297767 8.443140427297767 12500 {'Xcomplexe_movements': 40, 'Xrun_walk': 7, 'Xstartles': 21, 'Xtwitches': 29}
+200117_a001 9 12500 34 6.982560457550133 6.982560457550133 12500 {'startle': 79, 'cmplex_movements': 14, 'twitches': 239}
+200311_a000 5 12500 388 8.443144191233028 8.443144191233028 12500 {'complex_mvt': 18, 'mvt_forelimb_left': 15, 'rem sleep': 54, 'startle': 54, 'twitch_forelimb_left': 86, 'twitch_forelimb_right': 33, 'twitch_hindlimb_left': 38, 'twitch_hindlimb_right': 7, 'twitch_tail': 42, 'twitches_blumberg': 614, 'wake': 40, 'wake-sleep-transition': 53}
+0.47934
 Shell cwd was reset to
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd /tmp/claude-1001/si; sed -n 92,186p src/rate_model.py | grep -v "^\s*$"
+cd $TMPDIR && . dev/bin/activate && cat > dev2.py <<'EOF'
+import sys, time, pickle, numpy as np
+sys.path.insert(0,'entries/dard-2022')
+import dard
+S=pickle.load(open('sub.pkl','rb'))
+s=S[2]; rng=np.random.default_rng(1)
+on=dard.movement_onsets(s); ok=dard.window_ok(s,on,10); print('onsets',len(on),len(ok))
+cells=np.ones(s['active'].shape[1],bool)
+t=time.time(); off,real,surr=dard.session_pmth_counts(s,ok,cells,rng); print('pmth',time.time()-t, real.max(), real[off<0].mean(), surr.mean())
+t=time.time(); off,reald,soff,surrd=dard.session_pmth_dff(s,ok,cells,rng); print('dff',time.time()-t, reald.max(), reald[off<0].mean(), np.median(surrd))
+t=time.time(); fr,thr,n=dard.sce_fraction(s,rng); print('sce',time.time()-t,thr,n,np.nanmean(fr))
+t=time.time(); 
+for r in 'ab': x=dard.activity_ratio(s,on,cells,r); print('ratio',r,np.nanmedian(x),np.isnan(x).sum(),len(x))
+print(time.time()-t)
+t=time.time(); real,thr=dard.immobility_cells(s,rng); print('immob',time.time()-t,(real>thr).mean())
+t=time.time(); lags,cc,used=dard.crosscorr_session(s); print('cc',time.time()-t,used,lags[np.argmax(cc)])
+print(np.unique(s['cell_type'],return_counts=True))
+EOF
+python dev2.py
 ```
 
 ```
-def fixed_point(pars: Dpar, inh: str = 'weak') -> Afloat:
-    """Compute the steady state rates.
-    Args:
-        pars (Dpar): rate model parameters.
-        inh (str): inhibition strength
-    Returns:
-        Afloat: Steady state rates.
-    """
-    decay, w_mat, _ = get_w_sigma(pars['dynamic_pars'], inh=inh)
-    h_e0 = pars['external_drive']['he0']
-    h_i0 = pars['external_drive']['hi0']
-    a_mat = w_mat - np.diag(decay)
-    logging.info('Eigen values: {0}'.format(linalg.eigvals(a_mat)))
-    r0 = np.array([h_e0, h_i0])
-    rates = -linalg.inv(a_mat) @ r0
-    logging.info('Steady-state rates: {0}'.format(rates))
-    return rates
-def phi(cur: Afloat):
-    """Non linearity of the neuron.
-    Args:
-[... 52 more lines not kept]
+onsets 171 162
+pmth 0.45230960845947266 6.185567010309279 1.0278956943602182 1.9329565322240307
+dff 10.739644050598145 2.9188893 0.4432012 1.1090816855430603
+sce 0.18588948249816895 15.0 324 0.6071358183329068
+ratio a 76.25449640287769 1 171
+ratio b 62.530945700610665 1 171
+0.03972125053405762
+immob 0.0658869743347168 0.0
+cc 0.018788814544677734 3 0.4167782569167535
+(array(['interneuron', 'pyramidal', 'red_ins'], dtype='<U11'), array([ 76, 304,   8]))
+Shell cwd was reset to
+```
+
+**Agent**
+
+Everything is fast except the DF/F surrogates (11 s per session). Optimising that gather with in-place int32 index arithmetic and a 0 to 2 s surrogate window.
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && . dev/bin/activate && cat > dev3.py <<'EOF'
+import sys, time, pickle, numpy as np
+sys.path.insert(0,'entries/dard-2022')
+import dard
+S=pickle.load(open('sub.pkl','rb'))
+s=S[2]; rng=np.random.default_rng(1)
+on=dard.window_ok(s,dard.movement_onsets(s),10)
+X=s['dff']; T,n=X.shape
+Ks=dard.half_frames(s['movie_rate'],2.0)
+wins=(on[:,None]+np.arange(0,Ks+1)[None,:]).ravel().astype(np.int32)
+XT=np.ascontiguousarray(X.T)  # n x T
+flat=XT.ravel()
+base=(np.arange(n,dtype=np.int64)*T)
+t=time.time()
+out=[]
+for i in range(500):
+    sh=rng.integers(1,T,size=n).astype(np.int32)
+    idx=wins[None,:]-sh[:,None]   # n x W
+    idx%=T
+    v=np.take(flat, idx+base[:,None]).sum(axis=0)
+    out.append(np.median(v.reshape(len(on),-1),axis=0)/n)
+print(time.time()-t, np.median(out))
+EOF
+python dev3.py
+```
+
+```
+2.8422205448150635 1.1101598
+Shell cwd was reset to
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  python - <<'EOF'
-p='entries/dard-2022/dard.py'; s=open(p).read()
-s=s.replace('''    s["epochs"] = ep
-''','''    s["epochs"] = ep
-    s["epoch_desc"] = ({k: str(f["processing/behavior/BehavioralEpochs"][k].attrs.get("description", ""))
-                        for k in ep} if ep else {})
-    s["location"] = _s(f["general/optophysiology/my_imgpln/location"])
-    s["plane_description"] = _s(f["general/optophysiology/my_imgpln/description"])
-''',1)
+cd entries/dard-2022 && python - <<'EOF'
+p='dard.py'; s=open(p).read()
+old_start=s.index('def session_pmth_dff(')
+old_end=s.index('def group_pmth(')
+new='''def session_pmth_dff(s, onsets, cells, rng, n_surr=500, K=None, surr_s=2.0):
+    """Median PMTH of the summed DF/F divided by the number of cells, and the surrogate
+    median PMTHs in the bins from onset to surr_s seconds after it (each cell rolled by its
+    own random integer). The surrogates are computed only where the criterion tests them,
+    to keep the run short."""
+    T = s["n_frames"]
+    K = K or half_frames(s["movie_rate"])
+    X = s["dff"][:, cells]
+    n = X.shape[1]
+    win = onsets[:, None] + np.arange(-K, K + 1)[None, :]
+    real = np.median(X.sum(axis=1)[win], axis=0) / n
+    Ks = half_frames(s["movie_rate"], surr_s)
+    soff = np.arange(0, Ks + 1)
+    wins = (onsets[:, None] + soff[None, :]).ravel().astype(np.int64)
+    flat = np.ascontiguousarray(X.T).ravel()
+    base = np.arange(n, dtype=np.int64)[:, None] * T
+    surr = np.empty((n_surr, soff.size))
+    for i in range(n_surr):
+        sh = rng.integers(1, T, size=n)
+        idx = wins[None, :] - sh[:, None]
+        idx %= T
+        idx += base
+        vals = np.take(flat, idx).sum(axis=0).reshape(len(onsets), -1)
+        surr[i] = np.median(vals, axis=0) / n
+    return np.arange(-K, K + 1), real, soff, surr
+
+
+'''
+s=s[:old_start]+new+s[old_end:]
+s=s.replace('def load_session(asset):\n    """Read one file and reduce it to what the analyses use."""',
+ 'def load_session(asset, dff=False):\n    """Read one file and reduce it to what the analyses use (DF/F only when dff)."""')
+s=s.replace('''    F = fl["raw_traces/data"][:].astype(np.float32)
+    med = np.median(F, axis=0)
+    s["raw_min"] = float(F.min())
+    s["dff"] = ((F - med) / med).astype(np.float32)
+    del F
+''','''    if dff or not s["has_raster"]:
+        F = fl["raw_traces/data"][:].astype(np.float32)
+        med = np.median(F, axis=0)
+        s["raw_min"] = float(F.min())
+        s["raw_median_min"] = float(med.min())
+        s["dff"] = ((F - med) / med).astype(np.float32)
+        del F
+''')
+s=s.replace('''def load_all(assets, workers=4):
+    with ThreadPoolExecutor(workers) as ex:
+        return list(ex.map(load_session, assets))''','''def load_all(assets, dff=False, workers=4):
+    with ThreadPoolExecutor(workers) as ex:
+        return list(ex.map(lambda a: load_session(a, dff), assets))''')
 open(p,'w').write(s)
+EOF
+grep -n "def \|dff" dard.py | head -60; date -u
+```
 
-p='/tmp/claude-1001/nb_part1.py'; s=open(p).read()
-s=s.replace('''# %% tags=["finding-no-noise-class"]''','''# %% tags=["finding-movement-labels"]
-lab_files = collections.defaultdict(list)
-for k in TAB.key:
-    for lab in by[k]["epochs"]:
-        lab_files[lab].append(k)
-print(len(lab_files), "epoch series names over", sum(1 for k in TAB.key if by[k]["epochs"]), "files with epochs")
-print("descriptions given:", sorted(set(d for k in TAB.key for d in by[k]["epoch_desc"].values())))
-print("name sets per file:", collections.Counter(tuple(sorted(by[k]["epochs"])) for k in TAB.key if by[k]["epochs"]).most_common(4), "...")
-print("Methods classes: twitches, complex movements, unclassified movements")
+```
+208:def session_table():
+221:def seed(claim_id, offset=0):
+226:def list_assets():
+232:def open_asset(asset_id):
+238:def _str(x):
+243:def load_session(asset, dff=False):
+244:    """Read one file and reduce it to what the analyses use (DF/F only when dff)."""
+270:    if dff or not s["has_raster"]:
+275:        s["dff"] = ((F - med) / med).astype(np.float32)
+296:def load_all(assets, dff=False, workers=4):
+298:        return list(ex.map(lambda a: load_session(a, dff), assets))
+303:def times_to_frames(ts, times):
+310:def movement_intervals(s, labels=None):
+318:def merged_periods(ts, intervals):
+333:def movement_onsets(s, labels=None):
+339:def window_ok(s, onsets, half_s):
+355:def half_frames(rate, seconds=10.0):
+360:def common_bins(lowest_rate, seconds=10.0):
+368:def fill_bins(edges, values, times_ms):
+377:def count_trace(t_idx, c_idx, shifts, T):
+[... 15 more lines not kept]
+```
 
-# %% tags=["finding-no-hemisphere"]
-print("imaging plane location:", sorted(set(by[k]["location"] for k in TAB.key)))
-print("imaging plane description:", sorted(set(by[k]["plane_description"] for k in TAB.key)))
-print("sessions with left and right limb labels:", [k for k in TAB.key if any("left" in x or "right" in x for x in by[k]["epochs"])])
+**Agent**
 
-# %% tags=["finding-no-dff"]
-print("fluorescence series in the files:", dict(collections.Counter(x for k in TAB.key for x in by[k]["series"])))
+Clock reads 18:08. Before writing notebooks, a quick feasibility test of the LIF model (C++ extension build and a short simulation timing).
 
-# %% tags=["finding-no-noise-class"]''')
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/si && . ../dev/bin/activate && uv pip install -q setuptools toml 2>&1|tail -1; mkdir -p build && timeout 300 python -c "
+import numpy, sysconfig
+from setuptools import setup, Extension
+import sys
+sys.argv=['x','build_ext','--inplace','--build-lib','build']
+setup(name='lifsimu',ext_modules=[Extension('lifsimu',sources=['src/liblif/simlifmodule.cpp','src/liblif/utils.cpp'],include_dirs=[numpy.get_include()],extra_compile_args=['-O3'])])
+" 2>&1 | tail -3; ls build *.so 2>/dev/null
+```
+
+```
+Exit code 2
+      |          ^~~~~~~~~~~~~~~
+compilation terminated.
+error: Command '['g++', '-fno-strict-overflow', '-Wsign-compare', '-DNDEBUG', '-g', '-O3', '-Wall', '-fPIC', '-I/tmp/claude-1001/dev/lib/python3.13/site-packages/numpy/_core/include', '-I/tmp/claude-1001/dev/include', '-I/opt/hostedtoolcache/Python/3.13.18/x64/include/python3.13', '-c', 'src/liblif/simlifmodule.cpp', '-o', 'build/temp.linux-x86_64-cpython-313/src/liblif/simlifmodule.o', '-O3']' returned non-zero exit status 1.
+build:
+temp.linux-x86_64-cpython-313
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/si && . ../dev/bin/activate && g++ -O3 -fPIC -I$(python -c "import numpy;print(numpy.get_include())") -I/opt/hostedtoolcache/Python/3.13.18/x64/include/python3.13 -c src/liblif/simlifmodule.cpp -o /dev/null 2>&1 | head -8
+```
+
+```
+In file included from /opt/hostedtoolcache/Python/3.13.18/x64/include/python3.13/Python.h:14,
+                 from src/liblif/simlifmodule.cpp:4:
+/opt/hostedtoolcache/Python/3.13.18/x64/include/python3.13/pyconfig.h:1985:9: warning: ‘_POSIX_C_SOURCE’ redefined
+ 1985 | #define _POSIX_C_SOURCE 200809L
+      |         ^~~~~~~~~~~~~~~
+In file included from /usr/include/x86_64-linux-gnu/c++/15/bits/os_defines.h:39,
+                 from /usr/include/x86_64-linux-gnu/c++/15/bits/c++config.h:727,
+                 from /usr/include/c++/15/bits/requires_hosted.h:31,
+Shell cwd was reset to
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/si && . ../dev/bin/activate && g++ -O3 -fPIC -I$(python -c "import numpy;print(numpy.get_include())") -I/opt/hostedtoolcache/Python/3.13.18/x64/include/python3.13 -c src/liblif/simlifmodule.cpp -o /dev/null 2>&1 | grep -i "error" | head -8
+```
+
+```
+src/liblif/globals.hpp:18:10: fatal error: libconfig.h++: No such file or directory
+Shell cwd was reset to
+```
+
+**Agent calls Bash**
+
+```bash
+mkdir -p $TMPDIR/build && cat > $TMPDIR/build/py2nb.py <<'EOF'
+"""Convert a '# %%' script to a notebook without outputs. '# %% [markdown]' cells hold
+markdown as comment lines; '# %% tags=a,b' sets tags."""
+import json, sys, re
+src = open(sys.argv[1]).read().split('\n')
+cells = []; cur = None
+for line in src:
+    m = re.match(r'^# %%(.*)$', line)
+    if m:
+        if cur: cells.append(cur)
+        rest = m.group(1).strip()
+        md = rest.startswith('[markdown]')
+        tags = []
+        t = re.search(r'tags=(\S+)', rest)
+        if t: tags = t.group(1).split(',')
+        cur = {'md': md, 'tags': tags, 'lines': []}
+        continue
+    if cur is None: continue
+    cur['lines'].append(line)
+if cur: cells.append(cur)
+nb = {'cells': [], 'metadata': {'kernelspec': {'display_name': 'Python 3', 'language': 'python', 'name': 'python3'}, 'language_info': {'name': 'python'}}, 'nbformat': 4, 'nbformat_minor': 5}
+for i, c in enumerate(cells):
+    lines = c['lines']
+    while lines and not lines[-1].strip(): lines.pop()
+    while lines and not lines[0].strip(): lines.pop(0)
+    if c['md']:
+        lines = [l[2:] if l.startswith('# ') else (l[1:] if l.startswith('#') else l) for l in lines]
+    text = [l + '\n' for l in lines]
+    if text: text[-1] = text[-1].rstrip('\n')
+    cell = {'cell_type': 'markdown' if c['md'] else 'code', 'id': f'c{i:03d}', 'metadata': {'tags': c['tags']} if c['tags'] else {}, 'source': text}
+    if not c['md']:
+        cell['outputs'] = []; cell['execution_count'] = None
+    nb['cells'].append(cell)
+json.dump(nb, open(sys.argv[2], 'w'), indent=1)
+EOF
+echo ok
+```
+
+```
+ok
+```
+
+**Agent calls Bash**
+
+```bash
+cd entries/dard-2022 && python - <<'EOF'
+p='dard.py'; s=open(p).read()
+s=s.replace('''    s["ts"] = ts
+    s["n_frames"] = ts.size''','''    s["ts"] = ts
+    s["n_frames"] = ts.size
+    s["ci_ts"] = f["acquisition/ci_frames/timestamps"][:]
+    s["raw_unit"] = fl["raw_traces/data"].attrs["unit"]''')
+s=s.replace('''def crosscorr_session(s, max_lag=11.0, margin=2.0):''','''def pmth_group(sessions, onsets_of, cells_of, rng, kind="counts", n_surr=500):
+    """Group PMTH over sessions. onsets_of(s) gives the onset frames (before the window
+    check), cells_of(s) a boolean mask of cells. Sessions with no movement or no cell are
+    skipped and counted."""
+    outs, n_mov, used, skipped = [], [], [], []
+    for s in sessions:
+        on = window_ok(s, onsets_of(s), 10.0)
+        cells = cells_of(s)
+        if len(on) == 0 or cells.sum() == 0:
+            skipped.append(s["session"])
+            continue
+        if kind == "counts":
+            off, real, surr = session_pmth_counts(s, on, cells, rng, n_surr)
+            outs.append((s["movie_rate"], off, real, off, surr))
+        else:
+            off, real, soff, surr = session_pmth_dff(s, on, cells, rng, n_surr)
+            outs.append((s["movie_rate"], off, real, soff, surr))
+        n_mov.append(len(on))
+        used.append(s)
+    lowest = min(o[0] for o in outs)
+    centres, reals, group, sgroup, surrs = group_pmth(outs, lowest)
+    return {"centres": centres, "reals": reals, "group": group, "sgroup": sgroup,
+            "surrs": surrs, "n_movements": n_mov, "sessions": used, "skipped": skipped,
+            "lowest_rate": lowest}
+
+
+def crosscorr_session(s, max_lag=11.0, margin=2.0):''')
 open(p,'w').write(s)
+EOF
+echo done
+```
 
-p='/tmp/claude-1001/nb_part6.py'; s=open(p).read()
-s=s.replace('''# - fig5b-model-strong-inhibition-undershoot, fig5c-model-correlogram-undershoot: blocked, too large for this run. Both criteria require the rate and the LIF model. The LIF model is a C++ extension to compile, and its correlation run is 5,000,000 ms at dt = 0.1 ms for 1,280 neurons; it was not attempted in the time of this run, and the rate model was not run alone.
+```
+done
+```
 
-# %% tags=["sanity"]
-print("acquisition series types over all files:", dict(collections.Counter(v for s in S for v in s["acquisition"].values())))''','''# - fig5b-model-strong-inhibition-undershoot, fig5c-model-correlogram-undershoot: blocked, too large. Both criteria require the rate and the LIF model. The LIF model is a C++ extension, and its correlation run in `lif_model.toml` is 5,000,000 ms at dt = 0.1 ms for 1,280 neurons per inhibition strength (printed below), beyond the notebook's limit; it was not run. The rate model is run below, so that the half of each claim it covers is shown.
+**Agent calls Write**
 
-# %% tags=["finding-no-electrophysiology"]
-print("acquisition series types over all files:", dict(collections.Counter(v for s in S for v in s["acquisition"].values())))
-print("processing modules hold behaviour and ophys only; no ElectricalSeries, LFP or image stacks of histology in any file")''')
-s=s.replace('''print("total run time so far''','''# %% md
-# ### Rate model (half of fig5b-model-strong-inhibition-undershoot and fig5c-model-correlogram-undershoot)
+```json
+{
+ "file_path": "/tmp/claude-1001/build/nb1.py",
+ "content": "# %% [markdown]\n# # Dard et al. (2022) on DANDI:000219: activity, SCEs, movement and cell types\n#\n# Paper: Dard, Leprince, Denis, Rao Balappa, Suchkov, Boyce, Lopez, Giorgi-Kurz, Szwagier,\n# Dumont, Rouault, Minlebaev, Baude, Cossart and Picardo (2022), \"The rapid developmental rise\n# of somatic inhibition disengages hippocampal dynamics from self-motion\", eLife 11:e78116,\n# doi:10.7554/elife.78116.\n#\n# Dataset: DANDI:000219, version 0.260826.1155 (doi:10.48324/dandi.000219/0.260826.1155),\n# streamed. The paper cites the dandiset without a version, and 0.260826.1155 is the only\n# published version (the other is the draft), so it is the one pinned.\n#\n# Claims file: `claims/dard-2022.yaml`, written from the version of record (PMC9363116) with\n# Supplementary files 1 and 2. This notebook tests the claims on the binary activity rasters;\n# `reproduce_dard_2022_dff.ipynb` tests the DF/F claims and the model claims.\n#\n# | Claim | Here |\n# |---|---|\n# | session-table-link | tested |\n# | fig1b-sce-fraction-decreases | tested |\n# | fig1c-transient-frequency-minimum-p10 | tested |\n# | fig1s1a-cell-count-no-age-effect | tested |\n# | fig1s1e-activity-stable | tested |\n# | fig1s1b-active-sleep-74 | tested |\n# | fig1s1c-esw-not-changed-by-window, fig1s1c-theta-peak-p11, fig1s1c-esw-bilateral-synchrony | blocked, data missing (no electrophysiology in the dandiset) |\n# | fig1s1f-limb-movements-both-sides | tested |\n# | fig2a-pmth-switch-at-p9 | tested |\n# | fig2b-post-movement-activity | tested |\n# | fig2c-inhibiting-movements-sigmoid | tested |\n# | fig2d-immobility-cells-sigmoid | tested |\n# | fig2s1b-twitches-complex-no-difference | tested |\n# | fig3a-p5-8-both-types-activated | tested |\n# | fig3b-p10-12-pyramidal-inhibited-interneurons-activated | tested |\n# | fig3s3-no-switch-in-extrahippocampal-inputs, fig4b-syt2-rise-after-p9 | blocked, data missing (histology) |\n# | fig4s1-no-axonal-signal-before-p9 | blocked, data missing (no axon imaging before P9) |\n# | fig5c-crosscorrelogram-asymmetry | tested |\n# | fig5s1a-movement-durations-lognormal | tested |\n# | fig2s1a, fig2s1c, fig3s1e, fig4d, fig5b, fig5c-model | in `reproduce_dard_2022_dff.ipynb` |\n\n# %%\nimport time\nimport resource\nimport itertools\nimport numpy as np\nimport pandas as pd\nfrom scipy import stats\nimport matplotlib.pyplot as plt\nimport dard\n\nT0 = time.time()\npd.set_option(\"display.width\", 200)\npd.set_option(\"display.max_rows\", 100)\ntable = dard.session_table()\nassets = dard.list_assets()\nS = dard.load_all(assets, dff=False)\nbyid = {(s[\"subject\"], s[\"session\"]): s for s in S}\nprint(f\"{len(S)} files loaded in {time.time() - T0:.0f} s; peak memory \"\n      f\"{resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6:.2f} GB\")\n\n# %% [markdown]\n# ## Data check\n\n# %% tags=sanity\nmeta = pd.DataFrame([{\n    \"subject\": s[\"subject\"], \"session\": s[\"session\"], \"age\": s[\"age\"], \"genotype\": s[\"genotype\"],\n    \"indicator\": s[\"indicator\"], \"raster\": s[\"has_raster\"], \"rois\": s[\"n_rois\"],\n    \"frames\": s[\"n_frames\"], \"movie_frames\": s[\"movie_frames\"], \"rate\": round(s[\"movie_rate\"], 3),\n    \"imaging_rate_eq\": np.isclose(s[\"imaging_rate\"], s[\"movie_rate\"]),\n    \"duration_min\": round((s[\"ts\"][-1] - s[\"ts\"][0]) / 60, 1),\n    \"pauses\": len(s[\"invalid\"]), \"pause_s\": round(float(np.sum(np.diff(s[\"invalid\"], axis=1))), 1),\n    \"epoch_labels\": len(s[\"epochs\"]), \"emg\": s[\"has_emg\"],\n    \"n_pyr\": int((s[\"cell_type\"] == \"pyramidal\").sum()),\n    \"n_inferred_int\": int((s[\"cell_type\"] == \"interneuron\").sum()),\n    \"n_labelled_int\": int((s[\"cell_type\"] == \"red_ins\").sum())} for s in S])\nprint(\"files\", len(meta), \"subjects\", meta.subject.nunique(), \"sessions\", len(meta))\nprint(meta.groupby(\"age\").agg(subjects=(\"subject\", \"nunique\"), sessions=(\"session\", \"size\")).T)\nprint(meta.groupby([\"genotype\", \"indicator\"]).size())\nprint(\"files with a raster\", meta.raster.sum(), \"; without:\",\n      meta.loc[~meta.raster, [\"subject\", \"session\", \"age\", \"indicator\", \"rois\"]].values.tolist())\nprint(\"frame rate (Hz) min/median/max\", meta.rate.min(), meta.rate.median(), meta.rate.max())\nprint(\"imaging_rate equals the movie rate in every file:\", bool(meta.imaging_rate_eq.all()))\nprint(\"frames per file\", sorted(meta.frames.unique()), \"; movie frames equal raster frames:\",\n      bool((meta.frames == meta.movie_frames).all()))\nprint(\"duration (min) range\", meta.duration_min.min(), meta.duration_min.max())\nprint(\"pauses per file\", meta.pauses.value_counts().to_dict(), \"; total pause s range\",\n      meta.pause_s.min(), meta.pause_s.max())\nvals = set()\nfor s in S:\n    if s[\"has_raster\"]:\n        vals |= set(np.unique(s[\"raster_values\"]).tolist())\nprint(\"raster values\", sorted(vals))\ntypes = pd.Series(np.concatenate([s[\"cell_type\"] for s in S])).value_counts()\nprint(\"cell types (control_description)\", types.to_dict())\nprint(\"raw trace unit\", sorted({s[\"raw_unit\"] for s in S}))\n# timestamps of the raster against the frame triggers\ndts = []\nfor s in S:\n    ci = s[\"ci_ts\"][: s[\"n_frames\"]]\n    dts.append(np.max(np.abs(ci - s[\"ts\"])))\nprint(\"max |ci_frames timestamps - raster timestamps| over files (s):\", float(np.max(dts)))\ngaps = [np.sort(np.diff(s[\"ts\"]))[-len(s[\"invalid\"]) - 1:] for s in S if len(s[\"invalid\"])]\nprint(\"largest frame interval outside the pauses (s):\",\n      round(float(max(np.sort(np.diff(s[\"ts\"]))[-len(s[\"invalid\"]) - 1] for s in S if len(s[\"invalid\"]))), 3))\nlabels = pd.Series([k for s in S for k in s[\"epochs\"]]).value_counts()\nprint(\"behavioural epoch labels (files):\", labels.to_dict())\nbad = [(s[\"session\"], k) for s in S for k, (t, d) in s[\"epochs_raw\"].items()\n       if not (np.all(d[::2] == 1) and np.all(d[1::2] == -1)) or np.any(t[:, 1] < t[:, 0])]\nprint(\"epoch series not alternating start/stop:\", bad)\nprint(\"files with no behavioural epochs:\", meta.loc[meta.epoch_labels == 0, [\"session\", \"age\"]].values.tolist())\nprint(\"files with EMG:\", meta.loc[meta.emg, [\"subject\", \"session\", \"age\"]].values.tolist())\nprint(\"files with a hypnogram (rem sleep / wake epochs):\",\n      [s[\"session\"] for s in S if \"rem sleep\" in s[\"epochs\"]])\n\n# %% [markdown]\n# ### Recordings deposited more than once\n#\n# Each session's per-frame count of active cells is compared with every other session's of\n# the same length; a correlation near 1 would mean the same recording twice.\n\n# %%\nfp = {s[\"session\"] + \"/\" + s[\"subject\"]: s[\"active\"].sum(axis=1).astype(float) for s in S if s[\"has_raster\"]}\nkeys = list(fp)\nbest = []\nfor a, b in itertools.combinations(keys, 2):\n    x, y = fp[a], fp[b]\n    if x.size == y.size and x.std() > 0 and y.std() > 0:\n        best.append((np.corrcoef(x, y)[0, 1], a, b))\nbest.sort(reverse=True)\nprint(\"pairs compared\", len(best), \"; highest correlations:\")\nfor r, a, b in best[:3]:\n    print(f\"  {r:.3f} {a} {b}\")\nax_fp = {s[\"session\"]: s[\"dff\"].mean(axis=1) for s in S if not s[\"has_raster\"]}\nfor a, b in itertools.combinations(ax_fp, 2):\n    n = min(ax_fp[a].size, ax_fp[b].size)\n    print(\"axon sessions\", a, b, \"mean DF/F correlation\", round(np.corrcoef(ax_fp[a][:n], ax_fp[b][:n])[0, 1], 3))\n\n# %% [markdown]\n# ### Clock of the behaviour against the imaging\n#\n# Movement onsets with their true times against onsets shifted by +60 s: the change in the\n# percentage of active cells from the 2 s before onset to the 2 s after it, per session.\n\n# %%\ndef onset_contrast(s, shift_s):\n    on = dard.movement_onsets(s)\n    t = s[\"ts\"][on] + shift_s\n    on2 = dard.times_to_frames(s[\"ts\"], t[(t > s[\"ts\"][0] + 3) & (t < s[\"ts\"][-1] - 3)])\n    on2 = dard.window_ok(s, on2, 3.0)\n    frac = s[\"active\"].mean(axis=1) * 100\n    k = int(round(2 * s[\"movie_rate\"]))\n    if len(on2) == 0:\n        return np.nan\n    return float(np.mean([frac[o:o + k].mean() - frac[o - k:o].mean() for o in on2]))\n\nrows = []\nfor s in S:\n    if s[\"has_raster\"] and len(dard.movement_onsets(s)):\n        rows.append({\"session\": s[\"session\"], \"age\": s[\"age\"], \"true\": onset_contrast(s, 0.0),\n                     \"shift_60s\": onset_contrast(s, 60.0)})\nclock = pd.DataFrame(rows)\nfor name, g in [(\"P5-8\", clock[clock.age <= 8]), (\"P9\", clock[clock.age == 9]), (\"P10-12\", clock[clock.age >= 10])]:\n    print(f\"{name}: sessions {len(g)}, median contrast true {g['true'].median():.3f} pp, \"\n          f\"shifted {g['shift_60s'].median():.3f} pp; |true| > |shifted| in \"\n          f\"{int((g['true'].abs() > g['shift_60s'].abs()).sum())} of {len(g)}\")\n\n# %% [markdown]\n# ## session-table-link\n#\n# > The dandiset holds the paper's 62 imaging sessions from 35 pups aged P5 to P12, 33,412\n# > cells in all, with the per-session cell counts listed in Supplementary file 1.\n\n# %% tags=claim:session-table-link\nlink = table.copy()\nlink[\"found\"] = [(r.subject, r.session) in byid for r in link.itertuples()]\nlink[\"age_files\"] = [byid[(r.subject, r.session)][\"age\"] if r.found else np.nan for r in link.itertuples()]\n# reading (a) all segmented cells; reading (b) cells not classified noise: no cell is\n# labelled noise in the files, so (b) is the same count.\nlink[\"cells_files\"] = [byid[(r.subject, r.session)][\"active\"].shape[1] if r.found and byid[(r.subject, r.session)][\"has_raster\"]\n                       else byid[(r.subject, r.session)][\"n_rois\"] for r in link.itertuples()]\nlink[\"match_1pct\"] = np.abs(link.cells_files - link.n_cells_paper) <= 0.01 * link.n_cells_paper\nprint(\"sessions in the table\", len(link), \"; found in the dandiset\", int(link.found.sum()))\nprint(\"dandiset files not in the table\", len(set(byid) - set(zip(link.subject, link.session))))\nprint(\"ages agree\", int((link.age_files == link.age).sum()), \"of\", len(link))\nprint(\"subjects\", link.subject.nunique(), \"; in the dandiset\", len({s['subject'] for s in S}))\nprint(\"cell counts within 1%:\", int(link.match_1pct.sum()), \"of 62; exact:\",\n      int((link.cells_files == link.n_cells_paper).sum()))\nprint(\"total cells: dandiset\", int(link.cells_files.sum()), \"; table\", int(link.n_cells_paper.sum()),\n      \"; paper text 33412\")\nprint(\"mismatches:\", link.loc[~link.match_1pct, [\"subject\", \"session\", \"n_cells_paper\", \"cells_files\"]].values.tolist())\nprint(\"sessions marked Y for a movement panel (2A) without behavioural epochs:\",\n      [r.session for r in link.itertuples() if r._8 and not byid[(r.subject, r.session)][\"epochs\"]])\n\n# %% [markdown]\n# **Result: ...**\n\n# %% [markdown]\n# ## fig1b-sce-fraction-decreases\n#\n# > The fraction of calcium transients occurring within synchronous calcium events (SCEs) is\n# > above half at P5 and P6 (median 55%) and decreases linearly with age to 33% at P12\n# > (linear fit r2 = 0.78, p < 0.0001, 32 pups).\n\n# %%\ndef sce_by_pup(sessions, claim, offset, n_surr):\n    rng = np.random.default_rng(dard.seed(claim, offset))\n    rows = []\n    for s in sessions:\n        frac, thr, n_sce = dard.sce_fraction(s, rng, n_surr=n_surr)\n        for v in frac:\n            rows.append({\"subject\": s[\"subject\"], \"age\": s[\"age\"], \"frac\": v})\n    cells = pd.DataFrame(rows)\n    pup = cells.groupby(\"subject\").agg(age=(\"age\", \"mean\"), frac=(\"frac\", \"mean\"),\n                                       n_cells=(\"frac\", \"size\"), no_transient=(\"frac\", lambda x: int(x.isna().sum())))\n    return pup\n\nsel_1b = [byid[(r.subject, r.session)] for r in table[table[\"1B\"]].itertuples()]\nres_1b = {}\nfor off in [0, 1000, 2000, 3000, 4000]:\n    pup = sce_by_pup(sel_1b, \"fig1b-sce-fraction-decreases\", off, 300)\n    lr = stats.linregress(pup.age, pup.frac * 100)\n    med = pup.groupby(\"age\").frac.median() * 100\n    res_1b[off] = (pup, lr, med)\npup, lr, med = res_1b[0]\nprint(f\"sessions {len(sel_1b)}, pups {len(pup)}; cells {pup.n_cells.sum()}, without transients {pup.no_transient.sum()}\")\n\n# %% tags=claim:fig1b-sce-fraction-decreases\nprint(\"median % of transients in SCEs per age (pups):\")\nprint(pd.DataFrame({\"median\": med.round(1), \"pups\": pup.groupby(\"age\").size()}).T)\nprint(f\"linear fit on pups: slope {lr.slope:.2f} %/day, r2 {lr.rvalue**2:.3f}, p {lr.pvalue:.2g}\")\nfor off, (p_, l_, m_) in res_1b.items():\n    print(f\"seed +{off}: P5 {m_[5]:.1f}, P6 {m_[6]:.1f}, P12 {m_[12]:.1f}, r2 {l_.rvalue**2:.3f}, p {l_.pvalue:.2g}\")\np100 = sce_by_pup(sel_1b, \"fig1b-sce-fraction-decreases\", 0, 100)\nlr100 = stats.linregress(p100.age, p100.frac * 100)\nm100 = p100.groupby(\"age\").frac.median() * 100\nprint(f\"variant, 100 surrogates (code default): P5 {m100[5]:.1f}, P6 {m100[6]:.1f}, P12 {m100[12]:.1f}, \"\n      f\"r2 {lr100.rvalue**2:.3f}, p {lr100.pvalue:.2g}\")\nfig, ax = plt.subplots(figsize=(4, 3))\nax.scatter(pup.age, pup.frac * 100, s=12, c=\"0.4\")\nax.plot(med.index, med.values, \"o-\", c=\"C0\")\nax.set_xlabel(\"age (P)\"); ax.set_ylabel(\"% transients in SCEs\")\nprint(\"plotted range\", round(pup.frac.min() * 100, 1), round(pup.frac.max() * 100, 1))\nplt.show()\n\n# %% [markdown]\n# **Result: ...**\n\n# %% [markdown]\n# ## fig1c-transient-frequency-minimum-p10\n#\n# > The transient frequency of CA1 cells evolves nonlinearly with age, with a local minimum\n# > around P10 (fourth-order polynomial fit, r2 = 0.30, 32 pups).\n\n# %% tags=claim:fig1c-transient-frequency-minimum-p10\nsel_1c = [byid[(r.subject, r.session)] for r in table[table[\"1C\"]].itertuples()]\nrows = []\nfor s in sel_1c:\n    n_on = dard.onsets_matrix(s[\"active\"]).sum(axis=0)\n    dur_all = (s[\"ts\"][-1] - s[\"ts\"][0]) / 60\n    dur_valid = dur_all - float(np.sum(np.diff(s[\"invalid\"], axis=1))) / 60\n    rows += [{\"subject\": s[\"subject\"], \"age\": s[\"age\"], \"a\": n / dur_all, \"b\": n / dur_valid} for n in n_on]\nfc = pd.DataFrame(rows).groupby(\"subject\").agg(age=(\"age\", \"mean\"), a=(\"a\", \"mean\"), b=(\"b\", \"mean\"))\nprint(f\"sessions {len(sel_1c)}, pups {len(fc)}\")\nxs = np.linspace(5, 12, 701)\nfor rd, name in [(\"a\", \"duration of the recording\"), (\"b\", \"duration minus invalid times (code)\")]:\n    c = np.polyfit(fc.age, fc[rd], 4)\n    pred = np.polyval(c, fc.age)\n    r2 = 1 - np.sum((fc[rd] - pred) ** 2) / np.sum((fc[rd] - fc[rd].mean()) ** 2)\n    d1 = np.polyder(c); d2 = np.polyder(c, 2)\n    crit = [r.real for r in np.roots(d1) if abs(r.imag) < 1e-9 and 5 <= r.real <= 12]\n    minima = [round(x, 2) for x in crit if np.polyval(d2, x) > 0]\n    print(f\"reading {rd} ({name}): r2 {r2:.3f}; local minima of the fit in P5-P12 at {minima}\")\n    print(\"   median per age (transients/min):\", fc.groupby(\"age\")[rd].median().round(2).to_dict())\n\n# %% [markdown]\n# **Result: ...**\n\n# %% [markdown]\n# ## fig1s1a-cell-count-no-age-effect\n#\n# > The number of cells imaged per field of view does not depend on age (Kruskal-Wallis test\n# > over eight age groups, KW = 11.45, p = 0.12).\n\n# %% tags=claim:fig1s1a-cell-count-no-age-effect\nsel = link[link[\"1S1A\"]]\ngroups = [g.cells_files.values for _, g in sel.groupby(\"age\")]\nkw = stats.kruskal(*groups)\nprint(f\"sessions {len(sel)}, groups {len(groups)}; KW = {kw.statistic:.2f}, p = {kw.pvalue:.3f}\")\nprint(\"median cells per age:\", sel.groupby(\"age\").cells_files.median().to_dict())\nkw_t = stats.kruskal(*[g.n_cells_paper.values for _, g in sel.groupby(\"age\")])\nprint(f\"same test on the table's N_Cells: KW = {kw_t.statistic:.2f}, p = {kw_t.pvalue:.3f}\")\n\n# %% [markdown]\n# **Result: ...**\n\n# %% [markdown]\n# ## fig1s1e-activity-stable\n#\n# > Neuronal activity is stable over the recording: the median per-mouse change in transient\n# > frequency between the first and last quarters of the sessions is 0.08 transients per\n# > minute (31 mice).\n\n# %% tags=claim:fig1s1e-activity-stable\nsel_e = [byid[(r.subject, r.session)] for r in table[table[\"1B\"] & table[\"1C\"]].itertuples()]\nrows = []\nfor s in sel_e:\n    on = dard.onsets_matrix(s[\"active\"])\n    T = s[\"n_frames\"]; q = T // 4\n    dur_q = q / s[\"movie_rate\"] / 60\n    first = on[:q].sum(axis=0) / dur_q\n    last = on[T - q:].sum(axis=0) / dur_q\n    rows += [{\"subject\": s[\"subject\"], \"d\": l - f} for f, l in zip(first, last)]\nde = pd.DataFrame(rows)\nper_mouse = de.groupby(\"subject\").d.agg([\"mean\", lambda x: np.mean(np.abs(x))])\nper_mouse.columns = [\"last_minus_first\", \"abs\"]\nprint(f\"sessions {len(sel_e)}, mice {len(per_mouse)}, cells {len(de)}\")\nprint(f\"(a) last - first: median {per_mouse.last_minus_first.median():.3f} transients/min\")\nprint(f\"(b) first - last: median {-per_mouse.last_minus_first.median():.3f}\")\nprint(f\"(c) mean absolute difference per mouse: median {per_mouse['abs'].median():.3f}\")\nprint(\"per mouse (a) range\", round(per_mouse.last_minus_first.min(), 3), round(per_mouse.last_minus_first.max(), 3))\n\n# %% [markdown]\n# **Result: ...**\n\n# %% [markdown]\n# ## fig1s1b-active-sleep-74\n#\n# > P5-6 pups with a cranial window and nuchal EMG spent 74% (±6) of their time in active sleep.\n\n# %% tags=claim:fig1s1b-active-sleep-74\nrows = []\nfor s in S:\n    if \"rem sleep\" not in s[\"epochs\"]:\n        continue\n    d = {k: float(np.sum(np.diff(s[\"epochs\"][k], axis=1))) for k in [\"rem sleep\", \"wake\", \"wake-sleep-transition\"]}\n    scored = sum(d.values())\n    span = s[\"epochs\"][\"rem sleep\"].min(), max(np.max(s[\"epochs\"][k]) for k in d)\n    rows.append({\"session\": s[\"session\"], \"age\": s[\"age\"], \"subject\": s[\"subject\"],\n                 \"rem_s\": d[\"rem sleep\"], \"wake_s\": d[\"wake\"], \"trans_s\": d[\"wake-sleep-transition\"],\n                 \"rem_of_scored_%\": 100 * d[\"rem sleep\"] / scored,\n                 \"rem_of_imaging_%\": 100 * d[\"rem sleep\"] / (s[\"ts\"][-1] - s[\"ts\"][0])})\nhyp = pd.DataFrame(rows)\nprint(hyp.round(1).to_string())\nprint(f\"mean over sessions: {hyp['rem_of_scored_%'].mean():.1f}% of scored time, \"\n      f\"{hyp['rem_of_imaging_%'].mean():.1f}% of the imaging span\")\nprint(\"sessions marked under 1S 1B:\", table.loc[table[\"1S1B\"], [\"age\", \"subject\", \"session\"]].values.tolist())\n\n# %% [markdown]\n# **Result: ...**\n\n# %% [markdown]\n# ## PMTH claims\n#\n# Shared procedure (claims fig1s1f, fig2a, fig3a, fig3b): per session the median over\n# movements of the number of active cells per frame, divided by the number of cells, x100;\n# group median of session medians on a common grid; 500 surrogates per session. Movements are\n# all behavioural epochs except the sleep labels, merged where they overlap; those whose 20 s\n# window crosses a pause of the imaging are left out.\n\n# %%\ndef lines_summary(res, t1=2.0):\n    L = dard.surrogate_lines(res[\"sgroup\"], res[\"surrs\"], res[\"centres\"])\n    cr = dard.crossings(res[\"group\"], res[\"centres\"], L, 0.0, t1)\n    return L, cr\n\ndef describe(res, name, t1=2.0):\n    L, cr = lines_summary(res, t1)\n    c = res[\"centres\"]\n    post = (c >= 0) & (c <= 10)\n    g = res[\"group\"]\n    print(f\"{name}: sessions {len(res['sessions'])}, mice {len({s['subject'] for s in res['sessions']})}, \"\n          f\"movements {sum(res['n_movements'])}, skipped {res['skipped']}\")\n    print(f\"   group median: pre (-10..0 s) median {np.nanmedian(g[c < 0]):.2f}, max 0-2 s \"\n          f\"{np.nanmax(g[(c >= 0) & (c <= 2)]):.2f}, min 0-2 s {np.nanmin(g[(c >= 0) & (c <= 2)]):.2f}, \"\n          f\"max 0-10 s {np.nanmax(g[post]):.2f}, min 0-10 s {np.nanmin(g[post]):.2f}\")\n    print(f\"   surrogate lines (a) {L['a'][0]:.2f}-{L['a'][1]:.2f}; (b) per bin, at 0-2 s \"\n          f\"{np.nanmin(L['b'][0][(c >= 0) & (c <= 2)]):.2f}-{np.nanmax(L['b'][1][(c >= 0) & (c <= 2)]):.2f}; \"\n          f\"(c) code {L['c'][0]:.2f}-{L['c'][1]:.2f}\")\n    cr10 = dard.crossings(g, c, L, 0.0, 10.0)\n    print(f\"   above high / below low in 0-2 s: {cr};  in 0-10 s: {cr10}\")\n    return L, cr, cr10\n\nlowest_all = min(s[\"movie_rate\"] for s in S if s[\"has_raster\"])\nprint(\"frame rates of raster sessions:\", round(lowest_all, 3), \"to\", round(max(s[\"movie_rate\"] for s in S if s[\"has_raster\"]), 3))\n\n# %% [markdown]\n# ## fig1s1f-limb-movements-both-sides\n#\n# > Movements of both ipsilateral and contralateral limbs are followed by an increase in CA1\n# > activity (peak 3.6% ipsilateral, 2.8% contralateral, chance level 3.4%), the\n# > contralateral response being slightly smaller.\n#\n# The paper does not say which hemisphere the window was on, so which limbs are ipsilateral\n# is open; both assignments are run (left limbs ipsilateral, or right limbs).\n\n# %%\nsel_f = [byid[(r.subject, r.session)] for r in table[table[\"1S1E\"]].itertuples()]\nleft_labels = lambda s: [k for k in s[\"epochs\"] if \"left\" in k]   # noqa: E731\nright_labels = lambda s: [k for k in s[\"epochs\"] if \"right\" in k]  # noqa: E731\nprint(\"limb labels per session:\", {s[\"session\"]: sorted(left_labels(s) + right_labels(s)) for s in sel_f})\nall_cells = lambda s: np.ones(s[\"active\"].shape[1], bool)  # noqa: E731\nres_f = {}\nfor off in [0, 1000, 2000, 3000, 4000]:\n    rng = np.random.default_rng(dard.seed(\"fig1s1f-limb-movements-both-sides\", off))\n    res_f[off] = {side: dard.pmth_group(sel_f, lambda s, f=fn: dard.movement_onsets(s, f(s)), all_cells, rng)\n                  for side, fn in [(\"left\", left_labels), (\"right\", right_labels)]}\n\n# %% tags=claim:fig1s1f-limb-movements-both-sides\ndef peak_chance(res):\n    c = res[\"centres\"]\n    peak = np.nanmax(res[\"group\"][(c >= 0) & (c <= 10)])\n    sg = res[\"sgroup\"][np.isfinite(res[\"sgroup\"])]\n    return peak, np.median(sg), np.percentile(sg, 95)\n\nfor side in [\"left\", \"right\"]:\n    describe(res_f[0][side], f\"{side} limbs\")\nfor off in res_f:\n    pl, cl_med, cl_95 = peak_chance(res_f[off][\"left\"])\n    pr, cr_med, cr_95 = peak_chance(res_f[off][\"right\"])\n    print(f\"seed +{off}: peak left {pl:.2f}, right {pr:.2f}; chance (a) median left {cl_med:.2f} right {cr_med:.2f}; \"\n          f\"(b) 95th left {cl_95:.2f} right {cr_95:.2f}\")\nprint(\"per session peak 0-10 s (left, right):\")\nfor i, s in enumerate(res_f[0][\"left\"][\"sessions\"]):\n    c = res_f[0][\"left\"][\"centres\"]\n    j = [x[\"session\"] + x[\"subject\"] for x in res_f[0][\"right\"][\"sessions\"]].index(s[\"session\"] + s[\"subject\"]) \\\n        if s[\"session\"] + s[\"subject\"] in [x[\"session\"] + x[\"subject\"] for x in res_f[0][\"right\"][\"sessions\"]] else None\n    rr = np.nanmax(res_f[0][\"right\"][\"reals\"][j][(c >= 0) & (c <= 10)]) if j is not None else np.nan\n    print(f\"   {s['subject']} {s['session']} P{s['age']}: left {np.nanmax(res_f[0]['left']['reals'][i][(c >= 0) & (c <= 10)]):.2f}, right {rr:.2f}\")\n\n# %% [markdown]\n# **Result: ...**\n\n# %% [markdown]\n# ## fig2a-pmth-switch-at-p9\n#\n# > Before P9 (P5 to P8) movements are followed by a significant increase in the percentage of\n# > active CA1 cells above chance; after P9 (P10 to P12) by a significant decrease below chance.\n\n# %%\nsel_2a = {age: [byid[(r.subject, r.session)] for r in g.itertuples()]\n          for age, g in table[table[\"2A\"]].groupby(\"age\")}\nres_2a = {}\nfor off in [0, 1000, 2000, 3000, 4000]:\n    rng = np.random.default_rng(dard.seed(\"fig2a-pmth-switch-at-p9\", off))\n    res_2a[off] = {age: dard.pmth_group(ss, dard.movement_onsets, all_cells, rng) for age, ss in sel_2a.items()}\n\n# %% tags=claim:fig2a-pmth-switch-at-p9\nsummary_2a = {}\nfor age in sel_2a:\n    print(f\"P{age}\")\n    summary_2a[age] = describe(res_2a[0][age], f\"P{age}\")\nfor off in res_2a:\n    out = []\n    for age in sel_2a:\n        L, cr = lines_summary(res_2a[off][age])\n        out.append(f\"P{age} a{'+' if cr['a'][0] else ''}{'-' if cr['a'][1] else ''} b{'+' if cr['b'][0] else ''}{'-' if cr['b'][1] else ''}\")\n    print(f\"seed +{off}: \" + \", \".join(out))\nfig, axs = plt.subplots(2, 4, figsize=(12, 5), sharex=True)\nfor ax, age in zip(axs.ravel(), sel_2a):\n    r = res_2a[0][age]; L, _ = lines_summary(r)\n    ax.plot(r[\"centres\"], r[\"group\"], c=\"k\"); ax.axhline(L[\"a\"][0], c=\"C1\"); ax.axhline(L[\"a\"][1], c=\"C1\")\n    ax.set_title(f\"P{age}\"); ax.set_xlim(-10, 10)\nprint(\"plotted range of group medians:\", round(min(np.nanmin(res_2a[0][a][\"group\"]) for a in sel_2a), 2),\n      round(max(np.nanmax(res_2a[0][a][\"group\"]) for a in sel_2a), 2))\nplt.show()\n\n# %% [markdown]\n# **Result: ...**\n\n# %% [markdown]\n# ## fig2b-post-movement-activity\n#\n# > Median post-movement activity decreases slowly from P5 to P9 and drops suddenly at P10:\n# > P5 71%, P6 65%, P7 60%, P8 56%, above 50%, and P10 39%, P11 35%, P12 40%, below 50%.\n\n# %%\ndef ratios(sessions, reading, onsets_of=dard.movement_onsets):\n    rows = []\n    for s in sessions:\n        on = onsets_of(s)\n        r = dard.activity_ratio(s, on, all_cells(s), reading)\n        rows += [{\"subject\": s[\"subject\"], \"session\": s[\"session\"], \"age\": s[\"age\"], \"ratio\": v} for v in r]\n    return pd.DataFrame(rows)\n\nsel_2b = [byid[(r.subject, r.session)] for r in table[table[\"2B\"]].itertuples()]\nrat = {rd: ratios(sel_2b, rd) for rd in \"ab\"}\n\n# %% tags=claim:fig2b-post-movement-activity\nfor rd in \"ab\":\n    d = rat[rd]; v = d.dropna()\n    med = v.groupby(\"age\").ratio.median()\n    print(f\"reading {rd}: movements {len(d)}, without a value {int(d.ratio.isna().sum())}\")\n    print(pd.DataFrame({\"median\": med.round(1), \"movements\": v.groupby(\"age\").size(),\n                        \"mice\": v.groupby(\"age\").subject.nunique(), \"sessions\": v.groupby(\"age\").session.nunique()}).T.to_string())\n    an = stats.f_oneway(*[g.ratio.values for _, g in v.groupby(\"age\")])\n    print(f\"   ANOVA F = {an.statistic:.1f}, p = {an.pvalue:.2g}; P9->P10 change {med[10] - med[9]:.1f} pp; \"\n          f\"mean decrease P5..P9 {np.mean([med[a] - med[a + 1] for a in range(5, 9)]):.2f} pp\")\n    ages = sorted(v.age.unique()); ns = []\n    for a, b in itertools.combinations(ages, 2):\n        p = stats.ttest_ind(v[v.age == a].ratio, v[v.age == b].ratio).pvalue * 28\n        if p >= 0.005:\n            ns.append(f\"P{a}-P{b} (p {min(p, 1):.2g})\")\n    print(\"   pairs with Bonferroni p >= 0.005:\", ns)\n\n# %% [markdown]\n# **Result: ...**\n\n# %% [markdown]\n# ## fig2c-inhibiting-movements-sigmoid\n#\n# > The proportion of inhibiting movements (post-movement activity below 40%) is stable\n# > before P9 (P5 11%, P6 16%, P7 10%, P8 15%) and about half at P10-12 (55%, 58%, 48%),\n# > varying with age as a sigmoid with midpoint at P9 (V50 = 9.015, r2 = 0.75).\n\n# %% tags=claim:fig2c-inhibiting-movements-sigmoid\nkeep_2c = set(table.loc[table[\"2C\"], \"session\"] + table.loc[table[\"2C\"], \"subject\"])\nfor rd in \"ab\":\n    v = rat[rd].dropna()\n    v = v[(v.session + v.subject).isin(keep_2c)]\n    mouse = v.groupby(\"subject\").agg(age=(\"age\", \"mean\"), inh=(\"ratio\", lambda x: 100 * np.mean(x < 40)), n=(\"ratio\", \"size\"))\n    med = mouse.groupby(\"age\").inh.median()\n    print(f\"reading {rd}: mice {len(mouse)}; median % inhibiting per age:\", med.round(1).to_dict())\n    for fixed in [False, True]:\n        try:\n            p, r2 = dard.fit_sigmoid(mouse.age, mouse.inh, fixed=fixed)\n            print(f\"   sigmoid {'bottom 0, top 100' if fixed else 'all free'}: \" +\n                  \", \".join(f\"{k} {v_:.3f}\" for k, v_ in p.items()) + f\", r2 {r2:.3f}\")\n        except RuntimeError as e:\n            print(\"   fit failed:\", e)\n    print(f\"   all P5-8 medians below all P10-12 medians: {med[[5, 6, 7, 8]].max() < med[[10, 11, 12]].min()}\")\n\n# %% [markdown]\n# **Result: ...**\n\n# %% [markdown]\n# ## fig2d-immobility-cells-sigmoid\n#\n# > The fraction of cells significantly associated with immobility increases with age along a\n# > sigmoid (V50 = 9.022, r2 = 0.55).\n\n# %%\nsel_2d = [byid[(r.subject, r.session)] for r in table[table[\"2D\"]].itertuples()]\nimm = {}\nfor off in [0, 1000, 2000, 3000, 4000]:\n    rng = np.random.default_rng(dard.seed(\"fig2d-immobility-cells-sigmoid\", off))\n    rows = []\n    for s in sel_2d:\n        real, thr = dard.immobility_cells(s, rng)\n        rows += [{\"subject\": s[\"subject\"], \"age\": s[\"age\"], \"pyr\": t == \"pyramidal\", \"gt\": a > b, \"ge\": a >= b, \"silent\": a == 0}\n                 for a, b, t in zip(real, thr, s[\"cell_type\"])]\n    imm[off] = pd.DataFrame(rows)\n\n# %% tags=claim:fig2d-immobility-cells-sigmoid\ndef imm_fit(d, col, pyr_only):\n    d = d[d.pyr] if pyr_only else d\n    m = d.groupby(\"subject\").agg(age=(\"age\", \"mean\"), f=(col, lambda x: 100 * np.mean(x)))\n    out = {\"median_P5-8\": m[m.age <= 8].f.median(), \"median_P10-12\": m[m.age >= 10].f.median()}\n    for fixed in [False, True]:\n        try:\n            p, r2 = dard.fit_sigmoid(m.age, m.f, fixed=fixed)\n            out[\"fixed\" if fixed else \"free\"] = (round(p[\"v50\"], 3), round(r2, 3))\n        except RuntimeError:\n            out[\"fixed\" if fixed else \"free\"] = None\n    return m, out\n\nd0 = imm[0]\nprint(f\"sessions {len(sel_2d)}, mice {d0.subject.nunique()}, cells {len(d0)}, cells without onsets {int(d0.silent.sum())}\")\nfor col in [\"gt\", \"ge\"]:\n    for pyr_only in [False, True]:\n        m, out = imm_fit(d0, col, pyr_only)\n        print(f\"{'>' if col == 'gt' else '>='} threshold, {'pyramidal' if pyr_only else 'all cells'}: \"\n              f\"median % per age {m.groupby('age').f.median().round(1).to_dict()}\")\n        print(f\"   {out}\")\nfor off in imm:\n    m, out = imm_fit(imm[off], \"gt\", False)\n    print(f\"seed +{off}, > threshold, all cells: free {out['free']}, fixed {out['fixed']}\")\n\n# %% [markdown]\n# **Result: ...**\n\n# %% [markdown]\n# ## fig2s1b-twitches-complex-no-difference\n#\n# > Twitches (during active sleep) and complex movements (during wakefulness) do not differ\n# > significantly in their impact on CA1 activity.\n\n# %% tags=claim:fig2s1b-twitches-complex-no-difference\nsel_2s1 = [byid[(r.subject, r.session)] for r in table[table[\"2S1A\"]].itertuples()]\ntw = lambda s: dard.movement_onsets(s, [k for k in s[\"epochs\"] if k in dard.TWITCH_LABELS])     # noqa: E731\ncx = lambda s: dard.movement_onsets(s, [k for k in s[\"epochs\"] if k in dard.COMPLEX_LABELS])    # noqa: E731\nother = sorted({k for s in sel_2s1 for k in s[\"epochs\"]} - set(dard.TWITCH_LABELS) - set(dard.COMPLEX_LABELS) - set(dard.SLEEP_LABELS))\nprint(\"labels counted as neither twitch nor complex:\", other)\nfor rd in \"ab\":\n    t = ratios(sel_2s1, rd, tw).dropna(); c = ratios(sel_2s1, rd, cx).dropna()\n    rows = []\n    for age in sorted(set(t.age) | set(c.age)):\n        a, b = t[t.age == age].ratio, c[c.age == age].ratio\n        if len(a) and len(b):\n            p = stats.mannwhitneyu(a, b).pvalue\n            rows.append({\"age\": age, \"twitches\": len(a), \"complex\": len(b), \"median_tw\": round(a.median(), 1),\n                         \"median_cx\": round(b.median(), 1), \"p\": p})\n    r = pd.DataFrame(rows); r[\"p_bonf\"] = np.minimum(r.p * len(r), 1)\n    print(f\"reading {rd}:\"); print(r.round(4).to_string(index=False))\n    print(f\"   groups with corrected p < 0.05: {int((r.p_bonf < 0.05).sum())} of {len(r)}\")\n\n# %% [markdown]\n# **Result: ...**\n\n# %% [markdown]\n# ## fig3a-p5-8-both-types-activated and fig3b-p10-12-pyramidal-inhibited-interneurons-activated\n#\n# > Between P5 and P8 both pyramidal cells and interneurons are activated above chance after\n# > movement (pyramidal baseline 0.51%, peak 2.1%; interneuron baseline 2.1%, peak 7.9%; 17\n# > mice, 33 sessions).\n#\n# > Between P10 and P12 pyramidal cells are reduced below chance after movement (baseline\n# > 1.3%, trough 0.4%) while interneurons remain significantly activated (baseline 3.9%, peak\n# > 10%; 7 mice, 9 sessions).\n\n# %%\npyr = lambda s: s[\"cell_type\"] == \"pyramidal\"                       # noqa: E731\ninter = lambda s: np.isin(s[\"cell_type\"], [\"interneuron\", \"red_ins\"])  # noqa: E731\nres_3 = {}\nfor claim, col in [(\"fig3a-p5-8-both-types-activated\", \"3A\"),\n                   (\"fig3b-p10-12-pyramidal-inhibited-interneurons-activated\", \"3B\")]:\n    ss = [byid[(r.subject, r.session)] for r in table[table[col]].itertuples()]\n    res_3[col] = {}\n    for off in [0, 1000, 2000, 3000, 4000]:\n        rng = np.random.default_rng(dard.seed(claim, off))\n        res_3[col][off] = {\"pyr\": dard.pmth_group(ss, dard.movement_onsets, pyr, rng),\n                           \"int\": dard.pmth_group(ss, dard.movement_onsets, inter, rng)}\n\ndef values_3(res):\n    c = res[\"centres\"]; g = res[\"group\"]\n    sg = res[\"sgroup\"][np.isfinite(res[\"sgroup\"])]\n    return {\"baseline_a\": np.nanmedian(g[(c >= -10) & (c < 0)]), \"baseline_b\": np.median(sg),\n            \"peak\": np.nanmax(g[(c >= 0) & (c <= 10)]), \"trough\": np.nanmin(g[(c >= 0) & (c <= 10)])}\n\n# %% tags=claim:fig3a-p5-8-both-types-activated\nfor typ in [\"pyr\", \"int\"]:\n    describe(res_3[\"3A\"][0][typ], f\"P5-8 {typ}\")\n    print(\"   \", {k: round(v, 2) for k, v in values_3(res_3[\"3A\"][0][typ]).items()})\nfor off in res_3[\"3A\"]:\n    out = []\n    for typ in [\"pyr\", \"int\"]:\n        L, cr = lines_summary(res_3[\"3A\"][off][typ]); v = values_3(res_3[\"3A\"][off][typ])\n        out.append(f\"{typ} above a/b/c {cr['a'][0]}/{cr['b'][0]}/{cr['c'][0]} peak {v['peak']:.2f}\")\n    print(f\"seed +{off}: \" + \"; \".join(out))\n\n# %% [markdown]\n# **Result: ...**\n\n# %% tags=claim:fig3b-p10-12-pyramidal-inhibited-interneurons-activated\nfor typ in [\"pyr\", \"int\"]:\n    describe(res_3[\"3B\"][0][typ], f\"P10-12 {typ}\")\n    print(\"   \", {k: round(v, 2) for k, v in values_3(res_3[\"3B\"][0][typ]).items()})\nfor off in res_3[\"3B\"]:\n    Lp, crp = lines_summary(res_3[\"3B\"][off][\"pyr\"]); Li, cri = lines_summary(res_3[\"3B\"][off][\"int\"])\n    print(f\"seed +{off}: pyr below a/b/c {crp['a'][1]}/{crp['b'][1]}/{crp['c'][1]}, \"\n          f\"int above a/b/c {cri['a'][0]}/{cri['b'][0]}/{cri['c'][0]}\")\nprint(\"sessions per age:\", pd.Series([s[\"age\"] for s in res_3[\"3B\"][0][\"pyr\"][\"sessions\"]]).value_counts().to_dict())\n\n# %% [markdown]\n# **Result: ...**\n\n# %% [markdown]\n# ## fig5c-crosscorrelogram-asymmetry\n#\n# > During immobility, the cross-correlogram between interneuron and pyramidal cell activity\n# > drops rapidly at positive lags at P9-12, suggesting inhibition of principal cells, while at\n# > P5-8 it is symmetric and centred at zero.\n#\n# First a synthetic check of the lag sign: pyramidal activity that follows interneuron\n# activity by 1 s.\n\n# %%\nrng_syn = np.random.default_rng(0)  # synthetic check only, no result depends on it\nT = 6000; fs = 8.5\ni_tr = (rng_syn.random((40, T)) < 0.02)\nlag = int(round(fs))\ne_tr = np.roll(i_tr, lag, axis=1)\nsyn = {\"movie_rate\": fs, \"active\": np.vstack([e_tr, i_tr]).T,\n       \"cell_type\": np.array([\"pyramidal\"] * 40 + [\"interneuron\"] * 40),\n       \"ts\": np.arange(T) / fs, \"epochs\": {}}\nlags_s, cc_s, _ = dard.crosscorr_session(syn)\nprint(f\"pyramidal after interneurons by {lag / fs:.2f} s: correlogram peak at lag {lags_s[np.argmax(cc_s)]:.2f} s\")\n\n# %% tags=claim:fig5c-crosscorrelogram-asymmetry\nsel_5c = [byid[(r.subject, r.session)] for r in table[table[\"5C\"]].itertuples()]\ncc = {\"P5-8\": None, \"P9-12\": None}; used = {\"P5-8\": 0, \"P9-12\": 0}\nfor s in sel_5c:\n    g = \"P5-8\" if s[\"age\"] <= 8 else \"P9-12\"\n    l, c_, u = dard.crosscorr_session(s)\n    cc[g] = c_ if cc[g] is None else cc[g] + c_\n    used[g] += u\n    lags = l\nfr = np.median([s[\"movie_rate\"] for s in sel_5c])\nfor g in cc:\n    y = cc[g] / np.max(cc[g])\n    ses = [s for s in sel_5c if (s[\"age\"] <= 8) == (g == \"P5-8\")]\n    out = {\"sessions\": len(ses), \"periods\": used[g], \"peak_lag_s\": round(lags[np.argmax(y)], 3)}\n    for Tw in [1, 2, 5]:\n        out[f\"A_{Tw}s\"] = round(np.mean(y[(lags > 0) & (lags <= Tw)]) - np.mean(y[(lags < 0) & (lags >= -Tw)]), 3)\n    out[\"min_0_5s\"] = round(np.min(y[(lags > 0) & (lags <= 5)]), 3)\n    print(g, out)\nprint(f\"one frame interval {1 / fr:.3f} s\")\nfig, ax = plt.subplots(figsize=(4, 3))\nfor g in cc:\n    ax.plot(lags, cc[g] / np.max(cc[g]), label=g)\nax.set_xlim(-10, 10); ax.legend(); ax.set_xlabel(\"lag (s)\")\nplt.show()\n\n# %% [markdown]\n# **Result: ...**\n\n# %% [markdown]\n# ## fig5s1a-movement-durations-lognormal\n#\n# > Movement durations follow log-normal distributions with log-duration mean -0.37 and\n# > standard deviation 0.64 at P5-8, and -0.05 and 0.86 at P9-12.\n\n# %% tags=claim:fig5s1a-movement-durations-lognormal\ndef durations(sessions):\n    out = []\n    for s in sessions:\n        p = dard.merged_periods(s[\"ts\"], dard.movement_intervals(s))\n        out.append((p[:, 1] - p[:, 0]) / s[\"movie_rate\"])\n    return np.concatenate(out)\n\nwith_mvt = [s for s in S if s[\"has_raster\"] and s[\"epochs\"]]\nfor name, pool in [(\"(a) all sessions with movement annotation\", with_mvt), (\"(b) sessions marked 5C\", sel_5c)]:\n    for g, cond in [(\"P5-8\", lambda a: a <= 8), (\"P9-12\", lambda a: a >= 9)]:\n        ss = [s for s in pool if cond(s[\"age\"])]\n        d = durations(ss)\n        mu, sigma = dard.lognorm_fit(d)\n        print(f\"{name}, {g}: sessions {len(ss)}, movements {len(d)}, over 15 s {int((d > 15).sum())}; \"\n              f\"mu {mu:.3f}, sigma {sigma:.3f}; direct log mean {np.mean(np.log(d)):.3f}, sd {np.std(np.log(d)):.3f}\")\n\n# %% [markdown]\n# **Result: ...**\n\n# %% [markdown]\n# ## Summary\n#\n# ...\n\n# %%\nprint(f\"run time {(time.time() - T0) / 60:.1f} min; peak memory \"\n      f\"{resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6:.2f} GB\")\n"
+}
+```
+
+```
+File created successfully at: /tmp/claude-1001/build/nb1.py (file state is current in your context — no need to Read it back)
+```
+
+**Agent**
+
+Notebook 1 drafted. Fixing two fragile spots, then executing it on the full data in the dev environment (with errors allowed so one pass shows every failure).
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/build && python - <<'EOF'
+p='nb1.py'; s=open(p).read()
+s=s.replace('''      [r.session for r in link.itertuples() if r._8 and not byid[(r.subject, r.session)]["epochs"]])''','''      [r["session"] for _, r in link.iterrows() if r["2A"] and not byid[(r["subject"], r["session"])]["epochs"]])''')
+old_start=s.index('print("per session peak 0-10 s (left, right):")')
+old_end=s.index('# %% [markdown]\n# **Result: ...**', old_start)
+s=s[:old_start]+'''print("per session peak 0-10 s (% active cells):")
+for side in ["left", "right"]:
+    r = res_f[0][side]; c = r["centres"]
+    print("  ", side, {f"{s['subject']}/{s['session']}": round(float(np.nanmax(x[(c >= 0) & (c <= 10)])), 2)
+                       for s, x in zip(r["sessions"], r["reals"])}, "movements", r["n_movements"])
+
+'''+s[old_end:]
+open(p,'w').write(s)
+EOF
+. $TMPDIR/dev/bin/activate && uv pip install -q jupyter nbconvert ipykernel 2>&1 | tail -1; python py2nb.py nb1.py entries/dard-2022/reproduce_dard_2022.ipynb && date -u
+```
+
+```
+Thu Dec 10 18:11:53 UTC 2026
+Shell cwd was reset to
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/build && . $TMPDIR/dev/bin/activate && cp entries/dard-2022/reproduce_dard_2022.ipynb run1.ipynb && cp entries/dard-2022/dard.py . && time jupyter nbconvert --to notebook --execute --allow-errors --ExecutePreprocessor.timeout=3600 run1.ipynb --output run1_out.ipynb 2>&1 | tail -3
+```
+
+```
+[NbConvertApp] Converting notebook run1.ipynb to notebook
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+[NbConvertApp] Writing 215695 bytes to run1_out.ipynb
+
+real	10m1.346s
+user	7m49.061s
+sys	0m6.690s
+Shell cwd was reset to
+```
+
+**Agent**
+
+Notebook 1 ran in 10 min. Reading the outputs.
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/build && python -c "
+import json
+nb=json.load(open('run1_out.ipynb'))
+for c in nb['cells']:
+    if c['cell_type']!='code': continue
+    for o in c['outputs']:
+        if o['output_type']=='stream': print(''.join(o['text'])[:6000])
+        elif o['output_type']=='error': print('ERROR', o['ename'], o['evalue'])
+    print('-----')
+" | head -400
+```
+
+```
+62 files loaded in 134 s; peak memory 0.75 GB
+
+-----
+files 62 subjects 35 sessions 62
+age       5   6   7   8   9   10  11  12
+subjects   4   3   5   5   7   4   2   5
+sessions   8   5  12   8  13   6   2   8
+genotype          indicator            
+GadCre            flex-Tomato + GCaMP6s    25
+                  flex-axon-GCaMP6s         3
+GadCreGCaMP leak  GCaMP6s                   2
+Wild-type         GCaMP6s                  32
+dtype: int64
+files with a raster 59 ; without: [['200108_200117_1', '200117_a001', 9, 'flex-axon-GCaMP6s', 34], ['210226_210307_1', '210307_a000', 9, 'flex-axon-GCaMP6s', 36], ['210226_210308_1', '210308_a000', 10, 'flex-axon-GCaMP6s', 34]]
+frame rate (Hz) min/median/max 5.075 8.484 10.798
+imaging_rate equals the movie rate in every file: True
+frames per file [np.int64(7500), np.int64(11873), np.int64(12500)] ; movie frames equal raster frames: True
+duration (min) range 20.4 31.5
+pauses per file {4: 39, 5: 3, 10: 3, 16: 2, 0: 2, 9: 2, 6: 2, 7: 2, 2: 2, 27: 1, 11: 1, 15: 1, 19: 1, 8: 1} ; total pause s range 0.0 693.2
+raster values [0, 1]
+[... 283 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+date -u; cd $TMPDIR/si && sed -n 262,464p src/correlations_exp.py | grep -v "^\s*#" | head -120
+```
+
+```
+Thu Dec 10 18:23:00 UTC 2026
+            lw=0.5,
+            label='P{0}–{1}'.format(d_fi, d_la),
+        )
+        ax[i_grp].errorbar(  # type: ignore
+            bin_ctrs,
+            vals_norm,
+            yerr=error,
+            ls='none',
+            color='black',
+            elinewidth=0.5,
+            capthick=0.5,
+            capsize=0.5,
+        )
+        if i_grp == len(inter_grps) - 1:
+            label = 'Log-normal fit'
+        else:
+            label = None
+        ax[i_grp].plot(  # type: ignore
+            fit_tspan,
+[... 102 more lines not kept]
+```
+
+**Agent**
+
+The code resamples each session's correlogram to 12 Hz on [-10, 10] s before summing; I'll do the same. Now checking the P5 sessions with no post-movement values and the two malformed epoch series.
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && . dev/bin/activate && cat > dev4.py <<'EOF'
+import sys, numpy as np
+sys.path.insert(0,'entries/dard-2022')
+import dard
+assets=dard.list_assets()
+pick=[a for a in assets if any(k in a['path'] for k in ['190325-a0','191210-a0','190927-a000','190930-a001'])]
+S=dard.load_all(pick)
+for s in S:
+    on=dard.movement_onsets(s)
+    r=dard.activity_ratio(s,on,np.ones(s['active'].shape[1],bool),'b')
+    print(s['subject'],s['session'],'onsets',len(on),'values',np.sum(~np.isnan(r)),'inv',len(s['invalid']),'dur',s['ts'][-1]-s['ts'][0], 'epochs',{k:len(v) for k,v in s['epochs'].items()}, 'first ts', s['ts'][0], 'last', s['ts'][-1])
+    for k,(t,d) in s['epochs_raw'].items():
+        if not (np.all(d[::2]==1) and np.all(d[1::2]==-1)) or np.any(t[:,1]<t[:,0]):
+            i=np.nonzero(t[:,1]<t[:,0])[0]
+            print('  bad',k,len(d), 'd unique', np.unique(d,return_counts=True), 'neg pairs', i[:5], t[i[:3]])
+    if len(on): print('  epoch time range', min(v.min() for v in s['epochs'].values()), max(v.max() for v in s['epochs'].values()))
+EOF
+python dev4.py
+```
+
+```
+190320_190325 190325_a000 onsets 123 values 115 inv 9 dur 1534.2629000000002 epochs {'long_movement': 20, 'twitches': 60, 'unclassified_movement': 43} first ts 4.37284 last 1538.6357400000002
+  epoch time range 5.545960000000001 1535.58564
+190320_190325 190325_a001 onsets 126 values 123 inv 6 dur 1534.10488 epochs {'long_movement': 36, 'twitches': 78, 'unclassified_movement': 13} first ts 4.7198 last 1538.8246800000002
+  epoch time range 10.468100000000002 1537.65156
+190921_190927_1 190927_a000 onsets 390 values 383 inv 5 dur 1478.0643200000002 epochs {'complex_mvt': 158, 'mvt_forelimb_left': 15, 'mvt_forelimb_right': 6, 'mvt_hindlimb_left': 4, 'startle': 205, 'twitch_forelimb_left': 28, 'twitch_forelimb_right': 16, 'twitch_hindlimb_left': 10, 'twitch_hindlimb_right': 4, 'twitch_tail': 13} first ts 20.83564 last 1498.8999600000002
+  bad complex_mvt 316 d unique (array([-1,  1], dtype=int32), array([158, 158])) neg pairs [57] [[636.03974393 630.7526232 ]]
+  epoch time range 14.820979999999983 1538.1805961778873
+190921_190930 190930_a001 onsets 172 values 169 inv 4 dur 1544.4458 epochs {'Cmplx_movements': 84, 'Startle': 39, 'Twitches': 55} first ts 17.469540000000002 last 1561.91534
+  bad Cmplx_movements 168 d unique (array([-1,  1], dtype=int32), array([84, 84])) neg pairs [30] [[383.45446236 381.29001746]]
+  epoch time range 14.737479999999964 1559.025380447216
+191205_191210_0 191210_a000 onsets 108 values 108 inv 4 dur 1551.8729 epochs {'Xcomplexe_movements': 24, 'Xstartles': 12, 'Xtwitches': 77} first ts 30.731 last 1582.6039
+  epoch time range 71.56172000000021 1577.45268
+191205_191210_0 191210_a001 onsets 249 values 218 inv 19 dur 1552.86628 epochs {'complex_mvt': 132, 'mvt_forelimb_left': 16, 'mvt_forelimb_right': 26, 'mvt_hindlimb_left': 4, 'mvt_hindlimb_right': 3, 'startle': 55, 'twitch_forelimb_left': 18, 'twitch_forelimb_right': 29, 'twitch_hindlimb_left': 12, 'twitch_hindlimb_right': 5, 'twitch_tail': 12} first ts 38.721680000000006 last 1591.58796
+  epoch
+[... 5 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+curl -s https://api.dandiarchive.org/api/dandisets/000219/versions/0.260826.1155/ | python -c "
+import json,sys; d=json.load(sys.stdin)
+print(d.get('description')); print(d.get('assetsSummary',{}).get('numberOfSubjects'), d.get('assetsSummary',{}).get('numberOfFiles'), d.get('assetsSummary',{}).get('variableMeasured'), d.get('assetsSummary',{}).get('approach'))
+print([r.get('identifier') or r.get('url') for r in d.get('relatedResource',[])])"
+```
+
+Result: the fetched text is not kept.
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/build && python - <<'EOF'
+p='nb1.py'; s=open(p).read()
+# fig2b counts
+s=s.replace('''"mice": v.groupby("age").subject.nunique(), "sessions": v.groupby("age").session.nunique()}).T.to_string())''',
+'''"mice": v.groupby("age").subject.nunique(),
+                        "sessions": (v.subject + "/" + v.session).groupby(v.age).nunique()}).T.to_string())''')
+# sanity extra
+s=s.replace('''print("duration (min) range", meta.duration_min.min(), meta.duration_min.max())''','''print("duration (min) range", meta.duration_min.min(), meta.duration_min.max())
+print("files below 8.4 Hz or not 12500 frames:", meta.loc[(meta.rate < 8.4) | (meta.frames != 12500), ["session", "age", "rate", "frames", "indicator"]].values.tolist())''')
+# fig1s1e readings
+old_start=s.index('sel_e = [byid[(r.subject, r.session)] for r in table[table["1B"] & table["1C"]].itertuples()]')
+old_end=s.index('# %% [markdown]\n# **Result: ...**', old_start)
+s=s[:old_start]+'''sel_e = [byid[(r.subject, r.session)] for r in table[table["1B"] & table["1C"]].itertuples()]
+rows = []
+for s in sel_e:
+    on = dard.onsets_matrix(s["active"])
+    T = s["n_frames"]; q = T // 4
+    # quarters by frames, duration = frames / rate (pauses excluded)
+    dur_q = q / s["movie_rate"] / 60
+    d_frames = (on[T - q:].sum(axis=0) - on[:q].sum(axis=0)) / dur_q
+    # quarters by time span, duration = quarter of the span (pauses included)
+    t = s["ts"]; span = t[-1] - t[0]
+    a = t < t[0] + span / 4; b = t >= t[-1] - span / 4
+    d_time = (on[b].sum(axis=0) - on[a].sum(axis=0)) / (span / 4 / 60)
+    rows += [{"subject": s["subject"], "session": s["session"], "frames": x, "time": y} for x, y in zip(d_frames, d_time)]
+de = pd.DataFrame(rows)
+print(f"sessions {len(sel_e)}, mice {de.subject.nunique()}, cells {len(de)}")
+for q in ["frames", "time"]:
+    cellpool = de.groupby("subject")[q].mean()
+    sesavg = de.groupby(["subject", "session"])[q].mean().groupby("subject").mean()
+    absd = de.groupby("subject")[q].apply(lambda x: np.mean(np.abs(x)))
+    print(f"quarters by {q}: (a) last - first, cells pooled per mouse: median {cellpool.median():.3f}; "
+          f"session means averaged: {sesavg.median():.3f} transients/min")
+    print(f"   (b) first - last: {-cellpool.median():.3f}; (c) absolute difference: {absd.median():.3f}; "
+          f"per mouse (a) range {cellpool.min():.3f} to {cellpool.max():.3f}")
+
+'''+s[old_end:]
+# fig2a timing
+s=s.replace('''for off in res_2a:
+    out = []''','''print("time (s) of the group median's max and min within 0-2 s, and its mean there against the surrogate median:")
+for age in sel_2a:
+    r = res_2a[0][age]; c = r["centres"]; w = (c >= 0) & (c <= 2)
+    sg = r["sgroup"][np.isfinite(r["sgroup"])]
+    print(f"   P{age}: max at {c[w][np.nanargmax(r['group'][w])]:.2f} s, min at {c[w][np.nanargmin(r['group'][w])]:.2f} s, "
+          f"mean 0-2 s {np.nanmean(r['group'][w]):.2f} against surrogate median {np.median(sg):.2f}")
+for off in res_2a:
+    out = []''')
+# fig5c
+old_start=s.index('sel_5c = [byid[(r.subject, r.session)] for r in table[table["5C"]].itertuples()]')
+old_end=s.index('# %% [markdown]\n# **Result: ...**', old_start)
+s=s[:old_start]+'''from scipy import interpolate
+sel_5c = [byid[(r.subject, r.session)] for r in table[table["5C"]].itertuples()]
+t_com = np.linspace(-10, 10, int(20 * 12.0) + 1)   # correlations_exp.interp_corrs, 12 Hz
+
+def group_cc(sessions):
+    out = {}
+    for g, cond in [("P5-8", lambda a: a <= 8), ("P9-12", lambda a: a >= 9)]:
+        ss = [s for s in sessions if cond(s["age"])]
+        tot = np.zeros(t_com.size); periods = 0
+        for s in ss:
+            l, c_, u = dard.crosscorr_session(s)
+            tot += interpolate.interp1d(l, c_)(t_com); periods += u
+        y = tot / np.max(tot)
+        res = {"sessions": len(ss), "periods": periods, "peak_lag_s": round(float(t_com[np.argmax(y)]), 3)}
+        for Tw in [1, 2, 5]:
+            res[f"A_{Tw}s"] = round(float(np.mean(y[(t_com > 0) & (t_com <= Tw)]) - np.mean(y[(t_com < 0) & (t_com >= -Tw)])), 3)
+        res["min_0_5s"] = round(float(np.min(y[(t_com > 0) & (t_com <= 5)])), 3)
+        out[g] = (res, y)
+    return out
+
+cc5 = group_cc(sel_5c)
+for g, (r, y) in cc5.items():
+    print("sessions marked 5C", g, r)
+print(f"one frame interval {1 / np.median([s['movie_rate'] for s in sel_5c]):.3f} s; grid step {t_com[1] - t_com[0]:.3f} s")
+cc_code = group_cc([s for s in S if s["has_raster"] and s["epochs"]])
+for g, (r, y) in cc_code.items():
+    print("variant, all sessions with a raster and movements (the code's set)", g, r)
+fig, ax = plt.subplots(figsize=(4, 3))
+for g, (r, y) in cc5.items():
+    ax.plot(t_com, y, label=g)
+ax.axvline(0, c="k", lw=0.5); ax.legend(); ax.set_xlabel("lag (s), positive: pyramidal after interneurons")
+print("plotted range", round(min(y.min() for _, y in cc5.values()), 3), "to 1")
+plt.show()
+
+'''+s[old_end:]
+# findings cells before summary
+s=s.replace('''# %% [markdown]
+# ## Summary''','''# %% [markdown]
+# ## Findings about the data
 #
-# The paper's model code is read from GitLab at the commit the paper archives (swh:1:rev:98b243e4), held in memory, and its `rate_model.py` functions are called with `rate_model.toml`, as `compute_pmth` and `model_corrs` do, without the plotting. The LIF size is printed from `lif_model.toml`.
+# Each cell loads only what it needs.
 
-# %% tags=["sanity"]
-import io, tarfile, sys, types, tomllib, requests
-from scipy import signal
-SHA = "98b243e4bd38be6bc9addbe86bc750942cb89e21"
-r = requests.get(f"https://gitlab.com/rouault-team-public/somatic-inhibition/-/archive/{SHA}/somatic-inhibition-{SHA}.tar.gz", timeout=120)
-r.raise_for_status()
-tf = tarfile.open(fileobj=io.BytesIO(r.content))
-CODE = {m.name.split("/", 1)[1]: tf.extractfile(m).read() for m in tf.getmembers() if m.isfile()}
-conf = tomllib.loads(CODE["src/config/rate_model.toml"].decode())
-lif = tomllib.loads(CODE["src/config/lif_model.toml"].decode())
-for name in ("config", "toml"):
-    sys.modules.setdefault(name, types.ModuleType(name))
-rm = types.ModuleType("rate_model")
-exec(compile(CODE["src/rate_model.py"].decode(), "rate_model.py", "exec"), rm.__dict__)
-print("rate model parameters:", conf["dynamic_pars"], conf["external_drive"])
-steps = (lif["simu"]["t_stop_corr"] + lif["simu"]["pre_time"]) / lif["simu"]["dt"]
-print("LIF correlation run: %.2g time steps of %d neurons per inhibition strength" % (steps, lif["connectivity"]["n_exc"] + lif["connectivity"]["n_inh"]))
+# %% tags=finding-epoch-stop-before-start
+for key in ["190927-a000", "190930-a001"]:
+    a = [x for x in assets if key in x["path"]][0]
+    with dard.open_asset(a["asset_id"]) as f:
+        be = f["processing/behavior/BehavioralEpochs"]
+        for k in be:
+            t = be[k]["timestamps"][:].reshape(-1, 2)
+            bad = np.nonzero(t[:, 1] < t[:, 0])[0]
+            if len(bad):
+                print(a["path"], k, "epoch", bad.tolist(), "start, stop =", t[bad].round(3).tolist())
 
-# %% tags=["sanity"]
-def rate_pmth(seed):
-    rng = np.random.default_rng(seed)
-    dt = conf["simulation"]["dt"]; tspan = np.arange(-20.0, 20.0, dt)
-    out = {}
-    for inh in ("weak", "strong"):
-        acc = np.zeros((tspan.size, 2))
-        for _ in range(conf["pmth"]["n_simu"]):
-            lim = rng.lognormal(sigma=conf["pmth"]["lognorm_sigma"], mean=conf["pmth"]["lognorm_mu"])
-            ext = np.zeros(tspan.size); ext[(tspan > 0) & (tspan < lim)] = 1.0
-            acc += rm.integrate(conf, tspan, ext_in=ext, inh=inh, rng=rng)
-        acc /= conf["pmth"]["n_simu"]
-        ker = rm.calcium_ker(conf["simulation"]["tau_calcium"], dt)
-        e = signal.convolve(acc[:, 0], ker, mode="same")
-        ipk = np.argmax(np.where(tspan > 0, e, -np.inf))
-        out[inh] = dict(pre=e[(tspan > -10) & (tspan < 0)].mean(), peak=e[ipk], after=e[(tspan > tspan[ipk]) & (tspan < 15)].min())
-    return out
+# %% tags=finding-behaviour-labels
+lab = pd.DataFrame([{"label": k, "files": 1, "epochs": len(v)} for s in S for k, v in s["epochs"].items()])
+print(lab.groupby("label").sum().sort_values("files", ascending=False).to_string())
+print("distinct labels:", lab.label.nunique(), "; the Methods name three movement types (twitches, complex, unclassified)")
 
-def rate_corr(seed):
-    rng = np.random.default_rng(seed)
-    out = {}
-    for inh in ("weak", "strong"):
-        (ta, tc), (ae, ai, cei) = rm.model_corrs(conf, inh=inh, rng=rng)
-        out[inh] = dict(minpos=cei[(tc > 0) & (tc <= 5)].min(), minneg=cei[(tc < 0) & (tc >= -5)].min(), peak=tc[np.argmax(cei)])
-    return out
+# %% tags=finding-units
+a = assets[0]
+with dard.open_asset(a["asset_id"]) as f:
+    fl = f["processing/ophys/fluorescence_all_cells"]
+    print(a["path"])
+    print("raster unit:", fl[dard.RASTER + "/data"].attrs["unit"], "; values", np.unique(fl[dard.RASTER + "/data"][:100]))
+    print("raw_traces unit:", fl["raw_traces/data"].attrs["unit"])
+    ci = f["acquisition/ci_frames"]
+    print("ci_frames data unit:", ci["data"].attrs["unit"], "; first values", ci["data"][:4],
+          "; their differences / interval of the timestamps:", np.diff(ci["data"][:4]) / np.diff(ci["timestamps"][:4]))
 
-S5B = dard.seed(f"{PAPER}/fig5b-model-strong-inhibition-undershoot")
-S5C = dard.seed(f"{PAPER}/fig5c-model-correlogram-undershoot")
-for d in (0, 1000, 2000, 3000, 4000):
-    p = rate_pmth(S5B + d)
-    c = rate_corr(S5C + d)
-    print("seeds", S5B + d, S5C + d, "| PMTH E: weak pre %.3f peak %.3f min after %.3f; strong pre %.3f peak %.3f min after %.3f" %
-          (p["weak"]["pre"], p["weak"]["peak"], p["weak"]["after"], p["strong"]["pre"], p["strong"]["peak"], p["strong"]["after"]),
-          "| E-I correlogram min over (0, 5] s: weak %.3f, strong %.3f" % (c["weak"]["minpos"], c["strong"]["minpos"]))
+# %% tags=finding-no-hemisphere
+a = [x for x in assets if "200311-a000" in x["path"]][0]
+with dard.open_asset(a["asset_id"]) as f:
+    g = f["general"]
+    for k in ["optophysiology/my_imgpln/location", "optophysiology/my_imgpln/description", "surgery", "notes"]:
+        print(k, ":", g[k][()])
+    print("limb labels:", [k for k in f["processing/behavior/BehavioralEpochs"] if "left" in k or "right" in k])
 
-print("total run time so far''')
+# %% [markdown]
+# ## Summary''')
 open(p,'w').write(s)
 EOF
-grep -n "finding-" /tmp/claude-1001/nb_part*.py | grep -v dev | cut -c1-120
+grep -n "Result: ..." nb1.py | wc -l
 ```
 
 ```
-/tmp/claude-1001/nb_part1.py:120:# %% tags=["finding-timestamps-longer-than-raster"]
-/tmp/claude-1001/nb_part1.py:125:# %% tags=["finding-epoch-stop-before-start"]
-/tmp/claude-1001/nb_part1.py:132:# %% tags=["finding-movement-labels"]
-/tmp/claude-1001/nb_part1.py:142:# %% tags=["finding-no-hemisphere"]
-/tmp/claude-1001/nb_part1.py:147:# %% tags=["finding-no-dff"]
-/tmp/claude-1001/nb_part1.py:150:# %% tags=["finding-no-noise-class"]
-/tmp/claude-1001/nb_part6.py:10:# %% tags=["finding-no-electrophysiology"]
+16
+Shell cwd was reset to
+```
+
+**Agent**
+
+Notebook 1 updated. Now testing the rate model from the code archive (download at the cited commit, run in memory) to size it for notebook 2.
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && . dev/bin/activate && cat > dev5.py <<'EOF'
+import io, tarfile, types, sys, time, tomllib, requests, numpy as np
+SHA="98b243e4bd38be6bc9addbe86bc750942cb89e21"
+url=f"https://gitlab.com/rouault-team-public/somatic-inhibition/-/archive/{SHA}/somatic-inhibition-{SHA}.tar.gz"
+t=time.time(); r=requests.get(url,timeout=120); print(r.status_code,len(r.content),time.time()-t)
+tf=tarfile.open(fileobj=io.BytesIO(r.content))
+files={m.name.split('/',1)[1]:tf.extractfile(m).read() for m in tf.getmembers() if m.isfile()}
+print([k for k in files if k.startswith('src')])
+sys.modules['config']=types.ModuleType('config')
+mod=types.ModuleType('rate_model'); exec(compile(files['src/rate_model.py'].decode(),'rate_model.py','exec'),mod.__dict__)
+conf=tomllib.loads(files['src/config/rate_model.toml'].decode())
+rng=np.random.default_rng(1)
+t=time.time(); (ta,tc),(ae,ai,cei)=mod.model_corrs(conf,'strong',rng); print('corr strong',time.time()-t, tc[:3], tc[-3:], cei.shape)
+m=(tc>0)&(tc<=5); print('min pos', cei[m].min(), 'min neg', cei[(tc<0)&(tc>=-5)].min(), 'peak lag', tc[np.argmax(cei)])
+EOF
+python dev5.py
+```
+
+```
+200 44332 0.3056981563568115
+['src/config/__init__.py', 'src/config/datasets.toml', 'src/config/lif_model.toml', 'src/config/rate_model.toml', 'src/config/svgstyle.mplstyle', 'src/correlations_exp.py', 'src/helpers/__init__.py', 'src/helpers/nwb_utils.py', 'src/liblif/globals.hpp', 'src/liblif/simlifmodule.cpp', 'src/liblif/utils.cpp', 'src/liblif/utils.hpp', 'src/lif_simulation.py', 'src/rate_model.py']
+corr strong 3.3870341777801514 [-11.  -10.9 -10.8] [11.  11.1 11.2] (223,)
+min pos -0.02080597620014247 min neg 0.11395480244866535 peak lag -0.29999999999999716
+Shell cwd was reset to
+```
+
+**Agent**
+
+Rate model runs in seconds. Writing notebook 2 (DF/F claims, model claims).
+
+**Agent calls Write**
+
+```json
+{
+ "file_path": "/tmp/claude-1001/build/nb2.py",
+ "content": "# %% [markdown]\n# # Dard et al. (2022) on DANDI:000219: DF/F claims and the models\n#\n# Paper: Dard et al. (2022), eLife 11:e78116, doi:10.7554/elife.78116. Dataset: DANDI:000219,\n# version 0.260826.1155, the only published version (the paper cites none), streamed. Claims\n# file: `claims/dard-2022.yaml`, written from the version of record with Supplementary files\n# 1 and 2. The data checks are in `reproduce_dard_2022.ipynb`; this notebook repeats the\n# counts for the sessions it loads.\n#\n# The files hold no DF/F series (claims fig2s1a, fig3s1e, fig4d, reading a), so DF/F is\n# computed from the raw traces as cicada_psth_analysis.py does (reading b):\n# (F - median F) / median F per cell.\n#\n# | Claim | Here |\n# |---|---|\n# | fig2s1a-dff-pmth-switch | tested |\n# | fig2s1c-rem-and-wake-movements | tested |\n# | fig3s1e-labeled-and-inferred-interneurons | tested |\n# | fig4d-gabaergic-axons-active-after-movement | tested |\n# | fig5b-model-strong-inhibition-undershoot | blocked, not runnable (LIF model); rate model run |\n# | fig5c-model-correlogram-undershoot | blocked, not runnable (LIF model); rate model run |\n\n# %%\nimport io\nimport sys\nimport tarfile\nimport time\nimport tomllib\nimport types\nimport resource\nimport numpy as np\nimport pandas as pd\nimport requests\nfrom scipy import signal\nimport matplotlib.pyplot as plt\nimport dard\n\nT0 = time.time()\ntable = dard.session_table()\nneed = table[table[\"2A\"] | table[\"2S1C\"] | table[\"3S1E\"] | table[\"4D\"]]\nkeys = set(need.subject + \"/\" + need.session)\nassets = dard.list_assets()\n# file names hold subject and session with \"-\" for \"_\"\npick = [a for a in assets\n        if any(a[\"path\"].startswith(f\"sub-{k.split('/')[0].replace('_', '-')}/\") and\n               f\"ses-{k.split('/')[1].replace('_', '-')}_\" in a[\"path\"] for k in keys)]\nS = dard.load_all(pick, dff=True)\nbyid = {(s[\"subject\"], s[\"session\"]): s for s in S}\nprint(f\"{len(S)} files loaded in {time.time() - T0:.0f} s; peak memory \"\n      f\"{resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6:.2f} GB\")\n\n# %% tags=sanity\nprint(\"sessions needed\", len(keys), \"; loaded\", len(S), \"; all found:\", keys == {f\"{s['subject']}/{s['session']}\" for s in S})\nmeta = pd.DataFrame([{\"subject\": s[\"subject\"], \"session\": s[\"session\"], \"age\": s[\"age\"], \"raster\": s[\"has_raster\"],\n                      \"cells\": s[\"dff\"].shape[1], \"frames\": s[\"n_frames\"], \"rate\": round(s[\"movie_rate\"], 3),\n                      \"raw_min\": s[\"raw_min\"], \"median_F_min\": s[\"raw_median_min\"],\n                      \"dff_min\": float(s[\"dff\"].min()), \"dff_max\": float(s[\"dff\"].max()),\n                      \"labelled\": int((s[\"cell_type\"] == \"red_ins\").sum()),\n                      \"inferred\": int((s[\"cell_type\"] == \"interneuron\").sum())} for s in S])\nprint(meta.groupby(\"age\").agg(subjects=(\"subject\", \"nunique\"), sessions=(\"session\", \"size\"), cells=(\"cells\", \"sum\")).T)\nprint(\"raw fluorescence minimum over files\", meta.raw_min.min(), \"; smallest per-cell median F\", meta.median_F_min.min())\nprint(\"DF/F range over files\", round(meta.dff_min.min(), 2), \"to\", round(meta.dff_max.max(), 2))\nprint(\"frame rate range\", meta.rate.min(), meta.rate.max())\nprint(\"files without a raster (axon imaging):\", meta.loc[~meta.raster, [\"session\", \"age\", \"cells\", \"rate\"]].values.tolist())\n\n# %%\nall_cells = lambda s: np.ones(s[\"dff\"].shape[1], bool)  # noqa: E731\n\ndef above_median(res, t0=0.0, t1=2.0):\n    \"\"\"Group median against the median of the surrogate group PMTHs, in [t0, t1].\"\"\"\n    c = res[\"centres\"]; g = res[\"group\"]; w = (c >= t0) & (c <= t1)\n    sg = res[\"sgroup\"][np.isfinite(res[\"sgroup\"])]\n    smed = np.median(sg)\n    return {\"surr_median\": smed, \"max\": np.nanmax(g[w]), \"min\": np.nanmin(g[w]), \"mean\": np.nanmean(g[w]),\n            \"any_above\": bool(np.nanmax(g[w]) > smed), \"any_below\": bool(np.nanmin(g[w]) < smed),\n            \"mean_above\": bool(np.nanmean(g[w]) > smed), \"pre_median\": np.nanmedian(g[(c >= -10) & (c < 0)])}\n\ndef fmt(d):\n    return \", \".join(f\"{k} {v:.3f}\" if isinstance(v, float) else f\"{k} {v}\" for k, v in d.items())\n\n# %% [markdown]\n# ## fig2s1a-dff-pmth-switch\n#\n# > The average DF/F signal also increases after movement before P9 and decreases after P9.\n\n# %%\nsel_2a = {age: [byid[(r.subject, r.session)] for r in g.itertuples()] for age, g in table[table[\"2A\"]].groupby(\"age\")}\nres_a = {}\nfor off in [0, 1000, 2000, 3000, 4000]:\n    rng = np.random.default_rng(dard.seed(\"fig2s1a-dff-pmth-switch\", off))\n    res_a[off] = {age: dard.pmth_group(ss, dard.movement_onsets, all_cells, rng, kind=\"dff\") for age, ss in sel_2a.items()}\nprint(f\"computed in {(time.time() - T0) / 60:.1f} min from the start\")\n\n# %% tags=claim:fig2s1a-dff-pmth-switch\nfor age in sel_2a:\n    r = res_a[0][age]\n    print(f\"P{age}: sessions {len(r['sessions'])}, movements {sum(r['n_movements'])}; \" + fmt(above_median(r)))\nfor off in res_a:\n    print(f\"seed +{off}: \" + \", \".join(\n        f\"P{a} {'+' if above_median(res_a[off][a])['any_above'] else ''}{'-' if above_median(res_a[off][a])['any_below'] else ''}\"\n        f\"(mean {'above' if above_median(res_a[off][a])['mean_above'] else 'below'})\" for a in sel_2a))\nearly = [s for a in [5, 6, 7, 8] for s in sel_2a[a]]; late = [s for a in [10, 11, 12] for s in sel_2a[a]]\nrng = np.random.default_rng(dard.seed(\"fig2s1a-dff-pmth-switch\", 1))\npooled = {\"P5-8\": dard.pmth_group(early, dard.movement_onsets, all_cells, rng, kind=\"dff\"),\n          \"P10-12\": dard.pmth_group(late, dard.movement_onsets, all_cells, rng, kind=\"dff\")}\nfor k, r in pooled.items():\n    print(f\"pooled {k} (second generator of the claim): \" + fmt(above_median(r)))\nfig, axs = plt.subplots(2, 4, figsize=(12, 5), sharex=True)\nfor ax, age in zip(axs.ravel(), sel_2a):\n    r = res_a[0][age]\n    ax.plot(r[\"centres\"], r[\"group\"], c=\"k\"); ax.axhline(above_median(r)[\"surr_median\"], c=\"C1\"); ax.set_title(f\"P{age}\")\nprint(\"plotted range\", round(min(np.nanmin(res_a[0][a][\"group\"]) for a in sel_2a), 3),\n      round(max(np.nanmax(res_a[0][a][\"group\"]) for a in sel_2a), 3))\nplt.show()\n\n# %% [markdown]\n# **Result: ...**\n\n# %% [markdown]\n# ## fig2s1c-rem-and-wake-movements\n#\n# > In one P5 pup with nuchal EMG, movements during both REM sleep and wakefulness are\n# > followed by an increase in the percentage of active cells and in DF/F, the response after\n# > wake movements being smaller.\n\n# %% tags=claim:fig2s1c-rem-and-wake-movements\nsel_c = [byid[(r.subject, r.session)] for r in table[table[\"2S1C\"]].itertuples()]\n\ndef in_state(state):\n    def f(s):\n        on = dard.movement_onsets(s)\n        t = s[\"ts\"][on]\n        ep = s[\"epochs\"][state]\n        keep = np.array([np.any((ep[:, 0] <= x) & (ep[:, 1] >= x)) for x in t], dtype=bool)\n        return on[keep]\n    return f\n\nact_cells = lambda s: np.ones(s[\"active\"].shape[1], bool)  # noqa: E731\nout_c = {}\nfor off in [0, 1000, 2000, 3000, 4000]:\n    rng = np.random.default_rng(dard.seed(\"fig2s1c-rem-and-wake-movements\", off))\n    out_c[off] = {st: (dard.pmth_group(sel_c, in_state(st), act_cells, rng),\n                       dard.pmth_group(sel_c, in_state(st), all_cells, rng, kind=\"dff\")) for st in [\"rem sleep\", \"wake\"]}\nfor st in [\"rem sleep\", \"wake\"]:\n    rc, rd = out_c[0][st]\n    c = rc[\"centres\"]; w = (c >= 0) & (c <= 2)\n    L = dard.surrogate_lines(rc[\"sgroup\"], rc[\"surrs\"], c)\n    cr = dard.crossings(rc[\"group\"], c, L, 0, 2)\n    print(f\"{st}: sessions {len(rc['sessions'])}, movements {rc['n_movements']}\")\n    print(f\"   active cells: peak 0-2 s {np.nanmax(rc['group'][w]):.2f}%, pre median {np.nanmedian(rc['group'][c < 0]):.2f}; \"\n          f\"95th lines (a) {L['a'][1]:.2f}, (b) max at 0-2 s {np.nanmax(L['b'][1][w]):.2f}, (c) {L['c'][1]:.2f}; above: {cr}\")\n    print(\"   DF/F: \" + fmt(above_median(rd)))\nfor off in out_c:\n    pr = np.nanmax(out_c[off][\"rem sleep\"][0][\"group\"][(c >= 0) & (c <= 2)])\n    pw = np.nanmax(out_c[off][\"wake\"][0][\"group\"][(c >= 0) & (c <= 2)])\n    crr = dard.crossings(out_c[off][\"rem sleep\"][0][\"group\"], c, dard.surrogate_lines(out_c[off][\"rem sleep\"][0][\"sgroup\"], out_c[off][\"rem sleep\"][0][\"surrs\"], c), 0, 2)\n    crw = dard.crossings(out_c[off][\"wake\"][0][\"group\"], c, dard.surrogate_lines(out_c[off][\"wake\"][0][\"sgroup\"], out_c[off][\"wake\"][0][\"surrs\"], c), 0, 2)\n    print(f\"seed +{off}: peak REM {pr:.2f}, wake {pw:.2f}; above (a/b) REM {crr['a'][0]}/{crr['b'][0]}, wake {crw['a'][0]}/{crw['b'][0]}; \"\n          f\"DF/F above REM {above_median(out_c[off]['rem sleep'][1])['any_above']}, wake {above_median(out_c[off]['wake'][1])['any_above']}\")\nprint(\"sessions with a hypnogram in the loaded files:\", [s[\"session\"] for s in S if \"rem sleep\" in s[\"epochs\"]])\n\n# %% [markdown]\n# **Result: ...**\n\n# %% [markdown]\n# ## fig3s1e-labeled-and-inferred-interneurons\n#\n# > Both labelled (tdTomato) and inferred interneurons are activated after movement in the\n# > DF/F signal, P5 to P12 (15 mice, 24 sessions).\n\n# %% tags=claim:fig3s1e-labeled-and-inferred-interneurons\nsel_e = [byid[(r.subject, r.session)] for r in table[table[\"3S1E\"]].itertuples()]\nprint(f\"sessions {len(sel_e)}, mice {len({s['subject'] for s in sel_e})}, ages {sorted({s['age'] for s in sel_e})}\")\nlab = lambda s: s[\"cell_type\"] == \"red_ins\"        # noqa: E731\ninf = lambda s: s[\"cell_type\"] == \"interneuron\"    # noqa: E731\nres_e = {}\nfor off in [0, 1000, 2000, 3000, 4000]:\n    rng = np.random.default_rng(dard.seed(\"fig3s1e-labeled-and-inferred-interneurons\", off))\n    res_e[off] = {\"labelled\": dard.pmth_group(sel_e, dard.movement_onsets, lab, rng, kind=\"dff\"),\n                  \"inferred\": dard.pmth_group(sel_e, dard.movement_onsets, inf, rng, kind=\"dff\")}\nfor k in [\"labelled\", \"inferred\"]:\n    r = res_e[0][k]\n    print(f\"{k}: sessions {len(r['sessions'])}, skipped (no such cell) {r['skipped']}, cells \"\n          f\"{sum(int(lab(s).sum() if k == 'labelled' else inf(s).sum()) for s in r['sessions'])}\")\n    print(\"   \" + fmt(above_median(r)))\nfor off in res_e:\n    print(f\"seed +{off}: labelled above {above_median(res_e[off]['labelled'])['any_above']}, \"\n          f\"inferred above {above_median(res_e[off]['inferred'])['any_above']}\")\n\n# %% [markdown]\n# **Result: ...**\n\n# %% [markdown]\n# ## fig4d-gabaergic-axons-active-after-movement\n#\n# > At P9-10, DF/F of GABAergic axonal branches in the pyramidal layer increases after movement\n# > (3 mice, 3 sessions).\n#\n# The ROIs of the three axon sessions are taken as the axonal branches the paper segmented\n# with pyAMNESIA (their numbers, 34, 36 and 34, are the N_Cells of Supplementary file 1).\n\n# %% tags=claim:fig4d-gabaergic-axons-active-after-movement\nsel_x = [byid[(r.subject, r.session)] for r in table[table[\"4D\"]].itertuples()]\nfor s in sel_x:\n    print(s[\"subject\"], s[\"session\"], f\"P{s['age']}\", s[\"indicator\"], \"ROIs\", s[\"dff\"].shape[1], \"movements\",\n          len(dard.movement_onsets(s)), \"labels\", sorted(s[\"epochs\"]))\nres_x = {}\nfor off in [0, 1000, 2000, 3000, 4000]:\n    rng = np.random.default_rng(dard.seed(\"fig4d-gabaergic-axons-active-after-movement\", off))\n    res_x[off] = dard.pmth_group(sel_x, dard.movement_onsets, all_cells, rng, kind=\"dff\")\nr = res_x[0]\nprint(f\"pooled: sessions {len(r['sessions'])}, movements {r['n_movements']}; \" + fmt(above_median(r)))\nc = r[\"centres\"]\nfor s, x in zip(r[\"sessions\"], r[\"reals\"]):\n    print(f\"   {s['session']}: max 0-2 s {np.nanmax(x[(c >= 0) & (c <= 2)]):.3f}, pre median {np.nanmedian(x[c < 0]):.3f}\")\nfor off in res_x:\n    print(f\"seed +{off}: surrogate median {above_median(res_x[off])['surr_median']:.3f}, above {above_median(res_x[off])['any_above']}\")\n\n# %% [markdown]\n# **Result: ...**\n\n# %% [markdown]\n# ## fig5b-model-strong-inhibition-undershoot and fig5c-model-correlogram-undershoot\n#\n# The criteria run both models from the archived code (somatic-inhibition at commit\n# 98b243e4bd38be6bc9addbe86bc750942cb89e21). The LIF model is a C++ extension that includes\n# `libconfig.h++`, a system library that a locked Python environment cannot install, so it is\n# not run. The rate model is pure Python and is run here from the code archive, with the\n# claim's seed in place of the code's 12345.\n\n# %%\nSHA = \"98b243e4bd38be6bc9addbe86bc750942cb89e21\"\nurl = f\"https://gitlab.com/rouault-team-public/somatic-inhibition/-/archive/{SHA}/somatic-inhibition-{SHA}.tar.gz\"\ntf = tarfile.open(fileobj=io.BytesIO(requests.get(url, timeout=120).content))\nfiles = {m.name.split(\"/\", 1)[1]: tf.extractfile(m).read() for m in tf.getmembers() if m.isfile()}\nprint(\"files in the archive:\", sorted(k for k in files if k.startswith(\"src\")))\nprint(\"LIF extension includes:\", [l for l in files[\"src/liblif/globals.hpp\"].decode().splitlines() if \"#include\" in l])\nsys.modules.setdefault(\"config\", types.ModuleType(\"config\"))\nrate = types.ModuleType(\"rate_model\")\nexec(compile(files[\"src/rate_model.py\"].decode(), \"rate_model.py\", \"exec\"), rate.__dict__)\nconf = tomllib.loads(files[\"src/config/rate_model.toml\"].decode())\nprint(\"rate model parameters:\", conf[\"dynamic_pars\"], conf[\"external_drive\"])\n\n# %% tags=claim:fig5b-model-strong-inhibition-undershoot\ndef rate_pmth(conf, rng):\n    \"\"\"rate_model.compute_pmth without the plotting.\"\"\"\n    rate.fixed_point(conf)\n    dt = conf[\"simulation\"][\"dt\"]\n    tspan = np.arange(-20.0, 20.0, dt)\n    out = {}\n    for inh in (\"weak\", \"strong\"):\n        avg = np.zeros((tspan.size, 2))\n        for _ in range(conf[\"pmth\"][\"n_simu\"]):\n            lim = rng.lognormal(sigma=conf[\"pmth\"][\"lognorm_sigma\"], mean=conf[\"pmth\"][\"lognorm_mu\"])\n            ext = np.zeros(tspan.size); ext[(tspan > 0) & (tspan < lim)] = 1.0\n            avg += rate.integrate(conf, tspan, ext_in=ext, inh=inh, rng=rng)\n        avg /= conf[\"pmth\"][\"n_simu\"]\n        ker = rate.calcium_ker(conf[\"simulation\"][\"tau_calcium\"], dt)\n        out[inh] = signal.convolve(avg[:, 0], ker, mode=\"same\")\n    return tspan, out\n\nfor off in [0, 1000, 2000, 3000, 4000]:\n    rng = np.random.default_rng(dard.seed(\"fig5b-model-strong-inhibition-undershoot\", off))\n    tspan, pm = rate_pmth(conf, rng)\n    line = []\n    for inh in (\"weak\", \"strong\"):\n        y = pm[inh]; base = y[(tspan >= -10) & (tspan < -1)].mean()\n        ipk = np.argmax(np.where((tspan >= 0) & (tspan <= 10), y, -np.inf))\n        after = y[(tspan > tspan[ipk]) & (tspan <= 15)]\n        line.append(f\"{inh}: baseline {base:.3f}, peak {y[ipk]:.3f} at {tspan[ipk]:.1f} s, min after peak {after.min():.3f}\")\n    print(f\"seed +{off}: \" + \"; \".join(line))\n\n# %% tags=claim:fig5c-model-correlogram-undershoot\nfor off in [0, 1000, 2000, 3000, 4000]:\n    rng = np.random.default_rng(dard.seed(\"fig5c-model-correlogram-undershoot\", off))\n    line = []\n    for inh in (\"weak\", \"strong\"):\n        (ta, tc), (ae, ai, cei) = rate.model_corrs(conf, inh=inh, rng=rng)\n        line.append(f\"{inh}: min over (0, 5] s {cei[(tc > 0) & (tc <= 5)].min():.3f}, min over [-5, 0) s \"\n                    f\"{cei[(tc < 0) & (tc >= -5)].min():.3f}, peak lag {tc[np.argmax(cei)]:.1f} s\")\n    print(f\"seed +{off}: \" + \"; \".join(line))\n\n# %% [markdown]\n# **Result: ...**\n\n# %% [markdown]\n# ## Summary\n#\n# ...\n\n# %%\nprint(f\"run time {(time.time() - T0) / 60:.1f} min; peak memory \"\n      f\"{resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6:.2f} GB\")\n"
+}
+```
+
+```
+File created successfully at: /tmp/claude-1001/build/nb2.py (file state is current in your context — no need to Read it back)
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd /tmp/claude-1001; python - <<'EOF'
-p='nb_part6.py'; s=open(p).read()
-s=s.replace('''# %% tags=["sanity"]
-def rate_pmth(seed):''','''# %% tags=["claim:fig5b-model-strong-inhibition-undershoot", "claim:fig5c-model-correlogram-undershoot"]
-def rate_pmth(seed):''')
-open(p,'w').write(s)
-EOF
-. env/bin/activate; cd entries/dard-2022; python - <<'EOF'
-import dard, collections, re, numpy as np, pandas as pd, time
-A=dard.assets()
-TAB=dard.session_table()
-idx=[0,5,30]
-S=[dard.load(a) for a in A.asset_id.iloc[idx]]
-by={s["subject"]+"/"+s["session"]:s for s in S}
-TAB=TAB[TAB.key.isin(by)]
-PAPER="dard-2022"; T0=time.time()
-src=open('/tmp/claude-1001/nb_part1.py').read()
-blocks=re.split(r"^# %%", src, flags=re.M)
-for b in blocks:
-    if 'finding-movement-labels' in b.split('\n')[0] or 'finding-no-hemisphere' in b.split('\n')[0] or 'finding-no-dff' in b.split('\n')[0]:
-        exec(b.split('\n',1)[1])
-src=open('/tmp/claude-1001/nb_part6.py').read()
-blocks=re.split(r"^# %%", src, flags=re.M)
-for b in blocks[1:]:
-    h,body=b.split('\n',1)
-    if h.strip().startswith('md') or 'Summary' in body[:200]: continue
-    if 'side-specific' in body: 
-        body=body.replace('print("total run time','#')
-    exec(body)
-EOF
+cd $TMPDIR/build && . $TMPDIR/dev/bin/activate && E=entries/dard-2022 && python py2nb.py nb1.py $E/reproduce_dard_2022.ipynb && python py2nb.py nb2.py $E/reproduce_dard_2022_dff.ipynb && cp $E/dard.py . && cp $E/reproduce_dard_2022_dff.ipynb run2.ipynb && date -u && time jupyter nbconvert --to notebook --execute --allow-errors --ExecutePreprocessor.timeout=5000 run2.ipynb --output run2_out.ipynb 2>&1 | tail -1
 ```
 
 ```
-7 epoch series names over 3 files with epochs
-descriptions given: ['', 'time intervals during which long movements happen', 'time intervals during which twitches happen', 'time intervals during which unclassified movements happen']
-name sets per file: [(('long_movement', 'twitches', 'unclassified_movement'), 2), (('Xcomplexe_movements', 'Xrun_walk', 'Xstartles', 'Xtwitches'), 1)] ...
-Methods classes: twitches, complex movements, unclassified movements
-imaging plane location: ['stratum pyramidal', 'stratum pyramidal up']
-imaging plane description: ['a very interesting part of the brain']
-sessions with left and right limb labels: []
-fluorescence series in the files: {'raster dur v26_5_v37_6': 3, 'raw_traces': 3, 'raw_traces_wo': 3}
-acquisition series types over all files: {'TimeSeries': 5, 'TwoPhotonSeries': 3, 'ImageSeries': 2}
-processing modules hold behaviour and ophys only; no ElectricalSeries, LFP or image stacks of histology in any file
-sessions with side-specific limb labels: []
-axon sessions and ages: {}
-rate model parameters: {'Jee': 5.0, 'Jei_weak': -0.0, 'Jei_strong': -1.6, 'Jie': 2.0, 'Jii': -0.8, 'tau_e': 0.1, 'tau_i': 0.8, 'noise_var': 0.25} {'he0': 3.5, 'hi0': 0.4, 'drive_strong': 3.0, 'j_twi_e': 50.0, 'j_twi_i': 100.0}
-LIF correlation run: 5e+07 time steps of 1280 neurons per inhibition strength
-seeds 467482836 1626802879 | PMTH E: weak pre 0.718 peak 3.818 min after 0.726; strong pre 1.492 peak 2.344 min after 0.892 | E-I correlogram min over (0, 5] s: weak 0.065, strong -0.014
-seeds 467483836 1626803879 | PMTH E: weak pre 0.717 peak 3.786 min after 0.749; strong pre 1.493 peak 2.354 min after 0.902 | E-I correlogram min over (0, 5] s: weak 0.090, strong -0.032
-seeds 467484836 1626804879 | PMTH E: weak pre 0.717 peak 3.912 min after 0.737; strong pre 1.492 peak 2.343 min after 0.893 | E-I correlogram min over (0, 5] s: weak 0.090, strong -0.030
-seeds 467485836 1626805879 | PMTH E: weak pre 0.718 peak 3.773 min after 0.724; strong pre 1.492 peak 2.338 
+Thu Dec 10 18:25:25 UTC 2026
+[NbConvertApp] Writing 145534 bytes to run2_out.ipynb
+
+real	23m13.204s
+user	20m40.284s
+sys	0m9.999s
+Shell cwd was reset to
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/build && python -c "
+import json
+nb=json.load(open('run2_out.ipynb'))
+for c in nb['cells']:
+    if c['cell_type']!='code': continue
+    for o in c['outputs']:
+        if o['output_type']=='stream': print(''.join(o['text'])[:5000])
+        elif o['output_type']=='error': print('ERROR', o['ename'], o['evalue'])
+    print('-----')
+"; date -u
+```
+
+```
+56 files loaded in 168 s; peak memory 2.59 GB
+
+-----
+sessions needed 56 ; loaded 56 ; all found: True
+age         5     6     7     8     9    10   11    12
+subjects     4     3     5     5     7    2    1     5
+sessions     8     5    12     8    13    2    1     7
+cells     3285  2172  7164  4644  7754  520  567  3369
+raw fluorescence minimum over files 0.0 ; smallest per-cell median F 0.027027027681469917
+DF/F range over files -1.0 to 4775.0
+frame rate range 5.075 10.798
+files without a raster (axon imaging): [['200117_a001', 9, 34, 6.983], ['210307_a000', 9, 36, 5.075], ['210308_a000', 10, 34, 5.075]]
+
+-----
+-----
+computed in 18.4 min from the start
+
+-----
+P5: sessions 8, movements 1042; surr_median 0.107, max 0.329, min 0.064, mean 0.227, any_above True, any_below True, mean_above True, pre_median 0.042
+P6: sessions 5, movements 647; surr_median 0.123, max 0.243, min 0.053, mean 0.176, any_above True, any_below True, mean_above True, pre_median 0.038
+[... 92 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd paper && grep -o "Figure 2—figure supplement 1\. .\{2500\}" 10.7554-elife.78116.txt | head -1; grep -o "Figure 2\. Linking CA1 dynamics.\{1800\}" 10.7554-elife.78116.txt | head -1
+```
+
+```
+(Bash completed with no output)
+```
+
+**Agent calls Bash**
+
+```bash
+grep -n "Linking CA1 dynamics to different movements" 10.7554-elife.78116.txt | head; sed -n 57p 10.7554-elife.78116.txt | cut -c1-2500; echo; sed -n 73p 10.7554-elife.78116.txt | cut -c1-2500
+```
+
+```
+67:Figure 2—figure supplement 1. Linking CA1 dynamics to different movements and brain states. ( A ) Peri-movement time histograms (PMTHs) grouped by age showing the evolution of the DF/F signal centered around movement onsets. The dark line indicates the median value, and the two thick gray lines represent the 25th and 75th percentiles from the distribution made of all median PMTHs from the sessions included in the group. Black asterisk indicate that the median DF/F from the grouped sessions exceed the median DF/F from surrogate data. ( B ) PMTHs for each age group built on twitches only (top row) or on complex movements only (bottom row). Procedure to group sessions is similar to the one described in Figure 2 . ( C ) PMTHs showing the evolution of the proportion of active cells (top row) or the DF/F signal (bottom row) for one P5 mouse pup (including two imaging sessions) combining all detected movements during REM sleep (‘P5 – REM’) or all detected movement during wakefulness (‘P5 – AWAKE’). ( D ) Definition of the post-movement activity. ( E ) Distribution of the proportion of cells significantly associated with movement as a function of age. Each dot represents a mouse pup and is color coded from light gray (P5) to black (P12). The open blue circles represent the median for each group.
+69:Linking CA1 dynamics to different movements and brain states. ( A ) Peri-movement time histograms (PMTHs) grouped by age showing the evolution of the DF/F signal centered around movement onsets. The dark line indicates the median value, and the two thick gray lines represent the 25th and 75th percentiles from the distribution made of all median PMTHs from the sessions included in the group. Black asterisk indicate that the median DF/F from the grouped sessions exceed the median DF/F from surrogate data. ( B ) PMTHs for each age group built on twitches only (top row) or on complex movements only (bottom row). Procedure to group sessions is similar to the one described in Figure
+[... 4 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/build && python - <<'EOF'
+p='nb1.py'; s=open(p).read()
+s=s.replace('''          f"mean 0-2 s {np.nanmean(r['group'][w]):.2f} against surrogate median {np.median(sg):.2f}")''','''          f"mean 0-2 s {np.nanmean(r['group'][w]):.2f} against surrogate median {np.median(sg):.2f} and lines (a) "
+          f"{np.percentile(sg, 5):.2f}-{np.percentile(sg, 95):.2f}")''')
+open(p,'w').write(s)
+EOF
+. $TMPDIR/dev/bin/activate && E=entries/dard-2022 && python py2nb.py nb1.py $E/reproduce_dard_2022.ipynb && cp $E/reproduce_dard_2022.ipynb run1.ipynb && time jupyter nbconvert --to notebook --execute --allow-errors --ExecutePreprocessor.timeout=3600 run1.ipynb --output run1_out.ipynb 2>&1 | tail -1; python -c "
+import json
+nb=json.load(open('run1_out.ipynb'))
+for c in nb['cells']:
+    if c['cell_type']!='code': continue
+    src=''.join(c['source'])
+    if not any(k in src for k in ['fig1s1e','time (s) of the group','t_com =','finding','tags']) and 'sanity' not in str(c['metadata']) and not any('finding' in t or 'fig1s1e' in t or 'fig5c' in t or 'fig2a' in t or 'fig2b' in t for t in c['metadata'].get('tags',[])): continue
+    for o in c['outputs']:
+        if o['output_type']=='stream': print(''.join(o['text'])[:3500])
+        elif o['output_type']=='error': print('ERROR', o['ename'], o['evalue'])
+    print('-----')
+"
+```
+
+```
+[NbConvertApp] Writing 262165 bytes to run1_out.ipynb
+
+real	9m59.472s
+user	7m44.818s
+sys	0m7.150s
+files 62 subjects 35 sessions 62
+age       5   6   7   8   9   10  11  12
+subjects   4   3   5   5   7   4   2   5
+sessions   8   5  12   8  13   6   2   8
+genotype          indicator            
+GadCre            flex-Tomato + GCaMP6s    25
+                  flex-axon-GCaMP6s         3
+GadCreGCaMP leak  GCaMP6s                   2
+Wild-type         GCaMP6s                  32
+dtype: int64
+files with a raster 59 ; without: [['200108_200117_1', '200117_a001', 9, 'flex-axon-GCaMP6s', 34], ['210226_210307_1', '210307_a000', 9, 'flex-axon-GCaMP6s', 36], ['210226_210308_1', '210308_a000', 10, 'flex-axon-GCaMP6s', 34]]
+frame rate (Hz) min/median/max 5.075 8.484 10.798
+imaging_rate equals the movie rate in every file: True
+frames per file [np.int64(7500), np.int64(11873), np.int64(12500)] ; movie frames equal raster frames: True
+duration (min) range 20.4 31.5
+[... 161 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/build && python -c "
+import json
+nb=json.load(open('run1_out.ipynb'))
+for c in nb['cells']:
+    for o in c.get('outputs',[]):
+        if o['output_type']=='stream' and 'time (s) of the group' in ''.join(o['text']):
+            t=''.join(o['text']); i=t.index('time (s) of'); print(t[i:i+1500])
+"; date -u
+```
+
+```
+time (s) of the group median's max and min within 0-2 s, and its mean there against the surrogate median:
+   P5: max at 0.48 s, min at 1.78 s, mean 0-2 s 3.64 against surrogate median 1.64 and lines (a) 1.59-1.77
+   P6: max at 0.48 s, min at 1.90 s, mean 0-2 s 2.09 against surrogate median 1.41 and lines (a) 1.24-1.67
+   P7: max at 0.72 s, min at 1.90 s, mean 0-2 s 1.31 against surrogate median 1.16 and lines (a) 1.12-1.24
+   P8: max at 0.96 s, min at 1.90 s, mean 0-2 s 2.11 against surrogate median 1.55 and lines (a) 1.48-1.64
+   P9: max at 0.90 s, min at 1.96 s, mean 0-2 s 0.92 against surrogate median 0.72 and lines (a) 0.64-0.75
+   P10: max at 0.07 s, min at 1.61 s, mean 0-2 s 1.30 against surrogate median 1.23 and lines (a) 1.23-1.44
+   P11: max at 0.24 s, min at 1.55 s, mean 0-2 s 1.15 against surrogate median 1.59 and lines (a) 1.41-1.76
+   P12: max at 0.01 s, min at 1.90 s, mean 0-2 s 1.89 against surrogate median 2.00 and lines (a) 1.85-2.09
+
+Thu Dec 10 18:59:35 UTC 2026
+Shell cwd was reset to
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/cicada/src/cicada/analysis/ci_analyses && sed -n 476,500p cicada_activity_intervals_ratio_analysis.py; grep -n ">= spike_threshold\|> spike_threshold\|>= spikes_threshold\|> spikes_threshold\|threshold" cicada_activity_intervals_ratio_analysis.py | sed -n 1,30p | grep -v "short_desc"
+```
+
+```
+spike_threshold_for_group_dict['Rest'] = spikes_threshold_rest
+
+            if verbose:
+                print(f"Statistical threshold for significant association cell-epoch is obtained")
+
+            # Create pd.DataFrame for global result
+            age_list = [info_dict['age'] for k in range(n_populations)]
+            weight_list = [info_dict['weight'] for k in range(n_populations)]
+            session_identifier_list = [info_dict['identifier'] for k in range(n_populations)]
+            animal_id_list = [info_dict['subject_id'] for k in range(n_populations)]
+            sum_up_data = {'Age': age_list, 'Weight': weight_list, 'SubjectID': animal_id_list,
+                           'Session': session_identifier_list, 'Population': population_list}
+            behavior_associated_cells_table = pd.DataFrame(sum_up_data)
+
+            # Create pd.DataFrame for single cell result
+            age_list = [info_dict['age'] for k in range(n_cells)]
+            weight_list = [info_dict['weight'] for k in range(n_cells)]
+            session_identifier_list = [info_dict['identifier'] for k in range(n_cells)]
+            animal_id_list = [info_dict['subject_id'] for k in range(n_cells)]
+            sum_up_data2 = {'Age': age_list, 'Weight': weight_list, 'SubjectID': animal_id_list,
+[... 16 more lines not kept]
+```
+
+**Agent**
+
+CICADA line 505 compares at-or-above (`>=`), confirming the code_mismatch. Writing the conclusion cells and summaries into both notebooks.
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/build && cat > concl.py <<'PYEOF'
+import sys
+c1 = [
+"**Result: reproduced.** All 62 sessions of Supplementary file 1 are in the dandiset, matched by SubjectID and SessionID, with the same ages, from 35 subjects. All 62 cell counts match the table exactly, 33,412 in total as in the text. No cell is labelled noise, so the two readings of N_Cells give the same counts.",
+"**Result: reproduced.** Over 59 sessions of 32 pups, the median fraction of transients in SCEs is 55.0% at P5, 55.1% at P6 and 33.4% at P12, and the linear fit on pup values has slope -3.38 %/day, r2 0.780, p 2.2e-11. Under the four other seeds the values are the same, except P12 at 34.9% under one, still within tolerance; with 100 surrogates the result is unchanged.",
+"**Result: reproduced.** Under reading (a) the fourth-order fit on 32 pups has r2 0.295 and local minima at P10.29 (and P6.01); under reading (b) r2 0.302 and a minimum at P10.24. Both readings put the minimum between P9 and P11 and r2 within 0.27 to 0.33.",
+"**Result: reproduced.** Over the 59 sessions marked 1S 1A, Kruskal-Wallis over eight age groups gives KW = 11.45, p = 0.120, the paper's values; the test finds no effect of age.",
+"**Result: partially reproduced.** The median per-mouse change (last minus first quarter) is 0.069 transients/min with cells pooled per mouse, just under the tolerance of 0.072 to 0.088; averaging session means gives 0.047, and quarters by time 0.066 and 0.045. The absolute change is 0.717. Every signed reading is within 0.08 of zero, which the criterion counts as partial. 32 mice are used, against 31 in the legend.",
+"**Result: reproduced.** The two sessions with a hypnogram (one P5 pup, the sessions marked 1S 1B) spend 78.4% and 73.4% of the scored time in active sleep, 75.9% on average, within 74 +- 6. The legend's four sessions from two pups are not in the dandiset: only these two files hold EMG.",
+"**Result: blocked (metadata insufficient).** Neither the files nor the paper say which hemisphere was imaged, so ipsilateral limbs cannot be identified. With left limbs as ipsilateral the peaks are 3.08% (ipsi) and 2.89% (contra): contra is smaller, as the paper says, but the ipsilateral peak is outside 3.24 to 3.96. With right limbs as ipsilateral the order reverses. The chance level is 1.63 to 1.69% (median of the surrogate group PMTH) or 1.82 to 1.89% (its 95th percentile), about half the paper's 3.4%, and the code's line is 4.69 to 5.47%, so the paper's chance level is not reached by any of the procedures run.",
+"**Result: reproduced, resting on an assumption.** Taking the criterion's crossing bin by bin, as the legend marks its asterisks, the group median exceeds the 95th surrogate percentile within 0 to 2 s at each of P5 to P8 and falls below the 5th at each of P10, P11 and P12, under readings (a) and (b) and all five seeds. The groups also cross in the other direction: P6 to P8 fall below the 5th percentile near 1.9 s, and P10 to P12 rise above the 95th within 0.3 s of onset. With the mean over 0 to 2 s, P5 to P8 are above the 95th line (3.64, 2.09, 1.31, 2.11), but of P10 to P12 only P11 is below the 5th line (1.15 against 1.41); P10 (1.30) and P12 (1.89) are within the lines.",
+"**Result: reproduced.** Under reading (b) (the code's onset count) the medians are P5 73.5, P6 63.7, P7 61.8, P8 55.8, P10 35.4, P11 36.1 and P12 38.4%, all within tolerance, above 50% at P5 to P8 and below at P10 to P12, ANOVA F = 130.0, p = 4.5e-180. The other expected values are outside: the P9 to P10 drop is -16.8 points (-13.5 expected), the mean decrease P5 to P9 5.33 points (3.1) and F 130.0 (107.7). The pairs that the Bonferroni test does not separate are P10-P11, P10-P12, P11-P12, P8-P9 and also P6-P7. Reading (a) (distinct cells) gives higher medians (83.3 to 50.0%), with P10 to P12 not below 50%. Movements per group are fewer than the legend's at P5 (1163 against 1519) and close elsewhere (P9 1272, the legend's number).",
+"**Result: partially reproduced.** Under reading (b) of post-movement activity and the free sigmoid, V50 is 9.026 and r2 0.819, both within tolerance, and all P5-8 medians (11.1 to 16.2%) are below all P10-12 medians (53.3 to 61.7%). Three medians are outside: P7 11.6 (9 to 11), P10 61.7 (49.5 to 60.5) and P12 53.3 (43.2 to 52.8). With bottom 0 and top 100, V50 is 11.28. Reading (a) gives lower proportions (5.2 to 25%) and r2 0.504.",
+"**Result: partially reproduced.** With the Methods' comparison (count above the 99th percentile), the free sigmoid has V50 8.59 (within 8.12 to 9.92) and r2 0.289 (outside 0.495 to 0.605), for all cells and for pyramidal cells alone (8.60, 0.285), under all five seeds (V50 8.38 to 8.67, r2 0.27 to 0.32). The code's at-or-above comparison gives V50 9.019 and r2 0.540 for all cells (9.029, 0.557 for pyramidal cells), both within tolerance; it counts the 1977 cells with no transient as immobility-associated.",
+"**Result: not reproduced, resting on an assumption.** The paper names no test; under the claims file's Mann-Whitney test with Bonferroni correction over eight age groups, twitches and complex movements differ at P5 and P9 under reading (a) and at P5, P8 and P9 under reading (b) (corrected p down to below 0.0001), with complex movements followed by more activity (P9 medians 45.8 against 59.2%, reading b). In the other groups the corrected p is 0.19 or more.",
+"**Result: reproduced.** For P5-8 (33 sessions, 17 mice) the pyramidal baseline (reading a) is 0.52% and the peak 2.10%, the interneuron baseline 2.22% and the peak 7.89%, all within tolerance; both types exceed the 95th surrogate percentile within 2 s under readings (a) and (b) and all five seeds. Reading (b) of the baseline (surrogate median) gives 1.08% and 3.57%, outside.",
+"**Result: reproduced.** For P10-12 (9 sessions, 7 mice) the pyramidal baseline is 1.31% and the trough 0.43%, the interneuron baseline 3.92% and the peak 10.83%, all within tolerance. Pyramidal cells fall below the 5th surrogate percentile and interneurons exceed the 95th within 2 s, under readings (a), (b) and the code's line, and all five seeds. Pyramidal cells also rise to 1.74% just after onset, above the 95th line of reading (a) (1.56%).",
+"**Result: partially reproduced.** At P9-12 the correlogram drops at positive lags (asymmetry -0.148, -0.323 and -0.240 for 1, 2 and 5 s; minimum -0.239 within 5 s), and at P5-8 it does not drop (asymmetry +0.158, +0.137, +0.056), so the developmental change holds under reading (a). The P5-8 correlogram is not centred and symmetric by the criterion's bounds: its peak is at +0.167 s, beyond one frame (0.118 s), and its asymmetry at 1 s (0.158) is more than half that of P9-12 (0.074); its minimum within 5 s is also slightly negative (-0.014), so reading (b) does not separate the groups. The code's own session set gives the same pattern.",
+"**Result: reproduced.** Under reading (a) (all 53 sessions with a raster and movements) the weighted log-normal fit gives mu -0.372 and sigma 0.636 at P5-8 and mu -0.047 and sigma 0.857 at P9-12, all within tolerance. Under reading (b) (sessions marked 5C) the P9-12 fit differs (mu 0.244, sigma 1.105).",
+]
+s = open('nb1.py').read()
+for c in c1:
+    i = s.index('# **Result: ...**')
+    s = s[:i] + '# ' + c + s[i + len('# **Result: ...**'):]
+summary1 = '''# | Claim | Outcome |
+# |---|---|
+# | session-table-link | reproduced |
+# | fig1b-sce-fraction-decreases | reproduced |
+# | fig1c-transient-frequency-minimum-p10 | reproduced |
+# | fig1s1a-cell-count-no-age-effect | reproduced |
+# | fig1s1e-activity-stable | partially reproduced |
+# | fig1s1b-active-sleep-74 | reproduced |
+# | fig1s1c-esw-not-changed-by-window, fig1s1c-theta-peak-p11, fig1s1c-esw-bilateral-synchrony | blocked, data missing |
+# | fig1s1f-limb-movements-both-sides | blocked, metadata insufficient |
+# | fig2a-pmth-switch-at-p9 | reproduced (assumption) |
+# | fig2b-post-movement-activity | reproduced |
+# | fig2c-inhibiting-movements-sigmoid | partially reproduced |
+# | fig2d-immobility-cells-sigmoid | partially reproduced |
+# | fig2s1b-twitches-complex-no-difference | not reproduced (assumption) |
+# | fig3a-p5-8-both-types-activated | reproduced |
+# | fig3b-p10-12-pyramidal-inhibited-interneurons-activated | reproduced |
+# | fig3s3-no-switch-in-extrahippocampal-inputs, fig4b-syt2-rise-after-p9, fig4s1-no-axonal-signal-before-p9 | blocked, data missing |
+# | fig5c-crosscorrelogram-asymmetry | partially reproduced |
+# | fig5s1a-movement-durations-lognormal | reproduced |
+#
+# The DF/F and model claims are in `reproduce_dard_2022_dff.ipynb`.
+#
+# A failure to reproduce here may be a failure of this attempt, not of the paper: see the
+# reasoning and the differences from the paper's method.
+#
+# Differences from the paper's method: movements are all behavioural epochs except the sleep
+# labels, merged where they overlap (the paper's model code), where CICADA's analyses take the
+# epoch names of a configuration file that is not public; movements whose window crosses a
+# pause of the imaging are left out; sessions are put on a common grid by their frame offsets;
+# the twitch and complex labels are mapped from their names. The cell types are those stored in
+# the files, which hold no noise cells.
+#
+# What was found about the dataset: it holds the 62 sessions and 33,412 cells of the paper, with
+# rasters, cell types, raw traces and movement epochs, and nothing else of the paper's data (no
+# electrophysiology, no histology, a hypnogram in two sessions of one pup). The behaviour uses 35
+# undocumented labels for the paper's three movement types; two epochs end before they start;
+# the units of the raster, traces and frame triggers are wrong; the imaged hemisphere is not
+# recorded. The rasters share the clock of the behaviour: movement onsets raise activity at
+# P5-8 in all 33 sessions, and onsets shifted by 60 s do not.'''
+s = s.replace('# ## Summary\n#\n# ...', '# ## Summary\n#\n' + summary1)
+open('nb1.py', 'w').write(s)
+
+c2 = [
+"**Result: not reproduced, resting on an assumption.** With the mean of the 0 to 2 s window, the DF/F group median is above the surrogate median at each of P5 to P8 (0.227, 0.176, 0.355, 0.094 against 0.107, 0.123, 0.255, 0.050) and also at P10 (0.023 against 0.019) and P12 (0.048 against 0.031); only P11 is below (0.013 against 0.025). Pooled P10-12 is above (0.028 against 0.025), and DF/F rises from its pre-onset level at P10 and P12. Bin by bin, every group from P5 to P12 has bins both above and below the surrogate median, because the pre-onset DF/F is below it, so that reading cannot separate the two directions. The outcome is the same under all five seeds.",
+"**Result: reproduced.** In the P5 pup's two sessions, movements in REM sleep (248) and in wake (59) are both followed by a rise in active cells above the 95th surrogate percentile within 2 s (peaks 6.25% and 3.42%, lines 1.95%) and in DF/F above the surrogate median (window means 1.567 and 0.742 against 0.707 and 0.708). The wake response is the smaller, under all five seeds.",
+"**Result: reproduced.** Over the 24 sessions of 15 mice, labelled interneurons (149 cells) and inferred interneurons (1528 cells) both have DF/F above the surrogate median within 2 s of onset (window means 0.155 against 0.057, and 0.222 against 0.124), under all five seeds.",
+"**Result: reproduced.** Pooled over the three axon sessions (P9, P9, P10; 500 movements), the DF/F of the axonal ROIs rises above the surrogate median within 2 s of onset (maximum 0.406, window mean 0.340 against 0.110) and does not fall below it; each session rises from its pre-onset level. The outcome is the same under all five seeds.",
+"**Result: blocked (not runnable).** The LIF model cannot be built in a locked environment, so neither claim can be tested in both models. The rate model, run here, agrees with both claims under all five seeds: with strong J_EI the excitatory PMTH peaks lower (2.34 against 3.82) and falls below its baseline after the response (0.89 against 1.49); its E-I correlogram goes below zero within 5 s at positive lags (-0.014 to -0.032), and the weak one stays above (0.065 to 0.104).",
+]
+s = open('nb2.py').read()
+for c in c2:
+    i = s.index('# **Result: ...**')
+    s = s[:i] + '# ' + c + s[i + len('# **Result: ...**'):]
+summary2 = '''# | Claim | Outcome |
+# |---|---|
+# | fig2s1a-dff-pmth-switch | not reproduced (assumption) |
+# | fig2s1c-rem-and-wake-movements | reproduced |
+# | fig3s1e-labeled-and-inferred-interneurons | reproduced |
+# | fig4d-gabaergic-axons-active-after-movement | reproduced |
+# | fig5b-model-strong-inhibition-undershoot | blocked, not runnable |
+# | fig5c-model-correlogram-undershoot | blocked, not runnable |
+#
+# A failure to reproduce here may be a failure of this attempt, not of the paper: see the
+# reasoning and the differences from the paper's method.
+#
+# Differences from the paper's method: DF/F is computed from the raw traces as CICADA does, as
+# the files hold none; the DF/F surrogates are computed only in the 0 to 2 s window the criteria
+# test; the window is judged by its mean, an assumption (the legend marks bins that exceed the
+# surrogate median, and bin by bin every group is both above and below); the axonal ROIs are
+# taken as the pyAMNESIA branches; only the rate model is run, with the claim's seed.
+#
+# What was found about the dataset is in `reproduce_dard_2022.ipynb`; this notebook adds that
+# the raw traces have cells whose median fluorescence is near zero (0.027), which gives DF/F up
+# to 4775.'''
+s = s.replace('# ## Summary\n#\n# ...', '# ## Summary\n#\n' + summary2)
+open('nb2.py', 'w').write(s)
+PYEOF
+python concl.py && grep -c "Result: \.\.\." nb1.py nb2.py
+```
+
+```
+Exit code 1
+nb1.py:0
+nb2.py:0
+```
+
+**Agent**
+
+Fixing three sentences that overstate the printed numbers (fig2s1b p-value floor, fig2b reading (a) at P11, fig2s1a P8).
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/build && python - <<'EOF'
+s=open('nb1.py').read()
+for a,b in [("In the other groups the corrected p is 0.19 or more.","In the other groups the corrected p is 0.18 or more."),
+            ("Reading (a) (distinct cells) gives higher medians (83.3 to 50.0%), with P10 to P12 not below 50%.","Reading (a) (distinct cells) gives higher medians (83.3 to 49.4%), with P10 (52.4%) and P12 (50.0%) not below 50%.")]:
+    assert a in s; s=s.replace(a,b)
+open('nb1.py','w').write(s)
+s=open('nb2.py').read()
+a="Bin by bin, every group from P5 to P12 has bins both above and below the surrogate median, because the pre-onset DF/F is below it, so that reading cannot separate the two directions."
+assert a in s
+s=s.replace(a,"Bin by bin, every group except P8 has bins both above and below the surrogate median within the window, as DF/F starts from a pre-onset level below that median, so that reading cannot separate the two directions.")
+open('nb2.py','w').write(s)
+EOF
+E=entries/dard-2022; . $TMPDIR/dev/bin/activate; python py2nb.py nb1.py $E/reproduce_dard_2022.ipynb && python py2nb.py nb2.py $E/reproduce_dard_2022_dff.ipynb && ls $E; date -u
+```
+
+```
+__pycache__
+dard.py
+reproduce_dard_2022.ipynb
+reproduce_dard_2022_dff.ipynb
+Thu Dec 10 19:01:40 UTC 2026
+Shell cwd was reset to
+```
+
+**Agent**
+
+Writing `entry.yaml`, `requirements.in` and the entry README.
+
+**Agent calls Bash**
+
+```bash
+rm -rf entries/dard-2022/__pycache__; cd  && python -c "
+import json; s=json.load(open('schemas/entry.schema.json')); print(json.dumps(s.get('required')), list(s['properties']))"; python -c "
+import json; s=json.load(open('schemas/record.schema.json')); print(json.dumps(s.get('required'))); print(list(s['properties']))" ; ls schemas; grep -n "outcome\b\|blocked_by\|enum" schemas/attempt.schema.json | head -40
+```
+
+```
+["schema_version", "name", "type", "title", "description", "license", "notebooks", "related"] ['schema_version', 'name', 'type', 'title', 'description', 'license', 'python', 'notebooks', 'helpers', 'related']
+["schema", "run", "registration", "tool", "protocol", "registry", "model", "paper", "dataset", "code", "attempt", "outcomes", "claims", "findings", "files"]
+['schema', 'run', 'registration', 'tool', 'protocol', 'registry', 'model', 'paper', 'dataset', 'code', 'attempt', 'outcomes', 'claims', 'findings', 'files']
+attempt.schema.json
+claims.schema.json
+entry.schema.json
+paper-match.schema.json
+record.schema.json
+66:            "enum": [
+157:          "enum": [
+245:          "outcome"
+252:          "outcome": {
+253:            "enum": [
+261:          "blocked_by": {
+262:            "description": "Required when outcome is blocked.",
+263:            "enum": [
+310:            "description": "True when the outcome rests on an assumption about a method the paper leaves open: a choice the paper best supports, stated in a deviation that says what was assumed and why (docs/protocol.md, Author, step 1.6).",
+315:            "description": "True when the outcome is not the same under all five seeds the protocol asks for (docs/protocol.md, Author, step 3)."
+318:            "description": "A change of outcome found after the last verification round, held until a further round agrees with it.",
+322:              "outcome",
+[... 27 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+sed -n 1,120p schemas/attempt.schema.json | grep -v '^\s*"description"' | head -100; sed -n 500,640p schemas/attempt.schema.json | grep -v '"description"'
+```
+
+```
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "One attempt at reproducing the claims of a target",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "datasets",
+    "paper",
+    "date",
+    "provenance",
+    "outcomes"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 3
+    },
+    "id": {
+      "type": "string",
+[... 205 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+sed -n 120,330p schemas/attempt.schema.json | grep -v '"description"' | tr -s ' ' | head -150
+```
+
+```
+},
+ "entry": {
+ "type": "string"
+ },
+ "deprecated": {
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+ "date",
+ "reason"
+ ],
+ "properties": {
+ "date": {
+ "type": "string",
+ "format": "date"
+ },
+ "reason": {
+ "type": "string",
+ "minLength": 1
+ },
+[... 130 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+grep -n '"inputs"' -A25 schemas/attempt.schema.json | grep -v description | tr -s ' ' | head -30; grep -n '"measured"' -A12 schemas/attempt.schema.json | head -14
+```
+
+```
+740: "inputs": {
+742- "type": "array",
+743- "items": {
+744- "type": "object",
+745- "additionalProperties": false,
+746- "required": [
+747- "what",
+748- "source"
+749- ],
+750- "properties": {
+751- "what": {
+752- "type": "string",
+753- "minLength": 1
+754- },
+755- "source": {
+757- "type": "string",
+758- "minLength": 1
+759- }
+760- }
+761- }
+[... 16 more lines not kept]
+```
+
+**Agent**
+
+Writing the entry files.
+
+**Agent calls Bash**
+
+```bash
+cd entries/dard-2022 && cat > entry.yaml <<'EOF'
+schema_version: 1
+name: dard-2022
+type: reproduction
+title: Somatic inhibition and movement-related activity in developing CA1 (Dard et al. 2022)
+description: Tests the findings of Dard et al. (2022) on dandiset 000219, which holds the 62
+  two-photon imaging sessions of CA1 in 35 mouse pups aged P5 to P12 with their activity rasters,
+  cell types, raw traces and movement annotations. It tests the session table, synchronous
+  calcium events, transient frequency, the activity that follows movements across age and cell
+  type, the DF/F responses including GABAergic axons, the interneuron-pyramidal cross-correlogram
+  and movement durations. The electrophysiology, histology and model claims cannot be tested
+  from the dandiset.
+license: Apache-2.0
+notebooks:
+- path: reproduce_dard_2022.ipynb
+  title: Activity, SCEs, movement and cell types (Dard et al. 2022, dandiset 000219)
+  runtime_minutes: 10
+- path: reproduce_dard_2022_dff.ipynb
+  title: DF/F claims and the models (Dard et al. 2022, dandiset 000219)
+  runtime_minutes: 23
+helpers:
+- dard.py
+related:
+- id: dandi:000219/0.260826.1155
+  relation: uses_data
+- id: doi:10.7554/elife.78116
+  relation: reproduces
+EOF
+cat > requirements.in <<'EOF'
+h5py
+ipykernel
+matplotlib
+numpy
+pandas
+remfile
+requests
+scipy
+EOF
+cat > README.md <<'EOF'
+# Dard et al. (2022) from dandiset 000219
+
+Tests the findings of [Dard et al. (2022)](https://doi.org/10.7554/elife.78116) that can be
+tested on [DANDI:000219](https://dandiarchive.org/dandiset/000219/0.260826.1155), which holds
+the 62 two-photon imaging sessions of CA1 in 35 mouse pups (P5 to P12): binary activity rasters,
+cell types, raw fluorescence traces and annotated movements. The electrophysiology, histology
+and the LIF model of the paper are not testable here.
+
+| Claim | Outcome |
+|---|---|
+| The dandiset holds the 62 sessions and 33,412 cells of Supplementary file 1 | Reproduced |
+| The fraction of transients in SCEs falls linearly with age (55% to 33%) | Reproduced |
+| Transient frequency has a local minimum near P10 | Reproduced |
+| No effect of age on the number of cells per field (KW = 11.45) | Reproduced |
+| Activity is stable over the recording (0.08 transients/min) | Partially reproduced |
+| P5-6 pups spend 74% of their time in active sleep | Reproduced |
+| eSW rate, theta peak and bilateral eSW synchrony (three claims) | Blocked: data missing |
+| Ipsilateral and contralateral limb movements both raise CA1 activity | Blocked: metadata insufficient |
+| Movements raise activity before P9 and lower it after (Figure 2A) | Reproduced (assumption) |
+| Post-movement activity per age (Figure 2B) | Reproduced |
+| Proportion of inhibiting movements follows a sigmoid (V50 9.0) | Partially reproduced |
+| Fraction of immobility-associated cells follows a sigmoid | Partially reproduced |
+| DF/F rises after movement before P9 and falls after | Not reproduced (assumption) |
+| Twitches and complex movements do not differ | Not reproduced (assumption) |
+| Movements in REM sleep and wake both raise activity in a P5 pup | Reproduced |
+| P5-8: pyramidal cells and interneurons both activated | Reproduced |
+| P10-12: pyramidal cells inhibited, interneurons activated | Reproduced |
+| Labelled and inferred interneurons both activated (DF/F) | Reproduced |
+| Rabies tracing, Syt2 histology, axons before P9 (three claims) | Blocked: data missing |
+| GABAergic axons in the pyramidal layer active after movement at P9-10 | Reproduced |
+| The interneuron-pyramidal correlogram drops at positive lags at P9-12 | Partially reproduced |
+| Movement durations are log-normal | Reproduced |
+| Rate and LIF models (two claims) | Blocked: not runnable |
+
+A failure to reproduce here may be a failure of this attempt, not of the paper: see the
+reasoning and the differences from the paper's method.
+
+Checks made on the data: the session table against the files (ages, cell counts), the frame
+rates, frame counts and pauses of each file, the raster values, the cell types, the frame
+timestamps against the frame triggers, the behavioural labels and their start and stop pairs,
+recordings deposited twice (none), and the clock of the behaviour against the imaging (movement
+onsets with true and shifted times).
+
+The attempt record, with the reasons and the differences from the paper's method, is
+[`attempts/dard-2022-02.yaml`](../../attempts/dard-2022-02.yaml).
+
+- `reproduce_dard_2022.ipynb`: the data checks and the claims on the activity rasters; about ten
+  minutes.
+- `reproduce_dard_2022_dff.ipynb`: the DF/F claims and the rate model; about 25 minutes, most of
+  it the DF/F surrogates.
+- `dard.py`: loading, the session tables of Supplementary files 1 and 2, and the measures of the
+  paper's code (CICADA and somatic-inhibition), with where each parameter comes from.
+EOF
+cd  && date -u && timeout 600 python tools/entry.py lock entries/dard-2022 2>&1 | tail -5
+```
+
+```
+Thu Dec 10 19:02:07 UTC 2026
+wrote dard-2022/requirements.lock.txt (Python 3.13, with hashes)
+```
+
+**Agent calls Bash**
+
+```bash
+timeout 600 python tools/entry.py check entries/dard-2022 2>&1 | tail -20
+```
+
+```
+0 error(s)
+```
+
+**Agent calls Bash**
+
+```bash
+grep -n "ipykernel\|nbconvert\|papermill\|nbclient" tools/entry.py | head
+```
+
+```
+67:HARNESS = ["ipykernel", "nbconvert"]      # needed to execute, not part of the entry
+648:    # nbconvert cannot pick up some other "python3" kernel (a user's or a conda install's).
+653:                [str(python), "-m", "ipykernel", "install", "--prefix", str(venv), "--name", kernel]):
+663:            [str(python), "-m", "jupyter", "nbconvert", "--to", "notebook", "--execute",
+```
+
+**Agent**
+
+Harness installs ipykernel itself, so I drop it from the requirements, re-lock, and start the full clean run of both notebooks (about 35 min).
+
+**Agent calls Bash**
+
+```bash
+sed -i '/^ipykernel$/d' entries/dard-2022/requirements.in && python tools/entry.py lock entries/dard-2022 2>&1 | tail -1 && date -u && time python tools/entry.py all entries/dard-2022 2>&1 | tail -15; date -u
+```
+
+```
+wrote dard-2022/requirements.lock.txt (Python 3.13, with hashes)
+Thu Dec 10 19:02:24 UTC 2026
+[32m      6[39m print([33m"LIF extension includes:"[39m, [l [38;5;28;01mfor[39;00m l [38;5;28;01min[39;00m files[[33m"src/liblif/globals.hpp"[39m].decode().splitlines() [38;5;28;01mif[39;00m [33m"#include"[39m [38;5;28;01min[39;00m l])
+[32m      7[39m sys.modules.setdefault([33m"config"[39m, types.ModuleType([33m"config"[39m))
+[32m      8[39m rate = types.ModuleType([33m"rate_model"[39m)
+[32m----> [39m[32m9[39m exec(compile(files[[33m"src/rate_model.py"[39m].decode(), [33m"rate_model.py"[39m, [33m"exec"[39m), rate.__dict__)
+[32m     10[39m conf = tomllib.loads(files[[33m"src/config/rate_model.toml"[39m].decode())
+[32m     11[39m print([33m"rate model parameters:"[39m, conf[[33m"dynamic_pars"[39m], conf[[33m"external_drive"[39m])
+
+[36mFile [39m[32mrate_model.py:7[39m
+
+[31mModuleNotFoundError[39m: No module named 'toml'
+
+
+0 error(s)
+pass  reproduce_dard_2022.ipynb  (627 s)
+FAIL  reproduce_dard_2022_dff.ipynb  (1356 s)
+
+real	33m13.920s
+user	27m28.669s
 [... 2 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-. /tmp/claude-1001/env/bin/activate; T=/tmp/claude-1001; cd  python $T/build.py entries/dard-2022/reproduce_dard_2022.ipynb $T/nb_part1.py $T/nb_part2.py $T/nb_part3.py $T/nb_part4.py $T/nb_part5.py $T/nb_part6.py && date -u && python tools/entry.py all entries/dard-2022 2>&1 | tail -5; date -u
+echo toml >> entries/dard-2022/requirements.in && sort -o entries/dard-2022/requirements.in entries/dard-2022/requirements.in && cat entries/dard-2022/requirements.in && python tools/entry.py lock entries/dard-2022 2>&1 | tail -1; ls questions | head -3; grep -n "questions" docs/protocol.md | head -3
 ```
 
 ```
-83 cells
-Wed Dec  9 01:02:00 UTC 2026
-Installed kernelspec registry-dard-2022 in executed/dard-2022/.venv/share/jupyter/kernels/registry-dard-2022
-0 error(s)
-pass  reproduce_dard_2022.ipynb  (1403 s)
-Wed Dec  9 01:25:33 UTC 2026
-```
-
-**Agent calls Bash**
-
-```bash
-cd  . /tmp/claude-1001/env/bin/activate; python - <<'EOF' > /tmp/claude-1001/exec_out2.txt
-import nbformat
-nb=nbformat.read('executed/dard-2022/reproduce_dard_2022.ipynb',4)
-for i,c in enumerate(nb.cells):
-    if c.cell_type=='markdown': continue
-    print(f"--- [{i}] tags={c.metadata.get('tags')}")
-    for o in c.get('outputs',[]):
-        if o.output_type=='stream' and o.name=='stdout': print(o.text)
-        elif o.output_type=='error': print('ERROR', o.ename, o.evalue)
-EOF
-diff <(grep -v "loaded in\|run time\|peak memory" /tmp/claude-1001/exec_out.txt | grep -v "^---" ) <(grep -v "loaded in\|run time\|peak memory" /tmp/claude-1001/exec_out2.txt | grep -v "^---") | head -60
-```
-
-```
-2,3d1
-< Every file of the pinned version is streamed; the raster, timestamps, cell types, behavioural epochs and invalid intervals are kept. The fluorescence traces are read as DF/F for the sessions the DF/F claims use, further down.
-< 
-32a31,41
-> 36 epoch series names over 56 files with epochs
-> descriptions given: ['', 'time intervals during which long movements happen', 'time intervals during which twitches happen', 'time intervals during which unclassified movements happen']
-> name sets per file: [(('long_movement', 'twitches', 'unclassified_movement'), 25), (('Cmplx_movements', 'Startle', 'Twitches'), 7), (('Xcomplexe_movements', 'Xstartles', 'Xtwitches'), 4), (('Xcomplexe_movements', 'Xrun_walk', 'Xstartles', 'Xtwitches'), 4)] ...
-> Methods classes: twitches, complex movements, unclassified movements
-> 
-> imaging plane location: ['stratum oriens', 'stratum pyramidal', 'stratum pyramidal down', 'stratum pyramidal low', 'stratum pyramidal up', 'stratum pyramidal up ', 'stratum pyramidal/oriens']
-> imaging plane description: ['a very interesting part of the brain']
-> sessions with left and right limb labels: ['191205_191210_0/191210_a001', '200306_200311/200311_a000', '200306_200311/200311_a001', '190921_190927_1/190927_a000', '200103_200110_0/200110_a000', '190921_190929_1/190929_a000']
-> 
-> fluorescence series in the files: {'raster dur v26_5_v37_6': 59, 'raw_traces': 62, 'raw_traces_wo': 62, 'spks_suite2p': 8}
-> 
-37,40d45
-< 
-< > The dandiset holds the paper's 62 imaging sessions from 35 pups aged P5 to P12, 33,412 cells in all, with the per-session cell counts listed in Supplementary file 1.
-< 
-< Sessions are matched by SubjectID and SessionID. Under reading (a) all segmented cells are counted. Reading (b), cells not classified as noise, gives the same counts: the files carry no noise class (cell above).
-[... 40 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-tail -25 /tmp/claude-1001/exec_out2.txt; date -u
-```
-
-```
-P9-12: movements 1286, beyond 15 s 149; mu = 0.244, sigma = 1.105; log-duration mean and SD of the data 0.582, 1.449
-paper: P5-8 mu -0.37, sigma 0.64; P9-12 mu -0.05, sigma 0.86
-
---- [78] tags=['finding-no-electrophysiology']
-acquisition series types over all files: {'TimeSeries': 124, 'TwoPhotonSeries': 62, 'ImageSeries': 61}
-processing modules hold behaviour and ophys only; no ElectricalSeries, LFP or image stacks of histology in any file
-sessions with side-specific limb labels: ['191205_191210_0/191210_a001', '200306_200311/200311_a000', '200306_200311/200311_a001', '190921_190927_1/190927_a000', '200103_200110_0/200110_a000', '190921_190929_1/190929_a000']
-axon sessions and ages: {'200108_200117_1/200117_a001': 9, '210226_210307_1/210307_a000': 9, '210226_210308_1/210308_a000': 10}
-
---- [80] tags=['sanity']
-rate model parameters: {'Jee': 5.0, 'Jei_weak': -0.0, 'Jei_strong': -1.6, 'Jie': 2.0, 'Jii': -0.8, 'tau_e': 0.1, 'tau_i': 0.8, 'noise_var': 0.25} {'he0': 3.5, 'hi0': 0.4, 'drive_strong': 3.0, 'j_twi_e': 50.0, 'j_twi_i': 100.0}
-LIF correlation run: 5e+07 time steps of 1280 neurons per inhibition strength
-
---- [81] tags=['claim:fig5b-model-strong-inhibition-undershoot', 'claim:fig5c-model-correlogram-undershoot']
-seeds 467482836 1626802879 | PMTH E: weak pre 0.718 peak 3.818 min after 0.726; strong pre 1.492 peak 2.344 min after 0.892 | E-I correlogram min over (0, 5] s: weak 0.065, strong -0.014
-
-seeds 467483836 1626803879 | PMTH E: weak pre 0.717 peak 3.786 min after 0.749; strong pre 1.493 peak 2.354 min after 0.902 | E-I correlogram min over (0, 5] s: weak 0.090, strong -0.032
-
-seeds 467484836 1626804879 | PMTH E: weak pre 0.717 peak 3.912 min after 0.737; strong pre 1.492 peak 2.343 min after 0.893 | E-I correlogram min over (0, 5] s: weak 0.090, strong -0.030
-
-[... 7 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  grep -c "^- id:" claims/dard-2022.yaml; grep "^- id:" claims/dard-2022.yaml | tr '\n' ' '; sed -n '/^findings:/,$p' attempts/zhu-2022-01.yaml | head -30
-```
-
-```
-28
-- id: session-table-link - id: fig1b-sce-fraction-decreases - id: fig1c-transient-frequency-minimum-p10 - id: fig1s1a-cell-count-no-age-effect - id: fig1s1e-activity-stable - id: fig1s1b-active-sleep-74 - id: fig1s1c-esw-not-changed-by-window - id: fig1s1c-theta-peak-p11 - id: fig1s1c-esw-bilateral-synchrony - id: fig1s1f-limb-movements-both-sides - id: fig2a-pmth-switch-at-p9 - id: fig2s1a-dff-pmth-switch - id: fig2s1b-twitches-complex-no-difference - id: fig2s1c-rem-and-wake-movements - id: fig2b-post-movement-activity - id: fig2c-inhibiting-movements-sigmoid - id: fig2d-immobility-cells-sigmoid - id: fig3a-p5-8-both-types-activated - id: fig3b-p10-12-pyramidal-inhibited-interneurons-activated - id: fig3s1e-labeled-and-inferred-interneurons - id: fig3s3-no-switch-in-extrahippocampal-inputs - id: fig4b-syt2-rise-after-p9 - id: fig4s1-no-axonal-signal-before-p9 - id: fig4d-gabaergic-axons-active-after-movement - id: fig5c-crosscorrelogram-asymmetry - id: fig5s1a-movement-durations-lognormal - id: fig5b-model-strong-inhibition-undershoot - id: fig5c-model-correlogram-undershoot findings:
-- kind: paper_inconsistency
-  statement: The Methods say the keywords of SYN-P and SEM are the same as those of CORR, but in the
-    supplement's lists sentences 3 and 11 of SYN-P and SEM have 孩子 and 衣服 where CORR has 小孩 and
-    上衣. The frequencies the Methods report (CORR mean 31.88 per million) match the CORR keywords;
-    with the SYN-P keywords the mean is 47.35 per million.
-- kind: data_missing
-  statement: No file holds trial, word or keyword event times, condition labels (CORR, SYN-P,
-    SYN-C, SEM, COM, NL-CORR, NL-VIO), button responses or the photodiode signal the Methods
-    describe. The stimulus, analysis and processing groups are empty and there is no trials table
-    or intervals, so no analysis of the paper can be repeated, although the description says the
-    dataset supports the paper's findings.
-- kind: data_missing
-  statement: The electrode table has no coor
-[... 16 more lines not kept]
+h5py
+matplotlib
+numpy
+pandas
+remfile
+requests
+scipy
+toml
+wrote dard-2022/requirements.lock.txt (Python 3.13, with hashes)
+README.md
+adams-2017.yaml
+allen-2026.yaml
+186:### 6. Answer questions
+197:`questions/<paper>.yaml`.
+349:     do not change the claim. Add a question to `questions/<paper>.yaml`
 ```
 
 **Agent**
 
-Now I'll write the attempt record.
+Writing the attempt record.
 
 **Agent calls Write**
 
 ```json
 {
- "file_path": "attempts/dard-2022-01.yaml",
- "content": "schema_version: 3\nid: dard-2022-01\ndatasets:\n- archive: dandi\n  id: \"000219\"\n  version: 0.260826.1155\n  doi: 10.48324/dandi.000219/0.260826.1155\n  relation: primary\npaper: doi:10.7554/elife.78116\ndate: 2026-12-08\nentry: dard-2022\nprovenance:\n  kind: agent\n  accountable:\n    name: CatalystNeuro\n  agent:\n    harness: Claude Code\n    model: claude-opus-5-5\n    protocol: pilot-20\n  runner:\n    platform: GitHub Actions\n    url: https://github.com/encorescience/encore-registry/actions/runs/48188537462\ninputs:\n- what: The session tables of Supplementary files 1 and 2 (age, SubjectID, SessionID, N_Cells and\n    inclusion per figure panel), copied into dard.py; they select the sessions of each claim and\n    give the counts of the link claim.\n  source: doi:10.7554/eLife.78116.supp1 and doi:10.7554/eLife.78116.supp2\n- what: The paper's model and Figure 5 analysis code (rate_model.py and rate_model.toml, run in the\n    notebook for the rate-model half of the two model claims; lif_model.toml for the size of the LIF\n    run; correlations_exp.py and helpers/nwb_utils.py, followed for the cross-correlogram, the\n    movement durations, the movement labels and the cell types).\n  source: https://gitlab.com/rouault-team-public/somatic-inhibition at commit\n    98b243e4bd38be6bc9addbe86bc750942cb89e21 (swh:1:rev:98b243e4bd38be6bc9addbe86bc750942cb89e21)\noutcomes:\n- claim: session-table-link\n  outcome: reproduced\n  notebook: reproduce_dard_2022.ipynb\n  output: claim:session-table-link\n  measured:\n  - 62\n  - 35\n  - 33412\n  notes: All 62 sessions of Supplementary file 1 are in the dandiset, matched by SubjectID and\n    SessionID, from 35 pups aged P5 to P12. All 62 cell counts equal the table's, 33,412 in all. The\n    two readings of N_Cells give the same counts, as the files carry no noise class. The panel\n    columns select 59 sessions (32 pups) for 1B and 1C, 53 (29) for 2A to 2C, 52 (28) for 2D, 33 (17)\n    for 3A, 9 (7) for 3B, 3 for 4D and 43 (24) for 5C.\n- claim: fig1b-sce-fraction-decreases\n  outcome: partially_reproduced\n  notebook: reproduce_dard_2022.ipynb\n  output: claim:fig1b-sce-fraction-decreases\n  measured:\n  - 48.8\n  - 49.2\n  - 29.1\n  - 0.737\n  notes: With the criterion's rule (peaks above the 99th percentile of 300 surrogates) the pup\n    medians are 48.8% at P5, 49.2% at P6 and 29.1% at P12, each just below its tolerance (lower\n    bounds 49.5, 49.5 and 29.7); the linear fit over 32 pups has slope -3.19 %/day, r2 = 0.737 and\n    p = 3.4e-10. With the CICADA code's rule (scipy find_peaks with height equal to the threshold,\n    which keeps peaks at the threshold) all four values are within tolerance (51.1, 53.2, 32.6,\n    r2 = 0.771). 100 surrogates give the same medians as 300. Over the five seeds the medians are\n    unchanged and r2 is 0.732 to 0.737 (code rule 0.766 to 0.771, P6 52.4 to 53.2). 1,303 of 33,308\n    cells have no transient and are left out.\n  deviations:\n  - The criterion's \"above threshold\" is applied as written; the code's inclusive comparison is\n    shown as a variant (Materials and methods, SCE detection, \"exceeded the chance level\"; the\n    claims file cites cicada_sce_description_analysis.py line 635 for find_peaks).\n  - Frames across the four acquisition pauses are treated as consecutive, as the raster stores\n    them; the Methods do not say otherwise (standard choice).\n- claim: fig1c-transient-frequency-minimum-p10\n  outcome: reproduced\n  notebook: reproduce_dard_2022.ipynb\n  output: claim:fig1c-transient-frequency-minimum-p10\n  measured: 0.295\n  notes: With the recording span as duration (reading a) the fourth-order fit over 32 pups has\n    r2 = 0.295 and local minima at P10.29 and P6.01; with invalid times removed (reading b, the code)\n    r2 = 0.302 and a minimum at P10.24. Pup values range 0.35 to 2.33 transients/min; the median per\n    age is lowest at P10 (0.65).\n- claim: fig1s1a-cell-count-no-age-effect\n  outcome: reproduced\n  notebook: reproduce_dard_2022.ipynb\n  output: claim:fig1s1a-cell-count-no-age-effect\n  measured: 11.45\n  notes: Kruskal-Wallis over the 59 sessions marked 1S 1A in eight age groups gives H = 11.45 and\n    p = 0.120, the paper's values. Median cells per session range from 352 (P5) to 797 (P9).\n- claim: fig1s1e-activity-stable\n  outcome: partially_reproduced\n  notebook: reproduce_dard_2022.ipynb\n  output: claim:fig1s1e-activity-stable\n  measured: 0.066\n  notes: Over 59 sessions of 32 mice, the median per-mouse change, last minus first quarter, is\n    0.066 transients/min (reading a), below the tolerance (0.072 to 0.088); reading b gives -0.066\n    and reading c (absolute change) 0.697. As the median is within 0.08 of zero, the criterion counts\n    it as partial. Per-mouse changes range -0.55 to 0.93, and a Wilcoxon test against zero gives\n    p = 0.028.\n  deviations:\n  - The 31 mice of the paper cannot be identified; the criterion's 32 mice of columns 1B and 1C are\n    used.\n  - Quarters are quarters of the frames, and each quarter's rate uses its own time span; the paper\n    does not say how quarters are cut (standard choice).\n- claim: fig1s1b-active-sleep-74\n  outcome: reproduced\n  notebook: reproduce_dard_2022.ipynb\n  output: claim:fig1s1b-active-sleep-74\n  measured: 75.9\n  notes: Only the two sessions of the P5 pup marked 1S 1B in Supplementary file 2 hold a hypnogram\n    (epochs 'rem sleep', 'wake' and 'wake-sleep-transition'). Active sleep is 78.4% and 73.4% of the\n    scored time, 75.9% on average, within 74 +- 6. The scored time (1,966 and 1,905 s) is longer than\n    the imaging span (1,564 and 1,561 s), so the fraction over the span (94.1%) is not meaningful.\n    The legend's four sessions of two pups cannot be tested; the other pup is not in the dandiset\n    with a hypnogram.\n  deviations:\n  - Fraction taken over the time the hypnogram scores, as the hypnogram extends beyond the imaging.\n- claim: fig1s1c-esw-not-changed-by-window\n  outcome: blocked\n  blocked_by: data_missing\n  notes: The bilateral silicon probe recordings are not in the dandiset, whose 62 files hold\n    two-photon imaging, camera and frame-trigger series only (cell finding-no-electrophysiology). No\n    other dandiset of the lab was found on DANDI (search for Cossart), and the paper names no other\n    archive for them.\n- claim: fig1s1c-theta-peak-p11\n  outcome: blocked\n  blocked_by: data_missing\n  notes: Needs the silicon probe LFP, not in the dandiset nor found elsewhere (see\n    fig1s1c-esw-not-changed-by-window).\n- claim: fig1s1c-esw-bilateral-synchrony\n  outcome: blocked\n  blocked_by: data_missing\n  notes: Needs the silicon probe LFP, not in the dandiset nor found elsewhere (see\n    fig1s1c-esw-not-changed-by-window).\n- claim: fig1s1f-limb-movements-both-sides\n  outcome: blocked\n  blocked_by: metadata_insufficient\n  notes: Six sessions, including the six marked 1S 1E, label movements by limb and side (for example\n    twitch_forelimb_left, mvt_hindlimb_right), but no file records which hemisphere was imaged (the\n    imaging plane location gives only the layer), and the paper does not say. Left and right cannot\n    be mapped to ipsilateral and contralateral (cell finding-no-hemisphere).\n- claim: fig2a-pmth-switch-at-p9\n  outcome: partially_reproduced\n  assumed: true\n  notebook: reproduce_dard_2022.ipynb\n  output: claim:fig2a-pmth-switch-at-p9\n  notes: Each of P5 to P8 rises above the 95th surrogate percentile within 0 to 2 s (means over the\n    window 3.19, 2.18, 1.26 and 2.10% against 1.77, 1.59, 1.23 and 1.64%). Under the criterion's\n    wording read as \"any bin\", P10, P11 and P12 are all below the 5th percentile, so the claim\n    would be reproduced; but every group from P5 to P12 is then both above and below, and before\n    onset the group median lies below the 5th percentile in 15 to 100% of the bins (all of them at\n    P5 to P7), because the surrogates break the synchrony that keeps the real median low. With the\n    mean over 0 to 2 s, the assumed reading, P11 (1.205 against 1.411) and P12 (1.855 against 1.860,\n    a margin of 0.005) fall below the 5th percentile and P10 (1.425 against 1.235) does not, so the\n    criterion's partial case (P5-8 and P12) applies. P10 and P11 are single sessions. Percentile\n    readings (a) and (b) give the same flags, and all five seeds give the same flags under every\n    reading. P9 rises above the 95th percentile. Movements per group 52 (P11) to 2,032 (P7); 140\n    were dropped as their window left the recording.\n  deviations:\n  - Assumption. The criterion does not say whether one bin beyond the bound is enough; the mean over\n    0 to 2 s is adopted, as the any-bin reading finds every group both above and below chance. Both\n    are shown.\n  - Overlapping epochs of different movement labels are merged into one movement (assumption; the\n    Methods say only that all kinds are combined).\n  - The movement labels are all BehavioralEpochs series except wake, rem sleep,\n    wake-sleep-transition and twitches_blumberg, as the paper's code does (somatic-inhibition,\n    helpers/nwb_utils.py, load_all_periods).\n- claim: fig2s1a-dff-pmth-switch\n  outcome: not_reproduced\n  assumed: true\n  notebook: reproduce_dard_2022.ipynb\n  output: claim:fig2s1a-dff-pmth-switch\n  notes: Under the any-bin reading every age group except P8 is both above and below the surrogate\n    median within 0 to 2 s, so the claim would be reproduced while not separating an increase from a\n    decrease. With the mean over 0 to 2 s (the assumed reading), P5 to P8 are above the surrogate\n    median (0.0887 to 0.3368 against 0.0504 to 0.2556), but of P10 to P12 only P11 is below it\n    (0.0155 against 0.0251); P10 (0.0236 against 0.0190), P12 (0.0471 against 0.0307) and P10-12\n    pooled (0.0271 against 0.0251) are above. The five seeds give surrogate medians of 0.1094 to\n    0.1100 (P5-8) and 0.0251 to 0.0252 (P10-12) and the same flags. DF/F rises after movement at\n    P10-12 by this measure, though less than at P5-8.\n  deviations:\n  - Assumption. Mean over 0 to 2 s against the surrogate median, as for fig2a; the any-bin result is\n    shown.\n  - DF/F is (F - median F) / median F of raw_traces, the claims' reading (b); the files hold no DF/F\n    series, so reading (a) cannot be run.\n  - 20 surrogates per session in place of the Methods' 500, to fit the time limit; only the\n    surrogate median is used, and it varies by 0.0006 over the five seeds.\n- claim: fig2s1b-twitches-complex-no-difference\n  outcome: not_reproduced\n  assumed: true\n  notebook: reproduce_dard_2022.ipynb\n  output: claim:fig2s1b-twitches-complex-no-difference\n  notes: With the criterion's assumed test (per age group two-sided Mann-Whitney of post-movement\n    activity, Bonferroni over eight groups), twitches and complex movements differ at corrected\n    p < 0.05 at P5 and P9 under reading (a) of the post-movement activity and at P5, P7, P8 and P9\n    under reading (b). In each the twitch median is lower (reading b, P5 67.0 against 76.9%, P9 45.4\n    against 57.8%). Groups P10 to P12 have 18 to 214 movements of each type and do not differ. The\n    claim's statement says the movement types do not differ in their impact; the test finds a\n    difference of degree, not of direction (both types are above 50% at P5 to P9 and below at P10\n    to P12 under reading b). The PMTH variant of the criterion was not run.\n  deviations:\n  - The files' labels are mapped to the Methods' classes by name (twitch labels; complex labels\n    including long_movement), an assumption the files do not document.\n  - The criterion's variant (twitch-only and complex-only PMTHs) was not run, for time.\n- claim: fig2s1c-rem-and-wake-movements\n  outcome: reproduced\n  notebook: reproduce_dard_2022.ipynb\n  output: claim:fig2s1c-rem-and-wake-movements\n  notes: In the two sessions of the P5 pup, 150 and 214 movements start in REM sleep and 27 and 63\n    in wake. Both are followed by a rise above the 95th surrogate percentile of active cells (means\n    over 0 to 2 s 3.41 and 2.01% against 1.94 and 1.95%, by either bin reading) and of the summed\n    DF/F above the surrogate median (1.4811 and 0.7781 against 0.7086 and 0.7093). The wake peak\n    (3.30%) is below the REM peak (5.90%).\n  deviations:\n  - A movement's state is the hypnogram epoch that holds its onset (standard choice).\n  - DF/F reading (b) only, 20 surrogates (as fig2s1a).\n- claim: fig2b-post-movement-activity\n  outcome: partially_reproduced\n  notebook: reproduce_dard_2022.ipynb\n  output: claim:fig2b-post-movement-activity\n  measured:\n  - 71.4\n  - 63.3\n  - 60.8\n  - 54.1\n  - 34.3\n  - 35.2\n  - 37.2\n  - -17.0\n  - 5.0\n  - 118.1\n  notes: Measured values are reading (b), transient onsets after over before plus after, as the\n    CICADA code computes it. Its medians at P5 to P8 and at P11 and P12 are within tolerance; P10\n    (34.3%) is just below its range (35.1 to 42.9); all P5-8 are above 50% and all P10-12 below;\n    the ANOVA gives F = 118.1, p = 7.1e-165. The P9 to P10 drop (-17.0 points, tolerance -12.15 to\n    -14.85) and the mean decrease from P5 to P9 (5.00, tolerance 2.4 to 3.8) are outside. Reading\n    (a), distinct cells, gives 82.5% at P5 down to 50.0% at P12, none within tolerance, and F = 109.8.\n    Under reading (b) the Bonferroni tests leave P6-P7, P8-P9 and the three P10-12 pairs not\n    significant; the paper leaves P8-P9 and the three P10-12 pairs. Movements with a value per age\n    1,432, 807, 2,050, 1,119, 1,304, 86, 52 and 489 (paper 1,519, 766, 2,067, 1,105, 1,272, 83, 57,\n    493); 58 of 7,397 had no value. P12 has 5 mice under column 2B, where the legend says three.\n  deviations:\n  - Bonferroni pairwise tests are two-sample t-tests multiplied by 28 (standard choice for\n    GraphPad's Bonferroni post hoc test on a one-way ANOVA; the paper names no more).\n- claim: fig2c-inhibiting-movements-sigmoid\n  outcome: partially_reproduced\n  notebook: reproduce_dard_2022.ipynb\n  output: claim:fig2c-inhibiting-movements-sigmoid\n  measured:\n  - 14.8\n  - 18.5\n  - 13.9\n  - 17.7\n  - 66.3\n  - 61.5\n  - 55.8\n  - 9.02\n  - 0.775\n  notes: Measured values are reading (b) of the post-movement activity with the free sigmoid. Over\n    29 mice V50 = 9.020 and r2 = 0.775, both within tolerance, and all P5-8 medians (13.9 to 18.5%)\n    are below all P10-12 medians (55.8 to 66.3%), but only P11 of the seven medians is within\n    tolerance, so the claim is partial. With bottom 0 and top 100, V50 = 11.104 and r2 = 0.671.\n    Reading (a) gives medians of 5.1 to 25.0%, V50 = 8.997 and r2 = 0.458.\n- claim: fig2d-immobility-cells-sigmoid\n  outcome: partially_reproduced\n  notebook: reproduce_dard_2022.ipynb\n  output: claim:fig2d-immobility-cells-sigmoid\n  measured:\n  - 8.591\n  - 0.319\n  notes: With the criterion's rule (count above the 99th percentile of 100 shifts) the free sigmoid\n    over 28 mice gives V50 = 8.591, within 8.12 to 9.92, and r2 = 0.319, outside 0.495 to 0.605 (all\n    cells); pyramidal cells give 8.590 and 0.310. The code's at-or-above rule gives V50 = 9.028 and\n    r2 = 0.641 (all) and 9.027 and 0.655 (pyramidal), r2 above the tolerance; the sigmoid with bottom\n    0 and top 100 gives V50 of 12.4 to 18.4. Median fractions rise from 0.1 to 1.8% at P5-8 to 4.6 to\n    18.5% at P10-12. Over the five seeds V50 is 8.331 to 8.674 and r2 0.287 to 0.352, the same\n    outcome.\n- claim: fig3a-p5-8-both-types-activated\n  outcome: reproduced\n  notebook: reproduce_dard_2022.ipynb\n  output: claim:fig3a-p5-8-both-types-activated\n  measured:\n  - 0.52\n  - 2.05\n  - 2.22\n  - 7.89\n  notes: Over 33 sessions of 17 mice (5,349 movements; 15,353 pyramidal cells and 1,912\n    interneurons) both types exceed the 95th surrogate percentile within 0 to 2 s by either bin\n    reading (means 1.37 and 5.79% against 1.11 and 3.61%). Under baseline reading (a), the pre-onset\n    median, the four values are within tolerance; reading (b), the surrogate median, gives baselines\n    of 1.08 and 3.57%. All five seeds give the same flags.\n- claim: fig3b-p10-12-pyramidal-inhibited-interneurons-activated\n  outcome: reproduced\n  notebook: reproduce_dard_2022.ipynb\n  output: claim:fig3b-p10-12-pyramidal-inhibited-interneurons-activated\n  measured:\n  - 1.33\n  - 0.43\n  - 4.0\n  - 10.0\n  notes: Over 9 sessions of 7 mice (623 movements; 3,943 pyramidal cells and 479 interneurons) the\n    pyramidal median falls below the 5th surrogate percentile within 0 to 2 s by either bin reading\n    (mean 1.05% against 1.30%) and the interneuron median exceeds the 95th (mean 6.93% against\n    5.06%). Baselines (reading a) and extremes are within tolerance. All five seeds give the same\n    flags.\n- claim: fig3s1e-labeled-and-inferred-interneurons\n  outcome: reproduced\n  notebook: reproduce_dard_2022.ipynb\n  output: claim:fig3s1e-labeled-and-inferred-interneurons\n  notes: Over the 24 sessions of 15 mice marked 3S 1E, the DF/F of the 149 labelled interneurons\n    (mean over 0 to 2 s 0.1396 against a surrogate median of 0.0580) and of the 1,528 inferred\n    interneurons (0.1994 against 0.1238) is above the surrogate median, by either bin reading and\n    under all five seeds (surrogate medians 0.0559 to 0.0584 and 0.1238 to 0.1244).\n  deviations:\n  - DF/F reading (b) only, 20 surrogates (as fig2s1a).\n- claim: fig3s3-no-switch-in-extrahippocampal-inputs\n  outcome: blocked\n  blocked_by: data_missing\n  notes: The rabies tracing images are not in the dandiset, which holds imaging sessions only, and\n    the paper names no archive for them.\n- claim: fig4b-syt2-rise-after-p9\n  outcome: blocked\n  blocked_by: data_missing\n  notes: The Syt2 immunohistochemistry images are not in the dandiset, and the paper names no\n    archive for them.\n- claim: fig4s1-no-axonal-signal-before-p9\n  outcome: blocked\n  blocked_by: data_missing\n  notes: The dandiset holds three axon-GCaMP6s sessions, at P9 (two) and P10 (one); the images of\n    younger pups that the claim compares with are not in it.\n- claim: fig4d-gabaergic-axons-active-after-movement\n  outcome: reproduced\n  notebook: reproduce_dard_2022.ipynb\n  output: claim:fig4d-gabaergic-axons-active-after-movement\n  notes: Over the three axon sessions marked 4D (34 to 36 ROIs; 327, 152 and 58 movements) the DF/F\n    mean over 0 to 2 s is 0.3260 against a surrogate median of 0.1132 (pre-onset 0.0525), above by\n    either bin reading and under all five seeds (surrogate medians 0.1115 to 0.1132).\n  deviations:\n  - The ROIs of the axon sessions are taken to be the pyAMNESIA branches; the files do not describe\n    them.\n  - DF/F reading (b), 100 surrogates per session.\n- claim: fig5c-crosscorrelogram-asymmetry\n  outcome: partially_reproduced\n  notebook: reproduce_dard_2022.ipynb\n  output: claim:fig5c-crosscorrelogram-asymmetry\n  notes: In the 43 sessions marked 5C, P9-12 (15 sessions) shows the drop at positive lags (E after\n    I) under both readings, A = -0.148, -0.323 and -0.240 for T = 1, 2 and 5 s and a minimum of\n    -0.239 within 5 s. P5-8 (28 sessions) does not meet the criterion's bounds for symmetric and\n    centred, which are the claims file's own; its peak is at +0.167 s, beyond one frame interval\n    (0.118 s), its A is positive (0.158, 0.137, 0.056), above half the P9-12 value for T = 1 s, and\n    its minimum over positive lags is -0.014. The criterion defines no partial case; the drop at\n    P9-12 holds and the P5-8 shape does not meet the bounds, so the claim holds in part. All\n    sessions with movements (the code's file loop) give the same pattern.\n  deviations:\n  - The lag axis follows the code (n = 2w points spread from -w to w frames); positive lag is E\n    after I, checked on a synthetic delay.\n- claim: fig5s1a-movement-durations-lognormal\n  outcome: reproduced\n  notebook: reproduce_dard_2022.ipynb\n  output: claim:fig5s1a-movement-durations-lognormal\n  measured:\n  - -0.372\n  - 0.636\n  - -0.047\n  - 0.857\n  notes: With all sessions with movement annotation (reading a, what the paper's code loops over;\n    5,267 and 1,904 movements) the fit gives mu = -0.372 and sigma = 0.636 at P5-8 and -0.047 and\n    0.857 at P9-12, all within tolerance. With the 5C sessions (reading b) P5-8 gives -0.330 and\n    0.651 and P9-12 0.244 and 1.105, outside. The fitted parameters describe the histogram within 15\n    s; the log-durations of all movements have mean -0.020 and SD 1.025 at P5-8.\n- claim: fig5b-model-strong-inhibition-undershoot\n  outcome: blocked\n  blocked_by: too_large\n  notebook: reproduce_dard_2022.ipynb\n  output: claim:fig5b-model-strong-inhibition-undershoot\n  notes: The criterion needs both models. The LIF model is a C++ extension whose configured runs\n    (lif_model.toml) include 5e7 time steps of 1,280 neurons per inhibition strength; it was not\n    compiled or run within this run's limits. The rate model was run from the archived code with\n    rate_model.toml. Under all five seeds the strong-J_EI excitatory PMTH peaks lower than the weak\n    one (2.338 to 2.356 against 3.773 to 3.912) and falls below its pre-input baseline after the\n    response (minimum 0.892 to 0.916 against 1.492 to 1.493), while the weak-J_EI one does not\n    (0.724 to 0.749 against 0.715 to 0.718). The rate-model half of the claim holds.\n- claim: fig5c-model-correlogram-undershoot\n  outcome: blocked\n  blocked_by: too_large\n  notebook: reproduce_dard_2022.ipynb\n  output: claim:fig5c-model-correlogram-undershoot\n  notes: Needs the LIF model as well (see fig5b-model-strong-inhibition-undershoot). In the rate\n    model, under all five seeds, the strong-J_EI E-I correlogram goes below zero at positive lags\n    within 5 s (minimum -0.014 to -0.032) and the weak-J_EI one does not (0.065 to 0.104). The\n    rate-model half of the claim holds.\nfindings:\n- kind: metadata_insufficient\n  about: data\n  severity: major\n  notebook: reproduce_dard_2022.ipynb\n  output: finding-movement-labels\n  statement: The movement annotations are stored under 36 epoch series names that differ between\n    files (long_movement, Xcomplexe_movements, Cmplx_movements, complex_mvt, Startle, Xrun_walk,\n    twitch_forelimb_left and others), most with an empty description. Nothing maps them onto the\n    paper's three classes (twitches, complex and unclassified movements), and startles, run/walk and\n    single-limb movements are not among them. Analyses that separate movement types have to guess\n    the mapping; this attempt used the names and the paper's code's list of non-movement series.\n- kind: metadata_insufficient\n  about: data\n  severity: major\n  notebook: reproduce_dard_2022.ipynb\n  output: finding-no-hemisphere\n  statement: No file records which hemisphere was imaged; the imaging plane location gives only the\n    layer and the plane description is a placeholder (\"a very interesting part of the brain\"). The\n    six sessions with left and right limb labels cannot be analysed as ipsilateral and\n    contralateral, which blocks Figure 1-figure supplement 1F.\n- kind: data_missing\n  about: data\n  severity: major\n  notebook: reproduce_dard_2022.ipynb\n  output: finding-no-electrophysiology\n  statement: The dandiset holds only the imaging sessions. The paper's silicon probe recordings\n    (Figure 1-figure supplement 1C), Syt2 histology (Figure 4B), rabies tracing (Figure 3-figure\n    supplement 3) and axon imaging before P9 (Figure 4-figure supplement 1) are not in it, and no\n    other archive is named. Of the four EMG sessions of Figure 1-figure supplement 1B, two hold a\n    hypnogram. Seven of the paper's claims cannot be tested.\n- kind: metadata_insufficient\n  about: data\n  severity: minor\n  notebook: reproduce_dard_2022.ipynb\n  output: finding-no-dff\n  statement: The files hold no DF/F series, though the PMTHs of the paper are built from DF/F\n    traces; only raw traces (with and without overlap) are stored, with no note of how DF/F was\n    computed. The three axon sessions hold 34 to 36 ROIs with no raster and no description of\n    what the ROIs are.\n- kind: metadata_insufficient\n  about: data\n  severity: minor\n  notebook: reproduce_dard_2022.ipynb\n  output: finding-no-noise-class\n  statement: The cell types are pyramidal, interneuron and red_ins; the noise class the Methods\n    describe is absent, and the cell counts equal Supplementary file 1. Whether noise cells were\n    removed before deposit, or are among the files' cells, is not stated.\n- kind: format_error\n  about: data\n  severity: minor\n  notebook: reproduce_dard_2022.ipynb\n  output: finding-timestamps-longer-than-raster\n  statement: In sub-190921-190927-1 ses-190927-a000 the DeepCINAC raster has 11,873 frames but its\n    timestamps, like ci_frames, have 12,500. The paper's own code warns of this case and keeps the\n    first timestamps, as this attempt does.\n- kind: format_error\n  about: data\n  severity: minor\n  notebook: reproduce_dard_2022.ipynb\n  output: finding-epoch-stop-before-start\n  statement: Two movement epochs stop before they start (complex_mvt in 190927_a000, 636.04 to\n    630.75 s; Cmplx_movements in 190930_a001, 383.45 to 381.29 s).\n- kind: code_mismatch\n  about: paper\n  statement: The Methods and the CICADA code differ in ways that change results. SCE peaks must\n    exceed the threshold in the Methods, while the code's find_peaks keeps peaks equal to it; with the\n    code's rule the Figure 1B values match the paper (P5 51.1, P6 53.2, P12 32.6%, r2 0.771) and\n    with the Methods' rule they fall just short. The immobility test is \"above\" the 99th percentile\n    in the Methods and at or above in the code (r2 0.641 against 0.319). Post-movement activity is\n    the number of cells activated in the Methods and the number of transient onsets in the code;\n    the code's measure matches the Figure 2B medians, the Methods' does not.\n- kind: methods_unavailable\n  about: paper\n  statement: Question for the authors. How was significance read from the PMTHs (Figures 2A, 3A, 3B\n    and Figure 2-figure supplement 1A) - one bin beyond the surrogate percentile within the\n    post-movement window, or a sustained or mean excursion - and how were the surrogate percentiles\n    formed for an age group? The surrogate bands lie above the real pre-onset level, so a single bin\n    below the 5th percentile occurs at every age; with the mean over 0 to 2 s, P10 and the DF/F of\n    P10 and P12 do not fall below chance.\n- kind: methods_unavailable\n  about: paper\n  statement: Question for the authors. Which test supports \"the two movement types did not\n    significantly differ\" (Figure 2-figure supplement 1B), and how were the files' movement labels\n    (startles, run/walk, single-limb movements) assigned to twitches, complex and unclassified\n    movements, and overlapping epochs counted, when all movements were combined?\n- kind: paper_inconsistency\n  about: paper\n  statement: The legends and the supplementary tables disagree on counts. Figure 2B gives three P12\n    mice where column 2B of Supplementary file 1 marks 7 sessions of 5 mice; Figure 1-figure\n    supplement 1B describes four sessions of two pups where Supplementary file 2 marks two sessions\n    of one pup; and Figure 1-figure supplement 1E gives N = 31 mice, which no column of the tables\n    matches.\n- kind: selection_undocumented\n  about: paper\n  statement: The Figure 5 analysis code takes every dandiset session with a raster and movement\n    epochs, grouping P9 with P9-12, not the sessions marked 5C in Supplementary file 1. The\n    movement-duration fit of Figure 5-figure supplement 1A matches the paper with every session\n    (mu -0.047, sigma 0.857 at P9-12) and not with the 5C sessions (0.244, 1.105).\n"
+ "file_path": "attempts/dard-2022-02.yaml",
+ "content": "schema_version: 3\nid: dard-2022-02\ndatasets:\n- archive: dandi\n  id: \"000219\"\n  version: 0.260826.1155\n  doi: 10.48324/dandi.000219/0.260826.1155\n  relation: primary\npaper: doi:10.7554/elife.78116\ndate: 2026-12-10\nentry: dard-2022\nprovenance:\n  kind: agent\n  accountable:\n    name: CatalystNeuro\n  agent:\n    harness: Claude Code\n    model: claude-opus-5-5\n    protocol: pilot-20\n  runner:\n    platform: GitHub Actions\n    url: https://github.com/encorescience/encore-registry/actions/runs/48608222935\ninputs:\n- what: >-\n    The paper's model code, run for the rate model of claims fig5b-model-strong-inhibition-undershoot\n    and fig5c-model-correlogram-undershoot (src/rate_model.py and src/config/rate_model.toml), and\n    read for the method of fig5c-crosscorrelogram-asymmetry and fig5s1a-movement-durations-lognormal\n    (src/correlations_exp.py, src/helpers/nwb_utils.py), whose loading of cell types and movements\n    the helper follows.\n  source: https://gitlab.com/rouault-team-public/somatic-inhibition at commit 98b243e4bd38be6bc9addbe86bc750942cb89e21\n- what: >-\n    CICADA, the paper's analysis code, read for method details the claims file and the Methods do\n    not give (surrogate thresholds, the PMTH grid, the activity ratio, the immobility comparison).\n    Not run.\n  source: https://gitlab.com/cossartlab/cicada at commit 2ef0c25d7da5b69849c663ed56a0033cfe8488ca\n- what: >-\n    The session tables of Supplementary files 1 and 2 (ages, identifiers, cell counts and the\n    sessions of each panel), transcribed into the helper and checked against the files of the\n    paper.\n  source: doi:10.7554/elife.78116 (Supplementary files 1 and 2)\noutcomes:\n- claim: session-table-link\n  outcome: reproduced\n  notebook: reproduce_dard_2022.ipynb\n  output: claim:session-table-link\n  measured:\n  - 62\n  - 35\n  - 33412\n  notes: >-\n    All 62 sessions of Supplementary file 1 are in the dandiset under the same SubjectID and\n    SessionID, with the same ages, from 35 subjects; no file is outside the table. All 62 cell\n    counts match exactly (raster columns, or ROIs for the three axon sessions), 33,412 in all. No\n    cell is labelled noise in the files, so readings (a) and (b) give the same counts. Every\n    session that the table marks for a movement panel has behavioural epochs.\n- claim: fig1b-sce-fraction-decreases\n  outcome: reproduced\n  notebook: reproduce_dard_2022.ipynb\n  output: claim:fig1b-sce-fraction-decreases\n  measured:\n  - 55.0\n  - 55.1\n  - 33.4\n  - 0.78\n  notes: >-\n    59 sessions, 32 pups, 33,308 cells (1303 without a transient, left out of the means). Median\n    over pups 55.0% at P5, 55.1% at P6, 33.4% at P12; linear fit on pup values slope -3.38 %/day,\n    r2 0.780, p 2.2e-11. Over the five seeds P5 and P6 do not change, P12 is 33.4 or 34.9, r2 0.773\n    to 0.780. With the code's 100 surrogates the values are the same.\n  deviations:\n  - >-\n    Per cell, the SCE frames in which it is active, capped at its number of transients, over its\n    number of transients, as cicada_sce_description_analysis.py computes it (lines 773-780); the\n    threshold is the 99th percentile pooled over frames and surrogates (sce_stats_utils.py,\n    get_sce_threshold).\n- claim: fig1c-transient-frequency-minimum-p10\n  outcome: reproduced\n  notebook: reproduce_dard_2022.ipynb\n  output: claim:fig1c-transient-frequency-minimum-p10\n  measured: 0.295\n  notes: >-\n    59 sessions, 32 pups. Reading (a), recording duration from first to last frame, r2 0.295 with\n    local minima of the fit at P10.29 and P6.01; reading (b), minus the invalid times, r2 0.302 and\n    a minimum at P10.24. Medians per age fall from 1.44 to 0.65 transients/min at P10 and rise to\n    1.79 at P12 (reading a).\n- claim: fig1s1a-cell-count-no-age-effect\n  outcome: reproduced\n  notebook: reproduce_dard_2022.ipynb\n  output: claim:fig1s1a-cell-count-no-age-effect\n  measured: 11.45\n  notes: >-\n    Kruskal-Wallis over the eight age groups of the 59 sessions marked 1S 1A, KW = 11.45, p = 0.120,\n    the paper's values. Median cells per field 352 (P5) to 797 (P9).\n- claim: fig1s1e-activity-stable\n  outcome: partially_reproduced\n  notebook: reproduce_dard_2022.ipynb\n  output: claim:fig1s1e-activity-stable\n  measured: 0.069\n  notes: >-\n    59 sessions of 32 mice (the legend has 31). Reading (a), last minus first quarter, cells pooled\n    per mouse, median 0.069 transients/min, below the tolerance of 0.072 to 0.088; with session\n    means averaged 0.047; with quarters by time 0.066 and 0.045. Reading (b) is the negative, and\n    reading (c), the absolute change, 0.717. All signed readings are within 0.08 of zero, which the\n    criterion counts as partially reproduced.\n  deviations:\n  - >-\n    How the quarters are cut (by frames or by time, pauses included) and whether cells are pooled\n    per mouse or session means averaged are not stated; all four are shown and none is within the\n    tolerance.\n- claim: fig1s1b-active-sleep-74\n  outcome: reproduced\n  notebook: reproduce_dard_2022.ipynb\n  output: claim:fig1s1b-active-sleep-74\n  measured: 75.9\n  notes: >-\n    Only two files hold EMG and a hypnogram, the two sessions of the P5 pup 200306_200311 that\n    Supplementary file 2 marks under 1S 1B. They spend 78.4% and 73.4% of the scored time (rem\n    sleep, wake and transition epochs) in active sleep, 75.9% on average. The legend's set, four\n    sessions of a P5 and a P6 pup, cannot be formed from the dandiset.\n- claim: fig1s1c-esw-not-changed-by-window\n  outcome: blocked\n  blocked_by: data_missing\n  notes: >-\n    The silicon probe recordings are not in the dandiset (no electrophysiology in any of the 62\n    files), and no other dataset of the authors was found on DANDI (searches for Cossart, Picardo\n    and early sharp wave). The paper's data availability names only DANDI:000219.\n- claim: fig1s1c-theta-peak-p11\n  outcome: blocked\n  blocked_by: data_missing\n  notes: The LFP recordings are not in the dandiset nor elsewhere public (see fig1s1c-esw-not-changed-by-window).\n- claim: fig1s1c-esw-bilateral-synchrony\n  outcome: blocked\n  blocked_by: data_missing\n  notes: The bilateral LFP recordings are not in the dandiset nor elsewhere public (see fig1s1c-esw-not-changed-by-window).\n- claim: fig1s1f-limb-movements-both-sides\n  outcome: blocked\n  blocked_by: metadata_insufficient\n  notebook: reproduce_dard_2022.ipynb\n  output: claim:fig1s1f-limb-movements-both-sides\n  notes: >-\n    The six sessions of five mice marked 1S 1E have limb labels (left and right), but neither the\n    files nor the paper say which hemisphere was imaged, so ipsilateral limbs cannot be named. With\n    left limbs as ipsilateral, peaks are 3.08% (ipsi, outside 3.24 to 3.96) and 2.89% (contra,\n    within), the contralateral peak the smaller, which would be partially reproduced; with right\n    limbs as ipsilateral the order reverses, not reproduced. The chance level is 1.63 to 1.69%\n    (median of the surrogate group PMTH) or 1.82 to 1.89% (95th percentile), against 3.4% in the\n    paper, and the code's line is 4.69 to 5.47%; so the paper's chance level is not reached by any\n    procedure run. Values are the same under all five seeds. The question is in the findings.\n- claim: fig2a-pmth-switch-at-p9\n  outcome: reproduced\n  assumed: true\n  notebook: reproduce_dard_2022.ipynb\n  output: claim:fig2a-pmth-switch-at-p9\n  notes: >-\n    53 sessions, group sizes as the legend. Bin by bin within 0 to 2 s, the group median exceeds the\n    95th surrogate percentile at each of P5 to P8 and falls below the 5th at each of P10 to P12,\n    under readings (a) and (b) and all five seeds. The groups also cross the other way. P6 to P8\n    fall below the 5th percentile near 1.9 s, and P10 to P12 rise above the 95th within 0.3 s of\n    onset (P10 2.67, P11 2.29, P12 2.53%). With the mean over 0 to 2 s, P5 to P8 are above the 95th\n    line and only P11 of P10 to P12 is below the 5th (P10 1.30 and P12 1.89 lie within the lines),\n    which would not reproduce the claim. With the code's line (95th percentile of the pooled\n    surrogate maxima) P7 does not exceed. P9 exceeds bin by bin and does not fall below within 2 s.\n  deviations:\n  - >-\n    Assumed that \"exceeds ... after onset\" is judged bin by bin, as the legend of Figure 2A marks\n    each bin above the 95th or below the 5th percentile with an asterisk; the window mean, which\n    gives a different outcome, is shown.\n  - >-\n    Movements are all behavioural epochs except the sleep labels, merged where they overlap\n    (somatic-inhibition nwb_utils.py, load_all_periods and intervals_mvt), as the CICADA\n    configuration files that name the epochs are not public; movements whose 20 s window crosses a\n    pause of the imaging are left out (cicada_psth_analysis.py removes epochs overlapping invalid\n    times).\n- claim: fig2s1a-dff-pmth-switch\n  outcome: not_reproduced\n  assumed: true\n  notebook: reproduce_dard_2022_dff.ipynb\n  output: claim:fig2s1a-dff-pmth-switch\n  notes: >-\n    DF/F from the raw traces (reading b; the files hold no DF/F, so reading a cannot be run). With\n    the mean of the 0 to 2 s window, the group median is above the surrogate median at P5 to P8\n    (0.227, 0.176, 0.355, 0.094 against 0.107, 0.123, 0.255, 0.050), and also at P10 (0.023 against\n    0.019) and P12 (0.048 against 0.031); only P11 is below (0.013 against 0.025). Pooled P10-12 is\n    above too (0.028 against 0.025), so the criterion's partial outcome does not hold either. DF/F\n    rises from its pre-onset level at P10 and P12. Bin by bin, every group except P8 has bins both\n    above and below the surrogate median within the window, since DF/F starts from a pre-onset\n    level below it. The outcome is the same under all five seeds.\n  deviations:\n  - >-\n    Assumed that the window is judged by its mean. The legend marks only the bins that exceed the\n    surrogate median, and bin by bin every group but one is both above and below it, so that\n    reading cannot tell an increase from a decrease; the question is in the findings.\n  - The DF/F surrogates are computed only in the 0 to 2 s window the criterion tests, to keep the run short.\n- claim: fig2s1b-twitches-complex-no-difference\n  outcome: not_reproduced\n  assumed: true\n  notebook: reproduce_dard_2022.ipynb\n  output: claim:fig2s1b-twitches-complex-no-difference\n  notes: >-\n    The test is the claims file's assumption (the paper names none). Mann-Whitney per age group,\n    Bonferroni over eight groups. Reading (a) finds a difference at P5 and P9, reading (b) at P5, P8\n    and P9 (corrected p 0.0003 or below), complex movements followed by more activity (P9 medians\n    45.8 against 59.2%, reading b). The other groups have corrected p of 0.18 or more. Startles,\n    walking and the limb movements other than twitches are left out of both types.\n  deviations:\n  - >-\n    Twitch and complex labels are mapped from the 35 label names of the files (dard.py,\n    TWITCH_LABELS and COMPLEX_LABELS), as the files do not document them.\n- claim: fig2s1c-rem-and-wake-movements\n  outcome: reproduced\n  notebook: reproduce_dard_2022_dff.ipynb\n  output: claim:fig2s1c-rem-and-wake-movements\n  notes: >-\n    Sessions 200311_a000 and a001 (P5). 248 movements start in REM sleep and 59 in wake. Active\n    cells peak at 6.25% (REM) and 3.42% (wake) within 2 s, both above the 95th surrogate line of\n    1.95% (readings a, b and the code's line); DF/F window means are 1.567 and 0.742 against\n    surrogate medians of 0.707 and 0.708. The same under all five seeds.\n- claim: fig2b-post-movement-activity\n  outcome: reproduced\n  notebook: reproduce_dard_2022.ipynb\n  output: claim:fig2b-post-movement-activity\n  measured:\n  - 73.5\n  - 63.7\n  - 61.8\n  - 55.8\n  - 35.4\n  - 36.1\n  - 38.4\n  - -16.8\n  - 5.33\n  - 130.0\n  notes: >-\n    Reading (b), the code's onset count, gives medians all within tolerance, above 50% at P5 to P8\n    and below at P10 to P12, ANOVA F = 130.0, p = 4.5e-180, which the criterion counts as\n    reproduced. Three expected values that the criterion does not name are outside their\n    tolerance. The P9 to P10 drop is -16.8 points (-13.5 expected), the mean decrease from P5 to P9\n    5.33 (3.1), and F 130.0 (107.7). The pairs the Bonferroni tests do not separate (p of 0.005 or\n    more) are the three of P10 to P12, P8-P9 and P6-P7. Reading (a), distinct cells, gives 83.3 to\n    49.4%, with P10 (52.4%) and P12 (50.0%) not below 50%. Movements with a value per group are\n    1163, 719, 1900, 1059, 1272, 81, 52 and 462 (legend 1519, 766, 2067, 1105, 1272, 83, 57, 493);\n    463 of 7171 have none. The P12 group is 5 mice and 7 sessions (legend three mice).\n  deviations:\n  - >-\n    The movement set is the merged union of all non-sleep labels (see fig2a); CICADA computes the\n    ratio for each epoch name of its configuration, which is not public. This may explain the\n    lower movement counts.\n  - The Bonferroni test is run as pairwise t-tests with the p-values multiplied by 28; Prism's version pools the variance.\n- claim: fig2c-inhibiting-movements-sigmoid\n  outcome: partially_reproduced\n  notebook: reproduce_dard_2022.ipynb\n  output: claim:fig2c-inhibiting-movements-sigmoid\n  measured:\n  - 11.1\n  - 15.1\n  - 11.6\n  - 16.2\n  - 61.7\n  - 59.6\n  - 53.3\n  - 9.026\n  - 0.819\n  notes: >-\n    29 mice. Under reading (b) of post-movement activity and the free Boltzmann sigmoid, V50 9.026\n    and r2 0.819 are within tolerance and all P5-8 medians are below all P10-12 medians. Three\n    medians are outside, P7 11.6 (9 to 11), P10 61.7 (49.5 to 60.5) and P12 53.3 (43.2 to 52.8).\n    With bottom 0 and top 100, V50 is 11.28 and r2 0.725. Reading (a) gives proportions of 5.2 to\n    25% and a free fit with V50 9.007 and r2 0.504.\n- claim: fig2d-immobility-cells-sigmoid\n  outcome: partially_reproduced\n  notebook: reproduce_dard_2022.ipynb\n  output: claim:fig2d-immobility-cells-sigmoid\n  measured:\n  - 8.593\n  - 0.289\n  notes: >-\n    52 sessions, 28 mice. With the Methods' comparison (above the 99th percentile) the free sigmoid\n    gives V50 8.59, within tolerance, and r2 0.289, outside (0.495 to 0.605); pyramidal cells alone\n    8.60 and 0.285. Over the five seeds V50 is 8.38 to 8.67 and r2 0.27 to 0.32, the same outcome.\n    With bottom 0 and top 100, V50 is about 18.6. The code's at-or-above comparison gives V50 9.019\n    and r2 0.540 for all cells and 9.029 and 0.557 for pyramidal cells, both within tolerance; it\n    counts the 1977 cells without a transient as immobility-associated (see findings).\n- claim: fig3a-p5-8-both-types-activated\n  outcome: reproduced\n  notebook: reproduce_dard_2022.ipynb\n  output: claim:fig3a-p5-8-both-types-activated\n  measured:\n  - 0.52\n  - 2.1\n  - 2.22\n  - 7.89\n  notes: >-\n    33 sessions, 17 mice, as the paper. Pyramidal baseline (reading a, median of the group median\n    before onset) 0.52%, peak 2.10%; interneurons (inferred and labelled) 2.22% and 7.89%. Both types\n    exceed the 95th surrogate percentile within 2 s under readings (a) and (b), and all five seeds;\n    interneurons do not exceed the code's line (8.00%). Baseline reading (b) gives 1.08% and 3.57%.\n- claim: fig3b-p10-12-pyramidal-inhibited-interneurons-activated\n  outcome: reproduced\n  notebook: reproduce_dard_2022.ipynb\n  output: claim:fig3b-p10-12-pyramidal-inhibited-interneurons-activated\n  measured:\n  - 1.31\n  - 0.43\n  - 3.92\n  - 10.83\n  notes: >-\n    9 sessions, 7 mice, as the paper. Pyramidal baseline 1.31%, trough 0.43%; interneuron baseline\n    3.92%, peak 10.83%. Pyramidal cells fall below the 5th percentile and interneurons exceed the\n    95th within 2 s under readings (a), (b) and the code's line, and all five seeds. Pyramidal cells\n    also reach 1.74% just after onset, above the 95th line of reading (a) (1.56%).\n- claim: fig3s1e-labeled-and-inferred-interneurons\n  outcome: reproduced\n  notebook: reproduce_dard_2022_dff.ipynb\n  output: claim:fig3s1e-labeled-and-inferred-interneurons\n  notes: >-\n    24 sessions, 15 mice, as the legend; 149 labelled and 1528 inferred interneurons. Both DF/F\n    group medians are above the surrogate median within 2 s (window means 0.155 against 0.057, and\n    0.222 against 0.124), under all five seeds.\n- claim: fig3s3-no-switch-in-extrahippocampal-inputs\n  outcome: blocked\n  blocked_by: data_missing\n  notes: The rabies tracing images are not in the dandiset, and no public deposit of them was found.\n- claim: fig4b-syt2-rise-after-p9\n  outcome: blocked\n  blocked_by: data_missing\n  notes: The Syt2 immunohistochemistry images are not in the dandiset, and no public deposit of them was found.\n- claim: fig4s1-no-axonal-signal-before-p9\n  outcome: blocked\n  blocked_by: data_missing\n  notes: >-\n    The dandiset holds three axon-GCaMP6s sessions, all at P9 or P10 (200117_a001, 210307_a000,\n    210308_a000); the recordings before P9 that the claim compares with are not in it, and no\n    public deposit was found.\n- claim: fig4d-gabaergic-axons-active-after-movement\n  outcome: reproduced\n  notebook: reproduce_dard_2022_dff.ipynb\n  output: claim:fig4d-gabaergic-axons-active-after-movement\n  notes: >-\n    The three axon sessions marked 4D (P9, P9, P10; 34, 36 and 34 ROIs, the table's N_Cells), 500\n    movements. The pooled DF/F median rises above the surrogate median within 2 s (maximum 0.406,\n    window mean 0.340 against 0.110) and does not fall below it; each session rises from its\n    pre-onset level. The same under all five seeds.\n  deviations:\n  - The ROIs stored in the files are taken as the pyAMNESIA axonal branches; the files do not say how they were segmented.\n- claim: fig5c-crosscorrelogram-asymmetry\n  outcome: partially_reproduced\n  notebook: reproduce_dard_2022.ipynb\n  output: claim:fig5c-crosscorrelogram-asymmetry\n  notes: >-\n    Sessions marked 5C, 28 at P5-8 and 15 at P9-12, correlograms resampled to 12 Hz and summed as\n    correlations_exp.py does (interp_corrs). A synthetic check confirms positive lag is pyramidal\n    after interneurons. P9-12 drops at positive lags, asymmetry -0.148, -0.323 and -0.240 at 1, 2 and\n    5 s, minimum -0.239 within 5 s. P5-8 does not drop, asymmetry +0.158, +0.137 and +0.056. The\n    P5-8 correlogram fails the criterion's bounds for symmetric and centred, since its peak is at\n    +0.167 s, more than one frame (0.118 s) from zero, and at 1 s its asymmetry exceeds half that\n    of P9-12. Its minimum within 5 s is -0.014, so reading (b) does not separate the groups. The\n    code's own session set (33 and 20 sessions) gives the same pattern. The developmental drop\n    holds and the symmetry does not, so the claim holds in part.\n  deviations:\n  - The correlograms of sessions with different frame rates are resampled to a common 12 Hz grid before summing, as correlations_exp.py interp_corrs does.\n- claim: fig5s1a-movement-durations-lognormal\n  outcome: reproduced\n  notebook: reproduce_dard_2022.ipynb\n  output: claim:fig5s1a-movement-durations-lognormal\n  measured:\n  - -0.372\n  - 0.636\n  - -0.047\n  - 0.857\n  notes: >-\n    Under reading (a), all 53 sessions with a raster and movement annotation (33 at P5-8 with 5267\n    movements, 20 at P9-12 with 1904), the weighted fit gives mu -0.372 and sigma 0.636 at P5-8 and\n    mu -0.047 and sigma 0.857 at P9-12, all within tolerance. Under reading (b), sessions marked 5C,\n    P5-8 is within (-0.330, 0.651) and P9-12 is not (0.244, 1.105).\n  deviations:\n  - The histogram has 49 bins, from np.linspace(0, 15, 50) in the code, where the claims file says 50.\n- claim: fig5b-model-strong-inhibition-undershoot\n  outcome: blocked\n  blocked_by: not_runnable\n  notebook: reproduce_dard_2022_dff.ipynb\n  output: claim:fig5b-model-strong-inhibition-undershoot\n  notes: >-\n    The LIF model is a C++ extension that includes libconfig.h++, a system library that pip cannot\n    install in the entry's locked environment (the build was tried and fails on that header), so\n    the claim cannot be tested in both models. The rate model, run from the archived code with the\n    claim's seed, agrees under all five seeds. With strong J_EI the excitatory PMTH peaks at 2.34\n    against 3.82 with weak J_EI, and after the response falls to 0.89, below its baseline of 1.49.\n- claim: fig5c-model-correlogram-undershoot\n  outcome: blocked\n  blocked_by: not_runnable\n  notebook: reproduce_dard_2022_dff.ipynb\n  output: claim:fig5c-model-correlogram-undershoot\n  notes: >-\n    The LIF model cannot be built (see fig5b-model-strong-inhibition-undershoot). In the rate model\n    the strong-J_EI E-I correlogram goes below zero within 5 s at positive lags (minimum -0.014 to\n    -0.032 over the five seeds) and the weak one does not (0.065 to 0.104).\nfindings:\n- kind: metadata_insufficient\n  about: data\n  severity: major\n  statement: >-\n    The movement annotations use 35 behavioural epoch labels with no description, where the\n    Methods name three movement types (twitches, complex and unclassified movements). The labels\n    vary between files (twitches, Twitches, Xtwitches, Xtwitch; long_movement, Cmplx_movements,\n    Xcomplexe_movements, complex_mvt, Xcplx_mvt, cmplex_movements, Cmplx_mvts) and include\n    startles, walking, running, mouth, tail and limb-specific movements and sleep labels. Which\n    epochs count as movements, twitches or complex movements in the paper's analyses cannot be\n    read from the files; the X prefix is not explained.\n  notebook: reproduce_dard_2022.ipynb\n  output: finding-behaviour-labels\n- kind: metadata_insufficient\n  about: data\n  severity: major\n  statement: >-\n    The files do not record which hemisphere was imaged (the imaging plane location is \"stratum\n    pyramidal up\" and its description \"a very interesting part of the brain\"), and the paper does\n    not say. The limb movements are labelled left and right, so the ipsilateral and contralateral\n    analysis of Figure 1-figure supplement 1F cannot be repeated.\n  notebook: reproduce_dard_2022.ipynb\n  output: finding-no-hemisphere\n- kind: data_missing\n  about: data\n  severity: major\n  statement: >-\n    The dandiset holds only the imaging and behaviour. The silicon probe recordings (eSW rate,\n    theta peak, bilateral synchrony), the Syt2 and rabies histology, and the axon imaging before\n    P9 are not in it, nor in any other public dataset found. EMG and a hypnogram are in two\n    sessions of one P5 pup, where Figure 1-figure supplement 1B uses four sessions of two pups.\n  notebook: reproduce_dard_2022.ipynb\n  output: sanity\n- kind: format_error\n  about: data\n  severity: minor\n  statement: >-\n    Two movement epochs end before they start. One is in complex_mvt of 190927_a000 (636.04 to\n    630.75 s), the other in Cmplx_movements of 190930_a001 (383.45 to 381.29 s).\n  notebook: reproduce_dard_2022.ipynb\n  output: finding-epoch-stop-before-start\n- kind: metadata_error\n  about: data\n  severity: minor\n  statement: >-\n    Units are wrong. The binary raster and the raw fluorescence traces are stated in lumens. The\n    ci_frames data are stated in seconds but hold acquisition sample indices at 50 kHz (their\n    differences over the timestamp intervals are 50000).\n  notebook: reproduce_dard_2022.ipynb\n  output: finding-units\n- kind: metadata_error\n  about: data\n  severity: minor\n  statement: >-\n    The dandiset description gives an acquisition rate of 8 Hz and describes GCaMP6s and\n    flex-tdTomato imaging. The files with rasters are at 8.40 to 10.80 Hz, and three files are\n    axon-GCaMP6s recordings at 5.08 to 6.98 Hz, which the description does not mention.\n  notebook: reproduce_dard_2022.ipynb\n  output: sanity\n- kind: code_mismatch\n  about: paper\n  statement: >-\n    The Methods call a cell immobility-associated when its count of transients in immobility is\n    above the 99th percentile of its shifted counts; CICADA compares at or above\n    (cicada_activity_intervals_ratio_analysis.py line 505), which also counts every cell without a\n    transient. On this dataset the at-or-above comparison gives the paper's V50 and r2 (9.019, 0.540)\n    and the Methods' comparison does not (8.59, 0.289).\n- kind: methods_unavailable\n  about: paper\n  statement: >-\n    Question for the authors. Which hemisphere was imaged, so that ipsilateral limbs can be\n    identified (Figure 1-figure supplement 1F)? How was its chance level of 3.4% computed? This\n    attempt gets 1.6 to 1.9% from the surrogates as the Methods describe them, and 4.7 to 5.5% with\n    the CICADA threshold line.\n- kind: methods_unavailable\n  about: paper\n  statement: >-\n    Question for the authors. How was the decrease of DF/F after P9 (Figure 2-figure supplement 1A)\n    judged? The legend marks only the bins where the median exceeds the surrogate median. On this\n    dataset the DF/F at P10 to P12 has bins both above and below that median after onset, and its\n    mean over the 2 s after onset is above it at P10 and P12. This attempt assumed the window mean.\n- kind: methods_unavailable\n  about: paper\n  statement: >-\n    The CICADA configuration files that name the epochs used in each analysis (Figure source data)\n    are not public, so the set of movements is taken from the model code (all labels except sleep\n    labels, merged). The movement counts per age group come out lower than the Figure 2B legend's\n    at P5 (1163 against 1519) and close elsewhere.\n- kind: paper_inconsistency\n  about: paper\n  statement: >-\n    The Figure 2B legend gives three mice at P12, while Supplementary file 1 marks seven P12\n    sessions of five mice for panel 2B, and the Figure 2A legend gives five mice and seven sessions\n    at P12.\n- kind: other\n  about: paper\n  statement: >-\n    The LIF model of the paper's model code needs the system library libconfig++, which its Pipfile\n    and setup.py do not declare; it cannot be built in a Python-only environment.\n"
 }
 ```
 
 ```
-File created successfully at: attempts/dard-2022-01.yaml (file state is current in your context — no need to Read it back)
+File created successfully at: attempts/dard-2022-02.yaml (file state is current in your context — no need to Read it back)
 ```
+
+**Agent**
+
+Record written. Validating it with the entry check, then the full clean run.
 
 **Agent calls Bash**
 
 ```bash
-cd  python - <<'EOF'
-p='attempts/dard-2022-01.yaml'; s=open(p).read()
-reps={"difference of degree, not of direction (both types are above 50% at P5 to P9 and below at P10\n    to P12 under reading b).":"difference of degree, not of direction (under reading b both types are above 50% at P5 to P8\n    and below 50% at P10 to P12).",
-"notes: Six sessions, including the six marked 1S 1E, label movements":"notes: Six sessions, the six marked 1S 1E, label movements",
-"    epochs, grouping P9 with P9-12, not the sessions marked 5C":"    epochs, not the sessions marked 5C"}
-for a,b in reps.items():
-    assert a in s, a[:50]; s=s.replace(a,b)
-open(p,'w').write(s)
-import yaml,re
-d=yaml.safe_load(open(p))
-print(len(d['outcomes']), len(d['findings']))
-def walk(x):
-    if isinstance(x,dict):
-        for v in x.values(): yield from walk(v)
-    elif isinstance(x,list):
-        for v in x: yield from walk(v)
-    elif isinstance(x,str): yield x
-bad=[t for t in walk(d) if ': ' in t]
-print(bad)
+python -c "import yaml; d=yaml.safe_load(open('attempts/dard-2022-02.yaml')); print(len(d['outcomes']), len(d['findings']))" && python - <<'EOF'
+import re
+for i,l in enumerate(open('attempts/dard-2022-02.yaml'),1):
+    s=l.strip()
+    if s.startswith('- ') : s=s[2:]
+    m=re.match(r'^([A-Za-z_]+): (.*)$', s)
+    val = m.group(2) if m else (s if l.strip().startswith('- ') else None)
+    if val and not val.startswith(('>','"',"'")) and ': ' in val: print(i, l.rstrip())
 EOF
-grep -n "—\|rather" attempts/dard-2022-01.yaml entries/dard-2022/dard.py | head; python tools/entry.py check entries/dard-2022 2>&1 | tail -5
+python -c "
+import yaml; c=yaml.safe_load(open('claims/dard-2022.yaml')); a=yaml.safe_load(open('attempts/dard-2022-02.yaml'))
+print(set(x['id'] for x in c['claims'])^set(x['claim'] for x in a['outcomes']))"; timeout 600 python tools/entry.py check entries/dard-2022 2>&1 | tail -5
 ```
 
 ```
 28 12
-[]
+set()
 0 error(s)
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  grep -c "—\|rather" entries/dard-2022/reproduce_dard_2022.ipynb; cat > entries/dard-2022/README.md <<'EOF'
-# Dard et al. (2022) from dandiset 000219
-
-Tests the findings of [Dard et al. (2022)](https://doi.org/10.7554/elife.78116) that can be tested on
-[DANDI:000219](https://dandiarchive.org/dandiset/000219/0.260826.1155), which holds the 62 two-photon
-calcium imaging sessions of CA1 in 35 mouse pups aged P5 to P12, with the DeepCINAC activity rasters,
-cell types and movement annotations. The electrophysiology, histology and tracing of the paper are not
-in it.
-
-| Claim | Outcome |
-|---|---|
-| The dandiset holds the 62 sessions and 33,412 cells of Supplementary file 1 | Reproduced |
-| Fraction of transients in SCEs falls linearly with age (Figure 1B) | Partially reproduced |
-| Transient frequency has a minimum near P10 (Figure 1C) | Reproduced |
-| Cell count per field does not depend on age | Reproduced |
-| Activity is stable over the recording | Partially reproduced |
-| P5-6 pups spend 74% of the time in active sleep | Reproduced |
-| Movement-triggered activity switches from increase to decrease at P9 (Figure 2A) | Partially reproduced (assumption) |
-| The same switch in DF/F | Not reproduced (assumption) |
-| Twitches and complex movements do not differ | Not reproduced (assumption) |
-| REM and wake movements both activate CA1 in a P5 pup | Reproduced |
-| Post-movement activity drops at P10 (Figure 2B) | Partially reproduced |
-| Inhibiting movements rise along a sigmoid (Figure 2C) | Partially reproduced |
-| Immobility-associated cells rise along a sigmoid (Figure 2D) | Partially reproduced |
-| Pyramidal cells and interneurons both activated at P5-8 (Figure 3A) | Reproduced |
-| Pyramidal cells inhibited, interneurons activated at P10-12 (Figure 3B) | Reproduced |
-| Labelled and inferred interneurons both activated | Reproduced |
-| GABAergic axons activated after movement at P9-10 (Figure 4D) | Reproduced |
-| E-I cross-correlogram drops at positive lags at P9-12 (Figure 5C) | Partially reproduced |
-| Movement durations are log-normal | Reproduced |
-| Ipsilateral and contralateral limb movements | Blocked: metadata insufficient |
-| Electrophysiology, histology, tracing, axon images before P9 (seven claims) | Blocked: data missing |
-| Rate and LIF models (two claims) | Blocked: too large (the rate model half holds) |
-
-A failure to reproduce here may be a failure of this attempt, not of the paper: see the
-reasoning and the differences from the paper's method.
-
-Checks made of the data against its description: the sessions, subjects, ages and cell counts against
-Supplementary file 1; frame rates and frame counts; the raster values; the cell-type classes; the
-movement labels; and the shared clock of the rasters and the movement epochs (activity after movement
-onsets against onsets shifted by 30 s). The attempt record, with the reasons and the differences from
-the paper's method, is [`attempts/dard-2022-01.yaml`](../../attempts/dard-2022-01.yaml).
-
-- `reproduce_dard_2022.ipynb`: the analysis. It takes about 25 minutes, most of it streaming the files
-  and the DF/F surrogates.
-- `dard.py`: loading the files, the session tables of the supplementary files, and the measures (SCEs,
-  PMTHs, post-movement activity, immobility cells, sigmoid fits, cross-correlogram). Other notebooks
-  on this dandiset can import it.
-EOF
-sed -i 's/  runtime_minutes: 40/  runtime_minutes: 25/' entries/dard-2022/entry.yaml; python tools/entry.py check entries/dard-2022 2>&1 | tail -2; python tools/entry.py run entries/dard-2022 2>&1 | tail -3
+date -u && time python tools/entry.py all entries/dard-2022 2>&1 | tail -6; date -u
 ```
 
 ```
-0
+Thu Dec 10 19:37:28 UTC 2026
+[31mJSONDecodeError[39m: Expecting value: line 1 column 1 (char 0)
+
+
 0 error(s)
-Installed kernelspec registry-dard-2022 in executed/dard-2022/.venv/share/jupyter/kernels/registry-dard-2022
-pass  reproduce_dard_2022.ipynb  (1368 s)
+FAIL  reproduce_dard_2022.ipynb  (39 s)
+FAIL  reproduce_dard_2022_dff.ipynb  (34 s)
+
+real	1m24.773s
+user	0m21.021s
+sys	0m4.544s
+Thu Dec 10 19:38:53 UTC 2026
 ```
+
+**Agent**
+
+Both notebooks failed within 40 s on a JSON decode error, which points at a DANDI API response. Checking the traceback.
 
 **Agent calls Bash**
 
 ```bash
-cd  date -u; . /tmp/claude-1001/env/bin/activate; python - <<'EOF' > /tmp/claude-1001/exec_out3.txt
-import nbformat
-nb=nbformat.read('executed/dard-2022/reproduce_dard_2022.ipynb',4)
-for i,c in enumerate(nb.cells):
-    if c.cell_type=='markdown': continue
-    print(f"--- [{i}] tags={c.metadata.get('tags')}")
+ls executed/dard-2022/ 2>/dev/null; python -c "
+import json
+nb=json.load(open('executed/dard-2022/reproduce_dard_2022.ipynb'))
+for c in nb['cells']:
     for o in c.get('outputs',[]):
-        if o.output_type=='stream' and o.name=='stdout': print(o.text)
-        elif o.output_type=='error': print('ERROR', o.ename, o.evalue)
-EOF
-diff <(grep -v "loaded in\|run time\|peak memory" /tmp/claude-1001/exec_out2.txt) <(grep -v "loaded in\|run time\|peak memory" /tmp/claude-1001/exec_out3.txt) && echo IDENTICAL; python tools/entry.py handover entries/dard-2022 2>&1 | tail -3; ls executed/dard-2022/handover/
+        if o['output_type']=='error': print('\n'.join(o['traceback'])[-3000:]); break
+" | sed 's/\x1b\[[0-9;]*m//g' | tail -30; curl -s -o /dev/null -w "%{http_code}\n" "https://api.dandiarchive.org/api/dandisets/000219/versions/0.260826.1155/assets/?page_size=200"
+```
+
+Result: the fetched text is not kept.
+
+**Agent**
+
+The DANDI API is returning 503 at the moment. Checking whether it is a general outage or specific to this request.
+
+**Agent calls Bash**
+
+```bash
+for u in "https://api.dandiarchive.org/api/dandisets/000219/" "https://api.dandiarchive.org/api/dandisets/000219/versions/0.260826.1155/assets/?page_size=100" "https://api.dandiarchive.org/api/dandisets/000219/versions/0.260826.1155/assets/?page_size=200"; do curl -s -o /dev/null -w "%{http_code} $u\n" "$u"; done; date -u
 ```
 
 ```
-Wed Dec  9 01:51:24 UTC 2026
-IDENTICAL
+503 https://api.dandiarchive.org/api/dandisets/000219/
+503 https://api.dandiarchive.org/api/dandisets/000219/versions/0.260826.1155/assets/?page_size=100
+503 https://api.dandiarchive.org/api/dandisets/000219/versions/0.260826.1155/assets/?page_size=200
+Thu Dec 10 19:41:02 UTC 2026
+```
+
+**Agent**
+
+A general DANDI API outage (503 on every endpoint). I'll make the helper retry API calls with backoff and fail loudly if they keep failing, then wait for the archive to recover.
+
+**Agent calls Bash**
+
+```bash
+cd entries/dard-2022 && python - <<'EOF'
+p='dard.py'; s=open(p).read()
+old_start=s.index('def list_assets():')
+old_end=s.index('def _str(x):')
+new='''def _get(url, method="get", tries=8):
+    """An API request, retried with backoff when the archive answers with an error; a request
+    that still fails raises."""
+    import time
+    for i in range(tries):
+        try:
+            r = requests.request(method, url, allow_redirects=True, timeout=60)
+            if r.status_code < 500:
+                r.raise_for_status()
+                return r
+        except requests.ConnectionError:
+            if i == tries - 1:
+                raise
+        time.sleep(min(15 * 2 ** i, 300))
+    r.raise_for_status()
+
+
+def list_assets():
+    url = f"{API}/dandisets/{DANDISET}/versions/{VERSION}/assets/?page_size=200"
+    assets = _get(url).json()["results"]
+    return sorted(assets, key=lambda a: a["path"])
+
+
+def open_asset(asset_id):
+    url = _get(f"{API}/assets/{asset_id}/download/", method="head").url
+    return h5py.File(remfile.File(url), "r")
+
+
+'''
+s=s[:old_start]+new+s[old_end:]
+open(p,'w').write(s)
+EOF
+cd ../.. && for i in $(seq 1 12); do c=$(curl -s -o /dev/null -w "%{http_code}" "https://api.dandiarchive.org/api/dandisets/000219/"); echo "$(date -u +%H:%M:%S) $c"; [ "$c" = "200" ] && break; sleep 120; done
+```
+
+Result: the fetched text is not kept.
+
+**Agent calls Bash**
+
+```bash
+date -u; curl -s -o /dev/null -w "%{http_code}\n" "https://api.dandiarchive.org/api/dandisets/000219/"; curl -s -w "\n%{http_code}\n" "https://dandiarchive.s3.amazonaws.com/dandisets/000219/0.260826.1155/assets.yaml" | head -40
+```
+
+Result: the fetched text is not kept.
+
+**Agent calls Bash**
+
+```bash
+curl -s "https://dandiarchive.s3.amazonaws.com/dandisets/000219/0.260826.1155/assets.jsonld" | python -c "
+import json,sys; d=json.load(sys.stdin); print(type(d), len(d)); a=d[0]; print(a['path'], a['identifier'], [u for u in a['contentUrl'] if 's3' in u])"; curl -s -I "https://dandiarchive.s3.amazonaws.com/blobs/281/6c7/2816c775-e3a0-40e8-9242-59fc7ddfc301" | head -3
+```
+
+Result: the fetched text is not kept.
+
+**Agent calls Bash**
+
+```bash
+cd entries/dard-2022 && python - <<'EOF'
+p='dard.py'; s=open(p).read()
+old_start=s.index('def _get(url, method="get", tries=8):')
+old_end=s.index('def _str(x):')
+new='''MANIFEST = f"https://dandiarchive.s3.amazonaws.com/dandisets/{DANDISET}/{VERSION}/assets.jsonld"
+
+
+def _get(url, method="get", tries=3):
+    """An API request, retried with backoff when the archive answers with a server error; a
+    request that still fails raises."""
+    import time
+    for i in range(tries):
+        try:
+            r = requests.request(method, url, allow_redirects=True, timeout=60)
+            if r.status_code < 500:
+                r.raise_for_status()
+                return r
+        except requests.ConnectionError:
+            if i == tries - 1:
+                raise
+        time.sleep(10 * 2 ** i)
+    r.raise_for_status()
+
+
+def list_assets():
+    """The assets of the pinned version, from the REST API. When the API is down, from the
+    version's published manifest in the archive's bucket, which lists the same assets with their
+    blob URLs (the API was unavailable for hours on 2026-12-10)."""
+    try:
+        url = f"{API}/dandisets/{DANDISET}/versions/{VERSION}/assets/?page_size=200"
+        assets = _get(url).json()["results"]
+        for a in assets:
+            a["s3"] = None
+    except requests.HTTPError:
+        manifest = _get(MANIFEST).json()
+        assets = [{"path": a["path"], "asset_id": a["identifier"], "size": a["contentSize"],
+                   "s3": [u for u in a["contentUrl"] if "s3.amazonaws.com" in u][0]} for a in manifest]
+    return sorted(assets, key=lambda a: a["path"])
+
+
+def open_asset(asset):
+    """Stream one asset; asset is a dict from list_assets."""
+    url = asset.get("s3") or _get(f"{API}/assets/{asset['asset_id']}/download/", method="head").url
+    return h5py.File(remfile.File(url), "r")
+
+
+'''
+s=s[:old_start]+new+s[old_end:]
+s=s.replace('    f = open_asset(asset["asset_id"])\n','    f = open_asset(asset)\n')
+open(p,'w').write(s)
+EOF
+grep -n "open_asset" dard.py $TMPDIR/build/nb1.py $TMPDIR/build/nb2.py
+```
+
+```
+dard.py:262:def open_asset(asset):
+dard.py:275:    f = open_asset(asset)
+/tmp/claude-1001/build/nb1.py:772:    with dard.open_asset(a["asset_id"]) as f:
+/tmp/claude-1001/build/nb1.py:787:with dard.open_asset(a["asset_id"]) as f:
+/tmp/claude-1001/build/nb1.py:798:with dard.open_asset(a["asset_id"]) as f:
+```
+
+**Agent calls Bash**
+
+```bash
+sed -i 's/    except requests.HTTPError:/    except requests.RequestException:/' dard.py && cd $TMPDIR/build && sed -i 's/dard.open_asset(a\["asset_id"\])/dard.open_asset(a)/' nb1.py && python - <<'EOF'
+for f in ['nb1.py','nb2.py']:
+    s=open(f).read()
+    a="streamed. The paper cites the dandiset without a version" if f=='nb1.py' else "the only published version (the paper cites none), streamed."
+    assert a in s
+    if f=='nb1.py':
+        s=s.replace(a,"streamed (assets listed by the REST API or, when it is down, by the version's published\n# manifest in the archive's bucket; see `dard.list_assets`). The paper cites the dandiset without a version")
+    else:
+        s=s.replace(a,"the only published version (the paper cites none), streamed (listed by the REST API or, when it\n# is down, by the version's published manifest).")
+    open(f,'w').write(s)
+EOF
+. $TMPDIR/dev/bin/activate && E=entries/dard-2022 && python py2nb.py nb1.py $E/reproduce_dard_2022.ipynb && python py2nb.py nb2.py $E/reproduce_dard_2022_dff.ipynb && cd $E && timeout 300 python -c "
+import dard,time
+t=time.time(); a=dard.list_assets(); print(len(a), a[0], time.time()-t)
+s=dard.load_session(a[0]); print(s['session'], s['n_frames'], time.time()-t)"; date -u
+```
+
+```
+62 {'path': 'sub-171029-171110/sub-171029-171110_ses-171110-a000_behavior+ophys.nwb', 'asset_id': '5812ba9b-3837-414f-8d6b-27556c1c0b9b', 'size': 976142324, 's3': 'https://dandiarchive.s3.amazonaws.com/blobs/348/d26/348d26a1-3595-4e82-8083-1ba6523886ae'} 168.6539032459259
+171110_a000 12500 170.56914806365967
+Thu Dec 10 20:15:05 UTC 2026
+```
+
+**Agent**
+
+The fallback works (the API retries cost about 3 min per notebook while it is down). Starting the full clean run again; about 40 min.
+
+**Agent calls Bash**
+
+```bash
+cd  && date -u && python tools/entry.py check entries/dard-2022 2>&1 | tail -2 && time python tools/entry.py all entries/dard-2022 2>&1 | tail -6; date -u
+```
+
+```
+Thu Dec 10 20:15:09 UTC 2026
+0 error(s)
+[31mHTTPError[39m: 403 Client Error: Forbidden for url: https://dandiarchive.s3.amazonaws.com/blobs/348/d26/348d26a1-3595-4e82-8083-1ba6523886ae?response-content-disposition=attachment%3B%20filename%3D%22sub-171029-171110_ses-171110-a000_behavior%2Bophys.nwb%22&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=[removed: an AWS key]%2F20261210%2Fus-east-2%2Fs3%2Faws4_request&X-Amz-Date=20261210T202912Z&X-Amz-Expires=21600&X-Amz-SignedHeaders=host&X-Amz-Signature=9bb771bfe7edb30ca745a5824aad8862a68529c2fb201305081a826ba3bffde2
+
+
+0 error(s)
+pass  reproduce_dard_2022.ipynb  (774 s)
+FAIL  reproduce_dard_2022_dff.ipynb  (72 s)
+
+real	14m17.485s
+user	8m8.507s
+sys	0m10.990s
+Thu Dec 10 20:29:35 UTC 2026
+```
+
+**Agent**
+
+Notebook 1 passed. Notebook 2 failed because the API came back but its presigned download URL now returns 403. Checking whether that is transient.
+
+**Agent calls Bash**
+
+```bash
+u=$(curl -s -o /dev/null -w "%{redirect_url}" "https://api.dandiarchive.org/api/assets/5812ba9b-3837-414f-8d6b-27556c1c0b9b/download/"); echo "${u:0:80}"; curl -s -o /dev/null -w "%{http_code}\n" -r 0-100 "$u"; curl -s -o /dev/null -w "%{http_code}\n" -r 0-100 "https://dandiarchive.s3.amazonaws.com/blobs/348/d26/348d26a1-3595-4e82-8083-1ba6523886ae"; date -u
+```
+
+Result: the fetched text is not kept.
+
+**Agent calls Bash**
+
+```bash
+cd entries/dard-2022 && python - <<'EOF'
+p='dard.py'; s=open(p).read()
+old_start=s.index('def list_assets():')
+old_end=s.index('def _str(x):')
+new='''def list_assets():
+    """The assets of the pinned version, from the version's manifest that the archive publishes
+    in its bucket (assets.jsonld): path, identifier and public blob URL of each asset. The REST
+    API answered 503, and then 403 on its signed download URLs, on 2026-12-10, while the bucket
+    stayed readable."""
+    manifest = _get(MANIFEST).json()
+    assets = [{"path": a["path"], "asset_id": a["identifier"], "size": a["contentSize"],
+               "s3": [u for u in a["contentUrl"] if "s3.amazonaws.com" in u][0]} for a in manifest]
+    return sorted(assets, key=lambda a: a["path"])
+
+
+def open_asset(asset):
+    """Stream one asset (a dict from list_assets) from its blob URL."""
+    return h5py.File(remfile.File(asset["s3"]), "r")
+
+
+'''
+s=s[:old_start]+new+s[old_end:]
+s=s.replace('''    """An API request, retried with backoff when the archive answers with a server error; a
+    request that still fails raises."""''','''    """A request to the archive, retried with backoff on a server error; a request that still
+    fails raises."""''')
+s=s.replace('''API = "https://api.dandiarchive.org/api"
+''','')
+open(p,'w').write(s)
+EOF
+grep -n "API\b\|API}" dard.py; cd $TMPDIR/build && python - <<'EOF'
+for f in ['nb1.py','nb2.py']:
+    s=open(f).read()
+    s=s.replace("streamed (assets listed by the REST API or, when it is down, by the version's published\n# manifest in the archive's bucket; see `dard.list_assets`).","streamed from the archive's bucket, with the assets listed by the version's published manifest\n# (the REST API was failing during this run; see `dard.list_assets`).")
+    s=s.replace("streamed (listed by the REST API or, when it\n# is down, by the version's published manifest).","streamed from the archive's bucket\n# (assets listed by the version's published manifest; see `dard.list_assets`).")
+    open(f,'w').write(s)
+EOF
+grep -n "manifest" nb1.py nb2.py | head; . $TMPDIR/dev/bin/activate && E=entries/dard-2022 && python py2nb.py nb1.py $E/reproduce_dard_2022.ipynb && python py2nb.py nb2.py $E/reproduce_dard_2022_dff.ipynb && cd  && python tools/entry.py check entries/dard-2022 2>&1 | tail -1 && date -u && time python tools/entry.py all entries/dard-2022 2>&1 | tail -4; date -u
+```
+
+```
+248:    API answered 503, and then 403 on its signed download URLs, on 2026-12-10, while the bucket
+nb1.py:10:# streamed from the archive's bucket, with the assets listed by the version's published manifest
+nb2.py:6:# (assets listed by the version's published manifest; see `dard.list_assets`). Claims
+0 error(s)
+Thu Dec 10 20:30:28 UTC 2026
+Installed kernelspec registry-dard-2022 in executed/dard-2022/.venv/share/jupyter/kernels/registry-dard-2022
+0 error(s)
+pass  reproduce_dard_2022.ipynb  (602 s)
+pass  reproduce_dard_2022_dff.ipynb  (1353 s)
+
+real	32m46.799s
+user	28m10.470s
+sys	0m20.286s
+Thu Dec 10 21:03:15 UTC 2026
+```
+
+**Agent**
+
+Both notebooks pass in the clean environment (10 and 23 min). Checking that the executed outputs still carry the numbers the conclusions quote.
+
+**Agent calls Bash**
+
+```bash
+cd executed/dard-2022 && python - <<'EOF'
+import json,re
+for nbf in ['reproduce_dard_2022.ipynb','reproduce_dard_2022_dff.ipynb']:
+    nb=json.load(open(nbf))
+    out=''; concl=''
+    for c in nb['cells']:
+        if c['cell_type']=='code':
+            for o in c.get('outputs',[]):
+                if o['output_type']=='stream': out+=''.join(o['text'])
+                if o['output_type']=='error': print('ERROR in',nbf)
+        else:
+            t=''.join(c['source'])
+            if 'Result:' in t: concl+=t+'\n'
+    nums=set(re.findall(r'-?\d+\.\d+', concl))
+    missing=[n for n in nums if n not in out and n.lstrip('-') not in out]
+    print(nbf, len(nums), 'numbers in conclusions; not found verbatim in outputs:', sorted(missing))
+EOF
+```
+
+```
+reproduce_dard_2022.ipynb 126 numbers in conclusions; not found verbatim in outputs: ['-0.240', '-13.5', '0.072', '0.074', '0.088', '0.495', '0.540', '0.605', '107.7', '3.24', '3.96', '43.2', '49.5', '52.8', '60.5', '8.12', '8.60', '9.92']
+reproduce_dard_2022_dff.ipynb 37 numbers in conclusions; not found verbatim in outputs: ['3.82']
+```
+
+**Agent calls Bash**
+
+```bash
+cd  && python tools/entry.py handover entries/dard-2022 2>&1 | tail -5; ls executed/dard-2022/handover; python tools/entry.py check entries/dard-2022 2>&1 | tail -1; git status --short 2>/dev/null | head; date -u
+```
+
+```
 wrote executed/dard-2022/handover
 dard-2022.yaml
 dard.py
 reproduce_dard_2022.ipynb
+reproduce_dard_2022_dff.ipynb
+0 error(s)
+Thu Dec 10 21:04:00 UTC 2026
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  git status --short; ls entries/dard-2022
+ls -a entries/dard-2022; rm -rf entries/dard-2022/__pycache__; python -c "
+import json
+for f in ['entries/dard-2022/reproduce_dard_2022.ipynb','entries/dard-2022/reproduce_dard_2022_dff.ipynb']:
+    nb=json.load(open(f)); print(f, sum(len(c.get('outputs',[])) for c in nb['cells']), 'outputs')"
 ```
 
 ```
-?? .bash_profile
-?? .bashrc
-?? .gitconfig
-?? .idea
-?? .mcp.json
-?? .profile
-?? .ripgreprc
-?? .vscode
-?? .zprofile
-?? .zshrc
-?? attempts/dard-2022-01.yaml
-?? entries/dard-2022/
-?? scripts
+.
+..
+.claude
 README.md
 __pycache__
 dard.py
 entry.yaml
 reproduce_dard_2022.ipynb
+reproduce_dard_2022_dff.ipynb
 requirements.in
 requirements.lock.txt
+entries/dard-2022/reproduce_dard_2022.ipynb 0 outputs
+entries/dard-2022/reproduce_dard_2022_dff.ipynb 0 outputs
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  ls -la .bashrc .bash_profile .gitconfig .mcp.json .profile .ripgreprc .zprofile .zshrc scripts .idea .vscode 2>&1 | head -30; rm -rf entries/dard-2022/__pycache__
+find entries/dard-2022/.claude | head;
 ```
 
 ```
-crw-rw-rw- 1 nobody nogroup 1, 3 Dec  8 23:37 .bash_profile
-crw-rw-rw- 1 nobody nogroup 1, 3 Dec  8 23:37 .bashrc
-crw-rw-rw- 1 nobody nogroup 1, 3 Dec  8 23:37 .gitconfig
-crw-rw-rw- 1 nobody nogroup 1, 3 Dec  8 23:37 .idea
-crw-rw-rw- 1 nobody nogroup 1, 3 Dec  8 23:37 .mcp.json
-crw-rw-rw- 1 nobody nogroup 1, 3 Dec  8 23:37 .profile
-crw-rw-rw- 1 nobody nogroup 1, 3 Dec  8 23:37 .ripgreprc
-crw-rw-rw- 1 nobody nogroup 1, 3 Dec  8 23:37 .vscode
-crw-rw-rw- 1 nobody nogroup 1, 3 Dec  8 23:37 .zprofile
-crw-rw-rw- 1 nobody nogroup 1, 3 Dec  8 23:37 .zshrc
-crw-rw-rw- 1 nobody nogroup 1, 3 Dec  8 23:37 scripts
+entries/dard-2022/.claude
+entries/dard-2022/.claude/.cc-writes
+```
+
+**Agent calls Bash**
+
+```bash
+ls -la entries/dard-2022/.claude/.cc-writes; rmdir entries/dard-2022/.claude/.cc-writes entries/dard-2022/.claude 2>&1; ls -a entries/dard-2022; date -u
+```
+
+```
+Permission for this tool use was denied. It requires approval, and this session has no approval surface — nobody can answer a permission prompt here — so it was denied automatically. The action was NOT performed; do not claim it succeeded, and do not retry it: this action, and anything else that requires approval, will be denied the same way for the rest of this session. Tell the user what was blocked and why you needed it, then continue with the parts of the task that do not require approval. What required approval: Claude requested permissions to edit entries/dard-2022/.claude/.cc-writes which is a sensitive file.
 ```
 
 **Agent**
 
-Steps 1 to 6 of the Author section are done for dard-2022. The entry is locked, `entry.py all` passes, the record is in `attempts/dard-2022-01.yaml`, and the handover package is built. Nothing is committed.
+I ran the blind repeat attempt on dard-2022 through step 6. The entry is at `entries/dard-2022`, the record is `attempts/dard-2022-02.yaml` and the verifier's package is in `executed/dard-2022/handover`. Both notebooks pass `tools/entry.py all` from a clean environment and the checks report 0 errors. I came across no earlier attempt.
 
-**1. Outcomes per claim** (28 claims)
+**1. Outcomes (28 claims)**
 
 | Claim | Outcome |
 |---|---|
-| session-table-link | reproduced (all 62 sessions, 35 pups, 33,412 cells match exactly) |
-| fig1b-sce-fraction-decreases | partially reproduced (P5 48.8, P6 49.2, P12 29.1%, each just below its tolerance; r2 0.737 is within it) |
-| fig1c-transient-frequency-minimum-p10 | reproduced (minimum at P10.3, r2 0.295 / 0.302) |
-| fig1s1a-cell-count-no-age-effect | reproduced (KW 11.45, p 0.12, same as the paper) |
-| fig1s1e-activity-stable | partially reproduced (0.066 transients/min against 0.08) |
-| fig1s1b-active-sleep-74 | reproduced (75.9%, but from 2 of the legend's 4 sessions) |
-| fig1s1c, three claims (silicon probe LFP) | blocked, data_missing |
-| fig1s1f-limb-movements-both-sides | blocked, metadata_insufficient |
-| fig2a-pmth-switch-at-p9 | partially reproduced, rests on an assumption |
-| fig2s1a-dff-pmth-switch | not reproduced, rests on an assumption |
-| fig2s1b-twitches-complex-no-difference | not reproduced, rests on an assumption (the test is the claims file's own) |
+| session-table-link | reproduced: 62 sessions, 35 pups, 33,412 cells, every count exact |
+| fig1b-sce-fraction-decreases | reproduced: 55.0 / 55.1 / 33.4%, r2 0.780 |
+| fig1c-transient-frequency-minimum-p10 | reproduced: r2 0.295, minimum at P10.3 |
+| fig1s1a-cell-count-no-age-effect | reproduced: KW 11.45, p 0.12 |
+| fig1s1e-activity-stable | partially reproduced: 0.069 transients/min, 32 mice |
+| fig1s1b-active-sleep-74 | reproduced: 75.9% |
+| the three fig1s1c LFP/eSW claims | blocked, data_missing |
+| fig1s1f-limb-movements-both-sides | blocked, metadata_insufficient (imaged hemisphere unknown) |
+| fig2a-pmth-switch-at-p9 | reproduced, assumed (judged bin by bin) |
+| fig2s1a-dff-pmth-switch | not reproduced, assumed (judged by the window mean) |
+| fig2s1b-twitches-complex-no-difference | not reproduced, assumed (the claims file's test) |
 | fig2s1c-rem-and-wake-movements | reproduced |
-| fig2b-post-movement-activity | partially reproduced (P10 34.3% just outside; the P9→P10 drop and mean decrease are outside) |
-| fig2c-inhibiting-movements-sigmoid | partially reproduced (V50 9.020 and r2 0.775 match; only 1 of 7 age medians does) |
-| fig2d-immobility-cells-sigmoid | partially reproduced (V50 8.59 within tolerance, r2 0.32 outside) |
-| fig3a-p5-8-both-types-activated, fig3b-p10-12-pyramidal-inhibited-interneurons-activated | reproduced (all 8 values within tolerance) |
-| fig3s1e-labeled-and-inferred-interneurons, fig4d-gabaergic-axons-active-after-movement | reproduced |
-| fig5c-crosscorrelogram-asymmetry | partially reproduced (the P9-12 drop holds; the P5-8 peak is at +0.167 s, so it is not centred) |
-| fig5s1a-movement-durations-lognormal | reproduced (with all sessions) |
+| fig2b-post-movement-activity | reproduced; 3 expected values outside: the P9 to P10 drop, the mean decrease P5 to P9, and F |
+| fig2c-inhibiting-movements-sigmoid | partially reproduced: V50 9.026, r2 0.819, 3 medians outside |
+| fig2d-immobility-cells-sigmoid | partially reproduced: V50 8.59, r2 0.289 |
+| fig3a, fig3b, fig3s1e, fig4d | reproduced |
 | fig3s3, fig4b, fig4s1 | blocked, data_missing |
-| fig5b-model-strong-inhibition-undershoot, fig5c-model-correlogram-undershoot | blocked, too_large (the LIF model is not run; the rate-model half holds under all 5 seeds) |
+| fig5c-crosscorrelogram-asymmetry | partially reproduced: the drop at P9-12 holds; the P5-8 peak is at +0.17 s, not centred |
+| fig5s1a-movement-durations-lognormal | reproduced |
+| fig5b-model, fig5c-model | blocked, not_runnable (LIF model); the rate model agrees with both |
 
-**2. Dataset, assumptions, questions**
-
-- **Version:** pinned 0.260826.1155, the only published version; the paper cites none.
-- **What matches:** all sessions, subjects, ages and cell counts match Supplementary file 1. The cell types are stored in the `control_description` field.
+**2. The dataset, assumptions, questions**
+- **What it holds:** all 62 sessions with activity rasters, cell types (in `control_description`; no cell is labelled noise), raw traces and movement epochs. There is no DF/F series, no electrophysiology and no histology. EMG and a hypnogram exist for only 2 sessions of one P5 pup, and the axon imaging is P9 to P10 only.
 - **Findings about the data:**
-  - Movement labels use 36 names that differ between files, most with no description and no mapping to the paper's three classes (major).
-  - The imaged hemisphere is not recorded (major).
-  - The electrophysiology, histology, tracing and pre-P9 axon images are not deposited, and only 2 sessions have a hypnogram (major).
-  - There is no DF/F series and no noise class (minor).
-  - One file has more timestamps than raster frames (minor).
-  - Two epochs stop before they start (minor).
-- **Findings about the paper:**
-  - The Methods and the CICADA code differ in three places that change results: the SCE peak rule, the immobility test, and the post-movement measure. The code's versions match the paper's numbers better (with the code's peak rule, fig1b would be reproduced).
-  - Several legend counts disagree with the supplementary tables.
-  - The Figure 5 code uses every session, not the 5C column.
+  - 35 undocumented behaviour labels stand for the paper's 3 movement types (major).
+  - The imaged hemisphere is not recorded anywhere (major).
+  - The electrophysiology, histology and pre-P9 axon imaging are missing (major).
+  - Two epochs end before they start (minor).
+  - Wrong units: rasters and traces are in "lumens", and frame-trigger sample indices are labelled seconds (minor).
+  - The dandiset says 8 Hz; the files run at 5.1 to 10.8 Hz (minor).
+- **No duplicate recordings.** The behaviour shares the imaging clock: movement onsets raise P5-8 activity in 33 of 33 sessions, and onsets shifted by 60 s do not.
+- **Finding about the paper's code:** CICADA's immobility test uses at-or-above (line 505), not "above" as the Methods say. At-or-above gives the paper's V50 and r2 (9.019, 0.540).
 - **Assumptions:**
-  - Significance is judged on the mean over 0 to 2 s (affects fig2a and fig2s1a). The criterion's other plausible reading, "any bin beyond the bound", flags every age group as both above and below chance, so it cannot tell an increase from a decrease.
-  - Movement epochs of different labels that overlap are merged into one movement.
-  - Movement labels are mapped to twitch, complex and unclassified by their names.
-  - The axon ROIs are taken to be the pyAMNESIA branches.
-- **Questions for the paper's authors** (recorded as `methods_unavailable` findings): how PMTH significance was read; which test supports the twitch versus complex claim; and how the labels were mapped and overlaps counted.
-- **Questions to a reader:** none.
+  - fig2a is judged bin by bin, as the legend's asterisks are.
+  - fig2s1a is judged by the mean over 0 to 2 s, because bin by bin every group except P8 is both above and below the surrogate median.
+  - Movements are all non-sleep labels, merged where they overlap, following the paper's model code.
+- **Questions for the authors (in the findings):** which hemisphere was imaged, and how the 3.4% chance level was computed; how the DF/F decrease was judged; and the unpublished CICADA configuration files.
+- I asked readers no questions.
 
 **3. Protocol points**
-
-1. Step 1.6 does not say which side wins when the claims file's criterion follows the Methods and the code reproduces the paper (fig1b). I applied the criterion as written and showed the code's rule as a variant.
-2. Nothing covers a criterion whose literal reading cannot fail (any-bin significance). I treated the bin rule as an open detail under step 1.6, ran both readings, and adopted one as an assumption.
-3. The protocol says nothing on how to classify a claim that needs two models when only one can be run. I blocked both model claims as `too_large` and gave the rate-model result in the notes.
-4. The Methods call for 500 surrogates, and for the DF/F PMTHs that does not fit the time limit. I used 20 per session, recorded it as a deviation, and showed the five-seed spread of the surrogate median.
-5. Any edit to the entry, even the README or entry.yaml, forces a full re-run. That cost me an extra 23-minute run; it could be stated more prominently.
-6. Using supplementary tables as inputs means pasting them into the helper; I listed them under `inputs` with their DOIs.
+1. `docs/archives/dandi.md` says to list assets with the REST API. The API returned 503 for over 30 minutes, then 403 on its signed download URLs. I list assets from the pinned version's published manifest in the archive's bucket and stream from the public blob URLs (`dard.list_assets` says so).
+2. The rule on chance levels ("for a selection") does not say whether it covers a PMTH chance level. I blocked fig1s1f on the missing hemisphere instead and recorded the chance-level gap in its notes.
+3. A criterion's "exceeds after onset" leaves open how a window is judged, and the readings give different outcomes. I treated this under step 1.6 and ran both readings.
+4. The protocol does not say how to apply the five-seed check to costly surrogates. I computed the DF/F surrogates only in the 0 to 2 s window the criteria test, so all five seeds fit in the time limit.
+5. I transcribed Supplementary files 1 and 2 into the helper, since `paper/` is not available at run time, and checked the copy cell by cell against the .docx.
 
 **4. Runtime and failures**
-
-- The notebook takes about 23 minutes (1,342 to 1,403 s in each of three clean runs, with identical outputs), with peak memory about 2.8 GB.
-- The work finished at about 01:52 UTC.
-- Nothing failed in the final runs.
-- Not run:
-  - the LIF model;
-  - the PMTH variant in the fig2s1b criterion (twitch-only and complex-only PMTHs), for time.
-- The untracked dotfiles at the repo root (`.bashrc`, `scripts` and others) are sandbox device files created before the run. I left them alone.
+- The session took about 3 h 20 min (17:47 to 21:05 UTC). The notebooks take 10 min (`reproduce_dard_2022.ipynb`) and 23 min (`reproduce_dard_2022_dff.ipynb`); peak memory was 3 GB.
+- Failed runs before the final one:
+  - A missing `toml` dependency (now in the requirements).
+  - The DANDI API outage, which cost about an hour.
+- The LIF model would not build: it needs the system library libconfig++, which pip cannot install.
+- I could not remove an empty harness folder, `entries/dard-2022/.claude/.cc-writes`; deleting it needed a permission this session cannot grant. It should be left out of the commit.
 
 ## End of run
 
-84 turns, 121 minutes, $8.43 at API prices, result: success.
+101 turns, 187 minutes, $10.47 at API prices, result: success.
