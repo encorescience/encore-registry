@@ -4,11 +4,14 @@ Tests the findings of [Sylwestrak et al. (2022)](https://doi.org/10.1016/j.cell.
 can be tested on [DANDI:000302](https://dandiarchive.org/dandiset/000302/0.260825.0031), which
 holds the paper's Neuropixels recordings: 32 sessions of head-fixed mice in a cue-reward task, 18
 targeted to the medial habenula, 10 to the septum and 4 with transient optogenetic perturbation.
-`reproduce_sylwestrak_2022.ipynb` tests them. The fiber photometry findings of Figures 2 to 4 are
-not in the dandiset; the paper deposited their processed data in its GitHub repository
-(SylwestrakLab/HbRewardCellTypes at a4e5ad1), and `photometry_elsewhere.ipynb` tests them there.
-The STARmap, in situ hybridization, histology, two-photon imaging, behaviour and model claims have
-no public data and are blocked.
+`reproduce_sylwestrak_2022.ipynb` tests them. The fiber photometry of the standard task and
+withheld reward sessions of Figures 2 to 4 is not in the dandiset; the paper deposited its processed
+data in its GitHub repository (SylwestrakLab/HbRewardCellTypes at a4e5ad1), and
+`photometry_elsewhere.ipynb` tests 12 claims there. The STARmap, in situ hybridization, histology,
+two-photon imaging, behaviour and model claims have no public data and are blocked, as are four
+photometry claims whose sessions are not in the repository: the elevated plus maze (Figure S2J),
+the free reward, reward size and reversal sessions (Figures S3 and S3B) and the reward probability
+sessions of Tac1 MHb mice (Figure 7K).
 
 | Claim | Outcome |
 |---|---|
