@@ -21,27 +21,29 @@ provenance:
     platform: GitHub Actions
     url: https://github.com/encorescience/encore-registry/actions/runs/48453493444
 inputs:
-- what: Tables of the paper's code, read at the pinned commit. db/bank_array_regions.csv (region of
-    each array bank per session), db/units.csv.gz (units per session), db/sess_rig_info.csv and
-    db/rig_eye_latency.csv (eye-tracker lag per session), db/per_unit_latency-fix_on.csv.gz (per-unit
-    response latency, reading b of the claims file's method L) and db/unit_sel/visually_selective.csv.gz
-    (the code's visually selective units, used only to test the link).
+- what: Tables of the paper's code, read at the pinned commit. db/bank_array_regions.csv (region of each
+    array bank per session), db/units.csv.gz (units per session), db/sess_rig_info.csv and db/rig_eye_latency.csv
+    (eye-tracker lag per session), db/per_unit_latency-fix_on.csv.gz (per-unit response latency, reading
+    b of the claims file's method L) and db/unit_sel/visually_selective.csv.gz (the code's visually selective
+    units, used only to test the link).
   source: https://github.com/willwx/free_viewing at commit 8b0c4af8e93d2855696dd46644ba107660038ae3
 outcomes:
 - claim: code-db-link
   outcome: reproduced
   notebook: reproduce_xiao_2024.ipynb
   output: claim:code-db-link
-  notes: All 679 sessions match one code session each, 659 directly (one session that day on each
-    side), 1 by its unit names and 19 by time order. Every unit of the code's unit table (66,745) is
-    in the rasters (69,727 units), and the units kept here by the code's stability rule are exactly
-    the code's table (symmetric difference 0). Of the code's 26,975 visually selective units, 98.8%
-    are selected here by the rule of fig3b-visually-selective under the code's unit rule (27,024
-    selected, 98.6% of them in the code's list).
+  notes: All 679 sessions match one code session each, 659 directly (one session that day on each side),
+    1 by its unit names and 19 by time order. Every unit of the code's unit table (66,745) is in the rasters
+    (69,727 units), and the units kept here by the code's stability rule are exactly the code's table
+    (symmetric difference 0). Of the code's 26,975 visually selective units, 98.8% are selected here by
+    the rule of fig3b-visually-selective under the code's unit rule (27,022 selected, 98.6% of them in
+    the code's list). On the 9 days whose sessions are matched by time order, the sessions of a day have
+    the same tracker lag and the same regions in the code's tables but different per-unit latencies, so
+    a wrong order would change only the latencies used in those 19 sessions.
   deviations:
-  - The 19 sessions matched by time order share their unit list with the other session of their
-    day, so the match cannot be confirmed from the units; on those days the code's name without a
-    suffix, or with the lower suffix, is taken as the earlier session.
+  - The 19 sessions matched by time order share their unit list with the other session of their day, so
+    the match cannot be confirmed from the units; on those days the code's name without a suffix, or with
+    the lower suffix, is taken as the earlier session.
 - claim: dataset-scale
   outcome: reproduced
   notebook: reproduce_xiao_2024.ipynb
@@ -51,9 +53,9 @@ outcomes:
   - 883.4
   - 13
   - 4564838
-  notes: 679 sessions, 13 monkeys and 883.4 h of raster rows at 1 ms. 4,564,838 fixations overlap
-    an image presentation (before the selection F), within 10% of 4.6 million; the files hold
-    6,572,711 fixations in all and 3,719,241 pass selection F, both outside the tolerance.
+  notes: 679 sessions, 13 monkeys and 883.4 h of raster rows at 1 ms. 4,564,838 fixations overlap an image
+    presentation (before the selection F), within 10% of 4.6 million; the files hold 6,572,711 fixations
+    in all and 3,719,241 pass selection F, both outside the tolerance.
 - claim: areas-per-monkey
   outcome: not_reproduced
   notebook: reproduce_xiao_2024.ipynb
@@ -65,17 +67,16 @@ outcomes:
   - 2
   - 1
   - 1
-  notes: The dandiset holds no electrode, array or region metadata (finding 1), so the criterion's
-    main reading cannot be run. With the code's db/bank_array_regions.csv (the criterion's variant),
-    units were recorded in CIT in 9 monkeys (Bf, Fr, Lo, Ot, Pa, Re, Sw, Ve, Ye) and in AIT in 8 (Bf,
-    Bo, Fr, Na, Oc, Ot, Re, Ve), against 8 and 7 in the paper; V4 (3), V1 (2), V2 (1) and PIT (1)
-    match. The same counts hold for units after U, and the code's array table itself lists 9 and 8
-    monkeys. No monkey falls under the code's rule that drops monkeys with fewer than 5% of the
-    median unit count in a region (smallest 0.213 of the median in CIT and 0.070 in AIT).
+  notes: The dandiset holds no electrode, array or region metadata (finding 1), so the criterion's main
+    reading cannot be run. With the code's db/bank_array_regions.csv (the criterion's variant), units
+    were recorded in CIT in 9 monkeys (Bf, Fr, Lo, Ot, Pa, Re, Sw, Ve, Ye) and in AIT in 8 (Bf, Bo, Fr,
+    Na, Oc, Ot, Re, Ve), against 8 and 7 in the paper; V4 (3), V1 (2), V2 (1) and PIT (1) match. The same
+    counts hold for units after U, and the code's array table itself lists 9 and 8 monkeys. No monkey
+    falls under the code's rule that drops monkeys with fewer than 5% of the median unit count in a region
+    (smallest 0.213 of the median in CIT and 0.070 in AIT).
   deviations:
-  - Regions come from the code's table, the criterion's variant, as the dandiset has none. A unit's
-    bank is (channel - 1) // 32 from its name, as the code's lib/summary_utils.annotate_unit_df
-    computes it.
+  - Regions come from the code's table, the criterion's variant, as the dandiset has none. A unit's bank
+    is (channel - 1) // 32 from its name, as the code's lib/summary_utils.annotate_unit_df computes it.
 - claim: presentation-design
   outcome: reproduced
   notebook: reproduce_xiao_2024.ipynb
@@ -83,13 +84,13 @@ outcomes:
   measured:
   - 418
   - 487
-  notes: 418 sessions have a modal presentation duration of 1.5 s (expected 410, tolerance 41) and
-    487 have 16 x 16 dva images (expected 487). The variant, the longest presentation rounded to
-    1.5 s, gives 296. Other modal durations range from 0.3 to 60 s, and other sizes from 8 x 8 to
-    26 x 26 dva, as the paper says.
+  notes: 418 sessions have a modal presentation duration of 1.5 s (expected 410, tolerance 41) and 487
+    have 16 x 16 dva images (expected 487). The variant, the longest presentation rounded to 1.5 s, gives
+    296. Other modal durations range from 0.3 to 60 s, and other sizes from 8 x 8 to 26 x 26 dva, as the
+    paper says.
   deviations:
-  - The modal duration is computed as the code's script_3b does (durations rounded to 100 ms,
-    those above 200 ms, the mean of the modes), which the claims file's "mode_dur" names.
+  - The modal duration is computed as the code's script_3b does (durations rounded to 100 ms, those above
+    200 ms, the mean of the modes), which the claims file's "mode_dur" names.
 - claim: fig1cde-eye-movements
   outcome: reproduced
   notebook: reproduce_xiao_2024.ipynb
@@ -99,35 +100,42 @@ outcomes:
   - 49.7
   - 5.42
   - 48.5
-  notes: Across the 13 monkeys, fixations last 275.8 +/- 48.5 ms (mean and s.d.), saccades 49.7 +/-
-    4.7 ms and 5.42 +/- 0.93 dva; per-monkey fixation means range from 200.6 (Fr) to 375.1 ms (An).
-    With the 100-ms minimum (variant) fixations last 300.2 +/- 48.3 ms. 877 of 3,644,129 saccades
-    are longer than 100 dva, from fixation positions far off the screen (finding 3); they are kept,
-    as the code keeps them.
+  notes: Across the 13 monkeys, fixations last 275.8 +/- 48.5 ms (mean and s.d.), saccades 49.7 +/- 4.7
+    ms and 5.42 +/- 0.93 dva; per-monkey fixation means range from 200.6 (Fr) to 375.1 ms (An). With the
+    100-ms minimum (variant) fixations last 300.2 +/- 48.3 ms. 877 of 3,644,129 saccades are longer than
+    100 dva, from fixation positions far off the screen (finding 3); they are kept, as the code keeps
+    them. Without the saccades that start or end more than 50 dva from the screen centre (1,508 dropped)
+    the saccade size is 5.33 +/- 0.96 dva, and within 30 dva (10,136 dropped) 5.27 +/- 1.00 dva, both
+    within tolerance.
 - claim: fig1g-fr-follows-presentation
-  outcome: partially_reproduced
+  outcome: not_reproduced
   notebook: reproduce_xiao_2024.ipynb
   output: claim:fig1g-fr-follows-presentation
   notes: With the Methods' unit rule, 418 sessions with 1.5-s presentations, the normalised rate over
-    0.1 to 1.5 s exceeds the rate over the 0.2 s before onset in every area (V1 0.811 against 0.793,
-    V2 0.750 against 0.712, V4 0.746 against 0.610, PIT 0.802 against 0.572, CIT 0.840 against 0.704,
-    AIT 0.817 against 0.727). The criterion asks for separate bootstrap 95% CIs, which holds only in
-    V2 and PIT (one monkey each); in V4, CIT and AIT the pre-onset CI over monkeys is wide (CIT 0.591
-    to 0.805 against 0.797 to 0.877). In V1 the rate 0.3 to 0.5 s after offset (0.871) is above the
-    presentation rate, so it does not return to baseline. The criterion holds in 2 of 6 areas; the
-    code's unit rule gives the same. The response rises after onset in every area, so the effect is
-    present but holds in part.
+    0.1 to 1.5 s exceeds the rate over the 0.2 s before onset in every area (V1 0.811 against 0.793, V2
+    0.750 against 0.712, V4 0.746 against 0.610, PIT 0.802 against 0.572, CIT 0.840 against 0.704, AIT
+    0.817 against 0.727). The criterion asks for separate bootstrap 95% CIs, which holds only in V2 and
+    PIT (one monkey each); in V4, CIT and AIT the pre-onset CI over monkeys is wide (CIT 0.591 to 0.805
+    against 0.797 to 0.877). The code's unit rule gives the same. The paired difference, presentation
+    minus pre-onset, has a 95% CI above zero in V2, PIT, CIT and AIT, and one that includes zero in V1
+    (0.018, -0.045 to 0.076) and V4 (0.136, -0.099 to 0.294). In V1 the rate 0.3 to 0.5 s after offset
+    (0.871) is above the presentation rate, so it does not return to baseline, and one of the two V1 monkeys
+    (Pa) fires less during presentations than before onset (0.764 against 0.799); in V4 one of three (Bf,
+    0.757 against 0.857). The next onset follows an offset by at least 516 ms in 95% of presentations
+    (median 879 ms), so the after-offset window mostly precedes it. The criterion holds in 2 of 6 areas,
+    and in V1 neither the rise nor the return holds, so the claim that this happens in every area is not
+    reproduced.
   deviations:
-  - The rates are 200-ms windows every 50 ms (script_3b, t_win 200, t_step 50); the pre-onset window
-    is the one centred at -100 ms, the presentation windows those centred from 200 to 1400 ms, and
-    the after-offset window the one centred at 1900 ms, which cover the criterion's windows.
+  - The rates are 200-ms windows every 50 ms (script_3b, t_win 200, t_step 50); the pre-onset window is
+    the one centred at -100 ms, the presentation windows those centred from 200 to 1400 ms, and the after-offset
+    window the one centred at 1900 ms, which cover the criterion's windows.
 - claim: fig2b-face-neurons
   outcome: blocked
   blocked_by: other
-  notes: Not run within the run's five hours. The face classification of script_1a needs each
-    unit's RF from db/per_unit_rf.csv.gz and the face ROIs of db/ROIs (masks and boxes per image,
-    dilated by the RF size), applied per unit and fixation; it was not implemented in the time.
-    The inputs are public at the pinned commit, so a later attempt can test it.
+  notes: Not run within the run's five hours. The face classification of script_1a needs each unit's RF
+    from db/per_unit_rf.csv.gz and the face ROIs of db/ROIs (masks and boxes per image, dilated by the
+    RF size), applied per unit and fixation; it was not implemented in the time. The inputs are public
+    at the pinned commit, so a later attempt can test it.
 - claim: fig2b-fsi-correlated
   outcome: blocked
   blocked_by: other
@@ -154,119 +162,154 @@ outcomes:
   output: claim:fig3b-visually-selective
   measured:
   - 63734
-  - 26261
+  - 26257
   - 41.2
-  notes: Every reading run is within tolerance. With the Methods' unit rule and the code's latencies
-    (reading b), 26,261 of 63,734 units (41.2%; 41.4% of the 63,469 valid) are selective. With the
-    code's unit rule, 27,024 of 66,745 (40.5%; 40.7% of the 66,347 valid), against 26,975 of 66,260
-    (40.7%) in the paper. With the region-default latencies (reading c, t-test P) 26,607 and 27,390.
-    The one-tailed t-test P in place of the permutation gives 26,434 and 27,218. Under the four other
-    seeds (t-test P, Methods' unit rule) 26,415 to 26,434 units are selective, against 26,434 under the
-    claim's seed. By monkey the fraction ranges from 0.074 (Bf) to 0.704 (Ye).
+  notes: Every reading run is within tolerance. With the Methods' unit rule and the code's latencies (reading
+    b), 26,257 of 63,734 units (41.2%; 41.4% of the 63,469 valid) are selective. With the code's unit
+    rule, 27,022 of 66,745 (40.5%; 40.7% of the 66,347 valid), against 26,975 of 66,260 (40.7%) in the
+    paper. With the region-default latencies (reading c, t-test P) 26,607 and 27,390. The one-tailed t-test
+    P in place of the permutation gives 26,434 and 27,218. Under the four other seeds (t-test P, Methods'
+    unit rule) 26,415 to 26,431 units are selective, against 26,434 under the claim's seed. The largest
+    permutation P that the BKY step rejects is 0.0120, above the 0.0010 floor of 1,000 permutations. Without
+    the 11 sessions whose clock was not established, 26,132 of 62,847 units (41.6%) are selective. By
+    monkey the fraction ranges from 0.074 (Bf) to 0.704 (Ye).
   deviations:
-  - Latency reading (a), re-estimating each unit's latency from the data as the Methods describe,
-    was not run for time; readings (b) and (c) were.
-  - The per-unit permutation test uses 1,000 permutations (P floor 0.001), where the code uses
-    10,000, to fit the run's time.
-  - One pass over the sessions serves all claims. Its generators are default_rng([seed, i]) for
-    session i with the seed of fig3b-visually-selective, and the seed check uses that seed plus
-    1000 to 4000; the check recomputes the 200-ms self-consistency and uses the t-test P, since the
-    permutations were run under the claim's seed only.
+  - Latency reading (a), re-estimating each unit's latency from the data as the Methods describe, was
+    not run for time; readings (b) and (c) were.
+  - The per-unit permutation test of r > 0 uses 1,000 permutations (P floor 0.001), where the code uses
+    10,000, to keep the notebook within its time limit; with 10,000 for this test too the pass was estimated
+    at about an hour. The floor is below the largest P the selection rejects (0.012).
+  - One pass over the sessions serves all claims except fig4c. Its generators are default_rng([seed, i])
+    for session i with the seed of fig3b-visually-selective, and the seed check uses that seed plus 1000
+    to 4000; the check recomputes the 200-ms self-consistency and uses the t-test P, since the permutations
+    were run under the claim's seed only.
+  - The Methods' unit rule ("mean rates differing by more than 50% between halves") is taken as the second-half
+    rate outside 0.5 to 1.5 times the first-half rate; the Methods give no base for the percentage. The
+    code's rule, run as the variant, gives the same outcome.
 - claim: fig3c-gaze-specific
   outcome: reproduced
   notebook: reproduce_xiao_2024.ipynb
   output: claim:fig3c-gaze-specific
   measured:
   - 96.4
-  - 66.1
-  notes: Of 26,261 selective units (Methods' unit rule), 96.4% have higher return than same-image
-    self-consistency and 66.1% significantly so, with FDR over all units after U as the criterion
-    says; the code's unit rule gives 96.0% and 65.2%. Both are within tolerance of 95.7% and 60.7%
-    (up to 66.77%). With FDR over the selective units only, 75.6%. Per monkey the fraction higher
-    ranges from 84.4% (Bf) to 99.4% (Ye).
+  - 65.7
+  notes: Of 26,257 selective units (Methods' unit rule), 96.4% have higher return than same-image self-consistency
+    and 65.7% significantly so, with 10,000 permutations and FDR over all units after U as the criterion
+    says; the code's unit rule gives 96.0% and 64.6%. Both are within tolerance of 95.7% and 60.7% (up
+    to 66.77%); the significant fraction is 1.1 points under the upper bound. With FDR over the selective
+    units only, 75.6%. Per monkey the fraction higher ranges from 84.4% (Bf) to 99.4% (Ye). The permutation
+    test was run under the claim's seed only.
   deviations:
-  - 1,000 permutations in place of 10,000, and the null keeps each pair's drawn orientation where
-    the code redraws it in each permutation.
+  - The null keeps each pair's drawn orientation where the code redraws it in each permutation.
+  - The pass uses the seed of fig3b-visually-selective, as for that claim.
 - claim: fig3e-example-neuron
   outcome: reproduced
   notebook: reproduce_xiao_2024.ipynb
   output: claim:fig3e-example-neuron
   measured:
-  - 0.562
-  - 0.281
-  - 0.594
-  - 0.341
-  notes: With plain return pairs (19,034 current and 14,976 previous, 10,000 drawn) the values are
-    0.562, 0.281, 0.594 and 0.341, all within tolerance; under the four other seeds they range 0.545
-    to 0.569, 0.276 to 0.298, 0.585 to 0.594 and 0.342 to 0.351, all within tolerance. With
-    decorrelated pairs they are 0.529, 0.135, 0.565 and 0.212, two outside. The criterion accepts
-    either reading.
+  - 0.563
+  - 0.301
+  - 0.59
+  - 0.339
+  notes: With plain return pairs (19,034 current and 14,976 previous, 10,000 drawn) the values are 0.563,
+    0.301, 0.590 and 0.339, all within tolerance; under the four other seeds they range 0.545 to 0.569,
+    0.276 to 0.298, 0.585 to 0.594 and 0.342 to 0.351, all within tolerance. With decorrelated pairs they
+    are 0.529, 0.135, 0.565 and 0.212, two outside. The criterion accepts either reading.
 - claim: fig3h-gaze-specific-dynamics
   outcome: reproduced
   notebook: reproduce_xiao_2024.ipynb
   output: claim:fig3h-gaze-specific-dynamics
-  notes: In every area, current-return self-consistency exceeds previous-return self-consistency
-    in significant bins after fixation onset (V1 6, V2 12, V4 13, PIT 9, CIT 13, AIT 11 bins; first at
-    50 to 125 ms) and previous exceeds current in significant bins before onset (V1 9, V2 15, V4 15,
-    PIT 4, CIT 15, AIT 15 bins). The code's two-sided test gives the same. Under the four other seeds
-    (2,000 permutations) the counts are the same, except V1 with 7 bins before onset under one seed.
-    Monkeys per area after the 5% rule are V1 2, V2 1, V4 3, PIT 1, CIT 7 and AIT 7.
+  notes: In every area, current-return self-consistency exceeds previous-return self-consistency in significant
+    bins after fixation onset (V1 6, V2 12, V4 13, PIT 9, CIT 13, AIT 11 bins; first at 50 to 125 ms)
+    and previous exceeds current in significant bins before onset (V1 9, V2 15, V4 15, PIT 4, CIT 15,
+    AIT 15 bins). The code's two-sided test gives the same. Under the four other seeds (2,000 permutations)
+    the counts are the same, except V1 with 6 or 7 bins after onset and 8 or 9 before. The code's reading
+    of T (a 50-ms moving average every 10 ms, same pairs) also gives significant bins in both directions
+    in every area (16 to 32 after onset, 12 to 38 before). Monkeys per area after the 5% rule are V1 2,
+    V2 1, V4 3, PIT 1, CIT 7 and AIT 7.
   deviations:
-  - The FDR is taken over the bins and both directions of each area together (two-stage BKY at
-    0.01), the claims file's "per analysis".
+  - The FDR is taken over the bins and both directions of each area together (two-stage BKY at 0.01),
+    the claims file's "per analysis".
 - claim: ed2a-within-between
   outcome: reproduced
   notebook: reproduce_xiao_2024.ipynb
   output: claim:ed2a-within-between
-  notes: Pooled over areas (the first reading), within-presentation pairs (24,841 units) and
-    between-presentation pairs (22,416 units) each show 13 significant current-above-previous bins
-    after onset and 15 previous-above-current bins before. Per area, within-presentation pairs hold
-    in all six areas; between-presentation pairs hold in five, and PIT (147 units, one monkey) has no
-    significant bin.
+  notes: Pooled over areas (the first reading), within-presentation pairs (24,853 units) and between-presentation
+    pairs (22,405 units) each show 13 significant current-above-previous bins after onset and 15 previous-above-current
+    bins before; with the code's reading of T, 31 and 38 (within) and 30 and 38 (between). Per area with
+    the Methods' T, within-presentation pairs hold in all six areas; between-presentation pairs hold in
+    five, and PIT (145 units, one monkey) has no significant bin. With the code's T, PIT between-presentation
+    pairs have 2 significant bins after onset and 3 before, so both pair types hold in every area.
 - claim: ed2bc-zeroth-vs-nonzeroth
   outcome: partially_reproduced
   notebook: reproduce_xiao_2024.ipynb
   output: claim:ed2bc-zeroth-vs-nonzeroth
   measured:
-  - 0.289
-  - 0.272
-  - 0.030
+  - 0.294
+  - 0.276
+  - 0.032
   - 0.077
-  notes: Across the selective units with values in both conditions (23,179 and 25,565), r between
-    zeroth- and nonzeroth-fixation self-consistency is 0.289 for return pairs (expected 0.28, within
-    0.028) and 0.272 for same-image pairs (expected 0.35, outside 0.035). Zeroth minus nonzeroth is
-    0.030 for return and 0.077 for same-image by mean (both within tolerance), 0.056 and 0.074 by
-    median. The Wilcoxon P values are 2.7e-178 and 0, below the paper's bounds. Three of the four
-    expected values and both tests hold; the same-image correlation does not, so the criterion as
-    written is not met and the finding holds in part.
+  notes: Across the selective units with values in both conditions (23,154 and 25,556), r between zeroth-
+    and nonzeroth-fixation self-consistency is 0.294 for return pairs (expected 0.28, within 0.028) and
+    0.276 for same-image pairs (expected 0.35, outside 0.035). Zeroth minus nonzeroth is 0.032 for return
+    and 0.077 for same-image by mean (both within tolerance), 0.056 and 0.073 by median. The Wilcoxon
+    P values are 1.3e-187 and 0, below the paper's bounds. The median selective unit has 42 zeroth-fixation
+    return pairs and 522 same-image pairs (5th percentiles 0 and 6). Requiring a minimum number of zeroth
+    pairs raises both r values (at least 50 pairs 0.562 and 0.467, at least 200 0.636 and 0.545, at least
+    1,000 0.681 and 0.660), and taking only the first nonzeroth fixation gives 0.248 and 0.409; no reading
+    run puts both r values within tolerance. Three of the four expected values and both tests hold under
+    the code's reading; the same-image correlation does not, so the finding holds in part.
+  deviations:
+  - Nonzeroth fixations are all selected fixations whose index in their presentation is not 0, as the
+    code's script_2d does with ifix_sel 1 (m = Fixation index == 0, inverted) on the fixation table of
+    script_0a, where the index starts at 0 only in presentations with a zeroth fixation. The code applies
+    no minimum pair count beyond two pairs. The first nonzeroth fixation only, and minimum pair counts,
+    are shown as variants.
 - claim: fig4a-spatial-precision
   outcome: partially_reproduced
   notebook: reproduce_xiao_2024.ipynb
   output: claim:fig4a-spatial-precision
-  notes: The median self-consistency at 0.25 dva is the highest in V2 (0.243), V4 (0.316), CIT (0.268)
-    and AIT (0.217). In V1 (0.200 against 0.205 at 0.5 dva) and PIT (0.287 against 0.289) the value at
-    0.5 dva is higher, by less than the bootstrap m.a.d. (largest 0.019 and 0.011). From 0.5 dva on the
-    values fall in every area to 0.040 to 0.118 at 16 dva, and no rise exceeds the m.a.d. By the
-    criterion this is the partial case, holding down to 0.5 dva in V1 and PIT.
+  notes: The median self-consistency at 0.25 dva is the highest in V2 (0.238), V4 (0.315), CIT (0.265)
+    and AIT (0.217). In V1 (0.201 against 0.206 at 0.5 dva) and PIT (0.285 against 0.287) the value at
+    0.5 dva is higher, by less than the bootstrap m.a.d. (largest 0.0205 and 0.0138). From 0.5 dva on
+    the values fall in every area to 0.041 to 0.115 at 16 dva, and no rise exceeds the m.a.d. By the criterion
+    this is the partial case, holding down to 0.5 dva in V1 and PIT.
 - claim: fig4c-no-integration
-  outcome: blocked
-  blocked_by: other
-  notes: Not run within the run's five hours. The trial-level self-consistency of script_3a (200-ms
-    bins every 50 ms over 1.5-s presentations, bins paired through the fixations that overlap them)
-    needs its own pass over the rasters, which was not implemented in the time.
+  outcome: not_reproduced
+  notebook: reproduce_xiao_2024.ipynb
+  output: claim:fig4c-no-integration
+  notes: 418 sessions with 1.5-s presentations; 17,951 selective units (Methods' unit rule) with valid
+    values in every window from 0 to 1.45 s; PIT (13 units after the selection) is below the code's 25-unit
+    minimum, so five areas are judged. Return exceeds same-image and same-image exceeds distant self-consistency
+    in all 30 windows in V4 and CIT (reading a), and in 27 (V1), 23 (V2) and 29 (AIT) of 30 windows elsewhere.
+    The 95% CIs are apart in at most 17 of 30 windows (CIT; V1 2, V2 3, V4 10, AIT 0), so reading (b)
+    holds in no area. Under the four other seeds reading (a) holds in V4 and CIT each time, in AIT under
+    two, and never in V1 or V2, so the outcome is the same under all five. From the first window, centred
+    at image onset, to the last, return self-consistency rises in every area (from 0.008 to 0.064, to
+    0.098 to 0.140); the paper's drop over the presentation is not seen on this measure, whose first window
+    precedes most of the response. The three measures differ in most windows, but neither reading holds
+    in every area.
+  deviations:
+  - Trial-level self-consistency as script_3a computes it (200-ms windows centred every 50 ms, presentations
+    of the modal 1.5-s duration holding a selected fixation, bins paired through the selected fixations
+    overlapping them, same-image pairs of presentations over all windows, at most 10,000 pairs with a
+    random order). Units are the visually selective ones of fig3b under the Methods' unit rule, where
+    Summary/Fig 4c reads the code's list (98.8% of which are selected here).
+  - Its generator is default_rng([seed, i]) for session i with the claim's seed, and the seed check recomputes
+    the pair subsets under that seed plus 1000 to 4000.
 - claim: fig5ab-latency
   outcome: blocked
   blocked_by: other
   notes: Not run within the run's five hours. The claim needs each unit's latency re-estimated as the
-    crossing point of the decorrelated previous- and current-return time courses with 200 bootstraps
-    at 10-ms resolution; this attempt computed the time courses at 25-ms steps without bootstraps.
-    The code's db/per_unit_latency-fix_on.csv.gz holds imputed latencies used as response windows,
-    not the fix_on_latency-more estimates the claim's code reading names.
+    crossing point of the decorrelated previous- and current-return time courses with 200 bootstraps at
+    10-ms resolution; this attempt computed the time courses at 25-ms steps without bootstraps. The code's
+    db/per_unit_latency-fix_on.csv.gz holds imputed latencies used as response windows, not the fix_on_latency-more
+    estimates the claim's code reading names.
 - claim: fig5c-fixation-faster-than-image
   outcome: blocked
   blocked_by: other
-  notes: Depends on fig5ab-latency, and also needs the image-onset latencies, neither run within the
-    time limit.
+  notes: Depends on fig5ab-latency, and also needs the image-onset latencies, neither run within the time
+    limit.
 - claim: fig5f-no-individual-face-prediction
   outcome: blocked
   blocked_by: other
@@ -274,17 +317,16 @@ outcomes:
 - claim: fig5hi-no-individual-feature-prediction
   outcome: blocked
   blocked_by: other
-  notes: Not run within the run's five hours. The matched-saccade control of script_2b (per return
-    pair two match saccades, then a per-unit, per-bin permutation test) was not implemented in the
-    time.
+  notes: Not run within the run's five hours. The matched-saccade control of script_2b (per return pair
+    two match saccades, then a per-unit, per-bin permutation test) was not implemented in the time.
 - claim: fig6b-models-predict-free-viewing
   outcome: blocked
   blocked_by: not_runnable
-  notes: Not attempted. The model needs features of the timm vit_large_patch16_384 network for a
-    4 x 4 dva patch around each of about 3.7 million selected fixations, and the RF maps of the
-    dependent claims a 15 x 15 grid of patches per fixation; the code's README says caching these
-    features takes about 200 GB, beyond the runner's 84 GB of free disk, and the network runs on 4
-    CPUs here without a GPU. The images are public on OSF (https://osf.io/sde8m/).
+  notes: Not attempted. The model needs features of the timm vit_large_patch16_384 network for a 4 x 4
+    dva patch around each of about 3.7 million selected fixations, and the RF maps of the dependent claims
+    a 15 x 15 grid of patches per fixation; the code's README says caching these features takes about
+    200 GB, beyond the runner's 84 GB of free disk, and the network runs on 4 CPUs here without a GPU.
+    The images are public on OSF (https://osf.io/sde8m/).
 - claim: fig6d-example-rf
   outcome: blocked
   blocked_by: not_runnable
@@ -304,40 +346,332 @@ outcomes:
 findings:
 - kind: metadata_insufficient
   severity: major
-  statement: The raster files hold a 1-ms count array and unit names only. They have no electrodes
-    table, device, electrode group, array or region, and the descriptions of the rasters and unit
-    names are "TODO". The region of each unit, which every per-area analysis of the paper needs,
-    can be obtained only from the paper's code (db/bank_array_regions.csv, with the bank computed
-    from the unit name).
+  statement: The raster files hold a 1-ms count array and unit names only. They have no electrodes table,
+    device, electrode group, array or region, and the descriptions of the rasters and unit names are "TODO".
+    The region of each unit, which every per-area analysis of the paper needs, can be obtained only from
+    the paper's code (db/bank_array_regions.csv, with the bank computed from the unit name).
   notebook: reproduce_xiao_2024.ipynb
   output: finding-no-regions
 - kind: identifier_missing
   severity: minor
-  statement: The dandiset names sessions by date and time (ses-20211029T140948), while the paper's
-    code and its tables name them by date with a suffix (Bf211029_2). On days with one session the
-    match is direct, but 19 sessions on days with several share their unit list with the other
-    sessions of the day and can be matched to the code's names only by assuming the suffixes follow
-    time order.
+  statement: The dandiset names sessions by date and time (ses-20211029T140948), while the paper's code
+    and its tables name them by date with a suffix (Bf211029_2). On days with one session the match is
+    direct, but 19 sessions on days with several share their unit list with the other sessions of the
+    day and can be matched to the code's names only by assuming the suffixes follow time order.
   notebook: reproduce_xiao_2024.ipynb
   output: finding-session-names
 - kind: other
   about: data
   severity: minor
-  statement: Some fixation positions lie thousands of dva from the screen centre. In 22 sessions
-    877 saccades between consecutive fixations in a presentation exceed 100 dva, up to 15,497 dva;
-    in session Pa210217 488 of 2,008 fixations are more than 50 dva from the centre, with x up to
-    12,093 dva. The values are evidently not gaze positions and are easy to exclude.
+  statement: Some fixation positions lie thousands of dva from the screen centre. In 22 sessions 877 saccades
+    between consecutive fixations in a presentation exceed 100 dva, up to 15,497 dva; in session Pa210217
+    488 of 2,008 fixations are more than 50 dva from the centre, with x up to 12,093 dva. The values are
+    evidently not gaze positions and are easy to exclude.
   notebook: reproduce_xiao_2024.ipynb
   output: finding-fixation-positions
 - kind: metadata_insufficient
   severity: minor
-  statement: The presentation positions (intervals/presentations/position) carry no unit, and the
-    image files list the images by file name without holding them (the stimulus template data has
-    shape 0 x 0 x 0); the images are on OSF, which the dandiset links. The values are consistent
-    with dva, the unit of the fixation positions.
+  statement: The presentation positions (intervals/presentations/position) carry no unit, and the image
+    files list the images by file name without holding them (the stimulus template data has shape 0 x
+    0 x 0); the images are on OSF, which the dandiset links. The positions range from -11 to 11 in x and
+    -8.5 to 8.5 in y, and a median 92.8% of fixations measured from them land inside the image in dva,
+    so the values are consistent with dva, the unit of the fixation positions.
   notebook: reproduce_xiao_2024.ipynb
   output: finding-no-regions
 - kind: code_mismatch
-  statement: The paper reports CIT recordings in eight monkeys and AIT recordings in seven, but the
-    code's array table (db/bank_array_regions.csv) and the units it assigns give nine (Bf, Fr, Lo,
-    Ot, Pa, Re, Sw, Ve, Ye) and eight (Bf, Bo, Fr, Na, Oc, Ot, Re, Ve).
+  statement: The paper reports CIT recordings in eight monkeys and AIT recordings in seven, but the code's
+    array table (db/bank_array_regions.csv) and the units it assigns give nine (Bf, Fr, Lo, Ot, Pa, Re,
+    Sw, Ve, Ye) and eight (Bf, Bo, Fr, Na, Oc, Ot, Re, Ve).
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: The spike rasters (processing/ecephys/rasters, a TimeSeries of counts in 1-ms rows) give
+    a rate of 0.001, the row spacing in seconds, where NWB's rate is in Hz (1,000 here). Read as stored,
+    a 0.94-h session would span 107 years. The starting time is 0 s in all 679 sessions, and the row count
+    matches the recording length at 1 ms.
+  notebook: reproduce_xiao_2024.ipynb
+  output: finding-raster-rate
+verifications:
+- date: '2026-12-10'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The first executed notebook with the conclusion cells and the summary removed, the
+    helper module xiao2024.py and the claims file, with the paper's full text. The verifier tested helper
+    functions on synthetic inputs (return_pairs, window_rates, presentation_duration, exclude_rare, bky,
+    and the null rates of hier_perm, perm_p_rsc and perm_p_diff) and checked the dandiset's asset list
+    and metadata. It had no attempt record. Its report is transcripts/xiao-2024/verifier-1-report.md.
+  results:
+  - claim: code-db-link
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 18: all 679 sessions match, and 100% of the code''s units are found. The code''s stability
+      rule run here gives exactly db/units.csv.gz (symmetric difference 0). 98.8% of the code''s visually
+      selective units are selected here, against a bar of 90%. Caveat: 19 sessions are matched by time
+      order alone. (Problem 10) For the 19 sessions matched by time order, same-day latency and lag tables
+      could be swapped without detection.'
+    response: 'The notebook now compares the code''s tables between the sessions of each of the 9 days
+      matched by time order: the tracker lag and the regions are the same within each day, and the per-unit
+      latencies differ, so a wrong order would change only the latencies of those 19 sessions. This is
+      in the notes. Outcome unchanged (27,022 selected after the re-run, 98.8% of the code''s list).'
+  - claim: dataset-scale
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 20: 679 sessions, 13 monkeys, 883.4 h. Fixations overlapping a presentation number 4,564,838,
+      inside 4.6M +/- 0.46M. The other two counts fall outside, and the criterion allows either a before-F
+      or an after-F count. (Problem 11) The paper''s "fixations on ... images" supports the notebook''s
+      choice.'
+    response: No change.
+  - claim: areas-per-monkey
+    agrees: true
+    outcome: not_reproduced
+    reason: The main reading cannot run, since the asset metadata has no anatomy or electrode location.
+      The variant, using the code's region table, gives CIT 9 and AIT 8 monkeys against the paper's 8
+      and 7, and the criterion requires an exact match. The code's array table gives the same 9 and 8.
+      It asked for the unit counts per monkey in the extra CIT and AIT monkeys, to see whether a per-plot
+      inclusion explains 8 and 7.
+    response: The notebook now prints the unit counts of every monkey in CIT and AIT, before and after
+      U. The smallest are Re (416) and Ve (591) in CIT and Ot (200) and Fr (623) in AIT, all above the
+      code's 5% rule, so no inclusion rule in the code singles out the extra monkeys. Outcome unchanged.
+  - claim: presentation-design
+    agrees: true
+    outcome: reproduced
+    reason: 418 sessions have a modal duration of 1.5 s (410 +/- 41), and 487 have 16 x 16 dva images.
+      The ranges also match.
+    response: No change.
+  - claim: fig1cde-eye-movements
+    agrees: true
+    outcome: reproduced
+    reason: Across monkeys, fixation 275.8 +/- 48.5 ms, saccade 49.7 +/- 4.7 ms, saccade size 5.42 +/-
+      0.93 dva, all within tolerance. (Problem 7) 877 saccades longer than 100 dva are kept in the saccade-size
+      means; by its bound the shift is at most about 0.3 dva, inside tolerance, but the notebook does
+      not test it. It asked for the saccade size per monkey after excluding fixations outside the screen.
+    response: The notebook now gives the saccade size per monkey without saccades that start or end more
+      than 50 dva (5.33 +/- 0.96) or 30 dva (5.27 +/- 1.00) from the screen centre; both are within tolerance.
+      Outcome unchanged.
+  - claim: fig1g-fr-follows-presentation
+    agrees: false
+    outcome: not_reproduced
+    reason: The rule holds only in V2 and PIT. In V4, CIT and AIT the bootstrap CIs over monkeys for the
+      pre-onset and presentation windows overlap. In V1 the rate after offset (0.871) is above the presentation
+      rate (0.811). The point estimates rise in every area, so the failure comes mostly from the criterion's
+      strict rule that the CIs must not overlap. (Problem 9) The rule of non-overlapping marginal CIs
+      ignores that the bootstrap is paired across windows, the pre-onset window may include the fixation-dot
+      period, and the plot omits exclude_rare. It asked for the intervals from offset to the next onset,
+      the per-monkey values and a CI of the paired difference.
+    response: 'The outcome is changed from partially_reproduced to not_reproduced, as the verifier gives
+      it: the criterion requires every area and has no partial case, it holds in 2 of 6, and in V1 neither
+      the rise nor the return to baseline holds. The notebook now prints the per-monkey values, the paired
+      difference with its CI (above zero in V2, PIT, CIT and AIT; including zero in V1 and V4) and the
+      offset-to-onset intervals (at least 516 ms in 95% of presentations), and the plot applies exclude_rare.
+      The fixation dot cannot be located in the files, so the pre-onset window is kept as the criterion
+      gives it.'
+  - claim: fig2b-face-neurons
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked (other: not run in the time limit). Not a data limit: the archive holds the rasters,
+      ClusterFix fixations and saccades, and image names per presentation, and the face ROIs and RF table
+      are code-repo inputs the claims file allows. All of it could be tested.'
+    response: Agreed that the data allow it. The face classification was not implemented in this revision
+      either, whose time went to the outputs the verifier asked for and to fig4c; the claim stays blocked
+      for time and a later attempt can test it.
+  - claim: fig2b-fsi-correlated
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked (other: not run in the time limit). Not a data limit: the archive holds the rasters,
+      ClusterFix fixations and saccades, and image names per presentation, and the face ROIs and RF table
+      are code-repo inputs the claims file allows. All of it could be tested.'
+    response: Agreed that the data allow it. The face classification was not implemented in this revision
+      either, whose time went to the outputs the verifier asked for and to fig4c; the claim stays blocked
+      for time and a later attempt can test it.
+  - claim: fig2b-few-fsi-differ
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked (other: not run in the time limit). Not a data limit: the archive holds the rasters,
+      ClusterFix fixations and saccades, and image names per presentation, and the face ROIs and RF table
+      are code-repo inputs the claims file allows. All of it could be tested.'
+    response: Agreed that the data allow it. The face classification was not implemented in this revision
+      either, whose time went to the outputs the verifier asked for and to fig4c; the claim stays blocked
+      for time and a later attempt can test it.
+  - claim: fig2e-face-responses-follow-fixation
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked (other: not run in the time limit). Not a data limit: the archive holds the rasters,
+      ClusterFix fixations and saccades, and image names per presentation, and the face ROIs and RF table
+      are code-repo inputs the claims file allows. All of it could be tested.'
+    response: Agreed that the data allow it. The face classification was not implemented in this revision
+      either, whose time went to the outputs the verifier asked for and to fig4c; the claim stays blocked
+      for time and a later attempt can test it.
+  - claim: fig2e-face-adaptation
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked (other: not run in the time limit). Not a data limit: the archive holds the rasters,
+      ClusterFix fixations and saccades, and image names per presentation, and the face ROIs and RF table
+      are code-repo inputs the claims file allows. All of it could be tested.'
+    response: Agreed that the data allow it. The face classification was not implemented in this revision
+      either, whose time went to the outputs the verifier asked for and to fig4c; the claim stays blocked
+      for time and a later attempt can test it.
+  - claim: ed1-large-saccades
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked (other: not run in the time limit). Not a data limit: the archive holds the rasters,
+      ClusterFix fixations and saccades, and image names per presentation, and the face ROIs and RF table
+      are code-repo inputs the claims file allows. All of it could be tested.'
+    response: Agreed that the data allow it. The face classification was not implemented in this revision
+      either, whose time went to the outputs the verifier asked for and to fig4c; the claim stays blocked
+      for time and a later attempt can test it.
+  - claim: fig3b-visually-selective
+    agrees: true
+    outcome: reproduced
+    reason: With the code's U, 66,745 units and 27,024 selective (40.5% of units after U, 40.7% of valid
+      units); with the Methods' U, 63,734 and 26,261 (41.2%). All within tolerance, and stable across
+      seeds. Latency reading (a) was not run. (Problem 3) Reading (b) is the paper's own output table
+      and reading (c), the region defaults, gives similar counts (26,607). (Problem 5) The raster starting_time
+      is never read; row 0 is assumed to be t = 0, and the 12 sessions where no clock check passed are
+      still included. (Problem 8) "More than 50% different" is implemented as h2/h1 in [0.5, 1.5] without
+      being stated as an assumption; both U readings give the same outcomes.
+    response: 'The pass now reads the rasters'' starting_time: it is 0 s in all 679 sessions (its rate
+      attribute is 0.001, recorded as finding 6). Without the 11 sessions where no clock check passed
+      in the re-run, 26,132 of 62,847 units (41.6%) are selective. The reading of the 50% rule is now
+      stated in the helper and as a deviation. Reading (a) is still not run, for time. After the re-run,
+      26,257 of 63,734 (41.2%). Outcome unchanged.'
+  - claim: fig3c-gaze-specific
+    agrees: true
+    outcome: reproduced
+    reason: 96.4% (Methods U) or 96.0% (code U) have return above same-image self-consistency, against
+      95.7 +/- 9.6; 66.1% or 65.2% are significant with FDR over all units, against 60.7 +/- 6.07. Both
+      significant fractions are close to the 66.77 upper bound, and they come from 1,000 permutations.
+      (Problem 1) The per-unit tests use 1,000 permutations where the claims file and the code use 10,000,
+      which the notebook states but does not justify; it coarsens P to a floor of 1/1001 before the BKY
+      step, so the outcome is fragile. It asked for the significant fraction with 10,000 permutations.
+    response: 'The test of return against same-image self-consistency now uses 10,000 permutations: 65.7%
+      (Methods U) and 64.6% (code U) are significant, within tolerance. The test of r > 0 for the selection
+      keeps 1,000, since 10,000 for both put the notebook at about an hour; the notebook says so and shows
+      that the largest P the selection rejects (0.012) is above the floor (0.001). Outcome unchanged.'
+  - claim: fig3e-example-neuron
+    agrees: true
+    outcome: reproduced
+    reason: Plain pairs give 0.562, 0.281, 0.594 and 0.341, all within tolerance and stable over four
+      seeds. Decorrelated pairs fail (0.135 against 0.29), but the criterion accepts either.
+    response: No change in the analysis. After the re-run (the generator's sequence moved with the added
+      measures), plain pairs give 0.563, 0.301, 0.590 and 0.339, all within tolerance.
+  - claim: fig3h-gaze-specific-dynamics
+    agrees: true
+    outcome: reproduced
+    reason: Every area has significant current-above-previous bins after onset (6 to 13) and previous-above-current
+      bins before onset (4 to 15). The two-sided variant gives the same, and the result is stable over
+      seeds. (Problem 4) Only the Methods time-course reading (50-ms bins in 25-ms steps) is run; the
+      claim asks for both readings of T, and the code's 10-ms moving average is not run.
+    response: 'The code''s reading of T (50-ms moving average sampled every 10 ms, script_0b and script_2a)
+      is now run on the same pairs and units: every area has significant bins in both directions (16 to
+      32 after onset, 12 to 38 before). Outcome unchanged.'
+  - claim: ed2a-within-between
+    agrees: true
+    outcome: reproduced
+    reason: 'Pooled reading: within and between pairs each have 13 bins after onset and 15 before. Per
+      area, PIT between-presentation has 0 significant bins, so only the pooled reading holds. (Problem
+      4) The code''s T reading is not run.'
+    response: The code's reading of T is now run for both pair types, pooled and per area. Pooled, both
+      hold (31 and 38 bins within, 30 and 38 between); per area, PIT between-presentation pairs have 2
+      bins after onset and 3 before, so under that reading every area holds too. Outcome unchanged.
+  - claim: ed2bc-zeroth-vs-nonzeroth
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Return: r 0.289, mean difference 0.030, P = 2.7e-178, all pass. Same-image: mean difference
+      0.077 and P = 0 pass, but r = 0.272 is outside 0.35 +/- 0.035, and the criterion requires both r
+      values. (Problem 2, could affect a conclusion) "Nonzeroth" is taken as all fixations with ord >=
+      1; no reading of script_2d ifix_sel 1 is checked, and it might mean only the first nonzeroth fixation.
+      No minimum pair count is applied and no pairs-per-unit output is shown; zeroth-only same-image pairs
+      are few per unit, which would attenuate r across units and could explain the failing 0.272. It asked
+      for the distribution of zeroth-only pair counts per unit, r with a minimum pair count, and the first-nonzeroth-only
+      reading.'
+    response: 'script_2d with ifix_sel 1 keeps every fixation whose Fixation index is not 0 (m = index
+      == 0, inverted), and script_0a numbers fixations from 0 only in presentations with a zeroth fixation,
+      so the notebook''s reading is the code''s; this is now a deviation citing both. The notebook now
+      prints the pair counts per unit (median 42 zeroth return pairs and 522 same-image pairs), r with
+      at least 50, 200 and 1,000 zeroth pairs, and the first-nonzeroth-only reading. A minimum count raises
+      both r values well above the expected ones (0.562 and 0.467 at 50 pairs), and the first nonzeroth
+      fixation gives 0.248 and 0.409; no reading puts both within tolerance. Outcome unchanged (re-run:
+      0.294 and 0.276).'
+  - claim: fig4a-spatial-precision
+    agrees: true
+    outcome: partially_reproduced
+    reason: In V1 and PIT the 0.5 dva value is the highest, not the 0.25 dva value (0.205 against 0.200,
+      and 0.289 against 0.287). No rise exceeds the m.a.d. in any area. This meets the criterion's "holds
+      down to 0.5 dva only".
+    response: No change in the analysis; after the re-run V1 gives 0.206 against 0.201 and PIT 0.287 against
+      0.285.
+  - claim: fig4c-no-integration
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked (other: time). Testable from the archive: presentation and fixation times, positions
+      and rasters are all there.'
+    response: Now tested, as script_3a computes the trial-level self-consistency. Reading (a) holds in
+      V4 and CIT only and reading (b) in no area, so the outcome is not_reproduced; round 2 reviews it.
+  - claim: fig5ab-latency
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked (other: time). Re-estimating latency is heavy compute but needs only archive data.
+      Nothing is missing.'
+    response: Agreed. Not run in this revision either; the claim stays blocked for time.
+  - claim: fig5c-fixation-faster-than-image
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked (other: time). Re-estimating latency is heavy compute but needs only archive data.
+      Nothing is missing.'
+    response: Agreed. Not run in this revision either; the claim stays blocked for time.
+  - claim: fig5f-no-individual-face-prediction
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked (other: not run in the time limit). Not a data limit: the archive holds the rasters,
+      ClusterFix fixations and saccades, and image names per presentation, and the face ROIs and RF table
+      are code-repo inputs the claims file allows. All of it could be tested.'
+    response: Agreed that the data allow it. The face classification was not implemented in this revision
+      either, whose time went to the outputs the verifier asked for and to fig4c; the claim stays blocked
+      for time and a later attempt can test it.
+  - claim: fig5hi-no-individual-feature-prediction
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked (other: time). Testable from the archive.'
+    response: Agreed. Not run in this revision; its per-unit, per-bin permutation tests (10,000 permutations
+      over the bins before onset) would add several times the pass's permutation cost. The claim stays
+      blocked for time.
+  - claim: fig6b-models-predict-free-viewing
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked (too_large / other: compute; images outside the archive). The 2,037 assets are all
+      NWB and the stimulus templates are empty references (external_file, data shape (0,0,0)). The images
+      are only on OSF, which the claims file allows. Nothing in these claims can be tested from the archive
+      alone.'
+    response: No change.
+  - claim: fig6d-example-rf
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked (too_large / other: compute; images outside the archive). The 2,037 assets are all
+      NWB and the stimulus templates are empty references (external_file, data shape (0,0,0)). The images
+      are only on OSF, which the claims file allows. Nothing in these claims can be tested from the archive
+      alone.'
+    response: No change.
+  - claim: fig6f-rf-follows-saccade
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked (too_large / other: compute; images outside the archive). The 2,037 assets are all
+      NWB and the stimulus templates are empty references (external_file, data shape (0,0,0)). The images
+      are only on OSF, which the claims file allows. Nothing in these claims can be tested from the archive
+      alone.'
+    response: No change.
+  - claim: fig7d-no-expansion-limited-prediction
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked (too_large / other: compute; images outside the archive). The 2,037 assets are all
+      NWB and the stimulus templates are empty references (external_file, data shape (0,0,0)). The images
+      are only on OSF, which the claims file allows. Nothing in these claims can be tested from the archive
+      alone.'
+    response: No change.
+  - claim: ed9b-well-fit-prediction
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked (too_large / other: compute; images outside the archive). The 2,037 assets are all
+      NWB and the stimulus templates are empty references (external_file, data shape (0,0,0)). The images
+      are only on OSF, which the claims file allows. Nothing in these claims can be tested from the archive
+      alone.'
+    response: No change.

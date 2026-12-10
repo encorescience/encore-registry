@@ -14,7 +14,7 @@ linked to the dandiset by the claim `code-db-link`.
 | Monkeys per area (CIT 8, AIT 7, V4 3, V1 2, V2 1, PIT 1) | Not reproduced (CIT 9, AIT 8) |
 | Presentations of 1.5 s in 410 sessions, 16 x 16 dva images in 487 | Reproduced |
 | Fixation 276 ms, saccade 50 ms and 5.4 dva | Reproduced |
-| Rates rise after image onset and return after offset, every area | Partially reproduced |
+| Rates rise after image onset and return after offset, every area | Not reproduced (holds in 2 of 6 areas) |
 | 26,975 of 66,260 neurons visually selective | Reproduced |
 | 95.7% of them more consistent for return fixations, 60.7% significantly | Reproduced |
 | Example neuron, current- and previous-return self-consistency | Reproduced |
@@ -22,7 +22,8 @@ linked to the dandiset by the claim `code-db-link`.
 | The same within and between presentations | Reproduced |
 | Zeroth against nonzeroth fixations (r 0.28 and 0.35) | Partially reproduced |
 | Self-consistency rises for closer returns down to 0.25 dva | Partially reproduced |
-| Face-neuron analyses (Figs. 2, 5f, Extended Data Fig. 1), Fig. 4c, Fig. 5a-c, Fig. 5h,i | Blocked: not run within the time limit |
+| Return, same-image and distant self-consistency stay apart over 1.5-s presentations | Not reproduced (in 2 of 5 areas; CIs overlap) |
+| Face-neuron analyses (Figs. 2, 5f, Extended Data Fig. 1), Fig. 5a-c, Fig. 5h,i | Blocked: not run within the time limit |
 | Model analyses (Figs. 6 and 7, Extended Data Fig. 9b) | Blocked: not runnable here |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
@@ -34,14 +35,16 @@ The record, with the reasons and the differences from the paper's method, is
 Checks made on the data: counts of sessions, subjects, hours, units and fixations against the paper
 and the dandiset description; units, ranges and sampling of the variables used (raster rows at 1 ms,
 fixation positions and durations, presentation durations, image sizes); recordings deposited twice
-(none share raster length, presentation and fixation counts); and the shared clock of rasters,
+(none share raster length, presentation and fixation counts); the rasters' starting time (0 s in
+every session) and the presentation positions (-11 to 11 dva, consistent with dva since a median
+92.8% of fixations measured from them land inside the image); and the shared clock of rasters,
 presentations and fixations, by the rate rise after image onset (412 of 418 sessions with 1.5-s
-presentations) and by current-return self-consistency rising after fixation onset (652 of 679
-sessions). Neither check passed in 12 sessions, where the clock is not established: Bf210826,
-Ot200324, Ot200422, Ot200425, Ot200426, Ot200429, Ot200504, Ot200506, Pa210616_2, Sw200320, Ve210413
-and Ve210414; most have few return pairs.
+presentations) and by current-return self-consistency rising after fixation onset (650 of 679
+sessions). Neither check passed in 11 sessions, where the clock is not established: Bf210826,
+Ot200324, Ot200422, Ot200425, Ot200426, Ot200429, Pa210616_2, Re200908, Sw200320, Ve210413 and
+Ve210414; most have few return pairs, and the selection of fig3b changes little without them.
 
-- `reproduce_xiao_2024.ipynb`: the analysis. It takes about 26 minutes, most of it streaming the 679
+- `reproduce_xiao_2024.ipynb`: the analysis. It takes about 35 minutes, most of it streaming the 679
   raster and image files with six workers.
 - `xiao2024.py`: loading the files, linking them to the code's tables, the fixation selection, the
   self-consistency measures and the population statistics of the paper's code. Other notebooks on
