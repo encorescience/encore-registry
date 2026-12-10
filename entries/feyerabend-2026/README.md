@@ -10,29 +10,32 @@ values.
 
 | Claim | Outcome |
 |---|---|
-| The paper's e-type labels can be linked to the files (link) | Partially reproduced |
+| The paper's e-type labels can be linked to the files (link) | Reproduced (assumed) |
 | Cohort: 483 cells, 269 LPFC and 214 V1, 51 marmosets; their sex and age | Reproduced |
 | 450 cells in layers I to III for the cross-area analysis | Reproduced |
 | Numbers of features that differ between areas per e-type | Not reproduced |
-| EXC: lower Rin and higher rheobase in LPFC | Reproduced |
-| FSI: higher Rin and lower rheobase in LPFC | Partially reproduced |
+| EXC: lower Rin and higher rheobase in LPFC | Partially reproduced |
+| FSI: higher Rin and lower rheobase in LPFC | Reproduced (assumed) |
 | NFSI: higher Rin in V1 | Reproduced |
 | Wider APs in LPFC for EXC and FSI, no difference for NFSI | Reproduced |
 | Sag ratio higher in V1 for all e-types | Reproduced |
-| Other Table 1 differences (rates, fI-slope, latency, RMP, DFR) | Not reproduced |
-| Dendritic length against Rin in EXC; Rin against AP width in FSI; none in NFSI | Reproduced |
-| Dendritic surface against AP width and capacitance | Partially reproduced |
+| Other Table 1 differences (rates, fI-slope, latency, RMP, DFR) | Partially reproduced |
+| Dendritic length against Rin in EXC | Partially reproduced |
+| Rin against AP width in FSI; none in NFSI | Reproduced |
+| Dendritic surface against AP width and capacitance | Not reproduced |
 | Mixed model of AP width on capacitance, area and amplifier | Not reproduced |
 | Burst index higher in LPFC for EXC and FSI | Not reproduced |
 | Burst index order EXC, NFSI, FSI | Partially reproduced |
-| Adaptation by area; burst and adaptation correlation; FSI bursts at rheobase; FSI burst against latency and AHP | Not reproduced |
+| Adaptation by area | Not reproduced (holds on 1 minus AdaRatB1BLast, asked of a reader) |
+| Burst and adaptation correlation | Partially reproduced |
+| FSI bursts at rheobase; FSI burst against latency and AHP | Not reproduced |
 | Passive model of rheobase | Reproduced |
-| Rheobase residuals against burst index | Partially reproduced |
-| Longer dendrites and more endings in LPFC EXC | Partially reproduced |
-| Dendritic type of the predicted e-types | Partially reproduced |
+| Rheobase residuals against burst index | Not reproduced |
+| Longer dendrites and more endings in LPFC EXC | Not reproduced |
+| Dendritic type of the predicted e-types | Not reproduced |
 | Soma depth (two claims) and FSI morphology (two claims) | Blocked: data missing |
 | AP height by amplifier in aspiny cells | Blocked: metadata insufficient |
-| Cross-species UMAP and classifier (five claims) | Blocked: not run in this attempt |
+| Cross-species UMAP and classifier (five claims) | Not attempted (recorded as blocked, other) |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
@@ -40,10 +43,13 @@ reasoning and the differences from the paper's method.
 Checks made on the data: one cell per file and no recording deposited twice; subjects, sex and age
 against the paper; the 1 s pulse and its timing in the recordings table against the voltage traces;
 the table's current amplitudes against the stimulus series; units and ranges of every feature; the
-features computed here against the paper's per-cell Source Data values. What was found: the area is
-missing in 3 files; the histology is missing for most cells and for all the Göttingen cells; 24 of
-the paper's 45 reconstructions are present and no soma depth; the e-type labels are absent and no
-identifier links the files to the paper's per-cell data; one amplifier is unnamed.
+features computed here against the paper's per-cell Source Data values; the SWC coordinates against
+the paper's soma depths. What was found: the area is missing in 3 files; the histology is missing for
+most cells and for all the Göttingen cells; 24 of the paper's 45 reconstructions are present, with no
+soma depth or pia position; the e-type labels are absent and no identifier in the metadata links the
+files to the paper's per-cell data (the SWC file names give one for 7 cells); one amplifier is
+unnamed. About the paper: its Source Data give 16 cells different e-types in two sheets, and its
+tau, burst index and adaptation ratio follow definitions other than those its text gives.
 
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/feyerabend-2026-01.yaml`](../../attempts/feyerabend-2026-01.yaml).

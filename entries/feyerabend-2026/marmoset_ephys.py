@@ -36,6 +36,14 @@ Where the parameters come from:
   MATLAB's exp1 and falls back on a constrained exp2, which includes this form); tau is the time
   at which the fit has covered 63% of its change from pulse onset to the highest deflection, as
   in subThresFeatures.m, fitted to the low-passed trace. This is a stated simplification.
+  Supplementary Table 2 defines tau as the maximum over the hyperpolarizing steps deflecting 2 to
+  11 mV, at 66%; MATFX (LPsummary.m) takes the least negative such step, at 63%. The paper's
+  per-cell values in the Source Data follow the code (notebook, cell "feature definitions"), so
+  `tau` is the code's reading, an assumption; `tau_max66` is Supplementary Table 2's, a variant.
+- Vm (Supplementary Table 2: "Mean of all sweep baseline membrane potentials across all
+  sweeps"): `Vrest` is the mean prestimulus potential of the long pulse sweeps that pass QC, which
+  the Source Data's per-cell values follow most closely (an assumption); `Vrest_all` (all long
+  pulse sweeps) and `Vrest_all_protocols` (every sweep of the file) are the variants.
 - Burst index, Methods: 1 minus the first ISI over the mean of the remaining ISIs of the hero
   sweep (`burst`); MATFX halves the first ISI (`burst_code`), kept as the claims file's variant.
   `burst_mean_to_hero`, the mean of the Methods burst index over the passing sweeps up to the
@@ -298,7 +306,7 @@ def subthreshold(sw):
     vm_hd = float(win[k])
     defl = vm_hd - base
     # tau
-    tau, gof = np.nan, np.nan
+    tau, tau66, gof = np.nan, np.nan, np.nan
     y = v[on:on + k + 1]
     if y.size >= 4:
         if y.size > 153:
@@ -310,10 +318,12 @@ def subthreshold(sw):
             ssr = np.sum((y - fit) ** 2)
             sst = np.sum((y - y.mean()) ** 2)
             gof = 1 - ssr / sst if sst > 0 else np.nan
-            temp = 0.63 * abs(fit[0] - fit[-1])
-            cross = np.flatnonzero(fit < fit[0] - temp) if amp < 0 else np.flatnonzero(fit > fit[0] + temp)
-            if cross.size:
-                tau = round((cross[0] + 1) * 1000.0 / r, 3)
+            taus = {}
+            for frac in (0.63, 0.66):
+                temp = frac * abs(fit[0] - fit[-1])
+                cross = np.flatnonzero(fit < fit[0] - temp) if amp < 0 else np.flatnonzero(fit > fit[0] + temp)
+                taus[frac] = round((cross[0] + 1) * 1000.0 / r, 3) if cross.size else np.nan
+            tau, tau66 = taus[0.63], taus[0.66]
         except (RuntimeError, ValueError):
             pass
     # steady state over sliding windows in the last 0.5 s of the pulse
@@ -329,7 +339,7 @@ def subthreshold(sw):
     sag = abs(ss - vm_hd)
     sag_ratio = (vm_hd - base) / (ss - base) if np.isfinite(ss) and ss != base else np.nan
     return {"name": sw["name"], "amp": amp, "base": base, "vm_hd": vm_hd, "defl": defl, "tau": tau,
-            "gof": gof, "ss": ss, "sag": sag, "sag_ratio": sag_ratio}
+            "tau66": tau66, "gof": gof, "ss": ss, "sag": sag, "sag_ratio": sag_ratio}
 
 
 def rin(sub, passed):
@@ -405,7 +415,9 @@ def cell_features(sweeps):
     feats["n_LP_pass"] = len(passed)
     if not passed:
         return feats, None
+    # Vrest over the passing long pulse sweeps (main), and over all long pulse sweeps (variant)
     feats["Vrest"] = round(float(np.mean([r["pre"] for r in passed])), 2)
+    feats["Vrest_all"] = round(float(np.mean([r["pre"] for r in rows])), 2)
     sub, supra_all = [], []
     for r in rows:
         sw = r["sw"]
@@ -430,7 +442,10 @@ def cell_features(sweeps):
         ok = (sp_.gof > GF) & (sp_.amp < 0) & (sp_.defl > MAX_DEFL) & (sp_.defl < -2)
         if ok.any():
             amax = sp_.amp[ok].max()
+            # main: the least negative qualifying step at 63% (subThresFeatures.m, LPsummary.m)
             feats["tau"] = round(float(sp_.tau[sp_.amp == amax].mean()), 2)
+            # Supplementary Table 2: the maximum over the qualifying steps at 66% (variant)
+            feats["tau_max66"] = round(float(sp_.tau66[ok].max()), 2)
         # sag sweep
         cand = sp_[(sp_.amp < 0) & (sp_.defl < MAX_DEFL)]
         pick = None
@@ -568,9 +583,14 @@ def swc_measures(f):
         p = par[i]
         if p in idx_of:
             path[i] = path[idx_of[p]] + seg[i]
-    out = {"n_nodes": len(t), "types": sorted(set(int(x) for x in t.Type.unique()))}
+    out = {"n_nodes": len(t), "types": sorted(set(int(x) for x in t.Type.unique())),
+           "swc_columns": sorted(g.keys()),
+           "swc_name": str(g.attrs.get("description", "")).replace("SWC data from ", "").replace(".swc", "")}
     soma = t.Type.values == 1
     out["soma_xyz"] = xyz[soma].mean(axis=0).tolist() if soma.any() else None
+    out["xyz_min"] = xyz.min(axis=0).tolist()
+    out["xyz_max"] = xyz.max(axis=0).tolist()
+    out["n_soma_nodes"] = int(soma.sum())
     for typ, name in ((2, "axon"), (3, "basal"), (4, "apical")):
         m = t.Type.values == typ
         out[f"{name}_length"] = float(seg[m].sum())
@@ -613,10 +633,36 @@ def clock_check(sweeps):
             "clock_dv_offset": float(np.mean(v[sw["off"] + w:sw["off"] + 2 * w]) - np.mean(v[sw["off"] - w:sw["off"]]))}
 
 
+def baseline_all_protocols(f):
+    """Mean prestimulus potential (mV, MATFX's 375 ms window) of every sweep in the recordings
+    table, whatever its protocol: the "all sweeps" reading of Vm in Supplementary Table 2."""
+    ic = f["general/intracellular_ephys/intracellular_recordings"]
+    resp = ic["responses/response"][:]
+    out = []
+    for row in range(len(resp)):
+        rs = f[resp[row]["timeseries"]]
+        on = int(resp[row]["idx_start"])
+        if on <= 0:
+            continue
+        rate = float(rs["starting_time"].attrs["rate"])
+        a = max(0, on - int(QC_WIND_S * rate))
+        conv = float(rs["data"].attrs.get("conversion", 1.0))
+        off = float(rs["data"].attrs.get("offset", 0.0))
+        v = rs["data"][a:on] * conv + off
+        unit = rs["data"].attrs.get("unit", "volts")
+        if isinstance(unit, bytes):
+            unit = unit.decode()
+        if unit.lower().startswith("volt"):
+            v = v * 1000.0
+        out.append(float(np.mean(v)))
+    return round(float(np.mean(out)), 2) if out else np.nan
+
+
 def process_asset(asset):
     """Metadata, features and morphology of one file."""
     f = open_asset(asset["asset_id"])
     d = {"path": asset["path"], **metadata(f)}
+    d["Vrest_all_protocols"] = baseline_all_protocols(f)
     sweeps = long_pulse_sweeps(f)
     d["LP_amps_table"] = [s["amp"] for s in sweeps]
     d["LP_amps_stim"] = [round(s["stim_amp"], 1) for s in sweeps]
@@ -687,23 +733,26 @@ def _score(T, D, pairs):
     return S
 
 
-def match_rows(T, D, min_strict=3, min_loose=4):
-    """One-to-one assignment of Source Data rows (T) to dataset cells (D), in two passes.
+def match_rows(T, D, min_strict=3, min_loose=4, strict=MATCH_STRICT, loose=MATCH_LOOSE):
+    """One-to-one assignment of Source Data rows (T) to dataset cells (D), in two passes (the
+    second is skipped when `loose` is None).
 
     Returns a table with the row of T, the row of D, the pass and the number of features that
     agree."""
     from scipy.optimize import linear_sum_assignment
     out = []
-    S = _score(T, D, MATCH_STRICT)
+    S = _score(T, D, strict)
     r, c = linear_sum_assignment(-S)
     for i, j in zip(r, c):
         if S[i, j] >= min_strict:
             out.append((i, j, 1, int(S[i, j])))
+    if loose is None:
+        return pd.DataFrame(out, columns=["t_row", "d_row", "pass", "n_agree"])
     used_t = {o[0] for o in out}
     used_d = {o[1] for o in out}
     rt = [i for i in range(len(T)) if i not in used_t]
     rd = [j for j in range(len(D)) if j not in used_d]
-    S2 = _score(T.iloc[rt], D.iloc[rd], MATCH_LOOSE)
+    S2 = _score(T.iloc[rt], D.iloc[rd], loose)
     r2, c2 = linear_sum_assignment(-S2)
     for i, j in zip(r2, c2):
         if S2[i, j] >= min_loose:
