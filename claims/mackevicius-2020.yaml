@@ -1,0 +1,769 @@
+# Claims for Mackevicius, Happ & Fee (2020), "An avian cortical circuit for chunking tutor song
+# syllables into simple vocal-motor units", Nature Communications 11, 5029,
+# doi:10.1038/s41467-020-18732-x, tested on CRCNS am-4 ("Single unit electrophysiological
+# recordings in Nucleus Interface in juvenile birds singing and listening to a tutor, including
+# HVC-projectors").
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-08,
+# protocol pilot-20 as stated in docs/protocol.md.
+#
+# Text read. The version of record (PMC7538968, Europe PMC full-text XML, flattened, in
+# paper/10.1038-s41467-020-18732-x.txt): main text, figure legends, Methods, Data and Code
+# availability. Supplement: the Supplementary Information PDF (Supplementary Figs. 1 to 5, legends
+# only) and the Description of Additional Supplementary Files, both extracted into the same text
+# file. Supplementary Movie 1 and the Peer Review File were not read; no claim rests on them. No
+# figure needed the PDF: every number used is in the text or a legend.
+#
+# Code. (1) Analysis code. The paper says the analysis code and the code that makes the data
+# figures are "posted alongside the raw data on the CRCNS data sharing platform". It is among the
+# dataset's files, so it was not read here (the reader does not look at the dataset's files). It
+# may settle the details named as open below (PSTH smoothing kernel, raster extent, number of
+# shuffles, the statistic compared in the tutoring test); the author should read it and follow it
+# where it does, as protocol step 2 says, and record the choice. (2) Model code. Supplementary Code
+# 1 (MATLAB, M. Happ 2020), downloaded from the publisher as 41467_2020_18732_MOESM5_ESM.zip
+# (static-content.springer.com/esm/art%3A10.1038%2Fs41467-020-18732-x/MediaObjects/,
+# sha256 98a2fbccf92f807565ddd51a7fd76a9271182cfcee154166d3e96b17a278843e), read. Folders: "Vanilla
+# NIf Model" (Fig. 7; NIf_mainScript.m, seed 24, 4 patterns; NIf_mainScript_getOrderNumbers.m loops
+# seeds 1 to 100 and calls generateOrderData.m, which finds ensembles in the last 800 ms of tutoring
+# as neurons with mean activity above 0.25 in each 100 ms block, merges blocks whose membership
+# agrees on more than 80% of neurons, and labels each tutoring and singing block by its best
+# matching ensemble), "NIf to HVC Model" (Fig. 8a; NIf output with 2 patterns, nifToHVC_process.m,
+# AlternatingDifferentiation_nifHVC.m), "Rhythmic HVC Stimulation" (Fig. 8b; hvc_RhythmicStim.m,
+# seed 9038) and "Sporadic HVC Simulations" (Fig. 8c,d; HVCModel_sporadicSims.m and
+# findChainLength_v3.m, with saved results of 250 runs per case). The code agrees with the Methods
+# on the NIf model's parameters (100 neurons, tau 10 ms, adaptation time constant 125 ms and
+# coefficient 10, normalization 0.75, anti-Hebbian rate 0.05, Hebbian rate 0.01, inputs 20%
+# nonzero, 30 ms syllables and 70 ms gaps, 20 tutoring cycles). It fixes what the Methods leave out
+# (initial recurrent weights 0.075 times uniform; onset input carried by input units 91 to 100;
+# singing-phase onset input at strength 0.5). The code holds no script that turns orderData into the
+# count of successful runs, and generateOrderData.m is hard-coded for 8 blocks of 100 ms.
+#
+# Data the paper describes. Juvenile male zebra finches implanted with a motorized microdrive in
+# NIf at 37 to 42 days post hatch (dph), with a stimulating electrode in HVC for antidromic
+# identification. Methods: 168 single units in 20 birds. Singing: 89 single units from 13 birds,
+# 44 to 92 dph, of which 29 antidromically identified HVC projectors (NIfHVC) and 60 not
+# identified; six neurons (four NIfHVC) recorded during subsong. Tutoring (song playback from a
+# speaker with an adult bird present): 103 single units from 14 birds, 41 to 67 dph, of which 29
+# putative HVC projectors. 24 neurons were recorded during both singing and tutoring (10
+# projectors). Some birds were isolates raised by females, so the tutoring was their only tutor
+# exposure; the others were raised by both parents and heard their father's song as tutor.
+# Measured variables: spike times of sorted units, simultaneous audio, syllable onsets and offsets
+# from song segmentation, syllable type labels (from t-SNE of acoustic features, confirmed by
+# spectrograms, made without reference to neural activity), the bird's age, and cell type
+# (projector or not). Projector identification: under 100 us latency jitter to HVC stimulation
+# (putative); collision test for the collision-tested ones. Song stages for Fig. 3c by age:
+# subsong 50 dph or younger, protosyllable 51 to 59 dph, multi-syllable 60 dph or older. The
+# dataset's title and description say it holds these singing (89 units, 29 projectors) and
+# tutoring (103 units, 29 projectors) recordings with audio and annotations; its files were not
+# looked at.
+#
+# Data from outside the recordings (step 4). Fig. 3d (HVC projection neuron latencies) is
+# "reproduced from ref. 40", Okubo et al. 2015 (Nature 528, 352). The paper does not say where
+# those recordings are; that they are CRCNS am-3 is the first reader's statement, not the paper's,
+# and the author confirms it before use. The recording-site positions of Supplementary Fig. 3 come from post-hoc histology,
+# which the dataset may not hold. The model claims use Supplementary Code 1, not the recordings.
+#
+# Methods shared by the criteria (Methods, Analysis of neural data, unless marked).
+# - PSTH. Onset-aligned rate histograms in 1 ms bins, smoothed over 20 bins. A unit's latency is
+#   the time of its PSTH maximum from 100 ms before to 100 ms after syllable onset.
+# - Single-unit test. Control rasters shift each row's (syllable's) spikes circularly by its own
+#   random amount, uniform from -100 to +100 ms; p is the fraction of control PSTHs that reach the
+#   true one; Bonferroni corrected for the number of neurons tested. Singing compares the PSTH peak
+#   to control peaks; tutoring compares the PSTH in the 0 to 25 ms window after onset to control
+#   PSTHs in that window. One-sided (Fig. 2e and Fig. 5 legends).
+# - Population test. Each unit's PSTH is z-scored (mean subtracted, divided by its standard
+#   deviation) and averaged over units. Controls shift each unit's PSTH by its own random amount,
+#   uniform from -100 to +100 ms (circularly, Fig. 2e legend); the population peak is compared with
+#   control peaks; with 5 x 10^6 controls, a peak above all of them is reported as p < 2 x 10^-6.
+#   Shaded bands are the p = 0.01 two-sided extremes.
+# - Syllable selectivity. One-way ANOVA of spike counts from 50 ms before to 20 ms after syllable
+#   onset across syllable types; significance at 0.05 Bonferroni corrected (Fig. 4f, 6e legends).
+#
+# Details none of the paper's text or the model code fixes (the analysis code on CRCNS may):
+# - Smoothing "over 20 bins". Readings (a) a 20-bin boxcar moving average, centred; (b) a
+#   Gaussian kernel spanning 20 bins. It can shift latencies by a few ms; every latency claim is
+#   run under both.
+# - Raster and PSTH extent, which sets the z-score and the wrap of the circular shift. Readings
+#   (a) -100 to +100 ms, the latency window; (b) -200 to +200 ms, the latency window widened by
+#   the largest shift. Both are run.
+# - Number of control rasters per unit. Not given; a standard choice, 10,000, is used (enough
+#   for a Bonferroni level of 0.05/103); it cannot change an outcome beyond Monte Carlo error.
+# - Which syllables are used. Readings (a) all segmented syllables the annotation marks as
+#   selected; (b) all segmented syllables. Calls and introductory notes are not syllables of song
+#   in either reading where the annotation marks them.
+# - Tutoring test statistic in the 0 to 25 ms window. Readings (a) the mean of the PSTH in the
+#   window; (b) its maximum. An increase is significant in the upper tail, a dip in the lower.
+schema_version: 2
+paper: doi:10.1038/s41467-020-18732-x
+claims:
+- id: fig2e-projector-population-peak
+  statement: During singing, the population average of the z-scored onset-aligned PSTHs of the 29
+    identified NIfHVC neurons peaks 19 ms before syllable onset, above all circularly shifted
+    controls.
+  source: Results, Singing-related activity of NIf neurons in juvenile birds, paragraph 1; Figure 2e
+  quote: A population average over all projection neurons revealed a robust peak in the average
+    firing rate 19 ms prior to syllable onset (Fig. 2 e, top; p < 2 × 10 −6
+  statistics:
+  - test: comparison with randomly shifted population controls
+    p: 2.0e-6
+    p_relation: "<"
+    n: 29 NIfHVC neurons
+  expected:
+  - quantity: latency of the population peak relative to syllable onset
+    value: -19
+    tolerance: 1.9
+    unit: ms
+  criterion: Population test as in the header, over the 29 identified projectors recorded during
+    singing; latency is the time of the population mean's maximum in -100 to +100 ms. Reproduced
+    when the latency is within tolerance and the peak exceeds every control under the paper's 5 x
+    10^6 controls; if that many cannot be run, with as many as can (at least 10^5), the claim
+    holds when the peak exceeds all of them, recorded as a deviation. Run under the smoothing and
+    extent readings of the header; reproduced when any reading gives both.
+- id: fig2e-projectors-song-locked
+  statement: Of the 29 identified NIfHVC neurons, 19 (66%) have a significant firing-rate peak in
+    a window from 50 ms before to 25 ms after syllable onset during singing.
+  source: Results, Singing-related activity of NIf neurons in juvenile birds, paragraph 1; Figure 2e
+  quote: A more detailed analysis reveals that 66% (19/29) of the projection neurons exhibited a
+    significant firing rate peak within a window 50 ms before to +25 ms after syllable onsets
+  expected:
+  - quantity: identified projectors with a significant peak
+    value: 19
+    tolerance: 1.9
+    unit: neurons of 29
+  criterion: Single-unit singing test as in the header, one-sided, Bonferroni for 29 neurons at
+    0.05 (Fig. 2e legend). How the window enters the test is not stated. Readings (a) the PSTH
+    maximum within -50 to +25 ms is compared with control maxima within the same window; (b) the
+    unit's latency (maximum in -100 to +100 ms) must fall within -50 to +25 ms and its peak
+    exceed the control peaks taken over -100 to +100 ms. Reproduced when the count is within
+    tolerance (17 to 21) under any reading, combined with the header's readings.
+- id: fig2e-projector-latencies
+  statement: Peak latencies of the song-locked NIfHVC neurons range from 41 ms before to 25 ms
+    after syllable onset, with a median 16 ms before onset.
+  source: Results, Singing-related activity of NIf neurons in juvenile birds, paragraph 1; Figure 2e
+  quote: This range of latencies in peak firing rates relative to syllable onset extended from 41
+    ms before syllable onset to 25 ms after (Fig. 2 e). Across the song-locked NIf HVC neurons, the
+    median latency of the peak was 16 ms prior to syllable onset.
+  depends_on:
+  - fig2e-projectors-song-locked
+  expected:
+  - quantity: median peak latency of song-locked projectors
+    value: -16
+    tolerance: 1.6
+    unit: ms
+  - quantity: earliest peak latency
+    value: -41
+    tolerance: 4.1
+    unit: ms
+  - quantity: latest peak latency
+    value: 25
+    tolerance: 2.5
+    unit: ms
+  criterion: Latency as the Methods define it (PSTH maximum in -100 to +100 ms) for the
+    projectors found song-locked in fig2e-projectors-song-locked. The range holds when every
+    latency lies within -45.1 to +27.5 ms (the range widened by 10% of each bound) and the median
+    is within tolerance, under any of that claim's readings.
+- id: figs2-nonidentified-population-peak
+  statement: During singing, the population average PSTH of the 60 neurons not identified as HVC
+    projectors peaks 15 ms after syllable onset, above all shifted controls.
+  source: Results, Singing-related activity of NIf neurons in juvenile birds, paragraph 2;
+    Supplementary Fig. 2
+  quote: the average PSTH of these neurons during singing revealed a prominent peak at 15 ms after
+    syllable onset ( p < 2 × 10 −6
+  statistics:
+  - test: comparison with randomly shifted population controls
+    p: 2.0e-6
+    p_relation: "<"
+    n: 60 non-identified neurons
+  expected:
+  - quantity: latency of the population peak relative to syllable onset
+    value: 15
+    tolerance: 1.5
+    unit: ms
+  criterion: As fig2e-projector-population-peak, over the 60 non-identified units recorded during
+    singing.
+- id: figs2-nonidentified-song-locked
+  statement: Of the 60 non-identified neurons, 35 have a significant firing-rate peak between 100
+    ms before and 25 ms after syllable onset; 19 of them peak 0 to 25 ms after onset and 16 before
+    onset.
+  source: Results, Singing-related activity of NIf neurons in juvenile birds, paragraph 2;
+    Supplementary Fig. 2
+  quote: A detailed analysis reveals that 35/60 individual neurons exhibited a significant peak in
+    firing rate in the −100 to +25 ms range. Of these, 19 neurons had a firing rate peak in a
+    narrow window 0–25 ms after syllable onset, while 16 neurons had a broader range of peak times
+    prior to syllable onset
+  expected:
+  - quantity: non-identified neurons with a significant peak
+    value: 35
+    tolerance: 3.5
+    unit: neurons of 60
+  - quantity: significant neurons peaking 0 to 25 ms after onset
+    value: 19
+    tolerance: 1.9
+    unit: neurons
+  - quantity: significant neurons peaking before onset
+    value: 16
+    tolerance: 1.6
+    unit: neurons
+  criterion: Single-unit singing test as in the header, with the window -100 to +25 ms entering
+    as in readings (a) and (b) of fig2e-projectors-song-locked. The Bonferroni factor is not
+    stated for this group. Readings (i) 60, the neurons of the group; (ii) 89, all units recorded
+    during singing. Reproduced when all three counts are within tolerance under one combination
+    of readings.
+- id: fig3-subsong-onset-bursts
+  statement: NIf neurons already burst at syllable onset during subsong, the earliest stage of
+    vocal development; six neurons, four of them NIfHVC, were recorded at that stage.
+  source: Results, Singing-related activity of NIf neurons in juvenile birds, paragraph 3; Figure
+    3a-c
+  quote: we recorded six NIf neurons (including four NIf HVC neurons) during subsong. We found NIf
+    neurons burst at syllable onset even at this early stage of song development
+  expected:
+  - quantity: neurons recorded during subsong
+    value: 6
+    tolerance: 0
+    unit: neurons
+  criterion: Subsong is singing at 50 dph or younger (Fig. 3c legend). Each such unit gets the
+    single-unit singing test of the header (window readings of fig2e-projectors-song-locked for
+    projectors and figs2-nonidentified-song-locked for the others, Bonferroni over the group as
+    there). The count of units is a count, so its tolerance is zero. Reproduced when six units (four
+    projectors) are found at that stage and at least five of them have a significant peak;
+    partially reproduced when the count differs but at least half of the subsong units are
+    song-locked. The paper gives no count of locked subsong units. The five is read from Fig. 3c,
+    whose 80% for subsong is a whole fraction of six or fewer neurons only as 4 of 5; a sixth
+    locked unit may fall outside the Fig. 3c set (see fig3c-latencies-before-onset, reading b).
+    The "at least half" of the partial outcome is set here.
+- id: fig3c-latencies-before-onset
+  statement: The latencies of song-locked NIf neurons are clustered before syllable onset at all
+    stages of song learning; 80%, 79% and 83% of them peak before onset in the subsong,
+    protosyllable and multi-syllable stages.
+  source: Results, Singing-related activity of NIf neurons in juvenile birds, paragraph 4; Figure 3c
+  quote: The latencies of individual NIf HVC neurons are clustered prior to syllable onsets at all
+    stages of song learning, with 80%, 79%, and 83% of bursts occurring prior to syllable onset in
+    subsong, protosyllable, and multisyllable stages, respectively
+  depends_on:
+  - fig2e-projectors-song-locked
+  - figs2-nonidentified-song-locked
+  expected:
+  - quantity: song-locked neurons with negative latency, subsong (50 dph or younger)
+    value: 80
+    tolerance: 8
+    unit: percent
+  - quantity: song-locked neurons with negative latency, protosyllable (51 to 59 dph)
+    value: 79
+    tolerance: 7.9
+    unit: percent
+  - quantity: song-locked neurons with negative latency, multi-syllable (60 dph or older)
+    value: 83
+    tolerance: 8.3
+    unit: percent
+  criterion: Stage by the bird's age on the recording day (Fig. 3c legend); a burst before onset
+    is a latency below 0 ms. The set of neurons is ambiguous; the legend says "song-locked putative
+    NIfHVC neurons". Readings (a) the identified projectors found song-locked (19); (b) those
+    plus the non-identified song-locked neurons that peak before onset, read as putative
+    projectors (35); (c) all song-locked neurons (54, the Methods' 17 + 37 song-locked neurons of
+    isolate and non-isolate birds). The paper's own numbers favour (b). Under (a), at most four
+    projectors were recorded in subsong, and 80% of four or fewer is not a whole count. Under (c),
+    19 of the 54 peak 0 to 25 ms after onset (Results, paragraph 2), so at most 65% peak before
+    onset, below 79% in every stage. All three readings are run. Reproduced when all three
+    percentages are within tolerance under one reading; partially reproduced when the majority
+    peak before onset in every stage but not all three are within tolerance.
+- id: fig3cd-nif-earlier-tighter-than-hvc
+  statement: The distribution of NIf latencies is much earlier and tighter than that of HVC
+    projection neurons at the same stages.
+  source: Results, Singing-related activity of NIf neurons in juvenile birds, paragraph 4; Figure
+    3c,d
+  quote: we found that the distribution of latencies of NIf neurons is much earlier and tighter
+    than that of HVC neurons
+  data: with_inputs
+  depends_on:
+  - fig3c-latencies-before-onset
+  criterion: HVC latencies are those of Okubo et al. 2015 (ref. 40), CRCNS am-3, with stages as
+    defined there (Fig. 3d legend; 19, 104 and 814 neurons); NIf latencies as in
+    fig3c-latencies-before-onset. The paper reports no test. Reproduced when, in each of the three
+    stages, the NIf median latency is earlier than the HVC median and the NIf interquartile range
+    is narrower than the HVC one; partially reproduced when this holds in two stages. The HVC
+    latencies may be taken from the HVC paper's own definition, which the author takes from that
+    paper and records.
+- id: figs3-no-latency-position-correlation
+  statement: Recordings sampled the whole extent of NIf, and response latency is not
+    significantly correlated with the recording site's position along NIf's long axis (R2 = 0.15,
+    33 neurons including 11 projectors from 6 birds).
+  source: Results, Singing-related activity of NIf neurons in juvenile birds, paragraph 5;
+    Supplementary Fig. 3
+  quote: Notably, no significant correlation between response latency and the anatomical position
+    of the recording site was observed ( R 2 = 0.15, Supplementary Fig. 3 )
+  expected:
+  - quantity: R2 between latency and position
+    value: 0.15
+    tolerance: 0.015
+  criterion: Needs each site's position along NIf from post-hoc histology, for the 33 song-locked
+    neurons whose track could be assigned (Supplementary Fig. 3 legend); the author finds whether
+    the dataset holds it, and blocks the claim as data missing when not. R2 is that of a linear fit
+    of position on latency over the 33 points (Supplementary Fig. 3 legend). A claim of absence
+    whose test the paper does not name, so the test is open. Readings (a) the pooled Pearson
+    correlation at p < 0.05; (b) a linear model of position on latency with bird as a factor, at
+    p < 0.05 for the latency term. Under (a), R2 = 0.15 over 33 points is itself r = 0.39, p of
+    about 0.03, so (a) cannot give both the paper's R2 and its "no significant correlation"; a
+    result that matches the R2 but is significant under (a) is not counted against the claim on
+    that ground alone. Reproduced when R2 is within tolerance and the test finds no correlation
+    under (b), or under (a); the effect size and both p-values are given either way, and the
+    outcome is marked as resting on the reading.
+- id: methods-isolate-vs-raised
+  statement: Isolate birds and birds raised by both parents do not differ significantly; 17 of 21
+    neurons were song-locked in isolates (latency -21 +/- 18 ms) and 37 of 68 in the others (-1
+    +/- 27 ms); 27 of 48 were tutor-locked in isolates (15 +/- 7 ms) and 24 of 55 in the others
+    (10 +/- 29 ms).
+  source: Methods, Subjects
+  quote: We did not observe a significant difference between these groups of birds, so we combined
+    the two groups in our analyses (17/21 song-locked in isolate birds with latency −21 ± 18 ms
+    relative to syllable onset; 37/68 song-locked in non-isolate birds with latency −1 ± 27 ms
+    relative to syllable onset; 27/48 tutor-locked in isolate birds with latency 15 ± 7 ms relative
+    to syllable onset; 24/55 tutor-locked in non-isolate birds with latency 10 ± 29 ms relative to
+    syllable onset)
+  depends_on:
+  - fig2e-projectors-song-locked
+  - figs2-nonidentified-song-locked
+  - fig5-tutor-locked-neurons
+  expected:
+  - quantity: song-locked neurons in isolate birds
+    value: 17
+    tolerance: 1.7
+    unit: neurons of 21
+  - quantity: song-locked neurons in non-isolate birds
+    value: 37
+    tolerance: 3.7
+    unit: neurons of 68
+  - quantity: tutor-locked neurons in isolate birds
+    value: 27
+    tolerance: 2.7
+    unit: neurons of 48
+  - quantity: tutor-locked neurons in non-isolate birds
+    value: 24
+    tolerance: 2.4
+    unit: neurons of 55
+  - quantity: mean song latency, isolate birds
+    value: -21
+    tolerance: 18
+    unit: ms
+  - quantity: mean song latency, non-isolate birds
+    value: -1
+    tolerance: 27
+    unit: ms
+  - quantity: mean tutor latency, isolate birds
+    value: 15
+    tolerance: 7
+    unit: ms
+  - quantity: mean tutor latency, non-isolate birds
+    value: 10
+    tolerance: 29
+    unit: ms
+  criterion: Latency tolerances are the paper's stated spread (whether SD or SEM is not said). The
+    centre of each "latency ± spread" is read as the mean of the locked neurons' latencies; the
+    paper does not say mean or median, and the median is shown as a variant.
+    Which birds are isolates must be found in the dataset's metadata; when it is not there the
+    group parts are blocked as data missing. Song-locked and tutor-locked as in the claims
+    depended on. A claim of absence whose test the paper does not name. Readings (a) Fisher's exact
+    test on the locked fractions and a two-sample t-test on the latencies, at p < 0.05; (b) the same
+    with a Mann-Whitney test on the latencies. Reproduced when the counts are within tolerance and
+    no test finds a group difference under a reading; effect sizes shown either way.
+- id: fig4-singing-syllable-selectivity
+  statement: Of the song-locked putative HVC projection neurons recorded in juveniles singing
+    several syllable types, most (6 of 8, from two birds) fire at significantly different rates
+    for different syllable types.
+  source: Results, Singing-related activity of NIf neurons in juvenile birds, paragraph 6; Figure 4f
+  quote: Of the song-locked putative HVC projection neurons we recorded in juveniles with multiple
+    syllable types, most had significantly different firing rates for different syllables (6/8 pass
+    ANOVA at 0.05 significance level with Bonferroni correction)
+  depends_on:
+  - fig2e-projectors-song-locked
+  expected:
+  - quantity: selective neurons
+    value: 6
+    tolerance: 0.6
+    unit: neurons of 8
+  criterion: The set of 8 neurons from two birds is stated two ways. Readings (a) the song-locked
+    projectors recorded in birds whose song has more than one labelled syllable type (Results,
+    paragraph 6); (b) all NIfHVC neurons recorded in such birds (Fig. 4f legend, "all NIfHVC
+    neurons recorded in birds singing songs with multiple syllable types"). The reading that
+    gives 8 neurons from two birds is preferred; both are shown. One-way ANOVA of spike counts
+    (-50 to +20 ms around onset, Methods and Fig. 4e legend) across syllable types, at 0.05/8
+    (Bonferroni, Fig. 4f legend; the factor 8 is read from n). Syllables without a type label are
+    left out. Reproduced when 6 of 8 pass; the tolerance of 0.6 admits only 6.
+- id: fig4e-example-neuron-singing
+  statement: An example NIfHVC neuron's spike counts at onset differ strongly across six syllable
+    types during singing (one-way ANOVA F = 83.6, p = 2 x 10^-65), and it fires more before
+    syllable M than syllable H.
+  source: Figure 4d,e legend
+  quote: A one-way ANOVA was run to assess whether different syllable types had significantly
+    different mean spike counts ( F = 83.6; p = 2 × 10 −65 )
+  statistics:
+  - about: spike counts across six syllable types
+    test: one-way ANOVA
+    statistic: F = 83.6
+    p: 2.0e-65
+  - about: syllable M against syllable H
+    test: two-sample t-test
+    p: 4.82e-33
+    p_relation: "<"
+  depends_on:
+  - fig4-singing-syllable-selectivity
+  expected:
+  - quantity: ANOVA F across syllable types
+    value: 83.6
+    tolerance: 8.36
+  criterion: The example is not named by bird or unit. Among the 8 neurons of
+    fig4-singing-syllable-selectivity, the one recorded with six labelled syllable types whose
+    ANOVA F (counts -50 to +20 ms) is nearest 83.6. Reproduced when that F is within tolerance,
+    its p is below the Fig. 4f Bonferroni threshold (0.05/8), and some pair of types, read as H
+    and M, differs in a two-sample t-test at the legend's bound, p < 4.82e-33, with more firing
+    for the type read as M. The legend's t-test p is printed "p < 48.2e−34", recorded here as
+    4.82e-33. The p of the ANOVA follows from F and the number of syllables; it is reported, not
+    held to 2e-65.
+- id: fig5g-tutoring-population-peak
+  statement: During tutoring, the population average PSTH of all 103 NIf neurons peaks 14 ms after
+    tutor syllable onset; the peak is also present in the projectors alone (2 ms) and in the
+    non-identified neurons alone (15 ms).
+  source: Results, NIf activity during tutoring, paragraph 1; Figure 5g
+  quote: The population average syllable-aligned PSTH exhibited a significant peak near syllable
+    onset with a latency of 14 ms post onset (Fig. 5g ; p < 2 × 10 −6 ). The onset-related peak was
+    observed separately in both the population of NIf HVC projection neurons (peak latency 2 ms; p
+    < 1 × 10 −4 ) and in the population of non-identified neurons (peak latency 15 ms; p < 2 × 10
+    −6 )
+  statistics:
+  - about: all 103 neurons
+    test: comparison with randomly shifted population controls
+    p: 2.0e-6
+    p_relation: "<"
+    n: 103 neurons from 14 birds
+  - about: 29 projectors
+    test: comparison with randomly shifted population controls
+    p: 1.0e-4
+    p_relation: "<"
+    n: 29 putative NIfHVC neurons
+  - about: 74 non-identified neurons
+    test: comparison with randomly shifted population controls
+    p: 2.0e-6
+    p_relation: "<"
+    n: 74 non-identified neurons
+  expected:
+  - quantity: population peak latency, all neurons
+    value: 14
+    tolerance: 1.4
+    unit: ms
+  - quantity: population peak latency, projectors
+    value: 2
+    tolerance: 0.2
+    unit: ms
+  - quantity: population peak latency, non-identified
+    value: 15
+    tolerance: 1.5
+    unit: ms
+  criterion: Population test of the header on PSTHs aligned to tutor syllable onsets. Reproduced
+    when the three peaks reach their p bounds (with fewer controls, as in
+    fig2e-projector-population-peak) and the latencies are within tolerance; partially reproduced
+    when the peaks are significant but a latency is out of tolerance. The 10% tolerance on 2 ms is
+    under one 1 ms bin, so the projector latency is taken within 1 ms (one bin), a tolerance set
+    here for that reason.
+- id: fig5-tutor-locked-neurons
+  statement: During tutoring, 51 of 103 neurons (8 of 29 projectors) have significantly elevated
+    firing 0 to 25 ms after tutor syllable onset, with a median latency of 14 ms among them.
+  source: Results, NIf activity during tutoring, paragraph 2; Figure 5h,i
+  quote: A more detailed analysis of individual neurons revealed that 51 of all 103 neurons
+    (including 8 of 29 projection neurons) exhibited significantly elevated firing rates in a
+    window between 0 and 25 ms after tutor syllable onset ... Among individual neurons with
+    significant responses, the median latency was 14 ms after syllable onset.
+  expected:
+  - quantity: neurons with elevated firing after onset
+    value: 51
+    tolerance: 5.1
+    unit: neurons of 103
+  - quantity: projectors with elevated firing after onset
+    value: 8
+    tolerance: 0.8
+    unit: neurons of 29
+  - quantity: median latency of the significant neurons
+    value: 14
+    tolerance: 1.4
+    unit: ms
+  criterion: Single-unit tutoring test of the header, one-sided, Bonferroni for 103 comparisons
+    (Fig. 5 legend), under the header's statistic readings (mean or maximum of the PSTH in 0 to 25
+    ms). Latency as the Methods define it. Reproduced when all three values are within tolerance
+    under one reading.
+- id: fig5-tutor-dips
+  statement: A small subset of neurons (6 of 103, one projector) show a dip in firing 0 to 25 ms
+    after tutor syllable onset, averaging -7 Hz, against +22 Hz for the 51 neurons with an
+    increase.
+  source: Results, NIf activity during tutoring, paragraph 2; Figure 5h,i
+  quote: we also observed a small subset of neurons that produced a dip in firing rate in the 0–25
+    ms window after syllable onset (6/103 neurons, including 1/29 projectors; p < 0.05, Bonferroni
+    corrected for 103 comparisons). For these neurons, the average firing rate change in this
+    window was −7 Hz, compared to the +22 Hz firing rate change for the 51 neurons exhibiting an
+    increase.
+  depends_on:
+  - fig5-tutor-locked-neurons
+  expected:
+  - quantity: neurons with a dip
+    value: 6
+    tolerance: 0.6
+    unit: neurons of 103
+  - quantity: projectors with a dip
+    value: 1
+    tolerance: 0
+    unit: neurons of 29
+  - quantity: mean firing rate change of the dip neurons
+    value: -7
+    tolerance: 0.7
+    unit: Hz
+  - quantity: mean firing rate change of the increasing neurons
+    value: 22
+    tolerance: 2.2
+    unit: Hz
+  criterion: The tutoring test's lower tail, as in fig5-tutor-locked-neurons. The baseline of the
+    "firing rate change" is not given. Readings (a) the PSTH mean in 0 to 25 ms minus the PSTH mean
+    over the whole raster window; (b) minus the mean of the control PSTHs in 0 to 25 ms; (c) minus
+    the PSTH mean in a pre-onset window of the same length (-25 to 0 ms). Counts are counts (a
+    tolerance of 0.6 admits only 6). Reproduced when both counts match and both rate changes are
+    within tolerance under one reading; partially reproduced when the counts match but the rates
+    do not.
+- id: overlap-singing-and-tutoring
+  statement: Of 24 neurons recorded during both singing and tutoring, 12 were locked only to
+    singing (7 of 10 projectors), 8 to both (1 projector), 2 only to tutoring (1 projector) and 2 to
+    neither; the 8 locked in both had singing latencies from -6 to +18 ms (mean 9.6) and tutoring
+    latencies from +6 to +45 ms (mean 20.3).
+  source: Results, NIf activity during tutoring, paragraph 2
+  quote: Of the neurons we were able to record during both singing and tutoring, some were
+    exclusively singing-locked (12/24 neurons, including 7/10 projectors), some were both
+    singing-locked and tutor-locked (8/24 neurons, including 1/10 projectors), a few were
+    exclusively tutor-locked (2/24 neurons, including 1/10 projectors), and the remaining 2/24
+    neurons did not show changes in firing rate related to singing or tutoring. Of the eight
+    neurons that were locked at syllable onsets during both singing and tutoring, we observed a
+    range of singing latencies from −6 to +18 ms, with a mean of 9.6 ms, and a range of tutoring
+    latencies from +6 to +45 ms, with a mean of +20.3 ms. For the one HVC-projecting NIf neuron, the
+    singing latency was −2 ms, and the tutoring latency was +26 ms.
+  depends_on:
+  - fig2e-projectors-song-locked
+  - figs2-nonidentified-song-locked
+  - fig5-tutor-locked-neurons
+  expected:
+  - quantity: neurons recorded in both contexts
+    value: 24
+    tolerance: 0
+    unit: neurons
+  - quantity: singing-locked only
+    value: 12
+    tolerance: 1.2
+    unit: neurons
+  - quantity: locked in both
+    value: 8
+    tolerance: 0.8
+    unit: neurons
+  - quantity: tutor-locked only
+    value: 2
+    tolerance: 0.2
+    unit: neurons
+  - quantity: locked in neither
+    value: 2
+    tolerance: 0.2
+    unit: neurons
+  - quantity: mean singing latency of the 8 neurons locked in both
+    value: 9.6
+    tolerance: 0.96
+    unit: ms
+  - quantity: mean tutoring latency of the 8 neurons locked in both
+    value: 20.3
+    tolerance: 2.03
+    unit: ms
+  criterion: A neuron is recorded in both contexts when the same unit has singing and tutoring
+    data (the author finds how the dataset links them); 24 is a count, so tolerance zero. Locking
+    as in the claims depended on, with their readings. The latency ranges (-6 to +18 and +6 to +45
+    ms) hold when the values lie within the ranges widened by 10% of each bound; the projector
+    locked in both is checked against -2 and +26 ms within 1 ms. Reproduced when all counts and
+    means are within tolerance under one reading; partially reproduced when the counts match and
+    a latency does not.
+- id: figs4-no-offset-response
+  statement: As a population, NIf neurons show no significant modulation after the offset of the
+    last syllable of a tutor song bout; only 2 of 103 neurons, neither a projector, show a
+    significant increase 0 to 25 ms after it, and both also respond to syllable onsets.
+  source: Results, NIf activity during tutoring, paragraph 3; Supplementary Fig. 4
+  quote: As a population, NIf neurons exhibited no significant modulation (either increase or
+    decrease) following last syllable offset (Supplementary Fig. 4 A). Only 2/103 neurons (neither
+    of which were projectors) exhibited a significant increase in spiking activity in a 0–25 ms
+    window following last-syllable offset
+  expected:
+  - quantity: neurons with a significant increase after last-syllable offset
+    value: 2
+    tolerance: 0.2
+    unit: neurons of 103
+  criterion: Aligned to the offset of the last syllable of each tutor bout (bout as the dataset's
+    annotation gives it; the paper does not define a bout gap). A claim of absence for the
+    population, judged on the paper's test, the population test of the header with the p = 0.01
+    two-sided band (Supplementary Fig. 4A, Fig. 5g legend); not reproduced when the population
+    mean leaves the band 0 to 25 ms after offset. The count uses the single-unit tutoring test in
+    0 to 25 ms after offset, Bonferroni for 103. Reproduced when the population shows no
+    significant modulation, the count is 2, neither is a projector, and both are tutor-locked in
+    fig5-tutor-locked-neurons.
+  depends_on:
+  - fig5-tutor-locked-neurons
+- id: fig6-tutoring-syllable-selectivity
+  statement: Of the 8 putative projectors with significant responses to tutor syllable onsets, 6
+    fire at different rates for different tutor syllable types; for these the F statistic averages
+    13.
+  source: Results, NIf activity during tutoring, paragraph 4; Figure 6e
+  quote: of the putative projection neurons that had significantly elevated responses to tutor
+    syllable onsets, most (6 of 8 neurons) also had different firing rates for different syllable
+    types (Fig. 6 ; ANOVA at p < 0.05 with Bonferroni correction). For these selective neurons,
+    firing rate variances across syllable types were 13 times larger than within syllable types (
+    F -test statistic was on average 13)
+  depends_on:
+  - fig5-tutor-locked-neurons
+  expected:
+  - quantity: selective neurons among the 8 tutor-locked projectors
+    value: 6
+    tolerance: 0.6
+    unit: neurons of 8
+  - quantity: mean ANOVA F of the selective neurons
+    value: 13
+    tolerance: 1.3
+  criterion: The 8 tutor-locked projectors of fig5-tutor-locked-neurons; one-way ANOVA of spike
+    counts (-50 to +20 ms around tutor syllable onset) across tutor syllable types at 0.05/8 (Fig.
+    6e legend). Reproduced when 6 pass and their mean F is within tolerance.
+- id: fig6d-example-neuron-tutoring
+  statement: An example NIfHVC neuron's spike counts at tutor syllable onsets differ across
+    syllable types (351 syllables; one-way ANOVA F = 8.5, p = 1.5 x 10^-6), and it fires more
+    before syllable P than syllable S.
+  source: Figure 6b-d legend
+  quote: A one-way ANOVA was run to assess whether different syllable types had significantly
+    different mean spike counts ( F = 8.5; p = 1.5 × 10 −6 )
+  statistics:
+  - about: spike counts across syllable types
+    test: one-way ANOVA
+    statistic: F = 8.5
+    p: 1.5e-6
+    n: 351 syllables
+  - about: syllable P against syllable S
+    test: two-sample t-test
+    p: 9.5e-5
+    p_relation: "<"
+  depends_on:
+  - fig6-tutoring-syllable-selectivity
+  expected:
+  - quantity: ANOVA F across syllable types
+    value: 8.5
+    tolerance: 0.85
+  - quantity: syllables in the ANOVA
+    value: 351
+    tolerance: 35.1
+    unit: syllables
+  criterion: The example is not named. Among the selective neurons of
+    fig6-tutoring-syllable-selectivity, the one whose ANOVA has n nearest 351 syllables and F
+    nearest 8.5. Reproduced when F and n are within tolerance, the ANOVA p is below the Fig. 6e
+    Bonferroni threshold (0.05/8), and some pair of types, read as P and S, differs by a
+    two-sample t-test at the legend's bound, p < 9.5e-5, with more firing for the type read as P.
+    The ANOVA p follows from F and n; it is reported, not held to 1.5e-6.
+- id: model-ensemble-formation-success
+  statement: The NIf network model, tutored with four syllables, forms the correct number of
+    syllable-specific ensembles and reproduces them during singing in 98 of 100 random
+    initializations; with three syllables in 81 of 100 and with five in 79 of 100.
+  source: Results, Mechanistic model and discussion, paragraph 6
+  quote: when tutored with four syllables, the network both formed the correct number of
+    syllable-specific ensembles during the tutoring phase and reproduced those syllables during the
+    singing phase on 98/100 random initializations. The network was also largely successful when
+    trained on three (81/100 successful runs) or five (79/100) syllables.
+  data: elsewhere
+  where: Supplementary Code 1 of the article (41467_2020_18732_MOESM5_ESM.zip, sha256
+    98a2fbccf92f807565ddd51a7fd76a9271182cfcee154166d3e96b17a278843e); a simulation, no recorded
+    data
+  expected:
+  - quantity: successful runs, four syllables
+    value: 98
+    tolerance: 9.8
+    unit: runs of 100
+  - quantity: successful runs, three syllables
+    value: 81
+    tolerance: 8.1
+    unit: runs of 100
+  - quantity: successful runs, five syllables
+    value: 79
+    tolerance: 7.9
+    unit: runs of 100
+  criterion: Run NIf_mainScript_getOrderNumbers.m (seeds 1 to 100, Methods parameters, as in the
+    code) with p.numPatt set to 3, 4 and 5, and generateOrderData.m on each run. The code does not
+    say how a run is judged a success. Readings (a) the number of ensembles equals the number of
+    syllables and the singing timeline (generateOrderData's second output) is non-zero, that is,
+    each ensemble is followed by one fixed next ensemble; (b) the number of ensembles equals the
+    number of syllables and every ensemble appears in the singing timeline. generateOrderData.m
+    reads 8 blocks of 100 ms, which suits four syllables; for three and five the block count is set
+    to twice the number of syllables, a choice made here. Reproduced when all three counts are
+    within tolerance under one reading.
+- id: fig8a-combined-model-chain-splitting
+  statement: In the combined NIf/HVC model, replay of NIf ensembles trains HVC to grow sequences
+    and split them into a distinct chain for each tutor syllable.
+  source: Results, Mechanistic model and discussion, paragraph 7; Figure 8a
+  quote: In the combined NIf/HVC model, activity in NIf was able to train HVC to assemble new
+    sequences for each syllable in the tutor song (Fig. 8 a)
+  data: elsewhere
+  where: Supplementary Code 1 of the article (41467_2020_18732_MOESM5_ESM.zip, sha256
+    98a2fbccf92f807565ddd51a7fd76a9271182cfcee154166d3e96b17a278843e), folder "NIf to HVC
+    Model"; a simulation, no recorded data
+  criterion: Run as the code's README says (NIf_mainScript_outputAltDiff.m with 2 patterns,
+    nifToHVC_process.m, AlternatingDifferentiation_nifHVC.m), and also from the processed NIf
+    output the folder ships. Reproduced when, at the end of learning, the HVC neurons that fire
+    after the seed neurons form two sets, each active after one NIf ensemble's onsets and not the
+    other's, as in Fig. 8a right.
+- id: fig8bc-model-syllable-durations
+  statement: In the combined model, rhythmic NIf input sets HVC sequence durations equal to the
+    stimulation period, while irregular input at long intervals gives highly variable durations,
+    from 150 ms up to about a second.
+  source: Results, Mechanistic model and discussion, paragraph 8; Figure 8b-d
+  quote: rhythmic NIf activation led to the formation of precisely timed syllables with a duration
+    equal to the period of the stimulation, while irregular stimulation at long intervals led to
+    highly variable durations of HVC network activity, corresponding to long syllables ranging from
+    150 ms up to a second in duration
+  data: elsewhere
+  where: Supplementary Code 1 of the article (41467_2020_18732_MOESM5_ESM.zip, sha256
+    98a2fbccf92f807565ddd51a7fd76a9271182cfcee154166d3e96b17a278843e), folders "Rhythmic HVC
+    Stimulation" and "Sporadic HVC Simulations"; a simulation, no recorded data
+  criterion: Fig. 8b, hvc_RhythmicStim.m at periods of 5 and 15 timesteps (50 and 150 ms) (Methods,
+    Combined NIf/HVC model). Fig. 8c, HVCModel_sporadicSims.m with chain length from
+    findChainLength_v3.m, 10 single-pulse readouts per run (Methods, Syllable length analysis),
+    on the 250 saved runs per case and on new runs. The Methods describe the rhythmic case as four
+    pulses 10 timesteps apart (100 ms) and the non-rhythmic case as a single pulse; the code's
+    cases are named "4x50" and "300" with a comment of "4 rhythmic pulses with 100ms ISI". The
+    Methods' cases are the main reading and the code's are shown as a variant. Reproduced when the
+    rhythmic durations cluster at the stimulation period (median within 10%) and the non-rhythmic
+    durations span the paper's range with 10% of each bound as tolerance (shortest at most 165
+    ms, longest at least 900 ms), with a wider spread than the rhythmic ones.
+- id: fig9-model-failure-modes
+  statement: The NIf model sometimes deletes a tutored syllable, improvises an untutored one, or
+    duplicates a tutor syllable into two ensembles, resembling natural variation in zebra finch
+    song learning.
+  source: Results, Mechanistic model and discussion, paragraph 9; Figure 9
+  quote: during singing, our model network sometimes fails to activate a tutored ensemble
+    (deletion, Fig. 9 a), or sometimes activates a novel ensemble comprising neurons that were not
+    activated together during tutoring (improvisation, Fig. 9 b). Finally, during tutoring, the
+    model sometimes forms two distinct ensembles activated by the same tutor syllable
+  data: elsewhere
+  where: Supplementary Code 1 of the article (41467_2020_18732_MOESM5_ESM.zip, sha256
+    98a2fbccf92f807565ddd51a7fd76a9271182cfcee154166d3e96b17a278843e), folder "Vanilla NIf Model"
+    (genFigure1.m to genFigure3.m, delOutput.mat, impOutput.mat); a simulation, no recorded data
+  criterion: Reproduced when the genFigure scripts, from the saved outputs, show a deletion (five
+    ensembles in tutoring, four in singing), an improvisation (three tutored, a fourth in singing)
+    and a duplication (two ensembles for one tutor syllable, alternating), as the Fig. 9 legend
+    describes; and when a rerun of the model across seeds 1 to 100, classified with
+    generateOrderData.m, yields at least one run of each kind.
+checks:
+- date: 2026-12-08
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - fig3c-latencies-before-onset. The criterion favoured reading (c), all 54 song-locked neurons, but the paper's numbers exclude it (19 of the 54 peak 0 to 25 ms after onset, so at most 65% before onset) and exclude (a) (80% in subsong is not a whole fraction of four or fewer projectors). It now says (b) is the reading the numbers allow; all three are still run.
+  - fig3-subsong-onset-bursts. The "at least half" threshold was set by the first reader. The full outcome now requires at least five locked subsong units, read from Fig. 3c's 80% (4 of 5, the only whole fraction of six or fewer); "at least half" stays only for the partial outcome and is marked as set here.
+  - figs3-no-latency-position-correlation. The criterion named pooled Pearson as the test, under which the paper's own R2 = 0.15 with n = 33 is significant (p about 0.03), so a matching R2 could never reproduce the claim. The test is now named as open, with readings (a) pooled Pearson and (b) a model with bird as a factor; the outcome rests on the reading.
+  - methods-isolate-vs-raised. The expected quantities call the latencies means, which the Methods do not say; the criterion now names mean as the reading and median as a variant.
+  - fig4-singing-syllable-selectivity. The Fig. 4f legend says "all NIfHVC neurons recorded in birds singing songs with multiple syllable types" where the Results say song-locked ones; both readings are now named, and the Bonferroni factor 8 is marked as read from n.
+  - fig4e-example-neuron-singing. The thresholds p < 1e-50 (ANOVA) and p < 0.05 (t-test) were made up. The ANOVA is now held to the Fig. 4f Bonferroni threshold, and the pair of types to the legend's own bound p < 4.82e-33 with more firing for M.
+  - fig6d-example-neuron-tutoring. The ANOVA threshold p < 1e-5 was made up; it is now the Fig. 6e Bonferroni threshold, and the t-test direction (more firing for P) is required as the legend says.
+  - fig8bc-model-syllable-durations. "Span at least 150 to 900 ms" applied the 10% widening to the upper bound only; the shortest duration may now be up to 165 ms.
+  - Header, data from outside. The header said the Okubo et al. 2015 recordings are CRCNS am-3; the paper does not say where they are. It now says so and leaves the location for the author to confirm.
+  - Open. Whether the Okubo et al. 2015 recordings (ref. 40, Fig. 3d) are public, and where, is not settled from the paper.
+  - Open. The test behind "no significant correlation" (Supplementary Fig. 3, and the tutoring analogue in Results, NIf activity during tutoring, paragraph 2, which has no claim of its own) is not named in the paper.
+  - Open. The Supplementary Code 1 details and checksum in the header and model claims were not rechecked here; the code was not opened in this check.

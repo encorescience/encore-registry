@@ -171,6 +171,11 @@ reset_branch(){ local start=$1
   [ "$(remote_branch)" = "$start" ]; }
 
 # GitHub's artifact service answering a web page, not JSON (mcguire-2016, 2026-11-11, issue 702), is GitHub failing too.
+# A run the account flagged, or that had no token for it, says so in an error of its own: a line of the log that
+# begins the message with ##[error]. Only that line counts. The log also echoes each step's script, which holds the
+# words of both messages, and `gh run view --log-failed` can return the whole job's log, so on 2026-12-09 seven
+# author runs that failed at another step were read as UNVERIFIED-UNAVAILABLE and handed to the verified account.
+NOT_KEPT='##\[error\](FLAGGED on the [a-z]+ account|[A-Z]+-UNAVAILABLE)'
 GITHUB_DOWN='git@github\.com: Permission denied \(publickey\)|remote: fatal error in commit_refs|remote rejected.*\((Internal Server Error|failure)\)|github\.com.*(returned error: 50[0-4]|HTTP 50[0-4]|Internal Server Error|Service Unavailable|Bad Gateway)|Failed to CreateArtifact|Failed to make request after [0-9]+ attempts'
 run_role(){ local role=$1 tries=0 flaky=0 outage=0 start before id st runlog acct out
   while true; do
@@ -204,10 +209,10 @@ run_role(){ local role=$1 tries=0 flaky=0 outage=0 start before id st runlog acc
     last_run=$id; st=$(wait_run "$id"); [ "$st" = stale-tls ] && stale; log "$role $st (run $id)"
     [ "$st" = success ] && return 0
     runlog=$(gh run view "$id" --log-failed 2>/dev/null || gh run view "$id" --log 2>/dev/null)
-    if echo "$runlog" | grep -qE "FLAGGED on the [a-z]+ account|[A-Z]+-UNAVAILABLE"; then
+    if echo "$runlog" | grep -qE "$NOT_KEPT"; then
       # Put the branch back where the run started, and run the role, and the rest, on the verified account.
       reset_branch "$start" || { last_why="could not reset $br after the flag"; log "STOPPED: $last_why"; return 1; }
-      why=$(echo "$runlog" | grep -oE "(FLAGGED on the [a-z]+ account|[A-Z]+-UNAVAILABLE)[^\"]*" | head -n 1 | cut -c1-200)
+      why=$(echo "$runlog" | grep -oE "$NOT_KEPT.*" | head -n 1 | sed 's/^##\[error\]//' | cut -c1-200)
       if [[ "${RUNNER_FALLBACK:-verified}" == queue:* ]] && [ -z "$REPLICATE" ]; then
         # Hand the paper to the verified account's lanes: first in their queue file, with the rest of its roles
         # marked for the verified account. A lane there resumes it from this role; its issue is closed (notify.py).
