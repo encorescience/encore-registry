@@ -494,6 +494,14 @@ findings:
   statement: Figure 2D has n = 15 mice. The Methods selection (80 trials, 60% on 80:20) keeps interleaved sessions of 18 mice in the dandiset and the code's
     selection 17, and the paper does not say which mice it left out; its other exclusions (sessions with missing folders or files, mice that lost the sniff
     signal) cannot be applied to the files.
+- kind: other
+  about: paper
+  found: on_prompt
+  notebook: earlier_findings.ipynb
+  output: finding-dryad-not-public
+  statement: The data availability statement names a Dryad deposit (doi:10.5061/dryad.r7sqv9sc0) for the source data, but Dryad's API answers that the
+    identifier cannot be viewed and doi.org does not resolve the DOI, so the tracking, calibration and odor-map recordings behind most of the paper are
+    not public. The dandiset's metadata does not name the deposit.
 verifications:
 - date: '2026-12-10'
   kind: agent
@@ -1008,3 +1016,106 @@ verifications:
       same date (2018-04-23). The mouse and session numbers in the finding (2071 sessions 1 and 9, 2073 sessions 1 and 12) are not printed in cell 13; they
       are consistent with cells 15, 26 and 51. critical is right: one session is deposited as two, under different experiment types.'
     response: Rating kept. No versions or fixed_in apply (see finding 2).
+reconciliation:
+  earlier: findley-2021-01
+  date: '2026-12-10'
+  blind: true
+  findings:
+  - finding: 1
+    status: still_present
+    now: 2
+    note: Both report the one 160-trial table in 124 files of 14 mice, aligned with the sniff signal of mouse 2054's interleaved session 3 only. The two
+      further tables each deposited twice (2071 sessions 1 and 9, 2073 sessions 1 and 12) are this attempt's finding 5.
+  - finding: 2
+    status: still_present
+    now: 3
+    note: Both find 27 distinct signals among the 122 files, one of them in 33 files, each aligned with the trials of one file only. They differ on the
+      signal left out, 2070's 60:40 sessions 1 and 2 earlier (almost no sniffs under its threshold) and 2070's 100:0 sessions 4 and 5 here (not aligned
+      by this attempt's statistic).
+  - finding: 3
+    status: still_present
+    now: 1
+    note: Both find no tracking, nose-poke stream, calibration or odor-map recordings in any file, against the dandiset's description, which names
+      movement tracking.
+  - finding: 4
+    status: still_present
+    now: 8
+    note: Both find rate = 0.00125 on the sniff signal's starting_time, the sample interval of the 800 Hz recording.
+  - finding: 5
+    status: still_present
+    now: 7
+    note: Finding 7 reports the trial columns without a code key (level, side, chosen, and the thresholding codes); finding 6 reports the missing odorant
+      and occlusion condition of each session and the undescribed folders abs-conc, non-spatial and mineral-oil.
+  - finding: 6
+    status: still_present
+    now: 10
+    note: Both count 240 of 1121 files with the placeholder session start 2021-01-01.
+  - finding: 7
+    status: still_present
+    now: 9
+    note: Both find a first row that is NaN in every column in every trials table.
+  - finding: 8
+    status: still_present
+    now: 15
+    note: This attempt names the Dryad deposit only in its outcome notes. In earlier_findings.ipynb (cell finding-dryad-not-public) Dryad's API still
+      answers that doi:10.5061/dryad.r7sqv9sc0 cannot be viewed, and doi.org returns 404 for it.
+  - finding: 9
+    status: still_present
+    now: 12
+    note: Both find that the Methods give no peak criterion for the smoothed thermistor signal and ask the authors for it; the earlier attempt assumed a
+      prominence of 0.1 times the session's interquartile range, this one 0.01 V.
+  - finding: 10
+    status: still_present
+    now: 11
+    note: Both find the code's contamination rule (0:0 performance of 60% or more) absent from the Methods, with 52.8% correct and p = 0.0011 without it
+      and a p near the reported 0.9989 with it.
+  outcomes:
+  - claim: fig2c-omission-slower-tortuous
+    earlier: blocked
+    cause: label
+    note: Both measure the duration half the same way and get the same numbers (median 2.14 against 2.01 s, p = 2.1e-54), and neither can test
+      tortuosity. The earlier attempt blocked the claim for the missing tracking; this one applied the criterion's clause that one measure holding gives
+      partially reproduced.
+    supports: partially_reproduced
+    confidence: high
+  - claim: fig2d-duration-tortuosity-80-60
+    earlier: blocked
+    cause: label
+    note: Same duration numbers in both (2.05 against 2.01 s, p = 0.448 earlier and 0.45 here, 18 mice), tortuosity untested in both. The criterion has
+      no partial clause; the earlier attempt blocked the claim, this one gave partially reproduced, as the protocol's outcome for a claim that holds only
+      in part.
+    supports: partially_reproduced
+    confidence: medium
+  - claim: fig2d-100-0-longer
+    earlier: blocked
+    cause: label
+    note: Same duration numbers in both (100:0 2.21 s against 2.05 s, p = 0.0036, and 2.01 s, p = 0.0029), tortuosity untested in both. The criterion
+      gives partially reproduced when the claim holds for one measure; the earlier attempt blocked it for the missing tracking.
+    supports: partially_reproduced
+    confidence: high
+  - claim: fig3a-sniff-time-course
+    earlier: blocked
+    cause: label
+    note: The time course agrees (8.72 Hz at initiation and a peak of 9.81 Hz 438 ms later earlier; 8.69 Hz and 9.83 Hz 0.44 s later here) and the
+      sniff-rate map is untested in both. The earlier attempt blocked the claim for the map; this one gave partially reproduced for the half that holds.
+    supports: partially_reproduced
+    confidence: medium
+  - claim: fig3-sampling-omission-changes
+    earlier: blocked
+    cause: label
+    note: Both find no gradient difference and a higher sniff rate and fraction of fast sniffs on 0:0 trials (7.39 against 7.14 Hz, p = 2.2e-12 earlier;
+      8.31 against 7.81 Hz, p = 4.3e-15 here, with a different detector and rate measure), and neither can test head turns. The criterion gives
+      partially reproduced when the absence holds and one omission change does; the earlier attempt blocked the claim.
+    supports: partially_reproduced
+    confidence: high
+  - claim: fig3bc-shorter-sniffs-in-trials
+    earlier: partially_reproduced
+    cause: reading
+    choice: Whether the minimum peak prominence for sniff detection is relative to each session's interquartile range (earlier, 0.1 and 0.3 times it) or
+      a fixed voltage (here, 0.01 V with 0.005 and 0.02 V).
+    note: Both use the same 26 signals, and the one mouse that differs, 2069, has the same file in both (100:0 session 4, signal 5bb062a9). That signal
+      spans 1.41 to 3.57 V, so its smoothed interquartile range is 0.483 V and the earlier threshold of 0.048 V finds 1.08 sniffs per second, where 0.01
+      V finds 6.24 per second, aligned with the trials more strongly (z 29.4 against 8.2 by the earlier attempt's alignment statistic, run as a check),
+      and gives shorter within-trial durations (median sniff 101.25 against 120.00 ms).
+    supports: reproduced
+    confidence: medium
