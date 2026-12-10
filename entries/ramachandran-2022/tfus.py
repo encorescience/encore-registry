@@ -232,7 +232,10 @@ def phase_change_points(t: np.ndarray, side: float = 600.0, step: float = 30.0, 
 
 def stimulus_times(t: np.ndarray, t0: float, t1: float, bw: float = 0.002) -> tuple[np.ndarray, dict]:
     """Stimulus times in [t0, t1): strictly periodic (period fitted to 5 s +- 0.2 ms), phase at the
-    half-maximum rise of the folded population response, less 5 ms (an assumption, module docstring)."""
+    half-maximum rise of the folded population response, less 5 ms (an assumption, module docstring).
+    Each block is phased on its own response, so a change of response latency between the blocks
+    before and after ultrasound is absorbed into the stimulus times; with 0.5 s windows this moves
+    only a few ms of activity."""
     best = None
     for P in np.arange(PERIOD - 0.0002, PERIOD + 0.00021, 0.00001):
         h = fold(t - t0, 0, t1 - t0, 0.01, P)
@@ -427,9 +430,10 @@ def analyse_session(rec: dict, layout: dict, kind: str) -> dict | None:
             el5[:, k] = [elicited(u, st) for u in units]
     out["el5"] = el5
     out["psth_before"] = {bw: np.array([psth(u, before, bw) for u in units]) for bw in (0.005, 0.01, 0.02)}
-    # STTC before and after, and in 5- and 10-min bins
-    out["sttc_before"] = sttc_matrix(units, off - BIN10, off)
-    out["sttc_after"] = sttc_matrix(units, off, off + BIN10)
+    # STTC before and after, and in 5- and 10-min bins; the 10-min windows are clipped to the
+    # session's two blocks, so a short block gives a shorter window, never one from another block
+    out["sttc_before"] = sttc_matrix(units, max(off - BIN10, lo), off)
+    out["sttc_after"] = sttc_matrix(units, off, min(off + BIN10, hi))
     for name, width in (("sttc5", BIN5), ("sttc10", BIN10)):
         bins = _bins(off, width, lo, hi)
         out[name] = [None if b is None else sttc_matrix(units, b[0], b[1]) for b in bins]
