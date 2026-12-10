@@ -6,8 +6,10 @@ chance in neuro-vascular interactions", NeuroImage 121676, doi:10.1016/j.neuroim
 The dandiset holds, for each of 43 resting-state experiments, two NWB files of processed 2 Hz
 series: `PO2_SU_NWB/sub-exp-N/..._ses-su.nwb` (tissue PO2 and the experiment's single units,
 1200 samples) and `PO2_LFP_NWB/sub-exp-N/..._ses-lfp.nwb` (tissue PO2 and seven LFP band
-envelopes, `lfp_band_1` to `lfp_band_7`, 1191 samples). Files are streamed at the pinned version;
-nothing is written to disk.
+envelopes, `lfp_band_1` to `lfp_band_7`, 1191 samples). Files are streamed at the pinned version.
+`load_all` keeps what it read in a pickle in the temporary directory, named by the dandiset and
+its version, so that the later notebooks of a run read it from there and do not stream the
+86 files again (about a minute each).
 
 Where the parameters come from (claims file `claims/aksenov-2026.yaml`, whose criteria cite the
 Methods and the code at github.com/eddoubov/AssessingChanceinNeuroVascularInteractions, commit
@@ -46,8 +48,11 @@ cb6269c, "Bootstrap Testing Final.ipynb" and PaperCode/NeuronVasomotionFunc.py):
 
 from __future__ import annotations
 
+import pickle
 import re
+import tempfile
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 import h5py
 import numpy as np
@@ -129,7 +134,11 @@ def experiment_number(path: str) -> int:
 
 
 def load_all(workers: int = 8) -> dict:
-    """{"su": {exp: file}, "lfp": {exp: file}} for every file in the dandiset."""
+    """{"su": {exp: file}, "lfp": {exp: file}} for every file in the dandiset, from the cache when there."""
+    cache = Path(tempfile.gettempdir()) / f"neurovasc-{DANDISET_ID}-{DANDISET_VERSION}.pkl"
+    if cache.is_file():
+        with open(cache, "rb") as fh:
+            return pickle.load(fh)
     urls = asset_urls()
     with ThreadPoolExecutor(workers) as pool:
         files = list(pool.map(lambda kv: load_file(*kv), sorted(urls.items())))
@@ -137,6 +146,10 @@ def load_all(workers: int = 8) -> dict:
     for f in files:
         kind = "su" if f["path"].startswith("PO2_SU_NWB") else "lfp"
         data[kind][experiment_number(f["path"])] = f
+    tmp = cache.with_suffix(".tmp")
+    with open(tmp, "wb") as fh:
+        pickle.dump(data, fh)
+    tmp.replace(cache)
     return data
 
 

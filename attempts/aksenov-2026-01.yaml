@@ -37,6 +37,7 @@ outcomes:
     14), each 1200 samples at 2 Hz (10 min).
 - claim: su-bonferroni-experiments
   outcome: partially_reproduced
+  seed_sensitive: true
   notebook: reproduce_aksenov_2026.ipynb
   output: claim:su-bonferroni-experiments
   measured:
@@ -52,10 +53,13 @@ outcomes:
     2.38 and the MAP 0.049 or 0.055. p is below 0.05 under every reading, so the effect is present, and
     no reading has all three values in tolerance. Under the claim's seed plus 1000 to 4000 (seeds_aksenov_2026.ipynb,
     10 iterations of 43 each) the recorded count is 12 to 14 (L-a) and 13 to 17 (L-b), the S-a MAP 0.095
-    to 0.142 and p at most 2.9e-3, and no seed has all three values in tolerance under one reading. Only
-    seed +4000 under L-a puts the recorded count in tolerance (14); its surrogate mean and MAP from 10
-    iterations (4.1 and 0.095, 95% interval of the MAP 0.071 to 0.127) are out of tolerance but too uncertain
-    to exclude it, so the outcome under that seed is not settled. With the code's p-value null (the surrogate
+    to 0.142 and p at most 2.9e-3, and no seed has all three values in tolerance under one reading. The
+    recorded count is in tolerance under the claim's seed with L-b (16) and, of the four extra seeds, only
+    under seed +4000 with L-a (14); that seed's surrogate mean and MAP from 10 iterations (4.1 and 0.095,
+    95% interval of the MAP 0.071 to 0.127) are out of tolerance but too uncertain to exclude it, and
+    the L-a/S-a surrogate side pooled over seeds is about 5.0 to 5.2 with a MAP of about 0.12, in tolerance.
+    So seed +4000 could give reproduced, and the outcome is marked seed sensitive; the 100 iterations
+    that would settle it were not run, for time. With the code's p-value null (the surrogate
     window before synchronization, a variant run on 50 iterations of the claim's seed) the surrogate mean
     is 8.70 (L-a) or 9.72 (L-b) with S-a and 3.78 or 4.18 with S-b, MAP 0.202, 0.226, 0.088 and 0.097,
     so no reading under that null has the mean and the MAP in tolerance either. Under W-b 42 of 43 recorded
@@ -128,10 +132,33 @@ outcomes:
     (L-b), below 0.05/7. The log of the paper''s recorded LFP run, kept in its code notebook (Bootstrap
     Testing Final.ipynb), gives per band the files found Bonferroni-correlated; its counts are Table 1''s,
     and one experiment is correlated in 6 bands and four in 3, where in the deposited series no experiment
-    is correlated in more than 2 bands under either penalty, whatever the matching of files (lfp_aksenov_2026.ipynb,
-    finding-lfp-recorded-pattern).'
+    is correlated in more than 2 bands under either penalty, whatever the matching of whole files (lfp_aksenov_2026.ipynb,
+    finding-lfp-recorded-pattern). The cause is within the files (finding 11): each LFP file except experiment
+    1 holds the bands of one recording beside the PO2 of another. With the bands of LFP file k paired
+    with the PO2 of single-unit file k (2-sample shift; finding-lfp-po2-pairing, a variant), 18 (L-a)
+    or 16 (L-b) recorded experiments are Bonferroni-correlated in delta, the surrogate mean is 5.48 or
+    5.47 and the MAP 0.1274 or 0.1272, and p is 2.0e-6 or 4.1e-5, below 0.05/7; under L-b all three values
+    are in tolerance. No other band is below 0.05/7 (p at least 0.051). Under the other four seeds the
+    re-paired delta count is 17, 19, 18, 17 (L-a) and 19, 17, 17, 18 (L-b), in tolerance under one penalty
+    for each seed, p below 1e-5. The verified outcome, on the files as deposited, is kept; the change
+    is under proposed.'
+  proposed:
+    outcome: reproduced
+    reason: The deposited LFP files pair each experiment's bands with another experiment's PO2 (finding
+      11). With the bands of LFP file k paired with the PO2 of single-unit file k, which the same test shows
+      to be their own recording (Table 1's counts in delta and theta, and the paper's run's pattern of
+      correlated bands per experiment, come back), the delta band has 16 recorded experiments under L-b,
+      a surrogate mean of 5.47 and a MAP of 0.1272, all within tolerance, and p = 4.1e-5, below 0.05/7,
+      with no other band below it (lfp_aksenov_2026.ipynb, finding-lfp-po2-pairing). Under L-a the count
+      is 18, out of tolerance, which alone would give partially reproduced; the criterion names both penalties.
+      Every seed has one penalty with the count in tolerance (17 to 19 over the four extra seeds, whose
+      surrogate side was not re-run under the re-pairing).
   deviations:
   - The four extra seeds use 25 iterations of 43 surrogate experiments in place of 100, for time.
+  - In the variant of finding-lfp-po2-pairing the PO2 of single-unit file k, samples 2 to 1191, replaces
+    the PO2 of LFP file k; the bands, the test and the seeds are unchanged. The delta surrogate experiments
+    are run again on the re-paired series; the other bands keep the surrogate experiments as deposited,
+    for time, and the four extra seeds are run for the recorded test only.
 - claim: lfp-theta-not-above-chance
   outcome: reproduced
   notebook: lfp_aksenov_2026.ipynb
@@ -142,7 +169,9 @@ outcomes:
   notes: The paper's test does not find theta above chance. 4 (L-a) or 6 (L-b) recorded experiments (paper
     8) against a surrogate mean of 4.22 or 4.15 (MAP 0.098, 0.097); p = 0.62 and 0.23, and 0.16 to 0.67
     under the other seeds. With the paper's recorded count (8) and this attempt's MAP, p is 0.055 (L-a)
-    and 0.051 (L-b), also not below 0.05/7, so the outcome does not rest on the recorded count found here.
+    and 0.051 (L-b), also not below 0.05/7, so the outcome does not rest on the recorded count found here. With
+    the bands paired with their own PO2 (finding 11, a variant) the count is 8 under both penalties, the
+    paper's count, so p is 0.055 and 0.051 as above (the surrogate experiments as deposited).
 - claim: lfp-alpha-not-above-chance
   outcome: reproduced
   notebook: lfp_aksenov_2026.ipynb
@@ -154,7 +183,8 @@ outcomes:
   notes: 4 recorded experiments under both penalties (paper 7) against a surrogate mean of 4.06 and 4.03
     (MAP 0.094); p = 0.59 and 0.58, and 0.52 to 0.89 under the other seeds. With the paper's recorded
     count (7) and this attempt's MAP, p is 0.11 (L-a) and 0.10 (L-b), also not below 0.05/7, so the outcome
-    does not rest on the recorded count found here.
+    does not rest on the recorded count found here. With the bands paired with their own PO2 (finding 11,
+    a variant) the count is 4, p = 0.59 and 0.58.
 - claim: lfp-beta-not-above-chance
   outcome: reproduced
   notebook: lfp_aksenov_2026.ipynb
@@ -166,7 +196,8 @@ outcomes:
   notes: 5 recorded experiments under both penalties (paper 4) against a surrogate mean of 3.81 and 3.76
     (MAP 0.089, 0.087); p = 0.33 and 0.32, and 0.40 to 0.74 under the other seeds. With the paper's recorded
     count (4) and this attempt's MAP, p is 0.54 (L-a) and 0.53 (L-b), also not below 0.05/7, so the outcome
-    does not rest on the recorded count found here.
+    does not rest on the recorded count found here. With the bands paired with their own PO2 (finding 11,
+    a variant) the count is 4 or 5, p = 0.54 and 0.32.
 - claim: lfp-gamma1-not-above-chance
   outcome: reproduced
   notebook: lfp_aksenov_2026.ipynb
@@ -178,7 +209,8 @@ outcomes:
   notes: 3 (L-a) or 2 (L-b) recorded experiments (paper 6) against a surrogate mean of 4.00 and 4.04 (MAP
     0.093, 0.094); p = 0.78 and 0.92, and 0.80 to 0.95 under the other seeds. With the paper's recorded
     count (6) and this attempt's MAP, p is 0.21 under both penalties, also not below 0.05/7, so the outcome
-    does not rest on the recorded count found here.
+    does not rest on the recorded count found here. With the bands paired with their own PO2 (finding
+    11, a variant) the count is 5 or 4, p = 0.37 and 0.58.
 - claim: lfp-gamma2-not-above-chance
   outcome: reproduced
   notebook: lfp_aksenov_2026.ipynb
@@ -190,7 +222,8 @@ outcomes:
   notes: 4 recorded experiments under both penalties (paper 4) against a surrogate mean of 3.22 and 3.17
     (MAP 0.075, 0.074); p = 0.40 and 0.39, and 0.065 to 0.44 under the other seeds. All three of the paper's
     values are matched. With the paper's recorded count (4) and this attempt's MAP, p is 0.40 (L-a) and
-    0.39 (L-b), also not below 0.05/7, so the outcome does not rest on the recorded count found here.
+    0.39 (L-b), also not below 0.05/7, so the outcome does not rest on the recorded count found here. With the bands paired with their own PO2 (finding 11,
+    a variant) the count is 6 or 4, p = 0.10 and 0.39.
 - claim: lfp-gamma3-not-above-chance
   outcome: reproduced
   notebook: lfp_aksenov_2026.ipynb
@@ -202,7 +235,8 @@ outcomes:
   notes: 2 (L-a) or 1 (L-b) recorded experiments (paper 7) against a surrogate mean of 4.39 and 4.37 (MAP
     0.102); p = 0.94 and 0.99, and 0.79 to 0.99 under the other seeds. With the paper's recorded count
     (7) and this attempt's MAP, p is 0.14 under both penalties, also not below 0.05/7, so the outcome
-    does not rest on the recorded count found here.
+    does not rest on the recorded count found here. With the bands paired with their own PO2 (finding 11,
+    a variant) the count is 8 or 4, p = 0.067 and 0.65.
 - claim: fig1b-surrogates-correlate-every-band
   outcome: reproduced
   notebook: lfp_aksenov_2026.ipynb
@@ -303,12 +337,15 @@ findings:
   severity: critical
   notebook: reproduce_aksenov_2026.ipynb
   output: finding-file-numbering
-  statement: The LFP and single-unit files are numbered differently. The PO2 in PO2_LFP_NWB/sub-exp-k
-    is the PO2 of the k-th single-unit experiment in text order (1, 10, 11, ..., 19, 2, 20, ...), at a
-    shift of 2 samples (r 0.99984 to 1.0), so only experiment 1 is filed under the same subject and number
-    in both folders; the same-number pairs correlate at a median of 0.012. A user who joins an experiment's
-    bands and units by subject_id pairs different recordings. The paper's code repository has the same
-    numbering. None of the claims tested pairs bands with units, so no outcome depends on it.
+  statement: The PO2 in the LFP files is numbered differently from the single-unit files. The PO2 in
+    PO2_LFP_NWB/sub-exp-k is the PO2 of the k-th single-unit experiment in text order (1, 10, 11, ...,
+    19, 2, 20, ...), at a shift of 2 samples (r 0.99984 to 1.0), so the two copies of PO2 filed under
+    one subject agree only in experiment 1; the same-number pairs correlate at a median of 0.012. The
+    paper's code repository has the same numbering (every single-unit file equals PO2_SU_Data/rs_expN.csv
+    and every LFP file PO2_LFP_Data/rs_expN.csv of the same N; reproduce_aksenov_2026.ipynb, repo-su-csvs,
+    and lfp_aksenov_2026.ipynb, claim:lfp-band-order-link). The bands of LFP file k go with single-unit
+    file k (finding 11), so a user who takes an experiment's PO2 from its LFP file pairs it with another
+    recording's bands and units.
 - kind: metadata_insufficient
   about: data
   severity: major
@@ -334,12 +371,13 @@ findings:
 - kind: data_missing
   about: data
   severity: major
-  notebook: reproduce_aksenov_2026.ipynb
+  notebook: lfp_aksenov_2026.ipynb
   output: sanity
-  statement: The dandiset holds only the processed 2 Hz series (PO2, smoothed unit rates, band envelopes).
+  statement: The dandiset holds only the processed 2 Hz series (PO2, smoothed unit rates, band envelopes;
+    the LFP files in the sanity cell of lfp_aksenov_2026.ipynb, the single-unit files in that of reproduce_aksenov_2026.ipynb).
     The spike times, raw PO2 and LFP, and the multi-unit activity of Figure 3 are not in it, so the preprocessing
     cannot be checked and the MUA part of Figure 3 cannot be tested. The band envelopes are not z-scored
-    as the Methods say (median SD 0.0024 to 0.097 a.u.).
+    as the Methods say (median SD 0.0024 to 0.097 a.u., lfp sanity cell).
 - kind: other
   about: data
   severity: major
@@ -350,9 +388,10 @@ findings:
     6), while the surrogate means and MAPs, computed from the same files, match the table. The log of
     the paper's recorded run, kept in its code notebook, has Table 1's counts and one experiment Bonferroni-correlated
     in 6 of the 7 bands and four in 3; in the deposited series no experiment is correlated in more than
-    2 bands, which no matching of files to experiments can change. The code reads its LFP files from a
-    folder named PyFormat_Band_Data_v2. Either the deposited series differ from those analysed, or the
-    paper's run had a step this attempt does not repeat; the data could not settle which.
+    2 bands, which no matching of whole files to experiments can change. The cause is the pairing within
+    each LFP file (finding 11). With the bands of LFP file k paired with the PO2 of single-unit file k,
+    the recorded counts come close to Table 1 (delta 18 or 16, theta 8) and up to 4 bands per experiment.
+    The code reads its LFP files from a folder named PyFormat_Band_Data_v2, not the deposited CSVs.
 - kind: code_mismatch
   about: paper
   statement: The code departs from the Methods in five places. The Lasso penalty (Methods lambda 0.1 on
@@ -376,7 +415,7 @@ findings:
     measured? The best-fit windows give 6.0% to 7.4%. (3) In the MUA model, are new surrogates drawn for
     each sample size, and what correlation matrix is used when 25% of the sample is negative? This attempt
     reused one surrogate set and used +0.5 within and -0.5 between the parts. (4) Were the LFP series
-    analysed for Table 1 those deposited? (5) In the surrogate single-unit experiments, is the null of
+    analysed for Table 1 paired with the PO2 of single-unit experiment k, as finding 11 suggests? (5) In the surrogate single-unit experiments, is the null of
     the p-value built from the Cholesky-synchronized window or, as in the code, from the window before
     synchronization?
 - kind: metadata_error
@@ -386,11 +425,28 @@ findings:
   output: finding-exp16-timestamps
   statement: The single-unit file of experiment 16 stores timestamps in place of a starting time and rate,
     and from 100 s on they advance by 1 s every second sample (499 pairs of samples share a time), so
-    its 1200 samples end at 600 s. The PO2 values within those pairs differ, and the same PO2 in the LFP
+    its 1200 samples end at 600 s. The PO2 values differ within 454 of those pairs, and the same PO2 in the LFP
     file, on a regular 2 Hz clock, matches it at the files' usual offset, so the samples are 2 Hz and
-    the timestamps after 100 s are wrong. The time column of the paper's repository CSV is the same. Every
+    the timestamps after 100 s are wrong. The time column of the paper's repository CSV rs_exp16.csv is the same. Every
     series of the file shares the timestamps, so they stay aligned with each other; a user who places
     the samples by their timestamps misplaces those after 100 s.
+- kind: metadata_error
+  about: data
+  severity: critical
+  notebook: lfp_aksenov_2026.ipynb
+  output: finding-lfp-po2-pairing
+  statement: Within each LFP file except experiment 1, the band series and the PO2 come from different
+    recordings. The bands of PO2_LFP_NWB/sub-exp-k go with the recording filed as PO2_SU_NWB/sub-exp-k,
+    while the PO2 beside them is that of single-unit experiment m(k), the k-th number in text order (finding
+    1). Run on the files as deposited, the paper's LFP test gives recorded counts near chance (delta 9
+    or 10 of 43, no band above chance, no experiment correlated in more than 2 bands). With the bands of
+    LFP file k paired with the PO2 of single-unit file k, the same test and seeds give counts close to
+    Table 1 (delta 18 or 16 against 16, theta 8 against 8, gamma 3 8 or 4 against 7), experiments correlated
+    in up to 4 bands, and delta above chance (p 2.0e-6 or 4.1e-5), while the surrogate side, which takes
+    each series on its own, stays the same (delta MAP 0.127). The files carry nothing that shows the
+    mismatch. Any analysis of bands against PO2 that uses the LFP files as deposited pairs different recordings;
+    it changes the outcome of lfp-delta-exceeds-chance (proposed there). The repository's LFP CSVs, which
+    equal the files, have the same pairing.
 verifications:
 - date: '2026-12-10'
   kind: agent
@@ -552,7 +608,10 @@ verifications:
       across the four other seeds (main cell 18, wb cell 13). (Problem 9) np.cov (ddof 1) applied to population-z-scored
       data inflates lambda_1 by 240/239, so SI can slightly exceed 1; the effect is negligible. (Not checked)
       Whether K-b''s surrogate covariance after smoothing matches the code; a printout of the K-b null
-      lambda_1 mean beside K-a''s would show its effect.'
+      lambda_1 mean beside K-a''s would show its effect. (Problem 8, does not affect a conclusion) The
+      claims header says the supplement is not under paper/, but it is there; its Figure S4 legend gives
+      no statistics, so nothing changes. Notebook cell 0 says the claims were written from the supplement,
+      which contradicts the claims header.'
     response: 'The figs4 table now prints the mean recorded lambda_1 and the mean null lambda_1 at the
       best-fit window: 1.63 and 1.58 under K-b against 2.06 and 2.00 under K-a, recorded 3.81 and 3.69.
       np.cov with ddof 1 is kept, as the code''s output notebook and CMA_Sync use it on the same z-scored
@@ -595,3 +654,172 @@ verifications:
     reason: Under L-b, readings (a) and (c) hold for exp 7 and for both Figure 3G candidates (exp 1, 12).
       Reading (b) fails for the 3G candidates (main cell 21).
     response: No change.
+- date: '2026-12-10'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The five full executed notebooks (reproduce, lfp, wb, mua, seeds), with their conclusions
+    and summaries, the README, the attempt record, the helper module and the claims file, with the paper.
+    Its report is transcripts/aksenov-2026/verifier-2-report.md.
+  results:
+  - claim: su-neuron-count
+    agrees: true
+    outcome: reproduced
+    reason: One of the 14 reproduced outcomes; the verifier agrees with all 19 outcomes. (Section 2) Reproduce
+      cell 10 says the paper's repository CSV has the same time column, and no notebook reads a single-unit
+      CSV from the repository.
+    response: A new cell (reproduce_aksenov_2026.ipynb, repo-su-csvs) reads the 43 single-unit CSVs of
+      the repository and compares them with the files, and the experiment 16 cell now prints that its timestamps
+      equal the time column of rs_exp16.csv. The other corrections of section 2 are made where the text
+      is. The summary and the README say the two copies of PO2 match (r 0.99984 to 1.0), not that they are
+      equal. Finding 10 says the PO2 differs within 454 of the 499 pairs. Finding 5 now cites the sanity
+      cell of lfp_aksenov_2026.ipynb, which prints the band SDs. Outcome unchanged.
+  - claim: su-bonferroni-experiments
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Seed sensitive, but the record does not mark it seed_sensitive. With seed +4000 under L-a
+      the recorded count is 14, in tolerance (seeds cell 4). Pooled over seeds, the L-a/S-a surrogate side
+      is about 5.0 to 5.2 with a MAP of about 0.12, in tolerance, so that seed could well give reproduced.
+      The notes say this, but the flag is missing. (Section 2) "Only seed +4000 under L-a puts the recorded
+      count in tolerance" is true of the four extra seeds only: the claim''s own seed under L-b gives 16,
+      also in tolerance (seeds cell 4). (Section 3, b) It needs the seed_sensitive flag, or a 100-iteration
+      run of seed +4000, to settle whether reproduced is reachable. (B3) Confidence intervals are now printed,
+      but the extra seeds still use 10 iterations.'
+    response: 'Added seed_sensitive: true, and the notes now say that the recorded count is in tolerance
+      under the claim''s seed with L-b and under seed +4000 with L-a, and why that seed could give reproduced.
+      The 100-iteration run of seed +4000 was not made: it takes about 35 minutes, which would put the seeds
+      notebook over the 60-minute limit per notebook, and the full run over the time left. Outcome unchanged.'
+  - claim: su-significant-neurons
+    agrees: true
+    outcome: partially_reproduced
+    reason: One of the two partially reproduced outcomes; the verifier agrees with all 19 outcomes.
+    response: No change.
+  - claim: fig2ab-example-correlations
+    agrees: true
+    outcome: reproduced
+    reason: One of the 14 reproduced outcomes; the verifier agrees with all 19 outcomes.
+    response: No change.
+  - claim: lfp-band-order-link
+    agrees: true
+    outcome: reproduced
+    reason: One of the 14 reproduced outcomes. (Section 2) The summary and the README say every file equals
+      the CSVs in the paper's code repository; only the 43 LFP files were compared (lfp cell 4).
+    response: The single-unit files are now compared too (reproduce_aksenov_2026.ipynb, repo-su-csvs; 43
+      of 43 equal the CSV of the same number), so the statement holds for all 86 files. Outcome unchanged.
+  - claim: lfp-delta-exceeds-chance
+    agrees: true
+    outcome: not_reproduced
+    reason: (Section 3, a) Cell 11 rules out a mix-up of whole files. It does not test whether, within an
+      LFP file, the bands belong to a different recording from that file's PO2. Given finding 1, that is
+      a plausible cause. A mismatch inside a file would push recorded counts to chance while leaving the
+      surrogate side intact, which is the pattern observed. Delta at 9 against 5.5 is the one band clearly
+      above chance. One check would settle it, rerunning the recorded LFP test with the bands of LFP file
+      k paired with the PO2 of single-unit file k at the 2-sample shift, and comparing the counts and the
+      per-experiment band pattern with Table 1 and the log. If bands and PO2 are mismatched within the LFP
+      files, that would change the lfp-delta conclusion.
+    response: 'Ran the check, with the delta surrogate experiments as well (lfp_aksenov_2026.ipynb, finding-lfp-po2-pairing;
+      the other bands keep the surrogate experiments as deposited, for time).
+      With the bands of LFP file k and the PO2 of single-unit file k the recorded counts are delta 18 (L-a)
+      or 16 (L-b), theta 8, gamma 3 8 or 4, gamma 1 5 or 4, alpha 4, beta 4 or 5, gamma 2 6 or 4, against
+      Table 1''s 16, 8, 7, 6, 7, 4, 4; experiments are correlated in up to 4 bands (the paper''s run has
+      one in 6 and four in 3, the deposited pairing at most 2). The surrogate side is unchanged (delta MAP
+      0.127). Delta is then above chance (p 2.0e-6 and 4.1e-5) and the only band to be so, and under L-b
+      all three values are in tolerance. Recorded as finding 11, critical. As round 2 allows no change
+      of outcome, the verified outcome is kept and reproduced is proposed. Findings 1 and 6 and the methods
+      question (4) now refer to finding 11.'
+  - claim: lfp-theta-not-above-chance
+    agrees: true
+    outcome: reproduced
+    reason: The six absence claims are now firmer, lfp cells 19 to 29 showing p >= 0.051 at the paper's
+      own recorded counts.
+    response: Added the result with the bands paired with their own PO2 (8 recorded, p 0.055 and 0.051),
+      also not below 0.05/7. Outcome unchanged.
+  - claim: lfp-alpha-not-above-chance
+    agrees: true
+    outcome: reproduced
+    reason: The six absence claims are now firmer, lfp cells 19 to 29 showing p >= 0.051 at the paper's
+      own recorded counts.
+    response: Added the result with the bands paired with their own PO2 (4 recorded, p 0.59 and 0.58).
+      Outcome unchanged.
+  - claim: lfp-beta-not-above-chance
+    agrees: true
+    outcome: reproduced
+    reason: The six absence claims are now firmer, lfp cells 19 to 29 showing p >= 0.051 at the paper's
+      own recorded counts.
+    response: Added the result with the bands paired with their own PO2 (4 or 5 recorded, p 0.54 and 0.32).
+      Outcome unchanged.
+  - claim: lfp-gamma1-not-above-chance
+    agrees: true
+    outcome: reproduced
+    reason: The six absence claims are now firmer, lfp cells 19 to 29 showing p >= 0.051 at the paper's
+      own recorded counts.
+    response: Added the result with the bands paired with their own PO2 (5 or 4 recorded, p 0.37 and 0.58).
+      Outcome unchanged.
+  - claim: lfp-gamma2-not-above-chance
+    agrees: true
+    outcome: reproduced
+    reason: The six absence claims are now firmer, lfp cells 19 to 29 showing p >= 0.051 at the paper's
+      own recorded counts.
+    response: Added the result with the bands paired with their own PO2 (6 or 4 recorded, p 0.10 and
+      0.39). Outcome unchanged.
+  - claim: lfp-gamma3-not-above-chance
+    agrees: true
+    outcome: reproduced
+    reason: The six absence claims are now firmer, lfp cells 19 to 29 showing p >= 0.051 at the paper's
+      own recorded counts.
+    response: Added the result with the bands paired with their own PO2 (8 or 4 recorded, p 0.067 and
+      0.65). Outcome unchanged.
+  - claim: fig1b-surrogates-correlate-every-band
+    agrees: true
+    outcome: reproduced
+    reason: One of the 14 reproduced outcomes; the verifier agrees with all 19 outcomes.
+    response: No change.
+  - claim: fig1c-delta-surrogate-histogram
+    agrees: true
+    outcome: reproduced
+    reason: Correctly marked seed sensitive.
+    response: No change.
+  - claim: figs4-no-total-synchronization
+    agrees: true
+    outcome: reproduced
+    reason: One of the 14 reproduced outcomes. Problem 8 of round 1 (the supplement) appears in no reason
+      in the record, though the figs4 response addresses it.
+    response: Problem 8 is now in the round-1 reason for this claim, in the verifier's words. Outcome unchanged.
+  - claim: fig3-bulk-activity-does-not-track-po2
+    agrees: true
+    outcome: reproduced
+    reason: One of the 14 reproduced outcomes; the verifier agrees with all 19 outcomes.
+    response: No change.
+  - claim: fig4-mua-model-synchrony-needed
+    agrees: true
+    outcome: not_reproduced
+    reason: Rests on the mixed-case threshold being out of tolerance, 0.444 against a lower limit of 0.45,
+      less than one unit of 90 (mua cell 4); the positive-case threshold, 0.233 against 0.27, is clearly
+      out. The only outcome with assumed true; the assumption that one surrogate set serves every sample
+      size is stated in the deviations and is reasonable, as the threshold is defined on the mean correlation,
+      which the assumption does not change. The mixed-case matrix and the reference unit's position are
+      fixed by the claims file, not assumed.
+    response: No change.
+  - claim: fig5i-participating-clusters-predict-po2
+    agrees: true
+    outcome: reproduced
+    reason: One of the 14 reproduced outcomes; the verifier agrees with all 19 outcomes.
+    response: No change.
+  - claim: fig5-example-clusters-fit-better
+    agrees: true
+    outcome: reproduced
+    reason: One of the 14 reproduced outcomes; the verifier agrees with all 19 outcomes.
+    response: No change.
+  findings:
+  - finding: 1
+    agrees: true
+    reason: 'Reproduce cell 5 shows everything the finding states except the repository part: 1 of 43 LFP
+      files has the same-number single-unit PO2; every LFP file matches exactly one single-unit file, one
+      to one, at a shift of 2 with r from 0.99984 to 1.0; same-number pairs correlate at a median of 0.012;
+      the mapping is the single-unit numbers in text order. "The paper''s code repository has the same numbering"
+      is shown for the LFP CSVs only. The finding gives no versions or fixed_in. Critical is right: recordings
+      are filed under the wrong subject in one of the two folders, nothing in the files shows it, and an
+      analysis that joins bands with units by subject comes out wrong.'
+    response: Severity kept. The single-unit CSVs are now compared (repo-su-csvs), so the repository statement
+      covers both halves. The statement now says, from finding 11, that the bands of LFP file k go with single-unit
+      file k, so the misplaced series is the PO2 in the LFP files. No versions or fixed_in are given, as
+      0.251225.2239 is the dandiset's only published version and the finding was not looked for in another.
