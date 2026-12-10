@@ -21,13 +21,12 @@ provenance:
     platform: GitHub Actions
     url: https://github.com/encorescience/encore-registry/actions/runs/48453460606
 inputs:
-- what: >-
-    The paper's analysis code (OxygenDynamics_Master.m), read for the detection parameters of the code
-    reading (99th percentile, active area, z-scoring, temporal smoothing, 20-pixel border, 60% tracking
-    overlap); no data are taken from it. The electrode traces of fig1e-electrode-po2 come from the dataset,
-    not from Data S1.
-  source: >-
-    https://github.com/Temp2Spec/OxygenDynamics_Public at commit a3f4bee5d08f5f6000448a9be7b0059b9a4a6866
+- what: 'The paper''s analysis code (OxygenDynamics_Master.m), read for the detection parameters of the code readings
+    (99th percentile, active area, z-scoring, temporal smoothing, 20-pixel border, 60% tracking overlap) and for
+    the automatic steps and event boundaries of the code_b reading (STEP 9 to 11: 20 s gap rule, correlation merging
+    and noise drop, Start and End from the 7th-degree trend); no data are taken from it. The electrode traces of
+    fig1e-electrode-po2 come from the dataset, not from Data S1.'
+  source: https://github.com/Temp2Spec/OxygenDynamics_Public at commit a3f4bee5d08f5f6000448a9be7b0059b9a4a6866
     (Zenodo doi:10.5281/zenodo.10629901)
 outcomes:
 - claim: fig1e-bli-follows-inhaled-o2
@@ -38,21 +37,19 @@ outcomes:
   - 103.7
   - 51.5
   - -21.7
-  notes: >-
-    BLI changes 103.7% at 40% O2 (SEM 31.5), 51.5% at 30% (SEM 11.0) and -21.7% at 10% (SEM 5.7), all
-    outside tolerance. RM ANOVA (Greenhouse-Geisser) F(1.07, 4.28) = 10.97, p = 0.026; Tukey 10 against
-    40 p = 0.0041, 10 against 30 p = 0.061, 30 against 40 p = 0.19.
+  notes: BLI changes 103.7% at 40% O2 (SEM 31.5), 51.5% at 30% (SEM 11.0) and -21.7% at 10% (SEM 5.7), all outside
+    tolerance. RM ANOVA (Greenhouse-Geisser) F(1.07, 4.28) = 10.97, p = 0.026; Tukey 10 against 40 p = 0.0041, 10
+    against 30 p = 0.061, 30 against 40 p = 0.19. In the protocol order of the levels +95.3, +59.8 and -21.7%.
   deviations: &id001
-  - >-
-    The dataset holds 5 calibration trials from 4 mice (nm190819, nm190906, nm190910-01002, nm190911-A1,
-    nm190912-A1); the paper used 9 trials from 6 mice.
-  - >-
-    Whole-field BLI only (reading (a)); the electrode position is not in the files, so reading (b) cannot
-    be run.
-  - >-
-    Level windows from the Methods (In vivo oxygen calibration, 'e.g. 30 - 60 s for 20%, 90 - 120 s for
-    40%'), nominal one-minute levels from 0 s; the order of 40% and 30% is read from the electrode in
-    each session (nm190819 has 30% first).
+  - The dataset holds 5 calibration trials (nm190819, nm190906, nm190910-01002, nm190911-A1, nm190912-A1, 5 subjects);
+    the paper used 9 trials from 6 mice.
+  - Whole-field BLI only (reading (a)); the electrode position is not in the files, so reading (b) cannot be run.
+  - Level windows from the Methods (In vivo oxygen calibration, 'e.g. 30 - 60 s for 20%, 90 - 120 s for 40%'), nominal
+    one-minute levels from 0 s; the order of 40% and 30% is read from the electrode in each session (nm190819 has
+    30% first); the protocol order is shown as a variant.
+  - The electrode is placed on the camera frames as the files give it (both from 0 s); variants remove each trial's
+    cross-correlation lag or apply the camera offset implied by the pulses on the electrode's fourth analog channel
+    (3 trials).
 - claim: fig1e-electrode-po2
   outcome: not_reproduced
   notebook: reproduce_beinlich_2024.ipynb
@@ -61,11 +58,10 @@ outcomes:
   - 45.8
   - 19.6
   - -3.7
-  notes: >-
-    Tested on the dataset, not on Data S1: the dataset holds the electrode traces (Sensor1_O2_mmHg_),
-    so they are used (data counts as the dataset). pO2 changes +45.8, +19.6 and -3.7 mmHg; only the 30%
-    value is within tolerance. In nm190912-A1 the electrode runs about 28 s behind BLI; without it +49.7,
-    +19.2 and -5.1 mmHg.
+  notes: Tested on the dataset's electrode traces (Sensor1_O2_mmHg_), so data counts as the dataset. On the files'
+    clock +45.8, +19.6 and -3.7 mmHg (only 30% within tolerance); with each trial's cross-correlation lag removed
+    +52.2, +22.7 and -5.3; with the pulse offsets (3 trials) +51.5, +21.6 and -6.8; in the protocol order +38.2,
+    +27.3 and -3.7. No variant gives all three values.
   deviations: *id001
 - claim: fig1f-bli-linear-in-po2
   outcome: not_reproduced
@@ -73,159 +69,151 @@ outcomes:
   output: claim:fig1f-bli-linear-in-po2
   measured:
   - 0.711
-  notes: >-
-    15 pairs (5 trials, three levels); r2 0.711, slope 2.58% per mmHg, p = 7.9e-05. Without nm190912-A1
-    r2 0.693.
+  notes: 15 pairs (5 trials, three levels); r2 0.711, slope 2.58% per mmHg, p = 7.9e-05. Without nm190912-A1 r2
+    0.693; with the lags removed 0.660; with the pulse offsets (3 trials) 0.676.
   deviations: *id001
 - claim: figs3b-onset-no-lag
-  outcome: not_reproduced
-  notebook: reproduce_beinlich_2024.ipynb
-  output: claim:figs3b-onset-no-lag
-  notes: >-
-    At the 40% step the electrode leaves baseline later than BLI under both readings ((a) 21.8 against
-    9.6 s, p = 0.042; (b) 15.6 against 10.0 s, p = 0.043); at 30% and 10% p = 0.37 to 0.77 (reading (a)
-    gives 0 s for both at 10%). Electrode lags of 5 to 28 s are found by cross-correlation in every trial
-    (finding-electrode-clock).
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: 'The test compares onset times of the electrode and the camera, and the files do not put them on one clock:
+    both start at 0 s, no camera trigger is recorded, and the BLI response to the pulses on the electrode''s analog
+    channel places the camera 4 to 17 s after the electrode (finding-electrode-offset), the size of the electrode
+    lags (5 to 28 s). On the files'' clock the electrode leaves baseline later at 40% ((a) 21.8 against 9.6 s, p
+    = 0.042; (b) 15.6 against 10.0 s, p = 0.043); onsets never reached are now NaN, and at 30% (b) one trial and
+    at 10% (a) none carries information. With the pulse offsets (3 trials) the 40% onsets do not differ (1.0 s,
+    p = 0.58; -0.7 s, p = 0.64), nor the 30% (9.0 s, p = 0.33). Three trials with offsets inferred from unlabelled
+    pulses cannot decide the claim.'
   deviations:
-  - >-
-    The dataset holds 5 calibration trials from 4 mice (nm190819, nm190906, nm190910-01002, nm190911-A1,
-    nm190912-A1); the paper used 9 trials from 6 mice.
-  - >-
-    Whole-field BLI only (reading (a)); the electrode position is not in the files, so reading (b) cannot
-    be run.
-  - >-
-    Level windows from the Methods (In vivo oxygen calibration, 'e.g. 30 - 60 s for 20%, 90 - 120 s for
-    40%'), nominal one-minute levels from 0 s; the order of 40% and 30% is read from the electrode in
-    each session (nm190819 has 30% first).
-  - >-
-    The O2 change is placed at the nominal level start; the files hold no record of the gas switch.
+  - The dataset holds 5 calibration trials (nm190819, nm190906, nm190910-01002, nm190911-A1, nm190912-A1, 5 subjects);
+    the paper used 9 trials from 6 mice.
+  - Whole-field BLI only (reading (a)); the electrode position is not in the files, so reading (b) cannot be run.
+  - Level windows from the Methods (In vivo oxygen calibration, 'e.g. 30 - 60 s for 20%, 90 - 120 s for 40%'), nominal
+    one-minute levels from 0 s; the order of 40% and 30% is read from the electrode in each session (nm190819 has
+    30% first); the protocol order is shown as a variant.
+  - The electrode is placed on the camera frames as the files give it (both from 0 s); variants remove each trial's
+    cross-correlation lag or apply the camera offset implied by the pulses on the electrode's fourth analog channel
+    (3 trials).
+  - The O2 change is placed at the nominal level start; the files hold no record of the gas switch.
 - claim: figs3d-bli-peaks-earlier-on-increase
-  outcome: reproduced
-  notebook: reproduce_beinlich_2024.ipynb
-  output: claim:figs3d-bli-peaks-earlier-on-increase
-  notes: >-
-    The electrode peaks 29.4 s later than BLI at 40% (p = 0.0004) and 24.8 s later at 30% (p = 0.0061),
-    and 4.0 s later at 10% (p = 0.59). Data S1 gives 22.9 and 18.8 s.
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: As figs3b-onset-no-lag, the peak times of the electrode and the camera are compared without a shared clock.
+    On the files' clock the electrode peaks 29.4 s later at 40% (p = 0.0004), 24.8 s later at 30% (p = 0.0061) and
+    4.0 s later at 10% (p = 0.59), which would reproduce the claim; with the pulse offsets (3 trials) 27.0 s at
+    40% (p = 0.039), 15.0 s at 30% (p = 0.13) and -7.0 s at 10% (p = 0.34), which would not. Data S1 gives 22.9
+    and 18.8 s.
   deviations: *id001
 - claim: figs4-ph-unchanged-by-o2
   outcome: blocked
   blocked_by: data_missing
-  notes: >-
-    The fiber photometry (pHuji, 560 and 405 nm) is not in the dataset; the archive's 87 files hold BLI,
-    IOSI, fluorescence images, electrode and unlabelled 1 kHz channels only. Not public elsewhere: Data
-    S1 holds summary values, not the traces.
+  notes: 'The fiber photometry (pHuji, 560 and 405 nm) is not in the dataset; the archive''s 87 files hold BLI,
+    IOSI, fluorescence images, electrode and unlabelled 1 kHz channels only. Not public elsewhere: Data S1 holds
+    summary values, not the traces.'
 - claim: fig1i-whisker-raises-bli-awake
-  outcome: partially_reproduced
-  notebook: reproduce_beinlich_2024.ipynb
-  output: claim:fig1i-whisker-raises-bli-awake
-  assumed: true
-  notes: >-
-    Under reading (b) 7 of 8 awake mice show a BLI rise in at least 8 of 10 trains with a positive mean;
-    nm200109-A3 does not (4 of 10, mean -0.31%). Under reading (a) 4 of 8. The response at the assumed
-    puff times exceeds the response 30 s later in leica191115-A1 (4.01 against 1.14%), leica191118-A2
-    (3.31 against 0.50%) and nm200423-A2 (4.46 against 0.83%); in the other five it is under 0.6% or negative.
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: The puff pulses are in 1 of the 16 whisker files (nm200423-A2 awake, clamp2); the others list no puff-like
+    channel. At assumed onsets (60 + 60 k s) 7 of 8 awake mice pass under reading (b) and 4 of 8 under (a), but
+    the folded responses of nm200109-A3, nm200113-A1, nm200330-A2 and nm200417-A2 peak at 49, 39, 49 and 57 s, not
+    near 0, and their responses at the onsets are -1.88 to 0.22%. Reading (b) compares a 20-sample maximum with
+    a 10 s mean and is positive in noise (nm200113-A1, 10 of 10 trials up with a mean change of -0.09%). A failure
+    cannot be told from a wrong stimulus time.
   deviations:
-  - >-
-    The puff times are in only one of the 16 whisker files (nm200423-A2 awake, clamp2, trains at 60 s
-    and every 60 s); the others are assumed to follow that schedule.
+  - The puff times are in only one of the 16 whisker files; the analysis shown assumes the others follow its schedule
+    (60 s, then every 60 s).
 - claim: figs5-bli-matches-electrode-whisker
   outcome: blocked
-  blocked_by: data_missing
-  notes: >-
-    No whisker recording under KX with an O2 electrode is in the dataset (the 8 KX whisker files hold
-    BLI only), so the BLI side of the test cannot be run; the electrode trace of Data S1 alone cannot
-    test it.
+  blocked_by: metadata_insufficient
+  notes: nm190910-01001, filed as an O2 calibration, holds no O2 steps (pO2 range 9.7 mmHg) but 10 pulses of 10
+    s about every 60 s on the electrode's fourth analog channel; with the camera taken to start 17 s after the electrode,
+    whole-field BLI rises by 10.07% after them (5.0 to 17.1% per repetition) and the electrode by 0.72 mmHg, with
+    r = 0.69 between the averaged 56 s traces (finding-session-01001). It may be the fig. S5 session, but the file
+    does not say so, holds 10 repetitions where fig. S5 shows 8, and gives neither the two BLI regions of fig. S5B
+    nor the clock of the two recordings, so the criterion's test is not run.
 - claim: figs6-hyperemia-larger-awake
-  outcome: not_reproduced
-  notebook: reproduce_beinlich_2024.ipynb
-  output: claim:figs6-hyperemia-larger-awake
-  measured:
-  - 0.88
-  assumed: true
-  notes: >-
-    Time to peak is 0.88 s later under KX (SEM 3.30, p = 0.80), not 5.1 s. Maximum p = 0.075; decay slope
-    p = 0.048 (a) and 0.037 (b); 14 to 25 s window p = 0.011; rising slope p = 0.17 (a) and 0.082 (b);
-    1 to 3 s p = 0.12. Five of the eight mice show no clear response at the assumed puff times.
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: Time to peak depends on the puff times, which are in 1 of 16 files (as fig1i-whisker-raises-bli-awake).
+    At the assumed onsets time to peak is 0.88 s later under KX (SEM 3.30, p = 0.80), not 5.1 s; maximum p = 0.075;
+    decay slope p = 0.048 (a) and 0.037 (b); 14 to 25 s p = 0.011; rising slope p = 0.17 and 0.082; 1 to 3 s p =
+    0.12. Under KX five mice peak away from phase 0 or with an amplitude under 0.15%.
   deviations:
   - Puff times assumed as in fig1i-whisker-raises-bli-awake.
   - Time to peak within 0 to 25 s, the last window of fig. S6G.
 - claim: fig2i-pockets-per-recording
-  outcome: not_reproduced
+  outcome: reproduced
   notebook: pockets_beinlich_2024.ipynb
   output: claim:fig2i-pockets-per-recording
   measured:
-  - 499.2
+  - 211.6
   assumed: true
-  notes: >-
-    Mean over the 9 KX recordings, 499.2 events (SEM 71.3) under the methods reading and 379.9 (SEM 41.0)
-    under the code reading; per mm2 329 to 475. No reading within 200 +/- 22.
+  notes: 'code_b: 211.6 pocket events per recording (SEM 18.3), within 200 +/- 22; per mm2 191.2 (kappa squared)
+    and 197.6 (kappa), 275.8 (active area). Methods 414.7, code 382.2 events per recording.'
   deviations: &id002
-  - >-
-    Detection without the code's correlation filters, the 20 s gap rule and the manual curation (header
-    D5), an assumption.
+  - 'Detection under three readings (hypoxia.py): methods, code, and code_b, the code''s parameters with its automatic
+    filters (20 s gap rule, correlation merging, noise drop; header D5 (b)) and its event Start and End (D7 (b));
+    no manual curation, which cannot be repeated. Where the readings give different outcomes and the criterion does
+    not accept any reading, code_b is adopted, an assumption (the published code''s own procedure, short of the
+    curation), with D6 (a), the minimum, for amplitudes, as the code''s amplitude takes the trace''s minimum.'
+  - 'The methods reading''s active area is computed on the raw motion-corrected frames, an assumption: on the detrended
+    frames the Methods'' rule keeps the whole field in all 59 recordings (printed in the data check).'
+  - Circularity uses Matlab's regionprops perimeter (Vossepoel and Smeulders weights) and circularity correction.
 - claim: fig2jk-density-and-coverage
   outcome: not_reproduced
   notebook: pockets_beinlich_2024.ipynb
   output: claim:fig2jk-density-and-coverage
   measured:
-  - 2.67
-  - 0.9
+  - 8.12
+  - 12.19
   assumed: true
-  notes: >-
-    Pooled over 10200 frames, 2.67 pockets per mm2 per frame (methods; 2.92 with kappa) or 2.65 to 3.82
-    (code); 0.90% (methods) or 0.94% (code) of the active area covered.
+  notes: 'Pooled over 10200 frames. code_b: 8.12 pockets per mm2 per frame with kappa (within tolerance), 7.85 with
+    kappa squared, 11.30 with the active area; area covered 12.19% as the code computes it (each pocket''s union
+    of pixels from Start to End), against 2.43. Methods 2.34 to 4.88 per mm2 and 1.75% covered; code 2.71 to 3.91
+    and 0.96%. No reading gives both.'
   deviations: *id002
 - claim: fig2lm-size-and-duration
-  outcome: not_reproduced
+  outcome: reproduced
   notebook: pockets_beinlich_2024.ipynb
   output: claim:fig2lm-size-and-duration
   measured:
-  - 2664
-  - 7.4
+  - 1879
+  - 46.6
   assumed: true
-  notes: >-
-    Size 2664 um2 (methods) or 1883 um2 (code, within tolerance); duration 7.4 s or 9.3 s (median 5 s),
-    far from 48.2 s.
+  notes: 'code_b: size 1879 um2 and duration 46.6 s (median 35 s), both within tolerance. Code reading 1867 um2
+    and 9.4 s; methods 2768 um2 and 7.8 s: the duration rests on the code''s event boundaries (D7 (b)).'
   deviations: *id002
 - claim: fig2n-amplitude
   outcome: not_reproduced
   notebook: pockets_beinlich_2024.ipynb
   output: claim:fig2n-amplitude
   measured:
-  - 4.98
+  - 6.08
   assumed: true
-  notes: >-
-    Decrease of the raw trace 4.98% (minimum) and 2.90% (mean) under the methods reading, 6.68% and 4.09%
-    under the code reading; per mouse 1.7 to 10.9%.
+  notes: 'Decrease of the raw trace (minimum, mean): methods 4.98 and 2.84%, code 6.67 and 4.06%, code_b 6.08 and
+    -0.01%, against 27.2; per mouse 1.5 to 12.8% (minimum).'
   deviations: *id002
 - claim: fig2op-diameter-and-shape
-  outcome: not_reproduced
+  outcome: reproduced
   notebook: pockets_beinlich_2024.ipynb
   output: claim:fig2op-diameter-and-shape
   measured:
-  - 54.0
-  - 0.549
+  - 45.94
+  - 0.731
   assumed: true
-  notes: >-
-    Diameter 54.00 um (methods) or 45.95 um (code, within tolerance); circularity 0.549 or 0.661, below
-    0.796 +/- 0.08.
-  deviations:
-  - >-
-    Detection without the code's correlation filters, the 20 s gap rule and the manual curation (header
-    D5), an assumption.
-  - Circularity uses scikit-image's perimeter, close to but not the same as Matlab's.
+  notes: 'code_b: diameter 45.94 um and circularity 0.731; code 45.79 um and 0.724; both within tolerance now that
+    circularity uses Matlab''s perimeter. Methods 54.99 um and 0.602.'
+  deviations: *id002
 - claim: fig2qrs-recurring-regions
   outcome: not_reproduced
   notebook: pockets_beinlich_2024.ipynb
   output: claim:fig2qrs-recurring-regions
   measured:
-  - 70.2
-  - 7.11
-  - 0.359
+  - 64.7
+  - 3.27
+  - 0.173
   assumed: true
-  notes: >-
-    Methods reading 70.2 ROIs per recording (within tolerance), 7.11 pockets per ROI, 0.359 per ROI per
-    minute; code reading 85.2, 4.46 and 0.233.
+  notes: code_b 64.7 ROIs per recording, 3.27 pockets per ROI, 0.173 per ROI per minute; code 85.4, 4.47, 0.235;
+    methods 56.2, 7.38, 0.372. None within tolerance.
   deviations: *id002
 - claim: figs8a-pockets-as-deep-as-hypoxia
   outcome: not_reproduced
@@ -234,16 +222,19 @@ outcomes:
   measured:
   - 21.7
   assumed: true
-  notes: >-
-    10% O2 decrease 21.7% over 5 trials, outside 29.2 +/- 2.9; per-mouse pocket decreases 3.0 to 6.7%
-    under the four readings, unpaired t test p = 0.0007 to 0.0039, so the test finds a difference.
+  notes: 10% O2 decrease 21.7% over 5 trials, outside 29.2 +/- 2.9; per-mouse pocket decreases 0.1 to 6.7% under
+    the six readings, unpaired t test p = 0.0002 to 0.0039.
   deviations:
-  - >-
-    Detection without the code's correlation filters, the 20 s gap rule and the manual curation (header
-    D5), an assumption.
-  - >-
-    The dataset holds 5 calibration trials from 4 mice (nm190819, nm190906, nm190910-01002, nm190911-A1,
-    nm190912-A1); the paper used 9 trials from 6 mice.
+  - 'Detection under three readings (hypoxia.py): methods, code, and code_b, the code''s parameters with its automatic
+    filters (20 s gap rule, correlation merging, noise drop; header D5 (b)) and its event Start and End (D7 (b));
+    no manual curation, which cannot be repeated. Where the readings give different outcomes and the criterion does
+    not accept any reading, code_b is adopted, an assumption (the published code''s own procedure, short of the
+    curation), with D6 (a), the minimum, for amplitudes, as the code''s amplitude takes the trace''s minimum.'
+  - 'The methods reading''s active area is computed on the raw motion-corrected frames, an assumption: on the detrended
+    frames the Methods'' rule keeps the whole field in all 59 recordings (printed in the data check).'
+  - Circularity uses Matlab's regionprops perimeter (Vossepoel and Smeulders weights) and circularity correction.
+  - The dataset holds 5 calibration trials (nm190819, nm190906, nm190910-01002, nm190911-A1, nm190912-A1, 5 subjects);
+    the paper used 9 trials from 6 mice.
 - claim: figs8b-hypoxic-threshold
   outcome: not_reproduced
   notebook: reproduce_beinlich_2024.ipynb
@@ -251,159 +242,170 @@ outcomes:
   measured:
   - 21.4
   - 0.004
-  notes: >-
-    Fit over the 5 trials at 10% O2, Y = 0.166 X - 21.08; predicted change at -2 mmHg -21.4% (within -20.6
-    +/- 2.06) but r2 0.004 (expected 0.4 +/- 0.04), slope p = 0.92.
+  notes: Fit over the 5 trials at 10% O2, Y = 0.166 X - 21.08; predicted change at -2 mmHg -21.4% (within -20.6
+    +/- 2.06) but r2 0.004, slope p = 0.92. With the lags removed r2 0.068 (prediction -24.4%); with the pulse offsets
+    (3 trials) r2 0.419 but prediction -36.9%.
   deviations: *id001
 - claim: figs9-no-pockets-in-mneongreen
-  outcome: partially_reproduced
+  outcome: not_reproduced
   notebook: pockets_beinlich_2024.ipynb
   output: claim:figs9-no-pockets-in-mneongreen
   assumed: true
-  notes: >-
-    mNeonGreen (FB2411, 301 frames) 0.0092 events per mm2 per s under the methods reading, 3% of the KX
-    BLI rate (0.351); under the code reading 0.058, 14% of 0.426. Reading (b), manually placed squares,
-    not run; the dataset holds no BLI recording of FB2411, so the Fig. 2 KX recordings are the comparison.
+  notes: 'Reading (a): against the Fig. 2 KX recordings the mNeonGreen rate is 1% (methods; 0.0058 against 0.6015
+    per mm2 per s), 15% (code) and 17% (code_b) of the BLI rate; against BLI at the same pixel size (6.75 um, the
+    5 hyperoxia mice before the O2 change) 0.06 (methods), 1.56 (code) and 2.18 (code_b). Under the adopted code_b
+    reading (a) fails; reading (b), manually placed squares, is not run.'
   deviations:
-  - >-
-    Detection without the code's correlation filters, the 20 s gap rule and the manual curation (header
-    D5), an assumption.
+  - 'Detection under three readings (hypoxia.py): methods, code, and code_b, the code''s parameters with its automatic
+    filters (20 s gap rule, correlation merging, noise drop; header D5 (b)) and its event Start and End (D7 (b));
+    no manual curation, which cannot be repeated. Where the readings give different outcomes and the criterion does
+    not accept any reading, code_b is adopted, an assumption (the published code''s own procedure, short of the
+    curation), with D6 (a), the minimum, for amplitudes, as the code''s amplitude takes the trace''s minimum.'
+  - 'The methods reading''s active area is computed on the raw motion-corrected frames, an assumption: on the detrended
+    frames the Methods'' rule keeps the whole field in all 59 recordings (printed in the data check).'
+  - Circularity uses Matlab's regionprops perimeter (Vossepoel and Smeulders weights) and circularity correction.
   - Reading (b) of the criterion needs manually placed ROIs and was not run.
 - claim: figs10-closer-to-venules
   outcome: not_reproduced
   notebook: pockets_beinlich_2024.ipynb
   output: claim:figs10-closer-to-venules
   measured:
-  - 63.0
-  - 98.2
+  - 58.7
+  - 98.1
   assumed: true
-  notes: >-
-    Reading (b), the KX recordings of the 8 mice whose Arteries.png and Veins.png are in the files (the
-    IDs of Data S1 sheet figure S10C); reading (a) cannot be run, as no awake recording of these mice
-    is in the dataset. Venule 63.0 um and arteriole 98.2 um (methods; paired F(1, 3884) = 471.8, p = 8.1e-99),
-    58.9 and 95.0 um (code); venules closer in 6 of 8 mice. The direction holds; both distances are about
-    twice the expected.
+  notes: 'Reading (b), the KX recordings of the 8 mice with Arteries.png and Veins.png; reading (a) cannot be run.
+    Venule and arteriole distances 60.5 and 86.0 um (methods; F(1, 3234) = 247.2, p = 9.7e-54), 59.3 and 95.5 (code),
+    58.7 and 98.1 (code_b); venules closer in 6 of 8 mice; both about twice the expected. Registration check: the
+    mean BLI frame is darker under the annotation as given than under any of the 7 other orientations in 7 of 8
+    mice (not FB2320); overlays shown.'
   deviations:
-  - >-
-    Detection without the code's correlation filters, the 20 s gap rule and the manual curation (header
-    D5), an assumption.
-  - >-
-    The annotations (1638 to 4267 pixels square) are resized to the 512 pixel frame, assuming they span
-    the field of view; the files do not say.
+  - 'Detection under three readings (hypoxia.py): methods, code, and code_b, the code''s parameters with its automatic
+    filters (20 s gap rule, correlation merging, noise drop; header D5 (b)) and its event Start and End (D7 (b));
+    no manual curation, which cannot be repeated. Where the readings give different outcomes and the criterion does
+    not accept any reading, code_b is adopted, an assumption (the published code''s own procedure, short of the
+    curation), with D6 (a), the minimum, for amplitudes, as the code''s amplitude takes the trace''s minimum.'
+  - 'The methods reading''s active area is computed on the raw motion-corrected frames, an assumption: on the detrended
+    frames the Methods'' rule keeps the whole field in all 59 recordings (printed in the data check).'
+  - Circularity uses Matlab's regionprops perimeter (Vossepoel and Smeulders weights) and circularity correction.
+  - The annotations (1638 to 4267 pixels square) are resized to the 512 pixel frame, assuming they span the field
+    of view; the files do not say.
 - claim: figs11-low-hemoglobin-events
   outcome: not_reproduced
   notebook: iosi_beinlich_2024.ipynb
   output: claim:figs11-low-hemoglobin-events
   measured:
-  - 0.079
-  - 5.5
-  - 5947
+  - 0.054
+  - 58.7
+  - 6310
   assumed: true
-  notes: >-
-    Three IOSI recordings; 0.079 (methods) or 0.102 (code) events per mm2 per s with the active-area normalization,
-    0.07 to 0.27 under kappa readings; duration 5.5 or 6.3 s; size 5947 or 6200 um2. The [HbT] change
-    is not computed.
+  notes: 'Three IOSI recordings. Event starts per mm2 per s (active area): 0.092 (methods), 0.104 (code), 0.054
+    (code_b); 0.037 to 0.247 under kappa readings; events present per frame per mm2 0.54, 0.66 and 3.15. Duration
+    5.9, 6.4 or 58.7 s; size 5720, 6559 or 6310 um2. No reading gives rate, duration and size. The [HbT] change
+    is not computed.'
   deviations:
-  - >-
-    Detection without the code's correlation filters, the 20 s gap rule and the manual curation (header
-    D5), an assumption.
-  - >-
-    The [HbT] change needs the Beer-Lambert coefficients of Turner et al. (2020), an outside input not
-    used; it is not reported.
+  - 'Detection under three readings (hypoxia.py): methods, code, and code_b, the code''s parameters with its automatic
+    filters (20 s gap rule, correlation merging, noise drop; header D5 (b)) and its event Start and End (D7 (b));
+    no manual curation, which cannot be repeated. Where the readings give different outcomes and the criterion does
+    not accept any reading, code_b is adopted, an assumption (the published code''s own procedure, short of the
+    curation), with D6 (a), the minimum, for amplitudes, as the code''s amplitude takes the trace''s minimum.'
+  - 'The methods reading''s active area is computed on the raw motion-corrected frames, an assumption: on the detrended
+    frames the Methods'' rule keeps the whole field in all 59 recordings (printed in the data check).'
+  - Circularity uses Matlab's regionprops perimeter (Vossepoel and Smeulders weights) and circularity correction.
+  - The [HbT] change needs the Beer-Lambert coefficients of Turner et al. (2020), an outside input not used; it
+    is not reported.
+  - The methods reading's active area is taken on the raw reflectance.
 - claim: fig3d-hypercapnia-raises-po2
   outcome: reproduced
   notebook: reproduce_beinlich_2024.ipynb
   output: claim:fig3d-hypercapnia-raises-po2
   measured:
   - 17.9
-  notes: >-
-    Whole-field BLI 100.0 before, 117.9 during and 101.0 after CO2; increase 17.9; both post hocs against
-    the CO2 period p < 0.001 (printed as 0). Per mouse the rise is 0.7 (M441) to 30.4 (M442).
+  notes: Whole-field BLI 100.0 before, 117.9 during and 101.0 after CO2; increase 17.9; both post hocs against the
+    CO2 period p < 0.001 (printed as 0). Per mouse the rise is 0.7 (M441) to 30.4 (M442).
   deviations:
-  - >-
-    Windows 0 to 300, 300 to 600 and 600 to 900 s from the files (CO2 from 300 to 600 s); with 5 minutes
-    of CO2 the criterion's readings (a) and (b) coincide.
+  - Windows 0 to 300, 300 to 600 and 600 to 900 s from the files (CO2 from 300 to 600 s); with 5 minutes of CO2
+    the criterion's readings (a) and (b) coincide.
 - claim: fig3e-hypercapnia-fewer-pockets
   outcome: partially_reproduced
   notebook: pockets_beinlich_2024.ipynb
   output: claim:fig3e-hypercapnia-fewer-pockets
   measured:
-  - 4.18
-  - 1.53
-  - 4.45
-  - 63.5
+  - 4.36
+  - 2.32
+  - 4.49
+  - 46.8
   assumed: true
-  notes: >-
-    Code reading, active-area normalization: 4.18, 1.53 and 4.45 per mm2 per frame before, during and
-    after (before and after within tolerance; reduction 63.5%), both post hocs p < 0.001. Methods reading
-    1.76, 0.84, 1.02 (reduction 52.1%; during against after p = 0.031). Direction and post hocs hold;
-    values do not.
-  deviations:
-  - >-
-    Detection without the code's correlation filters, the 20 s gap rule and the manual curation (header
-    D5), an assumption.
+  notes: 'code_b with kappa: 4.36, 2.32 and 4.49 per mm2 per frame before, during and after (all within tolerance),
+    reduction 46.8% (outside 41 +/- 4.1), both post hocs p < 0.001. Code with the active area 4.36, 1.70, 4.71 (61.0%);
+    methods 2.29, 1.09, 1.66 (52.6%). Direction and post hocs hold under every reading; no reading gives all four
+    values.'
+  deviations: &id003
+  - 'Detection under three readings (hypoxia.py): methods, code, and code_b, the code''s parameters with its automatic
+    filters (20 s gap rule, correlation merging, noise drop; header D5 (b)) and its event Start and End (D7 (b));
+    no manual curation, which cannot be repeated. Where the readings give different outcomes and the criterion does
+    not accept any reading, code_b is adopted, an assumption (the published code''s own procedure, short of the
+    curation), with D6 (a), the minimum, for amplitudes, as the code''s amplitude takes the trace''s minimum.'
+  - 'The methods reading''s active area is computed on the raw motion-corrected frames, an assumption: on the detrended
+    frames the Methods'' rule keeps the whole field in all 59 recordings (printed in the data check).'
+  - Circularity uses Matlab's regionprops perimeter (Vossepoel and Smeulders weights) and circularity correction.
   - Windows from the files (CO2 from 300 to 600 s), not the legend's 10 minutes.
 - claim: fig3f-hypercapnia-less-area
   outcome: not_reproduced
   notebook: pockets_beinlich_2024.ipynb
   output: claim:fig3f-hypercapnia-less-area
   measured:
-  - 0.39
-  - 0.17
-  - 56.4
+  - 0.66
+  - 0.28
+  - 57.3
   assumed: true
-  notes: >-
-    Covered 0.39% to 0.17% (methods; reduction 56.4%, within tolerance) or 0.62% to 0.23% (code; 62.3%);
-    the levels are outside tolerance.
-  deviations:
-  - >-
-    Detection without the code's correlation filters, the 20 s gap rule and the manual curation (header
-    D5), an assumption.
-  - Windows from the files (CO2 from 300 to 600 s), not the legend's 10 minutes.
+  notes: 'Covered before and during: methods 0.63% and 0.25% (59.4%), code 0.66% and 0.28% (57.3%, within tolerance),
+    code_b 4.47% and 1.84% (58.9%); no level within tolerance.'
+  deviations: *id003
 - claim: fig3g-hypercapnia-amplitude
-  outcome: reproduced
+  outcome: not_reproduced
   notebook: pockets_beinlich_2024.ipynb
   output: claim:fig3g-hypercapnia-amplitude
   measured:
-  - 3.86
+  - 4.35
   assumed: true
-  notes: >-
-    Code reading, minimum amplitude: 6.22, 2.36 and 5.62 points before, during and after; 3.86 points
-    smaller during CO2 (within 4 +/- 0.4) and after below before (before against after p = 0.05, before
-    against during p < 0.001). Methods reading 3.54 (minimum) and 3.70 (mean, but after not below before).
-    The amplitudes are far below the paper's 12.1, 8.2 and 8.4%.
+  notes: 'code_b, minimum: 8.04, 3.69 and 9.57 points before, during and after; 4.35 smaller during CO2 (within
+    tolerance) but after above before (also with the mean: 4.03 and after above before). Methods and code with the
+    minimum give 4.02 and 3.83 with after below before, which would reproduce the claim. Divided by the whole-field
+    trace, which rises about 18% during CO2, the difference is 1.46, 2.02 and 1.46 points under the three readings,
+    outside tolerance. Amplitudes are far below Data S1''s 12.1, 8.2 and 8.4%.'
   deviations:
-  - >-
-    Detection without the code's correlation filters, the 20 s gap rule and the manual curation (header
-    D5), an assumption.
+  - 'Detection under three readings (hypoxia.py): methods, code, and code_b, the code''s parameters with its automatic
+    filters (20 s gap rule, correlation merging, noise drop; header D5 (b)) and its event Start and End (D7 (b));
+    no manual curation, which cannot be repeated. Where the readings give different outcomes and the criterion does
+    not accept any reading, code_b is adopted, an assumption (the published code''s own procedure, short of the
+    curation), with D6 (a), the minimum, for amplitudes, as the code''s amplitude takes the trace''s minimum.'
+  - 'The methods reading''s active area is computed on the raw motion-corrected frames, an assumption: on the detrended
+    frames the Methods'' rule keeps the whole field in all 59 recordings (printed in the data check).'
+  - Circularity uses Matlab's regionprops perimeter (Vossepoel and Smeulders weights) and circularity correction.
   - Windows from the files (CO2 from 300 to 600 s), not the legend's 10 minutes.
+  - A variant divides the pocket trace by the whole-field trace before dB/B, to remove the whole-field rise during
+    CO2.
 - claim: fig3h-hypercapnia-shorter
   outcome: not_reproduced
   notebook: pockets_beinlich_2024.ipynb
   output: claim:fig3h-hypercapnia-shorter
   measured:
-  - 1.1
+  - 18.1
   assumed: true
-  notes: >-
-    Durations 7.2, 6.1, 4.4 s (methods) and 10.5, 7.0, 8.4 s (code); shortening 1.1 or 3.5 s, not 17.
-  deviations:
-  - >-
-    Detection without the code's correlation filters, the 20 s gap rule and the manual curation (header
-    D5), an assumption.
-  - Windows from the files (CO2 from 300 to 600 s), not the legend's 10 minutes.
+  notes: 'code_b 55.3, 37.2 and 41.3 s: 18.1 s shorter during CO2 (within 17 +/- 1.7) but the after mean is not
+    within 10% of the before mean (LME p = 0.0004; before against during p = 0.42). Methods 1.2 s and code 4.0 s
+    shorter.'
+  deviations: *id003
 - claim: fig3i-hypercapnia-smaller
   outcome: not_reproduced
   notebook: pockets_beinlich_2024.ipynb
   output: claim:fig3i-hypercapnia-smaller
   measured:
-  - 23.7
+  - 65.7
   assumed: true
-  notes: Size falls 23.7% (methods) and rises 39.2% (code) during CO2.
-  deviations:
-  - >-
-    Detection without the code's correlation filters, the 20 s gap rule and the manual curation (header
-    D5), an assumption.
-  - Windows from the files (CO2 from 300 to 600 s), not the legend's 10 minutes.
+  notes: 'code_b: size falls 65.7% during CO2 (3919 to 1343 um2, within tolerance) but after (3181 um2) is not within
+    10% of before (LME p = 0.33). Methods 29.5%, code 6.9%.'
+  deviations: *id003
 - claim: figs12-ph-falls-in-hypercapnia
   outcome: blocked
   blocked_by: data_missing
@@ -413,53 +415,52 @@ outcomes:
   notebook: pockets_beinlich_2024.ipynb
   output: claim:figs13c-isoflurane-fewer-pockets
   measured:
-  - 1.51
-  - 0.46
-  - 69.4
+  - 7.84
+  - 2.72
+  - 65.3
   assumed: true
-  notes: >-
-    Methods reading 1.51 awake and 0.46 under isoflurane per mm2 per frame, a 69.4% reduction (within
-    tolerance) but levels far below 6.2 and 1.9; four isoflurane recordings have 0 to 6 events. Code reading
-    2.15 and 1.20 (43.9%). LME p < 1e-16.
+  notes: code_b (active area) 7.84 awake and 2.72 under isoflurane, 65.3% fewer (within tolerance); with kappa squared
+    5.36 and 1.87 (isoflurane within tolerance); methods 2.59 and 0.72 (72.1%); code 2.19 and 1.26 (42.7%). LME
+    p < 1e-16. No reading gives the three values.
   deviations: *id002
 - claim: figs13d-isoflurane-less-area
   outcome: not_reproduced
   notebook: pockets_beinlich_2024.ipynb
   output: claim:figs13d-isoflurane-less-area
   measured:
-  - 0.418
-  - 74.9
+  - 8.243
+  - 75.0
   assumed: true
-  notes: >-
-    Reduction 0.418 points (methods; relative 74.9%) or 0.417 points (code; 52.7%). Data S1 means give
-    0.835 points and 74%.
+  notes: Reduction 0.737 points (methods; 74.6%), 0.418 (code; 50.4%), 8.243 (code_b; 75.0%); none within tolerance.
   deviations: *id002
 - claim: figs13e-isoflurane-amplitude
   outcome: not_reproduced
   notebook: pockets_beinlich_2024.ipynb
   output: claim:figs13e-isoflurane-amplitude
   measured:
-  - 3.82
+  - 2.57
   assumed: true
-  notes: The decrease is 2.80 to 3.82 points (43 to 60%) smaller under isoflurane, LME p < 1e-37.
+  notes: The decrease is 2.57 to 3.55 points smaller under isoflurane with the minimum, 0.19 to 3.09 with the mean
+    (11 to 58% relative); not 21.
   deviations: *id002
 - claim: figs13f-isoflurane-shorter
   outcome: not_reproduced
   notebook: pockets_beinlich_2024.ipynb
   output: claim:figs13f-isoflurane-shorter
   measured:
-  - 0.0
+  - 12.6
   assumed: true
-  notes: 6.0 and 6.0 s (methods, p = 0.22); 7.1 and 7.0 s (code).
+  notes: code_b 42.5 against 29.8 s, 12.6 s shorter (outside 15 +/- 1.5; LME p = 8.9e-07); methods 0.3 s, code 0.2
+    s.
   deviations: *id002
 - claim: figs13g-isoflurane-smaller
   outcome: not_reproduced
   notebook: pockets_beinlich_2024.ipynb
   output: claim:figs13g-isoflurane-smaller
   measured:
-  - 37.0
+  - 9.9
   assumed: true
-  notes: 37.0% smaller (methods, p = 0.29), 27.7% (code).
+  notes: 30.7% (methods, p = 0.15), 22.4% (code) and 9.9% (code_b) smaller, not 13 +/- 1.3%.
   deviations: *id002
 - claim: figs14d-hyperoxia-raises-po2
   outcome: not_reproduced
@@ -467,10 +468,9 @@ outcomes:
   output: claim:figs14d-hyperoxia-raises-po2
   measured:
   - 43.6
-  notes: >-
-    BLI rises 43.6 points (43.6%, as the 20% level is 100 by construction) at 30% O2, outside 55 +/- 5.5
-    under both readings; it exceeds the hypercapnia increase (17.9). Paired t(4) = 4.95, p = 0.0078; per
-    mouse 25.4 to 73.1.
+  notes: BLI rises 43.6 points (43.6%, as the 20% level is 100 by construction) at 30% O2, outside 55 +/- 5.5 under
+    both readings; it exceeds the hypercapnia increase (17.9). Paired t(4) = 4.95, p = 0.0078; per mouse 25.4 to
+    73.1.
   deviations:
   - Periods from the files (30% O2 from 600 to 1200 s).
 - claim: figs14e-hyperoxia-few-fewer
@@ -478,230 +478,237 @@ outcomes:
   notebook: pockets_beinlich_2024.ipynb
   output: claim:figs14e-hyperoxia-few-fewer
   measured:
-  - 0.39
-  - 0.13
-  - 66.1
+  - 3.29
+  - 3.18
+  - 3.3
   assumed: true
-  notes: >-
-    Reduction 66.1% (methods; 0.39 to 0.13 per mm2 per frame) or 59.4% (code), not 11%, and larger than
-    the hypercapnia reduction found here.
+  notes: code_b with kappa 3.29 and 3.18 per mm2 per frame (both within tolerance) but a 3.3% reduction, outside
+    11 +/- 1.1; methods 76.4% and code 57.5% reductions.
   deviations: *id002
 - claim: figs14f-hyperoxia-amplitude
   outcome: not_reproduced
   notebook: pockets_beinlich_2024.ipynb
   output: claim:figs14f-hyperoxia-amplitude
   measured:
-  - 3.51
+  - -1.75
   assumed: true
-  notes: The decrease is 2.22 to 4.24 points smaller in hyperoxia (LME p < 1e-16).
+  notes: 'code_b, minimum, raw trace: the decrease is 1.75 points larger in hyperoxia (4.26 smaller when divided
+    by the whole field); methods and code 1.95 to 4.41 points smaller. None near 15.9.'
   deviations: *id002
 - claim: figs14g-hyperoxia-shorter
   outcome: not_reproduced
   notebook: pockets_beinlich_2024.ipynb
   output: claim:figs14g-hyperoxia-shorter
   measured:
-  - 7.4
-  - 6.0
+  - 90.1
+  - 121.4
   assumed: true
-  notes: 7.4 and 6.0 s (methods), 9.1 and 7.1 s (code); significant (p = 5.8e-05, 0.00031).
+  notes: 7.7 and 6.6 s (methods), 9.2 and 7.4 s (code), 90.1 and 121.4 s (code_b) at 20% and 30% O2, against 41.5
+    and 28.5 s.
   deviations: *id002
 - claim: figs14h-hyperoxia-larger
   outcome: not_reproduced
   notebook: pockets_beinlich_2024.ipynb
   output: claim:figs14h-hyperoxia-larger
   measured:
-  - 0.5
+  - 5.9
   assumed: true
-  notes: 0.5% larger (methods, p = 0.85), 28.9% (code, p = 2.8e-07).
+  notes: 1.2% (methods, p = 0.82), 25.6% (code, p = 1.1e-06), 5.9% (code_b, p = 0.51) larger, not 13%.
   deviations: *id002
 - claim: fig3n-microspheres-fewer-pockets
   outcome: not_reproduced
   notebook: pockets_beinlich_2024.ipynb
   output: claim:fig3n-microspheres-fewer-pockets
   measured:
-  - 2.67
-  - 0.74
+  - 8.12
+  - 4.52
   assumed: true
-  notes: >-
-    Fewer pockets with microspheres under every reading (methods 0.74 against 2.67 per mm2 per frame,
-    p = 1.3e-05; code 0.89 against 3.82), but no value within tolerance.
+  notes: 'code_b with kappa: controls 8.12 (within tolerance), microspheres 4.52 (outside 5.9 +/- 0.59; LME p =
+    0.0038); with kappa squared 7.85 and 1.86. Methods and code give 0.58 to 1.49 for the microsphere mice.'
   deviations: *id002
 - claim: fig3o-microspheres-more-area
   outcome: not_reproduced
   notebook: pockets_beinlich_2024.ipynb
   output: claim:fig3o-microspheres-more-area
   measured:
-  - 0.9
-  - 1.07
-  - 19
+  - 12.19
+  - 12.15
+  - 0
   assumed: true
-  notes: 1.07% against 0.90% (methods, +19%, p = 0.33); 0.98% against 0.94% (code, +4%).
+  notes: 'Covered: 1.75% control against 1.44% (methods), 0.96% against 0.99% (code), 12.19% against 12.15% (code_b);
+    no increase.'
   deviations: *id002
 - claim: fig3p-microspheres-amplitude-unchanged
   outcome: not_reproduced
   notebook: pockets_beinlich_2024.ipynb
   output: claim:fig3p-microspheres-amplitude-unchanged
   assumed: true
-  notes: >-
-    The LME finds a larger decrease with microspheres under every reading (by 3.62 to 4.82 points; p =
-    0.00022 to 0.0053).
+  notes: The LME finds a larger decrease with microspheres under every reading (by 3.18 to 4.85 points; p = 1.75e-05
+    to 0.015).
   deviations: *id002
 - claim: fig3-microspheres-shorter
   outcome: not_reproduced
   notebook: pockets_beinlich_2024.ipynb
   output: claim:fig3-microspheres-shorter
   measured:
-  - -0.5
+  - 1.9
   assumed: true
-  notes: 8.0 against 7.4 s (methods, p = 0.42); 9.3 and 9.3 s (code).
+  notes: code_b 46.6 against 44.7 s (1.9 s shorter, p = 0.95); methods 7.8 against 8.4 s; code 9.4 against 9.3 s.
   deviations: *id002
 - claim: fig3-microspheres-larger
   outcome: not_reproduced
   notebook: pockets_beinlich_2024.ipynb
   output: claim:fig3-microspheres-larger
   measured:
-  - 344
+  - 368
   assumed: true
-  notes: >-
-    344% (methods) or 358% (code) larger, p < 1e-87. The microsphere recordings have 4.75 um pixels and
-    the KX ones 1.58 or 2.35 um, so the fixed pixel limits cover larger areas there.
+  notes: 343% (methods), 362% (code) or 368% (code_b) larger, p < 1e-80. The microsphere recordings have 4.75 um
+    pixels and the KX ones 1.58 or 2.35 um, so the fixed pixel limits cover larger areas there.
   deviations: *id002
 - claim: fig3tx-microsphere-triggers-dip
   outcome: blocked
-  blocked_by: other
-  notes: >-
-    Not attempted within the run's five hours: the criterion's readings need a detection of microsphere
-    arrivals in the 580 nm channel (present in the five microsphere files) that the paper does not describe,
-    and the other claims took the time. The data to run it are in the dataset.
+  blocked_by: methods_underspecified
+  notebook: reproduce_beinlich_2024.ipynb
+  output: claim:fig3tx-microsphere-triggers-dip
+  notes: 'Reading (a) run with this attempt''s spot detection in the 580 nm series (temporal median and local mean
+    removed, threshold k SD, tracks of at least 3 frames): 8395 events at k = 10 and 931 at k = 25 against the paper''s
+    261, so the detection does not find the paper''s events. At them the BLI changes by -0.82%, Fisher z -0.003
+    and -0.012, stays 14.1 and 13.1 s (against -13.58%, -0.2785 and 42.21 s); reference windows at the same ROIs
+    give -0.65 and -0.58%, z +0.024 and +0.031. The paper gives no basis for a detection; reading (b) needs the
+    same spot detection and is not run.'
 - claim: fig4d-awake-fewer-than-kx
   outcome: not_reproduced
   notebook: pockets_beinlich_2024.ipynb
   output: claim:fig4d-awake-fewer-than-kx
   measured:
-  - 48.3
+  - 10.1
   assumed: true
-  notes: >-
-    48.3% fewer awake (methods, p = 0.00058); 9.1 to 18.3% (code; 18.3% with kappa, within tolerance,
-    but post hoc p = 0.094).
+  notes: code_b 10.1 to 14.6% fewer awake (p = 0.35 to 0.49); code 7.0 to 16.4% (16.4% with kappa, within tolerance,
+    post hoc p = 0.11); methods 42.4 to 53.5%.
   deviations: *id002
 - claim: fig4h-awake-shorter-than-kx
   outcome: not_reproduced
   notebook: pockets_beinlich_2024.ipynb
   output: claim:fig4h-awake-shorter-than-kx
   measured:
-  - 1.8
+  - 9.3
   assumed: true
-  notes: >-
-    1.8 s (methods) or 2.7 s (code) shorter awake. Amplitude post hoc p = 0.36 and 0.38 (code), 0.016
-    and 0.0066 (methods).
+  notes: code_b 9.3 s shorter awake (46.6 against 37.3 s; outside 8 +/- 0.8; p = 0.098); methods 2.2 s, code 2.7
+    s. Amplitude post hoc p = 0.087 (code_b, minimum), 4.9e-06 (code_b, mean), 0.39 and 0.40 (code), 0.024 and 0.0053
+    (methods).
   deviations: *id002
 - claim: fig4j-awake-larger-than-kx
   outcome: not_reproduced
   notebook: pockets_beinlich_2024.ipynb
   output: claim:fig4j-awake-larger-than-kx
   measured:
-  - 34.9
+  - 69.5
   assumed: true
-  notes: 34.9% (methods, p = 0.095) or 63.7% (code, p = 0.055) larger.
+  notes: 69.5% (code_b, p = 0.056) and 67.3% (code) larger awake, outside 41 +/- 4.1; the methods reading gives
+    43.9% (p = 0.088), within it. Not reproduced under the adopted code_b.
   deviations: *id002
 - claim: fig4dg-running-fewer-and-less-area
   outcome: not_reproduced
   notebook: pockets_beinlich_2024.ipynb
   output: claim:fig4dg-running-fewer-and-less-area
   measured:
-  - 1.38
-  - 0.63
-  - 53.9
+  - 6.94
+  - 4.13
   - 40.4
+  - 26.5
   assumed: true
-  notes: >-
-    Methods 1.38 and 0.63 per mm2 per frame (53.9% fewer), area 40.4% less; code 3.47 and 1.96 (43.5%),
-    area 13.2% less; post hocs p = 0.25 to 0.61.
+  notes: code_b with kappa 6.94 and 4.13 per mm2 per frame (both within tolerance), 40.4% fewer and 26.5% less area;
+    methods with kappa 1.40 and 0.91, 35.6% fewer and 35.2% less area (both within tolerance). Awake against running
+    post hocs p = 0.17 to 0.62 (count) and 0.62 to 0.75 (area) under every reading.
   deviations:
-  - >-
-    Detection without the code's correlation filters, the 20 s gap rule and the manual curation (header
-    D5), an assumption.
+  - 'Detection under three readings (hypoxia.py): methods, code, and code_b, the code''s parameters with its automatic
+    filters (20 s gap rule, correlation merging, noise drop; header D5 (b)) and its event Start and End (D7 (b));
+    no manual curation, which cannot be repeated. Where the readings give different outcomes and the criterion does
+    not accept any reading, code_b is adopted, an assumption (the published code''s own procedure, short of the
+    curation), with D6 (a), the minimum, for amplitudes, as the code''s amplitude takes the trace''s minimum.'
+  - 'The methods reading''s active area is computed on the raw motion-corrected frames, an assumption: on the detrended
+    frames the Methods'' rule keeps the whole field in all 59 recordings (printed in the data check).'
+  - Circularity uses Matlab's regionprops perimeter (Vossepoel and Smeulders weights) and circularity correction.
   - Whole recordings, as the criterion says; running and resting epochs are not separated.
 - claim: fig4h-running-shorter
-  outcome: not_reproduced
+  outcome: reproduced
   notebook: pockets_beinlich_2024.ipynb
   output: claim:fig4h-running-shorter
   measured:
-  - 0.8
+  - 7.6
   assumed: true
-  notes: 0.8 s (methods, p = 0.56) and 0.2 s (code, p = 0.87) shorter.
+  notes: code_b 37.3 against 29.8 s, 7.6 s shorter (within 7 +/- 0.7; post hoc p = 0.62). Methods 0.5 s, code 0.2
+    s.
   deviations: *id002
 - claim: fig4i-running-lower-amplitude
   outcome: not_reproduced
   notebook: pockets_beinlich_2024.ipynb
   output: claim:fig4i-running-lower-amplitude
   measured:
-  - 0.56
-  - 7.6
+  - 1.18
+  - 13.4
   assumed: true
-  notes: 0.56 to 1.04 points (7.6 to 20.6%) smaller; post hoc p = 0.24 to 1.
+  notes: 0.28 to 1.18 points (10.0 to 21.0%) smaller; the methods reading's relative value with the minimum (10.0%)
+    is within tolerance, code_b gives 1.18 points or 13.4% (minimum). Post hoc p = 0.24 to 0.89.
   deviations: *id002
 - claim: fig4j-running-smaller
-  outcome: not_reproduced
+  outcome: reproduced
   notebook: pockets_beinlich_2024.ipynb
   output: claim:fig4j-running-smaller
   measured:
-  - 9.2
+  - 25.0
   assumed: true
-  notes: 9.2% (methods, p = 0.24) and 21.1% (code, p = 0.16) smaller.
+  notes: code_b 25.0% smaller (within 26 +/- 2.6; p = 0.15); methods 11.2%, code 21.5%.
   deviations: *id002
 - claim: fig4k-recurrence-unchanged
-  outcome: not_reproduced
+  outcome: reproduced
   notebook: pockets_beinlich_2024.ipynb
   output: claim:fig4k-recurrence-unchanged
   assumed: true
-  notes: >-
-    Under the methods reading, the main detection reading of the claims header, pockets per ROI per minute
-    differ (0.359, 0.301, 0.251; chi2(2) = 16.00, p = 0.00034), so the paper's test finds an effect; under
-    the code reading they do not (0.233, 0.256, 0.228; p = 0.26). ROIs per recording (reading (b)) differ
-    under methods (p = 9.3e-10), not under code (p = 0.56).
-  deviations:
-  - >-
-    Detection without the code's correlation filters, the 20 s gap rule and the manual curation (header
-    D5), an assumption.
-  - >-
-    The two detection readings give different outcomes; the methods reading is adopted, as the claims
-    header names it the main one.
+  notes: 'Pockets per ROI per minute: code_b 0.173, 0.195, 0.163 (chi2(2) = 3.71, p = 0.16) and code p = 0.29, no
+    group effect; methods 0.372, 0.323, 0.271 (p = 0.0059). ROIs per recording (reading (b)) code_b 64.7, 61.8,
+    65.6 (p = 0.81). Reproduced under the adopted code_b; the methods reading would not reproduce it.'
+  deviations: *id002
 - claim: fig4m-burden-lower-when-running
   outcome: reproduced
   notebook: pockets_beinlich_2024.ipynb
   output: claim:fig4m-burden-lower-when-running
   measured:
-  - 51.0
+  - 47.9
   assumed: true
-  notes: >-
-    Methods reading: burden 51.0% (minimum amplitude) or 54.6% (mean) lower in running mice (t test p
-    = 0.19 and 0.15, as the paper's p = 0.197); code reading 25.6% or 35.7%.
+  notes: 'code_b with D6 (b): burden 47.9% lower in running mice (within 52 +/- 5.2; t test p = 0.085); with D6
+    (a) 38.3%; methods 32.3 and 38.5%; code 23.3 and 33.1%. The criterion accepts any reading. The absolute burdens
+    (9852 to 109517) are far below Data S1''s 277267 and 132235, as the amplitudes are (fig2n-amplitude), so the
+    matching ratio is weak support.'
   deviations: *id002
 - claim: figs15-whisker-stimulation-fewer-pockets
-  outcome: not_reproduced
+  outcome: reproduced
   notebook: pockets_beinlich_2024.ipynb
   output: claim:figs15-whisker-stimulation-fewer-pockets
   measured:
-  - 27.8
+  - 36.5
   assumed: true
-  notes: >-
-    20 to 29 s bin: 27.8% fewer (methods, p = 0.032) or 56.4% (code, p = 2.6e-05); the largest reduction
-    is in that bin under both. Train onsets from the files' TTL channel (clamp5), 10 trains every 90 s
-    in all six recordings.
+  notes: 'code_b: the 20 to 29 s bin falls 36.5% (within 35 +/- 3.5; paired t(5) p = 0.0044), the largest reduction
+    during stimulation; 34.2% without FB2319 (1323 frame triggers for 1200 frames). Methods 56.9% and code 56.8%.
+    Train onsets from the files'' TTL channel (clamp5), placed on frames by the trigger times.'
   deviations: *id002
 - claim: figs15-stimulation-like-running
   outcome: not_reproduced
   notebook: pockets_beinlich_2024.ipynb
   output: claim:figs15-stimulation-like-running
   assumed: true
-  notes: >-
-    Methods reading: count p = 0.135, area p = 0.397, duration p = 1.0, but amplitude p < 1e-13 and size
-    p = 0.040; code reading duration also p = 0.027.
+  notes: 'code_b: count p = 0.29, area p = 0.74, duration p = 0.15, mean amplitude p = 0.94, size p = 0.060, but
+    minimum amplitude (D6 (a), adopted) p = 3.1e-06. Methods and code find amplitude differences under both D6 readings
+    (p < 1e-6) and size differences (p = 0.03).'
   deviations:
-  - >-
-    Detection without the code's correlation filters, the 20 s gap rule and the manual curation (header
-    D5), an assumption.
+  - 'Detection under three readings (hypoxia.py): methods, code, and code_b, the code''s parameters with its automatic
+    filters (20 s gap rule, correlation merging, noise drop; header D5 (b)) and its event Start and End (D7 (b));
+    no manual curation, which cannot be repeated. Where the readings give different outcomes and the criterion does
+    not accept any reading, code_b is adopted, an assumption (the published code''s own procedure, short of the
+    curation), with D6 (a), the minimum, for amplitudes, as the code''s amplitude takes the trace''s minimum.'
+  - 'The methods reading''s active area is computed on the raw motion-corrected frames, an assumption: on the detrended
+    frames the Methods'' rule keeps the whole field in all 59 recordings (printed in the data check).'
+  - Circularity uses Matlab's regionprops perimeter (Vossepoel and Smeulders weights) and circularity correction.
   - LME with mouse random, as the criterion says; the paper's printed test is unclear.
 findings:
 - kind: data_missing
@@ -709,31 +716,29 @@ findings:
   severity: major
   notebook: reproduce_beinlich_2024.ipynb
   output: finding-calibration-trials
-  statement: >-
-    Of the 7 O2 calibration sessions, nm190823 holds a single BLI frame (its electrode trace runs 547
-    s) and nm190910-01001 holds no O2 steps (pO2 range 9.8 mmHg), leaving 5 trials from 4 mice where the
-    paper reports 9 trials from 6 mice (Fig. 1D to F).
+  statement: Of the 7 O2 calibration sessions, nm190823 holds a single BLI frame (its electrode trace runs 547 s)
+    and nm190910-01001 holds no O2 steps (pO2 range 9.7 mmHg), leaving 5 trials where the paper reports 9 trials
+    from 6 mice (Fig. 1D to F).
 - kind: other
   about: data
   severity: major
   notebook: reproduce_beinlich_2024.ipynb
-  output: finding-electrode-clock
-  statement: >-
-    The O2 electrode trace lags the BLI by 5 to 28 s in the calibration sessions (cross-correlation of
-    the first differences), 28 s in nm190912-A1, and the electrode recordings are 13 to 71 s longer than
-    the BLI. The files do not say how the two are aligned; the Methods say the electrode recording was
-    marked by a camera trigger, which is not in the files. Whether the lag is physiological or a clock
-    offset could not be settled.
+  output: finding-electrode-offset
+  statement: 'The image series and the O2 electrode both start at 0 s in the calibration files, but they do not
+    share a clock. The electrode recordings are 13 to 71 s longer than the BLI, no channel carries the camera trigger
+    the Methods name, and in four sessions the 10 s pulses on the electrode''s fourth analog channel are followed
+    by a BLI rise only when the camera is taken to start after the electrode: 17 s (nm190910-01001), 12 s (nm190911-A1),
+    4 s (nm190910-01002) and 8 s (nm190906, weak response). These offsets match the electrode lags found by cross-correlation
+    (12, 6 and 5 s in the same trials). nm190819 and nm190912-A1 (lag 28 s) hold no usable pulses, so their offsets
+    are unknown. Timing comparisons of BLI and electrode cannot be made from the files.'
 - kind: metadata_insufficient
   about: data
   severity: major
   notebook: reproduce_beinlich_2024.ipynb
   output: finding-clamp-unlabelled
-  statement: >-
-    The 1 kHz channels clamp1 to clamp8 have no description beyond their name and mixed units (A and V).
-    In the files read, clamp1 carries the camera trigger and clamp5 or clamp2 the air-puff pulses; 15
-    of the 16 whisker files of figs. 1G to I and S6 hold no puff pulses, so the stimulus times are missing
-    there.
+  statement: The 1 kHz channels clamp1 to clamp8 have no description beyond their name and mixed units (A and V).
+    In the files read, clamp1 carries the camera trigger and clamp5 or clamp2 the air-puff pulses; 15 of the 16
+    whisker files of figs. 1G to I and S6 hold no puff pulses, so the stimulus times are missing there.
 - kind: metadata_error
   about: data
   severity: minor
@@ -745,35 +750,381 @@ findings:
   severity: minor
   notebook: reproduce_beinlich_2024.ipynb
   output: finding-microsphere-size
-  statement: >-
-    The microsphere session descriptions say 1 um microspheres were injected; the Methods say 4 um (FluoSpheres
+  statement: The microsphere session descriptions say 1 um microspheres were injected; the Methods say 4 um (FluoSpheres
     F8859).
 - kind: other
   about: data
   severity: minor
   notebook: reproduce_beinlich_2024.ipynb
   output: finding-hypercapnia-period
-  statement: >-
-    The hypercapnia files say 10% CO2 was given from 300 to 600 s, and the whole-field BLI rises and falls
+  statement: The hypercapnia files say 10% CO2 was given from 300 to 600 s, and the whole-field BLI rises and falls
     accordingly; the legend of Fig. 3A says 10 minutes.
 - kind: data_missing
   about: data
   severity: major
   notebook: reproduce_beinlich_2024.ipynb
   output: sanity
-  statement: >-
-    The fiber photometry of the pH experiments (figs. S4 and S12) and the KX whisker recordings with an
-    O2 electrode (fig. S5) are not in the dataset, and the paper names no other archive for them.
+  statement: The fiber photometry of the pH experiments (figs. S4 and S12) is not in the dataset, and the paper
+    names no other archive for it. The KX whisker recordings with an O2 electrode (fig. S5) are not identified in
+    the dataset; nm190910-01001 may be one (see the finding on that session).
 - kind: methods_unavailable
   about: paper
-  statement: >-
-    Question for the authors: the pocket detection in OxygenDynamics_Master.m includes correlation-based
-    merging and noise filters and a manual yes/no curation (OxygenDynamics_Sinks_Curation.mlapp) whose
-    decisions (Included_Pocs) are not published, and the Methods name neither. Without them the detection
-    finds pockets of 7 to 9 s and 3 to 7% depth, against 48 s and 27%. Could the curated pocket lists,
-    or the parameters and outputs of each step, be published?
+  statement: 'Question for the authors: the pocket detection in OxygenDynamics_Master.m includes the 20 s gap rule,
+    correlation-based merging and noise filters, and a manual yes/no curation (OxygenDynamics_Sinks_Curation.mlapp)
+    whose decisions (Included_Pocs) are not published, and the Methods name none of them. Run here without them
+    the detection finds pockets of 7 to 9 s; with the automatic steps and the code''s event start and end it finds
+    about the paper''s counts and durations under KX (211.6 per recording, 46.6 s), but amplitudes of 4 to 10% against
+    27%. Could the curated pocket lists, or the parameters and outputs of each step, be published, and how is the
+    amplitude of Fig. 2N computed?'
 - kind: methods_unavailable
   about: paper
-  statement: >-
-    Question for the authors: how were the microsphere stall events of Fig. 3S to X found, their ROIs
-    drawn and the offset of Fig. 3W measured? No code for it is published.
+  statement: 'Question for the authors: how were the microsphere stall events of Fig. 3S to X found, their ROIs
+    drawn and the offset of Fig. 3W measured? No code for it is published.'
+- kind: metadata_error
+  about: data
+  severity: major
+  notebook: reproduce_beinlich_2024.ipynb
+  output: finding-session-01001
+  statement: nm190910-01001 is described as an O2 calibration (Condition KX_Calibration, 'exposed to different concentrations
+    of oxygen'), but its pO2 varies by 9.7 mmHg, and its electrode's fourth analog channel holds 10 pulses of 10
+    s about every 60 s, after which the whole-field BLI rises by 10.07% on average (at a 17 s camera offset). It
+    appears to be a whisker stimulation session under KX with an electrode, perhaps that of fig. S5; the file does
+    not say so, and the pulses are not labelled.
+- kind: methods_unavailable
+  about: paper
+  statement: 'Question for the authors: the Methods define the active recording tissue area (pixels above the frame
+    mean in at least 25% of the frames) after the per-pixel detrending, and on detrended frames that rule keeps
+    the whole field in all 59 recordings read here; the code keeps pixels above the 30th percentile of the same
+    fraction. Was the 25% rule applied to the raw frames, as this attempt assumes (active fractions 0.38 to 0.99)?'
+verifications:
+- date: '2026-12-10'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebooks)
+  reviewed: Round 1. The executed notebooks with the conclusion cells and the summaries removed, the helper module
+    hypoxia.py and the claims file, with the paper. The verifier ran synthetic tests of hypoxia.py and read the
+    archive metadata; it ran nothing on the real data. Its report is transcripts/beinlich-2024/verifier-1-report.md.
+    In reply the entry was re-run with the methods active area on raw frames, Matlab perimeters, the code filters
+    and event boundaries (code_b), the clock checks, the whisker timing checks, the microsphere analysis and nm190910-01001.
+  results:
+  - claim: fig1e-bli-follows-inhaled-o2
+    agrees: true
+    outcome: not_reproduced
+    reason: BLI +103.7 / +51.5 / -21.7%, all three outside tolerance. The 10-30 and 30-40 Tukey pairs are not significant
+      (reproduce cell 11). Only 5 of the paper's 9 trials are in the dataset.
+    response: No change of outcome. The protocol-order variant of the levels is now shown (+95.3, +59.8, -21.7%).
+  - claim: fig1e-electrode-po2
+    agrees: true
+    outcome: not_reproduced
+    reason: +45.8 (out), +19.6 (in), -3.7 mmHg (out). This rests on an electrode/camera alignment that was never
+      checked (problem 2).
+    response: 'The alignment is now checked (finding-electrode-offset): no camera trigger is in the files, and the
+      pulses on the electrode''s fourth analog channel place the camera 4 to 17 s after the electrode. The level
+      means are given on the files'' clock, with the lags removed (+52.2, +22.7, -5.3) and with the pulse offsets
+      (+51.5, +21.6, -6.8); no variant reproduces the claim, so the outcome stands.'
+  - claim: fig1f-bli-linear-in-po2
+    agrees: true
+    outcome: not_reproduced
+    reason: r2 0.711 over 15 points; the band is 0.738-0.902.
+    response: No change of outcome; r2 under the clock variants added (0.660 and 0.676).
+  - claim: figs3b-onset-no-lag
+    agrees: true
+    outcome: not_reproduced
+    reason: At the 40% step the electrode onset is later under both readings (p = 0.042 and 0.043). The 30% and
+      10% tests are broken (problem 3), and the 40% result could come from a clock offset (problem 2).
+    response: Changed to blocked (metadata_insufficient). onset_peak now returns NaN when the threshold is never
+      crossed and the counts are printed. The pulse offsets (4 to 17 s) are of the size of the lags, and with the
+      electrode placed by them (3 trials) the 40% onsets do not differ (p = 0.58 and 0.64), so the result on the
+      files' clock reflects the clock; three trials with inferred offsets cannot decide the claim.
+  - claim: figs3d-bli-peaks-earlier-on-increase
+    agrees: true
+    outcome: reproduced
+    reason: Electrode later by 29.4 s (p = 0.0004) at 40% and 24.8 s (p = 0.006) at 30%; at 10%, p = 0.59. This
+      is on 5 trials, and the electrode peaks fall at 54-59 s, the end of the window.
+    response: 'Changed to blocked (metadata_insufficient), as figs3b-onset-no-lag: the peak times of two signals
+      without a shared clock. With the pulse offsets (3 trials) the electrode peaks later at 40% (27.0 s, p = 0.039)
+      but not significantly at 30% (15.0 s, p = 0.13).'
+  - claim: figs4-ph-unchanged-by-o2
+    agrees: true
+    outcome: blocked
+    reason: All 87 assets are imaging NWB files (checked on the API). There is no photometry.
+    response: No change.
+  - claim: fig1i-whisker-raises-bli-awake
+    agrees: false
+    outcome: blocked
+    reason: 'Puff times exist in only 1 of 16 files; the other 15 were given assumed onsets. The notebook''s own
+      check (cell 20) shows no response at those onsets in 3-4 of 8 awake mice, so a failure cannot be told apart
+      from a wrong clock. As run: 4/8 mice under reading (a), 7/8 under (b).'
+    response: 'Changed to blocked (metadata_insufficient), as the verifier gives. Added the acquisitions of all
+      16 files (no other puff channel) and the phase of the 60 s periodic response: nm200109-A3, nm200113-A1, nm200330-A2
+      and nm200417-A2 peak at 49, 39, 49 and 57 s. The note on reading (b) being positive in noise is in the conclusion.'
+  - claim: figs5-bli-matches-electrode-whisker
+    agrees: true
+    outcome: blocked
+    reason: 'The notebook does not address it. I found no whisker recording with an electrode. One unexamined candidate:
+      nm190910-01001, an electrode session of 684 frames with no O2 steps (pO2 range 9.7 mmHg).'
+    response: 'nm190910-01001 is now opened (finding-session-01001): 10 pulses on the electrode''s analog channel,
+      BLI +10.07% after them at a 17 s camera offset, electrode +0.72 mmHg, r = 0.69. The file does not identify
+      it as the fig. S5 session or give the BLI regions and the clock, so the claim stays blocked, now as metadata_insufficient.'
+  - claim: figs6-hyperemia-larger-awake
+    agrees: false
+    outcome: blocked
+    reason: 'Time to peak depends directly on the assumed onsets, the same problem as fig1i. As run: KX minus awake
+      0.88 s against an expected 5.125 +/- 0.718 s.'
+    response: Changed to blocked (metadata_insufficient), as the verifier gives.
+  - claim: fig2i-pockets-per-recording
+    agrees: true
+    outcome: not_reproduced
+    reason: 499 or 380 pockets per recording; 329-475 per mm2 under the other normalizations; expected 200 +/- 22.
+    response: The code's automatic filters and event boundaries (D5 (b), D7 (b)) are now run as a third detection
+      reading, code_b, which gives 211.6 per recording, within tolerance; changed to reproduced, resting on that
+      reading. The active area of the methods reading is now taken on raw frames (problem 1).
+  - claim: fig2jk-density-and-coverage
+    agrees: true
+    outcome: not_reproduced
+    reason: 2.65-3.82 pockets per mm2 and 0.90-0.94% covered. The Methods active area is wrong (problem 1), and
+      fixing it could change both numbers.
+    response: Active area fixed (raw frames; active fraction 0.39 to 0.64 for KX). Methods now 2.34 to 4.88 per
+      mm2 and 1.75% covered; code_b 8.12 per mm2 with kappa but 12.19% covered. Still not reproduced.
+  - claim: fig2lm-size-and-duration
+    agrees: true
+    outcome: not_reproduced
+    reason: Size 1883 um2 is in tolerance (code reading); duration 9.3 s is not (expected 48.2). Duration reading
+      D7(b) was not run.
+    response: 'D7 (b) is now run (code_b): 1879 um2 and 46.6 s, both within tolerance; changed to reproduced, resting
+      on code_b.'
+  - claim: fig2n-amplitude
+    agrees: true
+    outcome: not_reproduced
+    reason: Mean decrease 2.9-6.7% against 27.2%.
+    response: No change of outcome; code_b gives 6.08% (minimum).
+  - claim: fig2op-diameter-and-shape
+    agrees: true
+    outcome: not_reproduced
+    reason: Diameter 45.95 um is in tolerance; circularity 0.661 is not (needs >= 0.716). A perimeter bias could
+      account for the gap (problem 7).
+    response: 'Circularity now uses Matlab''s perimeter (the Vossepoel and Smeulders weights of regionprops, checked
+      on Matlab''s 2 x 2 example, 3.556): code 0.724 and code_b 0.731, with diameters 45.79 and 45.94 um, all within
+      tolerance; changed to reproduced, resting on the code readings.'
+  - claim: fig2qrs-recurring-regions
+    agrees: true
+    outcome: not_reproduced
+    reason: ROIs per recording 70.2 (in), but pockets per ROI 7.11 or 4.46 and 0.359 or 0.233 per ROI per minute
+      (out).
+    response: No change of outcome; code_b gives 64.7, 3.27 and 0.173, none within tolerance.
+  - claim: figs8a-pockets-as-deep-as-hypoxia
+    agrees: true
+    outcome: not_reproduced
+    reason: The 10% O2 change is 21.7% (tolerance 29.2 +/- 2.9), and the t test gives p = 0.0007-0.004.
+    response: No change.
+  - claim: figs8b-hypoxic-threshold
+    agrees: true
+    outcome: not_reproduced
+    reason: Prediction -21.4% is in tolerance, but r2 is 0.004 against 0.4 (n = 5).
+    response: No change of outcome; under the pulse offsets r2 is 0.419 but the prediction -36.9%.
+  - claim: figs9-no-pockets-in-mneongreen
+    agrees: true
+    outcome: partially_reproduced
+    reason: Reading (a) holds under Methods detection (ratio 0.03) and fails under code detection (0.14). Reading
+      (b) was not run. There is a pixel-size confound (problem 8).
+    response: 'Added the comparison with BLI at 6.75 um (the 5 hyperoxia mice before the O2 change): ratio 0.06
+      (methods), 1.56 (code), 2.18 (code_b). Changed to not reproduced, under the adopted code_b reading.'
+  - claim: figs10-closer-to-venules
+    agrees: true
+    outcome: not_reproduced
+    reason: 63.0 / 98.2 um against 28.1 / 48.0 um; venules closer at p < 1e-80. Image registration was assumed (problem
+      9).
+    response: Added overlays of the resized masks on the mean BLI frame and a check against the 7 other orientations
+      (as given darkest in 7 of 8 mice). No change of outcome.
+  - claim: figs11-low-hemoglobin-events
+    agrees: true
+    outcome: not_reproduced
+    reason: 0.07-0.27 events per mm2 per s, 5.5-6.3 s, 5947-6200 um2, all out of tolerance.
+    response: No change of outcome; code_b and the per-frame count (problem 12) added; the methods active area on
+      raw reflectance.
+  - claim: fig3d-hypercapnia-raises-po2
+    agrees: true
+    outcome: reproduced
+    reason: Increase 17.9 points (band 16.6-20.2), both post hocs p ~ 0, after-period 101.0.
+    response: No change.
+  - claim: fig3e-hypercapnia-fewer-pockets
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'In every reading the count falls during CO2 and recovers, with both post hocs p < 0.05. The four values
+      are never all in tolerance (code/area reading: before 4.18 and after 4.45 in; during 1.53 and 63.5% reduction
+      out).'
+    response: No change of outcome; code_b with kappa gives 4.36, 2.32 and 4.49 (in) and 46.8% (out).
+  - claim: fig3f-hypercapnia-less-area
+    agrees: true
+    outcome: not_reproduced
+    reason: The 56.4% reduction is in tolerance; before 0.39% and during 0.17% are not.
+    response: No change.
+  - claim: fig3g-hypercapnia-amplitude
+    agrees: true
+    outcome: reproduced
+    reason: 'Code reading, minimum amplitude: 3.86 points smaller during CO2, and after (5.62) is below before (6.22).
+      This is fragile (problem 10).'
+    response: Changed to not reproduced. Under the adopted code_b reading the after value is above the before value,
+      and with the pocket trace divided by the whole-field trace (problem 10) the difference is 1.46 to 2.02 points
+      under every reading.
+  - claim: fig3h-hypercapnia-shorter
+    agrees: true
+    outcome: not_reproduced
+    reason: Shorter by 1.1 or 3.5 s against 17 s.
+    response: No change of outcome; code_b gives 18.1 s (in) but the after mean is not within 10% of the before
+      mean.
+  - claim: fig3i-hypercapnia-smaller
+    agrees: true
+    outcome: not_reproduced
+    reason: Size change -23.7% or +39.2% against -65%.
+    response: No change of outcome; code_b gives 65.7% (in) but after is not within 10% of before.
+  - claim: figs12-ph-falls-in-hypercapnia
+    agrees: true
+    outcome: blocked
+    reason: No photometry files in the archive.
+    response: No change.
+  - claim: figs13c-isoflurane-fewer-pockets
+    agrees: true
+    outcome: not_reproduced
+    reason: The 69.4% reduction is in tolerance, but 1.51 and 0.46 per mm2 are not. Four of the 7 isoflurane files
+      give 0-6 events under Methods detection.
+    response: No change of outcome.
+  - claim: figs13d-isoflurane-less-area
+    agrees: true
+    outcome: not_reproduced
+    reason: 0.418 points; 74.9% or 52.7% relative. Neither expected value is met.
+    response: No change.
+  - claim: figs13e-isoflurane-amplitude
+    agrees: true
+    outcome: not_reproduced
+    reason: Differences of 2.8-3.8 points (43-60% relative) against 21.
+    response: No change.
+  - claim: figs13f-isoflurane-shorter
+    agrees: true
+    outcome: not_reproduced
+    reason: 0.0 or 0.1 s against 15 s.
+    response: No change of outcome; code_b gives 12.6 s.
+  - claim: figs13g-isoflurane-smaller
+    agrees: true
+    outcome: not_reproduced
+    reason: 37% or 28% against 13%.
+    response: No change.
+  - claim: figs14d-hyperoxia-raises-po2
+    agrees: true
+    outcome: not_reproduced
+    reason: 43.6 against 55 +/- 5.5. Readings (a) and (b) give the same number once the trace is normalized to the
+      20% period.
+    response: No change.
+  - claim: figs14e-hyperoxia-few-fewer
+    agrees: true
+    outcome: not_reproduced
+    reason: 0.10-1.34 per mm2; reduction 59-66% against 11%, so far larger than claimed.
+    response: No change of outcome; code_b gives a 3.3% reduction.
+  - claim: figs14f-hyperoxia-amplitude
+    agrees: true
+    outcome: not_reproduced
+    reason: 2.2-4.2 points against 15.9.
+    response: No change.
+  - claim: figs14g-hyperoxia-shorter
+    agrees: true
+    outcome: not_reproduced
+    reason: 7.4 / 6.0 s or 9.1 / 7.1 s against 41.5 / 28.5 s.
+    response: No change.
+  - claim: figs14h-hyperoxia-larger
+    agrees: true
+    outcome: not_reproduced
+    reason: +0.5% or +28.9% against +13%.
+    response: No change.
+  - claim: fig3n-microspheres-fewer-pockets
+    agrees: true
+    outcome: not_reproduced
+    reason: Control 2.65-3.82, microspheres 0.61-1.80 per mm2; expected 8.2 and 5.9.
+    response: No change of outcome; code_b controls 8.12 (in), microspheres 4.52 (out).
+  - claim: fig3o-microspheres-more-area
+    agrees: true
+    outcome: not_reproduced
+    reason: +19% or +4% against +146%.
+    response: No change.
+  - claim: fig3p-microspheres-amplitude-unchanged
+    agrees: true
+    outcome: not_reproduced
+    reason: This is a claim of absence, and the LME finds a difference (p = 0.0002-0.005).
+    response: No change.
+  - claim: fig3-microspheres-shorter
+    agrees: true
+    outcome: not_reproduced
+    reason: -0.5 or 0.1 s against 11 s.
+    response: No change.
+  - claim: fig3-microspheres-larger
+    agrees: true
+    outcome: not_reproduced
+    reason: +344% or +358% against 445 +/- 44.5%.
+    response: No change.
+  - claim: fig3tx-microsphere-triggers-dip
+    agrees: true
+    outcome: blocked
+    reason: The notebook gives no output. All 5 microsphere files hold both a 580 nm microsphere series and a BLI
+      series, so the claim is testable.
+    response: 'Reading (a) is now run with a spot detection of this attempt (two thresholds): 931 to 8395 events
+      against 261, BLI change -0.82%, z near 0, as at random reference windows. Blocked as methods_underspecified:
+      the paper gives no basis for the detection and this one does not find the paper''s events.'
+  - claim: fig4d-awake-fewer-than-kx
+    agrees: true
+    outcome: not_reproduced
+    reason: Only the code/kappa reading lands in tolerance (18.3%), and there the KX-awake post hoc gives p = 0.094.
+    response: No change.
+  - claim: fig4h-awake-shorter-than-kx
+    agrees: true
+    outcome: not_reproduced
+    reason: Shorter by 1.8 or 2.7 s against 8 s. The amplitude post hoc gives p = 0.015 (Methods) or 0.36 (code).
+    response: No change of outcome; code_b gives 9.3 s.
+  - claim: fig4j-awake-larger-than-kx
+    agrees: true
+    outcome: not_reproduced
+    reason: +34.9% or +63.7% against +41 +/- 4.1%.
+    response: No change of outcome; with the raw-frame active area the methods reading gives 43.9% (in), code_b
+      69.5%; not reproduced under the adopted code_b.
+  - claim: fig4dg-running-fewer-and-less-area
+    agrees: true
+    outcome: not_reproduced
+    reason: No value in tolerance, and the awake-running post hocs give p = 0.25-0.61.
+    response: No change.
+  - claim: fig4h-running-shorter
+    agrees: true
+    outcome: not_reproduced
+    reason: 0.8 or 0.2 s against 7 s.
+    response: Changed to reproduced, resting on code_b (7.6 s).
+  - claim: fig4i-running-lower-amplitude
+    agrees: true
+    outcome: not_reproduced
+    reason: 0.55-1.04 points, or 7.5-20.6% relative; neither reading reaches 10.4 +/- 1.04.
+    response: No change of outcome.
+  - claim: fig4j-running-smaller
+    agrees: true
+    outcome: not_reproduced
+    reason: 9.2% or 21.2% against 26 +/- 2.6%.
+    response: Changed to reproduced, resting on code_b (25.0%).
+  - claim: fig4k-recurrence-unchanged
+    agrees: false
+    outcome: partially_reproduced
+    reason: 'Pockets per ROI per minute: group p = 0.26 under code detection, p = 0.0003 under Methods (main) detection.'
+    response: Changed to reproduced, resting on the adopted code_b reading (p = 0.16; code p = 0.29); the methods
+      reading still finds an effect (p = 0.0059), which is recorded.
+  - claim: fig4m-burden-lower-when-running
+    agrees: true
+    outcome: reproduced
+    reason: 'Methods reading: 51.0% (minimum amplitude) and 54.6% (mean amplitude) against 52 +/- 5.2%. The code
+      reading gives 26% and 36%, and the parts of the burden do not match the paper (problem 11).'
+    response: 'Outcome kept: with the raw-frame active area the methods reading now gives 32.3 and 38.5%, and code_b
+      with the mean amplitude 47.9% (in). The weak support from absolute burdens far below the paper''s is stated
+      in the notes.'
+  - claim: figs15-whisker-stimulation-fewer-pockets
+    agrees: true
+    outcome: not_reproduced
+    reason: The 20-29 s bin falls 27.8% or 56.4% (p < 0.05) against 35 +/- 3.5%.
+    response: Changed to reproduced, resting on code_b (36.5%, p = 0.0044); the FB2319 trigger check is added (34.2%
+      without it).
+  - claim: figs15-stimulation-like-running
+    agrees: true
+    outcome: not_reproduced
+    reason: This is a claim of absence; amplitude (p < 1e-6) and size (p ~ 0.04) differ under both readings.
+    response: No change of outcome.
