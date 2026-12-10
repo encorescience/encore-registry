@@ -60,6 +60,17 @@ def list_sessions() -> pd.DataFrame:
     return df.sort_values(["subject", "day"]).reset_index(drop=True)
 
 
+def version_blobs(version: str) -> pd.DataFrame:
+    """Path, size and blob of every asset in a published version (to compare versions)."""
+    url = f"{API}/dandisets/{DANDISET}/versions/{version}/assets/"
+    rows, params = [], {"page_size": 400}
+    while url:
+        r = requests.get(url, params=params, timeout=60).json()
+        rows += r["results"]
+        url, params = r["next"], None
+    return pd.DataFrame(rows)[["path", "size", "blob"]].sort_values("path").reset_index(drop=True)
+
+
 def open_asset(asset_id: str) -> h5py.File:
     """Stream an asset from the archive (no download to disk)."""
     url = requests.head(f"{API}/assets/{asset_id}/download/", allow_redirects=True, timeout=60).url
@@ -484,53 +495,140 @@ def decode_bins(B: dict, rate: np.ndarray, track: Track, windows: np.ndarray, pa
 
 # ----------------------------------------------------------------------------- clock
 
-def spatial_info_at_rate(s: dict, rate: float, units: np.ndarray, tmax: float = 600.0) -> float:
-    """Mean spatial information (bits/spike, 4-cm 2D bins, movement) of the units over the
-    first `tmax` s, with position frames placed at `rate` frames/s. Used to check the frame
-    clock against the spikes: the right rate gives the sharpest maps (standard measure)."""
-    t = s["t"][0] + np.arange(len(s["xy"])) / rate
-    n = np.searchsorted(t, s["t"][0] + tmax)
-    ok = np.all(np.isfinite(s["xy_s"]), axis=1) & (s["speed"] > SPEED_THRESH)
-    ok[n:] = False
+def spatial_info_at_rate(s: dict, rate: float, units: np.ndarray, tmax: float = 600.0,
+                         t_from: float = 0.0, lag: float = 0.0) -> float:
+    """Mean spatial information (bits/spike, 4-cm 2D bins, movement) of the units over `tmax` s
+    of spikes from `t_from` s after the first frame, with position frames placed at `rate`
+    frames/s and shifted by `lag` s; units with fewer than 100 spikes in movement are left out.
+    Used to check the frame clock against the spikes: the right clock gives the sharpest maps
+    (standard measure). The units' spikes are merged once and kept in `s`."""
+    units = np.asarray(units)
+    cache = s.get("_si_spikes")
+    if cache is None or not np.array_equal(cache[0], units):
+        st = np.concatenate([s["spikes"][u] for u in units])
+        uid = np.repeat(np.arange(len(units)), [len(s["spikes"][u]) for u in units])
+        o = np.argsort(st, kind="stable")
+        cache = (units.copy(), st[o], uid[o])
+        s["_si_spikes"] = cache
+    t = s["t"][0] + lag + np.arange(len(s["xy"])) / rate
+    a, b = s["t"][0] + t_from, s["t"][0] + t_from + tmax
+    ok = np.all(np.isfinite(s["xy_s"]), axis=1) & (s["speed"] > SPEED_THRESH) & (t >= a) & (t < b)
     xy = np.nan_to_num(s["xy_s"])
     xb = (xy[:, 0] // 4).astype(int).clip(0, 24) * 25 + (xy[:, 1] // 4).astype(int).clip(0, 24)
     occ = np.bincount(xb[ok], minlength=625).astype(float)
     P = occ / occ.sum()
-    out = []
-    for u in units:
-        st = s["spikes"][u]
-        st = st[st < s["t"][0] + tmax]
-        k = np.searchsorted(t, st) - 1
-        k = k[(k >= 0) & (k < len(t))]
-        k = k[ok[k]]
-        if len(k) < 100:
-            continue
-        r = np.bincount(xb[k], minlength=625) / np.maximum(occ, 1)
-        lam = (P * r).sum()
-        m = (r > 0) & (P > 0)
-        out.append(np.sum(P[m] * r[m] / lam * np.log2(r[m] / lam)))
-    return float(np.mean(out)) if out else np.nan
+    i0, i1 = np.searchsorted(cache[1], [a, b])
+    st, uid = cache[1][i0:i1], cache[2][i0:i1]
+    k = np.searchsorted(t, st) - 1
+    keep = (k >= 0) & (k < len(t))
+    k, uid = k[keep], uid[keep]
+    keep = ok[k]
+    k, uid = k[keep], uid[keep]
+    cnt = np.bincount(uid * 625 + xb[k], minlength=len(units) * 625).reshape(len(units), 625)
+    cnt = cnt[cnt.sum(axis=1) >= 100]
+    if not len(cnt):
+        return np.nan
+    r = cnt / np.maximum(occ, 1)
+    lam = r @ P
+    with np.errstate(divide="ignore", invalid="ignore"):
+        terms = np.where((r > 0) & (P > 0), P * r / lam[:, None] * np.log2(r / lam[:, None]), 0.0)
+    return float(np.mean(terms.sum(axis=1)))
 
 
-def fit_frame_rate(s: dict, units: np.ndarray):
+def fit_frame_rate(s: dict, units: np.ndarray, t_from: float = 0.0):
     """Scan frame rates from 1 below to 1.5 above the stated one in 0.05 steps, then from 0.05
     below to 0.05 above the best in 0.01 steps, and return the rate with the highest spatial
-    information (finding-frame-rate in the notebook), the rates scanned and their values."""
+    information over the 600 s from `t_from` (finding-frame-rate in the notebook), the rates
+    scanned and their values. The first frame stays at its stated time."""
     rates = np.round(np.arange(s["rate"] - 1.0, s["rate"] + 1.5001, 0.05), 3)
-    si = np.array([spatial_info_at_rate(s, r, units) for r in rates])
+    si = np.array([spatial_info_at_rate(s, r, units, t_from=t_from) for r in rates])
     best = rates[np.nanargmax(si)]
     fine = np.round(np.arange(best - 0.05, best + 0.0501, 0.01), 3)
     fine = fine[~np.isin(fine, rates)]
     rates = np.r_[rates, fine]
-    si = np.r_[si, [spatial_info_at_rate(s, r, units) for r in fine]]
+    si = np.r_[si, [spatial_info_at_rate(s, r, units, t_from=t_from) for r in fine]]
     o = np.argsort(rates)
     rates, si = rates[o], si[o]
     return float(rates[np.nanargmax(si)]), rates, si
 
 
-def set_frame_rate(s: dict, rate: float) -> dict:
+def fit_lag(s: dict, units: np.ndarray, rate: float, t_from: float, lo: float = -3.0, hi: float = 3.0):
+    """Shift of the position frames, placed at `rate` frames/s, that gives the highest spatial
+    information over the 600 s from `t_from`: 0.1-s steps from `lo` to `hi`, then 0.01-s steps
+    within 0.1 s of the best."""
+    lags = np.round(np.arange(lo, hi + 1e-9, 0.1), 3)
+    si = np.array([spatial_info_at_rate(s, rate, units, t_from=t_from, lag=l) for l in lags])
+    best = lags[np.nanargmax(si)]
+    fine = np.round(np.arange(best - 0.1, best + 0.1 + 1e-9, 0.01), 3)
+    si = np.array([spatial_info_at_rate(s, rate, units, t_from=t_from, lag=l) for l in fine])
+    return float(fine[np.nanargmax(si)]), float(np.nanmax(si))
+
+
+def fit_clock(s: dict, units: np.ndarray) -> dict:
+    """Clock of the position frames against the spikes, rate and offset fitted together
+    (finding-frame-rate in the notebook). The rate is first fitted on the first 600 s with the
+    first frame at its stated time (fit_frame_rate); at that rate the frames' shift is fitted in
+    the first and in the last 600 s, and the clock is the straight line through the two shifts:
+    frame k at t0 + offset + k / rate. A shift that is the same in both windows is a constant
+    offset; one that grows is a rate error."""
+    r0, rates, si = fit_frame_rate(s, units)
+    T = (len(s["xy"]) - 1) / r0
+    t_last = max(0.0, T - 600.0)
+    l1, si1 = fit_lag(s, units, r0, 0.0)
+    l2, si2 = fit_lag(s, units, r0, t_last)
+    slope = (l2 - l1) / (t_last if t_last > 0 else np.inf)
+    rate = r0 / (1 + slope)
+    offset = l1 - slope * 300.0  # the shift at the first frame, from the shift at the first window's centre
+    return dict(stated=s["rate"], rate_first600=r0, lag_first600=l1, lag_last600=l2, rate=float(rate),
+                offset=float(offset),
+                si_stated=float(si[np.argmin(np.abs(rates - s["rate"]))]), si_rate_first600=float(np.nanmax(si)),
+                si_clock_first600=spatial_info_at_rate(s, rate, units, lag=offset),
+                si_rate_last600=spatial_info_at_rate(s, r0, units, t_from=t_last),
+                si_clock_last600=spatial_info_at_rate(s, rate, units, t_from=t_last, lag=offset))
+
+
+def ratemaps_2d(asset_id: str) -> tuple:
+    """Movement rate maps (4-cm 2D bins, Gaussian sigma 1 bin) of every unit of a session on the
+    fitted clock, the bins occupied for at least 0.5 s, and the clock. Used to match units across
+    days (finding-units-on-probe0)."""
+    from scipy.ndimage import gaussian_filter
+    s = load_session(asset_id)
+    c = fit_clock(s, np.arange(len(s["spikes"])))
+    s = set_frame_rate(s, c["rate"], c["offset"])
+    ok = np.all(np.isfinite(s["xy_s"]), axis=1) & (s["speed"] > SPEED_THRESH)
+    xy = np.nan_to_num(s["xy_s"])
+    xb = (xy[:, 0] // 4).astype(int).clip(0, 29) * 30 + (xy[:, 1] // 4).astype(int).clip(0, 29)
+    occ = np.bincount(xb[ok], minlength=900) / s["rate"]
+    maps = []
+    for st in s["spikes"]:
+        k = np.searchsorted(s["t"], st) - 1
+        k = k[(k >= 0) & (k < len(xb))]
+        k = k[ok[k]]
+        m = np.bincount(xb[k], minlength=900) / np.maximum(occ, 1e-9)
+        maps.append(gaussian_filter(m.reshape(30, 30), 1).ravel())
+    return np.array(maps), occ > 0.5, c
+
+
+def map_matches(a: tuple, b: tuple) -> dict:
+    """For each unit of session a, the best Pearson correlation of its rate map with any unit of
+    session b over the bins occupied in both; counts at 0.8 and 0.9, and the pairs at 0.8 or
+    more that are each other's best match."""
+    m = a[1] & b[1]
+    X, Y = a[0][:, m], b[0][:, m]
+    X = (X - X.mean(1, keepdims=True)) / (X.std(1, keepdims=True) + 1e-12)
+    Y = (Y - Y.mean(1, keepdims=True)) / (Y.std(1, keepdims=True) + 1e-12)
+    C = X @ Y.T / m.sum()
+    bx, by, best = C.argmax(1), C.argmax(0), C.max(1)
+    mutual = by[bx] == np.arange(len(X))
+    return dict(units=len(X), pool=len(Y), median_best=round(float(np.median(best)), 2),
+                best_ge_08=int(np.sum(best >= 0.8)), best_ge_09=int(np.sum(best >= 0.9)),
+                mutual_ge_08=int(np.sum(mutual & (best >= 0.8))))
+
+
+def set_frame_rate(s: dict, rate: float, offset: float = 0.0) -> dict:
+    """Place the position frames at `rate` frames/s from the stated first frame plus `offset` s."""
     s = dict(s)
-    s["t"] = s["t"][0] + np.arange(len(s["xy"])) / rate
+    s["t"] = s["t"][0] + offset + np.arange(len(s["xy"])) / rate
     v = np.linalg.norm(np.gradient(s["xy_s"], axis=0), axis=1) * rate
     s["speed"] = hanning_smooth(v)
     s["rate"] = rate
@@ -744,8 +842,8 @@ def decode_check(asset_id: str, start_s: float = 600.0, length_s: float = 600.0)
     of the nonlocal label."""
     s = load_session(asset_id)
     units = np.where([is_mec(l) for l in s["unit_loc"]])[0]
-    r_, _, _ = fit_frame_rate(s, units)
-    s = set_frame_rate(s, r_)
+    c_ = fit_clock(s, units)
+    s = set_frame_rate(s, c_["rate"], c_["offset"])
     track = Track(estimate_nodes(s["xy_s"]))
     B = bin_session(s, track, units)
     move = (B["speed"] > SPEED_THRESH) & B["valid"] & (B["pbin"] >= 0)
@@ -789,18 +887,17 @@ def analyze_session(asset_id: str, subject: str, day: int, k: int, seed_fields: 
     units = np.where([is_mec(l) for l in s["unit_loc"]])[0]
     fit = None
     stated_summary = None
+    offset = 0.0
     if frame_rate == "fit":
-        r_, rates_, si_ = fit_frame_rate(s, units)
-        fit = dict(stated=s["rate"], fitted=r_, si_stated=float(si_[np.argmin(np.abs(rates_ - s["rate"]))]),
-                   si_fitted=float(np.nanmax(si_)))
-        # the fitted rate is used in every session (the spikes are the reference clock); where
-        # it differs from the stated one, the Fig. 2 quantities are also computed at the stated
-        # rate, to show what the choice changes
-        if len(units) >= 5 and abs(r_ - s["rate"]) > 1e-9:
+        fit = fit_clock(s, units)
+        # the fitted clock (rate and offset) is used in every session (the spikes are the
+        # reference clock); the Fig. 2 quantities are also computed at the stated rate, to show
+        # what the choice changes
+        if len(units) >= 5:
             stated_summary = fig2_summary(s, units, estimate_nodes(s["xy_s"]))
-        frame_rate = r_
+        frame_rate, offset = fit["rate"], fit["offset"]
     if frame_rate is not None:
-        s = set_frame_rate(s, frame_rate)
+        s = set_frame_rate(s, frame_rate, offset)
     out = dict(frame_rate_fit=fit, subject=subject, day=day, n_units=len(s["unit_loc"]), n_mec=len(units),
                n_probes=s["n_probes"], rate=s["rate"], at_stated_rate=stated_summary)
     # behaviour on frames (ed1b, ed1d)
@@ -1036,9 +1133,26 @@ def behaviour_session(asset_id: str) -> dict:
     s = load_session(asset_id, with_spikes=False)
     nodes = estimate_nodes(s["xy_s"])
     okf = np.isfinite(s["speed"]) & np.all(np.isfinite(s["xy_s"]), axis=1)
-    dpoke = np.min([np.linalg.norm(s["xy_s"] - nodes[k], axis=1) for k in (0, 1, 4, 5)], axis=0)
+    dk = np.array([np.linalg.norm(s["xy_s"] - nodes[k], axis=1) for k in (0, 1, 4, 5)])
+    dpoke = np.min(dk, axis=0)
     imm = s["speed"] < SPEED_THRESH
+    # the pokes visited in order (a visit is a run of frames within 10 cm of a poke), to tell
+    # the sample side from the choice side without trial data: the sample arm is set by the doors
+    # and switches every ten trials (Results, Recording from MEC and CA1), so on the sample side
+    # a visit goes to the same poke as the previous visit on that side about 90% of the time; on
+    # the choice side it does so only as often as the mouse's choices repeat
+    near = np.full(len(dpoke), -1)
+    for i, k in enumerate((0, 1, 4, 5)):
+        near[okf & (dk[i] < AT_REWARD_CM)] = k
+    seq = near[near >= 0]
+    visits = seq[np.r_[True, seq[1:] != seq[:-1]]] if len(seq) else seq
+    stay = {}
+    for side, pk in (("low_x", (0, 1)), ("high_x", (4, 5))):
+        v = visits[np.isin(visits, pk)]
+        stay[side] = float(np.mean(v[1:] == v[:-1])) if len(v) > 1 else np.nan
     return dict(rate=s["rate"], frac_immobile=float(np.mean(imm[okf])),
+                first_poke_low_x=bool(visits[0] in (0, 1)) if len(visits) else None,
+                n_visits=len(visits), stay_low_x=stay["low_x"], stay_high_x=stay["high_x"],
                 imm_at_end=float(np.mean(imm[okf & (dpoke < AT_REWARD_CM)])),
                 imm_elsewhere=float(np.mean(imm[okf & (dpoke >= AT_REWARD_CM)])),
                 frac_time_at_end=float(np.mean(dpoke[okf] < AT_REWARD_CM)), nodes=nodes,
