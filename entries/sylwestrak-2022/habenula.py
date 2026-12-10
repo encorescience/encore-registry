@@ -33,11 +33,25 @@ availability).
   (fit_ramping_MHb.m), population p = exp(-0.717 z - 0.416 z^2) (MHb_analysis.m
   line 221).
 - Bootstrap B: session, then neuron, then trial, with replacement, 100 iterations
-  (PSTH2_MHb.m). The seed is the claim's (docs/protocol.md).
+  (PSTH2_MHb.m). The seed is the claim's (docs/protocol.md). The drawn trials of all
+  drawn neurons are stacked and averaged, so each drawn trial weighs the same and a
+  session weighs by its units x trials (PSTH2_MHb.m lines 24 to 37:
+  `rand_sess = randsample(num_sess,num_sess,true)`, then for each drawn session
+  `rand_neuron = randsample(num_neuron,num_neuron,true)`, for each drawn neuron
+  `rand_trial = randsample(num_trial,num_trial,true)` and
+  `temp = [temp; dFR_bxt(rand_trial,:)]`, and `mean(temp,1)` per iteration).
+- Split into halves (fig7i): align_MHb.m lines 14 to 18,
+  `mid_trial = round(numel(TTL_trial)/2)`; the first half is `TTL_trial(1:mid_trial)`
+  and the second `TTL_trial(mid_trial:end)`, so the middle trial is in both.
 - Recovery K: paired signed-rank tests of 0.5 s windows against the 2 s baseline,
   Benjamini-Hochberg at 0.01 over all neurons and windows, recovery at the first run
   of three non-significant windows, reported as window index x 0.5 s
-  (stim_tau_MHb.m).
+  (stim_tau_MHb.m lines 34 to 46: `adj_p_thres = 0.01`,
+  `fdr_bh(p_TT,adj_p_thres,'pdep','no')`, `conti_crit = 3`, and
+  `tau_N(idx_neuron) = idx_bin * tbin_size` at the first `idx_bin` whose three
+  windows are all non-significant). By this convention a unit significant only in
+  the first window gets 1.0 s; the start of the recovering window,
+  (idx_bin - 1) x 0.5 s, is reported as well.
 """
 
 from __future__ import annotations

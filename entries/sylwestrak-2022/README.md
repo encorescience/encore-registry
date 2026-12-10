@@ -22,7 +22,7 @@ no public data and are blocked.
 | Rewarded trials integrate within the trial (perturbation sessions) | Not reproduced |
 | Unrewarded and perturbation trials do not integrate | Not reproduced |
 | Baseline ramps across the session despite perturbations | Reproduced |
-| Photometry, Figures 2 to 4 (12 claims, data elsewhere) | 6 reproduced, 5 partially, 1 not |
+| Photometry, Figures 2 to 4 (12 claims, data elsewhere) | 8 reproduced (3 resting on an assumed method), 3 partially, 1 not |
 | STARmap clusters (NeMO collection lists no files) | Blocked: other |
 | Other claims without public data (13) | Blocked: data missing |
 

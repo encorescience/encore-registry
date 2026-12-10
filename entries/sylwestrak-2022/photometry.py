@@ -25,15 +25,27 @@ Where each parameter comes from (the figure scripts of the repository at the sam
 - Figure 4: correct trials in session order, per mouse the mean over sessions of the nth correct
   trial (Fig4_FPplots.m), window 0 to 4 s after the reward sync (`round((7:11) * sr)` in the
   code, a vector rounding, `win_vec`).
+- Repeated measures ANOVA (`rm_anova`): the legends give "Two-way ANOVA with repeated measures
+  correction" (Figure 2) and "One-way ANOVA with repeated measures and FDR correction" (Figure 3),
+  run in Prism (Fig3_FPplots.m: "Export Stats for Prism"). The uncorrected F test and the
+  Greenhouse-Geisser corrected one (the sphericity correction Prism offers for repeated measures)
+  are both computed. They differ only for factors with more than two levels.
+- FDR after the ANOVA: the paper does not name the method. Benjamini-Hochberg (`bh`, as
+  Fig2_FPplots.m uses through mafdr 'BHFDR' for Figure 2J and 2K) and the two-stage step-up method
+  of Benjamini, Krieger and Yekutieli (`bky`, Prism's default FDR method) are both computed.
 """
 
 from __future__ import annotations
 
 import io
+import itertools
 import urllib.request
 
 import numpy as np
+import pandas as pd
 import scipy.io as sio
+from scipy import stats
+from statsmodels.stats.multitest import multipletests
 
 REPO = "https://raw.githubusercontent.com/SylwestrakLab/HbRewardCellTypes"
 COMMIT = "a4e5ad1ca37fd33f1c3c2cdc993e9cef8e68f442"
@@ -101,6 +113,12 @@ def sessions(path: str) -> list:
             for suffix in ("", "_df"):
                 if k + suffix in t._fieldnames:
                     s[k + suffix] = np.atleast_2d(np.asarray(getattr(t, k + suffix), float))
+        # trial numbers that have each sync in the nested data struct the top-level matrices come from
+        s["nested"] = {}
+        if "data" in t._fieldnames:
+            for k in t.data.Raw._fieldnames:
+                ic = [np.atleast_1d(c).astype(int) for c in np.atleast_1d(getattr(t.data.Raw, k).trialNumb) if np.size(c)]
+                s["nested"][k] = np.concatenate(ic) if ic else np.array([], int)
         out.append(s)
     return out
 
@@ -180,6 +198,52 @@ def bh(p) -> np.ndarray:
         prev = min(prev, p[i] * n / rank)
         adj[i] = prev
     return adj
+
+
+def bky(p, q: float = 0.05) -> np.ndarray:
+    """Two-stage step-up FDR of Benjamini, Krieger and Yekutieli (2006): True where significant at q."""
+    return multipletests(np.asarray(p, float), alpha=q, method="fdr_tsbky")[0]
+
+
+def rm_anova(df, dv: str, subject: str, within: list):
+    """Repeated measures ANOVA on one value per subject and cell, with the Greenhouse-Geisser correction.
+
+    Each effect is tested on its orthonormal contrasts of the cell means; epsilon is
+    tr(S)^2 / (k tr(S^2)) for S the covariance of the k contrasts across subjects. Returns, per effect,
+    F, the degrees of freedom, the uncorrected p, epsilon and the corrected p.
+    """
+    levels = [sorted(df[f].unique()) for f in within]
+    wide = df.pivot_table(index=subject, columns=within, values=dv).dropna()
+    cols = list(itertools.product(*levels))
+    Y = wide[cols if len(within) > 1 else [c[0] for c in cols]].to_numpy()
+    n = Y.shape[0]
+
+    def helmert(a):
+        C = np.zeros((a, a - 1))
+        for j in range(1, a):
+            C[:j, j - 1] = 1
+            C[j, j - 1] = -j
+        return C / np.linalg.norm(C, axis=0)
+
+    rows = {}
+    for r in range(1, len(within) + 1):
+        for eff in itertools.combinations(range(len(within)), r):
+            C = np.ones((1, 1))
+            for i, lv in enumerate(levels):
+                m = helmert(len(lv)) if i in eff else np.ones((len(lv), 1)) / np.sqrt(len(lv))
+                C = np.kron(C, m)
+            Z = Y @ C
+            k = Z.shape[1]
+            zm = Z.mean(0)
+            ss_eff = n * (zm ** 2).sum()
+            ss_err = ((Z - zm) ** 2).sum()
+            d1, d2 = k, k * (n - 1)
+            F = (ss_eff / d1) / (ss_err / d2)
+            S = np.atleast_2d(np.cov(Z, rowvar=False))
+            eps = min(1.0, np.trace(S) ** 2 / (k * np.trace(S @ S)))
+            rows[":".join(within[i] for i in eff)] = dict(F=F, df1=d1, df2=d2, p=stats.f.sf(F, d1, d2), eps_gg=eps,
+                                                         p_gg=stats.f.sf(F, eps * d1, eps * d2))
+    return pd.DataFrame(rows).T
 
 
 def holm_sidak(p) -> np.ndarray:
