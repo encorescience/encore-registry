@@ -1,0 +1,34 @@
+name: Canary run
+
+# A run of the author's workflow at the protocol version this checkout names, with a stand-in for the agent
+# (encore-protocol's docs/canary.md). It costs no agent session and pushes nothing. Every step before and after
+# the agent runs as in an attempt: the protocol laid over the checkout, the prompt, the paper from the paper store,
+# the tools the workflow copies to the runner, the flag check, the changes and the transcript, and the commit
+# job up to its commit.
+#
+# It runs on a pull request that changes protocol.lock, which is the one that moves the registry to a version
+# (tools/bump_protocol.sh changes the version below with the others): the version is run here before it is
+# merged. v0.1.11 was not, and 82 author runs failed at a step after the agent in a day (issue 1149).
+
+on:
+  pull_request:
+    paths: [protocol.lock, .github/workflows/canary.yml]
+  workflow_dispatch:
+
+# The called workflow's jobs ask for these, and GitHub checks every job's permissions against the caller's.
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  canary:
+    uses: encorescience/encore-protocol/.github/workflows/attempt.yml@canary-run
+    with:
+      # Any paper with a claims file on main and its paper in the paper store.
+      paper: tingley-2021
+      role: author
+      # The unverified account, so that the step that looks for a flag in the agent's stream runs too.
+      account: unverified
+      canary: true
+    secrets: inherit
