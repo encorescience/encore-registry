@@ -472,6 +472,25 @@ findings:
     percentage points, and age explains 0.03% either way.
   notebook: gouwens_models.ipynb
   output: claim:fig2f-gouwens-variance-partition
+- kind: code_mismatch
+  about: paper
+  found: on_prompt
+  statement: For each term's share of variance (Figure 2F and Figure S5E) the Methods compare the full model with a reduced
+    model in which the term "was replaced by a random intercept", but 2-variable-analysis.Rmd (lines 278 and 509) and 2-variable-analysis-scala.Rmd
+    (line 252) at bb5c0e2 build the reduced model with gsub(V, "1", form_full), which drops the term. The published t-type
+    values follow the code (2.40% for the human cells and 3.55% for the Scala GABAergic cells, where the Methods' reading
+    gives 2.36% and 3.60%).
+  notebook: earlier_findings.ipynb
+  output: finding-earlier-3
+- kind: code_mismatch
+  about: paper
+  found: on_prompt
+  statement: 4a-ephys-analysis-scala.Rmd at bb5c0e2 (lines 256 and 266) passes REML = FALSE to tidy() after lmer() has closed,
+    so the Scala electrophysiology models of Figure S7 are REML fits, while 4a-ephys-analysis.Rmd fits the Berg and Gouwens
+    models by maximum likelihood (REML = FALSE inside lmer()). The paper does not name the estimation method. The betas differ
+    in the third decimal (-0.615 against -0.618 for the glutamatergic input resistance).
+  notebook: earlier_findings.ipynb
+  output: finding-earlier-4
 verifications:
 - date: '2026-12-10'
   kind: agent
@@ -958,3 +977,79 @@ verifications:
     response: 'Outcome kept. The cell finding-two-response-series now prints the four files with their animal: sessions 637823738,
       637824890, 637833126 and 637838825 of subject sub-636828314, all animal 349020 (1 animal, 1 subject). Finding 2 now
       names the animal.'
+reconciliation:
+  earlier: arbabi-2023-01
+  date: '2026-12-10'
+  blind: true
+  findings:
+  - finding: 1
+    status: still_present
+    now: 1
+    note: Both report that none of the paper's 278 scored human cells is in DANDI:000209 version 0.230522.1918 and that all
+      are in DANDI:000023, which the paper does not cite; finding 1 adds the 318 cells of the Allen sheet.
+  - finding: 2
+    status: still_present
+    now: 4
+    note: Finding 4 reports the same CARM1P1 filter that the code does not apply and the same cell set of 244 cells that gives
+      the published values (18.0% and 1.4% under the Methods' filter). The earlier statement gives CARM1P1 19 cells, its own
+      notes and finding 4 give 17.
+  - finding: 3
+    status: still_present
+    now: 7
+    note: 2-variable-analysis.Rmd (lines 278 and 509) and 2-variable-analysis-scala.Rmd (line 252) at bb5c0e2 still drop the
+      term with gsub(V, "1", form_full) where the Methods replace it with a random intercept (earlier_findings.ipynb, Earlier
+      finding 3). arbabi-2023-02 tested both readings in its claims but did not report the mismatch.
+  - finding: 4
+    status: still_present
+    now: 8
+    note: 4a-ephys-analysis-scala.Rmd at bb5c0e2 still passes REML = FALSE to tidy() and not to lmer() (lines 256 and 266;
+      earlier_findings.ipynb, Earlier finding 4); arbabi-2023-02 noted it only as a deviation of figs7-scala-mixed-models.
+      The paper's text does not say maximum likelihood, as the earlier statement has it; the claims file and the Berg and
+      Gouwens code do, so finding 8 says so.
+  - finding: 5
+    status: still_present
+    now: 3
+    note: Finding 3 reports the same two sessions, 732091715 and 732048771, with scores 0.81 and 0.072 in the score table
+      against 1.00 and 0.06 in the text, and explains the text's values as the scores before rescaling (1.003 and 0.064).
+  - finding: 6
+    status: still_present
+    now: 6
+    note: Finding 6 reports the same mapping of "9 wks" to P90 and "6 wks" to P60 in 2-variable-analysis.Rmd. It counts 15
+      Gouwens cells where the earlier statement counts 25, and finds every variance share changes by at most 0.01 points.
+  - finding: 7
+    status: still_present
+    now: 5
+    note: Finding 5 asks the same question on the 5.2% and 5.1% of variance in FREM3 input resistance, with the same squared
+      Pearson R values on log10 input resistance, 4.99% and 5.08%.
+  outcomes:
+  - claim: fig2f-gouwens-variance-partition
+    earlier: blocked
+    cause: error
+    error_in: earlier
+    note: The earlier attempt blocked the claim as too_large, estimating about 3 hours to read the seal sweep and session
+      start of 4,193 files at 2.5 s per file with 8 threads, which is 4,193 times 2.5 s with no division by the threads. This
+      attempt read both from every file by range requests with 40 processes in about 6 minutes (gouwens_mouse.ipynb) and gives
+      animal 2.88%, t-type 2.12% and total 5.32%, within tolerance; the earlier notebooks could not be read here, so the estimate
+      is judged from its record.
+    supports: reproduced
+    confidence: medium
+  - claim: fig4g-gouwens-mixed-models
+    earlier: blocked
+    cause: error
+    error_in: earlier
+    note: The earlier attempt blocked the claim as too_large at 4.29 s per file with 4 workers, about 300 min for 4,193 files,
+      which is 4,193 times 4.29 s with no division by the workers. This attempt measured about 76 min with 4 processes (4.35
+      s per file per process) and ran the extraction with 8 processes in a notebook of its own, 2603 to 2632 s in the two reconcile runs,
+      giving betas -0.315, 0.211, 0.294 and 0.239, within 0.001 of the code's own output. The earlier notebooks could not
+      be read here, so the estimate is judged from its record.
+    supports: reproduced
+    confidence: medium
+  - claim: fig4g-gouwens-fi-slope-trend
+    earlier: blocked
+    cause: error
+    error_in: earlier
+    note: Blocked in the earlier attempt with fig4g-gouwens-mixed-models, on the same runtime estimate of about 300 min that
+      did not divide by its 4 workers. This attempt's extraction of the same files gives an f-I slope beta of -0.103 (SE 0.055,
+      p = 0.0595) under F-a, the paper's p of 0.059.
+    supports: reproduced
+    confidence: medium
