@@ -176,6 +176,36 @@ def test_a_failure_of_githubs_artifact_service_is_github_failing():
     assert subprocess.run(["grep", "-qE", down], input="FAIL  reproduce.ipynb (3603 s)", text=True).returncode == 1
 
 
+def test_only_a_runs_own_error_says_it_was_flagged_or_had_no_token():
+    # 2026-12-09: `gh run view --log-failed` returned the whole job's log, which echoes each step's script. The script
+    # of the token check holds the words UNVERIFIED-UNAVAILABLE, so every failed run on the unverified account, seven
+    # that day, was read as having no token: its branch was put back and its paper handed to the verified account.
+    # A run that was flagged was named for the token too, the script's line coming first. Only the error line counts.
+    import re
+    chain = (REPO / "tools" / "runner" / "chain.sh").read_text()
+    not_kept = re.search(r"^NOT_KEPT='(.*)'$", chain, re.M).group(1)
+    assert 'grep -qE "$NOT_KEPT"' in chain and "FLAGGED on the [a-z]+ account|[A-Z]+-UNAVAILABLE\"" not in chain
+    why_of = re.search(r'why=\$\(echo "\$runlog" \| (.*)\)$', chain, re.M).group(1)
+    def why(log):
+        script = f"NOT_KEPT='{not_kept}'\n{why_of}"
+        return subprocess.run(["bash", "-c", script], input=log, capture_output=True, text=True).stdout.strip()
+    scripts = ('attempt / run\tUNKNOWN STEP\t2026-12-09T20:40:48Z \x1b[36;1m[ "$HAS_TOKEN" = true ] || { echo '
+               '"::error::UNVERIFIED-UNAVAILABLE: no CLAUDE_CODE_OAUTH_TOKEN_UNVERIFIED secret"; exit 1; }\x1b[0m\n'
+               'attempt / run\tUNKNOWN STEP\t2026-12-09T20:40:49Z \x1b[36;1m# to another model) is not kept: the job '
+               'fails with FLAGGED, and the runner repeats it on the verified\x1b[0m\n'
+               'attempt / run\tUNKNOWN STEP\t2026-12-09T20:40:49Z \x1b[36;1m  echo "::error::FLAGGED on the $ACCOUNT '
+               'account: $reason"\x1b[0m\n')
+    other = scripts + ("attempt / run\tUNKNOWN STEP\t2026-12-09T23:37:20Z ModuleNotFoundError: No module named 'roots'\n"
+                       "attempt / run\tUNKNOWN STEP\t2026-12-09T23:37:20Z ##[error]Process completed with exit code 1.\n")
+    assert why(other) == ""
+    flagged = scripts + ("attempt / run\tUNKNOWN STEP\t2026-12-09T00:31:20Z ##[error]FLAGGED on the unverified account: "
+                         "a safety classifier stopped a response\n")
+    assert why(flagged) == "FLAGGED on the unverified account: a safety classifier stopped a response"
+    no_token = scripts + ("attempt / run\tUNKNOWN STEP\t2026-12-09T00:23:00Z ##[error]UNVERIFIED-UNAVAILABLE: no "
+                          "CLAUDE_CODE_OAUTH_TOKEN_UNVERIFIED secret\n")
+    assert why(no_token) == "UNVERIFIED-UNAVAILABLE: no CLAUDE_CODE_OAUTH_TOKEN_UNVERIFIED secret"
+
+
 def test_a_run_flagged_on_the_unverified_account_is_queued_on_the_verified_one(tmp_path):
     # RUNNER_FALLBACK=queue:<file>: the paper goes first in the verified lanes' queue file (once), the rest of its
     # roles are marked for the verified account, and the chain ends QUEUED ON VERIFIED (exit 0), not STOPPED.
