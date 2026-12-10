@@ -52,13 +52,14 @@ Checks made on the data: the counts of mice, runs and conditions against Supplem
 rate and start time of every series and the length of every behaviour series; the units and ranges of every
 signal used (HbO and HbR anticorrelated, r -0.85 to -0.98); the cohort genotypes; the region masks against
 the Methods' order; the image orientation from the masks against Supplementary Table 1's hemispheres; recordings deposited twice (accelerometer traces and imaging frames); and a shared clock,
-from the lag of the peak cross-correlation of global Ca2+ with whisking, movement and pupil.
+from the lag of the peak cross-correlation of global Ca2+ with whisking, movement and pupil (in most mice whisking leads
+Ca2+ by 0 to 0.3 s and pupil follows it by 0.5 to 1.1 s; the accelerometer is uninformative in 3 mice).
 
-- `reproduce_rauscher_2026.ipynb`: every claim but the blocker experiment, on one run per mouse. About 30
+- `reproduce_rauscher_2026.ipynb`: every claim but the blocker experiment, on one run per mouse. About 50
   minutes, most of it streaming.
-- `blocker_rauscher_2026.ipynb`: the blocker experiment, all 23 runs. About 13 minutes.
+- `blocker_rauscher_2026.ipynb`: the blocker experiment, all 23 runs. About 20 minutes.
 - `runs_rauscher_2026.ipynb`: 27 runs of the NE mice (every run of Thy1_280, two per imaging day of Thy1_332, two
-  of each other NE mouse) and the binning check at full resolution. About 35 minutes.
+  of each other NE mouse) and the binning check at full resolution. About 55 minutes.
 - `nvc.py`: streaming and binning the NWB files, the paper's models (Global, SSp and Variant IRF, Linear
   regression, Double IRF), windowed performance, connectivity, spectra and the statistics as MATLAB computes
   them. Other notebooks on this dandiset can import it.

@@ -50,8 +50,11 @@ outcomes:
     the whole brain mask; ACh mice 0.390, NE mice 0.357; per mouse 0.161 to 0.673. Fitted from the code's start alone,
     0.372; in 5 mice that start ends at a higher cost than the multi-start fit. At full resolution the value of a run
     falls by 0.003 to 0.004 (two runs). In the multi-start fit one alpha function of Thy1_207 and of Thy1_280 sits at
-    or near the bound tau = 0.01 samples, a near-delta kernel; in the code-start fit those of Thy1_296 and Thy1_335 do.
-    No result depends on random draws, so no seed was used.
+    or near the bound tau = 0.01 samples, a near-delta kernel with a very large weight (A = 2e15 and B = 1e29); in the
+    code-start fit those of Thy1_296 and Thy1_335 do. The value rests on one run per mouse and is provisional; over the
+    runs notebook's 2 to 8 runs per NE mouse the NE mice's Global performance averages 0.311, against 0.357 on one run.
+    With the one-run ACh value (0.390) the 16-mouse mean would be about 0.351, still outside. No result depends on random
+    draws, so no seed was used.
   deviations:
   - One run per mouse (the first resting-state run of 6000 frames), where the paper averages every run; streaming all
     164 runs at about 200 MB/s would take more than 6 hours.
@@ -69,8 +72,7 @@ outcomes:
     mask is shown as a variant.
   - Assumption. The timing parameters are fitted with the weights solved exactly for each timing (equivalent to the code's
     joint fmincon fit) and searched from the code's start and further starts, keeping the best fit. The Methods ask for
-    the least-squares fit, and a local search from the code start alone stops short of it in some runs; from that start
-    the Variant IRF fit is worse than the Global fit it contains in 2 of 16 mice. The code-start-only fit is shown for
+    the least-squares fit, and a local search from the code start alone stops short of it in some runs; from that start the Global IRF fit ends at a higher cost than the multi-start fit in 5 of 16 mice. The code-start-only fit is shown for
     every model as a variant (Global 0.372, SSp 0.333, Variant 0.443, Linear regression 0.601, Double IRF 0.558).
   assumed: true
 - claim: fig1d-ssp-irf-tradeoff
@@ -84,7 +86,9 @@ outcomes:
     against Global 0.467 (16 of 16 higher, p = 0.00044), and in the rest 0.293 against 0.360 (13 of 16 lower, p = 0.017),
     holds. SSp below Global overall by 0.042 (p = 0.030). The criterion allows partial only when (1) holds, so the outcome
     is not reproduced although the trade-off itself is present. The SSp IRF of Thy1_288 (-0.106) has tauD at the upper
-    bound (100 samples) with a positive weight on both alpha functions.
+    bound (100 samples) with a positive weight on both alpha functions, and that of Thy1_332 has tauC at the upper bound.
+    Three SSp IRFs have a near-delta alpha function with a very large weight (Thy1_110 A = -4e10, Thy1_152 B = 3e13,
+    Thy1_296 A = 1.4e5). The value rests on one run per mouse and is provisional. Over 2 to 8 runs per NE mouse (runs notebook, check-runs) the NE mice's SSp performance averages 0.263; with the one-run ACh mean (0.350, from the per-mouse values) the 16-mouse mean would be about 0.306, within 0.29 +- 0.03. Part (1) may therefore hold over more runs. That estimate mixes one run of the ACh mice with several of the NE mice, and parts (2) and (3) were not measured over runs, so it does not test the claim; the outcome is kept as verified, and a test on every mouse's runs is left to a new attempt.
   deviations:
   - One run per mouse (the first resting-state run of 6000 frames), where the paper averages every run; streaming all
     164 runs at about 200 MB/s would take more than 6 hours.
@@ -102,8 +106,7 @@ outcomes:
     mask is shown as a variant.
   - Assumption. The timing parameters are fitted with the weights solved exactly for each timing (equivalent to the code's
     joint fmincon fit) and searched from the code's start and further starts, keeping the best fit. The Methods ask for
-    the least-squares fit, and a local search from the code start alone stops short of it in some runs; from that start
-    the Variant IRF fit is worse than the Global fit it contains in 2 of 16 mice. The code-start-only fit is shown for
+    the least-squares fit, and a local search from the code start alone stops short of it in some runs; from that start the Global IRF fit ends at a higher cost than the multi-start fit in 5 of 16 mice. The code-start-only fit is shown for
     every model as a variant (Global 0.372, SSp 0.333, Variant 0.443, Linear regression 0.601, Double IRF 0.558).
   - Region masks are taken in the order of the Methods (MOp, MOs, SSp-bfd, SSp-tr, SSp-ll, SSp-ul, SSp-un, VISpm, VISrl,
     VISam, VISa, VISp), as MAIN.m does by index, not by the files' labels (finding 1).
@@ -117,7 +120,9 @@ outcomes:
   notes: Variant IRF 0.471 +- 0.027, outside 0.39 +- 0.02; above Global in 16 of 16 mice (mean difference 0.098, signrank
     p = 0.00044) and above SSp (0.139, p = 0.00044). Fitted from the code's start alone, 0.443 (above Global in 14 of
     16, p = 0.0072). The improvement holds and the value does not; the criterion names no partial outcome, so the protocol's
-    'holds only in part' is applied. The verifier would give not reproduced (verifications).
+    'holds only in part' is applied. In round 1 the verifier would have given not reproduced, and in round 2 it accepted
+    partially reproduced (verifications). The value rests on one run per mouse and is provisional (runs notebook, check-runs,
+    gives 0.417 for the NE mice over 2 to 8 runs; with the one-run ACh mean, 0.472, the 16-mouse mean would be about 0.445, still outside).
   deviations:
   - One run per mouse (the first resting-state run of 6000 frames), where the paper averages every run; streaming all
     164 runs at about 200 MB/s would take more than 6 hours.
@@ -135,8 +140,7 @@ outcomes:
     mask is shown as a variant.
   - Assumption. The timing parameters are fitted with the weights solved exactly for each timing (equivalent to the code's
     joint fmincon fit) and searched from the code's start and further starts, keeping the best fit. The Methods ask for
-    the least-squares fit, and a local search from the code start alone stops short of it in some runs; from that start
-    the Variant IRF fit is worse than the Global fit it contains in 2 of 16 mice. The code-start-only fit is shown for
+    the least-squares fit, and a local search from the code start alone stops short of it in some runs; from that start the Global IRF fit ends at a higher cost than the multi-start fit in 5 of 16 mice. The code-start-only fit is shown for
     every model as a variant (Global 0.372, SSp 0.333, Variant 0.443, Linear regression 0.601, Double IRF 0.558).
   assumed: true
 - claim: fig1g-performance-falls-with-ne
@@ -152,7 +156,9 @@ outcomes:
     -0.47 +- 0.047 by 0.002) and -0.475 +- 0.082 (code windows, within). Both values are within tolerance under the code's
     NE reading, which the criterion accepts. The per-run r varies widely within a mouse (between-run SD 0.006 to 0.44;
     Thy1_332 -0.060 to -0.809; Thy1_280 +0.600 on 24-04-16 to -0.681 on 24-04-19), so the main notebook's one run per
-    mouse gave -0.097 (Methods) and -0.100 (code), with Thy1_332 at -0.060. Measured values are the code reading.
+    mouse gave -0.097 (Methods) and -0.100 (code), with Thy1_332 at -0.060. Measured values are the code reading. The
+    margins are thin; the Thy1_332 value is 0.005 inside its tolerance, its Methods reading is outside, and it rests
+    on 8 of its 31 runs with a between-run SD of 0.237.
   deviations:
   - Judged on 27 resting-state runs of the 8 NE mice in runs_rauscher_2026.ipynb (every run of Thy1_280, the first two
     runs of each imaging day of Thy1_332, the first two 6000-frame runs of each other NE mouse; 2 to 8 per mouse), averaged
@@ -315,8 +321,7 @@ outcomes:
     mask is shown as a variant.
   - Assumption. The timing parameters are fitted with the weights solved exactly for each timing (equivalent to the code's
     joint fmincon fit) and searched from the code's start and further starts, keeping the best fit. The Methods ask for
-    the least-squares fit, and a local search from the code start alone stops short of it in some runs; from that start
-    the Variant IRF fit is worse than the Global fit it contains in 2 of 16 mice. The code-start-only fit is shown for
+    the least-squares fit, and a local search from the code start alone stops short of it in some runs; from that start the Global IRF fit ends at a higher cost than the multi-start fit in 5 of 16 mice. The code-start-only fit is shown for
     every model as a variant (Global 0.372, SSp 0.333, Variant 0.443, Linear regression 0.601, Double IRF 0.558).
   assumed: true
 - claim: fig2c-lr-lags
@@ -327,14 +332,14 @@ outcomes:
   - 0.686
   - -0.058
   notes: tA 0.686 +- 0.125 s and tB -0.058 +- 0.069 s, both within tolerance. In 4 mice tB is at -0.200 s and Thy1_306
-    has tA = 0. The code-start-only fit gives the same lags (performance 0.601).
+    has tA = 0. The code-start-only fit gives the same lags (performance 0.601), so the outcome does not rest on the
+    timing-search assumption and is not marked assumed.
   deviations:
   - One run per mouse (the first resting-state run of 6000 frames), where the paper averages every run; streaming all
     164 runs at about 200 MB/s would take more than 6 hours.
   - Assumption. The timing parameters are fitted with the weights solved exactly for each timing (equivalent to the code's
     joint fmincon fit) and searched from the code's start and further starts, keeping the best fit. The Methods ask for
-    the least-squares fit, and a local search from the code start alone stops short of it in some runs; from that start
-    the Variant IRF fit is worse than the Global fit it contains in 2 of 16 mice. The code-start-only fit is shown for
+    the least-squares fit, and a local search from the code start alone stops short of it in some runs; from that start the Global IRF fit ends at a higher cost than the multi-start fit in 5 of 16 mice. The code-start-only fit is shown for
     every model as a variant (Global 0.372, SSp 0.333, Variant 0.443, Linear regression 0.601, Double IRF 0.558).
 - claim: fig2de-lr-improves-accuracy
   outcome: partially_reproduced
@@ -345,8 +350,9 @@ outcomes:
   notes: Linear regression 0.601 +- 0.039, within 0.60 +- 0.03. Two-sample KS against the 16-mouse Ca2+-only models,
     Global (0.374) p = 0.0006, SSp (0.332) p = 0.0006, Variant (0.471) p = 0.041, so the p < 0.005 part fails against
     the Variant model. With every model fitted from the code start only, LR 0.601 and p = 0.0006, 0.0006 and 0.0061 (against
-    Variant 0.443), still above 0.005. Over 2 to 8 runs per NE mouse (runs notebook) the mean of the per-mouse means
-    is 0.573, just outside the tolerance. At full resolution a run's value falls by 0.004 to 0.008.
+    Variant 0.443), still above 0.005. Over 2 to 8 runs per NE mouse (runs notebook, check-runs) the mean of the
+    per-mouse means is 0.573, within the tolerance (the Double IRF model's is 0.568). At full resolution a run's value falls by 0.004 to 0.008. The KS
+    tests use the one-run values of the Ca2+-only models, which are provisional (fig1c).
   deviations:
   - One run per mouse (the first resting-state run of 6000 frames), where the paper averages every run; streaming all
     164 runs at about 200 MB/s would take more than 6 hours.
@@ -364,8 +370,7 @@ outcomes:
     mask is shown as a variant.
   - Assumption. The timing parameters are fitted with the weights solved exactly for each timing (equivalent to the code's
     joint fmincon fit) and searched from the code's start and further starts, keeping the best fit. The Methods ask for
-    the least-squares fit, and a local search from the code start alone stops short of it in some runs; from that start
-    the Variant IRF fit is worse than the Global fit it contains in 2 of 16 mice. The code-start-only fit is shown for
+    the least-squares fit, and a local search from the code start alone stops short of it in some runs; from that start the Global IRF fit ends at a higher cost than the multi-start fit in 5 of 16 mice. The code-start-only fit is shown for
     every model as a variant (Global 0.372, SSp 0.333, Variant 0.443, Linear regression 0.601, Double IRF 0.558).
   assumed: true
 - claim: fig2fi-double-irf-improves-accuracy
@@ -375,9 +380,11 @@ outcomes:
   measured:
   - 0.596
   notes: Double IRF 0.596 +- 0.040, within 0.59 +- 0.03. KS against Global p = 0.0020, SSp p = 0.0006, Variant p = 0.041.
-    With every model fitted from the code start only, 0.558 (outside) and p = 0.017, 0.0061 and 0.041. An earlier run
-    of the notebook, whose optimizer could leave the parameter bounds, gave degenerate Ca2+ kernels in some mice; the
-    search was bounded before the runs used here.
+    With every model fitted from the code start only, 0.558 (outside) and p = 0.017, 0.0061 and 0.041, under which the
+    claim would be not reproduced; the outcome rests on the multi-start fit (assumption below). The KS tests use the
+    one-run values of the Ca2+-only models, which are provisional (fig1c), and those fits include near-delta kernels
+    with very large weights (Global Thy1_207 A = 2e15, Thy1_280 B = 1e29; SSp Thy1_110 A = -4e10, Thy1_152 B = 3e13,
+    Thy1_296 A = 1.4e5) and kernels at the upper bound (SSp Thy1_288 tauD and Thy1_332 tauC = 100 samples). Over 2 to 8 runs per NE mouse (runs notebook, check-runs) the Double IRF value is 0.568, within the tolerance.
   deviations:
   - One run per mouse (the first resting-state run of 6000 frames), where the paper averages every run; streaming all
     164 runs at about 200 MB/s would take more than 6 hours.
@@ -395,8 +402,7 @@ outcomes:
     mask is shown as a variant.
   - Assumption. The timing parameters are fitted with the weights solved exactly for each timing (equivalent to the code's
     joint fmincon fit) and searched from the code's start and further starts, keeping the best fit. The Methods ask for
-    the least-squares fit, and a local search from the code start alone stops short of it in some runs; from that start
-    the Variant IRF fit is worse than the Global fit it contains in 2 of 16 mice. The code-start-only fit is shown for
+    the least-squares fit, and a local search from the code start alone stops short of it in some runs; from that start the Global IRF fit ends at a higher cost than the multi-start fit in 5 of 16 mice. The code-start-only fit is shown for
     every model as a variant (Global 0.372, SSp 0.333, Variant 0.443, Linear regression 0.601, Double IRF 0.558).
   - Ca2+ and NE are not low-passed in this model, as in f_2alphaDeconvolve.m called from MAIN.m; the Methods name only
     HbT as filtered.
@@ -429,8 +435,7 @@ outcomes:
     mask is shown as a variant.
   - Assumption. The timing parameters are fitted with the weights solved exactly for each timing (equivalent to the code's
     joint fmincon fit) and searched from the code's start and further starts, keeping the best fit. The Methods ask for
-    the least-squares fit, and a local search from the code start alone stops short of it in some runs; from that start
-    the Variant IRF fit is worse than the Global fit it contains in 2 of 16 mice. The code-start-only fit is shown for
+    the least-squares fit, and a local search from the code start alone stops short of it in some runs; from that start the Global IRF fit ends at a higher cost than the multi-start fit in 5 of 16 mice. The code-start-only fit is shown for
     every model as a variant (Global 0.372, SSp 0.333, Variant 0.443, Linear regression 0.601, Double IRF 0.558).
   assumed: true
 - claim: fig2bf-weights-match-ca-irf-failures
@@ -442,6 +447,7 @@ outcomes:
     SSp IRF map 0.918/0.927 and 0.901/0.920. Reading (a), across standard-FOV pixels of mean maps, needs the runs in
     a common frame and was not run. A registration-free variant, r across each mouse's own FOV pixels averaged over mice,
     gives A 0.480 (6 of 8 mice positive) and B 0.059 (5 of 8) for Linear regression, 0.485 and 0.061 for Double IRF.
+    The weak B relation within mice tempers the reading (b) pass.
   deviations:
   - One run per mouse (the first resting-state run of 6000 frames), where the paper averages every run; streaming all
     164 runs at about 200 MB/s would take more than 6 hours.
@@ -492,8 +498,7 @@ outcomes:
     mask is shown as a variant.
   - Assumption. The timing parameters are fitted with the weights solved exactly for each timing (equivalent to the code's
     joint fmincon fit) and searched from the code's start and further starts, keeping the best fit. The Methods ask for
-    the least-squares fit, and a local search from the code start alone stops short of it in some runs; from that start
-    the Variant IRF fit is worse than the Global fit it contains in 2 of 16 mice. The code-start-only fit is shown for
+    the least-squares fit, and a local search from the code start alone stops short of it in some runs; from that start the Global IRF fit ends at a higher cost than the multi-start fit in 5 of 16 mice. The code-start-only fit is shown for
     every model as a variant (Global 0.372, SSp 0.333, Variant 0.443, Linear regression 0.601, Double IRF 0.558).
   assumed: true
 - claim: ext5-unfiltered-similar
@@ -526,8 +531,7 @@ outcomes:
     mask is shown as a variant.
   - Assumption. The timing parameters are fitted with the weights solved exactly for each timing (equivalent to the code's
     joint fmincon fit) and searched from the code's start and further starts, keeping the best fit. The Methods ask for
-    the least-squares fit, and a local search from the code start alone stops short of it in some runs; from that start
-    the Variant IRF fit is worse than the Global fit it contains in 2 of 16 mice. The code-start-only fit is shown for
+    the least-squares fit, and a local search from the code start alone stops short of it in some runs; from that start the Global IRF fit ends at a higher cost than the multi-start fit in 5 of 16 mice. The code-start-only fit is shown for
     every model as a variant (Global 0.372, SSp 0.333, Variant 0.443, Linear regression 0.601, Double IRF 0.558).
   assumed: true
 - claim: fig2jk-shuffled-ne-reverts
@@ -559,8 +563,7 @@ outcomes:
     mask is shown as a variant.
   - Assumption. The timing parameters are fitted with the weights solved exactly for each timing (equivalent to the code's
     joint fmincon fit) and searched from the code's start and further starts, keeping the best fit. The Methods ask for
-    the least-squares fit, and a local search from the code start alone stops short of it in some runs; from that start
-    the Variant IRF fit is worse than the Global fit it contains in 2 of 16 mice. The code-start-only fit is shown for
+    the least-squares fit, and a local search from the code start alone stops short of it in some runs; from that start the Global IRF fit ends at a higher cost than the multi-start fit in 5 of 16 mice. The code-start-only fit is shown for
     every model as a variant (Global 0.372, SSp 0.333, Variant 0.443, Linear regression 0.601, Double IRF 0.558).
   assumed: true
 - claim: ext6-blocker-irf
@@ -575,7 +578,8 @@ outcomes:
     paper. Post-injection IRF has an undershoot under both readings (SSp-tr/ll minimum -0.0057 against peak 0.0231; MOs
     -0.0103 against 0.0150) and peaks later than before (2.1 against 0.5 s; 2.0 against 0.5 s). Fitted from the code
     start only, pre 0.320 and post 0.561 (within), KS p = 0.033, and the undershoot remains (-0.0049 and -0.0077). The
-    pre value and the shape fail under both fits, so the criterion gives not reproduced.
+    pre value and the shape fail under both fits, so the criterion gives not reproduced, and the outcome does not rest
+    on the timing-search assumption; it is not marked assumed.
   deviations:
   - Images binned 2 x 2 as they stream, for memory; performance is the r per binned pixel, where the paper uses the files'
     full resolution (Methods, Global IRF and SSp IRF model, 'original (not spatially binned) Ca2+ signal'). The model
@@ -584,8 +588,7 @@ outcomes:
     the 2 x 2 bins, so the binning explains little of the differences from the paper.
   - Assumption. The timing parameters are fitted with the weights solved exactly for each timing (equivalent to the code's
     joint fmincon fit) and searched from the code's start and further starts, keeping the best fit. The Methods ask for
-    the least-squares fit, and a local search from the code start alone stops short of it in some runs; from that start
-    the Variant IRF fit is worse than the Global fit it contains in 2 of 16 mice. The code-start-only fit is shown for
+    the least-squares fit, and a local search from the code start alone stops short of it in some runs; from that start the Global IRF fit ends at a higher cost than the multi-start fit in 5 of 16 mice. The code-start-only fit is shown for
     every model as a variant (Global 0.372, SSp 0.333, Variant 0.443, Linear regression 0.601, Double IRF 0.558).
   - Region masks are taken in the order of the Methods (MOp, MOs, SSp-bfd, SSp-tr, SSp-ll, SSp-ul, SSp-un, VISpm, VISrl,
     VISam, VISa, VISp), as MAIN.m does by index, not by the files' labels (finding 1).
@@ -687,7 +690,9 @@ outcomes:
   notes: Pairs with negative mean r(FC Ca2+, FC HbT) over 8 NE mice; 11 of 66 before, 0 after the lagged NE regression
     (main reading; minimum 0.008), 3 after the unlagged regression of MAIN.m, 3 after direct global regression. The two
     readings differ in the filter more than in the lag; low-passed NE without the lag also leaves 0 (minimum 0.004),
-    and unfiltered NE with the lag leaves 3.
+    and unfiltered NE with the lag leaves 3. The regression uses the Linear regression weights, whose lags are the same
+    from the code's start alone (fig2c), so the outcome does not rest on the timing-search assumption and is not marked
+    assumed.
   deviations:
   - One run per mouse (the first resting-state run of 6000 frames), where the paper averages every run; streaming all
     164 runs at about 200 MB/s would take more than 6 hours.
@@ -698,8 +703,7 @@ outcomes:
     the 2 x 2 bins, so the binning explains little of the differences from the paper.
   - Assumption. The timing parameters are fitted with the weights solved exactly for each timing (equivalent to the code's
     joint fmincon fit) and searched from the code's start and further starts, keeping the best fit. The Methods ask for
-    the least-squares fit, and a local search from the code start alone stops short of it in some runs; from that start
-    the Variant IRF fit is worse than the Global fit it contains in 2 of 16 mice. The code-start-only fit is shown for
+    the least-squares fit, and a local search from the code start alone stops short of it in some runs; from that start the Global IRF fit ends at a higher cost than the multi-start fit in 5 of 16 mice. The code-start-only fit is shown for
     every model as a variant (Global 0.372, SSp 0.333, Variant 0.443, Linear regression 0.601, Double IRF 0.558).
   - Region masks are taken in the order of the Methods (MOp, MOs, SSp-bfd, SSp-tr, SSp-ll, SSp-ul, SSp-un, VISpm, VISrl,
     VISam, VISa, VISp), as MAIN.m does by index, not by the files' labels (finding 1).
@@ -707,9 +711,10 @@ outcomes:
   outcome: partially_reproduced
   notebook: reproduce_rauscher_2026.ipynb
   output: claim:discussion-ach-adds-nothing
-  notes: Judged on ext2dh-ach-collinear-with-ca, as the criterion says. Variant, not counted; the Linear regression model
+  notes: Judged on ext2dh-ach-collinear-with-ca, as the criterion says, and so rests on its standard-FOV assumption. Variant, not counted; the Linear regression model
     with global ACh in place of NE gives 0.544 against the Variant IRF model's 0.472 in the same 8 ACh mice (signrank
-    p = 0.023), and its ACh weight is positive in 5 mice and negative in 3, so in these runs ACh does add to Ca2+.
+    p = 0.023), and its ACh weight is positive in 5 mice and negative in 3. The two models differ in structure and there
+    is no Linear regression model with Ca2+ alone, so the variant does not show whether ACh adds to Ca2+.
   deviations:
   - One run per mouse (the first resting-state run of 6000 frames), where the paper averages every run; streaming all
     164 runs at about 200 MB/s would take more than 6 hours.
@@ -727,9 +732,9 @@ outcomes:
     mask is shown as a variant.
   - Assumption. The timing parameters are fitted with the weights solved exactly for each timing (equivalent to the code's
     joint fmincon fit) and searched from the code's start and further starts, keeping the best fit. The Methods ask for
-    the least-squares fit, and a local search from the code start alone stops short of it in some runs; from that start
-    the Variant IRF fit is worse than the Global fit it contains in 2 of 16 mice. The code-start-only fit is shown for
+    the least-squares fit, and a local search from the code start alone stops short of it in some runs; from that start the Global IRF fit ends at a higher cost than the multi-start fit in 5 of 16 mice. The code-start-only fit is shown for
     every model as a variant (Global 0.372, SSp 0.333, Variant 0.443, Linear regression 0.601, Double IRF 0.558).
+  assumed: true
 findings:
 - kind: metadata_error
   about: data
@@ -915,7 +920,8 @@ verifications:
   - claim: fig2fi-double-irf-improves-accuracy
     agrees: true
     outcome: partially_reproduced
-    reason: Cell 46; 0.596 is within tolerance. KS p against Variant is 0.041, above 0.005.
+    reason: Cell 46; 0.596 is within tolerance. KS p against Variant is 0.041, above 0.005. The multi-start fits feed
+      into these KS comparisons (problem 3).
     response: Fits from the code's start alone are now run for every model and shown beside the multi-start fits (problem
       3). From the code start the Double IRF gives 0.558 (outside) and KS p 0.017, 0.0061 and 0.041. Outcome unchanged.
   - claim: fig2g-irf-ca-positive-ne-negative
@@ -944,7 +950,7 @@ verifications:
     outcome: partially_reproduced
     reason: Cell 54; LR 0.539 is within tolerance, Double IRF 0.562 is outside (0.53 +- 0.02). Both are above the Ca2+-only
       means, but 5 of 6 KS tests have p >= 0.01, and against Variant p = 0.35 and 0.19. No partial clause, so this is
-      my call.
+      my call. The multi-start fits feed into these KS comparisons (problem 3).
     response: No change; binning lowers a run value by at most 0.008 at full resolution, so the Double IRF value stays
       outside.
   - claim: fig2jk-shuffled-ne-reverts
@@ -971,7 +977,8 @@ verifications:
     agrees: true
     outcome: partially_reproduced
     reason: Cell 60, Methods NE reading; FC Ca 0.411 is within tolerance. FC HbT is -0.275 and the matrix similarity
-      is -0.108, both outside, but all signs match. The Thy1_288 example misses on all three values.
+      is -0.108, both outside, but all signs match. The Thy1_288 example misses on all three values. Provisional with one run per mouse (problem
+      1).
     response: Judged now on the 27 runs of the runs notebook; Methods windows 0.478, -0.301 and -0.205, code windows
       0.405, -0.242 and -0.176, signs all match and not all values; Thy1_288 (2 runs) still misses. Outcome unchanged.
   - claim: fig3g-ca-fc-increases-everywhere
@@ -985,6 +992,7 @@ verifications:
     agrees: true
     outcome: not_reproduced
     reason: Cell 64; MOs-VISp goes down (-0.074, p = 0.18) instead of up. MOs-SSp-ll goes down as stated (p = 0.024).
+      Provisional with one run per mouse (problem 1).
     response: With t p values and on the 27 runs of the runs notebook, MOs-VISp still falls (-0.032, p = 0.24) and MOs-SSp-ll
       falls (p = 0.0098). Outcome unchanged.
   - claim: ext7-8-low-frequency-drives-hbt-fc
@@ -1012,4 +1020,204 @@ verifications:
     outcome: partially_reproduced
     reason: The criterion judges this claim on ext2dh's outcome. The uncounted variant (cell 70) has LR with ACh beating
       the Variant IRF (0.544 against 0.472, p = 0.023), but that comparison is confounded by model structure.
+    response: No change.
+- date: '2026-12-10'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebooks reproduce_rauscher_2026.ipynb, runs_rauscher_2026.ipynb and blocker_rauscher_2026.ipynb
+    of the first revision, the helper module, the claims file and this attempt record, with the paper's full text. Its report
+    is transcripts/rauscher-2026/verifier-2-report.md. Two text points concern no single claim. Runs cell 0 said the IRF fits
+    used the code start, where nvc.light_run uses the multi-start fit; the cell now says so. Main cell 15 said a positive
+    lag means behaviour follows Ca2+, where xcorr_norm gives the reverse; the printed text is corrected, the cell now lists
+    the mice whose accelerometer series says nothing about the clock (|r| < 0.1), and the README states the lags read correctly.
+    Resolved round-1 points 2 to 8, 10 and 11 needed no further change.
+  results:
+  - claim: methods-cohorts-sessions
+    agrees: true
+    outcome: reproduced
+    reason: Outcome unchanged from round 1; I agree with it.
+    response: No change.
+  - claim: fig1c-global-irf-poor
+    agrees: true
+    outcome: not_reproduced
+    reason: Problem 1 remains; the value is one run per mouse, and more runs move it. On 27 runs the NE mice's Global performance
+      averages 0.311 (runs cell 13's global_perf column) against 0.357 on one run. With the one-run ACh value the 16-mouse
+      mean would be about 0.351, still outside tolerance, so the outcome holds, but the values are provisional.
+    response: The notes now say the value is provisional and give these numbers. The runs notebook now prints the mean over
+      the 8 NE mice of each model's per-mouse performance (check-runs), so the 0.311 is an output.
+  - claim: fig1d-ssp-irf-tradeoff
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree. Problem 1 remains; the value rests on one run per mouse and is provisional. The record mentions only Thy1_288
+      at the upper bound, while cell 26 shows degenerate kernels in the SSp fits (Thy1_110 A = -4e10, Thy1_152 B = 3e13, Thy1_296
+      A = 1.4e5) and Thy1_332 with tauC = 100.
+    response: The notes now list these kernels and Thy1_332 at the upper bound, and say the value is provisional. The runs notebook now prints the NE mice's SSp performance over their runs (0.263); mixed with the one-run ACh mice the 16-mouse mean would be about 0.306, within tolerance, so part (1) may hold over more runs. That mix is not a test of the claim and parts (2) and (3) were not run over runs, so no change is proposed and the outcome stays as verified.
+  - claim: fig1ef-variant-irf-modest
+    agrees: true
+    outcome: partially_reproduced
+    reason: I now accept it as partially reproduced; the value fails and the test holds, and I gave partial to the mirror
+      case in fig2de, fig2fi, ext2dh and ext5, whose criteria also have no partial clause. Problem 1 remains; the value is
+      provisional. Main cell 30's 'below its own Global fit in 2 mice, which a least-squares fit of the larger model cannot
+      be' overstates the case, since the Variant timing is fitted on 32 x 32 bins while performance is r on 2 x 2 pixels;
+      the cost comparison in cell 23 is the valid evidence.
+    response: Cell 30 and the printed note in cell 29 no longer draw that conclusion and cite the cost comparison (code start
+      ends at a higher Global fit cost in 5 of 16 mice); the timing-search assumption in every outcome now gives that evidence
+      in place of the 2 of 16 mice. The notes say the value is provisional and record the round-2 agreement.
+  - claim: fig1g-performance-falls-with-ne
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced. Cell 13 gives -0.249 under the code's NE windows, and cell 11 gives -0.475 for Thy1_332; both are
+      within tolerance under the same reading, as the criterion requires. The margins are thin; the example value is 0.005
+      inside its tolerance, the Methods reading of it is -0.519, and Thy1_332 has a between-run SD of 0.237 over only 8 of
+      its 31 runs.
+    response: The notes now state the thin margins. Outcome unchanged.
+  - claim: fig1h-anterior-and-barrel
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced. Cell 16; SSp-bfd is -0.014 (Methods windows), which passes, but only barely.
+    response: No change; the notes give the value.
+  - claim: ext2c-ne-pupil-and-behavior
+    agrees: true
+    outcome: partially_reproduced
+    reason: Outcome unchanged from round 1; I agree with it.
+    response: No change.
+  - claim: ext2dh-ach-collinear-with-ca
+    agrees: true
+    outcome: partially_reproduced
+    reason: Outcome unchanged from round 1; I agree with it.
+    response: No change.
+  - claim: ext2ei-ach-coherence-higher
+    agrees: true
+    outcome: reproduced
+    reason: Outcome unchanged from round 1; I agree with it.
+    response: No change.
+  - claim: ext2j-ne-predicted-from-ca
+    agrees: true
+    outcome: reproduced
+    reason: Outcome unchanged from round 1; I agree with it.
+    response: No change.
+  - claim: ext2k-ne-uniform
+    agrees: true
+    outcome: reproduced
+    reason: Outcome unchanged from round 1; I agree with it.
+    response: No change.
+  - claim: fig2b-weights-dilation-constriction
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced. Cell 13; Thy1_280's mean B is -0.061, the mean of 3 positive and 4 negative runs.
+    response: No change; the notes say so.
+  - claim: fig2c-lr-lags
+    agrees: true
+    outcome: reproduced
+    reason: Agree, unchanged from round 1. It carries the timing-search 'Assumption' deviation without the assumed flag; the
+      outcome does not depend on it, because the code-start variant gives the same result. The labelling is inconsistent but
+      harmless.
+    response: The notes now say the outcome does not rest on that assumption and is not marked assumed.
+  - claim: fig2de-lr-improves-accuracy
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree. The notes' 'the mean of the per-mouse means is 0.573, just outside the tolerance' is wrong; 0.573 is the
+      mean of runs cell 13's LR_perf column, is not printed anywhere, and lies within 0.60 +- 0.03, whose lower bound is 0.57.
+      The outcome does not change, because the KS test against Variant still fails. The KS comparisons use the one-run values
+      of fig1c, fig1d and fig1ef (problem 1).
+    response: The notes now say 0.573 is within the tolerance and that the KS tests use provisional one-run values; the runs
+      notebook now prints the mean of the per-mouse Linear regression and Double IRF performances and whether each is within
+      tolerance. Outcome unchanged.
+  - claim: fig2fi-double-irf-improves-accuracy
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree. fig2fi is the one outcome that rests on the multi-start assumption; from the code's start the Double IRF
+      gives 0.558, outside tolerance, and the claim would become not reproduced. The record should say so. The notes' 'an
+      earlier run gave degenerate Ca2+ kernels ... the search was bounded before the runs used here' is shown by no output,
+      and bounding did not remove the degenerate kernels in the Global and SSp fits (Global Thy1_207 A = 2e15, Thy1_280 B
+      = 1e29; SSp Thy1_110 A = -4e10, Thy1_152 B = 3e13, Thy1_296 A = 1.4e5; Thy1_332 tauC = 100). The KS comparisons use
+      the one-run values (problem 1).
+    response: The notes now say the outcome rests on the multi-start fit and would be not reproduced from the code start;
+      the main notebook's result cell and summary say the same. The unsupported sentence about an earlier run is removed and
+      the degenerate and bounded kernels of the Global and SSp fits are listed. Outcome unchanged.
+  - claim: fig2g-irf-ca-positive-ne-negative
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced, on Thy1_280's mean B of -0.002 (cell 13). The criterion is met, but by a hair.
+    response: No change; the notes give the value.
+  - claim: fig2bf-weights-match-ca-irf-failures
+    agrees: true
+    outcome: reproduced
+    reason: Agree. Problem 9 remains; reading (a) was not run. The registration-free variant gives a weak B relation (0.059,
+      5 of 8 mice), which tempers the reading (b) pass.
+    response: The notes now say the weak within-mouse B relation tempers the pass. Reading (a) needs the runs registered to
+      a common frame, an analysis not run here, so it waits for a new attempt. Outcome unchanged.
+  - claim: ext3-hbo-hbr-similar
+    agrees: true
+    outcome: partially_reproduced
+    reason: Outcome unchanged from round 1; I agree with it.
+    response: No change.
+  - claim: ext5-unfiltered-similar
+    agrees: true
+    outcome: partially_reproduced
+    reason: Outcome unchanged from round 1; I agree with it.
+    response: No change. The round-1 record of its reason now includes its note that the multi-start fits feed into the KS
+      comparisons (problem 3).
+  - claim: fig2jk-shuffled-ne-reverts
+    agrees: true
+    outcome: partially_reproduced
+    reason: Outcome unchanged from round 1; I agree with it.
+    response: No change.
+  - claim: ext6-blocker-irf
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree. Blocker cell 5; pre 0.320 is outside under both fits, and the undershoot is present. It carries the timing-search
+      'Assumption' deviation without the assumed flag; the outcome does not depend on it, because the code-start variant gives
+      the same result.
+    response: The notes now say the outcome does not rest on that assumption and is not marked assumed.
+  - claim: ext4-ne-negative-with-hbt-and-diameter
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree (cell 13).
+    response: No change.
+  - claim: fig3def-fc-diverges-with-ne
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree (cell 16). The round-1 record leaves out my 'provisional, one run per mouse' note on this claim.
+    response: The round-1 reason now includes that note. Outcome unchanged.
+  - claim: fig3g-ca-fc-increases-everywhere
+    agrees: true
+    outcome: reproduced
+    reason: Agree (cell 16).
+    response: No change.
+  - claim: fig3h-hbt-fc-region-specific
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree (cell 16). The round-1 record leaves out my 'provisional, one run per mouse' note on this claim.
+    response: The round-1 reason now includes that note. Outcome unchanged.
+  - claim: ext7-8-low-frequency-drives-hbt-fc
+    agrees: true
+    outcome: not_reproduced
+    reason: Outcome unchanged from round 1; I agree with it.
+    response: No change.
+  - claim: ext9-ne-regression-removes-divergence
+    agrees: true
+    outcome: reproduced
+    reason: Agree, unchanged from round 1. It carries the timing-search 'Assumption' deviation without the assumed flag; the
+      outcome does not depend on it, because the code-start variants give the same results.
+    response: The notes now say the outcome does not rest on that assumption, as the Linear regression lags are the same from
+      the code start, and it is not marked assumed.
+  - claim: discussion-ach-adds-nothing
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree, unchanged from round 1. The notes' 'so in these runs ACh does add to Ca2+' is not supported; the comparison
+      is confounded by model structure, and there is no Ca2+-only Linear regression control. It is uncounted, but it should
+      not be stated as a conclusion. It carries the 'Assumption' deviations without the assumed flag.
+    response: 'The sentence is replaced by one saying the variant does not show whether ACh adds to Ca2+, and the main notebook''s
+      result cell says the same. The outcome is judged on ext2dh, which rests on the standard-FOV assumption, so it is now
+      marked assumed: true; it does not rest on the timing-search assumption.'
+  findings:
+  - finding: 1
+    agrees: true
+    reason: Main cell 5 shows what it states; 9 of the 12 file labels differ from the Methods order, the mask labelled SSs
+      sits 71 columns from the midline at row 285 (posterior medial), the mask labelled VISpm is the largest posterior mask
+      (2931 pixels), and the mask labelled VISl is medial (70 columns). Main cell 3 shows the labels are identical in all
+      196 files; the evidence for positions comes from one run, which is adequate since the labels are the same everywhere.
+      Critical is the right rating; the labels are valid Allen names, nothing in the files shows they are wrong, and anyone
+      selecting regions by label analyses the wrong areas. The finding gives no versions or fixed_in.
     response: No change.
