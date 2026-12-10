@@ -162,7 +162,13 @@ def detect_sniffs(sig: np.ndarray, polarity: str = "peak", prominence: float = P
     `sniff_dur` and `inh_dur` (s).
     """
     n = int(round(SMOOTH_S * fs))
-    sm = np.convolve(sig, np.ones(n) / n, mode="same")
+    # summed in a fixed order: np.convolve goes through BLAS, whose rounding differs between CPUs
+    # and moves peaks whose prominence is near the threshold
+    c = np.zeros(len(sig) - n + 1)
+    for k in range(n):
+        c += sig[k: len(sig) - n + 1 + k]
+    sm = np.empty(len(sig))
+    sm[n // 2: n // 2 + len(c)] = c / n
     sm[: n] = sm[n]
     sm[-n:] = sm[-n - 1]
     x = sm if polarity == "peak" else -sm

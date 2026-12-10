@@ -1,8 +1,9 @@
 # Findley et al. (2021) from dandiset 000217
 
 Tests the findings of [Findley et al. (2021)](https://doi.org/10.7554/elife.58523) that can be tested
-on [DANDI:000217](https://dandiarchive.org/dandiset/000217/0.220125.2004). The dandiset holds the
-trials tables of 1121 sessions of 25 mice and the thermistor sniff signal of 122 of them. It does not
+on [DANDI:000217](https://dandiarchive.org/dandiset/000217/0.220125.2004). The dandiset holds 1121
+files of 25 mice, each with a trials table (123 of them a copy of another session's table), and the
+thermistor sniff signal in 122 of them. It does not
 hold the nose, head and body tracking, the nose-poke events, the session notes, the odor maps or
 the calibration recordings, so the claims of Figure 1 and every claim of Figures 3F and 4 to 10 are
 blocked, and the claims that pair tortuosity, the sniff-rate map or head turns with a measure the

@@ -120,14 +120,16 @@ outcomes:
   notes: 'Trial duration, tested: 0:0 trials last longer than 80:20 trials (median 2.142 against 2.009 s, means 2.649 and 2.166 s, pooled two-sided rank-sum
     p = 2.1e-54; with the code''s exclusions 2.101 against 1.924 s, p = 3.9e-79). Tortuosity needs the nose tracking, which is not in the dandiset (finding
     1), and is not tested. The criterion gives partially reproduced when one measure holds. Changed from blocked after the first verification. The gap from
-    each stop_time to the next start_time is at least 3 s and longer after incorrect trials in every experiment type (median 11.23 against 9.60 s in the
-    80-20 folder), as the paper''s increased ITI after an error would make it, which is consistent with stop_time ending the choice; whether it is the reward
-    poke cannot be told from the files.'
+    each stop_time to the next start_time is at least 3 s. Its median is longer after incorrect trials in seven of nine experiment types (11.23 against
+    9.60 s in the 80-20 folder) and about equal in mineral-oil (10.53 against 10.74 s) and thresholding (10.72 against 10.84 s), and its 25th percentile
+    is longer after incorrect trials in all nine, as the paper''s increased ITI after an error would make it. This is consistent with stop_time ending the
+    choice; whether it is the reward poke cannot be told from the files.'
+  assumed: true
   notebook: reproduce_findley_2021.ipynb
   output: claim:fig2c-omission-slower-tortuous
   deviations:
-  - Trial duration is the trials table's stop_time minus start_time; the files do not describe them, and the Methods measure duration from initiation poke
-    to reward poke (output of the trial timing cell before fig2b-first-session-above-chance).
+  - Trial duration is the trials table's stop_time minus start_time, assumed to run from the initiation poke to the reward poke as the Methods measure
+    it; the files do not define the two columns (output of the trial timing cell before fig2b-first-session-above-chance).
 - claim: fig2d-performance-drops-with-ratio
   outcome: reproduced
   notebook: reproduce_findley_2021.ipynb
@@ -148,8 +150,10 @@ outcomes:
     dandiset, and is not tested. The duration half of the claim holds, so the claim holds in part. Changed from blocked after the first verification.'
   notebook: reproduce_findley_2021.ipynb
   output: claim:fig2d-duration-tortuosity-80-60
+  assumed: true
   deviations:
-  - Trial duration is stop_time minus start_time of the trials table.
+  - Trial duration is stop_time minus start_time of the trials table, assumed to run from the initiation poke to the reward poke as the Methods measure
+    it; the files do not define the two columns (see fig2c-omission-slower-tortuous).
 - claim: fig2d-100-0-longer
   outcome: partially_reproduced
   notes: 'Trial duration, tested: per-mouse means are longer at 100:0 (2.207 s) than at 80:20 (2.050 s; 157 ms, longer in 17 of 18 mice, rank-sum p = 0.0036)
@@ -158,8 +162,10 @@ outcomes:
     verification.'
   notebook: reproduce_findley_2021.ipynb
   output: claim:fig2d-100-0-longer
+  assumed: true
   deviations:
-  - Trial duration is stop_time minus start_time of the trials table.
+  - Trial duration is stop_time minus start_time of the trials table, assumed to run from the initiation poke to the reward poke as the Methods measure
+    it; the files do not define the two columns (see fig2c-omission-slower-tortuous).
 - claim: fig2e-constant-gradient-equal
   outcome: reproduced
   notebook: reproduce_findley_2021.ipynb
@@ -184,11 +190,13 @@ outcomes:
   output: claim:fig3bc-shorter-sniffs-in-trials
   notes: 26 distinct sniff signals of 11 mice, each in the session whose trials it is aligned with (finding 3). Under the main reading (inhalation onset
     at peaks, 5th and 95th percentiles per mouse) every mouse has shorter inhalation and sniff durations within trials than in ITIs by the KS test, largest
-    p 7.5e-132 for inhalation and 5.5e-54 for sniff duration; median within-trial sniff 101 to 131 ms against 119 to 168 ms in ITIs, median inhalation 35.0
-    to 41.25 ms against 36.25 to 47.5 ms. The same holds in all 11 mice under all six readings of polarity and percentile pool (largest p 2.3e-131 for inhalation
-    and 7.5e-54 for sniff duration with peaks; 2.5e-37 and 5.5e-51 with troughs) and with prominences of 0.005 and 0.02 V (largest p 3.8e-10). The assignment
+    p 7.1e-133 for inhalation and 3.6e-54 for sniff duration; median within-trial sniff 101 to 131 ms against 119 to 168 ms in ITIs, median inhalation 35.0
+    to 41.25 ms against 36.25 to 47.5 ms. The same holds in all 11 mice under all six readings of polarity and percentile pool (largest p 2.9e-132 for inhalation
+    and 4.3e-54 for sniff duration with peaks; 3.6e-37 and 4.7e-51 with troughs) and with prominences of 0.005 and 0.02 V (largest p 6.4e-11, sniff duration
+    at 0.02 V). The assignment
     of a copied signal to a session tests a higher sniff rate within trials, the direction this claim tests; no lowest-numbered session has a contrast in
-    the reverse direction (minimum z 2.12), and one of 27 distinct signals is left out.
+    the reverse direction (minimum z 2.12, that of the unaligned 2070 signal; the smallest z of the 26 signals used is 2.56), and one of 27 distinct signals
+    is left out.
   deviations:
   - Sniff detection needs a minimum prominence, which the paper does not give; an assumption of 0.01 V is used (every local maximum of the 25 ms smoothed
     signal includes quantization steps a few samples apart, giving 'sniffs' of 2.5 ms), with 0.005 and 0.02 V as variants; the outcome is the same under
@@ -201,14 +209,17 @@ outcomes:
   outcome: partially_reproduced
   notes: 'The time course, tested: the grand-mean instantaneous sniff rate over 11 mice dips to 6.01 Hz 0.36 s before initiation, rises to 8.69 Hz at initiation
     (the inhalation just before it), slows to 7.32 Hz 0.14 s after it, peaks at 9.83 Hz 0.44 s after it, and falls to 6.77 Hz over 1 to 2 s and 5.76 Hz
-    over 2 to 3 s; the per-mouse pattern of the criterion holds in 10 of 11 mice (11 of 11 with troughs as onsets). The sniff-rate map of Figure 3G needs
+    over 2 to 3 s; the per-mouse pattern of the criterion holds in 10 of 11 mice (11 of 11 with troughs as onsets). With prominences of 0.005 and 0.02 V
+    the pattern holds in 10 of 11 mice, and the grand mean rises from 8.72 and 8.12 Hz at initiation to peaks of 10.02 and 8.88 Hz 0.44 s after it and
+    falls to 6.81 and 6.37 Hz over 1 to 2 s. The sniff-rate map of Figure 3G needs
     the nose tracking, which is not in the dandiset, and is not tested. The criterion needs both, so the claim holds in part. The sniff detection rests
     on the prominence assumed for fig3bc-shorter-sniffs-in-trials (finding 12). Changed from blocked after the first verification.'
   notebook: reproduce_findley_2021.ipynb
   output: claim:fig3a-sniff-time-course
   deviations:
   - Bins of 25 ms, a standard choice the claims file names.
-  - Sniffs detected with a prominence of 0.01 V, an assumption (see fig3bc-shorter-sniffs-in-trials); peaks and troughs as onsets are both shown.
+  - Sniffs detected with a prominence of 0.01 V, an assumption (see fig3bc-shorter-sniffs-in-trials); peaks and troughs as onsets, and prominences of
+    0.005 and 0.02 V, are shown as variants.
   assumed: true
 - claim: fig3f-occupancy-balanced
   outcome: blocked
@@ -219,11 +230,14 @@ outcomes:
 - claim: fig3-sampling-omission-changes
   outcome: partially_reproduced
   notes: 'Sniffing only, over the 26 aligned signals (11 mice), trials up to 10 s. Omission: on 0:0 trials the mean within-trial sniff rate is higher than
-    on 80:20 trials (8.31 against 7.81 Hz, pooled rank-sum p = 4.4e-15, 209 and 777 trials of the interleaved and 80-20 folders), and so is the fraction
-    of sniffs above 8 Hz (0.58 against 0.48, p = 5.6e-26), in each of 5 mice; all folders give p = 3.9e-38 and 2.9e-46, and sniffs per second p = 0.0011
+    on 80:20 trials (8.31 against 7.81 Hz, pooled rank-sum p = 4.3e-15, 209 and 777 trials of the interleaved and 80-20 folders), and so is the fraction
+    of sniffs above 8 Hz (0.58 against 0.48, p = 5.0e-26), in each of 5 mice; all folders give p = 2.7e-38 and 2.3e-46, and sniffs per second p = 0.0012
     (3 of 5 mice). Gradient: neither measure differs between 100:0, 80:20 and 60:40 in the interleaved sessions (per-mouse averages of 4 mice, rank-sum
     p 0.39 to 0.77) or over all folders (p 0.066 to 0.47); with 4 mice per group the smallest p the test can give is 0.021, so the absence is weak evidence.
-    Head turns need the tracking, and the naris occlusion sessions have neither their condition (finding 6) nor a sniff signal, so neither is tested. The
+    With a prominence of 0.005 V the result is the same (rate p = 3.6e-13, fraction p = 1.1e-25, 5 of 5 mice; gradient in the interleaved sessions p 0.39
+    to 1.0). With 0.02 V the rate and the fraction are still higher on 0:0 trials (p = 7.8e-05 and 2.5e-09, 4 of 5 mice) and the gradient shows no difference
+    (p 0.39 to 1.0), but sniffs per second no longer differ (p = 0.80). Over all folders, one of the 27 gradient tests at the three prominences is below
+    0.05 (fraction above 8 Hz, 100:0 against 80:20 at 0.005 V, p = 0.037). Head turns need the tracking, and the naris occlusion sessions have neither their condition (finding 6) nor a sniff signal, so neither is tested. The
     criterion gives partially reproduced when the absence holds and one omission change does. The sniff detection rests on the prominence assumed for fig3bc-shorter-sniffs-in-trials
     (finding 12). Changed from blocked after the first verification, which found the sniffing half testable.'
   assumed: true
@@ -232,7 +246,7 @@ outcomes:
   deviations:
   - 'Only the sniffing half is tested: head turns need the tracking, and the naris occlusion conditions are not in the files.'
   - Per trial, the mean instantaneous rate (1 / sniff duration) of the sniffs whose inhalation onset falls within the trial, after the 5th/95th percentile
-    exclusion per mouse; the count of sniffs over the trial's duration is a variant.
+    exclusion per mouse; the count of sniffs over the trial's duration is a variant. Prominences of 0.005 and 0.02 V are variants of the assumed 0.01 V.
   - Omission is tested in the sessions that hold both 0:0 and 80:20 trials (interleaved and 80-20 folders), gradient in the interleaved sessions, where
     the three ratios are interleaved; all folders are a variant for both. Trials longer than 10 s are excluded (Methods, Figure 2); the session selection
     of Figure 2 is not applied, as the 26 signals are what the dataset holds.
@@ -414,7 +428,7 @@ findings:
   output: finding-shared-sniff-signal
   statement: 113 of the 122 files with a thermistor signal hold one of 18 signals that are byte-identical to another file's (2 to 33 files each, within
     one mouse and experiment type, sessions on different dates). Of the 27 distinct signals, 26 are aligned with the trials of the lowest-numbered session
-    holding them (sniff rate within trials against the trials shifted in time, z 2.8 to 17.8) and, but for one weaker case, with no other; the later files
+    holding them (sniff rate within trials against the trials shifted in time, z 2.6 to 18.0) and, but for one weaker case, with no other; the later files
     hold another session's signal. One signal (mouse 2070, 100:0 sessions 4 and 5) is aligned with neither file.
 - kind: data_missing
   severity: major
@@ -597,8 +611,8 @@ verifications:
       this could shift. (Problem 4) A copied signal is assigned to a session by testing whether sniff rate is higher within trials, the direction fig3bc
       tests, so there is some circularity; only one of 27 distinct signals was dropped.'
     response: No change of outcome. label_epochs now leaves times before the first trial and after the last in neither epoch; all mice still hold under
-      every reading (largest p 3.8e-10). The clock cell now prints the smallest z of the signals kept (2.12, none in the reverse direction), and the notebook
-      and the notes state the circularity.
+      every reading (largest p 6.4e-11 in the final run). The clock cell now prints the smallest z of the lowest-numbered sessions (2.12, that of the unaligned
+      2070 signal, none in the reverse direction; the smallest of the signals used is 2.56), and the notebook and the notes state the circularity.
   - claim: fig3a-sniff-time-course
     agrees: false
     outcome: partially_reproduced
@@ -617,7 +631,7 @@ verifications:
     reason: 'Partially testable; not tested. The sniff-rate half needs only sniffs and trials, which the data hold: the 26 aligned sniff signals include
       interleaved sessions (4 mice) and 80-20 and 100-0 sessions, all of which contain 0:0 trials. So 0:0 against 80:20 sniff rate or fraction above 8 Hz,
       and no difference across gradient conditions, could be tested. Head turns and occlusion are truly blocked.'
-    response: 'Tested on sniffing and changed to partially_reproduced: 0:0 trials have a higher sniff rate (p = 4.4e-15) and fraction above 8 Hz (p = 5.6e-26)
+    response: 'Tested on sniffing and changed to partially_reproduced: 0:0 trials have a higher sniff rate (p = 4.3e-15) and fraction above 8 Hz (p = 5.0e-26)
       than 80:20 trials in each of 5 mice, and neither differs across 100:0, 80:20 and 60:40 (4 mice, p 0.39 to 0.77). Head turns and occlusion are not
       tested. Marked assumed, as it rests on the sniff detection of fig3bc.'
   - claim: fig5a-kinematics-locked-to-sniff
@@ -730,3 +744,267 @@ verifications:
     outcome: blocked
     reason: 'data_missing: all need nose, head and body tracking, or AR-HMM motifs fit to it, and no file holds them.'
     response: No change.
+- date: '2026-12-10'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: 'Round 2: the full executed notebook of the run after the first revision, the helper module, the claims file and the attempt record.'
+  results:
+  - claim: fig1e-thermistor-latency
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 41 outcomes.
+    response: No change.
+  - claim: fig1s1-video-lag
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 41 outcomes.
+    response: No change.
+  - claim: fig1d-odor-gradients
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 41 outcomes.
+    response: No change.
+  - claim: fig1s2-discriminability-maps
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 41 outcomes.
+    response: No change.
+  - claim: fig2b-first-session-above-chance
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 41 outcomes.
+    response: No change.
+  - claim: fig2b-exceed-80-within-four
+    agrees: true
+    outcome: blocked
+    reason: Agree. Six of the paper's 26 mice can't be counted (cells 35, 38).
+    response: No change.
+  - claim: fig2s1-80-20-learning
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 41 outcomes.
+    response: No change.
+  - claim: fig2s2a-vanillin-generalizes
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 41 outcomes.
+    response: No change.
+  - claim: fig2c-omission-chance
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree (cell 44).
+    response: No change.
+  - claim: fig2c-omission-slower-tortuous
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree. Each criterion allows partial when one measure holds. The outcome also rests on reading stop_time - start_time as initiation poke to
+      reward poke; the files don't define these columns, and the reading is stated as a deviation but the outcome is not marked assumed, and should be.
+      Cell 33 and the record notes say the gap is longer after an incorrect trial in every experiment type, which is cited in support of the trial-duration
+      reading; cell 32 shows otherwise for mineral-oil (median 10.53 s after incorrect against 10.74 s after correct) and thresholding (10.72 s against
+      10.84 s).
+    response: No change of outcome. Marked assumed, and the deviation now says what is assumed. Cell 33 and the notes now say the median gap is longer after
+      an incorrect trial in seven of the nine experiment types and about equal in mineral-oil and thresholding (with the values), and that its 25th percentile
+      is longer after an incorrect trial in all nine.
+  - claim: fig2d-performance-drops-with-ratio
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 41 outcomes.
+    response: No change.
+  - claim: fig2d-duration-tortuosity-80-60
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree, but this is a judgement. The criterion defines only reproduced or not reproduced and has no partial rule. The notes don't claim the criterion
+      as the basis, which is right. The paired signed-rank variant does find a difference (p = 0.018, cell 55), so the absence is weak, as the notes say.
+      The outcome rests on reading stop_time - start_time as initiation poke to reward poke and is not marked assumed; it should be.
+    response: No change of outcome. Marked assumed, with the deviation saying what is assumed.
+  - claim: fig2d-100-0-longer
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree. Each criterion allows partial when one measure holds. The outcome rests on reading stop_time - start_time as initiation poke to reward
+      poke and is not marked assumed; it should be.
+    response: No change of outcome. Marked assumed, with the deviation saying what is assumed.
+  - claim: fig2e-constant-gradient-equal
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 41 outcomes.
+    response: No change.
+  - claim: fig2f-naris-occlusion
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 41 outcomes.
+    response: No change.
+  - claim: fig3bc-shorter-sniffs-in-trials
+    agrees: true
+    outcome: reproduced
+    reason: 'Agree. The outcome rests on the 0.01 V peak prominence, which is stated in the deviations and in finding 12 and is reasonable; it holds at
+      0.005 and 0.02 V (cell 61). The record notes do not match cell 61: main reading largest p stated 7.5e-132 (inhalation), printed 2.1e-131; peaks, all
+      pools, stated 2.3e-131 and 7.5e-54, printed 3.1e-131 and 5.9e-54; troughs stated 2.5e-37 and 5.5e-51, printed 2.0e-37 and 8.3e-51; other prominences
+      stated largest p 3.8e-10, printed 6.8e-11 (sniff duration, 0.02 V). The verification response repeats 3.8e-10. The notes also say minimum z 2.12,
+      where cell 26 prints 2.11; that minimum belongs to the unaligned 2070 signal, and the smallest z among the signals used is 2.77.'
+    response: No change of outcome. Same cause as for fig3-sampling-omission-changes (CPU-dependent smoothing), now fixed. The notes and the round-1 response
+      give the final run's values (main reading 7.1e-133 and 3.6e-54; peaks, all pools, 2.9e-132 and 4.3e-54; troughs 3.6e-37 and 4.7e-51; other prominences
+      6.4e-11, sniff duration at 0.02 V). The notes and cell 27 say the minimum z of the lowest-numbered sessions (2.12) is that of the unaligned 2070 signal,
+      and the cell after the clock check now prints the smallest z of the 26 signals used (2.56 in the final run).
+  - claim: fig3a-sniff-time-course
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Agree. The time-course half of the criterion holds: the peak of 9.83 Hz is above the 8.69 Hz at initiation and the rate then falls (cell 64).
+      The map is untestable. The outcome rests on the 0.01 V peak prominence, which is stated and reasonable, but was run only at 0.01 V (and with troughs
+      as onsets).'
+    response: 'No change of outcome. The time course is now also computed at 0.005 and 0.02 V (the claim''s cell): the per-mouse pattern holds in 10 of
+      11 mice at both, and the grand mean rises from 8.72 and 8.12 Hz at initiation to peaks of 10.02 and 8.88 Hz 0.44 s after it, then falls to 6.81 and
+      6.37 Hz over 1 to 2 s. The result, the notes and the deviation say so.'
+  - claim: fig3f-occupancy-balanced
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 41 outcomes.
+    response: No change.
+  - claim: fig3-sampling-omission-changes
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree under the criterion. The absence holds only for gradient, and on 4 mice. Occlusion is untested. It was run only at the 0.01 V prominence.
+      Cell 68 and the notes give p = 4.4e-15, p = 5.6e-26 and sniffs per second p = 0.0011, where cell 67 prints 4.98e-15, 5.99e-26 and 0.00135, and the
+      notes give all folders p = 3.9e-38 and 2.9e-46, where cell 67 prints 4.2e-38 and 2.43e-46. These values are stale from an earlier run.
+    response: 'No change of outcome. The stated values were those of the author''s run; the verifier''s copy differed because sniff detection depended on
+      the CPU: the 25 ms smoothing used np.convolve, which goes through BLAS, whose rounding differs between CPU kernels and moved peaks near the prominence
+      threshold (about 0.05% of sniffs; shown by detecting on the same signals under different OPENBLAS_CORETYPE settings). findley.detect_sniffs now sums
+      the window in a fixed order, which gives the same detections under every kernel tried, and every sniff value in the notebook and the record is from
+      the final run (rate p = 4.3e-15, fraction p = 5.0e-26, sniffs per second p = 0.0012; all folders 2.7e-38 and 2.3e-46). The tests are now also run
+      at 0.005 and 0.02 V (a new cell after the claim''s cell): at both, rate and fraction are higher on 0:0 trials (5 of 5 and 4 of 5 mice) and the gradient
+      shows no difference in the interleaved sessions; at 0.02 V sniffs per second no longer differ (p = 0.80). The result and the notes say so.'
+  - claim: fig5a-kinematics-locked-to-sniff
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 41 outcomes.
+    response: No change.
+  - claim: fig5-iti-synchrony-reduced
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 41 outcomes.
+    response: No change.
+  - claim: fig5bc-cross-correlation-coherence
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 41 outcomes.
+    response: No change.
+  - claim: fig5s2-premature-initiation
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 41 outcomes.
+    response: No change.
+  - claim: fig6f-loglik-rises-to-100
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 41 outcomes.
+    response: No change.
+  - claim: fig6-map-confidence
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 41 outcomes.
+    response: No change.
+  - claim: fig6d-mouse-identity-decoded
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 41 outcomes.
+    response: No change.
+  - claim: fig6e-condition-decoding
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 41 outcomes.
+    response: No change.
+  - claim: fig6s2-robust-to-state-number
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 41 outcomes.
+    response: No change.
+  - claim: fig7a-two-motif-clusters
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 41 outcomes.
+    response: No change.
+  - claim: fig7b-investigation-early-approach-late
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 41 outcomes.
+    response: No change.
+  - claim: fig7cd-approach-switches-back
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 41 outcomes.
+    response: No change.
+  - claim: fig7e-states-speed-sniff
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 41 outcomes.
+    response: No change.
+  - claim: fig7f-investigation-more-synchronized
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 41 outcomes.
+    response: No change.
+  - claim: fig8e-motif-onsets-locked-to-sniff
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 41 outcomes.
+    response: No change.
+  - claim: fig8d-phase-consistent-across-mice
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 41 outcomes.
+    response: No change.
+  - claim: fig9a-investigate-near-port
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 41 outcomes.
+    response: No change.
+  - claim: fig9-switch-on-chosen-side
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 41 outcomes.
+    response: No change.
+  - claim: fig10c-correct-more-investigation-transition-zone
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 41 outcomes.
+    response: No change.
+  - claim: fig10g-investigate-across-midline
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 41 outcomes.
+    response: No change.
+  - claim: fig10hi-approach-and-index-lateral
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 41 outcomes.
+    response: No change.
+  - claim: fig10s1-stay-and-switch
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 41 outcomes.
+    response: No change.
+  findings:
+  - finding: 2
+    agrees: true
+    reason: 'Cell 13 shows it: 124 files, 14 mice, 160 trials, five experiment types, 122 files dated 2021-01-01. The code split of 48/48/48/16 is not printed
+      in cell 13; it is consistent with cell 11, where the 100-0 folder has 3264 trials each of codes 1 and 2, which is 68 x 48. The match to 2054 interleaved
+      session 3 is shown in cells 26 and 28, not in cell 13. critical is the right rating: one session is deposited as 124. None of the critical findings
+      gives versions or fixed_in.'
+    response: 'Rating kept. No versions or fixed_in apply: the dandiset has no other published version, and the draft holds the same blobs as 0.220125.2004
+      (cell 4). Related text corrected: cell 14 now says the copy filed as 2054 interleaved session 3 is kept (cell 30), cell 16 gives 100:0 sessions 1
+      to 17 of mouse 2059 as cell 15 prints, and the README, entry.yaml and the notebook''s introduction say the dandiset holds 1121 files, 123 of them
+      with a copy of another session''s table, in place of 1121 sessions.'
+  - finding: 3
+    agrees: true
+    reason: 'Cell 26 shows it: 113 of 122 files hold one of 18 signals, with 2 to 33 copies each. Alignment z runs from 2.8 to 17.8, with one weaker aligned
+      copy, and the 2070 signal is aligned with neither file. critical is right: signals are filed under the wrong sessions and nothing in the files shows
+      it. The Summary says the copied signals are each aligned at most with the earliest session holding it, where cell 26 prints one aligned copy (2073
+      interleaved session 5).'
+    response: Rating kept. The Summary now says each signal is aligned with the earliest session holding it and, but for one weaker case, with no later
+      copy. With the CPU-independent smoothing the z of the 26 aligned signals runs from 2.6 to 18.0, and the finding gives that range. No versions or fixed_in
+      apply (see finding 2).
+  - finding: 5
+    agrees: true
+    reason: 'Cell 13 shows two tables in two files each, one mouse each, filed as nostril-occlusion and as interleaved, with 191 and 102 trials and the
+      same date (2018-04-23). The mouse and session numbers in the finding (2071 sessions 1 and 9, 2073 sessions 1 and 12) are not printed in cell 13; they
+      are consistent with cells 15, 26 and 51. critical is right: one session is deposited as two, under different experiment types.'
+    response: Rating kept. No versions or fixed_in apply (see finding 2).
