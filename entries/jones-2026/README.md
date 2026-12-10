@@ -12,12 +12,12 @@ single-probe sessions of 7 mice.
 | MEC decodes locally during movement and nonlocally during immobility | Partially reproduced |
 | Nonlocal coding lasts 268 ms, in 49% of bouts and 23.8% of immobile time | Not reproduced (290 ms, 43.1%, 25.4%) |
 | Bouts with nonlocal content are longer; prevalence stable over days | Reproduced (2 claims) |
-| 7.2% of immobility is fragmented; posterior spread equal | Not reproduced (2 claims; reproduced proposed for the first) |
-| Cell activity equal in local and nonlocal bouts; animal-position cells persist | Partially reproduced (2 claims; reproduced proposed for the first) |
+| 7.2% of immobility is fragmented; posterior spread equal | Reproduced (fragmented share, on days 1 to 10) and not reproduced (spread) |
+| Cell activity equal in local and nonlocal bouts; animal-position cells persist | Reproduced (cell activity) and partially reproduced (cells persist) |
 | Nonlocal coding under other decoders | Reproduced (open-field variant not testable) |
 | Decoded-position cells dominate; removal reduces nonlocal coding; 21.7% recruited; recruited fields not larger | Reproduced (4 claims) |
-| Recruited cells are more ventral | Not reproduced (partially reproduced proposed) |
-| Nonlocal coding by location; rewards over-represented; opposite-side reward | Reproduced (1) and partially reproduced (2; not reproduced proposed for the opposite-side reward) |
+| Recruited cells are more ventral | Partially reproduced |
+| Nonlocal coding by location; rewards over-represented; opposite-side reward | Reproduced (location), partially reproduced (rewards) and not reproduced (opposite-side reward) |
 | Head direction unchanged; decoding quality at rewards | Reproduced (2 claims) |
 | Shuffled-model controls | Partially reproduced |
 | Unit yield in MEC and CA1 | Blocked: metadata insufficient |
@@ -42,11 +42,11 @@ tuning in the first and last 600 s); the sample side from the poke sequence; win
 probe orientation behind the depth below the MEC border; head direction against the direction of movement; the
 estimated track against the paper's arm lengths; the two published versions hold the same files (paths, sizes and blobs).
 
-Four changes of outcome found after the second verification round are proposed in the record for a third
-round; the table gives the verified outcomes. The attempt record, with the reasons and the differences
+Four outcomes changed in a third verification round, which agreed with the changes proposed after the
+second (the fragmented share, cell activity, ventral recruitment and the opposite-side reward). The attempt record, with the reasons and the differences
 from the paper's method, is
 [`attempts/jones-2026-01.yaml`](../../attempts/jones-2026-01.yaml).
 
-- `reproduce_jones_2026.ipynb`: the analysis. It takes about 60 minutes, most of it decoding (62 in the last run, with slow reads from the archive).
+- `reproduce_jones_2026.ipynb`: the analysis. It takes about 50 to 60 minutes, most of it decoding (50 in the last run, 62 in the one before with slow reads from the archive).
 - `xmaze.py`: loading, the track graph, the decoder, fields, recruitment and the paper's statistical
   rules. Other notebooks on this dandiset can import it.
