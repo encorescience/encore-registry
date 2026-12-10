@@ -85,8 +85,9 @@ def survey_file(asset):
     tasks = {}
     for k in f["processing/tasks"]:
         g = f["processing/tasks"][k]
-        for e in g["task_epochs"][0]:
-            tasks[int(e)] = _str(g["task_name"][0])
+        for row in range(g["task_name"].shape[0]):
+            for e in g["task_epochs"][row]:
+                tasks[int(e)] = _str(g["task_name"][row])
     epochs = []
     for i, (tag, a, b) in enumerate(zip(tags, start, stop)):
         epochs.append({"epoch": i + 1, "tag": tag, "task": tasks.get(i + 1, ""),
@@ -121,11 +122,28 @@ def survey_file(asset):
         sel = gname == k
         group_table[k] = {"location": loc, "channels": int(sel.sum()),
                           "bad": int(bad[sel].sum())}
+    # The other processing modules: every group and dataset, with its type, description
+    # and shape, so that what they hold is shown and not assumed.
+    other = []
+    for m in ("analog", "associated_files", "sample_count"):
+        if m not in f["processing"]:
+            continue
+
+        def visit(name, obj, m=m):
+            other.append({"module": m, "path": name,
+                          "type": _str(obj.attrs.get("neurodata_type", "")),
+                          "description": _str(obj.attrs.get("description", ""))[:120],
+                          "shape": getattr(obj, "shape", None),
+                          "attributes": sorted(obj.attrs.keys())})
+
+        f["processing"][m].visititems(visit)
     ets = es["timestamps"]
     out = {
         "path": asset["path"], "size_gb": asset["size"] / 1e9,
         "subject": _str(f["general/subject/subject_id"][()]),
         "session_description": _str(f["session_description"][()]),
+        "session_start": _str(f["session_start_time"][()]),
+        "other_modules": other,
         "epochs": epochs, "position": pos, "events": events,
         "acquisition": list(f["acquisition"].keys()),
         "processing": list(f["processing"].keys()),

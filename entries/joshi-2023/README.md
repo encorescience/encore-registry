@@ -22,7 +22,8 @@ differences from the paper's method, is
 [`attempts/joshi-2023-02.yaml`](../../attempts/joshi-2023-02.yaml).
 
 Checks made in the notebook: the draft and the published version hold the same assets; counts of
-subjects, sessions, epochs and electrode groups; the units, type and sampling rate of the voltage;
+subjects, sessions, epochs and electrode groups; the contents of every processing module (none holds
+tracking); each subject's W-track epochs with their dates and poke rates; the units, type and sampling rate of the voltage;
 the camera frame rates; the clocks of the voltage, the frame series and the well pokes against the
 epochs, with the contrast of poke rates between W-track and sleep epochs; the voltage samples inside
 each epoch.
