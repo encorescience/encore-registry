@@ -29,7 +29,10 @@ reasoning and the differences from the paper's method.
 The LFP files and the single-unit files are numbered differently: `sub-exp-k` in `PO2_LFP_NWB`
 holds the recording of the k-th single-unit experiment in text order, so only experiment 1 is
 filed under the same number in both folders. The band series carry no band names, and
-`subject_id` names an experiment, not one of the 11 rabbits. The attempt record, with the
+`subject_id` names an experiment, not one of the 11 rabbits. The timestamps of single-unit
+experiment 16 are wrong after 100 s. The recorded LFP counts are below Table 1's in 5 of 7
+bands while the surrogate side matches it, and the log of the paper's own run shows a pattern
+of correlated bands per experiment that the deposited series do not give. The attempt record, with the
 reasons and the differences from the paper's method, is
 [`attempts/aksenov-2026-01.yaml`](../../attempts/aksenov-2026-01.yaml).
 
@@ -39,10 +42,12 @@ series; the two copies of PO2 equal after the 1 s offset of their starting times
 equal to the CSVs in the paper's code repository.
 
 - `reproduce_aksenov_2026.ipynb`: data checks and the single-unit claims at the best-fit window
-  (about 45 minutes, most of it the 4300 surrogate experiments).
-- `lfp_aksenov_2026.ipynb`: the LFP band claims and the link claim (about 20 minutes).
-- `wb_aksenov_2026.ipynb`: single units tested in every window (about 20 minutes).
-- `mua_aksenov_2026.ipynb`: the MUA model of Figure 4 (about 10 minutes).
+  (about 50 minutes, most of it the 4300 surrogate experiments).
+- `lfp_aksenov_2026.ipynb`: the LFP band claims and the link claim (about 30 minutes).
+- `wb_aksenov_2026.ipynb`: single units tested in every window (about 30 minutes).
+- `mua_aksenov_2026.ipynb`: the MUA model of Figure 4 (about 15 minutes).
+- `seeds_aksenov_2026.ipynb`: su-bonferroni-experiments under the claim's seed and four more,
+  and with the code's p-value null as a variant (about 35 minutes).
 - `neurovasc.py`: loading, AAFT surrogates, the rolling correlation and Lasso, the surrogate
   p-values, the synchronization and participation indices and the MUA model, each parameter with
   its source. Other notebooks on this dandiset can import it.

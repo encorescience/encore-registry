@@ -36,6 +36,8 @@ cb6269c, "Bootstrap Testing Final.ipynb" and PaperCode/NeuronVasomotionFunc.py):
   K-a (Methods): 1000 surrogates, K from 0.05/M two-sided. Reading K-b (code CMA_Sync): 100
   surrogates smoothed by a 6-point moving average, K from 0.05/M^2 two-sided.
 - Participation index PI_i = lambda_1 v_i1^2 (Eq. 3) of the units' covariance in the window.
+  Covariances use np.cov (ddof 1) on the z-scored window, as the code's output notebook and
+  CMA_Sync do; this scales lambda_1 by 240/239 over a correlation matrix (0.4%).
 - Cholesky synchronization of surrogate units (`cholesky_sync`): the Methods' Eq. 5 and 6 and
   the code's Coincidence_Distr_Cholesky. In each window the z-scored surrogate units are
   whitened with the Cholesky factor of their own covariance and coloured with that of the
@@ -115,6 +117,9 @@ def load_file(path: str, url: str) -> dict:
                 "rate": float(ts["starting_time"].attrs.get("rate")) if "starting_time" in ts else None,
                 "starting_time": float(ts["starting_time"][()]) if "starting_time" in ts else None,
                 "has_timestamps": "timestamps" in ts,
+                "timestamps": (float(ts["timestamps"][0]), float(ts["timestamps"][-1]), len(ts["timestamps"]),
+                               float(np.diff(ts["timestamps"][:]).min()), float(np.diff(ts["timestamps"][:]).max()))
+                if "timestamps" in ts else None,
             }
     return out
 
@@ -351,7 +356,8 @@ def best_window_test(res: dict, alpha: float, rng: np.random.Generator) -> dict:
 
 # --------------------------------------------------------------------------- surrogate experiments
 
-def su_surrogate_experiment(x: np.ndarray, y: np.ndarray, seed, alphas=(ALPHA_METHODS, ALPHA_CODE)) -> dict:
+def su_surrogate_experiment(x: np.ndarray, y: np.ndarray, seed, alphas=(ALPHA_METHODS, ALPHA_CODE),
+                            presync: bool = False) -> dict:
     """One surrogate single-unit experiment (Methods, Surrogate testing for Bonferroni correlated
     experiments, and Simulation of neuronal synchronization; code Coincidence_Distr_Cholesky).
 
@@ -361,6 +367,9 @@ def su_surrogate_experiment(x: np.ndarray, y: np.ndarray, seed, alphas=(ALPHA_ME
     W-a test at the best-fit window for each alpha. The null of the p-value is built from the
     synchronized window that gave the correlation (Methods; the code builds it from the window
     before synchronization). Returns per alpha the smallest p and whether any unit passes 0.05/M.
+    With `presync`, also the same test with the code's null, built from the surrogate window before
+    synchronization (`sig_presync`, `p_min_presync`); its draws come after the others, so the
+    Methods' result is unchanged.
     """
     rng = np.random.default_rng(seed)
     M = x.shape[1]
@@ -379,6 +388,17 @@ def su_surrogate_experiment(x: np.ndarray, y: np.ndarray, seed, alphas=(ALPHA_ME
         p = done[w]
         out["sig"][a] = bool((p < BONFERRONI / m).any())
         out["p_min"][a] = float(p.min())
+    if presync:
+        out["sig_presync"], out["p_min_presync"] = {}, {}
+        done = {}
+        for a in alphas:
+            w = int(np.argmax(res["R"][a]))
+            if w not in done:
+                xw0, yw0 = window_data(sx, sy, int(res["starts"][w]))
+                done[w] = surrogate_pvalues(xw0, yw0, res["r"][w], rng)
+            p = done[w]
+            out["sig_presync"][a] = bool((p < BONFERRONI / m).any())
+            out["p_min_presync"][a] = float(p.min())
     return out
 
 
