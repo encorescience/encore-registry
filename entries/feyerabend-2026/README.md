@@ -1,0 +1,49 @@
+# Feyerabend, Pommer et al. (2026) from dandiset 001776
+
+Tests the findings of [Feyerabend, Pommer et al. (2026)](https://doi.org/10.1038/s41467-026-73734-5)
+on [DANDI:001776](https://dandiarchive.org/dandiset/001776/0.261007.1914), which holds whole-cell
+current-clamp recordings of 483 neurons from 51 marmosets, in lateral prefrontal cortex (LPFC) and
+V1, with histology for some cells and 24 reconstructions. The electrophysiological features are
+computed from the traces following the paper's MATFX code. The e-type labels (EXC, FSI, NFSI) are not
+in the files; they come from the paper's Source Data, linked to the files through the cells' feature
+values.
+
+| Claim | Outcome |
+|---|---|
+| The paper's e-type labels can be linked to the files (link) | Partially reproduced |
+| Cohort: 483 cells, 269 LPFC and 214 V1, 51 marmosets; their sex and age | Reproduced |
+| 450 cells in layers I to III for the cross-area analysis | Reproduced |
+| Numbers of features that differ between areas per e-type | Not reproduced |
+| EXC: lower Rin and higher rheobase in LPFC | Reproduced |
+| FSI: higher Rin and lower rheobase in LPFC | Partially reproduced |
+| NFSI: higher Rin in V1 | Reproduced |
+| Wider APs in LPFC for EXC and FSI, no difference for NFSI | Reproduced |
+| Sag ratio higher in V1 for all e-types | Reproduced |
+| Other Table 1 differences (rates, fI-slope, latency, RMP, DFR) | Not reproduced |
+| Dendritic length against Rin in EXC; Rin against AP width in FSI; none in NFSI | Reproduced |
+| Dendritic surface against AP width and capacitance | Partially reproduced |
+| Mixed model of AP width on capacitance, area and amplifier | Not reproduced |
+| Burst index higher in LPFC for EXC and FSI | Not reproduced |
+| Burst index order EXC, NFSI, FSI | Partially reproduced |
+| Adaptation by area; burst and adaptation correlation; FSI bursts at rheobase; FSI burst against latency and AHP | Not reproduced |
+| Passive model of rheobase | Reproduced |
+| Rheobase residuals against burst index | Partially reproduced |
+| Longer dendrites and more endings in LPFC EXC | Partially reproduced |
+| Dendritic type of the predicted e-types | Partially reproduced |
+| Soma depth (two claims) and FSI morphology (two claims) | Blocked: data missing |
+| AP height by amplifier in aspiny cells | Blocked: metadata insufficient |
+| Cross-species UMAP and classifier (five claims) | Blocked: not run in this attempt |
+
+A failure to reproduce here may be a failure of this attempt, not of the paper: see the
+reasoning and the differences from the paper's method.
+
+Checks made on the data: one cell per file and no recording deposited twice; subjects, sex and age
+against the paper; the 1 s pulse and its timing in the recordings table against the voltage traces;
+the table's current amplitudes against the stimulus series; units and ranges of every feature; the
+features computed here against the paper's per-cell Source Data values. What was found: the area is
+missing in 3 files; the histology is missing for most cells and for all the Göttingen cells; 24 of
+the paper's 45 reconstructions are present and no soma depth; the e-type labels are absent and no
+identifier links the files to the paper's per-cell data; one amplifier is unnamed.
+
+The attempt record, with the reasons and the differences from the paper's method, is
+[`attempts/feyerabend-2026-01.yaml`](../../attempts/feyerabend-2026-01.yaml).

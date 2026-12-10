@@ -1,0 +1,822 @@
+schema_version: 3
+id: feyerabend-2026-01
+datasets:
+- archive: dandi
+  id: '001776'
+  version: 0.261007.1914
+  doi: 10.48324/dandi.001776/0.261007.1914
+  relation: primary
+paper: doi:10.1038/s41467-026-73734-5
+date: '2026-12-10'
+entry: feyerabend-2026
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/48480879862
+inputs:
+- what: 'The paper''s Source Data workbook (41467_2026_73734_MOESM4_ESM.xlsx, SHA-256 d40697610fd50dc2f1db93a5997b549ded0778e65f04b44e4b2b248dd8a4ed0d):
+    the classifier''s e-type label and the area of each marmoset cell (sheet Table 1), used through a
+    value-based link; its per-cell features, the cells of Figure 4 and Figure 6 and the Figure 5 adaptation
+    values, used only as reference values.'
+  source: doi:10.1038/s41467-026-73734-5 (Supplementary Information, Source Data)
+- what: The paper's feature-extraction code MATFX, read for the feature definitions and parameters.
+  source: https://github.com/mfeyerab/MATFX at commit b825115519819d559fd941ffe24e8b7a54cff964
+outcomes:
+- claim: etype-labels
+  outcome: partially_reproduced
+  notebook: reproduce_feyerabend_2026.ipynb
+  output: claim:etype-labels
+  notes: 'No identifier is shared between the files and the Source Data (cell finding-no-cell-identifier),
+    so the Source Data''s 464 labelled rows (sheet Table 1) were assigned one-to-one to files through
+    their features. 456 rows were linked, 448 with at least 3 of 9 features equal within rounding and
+    8 with at least 4 of 9 within a few percent. Over the linked pairs RinHD equals the Source Data''s
+    Rin for 81%, rheobase 95%, AP half-width 93%, sag ratio 94%, latency 87%, median instantaneous rate
+    87%; area agrees for 453 of 456 (the 3 others are the files with location NA, which the Source Data
+    place in V1). Cross-area cells with Rin, by e-type and area: EXC 86 and 91, NFSI 133 and 94, FSI 18
+    and 15 (LPFC, V1), against 94 and 99, 128 and 91, 22 and 16; total 437 against 450. Five of six groups
+    and the total are within 10%; LPFC FSI are not. The link holds in part: the dependent claims were
+    tested, and their FSI comparisons have fewer cells than the paper''s.'
+  deviations:
+  - 'The criterion''s first route, a cell identifier, does not exist; its fallback, re-running the classification
+    with the AIBS cells, was not run. The link uses the summary-value route of docs/protocol.md (author,
+    step 1.4): the paper''s per-cell feature values, matched to values computed here. Assumed: a row and
+    a file that agree on several features within rounding are the same cell.'
+  - Layer from the dataset's histology; cells without a layer are kept (see the layer claim).
+  assumed: true
+- claim: cohort-qc
+  outcome: reproduced
+  notebook: reproduce_feyerabend_2026.ipynb
+  output: claim:cohort-qc
+  measured:
+  - 483
+  - 269
+  - 211
+  - 51
+  notes: 483 cells (files) from 51 subjects; 269 PFC and 211 V1 by electrode location, 3 NA (214 V1 with
+    the Source Data's area). The dataset holds only cells that passed QC, so the 535 recorded cells cannot
+    be counted.
+- claim: cohort-subjects
+  outcome: reproduced
+  notebook: reproduce_feyerabend_2026.ipynb
+  output: claim:cohort-subjects
+  measured:
+  - 33
+  - 18
+  - 5.08
+  - 1.52
+  - 18.06
+  notes: 33 male and 18 female subjects; age median 5.08, minimum 1.52, maximum 18.06 years, from the
+    subject metadata, one value per subject (each subject's files agree).
+- claim: fig2b-aspiny-two-clusters
+  outcome: blocked
+  blocked_by: other
+  notes: Not run in this attempt. The test needs the paper's cross-species pipeline (29 features of every
+    marmoset, AIBS mouse and AIBS human cell, probabilistic PCA, a UMAP built in custom MATLAB scripts,
+    and a random forest over 500 train-test splits whose settings and test-set draws the paper does not
+    give). The marmoset features are computed in this entry, and the AIBS cells' features are public in
+    the paper's Source Data (sheets Figure 3 and Suppl. Figure 3); a later attempt can test the claim
+    with them. The run was given five hours and this was left for last.
+- claim: fig3b-marmoset-umap-better
+  outcome: blocked
+  blocked_by: other
+  notes: Not run in this attempt. The test needs the paper's cross-species pipeline (29 features of every
+    marmoset, AIBS mouse and AIBS human cell, probabilistic PCA, a UMAP built in custom MATLAB scripts,
+    and a random forest over 500 train-test splits whose settings and test-set draws the paper does not
+    give). The marmoset features are computed in this entry, and the AIBS cells' features are public in
+    the paper's Source Data (sheets Figure 3 and Suppl. Figure 3); a later attempt can test the claim
+    with them. The run was given five hours and this was left for last.
+- claim: fig3b-mouse-features-better
+  outcome: blocked
+  blocked_by: other
+  notes: Not run in this attempt. The test needs the paper's cross-species pipeline (29 features of every
+    marmoset, AIBS mouse and AIBS human cell, probabilistic PCA, a UMAP built in custom MATLAB scripts,
+    and a random forest over 500 train-test splits whose settings and test-set draws the paper does not
+    give). The marmoset features are computed in this entry, and the AIBS cells' features are public in
+    the paper's Source Data (sheets Figure 3 and Suppl. Figure 3); a later attempt can test the claim
+    with them. The run was given five hours and this was left for last.
+- claim: sfig4c-human-accuracy
+  outcome: blocked
+  blocked_by: other
+  notes: Not run in this attempt. The test needs the paper's cross-species pipeline (29 features of every
+    marmoset, AIBS mouse and AIBS human cell, probabilistic PCA, a UMAP built in custom MATLAB scripts,
+    and a random forest over 500 train-test splits whose settings and test-set draws the paper does not
+    give). The marmoset features are computed in this entry, and the AIBS cells' features are public in
+    the paper's Source Data (sheets Figure 3 and Suppl. Figure 3); a later attempt can test the claim
+    with them. The run was given five hours and this was left for last.
+- claim: fig3d-ppv
+  outcome: blocked
+  blocked_by: other
+  notes: Not run in this attempt. The test needs the paper's cross-species pipeline (29 features of every
+    marmoset, AIBS mouse and AIBS human cell, probabilistic PCA, a UMAP built in custom MATLAB scripts,
+    and a random forest over 500 train-test splits whose settings and test-set draws the paper does not
+    give). The marmoset features are computed in this entry, and the AIBS cells' features are public in
+    the paper's Source Data (sheets Figure 3 and Suppl. Figure 3); a later attempt can test the claim
+    with them. The run was given five hours and this was left for last. It also depends on fig3b-marmoset-umap-better.
+- claim: fig3e-dendritic-type-by-prediction
+  outcome: partially_reproduced
+  notebook: reproduce_feyerabend_2026.ipynb
+  output: claim:fig3e-dendritic-type-by-prediction
+  measured:
+  - 100.0
+  - 100.0
+  - 45.5
+  - 10
+  - 22
+  notes: Of the 456 labelled cells, 103 have a dendritic type in the dataset. All 12 predicted FSI are
+    aspiny and all 69 predicted EXC spiny (within tolerance of 100% and 99.0%). Of 22 predicted NFSI with
+    a type, 10 (45.5%) are spiny, against 15 of 74 (20.3%); the cross-area reading gives 7 of 18 (38.9%).
+    The NFSI values are outside tolerance under both readings, so the criterion is not met; the FSI and
+    EXC parts hold. The dataset lacks the dendritic type of most cells (finding 2), which limits the counts.
+  deviations:
+  - The e-type labels come from the paper's Source Data, linked to the files through feature values (claim
+    etype-labels), since no identifier is shared; the claim's results rest on that link, which assigned
+    456 of 464 labels.
+- claim: layer-selection-450
+  outcome: reproduced
+  notebook: reproduce_feyerabend_2026.ipynb
+  output: claim:layer-selection-450
+  measured: 465
+  notes: 18 of 483 files are in layer 4 or deeper, 353 have no layer. Starting from the 483 cells and
+    keeping those without a layer leaves 465; from the 456 linked cells, 439. Both are within 45 of 450.
+    Removing the cells without a layer leaves 112 or 106.
+  deviations:
+  - Cells without a layer in the dataset (333 of the 456 linked cells) are kept in the cross-area set;
+    the paper does not say how it treated cells without a layer, and only keeping them gives about 450
+    cells (Results, Features of e-types, paragraph 1). Assumed.
+  assumed: true
+- claim: table1-feature-counts
+  outcome: not_reproduced
+  notebook: reproduce_feyerabend_2026.ipynb
+  output: claim:table1-feature-counts
+  measured:
+  - 7
+  - 4
+  - 5
+  - 3.596
+  - 2.425
+  - 1.166
+  notes: Under every reading (Rin as RinHD or RinSS, adaptation (a), (b) or (c)), EXC differ in 7 or 8
+    features (paper 8), FSI in 4 (paper 8) and NFSI in 5 or 6 (paper 5); summed |r_rb| EXC 3.53 to 3.89,
+    FSI 2.43, NFSI 1.06 to 1.36 (paper 3.08, 3.51, 1.11). No reading meets the counts within one. Measured
+    is reading RinHD with (a), the first listed. FSI lose Rin (corrected p = 0.10), burst index, adaptation
+    and median instantaneous rate, with 18 and 15 FSI against 22 and 16. The Source Data show the paper's
+    Rin is RinHD (81% equal) and its adaptation index AdaIdx (91% equal).
+  deviations:
+  - The e-type labels come from the paper's Source Data, linked to the files through feature values (claim
+    etype-labels), since no identifier is shared; the claim's results rest on that link, which assigned
+    456 of 464 labels.
+  - Cells without a layer in the dataset (333 of the 456 linked cells) are kept in the cross-area set;
+    the paper does not say how it treated cells without a layer, and only keeping them gives about 450
+    cells (Results, Features of e-types, paragraph 1). Assumed.
+  - Features are computed in Python following MATFX (commit b825115); sweep QC applies the Methods' criteria
+    1 to 4 (Analysis of electrophysiological features) but not the manual test-pulse curation, and tau
+    uses a single exponential with offset. Per-cell agreement with the Source Data is printed in the etype-labels
+    cells.
+  assumed: true
+- claim: table1-exc-rin-rheobase
+  outcome: reproduced
+  notebook: reproduce_feyerabend_2026.ipynb
+  output: claim:table1-exc-rin-rheobase
+  measured:
+  - 199.9
+  - 464.5
+  - 90
+  - 27
+  notes: With RinHD, LPFC EXC median Rin 199.9 against 464.5 MOhm in V1, rheobase 90 against 27 pA; corrected
+    p < 1e-4 for both, in the stated directions; 86 LPFC and 91 V1 cells. RinSS gives 166.1 and 375.4,
+    outside tolerance.
+  deviations:
+  - The e-type labels come from the paper's Source Data, linked to the files through feature values (claim
+    etype-labels), since no identifier is shared; the claim's results rest on that link, which assigned
+    456 of 464 labels.
+  - Cells without a layer in the dataset (333 of the 456 linked cells) are kept in the cross-area set;
+    the paper does not say how it treated cells without a layer, and only keeping them gives about 450
+    cells (Results, Features of e-types, paragraph 1). Assumed.
+  - Features are computed in Python following MATFX (commit b825115); sweep QC applies the Methods' criteria
+    1 to 4 (Analysis of electrophysiological features) but not the manual test-pulse curation, and tau
+    uses a single exponential with offset. Per-cell agreement with the Source Data is printed in the etype-labels
+    cells.
+  assumed: true
+- claim: table1-fsi-rin-rheobase
+  outcome: partially_reproduced
+  notebook: reproduce_feyerabend_2026.ipynb
+  output: claim:table1-fsi-rin-rheobase
+  measured:
+  - 228.95
+  - 177.0
+  - 87.5
+  - 160
+  notes: LPFC FSI have higher RinHD (228.95 against 177.0 MOhm, both within tolerance, corrected p = 0.10;
+    RinSS p = 0.08) and lower rheobase (87.5 against 160 pA, corrected p = 0.042; the LPFC median is outside
+    77.5 plus or minus 7.75). Directions hold; the Rin test does not reach 0.05 with 18 and 15 FSI. The
+    criterion (as for EXC) is not met; the outcome is partial because the effects are present but weaker.
+  deviations:
+  - The e-type labels come from the paper's Source Data, linked to the files through feature values (claim
+    etype-labels), since no identifier is shared; the claim's results rest on that link, which assigned
+    456 of 464 labels.
+  - Cells without a layer in the dataset (333 of the 456 linked cells) are kept in the cross-area set;
+    the paper does not say how it treated cells without a layer, and only keeping them gives about 450
+    cells (Results, Features of e-types, paragraph 1). Assumed.
+  - Features are computed in Python following MATFX (commit b825115); sweep QC applies the Methods' criteria
+    1 to 4 (Analysis of electrophysiological features) but not the manual test-pulse curation, and tau
+    uses a single exponential with offset. Per-cell agreement with the Source Data is printed in the etype-labels
+    cells.
+  assumed: true
+- claim: table1-nfsi-rin
+  outcome: reproduced
+  notebook: reproduce_feyerabend_2026.ipynb
+  output: claim:table1-nfsi-rin
+  measured:
+  - 467.2
+  - 605.15
+  notes: NFSI RinHD 467.2 MOhm in LPFC and 605.15 in V1, corrected p = 0.0004 with V1 higher; 133 and
+    94 cells.
+  deviations:
+  - The e-type labels come from the paper's Source Data, linked to the files through feature values (claim
+    etype-labels), since no identifier is shared; the claim's results rest on that link, which assigned
+    456 of 464 labels.
+  - Cells without a layer in the dataset (333 of the 456 linked cells) are kept in the cross-area set;
+    the paper does not say how it treated cells without a layer, and only keeping them gives about 450
+    cells (Results, Features of e-types, paragraph 1). Assumed.
+  - Features are computed in Python following MATFX (commit b825115); sweep QC applies the Methods' criteria
+    1 to 4 (Analysis of electrophysiological features) but not the manual test-pulse curation, and tau
+    uses a single exponential with offset. Per-cell agreement with the Source Data is printed in the etype-labels
+    cells.
+  assumed: true
+- claim: fig4c-exc-ap-width
+  outcome: reproduced
+  notebook: reproduce_feyerabend_2026.ipynb
+  output: claim:fig4c-exc-ap-width
+  measured:
+  - 0.94
+  - 0.8
+  notes: EXC AP half-width 0.94 ms in LPFC and 0.80 ms in V1, corrected p < 1e-4, LPFC wider (r_rb -0.40).
+  deviations:
+  - The e-type labels come from the paper's Source Data, linked to the files through feature values (claim
+    etype-labels), since no identifier is shared; the claim's results rest on that link, which assigned
+    456 of 464 labels.
+  - Cells without a layer in the dataset (333 of the 456 linked cells) are kept in the cross-area set;
+    the paper does not say how it treated cells without a layer, and only keeping them gives about 450
+    cells (Results, Features of e-types, paragraph 1). Assumed.
+  - Features are computed in Python following MATFX (commit b825115); sweep QC applies the Methods' criteria
+    1 to 4 (Analysis of electrophysiological features) but not the manual test-pulse curation, and tau
+    uses a single exponential with offset. Per-cell agreement with the Source Data is printed in the etype-labels
+    cells.
+  assumed: true
+- claim: fig4f-fsi-ap-width
+  outcome: reproduced
+  notebook: reproduce_feyerabend_2026.ipynb
+  output: claim:fig4f-fsi-ap-width
+  measured:
+  - 0.34
+  - 0.26
+  notes: FSI AP half-width 0.34 ms in LPFC and 0.26 ms in V1, corrected p = 0.0005, LPFC broader; 18 and
+    15 cells.
+  deviations:
+  - The e-type labels come from the paper's Source Data, linked to the files through feature values (claim
+    etype-labels), since no identifier is shared; the claim's results rest on that link, which assigned
+    456 of 464 labels.
+  - Cells without a layer in the dataset (333 of the 456 linked cells) are kept in the cross-area set;
+    the paper does not say how it treated cells without a layer, and only keeping them gives about 450
+    cells (Results, Features of e-types, paragraph 1). Assumed.
+  - Features are computed in Python following MATFX (commit b825115); sweep QC applies the Methods' criteria
+    1 to 4 (Analysis of electrophysiological features) but not the manual test-pulse curation, and tau
+    uses a single exponential with offset. Per-cell agreement with the Source Data is printed in the etype-labels
+    cells.
+  assumed: true
+- claim: fig4f-nfsi-ap-width-no-difference
+  outcome: reproduced
+  notebook: reproduce_feyerabend_2026.ipynb
+  output: claim:fig4f-nfsi-ap-width-no-difference
+  notes: NFSI AP half-width 0.62 ms in LPFC and 0.64 ms in V1, corrected p = 0.11, r_rb 0.12; the paper's
+    test finds no difference.
+  deviations:
+  - The e-type labels come from the paper's Source Data, linked to the files through feature values (claim
+    etype-labels), since no identifier is shared; the claim's results rest on that link, which assigned
+    456 of 464 labels.
+  - Cells without a layer in the dataset (333 of the 456 linked cells) are kept in the cross-area set;
+    the paper does not say how it treated cells without a layer, and only keeping them gives about 450
+    cells (Results, Features of e-types, paragraph 1). Assumed.
+  - Features are computed in Python following MATFX (commit b825115); sweep QC applies the Methods' criteria
+    1 to 4 (Analysis of electrophysiological features) but not the manual test-pulse curation, and tau
+    uses a single exponential with offset. Per-cell agreement with the Source Data is printed in the etype-labels
+    cells.
+  assumed: true
+- claim: fig4b-exc-length-rin
+  outcome: reproduced
+  notebook: reproduce_feyerabend_2026.ipynb
+  output: claim:fig4b-exc-length-rin
+  measured: -0.662
+  notes: Over 17 reconstructed EXC cells with Rin, Kendall's tau between total dendritic length and Rin
+    is -0.662, p = 8.2e-5, under both Rin readings and both cell sets (all 17 are in the cross-area set);
+    BH over the four readings gives the same. The paper had 23 cells; the dataset holds 24 reconstructions
+    in all (finding 5).
+  deviations:
+  - The e-type labels come from the paper's Source Data, linked to the files through feature values (claim
+    etype-labels), since no identifier is shared; the claim's results rest on that link, which assigned
+    456 of 464 labels.
+  - Total length is summed over SWC segments, not Neurolucida Explorer.
+- claim: fig4e-exc-surface-correlations
+  outcome: partially_reproduced
+  notebook: reproduce_feyerabend_2026.ipynb
+  output: claim:fig4e-exc-surface-correlations
+  measured:
+  - 0.548
+  - 0.721
+  notes: Over 17 reconstructed EXC cells, Kendall's tau of dendritic surface with AP half-width is 0.548
+    (p = 0.0023) and with capacitance 0.721 (RinHD, p = 1.1e-5) or 0.765 (RinSS). The AP width tau is
+    within tolerance but p is not below 0.001; the capacitance tau is outside 0.502 plus or minus 0.050.
+    Within LPFC the AP width tau is 0.297 (p = 0.16, 13 cells), so 'particularly in LPFC' is not seen.
+    Both correlations are positive and significant at 0.01; the criterion has no partial rule, and the
+    outcome is partial because the effects hold in part.
+  deviations:
+  - The e-type labels come from the paper's Source Data, linked to the files through feature values (claim
+    etype-labels), since no identifier is shared; the claim's results rest on that link, which assigned
+    456 of 464 labels.
+  - Surface from frusta between SWC nodes, an assumption the claims file names.
+- claim: fig4d-ap-width-mixed-model
+  outcome: not_reproduced
+  notebook: reproduce_feyerabend_2026.ipynb
+  output: claim:fig4d-ap-width-mixed-model
+  measured:
+  - 0.1281
+  - -0.2387
+  - -0.0701
+  - 169
+  - 0.1634
+  notes: 'Over 169 EXC cells and 7 amplifier levels (device descriptions), maximum likelihood: log capacitance
+    0.128 (p = 0.001), V1 -0.239 (p = 0.19), interaction -0.070 (p = 0.32), adjusted R2 0.163 (conditional
+    and fixed-only equal; the random effect takes no variance). Only the log capacitance coefficient is
+    within tolerance; the same holds for RinSS and base-10 logs (the latter rescales the log coefficients).
+    The ordinary least squares variant gives the same coefficients.'
+  deviations:
+  - The e-type labels come from the paper's Source Data, linked to the files through feature values (claim
+    etype-labels), since no identifier is shared; the claim's results rest on that link, which assigned
+    456 of 464 labels.
+  - Cells without a layer in the dataset (333 of the 456 linked cells) are kept in the cross-area set;
+    the paper does not say how it treated cells without a layer, and only keeping them gives about 450
+    cells (Results, Features of e-types, paragraph 1). Assumed.
+  - Features are computed in Python following MATFX (commit b825115); sweep QC applies the Methods' criteria
+    1 to 4 (Analysis of electrophysiological features) but not the manual test-pulse curation, and tau
+    uses a single exponential with offset. Per-cell agreement with the Source Data is printed in the etype-labels
+    cells.
+  - The amplifier index has 7 levels (MultiClamp 700B, one unnamed amplifier, five Patchmaster versions)
+    against 9 in the paper (Supplementary Table 4), as the criterion allows.
+  assumed: true
+- claim: fig4h-fsi-rin-ap-width
+  outcome: reproduced
+  notebook: reproduce_feyerabend_2026.ipynb
+  output: claim:fig4h-fsi-rin-ap-width
+  measured: 0.448
+  notes: Over 33 cross-area FSI, Kendall's tau between RinHD and AP half-width is 0.448, p = 4.6e-4 (RinSS
+    0.456, p = 3.7e-4). The paper had 38 FSI.
+  deviations:
+  - The e-type labels come from the paper's Source Data, linked to the files through feature values (claim
+    etype-labels), since no identifier is shared; the claim's results rest on that link, which assigned
+    456 of 464 labels.
+  - Cells without a layer in the dataset (333 of the 456 linked cells) are kept in the cross-area set;
+    the paper does not say how it treated cells without a layer, and only keeping them gives about 450
+    cells (Results, Features of e-types, paragraph 1). Assumed.
+  - Features are computed in Python following MATFX (commit b825115); sweep QC applies the Methods' criteria
+    1 to 4 (Analysis of electrophysiological features) but not the manual test-pulse curation, and tau
+    uses a single exponential with offset. Per-cell agreement with the Source Data is printed in the etype-labels
+    cells.
+  assumed: true
+- claim: fig4g-nfsi-rin-ap-width-no-correlation
+  outcome: reproduced
+  notebook: reproduce_feyerabend_2026.ipynb
+  output: claim:fig4g-nfsi-rin-ap-width-no-correlation
+  notes: Over 227 NFSI, Kendall's tau 0.016 (p = 0.72) with RinHD, 0.049 (p = 0.28) with RinSS; Spearman's
+    rho 0.027 (p = 0.68). Per area all p > 0.29.
+  deviations:
+  - The e-type labels come from the paper's Source Data, linked to the files through feature values (claim
+    etype-labels), since no identifier is shared; the claim's results rest on that link, which assigned
+    456 of 464 labels.
+  - Cells without a layer in the dataset (333 of the 456 linked cells) are kept in the cross-area set;
+    the paper does not say how it treated cells without a layer, and only keeping them gives about 450
+    cells (Results, Features of e-types, paragraph 1). Assumed.
+  - Features are computed in Python following MATFX (commit b825115); sweep QC applies the Methods' criteria
+    1 to 4 (Analysis of electrophysiological features) but not the manual test-pulse curation, and tau
+    uses a single exponential with offset. Per-cell agreement with the Source Data is printed in the etype-labels
+    cells.
+  assumed: true
+- claim: table1-sag-ratio-v1-higher
+  outcome: reproduced
+  notebook: reproduce_feyerabend_2026.ipynb
+  output: claim:table1-sag-ratio-v1-higher
+  measured:
+  - 1.13
+  - 1.23
+  - 1.29
+  - 1.37
+  - 1.095
+  - 1.13
+  notes: Sag ratio higher in V1 for EXC (1.23 against 1.13, corrected p < 1e-4), NFSI (1.37 against 1.29,
+    p = 0.0068) and FSI (1.13 against 1.095, p = 0.009).
+  deviations:
+  - The e-type labels come from the paper's Source Data, linked to the files through feature values (claim
+    etype-labels), since no identifier is shared; the claim's results rest on that link, which assigned
+    456 of 464 labels.
+  - Cells without a layer in the dataset (333 of the 456 linked cells) are kept in the cross-area set;
+    the paper does not say how it treated cells without a layer, and only keeping them gives about 450
+    cells (Results, Features of e-types, paragraph 1). Assumed.
+  - Features are computed in Python following MATFX (commit b825115); sweep QC applies the Methods' criteria
+    1 to 4 (Analysis of electrophysiological features) but not the manual test-pulse curation, and tau
+    uses a single exponential with offset. Per-cell agreement with the Source Data is printed in the etype-labels
+    cells.
+  assumed: true
+- claim: fig5a-burst-index
+  outcome: not_reproduced
+  notebook: reproduce_feyerabend_2026.ipynb
+  output: claim:fig5a-burst-index
+  measured:
+  - 0.775
+  - 0.6785
+  - 0.471
+  - 0.408
+  notes: 'Methods burst index of the hero sweep: EXC 0.775 (LPFC) against 0.6785 (V1), corrected p = 0.011,
+    within tolerance; FSI 0.471 against 0.408, corrected p = 0.11, V1 median outside 0.330 plus or minus
+    0.033; NFSI corrected p = 0.28 (no difference, as claimed). The FSI test fails, so neither the reproduced
+    nor the partial rule of the criterion is met. The MATFX variant gives the same tests. The Source Data''s
+    per-cell burst indices equal the hero-sweep value within 0.005 for 16% of 382 cells; a mean over the
+    passing sweeps up to the hero sweep (in no source) fits 43%, and with it EXC and FSI differ (corrected
+    p = 0.029 and 0.015, medians within tolerance) and NFSI do not (p = 0.89). The question is put to
+    the authors (finding 8).'
+  deviations:
+  - The e-type labels come from the paper's Source Data, linked to the files through feature values (claim
+    etype-labels), since no identifier is shared; the claim's results rest on that link, which assigned
+    456 of 464 labels.
+  - Cells without a layer in the dataset (333 of the 456 linked cells) are kept in the cross-area set;
+    the paper does not say how it treated cells without a layer, and only keeping them gives about 450
+    cells (Results, Features of e-types, paragraph 1). Assumed.
+  - Features are computed in Python following MATFX (commit b825115); sweep QC applies the Methods' criteria
+    1 to 4 (Analysis of electrophysiological features) but not the manual test-pulse curation, and tau
+    uses a single exponential with offset. Per-cell agreement with the Source Data is printed in the etype-labels
+    cells.
+  assumed: true
+- claim: fig5a-burst-order
+  outcome: partially_reproduced
+  notebook: reproduce_feyerabend_2026.ipynb
+  output: claim:fig5a-burst-order
+  measured:
+  - 0.499
+  - 0.5035
+  notes: Median burst index EXC above NFSI above FSI in both areas (LPFC 0.775, 0.499, 0.471; V1 0.679,
+    0.504, 0.408). The LPFC NFSI median is within tolerance of 0.482; the V1 NFSI median 0.5035 is just
+    outside 0.457 plus or minus 0.0457. The MATFX variant keeps the order with NFSI medians 0.749 and
+    0.752, outside. Partial under the criterion's rule (the order holds; a median is out).
+  deviations:
+  - The e-type labels come from the paper's Source Data, linked to the files through feature values (claim
+    etype-labels), since no identifier is shared; the claim's results rest on that link, which assigned
+    456 of 464 labels.
+  - Cells without a layer in the dataset (333 of the 456 linked cells) are kept in the cross-area set;
+    the paper does not say how it treated cells without a layer, and only keeping them gives about 450
+    cells (Results, Features of e-types, paragraph 1). Assumed.
+  - Features are computed in Python following MATFX (commit b825115); sweep QC applies the Methods' criteria
+    1 to 4 (Analysis of electrophysiological features) but not the manual test-pulse curation, and tau
+    uses a single exponential with offset. Per-cell agreement with the Source Data is printed in the etype-labels
+    cells.
+  assumed: true
+- claim: fig5b-adaptation
+  outcome: not_reproduced
+  notebook: reproduce_feyerabend_2026.ipynb
+  output: claim:fig5b-adaptation
+  measured:
+  - 0.24
+  - 0.3
+  - 0.47
+  - 0.42
+  notes: '(a) AdaRatB1BLast: EXC 0.24 against 0.30, FSI 0.47 against 0.42, corrected p = 0.056 for both,
+    NFSI p = 0.60. (b) AdaIdx: medians 0.005 to 0.04, no difference (p >= 0.28). (c) AdaRatB1B2: EXC 0.435
+    against 0.54 (p = 0.003), NFSI differ (p = 0.02), FSI do not (p = 0.70). No reading gives the medians
+    or the tests. The Source Data''s Figure 5 ''AdaptationRate'' has the claimed medians (EXC 0.775 and
+    0.67, FSI 0.46 and 0.585) but equals none of the three measures within 0.01 for more than 6% of 372
+    cells; 1 minus AdaRatB1BLast gives medians 0.76 and 0.70 (EXC), 0.53 and 0.58 (FSI), with corrected
+    p = 0.056. The paper''s measure is asked of the authors (finding 9).'
+  deviations:
+  - The e-type labels come from the paper's Source Data, linked to the files through feature values (claim
+    etype-labels), since no identifier is shared; the claim's results rest on that link, which assigned
+    456 of 464 labels.
+  - Cells without a layer in the dataset (333 of the 456 linked cells) are kept in the cross-area set;
+    the paper does not say how it treated cells without a layer, and only keeping them gives about 450
+    cells (Results, Features of e-types, paragraph 1). Assumed.
+  - Features are computed in Python following MATFX (commit b825115); sweep QC applies the Methods' criteria
+    1 to 4 (Analysis of electrophysiological features) but not the manual test-pulse curation, and tau
+    uses a single exponential with offset. Per-cell agreement with the Source Data is printed in the etype-labels
+    cells.
+  assumed: true
+- claim: fig5d-burst-adaptation-correlation
+  outcome: not_reproduced
+  notebook: reproduce_feyerabend_2026.ipynb
+  output: claim:fig5d-burst-adaptation-correlation
+  measured:
+  - -0.488
+  - 0.12
+  - -0.52
+  - -0.029
+  notes: 'Measured is the first reading (Methods burst index, AdaRatB1BLast): V1 EXC rho -0.488, LPFC
+    EXC 0.120, LPFC FSI tau -0.520, V1 FSI -0.029. With AdaIdx the EXC pattern appears (V1 rho 0.638,
+    p = 3e-10; LPFC 0.139, p = 0.27) but rho is outside 0.566 plus or minus 0.057 and the LPFC FSI correlation
+    is significant (tau 0.647, p = 7e-5). AdaRatB1B2 gives significant correlations in both EXC groups.
+    No reading meets the criterion.'
+  deviations:
+  - The e-type labels come from the paper's Source Data, linked to the files through feature values (claim
+    etype-labels), since no identifier is shared; the claim's results rest on that link, which assigned
+    456 of 464 labels.
+  - Cells without a layer in the dataset (333 of the 456 linked cells) are kept in the cross-area set;
+    the paper does not say how it treated cells without a layer, and only keeping them gives about 450
+    cells (Results, Features of e-types, paragraph 1). Assumed.
+  - Features are computed in Python following MATFX (commit b825115); sweep QC applies the Methods' criteria
+    1 to 4 (Analysis of electrophysiological features) but not the manual test-pulse curation, and tau
+    uses a single exponential with offset. Per-cell agreement with the Source Data is printed in the etype-labels
+    cells.
+  assumed: true
+- claim: fig5c-lpfc-fsi-rheobase-bursts
+  outcome: not_reproduced
+  notebook: reproduce_feyerabend_2026.ipynb
+  output: claim:fig5c-lpfc-fsi-rheobase-bursts
+  measured: 4
+  notes: 'Reading (a): 4 of 18 LPFC FSI and 0 of 15 V1 FSI fire three or more APs at rheobase with a first
+    ISI below the mean of the rest. Reading (b): 11 of 18 and 2 of 15 fire two or more. Neither gives
+    3 with none in V1.'
+  deviations:
+  - The e-type labels come from the paper's Source Data, linked to the files through feature values (claim
+    etype-labels), since no identifier is shared; the claim's results rest on that link, which assigned
+    456 of 464 labels.
+  - Cells without a layer in the dataset (333 of the 456 linked cells) are kept in the cross-area set;
+    the paper does not say how it treated cells without a layer, and only keeping them gives about 450
+    cells (Results, Features of e-types, paragraph 1). Assumed.
+  - Features are computed in Python following MATFX (commit b825115); sweep QC applies the Methods' criteria
+    1 to 4 (Analysis of electrophysiological features) but not the manual test-pulse curation, and tau
+    uses a single exponential with offset. Per-cell agreement with the Source Data is printed in the etype-labels
+    cells.
+  assumed: true
+- claim: fsi-burst-latency-ahp
+  outcome: not_reproduced
+  notebook: reproduce_feyerabend_2026.ipynb
+  output: claim:fsi-burst-latency-ahp
+  measured:
+  - 0.311
+  - 0.262
+  notes: Over 33 FSI, Spearman's rho of burst index with rheobase latency 0.311 (p = 0.078), with hero
+    latency 0.100, with the fast AHP trough 0.262 (p = 0.14) and the slow trough 0.155 (p = 0.39). Measured
+    lists latency and the fast trough, the first readings.
+  deviations:
+  - The e-type labels come from the paper's Source Data, linked to the files through feature values (claim
+    etype-labels), since no identifier is shared; the claim's results rest on that link, which assigned
+    456 of 464 labels.
+  - Cells without a layer in the dataset (333 of the 456 linked cells) are kept in the cross-area set;
+    the paper does not say how it treated cells without a layer, and only keeping them gives about 450
+    cells (Results, Features of e-types, paragraph 1). Assumed.
+  - Features are computed in Python following MATFX (commit b825115); sweep QC applies the Methods' criteria
+    1 to 4 (Analysis of electrophysiological features) but not the manual test-pulse curation, and tau
+    uses a single exponential with offset. Per-cell agreement with the Source Data is printed in the etype-labels
+    cells.
+  assumed: true
+- claim: fig5f-rheobase-model-fit
+  outcome: reproduced
+  notebook: reproduce_feyerabend_2026.ipynb
+  output: claim:fig5f-rheobase-model-fit
+  measured:
+  - 0.795
+  - 0.722
+  notes: Adjusted R2 0.795 (EXC, 177 cells) and 0.722 (FSI, 33), F p < 1e-9; over all classified cells
+    0.794 (185) and 0.751 (36).
+  deviations:
+  - The e-type labels come from the paper's Source Data, linked to the files through feature values (claim
+    etype-labels), since no identifier is shared; the claim's results rest on that link, which assigned
+    456 of 464 labels.
+  - Cells without a layer in the dataset (333 of the 456 linked cells) are kept in the cross-area set;
+    the paper does not say how it treated cells without a layer, and only keeping them gives about 450
+    cells (Results, Features of e-types, paragraph 1). Assumed.
+  - Features are computed in Python following MATFX (commit b825115); sweep QC applies the Methods' criteria
+    1 to 4 (Analysis of electrophysiological features) but not the manual test-pulse curation, and tau
+    uses a single exponential with offset. Per-cell agreement with the Source Data is printed in the etype-labels
+    cells.
+  assumed: true
+- claim: fig5f-residual-burst-correlation
+  outcome: partially_reproduced
+  notebook: reproduce_feyerabend_2026.ipynb
+  output: claim:fig5f-residual-burst-correlation
+  measured:
+  - -0.452
+  - 0.303
+  notes: FSI residuals against burst index rho -0.452 (p = 0.0083, cross-area) or -0.463 (p = 0.0045,
+    all classified); EXC 0.303 or 0.316 (p < 0.001). The FSI rho is within tolerance (with p below 0.008
+    in the second reading); the EXC rho is weaker than 0.352 minus 0.035 in both. Both correlations are
+    present with the claimed signs; the criterion has no partial rule, and the outcome is partial because
+    one is weaker.
+  deviations:
+  - The e-type labels come from the paper's Source Data, linked to the files through feature values (claim
+    etype-labels), since no identifier is shared; the claim's results rest on that link, which assigned
+    456 of 464 labels.
+  - Cells without a layer in the dataset (333 of the 456 linked cells) are kept in the cross-area set;
+    the paper does not say how it treated cells without a layer, and only keeping them gives about 450
+    cells (Results, Features of e-types, paragraph 1). Assumed.
+  - Features are computed in Python following MATFX (commit b825115); sweep QC applies the Methods' criteria
+    1 to 4 (Analysis of electrophysiological features) but not the manual test-pulse curation, and tau
+    uses a single exponential with offset. Per-cell agreement with the Source Data is printed in the etype-labels
+    cells.
+  assumed: true
+- claim: table1-other-area-differences
+  outcome: not_reproduced
+  notebook: reproduce_feyerabend_2026.ipynb
+  output: claim:table1-other-area-differences
+  measured:
+  - 19.18
+  - 22.235
+  - 0.05
+  - 0.123
+  - 113.51
+  - 126.9
+  - 40.25
+  - 14.58
+  - -65.235
+  - -65.76
+  - 77.21
+  - 86.075
+  - 22.515
+  - 28.355
+  notes: 'Three of seven comparisons hold: EXC median instantaneous rate (19.18 against 22.235 Hz, p =
+    0.003), NFSI DFRP90 (77.21 against 86.075, p = 0.042) and DFRIQR (22.515 against 28.355, p = 0.004).
+    EXC fI-slope 0.05 against 0.123 (p < 1e-4; LPFC median outside 0.06 plus or minus 0.006); FSI median
+    rate 113.51 against 126.9 (p = 0.17); FSI latency 40.25 against 14.58 ms (p = 0.002; LPFC median outside
+    34.16 plus or minus 3.4); NFSI RMP -65.235 against -65.76 mV (p = 0.27). The criterion''s partial
+    rule needs four.'
+  deviations:
+  - The e-type labels come from the paper's Source Data, linked to the files through feature values (claim
+    etype-labels), since no identifier is shared; the claim's results rest on that link, which assigned
+    456 of 464 labels.
+  - Cells without a layer in the dataset (333 of the 456 linked cells) are kept in the cross-area set;
+    the paper does not say how it treated cells without a layer, and only keeping them gives about 450
+    cells (Results, Features of e-types, paragraph 1). Assumed.
+  - Features are computed in Python following MATFX (commit b825115); sweep QC applies the Methods' criteria
+    1 to 4 (Analysis of electrophysiological features) but not the manual test-pulse curation, and tau
+    uses a single exponential with offset. Per-cell agreement with the Source Data is printed in the etype-labels
+    cells.
+  assumed: true
+- claim: fig6b-exc-dendrite-length
+  outcome: partially_reproduced
+  notebook: reproduce_feyerabend_2026.ipynb
+  output: claim:fig6b-exc-dendrite-length
+  measured:
+  - 3301.3
+  - 1823.1
+  - 2679.4
+  - 1795.3
+  notes: '20 reconstructions have an apical dendrite (15 LPFC, 5 V1; the paper had 20 and 11); 20 of their
+    apical lengths equal a Source Data Figure 6 value within 1 um. LPFC against V1: apical 3301 against
+    1823 um (uncorrected p = 0.025), basal 2679 against 1795 um (p = 0.019); BH over six features 0.051
+    for both. Only the LPFC basal median is within tolerance. LPFC dendrites are longer, as claimed, but
+    the medians and corrected tests do not meet the criterion.'
+  deviations:
+  - 'Pyramidal cells are the reconstructions with an apical dendrite (Methods, Histology: EXC by morphology);
+    11 of them have no DendriticType in the files.'
+  - The BH family is six features, Supplementary Table 3's seven without soma depth, which the dataset
+    lacks; uncorrected p is shown.
+- claim: fig6b-exc-dendrite-endings
+  outcome: partially_reproduced
+  notebook: reproduce_feyerabend_2026.ipynb
+  output: claim:fig6b-exc-dendrite-endings
+  measured:
+  - 27
+  - 17
+  - 26
+  - 18
+  notes: Apical endings 27 against 17 (uncorrected p = 0.014), basal 26 against 18 (p = 0.035); BH 0.051
+    and 0.052. The basal medians are within tolerance; the apical medians are just outside (24.5 plus
+    or minus 2.45, 15 plus or minus 1.5). More endings in LPFC, as claimed, without the corrected significance.
+  deviations:
+  - Same cells and BH family as fig6b-exc-dendrite-length.
+- claim: fig6b-exc-soma-depth
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_feyerabend_2026.ipynb
+  output: finding-swc-count
+  notes: 'The files hold no soma depth, pia position or cortical thickness: the histology table has SomaLayerLoc,
+    DendriticType and PyrID only, and the SWC coordinates have no pia reference.'
+- claim: fig6c-soma-depth-basal-length
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_feyerabend_2026.ipynb
+  output: finding-swc-count
+  notes: Needs soma depth, which the files do not hold (as fig6b-exc-soma-depth).
+- claim: fig6f-fsi-axon
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_feyerabend_2026.ipynb
+  output: claim:fig6f-fsi-axon
+  notes: The dataset holds 24 of the paper's 45 reconstructions; only 2 are labelled FSI, both in V1,
+    and no LPFC FSI is reconstructed, so the area comparison cannot be made.
+- claim: fig6e-fsi-dendrite-no-difference
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_feyerabend_2026.ipynb
+  output: claim:fig6f-fsi-axon
+  notes: 'As fig6f-fsi-axon: no reconstructed LPFC FSI in the dataset.'
+- claim: sfig2-amplifier-ap-height
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notebook: reproduce_feyerabend_2026.ipynb
+  output: claim:sfig2-amplifier-ap-height
+  notes: The criterion takes aspiny cells from the dataset's histology; no LPFC cell recorded with the
+    HEKA amplifier (40) or the unnamed Göttingen amplifier (115) has a dendritic type in the files. As
+    a variant, not used to judge, interneuron labels (NFSI and FSI) in place of aspiny cells give a higher
+    AP height with HEKA (83.2 against 60.0 mV, p = 5e-13) and no difference in AP half-width (p = 0.19),
+    as the paper states.
+findings:
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: Three files of subject M24G (sessions 20240917T134019, 141100 and 145215) give the electrode
+    location as NA. The dataset therefore counts 211 V1 cells against the paper's 214; the paper's Source
+    Data place all three in V1.
+  notebook: reproduce_feyerabend_2026.ipynb
+  output: finding-area-missing
+- kind: data_missing
+  about: data
+  severity: major
+  statement: 'The histology is missing for most cells: DendriticType is given for 110 of 483 files and
+    SomaLayerLoc for 131, against 212 dendritic types and 179 layers in the paper''s Source Data (Figure
+    1). None of the 278 Göttingen files has a dendritic type or layer, including 11 with a reconstruction.
+    The layer selection of the cross-area analysis, the dendritic-type comparisons and the amplifier comparison
+    in aspiny cells cannot be made from the files.'
+  notebook: reproduce_feyerabend_2026.ipynb
+  output: finding-histology-sparse
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: One file (sub-A29W, session 20230111T154049) gives its SomaLayerLoc as 'S', which names no
+    layer.
+  notebook: reproduce_feyerabend_2026.ipynb
+  output: finding-layer-code
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: 'The histology column PyrID carries the description of DendriticType (''Dendritic type of
+    the cell: either aspiny or spiny''); its values (0, 1, NA) are not defined. They mostly follow DendriticType
+    (1 for spiny), with exceptions.'
+  notebook: reproduce_feyerabend_2026.ipynb
+  output: finding-pyrid-description
+- kind: data_missing
+  about: data
+  severity: major
+  statement: The files hold 24 reconstructions (17 PFC, 7 V1) against the paper's 45 (31 EXC and 14 FSI);
+    only 2 are of FSI, both in V1, so the FSI morphology comparison cannot be made. No soma depth is stored,
+    so the soma depth comparison and its correlations cannot be made.
+  notebook: reproduce_feyerabend_2026.ipynb
+  output: finding-swc-count
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: The 147 files of the Institute for Neuroanatomy describe their amplifier only as 'Patch clamp
+    amplifier'; the paper names npi SEC-10LX or SEC-05X amplifiers and uses 9 amplifier levels in its
+    mixed model, while the files allow 7.
+  notebook: reproduce_feyerabend_2026.ipynb
+  output: finding-amplifier-unnamed
+- kind: identifier_missing
+  about: data
+  severity: major
+  statement: 'The files do not hold the paper''s e-type labels (EXC, FSI, NFSI), on which all its cross-area
+    analyses rest, and no identifier links them to the paper''s per-cell Source Data: the files'' numeric
+    cell_id values appear nowhere in the Source Data, whose 70 named marmoset cells use names like A09_MM_A1_C04.
+    Labels could be attached only by matching feature values (456 of 464).'
+  notebook: reproduce_feyerabend_2026.ipynb
+  output: finding-no-cell-identifier
+- kind: methods_unavailable
+  about: paper
+  statement: Question for the authors. The Methods and MATFX define the burst index on the hero sweep,
+    but the per-cell burst indices in the Source Data (Table 1 sheet) equal the hero-sweep value computed
+    from the files for only 16% of cells; a mean over the passing sweeps up to the hero sweep matches
+    43%. How were the published burst indices computed? With the mean, the FSI area difference of Figure
+    5A is found; with the hero sweep it is not.
+  notebook: reproduce_feyerabend_2026.ipynb
+  output: claim:fig5a-burst-index
+- kind: methods_unavailable
+  about: paper
+  statement: Question for the authors. Which measure is the 'adaptation ratio' of Figure 5B and the Results
+    (Table 1 'adap. index')? The Source Data's Figure 5 'AdaptationRate' gives the published medians but
+    equals none of MATFX's measures (AdaRatB1BLast, AdaRatB1B2, AdaIdx) for more than 6% of cells, while
+    the Source Data's Table 1 'AdaptationIndex' equals AdaIdx.
+  notebook: reproduce_feyerabend_2026.ipynb
+  output: claim:fig5b-adaptation
+- kind: selection_undocumented
+  about: paper
+  statement: The paper removes cells deeper than layer III, leaving 450, but does not say how cells without
+    a layer were treated. Most cells have no layer, and the 450 cells of the Source Data (Figure 4) include
+    4 that the files place in layer 4 or deeper while 16 cells left out have no deep layer in the files.
+  notebook: reproduce_feyerabend_2026.ipynb
+  output: claim:etype-labels
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: The stimulus series are described as generated from the protocol settings, but in 105 files
+    (the Göttingen recordings) they are recorded currents that include a holding current, offset by up
+    to 434 pA before the pulse. The step sizes agree with the recordings table within 5 pA.
