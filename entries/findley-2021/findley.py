@@ -192,13 +192,14 @@ def exclude_sniffs(sniffs: pd.DataFrame, by: str | None) -> pd.DataFrame:
 
 def label_epochs(times: np.ndarray, trials: pd.DataFrame) -> tuple[np.ndarray, np.ndarray]:
     """For each time, the trial it falls in (start to stop) and the ITI it falls in (a stop to the
-    next start), as trial indices, or -1."""
+    next start), as trial indices, or -1. Times before the first start or after the last stop are
+    in neither."""
     st = trials["start_time"].to_numpy()
     sp = trials["stop_time"].to_numpy()
     i = np.searchsorted(st, times, side="right") - 1
     ok = i >= 0
     in_trial = np.where(ok & (times < sp[np.clip(i, 0, None)]), i, -1)
-    nxt = np.r_[st[1:], np.inf]
+    nxt = np.r_[st[1:], -np.inf]
     in_iti = np.where(ok & (times >= sp[np.clip(i, 0, None)]) & (times < nxt[np.clip(i, 0, None)]), i, -1)
     return in_trial, in_iti
 
