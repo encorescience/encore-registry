@@ -32,19 +32,25 @@ reasoning and the differences from the paper's method.
 The record, with the reasons and the differences from the paper's method, is
 [`attempts/xiao-2024-01.yaml`](../../attempts/xiao-2024-01.yaml).
 
-Checks made on the data: counts of sessions, subjects, hours, units and fixations against the paper
-and the dandiset description; units, ranges and sampling of the variables used (raster rows at 1 ms,
-fixation positions and durations, presentation durations, image sizes); recordings deposited twice
-(none share raster length, presentation and fixation counts); the rasters' starting time (0 s in
-every session) and the presentation positions (-11 to 11 dva, consistent with dva since a median
-92.8% of fixations measured from them land inside the image); and the shared clock of rasters,
+Checks made on the data: counts of sessions, subjects, hours and fixations against the paper and the
+dandiset description (the units after the code's and the Methods' unit rules, 66,745 and 63,734, are
+0.7% above and 3.8% below the paper's 66,260); units, ranges and sampling of the variables used (raster
+rows at 1 ms, fixation positions and durations, presentation durations, image sizes); recordings
+deposited twice (none share raster length, presentation and fixation counts); the rasters' starting
+time (0 s in every session) and the presentation positions (-11 to 11 dva, consistent with dva since a
+median 92.8% of fixations measured from them land inside the image); and the shared clock of rasters,
 presentations and fixations, by the rate rise after image onset (412 of 418 sessions with 1.5-s
 presentations) and by current-return self-consistency rising after fixation onset (650 of 679
 sessions). Neither check passed in 11 sessions, where the clock is not established: Bf210826,
 Ot200324, Ot200422, Ot200425, Ot200426, Ot200429, Pa210616_2, Re200908, Sw200320, Ve210413 and
-Ve210414; most have few return pairs, and the selection of fig3b changes little without them.
+Ve210414. Six of them have at most 37 return pairs and five have 639 to 20,697 (Re200908, 142 min). A
+scan over offsets of -10 to 10 s between rasters and behaviour shows a response to image onsets in 7
+of the 11, and no clear response at any offset in Bf210826, Re200908, Ve210413 and Ve210414, nor in
+Re200911 and Re200923, which passed one check; the code's list of visually selective units has none in
+the three Re sessions. Without the 11 sessions, fig3b, fig1g, fig3h, fig4a and fig4c give the same
+outcomes.
 
-- `reproduce_xiao_2024.ipynb`: the analysis. It takes about 35 minutes, most of it streaming the 679
+- `reproduce_xiao_2024.ipynb`: the analysis. It takes about 45 minutes, most of it streaming the 679
   raster and image files with six workers.
 - `xiao2024.py`: loading the files, linking them to the code's tables, the fixation selection, the
   self-consistency measures and the population statistics of the paper's code. Other notebooks on

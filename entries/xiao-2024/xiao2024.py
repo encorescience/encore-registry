@@ -712,6 +712,48 @@ def process_session(row, tables, seed, n_perm=0, n_perm_diff=0, example=None, ex
     return out
 
 
+def offset_scan(row, tables, seed, offsets=np.arange(-10000, 10001, 100), width=200):
+    """Clock check of one session over a range of offsets (ms). For each offset: the self-consistency
+    of the window [t + offset, t + offset + width) after the selected fixations' onsets, for return
+    pairs (within 1 dva) and same-image pairs, means over units, and the population rate in the same
+    window after image onsets."""
+    rng = np.random.default_rng(seed)
+    with open_asset(row["image"]) as f:
+        img = read_image_file(f)
+    fix = fixation_table(img, eye_latency(row["code"], tables))
+    t_on = img["pres"]["t0"].values * 1e3
+    with open_asset(row["main"]) as f:
+        d = f["processing/ecephys/rasters/data"][()]
+    T, nu = d.shape
+    fsel = select_fixations(fix, img["size_dva"], T)
+    sf = fix.iloc[fsel]
+    pos = sf[["rx", "ry"]].values
+    pc = subsample_pairs(return_pairs(sf["image"].values, pos, 1.0), rng)
+    ps = subsample_pairs(return_pairs(sf["image"].values, np.zeros_like(pos), 1.0), rng)
+    t_fix = sf["t0"].values
+    rc, rs, rate = (np.full((len(offsets), nu), np.nan) for _ in range(3))
+    for j in range(nu):
+        cs = np.zeros(T + 1, np.int64)
+        np.cumsum(d[:, j], out=cs[1:])
+        R = window_rates(cs, t_fix[:, None] + offsets, width)
+        rc[:, j], rs[:, j] = pair_r(R, pc), pair_r(R, ps)
+        rate[:, j] = window_rates(cs, t_on[:, None] + offsets, width).mean(0)
+    with np.errstate(invalid="ignore"):
+        return dict(code=row["code"], offsets=offsets, rsc=np.nanmean(rc, 1), rsame=np.nanmean(rs, 1),
+                    rate=rate.mean(1), n_pairs=len(pc), n_units=nu, minutes=T / 6e4)
+
+
+def _scan_worker(args):
+    return offset_scan(*args)
+
+
+def scan_sessions(rows, tables, seed, workers=6):
+    """offset_scan over sessions in parallel, session k with default_rng([seed, k])."""
+    from concurrent.futures import ProcessPoolExecutor
+    with ProcessPoolExecutor(workers) as pool:
+        return list(pool.map(_scan_worker, [(r, tables, [seed, k]) for k, (_, r) in enumerate(rows.iterrows())]))
+
+
 def _worker(args):
     row, tables, seed, n_perm, n_perm_diff, example, extra, seeds_4c = args
     import os
