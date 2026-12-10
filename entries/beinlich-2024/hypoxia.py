@@ -39,6 +39,10 @@ Where the parameters come from (claims file header, D1 to D9, which cites the Me
   End - Start (lines 1161 to 1238). See code_filters. The code's amplitude rule (no event above
   2.5) only sets a flag that the pooling script does not use (GetHypoxicEventsStats.m, filter
   commented out), so it is not applied. The manual curation cannot be repeated.
+- Variant ("methods_b"): the "methods" detection followed by the same filters and event start
+  and end, which the header's readings do not combine; shown for the KX recordings only. The
+  filters run on the methods z stack (no temporal smoothing), whose units differ from the
+  code's, so the 0.015 tolerance of Start and End is not calibrated for it.
 - In all: the 20-pixel border is clipped and the percentile taken over the clipped frame, a
   region with more than half its pixels outside the active area is dropped, and tracking joins a
   later region to a pocket when their overlap exceeds 60% of either (the pocket's union of pixels
@@ -83,7 +87,8 @@ READINGS = {
     "methods": dict(percentile=98, mask="methods", zscore="pixel", tsmooth=False),
     "code": dict(percentile=99, mask="code", zscore="code", tsmooth=True),
 }
-# "code_b" is derived from the "code" detection by code_filters (D5 b, D7 b).
+# "code_b" is derived from the "code" detection by code_filters (D5 b, D7 b); "methods_b", a
+# variant, from the "methods" detection the same way.
 CORR_MERGE = 0.8             # code: Trace_Convo_CrossCor_High threshold
 NOISE_PCT = 90               # code: prctile(Trace_Convo_CrossCor_High_sum, 90)
 PIX_MERGE = 0.7              # code: overlap of pixel sets for merging
@@ -555,17 +560,19 @@ def _table(ev, amp):
     return df
 
 
-def analyse(path, series=None, readings=("methods", "code", "code_b"), frames=None,
+def analyse(path, series=None, readings=("methods", "code", "code_b", "methods_b"), frames=None,
             keep_traces=False):
     """Run the detection on one recording under each reading. Returns a dict per reading with
     the events table, per-frame counts and covered pixels, and recording facts. "code_b" is
-    derived from the "code" detection (code_filters)."""
+    derived from the "code" detection (code_filters), and "methods_b", a variant, from the
+    "methods" detection the same way (the filters on the methods z stack, which has no temporal
+    smoothing)."""
     raw, px, comments, t_read = load_stack(path, series, frames)
     T, H, W = raw.shape
     wf = raw.reshape(T, -1).mean(axis=1, dtype=np.float64)
     out = dict(path=path, px=px, T=T, H=H, W=W, comments=comments, t_read=t_read,
                whole_field=wf, mean_frame=raw.mean(axis=0, dtype=np.float64).astype(np.float32))
-    for name in [r for r in readings if r != "code_b"]:
+    for name in [r for r in readings if not r.endswith("_b")]:
         r = READINGS[name]
         t0 = time.time()
         z = detrend(raw.astype(np.float32))
@@ -587,7 +594,7 @@ def analyse(path, series=None, readings=("methods", "code", "code_b"), frames=No
                          seconds=time.time() - t0, **extra)
         if keep_traces:
             out[name]["labels"] = labels
-        if name == "code" and "code_b" in readings:
+        if f"{name}_b" in readings:
             t0 = time.time()
             pockets, _tr, cev = code_filters(z, labels, rois)
             pev = events_from_rois([([(f, k) for f, ks in p.items() for k in ks], None)
@@ -606,14 +613,39 @@ def analyse(path, series=None, readings=("methods", "code", "code_b"), frames=No
                 e.update(det_start=e["start"], det_dur=e["dur"], start=c["start"], end=c["end"],
                          dur=c["dur"])
             df = _table(pev, amp)
-            out["code_b"] = dict(events=df, count=cnt, covered_px=cov,
-                                 active_px=out["code"]["active_px"],
-                                 active_px_clip=out["code"]["active_px_clip"],
-                                 n_rois_all=len(pockets),
-                                 n_rois_events=int(df["roi"].nunique()) if len(df) else 0,
-                                 seconds=time.time() - t0)
+            out[f"{name}_b"] = dict(events=df, count=cnt, covered_px=cov,
+                                    active_px=out[name]["active_px"],
+                                    active_px_clip=out[name]["active_px_clip"],
+                                    n_rois_all=len(pockets),
+                                    n_rois_events=int(df["roi"].nunique()) if len(df) else 0,
+                                    seconds=time.time() - t0)
         del z
     return out
+
+
+def square_events(stack, px, side_um, thr=-0.206, dmin=MIN_DUR, dmax=MAX_DUR):
+    """figs9 reading (b) with a grid in place of manually drawn squares: the frame inside the
+    20-pixel border is tiled with squares of side_um (rounded to pixels); each square's mean
+    trace is divided by its 3rd-degree polynomial trend (as the detection detrends), and the
+    square counts when dB/B stays at or below thr (-20.6%, the claims file) for 3 to 150
+    consecutive frames. The grid and the square sides are this attempt's choice (the paper's
+    squares were drawn by hand, fig. S9B, and their size is not given). Returns the number of
+    squares, the fraction that count and the median of each square's lowest dB/B."""
+    s = max(1, int(round(side_um / px)))
+    T, X, Y = stack.shape
+    tr = np.array([stack[:, x:x + s, y:y + s].mean(axis=(1, 2), dtype=np.float64)
+                   for x in range(BORDER, X - BORDER - s + 1, s)
+                   for y in range(BORDER, Y - BORDER - s + 1, s)])
+    V = np.vander(np.linspace(-1, 1, T), 4)
+    coef, *_ = np.linalg.lstsq(V, tr.T, rcond=None)
+    dbb = tr / (V @ coef).T - 1
+    hit = np.zeros(len(dbb), bool)
+    for i, row in enumerate(dbb):
+        d = np.diff(np.r_[0, (row <= thr).astype(np.int8), 0])
+        lens = np.flatnonzero(d == -1) - np.flatnonzero(d == 1)
+        hit[i] = bool(((lens >= dmin) & (lens <= dmax)).any())
+    return dict(side_px=s, squares=len(dbb), fraction=float(hit.mean()),
+                median_lowest=float(np.median(dbb.min(axis=1))))
 
 
 # ---------------------------------------------------------------------------

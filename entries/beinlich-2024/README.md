@@ -17,8 +17,12 @@ outcomes, with their reasons, are in
 detection runs under three readings: the Methods' parameters, the published code's parameters,
 and the code's parameters with its automatic filters and its event start and end (`code_b`).
 Under `code_b` the KX counts, durations and sizes come close to the paper's, and most of the
-reproduced claims rest on it; the amplitudes stay far below the paper's (4 to 10% against 27%),
-and the manual curation of the code cannot be repeated.
+reproduced claims rest on it; the amplitudes stay far below the paper's (KX mean decreases of
+2.8 to 6.7% under the Methods' and the code's parameters, and under `code_b` 6.1% with the
+minimum and -0.01% with the mean, against 27.2%), and the manual curation of the code cannot be
+repeated. Changes of outcome are proposed for a third verification round:
+fig4m-burden-lower-when-running to not reproduced and figs9-no-pockets-in-mneongreen to
+partially reproduced.
 
 Checks made: the counts of recordings, mice and frames per experiment against the claims
 file; pixel sizes from the files' comments; the clock of the electrode against BLI (lag by
@@ -26,7 +30,8 @@ cross-correlation, and the camera offset from the pulses on the electrode's anal
 the air-puff times against the BLI response (the response at the puff times against times
 shifted by 30 s, and the phase of the periodic response); the CO2 and O2 periods of the files
 against the whole-field BLI; the active area on raw and detrended frames; the registration of
-the vessel annotations against the mean BLI frame.
+the vessel annotations against the mean BLI frame; the image series names (none denoised; the
+sub-FB2315 series named after FB2314, with images that differ from FB2314's).
 
 - `reproduce_beinlich_2024.ipynb`: data check, O2 calibration, whisker stimulation, whole-field
   BLI in hypercapnia and hyperoxia, and the findings about the dataset (about 25 minutes).
