@@ -159,8 +159,9 @@ def estimate_nodes(xy: np.ndarray) -> np.ndarray:
 class Track:
     """Linearized X-maze with 2-cm bins, graph distances and the random-walk transition."""
 
-    def __init__(self, nodes: np.ndarray):
+    def __init__(self, nodes: np.ndarray, movement_var: float = MOVEMENT_VAR):
         self.nodes = nodes
+        self.movement_var = movement_var
         self.len = np.array([np.linalg.norm(nodes[b] - nodes[a]) for a, b in EDGES])
         starts, s = [], 0.0
         for i, L in enumerate(self.len):
@@ -182,6 +183,11 @@ class Track:
         a = np.array([nodes[EDGES[e][0]] for e in self.edge_of])
         b = np.array([nodes[EDGES[e][1]] for e in self.edge_of])
         self.xy = a + (b - a) * self.frac[:, None]
+        # position of each bin on the code's linear axis in bins, with the 15-cm buffer
+        # (EDGE_SPACING, 8 bins) left empty between edges not adjacent on the maze; used so
+        # that rate-map smoothing and field runs do not join bins across that buffer
+        gap = np.r_[0, np.cumsum([int(np.ceil(sp / PLACE_BIN_CM)) for sp in EDGE_SPACING])]
+        self.ext = np.arange(self.n) + gap[self.edge_of]
         self._distances()
         self._transition()
 
@@ -204,7 +210,7 @@ class Track:
 
     def _transition(self):
         """RandomWalk(movement_var=1): Gaussian of graph distance, rows normalised (code)."""
-        k = np.exp(-self.dist ** 2 / (2 * MOVEMENT_VAR))
+        k = np.exp(-self.dist ** 2 / (2 * self.movement_var))
         k[k < 1e-12] = 0
         k /= k.sum(axis=1, keepdims=True)
         self.rw = sparse.csr_matrix(k)
@@ -507,10 +513,18 @@ def spatial_info_at_rate(s: dict, rate: float, units: np.ndarray, tmax: float = 
 
 
 def fit_frame_rate(s: dict, units: np.ndarray):
-    """Scan frame rates from 1 below to 1.5 above the stated one in 0.05 steps and return the
-    one with the highest spatial information (finding-frame-rate in the notebook)."""
+    """Scan frame rates from 1 below to 1.5 above the stated one in 0.05 steps, then from 0.05
+    below to 0.05 above the best in 0.01 steps, and return the rate with the highest spatial
+    information (finding-frame-rate in the notebook), the rates scanned and their values."""
     rates = np.round(np.arange(s["rate"] - 1.0, s["rate"] + 1.5001, 0.05), 3)
     si = np.array([spatial_info_at_rate(s, r, units) for r in rates])
+    best = rates[np.nanargmax(si)]
+    fine = np.round(np.arange(best - 0.05, best + 0.0501, 0.01), 3)
+    fine = fine[~np.isin(fine, rates)]
+    rates = np.r_[rates, fine]
+    si = np.r_[si, [spatial_info_at_rate(s, r, units) for r in fine]]
+    o = np.argsort(rates)
+    rates, si = rates[o], si[o]
     return float(rates[np.nanargmax(si)]), rates, si
 
 
@@ -525,28 +539,38 @@ def set_frame_rate(s: dict, rate: float) -> dict:
 
 # ----------------------------------------------------------------------------- fields
 
-def movement_ratemap(S, pbin, move, n_bins):
-    """Firing rate per linear bin over movement bins (code, find_fields): counts over
-    occupancy in seconds, Gaussian smoothing sigma 1 bin."""
+def smooth_on_track(fr, ext):
+    """Gaussian smoothing, sigma 1 bin, along the code's linear axis: the bins are placed at
+    `ext` (Track.ext), the 15-cm buffers between edges hold zeros, as the code's rate map on the
+    linearized position does (code, find_fields)."""
     from scipy.ndimage import gaussian_filter1d
+    full = np.zeros((ext.max() + 1,) + fr.shape[1:])
+    full[ext] = fr
+    return gaussian_filter1d(full, 1, axis=0)[ext]
+
+
+def movement_ratemap(S, pbin, move, ext):
+    """Firing rate per linear bin over movement bins (code, find_fields): counts over
+    occupancy in seconds, Gaussian smoothing sigma 1 bin along the linear axis."""
+    n_bins = len(ext)
     idx = np.where(move & (pbin >= 0))[0]
     occ = np.bincount(pbin[idx], minlength=n_bins).astype(float) * BIN_S
     cnt = np.zeros((n_bins, S.shape[1]))
     Sm = S[idx].tocoo()
     np.add.at(cnt, (pbin[idx][Sm.row], Sm.col), Sm.data)
     fr = np.where(occ[:, None] > 0, cnt / np.maximum(occ[:, None], 1e-9), 0.0)
-    return gaussian_filter1d(fr, 1, axis=0), cnt, occ
+    return smooth_on_track(fr, ext), cnt, occ
 
 
-def find_fields(S, pbin, move, n_bins, rng, n_shuffles=1000):
+def find_fields(S, pbin, move, ext, rng, n_shuffles=1000):
     """Fields as the code's find_fields: smoothed movement rate map above the 95th percentile
     of 1,000 shuffles for at least 8 contiguous bins. The code permutes the animal's bin over
     movement time bins; here each cell's spikes are redrawn over the occupied bins in
     proportion to occupancy (multinomial), which is that permutation when no 2-ms bin holds
-    two spikes of a cell (assumption, for speed). Also returns spatial information in bits per
-    spike (Skaggs) from the unsmoothed map."""
-    from scipy.ndimage import gaussian_filter1d
-    fr_s, cnt, occ = movement_ratemap(S, pbin, move, n_bins)
+    two spikes of a cell (assumption, for speed). Bins are contiguous only along the code's
+    linear axis (`ext`, Track.ext), so a field does not run across the buffer between edges.
+    Also returns spatial information in bits per spike (Skaggs) from the unsmoothed map."""
+    fr_s, cnt, occ = movement_ratemap(S, pbin, move, ext)
     p = occ / occ.sum()
     n_sp = cnt.sum(axis=0).astype(int)
     fields, sizes, si = [], [], []
@@ -556,13 +580,13 @@ def find_fields(S, pbin, move, n_bins, rng, n_shuffles=1000):
             continue
         sh = rng.multinomial(n_sp[u], p, size=n_shuffles).T.astype(float)
         sh = np.where(occ[:, None] > 0, sh / np.maximum(occ[:, None], 1e-9), 0.0)
-        thr = np.percentile(gaussian_filter1d(sh, 1, axis=0), 95, axis=1)
+        thr = np.percentile(smooth_on_track(sh, ext), 95, axis=1)
         over = np.where(fr_s[:, u] > thr)[0]
         runs = []
         if len(over):
             a = b = over[0]
             for k in over[1:]:
-                if k == b + 1:
+                if k == b + 1 and ext[k] == ext[b] + 1:
                     b = k
                 else:
                     runs.append([a, b]); a = b = k
@@ -591,9 +615,166 @@ def runs_of(mask: np.ndarray):
 SEED_OFFSETS = (0, 1000, 2000, 3000, 4000)  # the claim's seed and four more (protocol)
 
 
+def movement_cv_map(B: dict, track: Track, move: np.ndarray, decode_mask: np.ndarray,
+                    train_mask: np.ndarray | None = None) -> np.ndarray:
+    """Decoded bin for every bin of `decode_mask` with 5-fold cross-validation (Methods,
+    Decoding: trained on 4/5 of the data, decoding the remaining 1/5). Folds are five
+    contiguous blocks of the session's bins (assumption: the code's folds are not in its
+    decoding cells); training uses `train_mask` (default: movement) outside the fold."""
+    T = len(B["t"])
+    train_mask = move if train_mask is None else train_mask
+    out = np.full(T, -1, np.int32)
+    for fold in np.array_split(np.arange(T), 5):
+        infold = np.zeros(T, bool)
+        infold[fold] = True
+        rate_i, _ = place_fields(B["S"], B["pbin"], train_mask & ~infold, track)
+        w = runs_of(infold & decode_mask)
+        if len(w) == 0:
+            continue
+        r_i = decode_bins(B, rate_i, track, w)
+        sel = infold & decode_mask
+        out[sel] = r_i["map"][sel]
+    return out
+
+
+def naive_bayes_map(B: dict, track: Track, move: np.ndarray, valid: np.ndarray):
+    """Naive Bayesian decoder (Methods, Decoding, ref. 48): spikes in 100-ms bins summed over a
+    sliding 1-s window (4 bins before, the bin, 5 after, Neural_Decoding's recommendation for
+    hippocampal data), trained on 100-ms bins during movement, 5-fold cross-validated as
+    movement_cv_map. Poisson likelihood of the 1-s counts under the 6-cm place fields of
+    place_fields with a uniform prior (assumption: the package's polynomial encoding model and
+    transition prior are not reproduced). Returns, per 100-ms bin, the decoded bin, the
+    animal's bin, and whether the bin is valid, plus its 2-ms index."""
+    T = len(B["t"])
+    nb = T // 50
+    centre = np.arange(nb) * 50 + 25
+    agg = sparse.csr_matrix((np.ones(nb * 50), (np.repeat(np.arange(nb), 50), np.arange(nb * 50))),
+                            shape=(nb, T))
+    C = (agg @ B["S"]).toarray()
+    cs = np.vstack([np.zeros((1, C.shape[1])), np.cumsum(C, axis=0)])
+    lo = np.clip(np.arange(nb) - 4, 0, nb)
+    hi = np.clip(np.arange(nb) + 6, 0, nb)
+    W = cs[hi] - cs[lo]
+    width = (hi - lo) * 50 * BIN_S
+    anim = B["pbin"][centre]
+    ok = valid[centre] & (anim >= 0)
+    out = np.full(nb, -1, np.int32)
+    for fold in np.array_split(np.arange(nb), 5):
+        infold2 = np.zeros(T, bool)
+        infold2[fold[0] * 50:(fold[-1] + 1) * 50] = True
+        rate_i, _ = place_fields(B["S"], B["pbin"], move & ~infold2, track)
+        lr = np.log(rate_i)
+        ll = W[fold] @ lr - width[fold, None] * rate_i.sum(axis=0)[None, :]
+        out[fold] = np.argmax(ll, axis=1)
+    return out, anim, ok, centre
+
+
+def decoder_variants(B: dict, track: Track, move: np.ndarray, bouts: np.ndarray, valid2: np.ndarray):
+    """Extended Data Fig. 3j to 3l (claim ed3jm-decoder-robust): the percent of immobile and of
+    moving time decoded > 20 cm away, and the percent of immobility bouts with any such bin,
+    under (a) the continuous dynamic with movement variance 6, (b) the decoder trained on all
+    times, (c) a naive Bayesian decoder. Every bin is decoded with 5-fold cross-validation, so
+    that training and decoded bins never overlap (Methods, Decoding)."""
+    T = len(B["t"])
+    imm = np.zeros(T, bool)
+    bid = np.full(T, -1)
+    for i, (a, b) in enumerate(bouts):
+        imm[a:b] = True
+        bid[a:b] = i
+    imm &= valid2
+    out = {}
+    for name, tr, train in (("movement variance 6", Track(track.nodes, 6.0), move),
+                            ("trained on all times", track, valid2)):
+        m = movement_cv_map(B, tr, move, imm | move, train_mask=train)
+        ok = (m >= 0) & (B["pbin"] >= 0)
+        d = np.full(T, np.nan)
+        d[ok] = tr.dist[m[ok], B["pbin"][ok]]
+        nl = d > NONLOCAL_CM
+        bi = imm & ok
+        anyb = pd.Series(nl[bi]).groupby(bid[bi]).any()
+        out[name] = dict(imm_nl=float(np.mean(nl[bi])), move_nl=float(np.mean(nl[move & ok])),
+                         bouts_nl=float(100 * anyb.mean()))
+    m, anim, ok, centre = naive_bayes_map(B, track, move, valid2)
+    d = np.full(len(m), np.nan)
+    d[ok] = track.dist[m[ok], anim[ok]]
+    nl = d > NONLOCAL_CM
+    im = ok & imm[centre]
+    mv = ok & move[centre]
+    anyb = pd.Series(nl[im]).groupby(bid[centre][im]).any()
+    out["naive Bayes"] = dict(imm_nl=float(np.mean(nl[im])), move_nl=float(np.mean(nl[mv])),
+                              bouts_nl=float(100 * anyb.mean()))
+    return out
+
+
+def fig2_summary(s: dict, units: np.ndarray, nodes: np.ndarray) -> dict:
+    """The Fig. 2 quantities of one session at the frame rate `s` carries: per immobility bout
+    whether any bin is nonlocal and the percent of nonlocal bins, the durations of nonlocal
+    runs (non-fragmented), and the movement decode with cross-validation. Used to show the
+    results at the stated frame rate next to the fitted one."""
+    track = Track(nodes)
+    B = bin_session(s, track, units)
+    move = (B["speed"] > SPEED_THRESH) & B["valid"] & (B["pbin"] >= 0)
+    rate, _ = place_fields(B["S"], B["pbin"], move, track)
+    bouts = immobility_bouts(B["t"], B["speed"], B["x"], B["y"], B["valid"])
+    res = decode_bins(B, rate, track, bouts)
+    T = len(B["t"])
+    imm = np.zeros(T, bool)
+    for a, b in bouts:
+        imm[a:b] = True
+    valid = imm & (B["pbin"] >= 0) & (res["map"] >= 0)
+    dist = np.full(T, np.nan)
+    dist[valid] = track.dist[res["map"][valid], B["pbin"][valid]]
+    nl = dist > NONLOCAL_CM
+    rows = []
+    for a, b in bouts:
+        v = valid[a:b]
+        if v.sum():
+            rows.append(dict(n=int(v.sum()), any_nl=bool(nl[a:b][v].any()), pct_nl=100 * nl[a:b][v].mean()))
+    runs = runs_of(valid & (res["state"] != 1) & nl)
+    m = movement_cv_map(B, track, move, move)
+    dm = track.dist[m[move], B["pbin"][move]]
+    return dict(bouts=pd.DataFrame(rows), nl_durs=(runs[:, 1] - runs[:, 0]) * BIN_S,
+                move_frac_nl=float(np.mean(dm > NONLOCAL_CM)), imm_frac_nl=float(np.mean(nl[valid])))
+
+
+def decode_check(asset_id: str, start_s: float = 600.0, length_s: float = 600.0) -> dict:
+    """Check of the windowed decoding (decode_bins, 1 s of context, uniform start) against one
+    continuous decode of a 10-minute stretch of the session, on the immobile bins of the bouts
+    that lie 30 s or more inside the stretch: agreement of the decoded bin, of the dynamic and
+    of the nonlocal label."""
+    s = load_session(asset_id)
+    units = np.where([is_mec(l) for l in s["unit_loc"]])[0]
+    r_, _, _ = fit_frame_rate(s, units)
+    s = set_frame_rate(s, r_)
+    track = Track(estimate_nodes(s["xy_s"]))
+    B = bin_session(s, track, units)
+    move = (B["speed"] > SPEED_THRESH) & B["valid"] & (B["pbin"] >= 0)
+    rate, _ = place_fields(B["S"], B["pbin"], move, track)
+    bouts = immobility_bouts(B["t"], B["speed"], B["x"], B["y"], B["valid"])
+    a0 = int(start_s / BIN_S)
+    b0 = min(len(B["t"]), a0 + int(length_s / BIN_S))
+    inner = bouts[(bouts[:, 0] >= a0 + 15000) & (bouts[:, 1] <= b0 - 15000)]
+    win = decode_bins(B, rate, track, inner)
+    log_rate = np.log(rate * BIN_S).astype(np.float32)
+    m, st, _, _ = decode_window(B["S"][a0:b0], log_rate, rate.sum(axis=0), track)
+    sel = np.zeros(len(B["t"]), bool)
+    for a, b in inner:
+        sel[a:b] = True
+    sel &= B["pbin"] >= 0
+    idx = np.where(sel)[0]
+    mw, mc = win["map"][idx], m[idx - a0]
+    nlw = track.dist[mw, B["pbin"][idx]] > NONLOCAL_CM
+    nlc = track.dist[mc, B["pbin"][idx]] > NONLOCAL_CM
+    return dict(bins=len(idx), bouts=len(inner), same_bin=float(np.mean(mw == mc)),
+                within_4cm=float(np.mean(track.dist[mw, mc] <= 4)),
+                same_state=float(np.mean(win["state"][idx] == st[idx - a0])),
+                same_nonlocal=float(np.mean(nlw == nlc)),
+                nonlocal_windowed=float(np.mean(nlw)), nonlocal_continuous=float(np.mean(nlc)))
+
+
 def analyze_session(asset_id: str, subject: str, day: int, k: int, seed_fields: int,
                     seed_recruit: int, seed_shuffle: int = 0, frame_rate=None, full: bool = True,
-                    movement_cv: bool = False, n_shuffles: int = 1000) -> dict:
+                    movement_cv: bool = False, n_shuffles: int = 1000, variants: bool = False) -> dict:
     """Everything the claims use from one session's MEC units: immobility bouts, local and
     nonlocal bouts, decoded locations, fields and recruitment.
 
@@ -607,16 +788,21 @@ def analyze_session(asset_id: str, subject: str, day: int, k: int, seed_fields: 
     s = load_session(asset_id)
     units = np.where([is_mec(l) for l in s["unit_loc"]])[0]
     fit = None
+    stated_summary = None
     if frame_rate == "fit":
         r_, rates_, si_ = fit_frame_rate(s, units)
-        fit = dict(stated=s["rate"], fitted=r_, rates=rates_, si=si_)
-        # the fitted rate replaces the stated one only when they differ by more than 0.25
-        # frames/s (assumption: smaller differences are within the scan's resolution)
-        frame_rate = r_ if abs(r_ - s["rate"]) > 0.25 else None
+        fit = dict(stated=s["rate"], fitted=r_, si_stated=float(si_[np.argmin(np.abs(rates_ - s["rate"]))]),
+                   si_fitted=float(np.nanmax(si_)))
+        # the fitted rate is used in every session (the spikes are the reference clock); where
+        # it differs from the stated one, the Fig. 2 quantities are also computed at the stated
+        # rate, to show what the choice changes
+        if len(units) >= 5 and abs(r_ - s["rate"]) > 1e-9:
+            stated_summary = fig2_summary(s, units, estimate_nodes(s["xy_s"]))
+        frame_rate = r_
     if frame_rate is not None:
         s = set_frame_rate(s, frame_rate)
     out = dict(frame_rate_fit=fit, subject=subject, day=day, n_units=len(s["unit_loc"]), n_mec=len(units),
-               n_probes=s["n_probes"], rate=s["rate"])
+               n_probes=s["n_probes"], rate=s["rate"], at_stated_rate=stated_summary)
     # behaviour on frames (ed1b, ed1d)
     nodes = estimate_nodes(s["xy_s"])
     track = Track(nodes)
@@ -638,7 +824,7 @@ def analyze_session(asset_id: str, subject: str, day: int, k: int, seed_fields: 
     field_sets = []
     for off in (SEED_OFFSETS if full else SEED_OFFSETS[:1]):
         rng = np.random.default_rng([seed_fields + off, k])
-        f_, sz_, si_ = find_fields(B["S"], B["pbin"], move, track.n, rng, n_shuffles)
+        f_, sz_, si_ = find_fields(B["S"], B["pbin"], move, track.ext, rng, n_shuffles)
         field_sets.append(f_)
         if off == 0:
             fields, sizes, si = f_, sz_, si_
@@ -666,25 +852,19 @@ def analyze_session(asset_id: str, subject: str, day: int, k: int, seed_fields: 
     out["imm_dist_hist_nf"] = np.histogram(dist[valid & ~frag], hb)[0]
     out["chance"] = chance_table(track)
     if movement_cv:
-        # movement bins decoded with 5-fold cross-validation (Methods, Decoding); folds are
-        # five contiguous blocks of the movement bins (assumption, the code's folds are not
-        # in the repository's decoding cells)
+        # movement bins decoded with 5-fold cross-validation (Methods, Decoding)
         mv = np.where(move)[0]
-        folds = np.array_split(mv, 5)
-        mres = np.full(T, -1, np.int32)
-        for i in range(5):
-            tr_mask = move.copy()
-            tr_mask[folds[i]] = False
-            rate_i, _ = place_fields(B["S"], B["pbin"], tr_mask, track)
-            w = runs_of(np.isin(np.arange(T), folds[i]))
-            r_i = decode_bins(B, rate_i, track, w)
-            mres[folds[i]] = r_i["map"][folds[i]]
+        mres = movement_cv_map(B, track, move, move)
         dm = track.dist[mres[mv], B["pbin"][mv]]
         out["move_dist_hist"] = np.histogram(dm, hb)[0]
         out["move_frac_nl"] = float(np.mean(dm > NONLOCAL_CM))
         out["move_median"] = float(np.median(dm))
-    # head direction upsampled (radians in the files; see the notebook)
-    hd = np.interp(B["t"], s["t"], np.unwrap(np.nan_to_num(s["hd"])))
+    if variants:
+        out["variants"] = decoder_variants(B, track, move, bouts, B["valid"] & (B["pbin"] >= 0))
+    # head direction of the frame each 2-ms bin falls in (radians in the files; see the
+    # notebook); frames without a head direction stay NaN
+    fi = np.clip(np.round((B["t"] - s["t"][0]) * s["rate"]).astype(int), 0, len(s["hd"]) - 1)
+    hd = s["hd"][fi]
     # per immobility bout (Fig. 2f-i, Fig. 5b,c)
     rows = []
     for i, (a, b) in enumerate(bouts):
@@ -726,10 +906,12 @@ def analyze_session(asset_id: str, subject: str, day: int, k: int, seed_fields: 
         both = loc_cells & dec_cells
         sp = cnt.sum()
         hseg = hd[a:b]
+        hok = np.isfinite(hseg)
         vec = track.xy[dec] - np.column_stack([B["x"][a:b], B["y"][a:b]])
         # ahead: decoded at the animal's bin, or in the half-plane the head points to
-        # (assumption standing in for the code's non-negative ahead-behind distance)
-        ahead = (dec == anim) | (np.cos(np.arctan2(vec[:, 1], vec[:, 0]) - hseg) >= 0)
+        # (assumption standing in for the code's non-negative ahead-behind distance); bins
+        # without a head direction are left out
+        ahead = ((dec == anim) | (np.cos(np.arctan2(vec[:, 1], vec[:, 0]) - hseg) >= 0))[hok]
         r = dict(kind=kind, a=a, b=b, dur=dur, bout=bout_id[a], hpd=float(np.mean(res["hpd"][a:b])),
                  n_act=n_act, pct_active=100 * n_act / act_units,
                  fr=sp / max(n_act, 1) / dur if n_act else 0.0,
@@ -741,8 +923,13 @@ def analyze_session(asset_id: str, subject: str, day: int, k: int, seed_fields: 
                  both_act=100 * (active & both).sum() / n_act if n_act else np.nan,
                  both_sp=100 * cnt[both].sum() / sp if sp else np.nan,
                  maxdist=float(np.nanmax(dist[a:b])),
-                 hd_var=float(1 - np.abs(np.mean(np.exp(1j * hseg)))),
-                 frac_ahead=100 * float(np.mean(ahead)),
+                 # the code's HD_var, np.var of head direction (sequences.py); circular variance
+                 # as a variant
+                 hd_var=float(np.var(hseg[hok])) if hok.any() else np.nan,
+                 hd_cvar=float(1 - np.abs(np.mean(np.exp(1j * hseg[hok])))) if hok.any() else np.nan,
+                 frac_ahead=100 * float(np.mean(ahead)) if hok.any() else np.nan,
+                 # the code's Spatial_coverage_percent: distinct decoded bins over track bins
+                 cov=len(np.unique(dec)) / track.n,
                  seg=int(np.bincount(np.maximum(anim_seg[a:b], 0)).argmax()),
                  min_dpoke=float(np.min(np.min([np.hypot(B["x"][a:b] - nodes[k][0], B["y"][a:b] - nodes[k][1]) for k in (0, 1, 4, 5)], axis=0))))
         for k in range(5):
@@ -927,3 +1114,40 @@ def rm_test(wide: pd.DataFrame):
     long = w.reset_index().melt(id_vars=w.index.name or "index", var_name="cond", value_name="y")
     r = pg.rm_anova(data=long, dv="y", within="cond", subject=w.index.name or "index")
     return ("rm ANOVA", float(r["F"].iloc[0]), float(r["p_unc"].iloc[0] if "p_unc" in r else r["p-unc"].iloc[0]), n)
+
+
+# ----------------------------------------------------------------------------- matching
+
+def match_durations(df: pd.DataFrame, ref: str, other: str, by=("subject",)) -> pd.DataFrame:
+    """For each `ref` bout, the `other` bout of the same mouse nearest in duration, with
+    replacement (code, Figures_published_edition.ipynb, cells "match durations": per animal,
+    the argmin of the absolute duration difference). Returns the `ref` bouts and their
+    matches."""
+    out = []
+    for _, g in df.groupby(list(by)):
+        r_, o_ = g[g.kind == ref], g[g.kind == other]
+        if len(r_) == 0 or len(o_) == 0:
+            continue
+        order = np.argsort(o_.dur.values, kind="stable")
+        od = o_.dur.values[order]
+        rd = r_.dur.values
+        j = np.clip(np.searchsorted(od, rd), 1, max(len(od) - 1, 1)) if len(od) > 1 else np.zeros(len(rd), int)
+        if len(od) > 1:
+            j = np.where(np.abs(od[j - 1] - rd) <= np.abs(od[j] - rd), j - 1, j)
+        out.append(r_)
+        out.append(o_.iloc[order[j]])
+    return pd.concat(out)
+
+
+def match_exact(df: pd.DataFrame, ref: str, other: str) -> pd.DataFrame:
+    """Variant with equal durations: per session and duration in 2-ms bins, the first k bouts
+    of each kind in time order, k the smaller of the two counts (no random draw)."""
+    d = df.assign(nb=np.round(df.dur / BIN_S).astype(int))
+    out = []
+    for _, g in d.groupby(["subject", "day", "nb"]):
+        r_, o_ = g[g.kind == ref].sort_values("a"), g[g.kind == other].sort_values("a")
+        k = min(len(r_), len(o_))
+        if k:
+            out.append(r_.iloc[:k])
+            out.append(o_.iloc[:k])
+    return pd.concat(out).drop(columns="nb")

@@ -64,12 +64,14 @@ outcomes:
   outcome: partially_reproduced
   notebook: reproduce_jones_2026.ipynb
   output: claim:fig2bc-movement-local
-  notes: Movement decoded with 5-fold cross-validation on the first two MEC days of each mouse (14 sessions);
-    pooled median distance 4 cm. Bins beyond 20 cm are fewer during movement than immobility in 6 of 7
-    mice (AppleBottom 32.9% against 31.7%). Immobility distances beyond 20 cm peak in the 110 to 120 cm
-    bin, at the edge of the 15-cm window around 130 cm, with a second mode at 90 to 100 cm; on these estimated
-    tracks the opposite-side pokes are 122 cm apart and same-side pokes 97 cm (medians), so the mode sits
-    at the opposite side. The criterion asks for every mouse.
+  notes: Movement decoded with 5-fold cross-validation in all 114 sessions; pooled median distance 6 cm.
+    Bins beyond 20 cm are fewer during movement than immobility in 6 of 7 mice (AppleBottom 25.2% against
+    21.6%). Immobility distances beyond 20 cm peak in the 90 to 100 cm bin, with the next modes at 110
+    to 120 and 100 to 110 cm, so the largest mode is not within 15 cm of 130 cm. On these estimated tracks
+    same-side pokes are 97 cm apart and opposite-side pokes 122 cm (medians), as the estimated centre
+    hallway is 20 to 31 cm against the paper's 30. At the stated frame rate 6 of 7 mice also show less
+    nonlocal decoding during movement, and Lamarr decodes 80.8% of movement and 76.6% of immobility bins
+    beyond 20 cm. The movement median holds; the every-mouse rule and the mode near 130 cm do not.
   deviations:
   - 'Seven of the paper''s 12 mice: the six MEC-only mice and Lamarr''s days 8 to 19 (114 sessions), as
     MEC units cannot be identified in the dual-probe sessions (finding 1).'
@@ -81,29 +83,33 @@ outcomes:
   - Place fields are 2-cm histograms smoothed with a 6-cm Gaussian along each edge, standing in for the
     package's KDE with position_std 6 cm (assumption).
   - Each immobility bout is decoded with 1 s of context on either side from uniform initial conditions,
-    where the code decodes the whole session (assumption, for time).
+    where the code decodes the whole session (assumption, for time). Against one continuous decode of
+    a 10-minute stretch the decoded bin agrees on 99.93% and 99.97% of immobile bins and the nonlocal
+    label on 100% (AppleBottom day 3, StickPin day 1).
   - The track graph's nodes (four pokes, two junctions) are estimated from each session's occupancy, as
     the arena files the code reads were not deposited; arms come out 42 to 55 cm and the centre hallway
     20 to 31 cm (paper 50 and 30 cm).
-  - Frame rate fitted per session from the sharpness of spatial tuning where it differs from the stated
-    rate by more than 0.25 frames/s (Lamarr days 8 to 19, 51.0 to 51.7; three 59-frame/s sessions, to
-    60); finding 3.
-  - Movement cross-validation on two sessions per mouse only (time); folds are five contiguous blocks
-    of movement bins (assumption).
+  - 'Frame rate fitted in every session from the sharpness of spatial tuning (0.05 then 0.01 frames/s
+    steps) and used in place of the stated one: Lamarr 51.71 against 51.0, the 60-frame/s sessions 60.01
+    to 60.09, the three 59-frame/s sessions 60.01 to 60.05; finding 3. The Fig. 2 quantities are also
+    shown at the stated rate.'
+  - Movement cross-validation in every session; folds are five contiguous blocks of the session's bins,
+    the model trained on the movement bins outside the fold (assumption; the code's folds are not in its
+    decoding cells).
 - claim: fig2fgh-nonlocal-prevalence
   outcome: not_reproduced
   notebook: reproduce_jones_2026.ipynb
   output: claim:fig2fgh-nonlocal-prevalence
   measured:
-  - 300.0
-  - 45.8
-  - 25.3
-  notes: 'Days 1 to 20, fragmented included (the code''s reading): duration 300.0 ms (s.e.m. over mice
-    58.1), 45.8% of bouts, 25.3% of time. Fragmented excluded: 300.0 ms, 40.7%, 23.2%. Days 1 to 10: 280.2
-    ms, 43.2%, 22.9% (included) and 280.2 ms, 38.5%, 20.7% (excluded). Only the time share is within the
-    s.e.m. in three readings; no reading has all three within 10% of 268 ms, 49.0% and 23.8% (days 1 to
-    10 included misses on the bout share, 43.2 against a 44.1 lower bound). Per mouse the bout share is
-    26.2 to 62.7%.'
+  - 311.0
+  - 40.5
+  - 23.0
+  notes: 'Days 1 to 20, fragmented included (the code''s reading): duration 311.0 ms (s.e.m. over mice
+    67.3), 40.5% of bouts, 23.0% of time. Fragmented excluded: 311.0 ms, 36.5%, 21.2%. Days 1 to 10: 304.5
+    ms, 38.5%, 21.9% (included) and 304.5 ms, 34.9%, 20.1% (excluded). Only the time share is within the
+    s.e.m. (two readings); duration and bout share are more than 10% from 268 ms and 49.0% under every
+    reading. At the stated frame rate the code''s reading gives 381.0 ms, 49.7% and 33.6%. Per mouse the
+    bout share is 26.2 to 59.7%.'
   deviations:
   - 'Seven of the paper''s 12 mice: the six MEC-only mice and Lamarr''s days 8 to 19 (114 sessions), as
     MEC units cannot be identified in the dual-probe sessions (finding 1).'
@@ -115,21 +121,24 @@ outcomes:
   - Place fields are 2-cm histograms smoothed with a 6-cm Gaussian along each edge, standing in for the
     package's KDE with position_std 6 cm (assumption).
   - Each immobility bout is decoded with 1 s of context on either side from uniform initial conditions,
-    where the code decodes the whole session (assumption, for time).
+    where the code decodes the whole session (assumption, for time). Against one continuous decode of
+    a 10-minute stretch the decoded bin agrees on 99.93% and 99.97% of immobile bins and the nonlocal
+    label on 100% (AppleBottom day 3, StickPin day 1).
   - The track graph's nodes (four pokes, two junctions) are estimated from each session's occupancy, as
     the arena files the code reads were not deposited; arms come out 42 to 55 cm and the centre hallway
     20 to 31 cm (paper 50 and 30 cm).
-  - Frame rate fitted per session from the sharpness of spatial tuning where it differs from the stated
-    rate by more than 0.25 frames/s (Lamarr days 8 to 19, 51.0 to 51.7; three 59-frame/s sessions, to
-    60); finding 3.
+  - 'Frame rate fitted in every session from the sharpness of spatial tuning (0.05 then 0.01 frames/s
+    steps) and used in place of the stated one: Lamarr 51.71 against 51.0, the 60-frame/s sessions 60.01
+    to 60.09, the three 59-frame/s sessions 60.01 to 60.05; finding 3. The Fig. 2 quantities are also
+    shown at the stated rate.'
   - Nonlocal bouts are runs of immobile non-fragmented 2-ms bins beyond 20 cm, as the code's extraction
     notebook; their mean duration is the mean of per-mouse means (claims).
 - claim: fig2i-longer-bouts-nonlocal
   outcome: reproduced
   notebook: reproduce_jones_2026.ipynb
   output: claim:fig2i-longer-bouts-nonlocal
-  notes: Bouts with nonlocal content 2.05 s against 0.77 s for local-only bouts (mean over 7 mice; paired
-    t(6) = 8.95, p = 0.00011); longer in every mouse. Days 1 to 20.
+  notes: Bouts with nonlocal content 2.14 s against 0.79 s for local-only bouts (mean over 7 mice; paired
+    t(6) = 8.33, p = 0.00016); longer in every mouse. Days 1 to 20.
   deviations:
   - 'Seven of the paper''s 12 mice: the six MEC-only mice and Lamarr''s days 8 to 19 (114 sessions), as
     MEC units cannot be identified in the dual-probe sessions (finding 1).'
@@ -141,52 +150,29 @@ outcomes:
   - Place fields are 2-cm histograms smoothed with a 6-cm Gaussian along each edge, standing in for the
     package's KDE with position_std 6 cm (assumption).
   - Each immobility bout is decoded with 1 s of context on either side from uniform initial conditions,
-    where the code decodes the whole session (assumption, for time).
+    where the code decodes the whole session (assumption, for time). Against one continuous decode of
+    a 10-minute stretch the decoded bin agrees on 99.93% and 99.97% of immobile bins and the nonlocal
+    label on 100% (AppleBottom day 3, StickPin day 1).
   - The track graph's nodes (four pokes, two junctions) are estimated from each session's occupancy, as
     the arena files the code reads were not deposited; arms come out 42 to 55 cm and the centre hallway
     20 to 31 cm (paper 50 and 30 cm).
-  - Frame rate fitted per session from the sharpness of spatial tuning where it differs from the stated
-    rate by more than 0.25 frames/s (Lamarr days 8 to 19, 51.0 to 51.7; three 59-frame/s sessions, to
-    60); finding 3.
+  - 'Frame rate fitted in every session from the sharpness of spatial tuning (0.05 then 0.01 frames/s
+    steps) and used in place of the stated one: Lamarr 51.71 against 51.0, the 60-frame/s sessions 60.01
+    to 60.09, the three 59-frame/s sessions 60.01 to 60.05; finding 3. The Fig. 2 quantities are also
+    shown at the stated rate.'
 - claim: ed3bc-stable-over-days
-  outcome: not_reproduced
-  notebook: reproduce_jones_2026.ipynb
-  output: claim:ed3bc-stable-over-days
-  notes: No mouse has all 20 days (1 has all of days 1 to 20 in the decoded set, 2 all of days 1 to 10),
-    so the paper's repeated measures ANOVA or Friedman cannot be run. With a mixed model (day as a factor,
-    random intercept per mouse, likelihood ratio test), days 1 to 10 show no change (time p = 0.585, bouts
-    p = 0.561) and days 1 to 20 show none in the bout share (p = 0.408) but a change in the time share
-    (chi2(19) = 31.4, p = 0.037; daily means 19.6 to 37.7%). The criterion asks for no change under both
-    readings of the days. The paper's test with missing days is a question for the authors.
-  deviations:
-  - 'Seven of the paper''s 12 mice: the six MEC-only mice and Lamarr''s days 8 to 19 (114 sessions), as
-    MEC units cannot be identified in the dual-probe sessions (finding 1).'
-  - Decoder re-implemented in numpy and numba (xmaze.py) with the structure of the code's build_model
-    (Sequences/sequences.py at dfbbde1) and the Methods, Decoding (three dynamics, 2-cm bins, movement
-    variance 1, 2% switching, decoded bin as the argmax of the posterior summed over dynamics). replay_trajectory_classification
-    1.4.1 installs but fails with current numpy in Environment.fit_place_grid, and its dense transition
-    is too slow for 2-ms bins here.
-  - Place fields are 2-cm histograms smoothed with a 6-cm Gaussian along each edge, standing in for the
-    package's KDE with position_std 6 cm (assumption).
-  - Each immobility bout is decoded with 1 s of context on either side from uniform initial conditions,
-    where the code decodes the whole session (assumption, for time).
-  - The track graph's nodes (four pokes, two junctions) are estimated from each session's occupancy, as
-    the arena files the code reads were not deposited; arms come out 42 to 55 cm and the centre hallway
-    20 to 31 cm (paper 50 and 30 cm).
-  - Frame rate fitted per session from the sharpness of spatial tuning where it differs from the stated
-    rate by more than 0.25 frames/s (Lamarr days 8 to 19, 51.0 to 51.7; three 59-frame/s sessions, to
-    60); finding 3.
-  - 'Assumption: a linear mixed model with day as a categorical factor and a random intercept per mouse,
-    tested by likelihood ratio, replaces the repeated measures test, which drops every mouse with a missing
-    day; the code''s handling of missing days was not found.'
-  assumed: true
-- claim: ed3d-fragmented-excluded
   outcome: reproduced
   notebook: reproduce_jones_2026.ipynb
-  output: claim:ed3d-fragmented-excluded
-  measured: 6.55
-  notes: Mean of per-mouse percentages 6.55% (days 1 to 20) and 6.51% (days 1 to 10), within 7.2 ± 0.72
-    (reading b). Pooled over bins 6.32% and 6.37% (reading a), just outside. Per mouse 4.2 to 8.8%.
+  output: claim:ed3bc-stable-over-days
+  notes: 'In the decoded set 1 mouse has all of days 1 to 20 and 2 all of days 1 to 10, so the paper''s
+    repeated measures test is run on the 5 mice with at least 80% of a reading''s days (AppleBottom, BaggySweatpants,
+    StickPin, StrappyReeboks, TopCoat), on the days all five have (16 of days 1 to 20, 7 of days 1 to
+    10). rm ANOVA (n < 8, so never Friedman): days 1 to 20, time F = 1.35, p = 0.204, bouts F = 1.10,
+    p = 0.376; days 1 to 10, time p = 0.502, bouts p = 0.351. A mixed model with day as a factor on all
+    114 sessions agrees (days 1 to 20, p = 0.155 and 0.195; days 1 to 10, p = 0.471 and 0.079). Daily
+    means over all mice 16.6 to 35.3% (time) and 33.4 to 48.1% (bouts), days 1 to 20. In round 1 (stated
+    frame rate for most sessions) the mixed model found a change in time share over days 1 to 20 (p =
+    0.037).'
   deviations:
   - 'Seven of the paper''s 12 mice: the six MEC-only mice and Lamarr''s days 8 to 19 (114 sessions), as
     MEC units cannot be identified in the dual-probe sessions (finding 1).'
@@ -198,20 +184,61 @@ outcomes:
   - Place fields are 2-cm histograms smoothed with a 6-cm Gaussian along each edge, standing in for the
     package's KDE with position_std 6 cm (assumption).
   - Each immobility bout is decoded with 1 s of context on either side from uniform initial conditions,
-    where the code decodes the whole session (assumption, for time).
+    where the code decodes the whole session (assumption, for time). Against one continuous decode of
+    a 10-minute stretch the decoded bin agrees on 99.93% and 99.97% of immobile bins and the nonlocal
+    label on 100% (AppleBottom day 3, StickPin day 1).
   - The track graph's nodes (four pokes, two junctions) are estimated from each session's occupancy, as
     the arena files the code reads were not deposited; arms come out 42 to 55 cm and the centre hallway
     20 to 31 cm (paper 50 and 30 cm).
-  - Frame rate fitted per session from the sharpness of spatial tuning where it differs from the stated
-    rate by more than 0.25 frames/s (Lamarr days 8 to 19, 51.0 to 51.7; three 59-frame/s sessions, to
-    60); finding 3.
+  - 'Frame rate fitted in every session from the sharpness of spatial tuning (0.05 then 0.01 frames/s
+    steps) and used in place of the stated one: Lamarr 51.71 against 51.0, the 60-frame/s sessions 60.01
+    to 60.09, the three 59-frame/s sessions 60.01 to 60.05; finding 3. The Fig. 2 quantities are also
+    shown at the stated rate.'
+  - 'Assumption: the paper''s repeated measures test is run on the mice with at least 80% of the reading''s
+    days, on the days all of them have; the test drops any mouse with a missing day, and every mouse misses
+    one. A mixed model with day as a factor on all sessions is shown as a variant.'
+  assumed: true
+- claim: ed3d-fragmented-excluded
+  outcome: not_reproduced
+  notebook: reproduce_jones_2026.ipynb
+  output: claim:ed3d-fragmented-excluded
+  measured: 5.48
+  notes: Mean of per-mouse percentages 5.48% (days 1 to 20) and 5.33% (days 1 to 10), pooled over bins
+    5.25% under both, all below 7.2 ± 0.72. Per mouse 2.6 to 7.8%. In round 1, with the stated frame rate
+    in most sessions, the values were 6.55 and 6.32%; the fitted rate sharpens the fields and lowers the
+    fragmented share.
+  deviations:
+  - 'Seven of the paper''s 12 mice: the six MEC-only mice and Lamarr''s days 8 to 19 (114 sessions), as
+    MEC units cannot be identified in the dual-probe sessions (finding 1).'
+  - Decoder re-implemented in numpy and numba (xmaze.py) with the structure of the code's build_model
+    (Sequences/sequences.py at dfbbde1) and the Methods, Decoding (three dynamics, 2-cm bins, movement
+    variance 1, 2% switching, decoded bin as the argmax of the posterior summed over dynamics). replay_trajectory_classification
+    1.4.1 installs but fails with current numpy in Environment.fit_place_grid, and its dense transition
+    is too slow for 2-ms bins here.
+  - Place fields are 2-cm histograms smoothed with a 6-cm Gaussian along each edge, standing in for the
+    package's KDE with position_std 6 cm (assumption).
+  - Each immobility bout is decoded with 1 s of context on either side from uniform initial conditions,
+    where the code decodes the whole session (assumption, for time). Against one continuous decode of
+    a 10-minute stretch the decoded bin agrees on 99.93% and 99.97% of immobile bins and the nonlocal
+    label on 100% (AppleBottom day 3, StickPin day 1).
+  - The track graph's nodes (four pokes, two junctions) are estimated from each session's occupancy, as
+    the arena files the code reads were not deposited; arms come out 42 to 55 cm and the centre hallway
+    20 to 31 cm (paper 50 and 30 cm).
+  - 'Frame rate fitted in every session from the sharpness of spatial tuning (0.05 then 0.01 frames/s
+    steps) and used in place of the stated one: Lamarr 51.71 against 51.0, the 60-frame/s sessions 60.01
+    to 60.09, the three 59-frame/s sessions 60.01 to 60.05; finding 3. The Fig. 2 quantities are also
+    shown at the stated rate.'
 - claim: ed3e-posterior-spread-similar
   outcome: not_reproduced
   notebook: reproduce_jones_2026.ipynb
   output: claim:ed3e-posterior-spread-similar
-  notes: 95% HPD as a share of track bins 39.6% for nonlocal against 22.8% for local bouts (days 1 to
-    20; paired t(6) = -8.77, p = 0.00012), wider in every mouse; days 1 to 10 give 39.6% against 22.0%
-    (p = 0.00012). The paper's test found no difference (t(11) = 1.9, p = 0.084).
+  notes: 95% HPD as a share of track bins 38.3% for nonlocal against 20.7% for local bouts (days 1 to
+    20; paired t(6) = -8.31, p = 0.00016), wider in every mouse; days 1 to 10 give 38.7% against 20.4%
+    (p = 0.00013). The paper's test found no difference (t(11) = 1.9, p = 0.084). The legend speaks of
+    a spread "corrected for number of locations decoded"; as the code computes it (HPD percent over the
+    percent of track decoded in the bout, nonlocal bouts matched to local durations within each mouse)
+    nonlocal bouts are still wider, 24.35 against 19.15 (p = 0.0061). Whether the criterion should use
+    that measure is asked in questions/jones-2026.yaml.
   deviations:
   - 'Seven of the paper''s 12 mice: the six MEC-only mice and Lamarr''s days 8 to 19 (114 sessions), as
     MEC units cannot be identified in the dual-probe sessions (finding 1).'
@@ -223,23 +250,29 @@ outcomes:
   - Place fields are 2-cm histograms smoothed with a 6-cm Gaussian along each edge, standing in for the
     package's KDE with position_std 6 cm (assumption).
   - Each immobility bout is decoded with 1 s of context on either side from uniform initial conditions,
-    where the code decodes the whole session (assumption, for time).
+    where the code decodes the whole session (assumption, for time). Against one continuous decode of
+    a 10-minute stretch the decoded bin agrees on 99.93% and 99.97% of immobile bins and the nonlocal
+    label on 100% (AppleBottom day 3, StickPin day 1).
   - The track graph's nodes (four pokes, two junctions) are estimated from each session's occupancy, as
     the arena files the code reads were not deposited; arms come out 42 to 55 cm and the centre hallway
     20 to 31 cm (paper 50 and 30 cm).
-  - Frame rate fitted per session from the sharpness of spatial tuning where it differs from the stated
-    rate by more than 0.25 frames/s (Lamarr days 8 to 19, 51.0 to 51.7; three 59-frame/s sessions, to
-    60); finding 3.
+  - 'Frame rate fitted in every session from the sharpness of spatial tuning (0.05 then 0.01 frames/s
+    steps) and used in place of the stated one: Lamarr 51.71 against 51.0, the 60-frame/s sessions 60.01
+    to 60.09, the three 59-frame/s sessions 60.01 to 60.05; finding 3. The Fig. 2 quantities are also
+    shown at the stated rate.'
   - HPD computed per 2-ms bin on the posterior summed over dynamics and averaged over the bout, as the
     claim gives sequences.py pos_bins_in_hpd; the HPD is the smallest set of bins holding 95% of the mass.
 - claim: ed3ghi-cell-activity-similar
   outcome: partially_reproduced
   notebook: reproduce_jones_2026.ipynb
   output: claim:ed3ghi-cell-activity-similar
-  notes: 'Durations matched by nearest duration within session. Days 1 to 20: firing rate 28.65 against
-    29.03 Hz (p = 0.60), percent active 32.9 against 31.0 (paired t = 5.15, p = 0.0021), spatial information
-    0.193 against 0.184 bits/spike (p = 0.35). Days 1 to 10 give p = 0.50, 0.0017 and 0.31. Two of three
-    tests have p >= 0.05. Without matching, firing rate also differs (p = 0.017).'
+  notes: 'Nonlocal bouts matched to local durations within each mouse (the code''s matching). Days 1 to
+    20: firing rate 27.0 against 30.7 Hz (paired t = -3.35, p = 0.015), percent active 33.5 against 32.8
+    (p = 0.19), spatial information 0.184 against 0.175 bits/spike (p = 0.65). Days 1 to 10 give p = 0.014,
+    0.23 and 0.54. Two of three tests have p >= 0.05. Matched mean durations within 5% in 6 of 7 mice
+    (TopHat 748 against 618 ms). Exact matching within sessions gives p = 0.042, 0.17 and 0.21 (days 1
+    to 20); without matching, percent active and firing rate differ (p = 0.0027 and 0.016) and spatial
+    information does not (p = 0.52).'
   deviations:
   - 'Seven of the paper''s 12 mice: the six MEC-only mice and Lamarr''s days 8 to 19 (114 sessions), as
     MEC units cannot be identified in the dual-probe sessions (finding 1).'
@@ -251,29 +284,39 @@ outcomes:
   - Place fields are 2-cm histograms smoothed with a 6-cm Gaussian along each edge, standing in for the
     package's KDE with position_std 6 cm (assumption).
   - Each immobility bout is decoded with 1 s of context on either side from uniform initial conditions,
-    where the code decodes the whole session (assumption, for time).
+    where the code decodes the whole session (assumption, for time). Against one continuous decode of
+    a 10-minute stretch the decoded bin agrees on 99.93% and 99.97% of immobile bins and the nonlocal
+    label on 100% (AppleBottom day 3, StickPin day 1).
   - The track graph's nodes (four pokes, two junctions) are estimated from each session's occupancy, as
     the arena files the code reads were not deposited; arms come out 42 to 55 cm and the centre hallway
     20 to 31 cm (paper 50 and 30 cm).
-  - Frame rate fitted per session from the sharpness of spatial tuning where it differs from the stated
-    rate by more than 0.25 frames/s (Lamarr days 8 to 19, 51.0 to 51.7; three 59-frame/s sessions, to
-    60); finding 3.
-  - 'Duration matching: for each local bout the nonlocal bout of the same session nearest in duration,
-    with replacement (the criterion''s nearest-duration reading).'
+  - 'Frame rate fitted in every session from the sharpness of spatial tuning (0.05 then 0.01 frames/s
+    steps) and used in place of the stated one: Lamarr 51.71 against 51.0, the 60-frame/s sessions 60.01
+    to 60.09, the three 59-frame/s sessions 60.01 to 60.05; finding 3. The Fig. 2 quantities are also
+    shown at the stated rate.'
+  - 'Duration matching: for each local bout the nonlocal bout of the same mouse nearest in duration, with
+    replacement (the criterion''s nearest-duration reading, as the code''s "match durations" cells do
+    it, per animal); exact matching per session and duration as a variant.'
   - Spatial information of a cell is Skaggs bits per spike from its unsmoothed movement rate map on the
     2-cm linear bins (standard measure; the code's calc_interval_metrics uses per-cell spatial information).
+  - Field rate maps are smoothed and field runs found along the code's linear axis, with the 15-cm buffers
+    between edges that are not adjacent on the maze left empty, so no field joins the junction end of
+    one arm to the poke end of the next.
 - claim: fig3b-local-cells-persist
-  outcome: reproduced
+  outcome: partially_reproduced
   notebook: reproduce_jones_2026.ipynb
   output: claim:fig3b-local-cells-persist
   measured:
-  - 15.8
-  - 18.7
-  notes: Days 1 to 10, 56 sessions, 66.6% of cells with a field. Animal-position cells are 15.8% of active
-    cells in local and 14.7% in nonlocal bouts (paired t = 1.26, p = 0.25) and 18.7% and 15.6% of spikes
-    (t = 2.11, p = 0.079); both proportions are within tolerance in local bouts. Under the five field
-    seeds (matrix computation counting bouts with no active cell as zero) the values are 15.57 to 15.62%
-    and 18.34 to 18.42% for local bouts, p 0.24 to 0.26 and 0.069 to 0.072; all give the same outcome.
+  - 14.6
+  - 17.5
+  notes: Days 1 to 10, 56 sessions, 66.3% of cells with a field. Animal-position cells are 14.6% of active
+    cells in local and 14.1% in nonlocal bouts (paired t = 0.36, p = 0.73) and 17.5% and 15.3% of spikes
+    (t = 1.22, p = 0.27). Three of four proportions are within tolerance; the spike share in nonlocal
+    bouts (15.3%) is below 16.2. The statement says the shares hold "whether the decode is local or nonlocal",
+    so "under either condition" is read as both conditions, as the verifier read it; read as one condition,
+    the claim would be reproduced. Under the five field seeds (matrix computation counting bouts with
+    no active cell as zero) the values are 14.39 to 14.44% and 17.25 to 17.31% for local bouts, 15.08
+    to 15.10% for the nonlocal spike share, p 0.74 to 0.76 and 0.27 to 0.28; all give the same outcome.
   deviations:
   - 'Seven of the paper''s 12 mice: the six MEC-only mice and Lamarr''s days 8 to 19 (114 sessions), as
     MEC units cannot be identified in the dual-probe sessions (finding 1).'
@@ -285,26 +328,32 @@ outcomes:
   - Place fields are 2-cm histograms smoothed with a 6-cm Gaussian along each edge, standing in for the
     package's KDE with position_std 6 cm (assumption).
   - Each immobility bout is decoded with 1 s of context on either side from uniform initial conditions,
-    where the code decodes the whole session (assumption, for time).
+    where the code decodes the whole session (assumption, for time). Against one continuous decode of
+    a 10-minute stretch the decoded bin agrees on 99.93% and 99.97% of immobile bins and the nonlocal
+    label on 100% (AppleBottom day 3, StickPin day 1).
   - The track graph's nodes (four pokes, two junctions) are estimated from each session's occupancy, as
     the arena files the code reads were not deposited; arms come out 42 to 55 cm and the centre hallway
     20 to 31 cm (paper 50 and 30 cm).
-  - Frame rate fitted per session from the sharpness of spatial tuning where it differs from the stated
-    rate by more than 0.25 frames/s (Lamarr days 8 to 19, 51.0 to 51.7; three 59-frame/s sessions, to
-    60); finding 3.
+  - 'Frame rate fitted in every session from the sharpness of spatial tuning (0.05 then 0.01 frames/s
+    steps) and used in place of the stated one: Lamarr 51.71 against 51.0, the 60-frame/s sessions 60.01
+    to 60.09, the three 59-frame/s sessions 60.01 to 60.05; finding 3. The Fig. 2 quantities are also
+    shown at the stated rate.'
   - Field shuffles draw each cell's spikes over the occupied movement bins as a multinomial in proportion
     to occupancy, which equals the code's permutation of the animal's bin when no 2-ms bin holds two spikes
     of a cell (assumption, for speed).
   - Fields use the code's find_fields rule (Gaussian sigma 1 bin, 95th percentile of 1,000 shuffles, at
     least 8 contiguous bins, field bins np.arange(start, end)).
+  - Field rate maps are smoothed and field runs found along the code's linear axis, with the 15-cm buffers
+    between edges that are not adjacent on the maze left empty, so no field joins the junction end of
+    one arm to the poke end of the next.
 - claim: fig3c-decoded-cells-dominate
   outcome: reproduced
   notebook: reproduce_jones_2026.ipynb
   output: claim:fig3c-decoded-cells-dominate
-  notes: 'Nonlocal bouts, days 1 to 10: decoded-position cells 23.8% of active cells against 14.7% animal-position
-    (paired t = -3.71, p = 0.0099) and 3.3% both (t = 16.27, p = 3.4e-06); spikes 27.5% against 15.6%
-    (p = 0.0090) and 4.0% (p = 7.4e-06). TopCoat and BaggySweatpants show near-equal values. The five
-    field seeds give p 0.0101 to 0.0107 and 0.0090 to 0.0095.'
+  notes: 'Nonlocal bouts, days 1 to 10: decoded-position cells 24.4% of active cells against 14.1% animal-position
+    (paired t = -2.81, p = 0.031) and 3.2% both (t = 11.44, p = 2.7e-05); spikes 28.2% against 15.3% (p
+    = 0.025) and 4.0% (p = 3.3e-05). TopCoat is the exception (24.9% animal-position against 18.1% decoded-position).
+    The five field seeds give p 0.031 to 0.032 and 0.025.'
   deviations:
   - 'Seven of the paper''s 12 mice: the six MEC-only mice and Lamarr''s days 8 to 19 (114 sessions), as
     MEC units cannot be identified in the dual-probe sessions (finding 1).'
@@ -316,20 +365,26 @@ outcomes:
   - Place fields are 2-cm histograms smoothed with a 6-cm Gaussian along each edge, standing in for the
     package's KDE with position_std 6 cm (assumption).
   - Each immobility bout is decoded with 1 s of context on either side from uniform initial conditions,
-    where the code decodes the whole session (assumption, for time).
+    where the code decodes the whole session (assumption, for time). Against one continuous decode of
+    a 10-minute stretch the decoded bin agrees on 99.93% and 99.97% of immobile bins and the nonlocal
+    label on 100% (AppleBottom day 3, StickPin day 1).
   - The track graph's nodes (four pokes, two junctions) are estimated from each session's occupancy, as
     the arena files the code reads were not deposited; arms come out 42 to 55 cm and the centre hallway
     20 to 31 cm (paper 50 and 30 cm).
-  - Frame rate fitted per session from the sharpness of spatial tuning where it differs from the stated
-    rate by more than 0.25 frames/s (Lamarr days 8 to 19, 51.0 to 51.7; three 59-frame/s sessions, to
-    60); finding 3.
+  - 'Frame rate fitted in every session from the sharpness of spatial tuning (0.05 then 0.01 frames/s
+    steps) and used in place of the stated one: Lamarr 51.71 against 51.0, the 60-frame/s sessions 60.01
+    to 60.09, the three 59-frame/s sessions 60.01 to 60.05; finding 3. The Fig. 2 quantities are also
+    shown at the stated rate.'
+  - Field rate maps are smoothed and field runs found along the code's linear axis, with the 15-cm buffers
+    between edges that are not adjacent on the maze left empty, so no field joins the junction end of
+    one arm to the poke end of the next.
 - claim: fig3de-removal-reduces-nonlocal
   outcome: reproduced
   notebook: reproduce_jones_2026.ipynb
   output: claim:fig3de-removal-reduces-nonlocal
   notes: Removing decoded-position cells' spikes in each nonlocal bout and decoding again lowers bouts
-    with nonlocal content from 45.5% to 38.9% (paired t = 7.81, p = 0.00023) and nonlocal time from 21.5%
-    to 16.2% (p = 0.0014); lower in every mouse. 56 sessions, days 1 to 10. Fields under the claim-chain
+    with nonlocal content from 40.8% to 35.2% (paired t = 8.74, p = 0.00012) and nonlocal time from 20.6%
+    to 16.0% (p = 0.00065); lower in every mouse. 56 sessions, days 1 to 10. Fields under the claim-chain
     seed of fig3b only.
   deviations:
   - 'Seven of the paper''s 12 mice: the six MEC-only mice and Lamarr''s days 8 to 19 (114 sessions), as
@@ -342,22 +397,28 @@ outcomes:
   - Place fields are 2-cm histograms smoothed with a 6-cm Gaussian along each edge, standing in for the
     package's KDE with position_std 6 cm (assumption).
   - Each immobility bout is decoded with 1 s of context on either side from uniform initial conditions,
-    where the code decodes the whole session (assumption, for time).
+    where the code decodes the whole session (assumption, for time). Against one continuous decode of
+    a 10-minute stretch the decoded bin agrees on 99.93% and 99.97% of immobile bins and the nonlocal
+    label on 100% (AppleBottom day 3, StickPin day 1).
   - The track graph's nodes (four pokes, two junctions) are estimated from each session's occupancy, as
     the arena files the code reads were not deposited; arms come out 42 to 55 cm and the centre hallway
     20 to 31 cm (paper 50 and 30 cm).
-  - Frame rate fitted per session from the sharpness of spatial tuning where it differs from the stated
-    rate by more than 0.25 frames/s (Lamarr days 8 to 19, 51.0 to 51.7; three 59-frame/s sessions, to
-    60); finding 3.
+  - 'Frame rate fitted in every session from the sharpness of spatial tuning (0.05 then 0.01 frames/s
+    steps) and used in place of the stated one: Lamarr 51.71 against 51.0, the 60-frame/s sessions 60.01
+    to 60.09, the three 59-frame/s sessions 60.01 to 60.05; finding 3. The Fig. 2 quantities are also
+    shown at the stated rate.'
   - Both before and after use all immobile bins of a bout (the code's Fig. 2 measure); the removal zeroes
     the cells in the nonlocal bout's bins only, as the legend says.
+  - Field rate maps are smoothed and field runs found along the code's linear axis, with the 15-cm buffers
+    between edges that are not adjacent on the maze left empty, so no field joins the junction end of
+    one arm to the poke end of the next.
 - claim: ed4c-recruited-fraction
   outcome: reproduced
   notebook: reproduce_jones_2026.ipynb
   output: claim:ed4c-recruited-fraction
-  measured: 19.34
-  notes: 19.34% of cells recruited (mean over 56 mouse-days; s.e.m. over mice 2.67), within 21.7 ± 3.0.
-    The five seeds give 19.34 to 19.51%. Per mouse 11.1 to 31.9%.
+  measured: 20.37
+  notes: 20.37% of cells recruited (mean over 56 mouse-days; s.e.m. over mice 2.88), within 21.7 ± 3.0.
+    The five seeds give 20.33 to 20.48%. Per mouse 11.5 to 33.1%.
   deviations:
   - 'Seven of the paper''s 12 mice: the six MEC-only mice and Lamarr''s days 8 to 19 (114 sessions), as
     MEC units cannot be identified in the dual-probe sessions (finding 1).'
@@ -369,26 +430,36 @@ outcomes:
   - Place fields are 2-cm histograms smoothed with a 6-cm Gaussian along each edge, standing in for the
     package's KDE with position_std 6 cm (assumption).
   - Each immobility bout is decoded with 1 s of context on either side from uniform initial conditions,
-    where the code decodes the whole session (assumption, for time).
+    where the code decodes the whole session (assumption, for time). Against one continuous decode of
+    a 10-minute stretch the decoded bin agrees on 99.93% and 99.97% of immobile bins and the nonlocal
+    label on 100% (AppleBottom day 3, StickPin day 1).
   - The track graph's nodes (four pokes, two junctions) are estimated from each session's occupancy, as
     the arena files the code reads were not deposited; arms come out 42 to 55 cm and the centre hallway
     20 to 31 cm (paper 50 and 30 cm).
-  - Frame rate fitted per session from the sharpness of spatial tuning where it differs from the stated
-    rate by more than 0.25 frames/s (Lamarr days 8 to 19, 51.0 to 51.7; three 59-frame/s sessions, to
-    60); finding 3.
+  - 'Frame rate fitted in every session from the sharpness of spatial tuning (0.05 then 0.01 frames/s
+    steps) and used in place of the stated one: Lamarr 51.71 against 51.0, the 60-frame/s sessions 60.01
+    to 60.09, the three 59-frame/s sessions 60.01 to 60.05; finding 3. The Fig. 2 quantities are also
+    shown at the stated rate.'
   - The 2-ms bin permutation is drawn with replacement (rng.integers) in place of a permutation; the nonlocal
     bins are a small part of the session (assumption, for speed).
 - claim: fig3fg-ventral-recruitment
   outcome: not_reproduced
   notebook: reproduce_jones_2026.ipynb
   output: claim:fig3fg-ventral-recruitment
-  notes: 'First MEC day of each mouse (Lamarr day 8), 1065 cells: within mice recruited cells are 259
-    um deeper, LRT chi2(1) = 3.54, p = 0.060 (the fit warns that its Hessian is not positive definite).
-    Percent recruited per depth bin, days 1 to 10: equal-width bins 46.7, 13.6, 12.7, 29.6% with 1, 7,
-    6 and 5 mice; Friedman over the three bins held by 5 mice p = 0.55; quartiles 15.4, 12.6, 12.3, 29.5%,
-    Friedman p = 0.52 (rm ANOVA p = 0.043). Depth is rel_z minus the code''s border_dict value; for Lamarr''s
-    4-shank probe the border of the unit''s shank, shank = rel_y // 250. Lamarr''s units lie mostly above
-    their shank borders (negative depths), which spreads the equal-width bins.'
+  notes: 'Depth below the MEC border as the code computes it: rel_z minus border for the Neuropixels 1.0
+    mice, border minus rel_z for Lamarr''s 4-shank probe, whose rel_z runs up from the tip (its MEC electrodes
+    sit at rel_z 360 to 2235 um below VISpl at 2190 to 2505, while on the other mice MEC lies at larger
+    rel_z than the structures above it). Every mouse''s units then lie below its border or at most 40
+    um above it. First MEC day of each mouse (Lamarr day 8), 1065 cells: recruited cells are deeper (mean
+    1163 against 793 um; deeper in 5 of 7 mice). The criterion''s model (random intercept and slope per
+    mouse) on log(depth + 0.001), as depth is not Gaussian (p = 2.1e-139), gives chi2(1) = 0.00, p = 0.95;
+    on untransformed depth p = 0.044; the code''s random-intercept model on log depth p = 1.5e-05. Percent
+    recruited per depth bin, days 1 to 10, highest in the deepest bin under every binning: equal width
+    14.3, 13.3, 28.6, 42.7% (Friedman p = 0.106, 5 mice with every bin; rm ANOVA p = 0.0041); quartiles
+    14.8, 13.4, 14.1, 35.4% (p = 0.334; rm ANOVA 0.038); the code''s 500-um bins 14.1, 13.5, 27.0, 34.0%
+    (p = 0.392; rm ANOVA 0.084). The direction matches the paper; neither of the criterion''s tests reaches
+    p < 0.05. The code''s bins and model are asked in questions/jones-2026.yaml. In round 1 Lamarr''s
+    depth had the wrong sign.'
   deviations:
   - 'Seven of the paper''s 12 mice: the six MEC-only mice and Lamarr''s days 8 to 19 (114 sessions), as
     MEC units cannot be identified in the dual-probe sessions (finding 1).'
@@ -400,24 +471,35 @@ outcomes:
   - Place fields are 2-cm histograms smoothed with a 6-cm Gaussian along each edge, standing in for the
     package's KDE with position_std 6 cm (assumption).
   - Each immobility bout is decoded with 1 s of context on either side from uniform initial conditions,
-    where the code decodes the whole session (assumption, for time).
+    where the code decodes the whole session (assumption, for time). Against one continuous decode of
+    a 10-minute stretch the decoded bin agrees on 99.93% and 99.97% of immobile bins and the nonlocal
+    label on 100% (AppleBottom day 3, StickPin day 1).
   - The track graph's nodes (four pokes, two junctions) are estimated from each session's occupancy, as
     the arena files the code reads were not deposited; arms come out 42 to 55 cm and the centre hallway
     20 to 31 cm (paper 50 and 30 cm).
-  - Frame rate fitted per session from the sharpness of spatial tuning where it differs from the stated
-    rate by more than 0.25 frames/s (Lamarr days 8 to 19, 51.0 to 51.7; three 59-frame/s sessions, to
-    60); finding 3.
-  - Depth bins of Fig. 3g are not stated; equal-width bins over the recorded range (the criterion's reading)
-    and quartiles (its variant) are both shown.
+  - 'Frame rate fitted in every session from the sharpness of spatial tuning (0.05 then 0.01 frames/s
+    steps) and used in place of the stated one: Lamarr 51.71 against 51.0, the 60-frame/s sessions 60.01
+    to 60.09, the three 59-frame/s sessions 60.01 to 60.05; finding 3. The Fig. 2 quantities are also
+    shown at the stated rate.'
   - Day 1 is each mouse's first MEC day; Lamarr's day-1 MEC units are not identifiable (finding 1).
-  - Random slope per mouse only; with one session per mouse the animal:session term is the mouse's.
+  - 'Depth bins of Fig. 3g: equal-width bins over the recorded range (the criterion''s reading), quartiles
+    (its variant), and the code''s 500-um bins (variant).'
+  - 'Depth below the border as the code computes it (Figures_published_edition.ipynb, the cell that fills
+    dist_from_border): rel_z minus border_dict for the Neuropixels 1.0 cohorts, border_dict of the unit''s
+    shank minus rel_z for the Neuropixels 2.0 probes; negative depths set to 0 for the test, and log(depth
+    + 0.001) when not Gaussian (code calc_lmm).'
+  - Random slope per mouse; with one session per mouse the animal:session term is the mouse's. The code's
+    random-intercept model is shown as a variant.
+  - Field rate maps are smoothed and field runs found along the code's linear axis, with the 15-cm buffers
+    between edges that are not adjacent on the maze left empty, so no field joins the junction end of
+    one arm to the poke end of the next.
 - claim: ed4de-field-size-not-larger
   outcome: reproduced
   notebook: reproduce_jones_2026.ipynb
   output: claim:ed4de-field-size-not-larger
-  notes: Mean field size 28.5 cm recruited against 30.3 cm not (705 cells with fields on the first MEC
-    day); LRT chi2(1) = 0.70, p = 0.40, log sizes p = 0.14. Percent recruited by field-size quartile 25.6,
-    20.0, 17.2, 18.0% (rm ANOVA F = 7.10, p = 0.0024), reported and not judged.
+  notes: Mean field size 29.2 cm recruited against 30.3 cm not (683 cells with fields on the first MEC
+    day); LRT chi2(1) = 0.35, p = 0.55, log sizes p = 0.79. Percent recruited by field-size quartile 23.5,
+    17.7, 19.6, 19.1% (rm ANOVA p = 0.12), reported and not judged.
   deviations:
   - 'Seven of the paper''s 12 mice: the six MEC-only mice and Lamarr''s days 8 to 19 (114 sessions), as
     MEC units cannot be identified in the dual-probe sessions (finding 1).'
@@ -429,23 +511,31 @@ outcomes:
   - Place fields are 2-cm histograms smoothed with a 6-cm Gaussian along each edge, standing in for the
     package's KDE with position_std 6 cm (assumption).
   - Each immobility bout is decoded with 1 s of context on either side from uniform initial conditions,
-    where the code decodes the whole session (assumption, for time).
+    where the code decodes the whole session (assumption, for time). Against one continuous decode of
+    a 10-minute stretch the decoded bin agrees on 99.93% and 99.97% of immobile bins and the nonlocal
+    label on 100% (AppleBottom day 3, StickPin day 1).
   - The track graph's nodes (four pokes, two junctions) are estimated from each session's occupancy, as
     the arena files the code reads were not deposited; arms come out 42 to 55 cm and the centre hallway
     20 to 31 cm (paper 50 and 30 cm).
-  - Frame rate fitted per session from the sharpness of spatial tuning where it differs from the stated
-    rate by more than 0.25 frames/s (Lamarr days 8 to 19, 51.0 to 51.7; three 59-frame/s sessions, to
-    60); finding 3.
+  - 'Frame rate fitted in every session from the sharpness of spatial tuning (0.05 then 0.01 frames/s
+    steps) and used in place of the stated one: Lamarr 51.71 against 51.0, the 60-frame/s sessions 60.01
+    to 60.09, the three 59-frame/s sessions 60.01 to 60.05; finding 3. The Fig. 2 quantities are also
+    shown at the stated rate.'
   - A cell's field size is the mean of its fields' sizes (assumption; the code's per-cell value is not
     stated in the claim).
+  - Field rate maps are smoothed and field runs found along the code's linear axis, with the 15-cm buffers
+    between edges that are not adjacent on the maze left empty, so no field joins the junction end of
+    one arm to the poke end of the next.
 - claim: fig5bc-location
   outcome: reproduced
   notebook: reproduce_jones_2026.ipynb
   output: claim:fig5bc-location
-  notes: 'Days 1 to 10, 19226 bouts. Bout length by segment: rm ANOVA F = 19.91, p = 2.4e-07 (Friedman
-    p = 0.00016), longest at the choice reward. Percent nonlocal per bout: F = 18.24, p = 5.3e-07, highest
+  notes: 'Days 1 to 10, 19219 bouts. Bout length by segment: rm ANOVA F = 19.85, p = 2.5e-07 (Friedman
+    p = 0.00016), longest at the choice reward. Percent nonlocal per bout: F = 14.57, p = 3.6e-06, highest
     in the centre arm, and each non-reward segment above both reward segments (means over 7 mice). With
-    7 mice the code''s rule always takes the parametric test.'
+    7 mice the code''s rule always takes the parametric test. The sample side is the low-x side of the
+    maze, as the code''s TL and BL pokes; the data hold no trial table to confirm it, and the longest
+    pauses fall on the other side, as the paper reports for the choice reward.'
   deviations:
   - 'Seven of the paper''s 12 mice: the six MEC-only mice and Lamarr''s days 8 to 19 (114 sessions), as
     MEC units cannot be identified in the dual-probe sessions (finding 1).'
@@ -457,24 +547,27 @@ outcomes:
   - Place fields are 2-cm histograms smoothed with a 6-cm Gaussian along each edge, standing in for the
     package's KDE with position_std 6 cm (assumption).
   - Each immobility bout is decoded with 1 s of context on either side from uniform initial conditions,
-    where the code decodes the whole session (assumption, for time).
+    where the code decodes the whole session (assumption, for time). Against one continuous decode of
+    a 10-minute stretch the decoded bin agrees on 99.93% and 99.97% of immobile bins and the nonlocal
+    label on 100% (AppleBottom day 3, StickPin day 1).
   - The track graph's nodes (four pokes, two junctions) are estimated from each session's occupancy, as
     the arena files the code reads were not deposited; arms come out 42 to 55 cm and the centre hallway
     20 to 31 cm (paper 50 and 30 cm).
-  - Frame rate fitted per session from the sharpness of spatial tuning where it differs from the stated
-    rate by more than 0.25 frames/s (Lamarr days 8 to 19, 51.0 to 51.7; three 59-frame/s sessions, to
-    60); finding 3.
+  - 'Frame rate fitted in every session from the sharpness of spatial tuning (0.05 then 0.01 frames/s
+    steps) and used in place of the stated one: Lamarr 51.71 against 51.0, the 60-frame/s sessions 60.01
+    to 60.09, the three 59-frame/s sessions 60.01 to 60.05; finding 3. The Fig. 2 quantities are also
+    shown at the stated rate.'
   - Sample side is the TL and BL pokes, as the code's sequences.py; reward is a closest approach under
     10 cm to a port (code AT_LOC_THRESH).
 - claim: fig5dh-rewards-overrepresented
   outcome: partially_reproduced
   notebook: reproduce_jones_2026.ipynb
   output: claim:fig5dh-rewards-overrepresented
-  notes: For all five animal segments the omnibus test is significant (rm ANOVA p 0.0001 to 0.016), the
-    summed reward share (58.7 to 63.5%) is above its chance (15.1 to 24.1%) and above every non-reward
-    segment, and the arm shares are below chance in 10 of 10 arm cases. The centre arm share is 5.0% at
-    the sample reward, 4.8% at the sample arm, 0.3% in the centre, 6.4% at the choice arm and 4.8% at
-    the choice reward, so it is below 5% in 3 of 5.
+  notes: For all five animal segments the omnibus test is significant (rm ANOVA p = 0.016 or lower), the
+    summed reward share (55.1 to 65.0%) is above its chance (15.1 to 24.1%) and above every non-reward
+    segment, and the arm shares are below chance in 10 of 10 arm cases. The centre arm share is 5.07%
+    at the sample reward, 3.05% at the sample arm, 0.46% in the centre, 5.06% at the choice arm and 4.97%
+    at the choice reward, so it is below 5% in 3 of 5.
   deviations:
   - 'Seven of the paper''s 12 mice: the six MEC-only mice and Lamarr''s days 8 to 19 (114 sessions), as
     MEC units cannot be identified in the dual-probe sessions (finding 1).'
@@ -486,85 +579,29 @@ outcomes:
   - Place fields are 2-cm histograms smoothed with a 6-cm Gaussian along each edge, standing in for the
     package's KDE with position_std 6 cm (assumption).
   - Each immobility bout is decoded with 1 s of context on either side from uniform initial conditions,
-    where the code decodes the whole session (assumption, for time).
+    where the code decodes the whole session (assumption, for time). Against one continuous decode of
+    a 10-minute stretch the decoded bin agrees on 99.93% and 99.97% of immobile bins and the nonlocal
+    label on 100% (AppleBottom day 3, StickPin day 1).
   - The track graph's nodes (four pokes, two junctions) are estimated from each session's occupancy, as
     the arena files the code reads were not deposited; arms come out 42 to 55 cm and the centre hallway
     20 to 31 cm (paper 50 and 30 cm).
-  - Frame rate fitted per session from the sharpness of spatial tuning where it differs from the stated
-    rate by more than 0.25 frames/s (Lamarr days 8 to 19, 51.0 to 51.7; three 59-frame/s sessions, to
-    60); finding 3.
+  - 'Frame rate fitted in every session from the sharpness of spatial tuning (0.05 then 0.01 frames/s
+    steps) and used in place of the stated one: Lamarr 51.71 against 51.0, the 60-frame/s sessions 60.01
+    to 60.09, the three 59-frame/s sessions 60.01 to 60.05; finding 3. The Fig. 2 quantities are also
+    shown at the stated rate.'
   - Chance is computed on each session's estimated track by the Methods, Statistics rule (share of the
     track beyond 20 cm per decoded segment, averaged over positions in the animal's segment), then averaged;
     at the sample reward it is 5.0, 32.0, 13.2, 39.7, 10.1% against the paper's 4.8, 33.3, 14.3, 38.1,
     9.5%.
 - claim: fig5-opposite-side-reward
-  outcome: not_reproduced
-  notebook: reproduce_jones_2026.ipynb
-  output: claim:fig5-opposite-side-reward
-  notes: At the sample reward the choice reward share is 41.0% against 18.0% for the sample reward (paired
-    t = 2.84, Holm-corrected p = 0.24 over 10 pairs); at the choice reward the sample reward share is
-    43.8% against 19.7% (t = -3.87, Holm p = 0.066). Divided by chance the shares are 407 against 359
-    and 435 against 392 (Holm p = 1). The direction holds in both but neither difference is significant
-    under either reading, n = 7.
-  deviations:
-  - 'Seven of the paper''s 12 mice: the six MEC-only mice and Lamarr''s days 8 to 19 (114 sessions), as
-    MEC units cannot be identified in the dual-probe sessions (finding 1).'
-  - Decoder re-implemented in numpy and numba (xmaze.py) with the structure of the code's build_model
-    (Sequences/sequences.py at dfbbde1) and the Methods, Decoding (three dynamics, 2-cm bins, movement
-    variance 1, 2% switching, decoded bin as the argmax of the posterior summed over dynamics). replay_trajectory_classification
-    1.4.1 installs but fails with current numpy in Environment.fit_place_grid, and its dense transition
-    is too slow for 2-ms bins here.
-  - Place fields are 2-cm histograms smoothed with a 6-cm Gaussian along each edge, standing in for the
-    package's KDE with position_std 6 cm (assumption).
-  - Each immobility bout is decoded with 1 s of context on either side from uniform initial conditions,
-    where the code decodes the whole session (assumption, for time).
-  - The track graph's nodes (four pokes, two junctions) are estimated from each session's occupancy, as
-    the arena files the code reads were not deposited; arms come out 42 to 55 cm and the centre hallway
-    20 to 31 cm (paper 50 and 30 cm).
-  - Frame rate fitted per session from the sharpness of spatial tuning where it differs from the stated
-    rate by more than 0.25 frames/s (Lamarr days 8 to 19, 51.0 to 51.7; three 59-frame/s sessions, to
-    60); finding 3.
-  - Post hoc tests with pingouin pairwise_tests, parametric, Holm over the 10 pairs (claims).
-- claim: ed8bc-not-vte
-  outcome: not_reproduced
-  notebook: reproduce_jones_2026.ipynb
-  output: claim:ed8bc-not-vte
-  notes: 'Days 1 to 10: head direction circular variance 0.0027 local against 0.0014 nonlocal (paired
-    t = 9.76, p = 6.6e-05); decoded position ahead of the animal 79.8% local against 29.6% nonlocal (t
-    = 9.93, p = 6.0e-05). Days 1 to 20 give the same. The ahead part holds; the variance test, where the
-    paper finds no difference, finds less head movement during nonlocal coding.'
-  deviations:
-  - 'Seven of the paper''s 12 mice: the six MEC-only mice and Lamarr''s days 8 to 19 (114 sessions), as
-    MEC units cannot be identified in the dual-probe sessions (finding 1).'
-  - Decoder re-implemented in numpy and numba (xmaze.py) with the structure of the code's build_model
-    (Sequences/sequences.py at dfbbde1) and the Methods, Decoding (three dynamics, 2-cm bins, movement
-    variance 1, 2% switching, decoded bin as the argmax of the posterior summed over dynamics). replay_trajectory_classification
-    1.4.1 installs but fails with current numpy in Environment.fit_place_grid, and its dense transition
-    is too slow for 2-ms bins here.
-  - Place fields are 2-cm histograms smoothed with a 6-cm Gaussian along each edge, standing in for the
-    package's KDE with position_std 6 cm (assumption).
-  - Each immobility bout is decoded with 1 s of context on either side from uniform initial conditions,
-    where the code decodes the whole session (assumption, for time).
-  - The track graph's nodes (four pokes, two junctions) are estimated from each session's occupancy, as
-    the arena files the code reads were not deposited; arms come out 42 to 55 cm and the centre hallway
-    20 to 31 cm (paper 50 and 30 cm).
-  - Frame rate fitted per session from the sharpness of spatial tuning where it differs from the stated
-    rate by more than 0.25 frames/s (Lamarr days 8 to 19, 51.0 to 51.7; three 59-frame/s sessions, to
-    60); finding 3.
-  - 'Assumption: head direction variance is the circular variance of head direction over the bout, and
-    a decoded bin is ahead when it is the animal''s bin or lies in the half-plane the head points to;
-    the code''s HD_var and ahead-behind distance on the track graph were not reproduced exactly.'
-  - Head direction read as radians (finding 4); it follows the movement direction (mean resultant 0.90
-    at speeds above 10 cm/s).
-  assumed: true
-- claim: ed8dg-quality-reward-vs-not
   outcome: partially_reproduced
   notebook: reproduce_jones_2026.ipynb
-  output: claim:ed8dg-quality-reward-vs-not
-  notes: 'Nonlocal bouts within 10 cm of an arm end against others, durations matched: HPD 0.402 against
-    0.405 (p = 0.87), firing rate 47.1 against 45.5 Hz (p = 0.51), percent active 23.0 against 23.5 (p
-    = 0.22), spatial information 0.225 against 0.200 bits/spike (paired t = 3.21, p = 0.019). Three of
-    four have p >= 0.05.'
+  output: claim:fig5-opposite-side-reward
+  notes: 'Raw shares (reading a): at the sample reward the choice reward share is 40.9% against 16.2%
+    for the sample reward (paired t = 3.27, Holm-corrected p = 0.154 over 10 pairs); at the choice reward
+    the sample reward share is 47.3% against 17.7% (t = -4.98, Holm p = 0.0225). Both differences go the
+    stated way and one is significant, which the criterion counts as partial. Divided by chance (reading
+    b) the shares are 407 against 322 and 471 against 352 (Holm p = 1 and 0.785). n = 7.'
   deviations:
   - 'Seven of the paper''s 12 mice: the six MEC-only mice and Lamarr''s days 8 to 19 (114 sessions), as
     MEC units cannot be identified in the dual-probe sessions (finding 1).'
@@ -576,26 +613,107 @@ outcomes:
   - Place fields are 2-cm histograms smoothed with a 6-cm Gaussian along each edge, standing in for the
     package's KDE with position_std 6 cm (assumption).
   - Each immobility bout is decoded with 1 s of context on either side from uniform initial conditions,
-    where the code decodes the whole session (assumption, for time).
+    where the code decodes the whole session (assumption, for time). Against one continuous decode of
+    a 10-minute stretch the decoded bin agrees on 99.93% and 99.97% of immobile bins and the nonlocal
+    label on 100% (AppleBottom day 3, StickPin day 1).
   - The track graph's nodes (four pokes, two junctions) are estimated from each session's occupancy, as
     the arena files the code reads were not deposited; arms come out 42 to 55 cm and the centre hallway
     20 to 31 cm (paper 50 and 30 cm).
-  - Frame rate fitted per session from the sharpness of spatial tuning where it differs from the stated
-    rate by more than 0.25 frames/s (Lamarr days 8 to 19, 51.0 to 51.7; three 59-frame/s sessions, to
-    60); finding 3.
-  - 'Duration matching: for each bout elsewhere the reward bout of the same session nearest in duration,
-    with replacement.'
+  - 'Frame rate fitted in every session from the sharpness of spatial tuning (0.05 then 0.01 frames/s
+    steps) and used in place of the stated one: Lamarr 51.71 against 51.0, the 60-frame/s sessions 60.01
+    to 60.09, the three 59-frame/s sessions 60.01 to 60.05; finding 3. The Fig. 2 quantities are also
+    shown at the stated rate.'
+  - Post hoc tests with pingouin pairwise_tests, parametric, Holm over the 10 pairs (claims).
+- claim: ed8bc-not-vte
+  outcome: reproduced
+  notebook: reproduce_jones_2026.ipynb
+  output: claim:ed8bc-not-vte
+  notes: 'Days 1 to 10, nonlocal bouts matched to local durations as for the code''s plot: head direction
+    variance (np.var over the bout, the code''s HD_var) 0.0562 local against 0.0709 nonlocal (paired t
+    = -1.09, p = 0.32); decoded position ahead of the animal 80.3% local against 34.1% nonlocal (t = 8.27,
+    p = 0.00017). Days 1 to 20 give p = 0.55 and 7.5e-05. Unmatched, the variance test gives p = 0.42,
+    while the circular variance is lower in nonlocal bouts (0.0012 against 0.0027, p = 1.6e-05); matched,
+    the circular variance does not differ (p = 0.90), so that difference follows the shorter nonlocal
+    bouts (304 against 667 ms). In round 1 head direction was interpolated with missing frames set to
+    0 and the variance was not matched.'
+  deviations:
+  - 'Seven of the paper''s 12 mice: the six MEC-only mice and Lamarr''s days 8 to 19 (114 sessions), as
+    MEC units cannot be identified in the dual-probe sessions (finding 1).'
+  - Decoder re-implemented in numpy and numba (xmaze.py) with the structure of the code's build_model
+    (Sequences/sequences.py at dfbbde1) and the Methods, Decoding (three dynamics, 2-cm bins, movement
+    variance 1, 2% switching, decoded bin as the argmax of the posterior summed over dynamics). replay_trajectory_classification
+    1.4.1 installs but fails with current numpy in Environment.fit_place_grid, and its dense transition
+    is too slow for 2-ms bins here.
+  - Place fields are 2-cm histograms smoothed with a 6-cm Gaussian along each edge, standing in for the
+    package's KDE with position_std 6 cm (assumption).
+  - Each immobility bout is decoded with 1 s of context on either side from uniform initial conditions,
+    where the code decodes the whole session (assumption, for time). Against one continuous decode of
+    a 10-minute stretch the decoded bin agrees on 99.93% and 99.97% of immobile bins and the nonlocal
+    label on 100% (AppleBottom day 3, StickPin day 1).
+  - The track graph's nodes (four pokes, two junctions) are estimated from each session's occupancy, as
+    the arena files the code reads were not deposited; arms come out 42 to 55 cm and the centre hallway
+    20 to 31 cm (paper 50 and 30 cm).
+  - 'Frame rate fitted in every session from the sharpness of spatial tuning (0.05 then 0.01 frames/s
+    steps) and used in place of the stated one: Lamarr 51.71 against 51.0, the 60-frame/s sessions 60.01
+    to 60.09, the three 59-frame/s sessions 60.01 to 60.05; finding 3. The Fig. 2 quantities are also
+    shown at the stated rate.'
+  - Head direction read as radians (finding 4); it follows the movement direction (mean resultant 0.90
+    at speeds above 10 cm/s).
+  - Head direction variance is the code's HD_var (sequences.py, np.var of head direction over the bout)
+    on the head direction of the frame each 2-ms bin falls in, frames without one left out; nonlocal bouts
+    matched to local durations within each mouse, as the code's figure cell plots it from the matched
+    table. Circular variance and unmatched bouts are variants.
+  - 'Assumption: a decoded bin is ahead when it is the animal''s bin or lies in the half-plane the head
+    points to, standing in for the code''s non-negative ahead-behind distance on the track graph (trajectory_analysis_tools),
+    which was not reproduced.'
+  assumed: true
+- claim: ed8dg-quality-reward-vs-not
+  outcome: reproduced
+  notebook: reproduce_jones_2026.ipynb
+  output: claim:ed8dg-quality-reward-vs-not
+  notes: 'Nonlocal bouts within 10 cm of an arm end against others, each bout elsewhere matched to the
+    reward bout of the same mouse nearest in duration (257 ms on both sides): HPD 0.400 against 0.407
+    (p = 0.80), firing rate 45.4 against 43.7 Hz (p = 0.48), percent active 24.2 against 23.9 (p = 0.78),
+    spatial information 0.202 against 0.185 bits/spike (p = 0.39). All four have p >= 0.05. Exact matching
+    within sessions gives p = 0.59, 0.32, 0.64 and 0.057.'
+  deviations:
+  - 'Seven of the paper''s 12 mice: the six MEC-only mice and Lamarr''s days 8 to 19 (114 sessions), as
+    MEC units cannot be identified in the dual-probe sessions (finding 1).'
+  - Decoder re-implemented in numpy and numba (xmaze.py) with the structure of the code's build_model
+    (Sequences/sequences.py at dfbbde1) and the Methods, Decoding (three dynamics, 2-cm bins, movement
+    variance 1, 2% switching, decoded bin as the argmax of the posterior summed over dynamics). replay_trajectory_classification
+    1.4.1 installs but fails with current numpy in Environment.fit_place_grid, and its dense transition
+    is too slow for 2-ms bins here.
+  - Place fields are 2-cm histograms smoothed with a 6-cm Gaussian along each edge, standing in for the
+    package's KDE with position_std 6 cm (assumption).
+  - Each immobility bout is decoded with 1 s of context on either side from uniform initial conditions,
+    where the code decodes the whole session (assumption, for time). Against one continuous decode of
+    a 10-minute stretch the decoded bin agrees on 99.93% and 99.97% of immobile bins and the nonlocal
+    label on 100% (AppleBottom day 3, StickPin day 1).
+  - The track graph's nodes (four pokes, two junctions) are estimated from each session's occupancy, as
+    the arena files the code reads were not deposited; arms come out 42 to 55 cm and the centre hallway
+    20 to 31 cm (paper 50 and 30 cm).
+  - 'Frame rate fitted in every session from the sharpness of spatial tuning (0.05 then 0.01 frames/s
+    steps) and used in place of the stated one: Lamarr 51.71 against 51.0, the 60-frame/s sessions 60.01
+    to 60.09, the three 59-frame/s sessions 60.01 to 60.05; finding 3. The Fig. 2 quantities are also
+    shown at the stated rate.'
+  - 'Duration matching: for each bout elsewhere the reward bout of the same mouse nearest in duration,
+    with replacement (the code''s matching cell for Extended Data Fig. 8d to 8g, per animal); exact matching
+    within sessions as a variant.'
+  - Field rate maps are smoothed and field runs found along the code's linear axis, with the 15-cm buffers
+    between edges that are not adjacent on the maze left empty, so no field joins the junction end of
+    one arm to the poke end of the next.
 - claim: shuffle-model-controls
   outcome: partially_reproduced
   notebook: reproduce_jones_2026.ipynb
   output: claim:shuffle-model-controls
   notes: Decoder trained on the session's 2-ms bins permuted in time and applied to the real nonlocal
     bouts. Reward shares are higher than the shuffled model in all 10 animal-segment cases and significant
-    after Holm correction over the five decoded locations in 8; the two misses are the same-side reward
-    at each reward (sample reward at the sample reward 18.0 against 6.4%, p = 0.054; choice reward at
-    the choice reward 19.7 against 9.2%, p = 0.071). Arm shares are lower in 7 of 10 and the centre arm
-    is not different in 4 of 5 (lower in the centre segment, 0.3 against 3.7%, p = 0.001). Computed under
-    the claim's seed only, not the four further seeds.
+    after Holm correction over the five decoded locations in 7; the misses are the sample reward at the
+    sample reward (16.2 against 9.4%, p = 0.109), the choice reward at the sample arm (p = 0.054) and
+    the sample reward at the choice arm (p = 0.055). Arm shares are lower in all 10 and significantly
+    in 4; the centre arm is not different in 5 of 5. Computed under the claim's seed only, not the four
+    further seeds.
   deviations:
   - 'Seven of the paper''s 12 mice: the six MEC-only mice and Lamarr''s days 8 to 19 (114 sessions), as
     MEC units cannot be identified in the dual-probe sessions (finding 1).'
@@ -607,13 +725,16 @@ outcomes:
   - Place fields are 2-cm histograms smoothed with a 6-cm Gaussian along each edge, standing in for the
     package's KDE with position_std 6 cm (assumption).
   - Each immobility bout is decoded with 1 s of context on either side from uniform initial conditions,
-    where the code decodes the whole session (assumption, for time).
+    where the code decodes the whole session (assumption, for time). Against one continuous decode of
+    a 10-minute stretch the decoded bin agrees on 99.93% and 99.97% of immobile bins and the nonlocal
+    label on 100% (AppleBottom day 3, StickPin day 1).
   - The track graph's nodes (four pokes, two junctions) are estimated from each session's occupancy, as
     the arena files the code reads were not deposited; arms come out 42 to 55 cm and the centre hallway
     20 to 31 cm (paper 50 and 30 cm).
-  - Frame rate fitted per session from the sharpness of spatial tuning where it differs from the stated
-    rate by more than 0.25 frames/s (Lamarr days 8 to 19, 51.0 to 51.7; three 59-frame/s sessions, to
-    60); finding 3.
+  - 'Frame rate fitted in every session from the sharpness of spatial tuning (0.05 then 0.01 frames/s
+    steps) and used in place of the stated one: Lamarr 51.71 against 51.0, the 60-frame/s sessions 60.01
+    to 60.09, the three 59-frame/s sessions 60.01 to 60.05; finding 3. The Fig. 2 quantities are also
+    shown at the stated rate.'
   - One shuffled model per session under the claim's seed; the protocol's five-seed range was not computed
     for time.
 - claim: fig3j-reward-cells-less-recruited
@@ -779,17 +900,47 @@ outcomes:
   notes: Depends on fig4c-mec-ca1-same-position, blocked because MEC and CA1 units cannot be told apart;
     the naive Bayesian decoder was not run.
 - claim: ed3jm-decoder-robust
-  outcome: blocked
-  blocked_by: other
-  notes: 'Not run within this attempt''s time: the three X-maze variants (movement variance 6, training
-    on all times, naive Bayesian decoder) each need a further decode of every session (about 20 minutes
-    each with this implementation). The 2D open-field variant has no data (finding 5).'
+  outcome: reproduced
+  notebook: reproduce_jones_2026.ipynb
+  output: claim:ed3jm-decoder-robust
+  notes: 'First three MEC days of each mouse (21 sessions), every bin decoded with 5-fold cross-validation.
+    Nonlocal decoding during immobility occurs in all 7 mice under every variant, and the mean percent
+    of time decoded beyond 20 cm is higher during immobility than movement: movement variance 6, 25.1%
+    against 15.7% (6 of 7 mice; paired t p = 0.045); trained on all times, 17.6% against 16.0% (4 of 7;
+    p = 0.41); naive Bayesian decoder, 20.1% against 12.9% (5 of 7; p = 0.10). The main decoder on these
+    sessions gives 20.3% against 15.4% (6 of 7; p = 0.25). Bouts with nonlocal content are 45.9%, 39.1%
+    and 28.4% under the three variants (49.0% in the paper''s main decoder). The criterion asks for nonlocal
+    coding in every mouse and higher mean nonlocal time during immobility; both hold for the three available
+    variants. The 2D open-field variant cannot be tested, as the dandiset holds no open-field sessions
+    (finding 5).'
+  deviations:
+  - 'Seven of the paper''s 12 mice: the six MEC-only mice and Lamarr''s days 8 to 19 (114 sessions), as
+    MEC units cannot be identified in the dual-probe sessions (finding 1).'
+  - Decoder re-implemented in numpy and numba (xmaze.py) with the structure of the code's build_model
+    (Sequences/sequences.py at dfbbde1) and the Methods, Decoding (three dynamics, 2-cm bins, movement
+    variance 1, 2% switching, decoded bin as the argmax of the posterior summed over dynamics). replay_trajectory_classification
+    1.4.1 installs but fails with current numpy in Environment.fit_place_grid, and its dense transition
+    is too slow for 2-ms bins here.
+  - 'Frame rate fitted in every session from the sharpness of spatial tuning (0.05 then 0.01 frames/s
+    steps) and used in place of the stated one: Lamarr 51.71 against 51.0, the 60-frame/s sessions 60.01
+    to 60.09, the three 59-frame/s sessions 60.01 to 60.05; finding 3. The Fig. 2 quantities are also
+    shown at the stated rate.'
+  - The variants run on the first three MEC days of each mouse only (time); every mouse is included.
+  - All bins, immobile and moving, are decoded with 5-fold cross-validation over five contiguous blocks
+    of the session, so that training and decoded bins never overlap (Methods, Decoding); for movement
+    variance 6 the model is trained on movement as the main decoder, for the all-times variant on every
+    valid bin.
+  - 'Naive Bayesian decoder: spikes in 100-ms bins summed over a 1-s window (4 bins before, the bin, 5
+    after), Poisson likelihood under the 6-cm place fields with a uniform prior (assumption; Neural_Decoding''s
+    polynomial encoding model and transition prior are not reproduced); nonlocal and immobile are judged
+    at the 100-ms bin centre.'
+  assumed: true
 - claim: ed6jn-mec-lfp
   outcome: blocked
   blocked_by: other
-  notes: Not run within this attempt's time. The single-probe sessions hold one MEC LFP channel each,
-    but on 39 of 114 the channel is labelled 'root' and it varies over days, where the code names one
-    theta channel per mouse; whether the deposited channel is that one was not checked.
+  notes: 'Not run in this attempt. The data allow it: each single-probe session holds one MEC LFP channel
+    (75 of 114 labelled MEC, 39 ''root''), where the code names one theta channel per mouse; whether the
+    deposited channel is that one was not checked. A later attempt can test it.'
 findings:
 - kind: metadata_error
   severity: critical
@@ -815,11 +966,13 @@ findings:
   notebook: reproduce_jones_2026.ipynb
   output: finding-frame-rate
   statement: Position and head direction are stored with a starting time and a rate. For Franklin, Lamarr
-    and Payne the rate is 51.0 frames/s, but the units' spatial tuning is sharpest at 51.7 (Lamarr day
-    10, 0.32 against 1.00 bits/spike; Franklin day 10, 0.40 against 0.72), so at the stated rate the position
+    and Payne the rate is 51.0 frames/s, but the units' spatial tuning is sharpest at 51.71 (Lamarr day
+    10, 0.32 against 1.04 bits/spike; Franklin day 10, 0.40 against 0.73), so at the stated rate the position
     drifts against the spikes by about 17 s over a 20-minute session and runs 7 to 131 s past the last
-    spike. Three sessions stored at 59 frames/s (AppleBottom days 16 and 19, StickPin day 3) fit 60. Decoding
-    Lamarr day 10 at the stated rate gives 79% nonlocal immobile time against 10% at the fitted rate.
+    spike. The sessions stored at 60 frames/s are sharpest at 60.01 to 60.09 (median 60.03; about 1.4
+    s of drift over a 45-minute session), and the three stored at 59 (AppleBottom days 16 and 19, StickPin
+    day 3) at 60.01 to 60.05. Decoded at the stated rate, Lamarr's sessions place 76.6% of immobile and
+    80.8% of moving bins more than 20 cm from the animal, against 10.4% and 6.0% at the fitted rate.
 - kind: metadata_error
   severity: minor
   notebook: reproduce_jones_2026.ipynb
@@ -844,19 +997,399 @@ findings:
   severity: minor
   statement: The arena coordinates (poke, door and junction positions) that the paper's code uses to build
     the track graph, linearize position and assign maze segments are not in the files; they had to be
-    estimated from each session's occupancy.
+    estimated from each session's occupancy. Which side of the maze holds the sample pokes is not stated
+    in the files either; the code's TL and BL pokes were taken as the low-x side.
 - kind: methods_unavailable
   statement: 'Question for the authors: how were the repeated measures tests over days (Extended Data
     Fig. 3b,c and 9a,b) run when mice miss days? Every mouse in the dandiset misses at least one day,
-    so a repeated measures ANOVA or Friedman test drops them; this attempt used a mixed model with day
-    as a factor (ed3bc-stable-over-days).'
+    so a repeated measures ANOVA or Friedman test drops them; this attempt ran the test on the mice with
+    at least 80% of the days, on the days all of them have, and showed a mixed model with day as a factor
+    as a variant (ed3bc-stable-over-days).'
 - kind: methods_unavailable
-  statement: 'Question for the authors: how were the four depth bins of Fig. 3g defined (fixed depths
-    below the MEC border, or quantiles), and how was the border applied to Lamarr''s 4-shank MEC probe
-    after its CA1 probe was lost? This attempt used equal-width bins over the recorded range and quartiles
-    (fig3fg-ventral-recruitment).'
+  statement: 'Question for the authors: which mixed model gave the Fig. 3f result (chi2(1) = 22.2)? The
+    Methods describe random slopes per animal and session; the figure notebook calls calc_lmm with model_type
+    ''none'', a random intercept per animal, on depths with negative values set to 0 and log(depth + 0.001).
+    On the 7 mice here the two give p = 0.95 and 1.5e-05 (fig3fg-ventral-recruitment). The depth bins
+    (500 um) and the orientation of the Neuropixels 2.0 probes (border minus rel_z) are settled by the
+    code.'
 - kind: methods_unavailable
-  statement: 'Question for the authors: how are head direction variance and the ahead-of-animal fraction
-    of Extended Data Fig. 8b,c computed (sequences.py HD_var and frac_ahead_of_animal were not reproduced
-    exactly)? This attempt used the circular variance over the bout and the half-plane the head points
-    to (ed8bc-not-vte).'
+  statement: 'Question for the authors: how is the ahead-of-animal fraction of Extended Data Fig. 8c computed
+    from get_ahead_behind_distance with head direction as the orientation? This attempt used the code''s
+    HD_var (np.var of head direction) for Extended Data Fig. 8b, and for the ahead fraction the half-plane
+    the head points to (ed8bc-not-vte).'
+verifications:
+- date: '2026-12-10'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: 'Round 1. The first executed notebook with the conclusion cells and the summary removed, the
+    helper module xmaze.py and the claims file, with the paper''s full text. The verifier checked the
+    decoder smoother against a brute-force three-state HMM, chance_table, the track distances, immobility_bouts
+    and paired_test on synthetic inputs, and opened files on the archive. It had no attempt record. Its
+    report is transcripts/jones-2026/verifier-1-report.md. Its other points: cell 5 printed a fixed list
+    for the behaviour module (now read from the files); whether windowed decoding matches a continuous
+    decode (now checked in the notebook, 99.9% of bins agree); the units dropped by the MEC filter (now
+    counted by location for every single-probe session).'
+  results:
+  - claim: fig1bd-task-learning
+    agrees: true
+    outcome: blocked
+    reason: 'Confirmed on the archive: in all 218 assets the recorded variables are only CompassDirection,
+      LFP, Position, Units and ElectricalSeries, with no TimeIntervals; percent correct could only come
+      from poke visits inferred from position, which the paper does not do.'
+    response: No change.
+  - claim: ed1b-quarter-immobile
+    agrees: true
+    outcome: reproduced
+    reason: 27.0% (days 1 to 10) and 25.9% (days 1 to 20); the target is 25 ± 2.5.
+    response: No change; the values are the same after the re-run.
+  - claim: ed1d-pause-at-rewards
+    agrees: true
+    outcome: reproduced
+    reason: 42.8% against 6.3%, t = 21.7, p = 2.2e-10; the ends are higher on 20 of 20 days.
+    response: No change.
+  - claim: fig1gh-unit-yield
+    agrees: false
+    outcome: partially_reproduced
+    reason: 'MEC: all 114 single-probe sessions have at least 24 units and 67 have at least 100. CA1 units
+      cannot be identified (metadata_insufficient).'
+    response: Kept blocked. The criterion asks for most sessions in each region; the CA1 half cannot be
+      tested at all, and partially_reproduced would read as a CA1 result that falls short. The notes give
+      the MEC counts, which hold.
+  - claim: fig2bc-movement-local
+    agrees: true
+    outcome: partially_reproduced
+    reason: Movement is more local than immobility in 6 of 7 mice; AppleBottom fails (32.9 against 31.7%).
+      The modes are at 110 to 120 and 90 to 100 cm; the larger one is borderline against within 15 cm
+      of 130. Movement decoding used only each mouse's first two MEC days (problem 3), the frame clock
+      was left uncorrected at 60 frames/s (problem 2), and the track geometry is estimated (problem 10).
+    response: Movement is now decoded in all 114 sessions at the fitted frame rate; AppleBottom still
+      fails (25.2 against 21.6%), and the largest immobility mode moves to 90 to 100 cm, so the mode rule
+      fails too. The outcome stays partially_reproduced; the stated-rate results are shown beside the
+      fitted ones. The estimated centre hallway is kept and stated. The frame rate is now fitted in every
+      session (0.01 frames/s steps) and used (problem 2); the spatial information at the stated and fitted
+      rate is printed for every session.
+  - claim: fig2fgh-nonlocal-prevalence
+    agrees: true
+    outcome: not_reproduced
+    reason: 'No reading puts all three values within 10%. Days 1 to 20: duration 300 ms (+12%). Days 1
+      to 10: bouts 43.2% (-12%). The uncorrected frame clock may also move these values (problem 2).'
+    response: 'Re-run at the fitted frame rate: 311 ms, 40.5%, 23.0% (code''s reading); still not reproduced.
+      The values at the stated rate (381 ms, 49.7%, 33.6%) are shown as the verifier asked.'
+  - claim: fig2i-longer-bouts-nonlocal
+    agrees: true
+    outcome: reproduced
+    reason: 2.05 s against 0.77 s, t = 8.95, p = 1.1e-4, n = 7.
+    response: No change of outcome; re-run gives 2.14 against 0.79 s, p = 0.00016.
+  - claim: ed3bc-stable-over-days
+    agrees: false
+    outcome: partially_reproduced
+    reason: The paper's repeated-measures test could not be computed (1 to 2 complete mice). The notebook's
+      own mixed model finds days 1 to 10 stable and days 1 to 20 bouts stable, but days 1 to 20 time changes
+      (p = 0.037). The test is the author's own and decides the outcome without being stated as an assumption
+      (problem 4); the paper's test should be run on the mice that have all days within a shared subset
+      of days.
+    response: The paper's test is now run on the 5 mice with at least 80% of each reading's days, on the
+      days all five have (stated as an assumption); no change at p < 0.05 under either reading (p = 0.20
+      to 0.50), and the mixed model on all sessions now agrees (p = 0.08 to 0.47). Outcome changed to
+      reproduced, resting on the assumption.
+  - claim: ed3d-fragmented-excluded
+    agrees: true
+    outcome: reproduced
+    reason: Mean of per-mouse values is 6.55% (days 1 to 20) and 6.51% (days 1 to 10), within 7.2 ± 0.72.
+      The pooled values, 6.32 and 6.37%, fall just outside.
+    response: After the frame-rate correction the fragmented share falls to 5.48% (per-mouse mean) and
+      5.25% (pooled), outside the tolerance under every reading. Outcome changed to not_reproduced.
+  - claim: ed3e-posterior-spread-similar
+    agrees: true
+    outcome: not_reproduced
+    reason: 95% HPD is 22.8% local against 39.6% nonlocal, p = 1.2e-4. The Extended Data Fig. 3e legend
+      measures spread corrected for number of locations decoded; the criterion, and so the notebook, uses
+      the raw 95% HPD fraction, which could explain the large nonlocal excess (problem 6, a misreading
+      of the paper by the claims file).
+    response: Asked as a question in questions/jones-2026.yaml; the claim is tested as written. The code's
+      corrected and duration-matched measure is shown as a variant and still differs (24.35 against 19.15,
+      p = 0.0061).
+  - claim: ed3ghi-cell-activity-similar
+    agrees: true
+    outcome: partially_reproduced
+    reason: Firing rate p = 0.60 and spatial information p = 0.35, but percent active p = 0.002. Nearest-duration
+      matching with replacement still leaves local bouts at 596 ms against nonlocal at 529 ms, and percent
+      active rises with bout length, so the one significant test may come from the leftover mismatch;
+      matching quality is never checked per mouse (problem 5).
+    response: Matching now follows the code (nearest duration within each mouse) and matched durations
+      are printed per mouse; exact matching within sessions is a variant. Percent active no longer differs
+      (p = 0.19), but firing rate does (p = 0.015; exact matching p = 0.042). Two of three hold, so the
+      outcome stays partially_reproduced.
+  - claim: ed3jm-decoder-robust
+    agrees: false
+    outcome: blocked
+    reason: The data support three of the four variants; only the open-field variant lacks data. It was
+      marked blocked for lack of time, not missing data (problem 7).
+    response: The three X-maze variants (movement variance 6, trained on all times, naive Bayesian decoder)
+      are now run on the first three MEC days of each mouse; outcome reproduced, the open-field variant
+      not testable.
+  - claim: fig3b-local-cells-persist
+    agrees: false
+    outcome: partially_reproduced
+    reason: Both tests p >= 0.05 (0.25, 0.079). Active-cell share is 15.8/14.7%, both within tolerance.
+      Spike share for nonlocal bouts is 15.6%, outside 16.2 to 19.8. If under either condition means either
+      one, this is reproduced.
+    response: Adopted the verifier's reading (both conditions), as the statement says the shares hold
+      whether the decode is local or nonlocal. After the re-run the nonlocal spike share is 15.3%, still
+      outside; outcome changed to partially_reproduced. Field smoothing and field runs now respect the
+      15-cm buffer between edges (problem 12).
+  - claim: fig3c-decoded-cells-dominate
+    agrees: true
+    outcome: reproduced
+    reason: Active cells 14.7 < 23.8 (p = 0.0099) and 23.8 > 3.3 (p = 3e-6). Spikes 15.6 < 27.5 (p = 0.009).
+      Stable over 5 field seeds.
+    response: No change of outcome; re-run gives p = 0.031 and 0.025. Field smoothing and field runs now
+      respect the 15-cm buffer between edges (problem 12).
+  - claim: fig3de-removal-reduces-nonlocal
+    agrees: true
+    outcome: reproduced
+    reason: Bouts 45.5 to 38.9% (p = 2.3e-4); time 21.5 to 16.2% (p = 0.0014).
+    response: No change of outcome; re-run gives 40.8 to 35.2% and 20.6 to 16.0%.
+  - claim: ed4c-recruited-fraction
+    agrees: true
+    outcome: reproduced
+    reason: 19.3%, within 21.7 ± 3.0; the 5 seeds give 19.3 to 19.5.
+    response: No change of outcome; re-run gives 20.37% (seeds 20.33 to 20.48).
+  - claim: fig3fg-ventral-recruitment
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Mixed-model test p = 0.06 and Friedman p = 0.52/0.55. Lamarr''s depth sign is reversed (problem
+      1): on its NP2.0 probe rel_z is measured from the tip, while on the NP1.0 mice from the top, and
+      the notebook uses rel_z minus border for all mice, so all 449 Lamarr cells come out negative and
+      its dorsal-ventral direction is flipped. The mixed model also did not converge. The result cannot
+      be relied on.'
+    response: 'Fixed as the paper''s code does it: border minus rel_z for the Neuropixels 2.0 probe; a
+      per-mouse table of probe type, rel_z range of MEC and other electrodes, its direction and the border
+      is printed. Negative depths set to 0 and log transform as calc_lmm. The criterion''s model gives
+      p = 0.95 (converged), the Friedman tests p = 0.11 to 0.39; the direction now matches the paper.
+      Outcome stays not_reproduced. The code''s bins and random-intercept model (p = 1.5e-05) are shown
+      and asked in questions/jones-2026.yaml.'
+  - claim: ed4de-field-size-not-larger
+    agrees: true
+    outcome: reproduced
+    reason: Mixed-model test p = 0.40 (-1.5 cm); on log size p = 0.14. Lower power with n = 7 weakens
+      the passes of absence claims (problem 13).
+    response: No change of outcome; re-run gives p = 0.55. The power limit is stated in the deviations
+      (7 of 12 mice).
+  - claim: fig3hi-cell-types-equal
+    agrees: true
+    outcome: blocked
+    reason: 'Confirmed: all 218 sessions are X Maze; there are no open-field files.'
+    response: No change.
+  - claim: fig3j-reward-cells-less-recruited
+    agrees: true
+    outcome: blocked
+    reason: Needs rewarded and unrewarded trials; there is no trial table.
+    response: No change.
+  - claim: ed5b-swr-nonlocal
+    agrees: true
+    outcome: blocked
+    reason: Confirmed. In dual-probe files the units table has only electrodes and electrode_group, all
+      pointing at probe_0. Unit order does not split into two probes (Curie day 1, Lamarr day 7). MEC
+      units cannot be identified.
+    response: No change.
+  - claim: ed6ab-mua-swr
+    agrees: true
+    outcome: blocked
+    reason: Confirmed. In dual-probe files the units table has only electrodes and electrode_group, all
+      pointing at probe_0. Unit order does not split into two probes (Curie day 1, Lamarr day 7). MEC
+      units cannot be identified.
+    response: No change.
+  - claim: ed5d-fewer-swr-in-nonlocal-bouts
+    agrees: true
+    outcome: blocked
+    reason: Confirmed. In dual-probe files the units table has only electrodes and electrode_group, all
+      pointing at probe_0. Unit order does not split into two probes (Curie day 1, Lamarr day 7). MEC
+      units cannot be identified.
+    response: No change.
+  - claim: ed5ef-mec-ca1-incoherent-in-swr
+    agrees: true
+    outcome: blocked
+    reason: Confirmed. In dual-probe files the units table has only electrodes and electrode_group, all
+      pointing at probe_0. Unit order does not split into two probes (Curie day 1, Lamarr day 7). MEC
+      units cannot be identified.
+    response: No change.
+  - claim: ed6cf-overlap-bout-properties
+    agrees: true
+    outcome: blocked
+    reason: Confirmed. In dual-probe files the units table has only electrodes and electrode_group, all
+      pointing at probe_0. Unit order does not split into two probes (Curie day 1, Lamarr day 7). MEC
+      units cannot be identified.
+    response: No change.
+  - claim: ed6gi-swr-with-nonlocal-properties
+    agrees: true
+    outcome: blocked
+    reason: Confirmed. In dual-probe files the units table has only electrodes and electrode_group, all
+      pointing at probe_0. Unit order does not split into two probes (Curie day 1, Lamarr day 7). MEC
+      units cannot be identified.
+    response: No change.
+  - claim: fig4c-mec-ca1-same-position
+    agrees: true
+    outcome: blocked
+    reason: Confirmed. In dual-probe files the units table has only electrodes and electrode_group, all
+      pointing at probe_0. Unit order does not split into two probes (Curie day 1, Lamarr day 7). MEC
+      units cannot be identified.
+    response: No change.
+  - claim: ed7b-mec-ca1-distance
+    agrees: true
+    outcome: blocked
+    reason: Confirmed. In dual-probe files the units table has only electrodes and electrode_group, all
+      pointing at probe_0. Unit order does not split into two probes (Curie day 1, Lamarr day 7). MEC
+      units cannot be identified.
+    response: No change.
+  - claim: ed7cd-ca1-nonlocal-independent
+    agrees: true
+    outcome: blocked
+    reason: Confirmed. In dual-probe files the units table has only electrodes and electrode_group, all
+      pointing at probe_0. Unit order does not split into two probes (Curie day 1, Lamarr day 7). MEC
+      units cannot be identified.
+    response: No change.
+  - claim: fig4e-fewer-cofiring-pairs
+    agrees: true
+    outcome: blocked
+    reason: Confirmed. In dual-probe files the units table has only electrodes and electrode_group, all
+      pointing at probe_0. Unit order does not split into two probes (Curie day 1, Lamarr day 7). MEC
+      units cannot be identified.
+    response: No change.
+  - claim: fig4f-cofiring-pairs-differ
+    agrees: true
+    outcome: blocked
+    reason: Confirmed. In dual-probe files the units table has only electrodes and electrode_group, all
+      pointing at probe_0. Unit order does not split into two probes (Curie day 1, Lamarr day 7). MEC
+      units cannot be identified.
+    response: No change.
+  - claim: fig4g-fewer-cospikes
+    agrees: true
+    outcome: blocked
+    reason: Confirmed. In dual-probe files the units table has only electrodes and electrode_group, all
+      pointing at probe_0. Unit order does not split into two probes (Curie day 1, Lamarr day 7). MEC
+      units cannot be identified.
+    response: No change.
+  - claim: ed7fg-fast-gamma-decrease
+    agrees: true
+    outcome: blocked
+    reason: Confirmed. In dual-probe files the units table has only electrodes and electrode_group, all
+      pointing at probe_0. Unit order does not split into two probes (Curie day 1, Lamarr day 7). MEC
+      units cannot be identified.
+    response: No change.
+  - claim: ed5c-nonlocal-mostly-outside-swr
+    agrees: true
+    outcome: blocked
+    reason: The overlap needs MEC decoding. The second quantity, SWR time as a share of immobility (5.5
+      ± 0.9%), needs only CA1 LFP (76 CA1-labelled channels in dual-probe sessions) and speed, so the
+      claim is in part testable.
+    response: Kept blocked; the SWR share of immobility was not computed in this revision for time. The
+      claim's first quantity cannot be tested, so the outcome would stay blocked.
+  - claim: ed6jn-mec-lfp
+    agrees: false
+    outcome: blocked
+    reason: 'Testable: single-probe sessions carry MEC-labelled LFP channels (63 + 12). It was blocked
+      for lack of time, not missing data (problem 7).'
+    response: Not run in this revision either, for time (the analysis needs theta filtering, instantaneous
+      frequency and spike-field coherence, and the notebook already runs 50 minutes). Kept blocked as
+      other; the notes now say the data allow it.
+  - claim: fig5bc-location
+    agrees: true
+    outcome: reproduced
+    reason: Choice reward has the longest bouts (p = 2.4e-7). Percent nonlocal is highest in the centre
+      and every non-reward segment is above both reward segments (p = 5.3e-7). Sample and choice sides
+      are assumed, not checked, which the longest pauses on the assumed choice side are consistent with
+      (problem 11).
+    response: No change of outcome; re-run gives p = 2.5e-07 and 3.6e-06. The side assumption is now in
+      the notes and in finding 7.
+  - claim: ed8bc-not-vte
+    agrees: false
+    outcome: partially_reproduced
+    reason: 'The ahead fraction holds: 79.8 against 29.6%, p = 6e-5. Head-direction variance differs,
+      local 0.0027 against nonlocal 0.0014, p = 6.6e-5, while the paper reports p = 0.20. np.unwrap(np.nan_to_num(hd))
+      sets missing frames to 0 rad, which adds false jumps, and the variance is not duration-matched while
+      local sub-bouts are longer; either could produce the significant difference (problem 8).'
+    response: Head direction is now taken from the frame each bin falls in, missing frames left out; the
+      variance is the code's HD_var (np.var), with nonlocal bouts matched to local durations as the code's
+      figure does. The variance no longer differs (p = 0.32) and the ahead fraction does (p = 0.00017).
+      Outcome changed to reproduced, resting on the assumed ahead measure. Unmatched, the circular variance
+      still differs (p = 1.6e-05), which the matching removes.
+  - claim: fig5dh-rewards-overrepresented
+    agrees: true
+    outcome: partially_reproduced
+    reason: All omnibus tests p < 0.05. Reward shares are 59 to 64% against chance of 15 to 24%. Arm shares
+      are below chance in 10 of 10 cases. The centre share is above 5% in 2 of 5 segments (5.02, 6.45%).
+      The chance values match the paper's.
+    response: No change of outcome; re-run gives centre shares of 5.07 and 5.06% in two segments.
+  - claim: fig5-opposite-side-reward
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Both differences go the right way, but neither is significant. Raw shares: Holm p = 0.24
+      and 0.066. Divided by chance: p = 1.'
+    response: After the re-run the difference at the choice reward is significant on raw shares (Holm
+      p = 0.0225) and the one at the sample reward is not (p = 0.154); the criterion counts this as partial.
+      Outcome changed to partially_reproduced.
+  - claim: ed8dg-quality-reward-vs-not
+    agrees: true
+    outcome: partially_reproduced
+    reason: Three of four p >= 0.05; spatial information p = 0.019. Duration matching is loose and never
+      checked per mouse (problem 5).
+    response: Matching now follows the code (nearest duration within each mouse); matched durations are
+      printed per mouse (257 ms on both sides). All four tests have p >= 0.05 (spatial information p =
+      0.39). Outcome changed to reproduced.
+  - claim: shuffle-model-controls
+    agrees: true
+    outcome: partially_reproduced
+    reason: Every share goes the right way. Reward shares are significant in 8 of 10 (sample reward at
+      sample reward p = 0.054, choice reward at choice reward p = 0.071). Arms are lower in 7 of 10 and
+      the centre is not different in 4 of 5.
+    response: No change of outcome; re-run gives reward shares significant in 7 of 10 and arms in 4 of
+      10.
+  - claim: fig5j-sample-reward-paired
+    agrees: true
+    outcome: blocked
+    reason: No trial outcome, sample arm or poke events in any asset (confirmed).
+    response: No change.
+  - claim: fig5l-choice-reward-paired
+    agrees: true
+    outcome: blocked
+    reason: No trial outcome, sample arm or poke events in any asset (confirmed).
+    response: No change.
+  - claim: ed9ab-paired-stable-days
+    agrees: true
+    outcome: blocked
+    reason: No trial outcome, sample arm or poke events in any asset (confirmed).
+    response: No change.
+  - claim: ed9cd-nonmatch-paired
+    agrees: true
+    outcome: blocked
+    reason: No trial outcome, sample arm or poke events in any asset (confirmed).
+    response: No change.
+  - claim: ed9e-center-pauses
+    agrees: true
+    outcome: blocked
+    reason: No trial outcome, sample arm or poke events in any asset (confirmed).
+    response: No change.
+  - claim: ed9fg-center-no-destination
+    agrees: true
+    outcome: blocked
+    reason: No trial outcome, sample arm or poke events in any asset (confirmed).
+    response: No change.
+  - claim: fig5m-more-nonlocal-after-correct
+    agrees: true
+    outcome: blocked
+    reason: No trial outcome, sample arm or poke events in any asset (confirmed).
+    response: No change.
+  - claim: fig5m-logistic-accuracy
+    agrees: true
+    outcome: blocked
+    reason: No trial outcome, sample arm or poke events in any asset (confirmed).
+    response: No change.
+  - claim: ed10-bayesian-replication
+    agrees: true
+    outcome: blocked
+    reason: The fig4c, fig5j and fig5l parts cannot be done. The fig2bc, fig3b, fig3c and fig5dh parts
+      are testable with a naive Bayes decoder but were not run.
+    response: Kept blocked, as the claim depends on blocked claims. The naive Bayesian decoder now runs
+      for ed3jm, where nonlocal time is higher during immobility than movement (20.1 against 12.9%); the
+      fig3b, fig3c and fig5dh parts were not run.

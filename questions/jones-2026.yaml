@@ -1,0 +1,39 @@
+# Questions from attempt jones-2026-01 (author revision after verification round 1, 2026-12-10)
+# about the claims file claims/jones-2026.yaml. Each is asked under docs/protocol.md, Author, step
+# 1.6, and "Hand over for verification". The attempt applied the criteria as written and showed
+# the reading each question proposes as a variant.
+dataset: '001701'
+paper: doi:10.1038/s41593-026-02232-0
+questions:
+- claim: ed3e-posterior-spread-similar
+  asked: 2026-12-10
+  question: The criterion measures spread as the raw fraction of track bins in the 95% highest
+    posterior density (sequences.py pos_bins_in_hpd). The legend of Extended Data Fig. 3e says the
+    spread is "corrected for number of locations decoded", and the code's figure cell divides
+    Posterior_density_spread_percent by Spatial_coverage_percent (the percent of track bins decoded
+    in the bout) after matching nonlocal bouts to local durations within each mouse. Should the
+    criterion use the corrected, duration-matched measure?
+  passage: Extended Data Fig. 3e legend, "Cumulative density of spatial spread of posterior
+    probability distribution, corrected for number of locations decoded (two-sided paired t-test,
+    t(11)=1.9, p=0.084)"; Figures_published_edition.ipynb at dfbbde1, the "match durations" cell
+    before the plot of 'Posterior_density_spread_percent_corrected'.
+  why: The raw measure is 38.3% for nonlocal against 20.7% for local bouts (p = 0.00016). The
+    corrected and matched measure narrows the gap (24.35 against 19.15) but still differs (p =
+    0.0061), so on this attempt the outcome would not change; on another decoder or more mice the
+    two measures could give different outcomes.
+- claim: fig3fg-ventral-recruitment
+  asked: 2026-12-10
+  question: The criterion says the depth bins of Fig. 3g are not stated and uses four equal-width
+    bins over the recorded range, with quartiles as a variant, and it names the mixed model
+    data ~ condition + (condition|animal) + (condition|animal:session). The paper's code bins depth
+    below the MEC border at 500, 1000 and 1500 um, and tests depth with calc_lmm(model_type='none'),
+    a random intercept per animal, on depths with negative values set to 0 and log(depth + 0.001)
+    when not Gaussian. Should the criterion use the code's bins and model?
+  passage: Figures_published_edition.ipynb at dfbbde1, the cell "bin cells by DV depth" (dv_bin1 to
+    dv_bin4 at 500-um steps) and the next cell (data_df.loc[data_df.Indep_Var<0,'Indep_Var'] = 0,
+    then plot_compare_unpaired_metrics, which calls calc_lmm(data_df.dropna(), model_type='none',
+    log=normaltest p < 0.05)); Methods, Statistics on mixed models.
+  why: On the first MEC day the criterion's model on log depth gives p = 0.95, while the code's
+    random-intercept model gives p = 1.5e-05; the Friedman test over depth bins gives p = 0.106
+    (equal width), 0.334 (quartiles) and 0.392 (the code's bins). The model choice alone decides the
+    first half of the criterion.
