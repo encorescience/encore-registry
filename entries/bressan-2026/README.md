@@ -8,7 +8,7 @@ stimulation hour, 0 and 30 min after it, and in 35 sessions 24 h after it.
 
 | Claim | Outcome |
 |---|---|
-| Spectral peak near 0.25 Hz in every period and group | Partially reproduced (below 1 Hz, 0.26 to 0.32 Hz; most just above 0.275 Hz) |
+| Spectral peak near 0.25 Hz in every period and group | Partially reproduced (below 1 Hz, 0.26 to 0.32 Hz with Stim as the hour, 0.26 to 0.40 Hz with thirds; most just above 0.275 Hz) |
 | Extra 0.05 Hz peak during Control stimulation | Not reproduced, on an assumption (reproduced with Stim as three 200 s segments) |
 | FFT peak agrees with the CWT peak | Not reproduced |
 | No change in mean BFI (Model 1) | Reproduced |
@@ -36,7 +36,11 @@ The paper's Model 2 needs the days after craniotomy, which the dandiset lacks; i
 with the mouse's age in days in their place (an assumption; computed from the age in whole weeks and
 the session dates), and with no covariate, the session count and 7 times the weeks as variants. The
 26 Stim series interpolated from 2 Hz are used as deposited, and three other ways of handling them
-are shown. The Stim hour is measured whole (adopted) and as three 200 s segments. The attempt record,
+are shown. These 26 are the paper's 7 + 7 (in sub-001 to sub-004) and every Stim series of the six
+Control-only mice sub-013 to sub-018; leaving out only those six mice's Stim would reproduce the
+GENUS Stim increase (0.167, p = 0.0019) and only partially reproduce the GENUS against Control
+difference at Stim (0.128). It is not adopted, since the paper's 0.05 Hz Control peak and Control
+fall during Stim are found only in those six mice's series as deposited. The Stim hour is measured whole (adopted) and as three 200 s segments. The attempt record,
 with the reasons and the differences from the paper's method, is
 [`attempts/bressan-2026-01.yaml`](../../attempts/bressan-2026-01.yaml).
 
