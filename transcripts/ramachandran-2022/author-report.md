@@ -1,56 +1,71 @@
-I've finished steps 1 to 5 and the handover. Of the 21 claims, 8 were tested and 13 are blocked because the data they need are not in the dandiset. The entry's checks pass with 0 errors, and the notebook runs from a clean environment in 235 s. Nothing is committed.
+I've written the entry at `entries/ramachandran-2022/` and the record at `attempts/ramachandran-2022-02.yaml`, and built the handover. `entry.py check` reports 0 errors, and the notebook runs clean from a fresh environment in 89 s. Nothing is committed. I did not see any earlier attempt on this paper.
 
-All 8 tested outcomes rest on one assumption. The files give no time for the ultrasound, so I take its onset from the spike trains themselves: the 5-s stimulus phase jumps near 30 min, which is where the Methods put the ultrasound. Onset at a flat 1800 s is run as a variant.
+## 1. Outcomes
 
-**1. Outcomes**
-
-| Claim | Outcome |
+| claim | outcome |
 |---|---|
-| fig4a-correlation-vs-sham | not reproduced: 50 to 125 Hz differ from sham, but 10 Hz differs too (corrected p = 1.4e-5), and the claim says it should not |
-| fig4a-100hz-highest | partially reproduced: holds against all 5 groups present (p < 1e-7); there is no control group, so 5 of 6 |
-| fig4a-50hz-lowest | partially reproduced: holds against all 4 groups present; no control group |
+| fig3a-psth-shape | not reproduced: burst, trough and second wave are there, but the trough never drops to baseline |
+| fig3b-ultrasound-increase-vs-sham | reproduced |
+| fig3b-sham-no-increase | reproduced |
+| fig3b-10hz-highest | not reproduced: 10 Hz is highest but not significantly above 75 or 125 Hz |
+| fig3b-75hz-least | not reproduced: 50 Hz has the least change |
+| fig3b-control | blocked (data_missing) |
+| control-vs-sham-firing | blocked (data_missing) |
+| fig3c-increase-duration | reproduced (median 10 min) |
+| fig4a-correlation-vs-sham | not reproduced: 75 Hz does not differ from sham and 10 Hz does; it reproduces when all sessions are kept |
+| fig4a-control-only-100hz | blocked (data_missing) |
+| fig4a-100hz-highest | partially reproduced: above 4 of 5 groups, not significantly above 125 Hz; no control |
+| fig4a-50hz-lowest | partially reproduced: all 4 testable comparisons hold; no control |
 | fig4a-direction-by-srf | reproduced |
-| fig4b-significant-change-ratio | reproduced (pooled pairs, readings S1 and S2) |
-| fig4-mixed-changes | partially reproduced: holds in all 6 conditions present; no control group |
-| fig4ce-correlation-duration | reproduced under some readings only (50 Hz cases: 0.478 of cases last to the end, the rest a median 10 min) |
-| fig4fh-few-neurons-drive-changes | reproduced under one reading (S3) |
-| Firing-response claims (8) and large-correlation-change-with-firing-change | blocked, data missing: no stimulus onsets |
-| correlation-75hz-least | blocked, data missing: depends on fig3b-75hz-least |
-| fig4a-control-only-100hz | blocked, data missing: no control sessions |
-| Layer claims (fig5, 4) | blocked, data missing: no unit depths |
+| fig4b-significant-change-ratio | reproduced |
+| fig4-mixed-changes | partially reproduced: holds in 6 of 6 conditions; no control |
+| fig4ce-correlation-duration | reproduced (0.508 last to the end, others 10 min) |
+| fig4fh-few-neurons-drive-changes | reproduced, only under reading S3 |
+| correlation-75hz-least | partially reproduced: least correlation change, but not least firing change |
+| large-correlation-change-with-firing-change | reproduced, only under reading F1 |
+| fig5 layer claims (4) | blocked (data_missing) |
 
-When each session is reduced to one mean value, no SRF differs from sham (uncorrected p 0.12 to 0.83). The pair-level significance depends on treating pairs as independent, as the paper does.
+In total: 8 reproduced, 4 partially, 4 not reproduced, 7 blocked.
 
-**2. The dataset, assumptions and questions**
-- **Duplicates:** the 118 assets are only 59 distinct files. The rest are byte-identical copies under different session labels (rated major).
-- **Shared sham (rated critical; the verifier reviews this):** each file holds an ultrasound session followed by the animal's sham session. The sham is the same recording in every file of that animal, sorted separately each time. In 25 of 27 animals the two files' activity matches after the junction (correlation 0.40 to 0.98) and not before it. Nothing in the files marks where the sham starts. I counted each sham once, from the animal's first file. The three animals with only one file contribute no sham.
-- **Missing data (rated major):** the files hold spike times only. There are no stimulus or ultrasound times, no depths or electrodes table, and no control sessions.
-- **Minor:** the session dates are one per animal on 30 consecutive days, so they look like placeholders. There are 16 sessions at 100 Hz and 13 at 50 Hz, where the Methods give 15 each.
-- **Versions:** both published versions hold identical assets, so I pinned the newer one, 0.220927.0404.
-- **Assumptions:**
-  - The ultrasound onset above. The 5 min of ultrasound appear to be cut from the recordings, so the "after" window starts at the restart.
-  - For fig4fh, I read the criterion's "in those sessions" as one 100 Hz and one 50 Hz session with a hub neuron. Read as every such session, the claim fails under all readings.
-- **Questions for the paper's authors (recorded as findings):**
-  - How is the "standard deviation of the baseline correlation" defined? It decides fig4fh.
-  - The paper speaks of "thirty sessions analyzed", while the Methods describe 60 ultrasound sessions plus a sham per animal. Which is right?
-- **Reader questions:** none.
+## 2. The dataset, assumptions and questions
 
-**3. Where the protocol was unclear**
-1. When a criterion includes a group the dataset lacks (control), the protocol doesn't say how to count it. I applied the criterion's own counts, so a result that holds everywhere it can be tested comes out as partially reproduced.
-2. It doesn't say whether event times may be inferred from the neural data. I inferred only the ultrasound onset, as an assumption with a variant, and blocked the claims that need stimulus onsets.
-3. `assumed` is defined for methods the paper leaves open. Here the open point is the data's timing. I set `assumed: true` anyway.
-4. It doesn't cover criterion wording that is ambiguous without misreading the paper (fig4fh). I treated it as an assumption, not a reader question.
-5. The clock check presumes trial tables, and this dataset has none. I showed that spiking locks to a 5.000 s period and said the check against event times could not be made.
-6. The severity table lists "one recording deposited as two" as critical. I rated the byte-identical copies major, because their identical identifiers show the duplication, and kept critical for the shared sham, which nothing in the files reveals.
+I pinned version 0.220927.0404. The paper cites no version, and the two published versions list the same paths and sizes.
 
-**4. Runtime and failures**
-- The run took about 45 minutes, finishing at 23:27 UTC. There are no random draws, so no seeds were needed.
-- One `sed` command to read a tool-output file was denied by the permission system. I read the file with the Read tool instead, and nothing was lost.
-- The untracked dotfiles and `scripts/` in `git status` were there before this run, and I left them alone.
+- **Duplicate files:** the 118 assets are 59 recordings. 57 are deposited twice and one three times, with identical spike times (major).
+- **Shared sham recording:** each file holds its own ultrasound session followed by the rat's sham session. That sham recording is in every file of the rat, sorted separately; the same spikes sit on the same samples at a fixed lag (27 to 29% against 0.2% by chance). I rated this critical.
+- **Spike times only:** the files have no stimulus times, no ultrasound times, no layout and no electrodes or unit depth (major).
+- **Ultrasound period cut out:** the 30 min and 60 min blocks are joined, with the ultrasound period itself not in the recording.
+- **Counts:** there are no control sessions, and the files hold 16 recordings at 100 Hz and 13 at 50 Hz where the paper reports 15 and 15 (major).
+- **Path dates:** 56 asset paths carry the date 2021-11-03 whatever the rat's session date (minor).
 
-Files are in `entries/ramachandran-2022/`:
-- reproduce_ramachandran_2022.ipynb
-- tfus.py
-- README.md
+**Assumptions** (`assumed: true` on every tested outcome):
+- I recovered the session layout and stimulus times from the spikes. The end of ultrasound is the join where the 5 s stimulus phase changes. Stimuli are taken as strictly periodic, phased on the onset of the population response. The checks are strong: response 19.8 against 3.0 spikes per trial half a period later (97 of 99 sessions), and the join separates two stimulus trains in 96 and 99 of 99 sessions.
+- Each rat's sham recording is counted once; pooling all copies is shown as a variant.
+- Sessions need the paper's 120 trials and 10 min on each side; the all-sessions variant is shown.
 
-The attempt record is `attempts/ramachandran-2022-01.yaml`, and the handover is in `executed/ramachandran-2022/handover/`.
+**Questions for the paper's authors** (recorded as a `methods_unavailable` finding):
+- Which standard deviation defines a significant correlation change?
+- Which comparisons form the Bonferroni family?
+- When does a change count as ended?
+- What counts as a significant firing change or an outlier neuron?
+- How were sessions with short blocks handled?
+
+I also recorded a paper inconsistency: "thirty sessions analyzed" against the 60 ultrasound and 30 sham sessions the Methods describe. I asked a reader no questions.
+
+## 3. Where the protocol was unclear
+
+1. It has no rule for data whose experimental structure must be inferred from the recordings. I inferred it, stated it as an assumption, and set `assumed`, which the protocol defines for method choices only.
+2. Several criteria need a condition the dataset lacks (control). I applied them literally, which gives partial at best, and said why in the notes.
+3. The multiple-readings rule covers choices the paper leaves open, not my own data-handling choices such as session selection. I used the paper's 120-trial windows for the main analysis and showed the variant; one outcome depends on it.
+4. "Count each recording once" does not say which of several separate sortings to use. I took the first file in path order and showed the pooled variant.
+5. The clock check assumes several data streams; there is only spike data. I used a contrast between the recovered stimulus times and a half-period shift.
+6. I compared the older version only by paths and sizes, so the findings carry no `versions` for it.
+7. The seed rules did not apply: nothing in the analysis is random.
+
+## 4. Runtime and failures
+
+The notebook runs in 89 s with 0.7 GB peak memory. Analysis finished at 03:26 UTC, about 1 h 20 min into the run.
+
+- An early layout pass took 16 min; I rewrote it and the full run now takes 89 s.
+- One command to read a saved tool output outside the sandbox was denied (no approval possible); I re-printed the outputs into the scratch directory instead.
+- Nothing failed in the final run.

@@ -1,37 +1,12 @@
-# Ramachandran, Niu, Yu & He (2022) from dandiset 000173
+# Ramachandran et al. (2022) on dandiset 000173
 
-Tests the findings of [Ramachandran et al. (2022)](https://doi.org/10.1088/1741-2552/ac889f) that
-can be tested on [DANDI:000173](https://dandiarchive.org/dandiset/000173/0.220927.0404), which holds
-spike times of units in the hind limb somatosensory cortex of 30 rats before and after transcranial
-focused ultrasound.
+Tests the findings of Ramachandran, Niu, Yu and He (2022), "Transcranial ultrasound neuromodulation induces neuronal correlation change in the rat somatosensory cortex" (doi:10.1088/1741-2552/ac889f), on DANDI:000173 at version 0.220927.0404, against the claims in `claims/ramachandran-2022.yaml`.
 
-| Claim | Outcome |
-|---|---|
-| Correlation change differs from sham at every SRF except 10 Hz | Not reproduced (10 Hz differs too) |
-| 100 Hz gives the highest correlation change | Partially reproduced (control missing) |
-| 50 Hz gives the lowest correlation change except 10 Hz | Partially reproduced (control missing) |
-| Changes are positive at 75 Hz and above, negative at 50 Hz and below | Reproduced |
-| Significant changes are mostly positive at 75 to 125 Hz, negative at 10 and 50 Hz | Reproduced |
-| Most sessions of every condition mix positive and negative changes | Partially reproduced (control missing) |
-| Changes last to the end in about half of the cases, else 10 to 20 min | Reproduced under some readings |
-| A few neurons drive most significant changes | Reproduced under one reading |
-| Firing response to peripheral stimulation (eight claims) | Blocked: data missing (no stimulus onsets) |
-| Control condition, correlation | Blocked: data missing (no control sessions) |
-| Layer analysis (four claims) | Blocked: data missing (no unit depths) |
+- `reproduce_ramachandran_2022.ipynb` streams the 118 NWB files, finds the 59 distinct recordings, recovers each file's session layout and the stimulus times from the spikes, and tests each claim.
+- `tfus.py` holds the loading, the layout recovery, the elicited-spike measure, the STTC and the group tests, with the source of each parameter.
 
-A failure to reproduce here may be a failure of this attempt, not of the paper: see the
-reasoning and the differences from the paper's method.
+The files hold spike times only. Each holds an ultrasound session followed by the rat's sham session, which is also in the rat's other files. The 30 min before and the 60 min after ultrasound were recorded as separate blocks and joined, and the join is found from the change of phase of the 5 s stimulus train. Every tested outcome rests on that recovery.
 
-The files hold spike times only. Each holds an ultrasound session followed by the animal's sham
-session, which is the same recording in each of the animal's files; the 118 assets are 59 distinct
-files. No ultrasound time is given, so onset is taken from the restart of the stimulus phase near
-30 min (or at 1800 s, the Methods' protocol), and every tested outcome rests on that assumption.
-The notebook's data check shows the duplicate assets, the shared sham, the stimulus-locked spiking
-at a 5 s period, the phase restarts, and the unit and session counts. The attempt record, with the
-reasons and the differences from the paper's method, is
-[`attempts/ramachandran-2022-01.yaml`](../../attempts/ramachandran-2022-01.yaml).
+Checks made in the notebook: the two published versions list the same assets; spike times are whole samples at 24414.0625 Hz and sorted within each unit; the population response around the recovered stimulus times is far above that half a period later (median 19.8 against 3.0 spikes per trial); the join separates two stimulus trains (96 and 99 of 99 sessions); the fitted stimulus period is 5 s within 0.2 ms.
 
-- `reproduce_ramachandran_2022.ipynb`: the analysis. It takes about four minutes, half of it
-  streaming the files.
-- `tfus.py`: loading, the layout of the files (junction of the sham, stimulus phase restarts), and
-  STTC with the significant-change readings. Other notebooks on this dandiset can import it.
+Outcomes: 8 reproduced, 4 partially reproduced, 4 not reproduced, 7 blocked (no control sessions and no unit depth in the dataset). A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.

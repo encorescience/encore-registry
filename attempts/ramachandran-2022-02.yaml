@@ -1,0 +1,440 @@
+schema_version: 3
+id: ramachandran-2022-02
+datasets:
+- archive: dandi
+  id: '000173'
+  version: 0.220927.0404
+  doi: 10.48324/dandi.000173/0.220927.0404
+  relation: primary
+paper: doi:10.1088/1741-2552/ac889f
+date: '2026-12-10'
+entry: ramachandran-2022
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/48453599553
+outcomes:
+- claim: fig3a-psth-shape
+  outcome: not_reproduced
+  notebook: reproduce_ramachandran_2022.ipynb
+  output: claim:fig3a-psth-shape
+  notes: The average PSTH over 1,192 units in the 120 trials before ultrasound shows a burst at 0-20 ms (0.15 spikes
+    per trial in the 10-20 ms bin), a trough at 20-60 ms and a lower, longer second wave peaking near 80-90 ms (0.024),
+    but the trough stays above baseline (lowest 0.005 with 10 ms bins, 0.002 with 5 ms bins), so the criterion's
+    bins at or below baseline are absent with 5, 10 and 20 ms bins. The full shape holds for 44%, 40% and 32% of
+    single units and for the average of the 10 Hz sessions.
+  deviations:
+  - The stimulus times, the end of ultrasound and the split of each file into its ultrasound and sham sessions are
+    recovered from the spikes, as the dataset holds none of them (assumed; see the notebook's layout section and
+    clock check). Stimuli are taken as strictly periodic within each recording block, phased at the half-maximum
+    rise of the population response less 5 ms; the paper used EMG artifact times (Methods, Setup and Experimental
+    Design).
+  - The shape test is operationalised as stated in the notebook (first positive run holds the largest bin; the largest
+    positive run after it is the second wave).
+  assumed: true
+- claim: fig3b-ultrasound-increase-vs-sham
+  outcome: reproduced
+  notebook: reproduce_ramachandran_2022.ipynb
+  output: claim:fig3b-ultrasound-increase-vs-sham
+  notes: Mean change in elicited spikes 0.30 (10 Hz), 0.03 (50 Hz), 0.18 (75 Hz), 0.20 (100 Hz), 0.14 (125 Hz) against
+    -0.092 in sham; every SRF differs from sham under B1 (corrected p 8.1e-14 at 100 Hz to 2.2e-3 at 50 Hz) and
+    B2. Kruskal-Wallis p = 3.0e-23. Only 100 Hz has p below the paper's 1e-13 (uncorrected 3.8e-15). Pooling every
+    sham copy, 50 Hz misses under B1 (corrected p 0.10) and holds under B2. Per-session means are printed by condition.
+    Units of 8, 8, 6, 12, 7 and 22 sessions (83 to 433 units per group).
+  deviations:
+  - The stimulus times, the end of ultrasound and the split of each file into its ultrasound and sham sessions are
+    recovered from the spikes, as the dataset holds none of them (assumed; see the notebook's layout section and
+    clock check). Stimuli are taken as strictly periodic within each recording block, phased at the half-maximum
+    rise of the population response less 5 ms; the paper used EMG artifact times (Methods, Setup and Experimental
+    Design).
+  - Each rat's sham recording is in two or three files with separate sortings; it is counted once per rat, from
+    the first file in path order (assumed; pooling every copy is shown as a variant).
+  - Sessions are kept when a join is found within 10 min of the expected time and both sides have the paper's 120
+    trials and 10 min of recording (41 ultrasound sessions of 59 and the sham sessions of 22 rats); the variant
+    with every session that has a join is shown in cell variant-all-sessions.
+  - The control group is not in the dataset; the group tests run over the six groups it holds.
+  - The Bonferroni family is not stated (Methods, Statistical Analysis); B1 (x21, all pairs of seven groups) and
+    B2 (the tests the claim makes) are both run, as the claims file directs.
+  assumed: true
+- claim: fig3b-sham-no-increase
+  outcome: reproduced
+  notebook: reproduce_ramachandran_2022.ipynb
+  output: claim:fig3b-sham-no-increase
+  notes: Sham mean change -0.092, median -0.058 (433 units, 22 sessions). Outlier units with a decrease come from
+    3 sessions in 3 rats under O1 (5 units below -1.46) and 4 sessions in 4 rats under O2 (8 units below -1.14).
+    The fraction of sham units with a firing change is 0.54 under F1 and 0.018 under F2; the majority with no change
+    is not judged, as the claims file says.
+  deviations:
+  - The stimulus times, the end of ultrasound and the split of each file into its ultrasound and sham sessions are
+    recovered from the spikes, as the dataset holds none of them (assumed; see the notebook's layout section and
+    clock check). Stimuli are taken as strictly periodic within each recording block, phased at the half-maximum
+    rise of the population response less 5 ms; the paper used EMG artifact times (Methods, Setup and Experimental
+    Design).
+  - Each rat's sham recording is in two or three files with separate sortings; it is counted once per rat, from
+    the first file in path order (assumed; pooling every copy is shown as a variant).
+  - Sessions are kept when a join is found within 10 min of the expected time and both sides have the paper's 120
+    trials and 10 min of recording (41 ultrasound sessions of 59 and the sham sessions of 22 rats); the variant
+    with every session that has a join is shown in cell variant-all-sessions.
+  assumed: true
+- claim: fig3b-10hz-highest
+  outcome: not_reproduced
+  notebook: reproduce_ramachandran_2022.ipynb
+  output: claim:fig3b-10hz-highest
+  notes: 10 Hz has the highest mean change (0.30; others 0.03 to 0.20), but it is not significantly above 125 Hz
+    (uncorrected p 0.025; corrected 0.52 under B1, 0.049 under B2) and not above 75 Hz (p 0.47, corrected 1.0 and
+    0.94). In the all-sessions variant both tests fail too (p 0.14 and 0.39).
+  deviations:
+  - The stimulus times, the end of ultrasound and the split of each file into its ultrasound and sham sessions are
+    recovered from the spikes, as the dataset holds none of them (assumed; see the notebook's layout section and
+    clock check). Stimuli are taken as strictly periodic within each recording block, phased at the half-maximum
+    rise of the population response less 5 ms; the paper used EMG artifact times (Methods, Setup and Experimental
+    Design).
+  - Each rat's sham recording is in two or three files with separate sortings; it is counted once per rat, from
+    the first file in path order (assumed; pooling every copy is shown as a variant).
+  - Sessions are kept when a join is found within 10 min of the expected time and both sides have the paper's 120
+    trials and 10 min of recording (41 ultrasound sessions of 59 and the sham sessions of 22 rats); the variant
+    with every session that has a join is shown in cell variant-all-sessions.
+  - The Bonferroni family is not stated (Methods, Statistical Analysis); B1 (x21, all pairs of seven groups) and
+    B2 (the tests the claim makes) are both run, as the claims file directs.
+  assumed: true
+- claim: fig3b-75hz-least
+  outcome: not_reproduced
+  notebook: reproduce_ramachandran_2022.ipynb
+  output: claim:fig3b-75hz-least
+  notes: 50 Hz has the least change among SRFs (0.03); 75 Hz is third lowest (0.18; 125 Hz 0.14). 75 Hz differs
+    from sham (corrected p 4.4e-10) but not from 10 Hz (p 0.47), and it differs from 50 Hz (corrected p 0.016 under
+    B1, 0.004 under B2). In the all-sessions variant 125 Hz is lowest and 75 Hz differs from neither 10 nor 50 Hz.
+  deviations:
+  - The stimulus times, the end of ultrasound and the split of each file into its ultrasound and sham sessions are
+    recovered from the spikes, as the dataset holds none of them (assumed; see the notebook's layout section and
+    clock check). Stimuli are taken as strictly periodic within each recording block, phased at the half-maximum
+    rise of the population response less 5 ms; the paper used EMG artifact times (Methods, Setup and Experimental
+    Design).
+  - Each rat's sham recording is in two or three files with separate sortings; it is counted once per rat, from
+    the first file in path order (assumed; pooling every copy is shown as a variant).
+  - Sessions are kept when a join is found within 10 min of the expected time and both sides have the paper's 120
+    trials and 10 min of recording (41 ultrasound sessions of 59 and the sham sessions of 22 rats); the variant
+    with every session that has a join is shown in cell variant-all-sessions.
+  - The Bonferroni family is not stated (Methods, Statistical Analysis); B1 (x21, all pairs of seven groups) and
+    B2 (the tests the claim makes) are both run, as the claims file directs.
+  assumed: true
+- claim: fig3b-control
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No file or session in the dataset is labelled as a control or baseline session; every identifier names
+    an SRF and sham (cell finding-condition-counts). The five control sessions in three rats the paper reports cannot
+    be identified.
+- claim: control-vs-sham-firing
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the control sessions, which are not in the dataset (see fig3b-control).
+- claim: fig3c-increase-duration
+  outcome: reproduced
+  notebook: reproduce_ramachandran_2022.ipynb
+  output: claim:fig3c-increase-duration
+  measured: 10.0
+  notes: Under E1, 22 of 37 usable ultrasound sessions have an elevated first post bin; median duration 10 min,
+    10 stay elevated to the last bin. Under E2, 29 sessions, median 20 min, 15 to the last bin. Both in 9 to 22
+    min. For reference 4 of 22 sham sessions have an elevated first bin under E1. Four ultrasound sessions lack
+    enough pre-ultrasound bins.
+  deviations:
+  - The stimulus times, the end of ultrasound and the split of each file into its ultrasound and sham sessions are
+    recovered from the spikes, as the dataset holds none of them (assumed; see the notebook's layout section and
+    clock check). Stimuli are taken as strictly periodic within each recording block, phased at the half-maximum
+    rise of the population response less 5 ms; the paper used EMG artifact times (Methods, Setup and Experimental
+    Design).
+  - Sessions are kept when a join is found within 10 min of the expected time and both sides have the paper's 120
+    trials and 10 min of recording (41 ultrasound sessions of 59 and the sham sessions of 22 rats); the variant
+    with every session that has a join is shown in cell variant-all-sessions.
+  assumed: true
+- claim: fig4a-correlation-vs-sham
+  outcome: not_reproduced
+  notebook: reproduce_ramachandran_2022.ipynb
+  output: claim:fig4a-correlation-vs-sham
+  notes: Pair STTC change against sham; 50, 100 and 125 Hz differ (corrected p 1.2e-11, 1.2e-38, 5.5e-15 under B1),
+    75 Hz does not (mean 0.0065 against 0.0004, p 0.55), and 10 Hz does (corrected p 0.043 under B1, 0.010 under
+    B2), so neither the full nor the partial criterion holds. In the all-sessions variant 75 Hz differs (corrected
+    p 1.9e-16) and 10 Hz does not under B1 (0.11), which would reproduce the claim; the outcome rests on the session
+    selection. Pooling every sham copy, 10 Hz does not differ under B1 (0.13) and 75 Hz still does not (1.0).
+  deviations:
+  - The stimulus times, the end of ultrasound and the split of each file into its ultrasound and sham sessions are
+    recovered from the spikes, as the dataset holds none of them (assumed; see the notebook's layout section and
+    clock check). Stimuli are taken as strictly periodic within each recording block, phased at the half-maximum
+    rise of the population response less 5 ms; the paper used EMG artifact times (Methods, Setup and Experimental
+    Design).
+  - Each rat's sham recording is in two or three files with separate sortings; it is counted once per rat, from
+    the first file in path order (assumed; pooling every copy is shown as a variant).
+  - Sessions are kept when a join is found within 10 min of the expected time and both sides have the paper's 120
+    trials and 10 min of recording (41 ultrasound sessions of 59 and the sham sessions of 22 rats); the variant
+    with every session that has a join is shown in cell variant-all-sessions.
+  - The control group is not in the dataset; the group tests run over the six groups it holds.
+  - The Bonferroni family is not stated (Methods, Statistical Analysis); B1 (x21, all pairs of seven groups) and
+    B2 (the tests the claim makes) are both run, as the claims file directs.
+  assumed: true
+- claim: fig4a-control-only-100hz
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the control sessions, which are not in the dataset (see fig3b-control).
+- claim: fig4a-100hz-highest
+  outcome: partially_reproduced
+  notebook: reproduce_ramachandran_2022.ipynb
+  output: claim:fig4a-100hz-highest
+  notes: 100 Hz has the highest mean (0.030) and median (0.020) pair change and differs from 10, 50, 75 Hz and sham
+    (corrected p 2.2e-13 or smaller under B1) but not from 125 Hz (p 0.042; corrected 0.87 under B1, 0.25 under
+    B2), that is four of the five groups in the dataset, under readings (a) and (b). Control, the sixth, is missing.
+    In the all-sessions variant 100 Hz differs from all five (corrected p 3.4e-20 against 125 Hz).
+  deviations:
+  - The stimulus times, the end of ultrasound and the split of each file into its ultrasound and sham sessions are
+    recovered from the spikes, as the dataset holds none of them (assumed; see the notebook's layout section and
+    clock check). Stimuli are taken as strictly periodic within each recording block, phased at the half-maximum
+    rise of the population response less 5 ms; the paper used EMG artifact times (Methods, Setup and Experimental
+    Design).
+  - Each rat's sham recording is in two or three files with separate sortings; it is counted once per rat, from
+    the first file in path order (assumed; pooling every copy is shown as a variant).
+  - Sessions are kept when a join is found within 10 min of the expected time and both sides have the paper's 120
+    trials and 10 min of recording (41 ultrasound sessions of 59 and the sham sessions of 22 rats); the variant
+    with every session that has a join is shown in cell variant-all-sessions.
+  - The control group is not in the dataset; the group tests run over the six groups it holds.
+  - The Bonferroni family is not stated (Methods, Statistical Analysis); B1 (x21, all pairs of seven groups) and
+    B2 (the tests the claim makes) are both run, as the claims file directs.
+  assumed: true
+- claim: fig4a-50hz-lowest
+  outcome: partially_reproduced
+  notebook: reproduce_ramachandran_2022.ipynb
+  output: claim:fig4a-50hz-lowest
+  notes: 50 Hz mean change -0.016, lower than sham, 75, 100 and 125 Hz and different from each (corrected p 4.6e-9
+    or smaller under B1), and not different from 10 Hz (p 0.55), as reading (a) has it. Four of the five comparisons
+    the claim names can be run; the control comparison cannot, so the full criterion cannot be met.
+  deviations:
+  - The stimulus times, the end of ultrasound and the split of each file into its ultrasound and sham sessions are
+    recovered from the spikes, as the dataset holds none of them (assumed; see the notebook's layout section and
+    clock check). Stimuli are taken as strictly periodic within each recording block, phased at the half-maximum
+    rise of the population response less 5 ms; the paper used EMG artifact times (Methods, Setup and Experimental
+    Design).
+  - Each rat's sham recording is in two or three files with separate sortings; it is counted once per rat, from
+    the first file in path order (assumed; pooling every copy is shown as a variant).
+  - Sessions are kept when a join is found within 10 min of the expected time and both sides have the paper's 120
+    trials and 10 min of recording (41 ultrasound sessions of 59 and the sham sessions of 22 rats); the variant
+    with every session that has a join is shown in cell variant-all-sessions.
+  - The control group is not in the dataset; the group tests run over the six groups it holds.
+  - The Bonferroni family is not stated (Methods, Statistical Analysis); B1 (x21, all pairs of seven groups) and
+    B2 (the tests the claim makes) are both run, as the claims file directs.
+  assumed: true
+- claim: fig4a-direction-by-srf
+  outcome: reproduced
+  notebook: reproduce_ramachandran_2022.ipynb
+  output: claim:fig4a-direction-by-srf
+  notes: Mean pair change -0.013 (10 Hz), -0.016 (50 Hz), 0.0065 (75 Hz), 0.030 (100 Hz), 0.023 (125 Hz); fraction
+    of positive pairs 0.48, 0.44, 0.51, 0.60, 0.57; medians -0.002, -0.009, 0.0008, 0.020, 0.016. The 75 Hz effect
+    is close to 0, and the per-session means have the stated sign in 3 of 8, 3 of 8, 3 of 6, 9 of 12 and 5 of 7
+    sessions.
+  deviations:
+  - The stimulus times, the end of ultrasound and the split of each file into its ultrasound and sham sessions are
+    recovered from the spikes, as the dataset holds none of them (assumed; see the notebook's layout section and
+    clock check). Stimuli are taken as strictly periodic within each recording block, phased at the half-maximum
+    rise of the population response less 5 ms; the paper used EMG artifact times (Methods, Setup and Experimental
+    Design).
+  - Sessions are kept when a join is found within 10 min of the expected time and both sides have the paper's 120
+    trials and 10 min of recording (41 ultrasound sessions of 59 and the sham sessions of 22 rats); the variant
+    with every session that has a join is shown in cell variant-all-sessions.
+  assumed: true
+- claim: fig4b-significant-change-ratio
+  outcome: reproduced
+  notebook: reproduce_ramachandran_2022.ipynb
+  output: claim:fig4b-significant-change-ratio
+  notes: With pairs pooled (P1) every reading S1 to S3 with 10- or 5-min baseline bins gives the stated majority
+    at all five SRFs (S1 with 10-min bins, fraction positive 0.49, 0.37, 0.70, 0.70, 0.68 at 10, 50, 75, 100, 125
+    Hz). With session means (P2) four or five SRFs hold. Over all pairs without the threshold the fractions are
+    0.48, 0.44, 0.51, 0.60, 0.57.
+  deviations:
+  - The stimulus times, the end of ultrasound and the split of each file into its ultrasound and sham sessions are
+    recovered from the spikes, as the dataset holds none of them (assumed; see the notebook's layout section and
+    clock check). Stimuli are taken as strictly periodic within each recording block, phased at the half-maximum
+    rise of the population response less 5 ms; the paper used EMG artifact times (Methods, Setup and Experimental
+    Design).
+  - Sessions are kept when a join is found within 10 min of the expected time and both sides have the paper's 120
+    trials and 10 min of recording (41 ultrasound sessions of 59 and the sham sessions of 22 rats); the variant
+    with every session that has a join is shown in cell variant-all-sessions.
+  - The SD of the baseline correlation is not defined in the paper; readings S1 to S3 of the claims file are all
+    run and all give the outcome with P1.
+  assumed: true
+- claim: fig4-mixed-changes
+  outcome: partially_reproduced
+  notebook: reproduce_ramachandran_2022.ipynb
+  output: claim:fig4-mixed-changes
+  notes: Counting all pair changes (b), the fraction of sessions with both signs is 1.00, 1.00, 1.00, 1.00, 0.86
+    and 0.95 (10, 50, 75, 100, 125 Hz, sham); with significant changes (a), all six conditions exceed half under
+    S1 or S2 with 5-min baselines (0.62 to 0.88). The criterion asks for seven conditions and control is not in
+    the dataset.
+  deviations:
+  - The stimulus times, the end of ultrasound and the split of each file into its ultrasound and sham sessions are
+    recovered from the spikes, as the dataset holds none of them (assumed; see the notebook's layout section and
+    clock check). Stimuli are taken as strictly periodic within each recording block, phased at the half-maximum
+    rise of the population response less 5 ms; the paper used EMG artifact times (Methods, Setup and Experimental
+    Design).
+  - Each rat's sham recording is in two or three files with separate sortings; it is counted once per rat, from
+    the first file in path order (assumed; pooling every copy is shown as a variant).
+  - Sessions are kept when a join is found within 10 min of the expected time and both sides have the paper's 120
+    trials and 10 min of recording (41 ultrasound sessions of 59 and the sham sessions of 22 rats); the variant
+    with every session that has a join is shown in cell variant-all-sessions.
+  - The control group is not in the dataset; the group tests run over the six groups it holds.
+  assumed: true
+- claim: fig4ce-correlation-duration
+  outcome: reproduced
+  notebook: reproduce_ramachandran_2022.ipynb
+  output: claim:fig4ce-correlation-duration
+  measured:
+  - 0.508
+  - 10.0
+  notes: With the cases taken as all ultrasound sessions (b), 5-min bins and rule E1, the fraction of significant-pair
+    groups lasting to the last bin is 0.508 (S1, 10-min baseline, 59 cases), 0.500 (S2, 10-min), 0.544 and 0.522
+    (S1, S2, 5-min), with a median duration of the others of 10 min; 6 of 48 readings meet the full criterion. With
+    the 50 Hz sessions only (a) the fraction is above 0.65 under every reading. Measured values are for the first
+    matching reading the criterion lists, (b) S1 with 10-min baseline, 5-min bins, E1.
+  deviations:
+  - The stimulus times, the end of ultrasound and the split of each file into its ultrasound and sham sessions are
+    recovered from the spikes, as the dataset holds none of them (assumed; see the notebook's layout section and
+    clock check). Stimuli are taken as strictly periodic within each recording block, phased at the half-maximum
+    rise of the population response less 5 ms; the paper used EMG artifact times (Methods, Setup and Experimental
+    Design).
+  - Sessions are kept when a join is found within 10 min of the expected time and both sides have the paper's 120
+    trials and 10 min of recording (41 ultrasound sessions of 59 and the sham sessions of 22 rats); the variant
+    with every session that has a join is shown in cell variant-all-sessions.
+  assumed: true
+- claim: fig4fh-few-neurons-drive-changes
+  outcome: reproduced
+  notebook: reproduce_ramachandran_2022.ipynb
+  output: claim:fig4fh-few-neurons-drive-changes
+  notes: Hub units are found in 1 of 8 10 Hz, 3 of 8 50 Hz, 1 of 6 75 Hz, 4 of 12 100 Hz, 4 of 7 125 Hz and 3 of
+    22 sham sessions, a median 12% of the units of those sessions. Under S3, hub pairs are more than half of the
+    significant pairs in 4 100 Hz sessions and 1 50 Hz session (BH246_50sham, 0.80); under S1 and S2 in 2 100 Hz
+    sessions and no 50 Hz session, so the outcome rests on reading S3.
+  deviations:
+  - The stimulus times, the end of ultrasound and the split of each file into its ultrasound and sham sessions are
+    recovered from the spikes, as the dataset holds none of them (assumed; see the notebook's layout section and
+    clock check). Stimuli are taken as strictly periodic within each recording block, phased at the half-maximum
+    rise of the population response less 5 ms; the paper used EMG artifact times (Methods, Setup and Experimental
+    Design).
+  - Sessions are kept when a join is found within 10 min of the expected time and both sides have the paper's 120
+    trials and 10 min of recording (41 ultrasound sessions of 59 and the sham sessions of 22 rats); the variant
+    with every session that has a join is shown in cell variant-all-sessions.
+  assumed: true
+- claim: correlation-75hz-least
+  outcome: partially_reproduced
+  notebook: reproduce_ramachandran_2022.ipynb
+  output: claim:correlation-75hz-least
+  notes: 75 Hz has the least correlation change among SRFs under both readings (|mean| 0.0065, (a); mean |change|
+    0.048, (b)), but not the least firing change, which is at 50 Hz (0.03 against 0.18 at 75 Hz), as in fig3b-75hz-least.
+  deviations:
+  - The stimulus times, the end of ultrasound and the split of each file into its ultrasound and sham sessions are
+    recovered from the spikes, as the dataset holds none of them (assumed; see the notebook's layout section and
+    clock check). Stimuli are taken as strictly periodic within each recording block, phased at the half-maximum
+    rise of the population response less 5 ms; the paper used EMG artifact times (Methods, Setup and Experimental
+    Design).
+  - Each rat's sham recording is in two or three files with separate sortings; it is counted once per rat, from
+    the first file in path order (assumed; pooling every copy is shown as a variant).
+  - Sessions are kept when a join is found within 10 min of the expected time and both sides have the paper's 120
+    trials and 10 min of recording (41 ultrasound sessions of 59 and the sham sessions of 22 rats); the variant
+    with every session that has a join is shown in cell variant-all-sessions.
+  assumed: true
+- claim: large-correlation-change-with-firing-change
+  outcome: reproduced
+  notebook: reproduce_ramachandran_2022.ipynb
+  output: claim:large-correlation-change-with-firing-change
+  notes: Under F1, 0.56 to 0.58 of the units in at least one significant pair have a firing change, against 0.36
+    to 0.46 of the other units of the same ultrasound sessions, under every reading S1 to S3. Under F2 only 0.02
+    to 0.03 do, so the outcome rests on F1.
+  deviations:
+  - The stimulus times, the end of ultrasound and the split of each file into its ultrasound and sham sessions are
+    recovered from the spikes, as the dataset holds none of them (assumed; see the notebook's layout section and
+    clock check). Stimuli are taken as strictly periodic within each recording block, phased at the half-maximum
+    rise of the population response less 5 ms; the paper used EMG artifact times (Methods, Setup and Experimental
+    Design).
+  - Sessions are kept when a join is found within 10 min of the expected time and both sides have the paper's 120
+    trials and 10 min of recording (41 ultrasound sessions of 59 and the sham sessions of 22 rats); the variant
+    with every session that has a join is shown in cell variant-all-sessions.
+  - The paper defines no significant firing change for one neuron; F1 (the analogue of the correlation threshold)
+    is the reading under which the claim holds, and is assumed, as the claims file's check notes.
+  assumed: true
+- claim: fig5-condition-levels-kept
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The layer analysis needs each unit's depth along the probe. The files have no electrodes table and the
+    units table has only spike times (cell finding-no-timing-or-depth).
+- claim: fig5b-100hz-l3-above-l5
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No unit depth in the dataset (see fig5-condition-levels-kept).
+- claim: fig5c-50hz-no-layer-difference
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No unit depth in the dataset (see fig5-condition-levels-kept).
+- claim: fig5d-sham-l5-not-significant
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No unit depth in the dataset (see fig5-condition-levels-kept).
+findings:
+- kind: other
+  about: data
+  severity: critical
+  statement: Each rat's sham session is deposited in every file of that rat (two or three files), each copy sorted
+    separately. Every file holds its own ultrasound session followed by the rat's sham session; in the shared part
+    the same spikes fall on the same samples at a fixed lag (for BH249, 27 to 29% of spikes against 0.2% at chance).
+    Nothing in the files or the identifiers (BH249_100sham, BH249_125sham, BH249_50sham) says that the sham part
+    is the same recording, so an analysis that takes each file's sham part as a session counts most sham recordings
+    two or three times.
+  notebook: reproduce_ramachandran_2022.ipynb
+  output: finding-sham-shared
+- kind: other
+  about: data
+  severity: major
+  statement: The 118 assets are 59 recordings; 57 are deposited twice and one (BH243_100sham) three times, under
+    different asset paths, with identical spike times. Only BH274_75sham is deposited once.
+  notebook: reproduce_ramachandran_2022.ipynb
+  output: finding-duplicate-assets
+- kind: metadata_insufficient
+  severity: major
+  statement: The files hold only spike times. There are no peripheral stimulus times (the paper's EMG artifact times),
+    no ultrasound times, no epochs or trials, and nothing that says each file holds two sessions or where they and
+    the 30 min and 60 min blocks begin. The ultrasound period itself is not in the recording; the blocks are joined.
+    This attempt recovered the layout and the stimulus times from the phase of the stimulus-locked response; no
+    end of ultrasound was found in 19 of the 118 sessions, and 17 more have blocks shorter than 10 min.
+  notebook: reproduce_ramachandran_2022.ipynb
+  output: finding-no-timing-or-depth
+- kind: data_missing
+  severity: major
+  statement: There is no electrodes table and no unit depth or channel, so the paper's layer analysis (Figure 5)
+    cannot be repeated.
+  notebook: reproduce_ramachandran_2022.ipynb
+  output: finding-no-timing-or-depth
+- kind: data_missing
+  severity: major
+  statement: No control (no-ultrasound baseline) session is in the dataset; the paper reports five in three rats.
+    The counts also differ from the paper's, 16 recordings at 100 Hz and 13 at 50 Hz where the paper reports 15
+    and 15 (10, 75 and 125 Hz match at 10).
+  notebook: reproduce_ramachandran_2022.ipynb
+  output: finding-condition-counts
+- kind: metadata_error
+  severity: minor
+  statement: 56 of the 118 asset paths carry a session date (ses-20211103 in 55, ses-20211021 in one) that is not
+    the file's session_start_time; one copy of almost every recording is filed under 2021-11-03 whatever the rat.
+  notebook: reproduce_ramachandran_2022.ipynb
+  output: finding-path-dates
+- kind: methods_unavailable
+  statement: Questions for the authors. (1) Which standard deviation is "the standard deviation of the baseline
+    correlation for the specific recording" (per pair over baseline time bins, of the session mean over bins, or
+    over pairs)? Readings give 1 to 5 qualifying 50 Hz hub sessions (fig4fh). (2) Which comparisons form the Bonferroni
+    family? With 21 comparisons 10 Hz vs sham is not significant in some selections and is with 5. (3) When does
+    a firing or correlation change count as ended (Figures 3C, 4C-E)? (4) What is a significant firing change for
+    one neuron, and what is an outlier neuron (Results, Spiking Response)? (5) Were the stimulus times taken from
+    the EMG only, and were sessions with blocks shorter than 120 trials kept?
+- kind: paper_inconsistency
+  statement: Statistical Analysis speaks of "the thirty sessions analyzed", while the Setup section reports 60 ultrasound
+    sessions (15, 15, 10, 10, 10) and a sham session in each of 30 rats, plus five control sessions.
