@@ -13,7 +13,7 @@ awake rabbits.
 | 20 significant neurons, about 10% of recording time | Partially reproduced |
 | Example neurons at r = 0.53 and 0.42 | Reproduced |
 | The LFP band series can be named through the paper's code repository (link) | Reproduced |
-| Delta band above chance (16 of 43) | Not reproduced on the files as deposited; reproduced with the bands paired with their own PO2 (proposed) |
+| Delta band above chance (16 of 43) | Reproduced with the bands paired with their own PO2; not reproduced on the files as deposited |
 | Theta, alpha, beta, gamma 1, gamma 2 and gamma 3 not above chance (six claims) | Reproduced |
 | Surrogates give Bonferroni-significant correlations in every band | Reproduced |
 | About 22% of delta surrogate iterations have 5 correlated experiments | Reproduced (seed sensitive) |
