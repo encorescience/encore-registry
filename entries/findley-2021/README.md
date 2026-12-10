@@ -1,41 +1,45 @@
 # Findley et al. (2021) from dandiset 000217
 
-Tests the findings of [Findley et al. (2021)](https://doi.org/10.7554/elife.58523) that can be
-tested on [DANDI:000217](https://dandiarchive.org/dandiset/000217/0.220125.2004), version
-0.220125.2004. The dandiset holds per-session trial tables of 25 mice and, in 122 files, the
-thermistor sniff signal. It holds no tracking, calibration or odor-map recordings, so the claims on
-movement, motifs, occupancy and the Figure 1 calibrations are blocked.
+Tests the findings of [Findley et al. (2021)](https://doi.org/10.7554/elife.58523) that can be tested
+on [DANDI:000217](https://dandiarchive.org/dandiset/000217/0.220125.2004). The dandiset holds the
+trials tables of 1121 sessions of 25 mice and the thermistor sniff signal of 122 of them. It does not
+hold the nose, head and body tracking, the nose-poke events, the session notes, the odor maps or
+the calibration recordings, so the claims of Figure 1, the tortuosity measures of Figure 2 and every
+claim of Figures 3F and 4 to 10 are blocked.
 
 | Claim | Outcome |
 |---|---|
-| Most mice are above chance in their first 100:0 session, at 75 ± 9.2% | Partially reproduced |
-| 19 of 26 mice exceed 80% within four 100:0 sessions | Blocked: data missing |
-| First 80:20 session about 60%; 17 of 24 mice exceed 70% within seven more | Partially reproduced |
-| Chance performance on odor omission trials (p = 0.9989) | Not reproduced |
-| Performance drops from 100:0 to 80:20 to 60:40 | Reproduced |
-| Equal performance at 90:30 and 30:10 | Reproduced |
-| Shorter sniffs and inhalations during trials than in the ITI, in every mouse | Partially reproduced |
-| Trial duration and tortuosity claims (3), sniff time course and sampling (2) | Blocked: data missing (tracking) |
-| Novel odorant and naris occlusion | Blocked: metadata insufficient |
-| Figure 1 calibrations and odor maps (4), Figure 3F and Figures 5 to 10 (23) | Blocked: data missing |
+| Most mice are above chance in the first 100:0 session, 75 ± 9.2% correct | Partially reproduced |
+| Most mice exceed 80% within four 100:0 sessions (19 of 26) | Partially reproduced |
+| About 60% in the first 80:20 session; 17 of 24 mice exceed 70% later | Partially reproduced |
+| Mice perform at chance on odor omission trials | Not reproduced |
+| Performance drops with the concentration ratio | Reproduced |
+| Equal performance on 90:30 and 30:10 | Reproduced |
+| Sniffs are shorter within trials than between them, in every mouse | Reproduced |
+| Omission trials and 100:0 trials last longer; 80:20 and 60:40 do not differ; sniff time course (duration and time course hold, tortuosity and maps missing) | Blocked: data missing (4 claims) |
+| Novel odor and naris occlusion | Blocked: metadata insufficient (2 claims) |
+| Figure 1 calibration and odor maps, occupancy, kinematics and motif models | Blocked: data missing (28 claims) |
 
-A failure to reproduce here may be a failure of this attempt, not of the paper: see the
-reasoning and the differences from the paper's method.
+A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and
+the differences from the paper's method.
 
-The odor omission claim fails under the claims file's selection (52.8% correct, one-sided p =
-0.0011); with the paper code's rule that drops sessions with high 0:0 performance, p = 0.9988. A
-question about this is in `questions/findley-2021.yaml`.
+Checks made on the data: the codes of the trials table against performance by condition; trial
+durations and inter-trial intervals; every file's trials table against every other's; every sniff
+signal against every other's; and the clock of each sniff signal against its file's trials, by the
+sniff rate within trials against the same trials shifted in time, in each half of the session.
 
-Checks made: the subject, session and folder counts; the level codes against the folders and the
-percent correct per level; `chosen` as correct against the ordering by difficulty and the longer ITI
-after errors; trial durations; the sniff sampling rate against the trial table; and the clock of
-each sniff signal against its trial table, by the peri-initiation sniff rate against shifted trial
-starts. The checks found trial tables copied into 123 other session files and sniff signals copied
-across sessions (122 files hold 27 recordings), both without any mark in the files. The attempt record,
-with the reasons and the differences from the paper's method, is
-[`attempts/findley-2021-01.yaml`](../../attempts/findley-2021-01.yaml).
+What was found: one 160-trial table is in 124 files of 14 mice (it is the table of mouse 2054's
+interleaved session 3, whose sniff signal it matches), and two more are each in two files; 113 of the
+122 sniff files hold one of 18 signals copied into later sessions; session numbers are missing in
+many series; the occlusion condition and odor of each session are not given; the sniff signal's
+`rate` attribute holds the sampling interval; every trials table starts with an all-NaN row. On the
+paper's side, the odor omission result depends on an exclusion of sessions that the paper's code
+makes and the Methods do not state.
 
-- `reproduce_findley_2021.ipynb`: the analysis. It takes about 15 minutes, most of it streaming
-  the 1121 trial tables and the 122 sniff signals.
-- `findley.py`: listing and streaming the files, the trial tables, sniff detection, the epoch
-  labels and the alignment check. Other notebooks on this dandiset can import it.
+The attempt record, with the reasons and the differences from the paper's method, is
+[`attempts/findley-2021-02.yaml`](../../attempts/findley-2021-02.yaml).
+
+- `reproduce_findley_2021.ipynb`: the analysis. It takes about eleven minutes, most of it streaming
+  the 1121 files.
+- `findley.py`: listing and reading the files, the codes of the trials table, sniff detection and
+  the selection of trials and sniffs. Other notebooks on this dandiset can import it.

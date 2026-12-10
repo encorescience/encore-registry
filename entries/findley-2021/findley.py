@@ -1,249 +1,212 @@
-"""Loading and measures for dandiset 000217 (Findley et al. 2021, eLife 10:e58523).
+"""Loading and sniff measures for the behavioral data of dandiset 000217.
 
-The dandiset holds, per session file, a trial table (`intervals/trials`, columns `level`,
-`side`, `chosen`, `start_time`, `stop_time`) and, in 122 of 1121 files, the thermistor sniff
-signal (`acquisition/sniff_signal`). It holds no tracking. Files are streamed from the archive
-with remfile and h5py; nothing is written to disk.
+Findley, Wyrick, Cramer et al. (2021), eLife 10, e58523, doi:10.7554/elife.58523.
 
-Where parameters come from:
+Each NWB file holds one session of one mouse: a trials table (`start_time`, `stop_time`,
+`level`, `side`, `chosen`) and, in 122 of 1121 files, the thermistor signal
+(`acquisition/sniff_signal`). The experiment type (the folder of the authors' data, such as
+`100-0`, `80-20`, `interleaved`) and the session number are only in `session_description`
+("Experiment type: interleaved, Mouse 2054, Session 01"). No file holds tracking, nose-poke
+events or the session notes. Files are streamed from the archive at the pinned version; nothing
+is written to disk.
 
-- Codes of `level`: 0 = 100:0, 1 = 80:20, 2 = 60:40, 3 = 0:0, from the paper's code
-  (behavioral_assay/"FMOS Protocol -Data Key.txt", "Condition"), as the claims file gives it.
-  For the thresholding experiment 1 = 90:30, 2 = 30:10, 3 = 0:0, from the paper's code
-  (analysis/data visualization/Fig2S2B-thresholding_first_session.py, `conc_list`), repository
-  https://github.com/Smear-Lab/Olfactory_Search at a53d1c7af85a24aa0586c1c3a8cd88e1a64963b9.
-- `chosen`: 1 = correct, 0 = incorrect (Data Key, "Response"). The notebook checks this against
-  the longer inter-trial interval after errors (Methods, "Arena and task structure": ITI 4 s
-  after a correct trial, 10 s after an incorrect one).
-- Sampling rate of the sniff signal: 800 Hz. The file's `rate` attribute is 0.00125, which is
-  the sample period; the notebook shows that 800 Hz makes the signal span the trials.
-- Inhalation and exhalation times: peaks and troughs of the signal after a 25 ms moving average
-  (Methods, "Data analysis"). Peaks are inhalation onsets in the main reading (claims file,
-  opening comment); `polarity=-1` gives the opposite reading. The Methods give no threshold for
-  a peak; a peak must have a prominence of at least `prom` times the session's interquartile
-  range of the smoothed signal (assumption: without one, quantization steps of the 25 ms
-  average give spurious extrema; the notebook shows prom = 0, 0.1 and 0.3).
-- Sniffs shorter than the 5th or longer than the 95th percentile of durations are excluded
-  (Methods, "Data analysis"); the pool of the percentiles is open (claims file) and is a
-  parameter of `exclude_percentiles`.
-- Session and trial exclusions of Figure 2 (Methods, "Figure 2"): sessions under 80 trials or
-  under 60% correct on 80:20 (90:30 for the thresholding experiment) and trials over 10 s.
+Where the parameters come from:
+
+- Codes of the trials table, from the paper's code (https://github.com/Smear-Lab/Olfactory_Search
+  at commit a53d1c7af85a24aa0586c1c3a8cd88e1a64963b9, as the claims file reads it):
+  "FMOS Protocol -Data Key.txt" gives condition 0 = 100:0, 1 = 80:20, 2 = 60:40, 3 = 0:0 control,
+  active valve 1 = right and 2 = left, response 1 = correct and 0 = incorrect. The files name these
+  columns `level`, `side` and `chosen`. Fig2C-F-performance_stats.py gives the thresholding codes,
+  1 = 90:30 and 2 = 30:10.
+- The first row of every trials table is all NaN (the header line of the authors' text files,
+  which their code skips with `skip_header = 1`); it is dropped.
+- Sampling rate of the sniff signal, 800 Hz: the file stores 0.00125 under `rate`, which is the
+  sampling interval in seconds. The notebook checks the clock against the trials.
+- Sniff detection follows the Methods (Data analysis): "Inhalation and exhalation times were
+  extracted by finding peaks and troughs in the temperature signal after smoothing with a 25 ms
+  moving window." The prominence a peak needs (`PROMINENCE`, in the file's volts) is not given; an
+  assumption, as every local maximum of the smoothed signal includes quantization steps a few
+  samples apart. 0.01 V is used, and 0.005 and 0.02 are shown as variants. Inhalation onset is a
+  peak of the signal (the Methods give peaks first, and the signal falls fast after a peak, as air
+  at room temperature cools the thermistor); the trough as onset is the claims file's variant.
+  Exhalation onset is the extremum of the other sign between two onsets.
+- The 5th and 95th percentile exclusion of sniff durations is the Methods'; the pool it is taken
+  over is open (`exclude_sniffs`).
 """
+
+from __future__ import annotations
+
+import hashlib
 import re
-import json
-import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 import h5py
 import numpy as np
 import pandas as pd
 import remfile
-from scipy import signal as sps
+import requests
+from scipy.signal import find_peaks
 
-DANDISET = "000217"
-VERSION = "0.220125.2004"
+DANDISET_ID = "000217"
+DANDISET_VERSION = "0.220125.2004"
+
+SNIFF_FS = 800.0          # Hz; the files' `rate` attribute holds the interval, 0.00125 s
+SMOOTH_S = 0.025          # Methods, Data analysis: 25 ms moving window
+PROMINENCE = 0.01         # V, assumption (see the docstring)
+PERCENTILES = (5, 95)     # Methods, Data analysis
+TRIAL_TIME_LIMIT = 10.0   # s, Methods (Figure 2): trials longer than 10 s excluded
+MIN_TRIALS = 80           # Methods (Figure 2): sessions under 80 trials excluded
+MIN_PERFORMANCE = 0.60    # Methods (Figure 2): sessions under 60% correct on 80:20 (90:30) excluded
+
+CONDITION = {0: "100:0", 1: "80:20", 2: "60:40", 3: "0:0"}
+THRESHOLDING = {1: "90:30", 2: "30:10", 3: "0:0"}
+
+_DESC = re.compile(r"Experiment type: (?P<exp>[^,]+), Mouse (?P<mouse>\d+), Session (?P<session>\d+)")
+
+
 API = "https://api.dandiarchive.org/api"
-SNIFF_FS = 800.0  # Hz; see module docstring
-LEVEL_NAMES = {0: "100:0", 1: "80:20", 2: "60:40", 3: "0:0"}
-THRESH_NAMES = {1: "90:30", 2: "30:10", 3: "0:0"}
 
 
-def _get(url):
-    with urllib.request.urlopen(url, timeout=60) as r:
-        return json.loads(r.read())
-
-
-def list_assets():
-    """All assets of the pinned version, as dicts with path, size and asset_id."""
-    url = f"{API}/dandisets/{DANDISET}/versions/{VERSION}/assets/?page_size=1000"
-    out = []
+def list_assets() -> pd.DataFrame:
+    """Every asset of the pinned version: path, asset id, size and S3 address (from the asset
+    metadata's `contentUrl`)."""
+    url = f"{API}/dandisets/{DANDISET_ID}/versions/{DANDISET_VERSION}/assets/?page_size=1000&metadata=true"
+    rows = []
     while url:
-        page = _get(url)
-        out += page["results"]
+        page = requests.get(url, timeout=60)
+        page.raise_for_status()
+        page = page.json()
+        for a in page["results"]:
+            s3 = [u for u in a["metadata"]["contentUrl"] if "s3.amazonaws.com" in u][0]
+            rows.append(dict(path=a["path"], asset_id=a["asset_id"], size=a["size"], url=s3))
         url = page["next"]
-    return out
+    return pd.DataFrame(rows).sort_values("path").reset_index(drop=True)
 
 
-def s3_url(asset_id):
-    """The S3 address an asset's download redirects to."""
-    req = urllib.request.Request(f"{API}/assets/{asset_id}/download/", method="HEAD")
-
-    class NoRedirect(urllib.request.HTTPRedirectHandler):
-        def redirect_request(self, *a, **k):
-            return None
-
-    opener = urllib.request.build_opener(NoRedirect)
-    try:
-        opener.open(req, timeout=60)
-    except urllib.error.HTTPError as e:
-        if e.code in (301, 302, 303, 307, 308):
-            return e.headers["Location"]
-        raise
-    raise RuntimeError("no redirect for asset " + asset_id)
+def _open(url: str) -> h5py.File:
+    return h5py.File(remfile.File(url), "r")
 
 
-def open_h5(asset_id):
-    return h5py.File(remfile.File(s3_url(asset_id)), "r")
-
-
-def _read_meta(asset):
+def read_session(path: str, asset_id: str, url: str) -> tuple[dict, pd.DataFrame]:
+    """Session metadata and its trials (first, all-NaN row dropped) from one file."""
     for attempt in range(4):
         try:
-            f = open_h5(asset["asset_id"])
-            desc = f["session_description"][()].decode()
-            typ, mouse, ses = re.match(
-                r"Experiment type: (.*?), Mouse (\d+), Session (\S+)", desc).groups()
-            t = f["intervals/trials"]
-            tr = {c: t[c][:] for c in ["level", "side", "chosen", "start_time", "stop_time"]}
-            paths = []
-            f.visititems(lambda n, o: paths.append(n) if isinstance(o, h5py.Dataset)
-                         and not n.startswith("specifications") else None)
-            col_desc = {c: str(t[c].attrs.get("description", "")) for c in tr}
-            d = dict(path=asset["path"], asset_id=asset["asset_id"], size=asset["size"],
-                     type=typ, mouse=mouse, session=int(ses), identifier=f["identifier"][()].decode(),
-                     start=f["session_start_time"][()].decode(), trials=tr,
-                     datasets=sorted(paths), col_desc=col_desc, description=desc,
-                     has_sniff="acquisition/sniff_signal" in f)
-            if d["has_sniff"]:
-                s = f["acquisition/sniff_signal"]
-                d["sniff_n"] = int(s["data"].shape[0])
-                d["sniff_rate_attr"] = float(s["starting_time"].attrs["rate"])
-                d["sniff_unit"] = str(s["data"].attrs.get("unit"))
-                d["sniff_t0"] = float(s["starting_time"][()])
-            f.close()
-            return d
-        except Exception as e:  # network errors: retry, then fail loudly
-            err = e
-    raise RuntimeError(f"could not read {asset['path']}: {err!r}")
+            with _open(url) as f:
+                desc = f["session_description"][()].decode()
+                m = _DESC.match(desc)
+                t = f["intervals/trials"]
+                cols = {k: t[k][:] for k in ["start_time", "stop_time", "level", "side", "chosen"]}
+                meta = dict(
+                    path=path, asset_id=asset_id, url=url, description=desc,
+                    exp=m["exp"], mouse=int(m["mouse"]), session=int(m["session"]),
+                    subject_id=f["general/subject/subject_id"][()].decode(),
+                    start_date=f["session_start_time"][()].decode()[:10],
+                    n_rows=len(cols["level"]),
+                    first_row_nan=bool(all(np.isnan(cols[k][0]) for k in cols)),
+                    other_nan_rows=int(np.isnan(cols["level"][1:]).sum()),
+                    contents=";".join(sorted(f"{g}/{k}" for g in ["acquisition", "analysis", "processing",
+                                                                   "stimulus/presentation", "intervals"]
+                                             if g in f for k in f[g].keys())),
+                    n_sniff=(f["acquisition/sniff_signal/data"].shape[0]
+                             if "acquisition/sniff_signal" in f else 0),
+                    sniff_rate_attr=(float(f["acquisition/sniff_signal/starting_time"].attrs["rate"])
+                                     if "acquisition/sniff_signal" in f else np.nan),
+                )
+            break
+        except (OSError, KeyError, RuntimeError):
+            if attempt == 3:
+                raise
+    trials = pd.DataFrame({k: v[1:] for k, v in cols.items()})
+    trials = trials.rename(columns={"chosen": "correct"})
+    trials.insert(0, "trial", np.arange(len(trials)))
+    meta["n_trials"] = len(trials)
+    meta["table_hash"] = hashlib.md5(trials[["start_time", "stop_time", "level", "side", "correct"]]
+                                     .to_numpy().tobytes()).hexdigest()
+    for k in ["path", "exp", "mouse", "session"]:
+        trials[k] = meta[k]
+    return meta, trials
 
 
-def survey(assets, workers=16):
-    """Read every file's description and trial table (not the sniff signal)."""
+def load_sessions(workers: int = 16) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """All sessions and trials of the pinned version, streamed in parallel threads."""
+    assets = list_assets()
     with ThreadPoolExecutor(workers) as ex:
-        return list(ex.map(_read_meta, assets))
+        out = list(ex.map(lambda r: read_session(r.path, r.asset_id, r.url), assets.itertuples()))
+    sessions = pd.DataFrame([m for m, _ in out])
+    trials = pd.concat([t for _, t in out], ignore_index=True)
+    trials["duration"] = trials["stop_time"] - trials["start_time"]
+    # Files whose trials table is identical to another file's (see the notebook's findings).
+    counts = sessions.groupby("table_hash")["path"].transform("count")
+    sessions["shared_table"] = counts > 1
+    return sessions, trials
 
 
-def trials_frame(meta):
-    """The trial table of one file as a DataFrame, rows with NaN in every column dropped."""
-    df = pd.DataFrame(meta["trials"])
-    df = df.dropna(how="all", subset=["level", "side", "chosen"]).copy()
-    df["duration"] = df["stop_time"] - df["start_time"]
-    return df.reset_index(drop=True)
+def read_sniff(url: str) -> np.ndarray:
+    """The thermistor signal of one session, in the file's units (V)."""
+    for attempt in range(4):
+        try:
+            with _open(url) as f:
+                return f["acquisition/sniff_signal/data"][:]
+        except OSError:
+            if attempt == 3:
+                raise
 
 
-def table_signature(meta):
-    tr = meta["trials"]
-    return hash((np.round(np.nan_to_num(tr["start_time"]), 4).tobytes(),
-                 np.nan_to_num(tr["level"]).tobytes()))
+def detect_sniffs(sig: np.ndarray, polarity: str = "peak", prominence: float = PROMINENCE,
+                  fs: float = SNIFF_FS) -> pd.DataFrame:
+    """Inhalation and exhalation onsets (s) from the thermistor signal.
 
-
-def load_sniff(asset_id):
-    f = open_h5(asset_id)
-    x = f["acquisition/sniff_signal/data"][:].astype(np.float32)
-    f.close()
-    return x
-
-
-def smooth(x, ms=25.0, fs=SNIFF_FS):
-    """Moving average over `ms` milliseconds (Methods, "Data analysis": 25 ms window)."""
-    n = int(round(ms * fs / 1000.0))
-    return np.convolve(x, np.ones(n, dtype=np.float32) / n, mode="same")
-
-
-def detect_sniffs(x, polarity=1, prom=0.1, fs=SNIFF_FS):
-    """Inhalation onsets and the following exhalation onsets, in seconds.
-
-    Peaks of the smoothed signal (times polarity) are inhalation onsets; the trough that
-    follows each is the exhalation onset. `prom` is the minimum prominence in units of the
-    interquartile range of the smoothed signal (assumption; see module docstring).
-    Returns arrays inh (n,), exh (n,) where exh[i] is the first trough after inh[i] and before
-    inh[i+1] (NaN when there is none).
+    Smoothing with a 25 ms moving window and peaks and troughs, as the Methods give them;
+    `polarity` "peak" takes peaks as inhalation onsets, "trough" the reverse. One row per sniff,
+    from one inhalation onset to the next: `inh`, `exh` (the opposite extremum between them),
+    `sniff_dur` and `inh_dur` (s).
     """
-    s = smooth(x, fs=fs) * polarity
-    iqr = np.subtract(*np.percentile(s, [75, 25]))
-    p = prom * iqr if prom > 0 else None
-    pk, _ = sps.find_peaks(s, prominence=p)
-    tr, _ = sps.find_peaks(-s, prominence=p)
-    inh = pk / fs
-    exh = np.full(len(pk), np.nan)
-    j = np.searchsorted(tr, pk)
-    ok = j < len(tr)
-    nxt = np.append(pk[1:], np.iinfo(np.int64).max)
-    ok &= np.where(ok, tr[np.minimum(j, len(tr) - 1)] < nxt, False)
-    exh[ok] = tr[j[ok]] / fs
-    return inh, exh
+    n = int(round(SMOOTH_S * fs))
+    sm = np.convolve(sig, np.ones(n) / n, mode="same")
+    sm[: n] = sm[n]
+    sm[-n:] = sm[-n - 1]
+    x = sm if polarity == "peak" else -sm
+    on, _ = find_peaks(x, prominence=prominence)
+    if len(on) < 2:
+        return pd.DataFrame(columns=["inh", "exh", "sniff_dur", "inh_dur"])
+    exh = np.array([a + np.argmin(x[a:b]) for a, b in zip(on[:-1], on[1:])])
+    return pd.DataFrame(dict(inh=on[:-1] / fs, exh=exh / fs,
+                             sniff_dur=np.diff(on) / fs, inh_dur=(exh - on[:-1]) / fs))
 
 
-def sniff_table(inh, exh):
-    """One row per sniff: onset, sniff duration (to next onset), inhalation duration."""
-    return pd.DataFrame({"onset": inh[:-1], "sniff_dur": np.diff(inh),
-                         "inh_dur": exh[:-1] - inh[:-1]})
+def exclude_sniffs(sniffs: pd.DataFrame, by: str | None) -> pd.DataFrame:
+    """Drop sniffs shorter than the 5th or longer than the 95th percentile of sniff duration.
+
+    The Methods do not say over which pool; `by` is "path" (per session), "mouse" (per mouse),
+    or None (all sniffs of all mice).
+    """
+    lo, hi = PERCENTILES
+    if by is None:
+        a, b = np.percentile(sniffs["sniff_dur"], [lo, hi])
+        return sniffs[(sniffs["sniff_dur"] >= a) & (sniffs["sniff_dur"] <= b)]
+    q = sniffs.groupby(by)["sniff_dur"].quantile([lo / 100, hi / 100]).unstack()
+    a = sniffs[by].map(q[lo / 100])
+    b = sniffs[by].map(q[hi / 100])
+    return sniffs[(sniffs["sniff_dur"] >= a) & (sniffs["sniff_dur"] <= b)]
 
 
-def label_epochs(onsets, trials):
-    """'trial' for onsets between a trial's start and stop, 'iti' between a stop and the next
-    start (Figure 3A legend; claims file fig3bc), '' otherwise."""
+def label_epochs(times: np.ndarray, trials: pd.DataFrame) -> tuple[np.ndarray, np.ndarray]:
+    """For each time, the trial it falls in (start to stop) and the ITI it falls in (a stop to the
+    next start), as trial indices, or -1."""
     st = trials["start_time"].to_numpy()
     sp = trials["stop_time"].to_numpy()
-    lab = np.full(len(onsets), "", dtype=object)
-    k = np.searchsorted(st, onsets, side="right") - 1
-    valid = k >= 0
-    kk = np.where(valid, k, 0)
-    in_trial = valid & (onsets < sp[kk])
-    lab[in_trial] = "trial"
-    nxt = np.append(st[1:], np.inf)
-    in_iti = valid & (onsets >= sp[kk]) & (onsets < nxt[kk]) & np.isfinite(nxt[kk])
-    lab[in_iti] = "iti"
-    return lab
+    i = np.searchsorted(st, times, side="right") - 1
+    ok = i >= 0
+    in_trial = np.where(ok & (times < sp[np.clip(i, 0, None)]), i, -1)
+    nxt = np.r_[st[1:], np.inf]
+    in_iti = np.where(ok & (times >= sp[np.clip(i, 0, None)]) & (times < nxt[np.clip(i, 0, None)]), i, -1)
+    return in_trial, in_iti
 
 
-def peri_event_rate(inh, events, lo=-2.0, hi=4.0, bin_s=0.05):
-    """Mean inhalation rate (Hz) in bins around events."""
-    edges = np.arange(lo, hi + bin_s / 2, bin_s)
-    counts = np.zeros(len(edges) - 1)
-    for e in events:
-        counts += np.histogram(inh - e, edges)[0]
-    return edges[:-1] + bin_s / 2, counts / (len(events) * bin_s)
-
-
-def alignment_score(inh, starts, rng, n_shift=200, lo=-2.0, hi=4.0, bin_s=0.05):
-    """How strongly sniffing is locked to the trial starts, against shifted starts.
-
-    The statistic is the standard deviation across bins of the peri-start inhalation rate. The
-    null shifts all starts by one random offset of 30 to 300 s (either sign, wrapped within the
-    recording), keeping their spacing. Returns the statistic, the z-score against the null and
-    the fraction of shifts at or above it.
-    """
-    dur = inh[-1]
-    def stat(ev):
-        return peri_event_rate(inh, ev, lo, hi, bin_s)[1].std()
-    real = stat(starts)
-    null = []
-    for _ in range(n_shift):
-        off = rng.uniform(30, 300) * rng.choice([-1, 1])
-        ev = np.mod(starts + off, dur)
-        ev = ev[(ev > -lo) & (ev < dur - hi)]
-        null.append(stat(ev))
-    null = np.array(null)
-    return real, (real - null.mean()) / null.std(), float((null >= real).mean())
-
-
-def exclude_percentiles(df, by, col="sniff_dur", lo=5, hi=95):
-    """Drop sniffs whose duration is below the 5th or above the 95th percentile within each
-    group of `by` (a column name, a list, or None for all sniffs pooled)."""
-    if by is None:
-        q = df[col].quantile([lo / 100, hi / 100])
-        return df[(df[col] >= q.iloc[0]) & (df[col] <= q.iloc[1])]
-    g = df.groupby(by)[col]
-    a = g.transform(lambda v: v.quantile(lo / 100))
-    b = g.transform(lambda v: v.quantile(hi / 100))
-    return df[(df[col] >= a) & (df[col] <= b)]
-
-
-def session_filter(df, criterion_level, min_trials=80, min_perf=0.6):
-    """Methods, Figure 2: keep a session with at least 80 trials and at least 60% correct on
-    the criterion level (80:20, or 90:30 for the thresholding experiment)."""
-    if len(df) < min_trials:
-        return False
-    sub = df[df["level"] == criterion_level]
-    return len(sub) > 0 and sub["chosen"].mean() >= min_perf
+def performance(trials: pd.DataFrame, level=None) -> float:
+    """Percent correct over trials of `level` (one code or a list), or over non-omission trials."""
+    if level is None:
+        sel = trials["level"] != 3
+    else:
+        sel = trials["level"].isin(np.atleast_1d(level))
+    return 100 * trials.loc[sel, "correct"].mean() if sel.any() else np.nan

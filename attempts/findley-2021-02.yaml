@@ -1,0 +1,517 @@
+schema_version: 3
+id: findley-2021-02
+datasets:
+- archive: dandi
+  id: '000217'
+  version: 0.220125.2004
+  doi: 10.48324/dandi.000217/0.220125.2004
+  relation: primary
+paper: doi:10.7554/elife.58523
+date: '2026-12-10'
+entry: findley-2021
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/48453471290
+inputs:
+- what: 'Codes of the trials table (Data Key: condition 0 = 100:0, 1 = 80:20, 2 = 60:40, 3 = 0:0; active
+    valve 1 = right, 2 = left; response 1 = correct), the thresholding codes (1 = 90:30, 2 = 30:10) and
+    the Figure 2 selection variants, from behavioral_assay/FMOS Protocol -Data Key.txt and analysis/data
+    visualization/Fig2C-F-performance_stats.py of the paper''s code.'
+  source: https://github.com/Smear-Lab/Olfactory_Search at commit a53d1c7af85a24aa0586c1c3a8cd88e1a64963b9
+outcomes:
+- claim: fig1e-thermistor-latency
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The dandiset does not hold the simultaneous thermistor and pressure cannula recordings: every
+    file holds only a session''s trials table and, in 122 files, the thermistor signal of a behavioral
+    session (output finding-no-tracking). The Dryad deposit the paper names (doi:10.5061/dryad.r7sqv9sc0)
+    does not resolve and is not public.'
+- claim: fig1s1-video-lag
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The dandiset does not hold the oscilloscope calibration recordings: every file holds only a
+    session''s trials table and, in 122 files, the thermistor signal of a behavioral session (output finding-no-tracking).
+    The Dryad deposit the paper names (doi:10.5061/dryad.r7sqv9sc0) does not resolve and is not public.'
+- claim: fig1d-odor-gradients
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The dandiset does not hold the photoionization detector recordings: every file holds only a
+    session''s trials table and, in 122 files, the thermistor signal of a behavioral session (output finding-no-tracking).
+    The Dryad deposit the paper names (doi:10.5061/dryad.r7sqv9sc0) does not resolve and is not public.'
+- claim: fig1s2-discriminability-maps
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The dandiset does not hold the photoionization detector recordings: every file holds only a
+    session''s trials table and, in 122 files, the thermistor signal of a behavioral session (output finding-no-tracking).
+    The Dryad deposit the paper names (doi:10.5061/dryad.r7sqv9sc0) does not resolve and is not public.'
+- claim: fig2b-first-session-above-chance
+  outcome: partially_reproduced
+  notebook: reproduce_findley_2021.ipynb
+  output: claim:fig2b-first-session-above-chance
+  measured:
+  - 19
+  - 74.38
+  - 9.2
+  notes: 'In session 1 of the 100-0 folder, held for 20 of its 25 mice, 19 mice are above chance by the
+    one-sided binomial test (19 two-sided too), and mean performance over non-omission trials is 74.38%
+    with SD 9.20 (ddof 0, as the code''s np.nanstd; 9.44 with ddof 1), range 60.0 to 87.8. The mean and
+    SD are within 75 +- 7.5 and 9.2 +- 0.92; the count, 19, is outside 24 +- 2.4. The one mouse not above
+    chance (2070, 60% of 10 trials) has an 11-trial first session. The proportion above chance, 0.950,
+    is the paper''s (24 of 25, 0.960). The count is short because the 100:0 sessions 1 of mice 2058, 2059,
+    2060, 2061 and 2062 hold a shared placeholder table or are missing (findings 2 and 4). Variant, the
+    first session the dataset holds for each mouse (sessions 18 and 10 for mice 2059 and 2061): 21 of
+    22 above chance, mean 75.23%, SD 9.19.'
+  deviations:
+  - Files with a trials table identical to another file's are excluded (finding 2), so 20 mice enter the
+    test, not the paper's 25 or 26.
+  - The first session is session 1 of the 100-0 folder, by its number in session_description; the code
+    takes the first folder os.listdir returns.
+- claim: fig2b-exceed-80-within-four
+  outcome: partially_reproduced
+  notebook: reproduce_findley_2021.ipynb
+  output: claim:fig2b-exceed-80-within-four
+  measured: 16
+  notes: 'Reading (a), any of 100:0 sessions 1 to 4 above 80%: 16 of the 22 mice with 100:0 sessions (73%;
+    the paper''s 19 of 26 is 73%), and 13 of the 16 mice whose sessions 1 to 4 are all in the dataset.
+    Reading (b), session 4 above 80%: 10 of 22. Neither count is within 19 +- 1.9. Three mice of the folder
+    (2058, 2060, 2062) have only shared placeholder tables and six more (2059, 2061, 2065, 2066, 2070,
+    2081) lack one of sessions 1 to 4, so the count cannot reach the paper''s.'
+  deviations:
+  - Files with a shared trials table are excluded (finding 2).
+- claim: fig2s1-80-20-learning
+  outcome: partially_reproduced
+  notebook: reproduce_findley_2021.ipynb
+  output: claim:fig2s1-80-20-learning
+  measured:
+  - 62.58
+  - 13
+  notes: 'Mean performance in 80:20 session 1, held for 18 mice, is 62.58% (SD 8.97), within 60 +- 6.
+    Mice above 70% in sessions 2 to 8 (reading a): 13 of 20; in sessions 1 to 8 (reading b): 14 of 20.
+    Both are outside 17 +- 1.7; the proportions (65% and 70%) are near the paper''s 71%. Of the 24 mice
+    of the 80-20 folder, 4 (2058, 2060, 2061, 2062) have no session that is not a shared placeholder table.'
+  deviations:
+  - Files with a shared trials table are excluded (finding 2); 20 mice enter the count.
+- claim: fig2s2a-vanillin-generalizes
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: 'The odor of each session is not in the files: session_description gives only the experiment
+    type, mouse and session, and the paper''s code finds vanillin sessions in the interleaved folder by
+    the ''Odor Type'' line of each session''s notes.txt, which the dandiset does not hold (output finding-session-labels).
+    The mineral-oil folder (3 mice, 12 sessions, 50% correct) is not described and cannot be taken for
+    vanillin.'
+- claim: fig2c-omission-chance
+  outcome: not_reproduced
+  notebook: reproduce_findley_2021.ipynb
+  output: claim:fig2c-omission-chance
+  notes: 'Main reading, sessions of the 80-20 folder selected as the Methods give them (80 trials, 60%
+    on 80:20) and trials up to 10 s: 201 sessions of 19 mice, 3110 omission trials, 52.77% correct, one-sided
+    binomial p = 0.0011 (two-sided p = 0.0022), so performance is above chance; 3 of 19 mice are above
+    chance on their own. Without the 10 s limit, 52.84%, p = 0.00065. With the code''s exclusions (Fig2C-F-performance_stats.py
+    drops sessions with 0:0 performance of 60% or more, ''conditions that indicate contamination'', and
+    with 100:0 performance of 60% or less), 189 sessions of 17 mice, 46.83% correct, one-sided p = 0.9997,
+    close to the paper''s 0.9989, and no mouse above chance; that two-sided test (p = 0.0006) finds performance
+    below chance. 61 of the 201 Methods-selected sessions have 0:0 performance of 60% or more. The difference
+    between the readings is the code''s exclusion, which the Methods do not state (finding 11).'
+  deviations:
+  - Files with a shared trials table are excluded (finding 2).
+- claim: fig2c-omission-slower-tortuous
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'Tortuosity needs the nose tracking, which is not in the dandiset. Trial duration, tested: 0:0
+    trials last longer than 80:20 trials (median 2.142 against 2.009 s, means 2.649 and 2.166 s, pooled
+    two-sided rank-sum p = 2.1e-54; with the code''s exclusions 2.101 against 1.924 s, p = 3.9e-79). The
+    criterion needs both measures (partially reproduced when one holds), so the outcome rests on the missing
+    one.'
+  notebook: reproduce_findley_2021.ipynb
+  output: claim:fig2c-omission-slower-tortuous
+  deviations:
+  - Trial duration is the trials table's stop_time minus start_time; the files do not describe them, and
+    the Methods measure duration from initiation poke to reward poke.
+- claim: fig2d-performance-drops-with-ratio
+  outcome: reproduced
+  notebook: reproduce_findley_2021.ipynb
+  output: claim:fig2d-performance-drops-with-ratio
+  notes: 'Interleaved folder, Methods selection: 142 sessions of 18 mice (the paper''s n is 15). Mean
+    over mice of per-mouse percent correct: 100:0 75.81%, 80:20 70.43%, 60:40 54.76%; rank-sum p = 0.018
+    (100:0 against 80:20), 8.7e-05 (100:0 against 60:40) and 3.0e-07 (80:20 against 60:40); 14 of 18 mice
+    show the full order. Code''s selection: 154 sessions of 17 mice, 79.65, 65.70 and 54.18%, every pair
+    p < 4e-05, 16 of 17 mice in order.'
+  deviations:
+  - Files with a shared trials table are excluded (finding 2); the duplicated sessions of mice 2071 and
+    2073 filed as both interleaved and nostril-occlusion are among them, and so is the genuine interleaved
+    session 3 of mouse 2054 (its table is the one copied into 123 other files).
+- claim: fig2d-duration-tortuosity-80-60
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'Tortuosity needs the nose tracking, which is not in the dandiset. Trial duration, tested: per-mouse
+    means do not differ between 80:20 and 60:40 (2.049 against 2.009 s, mean difference 40 ms, rank-sum
+    p = 0.41, 18 mice; code''s selection 4 ms, p = 0.93). The claim is reproduced only when neither measure
+    differs, so the outcome rests on the missing one.'
+  notebook: reproduce_findley_2021.ipynb
+  output: claim:fig2d-duration-tortuosity-80-60
+  deviations:
+  - Trial duration is stop_time minus start_time of the trials table.
+- claim: fig2d-100-0-longer
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'Tortuosity needs the nose tracking, which is not in the dandiset. Trial duration, tested: longer
+    at 100:0 than at 80:20 (156 ms, 17 of 18 mice, rank-sum p = 0.0040) and at 60:40 (196 ms, 18 of 18,
+    p = 0.0033); code''s selection 160 and 164 ms, p = 0.020 and 0.013. The duration half holds; whether
+    the claim is reproduced or partially reproduced rests on the missing measure.'
+  notebook: reproduce_findley_2021.ipynb
+  output: claim:fig2d-100-0-longer
+  deviations:
+  - Trial duration is stop_time minus start_time of the trials table.
+- claim: fig2e-constant-gradient-equal
+  outcome: reproduced
+  notebook: reproduce_findley_2021.ipynb
+  output: claim:fig2e-constant-gradient-equal
+  notes: 'Session 1 of the thresholding folder for its 5 mice, all passing the Methods selection (80 trials,
+    90:30 performance 62.7 to 82.4%). Pooled trials (main reading): 90:30 69.09% (372 trials), 30:10 66.40%
+    (375), rank-sum p = 0.525. Per-mouse percent correct: p = 0.465, the paper''s value. First 20 trials
+    of each condition: 68.0 against 77.0%, p = 0.272 (paper 0.296); first 20 trials of the session p =
+    0.511. The code''s signed-rank test per trial index across 5 mice cannot reach p < 0.05 (smallest
+    possible two-sided p 0.0625; smallest found 0.0625). No test finds a difference.'
+  deviations:
+  - Codes 1 = 90:30 and 2 = 30:10 are from Fig2C-F-performance_stats.py; the files do not name them (finding
+    7). The test of absence is symmetric in the two, so only the selection on 90:30 performance depends
+    on it, and all 5 mice pass with either code.
+- claim: fig2f-naris-occlusion
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: The occlusion condition of each session (stitch, sham or none) is not in the files. The paper's
+    code reads it from the 'Occluded Nostril' line of each session's notes.txt, which the dandiset does
+    not hold; the 156 files of the nostril-occlusion folder carry only the experiment type, mouse and
+    session number (output finding-session-labels).
+- claim: fig3bc-shorter-sniffs-in-trials
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_findley_2021.ipynb
+  output: claim:fig3bc-shorter-sniffs-in-trials
+  notes: 26 distinct sniff signals of 11 mice, each in the session whose trials it is aligned with (finding
+    3). Under the main reading (inhalation onset at peaks, 5th and 95th percentiles per mouse) every mouse
+    has shorter inhalation and sniff durations within trials than in ITIs by the KS test, largest p 6.3e-131
+    for inhalation and 4.0e-52 for sniff duration; median within-trial sniff 101 to 131 ms against 119
+    to 168 ms in ITIs, median inhalation 35.0 to 41.25 ms against 36.25 to 47.5 ms. The same holds in
+    all 11 mice under all six readings of polarity and percentile pool (largest p 2.6e-47 for inhalation,
+    4.0e-52 for sniff duration with peaks; 1.5e-37 and 2.7e-49 with troughs) and with prominences of 0.005
+    and 0.02 V (largest p 4.8e-11).
+  deviations:
+  - Sniff detection needs a minimum prominence, which the paper does not give; an assumption of 0.01 V
+    is used (every local maximum of the 25 ms smoothed signal includes quantization steps a few samples
+    apart, giving 'sniffs' of 2.5 ms), with 0.005 and 0.02 V as variants; the outcome is the same under
+    all three (question for the authors, finding 12).
+  - 'Copied sniff signals are excluded: each signal is used once, in the lowest-numbered session that
+    holds it, when its sniff rate is aligned with that session''s trials (finding 3). The paper''s per-mouse
+    pools may have held different sessions.'
+  - Within-trial sniffs are those whose inhalation onset falls between a trial's start_time and stop_time;
+    ITI sniffs between a stop_time and the next start_time.
+- claim: fig3a-sniff-time-course
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The sniff-rate map of Figure 3G needs the nose tracking, which is not in the dandiset. The time
+    course, tested: the grand-mean instantaneous sniff rate over 11 mice dips to 6.01 Hz 0.36 s before
+    initiation, is 8.69 Hz at initiation, peaks at 9.83 Hz 0.44 s after it, and falls to 6.77 Hz over
+    1 to 2 s and 5.76 Hz over 2 to 3 s; the per-mouse pattern holds in 10 of 11 mice (11 of 11 with troughs
+    as onsets). The criterion needs the map as well.'
+  notebook: reproduce_findley_2021.ipynb
+  output: claim:fig3a-sniff-time-course
+  deviations:
+  - Bins of 25 ms, a standard choice the claims file names.
+- claim: fig3f-occupancy-balanced
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The dandiset holds no nose, head or body tracking: every file holds only the trials table, and
+    122 the thermistor signal (output finding-no-tracking). The paper''s Dryad deposit, doi:10.5061/dryad.r7sqv9sc0,
+    named in its Data availability and in the code''s data key, does not resolve (doi.org answers 404
+    and the Dryad API says the identifier cannot be viewed), so the tracking is not public anywhere.'
+- claim: fig3-sampling-omission-changes
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The dandiset holds no nose, head or body tracking: every file holds only the trials table, and
+    122 the thermistor signal (output finding-no-tracking). The paper''s Dryad deposit, doi:10.5061/dryad.r7sqv9sc0,
+    named in its Data availability and in the code''s data key, does not resolve (doi.org answers 404
+    and the Dryad API says the identifier cannot be viewed), so the tracking is not public anywhere. The
+    head turns need it, and the naris occlusion sessions have neither a sniff signal nor their condition
+    (fig2f-naris-occlusion).'
+- claim: fig5a-kinematics-locked-to-sniff
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The dandiset holds no nose, head or body tracking: every file holds only the trials table, and
+    122 the thermistor signal (output finding-no-tracking). The paper''s Dryad deposit, doi:10.5061/dryad.r7sqv9sc0,
+    named in its Data availability and in the code''s data key, does not resolve (doi.org answers 404
+    and the Dryad API says the identifier cannot be viewed), so the tracking is not public anywhere. Nose
+    speed, yaw and Z-velocity come from the tracked points.'
+- claim: fig5-iti-synchrony-reduced
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The dandiset holds no nose, head or body tracking: every file holds only the trials table, and
+    122 the thermistor signal (output finding-no-tracking). The paper''s Dryad deposit, doi:10.5061/dryad.r7sqv9sc0,
+    named in its Data availability and in the code''s data key, does not resolve (doi.org answers 404
+    and the Dryad API says the identifier cannot be viewed), so the tracking is not public anywhere. Nose
+    speed, yaw and Z-velocity come from the tracked points.'
+- claim: fig5bc-cross-correlation-coherence
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The dandiset holds no nose, head or body tracking: every file holds only the trials table, and
+    122 the thermistor signal (output finding-no-tracking). The paper''s Dryad deposit, doi:10.5061/dryad.r7sqv9sc0,
+    named in its Data availability and in the code''s data key, does not resolve (doi.org answers 404
+    and the Dryad API says the identifier cannot be viewed), so the tracking is not public anywhere. Nose
+    speed, yaw and Z-velocity come from the tracked points.'
+- claim: fig5s2-premature-initiation
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The dandiset holds no nose, head or body tracking: every file holds only the trials table, and
+    122 the thermistor signal (output finding-no-tracking). The paper''s Dryad deposit, doi:10.5061/dryad.r7sqv9sc0,
+    named in its Data availability and in the code''s data key, does not resolve (doi.org answers 404
+    and the Dryad API says the identifier cannot be viewed), so the tracking is not public anywhere. Nose
+    speed, yaw and Z-velocity come from the tracked points.'
+- claim: fig6f-loglik-rises-to-100
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The dandiset holds no nose, head or body tracking: every file holds only the trials table, and
+    122 the thermistor signal (output finding-no-tracking). The paper''s Dryad deposit, doi:10.5061/dryad.r7sqv9sc0,
+    named in its Data availability and in the code''s data key, does not resolve (doi.org answers 404
+    and the Dryad API says the identifier cannot be viewed), so the tracking is not public anywhere. The
+    AR-HMM motifs, and the occupancy maps built on them, are fit to the tracked points.'
+- claim: fig6-map-confidence
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The dandiset holds no nose, head or body tracking: every file holds only the trials table, and
+    122 the thermistor signal (output finding-no-tracking). The paper''s Dryad deposit, doi:10.5061/dryad.r7sqv9sc0,
+    named in its Data availability and in the code''s data key, does not resolve (doi.org answers 404
+    and the Dryad API says the identifier cannot be viewed), so the tracking is not public anywhere. The
+    AR-HMM motifs, and the occupancy maps built on them, are fit to the tracked points.'
+- claim: fig6d-mouse-identity-decoded
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The dandiset holds no nose, head or body tracking: every file holds only the trials table, and
+    122 the thermistor signal (output finding-no-tracking). The paper''s Dryad deposit, doi:10.5061/dryad.r7sqv9sc0,
+    named in its Data availability and in the code''s data key, does not resolve (doi.org answers 404
+    and the Dryad API says the identifier cannot be viewed), so the tracking is not public anywhere. The
+    AR-HMM motifs, and the occupancy maps built on them, are fit to the tracked points.'
+- claim: fig6e-condition-decoding
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The dandiset holds no nose, head or body tracking: every file holds only the trials table, and
+    122 the thermistor signal (output finding-no-tracking). The paper''s Dryad deposit, doi:10.5061/dryad.r7sqv9sc0,
+    named in its Data availability and in the code''s data key, does not resolve (doi.org answers 404
+    and the Dryad API says the identifier cannot be viewed), so the tracking is not public anywhere. The
+    AR-HMM motifs, and the occupancy maps built on them, are fit to the tracked points.'
+- claim: fig6s2-robust-to-state-number
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The dandiset holds no nose, head or body tracking: every file holds only the trials table, and
+    122 the thermistor signal (output finding-no-tracking). The paper''s Dryad deposit, doi:10.5061/dryad.r7sqv9sc0,
+    named in its Data availability and in the code''s data key, does not resolve (doi.org answers 404
+    and the Dryad API says the identifier cannot be viewed), so the tracking is not public anywhere. The
+    AR-HMM motifs, and the occupancy maps built on them, are fit to the tracked points.'
+- claim: fig7a-two-motif-clusters
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The dandiset holds no nose, head or body tracking: every file holds only the trials table, and
+    122 the thermistor signal (output finding-no-tracking). The paper''s Dryad deposit, doi:10.5061/dryad.r7sqv9sc0,
+    named in its Data availability and in the code''s data key, does not resolve (doi.org answers 404
+    and the Dryad API says the identifier cannot be viewed), so the tracking is not public anywhere. The
+    AR-HMM motifs, and the occupancy maps built on them, are fit to the tracked points.'
+- claim: fig7b-investigation-early-approach-late
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The dandiset holds no nose, head or body tracking: every file holds only the trials table, and
+    122 the thermistor signal (output finding-no-tracking). The paper''s Dryad deposit, doi:10.5061/dryad.r7sqv9sc0,
+    named in its Data availability and in the code''s data key, does not resolve (doi.org answers 404
+    and the Dryad API says the identifier cannot be viewed), so the tracking is not public anywhere. The
+    AR-HMM motifs, and the occupancy maps built on them, are fit to the tracked points.'
+- claim: fig7cd-approach-switches-back
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The dandiset holds no nose, head or body tracking: every file holds only the trials table, and
+    122 the thermistor signal (output finding-no-tracking). The paper''s Dryad deposit, doi:10.5061/dryad.r7sqv9sc0,
+    named in its Data availability and in the code''s data key, does not resolve (doi.org answers 404
+    and the Dryad API says the identifier cannot be viewed), so the tracking is not public anywhere. The
+    AR-HMM motifs, and the occupancy maps built on them, are fit to the tracked points.'
+- claim: fig7e-states-speed-sniff
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The dandiset holds no nose, head or body tracking: every file holds only the trials table, and
+    122 the thermistor signal (output finding-no-tracking). The paper''s Dryad deposit, doi:10.5061/dryad.r7sqv9sc0,
+    named in its Data availability and in the code''s data key, does not resolve (doi.org answers 404
+    and the Dryad API says the identifier cannot be viewed), so the tracking is not public anywhere. The
+    AR-HMM motifs, and the occupancy maps built on them, are fit to the tracked points.'
+- claim: fig7f-investigation-more-synchronized
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The dandiset holds no nose, head or body tracking: every file holds only the trials table, and
+    122 the thermistor signal (output finding-no-tracking). The paper''s Dryad deposit, doi:10.5061/dryad.r7sqv9sc0,
+    named in its Data availability and in the code''s data key, does not resolve (doi.org answers 404
+    and the Dryad API says the identifier cannot be viewed), so the tracking is not public anywhere. The
+    AR-HMM motifs, and the occupancy maps built on them, are fit to the tracked points.'
+- claim: fig8e-motif-onsets-locked-to-sniff
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The dandiset holds no nose, head or body tracking: every file holds only the trials table, and
+    122 the thermistor signal (output finding-no-tracking). The paper''s Dryad deposit, doi:10.5061/dryad.r7sqv9sc0,
+    named in its Data availability and in the code''s data key, does not resolve (doi.org answers 404
+    and the Dryad API says the identifier cannot be viewed), so the tracking is not public anywhere. The
+    AR-HMM motifs, and the occupancy maps built on them, are fit to the tracked points.'
+- claim: fig8d-phase-consistent-across-mice
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The dandiset holds no nose, head or body tracking: every file holds only the trials table, and
+    122 the thermistor signal (output finding-no-tracking). The paper''s Dryad deposit, doi:10.5061/dryad.r7sqv9sc0,
+    named in its Data availability and in the code''s data key, does not resolve (doi.org answers 404
+    and the Dryad API says the identifier cannot be viewed), so the tracking is not public anywhere. The
+    AR-HMM motifs, and the occupancy maps built on them, are fit to the tracked points.'
+- claim: fig9a-investigate-near-port
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The dandiset holds no nose, head or body tracking: every file holds only the trials table, and
+    122 the thermistor signal (output finding-no-tracking). The paper''s Dryad deposit, doi:10.5061/dryad.r7sqv9sc0,
+    named in its Data availability and in the code''s data key, does not resolve (doi.org answers 404
+    and the Dryad API says the identifier cannot be viewed), so the tracking is not public anywhere. The
+    AR-HMM motifs, and the occupancy maps built on them, are fit to the tracked points.'
+- claim: fig9-switch-on-chosen-side
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The dandiset holds no nose, head or body tracking: every file holds only the trials table, and
+    122 the thermistor signal (output finding-no-tracking). The paper''s Dryad deposit, doi:10.5061/dryad.r7sqv9sc0,
+    named in its Data availability and in the code''s data key, does not resolve (doi.org answers 404
+    and the Dryad API says the identifier cannot be viewed), so the tracking is not public anywhere. The
+    AR-HMM motifs, and the occupancy maps built on them, are fit to the tracked points.'
+- claim: fig10c-correct-more-investigation-transition-zone
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The dandiset holds no nose, head or body tracking: every file holds only the trials table, and
+    122 the thermistor signal (output finding-no-tracking). The paper''s Dryad deposit, doi:10.5061/dryad.r7sqv9sc0,
+    named in its Data availability and in the code''s data key, does not resolve (doi.org answers 404
+    and the Dryad API says the identifier cannot be viewed), so the tracking is not public anywhere. The
+    AR-HMM motifs, and the occupancy maps built on them, are fit to the tracked points.'
+- claim: fig10g-investigate-across-midline
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The dandiset holds no nose, head or body tracking: every file holds only the trials table, and
+    122 the thermistor signal (output finding-no-tracking). The paper''s Dryad deposit, doi:10.5061/dryad.r7sqv9sc0,
+    named in its Data availability and in the code''s data key, does not resolve (doi.org answers 404
+    and the Dryad API says the identifier cannot be viewed), so the tracking is not public anywhere. The
+    AR-HMM motifs, and the occupancy maps built on them, are fit to the tracked points.'
+- claim: fig10hi-approach-and-index-lateral
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The dandiset holds no nose, head or body tracking: every file holds only the trials table, and
+    122 the thermistor signal (output finding-no-tracking). The paper''s Dryad deposit, doi:10.5061/dryad.r7sqv9sc0,
+    named in its Data availability and in the code''s data key, does not resolve (doi.org answers 404
+    and the Dryad API says the identifier cannot be viewed), so the tracking is not public anywhere. The
+    AR-HMM motifs, and the occupancy maps built on them, are fit to the tracked points.'
+- claim: fig10s1-stay-and-switch
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The dandiset holds no nose, head or body tracking: every file holds only the trials table, and
+    122 the thermistor signal (output finding-no-tracking). The paper''s Dryad deposit, doi:10.5061/dryad.r7sqv9sc0,
+    named in its Data availability and in the code''s data key, does not resolve (doi.org answers 404
+    and the Dryad API says the identifier cannot be viewed), so the tracking is not public anywhere. The
+    AR-HMM motifs, and the occupancy maps built on them, are fit to the tracked points.'
+findings:
+- kind: data_missing
+  severity: major
+  notebook: reproduce_findley_2021.ipynb
+  output: finding-no-tracking
+  statement: No file holds the nose, head and body tracking, the nose-poke events, the photoionization
+    detector maps or the calibration recordings; every file holds a trials table and 122 also the thermistor
+    signal. The dandiset's description names movement tracking. The tortuosity of Figure 2 and every analysis
+    of Figures 1 and 3F to 10 cannot be run.
+- kind: other
+  about: data
+  severity: critical
+  notebook: reproduce_findley_2021.ipynb
+  output: finding-shared-trials-table
+  statement: One 160-trial table (48 trials each of codes 0, 1 and 2, 16 of code 3) is in 124 files of
+    14 mice and five experiment types, among them 100:0 and 80:20 training sessions whose own tables hold
+    only two codes; 122 of the 124 carry the start date 2021-01-01. Its trials are aligned with the sniff
+    signal of mouse 2054's interleaved session 3, so it is that session's table, copied into 123 files
+    that stand for sessions whose trials are not in the dandiset. Nothing in a file shows it.
+- kind: other
+  about: data
+  severity: critical
+  notebook: reproduce_findley_2021.ipynb
+  output: finding-shared-sniff-signal
+  statement: 113 of the 122 files with a thermistor signal hold one of 18 signals that are byte-identical
+    to another file's (2 to 33 files each, within one mouse and experiment type, sessions on different
+    dates). Of the 27 distinct signals, 26 are aligned with the trials of the lowest-numbered session
+    holding them (sniff rate within trials against the trials shifted in time, z 2.8 to 17.8) and, but
+    for one weaker case, with no other; the later files hold another session's signal. One signal (mouse
+    2070, 100:0 sessions 4 and 5) is aligned with neither file.
+- kind: data_missing
+  severity: major
+  notebook: reproduce_findley_2021.ipynb
+  output: finding-missing-sessions
+  statement: Leaving out the placeholder tables, session numbers are missing in 30 series of a mouse and
+    experiment type, for example 100:0 sessions 1 to 17 of mouse 2059 and 1 to 9 of 2061, and mice 2058,
+    2060 and 2062 have no 100:0 session of their own. The first-session analyses of Figure 2B and Figure
+    2 supplement 1 can use 20 and 18 mice, where the paper has 26 and 24.
+- kind: other
+  about: data
+  severity: critical
+  notebook: reproduce_findley_2021.ipynb
+  output: finding-shared-trials-table
+  statement: Two sessions of one mouse each are deposited twice, with identical trials tables, once as
+    nostril-occlusion and once as interleaved (mouse 2071, nostril-occlusion session 1 and interleaved
+    session 9; mouse 2073, nostril-occlusion session 1 and interleaved session 12, 191 and 102 trials).
+    The experiment type of each is not known.
+- kind: metadata_insufficient
+  severity: major
+  notebook: reproduce_findley_2021.ipynb
+  output: finding-session-labels
+  statement: The naris occlusion condition (stitch, sham, none) and the odor (pinene or vanillin) of each
+    session are not in the files; the paper's code reads them from notes.txt files the dandiset does not
+    hold. Figure 2F and Figure 2 supplement 2A cannot be tested. The experiment types abs-conc, non-spatial
+    and mineral-oil are not described.
+- kind: metadata_insufficient
+  severity: minor
+  notebook: reproduce_findley_2021.ipynb
+  output: finding-codes
+  statement: 'The trials columns carry no key: level codes 0 to 3 (100:0, 80:20, 60:40, 0:0 by the paper''s
+    Data Key, and 90:30 and 30:10 for codes 1 and 2 in the thresholding folder), side codes 1 and 2, and
+    chosen, described as the side the mouse chose but holding correct (1) or incorrect (0). Start and
+    stop times are not defined. Performance by code is consistent with the Data Key.'
+- kind: metadata_error
+  severity: minor
+  notebook: reproduce_findley_2021.ipynb
+  output: finding-table-format
+  statement: The sniff signal's starting_time carries rate = 0.00125 (unit seconds), the sampling interval;
+    the sampling rate is 800 Hz. Read as a rate, a 40 min session would last about 50 years.
+- kind: format_error
+  severity: minor
+  notebook: reproduce_findley_2021.ipynb
+  output: finding-table-format
+  statement: The first row of every trials table (1121 files) is all NaN, the header line of the authors'
+    text files.
+- kind: metadata_error
+  severity: minor
+  notebook: reproduce_findley_2021.ipynb
+  output: finding-missing-sessions
+  statement: 240 of 1121 files carry the session_start_time 2021-01-01, a placeholder; 122 of them hold
+    the shared trials table.
+- kind: code_mismatch
+  statement: The paper's Figure 2 code (Fig2C-F-performance_stats.py) drops sessions with 0:0 performance
+    of 60% or more as olfactometer contamination, and with 100:0 performance of 60% or less; the Methods
+    state neither. Under the Methods selection, mice are correct on 52.77% of 3110 omission trials (one-sided
+    binomial p = 0.0011), not at chance; under the code's, 46.83% and p = 0.9997, near the reported 0.9989.
+    61 of 201 Methods-selected sessions meet the contamination rule.
+- kind: methods_unavailable
+  statement: 'The Methods detect inhalation and exhalation as peaks and troughs of the smoothed thermistor
+    signal but give no minimum prominence or peak distance, and the MATLAB code is not published. Without
+    one, quantization steps give peaks 2.5 ms apart. This attempt assumed a prominence of 0.01 V (0.005
+    and 0.02 V give the same outcome). Question for the authors: which findpeaks parameters were used,
+    and is inhalation onset a peak of the signal as recorded?'
+- kind: paper_inconsistency
+  statement: The Methods say two-group comparisons were tested with all trials pooled, but the p-value
+    reported for Figure 2E (0.465) is that of the rank-sum test on the 5 per-mouse means (0.465 here);
+    pooled trials give 0.525.
