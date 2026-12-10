@@ -9,7 +9,7 @@ frames/s from t = -10 ms to t = 40 ms, with t = 0 at LED onset. The genotype is 
 `general/subject/genotype`. Nothing marks a magnetic (roll) perturbation; `movie_table` tells the
 roll perturbation movies from the free-flight ones by the body roll they show (see
 `ROLL_PTP_THRESHOLD`). Files are streamed from the archive at the pinned version; nothing is
-written to disk.
+written to disk. The MP4 videos beside the files are not read, only their headers (`mp4_header`).
 
 Where the parameters come from (claims file `claims/ludlow-2026.yaml`, "the criterion"; the paper,
 `paper/10.7554-elife.112125.txt`, "Methods"; the code the paper links,
@@ -170,6 +170,13 @@ def load_movie(asset: dict) -> dict:
                     rec[k] = f[f"acquisition/{p}/data"][:]
                 rec["units"] = sorted({_text(f[f"acquisition/{p}/data"].attrs["unit"])
                                        for p in SERIES.values()})
+                rec["descriptions"] = {k: _text(f[f"acquisition/{p}"].attrs["description"])
+                                       for k, p in SERIES.items()}
+                if rec["videos"]:
+                    v = f[f"acquisition/{rec['videos'][0]}"]
+                    rec["video_rate"] = float(v["starting_time"].attrs["rate"])
+                    rec["video_start"] = float(v["starting_time"][()])
+                    rec["video_file"] = _text(v["external_file"][0])
                 o = f["acquisition/OptogeneticSeries"]
                 rec["opto"] = o["data"][:]
                 rec["opto_unit"] = _text(o["data"].attrs["unit"])
@@ -178,6 +185,53 @@ def load_movie(asset: dict) -> dict:
         except Exception as e:  # network hiccups: retry
             err = e
     raise RuntimeError(f"{asset['path']}: {err!r}")
+
+
+def video_assets() -> list[dict]:
+    """Every MP4 asset at the pinned version."""
+    url = f"{API}/dandisets/{DANDISET_ID}/versions/{DANDISET_VERSION}/assets/?page_size=1000&glob=*.mp4"
+    out = []
+    while url:
+        page = _get(url)
+        out += page["results"]
+        url = page["next"]
+    return sorted(out, key=lambda a: a["path"])
+
+
+def _range(url, a, b):
+    req = urllib.request.Request(url, headers={"Range": f"bytes={a}-{b}"})
+    with urllib.request.urlopen(req) as r:
+        return r.read()
+
+
+def mp4_header(asset: dict) -> dict:
+    """Frame count, frame size and playback rate of one MP4, read from its moov box by range
+    requests (the file itself is not downloaded)."""
+    import struct
+    for _ in range(4):
+        try:
+            url = _s3_url(asset["asset_id"])
+            pos, size = 0, asset["size"]
+            while pos < size:
+                h = _range(url, pos, pos + 15)
+                n, typ = struct.unpack(">I4s", h[:8])
+                if n == 1:
+                    n = struct.unpack(">Q", h[8:16])[0]
+                if typ == b"moov":
+                    b = _range(url, pos, pos + n - 1)
+                    k = b.find(b"stsz")
+                    frames = struct.unpack(">I", b[k + 12:k + 16])[0]
+                    k = b.find(b"tkhd")
+                    w, hh = struct.unpack(">II", b[k + 80:k + 88])
+                    k = b.find(b"mdhd")
+                    ts, dur = struct.unpack(">II", b[k + 16:k + 24]) if b[k + 4] == 0 else struct.unpack(">IQ", b[k + 24:k + 36])
+                    return {"path": asset["path"], "frames": frames, "width": w >> 16, "height": hh >> 16,
+                            "playback_fps": frames / (dur / ts)}
+                pos += n
+            return {"path": asset["path"], "frames": np.nan}
+        except Exception:
+            continue
+    return {"path": asset["path"], "frames": np.nan}
 
 
 def load_all(assets: list[dict], workers: int = 16) -> list[dict]:
@@ -264,10 +318,10 @@ def wingbeats(t, stroke, wpitch, dev):
         else:
             amp_b = np.nan
         rows.append(dict(start=a, end=b, amp_a=ab.max() - ab.min(), amp_b=float(amp_b),
-                         pitch_peak=wpitch[sel].max(),
+                         pitch_peak=wpitch[sel].max(), pitch_min=wpitch[sel].min(),
                          pitch_amp=wpitch[sel].max() - wpitch[sel].min(),
                          dev_mean=dev[sel].mean()))
-    return pd.DataFrame(rows, columns=["start", "end", "amp_a", "amp_b", "pitch_peak",
+    return pd.DataFrame(rows, columns=["start", "end", "amp_a", "amp_b", "pitch_peak", "pitch_min",
                                        "pitch_amp", "dev_mean"])
 
 
@@ -322,7 +376,8 @@ def roll_correction(m: dict, measure: str = "amp_a") -> dict | None:
 def free_flight_changes(m: dict, n_pre: int = 4) -> dict | None:
     """Per wing, stim (4th to 7th wingbeats after onset) minus pre-stim (up to n_pre before onset).
 
-    Body angles: (a) the change from LED onset to the last sample (40 ms), (b) the mean over the
+    Body angles: (a) the change from LED onset to t = 40 ms, the last sample of a full file (NaN
+    for the files that end earlier), (b) the mean over the
     stim period (start of the 4th to end of the 7th wingbeat after onset, left wing) minus the
     mean over the pre-stim period (start of the first pre-stim wingbeat to onset).
     """
@@ -334,7 +389,7 @@ def free_flight_changes(m: dict, n_pre: int = 4) -> dict | None:
         stim = w[w.start >= 0.0].iloc[3:7]
         if len(pre) == 0 or len(stim) < 4:
             return None
-        for k in ["amp_a", "amp_b", "pitch_peak", "pitch_amp"]:
+        for k in ["amp_a", "amp_b", "pitch_peak", "pitch_min", "pitch_amp"]:
             out[f"{k}_{s}"] = stim[k].mean() - pre[k].mean()
         out[f"n_pre_{s}"] = len(pre)
         out[f"pre_start_{s}"] = pre.start.min()
@@ -343,9 +398,10 @@ def free_flight_changes(m: dict, n_pre: int = 4) -> dict | None:
     pre_w = (t >= out["pre_start_L"]) & (t < 0)
     st = (t >= out["stim_start_L"]) & (t <= out["stim_end_L"])
     i0 = int(np.argmin(np.abs(t)))
+    i1 = int(np.argmin(np.abs(t - T_END)))
     for b in ["pitch_b", "roll_b", "yaw_b"]:
-        x = np.unwrap(np.deg2rad(m[b])) * 180 / np.pi if b == "yaw_b" else m[b]
-        out[f"{b}_end"] = x[-1] - x[i0]
+        x = np.unwrap(np.deg2rad(m[b])) * 180 / np.pi if b in ("roll_b", "yaw_b") else m[b]
+        out[f"{b}_end"] = x[i1] - x[i0] if t[-1] >= T_END - 1e-6 else np.nan
         out[f"{b}_period"] = x[st].mean() - x[pre_w].mean()
     return out
 
