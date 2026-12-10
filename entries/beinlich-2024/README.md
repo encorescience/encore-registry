@@ -1,0 +1,35 @@
+# Beinlich et al. (2024) from dandiset 000891
+
+Tests the findings of [Beinlich et al. (2024)](https://doi.org/10.1126/science.adn1011) on
+[DANDI:000891](https://dandiarchive.org/dandiset/000891/0.240215.0831), which holds the
+bioluminescence (GeNL) recordings of the paper: the O2 calibration with its electrode, whisker
+stimulation, the KX, awake, running, isoflurane, hypercapnia, hyperoxia and microsphere
+recordings, the vessel annotations, the intrinsic optical recordings and one mNeonGreen
+recording. The fiber photometry of the pH experiments (figs. S4 and S12) and the whisker
+recordings with an electrode (fig. S5) are not in it.
+
+A failure to reproduce here may be a failure of this attempt, not of the paper: see the
+reasoning and the differences from the paper's method.
+
+Of 54 claims, 4 are reproduced, 3 partially reproduced, 43 not reproduced and 4 blocked; the
+outcomes, with their reasons, are in
+[`attempts/beinlich-2024-01.yaml`](../../attempts/beinlich-2024-01.yaml). The hypoxic pocket
+detection follows the Methods and the published code, without the code's correlation filters
+and the manual curation, which the paper does not publish; most pocket claims differ from the
+paper in magnitude (pockets of 7 to 9 s and 3 to 7% depth, against 48 s and 27%), while many
+directions of change agree.
+
+Checks made: the counts of recordings, mice and frames per experiment against the claims
+file; pixel sizes from the files' comments; the clock of the electrode against BLI (lag by
+cross-correlation); the air-puff times against the BLI response (the response at the puff
+times against times shifted by 30 s); the CO2 and O2 periods of the files against the
+whole-field BLI.
+
+- `reproduce_beinlich_2024.ipynb`: data check, O2 calibration, whisker stimulation, whole-field
+  BLI in hypercapnia and hyperoxia, and the findings about the dataset (about 17 minutes).
+- `pockets_beinlich_2024.ipynb`: the pocket detection on 59 BLI recordings and the mNeonGreen
+  recording, and the pocket claims (about 30 minutes, three processes).
+- `iosi_beinlich_2024.ipynb`: the detection on the three intrinsic optical recordings (about 17
+  minutes; 8.6 GB of memory).
+- `hypoxia.py`: loading, the detection with its two readings, the session lists and the
+  statistics. Other notebooks on this dandiset can import it.
