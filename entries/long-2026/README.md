@@ -5,7 +5,7 @@ on [DANDI:001700](https://dandiarchive.org/dandiset/001700/0.260729.2330), which
 photometry, hand-scored behavior and behavior videos of 45 wild-type and Oxtr 1-/- prairie voles in
 the introduction, mating, partner preference test, reunion and stranger assays.
 
-Of 50 claims, 30 are reproduced, 11 partially reproduced, 8 not reproduced and 1 blocked (the
+Of 50 claims, 31 are reproduced, 10 partially reproduced, 8 not reproduced and 1 blocked (the
 mixed-effects survival regression, whose R model cannot be run here). The outcomes and the numbers
 behind them are in the attempt record,
 [`attempts/long-2026-01.yaml`](../../attempts/long-2026-01.yaml), and in the notebook's summary.
