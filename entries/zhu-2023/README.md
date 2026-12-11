@@ -19,7 +19,7 @@ its craniotomy targeted, an assumption, with the two sites the coordinates do no
 | Most delay-selective neurons ramp, most ramp up | Reproduced |
 | More delay-selective neurons in conjunction regions | Not reproduced (assumed regions by site) |
 | Stronger selectivity in conjunction regions | Not reproduced (assumed regions by site) |
-| 244 identified Purkinje cells, 103, 74 and 67 by region | Reproduced (assumed regions by site; partially reproduced proposed, as the split is fitted, not tested) |
+| 244 identified Purkinje cells, 103, 74 and 67 by region | Partially reproduced (the total holds; the split by region is fitted, not tested; assumed regions by site) |
 | SS selectivity in conjunction-region Purkinje cells reverses in error trials | Partially reproduced (assumed regions by site; seed-sensitive) |
 | CS of the same cells not selective | Not reproduced (assumed regions by site) |
 | Few Purkinje cells are CS-selective | Not reproduced |
