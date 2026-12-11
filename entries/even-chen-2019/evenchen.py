@@ -250,7 +250,12 @@ def load_session(asset, kinematics=True):
 
 
 def describe_file(asset):
-    """Descriptions of the trials table's columns and the electrode group of each unit range."""
+    """Descriptions of the trials table's columns, the electrode group of each unit range and the
+    hand series' rate, unit and frame interval.
+
+    The frame interval is the median time between changes of the held position, over 60 s from
+    the middle of the session (the span is a standard choice).
+    """
     f = open_asset(asset)
     tr = f["intervals/trials"]
     cols = {k: tr[k].attrs.get("description", "") for k in tr.keys() if isinstance(tr[k], h5py.Dataset)}
@@ -259,8 +264,15 @@ def describe_file(asset):
     for g in dict.fromkeys(groups):
         k = [i for i, x in enumerate(groups) if x == g]
         ranges.append((g, f[g].attrs["location"], k[0], k[-1], len(k)))
+    h = f["processing/behavior/Position/Hand"]
+    n = h["data"].shape[0]
+    seg = h["data"][n // 2: n // 2 + 60000, :2]
+    ch = np.flatnonzero(np.any(np.diff(seg, axis=0) != 0, axis=1))
+    hand = {"rate (Hz)": float(h["starting_time"].attrs["rate"]), "unit": h["data"].attrs.get("unit"),
+            "conversion": float(h["data"].attrs.get("conversion", np.nan)),
+            "frame interval (ms)": float(np.median(np.diff(ch))) if len(ch) > 1 else np.nan}
     f.close()
-    return cols, ranges
+    return cols, ranges, hand
 
 
 def load_all(assets=None, kinematics=True, verbose=True):

@@ -40,9 +40,10 @@ Checks made on the data: the sessions and target layouts against the Methods; th
 delays, reaction and reach times; target positions against the hand position at target
 acquisition (same units and axes, r above 0.98); the PMd units by their electrode group; the
 clock of the spikes against the trials, by decoding target direction in 100 ms bins after target
-onset (at chance before the target appears, above chance after); the units of the hand series
-(mm at 1000 Hz, updated at about 60 Hz); the electrode group and location of each unit range; the
-descriptions of the trial columns used; the rig's is_delay_task flag against the delays.
+onset (at chance before the target appears, above chance after); the hand series in every file
+(1000 Hz, unit meters with conversion 0.001, so the values are mm; the held position changes at a
+median interval of 16 to 17 ms); the electrode group and location of each unit range in every file; the speed
+readings on a synthetic minimum-jerk reach; the descriptions of the trial columns used; the rig's is_delay_task flag against the delays.
 
 What was found about the dataset: 8 of the 16 Jenkins sessions are missing; Reggie's sessions
 dated as vertical by the Methods hold targets on the x axis (0.52 to 12 cm, 1.04 cm apart) and
@@ -54,7 +55,7 @@ and 10, a selection the paper does not describe. The attempt record, with the re
 differences from the paper's method, is
 [`attempts/even-chen-2019-03.yaml`](../../attempts/even-chen-2019-03.yaml).
 
-- `reproduce_even_chen_2019.ipynb`: the analysis. It takes about 17 minutes; streaming the 15
+- `reproduce_even_chen_2019.ipynb`: the analysis. It takes about 12 minutes; streaming the 15
   files takes under two, the permutation test and the SVMs most of the rest.
 - `evenchen.py`: loading the trials, the PMd delay counts, the target-aligned counts and the hand
   kinematics, and the PCA and plane measures. Other notebooks on this dandiset can import it.
