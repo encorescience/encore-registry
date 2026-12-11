@@ -1489,8 +1489,8 @@ def test_the_page_for_archives_has_the_check_in_review_the_registrys_data_and_th
     # Each record has a JSON file of its own, which the index lists, and the repository has them all.
     assert '<a href="../api/index.json">the index</a>' in main and (out / "api" / "index.json").is_file()
     assert f'<a href="{site.REPO_URL}">registry\'s repository</a>' in main
-    assert f'<a href="{site.BADGES_DOC_URL}#json-files">The' in main and "## JSON files" in (REPO / "docs" / "badges.md").read_text()
-    assert '<a href="../api/index.json">Data as JSON</a>' in page and "registry.json" not in page
+    assert '<a href="../api/">The\n' in main and (out / "api" / "index.html").is_file()
+    assert '<a href="../api/">Data as JSON</a>' in page and "registry.json" not in page
     # More runs: the request form, the command and the queue, and an archive's own runs.
     runs = main[main.index('id="runs"'):main.index('id="limits"')]
     for href in (site.RUN_REQUEST_URL, site.QUEUE_DOC_URL, site.RUNNER_URL, f"{site.PROTOCOL_BLOB}/docs/outside-runs.md"):
@@ -2695,3 +2695,179 @@ def test_runners_page(built):
     assert '<a href="runners/">Run attempts yourself</a>' in footer
     assert 'href="../runners/">Add attempts to the registry</a>' in (out / "check" / "index.html").read_text()
     assert f"{site.SITE_URL}runners/" in (out / "sitemap.xml").read_text()
+
+
+# The JSON files and their documentation: the page at api/, and the schemas the build publishes under api/schemas/.
+
+def api_validators():
+    """A validator for each kind of API file, from the schemas as the build publishes them, and one for the fields a
+    DANDI dataset's file keeps at its earlier address. The schemas name each other by address (`$ref`), so they
+    are given to the validators together."""
+    jsonschema = pytest.importorskip("jsonschema")
+    referencing = pytest.importorskip("referencing")
+    schemas = {name: site.api_schema(name) for name in ("common",) + site.API_KINDS}
+    registry = referencing.Registry().with_resources(
+        [(s["$id"], referencing.Resource.from_contents(s)) for s in schemas.values()])
+    for s in schemas.values():
+        jsonschema.Draft202012Validator.check_schema(s)
+    validators = {name: jsonschema.Draft202012Validator(s, registry=registry) for name, s in schemas.items()}
+    validators["dandiset"] = jsonschema.Draft202012Validator(
+        {"$ref": schemas["common"]["$id"] + "#/$defs/dataset_results"}, registry=registry)
+    return validators
+
+
+def api_files(out: Path) -> dict[str, list[Path]]:
+    """Every API file of a build, by the kind of its schema."""
+    api = out / "api"
+    return {"index": [api / "index.json"], "dataset": sorted((api / "datasets").glob("*/*.json")),
+            "dandiset": sorted((api / "dandiset").glob("*.json")), "paper": sorted((api / "papers").glob("*.json")),
+            "attempt": sorted((api / "attempts").glob("*.json")), "author": sorted((api / "authors").glob("*.json"))}
+
+
+def undescribed(node: dict, home: str, value, path: str = "") -> set[str]:
+    """The fields of a JSON value that its schema does not describe, as paths. An object the schema leaves open (one
+    with no fields of its own, such as an entry or a statistic) is not looked into."""
+    found = set()
+    if "$ref" in node:
+        home, _, node = site.api_ref(node["$ref"], home)
+    for part in node.get("anyOf") or []:
+        if part.get("type") != "null" and value is not None:
+            found |= undescribed(part, home, value, path)
+    if isinstance(value, list) and "items" in node:
+        for item in value:
+            found |= undescribed(node["items"], home, item, path + "[]")
+    props, _, _ = site.api_properties(node, home, shared=True)
+    if isinstance(value, dict) and props:
+        for key, inner in value.items():
+            if key not in props:
+                found.add(f"{path}.{key}")
+            else:
+                found |= undescribed(props[key], home, inner, f"{path}.{key}")
+    return found
+
+
+def test_every_api_file_is_valid_against_its_published_schema(built):
+    """Every JSON file under api/ is valid against the schema of its kind, and has no field that the schema does
+    not describe: a field the build adds must be added to the schema, and so to the page."""
+    _, out = built
+    validators, files = api_validators(), api_files(out)
+    for kind, paths in files.items():
+        assert paths, kind
+        home = "common" if kind == "dandiset" else kind
+        schema = site.api_schema("common")["$defs"]["dataset_results"] if kind == "dandiset" else site.api_schema(kind)
+        for path in paths:
+            value = json.loads(path.read_text())
+            errors = [f"{'/'.join(map(str, x.absolute_path))}: {x.message[:200]}" for x in validators[kind].iter_errors(value)]
+            assert not errors, (path.relative_to(out), errors[:5])
+            assert not undescribed(schema, home, value), (path.relative_to(out), undescribed(schema, home, value))
+    # The schemas do reject a file that lacks a field or holds a value outside a vocabulary.
+    attempt = json.loads(files["attempt"][0].read_text())
+    assert not validators["attempt"].is_valid({k: v for k, v in attempt.items() if k != "outcomes"})
+    assert not validators["attempt"].is_valid({**attempt, "tier": "checked"})
+    assert undescribed(site.api_schema("attempt"), "attempt", {**attempt, "extra": 1}) == {".extra"}
+
+
+def test_the_api_schemas_are_published_at_their_own_addresses(built):
+    _, out = built
+    for name in ("common",) + site.API_KINDS:
+        published = json.loads((out / "api" / "schemas" / f"{name}.schema.json").read_text())
+        assert published == site.api_schema(name)
+        assert published["$id"] == f"{site.SITE_URL}api/schemas/{name}.schema.json"
+        assert published["$schema"] == "https://json-schema.org/draft/2020-12/schema"
+        # Fields may be added, so no schema closes the top of its file.
+        assert "additionalProperties" not in published
+    index = json.loads((out / "api" / "index.json").read_text())
+    assert index["schemas"] == {k: f"{site.SITE_URL}api/schemas/{k}.schema.json" for k in site.API_KINDS}
+    assert index["docs"] == site.SITE_URL + "api/" == json.loads((out / "registry.json").read_text())["docs"]
+
+
+def test_the_api_vocabularies_are_the_builders_and_the_records(built):
+    """The values the page explains are those the schemas allow, those of the builder's own constants, and those
+    the schema of the source records allows: a value an attempt may record is one the page explains."""
+    defs = site.api_schema("common")["$defs"]
+    explained = {v["def"]: list(v["values"]) for v in site.api_vocabularies()}
+    record = json.loads((use_protocol.PROTOCOL / "schemas" / "attempt.schema.json").read_text())["properties"]
+
+    def record_enum(*path):
+        return record[path[0]]["properties"][path[1]]["enum"]
+    for name, values in explained.items():
+        assert values == defs[name]["enum"], name
+    assert set(explained) == {name for name, d in defs.items() if "enum" in d}
+    assert explained["outcome"] == list(site.OUTCOMES) and explained["blocked_by"] == list(site.BLOCKED_BY)
+    assert explained["tier"] == list(site.TIERS) and explained["finding_kind"] == list(site.FINDING_KINDS)
+    assert explained["finding_status"] == list(site.FINDING_STATUS) and explained["dataset_status"] == list(site.STATUS)
+    assert explained["verification_kind"] == list(site.VERIFICATION_TIER)
+    assert explained["provenance_kind"] == record_enum("provenance", "kind")
+    outcome, finding = record["outcomes"]["items"]["properties"], record["findings"]["items"]["properties"]
+    assert outcome["outcome"]["enum"] == explained["outcome"]
+    assert set(outcome["blocked_by"]["enum"]) == set(explained["blocked_by"])
+    assert finding["kind"]["enum"] == explained["finding_kind"] and finding["severity"]["enum"] == explained["severity"]
+    assert record["verifications"]["items"]["properties"]["kind"]["enum"] == defs["verification_kind"]["enum"]
+    # And the files of a build use no other value of a finding's scope or a paper's status.
+    data, _ = built
+    assert {f["scope"] for a in data["attempts"] for f in a["findings"]} <= set(explained["finding_scope"])
+    assert {p["status"] for p in site.papers_of(data)} <= set(explained["paper_status"])
+
+
+def test_api_page(built):
+    """The documentation of the JSON files: linked from the foot of every page, it links the index, an example of
+    each kind of file and each schema, has a row for every field of every schema and every value of every
+    vocabulary, and says where to ask."""
+    data, out = built
+    page = (out / "api" / "index.html").read_text()
+    assert "<h1>The registry as JSON</h1>" in page and '<a class="button" href="index.json">' in page
+    for heading in ("Files", "Fields", "Shared objects", "Vocabularies", "Examples", "Stability"):
+        assert re.search(rf'<h2 class="section-head" id="[a-z]+">{heading}</h2>', page), heading
+    example = site.api_example(data)
+    assert example and site.split_key(example["key"])[0] == "dandi"
+    for href in ("index.json", f'datasets/{example["dataset"]}.json', f'papers/{example["paper"]}.json',
+                 f'attempts/{example["attempt"]}.json', f'authors/{example["orcid"]}.json'):
+        assert f'<a href="{href}">' in page and (out / "api" / href).is_file(), href
+    for kind in site.API_KINDS:
+        assert f'<a href="schemas/{kind}.schema.json">Schema</a>' in page
+        assert f"<code>{html.escape(site.API_FILES[kind])}</code>" in page
+        for name in site.api_properties(site.api_schema(kind), kind)[0]:
+            assert f'<th scope="row"><code>{name}</code>' in page, (kind, name)
+    for name in site.API_SHARED:
+        assert f'id="o-{name}"' in page
+    for v in site.api_vocabularies():
+        section = page[page.index(f'id="v-{v["def"]}"'):]
+        for value in v["values"]:
+            assert f'<th scope="row"><code>{value}</code></th>' in section[:section.index("</table>")], value
+    assert f'href="{site.REPO_URL}/blob/main/LICENSE-data"' in page and html.escape(site.CAUTION) in page
+    assert f'href="{site.ISSUES_URL}"' in page and f'href="{site.BADGES_DOC_URL}"' in page
+    assert "api/dandiset/&lt;id&gt;.json" in page
+    home = (out / "index.html").read_text()
+    footer = home[home.index("<footer>"):home.index("</footer>")]
+    assert '<a href="api/">Data as JSON</a>' in footer
+    assert f"{site.SITE_URL}api/</loc>" in (out / "sitemap.xml").read_text()
+    assert "https://encorescience.org/api/" in (REPO / "docs" / "badges.md").read_text()
+
+
+def test_the_api_pages_examples_run_as_written(built, monkeypatch, capsys):
+    """Each worked example of the page runs as written, against the files of this build in place of the published
+    ones, and prints something; where jq is installed, its command line prints the same as its Python."""
+    import shutil
+    import subprocess
+    import urllib.request
+    _, out = built
+    page = (out / "api" / "index.html").read_text()
+    blocks = [(kind, html.unescape(code)) for kind, code in
+              re.findall(r'<pre class="snippet term" data-example="(sh|py)">(.*?)</pre>', page, re.S)]
+    assert [kind for kind, _ in blocks] == ["sh", "py"] * 4
+
+    def local(url):
+        assert url.startswith(site.SITE_URL), url
+        return (out / url.removeprefix(site.SITE_URL)).open("rb")
+    monkeypatch.setattr(urllib.request, "urlopen", local)
+    for (_, sh), (_, py) in zip(blocks[::2], blocks[1::2]):
+        assert "import json" in py and not re.search(r"^(?:import|from) (?!json|collections|urllib)", py, re.M)
+        exec(compile(py, "example", "exec"), {})
+        printed = capsys.readouterr().out
+        assert printed.strip(), py
+        command = re.fullmatch(r"curl -s (\S+) \\\n  \| (jq .*)", sh, re.S)
+        assert command and command.group(1).startswith(site.SITE_URL), sh
+        if shutil.which("jq"):
+            ran = subprocess.run(["sh", "-c", f'{command.group(2)} < "$0"', str(out / command.group(1).removeprefix(site.SITE_URL))],
+                                 capture_output=True, text=True, check=True)
+            assert ran.stdout == printed, sh
