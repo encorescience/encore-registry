@@ -1,36 +1,59 @@
-# Liu, Nair et al. (2024) from dandiset 001097
+# Liu, Nair et al. (2024) on DANDI:001097
 
-Tests the findings of [Liu, Nair et al. (2024)](https://doi.org/10.1038/s41586-024-07916-w) that
-can be tested on [DANDI:001097](https://dandiarchive.org/dandiset/001097/0.260624.0330), which holds
-miniscope imaging of VMHvl alpha-cells and annotations of male and female behaviour during mating.
+Tests the findings of [Liu, Nair, Coria, Linderman and Anderson (2024)](https://doi.org/10.1038/s41586-024-07916-w),
+"Encoding of female mating dynamics by a hypothalamic line attractor", on
+[DANDI:001097](https://dandiarchive.org/dandiset/001097/0.260624.0330), version 0.260624.0330, which this attempt
+was asked to read. The paper cites version 0.240814.1849, which holds only the two per-mouse files with the rSLDS
+weights. The data are streamed from the archive. The rSLDS models are fit with the package the paper names (ssm, at
+commit eb6c8aa), using the settings of the authors' sample code (github.com/neuralcomputation/hypothalamic-dynamics,
+commit 28fee70).
+
+| Notebook | Claims |
+|---|---|
+| `liu2024_behaviour_cells.ipynb` | data check and findings; behaviour (Fig. 1), choice probability, GLMs, ACHW, pencil cup, the deposited weights (Extended Data Figs. 6e and 7), population mean (Extended Data Fig. 10c) |
+| `rslds.ipynb` | rSLDS fits to the 15 receptive sessions, the 4 male-inhibition sessions and one more ejaculation session (Figs. 3 and 4) |
+| `rslds_cycle.ipynb` | rSLDS fits across the oestrus cycle and after ovariectomy (Fig. 5c, Extended Data Fig. 9j) |
+| `rslds_estrogen.ipynb` | rSLDS fits to the 42 oestrogen-injected trials (Fig. 5k) |
 
 | Claim | Outcome |
 |---|---|
-| Accepting behaviour escalates over mating; resistance rises then falls (Figure 1b) | Reproduced |
-| 83.9% of female mating time is male-responsive (Figure 1c) | Reproduced |
-| Males spend 11.3 times more time in self-initiated mating behaviour (Figure 1d) | Reproduced |
-| Mean interbout interval 13.7 s (Figure 1e) | Reproduced |
-| Social behaviour for 62% of bouts and 23% of intervals (Figure 1g) | Reproduced |
-| About 2 to 13% of cells tuned to a behaviour (Figure 2c) | Not reproduced |
-| Behaviour GLMs explain 8 to 15% of variance (Figure 2e) | Not reproduced (a change to partially reproduced is proposed, not verified) |
-| Adding the other cells raises it to 46% (Figure 2f) | Reproduced |
-| 30% of cells have ACHW above 25 s (Figure 2i) | Not reproduced |
-| The receptive-day dimension stays low on unreceptive days (Extended Data Figure 6e) | Partially reproduced |
-| Its cells are less persistent on unreceptive days (Extended Data Figure 7) | Partially reproduced |
-| The population mean does not track receptivity (Extended Data Figure 10c) | Reproduced |
-| Pencil-cup persistence (Extended Data Figure 3b) | Blocked: metadata insufficient |
-| Optogenetic perturbation of the attractor (Figure 3h-k) | Blocked: data missing |
-| Ten claims that need new rSLDS fits (Figures 3 to 5) | Blocked: other |
+| Accepting rises, resistance rises then falls (Fig. 1b) | Reproduced |
+| 83.9% of female mating time is male-responsive (Fig. 1c) | Reproduced |
+| Males spend 11.3 times more time in self-initiated behaviour (Fig. 1d) | Reproduced (one reading) |
+| Mean interbout interval 13.7 s (Fig. 1e) | Reproduced |
+| Social behaviour in 62% of bouts and 23% of intervals (Fig. 1g) | Reproduced (one reading) |
+| 2 to 13% of cells tuned by choice probability (Fig. 2c) | Not reproduced |
+| Behaviour GLMs explain 8, 14 and 15% (Fig. 2e) | Partially reproduced |
+| Coupling raises cvR2 to 0.46 (Fig. 2f) | Reproduced (assumed penalty) |
+| 30% of cells with ACHW above 25 s, mean 20 s (Fig. 2i) | Not reproduced |
+| Shorter ACHW with the male under a pencil cup (Extended Data Fig. 3b) | Partially reproduced (assumed period) |
+| rSLDS explains 64% of variance (Fig. 3a) | Blocked: methods underspecified |
+| One dimension with a long time constant (Fig. 3c) | Reproduced (assumed state, seed-sensitive) |
+| Integrator model, cvR2 0.88, time constant above 200 s (Extended Data Fig. 3s) | Not reproduced |
+| 56% of contributing cells ramp (Extended Data Fig. 4b) | Partially reproduced (assumed ramp) |
+| Perturbation relaxes back to the attractor (Fig. 3k) | Blocked (not attempted in the run's time) |
+| No decoding of bouts against intervals (Fig. 4b) | Reproduced (seed-sensitive) |
+| Elevated during male inhibition (Fig. 4d) | Partially reproduced |
+| Peak before ejaculation (Fig. 4h) | Not reproduced |
+| Line attractor on receptive, not unreceptive, days (Fig. 5c) | Not reproduced |
+| Projection low on unreceptive days (Extended Data Fig. 6e) | Partially reproduced |
+| Weighted cells' ACHW lower on unreceptive days (Extended Data Fig. 7) | Partially reproduced |
+| Attractor lost after ovariectomy, back after priming (Extended Data Fig. 9j) | Not reproduced |
+| Integration dimension correlates with receptivity, r2 0.62 (Fig. 5k) | Not reproduced |
+| Population mean does not (Extended Data Fig. 10c) | Reproduced |
 
-A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning
-and the differences from the paper's method.
+A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the
+differences from the paper's method.
 
-The paper's line-attractor claims rest on rSLDS models, which cannot be built or fit within the
-registry's environment and time limit; two of them are tested with the authors' deposited weights
-for two mice. The attempt record, with the reasons and the differences from the paper's method, is
-[`attempts/liu-2024-01.yaml`](../../attempts/liu-2024-01.yaml).
+Checks made on the data (`sanity` cells): file lists of the versions; counts of sessions, mice, frames and cells by
+experiment; frame rate and timestamps; the trace scale against the description; behaviour labels by channel;
+interval order; the clock of the neural and behaviour streams (cell-behaviour correlation against shifted labels);
+recordings deposited twice; the cells of the weight files against the session files.
 
-- `reproduce_liu_2024.ipynb`: the analysis. It ran in about eight minutes (486 s and 501 s in the last two runs).
-- `vmhvl.py`: listing and streaming the files, preprocessing as in the authors' code, behaviour
-  rasters and bouts, the autocorrelation half-width, choice probability, the ridge GLM and the
-  clock check. Other notebooks on this dandiset can import it.
+Findings about the data: a natural-cycle session of m764 is its OVX hormone-primed session; the m776 wireless-opto
+and primed sessions hold the same traces; two mice (m541 day 2, m542 day 1) share male annotations; the weight file
+labelled m542 holds the cells of mouse 543; three sessions' traces do not align with their annotations at zero lag;
+raw-fluorescence series are labelled in lumens and one is z-scored; the device is called two-photon and the session
+start times are the conversion date; the pencil-cup period is not marked.
+
+The executed copies in `executed/liu-2024/` were made after the conclusion cells were written.

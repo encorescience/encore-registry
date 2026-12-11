@@ -1,0 +1,459 @@
+schema_version: 3
+id: liu-2024-02
+datasets:
+- archive: dandi
+  id: 001097
+  version: 0.260624.0330
+  doi: 10.48324/dandi.001097/0.260624.0330
+  relation: primary
+paper: doi:10.1038/s41586-024-07916-w
+date: '2026-12-11'
+entry: liu-2024
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/48721026848
+inputs:
+- what: The rSLDS fitting settings, preprocessing, time-constant formula, forward-simulation R2 and weight filter
+    of the authors' sample code named in the dandiset's description (notebooks/hypothalamus_mating_dynamics.ipynb,
+    analysis/, processing/). Code only; no data are read from it.
+  source: https://github.com/neuralcomputation/hypothalamic-dynamics at commit 28fee70fce99949ff34f6ae43937d5e99606dd81
+outcomes:
+- claim: fig1b-accepting-escalates
+  outcome: reproduced
+  notebook: liu2024_behaviour_cells.ipynb
+  output: claim:fig1b-accepting-escalates
+  notes: On the 69 distinct annotated trials, the accepting curve rises (Spearman rho 0.782, p 3.3e-07; first third
+    0.106, last third 0.209). Resistance peaks at 40-60 s (smoothed 0.144) and falls to 0.070 in the last third.
+    Both parts also hold on the 58 receptive trials (rho 0.681, p 3.5e-05).
+  deviations:
+  - The dandiset holds 69 distinct annotated trials from 23 mice where the paper has 74 trials from 28 mice; two
+    recordings deposited twice are counted once.
+- claim: fig1c-responsive-dominates
+  outcome: reproduced
+  notebook: liu2024_behaviour_cells.ipynb
+  output: claim:fig1c-responsive-dominates
+  measured: 0.841
+  notes: Mean of per-trial fractions 0.841 on 69 trials (pooled 0.844; receptive trials 0.829 and 0.835); all four
+    readings are within 0.839 +- 0.084.
+  deviations:
+  - 69 trials in place of 74.
+- claim: fig1d-male-drives-mating
+  outcome: reproduced
+  notebook: liu2024_behaviour_cells.ipynb
+  output: claim:fig1d-male-drives-mating
+  measured: 11.75
+  notes: 'The mean per-trial ratio on all 69 annotated trials is 11.75, within 11.3 +- 1.13. The other five readings
+    are 7.12 to 9.31: ratio of sums 7.51, median 9.24, and on receptive trials 9.31, 7.12 and 8.20. The match rests
+    on one reading of six.'
+  deviations:
+  - The paper does not say how the ratio is averaged; the claims file's readings were run and one matches.
+- claim: fig1e-interbout-interval
+  outcome: reproduced
+  notebook: liu2024_behaviour_cells.ipynb
+  output: claim:fig1e-interbout-interval
+  measured: 14.0
+  notes: With bouts merged across gaps of at most 0.1 s, the mean IBI is 14.00 s on 69 annotated trials (1,540 bouts,
+    1,471 intervals, against the paper's 1,685 and 1,611). It is 14.86 s on receptive trials and 13.63 and 14.45
+    s without merging. Merging across 1 s gives 15.48 to 17.86 s and the 99 male-annotated sessions 15.82 to 17.86
+    s, both outside.
+  deviations:
+  - 69 trials in place of 74.
+- claim: fig1g-social-in-bouts-and-intervals
+  outcome: reproduced
+  notebook: liu2024_behaviour_cells.ipynb
+  output: claim:fig1g-social-in-bouts-and-intervals
+  measured:
+  - 0.635
+  - 0.219
+  notes: 'Mean over bouts, all 69 annotated trials: 0.635 of each bout and 0.219 of each interval, both within tolerance.
+    The pooled fractions (0.742, 0.115) and the receptive-trial means (0.594, 0.175) do not both match; one reading
+    of four matches.'
+  deviations:
+  - 69 trials in place of 74.
+- claim: fig2c-few-tuned-cells
+  outcome: not_reproduced
+  notebook: liu2024_behaviour_cells.ipynb
+  output: claim:fig2c-few-tuned-cells
+  notes: 'Ten behaviours meet the bin rule (dart, kick and turn do not). The pooled percentage of tuned cells is
+    7.36 to 34.16% (median 22.70%): approach 7.4, sniff 33.3, lordose 19.3, wiggle 34.2, stay 11.8, top up 22.5,
+    check genital 29.9, male sniff 22.9, mount 10.7 and intromission 27.1. All five seeds give the same values.
+    With the ROC cut-off alone at 0.75 it would be 2.3 to 21.9%. The Methods speak of choice probability for a behaviour
+    pair; the claims file compares each behaviour with all other bins, and no other pairing was run.'
+- claim: fig2e-glm-behaviour-explains-little
+  outcome: partially_reproduced
+  notebook: liu2024_behaviour_cells.ipynb
+  output: claim:fig2e-glm-behaviour-explains-little
+  measured:
+  - -0.033
+  - 0.002
+  - 0.006
+  notes: 'Mean cvR2 over 1,335 cells: female -0.033, male 0.002, both 0.006 (mean of mouse means -0.018, 0.020,
+    0.026). The ordering holds and all are below 0.25; none is within tolerance. With the best penalty of the grid
+    per cell the values are -0.011, 0.026 and 0.033, and with the 1-s basis variant they are similar. With a fixed
+    penalty of 1000 the ordering fails (both -0.018, male -0.001). 715 to 893 cells have negative cvR2.'
+  deviations:
+  - The ridge penalty is not given; it is chosen per cell and fold as the best on the other nine folds (assumption),
+    and every fixed penalty of the grid 0.1 to 10^4 is shown.
+  - Lags are every frame (10 Hz) from 0 to 10 s, the Methods' t-D to t with D = 10 s; a 1-s boxcar basis is shown
+    as a variant.
+  assumed: true
+- claim: fig2f-glm-coupling
+  outcome: reproduced
+  notebook: liu2024_behaviour_cells.ipynb
+  output: claim:fig2f-glm-coupling
+  measured: 0.493
+  notes: With the other cells added, the mean cvR2 is 0.493 over cells and 0.471 over mouse means, within 0.46 +-
+    0.046. The same behaviour basis alone gives 0.005. Fixed penalties give 0.227 to 0.499, and the best of the
+    grid per cell gives 0.529 (outside), so the match rests on the penalty choice.
+  deviations:
+  - The behaviour regressors are a 1-s boxcar basis over 10 s (11 per behaviour) in place of every 10-Hz lag, as
+    the cell-by-cell coupled fits with 1,313 lag columns do not fit the run's time.
+  - The ridge penalty is chosen per cell and fold from the other nine folds (assumption; the paper gives none).
+  assumed: true
+- claim: fig2i-persistent-cells
+  outcome: not_reproduced
+  notebook: liu2024_behaviour_cells.ipynb
+  output: claim:fig2i-persistent-cells
+  measured:
+  - 0.2
+  - 15.46
+  notes: Over 1,335 cells of the 15 receptive sessions, the fraction with ACHW above 25 s is 0.101 to 0.200 and
+    the mean ACHW 9.9 to 15.5 s under the four readings, against 0.30 and 20 s. The closest reading, the whole recording
+    smoothed, gives 0.200 and 15.46 s (measured). Between 1.4% and 3.8% of cells are at the 50-s cap. The paper's
+    Fig. 2i legend gives n = 4 mice; the claims file uses the 15 receptive sessions.
+- claim: ed3b-pencil-cup
+  outcome: partially_reproduced
+  notebook: liu2024_behaviour_cells.ipynb
+  output: claim:ed3b-pencil-cup
+  notes: No interval marks the pencil cup. Seven receptive sessions run on for 272 to 426 s after the last annotation,
+    and this period is taken as the cup period. Over 544 cells of 7 mice the ACHW is 7.38 +- 0.26 s in the cup period
+    against 11.37 +- 0.44 s in free interaction (Mann-Whitney p 7.6e-16; paired Wilcoxon p 1.6e-25), and it is lower
+    in all 7 mice. Leaving out the first 60 s gives 6.69 s. The paper reports 14.3 and 19.6 s for 470 neurons of
+    5 mice. The claims file gives no criterion; the notebook's (lower at p < 0.05, means within 10% for reproduced)
+    gives partially.
+  deviations:
+  - 'Assumption: the pencil-cup period is the recording after the end of the annotation in sessions where it lasts
+    at least 180 s (Methods, Mating assay: imaging continued for 3-5 min after the cup was introduced).'
+  - 7 mice and 544 cells in place of 5 mice and 470 cells; the paper's mice are not identified.
+  assumed: true
+- claim: fig3a-rslds-fit
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notebook: rslds.ipynb
+  output: claim:fig3a-rslds-fit
+  notes: 'The variance explained depends on the forward-simulation interval, which the Methods leave open (''an
+    ensuing small time interval'') and the sample code replaces with one simulation over the whole recording. Means
+    over the 15 mice: 96.28% (1 s), 91.08% (2 s), 77.47% (5 s), 62.64% (10 s, within 64.08 +- 6.8) and -86.95% for
+    the sample code''s whole-recording simulation (median 23.7%). No interval has a basis in the paper, so any choice
+    would be arbitrary. Question for the authors: which interval, and over which folds, gives the 64.08%?'
+  deviations:
+  - 'The rSLDS settings are those of the authors'' sample code (hypothalamic-dynamics at 28fee70, mating notebook):
+    K = 3 states, D = 2, recurrent-only transitions (l2 penalty 130), Gaussian dynamics (l2 penalty 300), 150 Laplace-EM
+    iterations, alpha 0.9, 9-frame smoothing and z-scoring. The paper gives D = 2 (Extended Data Fig. 5e and the
+    deposited weights) and says K was chosen by fivefold cross-validation without giving it; K = 3 is an assumption.'
+  - In-sample fits; the paper's cross-validation folds are not reproduced.
+- claim: fig3c-integration-dimension
+  outcome: reproduced
+  notebook: rslds.ipynb
+  output: claim:fig3c-integration-dimension
+  notes: 'Reading (a), the state with the longest time constant: tau1 126.6 +- 23.6 s against tau2 38.4 +- 9.7 s
+    (Wilcoxon p 0.0022, paired t p 0.003). tau1 is more than twice tau2 in 12 of 15 mice, and the mean is within
+    2 SEM of 110.7 s. Reading (b), the state occupied most after male entry: 77.7 +- 23.0 against 20.0 +- 3.0 s
+    (p 0.0022), mean outside, so partially. The seed check refit one session (m930): tau1 148.6 s under the claim''s
+    seed, 401.0, 478.3, 472.8 and 444.3 s under the others. Substituting any of them raises the mean above 137.9
+    s, which would make the outcome partially reproduced. The seed was not varied for the other 14 sessions.'
+  deviations:
+  - 'The rSLDS settings are those of the authors'' sample code (hypothalamic-dynamics at 28fee70, mating notebook):
+    K = 3 states, D = 2, recurrent-only transitions (l2 penalty 130), Gaussian dynamics (l2 penalty 300), 150 Laplace-EM
+    iterations, alpha 0.9, 9-frame smoothing and z-scoring. The paper gives D = 2 (Extended Data Fig. 5e and the
+    deposited weights) and says K was chosen by fivefold cross-validation without giving it; K = 3 is an assumption.'
+  - 'Assumption: the two time constants of a mouse are those of the state whose longest time constant is the largest
+    (the legend''s ''state S2'' does not say how S2 is chosen); the most occupied state is shown and gives partially.'
+  - The test behind P = 6.5e-5 is not named; the paired Wilcoxon test is used.
+  assumed: true
+  seed_sensitive: true
+- claim: ed3s-integrator-model
+  outcome: not_reproduced
+  notebook: rslds.ipynb
+  output: claim:ed3s-integrator-model
+  notes: 'Cross-validated forward simulation of the one-state model with male inputs: median cvR2 0.302 (mean -6.47;
+    m438 diverges, A = 1.001, and m928 has A = 1.000). The intrinsic time constant is above 200 s in 3 of 15 mice
+    (median 77 s), against 0.88 +- 0.02 and more than 200 s. The claims file gives no criterion; the notebook''s
+    needs both within 10% of 0.88 and above 200 s in most mice.'
+  deviations:
+  - 'The rSLDS settings are those of the authors'' sample code (hypothalamic-dynamics at 28fee70, mating notebook):
+    K = 3 states, D = 2, recurrent-only transitions (l2 penalty 130), Gaussian dynamics (l2 penalty 300), 150 Laplace-EM
+    iterations, alpha 0.9, 9-frame smoothing and z-scoring. The paper gives D = 2 (Extended Data Fig. 5e and the
+    deposited weights) and says K was chosen by fivefold cross-validation without giving it; K = 3 is an assumption.'
+  - The integration dimension is taken as the latent factor with the longer ACHW, signed to be higher after male
+    entry, the claims file's rule for the deposited weights (ed6e) applied to each fit; an assumption, as the paper
+    identifies it from time constants and flow fields that do not name a factor.
+  - 'Assumption: least squares on the inferred integration dimension in place of an ssm fit, and fivefold contiguous
+    cross-validation by forward simulation of each held-out fold.'
+  assumed: true
+- claim: ed4b-single-cell-ramps
+  outcome: partially_reproduced
+  notebook: rslds.ipynb
+  output: claim:ed4b-single-cell-ramps
+  notes: Of 572 cells contributing to the integration dimension (weight more than 1 SD), 20 (0.035) have r2 above
+    0.5 with a linear ramp from male entry or from first contact to the end of the annotation, against 56%. Peak
+    times are spread (interquartile range at least a quarter of the interaction) in 10 of 15 mice. By the notebook's
+    criterion this is partially reproduced, on the spread alone.
+  deviations:
+  - 'The rSLDS settings are those of the authors'' sample code (hypothalamic-dynamics at 28fee70, mating notebook):
+    K = 3 states, D = 2, recurrent-only transitions (l2 penalty 130), Gaussian dynamics (l2 penalty 300), 150 Laplace-EM
+    iterations, alpha 0.9, 9-frame smoothing and z-scoring. The paper gives D = 2 (Extended Data Fig. 5e and the
+    deposited weights) and says K was chosen by fivefold cross-validation without giving it; K = 3 is an assumption.'
+  - The integration dimension is taken as the latent factor with the longer ACHW, signed to be higher after male
+    entry, the claims file's rule for the deposited weights (ed6e) applied to each fit; an assumption, as the paper
+    identifies it from time constants and flow fields that do not name a factor.
+  - 'Assumption: the ''ideal ramp'' is a linear rise from male entry (or first contact) to the end of the annotation,
+    0 before; the paper does not define it.'
+  assumed: true
+- claim: fig3k-perturbation-relaxation
+  outcome: blocked
+  blocked_by: other
+  notes: 'Not attempted within the run''s five hours. The data are present: four wireless_opto sessions with a laser_on
+    interval (m764, m774, m775, m776), where the paper has 3 mice and 1 to 3 stimulations each. Each session has
+    one laser_on interval, and the m776 session holds the same traces as m776''s hormone-primed session (finding
+    2).'
+- claim: fig4b-persistence-during-intervals
+  outcome: reproduced
+  notebook: rslds.ipynb
+  output: claim:fig4b-persistence-during-intervals
+  notes: 'On the 15 receptive mice, decoder F1 is 0.540 +- 0.031 against a shuffle of 0.511 +- 0.006 (Mann-Whitney
+    p 0.171; paper 0.52 against 0.49, p 0.2). Under the four other seeds p is 0.0128, 0.0114, 0.3195 and 0.0421:
+    three of five find a difference. The statement''s ''as high as in the preceding bout'' does not hold: the integration
+    dimension is 0.549 in bouts and 0.496 in intervals (paired Wilcoxon p 0.0054).'
+  deviations:
+  - 'The rSLDS settings are those of the authors'' sample code (hypothalamic-dynamics at 28fee70, mating notebook):
+    K = 3 states, D = 2, recurrent-only transitions (l2 penalty 130), Gaussian dynamics (l2 penalty 300), 150 Laplace-EM
+    iterations, alpha 0.9, 9-frame smoothing and z-scoring. The paper gives D = 2 (Extended Data Fig. 5e and the
+    deposited weights) and says K was chosen by fivefold cross-validation without giving it; K = 3 is an assumption.'
+  - The integration dimension is taken as the latent factor with the longer ACHW, signed to be higher after male
+    entry, the claims file's rule for the deposited weights (ed6e) applied to each fit; an assumption, as the paper
+    identifies it from time constants and flow fields that do not name a factor.
+  - 15 mice in place of the paper's 4, which are not identified.
+  - Fivefold cross-validation over bouts and intervals as trials, with training frames balanced by subsampling.
+  assumed: true
+  seed_sensitive: true
+- claim: fig4d-persistence-male-inhibition
+  outcome: partially_reproduced
+  notebook: rslds.ipynb
+  output: claim:fig4d-persistence-male-inhibition
+  notes: In 3 of 4 mice (m918, m931, m932) the integration dimension during male inhibition stays above baseline
+    plus 2 SD and keeps 0.560 to 0.721 of its rise. In m858 it keeps 0.491, just under the notebook's threshold
+    of one half. The claims file gives no criterion.
+  deviations:
+  - 'The rSLDS settings are those of the authors'' sample code (hypothalamic-dynamics at 28fee70, mating notebook):
+    K = 3 states, D = 2, recurrent-only transitions (l2 penalty 130), Gaussian dynamics (l2 penalty 300), 150 Laplace-EM
+    iterations, alpha 0.9, 9-frame smoothing and z-scoring. The paper gives D = 2 (Extended Data Fig. 5e and the
+    deposited weights) and says K was chosen by fivefold cross-validation without giving it; K = 3 is an assumption.'
+  - The integration dimension is taken as the latent factor with the longer ACHW, signed to be higher after male
+    entry, the claims file's rule for the deposited weights (ed6e) applied to each fit; an assumption, as the paper
+    identifies it from time constants and flow fields that do not name a factor.
+  assumed: true
+- claim: fig4h-peak-before-ejaculation
+  outcome: not_reproduced
+  notebook: rslds.ipynb
+  output: claim:fig4h-peak-before-ejaculation
+  notes: 'Of 4 sessions with ejaculation, the integration dimension peaks before the end of ejaculation and drops
+    in the following 10 s in 2: m858 (0.63 to 0.17) and m859 (0.50 to 0.15). In m940 and m932 it rises after (0.43
+    to 0.91, 0.49 to 0.55). The paper''s 4 mice are not identified.'
+  deviations:
+  - 'The rSLDS settings are those of the authors'' sample code (hypothalamic-dynamics at 28fee70, mating notebook):
+    K = 3 states, D = 2, recurrent-only transitions (l2 penalty 130), Gaussian dynamics (l2 penalty 300), 150 Laplace-EM
+    iterations, alpha 0.9, 9-frame smoothing and z-scoring. The paper gives D = 2 (Extended Data Fig. 5e and the
+    deposited weights) and says K was chosen by fivefold cross-validation without giving it; K = 3 is an assumption.'
+  - The integration dimension is taken as the latent factor with the longer ACHW, signed to be higher after male
+    entry, the claims file's rule for the deposited weights (ed6e) applied to each fit; an assumption, as the paper
+    identifies it from time constants and flow fields that do not name a factor.
+  - Sessions m940 (receptive), m858 and m932 (wireless opto) and m859 (OVX primed).
+  assumed: true
+- claim: fig5c-attractor-receptive-days
+  outcome: not_reproduced
+  notebook: rslds_cycle.ipynb
+  output: claim:fig5c-attractor-receptive-days
+  notes: 'Reading (a), as for fig3c: the line-attractor score is higher on the receptive day in 2 of 5 mice (receptive
+    1.74 +- 0.82, unreceptive 2.70 +- 0.65; Mann-Whitney p 0.402). Reading (b) gives 3 of 5 (1.67 +- 0.24 against
+    1.37 +- 0.38, p 0.69), which the notebook''s criterion would call partial. The paper reports 1.9 against 0.05.
+    The seed was not varied.'
+  deviations:
+  - 'The rSLDS settings are those of the authors'' sample code (hypothalamic-dynamics at 28fee70, mating notebook):
+    K = 3 states, D = 2, recurrent-only transitions (l2 penalty 130), Gaussian dynamics (l2 penalty 300), 150 Laplace-EM
+    iterations, alpha 0.9, 9-frame smoothing and z-scoring. The paper gives D = 2 (Extended Data Fig. 5e and the
+    deposited weights) and says K was chosen by fivefold cross-validation without giving it; K = 3 is an assumption.'
+  - Receptive day identified by the annotations or frame count it shares with the mouse's receptive session; 5 mice
+    (543, m438, m541, m542, m551) in place of 4. m764 has no unreceptive day and m610 cannot be placed.
+  - 'Assumption: the state of fig3c''s reading (a).'
+  assumed: true
+- claim: ed6e-projection-unreceptive-days
+  outcome: partially_reproduced
+  notebook: liu2024_behaviour_cells.ipynb
+  output: claim:ed6e-projection-unreceptive-days
+  notes: 'm541: mean normalised projection during mounting 0.621 on the receptive day (day 3) against 0.483 and
+    0.487. Cells of 543 (file labelled m542): 0.604 on the receptive day (day 1) against 0.644 and 0.626, so it
+    does not hold. In m541 both factors'' ACHW are at the 50-s cap; the tie is broken by taking factor 1, which
+    the paper calls x1. The other factor would pass in both mice (543: 0.657 against 0.538 and 0.504).'
+  deviations:
+  - 'Two mice in place of 4: only m541 and m542 (holding 543''s cells) have deposited weights.'
+- claim: ed7-achw-across-cycle
+  outcome: partially_reproduced
+  notebook: liu2024_behaviour_cells.ipynb
+  output: claim:ed7-achw-across-cycle
+  notes: 'Whole recordings: weighted cells have longer ACHW on the receptive day in m541 (30.8 against 17.5 s, KS
+    p 6.8e-06) and in 543''s cells (26.7 against 9.1 s, p 0.00018). Other cells do not differ in m541 (14.1 against
+    12.0 s, p 0.073) but do in 543 (12.8 against 10.8 s, p 0.005). Over the interaction only, m541''s weighted cells
+    do not differ (15.8 against 16.4 s, p 0.91) and 543''s other cells differ (p 3.2e-09).'
+  deviations:
+  - Two mice in place of 4, as in ed6e.
+- claim: ed9j-ovx-hormone-priming
+  outcome: not_reproduced
+  notebook: rslds_cycle.ipynb
+  output: claim:ed9j-ovx-hormone-priming
+  notes: The primed day's line-attractor score is above both unprimed days in 0 of 3 mice under reading (a) (m438
+    2.31 against 5.08 and 5.91; m541 4.34 against 0.00 and 11.82; m551 1.60 against 0.00 and 3.34). Under reading
+    (b) it holds in 1 of 3 (m541 4.34 against 1.47 and 0.00). No mouse's unprimed days are below its natural receptive
+    day. The seed was not varied.
+  deviations:
+  - 'The rSLDS settings are those of the authors'' sample code (hypothalamic-dynamics at 28fee70, mating notebook):
+    K = 3 states, D = 2, recurrent-only transitions (l2 penalty 130), Gaussian dynamics (l2 penalty 300), 150 Laplace-EM
+    iterations, alpha 0.9, 9-frame smoothing and z-scoring. The paper gives D = 2 (Extended Data Fig. 5e and the
+    deposited weights) and says K was chosen by fivefold cross-validation without giving it; K = 3 is an assumption.'
+  assumed: true
+- claim: fig5k-receptivity-correlation
+  outcome: not_reproduced
+  notebook: rslds_estrogen.ipynb
+  output: claim:fig5k-receptivity-correlation
+  notes: 'Over the 42 oestrogen-injected trials (6 mice), the integration dimension''s area does not correlate with
+    accepting percentage under any of the three readings: r2 0.008, 0.002 and 0.001, p 0.569, 0.802 and 0.876, against
+    r2 0.62. Per-mouse Spearman rho is -0.74 to 0.37. Resistance and appetitive behaviours are not correlated either
+    (p 0.186 to 0.493), except appetitive under the mean reading (r2 0.124, p 0.022). The seed was not varied.'
+  deviations:
+  - 'The rSLDS settings are those of the authors'' sample code (hypothalamic-dynamics at 28fee70, mating notebook):
+    K = 3 states, D = 2, recurrent-only transitions (l2 penalty 130), Gaussian dynamics (l2 penalty 300), 150 Laplace-EM
+    iterations, alpha 0.9, 9-frame smoothing and z-scoring. The paper gives D = 2 (Extended Data Fig. 5e and the
+    deposited weights) and says K was chosen by fivefold cross-validation without giving it; K = 3 is an assumption.'
+  - The integration dimension is taken as the latent factor with the longer ACHW, signed to be higher after male
+    entry, the claims file's rule for the deposited weights (ed6e) applied to each fit; an assumption, as the paper
+    identifies it from time constants and flow fields that do not name a factor.
+  - 42 trials in place of 50.
+  - The window and normalisation of the area under the curve are not given; three readings were run, and all give
+    the same outcome.
+  assumed: true
+- claim: ed10c-population-mean-uncorrelated
+  outcome: reproduced
+  notebook: liu2024_behaviour_cells.ipynb
+  output: claim:ed10c-population-mean-uncorrelated
+  notes: 'Linear regression over 42 trials: r2 0.015, 0.003 and 0.027, p 0.443, 0.732 and 0.297 for the three readings;
+    none is significant.'
+  deviations:
+  - 42 trials in place of the paper's 50.
+findings:
+- kind: metadata_error
+  severity: critical
+  statement: 'sub-m764_ses-WT_3d_mating_d1 (natural-cycle day 1) and sub-m764_ses-ovx_primed_receptive_mating (OVX
+    hormone-primed) hold the same recording: 9077 frames and 138 cells, every cell correlated 1.000 with its counterpart
+    after z-scoring (the primed file raw, the cycle file z-scored), and the same male annotations. A mouse cannot
+    have one session in both experiments; one of the two is filed under the wrong experiment, and the files do not
+    say which.'
+  notebook: liu2024_behaviour_cells.ipynb
+  output: finding-m764-cycle-day-is-primed-session
+- kind: metadata_error
+  severity: critical
+  statement: 'sub-m776_ses-wireless_opto and sub-m776_ses-ovx_primed_receptive_mating hold identical trace arrays
+    (12404 x 75), but different annotations: male entry 125.7 s against 133.3 s, and 19 mounts with a laser_on interval
+    against 36 male sniffs, 35 mounts and 13 intromissions. The traces of one session are filed under the other.
+    The primed session''s traces correlate best with its own copulation labels at a shift of -5 s, not the 0 to
+    3 s of 102 of 105 sessions.'
+  notebook: liu2024_behaviour_cells.ipynb
+  output: finding-m776-opto-is-primed-session
+- kind: metadata_error
+  severity: critical
+  statement: sub-m541_ses-WT_3d_mating_d2 and sub-m542_ses-WT_3d_mating_d1 have the same male annotations (17 mounts,
+    the first at 132.5, 141.93, 150.27 and 164.67 s) and the same frame count (6415), but different cells (176 and
+    129; median best correlation 0.747). The annotations of one mouse's session are filed under the other.
+  notebook: liu2024_behaviour_cells.ipynb
+  output: finding-m541-m542-same-annotations
+- kind: metadata_error
+  severity: critical
+  statement: The per-mouse file sub-m542/sub-m542_behavior.nwb (subject_id m542) holds a trace of 10527 frames x
+    72 cells and 72 rSLDS weights. Mouse m542's sessions have 129 cells, while 543's day 1 has 10527 x 72 (median
+    correlation of matching cells 0.802). Its annotations are m542's day 2 (57 male sniffs, 20 mounts, 5 intromissions;
+    first mount 148.1 against 148.0 s). The neural data and weights of mouse 543 are filed as m542, together with
+    m542's behaviour.
+  versions:
+  - 0.240814.1849
+  - 0.260624.0330
+  notebook: liu2024_behaviour_cells.ipynb
+  output: finding-m542-weights-file-holds-543
+- kind: data_missing
+  severity: major
+  statement: Version 0.240814.1849, the one the paper cites (Data availability), holds only the two per-mouse rSLDS
+    weight files; the 105 session files with traces and annotations were added in 0.260531.0005. A reader following
+    the paper's DOI finds none of the session data.
+  versions:
+  - 0.240814.1849
+  fixed_in: 0.260531.0005
+  notebook: liu2024_behaviour_cells.ipynb
+  output: sanity
+- kind: metadata_insufficient
+  severity: major
+  statement: The pencil-cup period (Methods, Mating assay) is not marked in any file. Seven receptive sessions run
+    on for 272 to 426 s after the last annotation, which may be that period, but nothing in the files says when
+    the cup was introduced.
+  notebook: liu2024_behaviour_cells.ipynb
+  output: claim:ed3b-pencil-cup
+- kind: metadata_insufficient
+  severity: major
+  statement: The natural-cycle (WT_3d) files of six of seven mice hold no female annotations, so the receptive day,
+    which the Methods define by accepting behaviour, cannot be read from them. It can be inferred only for mice
+    whose receptive session repeats one of the days (m438, m541, m542, 543, m551), and not for m610.
+  notebook: rslds_cycle.ipynb
+  output: sanity
+- kind: metadata_error
+  severity: minor
+  statement: The 33 Fluorescence series are described as raw fluorescence with unit 'lumens', but they hold values
+    below zero (minimum -5476.8 in m438's receptive session). The m774 ovx_primed series has a mean of 0.69 and
+    a cell SD of 0.64, a z-score scale, unlike the other 32 (means 82.8 to 287.4).
+  notebook: liu2024_behaviour_cells.ipynb
+  output: finding-raw-traces-unit
+- kind: metadata_error
+  severity: minor
+  statement: Every session file names its device 'Two-photon calcium imaging microscope' (the paper used a one-photon
+    miniscope), every session_start_time is 2026-05-30, the conversion date, and the two weight files describe their
+    session as a 'resident-intruder assay', where they hold mating tests.
+  notebook: liu2024_behaviour_cells.ipynb
+  output: finding-device-and-dates
+- kind: other
+  about: data
+  severity: minor
+  statement: In two oestrogen-injected sessions (m928 day 2, m940 day 3), cell activity correlates best with the
+    copulation labels shifted by -10 s and -5 s, outside the 0 to 3 s of the other sessions. The streams may be
+    offset there, though the evidence is one session each.
+  notebook: liu2024_behaviour_cells.ipynb
+  output: sanity
+- kind: selection_undocumented
+  about: data
+  severity: minor
+  statement: 'The dandiset holds 69 distinct female-annotated mating trials from 23 mice (the paper: 74 trials,
+    28 mice) and 42 oestrogen-injected trials (the paper: 50). Nothing says which trials were left out. The same
+    day is deposited twice with different cell sets (WT_3d against receptive session), and for m438 with different
+    annotations of the same recording (9484 frames each; 35 against 43 male sniffs).'
+- kind: methods_unavailable
+  statement: 'The paper does not give the number of rSLDS states per mouse, which state''s time constants are reported
+    (Fig. 3c), the forward-simulation interval behind the 64.08% (Fig. 3a), the ridge penalty and lag resolution
+    of the GLMs (Fig. 2e,f), the ideal ramp (Extended Data Fig. 4b), or the window and normalisation of the area
+    under the curve (Fig. 5k). Each changes outcomes here. Questions for the authors: K per mouse, the state, Delta
+    t, the penalty, the ramp and the AUC window.'
+- kind: methods_unavailable
+  statement: The mice behind the n = 4 analyses (Figs. 2i, 4b, 4h, 5c) and the 5 mice of the pencil-cup analysis
+    are not identified, and the test behind P = 6.5e-5 in Fig. 3c is not named.
