@@ -23,10 +23,12 @@ Barlow-Levick model claims need no recordings and are tested.
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
 
-The partial outcomes come from the Methods' inhibitory weight A = 6, under which the PD response
-at 500 deg/s is 0 for every time constant; with the code's A = 2 every part of those claims holds.
-The circuit-model claims are also run, as a variant that decides no outcome, on the averaged
-kernels shipped with the paper's modelling code.
+The partial outcomes for Figures 1J and 1M come from the Methods' inhibitory weight A = 6, under
+which the PD response at 500 deg/s is 0 for every time constant; with the code's A = 2 both
+orderings hold. For Figure S1, changing the inhibitory time constant does not give the stated
+ordering for an isolated point under any reading. The circuit-model claims are also run, as a variant that
+decides no outcome, on the averaged kernels and the synthetic filters of the paper's modelling
+code.
 
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/gonzalez-suarez-2022-02.yaml`](../../attempts/gonzalez-suarez-2022-02.yaml).

@@ -25,8 +25,9 @@ inputs:
     impulse per passing are taken from them.
   source: https://github.com/ClarkLabCode/TimingModels at commit 100bb2f52cb9628477c3883e4b17774b0b244e67
 - what: Averaged deconvolved kernels shipped with the paper's code (CircuitModel/filterData_200ms, 250ms
-    and 300ms_deconv_20220206.mat) and the circuit model's code, used only in the circuit-model variant,
-    which decides no outcome.
+    and 300ms_deconv_20220206.mat), the circuit model's code and its parameters (SetModelParameters.m),
+    and its synthetic-filter script (GenerateSyntheticFilterMovingBarTimingFigures.m), used only in the
+    circuit-model variant, which decides no outcome.
   source: https://github.com/ClarkLabCode/TimingModels at commit 100bb2f52cb9628477c3883e4b17774b0b244e67
 outcomes:
 - claim: fig1d-pure-delay-peak
@@ -62,14 +63,18 @@ outcomes:
     where ND is not strictly below PD; PD falls monotonically from its peak and is below it at 500 deg/s.
     The PD center of mass is ordered 117.7 > 81.2 > 68.0 deg/s for tau_exc 20, 40 and 60 ms, but the PD
     response at 500 deg/s is 0 for all three, so that ordering fails. At 175 deg/s, the fastest velocity
-    where all three are above 0, it holds (1.9068, 0.4871, 0.0005). With A = 2 (the code) every part holds;
-    PD at 500 deg/s 2.6448 > 0.4832 > 0.0, center of mass 231.6 > 183.7 > 148.9, ND never above PD (both
-    0 at 3 points). The 1/|v| weight gives the same orderings (center of mass 65.3 > 47.1 > 39.7 with
+    where all three are above 0, it holds (1.9068, 0.4871, 0.0005). With A = 6 the PD response is 0 from
+    350, 250 and 200 deg/s for tau_exc 20, 40 and 60 ms. With A = 2 (the code) both orderings hold (PD
+    at 500 deg/s 2.6448 > 0.4832 > 0.0, center of mass 231.6 > 183.7 > 148.9) and ND is never above PD,
+    but both are 0 at 3 points, so ND is not strictly below PD at every velocity under A = 2 either.
+    With the code's step and period count the orderings are the same (A = 2, PD at 500 deg/s 2.6493,
+    0.4923, 0.0). The 1/|v| weight gives the same orderings (center of mass 65.3 > 47.1 > 39.7 with
     A = 6).
   deviations:
   - Velocities are the code's, 5 to 500 deg/s in steps of 5 (BLM/*.m, vRange 1 to 100 in units of 5 deg/s);
     the time step is 0.05 ms (the code's 0.01 ms) and the periodic sum covers at least 2 s of kernel (the
-    code sums 10 periods each side), standard numerical choices.
+    code sums 10 periods each side), standard numerical choices. Recomputed with the code's 0.01 ms and
+    10 periods, every ordering is the same.
   - Each passing of the point is a unit impulse in time, as the code computes it and as the Methods' C0
     of 1 second implies; the literal spatial-delta reading (area 1/|v| per passing) is run as a variant.
   - Where PD and ND are both exactly 0 the criterion's "ND below PD" cannot decide; such points are counted
@@ -80,14 +85,16 @@ outcomes:
   notebook: reproduce_gonzalez_suarez_2022.ipynb
   output: claim:fig1m-inhibitory-tau
   notes: With A = 6 the PD center of mass is ordered 95.1 > 81.2 > 72.5 deg/s for tau_inh 75, 100 and
-    125 ms, but the PD response at 500 deg/s is 0 for all three, so that ordering fails; at 200 deg/s,
-    the fastest velocity where all three are above 0, it holds (0.6972, 0.107, 0.0009). With A = 2 (the
-    code) both orderings hold (PD at 500 deg/s 0.8678 > 0.4832 > 0.2569; center of mass 196.8 > 183.7
-    > 173.8). The 1/|v| weight gives the same orderings (54.3 > 47.1 > 42.4 with A = 6).
+    125 ms, but the PD response at 500 deg/s is 0 for all three (from 250 deg/s), so that ordering fails;
+    at 200 deg/s, the fastest velocity where all three are above 0, it holds (0.6972, 0.107, 0.0009). With
+    A = 2 (the code) both orderings hold (PD at 500 deg/s 0.8678 > 0.4832 > 0.2569; center of mass 196.8
+    > 183.7 > 173.8), and with the code's step and period count as well (0.8678 > 0.4923 > 0.286). The
+    1/|v| weight gives the same orderings (54.3 > 47.1 > 42.4 with A = 6).
   deviations:
   - Velocities are the code's, 5 to 500 deg/s in steps of 5 (BLM/*.m, vRange 1 to 100 in units of 5 deg/s);
     the time step is 0.05 ms (the code's 0.01 ms) and the periodic sum covers at least 2 s of kernel (the
-    code sums 10 periods each side), standard numerical choices.
+    code sums 10 periods each side), standard numerical choices. Recomputed with the code's 0.01 ms and
+    10 periods, every ordering is the same.
   - Each passing of the point is a unit impulse in time, as the code computes it and as the Methods' C0
     of 1 second implies; the literal spatial-delta reading (area 1/|v| per passing) is run as a variant.
   - An ordering of values that are all 0 is counted as not holding.
@@ -102,6 +109,9 @@ outcomes:
     neither measure (0.2211 and 121.4 for 75, 100 and 125 ms). With A = 2 the isolated tau_inh center
     of mass is 121.4, 121.4 and 122.6, the opposite order at 125 ms, and with Gaussian filters the PD
     responses at 500 deg/s are 0 except 0.6671 for tau_exc 20 ms. The 1/|v| weight gives the same pattern.
+    The spatial filter as the code computes it, 1000 times narrower, gives nearly the no-filter results
+    (A = 6, centers of mass ordered and PD at 500 deg/s 0; A = 2, all four orderings hold). The isolated
+    point fails the tau_inh orderings under every reading.
   deviations:
   - Velocities are the code's, 5 to 500 deg/s in steps of 5 (BLM/*.m, vRange 1 to 100 in units of 5 deg/s);
     the time step is 0.05 ms (the code's 0.01 ms) and the periodic sum covers at least 2 s of kernel (the
@@ -112,6 +122,10 @@ outcomes:
     filtering") and its response is integrated over time, which equals the mean over any fixed window
     that holds the response up to a factor common to all velocities; the paper gives no window. The code
     has no script for the isolated point.
+  - The Gaussian spatial filter has the Methods' FWHM of 5 degrees. The code's spatial-filter script
+    (BLM/BarlowLevickModelLowpassWithSpatialFilterPeriodicBarResponses.m) computes the temporal width
+    sigmaSpace/|v| in seconds and uses it with times in ms, so its filter is 1000 times narrower; that
+    computation is run as a variant.
   - An ordering of values that are all 0, or all equal, is counted as not holding.
 - claim: fig2e-kernel-order
   outcome: blocked
@@ -454,7 +468,11 @@ outcomes:
     shift directions hold with the 200 and 300 ms files (4 of 4 in each architecture, and both cac-RNAi
     kernels lower the parallel model's center of mass), the center of mass falls from 28.13 to 25.29 deg/s
     as the Mi4 gain rises from 0 to 4 times, and silencing Mi4 or CT1 raises it (28.13 and 30.39 against
-    26.39). Part (2), the synthetic filters, was not run.
+    26.39). Part (2), ported from CircuitModel/GenerateSyntheticFilterMovingBarTimingFigures.m, also holds.
+    In the three-input model faster central filters give a higher center of mass (25.25, 20.68 and 18.34
+    deg/s for 75, 150 and 225 ms with both arms changed, as the code does; 22.03, 20.68 and 19.34 with
+    one arm, as the Figure S7I legend says), and in the parallel model a 75 ms highpass PD-side filter
+    lowers it from 20.68 to 20.03 deg/s.
 - claim: figs7-bl-inhibitory-rise
   outcome: reproduced
   notebook: reproduce_gonzalez_suarez_2022.ipynb
@@ -579,3 +597,372 @@ findings:
   statement: The stimulus presentation and analysis code are available upon request only (Key resources
     table), and the dataset holds no stimulus, so the kernel and tuning analyses cannot be repeated from
     public material.
+- kind: code_mismatch
+  about: paper
+  statement: The code for the spatially filtered toy BL model (BLM/BarlowLevickModelLowpassWithSpatialFilterPeriodicBarResponses.m
+    at commit 100bb2f) computes the temporal width of a passing as sigmaSpace/|v| in seconds and uses it
+    with times in ms, so its Gaussian spatial filter is 1000 times narrower than the Methods' FWHM of 5
+    degrees and close to no filter. If this code drew Figure S1A-B, those panels show the unfiltered model.
+    With the Methods' filter and A = 2, the PD response at 500 deg/s is 0 for four of the five pairs
+    of time constants, and with the code's filter for one.
+verifications:
+- date: '2026-12-11'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The first executed notebook with the conclusion cells and the summary removed, the helper
+    module motion.py and the claims file, with the paper's full text. The verifier ported BLM/BarlowLevickModelLowpassPeriodicBarResponses.m
+    at A = 6 and at the code's step, and queried the DANDI API for the assets' metadata; it did not open any
+    file. Its report is transcripts/gonzalez-suarez-2022/verifier-1-report.md. Its problem 10 (raw counts labelled
+    dF/F, the 3 Hz series rate against 13 Hz, an unexplained 260-frame period, 18 movies deposited twice, the
+    label mapping as a reading) concerns findings already in the record and needed no change.
+  results:
+  - claim: fig1d-pure-delay-peak
+    agrees: true
+    outcome: reproduced
+    reason: Cell 19, the ND trough is 67.5, 50 and 40 deg/s against the predicted 66.7, 50 and 40, within one
+      step for all three delays. This holds under every reading (A=6 and A=2, periodic and isolated, both weights).
+      (Problem 4) The trough_velocity tie-break, the centre of the first run of zeros, is the author's choice.
+      It matters only for 75 ms at A=6, where the run is 60 to 75 deg/s and its edges are up to 8.3 deg/s from
+      66.7. The choice is stated, the run is symmetric about the prediction, and A=2 gives a run of 65 to 70,
+      all within one step.
+    response: No change; the tie-break was already stated in the notebook and the record.
+  - claim: fig1j-excitatory-tau
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 23, main reading A=6, the center of mass is ordered (117.7 > 81.2 > 68.0) but PD(500) is 0
+      for all three, so that ordering fails. ND is not strictly below PD where both are 0 (153 points). With
+      A=2 (code) both orderings hold, though ND = PD = 0 at 3 velocities for tau_exc 60 ms. (Problem 1) A=6
+      as the main reading may be a misreading of the figures; the code that likely made the figure uses A=2,
+      under which fig1j and fig1m hold. (Problem 2) The notebook says every part holds for A=2, but ND equals
+      PD (both 0) at 3 velocities, so the criterion's ND below PD at every velocity then fails strictly. (Problem
+      9) DT = 5e-5 s against the code's 1e-5 s gives PD(500) of 0.4832 against 0.4923 at A=2, about 2%; all
+      orderings are unchanged.
+    response: Outcome kept. The A = 6 reading is the claims file's and follows the Methods' sentence giving
+      A = 6 for Figures 1 and S1; the verifier's point is recorded as a question for a reader in questions/gonzalez-suarez-2022.yaml,
+      and the claim is not changed. Added a cell printing the PD curves from 150 to 500 deg/s under both A
+      (with A = 6 the PD response is 0 from 350, 250 and 200 deg/s for tau_exc 20, 40 and 60 ms). Corrected
+      the A = 2 sentence in the conclusion, summary, README and record to say that ND equals PD at 3 points.
+      Added a cell recomputing the curves with the code's 0.01 ms step and 10 periods (A = 2, PD at 500 deg/s
+      2.6493, 0.4923, 0.0); every ordering is the same.
+  - claim: fig1m-inhibitory-tau
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 23, with A=6 the center of mass is ordered (95.1 > 81.2 > 72.5) but PD(500) is 0, 0, 0. With
+      A=2 both orderings hold (0.868 > 0.483 > 0.257; 196.8 > 183.7 > 173.8). (Problem 1) A=6 as the main reading
+      may be a misreading of the figures.
+    response: Outcome kept; the A = 6 point is recorded as a question for a reader, as for fig1j-excitatory-tau.
+      The new cells show the PD response at 0 from 250 deg/s for all three tau_inh under A = 6, and the same
+      orderings with the code's step and period count (A = 2, 0.8678 > 0.4923 > 0.286).
+  - claim: figs1-spatial-and-isolated
+    agrees: false
+    outcome: not_reproduced
+    reason: Cell 28, no reading meets the criterion. With the Gaussian filter, the center-of-mass orderings
+      hold but PD(500) is tied at 0. For the isolated point, varying tau_inh has no effect at A=6 (0.2211 x3)
+      and reverses the order at A=2 (0.2211, 0.2211, 0.2398). The A=6 result follows analytically, since once
+      inhibition arrives it exceeds excitation. (Problem 3) In the code's spatial-filter script, sV = sigmaSpace/|v|
+      is in seconds while t and tau are in ms, so the code's spatial filter is about 1000 times too narrow
+      and close to no filter; the notebook follows the Methods (FWHM 5 deg), which is correct under the criterion,
+      but never runs a code-faithful version. (Problem 6) The isolated point's response is integrated over
+      time; this choice is stated, and the tau_inh result is the same under a peak measure.
+    response: Outcome kept as partially_reproduced, and the disagreement is recorded. The criterion names no
+      partial case, and the protocol gives partially_reproduced when the effect holds only in part. Here 4
+      of the 8 orderings hold under the main reading. The excitatory shift holds in both cases (both measures
+      for the isolated point, the center of mass with spatial filters), and the inhibitory shift holds in the
+      center of mass with spatial filters and is absent for the isolated point. Added a variant cell with the
+      code's spatial filter (1000 times narrower), which gives nearly the no-filter results (A = 6, centers
+      of mass ordered and PD at 500 deg/s 0; A = 2, all four orderings hold), and recorded the code's unit
+      error as a new code_mismatch finding (finding 13). The isolated point fails the tau_inh orderings under
+      every reading, as the conclusion now says.
+  - claim: fig2e-kernel-order
+    agrees: true
+    outcome: blocked
+    reason: Kernels need the flicker sequence. Cells 3 and 12 and my own API query agree, all 1278 assets are
+      NWB holding only ImagingPlane, OpticalChannel and TwoPhotonSeries, with no stimulus, intervals, timestamps
+      or ROIs, and no relatedResource.
+    response: No change.
+  - claim: figs1-linear-prediction
+    agrees: true
+    outcome: blocked
+    reason: Kernels need the flicker sequence. Cells 3 and 12 and my own API query agree, all 1278 assets are
+      NWB holding only ImagingPlane, OpticalChannel and TwoPhotonSeries, with no stimulus, intervals, timestamps
+      or ROIs, and no relatedResource.
+    response: No change.
+  - claim: figs1-deconvolved-peak-between
+    agrees: true
+    outcome: blocked
+    reason: Kernels need the flicker sequence. Cells 3 and 12 and my own API query agree, all 1278 assets are
+      NWB holding only ImagingPlane, OpticalChannel and TwoPhotonSeries, with no stimulus, intervals, timestamps
+      or ROIs, and no relatedResource.
+    response: No change.
+  - claim: fig3b-mi1-slo-rnai-slower
+    agrees: true
+    outcome: blocked
+    reason: Kernels need the flicker sequence. Cells 3 and 12 and my own API query agree, all 1278 assets are
+      NWB holding only ImagingPlane, OpticalChannel and TwoPhotonSeries, with no stimulus, intervals, timestamps
+      or ROIs, and no relatedResource.
+    response: No change.
+  - claim: fig3d-mi1-slo-faster
+    agrees: true
+    outcome: blocked
+    reason: Kernels need the flicker sequence. Cells 3 and 12 and my own API query agree, all 1278 assets are
+      NWB holding only ImagingPlane, OpticalChannel and TwoPhotonSeries, with no stimulus, intervals, timestamps
+      or ROIs, and no relatedResource.
+    response: No change.
+  - claim: fig3f-tm3-slo-rnai-faster
+    agrees: true
+    outcome: blocked
+    reason: Kernels need the flicker sequence. Cells 3 and 12 and my own API query agree, all 1278 assets are
+      NWB holding only ImagingPlane, OpticalChannel and TwoPhotonSeries, with no stimulus, intervals, timestamps
+      or ROIs, and no relatedResource.
+    response: No change.
+  - claim: fig3h-tm3-slo-slower
+    agrees: true
+    outcome: blocked
+    reason: Kernels need the flicker sequence. Cells 3 and 12 and my own API query agree, all 1278 assets are
+      NWB holding only ImagingPlane, OpticalChannel and TwoPhotonSeries, with no stimulus, intervals, timestamps
+      or ROIs, and no relatedResource.
+    response: No change.
+  - claim: figs2o-second-slo-rnai
+    agrees: true
+    outcome: blocked
+    reason: Kernels need the flicker sequence. Cells 3 and 12 and my own API query agree, all 1278 assets are
+      NWB holding only ImagingPlane, OpticalChannel and TwoPhotonSeries, with no stimulus, intervals, timestamps
+      or ROIs, and no relatedResource.
+    response: No change.
+  - claim: figs2-nachbac-opposite
+    agrees: true
+    outcome: blocked
+    reason: Kernels need the flicker sequence. Cells 3 and 12 and my own API query agree, all 1278 assets are
+      NWB holding only ImagingPlane, OpticalChannel and TwoPhotonSeries, with no stimulus, intervals, timestamps
+      or ROIs, and no relatedResource.
+    response: No change.
+  - claim: figs2-screen-slo-cac-largest
+    agrees: true
+    outcome: blocked
+    reason: Kernels need the flicker sequence. Cells 3 and 12 and my own API query agree, all 1278 assets are
+      NWB holding only ImagingPlane, OpticalChannel and TwoPhotonSeries, with no stimulus, intervals, timestamps
+      or ROIs, and no relatedResource.
+    response: No change.
+  - claim: figs3-axons-and-dendrites
+    agrees: true
+    outcome: blocked
+    reason: Kernels need the flicker sequence. Cells 3 and 12 and my own API query agree, all 1278 assets are
+      NWB holding only ImagingPlane, OpticalChannel and TwoPhotonSeries, with no stimulus, intervals, timestamps
+      or ROIs, and no relatedResource.
+    response: No change.
+  - claim: figs3-deconvolved-same-pattern
+    agrees: true
+    outcome: blocked
+    reason: Kernels need the flicker sequence. Cells 3 and 12 and my own API query agree, all 1278 assets are
+      NWB holding only ImagingPlane, OpticalChannel and TwoPhotonSeries, with no stimulus, intervals, timestamps
+      or ROIs, and no relatedResource.
+    response: No change.
+  - claim: figs3-voltage-kernels
+    agrees: true
+    outcome: blocked
+    reason: Kernels need the flicker sequence. Cells 3 and 12 and my own API query agree, all 1278 assets are
+      NWB holding only ImagingPlane, OpticalChannel and TwoPhotonSeries, with no stimulus, intervals, timestamps
+      or ROIs, and no relatedResource.
+    response: No change.
+  - claim: figs4-mi1-tm3-nonlinearity-amplitude
+    agrees: true
+    outcome: blocked
+    reason: Kernels need the flicker sequence. Cells 3 and 12 and my own API query agree, all 1278 assets are
+      NWB holding only ImagingPlane, OpticalChannel and TwoPhotonSeries, with no stimulus, intervals, timestamps
+      or ROIs, and no relatedResource.
+    response: No change.
+  - claim: figs4-mi1-cac-leaves-tm3
+    agrees: true
+    outcome: blocked
+    reason: Kernels need the flicker sequence. Cells 3 and 12 and my own API query agree, all 1278 assets are
+      NWB holding only ImagingPlane, OpticalChannel and TwoPhotonSeries, with no stimulus, intervals, timestamps
+      or ROIs, and no relatedResource.
+    response: No change.
+  - claim: figs4-cac-speeds-mi1-tm3
+    agrees: true
+    outcome: blocked
+    reason: Kernels need the flicker sequence. Cells 3 and 12 and my own API query agree, all 1278 assets are
+      NWB holding only ImagingPlane, OpticalChannel and TwoPhotonSeries, with no stimulus, intervals, timestamps
+      or ROIs, and no relatedResource.
+    response: No change.
+  - claim: fig4ab-mi4-cac-faster
+    agrees: true
+    outcome: blocked
+    reason: Kernels need the flicker sequence. Cells 3 and 12 and my own API query agree, all 1278 assets are
+      NWB holding only ImagingPlane, OpticalChannel and TwoPhotonSeries, with no stimulus, intervals, timestamps
+      or ROIs, and no relatedResource.
+    response: No change.
+  - claim: fig4cd-ct1-cac-faster
+    agrees: true
+    outcome: blocked
+    reason: Kernels need the flicker sequence. Cells 3 and 12 and my own API query agree, all 1278 assets are
+      NWB holding only ImagingPlane, OpticalChannel and TwoPhotonSeries, with no stimulus, intervals, timestamps
+      or ROIs, and no relatedResource.
+    response: No change.
+  - claim: figs4-mi4-ct1-amplitude-down
+    agrees: true
+    outcome: blocked
+    reason: Kernels need the flicker sequence. Cells 3 and 12 and my own API query agree, all 1278 assets are
+      NWB holding only ImagingPlane, OpticalChannel and TwoPhotonSeries, with no stimulus, intervals, timestamps
+      or ROIs, and no relatedResource.
+    response: No change.
+  - claim: fig5d-wildtype-peak-32
+    agrees: true
+    outcome: blocked
+    reason: Tuning curves need the epoch identity and timing, and no file has them.
+    response: No change.
+  - claim: fig5e-mi1-slo-t4-faster
+    agrees: true
+    outcome: blocked
+    reason: Tuning curves need the epoch identity and timing, and no file has them.
+    response: No change.
+  - claim: fig5i-mi1-slo-rnai-t4-not-significant
+    agrees: true
+    outcome: blocked
+    reason: Tuning curves need the epoch identity and timing, and no file has them.
+    response: No change.
+  - claim: fig5m-tm3-slo-t4-slower
+    agrees: true
+    outcome: blocked
+    reason: Tuning curves need the epoch identity and timing, and no file has them.
+    response: No change.
+  - claim: fig5q-tm3-slo-rnai-t4-faster
+    agrees: true
+    outcome: blocked
+    reason: Tuning curves need the epoch identity and timing, and no file has them.
+    response: No change.
+  - claim: figs5-nd-near-zero
+    agrees: true
+    outcome: blocked
+    reason: Tuning curves need the epoch identity and timing, and no file has them.
+    response: No change.
+  - claim: fig6-mi4-cac-t4-slower
+    agrees: true
+    outcome: blocked
+    reason: Tuning curves need the epoch identity and timing, and no file has them.
+    response: No change.
+  - claim: fig6-ct1-cac-t4-slower
+    agrees: true
+    outcome: blocked
+    reason: Tuning curves need the epoch identity and timing, and no file has them.
+    response: No change.
+  - claim: figs5-tnt-no-change
+    agrees: true
+    outcome: blocked
+    reason: Tuning curves need the epoch identity and timing, and no file has them.
+    response: No change.
+  - claim: figs5m-tnt-blocks-t4t5-behavior
+    agrees: true
+    outcome: blocked
+    reason: The dataset has no behavioural recordings (cell 7, every file is a two-photon movie; API variableMeasured
+      confirms this).
+    response: No change.
+  - claim: figs6-other-stimuli
+    agrees: true
+    outcome: blocked
+    reason: Tuning curves need the epoch identity and timing, and no file has them.
+    response: No change.
+  - claim: figs6-unnormalized-peaks
+    agrees: true
+    outcome: blocked
+    reason: Tuning curves need the epoch identity and timing, and no file has them.
+    response: No change.
+  - claim: figs7-mi4-cac-direction-kept
+    agrees: true
+    outcome: blocked
+    reason: Tuning curves need the epoch identity and timing, and no file has them.
+    response: No change.
+  - claim: disc-inhibitory-kernel-timing
+    agrees: true
+    outcome: blocked
+    reason: Kernels need the flicker sequence. Cells 3 and 12 and my own API query agree, all 1278 assets are
+      NWB holding only ImagingPlane, OpticalChannel and TwoPhotonSeries, with no stimulus, intervals, timestamps
+      or ROIs, and no relatedResource.
+    response: No change.
+  - claim: fig7d-model-wildtype
+    agrees: true
+    outcome: blocked
+    reason: Method M's main reading uses kernels extracted from the dataset, which is impossible without the
+      stimulus. The code-kernel variant (cells 33 to 35) is reported apart and decides nothing. In that variant,
+      fig7d misses its tolerances (center of mass 28.47 against 32 +/- 3.2; ratio 0.215 or 0.162 against 0.25
+      +/- 0.025). (Problem 8) circuit_response sets the code's threshold1-3 and outputThreshold to 0 and averages
+      over 5 s from rest, where the code uses averagingMask; neither was checked against SetModelParameters.m.
+    response: No change of outcome. Added a cell printing the code's SetModelParameters.m values (input and
+      output thresholds 0, tInt = 0, tOn = 5 s, tAv = 0 so that averagingMask is the whole 5 s, pchip interpolation
+      in the measured-filter scripts), which are the ones the port uses.
+  - claim: fig7fh-model-excitatory-shifts
+    agrees: true
+    outcome: blocked
+    reason: Method M's main reading uses kernels extracted from the dataset, which is impossible without the
+      stimulus. The code-kernel variant (cells 33 to 35) is reported apart and decides nothing. (Problem 8)
+      circuit_response sets the code's threshold1-3 and outputThreshold to 0 and averages over 5 s from rest,
+      where the code uses averagingMask; neither was checked against SetModelParameters.m.
+    response: No change of outcome. Added a cell printing the code's SetModelParameters.m values (input and
+      output thresholds 0, tInt = 0, tOn = 5 s, tAv = 0 so that averagingMask is the whole 5 s, pchip interpolation
+      in the measured-filter scripts), which are the ones the port uses.
+  - claim: fig7jl-model-reversal
+    agrees: true
+    outcome: blocked
+    reason: Method M's main reading uses kernels extracted from the dataset, which is impossible without the
+      stimulus. The code-kernel variant (cells 33 to 35) is reported apart and decides nothing. (Problem 8)
+      circuit_response sets the code's threshold1-3 and outputThreshold to 0 and averages over 5 s from rest,
+      where the code uses averagingMask; neither was checked against SetModelParameters.m.
+    response: No change of outcome. Added a cell printing the code's SetModelParameters.m values (input and
+      output thresholds 0, tInt = 0, tOn = 5 s, tAv = 0 so that averagingMask is the whole 5 s, pchip interpolation
+      in the measured-filter scripts), which are the ones the port uses.
+  - claim: fig7op-parallel-model-excitatory
+    agrees: true
+    outcome: blocked
+    reason: Method M's main reading uses kernels extracted from the dataset, which is impossible without the
+      stimulus. The code-kernel variant (cells 33 to 35) is reported apart and decides nothing. (Problem 8)
+      circuit_response sets the code's threshold1-3 and outputThreshold to 0 and averages over 5 s from rest,
+      where the code uses averagingMask; neither was checked against SetModelParameters.m.
+    response: No change of outcome. Added a cell printing the code's SetModelParameters.m values (input and
+      output thresholds 0, tInt = 0, tOn = 5 s, tAv = 0 so that averagingMask is the whole 5 s, pchip interpolation
+      in the measured-filter scripts), which are the ones the port uses.
+  - claim: fig7qr-parallel-model-inhibitory
+    agrees: true
+    outcome: blocked
+    reason: Method M's main reading uses kernels extracted from the dataset, which is impossible without the
+      stimulus. The code-kernel variant (cells 33 to 35) is reported apart and decides nothing. (Problem 8)
+      circuit_response sets the code's threshold1-3 and outputThreshold to 0 and averages over 5 s from rest,
+      where the code uses averagingMask; neither was checked against SetModelParameters.m.
+    response: No change of outcome. Added a cell printing the code's SetModelParameters.m values (input and
+      output thresholds 0, tInt = 0, tOn = 5 s, tAv = 0 so that averagingMask is the whole 5 s, pchip interpolation
+      in the measured-filter scripts), which are the ones the port uses.
+  - claim: fig7-model-shifts-smaller
+    agrees: true
+    outcome: blocked
+    reason: Method M's main reading uses kernels extracted from the dataset, which is impossible without the
+      stimulus. The code-kernel variant (cells 33 to 35) is reported apart and decides nothing. (Problem 8)
+      circuit_response sets the code's threshold1-3 and outputThreshold to 0 and averages over 5 s from rest,
+      where the code uses averagingMask; neither was checked against SetModelParameters.m.
+    response: No change of outcome. Added a cell printing the code's SetModelParameters.m values (input and
+      output thresholds 0, tInt = 0, tOn = 5 s, tAv = 0 so that averagingMask is the whole 5 s, pchip interpolation
+      in the measured-filter scripts), which are the ones the port uses.
+  - claim: figs7-model-robustness
+    agrees: true
+    outcome: blocked
+    reason: Method M's main reading uses kernels extracted from the dataset, which is impossible without the
+      stimulus. The code-kernel variant (cells 33 to 35) is reported apart and decides nothing. (Problem 7)
+      The reason given for skipping part (2) is wrong. Part (2), synthetic filters, needs no recordings, and
+      CircuitModel/GenerateSyntheticFilterMovingBarTimingFigures.m sets the filter assignments (second-order
+      lp and hp, tau 75/150/225 ms, tau1 and tau2 sweeps). That part could have been tested, though the claim
+      stays blocked because parts 1, 3 and 4 need dataset kernels.
+    response: 'Outcome kept as blocked. Replaced the wrong reason with a port of GenerateSyntheticFilterMovingBarTimingFigures.m
+      (helper''s synthetic_kernel and circuit_response, the cell after the variant summary). Part (2) holds
+      in the variant. Faster central filters raise the center of mass in the three-input model (25.25, 20.68,
+      18.34 deg/s for 75, 150, 225 ms; 22.03, 20.68, 19.34 with one arm changed), and a 75 ms highpass PD-side
+      filter lowers it in the parallel model (20.03 against 20.68). Added a cell printing the code''s SetModelParameters.m
+      values (input and output thresholds 0, tInt = 0, tOn = 5 s, tAv = 0 so that averagingMask is the whole
+      5 s, pchip interpolation in the measured-filter scripts), which are the ones the port uses.'
+  - claim: figs7-bl-inhibitory-rise
+    agrees: true
+    outcome: reproduced
+    reason: Cell 30, reading (a), unit weight, the PD peak goes 60, 55, 55 deg/s (fine grid 58, 53, 53), which
+      does not rise and is lower at p=0.2. Reading (b) fails (61.8, 60.4, 63.1). The shift is one grid step,
+      and the legend's stronger at slow PD velocities is not seen (PD at 5 deg/s is identical), though the
+      criterion does not require it. (Problem 5) The weight spatial reading of C0 is an extra reading the author
+      introduced; it is stated as an assumption and the main reading matches the code. Under it, figs7-bl fails
+      both readings.
+    response: No change; the record already marks the outcome as assumed and gives both weights.

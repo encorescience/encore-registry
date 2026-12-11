@@ -201,7 +201,8 @@ def rise(p, tau1, tau2):
     return f
 
 
-def bl_mean_response(v, make_exc, make_inh, A, periodic=True, gaussian=False, weight="unit"):
+def bl_mean_response(v, make_exc, make_inh, A, periodic=True, gaussian=False, weight="unit",
+                     sigma_deg=SIGMA, n_periods=None):
     """Mean rectified response at velocity v (deg/s; v > 0 is PD).
 
     make_exc, make_inh: functions of sigma_t (the temporal sd of a passing through the spatial
@@ -209,14 +210,18 @@ def bl_mean_response(v, make_exc, make_inh, A, periodic=True, gaussian=False, we
     periodic=False is the isolated point of Figure S1C-D: one passing, and the response is
     integrated over time (the time mean over any fixed window that holds the response, up to a
     constant common to all velocities).
+    sigma_deg: sd of the Gaussian spatial filter. The code's spatial-filter script computes
+    sV = sigmaSpace / |v| in seconds and uses it with times in ms, so its filter is 1000 times
+    narrower than it states; sigma_deg = SIGMA / 1000 reproduces that.
+    n_periods: periods summed on each side (the code's M = 10); None covers T_SPAN of kernel.
     """
-    sigma_t = SIGMA / abs(v) if gaussian else 0.0
+    sigma_t = sigma_deg / abs(v) if gaussian else 0.0
     f_exc, f_inh = make_exc(sigma_t), make_inh(sigma_t)
     dt_arm = DPHI / v
     if periodic:
         P = LAMBDA / abs(v)
         t = np.arange(0, P, DT)
-        M = int(np.ceil(T_SPAN / P)) + 1
+        M = int(np.ceil(T_SPAN / P)) + 1 if n_periods is None else n_periods
         lin = np.zeros_like(t)
         for k in range(-M, M + 1):
             lin += f_exc(t + k * P) - A * f_inh(t + k * P - dt_arm)
@@ -318,9 +323,10 @@ def prepare_kernel(raw, t_sec):
     return k / np.linalg.norm(k)
 
 
-def synthetic_kernel(tau, highpass=False):
-    """Second-order low- or highpass filter of the Methods (Synthetic filters), unit l2 norm."""
-    t = np.arange(0, 1 - SIM_DT / 2, SIM_DT)
+def synthetic_kernel(tau, highpass=False, duration=5.0):
+    """Second-order low- or highpass filter of the Methods (Synthetic filters), unit l2 norm.
+    The code (MakeModelFilters.m) makes it as long as the simulation, 5 s."""
+    t = np.arange(0, duration - SIM_DT / 2, SIM_DT)
     k = (tau - t) * np.exp(-t / tau) if highpass else t * np.exp(-t / tau)
     return k / np.linalg.norm(k)
 
@@ -343,7 +349,7 @@ def circuit_response(v, kernels, gains, t_on=5.0):
     stim = (np.mod(abs(v) * t[:, None] - np.sign(v) * x[None, :], BAR_PERIOD) < BAR_WIDTH).astype(float)
     blur = np.real(np.fft.ifft(np.fft.fft(stim, axis=1) * np.fft.fft(_blur_kernel(len(x)))[None, :], axis=1))
     nt = len(t)
-    m = 1 << int(np.ceil(np.log2(nt + 240)))
+    m = 1 << int(np.ceil(np.log2(nt + max(len(k) for k in kernels.values()))))
     B = np.fft.rfft(blur, m, axis=0)
 
     def filt(k):
