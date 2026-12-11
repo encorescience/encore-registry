@@ -6,24 +6,36 @@ layer. `process_session` reads one file, streamed, and reduces it to the per-eve
 per-session values the claims use; `lmm_*` fit the paper's linear mixed models.
 
 Where each parameter comes from:
-- Sites. The SWR site is the one labelled "ca1-pyr 1" (code getvalidrips.m and ripdescript.m
-  select `contains($layer,'pyr 1')`). The MUA site of a region is the one whose label contains
-  "mua" (code runRTMUA.m, `contains($layer,'mua')`; Methods, "The site closest to the center of
-  the cell layer, as determined by highest MUA, was used for MUA analysis"). CA3 SWRs are
-  detected on the CA3 pyramidal-layer site with the highest MUA rate (Methods, paragraph 5, the
-  centre of a layer is the site with the highest MUA). Regions: CA1-pyr, CA1-sr; CA3 = pyr and sr;
+- Sites. The SWR site is the CA1-pyr site labelled "pyr 1" (code getvalidrips.m and ripdescript.m
+  select `contains($layer,'pyr 1')`; only a label whose region is CA1-pyr is taken, so that a
+  "ca3-pyr 1" label cannot match). The MUA site of a region is the cell-layer site with the most
+  spikes (Methods, "The site closest to the center of the cell layer, as determined by highest
+  MUA, was used for MUA analysis"); the files' "mua" labels (code runRTMUA.m,
+  `contains($layer,'mua')`) often mark another site, and the labelled site is run as a variant.
+  CA3 SWRs are detected on the CA3 pyramidal-layer site with the most spikes (Methods, paragraph
+  5, the centre of a layer is the site with the highest MUA), and on the labelled CA3 "mua" site
+  as a variant. Regions: CA1-pyr, CA1-sr; CA3 = pyr and sr;
   DG = hilus and granule cell layer (Methods, paragraphs 3 and 7).
 - Velocity. Position smoothed by filtfilt with a Gaussian of sigma 15 samples over 60 points, then
   distance over the mean frame interval (code extract_pos.m, gaussian(30*0.5, 60), and
   ag_addvelocity.m). Rest is time after velocity has been below 1 cm/s for more than 30 s (Methods,
   paragraph 2; code get2dstate immobilecutoff 1, immobilitytime > 30). Run is velocity above 1
-  cm/s (Methods, paragraph 7).
+  cm/s (Methods, paragraph 7). LFP time outside the span of the position timestamps has no
+  velocity and is neither rest nor run.
 - SWRs. 125-200 Hz band, Hilbert envelope smoothed with a 4 ms Gaussian, above mean + 3 SD of the
   whole session's envelope for at least 15 ms, start and end where the envelope returns to the
   mean (Methods, paragraph 2; code ag_extractripples.m). Events whose start or end is outside rest,
   within 0.4 s of the session's edges, or with envelope peaks above the trigger site's 5 SD
-  threshold on 16 or more sites are dropped (code getvalidrips.m). Size is (peak - mean) / SD
-  (code, maxthresh).
+  threshold on 16 or more sites are dropped (code getvalidrips.m, which compares each site's
+  events with the trigger site's absolute 5 SD level, `r.std*5+r.baseline`). Size is (peak -
+  mean) / SD (code, maxthresh). SWR-locked windows (SG power, coherence, CSD) start at the
+  threshold crossing (code RTspecgram3.m, RTcoh.m and RTCSD.m use `threshind`; Methods, "0-100 ms
+  after ripple detection").
+- Chains. A SWR is in a chain when another starts within 200 ms of its end, intervals running
+  into excluded time not counted (claims file; code ripdescript.m, interriptimes < 0.2). The
+  two-sided indicator (either neighbour within 200 ms) is kept as a variant.
+- MUA clock. Spike times are not on the LFP clock in most sessions (`mua_clock`). Variants move a
+  session's spikes by its estimated lag, only where the lag has a clear peak (r > 0.1).
 - Filters. The paper uses equiripple FIR filters whose coefficients are not published; a 4th-order
   Butterworth filter applied forwards and backwards is used here (a standard choice).
 - Multitaper estimates use tapers [3 5] (time-bandwidth 3, 5 tapers; code continuous_specgram.m,
@@ -153,7 +165,7 @@ def region_of(role):
 def sites(locations):
     roles = [site_role(x) for x in locations]
     out = {"roles": roles}
-    out["swr"] = [i for i, x in enumerate(locations) if "pyr 1" in x]
+    out["swr"] = [i for i, x in enumerate(locations) if "pyr 1" in x and roles[i] == "CA1-pyr"]
     mua = [i for i, x in enumerate(locations) if "mua" in x]
     out["mua"] = {}
     for i in mua:
@@ -211,7 +223,7 @@ def velocity(ts, xy):
 def rest_mask(ts, vel, n, cutoff=1.0, mintime=30.0):
     """Boolean mask on the 1 kHz LFP clock: velocity below cutoff for more than `mintime` s."""
     t = np.arange(n) / FS
-    v = np.interp(t, ts, vel)
+    v = np.interp(t, ts, vel, left=np.nan, right=np.nan)  # no velocity outside the tracked span
     still = v < cutoff
     out = np.zeros(n, bool)
     d = np.diff(np.r_[0, still.astype(int), 0])
@@ -225,13 +237,13 @@ def rest_mask(ts, vel, n, cutoff=1.0, mintime=30.0):
 
 def run_mask(ts, vel, n, cutoff=1.0):
     t = np.arange(n) / FS
-    return np.interp(t, ts, vel) > cutoff
+    return np.interp(t, ts, vel, left=np.nan, right=np.nan) > cutoff
 
 
 def detect(env, thresh, base, mindur):
     """Events where env exceeds thresh for >= mindur samples, extended to where env crosses base
     (code extracteventsnew as called in ag_extractripples.m). Returns start, end (exclusive),
-    peak index and peak value."""
+    peak index and peak value, and sets `detect.thresh` to each event's first threshold crossing."""
     above = env > thresh
     d = np.diff(np.r_[0, above.astype(np.int8), 0])
     s, e = np.where(d == 1)[0], np.where(d == -1)[0]
@@ -239,6 +251,7 @@ def detect(env, thresh, base, mindur):
     s, e = s[keep], e[keep]
     if len(s) == 0:
         z = np.zeros(0, int)
+        detect.thresh = z
         return z, z, z, np.zeros(0)
     below = np.where(env <= base)[0]
     i = np.searchsorted(below, s) - 1
@@ -257,6 +270,7 @@ def detect(env, thresh, base, mindur):
     for g in range(len(ust)):
         seg = env[ust[g]:uen[g]]
         pk[g] = ust[g] + int(np.argmax(seg))
+    detect.thresh = s[keep]  # first crossing of each merged event
     return ust, uen, pk, env[pk]
 
 
@@ -355,16 +369,21 @@ def process_session(asset_id, kind):
     meta = read_meta(f)
     lfp_ds = f["processing/ecephys/LFP/ElectricalSeries/data"]
     meta["rate"] = float(f["processing/ecephys/LFP/ElectricalSeries/starting_time"].attrs["rate"])
+    meta["lfp_t0"] = float(f["processing/ecephys/LFP/ElectricalSeries/starting_time"][()])
+    meta["conversion"] = float(lfp_ds.attrs["conversion"])
+    meta["lfp_unit"] = _s(lfp_ds.attrs["unit"])
     pos = f["processing/behavior/Position/SpatialSeries"]
     ts = pos["timestamps"][()]
     xy = pos["data"][()]
-    lfp = lfp_ds[()]  # (n, 32) int16, microvolts
+    lfp = lfp_ds[()]  # (n, 32) int16, microvolts (conversion 1.0 in every file; checked in the notebook)
     mua = _mua(f, lfp.shape[1])
     f.close()
     meta["read_s"] = time.time() - t0
     n = lfp.shape[0]
     meta["n"] = n
     meta["pos_t"] = (float(ts[0]), float(ts[-1]), len(ts))
+    sw = sites(meta["locations"])["swr"]
+    meta["swr_label"] = meta["locations"][sw[0]] if sw else None
     meta["mua_t"] = (float(min([s[0] for s in mua if len(s)] or [np.nan])), float(max([s[-1] for s in mua if len(s)] or [np.nan])))
     vel = velocity(ts, xy)
     meta["xy_range"] = (np.nanmin(xy, 0).tolist(), np.nanmax(xy, 0).tolist())
@@ -450,7 +469,38 @@ def _swr_detect(x, mask, nsd=3.0, mindur=15):
     env = smooth4ms(envelope(bandpass(x.astype(float), BANDS["ripple"])))
     base, sd = env.mean(), env.std()
     s, e, pk, pv = detect(env, base + nsd * sd, base, mindur)
-    return env, base, sd, s, e, pk, pv
+    return env, base, sd, s, e, pk, pv, detect.thresh
+
+
+def _aligned(spk, meta):
+    """Spike times moved onto the LFP clock by the session's lag; all NaN when the lag has no clear
+    peak (r <= 0.1), so that the variant drops the session."""
+    if not np.isfinite(meta.get("mua_lag_ms", np.nan)) or meta.get("mua_lag_r", 0) <= 0.1:
+        return np.full(len(spk), np.nan)
+    return spk - meta["mua_lag_ms"] / FS
+
+
+def _ca3_swrs(lfp, mask, c3, mid1, edges, edge, mua, st, meta, rest_bins):
+    """CA3 SWRs at site c3 (detection as for CA1), with overlap with CA1 SWR midpoints, length,
+    frequency, size and CA3 MUA (as deposited and realigned), and their rate per 1 min bin."""
+    n = lfp.shape[0]
+    env3, b3, sd3, s3, e3, pk3, pv3, _ = _swr_detect(lfp[:, c3], mask)
+    ok3 = mask[s3] & mask[np.minimum(e3, n - 1)] & (s3 >= edge) & (e3 <= n - edge)
+    s3, e3, pv3 = s3[ok3], e3[ok3], pv3[ok3]
+    ov = np.array([((mid1 >= a) & (mid1 < b)).any() for a, b in zip(s3, e3)], bool)
+    r3 = bandpass(lfp[:, c3].astype(float), BANDS["ripple"])
+    if3 = np.array([np.mean(FS / np.diff(signal.find_peaks(r3[a:b])[0])) if b - a > 5 else np.nan for a, b in zip(s3, e3)])
+    d3 = pd.DataFrame(dict(start=s3 / FS, end=e3 / FS, length_ms=(e3 - s3).astype(float), ifreq=if3, overlap=ov,
+                           size=(pv3 - b3) / sd3))
+    if "CA3" in st["mua"]:
+        spk = mua[st["mua"]["CA3"]]
+        sdb = rest_bins["CA3"].std(ddof=1)
+        for col, sp in (("mua_CA3", spk), ("mua_CA3_aligned", _aligned(spk, meta))):
+            cnt = np.searchsorted(sp, e3 / FS) - np.searchsorted(sp, s3 / FS, side="right")
+            v = (cnt / ((e3 - s3) / FS) - meta["rest_mua_CA3"]) / sdb
+            d3[col] = np.nan if (len(sp) and np.isnan(sp).all()) else v
+    rate = pd.DataFrame(dict(rate_all=np.histogram(s3, edges)[0] / 60.0, rate_ov=np.histogram(s3[ov], edges)[0] / 60.0))
+    return d3, rate
 
 
 def _rest(lfp, mua, ts, vel, st, meta):
@@ -463,7 +513,7 @@ def _rest(lfp, mua, ts, vel, st, meta):
         return out
     trig = st["swr"][0]
     x = lfp[:, trig].astype(float)
-    env, base, sd, s, e, pk, pv = _swr_detect(x, mask)
+    env, base, sd, s, e, pk, pv, tc = _swr_detect(x, mask)
     # envelopes on every site for the 16-site noise rule (code getvalidrips.m)
     # (each event's sites filtered on a segment padded by 250 ms, which the 4th-order filter's
     # impulse response does not outlast)
@@ -485,7 +535,7 @@ def _rest(lfp, mua, ts, vel, st, meta):
     meta["ripple_sd_all"] = sd
     meta["ripple_base_rest"] = env[mask].mean()
     meta["ripple_sd_rest"] = env[mask].std()
-    s, e, pk, pv = s[valid], e[valid], pk[valid], pv[valid]
+    s, e, pk, pv, tc = s[valid], e[valid], pk[valid], pv[valid], tc[valid]
     size = (pv - base) / sd
     rip = bandpass(x, BANDS["ripple"])
     ifreq = np.array([np.mean(FS / np.diff(signal.find_peaks(rip[a:b])[0])) if b - a > 5 else np.nan for a, b in zip(s, e)])
@@ -496,10 +546,10 @@ def _rest(lfp, mua, ts, vel, st, meta):
     chain_next = np.where((nxt < 0) | cross, np.nan, (gap < 0.2).astype(float))
     prev_gap = np.r_[np.nan, (s[1:] - e[:-1]) / FS]
     prev_cross = np.r_[True, [not mask[a:b].all() if b > a else False for a, b in zip(e[:-1], s[1:])]]
-    in_chain = np.where(np.isnan(chain_next) & prev_cross, np.nan,
-                        ((np.nan_to_num(chain_next) > 0) | ((~prev_cross) & (prev_gap < 0.2))).astype(float))
-    df = pd.DataFrame(dict(start=s / FS, end=e / FS, length_ms=(e - s).astype(float), size=size,
-                           ifreq=ifreq, chain=in_chain, chain_next=chain_next))
+    in_chain2 = np.where(np.isnan(chain_next) & prev_cross, np.nan,
+                         ((np.nan_to_num(chain_next) > 0) | ((~prev_cross) & (prev_gap < 0.2))).astype(float))
+    df = pd.DataFrame(dict(start=s / FS, end=e / FS, thresh=tc / FS, length_ms=(e - s).astype(float), size=size,
+                           ifreq=ifreq, chain=chain_next, chain_two_sided=in_chain2))
     # SW amplitude: max |Hilbert envelope| of the 0-30 Hz trace during the SWR, CA1-sr sites
     swamp = {}
     for c in st["CA1-sr"]:
@@ -523,12 +573,21 @@ def _rest(lfp, mua, ts, vel, st, meta):
         sdb = r100.std(ddof=1)
         cnt = np.searchsorted(spk, e / FS) - np.searchsorted(spk, s / FS, side="right")
         df[f"mua_{reg}"] = (cnt / ((e - s) / FS) - base_rate) / sdb
-        if np.isfinite(meta.get("mua_lag_ms", np.nan)):
-            sh = spk - meta["mua_lag_ms"] / FS  # spikes moved onto the LFP clock
-            cnt = np.searchsorted(sh, e / FS) - np.searchsorted(sh, s / FS, side="right")
-            df[f"mua_{reg}_aligned"] = (cnt / ((e - s) / FS) - base_rate) / sdb
+        sh = _aligned(spk, meta)
+        cnt = np.searchsorted(sh, e / FS) - np.searchsorted(sh, s / FS, side="right")
+        df[f"mua_{reg}_aligned"] = np.where(np.isnan(sh).all() and len(sh), np.nan, (cnt / ((e - s) / FS) - base_rate) / sdb)
         meta[f"rest_mua_{reg}"] = base_rate
         rest_bins[reg] = r100
+    # variant: the site the file labels "mua" in each region
+    for reg, c in st.get("mua_label", {}).items():
+        if reg is None:
+            continue
+        spk = mua[c]
+        inrest = mask[np.clip((spk * FS).astype(int), 0, n - 1)]
+        base_rate = inrest.sum() / (mask.sum() / FS)
+        sdb = _bins_rate(spk[inrest], mask, 0.1).std(ddof=1)
+        cnt = np.searchsorted(spk, e / FS) - np.searchsorted(spk, s / FS, side="right")
+        df[f"mua_{reg}_label"] = (cnt / ((e - s) / FS) - base_rate) / sdb if sdb > 0 else np.nan
     # SWR-triggered SG power (multitaper, 100 ms from detection) per site, and immobility
     # reference windows for z-scoring
     sgp = {}
@@ -536,7 +595,7 @@ def _rest(lfp, mua, ts, vel, st, meta):
     rest_idx = _concat_bins(mask, 100)
     for c in st["CA1-sr"] + st["CA3"] + st["DG"]:
         xc = lfp[:, c].astype(float)
-        segs = np.stack([xc[a:a + 100] for a in s]) if len(s) else np.zeros((0, 100))
+        segs = np.stack([xc[a:a + 100] for a in tc]) if len(tc) else np.zeros((0, 100))
         sgp[c] = mt_power(segs, BANDS["sg_rest"])
         ref = mt_power(xc[rest_idx], BANDS["sg_rest"])
         sgref[c] = (ref.mean(), ref.std())
@@ -544,7 +603,7 @@ def _rest(lfp, mua, ts, vel, st, meta):
     out["sg_ref"] = {str(c): v for c, v in sgref.items()}
     # SWR-triggered SG coherence: CA1-sr against CA3 and DG sites; 0-100 ms minus -400 to -300 ms
     # around threshold crossing; SWRs preceded by another within 400 ms excluded (Methods, para 3)
-    prev_ok = np.r_[True, (s[1:] - e[:-1]) > 400] & (s >= 400)
+    prev_ok = np.r_[True, (tc[1:] - e[:-1]) > 400] & (tc >= 400)
     coh = {}
     if st["CA1-sr"] and len(s):
         tap = _dpss(100)
@@ -552,7 +611,7 @@ def _rest(lfp, mua, ts, vel, st, meta):
 
         def spec(c, off):
             xc = lfp[:, c].astype(float)
-            segs = np.stack([xc[a + off:a + off + 100] for a in s[prev_ok]]) if prev_ok.any() else np.zeros((0, 100))
+            segs = np.stack([xc[a + off:a + off + 100] for a in tc[prev_ok]]) if prev_ok.any() else np.zeros((0, 100))
             return np.fft.rfft(segs[:, None, :] * tap, axis=-1)
 
         S = {}
@@ -585,36 +644,25 @@ def _rest(lfp, mua, ts, vel, st, meta):
             s_mt.append(q.std())
         restsg[reg] = dict(env_mean=np.mean(m_env), env_sd=np.mean(s_env), mt_mean=np.mean(m_mt), mt_sd=np.mean(s_mt))
     meta["rest_sg"] = restsg
-    # SWR rate per 1 min of rest (code calcriprates2.m timecounts), 3 SD and 5 SD sets
+    # SWR rate per 1 min of rest (code calcriprates2.m timecounts, which divides every bin by 60,
+    # the last and shorter one included), 3 SD and 5 SD sets
     vidx = np.where(mask)[0]
     edges = np.r_[vidx[::60000], vidx[-1]]
     out["rate"] = pd.DataFrame(dict(rate3=np.histogram(s, edges)[0] / 60.0,
                                     rate5=np.histogram(s[size >= 5], edges)[0] / 60.0))
     # all-detected denominator for % > 100 ms (code ripdescript.m riplong)
     meta["n_detected_all"] = int(meta["swr_detected"])
-    # CA3 SWRs on the CA3-pyr site with the highest MUA
+    # CA3 SWRs on the CA3-pyr site with the highest MUA; variant on the site labelled "mua" in CA3
+    mid1 = (s + e) // 2
     c3 = [c for c in st["CA3-pyr"]]
     if c3:
-        rates = [len(mua[c]) for c in c3]
-        c3 = c3[int(np.argmax(rates))]
-        env3, b3, sd3, s3, e3, pk3, pv3 = _swr_detect(lfp[:, c3], mask)
-        ok3 = mask[s3] & mask[np.minimum(e3, n - 1)] & (s3 >= edge) & (e3 <= n - edge)
-        s3, e3, pv3 = s3[ok3], e3[ok3], pv3[ok3]
-        mid1 = (s + e) // 2
-        ov = np.array([((mid1 >= a) & (mid1 < b)).any() for a, b in zip(s3, e3)], bool)
-        r3 = bandpass(lfp[:, c3].astype(float), BANDS["ripple"])
-        if3 = np.array([np.mean(FS / np.diff(signal.find_peaks(r3[a:b])[0])) if b - a > 5 else np.nan for a, b in zip(s3, e3)])
-        d3 = pd.DataFrame(dict(start=s3 / FS, end=e3 / FS, length_ms=(e3 - s3).astype(float), ifreq=if3, overlap=ov,
-                               size=(pv3 - b3) / sd3))
-        if "CA3" in st["mua"]:
-            spk = mua[st["mua"]["CA3"]]
-            cnt = np.searchsorted(spk, e3 / FS) - np.searchsorted(spk, s3 / FS, side="right")
-            r100 = rest_bins["CA3"]
-            d3["mua_CA3"] = (cnt / ((e3 - s3) / FS) - meta["rest_mua_CA3"]) / r100.std(ddof=1)
-        out["ca3"] = d3
-        out["rate_ca3"] = pd.DataFrame(dict(rate_all=np.histogram(s3, edges)[0] / 60.0,
-                                            rate_ov=np.histogram(s3[ov], edges)[0] / 60.0))
+        c3 = c3[int(np.argmax([len(mua[c]) for c in c3]))]
+        out["ca3"], out["rate_ca3"] = _ca3_swrs(lfp, mask, c3, mid1, edges, edge, mua, st, meta, rest_bins)
         meta["ca3_site"] = int(c3)
+    c3l = st.get("mua_label", {}).get("CA3")
+    if c3l is not None:
+        out["ca3_label"], out["rate_ca3_label"] = _ca3_swrs(lfp, mask, c3l, mid1, edges, edge, mua, st, meta, rest_bins)
+        meta["ca3_label_site"] = int(c3l)
     # dentate spikes at the DG MUA site (Methods, paragraph 6)
     if "DG" in st["mua"]:
         c = st["mua"]["DG"]
@@ -635,6 +683,10 @@ def _rest(lfp, mua, ts, vel, st, meta):
         spk = mua[c]
         cnt = np.searchsorted(spk, rm[isds] / FS) - np.searchsorted(spk, lm[isds] / FS, side="right")
         ds["mua_DG"] = (cnt / (dur[isds] / FS) - meta["rest_mua_DG"]) / rest_bins["DG"].std(ddof=1)
+        sh = _aligned(spk, meta)
+        cnt = np.searchsorted(sh, rm[isds] / FS) - np.searchsorted(sh, lm[isds] / FS, side="right")
+        ds["mua_DG_aligned"] = np.where(np.isnan(sh).all() and len(sh), np.nan,
+                                        (cnt / (dur[isds] / FS) - meta["rest_mua_DG"]) / rest_bins["DG"].std(ddof=1))
         out["ds"] = ds
         out["rate_ds"] = pd.DataFrame(dict(rate=np.histogram(pks[isds], edges)[0] / 60.0))
     # CSD on single-shank probes: smooth each site (a + 2b + c)/4 (code RTCSD.m), second spatial
@@ -645,7 +697,7 @@ def _rest(lfp, mua, ts, vel, st, meta):
         srpos = [int(np.where(order == c)[0][0]) for c in st["CA1-sr"]]
         lo_i, hi_i = max(min(srpos), 2), min(max(srpos), lfp.shape[1] - 3)
         src, snk = [], []
-        for a in s:
+        for a in tc:
             seg = lfp[a:a + 100][:, order].astype(float)
             sm = seg.copy()
             sm[:, 1:-1] = (seg[:, :-2] + 2 * seg[:, 1:-1] + seg[:, 2:]) / 4
@@ -665,9 +717,9 @@ def _run(lfp, mua, ts, vel, st, meta):
     mask = run_mask(ts, vel, n)
     meta["run_s"] = mask.sum() / FS
     t = np.arange(n) / FS
-    v = np.interp(t, ts, vel)
+    v = np.interp(t, ts, vel, left=np.nan, right=np.nan)
     meta["speed_run"] = v[mask].mean() if mask.any() else np.nan
-    meta["speed_all"] = v.mean()
+    meta["speed_all"] = np.nanmean(v)
     out = {}
     idx = _concat_bins(mask, 1000)
     meta["run_bins"] = len(idx)
@@ -855,7 +907,8 @@ def lmm_genotype(cells):
     treatment:genotype + (treatment:genotype|animal) on two pooled genotypes (Quantification,
     paragraph 2). The second model has a mean per genotype and treatment cell and, as each animal
     has one genotype, a separate random-effect covariance per genotype. Chi-square with 9 degrees
-    of freedom, as Table S3 gives; the identifiable difference is 6, also returned."""
+    of freedom, as Table S3 gives; the models differ by 5 identifiable parameters (2 fixed effects
+    and 3 covariance terms), also returned as `p_df5`."""
     d = _cell_arrays(cells)
     genos = d["genos"]
     gi = d["gi"].copy()
@@ -869,7 +922,7 @@ def lmm_genotype(cells):
         X2[a, :, 2 * gi[a]:2 * gi[a] + 2] = X1[a]
     m2 = _fit(d, X2, 2)
     lr = max(2 * (m2["ll"] - m1["ll"]), 0.0)
-    return dict(LR=lr, p=stats.chi2.sf(lr, 9), p_df6=stats.chi2.sf(lr, 6),
+    return dict(LR=lr, p=stats.chi2.sf(lr, 9), p_df5=stats.chi2.sf(lr, 5),
                 coef={genos[0]: m2["beta"][1], genos[1]: m2["beta"][3]})
 
 
@@ -939,7 +992,9 @@ def session_table(results):
                          n_swr=m.get("n_swr", np.nan), mua_lag_ms=m.get("mua_lag_ms", np.nan), mua_lag_r=m.get("mua_lag_r", np.nan),
                          mua_lag_r0=m.get("mua_lag_r0", np.nan), pos_lag_s=m.get("pos_lag_s", np.nan), pos_lag_r=m.get("pos_lag_r", np.nan),
                          pos_lag_r0=m.get("pos_lag_r0", np.nan), pos_end_minus_lfp=m["pos_t"][1] - m["n"] / FS, speed_run=m.get("speed_run", np.nan), speed_all=m.get("speed_all", np.nan),
-                         fingerprint=m["fingerprint"], description=m["description"]))
+                         fingerprint=m["fingerprint"], description=m["description"], lfp_t0=m["lfp_t0"], conversion=m["conversion"],
+                         lfp_unit=m["lfp_unit"], pos_t0=m["pos_t"][0], spike_t0=m["mua_t"][0], swr_label=m["swr_label"],
+                         swr_detected=m.get("swr_detected", np.nan), swr_in_rest=m.get("swr_in_rest", np.nan), swr_noise=m.get("swr_noise", np.nan)))
     s = pd.DataFrame(rows)
     s["group"] = np.where(s.virus == "Empty Vector", "EV", s.genotype.map(GROUPS))
     s["treat"] = (s.pharm == "CNO").astype(int)

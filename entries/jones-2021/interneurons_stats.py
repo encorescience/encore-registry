@@ -50,13 +50,14 @@ def zscore_sg(results, sessions):
                 site_reg[str(c)] = reg
         ref = results[ref_of[i]]["sg_ref"]
         own = r["sg_ref"]
+        size = r["swr"]["size"].values  # the SWRs of sg_swr, in the same order (for the 5 SD variant)
         for c in r["sg_swr"].columns:
             p = r["sg_swr"][c].values
             m, s = ref.get(c, own[c])
             m0, s0 = own[c]
             parts.append(pd.DataFrame(dict(value=(p - m) / s, value_own=(p - m0) / s0, region=site_reg.get(c),
                                            animal=row.subject, group=row.group, treat=row.treat, cohort=row.cohort,
-                                           session=row.path, sex=row.sex, ref_own=ref_of[i] == i)))
+                                           session=row.path, sex=row.sex, ref_own=ref_of[i] == i, size=size)))
     return pd.concat(parts, ignore_index=True)
 
 
@@ -138,7 +139,7 @@ def run_family(features, groups=GROUPS, pairs=PAIRS, readings=("a", "b"), skew_t
                     else:
                         r = J.lmm_genotype(c)
                         rows.append(dict(feature=f.name, test=f"{gset[0]} vs {gset[1]}", reading=rd, log=bool(log), skew=sk,
-                                         coef=r["coef"][gset[1]] - r["coef"][gset[0]], stat=r["LR"], p=r["p"], p_df6=r["p_df6"],
+                                         coef=r["coef"][gset[1]] - r["coef"][gset[0]], stat=r["LR"], p=r["p"], p_df5=r["p_df5"],
                                          N=int(c.n.sum()), animals=c.animal.nunique()))
                 except Exception as ex:  # a failed fit is reported, never replaced
                     rows.append(dict(feature=f.name, test="+".join(gset), reading=rd, error=repr(ex)))

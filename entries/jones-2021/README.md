@@ -7,34 +7,37 @@ and linear track sessions after vehicle or CNO.
 
 | Claim | Outcome |
 |---|---|
+| SWR chains fall with either suppression | Reproduced |
 | SWR instantaneous frequency rises with PV+ suppression | Reproduced |
-| SWR size falls with PV+ suppression | Reproduced |
-| SWR detection and rest MUA do not change | Reproduced |
-| FG coherence during running does not change | Reproduced |
-| Theta coherence and frequency unchanged except DG frequency with PV+ suppression | Reproduced |
 | CSD sources and sinks in CA1-sr rise with either suppression | Partially reproduced |
+| SWR length rises with SST+ suppression | Partially reproduced |
 | SW amplitude rises with PV+ but not SST+ suppression | Partially reproduced |
-| FG frequency rises with SST+ suppression | Partially reproduced |
-| Theta modulation of FG falls with PV+ suppression | Partially reproduced |
+| SWR-coincident SG power rises with PV+ suppression | Partially reproduced |
 | Vehicle differences between PV-Cre and SST-Cre in SG frequency and SG/FG ratio | Partially reproduced |
-| The other 27 testable claims (SWR rate, chains, length, MUA during SWRs, SWR-coincident SG, CA3 SWRs, dentate spikes, run MUA, SG and FG power, coherence and comodulation, double suppression, empty vector, running speed, sex) | Not reproduced |
+| The other 13 testable rest and vehicle claims (MUA during SWRs, SWR rate, size and long SWRs, detection and baseline SG unchanged, SWR coherence, SG-SW correlations, CA3 SWRs, dentate spikes, sex and SWR size) | Not reproduced |
+| Run features, running speed, empty vector, double suppression and sex-stratified effects (19 claims) | Blocked: metadata insufficient (cohort 3 treatment order) |
 | Histology, slice recordings and fast ripples (three claims) | Blocked: data missing |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
 
+The rest claims are judged on cohort 2, whose sessions alternate vehicle and CNO, as the paper
+describes; cohort 3 is labelled vehicle on days 1 to 3 and CNO on days 4 to 6, its home cage CNO
+sessions 16 to 18 days after the vehicle ones, so its treatment contrast is confounded with time,
+and the claims that rest on it alone are blocked. Results on all mice are shown beside each claim.
+
 The data check found that the MUA spike times are offset from the LFP by a different amount in
 each home cage session (median 122 ms, up to 1.5 s), that one session is deposited twice, that four
-mice have only CNO sessions, and that cohort 3 sessions are labelled vehicle on days 1 to 3 and CNO
-on days 4 to 6, where the paper alternates treatments. The checks made are in the notebook's data
-check: counts of subjects, sessions and treatments, sampling rates, position ranges, session
-lengths, the sites the labels name, duplicate recordings, and the clocks of MUA and position against
-the LFP.
+mice have only CNO sessions, that cohort 3 sessions follow a block order, and that seven cohort 2
+mice have session dates out of order. The checks made are in the notebook's data check: counts of
+subjects, sessions and treatments, sampling rates, LFP starting time and conversion, position ranges,
+session lengths, the sites the labels name, duplicate recordings, treatment labels and dates per
+session, the 16-site noise rule, and the clocks of MUA and position against the LFP.
 
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/jones-2021-02.yaml`](../../attempts/jones-2021-02.yaml).
 
-- `reproduce_jones_2021.ipynb`: the analysis. It takes about 30 minutes, most of it streaming the 98 GB
+- `reproduce_jones_2021.ipynb`: the analysis. It takes about 50 minutes, most of it streaming the 98 GB
   of files with four processes.
 - `interneurons.py`: loading a session and reducing it to SWRs, CA3 SWRs, dentate spikes, CSD,
   SWR-triggered SG power and coherence, rest SG power, run spectra, coherence, comodulation,
