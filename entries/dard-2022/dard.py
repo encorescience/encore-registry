@@ -23,18 +23,28 @@ Where each parameter comes from:
   (intervals/invalid_times) are left out, as cicada_psth_analysis.py removes epochs that
   overlap invalid times (lines 700-760).
 - DF/F = (F - median F) / median F per cell, from the raw traces (cicada_psth_analysis.py
-  line 626); the files hold no DF/F series.
+  line 626); the files hold no DF/F series. As robustness variants, cells with a low median F
+  can be left out, or each cell's DF/F divided by its standard deviation (the z-score option
+  of the same code, line 629), through the weights of session_pmth_dff.
 - SCE: 99th percentile over 300 surrogates pooled over frames and surrogates
   (cicada sce_stats_utils.get_sce_threshold), find_peaks with distance 5 frames (Methods, SCE
   detection; cicada_sce_description_analysis.py line 635); per cell, SCE frames in which
   it is active, capped at its number of transients, over its number of transients (lines
-  773-780).
+  640 and 773-780: cells_in_sce = raster_dur[:, sce_times], then np.minimum with the number
+  of onsets). A transient that spans two SCE peaks is counted in both, as in the code.
 - Activity ratio: onsets after / (before + after) in a 4 s window, the onset frame in the
   after part (cicada_epochs_activity_ratio_analysis.py lines 515-581); windows outside the
   recording or with invalid frames are skipped.
 - Immobility cells: onset raster rolled 100 times per cell, 99th percentile of the counts in
-  rest frames (cicada_activity_intervals_ratio_analysis.py lines 416-468).
-- Cross-correlogram: as somatic-inhibition src/correlations_exp.py, compute_corrs.
+  rest frames (cicada_activity_intervals_ratio_analysis.py lines 416-468); the comparison
+  with the count (Methods "above", code line 505 ">=") is made in the notebook.
+- Cross-correlogram: as somatic-inhibition src/correlations_exp.py, compute_corrs. The
+  code's lag axis, linspace(-w/fs, w/fs, 2w) (lines 156-159), has no zero point and puts
+  zero lag half a frame to the right; crosscorr_session returns the frame lags (j - w)/fs,
+  and the code's axis with lag_axis="code".
+- LIF model: the archived C++ extension of somatic-inhibition (src/liblif), built against
+  libconfig 1.7.3 compiled from its release tarball (pinned by SHA-256), with -DNDEBUG -O3
+  as a setuptools build of its setup.py compiles it (Python's CFLAGS carry -DNDEBUG).
 - Plotting bins and the frame-to-time rounding are standard choices that cannot change a
   result.
 """
@@ -133,9 +143,9 @@ SUPP1 = """\
 """
 
 # Supplementary file 2 (figure supplements), the same sessions in the same order. Its
-# header reads 1S 1A, 1S 1B, 1S 1D, 1S 1E, 2S 1A,B, 2S 1A,B, 2S 1C, 2S 1E, 3S 1A, 3S 1B,
-# 3S 1D, 3S 1E, 3S 2A, 3S 2B, 4S 1A (the two "2S 1A, B" columns are named here 2S1A and
-# 2S1B).
+# header reads 1S 1A, 1S 1B, 1S 1D, 1S 1E, 2S 1A,B, 2S 1C, 2S 1E, 3S 1A, 3S 1B, 3S 1D,
+# 3S 1E, 3S 2A, 3S 2B, 4S 1A: 14 columns. The 2S 1A,B column spans two grid columns, in
+# the header and in every row, with one flag; the copy repeats that flag as 2S1A and 2S1B.
 SUPP2_COLUMNS = ["1S1A", "1S1B", "1S1D", "1S1E", "2S1A", "2S1B", "2S1C", "2S1E", "3S1A",
                  "3S1B", "3S1D", "3S1E", "3S2A", "3S2B", "4S1A"]
 SUPP2 = """\
@@ -296,6 +306,8 @@ def load_session(asset, dff=False):
         s["raw_min"] = float(F.min())
         s["raw_median_min"] = float(med.min())
         s["dff"] = ((F - med) / med).astype(np.float32)
+        s["med_f"] = med
+        s["dff_sd"] = s["dff"].std(axis=0)
         del F
     s["ts"] = ts
     s["n_frames"] = ts.size
@@ -423,14 +435,16 @@ def session_pmth_counts(s, onsets, cells, rng, n_surr=500, K=None):
     return np.arange(-K, K + 1), real, surr
 
 
-def session_pmth_dff(s, onsets, cells, rng, n_surr=500, K=None, surr_s=2.0):
+def session_pmth_dff(s, onsets, cells, rng, n_surr=500, K=None, surr_s=2.0, weights=None):
     """Median PMTH of the summed DF/F divided by the number of cells, and the surrogate
     median PMTHs in the bins from onset to surr_s seconds after it (each cell rolled by its
     own random integer). The surrogates are computed only where the criterion tests them,
-    to keep the run short."""
+    to keep the run short. weights (per cell, optional) multiply each cell's DF/F first."""
     T = s["n_frames"]
     K = K or half_frames(s["movie_rate"])
     X = s["dff"][:, cells]
+    if weights is not None:
+        X = X * weights[cells][None, :].astype(np.float32)
     n = X.shape[1]
     win = onsets[:, None] + np.arange(-K, K + 1)[None, :]
     real = np.median(X.sum(axis=1)[win], axis=0) / n
@@ -611,10 +625,10 @@ def fit_sigmoid(x, y, fixed=False):
 
 # ---------------------------------------------------------------- cross-correlogram
 
-def pmth_group(sessions, onsets_of, cells_of, rng, kind="counts", n_surr=500):
+def pmth_group(sessions, onsets_of, cells_of, rng, kind="counts", n_surr=500, weights_of=None):
     """Group PMTH over sessions. onsets_of(s) gives the onset frames (before the window
-    check), cells_of(s) a boolean mask of cells. Sessions with no movement or no cell are
-    skipped and counted."""
+    check), cells_of(s) a boolean mask of cells, weights_of(s) optional per-cell weights of
+    DF/F. Sessions with no movement or no cell are skipped and counted."""
     outs, n_mov, used, skipped = [], [], [], []
     for s in sessions:
         on = window_ok(s, onsets_of(s), 10.0)
@@ -626,7 +640,8 @@ def pmth_group(sessions, onsets_of, cells_of, rng, kind="counts", n_surr=500):
             off, real, surr = session_pmth_counts(s, on, cells, rng, n_surr)
             outs.append((s["movie_rate"], off, real, off, surr))
         else:
-            off, real, soff, surr = session_pmth_dff(s, on, cells, rng, n_surr)
+            wts = weights_of(s) if weights_of is not None else None
+            off, real, soff, surr = session_pmth_dff(s, on, cells, rng, n_surr, weights=wts)
             outs.append((s["movie_rate"], off, real, soff, surr))
         n_mov.append(len(on))
         used.append(s)
@@ -637,9 +652,11 @@ def pmth_group(sessions, onsets_of, cells_of, rng, kind="counts", n_surr=500):
             "lowest_rate": lowest}
 
 
-def crosscorr_session(s, max_lag=11.0, margin=2.0):
+def crosscorr_session(s, max_lag=11.0, margin=2.0, lag_axis="frames"):
     """somatic-inhibition correlations_exp.compute_corrs, cross-correlogram E (pyramidal
-    mean) against I (all other cells), summed over non-movement periods."""
+    mean) against I (all other cells), summed over non-movement periods. Positive lag is E
+    after I. lag_axis "frames": (j - w) / fs for output index j, zero lag at j = w; "code":
+    the code's linspace, shifted by half a frame (see the module docstring)."""
     fs = s["movie_rate"]
     w = int(fs * max_lag) + 1
     ras = s["active"].T.astype(float)
@@ -670,7 +687,10 @@ def crosscorr_session(s, max_lag=11.0, margin=2.0):
         y = ic[a:b]
         cc += signal.correlate(x, y, mode="valid")[: 2 * w]
         used += 1
-    lags = np.linspace(-(cc.size // 2) / fs, (cc.size // 2) / fs, cc.size)
+    if lag_axis == "code":
+        lags = np.linspace(-(cc.size // 2) / fs, (cc.size // 2) / fs, cc.size)
+    else:
+        lags = (np.arange(cc.size) - w) / fs
     return lags, cc, used
 
 
@@ -684,3 +704,112 @@ def lognorm_fit(durations, max_lag=15.0, n_bins=50):
     f = lambda t, sigma, mu: stats.lognorm.pdf(t, s=sigma, scale=np.exp(mu))  # noqa: E731
     (sigma, mu), _ = optimize.curve_fit(f, ctr, vals / norm, sigma=err, p0=[1.0, 0])
     return mu, sigma
+
+
+# ---------------------------------------------------------------- LIF model
+
+LIBCONFIG_URL = "https://github.com/hyperrealm/libconfig/archive/refs/tags/v1.7.3.tar.gz"
+LIBCONFIG_SHA256 = "68757e37c567fd026330c8a8449aa5f9cac08a642f213f2687186b903bd7e94e"
+
+
+def build_lif(files, workdir):
+    """Build the LIF extension of somatic-inhibition in workdir and return the directory that
+    holds the module. files maps the archive's paths to their bytes. libconfig is compiled
+    from its release tarball, checked against LIBCONFIG_SHA256, as a static library; the
+    extension is compiled as its setup.py does (-O3 -march=native), with -DNDEBUG as a
+    setuptools build adds it: without it the assertion in gen_conmat (utils.cpp line 190)
+    stops every run in which a neuron draws itself as a presynaptic partner."""
+    import hashlib
+    import os
+    import subprocess
+    import sysconfig
+    import tarfile
+    os.makedirs(workdir, exist_ok=True)
+    blob = _get(LIBCONFIG_URL).content
+    digest = hashlib.sha256(blob).hexdigest()
+    if digest != LIBCONFIG_SHA256:
+        raise RuntimeError(f"libconfig tarball has SHA-256 {digest}")
+    with tarfile.open(fileobj=io.BytesIO(blob)) as tf:
+        tf.extractall(workdir, filter="data")
+    src = os.path.join(workdir, "libconfig-1.7.3")
+    prefix = os.path.join(workdir, "libconfig")
+    run = lambda cmd: subprocess.run(cmd, check=True, capture_output=True, text=True)  # noqa: E731
+    run(["cmake", "-S", src, "-B", os.path.join(src, "build"), "-DCMAKE_POLICY_VERSION_MINIMUM=3.5",
+         f"-DCMAKE_INSTALL_PREFIX={prefix}", "-DBUILD_EXAMPLES=OFF", "-DBUILD_TESTS=OFF",
+         "-DBUILD_SHARED_LIBS=OFF", "-DCMAKE_POSITION_INDEPENDENT_CODE=ON"])
+    run(["cmake", "--build", os.path.join(src, "build"), "-j4"])
+    run(["cmake", "--install", os.path.join(src, "build")])
+    lif_src = os.path.join(workdir, "liblif")
+    os.makedirs(lif_src, exist_ok=True)
+    for k, v in files.items():
+        if k.startswith("src/liblif/"):
+            with open(os.path.join(lif_src, os.path.basename(k)), "wb") as fh:
+                fh.write(v)
+    out = os.path.join(workdir, "lifsimu" + sysconfig.get_config_var("EXT_SUFFIX"))
+    run(["g++", "-DNDEBUG", "-O3", "-march=native", "-shared", "-fPIC",
+         f"-I{sysconfig.get_paths()['include']}", f"-I{np.get_include()}",
+         f"-I{os.path.join(prefix, 'include')}",
+         os.path.join(lif_src, "simlifmodule.cpp"), os.path.join(lif_src, "utils.cpp"),
+         os.path.join(prefix, "lib", "libconfig++.a"), "-o", out])
+    return workdir
+
+
+def lif_set_inh(conf, inh):
+    """lif_simulation.run_twitch and model_corrs: the parameters of an inhibition strength."""
+    d = conf["dynamics"]
+    for k in ("j_ei", "he0", "hi0", "je_twi", "ji_twi"):
+        d[k] = d[f"{k}_{inh}"]
+
+
+def lif_run(args):
+    """One call of lifsimu.simu, for a process pool. args: (module directory, conf, t_stop
+    key, stimulus duration in s or None for no input, seed). Returns the binned output
+    (time in ms, E and I active fractions, ...), as lif_simulation.py gets it."""
+    import os
+    import sys
+    mod_dir, conf, t_key, dur, rng_seed = args
+    # the extension prints its parameters on each call; keep them out of the notebook
+    devnull = os.open(os.devnull, os.O_WRONLY)
+    os.dup2(devnull, 1)
+    if mod_dir not in sys.path:
+        sys.path.insert(0, mod_dir)
+    import lifsimu
+    sp = conf["simu"]
+    tspan = np.arange(-sp["pre_time"], sp[t_key], sp["dt"])
+    ff = np.zeros(tspan.size)
+    if dur is not None:
+        ff[(tspan > 0) & (tspan < dur * 1000)] = 1
+    sp["rng_seed"] = int(rng_seed)
+    return lifsimu.simu(tspan, ff, conf)
+
+
+def lif_calcium(conf, x):
+    """lif_simulation.calcium_ker and its convolution ('same')."""
+    tau, wb = conf["simu"]["tau_calcium"], conf["simu"]["w_bin"]
+    r = np.arange(-20000.0, 20000.0, wb)
+    ker = np.exp(-r / tau) / tau * wb
+    ker[r < 0] = 0
+    return signal.convolve(x, ker, mode="same")
+
+
+def lif_cross(conf, bin_resp):
+    """lif_simulation.model_corrs after the simulation: E-I cross-correlogram of the
+    calcium-convolved, mean-centred population activities. Returns the lag (s, positive: E
+    after I, from the output index) and the code's own axis (tspan_cross reversed, as
+    compute_corrs plots it), with the correlogram divided by its maximum."""
+    mask = bin_resp[:, 0] >= 0
+    pe = bin_resp[mask, 1] - np.mean(bin_resp[mask, 1])
+    pi = bin_resp[mask, 2] - np.mean(bin_resp[mask, 2])
+    pe = lif_calcium(conf, pe)
+    pi = lif_calcium(conf, pi)
+    t = bin_resp[mask, 0] * 1e-3
+    win = conf["simu"]["corr_window"]
+    lr = (t > win) & (t < t[-1] - win)
+    cc = signal.correlate(pi, pe[lr], mode="valid")
+    cc /= np.max(cc)
+    m0 = int(np.nonzero(lr)[0][0])
+    dt = conf["simu"]["w_bin"] * 1e-3
+    lags = (m0 - np.arange(cc.size)) * dt
+    code_t = np.copy(t[: cc.size])
+    code_t -= code_t[-1] // 2
+    return lags, code_t[::-1], cc
