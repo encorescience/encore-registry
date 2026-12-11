@@ -21,6 +21,15 @@ provenance:
     platform: GitHub Actions
     url: https://github.com/encorescience/encore-registry/actions/runs/48760786078
 inputs:
+- what: Allen Mouse Brain Common Coordinate Framework v3 (Wang et al. 2020, doi:10.1016/j.cell.2020.04.007),
+    annotation volume of the 2017 release at 25 um, read from
+    https://download.alleninstitute.org/informatics-archive/current-release/mouse_ccf/annotation/ccf_2017/annotation_25.nrrd,
+    and the structure ontology from https://api.brain-map.org/api/v2/structure_graph_download/1.json.
+    Used to name the areas of midbrain units from their coordinates (ccf-coordinates-link). The
+    paper registered its recording sites to this atlas (Methods, Histology analysis).
+  source: Allen Institute, CCFv3 2017 release; pinned by content, annotation_25.nrrd SHA-256
+    c620cbcc562183e4dcd40250d440130501781f74b41de35b1c1bdabace290c42 and ontology SHA-256
+    b5f0d024d1df09ee18aef15093f55240f4a70b3924ee9689add612dadff80386, checked by the helper
 - what: Session_spreadsheet.csv of the paper's example code (animal, session, experiment, recording
     site, number of units and the sessions marked for the Figure 6 session-based analysis), used to
     compare unit counts per session and as the variant session set of fig6e-stimulation-mode-switch.
@@ -28,7 +37,7 @@ inputs:
     52dc9da06651c34402fb75f69eea4891a1245447
 outcomes:
 - claim: fig1-selective-neurons
-  outcome: partially_reproduced
+  outcome: not_reproduced
   notebook: reproduce_inagaki_2022.ipynb
   output: claim:fig1-selective-neurons
   measured:
@@ -40,8 +49,10 @@ outcomes:
     delay-selective and 2103 (0.442) response-selective, outside the tolerances of 1926 and 2641;
     over five seeds 1390 to 1415 and 2087 to 2120. With cells below 2 spikes/s excluded the pool is
     2852 cells, with 1183 (0.415) and 1585 (0.556) selective; the response fraction is within 10% of
-    0.514 and the delay fraction is above the upper bound of 0.4125. The effect is present in every
-    mouse, at a lower rate than the paper's under the full pool.
+    0.514 and the delay fraction is above the upper bound of 0.4125. That reading cannot give the
+    paper's pool of 5136, so it is not taken as a match. The dandiset holds 5526 ALM units and 4873
+    putative pyramidal ones, against 6030 and 5136 in the paper, so part of the paper's pool was not
+    deposited. Selective cells are found in every mouse, at a lower rate than the paper's.
   deviations:
   - Putative pyramidal cells are the units labelled "regular spiking" in the files, which are
     exactly the ALM units with trough-to-peak width above 0.5 ms (data check).
@@ -74,15 +85,21 @@ outcomes:
     (33.5 to 45.7) with held-out trials and the ratio averaged over time, 41.1% with squares summed
     first, and 57.5% and 58.4% with all 40 trials; five seeds move each by less than 0.3. None is in
     65.3 to 76.0%. The smoothing of the rates is not stated for Figure 1F, and it changes the
-    outcome (held-out, mean over time, 200 iterations) 5 ms 25.9%, 10 ms 39.8%, 50 ms 68.5%, 100 ms
-    75.4%; the last two lie in the paper's interval. The question is put to the paper's authors
-    (findings).
+    outcome. Crossed with the four readings (200 iterations each), 5 ms gives 25.9 to 43.1%, 10 ms
+    39.8 to 58.3%, 50 ms 68.5 to 81.5% and 100 ms 75.2 to 86.8%; the held-out readings lie in the
+    paper's interval with 50 and 100 ms, the all-40 readings above it. The time courses dip in the
+    100 ms after the Go cue under every smoothing. The question is put to the paper's authors
+    (findings), and whether the claims file's 10 ms filter applies to Figure 1F is asked of a
+    reader (questions/inagaki-2022.yaml).
   deviations:
   - Assumption. The rates are smoothed with the 10 ms causal boxcar that the Methods give for
     projections in the cell-pooled analysis (Coding direction analysis, paragraph 3, "Projections
     are boxcar filtered (causal, 10 ms window)"), the paragraph that defines selectivity explained.
     The paper also smooths PSTHs with 5 ms (zoomed around the Go cue) or 100 ms (all epochs)
-    boxcars (Extracellular recording analysis, paragraph 6); those readings are shown.
+    boxcars (Extracellular recording analysis, paragraph 6); those readings are shown. The 10 ms
+    sentence follows one on Figures 1G, 5E and 5F, so it may not cover Figure 1F (verifier, round
+    1); the claims file's opening comment applies it to the cell-pooled analysis, which the
+    criterion names.
   - Directions orthogonalized in the order CD_delay, CD_response, D_go, D_ramp, as the criterion
     sets.
 - claim: figs1i-activity-explained
@@ -93,9 +110,9 @@ outcomes:
   measured: 67.6
   notes: With the 10 ms boxcar, activity explained by the four modes is 67.3% to 68.2% under the four
     readings (trial types summed or averaged, ratio averaged over time or squares summed), with
-    2.5 to 97.5% bounds of about 63 to 72%, against 84.8 to 89.6%. Under other smoothings (trial
-    types summed, mean over time) 5 ms 55.0%, 50 ms 84.7%, 100 ms 89.0% (87.1 to 90.8), the last
-    inside the paper's interval.
+    2.5 to 97.5% bounds of about 63 to 72%, against 84.8 to 89.6%. Under other smoothings the four
+    readings give 54.7 to 56.6% (5 ms), 83.4 to 84.7% (50 ms) and 88.2 to 89.0% (100 ms), the last
+    inside the paper's interval under every reading. Asked with fig1f-selectivity-explained.
   deviations:
   - Assumption, as for fig1f-selectivity-explained (10 ms causal boxcar).
   - The baseline is the mean rate in the 0.6 s before sample onset of each cell's held-out trials of
@@ -197,7 +214,7 @@ outcomes:
   - Early-lick trials are excluded from both conditions; the Methods pool correct, incorrect and
     no-lick trials.
 - claim: fig2-silenced-cell-depth
-  outcome: not_reproduced
+  outcome: partially_reproduced
   notebook: reproduce_inagaki_2022.ipynb
   output: claim:fig2-silenced-cell-depth
   measured:
@@ -205,17 +222,24 @@ outcomes:
   - 117
   notes: Strongly silenced cells (p < 0.001, decrease) lie at 792 +/- 187 um (window (0, 1.0) s, one
     test), deeper than all pyramidal cells (747 +/- 198 um), and within 821 +/- 185 um under every
-    reading (782 to 795 um), but there are 117 of them (95 to 135 under the readings) against 56.
+    reading (782 to 795 um), but there are 117 of them (95 to 135 under the readings) against 56. The
+    depth holds and the count does not. The depth tolerance, the paper's SD, does not discriminate, as
+    the mean depth of all PT-session pyramidal cells (747 um) is within it too.
   deviations:
   - Depth is the electrodes table's z, which is described in mm and holds micrometres (finding).
 - claim: fig2g-ptlower-cdresponse-not-dgo
   outcome: reproduced
+  seed_sensitive: true
   notebook: reproduce_inagaki_2022.ipynb
   output: claim:fig2g-ptlower-cdresponse-not-dgo
   notes: 26 included sessions, 4 mice. Lick-right CD_response change 0.376 in control against -0.095
     in silencing (all outcomes, p = 0.010; 0.010 to 0.023 over five seeds; correct trials p < 0.001).
-    D_go change 0.882 against 0.790 (p = 0.251; 0.159 to 0.298; correct trials 0.253). Inclusion
-    reading (b), 27 sessions, gives p = 0.006 and 0.249.
+    D_go change 0.882 against 0.790 (p = 0.251; 0.159 to 0.298; correct trials 0.253), and in
+    lick-left trials 0.895 against 0.752 (p = 0.076; 0.018 to 0.095). Correct trials, five seeds,
+    CD_response p = 0.000 to 0.006 and D_go p = 0.115 to 0.276 (lick-right), 0.021 to 0.135
+    (lick-left). Under seed +2000 the lick-left D_go change is lower during silencing (p = 0.018 all
+    outcomes, 0.021 correct trials), which the absence test counts as an effect, so the outcome
+    depends on the split. Inclusion reading (b), 27 sessions, gives p = 0.006 and 0.249.
   deviations:
   - Contralateral trials are taken as lick-right trials, from the paper's statement that recordings
     were in the left hemisphere; the files give y = 1.5 ("Right; mm") for every ALM unit, which
@@ -254,7 +278,12 @@ outcomes:
   blocked_by: data_missing
   notes: The dandiset holds no thalamus recordings (unit locations are ALM, MB and SC only; cell
     finding-missing-recordings), and the paper's code spreadsheet lists none. The 611 thalamus
-    neurons of Guo et al. (2017) have no archive named in the paper.
+    neurons of Guo et al. (2017) have no archive named in the paper. The ALM part alone, the time
+    when 1% of 4762 analysed ALM cells have increased their rate, is 12.0 ms (reading a; bootstrap
+    11.9 +/- 1.8 ms) and 13.0 ms (reading b; 13.6 +/- 2.2 ms), against 25.0 +/- 0.8 ms (cell
+    variant:fig3b-thalamus-earlier-than-alm). The latency procedure marks 0.8% (a) and 0.55% (b) of
+    cells without any change as go-up under 15 ms (synthetic check), close to the 1% point, so the
+    paper's procedure must differ in a way the Methods do not show.
 - claim: fig3c-short-latency-segregated
   outcome: blocked
   blocked_by: data_missing
@@ -293,18 +322,57 @@ outcomes:
   outcome: blocked
   blocked_by: data_missing
   notes: Slice recordings are not in the dandiset (no intracellular data).
+- claim: ccf-coordinates-link
+  outcome: partially_reproduced
+  notebook: reproduce_inagaki_2022.ipynb
+  output: claim:ccf-coordinates-link
+  measured: 5
+  notes: Read as CCFv3 micrometres (x anterior-posterior, y medial-lateral, z dorsal-ventral), 2124
+    of the 2126 midbrain units with coordinates fall inside the brain. PPN/MRN is the most common of
+    the paper's areas in the PPN recordings (208 of 520 units), the CamKII+ (163 of 357) and the Syn+
+    perturbation sessions (48 of 212), whose commonest structures are MRN, PRNr and PPN; the SC
+    recording sessions hold 244 SC units (SCiw, SCig, SCdg), with MRN, PRNr and SNr below them. The
+    other assignment of the axes puts SC-session units in CA3, CA1 and the dentate gyrus. The count
+    check fails, 5 NLL units with at least 40 correct trials per direction against 23 in the paper,
+    and 316 of 2442 midbrain units have no coordinates (finding). The placement holds and the count
+    does not.
+  deviations:
+  - The paper's areas are taken as Allen structures with their descendants, PPN/MRN as PPN and MRN,
+    PRN as PRNr and PRNc, MGB as MG, SC as SCs and SCm; the paper does not list the structures it
+    grouped.
+  - Coordinates are rounded to the nearest 25 um voxel; units within a voxel of a border may fall in
+    the neighbouring structure.
 - claim: fig5a-fast-go-responses
-  outcome: blocked
-  blocked_by: metadata_insufficient
-  notes: Midbrain units are labelled only "MB" (1089 units) or "SC" (1353); the areas NLL, PRN, MGB and
-    PPN/MRN are not given for any unit (cell finding-no-area-labels). Each unit has coordinates that
-    look like Allen CCF micrometres, but no registration or atlas is given with them, and assigning
-    areas from an atlas would bring in data the claims file does not name.
+  outcome: reproduced
+  seed_sensitive: true
+  notebook: reproduce_inagaki_2022.ipynb
+  output: claim:fig5a-fast-go-responses
+  notes: Areas from the units' Allen CCF coordinates (ccf-coordinates-link, which holds only in part).
+    Under latency reading (a), at the claim's seed, NLL has 1 go-up cell under 15 ms of 5 cells,
+    PRN 38 of 208, MGB 2 of 5 and PPN/MRN 52 of 704; under reading (b) NLL has 0, PRN 29, MGB 1 and
+    PPN/MRN 44. Over five seeds NLL has 0 to 2 such cells under (a) and 0 or 1 under (b); under seed
+    +2000 it has none under either reading. NLL and MGB rest on 5 cells each from one session each
+    (HI194_051719, SC391203_102017), where the procedure marks a cell without change as a go-up cell
+    under 15 ms with probability 0.008 (a) or 0.0055 (b), so the NLL and MGB parts are weak. The same
+    procedure puts the ALM 1%-of-cells latency at 12 to 13 ms against the paper's 25 ms (fig3b
+    notes), so it marks more early cells than the paper's procedure.
+  deviations:
+  - All units of every midbrain session with at least 40 correct trials per direction are used, in
+    unperturbed correct trials; the paper names no cell-type rule for midbrain units.
 - claim: figs5d-ppn-fast-fraction
-  outcome: blocked
-  blocked_by: metadata_insufficient
-  notes: Depends on fig5a-fast-go-responses; PPN/MRN units cannot be told apart from other midbrain
-    units.
+  outcome: not_reproduced
+  notebook: reproduce_inagaki_2022.ipynb
+  output: claim:figs5d-ppn-fast-fraction
+  measured:
+  - 8.38
+  - 0.28
+  notes: Of 704 PPN/MRN cells (areas from the Allen CCF, ccf-coordinates-link), 8.38% are go-up
+    cells under 15 ms with latency reading (a) and 6.11% with (b) (8.1 to 8.5% and 5.3 to 6.4% over
+    five seeds), above 4.5 +/- 0.45%; the procedure puts 0.8% and 0.55% of cells without change
+    there. Go-down cells under 15 ms are 0.28% (a; 0.28 to 0.71% over seeds) and 0% (b); all go-down
+    cells 9.09% (a) and 0.43% (b). Neither go-down reading is within 0.15 +/- 0.015% under either
+    latency reading. The procedure marks more early cells than the paper's (fig3b notes), which may
+    account for part of the excess.
 - claim: fig5d-subcortical-earlier-than-thalamus
   outcome: blocked
   blocked_by: data_missing
@@ -319,7 +387,11 @@ outcomes:
 - claim: fig5f-cdresponse-simultaneous-later
   outcome: blocked
   blocked_by: data_missing
-  notes: Depends on fig5e-dgo-ppn-first.
+  notes: Depends on fig5e-dgo-ppn-first. The per-area part alone, run on the dandiset's areas
+    (cell variant:fig5f-cdresponse-simultaneous-later, 226 cells with replacement, 1000 iterations),
+    holds in each, with median D_go and CD_response latencies 9.0 and 50.0 ms in PPN/MRN, 15.0 and 40.0
+    ms in SC, 7.0 and 48.0 ms in PRN, CD_response later in every iteration. The comparison across
+    areas needs thal-ALM and SNr units of Guo et al. (2017), which are not available.
 - claim: fig5e-ppn-before-thalamus
   outcome: blocked
   blocked_by: data_missing
@@ -331,7 +403,12 @@ outcomes:
     recording sessions hold 8801 trials of PhotostimulationType 9, described only as "All other
     conditions used mainly for exploration"; in some SC mice nearly all of them are no-response
     trials (cell finding-code9-undocumented), which suggests they include these trials, but which
-    trials had which tone is not recorded.
+    trials had which tone is not recorded. By the time from delay onset to the Go cue, the code-9
+    trials of the SC recordings are 1476 at 1.2 s (56% hit) and 3416 at 2.45 to 3.05 s (63% no
+    response), with smaller groups at other delays; the PPN recordings have 2003 at 1.2 s, 823 at
+    1.25 to 1.95 s and 887 at 1.95 to 2.45 s, with 75 to 78% hits in each. No trial column names the
+    tone (the cell prints every column), so the different-tone trials cannot be told from
+    omitted-cue trials or delayed-cue trials.
 - claim: figs5g-thalamus-cue-specific
   outcome: blocked
   blocked_by: data_missing
@@ -342,9 +419,12 @@ outcomes:
   notebook: reproduce_inagaki_2022.ipynb
   output: claim:fig6b-stimulation-triggers-licks
   notes: First lick within 0.6 s of the stimulation time in 0.039 of stimulation trials (n = 3271)
-    and 0.015 of Go cue omitted trials (n = 3072), 77 sessions, 19 mice. p = 0.000 under the claim's
-    seed, and 0.003, 0.001, 0.002 and 0.003 under the four others, so the criterion's p < 0.001 holds
-    only under the claim's seed. The increase exceeds 0.05 in 3 of 19 mice.
+    and 0.015 of Go cue omitted trials (n = 3072), 77 sessions, 19 mice. With the paper's 1000
+    iterations p = 0.000 under the claim's seed, and 0.003, 0.001, 0.002 and 0.003 under the four
+    others, so the criterion's p < 0.001 holds only under the claim's seed. With 10,000 iterations p
+    is 0.0016 under the claim's seed and 0.0016, 0.0020, 0.0008 and 0.0009 under the others, so the
+    p-value lies near 0.001, and 1000 iterations cannot settle on which side. The increase exceeds
+    0.05 in 3 of 19 mice.
   deviations:
   - In codes 1 and 2 the LickEarly flag marks every trial with a lick between T_delay + 1.2 s and
     the delayed Go cue, the licks Figure 6B counts. Early lick is therefore a first lick between
@@ -355,7 +435,8 @@ outcomes:
   notes: The direction of the stimulation-triggered lick is not in the dandiset. The 128 stimulation
     trials with a first lick in the window are all flagged early lick and have every outcome column
     at 0 (cell variant:fig6c-stimulation-correct-direction), so neither the lick direction nor the
-    instructed trial type is known.
+    instructed trial type is known. The trial table has no other column that could hold them (cell
+    finding-early-lick-trial-type prints every column with its description).
 - claim: figs6g-unilateral-correct-direction
   outcome: blocked
   blocked_by: data_missing
@@ -375,8 +456,9 @@ outcomes:
     0.242 in 116 stimulation-followed-by-lick trials against 0.085 in omitted trials, p = 0.295
     (0.116 to 0.286 over five seeds); after the Go cue it is 0.553. The 23 spreadsheet sessions give
     p = 0.671. The CD_response and CD_delay parts cannot be computed, as none of the 116 trials has
-    a trial type in the dandiset; unsigned, the CD_response change is -0.037 against 0.054 (p =
-    0.706).
+    a trial type in the dandiset; unsigned on both sides, the CD_response change is -0.037 against
+    0.065 (p = 0.722), a variant that does not measure the selective change. Many of the 33 sessions
+    contribute one or two stimulation-followed-by-lick trials (116 in all).
   deviations:
   - Assumption. "Sessions with stimulation-triggered licks" is read as included sessions with at
     least one stimulation trial followed by a lick (33 sessions, against 21 in the paper); the
@@ -384,13 +466,15 @@ outcomes:
   - Trial classes from the first lick, within 0.6 s of the stimulation time (Methods, Behavioral
     analysis, paragraph 2).
 - claim: fig6e-no-lick-and-omitted
-  outcome: not_reproduced
+  outcome: partially_reproduced
   notebook: reproduce_inagaki_2022.ipynb
   output: claim:fig6e-no-lick-and-omitted
-  notes: The D_go change in stimulation trials without lick (0.289 at 50 ms, 0.199 at 100 ms) is not
-    smaller than with lick (0.242, 0.220). The omitted-trial bootstrap intervals include 0 (D_go
-    -0.049 to 0.248 and -0.049 to 0.116; CD_response -0.037 to 0.166 and -0.084 to 0.057), so the
-    second part holds. The CD_response comparison with lick trials is unsigned, as in fig6e.
+  notes: The second part holds, the first does not. The omitted-trial bootstrap intervals include 0
+    (D_go -0.049 to 0.248 and -0.049 to 0.116; CD_response -0.037 to 0.166 and -0.084 to 0.057). The
+    D_go change in stimulation trials without lick (0.289 at 50 ms, 0.199 at 100 ms) is not smaller
+    than with lick at 50 ms (0.242) and barely smaller at 100 ms (0.220). The CD_response change,
+    unsigned for both since the lick trials have no trial type, is -0.036 without and -0.037 with
+    lick at 50 ms.
 - claim: figs6n-dgo-predicts-licks
   outcome: not_reproduced
   notebook: reproduce_inagaki_2022.ipynb
@@ -474,7 +558,6 @@ outcomes:
   - Sessions of both recording sites (ALM and midbrain) are pooled, as for fig7b.
 - claim: fig7c-ppn-cells-perturbed
   outcome: not_reproduced
-  assumed: true
   notebook: reproduce_inagaki_2022.ipynb
   output: claim:fig7c-ppn-cells-perturbed
   measured:
@@ -487,10 +570,14 @@ outcomes:
     to 76. Excited during the laser 61 and silenced 11 (reading a, window a), 55 and 15 (window b);
     reading b gives 42 and 7, 40 and 9; the paper has 23 and 13. The Go cue response in perturbation
     trials has medians 0.0 to 1.2 spikes/s against 4.7 to 7.6 in control; in excited cells it is
-    still above 0 by signed rank in three of four combinations (p = 0.034 to 0.046).
+    still above 0 by signed rank in three of four combinations (p = 0.034 to 0.046). Restricted to
+    the 109 analysed cells the Allen CCF places in PPN/MRN (a variant; ccf-coordinates-link), 32
+    (a) or 17 (b) are fast go-up cells, of which 25 or 12 are excited and 6 or 3 silenced in window
+    (a), still apart from the paper's counts. The dandiset holds fewer units than the paper's
+    spreadsheet in these sessions (cell finding-midbrain-units-missing), which bears on any count.
   deviations:
-  - Assumption. All midbrain units of the CamKII+ perturbation sessions, labelled only "MB", are
-    taken as PPN/MRN cells; the dandiset has no finer area labels.
+  - The criterion's midbrain units are all units labelled "MB" in the CamKII+ perturbation
+    sessions; a variant restricted to units placed in PPN/MRN by the Allen CCF is shown.
   - The latency search runs to 0.6 s after the Go cue (a standard choice; the bound is not stated
     and affects only cells whose first alpha = 0.001 crossing is later).
 - claim: fig7c-alm-go-response-lost
@@ -513,17 +600,21 @@ outcomes:
     (lick-left, p = 0.294); over five seeds p ranges 0.011 to 0.512 and 0.000 to 0.548. The
     lick-right CD_response change is -0.290 against -0.063 (p = 0.871; 0.871 to 0.999 over seeds), so
     the CD_response part fails under every seed. CD_delay 100 ms, p = 0.182 (lick-right) and 0.037
-    (lick-left).
+    (lick-left). The negative control CD_response change comes from the data, as the held-out control
+    lick-right trials hold 424 errors and 268 no-lick trials among 1187; with correct trials only
+    the control change is -0.139 (p = 0.539), and with CD_response also orthogonalized to D_go it
+    is -0.045 (p = 0.752). The session-median CD_response of correct lick-right control trials
+    rises mainly after 100 ms (0.79 at 5 ms, 1.22 at 155 ms). Cosines between CD_response and D_go
+    range from -0.81 to 0.62 across sessions.
 - claim: fig7e-attenuation-predicts-no-lick
   outcome: not_reproduced
   assumed: true
-  seed_sensitive: true
   notebook: reproduce_inagaki_2022.ipynb
   output: claim:fig7e-attenuation-predicts-no-lick
   notes: The Go cue D_go coefficient is positive (0.470 standardized, lick within 0.6 s) but not
-    significant, p = 0.306 (reading a) and 0.319 (b). With a lick by 1.5 s, p = 0.179 and 0.180.
-    Under seeds +1000 and +2000 the 1.5 s variant gives p = 0.035 to 0.043, so the outcome depends on
-    the draw; the 0.6 s lick never reaches p < 0.05 (0.063 to 0.319).
+    significant, p = 0.306 (reading a) and 0.319 (b), and 0.063 to 0.319 over five seeds. A lick by
+    1.5 s, a variant of the author and not a criterion reading, gives p = 0.179 and 0.180 under the
+    claim's seed and 0.035 to 0.043 under seeds +1000 and +2000.
   deviations:
   - Assumption. Lick is a first lick within 0.6 s of the Go cue, as in fig7b reading (a); the 1.5 s
     window is shown. The trials are held-out control and perturbation trials (codes 3 and 5) of the
@@ -584,8 +675,9 @@ findings:
   notebook: reproduce_inagaki_2022.ipynb
   output: finding-no-area-labels
   statement: Midbrain units are labelled only "MB" or "SC". The paper's areas (PPN/MRN, NLL, PRN, MGB,
-    SC and others, from CM-DiI tracks registered to the Allen CCF) are not given, so the Figure 5
-    analyses by area cannot be made.
+    SC and others, from CM-DiI tracks registered to the Allen CCF) are not given. They can be
+    recovered from the units' coordinates read as Allen CCF micrometres, which the files do not say
+    they are (finding-coordinates-units).
 - kind: metadata_error
   severity: minor
   notebook: reproduce_inagaki_2022.ipynb
@@ -593,7 +685,9 @@ findings:
   statement: The electrodes table describes x, y and z as mm (anterior from bregma, right, depth). ALM
     units hold x = 2.5 and y = 1.5 for every unit and z in micrometres (266 to 961); midbrain units
     hold values in the thousands (x near 9900, y near 4900, z 3400 to 4400), micrometres in what
-    looks like Allen CCF space, not bregma. The recording hemisphere is not given.
+    looks like Allen CCF space, not bregma. Read as CCFv3 (x anterior-posterior, y medial-lateral, z
+    dorsal-ventral) they place the units in the targeted midbrain structures (ccf-coordinates-link).
+    The recording hemisphere is not given.
 - kind: metadata_insufficient
   severity: major
   notebook: reproduce_inagaki_2022.ipynb
@@ -611,8 +705,9 @@ findings:
   output: finding-code9-undocumented
   statement: PhotostimulationType 9 is described only as "All other conditions used mainly for
     exploration", yet makes up 8801 trials of the midbrain recordings; in SC mice 44% of them are
-    no-response trials. The different-tone and Go cue omitted trials of Figure 5G cannot be
-    identified.
+    no-response trials. Its trials mix several times from delay onset to the Go cue (in the SC
+    recordings 1476 at 1.2 s and 3416 at 2.45 to 3.05 s), and no column names the tone, so the
+    different-tone and Go cue omitted trials of Figure 5G cannot be identified.
 - kind: metadata_error
   severity: major
   notebook: reproduce_inagaki_2022.ipynb
@@ -658,3 +753,380 @@ findings:
 - kind: paper_inconsistency
   statement: The number of mice with unilateral injection is 3 in the Results and 4 in the Figure S6G
     legend; the dandiset holds 3 (HI173, HI188, HI189).
+- kind: data_missing
+  severity: major
+  notebook: reproduce_inagaki_2022.ipynb
+  output: finding-midbrain-no-coordinates
+  statement: 316 of 2442 midbrain units have no coordinates (x, y and z not a number), in 15
+    sessions, 13 of them without coordinates for any unit (for example HI209_080519, 27 units, and
+    SC005_122217, 47 units). These units cannot be placed in an area, so the Figure 5 analyses by
+    area lose 13% of the midbrain units.
+- kind: methods_unavailable
+  statement: Question for the paper's authors. How exactly is the single-neuron latency computed (the
+    counting window of the Poisson test, and any correction for testing every millisecond)? As the
+    Methods describe it, with a 5 ms or 1 ms count, the time at which 1% of 4762 ALM cells increase
+    their rate is 12 to 13 ms, against 25.0 +/- 0.8 ms in the paper, and 0.55 to 0.8% of simulated
+    cells without any change are marked as go-up cells under 15 ms.
+verifications:
+- date: 2026-12-11
+  kind: agent
+  by: Independent agent run by CatalystNeuro (Claude Code, claude-opus-5-5; separate context, did
+    not write the notebook)
+  reviewed: Round 1, the executed notebook with the conclusion cells and the summary removed, the
+    helper module and the claims file, with the paper's full text. The verifier checked the
+    archive's asset list and metadata for the blocked claims and tested neuron_latency and
+    mode_latency on synthetic inputs. It had no attempt record. Its report is
+    transcripts/inagaki-2022/verifier-1-report.md.
+  results:
+  - claim: fig1-selective-neurons
+    agrees: false
+    outcome: not_reproduced
+    reason: Cell 30, 4762 cells (pool within tolerance). 1404 delay-selective and 2103
+      response-selective, both outside tolerance; fractions 0.295 and 0.442 are also outside 10% of
+      0.375 and 0.514. The >=2 spikes/s reading gives 0.415 (just outside) and 0.556 (inside), but
+      its pool of 2852 does not fit the paper's 5136. Chance is 5% (S5C); the counts are far above
+      it. The dandiset has 5526 ALM units and 4873 putative pyramidal ones, against the paper's 6030
+      and 5136; part of the paper's pool was not deposited, and the notebook does not say so.
+    response: Outcome changed to not_reproduced, for the verifier's reason; the 2 spikes/s reading,
+      the only one under which a fraction matches, cannot give the paper's pool. The notebook now
+      prints the dandiset's ALM totals against the paper's and the notes say part of the pool was
+      not deposited.
+  - claim: fig1-selectivity-switch
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 31, 104 (a) and 96 (b) against 177 +/- 17.7, over five seeds 90 to 116. Scaled to a
+      4762-cell pool the target is still about 164.
+  - claim: fig1d-population-selectivity-correlation
+    agrees: true
+    outcome: reproduced
+    reason: Cell 41, within-delay r exceeds cross r for w_t and both trial types under both readings
+      (e.g. w_t 0.79 vs 0.41).
+  - claim: fig1f-selectivity-explained
+    agrees: false
+    outcome: partially_reproduced
+    reason: Criterion readings with the 10 ms boxcar give 39.9 to 58.4%, outside 65.3 to 76.0; the
+      result depends on the smoothing the paper leaves open, 25.9% (5 ms), 68.5% (50 ms), 75.4% (100
+      ms), and matches only under the 100 ms PSTH filter. The 10 ms causal boxcar comes from the
+      claims file's opening comment, but the Methods state it for the Figure 1G, 5E and 5F
+      projections only; the claims file misreads the paper here, and the outcome depends on a detail
+      the paper leaves open.
+    response: Kept not_reproduced, resting on the 10 ms assumption, and recorded the disagreement.
+      The criterion names the cell-pooled analysis of the opening comment, which includes the 10 ms
+      filter, and that filter is the one stated in the paragraph that defines selectivity explained;
+      the 5 ms reading (the paper's filter around the Go cue) gives 25.9%, so no single reading of
+      the paper's filters is clearly better supported. The reported misreading is added to
+      questions/inagaki-2022.yaml for a reader, and the question stays with the paper's authors
+      (findings). The notebook now crosses the four smoothings with every reading and prints the
+      time courses, as asked.
+  - claim: figs1i-activity-explained
+    agrees: false
+    outcome: partially_reproduced
+    reason: Cell 46, 67.3 to 68.2% under the four criterion readings, outside 84.8 to 89.6. Only the
+      100 ms smoothing gives 89.0 (cell 45).
+    response: Kept not_reproduced, resting on the same assumption as fig1f, with the disagreement
+      recorded and the question added for a reader. The table under fig1f now shows every reading
+      under each smoothing (100 ms gives 88.2 to 89.0%).
+  - claim: fig1g-mode-latencies
+    agrees: true
+    outcome: reproduced
+    reason: Cell 48, D_go 20.5 ms (1 ms bins) and 20.7 ms (2 ms), CD_response 30.4 and 30.6 ms. All
+      are inside the paper's intervals and stable across seeds.
+  - claim: figs1h-mode-angles
+    agrees: true
+    outcome: reproduced
+    reason: Cell 53, median angles 1.15, 1.90 and 2.00 x pi/4, all > pi/4, under both inclusion
+      readings and all seeds.
+  - claim: figs1j-mode-decoding
+    agrees: true
+    outcome: reproduced
+    reason: Cell 54, CD_delay AUC 0.80 and CD_response 0.80 (p about 1e-24); D_go AUC 0.49 (p =
+      0.75).
+  - claim: figs1l-trial-correlation
+    agrees: true
+    outcome: reproduced
+    reason: Cell 55, reading (a), lick-right; r = 0.179, above the shuffled 97.5th percentile
+      (0.022). r with D_go is -0.03.
+  - claim: fig2c-ptlower-silencing-licks
+    agrees: true
+    outcome: reproduced
+    reason: Cell 19, lick-right 0.953 to 0.442 and lick-left 0.910 to 0.393; p = 0/1000 for all
+      seeds.
+  - claim: figs2d-ptlower-lick-recovery
+    agrees: true
+    outcome: reproduced
+    reason: Cell 20, the difference in drops is 0.42 with p = 0 (also for each 3-mouse subset).
+      Silencing correct rate is 0.843, and > 0.72 in every mouse.
+  - claim: fig2e-ptlower-modulated-cells
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 33, 969 cells is within tolerance, but altered/silenced/excited counts are 343 to
+      400, 188 to 281 and 155 to 251 under every reading, against 248/150/129.
+  - claim: fig2-silenced-cell-depth
+    agrees: false
+    outcome: partially_reproduced
+    reason: Cell 34, depth 782 to 795 um is within 821 +/- 185, but the count is 95 to 135 against
+      56 +/- 5.6. The depth tolerance (+/-185 um, the SD) does not discriminate; the mean of all
+      PT-session pyramidal cells (747 um) also passes.
+    response: Outcome changed to partially_reproduced; the depth part holds and the count does not.
+      The notes and the conclusion say that the depth tolerance does not discriminate.
+  - claim: fig2g-ptlower-cdresponse-not-dgo
+    agrees: true
+    outcome: reproduced
+    reason: Cell 57, reading (b) correct trials; CD_response lick-right p = 0.0 and D_go p =
+      0.25/0.11. Reading (a) agrees at seed 0. D_go lick-left gives p = 0.018 at seed +2000 under
+      reading (a); reading (b) was run at one seed only.
+    response: Every combination of readings now runs under five seeds. Seed +2000 gives a lick-left
+      D_go p of 0.018 (all outcomes) and 0.021 (correct trials), which the absence test counts as an
+      effect, so the outcome is marked seed_sensitive.
+  - claim: figs2g-network-effect
+    agrees: true
+    outcome: reproduced
+    reason: Cell 70, both splits give PT-lower drops > 0 in both trial types and other cells
+      dropping in lick-right more than lick-left. The PT-lower set is 217 cells, not 150.
+  - claim: figs2ij-no-response-trials
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 58, D_go interval excludes 0 and CD_delay p = 0.042 (0.038 to 0.064 over seeds).
+      The CD_response lick-right drop is not significant, p = 0.08 (0.057 to 0.215).
+  - claim: fig6b-stimulation-triggers-licks
+    agrees: false
+    outcome: partially_reproduced
+    reason: Cell 22, 0.015 to 0.039, increase in the right direction. p is 0.000 at the claim's seed
+      but 0.001 to 0.003 at the other four, so p < 0.001 does not hold robustly. With 1000
+      iterations, p < 0.001 is a count of 0, and four of five seeds give 1 to 3; the true p is about
+      0.002. 19 mice (paper 20).
+    response: Kept reproduced, marked seed_sensitive, and recorded the disagreement. The protocol
+      takes the outcome under the claim's seed with the criterion as written, here the paper's
+      1000-iteration bootstrap, which gives 0 of 1000. The 10,000-iteration bootstrap the verifier
+      asked for gives p = 0.0016 under the claim's seed and 0.0008 to 0.0020 over the five seeds,
+      two of them below 0.001, so the data place p near the threshold without settling the side.
+  - claim: figs6h-stim-licks-decline
+    agrees: true
+    outcome: reproduced
+    reason: Cell 25, negative slope in 11 of 14 mice that licked to stimulation.
+  - claim: fig6e-stimulation-mode-switch
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 60, D_go 50 ms change, stim-with-lick vs omitted, p = 0.295 (0.12 to 0.29 over
+      seeds; 0.67 in the 23-session variant). The CD_response and CD_delay parts cannot be computed;
+      no stim-lick trial has a trial type (0 of 116). signed() negates CD_response for lick-left
+      trials only, so the untyped stim-lick trials are compared unsigned against signed omitted
+      trials and the cdr p-values are not meaningful. Reading sessions with stimulation-triggered
+      licks as at least one such trial gives 33 sessions (paper 21), many with 1 or 2 trials; both
+      session sets fail.
+    response: CD_response is now compared signed only when every trial of both classes has a trial
+      type, and unsigned on both sides otherwise (stimulation-followed-by-lick against omitted gives
+      p = 0.722, labelled as a variant that does not measure the selective change). The notes say
+      that many of the 33 sessions contribute one or two trials.
+  - claim: fig6e-no-lick-and-omitted
+    agrees: false
+    outcome: partially_reproduced
+    reason: Cell 61, omitted-trial intervals include 0 for D_go and CD_response. Stim-without-lick
+      D_go change is not smaller at 50 ms (0.289 vs 0.242 with lick).
+    response: Outcome changed to partially_reproduced; the omitted part holds and the
+      stimulation-without-lick part does not. The lick and no-lick CD_response changes are now both
+      unsigned.
+  - claim: figs6n-dgo-predicts-licks
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 62, 2 of 7 significant (1 to 2 over seeds) against 4 of 7; the rule allows a
+      difference of one.
+  - claim: figs6k-population-similarity
+    agrees: true
+    outcome: reproduced
+    reason: Cell 64, Go cue vs stim-lick r = 0.47, against 0.27 for Go cue vs omitted, stable over
+      seeds. Uses 125 cells (paper 211).
+  - claim: fig7b-perturbation-blocks-licks
+    agrees: true
+    outcome: reproduced
+    reason: Cell 27, 0.6 s reading; Syn+ and CamKII+ p = 0, Chat+ p = 0.86.
+  - claim: figs8c-licks-reduced-after-perturbation
+    agrees: true
+    outcome: reproduced
+    reason: Cell 28, reading (b); 0.794 vs 0.445, p = 0.025 to 0.034. Reading (a) cannot be computed
+      from first-lick times alone.
+  - claim: fig7c-ppn-cells-perturbed
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 36, 264 analysed (within tolerance), but 53 to 76 fast go-up cells against 45, 40
+      to 61 excited against 23 and 7 to 15 silenced against 13. Every MB unit is taken as PPN/MRN;
+      the dandiset holds 42 to 62% of the spreadsheet's units in these midbrain sessions, so the
+      counts are not comparable, and the unit coordinates may allow restriction to PPN/MRN, which
+      was not tried.
+    response: Added a variant restricted to the units the Allen CCF places in PPN/MRN (109 analysed
+      cells, 32 or 17 fast, 25 or 12 excited, 6 or 3 silenced), which still differs from the paper.
+      The criterion names midbrain units, so the assumption flag is removed; the notes say how the
+      missing units bear on the counts.
+  - claim: fig7c-alm-go-response-lost
+    agrees: true
+    outcome: reproduced
+    reason: Cell 38, 635 cells exactly. 44 go-up cells (44 to 52 over seeds). Perturbation/control
+      ratio is 0.43 (Syn+), 0.32 (CamKII+), 0.97 (Chat+). On a synthetic step at 20 ms
+      ia.neuron_latency and ia.mode_latency both return 21 ms, a 1 ms late bias; on null Poisson
+      input 2 to 3.4% of cells come out as go-up < 50 ms, inherent to the method, which inflates the
+      fast-cell counts in cells 36 and 38.
+    response: The synthetic checks are now in the notebook. Both functions report the end of the
+      1 ms bin in which a change is first seen (21 ms for a step at 20 ms), and 2.4% of unchanged
+      cells are go-up under 50 ms (0.8% and 0.55% under 15 ms); the conclusions of the fast-cell
+      claims (fig5a, figs5d, and the ALM latency of fig3b) cite these rates. Outcome unchanged.
+  - claim: fig7d-modes-go-response-lost
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 66, 100 ms, D_go p = 0.31/0.29. CD_response p = 0.87, and the control lick-right
+      change is itself negative (-0.29). Session-based CD_response is not orthogonalized to D_go, so
+      a non-selective change can leak into it; this was not investigated, and the test cannot pass
+      as built.
+    response: Added the session-median trajectories, the cosine of CD_response and D_go per session,
+      and two variants. With correct control trials only the change is -0.139, and with CD_response
+      orthogonalized to D_go it is -0.045, so the negative change is in the data; the control
+      lick-right trials hold 424 errors and 268 no-lick trials of 1187, and correct trials rise
+      along CD_response mainly after 100 ms. Outcome unchanged.
+  - claim: fig7e-attenuation-predicts-no-lick
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 67, coefficient positive but bootstrap p = 0.31/0.32 (0.6 s) and 0.18 (1.5 s) at
+      the claim's seed. Lick-window variants (0.6 s and 1.5 s) were added without being labelled as
+      the author's choice; two seeds reach p < 0.05 at 1.5 s, the claim's seed does not.
+    response: The output now labels the 0.6 s window as the adopted assumption and the 1.5 s window
+      as a variant of the author. Under the adopted window no seed reaches p < 0.05 (0.063 to
+      0.319), so seed_sensitive is removed.
+  - claim: fig7f-onset-not-correlated
+    agrees: true
+    outcome: reproduced
+    reason: Cell 68, p = 0.162 (0.08 to 0.49), so not significant as the criterion requires.
+      However, r = 0.76, driven by two outlier sessions; this is weak evidence of absence.
+  - claim: figs8f-sinusoidal-modulation
+    agrees: true
+    outcome: reproduced
+    reason: Cell 39, median 40 Hz increase is 27.1 (PPN/MRN) vs 1.0 (ALM), ranksum p = 2e-12.
+  - claim: fig1g-precede-tongue
+    agrees: true
+    outcome: blocked
+    reason: Block confirmed on the archive; all 263 assets are ecephys+ogen NWB files, and there is
+      no video.
+  - claim: fig6d-orofacial-onsets
+    agrees: true
+    outcome: blocked
+    reason: Block confirmed on the archive; all 263 assets are ecephys+ogen NWB files, and there is
+      no video.
+  - claim: figs1ef-conductance-increase
+    agrees: true
+    outcome: blocked
+    reason: Block confirmed on the archive; no whole-cell, slice, anatomy or FISH data.
+  - claim: fig4b-ppn-widespread-projection
+    agrees: true
+    outcome: blocked
+    reason: Block confirmed on the archive; no whole-cell, slice, anatomy or FISH data.
+  - claim: fig4d-ppnth-no-medulla
+    agrees: true
+    outcome: blocked
+    reason: Block confirmed on the archive; no whole-cell, slice, anatomy or FISH data.
+  - claim: figs4h-ppnth-glutamatergic
+    agrees: true
+    outcome: blocked
+    reason: Block confirmed on the archive; no whole-cell, slice, anatomy or FISH data.
+  - claim: figs4l-ppn-to-vm-synapses
+    agrees: true
+    outcome: blocked
+    reason: Block confirmed on the archive; no whole-cell, slice, anatomy or FISH data.
+  - claim: fig3-m1-latency-similar
+    agrees: true
+    outcome: blocked
+    reason: Block confirmed on the archive; no auditory-task sessions.
+  - claim: figs3d-auditory-task-latency-order
+    agrees: true
+    outcome: blocked
+    reason: Block confirmed on the archive; no auditory-task sessions.
+  - claim: figs7b-muscimol-blocks-licks
+    agrees: true
+    outcome: blocked
+    reason: Block confirmed on the archive; no auditory-task sessions.
+  - claim: figs7c-muscimol-alm-go-response
+    agrees: true
+    outcome: blocked
+    reason: Block confirmed on the archive; no auditory-task sessions.
+  - claim: figs7ik-fake-cue
+    agrees: true
+    outcome: blocked
+    reason: Block confirmed on the archive; no auditory-task sessions.
+  - claim: fig3c-short-latency-segregated
+    agrees: true
+    outcome: blocked
+    reason: Block confirmed on the archive; no thalamus units.
+  - claim: fig3e-alm-silencing-thalamus-delay
+    agrees: true
+    outcome: blocked
+    reason: Block confirmed on the archive; no thalamus units.
+  - claim: fig3f-thalamus-go-response-unchanged
+    agrees: true
+    outcome: blocked
+    reason: Block confirmed on the archive; no thalamus units.
+  - claim: figs5g-thalamus-cue-specific
+    agrees: true
+    outcome: blocked
+    reason: Block confirmed on the archive; no thalamus units.
+  - claim: fig5d-subcortical-earlier-than-thalamus
+    agrees: true
+    outcome: blocked
+    reason: Block confirmed on the archive; no thalamus units.
+  - claim: fig5e-ppn-before-thalamus
+    agrees: true
+    outcome: blocked
+    reason: Block confirmed on the archive; no thalamus units.
+  - claim: fig5e-dgo-ppn-first
+    agrees: true
+    outcome: blocked
+    reason: Block confirmed on the archive; no thalamus units.
+  - claim: fig6c-stimulation-correct-direction
+    agrees: true
+    outcome: blocked
+    reason: Consistent with cells 14 and 23, where early-lick trials have every outcome column at 0.
+      Printing the full trial table's columns would settle it.
+    response: The cell finding-early-lick-trial-type now prints every column of the trial table with
+      its description; none holds a lick direction or a trial type for these trials.
+  - claim: figs6g-unilateral-correct-direction
+    agrees: true
+    outcome: blocked
+    reason: Consistent with cells 14 and 23, where early-lick trials have every outcome column at 0.
+      Printing the full trial table's columns would settle it.
+    response: The cell finding-early-lick-trial-type now prints every column of the trial table with
+      its description; none holds a lick direction or a trial type for these trials.
+  - claim: figs6op-dgo-cddelay-shape-cdresponse
+    agrees: true
+    outcome: blocked
+    reason: Needs stim-lick trial types, so it stays blocked.
+  - claim: fig3b-thalamus-earlier-than-alm
+    agrees: false
+    reason: Partly testable but not tested; the ALM 1%-of-cells latency (25.0 +/- 0.8 ms) can be
+      computed from the tactile ALM data.
+    response: Computed in a variant cell; 12.0 ms (reading a) and 13.0 ms (b), against 25.0 +/- 0.8
+      ms. The claim stays blocked, as its comparison needs thalamus recordings.
+  - claim: fig5a-fast-go-responses
+    agrees: false
+    reason: Midbrain electrode coordinates look like Allen CCF um (cell 9; AP about 9900, ML about
+      4860, DV 3424 to 4392), which would allow area assignment; metadata_insufficient is not
+      established.
+    response: Tested. A link claim (ccf-coordinates-link) reads the coordinates in the Allen CCFv3
+      annotation volume, pinned by its SHA-256; the placement holds and the NLL count does not, so
+      the link holds in part. fig5a is reproduced under latency reading (a), sensitive to the seed.
+  - claim: figs5d-ppn-fast-fraction
+    agrees: false
+    reason: As fig5a; the coordinates would allow area assignment; metadata_insufficient is not
+      established.
+    response: Tested with the CCF areas; 8.38% (a) and 6.11% (b) of 704 PPN/MRN cells are fast go-up
+      cells against 4.5 +/- 0.45%, so not reproduced.
+  - claim: fig5f-cdresponse-simultaneous-later
+    agrees: false
+    reason: Partly testable but not tested; the per-area CD_response later than D_go part can be run
+      for SC and MB.
+    response: Run in a variant cell for PPN/MRN, SC and PRN; CD_response is later than D_go in every
+      iteration in each. The claim stays blocked, as the comparison across areas needs thal-ALM and
+      SNr units.
+  - claim: fig5g-ppn-cue-specific
+    agrees: false
+    reason: Code-9 trials in the SC recordings have 44% no-response (cell 15), which fits
+      different-tone or omitted-cue trials. This was not examined.
+    response: The cell finding-code9-undocumented now tabulates code-9 trials by the time from delay
+      onset to the Go cue, with outcomes, and prints the PhotostimulationType description and every
+      trial column. No column names the tone, so the different-tone trials cannot be identified, and
+      the claim stays blocked.

@@ -391,7 +391,9 @@ class SessionModes:
     checks used for session inclusion.
     """
 
-    def __init__(self, s, rng, rate_min=2.0):
+    def __init__(self, s, rng, rate_min=2.0, cdr_to_dgo=False):
+        """cdr_to_dgo: also orthogonalize CD_response to D_go (a diagnostic variant; the Methods
+        orthogonalize CD_response to CD_delay only)."""
         self.s = s
         tr = s.trials
         self.cells = np.where((s.loc == "ALM") & (s.ctype == "regular spiking") & (s.rate_trial >= rate_min))[0]
@@ -417,6 +419,8 @@ class SessionModes:
         cdr = unit(cdr - (cdr @ cdd) * cdd)
         m = (mR + mL) / 2
         dgo = unit(m[:, (t > 0) & (t < 0.1)].mean(1) - m[:, (t > -0.1) & (t < 0)].mean(1))
+        if cdr_to_dgo:
+            cdr = gram_schmidt([cdd, dgo, w[:, (t > 0) & (t < 0.4)].mean(1)])[2]
         self.vec = dict(cdd=cdd, cdr=cdr, dgo=dgo)
         cdr_raw = unit(w[:, (t > 0) & (t < 0.4)].mean(1))
         self.raw = dict(cdd=cdd, cdr=cdr_raw, dgo=dgo)
@@ -449,3 +453,70 @@ class SessionModes:
     def change(self, mode, w):
         """Mean over (0, w) minus mean over (-w, 0)."""
         return self.win(mode, 0, w) - self.win(mode, -w, 0)
+
+
+# --- Allen CCF areas of midbrain units -------------------------------------------------------
+# The paper places subcortical recording sites in the Allen CCF from CM-DiI tracks (Methods,
+# Extracellular electrophysiology and Histology analysis, citing Wang et al. 2020, CCFv3). The
+# electrodes table gives each midbrain unit x, y, z values that read as CCFv3 micrometres (x
+# anterior-posterior, y medial-lateral, z dorsal-ventral); the link claim ccf-coordinates-link
+# tests this. The annotation volume (CCFv3, 2017 release, 25 um) and the structure ontology are
+# read from the Allen Institute and checked against the SHA-256 recorded here.
+CCF_ANNOTATION = ("https://download.alleninstitute.org/informatics-archive/current-release/"
+                  "mouse_ccf/annotation/ccf_2017/annotation_25.nrrd")
+CCF_ANNOTATION_SHA256 = "c620cbcc562183e4dcd40250d440130501781f74b41de35b1c1bdabace290c42"
+CCF_ONTOLOGY = "https://api.brain-map.org/api/v2/structure_graph_download/1.json"
+CCF_ONTOLOGY_SHA256 = "b5f0d024d1df09ee18aef15093f55240f4a70b3924ee9689add612dadff80386"
+# The paper's areas (Figure 5), each as Allen structures and their descendants.
+PAPER_AREAS = {"PPN/MRN": {"PPN", "MRN"}, "NLL": {"NLL"}, "PRN": {"PRNr", "PRNc"}, "MGB": {"MG"},
+               "SC": {"SCs", "SCm"}, "SNr": {"SNr"}}
+
+
+def ccf_atlas():
+    """Annotation volume (AP x DV x ML, 25 um voxels) and a dict id -> (acronym, ancestors)."""
+    import gzip
+    import hashlib
+    b = requests.get(CCF_ANNOTATION, timeout=300).content
+    g = requests.get(CCF_ONTOLOGY, timeout=300).content
+    assert hashlib.sha256(b).hexdigest() == CCF_ANNOTATION_SHA256, "annotation volume changed"
+    assert hashlib.sha256(g).hexdigest() == CCF_ONTOLOGY_SHA256, "ontology changed"
+    head, raw = b.split(b"\n\n", 1)
+    sizes = [int(v) for v in re.search(rb"sizes: (\d+) (\d+) (\d+)", head).groups()]
+    # NRRD lists the fastest axis first; the volume is AP x DV x ML.
+    vol = np.frombuffer(gzip.decompress(raw), dtype="<u4").reshape(sizes[::-1]).transpose(2, 1, 0)
+    info = {}
+
+    def walk(n, path):
+        info[n["id"]] = (n["acronym"], path + [n["acronym"]])
+        for c in n["children"]:
+            walk(c, path + [n["acronym"]])
+
+    for r in json.loads(g)["msg"]:
+        walk(r, [])
+    return vol, info
+
+
+def ccf_labels(s, atlas):
+    """Per unit of session s: the Allen acronym at its coordinates and the paper's area.
+
+    'no coordinates' where x, y or z is not a number, 'outside' where the voxel is outside the
+    brain, '' for ALM units (their coordinates are bregma values, not CCF)."""
+    vol, info = atlas
+    acr, area = [], []
+    for k in range(s.n_units):
+        if s.loc[k] == "ALM":
+            acr.append(""); area.append("")
+            continue
+        p = np.array([s.x[k], s.depth[k], s.y[k]], float)  # AP, DV, ML
+        if not np.isfinite(p).all():
+            acr.append("no coordinates"); area.append("no coordinates")
+            continue
+        i = np.clip(np.round(p / 25).astype(int), 0, np.array(vol.shape) - 1)
+        v = int(vol[tuple(i)])
+        if v == 0:
+            acr.append("outside"); area.append("outside")
+            continue
+        a, path = info[v]
+        acr.append(a)
+        area.append(next((n for n, keys in PAPER_AREAS.items() if keys & set(path)), "other"))
+    return np.array(acr), np.array(area)
