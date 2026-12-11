@@ -625,6 +625,26 @@ findings:
     searches were run on a held-out set. With scikit-learn defaults the arc-length errors differ between rings (one-way
     ANOVA, J p = 0.035, R p = 0.0004); with a grid search on held-out trials they do not (J p = 0.088, R p = 0.195),
     so claim arc-error-distance-independent rests on the assumption that tuned values were used.
+- kind: other
+  about: data
+  severity: minor
+  found: on_prompt
+  statement: In Jenkins's files, reaction time measured from go_cue_time barely depends on the delay (Pearson
+    r = -0.020 to -0.045 over delayed trials, Spearman p = 0.09 to 0.86, under the two speed and two onset readings),
+    and trials with a delay of 0 or 1 ms have median reaction times (321 to 339 ms) within the range of the delayed
+    trials (301 to 344 ms). In Reggie's files reaction time falls from 421 to 425 ms at the shortest delays to 287 to
+    294 ms at the longest (r = -0.39 to -0.42). The paper reports a negative correlation for both monkeys. Whether
+    go_cue_time marks the go cue in Jenkins's files could not be established.
+  notebook: earlier_findings.ipynb
+  output: finding-j-reaction-time
+- kind: methods_unavailable
+  found: on_prompt
+  statement: Question for the authors, for the speed axis within distance (Figure 2f). Reggie's x-axis targets lie
+    at 12 distances from 5.2 to 120 mm, about 10.4 mm apart, and Reggie's y-axis targets at 12 distances from 10 to
+    120 mm, 10 mm apart, while the Results count 12 distances for Reggie. Were the two tasks' distances grouped by
+    rank, or otherwise?
+  notebook: earlier_findings.ipynb
+  output: finding-r-distance-grouping
 verifications:
 - date: '2026-12-11'
   kind: agent
@@ -994,3 +1014,109 @@ verifications:
     outcome: not_reproduced
     reason: I agree with all 24 as recorded.
     response: No change.
+reconciliation:
+  earlier: even-chen-2019-02
+  date: '2026-12-11'
+  blind: true
+  findings:
+  - finding: 1
+    status: still_present
+    now: 1
+    note: Finding 1 of even-chen-2019-03 lists the same eight missing Jenkins sessions (2015-09-29, 09-30, 10-07,
+      10-08, 10-26, 10-27, 2016-01-29 and 02-02), two of the four of each configuration.
+  - finding: 2
+    status: still_present
+    now: 2
+    note: Finding 2 reports the same exchange, targets on the x axis in Reggie's sessions of 2017-01-15 and 16 and on
+      the y axis in those of 2017-01-17 and 18, the reverse of the Methods' dates.
+  - finding: 3
+    status: still_present
+    now: 4
+    note: Finding 4 reports Reggie's delays of 400 to 1000 ms and the 9.6% of Jenkins's trials with a 1 ms delay,
+      which with the 10.0% at 0 ms make the earlier 19.6%; finding 3 reports that Reggie has no trial without a delay
+      apart from 32 decoder trials of 2017-01-19.
+  - finding: 4
+    status: still_present
+    now: 2
+    note: Finding 2 gives Reggie's x-axis targets at 0.52 to 12 cm, 1.04 cm apart, the same positions as the earlier
+      5.2 to 120 mm, 10.4 mm apart.
+  - finding: 5
+    status: still_present
+    now: 7
+    note: In earlier_findings.ipynb (cell finding-j-reaction-time) Jenkins's reaction time has r = -0.020 to -0.045
+      with the delay (Spearman p = 0.09 to 0.86) and the 0 and 1 ms trials have the same median reaction times as the
+      delayed ones, against r = -0.39 to -0.42 for Reggie. even-chen-2019-03 gave the weak Jenkins correlation under
+      claim delays-and-times (r = -0.045, p = 6e-7) but not as a finding.
+  - finding: 6
+    status: still_present
+    now: 5
+    note: Finding 5 reports the same 912 of 1340 successful delayed trials in save_tag blocks 6, 8 and 10 of Reggie's
+      3-rings session, and the unnamed 2237 held-out trials.
+  - finding: 7
+    status: still_present
+    now: 8
+    note: In earlier_findings.ipynb (cell finding-r-distance-grouping) Reggie's x-axis targets are still at 5.2 to
+      120 mm in steps of 10.4 to 10.5 mm and the y-axis targets at 10 to 120 mm in steps of 10 mm. even-chen-2019-03
+      grouped the distances by rank as a deviation of speed-axis-within-distance and asked no question.
+  outcomes:
+  - claim: session-configurations
+    earlier: partially_reproduced
+    cause: claims_changed
+    note: Both attempts find the same sessions, Reggie's four line sessions exchanged and 8 of Jenkins's 16 sessions
+      missing. The criterion even-chen-2019-02 applied gave partially reproduced when the only mismatches are
+      horizontal and vertical exchanged; the rewritten claims file has no such clause and says not reproduced
+      otherwise.
+    supports: not_reproduced
+    confidence: high
+  - claim: j-sessions-complete
+    earlier: not_reproduced
+    cause: label
+    note: Both find the same 8 of 16 Jenkins sessions, with 2738, 2324, 3211 and 4524 successful delayed trials.
+      even-chen-2019-02 judged the absence against a criterion it wrote itself, as the claims file then gave none,
+      and recorded not reproduced; even-chen-2019-03 recorded the counts over four sessions as untestable, blocked
+      with data_missing, as step 5 of the protocol directs when something a claim needs is not in the dataset.
+    supports: blocked
+    confidence: medium
+  - claim: spatial-plane-variance
+    earlier: partially_reproduced
+    cause: claims_changed
+    note: The shares of the total variance are nearly the same (J ring, vertical and 3-rings 59.8, 42.4 and 48.9
+      against 59.8, 42.4 and 48.8; R 28.9 to 36.2 against 28.2 to 36.3), and Jenkins's 3-rings share misses 68.2% in
+      both. The earlier criterion gave partially reproduced when at least four of seven values were within 10%; the
+      rewritten one asks for all eight under one reading, with no partial clause.
+    confidence: high
+  - claim: plane-timecourse
+    earlier: partially_reproduced
+    cause: claims_changed
+    note: The earlier criterion rescaled the distance between its value before onset and its minimum after onset,
+      D = (d - dmin)/(d0 - dmin), which forces D to reach 0, and with thresholds 0.9 and 0.1 and a 50 ms tolerance
+      gave J 80 and 280 ms and R 140 and 360 ms. The rewritten criterion takes the distance as a share of its value
+      at onset, with a 25 ms tolerance; even-chen-2019-03 finds it never falls below 11 to 13% (J) and 21 to 25% (R)
+      of that value, so no convergence time exists.
+    confidence: high
+  - claim: on-greater-than-off
+    earlier: partially_reproduced
+    cause: claims_changed
+    note: With the day's mean rate taken over the whole session both find Jenkins's vertical task short of p < 0.05
+      (trial-level Welch p = 0.069 in even-chen-2019-02, 0.07 in even-chen-2019-03). The earlier claims file fixed
+      that baseline; the rewritten one adds reading O1 b, the mean of the day's delay windows, under which
+      even-chen-2019-03 finds all seven pairs significant (J vertical p = 3e-3).
+    confidence: high
+  - claim: svm-3rings-by-ring
+    earlier: partially_reproduced
+    cause: claims_changed
+    note: With default hyperparameters the accuracies agree (J 23.5, 35.7 and 41.4% against 22.8, 33.5 and 40.5%,
+      within 10% in both; R 18.9, 20.9 and 23.1% against 18.2, 19.4 and 21.1%, below in both), and accuracy rises
+      with ring distance in both. The earlier criterion gave partially reproduced when the rise holds and some values
+      miss; the rewritten one states only when the claim is reproduced, and even-chen-2019-03 took tuned
+      hyperparameters (J 21.2, 29.1 and 39.2%) as its main reading.
+    confidence: high
+  - claim: arc-error-distance-independent
+    earlier: not_reproduced
+    cause: claims_changed
+    note: With default hyperparameters both find the restricted arc errors different between rings (J p = 0.0058 and
+      0.035, R p = 0.0025 and 0.0004). The earlier claims file fixed default hyperparameters and judged the
+      unrestricted errors; the rewritten one judges the restricted errors and names tuned hyperparameters (O6 b),
+      under which even-chen-2019-03 finds J p = 0.088 and R p = 0.195 at the claim's seed, with J below 0.05 under two
+      of five seeds and about half the trials held out for tuning.
+    confidence: high
