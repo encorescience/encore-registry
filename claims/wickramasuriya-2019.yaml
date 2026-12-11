@@ -1,0 +1,318 @@
+# Claims for Wickramasuriya, Amin and Faghih (2019), Frontiers in Neuroscience,
+# doi:10.3389/fnins.2019.00780, on PhysioNet noneeg.
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"),
+# 2026-12-08, protocol pilot-20 as stated in docs/protocol.md.
+#
+# Text read: the version of record, open access, as served by Europe PMC (PMC6692489, JATS
+# flattened to paper/10.3389-fnins.2019.00780.txt). Introduction, Materials and Methods,
+# Results, Discussion, Tables 1 to 3 and the figure legends. The paper has no supplement. No
+# PDF was supplied, so Figures 2 to 4 were not seen, only their legends and the sentences
+# that cite them. The equations (1) to (20) and the HAI definition are missing from the
+# flattened text; the prose around them names the model (two first-order ODEs driven by a
+# sparse impulse train; a random-walk state with a sigmoid Bernoulli observation, after Smith
+# et al. 2004) and the steps, and that prose is what the criteria use.
+#
+# Code read: the paper links no code. The FOCUSS+ and GCV-FOCUSS+ settings, the p of the
+# lp-norm, the number of random initializations of tau and the stopping rule of the
+# coordinate descent are not given.
+#
+# Data the paper used: the Non-EEG Dataset for Assessment of Neurological Status (Birjandtalab
+# et al. 2016, PhysioNet noneeg, physionet.org/physiobank/database/noneeg/), 20 healthy college
+# students, skin conductance from a wrist-worn Affectiva Q Curve. Six subjects were kept
+# (dataset subject IDs 1, 5, 8, 9, 12 and 16, relabelled participants 1 to 6; Table 1); the
+# others were discarded for motion artifacts and bad skin contact. The physical stress part
+# (stand, walk, jog) was excluded. Analysed periods, each 5 min unless stated: the 40 s
+# instruction period labelled as stress by the dataset's authors, the cognitive stress
+# (backward counting in 7s from 2485 for 3 min, then a Stroop test for 2 min), relaxation, and
+# emotional stress (a horror movie clip), per the Data section and the Figure 4 legend. Only
+# skin conductance is used. The period boundaries are to be taken from the dataset's own
+# annotations; the paper gives no clock times.
+#
+# Methods fixed by the paper. Phasic component by cvxEDA (Greco et al. 2016) with the tonic
+# smoothness regularization set to 0.001 instead of the 0.01 default (Discussion 3.1), other
+# cvxEDA settings at their defaults (10 s knots, Discussion 3.1). Phasic sampled at Ty = 0.5 s,
+# impulses on a Tu = 0.25 s grid. Model of two first-order ODEs with rise and decay times,
+# x1(0) = 0, initial phasic level y0 estimated. Constraints 0.1 <= tau_r <= 1.4 and 1.5 <=
+# tau_d <= 6. Coordinate descent: random initial tau, FOCUSS+ to initialize u, then
+# alternating GCV-FOCUSS+ (u >= 0) and an interior point solve for tau, until convergence;
+# impulses below amplitude 0.01 removed; several random initializations, the one with the
+# smallest squared error kept (Discussion 3.1). tau is estimated on a 3 min segment, then
+# sparse recovery with GCV-FOCUSS+ on the whole signal with that tau. Arousal: s_j = 1 when an
+# impulse falls in bin j of width Tu; z_j a random walk; p_j a sigmoid of alpha + z_j, alpha
+# = log(p0 / (1 - p0)) with p0 the per-subject chance probability of an impulse in a bin;
+# forward filter (Newton's method for the update), backward smoother, M-step for sigma_eps^2
+# and z_0, stop when both change by at most 1e-8. HAI_j = P(z_j > z_T) with z_j ~ N(z_j|J,
+# sigma_j|J^2) and z_T the subject's median of z_j|J over the whole analysed experiment.
+#
+# Details the paper leaves open, with the readings named in the criteria:
+#   - The 3 min segment for tau. Methods 1.2.2 says only "taken from close to the opening
+#     portion", but Results 2.1 says the Table 2 numbers "are calculated based on data
+#     acquired during the backward counting task", which lasts 3 min. The segment is the
+#     backward counting task. The first 3 min from the instruction onset may be shown as a
+#     variant; it does not count toward the outcome.
+#   - The analysed window. Readings: (a) from the onset of the cognitive instruction period to
+#     the end of the emotional stress period (the periods coloured in Figure 4); (b) the same,
+#     with the relaxation before the instruction and after the emotional stress added.
+#   - Resampling to Ty = 0.5 s. Readings: (a) cvxEDA on the recorded rate, phasic then
+#     downsampled; (b) the signal downsampled first. The downsampling filter is a standard
+#     choice.
+#   - The p of the lp-norm, the FOCUSS+ and GCV-FOCUSS+ settings, the number of random tau
+#     initializations and the coordinate-descent stopping rule. Not given; standard choices
+#     are made (p = 1 as the l1 case the paper cites, at least 10 initializations) and the
+#     outcomes rest on them.
+#   - R2 ("squared multiple correlation coefficient"). Readings: (a) 1 - SSE/SST of the
+#     reconstruction against the cvxEDA phasic samples of the 3 min segment; (b) the squared
+#     Pearson correlation of the two.
+#   - p0. Readings: (a) the number of bins with an impulse over the number of bins in the
+#     analysed window; (b) the same, over the whole recording.
+#   - EM starting values (sigma_eps^2, z_0). Not given; a standard choice (as in Smith et al.
+#     2004) is made.
+#   - "Cognitive tasks" in Figure 4 statements. Readings: (a) backward counting and Stroop;
+#     (b) those with the 40 s instruction period.
+#   - The words of Figure 4 ("remains above 90%", "reduces significantly", "increases around
+#     the start") are visual descriptions with no test. The measures used in the criteria
+#     below are named readings of them.
+#
+# Tolerances. 10% of the reported value throughout. The paper gives no uncertainty.
+schema_version: 2
+dataset:
+  archive: physionet
+  id: noneeg
+paper: doi:10.3389/fnins.2019.00780
+claims:
+- id: table1-participants
+  statement: Six of the 20 subjects were usable after motion artifacts and bad skin contact,
+    dataset subjects 1, 5, 8, 9, 12 and 16 (ages 30, 30, 27, 25, 32, 24; five male, subject 12
+    female; BMI 30.00, 24.75, 19.32, 21.70, 20.20, 16.66).
+  source: Materials and Methods, 1.1 Data, paragraph 1; Table 1
+  quote: Many of the signals had to be discarded owing to motion artifact contamination and noise
+    due to bad skin contact. Hence, we only used the data from six subjects.
+  expected:
+  - quantity: subjects used
+    value: 6
+    tolerance: 0
+    unit: subjects
+  criterion: The ages, sexes and BMIs of Table 1 are compared with the dataset's subject
+    information for subjects 1, 5, 8, 9, 12 and 16; reproduced when all match. The paper gives
+    no rule for discarding recordings, so the choice of six is not retested; whether the
+    other 14 show visible artifacts is reported as a note only.
+- id: table2-time-constants
+  statement: The SCR rise and decay times estimated for participants 1 to 6 are tau_r 0.681,
+    1.398, 1.159, 0.965, 0.604, 0.663 s and tau_d 2.591, 1.568, 1.505, 1.880, 3.018, 2.617 s,
+    varying between subjects.
+  source: Results, 2.1 Skin Conductance Deconvolution, paragraph 1; Table 2
+  quote: The number of detected impulses and the estimated SCR rise and decay times τ r and τ d
+    are given in Table 2 .
+  depends_on:
+  - table1-participants
+  expected:
+  - {quantity: tau_r participant 1, value: 0.681, tolerance: 0.0681, unit: s}
+  - {quantity: tau_r participant 2, value: 1.398, tolerance: 0.1398, unit: s}
+  - {quantity: tau_r participant 3, value: 1.159, tolerance: 0.1159, unit: s}
+  - {quantity: tau_r participant 4, value: 0.965, tolerance: 0.0965, unit: s}
+  - {quantity: tau_r participant 5, value: 0.604, tolerance: 0.0604, unit: s}
+  - {quantity: tau_r participant 6, value: 0.663, tolerance: 0.0663, unit: s}
+  - {quantity: tau_d participant 1, value: 2.591, tolerance: 0.2591, unit: s}
+  - {quantity: tau_d participant 2, value: 1.568, tolerance: 0.1568, unit: s}
+  - {quantity: tau_d participant 3, value: 1.505, tolerance: 0.1505, unit: s}
+  - {quantity: tau_d participant 4, value: 1.88, tolerance: 0.188, unit: s}
+  - {quantity: tau_d participant 5, value: 3.018, tolerance: 0.3018, unit: s}
+  - {quantity: tau_d participant 6, value: 2.617, tolerance: 0.2617, unit: s}
+  criterion: Deconvolution as in the Methods (header), tau on the 3 min backward counting
+    task (Results 2.1), under both resampling readings. Reproduced when, under
+    one reading, at least 10 of the 12 values are within tolerance; partially reproduced for
+    6 to 9; not reproduced below 6. The Discussion notes the fit is non-convex and that more
+    than one pair of times fits an SCR, so the fitted error of each solution is reported.
+- id: table2-impulse-counts
+  statement: The number of neural impulses detected in the backward counting task differs considerably
+    between participants (20, 17, 14, 8, 35 and 28 for participants 1 to 6).
+  source: Results, 2.1 Skin Conductance Deconvolution, paragraph 1; Table 2
+  quote: The number of impulses varies considerably from person to person.
+  depends_on:
+  - table2-time-constants
+  expected:
+  - {quantity: impulses participant 1, value: 20, tolerance: 2, unit: impulses}
+  - {quantity: impulses participant 2, value: 17, tolerance: 1.7, unit: impulses}
+  - {quantity: impulses participant 3, value: 14, tolerance: 1.4, unit: impulses}
+  - {quantity: impulses participant 4, value: 8, tolerance: 0.8, unit: impulses}
+  - {quantity: impulses participant 5, value: 35, tolerance: 3.5, unit: impulses}
+  - {quantity: impulses participant 6, value: 28, tolerance: 2.8, unit: impulses}
+  criterion: The count of non-zero impulses (amplitude at least 0.01) over the 3 min backward
+    counting task (Results 2.1), under the resampling readings of the header. Reproduced when, under one reading, at least
+    five of the six counts are within tolerance and the ranking puts participant 4 lowest and
+    participant 5 highest; partially reproduced when the ranking holds but fewer counts are
+    within tolerance.
+- id: table2-goodness-of-fit
+  statement: The deconvolution fits the phasic skin conductance well, with R2 above 0.93 for
+    every participant (0.9629, 0.9707, 0.9868, 0.9399, 0.9788, 0.9686).
+  source: Results, 2.1 Skin Conductance Deconvolution, paragraph 1; Table 2
+  quote: R 2 is above 0.93 for everyone indicating a good fit to the data.
+  depends_on:
+  - table2-time-constants
+  expected:
+  - {quantity: R2 participant 1, value: 0.9629, tolerance: 0.0963, unit: dimensionless}
+  - {quantity: R2 participant 2, value: 0.9707, tolerance: 0.0971, unit: dimensionless}
+  - {quantity: R2 participant 3, value: 0.9868, tolerance: 0.0987, unit: dimensionless}
+  - {quantity: R2 participant 4, value: 0.9399, tolerance: 0.094, unit: dimensionless}
+  - {quantity: R2 participant 5, value: 0.9788, tolerance: 0.0979, unit: dimensionless}
+  - {quantity: R2 participant 6, value: 0.9686, tolerance: 0.0969, unit: dimensionless}
+  criterion: R2 under the two readings of the header, on the 3 min segment. The 10% tolerance
+    is loose against values near 1, so the claim is judged on the paper's statement.
+    Reproduced when, under one reading, R2 exceeds 0.93 for all six participants; partially
+    reproduced for four or five.
+- id: table3-simulated-recovery
+  statement: On phasic signals simulated from each participant's estimated tau and u with 25 dB
+    SNR Gaussian noise, deconvolution fits with R2 above 0.98, recovers tau_r and tau_d with
+    errors below 10% for five participants (participant 4 has about 18% and 20%) and recovers
+    nearly all impulses (count differences of 1 to 3).
+  source: Results, 2.1, paragraph 2; Table 3; Discussion, 3.1, paragraph 2
+  quote: We added 25 dB SNR Gaussian noise to corrupt this new simulated phasic skin conductance
+    data and performed deconvolution yet again. ... Again, all R 2 values are above 0.98
+    indicating a very good fit to the data.
+  depends_on:
+  - table2-time-constants
+  - table2-impulse-counts
+  criterion: The ground truth is the attempt's own tau and u from table2-time-constants (the
+    paper does not print u), simulated with the model, y0 = 0 as a standard choice, Gaussian
+    noise at 25 dB SNR relative to the simulated signal power (the paper does not say
+    how SNR is defined; this is a standard choice), and deconvolved as in the
+    Methods. Table 3's own numbers depend on the noise draw and on the paper's u, so they are
+    not expected values; they are reported beside the attempt's. Reproduced when R2 exceeds
+    0.98 for all six, the tau_r and tau_d errors are below 10% for at least five
+    participants, and the impulse count differs from the truth by at most 3 for every
+    participant; partially reproduced when two of the three hold. Five noise draws are run
+    and the claim is judged on the first, with the spread reported.
+- id: fig4-participant1
+  statement: For participant 1, HAI stays above 90% during the cognitive tasks, drops during
+    relaxation, and rises again around the start of emotional stress.
+  source: Results, 2.2 Sympathetic Arousal State Estimation, paragraph 1; Figure 4
+  quote: For participant 1, arousal as measured by HAI remains above 90% during the cognitive tasks
+    and reduces significantly during relaxation. HAI then increases around the start of
+    emotional stress.
+  depends_on:
+  - table2-time-constants
+  criterion: HAI as in the Methods (header), under the window and p0 readings of the header.
+    "Remains above 90%" is read as (a) HAI above 0.9 in every bin of the cognitive tasks, or
+    (b) in more than half of them, with "cognitive tasks" under both header readings. "Reduces
+    significantly" is read as the mean HAI over relaxation below 0.5 (the median-state
+    threshold). "Increases around the start of emotional stress" is read as the maximum HAI in
+    the first 60 s of emotional stress (or, as a second reading, its first 150 s) above the
+    mean HAI of the last 60 s of relaxation. Reproduced when all three parts hold under one
+    reading; partially reproduced when two do.
+- id: fig4-participant2
+  statement: Participant 2 responds like participant 1, but the rise at the start of emotional
+    stress is much smaller, and HAI rises notably, though not to a significantly high level,
+    right in the middle of relaxation.
+  source: Results, 2.2, paragraph 1; Figure 4
+  quote: Participant 2 has a similar response although the increase in arousal at the start of
+    emotional stress is much less. There is also a notable, though not significantly high,
+    increase right in the middle of the relaxation period.
+  depends_on:
+  - fig4-participant1
+  criterion: The three parts of fig4-participant1, with its readings, for participant 2;
+    "much less" is read as an increase at the start of emotional stress (same windows) smaller
+    than participant 1's; the mid-relaxation increase as a local maximum of HAI in the middle
+    third of relaxation, at least 0.2 above the relaxation mean and below 0.9 (0.2 is a
+    choice; the paper gives no size; "not significantly high" is read as below the 90% line
+    that Figure 4 highlights). Reproduced when the cognitive and relaxation parts hold
+    and both added parts hold; partially reproduced when the first two hold only.
+- id: fig4-participant3
+  statement: Participant 3's arousal profile is almost identical to participant 1's, high at
+    the start, dropping during relaxation, with a moderate increase at the start of emotional
+    stress.
+  source: Results, 2.2, paragraph 1; Figure 4
+  quote: The arousal profile for participant 3 is almost identical to that of participant 1 with a
+    high level at the start, a significant drop during relaxation and a moderate increase at the
+    starting point of emotional stress.
+  depends_on:
+  - fig4-participant1
+  criterion: The three parts of fig4-participant1, with its readings, for participant 3, "high
+    at the start" read as the cognitive-task part. Reproduced when all three hold under one
+    reading; partially reproduced when two do.
+- id: fig4-participant4
+  statement: For participant 4, HAI reaches 90% only a few times during the cognitive tasks and
+    does not stay high, drops during relaxation, and rises above 90% when the horror movie
+    begins.
+  source: Results, 2.2, paragraph 2; Figure 4
+  quote: For participant 4, arousal increases up to or above the 90% threshold a few times during
+    the cognitive tasks, but does not remain high continuously. There is a significant drop
+    during relaxation and an increase above 90% when the horror movie begins.
+  depends_on:
+  - fig4-participant1
+  criterion: Under the readings of fig4-participant1. Cognitive part, HAI reaches at least 0.9
+    in two or more separate episodes during the cognitive tasks and is below 0.9 in at least
+    one bin between them. Relaxation part as in fig4-participant1. Emotional part, HAI exceeds
+    0.9 within the first 60 s (or 150 s) of emotional stress. Reproduced when all three hold
+    under one reading; partially reproduced when two do.
+- id: fig4-participant5
+  statement: For participant 5, HAI stays high during the cognitive tasks, drops during
+    relaxation, and shows several notable increases during emotional stress, none above 90%.
+  source: Results, 2.2, paragraph 2; Figure 4
+  quote: HAI for participant 5 remains high during the cognitive tasks and then drops during
+    relaxation. There are several notable increases during emotional stress, though none of
+    them increase above the 90% threshold.
+  depends_on:
+  - fig4-participant1
+  criterion: Cognitive and relaxation parts as in fig4-participant1, with "remains high" read as
+    in its readings (a) and (b) of "remains above 90%". Emotional part, HAI never exceeds 0.9
+    in the emotional stress period and has at least two local maxima at least 0.2 above the
+    mean HAI of the last 60 s of relaxation (0.2 is a choice; the paper gives no size).
+    Reproduced when all three hold under one reading; partially reproduced when two do.
+- id: fig4-participant6
+  statement: Participant 6 is closest to participant 4, but HAI stays more consistently above
+    90% during cognitive stress with a slight drop in the middle; it then drops during
+    relaxation and rises above 90% briefly at the start of emotional stress.
+  source: Results, 2.2, paragraph 2; Figure 4
+  quote: Participant 6 is closest to participant 4 although HAI remains more consistently above
+    90% during cognitive stress with only a slight drop in the middle. Arousal thereafter drops
+    during relaxation and increases above 90% for a brief period at the start of emotional
+    stress.
+  depends_on:
+  - fig4-participant4
+  criterion: Under the readings of fig4-participant1. Cognitive part, the fraction of
+    cognitive-task bins with HAI above 0.9 exceeds participant 4's and is at least one half.
+    Relaxation part as in fig4-participant1. Emotional part, HAI exceeds 0.9 within the first
+    60 s (or 150 s) of emotional stress, for less than half of that window. Reproduced when
+    all three hold under one reading; partially reproduced when two do.
+- id: fig4-cognitive-above-emotional
+  statement: Across participants, arousal and HAI stay almost constantly high during cognitive
+    stress (except participant 4), while emotional stress brings only a moderate increase at
+    its start that dies down.
+  source: Discussion, 3.2 Sympathetic Arousal State Estimation, paragraph 1; Figure 4
+  quote: In the case of cognitive stress, the subjects' arousal states and HAI remain almost
+    constantly high with the exception of participant 4. In contrast, there is only a moderate
+    increase that dies down at the start of the emotional stress phase.
+  depends_on:
+  - fig4-participant1
+  criterion: Per participant, the mean HAI over the cognitive tasks and over the emotional
+    stress period, under the readings of fig4-participant1. Reproduced when the cognitive mean
+    exceeds the emotional mean in at least five of the six participants and the mean HAI of
+    the last half of emotional stress is below that of its first 60 s in at least four;
+    partially reproduced when only the first part holds. The paper reports no test; a
+    Wilcoxon signed-rank test of the six pairs is shown as a note only (with n = 6 its
+    smallest two-sided p is 0.031).
+- id: fig4-state-follows-hai
+  statement: The smoothed arousal state z_j|J follows the general trend of the HAI for every
+    participant.
+  source: Results, 2.2, paragraph 2; Figure 4
+  quote: The estimated arousal states z j | J also follow the general trend of the corresponding
+    HAIs for all participants.
+  depends_on:
+  - fig4-participant1
+  criterion: Per participant, the Spearman correlation between z_j|J and HAI over the analysed
+    window (a measure chosen here; the paper reports none). Reproduced when it is positive and
+    above 0.5 for all six participants. As HAI is a monotone function of z_j|J at constant
+    variance, a low value would show the variance changing strongly; this is reported.
+checks:
+- date: 2026-12-08
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - Header, table2-time-constants and table2-impulse-counts. The 3 min segment had a second reading (the first 3 min from the instruction onset). Results 2.1 says the Table 2 numbers are calculated on data from the backward counting task, which lasts 3 min, so the segment is fixed to that task and the other reading is a variant only. The impulse-count statement now says "backward counting task".
+  - fig4-participant2. The statement said "not above 90%"; the paper says "not significantly high". The statement now uses the paper's words, and the criterion names the below-0.9 reading as a reading of them.
+  - table3-simulated-recovery. The criterion now says the SNR definition (relative to signal power) is a standard choice, as the paper does not define it.
+  - Checked with no change. Quotes, sources and all Table 1, 2 and 3 numbers match the paper; the paper reports no statistical tests, so no statistics are recorded; every claim comes from this paper; the main findings (deconvolution parameters and fit, simulation recovery, the per-participant HAI profiles, cognitive above emotional arousal) each have a claim.
+  - Open. The Figure 4 claims rest on measures fixed here (HAI above 0.9 in all or in more than half of the bins for "remains above 90%", relaxation mean below 0.5, the 60 s and 150 s windows, the 0.2 size of a notable increase, Spearman above 0.5). The paper describes the figure visually and gives none of these. The more-than-half reading of "remains above 90%" is lenient, and outcomes resting on it should say so.
+  - Open. The p of the lp-norm, FOCUSS+ and GCV-FOCUSS+ settings, the number of tau initializations, the coordinate-descent stopping rule, the EM starting values, p0, the analysed window and the R2 definition are not given; the header names the readings or standard choices.
+  - Open. The equations are missing from the flattened text and no PDF was supplied; the criteria use the surrounding prose. Whether y0 is estimated or fixed is not stated in the prose.

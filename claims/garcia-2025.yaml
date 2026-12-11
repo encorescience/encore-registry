@@ -1,0 +1,900 @@
+# Claims for Garcia, Kline, Onodera, Tsukano, Dandu, Acosta, Kasten, Manis & Kato (2025),
+# "Noncanonical short-latency auditory pathway directly activates deep cortical layers", Nature
+# Communications, doi:10.1038/s41467-025-61020-9, tested on DANDI:001344, 001345, 001346 and 001353.
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-09,
+# protocol as stated in docs/protocol.md (version pilot-20, Reader).
+#
+# Text read. The version of record, open access JATS from Europe PMC (PMC12216178), in
+# paper/10.1038-s41467-025-61020-9.txt: Results, figure legends 1 to 7, Discussion, Methods, Data and
+# Code availability. The Supplementary Information (Supplementary Figures 1 to 9, legends) was read
+# from the same file, extracted from the publisher's PDF. The main-text PDF was not supplied, so the
+# bar heights of Figures 3d, 3e, 5c, 5f and 7c and the distributions of Figures 3f, 3g and 5g were not
+# read; the Source Data file (all p values and the plotted values) was not supplied either. The
+# claims on those panels rest on the sentences of the Results and carry no expected values beyond
+# those the text prints.
+#
+# Code read. github.com/KatoLabUNC/Garcia_et_al_2025 at commit 78fda15 (2025-06-19). It holds seven
+# Matlab scripts for probe localisation only: layer assignment of cortical channels from LFP
+# correlation and k-means (save_layer_info_auditory_cortex.m), MGN channel assignment on traced
+# Paxinos sections (determine_probe_trajectory_MGB.m, with the atlas sections at Bregma -2.80 to
+# -4.04 mm, 11 sections, about 0.12 mm apart, per its Readme), and IC channel assignment on the Allen
+# CCF (save_layer_info_IC.m and helpers). It holds no code for latencies, CSD, tuning, waveform
+# clustering, cell counting or statistics, and nothing for the anatomical tracing.
+#
+# The datasets, from their archive descriptions (all version 0.250521.2344 or .2349).
+# - 001344, "Auditory Cortex retrograde tracing": retrograde tracing from specific auditory cortical
+#   areas and layers (19 subjects). This is Figure 3: CTB injected into A1 L4, A1 L6, A2 L4 or A2 L6
+#   after intrinsic signal mapping; labelled neurons counted in MGN divisions (MGv, MGd, MGm with SG,
+#   BIC) on 40 um coronal sections. n = 4 mice for each L4 group and 5 for each L6 group.
+# - 001345, "MGN retrograde tracing": tracers in subdivisions of MGN, images of the ipsilateral
+#   inferior colliculus (8 subjects). This is Figure 5b, 5c and 5g: CTB or Retrobeads in rostral MGv
+#   (n = 4), caudal MGv (n = 3) or MGd (n = 4), labelled neurons in CIC, DCIC and ECIC.
+# - 001353, "Rabies disynaptic tracing from L6": TRIO tracing from A1 L6 or A2 L6 (8 subjects). This
+#   is Figure 5d to 5g and Supplementary Figure 8: AAVretro-Cre in A1 L6 or A2 L6 (n = 3 each),
+#   starter cells in MGm and rostral BIC, input neurons in CIC, DCIC, ECIC and the contralateral
+#   cochlear nucleus; 2 no-Cre controls.
+# - 001346, "Inferior Colliculus retrograde tracing": tracers in IC subdivisions, images of the
+#   cochlear nucleus (11 subjects). This is Figure 7: CTB or WGA in CIC (n = 3), DCIC (n = 3), caudal
+#   ECIC (n = 4) or rostral ECIC (n = 3), labelled neurons in AVCN, PVCN and DCN.
+# The electrophysiology of Figures 1, 2, 4 and 6 and Supplementary Figures 1 to 3, 5, 6 and 9 is in
+# three other dandisets the paper lists (Data availability): 001419 (auditory cortex linear probe,
+# 41 subjects; 31 A1 and 16 A2 mice in the paper), 001420 (inferior colliculus, 12 subjects; 13 mice
+# in the paper) and 001421 (MGN, 26 subjects; 26 mice). Those claims are data: elsewhere. The TRN
+# axon tracing and calbindin images of Supplementary Figure 4 are in none of the seven dandisets by
+# their titles (the calbindin images are from the Allen Mouse Brain Atlas).
+#
+# Outside references the tracing analyses use (Methods, Anatomical tracing). MGN division borders
+# from DAPI and tracer neuropil, checked against calbindin and SMI-32 in the Allen reference data
+# (connectivity.brain-map.org/static/referencedata); rostral BIC bounded at -3.5 mm (MGm) and -4.1 mm
+# (caudal BIC) from bregma; rostral and caudal MGv split at -3.30 mm; IC divisions by comparison with
+# the Allen CCF v3 and Nos1 expression; IC rostral and caudal split at -4.90 mm; cochlear nucleus
+# divisions from DAPI, AVCN and PVCN split at the nerve root. Cells were counted semi-automatically in
+# QuPath (TRIO) or manually (cochlear nucleus). Whether the dandisets hold counts, annotations or only
+# images is for the author to find.
+#
+# Method details used throughout the tracing claims. Per mouse, the fraction of labelled neurons in
+# each division relative to the total in the target structure (MGN for Fig. 3d, e; inferior
+# colliculus for Fig. 5c, f; cochlear nucleus for Fig. 7c); group values are means over mice (bar
+# heights: mean). Rostrocaudal distributions are fractions of each pathway's total, averaged over
+# mice (Methods). The paper reports no statistical test for any tracing result; its general test is
+# the two-sided Wilcoxon rank-sum (Methods, Statistics), shown where a comparison is made.
+#
+# Inconsistencies in the text, named in the claims they touch: the L6 preference index is given with
+# n = 31 and 16 mice in the Figure 1p, q legend and n = 20 and 9 in the Results; the L6 waveform
+# clustering is said to use Cambridge Neurotech recordings only (23 A1 and 14 A2 mice, Methods) while
+# the Supplementary Figure 2c legend gives n = 31 and 16 mice. The intensity p value for A2 L4
+# against A2 L6 is 0.0388 in the Results and 0.039 in the Figure 2d legend, the same value rounded.
+schema_version: 2
+paper: doi:10.1038/s41467-025-61020-9
+claims:
+# Figure 3, cortex retrograde tracing (001344)
+- id: fig3bd-a1-l4-rostral-mgv
+  statement: Retrograde tracer injections into A1 L4 label neurons predominantly in the rostral
+    subdivision of MGv.
+  source: Results, Distinct thalamic origins for parallel ascending pathways, paragraph 1; Figure 3b,
+    3d, 3f
+  quote: Injections into A1 L4 resulted in retrograde labeling predominantly in the rostral
+    subdivision of MGv, consistent with the canonical cortical circuit model
+  data: dataset
+  datasets:
+  - "001344"
+  criterion: Per A1 L4 mouse (n = 4), labelled MGN neurons assigned to MGv, MGd, MGm/SG and BIC
+    (Methods, Anatomical tracing) and the fraction of each relative to all MGN neurons; MGv neurons
+    split at -3.30 mm from bregma into rostral and caudal (Methods, Analysis of electrophysiology
+    data, the same border). "Predominantly" is read as (a) MGv has the largest mean fraction of the
+    divisions and more than half of the MGv neurons lie rostral to -3.30 mm, or (b) rostral MGv
+    alone holds more than half of all MGN neurons, means over mice. Reproduced under either
+    reading. Whether MZMG (named in Fig. 3b) is counted with MGv is open; it is excluded from MGv as
+    in the recordings (Methods), and the count with it is shown.
+- id: fig3ce-a2-l4-caudal-mgv
+  statement: Injections into A2 L4 label neurons predominantly in caudal MGv.
+  source: Results, Distinct thalamic origins for parallel ascending pathways, paragraph 1; Figure 3c,
+    3e, 3f
+  quote: Similar injections in A2 L4 led to predominant labeling in caudal MGv, confirming previous
+    findings
+  data: dataset
+  datasets:
+  - "001344"
+  criterion: As fig3bd-a1-l4-rostral-mgv, for the A2 L4 mice (n = 4), with caudal MGv (caudal to
+    -3.30 mm) in place of rostral MGv. Reproduced under either reading.
+- id: fig3de-a2-l4-more-mgd
+  statement: A2 L4 receives a larger share of its MGN input from MGd than A1 L4 does.
+  source: Results, Distinct thalamic origins for parallel ascending pathways, paragraph 1; Figure 3d,
+    3e
+  quote: Additionally, A2 L4 received stronger projections from MGd compared to A1, aligning with
+    A2’s role as a higher-order cortex
+  data: dataset
+  datasets:
+  - "001344"
+  criterion: The per-mouse MGd fraction of MGN input (Methods), A2 L4 (n = 4) against A1 L4 (n = 4).
+    The paper reports bar heights (means) and no test. Reproduced when the A2 L4 mean exceeds the
+    A1 L4 mean; the two-sided Wilcoxon rank-sum test of the Methods is reported (with four mice per
+    group its smallest p is 0.029).
+- id: fig3f-mgv-border
+  statement: The rostrocaudal distributions of MGv neurons projecting to A1 L4 and to A2 L4 meet at
+    an approximate boundary at -3.30 mm from bregma.
+  source: Results, Distinct thalamic origins for parallel ascending pathways, paragraph 1; Figure 3f
+  quote: The rostrocaudal distribution of inputs revealed an approximate boundary at −3.30 mm from
+    bregma, dividing MGv into subdivisions projecting to A1 L4 and A2 L4
+  data: dataset
+  datasets:
+  - "001344"
+  expected:
+    quantity: AP position of the boundary between A1 L4- and A2 L4-projecting MGv neurons
+    value: -3.30
+    tolerance: 0.12
+    unit: mm from bregma
+  criterion: The tolerance is the spacing of the atlas sections the paper's MGN code uses (about
+    0.12 mm, Readme of Garcia_et_al_2025), since 10% of 3.30 mm (0.33 mm) is wider than the MGN's
+    rostral half. Distributions are the fraction of each pathway's MGv neurons per section position,
+    averaged over mice (Methods). The paper does not say how the boundary was read. Readings (a) the
+    position where the two averaged distributions cross; (b) the position that best separates the
+    two pathways' neurons (fewest A1 L4 neurons caudal plus A2 L4 neurons rostral). Reproduced when
+    one reading falls within tolerance.
+- id: fig3be-l6-medial-inputs
+  statement: L6 of both A1 and A2 receives minimal input from MGv; most of its thalamic input comes
+    from the medial structures MGm, SG and BIC.
+  source: Results, Distinct thalamic origins for parallel ascending pathways, paragraph 3; Figure
+    3b to 3e
+  quote: Surprisingly, L6 of both A1 and A2, despite exhibiting short-latency responses, received
+    minimal input from MGv. Instead, the majority of projections to L6 originated from medial
+    structures
+  data: dataset
+  datasets:
+  - "001344"
+  criterion: Per L6 mouse (A1 n = 5, A2 n = 5), fractions of MGN input in MGv, MGd, MGm/SG and BIC
+    (Methods; SG merged with MGm as the Results say). Diffuse MGv signal from anterogradely
+    labelled L6 axons is not counted (Fig. 3b legend). Reproduced when, in both areas, the mean
+    MGm/SG plus BIC fraction exceeds 0.5 and the mean MGv fraction is the smallest of MGv and
+    MGm/SG plus BIC; partially reproduced when this holds in one area.
+- id: fig3g-l6-overlap-caudal-bias
+  statement: The rostrocaudal distributions of A1 L6- and A2 L6-projecting neurons in MGm/SG/BIC
+    largely overlap, with A2-projecting neurons slightly biased caudally.
+  source: Results, Distinct thalamic origins for parallel ascending pathways, paragraph 3; Figure 3g
+  quote: The rostrocaudal distributions of A1 L6- and A2 L6-projecting neurons in these medial
+    structures largely overlapped, with A2-projecting neurons displaying a slight caudal bias
+  data: dataset
+  datasets:
+  - "001344"
+  criterion: Distributions of MGm/SG/BIC neurons along AP as fractions of each pathway's total,
+    averaged over mice (Methods). The paper gives no measure of overlap or bias. Readings for the
+    bias (a) the mean AP position of the mouse-averaged distribution; (b) the median AP of all
+    neurons pooled over mice. Reproduced when, under one reading, the A2 L6 position is caudal to
+    the A1 L6 position and the two averaged distributions share more than half their mass
+    (sum of the minimum of the two fractions per position); the threshold of one half is a
+    standard choice, named as such, and the shared mass is reported.
+- id: disc-a2-l4-five-times-mgd
+  statement: Retrograde tracing from A2 L4 labels nearly five times more neurons in caudal MGv than
+    in MGd.
+  source: Discussion, Parallel ascending pathways reaching the auditory cortex, paragraph 5
+  quote: In our retrograde tracing experiments from A2 L4, we found nearly five times more
+    presynaptic neurons in caudal MGv than in MGd
+  data: dataset
+  datasets:
+  - "001344"
+  expected:
+    quantity: ratio of caudal MGv to MGd labelled neurons, A2 L4 injections
+    value: 5
+    tolerance: 0.5
+  criterion: Caudal MGv is MGv caudal to -3.30 mm. The paper does not say how the ratio was formed.
+    Readings (a) neurons summed over the four A2 L4 mice; (b) the ratio of the mean fractions
+    (Fig. 3e bar heights); (c) the mean of per-mouse ratios; and, for caudal MGv, (i) MGv caudal to
+    -3.30 mm or (ii) all MGv, since the text calls the A2 L4 input caudal MGv throughout. Reproduced
+    when one reading falls within tolerance.
+# Figure 5b, c, g, MGN retrograde tracing (001345)
+- id: fig5c-rostral-mgv-cic
+  statement: Injections in rostral MGv label inferior colliculus neurons predominantly in CIC.
+  source: Results, Non-lemniscal origins of ascending pathways, paragraph 2; Figure 5b, 5c
+  quote: As expected for the canonical lemniscal pathway, injections in rostral MGv predominantly
+    labeled neurons in the CIC
+  data: dataset
+  datasets:
+  - "001345"
+  criterion: Per rostral MGv mouse (n = 4), labelled IC neurons in CIC, DCIC and ECIC as fractions
+    of all IC neurons (Methods; divisions against the Allen CCF v3 and Nos1). "Predominantly" read
+    as (a) CIC the largest mean fraction or (b) a mean CIC fraction above 0.5. Reproduced under
+    either reading.
+- id: fig5c-mgd-shell
+  statement: MGd injections label neurons in the shell of the inferior colliculus (DCIC and ECIC).
+  source: Results, Non-lemniscal origins of ascending pathways, paragraph 2; Figure 5b, 5c
+  quote: In contrast, MGd injections labeled neurons in the shell of the inferior colliculus (DCIC
+    and ECIC), confirming that it receives non-lemniscal input
+  data: dataset
+  datasets:
+  - "001345"
+  criterion: Per MGd mouse (n = 4), IC fractions as in fig5c-rostral-mgv-cic. Reproduced when the
+    mean DCIC plus ECIC fraction exceeds 0.5 and exceeds the CIC fraction.
+- id: fig5c-caudal-mgv-like-mgd
+  statement: Caudal MGv injections give a labelling pattern like that of MGd, with predominant input
+    from DCIC and ECIC and minimal labelling in CIC, unlike rostral MGv.
+  source: Results, Non-lemniscal origins of ascending pathways, paragraph 2; Figure 5b, 5c;
+    Supplementary Figure 7
+  quote: Notably, caudal MGv injections resulted in a labeling pattern closely resembling MGd ...
+    with predominant inputs from DCIC and ECIC but minimal labeling in CIC
+  data: dataset
+  datasets:
+  - "001345"
+  depends_on:
+  - fig5c-rostral-mgv-cic
+  - fig5c-mgd-shell
+  criterion: Per caudal MGv mouse (n = 3), IC fractions as in fig5c-rostral-mgv-cic. Reproduced when
+    the mean DCIC plus ECIC fraction exceeds 0.5, the mean CIC fraction is below that of rostral MGv
+    injections, and the caudal MGv mean fraction vector (CIC, DCIC, ECIC) is closer (Euclidean
+    distance) to the MGd vector than to the rostral MGv vector. The distance is a standard choice
+    for "resembling", named as such; the paper gives no measure.
+- id: fig5g-mgd-cmgv-dcic
+  statement: MGd and caudal MGv receive their inferior colliculus shell input predominantly from DCIC.
+  source: Results, Non-lemniscal origins of ascending pathways, paragraph 4; Figure 5g
+  quote: While MGd and caudal MGv received predominant inputs from DCIC
+  data: dataset
+  datasets:
+  - "001345"
+  criterion: Per mouse, DCIC and ECIC counts as fractions of shell (DCIC plus ECIC) neurons, the
+    Fig. 5g pie charts, means over mice. Reproduced when the DCIC mean exceeds the ECIC mean for both
+    MGd (n = 4) and caudal MGv (n = 3); partially reproduced for one.
+# Figure 5d to 5g and Supplementary Figure 8, TRIO (001353)
+- id: fig5e-starters-mgm-bic
+  statement: TRIO tracing from A1 L6 or A2 L6 labels starter neurons (mKate and EGFP) in MGm and
+    rostral BIC.
+  source: Results, Non-lemniscal origins of ascending pathways, paragraph 3; Figure 5e
+  quote: This approach successfully labeled mKate- and EGFP-coexpressing starter neurons in MGm and
+    rostral BIC
+  data: dataset
+  datasets:
+  - "001353"
+  criterion: Starter cells are EGFP+/mKate+ (Methods). One mouse (the lowest count in Supplementary
+    Fig. 8b) received AAV8-hSyn-Flex-TVA-P2A-GFP-2A-oG and EnvA-rabies-mCherry (Methods), so its
+    starter and input markers differ (GFP and mCherry); its starters are read as GFP+/mCherry+.
+    Reproduced when, in each of the six TRIO mice, starter cells are present and most lie in MGm/SG
+    or rostral BIC (-3.5 to -4.1 mm, Methods). The paper gives no count; "most" (more than half) is
+    a standard reading.
+- id: fig5f-trio-shell-input
+  statement: The presynaptic partners of MGm/rostral BIC starter neurons projecting to A1 L6 or A2 L6
+    lie predominantly in ECIC and DCIC and minimally in CIC.
+  source: Results, Non-lemniscal origins of ascending pathways, paragraph 3; Figure 5e, 5f;
+    Supplementary Figure 8
+  quote: Analysis of EGFP-expressing input neurons showed that the presynaptic partners of these
+    MGm/rostral BIC starter neurons were predominantly located in ECIC and DCIC, but minimally in CIC
+  data: dataset
+  datasets:
+  - "001353"
+  criterion: Per mouse, EGFP+ input neurons (mCherry+ in the one mouse given the Salk viruses,
+    Methods) in CIC, DCIC and ECIC as fractions of all IC inputs (Fig. 5f legend), means over A1 L6 (n = 3) and A2 L6 (n = 3) mice. Reproduced when, in both
+    groups, the DCIC plus ECIC mean exceeds 0.5 and the CIC mean is the smallest division fraction;
+    partially reproduced for one group.
+- id: fig5g-mgm-l6-ecic
+  statement: Inputs to MGm L6 neurons are primarily located in ECIC.
+  source: Results, Non-lemniscal origins of ascending pathways, paragraph 4; Figure 5g
+  quote: inputs to MGm L6 were primarily localized in ECIC
+  data: dataset
+  datasets:
+  - "001353"
+  criterion: Pooling A1 L6 and A2 L6 TRIO mice (n = 6) as Fig. 5g's single MGm L6 panel does. Readings
+    (a) ECIC fraction of shell (DCIC plus ECIC) inputs above 0.5, the pie chart; (b) ECIC the largest
+    fraction of all IC inputs, Fig. 5f. Means over mice. Reproduced under either reading.
+- id: fig5g-rostral-bias
+  statement: Inputs to MGm L6 neurons are biased rostrally; 43% lie rostral to -4.90 mm, against 12%
+    for caudal MGv and 20% for MGd.
+  source: Results, Non-lemniscal origins of ascending pathways, paragraph 4; Figure 5g
+  quote: 43% of inputs to MGm L6 neurons were located rostral to −4.90 mm (the mid-point of the
+    inferior colliculus), compared to only 12% and 20% of presynaptic neurons for caudal MGv and MGd,
+    respectively
+  data: dataset
+  datasets:
+  - "001353"
+  - "001345"
+  expected:
+  - quantity: fraction of MGm L6 inputs rostral to -4.90 mm
+    value: 0.43
+    tolerance: 0.043
+  - quantity: fraction of caudal MGv inputs rostral to -4.90 mm
+    value: 0.12
+    tolerance: 0.012
+  - quantity: fraction of MGd inputs rostral to -4.90 mm
+    value: 0.20
+    tolerance: 0.02
+  criterion: Fractions of the pathway's total as in the Methods (rostrocaudal distributions averaged
+    across mice). The denominator is open. Readings (a) shell neurons only (DCIC plus ECIC), as the
+    Fig. 5g legend states (fractions of total counts within the inferior colliculus shell); (b) all
+    IC neurons, as the Results sentence reads; each with (i) the mean of per-mouse fractions or (ii)
+    counts pooled over mice. Reproduced when all three values fall within tolerance under one
+    reading; partially reproduced when the order (MGm L6 above MGd above caudal MGv) holds under
+    one reading but a value falls outside.
+- id: figs8-cn-sparse
+  statement: TRIO tracing finds only very sparse input neurons in the contralateral cochlear nucleus,
+    0.3 plus or minus 0.1% of the counts in the inferior colliculus.
+  source: Results, Non-lemniscal origins of ascending pathways, paragraph 3; Supplementary Figure 8
+  quote: We found only very sparse input neurons in the contralateral cochlear nucleus (0.3 ± 0.1% of
+    counts in the inferior colliculus)
+  data: dataset
+  datasets:
+  - "001353"
+  expected:
+    quantity: cochlear nucleus input neurons as a percentage of inferior colliculus input neurons
+    value: 0.3
+    tolerance: 0.1
+    unit: percent
+  criterion: The tolerance is the paper's stated spread (mean plus or minus SEM, Methods, Statistics,
+    over the n = 6 TRIO mice of Supplementary Fig. 8b). Readings (a) the mean of per-mouse ratios;
+    (b) the ratio of counts pooled over mice.
+- id: figs8-no-cre-control
+  statement: No-Cre controls, without the cortical AAVretro-Cre injection, show no input neurons.
+  source: Supplementary Figure 8a, 8b
+  quote: No-Cre control without AAVretro-Cre injection in the cortex. No ... input neurons in
+    no-Cre control
+  data: dataset
+  datasets:
+  - "001353"
+  criterion: Reproduced when the two no-Cre control mice have no EGFP+ input neurons in the inferior
+    colliculus (Supplementary Fig. 8b plots IC counts for them).
+# Figure 7, IC retrograde tracing (001346)
+- id: fig7-cn-to-all-ic
+  statement: Retrograde tracer injections into each inferior colliculus subdivision (CIC, DCIC,
+    caudal ECIC, rostral ECIC) label cells in AVCN, PVCN and DCN.
+  source: Results, Direct projections from the cochlear nucleus to non-lemniscal inferior colliculus,
+    paragraph 1; Figure 7b, 7c
+  quote: We consistently observed retrogradely labeled cells in the anterior ventral (AVCN),
+    posterior ventral (PVCN), and dorsal cochlear nucleus (DCN), demonstrating direct ascending
+    projections from the cochlear nucleus to all inferior colliculus subdivisions
+  data: dataset
+  datasets:
+  - "001346"
+  criterion: Cochlear nucleus divisions from DAPI, AVCN and PVCN split at the nerve root (Methods).
+    Reproduced when, for every injection group, labelled cells occur in each of AVCN, PVCN and DCN.
+    "Consistently" read as (a) in every mouse or (b) in every group pooled; reproduced under either.
+- id: fig7c-cic-avcn
+  statement: Injections in CIC predominantly label AVCN.
+  source: Results, Direct projections from the cochlear nucleus to non-lemniscal inferior colliculus,
+    paragraph 1; Figure 7c
+  quote: retrograde labeling from CIC predominantly labeled AVCN
+  data: dataset
+  datasets:
+  - "001346"
+  criterion: Per CIC mouse (n = 3), fractions of all cochlear nucleus neurons in AVCN, PVCN and DCN
+    (Methods), means over mice. "Predominantly" read as (a) AVCN the largest mean fraction or (b)
+    above 0.5. Reproduced under either reading.
+- id: fig7c-dcic-cecic-dcn
+  statement: Injections in DCIC and in caudal ECIC predominantly label DCN.
+  source: Results, Direct projections from the cochlear nucleus to non-lemniscal inferior colliculus,
+    paragraph 1; Figure 7c
+  quote: In contrast, injections in DCIC and caudal ECIC resulted in the predominant labeling of DCN
+  data: dataset
+  datasets:
+  - "001346"
+  criterion: As fig7c-cic-avcn, for DCIC (n = 3) and caudal ECIC (n = 4) with DCN. Reproduced when it
+    holds for both groups under either reading; partially reproduced for one.
+- id: fig7b-vcn-margins
+  statement: After DCIC and caudal ECIC injections, the labelled cells in AVCN and PVCN tend to lie
+    near the medial, dorsal and lateral margins of those regions.
+  source: Results, Direct projections from the cochlear nucleus to non-lemniscal inferior colliculus,
+    paragraph 1; Figure 7b
+  quote: While we also observed presynaptic neurons in AVCN and PVCN, these cells tended to be
+    located near the medial, dorsal, and lateral margins of these regions
+  data: dataset
+  datasets:
+  - "001346"
+  criterion: The paper gives no measure of position within AVCN and PVCN. Fixed here, a standard
+    choice named as such. On each section, the distance of each labelled ventral cochlear nucleus
+    cell to the nearest medial, dorsal or lateral border of the VCN, normalised by the VCN's
+    half-width on that section. The paper names no comparison either. Readings (a) the median
+    normalised distance for DCIC and caudal ECIC injections is below that of CIC injections
+    (two-sided Wilcoxon rank-sum over cells, Methods, Statistics, p < 0.05); (b) it is below the
+    median for points spread uniformly over the same VCN sections. Reproduced when both readings
+    agree; the outcome rests on the measure, an assumption.
+- id: fig7c-rostral-ecic-more-avcn
+  statement: Injections in rostral ECIC label a higher fraction of AVCN neurons than injections in
+    caudal ECIC.
+  source: Results, Direct projections from the cochlear nucleus to non-lemniscal inferior colliculus,
+    paragraph 1; Figure 7c
+  quote: Injections in the rostral ECIC resulted in a higher fraction of presynaptic neurons in AVCN
+    compared to the caudal ECIC
+  data: dataset
+  datasets:
+  - "001346"
+  criterion: Per-mouse AVCN fraction of cochlear nucleus neurons, rostral ECIC (n = 3) against caudal
+    ECIC (n = 4). The paper shows means and no test. Reproduced when the rostral ECIC mean is higher;
+    the two-sided Wilcoxon rank-sum test (Methods) is reported.
+# Electrophysiology, in dandisets 001419, 001420 and 001421 (data elsewhere)
+- id: fig1g-csd-latency-l6-before-l4
+  statement: Click-evoked CSD sinks arrive in L6a of both A1 and A2 earlier than in L4; the L4 sink is
+    slower in A2 than in A1, and the L6 sinks do not differ between areas.
+  source: Results, L6 of both A1 and A2 receives short-latency sound inputs, paragraph 2; Figure 1f,
+    1g
+  quote: The L4 sink was significantly slower in A2 ... Notably, we observed short-latency CSD sinks
+    in L6a of both A1 and A2, which were significantly faster than those in L4
+  statistics:
+  - about: A1 L4 against A2 L4
+    test: two-way ANOVA followed by Tukey's HSD test
+    p: 0.0032
+    n: 31 A1 and 16 A2 mice
+  - about: A1 L4 against A1 L6
+    test: two-way ANOVA followed by Tukey's HSD test
+    p: 0.0032
+  - about: A2 L4 against A2 L6
+    test: two-way ANOVA followed by Tukey's HSD test
+    p: 3.8e-9
+  - about: A1 L6 against A2 L6
+    test: two-way ANOVA followed by Tukey's HSD test
+    p: 0.88
+  data: elsewhere
+  where: DANDI:001419 version 0.250521.2343 (auditory cortex linear probe recordings)
+  criterion: Per mouse, click CSD (LFP low-passed at 1000 Hz, trial-averaged, inverse CSD; Neuropixels
+    columns computed apart and averaged) averaged over the channels of a layer; latency is the first
+    time the signal exceeds 3 SD of baseline (Methods). Layers from the paper's layer assignment
+    (Methods; save_layer_info_auditory_cortex.m). Two-way ANOVA on area and layer, Tukey's HSD.
+    Open, the L6 used. Readings (a) L6a, as the Results name; (b) all of L6 as the Methods define
+    it; the L6a-L6b border is not given anywhere. Reproduced when A2 L4 is later than A1 L4, L6 is
+    earlier than L4 in each area (all p < 0.05) and A1 L6 against A2 L6 has p > 0.05.
+- id: fig1i-spike-latency-l6-before-l4
+  statement: Multi-unit spike latencies to clicks confirm the CSD result at the layer level and in
+    individual units, with A2 L6 input preceding L4 by about 5 ms.
+  source: Results, L6 of both A1 and A2 receives short-latency sound inputs, paragraph 2; Figure 1h,
+    1i, 1n; Supplementary Figure 2a
+  quote: We confirmed these results in multi-unit spike latencies at both population (Fig. 1h, i )
+    and individual unit levels ... The temporal difference was particularly striking in A2, where L6
+    input preceded L4 by ~5 ms
+  data: elsewhere
+  where: DANDI:001419 version 0.250521.2343
+  depends_on:
+  - fig1g-csd-latency-l6-before-l4
+  expected:
+    quantity: A2 L4 minus A2 L6 click latency
+    value: 5
+    tolerance: 0.5
+    unit: ms
+  criterion: Layer latency from channel-averaged PSTH crossing 3 SD of baseline; unit first-spike
+    latency for significantly excited units only, 1 ms bins, deviation threshold p = 0.001 (Methods).
+    Tests as named in the legends, two-way ANOVA with Tukey's HSD for layers (Fig. 1i; 31 A1 and 16
+    A2 mice) and two-sided Wilcoxon rank-sum with Bonferroni correction for units (Fig. 1n; 23, 86,
+    140, 74, 16 units for L2/3, L4, L5, L6a, L6b); their p values are only in the Source Data.
+    The 5 ms difference is read as (a) the difference of median layer latencies or (b) of median
+    first-spike latencies of units, CSD or spikes. Reproduced when L6 precedes L4 in both areas
+    (Tukey p < 0.05 for A2), A2 L6 units are faster than A2 L4 units (Bonferroni-corrected rank-sum
+    p < 0.05), and one reading of the difference is within tolerance.
+- id: fig1jm-tone-latency
+  statement: Best-frequency tones also evoke short-latency responses in L6 of A1 and A2 that precede
+    L4, about 2 ms later than responses to clicks.
+  source: Results, L6 of both A1 and A2 receives short-latency sound inputs, paragraph 3; Figure 1j
+    to 1m, 1o; Supplementary Figure 2b
+  quote: Response latencies to pure tones were approximately 2 ms slower than those to clicks due to
+    the tones’ linear rise function over 5 ms; nonetheless, the L6 responses in both A1 and A2
+    consistently preceded the L4 inputs
+  data: elsewhere
+  where: DANDI:001419 version 0.250521.2343
+  expected:
+    quantity: tone latency minus click latency
+    value: 2
+    tolerance: 0.2
+    unit: ms
+  criterion: Tone latencies from trials at BF and its two neighbours, BF the frequency with the most
+    spikes summed over all layers in 0 to 50 ms (Methods); 9- and 17-frequency sets both used. Which
+    intensity of the 17-frequency set enters is not stated; readings 70 dB SPL (the level of the
+    9-frequency set) or all four levels. How the 2 ms was formed is not stated; readings (a) the
+    mean over the four area-layer groups of the difference of median latencies; (b) the difference
+    in each area-layer group taken alone; each for CSD or spikes. Reproduced when L6 median latency
+    precedes L4 in each area for CSD and spikes and the difference is within tolerance under one
+    reading.
+- id: fig1pq-l6-preference
+  statement: The L6 preference index is higher in A2 than in A1 for CSD and spikes, and higher for
+    clicks than for tones, significantly so for CSD (p = 0.0213) and not for spikes (p = 0.360).
+  source: Results, L6 of both A1 and A2 receives short-latency sound inputs, paragraph 4; Figure 1p,
+    1q
+  quote: This analysis revealed that A2 had significantly higher index values than A1 for both CSD
+    and spike responses ... Additionally, click sounds showed higher L6 preference than tones
+  statistics:
+  - about: A1 against A2, CSD
+    test: two-way ANOVA
+    p: 1.95e-5
+  - about: A1 against A2, spikes
+    test: two-way ANOVA
+    p: 0.0011
+  - about: clicks against tones, CSD
+    test: two-way ANOVA
+    p: 0.0213
+  - about: clicks against tones, spikes
+    test: two-way ANOVA
+    p: 0.36
+  data: elsewhere
+  where: DANDI:001419 version 0.250521.2343
+  criterion: Index (L6 - L4)/(L6 + L4) of the mean CSD sink or PSTH above baseline in a 5 ms window
+    after each layer's latency (Methods). For tones the Methods do not say which trials; the reading
+    is the BF and two neighbours used for tone latencies (Methods), the latency the window follows.
+    Two-way ANOVA on area and sound. The sample is open, n =
+    20 and 9 mice in the Results and 31 and 16 in the legend; both are run. Reproduced when area has
+    p < 0.05 with A2 higher for CSD and spikes and sound has p < 0.05 with clicks higher for CSD.
+- id: fig2-l6-broad-tuning
+  statement: Onset responses in A1 L6 are more broadly tuned in frequency (FWHM) than in A1 L4, while
+    A2 L4 and A2 L6 are as broad as A1 L6.
+  source: Results, L6 of both A1 and A2 receives short-latency sound inputs, paragraph 5; Figure 2b,
+    2c, 2e, 2f
+  quote: the A1 L6 input in the same recordings exhibited significantly broader frequency tuning ...
+    In A2, both L4 and L6 exhibited broad frequency tuning comparable to that observed in A1 L6
+  statistics:
+  - about: A1 L4 against A1 L6, CSD
+    test: two-way ANOVA followed by Tukey's HSD test
+    p: 3.73e-5
+    n: 20 A1 and 9 A2 mice
+  - about: A1 L4 against A1 L6, spikes
+    test: two-way ANOVA followed by Tukey's HSD test
+    p: 1.83e-5
+  - about: A2 L4 against A2 L6, CSD
+    test: two-way ANOVA followed by Tukey's HSD test
+    p: 0.999
+  - about: A2 L4 against A2 L6, spikes
+    test: two-way ANOVA followed by Tukey's HSD test
+    p: 0.53
+  - about: A1 L6 against A2 L6, CSD
+    test: two-way ANOVA followed by Tukey's HSD test
+    p: 0.872
+  - about: A1 L6 against A2 L6, spikes
+    test: two-way ANOVA followed by Tukey's HSD test
+    p: 0.968
+  - about: A1 L4 against A2 L4, CSD
+    test: two-way ANOVA followed by Tukey's HSD test
+    p: 0.0021
+  - about: A1 L4 against A2 L4, spikes
+    test: two-way ANOVA followed by Tukey's HSD test
+    p: 0.002
+  - about: A1 L4 against A2 L6, CSD
+    test: two-way ANOVA followed by Tukey's HSD test
+    p: 0.0035
+  - about: A1 L4 against A2 L6, spikes
+    test: two-way ANOVA followed by Tukey's HSD test
+    p: 2.47e-4
+  data: elsewhere
+  where: DANDI:001419 version 0.250521.2343
+  criterion: 17-frequency, 70 dB SPL responses in fixed windows (5 to 15 ms for A1 L4, A1 L6, A2 L6;
+    10 to 20 ms for A2 L4), Gaussian fits, FWHM, fits with R-square above 0.4 only (Methods).
+    Two-way ANOVA on area and layer, Tukey's HSD. Reproduced when A1 L6, A2 L4 and A2 L6 are each
+    broader than A1 L4 at p < 0.05 and A2 L4 against A2 L6 and A1 L6 against A2 L6 have p > 0.05,
+    for CSD and spikes; partially reproduced for one of the two.
+- id: fig2dg-intensity
+  statement: Normalised to 70 dB SPL, L6 CSD signals tend to decline more steeply at lower intensities
+    than L4, significantly so in A2; spike responses show no difference.
+  source: Results, L6 of both A1 and A2 receives short-latency sound inputs, paragraph 5; Figure 2d,
+    2g
+  quote: signals in L6 tended to decline more steeply at lower sound intensities compared to L4
+  statistics:
+  - about: CSD, A1 L4 against L6
+    test: two-way ANOVA
+    p: 0.0842
+  - about: CSD, A2 L4 against L6
+    test: two-way ANOVA
+    p: 0.0388
+  - about: spikes, A1 L4 against L6
+    test: two-way ANOVA
+    p: 0.139
+  - about: spikes, A2 L4 against L6
+    test: two-way ANOVA
+    p: 0.717
+  data: elsewhere
+  where: DANDI:001419 version 0.250521.2343
+  criterion: BF responses at 10, 30, 50, 70 dB SPL in the tuning windows, normalised to 70 dB; spike
+    data only from experiments with at least 0.5 spikes in the window (Methods). Per area, two-way
+    ANOVA on layer and intensity. Which term the reported p is from is not stated; readings (a) the
+    layer main effect; (b) the layer by intensity interaction. Reproduced when, under one reading,
+    the A2 CSD test has p < 0.05 with L6 lower at low intensity and the spike tests have p > 0.05.
+- id: figs2-l6-waveform-clusters
+  statement: L6 units with different spike waveforms do not differ in click latency, and L6 units
+    with sound-evoked suppression have longer latencies than excited units.
+  source: Results, L6 of both A1 and A2 receives short-latency sound inputs, paragraph 2;
+    Supplementary Figure 2c to 2f
+  quote: No difference was found in latencies between L6 units with different spike waveforms
+    (Supplementary Fig. 2c–e ). L6 units with significant sound-evoked suppression showed longer
+    latencies than excited units
+  data: elsewhere
+  where: DANDI:001419 version 0.250521.2343
+  criterion: k-means (10 repetitions, k = 3) on z-scored, 5-sample smoothed median waveforms, 82
+    samples around the trough, Cambridge Neurotech recordings only (23 A1 and 14 A2 mice) (Methods).
+    The legend gives n = 31 A1 and 16 A2 mice; the Methods sample is used and the legend's shown as
+    a variant. A claim of absence for the clusters; the test is not named for this panel; the
+    Methods' two-sided Wilcoxon rank-sum with Bonferroni correction is used on unit first-spike
+    latencies (Methods), and the onsets of the cluster-averaged PSTHs (Supplementary Fig. 2e) are
+    shown. Suppressed units are those crossing the suppression threshold (1.85 SD of baseline) and
+    not the excitation threshold (Methods); their onset is read from the averaged PSTHs of
+    Supplementary Fig. 2f (arrowheads), with the 3 SD crossing of the Methods taken below baseline
+    for suppression, a reading since no rule for suppression onsets is given. Reproduced when no
+    cluster pair differs in first-spike latency and suppressed units have later onset than excited
+    units.
+- id: figs3-rs-fs-broad
+  statement: Both regular-spiking and fast-spiking units in L6 show broader frequency tuning than in
+    A1 L4.
+  source: Supplementary Figure 3
+  quote: Both regular-spiking and fast-spiking units in L6 show broad frequency
+  statistics:
+  - about: regular-spiking, A1 L4 against A1 L6
+    test: two-way ANOVA followed by Tukey's HSD test
+    p: 0.0032
+  - about: regular-spiking, A1 L4 against A2 L6
+    test: two-way ANOVA followed by Tukey's HSD test
+    p: 0.0088
+  - about: fast-spiking, A1 L4 against A1 L6
+    test: two-way ANOVA followed by Tukey's HSD test
+    p: 0.011
+  - about: fast-spiking, A1 L4 against A2 L6
+    test: two-way ANOVA followed by Tukey's HSD test
+    p: 0.0012
+  data: elsewhere
+  where: DANDI:001419 version 0.250521.2343
+  depends_on:
+  - fig2-l6-broad-tuning
+  criterion: As fig2-l6-broad-tuning, with units split at P-T interval 0.4 ms (fast-spiking at or
+    below, Methods). Reproduced when A1 L6 and A2 L6 are broader than A1 L4 at p < 0.05 for both
+    classes.
+- id: fig4d-mgn-latencies
+  statement: Click latencies are 9.0 ms in MGv, 11.7 ms in MGd, 7.2 ms in MGm and 7.5 ms in rostral
+    BIC; MGd is slower than the others.
+  source: Results, MGm and BIC subpopulations transmit sound information with short latencies,
+    paragraph 2; Figure 4d
+  quote: As expected, MGv exhibited short latencies (9.0 ± 0.3 ms), while MGd had longer latencies
+    (11.7 ± 0.6 ms) ... MGm and rostral BIC showed latencies comparable to or faster than MGv
+  statistics:
+  - about: MGv against MGd
+    test: two-sided Wilcoxon rank sum test
+    p: 0.022
+    corrected: Bonferroni
+    n: 189, 10, 21, 15 responsive units for MGv, MGd, MGm, BIC
+  - about: MGd against MGm
+    test: two-sided Wilcoxon rank sum test
+    p: 0.0088
+    corrected: Bonferroni
+  - about: MGd against BIC
+    test: two-sided Wilcoxon rank sum test
+    p: 0.027
+    corrected: Bonferroni
+  data: elsewhere
+  where: DANDI:001421 version 0.250521.2343 (MGN linear probe recordings)
+  expected:
+  - quantity: MGv mean first-spike latency
+    value: 9.0
+    tolerance: 0.3
+    unit: ms
+  - quantity: MGd mean first-spike latency
+    value: 11.7
+    tolerance: 0.6
+    unit: ms
+  - quantity: MGm mean first-spike latency
+    value: 7.2
+    tolerance: 0.6
+    unit: ms
+  - quantity: rostral BIC mean first-spike latency
+    value: 7.5
+    tolerance: 0.7
+    unit: ms
+  criterion: Tolerances are the stated SEM. Channel multi-units, significantly excited only; first-
+    spike latency as in fig1i; divisions on the Paxinos atlas, SG merged with MGm, MZMG excluded
+    (Methods). Reproduced when the four means are within tolerance and the three tests have p <
+    0.05 after Bonferroni correction. The number of comparisons is not stated; readings six (the
+    four divisions of Fig. 4d) or fifteen (the six of Supplementary Fig. 5d).
+- id: fig4e-caudal-mgv-slower
+  statement: Caudal MGv has significantly longer click latencies than rostral MGv.
+  source: Results, MGm and BIC subpopulations transmit sound information with short latencies,
+    paragraph 2; Figure 4e
+  quote: Further analysis revealed a rostrocaudal gradient in MGv response latencies, with caudal MGv
+    showing significantly longer latencies than rostral MGv
+  statistics:
+  - test: two-sided Wilcoxon rank sum test
+    p: 1.86e-5
+    n: 101 rostral and 88 caudal MGv units
+  data: elsewhere
+  where: DANDI:001421 version 0.250521.2343
+  criterion: Border at -3.30 mm from bregma (Methods). Reproduced when caudal units are slower at p <
+    0.05.
+- id: latency-5th-percentile
+  statement: The 5th percentile latencies form a temporal hierarchy; MGm 3.5 ms, rostral BIC and MGv
+    4.5 ms, MGd 8.5 ms; A1 L4, A1 L6 and A2 L6 6.5 ms, A2 L4 8.5 ms.
+  source: Results, MGm and BIC subpopulations transmit sound information with short latencies,
+    paragraph 2
+  quote: Examining the 5th percentile latencies across all units revealed a temporal hierarchy
+  data: elsewhere
+  where: DANDI:001421 and DANDI:001419, version 0.250521.2343
+  expected:
+  - quantity: MGm 5th percentile latency
+    value: 3.5
+    tolerance: 1.0
+    unit: ms
+  - quantity: rostral BIC 5th percentile latency
+    value: 4.5
+    tolerance: 1.0
+    unit: ms
+  - quantity: MGv 5th percentile latency
+    value: 4.5
+    tolerance: 1.0
+    unit: ms
+  - quantity: MGd 5th percentile latency
+    value: 8.5
+    tolerance: 1.0
+    unit: ms
+  - quantity: A1 L4, A1 L6 and A2 L6 5th percentile latency
+    value: 6.5
+    tolerance: 1.0
+    unit: ms
+  - quantity: A2 L4 5th percentile latency
+    value: 8.5
+    tolerance: 1.0
+    unit: ms
+  criterion: Over click first-spike latencies of responsive units (Fig. 1n, Supplementary Fig. 2a,
+    Fig. 4d). First-spike latencies are found on PSTHs with 1 ms bins (Methods), so each tolerance is
+    one bin (1 ms), wider than 10% of every value here. Cortical L6 read as (a) L6a or (b) L6a and L6b
+    pooled. Reproduced when all values fall within tolerance under one reading.
+- id: fig4fi-mgm-two-populations
+  statement: MGm holds two subpopulations separated by spike peak-trough intervals around 0.4 ms;
+    units with short P-T intervals respond with short latency, those with broad spikes slowly and
+    sustainedly.
+  source: Results, MGm and BIC subpopulations transmit sound information with short latencies,
+    paragraph 3; Figure 4f to 4i; Supplementary Figure 6e
+  quote: We next analyzed spike waveform parameters and identified two distinct MGm subpopulations,
+    separated by peak-trough (P-T) intervals around 0.4 ms ... units with short P-T intervals showed
+    short-latency responses, while those with broader spikes had slower, sustained responses
+  data: elsewhere
+  where: DANDI:001421 version 0.250521.2343
+  expected:
+    quantity: P-T interval separating the MGm clusters
+    value: 0.4
+    tolerance: 0.04
+    unit: ms
+  criterion: k-means as in figs2-l6-waveform-clusters, all Kilosort clusters except noise (Methods);
+    elbow gives k = 2 for MGm. Reproduced when the elbow is at 2, the cluster boundary on P-T
+    interval is within tolerance, and the short-P-T cluster's averaged click PSTH onset is earlier
+    than the other's. Supplementary Fig. 6e (excited units only, 13 of 49 and 23 of 56) is shown as
+    a variant.
+- id: figs6-bic-mgv-mgd-waveforms
+  statement: Rostral BIC also shows two less distinct clusters, both with short-latency responses,
+    while MGv and MGd units mostly have long P-T intervals (above 0.4 ms).
+  source: Results, MGm and BIC subpopulations transmit sound information with short latencies,
+    paragraph 3; Supplementary Figure 6a to 6d, 6f
+  quote: Although rostral BIC also showed two clusters, they were less distinct, and both exhibited
+    short-latency responses ... In contrast, MGv and MGd primarily featured spikes with long P-T
+    intervals (>0.4 ms)
+  data: elsewhere
+  where: DANDI:001421 version 0.250521.2343
+  criterion: As fig4fi-mgm-two-populations for BIC. The paper gives no bound for "short-latency";
+    readings (a) both BIC clusters' PSTH onsets within 1 ms of the MGm short-P-T cluster (a
+    standard choice); (b) both earlier than the MGm broad-spike cluster. Reproduced when the BIC
+    elbow is at 2, the onsets pass under one reading, and more than half of MGv and of MGd units
+    have P-T intervals above 0.4 ms.
+- id: figs5-mgv-amplitude-rate
+  statement: MGv shows larger spike amplitudes and higher spontaneous firing rates than the
+    non-lemniscal MGN divisions.
+  source: Supplementary Figure 5b, 5c, 5e, 5f
+  quote: MGv shows larger spike amplitudes than non-lemniscal divisions ... Channels in MGv show
+    higher rates ... than non-lemniscal divisions
+  data: elsewhere
+  where: DANDI:001421 version 0.250521.2343
+  criterion: All units, not only responsive ones (356, 41, 81, 48, 19, 30 units for MGv, MGd, MGm,
+    BIC, SG, MZMG; Supplementary Fig. 5e, f), SG kept apart from MGm (Methods). Test as the legend
+    names it, two-sided Wilcoxon rank-sum with Bonferroni correction; its p values are only in the
+    Source Data. Reproduced when MGv exceeds MGd, MGm and BIC in both measures at corrected p <
+    0.05; partially reproduced for some pairs.
+- id: fig6d-ic-latencies
+  statement: Click latencies are short in CIC (6.2 ms), long in DCIC (14.7 ms) and intermediate in
+    ECIC (8.0 ms), all three divisions differing.
+  source: Results, Rostral ECIC transmits sound information with short latencies, paragraph 2;
+    Figure 6d
+  quote: CIC exhibited expected short-latency responses for the lemniscal division (6.2 ± 0.4 ms ...
+    DCIC showed long-latency responses (14.7 ± 0.6 ms ... ECIC, as a whole, displayed intermediate
+    response latencies, slightly slower than CIC (8.0 ± 0.3 ms
+  statistics:
+  - about: CIC against ECIC
+    test: two-sided Wilcoxon rank sum test
+    p: 1.51e-4
+    corrected: Bonferroni
+    n: 99 CIC units (7 mice), 203 ECIC units (10 mice), 51 DCIC units (4 mice)
+  - about: CIC against DCIC
+    test: two-sided Wilcoxon rank sum test
+    p: 2.38e-17
+    corrected: Bonferroni
+  - about: ECIC against DCIC
+    test: two-sided Wilcoxon rank sum test
+    p: 9.41e-17
+    corrected: Bonferroni
+  data: elsewhere
+  where: DANDI:001420 version 0.250521.2343 (inferior colliculus linear probe recordings)
+  expected:
+  - quantity: CIC mean latency
+    value: 6.2
+    tolerance: 0.4
+    unit: ms
+  - quantity: DCIC mean latency
+    value: 14.7
+    tolerance: 0.6
+    unit: ms
+  - quantity: ECIC mean latency
+    value: 8.0
+    tolerance: 0.3
+    unit: ms
+  - quantity: CIC 5th percentile latency
+    value: 2.5
+    tolerance: 1.0
+    unit: ms
+  - quantity: DCIC 5th percentile latency
+    value: 9.5
+    tolerance: 1.0
+    unit: ms
+  - quantity: ECIC 5th percentile latency
+    value: 3.5
+    tolerance: 1.0
+    unit: ms
+  criterion: Means with SEM tolerances; 5th percentiles at one 1 ms bin, the first-spike latency
+    resolution (Methods), wider than 10% of each.
+    Divisions on the Allen CCF 2017 (Methods; save_layer_info_IC.m). Reproduced when values are within
+    tolerance and the three tests have p < 0.05.
+- id: fig6g-rostral-ic-faster
+  statement: Rostral CIC and rostral ECIC (rostral to -4.90 mm) respond faster than their caudal
+    parts; rostral ECIC is faster than caudal CIC and as fast as rostral CIC.
+  source: Results, Rostral ECIC transmits sound information with short latencies, paragraph 2;
+    Figure 6e to 6g
+  quote: In CIC, the rostral subdivision showed latencies of 3.8 ± 0.3 ms ... compared to 7.4 ± 0.5
+    ms in the caudal subdivision ... Similarly, in ECIC, the rostral subdivision showed latencies of
+    4.4 ± 0.2 ms ... compared to 10.0 ± 0.5 ms in the caudal subdivision
+  statistics:
+  - about: rostral against caudal CIC
+    test: two-way ANOVA followed by Tukey's HSD test
+    p: 1.1e-4
+    n: 35, 64, 75, 128 units for rostral CIC, caudal CIC, rostral ECIC, caudal ECIC
+  - about: rostral against caudal ECIC
+    test: two-way ANOVA followed by Tukey's HSD test
+    p: 3.8e-9
+  - about: rostral ECIC against caudal CIC
+    test: two-way ANOVA followed by Tukey's HSD test
+    p: 6.4e-5
+  - about: rostral CIC against rostral ECIC
+    test: two-way ANOVA followed by Tukey's HSD test
+    p: 0.88
+  data: elsewhere
+  where: DANDI:001420 version 0.250521.2343
+  expected:
+  - quantity: rostral CIC mean latency
+    value: 3.8
+    tolerance: 0.3
+    unit: ms
+  - quantity: caudal CIC mean latency
+    value: 7.4
+    tolerance: 0.5
+    unit: ms
+  - quantity: rostral ECIC mean latency
+    value: 4.4
+    tolerance: 0.2
+    unit: ms
+  - quantity: caudal ECIC mean latency
+    value: 10.0
+    tolerance: 0.5
+    unit: ms
+  criterion: Border at -4.9 mm from bregma (Methods). Two-way ANOVA on division (CIC, ECIC) and
+    position (rostral, caudal), Tukey's HSD. Reproduced when the means are within their SEM and the
+    three differences have p < 0.05 with rostral CIC against rostral ECIC at p > 0.05.
+- id: figs4-rostral-bic-thalamic
+  statement: TRN axons innervate rostral but not caudal BIC, and calbindin-1 is expressed in rostral
+    but not caudal BIC, placing rostral BIC with the non-lemniscal MGN.
+  source: Discussion, Short-latency responses in the non-lemniscal auditory thalamus, paragraph 3;
+    Supplementary Figure 4
+  quote: TRN axons are present in rostral but not ... caudal BIC. Similar results were obtained in
+    four mice ... Calbindin-1 is expressed in ... rostral but not caudal BIC
+  data: elsewhere
+  where: TRN tracing images in none of the paper's seven dandisets by title; calbindin images from
+    the Allen Mouse Brain Atlas, experiment 100142355, images 139, 154 and 162
+  criterion: Not testable on the four dandisets. Reproduced when TRN axon signal is present at
+    rostral BIC levels (-3.5 to -4.1 mm) and absent caudal to -4.1 mm in the four mice, and likewise
+    for calbindin-1 in the Allen images.
+checks:
+- date: 2026-12-09
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - Header. Added the mismatch in the L6 waveform clustering sample (23 and 14 mice in the Methods, 31 and 16 in the Supplementary Fig. 2c legend); the 0.0388 against 0.039 p value is now called the same value rounded, not an inconsistency.
+  - fig1i-spike-latency-l6-before-l4. Removed the two statistics entries recorded as p < 0.05; the text gives no p value for these comparisons (Source Data only) and the bound came from the legend's asterisk key, not from a reported result. The criterion now names the legends' tests and samples.
+  - figs5-mgv-amplitude-rate. Removed the p < 0.05 statistics entry for the same reason. The criterion now says the measures use all units (Supplementary Fig. 5e, f n) and that SG is kept apart from MGm there (Methods).
+  - latency-5th-percentile and fig6d-ic-latencies. Tolerances of the 5th percentile latencies set to 1 ms; the file called 0.5 ms the latency bin, but the Methods find first-spike latencies on PSTHs with 1 ms bins.
+  - fig1jm-tone-latency. The criterion fixed one way of forming the "approximately 2 ms" and one tone set without saying the paper leaves them open; both are now named as open with their readings (the intensity of the 17-frequency set, and how the difference is formed).
+  - fig1pq-l6-preference. The statement said "not in spikes", a claim of absence the paper does not make; it now gives the click against tone p values as reported. The criterion names the tone trials used for the index as a reading.
+  - fig2dg-intensity. The criterion took the layer main effect as the reported test without saying so; the paper does not say which ANOVA term, so the layer effect and the layer by intensity interaction are named as readings.
+  - figs2-l6-waveform-clusters. The criterion now names the sample mismatch, says the rank-sum is on unit first-spike latencies with the cluster PSTH onsets shown, and gives the suppression threshold (1.85 SD, Methods) and that the rule for suppression onsets is a reading.
+  - fig4d-mgn-latencies. The Bonferroni count of six was called the standard reading; the paper does not give it, so six (Fig. 4d) and fifteen (Supplementary Fig. 5d) are named.
+  - figs6-bic-mgv-mgd-waveforms. The 1 ms bound for "short-latency" was the only reading of a term the paper does not define; added the reading that both BIC clusters precede the MGm broad-spike cluster.
+  - fig5e-starters-mgm-bic and fig5f-trio-shell-input. One TRIO mouse received the Salk TVA-GFP and rabies-mCherry viruses (Methods), so EGFP+/mKate+ cannot identify its starters or EGFP+ its inputs; the criteria now say which markers apply to it.
+  - fig7b-vcn-margins. The comparison with CIC injections was the file's own choice and was not named as such; a second reading (against points spread uniformly over the VCN) is added, and the outcome is marked as resting on the measure.
+  - Open. fig3f-mgv-border uses a 0.12 mm tolerance from the spacing of the Paxinos sections in the MGN recording code, while the tracing sections are 40 um and the paper calls the boundary approximate; left as written, since 10% (0.33 mm) is too wide to test it, but the reason is weak.
+  - Open. The main-text PDF and the Source Data were not supplied, so bar heights and distributions in Figs. 3, 5 and 7 and all p values marked "see Source data" could not be read.
+  - Open. The criteria of fig3g-l6-overlap-caudal-bias, fig5c-caudal-mgv-like-mgd and fig7b-vcn-margins rest on measures the paper does not define; each is labelled as a standard choice.
+  - Open. Minor findings have no claim, such as the MGv to MGm transition in Supplementary Fig. 5g to 5i, the Pearson rostrocaudal gradients of Figs. 4e, 6e and 6f and Supplementary Fig. 9d. They support main findings that have claims.

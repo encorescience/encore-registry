@@ -1,0 +1,653 @@
+# Claims for Garcia-Dominguez, Kipkorir and Srichawla (2024), Annals of Medicine and Surgery,
+# doi:10.1097/ms9.0000000000001676, on PhysioNet patient-level-data-covid-ms (version 1.0.0, the
+# version the paper cites).
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"),
+# 2026-12-08, protocol pilot-20 as stated in docs/protocol.md.
+#
+# Text read: the version of record, open access, as served by Europe PMC (PMC10849302, JATS
+# flattened to paper/10.1097-ms9.0000000000001676.txt). Abstract, Introduction, Methods, Results,
+# Table 1, Discussion and Conclusions. The paper has no supplement. No PDF was supplied. Figure
+# 1 (graphical abstract) and Figure 2 (DMT distribution) were not seen; the Results restate the
+# Figure 2 numbers in words. Table 1 is flattened: its bold (marking significance) is lost; the
+# superscript "a" (Fisher exact test) survives as a trailing "a"; the Pneumonia row has no cells
+# in the text, so whether it was blank in print is not known. No claim comes from the abstract,
+# whose p-values for any comorbidity (0.01) and immunodeficiency (0.003) differ from the Results
+# and Table 1 (0.017 and 0.03).
+#
+# Code read: the paper links no code (analyses in STATA 15, R-Studio 1.1.447 and Python 3.8 with
+# Pandas, NumPy and Matplotlib, Methods, Statistical analysis, paragraph 3). Its Data
+# availability statement says data are "available upon reasonable request from the
+# Editor-In-Chief"; the analysed data are the public PhysioNet dataset.
+#
+# Data the paper used: the COVID-19 in MS Global Data Sharing Initiative dataset, patient-level,
+# entered by clinicians, people with MS or their agents between July 2020 and 2 February 2022
+# (Methods, Data source). 1141 people with MS (904 women, 237 men). Variables used: sex; age
+# category predefined by the database (1, 18 to 50; 2, 51 to 70); BMI (<30, >30); COVID-19
+# status (not suspected, suspected, confirmed); COVID-19 symptoms (any, chills, dry cough,
+# fatigue, fever, loss of smell and taste, nasal congestion, pain, pneumonia, shortness of
+# breath, sore throat); DMT agent (and none, other, missing), current DMT, corticosteroids,
+# never treated; comorbidities (any, cardiovascular, immunodeficiency, malignancy,
+# neuromuscular, hypertension, chronic kidney disease, lung disease, diabetes); disease
+# duration in years; MS type (relapsing-remitting, progressive, other); ICU admission,
+# ventilation; COVID-19 outcome level (0 not hospitalized, 1 hospitalized, 2 hospitalized and
+# ICU and/or ventilation). EDSS was left out (missing for 54.16%). No one died of COVID-19.
+#
+# Methods fixed by the paper. DMT efficacy groups (Methods, Data source, paragraph 2): low,
+# glatiramer, interferon, teriflunomide; medium, fingolimod, cladribine, dimethyl fumarate;
+# high, ocrelizumab, alemtuzumab, natalizumab, rituximab; other, any agent not listed. Table 1
+# compares outcome level 0 (not hospitalized) with levels 1 and 2 (hospitalized). Recomputing
+# Fisher's exact test (two-sided) from the printed Table 1 counts gives the p-values the table
+# marks "a" (sex 0.33, age 0.35 and BMI 0.18 on the rows as printed; current DMT 0.38; any
+# comorbidity 0.017 against the rest of 1126 not hospitalized and 15 hospitalized), so the "a"
+# rows are two-sided Fisher tests of that binary split. The same recomputation does not give
+# the unmarked p-values (neuromuscular 0.28 against 0.046, CKD 0.052 against <0.0001), so those
+# are read as the regression. The Table 1 rows do not all sum alike: sex sums to 1126 and 15,
+# age to 1136 and 15, BMI to 885 and 5, MS type to 1126 and 15.
+# Association with outcome by "a univariate linear regression model", t-test for each
+# coefficient, 95% CI from its standard error, significance at p < 0.05 (Methods, Statistical
+# analysis).
+#
+# Details the paper leaves open, with the readings named in the criteria:
+#   - R-outcome. The regression's dependent variable. Readings: (a) the three-level outcome
+#     (0, 1, 2) as the Methods define it; (b) hospitalized, levels 1 and 2 against 0, the split
+#     of Table 1.
+#   - R-model. "Univariate" model, while the same paragraph speaks of adjusting for confounders
+#     (age, sex, disease duration). Readings: (i) one predictor per model, as named; (ii) the
+#     predictor with age category, sex and disease duration as covariates.
+#   - R-sample. Readings: (a) all 1141 participants with the variable recorded, complete cases
+#     per model (the paper's Bias assessment says the entire dataset was analysed, and Table 1
+#     includes everyone); (b) only those with suspected or confirmed COVID-19, as outcome levels
+#     are defined for a person who "has COVID-19".
+#   - The size of the coefficients. With a binary predictor and a 0/1 or 0/1/2 outcome, B is a
+#     difference of mean outcome and cannot exceed 2; ICU admission is printed as B 7.33. With
+#     the Table 1 counts, e.g. neuromuscular disorder (1 of 25 hospitalized against 14 of
+#     1116), B would be near 0.03 on the binary outcome, not 1.07. So no named reading is
+#     expected to give the printed B values; the criteria judge sign and significance
+#     separately from size, and a logistic regression (B as a log odds ratio) is shown as a
+#     variant only, as the paper names linear regression.
+#   - The CKD interval (-0.53 to 3.77) includes zero while p < 0.0001 is printed, and the
+#     comorbidity interval (0.64 to 2.60) is not centred on B 1.02. Recorded as printed.
+#   - How "any comorbidity" is coded. Readings: (a) the dataset's own any-comorbidity variable;
+#     (b) any of the listed comorbidity flags set. The Results give 148 with at least one, the
+#     Table 328 (319 + 9).
+#   - Table 1 counts that disagree with the Results: age category 1 is 883 in the Results and
+#     893 (883 + 10) in the table; confirmed cases 49 in the Results and 60 (49 + 11) in the
+#     table; any symptom 360 in the Results and 141 in the table; fever 141 against 88; loss of
+#     smell and taste 88 against 14. The table's symptom rows may be restricted to a subset the
+#     paper does not name. Each claim lists the readings.
+#   - The tests of the unmarked Table 1 rows (MS type, the single comorbidities, symptoms,
+#     confirmed case, ventilation) are not named in the table; read as the univariate regression
+#     (above), with Fisher's exact test from the counts shown as a variant.
+#
+# Tolerances: 10% of each reported count or coefficient, except where the paper gives a 95% CI,
+# where the CI is the range.
+schema_version: 2
+paper: doi:10.1097/ms9.0000000000001676
+claims:
+- id: cohort-size-sex
+  statement: The analysis includes 1141 people with MS, 904 women and 237 men.
+  source: Results, paragraph 1
+  quote: A total of 1141 participants, 904 women and 237 men, were diagnosed with MS.
+  expected:
+  - quantity: participants
+    value: 1141
+    tolerance: 114.1
+    unit: people
+  - quantity: women
+    value: 904
+    tolerance: 90.4
+    unit: people
+  - quantity: men
+    value: 237
+    tolerance: 23.7
+    unit: people
+- id: age-categories
+  statement: 883 participants are in age category 1 (18 to 50 years) and 258 in age category 2
+    (51 to 70 years).
+  source: Results, paragraph 1; Methods, Data source and characteristics, paragraph 1
+  quote: Eight hundred eighty-three were in age category 1 (include age range) and 258 in age
+    category two (include age range).
+  expected:
+  - quantity: age category 1
+    value: 883
+    tolerance: 88.3
+    unit: people
+  - quantity: age category 2
+    value: 258
+    tolerance: 25.8
+    unit: people
+  criterion: Counted on the database's predefined age category. Table 1 gives 883 and 10 (893)
+    for category 1. Readings for category 1 are (a) 883, as the Results state and as sums with
+    258 to 1141; (b) 893, as Table 1. Reproduced when both counts are within tolerance under
+    one reading.
+- id: covid-status-counts
+  statement: Of the participants, 858 had no suspected COVID-19, 208 had suspected COVID-19, and
+    49 had confirmed COVID-19.
+  source: Results, paragraph 1
+  quote: Among the MS patients included in the study, 858 had no suspected COVID-19, 208 patients
+    had a suspected COVID-19 infection, and 49 were confirmed.
+  expected:
+  - quantity: not suspected
+    value: 858
+    tolerance: 85.8
+    unit: people
+  - quantity: suspected
+    value: 208
+    tolerance: 20.8
+    unit: people
+  - quantity: confirmed
+    value: 49
+    tolerance: 4.9
+    unit: people
+  criterion: Counted on the dataset's COVID-19 diagnosis variable. The three counts sum to 1115,
+    not 1141, so 26 are read as missing. Table 1 lists confirmed cases as 49 not hospitalized and
+    11 hospitalized. Readings for the confirmed count are (a) 49 in all, as the Results state;
+    (b) 49 among the not hospitalized (60 in all), as Table 1. Reproduced when all three counts
+    are within tolerance under one reading.
+- id: symptom-counts
+  statement: 360 participants reported any COVID-19 symptom; 101 chills, 196 dry cough, 239
+    fatigue, 141 fever, 88 loss of smell and taste, 156 nasal congestion, 186 pain, 14
+    pneumonia, 103 shortness of breath and 169 sore throat.
+  source: Results, paragraph 1
+  quote: A total of 360 participants reported any symptoms of COVID-19. One hundred one reported
+    chills, 196 dry coughs, 239 fatigue, 141 fever, 88 loss of smell and taste, 156 nasal
+    congestion, 186 pain, 14 pneumonia, 103 shortness of breath, and 169 sore throat.
+  expected:
+  - quantity: any symptom
+    value: 360
+    tolerance: 36
+    unit: people
+  - quantity: chills
+    value: 101
+    tolerance: 10.1
+    unit: people
+  - quantity: dry cough
+    value: 196
+    tolerance: 19.6
+    unit: people
+  - quantity: fatigue
+    value: 239
+    tolerance: 23.9
+    unit: people
+  - quantity: fever
+    value: 141
+    tolerance: 14.1
+    unit: people
+  - quantity: loss of smell and taste
+    value: 88
+    tolerance: 8.8
+    unit: people
+  - quantity: nasal congestion
+    value: 156
+    tolerance: 15.6
+    unit: people
+  - quantity: pain
+    value: 186
+    tolerance: 18.6
+    unit: people
+  - quantity: pneumonia
+    value: 14
+    tolerance: 1.4
+    unit: people
+  - quantity: shortness of breath
+    value: 103
+    tolerance: 10.3
+    unit: people
+  - quantity: sore throat
+    value: 169
+    tolerance: 16.9
+    unit: people
+  criterion: Each count is the number of participants with the symptom recorded as present, over
+    all 1141. "Any symptom" is read as (a) the dataset's own any-symptom variable, or (b) at
+    least one of the listed symptoms present. Reproduced when at least 9 of the 11 counts are
+    within tolerance under one reading; partially reproduced for 5 to 8.
+- id: dmt-distribution
+  statement: The most frequently reported DMT was an unlisted (other) agent (185, 16.21%),
+    followed by dimethyl fumarate (145, 12.71%) and fingolimod (116, 10.17%); 101 (8.85%)
+    reported no DMT; interferon 94, ocrelizumab 84, natalizumab 65, glatiramer 64,
+    teriflunomide 63, cladribine 35, rituximab 15 and alemtuzumab 13; 161 had no DMT data.
+  source: Results, paragraph 2; Figure 2
+  quote: The DMT most frequently reported was an unspecified drug not listed in the dataset, with
+    185 occurrences (16.21%). This was closely followed by dimethyl fumarate with 145 instances
+    (12.71%) and fingolimod with 116 occurrences (10.17%). ... data was not available for 161
+    individuals, which were excluded from percentage calculations
+  expected:
+  - quantity: other DMT
+    value: 185
+    tolerance: 18.5
+    unit: people
+  - quantity: dimethyl fumarate
+    value: 145
+    tolerance: 14.5
+    unit: people
+  - quantity: fingolimod
+    value: 116
+    tolerance: 11.6
+    unit: people
+  - quantity: no DMT
+    value: 101
+    tolerance: 10.1
+    unit: people
+  - quantity: interferon
+    value: 94
+    tolerance: 9.4
+    unit: people
+  - quantity: ocrelizumab
+    value: 84
+    tolerance: 8.4
+    unit: people
+  - quantity: natalizumab
+    value: 65
+    tolerance: 6.5
+    unit: people
+  - quantity: glatiramer
+    value: 64
+    tolerance: 6.4
+    unit: people
+  - quantity: teriflunomide
+    value: 63
+    tolerance: 6.3
+    unit: people
+  - quantity: cladribine
+    value: 35
+    tolerance: 3.5
+    unit: people
+  - quantity: rituximab
+    value: 15
+    tolerance: 1.5
+    unit: people
+  - quantity: alemtuzumab
+    value: 13
+    tolerance: 1.3
+    unit: people
+  - quantity: DMT data missing
+    value: 161
+    tolerance: 16.1
+    unit: people
+  criterion: Counted on the dataset's DMT agent variable. The printed percentages are the counts
+    over 1141 (185/1141 = 16.21%), although the text says the 161 missing were excluded; they are
+    reported over 1141 and over 980 and are not judged. Reproduced when at least 11 of the 13
+    counts are within tolerance and other, dimethyl fumarate and fingolimod are the three most
+    frequent categories; partially reproduced when 7 to 10 counts are within tolerance.
+- id: dmt-efficacy-group-counts
+  statement: By efficacy group, 221 participants were on low-efficacy, 296 on medium-efficacy,
+    177 on high-efficacy and 185 on other DMTs.
+  source: Table 1, DMT rows; Methods, Data source and characteristics, paragraph 2
+  inferred: Table 1 gives the groups split by outcome (216 and 5, 293 and 3, 175 and 2, 183 and
+    2); the totals are their sums, which equal the sums of the agent counts of the Results under
+    the Methods' grouping. No sentence states them.
+  depends_on:
+  - dmt-distribution
+  expected:
+  - quantity: low efficacy
+    value: 221
+    tolerance: 22.1
+    unit: people
+  - quantity: medium efficacy
+    value: 296
+    tolerance: 29.6
+    unit: people
+  - quantity: high efficacy
+    value: 177
+    tolerance: 17.7
+    unit: people
+  - quantity: other
+    value: 185
+    tolerance: 18.5
+    unit: people
+  criterion: Groups as the Methods define them (low, glatiramer, interferon, teriflunomide;
+    medium, fingolimod, cladribine, dimethyl fumarate; high, ocrelizumab, alemtuzumab,
+    natalizumab, rituximab; other, any agent not listed, no DMT and missing left out).
+    Reproduced when all four counts are within tolerance.
+- id: treatment-counts
+  statement: 880 participants were currently on a DMT and 48 were on corticosteroids.
+  source: Results, paragraph 3
+  quote: Eight hundred eighty were currently on DMT, and 48 were on corticosteroids.
+  expected:
+  - quantity: currently on DMT
+    value: 880
+    tolerance: 88
+    unit: people
+  - quantity: on corticosteroids
+    value: 48
+    tolerance: 4.8
+    unit: people
+- id: hospitalized-count
+  statement: 15 participants were hospitalized (outcome level 1 or 2) and 1126 were not (level
+    0).
+  source: Table 1, Sex rows
+  inferred: Read from the Table 1 columns (890 + 236 not hospitalized, 14 + 1 hospitalized); no
+    sentence states the totals. Recomputing the table's Fisher p-values needs these totals.
+  expected:
+  - quantity: hospitalized, levels 1 and 2
+    value: 15
+    tolerance: 1.5
+    unit: people
+  - quantity: not hospitalized, level 0
+    value: 1126
+    tolerance: 112.6
+    unit: people
+  criterion: Counted on the dataset's COVID-19 outcome level (0, not hospitalized; 1,
+    hospitalized; 2, hospitalized with ICU and/or ventilation), over all 1141 participants. The
+    paper does not say how a missing outcome is treated; Table 1's sex rows place all 1141 in
+    one of the two columns. Readings are (a) missing outcome counted as level 0; (b) recorded
+    outcome only. A count of missing outcome is reported. Reproduced when both counts are within
+    tolerance under one reading.
+- id: icu-ventilation
+  statement: Four patients were admitted to the ICU and required ventilation, all of them
+    hospitalized; no one died of COVID-19.
+  source: Results, paragraph 3; Table 1, Required ventilation row; Methods, Data source and
+    characteristics, paragraph 1
+  quote: Four patients were admitted to the ICU and required ventilation.
+  expected:
+  - quantity: ICU and ventilation
+    value: 4
+    tolerance: 0.4
+    unit: people
+  criterion: Counted on the dataset's ICU and ventilation variables. Readings are (a) admitted to
+    the ICU and ventilated; (b) ventilated, as the Table 1 row; (c) outcome level 2. Reproduced
+    when the count is 4 under one reading and the dataset records no COVID-19 death ("No
+    individuals within this dataset died from COVID-19", Methods).
+- id: comorbidity-count
+  statement: 148 participants reported at least one comorbidity.
+  source: Results, paragraph 3
+  quote: A total of 148 individuals reported having at least one comorbidity.
+  expected:
+    quantity: at least one comorbidity
+    value: 148
+    tolerance: 14.8
+    unit: people
+  criterion: Table 1 gives 319 and 9 (328) for any comorbidity. Readings are (a) the dataset's
+    any-comorbidity variable; (b) at least one of the listed comorbidity flags set
+    (cardiovascular, immunodeficiency, malignancy, neuromuscular, hypertension, CKD, lung
+    disease, diabetes). Reproduced when the count is within tolerance under one reading; the
+    count under each reading is reported, with 328 noted as the table's figure.
+- id: reg-icu
+  statement: Admission to the ICU is associated with worse COVID-19 outcome (B 7.33, 95% CI 5.18
+    to 9.48, p < 0.0001).
+  source: Results, paragraph 3
+  quote: Factors associated with worse COVID-19-related outcomes include admission to the ICU [B
+    7.33; P <0.0001 (95% CI regression coefficient 5.18–9.48)]
+  statistics:
+  - test: univariate linear regression, t-test of the coefficient
+    statistic: B = 7.33
+    p: 0.0001
+    p_relation: "<"
+    ci:
+      level: 0.95
+      low: 5.18
+      high: 9.48
+  expected:
+    quantity: regression coefficient B, ICU admission
+    value: 7.33
+    tolerance: 2.15
+  criterion: Linear regression of the COVID-19 outcome on ICU admission (yes 1, no 0), under the
+    R-outcome, R-model and R-sample readings of the opening comment. Reproduced when, under one
+    reading, B is positive with p < 0.05 and lies in 5.18 to 9.48; partially reproduced when B is
+    positive with p < 0.05 but outside the interval under every reading (as expected, since
+    outcome level 2 is defined by ICU stay and B cannot exceed 2 on either outcome coding). A
+    logistic regression is shown as a variant.
+- id: reg-any-comorbidity
+  statement: Having any comorbidity is associated with worse COVID-19 outcome (B 1.02, 95% CI
+    0.64 to 2.60, p = 0.017).
+  source: Results, paragraph 3; Table 1, Comorbidities row
+  quote: having any comorbidity [B 1.02; P =0.017 (95% CI regression coefficient 0.64–2.60)]
+  statistics:
+  - about: regression coefficient
+    test: univariate linear regression, t-test of the coefficient
+    statistic: B = 1.02
+    p: 0.017
+    ci:
+      level: 0.95
+      low: 0.64
+      high: 2.6
+  - about: Table 1, 319 of 1126 not hospitalized against 9 of 15 hospitalized
+    test: Fisher exact test
+    p: 0.017
+  expected:
+    quantity: regression coefficient B, any comorbidity
+    value: 1.02
+    tolerance: 1.58
+  criterion: Two tests, both as the paper gives them. (1) Two-sided Fisher exact test of any
+    comorbidity against hospitalized (levels 1 and 2 against 0), as Table 1 marks. (2) Linear
+    regression of the outcome on any comorbidity (1 or 0) under the R-outcome, R-model and
+    R-sample readings, comorbidity coded under either reading of the opening comment.
+    Reproduced when the Fisher test gives p < 0.05 with the hospitalized more often comorbid,
+    and under one reading the regression B is positive with p < 0.05 and lies in 0.64 to 2.60
+    (tolerance is the larger distance to a bound). Partially reproduced when the Fisher test and
+    the sign and significance of B hold but B lies outside the interval under every reading.
+- id: reg-hypertension
+  statement: Hypertension is associated with worse COVID-19 outcome (B 1.11, 95% CI 0.11 to
+    2.11, p = 0.005).
+  source: Results, paragraph 3; Table 1, Hypertension row
+  quote: hypertension [B 1.11; P =0.005 (95% CI regression coefficient 0.11–2.11)]
+  statistics:
+  - test: univariate linear regression, t-test of the coefficient
+    statistic: B = 1.11
+    p: 0.005
+    ci:
+      level: 0.95
+      low: 0.11
+      high: 2.11
+  expected:
+    quantity: regression coefficient B, hypertension
+    value: 1.11
+    tolerance: 1.0
+  criterion: Linear regression of the outcome on hypertension (1 or 0) under the R-outcome,
+    R-model and R-sample readings of the opening comment. Reproduced when, under one reading, B
+    is positive with p < 0.05 and lies in 0.11 to 2.11; partially reproduced when B is positive
+    with p < 0.05 but outside the interval under every reading. Table 1 counts (49 and 4) are
+    reported, with Fisher's exact test as a variant.
+- id: reg-ckd
+  statement: Chronic kidney disease is associated with worse COVID-19 outcome (B 1.62, 95% CI
+    -0.53 to 3.77, p < 0.0001).
+  source: Results, paragraph 3; Table 1, CKD row
+  quote: chronic kidney disease [B 1.62; P <0.0001 (95% CI regression coefficient −0.53–3.77)]
+  statistics:
+  - test: univariate linear regression, t-test of the coefficient
+    statistic: B = 1.62
+    p: 0.0001
+    p_relation: "<"
+    ci:
+      level: 0.95
+      low: -0.53
+      high: 3.77
+  expected:
+    quantity: regression coefficient B, chronic kidney disease
+    value: 1.62
+    tolerance: 2.15
+  criterion: Linear regression of the outcome on CKD (1 or 0) under the R-outcome, R-model and
+    R-sample readings of the opening comment. The printed interval includes zero while p <
+    0.0001 is printed; the claim is the association, so it is reproduced when, under one
+    reading, B is positive with p < 0.05 and lies in -0.53 to 3.77; partially reproduced when B
+    is positive with p < 0.05 but outside the interval under every reading. Table 1 counts (3
+    and 1) are reported, with Fisher's exact test as a variant.
+- id: reg-neuromuscular
+  statement: Neuromuscular disorder is associated with worse COVID-19 outcome (B 1.07, 95% CI
+    0.04 to 2.10, p = 0.046).
+  source: Results, paragraph 3; Table 1, Neuromuscular row
+  quote: neuromuscular disorder [B 1.07; P =0.046 (95% CI regression coefficient 0.04–2.10)]
+  statistics:
+  - test: univariate linear regression, t-test of the coefficient
+    statistic: B = 1.07
+    p: 0.046
+    ci:
+      level: 0.95
+      low: 0.04
+      high: 2.1
+  expected:
+    quantity: regression coefficient B, neuromuscular disorder
+    value: 1.07
+    tolerance: 1.03
+  criterion: Linear regression of the outcome on neuromuscular disorder (1 or 0) under the
+    R-outcome, R-model and R-sample readings of the opening comment. Reproduced when, under one
+    reading, B is positive with p < 0.05 and lies in 0.04 to 2.10; partially reproduced when B
+    is positive with p < 0.05 but outside the interval under every reading. Table 1 counts (24
+    and 1) are reported, with Fisher's exact test as a variant.
+- id: reg-immunodeficiency
+  statement: Immunodeficiency is associated with worse COVID-19 outcome (B 1.09, p = 0.03).
+  source: Results, paragraph 3; Table 1, Immunodeficiency row
+  quote: and immunodeficiency (B 1.09; P =0.03)
+  statistics:
+  - test: univariate linear regression, t-test of the coefficient
+    statistic: B = 1.09
+    p: 0.03
+  expected:
+    quantity: regression coefficient B, immunodeficiency
+    value: 1.09
+    tolerance: 0.109
+  criterion: Linear regression of the outcome on immunodeficiency (1 or 0) under the R-outcome,
+    R-model and R-sample readings of the opening comment. Reproduced when, under one reading, B
+    is positive with p < 0.05 and within tolerance; partially reproduced when B is positive with
+    p < 0.05 but outside tolerance under every reading. Table 1 counts (27 and 2) are reported,
+    with Fisher's exact test as a variant.
+- id: comorbidities-not-associated
+  statement: Cardiovascular disease, malignancy, lung disease and diabetes are not significantly
+    associated with hospitalization (p 0.81, 0.21, 0.47 and 0.28).
+  source: Table 1, Comorbidities rows
+  inferred: Read from the p-values of Table 1; no sentence states these four results.
+  statistics:
+  - about: cardiovascular, 13 and 0
+    p: 0.81
+  - about: malignancy, 11 and 1
+    p: 0.21
+  - about: lung disease, 31 and 1
+    p: 0.47
+  - about: diabetes mellitus, 16 and 1
+    p: 0.28
+  criterion: A claim of absence. The table does not name the test of these rows; they are not
+    marked as Fisher tests, so the test is the paper's univariate linear regression t-test, at p
+    < 0.05 (Methods, Statistical analysis). Its dependent variable, model and sample are open
+    (R-outcome, R-model, R-sample); each reading is run. Where they disagree, the three-level
+    outcome, one predictor, all participants with the variable is adopted as an assumption, as
+    the Methods define the outcome in three levels. Reproduced when none of the four
+    coefficients has p < 0.05; partially reproduced when one does; not reproduced otherwise.
+    Each coefficient and p is reported, and Fisher's exact test as a variant.
+- id: table1-covid-features
+  statement: Among COVID-19 features, a confirmed case (p = 0.0001), loss of smell and taste (p
+    = 0.003) and required ventilation (p = 0.001) are associated with hospitalization, while any
+    COVID-19 symptom (p = 0.057) and fever (p = 0.163) are not.
+  source: Table 1, Confirmed case, COVID-19 symptoms, Fever, Loss of smell/taste and Required
+    ventilation rows
+  inferred: Read from Table 1; no sentence states these results, and the Discussion says that no
+    specific symptom correlated with worse outcomes ("Within our cohort we did not observe any
+    statistical correlation between specific symptoms related to COVID-19 and worst outcomes"),
+    which the loss of smell and taste row contradicts.
+  statistics:
+  - about: confirmed case, 49 and 11
+    p: 0.0001
+  - about: any COVID-19 symptom, 135 and 6
+    p: 0.057
+  - about: fever, 88 and 0
+    p: 0.163
+  - about: loss of smell or taste, 11 and 3
+    p: 0.003
+  - about: required ventilation, 0 and 4
+    p: 0.001
+  criterion: The table does not name the test of these rows; they are not marked as Fisher
+    tests, so the test is the univariate linear regression t-test at p < 0.05, under the
+    R-outcome, R-model and R-sample readings. The table's symptom counts disagree with the
+    Results (any symptom 141 against 360, fever 88 against 141, smell and taste 14 against 88),
+    so its sample may be a subset the paper does not name; readings for the sample are (a) all
+    participants; (b) those with suspected or confirmed COVID-19; (c) those with confirmed
+    COVID-19. Reproduced when, under one reading, confirmed case, loss of smell and taste and
+    ventilation have positive coefficients with p < 0.05, and any symptom and fever have p ≥
+    0.05; partially reproduced when four of the five hold. Fisher's exact test is shown as a
+    variant.
+- id: demographics-not-associated
+  statement: Sex, age category, BMI and current DMT use are not associated with hospitalization
+    (Fisher exact test, p 0.33, 0.35, 0.17 and 0.38).
+  source: Table 1, Sex, Age, BMI and Current DMT rows
+  inferred: Read from Table 1, whose footnote marks these p-values as Fisher exact tests; no
+    sentence states these results.
+  statistics:
+  - about: sex, 890 and 14 women, 236 and 1 men
+    test: Fisher exact test
+    p: 0.33
+  - about: age category, 883 and 10 in category 1, 253 and 5 in category 2
+    test: Fisher exact test
+    p: 0.35
+  - about: BMI, 852 and 4 below 30, 33 and 1 above 30
+    test: Fisher exact test
+    p: 0.17
+  - about: current DMT, 101 and 0 not on DMT, 867 and 13 on DMT
+    test: Fisher exact test
+    p: 0.38
+  criterion: A claim of absence, judged on the paper's test. Two-sided Fisher exact test of each
+    variable (2 by 2) against hospitalized (outcome levels 1 and 2 against 0), at p < 0.05
+    (Table 1 footnote; Methods, Statistical analysis). Reproduced when none of the four has p <
+    0.05; not reproduced when any does. The odds ratios and counts are reported either way.
+- id: ms-type-not-associated
+  statement: The type of MS (relapsing-remitting, progressive, other) does not significantly
+    influence COVID-19 severity (p = 0.73).
+  source: Results, paragraph 3; Table 1, MS type rows
+  quote: The type of MS (e.g. relapsing-remitting, primary progressive, etc.), duration of the
+    disease, and the DMT efficacy group did not have a statistically significant influence on
+    the severity of COVID-19 symptoms
+  statistics:
+  - n: RR 894 and 12, progressive 102 and 2, other 130 and 1
+    p: 0.73
+  criterion: A claim of absence. The MS type row is not marked as a Fisher test, so the test is
+    the paper's univariate linear regression (Methods, Statistical analysis) of the three-level
+    outcome on MS type in three categories (relapsing-remitting as reference), judged by the
+    overall F-test at p < 0.05. Reproduced when p ≥ 0.05; not reproduced otherwise. The
+    coefficients are reported, and Fisher's exact test of the 3 by 2 table against
+    hospitalization is shown as a variant.
+- id: duration-not-associated
+  statement: The duration of MS does not significantly influence COVID-19 outcome (Fisher exact
+    test, p = 0.357).
+  source: Results, paragraph 3; Table 1, Duration of the disease rows
+  quote: The type of MS (e.g. relapsing-remitting, primary progressive, etc.), duration of the
+    disease, and the DMT efficacy group did not have a statistically significant influence
+  statistics:
+  - test: Fisher exact test
+    p: 0.357
+    n: 0 to 10 years 444 and 5, 11 to 20 years 522 and 3, 21 to 30 years 47 and 1, 31 to 40
+      years 14 and 0, over 40 years 2 and 0
+  criterion: A claim of absence, judged on the paper's test. Two-sided Fisher exact test of
+    disease duration in the bins of Table 1 (0 to 10, 11 to 20, 21 to 30, 31 to 40, over 40
+    years) against hospitalized (levels 1 and 2 against 0), at p < 0.05. Reproduced when p ≥
+    0.05; not reproduced otherwise. If the dataset holds duration in years, the bins are
+    whole years as printed; if it holds the same bins, they are used as they are.
+- id: dmt-efficacy-not-associated
+  statement: DMT efficacy group (low, medium, high, other), and high-efficacy DMT in particular,
+    does not significantly influence COVID-19 outcome (Fisher exact test, p = 0.59).
+  source: Results, paragraph 3; Table 1, DMT rows; Discussion, paragraph 2
+  quote: Contrary to the initial fears of the MS community, our analysis suggests that
+    high-efficacy DMTs do not exacerbate the severity of COVID-19.
+  statistics:
+  - test: Fisher exact test
+    p: 0.59
+    n: low 216 and 5, medium 293 and 3, high 175 and 2, other 183 and 2
+  depends_on:
+  - dmt-efficacy-group-counts
+  criterion: A claim of absence, judged on the paper's test. Two-sided Fisher exact test of the
+    four efficacy groups (as the Methods define them) against hospitalized (levels 1 and 2
+    against 0), at p < 0.05, as Table 1 marks. Reproduced when p ≥ 0.05; not reproduced
+    otherwise. The proportion hospitalized in each group is reported.
+- id: steroids-not-associated
+  statement: Prior use of corticosteroids was not correlated with worse COVID-19 outcomes.
+  source: Discussion, paragraph 2
+  quote: Similarly, prior use of steroids as a treatment was not correlated with worse outcomes.
+  criterion: A claim of absence; the paper reports no test or number for it, and corticosteroids
+    are not in the Methods' list of variables for the univariate linear regression, nor in
+    Table 1. The test is open. Readings are (a) the univariate linear regression of the outcome
+    on corticosteroid use (1 or 0), t-test at p < 0.05, under the R-outcome and R-sample
+    readings (Methods, Statistical analysis); (b) two-sided Fisher exact test of corticosteroid
+    use against hospitalized (levels 1 and 2 against 0), as Table 1 uses for categorical
+    variables (Methods, "Categorical variables were compared ... using Fisher's exact test").
+    Reproduced when no reading gives p < 0.05; not reproduced when every reading does;
+    otherwise the outcome rests on the reading adopted, recorded as an assumption.
+checks:
+- date: 2026-12-08
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - Header, Fisher recomputation. It said all "a" rows were recomputed with 1126 and 15; sex, age and BMI reproduce only on their own printed rows (age sums to 1136 and 15, BMI to 885 and 5). Restated, with the row sums noted.
+  - hospitalized-count. The criterion counted a missing outcome as level 0, a rule the paper does not give. Now names readings (a) missing as level 0, (b) recorded outcome only.
+  - steroids-not-associated. The criterion fixed the test as the three-level linear regression, but corticosteroids are neither in the Methods' regression list nor in Table 1, so the test is open. Now names the regression and the Fisher test (Methods, Statistical analysis) as readings, with how a split is judged.
+  - comorbidities-not-associated. The criterion ran only the three-level, one-predictor, full-sample reading, which the paper does not fix (Table 1's caption gives the binary split). Now every R- reading is run, and the three-level reading is adopted as an assumption where they disagree.
+  - Open. The printed B values (ICU 7.33, others near 1 to 1.6) cannot come from a linear regression of a binary predictor on a 0 to 2 outcome; no reading the paper allows is expected to give them, and the regression claims are judged on sign and significance with size as a separate test.
+  - Open. The Results and Table 1 disagree on several counts (age category 1, confirmed cases, any symptom, fever, loss of smell and taste, any comorbidity 148 against 328); the paper does not say which subset the table's symptom rows cover.
+  - Open. table1-covid-features mixes associations and absences whose test Table 1 does not name; the Fisher recomputation from its counts does not give its p-values (any symptom 0.006 against 0.057, fever 0.62 against 0.163), and the Discussion says no symptom correlated with outcome.
