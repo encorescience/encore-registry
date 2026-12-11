@@ -626,6 +626,17 @@ findings:
     filtered.
     With the Methods' filter and A = 2, the PD response at 500 deg/s is 0 for four of the five pairs
     of time constants, and with the code's filter for one.
+- kind: code_mismatch
+  about: paper
+  found: on_prompt
+  notebook: earlier_findings.ipynb
+  output: earlier-finding-10
+  statement: The code's scripts for the Mi4 gain sweep and the Mi4 and CT1 silencing of Figure S7 (CircuitModel/GenerateMeasuredFilterMovingBarMi4GainSweep.m
+    and GenerateMeasuredFilterMovingBarMi4CT1SilencingFigures.m at commit 100bb2f) deconvolve the kernel
+    file that is already deconvolved with 250 ms (filterData_250ms_deconv_20220206.mat), the first by the
+    default of deconvolveMeasuredFilters (true) and the second by setting it true, while the script for
+    Figure 7 sets it false. Every call of ThreeInputModelMovingBarResponses in the two scripts passes config
+    as the first argument, where the function takes the velocities v first, so they do not run as committed.
 verifications:
 - date: '2026-12-11'
   kind: agent
@@ -1285,3 +1296,118 @@ verifications:
       with identical end chunks. critical is right, the data are filed under a wrong genotype label, and nothing
       in the files shows which label is correct. No versions or fixed_in is given.
     response: Severity kept. No later version of the dandiset exists, so no versions or fixed_in is given.
+reconciliation:
+  earlier: gonzalez-suarez-2022-01
+  date: '2026-12-11'
+  blind: true
+  findings:
+  - finding: 1
+    status: still_present
+    now: 1
+    note: Both report that no file holds the stimulus, its timing, an epoch table or ROIs, so no kernel or
+      T4 tuning curve can be computed. Both attempts used version 0.220805.1724.
+  - finding: 2
+    status: still_present
+    now: 6
+    note: Finding 6 reports the same starting_time rate of 3.0 Hz against the imaging plane's 13.0 Hz, with
+      autocorrelation peaks at multiples of 260 frames (the earlier record had a 130 frame period), both consistent
+      with 13 Hz.
+  - finding: 3
+    status: still_present
+    now: 7
+    note: Finding 7 reports the same \DeltaF/F label on raw integer counts (0 to about 13,000 in the movie it checked;
+      the earlier record gave 0 to 16394 over the fingerprint blocks).
+  - finding: 4
+    status: still_present
+    now: 3
+    note: Finding 3 reports the genotype conflict of sub-17211098749219193431 (CT1_GC6f_Lobula and CT1_GC6f_cacRNAi),
+      and finding 2 the other part, the same-label CT1_GC6f pair of sub-17806994582919382269, one file without
+      the session in its name (cell finding-duplicates prints both files).
+  - finding: 5
+    status: still_present
+    now: 2
+    note: Finding 2 reports the same site-labelled duplicate pairs. Its statement counts 11 Tm3_GC6f_sloRNAi with
+      Tm3_GC6f_SloRNAi_Axons pairs, but the table printed in cell finding-duplicates holds 10, as the earlier
+      record has, with 5 CT1_GC6f with CT1_GC6f_Lobula and 1 CT1_GC6f_CacRNAi_Lobula with CT1_GC6f_cacRNAi;
+      the 17th two-label pair is the genotype conflict of finding 3.
+  - finding: 6
+    status: still_present
+    now: 4
+    note: Finding 4 reports that subject folders outnumber the paper's flies for 40 of 48 labels and that whether
+      a subject folder is one fly cannot be checked, as subject ids carry no other metadata. It does not repeat
+      the earlier count of 16 subjects with sessions from different days.
+  - finding: 7
+    status: still_present
+    now: 4
+    note: Finding 4 reports the same surplus of recordings over the paper's fly counts (for example Mi1_GC6f 109
+      subject folders and Mi4_GC6f 39 against 68 and 15 flies) with nothing marking which recordings the paper
+      kept.
+  - finding: 8
+    status: still_present
+    now: 13
+    note: Finding 13 reports the same sigmaSpace/|v| width in seconds used with times in ms in BLM/BarlowLevickModelLowpassWithSpatialFilterPeriodicBarResponses.m,
+      which makes the Gaussian spatial filter 1000 times narrower than the Methods' 5 degree FWHM.
+  - finding: 9
+    status: still_present
+    now: 10
+    note: Finding 10 reports the same A = 6 in the Methods against A = 2 in BLM/*.m, and that with A = 6 the PD
+      response at 500 deg/s is 0 for the time constants of Figure 1.
+  - finding: 10
+    status: still_present
+    now: 14
+    note: In earlier_findings.ipynb (cell earlier-finding-10), the code at commit 100bb2f loads filterData_250ms_deconv_20220206.mat,
+      the gain sweep (by default) and silencing scripts set deconvolveMeasuredFilters true while the Figure
+      7 script sets it false, and all 15 model calls in the two scripts pass config where the function takes
+      v first. Added as finding 14.
+  - finding: 11
+    status: still_present
+    now: 12
+    note: Finding 12 asks for the stimulus and analysis code, which the dataset lacks (part 1 of the earlier questions),
+      and finding 10 asks part 3 (A = 6 or A = 2). Part 2, on the Mi4 gain sweep rising again above three times
+      the default gain in the three-input model, has no counterpart; this attempt ran its sweep on the parallel
+      model only as a variant.
+  outcomes:
+  - claim: fig7fh-model-excitatory-shifts
+    earlier: reproduced
+    cause: label
+    note: Both ran the circuit model on the code's averaged kernels (filterData_250ms_deconv_20220206.mat) and
+      got the same numbers (wild-type center of mass 28.47 deg/s, all four shifts in the stated direction). The
+      earlier attempt let this variant decide the outcome; this one blocked the claim as data_missing because
+      the claims file's main reading needs kernels extracted from the dataset, which holds no stimulus, and names
+      the code's file as a variant reported apart.
+    supports: blocked
+    confidence: high
+  - claim: fig7jl-model-reversal
+    earlier: reproduced
+    cause: label
+    note: Both get the same numbers from the code's kernels (ND 22.99 against PD 7.50 with Mi4 > cac-RNAi, 13.41
+      against 3.79 with CT1 > cac-RNAi, no reversal with wild-type kernels). The earlier attempt decided the outcome
+      on this variant; this one blocked it because the main reading's kernels cannot be extracted from the dataset.
+    supports: blocked
+    confidence: high
+  - claim: fig7op-parallel-model-excitatory
+    earlier: reproduced
+    cause: label
+    note: Both get a parallel-model center of mass of 26.39 deg/s against 28.47 for the three-input model, with
+      the four excitatory shifts keeping their directions, from the code's kernels. The earlier attempt decided
+      the outcome on this variant; this one blocked it as data_missing.
+    supports: blocked
+    confidence: high
+  - claim: fig7qr-parallel-model-inhibitory
+    earlier: reproduced
+    cause: label
+    note: Both get the same numbers from the code's kernels (PD 5.92 against ND 1.88 and center of mass 22.12 deg/s
+      with Mi4 > cac-RNAi; 5.15 against 3.56 and 21.29 with CT1 > cac-RNAi; 26.39 wild type). The earlier attempt
+      decided the outcome on this variant; this one blocked it as data_missing.
+    supports: blocked
+    confidence: high
+  - claim: figs7-model-robustness
+    earlier: reproduced
+    cause: label
+    note: Both find all four parts holding with the code's kernels (silencing Mi4 or CT1 raises the parallel model's
+      center of mass from 26.39 to 28.13 and 30.39 deg/s in both). The earlier attempt decided the outcome on
+      this variant, run on the three-input model for the gain sweep, which needed the assumption that part 3
+      means gains below the default; this one blocked it as data_missing because the main reading needs kernels
+      from the dataset.
+    supports: blocked
+    confidence: high
