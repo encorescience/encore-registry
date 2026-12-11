@@ -1157,3 +1157,126 @@ findings:
     video was probably cropped. The paper's classification of prehension accuracy divides a pellet area by the
     frame's area, so success counts depend on it; an 800 x 1080 frame raises the success rate by 1 to 3 points
     in each group.
+- kind: metadata_error
+  severity: critical
+  found: on_prompt
+  notebook: earlier_findings.ipynb
+  output: finding-earlier-4
+  statement: The two session 2 recordings of miniscope mouse sub-67111 (Trial1 and Trial2) hold the same behaviour
+    video, tracked twice. Both files have 30384 tracking frames, and on the 29239 frames where both track the pellet
+    with likelihood above 0.9 its x positions agree (r = 0.98, a median 0.97 px apart), while the two session 2
+    files of sub-67112 differ (r = -0.035, a median 10.71 px apart). Each sub-67111 file is deposited with its own
+    imaging recording (11857 and 11856 frames, from different AVI folders), so at most one of the two imaging
+    recordings has its own behaviour.
+- kind: other
+  about: paper
+  found: on_prompt
+  notebook: earlier_findings.ipynb
+  output: finding-earlier-16
+  statement: BehavOnly.py splits session 5 of the learning group into sessions 5 and 6 and divides the counts of both
+    halves by the whole recording's duration, so its counts per 10 min of sessions 5 and 6 are per 10 min of the
+    10 min recording, about half the rate within each 5 min half. Per 10 min of its own half (split at 300 s),
+    session 5 has more total and successful prehensions than session 2 here, 80.9 and 19.7 against 52.6 and 14.7
+    with the Methods' detection and 123.1 and 31.5 against 88.7 and 25.2 with the code's, while the code's values
+    put session 5 below session 2. The decrease in the fifth session that the paper reports holds for the counts
+    and the code's values, not for rates within the half.
+reconciliation:
+  earlier: malfatti-2026-01
+  date: 2026-12-11
+  blind: true
+  findings:
+  - finding: 1
+    status: still_present
+    now: 3
+    note: Finding 3 reports the same miniscope files, an empty OnePhotonSeries pointing at 342 external AVI files
+      (89.4 GB), with no cell footprints, traces or matching across sessions.
+  - finding: 2
+    status: still_present
+    now: 4
+    note: Finding 4 reports the same missing histology (Supplemental Figure 1, Figure 5B) and caspase ablation group
+      (prehension, pasta handling and hanging wire), from the same 31 subjects.
+  - finding: 3
+    status: still_present
+    now: 1
+    note: Finding 1 reports that the Session6 file of all 13 learning mice is an exact copy of Session5, with
+      identical tracking frame by frame.
+  - finding: 4
+    status: still_present
+    now: 18
+    note: No finding of this attempt reports it, and earlier_findings.ipynb (cell finding-earlier-4) shows the two
+      session 2 files of sub-67111 with 30384 tracking frames each and pellet x positions at r = 0.98, a median 0.97
+      px apart, against r = -0.035 for sub-67112. It is added as finding 18.
+  - finding: 5
+    status: still_present
+    now: 2
+    note: Finding 2 reports the same four control mice (sub-69107, sub-69109, sub-69110, sub-69204) with no
+      prehension-locked LFP at lag 0 and a peak 6.75 to 8.75 s before the onsets, and the same two further files
+      (sub-66128 session 11, sub-66546 session 12).
+  - finding: 6
+    status: still_present
+    now: 7
+    note: Finding 7 reports the LFP labelled volts with values in microvolts (standard deviation 72 to 4353, limits of
+      +/-6389.56), and finding 9 the scale of sub-67584, about 4300 against 72 to 1057 in the other files.
+  - finding: 7
+    status: still_present
+    now: 12
+    note: Finding 12 reports every subject labelled female, against the Methods' male miniscope mice.
+  - finding: 8
+    status: still_present
+    now: 10
+    note: Finding 10 reports the same file, sub-66415 Session6, with genotype unknown where its other nine files give
+      ChRNA2-Cre.
+  - finding: 9
+    status: still_present
+    now: 13
+    note: Finding 13 reports the same 7 miniscope mice (3 Cre+, 4 controls, sub-67113 with sessions 1 and 2 only)
+      against the 3 and 3 the paper analysed, with no word on which control was left out.
+  - finding: 10
+    status: still_present
+    now: 6
+    note: Finding 6 reports the same short recordings, 1008 tracking frames (20 s) in sub-67314 session 1 and the
+      short imaging of sub-67109 session 6 (5856 frames) and sub-67314 session 2 (9000 frames). The earlier
+      finding's second part, the low tracking likelihood of LFinger1 and the few prehensions in the miniscope group,
+      is in no finding of this attempt and was not checked again.
+  - finding: 11
+    status: still_present
+    now: 4
+    note: Finding 4 reports that sessions 1 to 7 of the LFP group are not in the dandiset, with session 7 entering
+      Figure 4B.
+  - finding: 12
+    status: not_checked
+    note: A check that passed (severity none), not a problem, so there is nothing to be fixed or still present, and
+      pilot-20 no longer records such a check as a finding. Its checks were run again and still pass;
+      earlier_findings.ipynb (cell finding-earlier-12) gives 6 Cre+ and 7 controls in the learning group, 5 and 6 in
+      the LFP group and tracking at 50 frames/s, with positions from -13.4 to 795.0 px in x and -16.2 to 1044.5 px
+      in y, so a few pixels outside the frame at its edge, and the main notebook's session F values are 9.02, 6.56
+      and 4.58 against the paper's 9.525, 7.571 and 5.536.
+  - finding: 13
+    status: still_present
+    now: 14
+    note: Finding 14 asks the same question, the spectrogram window, overlap and normalisation, which the Methods do
+      not give and the code at commit 86efdf1 does not hold.
+  - finding: 14
+    status: still_present
+    now: 2
+    note: The earlier question asked whether the paper aligned the four control mice whose LFP appears about 8 s off
+      the tracking as the files do; finding 2 reports the same offset in the same mice and that the files hold
+      nothing to settle it, though it asks no question.
+  - finding: 15
+    status: still_present
+    now: 11
+    note: Finding 11 reports the session start times as placeholders on the first or last day of a month. It names a
+      different odd file (sub-66305 at 1970-01-01, where the earlier finding named a file of 69204 at 30 April 2020).
+  - finding: 16
+    status: still_present
+    now: 19
+    note: No finding of this attempt reports it, though its fig1fh-session-effect notes say the same. earlier_findings.ipynb
+      (cell finding-earlier-16) gives, per 10 min of its own half, 123.1 total and 31.5 successful prehensions in
+      session 5 against 88.7 and 25.2 in session 2 with the code's detection (80.9 and 19.7 against 52.6 and 14.7
+      with the Methods'), and it is added as finding 19.
+  protocol: The earlier attempt followed pilot-18 and this one pilot-20. docs/pilot-notes.md has no section for
+    pilot-19 or pilot-20, so the changes are taken from docs/protocol.md. Pilot-19 asked for each finding about the
+    data to name the notebook and cell that show it and, where seen in another version, its versions, so every data
+    finding of this attempt carries a notebook and output, where the earlier one's carry none. Pilot-20 stopped
+    recording checks that passed as findings rated none, so this attempt has no counterpart of the earlier finding
+    12. Neither change touches an outcome; all 34 outcomes are the same in the two attempts.
