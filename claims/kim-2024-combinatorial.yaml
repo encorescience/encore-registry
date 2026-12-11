@@ -1,0 +1,984 @@
+# Claims for Kim, Daie & Li (2024), Nature, "A combinatorial neural code for long-term motor
+# memory", doi:10.1038/s41586-024-08193-3, on dandiset 001188.
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-09,
+# protocol pilot-20 as stated in docs/protocol.md (Reader, steps 1 to 4).
+#
+# Text read. The version of record, as the open access JATS text from Europe PMC (PMC11735397):
+# main text, figure legends, Extended Data figure legends 1 to 12, Methods, Data and Code
+# availability. The supplementary information is a Reporting Summary and a Peer Review file
+# (neither under paper/; no result rests on them) and Source Data spreadsheets (not under paper/;
+# no claim takes a number from them). The JATS text drops the display equations of the Methods
+# (the per-time-point coding direction CD_t, the decision boundary DB, the uniform shift axis US,
+# and the model equations); the code settles the first two (below), the third is named open. No
+# PDF was supplied and no figure was read; no number below is read from a figure.
+#
+# Code read. https://github.com/NuoLiLabBCM/KimEtAl2024 at commit 221be13 (version 2, 6 Jan 2026),
+# MATLAB. It holds STEP1 (gathers CellReg co-registered ROIs), STEP2 (reliability and selectivity
+# tests, PSTH and population vector similarity), STEP3 Sample, Delay and Response CD (coding
+# direction, projections, decoder, dot products) and helpers (KD_LDA2, Gram_Schmidt_process), all
+# set up for one example field of view (mouse 160, FOV 8, sessions 2023_07_07 and 2023_07_25).
+# There is no code for the behaviour, photoinhibition, video, bootstrap, US axis, memory trace or
+# network model analyses. Its README says the dandiset holds Suite2p output for 233 imaging
+# sessions from 14 mice, and that CellReg (v1.4.5) and OASIS must be run on it to obtain
+# co-registered neurons and deconvolved activity.
+#
+# Data the paper used, as it reports them. 36 mice. Fifteen GP4.3 (Thy1-GCaMP6s) mice imaged with
+# two-photon microscopy over left ALM, one removed for failed co-registration, so 14 mice and 78
+# fields of view (FOVs) in the neuronal analyses. Five GAD2-IRES-Cre mice with ChRmine for
+# photoinhibition in the home cage, five more GAD2-IRES-Cre mice for behaviour only, eleven
+# Slc17a7-Cre x Ai148 mice trained but not imaged. Task, tactile delayed directional licking;
+# sample epoch 1.3 s (pole at an anterior or posterior position), delay 1.3 s, auditory go cue
+# 0.1 s, then response. Task context 1 is anterior to lick left, posterior to lick right; context 2
+# reverses it; 1' and 2' are re-learning of 1 and 2; context 3 is an auditory task (2 kHz to lick
+# left, 10 kHz to lick right). Imaging, 5 planes at 6 Hz each, 600 x 600 um, 120 to 500 um deep.
+# Experiments, within context 1 (expert-early and expert-late sessions, 50 FOVs, 8 mice);
+# contexts 1 to 2 (58 FOVs, 10 mice); 1, 2, 1' (26 FOVs, 5 mice); 1, 2, 1', 2' (7 FOVs, 3 mice);
+# 1, 2, 3 (8 FOVs, 3 mice in Fig. 5; the Methods say 8 mice). Measured variables, Suite2p
+# fluorescence per ROI, trial epochs and types (pole position or tone, lick direction, outcome).
+# Home-cage behaviour logs, photoinhibition trials and 400 fps orofacial videos were also recorded;
+# whether the dandiset holds them is the author's to find. The paper cites the dandiset at version
+# 0.240912.1925.
+#
+# Methods common to the imaging claims (Methods, Preprocessing and Two-photon imaging data
+# analysis; code as cited). Each criterion names the labels it uses.
+#   P1. ROIs with skewness above 1; F_neuropil_corrected = F - 0.7 F_neuropil; dF/F0 (type 2) with
+#       F0 the running median over 60 s on all trials concatenated; OASIS deconvolution with an
+#       AR(1) model. dF/F0 (type 1) has F0 the mean of the 1.57 s before each trial.
+#   P2. Neurons are matched across sessions with CellReg (centroid distance and footprint
+#       correlation, 10 um neighbourhood). Kept, matched neurons whose PSTH (type 1 dF/F0, lick
+#       left and lick right trial averages concatenated) from the first half of trials correlates
+#       above 0.5 with that from the second half in at least one session (Methods; the code uses
+#       R >= 0.5, halves 1 to round(n/2) and round(n/2) to n). The code (STEP3) also drops neurons
+#       whose deconvolved activity is above 15 or never above 0 for a trial type in any session;
+#       the Methods state the inclusion rule without it, so this is a code variant.
+#   P3. Correct trials only. Windows (Methods), early sample = first 5 frames (0.83 s) after sample
+#       onset; late delay = last 4 frames (0.67 s) before the go cue; early response = first 8
+#       frames (1.33 s) after the go cue. Sample onset is 1.57 s into the trial and the go cue at
+#       4.17 s (code). The code's CD windows are frames 9 to 14 (6 frames) for the sample, 22 to 25
+#       for the delay and 26 to 34 (9 frames) for the response, at 6 Hz from trial start; these
+#       are variants for the sample and response windows.
+#   P4. Selective neurons, two-tailed unpaired t-test on correct trials in the epoch window, P <
+#       0.001, using part of the trials; the selectivity index on independent trials (Methods).
+#       Variant (code STEP2), p < 0.01 on even trials, index on odd trials, windows frames 9 to 14,
+#       21 to 25 and 26 to 32.
+#   P5. Selectivity index = difference in mean activity between trial types over their sum
+#       (anterior against posterior in the sample epoch, lick left against lick right in delay
+#       and response). Open, its sign. Readings (a) a fixed sign, (R - L)/(R + L) (posterior minus
+#       anterior for the sample), the same in both sessions; (b) preferred minus non-preferred,
+#       the preference fixed in the reference session (task context 1, or expert-early).
+#   P6. Coding direction. The Methods equation for CD_t is missing from the text read, but the
+#       Methods define its terms only as "n x 1 trial-averaged response vectors ... for each
+#       trial type at each time point", and the Modelling section computes CD_Delay as the
+#       difference of activity between lick left and lick right trials, "similar to the neural
+#       data". Main method (Methods), CD_t as the difference of trial-averaged vectors (right
+#       minus left, or posterior minus anterior), averaged over the epoch window and normalized
+#       (the Li et al. 2016 method the README cites). Code variant (KD_LDA2), at each frame the
+#       first Fisher LDA axis between the two trial types on the training trials, signed so that
+#       right projects higher, averaged over the window and normalized (first column of a
+#       Gram-Schmidt basis).
+#   P7. Training trials, a random 50% of correct trials of each type; testing within a session on
+#       the other 50%, across sessions on a random 50% of the other session's correct trials;
+#       two random splits, accuracies averaged (code, rep_no = 2). The random seed is a standard
+#       choice. Code variant, sessions with fewer than 50 correct trials of either type excluded
+#       (STEP3 comment "Trial number >= 50"; the flag is computed but not applied in the code).
+#   P8. Decoder. Each test trial's projection averaged over the epoch window; the decision boundary
+#       is the inverse-variance weighted mean of the two training-class mean projections (code;
+#       the Methods say DB uses the within-type variance). Accuracy is the fraction of test trials
+#       on the correct side. For analyses across task contexts, only decoders with cross-validated
+#       accuracy above 0.7 in their own session are kept (Methods).
+#   P9. Session pairs. Single-neuron analyses use only the first and second imaging sessions of a
+#       FOV in that comparison; population projection and decoding use every pair (Methods).
+#       Neurons are pooled over all FOVs and mice for single-neuron correlations.
+#
+# Data from outside the dandiset that the code relies on (Reader, step 4). The README links the
+# CellReg output for the example FOV (Zenodo record 18168327) and two imaging sessions on Zenodo
+# (uploads 10402559 and 10402610, upload links that may not be public). No co-registration table for
+# the other FOVs is published; claims across sessions rest on running CellReg on the dandiset. The
+# Source Data spreadsheets that come with the paper are not used by any claim here.
+schema_version: 2
+paper: doi:10.1038/s41586-024-08193-3
+claims:
+- id: methods-imaging-cohort
+  statement: Neuronal analyses use 14 GP4.3 mice (15 imaged, one removed for failed co-registration)
+    and 78 fields of view.
+  source: Methods, Mice, paragraph 1; Methods, Statistics and reproducibility
+  quote: Fifteen GP4.3 mice (Thy1-GCaMP6s; Jackson laboratory, JAX 024275) were used for
+    longitudinal two-photon calcium imaging. Among them, one mouse was removed from subsequent
+    neuronal data analyses ... reproduced across all FOVs ( n = 78 fields of view, 14 mice)
+  expected:
+  - quantity: mice in neuronal analyses
+    value: 14
+    tolerance: 0
+  - quantity: fields of view
+    value: 78
+    tolerance: 0
+  criterion: Counts of distinct imaged GP4.3 mice and distinct FOVs with imaging sessions. Counts
+    are exact. If the dandiset holds the removed fifteenth mouse, 15 mice is also a match, and the
+    count of the other 14 is reported.
+- id: fig1f-faster-reversals
+  statement: Mice reached the 75% criterion in fewer trials for later reversals; task context 2 was
+    learned faster than 1, and 1' faster than 2, while 1' and 2' did not differ.
+  source: Figure 1f; Results, A continual learning paradigm, paragraph 2
+  quote: Mice were faster to reach criterion performance (>75% correct) for subsequent reversals
+  statistics:
+  - about: task context 1 against 2
+    test: two-tailed paired t-test
+    p: 0.0286
+    n: 23 mice
+  - about: task context 2 against 1'
+    test: two-tailed paired t-test
+    p: 0.0431
+    n: 19 mice
+  - about: task context 1' against 2'
+    test: two-tailed paired t-test
+    p: 0.3425
+    n: 13 mice
+  criterion: Home-cage training data. Trials to criterion per mouse and context, the number of
+    trials until performance first exceeds 75% correct with under 50% early licks over 100 trials,
+    performance excluding early-lick and no-lick trials, and the head-fixation training trials
+    left out of the first context (Methods, Behaviour data analysis). Open, whether the 100 trials
+    are a sliding or a consecutive block; readings (a) a sliding window of 100 trials, (b)
+    consecutive non-overlapping blocks of 100. Reproduced when, under one reading, context 2 needs
+    fewer trials than 1 and 1' fewer than 2 by two-tailed paired t-tests at p < 0.05 and 1' against
+    2' gives p >= 0.05. Partially reproduced when one of the two decreases holds.
+- id: ed1c-context-specific-saving
+  statement: Re-learning task context 2' was faster than first learning context 2, while re-learning
+    1' and 2' did not differ, consistent with a context-specific saving effect.
+  source: Extended Data Fig. 1c
+  quote: Re-learning of task context 2' is significantly faster than initial learning of task
+    context 2 (top). P = 0.0487, paired t-test.
+  statistics:
+  - about: context 2' against 2
+    test: paired t-test
+    p: 0.0487
+    n: 13 mice
+  - about: context 1' against 2'
+    test: two-tailed paired t-test
+    p: 0.3425
+    n: 13 mice
+  depends_on:
+  - fig1f-faster-reversals
+  criterion: Trials to criterion as in fig1f-faster-reversals, under the same readings. Reproduced
+    when 2' needs fewer trials than 2 by a two-tailed paired t-test at p < 0.05 and 1' against 2'
+    gives p >= 0.05.
+- id: fig1i-alm-photoinhibition
+  statement: Photoinhibition of left ALM in the home cage biased licking to the ipsilateral (lick
+    left) direction in a light-dose-dependent manner; delay-epoch photoinhibition disrupted
+    performance.
+  source: Figure 1i; Results, A continual learning paradigm, paragraph 4
+  quote: Left ALM photoinhibition biased future licking to the ipsilateral direction (lick left) in
+    a light dose-dependent manner
+  statistics:
+  - about: sample epoch, lick right, 1.77 mW/mm2
+    test: two-tailed t-test against control
+    statistic: F = 0.7574
+    p: 0.0248
+  - about: sample epoch, lick right, 3.54 mW/mm2
+    test: two-tailed t-test against control
+    statistic: F = 0.8402
+    p: 0.0349
+  - about: sample epoch, lick left, 0.35 mW/mm2
+    test: two-tailed t-test against control
+    statistic: F = 1.0334
+    p: 0.036
+  - about: delay epoch, lick right, 1.77 mW/mm2
+    test: two-tailed t-test against control
+    statistic: F = 0.7212
+    p: 0.0054
+  - about: delay epoch, lick right, 3.54 mW/mm2
+    test: two-tailed t-test against control
+    statistic: F = 0.3909
+    p: 0.0012
+  - about: response epoch, lick right, 0.35 mW/mm2
+    test: two-tailed t-test against control
+    statistic: F = 0.4940
+    p: 0.0249
+  - about: response epoch, lick right, 3.54 mW/mm2
+    test: two-tailed t-test against control
+    statistic: F = 0.6863
+    p: 0.0093
+  - about: response epoch, lick left, 3.54 mW/mm2
+    test: two-tailed t-test against control
+    statistic: F = 1.0702
+    p: 0.0423
+  criterion: Five GAD2-IRES-Cre mice, per mouse the fraction correct on control trials and on each
+    of the 9 photostimulation conditions (epoch by power), separately for instructed lick right and
+    lick left; a two-tailed paired t-test of each condition against control across mice (Methods,
+    Behaviour data analysis; the legend says t-test against control). Reproduced when, for
+    instructed lick right, both delay-epoch conditions at 1.77 and 3.54 mW/mm2 are below control at
+    p < 0.05 and the drop grows with power over the three delay powers; partially reproduced when
+    one of the two delay-epoch tests holds. The other conditions are reported against the paper's.
+- id: ed1ab-movements-consistent
+  statement: Tongue and jaw trajectories during licking were consistent across sessions and across
+    task contexts 1 and 2.
+  source: Extended Data Fig. 1a,b; Results, A continual learning paradigm, paragraph 2
+  quote: High-speed videography showed that tongue and jaw movements were consistent over time and
+    across contingency reversals
+  criterion: DeepLabCut tracking of tongue and jaw (Methods, Video data analysis); single lick
+    events from the continuous presence of tongue area; per event x, y position and velocity of the
+    tongue tip (mean of the frontal tongue markers) and jaw tip (mean of three frontal jaw
+    markers); Pearson correlation for all pairs of events of the same lick direction and
+    duration, averaged over the four series, within session and across sessions. The paper's
+    trained DeepLabCut models are not published, so tracking must be redone or taken from the
+    dataset. Reproduced when, for each mouse, the mean correlation across sessions (and across
+    contexts 1 and 2) is at least 90% of the mean within session (the bound is chosen here; the
+    paper shows a scatter near the diagonal and gives no test).
+- id: methods-matched-neurons-within-context
+  statement: Across expert-early and expert-late sessions, 42,739 neurons were confidently matched
+    across days in 50 fields of view from 8 mice, about 855 per field of view, 12.8 days apart on
+    average.
+  source: Results, Stable representation of action, paragraph 1; Extended Data Fig. 2e,h
+  quote: We identified 42,739 neurons that could be confidently matched across days based on their
+    shapes and centroid locations
+  expected:
+  - quantity: co-registered neurons, within context 1
+    value: 42739
+    tolerance: 4274
+  - quantity: fields of view
+    value: 50
+    tolerance: 0
+  - quantity: mice
+    value: 8
+    tolerance: 0
+  - quantity: matched neurons per FOV, mean
+    value: 855
+    tolerance: 85.5
+  - quantity: neurons per FOV, expert-early, mean
+    value: 1690
+    tolerance: 169
+  - quantity: days between expert-early and expert-late, mean
+    value: 12.8
+    tolerance: 1.28
+    unit: days
+  criterion: CellReg on the dandiset's Suite2p ROIs (P1, P2), before the reliability filter. The
+    tolerance is 10%; the paper's plus or minus values are standard deviations across FOVs, not an
+    uncertainty of the mean. Open, which sessions are counted for a FOV imaged more than twice;
+    readings (a) the first and second sessions (P9), (b) neurons matched across all its sessions.
+    FOV and mouse counts are exact.
+- id: fig2e-selectivity-stable-within-context
+  statement: Neurons with significant selectivity in expert-early sessions largely kept it in
+    expert-late sessions, in the sample, delay and response epochs.
+  source: Figure 2e; Results, Stable representation of action, paragraph 2; Extended Data Fig. 4d-f
+  quote: Neurons showing significant trial-type selectivity ( P < 0.001, two-tailed t -test) in
+    expert-early sessions largely maintained their selectivity in expert-late sessions (Fig. 2e ;
+    Pearson's correlation, sample epoch ... R = 0.9404, P = 0; delay epoch ... R = 0.8861, P = 0;
+    response epoch ... R = 0.9001, P = 0)
+  statistics:
+  - about: sample epoch
+    test: Pearson's correlation
+    statistic: R = 0.9404
+    p: 0
+  - about: delay epoch
+    test: Pearson's correlation
+    statistic: R = 0.8861
+    p: 0
+  - about: response epoch
+    test: Pearson's correlation
+    statistic: R = 0.9001
+    p: 0
+  expected:
+  - quantity: Pearson R, sample epoch
+    value: 0.9404
+    tolerance: 0.094
+  - quantity: Pearson R, delay epoch
+    value: 0.8861
+    tolerance: 0.0886
+  - quantity: Pearson R, response epoch
+    value: 0.9001
+    tolerance: 0.09
+  depends_on:
+  - methods-matched-neurons-within-context
+  criterion: Matched reliable neurons (P1, P2), first and second sessions of each FOV in context 1
+    (P9), pooled over FOVs. Selectivity and index as P3 to P5. Open, which neurons enter the
+    correlation; readings (a) only neurons significant in the expert-early session (Fig. 2e
+    legend), (b) all matched neurons (Extended Data Fig. 4d-f also plot the non-selective ones),
+    each under index readings P5 (a) and (b). Reproduced when, under one reading, all three R values
+    are within tolerance with p < 0.05. Partially reproduced when all three are positive with p <
+    0.05 but not all within tolerance. The code's test (P4 variant) is shown as well.
+- id: ed3c-cd-contributors-more-stable
+  statement: Neurons that contribute most to the delay coding direction (top 10% of weights) have
+    more stable PSTHs across sessions than the other neurons; activity changes concentrate in
+    non-selective neurons.
+  source: Extended Data Fig. 3a-c; Results, Stable representation of action, paragraph 2
+  quote: A subset of ALM neurons exhibited altered activity across days, but these changes mainly
+    occurred in non-selective neurons
+  statistics:
+  - test: two-sample Kolmogorov-Smirnov test, two-tailed
+    p: 2.85e-114
+    n: 3,542 top 10% and 31,878 other neurons
+  expected:
+  - quantity: neurons in top 10% of CD_Delay weights
+    value: 3542
+    tolerance: 354
+  - quantity: other neurons
+    value: 31878
+    tolerance: 3188
+  depends_on:
+  - methods-matched-neurons-within-context
+  criterion: Per neuron, Pearson correlation between its PSTHs in expert-early and expert-late
+    sessions; the top 10% are those with the largest weight contribution to CD_Delay (P6, from the
+    expert-early session, pooled over FOVs). Open, the PSTH; readings (a) concatenated lick left and
+    lick right trial-averaged deconvolved activity (Methods, deconvolved for all analyses); (b) the
+    same in type 1 dF/F0, the mean of odd-trial and even-trial correlations (code STEP2). Open,
+    whether the weight is taken in absolute value; readings, absolute weight, and absolute weight
+    averaged over the two sessions' CD_Delay. Reproduced when, under one reading, the top 10% have
+    higher median PSTH correlation and a two-sided KS test gives p < 0.05.
+- id: ed3f-cd-projection-more-stable-than-population
+  statement: Correlation of population activity along CD_Delay across sessions declines less with
+    the days between sessions than correlation of the whole population activity vector.
+  source: Extended Data Fig. 3d-f; Results, Stable representation of action, paragraph 3
+  quote: ALM activity along the CD Delay was maintained over time (Fig. 2h ), despite moderate
+    changes in population activity vector (Extended Data Fig. 3d–f )
+  statistics:
+  - about: R of linear regressions on delta days, population vector against CD projection
+    test: two-tailed paired t-test
+    p: 0.0156
+    n: 8 mice
+  depends_on:
+  - methods-matched-neurons-within-context
+  criterion: All session pairs in context 1 (P9). Per pair, (d) Pearson correlation between the two
+    sessions' population PSTH vectors; (e) the same for the activity projected on CD_Delay (P6,
+    P7). Per mouse, Pearson R of each measure against delta days; a two-tailed paired t-test of the
+    two R values over mice. Open, the population vector; readings (a) concatenated lick left and
+    lick right PSTHs of all neurons (legend), (b) lick right minus lick left PSTHs, mean of odd
+    and even trials, in dF/F0 (code STEP2). Reproduced when, under one reading, the R values are
+    more negative for the population vector with p < 0.05.
+- id: fig2i-decoding-no-decline-with-time
+  statement: A CD_Delay decoder from one session predicted lick direction in other sessions of the
+    same context regardless of the time between them, up to 2 months, with no trend over delta
+    days.
+  source: Figure 2i; Results, Stable representation of action, paragraph 3; Extended Data Fig. 4n
+  quote: A decoder defined in one session could accurately predict lick direction in other sessions
+    regardless of the timespan between sessions, even up to 2 months apart (Fig. 2i ; linear
+    regression ... −0.08 ± 0.11, mean ± s.e.m. across mice; P = 0.4870, t -test against 0)
+  statistics:
+  - test: t-test against 0 of per-mouse regression R values
+    statistic: R = -0.08 ± 0.11 (mean ± s.e.m. across mice)
+    p: 0.487
+  expected:
+  - quantity: mean R across mice of across-session decoding accuracy against delta days
+    value: -0.08
+    tolerance: 0.11
+  depends_on:
+  - methods-matched-neurons-within-context
+  criterion: A claim of absence. All session pairs in context 1 (P9); CD_Delay decoder (P6 to P8);
+    across-session accuracy per pair as the mean of train early, test late and train late, test
+    early. Per mouse, Pearson R of accuracy against delta days; two-tailed one-sample t-test of R
+    against 0 over mice (legend of Extended Data Fig. 4). Reproduced when p >= 0.05; not reproduced
+    when p < 0.05. The mean R is reported against the expected value. All decoders are kept, as
+    the Methods restrict the 0.7 rule (P8) to decoding across task contexts; dropping decoders
+    below 0.7 is shown as a variant.
+- id: fig2j-decoding-within-across-sessions
+  statement: Decoders from expert-early or expert-late sessions predicted lick direction in the other
+    session about as well as within session.
+  source: Figure 2j; Results, Stable representation of action, paragraph 3
+  quote: A decoder from expert-early or late sessions could similarly predict lick direction in
+    expert-late or early sessions, respectively (Fig. 2j )
+  expected:
+  - quantity: session pairs
+    value: 113
+    tolerance: 11
+  depends_on:
+  - methods-matched-neurons-within-context
+  criterion: All session pairs in context 1 (P9), CD_Delay decoder (P6 to P8). Mean accuracy of
+    train early, test early; train late, test late; train early, test late; train late, test early.
+    The paper gives no test or number for "similarly". Reproduced when all four means are above
+    0.5 by a one-sample t-test at p < 0.05 and each across-session mean is at least 90% of the
+    within-session mean of the training session (the bound is chosen here). The legend gives 10
+    mice and Extended Data Fig. 4q gives 8 for the same 113 pairs; the count found is reported.
+- id: fig2k-cd-weights-correlated-across-sessions
+  statement: Weights of individual neurons in CD_Delay were highly correlated between expert-early
+    and expert-late sessions.
+  source: Figure 2k; Results, Stable representation of action, paragraph 3
+  quote: Individual neurons contributing to the CD Delay were highly correlated across sessions
+    (Fig. 2k ; Pearson's correlation, R = 0.6053, P = 0)
+  statistics:
+  - test: Pearson's correlation
+    statistic: R = 0.6053
+    p: 0
+    n: 35,420 neurons from 8 mice
+  expected:
+  - quantity: Pearson R of CD_Delay weights, early against late
+    value: 0.6053
+    tolerance: 0.0605
+  - quantity: neurons
+    value: 35420
+    tolerance: 3542
+  depends_on:
+  - methods-matched-neurons-within-context
+  criterion: First and second sessions per FOV (P9); CD_Delay from each (P6, P7), weights pooled
+    over FOVs. Open, which CD for a session, as the code computes one per random split; readings
+    (a) the mean of the two splits' CDs, renormalized, (b) the CD of one split. Reproduced when,
+    under one reading, R is within tolerance with p < 0.05. The LDA CD (P6 code variant) is shown.
+- id: ed4-sample-response-cd-stable
+  statement: Decoding along CD_Sample and CD_Response is similarly stable across sessions, with no
+    trend over delta days.
+  source: Extended Data Fig. 4m-r; Results, Stable representation of action, paragraph 4
+  quote: We analysed ALM activity during the sample and response epochs and found similarly stable
+    selectivity along the coding directions
+  statistics:
+  - about: CD_Sample, R of linear regression on delta days
+    test: two-tailed t-test against 0
+    p: 0.4203
+  - about: CD_Response, R of linear regression on delta days
+    test: two-tailed t-test against 0
+    p: 0.0886
+  depends_on:
+  - methods-matched-neurons-within-context
+  criterion: A claim of absence, as fig2i-decoding-no-decline-with-time with CD_Sample (stimulus,
+    anterior against posterior, early sample window) and CD_Response (lick direction, early
+    response window). Reproduced when both t-tests give p >= 0.05. The legend prints "( o )" for
+    both P values; P = 0.4203 is read as CD_Sample (panel m), as the panels are in order.
+- id: fig3-performance-similar-across-contexts
+  statement: Performance during imaging was similar in task contexts 1 and 2.
+  source: Results, New representation emerges with learning, paragraph 2
+  quote: Performance was similar in the two task contexts (85.59 ± 1.00% versus 84.06 ± 0.99% correct
+    rate, mean ± s.e.m.; P = 0.1862, paired t -test)
+  statistics:
+  - test: paired t-test
+    p: 0.1862
+  expected:
+  - quantity: percent correct, task context 1
+    value: 85.59
+    tolerance: 1.0
+    unit: '%'
+  - quantity: percent correct, task context 2
+    value: 84.06
+    tolerance: 0.99
+    unit: '%'
+  criterion: A claim of absence, judged on a two-tailed paired t-test at p < 0.05. Performance per
+    imaging session is the fraction correct excluding early-lick and no-lick trials (Methods,
+    Behaviour data analysis). Open, the unit paired; readings (a) FOV session pairs in 1 and 2 (58),
+    (b) mice, mean over their sessions (10). Reproduced when the test gives p >= 0.05 under the
+    reading used; the means are compared with tolerance (the s.e.m.) under each reading.
+- id: methods-matched-neurons-across-contexts
+  statement: Across task contexts 1 and 2, 1,118 ± 500 neurons were matched per field of view (58
+    fields of view, 10 mice), imaged 31.88 ± 13.88 days apart.
+  source: Results, New representation emerges with learning, paragraph 2
+  quote: We identified 1,118 ± 500 matched neurons in each field of view (58 fields of view, 10 mice;
+    31.88 ± 13.88 days between imaging sessions, mean ± s.d. across sessions)
+  expected:
+  - quantity: matched neurons per FOV, mean
+    value: 1118
+    tolerance: 112
+  - quantity: fields of view
+    value: 58
+    tolerance: 0
+  - quantity: mice
+    value: 10
+    tolerance: 0
+  - quantity: days between context 1 and 2 sessions, mean
+    value: 31.88
+    tolerance: 3.19
+    unit: days
+  criterion: CellReg (P2) between the context 1 and context 2 sessions of each FOV. Tolerance 10%; the
+    stated spread is a standard deviation across FOVs. Open, as in methods-matched-neurons-within-
+    context, which sessions are matched when a FOV has several per context, and whether the count
+    is before or after the reliability filter; each reading is reported.
+- id: fig3d-delay-selectivity-uncorrelated
+  statement: Delay-epoch lick direction selectivity of individual neurons was not correlated
+    between task contexts 1 and 2; many neurons lost or reversed selectivity while others kept it,
+    and new selective neurons emerged.
+  source: Figure 3c,d; Results, New representation emerges with learning, paragraph 3; Extended Data
+    Fig. 5e
+  quote: Across the population, neuronal selectivity across the two task contexts were not
+    correlated (Fig. 3d and Extended Data Fig. 5e ; Pearson's correlation, R = −0.0057, P = 0.6774)
+  statistics:
+  - test: Pearson's correlation
+    statistic: R = -0.0057
+    p: 0.6774
+  depends_on:
+  - methods-matched-neurons-across-contexts
+  criterion: A claim of absence. Matched reliable neurons in contexts 1 and 2 (P2, P9), delay
+    selectivity index (P3 to P5) in each, pooled over FOVs; Pearson correlation. The neuron set is
+    open as in fig2e-selectivity-stable-within-context (the Fig. 3d legend names neurons
+    significant in context 1; Extended Data Fig. 5e also plots the others). As absence is judged on
+    the paper's test, the main reading is neurons significant in context 1 under P5 (a);
+    reproduced when p >= 0.05, not reproduced when p < 0.05, with R reported. The other readings are
+    shown as variants.
+- id: ed5-sample-response-selectivity-stable-across-contexts
+  statement: In contrast to the delay epoch, sample and response epoch selectivity of individual
+    neurons stayed correlated across task contexts 1 and 2.
+  source: Extended Data Fig. 5d,f; Results, New representation emerges with learning, paragraph 4
+  quote: In contrast to the reorganization of ALM preparatory activity, selectivity during the sample
+    and response epochs remained remarkably stable across task contexts
+  statistics:
+  - about: sample epoch
+    test: Pearson's correlation
+    statistic: R = 0.8707
+    p: 0
+  - about: response epoch
+    test: Pearson's correlation
+    statistic: R = 0.6804
+    p: 0
+  expected:
+  - quantity: Pearson R, sample epoch, context 1 against 2
+    value: 0.8707
+    tolerance: 0.0871
+  - quantity: Pearson R, response epoch, context 1 against 2
+    value: 0.6804
+    tolerance: 0.068
+  depends_on:
+  - methods-matched-neurons-across-contexts
+  criterion: As fig2e-selectivity-stable-within-context, for contexts 1 and 2, with its readings.
+    For the response epoch the index is lick left against lick right; in the sample epoch,
+    anterior against posterior pole. Reproduced when, under one reading, both R are within
+    tolerance with p < 0.05; partially reproduced when both are positive with p < 0.05.
+- id: ed5q-selectivity-distance-across-contexts
+  statement: The delay-epoch selectivity vector differs more across task contexts than between
+    split halves within a context, and across contexts the delay epoch differs more than the sample
+    and response epochs.
+  source: Extended Data Fig. 5q,r
+  quote: Euclidean distance between the delay epoch selectivity vectors calculated within task
+    context (1 vs. 1) and across task contexts (1 vs. 2)
+  statistics:
+  - about: delay epoch, within context (split halves) against across contexts
+    test: two-tailed paired t-test
+    p: 4.03e-20
+  - about: across contexts, sample against delay epoch
+    test: two-tailed paired t-test
+    p: 9.21e-13
+  - about: across contexts, delay against response epoch
+    test: two-tailed paired t-test
+    p: 1.71e-12
+  depends_on:
+  - methods-matched-neurons-across-contexts
+  criterion: Per FOV pair, the vector of selectivity indices (P5) of its matched neurons in the
+    epoch window; Euclidean distance between the vectors of context 1 and 2, and between split
+    halves of the context 1 session. Open, which neurons and which split; readings (a) all matched
+    reliable neurons, (b) neurons selective in context 1; splits, first and second half, and odd
+    and even trials. Reproduced when, under one reading, all three paired t-tests over FOV pairs
+    give p < 0.05 with the across-context delay distance larger than within, and larger than the
+    sample and the response distances.
+- id: fig3g-cross-context-decoding-near-chance
+  statement: Across fields of view, a CD_Delay decoder from one task context predicted lick
+    direction at near chance level in the other context, while decoding within context was
+    reliable.
+  source: Figure 3f,g; Results, New representation emerges with learning, paragraph 4
+  quote: Across all fields of view, a CD Delay decoder predicted lick direction at near chance level
+    on average in the other task context (Fig. 3g )
+  expected:
+  - quantity: session pairs, contexts 1 and 2
+    value: 58
+    tolerance: 0
+  depends_on:
+  - methods-matched-neurons-across-contexts
+  criterion: Context 1 and 2 sessions of each FOV (P9); CD_Delay decoder (P6 to P8, with the 0.7
+    rule). Mean accuracy across pairs for train 1, test 2 and train 2, test 1, and within each
+    context. The paper gives no bound for near chance; it calls 52.75 ± 5.24% near chance in
+    Extended Data Fig. 10c. Reproduced when the mean across-context accuracy is within 10
+    percentage points of 50% (the bound is chosen here) and below the within-context accuracy by a
+    two-tailed paired t-test at p < 0.05 (the test the paper uses for the same comparison in Fig.
+    4h). Partially reproduced when it is below within-context accuracy but more than 10 points
+    above chance.
+- id: fig3h-cd-weights-weakly-correlated-across-contexts
+  statement: Neuron weights in CD_Delay of task contexts 1 and 2 were weakly correlated, less than
+    within a context over time.
+  source: Figure 3h; Results, New representation emerges with learning, paragraph 4
+  quote: Individual neurons supporting the CD Delay vectors in the two task contexts were weakly
+    correlated (Fig. 3h ; Pearson's correlation, R = 0.3; significantly less than the correlation
+    within task context over time in Fig. 2k , P = 0, bootstrap)
+  statistics:
+  - about: R across contexts against R within context (Fig. 2k)
+    test: bootstrap
+    p: 0
+    n: 44,409 neurons from 10 mice
+  expected:
+  - quantity: Pearson R of CD_Delay weights, context 1 against 2
+    value: 0.3
+    tolerance: 0.03
+  - quantity: neurons
+    value: 44409
+    tolerance: 4441
+  depends_on:
+  - methods-matched-neurons-across-contexts
+  - fig2k-cd-weights-correlated-across-sessions
+  criterion: As fig2k-cd-weights-correlated-across-sessions for the context 1 and 2 sessions, with
+    its readings. The bootstrap is not described; readings (a) neurons resampled with replacement
+    10,000 times (a standard choice) in each data set, p the fraction of draws with the across-context R at or above
+    the within-context R; (b) FOVs resampled in place of neurons. Reproduced when, under one
+    reading, R is within tolerance and the bootstrap p is below 0.05.
+- id: ed6-individual-variability
+  statement: CD_Delay reorganization across task contexts varied across mice (nearly orthogonal in
+    some, maintained or reversed in others) but was consistent across fields of view within a
+    mouse, and was not explained by performance, learning speed, interval, neuron count or FOV
+    location.
+  source: Results, New representation emerges with learning, paragraph 5; Extended Data Fig. 6a-c,g
+  quote: Within each mouse, similar pattern of reorganization was consistently observed across
+    different fields of view (Extended Data Fig. 6a–c ), indicating that the variability was not
+    due to heterogeneous sampling of neurons
+  depends_on:
+  - methods-matched-neurons-across-contexts
+  criterion: Per FOV pair, the dot product of the context 1 and 2 CD_Delay vectors (P6, code dot_all)
+    and the across-context decoding accuracy (train context 1, test context 2; Extended Data Fig.
+    6a). The paper gives no test for the variability across
+    mice. A one-way ANOVA of the dot product with mouse as factor (chosen here) at p < 0.05, and the
+    range of mouse means including a value near 0 (below 0.2) and one near or above 0.5 or below
+    -0.2 (bounds chosen here, from "nearly orthogonal", "maintained" and "reversed"), make the
+    first part reproduced. The second part, Pearson correlations of across-context accuracy with
+    each of the 7 parameters of Extended Data Fig. 6g over FOVs, none with p < 0.05 (two-sided,
+    Methods). Reproduced when both parts hold; partially reproduced when one does.
+- id: fig4d-selectivity-reactivated
+  statement: Neurons selective for lick direction in task context 1 were reconfigured in context 2
+    but their selectivity reappeared in context 1', about two months later.
+  source: Figure 4c,d; Results, Stable retention of learned representations, paragraph 2; Extended
+    Data Fig. 7h
+  quote: Individual neurons showing lick direction selectivity in task context 1 were reconfigured
+    in task context 2 but reappeared in task context 1′ (Fig. 4c,d and Extended Data Fig. 7h ;
+    Pearson's correlation, task context 1 versus 1′, R = 0.7675, P = 0)
+  statistics:
+  - about: delay selectivity, context 1 against 1'
+    test: Pearson's correlation
+    statistic: R = 0.7675
+    p: 0
+  - about: delay selectivity, context 1 against 2
+    test: Pearson's correlation
+    statistic: R = -0.1224
+    p: 1.38e-8
+  expected:
+  - quantity: Pearson R, delay, context 1 against 1'
+    value: 0.7675
+    tolerance: 0.0768
+  - quantity: Pearson R, delay, context 1 against 2 (1, 2, 1' FOVs)
+    value: -0.1224
+    tolerance: 0.0122
+  - quantity: days between contexts 1 and 1', mean across FOVs
+    value: 57.19
+    tolerance: 5.72
+    unit: days
+  depends_on:
+  - methods-matched-neurons-across-contexts
+  criterion: The 26 FOVs (5 mice) imaged in 1, 2 and 1'; neurons matched across the three, with
+    the readings of fig2e-selectivity-stable-within-context. Reproduced when, under one reading,
+    both R values are within tolerance with p < 0.05. Partially reproduced when 1 against 1' is
+    positive with p < 0.05 and exceeds 1 against 2, but a value is out of tolerance.
+- id: ed7-sample-response-stable-1-2-1prime
+  statement: Sample and response epoch selectivity stayed correlated across task contexts 1, 2 and
+    1'.
+  source: Extended Data Fig. 7b,n; Results, Stable retention of learned representations, paragraph 4
+  quote: Unlike preparatory activity, selectivity during the sample and response epochs were stably
+    maintained across all task contexts
+  statistics:
+  - about: sample, context 1 against 2
+    test: Pearson's correlation
+    statistic: R = 0.8912
+    p: 0
+  - about: sample, context 1 against 1'
+    test: Pearson's correlation
+    statistic: R = 0.8290
+    p: 0
+  - about: response, context 1 against 2
+    test: Pearson's correlation
+    statistic: R = 0.6220
+    p: 0
+  - about: response, context 1 against 1'
+    test: Pearson's correlation
+    statistic: R = 0.7624
+    p: 0
+  expected:
+  - quantity: R sample 1 against 2
+    value: 0.8912
+    tolerance: 0.0891
+  - quantity: R sample 1 against 1'
+    value: 0.829
+    tolerance: 0.0829
+  - quantity: R response 1 against 2
+    value: 0.622
+    tolerance: 0.0622
+  - quantity: R response 1 against 1'
+    value: 0.7624
+    tolerance: 0.0762
+  depends_on:
+  - fig4d-selectivity-reactivated
+  criterion: As fig4d-selectivity-reactivated for the sample and response epochs, same readings.
+    Reproduced when, under one reading, all four R values are within tolerance with p < 0.05;
+    partially reproduced when all four are positive with p < 0.05.
+- id: fig4h-cd-context1-decoding-recovers
+  statement: A CD_Delay decoder trained in task context 1 predicted lick direction near chance in
+    context 2, recovered in context 1', and fell again in 2'.
+  source: Figure 4h; Results, Stable retention of learned representations, paragraph 3
+  quote: Across all fields of view, a CD Delay decoder trained on task context 1 predicted lick
+    direction at near chance level in task context 2, but performance recovered in task context 1′
+  statistics:
+  - about: tested on 1 against 2
+    test: two-tailed paired t-test
+    p: 1.12e-10
+  - about: tested on 2 against 1'
+    test: two-tailed paired t-test
+    p: 3.46e-7
+  - about: tested on 1' against 2'
+    test: two-tailed paired t-test
+    p: 0.0091
+  depends_on:
+  - fig4d-selectivity-reactivated
+  criterion: CD_Delay of context 1 (P6 to P8, with the 0.7 rule), tested on 1 (within session), 2,
+    1' and 2', on 26 FOVs from 5 mice (7 FOVs from 3 mice for 2'). Reproduced when accuracy is lower
+    in 2 than 1, higher in 1' than 2, and lower in 2' than 1', each by a two-tailed paired t-test
+    over FOVs at p < 0.05; partially reproduced when the first two hold.
+- id: fig4i-cd-context2-reactivated
+  statement: A CD_Delay decoder trained in task context 2 showed the mirror pattern, good in 2 and
+    2', poor in 1 and 1'.
+  source: Figure 4i; Results, Stable retention of learned representations, paragraph 4
+  quote: We found consistent reorganization and re-activation of CD Delay vectors across the
+    reversals (Fig. 4i )
+  statistics:
+  - about: tested on 1 against 2
+    test: two-tailed paired t-test
+    p: 4.87e-10
+  - about: tested on 2 against 1'
+    test: two-tailed paired t-test
+    p: 7.40e-9
+  - about: tested on 1' against 2'
+    test: two-tailed paired t-test
+    p: 0.0496
+  depends_on:
+  - fig4d-selectivity-reactivated
+  criterion: As fig4h-cd-context1-decoding-recovers, with the CD_Delay of context 2. Reproduced when
+    accuracy is higher in 2 than in 1 and in 1', and higher in 2' than 1', each at p < 0.05;
+    partially reproduced when the first two hold.
+- id: ed7-sample-response-decoding-stable
+  statement: Unlike CD_Delay, decoding along CD_Sample and CD_Response from context 1 stays high
+    across contexts 1, 2, 1' and 2'.
+  source: Extended Data Fig. 7c-f, 7o-r
+  inferred: The Extended Data Fig. 7 legend describes the panels as the sample and response analogues
+    of Fig. 4f-i without stating an outcome; the statement is read from the Results sentence on
+    selectivity in all task contexts (claim ed7-sample-response-stable-1-2-1prime) and the
+    Discussion.
+  depends_on:
+  - fig4d-selectivity-reactivated
+  criterion: CD_Sample (24 FOVs, 5 mice) and CD_Response (26 FOVs, 5 mice) from context 1 (P6 to
+    P8), tested on 1, 2, 1' and 2'. Reproduced when, for both, the mean accuracy on each of 2, 1'
+    and 2' is above 0.5 by a one-sample t-test at p < 0.05 and at least 90% of the accuracy on 1
+    (the bound is chosen here; 2' has 5 FOVs from 2 mice for CD_Sample). For CD_Sample the trial type is the pole position, which switches lick direction across
+    contexts; the stimulus label is used.
+- id: ed8e-uniform-shift-not-decoding
+  statement: Activity changes across task contexts also occur along a movement-irrelevant uniform
+    shift (US) axis that does not discriminate lick direction and does not recover in previous
+    contexts.
+  source: Extended Data Fig. 8c-e; Results, Stable retention of learned representations, paragraph 5
+  quote: Activity along these dimensions did not discriminate lick direction (Extended Data Fig. 8e ;
+    'movement-irrelevant subspace'), and activity did not recover in previous task contexts
+  statistics:
+  - about: decoding accuracy, CD_Delay against US_Delay
+    test: two-tailed paired t-test
+    p: 5.64e-39
+    n: 58 pairs of imaging sessions, 10 mice
+  depends_on:
+  - methods-matched-neurons-across-contexts
+  criterion: The US equation is missing from the text read and the code has none. Reading, US for a
+    change from context A to B is the mean of the lick right and lick left trial-averaged late-delay
+    vectors in B minus that in A, normalized; for projections it is orthogonalized to the CD_Delay
+    of both contexts by Gram-Schmidt (Methods). Open, whether the US used for decoding in Extended
+    Data Fig. 8e is orthogonalized; readings, orthogonalized and not. Decoding along US as P7 and
+    P8. Reproduced when, under one reading, US decoding is below CD_Delay decoding by a two-tailed
+    paired t-test over the 58 pairs at p < 0.05 and its mean is within 10 points of 50% (bound
+    chosen here). The dot products of Extended Data Fig. 8d (9 FOVs, 3 mice; 1 to 2 against 2 to 1'
+    and 1' to 2') are reported.
+- id: fig5c-auditory-selectivity-distinct
+  statement: Neurons with significant delay selectivity in the tactile task showed a distinct pattern
+    of selectivity in the auditory task, less correlated than within a context over time.
+  source: Figure 5c; Results, Learning creates parallel representations, paragraph 2
+  quote: Individual neurons with significant lick direction selectivity during the delay epoch in
+    tactile task showed distinct pattern of selectivity in auditory task (Fig. 5c ; Pearson's
+    correlation, task context 1 versus 3, R = 0.3435; significantly less than the correlation
+    within task context over time in Fig. 2e , P = 0, bootstrap)
+  statistics:
+  - about: R context 1 against 3, against R within context (Fig. 2e)
+    test: bootstrap
+    statistic: R = 0.3435
+    p: 0
+  expected:
+  - quantity: Pearson R, delay selectivity, context 1 against 3
+    value: 0.3435
+    tolerance: 0.0344
+  depends_on:
+  - methods-matched-neurons-across-contexts
+  - fig2e-selectivity-stable-within-context
+  criterion: FOVs imaged in contexts 1, 2 and 3 (8 FOVs, 3 mice); neurons selective in context 1
+    (P4), delay index (P5) in 1 and 3, pooled. Bootstrap as the readings of
+    fig3h-cd-weights-weakly-correlated-across-contexts, against the delay R of Fig. 2e. Reproduced
+    when, under one reading, R is within tolerance and the bootstrap p is below 0.05.
+- id: fig5f-auditory-new-cd
+  statement: CD_Delay decoders from the tactile tasks predicted lick direction poorly in the
+    auditory task, while a decoder trained within the auditory task did significantly better.
+  source: Figure 5f; Results, Learning creates parallel representations, paragraph 3
+  quote: By contrast, a decoder trained within the auditory task could decode lick direction
+    significantly better than the decoders from tactile task 1 and 2 ( P = 0.0022 and P = 0.002,
+    two-tailed paired t -test)
+  statistics:
+  - about: context 1 decoder, tested on 1 against 3
+    test: two-tailed paired t-test
+    p: 5.56e-5
+    n: 8 fields of view, 3 mice
+  - about: context 2 decoder, tested on 2 against 3
+    test: two-tailed paired t-test
+    p: 6.08e-4
+    n: 8 fields of view, 3 mice
+  - about: context 3 decoder against context 1 decoder, tested on 3
+    test: two-tailed paired t-test
+    p: 0.0022
+    n: 8 fields of view, 3 mice
+  - about: context 3 decoder against context 2 decoder, tested on 3
+    test: two-tailed paired t-test
+    p: 0.002
+    n: 8 fields of view, 3 mice
+  depends_on:
+  - methods-matched-neurons-across-contexts
+  criterion: CD_Delay decoders of contexts 1, 2 and 3 (P6 to P8, with the 0.7 rule) tested on 3 and
+    on their own context, over the 8 FOVs. Reproduced when all four paired t-tests give p < 0.05 in
+    the reported direction; partially reproduced when two or three do. The Methods say 8 mice for
+    the 1, 2, 3 experiment and the legend 8 FOVs from 3 mice; the counts found are reported.
+- id: ed9-sample-distinct-response-stable-auditory
+  statement: Sample epoch activity was distinct between the tactile and auditory tasks, while
+    response epoch lick direction selectivity stayed stable across all contexts.
+  source: Extended Data Fig. 9a,b,e,f; Results, Learning creates parallel representations,
+    paragraph 4
+  quote: Finally, ALM activity during the sample epoch was distinct across tactile and auditory tasks
+    (Extended Data Fig. 9a,b ). Lick direction selectivity during the response epoch remained stable
+    across all task contexts
+  depends_on:
+  - fig5f-auditory-new-cd
+  criterion: CD_Sample of context 1 (pole position; 4 FOVs, 2 mice) tested on context 3 with the tone
+    mapped by lick direction (anterior with 2 kHz, posterior with 10 kHz); CD_Response of context 1
+    (8 FOVs, 3 mice) tested on 2 and 3. Reproduced when CD_Response accuracy on 3 is above 0.5 by a
+    one-sample t-test at p < 0.05 and at least 90% of that on 1 (bound chosen here), and CD_Sample
+    accuracy on 3 is below that on 1 by a two-tailed paired t-test at p < 0.05 (test chosen here;
+    the legend gives none). Open, how tone maps
+    to pole for CD_Sample; the reading above follows the shared lick direction of context 1, and the
+    opposite mapping is shown.
+- id: ed10b-memory-trace
+  statement: Learning task context 2 left a persistent trace, activity in context 1' had more lick
+    direction selectivity along the context 2 CD_Delay than in context 1.
+  source: Extended Data Fig. 10a,b; Results, Preparatory activity reflects motor memory, paragraph 2
+  quote: ALM activity in task context 1′ exhibited increased lick direction selectivity along the CD
+    Delay compared with task context 1 (Extended Data Fig. 10b ; P = 0.005, paired t -test)
+  statistics:
+  - test: two-tailed paired t-test
+    p: 0.005
+    n: 26 fields of view from 5 mice
+  depends_on:
+  - fig4d-selectivity-reactivated
+  criterion: Per FOV, CD_Delay of context 2 (P6); late-delay activity of contexts 1 and 1' projected
+    on it; selectivity as the mean projection of lick right minus lick left trials (correct, test
+    half, P7). Open, the sign convention; reading, signed so that context 2 selectivity is positive
+    (the context 2 CD is signed right above left, which is the same lick direction in 1 and 1').
+    Reproduced when selectivity in 1' exceeds that in 1 by a two-tailed paired t-test over FOVs at
+    p < 0.05.
+- id: ed10c-memory-trace-decoding
+  statement: Decoding with the context 2 CD_Delay was near chance in context 1 (52.75%) and rose to
+    58.66% in context 1'.
+  source: Extended Data Fig. 10c; Results, Preparatory activity reflects motor memory, paragraph 2
+  quote: Decoding was near chance level in task context 1 (52.75 ± 5.24%, mean ± s.e.m. across
+    sessions) but significantly increased to 58.66 ± 4.63% in task context 1′ (Extended Data Fig.
+    10c ; P = 0.0199, paired t -test)
+  statistics:
+  - test: two-tailed paired t-test
+    p: 0.0199
+    n: 26 fields of view from 5 mice
+  expected:
+  - quantity: accuracy in context 1, context 2 CD_Delay
+    value: 52.75
+    tolerance: 5.24
+    unit: '%'
+  - quantity: accuracy in context 1', context 2 CD_Delay
+    value: 58.66
+    tolerance: 4.63
+    unit: '%'
+  depends_on:
+  - fig4i-cd-context2-reactivated
+  criterion: Accuracy of the context 2 CD_Delay decoder (P6 to P8, with the 0.7 rule) on 1 and 1'
+    over the 26 FOVs; tolerance is the stated s.e.m. Reproduced when both means are within
+    tolerance and 1' is higher by a two-tailed paired t-test at p < 0.05; partially reproduced when
+    the test holds and one mean is out of tolerance.
+- id: ed10d-distinct-cd-faster-relearning
+  statement: Mice with more distinct CD_Delay vectors across task contexts 1 and 2 (lower dot
+    product) re-learned task context 1' faster.
+  source: Extended Data Fig. 10d; Results, Preparatory activity reflects motor memory, paragraph 3
+  quote: Remarkably, mice with distinct CD Delay vectors in different task contexts (lower dot
+    product) re-learned the previously learned task faster (Extended Data Fig. 10d ; P = 0.0002,
+    Pearson's correlation)
+  statistics:
+  - test: Pearson's correlation
+    p: 0.0002
+  depends_on:
+  - fig1f-faster-reversals
+  - ed6-individual-variability
+  criterion: One point per FOV; x, dot product of the context 1 and 2 CD_Delay vectors; y, trials to
+    criterion in 1' over trials in the first learning of 1 (fig1f-faster-reversals, same readings).
+    Reproduced when Pearson R is positive with p < 0.05. Open, the FOVs included; readings (a) the 26
+    FOVs imaged in 1, 2, 1'; (b) all FOVs imaged in 1 and 2 of mice that re-learned 1'.
+- id: ed2l-error-trials-predict-lick
+  statement: On error trials, delay and response epoch activity of most selective ALM neurons
+    switched to predict the actual lick direction, not the instructed one.
+  source: Extended Data Fig. 2k,l; Results, Stable representation of action, paragraph 2
+  quote: On error trials, when mice licked in the opposite direction to the instruction provided by
+    pole location, ALM activity during the delay epoch predicted the licking direction
+  depends_on:
+  - methods-matched-neurons-within-context
+  criterion: Sessions with more than ten error trials of each trial type; neurons with significant
+    trial-type selectivity (P < 0.001, P4); selectivity as the trial-averaged instructed lick right
+    minus lick left activity, on correct and on error trials separately, in the early sample, late
+    delay and response windows (Methods). The selectivity angle is not defined in the text read;
+    the measure here is Pearson R of correct against error selectivity and the fraction of neurons
+    whose sign flips. Reproduced when, for the delay and response epochs, R is negative with p <
+    0.05 and more than half the neurons flip sign. The sample epoch is reported.
+- id: ed12d-stimulus-activity-predicts-reorganization
+  statement: Stronger stimulus activity in ALM in task context 1 predicted greater CD_Delay
+    reorganization across task contexts.
+  source: Extended Data Fig. 12d; Results, A feedforward network for stable memory storage,
+    paragraph 4
+  quote: Remarkably, stimulus activity strength measured in task context 1 predicted whether a mouse
+    would exhibit context-dependent reorganization of CD Delay across task contexts
+  depends_on:
+  - ed6-individual-variability
+  criterion: One point per FOV; stimulus strength as (a) CD_Sample decoding accuracy within context
+    1, or (b) the fraction of neurons with significant sample selectivity in context 1 (P4)
+    (legend); reorganization as the dot product of the context 1 and 2 CD_Delay. The R and P
+    values are in the figure only. Reproduced when both measures correlate negatively with the
+    dot product by Pearson correlation at p < 0.05; partially reproduced when one does.
+- id: fig6-rnn-reuses-cd
+  statement: Trained RNNs solved contingency reversal by re-association, keeping the same CD_Delay,
+    unlike the neural data.
+  source: Figure 6a-d; Results, A feedforward network for stable memory storage, paragraph 2
+  quote: RNN dynamics were therefore constrained to the previously learned CD Delay and the networks
+    solved the contingency reversal by re-association
+  criterion: A simulation (Methods, Recurrent neural networks); 50 randomly initialized RNNs of 50
+    units, tanh, tau 200 ms, recurrent weights scaled to a maximum eigenvalue of 0.9, inputs
+    Gaussian with s.d. 0.3, fixed dense Gaussian readouts, BPTT for 100 iterations to a linear ramp.
+    The model code is not published and the dataset holds no simulations, so it is tested only by
+    re-implementation from the Methods. Reproduced when the mean dot product of CD_Delay in
+    contexts 1 and 2 is above 0.8 in absolute value (bound chosen here; the paper says networks
+    were constrained to the same CD_Delay).
+- id: fig6-aff-new-and-reactivated-cd
+  statement: Amplifying feedforward networks learned a new CD_Delay upon reversal and re-activated
+    the previous one when re-trained in the first contingency; resetting hidden weights prevented
+    re-activation.
+  source: Figure 6e-h; Extended Data Fig. 11g,h; Results, A feedforward network for stable memory
+    storage, paragraph 3
+  quote: AFF networks readily captured both features of the neural data
+  criterion: A simulation (Methods, Amplifying feedforward network); 50 AFF networks with layers of
+    30, 200, 5 and 2 units, stabilization layers of 200 and 5, linear units, targets of 6 and 0 at
+    the end of the delay. Equations are missing from the text read and the model code is not
+    published, so it is tested only by re-implementation. Reproduced when the mean dot product of
+    CD_Delay in 1 and 2 is below that of 1 and 1', and resetting hidden layers lowers the 1 against
+    1' dot product.
+checks:
+- date: 2026-12-09
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - Header P6. The LDA coding direction from the code was the main method and the difference of trial-averaged vectors a variant. The Methods define CD_t from trial-averaged response vectors alone, and the Modelling section computes CD_Delay as a difference between lick left and lick right activity "similar to the neural data"; the Methods come first (Reader, step 2), so difference of means is now the main method and the code's LDA (KD_LDA2, checked at commit 221be13) the variant. fig2k-cd-weights-correlated-across-sessions now names the LDA CD as the variant shown.
+  - Header P2. The code's exclusion of neurons with deconvolved activity above 15 or never above 0 (STEP3, checked at 221be13) was called part of the main method; the Methods state the inclusion rule (reliable PSTH, R > 0.5) without it, so it is now a code variant.
+  - fig1i-alm-photoinhibition. The statement said lick right trials were impaired most in the delay epoch; the paper does not say so. It now says, as the Results do, that delay-epoch photoinhibition disrupted performance.
+  - fig2i-decoding-no-decline-with-time. The absence criterion counted only a negative trend at p < 0.05 as not reproduced; any effect found by the paper's test now counts. The 0.7 decoder rule was left open, but the Methods restrict it to decoding across task contexts, so all decoders are kept and dropping them is a variant.
+  - fig3d-delay-selectivity-uncorrelated. The statement left out that other neurons kept their selectivity (Results, New representation emerges with learning, paragraph 3); added.
+  - fig3h-cd-weights-weakly-correlated-across-contexts. The 10,000 bootstrap draws are now marked as a standard choice.
+  - ed6-individual-variability. The across-context accuracy is now named as train context 1, test context 2 (Extended Data Fig. 6a,g).
+  - fig4d-selectivity-reactivated. The criterion required the context 1 against 2 R below 0.2, a bound not in the paper and not marked as chosen, while expected gives -0.1224 with its tolerance; full reproduction now needs both R values within tolerance. The statistic's minus sign is now ASCII.
+  - ed7-sample-response-decoding-stable. The statement covers contexts 1, 2, 1' and 2' but the criterion tested only context 2; it now tests 2, 1' and 2'.
+  - ed9-sample-distinct-response-stable-auditory. The paired t-test for CD_Sample is now marked as chosen here, as the legend gives no test.
+  - Checker flag, fig4i-cd-context2-reactivated p 7.40e-9. Not a fault; the legend prints "7.40 × 10 − 9" with spaces that the checker does not parse, and the value matches.
+  - Open. The Methods equations for CD_t, DB and the US axis are missing from the text read (no PDF supplied); the P6 main method rests on the surrounding words and the Modelling section, and both P6 readings are run.
+  - Open. ed8e-uniform-shift-not-decoding judges only the decoding part; the statement's part that US activity does not recover in previous contexts is only reported (dot products, Extended Data Fig. 8d), as the paper gives no test for it.
+  - Open. The model claims (fig6-rnn-reuses-cd, fig6-aff-new-and-reactivated-cd) use no recorded data and carry the default data field; no data value in the protocol fits a simulation. The model-only result of Extended Data Fig. 12c (stimulus mode strength predicts reorganization in AFF networks) has no claim.

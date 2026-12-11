@@ -99,6 +99,16 @@ def claims_ready(paper: str) -> bool:
     return checks[-1].get("ready") is True
 
 
+def claims_kept(paper: str) -> bool:
+    """Whether a new attempt tests the claims file main has for the paper, without reading the claims again: main
+    has one, it covers each of the paper's datasets, and no check says it is not ready. The claims are the paper's,
+    so this does not depend on which version of a dataset the attempt is to read, or on whether one was named."""
+    body = main_yaml(f"claims/{paper}.yaml")
+    if not body or not body.get("claims"):
+        return False
+    return (body.get("checks") or [{}])[-1].get("ready") is not False and claims_cover(paper)
+
+
 def claims_cover(paper: str) -> bool:
     """Whether main's claims file for the paper covers each of its datasets: true for a paper on one dataset, and
     for one on several when every claim names its datasets (`datasets:`, docs/protocol.md). A paper that has gained
@@ -498,6 +508,8 @@ def main() -> int:
                             for k in keys) else "false")
     elif command == "claims-ready":
         print("true" if claims_ready(rest[0]) and claims_cover(rest[0]) else "false")
+    elif command == "claims-kept":
+        print("true" if claims_kept(rest[0]) else "false")
     elif command == "siblings":
         print("\n".join(siblings(rest[0])))
     elif command == "match":

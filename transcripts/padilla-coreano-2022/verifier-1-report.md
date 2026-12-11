@@ -1,62 +1,48 @@
-**Verifier report, round 1: Padilla-Coreano et al. 2022 on DANDI:001749 (0.260311.1727)**
+**Verifier report: Padilla-Coreano et al. 2022 on DANDI:001749, round 1**
 
-The claims file has 46 claims. The notebook tests 6 and blocks 40. Its cell 0 table accounts for only 45, because it says the single-unit group has 21 claims when the claims file has 22.
+The claims file has 46 claims. The notebook tests 5 of them, shows one part of a sixth (ed5c), and blocks the other 40.
 
 ### A. Outcomes
 
-| Claim | My outcome | Reason |
+| Claim | Outcome | Reason |
 |---|---|---|
-| ed5b-rank1-wins-most | reproduced | Cell 26: rank 1 won the highest share (90.9%), the same under both tie readings and all variants. Competitions per rank are 12/11/15/15 against 12/12/15/14 expected, all within tolerance. 17 of 53 files have no result, but even in the worst case rank 1 (10 of 12, 83.3%) still beats rank 4 (12 of 15, 80%). |
-| ed5c-rewards-not-different | partially_reproduced | Cell 28: the rewards part is a claim of absence and holds (paired t p = 0.505 over files, 0.498 over sessions; ≥ 0.05 under every variant). The body-weight correlation was not tested: the asset metadata has no weights, which I checked through the API. |
-| ed5d-subordinates-slower-latency | reproduced (fragile) | Cell 30: latency from port entries, sub slower, rank-sum p = 0.0196 (0.0204 for the next-entry variant), KS p = 0.0036. Latency from the hand-scored labels gives rank-sum p = 0.206, and the per-mouse test gives p = 0.055. See problem 3. |
-| ed5e-port-occupancy-not-different | reproduced | Cell 32: paired t p = 0.327 over files, 0.284 over sessions, both ≥ 0.05. |
-| ed5f-dominants-displace-more | reproduced | Cell 34: dom higher. Whole competition p = 0.0051, tone p = 0.0013, n = 13 sessions (the paper has 32 and 31). |
-| ed5g-time-displaced-not-different | reproduced | Cell 36: paired t p = 0.359 (tone only, p = 0.512), ≥ 0.05. |
-| fig1b, fig1c, ed1d, ed1g | blocked: data_missing | All 53 NWB files are implanted mice (cohorts ephys, chrimson, BLA). The unimplanted cohort is not in the archive. |
-| fig1e-alphatracker-precision | blocked: data_missing | No annotated evaluation frames. The archive holds only 53 NWB files and 52 mp4 videos. |
-| fig1i, ed5j, ed5k (HMM-GLM) | blocked: other (not attempted, testable in part) | The notebook's reason, "not runnable", is not one of the allowed reasons and no cell explains it. The input is present: the raw 32-channel signal in every file, from which the Methods 17 multi-unit rates are derived (sorted units are not needed). The labels match the paper's 965 trials (cell 19: 487 dom and 478 sub trials, against the expected 482 and 478). The behaviour-to-neural offset is estimable in 23 of the 34 labelled files (cells 13, 19). See problem 1. |
-| ed7b-distance-by-trial-type-not-rank | blocked: metadata_insufficient (accept) | Cell 21: there is no port location, the poses do not say which mouse is the subject, and poses are entirely missing in 22 of 43 files. A partial route exists but was not tried (problem 7). |
-| fig2a, ed6d, fig2b-subordinates-longer-trajectories, fig2b-subordinates-larger-variance, ed6c, ed6b, ed6ef, ed7c, ed7de, ed7f, ed7hij, fig2c-svm-decodes-rank-and-outcome, fig2c-predicts-before-trial, ed8bc, ed8d, ed8e, ed8fgh, fig3a, fig3b, fig3c, fig3d, ed9cd (22 claims) | blocked: metadata_insufficient (accept) | Cells 17 and 18: the files hold 5,879 clusters, all labelled "unsorted", against the paper's 998 curated cells. No rate rule comes near 998. On top of that, spike times are wrongly scaled (×1.5, cell 12) and offset from behaviour by an unknown amount in each session (cell 13). The alone part of ed8fgh is also data_missing. |
-| ed8ij, fig2e, ed9b | blocked: data_missing (accept) | No alone trials: tone tables start at 60 s with the competition schedule (cell 7), and spike-to-entry offsets are only seconds (cell 13). These claims would also be blocked by the unit-curation problem. |
-| fig4a, fig4b-phototagged-counts, fig4b-lh-stronger-reward-excitation, ed10c, fig4d, ed10ek | blocked: data_missing (accept) | No ex vivo data, no light pulses and no ChR2 or eYFP cohort. The API's measured-variable list has no optogenetic series. The notebook never shows a file's contents to back this up (problem 5). |
+| fig1b-dominants-more-rewards | blocked (data_missing) | The unimplanted cohort is not in the archive. All 53 NWB files are implanted mice (ephys, BLA or chrimson) with an ElectricalSeries. |
+| fig1c-port-pushing-displacement | blocked (data_missing) | Same reason as fig1b. |
+| ed1d-pushing-success | blocked (data_missing) | Same reason as fig1b. |
+| ed1g-distance-by-outcome-not-rank | blocked (data_missing) | Same reason as fig1b. |
+| fig1e-alphatracker-precision | blocked (data_missing) | The archive holds only 53 NWB files and 52 mp4 videos; there are no annotated evaluation frames. |
+| fig1i-hmmglm-decodes-behaviour | blocked (metadata_insufficient) | The raw voltage and the labels are on different clocks (cells 7–11). The inputs are within tolerance: 965 trials (expected 965), 34 labelled files (expected 32 sessions), 14 mice (expected 13) (cell 38). |
+| ed5j-six-states | blocked (metadata_insufficient) | Depends on fig1i. |
+| ed5k-hmmglm-generalizes-across-rank | blocked (metadata_insufficient) | Depends on fig1i. Trial counts are 487 dom / 478 sub, against the paper's 482 / 478. |
+| ed5b-rank1-wins-most | partially_reproduced | Rank 1 has the highest win rate under both tie readings: 83.3% (a), 90.9% (b), next highest 62.5% (cell 26). But competitions per rank are 12/9/11/8 against the expected 12/12/15/14, so ranks 2–4 are outside the 10% tolerance. |
+| ed5c-rewards-not-different | partially_reproduced | The rewards part reproduces: paired t p = 0.88, n = 20 competitions (paper 22) (cell 28). The weight correlation is blocked (data_missing): no file and no asset metadata on the API holds a body weight. |
+| ed5d-subordinates-slower-latency | not_reproduced | Subordinates are slower in median, but the rank-sum gives p = 0.062–0.30 under all 8 variants, never below 0.05 (cell 30). |
+| ed5e-port-occupancy-not-different | reproduced | Paired t p = 0.63, a difference of 2.7 points, n = 20 (paper 31) (cell 32). |
+| ed5f-dominants-displace-more | reproduced | Dominants are higher in both windows under both measures, p = 0.0013–0.0051, n = 13 (paper 32/31) (cell 34). |
+| ed5g-time-displaced-not-different | reproduced | Paired t p = 0.36, n = 14 (cell 36). |
+| fig2a, ed6d, fig2b (both claims), ed6c, ed6b, ed6ef, ed7hij, fig2c (both claims), ed8bc, ed8d, ed8e, fig3a, fig3b, fig3c, fig3d, ed9cd (18 claims) | blocked (metadata_insufficient) | Three findings support the clock problem:<br>• Spike times end at 1/1.5 of the raw recording length, and tones fall after the last spike in all 53 files (cell 7).<br>• With the stored tone times there is no tone response in the spikes or in raw multi-unit activity (0/32, 5/32 and 0/32 channels). At file-specific offsets the response appears (19/32 channels at −27.6 s) (cells 9, 11).<br>• The API asset metadata for BLA1-3-1v3 gives a session end 3965 s after start. That equals the raw duration at 20 kHz (3963.7 s), which supports "spikes ×1.5" and a remaining offset that varies by file.<br>See B1 and B2 for caveats. |
+| ed7b-distance-by-trial-type-not-rank | blocked (metadata_insufficient) | No port location is stored, and the pose track is not tied to the subject. Part of it could be tested under stated assumptions (B6). |
+| ed7c, ed7de, ed7f | blocked (metadata_insufficient) | These need the neural clock. |
+| ed8fgh-absolute-rank | blocked | The alone part is data_missing. The competition parts are metadata_insufficient (the clock), not "no alone sessions" as the notebook says. |
+| ed8ij, fig2e, ed9b | blocked (data_missing) | No file is described as an alone session. Any alone tones inside the sessions would still need the neural clock (B7). |
+| fig4a, fig4b-phototagged-counts, fig4b-lh-stronger-reward-excitation, ed10c, fig4d, ed10ek | blocked (data_missing) | The archive has no laser or optogenetic series, no ex vivo data and no optogenetic behaviour sessions. Phototagging pulse times are absent; see C for the post-session raw signal. |
 
 ### B. Problems
 
-1. **[affects a conclusion] HMM-GLM block not supported (cell 0; no cell attempts it).**
-   - Methods 17 use multi-unit rates thresholded at 4 SD on the raw signal, which is in every file.
-   - The 34 labelled files hold exactly 965 trials.
-   - The helper's `clock_checks` already estimates the offsets that would align the raw signal with the behaviour clock.
-   - At least the 23 labelled files with a clear offset peak could have been run (reading the trial windows is about 0.5 GB per file).
-   - So fig1i, ed5j and ed5k could have been tested at least in part.
-2. **[affects a conclusion] The 52 behaviour videos are never used or mentioned (cell 0 says "53 NWB files").** The dandiset description says the LED in the video is on during the tone so that neural and behavioural data can be aligned. That is a direct substitute for the missing `video_gap` variable in every BLA and chrimson file, which bears on problem 1 and on cell 16's "cannot be estimated".
-3. **[affects a conclusion] ed5d depends on aligning port entries with label trials (cell 30, `entry_latency`).**
-   - Label trial *j* is taken as tone *j*, and port entries are read on the tone clock.
-   - Files whose entries barely agree with their labels (cell 9) are kept: chrimson1-1-1v2 r = −0.03, BLA2-1-1v4 −0.02, BLA2-4-3v4 0.01, BLA1-3-3v4 0.12, BLA2-3-3v4 0.18.
-   - The last two are the 25-trial session whose two views agree on only 76% of bins.
-   - The label-based latency, which needs no such alignment, does not meet the criterion (p = 0.206).
-   - Trial counts are 211 dom and 189 sub, against the paper's 326 and 358, with the imbalance reversed.
-   - At p = 0.02 the outcome could flip if these files were excluded.
-4. **[does not affect a conclusion] ed5c weights.** "Body weights are not in the dandiset" is stated without any output. I confirmed that the API asset metadata has no weight, but the files' own subject records were not shown.
-5. **[does not affect a conclusion] "No alone session, light pulse or stimulation" (cell 0) is asserted without output.** No cell prints the groups inside any file (intervals, stimulus, acquisition, processing).
-6. **[does not affect a conclusion] Reading (a) for ed5c and ed5e (cells 28, 32) double-counts sessions.** It treats both files of the 14 two-file sessions as separate pairs, though they are mirrored views of one session, so n = 34 is not independent. For claims of absence this extra n works against the claim, so it is conservative.
-7. **[does not affect a conclusion] ed7b: a partial route was not tried.** The port location could be estimated from poses during the subject's port entries in the 21 chrimson files with poses, and the subject identified by the dye pattern in the videos. Without the hand-marked port location the block is defensible.
-8. **[does not affect a conclusion] Two variants test nothing new.**
-   - ed5f's "competitor's view" (cell 34) reads the same bins as the pusher's view and gives identical numbers.
-   - The two switch rules in `trial_outcomes` (cell 24) give identical counts, because labels change only on whole seconds.
-   - The main results do not rest on either variant.
-9. **[does not affect a conclusion] ed5f "whole competition" is only the labelled −2 to +12 s of each trial, not the whole session**, and n = 13 against the paper's 32. Both tests are still p < 0.01.
-10. **[does not affect a conclusion] Delivery time.** The files give 0.49 s after tone onset, the Methods 2 s. The notebook takes 2 s as the main reading and runs 0.49 s as a variant; results do not change.
-11. **[does not affect a conclusion] Claim count.** Cell 0 lists 45 of the 46 claims (21 single-unit claims instead of 22; ed8fgh is the likely omission).
+1. **[affects a conclusion]** Cells 0 and 6–11, the clock block on about 25 claims. The dandiset description says there is an offset between the start of the neural recording and the videos. It says this offset is stored in a `video_gap` variable, and that the LED in the videos marks every tone "to verify the correct alignment between neural and behavioral data". The notebook never cites this statement, never reads `video_gap` beyond the "Video starts X s" string, and never tries the LED route. The 52 videos are 0.03–1 GB each, roughly 25 GB in total. So "the files do not give the mapping" is not established. The block may still stand: the observed offsets of about −2 to −52 s are larger than the stated video offsets of 0–6 s. But the blocks may be too_large or a matter of unattempted alignment, rather than metadata_insufficient.
+2. **[does not affect a conclusion]** Cell 16. The archive holds 5879 units, all labelled "unsorted", against the paper's 998 curated cells. This alone rules out the paper's cell counts (fig2b 507/490, fig3a 913, ed9cd counts) even if the clocks were aligned. The notebook prints the numbers but does not give them as a block reason.
+3. **[does not affect a conclusion]** Cell 26, ed5b. The expected per-rank counts are printed but not compared with the tolerance; ranks 2–4 are outside it. Four chrimson files with port entries but no labels are left out, including the complete pair chrimson2-20191025-2v4. Adding them cannot overturn rank 1 being highest.
+4. **[does not affect a conclusion]** Cell 30, ed5d. In the port-entry variant, 69 winning trials with no port entry within 10 s are dropped (15% under "all files"), and their split by rank is not shown. The claims file says latency from tone onset and from delivery "differ by a constant". That is wrong when latencies are clipped at 0 for a mouse already in the port, and the from-delivery reading was not run. The labels variant has no dropped trials and gives p = 0.21, so the outcome stands.
+5. **[does not affect a conclusion]** Label mapping and perspective (cells 5, 13). In BLA1-20200122-3v4, the subject's self-in-port labels agree with its own port entries only at chance level (0.51–0.61), and the pair mirror is 0.71. BLA2-20200121-3v4 shows 0.61–0.75 and 0.77. Labels scored from the wrong mouse's side were not checked, for example against the partner's port entries. These competitions feed ed5b, e, f and g, all of which are robust to them.
+6. **[does not affect a conclusion]** ed7b. The port location could be estimated from pose during port-entry intervals, and the subject's track identified from the labels or the dye pattern. Pose timestamps start at 0.033 s regardless of the stated 0–6 s video offset, so the pose is on the video clock and needs that shift. A test along these lines would rest on assumptions the author would have to state; blocking is defensible.
+7. **[does not affect a conclusion]** Sessions with 31–37 tones, against the paper's 20 or 30 trials, may contain alone trials. This was not examined.
+8. **[does not affect a conclusion]** `offset_scan` (padilla.py) uses a fixed ×1.5 factor and a ±120 s window. In the ephys files the last tone is later than the end of the raw recording at 20 kHz (e.g. 1870 s against 1487 s), so their offset may lie outside the scan. The scan is descriptive only. I checked it on synthetic spikes and it recovers an injected offset, with aliasing at multiples of the inter-trial interval when ITIs are regular. `trial_outcome` behaves as Methods 5 describe on synthetic labels (win, lose, switch, port-empty fallback).
+9. **[does not affect a conclusion]** Cells 20 and 21. In BLA1-3-2v3 the description's mouse numbers contradict the file name, and the notebook resolves this consistently with the other files. Every delivery falls exactly 0.49 s after tone onset (the paper says 2 s); both readings give identical outcomes.
 
-The helper functions behave as documented on synthetic label arrays: `trial_outcomes` (main and both variants), `latency_to_port`, `push_success`, `competitor_push_success` and `runs`. Every tested number comes from the loaded data. I found no place where the claims file misreads the paper in a way that affects the tested claims.
+### C. Not checked, and outputs that would have settled it
 
-### C. What I could not check, and the output that would settle it
-
-- **Body weights (ed5c):** a print of each file's subject record (`general/subject`), including any weight field.
-- **Alone, phototagging and opto data, and `video_gap` (problem 5):** the group tree under intervals, stimulus, acquisition and processing for one file per cohort.
-- **Unit curation:** the full column list of the units table, to show no column other than `quality` holds a curation label.
-- **ed5d robustness:**
-  - the label-based latency restricted to the same trials as the entry-based one;
-  - the entry-based test with files below r = 0.3 (cell 9) excluded;
-  - for files with fewer label trials than tones, a scan of trial offsets in the label-to-entry correlation.
-- **HMM-GLM feasibility:** an LED-based alignment check from the video, or multi-unit rates aligned with the estimated offsets for the 23 files, even if only for a GLM-against-chance check.
+- **What the NWB files hold besides the spikes, tones and labels.** A full listing of one file per cohort would settle whether a sync, TTL or DIO channel exists. It should include the HDF5 tree, the ElectricalSeries `starting_time` value, the `video_gap` field, and the contents of `Position`/`SpatialSeries` (the latter could hold a port location for ed7b).
+- **The LED route to tone times.** LED-on times detected in one or two videos, compared with the `cs_onsets` times plus `video_gap`, would show whether the documented mapping resolves the clock problem.
+- **The dropped latency trials (ed5d).** The 69 dropped trials split by dom and sub.
+- **The label perspective.** Agreement of each file's self-in-port labels with the partner's port entries.
+- **Alone trials and phototagging.** Whether the extra tones (beyond 30) are alone trials. Whether the raw voltage after the last tone (about 300–400 s in BLA and chrimson files) contains a light-artifact epoch that could locate the phototagging pulses.
