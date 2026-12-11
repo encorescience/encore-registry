@@ -8,9 +8,9 @@ the paper, in 495 NWB files.
 | Claim | Outcome |
 |---|---|
 | Cohort: 33 rats with head sensor and thermocouple, 17 with a torso sensor, EMG counts per muscle | Reproduced |
-| Head pitch is fit by three Gaussians with thresholds at -16.5 and 43.5 degrees | Partially reproduced |
+| Head pitch is fit by three Gaussians with thresholds at -16.5 and 43.5 degrees | Reproduced |
 | Head-torso yaw is fit by one Gaussian (SD 19.7 degrees) | Reproduced |
-| Sniffing near 11 Hz in foraging and 8 Hz in rearing, separated in 32 of 33 rats | Partially reproduced |
+| Sniffing near 11 Hz in foraging and 8 Hz in rearing, separated in 32 of 33 rats | Reproduced |
 | Foraging dominates as the rat approaches the food (1,167 trials, 10 rats) | Reproduced |
 | Rearing is more frequent near the wall | Reproduced |
 | Head-torso yaw velocity is coherent with breathing at 8 to 12 Hz | Reproduced |

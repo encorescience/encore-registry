@@ -26,7 +26,8 @@ inputs:
     side of each EMG column per rat (README appendix), the session names (d with the torso sensor, h
     without; nwb2mat/nwb_filenames.csv), and the processing choices of the figure scripts (the 9.5 ms
     sensor delay, usable booleans, rats, session types and channels per figure, cycle frequency
-    ranges, peak rules, phase windows, segment normalisation and the fits of Figure 1F and 1H).
+    ranges, peak rules, phase windows and segment normalisation). The fits of Figures 1F to 1H are
+    now named by the claims file, which cites the same repository and commit.
   source: https://github.com/Rhythm-n-Rodents/CURBIO_SL_DK at commit 876c6f1b0108b4490869f44f76e19ba4ea8867b8
 outcomes:
 - claim: methods-cohort
@@ -44,56 +45,75 @@ outcomes:
   - The muscle of each EMG column is not in the NWB files; it is taken from the authors' repository
     (inputs).
 - claim: fig1f-pitch-three-gaussians
-  outcome: partially_reproduced
+  outcome: reproduced
   notebook: reproduce_liao_2023.ipynb
   output: claim:fig1f-pitch-three-gaussians
-  notes: Under the criterion's least-squares fit (29 rats of figure_1_FG.m with the code's session
-    type per rat, 1 degree bins, samples pooled) the third component lies near 0 degrees, the lower
-    intersection is -17.1 degrees (within tolerance), there is no upper intersection, and r2 is 0.996;
-    the criterion's partial outcome. The code's fit (cross-entropy between density and mixture) gives
-    -17.6 and 44.1 degrees with r2 0.983 at 1, 2 and 3 degree bins, all within tolerance, and with
-    per-rat densities averaged at 1 and 2 degree bins as well. With all 33 rats the lower intersection
-    moves to -19 to -25 degrees. A reader is asked whether the criterion should name the code's fit
-    (questions/liao-2023.yaml).
+  measured:
+  - -17.6
+  - 44.09
+  - 0.983
+  notes: Under the criterion as amended (the cross-entropy fit of figure_1_FG.m, 29 rats of the code
+    with its session type per rat, 3 degree bins, samples pooled) the lower intersection is -17.6
+    degrees, the upper 44.09 degrees and r2 0.983, all within tolerance. The same fit at 1 and 2
+    degree bins, with per-rat densities averaged at 1 and 2 degree bins, and with the 29 rats' files
+    of every session type pooled (-18.0, 44.4, r2 0.982 to 0.983) also meets all three; per-rat
+    densities at 3 degree bins (-22.7, 38.4) and all 33 rats (-19.0 to -24.5, 36.4 to 45.0) do not.
+    The least-squares variant puts the third component near 0 degrees, with a lower intersection of
+    -17.0 to -17.7 degrees and no upper intersection. What the answer changed. The attempt asked
+    whether the criterion should name the code's fit (questions/liao-2023.yaml); the reader amended it
+    to the cross-entropy fit at 3 degree bins of figure_1_FG.m, with least squares as a variant that
+    does not decide. Under the earlier criterion (least squares) the outcome was partially reproduced
+    (lower -17.1 degrees, no upper intersection, r2 0.996).
   deviations:
-  - The 29 rats and the session type per rat are those of figure_1_FG.m; the paper does not list
-    them.
-  - The code's fit is shown as a variant; the criterion names least squares.
+  - Samples are those of the session type figure_1_FG.m loads per rat (d files for torso-sensor rats
+    except SLR115, h files otherwise); pooling every session type of the 29 rats is shown and gives
+    the same outcome.
 - claim: fig1g-yaw-single-gaussian
   outcome: reproduced
   notebook: reproduce_liao_2023.ipynb
   output: claim:fig1g-yaw-single-gaussian
   measured:
-  - 18.82
-  - 0.9943
-  notes: Least squares, 17 torso-sensor rats, angle centred per file, 1 degree bins gives SD 18.82
-    degrees and r2 0.994; every bin width and the 16 rats of figure_1_FG.m give 18.8 to 18.9, and the
-    code's fit 19.7 with r2 0.991. Centring per rat over all files fails (SD 30 to 35, r2 0.50 to
-    0.68), because each file's unwrapped yaw has its own offset.
+  - 19.68
+  - 0.9915
+  notes: Under the criterion as amended (17 torso-sensor rats, angle centred per file over its usable
+    samples, 3 degree bins from -60 to 60 degrees, the cross-entropy fit of figure_1_FG.m) the Gaussian
+    has SD 19.68 degrees, r2 0.9915 and mean 0.01 degrees. The 16 rats of the script give 19.70 and
+    0.9916; 1 and 2 degree bins give 19.66 to 19.69; least squares gives SD 18.82 to 18.87 and r2
+    0.994 to 0.995, all within tolerance. Centring per rat over all files fails (SD 30.2 to 35.4, r2
+    0.50 to 0.68), because each file's unwrapped yaw has its own offset. What the answer changed. The
+    reader's answer to the question on Figure 1F amended this criterion as well, from least squares
+    with the mean fixed at zero and 1 or 2 degree bins to the code's fit at 3 degree bins. The outcome
+    is unchanged; it was reproduced under least squares (SD 18.82, r2 0.9943), which is now a variant.
 - claim: fig1h-sniff-frequency-by-state
-  outcome: partially_reproduced
+  outcome: reproduced
   notebook: reproduce_liao_2023.ipynb
   output: claim:fig1h-sniff-frequency-by-state
   measured:
-  - 10.765
-  - 1.073
-  - 9.095
-  - 3.285
-  - 0.651
-  - 8.129
-  - 1.198
+  - 10.702
+  - 1.535
+  - 5.453
+  - 1.748
+  - 0.898
+  - 8.085
+  - 1.437
   - 32
-  notes: Foraging is higher than rearing at p < 0.001 in 32 of 33 rats under the t, Mann-Whitney and
-    KS tests (SLR092 has 3 rearing cycles). Under the criterion's least-squares fit the main foraging
-    and rearing means are within tolerance (10.77 and 8.13 Hz) but their SDs miss (1.07 and 1.20
-    against 1.5 and 1.4), the criterion's partial outcome. The fit of figure_1_H.m (cross-entropy)
-    gives 10.70 (SD 1.54, weight 0.90), 5.45 (SD 1.75) and 8.09 Hz (SD 1.44), all within tolerance.
-    681,861 foraging and 58,891 rearing cycles. A reader is asked whether the criterion should name
-    the code's fit (questions/liao-2023.yaml).
+  notes: Under the criterion as amended (the cross-entropy fit of figure_1_H.m on 0.25 Hz densities,
+    33 rats) the foraging main component is at 10.70 Hz (SD 1.54, weight 0.90), the minor one at 5.45
+    Hz (SD 1.75) and rearing at 8.09 Hz (SD 1.44); all seven values are within tolerance. The per-rat
+    two-sample KS test gives foraging higher at p < 0.001 in 32 of 33 rats (SLR092 has 3 rearing
+    cycles, p 0.020); the t and Mann-Whitney tests give the same 32. 681,861 foraging and 58,891
+    rearing cycles. The least-squares variant gives means within tolerance (10.77 and 8.13 Hz) and SDs
+    outside it (1.07 and 1.20 Hz). What the answer changed. The attempt asked whether the criterion
+    should name the code's fit and the KS test (questions/liao-2023.yaml); the reader amended it to
+    the cross-entropy fit of figure_1_H.m and the per-rat KS test, with least squares, the t-test and
+    the Mann-Whitney test as variants. Under the earlier criterion (least squares) the outcome was
+    partially reproduced, as its SDs missed.
   deviations:
   - Cycles are assigned to a state when every sample of the cycle is usable and in the state, as
     SM_breathingBevConstraint.m does (reading a of the opening comment S); readings b and c were not
     run because the code settles the choice.
+  - The KS test is applied per rat, as the amended criterion says; figure_1_H.m runs kstest2 on the
+    pooled cycles (pooled p printed as 0).
 - claim: fig1i-foraging-near-food
   outcome: reproduced
   notebook: reproduce_liao_2023.ipynb
