@@ -449,24 +449,46 @@ def test_a_chain_whose_recorder_has_run_only_finishes(tmp_path):
     assert runs(rounds, proposed="true") == ["the paper match of dandi-000001", "claims", "claims-check", "verifier-3", "author-revise-3"]
 
 
-def test_a_first_attempt_reads_its_claims_even_when_a_version_is_named():
-    # 2026-11-25: four run requests for costabile-2023 named their published versions. The chain took a version
-    # for a repeat attempt, which keeps the claims file, but main had none: the author ran with no claims.
+def test_reading_the_claims_does_not_depend_on_the_version():
+    # The claims are the paper's. A new attempt keeps the claims file main has whether or not a version is named,
+    # and reads the claims when main has none it can use. (2026-11-25: four run requests for costabile-2023 named
+    # their published versions; a version then meant "keep the claims", main had none, and the author ran with no
+    # claims. 2026-12-11: a request with no version read the claims again for a paper that had them.)
     chain = (REPO / "tools" / "runner" / "chain.sh").read_text()
     block = chain[chain.index('if [ -n "$recorded" ]; then\n  :'):chain.index("step author\n")]
-    def runs(version, claims_on_main, ready="false"):
-        script = (f'd=x-2020\nVERSION="{version}"\nREPLICATE=""\nrecorded=""\ndeprecated=false\non_main={ready}\n'
+    assert "$VERSION" not in block
+    def runs(version, kept, ready="false", deprecated="false"):
+        script = (f'd=x-2020\nVERSION="{version}"\nREPLICATE=""\nrecorded=""\ndeprecated={deprecated}\non_main={ready}\n'
+                  f'kept={kept}\n'
                   'is_done(){ return 1; }\nlog(){ :; }\nfetch(){ :; }\nend(){ echo "END $*"; exit 0; }\n'
                   'step(){ echo "RUN $1"; }\nclaims_file(){ echo claims/x-2020.yaml; }\nhere=/nonexistent\n'
-                  f'git(){{ [ "$1 $2" = "cat-file -e" ] && return {0 if claims_on_main else 1}; return 0; }}\n'
+                  'git(){ return 0; }\n'
                   'on_branch(){ echo "checks: [{ready: true}]"; }\n'
                   f'python(){{ {sys.executable} "$@"; }}\n' + block)
         out = subprocess.run(["bash", "-c", script], capture_output=True, text=True).stdout
         return [line[4:] for line in out.splitlines() if line.startswith("RUN ")]
-    assert runs("0.230316.1519", claims_on_main=False)[:2] == ["claims", "claims-check"]
-    assert runs("", claims_on_main=False)[:2] == ["claims", "claims-check"]
-    assert runs("0.261124.1906", claims_on_main=True) == []                  # a repeat keeps the claims file
-    assert runs("", claims_on_main=True, ready="true") == []                  # checked claims on main
+    for version in ("0.230316.1519", ""):
+        assert runs(version, kept="false")[:2] == ["claims", "claims-check"]          # none to keep: read them
+        assert runs(version, kept="true") == []                                       # main's claims are kept
+        assert runs(version, kept="true", ready="true") == []                         # checked claims on main
+        assert runs(version, kept="true", deprecated="true")[:2] == ["claims", "claims-check"]
+
+
+def test_main_s_claims_are_kept_unless_missing_unready_or_short_of_a_dataset(monkeypatch):
+    sys.path.insert(0, str(REPO / "tools" / "runner"))
+    import describe
+    files = {}
+    monkeypatch.setattr(describe, "main_yaml", lambda path: files.get(path))
+    monkeypatch.setattr(describe, "main_papers", lambda: ({}, {"x-2020": ["a"], "y-2021": ["a", "b"]}))
+    assert describe.claims_kept("x-2020") is False                                     # no file
+    files["claims/x-2020.yaml"] = {"claims": [{"id": "c1"}]}
+    assert describe.claims_kept("x-2020") is True                                      # from before claims were checked
+    files["claims/x-2020.yaml"]["checks"] = [{"ready": True}, {"ready": False}]
+    assert describe.claims_kept("x-2020") is False                                     # its check says not ready
+    files["claims/y-2021.yaml"] = {"claims": [{"id": "c1"}], "checks": [{"ready": True}]}
+    assert describe.claims_kept("y-2021") is False                                     # a dataset its claims do not name
+    files["claims/y-2021.yaml"]["claims"][0]["datasets"] = ["a"]
+    assert describe.claims_kept("y-2021") is True
 
 
 def test_a_failed_commit_job_is_found_by_its_name_in_a_called_workflow():
