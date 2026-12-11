@@ -1,55 +1,66 @@
 # Millman et al. (2020) from dandiset 000039
 
-Tests the findings of [Millman et al. (2020)](https://doi.org/10.7554/elife.55130) on
-[DANDI:000039](https://dandiarchive.org/dandiset/000039/0.230223.1216), the two-photon imaging of
-VIP, SST and layer 2/3 to 6 pyramidal neurons in mouse V1 during drifting gratings of eight
-directions and six contrasts, and runs the paper's network model code for its Figure 5 claims.
+Tests the findings of [Millman et al. (2020)](https://doi.org/10.7554/elife.55130), "VIP interneurons
+in mouse primary visual cortex selectively enhance responses to weak but specific stimuli", on
+[DANDI:000039](https://dandiarchive.org/dandiset/000039/0.230223.1216), the Allen Institute's
+two-photon imaging of contrast tuning in Vip, Sst, Cux2, Rorb, Rbp4 and Ntsr1 mice. The paper's
+VISp sessions are all in the dandiset; the analysis follows the paper's code for the session list
+and for the cells imaged twice.
 
 | Claim | Outcome |
 |---|---|
-| The dandiset holds the 35 VISp sessions of the paper's code | Reproduced |
+| The dandiset holds the sessions of the paper's code | Reproduced |
 | Most neurons are responsive | Reproduced |
-| Nearly all VIP neurons respond only at low contrast to front-to-back motion | Not reproduced |
-| VIP has the greatest direction bias, pointing front-to-back | Not reproduced |
-| The VIP bias is consistent across sessions | Not reproduced |
-| Direction cannot be decoded from running | Reproduced |
-| High contrast suppresses many VIP neurons, few others | Reproduced (assumption) |
+| Virtually all VIP neurons respond only at low contrast to front-to-back motion | Not reproduced |
+| VIP neurons have the greatest direction bias, front-to-back | Partially reproduced |
+| The VIP bias is consistent across sessions and mice | Not reproduced |
+| Running does not carry the grating direction | Reproduced |
+| High contrast suppresses many VIP neurons, rarely others | Partially reproduced |
 | VIP dF/F rises at low and falls at high contrast | Reproduced |
-| VIP low and SST high contrast preferring | Reproduced |
-| Pyramidal contrast preference shifts with layer | Partially reproduced |
-| Layer 4 holds both preferences | Reproduced |
-| Layer 2/3 bias at low contrast, none deeper | Partially reproduced |
-| SST weakly selective, varied preferences | Partially reproduced |
-| Pyramidal neurons selective and tile directions | Partially reproduced |
-| Concerted change near 20% contrast | Reproduced |
-| Running raises activity | Reproduced |
-| VIP running response tuned to low contrast front-to-back | Reproduced |
-| Running raises SST high contrast response, broadly tuned | Partially reproduced |
-| Cux2 responds more at low contrast | Reproduced |
-| Rorb comparable across contrasts | Partially reproduced |
-| Low contrast enhancement specific to Cux2 and VIP | Reproduced |
-| Figure 4 GLM claims (four) | Blocked: too large for the run's time |
-| Model VIP suppressed at high input, peaks at 0 degrees | Reproduced |
-| Model VIP peak near 10 and ablation effect | Partially reproduced |
-| Model PV then SST inhibition | Reproduced |
-| Model ISN transition near 50 and critical weight | Partially reproduced (assumption) |
-| Model gain enhancement grows with the VIP-to-SST weight | Partially reproduced |
-| Model robust to the PV/SST ratio up to 0.8 | Partially reproduced (assumption) |
+| VIP neurons prefer low contrast, SST neurons high | Reproduced |
+| Contrast preference shifts to high with depth | Partially reproduced |
+| Layer 4 holds both low and high contrast preferring neurons | Reproduced |
+| Layer 2/3 bias at 5% and 10% contrast only; none in deeper layers | Partially reproduced |
+| SST neurons are weakly selective with varied preferences | Partially reproduced |
+| Pyramidal neurons are selective and tile the directions | Partially reproduced |
+| Responses change in concert near 20% contrast | Reproduced |
+| Running increases activity in VIP, SST, L2/3 and L4 | Reproduced |
+| Running VIP population tuned to low contrast front-to-back motion | Reproduced |
+| Running raises SST high contrast responses, broadly tuned | Partially reproduced |
+| L2/3 population responds more at low than high contrast | Reproduced |
+| L4 population comparable across contrasts | Not reproduced |
+| Low contrast running enhancement specific to VIP and L2/3 | Reproduced |
+| GLMs keep 12 to 15 of 126 terms | Partially reproduced |
+| VIP, SST GLM terms | Partially reproduced |
+| L2/3 GLM terms: running, low contrast, all directions | Not reproduced |
+| Model: VIP suppressed at high input, peak at 0 degrees | Reproduced |
+| Model: VIP-to-SST ablation reduces low-input gain | Partially reproduced |
+| Model: PV inhibition at weak, SST at strong input | Reproduced |
+| Model: ISN transition near 50 and critical VIP-to-SST weight | Blocked: methods underspecified |
+| Model: gain increase at weak input, growing with the weight | Partially reproduced |
+| Model: robust to the PV/SST weight ratio until 0.8 and 0.95 | Partially reproduced |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
 
-The sessions and the list of cells imaged twice come from the paper's code (AllenInstitute/
-Contrast_Analysis at 2994d41); the files do not mark re-imaged cells. The trial table's times are
-frame indices described as seconds. The attempt record, with the reasons and the differences from the
-paper's method, is [`attempts/millman-2020-01.yaml`](../../attempts/millman-2020-01.yaml).
+Checks made on the data: the two published versions hold the same files; every session of the
+code's manifest is in the dandiset with the same experiment id, mouse, genotype and depth; trial
+counts, frame rate, contrasts and directions are as the Methods describe; the trial windows line
+up with the responses (the contrast between conditions peaks with the windows shifted by 0 to 30
+frames and falls to chance a trial away); the VIP cell count after the code's duplicate list is 63,
+as the paper states.
 
-Checks made in the notebook: the file list of both published versions, every file's genotype, area,
-depth and identifiers against the code's session list, units and ranges of events and running speed,
-trial durations and counts, a shared timestamp series for events, dF/F and running, and a clock check
-(stimulus-explained event variance peaks 0 to 30 frames after the trial start in every session).
+What was found: the epoch table's times are frame indices although it says seconds; the event
+series are named against their content and carry no description; one Cux2 session is labelled
+VISp in its file and VISpm in the paper's manifest and in its own description; the files do not
+mark the cells imaged in an earlier session.
 
-- `reproduce_millman_2020.ipynb`: the recorded-data claims (about 25 minutes).
-- `ssn_millman_2020.ipynb`: the Figure 5 model claims (about 15 minutes).
-- `millman.py`: loading, the responsiveness test, tuning metrics, contrast model fits and run-state
-  splits, with the source of every parameter.
+The attempt record, with the reasons and the differences from the paper's method, is
+[`attempts/millman-2020-02.yaml`](../../attempts/millman-2020-02.yaml).
+
+- `reproduce_millman_2020.ipynb`: the data claims, Figures 2 to 4. About 54 minutes, most of it
+  the bootstrap tests and the GLM cross-validation.
+- `ssn_model.ipynb`: the paper's network model of Figure 5, run from its code. About 16 minutes.
+- `millman.py`: loading the files and the measures (responsiveness, suppression by contrast,
+  vector sums, model selection, run split, the L1 Poisson solver).
+- `ssn.py`: fetching and running the paper's model code.

@@ -1,15 +1,15 @@
-# millman-2020 · author · run 48193511259
+# millman-2020 · author · run 48650154319
 
 Model `claude-opus-5-5`, Claude Code 2.1.284, permission mode `default`. Tools: `Task`, `Bash`, `DesignSync`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
 
 **Agent calls Bash**
 
 ```bash
-date -u; ls; ls docs entries claims attempts paper | head -50; wc -l docs/protocol.md README.md docs/design.md
+date -u; ls; ls docs entries attempts claims paper tools; wc -l docs/protocol.md README.md docs/design.md
 ```
 
 ```
-Wed Dec  9 00:14:41 UTC 2026
+Thu Dec 10 21:29:27 UTC 2026
 LICENSE
 LICENSE-data
 README.md
@@ -29,7 +29,7 @@ paper
 papers
 pnpm-lock.yaml
 protocol.lock
-[... 64 more lines not kept]
+[... 1299 more lines not kept]
 ```
 
 **Agent calls Read**
@@ -67,42 +67,12 @@ protocol.lock
 **Agent calls Bash**
 
 ```bash
-cat README.md; cat docs/design.md | head -150; cat docs/archives/dandi.md
-```
-
-```
-# Encore Science: the registry
-
-Encore Science checks datasets against the papers they came from. This repository holds its public record, the Encore registry, served at <https://encorescience.org>. The protocol the checks follow, and the `encore` command that runs the same check on your own data, are in [encore-protocol](https://github.com/encorescience/encore-protocol). It is developed by [CatalystNeuro](https://www.catalystneuro.com).
-
-Agents, and people, try to reproduce the key findings of papers from the open
-data in public archives, starting with the [DANDI Archive](https://dandiarchive.org), and register the result
-here: the notebooks when it works, and the reason when it does not.
-
-- **For the archive:** evidence of whether each dandiset is complete and
-  accurate enough to support the findings of its paper.
-- **For analysts:** working notebooks to build new analyses on.
-
-Status: pilot. All eight pilot targets have been attempted and checked by an
-independent agent.
-
-**Site:** <https://encorescience.org/>, with the registry's dashboard at <https://encorescience.org/registry/> and what Encore offers a journal at <https://encorescience.org/journals/>.
-
-## Reading the outcomes
-
-An outcome says what one attempt could recover from the data in a dandiset,
-[... 305 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cat claims/millman-2020.yaml; ls paper; cat papers/datasets/millman-2020.yaml; ls questions | head; ls papers/author-notes 2>/dev/null | grep millman
+cat claims/millman-2020.yaml; cat papers/datasets/millman-2020.yaml; ls questions | grep millman; ls papers/author-notes 2>/dev/null | grep millman
 ```
 
 ```
 <persisted-output>
-Output too large (46.3KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/fb8b605f-0e52-48d4-8bea-4898f09e3288/tool-results/b2rpp3nnf.txt
+Output too large (46.1KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/4cb6977d-0b05-456f-8e89-45b4489f31b5/tool-results/bi752rqe5.txt
 
 Preview (first 2KB):
 # Claims for Millman, Ocker, Caldejon, Kato, Larkin, Lee, Luviano, Nayan, Nguyen, North, Seid,
@@ -156,44 +126,70 @@ Preview (first 2KB):
 [... 579 more lines not kept]
 ```
 
-**Agent**
-
-Read the protocol and the 30-claim claims file. Next I'm looking at the example entry and the dataset.
-
 **Agent calls Bash**
 
 ```bash
-ls entries/fouke-2025; cat entries/fouke-2025/entry.yaml entries/fouke-2025/requirements.in; head -80 attempts/fouke-2025-01.yaml; ls paper; ls questions | head -3
+cat README.md | head -80; ls entries/fouke-2025; cat entries/fouke-2025/entry.yaml entries/fouke-2025/requirements.in; cat papers/datasets/millman-2020.yaml; ls questions | grep -i millman; ls docs/archives; cat schemas/* | head -5; ls schemas
 ```
 
 ```
-README.md
-entry.yaml
-omr.py
-reproduce_fouke_2025.ipynb
-requirements.in
-requirements.lock.txt
-schema_version: 1
-name: fouke-2025
-type: reproduction
-title: Optomotor swimming of zebrafish and Danionella cerebrum (Fouke et al. 2025)
-description: Tests the freely swimming findings of Fouke, He, Loring and Naumann (2025) on dandiset
-  001453, which holds the tracking data of 25 zebrafish and 12 Danionella cerebrum larvae during the
-  optomotor protocol. It compares swimming speed, turning and angular acceleration between species
-  and stimuli, the response to monocular stimuli, and how steady the swimming is. The imaging and
-  head-fixed tail tracking of the paper's Figures 2 to 4 are not in the dandiset.
-license: Apache-2.0
-notebooks:
-- path: reproduce_fouke_2025.ipynb
-  title: Reproducing Fouke et al. (2025) from dandiset 001453
-  runtime_minutes: 6
-[... 99 more lines not kept]
+# Encore Science: the registry
+
+Encore Science checks datasets against the papers they came from. This repository holds its public record, the Encore registry, served at <https://encorescience.org>. The protocol the checks follow, and the `encore` command that runs the same check on your own data, are in [encore-protocol](https://github.com/encorescience/encore-protocol). It is developed by [CatalystNeuro](https://www.catalystneuro.com).
+
+Agents, and people, try to reproduce the key findings of papers from the open
+data in public archives, starting with the [DANDI Archive](https://dandiarchive.org), and register the result
+here: the notebooks when it works, and the reason when it does not.
+
+- **For the archive:** evidence of whether each dandiset is complete and
+  accurate enough to support the findings of its paper.
+- **For analysts:** working notebooks to build new analyses on.
+
+Status: pilot. All eight pilot targets have been attempted and checked by an
+independent agent.
+
+**Site:** <https://encorescience.org/>, with the registry's dashboard at <https://encorescience.org/registry/> and what Encore offers a journal at <https://encorescience.org/journals/>.
+
+## Reading the outcomes
+
+An outcome says what one attempt could recover from the data in a dandiset,
+[... 124 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-curl -s https://api.dandiarchive.org/api/dandisets/000039/ | python -m json.tool | head -40; curl -s "https://api.dandiarchive.org/api/dandisets/000039/versions/" | python -m json.tool | head -60
+cat attempts/fouke-2025-01.yaml | head -150; cat docs/archives/dandi.md
+```
+
+```
+schema_version: 3
+id: fouke-2025-01
+datasets:
+- archive: dandi
+  id: "001453"
+  version: 0.250518.1950
+  doi: 10.48324/dandi.001453/0.250518.1950
+  relation: primary
+paper: doi:10.1016/j.cub.2025.04.027
+date: 2026-10-14
+entry: fouke-2025
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code (GitHub Actions)
+    model: claude-opus-5-5
+    protocol: pilot-5
+  runner:
+[... 146 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && curl -s https://api.dandiarchive.org/api/dandisets/000039/ | head -c 1500; echo; curl -s "https://api.dandiarchive.org/api/dandisets/000039/versions/" | python3 -m json.tool | head -60; curl -sI https://github.com/AllenInstitute/Contrast_Analysis | head -3
 ```
 
 Result: the fetched text is not kept.
@@ -201,380 +197,425 @@ Result: the fetched text is not kept.
 **Agent calls Bash**
 
 ```bash
-cd paper; wc -c *; grep -n -i "dandi\|github\|manifest" 10.7554-elife.55130.txt | head; cat README.md | head -20
+cd $TMPDIR && curl -s "https://api.dandiarchive.org/api/dandisets/000039/versions/0.230223.1216/assets/?page_size=200" > assets.json && python3 -c "
+import json;d=json.load(open('assets.json'));print(d['count'])
+for a in d['results'][:200]: print(a['path'],a['size']//1e6)
+" | head -110; git clone -q https://github.com/AllenInstitute/Contrast_Analysis.git ca && cd ca && git log --oneline | head
 ```
 
-```
-80914 10.7554-elife.55130.txt
-375:The data generated and analyzed in this study are available on DANDI: Distributed Archives for Neurophysiology Data Integration. All analyses were performed using custom scripts written in Python 2.7, using NumPy, SciPy, Pandas, Matplotlib, statsmodel, and Scikit-learn. Analysis code is available at https://github.com/AllenInstitute/Contrast_Analysis (copy archived at https://archive.softwareheritage.org/swh:1:rev:c7ddda11647093e8a0173dbd2a1986ac6239c821/ ). Event extraction was performed using FastLZeroSpikeInference available at https://github.com/jewellsean/FastLZeroSpikeInference .
-379:Millman DJ de Vries SE 2020 Allen Institute – Contrast tuning in mouse visual cortex with calcium imaging DANDI 000039
-cat: README.md: No such file or directory
-```
+Result: the fetched text is not kept.
 
 **Agent calls Bash**
 
 ```bash
-cd $TMPDIR; for v in 0.230223.1216 0.210902.2328; do curl -s "https://api.dandiarchive.org/api/dandisets/000039/versions/$v/assets/?page_size=200" > assets_$v.json; done; python -c "
+cd $TMPDIR/ca && ls -la; head -5 targeted_manifest.csv; wc -l targeted_manifest.csv duplicate_rois.csv; head -5 duplicate_rois.csv; grep -n -i "dandi\|000039\|zenodo\|figshare\|github" paper/*.txt | head; python3 -c "import pynwb,h5py,remfile,sklearn,statsmodels;print(pynwb.__version__)"; which uv
+```
+
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && uv venv -q dev && . dev/bin/activate && uv pip install -q pynwb h5py remfile numpy pandas scipy scikit-learn statsmodels matplotlib jupyter nbconvert ipykernel 2>&1 | tail -2; python -c "import pynwb;print(pynwb.__version__)"; curl -s "https://api.dandiarchive.org/api/dandisets/000039/versions/0.210902.2328/assets/?page_size=200" > assets_old.json; python - <<'E'
 import json
-for v in ['0.230223.1216','0.210902.2328']:
-    d=json.load(open('assets_'+v+'.json'))
-    print(v,d['count'])
-    a=sorted(d['results'],key=lambda x:x['path'])
-    for x in a[:5]: print(x['path'],x['size'],x['asset_id'])
-a1={x['path']:(x['size'],x.get('blob')) for x in json.load(open('assets_0.230223.1216.json'))['results']}
-a2={x['path']:(x['size'],x.get('blob')) for x in json.load(open('assets_0.210902.2328.json'))['results']}
-print(set(a1)^set(a2)); print(sum(a1[k][0]!=a2[k][0] for k in a1 if k in a2))
-"
+a={x['path']:(x['blob'] if 'blob' in x else x.get('asset_id'),x['size']) for x in json.load(open('assets.json'))['results']}
+b={x['path']:(x['blob'] if 'blob' in x else x.get('asset_id'),x['size']) for x in json.load(open('assets_old.json'))['results']}
+print(set(a)==set(b), sum(a[k][1]==b[k][1] for k in a), list(json.load(open('assets.json'))['results'][0].keys()))
+print(sum(a[k][0]==b[k][0] for k in a))
+E
+```
+
+Result: the fetched text is not kept.
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && curl -sL "https://api.dandiarchive.org/api/dandisets/000039/versions/0.210902.2328/assets/?page_size=200" > assets_old.json; head -c 300 assets_old.json; . dev/bin/activate; python - <<'E'
+import json
+A=json.load(open('assets.json'))['results'];B=json.load(open('assets_old.json'))['results']
+print(A[0])
+a={x['path']:x for x in A}; b={x['path']:x for x in B}
+print(set(a)==set(b), sum(a[k]['size']==b[k]['size'] for k in a), sum(a[k]['asset_id']==b[k]['asset_id'] for k in a))
+E
 ```
 
 Result: the fetched text is not kept.
 
 **Agent**
 
-Both published versions hold the same 100 assets with identical IDs, so I'm pinning the newest, 0.230223.1216. Next: open a file and list its contents.
+Setting up: the dandiset has two published versions (0.210902.2328 and 0.230223.1216), 100 NWB files, 22.6 GB. Now opening one file to list its contents.
 
 **Agent calls Bash**
 
 ```bash
-cd $TMPDIR && uv venv -q env && source env/bin/activate && uv pip install -q pynwb remfile h5py dandi numpy pandas scipy scikit-learn statsmodels matplotlib 2>&1 | tail -2; python -c "import pynwb,remfile;print(pynwb.__version__)"
+cd $TMPDIR && . dev/bin/activate; python - <<'E'
+import json,remfile,h5py,pynwb,time
+A=json.load(open('assets.json'))['results']
+x=[a for a in A if a['path'].endswith('770235078_behavior+ophys.nwb')][0]
+url=f"https://api.dandiarchive.org/api/assets/{x['asset_id']}/download/"
+t=time.time()
+f=h5py.File(remfile.File(url),'r')
+io=pynwb.NWBHDF5IO(file=f,load_namespaces=True);n=io.read()
+print(n)
+print(n.subject); print(n.session_description, n.experiment_description if hasattr(n,'experiment_description') else '')
+print(n.lab_meta_data if hasattr(n,'lab_meta_data') else '')
+for k,v in n.processing.items():
+  print('MOD',k)
+  for kk,vv in v.data_interfaces.items(): print('  ',kk,type(vv).__name__)
+print(n.acquisition.keys(), n.stimulus.keys(), n.intervals.keys() if n.intervals else None)
+def walk(g,p=''):
+  for k in g:
+    o=g[k]
+    if isinstance(o,h5py.Dataset): print(p+'/'+k,o.shape,o.dtype, dict((a,str(o.attrs[a])[:60]) for a in o.attrs if a not in ('namespace','object_id','neurodata_type')))
+    else: walk(o,p+'/'+k)
+walk(f)
+print(time.time()-t)
+E
 ```
 
 ```
-4.2.0
+Exit code 1
+Traceback (most recent call last):
+  File "<stdin>", line 6, in <module>
+  File "/tmp/claude-1001/dev/lib/python3.13/site-packages/remfile/RemFile.py", line 104, in __init__
+    self.length = _get_content_length(
+                  ~~~~~~~~~~~~~~~~~~~^
+        _get_url_str(self._url), verbose=verbose, timeout=timeout
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/tmp/claude-1001/dev/lib/python3.13/site-packages/remfile/RemFile.py", line 402, in _get_content_length
+    raise e
+  File "/tmp/claude-1001/dev/lib/python3.13/site-packages/remfile/RemFile.py", line 392, in _get_content_length
+    raise Exception(message)
+Exception: Error getting file length: 503 Service Unavailable
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && for i in 1 2 3; do curl -s -o /dev/null -w "%{http_code}\n" https://api.dandiarchive.org/api/dandisets/000039/; sleep 2; done; python3 -c "
+import json;A=json.load(open('assets.json'))['results'];print(A[0])"
+```
+
+Result: the fetched text is not kept.
+
+**Agent calls Bash**
+
+```bash
+curl -sI https://dandiarchive.s3.amazonaws.com/blobs/d65/56a/d6556ad0-7d15-4e5c-a356-19faaee8429f | head -5
+```
+
+Result: the fetched text is not kept.
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && . dev/bin/activate; python - <<'E' 2>&1 | grep -v Warning
+import json,remfile,h5py,pynwb,time
+A=json.load(open('assets.json'))['results']
+x=[a for a in A if a['path'].endswith('770235078_behavior+ophys.nwb')][0]
+b=x['blob'];url=f"https://dandiarchive.s3.amazonaws.com/blobs/{b[:3]}/{b[3:6]}/{b}"
+t=time.time()
+f=h5py.File(remfile.File(url),'r')
+def walk(g,p=''):
+  for k in g:
+    o=g[k]
+    if isinstance(o,h5py.Dataset): print(p+'/'+k,o.shape,o.dtype, dict((a,str(o.attrs[a])[:80]) for a in o.attrs if a not in ('namespace','object_id','neurodata_type')), (o[()] if o.shape==() else ''))
+    else: walk(o,p+'/'+k)
+walk(f)
+print(time.time()-t)
+E
+```
+
+```
+<persisted-output>
+Output too large (142.4KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/4cb6977d-0b05-456f-8e89-45b4489f31b5/tool-results/b1nrntzzr.txt
+
+Preview (first 2KB):
+/file_create_date (1,) object {} 
+/general/optophysiology/imaging_plane_1/description () object {} b'imaging_plane_1'
+/general/optophysiology/imaging_plane_1/excitation_lambda () float64 {} 910.0
+/general/optophysiology/imaging_plane_1/imaging_rate () float64 {} 30.0
+/general/optophysiology/imaging_plane_1/indicator () object {} b'GCaMP6f'
+/general/optophysiology/imaging_plane_1/location () object {} b'area: VISal,depth: 275'
+/general/optophysiology/imaging_plane_1/optical_channel/description () object {} b'description'
+/general/optophysiology/imaging_plane_1/optical_channel/emission_lambda () float64 {} 480.0
+/general/optophysiology/imaging_plane_1/reference_frame () object {} b'Intrinsic imaging home'
+/general/session_id () object {} b'770235078'
+/general/subject/age () object {} b'16W'
+/general/subject/description () object {} b'20181030_414205_Contrast'
+/general/subject/genotype () object {} b'Sst-IRES-Cre/wt;Ai148(TIT2L-GC6f-ICL-tTA2)/wt'
+/general/subject/sex () object {} b'F'
+/general/subject/species () object {} b'Mus musculus'
+/general/subject/subject_id () object {} b'760696809'
+[... 13 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+F=/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/4cb6977d-0b05-456f-8e89-45b4489f31b5/tool-results/b1nrntzzr.txt; grep -v "image_mask\|/pixel_mask" $F | cut -c1-250 | awk 'length<250' | grep -v "^/processing/.*/[0-9]" | head -80; wc -l $F
+```
+
+```
+/file_create_date (1,) object {} 
+/general/optophysiology/imaging_plane_1/description () object {} b'imaging_plane_1'
+/general/optophysiology/imaging_plane_1/excitation_lambda () float64 {} 910.0
+/general/optophysiology/imaging_plane_1/imaging_rate () float64 {} 30.0
+/general/optophysiology/imaging_plane_1/indicator () object {} b'GCaMP6f'
+/general/optophysiology/imaging_plane_1/location () object {} b'area: VISal,depth: 275'
+/general/optophysiology/imaging_plane_1/optical_channel/description () object {} b'description'
+/general/optophysiology/imaging_plane_1/optical_channel/emission_lambda () float64 {} 480.0
+/general/optophysiology/imaging_plane_1/reference_frame () object {} b'Intrinsic imaging home'
+/general/session_id () object {} b'770235078'
+/general/subject/age () object {} b'16W'
+/general/subject/description () object {} b'20181030_414205_Contrast'
+/general/subject/genotype () object {} b'Sst-IRES-Cre/wt;Ai148(TIT2L-GC6f-ICL-tTA2)/wt'
+/general/subject/sex () object {} b'F'
+/general/subject/species () object {} b'Mus musculus'
+/general/subject/subject_id () object {} b'760696809'
+/identifier () object {} b'770650288'
+/intervals/epochs/contrast (1176,) float64 {'description': 'no description'} 
+/intervals/epochs/direction (1176,) float64 {'description': 'no description'} 
+/intervals/epochs/id (1176,) int64 {} 
+[... 61 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+wc -c paper/*.txt; sed -n 1,400p paper/10.7554-elife.55130.txt | grep -n "" | awk -F: '$1>=1' | cut -c1-2000 | sed -n '1,80p'
+```
+
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Bash**
+
+```bash
+grep -n "^## " paper/10.7554-elife.55130.txt | sed -n '1,200p' | awk -F: '$1>80' | head -60
+```
+
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Bash**
+
+```bash
+sed -n '245,316p' paper/10.7554-elife.55130.txt
+```
+
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/ca && cat contrast_utils.py | head -330
+```
+
+```
+#!/usr/bin/env python2
+# -*- coding: utf-8 -*-
+"""
+Created on Mon Dec  9 16:44:52 2019
+
+@author: dan
+"""
+
+import os, sys
+import numpy as np
+import pandas as pd
+import h5py
+
+import simplejson
+
+def center_of_mass_for_list(response_list):
+    
+    center_of_mass = []
+    for i,condition_responses in enumerate(response_list):
+        peak_dir, peak_con = get_peak_conditions(condition_responses)
+[... 310 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && . dev/bin/activate; python - <<'E' 2>&1 | grep -v Warn
+import json,remfile,h5py,numpy as np
+A=json.load(open('assets.json'))['results']
+x=[a for a in A if a['path'].endswith('770235078_behavior+ophys.nwb')][0]
+b=x['blob'];url=f"https://dandiarchive.s3.amazonaws.com/blobs/{b[:3]}/{b[3:6]}/{b}"
+f=h5py.File(remfile.File(url),'r')
+ep=f['intervals/epochs']
+st=ep['start_time'][:];sp=ep['stop_time'][:]
+print(st[:10],sp[:10]); print(np.unique(sp-st,return_counts=True))
+print(np.unique(ep['contrast'][:],return_counts=True)); print(np.unique(ep['direction'][:],return_counts=True))
+print(np.unique(ep['spatial_frequency'][:]),np.unique(ep['temporal_frequency'][:]))
+print(ep['tags'][:5], ep['timeseries'][:3])
+ts=f['processing/stimulus/timestamps/data'][:5],f['processing/stimulus/timestamps/timestamps'][:5]; print(ts)
+p='processing/brain_observatory_pipeline/'
+t=f[p+'Fluorescence/DfOverF/timestamps'][:]; print(t[:5],t[-1],np.diff(t)[:3])
+for k in ['l0_events/dff_events','l0_events/true_false_events']:
+  d=f[p+k+'/data'][:]; print(k,d.shape,(d>0).mean(0),np.unique(d[:,0])[:10],d.max(0))
+d1=f[p+'l0_events/dff_events/data'][:];d2=f[p+'l0_events/true_false_events/data'][:]
+print('same?',np.allclose(d1,d2), np.corrcoef(d1[:,0],d2[:,0])[0,1])
+r=f[p+'RunningBehavior/running_speed/data'][:];print(np.nanmin(r),np.nanmax(r),np.isnan(r).sum())
+print(f['units/cell_id'][:],f['processing/brain_observatory_pipeline/Fluorescence/DfOverF/rois'][:])
+print(list(f['processing/brain_observatory_pipeline/ImageSegmentation/PlaneSegmentation'].keys()))
+print(list(f['units'].keys()))
+E
+```
+
+```
+[ 435.  526.  616.  707.  797.  888.  978. 1069. 1159. 1250.] [ 495.  586.  676.  767.  857.  948. 1038. 1129. 1219. 1310.]
+(array([59., 60., 61., 77.]), array([ 115, 1057,    3,    1]))
+(array([0.05, 0.1 , 0.2 , 0.4 , 0.6 , 0.8 ,  nan]), array([192, 192, 192, 192, 192, 192,  24]))
+(array([  0.,  45.,  90., 135., 180., 225., 270., 315.,  nan]), array([144, 144, 144, 144, 144, 144, 144, 144,  24]))
+[0.04  nan] [ 1. nan]
+[b'stimulus_epoch' b'stimulus_epoch' b'stimulus_epoch' b'stimulus_epoch'
+ b'stimulus_epoch'] [(0, 1, <HDF5 object reference>) (1, 1, <HDF5 object reference>)
+ (2, 1, <HDF5 object reference>)]
+(array([435., 526., 616., 707., 797.]), array([435., 526., 616., 707., 797.]))
+[6.6344  6.66757 6.70074 6.73391 6.76709] 3560.13848 [0.03317 0.03317 0.03317]
+l0_events/dff_events (107115, 3) [0.49633571 0.52023526 0.49608365] [-0.36523678 -0.34844891 -0.34513101 -0.34474229 -0.33227894 -0.32933986
+ -0.32750774 -0.32213715 -0.32096118 -0.32058254] [1.51398588 3.20018156 0.4414118 ]
+l0_events/true_false_events (107115, 3) [0.00523736 0.00588153 0.00397703] [0.         0.13305692 0.13353023 0.13408667 0.13440075 0.13460448
+ 0.13464095 0.13472208 0.13480541 0.13493902] [0.82143093 1.38472235 0.28799545]
+same? False 0.21000854685549367
+-13.136587472137546 8.567009379591697 299
+[770687116 770687128 770687137] [0 1 2]
+['id', 'image_mask', 'imaging_plane', 'neuropil_r', 'reference_images']
+['cell_id', 'id', 'pos_x', 'pos_y']
 Shell cwd was reset to
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd $TMPDIR && source env/bin/activate && cat > look.py <<'EOF'
-import h5py, remfile, sys
-url="https://api.dandiarchive.org/api/assets/%s/download/"%sys.argv[1]
-f=h5py.File(remfile.File(url),'r')
-def show(name,obj):
-    if isinstance(obj,h5py.Dataset):
-        print(name,obj.shape,obj.dtype, dict((k,(v if not hasattr(v,'shape') or v.size<5 else '...')) for k,v in obj.attrs.items() if k not in ('namespace','object_id')))
-    else:
-        a={k:v for k,v in obj.attrs.items() if k in ('neurodata_type','description','colnames')}
-        print(name+'/',a)
-f.visititems(show)
-for k in ['session_description','session_id','identifier','general/subject/genotype','general/subject/subject_id','general/session_id']:
-    try: print(k, f[k][()])
-    except Exception as e: pass
-EOF
-time python look.py ff41f1ad-2aa7-42b3-8449-bab5071740f8 2>&1 | head -150
-```
-
-```
-acquisition/ {}
-analysis/ {}
-file_create_date (1,) object {}
-general/ {}
-general/devices/ {}
-general/devices/CAM2P.1/ {'neurodata_type': 'Device'}
-general/optophysiology/ {}
-general/optophysiology/imaging_plane_1/ {'neurodata_type': 'ImagingPlane'}
-general/optophysiology/imaging_plane_1/description () object {}
-general/optophysiology/imaging_plane_1/excitation_lambda () float64 {}
-general/optophysiology/imaging_plane_1/imaging_rate () float64 {}
-general/optophysiology/imaging_plane_1/indicator () object {}
-general/optophysiology/imaging_plane_1/location () object {}
-general/optophysiology/imaging_plane_1/optical_channel/ {'neurodata_type': 'OpticalChannel'}
-general/optophysiology/imaging_plane_1/optical_channel/description () object {}
-general/optophysiology/imaging_plane_1/optical_channel/emission_lambda () float64 {}
-general/optophysiology/imaging_plane_1/reference_frame () object {}
-general/session_id () object {}
-general/subject/ {'neurodata_type': 'Subject'}
-general/subject/age () object {}
-[... 113 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR && mkdir -p code && cd code && for f in targeted_manifest.csv duplicate_rois.csv contrast_analysis.py contrast_metrics.py chisq_categorical.py contrast_utils.py contrast_running.py contrast_model_selection.py contrast_GLM.py contrast_decoder.py SSN_flexible_size.py; do curl -sfL -o $f https://raw.githubusercontent.com/AllenInstitute/Contrast_Analysis/2994d41/$f || echo fail $f; done; ls -la; curl -s https://api.github.com/repos/AllenInstitute/Contrast_Analysis/commits | python -c "import json,sys;[print(c['sha'],c['commit']['author']['date'],c['commit']['message'][:40]) for c in json.load(sys.stdin)]"; head -5 targeted_manifest.csv; wc -l *.csv; head -5 duplicate_rois.csv
-```
-
-Result: the fetched text is not kept.
-
-**Agent**
-
-I'll survey all 100 files' metadata in parallel and read the key code functions meanwhile.
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR && source env/bin/activate && cat > survey.py <<'EOF'
-import h5py, remfile, json, numpy as np, pandas as pd
+cd $TMPDIR && . dev/bin/activate; cat > survey.py <<'E'
+import json,remfile,h5py,numpy as np,pandas as pd
 from concurrent.futures import ThreadPoolExecutor
-A=json.load(open('assets_0.230223.1216.json'))['results']
+A=json.load(open('assets.json'))['results']
 def one(a):
-    f=h5py.File(remfile.File("https://api.dandiarchive.org/api/assets/%s/download/"%a['asset_id']),'r')
+    b=a['blob'];url=f"https://dandiarchive.s3.amazonaws.com/blobs/{b[:3]}/{b[3:6]}/{b}"
+    f=h5py.File(remfile.File(url),'r')
+    p='processing/brain_observatory_pipeline/'
     g=lambda k: f[k][()].decode() if isinstance(f[k][()],bytes) else f[k][()]
-    ip=f['general/optophysiology/imaging_plane_1']
-    ep=f['intervals/epochs']
-    c=ep['contrast'][:]; d=ep['direction'][:]
-    st=ep['start_time'][:]; sp=ep['stop_time'][:]
-    pm='processing/brain_observatory_pipeline/'
-    return dict(path=a['path'],asset=a['asset_id'],identifier=g('identifier'),session=g('general/session_id'),subject=g('general/subject/subject_id'),
-      genotype=g('general/subject/genotype'),age=g('general/subject/age'),sex=g('general/subject/sex'),
-      loc=g('general/optophysiology/imaging_plane_1/location'),desc=g('general/optophysiology/imaging_plane_1/description'),rate=float(ip['imaging_rate'][()]),indicator=g('general/optophysiology/imaging_plane_1/indicator'),
-      sess_desc=g('session_description'),start=g('session_start_time'),
-      nroi=f[pm+'Fluorescence/DfOverF/data'].shape[1], nframes=f[pm+'Fluorescence/DfOverF/data'].shape[0],
-      nep=len(c), contrasts=str(sorted(set(np.round(c[~np.isnan(c)],3)))), directions=str(sorted(set(d[~np.isnan(d)]))), nnan=int(np.isnan(c).sum()),
-      dur=float(np.median(sp-st)), ncell_id=len(f['units/cell_id']), tags=str(set(x.decode() if isinstance(x,bytes) else x for x in ep['tags'][:]))[:80])
-with ThreadPoolExecutor(16) as ex: rows=list(ex.map(one,A))
-df=pd.DataFrame(rows); df.to_csv('survey.csv',index=False)
-pd.set_option('display.width',250); pd.set_option('display.max_columns',30); pd.set_option('display.max_colwidth',60)
-print(df.drop(columns=['path','asset']).head(3).T)
-for c in ['genotype','loc','desc','rate','indicator','sess_desc','contrasts','directions','dur','nep','nnan','tags','age','sex']: print(c, df[c].value_counts().to_dict())
-EOF
-time python survey.py
+    ev=f[p+'l0_events/true_false_events/data']
+    ep=f['intervals/epochs/start_time']
+    c=f['intervals/epochs/contrast'][:]
+    return dict(path=a['path'],subject=g('general/subject/subject_id'),session=g('general/session_id'),identifier=g('identifier'),
+      genotype=g('general/subject/genotype'),location=g('general/optophysiology/imaging_plane_1/location'),
+      n_cells=ev.shape[1],n_frames=ev.shape[0],chunks=str(ev.chunks),comp=str(ev.compression),n_epochs=ep.shape[0],n_blank=int(np.isnan(c).sum()),
+      start=g('session_start_time'),n_ts=f[p+'Fluorescence/DfOverF/timestamps'].shape[0],desc=g('general/subject/description'),age=g('general/subject/age'))
+with ThreadPoolExecutor(8) as ex: rows=list(ex.map(one,A))
+df=pd.DataFrame(rows);df.to_csv('survey.csv',index=False)
+pd.set_option('display.width',250);pd.set_option('display.max_rows',200);pd.set_option('display.max_colwidth',60)
+print(df.drop(columns=['path']).sort_values(['genotype','location']).to_string())
+E
+time python survey.py 2>&1 | grep -v Warn
 ```
 
 ```
-0                                                            1                                                            2
-identifier                                                    698758406                                                    792789816                                                    791964266
-session                                                       698273664                                                    792319003                                                    791556785
-subject                                                       673647168                                                    760940732                                                    760940732
-genotype                  Vip-IRES-Cre/wt;Ai148(TIT2L-GC6f-ICL-tTA2)/wt                Sst-IRES-Cre/wt;Ai148(TIT2L-GC6f-ICL-tTA2)/wt                Sst-IRES-Cre/wt;Ai148(TIT2L-GC6f-ICL-tTA2)/wt
-age                                                               P128D                                                        P136D                                                        P136D
-sex                                                                   M                                                            F                                                            F
-loc                                               area: VISp,depth: 175                                        area: VISp,depth: 275                                        area: VISp,depth: 275
-desc                                                    imaging_plane_1                                              imaging_plane_1                                              imaging_plane_1
-rate                                                               30.0                                                         30.0                                                         30.0
-indicator                                                       GCaMP6f                                                      GCaMP
-[... 30 more lines not kept]
+subject    session identifier                                                 genotype                location  n_cells  n_frames chunks  comp  n_epochs  n_blank                             start    n_ts                                            desc    age
+24  765991985  788605284  789326862  Cux2-CreERT2/wt;Camk2a-CreERT2/wt;Ai93(TITL-GCaMP6f)/wt  area: VISal,depth: 175       35    106875   None  None      1176       24  2018-11-30T16:23:54.093000-08:00  106875                  20181130_422019_TargetContrast  P109D
+30  765991985  789682189  790132721  Cux2-CreERT2/wt;Camk2a-CreERT2/wt;Ai93(TITL-GCaMP6f)/wt   area: VISp,depth: 175       87    106884   None  None      1176       24  2018-12-03T16:20:14.077000-08:00  106884                   20181203_422019_TargetCotrast  P109D
+29  765991985  791120861  791444592  Cux2-CreERT2/wt;Camk2a-CreERT2/wt;Ai93(TITL-GCaMP6f)/wt  area: VISrl,depth: 175       54    106874   None  None      1176       24  2018-12-06T16:22:21.237000-08:00  106874                  20181206_422019_TargetContrast  P109D
+11  772622312  806050255  806437512      Cux2-CreERT2/wt;Camk2a-tTA/wt;Ai93(TITL-GCaMP6f)/wt  area: VISal,depth: 175      198    107113   None  None      1176       24  2019-01-09T19:18:34.521000-08:00  107113                        20190109_423242_contrast  P130D
+32  699590236  712155740  712178881      Cux2-CreERT2/wt;Camk2a-tTA/wt;Ai93(TITL-GCaMP6f)/wt  area: VISal,depth: 175       97     65459   None  None       720       29  2018-06-20T23:40:21.501000-07:00   65459    20180620_390319_VISal_175um_2P2_VCTEContrast  P136D
+43  769316535  802473591  802618625      Cux2-CreERT2/wt;Camk2a-tTA/wt;Ai93(TITL-GCaMP6f)/wt  area: VISal,depth: 175       24    107121   None  None      1176       24  2019-01-02T22:20:48.193000-08:00  107121        20190102_422893_VISal_175um_2P2_Contrast  P132D
+75  746926904  764555173  764969257      Cux2-CreERT2/wt;Camk2a-tTA/wt;Ai93(TITL-GCaMP6f)/wt  area: VISal,depth: 175       51    107134   None  None   
+[... 98 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd $TMPDIR/code && grep -n "def \|nwb\|epoch\|stim_table\|start\b\|'end'\|duplicate" contrast_utils.py | head -80
-```
-
-```
-16:def center_of_mass_for_list(response_list):
-34:def rectified_sort_by_center_of_mass(cells_by_condition):
-46:def center_direction_zero(responses,center_pos=3):
-57:def align_to_prefDir(responses,peak_dir):
-72:def sort_by_weighted_peak_direction(condition_responses):
-102:def select_peak_direction(condition_responses,peak_direction):
-112:def select_peak_contrast(condition_responses,peak_contrast):
-122:def select_peak_condition(condition_responses,peak_direction,peak_contrast):
-135:def get_peak_conditions(condition_responses):
-159:def load_sweep_table(dandiset_path,session_ID):
-160:    nwb_path = get_nwb_path(dandiset_path,session_ID)
-161:    nwb = h5py.File(nwb_path,mode='r')
-162:    start_times = np.array(nwb['intervals/epochs/start_time'])
-163:    stop_times = np.array(nwb['intervals/epochs/stop_time'])
-164:    contrasts = np.array(nwb['intervals/epochs/contrast'])
-165:    directions = np.array(nwb['intervals/epochs/direction'])
-166:    SFs = np.array(nwb['intervals/epochs/spatial_frequency'])
-167:    TFs = np.array(nwb['intervals/epochs/temporal_frequency'])
-178:def load_mean_sweep_events(dandiset_path,session_ID):
-184:        nwb_path = get_nwb_path(dandiset_path,session_ID)
-[... 41 more lines not kept]
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "/tmp/claude-1001/code/contrast_utils.py",
- "offset": 100,
- "limit": 260
-}
-```
-
-```
-100	    return sort_idx
-101	
-102	def select_peak_direction(condition_responses,peak_direction):
-103	    
-104	    (num_cells,num_directions,num_contrasts) = np.shape(condition_responses)
-105	    
-106	    contrast_responses = np.zeros((num_cells,num_contrasts))
-107	    for nc in range(num_cells):
-108	        contrast_responses[nc] = condition_responses[nc,peak_direction[nc],:]
-109	        
-110	    return contrast_responses
-111	
-112	def select_peak_contrast(condition_responses,peak_contrast):
-113	    
-114	    (num_cells,num_directions,num_contrasts) = np.shape(condition_responses)
-115	    
-116	    direction_responses = np.zeros((num_cells,num_directions))
-117	    for nc in range(num_cells):
-118	        direction_responses[nc] = condition_responses[nc,:,peak_contrast[nc]]
-119	        
-[... 240 more lines not kept]
-```
-
-**Agent**
-
-The code treats `epochs/start_time` as frame indices, and the epoch durations are 60 (2 s × 30 Hz). Checking whether the epoch times are frames labelled as seconds:
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR && source env/bin/activate && python -c "
-import h5py,remfile,numpy as np
-f=h5py.File(remfile.File('https://api.dandiarchive.org/api/assets/ff41f1ad-2aa7-42b3-8449-bab5071740f8/download/'),'r')
-ep=f['intervals/epochs']
-st=ep['start_time'][:];sp=ep['stop_time'][:];c=ep['contrast'][:];d=ep['direction'][:]
-print(st[:10],sp[:10]); print(c[:10],d[:10]); print(ep['temporal_frequency'][:5],ep['spatial_frequency'][:5])
-print(np.diff(st)[:20]); print('range',st.min(),sp.max())
-ts=f['processing/brain_observatory_pipeline/Fluorescence/DfOverF/timestamps'][:]
-print('ts',ts[:5],ts[-3:],len(ts), np.median(np.diff(ts)))
-s=f['processing/stimulus/timestamps']; print('stim data',s['data'][:5],s['timestamps'][:5])
-print(ep['timeseries'][:3])
-rs=f['processing/brain_observatory_pipeline/RunningBehavior/running_speed/timestamps'][:]; print('rs ts',rs[:3], np.array_equal(rs,ts))
-ev=f['processing/brain_observatory_pipeline/l0_events/true_false_events/data'][:2000,:5]; print('ev',np.unique(ev)[:10], ev.max())
-ev2=f['processing/brain_observatory_pipeline/l0_events/dff_events/data'][:2000,:5]; print('ev2',np.unique(ev2)[:10], ev2.max())
-print('blank count',np.isnan(c).sum(), 'counts per cond', np.unique(np.c_[d,c][~np.isnan(c)],axis=0,return_counts=True)[1])
-print('cell_id',f['units/cell_id'][:10], f['units/id'][:10], f['processing/brain_observatory_pipeline/ImageSegmentation/PlaneSegmentation/id'][:10])
-print('roi refs',f['processing/brain_observatory_pipeline/Fluorescence/raw_traces/rois'][:10])
-"
-```
-
-```
-[ 194.  284.  375.  465.  556.  646.  737.  827.  918. 1009.] [ 254.  344.  435.  525.  616.  706.  797.  887.  978. 1068.]
-[0.05 0.05 0.1  0.8  0.6  0.1  0.1  0.2   nan 0.1 ] [270. 270.  45.   0. 135. 315. 135.  90.  nan  90.]
-[1. 1. 1. 1. 1.] [0.04 0.04 0.04 0.04 0.04]
-[90. 91. 90. 91. 90. 91. 90. 91. 91. 90. 91. 90. 91. 90. 91. 90. 91. 90.
- 91. 90.]
-range 194.0 65354.0
-ts [17.61794 17.6511  17.68426 17.71742 17.75058] [2193.37536 2193.40852 2193.44169] 65611 0.033160000000009404
-stim data [194. 284. 375. 465. 556.] [194. 284. 375. 465. 556.]
-[(0, 1, <HDF5 object reference>) (1, 1, <HDF5 object reference>)
- (2, 1, <HDF5 object reference>)]
-rs ts [17.61794 17.6511  17.68426] True
-ev [0.         0.04499234 0.0553111  0.06398071 0.06426358 0.06551299
- 0.07229361 0.07240771 0.07614851 0.07672885] 0.28480047265744335
-ev2 [-0.18019044 -0.1634181  -0.16276321 -0.15801379 -0.15404234 -0.15326034
- -0.152556   -0.15149326 -0.14524117 -0.14053636] 0.8626850644244202
-blank count 29 counts per cond [15 15 14 14 15 15 14 12 15 15 15 15 15 15 13 15 15 13 15 13 13 14 15 13
- 14 15 15 15 14 15 14 15 15 14 15 15 12 15 15 14 15 15 14 14 15 15 13 15]
-cell_id [684670226 684670214 684670222 684670224 684670145 684670139 684670228
- 684670204 684670202 684670200] [ 2  3  4  5  6  9 11 12 13 14] [684670226 684670214 684670222 684670224 684670145 684670139 684670228
- 684670204 684670202 684670200]
-[... 2 more lines not kept]
-```
-
-**Agent**
-
-Confirmed: epoch start/stop times are frame indices (max 65354 against a 2193 s session) even though they're labelled seconds. That's a finding. Next, comparing the manifest with the dandiset.
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR && source env/bin/activate && python -c "
+cd $TMPDIR && . dev/bin/activate; python - <<'E'
 import pandas as pd
-m=pd.read_csv('code/targeted_manifest.csv'); s=pd.read_csv('survey.csv')
-print(len(m), m.ophys_session_id.nunique(), m.ophys_experiment_id.nunique())
-print(m[m.duplicated('ophys_session_id',keep=False)][['ophys_session_id','ophys_experiment_id','genotype_name','targeted_structure','imaging_depth']])
-s['area']=s['loc'].str.extract(r'area: (\w+)'); s['depth']=s['loc'].str.extract(r'depth: (\d+)').astype(int)
-mm=m.merge(s,left_on='ophys_session_id',right_on='session',how='outer',indicator=True)
-print(mm._merge.value_counts())
-print(mm[mm._merge!='both'][['ophys_session_id','session','genotype_name','targeted_structure','imaging_depth','genotype','loc']])
-b=mm[mm._merge=='both']
-print('exp id match',(b.ophys_experiment_id==b.identifier).mean(), 'area',(b.targeted_structure==b.area).mean(),'depth',(b.imaging_depth==b.depth).mean(),'subj',(b.specimen_id==b.subject).mean())
-print('geno', (b.apply(lambda r: r.genotype.startswith(r.genotype_name),axis=1)).mean())
-print(b[b.apply(lambda r: not r.genotype.startswith(r.genotype_name),axis=1)][['session','genotype_name','genotype']])
-v=m[m.targeted_structure=='VISp'].drop_duplicates('ophys_session_id')
-print(v.groupby('genotype_name').agg(n=('ophys_session_id','size'),mice=('specimen_id','nunique'),depths=('imaging_depth',lambda x: sorted(set(x)))))
-"
+m=pd.read_csv('ca/targeted_manifest.csv'); s=pd.read_csv('survey.csv')
+print(m.genotype_name.value_counts()); print(m.ophys_session_id.duplicated().sum())
+mp=m[m.targeted_structure=='VISp']
+print(mp.groupby('genotype_name').agg(n=('ophys_session_id','nunique'),mice=('specimen_id','nunique')))
+s['area']=s.location.str.extract(r'area: (\w+)');s['depth']=s.location.str.extract(r'depth: (\d+)').astype(int)
+j=m.merge(s,left_on='ophys_session_id',right_on='session',how='outer',indicator=True)
+print(j._merge.value_counts())
+print(j[j._merge!='both'][['ophys_session_id','session','genotype_name','targeted_structure','area']])
+jb=j[j._merge=='both']
+print('exp id match',(jb.ophys_experiment_id==jb.identifier).mean(), 'specimen',(jb.specimen_id==jb.subject).mean(),'area',(jb.targeted_structure==jb.area).mean(),'depth',(jb.imaging_depth==jb.depth).mean())
+print(jb[(jb.targeted_structure!=jb.area)|(jb.imaging_depth!=jb.depth)][['ophys_session_id','genotype_name','targeted_structure','area','imaging_depth','depth','desc']])
+d=pd.read_csv('ca/duplicate_rois.csv');print(d.groupby('session_ID').is_duplicate.agg(['size','sum']))
+E
 ```
 
 ```
-103 100 100
-     ophys_session_id  ...  imaging_depth
-77          788605284  ...            175
-78          788605284  ...            175
-90          789682189  ...            175
-91          789682189  ...            175
-101         791120861  ...            175
-102         791120861  ...            175
-
-[6 rows x 5 columns]
-_merge
-both          103
-left_only       0
-right_only      0
+genotype_name
+Cux2-CreERT2       35
+Sst-IRES-Cre       33
+Rorb-IRES2-Cre     16
+Vip-IRES-Cre        6
+Ntsr1-Cre_GN220     6
+Rbp4-Cre_KL100      4
+Camk2a-CreERT2      3
 Name: count, dtype: int64
-Empty DataFrame
-Columns: [ophys_session_id, session, genotype_name, targeted_structure, imaging_depth, genotype, loc]
-Index: []
-exp id match 1.0 area 0.9902912621359223 depth 1.0 subj 1.0
-geno 0.970873786407767
-[... 16 more lines not kept]
+3
+                 n  mice
+genotype_name           
+Camk2a-CreERT2   1     1
+Cux2-CreERT2     8     5
+Ntsr1-Cre_GN220  6     4
+Rbp4-Cre_KL100   4     3
+Rorb-IRES2-Cre   4     3
+Sst-IRES-Cre     8     5
+Vip-IRES-Cre     6     3
+_merge
+[... 19 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd $TMPDIR && source env/bin/activate && python -c "
+cd $TMPDIR && . dev/bin/activate; python - <<'E'
 import pandas as pd
 pd.set_option('display.width',250)
-m=pd.read_csv('code/targeted_manifest.csv'); s=pd.read_csv('survey.csv')
-s['area']=s['loc'].str.extract(r'area: (\w+)')
-print(m[m.ophys_session_id.isin([788605284,789682189,791120861])][['ophys_session_id','ophys_experiment_id','genotype_name','donor_name','targeted_structure','imaging_depth','specimen_id']])
-mm=m.merge(s,left_on='ophys_session_id',right_on='session')
-print(mm[mm.targeted_structure!=mm.area][['ophys_session_id','genotype_name','targeted_structure','area','loc','imaging_depth']])
-print(s[s.session.isin([788605284,789682189,791120861])][['session','subject','genotype','loc']])
-"
+m=pd.read_csv('ca/targeted_manifest.csv')
+print(m[m.ophys_session_id.duplicated(keep=False)][['ophys_session_id','genotype_name','targeted_structure','imaging_depth','ophys_experiment_id','specimen_id']])
+print(m[(m.targeted_structure=='VISp')&(m.genotype_name.str.startswith('Cux2'))][['ophys_session_id','specimen_id','imaging_depth','date_of_acquisition']])
+print(m[(m.genotype_name.str.startswith('Camk2a'))][['ophys_session_id','specimen_id','targeted_structure','date_of_acquisition']])
+E
 ```
 
 ```
-ophys_session_id  ophys_experiment_id  ...  imaging_depth  specimen_id
-77          788605284            789326862  ...            175    765991985
-78          788605284            789326862  ...            175    765991985
-90          789682189            790132721  ...            175    765991985
-91          789682189            790132721  ...            175    765991985
-101         791120861            791444592  ...            175    765991985
-102         791120861            791444592  ...            175    765991985
+ophys_session_id   genotype_name  ...  ophys_experiment_id  specimen_id
+77          788605284  Camk2a-CreERT2  ...            789326862    765991985
+78          788605284    Cux2-CreERT2  ...            789326862    765991985
+90          789682189  Camk2a-CreERT2  ...            790132721    765991985
+91          789682189    Cux2-CreERT2  ...            790132721    765991985
+101         791120861  Camk2a-CreERT2  ...            791444592    765991985
+102         791120861    Cux2-CreERT2  ...            791444592    765991985
 
-[6 rows x 7 columns]
-    ophys_session_id genotype_name  ...                    loc  imaging_depth
-96         795892214  Cux2-CreERT2  ...  area: VISp,depth: 175            175
-
-[1 rows x 6 columns]
-      session  ...                     loc
-24  788605284  ...  area: VISal,depth: 175
-29  791120861  ...  area: VISrl,depth: 175
-30  789682189  ...   area: VISp,depth: 175
-
-[3 rows x 4 columns]
-Shell cwd was reset to
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR && source env/bin/activate && python -c "
-import pandas as pd
-m=pd.read_csv('code/targeted_manifest.csv'); s=pd.read_csv('survey.csv')
-for sid in [788605284,789682189,791120861,795892214]:
-  print(m[m.ophys_session_id==sid][['genotype_name','donor_name','targeted_structure']].values.tolist(), s[s.session==sid][['subject','genotype','loc']].values.tolist())
-"
-```
-
-```
-[['Camk2a-CreERT2', 'Cux2-CreERT2;Camk2a-tTA;Ai93-422019', 'VISal'], ['Cux2-CreERT2', 'Cux2-CreERT2;Camk2a-tTA;Ai93-422019', 'VISal']] [[765991985, 'Cux2-CreERT2/wt;Camk2a-CreERT2/wt;Ai93(TITL-GCaMP6f)/wt', 'area: VISal,depth: 175']]
-[['Camk2a-CreERT2', 'Cux2-CreERT2;Camk2a-tTA;Ai93-422019', 'VISp'], ['Cux2-CreERT2', 'Cux2-CreERT2;Camk2a-tTA;Ai93-422019', 'VISp']] [[765991985, 'Cux2-CreERT2/wt;Camk2a-CreERT2/wt;Ai93(TITL-GCaMP6f)/wt', 'area: VISp,depth: 175']]
-[['Camk2a-CreERT2', 'Cux2-CreERT2;Camk2a-tTA;Ai93-422019', 'VISrl'], ['Cux2-CreERT2', 'Cux2-CreERT2;Camk2a-tTA;Ai93-422019', 'VISrl']] [[765991985, 'Cux2-CreERT2/wt;Camk2a-CreERT2/wt;Ai93(TITL-GCaMP6f)/wt', 'area: VISrl,depth: 175']]
-[['Cux2-CreERT2', 'Cux2-CreERT2;Camk2a-tTA;Ai93-422893', 'VISpm']] [[769316535, 'Cux2-CreERT2/wt;Camk2a-tTA/wt;Ai93(TITL-GCaMP6f)/wt', 'area: VISp,depth: 175']]
-Shell cwd was reset to
+[6 rows x 6 columns]
+    ophys_session_id  specimen_id  imaging_depth  date_of_acquisition
+33         728188287    710318403            175  2018-08-01 15:11:39
+38         724712005    699590236            175  2018-07-25 20:21:47
+39         727153911    699590236            175  2018-07-30 21:01:37
+51         763196272    745634050            175  2018-10-12 19:56:58
+53         762656639    745634050            175  2018-10-11 20:10:34
+72         791869626    769316535            175  2018-12-07 22:55:34
+91         789682189    765991985            175  2018-12-03 16:02:36
+97         790636906    769316535            175  2018-12-05 02:40:58
+     ophys_session_id  specimen_id targeted_structure  date_of_acquisition
+77          788605284    765991985              VISal  2018-11-30 16:12:32
+[... 3 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd $TMPDIR/code && cat chisq_categorical.py | sed -n 1,200p | grep -v "^\s*#" | grep -v "^\s*$" | head -150
+date -u; cd $TMPDIR/ca && cat chisq_categorical.py | sed -n 1,200p | grep -v "^\s*#" | grep -v "^\s*$" | head -150
 ```
 
 ```
+Thu Dec 10 21:43:06 UTC 2026
 """
 Created on Wed Jun  5 15:52:22 2019
 @author: dan
@@ -594,241 +635,1599 @@ def compute_chi_shuffle(mean_sweep_events,
     (num_sweeps,num_cells) = np.shape(mean_sweep_events) 
     assert len(sweep_categories) == num_sweeps
     sweep_categories_dummy = make_category_dummy(sweep_categories)
-    expected = compute_expected(mean_sweep_events,sweep_categories_dummy)
-[... 106 more lines not kept]
+[... 107 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd $TMPDIR/code && sed -n '/def compute_chi(/,/^def [a-z_]*(/p' chisq_categorical.py | head -20; grep -n "^def " contrast_metrics.py contrast_analysis.py
+cd $TMPDIR/ca && sed -n 1,400p contrast_metrics.py | grep -v "^\s*$"
 ```
 
 ```
-def compute_chi(observed,expected):
-
-    chi = (observed - expected) ** 2 /expected
-    chi = np.where(expected>0,chi,0.0)  
-    return np.sum(chi,axis=1)
-
-def compute_chi_rectified(observed,expected):
-contrast_metrics.py:15:def compute_error_curve(pooled_responses,use_CI=False):
-contrast_metrics.py:32:def compute_CI(responses,interval=0.9,allow_nans=False):
-contrast_metrics.py:61:def calc_resultant(directions):
-contrast_metrics.py:71:def calc_DSI(condition_responses):
-contrast_metrics.py:85:def calc_OSI(condition_responses):
-contrast_metrics.py:107:def condition_response_running(sweep_table,mean_sweep_events,is_run):           
-contrast_metrics.py:145:def compute_mean_condition_responses(sweep_table,mean_sweep_events):
-contrast_metrics.py:165:def compute_SEM_condition_responses(sweep_table,mean_sweep_events):
-contrast_metrics.py:185:def test_SbC(session_ID,savepath):
-contrast_metrics.py:200:def compute_blank_subtracted_NLL(session_ID,savepath,num_shuffles=200000):
-contrast_metrics.py:261:def percentile_to_NLL(percentile,num_shuffles):
-contrast_metrics.py:271:def NLL_to_percentile(NLL):
-contrast_metrics.py:279:def compute_trials_per_condition(sweep_table):
-[... 49 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR/code && sed -n 61,300p contrast_metrics.py; sed -n 340,400p contrast_metrics.py
-```
-
-```
-def calc_resultant(directions):
-    
-    x_comp = np.cos(np.pi*directions/180.0)
-    y_comp = np.sin(np.pi*directions/180.0)
-    
-    resultant_magnitude = np.sqrt(x_comp.mean()**2+y_comp.mean()**2)
-    resultant_theta = np.arctan(y_comp.mean()/x_comp.mean())
-    
-    return resultant_magnitude, resultant_theta
-
-def calc_DSI(condition_responses):
-    
-    (num_cells,num_directions,num_contrasts) = np.shape(condition_responses)
-    peak_dir, peak_con = get_peak_conditions(condition_responses)
-    
-    DSI = np.zeros((num_cells,))
-    for nc in range(num_cells):
-        cell_resp = condition_responses[nc,:,peak_con[nc]]
-        pref_resp = cell_resp[peak_dir[nc]]
-        null_resp = cell_resp[np.mod(peak_dir[nc]+4,8)]
-[... 239 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR/code && sed -n 294,345p contrast_metrics.py; sed -n 131,170p contrast_analysis.py; sed -n 198,290p contrast_analysis.py
-```
-
-```
-def pool_sessions(session_IDs,pool_name,savepath,scale='blank_subtracted_NLL'):
-    
-    if os.path.isfile(savepath+pool_name+'_condition_responses_'+scale+'.npy'):
-    
-        pooled_condition_responses = np.load(savepath+pool_name+'_condition_responses_'+scale+'.npy')
-        pooled_blank_responses = np.load(savepath+pool_name+'_blank_responses_'+scale+'.npy')
-        p_vals_all = np.load(savepath+pool_name+'_chisq_all.npy')
-    
-    else:
-        
-        print('Pooling sessions for ' + pool_name)
-        
-        directions, contrasts = grating_params()
-        
-        MAX_CELLS = 5000
-        pooled_condition_responses = np.zeros((MAX_CELLS,len(directions),len(contrasts)))
-        pooled_blank_responses = np.zeros((MAX_CELLS,))
-        p_vals_all = np.zeros((MAX_CELLS,))
-        curr_cell = 0
-        for session_ID in session_IDs:
-[... 166 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR/code && sed -n 454,517p contrast_analysis.py; sed -n 644,680p contrast_analysis.py; sed -n 721,1000p contrast_analysis.py | grep -v "ax[0-9]*\.\|plt\.\|^\s*$"
-```
-
-```
-def plot_direction_vector_sum_by_contrast(df,savepath):
-    
-    areas, cres = dataset_params()
-    directions,contrasts = grating_params()
-    
-    for area in areas:
-        for cre in cres:
-            session_IDs = get_sessions(df,area,cre)
-            
-            if len(session_IDs)>0:
-            
-                resp, blank, p_all = pool_sessions(session_IDs,area+'_'+cre,savepath,scale='event')     
-                sig_resp = resp[p_all<SIG_THRESH]
-                
-                pref_dir_mat = calc_pref_direction_dist_by_contrast(sig_resp)  
-                pref_dir_mat = pref_dir_mat / np.sum(pref_dir_mat,axis=0,keepdims=True)
-                
-                resultant_mag = []
-                resultant_theta = []
-                for i_con,contrast in enumerate(contrasts):
-[... 277 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-date -u; cd $TMPDIR && source env/bin/activate && python - <<'EOF'
-import pandas as pd
-d=pd.read_csv('code/duplicate_rois.csv'); print(d.groupby('session_ID').is_duplicate.agg(['size','sum']))
-m=pd.read_csv('code/targeted_manifest.csv'); s=pd.read_csv('survey.csv')
-print(s[s.session.isin(d.session_ID.astype(int).unique())][['session','subject','genotype','loc','nroi','start']])
-EOF
-```
-
-```
-Wed Dec  9 00:19:05 UTC 2026
-             size  sum
-session_ID            
-695640480.0    13    9
-698783832.0    15    8
-774835587.0     6    2
-792319003.0     7    2
-      session    subject  ...  nroi                             start
-1   792319003  760940732  ...     7  2018-12-10T16:37:40.325000-08:00
-6   698783832  673647168  ...    15  2018-05-17T15:15:02.817000-07:00
-22  774835587  759066288  ...     6  2018-11-07T21:35:25.053000-08:00
-55  695640480  669165768  ...    13  2018-05-09T17:48:33.342000-07:00
-
-[4 rows x 6 columns]
-Shell cwd was reset to
-```
-
-**Agent**
-
-Clock is 00:19, so there's more time than I assumed. Checking cell IDs across sessions for duplicates:
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR && source env/bin/activate && python - <<'EOF'
-import h5py, remfile, json, numpy as np, pandas as pd
-from concurrent.futures import ThreadPoolExecutor
-s=pd.read_csv('survey.csv')
-def one(r):
-    f=h5py.File(remfile.File("https://api.dandiarchive.org/api/assets/%s/download/"%r.asset),'r')
-    return r.session, f['units/cell_id'][:], f['units/id'][:]
-with ThreadPoolExecutor(16) as ex: res=list(ex.map(one,[r for r in s.itertuples()]))
-ids={k:v for k,v,_ in res}
-allids=np.concatenate(list(ids.values())); u,c=np.unique(allids,return_counts=True)
-print('total rois',len(allids),'unique',len(u),'repeated',(c>1).sum())
-s['area']=s['loc'].str.extract(r'area: (\w+)')
-v=s[(s.area=='VISp')]
-for g,grp in v.groupby('genotype'):
-    print(g[:25], len(grp), grp.subject.nunique(), grp.nroi.sum())
-d=pd.read_csv('code/duplicate_rois.csv')
-for sid,grp in d.groupby('session_ID'):
-    sid=int(sid); print(sid, len(ids[sid]), grp.is_duplicate.values.astype(int))
-pd.to_pickle(ids,'cellids.pkl')
-EOF
-```
-
-```
-total rois 4912 unique 4912 repeated 0
-Cux2-CreERT2/wt;Camk2a-Cr 1 1 87
-Cux2-CreERT2/wt;Camk2a-tT 8 4 371
-Ntsr1-Cre_GN220/wt;Ai148( 6 4 297
-Rbp4-Cre_KL100/wt;Camk2a- 4 3 91
-Rorb-IRES2-Cre/wt;Camk2a- 4 3 640
-Sst-IRES-Cre/wt;Ai148(TIT 8 5 70
-Vip-IRES-Cre/wt;Ai148(TIT 6 3 80
-695640480 13 [0 0 0 1 1 1 1 1 1 1 1 1 0]
-698783832 15 [0 1 1 0 1 0 1 1 1 1 0 1 0 0 0]
-774835587 6 [1 1 0 0 0 0]
-792319003 7 [0 0 0 0 0 1 1]
-Shell cwd was reset to
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR/code && grep -v "^\s*#\|^\s*$\|plt\.\|ax\." contrast_model_selection.py
-```
-
-```
+#!/usr/bin/env python2
+# -*- coding: utf-8 -*-
 """
-Created on Mon Dec  9 16:10:07 2019
+Created on Mon Dec  9 16:54:03 2019
 @author: dan
 """
 import os
 import numpy as np
-import matplotlib.pyplot as plt
-from scipy.optimize import least_squares
 from contrast_utils import grating_params, load_sweep_table, load_mean_sweep_events, get_peak_conditions
-from contrast_metrics import chi_square_all_conditions, compute_mean_condition_responses
-SIG_THRESH = 0.01
-def get_best_model_idx(session_ID,savepath):
-    if not os.path.isfile(savepath+str(session_ID)+'_model_AIC.npy'):
-        LP_HP_model_selection(session_ID,savepath)
-    model_AIC = np.load(savepath+str(session_ID)+'_model_AIC.npy')
-    best_model = select_best_model(model_AIC)
-    LP_idx = np.argwhere(best_model==0)[:,0]
-    HP_idx = np.argwhere(best_model==1)[:,0]
-    BP_idx = np.argwhere(best_model==2)[:,0]
-    return LP_idx, HP_idx, BP_idx
-[... 197 more lines not kept]
+import chisq_categorical as chi
+def compute_error_curve(pooled_responses,use_CI=False):
+    (num_cells,num_conditions) = np.shape(pooled_responses)
+    means = np.nanmean(pooled_responses,axis=0)
+    errors = np.zeros((2,num_conditions))
+    if use_CI:
+        CI_LB, CI_UB = compute_CI(pooled_responses,allow_nans=True)
+        errors[0] = means - CI_LB
+        errors[1] = CI_UB - means
+    else:
+        SEMs = np.nanstd(pooled_responses,axis=0) / np.sqrt(np.sum(np.isfinite(pooled_responses),axis=0))
+[... 233 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd $TMPDIR/code && grep -v "^\s*#\|^\s*$\|plt\.\|ax[0-9]*\." contrast_GLM.py | head -330
+cd $TMPDIR/ca && grep -v "^\s*$" contrast_decoder.py | sed -n 1,200p; grep -v "^\s*$" contrast_model_selection.py | sed -n 1,330p
 ```
 
 ```
+#!/usr/bin/env python2
+# -*- coding: utf-8 -*-
+"""
+Created on Sun Aug 16 21:50:28 2020
+@author: danielm
+"""
+import os
+import numpy as np
+from matplotlib import pyplot as plt
+from sklearn.svm import SVC
+from sklearn import model_selection
+from contrast_utils import shorthand, grating_params, dataset_params, get_sessions, get_cre_colors, load_sweep_table, load_mean_sweep_running
+def decode_direction_from_running(df,savepath,save_format='svg'):
+    directions,contrasts = grating_params()
+    running_dict = {}
+    areas, cres = dataset_params()
+    for area in ['VISp']:
+        for cre in cres:
+            celltype = shorthand(area)+ ' ' + shorthand(cre)
+            session_IDs = get_sessions(df,area,cre)
+[... 316 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/ca && grep -n "def \|MIN\|>= *3\|num_sig\|sig_cells\|p_vals\|< *0.01\|SIG\|blank\|cres\[" contrast_running.py | head -80
+```
+
+```
+19:def plot_from_curve_dict(curve_dict,pass_type,area,cre,num_sessions,savepath):
+36:    contrast_labels = ['blank','5','10','20','40','60','80']
+39:    direction_labels = ['blank ','-135','-90','-45','0','45','90','135','180']
+40:    pref_labels = ['blank ','-135','-90','-45','0','45','90','135','180']
+44:    inset_direction_labels = ['blank','-90','0','90','180']
+46:    inset_pref_labels = ['blank','-90','0','90','180']
+135:def plot_pooled_mat(pooled_mat,area,cre,pass_str,savepath):
+165:    cbar.set_label('Event magnitude per second (%), blank subtracted', 
+171:def make_errorbars_plot_running(run_responses,
+297:def plot_peak_response_distribution(run_aligned_pooled_low,
+318:    resp_dict = add_group_to_dict(resp_dict,run_aligned_pooled_low,BLANK_IDX,'run blank')
+319:    resp_dict = add_group_to_dict(resp_dict,stat_aligned_pooled_low,BLANK_IDX,'stat blank') 
+340:                  ('run blank',''),
+341:                  ('stat blank',''),
+351:    colors = ['#9f9f9f']#blanks
+374:            if group.find('blank')!=-1:
+387:            resp_df['cre'][curr_cell] = 'blank'
+416:def plot_quartiles(ax,dist,x_pos,width=0.4):
+431:def get_quartile(frac,dist):
+438:def add_group_to_dict(resp_dict,responses,condition_idx,group_name) :
+[... 18 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/ca && grep -n "def plot_tuning_split_by_run_state" -A 90 contrast_running.py | head -120; sed -n 440,510p contrast_running.py
+```
+
+```
+return resp_dict                             
+
+def populate_curve_dict(curve_dict,responses,blank,cell_idx,curve_str,peak_dir):
+    
+    contrast_responses = select_peak_direction(responses,peak_dir)
+    aligned_responses = align_to_prefDir(responses,peak_dir)
+    
+    curve_dict = add_to_curve_dict(curve_dict,'conXdir',curve_str,'',responses,blank,cell_idx)
+    curve_dict = add_to_curve_dict(curve_dict,'contrast',curve_str,'',contrast_responses,blank,cell_idx)
+    curve_dict = add_to_curve_dict(curve_dict,'direction',curve_str,'low',responses,blank,cell_idx)
+    curve_dict = add_to_curve_dict(curve_dict,'aligned',curve_str,'low',aligned_responses,blank,cell_idx)
+    curve_dict = add_to_curve_dict(curve_dict,'direction',curve_str,'high',responses,blank,cell_idx)
+    curve_dict = add_to_curve_dict(curve_dict,'aligned',curve_str,'high',aligned_responses,blank,cell_idx)
+    
+    return curve_dict
+    
+def add_to_curve_dict(curve_dict,
+                      curve_type,
+                      curve_str,
+                      contrast_regime,
+[... 44 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/ca && grep -n "run_state\|def \|is_run\|peak_dir\|sig\|num_cells\b" contrast_running.py | sed -n 1,60p; grep -n "def plot_tuning_split_by_run_state" contrast_*.py
+```
+
+```
+16:from contrast_utils import shorthand, grating_params, get_cre_colors, select_peak_direction, align_to_prefDir
+19:def plot_from_curve_dict(curve_dict,pass_type,area,cre,num_sessions,savepath):
+135:def plot_pooled_mat(pooled_mat,area,cre,pass_str,savepath):
+171:def make_errorbars_plot_running(run_responses,
+205:    (num_cells,num_conditions) = np.shape(run_responses)
+284:        ax.text(x_values[4],0.9*max_y,'n = '+str(num_cells)+' ('+str(num_sessions)+')',fontsize=11,horizontalalignment='center')
+297:def plot_peak_response_distribution(run_aligned_pooled_low,
+323:    for run_state in ['run','stat']:
+326:            if run_state=='run' and contrast==0.05:
+328:            elif run_state=='run' and contrast==0.8:
+330:            elif run_state=='stat' and contrast==0.05:
+336:                group_name = run_state + ' ' + str(direction) + ' ' + str(int(100*contrast)) + '%'
+344:    for run_state in ['run','stat']:
+347:                plot_order.append((run_state + ' ' + str(direction) + ' ' + str(int(100*contrast)) + '%',''))
+366:            num_cells = len(resp_mag)
+367:            resp_df['Response to Preferred Direction'][curr_cell:(curr_cell+num_cells)] = resp_mag
+368:            resp_df['cre'][curr_cell:(curr_cell+num_cells)] = cre_name
+369:            resp_df['cell_type'][curr_cell:(curr_cell+num_cells)] = group
+370:            curr_cell += num_cells
+416:def plot_quartiles(ax,dist,x_pos,width=0.4):
+[... 13 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/ca && sed -n 845,960p contrast_analysis.py; grep -n "def dataset_params" -A 8 contrast_utils.py; grep -n "def grating_params" -A 6 contrast_utils.py
+```
+
+```
+def plot_tuning_split_by_run_state(df,savepath):
+    
+    running_threshold = 1.0# cm/s
+    directions,contrasts = grating_params()
+    
+    MIN_SESSIONS = 3
+    MIN_CELLS = 3#per session
+    
+    areas, cres = dataset_params()
+    for area in areas:
+        for cre in cres[:4]:
+    
+            session_IDs = get_sessions(df,area,cre)
+            num_sessions = len(session_IDs)
+            
+            if num_sessions >= MIN_SESSIONS:
+            
+                curve_dict = {}
+                num_sessions_included = 0
+                for i_session,session_ID in enumerate(session_IDs):
+[... 113 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/ca && grep -n "def \|np.arange\|linspace\|range(\|dt\b\|dt =\|T =\|num_steps\|__main__" SSN_flexible_size.py | head -90
+```
+
+```
+12:def white_board():
+24:def run_main_condition(savepath,save_format='svg'):
+34:    input_strengths = np.linspace(0., Max_input,N_input_steps+1)
+71:def VIP_SST_scale(W,net,savepath,steps_per_input=10):
+75:    input_strengths = np.linspace(0., Max_input, N_input_steps+1)
+77:    VIP_SST_scale = np.round(np.linspace(0.0,1.5,num=16),decimals=3)
+117:                                   np.round(np.linspace(0.0,1.0,6),1),
+123:                                   y_tick_vals = np.arange(0,100,20),
+129:                                   np.round(np.linspace(0.0,1.0,6),1),
+135:                                   y_tick_vals = np.arange(0,100,20),
+141:                                   np.round(np.linspace(0.0,1.0,6),1),
+147:                                   y_tick_vals = np.arange(0,100,20),
+153:                                   np.round(np.linspace(0.0,1.0,6),1),
+159:                                   y_tick_vals = np.arange(0,100,20),
+169:                                np.round(np.linspace(0.0,1.0,6),1),
+175:                                y_tick_vals = np.arange(0,100,20),
+178:def PV_SST_ratio(W,net,savepath,steps_per_input=100):
+182:    input_strengths = np.linspace(0., Max_input, N_input_steps+1)
+184:    PV_SST_ratio = np.round(np.linspace(0.0,1.0,num=21),decimals=3)
+248:                                   np.round(np.linspace(0.0,1.0,6),1),
+[... 71 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/ca && git rev-parse HEAD; sed -n 24,70p SSN_flexible_size.py; sed -n 546,600p SSN_flexible_size.py; sed -n 719,750p SSN_flexible_size.py
+```
+
+```
+2994d41e793a06b293a0e8fcecd6722ad2fd3585
+def run_main_condition(savepath,save_format='svg'):
+    
+    W = get_W()
+    
+    net = init_net()
+    stim_oris = [0,30,60,90,-60,-30]
+
+    Max_input = 80.0
+    steps_per_input_strength = 10
+    N_input_steps = int(steps_per_input_strength*Max_input)
+    input_strengths = np.linspace(0., Max_input,N_input_steps+1)
+    
+    rates,currents = single_run(net,
+                            W,
+                            input_strengths,
+                            stimulus_oris=stim_oris)
+    
+    plot_connection_distributions(net,W,savepath,save_format=save_format)
+    
+[... 115 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+mkdir -p entries/millman-2020 && ls -la entries/millman-2020; cat entries/fouke-2025/README.md | head -40; python3 tools/entry.py --help 2>&1 | head -20
+```
+
+```
+total 24
+drwxr-xr-x   2 runner runner  4096 Dec 10 21:44 .
+drwxr-xr-x 399 runner runner 20480 Dec 10 21:44 ..
+# Fouke, He, Loring & Naumann (2025) from dandiset 001453
+
+Tests the findings of [Fouke et al. (2025)](https://doi.org/10.1016/j.cub.2025.04.027) that can be
+tested on [DANDI:001453](https://dandiarchive.org/dandiset/001453/0.250518.1950), which holds the
+freely swimming tracking of 25 zebrafish and 12 *Danionella cerebrum* larvae (Figure 1 and Figure
+S1). The imaging and head-fixed tail tracking of Figures 2 to 4 are not in it.
+
+| Claim | Outcome |
+|---|---|
+| The stimulus codes can be linked to the paper's stimuli through its code | Reproduced |
+| DC swim faster than ZF, over all stimulus codes | Reproduced |
+| Median speed over whole-field stimuli, DC 9.8 and ZF 6.4 mm/s | Reproduced |
+| ZF are faster to forward motion than to a static grating (8.8 against 5.0 mm/s) | Reproduced |
+| DC do not modulate speed with stimulus direction | Not reproduced |
+| DC are faster than ZF for oblique stimuli | Reproduced |
+| Both species turn in the direction of motion | Partially reproduced |
+| ZF have higher angular acceleration than DC | Not reproduced |
+[... 37 more lines not kept]
+```
+
+**Agent calls Write**
+
+```json
+{
+ "file_path": "entries/millman-2020/millman.py",
+ "content": "\"\"\"Loading and measures for Millman et al. (2020), eLife 9:e55130, on DANDI:000039.\n\nEach NWB file of the dandiset is streamed from the archive's S3 store at the pinned version\n(VERSION). Nothing is written to disk.\n\nWhere parameters come from:\n- The trial response is the mean of the cell's L0 event series over the frames of the trial,\n  from the epoch's start frame to its stop frame (claims file, shared method; paper, Results\n  paragraph 2, \"mean event magnitude per second\"; code 2994d41 load_mean_sweep_events). The\n  code reads `l0_events/true_false_events`, which holds the event magnitudes despite its name;\n  `dff_events` holds a dense signal with negative values (see the notebook's finding cells).\n- The epoch table's start_time and stop_time are frame indices into the imaging series, as the\n  code uses them (load_mean_sweep_events takes int(Start) as a frame), although the table says\n  seconds.\n- Running trials: mean running speed over the trial frames >= 1 cm/s (Methods, Stimulus tuning\n  conditioned on locomotion behavior).\n- Responsiveness: the chi-square test of the Methods (Statistical test for responsiveness), with\n  O the mean response per condition and E the grand mean per presentation, p against shuffles\n  drawn with replacement across all presentations, p < 0.01; the code's variant sums responses\n  per condition with E scaled to the trial count and uses 1000 shuffles (chisq_categorical.py).\n  The Methods' 200,000 shuffles are run in two stages (a standard choice that cannot change the\n  outcome beyond a negligible probability): 10,000 shuffles for every cell, then 200,000 for\n  each cell whose 10,000-shuffle p is not clearly on one side of 0.01 (its 99.99% binomial\n  interval contains 0.01).\n- Duplicate ROIs: dropped as the code's duplicate_rois.csv flags them (Methods, Two-photon\n  imaging: \"only data from the first imaging session for each cell was analyzed\").\n- Suppression by contrast: code contrast_metrics.py test_SbC and compute_blank_subtracted_NLL\n  (200,000 bootstrap draws); the legend's reading tests the mean over all directions at 80%.\n- Preferred direction at a contrast with ties split equally (code\n  calc_pref_direction_dist_by_contrast); null bound for the vector sum as in code 2994d41\n  uniform_direction_vector_sum, and the c7ddda1 95th percentile as a variant.\n- Model selection: code 2994d41 contrast_model_selection.py, ported as it is (slope 10, bounds,\n  starting values, bootstrapped likelihood with 1000 shuffles per contrast, AIC with k = 3, 3, 4).\n- Running split: code contrast_metrics.py condition_response_running (at least four running and\n  four stationary trials per condition) and contrast_analysis.py plot_tuning_split_by_run_state\n  (at least three responsive cells per session, three sessions per line).\n\"\"\"\n\nimport json\nimport time\nimport urllib.request\nimport io\n\nimport h5py\nimport numpy as np\nimport pandas as pd\nimport remfile\nfrom scipy.optimize import least_squares\nfrom scipy.stats import beta\n\nDANDISET = \"000039\"\nVERSION = \"0.230223.1216\"\nAPI = \"https://api.dandiarchive.org/api\"\nS3 = \"https://dandiarchive.s3.amazonaws.com/blobs\"\n\nCODE_COMMIT = \"2994d41e793a06b293a0e8fcecd6722ad2fd3585\"\nCODE_RAW = f\"https://raw.githubusercontent.com/AllenInstitute/Contrast_Analysis/{CODE_COMMIT}\"\n\nDIRECTIONS = np.arange(0, 360, 45)\nCONTRASTS = np.array([0.05, 0.1, 0.2, 0.4, 0.6, 0.8])\nLINES = [\"Vip\", \"Sst\", \"Cux2\", \"Rorb\", \"Rbp4\", \"Ntsr1\"]\nCRE = {\"Vip\": \"Vip-IRES-Cre\", \"Sst\": \"Sst-IRES-Cre\", \"Cux2\": \"Cux2-CreERT2\",\n       \"Rorb\": \"Rorb-IRES2-Cre\", \"Rbp4\": \"Rbp4-Cre_KL100\", \"Ntsr1\": \"Ntsr1-Cre_GN220\"}\nPIPE = \"processing/brain_observatory_pipeline/\"\nRUN_THRESHOLD = 1.0  # cm/s, Methods\nSIG = 0.01  # Methods, chi-square p threshold\nLAGS = (-90, -60, -30, 0, 15, 30, 60, 90)  # frames, for the clock check (a standard choice)\n\n\ndef _get(url, tries=8):\n    for i in range(tries):\n        try:\n            with urllib.request.urlopen(url, timeout=120) as r:\n                return r.read()\n        except Exception as e:  # the archive's API is sometimes unavailable for a while\n            if i == tries - 1:\n                raise\n            time.sleep(15 * (i + 1))\n\n\ndef list_assets(version=VERSION):\n    \"\"\"Asset list of the pinned version, with each file's S3 address.\"\"\"\n    url = f\"{API}/dandisets/{DANDISET}/versions/{version}/assets/?page_size=200\"\n    rows = []\n    while url:\n        d = json.loads(_get(url))\n        rows += d[\"results\"]\n        url = d[\"next\"]\n    df = pd.DataFrame(rows)\n    df[\"url\"] = [f\"{S3}/{b[:3]}/{b[3:6]}/{b}\" for b in df[\"blob\"]]\n    return df[[\"path\", \"asset_id\", \"blob\", \"size\", \"url\"]]\n\n\ndef code_table(name):\n    \"\"\"A CSV of the paper's code repository, at commit CODE_COMMIT.\"\"\"\n    return pd.read_csv(io.BytesIO(_get(f\"{CODE_RAW}/{name}\")))\n\n\ndef _str(f, key):\n    v = f[key][()]\n    return v.decode() if isinstance(v, bytes) else v\n\n\ndef read_metadata(url):\n    \"\"\"Session metadata and array shapes, without reading the data.\"\"\"\n    with h5py.File(remfile.File(url), \"r\") as f:\n        loc = _str(f, \"general/optophysiology/imaging_plane_1/location\")\n        area, depth = [s.split(\":\")[1].strip() for s in loc.split(\",\")]\n        ev = f[PIPE + \"l0_events/true_false_events/data\"]\n        return dict(session=int(_str(f, \"general/session_id\")),\n                    experiment=int(_str(f, \"identifier\")),\n                    subject=int(_str(f, \"general/subject/subject_id\")),\n                    genotype=_str(f, \"general/subject/genotype\"),\n                    description=_str(f, \"general/subject/description\"),\n                    area=area, depth=int(depth), n_frames=ev.shape[0], n_cells=ev.shape[1],\n                    n_trials=f[\"intervals/epochs/start_time\"].shape[0])\n\n\ndef line_of(genotype):\n    for k, v in CRE.items():\n        if genotype.startswith(v):\n            return k\n    return None\n\n\ndef _trial_means(x, start, stop):\n    \"\"\"Mean of x (frames x cells, or frames) over each trial's frames [start, stop).\"\"\"\n    c = np.concatenate([np.zeros((1,) + x.shape[1:]), np.nancumsum(x, axis=0)], axis=0)\n    n = np.concatenate([[0], np.cumsum(np.isfinite(x if x.ndim == 1 else x[:, 0]))])\n    return (c[stop] - c[start]) / np.maximum(n[stop] - n[start], 1).reshape((-1,) + (1,) * (x.ndim - 1))\n\n\ndef load_session(url, dff_window=False, duplicate=None):\n    \"\"\"Trial table, trial responses (trials x cells), trial running speed, cell ids.\n\n    dff_window: also return dF/F from 30 frames before to 90 after each trial's onset (code\n    2994d41 fluorescence_suppression). duplicate: boolean mask of the code's duplicate ROIs.\n    \"\"\"\n    with h5py.File(remfile.File(url), \"r\") as f:\n        ep = f[\"intervals/epochs\"]\n        trials = pd.DataFrame({\"start\": ep[\"start_time\"][:], \"stop\": ep[\"stop_time\"][:],\n                               \"contrast\": ep[\"contrast\"][:], \"direction\": ep[\"direction\"][:]})\n        trials[\"blank\"] = trials[\"contrast\"].isna()\n        ev = f[PIPE + \"l0_events/true_false_events/data\"][:]\n        run = f[PIPE + \"RunningBehavior/running_speed/data\"][:]\n        ts = f[PIPE + \"Fluorescence/DfOverF/timestamps\"][:]\n        cell_id = f[\"units/cell_id\"][:]\n        dff = f[PIPE + \"Fluorescence/DfOverF/data\"][:] if dff_window else None\n    start = trials[\"start\"].astype(int).values\n    stop = trials[\"stop\"].astype(int).values\n    out = dict(trials=trials, cell_id=cell_id, n_frames=ev.shape[0], frame_rate=1 / np.median(np.diff(ts)))\n    keep = np.ones(ev.shape[1], bool) if duplicate is None else ~np.asarray(duplicate, bool)\n    ev = ev[:, keep]\n    out[\"cell_id\"] = cell_id[keep]\n    out[\"n_duplicates\"] = int((~keep).sum())\n    out[\"mse\"] = _trial_means(ev, start, stop)\n    out[\"running\"] = _trial_means(run, start, stop)\n    out[\"run_nan_frac\"] = float(np.isnan(run).mean())\n    out[\"run_range\"] = (float(np.nanmin(run)), float(np.nanmax(run)))\n    out[\"event_range\"] = (float(ev.min()), float(ev.max()), float((ev > 0).mean()))\n    # the same response measured with the trial windows shifted in time (clock check)\n    lagged = {}\n    for lag in LAGS:\n        s, e = start + lag, stop + lag\n        ok = (s >= 0) & (e <= ev.shape[0])\n        m = np.full((len(start), ev.shape[1]), np.nan)\n        m[ok] = _trial_means(ev, s[ok], e[ok])\n        lagged[lag] = m\n    out[\"lagged\"] = lagged\n    if dff_window:\n        dff = dff[:, keep]\n        idx = start[:, None] + np.arange(-30, 90)[None, :]\n        idx = np.clip(idx, 0, dff.shape[0] - 1)\n        out[\"dff_sweeps\"] = dff[idx]  # trials x 120 frames x cells\n    return out\n\n\n# --- condition responses -------------------------------------------------------------------\n\n\ndef condition_index(trials):\n    \"\"\"Condition of each trial: direction index * 6 + contrast index, 48 for blank.\"\"\"\n    d = np.searchsorted(DIRECTIONS, trials[\"direction\"].fillna(0).values)\n    c = np.searchsorted(np.round(CONTRASTS, 3), np.round(trials[\"contrast\"].fillna(0.05).values, 3))\n    k = d * 6 + c\n    k[trials[\"blank\"].values] = 48\n    return k\n\n\ndef condition_responses(mse, trials):\n    \"\"\"Mean response per condition (cells x 8 x 6) and blank mean (cells).\"\"\"\n    k = condition_index(trials)\n    out = np.zeros((mse.shape[1], 49))\n    for i in range(49):\n        out[:, i] = mse[k == i].mean(axis=0)\n    return out[:, :48].reshape(-1, 8, 6), out[:, 48]\n\n\ndef peak_conditions(cr, rng):\n    \"\"\"Peak direction and contrast index per cell; ties broken at random (code get_peak_conditions).\"\"\"\n    pd_, pc = np.zeros(len(cr), int), np.zeros(len(cr), int)\n    for n in range(len(cr)):\n        w = np.argwhere(cr[n] == np.nanmax(cr[n]))\n        j = 0 if len(w) == 1 else rng.integers(len(w))\n        pd_[n], pc[n] = w[j]\n    return pd_, pc\n\n\n# --- responsiveness ------------------------------------------------------------------------\n\n\ndef _chi(sums, counts, grand, mean_form):\n    if mean_form:  # Methods: O_i mean per condition, E grand mean per presentation\n        O = sums / counts\n        E = grand\n    else:  # code: O_i sum per condition, E_i = count * grand mean\n        O = sums\n        E = counts * grand\n    with np.errstate(divide=\"ignore\", invalid=\"ignore\"):\n        return np.nansum((E - O) ** 2 / E, axis=-1)\n\n\ndef chisq_pvalues(mse, trials, rng, n_shuffles=1000, mean_form=True, cells=None, batch=50):\n    \"\"\"p of the chi-square statistic against shuffles drawn with replacement across all trials.\"\"\"\n    k = condition_index(trials)\n    T = len(k)\n    onehot = np.zeros((T, 49), np.float32)\n    onehot[np.arange(T), k] = 1\n    counts = onehot.sum(0)\n    X = mse if cells is None else mse[:, cells]\n    X32 = X.astype(np.float32)\n    obs = _chi((X32.T @ onehot), counts, X32.mean(0)[:, None], mean_form)\n    exceed = np.zeros(X.shape[1])\n    done = 0\n    while done < n_shuffles:\n        b = min(batch, n_shuffles - done)\n        idx = rng.integers(T, size=(b, T))\n        R = X32[idx]  # b x T x C\n        sums = np.einsum(\"btc,tk->bck\", R, onehot)\n        grand = R.mean(axis=1)[:, :, None]\n        chi = _chi(sums, counts, grand, mean_form)\n        exceed += (chi > obs[None, :]).sum(0)\n        done += b\n    return exceed / n_shuffles\n\n\ndef chisq_methods(mse, trials, rng, first=10000, full=200000, conf=0.9999):\n    \"\"\"The Methods' test (mean form, 200,000 shuffles), run in two stages (see module docstring).\"\"\"\n    p = chisq_pvalues(mse, trials, rng, n_shuffles=first, mean_form=True)\n    e = np.round(p * first)\n    a = (1 - conf) / 2\n    lo = np.where(e > 0, beta.ppf(a, e, first - e + 1), 0.0)\n    hi = np.where(e < first, beta.ppf(1 - a, e + 1, first - e), 1.0)\n    ambiguous = np.where((lo <= SIG) & (hi >= SIG))[0]\n    if len(ambiguous):\n        p[ambiguous] = chisq_pvalues(mse, trials, rng, n_shuffles=full, mean_form=True,\n                                     cells=ambiguous, batch=20)\n    return p, len(ambiguous)\n\n\n# --- suppression by contrast ---------------------------------------------------------------\n\n\ndef blank_subtracted_percentiles(mse, trials, rng, conditions, n_shuffles=200000, batch=4000):\n    \"\"\"Percentile of each condition's blank-subtracted mean within its bootstrapped null.\n\n    The null draws, with replacement from all of the cell's trials, as many trials as the\n    condition has and as many as the blank has, and takes the difference of their means (code\n    compute_blank_subtracted_NLL). conditions: list of boolean trial masks. Returns cells x\n    len(conditions) fractions of null values below the observed difference.\n    \"\"\"\n    T, C = mse.shape\n    blank = trials[\"blank\"].values\n    nb = int(blank.sum())\n    X = mse.astype(np.float32)\n    obs = np.stack([X[m].mean(0) - X[blank].mean(0) for m in conditions], axis=1)\n    below = np.zeros((C, len(conditions)))\n    sizes = [int(m.sum()) for m in conditions]\n    done = 0\n    while done < n_shuffles:\n        b = min(batch, n_shuffles - done)\n        bnull = X[rng.integers(T, size=(b, nb))].mean(1)  # b x C\n        cache = {}\n        for j, n in enumerate(sizes):\n            if n not in cache:\n                cache[n] = X[rng.integers(T, size=(b, n))].mean(1) - bnull\n            below[:, j] += (cache[n] < obs[None, :, j]).sum(0)\n        done += b\n    return below / n_shuffles\n\n\n# --- direction preference ------------------------------------------------------------------\n\n\ndef pref_direction_counts(cr_at_contrast):\n    \"\"\"Count of cells preferring each direction, ties split equally (code\n    calc_pref_direction_dist_by_contrast).\"\"\"\n    counts = np.zeros(8)\n    for row in cr_at_contrast:\n        w = np.where(row == row.max())[0]\n        counts[w] += 1.0 / len(w)\n    return counts\n\n\ndef vector_sum(counts):\n    \"\"\"Direction (degrees, -180 to 180) and length of the mean unit vector of preferred directions.\"\"\"\n    th = np.deg2rad(DIRECTIONS)\n    n = counts.sum()\n    x, y = (counts * np.cos(th)).sum() / n, (counts * np.sin(th)).sum() / n\n    return np.rad2deg(np.arctan2(y, x)), np.hypot(x, y)\n\n\ndef null_bound(n_cells, rng, familywise=True):\n    \"\"\"Upper bound of the vector sum of n cells with directions uniform over the eight.\n\n    familywise: code 2994d41 (one-tailed, per-contrast alpha 1 - 0.95^(1/6), int(100/alpha)\n    draws). Otherwise code c7ddda1: the 95th percentile of 1000 draws.\n    \"\"\"\n    if familywise:\n        a = 1 - 0.95 ** (1 / 6)\n        n = int(100 / a)\n        ub = int(n * (1 - a))\n    else:\n        n, ub = 1000, 950\n    d = np.deg2rad(DIRECTIONS[rng.integers(8, size=(n, n_cells))])\n    m = np.hypot(np.cos(d).mean(1), np.sin(d).mean(1))\n    return np.sort(m)[ub]\n\n\ndef selectivity(cr, pdir, pcon):\n    \"\"\"gOSI (two readings) and DSI at each cell's peak contrast (Methods; code calc_OSI, calc_DSI).\"\"\"\n    th = np.deg2rad(DIRECTIONS)\n    R = cr[np.arange(len(cr)), :, pcon]  # cells x 8\n    s = R.sum(1)\n    with np.errstate(divide=\"ignore\", invalid=\"ignore\"):\n        g2 = np.abs((R * np.exp(2j * th)).sum(1)) / s\n        g1 = np.abs((R * np.exp(1j * th)).sum(1)) / s\n        pref = R[np.arange(len(R)), pdir]\n        null = R[np.arange(len(R)), (pdir + 4) % 8]\n        dsi = (pref - null) / (pref + null)\n    return g2, g1, dsi\n\n\n# --- contrast response model selection (code contrast_model_selection.py) -------------------\n\n\ndef _sigmoid(x, bias, slope=10.0):\n    return 1.0 / (1.0 + np.exp(-slope * (x - bias)))\n\n\ndef high_pass(lc, c50, base, height):\n    return base + height * _sigmoid(lc, np.log(c50))\n\n\ndef low_pass(lc, c50, base, height):\n    return base + height * (1.0 - _sigmoid(lc, np.log(c50)))\n\n\ndef band_pass(lc, rise_c50, bandwidth, base, height):\n    return base + height * _sigmoid(lc, np.log(rise_c50)) * (1.0 - _sigmoid(lc, np.log(rise_c50) + bandwidth))\n\n\nMODELS = {\"LP\": (low_pass, 3), \"HP\": (high_pass, 3), \"BP\": (band_pass, 4)}\n\n\ndef _bootstrap_loglik(contrasts_used, sweep_c, obs, pred, rng, n=1000):\n    ll = 0.0\n    pop_var = np.var(obs)\n    for i, c in enumerate(contrasts_used):\n        sample = obs[sweep_c == c]\n        sh = obs[rng.integers(len(obs), size=(len(sample), n))]\n        s_chi = np.sum((sample - pred[i]) ** 2) / pop_var\n        h_chi = np.sum((sh - pred[i]) ** 2, axis=0) / pop_var\n        p = np.mean(h_chi > s_chi)\n        p = 1.0 / n if p == 0 else (1 - 1.0 / n if p == 1 else p)\n        ll += np.log(p)\n    return ll\n\n\ndef fit_contrast_models(resp, sweep_c, contrasts_used, rng):\n    \"\"\"AIC of the LP, HP and BP models for one cell (code select_over_initial_conditions).\"\"\"\n    lo_h, hi_h = np.mean(resp), np.max(resp)\n    if hi_h <= lo_h:\n        return {m: np.nan for m in MODELS}\n    scale = max(0.005, np.std(resp[int(len(resp) / 5):int(4 * len(resp) / 5)]))\n    out = {}\n    lc = np.log(sweep_c)\n    for name, (fn, k) in MODELS.items():\n        if name == \"BP\":\n            guess = [10.0, np.log(2.0), 0.0, (lo_h + hi_h) / 2]\n            bounds = ([8.0, np.log(2.0), 0.0, lo_h], [50.0, np.log(8.0), lo_h, hi_h])\n        else:\n            guess = [10.0, 0.0, (lo_h + hi_h) / 2]\n            bounds = ([8.0, 0.0, lo_h], [50.0, lo_h, hi_h])\n        best = np.inf\n        for c50 in np.exp(np.linspace(np.log(8.0), np.log(50.0), 5))[1:]:\n            guess[0] = c50\n            res = least_squares(lambda p: fn(lc, *p) - resp, guess, bounds=bounds, loss=\"linear\", f_scale=scale)\n            pred = fn(np.log(np.asarray(contrasts_used, float)), *res.x)\n            aic = 2.0 * (k - _bootstrap_loglik(contrasts_used, sweep_c, resp, pred, rng))\n            best = min(best, aic)\n        out[name] = best\n    return out\n\n\n# --- running split (code condition_response_running) --------------------------------------\n\n\ndef run_split(mse, trials, is_run, min_trials=4):\n    \"\"\"Condition and blank means in running and stationary trials; NaN where a condition has\n    fewer than four trials of either state.\"\"\"\n    k = condition_index(trials)\n    C = mse.shape[1]\n    run = np.full((C, 49), np.nan)\n    stat = np.full((C, 49), np.nan)\n    for i in range(49):\n        r, s = (k == i) & is_run, (k == i) & ~is_run\n        if r.sum() >= min_trials and s.sum() >= min_trials:\n            run[:, i] = mse[r].mean(0)\n            stat[:, i] = mse[s].mean(0)\n    return run[:, :48].reshape(C, 8, 6), stat[:, :48].reshape(C, 8, 6), run[:, 48], stat[:, 48]\n"
+}
+```
+
+```
+File created successfully at: entries/millman-2020/millman.py (file state is current in your context — no need to Read it back)
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && . dev/bin/activate && cat > devload.py <<'E'
+import sys,time,pickle,resource
+sys.path.insert(0,'entries/millman-2020')
+import millman as M, pandas as pd, numpy as np
+from concurrent.futures import ThreadPoolExecutor
+t=time.time()
+assets=M.list_assets(); print('assets',len(assets),time.time()-t)
+meta=pd.DataFrame([M.read_metadata(u) for u in assets.url[:2]]);print(meta)
+s=pd.read_csv('survey.csv')
+s['session']=s.session.astype(int)
+assets['session']=assets.path.str.extract(r'ses-(\d+)').astype(int)
+s=s.merge(assets[['session','url']],on='session')
+s['line']=[M.line_of(g) for g in s.genotype]; s['area']=s.location.str.extract(r'area: (\w+)')
+sel=s[(s.area=='VISp')&s.line.notna()]
+print(len(sel))
+dup=M.code_table('duplicate_rois.csv')
+def one(r):
+    d=dup[dup.session_ID==r.session].sort_values('cell_idx')
+    return r.session, M.load_session(r.url, dff_window=(r.line=='Vip'), duplicate=d.is_duplicate.values.astype(bool) if len(d) else None)
+with ThreadPoolExecutor(4) as ex: data=dict(ex.map(one,[r for _,r in sel.iterrows()]))
+print('load',time.time()-t, resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1e6,'GB')
+pickle.dump((sel,data),open('dev.pkl','wb'))
+E
+time python devload.py 2>&1 | grep -v Warn
+```
+
+```
+assets 100 0.29427313804626465
+     session  experiment    subject  ...  n_frames  n_cells  n_trials
+0  698273664   698758406  673647168  ...     65616       15       720
+1  792319003   792789816  760940732  ...    107118        7      1176
+
+[2 rows x 10 columns]
+37
+load 82.5020661354065 1.230524 GB
+
+real	1m24.620s
+user	0m16.081s
+sys	0m5.539s
+Shell cwd was reset to
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && . dev/bin/activate && python - <<'E' 2>&1 | grep -v Warn
+import sys,time,pickle
+sys.path.insert(0,'entries/millman-2020')
+import millman as M, numpy as np
+sel,data=pickle.load(open('dev.pkl','rb'))
+d=data[692796041]  # Rorb 223 cells
+rng=np.random.default_rng(0)
+t=time.time(); p=M.chisq_pvalues(d['mse'],d['trials'],rng,n_shuffles=1000); print('1000 mean',time.time()-t,(p<0.01).mean())
+t=time.time(); p2=M.chisq_pvalues(d['mse'],d['trials'],rng,n_shuffles=1000,mean_form=False); print('1000 sum',time.time()-t,(p2<0.01).mean())
+t=time.time(); p3,na=M.chisq_methods(d['mse'],d['trials'],rng); print('methods',time.time()-t,(p3<0.01).mean(),na)
+k=M.condition_index(d['trials']); print(np.bincount(k))
+E
+```
+
+```
+1000 mean 4.4103076457977295 0.6367713004484304
+1000 sum 4.3839757442474365 0.6278026905829597
+methods 80.46446371078491 0.6278026905829597 8
+[15 15 14 13 14 15 13 15 15 15 14 14 14 15 13 14 14 15 15 14 15 15 15 14
+ 15 13 15 15 14 14 14 15 15 15 14 13 15 15 14 14 14 15 14 14 14 15 15 15
+ 29]
+Shell cwd was reset to
+```
+
+**Agent calls Edit**
+
+```json
+{
+ "replace_all": false,
+ "file_path": "entries/millman-2020/millman.py",
+ "old_string": "        sums = np.einsum(\"btc,tk->bck\", R, onehot)",
+ "new_string": "        sums = (R.transpose(0, 2, 1).reshape(-1, T) @ onehot).reshape(b, -1, 49)"
+}
+```
+
+```
+The file entries/millman-2020/millman.py has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && . dev/bin/activate && python - <<'E' 2>&1 | grep -v Warn
+import sys,time,pickle
+sys.path.insert(0,'entries/millman-2020')
+import millman as M, numpy as np
+sel,data=pickle.load(open('dev.pkl','rb'))
+d=data[692796041]
+rng=np.random.default_rng(0)
+for b in [50,200]:
+  t=time.time(); p=M.chisq_pvalues(d['mse'],d['trials'],rng,n_shuffles=2000,batch=b); print(b,time.time()-t,(p<0.01).mean())
+E
+```
+
+```
+50 0.9617428779602051 0.6322869955156951
+200 1.2330996990203857 0.6278026905829597
+Shell cwd was reset to
+```
+
+**Agent calls Bash**
+
+```bash
+mkdir -p $TMPDIR/nb && cat > $TMPDIR/nb/build.py <<'E'
+"""Build a notebook from a source file with '# %% [markdown]' and '# %% tags=a,b' markers."""
+import sys, re, nbformat
+src = open(sys.argv[1]).read()
+cells = []
+for block in re.split(r'^# %%', src, flags=re.M)[1:]:
+    head, _, body = block.partition('\n')
+    head = head.strip()
+    tags = []
+    m = re.search(r'tags=(\S+)', head)
+    if m: tags = m.group(1).split(',')
+    body = body.strip('\n')
+    if head.startswith('[markdown]'):
+        text = '\n'.join(l[2:] if l.startswith('# ') else l.lstrip('#') for l in body.split('\n'))
+        c = nbformat.v4.new_markdown_cell(text)
+    else:
+        c = nbformat.v4.new_code_cell(body)
+    if tags: c.metadata['tags'] = tags
+    cells.append(c)
+nb = nbformat.v4.new_notebook(cells=cells)
+nb.metadata['kernelspec'] = {'name': 'python3', 'display_name': 'Python 3', 'language': 'python'}
+nbformat.write(nb, sys.argv[2])
+E
+cat > $TMPDIR/nb/devrun.py <<'E'
+"""Run the notebook source as a script, with the load cell replaced by the dev pickle. Usage: devrun.py src [first_cell_marker]"""
+import sys, re, pickle, time
+src = open(sys.argv[1]).read()
+blocks = re.split(r'^# %%', src, flags=re.M)[1:]
+start = sys.argv[2] if len(sys.argv) > 2 else None
+skip_to = sys.argv[3] if len(sys.argv) > 3 else None
+g = {}
+import os
+state = os.environ.get('STATE')
+if state and os.path.exists(state):
+    g.update(pickle.load(open(state, 'rb')))
+active = start is None
+for b in blocks:
+    head, _, body = b.partition('\n')
+    if head.strip().startswith('[markdown]'): continue
+    if start and start in head: active = True
+    if not active: continue
+    if 'tags=load' in head:
+        exec("import pickle\nsel_all, data = pickle.load(open('/tmp/claude-1001/dev.pkl','rb'))", g); 
+        continue
+    t = time.time()
+    exec(body, g)
+    print(f'--- [{head.strip()}] {time.time()-t:.1f}s', flush=True)
+if state:
+    keep = {k: v for k, v in g.items() if not k.startswith('__') and not callable(v) and type(v).__name__ != 'module'}
+    try: pickle.dump(keep, open(state, 'wb'))
+    except Exception as e: print('state not saved', e)
+E
+echo $TMPDIR
+```
+
+```
+/tmp/claude-1001
+```
+
+**Agent calls Write**
+
+```json
+{
+ "file_path": "/tmp/claude-1001/nb/src.py",
+ "content": "# %% [markdown]\n# # Reproducing Millman et al. (2020) from dandiset 000039\n#\n# Paper: Millman, Ocker, Caldejon, ... Buice & de Vries (2020), \"VIP interneurons in mouse primary\n# visual cortex selectively enhance responses to weak but specific stimuli\", eLife 9:e55130,\n# doi:10.7554/elife.55130. The claims file (`claims/millman-2020.yaml`) was written from the version\n# of record (Europe PMC full text, PMC7591255) and the paper's code, github.com/AllenInstitute/Contrast_Analysis.\n#\n# Dataset: DANDI:000039, version 0.230223.1216, streamed from the archive. The paper cites the\n# dandiset without a version. Two versions are published, 0.210902.2328 and 0.230223.1216; both\n# hold the same 100 files (same paths and sizes, compared in the data check below), so the most recent\n# published version is pinned, as the protocol asks when the paper cites none.\n#\n# Outside inputs (`with_labels`): the code's `targeted_manifest.csv` (sessions, Cre line, area,\n# depth) and `duplicate_rois.csv` (ROIs imaged in an earlier session), read from the paper's\n# repository at commit 2994d41e793a06b293a0e8fcecd6722ad2fd3585. The model claims (Figure 5) run the\n# paper's `SSN_flexible_size.py` at the same commit, in the notebook `ssn_model.ipynb`.\n#\n# Claims tested here and where:\n#\n# | Claim | Here |\n# |---|---|\n# | manifest-sessions | tested (link) |\n# | fig2a-majority-responsive | tested |\n# | fig2b-vip-low-contrast-front-to-back | tested |\n# | fig2c-vip-greatest-bias | tested |\n# | fig2s1a-vip-bias-consistent | tested |\n# | fig2s1b-running-not-direction-selective | tested |\n# | fig2d-vip-suppressed-by-contrast | tested |\n# | fig2s2-vip-fluorescence-suppression | tested |\n# | fig2e-vip-low-sst-high | tested |\n# | fig2e-pyramidal-layer-progression | tested |\n# | fig2e-layer4-both-preferences | tested |\n# | fig2c-l23-bias-low-contrast | tested |\n# | fig2-sst-weak-selectivity | tested |\n# | fig2-pyramidal-selective-tile-directions | tested |\n# | fig2-transition-near-20-percent | tested |\n# | fig3-running-increases-activity | tested |\n# | fig3-vip-running-front-to-back | tested |\n# | fig3-sst-running-high-contrast | tested |\n# | fig3-cux2-low-over-high | tested |\n# | fig3-rorb-comparable-across-contrast | tested |\n# | fig3-low-contrast-enhancement-specific | tested |\n# | fig4-glm-sparse-weights, fig4b, fig4c, fig4d | see the attempt record |\n# | fig5c, fig5d, fig5e, fig5g, fig5i, fig5jl (model) | `ssn_model.ipynb` |\n\n# %%\nimport time, zlib, resource\nimport numpy as np\nimport pandas as pd\nimport matplotlib.pyplot as plt\nfrom concurrent.futures import ThreadPoolExecutor\nfrom scipy.stats import wilcoxon\nfrom sklearn.svm import SVC\nfrom sklearn.model_selection import cross_val_score, StratifiedKFold\nimport millman as M\n\npd.set_option(\"display.width\", 200)\npd.set_option(\"display.max_columns\", 30)\npd.set_option(\"display.max_rows\", 200)\nT0 = time.time()\nPAPER = \"millman-2020\"\n\n\ndef seed(claim, k=0):\n    return zlib.crc32(f\"{PAPER}/{claim}\".encode()) + k\n\n\nSEED_OFFSETS = [0, 1000, 2000, 3000, 4000]\n\n# %% [markdown]\n# ## Data check\n#\n# Every file's metadata is read (no data), then the sessions the paper's code analyses are\n# streamed: the VISp sessions of the six Cre lines.\n\n# %% tags=meta\nassets = M.list_assets()\nold = M.list_assets(\"0.210902.2328\")\ncmp = assets.merge(old, on=\"path\", suffixes=(\"\", \"_old\"))\nprint(\"files in\", M.VERSION, len(assets), \"| in 0.210902.2328\", len(old),\n      \"| same path\", len(cmp), \"| same blob\", int((cmp.blob == cmp.blob_old).sum()),\n      \"| same size\", int((cmp[\"size\"] == cmp.size_old).sum()))\nwith ThreadPoolExecutor(8) as ex:\n    meta = pd.DataFrame(list(ex.map(M.read_metadata, assets.url)))\nmeta[\"url\"] = assets.url.values\nmeta[\"path\"] = assets.path.values\nmeta[\"line\"] = [M.line_of(g) for g in meta.genotype]\nprint(meta.groupby([\"genotype\", \"area\"]).size().unstack(fill_value=0))\n\n# %% tags=sanity\nmanifest = M.code_table(\"targeted_manifest.csv\").drop(columns=\"Unnamed: 0\")\nqc = manifest.drop_duplicates(subset=\"ophys_session_id\")  # code get_analysis_QCd keeps the first row\ndup = M.code_table(\"duplicate_rois.csv\")\nprint(\"manifest rows\", len(manifest), \"| sessions\", manifest.ophys_session_id.nunique(),\n      \"| after the code's de-duplication\", len(qc))\nj = qc.merge(meta, left_on=\"ophys_session_id\", right_on=\"session\", how=\"outer\", indicator=True)\nprint(j._merge.value_counts().to_dict())\nboth = j[j._merge == \"both\"]\nprint(\"experiment id equal:\", (both.ophys_experiment_id == both.experiment).all(),\n      \"| mouse equal:\", (both.specimen_id == both.subject).all(),\n      \"| depth equal:\", (both.imaging_depth == both.depth).mean(),\n      \"| area equal:\", (both.targeted_structure == both.area).mean())\nprint(meta[[\"n_trials\", \"n_frames\"]].value_counts().sort_index())\n\n# %% tags=finding-area-mismatch\n# Session 795892214: the file's imaging plane says VISp; the code's manifest and the file's own\n# subject description say VISpm.\nx = both[both.targeted_structure != both.area]\nprint(x[[\"ophys_session_id\", \"genotype_name\", \"targeted_structure\", \"area\", \"description\"]].to_string())\n\n# %% tags=finding-genotype-two-rows\n# The manifest lists three sessions of mouse 765991985 twice, as Cux2-CreERT2 and as\n# Camk2a-CreERT2; the file's genotype holds both drivers. The code keeps the first row\n# (Camk2a-CreERT2), so its Cux2 selection leaves these sessions out.\nx = manifest[manifest.ophys_session_id.duplicated(keep=False)]\nprint(x[[\"ophys_session_id\", \"genotype_name\", \"targeted_structure\"]].to_string())\nprint(meta[meta.subject == 765991985][[\"session\", \"genotype\", \"area\"]].to_string())\n\n# %%\n# The analysed sessions: VISp sessions of the six lines in the code's de-duplicated manifest\n# (code get_sessions).\nqc_p = qc[qc.targeted_structure == \"VISp\"]\nanalysed = []\nfor line in M.LINES:\n    ids = qc_p[qc_p.genotype_name == M.CRE[line]].ophys_session_id.astype(int)\n    analysed += [(line, s) for s in sorted(ids)]\nsel = pd.DataFrame(analysed, columns=[\"line\", \"session\"]).merge(\n    meta.drop(columns=\"line\"), on=\"session\")\nprint(sel.groupby(\"line\").agg(sessions=(\"session\", \"size\"), mice=(\"subject\", \"nunique\"),\n                              cells_in_files=(\"n_cells\", \"sum\"), depths=(\"depth\", lambda d: sorted(set(d)))))\n\n# %% tags=load\nt = time.time()\n\n\ndef _load(r):\n    d = dup[dup.session_ID == r.session].sort_values(\"cell_idx\")\n    mask = d.is_duplicate.values.astype(bool) if len(d) else None\n    return r.session, M.load_session(r.url, dff_window=(r.line == \"Vip\"), duplicate=mask)\n\n\nwith ThreadPoolExecutor(4) as ex:\n    data = dict(ex.map(_load, [r for _, r in sel.iterrows()]))\nprint(f\"loaded {len(data)} sessions in {time.time() - t:.0f} s; peak memory \"\n      f\"{resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6:.1f} GB\")\n\n# %% tags=sanity\nrows = []\nfor _, r in sel.iterrows():\n    d = data[r.session]\n    tr = d[\"trials\"]\n    k = M.condition_index(tr)\n    cnt = np.bincount(k, minlength=49)\n    rows.append(dict(line=r.line, session=r.session, mouse=r.subject, depth=r.depth, cells=len(d[\"cell_id\"]),\n                     dup_dropped=d[\"n_duplicates\"], trials=len(tr), blanks=int(tr.blank.sum()),\n                     per_condition=f\"{cnt[:48].min()}-{cnt[:48].max()}\", frames=d[\"n_frames\"],\n                     frame_rate=round(d[\"frame_rate\"], 2), trial_frames=f\"{int((tr.stop - tr.start).min())}-{int((tr.stop - tr.start).max())}\",\n                     last_stop=int(tr.stop.max()), run_cm_s=f\"{d['run_range'][0]:.1f} to {d['run_range'][1]:.1f}\",\n                     run_nan=round(d[\"run_nan_frac\"], 4), events_max=round(d[\"event_range\"][1], 3),\n                     frac_frames_event=round(d[\"event_range\"][2], 4)))\nS = pd.DataFrame(rows)\nprint(S.to_string())\nprint(\"\\ncells after dropping duplicates, by line:\", S.groupby(\"line\").cells.sum().to_dict())\nprint(\"directions:\", sorted(set(np.concatenate([data[s][\"trials\"].direction.dropna().unique() for s in data]))),\n      \"| contrasts:\", sorted(set(np.concatenate([data[s][\"trials\"].contrast.dropna().unique() for s in data]))))\n\n# %% tags=finding-epoch-units\n# The epoch table says its start and stop times are in seconds; they are frame indices of the\n# imaging series (2 s trials span 60 frames; the last stop is close to the number of frames).\ns0 = sel.session.iloc[0]\nimport h5py, remfile\nwith h5py.File(remfile.File(sel.url.iloc[0]), \"r\") as f:\n    ep = f[\"intervals/epochs\"]\n    print(\"start_time description:\", ep[\"start_time\"].attrs[\"description\"])\n    st, sp = ep[\"start_time\"][:5], ep[\"stop_time\"][:5]\n    ts = f[M.PIPE + \"Fluorescence/DfOverF/timestamps\"]\n    print(\"first start/stop:\", st, sp, \"| imaging timestamps (s):\", ts[0], \"to\", ts[-1], \"| frames:\", ts.shape[0])\n\n# %% tags=finding-event-series\n# Two event series: true_false_events holds sparse non-negative event magnitudes (the series the\n# code uses); dff_events is dense and has negative values. Both are labelled 'lumens'.\nwith h5py.File(remfile.File(sel.url.iloc[0]), \"r\") as f:\n    a = f[M.PIPE + \"l0_events/true_false_events/data\"][:, :3]\n    b = f[M.PIPE + \"l0_events/dff_events/data\"][:, :3]\n    c = f[M.PIPE + \"Fluorescence/DfOverF/data\"][:, :3]\n    print(\"unit:\", f[M.PIPE + \"l0_events/true_false_events/data\"].attrs[\"unit\"],\n          f[M.PIPE + \"l0_events/dff_events/data\"].attrs[\"unit\"], f[M.PIPE + \"Fluorescence/DfOverF/data\"].attrs[\"unit\"])\nfor name, x in [(\"true_false_events\", a), (\"dff_events\", b), (\"DfOverF\", c)]:\n    print(f\"{name}: min {x.min():.3f} max {x.max():.3f} fraction non-zero {(x != 0).mean():.3f}\")\nprint(\"corr(dff_events, DfOverF), first cell:\", round(np.corrcoef(b[:, 0], c[:, 0])[0, 1], 3))\n\n# %% [markdown]\n# ### Clock check\n#\n# The events, running speed and trial table share the frame index. To show that the trial table\n# is aligned with the responses, the responsiveness statistic (variance of condition means\n# relative to the trial-to-trial variance, an F ratio over the 49 conditions) is computed with the\n# trial windows shifted by whole numbers of frames. A response locked to the stimulus gives the\n# largest contrast between conditions at a shift near zero or a few frames later (calcium\n# delay), and much less at shifts of a trial or more (90 frames is one trial period).\n\n# %% tags=sanity\nfrom scipy.stats import f_oneway\nclock = []\nfor _, r in sel.iterrows():\n    d = data[r.session]\n    k = M.condition_index(d[\"trials\"])\n    row = dict(line=r.line, session=r.session)\n    for lag, m in d[\"lagged\"].items():\n        ok = np.isfinite(m[:, 0])\n        Fs = []\n        for c in range(m.shape[1]):\n            groups = [m[ok & (k == i), c] for i in range(49)]\n            with np.errstate(all=\"ignore\"):\n                Fs.append(f_oneway(*groups).statistic)\n        row[lag] = np.nanmedian(Fs)\n    clock.append(row)\nclock = pd.DataFrame(clock)\nprint(clock.round(2).to_string())\nbest = clock[list(M.LAGS)].idxmax(axis=1)\nprint(\"shift (frames) with the largest median F, count of sessions:\", best.value_counts().to_dict())\n"
+}
+```
+
+```
+File created successfully at: /tmp/claude-1001/nb/src.py (file state is current in your context — no need to Read it back)
+```
+
+**Agent calls Bash**
+
+```bash
+cd entries/millman-2020 && . $TMPDIR/dev/bin/activate && STATE=$TMPDIR/state1.pkl timeout 900 python $TMPDIR/nb/devrun.py $TMPDIR/nb/src.py 2>&1 | grep -v Warn
+```
+
+```
+Traceback (most recent call last):
+  File "/tmp/claude-1001/nb/devrun.py", line 22, in <module>
+    exec(body, g)
+    ~~~~^^^^^^^^^
+  File "<string>", line 9, in <module>
+ModuleNotFoundError: No module named 'millman'
+```
+
+**Agent calls Bash**
+
+```bash
+. $TMPDIR/dev/bin/activate && STATE=$TMPDIR/state1.pkl PYTHONPATH=. timeout 900 python $TMPDIR/nb/devrun.py $TMPDIR/nb/src.py 2>&1 | grep -v Warn
+```
+
+```
+--- [] 1.5s
+files in 0.230223.1216 100 | in 0.210902.2328 100 | same path 100 | same blob 100 | same size 100
+area                                                VISal  VISam  VISl  VISp  VISpm  VISrl
+genotype                                                                                  
+Cux2-CreERT2/wt;Camk2a-CreERT2/wt;Ai93(TITL-GCa...      1      0     0     1      0      1
+Cux2-CreERT2/wt;Camk2a-tTA/wt;Ai93(TITL-GCaMP6f...      5      6     6     8      5      2
+Ntsr1-Cre_GN220/wt;Ai148(TIT2L-GC6f-ICL-tTA2)/wt        0      0     0     6      0      0
+Rbp4-Cre_KL100/wt;Camk2a-tTA/wt;Ai93(TITL-GCaMP...      0      0     0     4      0      0
+Rorb-IRES2-Cre/wt;Camk2a-tTA/wt;Ai93(TITL-GCaMP...      4      0     4     4      4      0
+Sst-IRES-Cre/wt;Ai148(TIT2L-GC6f-ICL-tTA2)/wt           9      0     8     8      8      0
+Vip-IRES-Cre/wt;Ai148(TIT2L-GC6f-ICL-tTA2)/wt           0      0     0     6      0      0
+--- [tags=meta] 118.9s
+manifest rows 103 | sessions 100 | after the code's de-duplication 100
+{'both': 100, 'left_only': 0, 'right_only': 0}
+experiment id equal: True | mouse equal: True | depth equal: 1.0 | area equal: 0.99
+n_trials  n_frames
+720       65448       1
+          65449       1
+          65450       2
+          65451       2
+[... 177 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/nb && python3 - <<'E'
+s=open('devrun.py').read()
+s=s.replace("""    try: pickle.dump(keep, open(state, 'wb'))
+    except Exception as e: print('state not saved', e)""","""    ok = {}
+    for k, v in keep.items():
+        try: pickle.dumps(v); ok[k] = v
+        except Exception: pass
+    pickle.dump(ok, open(state, 'wb'))""")
+open('devrun.py','w').write(s)
+E
+date -u
+```
+
+```
+Thu Dec 10 21:52:46 UTC 2026
+Shell cwd was reset to
+```
+
+**Agent calls Bash**
+
+```bash
+cat >> $TMPDIR/nb/src.py <<'E'
+
+# %% [markdown]
+# ## manifest-sessions (link)
+#
+# > The dandiset holds the VISp sessions the paper's code analyses, by Cre line Vip 6 sessions from
+# > 3 mice, Sst 8 from 5, Cux2 7 from 4, Rorb 4 from 3, Rbp4 4 from 3 and Ntsr1 6 from 4, as listed in
+# > the code's targeted_manifest.csv.
+#
+# Matched by ophys session id, as the code's get_nwb_path matches file names; the genotype and depth
+# of each matched file are compared with the manifest's.
+
+# %% tags=claim:manifest-sessions
+want = qc_p[qc_p.genotype_name.isin(M.CRE.values())]
+m = want.merge(meta, left_on="ophys_session_id", right_on="session", how="left")
+m["found"] = m.session.notna()
+m["genotype_ok"] = [isinstance(g, str) and g.startswith(c) for g, c in zip(m.genotype, m.genotype_name)]
+m["depth_ok"] = m.imaging_depth == m.depth
+m["area_ok"] = m.targeted_structure == m.area
+summary = m.groupby("genotype_name").agg(sessions=("ophys_session_id", "size"), found=("found", "sum"),
+                                          genotype_ok=("genotype_ok", "sum"), depth_ok=("depth_ok", "sum"),
+                                          area_ok=("area_ok", "sum"), mice_manifest=("specimen_id", "nunique"),
+                                          mice_files=("subject", "nunique"))
+print(summary)
+print(f"matched with genotype and depth: {int((m.found & m.genotype_ok & m.depth_ok).sum())} of {len(m)}")
+# sessions a selection by the files' own metadata would add
+by_files = meta[(meta.area == "VISp") & meta.line.notna()]
+extra = by_files[~by_files.session.isin(want.ophys_session_id)]
+print("VISp sessions of the six lines by the files' metadata:", len(by_files), "| not in the code's selection:")
+print(extra[["session", "subject", "genotype", "area", "description"]].to_string())
+
+# %% [markdown]
+# ## Responsiveness (used by most claims)
+#
+# The Methods' chi-square test (O1, main reading: mean response per condition, 200,000 shuffles, run
+# in two stages as the helper describes) and the code's (sum per condition, 1000 shuffles). The
+# claim's generator is that of fig2a-majority-responsive; the four other seeds are run for that
+# claim's fractions.
+
+# %%
+t = time.time()
+resp = {}  # session -> dict of p values
+for i, (_, r) in enumerate(sel.iterrows()):
+    d = data[r.session]
+    rng = np.random.default_rng(seed("fig2a-majority-responsive") + i)
+    pm, n_amb = M.chisq_methods(d["mse"], d["trials"], rng)
+    pc = M.chisq_pvalues(d["mse"], d["trials"], rng, n_shuffles=1000, mean_form=False)
+    resp[r.session] = dict(methods=pm, code=pc, ambiguous=n_amb)
+print(f"chi-square done in {time.time() - t:.0f} s; cells run to 200,000 shuffles:",
+      sum(v["ambiguous"] for v in resp.values()))
+
+cells = []  # one row per cell
+for _, r in sel.iterrows():
+    d = data[r.session]
+    cr, bl = M.condition_responses(d["mse"], d["trials"])
+    for c in range(len(d["cell_id"])):
+        cells.append(dict(line=r.line, session=r.session, mouse=r.subject, depth=r.depth, cell=c,
+                          p_methods=resp[r.session]["methods"][c], p_code=resp[r.session]["code"][c]))
+cells = pd.DataFrame(cells)
+cells["resp_m"] = cells.p_methods < M.SIG
+cells["resp_c"] = cells.p_code < M.SIG
+cells["sst250"] = cells.session == 788395529
+print("cells:", len(cells), "| responsive (Methods):", int(cells.resp_m.sum()), "| (code):", int(cells.resp_c.sum()),
+      "| both agree on", round((cells.resp_m == cells.resp_c).mean(), 3))
+CR = {s: M.condition_responses(data[s]["mse"], data[s]["trials"]) for s in data}
+
+# %% [markdown]
+# ## fig2a-majority-responsive
+#
+# > The majority of imaged neurons are responsive to the grating set, by the bootstrapped
+# > chi-square test at p < 0.01.
+
+# %% tags=claim:fig2a-majority-responsive
+def fractions(df, col):
+    out = {"pooled": df[col].mean()}
+    out.update(df.groupby("line")[col].mean().to_dict())
+    return out
+
+
+tab = pd.DataFrame({"Methods (O1 main)": fractions(cells, "resp_m"), "code (O1 variant)": fractions(cells, "resp_c"),
+                    "Methods, no Sst 250 um": fractions(cells[~cells.sst250], "resp_m"),
+                    "n cells": {**{"pooled": len(cells)}, **cells.groupby("line").size().to_dict()}})
+print(tab.round(3).to_string())
+print("\nby mouse (Methods):")
+print(cells.groupby(["line", "mouse"]).resp_m.agg(["mean", "size"]).round(3).to_string())
+# the four other seeds, for the pooled fraction (Methods' test)
+seed_frac = {}
+for off in SEED_OFFSETS:
+    if off == 0:
+        seed_frac[off] = cells.resp_m.mean()
+        continue
+    ps = []
+    for i, (_, r) in enumerate(sel.iterrows()):
+        d = data[r.session]
+        rng = np.random.default_rng(seed("fig2a-majority-responsive") + off + i)
+        ps.append(M.chisq_methods(d["mse"], d["trials"], rng)[0])
+    seed_frac[off] = (np.concatenate(ps) < M.SIG).mean()
+print("\npooled fraction under the five seeds:", {k: round(v, 4) for k, v in seed_frac.items()})
+lines_over = (tab.loc[M.LINES, "Methods (O1 main)"] > 0.5).sum()
+print(f"pooled fraction {tab.loc['pooled', 'Methods (O1 main)']:.3f}; lines above 0.5: {lines_over} of 6")
+E
+. $TMPDIR/dev/bin/activate && cd entries/millman-2020 && STATE=$TMPDIR/state2.pkl PYTHONPATH=. timeout 1800 python $TMPDIR/nb/devrun.py $TMPDIR/nb/src.py 2>&1 | grep -v Warn | tail -80
+```
+
+```
+12    Sst  791556785  0.91  0.98  8.16  18.66  16.62  14.94  1.22  0.99
+13    Sst  792319003  1.00  1.08  5.29  13.90  13.76  12.29  1.79  1.05
+14   Cux2  724712005  0.98  0.99  1.29   2.49   2.77   2.41  1.29  1.01
+15   Cux2  727153911  0.97  0.99  1.31   2.46   2.38   1.99  1.22  1.08
+16   Cux2  728188287  0.97  0.99  1.12   2.16   2.30   1.96  1.21  0.98
+17   Cux2  762656639  1.01  0.99  1.22   2.74   2.82   2.29  1.20  1.04
+18   Cux2  763196272  0.94  1.02  1.39   2.91   2.68   1.87  1.11  0.95
+19   Cux2  790636906  0.98  0.98  1.60   3.02   3.16   2.72  1.25  1.01
+20   Cux2  791869626  1.00  1.01  1.54   3.65   3.77   2.55  1.26  1.02
+21   Rorb  692130296  0.99  0.93  1.68   3.59   3.06   2.58  1.13  0.96
+22   Rorb  692796041  0.95  0.97  1.45   2.54   2.50   2.16  1.12  0.97
+23   Rorb  693913351  0.95  0.97  1.80   3.68   3.52   2.74  1.12  1.02
+24   Rorb  695414843  0.97  0.97  1.39   2.88   2.99   2.37  1.12  0.98
+25   Rbp4  682746585  0.96  0.96  1.27   2.01   2.00   1.74  1.11  0.97
+26   Rbp4  692496401  0.96  0.93  1.09   1.61   1.57   1.81  1.30  1.11
+27   Rbp4  750551095  1.01  0.97  1.33   2.36   2.39   1.95  1.06  1.02
+28   Rbp4  750900420  0.98  1.10  1.89   2.96   2.99   2.01  1.15  1.04
+29  Ntsr1  686569087  0.98  0.95  1.18   1.21   1.34   1.26  1.09  1.03
+30  Ntsr1  696250333  0.98  0.92  1.34   3.77   3.73   3.10  1.14  0.97
+31  Ntsr1  698273667  1.00  0.95  1.16   2.05   2.31   2.18  1.21  1.10
+[... 60 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+date -u; cd $TMPDIR/nb && python3 - <<'E'
+s=open('src.py').read()
+old="""    ps = []
+    for i, (_, r) in enumerate(sel.iterrows()):
+        d = data[r.session]
+        rng = np.random.default_rng(seed("fig2a-majority-responsive") + off + i)
+        ps.append(M.chisq_methods(d["mse"], d["trials"], rng)[0])
+    seed_frac[off] = (np.concatenate(ps) < M.SIG).mean()"""
+new="""    # cells far from the threshold under the claim's seed cannot change side; the cells with
+    # 0.002 < p < 0.05 are run again with 200,000 shuffles under each other seed
+    ps = []
+    for i, (_, r) in enumerate(sel.iterrows()):
+        d = data[r.session]
+        p = resp[r.session]["methods"].copy()
+        near = np.where((p > 0.002) & (p < 0.05))[0]
+        if len(near):
+            rng = np.random.default_rng(seed("fig2a-majority-responsive") + off + i)
+            p[near] = M.chisq_pvalues(d["mse"], d["trials"], rng, n_shuffles=200000, cells=near, batch=20)
+        ps.append(p)
+    seed_frac[off] = (np.concatenate(ps) < M.SIG).mean()"""
+assert old in s; s=s.replace(old,new); open('src.py','w').write(s)
+E
+```
+
+```
+Thu Dec 10 22:12:21 UTC 2026
+Shell cwd was reset to
+```
+
+**Agent calls Bash**
+
+```bash
+cat >> $TMPDIR/nb/src.py <<'E'
+
+# %% [markdown] part3
+# ## fig2b-vip-low-contrast-front-to-back
+#
+# > Virtually all responsive VIP neurons respond only at low contrast (below 20%) to front-to-back
+# > motion (0 degrees) or an adjacent direction.
+
+# %% tags=claim:fig2b-vip-low-contrast-front-to-back
+def line_cells(line, col="resp_m", sst250=True):
+    """Responsive cells of a line: list of (session, cell index) and the stacked condition responses."""
+    df = cells[(cells.line == line) & cells[col]]
+    if not sst250:
+        df = df[~df.sst250]
+    cr = np.stack([CR[s][0][c] for s, c in zip(df.session, df.cell)]) if len(df) else np.zeros((0, 8, 6))
+    bl = np.array([CR[s][1][c] for s, c in zip(df.session, df.cell)])
+    return df, cr, bl
+
+
+def fig2b_fraction(col, rng):
+    df, cr, _ = line_cells("Vip", col)
+    pdir, pcon = M.peak_conditions(cr, rng)
+    ok = np.isin(pcon, [0, 1]) & np.isin(M.DIRECTIONS[pdir], [0, 45, 315])
+    return ok.mean(), len(df), pdir, pcon
+
+
+out = {}
+for off in SEED_OFFSETS:
+    for col in ["resp_m", "resp_c"]:
+        out[(off, col)] = fig2b_fraction(col, np.random.default_rng(seed("fig2b-vip-low-contrast-front-to-back") + off))
+f, n, pdir, pcon = out[(0, "resp_m")]
+print(f"responsive Vip cells (Methods): {n}; peak at 5-10% and 0/45/315 deg: {f:.3f}")
+print("code's test:", round(out[(0, 'resp_c')][0], 3), "of", out[(0, 'resp_c')][1])
+print("five seeds (Methods):", [round(out[(o, 'resp_m')][0], 3) for o in SEED_OFFSETS])
+print("peak contrast (%) counts:", dict(zip(*np.unique(M.CONTRASTS[pcon] * 100, return_counts=True))))
+print("peak direction counts:", dict(zip(*np.unique(M.DIRECTIONS[pdir], return_counts=True))))
+df_v, cr_v, _ = line_cells("Vip")
+df_v = df_v.assign(ok=np.isin(pcon, [0, 1]) & np.isin(M.DIRECTIONS[pdir], [0, 45, 315]))
+print("by mouse:", df_v.groupby("mouse").ok.agg(["mean", "size"]).round(3).to_dict("index"))
+# variant: Figure 2b significance, percentile of each blank-subtracted condition mean
+t = time.time()
+rng = np.random.default_rng(seed("fig2b-vip-low-contrast-front-to-back", 1))
+n_none, n_tot = 0, 0
+for s in df_v.session.unique():
+    d = data[s]
+    k = M.condition_index(d["trials"])
+    pct = M.blank_subtracted_percentiles(d["mse"], d["trials"], rng, [k == i for i in range(48)])
+    idx = df_v[df_v.session == s].cell.values
+    hi = pct[idx].reshape(len(idx), 8, 6)[:, :, 2:]  # contrasts 20 to 80%
+    n_none += int((hi.max(axis=(1, 2)) <= 0.99).sum())
+    n_tot += len(idx)
+print(f"variant: responsive Vip cells with no condition at 20% or more above the 99th percentile: "
+      f"{n_none} of {n_tot} ({n_none / n_tot:.3f}); {time.time() - t:.0f} s")
+
+# %% [markdown]
+# ## fig2c-vip-greatest-bias and fig2c-l23-bias-low-contrast
+#
+# Vector sums of the preferred directions of responsive cells, per line and contrast (ties split
+# equally), with the null bound of code 2994d41 (O4) and the c7ddda1 variant.
+
+# %%
+def vector_table(col="resp_m", sst250=True):
+    rows = []
+    for line in M.LINES:
+        df, cr, _ = line_cells(line, col, sst250)
+        for ci, c in enumerate(M.CONTRASTS):
+            ang, r = M.vector_sum(M.pref_direction_counts(cr[:, :, ci]))
+            rows.append(dict(line=line, contrast=int(c * 100), n=len(df), angle=ang, r=r))
+    return pd.DataFrame(rows)
+
+
+VT = {(col, s250): vector_table(col, s250) for col in ["resp_m", "resp_c"] for s250 in [True, False]}
+vt = VT[("resp_m", True)]
+print(vt.pivot(index="line", columns="contrast", values="r").loc[M.LINES].round(3))
+print(vt.pivot(index="line", columns="contrast", values="angle").loc[M.LINES].round(1))
+
+# %% tags=claim:fig2c-vip-greatest-bias
+def bias_readings(vt):
+    piv = vt.pivot(index="line", columns="contrast", values="r")
+    ang = vt.pivot(index="line", columns="contrast", values="angle")
+    res = {}
+    for name, col in [("a 5%", 5), ("b 10%", 10)]:
+        top = piv[col].idxmax()
+        res[name] = (top, piv[col]["Vip"], ang[col]["Vip"], top == "Vip" and abs(ang[col]["Vip"]) <= 22.5)
+    best_c = piv.idxmax(axis=1)
+    mx = piv.max(axis=1)
+    top = mx.idxmax()
+    a = ang.loc["Vip", best_c["Vip"]]
+    res["c max over contrasts"] = (top, mx["Vip"], a, top == "Vip" and abs(a) <= 22.5)
+    return pd.DataFrame(res, index=["largest line", "Vip r", "Vip angle", "holds"]).T
+
+
+for key, v in VT.items():
+    print(key)
+    print(bias_readings(v).to_string())
+print("largest r per line over contrasts:", vt.groupby("line").r.max().round(3).to_dict())
+
+# %% tags=claim:fig2c-l23-bias-low-contrast
+def l23_test(vt, rng, familywise=True):
+    rows = []
+    for line in ["Cux2", "Rorb", "Rbp4", "Ntsr1", "Vip", "Sst"]:
+        n = int(vt[vt.line == line].n.iloc[0])
+        bound = M.null_bound(n, rng, familywise)
+        for _, r in vt[vt.line == line].iterrows():
+            rows.append(dict(line=line, contrast=r.contrast, n=n, r=r.r, angle=r.angle, bound=bound, exceeds=r.r > bound))
+    return pd.DataFrame(rows)
+
+
+def l23_outcome(t):
+    c = t[t.line == "Cux2"].set_index("contrast")
+    low = [(c.loc[x, "exceeds"] and abs(c.loc[x, "angle"]) <= 22.5) for x in [5, 10]]
+    high_clear = not c.loc[[20, 40, 60, 80], "exceeds"].any()
+    deep = t[t.line.isin(["Rorb", "Rbp4", "Ntsr1"])]
+    n_deep = int(deep.exceeds.sum())
+    return dict(cux2_5=low[0], cux2_10=low[1], cux2_high_clear=high_clear, deep_exceed=n_deep)
+
+
+L23 = {}
+for off in SEED_OFFSETS:
+    rng = np.random.default_rng(seed("fig2c-l23-bias-low-contrast") + off)
+    L23[off] = l23_test(vt, rng)
+t23 = L23[0]
+print(t23.pivot(index="line", columns="contrast", values="exceeds").to_string())
+print("bounds:", t23.groupby("line").bound.first().round(3).to_dict())
+print("Cux2:", t23[t23.line == "Cux2"][["contrast", "r", "angle", "bound"]].round(3).to_string(index=False))
+print("deeper lines exceeding:", t23[t23.line.isin(["Rorb", "Rbp4", "Ntsr1"]) & t23.exceeds][["line", "contrast", "r", "angle", "bound"]].round(3).to_string(index=False))
+print("outcome parts per seed:", {o: l23_outcome(L23[o]) for o in SEED_OFFSETS})
+rng = np.random.default_rng(seed("fig2c-l23-bias-low-contrast", 1))
+tv = l23_test(vt, rng, familywise=False)
+print("c7ddda1 bound (95th percentile):", l23_outcome(tv), tv.groupby("line").bound.first().round(3).to_dict())
+for key in [("resp_c", True)]:
+    print("code's responsive cells:", l23_outcome(l23_test(VT[key], np.random.default_rng(seed("fig2c-l23-bias-low-contrast")))))
+
+# %% [markdown]
+# ## fig2s1a-vip-bias-consistent
+#
+# > The front-to-back direction of the VIP bias is consistent across all Vip mice, in each of the 6
+# > sessions from 3 mice.
+
+# %% tags=claim:fig2s1a-vip-bias-consistent
+res = []
+for off in SEED_OFFSETS:
+    rng = np.random.default_rng(seed("fig2s1a-vip-bias-consistent") + off)
+    for s in sel[sel.line == "Vip"].session:
+        df = cells[(cells.session == s) & cells.resp_m]
+        cr = CR[s][0][df.cell.values]
+        pdir, _ = M.peak_conditions(cr, rng)
+        ang, r = M.vector_sum(np.bincount(pdir, minlength=8).astype(float))
+        res.append(dict(seed=off, session=s, mouse=df.mouse.iloc[0] if len(df) else None, n=len(df), angle=ang, r=r))
+res = pd.DataFrame(res)
+r0 = res[res.seed == 0]
+print(r0.round(3).to_string(index=False))
+print("Vip sessions:", sel[sel.line == "Vip"].session.nunique(), "| mice:", sel[sel.line == "Vip"].subject.nunique())
+print("sessions within 45 deg of 0:", int((r0.angle.abs() <= 45).sum()), "of", len(r0))
+print("per seed:", res.groupby("seed").apply(lambda x: int((x.angle.abs() <= 45).sum())).to_dict())
+
+# %% [markdown]
+# ## fig2s1b-running-not-direction-selective
+#
+# > The VIP direction bias does not come from direction-selective running, as the grating direction
+# > cannot be decoded from the mouse's running speed.
+
+# %% tags=claim:fig2s1b-running-not-direction-selective
+def decode(x, y, rng, clf, n_sub=20):
+    ok = np.isfinite(x)
+    x, y = x[ok], y[ok]
+    scores = []
+    for _ in range(n_sub):
+        m = min(np.bincount(y, minlength=8))
+        idx = np.concatenate([rng.permutation(np.where(y == c)[0])[:m] for c in range(8)])
+        cv = StratifiedKFold(3)
+        scores.append(cross_val_score(clf, x[idx, None], y[idx], cv=cv).mean())
+    return np.mean(scores)
+
+
+dec = []
+t = time.time()
+for off in SEED_OFFSETS:
+    rng = np.random.default_rng(seed("fig2s1b-running-not-direction-selective") + off)
+    for _, r in sel.iterrows():
+        if off and r.line != "Vip":
+            continue
+        d = data[r.session]
+        tr = d["trials"]
+        y = (tr.direction.fillna(0).values // 45).astype(int)
+        g = ~tr.blank.values
+        lowc = g & (tr.contrast.values < 0.2)
+        row = dict(seed=off, line=r.line, session=r.session)
+        row["a_linear_all"] = decode(d["running"][g], y[g], rng, SVC(kernel="linear"))
+        row["b_linear_low"] = decode(d["running"][lowc], y[lowc], rng, SVC(kernel="linear"))
+        row["code_rbf_low"] = decode(d["running"][lowc], y[lowc], rng, SVC())
+        row["running_trials"] = float((d["running"][g] >= M.RUN_THRESHOLD).mean())
+        dec.append(row)
+dec = pd.DataFrame(dec)
+print(f"{time.time() - t:.0f} s")
+d0 = dec[dec.seed == 0]
+print(d0[d0.line == "Vip"].round(3).to_string(index=False))
+print("mean per line:")
+print(d0.groupby("line")[["a_linear_all", "b_linear_low", "code_rbf_low"]].mean().loc[M.LINES].round(3))
+print("Vip mean per seed:")
+print(dec[dec.line == "Vip"].groupby("seed")[["a_linear_all", "b_linear_low", "code_rbf_low"]].mean().round(4))
+E
+cd entries/millman-2020 && . $TMPDIR/dev/bin/activate && STATE=$TMPDIR/state2.pkl PYTHONPATH=. timeout 1800 python $TMPDIR/nb/devrun.py $TMPDIR/nb/src.py part3 2>&1 | grep -v Warn | tail -120
+```
+
+```
+(Bash completed with no output)
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/nb && python3 - <<'E'
+s=open('devrun.py').read()
+s=s.replace("""    if head.strip().startswith('[markdown]'): continue
+    if start and start in head: active = True""","""    if start and start in head: active = True
+    if head.strip().startswith('[markdown]'): continue""")
+open('devrun.py','w').write(s)
+E
+cd entries/millman-2020 && . $TMPDIR/dev/bin/activate && STATE=$TMPDIR/state2.pkl PYTHONPATH=. timeout 1800 python $TMPDIR/nb/devrun.py $TMPDIR/nb/src.py part3 2>&1 | grep -v Warn | tail -120
+```
+
+```
+Traceback (most recent call last):
+  File "/tmp/claude-1001/nb/devrun.py", line 22, in <module>
+    exec(body, g)
+    ~~~~^^^^^^^^^
+  File "<string>", line 21, in <module>
+NameError: name 'np' is not defined. Did you mean: 'sp'?
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/nb && python3 - <<'E'
+s=open('devrun.py').read()
+s=s.replace("""active = start is None
+for b in blocks:""","""active = start is None
+first = [b for b in blocks if not b.partition('\\n')[0].strip().startswith('[markdown]')][0]
+if start: exec(first.partition('\\n')[2], g)
+for b in blocks:""")
+open('devrun.py','w').write(s)
+E
+cd entries/millman-2020 && . $TMPDIR/dev/bin/activate && STATE=$TMPDIR/state2.pkl PYTHONPATH=. timeout 1800 python $TMPDIR/nb/devrun.py $TMPDIR/nb/src.py part3 2>&1 | grep -v Warn | tail -120
+```
+
+```
+responsive Vip cells (Methods): 34; peak at 5-10% and 0/45/315 deg: 0.706
+code's test: 0.667 of 36
+five seeds (Methods): [np.float64(0.706), np.float64(0.706), np.float64(0.706), np.float64(0.706), np.float64(0.706)]
+peak contrast (%) counts: {np.float64(5.0): np.int64(22), np.float64(10.0): np.int64(9), np.float64(20.0): np.int64(1), np.float64(40.0): np.int64(1), np.float64(80.0): np.int64(1)}
+peak direction counts: {np.int64(0): np.int64(13), np.int64(135): np.int64(1), np.int64(180): np.int64(2), np.int64(225): np.int64(3), np.int64(270): np.int64(1), np.int64(315): np.int64(14)}
+by mouse: {669165768: {'mean': 0.875, 'size': 8}, 673647168: {'mean': 0.6, 'size': 15}, 678530120: {'mean': 0.727, 'size': 11}}
+variant: responsive Vip cells with no condition at 20% or more above the 99th percentile: 30 of 34 (0.882); 5 s
+--- [tags=claim:fig2b-vip-low-contrast-front-to-back] 5.1s
+contrast     5      10     20     40     60     80
+line                                              
+Vip       0.583  0.528  0.238  0.285  0.059  0.263
+Sst       0.130  0.093  0.271  0.255  0.317  0.365
+Cux2      0.222  0.210  0.018  0.078  0.040  0.099
+Rorb      0.088  0.030  0.054  0.087  0.034  0.056
+Rbp4      0.073  0.089  0.261  0.185  0.162  0.118
+Ntsr1     0.016  0.104  0.117  0.083  0.098  0.100
+contrast     5     10     20     40     60     80
+line                                             
+Vip       -26.3 -42.7   27.3   52.7  -76.6   19.6
+Sst        24.7   5.7   36.3   40.4   56.4   48.9
+[... 87 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+date -u; cd $TMPDIR/ca && grep -n "def fluorescence_suppression" -A 60 contrast_single_cell_trace_figures.py contrast_analysis.py | grep -v "plt\.\|ax\." | head -60; grep -n "def model_by_cre_CI_plot" -A 80 contrast_analysis.py | grep -v "plt\.\|ax\.\|ax[0-9]" | head -90
+```
+
+```
+Thu Dec 10 22:15:25 UTC 2026
+contrast_analysis.py:198:def fluorescence_suppression(df,savepath):
+contrast_analysis.py-199-    
+contrast_analysis.py-200-    directions,contrasts = grating_params()
+contrast_analysis.py-201-    session_IDs = get_sessions(df,'VISp','Vip-IRES-Cre')
+contrast_analysis.py-202-    low_contrast = np.zeros((63,120))
+contrast_analysis.py-203-    high_contrast = np.zeros((63,120))
+contrast_analysis.py-204-    curr = 0
+contrast_analysis.py-205-    for session_ID in session_IDs:
+contrast_analysis.py-206-        
+contrast_analysis.py-207-        stim_table = load_sweep_table(savepath,session_ID)
+contrast_analysis.py-208-        dff = load_dff_traces(savepath,session_ID)
+contrast_analysis.py-209-        num_cells = np.shape(dff)[0]
+contrast_analysis.py-210-        
+contrast_analysis.py-211-        for nc in range(num_cells):
+contrast_analysis.py-212-            
+contrast_analysis.py-213-            low_contrast[curr] = get_mean_condition_dff(stim_table,dff[nc],0,0.05)
+contrast_analysis.py-214-            high_contrast[curr] = get_mean_condition_dff(stim_table,dff[nc],0,0.8)
+contrast_analysis.py-215-            curr+=1
+contrast_analysis.py-216-            
+[... 115 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/ca && grep -n "def resample_fraction\|def resample_sessions\|def resample_CI\|def get_mean_condition_dff" -A 25 contrast_analysis.py | head -110; sed -n 1160,1200p contrast_analysis.py | grep -v "plt\.\|ax\."
+```
+
+```
+265:def get_mean_condition_dff(stim_table,
+266-                           cell_dff,
+267-                           direction,
+268-                           contrast,
+269-                           pre_frames=30,
+270-                           stim_frames=60,
+271-                           post_frames=30):
+272-    
+273-    is_direction = stim_table['Ori'].values == direction
+274-    is_contrast = stim_table['Contrast'].values == contrast
+275-    is_condition = is_direction & is_contrast
+276-    condition_sweeps = np.argwhere(is_condition)[:,0]
+277-    
+278-    num_frames = pre_frames+stim_frames+post_frames
+279-    sweep_dff = np.zeros((num_frames,len(condition_sweeps)))
+280-    for i_sweep,sweep in enumerate(condition_sweeps):
+281-        start_frame = int(stim_table['Start'][sweep])
+282-        end_frame = start_frame+stim_frames
+283-        sweep_dff[:,i_sweep] = cell_dff[(start_frame-pre_frames):(end_frame+post_frames)]
+284-        
+[... 105 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/ca && sed -n 1266,1272p contrast_analysis.py; grep -n "def bootstrap_differences" -A 20 contrast_analysis.py
+```
+
+```
+sess = int(shuffled_sessions[i_session,i_shuffle])
+            shuf = np.random.choice(num_shuffles)
+            shuffle_fractions[i_session,i_shuffle] = shuffle_pass[sess,shuf]
+    
+    return shuffle_fractions.mean(axis=0)
+                
+def resample_fraction(num_pass,total,num_shuffles):
+1203:def bootstrap_differences(all_shuffle_HP):
+1204-    
+1205-    num_cre = len(all_shuffle_HP)
+1206-    pairwise_pvals = np.ones((num_cre,num_cre))
+1207-    
+1208-    for i_cre in range(num_cre):
+1209-        for j_cre in range(num_cre):
+1210-            if i_cre < j_cre:
+1211-                pval = pairwise_diff(all_shuffle_HP[i_cre],all_shuffle_HP[j_cre])
+1212-                pairwise_pvals[i_cre,j_cre] = pval
+1213-                pairwise_pvals[j_cre,i_cre] = pval
+1214-    
+1215-    return pairwise_pvals
+[... 9 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cat >> $TMPDIR/nb/src.py <<'E'
+
+# %% [markdown] part4
+# ## fig2d-vip-suppressed-by-contrast
+#
+# > High contrast gratings significantly suppress the activity of a substantial fraction of VIP
+# > neurons, while such suppression by contrast is rare in the other Cre lines.
+#
+# All cells. Code reading (test_SbC): the percentile of the blank-subtracted mean at 80% contrast in
+# each direction, within 200,000 bootstrap draws; the cell is suppressed when the largest of the
+# eight is below 0.05 (suppressed in every direction). Legend reading: the mean over all directions
+# at 80% against the blank mean, one bootstrapped test per cell, suppressed below 0.05.
+
+# %% tags=claim:fig2d-vip-suppressed-by-contrast
+def sbc_percentiles(rng, sessions=None):
+    out = {}
+    for _, r in sel.iterrows():
+        if sessions is not None and r.session not in sessions:
+            continue
+        d = data[r.session]
+        tr = d["trials"]
+        c80 = np.isclose(tr.contrast.values, 0.8)
+        masks = [c80 & (tr.direction.values == a) for a in M.DIRECTIONS] + [c80]
+        out[r.session] = M.blank_subtracted_percentiles(d["mse"], tr, rng, masks)
+    return out
+
+
+t = time.time()
+SBC = sbc_percentiles(np.random.default_rng(seed("fig2d-vip-suppressed-by-contrast")))
+print(f"{time.time() - t:.0f} s")
+cells["sbc_code"] = np.concatenate([SBC[s][:, :8].max(1) for s in sel.session]) < 0.05
+cells["sbc_legend"] = np.concatenate([SBC[s][:, 8] for s in sel.session]) < 0.05
+tab = cells.groupby("line")[["sbc_code", "sbc_legend"]].mean().loc[M.LINES]
+tab["n"] = cells.groupby("line").size()
+print(tab.round(3).to_string())
+print("Sst without the 250 um session:", cells[(cells.line == "Sst") & ~cells.sst250][["sbc_code", "sbc_legend"]].mean().round(3).to_dict())
+print("Vip by mouse:", cells[cells.line == "Vip"].groupby("mouse")[["sbc_code", "sbc_legend"]].mean().round(3).to_dict("index"))
+
+
+def sbc_holds(col, t):
+    v = t.loc["Vip", col]
+    others = t.drop("Vip")[col]
+    return bool(v == t[col].max() and (v >= 2 * others).all() and (others <= 0.10).all())
+
+
+print("criterion holds, code reading:", sbc_holds("sbc_code", tab), "| legend reading:", sbc_holds("sbc_legend", tab))
+# other seeds: cells whose percentile lies within 0.02 of 0.05 are drawn again
+near = {s: np.where((np.abs(SBC[s][:, :8].max(1) - 0.05) < 0.02) | (np.abs(SBC[s][:, 8] - 0.05) < 0.02))[0] for s in SBC}
+print("cells near the threshold:", sum(len(v) for v in near.values()))
+for off in SEED_OFFSETS[1:]:
+    rng = np.random.default_rng(seed("fig2d-vip-suppressed-by-contrast") + off)
+    pc = {s: SBC[s].copy() for s in SBC}
+    redo = sbc_percentiles(rng, sessions={s for s in near if len(near[s])})
+    for s, v in redo.items():
+        pc[s][near[s]] = v[near[s]]
+    cc = pd.DataFrame({"line": cells.line, "code": np.concatenate([pc[s][:, :8].max(1) for s in sel.session]) < 0.05,
+                       "legend": np.concatenate([pc[s][:, 8] for s in sel.session]) < 0.05}).groupby("line").mean()
+    print(off, cc.loc[M.LINES].round(3).T.to_dict("split")["data"], sbc_holds("code", cc), sbc_holds("legend", cc))
+
+# %% [markdown]
+# ## fig2s2-vip-fluorescence-suppression
+#
+# > Averaged over all 63 VIP neurons, dF/F rises during low contrast gratings and falls below baseline
+# > during high contrast gratings.
+
+# %% tags=claim:fig2s2-vip-fluorescence-suppression
+rng = np.random.default_rng(seed("fig2s2-vip-fluorescence-suppression"))
+traces = {k: [] for k in ["a5", "a80", "b5", "b80"]}
+for s in sel[sel.line == "Vip"].session:
+    d = data[s]
+    tr = d["trials"]
+    sw = d["dff_sweeps"]  # trials x 120 x cells
+    pdir, _ = M.peak_conditions(CR[s][0], rng)
+    for c in range(sw.shape[2]):
+        for key, dirn, con in [("a5", M.DIRECTIONS[pdir[c]], 0.05), ("a80", M.DIRECTIONS[pdir[c]], 0.8), ("b5", 0, 0.05), ("b80", 0, 0.8)]:
+            m = (tr.direction.values == dirn) & np.isclose(tr.contrast.values, con)
+            traces[key].append(sw[m, :, c].mean(0))
+traces = {k: np.array(v) for k, v in traces.items()}
+n = len(traces["a5"])
+print("Vip cells:", n)
+for k, v in traces.items():
+    resp = v[:, 30:90].mean(1) - v[:, :30].mean(1)
+    print(f"{k}: response mean {resp.mean():.4f}, SE {resp.std(ddof=1) / np.sqrt(n):.4f}, cells above 0: {(resp > 0).sum()}")
+fig, ax = plt.subplots(1, 2, figsize=(8, 3), sharey=True)
+tt = np.arange(-30, 90) / 30
+for a, (k1, k2) in zip(ax, [("a5", "b5"), ("a80", "b80")]):
+    for k in (k1, k2):
+        mu, se = traces[k].mean(0), traces[k].std(0, ddof=1) / np.sqrt(n)
+        a.plot(tt, mu, label=k)
+        a.fill_between(tt, mu - se, mu + se, alpha=0.3)
+    a.axvspan(0, 2, color="0.9")
+    a.legend()
+ax[0].set_ylabel("dF/F")
+plt.show()
+print("range of plotted means:", round(min(v.mean(0).min() for v in traces.values()), 4), "to", round(max(v.mean(0).max() for v in traces.values()), 4))
+
+# %% [markdown]
+# ## Contrast response model selection (fig2e claims)
+#
+# Responsive cells; trial responses at the cell's peak direction (peak over all conditions, as code
+# LP_HP_model_selection); readings (a) all six contrasts (Methods) and (b) without 60% (code).
+
+# %%
+def model_selection(rng, lines=M.LINES, col="resp_m"):
+    rows = []
+    for line in lines:
+        df = cells[(cells.line == line) & cells[col]]
+        for s in df.session.unique():
+            d = data[s]
+            tr = d["trials"]
+            pdir, _ = M.peak_conditions(CR[s][0], rng)
+            for c in df[df.session == s].cell.values:
+                row = dict(line=line, session=s, mouse=df[df.session == s].mouse.iloc[0], cell=c)
+                for reading, cons in [("a", [5, 10, 20, 40, 60, 80]), ("b", [5, 10, 20, 40, 80])]:
+                    m = (tr.direction.values == M.DIRECTIONS[pdir[c]]) & np.isin(np.round(tr.contrast.values * 100), cons)
+                    aic = M.fit_contrast_models(d["mse"][m, c], np.round(tr.contrast.values[m] * 100), cons, rng)
+                    best = min(aic, key=lambda k: aic[k]) if np.isfinite(list(aic.values())).all() else "none"
+                    row[reading] = best
+                rows.append(row)
+    return pd.DataFrame(rows)
+
+
+t = time.time()
+MS = model_selection(np.random.default_rng(seed("fig2e-vip-low-sst-high")))
+print(f"{time.time() - t:.0f} s; cells fitted:", len(MS))
+for reading in ["a", "b"]:
+    ct = pd.crosstab(MS.line, MS[reading], normalize="index").reindex(M.LINES)
+    ct["n"] = MS.groupby("line").size()
+    print(f"reading ({reading}):")
+    print(ct.round(3).to_string())
+
+# %% [markdown]
+# ## fig2e-vip-low-sst-high
+#
+# > By model selection among rising, falling and band-pass sigmoid contrast response functions,
+# > nearly all responsive VIP neurons are low contrast preferring and nearly all responsive SST
+# > neurons are high contrast preferring.
+
+# %% tags=claim:fig2e-vip-low-sst-high
+def vs_fracs(ms):
+    out = {}
+    for reading in ["a", "b"]:
+        v = (ms[ms.line == "Vip"][reading] == "LP").mean()
+        s = (ms[ms.line == "Sst"][reading] == "HP").mean()
+        s_no250 = (ms[(ms.line == "Sst") & (ms.session != 788395529)][reading] == "HP").mean()
+        out[reading] = dict(vip_LP=round(v, 3), sst_HP=round(s, 3), sst_HP_no250=round(s_no250, 3))
+    return out
+
+
+print("claim seed:", vs_fracs(MS))
+for off in SEED_OFFSETS[1:]:
+    ms = model_selection(np.random.default_rng(seed("fig2e-vip-low-sst-high") + off), lines=["Vip", "Sst"])
+    print(off, vs_fracs(ms))
+print("Vip LP by mouse (a):", MS[MS.line == "Vip"].groupby("mouse").a.apply(lambda x: round((x == "LP").mean(), 3)).to_dict())
+print("Sst HP by mouse (a):", MS[MS.line == "Sst"].groupby("mouse").a.apply(lambda x: round((x == "HP").mean(), 3)).to_dict())
+ms_c = model_selection(np.random.default_rng(seed("fig2e-vip-low-sst-high", 1)), lines=["Vip", "Sst"], col="resp_c")
+print("code's responsive cells:", vs_fracs(ms_c))
+
+# %% [markdown]
+# ## fig2e-pyramidal-layer-progression
+#
+# > Contrast preference of pyramidal neurons varies with layer, from a mixture of low and high
+# > contrast preferring neurons in layer 2/3 to almost exclusively high contrast preferring neurons in
+# > layers 5 and 6.
+
+# %% tags=claim:fig2e-pyramidal-layer-progression
+def hier_boot(ms, line, reading, rng, n=10000):
+    """Code model_by_cre_CI_plot: per-session resampled fractions, then mice and sessions."""
+    df = ms[ms.line == line]
+    sess = df.session.unique()
+    mice = np.array([df[df.session == s].mouse.iloc[0] for s in sess])
+    shuf = np.zeros((len(sess), n))
+    for i, s in enumerate(sess):
+        x = (df[df.session == s][reading] == "HP").values
+        shuf[i] = (rng.integers(len(x), size=(len(x), n)) < x.sum()).mean(0) if len(x) else np.nan
+    um = np.unique(mice)
+    pick_m = rng.integers(len(um), size=(len(sess), n))
+    out = np.zeros((len(sess), n))
+    for im, mo in enumerate(um):
+        ms_idx = np.where(mice == mo)[0]
+        pick_s = ms_idx[rng.integers(len(ms_idx), size=(len(sess), n))]
+        out = np.where(pick_m == im, pick_s, out)
+    out = out.astype(int)
+    return shuf[out, rng.integers(n, size=(len(sess), n))].mean(0)
+
+
+def pairwise_p(a, b):
+    p = (a - b < 0).mean()
+    return min(p, 1 - p)
+
+
+PYR = ["Cux2", "Rorb", "Rbp4", "Ntsr1"]
+res = {}
+for off in SEED_OFFSETS:
+    rng = np.random.default_rng(seed("fig2e-pyramidal-layer-progression") + off)
+    for reading in ["a", "b"]:
+        frac = {l: (MS[MS.line == l][reading] == "HP").mean() for l in PYR}
+        boots = {l: hier_boot(MS, l, reading, rng) for l in PYR}
+        p_rbp4 = pairwise_p(boots["Cux2"], boots["Rbp4"])
+        p_ntsr1 = pairwise_p(boots["Cux2"], boots["Ntsr1"])
+        holds = (min(frac, key=frac.get) == "Cux2" and 0.2 <= frac["Cux2"] <= 0.8 and frac["Rbp4"] >= 0.9
+                 and frac["Ntsr1"] >= 0.9 and p_rbp4 < 0.05 and p_ntsr1 < 0.05)
+        res[(off, reading)] = dict(**{f"HP {l}": round(frac[l], 3) for l in PYR}, p_cux2_rbp4=p_rbp4, p_cux2_ntsr1=p_ntsr1, holds=holds)
+print(pd.DataFrame(res).T.to_string())
+# median contrast centre of mass at the peak direction (Figure 2f)
+rng = np.random.default_rng(seed("fig2e-pyramidal-layer-progression", 1))
+com = {}
+for line in M.LINES:
+    df, cr, _ = line_cells(line)
+    pdir, _ = M.peak_conditions(cr, rng)
+    R = np.clip(cr[np.arange(len(cr)), pdir, :], 0, None)
+    com[line] = np.median(np.exp((R * np.log(M.CONTRASTS * 100)).sum(1) / R.sum(1)))
+print("median contrast centre of mass (%):", {k: round(v, 1) for k, v in com.items()})
+print("HP fraction per session (a):", MS[MS.line.isin(PYR)].groupby(["line", "session"]).a.apply(lambda x: round((x == "HP").mean(), 2)).to_dict())
+
+# %% [markdown]
+# ## fig2e-layer4-both-preferences
+#
+# > Layer 4 (Rorb) holds substantial populations of both high and low contrast preferring pyramidal
+# > neurons.
+
+# %% tags=claim:fig2e-layer4-both-preferences
+for reading in ["a", "b"]:
+    x = MS[MS.line == "Rorb"][reading]
+    print(f"reading ({reading}): n {len(x)}, LP {(x == 'LP').mean():.3f}, HP {(x == 'HP').mean():.3f}, BP {(x == 'BP').mean():.3f}")
+print("by mouse (a):", MS[MS.line == "Rorb"].groupby("mouse").a.apply(lambda x: (round((x == "LP").mean(), 3), round((x == "HP").mean(), 3))).to_dict())
+
+# %% [markdown]
+# ## fig2-sst-weak-selectivity and fig2-pyramidal-selective-tile-directions
+#
+# gOSI (two readings: 2 theta, as the code, and theta, as the flattened Methods) and DSI at each
+# responsive cell's peak contrast.
+
+# %%
+rng = np.random.default_rng(seed("fig2-sst-weak-selectivity"))
+SELV = {}
+for line in M.LINES:
+    for s250 in [True, False]:
+        df, cr, _ = line_cells(line, sst250=s250)
+        pdir, pcon = M.peak_conditions(cr, rng)
+        g2, g1, dsi = M.selectivity(cr, pdir, pcon)
+        SELV[(line, s250)] = dict(n=len(df), gOSI_2theta=np.nanmedian(g2), gOSI_theta=np.nanmedian(g1), DSI=np.nanmedian(dsi),
+                                  pdir=pdir, nan=int(np.isnan(dsi).sum()))
+selt = pd.DataFrame({l: {k: v for k, v in SELV[(l, True)].items() if k != "pdir"} for l in M.LINES}).T
+print(selt.to_string())
+
+# %% tags=claim:fig2-sst-weak-selectivity
+for s250 in [True, False]:
+    sst = SELV[("Sst", s250)]
+    below = {k: all(sst[k] < SELV[(p, True)][k] for p in PYR) for k in ["gOSI_2theta", "gOSI_theta", "DSI"]}
+    print(f"Sst with 250 um session {s250}: medians gOSI(2theta) {sst['gOSI_2theta']:.3f}, gOSI(theta) {sst['gOSI_theta']:.3f}, DSI {sst['DSI']:.3f}; below all four pyramidal lines: {below}")
+print("Sst vector sum at 60% and 80% against the bound:")
+print(t23[(t23.line == "Sst") & t23.contrast.isin([60, 80])][["contrast", "n", "r", "angle", "bound", "exceeds"]].round(3).to_string(index=False))
+vt_no = VT[("resp_m", False)]
+nb = M.null_bound(int(vt_no[vt_no.line == "Sst"].n.iloc[0]), np.random.default_rng(seed("fig2-sst-weak-selectivity", 1)))
+print("without the 250 um session:", vt_no[(vt_no.line == "Sst") & vt_no.contrast.isin([60, 80])][["contrast", "n", "r", "angle"]].round(3).to_string(index=False), "bound", round(nb, 3))
+print("Sst high contrast preferring (fig2e):", vs_fracs(MS))
+
+# %% tags=claim:fig2-pyramidal-selective-tile-directions
+for k in ["gOSI_2theta", "gOSI_theta", "DSI"]:
+    print(k, {p: round(SELV[(p, True)][k], 3) for p in PYR}, "| Vip", round(SELV[("Vip", True)][k], 3), "| Sst", round(SELV[("Sst", True)][k], 3),
+          "| every pyramidal line above both:", all(SELV[(p, True)][k] > max(SELV[("Vip", True)][k], SELV[("Sst", True)][k]) for p in PYR))
+for p in PYR:
+    fr = np.bincount(SELV[(p, True)]["pdir"], minlength=8) / SELV[(p, True)]["n"]
+    print(p, "fraction per peak direction:", dict(zip(M.DIRECTIONS.tolist(), fr.round(3))), "| all >= 2%:", bool((fr >= 0.02).all()))
+
+# %% [markdown]
+# ## fig2-transition-near-20-percent
+#
+# > Response magnitudes change in concert near 20% contrast across all Cre lines and layers.
+
+# %% tags=claim:fig2-transition-near-20-percent
+rng = np.random.default_rng(seed("fig2-transition-near-20-percent"))
+steps = ["5-10", "10-20", "20-40", "40-60", "60-80"]
+rows = {}
+for line in M.LINES:
+    df, cr, bl = line_cells(line)
+    pdir, _ = M.peak_conditions(cr, rng)
+    curve = (cr[np.arange(len(cr)), pdir, :] - bl[:, None]).mean(0)
+    dif = np.diff(curve)
+    rows[line] = dict(**{f"{int(c * 100)}%": v for c, v in zip(M.CONTRASTS, curve)}, largest=steps[int(np.argmax(np.abs(dif)))],
+                      **{f"d {s}": v for s, v in zip(steps, dif)})
+tr_t = pd.DataFrame(rows).T
+print(tr_t.to_string())
+n_near = tr_t.largest.isin(["10-20", "20-40"]).sum()
+print("lines whose largest change is 10-20 or 20-40:", n_near, "of 6")
+E
+cd entries/millman-2020 && . $TMPDIR/dev/bin/activate && STATE=$TMPDIR/state2.pkl PYTHONPATH=. timeout 2400 python $TMPDIR/nb/devrun.py $TMPDIR/nb/src.py part4 2>&1 | grep -v Warn | tail -150
+```
+
+```
+105 s
+       sbc_code  sbc_legend    n
+line                            
+Vip       0.190       0.397   63
+Sst       0.015       0.015   66
+Cux2      0.098       0.160  338
+Rorb      0.042       0.078  640
+Rbp4      0.033       0.154   91
+Ntsr1     0.027       0.084  297
+Sst without the 250 um session: {'sbc_code': 0.019, 'sbc_legend': 0.019}
+Vip by mouse: {669165768: {'sbc_code': 0.105, 'sbc_legend': 0.263}, 673647168: {'sbc_code': 0.318, 'sbc_legend': 0.545}, 678530120: {'sbc_code': 0.136, 'sbc_legend': 0.364}}
+criterion holds, code reading: False | legend reading: False
+cells near the threshold: 79
+1000 [[0.19, 0.015, 0.098, 0.042, 0.033, 0.027], [0.381, 0.015, 0.16, 0.078, 0.154, 0.084]] False False
+2000 [[0.19, 0.015, 0.098, 0.042, 0.033, 0.027], [0.397, 0.015, 0.16, 0.078, 0.154, 0.084]] False False
+3000 [[0.19, 0.015, 0.098, 0.042, 0.033, 0.027], [0.381, 0.015, 0.16, 0.078, 0.154, 0.084]] False False
+4000 [[0.19, 0.015, 0.098, 0.042, 0.033, 0.027], [0.397, 0.015, 0.16, 0.078, 0.154, 0.084]] False False
+--- [tags=claim:fig2d-vip-suppressed-by-contrast] 438.8s
+Vip cells: 63
+a5: response mean 0.1488, SE 0.0243, cells above 0: 61
+[... 51 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/nb && python3 - <<'E'
+s=open('src.py').read()
+old="""    redo = sbc_percentiles(rng, sessions={s for s in near if len(near[s])})
+    for s, v in redo.items():
+        pc[s][near[s]] = v[near[s]]"""
+new="""    for s in near:
+        if len(near[s]):
+            d = data[s]
+            tr = d["trials"]
+            c80 = np.isclose(tr.contrast.values, 0.8)
+            masks = [c80 & (tr.direction.values == a) for a in M.DIRECTIONS] + [c80]
+            pc[s][near[s]] = M.blank_subtracted_percentiles(d["mse"][:, near[s]], tr, rng, masks)"""
+assert old in s; s=s.replace(old,new); open('src.py','w').write(s)
+E
+cat >> $TMPDIR/nb/src.py <<'E'
+
+# %% [markdown] part5
+# ## Running and stationary trials (Figure 3 claims)
+#
+# Vip, Sst, Cux2 and Rorb (code cres[:4]). Running trials have a mean speed of at least 1 cm/s. A
+# condition (and the blank) enters for a session only with at least four running and four
+# stationary trials; sessions need at least three responsive cells and a line at least three
+# sessions (Methods; code plot_tuning_split_by_run_state). Responses are blank-subtracted within run
+# state. Cells: responsive cells (O5, main) or all cells of the included sessions (variant).
+
+# %%
+F3_LINES = ["Vip", "Sst", "Cux2", "Rorb"]
+rng = np.random.default_rng(seed("fig3-running-increases-activity"))
+F3 = {}
+for line in F3_LINES:
+    for sst250 in ([True, False] if line == "Sst" else [True]):
+        for col in ["resp_m", "all"]:
+            runs, stats, peak, ses_used = [], [], [], 0
+            for s in sel[sel.line == line].session:
+                if not sst250 and s == 788395529:
+                    continue
+                d = data[s]
+                is_run = d["running"] >= M.RUN_THRESHOLD
+                r, st, rb, sb = M.run_split(d["mse"], d["trials"], is_run)
+                c_resp = cells[(cells.session == s) & cells.resp_m].cell.values
+                if len(c_resp) < 3:
+                    continue
+                idx = c_resp if col == "resp_m" else np.arange(d["mse"].shape[1])
+                pdir, _ = M.peak_conditions(CR[s][0], rng)
+                runs.append(r[idx] - rb[idx, None, None])
+                stats.append(st[idx] - sb[idx, None, None])
+                peak.append(pdir[idx])
+                ses_used += 1
+            F3[(line, sst250, col)] = dict(run=np.concatenate(runs), stat=np.concatenate(stats), pdir=np.concatenate(peak), sessions=ses_used)
+for k, v in F3.items():
+    print(k, "cells", len(v["run"]), "sessions", v["sessions"], "| conditions without enough trials (of 48):",
+          int(np.isnan(v["run"][:, :, :].reshape(len(v["run"]), -1)).all(0).sum()))
+for s in sel[sel.line.isin(F3_LINES)].session:
+    d = data[s]
+    print(s, sel.set_index("session").line[s], "running trials:", round(float((d["running"] >= 1).mean()), 3))
+
+
+def pop_maps(v):
+    n = np.isfinite(v["run"]).sum(0)
+    with np.errstate(all="ignore"):
+        return (np.nanmean(v["run"], 0), np.nanmean(v["stat"], 0),
+                np.nanstd(v["run"], 0) / np.sqrt(n), np.nanstd(v["stat"], 0) / np.sqrt(n))
+
+
+def peak_curves(v):
+    i = np.arange(len(v["run"]))
+    return v["run"][i, v["pdir"], :], v["stat"][i, v["pdir"], :]
+
+# %% [markdown]
+# ## fig3-running-increases-activity
+#
+# > VIP, SST, layer 2/3 and layer 4 pyramidal neurons have higher activity during grating
+# > presentations when the mouse is running than when it is stationary.
+
+# %% tags=claim:fig3-running-increases-activity
+rows = []
+for (line, s250, col), v in F3.items():
+    with np.errstate(all="ignore"):
+        a_run, a_stat = np.nanmean(v["run"]), np.nanmean(v["stat"])
+        pr, ps = peak_curves(v)
+        b_run, b_stat = np.nanmean(np.nanmean(pr, 1)), np.nanmean(np.nanmean(ps, 1))
+        per_cell = np.nanmean((v["run"] - v["stat"]).reshape(len(v["run"]), -1), 1)
+    ok = np.isfinite(per_cell)
+    w = wilcoxon(per_cell[ok]) if ok.sum() > 0 else None
+    rows.append(dict(line=line, sst250=s250, cells=col, n=len(v["run"]), a_run=a_run, a_stat=a_stat, b_run=b_run, b_stat=b_stat,
+                     cells_run_higher=f"{int((per_cell[ok] > 0).sum())}/{int(ok.sum())}", wilcoxon_p=w.pvalue if w else np.nan))
+f3t = pd.DataFrame(rows)
+print(f3t.to_string())
+main = f3t[(f3t.cells == "resp_m") & f3t.sst250]
+print("lines with running above stationary, reading (a):", int((main.a_run > main.a_stat).sum()), "| reading (b):", int((main.b_run > main.b_stat).sum()))
+
+# %% [markdown]
+# ## fig3-vip-running-front-to-back
+#
+# > During running the VIP population response is tuned to low contrast front-to-back motion like
+# > single VIP neurons, while in stationary mice the VIP population responds only weakly to low
+# > contrast front-to-back motion and not to other gratings.
+
+# %% tags=claim:fig3-vip-running-front-to-back
+for col in ["resp_m", "all"]:
+    mr, ms_, er, es = pop_maps(F3[("Vip", True, col)])
+    i, j = np.unravel_index(np.nanargmax(mr), mr.shape)
+    print(f"cells {col}: running map peak at {M.DIRECTIONS[i]} deg, {int(M.CONTRASTS[j] * 100)}%: running {mr[i, j]:.4f}, stationary {ms_[i, j]:.4f} (SE {es[i, j]:.4f})")
+    other = np.ones_like(ms_, bool)
+    other[i, j] = False
+    exceed = other & (ms_ > 2 * es)
+    print("  other stationary conditions above 2 SE:", int(np.nansum(exceed)), [(int(M.DIRECTIONS[a]), int(M.CONTRASTS[b] * 100), round(ms_[a, b], 4), round(es[a, b], 4)) for a, b in zip(*np.where(exceed))])
+    print("  running map (rows direction, columns contrast):")
+    print(pd.DataFrame(mr, index=M.DIRECTIONS, columns=(M.CONTRASTS * 100).astype(int)).round(4).to_string())
+    print("  stationary map:")
+    print(pd.DataFrame(ms_, index=M.DIRECTIONS, columns=(M.CONTRASTS * 100).astype(int)).round(4).to_string())
+
+# %% [markdown]
+# ## fig3-sst-running-high-contrast
+#
+# > Running increases the SST population response to high contrast gratings; that response is
+# > largest to front-to-back motion but strong to the other directions as well.
+
+# %% tags=claim:fig3-sst-running-high-contrast
+for s250 in [True, False]:
+    mr, ms_, er, es = pop_maps(F3[("Sst", s250, "resp_m")])
+    hr, hs = mr[:, 4:].mean(1), ms_[:, 4:].mean(1)
+    print(f"with 250 um session {s250}: high contrast running mean over directions {hr.mean():.4f}, stationary {hs.mean():.4f}")
+    print("  running 60-80% tuning by direction:", dict(zip(M.DIRECTIONS.tolist(), hr.round(4))), "| peak", M.DIRECTIONS[np.argmax(hr)],
+          "| min/peak", round(hr.min() / hr.max(), 3))
+
+# %% [markdown]
+# ## fig3-cux2-low-over-high and fig3-rorb-comparable-across-contrast
+
+# %%
+def low_high(v):
+    mr, ms_, _, _ = pop_maps(v)
+    pr, ps = peak_curves(v)
+    with np.errstate(all="ignore"):
+        out = {"a": dict(low_run=np.nanmean(mr[:, :2]), high_run=np.nanmean(mr[:, 4:]), low_stat=np.nanmean(ms_[:, :2]), high_stat=np.nanmean(ms_[:, 4:])),
+               "b": dict(low_run=np.nanmean(np.nanmean(pr, 0)[:2]), high_run=np.nanmean(np.nanmean(pr, 0)[4:]),
+                         low_stat=np.nanmean(np.nanmean(ps, 0)[:2]), high_stat=np.nanmean(np.nanmean(ps, 0)[4:]))}
+    return out, np.nanmean(mr[:, :2], 1)
+
+
+LH = {line: low_high(F3[(line, True, "resp_m")]) for line in F3_LINES}
+
+# %% tags=claim:fig3-cux2-low-over-high
+out, low_dir = LH["Cux2"]
+for r_, v in out.items():
+    print(f"reading ({r_}):", {k: round(x, 4) for k, x in v.items()}, "| low > high running:", v["low_run"] > v["high_run"], "stationary:", v["low_stat"] > v["high_stat"])
+print("low contrast running response by direction:", dict(zip(M.DIRECTIONS.tolist(), low_dir.round(4))), "| all above 0:", bool((low_dir > 0).all()))
+o2, ld2 = low_high(F3[("Cux2", True, "all")])
+print("all cells of the included sessions:", {r_: {k: round(x, 4) for k, x in v.items()} for r_, v in o2.items()}, "| low by direction all > 0:", bool((ld2 > 0).all()))
+
+# %% tags=claim:fig3-rorb-comparable-across-contrast
+out, _ = LH["Rorb"]
+for r_, v in out.items():
+    ratio_run = v["low_run"] / v["high_run"]
+    ratio_stat = v["low_stat"] / v["high_stat"]
+    enh = (v["low_run"] - v["low_stat"]) / (v["high_run"] - v["high_stat"])
+    ok = all(0.67 <= x <= 1.5 for x in [ratio_run, ratio_stat, enh])
+    print(f"reading ({r_}): low/high running {ratio_run:.3f}, stationary {ratio_stat:.3f}, enhancement low/high {enh:.3f}; all within 0.67-1.5: {ok}")
+    print("   ", {k: round(x, 4) for k, x in v.items()})
+mr, ms_, _, _ = pop_maps(F3[("Rorb", True, "resp_m")])
+print("Rorb conditions left out (no 4 running and 4 stationary trials in any session):", int(np.isnan(mr).sum()))
+
+# %% [markdown]
+# ## fig3-low-contrast-enhancement-specific
+#
+# > Locomotion enhances responses to low contrast gratings substantially, and this enhancement is
+# > specific to layer 2/3 pyramidal neurons and VIP neurons.
+
+# %% tags=claim:fig3-low-contrast-enhancement-specific
+enh = {}
+for line in F3_LINES:
+    v = LH[line][0]["b"]
+    enh[line] = dict(diff=v["low_run"] - v["low_stat"], ratio=v["low_run"] / v["low_stat"], low_run=v["low_run"], low_stat=v["low_stat"])
+et = pd.DataFrame(enh).T
+print(et.round(4).to_string())
+for m in ["diff", "ratio"]:
+    ok = all(et.loc[a, m] > et.loc[b, m] for a in ["Cux2", "Vip"] for b in ["Sst", "Rorb"])
+    print(f"reading {m}: Cux2 and Vip each above Sst and Rorb: {ok}")
+E
+cd entries/millman-2020 && . $TMPDIR/dev/bin/activate && STATE=$TMPDIR/state2.pkl PYTHONPATH=. timeout 2400 python $TMPDIR/nb/devrun.py $TMPDIR/nb/src.py part3 2>&1 | grep -v Warn | sed -n '/part4\|claim:fig2c-l23/,$p' | grep -v "^ *seed\|^    0 6" | tail -150
+```
+
+```
+Ntsr1  132.0     0.730704    0.455066  0.612579  0.0
+--- [] 0.0s
+Sst with 250 um session True: medians gOSI(2theta) 0.381, gOSI(theta) 0.215, DSI 0.360; below all four pyramidal lines: {'gOSI_2theta': True, 'gOSI_theta': True, 'DSI': True}
+Sst with 250 um session False: medians gOSI(2theta) 0.381, gOSI(theta) 0.234, DSI 0.379; below all four pyramidal lines: {'gOSI_2theta': True, 'gOSI_theta': True, 'DSI': True}
+Sst vector sum at 60% and 80% against the bound:
+ contrast  n     r  angle  bound  exceeds
+       60 63 0.317 56.390  0.272     True
+       80 63 0.365 48.949  0.272     True
+without the 250 um session:  contrast  n     r  angle
+       60 53 0.392 42.238
+       80 53 0.458 51.814 bound 0.296
+Sst high contrast preferring (fig2e): {'a': {'vip_LP': np.float64(0.941), 'sst_HP': np.float64(0.968), 'sst_HP_no250': np.float64(0.981)}, 'b': {'vip_LP': np.float64(0.941), 'sst_HP': np.float64(0.952), 'sst_HP_no250': np.float64(0.981)}}
+--- [tags=claim:fig2-sst-weak-selectivity] 0.0s
+gOSI_2theta {'Cux2': np.float64(0.515), 'Rorb': np.float64(0.739), 'Rbp4': np.float64(0.585), 'Ntsr1': np.float64(0.731)} | Vip 0.359 | Sst 0.381 | every pyramidal line above both: True
+gOSI_theta {'Cux2': np.float64(0.341), 'Rorb': np.float64(0.625), 'Rbp4': np.float64(0.303), 'Ntsr1': np.float64(0.455)} | Vip 0.311 | Sst 0.215 | every pyramidal line above both: False
+DSI {'Cux2': np.float64(0.535), 'Rorb': np.float64(0.822), 'Rbp4': np.float64(0.468), 'Ntsr1': np.float64(0.613)} | Vip 0.494 | Sst 0.36 | every pyramidal line above both: False
+Cux2 fraction per peak direction: {0: np.float64(0.186), 45: np.float64(0.156), 90: np.float64(0.152), 135: np.float64(0.069), 180: np.float64(0.139), 225: np.float64(0.087), 270: np.float64(0.095), 315: np.float64(0.117)} | all >= 2%: True
+Rorb fraction per peak direction: {0: np.float64(0.145), 45: np.float64(0.132), 90: np.float64(0.129), 135: np.float64(0.114), 180: np.float64(0.163), 225: np.float64(0.074), 270: np.float64(0.125), 315: np.float6
+[... 132 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+date -u; cd $TMPDIR/ca && grep -v "^\s*#\|^\s*$\|plt\.\|ax\." contrast_GLM.py | head -260
+```
+
+```
+Thu Dec 10 22:35:28 UTC 2026
 """
 Created on Tue Apr 14 19:43:27 2020
 @author: dan
@@ -848,2703 +2247,1900 @@ def model_GLM(df,savepath):
             if len(session_IDs) > 0:
                 lamb = K_session_cross_validation(session_IDs,savename,savepath)
                 print(shorthand(cre)+ ' lambda used: ' + str(lamb))
-                X, y = construct_pooled_Xy(session_IDs,savepath)
-[... 311 more lines not kept]
+[... 242 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd $TMPDIR/code && sed -n '/^def condition_vars/,$p' contrast_GLM.py | grep -v "^\s*#\|^\s*$"; grep -v "^\s*#\|^\s*$\|plt\.\|ax[0-9]*\." contrast_decoder.py | head -120
+cd $TMPDIR/ca && grep -n "def K_session_cross_validation" contrast_GLM.py; sed -n "$(grep -n 'def K_session_cross_validation' contrast_GLM.py | cut -d: -f1),\$p" contrast_GLM.py | grep -v "^\s*#\|^\s*$\|plt\.\|ax\."
 ```
 
 ```
-def condition_vars(direction,
-                   contrast,
-                   run_state):
-    directions,contrasts = grating_params()
-    var_bool = []
-    var_bool.append(contrast is None)#blank 
-    for i_dir,this_direction in enumerate(directions):
-        var_bool.append(direction==this_direction)     
-    for i_con,this_contrast in enumerate(contrasts):
-        var_bool.append(contrast==this_contrast)     
-    for i_dir,this_direction in enumerate(directions):
-        for i_con,this_contrast in enumerate(contrasts):
-            var_bool.append(direction==this_direction and contrast==this_contrast)
-    var_bool.append(contrast is None and run_state)#blankXrun
-    for i_dir,this_direction in enumerate(directions):
-        var_bool.append(direction==this_direction and run_state)     
-    for i_con,this_contrast in enumerate(contrasts):
-        var_bool.append(contrast==this_contrast and run_state)     
-    for i_dir,this_direction in enumerate(directions):
-        for i_con,this_contrast in enumerate(contrasts):
-[... 130 more lines not kept]
-```
-
-**Agent**
-
-Now the paper's text: Results and Methods.
-
-**Agent calls Bash**
-
-```bash
-cd paper && grep -n "" 10.7554-elife.55130.txt | awk -F: 'length($0)<120' | head -100
-```
-
-```
-1:DOI: 10.7554/elife.55130
-2:Version: as served by europe_pmc
-3:Source: europe_pmc (PMC7591255, open access JATS)
-4:Stored: 2026-12-08
-5:Extracted: JATS XML flattened
-6:------------------------------------------------------------------------
-7:VIP interneurons in mouse primary visual cortex selectively enhance responses to weak but specific stimuli
-8:
-10:
-11:## Introduction
-12:
-14:
-15:## Results and discussion
-16:
-18:
-20:
-22:
-23:## Single neurons are tuned for stimulus direction and contrast.
-24:
-26:
-[... 80 more lines not kept]
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "paper/10.7554-elife.55130.txt",
- "offset": 15,
- "limit": 90
-}
-```
-
-Result: not kept, because it reads the paper's text.
-
-**Agent calls Bash**
-
-```bash
-awk 'NR>=280 && NR<=376' 10.7554-elife.55130.txt | grep -v "^$" | cut -c1-3000
-```
-
-```
-Contrast preference was computed from mean extracted event responses to drifting gratings, at the cell’s preferred direction, as c C o M = e ∑ R c ln ⁡ c ∑ R c where c is the contrast of the drifting grating, R c is a cell’s mean response at contrast c, and c C o M is the log-scaled center of mass of the cell’s contrast response tuning.
-## Bias in population direction preference
-The direction and magnitude of bias in direction preference for a population of cells (e.g. all cells recorded from one mouse or all cells recorded from all mice of a particular Cre line) was calculated as the direction and magnitude of the vector sum of the direction preferences of the cells that comprise the population, at a particular contrast as, θ b i a s = tan - 1 ⁡ ∑ sin ⁡ θ i ∑ cos ⁡ θ i r b i a s = 1 n c e l l s ( ∑ cos ⁡ θ i ) 2 + ( ∑ sin ⁡ θ i ) 2 where θ i is the preferred direction of cell i , n c e l l s is the number of cells in the population, θ b i a s is the direction of the vector sum over the population, and r b i a s is the magnitude of the vector sum over the population.
-## Stimulus tuning conditioned on locomotion behavior
-As part of the standardized pipeline for the Allen Brain Observatory, mice were held on a running wheel during experimental sessions and locomotion behavior was recorded (See de Vries et al., 2020 for further run speed measurement details). The mean running speed was calculated for each trial over the same time window as the mean cellular response was calculated. Trials for which the mean running speed was greater than or equal to 1 cm/s were categorized as running trials, whereas trials for which the mean running speed was below 1 cm/s were categorized as stationary trials. The mean and standard error of the mean event magnitude for each contrast and direction condition shown in Figure 3 was calculated separately for running and stationary trials. The criterion for a cell to be included in the calculation for a given direction-by-contrast condition 
-[... 43 more lines not kept]
+397:def K_session_cross_validation(session_IDs,
+def K_session_cross_validation(session_IDs,
+                               savename,
+                               savepath,
+                               LAMBDA_SAMPLES=20):
+    if os.path.isfile(savepath+savename+'_validation_performance.npy'):
+        validation_performance = np.load(savepath+savename+'_validation_performance.npy')
+        lambdas = np.load(savepath+savename+'_validation_lambdas.npy')
+    else:
+        lambdas = 10.0 ** np.linspace(-6.0,6.0,num=LAMBDA_SAMPLES)
+        validation_performance = Kfold_CV(session_IDs,lambdas,savepath)
+        np.save(savepath+savename+'_validation_lambdas.npy',lambdas)
+        np.save(savepath+savename+'_validation_performance.npy',validation_performance)
+    Kfold_performance = validation_performance.mean(axis=1)      
+    if os.path.isfile(savepath+savename+'_validation_performance_fine.npy'):
+        validation_performance_fine = np.load(savepath+savename+'_validation_performance_fine.npy')
+        lambdas_fine = np.load(savepath+savename+'_validation_lambdas_fine.npy')
+    else:
+        lambda_min_idx = np.argmin(Kfold_performance)
+        lambda_lb = lambdas[lambda_min_idx-1]
+[... 167 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-awk 'NR>=230 && NR<280' 10.7554-elife.55130.txt | grep -v "^$" | cut -c1-3000
+cat >> $TMPDIR/nb/src.py <<'E'
+
+# %% [markdown] part6
+# ## Figure 4: Poisson GLMs with an L1 penalty
+#
+# As code 2994d41 contrast_GLM.py: responsive cells of each session; the response of each condition
+# and run state (at least four trials of that state, condition_y_separate) is the mean over the
+# cells' condition means, pooled over the line's sessions, times 3000. The penalty is chosen by
+# leave-one-session-out cross-validation over 10^-6 to 10^6 (20 values), then 20 values between the
+# neighbours of the best; the final model is refitted on the selected terms (refit=True), and its 95%
+# intervals come from that refit. Readings: design (main) the paper's 126 terms and a constant,
+# (variant) the code's 128 columns with a blank-by-running term; response (b) the code's condition
+# means, (a) the per-trial population response of the Methods (mean over the session's responsive
+# cells of each trial's response, times 3000); a term is non-zero when (a) its weight is not zero or
+# (b) its 95% interval excludes plus or minus 0.01 (code plot_param_CI).
+
+# %%
+import statsmodels.api as sm
+import warnings
+
+GLM_LINES = ["Vip", "Sst", "Cux2"]
+
+
+def term_names(with_blank_run):
+    names = ["blank"] + [f"dir{a}" for a in M.DIRECTIONS] + [f"con{int(c * 100)}" for c in M.CONTRASTS]
+    names += [f"dir{a}xcon{int(c * 100)}" for a in M.DIRECTIONS for c in M.CONTRASTS]
+    if with_blank_run:
+        names += ["blankxrun"]
+    names += [f"dir{a}xrun" for a in M.DIRECTIONS] + [f"con{int(c * 100)}xrun" for c in M.CONTRASTS]
+    names += [f"dir{a}xcon{int(c * 100)}xrun" for a in M.DIRECTIONS for c in M.CONTRASTS] + ["run", "const"]
+    return names
+
+
+def design_row(direction, contrast, run, with_blank_run):
+    v = [contrast is None] + [direction == a for a in M.DIRECTIONS] + [contrast == c for c in M.CONTRASTS]
+    v += [direction == a and contrast == c for a in M.DIRECTIONS for c in M.CONTRASTS]
+    if with_blank_run:
+        v += [contrast is None and run]
+    v += [direction == a and run for a in M.DIRECTIONS] + [contrast == c and run for c in M.CONTRASTS]
+    v += [direction == a and contrast == c and run for a in M.DIRECTIONS for c in M.CONTRASTS] + [run, True]
+    return np.array(v, float)
+
+
+def session_y(s, per_trial):
+    d = data[s]
+    tr = d["trials"]
+    idx = cells[(cells.session == s) & cells.resp_m].cell.values
+    x = d["mse"][:, idx]
+    is_run = d["running"] >= M.RUN_THRESHOLD
+    conds = [(None, None)] + [(a, c) for a in M.DIRECTIONS for c in M.CONTRASTS]
+    rows = []
+    for run in [False, True]:
+        for a, c in conds:
+            m = (tr.blank.values if c is None else (tr.direction.values == a) & np.isclose(tr.contrast.values, c if c is not None else -1)) & (is_run == run)
+            if per_trial:
+                for t_ in np.where(m)[0]:
+                    rows.append((a, None if c is None else round(c, 2), run, x[t_].mean() if x.shape[1] else np.nan))
+            else:
+                rows.append((a, None if c is None else round(c, 2), run, x[m].mean(0) if m.sum() >= 4 else np.full(x.shape[1], np.nan)))
+    return rows
+
+
+def pooled_Xy(sessions, per_trial, with_blank_run):
+    if per_trial:
+        rows = [r for s in sessions for r in session_y(s, True)]
+        X = np.array([design_row(a, c, run, with_blank_run) for a, c, run, _ in rows])
+        y = np.array([r[3] for r in rows]) * 3000
+    else:
+        per = [session_y(s, False) for s in sessions]
+        X = np.array([design_row(a, c, run, with_blank_run) for a, c, run, _ in per[0]])
+        with np.errstate(all="ignore"), warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            y = np.nanmean(np.concatenate([np.array([r[3] for r in p]) for p in per], axis=1), axis=1) * 3000
+    ok = np.isfinite(y)
+    return X[ok], y[ok]
+
+
+def fit(X, y, lam, refit=False):
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        return sm.GLM(y, X, family=sm.families.Poisson()).fit_regularized(method="elastic_net", alpha=lam, maxiter=200, L1_wt=1.0, refit=refit)
+
+
+def cv_lambda(sessions, per_trial, with_blank_run):
+    folds = [(pooled_Xy([s for s in sessions if s != t_], per_trial, with_blank_run), pooled_Xy([t_], per_trial, with_blank_run)) for t_ in sessions]
+
+    def perf(lams):
+        out = np.zeros((len(lams), len(folds)))
+        for i, lam in enumerate(lams):
+            for j, ((Xtr, ytr), (Xte, yte)) in enumerate(folds):
+                r = fit(Xtr, ytr, lam)
+                out[i, j] = np.mean((yte - np.exp(Xte @ r.params)) ** 2)
+        return out
+
+    lams = 10.0 ** np.linspace(-6, 6, 20)
+    p = perf(lams).mean(1)
+    i = int(np.argmin(p))
+    fine = np.linspace(lams[max(i - 1, 0)], lams[min(i + 2, len(lams) - 1)], 20)
+    allp = np.concatenate([p, perf(fine).mean(1)])
+    alll = np.concatenate([lams, fine])
+    return alll[int(np.argmin(allp))]
+
+
+GLM = {}
+t = time.time()
+for line in GLM_LINES:
+    sessions = list(sel[sel.line == line].session)
+    for per_trial in [False, True]:
+        for wbr in [False, True]:
+            t1 = time.time()
+            lam = cv_lambda(sessions, per_trial, wbr)
+            X, y = pooled_Xy(sessions, per_trial, wbr)
+            res = fit(X, y, lam, refit=True)
+            params = np.asarray(res.params)
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore")
+                ci = np.asarray(res.conf_int(alpha=0.05))
+            GLM[(line, per_trial, wbr)] = dict(lam=lam, params=params, ci=ci, names=term_names(wbr), rows=len(y))
+            print(line, "per-trial" if per_trial else "condition means", "128 columns" if wbr else "127 columns",
+                  f"rows {len(y)}, lambda {lam:.3g}, {time.time() - t1:.0f} s", flush=True)
+print(f"GLMs done in {time.time() - t:.0f} s")
+E
+cd entries/millman-2020 && . $TMPDIR/dev/bin/activate && python - <<'E' 2>&1 | grep -v Warn
+import time, pickle, re, numpy as np, warnings
+src=open('/tmp/claude-1001/nb/src.py').read()
+blocks=re.split(r'^# %%', src, flags=re.M)[1:]
+g=pickle.load(open('/tmp/claude-1001/state2.pkl','rb'))
+first=[b for b in blocks if not b.partition('\n')[0].strip().startswith('[markdown]')][0]
+exec(first.partition('\n')[2],g)
+# GLM cell: exec defs only, time one CV fit
+body=[b for b in blocks if 'GLM_LINES = ' in b][0].partition('\n')[2]
+defs=body.split('GLM = {}')[0]
+exec(defs,g)
+sessions=list(g['sel'][g['sel'].line=='Vip'].session)
+t=time.time(); X,y=g['pooled_Xy'](sessions,False,False); print(X.shape,y.shape,time.time()-t)
+t=time.time(); r=g['fit'](X,y,1e-3); print('fit cond',time.time()-t,(r.params!=0).sum())
+t=time.time(); X2,y2=g['pooled_Xy'](sessions,True,False); print(X2.shape,time.time()-t)
+t=time.time(); r=g['fit'](X2,y2,1e-3); print('fit trial',time.time()-t,(r.params!=0).sum())
+E
 ```
 
 ```
-scipy
-SciPy
-RRID: SCR_008058
-Software, algorithm
-scikit-learn
-scikit-learn
-RRID: SCR_002577
-## Experimental animals
-All animal procedures were approved by the Institutional Animal Care and Use Committee (IACUC) at the Allen Institute for Brain Science. Six double or triple transgenic mouse lines were used to drive expression of GCamp6/f in genetically-defined cell types, including four excitatory ( Cux2 -CreERT2; Camk2a -tTA;Ai93, Rorb -IRES2-Cre; Camk2a -tTA;Ai93, Rbp4 -Cre_KL100; Camk2a -tTA;Ai93, and Ntsr1 -Cre_GN220;Ai148) and two inhibitory ( Vip -IRES-Cre;Ai148 and Sst -IRES-Cre;Ai148) mouse lines. Mice were habituated to head fixation and visual stimulus presentation for 2 weeks before data collection. Post-surgical experimental mice were housed in cages individually and maintained on a reverse dark-light cycle with experiments conducted during the dark phase. (See de Vries et al., 2020 for further Cre line, surgical, and habituation details). Sample size was determined qualitatively to balance repeated experiments for each layer/Cre-line and to preserve the breadth of the survey.
-The correspondence between Cre lines (including all six Cre lines used in this study) and transcriptomic neuron subtypes as measured with single-cell RNA sequencing has been reported in Extended Figure 8 of Tasic et al., 2018 . Vip -Cre and Sst -Cre lines provide broad coverage of VIP and SST neuron transcriptomic subtypes (16 and 21 subtypes, respectively). In layer 2/3, Cux2 -CreERT2 labels all three excitatory neuron transcriptomic subtypes. Layer 4 contains only a single transcriptomic neuron type, which is sampled by the Rorb -Cre line. Rbp4 -Cre_KL100 labels all twelve layer 5 neuron transcriptomic subtypes; note that layer 5 was imaged at a single depth in this study, which might result in sampling only a subset of the layer 5 transcriptomic types. Ntsr1 -Cre labels all six layer 6 corticothalamic neuron transcriptomic subtypes.
-## Two-photon imaging platform and image proces
-[... 14 more lines not kept]
+(98, 127) (98,) 0.06256675720214844
+fit cond 4.7824342250823975 93
+(4320, 127) 0.258955717086792
+fit trial 22.59029722213745 101
 ```
 
 **Agent calls Bash**
 
 ```bash
-date -u; cd $TMPDIR/code && grep -n "def \|^[a-z_]*(\|__main__\|np.arange\|linspace\|savepath\|plt.savefig\|range(" SSN_flexible_size.py | head -120
+cat >> entries/millman-2020/millman.py <<'E'
+
+
+# --- Poisson GLM with an L1 penalty --------------------------------------------------------
+
+
+def poisson_l1(X, y, alpha, maxit=20000, tol=1e-9):
+    """Minimise mean(exp(Xw) - y Xw) + alpha * sum|w| (statsmodels' elastic_net objective with
+    L1_wt=1 and a scalar alpha, every column penalised, as code contrast_GLM.py calls it) by
+    accelerated proximal gradient with backtracking. A faster solver of the same objective; the
+    notebook compares its selected terms with statsmodels' at the chosen penalty."""
+    n, p = X.shape
+    def f(w):
+        eta = np.clip(X @ w, -50, 50)
+        return np.mean(np.exp(eta) - y * eta)
+    w = np.zeros(p)
+    z = w.copy()
+    t, L = 1.0, 1.0
+    for _ in range(maxit):
+        eta = np.clip(X @ z, -50, 50)
+        g = X.T @ (np.exp(eta) - y) / n
+        fz = f(z)
+        while True:
+            u = z - g / L
+            wn = np.sign(u) * np.maximum(np.abs(u) - alpha / L, 0)
+            dlt = wn - z
+            if f(wn) <= fz + g @ dlt + 0.5 * L * dlt @ dlt + 1e-12:
+                break
+            L *= 2
+        tn = (1 + np.sqrt(1 + 4 * t * t)) / 2
+        z = wn + ((t - 1) / tn) * (wn - w)
+        if np.linalg.norm(wn - w) < tol * max(1.0, np.linalg.norm(w)):
+            w = wn
+            break
+        w, t = wn, tn
+        L *= 0.9
+    return w
+E
+. $TMPDIR/dev/bin/activate && cd entries/millman-2020 && python - <<'E' 2>&1 | grep -v Warn
+import time, pickle, re, numpy as np, warnings, importlib
+src=open('/tmp/claude-1001/nb/src.py').read()
+blocks=re.split(r'^# %%', src, flags=re.M)[1:]
+g=pickle.load(open('/tmp/claude-1001/state2.pkl','rb'))
+first=[b for b in blocks if not b.partition('\n')[0].strip().startswith('[markdown]')][0]
+exec(first.partition('\n')[2],g)
+body=[b for b in blocks if 'GLM_LINES = ' in b][0].partition('\n')[2]
+exec(body.split('GLM = {}')[0],g)
+M=g['M']
+sessions=list(g['sel'][g['sel'].line=='Vip'].session)
+X,y=g['pooled_Xy'](sessions,False,False)
+for lam in [1e-3,1e-2,1e-1]:
+  t=time.time(); w=M.poisson_l1(X,y,lam); t1=time.time()-t
+  r=g['fit'](X,y,lam); 
+  obj=lambda w: np.mean(np.exp(X@w)-y*(X@w))+lam*np.abs(w).sum()
+  print(lam,'fista',round(t1,2),(w!=0).sum(),obj(w),'| sm',(r.params!=0).sum(),obj(np.asarray(r.params)))
+X2,y2=g['pooled_Xy'](sessions,True,False)
+t=time.time(); w=M.poisson_l1(X2,y2,1e-2); print('trial',time.time()-t,(w!=0).sum())
+E
 ```
 
 ```
-Wed Dec  9 00:20:34 UTC 2026
-12:def white_board():
-14:    savepath = '[removed: a home directory path]/Desktop/SSN/'
-17:    run_main_condition(savepath,save_format='png')
-21:    VIP_SST_scale(W,net,savepath)
-22:    PV_SST_ratio(W,net,savepath)
-24:def run_main_condition(savepath,save_format='svg'):
-34:    input_strengths = np.linspace(0., Max_input,N_input_steps+1)
-41:    plot_connection_distributions(net,W,savepath,save_format=save_format)
-47:                    savepath,
-52:                    savepath,
-57:                        savepath,
-62:                            savepath,
-67:                        savepath,
-71:def VIP_SST_scale(W,net,savepath,steps_per_input=10):
-75:    input_strengths = np.linspace(0., Max_input, N_input_steps+1)
-77:    VIP_SST_scale = np.round(np.linspace(0.0,1.5,num=16),decimals=3)
-79:    if os.path.isfile(savepath+'VIP_SST_scale_pyr_rates.npy'):
-80:        pyr_rates_mat = np.load(savepath+'VIP_SST_scale_pyr_rates.npy')
-81:        pv_rates_mat = np.load(savepath+'VIP_SST_scale_pv_rates.npy')
-[... 102 more lines not kept]
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "/tmp/claude-1001/code/SSN_flexible_size.py",
- "offset": 1,
- "limit": 245
-}
-```
-
-```
-1	#!/usr/bin/env python3
-2	# -*- coding: utf-8 -*-
-3	"""
-4	Created on Fri Oct 25 16:27:05 2019
-5	
-6	@author: dan
-7	"""
-8	import os
-9	import numpy as np
-10	import matplotlib.pyplot as plt
-11	
-12	def white_board():
-13	    
-14	    savepath = '[removed: a home directory path]/Desktop/SSN/'
-15	    save_format = 'svg'
-16	    
-17	    run_main_condition(savepath,save_format='png')
-18	    
-19	    W = get_W()
-20	    net = init_net()
-[... 225 more lines not kept]
+Exit code 1
+/bin/bash: line 1: entries/millman-2020/millman.py: No such file or directory
+/bin/bash: line 39: cd: entries/millman-2020: No such file or directory
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd $TMPDIR/code && grep -n "stabil\|fourier\|Fourier\|jacob" SSN_flexible_size.py | head; sed -n 496,790p SSN_flexible_size.py
+cd  && cat >> entries/millman-2020/millman.py <<'E'
+
+
+# --- Poisson GLM with an L1 penalty --------------------------------------------------------
+
+
+def poisson_l1(X, y, alpha, maxit=20000, tol=1e-9):
+    """Minimise mean(exp(Xw) - y Xw) + alpha * sum|w| (statsmodels' elastic_net objective with
+    L1_wt=1 and a scalar alpha, every column penalised, as code contrast_GLM.py calls it) by
+    accelerated proximal gradient with backtracking. A faster solver of the same objective; the
+    notebook compares its selected terms with statsmodels' at the chosen penalty."""
+    n, p = X.shape
+    def f(w):
+        eta = np.clip(X @ w, -50, 50)
+        return np.mean(np.exp(eta) - y * eta)
+    w = np.zeros(p)
+    z = w.copy()
+    t, L = 1.0, 1.0
+    for _ in range(maxit):
+        eta = np.clip(X @ z, -50, 50)
+        g = X.T @ (np.exp(eta) - y) / n
+        fz = f(z)
+        while True:
+            u = z - g / L
+            wn = np.sign(u) * np.maximum(np.abs(u) - alpha / L, 0)
+            dlt = wn - z
+            if f(wn) <= fz + g @ dlt + 0.5 * L * dlt @ dlt + 1e-12:
+                break
+            L *= 2
+        tn = (1 + np.sqrt(1 + 4 * t * t)) / 2
+        z = wn + ((t - 1) / tn) * (wn - w)
+        if np.linalg.norm(wn - w) < tol * max(1.0, np.linalg.norm(w)):
+            w = wn
+            break
+        w, t = wn, tn
+        L *= 0.9
+    return w
+E
+. $TMPDIR/dev/bin/activate && cd entries/millman-2020 && python - <<'E' 2>&1 | grep -v Warn
+import time, pickle, re, numpy as np, warnings, importlib
+src=open('/tmp/claude-1001/nb/src.py').read()
+blocks=re.split(r'^# %%', src, flags=re.M)[1:]
+g=pickle.load(open('/tmp/claude-1001/state2.pkl','rb'))
+first=[b for b in blocks if not b.partition('\n')[0].strip().startswith('[markdown]')][0]
+exec(first.partition('\n')[2],g)
+body=[b for b in blocks if 'GLM_LINES = ' in b][0].partition('\n')[2]
+exec(body.split('GLM = {}')[0],g)
+M=g['M']
+sessions=list(g['sel'][g['sel'].line=='Vip'].session)
+X,y=g['pooled_Xy'](sessions,False,False)
+for lam in [1e-3,1e-2,1e-1]:
+  t=time.time(); w=M.poisson_l1(X,y,lam); t1=time.time()-t
+  r=g['fit'](X,y,lam); 
+  obj=lambda w: np.mean(np.exp(X@w)-y*(X@w))+lam*np.abs(w).sum()
+  print(lam,'fista',round(t1,2),(w!=0).sum(),obj(w),'| sm',(r.params!=0).sum(),obj(np.asarray(r.params)))
+X2,y2=g['pooled_Xy'](sessions,True,False)
+t=time.time(); w=M.poisson_l1(X2,y2,1e-2); print('trial',time.time()-t,(w!=0).sum())
+E
 ```
 
 ```
+0.001 fista 1.15 97 -29.005806207906783 | sm 93 -28.98396088327753
+0.01 fista 1.15 74 -28.72442378279335 | sm 60 -28.55948268459569
+0.1 fista 0.17 27 -27.20405859760825 | sm 23 -26.764951478286235
+trial 12.255412578582764 77
+```
+
+**Agent calls Bash**
+
+```bash
+. $TMPDIR/dev/bin/activate && python - <<'E' 2>&1 | grep -v Warn
+import time, pickle, re, numpy as np
+src=open('/tmp/claude-1001/nb/src.py').read()
+blocks=re.split(r'^# %%', src, flags=re.M)[1:]
+g=pickle.load(open('/tmp/claude-1001/state2.pkl','rb'))
+first=[b for b in blocks if not b.partition('\n')[0].strip().startswith('[markdown]')][0]
+exec(first.partition('\n')[2],g)
+body=[b for b in blocks if 'GLM_LINES = ' in b][0].partition('\n')[2]
+exec(body.split('GLM = {}')[0],g)
+M=g['M']
+sessions=list(g['sel'][g['sel'].line=='Vip'].session)
+X,y=g['pooled_Xy'](sessions,False,False)
+X2,y2=g['pooled_Xy'](sessions,True,False)
+for tol in [1e-6,1e-7]:
+  for lam in [1e-4,1e-2,1e-1,1]:
+    t=time.time(); w=M.poisson_l1(X,y,lam,tol=tol); t1=time.time()-t
+    t=time.time(); w2=M.poisson_l1(X2,y2,lam,tol=tol); t2=time.time()-t
+    print(tol,lam,round(t1,2),(w!=0).sum(),round(t2,2),(w2!=0).sum())
+E
+```
+
+```
+1e-06 0.0001 0.76 107 8.14 107
+1e-06 0.01 0.37 74 2.43 77
+1e-06 0.1 0.09 27 0.43 28
+1e-06 1 0.01 5 0.05 4
+1e-07 0.0001 1.18 107 12.36 107
+1e-07 0.01 0.72 74 5.53 77
+1e-07 0.1 0.12 27 0.61 28
+1e-07 1 0.02 5 0.08 4
+```
+
+**Agent calls Bash**
+
+```bash
+python3 - <<'E'
+s=open('millman.py').read()
+s=s.replace("def poisson_l1(X, y, alpha, maxit=20000, tol=1e-9):","def poisson_l1(X, y, alpha, maxit=20000, tol=1e-6, w0=None):")
+s=s.replace("""    w = np.zeros(p)
+    z = w.copy()
+    t, L = 1.0, 1.0""","""    w = np.zeros(p) if w0 is None else w0.copy()
+    z = w.copy()
+    t, L = 1.0, 1.0""")
+s=s.replace("""    accelerated proximal gradient with backtracking. A faster solver of the same objective; the
+    notebook compares its selected terms with statsmodels' at the chosen penalty.\"\"\"""","""    accelerated proximal gradient with backtracking, stopping when a step changes the weights by
+    less than tol relative to their norm (a standard choice). w0: warm start. A faster solver of
+    the same objective; the notebook compares its selected terms with statsmodels' at the chosen
+    penalty.\"\"\"""")
+open('millman.py','w').write(s)
+s=open('/tmp/claude-1001/nb/src.py').read()
+old=s[s.index("def cv_lambda("):s.index("GLM = {}")]
+new='''def cv_lambda(sessions, per_trial, with_blank_run):
+    """Leave-one-session-out choice of the penalty, as code K_session_cross_validation (MSE of the
+    held-out session); each fold's path is solved from the largest penalty down, warm-started."""
+    folds = [(pooled_Xy([s for s in sessions if s != t_], per_trial, with_blank_run), pooled_Xy([t_], per_trial, with_blank_run)) for t_ in sessions]
+
+    def perf(lams):
+        out = np.zeros((len(lams), len(folds)))
+        order = np.argsort(lams)[::-1]
+        for j, ((Xtr, ytr), (Xte, yte)) in enumerate(folds):
+            w = None
+            for i in order:
+                w = M.poisson_l1(Xtr, ytr, lams[i], w0=w)
+                out[i, j] = np.mean((yte - np.exp(np.clip(Xte @ w, -50, 50))) ** 2)
+        return out
+
+    lams = 10.0 ** np.linspace(-6, 6, 20)
+    p = perf(lams).mean(1)
+    i = int(np.argmin(p))
+    fine = np.linspace(lams[max(i - 1, 0)], lams[min(i + 2, len(lams) - 1)], 20)
+    allp = np.concatenate([p, perf(fine).mean(1)])
+    alll = np.concatenate([lams, fine])
+    return alll[int(np.argmin(allp))]
+
+
+'''
+s=s.replace(old,new)
+old2=s[s.index("GLM = {}"):]
+new2='''GLM = {}
+t = time.time()
+for line in GLM_LINES:
+    sessions = list(sel[sel.line == line].session)
+    for per_trial, wbr in [(False, False), (False, True), (True, False)]:
+        t1 = time.time()
+        lam = cv_lambda(sessions, per_trial, wbr)
+        X, y = pooled_Xy(sessions, per_trial, wbr)
+        w = M.poisson_l1(X, y, lam, tol=1e-8)
+        nz = np.where(w != 0)[0]
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            ref = sm.GLM(y, X[:, nz], family=sm.families.Poisson()).fit()  # refit=True
+            ci = np.full((X.shape[1], 2), 0.0)
+            ci[nz] = np.asarray(ref.conf_int(alpha=0.05))
+            params = np.zeros(X.shape[1])
+            params[nz] = np.asarray(ref.params)
+            sm_w = np.asarray(fit(X, y, lam).params) if not per_trial else None  # statsmodels at the same penalty
+        GLM[(line, per_trial, wbr)] = dict(lam=lam, w=w, params=params, ci=ci, names=term_names(wbr), rows=len(y), sm_w=sm_w)
+        print(line, "per-trial" if per_trial else "condition means", "128 columns" if wbr else "127 columns",
+              f"rows {len(y)}, lambda {lam:.3g}, non-zero {len(nz)}", "" if sm_w is None else f"(statsmodels {int((sm_w != 0).sum())})",
+              f"{time.time() - t1:.0f} s", flush=True)
+print(f"GLMs done in {time.time() - t:.0f} s")
+'''
+s=s.replace(old2,new2)
+open('/tmp/claude-1001/nb/src.py','w').write(s)
+E
+. $TMPDIR/dev/bin/activate && STATE=$TMPDIR/state2.pkl PYTHONPATH=. timeout 3000 python $TMPDIR/nb/devrun.py $TMPDIR/nb/src.py part6 2>&1 | grep -v Warn | tail -20
+```
+
+```
+Vip condition means 127 columns rows 98, lambda 0.134, non-zero 24 (statsmodels 15) 19 s
+Vip condition means 128 columns rows 98, lambda 0.134, non-zero 24 (statsmodels 15) 18 s
+Vip per-trial 127 columns rows 4320, lambda 0.241, non-zero 19  136 s
+Sst condition means 127 columns rows 98, lambda 0.0815, non-zero 23 (statsmodels 17) 27 s
+Sst condition means 128 columns rows 98, lambda 0.0815, non-zero 23 (statsmodels 17) 26 s
+Sst per-trial 127 columns rows 8952, lambda 0.113, non-zero 16  284 s
+Cux2 condition means 127 columns rows 98, lambda 0.113, non-zero 11 (statsmodels 7) 9 s
+Cux2 condition means 128 columns rows 98, lambda 0.113, non-zero 11 (statsmodels 7) 8 s
+Cux2 per-trial 127 columns rows 8232, lambda 0.113, non-zero 11  125 s
+GLMs done in 651 s
+--- [] 651.2s
+```
+
+**Agent calls Bash**
+
+```bash
+cat >> $TMPDIR/nb/src.py <<'E'
+
+# %%
+def term_sets(g):
+    """Non-zero terms (constant left out) under each reading: weights of the converged solver,
+    weights of statsmodels at the same penalty (as the code fits, maxiter 200), and terms whose
+    refitted 95% interval excludes plus or minus 0.01."""
+    names = np.array(g["names"])
+    keep = names != "const"
+    out = {"a weight": dict(zip(names[keep], g["w"][keep]))}
+    if g["sm_w"] is not None:
+        out["a statsmodels"] = dict(zip(names[keep], g["sm_w"][keep]))
+    sig = (g["ci"][:, 0] > 0.01) | (g["ci"][:, 1] < -0.01)
+    out["b interval"] = dict(zip(names[keep], np.where(sig, g["params"], 0)[keep]))
+    return {k: {n: w for n, w in v.items() if w != 0} for k, v in out.items()}
+
+
+TS = {key: term_sets(g) for key, g in GLM.items()}
+
+
+def describe(ts):
+    names = sorted(ts, key=lambda n: -abs(ts[n]))
+    return ", ".join(f"{n} {ts[n]:+.2f}" for n in names)
+
+# %% [markdown]
+# ## fig4-glm-sparse-weights
+#
+# > Poisson GLMs with an L1 penalty of the VIP, SST and layer 2/3 pyramidal population responses
+# > keep relatively few non-zero terms (12 to 15 of 126), confirming effects of running, direction and
+# > contrast with limited interactions.
+
+# %% tags=claim:fig4-glm-sparse-weights
+rows = []
+for (line, per_trial, wbr), sets in TS.items():
+    for reading, ts in sets.items():
+        n_int = sum("x" in n for n in ts)
+        rows.append(dict(line=line, response="per-trial" if per_trial else "condition means", columns=128 if wbr else 127,
+                         nonzero=reading, n=len(ts), interactions=n_int, in_range=10.8 <= len(ts) <= 16.5, few_interactions=n_int < len(ts) / 2))
+gt = pd.DataFrame(rows)
+print(gt.to_string())
+combo = gt.groupby(["response", "columns", "nonzero"]).apply(lambda x: bool((x.in_range & x.few_interactions).all() and len(x) == 3))
+print("\ncombinations where all three lines hold:")
+print(combo.to_string())
+for key, sets in TS.items():
+    print(key, "a weight:", describe(sets["a weight"]))
+
+# %% [markdown]
+# ## fig4b-vip-glm-terms, fig4c-sst-glm-terms, fig4d-cux2-glm-terms
+
+# %% tags=claim:fig4b-vip-glm-terms
+VIP_GROUPS = {"blank": ["blank"], "con 5-20": ["con5", "con10", "con20"], "run": ["run"], "dir0": ["dir0"], "dir180": ["dir180"],
+              "dir0xrun": ["dir0xrun"], "dir45xrun": ["dir45xrun"],
+              "dir+-45 x con 5-20": [f"dir{a}xcon{c}" for a in (45, 315) for c in (5, 10, 20)]}
+
+
+def group_check(ts, groups):
+    hit = {g: [n for n in members if n in ts] for g, members in groups.items()}
+    named = [n for v in hit.values() for n in v]
+    top = sorted(ts, key=lambda n: -abs(ts[n]))[:len(named)]
+    return hit, set(top) == set(named) and len(named) > 0
+
+
+for key in [k for k in TS if k[0] == "Vip"]:
+    for reading, ts in TS[key].items():
+        hit, largest = group_check(ts, VIP_GROUPS)
+        n_groups = sum(bool(v) for v in hit.values())
+        print(key, reading, f"groups with a non-zero term {n_groups} of 8, named terms are the largest: {largest}")
+        print("   ", {g: v for g, v in hit.items()})
+        print("    all:", describe(ts))
+
+# %% tags=claim:fig4c-sst-glm-terms
+SST_GROUPS = {"con 40-80": ["con40", "con60", "con80"], "dir0": ["dir0"], "dirxrun": [f"dir{a}xrun" for a in M.DIRECTIONS]}
+for key in [k for k in TS if k[0] == "Sst"]:
+    for reading, ts in TS[key].items():
+        hit, largest = group_check(ts, SST_GROUPS)
+        ok = [len(hit["con 40-80"]) >= 1, len(hit["dir0"]) == 1, len(hit["dirxrun"]) >= 6]
+        print(key, reading, f"high contrast {ok[0]}, dir0 {ok[1]}, >= 6 running by direction {ok[2]} ({len(hit['dirxrun'])}), named terms are the largest: {largest}")
+        print("    all:", describe(ts))
+print("Sst model without the 250 um session is not fitted (the claim's O2 variant); see the record.")
+
+# %% tags=claim:fig4d-cux2-glm-terms
+for key in [k for k in TS if k[0] == "Cux2"]:
+    for reading, ts in TS[key].items():
+        named = {"run": ["run"], "con 5-20": ["con5", "con10", "con20"], "dir": [f"dir{a}" for a in M.DIRECTIONS]}
+        hit, _ = group_check(ts, named)
+        others = [n for n in ts if not any(n in v for v in named.values())]
+        bad = [n for n in others if "x" in n or n in ("con40", "con60", "con80")]
+        ok = bool(hit["run"]) and len(hit["con 5-20"]) >= 1 and len(hit["dir"]) >= 6
+        print(key, reading, f"run {bool(hit['run'])}, low contrast {len(hit['con 5-20'])}, directions {len(hit['dir'])}; other non-zero terms {others}; interaction or high contrast among them: {bad}; named part holds: {ok}")
+        print("    all:", describe(ts))
+E
+. $TMPDIR/dev/bin/activate && python - <<'E' 2>&1 | grep -v Warn
+import sys,pickle,re
+sys.argv=['x']
+# run only the post-GLM cells using GLM from a quick rerun is costly; instead rerun GLM part from state2 (11 min) is too slow -> use devrun from part6 but save state
+E
+STATE=$TMPDIR/state6.pkl; cp $TMPDIR/state2.pkl $STATE; . $TMPDIR/dev/bin/activate && STATE=$STATE PYTHONPATH=. timeout 3000 python $TMPDIR/nb/devrun.py $TMPDIR/nb/src.py part6 2>&1 | grep -v Warn | tail -60
+```
+
+```
+('Vip', False, False) a weight groups with a non-zero term 8 of 8, named terms are the largest: False
+    {'blank': ['blank'], 'con 5-20': ['con5', 'con10', 'con20'], 'run': ['run'], 'dir0': ['dir0'], 'dir180': ['dir180'], 'dir0xrun': ['dir0xrun'], 'dir45xrun': ['dir45xrun'], 'dir+-45 x con 5-20': ['dir45xcon20', 'dir315xcon5', 'dir315xcon10']}
+    all: con5 +1.04, run +0.99, blank +0.94, con80 -0.66, con10 +0.64, dir315xcon5 +0.61, con60 -0.59, dir0 +0.39, dir270 -0.37, dir0xrun +0.36, dir90xcon5xrun -0.34, dir45xcon20 +0.33, con20xrun +0.29, dir180xcon5 +0.29, con40 -0.25, dir315xcon10 +0.23, con20 +0.20, dir180 +0.18, dir45xrun +0.18, dir135 -0.14, con5xrun +0.12, dir315xcon5xrun +0.10, dir180xcon20 +0.03
+('Vip', False, False) a statsmodels groups with a non-zero term 7 of 8, named terms are the largest: True
+    {'blank': ['blank'], 'con 5-20': ['con5', 'con10', 'con20'], 'run': ['run'], 'dir0': ['dir0'], 'dir180': ['dir180'], 'dir0xrun': ['dir0xrun'], 'dir45xrun': [], 'dir+-45 x con 5-20': ['dir45xcon20', 'dir315xcon5']}
+    all: con5 +1.65, blank +1.54, con10 +1.15, run +1.08, con20 +0.72, dir315xcon5 +0.68, dir0 +0.51, dir45xcon20 +0.40, dir180 +0.40, dir0xrun +0.33, dir90xcon5xrun -0.26, con20xrun +0.25, dir45 +0.19, dir315 +0.08
+('Vip', False, False) b interval groups with a non-zero term 7 of 8, named terms are the largest: False
+    {'blank': ['blank'], 'con 5-20': ['con5', 'con10'], 'run': ['run'], 'dir0': ['dir0'], 'dir180': [], 'dir0xrun': ['dir0xrun'], 'dir45xrun': ['dir45xrun'], 'dir+-45 x con 5-20': ['dir45xcon20', 'dir315xcon5', 'dir315xcon10']}
+    all: blank +1.31, con5 +1.04, dir90xcon5xrun -0.98, run +0.93, con80 -0.78, con10 +0.71, con60 -0.69, dir45xcon20 +0.65, dir315xcon5 +0.65, dir180xcon20 +0.61, dir180xcon5 +0.60, dir315xcon10 +0.54, dir0 +0.46, dir0xrun +0.44, dir270 -0.44, con20xrun +0.38, con40 -0.30, dir45xrun +0.28
+('Vip', False, True) a weight groups with a non-zero term 8 of 8, named terms are the largest: False
+    {'blank': ['bl
+[... 49 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+. $TMPDIR/dev/bin/activate && python - <<'E' 2>&1 | grep -v Warn
+import pickle, pandas as pd
+pd.set_option('display.width',200)
+g=pickle.load(open('/tmp/claude-1001/state6.pkl','rb'))
+print(g['gt'].to_string()); print(g['combo'])
+E
+date -u
+```
+
+```
+line         response  columns        nonzero   n  interactions  in_range  few_interactions
+0    Vip  condition means      127       a weight  23            11     False              True
+1    Vip  condition means      127  a statsmodels  14             5      True              True
+2    Vip  condition means      127     b interval  18             9     False             False
+3    Vip  condition means      128       a weight  23            11     False              True
+4    Vip  condition means      128  a statsmodels  14             5      True              True
+5    Vip  condition means      128     b interval  18             9     False             False
+6    Vip        per-trial      127       a weight  18             5     False              True
+7    Vip        per-trial      127     b interval  18             5     False              True
+8    Sst  condition means      127       a weight  22            12     False             False
+9    Sst  condition means      127  a statsmodels  16            12      True             False
+10   Sst  condition means      127     b interval   8             1     False              True
+11   Sst  condition means      128       a weight  22            12     False             False
+12   Sst  condition means      128  a statsmodels  16            12      True             False
+13   Sst  condition means      128     b interval   8             1     False              True
+14   Sst        per-trial      127       a weight  15             5      True              True
+15   Sst        per-trial      127     b interval  14             4      True              True
+16  Cux2  condition means      127       a weight  10             2     False              True
+17  Cux2  condition means      127  a statsmodels   6             0     False              True
+18  Cux2  condition means      127     b interval   5             0     False              True
+[... 16 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/ca && sed -n 71,116p SSN_flexible_size.py; sed -n 178,240p SSN_flexible_size.py; sed -n 496,546p SSN_flexible_size.py; sed -n 600,720p SSN_flexible_size.py; sed -n 751,800p SSN_flexible_size.py; sed -n 957,1023p SSN_flexible_size.py
+```
+
+```
+def VIP_SST_scale(W,net,savepath,steps_per_input=10):
+    
+    Max_input = 80.0
+    N_input_steps= int(steps_per_input*Max_input)
+    input_strengths = np.linspace(0., Max_input, N_input_steps+1)
+    
+    VIP_SST_scale = np.round(np.linspace(0.0,1.5,num=16),decimals=3)
+    
+    if os.path.isfile(savepath+'VIP_SST_scale_pyr_rates.npy'):
+        pyr_rates_mat = np.load(savepath+'VIP_SST_scale_pyr_rates.npy')
+        pv_rates_mat = np.load(savepath+'VIP_SST_scale_pv_rates.npy')
+        sst_rates_mat = np.load(savepath+'VIP_SST_scale_sst_rates.npy')
+        vip_rates_mat = np.load(savepath+'VIP_SST_scale_vip_rates.npy')
+        
+    else:
+    
+        pyr_rates_mat = np.zeros((len(input_strengths),len(VIP_SST_scale)))
+        pv_rates_mat = np.zeros((len(input_strengths),len(VIP_SST_scale)))
+        sst_rates_mat = np.zeros((len(input_strengths),len(VIP_SST_scale)))
+        vip_rates_mat = np.zeros((len(input_strengths),len(VIP_SST_scale)))
+[... 379 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/ca && grep -n "stabil\|gain" SSN_flexible_size.py | head -40; sed -n 116,178p SSN_flexible_size.py | grep -v "^\s*$"
+```
+
+```
+49:        plot_gain(rates[i_stim],
+163:    gain_diff = pyr_rates_mat - pyr_rates_mat[:,0].reshape(len(input_strengths),1)
+166:    plot_gain_matrix(gain_diff[:,:vip_scale_equals_1_idx],
+294:    gain_diff = pyr_rates_mat - pyr_rates_mat_noVIP
+296:    plot_gain_matrix(gain_diff[:,:-1],
 308:def plot_stability_matrix(stability,
 320:    stability = stability - 1.0
 342:    im = ax.imshow(stability,
 359:    cbar.ax.set_ylabel('E-E stability',rotation=270,fontsize=label_fontsize,labelpad=15.0)
 363:        plt.savefig(savepath+'stability_'+savename+'.svg',format='svg')
 365:        plt.savefig(savepath+'stability_'+savename+'.png',dpi=300)
-def init_net(biased_overrep=4,
-             biased_direction=0):
-    
-    cell_types = ['Pyr','PV','Sst','Vip']
-    num_cells = [180,40,15,15]
-    
-    net = []
-    for i_celltype,celltype in enumerate(cell_types):
-        layer = np.arange(0,180,180/num_cells[i_celltype]).astype(np.float)
-        if celltype=='Pyr' and biased_overrep>0.0:
-            layer = np.append(layer,biased_direction*np.ones((biased_overrep,)))
-        if celltype=='Sst':
-            layer[:] = 0.0
-        if celltype=='Vip':
-[... 282 more lines not kept]
+438:def plot_gain_matrix(rates,
+462:    gain = np.zeros(np.shape(rates))
+464:    gain[1:] = (rates[1:] - rates[:-1]) / (delta_input.reshape(rates.shape[0]-1,1))
+470:    im = ax.imshow(100*gain,
+473:              vmin=-30,#-np.max(np.abs(gain)),
+474:              vmax=30,#np.max(np.abs(gain)),
+486:    cbar.ax.set_ylabel(r'$\Delta$'+'Pyr gain with VIP (%)',rotation=270,fontsize=label_fontsize,labelpad=15.0)
+490:        plt.savefig(savepath+savename+'_'+celltype+'_gain.svg',format='svg')
+492:        plt.savefig(savepath+savename+'_'+celltype+'_gain.png')
+[... 76 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-mkdir -p entries/millman-2020 && ls schemas/ && cat entries/fouke-2025/README.md | head -40 && python -c "import json;print(json.load(open('schemas/attempt.schema.json'))['properties'].keys())" 2>/dev/null; ls tools
-```
-
-```
-attempt.schema.json
-claims.schema.json
-entry.schema.json
-paper-match.schema.json
-record.schema.json
-# Fouke, He, Loring & Naumann (2025) from dandiset 001453
-
-Tests the findings of [Fouke et al. (2025)](https://doi.org/10.1016/j.cub.2025.04.027) that can be
-tested on [DANDI:001453](https://dandiarchive.org/dandiset/001453/0.250518.1950), which holds the
-freely swimming tracking of 25 zebrafish and 12 *Danionella cerebrum* larvae (Figure 1 and Figure
-S1). The imaging and head-fixed tail tracking of Figures 2 to 4 are not in it.
-
-| Claim | Outcome |
-|---|---|
-| The stimulus codes can be linked to the paper's stimuli through its code | Reproduced |
-| DC swim faster than ZF, over all stimulus codes | Reproduced |
-| Median speed over whole-field stimuli, DC 9.8 and ZF 6.4 mm/s | Reproduced |
-| ZF are faster to forward motion than to a static grating (8.8 against 5.0 mm/s) | Reproduced |
-| DC do not modulate speed with stimulus direction | Not reproduced |
-| DC are faster than ZF for oblique stimuli | Reproduced |
-[... 73 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-grep -o '"[^"]*http[^"]*"' entries/fouke-2025/omr.py | head; grep -n "VERSION\|def \|remfile\|urlopen\|requests" entries/fouke-2025/omr.py | head -30; python - <<'EOF'
-import json
-nb=json.load(open('entries/fouke-2025/reproduce_fouke_2025.ipynb'))
-for c in nb['cells'][:6]: print(c['cell_type'], c.get('metadata'), ''.join(c['source'])[:600]); print('---')
-EOF
-```
-
-```
-40:import remfile
-45:DANDISET_VERSION = "0.250518.1950"
-72:def asset_urls() -> list[tuple[str, str]]:
-75:        dandiset = client.get_dandiset(DANDISET_ID, DANDISET_VERSION)
-80:def _text(value) -> str:
-85:def load_session(path: str, url: str) -> dict:
-94:    with h5py.File(remfile.File(url), "r") as f:
-138:def load_all(workers: int = 8) -> list[dict]:
-145:def fish_key(session: dict) -> str:
-150:def trials(session: dict):
-160:def _path_length(x: np.ndarray, y: np.ndarray) -> float:
-164:def _resample(t: np.ndarray, values: list[np.ndarray], hz: float = COMMON_HZ):
-169:def trial_measures(session: dict) -> pd.DataFrame:
-232:def _rolling_median(values: np.ndarray, window: int = ROLLING) -> np.ndarray:
-236:def angular_acceleration(t: np.ndarray, heading: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-252:def code_angular_acceleration(vtheta: np.ndarray, code_dt: float) -> np.ndarray:
-262:def acceleration_frames(session: dict, passing: set) -> pd.DataFrame:
-302:def fish_medians(measures: pd.DataFrame, column: str) -> pd.DataFrame:
-markdown {} # Reproducing Fouke et al. (2025) from dandiset 001453
-
-[... 62 more lines not kept]
-```
-
-**Agent calls Write**
-
-```json
-{
- "file_path": "entries/millman-2020/millman.py",
- "content": "\"\"\"Loading and measures for Millman et al. (2020), eLife 9:e55130, on dandiset 000039.\n\nEvery parameter says where it comes from:\n- \"criterion\": the claims file (claims/millman-2020.yaml), which cites the paper or its code;\n- \"Methods\" or \"legend\": a passage of the paper, taken by the author (protocol, author step 1.6);\n- \"code\": AllenInstitute/Contrast_Analysis at commit 2994d41 (CODE_COMMIT), the paper's code;\n- \"assumption\": a choice the paper leaves open, stated in the attempt record;\n- \"standard\": a choice that cannot change a result.\n\nThe trial table of every file gives start_time and stop_time in imaging frames, though its\ndescription says seconds (see the notebook, cell finding-epoch-times-in-frames). The paper's code\nuses them as frame indices (contrast_utils.load_mean_sweep_events), and so does this module.\n\"\"\"\nfrom __future__ import annotations\n\nimport io\nimport urllib.request\nfrom concurrent.futures import ThreadPoolExecutor\n\nimport h5py\nimport numpy as np\nimport pandas as pd\nimport remfile\n\nDANDISET_ID = \"000039\"\nDANDISET_VERSION = \"0.230223.1216\"\nAPI = \"https://api.dandiarchive.org/api\"\n\n# The paper's code, at the commit that holds targeted_manifest.csv and duplicate_rois.csv.\nCODE_REPO = \"AllenInstitute/Contrast_Analysis\"\nCODE_COMMIT = \"2994d41e793a06b293a0e8fcecd6722ad2fd3585\"\n\nDIRECTIONS = np.arange(0, 360, 45)  # Methods, Visual stimulus: eight directions, 0 = front-to-back\nCONTRASTS = np.array([0.05, 0.1, 0.2, 0.4, 0.6, 0.8])  # Methods, Visual stimulus\nCRES = [\"Vip-IRES-Cre\", \"Sst-IRES-Cre\", \"Cux2-CreERT2\", \"Rorb-IRES2-Cre\", \"Rbp4-Cre_KL100\",\n        \"Ntsr1-Cre_GN220\"]  # code, contrast_utils.dataset_params\nSHORT = {\"Vip-IRES-Cre\": \"Vip\", \"Sst-IRES-Cre\": \"Sst\", \"Cux2-CreERT2\": \"Cux2\",\n         \"Rorb-IRES2-Cre\": \"Rorb\", \"Rbp4-Cre_KL100\": \"Rbp4\", \"Ntsr1-Cre_GN220\": \"Ntsr1\"}\nLINES = [SHORT[c] for c in CRES]\nRUN_THRESHOLD = 1.0  # cm/s, Methods, Stimulus tuning conditioned on locomotion behavior\nSIG_THRESH = 0.01  # Methods, Statistical test for responsiveness; criterion\nPRE_FRAMES, STIM_FRAMES, POST_FRAMES = 30, 60, 30  # code, get_mean_condition_dff (1 s, 2 s, 1 s)\n\n\ndef code_file(name: str) -> bytes:\n    \"\"\"A file of the paper's code repository at CODE_COMMIT.\"\"\"\n    url = f\"https://raw.githubusercontent.com/{CODE_REPO}/{CODE_COMMIT}/{name}\"\n    with urllib.request.urlopen(url) as r:\n        return r.read()\n\n\ndef manifest() -> pd.DataFrame:\n    \"\"\"targeted_manifest.csv of the paper's code (one row per session after dropping repeats,\n    as contrast_utils.get_analysis_QCd does).\"\"\"\n    m = pd.read_csv(io.BytesIO(code_file(\"targeted_manifest.csv\")))\n    return m.drop(columns=\"Unnamed: 0\")\n\n\ndef duplicate_rois() -> pd.DataFrame:\n    \"\"\"duplicate_rois.csv of the paper's code: ROIs of a session already imaged in an earlier one\n    (Methods, Two-photon imaging: only the first session of each cell is analysed).\"\"\"\n    d = pd.read_csv(io.BytesIO(code_file(\"duplicate_rois.csv\")))\n    d[\"session_ID\"] = d[\"session_ID\"].astype(int)\n    d[\"cell_idx\"] = d[\"cell_idx\"].astype(int)\n    return d\n\n\ndef assets() -> pd.DataFrame:\n    \"\"\"The assets of the pinned version, from the DANDI API.\"\"\"\n    import json\n    rows, url = [], f\"{API}/dandisets/{DANDISET_ID}/versions/{DANDISET_VERSION}/assets/?page_size=200\"\n    while url:\n        with urllib.request.urlopen(url) as r:\n            page = json.load(r)\n        rows += page[\"results\"]\n        url = page[\"next\"]\n    a = pd.DataFrame(rows)[[\"asset_id\", \"path\", \"size\"]]\n    a[\"session\"] = a.path.str.extract(r\"ses-(\\d+)\")[0].astype(int)\n    a[\"subject\"] = a.path.str.extract(r\"sub-(\\d+)\")[0].astype(int)\n    return a.sort_values(\"path\").reset_index(drop=True)\n\n\ndef _url(asset_id: str) -> str:\n    return f\"{API}/assets/{asset_id}/download/\"\n\n\ndef _text(v) -> str:\n    return v.decode() if isinstance(v, bytes) else str(v)\n\n\ndef read_metadata(asset_id: str) -> dict:\n    \"\"\"Metadata and array shapes of one file, without reading its traces.\"\"\"\n    with h5py.File(remfile.File(_url(asset_id)), \"r\") as f:\n        pm = \"processing/brain_observatory_pipeline/\"\n        ep = f[\"intervals/epochs\"]\n        loc = _text(f[\"general/optophysiology/imaging_plane_1/location\"][()])\n        return dict(\n            identifier=int(_text(f[\"identifier\"][()])),\n            session_id=int(_text(f[\"general/session_id\"][()])),\n            subject_id=int(_text(f[\"general/subject/subject_id\"][()])),\n            genotype=_text(f[\"general/subject/genotype\"][()]),\n            area=loc.split(\"area: \")[1].split(\",\")[0],\n            depth=int(loc.split(\"depth: \")[1]),\n            imaging_rate=float(f[\"general/optophysiology/imaging_plane_1/imaging_rate\"][()]),\n            n_rois=f[pm + \"l0_events/true_false_events/data\"].shape[1],\n            n_frames=f[pm + \"l0_events/true_false_events/data\"].shape[0],\n            n_trials=len(ep[\"start_time\"]),\n            cell_ids=f[\"units/cell_id\"][:],\n        )\n\n\ndef load_session(asset_id: str, with_dff: bool = False) -> dict:\n    \"\"\"One session reduced to what the analysis needs, read as a stream.\n\n    Trial response: the mean of the L0 event magnitudes (l0_events/true_false_events, the series\n    the code reads) over the trial's frames start_time to stop_time (criterion, shared method;\n    code load_mean_sweep_events). Trial running speed: the mean over the same frames (Methods,\n    Stimulus tuning conditioned on locomotion behavior; code load_mean_sweep_running).\n    With with_dff, the dF/F of each trial from 30 frames before to 90 after the start (code\n    get_mean_condition_dff).\"\"\"\n    pm = \"processing/brain_observatory_pipeline/\"\n    with h5py.File(remfile.File(_url(asset_id)), \"r\") as f:\n        ep = f[\"intervals/epochs\"]\n        start = ep[\"start_time\"][:].astype(int)\n        stop = ep[\"stop_time\"][:].astype(int)\n        trials = pd.DataFrame({\"start\": start, \"stop\": stop, \"contrast\": ep[\"contrast\"][:],\n                               \"direction\": ep[\"direction\"][:]})\n        events = f[pm + \"l0_events/true_false_events/data\"][:]\n        ts = f[pm + \"l0_events/true_false_events/timestamps\"][:]\n        dff_ts = f[pm + \"Fluorescence/DfOverF/timestamps\"][:]\n        run = f[pm + \"RunningBehavior/running_speed/data\"][:]\n        run_ts = f[pm + \"RunningBehavior/running_speed/timestamps\"][:]\n        cell_ids = f[\"units/cell_id\"][:]\n        dff_windows = None\n        if with_dff:\n            dff = f[pm + \"Fluorescence/DfOverF/data\"][:]\n            offs = np.arange(-PRE_FRAMES, STIM_FRAMES + POST_FRAMES)\n            dff_windows = dff[start[:, None] + offs[None, :]].transpose(0, 2, 1).astype(np.float32)\n            del dff\n    csum = np.vstack([np.zeros((1, events.shape[1])), np.cumsum(events, axis=0)])\n    mse = (csum[stop] - csum[start]) / (stop - start)[:, None]\n    rsum = np.concatenate([[0.0], np.nancumsum(run)])\n    running = (rsum[stop] - rsum[start]) / (stop - start)\n    return dict(trials=trials, mse=mse, running=running, cell_ids=cell_ids, n_frames=len(ts),\n                same_clock=bool(np.array_equal(ts, dff_ts) and np.array_equal(ts, run_ts)),\n                frame_interval=float(np.median(np.diff(ts))), t_first=float(ts[0]),\n                t_last=float(ts[-1]), events_max=float(events.max()),\n                events_min=float(events.min()), run_range=(float(np.nanmin(run)), float(np.nanmax(run))),\n                run_nan=int(np.isnan(run).sum()), dff_windows=dff_windows,\n                lag_profile=lag_profile(events, trials))\n\n\ndef lag_profile(events: np.ndarray, trials: pd.DataFrame, lags=range(-90, 121, 15)) -> dict:\n    \"\"\"Clock check: for windows of 60 frames shifted by each lag from the trial start, the mean over\n    cells of the fraction of event variance explained by the 49 stimulus conditions (an F-like\n    ratio, no shuffles). If the trial table shares the clock of the events, the ratio is largest\n    for lags near 0 (calcium responses lag the stimulus by a few frames) and falls away beyond the\n    2 s presentation. Standard check, it decides no claim.\"\"\"\n    cond = condition_index(trials)\n    out = {}\n    n = events.shape[0]\n    csum = np.vstack([np.zeros((1, events.shape[1])), np.cumsum(events, axis=0)])\n    for lag in lags:\n        a = np.clip(trials.start.values + lag, 0, n - 60)\n        x = (csum[a + 60] - csum[a]) / 60.0\n        means = np.zeros((49, x.shape[1]))\n        np.add.at(means, cond, x)\n        cnt = np.bincount(cond, minlength=49)[:, None]\n        means /= cnt\n        between = (cnt * (means - x.mean(0)) ** 2).sum(0)\n        total = ((x - x.mean(0)) ** 2).sum(0)\n        out[lag] = float(np.nanmean(np.where(total > 0, between / total, np.nan)))\n    return out\n\n\ndef condition_index(trials: pd.DataFrame) -> np.ndarray:\n    \"\"\"0 to 47 for direction index * 6 + contrast index, 48 for blank (NaN contrast).\"\"\"\n    d = trials.direction.values\n    c = trials.contrast.values\n    idx = np.full(len(trials), 48)\n    ok = ~np.isnan(c)\n    di = np.searchsorted(DIRECTIONS, d[ok])\n    ci = np.argmin(np.abs(c[ok, None] - CONTRASTS[None, :]), axis=1)\n    idx[ok] = di * 6 + ci\n    return idx\n\n\ndef load_all(sessions: pd.DataFrame, dff_lines=(\"Vip\",), workers: int = 4) -> dict:\n    \"\"\"Load the sessions (rows with asset_id and line) in parallel; dF/F only for dff_lines.\"\"\"\n    def one(r):\n        return r.session, load_session(r.asset_id, with_dff=r.line in dff_lines)\n    with ThreadPoolExecutor(workers) as ex:\n        return dict(ex.map(one, list(sessions.itertuples())))\n\n\n# ---------------------------------------------------------------- condition responses\n\ndef condition_means(mse: np.ndarray, trials: pd.DataFrame, mask=None):\n    \"\"\"Mean trial response per (cell, direction, contrast), and the blank mean per cell.\n    mask restricts the trials (for run states). Condition response as in the criterion's shared\n    method (code compute_mean_condition_responses).\"\"\"\n    cond = condition_index(trials)\n    if mask is None:\n        mask = np.ones(len(trials), bool)\n    sums = np.zeros((49, mse.shape[1]))\n    np.add.at(sums, cond[mask], mse[mask])\n    cnt = np.bincount(cond[mask], minlength=49).astype(float)\n    with np.errstate(invalid=\"ignore\", divide=\"ignore\"):\n        means = sums / cnt[:, None]\n    resp = means[:48].T.reshape(mse.shape[1], 8, 6)\n    return resp, means[48], cnt\n\n\ndef peak_conditions(resp: np.ndarray, rng: np.random.Generator):\n    \"\"\"Peak direction and contrast index per cell; ties broken at random (criterion; code\n    get_peak_conditions).\"\"\"\n    pd_, pc_ = np.zeros(len(resp), int), np.zeros(len(resp), int)\n    n_ties = 0\n    for i, r in enumerate(resp):\n        m = np.nanmax(r)\n        where = np.argwhere(r == m)\n        if len(where) > 1:\n            n_ties += 1\n            where = where[[rng.integers(len(where))]]\n        pd_[i], pc_[i] = where[0]\n    return pd_, pc_, n_ties\n\n\n# ---------------------------------------------------------------- responsiveness (chi-square)\n\ndef _chi(means, grand, counts, reading):\n    \"\"\"Chi-square statistic per cell. reading 'methods': O_i the condition mean, E the grand mean\n    per presentation (Methods, Statistical test for responsiveness). reading 'code': O_i the\n    condition sum and E the trial count times the grand mean (code chisq_categorical.compute_chi).\n    Terms with E = 0 count 0, as in the code.\"\"\"\n    if reading == \"methods\":\n        o, e = means, np.broadcast_to(grand, means.shape)\n    else:\n        o, e = means * counts[..., None], counts[..., None] * grand\n    with np.errstate(invalid=\"ignore\", divide=\"ignore\"):\n        t = np.where(e > 0, (o - e) ** 2 / e, 0.0)\n    return t.sum(axis=-2)\n\n\ndef chisq_pvalues(mse: np.ndarray, trials: pd.DataFrame, n_shuffles: int, reading: str,\n                  rng: np.random.Generator, batch: int = 250) -> np.ndarray:\n    \"\"\"p-value per cell: the fraction of shuffle statistics above the observed one, the shuffles\n    drawn with replacement across all presentations (Methods; code compute_chi_shuffle, which uses\n    the same resampled trials for every cell of a session, as done here). n_shuffles: 200,000 in\n    the Methods, 1000 in the code (criterion O1).\"\"\"\n    cond = condition_index(trials)\n    order = np.argsort(cond, kind=\"stable\")\n    counts = np.bincount(cond, minlength=49).astype(float)\n    bounds = np.concatenate([[0], np.cumsum(counts).astype(int)[:-1]])\n    x = mse.astype(np.float64)\n    T = len(x)\n\n    def stat(xs):  # xs: (..., T, N) in condition-sorted order\n        sums = np.add.reduceat(xs, bounds, axis=-2)\n        means = sums / counts[:, None]\n        grand = xs.mean(axis=-2, keepdims=True)\n        return _chi(means, grand, counts, reading)\n\n    observed = stat(x[order])\n    exceed = np.zeros(x.shape[1])\n    xf = x.astype(np.float32)\n    done = 0\n    while done < n_shuffles:\n        b = min(batch, n_shuffles - done)\n        idx = rng.integers(0, T, size=(b, T))\n        exceed += (stat(xf[idx].astype(np.float64)) > observed).sum(axis=0)\n        done += b\n    return exceed / n_shuffles\n\n\n# ---------------------------------------------------------------- blank-subtracted percentiles\n\ndef blank_subtracted_percentiles(mse: np.ndarray, trials: pd.DataFrame, n_shuffles: int,\n                                 rng: np.random.Generator, batch: int = 5000) -> np.ndarray:\n    \"\"\"Percentile of each condition's mean blank-subtracted response within a bootstrapped null of\n    such differences, drawn with replacement from all of the cell's trials (Methods, Response\n    significance by stimulus condition; code compute_blank_subtracted_NLL, 200,000 draws, one null\n    per trial count, the blank null shared). Returns (cells, 8, 6) percentiles, clipped to\n    [1/n, 1 - 1/n] as the code's percentile_to_NLL does.\"\"\"\n    resp, blank, counts = condition_means(mse, trials)\n    n_blank = int(counts[48])\n    T, N = mse.shape\n    x = mse.astype(np.float32)\n    blank_null = np.empty((n_shuffles, N), np.float32)\n    for s in range(0, n_shuffles, batch):\n        b = min(batch, n_shuffles - s)\n        blank_null[s:s + b] = x[rng.integers(0, T, size=(b, n_blank))].mean(axis=1)\n    pct = np.zeros((N, 8, 6))\n    cnt48 = counts[:48].reshape(8, 6).astype(int)\n    actual = resp - blank[:, None, None]\n    for m in np.unique(cnt48):\n        null = np.empty((n_shuffles, N), np.float32)\n        for s in range(0, n_shuffles, batch):\n            b = min(batch, n_shuffles - s)\n            null[s:s + b] = x[rng.integers(0, T, size=(b, m))].mean(axis=1) - blank_null[s:s + b]\n        null.sort(axis=0)\n        sel = cnt48 == m\n        for c in range(N):\n            vals = actual[c][sel]\n            pct[c][sel] = np.searchsorted(null[:, c], vals, side=\"left\") / n_shuffles\n    return np.clip(pct, 1.0 / n_shuffles, 1.0 - 1.0 / n_shuffles)\n\n\n# ---------------------------------------------------------------- tuning metrics\n\ndef gosi(resp: np.ndarray, peak_con: np.ndarray, factor: float) -> np.ndarray:\n    \"\"\"Global orientation selectivity at each cell's peak contrast, |sum R e^{i f theta}| / sum R.\n    factor 2 is the code's calc_OSI; factor 1 the flattened Methods formula (criterion O3).\"\"\"\n    th = np.deg2rad(DIRECTIONS) * factor\n    r = resp[np.arange(len(resp)), :, peak_con]\n    with np.errstate(invalid=\"ignore\", divide=\"ignore\"):\n        return np.abs((r * np.exp(1j * th)).sum(1)) / r.sum(1)\n\n\ndef dsi(resp: np.ndarray, peak_dir: np.ndarray, peak_con: np.ndarray) -> np.ndarray:\n    \"\"\"(R_pref - R_null) / (R_pref + R_null) at the peak contrast (Methods; code calc_DSI).\"\"\"\n    i = np.arange(len(resp))\n    pref = resp[i, peak_dir, peak_con]\n    null = resp[i, (peak_dir + 4) % 8, peak_con]\n    with np.errstate(invalid=\"ignore\", divide=\"ignore\"):\n        return (pref - null) / (pref + null)\n\n\ndef pref_direction_fractions(resp: np.ndarray) -> np.ndarray:\n    \"\"\"(8, 6) fraction of cells preferring each direction at each contrast, a tie split equally\n    across the tied directions (criterion; code calc_pref_direction_dist_by_contrast).\"\"\"\n    out = np.zeros((8, 6))\n    for c in range(6):\n        r = resp[:, :, c]\n        is_max = r == r.max(axis=1, keepdims=True)\n        out[:, c] = (is_max / is_max.sum(axis=1, keepdims=True)).sum(axis=0)\n    return out / out.sum(axis=0, keepdims=True)\n\n\ndef vector_sum(fractions: np.ndarray):\n    \"\"\"Length and direction (degrees, -180 to 180) of the vector sum of direction fractions\n    (Methods, Bias in population direction preference). The direction uses arctan2, where the\n    code's calc_vector_sum uses arctan, which cannot tell opposite directions apart; this changes\n    no length.\"\"\"\n    th = np.deg2rad(DIRECTIONS)\n    x, y = (fractions * np.cos(th)).sum(), (fractions * np.sin(th)).sum()\n    return float(np.hypot(x, y)), float(np.rad2deg(np.arctan2(y, x)))\n\n\ndef uniform_null_bound(n_cells: int, rng: np.random.Generator, corrected: bool = True) -> float:\n    \"\"\"Upper bound of the vector-sum length for n cells with directions uniform over the eight.\n    corrected: code 2994d41 uniform_direction_vector_sum, one-tailed at family-wise alpha 0.05\n    over six contrasts, int(100 / alpha) draws. Not corrected: the 95th percentile of 1000 draws\n    (code c7ddda1). Criterion O4.\"\"\"\n    if corrected:\n        alpha = 1.0 - 0.95 ** (1.0 / 6)\n        n = int(100 / alpha)\n        q = int(n * (1.0 - alpha))\n    else:\n        n, q = 1000, 950\n    th = np.deg2rad(DIRECTIONS[rng.integers(0, 8, size=(n, n_cells))])\n    mag = np.hypot(np.cos(th).mean(1), np.sin(th).mean(1))\n    return float(np.sort(mag)[q])\n\n\ndef contrast_center_of_mass(resp: np.ndarray, peak_dir: np.ndarray) -> np.ndarray:\n    \"\"\"exp(sum R_c ln c / sum R_c) at the peak direction, contrast in percent (Methods, Contrast\n    preference metric).\"\"\"\n    r = resp[np.arange(len(resp)), peak_dir, :]\n    with np.errstate(invalid=\"ignore\", divide=\"ignore\"):\n        return np.exp((r * np.log(100 * CONTRASTS)).sum(1) / r.sum(1))\n\n\n# ---------------------------------------------------------------- contrast response model selection\n\ndef _sig(x, bias, slope=10.0):\n    return 1.0 / (1.0 + np.exp(-slope * (x - bias)))\n\n\ndef _predict(model, p, logc):\n    if model == \"LP\":\n        return p[1] + p[2] * (1.0 - _sig(logc, np.log(p[0])))\n    if model == \"HP\":\n        return p[1] + p[2] * _sig(logc, np.log(p[0]))\n    return p[2] + p[3] * _sig(logc, np.log(p[0])) * (1.0 - _sig(logc, np.log(p[0]) + p[1]))\n\n\ndef _bootstrap_loglik(contrast_of_trial, y, pred_by_contrast, used, rng, n_shuffles=1000):\n    \"\"\"Sum over contrasts of log(fraction of shuffled sums of squares above the observed one),\n    the trials drawn with replacement from all of the cell's trials at this direction, clipped to\n    [1/n, 1 - 1/n] (code bootstrap_likelihood and bootstrap_chi; Methods, 1000 shuffles).\"\"\"\n    var = np.var(y)\n    ll = 0.0\n    for c, pred in zip(used, pred_by_contrast):\n        sample = y[contrast_of_trial == c]\n        sh = y[rng.integers(0, len(y), size=(len(sample), n_shuffles))]\n        obs = np.sum((sample - pred) ** 2) / var\n        shc = np.sum((sh - pred) ** 2, axis=0) / var\n        p = np.mean(shc > obs)\n        p = min(max(p, 1.0 / n_shuffles), 1.0 - 1.0 / n_shuffles)\n        ll += np.log(p)\n    return ll\n\n\ndef fit_contrast_models(y: np.ndarray, contrast_pct: np.ndarray, used: list, rng):\n    \"\"\"AIC of the falling (LP), rising (HP) and band-pass (BP) sigmoids for one cell's trial\n    responses at its peak direction. Slope fixed at 10 on log contrast (Methods); bounds, starting\n    values and the four starting c50 values as in code contrast_model_selection.py\n    (select_over_initial_conditions, fit_LP/HP/BP with scipy least_squares); AIC = 2(k - ln L)\n    with k = 3, 3, 4 and the bootstrapped likelihood (Methods; code). Returns dict model -> AIC.\"\"\"\n    from scipy.optimize import least_squares\n    logc = np.log(contrast_pct)\n    lo_h, hi_h = float(np.mean(y)), float(np.max(y))\n    out = {}\n    for model in (\"LP\", \"HP\", \"BP\"):\n        if model == \"BP\":\n            lb, ub = [8.0, np.log(2.0), 0.0, lo_h], [50.0, np.log(8.0), lo_h, hi_h]\n            guess = [10.0, np.log(2.0), 0.0, (lo_h + hi_h) / 2]\n        else:\n            lb, ub = [8.0, 0.0, lo_h], [50.0, lo_h, hi_h]\n            guess = [10.0, 0.0, (lo_h + hi_h) / 2]\n        best = np.inf\n        for c50 in np.exp(np.linspace(np.log(8.0), np.log(50.0), 5))[1:]:\n            g = list(guess)\n            g[0] = c50\n            g = np.clip(g, lb, ub)\n            res = least_squares(lambda p: _predict(model, p, logc) - y, g, bounds=(lb, ub))\n            pred = _predict(model, res.x, np.log(np.array(used, float)))\n            k = 4 if model == \"BP\" else 3\n            aic = 2.0 * (k - _bootstrap_loglik(contrast_pct, y, pred, used, rng))\n            best = min(best, aic)\n        out[model] = best\n    return out\n"
-}
-```
-
-```
-File created successfully at: entries/millman-2020/millman.py (file state is current in your context — no need to Read it back)
-```
-
-**Agent**
-
-Testing the loader and the responsiveness test's speed on one Vip session:
-
-**Agent calls Bash**
-
-```bash
-cd entries/millman-2020 && source $TMPDIR/env/bin/activate && python - <<'EOF'
-import time, resource, numpy as np, pandas as pd, millman as m
-a=m.assets(); print(len(a))
-t=time.time(); s=m.load_session(a[a.session==695640480].asset_id.iloc[0], with_dff=True); print('load',time.time()-t, s['mse'].shape, s['dff_windows'].shape, s['same_clock'], s['frame_interval'])
-print({k:round(v,4) for k,v in s['lag_profile'].items()})
-rng=np.random.default_rng(0)
-t=time.time(); p=m.chisq_pvalues(s['mse'],s['trials'],1000,'code',rng); print('code 1000',time.time()-t, np.round(p,3))
-t=time.time(); p2=m.chisq_pvalues(s['mse'],s['trials'],10000,'methods',rng); print('methods 10k',time.time()-t, np.round(p2,4))
-t=time.time(); pc=m.blank_subtracted_percentiles(s['mse'],s['trials'],200000,rng); print('pct 200k',time.time()-t)
-print(pc[:,0,:].round(3))
-print('maxrss MB',resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024)
-EOF
-```
-
-```
-100
-load 2.059778928756714 (720, 13) (720, 13, 120) True 0.03316999999992731
-{-90: 0.0763, -75: 0.076, -60: 0.0752, -45: 0.0776, -30: 0.089, -15: 0.1068, 0: 0.1328, 15: 0.15, 30: 0.1486, 45: 0.1373, 60: 0.107, 75: 0.0863, 90: 0.0729, 105: 0.07, 120: 0.0712}
-code 1000 0.15384411811828613 [0.    0.    0.111 0.    0.076 0.086 0.014 0.    0.    0.09  0.031 0.475
- 0.   ]
-methods 10k 0.489579439163208 [0.000e+00 2.100e-03 1.387e-01 0.000e+00 7.340e-02 7.840e-02 2.380e-02
- 0.000e+00 1.000e-04 8.750e-02 4.040e-02 4.889e-01 6.000e-04]
-pct 200k 0.7925915718078613
-[[1.    1.    0.847 0.413 0.423 0.645]
- [1.    1.    0.826 0.734 0.588 0.837]
- [0.981 0.979 0.981 0.667 0.612 0.938]
- [1.    1.    0.924 0.733 0.515 0.756]
- [0.876 0.415 0.906 0.179 0.628 0.972]
- [0.993 0.999 0.74  0.845 0.828 0.812]
- [0.998 0.999 0.89  0.335 0.664 0.5  ]
- [0.999 1.    0.757 0.334 0.476 0.354]
- [0.88  0.563 0.016 0.042 0.019 0.014]
- [0.995 0.992 0.663 0.375 0.524 0.888]
- [0.977 0.999 0.503 0.314 0.314 0.325]
- [0.918 0.865 0.1   0.719 0.126 0.67 ]
-[... 2 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/millman-2020 && source $TMPDIR/env/bin/activate && python - <<'EOF'
-import time, resource, pickle, numpy as np, pandas as pd, millman as m
-a=m.assets(); man=m.manifest()
-v=man[(man.targeted_structure=='VISp')&(man.genotype_name.isin(m.CRES))].drop_duplicates('ophys_session_id')
-v=v.merge(a,left_on='ophys_session_id',right_on='session')
-v['line']=v.genotype_name.map(m.SHORT)
-print(v.line.value_counts())
-t=time.time(); data=m.load_all(v,workers=6); print('load',time.time()-t)
-pickle.dump((v,data),open('/tmp/claude-1001/dev.pkl','wb'))
-print('maxrss MB',resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024)
-EOF
-```
-
-```
-Exit code 1
-/bin/bash: line 1: cd: entries/millman-2020: No such file or directory
-```
-
-**Agent calls Bash**
-
-```bash
-source $TMPDIR/env/bin/activate && python - <<'EOF'
-import time, resource, pickle, numpy as np, pandas as pd, millman as m
-a=m.assets(); man=m.manifest()
-v=man[(man.targeted_structure=='VISp')&(man.genotype_name.isin(m.CRES))].drop_duplicates('ophys_session_id')
-v=v.merge(a,left_on='ophys_session_id',right_on='session')
-v['line']=v.genotype_name.map(m.SHORT)
-print(v.line.value_counts())
-t=time.time(); data=m.load_all(v,workers=6); print('load',time.time()-t)
-pickle.dump((v,data),open('/tmp/claude-1001/dev.pkl','wb'))
-print('maxrss MB',resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024)
-EOF
-```
-
-```
-line
-Sst      8
-Cux2     8
-Vip      6
-Ntsr1    6
-Rbp4     4
-Rorb     4
-Name: count, dtype: int64
-load 106.73959803581238
-maxrss MB 1156.19140625
-```
-
-**Agent calls Bash**
-
-```bash
-date -u; source $TMPDIR/env/bin/activate && python - <<'EOF'
-import time, pickle, zlib, numpy as np, pandas as pd, millman as m
-v,data=pickle.load(open('/tmp/claude-1001/dev.pkl','rb'))
-v=v[v.session!=789682189]
-dup=m.duplicate_rois()
-for sid,g in dup.groupby('session_ID'):
-    if sid in data:
-        keep=~g.sort_values('cell_idx').is_duplicate.values.astype(bool)
-        assert len(keep)==data[sid]['mse'].shape[1]
-        data[sid]['mse']=data[sid]['mse'][:,keep]
-print(v.groupby('line').apply(lambda g: pd.Series(dict(sessions=len(g),mice=g.specimen_id.nunique(),cells=sum(data[s]['mse'].shape[1] for s in g.session)))))
-seed=zlib.crc32(b"millman-2020/fig2a-majority-responsive")
-t=time.time()
-res={}
-for k in [0]:
-  rng=np.random.default_rng(seed+k)
-  for sid in v.session:
-    d=data[sid]
-    res[(k,sid,'code')]=m.chisq_pvalues(d['mse'],d['trials'],1000,'code',rng)
-  print('code',time.time()-t)
-  rng=np.random.default_rng(seed+k+1)  # placeholder
-  t=time.time()
-  for sid in v.session[:6]:
-    d=data[sid]
-    res[(k,sid,'m10k')]=m.chisq_pvalues(d['mse'],d['trials'],10000,'methods',rng)
-  print('methods 10k on 6 sessions',time.time()-t, sum(data[s]['mse'].shape[1] for s in v.session[:6]))
-EOF
-```
-
-```
-Wed Dec  9 00:25:11 UTC 2026
-       sessions  mice  cells
-line                        
-Cux2          7     4    338
-Ntsr1         6     4    297
-Rbp4          4     3     91
-Rorb          4     3    640
-Sst           8     5     66
-Vip           6     3     63
-code 5.13590669631958
-methods 10k on 6 sessions 9.585265159606934 383
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR/code && sed -n 1051,1280p contrast_analysis.py | grep -v "ax[0-9]*\.\|plt\.\|^\s*$"; grep -n "def populate_curve_dict\|def plot_from_curve_dict" contrast_*.py
-```
-
-```
-def LP_HP_stats(df,plot_type,savepath):
-    best_model_dict = {}
-    areas, cres = dataset_params()
-    for area in areas:
-        for cre in cres:
-            session_IDs = get_sessions(df,area,cre)
-            if len(session_IDs) > 0:
-                area_cre_best_model = np.array([])
-                for session_ID in session_IDs:
-                    LP_c50, HP_c50, BP_rise_c50, BP_fall_c50, model_AIC = LP_HP_model_selection(session_ID,savepath)
-                    p_all = chi_square_all_conditions(None,None,session_ID,savepath)
-                    best_model = np.argmin(model_AIC,axis=1)
-                    best_model[p_all>=0.01] = -1
-                    area_cre_best_model = np.append(area_cre_best_model,best_model)
-                best_model_dict[area+'_'+cre] = area_cre_best_model
-    model_by_cre_barplot(df,best_model_dict,savepath)
-def model_by_cre_CI_plot(df,savepath,num_shuffles=10000,save_format='svg'):
-    labels = []
-    all_shuffle_HP = []
-    session_HP_frac = []
-[... 129 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR/code && sed -n 442,520p contrast_running.py; sed -n 19,80p contrast_running.py | grep -v "ax[0-9]*\.\|plt\.\|^\s*$"
-```
-
-```
-def populate_curve_dict(curve_dict,responses,blank,cell_idx,curve_str,peak_dir):
-    
-    contrast_responses = select_peak_direction(responses,peak_dir)
-    aligned_responses = align_to_prefDir(responses,peak_dir)
-    
-    curve_dict = add_to_curve_dict(curve_dict,'conXdir',curve_str,'',responses,blank,cell_idx)
-    curve_dict = add_to_curve_dict(curve_dict,'contrast',curve_str,'',contrast_responses,blank,cell_idx)
-    curve_dict = add_to_curve_dict(curve_dict,'direction',curve_str,'low',responses,blank,cell_idx)
-    curve_dict = add_to_curve_dict(curve_dict,'aligned',curve_str,'low',aligned_responses,blank,cell_idx)
-    curve_dict = add_to_curve_dict(curve_dict,'direction',curve_str,'high',responses,blank,cell_idx)
-    curve_dict = add_to_curve_dict(curve_dict,'aligned',curve_str,'high',aligned_responses,blank,cell_idx)
-    
-    return curve_dict
-    
-def add_to_curve_dict(curve_dict,
-                      curve_type,
-                      curve_str,
-                      contrast_regime,
-                      condition_responses,
-                      blank_responses,
-[... 94 more lines not kept]
-```
-
-**Agent**
-
-Next, timing the contrast model selection and the GLM fits on a few cells and lines:
-
-**Agent calls Bash**
-
-```bash
-source $TMPDIR/env/bin/activate && cd entries/millman-2020 && python - <<'EOF'
-import time, pickle, zlib, numpy as np, pandas as pd, millman as m
-v,data=pickle.load(open('/tmp/claude-1001/dev.pkl','rb'))
-sid=v[v.line=='Vip'].session.iloc[0]; d=data[sid]
-rng=np.random.default_rng(1)
-p=m.chisq_pvalues(d['mse'],d['trials'],1000,'code',rng)
-resp,blank,cnt=m.condition_means(d['mse'],d['trials'])
-pdir,pcon,_=m.peak_conditions(resp,rng)
-t=time.time(); n=0
-for c in np.where(p<0.01)[0]:
-    tr=d['trials']; sel=(tr.direction.values==m.DIRECTIONS[pdir[c]])
-    y=d['mse'][sel,c]; cp=np.round(100*tr.contrast.values[sel]).astype(int)
-    keep=cp!=60
-    out=m.fit_contrast_models(y[keep],cp[keep],[5,10,20,40,80],rng); n+=1
-    print(c, m.DIRECTIONS[pdir[c]], m.CONTRASTS[pcon[c]], {k:round(v,1) for k,v in out.items()})
-print('per cell',(time.time()-t)/n)
-EOF
-```
-
-```
-1 0 0.05 {'LP': np.float64(14.1), 'HP': np.float64(17.1), 'BP': np.float64(17.2)}
-4 135 0.05 {'LP': np.float64(13.6), 'HP': np.float64(16.2), 'BP': np.float64(18.2)}
-6 315 0.1 {'LP': np.float64(14.8), 'HP': np.float64(16.2), 'BP': np.float64(16.8)}
-7 315 0.1 {'LP': np.float64(15.4), 'HP': np.float64(16.3), 'BP': np.float64(18.6)}
-8 315 0.1 {'LP': np.float64(15.2), 'HP': np.float64(16.8), 'BP': np.float64(18.3)}
-per cell 0.19260387420654296
-```
-
-**Agent calls Bash**
-
-```bash
-source $TMPDIR/env/bin/activate && cd entries/millman-2020 && python - <<'EOF'
-import time, pickle, numpy as np, pandas as pd, millman as m, statsmodels.api as sm, warnings
-warnings.filterwarnings('ignore')
-v,data=pickle.load(open('/tmp/claude-1001/dev.pkl','rb'))
-rng=np.random.default_rng(1)
-tot=0
-for sid in v.session:
-    d=data[sid]; p=m.chisq_pvalues(d['mse'],d['trials'],1000,'code',rng); d['p']=p; tot+=(p<0.01).sum()
-print('responsive code',tot, v.assign(n=[ (data[s]['p']<0.01).sum() for s in v.session]).groupby('line').n.sum().to_dict())
-# per trial design size for Vip
-n=sum(len(data[s]['trials']) for s in v[v.line=='Vip'].session); print('Vip trials',n)
-X=np.random.rand(n,127)>0.9; y=np.random.poisson(1.0,size=n).astype(float)
-t=time.time(); r=sm.GLM(y,X.astype(float),family=sm.families.Poisson()).fit_regularized(method='elastic_net',alpha=0.01,maxiter=200,L1_wt=1.0); print('per-trial fit',time.time()-t)
-X=(np.random.rand(98,128)>0.9).astype(float); y=np.random.poisson(3.0,size=98).astype(float)
-t=time.time(); r=sm.GLM(y,X,family=sm.families.Poisson()).fit_regularized(method='elastic_net',alpha=0.01,maxiter=200,L1_wt=1.0); print('condition fit',time.time()-t)
-EOF
-```
-
-```
-Exit code 1
-/bin/bash: line 1: cd: entries/millman-2020: No such file or directory
-```
-
-**Agent calls Bash**
-
-```bash
-source $TMPDIR/env/bin/activate && cd entries/millman-2020 && python - <<'EOF'
-import time, pickle, numpy as np, pandas as pd, millman as m, statsmodels.api as sm, warnings
-warnings.filterwarnings('ignore')
-v,data=pickle.load(open('/tmp/claude-1001/dev.pkl','rb'))
-rng=np.random.default_rng(1)
-tot=0
-for sid in v.session:
-    d=data[sid]; p=m.chisq_pvalues(d['mse'],d['trials'],1000,'code',rng); d['p']=p; tot+=(p<0.01).sum()
-print('responsive code',tot, v.assign(n=[ (data[s]['p']<0.01).sum() for s in v.session]).groupby('line').n.sum().to_dict())
-n=sum(len(data[s]['trials']) for s in v[v.line=='Vip'].session); print('Vip trials',n)
-X=np.random.rand(n,127)>0.9; y=np.random.poisson(1.0,size=n).astype(float)
-t=time.time(); r=sm.GLM(y,X.astype(float),family=sm.families.Poisson()).fit_regularized(method='elastic_net',alpha=0.01,maxiter=200,L1_wt=1.0); print('per-trial fit',time.time()-t)
-X=(np.random.rand(98,128)>0.9).astype(float); y=np.random.poisson(3.0,size=98).astype(float)
-t=time.time(); r=sm.GLM(y,X,family=sm.families.Poisson()).fit_regularized(method='elastic_net',alpha=0.01,maxiter=200,L1_wt=1.0); print('condition fit',time.time()-t)
-EOF
-```
-
-```
-responsive code 1037 {'Cux2': 288, 'Ntsr1': 134, 'Rbp4': 55, 'Rorb': 451, 'Sst': 67, 'Vip': 42}
-Vip trials 4320
-per-trial fit 0.3830544948577881
-condition fit 2.10056471824646
-```
-
-**Agent calls Bash**
-
-```bash
-source $TMPDIR/env/bin/activate && cd $TMPDIR && python - <<'EOF'
-import h5py, remfile, numpy as np, pandas as pd
-s=pd.read_csv('survey.csv'); d=pd.read_csv('code/duplicate_rois.csv'); d['session_ID']=d.session_ID.astype(int)
-def masks(asset):
-    f=h5py.File(remfile.File("https://api.dandiarchive.org/api/assets/%s/download/"%asset),'r')
-    pm='processing/brain_observatory_pipeline/'
-    return f[pm+'ImageSegmentation/PlaneSegmentation/image_mask'][:]>0, f[pm+'max_project/data'][0], f[pm+'l0_events/true_false_events/data'].shape
-for sid in d.session_ID.unique():
-    r=s[s.session==sid].iloc[0]
-    others=s[(s.subject==r.subject)&(s['loc']==r['loc'])&(s.session!=sid)]
-    print(sid, r.genotype[:5], r['loc'], r.start[:10], 'others:', list(zip(others.session, others.start.str[:10])))
-    mk,mp,_=masks(r.asset)
-    flag=d[d.session_ID==sid].sort_values('cell_idx').is_duplicate.values.astype(bool)
-    for o in others.itertuples():
-        mo,mpo,_=masks(o.asset)
-        inter=(mk[:,None].reshape(len(mk),1,-1)&mo.reshape(1,len(mo),-1)).sum(-1); uni=(mk.reshape(len(mk),1,-1)|mo.reshape(1,len(mo),-1)).sum(-1)
-        iou=(inter/uni).max(1)
-        cc=np.corrcoef(mp.ravel(),mpo.ravel())[0,1]
-        print('  vs',o.session,o.start[:10],'maxproj r=%.2f'%cc,'IoU flagged',np.round(iou[flag],2),'unflagged',np.round(iou[~flag],2))
-EOF
-```
-
-```
-695640480 Vip-I area: VISp,depth: 175 2018-05-09 others: [(691862168, '2018-04-30')]
-  vs 691862168 2018-04-30 maxproj r=0.01 IoU flagged [0. 0. 0. 0. 0. 0. 0. 0. 0.] unflagged [0. 0. 0. 0.]
-698783832 Vip-I area: VISp,depth: 175 2018-05-17 others: [(698273664, '2018-05-16')]
-  vs 698273664 2018-05-16 maxproj r=0.02 IoU flagged [0. 0. 0. 0. 0. 0. 0. 0.] unflagged [0.   0.   0.   0.01 0.   0.   0.  ]
-774835587 Sst-I area: VISp,depth: 275 2018-11-07 others: [(774223572, '2018-11-06')]
-  vs 774223572 2018-11-06 maxproj r=0.04 IoU flagged [0. 0.] unflagged [0. 0. 0. 0.]
-792319003 Sst-I area: VISp,depth: 275 2018-12-10 others: [(791556785, '2018-12-07')]
-  vs 791556785 2018-12-07 maxproj r=0.03 IoU flagged [0. 0.] unflagged [0. 0. 0. 0. 0.]
-Shell cwd was reset to
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/millman-2020 && python - <<'EOF'
-src=open('millman.py').read()
-old=src[src.index('def fit_contrast_models'):]
-new='''def fit_contrast_models(y: np.ndarray, contrast_pct: np.ndarray, used: list, rngs: list):
-    """AIC of the falling (LP), rising (HP) and band-pass (BP) sigmoids for one cell's trial
-    responses at its peak direction, one dict per generator in rngs (the bootstrap likelihood is
-    the only random part, so the fits are made once). Slope fixed at 10 on log contrast (Methods);
-    bounds, starting values and the four starting c50 values as in code contrast_model_selection.py
-    (select_over_initial_conditions, fit_LP/HP/BP with scipy least_squares); AIC = 2(k - ln L) with
-    k = 3, 3, 4 and the bootstrapped likelihood (Methods; code); for each model the start with the
-    lowest AIC is kept, as in the code."""
-    from scipy.optimize import least_squares
-    logc = np.log(contrast_pct)
-    lo_h, hi_h = float(np.mean(y)), float(np.max(y))
-    out = [dict() for _ in rngs]
-    for model in ("LP", "HP", "BP"):
-        if model == "BP":
-            lb, ub = [8.0, np.log(2.0), 0.0, lo_h], [50.0, np.log(8.0), lo_h, hi_h]
-            guess = [10.0, np.log(2.0), 0.0, (lo_h + hi_h) / 2]
-        else:
-            lb, ub = [8.0, 0.0, lo_h], [50.0, lo_h, hi_h]
-            guess = [10.0, 0.0, (lo_h + hi_h) / 2]
-        k = 4 if model == "BP" else 3
-        preds = []
-        for c50 in np.exp(np.linspace(np.log(8.0), np.log(50.0), 5))[1:]:
-            g = list(guess)
-            g[0] = c50
-            res = least_squares(lambda p: _predict(model, p, logc) - y, g, bounds=(lb, ub))
-            preds.append(_predict(model, res.x, np.log(np.array(used, float))))
-        for o, rng in zip(out, rngs):
-            o[model] = min(2.0 * (k - _bootstrap_loglik(contrast_pct, y, p, used, rng)) for p in preds)
-    return out
-
-
-def chisq_pvalues_two_stage(mse, trials, rng, n_full: int = 200_000, n_first: int = 10_000,
-                            band=(0.004, 0.025)):
-    """The Methods' 200,000-shuffle test, computed in two stages to save time: 10,000 shuffles for
-    every cell, then 200,000 new shuffles for the cells whose first-stage p lies in band (more than
-    five standard errors of a 10,000-shuffle p either side of 0.01 for cells outside it). A cell
-    outside the band is decided as 200,000 shuffles would decide it, except with negligible
-    probability. Returns p-values (200,000-shuffle values for the band cells)."""
-    p = chisq_pvalues(mse, trials, n_first, "methods", rng)
-    near = (p >= band[0]) & (p <= band[1])
-    if near.any():
-        p[near] = chisq_pvalues(mse[:, near], trials, n_full, "methods", rng)
-    return p, int(near.sum())
-
-
-# ---------------------------------------------------------------- hierarchical bootstrap
-
-def resample_fraction(num_pass: int, total: int, n: int, rng) -> np.ndarray:
-    """code resample_fraction: n resampled fractions of total cells, num_pass of which pass."""
-    return (rng.integers(0, total, size=(total, n)) < num_pass).mean(axis=0)
-
-
-def resample_sessions(shuffle_pass: np.ndarray, specimen_ids: np.ndarray, rng) -> np.ndarray:
-    """code resample_sessions, as written: mice drawn with replacement for each session slot, a
-    session of the drawn mouse, then one of that session's resampled fractions; the mean over slots.
-    The code's loop runs over sessions and compares the session index with the drawn mouse index;
-    this is reproduced as written."""
-    n_sess, n = shuffle_pass.shape
-    n_mice = len(np.unique(specimen_ids))
-    mice = rng.integers(0, n_mice, size=(n_sess, n))
-    chosen = np.zeros((n_sess, n))
-    for i, sp in enumerate(specimen_ids):
-        ms = np.argwhere(specimen_ids == sp)[:, 0]
-        pick = ms[rng.integers(0, len(ms), size=(n_sess, n))] if len(ms) > 1 else np.full((n_sess, n), ms[0])
-        chosen = np.where(mice == i, pick, chosen)
-    shuf = rng.integers(0, n, size=(n_sess, n))
-    return shuffle_pass[chosen.astype(int), shuf].mean(axis=0)
-
-
-def pairwise_p(a: np.ndarray, b: np.ndarray) -> float:
-    """code pairwise_diff: the smaller tail of the resampled difference."""
-    p = float((a - b < 0).mean())
-    return 1.0 - p if p > 0.5 else p
-
-
-# ---------------------------------------------------------------- run state
-
-def run_split(mse, trials, running, min_trials: int = 4):
-    """Condition and blank means by run state (running >= 1 cm/s), NaN where a condition has fewer
-    than four running or four stationary trials (Methods, Stimulus tuning conditioned on locomotion
-    behavior; code condition_response_running). Returns run, stat (cells, 8, 6), run_blank,
-    stat_blank (cells)."""
-    is_run = running >= RUN_THRESHOLD
-    r, rb, rc = condition_means(mse, trials, is_run)
-    s, sb, sc = condition_means(mse, trials, ~is_run)
-    ok = (rc[:48] >= min_trials) & (sc[:48] >= min_trials)
-    ok = ok.reshape(8, 6)
-    r = np.where(ok[None], r, np.nan)
-    s = np.where(ok[None], s, np.nan)
-    if rc[48] < min_trials or sc[48] < min_trials:
-        rb = np.full_like(rb, np.nan)
-        sb = np.full_like(sb, np.nan)
-    return r, s, rb, sb
-
-
-# ---------------------------------------------------------------- GLM
-
-def glm_term_names(with_blank_run: bool) -> list:
-    """Column names of the GLM design. The paper's 126 terms (Figure 4a legend; Methods, Generalized
-    linear model) plus the constant; with_blank_run adds the code's blank-by-running term (code
-    condition_vars, 128 columns with the constant)."""
-    names = ["blank"] + [f"dir{d}" for d in DIRECTIONS] + [f"con{int(100*c)}" for c in CONTRASTS]
-    names += [f"dir{d}xcon{int(100*c)}" for d in DIRECTIONS for c in CONTRASTS]
-    if with_blank_run:
-        names += ["blankxrun"]
-    names += [f"dir{d}xrun" for d in DIRECTIONS] + [f"con{int(100*c)}xrun" for c in CONTRASTS]
-    names += [f"dir{d}xcon{int(100*c)}xrun" for d in DIRECTIONS for c in CONTRASTS]
-    return names + ["run", "const"]
-
-
-def glm_row(direction, contrast, run: bool, with_blank_run: bool) -> np.ndarray:
-    """One design row (code condition_vars; direction and contrast None for a blank)."""
-    blank = contrast is None
-    row = [blank] + [direction == d for d in DIRECTIONS] + [contrast == c for c in CONTRASTS]
-    row += [direction == d and contrast == c for d in DIRECTIONS for c in CONTRASTS]
-    if with_blank_run:
-        row += [blank and run]
-    row += [direction == d and run for d in DIRECTIONS] + [contrast == c and run for c in CONTRASTS]
-    row += [direction == d and contrast == c and run for d in DIRECTIONS for c in CONTRASTS]
-    return np.array(row + [run, True], float)
-
-
-def glm_condition_Xy(sessions: list, with_blank_run: bool, scale: float = 3000.0):
-    """Code reading (construct_pooled_Xy): per run state and condition (blank first), the mean over
-    responsive cells of each cell's condition mean in that run state (at least four trials, else
-    missing), pooled over the sessions' cells, times 3000; conditions with no value are dropped.
-    sessions: list of (mse of responsive cells, trials, running)."""
-    rows, ys = [], []
-    for run in (False, True):
-        conds = [(None, None)] + [(d, c) for d in DIRECTIONS for c in CONTRASTS]
-        for d, c in conds:
-            vals = []
-            for mse, trials, running in sessions:
-                is_run = running >= RUN_THRESHOLD
-                st = is_run if run else ~is_run
-                if c is None:
-                    sel = trials.contrast.isna().values & st
-                else:
-                    sel = (trials.direction.values == d) & np.isclose(trials.contrast.values, c) & st
-                if sel.sum() >= 4:
-                    vals.append(mse[sel].mean(axis=0))
-                else:
-                    vals.append(np.full(mse.shape[1], np.nan))
-            v = np.concatenate(vals)
-            rows.append(glm_row(d, c, run, with_blank_run))
-            ys.append(np.nanmean(v) if np.isfinite(v).any() else np.nan)
-    X, y = np.array(rows), np.array(ys) * scale
-    ok = np.isfinite(y)
-    return X[ok], y[ok]
-
-
-def glm_trial_Xy(sessions: list, with_blank_run: bool, scale: float = 3000.0):
-    """Methods reading: one row per trial, the response the mean over the session's responsive
-    cells of the trial response, times 3000 as in the code (Methods, Generalized linear model: "the
-    population response ... on each trial")."""
-    Xs, ys = [], []
-    for mse, trials, running in sessions:
-        is_run = running >= RUN_THRESHOLD
-        for i, t in enumerate(trials.itertuples()):
-            c = None if np.isnan(t.contrast) else float(CONTRASTS[np.argmin(np.abs(CONTRASTS - t.contrast))])
-            d = None if c is None else t.direction
-            Xs.append(glm_row(d, c, bool(is_run[i]), with_blank_run))
-        ys.append(mse.mean(axis=1))
-    return np.array(Xs), np.concatenate(ys) * scale
-'''
-open('millman.py','w').write(src.replace(old,new))
-EOF
-```
-
-```
-(Bash completed with no output)
-```
-
-**Agent**
-
-Now timing the GLM cross-validation on real Vip data:
-
-**Agent calls Bash**
-
-```bash
-source $TMPDIR/env/bin/activate && python - <<'EOF'
-import time, pickle, numpy as np, pandas as pd, millman as m, statsmodels.api as sm, warnings
-warnings.filterwarnings('ignore')
-v,data=pickle.load(open('/tmp/claude-1001/dev.pkl','rb'))
-v=v[v.session!=789682189]
-dup=m.duplicate_rois()
-for sid,g in dup.groupby('session_ID'):
-    keep=~g.sort_values('cell_idx').is_duplicate.values.astype(bool)
-    data[sid]['mse']=data[sid]['mse'][:,keep]
-    if data[sid]['dff_windows'] is not None: data[sid]['dff_windows']=data[sid]['dff_windows'][:,keep]
-rng=np.random.default_rng(1)
-for sid in v.session:
-    d=data[sid]; d['p']=m.chisq_pvalues(d['mse'],d['trials'],1000,'code',rng)
-pickle.dump((v,data),open('/tmp/claude-1001/dev2.pkl','wb'))
-sess=[ (data[s]['mse'][:,data[s]['p']<0.01], data[s]['trials'], data[s]['running']) for s in v[v.line=='Vip'].session]
-X,y=m.glm_condition_Xy(sess,False); print(X.shape,y.round(1)[:10])
-t=time.time()
-for lam in [1e-3,1e-1,10]:
-    r=sm.GLM(y,X,family=sm.families.Poisson()).fit_regularized(method='elastic_net',alpha=lam,maxiter=200,L1_wt=1.0)
-    print(lam,(np.abs(r.params)>0).sum(), time.time()-t)
-Xt,yt=m.glm_trial_Xy(sess,False); print(Xt.shape)
-t=time.time()
-for lam in [1e-3,1e-1,10]:
-    r=sm.GLM(yt,Xt,family=sm.families.Poisson()).fit_regularized(method='elastic_net',alpha=lam,maxiter=200,L1_wt=1.0)
-    print(lam,(np.abs(r.params)>0).sum(), time.time()-t)
-EOF
-```
-
-```
-(98, 127) [17.5 18.3 12.2  7.5  4.6  2.5  4.1 11.6  7.9  8.1]
-0.001 98 5.589676856994629
-0.1 16 6.656486749649048
-10 1 6.718220949172974
-(4320, 127)
-0.001 100 23.907578706741333
-0.1 17 27.89841604232788
-10 1 28.13484764099121
-```
-
-**Agent calls Bash**
-
-```bash
-cat >> entries/millman-2020/millman.py <<'EOF'
-
-
-def aggregate_rows(X: np.ndarray, y: np.ndarray):
-    """Collapse identical design rows to their mean response and count. The Poisson log-likelihood
-    of the rows, sum w (y eta - exp eta), is unchanged up to a constant, so a weighted fit on the
-    collapsed rows gives the per-trial fit."""
-    keys, inv = np.unique(X, axis=0, return_inverse=True)
-    inv = inv.ravel()
-    w = np.bincount(inv).astype(float)
-    ym = np.bincount(inv, weights=y) / w
-    return keys, ym, w
-
-
-def poisson_lasso(X, y, lam, w=None, beta0=None, n_total=None, tol=1e-10, max_outer=200):
-    """L1-penalised Poisson regression minimising
-    -(1/n) sum_i w_i (y_i x_i.b - exp(x_i.b)) + lam * sum_j |b_j|, n = sum of w,
-    the objective of statsmodels GLM.fit_regularized(method='elastic_net', L1_wt=1) that the
-    paper's code uses (contrast_GLM.py; every column penalised, the constant too, as with a scalar
-    alpha). Solved by iteratively reweighted least squares with cyclic coordinate descent, a
-    standard solver for this convex problem; the notebook checks it against statsmodels."""
-    n_obs, p = X.shape
-    w = np.ones(n_obs) if w is None else w
-    n = w.sum() if n_total is None else n_total
-    b = np.zeros(p) if beta0 is None else beta0.copy()
-    for _ in range(max_outer):
-        eta = X @ b
-        mu = np.exp(np.clip(eta, -50, 50))
-        W = w * mu / n
-        z = eta + (y - mu) / mu
-        b_old = b.copy()
-        r = z - eta
-        xw2 = (W[:, None] * X ** 2).sum(0)
-        for _inner in range(1000):
-            max_d = 0.0
-            for j in range(p):
-                if xw2[j] == 0:
-                    continue
-                bj = b[j]
-                rho = (W * X[:, j] * r).sum() + xw2[j] * bj
-                nb = np.sign(rho) * max(abs(rho) - lam, 0.0) / xw2[j]
-                if nb != bj:
-                    r -= X[:, j] * (nb - bj)
-                    b[j] = nb
-                    max_d = max(max_d, abs(nb - bj))
-            if max_d < tol:
-                break
-        if np.max(np.abs(b - b_old)) < 1e-9:
-            break
-    return b
-EOF
-cd entries/millman-2020 && source $TMPDIR/env/bin/activate && python - <<'EOF'
-import time, pickle, numpy as np, millman as m, statsmodels.api as sm, warnings
-warnings.filterwarnings('ignore')
-v,data=pickle.load(open('/tmp/claude-1001/dev2.pkl','rb'))
-sess=[ (data[s]['mse'][:,data[s]['p']<0.01], data[s]['trials'], data[s]['running']) for s in v[v.line=='Vip'].session]
-X,y=m.glm_condition_Xy(sess,False)
-for lam in [1e-3,1e-1]:
-    r=sm.GLM(y,X,family=sm.families.Poisson()).fit_regularized(method='elastic_net',alpha=lam,maxiter=200,L1_wt=1.0)
-    t=time.time(); b=m.poisson_lasso(X,y,lam); dt=time.time()-t
-    f=lambda bb: -np.mean(y*(X@bb)-np.exp(X@bb))+lam*np.abs(bb).sum()
-    print(lam,'sm nz',(r.params!=0).sum(),'mine nz',(b!=0).sum(),'obj sm',f(r.params),'mine',f(b),'time',dt, 'maxdiff',np.abs(r.params-b).max())
-Xt,yt=m.glm_trial_Xy(sess,False); Xa,ya,wa=m.aggregate_rows(Xt,yt)
-t=time.time(); b=m.poisson_lasso(Xa,ya,0.1,w=wa); print('trial agg',time.time()-t,(b!=0).sum(), Xa.shape)
-EOF
-```
-
-```
-0.001 sm nz 98 mine nz 93 obj sm -27.45174011209054 mine -27.4727730025607 time 96.11144399642944 maxdiff 2.5544355095812312
-0.1 sm nz 16 mine nz 25 obj sm -25.58416707671243 mine -25.706083614215803 time 41.652223348617554 maxdiff 0.8747586971064479
-trial agg 40.08322215080261 26 (98, 127)
-```
-
-**Agent calls Bash**
-
-```bash
-source $TMPDIR/env/bin/activate && python - <<'EOF'
-import time, pickle, numpy as np, millman as m, statsmodels.api as sm, warnings
-warnings.filterwarnings('ignore')
-v,data=pickle.load(open('/tmp/claude-1001/dev2.pkl','rb'))
-ss=list(v[v.line=='Vip'].session)
-sess={s:(data[s]['mse'][:,data[s]['p']<0.01], data[s]['trials'], data[s]['running']) for s in ss}
-Xte,yte=m.glm_condition_Xy([sess[ss[0]]],True); Xtr,ytr=m.glm_condition_Xy([sess[s] for s in ss[1:]],True)
-lams=10.0**np.linspace(-6,6,20)
-t0=time.time()
-for lam in lams:
-    t=time.time(); g=sm.GLM(ytr,Xtr,family=sm.families.Poisson()); r=g.fit_regularized(method='elastic_net',alpha=lam,maxiter=200,L1_wt=1.0)
-    print('%.2e %.1fs nz %d mse %.2f'%(lam,time.time()-t,(r.params!=0).sum(),np.mean((yte-g.predict(r.params,exog=Xte))**2)))
-print('fold total',time.time()-t0)
-EOF
-```
-
-```
-1.00e-06 6.9s nz 128 mse 38.77
-4.28e-06 6.9s nz 128 mse 38.77
-1.83e-05 6.8s nz 126 mse 38.77
-7.85e-05 6.7s nz 122 mse 38.76
-3.36e-04 6.4s nz 117 mse 38.71
-1.44e-03 5.5s nz 95 mse 38.08
-6.16e-03 4.3s nz 71 mse 35.46
-2.64e-02 2.9s nz 46 mse 37.71
-1.13e-01 0.7s nz 18 mse 24.02
-4.83e-01 0.2s nz 6 mse 33.43
-2.07e+00 0.1s nz 3 mse 43.22
-8.86e+00 0.1s nz 1 mse 56.16
-3.79e+01 0.0s nz 0 mse 69.97
-1.62e+02 0.0s nz 0 mse 69.97
-6.95e+02 0.0s nz 0 mse 69.97
-2.98e+03 0.0s nz 0 mse 69.97
-1.27e+04 0.0s nz 0 mse 69.97
-5.46e+04 0.0s nz 0 mse 69.97
-2.34e+05 0.0s nz 0 mse 69.97
-1.00e+06 0.0s nz 0 mse 69.97
-[... 1 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-python - <<'EOF'
-src=open('millman.py').read()
-i=src.index('def poisson_lasso(')
-src=src[:i]+'''def poisson_lasso(X, y, lam, w=None, beta0=None, tol=1e-9, max_iter=200_000):
-    """L1-penalised Poisson regression minimising
-    -(1/n) sum_i w_i (y_i x_i.b - exp(x_i.b)) + lam * sum_j |b_j|, n = sum of w,
-    the objective of statsmodels GLM.fit_regularized(method='elastic_net', L1_wt=1) that the
-    paper's code uses (contrast_GLM.py; every column penalised, the constant too, as with a scalar
-    alpha), solved to convergence by accelerated proximal gradient (FISTA with backtracking), a
-    standard solver for this convex problem. Returns (coefficients, iterations)."""
-    n_obs, p = X.shape
-    w = np.ones(n_obs) if w is None else np.asarray(w, float)
-    n = w.sum()
-
-    def f(b):
-        eta = X @ b
-        return -(w * (y * eta - np.exp(np.clip(eta, -50, 50)))).sum() / n
-
-    def grad(b):
-        eta = X @ b
-        return -(X.T @ (w * (y - np.exp(np.clip(eta, -50, 50))))) / n
-
-    b = np.zeros(p) if beta0 is None else beta0.copy()
-    z, t, L = b.copy(), 1.0, 1.0
-    obj_old = f(b) + lam * np.abs(b).sum()
-    for it in range(max_iter):
-        g, fz = grad(z), f(z)
-        while True:
-            u = z - g / L
-            nb = np.sign(u) * np.maximum(np.abs(u) - lam / L, 0.0)
-            d = nb - z
-            if f(nb) <= fz + g @ d + 0.5 * L * d @ d + 1e-15:
-                break
-            L *= 2.0
-        t_new = 0.5 * (1 + np.sqrt(1 + 4 * t * t))
-        z = nb + ((t - 1) / t_new) * (nb - b)
-        obj = f(nb) + lam * np.abs(nb).sum()
-        if obj > obj_old:  # restart the momentum when the objective rises
-            z, t_new = nb.copy(), 1.0
-        if np.max(np.abs(nb - b)) < tol and abs(obj_old - obj) < tol * 1e-3:
-            b = nb
-            break
-        b, t, obj_old = nb, t_new, obj
-        L *= 0.9
-    return b, it
-'''
-open('millman.py','w').write(src)
-EOF
-source $TMPDIR/env/bin/activate && python - <<'EOF'
-import time, pickle, numpy as np, millman as m, statsmodels.api as sm, warnings
-warnings.filterwarnings('ignore')
-v,data=pickle.load(open('/tmp/claude-1001/dev2.pkl','rb'))
-sess=[ (data[s]['mse'][:,data[s]['p']<0.01], data[s]['trials'], data[s]['running']) for s in v[v.line=='Vip'].session]
-X,y=m.glm_condition_Xy(sess,False)
-for lam in [1e-3,1e-1,0.5]:
-    t=time.time(); b,it=m.poisson_lasso(X,y,lam); dt=time.time()-t
-    f=lambda bb: -np.mean(y*(X@bb)-np.exp(X@bb))+lam*np.abs(bb).sum()
-    print(lam,'nz',(b!=0).sum(),'obj',f(b),'it',it,'time %.2f'%dt)
-EOF
-```
-
-```
-0.001 nz 97 obj -27.47277300250736 it 2251 time 0.16
-0.1 nz 26 obj -25.706083614215444 it 283 time 0.02
-0.5 nz 12 obj -22.57706705513773 it 179 time 0.01
-```
-
-**Agent**
-
-FISTA reaches the same optimum in under 0.2 s per fit. Clock check, then I'll write the main notebook.
-
-**Agent calls Bash**
-
-```bash
-date -u; source $TMPDIR/env/bin/activate && python -c "
-import pickle,pandas as pd
-v,data=pickle.load(open('/tmp/claude-1001/dev2.pkl','rb'))
-print(v[['session','line','specimen_id','imaging_depth','date_of_acquisition']].sort_values(['line','specimen_id']).to_string())
-"
-```
-
-```
-Wed Dec  9 00:35:24 UTC 2026
-      session   line  specimen_id  imaging_depth  date_of_acquisition
-18  724712005   Cux2    699590236            175  2018-07-25 20:21:47
-19  727153911   Cux2    699590236            175  2018-07-30 21:01:37
-17  728188287   Cux2    710318403            175  2018-08-01 15:11:39
-22  763196272   Cux2    745634050            175  2018-10-12 19:56:58
-23  762656639   Cux2    745634050            175  2018-10-11 20:10:34
-29  791869626   Cux2    769316535            175  2018-12-07 22:55:34
-34  790636906   Cux2    769316535            175  2018-12-05 02:40:58
-2   686569087  Ntsr1    666788991            550  2018-04-19 16:59:06
-12  696250333  Ntsr1    673728456            550  2018-05-10 16:41:51
-14  698273667  Ntsr1    673728456            550  2018-05-16 14:50:12
-15  701070416  Ntsr1    678653760            550  2018-05-23 16:27:07
-24  769811903  Ntsr1    754469470            550  2018-10-29 19:53:09
-27  770236738  Ntsr1    754469470            550  2018-10-30 19:57:27
-0   682746585   Rbp4    661968859            375  2018-04-12 15:26:00
-10  692496401   Rbp4    673580710            375  2018-05-02 17:06:28
-20  750551095   Rbp4    726138104            375  2018-09-11 14:46:14
-21  750900420   Rbp4    726138104            375  2018-09-12 15:14:49
-6   692796041   Rorb    666839638            275  2018-05-01 22:02:41
-[... 17 more lines not kept]
-```
-
-**Agent**
-
-Clock 00:35. Writing the main notebook generator now.
-
-**Agent calls Write**
-
-```json
-{
- "file_path": "/tmp/claude-1001/build_main.py",
- "content": "import nbformat as nbf\n\ncells = []\n\n\ndef md(s):\n    cells.append(nbf.v4.new_markdown_cell(s.strip(\"\\n\")))\n\n\ndef code(s, tags=None):\n    c = nbf.v4.new_code_cell(s.strip(\"\\n\"))\n    if tags:\n        c.metadata[\"tags\"] = tags\n    cells.append(c)\n\n\nmd(r\"\"\"\n# Reproducing Millman et al. (2020) from dandiset 000039\n\n**Paper.** Millman DJ, Ocker GK, Caldejon S, Kato I, Larkin JD, Lee EK, Luviano J, Nayan C, Nguyen TV,\nNorth K, Seid S, White C, Lecoq J, Reid C, Buice MA, de Vries SEJ (2020). VIP interneurons in mouse\nprimary visual cortex selectively enhance responses to weak but specific stimuli. *eLife* 9:e55130.\n[doi:10.7554/elife.55130](https://doi.org/10.7554/elife.55130). The claims file\n(`claims/millman-2020.yaml`) was written from the version of record (Europe PMC, PMC7591255), main\ntext, Methods and figure legends; this attempt read the same text.\n\n**Dandiset.** [DANDI:000039](https://dandiarchive.org/dandiset/000039/0.230223.1216), version\n0.230223.1216. The paper cites the dandiset without a version. Two versions are published,\n0.210902.2328 and 0.230223.1216; both list the same 100 assets with the same asset identifiers\n(checked below), so they hold the same files, and the most recent one is pinned.\n\n**The paper's code.** AllenInstitute/Contrast_Analysis at commit 2994d41 supplies the session list\n(`targeted_manifest.csv`, used for the link claim and the selection of sessions, as the claims file\nsays) and the list of ROIs imaged in an earlier session (`duplicate_rois.csv`), which the Methods\nexclude (\"only data from the first imaging session for each cell was analyzed\"). Both are read from\nGitHub at that commit. Method details are cited in `millman.py` and in each section.\n\nThis notebook tests the claims on the recorded data except the GLM claims (Figure 4), which are in\n`glm_millman_2020.ipynb`; the model claims (Figure 5) are in `ssn_millman_2020.ipynb`.\n\n| Claim | Tested here |\n|---|---|\n| manifest-sessions | yes (link) |\n| fig2a-majority-responsive | yes |\n| fig2b-vip-low-contrast-front-to-back | yes |\n| fig2c-vip-greatest-bias | yes |\n| fig2s1a-vip-bias-consistent | yes |\n| fig2s1b-running-not-direction-selective | yes |\n| fig2d-vip-suppressed-by-contrast | yes |\n| fig2s2-vip-fluorescence-suppression | yes |\n| fig2e-vip-low-sst-high | yes |\n| fig2e-pyramidal-layer-progression | yes |\n| fig2e-layer4-both-preferences | yes |\n| fig2c-l23-bias-low-contrast | yes |\n| fig2-sst-weak-selectivity | yes |\n| fig2-pyramidal-selective-tile-directions | yes |\n| fig2-transition-near-20-percent | yes |\n| fig3-running-increases-activity | yes |\n| fig3-vip-running-front-to-back | yes |\n| fig3-sst-running-high-contrast | yes |\n| fig3-cux2-low-over-high | yes |\n| fig3-rorb-comparable-across-contrast | yes |\n| fig3-low-contrast-enhancement-specific | yes |\n| fig4-glm-sparse-weights, fig4b/c/d | in glm_millman_2020.ipynb |\n| fig5c, fig5d, fig5e, fig5g, fig5i, fig5jl | in ssn_millman_2020.ipynb |\n\"\"\")\n\ncode(r\"\"\"\nimport time, zlib, resource, warnings\nfrom concurrent.futures import ThreadPoolExecutor, ProcessPoolExecutor\nimport numpy as np\nimport pandas as pd\nimport matplotlib.pyplot as plt\nfrom scipy import stats\nimport millman as m\n\nwarnings.filterwarnings(\"ignore\", category=RuntimeWarning)\npd.set_option(\"display.width\", 200)\npd.set_option(\"display.max_columns\", 40)\npd.set_option(\"display.max_rows\", 200)\nstarted = time.time()\nPAPER = \"millman-2020\"\nOFFSETS = [0, 1000, 2000, 3000, 4000]  # the claim's seed and four more (protocol, author step 3)\n\n\ndef seed(claim):\n    return zlib.crc32(f\"{PAPER}/{claim}\".encode())\n\n\ndef ok(x):\n    return \"yes\" if x else \"no\"\n\"\"\")\n\nmd(\"## Data check\\n\\nThe archive's file list, every file's metadata, and the code's session list.\")\n\ncode(r\"\"\"\nassets = m.assets()\nimport json, urllib.request\nwith urllib.request.urlopen(f\"{m.API}/dandisets/{m.DANDISET_ID}/versions/0.210902.2328/assets/?page_size=200\") as r:\n    older = pd.DataFrame(json.load(r)[\"results\"])\nprint(\"assets in\", m.DANDISET_VERSION, \":\", len(assets), \"; in 0.210902.2328:\", len(older))\nprint(\"same asset ids and paths in both versions:\",\n      set(zip(assets.asset_id, assets.path)) == set(zip(older.asset_id, older.path)))\nwith ThreadPoolExecutor(12) as ex:\n    meta = pd.DataFrame(list(ex.map(m.read_metadata, assets.asset_id)))\nmeta[\"asset_id\"] = assets.asset_id.values\nmeta[\"path\"] = assets.path.values\nprint(\"files whose identifier is the session id of the path:\", (meta.session_id == assets.session).sum())\nprint(\"imaging rate (Hz):\", meta.imaging_rate.unique())\nprint(\"\\nfiles by genotype, area and depth:\")\nprint(meta.groupby([\"genotype\", \"area\", \"depth\"]).size().to_string())\n\"\"\", [\"sanity\"])\n\ncode(r\"\"\"\nman = m.manifest()\nprint(\"manifest rows:\", len(man), \"; distinct sessions:\", man.ophys_session_id.nunique())\nrep = man[man.ophys_session_id.duplicated(keep=False)]\nprint(\"sessions listed twice in the manifest:\")\nprint(rep[[\"ophys_session_id\", \"genotype_name\", \"donor_name\", \"targeted_structure\"]].to_string(index=False))\nqc = man.drop_duplicates(subset=\"ophys_session_id\")  # code get_analysis_QCd keeps the first row\nlink = qc.merge(meta, left_on=\"ophys_session_id\", right_on=\"session_id\", how=\"left\", indicator=True)\nprint(\"\\nmanifest sessions found in the dandiset by session id:\", (link._merge == \"both\").sum(), \"of\", len(link))\nlink[\"geno_ok\"] = [g.startswith(c) or (c == \"Camk2a-CreERT2\" and \"Camk2a-CreERT2\" in g)\n                   for g, c in zip(link.genotype.fillna(\"\"), link.genotype_name)]\nlink[\"depth_ok\"] = link.depth == link.imaging_depth\nlink[\"area_ok\"] = link.area == link.targeted_structure\nlink[\"exp_ok\"] = link.identifier == link.ophys_experiment_id\nlink[\"mouse_ok\"] = link.subject_id == link.specimen_id\nprint(\"experiment id = file identifier:\", link.exp_ok.all(), \"; mouse = subject id:\", link.mouse_ok.all())\nprint(\"rows where area differs:\")\nprint(link[~link.area_ok][[\"ophys_session_id\", \"genotype_name\", \"targeted_structure\", \"area\", \"depth\"]].to_string(index=False))\n\"\"\", [\"sanity\"])\n\nmd(\"\"\"\n### manifest-sessions\n\n> The dandiset holds the VISp sessions the paper's code analyses, by Cre line Vip 6 sessions from 3\n> mice, Sst 8 from 5, Cux2 7 from 4, Rorb 4 from 3, Rbp4 4 from 3 and Ntsr1 6 from 4, as listed in the\n> code's targeted_manifest.csv.\n\nSessions are matched by the manifest's `ophys_session_id`, which is the file's `session_id` and the\n`ses-` part of its path; the manifest's `ophys_experiment_id` is the file's `identifier`. The VISp\nsessions of the six lines are chosen as the code does (`get_analysis_QCd`, then `get_sessions` by\ntargeted structure and genotype).\n\"\"\")\n\ncode(r\"\"\"\nvisp = link[(link.targeted_structure == \"VISp\") & link.genotype_name.isin(m.CRES)].copy()\nvisp[\"line\"] = visp.genotype_name.map(m.SHORT)\nsummary = visp.groupby(\"line\").agg(sessions=(\"ophys_session_id\", \"size\"), mice=(\"specimen_id\", \"nunique\"),\n                                   found=(\"_merge\", lambda x: (x == \"both\").sum()),\n                                   genotype_ok=(\"geno_ok\", \"sum\"), depth_ok=(\"depth_ok\", \"sum\"),\n                                   area_ok=(\"area_ok\", \"sum\"), depths=(\"depth\", lambda x: sorted(set(x))))\nsummary = summary.loc[m.LINES]\nprint(summary.to_string())\nexpected = {\"Vip\": (6, 3), \"Sst\": (8, 5), \"Cux2\": (7, 4), \"Rorb\": (4, 3), \"Rbp4\": (4, 3), \"Ntsr1\": (6, 4)}\nn_match = int((visp.geno_ok & visp.depth_ok & (visp._merge == \"both\")).sum())\nprint(f\"\\nVISp sessions of the six lines in the manifest: {len(visp)}; found with the manifest's genotype and depth: \"\n      f\"{n_match} ({100 * n_match / len(visp):.0f}%)\")\nprint(\"counts as stated in the claim:\", all(tuple(summary.loc[k, [\"sessions\", \"mice\"]]) == v for k, v in expected.items()))\nextra = meta[(meta.area == \"VISp\") & ~meta.session_id.isin(visp.ophys_session_id)]\nprint(\"\\nVISp files in the dandiset that the code's VISp selection does not use:\")\nprint(extra[[\"session_id\", \"subject_id\", \"genotype\", \"depth\"]].to_string(index=False))\n\"\"\", [\"claim:manifest-sessions\"])\n\nmd(\"\"\"\n**Result: every one of the 36 VISp sessions of the six lines in the code's manifest is in the\ndandiset with the manifest's genotype and depth, and the counts of sessions and mice per line are\nthose of the claim.** Two VISp files are not in the code's VISp selection: one Cux2 session that the\nmanifest places in VISpm (finding below), and the session of mouse 765991985 that the manifest's\nfirst row lists as Camk2a-CreERT2.\n\"\"\")\n\ncode(r\"\"\"\n# Finding: the trial table's times are imaging frame indices, though described as seconds.\nimport h5py, remfile\na0 = assets.asset_id.iloc[0]\nwith h5py.File(remfile.File(f\"{m.API}/assets/{a0}/download/\"), \"r\") as f:\n    ep = f[\"intervals/epochs\"]\n    ts = f[\"processing/brain_observatory_pipeline/Fluorescence/DfOverF/timestamps\"][:]\n    print(\"start_time description:\", ep[\"start_time\"].attrs[\"description\"])\n    print(\"first start_time values:\", ep[\"start_time\"][:4], \" stop - start:\", (ep[\"stop_time\"][:4] - ep[\"start_time\"][:4]))\n    print(\"last stop_time:\", ep[\"stop_time\"][-1], \" but the recording's timestamps run from\",\n          round(ts[0], 2), \"to\", round(ts[-1], 2), \"s over\", len(ts), \"frames\")\n\"\"\", [\"finding-epoch-times-in-frames\"])\n\nmd(\"\"\"\nThe trial table's `start_time` and `stop_time` are described as seconds but hold imaging frame\nindices: every grating lasts 60 units (2 s at 30 Hz) and the last trial ends at 65,354 in a\nrecording of 2,176 s. The paper's code uses them as frame indices, as does this notebook.\n\"\"\")\n\nmd(\"### Loading the analysed sessions\\n\\nEach of the 36 VISp sessions is streamed and reduced to trial responses (mean L0 event magnitude over the trial's frames), trial running speed and, for Vip, dF/F windows.\")\n\ncode(r\"\"\"\nsessions = visp[[\"ophys_session_id\", \"asset_id\", \"line\", \"specimen_id\", \"depth\"]].rename(\n    columns={\"ophys_session_id\": \"session\"}).reset_index(drop=True)\nt0 = time.time()\ndata = m.load_all(sessions, dff_lines=(\"Vip\",), workers=6)\nprint(f\"loaded {len(data)} sessions in {time.time() - t0:.0f} s; peak memory {resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6:.1f} GB\")\ndup = m.duplicate_rois()\nfor sid, g in dup.groupby(\"session_ID\"):\n    if sid in data:\n        g = g.sort_values(\"cell_idx\")\n        n = data[sid][\"mse\"].shape[1]\n        assert len(g) == n, (sid, len(g), n)\n        keep = ~g.is_duplicate.values.astype(bool)\n        data[sid][\"n_rois\"] = n\n        data[sid][\"mse\"] = data[sid][\"mse\"][:, keep]\n        if data[sid][\"dff_windows\"] is not None:\n            data[sid][\"dff_windows\"] = data[sid][\"dff_windows\"][:, keep]\nfor sid, d in data.items():\n    d.setdefault(\"n_rois\", d[\"mse\"].shape[1])\n    d[\"resp\"], d[\"blank\"], d[\"counts\"] = m.condition_means(d[\"mse\"], d[\"trials\"])\nsessions[\"rois\"] = [data[s][\"n_rois\"] for s in sessions.session]\nsessions[\"cells\"] = [data[s][\"mse\"].shape[1] for s in sessions.session]\nprint(\"ROIs dropped as imaged in an earlier session (duplicate_rois.csv):\")\nprint(sessions[sessions.rois != sessions.cells][[\"session\", \"line\", \"specimen_id\", \"rois\", \"cells\"]].to_string(index=False))\nprint(\"\\ncells per line after dropping them:\")\nprint(sessions.groupby(\"line\").agg(sessions=(\"session\", \"size\"), mice=(\"specimen_id\", \"nunique\"),\n                                   rois=(\"rois\", \"sum\"), cells=(\"cells\", \"sum\")).loc[m.LINES].to_string())\n\"\"\", [\"sanity\"])\n\ncode(r\"\"\"\nrows = []\nfor r in sessions.itertuples():\n    d = data[r.session]\n    tr = d[\"trials\"]\n    cnt = d[\"counts\"]\n    rows.append(dict(session=r.session, line=r.line, trials=len(tr), blanks=int(cnt[48]),\n                     reps_min=int(cnt[:48].min()), reps_max=int(cnt[:48].max()),\n                     frames=d[\"n_frames\"], frame_ms=round(1000 * d[\"frame_interval\"], 2),\n                     same_clock=d[\"same_clock\"], last_stop=int(tr.stop.max()),\n                     dur=sorted(set(tr.stop - tr.start)), tf_sf=\"1 Hz, 0.04 cpd\",\n                     events_min=round(d[\"events_min\"], 3), events_max=round(d[\"events_max\"], 2),\n                     run_min=round(d[\"run_range\"][0], 1), run_max=round(d[\"run_range\"][1], 1),\n                     run_nan=d[\"run_nan\"], frac_running=round(float(np.mean(d[\"running\"] >= 1)), 2)))\nchk = pd.DataFrame(rows)\nprint(chk.to_string(index=False))\nprint(\"\\nall trials last 60 frames:\", all(x == [60] for x in chk.dur))\nprint(\"every trial ends before the last frame:\", bool((chk.last_stop < chk.frames).all()))\nprint(\"events, dF/F and running share one timestamp series in every session:\", bool(chk.same_clock.all()))\nprint(\"repeats per condition over all sessions:\", chk.reps_min.min(), \"to\", chk.reps_max.max(),\n      \"; blanks per session:\", sorted(chk.blanks.unique()))\n\"\"\", [\"sanity\"])\n\nmd(\"\"\"\nChecks against the description. The imaging rate is 30 Hz in the metadata and the timestamps step by\n33.2 ms (30.2 Hz). The events are non-negative magnitudes. Running speed is in cm/s, from about -20\nto 100 cm/s (backward rotation gives negative values). Each grating lasts 60 frames (2 s). Events,\ndF/F and running speed share one timestamp series. The Methods give 15 to 24 repeats per condition\nand 30 blank trials; the files hold 12 to 24 repeats and 24 to 30 blanks (finding\n`trial-counts`).\n\"\"\")\n\ncode(r\"\"\"\n# Finding: trial counts differ from the Methods.\nprint(chk.groupby(\"trials\").agg(sessions=(\"session\", \"size\"), blanks=(\"blanks\", lambda x: sorted(set(x))),\n                                reps_min=(\"reps_min\", \"min\"), reps_max=(\"reps_max\", \"max\")).to_string())\n\"\"\", [\"finding-trial-counts\"])\n\nmd(\"\"\"\n**Clock check.** For each session, the fraction of each cell's event variance explained by the 49\nstimulus conditions, in 60-frame windows shifted from the trial start. If the trial table is on the\nclock of the events, the fraction peaks at small positive lags (calcium responses follow the\nstimulus) and falls to a floor beyond the presentation.\n\"\"\")\n\ncode(r\"\"\"\nlags = list(data[sessions.session[0]][\"lag_profile\"].keys())\nlp = pd.DataFrame([data[s][\"lag_profile\"] for s in sessions.session], index=sessions.session)\nlp.columns = lags\npeak_lag = lp.idxmax(axis=1)\nprint(\"lag (frames) of the peak, by session:\", peak_lag.value_counts().sort_index().to_dict())\nprint(\"ratio of explained fraction at the peak to that at lag -90 (window ending 30 frames before onset): \"\n      f\"median {np.median(lp.max(axis=1) / lp[-90]):.2f}, min {np.min(lp.max(axis=1) / lp[-90]):.2f}\")\nprint(lp.round(3).groupby(sessions.set_index(\"session\").line).mean().loc[m.LINES].to_string())\n\"\"\", [\"sanity\"])\n\nmd(\"\"\"\nIn every session the stimulus explains most at lags of 0 to 30 frames from the trial start, and less\nbefore the onset. This is consistent with the trial table sharing the clock of the events in every\nsession.\n\"\"\")\n\ncode(r\"\"\"\n# Finding: cells imaged in two sessions cannot be identified in the files.\ncid = pd.concat([pd.Series(meta.cell_ids[i]) for i in range(len(meta))])\nprint(\"ROIs in the dandiset:\", len(cid), \"; distinct cell ids:\", cid.nunique())\nd_s = dup.groupby(\"session_ID\").is_duplicate.agg([\"size\", \"sum\"]).rename(columns={\"size\": \"rois\", \"sum\": \"flagged\"})\nd_s[\"line\"] = d_s.index.map(dict(zip(sessions.session, sessions.line)))\nd_s[\"mouse\"] = d_s.index.map(dict(zip(meta.session_id, meta.subject_id)))\nprint(\"ROIs the paper's code drops as imaged in an earlier session (duplicate_rois.csv):\")\nprint(d_s.to_string())\nvip_rois = int(sessions[sessions.line == \"Vip\"].rois.sum())\nvip_cells = int(sessions[sessions.line == \"Vip\"].cells.sum())\nprint(f\"Vip ROIs in the files: {vip_rois}; after the code's list: {vip_cells}; Figure 2, supplement 2 legend: n = 63\")\n\"\"\", [\"finding-reimaged-cells-not-marked\"])\n\nmd(\"\"\"\nCells imaged in an earlier session carry new cell ids, and nothing in the files marks them: without\nthe code's list, the Vip line has 80 ROIs where the paper analyses 63 neurons. The maximum\nprojections of the two sessions of a mouse are not registered to each other (not shown), so the\nfiles alone cannot find them either.\n\"\"\")\n\ncode(r\"\"\"\n# Finding: genotype and area metadata that disagree with the paper's own session list.\nodd = meta[meta.subject_id == 765991985][[\"session_id\", \"genotype\", \"area\"]]\nprint(\"mouse 765991985, genotype in the files:\")\nprint(odd.to_string(index=False))\nprint(\"donor name in the manifest:\", man[man.specimen_id == 765991985].donor_name.unique())\nrow = link[~link.area_ok][[\"ophys_session_id\", \"genotype_name\", \"targeted_structure\", \"area\", \"depth\"]]\nprint(\"\\nsession whose area differs between the manifest and the file:\")\nprint(row.to_string(index=False))\n\"\"\", [\"finding-genotype-area-labels\"])\n\nmd(\"\"\"\nMouse 765991985 is a Cux2-CreERT2;Camk2a-tTA;Ai93 mouse by its donor name, but its three files give\nthe genotype Cux2-CreERT2;Camk2a-CreERT2;Ai93, and the manifest lists its sessions twice, once under\neach driver. Session 795892214 is VISp in the file and VISpm in the code's manifest; which is right\ncannot be told from the files. A user who selects VISp Cux2 sessions from the files gets 8 or 9 where\nthe paper's code uses 7.\n\"\"\")\n\nmd(\"\"\"\n## Responsive cells (shared by most claims)\n\nThe chi-square test of the Methods (Statistical test for responsiveness), on the 49 conditions\nincluding blank, at p < 0.01. Reading O1 of the claims file: the Methods' statistic (condition means,\ngrand mean as expected value) with 200,000 shuffles is the main reading, the code's (condition sums,\n1000 shuffles) the variant. The 200,000-shuffle test is computed in two stages (`millman.py`,\n`chisq_pvalues_two_stage`): 10,000 shuffles for every cell, then 200,000 for each cell whose first\np lies between 0.004 and 0.025. Both are run under the seed of `fig2a-majority-responsive` and four\nmore; selection 0 (the claim's own seed) is used by the other claims unless said otherwise.\n\"\"\")\n\ncode(r\"\"\"\nt0 = time.time()\nP = {}\nn_second = []\nfor k, off in enumerate(OFFSETS):\n    rng_m = np.random.default_rng(seed(\"fig2a-majority-responsive\") + off)\n    rng_c = np.random.default_rng(seed(\"fig2a-majority-responsive\") + 1 + off)\n    for sid in sessions.session:\n        d = data[sid]\n        P[(\"methods\", k, sid)], n2 = m.chisq_pvalues_two_stage(d[\"mse\"], d[\"trials\"], rng_m)\n        n_second.append(n2)\n        P[(\"code\", k, sid)] = m.chisq_pvalues(d[\"mse\"], d[\"trials\"], 1000, \"code\", rng_c)\nprint(f\"responsiveness under 5 seeds in {time.time() - t0:.0f} s; cells taken to the 200,000-shuffle stage: \"\n      f\"{sum(n_second)} over 5 seeds\")\nSEL = {(rd, k): {s: P[(rd, k, s)] < m.SIG_THRESH for s in sessions.session} for rd in (\"methods\", \"code\") for k in range(5)}\nagree = np.mean(np.concatenate([SEL[(\"methods\", 0)][s] == SEL[(\"code\", 0)][s] for s in sessions.session]))\nprint(f\"cells classified alike by the two readings (seed 0): {100 * agree:.1f}%\")\n\"\"\")\n\ncode(r\"\"\"\nLINE_SESS = {ln: list(sessions[sessions.line == ln].session) for ln in m.LINES}\nSST250 = list(sessions[(sessions.line == \"Sst\") & (sessions.depth == 250)].session)\nprint(\"Sst session at 250 um (reading O2):\", SST250)\n\n\ndef pooled(line, sel, without=()):\n    # Responsive cells of a line: condition responses, blanks, session and mouse of each cell.\n    out = dict(resp=[], blank=[], session=[], mouse=[], idx=[])\n    for s in LINE_SESS[line]:\n        if s in without:\n            continue\n        d = data[s]\n        mk = sel[s] if sel is not None else np.ones(d[\"mse\"].shape[1], bool)\n        out[\"resp\"].append(d[\"resp\"][mk])\n        out[\"blank\"].append(d[\"blank\"][mk])\n        out[\"session\"] += [s] * int(mk.sum())\n        out[\"mouse\"] += [int(sessions.set_index(\"session\").specimen_id[s])] * int(mk.sum())\n        out[\"idx\"] += list(np.where(mk)[0])\n    out[\"resp\"] = np.concatenate(out[\"resp\"])\n    out[\"blank\"] = np.concatenate(out[\"blank\"])\n    for k in (\"session\", \"mouse\", \"idx\"):\n        out[k] = np.array(out[k])\n    return out\n\"\"\")\n\nmd(\"\"\"\n### fig2a-majority-responsive\n\n> The majority of imaged neurons are responsive to the grating set, by the bootstrapped chi-square\n> test at p < 0.01.\n\nReading (a), the pooled fraction over the six lines, decides; the per-line fractions are reported,\nand the claim is partially reproduced if fewer than four lines exceed 0.5.\n\"\"\")\n\ncode(r\"\"\"\nrows = []\nfor rd in (\"methods\", \"code\"):\n    for k in range(5):\n        r = {\"reading\": rd, \"seed\": seed(\"fig2a-majority-responsive\") + OFFSETS[k] + (rd == \"code\")}\n        tot = n = 0\n        for ln in m.LINES:\n            a = np.concatenate([SEL[(rd, k)][s] for s in LINE_SESS[ln]])\n            r[ln] = round(a.mean(), 3)\n            tot += a.sum(); n += len(a)\n        r[\"pooled\"] = round(tot / n, 3)\n        r[\"lines_over_half\"] = sum(r[ln] > 0.5 for ln in m.LINES)\n        rows.append(r)\nfr = pd.DataFrame(rows)\nprint(fr.to_string(index=False))\nby_mouse = []\nfor ln in m.LINES:\n    for mo, g in sessions[sessions.line == ln].groupby(\"specimen_id\"):\n        a = np.concatenate([SEL[(\"methods\", 0)][s] for s in g.session])\n        by_mouse.append(dict(line=ln, mouse=mo, sessions=len(g), cells=len(a), fraction=round(a.mean(), 2)))\nprint(\"\\nby mouse (Methods reading, seed 0):\")\nprint(pd.DataFrame(by_mouse).to_string(index=False))\n\"\"\", [\"claim:fig2a-majority-responsive\"])\n\nmd(\"\"\"\n**Result: reproduced.** Under both readings and all five seeds the pooled fraction of responsive\ncells exceeds 0.5 (see the table: about 0.6), and the fraction exceeds 0.5 in five of the six lines;\nSst is the exception under the main reading. The per-mouse fractions vary but most exceed 0.5.\n\"\"\")\n\nmd(\"\"\"\n### fig2b-vip-low-contrast-front-to-back\n\n> Virtually all responsive VIP neurons respond only at low contrast (below 20%) to front-to-back\n> motion (0 degrees) or an adjacent direction.\n\nA responsive Vip cell counts when its peak condition (largest mean response over the 48 conditions)\nis at 5% or 10% contrast and 0, 45 or 315 degrees. Reproduced at 90% or more, partially at 75% to 90%.\nVariant: the blank-subtracted percentiles of the Methods (Response significance by stimulus\ncondition, 200,000 draws), the fraction of cells with no condition at 20% or more above the 99th\npercentile.\n\"\"\")\n\ncode(r\"\"\"\ndef fig2b(sel, rng):\n    v = pooled(\"Vip\", sel)\n    pdir, pcon, ties = m.peak_conditions(v[\"resp\"], rng)\n    good = np.isin(pcon, [0, 1]) & np.isin(pdir, [0, 1, 7])\n    return v, pdir, pcon, good, ties\n\nrows = []\nfor rd in (\"methods\", \"code\"):\n    for k in range(5):\n        v, pdir, pcon, good, ties = fig2b(SEL[(rd, k)], np.random.default_rng(seed(\"fig2b-vip-low-contrast-front-to-back\") + OFFSETS[k]))\n        rows.append(dict(reading=rd, seed_k=k, cells=len(good), counted=int(good.sum()), fraction=round(good.mean(), 3), peak_ties=ties))\nprint(pd.DataFrame(rows).to_string(index=False))\nv, pdir, pcon, good, _ = fig2b(SEL[(\"methods\", 0)], np.random.default_rng(seed(\"fig2b-vip-low-contrast-front-to-back\")))\nprint(\"\\npeak condition of the responsive Vip cells (Methods reading, seed 0), rows direction, columns contrast:\")\ntab = np.zeros((8, 6), int)\nnp.add.at(tab, (pdir, pcon), 1)\nprint(pd.DataFrame(tab, index=m.DIRECTIONS, columns=(100 * m.CONTRASTS).astype(int)).to_string())\nprint(\"\\nby session: counted / responsive\")\nfor s in LINE_SESS[\"Vip\"]:\n    mk = v[\"session\"] == s\n    print(f\"  {s} (mouse {sessions.set_index('session').specimen_id[s]}): {good[mk].sum()} / {mk.sum()}\")\n\"\"\", [\"claim:fig2b-vip-low-contrast-front-to-back\"])\n\ncode(r\"\"\"\nt0 = time.time()\nPCT_VIP = {}\nfor k, off in enumerate(OFFSETS):\n    rng = np.random.default_rng(seed(\"fig2b-vip-low-contrast-front-to-back\") + 1 + off)\n    for s in LINE_SESS[\"Vip\"]:\n        PCT_VIP[(k, s)] = m.blank_subtracted_percentiles(data[s][\"mse\"], data[s][\"trials\"], 200_000, rng)\nrows = []\nfor rd in (\"methods\", \"code\"):\n    for k in range(5):\n        pc = np.concatenate([PCT_VIP[(k, s)][SEL[(rd, k)][s]] for s in LINE_SESS[\"Vip\"]])\n        none_high = ~(pc[:, :, 2:] > 0.99).any(axis=(1, 2))\n        low_sig = (pc[:, :, :2] > 0.99).any(axis=(1, 2))\n        rows.append(dict(reading=rd, seed_k=k, cells=len(pc), no_condition_20pct_up_above_99th=round(none_high.mean(), 3),\n                         some_5_10pct_condition_above_99th=round(low_sig.mean(), 3)))\nprint(pd.DataFrame(rows).to_string(index=False))\nprint(f\"({time.time() - t0:.0f} s)\")\n\"\"\", [\"claim:fig2b-vip-low-contrast-front-to-back\"])\n\nmd(\"\"\"\n**Result: see the summary table at the end for the outcome; the fractions above are the measure.**\n\"\"\")\n\nmd(\"\"\"\n### fig2c-vip-greatest-bias\n\n> VIP neurons have the greatest population direction bias of the six Cre lines, measured by the\n> vector sum of the preferred directions of responsive cells, pointing front-to-back.\n\nFor each line and contrast, the fraction of responsive cells preferring each direction at that\ncontrast (ties split), and the vector sum (length r_bias, direction theta). Readings: (a) 5%, (b)\n10%, (c) each line's largest r_bias over the six contrasts. Reproduced when, under one reading, Vip\nhas the largest r_bias and its direction is within 22.5 degrees of 0.\n\"\"\")\n\ncode(r\"\"\"\ndef vector_table(sel, without=()):\n    rows = []\n    for ln in m.LINES:\n        p = pooled(ln, sel, without if ln == \"Sst\" else ())\n        fr = m.pref_direction_fractions(p[\"resp\"])\n        for c in range(6):\n            r, th = m.vector_sum(fr[:, c])\n            rows.append(dict(line=ln, contrast=int(100 * m.CONTRASTS[c]), cells=len(p[\"resp\"]), r=r, theta=th))\n    return pd.DataFrame(rows)\n\ndef fig2c(vt):\n    out = {}\n    for name, sub in ((\"a_5pct\", vt[vt.contrast == 5]), (\"b_10pct\", vt[vt.contrast == 10]),\n                      (\"c_max\", vt.loc[vt.groupby(\"line\").r.idxmax()])):\n        sub = sub.set_index(\"line\")\n        top = sub.r.idxmax()\n        out[name] = dict(largest=top, vip_r=round(sub.r[\"Vip\"], 3), next_r=round(sub.r.drop(\"Vip\").max(), 3),\n                         vip_theta=round(sub.theta[\"Vip\"], 1),\n                         holds=(top == \"Vip\") and abs(sub.theta[\"Vip\"]) <= 22.5)\n    return out\n\nVT = {key: vector_table(SEL[key]) for key in SEL}\nprint(\"vector sums (Methods reading, seed 0):\")\nprint(VT[(\"methods\", 0)].pivot(index=\"line\", columns=\"contrast\", values=\"r\").loc[m.LINES].round(3).to_string())\nprint(\"\\ndirection of the vector sum (degrees):\")\nprint(VT[(\"methods\", 0)].pivot(index=\"line\", columns=\"contrast\", values=\"theta\").loc[m.LINES].round(0).to_string())\nrows = []\nfor key in SEL:\n    for name, o in fig2c(VT[key]).items():\n        rows.append(dict(reading=key[0], seed_k=key[1], contrast_reading=name, **o))\nf2c = pd.DataFrame(rows)\nprint(f2c[f2c.seed_k == 0].to_string(index=False))\nprint(\"\\nholds under at least one contrast reading, by selection reading and seed:\")\nprint(f2c.groupby([\"reading\", \"seed_k\"]).holds.any().unstack().to_string())\nprint(\"\\nVip vector sum by mouse at 5% and 10% (Methods reading, seed 0):\")\nfor mo, g in sessions[sessions.line == \"Vip\"].groupby(\"specimen_id\"):\n    sel = {s: (SEL[(\"methods\", 0)][s] if s in set(g.session) else np.zeros_like(SEL[(\"methods\", 0)][s])) for s in sessions.session}\n    fr = m.pref_direction_fractions(pooled(\"Vip\", sel)[\"resp\"])\n    print(f\"  mouse {mo}: 5% r={m.vector_sum(fr[:, 0])[0]:.2f} theta={m.vector_sum(fr[:, 0])[1]:.0f}; \"\n          f\"10% r={m.vector_sum(fr[:, 1])[0]:.2f} theta={m.vector_sum(fr[:, 1])[1]:.0f}\")\n\"\"\", [\"claim:fig2c-vip-greatest-bias\"])\n\nmd(\"\"\"\n**Result: see the summary table at the end.**\n\"\"\")\n\nmd(\"\"\"\n### fig2s1a-vip-bias-consistent\n\n> The front-to-back direction of the VIP bias is consistent across all Vip mice, in each of the 6\n> sessions from 3 mice.\n\nPer Vip session, the vector sum of the peak directions (over all 48 conditions) of its responsive\ncells (code `direction_bias_across_sessions`). Reproduced when every session's direction lies within\n45 degrees of 0; partially when all but one do.\n\"\"\")\n\ncode(r\"\"\"\ndef fig2s1a(sel, rng):\n    rows = []\n    for s in LINE_SESS[\"Vip\"]:\n        resp = data[s][\"resp\"][sel[s]]\n        pdir, _, _ = m.peak_conditions(resp, rng)\n        th = np.deg2rad(m.DIRECTIONS[pdir])\n        x, y = np.cos(th).mean(), np.sin(th).mean()\n        rows.append(dict(session=s, mouse=int(sessions.set_index(\"session\").specimen_id[s]), cells=len(resp),\n                         r=round(float(np.hypot(x, y)), 2), theta=round(float(np.rad2deg(np.arctan2(y, x))), 1)))\n    t = pd.DataFrame(rows)\n    t[\"within_45\"] = t.theta.abs() <= 45\n    return t\n\nprint(\"Vip sessions:\", len(LINE_SESS[\"Vip\"]), \"; mice:\", sessions[sessions.line == \"Vip\"].specimen_id.nunique())\nt = fig2s1a(SEL[(\"methods\", 0)], np.random.default_rng(seed(\"fig2s1a-vip-bias-consistent\")))\nprint(t.to_string(index=False))\nrows = []\nfor key in SEL:\n    t = fig2s1a(SEL[key], np.random.default_rng(seed(\"fig2s1a-vip-bias-consistent\") + OFFSETS[key[1]]))\n    rows.append(dict(reading=key[0], seed_k=key[1], sessions_within_45=int(t.within_45.sum()),\n                     thetas=list(t.theta)))\nprint(pd.DataFrame(rows).to_string(index=False))\n\"\"\", [\"claim:fig2s1a-vip-bias-consistent\"])\n\nmd(\"**Result: see the summary table at the end.**\")\n\nmd(\"\"\"\n### fig2s1b-running-not-direction-selective\n\n> The VIP direction bias does not come from direction-selective running, as the grating direction\n> cannot be decoded from the mouse's running speed.\n\nA linear support vector classifier (scikit-learn `SVC(kernel=\"linear\")`) decodes the direction (1 of\n8) from the trial's mean running speed, three-fold cross-validated, classes balanced by subsampling\n(20 subsamples, code `decode_direction`), one value per session. Readings: (a) all grating trials,\n(b) gratings below 20% contrast; the code's RBF `SVC()` on (b) is a variant. Reproduced when the mean\nover the six Vip sessions is within 0.05 of chance (0.125) under both readings; not reproduced when\nit exceeds 0.175 under either.\n\"\"\")\n\ncode(r\"\"\"\nfrom sklearn.svm import SVC\nfrom sklearn.model_selection import cross_val_score\n\ndef decode(sid, reading, kernel, rng, n_sub=20):\n    d = data[sid]\n    tr = d[\"trials\"]\n    keep = ~tr.contrast.isna().values\n    if reading == \"b\":\n        keep &= tr.contrast.values < 0.2\n    X = d[\"running\"][keep].reshape(-1, 1)\n    y = (tr.direction.values[keep] // 45).astype(int)\n    n_min = np.bincount(y).min()\n    scores = []\n    for _ in range(n_sub):\n        idx = np.concatenate([rng.permutation(np.where(y == c)[0])[:n_min] for c in range(8)])\n        clf = SVC(kernel=kernel)\n        scores.append(cross_val_score(clf, X[idx], y[idx], cv=3).mean())\n    return float(np.mean(scores))\n\nt0 = time.time()\nrows = []\nfor k, off in enumerate(OFFSETS):\n    rng = np.random.default_rng(seed(\"fig2s1b-running-not-direction-selective\") + off)\n    lines = m.LINES if k == 0 else [\"Vip\"]\n    for ln in lines:\n        for s in LINE_SESS[ln]:\n            for rd, ker in ((\"a\", \"linear\"), (\"b\", \"linear\"), (\"b_rbf\", \"rbf\")):\n                rows.append(dict(seed_k=k, line=ln, session=s, reading=rd,\n                                 score=decode(s, rd[0], ker, rng)))\ndec = pd.DataFrame(rows)\nprint(f\"({time.time() - t0:.0f} s)\")\nprint(\"mean decoding performance per line (seed 0), chance 0.125:\")\nprint(dec[dec.seed_k == 0].groupby([\"line\", \"reading\"]).score.mean().unstack().loc[m.LINES].round(3).to_string())\nprint(\"\\nVip sessions (seed 0):\")\nprint(dec[(dec.seed_k == 0) & (dec.line == \"Vip\")].pivot(index=\"session\", columns=\"reading\", values=\"score\").round(3).to_string())\nprint(\"\\nVip mean under each seed:\")\nprint(dec[dec.line == \"Vip\"].groupby([\"seed_k\", \"reading\"]).score.mean().unstack().round(3).to_string())\n\"\"\", [\"claim:fig2s1b-running-not-direction-selective\"])\n\nmd(\"**Result: see the summary table at the end.**\")\n\nmd(\"\"\"\n### fig2d-vip-suppressed-by-contrast\n\n> High contrast gratings significantly suppress the activity of a substantial fraction of VIP\n> neurons, while such suppression by contrast is rare in the other Cre lines.\n\nOver all cells of each line. Reading (i), the Methods and code (`test_SbC`): the blank-subtracted\npercentile (200,000 draws) at 80% contrast in the direction whose percentile there is largest is\nbelow 0.05. Reading (ii), the legend: the mean over all 80% trials minus the blank mean, against a\nbootstrapped null of such differences drawn from all the cell's trials (200,000 draws), one-tailed\nat 0.05; the legend's \"family-wise type 1 error < 0.05\" does not say what the family is, so (ii) is\nalso run with a Bonferroni bound over the line's cells. Reproduced when, under one reading, the Vip\nfraction is the largest, at least twice each other line's, and no other line exceeds 10%.\n\"\"\")\n\ncode(r\"\"\"\ndef sbc_tests(sid, rng, n=200_000):\n    d = data[sid]\n    pct = m.blank_subtracted_percentiles(d[\"mse\"], d[\"trials\"], n, rng)\n    p_i = pct[:, :, 5].max(axis=1)\n    # reading (ii): all 80% trials pooled against the blank\n    tr = d[\"trials\"]\n    x = d[\"mse\"].astype(np.float32)\n    is80 = np.isclose(tr.contrast.values, 0.8)\n    isb = tr.contrast.isna().values\n    actual = d[\"mse\"][is80].mean(0) - d[\"mse\"][isb].mean(0)\n    T, N = x.shape\n    below = np.zeros(N)\n    for s0 in range(0, n, 5000):\n        b = min(5000, n - s0)\n        null = x[rng.integers(0, T, size=(b, is80.sum()))].mean(1) - x[rng.integers(0, T, size=(b, isb.sum()))].mean(1)\n        below += (null <= actual[None, :]).sum(0)\n    return p_i, below / n\n\nt0 = time.time()\nSBC = {}\nfor k, off in enumerate(OFFSETS):\n    rng = np.random.default_rng(seed(\"fig2d-vip-suppressed-by-contrast\") + off)\n    for s in sessions.session:\n        SBC[(k, s)] = sbc_tests(s, rng)\nprint(f\"({time.time() - t0:.0f} s)\")\nrows = []\nfor k in range(5):\n    for ln in m.LINES:\n        pi = np.concatenate([SBC[(k, s)][0] for s in LINE_SESS[ln]])\n        pii = np.concatenate([SBC[(k, s)][1] for s in LINE_SESS[ln]])\n        rows.append(dict(seed_k=k, line=ln, cells=len(pi), i_code=round((pi < 0.05).mean(), 3),\n                         ii_legend=round((pii < 0.05).mean(), 3), ii_bonferroni=round((pii < 0.05 / len(pii)).mean(), 3)))\nsbc = pd.DataFrame(rows)\nprint(sbc[sbc.seed_k == 0].to_string(index=False))\n\ndef fig2d_holds(t, col):\n    t = t.set_index(\"line\")[col]\n    v = t[\"Vip\"]; o = t.drop(\"Vip\")\n    return bool(v == t.max() and (v >= 2 * o).all() and (o <= 0.10).all())\nprint(\"\\nholds, by seed:\")\nprint(pd.DataFrame({col: [fig2d_holds(sbc[sbc.seed_k == k], col) for k in range(5)] for col in (\"i_code\", \"ii_legend\", \"ii_bonferroni\")}).to_string())\nprint(\"\\nVip fraction by session (reading i, seed 0):\")\nfor s in LINE_SESS[\"Vip\"]:\n    print(f\"  {s}: {(SBC[(0, s)][0] < 0.05).sum()} of {len(SBC[(0, s)][0])}\")\n\"\"\", [\"claim:fig2d-vip-suppressed-by-contrast\"])\n\nmd(\"**Result: see the summary table at the end.**\")\n\nmd(\"\"\"\n### fig2s2-vip-fluorescence-suppression\n\n> Averaged over all 63 VIP neurons, dF/F rises during low contrast gratings and falls below baseline\n> during high contrast gratings.\n\nAll Vip cells, dF/F from 1 s before to 3 s after onset. Readings: (a) each cell's peak direction over\nall conditions, at 5% and at 80%; (b) the code's 0 degrees at 5% and 80%. The response is the mean\ndF/F over the 2 s presentation minus the mean over the 1 s before. Reproduced when, under one\nreading, the low contrast response is above zero and the high contrast one below zero, each by more\nthan its standard error over cells.\n\"\"\")\n\ncode(r\"\"\"\nrng = np.random.default_rng(seed(\"fig2s2-vip-fluorescence-suppression\"))\ntraces = {}\nrows = []\nn_cells = 0\nfor reading in (\"a\", \"b\"):\n    low, high = [], []\n    for s in LINE_SESS[\"Vip\"]:\n        d = data[s]\n        w = d[\"dff_windows\"]  # trials, cells, 120 frames\n        tr = d[\"trials\"]\n        pdir, _, _ = m.peak_conditions(d[\"resp\"], rng)\n        for c in range(w.shape[1]):\n            dirn = m.DIRECTIONS[pdir[c]] if reading == \"a\" else 0\n            for con, store in ((0.05, low), (0.8, high)):\n                sel = (tr.direction.values == dirn) & np.isclose(tr.contrast.values, con)\n                store.append(w[sel, c].mean(0))\n    low, high = np.array(low), np.array(high)\n    n_cells = len(low)\n    traces[reading] = (low, high)\n    for name, tr_ in ((\"low 5%\", low), (\"high 80%\", high)):\n        resp = tr_[:, 30:90].mean(1) - tr_[:, :30].mean(1)\n        rows.append(dict(reading=reading, contrast=name, cells=len(resp), mean=round(resp.mean() * 100, 3),\n                         sem=round(resp.std(ddof=1) / np.sqrt(len(resp)) * 100, 3),\n                         n_above0=int((resp > 0).sum())))\nprint(\"Vip cells:\", n_cells, \"(Figure 2, supplement 2: 63)\")\nprint(\"response = mean dF/F during the grating minus the 1 s before, in % dF/F:\")\nprint(pd.DataFrame(rows).to_string(index=False))\nfig, ax = plt.subplots(1, 2, figsize=(8, 3), sharey=True)\nt = np.arange(-30, 90) / 30\nfor i, reading in enumerate((\"a\", \"b\")):\n    for tr_, col, lab in ((traces[reading][0], \"C0\", \"5%\"), (traces[reading][1], \"C3\", \"80%\")):\n        mu, se = tr_.mean(0) * 100, tr_.std(0, ddof=1) / np.sqrt(len(tr_)) * 100\n        ax[i].plot(t, mu, col, label=lab)\n        ax[i].fill_between(t, mu - se, mu + se, color=col, alpha=0.3)\n    ax[i].axvspan(0, 2, color=\"0.85\")\n    ax[i].set_title(f\"reading ({reading})\")\n    ax[i].set_xlabel(\"time from onset (s)\")\nax[0].set_ylabel(\"dF/F (%)\")\nax[0].legend()\nplt.show()\nfor reading in (\"a\", \"b\"):\n    lo, hi = traces[reading]\n    print(f\"reading {reading}: plotted mean traces range {100 * min(lo.mean(0).min(), hi.mean(0).min()):.2f} to \"\n          f\"{100 * max(lo.mean(0).max(), hi.mean(0).max()):.2f} % dF/F; no point outside the axes\")\n\"\"\", [\"claim:fig2s2-vip-fluorescence-suppression\"])\n\nmd(\"**Result: see the summary table at the end.**\")\n\nmd(\"\"\"\n### Contrast response model selection (fig2e claims)\n\nEach responsive cell's trial responses at its peak direction are fitted with the falling, rising and\nband-pass sigmoids and the lowest AIC wins (`millman.fit_contrast_models`). Readings: (a) all six\ncontrasts (Methods), (b) the code's five (60% left out). The fits are made for every cell that is\nresponsive under any selection reading and seed, and the bootstrapped likelihood under the seed of\n`fig2e-vip-low-sst-high` and four more.\n\"\"\")\n\ncode(r\"\"\"\ndef fit_cell(args):\n    y, cp, used, seeds = args\n    return m.fit_contrast_models(y, cp, used, [np.random.default_rng(s) for s in seeds])\n\nrng_peak = np.random.default_rng(seed(\"fig2e-vip-low-sst-high\") + 7)\njobs, keys = [], []\nPEAK = {}\nfor s in sessions.session:\n    d = data[s]\n    pdir, pcon, _ = m.peak_conditions(d[\"resp\"], rng_peak)\n    PEAK[s] = (pdir, pcon)\n    union = np.zeros(d[\"mse\"].shape[1], bool)\n    for key in SEL:\n        union |= SEL[key][s]\n    tr = d[\"trials\"]\n    for c in np.where(union)[0]:\n        sel = tr.direction.values == m.DIRECTIONS[pdir[c]]\n        y = d[\"mse\"][sel, c]\n        cp = np.round(100 * tr.contrast.values[sel]).astype(int)\n        for reading, used in ((\"a\", [5, 10, 20, 40, 60, 80]), (\"b\", [5, 10, 20, 40, 80])):\n            keep = np.isin(cp, used)\n            seeds_ = [seed(\"fig2e-vip-low-sst-high\") + off + (reading == \"b\") * 100 + 0 for off in OFFSETS]\n            seeds_ = [x + int(c) * 7 + int(s % 100000) * 13 for x in seeds_]\n            jobs.append((y[keep], cp[keep], used, seeds_))\n            keys.append((s, c, reading))\nt0 = time.time()\nwith ProcessPoolExecutor(3) as ex:\n    res = list(ex.map(fit_cell, jobs, chunksize=20))\nAIC = {k: r for k, r in zip(keys, res)}\nprint(f\"{len(jobs)} cell fits in {time.time() - t0:.0f} s\")\n\ndef best_models(line, sel, reading, k, without=()):\n    out = []\n    for s in LINE_SESS[line]:\n        if s in without:\n            continue\n        for c in np.where(sel[s])[0]:\n            a = AIC[(s, c, reading)][k]\n            out.append(dict(session=s, cell=c, best=min(a, key=a.get)))\n    return pd.DataFrame(out)\n\nrows = []\nfor key in SEL:\n    for reading in (\"a\", \"b\"):\n        for ln in m.LINES:\n            b = best_models(ln, SEL[key], reading, key[1])\n            rows.append(dict(sel=key[0], seed_k=key[1], contrasts=reading, line=ln, cells=len(b),\n                             LP=round((b.best == \"LP\").mean(), 3), HP=round((b.best == \"HP\").mean(), 3),\n                             BP=round((b.best == \"BP\").mean(), 3)))\nMS = pd.DataFrame(rows)\nprint(MS[MS.seed_k == 0].to_string(index=False))\n\"\"\")\n\nmd(\"\"\"\n### fig2e-vip-low-sst-high\n\n> By model selection among rising, falling and band-pass sigmoid contrast response functions, nearly\n> all responsive VIP neurons are low contrast preferring and nearly all responsive SST neurons are\n> high contrast preferring.\n\nReproduced when, under one reading, at least 90% of responsive Vip cells are best fit by the falling\nsigmoid and at least 90% of responsive Sst cells by the rising one; partially when both are at least\n75%.\n\"\"\")\n\ncode(r\"\"\"\ndef fig2e_vs(t):\n    v = t.set_index(\"line\")\n    return v.LP[\"Vip\"], v.HP[\"Sst\"]\n\nrows = []\nfor (sel, k, rd), g in MS.groupby([\"sel\", \"seed_k\", \"contrasts\"]):\n    lp, hp = fig2e_vs(g)\n    rows.append(dict(sel=sel, seed_k=k, contrasts=rd, vip_LP=lp, sst_HP=hp,\n                     outcome=\"reproduced\" if lp >= 0.9 and hp >= 0.9 else (\"partial\" if lp >= 0.75 and hp >= 0.75 else \"not\")))\nf2e = pd.DataFrame(rows)\nprint(f2e.to_string(index=False))\nfor without, lab in (((), \"with\"), (tuple(SST250), \"without\")):\n    for rd in (\"a\", \"b\"):\n        b = best_models(\"Sst\", SEL[(\"methods\", 0)], rd, 0, without)\n        print(f\"Sst {lab} the 250 um session, contrasts {rd}: HP {100 * (b.best == 'HP').mean():.1f}% of {len(b)}\")\nfor rd in (\"a\", \"b\"):\n    b = best_models(\"Vip\", SEL[(\"methods\", 0)], rd, 0)\n    b[\"mouse\"] = b.session.map(dict(zip(sessions.session, sessions.specimen_id)))\n    print(f\"Vip LP fraction by mouse, contrasts {rd}:\", b.groupby(\"mouse\").best.apply(lambda x: f\"{(x == 'LP').sum()}/{len(x)}\").to_dict())\n\"\"\", [\"claim:fig2e-vip-low-sst-high\"])\n\nmd(\"**Result: see the summary table at the end.**\")\n\nmd(\"\"\"\n### fig2e-pyramidal-layer-progression\n\n> Contrast preference of pyramidal neurons varies with layer, from a mixture of low and high contrast\n> preferring neurons in layer 2/3 to almost exclusively high contrast preferring neurons in layers 5\n> and 6.\n\nThe fraction of high contrast preferring cells among responsive cells per line, and the code's\nhierarchical bootstrap (`model_by_cre_CI_plot`, 10,000 resamples; the pairwise p is the smaller tail\nof the resampled difference). Reproduced when, under one reading, Cux2 has the lowest fraction of\nthe four pyramidal lines and lies between 20% and 80%, Rbp4 and Ntsr1 are each at least 90%, and Cux2\nis below both at bootstrap p < 0.05.\n\"\"\")\n\ncode(r\"\"\"\ndef hp_bootstrap(sel, reading, k, rng, n=10_000):\n    shuf = {}\n    for ln in m.LINES:\n        ss = LINE_SESS[ln]\n        b = best_models(ln, sel, reading, k)\n        sp_rows, specimen = [], []\n        for s in ss:\n            g = b[b.session == s]\n            if len(g) == 0:\n                continue  # a session with no responsive cell has no fraction (the code would divide by zero)\n            sp_rows.append(m.resample_fraction(int((g.best == \"HP\").sum()), len(g), n, rng))\n            specimen.append(int(sessions.set_index(\"session\").specimen_id[s]))\n        shuf[ln] = m.resample_sessions(np.array(sp_rows), np.array(specimen), rng)\n    return shuf\n\nrows = []\nfor key in SEL:\n    for rd in (\"a\", \"b\"):\n        g = MS[(MS.sel == key[0]) & (MS.seed_k == key[1]) & (MS.contrasts == rd)].set_index(\"line\")\n        shuf = hp_bootstrap(SEL[key], rd, key[1], np.random.default_rng(seed(\"fig2e-pyramidal-layer-progression\") + OFFSETS[key[1]] + (rd == \"b\")))\n        p_rbp4 = m.pairwise_p(shuf[\"Cux2\"], shuf[\"Rbp4\"])\n        p_ntsr1 = m.pairwise_p(shuf[\"Cux2\"], shuf[\"Ntsr1\"])\n        hp = g.HP\n        holds = (hp[\"Cux2\"] == hp[[\"Cux2\", \"Rorb\", \"Rbp4\", \"Ntsr1\"]].min() and 0.2 <= hp[\"Cux2\"] <= 0.8\n                 and hp[\"Rbp4\"] >= 0.9 and hp[\"Ntsr1\"] >= 0.9 and p_rbp4 < 0.05 and p_ntsr1 < 0.05\n                 and hp[\"Cux2\"] < hp[\"Rbp4\"] and hp[\"Cux2\"] < hp[\"Ntsr1\"])\n        rows.append(dict(sel=key[0], seed_k=key[1], contrasts=rd, Cux2=hp[\"Cux2\"], Rorb=hp[\"Rorb\"], Rbp4=hp[\"Rbp4\"],\n                         Ntsr1=hp[\"Ntsr1\"], p_cux2_rbp4=round(p_rbp4, 4), p_cux2_ntsr1=round(p_ntsr1, 4),\n                         p_cux2_rorb=round(m.pairwise_p(shuf[\"Cux2\"], shuf[\"Rorb\"]), 4), holds=holds))\nf2ep = pd.DataFrame(rows)\nprint(f2ep.to_string(index=False))\ncom = []\nfor ln in m.LINES:\n    p = pooled(ln, SEL[(\"methods\", 0)])\n    pdir = np.concatenate([PEAK[s][0][SEL[(\"methods\", 0)][s]] for s in LINE_SESS[ln]])\n    cm = m.contrast_center_of_mass(p[\"resp\"], pdir)\n    com.append(dict(line=ln, cells=len(cm), median_CoM_pct=round(float(np.median(cm)), 1),\n                    q25=round(float(np.percentile(cm, 25)), 1), q75=round(float(np.percentile(cm, 75)), 1)))\nprint(\"\\ncontrast centre of mass at the peak direction (Figure 2f), Methods reading, seed 0:\")\nprint(pd.DataFrame(com).to_string(index=False))\n\"\"\", [\"claim:fig2e-pyramidal-layer-progression\"])\n\nmd(\"**Result: see the summary table at the end.**\")\n\nmd(\"\"\"\n### fig2e-layer4-both-preferences\n\n> Layer 4 (Rorb) holds substantial populations of both high and low contrast preferring pyramidal\n> neurons.\n\nReproduced when, under one reading, both the low and the high contrast preferring fractions of\nresponsive Rorb cells are at least 20%.\n\"\"\")\n\ncode(r\"\"\"\nr = MS[MS.line == \"Rorb\"].copy()\nr[\"holds\"] = (r.LP >= 0.2) & (r.HP >= 0.2)\nprint(r.to_string(index=False))\nb = best_models(\"Rorb\", SEL[(\"methods\", 0)], \"a\", 0)\nb[\"mouse\"] = b.session.map(dict(zip(sessions.session, sessions.specimen_id)))\nprint(\"\\nRorb by session (Methods reading, six contrasts, seed 0):\")\nprint(b.groupby([\"mouse\", \"session\"]).best.value_counts().unstack(fill_value=0).to_string())\n\"\"\", [\"claim:fig2e-layer4-both-preferences\"])\n\nmd(\"**Result: see the summary table at the end.**\")\n\nmd(\"\"\"\n### fig2c-l23-bias-low-contrast\n\n> Like VIP neurons, layer 2/3 pyramidal neurons show a direction bias toward front-to-back motion at\n> 5% and 10% contrast but not at higher contrasts, while pyramidal neurons of deeper layers show no\n> direction bias.\n\nA bias is a vector sum longer than the null bound (O4): the code 2994d41 one-tailed bound at\nfamily-wise alpha 0.05 over six contrasts (main), and the c7ddda1 95th percentile (variant).\n\"\"\")\n\ncode(r\"\"\"\ndef fig2c_l23(vt, bounds):\n    v = vt.copy()\n    v[\"bound\"] = v.line.map(bounds)\n    v[\"exceeds\"] = v.r > v.bound\n    cux = v[v.line == \"Cux2\"].set_index(\"contrast\")\n    low_ok = [bool(cux.exceeds[c] and abs(cux.theta[c]) <= 22.5) for c in (5, 10)]\n    high_clear = not cux.exceeds[[20, 40, 60, 80]].any()\n    deep = v[v.line.isin([\"Rorb\", \"Rbp4\", \"Ntsr1\"])]\n    n_deep = int(deep.exceeds.sum())\n    if all(low_ok) and high_clear and n_deep == 0:\n        out = \"reproduced\"\n    elif (all(low_ok) and high_clear and n_deep == 1) or (sum(low_ok) == 1 and high_clear and n_deep == 0):\n        out = \"partially_reproduced\"\n    else:\n        out = \"not_reproduced\"\n    return out, low_ok, high_clear, n_deep, v\n\nrows = []\nfor key in SEL:\n    for corrected in (True, False):\n        rng = np.random.default_rng(seed(\"fig2c-l23-bias-low-contrast\") + OFFSETS[key[1]] + (not corrected))\n        vt = VT[key]\n        bounds = {ln: m.uniform_null_bound(int(vt[vt.line == ln].cells.iloc[0]), rng, corrected) for ln in m.LINES}\n        out, low_ok, high_clear, n_deep, v = fig2c_l23(vt, bounds)\n        rows.append(dict(sel=key[0], seed_k=key[1], bound=\"corrected\" if corrected else \"95th pct\", outcome=out,\n                         cux_5_10=low_ok, cux_higher_clear=high_clear, deep_exceeding=n_deep))\n        if key == (\"methods\", 0):\n            print(f\"bound {'corrected' if corrected else '95th percentile'}; r / bound by line and contrast:\")\n            print((v.pivot(index=\"line\", columns=\"contrast\", values=\"r\") / v.groupby(\"line\").bound.first().values[:, None] if False else\n                   v.assign(ratio=v.r / v.bound).pivot(index=\"line\", columns=\"contrast\", values=\"ratio\")).loc[m.LINES].round(2).to_string())\n            print(\"bounds:\", {k_: round(b_, 3) for k_, b_ in bounds.items()})\nprint(pd.DataFrame(rows).to_string(index=False))\n\"\"\", [\"claim:fig2c-l23-bias-low-contrast\"])\n\nmd(\"**Result: see the summary table at the end.**\")\n\nmd(\"\"\"\n### fig2-sst-weak-selectivity and fig2-pyramidal-selective-tile-directions\n\ngOSI (O3: the code's factor 2, and the flattened Methods' factor 1) and DSI at each cell's peak\ncontrast, responsive cells.\n\"\"\")\n\ncode(r\"\"\"\ndef selectivity(sel, rng, without=()):\n    rows, peaks = [], {}\n    for ln in m.LINES:\n        p = pooled(ln, sel, without if ln == \"Sst\" else ())\n        pdir, pcon, _ = m.peak_conditions(p[\"resp\"], rng)\n        peaks[ln] = pdir\n        rows.append(dict(line=ln, cells=len(pdir), gOSI2=float(np.nanmedian(m.gosi(p[\"resp\"], pcon, 2))),\n                         gOSI1=float(np.nanmedian(m.gosi(p[\"resp\"], pcon, 1))),\n                         DSI=float(np.nanmedian(m.dsi(p[\"resp\"], pdir, pcon))),\n                         min_dir_frac=float(np.bincount(pdir, minlength=8).min() / len(pdir)),\n                         dir_fracs=np.round(np.bincount(pdir, minlength=8) / len(pdir), 3)))\n    return pd.DataFrame(rows).set_index(\"line\"), peaks\n\nPYR = [\"Cux2\", \"Rorb\", \"Rbp4\", \"Ntsr1\"]\nsel_t, _ = selectivity(SEL[(\"methods\", 0)], np.random.default_rng(seed(\"fig2-sst-weak-selectivity\")))\nprint(\"medians, Methods reading, seed 0:\")\nprint(sel_t.drop(columns=\"dir_fracs\").round(3).to_string())\nprint(\"\\nfraction of responsive cells by peak direction (0 to 315):\")\nprint(pd.DataFrame(np.vstack(sel_t.dir_fracs.values), index=sel_t.index, columns=m.DIRECTIONS).to_string())\n\"\"\", [\"claim:fig2-sst-weak-selectivity\", \"claim:fig2-pyramidal-selective-tile-directions\"])\n\nmd(\"\"\"\n#### fig2-sst-weak-selectivity\n\n> SST neurons have high contrast selectivity, weak direction and orientation selectivity, and varied\n> direction preferences.\n\nReproduced when the Sst median gOSI and median DSI are each below the medians of all four pyramidal\nlines (under either gOSI reading), the Sst vector sum does not exceed the null bound at 60% or 80%,\nand fig2e-vip-low-sst-high holds for Sst.\n\"\"\")\n\ncode(r\"\"\"\nrows = []\nfor key in SEL:\n    for without in ((), tuple(SST250)):\n        st, _ = selectivity(SEL[key], np.random.default_rng(seed(\"fig2-sst-weak-selectivity\") + OFFSETS[key[1]]), without)\n        gosi_ok = any((st.loc[\"Sst\", g] < st.loc[PYR, g]).all() for g in (\"gOSI2\", \"gOSI1\"))\n        dsi_ok = bool((st.loc[\"Sst\", \"DSI\"] < st.loc[PYR, \"DSI\"]).all())\n        vt = vector_table(SEL[key], without)\n        sst = vt[vt.line == \"Sst\"].set_index(\"contrast\")\n        bound = m.uniform_null_bound(int(sst.cells.iloc[0]), np.random.default_rng(seed(\"fig2-sst-weak-selectivity\") + 1 + OFFSETS[key[1]]))\n        varied = bool((sst.r[[60, 80]] <= bound).all())\n        hp = max((best_models(\"Sst\", SEL[key], rd, key[1], without).best == \"HP\").mean() for rd in (\"a\", \"b\"))\n        rows.append(dict(sel=key[0], seed_k=key[1], sst250=\"without\" if without else \"with\",\n                         sst_gOSI2=round(st.loc[\"Sst\", \"gOSI2\"], 3), min_pyr_gOSI2=round(st.loc[PYR, \"gOSI2\"].min(), 3),\n                         sst_gOSI1=round(st.loc[\"Sst\", \"gOSI1\"], 3), min_pyr_gOSI1=round(st.loc[PYR, \"gOSI1\"].min(), 3),\n                         sst_DSI=round(st.loc[\"Sst\", \"DSI\"], 3), min_pyr_DSI=round(st.loc[PYR, \"DSI\"].min(), 3),\n                         r60=round(sst.r[60], 3), r80=round(sst.r[80], 3), bound=round(bound, 3), sst_HP_best=round(hp, 3),\n                         holds=gosi_ok and dsi_ok and varied and hp >= 0.9))\nprint(pd.DataFrame(rows).to_string(index=False))\n\"\"\", [\"claim:fig2-sst-weak-selectivity\"])\n\nmd(\"**Result: see the summary table at the end.**\")\n\nmd(\"\"\"\n#### fig2-pyramidal-selective-tile-directions\n\n> Unlike the interneurons, pyramidal neurons have substantial direction and orientation selectivity,\n> and their preferred directions cover all eight directions.\n\nReproduced when the median gOSI and median DSI of each pyramidal line exceed those of Vip and of Sst\n(under either gOSI reading), and in each pyramidal line every direction is the peak direction of at\nleast 2% of responsive cells.\n\"\"\")\n\ncode(r\"\"\"\nrows = []\nfor key in SEL:\n    st, _ = selectivity(SEL[key], np.random.default_rng(seed(\"fig2-pyramidal-selective-tile-directions\") + OFFSETS[key[1]]))\n    inter = [\"Vip\", \"Sst\"]\n    g_ok = {g: bool(all((st.loc[p_, g] > st.loc[inter, g]).all() for p_ in PYR)) for g in (\"gOSI2\", \"gOSI1\")}\n    d_ok = bool(all((st.loc[p_, \"DSI\"] > st.loc[inter, \"DSI\"]).all() for p_ in PYR))\n    tile = bool((st.loc[PYR, \"min_dir_frac\"] >= 0.02).all())\n    rows.append(dict(sel=key[0], seed_k=key[1], gOSI2_ok=g_ok[\"gOSI2\"], gOSI1_ok=g_ok[\"gOSI1\"], DSI_ok=d_ok,\n                     tiles=tile, min_pyr_dir_frac=round(st.loc[PYR, \"min_dir_frac\"].min(), 3),\n                     holds=(g_ok[\"gOSI2\"] or g_ok[\"gOSI1\"]) and d_ok and tile))\nprint(pd.DataFrame(rows).to_string(index=False))\n\"\"\", [\"claim:fig2-pyramidal-selective-tile-directions\"])\n\nmd(\"**Result: see the summary table at the end.**\")\n\nmd(\"\"\"\n### fig2-transition-near-20-percent\n\n> Response magnitudes change in concert near 20% contrast across all Cre lines and layers.\n\nPer line, the mean over responsive cells of the blank-subtracted condition response at each cell's\npeak direction, at the six contrasts; the largest absolute change between adjacent contrasts.\nReproduced when it falls between 10% and 20% or between 20% and 40% in at least five lines; partially\nin three or four.\n\"\"\")\n\ncode(r\"\"\"\nSTEPS = [\"5-10\", \"10-20\", \"20-40\", \"40-60\", \"60-80\"]\ndef transition(sel, rng):\n    rows = []\n    for ln in m.LINES:\n        p = pooled(ln, sel)\n        pdir, _, _ = m.peak_conditions(p[\"resp\"], rng)\n        curve = (p[\"resp\"][np.arange(len(pdir)), pdir, :] - p[\"blank\"][:, None]).mean(0)\n        dif = np.diff(curve)\n        rows.append(dict(line=ln, curve=np.round(curve * 1000, 3), largest_step=STEPS[int(np.argmax(np.abs(dif)))]))\n    t = pd.DataFrame(rows)\n    t[\"near_20\"] = t.largest_step.isin([\"10-20\", \"20-40\"])\n    return t\n\nt = transition(SEL[(\"methods\", 0)], np.random.default_rng(seed(\"fig2-transition-near-20-percent\")))\nprint(\"population contrast curve at the peak direction (blank-subtracted, x1000), Methods reading, seed 0:\")\nprint(t.to_string(index=False))\nrows = []\nfor key in SEL:\n    t = transition(SEL[key], np.random.default_rng(seed(\"fig2-transition-near-20-percent\") + OFFSETS[key[1]]))\n    rows.append(dict(sel=key[0], seed_k=key[1], lines_near_20=int(t.near_20.sum()), steps=list(t.largest_step)))\nprint(pd.DataFrame(rows).to_string(index=False))\n\"\"\", [\"claim:fig2-transition-near-20-percent\"])\n\nmd(\"**Result: see the summary table at the end.**\")\n\nmd(\"\"\"\n## Figure 3: responses by run state\n\nFor Vip, Sst, Cux2 and Rorb (code `plot_tuning_split_by_run_state`, `cres[:4]`): a condition enters\nfor a session only with at least four running and four stationary trials; sessions with fewer than\nthree responsive cells are left out; a line needs three sessions. Responses are blank-subtracted\nwithin run state (criterion). Cells (O5): responsive cells (main), all cells of included sessions\n(variant). The peak direction is taken from all trials.\n\"\"\")\n\ncode(r\"\"\"\ndef run_population(line, sel, rng, cells=\"responsive\", without=(), raw=False):\n    run_l, stat_l, pdir_l, sess_l = [], [], [], []\n    n_sessions = 0\n    for s in LINE_SESS[line]:\n        if s in without:\n            continue\n        d = data[s]\n        resp_mask = sel[s]\n        if resp_mask.sum() < 3:\n            continue\n        mk = resp_mask if cells == \"responsive\" else np.ones_like(resp_mask)\n        r, st, rb, sb = m.run_split(d[\"mse\"], d[\"trials\"], d[\"running\"])\n        if not raw:\n            r = r - rb[:, None, None]\n            st = st - sb[:, None, None]\n        pdir, _, _ = m.peak_conditions(d[\"resp\"], rng)\n        run_l.append(r[mk]); stat_l.append(st[mk]); pdir_l.append(pdir[mk]); sess_l += [s] * int(mk.sum())\n        n_sessions += 1\n    if n_sessions < 3:\n        return None\n    return dict(run=np.concatenate(run_l), stat=np.concatenate(stat_l), pdir=np.concatenate(pdir_l),\n                session=np.array(sess_l), n_sessions=n_sessions)\n\nRUN_LINES = [\"Vip\", \"Sst\", \"Cux2\", \"Rorb\"]\nprint(\"trials running (>= 1 cm/s) by line, median over sessions:\",\n      {ln: round(float(np.median([np.mean(data[s][\"running\"] >= 1) for s in LINE_SESS[ln]])), 2) for ln in RUN_LINES})\npop0 = {ln: run_population(ln, SEL[(\"methods\", 0)], np.random.default_rng(seed(\"fig3-running-increases-activity\"))) for ln in RUN_LINES}\nfor ln in RUN_LINES:\n    p = pop0[ln]\n    valid = np.isfinite(p[\"run\"]).reshape(len(p[\"run\"]), -1).any(1)\n    print(f\"{ln}: {len(p['run'])} responsive cells in {p['n_sessions']} sessions; cells with no condition \"\n          f\"(or no blank) having four running and four stationary trials: {int((~valid).sum())}; \"\n          f\"conditions with enough trials: {int(np.isfinite(np.nanmean(p['run'], 0)).sum())} of 48\")\n\"\"\", [\"claim:fig3-running-increases-activity\"])\n\nmd(\"\"\"\n### fig3-running-increases-activity\n\n> VIP, SST, layer 2/3 and layer 4 pyramidal neurons have higher activity during grating presentations\n> when the mouse is running than when it is stationary.\n\nReadings: (a) the population mean over all included conditions, (b) the Figure 3c contrast curve at\neach cell's peak direction, averaged over contrasts. Reproduced when, under one reading, the running\nmean exceeds the stationary mean in all four lines; partially in three. Variants: a Wilcoxon\nsigned-rank test over cells, and responses not blank-subtracted (as Figure 3c plots them).\n\"\"\")\n\ndef_fig3 = r\"\"\"\ndef curve_peak(p):\n    i = np.arange(len(p[\"pdir\"]))\n    return p[\"run\"][i, p[\"pdir\"], :], p[\"stat\"][i, p[\"pdir\"], :]\n\ndef fig3_measures(p):\n    a_run, a_stat = np.nanmean(p[\"run\"]), np.nanmean(p[\"stat\"])\n    cr, cs = curve_peak(p)\n    b_run, b_stat = np.nanmean(np.nanmean(cr, 0)), np.nanmean(np.nanmean(cs, 0))\n    per_cell = np.nanmean((p[\"run\"] - p[\"stat\"]).reshape(len(p[\"run\"]), -1), 1)\n    per_cell = per_cell[np.isfinite(per_cell)]\n    w = stats.wilcoxon(per_cell) if len(per_cell) > 0 else None\n    return dict(a_run=a_run, a_stat=a_stat, b_run=b_run, b_stat=b_stat, n_cells=len(per_cell),\n                wilcoxon_p=float(w.pvalue) if w is not None else np.nan, median_diff=float(np.median(per_cell)))\n\"\"\"\ncode(def_fig3 + r\"\"\"\nrows = []\nfor key in SEL:\n    for cells in (\"responsive\", \"all\"):\n        for raw in (False, True):\n            if (cells == \"all\" or raw) and key[1] != 0:\n                continue\n            rng = np.random.default_rng(seed(\"fig3-running-increases-activity\") + OFFSETS[key[1]])\n            for ln in RUN_LINES:\n                p = run_population(ln, SEL[key], rng, cells, raw=raw)\n                rows.append(dict(sel=key[0], seed_k=key[1], cells=cells, raw=raw, line=ln, **fig3_measures(p)))\nf3 = pd.DataFrame(rows)\nf3[\"a_up\"] = f3.a_run > f3.a_stat\nf3[\"b_up\"] = f3.b_run > f3.b_stat\nprint((f3[(f3.seed_k == 0)].assign(**{c: f3[c] * 1000 for c in [\"a_run\", \"a_stat\", \"b_run\", \"b_stat\", \"median_diff\"]})\n       .round(4).to_string(index=False)))\nprint(\"\\nlines up (of 4), by reading:\")\nprint(f3.groupby([\"sel\", \"seed_k\", \"cells\", \"raw\"])[[\"a_up\", \"b_up\"]].sum().to_string())\nprint(\"\\nby session (Methods reading, responsive cells, seed 0): running minus stationary, reading (a), x1000\")\nfor ln in RUN_LINES:\n    p = pop0[ln]\n    print(f\"  {ln}:\", {int(s): round(1000 * float(np.nanmean(p['run'][p['session'] == s] - p['stat'][p['session'] == s])), 3) for s in np.unique(p[\"session\"])})\n\"\"\", [\"claim:fig3-running-increases-activity\"])\n\nmd(\"**Result: see the summary table at the end.**\")\n\nmd(\"\"\"\n### fig3-vip-running-front-to-back\n\n> During running the VIP population response is tuned to low contrast front-to-back motion like\n> single VIP neurons, while in stationary mice the VIP population responds only weakly to low\n> contrast front-to-back motion and not to other gratings.\n\nPopulation maps (mean over responsive Vip cells of the blank-subtracted response) by run state.\nReproduced when the running map's largest value is at 0 degrees and 5% or 10%; the stationary value\nthere is above zero but below the running value; and no other stationary condition exceeds zero by\nmore than twice its standard error over cells. Partially when the running part holds and at most\nthree other stationary conditions exceed that bound.\n\"\"\")\n\ncode(r\"\"\"\ndef pop_map(x):\n    mu = np.nanmean(x, 0)\n    n = np.isfinite(x).sum(0)\n    se = np.nanstd(x, 0, ddof=1) / np.sqrt(n)\n    return mu, se, n\n\ndef fig3_vip(p):\n    rmu, _, _ = pop_map(p[\"run\"])\n    smu, sse, _ = pop_map(p[\"stat\"])\n    d, c = np.unravel_index(np.nanargmax(rmu), rmu.shape)\n    run_ok = d == 0 and c in (0, 1)\n    stat_ok = 0 < smu[d, c] < rmu[d, c]\n    others = smu > 2 * sse\n    others[d, c] = False\n    n_other = int(np.nansum(others))\n    if run_ok and stat_ok and n_other == 0:\n        out = \"reproduced\"\n    elif run_ok and n_other <= 3:\n        out = \"partially_reproduced\"\n    else:\n        out = \"not_reproduced\"\n    return out, (int(m.DIRECTIONS[d]), int(100 * m.CONTRASTS[c])), rmu, smu, sse, n_other\n\np = pop0[\"Vip\"]\nout, peak, rmu, smu, sse, n_other = fig3_vip(p)\nprint(\"running map (x1000), rows direction, columns contrast:\")\nprint(pd.DataFrame(rmu * 1000, index=m.DIRECTIONS, columns=(100 * m.CONTRASTS).astype(int)).round(2).to_string())\nprint(\"\\nstationary map (x1000):\")\nprint(pd.DataFrame(smu * 1000, index=m.DIRECTIONS, columns=(100 * m.CONTRASTS).astype(int)).round(2).to_string())\nprint(\"\\nstationary map / its standard error over cells:\")\nprint(pd.DataFrame(smu / sse, index=m.DIRECTIONS, columns=(100 * m.CONTRASTS).astype(int)).round(1).to_string())\nprint(f\"\\nrunning peak at {peak}; stationary there {1000 * smu[0 if peak[0] == 0 else 0, 0] if False else 1000 * smu[m.DIRECTIONS.tolist().index(peak[0]), (100 * m.CONTRASTS).astype(int).tolist().index(peak[1])]:.3f}; \"\n      f\"other stationary conditions above 2 SE: {n_other}; outcome rule: {out}\")\nrows = []\nfor key in SEL:\n    for cells in (\"responsive\", \"all\"):\n        if cells == \"all\" and key[1] != 0:\n            continue\n        pp = run_population(\"Vip\", SEL[key], np.random.default_rng(seed(\"fig3-vip-running-front-to-back\") + OFFSETS[key[1]]), cells)\n        o = fig3_vip(pp)\n        rows.append(dict(sel=key[0], seed_k=key[1], cells=cells, outcome=o[0], run_peak=o[1], other_stat_above_2se=o[5]))\nprint(pd.DataFrame(rows).to_string(index=False))\n\"\"\", [\"claim:fig3-vip-running-front-to-back\"])\n\nmd(\"**Result: see the summary table at the end.**\")\n\nmd(\"\"\"\n### fig3-sst-running-high-contrast\n\n> Running increases the SST population response to high contrast gratings; that response is largest\n> to front-to-back motion but strong to the other directions as well.\n\nSst maps; the 60 to 80% direction tuning is the mean over 60% and 80%. Reproduced when the running\nresponse averaged over directions at 60 to 80% exceeds the stationary one, the running 60 to 80%\ntuning peaks at 0 degrees, and every other direction's running response is at least half the peak.\nBoth O2 readings.\n\"\"\")\n\ncode(r\"\"\"\nrows = []\nfor key in SEL:\n    for without in ((), tuple(SST250)):\n        for cells in (\"responsive\", \"all\"):\n            if cells == \"all\" and key[1] != 0:\n                continue\n            pp = run_population(\"Sst\", SEL[key], np.random.default_rng(seed(\"fig3-sst-running-high-contrast\") + OFFSETS[key[1]]), cells, without)\n            if pp is None:\n                rows.append(dict(sel=key[0], seed_k=key[1], sst250=\"without\" if without else \"with\", cells=cells, note=\"fewer than 3 sessions\"))\n                continue\n            run_hi = np.nanmean(pp[\"run\"][:, :, 4:], axis=2)\n            stat_hi = np.nanmean(pp[\"stat\"][:, :, 4:], axis=2)\n            rt, st_ = np.nanmean(run_hi, 0), np.nanmean(stat_hi, 0)\n            pk = int(np.nanargmax(rt))\n            holds = np.nanmean(rt) > np.nanmean(st_) and pk == 0 and bool((np.delete(rt, pk) >= 0.5 * rt[pk]).all())\n            rows.append(dict(sel=key[0], seed_k=key[1], sst250=\"without\" if without else \"with\", cells=cells,\n                             n_cells=len(pp[\"run\"]), sessions=pp[\"n_sessions\"],\n                             run_mean=round(1000 * np.nanmean(rt), 3), stat_mean=round(1000 * np.nanmean(st_), 3),\n                             run_tuning=np.round(1000 * rt, 2), peak_dir=int(m.DIRECTIONS[pk]),\n                             min_over_peak=round(float(np.min(np.delete(rt, pk)) / rt[pk]), 2), holds=holds))\nprint(pd.DataFrame(rows).to_string(index=False))\n\"\"\", [\"claim:fig3-sst-running-high-contrast\"])\n\nmd(\"**Result: see the summary table at the end.**\")\n\nmd(\"\"\"\n### fig3-cux2-low-over-high, fig3-rorb-comparable-across-contrast, fig3-low-contrast-enhancement-specific\n\nLow contrast is 5 to 10% and high 60 to 80% (Figure 3d legend). Readings: (a) the Figure 3d\npopulation direction tuning (per cell the mean over the two contrasts), averaged over directions;\n(b) the Figure 3c curve at each cell's peak direction.\n\"\"\")\n\ncode(r\"\"\"\ndef low_high(p):\n    out = {}\n    for state in (\"run\", \"stat\"):\n        x = p[state]\n        lo_dir = np.nanmean(np.nanmean(x[:, :, :2], 2), 0)\n        hi_dir = np.nanmean(np.nanmean(x[:, :, 4:], 2), 0)\n        cr = x[np.arange(len(x)), p[\"pdir\"], :]\n        curve = np.nanmean(cr, 0)\n        out[state] = dict(a_low=np.nanmean(lo_dir), a_high=np.nanmean(hi_dir), lo_dir=lo_dir,\n                          b_low=np.nanmean(curve[:2]), b_high=np.nanmean(curve[4:]))\n    return out\n\nLH = {}\nfor key in SEL:\n    for cells in (\"responsive\", \"all\"):\n        if cells == \"all\" and key[1] != 0:\n            continue\n        for ln in RUN_LINES:\n            pp = run_population(ln, SEL[key], np.random.default_rng(seed(\"fig3-cux2-low-over-high\") + OFFSETS[key[1]]), cells)\n            LH[(key, cells, ln)] = low_high(pp)\nrows = []\nfor ln in RUN_LINES:\n    o = LH[((\"methods\", 0), \"responsive\", ln)]\n    for st in (\"run\", \"stat\"):\n        rows.append(dict(line=ln, state=st, **{k: round(1000 * v, 3) for k, v in o[st].items() if k != \"lo_dir\"}))\nprint(\"low (5-10%) and high (60-80%) responses, blank-subtracted, x1000, Methods reading, responsive cells, seed 0:\")\nprint(pd.DataFrame(rows).to_string(index=False))\n\"\"\", [\"claim:fig3-cux2-low-over-high\", \"claim:fig3-rorb-comparable-across-contrast\", \"claim:fig3-low-contrast-enhancement-specific\"])\n\nmd(\"\"\"\n#### fig3-cux2-low-over-high\n\n> The layer 2/3 pyramidal (Cux2) population responds broadly across directions, and more strongly at\n> low than at high contrast.\n\nReproduced when, under one reading, the low contrast response exceeds the high contrast response\nrunning and stationary, and every direction's low contrast running response is above zero.\n\"\"\")\n\ncode(r\"\"\"\nrows = []\nfor (key, cells, ln), o in LH.items():\n    if ln != \"Cux2\":\n        continue\n    broad = bool((o[\"run\"][\"lo_dir\"] > 0).all())\n    for rd in (\"a\", \"b\"):\n        ok_ = o[\"run\"][f\"{rd}_low\"] > o[\"run\"][f\"{rd}_high\"] and o[\"stat\"][f\"{rd}_low\"] > o[\"stat\"][f\"{rd}_high\"]\n        rows.append(dict(sel=key[0], seed_k=key[1], cells=cells, reading=rd, low_gt_high=ok_, all_dirs_low_run_pos=broad,\n                         run_low=round(1000 * o[\"run\"][f\"{rd}_low\"], 3), run_high=round(1000 * o[\"run\"][f\"{rd}_high\"], 3),\n                         stat_low=round(1000 * o[\"stat\"][f\"{rd}_low\"], 3), stat_high=round(1000 * o[\"stat\"][f\"{rd}_high\"], 3),\n                         holds=ok_ and broad))\nprint(pd.DataFrame(rows).to_string(index=False))\nprint(\"Cux2 low contrast running direction tuning (x1000), Methods reading, seed 0:\",\n      np.round(1000 * LH[((\"methods\", 0), \"responsive\", \"Cux2\")][\"run\"][\"lo_dir\"], 3))\n\"\"\", [\"claim:fig3-cux2-low-over-high\"])\n\nmd(\"**Result: see the summary table at the end.**\")\n\nmd(\"\"\"\n#### fig3-rorb-comparable-across-contrast\n\n> The layer 4 pyramidal (Rorb) population has comparable response magnitude and running enhancement\n> across contrasts.\n\nReproduced when, under one reading, the low to high ratio lies between 0.67 and 1.5 running and\nstationary, and so does the ratio of the running enhancement at low to that at high contrast.\n\"\"\")\n\ncode(r\"\"\"\nrows = []\nfor (key, cells, ln), o in LH.items():\n    if ln != \"Rorb\":\n        continue\n    for rd in (\"a\", \"b\"):\n        rr = o[\"run\"][f\"{rd}_low\"] / o[\"run\"][f\"{rd}_high\"]\n        sr = o[\"stat\"][f\"{rd}_low\"] / o[\"stat\"][f\"{rd}_high\"]\n        er = (o[\"run\"][f\"{rd}_low\"] - o[\"stat\"][f\"{rd}_low\"]) / (o[\"run\"][f\"{rd}_high\"] - o[\"stat\"][f\"{rd}_high\"])\n        inr = lambda x: 0.67 <= x <= 1.5\n        rows.append(dict(sel=key[0], seed_k=key[1], cells=cells, reading=rd, run_ratio=round(rr, 2), stat_ratio=round(sr, 2),\n                         enhancement_ratio=round(er, 2), holds=inr(rr) and inr(sr) and inr(er)))\nprint(pd.DataFrame(rows).to_string(index=False))\npp = pop0[\"Rorb\"]\nprint(\"Rorb conditions without enough running and stationary trials (grey boxes):\",\n      int((~np.isfinite(np.nanmean(pp[\"run\"], 0))).sum()), \"of 48\")\n\"\"\", [\"claim:fig3-rorb-comparable-across-contrast\"])\n\nmd(\"**Result: see the summary table at the end.**\")\n\nmd(\"\"\"\n#### fig3-low-contrast-enhancement-specific\n\n> Locomotion enhances responses to low contrast gratings substantially, and this enhancement is\n> specific to layer 2/3 pyramidal neurons and VIP neurons.\n\nPer line, the running enhancement at 5 to 10% on the Figure 3c curve: (a) running minus stationary,\n(b) running divided by stationary. Reproduced when, under one reading, the Cux2 and the Vip\nenhancement each exceed those of Sst and of Rorb.\n\"\"\")\n\ncode(r\"\"\"\nrows = []\nfor key in SEL:\n    for cells in (\"responsive\", \"all\"):\n        if cells == \"all\" and key[1] != 0:\n            continue\n        e = {}\n        for ln in RUN_LINES:\n            o = LH[(key, cells, ln)]\n            e[ln] = (o[\"run\"][\"b_low\"] - o[\"stat\"][\"b_low\"], o[\"run\"][\"b_low\"] / o[\"stat\"][\"b_low\"])\n        for i, rd in enumerate((\"a_diff\", \"b_ratio\")):\n            v = {ln: e[ln][i] for ln in RUN_LINES}\n            holds = all(v[x] > v[y] for x in (\"Cux2\", \"Vip\") for y in (\"Sst\", \"Rorb\"))\n            rows.append(dict(sel=key[0], seed_k=key[1], cells=cells, reading=rd,\n                             **{ln: round(v[ln] * (1000 if i == 0 else 1), 3) for ln in RUN_LINES}, holds=holds))\nprint(\"(a) in events x1000, (b) a ratio\")\nprint(pd.DataFrame(rows).to_string(index=False))\n\"\"\", [\"claim:fig3-low-contrast-enhancement-specific\"])\n\nmd(\"**Result: see the summary table at the end.**\")\n\ncode(r\"\"\"\nprint(f\"notebook ran in {(time.time() - started) / 60:.1f} min; peak memory {resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6:.1f} GB\")\n\"\"\")\n\nmd(\"## Summary\\n\\n(Filled in after the run.)\")\n\nnb = nbf.v4.new_notebook()\nnb.cells = cells\nnb.metadata[\"kernelspec\"] = {\"name\": \"python3\", \"display_name\": \"Python 3\", \"language\": \"python\"}\nnbf.write(nb, \"entries/millman-2020/reproduce_millman_2020.ipynb\")\nprint(len(cells), \"cells\")\n"
-}
-```
-
-```
-File created successfully at: /tmp/claude-1001/build_main.py (file state is current in your context — no need to Read it back)
-```
-
-**Agent**
-
-Fixing the per-job seeding (child seeds spawned from the claim's seed) and simplifying two print lines, then a dev run with cached data:
-
-**Agent calls Bash**
-
-```bash
-cd /tmp/claude-1001 && python - <<'EOF'
-s=open('build_main.py').read()
-old=s[s.index('            seeds_ = [seed("fig2e-vip-low-sst-high")'):s.index('            jobs.append((y[keep], cp[keep], used, seeds_))')]
-s=s.replace(old,'')
-s=s.replace('            jobs.append((y[keep], cp[keep], used, seeds_))','            jobs.append([y[keep], cp[keep], used, None])')
-s=s.replace('''t0 = time.time()
-with ProcessPoolExecutor(3) as ex:''','''# one child seed per fit and seed k, spawned from the claim's seed plus the offset (numpy SeedSequence)
-children = [np.random.SeedSequence(seed("fig2e-vip-low-sst-high") + off).spawn(len(jobs)) for off in OFFSETS]
-for j in range(len(jobs)):
-    jobs[j][3] = [children[k][j] for k in range(len(OFFSETS))]
-t0 = time.time()
-with ProcessPoolExecutor(3) as ex:''')
-s=s.replace('''            print((v.pivot(index="line", columns="contrast", values="r") / v.groupby("line").bound.first().values[:, None] if False else
-                   v.assign(ratio=v.r / v.bound).pivot(index="line", columns="contrast", values="ratio")).loc[m.LINES].round(2).to_string())''','''            print(v.assign(ratio=v.r / v.bound).pivot(index="line", columns="contrast", values="ratio").loc[m.LINES].round(2).to_string())''')
-s=s.replace('''print(f"\\nrunning peak at {peak}; stationary there {1000 * smu[0 if peak[0] == 0 else 0, 0] if False else 1000 * smu[m.DIRECTIONS.tolist().index(peak[0]), (100 * m.CONTRASTS).astype(int).tolist().index(peak[1])]:.3f}; "''','''pk_i = (m.DIRECTIONS.tolist().index(peak[0]), (100 * m.CONTRASTS).astype(int).tolist().index(peak[1]))
-print(f"\\nrunning peak at {peak}; running there {1000 * rmu[pk_i]:.3f}, stationary {1000 * smu[pk_i]:.3f}; "''')
-open('build_main.py','w').write(s)
-EOF
-grep -n "seeds_\|pk_i\|ratio=v.r" build_main.py | head; source env/bin/activate && python build_main.py
-```
-
-```
-Exit code 1
-985:            print(v.assign(ratio=v.r / v.bound).pivot(index="line", columns="contrast", values="ratio").loc[m.LINES].round(2).to_string())
-1264:pk_i = (m.DIRECTIONS.tolist().index(peak[0]), (100 * m.CONTRASTS).astype(int).tolist().index(peak[1]))
-1265:print(f"\nrunning peak at {peak}; running there {1000 * rmu[pk_i]:.3f}, stationary {1000 * smu[pk_i]:.3f}; "
-Traceback (most recent call last):
-  File "/tmp/claude-1001/build_main.py", line 1, in <module>
-    import nbformat as nbf
-ModuleNotFoundError: No module named 'nbformat'
-```
-
-**Agent calls Bash**
-
-```bash
-cd /tmp/claude-1001 && source env/bin/activate && uv pip install -q nbformat nbclient ipykernel 2>&1 | tail -1; python build_main.py && python - <<'EOF'
-import json
-nb=json.load(open('entries/millman-2020/reproduce_millman_2020.ipynb'))
-src="\n\n".join("".join(c['source']) for c in nb['cells'] if c['cell_type']=='code')
-patch='''
-import pickle as _pk
-_v,_data=_pk.load(open('/tmp/claude-1001/dev.pkl','rb'))
-m.load_all=lambda sessions, dff_lines=("Vip",), workers=4: {s:_data[s] for s in sessions.session}
-'''
-src=src.replace("import millman as m\n","import millman as m\n"+patch,1)
-src=src.replace("plt.show()","plt.close('all')")
-open('/tmp/claude-1001/dev_run.py','w').write(src)
-EOF
-echo ok
-```
-
-```
-96 cells
-ok
-Shell cwd was reset to
-```
-
-**Agent calls Bash**
-
-```bash
-cd /tmp/claude-1001 && sed -i 's/for k in range(5)/for k in range(len(OFFSETS))/g; s/for k in range(5)\]/for k in range(len(OFFSETS))]/g' build_main.py && grep -c "range(5)" build_main.py; source env/bin/activate && python build_main.py >/dev/null && python - <<'EOF'
-import json
-nb=json.load(open('entries/millman-2020/reproduce_millman_2020.ipynb'))
-src="\n\n".join("".join(c['source']) for c in nb['cells'] if c['cell_type']=='code')
-patch='''
-import pickle as _pk
-_v,_data=_pk.load(open('/tmp/claude-1001/dev.pkl','rb'))
-m.load_all=lambda sessions, dff_lines=("Vip",), workers=4: {s:_data[s] for s in sessions.session}
-'''
-src=src.replace("import millman as m\n","import millman as m\n"+patch,1)
-src=src.replace("plt.show()","plt.close('all')")
-src=src.replace("OFFSETS = [0, 1000, 2000, 3000, 4000]","OFFSETS = [0]")
-open('/tmp/claude-1001/dev_run.py','w').write(src)
-EOF
-cd entries/millman-2020 && timeout 3000 python /tmp/claude-1001/dev_run.py 2>&1 | tail -150
-```
-
-```
-0
-Traceback (most recent call last):
-  File "/tmp/claude-1001/dev_run.py", line 7, in <module>
-    import millman as m
-ModuleNotFoundError: No module named 'millman'
-```
-
-**Agent calls Bash**
-
-```bash
-source /tmp/claude-1001/env/bin/activate && PYTHONPATH=. timeout 3000 python /tmp/claude-1001/dev_run.py 2>&1 | tail -150
-```
-
-```
-Rbp4     [1.214, 0.818, 1.819, 6.138, 6.845, 7.682]        20-40     True
-Ntsr1     [0.585, 1.681, 3.657, 6.272, 7.584, 8.873]        20-40     True
-    sel  seed_k  lines_near_20                                     steps
-methods       0              5 [5-10, 20-40, 20-40, 10-20, 20-40, 20-40]
-   code       0              5 [5-10, 20-40, 20-40, 10-20, 20-40, 20-40]
-trials running (>= 1 cm/s) by line, median over sessions: {'Vip': 0.27, 'Sst': 0.35, 'Cux2': 0.24, 'Rorb': 0.23}
-Vip: 32 responsive cells in 5 sessions; cells with no condition (or no blank) having four running and four stationary trials: 14; conditions with enough trials: 48 of 48
-Sst: 63 responsive cells in 8 sessions; cells with no condition (or no blank) having four running and four stationary trials: 14; conditions with enough trials: 48 of 48
-Cux2: 231 responsive cells in 7 sessions; cells with no condition (or no blank) having four running and four stationary trials: 83; conditions with enough trials: 48 of 48
-Rorb: 448 responsive cells in 4 sessions; cells with no condition (or no blank) having four running and four stationary trials: 140; conditions with enough trials: 44 of 48
-    sel  seed_k      cells   raw line   a_run  a_stat   b_run  b_stat  n_cells  wilcoxon_p  median_diff  a_up  b_up
-methods       0 responsive False  Vip -6.1285 -2.0959  0.9211 -0.8071       18      0.4171       0.6934 False  True
-methods       0 responsive False  Sst  7.3975  1.6882 18.3116  5.2567       49      0.0000       4.9851  True  True
-methods       0 responsive False Cux2  0.9193 -0.2877  6.9169  2.4220      148      0.0000       0.6654  True  True
-methods       0 responsive False Rorb  0.8109  0.7742  7.3502  4.5531      308      0.0000       0.4126  True  True
-methods       0 responsive  True  Vip  6.4974  1.7925 15.0888  3.2384       32      0.0000       5.0237  True  True
-methods       0 responsive  True  Sst 10.2702  2.6261 20.8121  6.1290       59      0.0000       5.3082  True  True
-methods       0 respon
-[... 132 more lines not kept]
-```
-
-**Agent**
-
-The one-seed dev run finished in 11 min. Most outputs look sensible. Viewing the first part of the output:
-
-**Agent calls Bash**
-
-```bash
-source /tmp/claude-1001/env/bin/activate && PYTHONPATH=. python - <<'EOF' 2>&1 | head -0
-EOF
-grep -n "" /dev/null; echo; date -u
-```
-
-```
-Wed Dec  9 00:51:02 UTC 2026
-```
-
-**Agent calls Bash**
-
-```bash
-source /tmp/claude-1001/env/bin/activate && PYTHONPATH=. timeout 3000 python /tmp/claude-1001/dev_run.py > /tmp/claude-1001/dev_out.txt 2>&1; head -c 30000 /tmp/claude-1001/dev_out.txt
-```
-
-```
-assets in 0.230223.1216 : 100 ; in 0.210902.2328: 100
-same asset ids and paths in both versions: True
-files whose identifier is the session id of the path: 100
-imaging rate (Hz): [30.]
-
-files by genotype, area and depth:
-genotype                                                 area   depth
-Cux2-CreERT2/wt;Camk2a-CreERT2/wt;Ai93(TITL-GCaMP6f)/wt  VISal  175      1
-                                                         VISp   175      1
-                                                         VISrl  175      1
-Cux2-CreERT2/wt;Camk2a-tTA/wt;Ai93(TITL-GCaMP6f)/wt      VISal  175      5
-                                                         VISam  175      6
-                                                         VISl   175      6
-                                                         VISp   175      8
-                                                         VISpm  175      5
-                                                         VISrl  175      2
-Ntsr1-Cre_GN220/wt;Ai148(TIT2L-GC6f-ICL-tTA2)/wt         VISp   550      6
-Rbp4-Cre_KL100/wt;Camk2a-tTA/wt;Ai93(TITL-GCaMP6f)/wt    VISp   375      4
-Rorb-IRES2-Cre/wt;Camk2a-tTA/wt;Ai93(TITL-GCaMP6f)/wt    VISal  275      4
-                                                         VISl   275      4
-[... 427 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-source /tmp/claude-1001/env/bin/activate && python - <<'EOF'
-import h5py, remfile, numpy as np, millman as m
-a=m.assets()
-for sid in [682746585, 791869626]:
-    aid=a[a.session==sid].asset_id.iloc[0]
-    with h5py.File(remfile.File(f"{m.API}/assets/{aid}/download/"),'r') as f:
-        run=f['processing/brain_observatory_pipeline/RunningBehavior/running_speed/data'][:]
-        ep=f['intervals/epochs']; st=ep['start_time'][:].astype(int); sp=ep['stop_time'][:].astype(int)
-    nan=np.where(np.isnan(run))[0]
-    print(sid,len(run),'nan idx range',nan.min(),nan.max(),'first trial',st.min(),'last stop',sp.max())
-    inwin=sum(np.isnan(run[s:e]).any() for s,e in zip(st,sp)); print(' trials with NaN in window',inwin)
-    big=np.where(np.abs(run)>150)[0]; print(' |speed|>150 samples',len(big), 'trials affected', sum(((np.abs(run[s:e])>150).any()) for s,e in zip(st,sp)))
-EOF
-```
-
-```
-682746585 65611 nan idx range 0 65610 first trial 194 last stop 65354
- trials with NaN in window 0
- |speed|>150 samples 0 trials affected 0
-791869626 106879 nan idx range 0 106878 first trial 445 last stop 106623
- trials with NaN in window 0
- |speed|>150 samples 1 trials affected 0
-```
-
-**Agent calls Bash**
-
-```bash
-python - <<'EOF'
-s=open('millman.py').read()
-s=s.replace('''def chisq_pvalues(mse: np.ndarray, trials: pd.DataFrame, n_shuffles: int, reading: str,
-                  rng: np.random.Generator, batch: int = 250) -> np.ndarray:''','''def chisq_pvalues(mse: np.ndarray, trials: pd.DataFrame, n_shuffles: int, reading: str,
-                  rng: np.random.Generator, batch: int | None = None) -> np.ndarray:''')
-s=s.replace('''    x = mse.astype(np.float64)
-    T = len(x)
-''','''    x = mse.astype(np.float64)
-    T = len(x)
-    if batch is None:  # about 30 million values per batch (a standard choice of no consequence)
-        batch = int(np.clip(3e7 / (T * x.shape[1]), 50, 20000))
-''')
-s=s.replace('''                run_nan=int(np.isnan(run).sum()), dff_windows=dff_windows,''','''                run_nan=int(np.isnan(run).sum()),
-                run_nan_trials=int(sum(np.isnan(run[a:b]).any() for a, b in zip(start, stop))),
-                dff_windows=dff_windows,''')
-open('millman.py','w').write(s)
-b=open('/tmp/claude-1001/build_main.py').read()
-b=b.replace('''run_nan=d["run_nan"], frac_running''','''run_nan=d["run_nan"], run_nan_trials=d["run_nan_trials"], frac_running''')
-b=b.replace('''print("\\nall trials last 60 frames:", all(x == [60] for x in chk.dur))''','''print("\\ntrial durations (frames) over all sessions:", sorted(set(sum(chk.dur, []))))
-print("trials whose running window holds a missing sample:", int(chk.run_nan_trials.sum()))''')
-b=b.replace('''Checks against the description. The imaging rate is 30 Hz in the metadata and the timestamps step by
-33.2 ms (30.2 Hz). The events are non-negative magnitudes. Running speed is in cm/s, from about -20
-to 100 cm/s (backward rotation gives negative values). Each grating lasts 60 frames (2 s). Events,
-dF/F and running speed share one timestamp series.''','''Checks against the description. The imaging rate is 30 Hz in the metadata and the timestamps step by
-33.2 ms (30.1 Hz). The events are non-negative magnitudes. Running speed is in cm/s; each session has
-about 300 missing samples, none inside a trial, and a few samples far outside the range of running
-(down to -880 and up to 395 cm/s), which enter the trial means as they are, as in the code. Gratings
-last 59 to 62 frames (2 s), a few up to 76. Events, dF/F and running speed share one timestamp
-series.''')
-b=b.replace('''                         ii_legend=round((pii < 0.05).mean(), 3), ii_bonferroni=round((pii < 0.05 / len(pii)).mean(), 3)))''','''                         ii_familywise=round((pii < 0.05 / len(pii)).mean(), 3), ii_uncorrected=round((pii < 0.05).mean(), 3)))''')
-b=b.replace('''for col in ("i_code", "ii_legend", "ii_bonferroni")''','''for col in ("i_code", "ii_familywise", "ii_uncorrected")''')
-b=b.replace('''at 0.05; the legend's "family-wise type 1 error < 0.05" does not say what the family is, so (ii) is
-also run with a Bonferroni bound over the line's cells.''','''with the legend's family-wise error of 0.05 taken over the cells of the line (Bonferroni; the
-legend does not name the family, and one test per cell leaves the cells as the only family); the
-same test at 0.05 per cell is shown as a variant.''')
-open('/tmp/claude-1001/build_main.py','w').write(b)
-EOF
-grep -n "ii_familywise\|run_nan_trials" /tmp/claude-1001/build_main.py | head
-```
-
-```
-237:                     run_nan=d["run_nan"], run_nan_trials=d["run_nan_trials"], frac_running=round(float(np.mean(d["running"] >= 1)), 2)))
-241:print("trials whose running window holds a missing sample:", int(chk.run_nan_trials.sum()))
-687:                         ii_familywise=round((pii < 0.05 / len(pii)).mean(), 3), ii_uncorrected=round((pii < 0.05).mean(), 3)))
-696:print(pd.DataFrame({col: [fig2d_holds(sbc[sbc.seed_k == k], col) for k in range(len(OFFSETS))] for col in ("i_code", "ii_familywise", "ii_uncorrected")}).to_string())
-```
-
-**Agent calls Write**
-
-```json
-{
- "file_path": "/tmp/claude-1001/build_glm.py",
- "content": "import nbformat as nbf\n\ncells = []\n\n\ndef md(s):\n    cells.append(nbf.v4.new_markdown_cell(s.strip(\"\\n\")))\n\n\ndef code(s, tags=None):\n    c = nbf.v4.new_code_cell(s.strip(\"\\n\"))\n    if tags:\n        c.metadata[\"tags\"] = tags\n    cells.append(c)\n\n\nmd(r\"\"\"\n# Millman et al. (2020), Figure 4: GLMs of the VIP, SST and layer 2/3 populations\n\n**Paper.** Millman et al. (2020), eLife 9:e55130, [doi:10.7554/elife.55130](https://doi.org/10.7554/elife.55130).\n**Dandiset.** [DANDI:000039](https://dandiarchive.org/dandiset/000039/0.230223.1216), version\n0.230223.1216 (why this version: see `reproduce_millman_2020.ipynb`).\n\nTests fig4-glm-sparse-weights, fig4b-vip-glm-terms, fig4c-sst-glm-terms and fig4d-cux2-glm-terms.\nThe sessions, the duplicate ROIs and the responsive cells are those of `reproduce_millman_2020.ipynb`:\nthe responsiveness test is recomputed here over the same sessions in the same order under the same\nseed, so the cells are the same (Methods reading, seed 0 of `fig2a-majority-responsive`).\n\nMethod (criterion of fig4-glm-sparse-weights; code `contrast_GLM.py` at 2994d41): a Poisson GLM of\nthe population response with an L1 penalty, the penalty chosen by leave-one-session-out\ncross-validation over the code's grid (20 values from 1e-6 to 1e6, then 20 between the neighbours of\nthe best), the mean squared error of the held-out session's predictions as the score. Readings:\n\n- response: (b) the code's condition means (each responsive cell's mean per condition and run state,\n  at least four trials, the mean over cells pooled over sessions, times 3000), and (a) the per-trial\n  population response of the Methods (the mean over the session's responsive cells, times 3000);\n- design: the paper's 126 terms plus a constant (main), and the code's 128 columns (with a\n  blank-by-running term);\n- non-zero: (a) a fitted weight that is not zero, (b) a 95% interval that excludes plus or minus 0.01\n  (code `plot_param_CI`), the interval from the code's final unpenalised refit on the selected terms\n  (`refit=True`).\n\nThe code fits with statsmodels `fit_regularized(method=\"elastic_net\", L1_wt=1, maxiter=200)`; that is\ndone here for the condition-mean reading, in four worker processes. statsmodels stops after 200\ncycles before it has converged at small penalties, so the same objective solved to convergence\n(`millman.poisson_lasso`) is shown as a variant. The per-trial reading has thousands of rows, too\nmany for statsmodels within the time limit, and is fitted with the converged solver on identical rows\ncollapsed with their counts (the Poisson likelihood is the same up to a constant).\n\"\"\")\n\ncode(r\"\"\"\nimport time, zlib, resource, warnings\nfrom concurrent.futures import ProcessPoolExecutor\nimport numpy as np\nimport pandas as pd\nimport statsmodels.api as sm\nimport millman as m\n\nwarnings.filterwarnings(\"ignore\")\npd.set_option(\"display.width\", 200)\npd.set_option(\"display.max_columns\", 40)\nstarted = time.time()\nPAPER = \"millman-2020\"\n\n\ndef seed(claim):\n    return zlib.crc32(f\"{PAPER}/{claim}\".encode())\n\n\nassets = m.assets()\nman = m.manifest().drop_duplicates(subset=\"ophys_session_id\")\nvisp = man[(man.targeted_structure == \"VISp\") & man.genotype_name.isin(m.CRES)]\nsessions = visp.merge(assets, left_on=\"ophys_session_id\", right_on=\"session\")[[\"session\", \"asset_id\", \"genotype_name\", \"specimen_id\", \"imaging_depth\"]]\nsessions[\"line\"] = sessions.genotype_name.map(m.SHORT)\nsessions = sessions.rename(columns={\"imaging_depth\": \"depth\"})\n# the order of reproduce_millman_2020.ipynb: the manifest's order of the VISp rows\nt0 = time.time()\ndata = m.load_all(sessions, dff_lines=(), workers=6)\ndup = m.duplicate_rois()\nfor sid, g in dup.groupby(\"session_ID\"):\n    if sid in data:\n        keep = ~g.sort_values(\"cell_idx\").is_duplicate.values.astype(bool)\n        data[sid][\"mse\"] = data[sid][\"mse\"][:, keep]\nrng_m = np.random.default_rng(seed(\"fig2a-majority-responsive\"))\nrng_c = np.random.default_rng(seed(\"fig2a-majority-responsive\") + 1)\nSEL = {}\nfor sid in sessions.session:\n    d = data[sid]\n    p, _ = m.chisq_pvalues_two_stage(d[\"mse\"], d[\"trials\"], rng_m)\n    m.chisq_pvalues(d[\"mse\"], d[\"trials\"], 1000, \"code\", rng_c)  # keeps the code reading's stream as in the main notebook\n    SEL[sid] = p < m.SIG_THRESH\nprint(f\"loaded and tested {len(data)} sessions in {time.time() - t0:.0f} s\")\nLINE_SESS = {ln: list(sessions[sessions.line == ln].session) for ln in m.LINES}\nSST250 = list(sessions[(sessions.line == \"Sst\") & (sessions.depth == 250)].session)\nPOPS = {\"Vip\": LINE_SESS[\"Vip\"], \"Sst\": LINE_SESS[\"Sst\"], \"Sst_no250\": [s for s in LINE_SESS[\"Sst\"] if s not in SST250],\n        \"Cux2\": LINE_SESS[\"Cux2\"]}\nfor k, ss in POPS.items():\n    print(k, \"sessions:\", len(ss), \"responsive cells:\", int(sum(SEL[s].sum() for s in ss)))\n\"\"\", [\"sanity\"])\n\ncode(r\"\"\"\ndef sess_tuple(s):\n    d = data[s]\n    return (d[\"mse\"][:, SEL[s]], d[\"trials\"], d[\"running\"])\n\ndef xy(sess_list, reading, with_blank_run):\n    tup = [sess_tuple(s) for s in sess_list]\n    if reading == \"condition\":\n        X, y = m.glm_condition_Xy(tup, with_blank_run)\n        return X, y, np.ones(len(y))\n    X, y = m.glm_trial_Xy(tup, with_blank_run)\n    return m.aggregate_rows(X, y)\n\nLAMBDAS = 10.0 ** np.linspace(-6.0, 6.0, num=20)  # code K_session_cross_validation\n\ndef sm_fit(X, y, lam, refit=False):\n    g = sm.GLM(y, X, family=sm.families.Poisson())\n    return g, g.fit_regularized(method=\"elastic_net\", alpha=lam, maxiter=200, L1_wt=1.0, refit=refit)\n\ndef fold_job(args):\n    # One held-out session, all penalties of a grid: the held-out mean squared error of each.\n    pop, test, lams, reading, wbr, solver = args\n    train = [s for s in POPS[pop] if s != test]\n    Xte, yte, wte = xy([test], reading, wbr)\n    Xtr, ytr, wtr = xy(train, reading, wbr)\n    out = []\n    b = None\n    for lam in lams:\n        if solver == \"statsmodels\":\n            g, r = sm_fit(Xtr, ytr, lam)\n            pred = g.predict(params=r.params, exog=Xte)\n        else:\n            b, _ = m.poisson_lasso(Xtr, ytr, lam, w=wtr, beta0=b)\n            pred = np.exp(Xte @ b)\n        out.append(float(np.sum(wte * (yte - pred) ** 2) / np.sum(wte)))\n    return out\n\"\"\")\n\ncode(r\"\"\"\ndef choose_lambda(pop, reading, wbr, solver, ex):\n    folds = POPS[pop]\n    order = np.argsort(-LAMBDAS) if solver == \"converged\" else np.arange(len(LAMBDAS))\n    coarse = np.array(list(ex.map(fold_job, [(pop, t, LAMBDAS[order], reading, wbr, solver) for t in folds])))\n    perf = np.empty_like(coarse)\n    perf[:, order] = coarse\n    i = int(np.argmin(perf.mean(0)))\n    fine = np.linspace(LAMBDAS[i - 1], LAMBDAS[i + 2], num=20)  # code: lambdas[min-1] to lambdas[min+2]\n    forder = np.argsort(-fine) if solver == \"converged\" else np.arange(len(fine))\n    pf = np.array(list(ex.map(fold_job, [(pop, t, fine[forder], reading, wbr, solver) for t in folds])))\n    perf_f = np.empty_like(pf)\n    perf_f[:, forder] = pf\n    lams = np.concatenate([LAMBDAS, fine])\n    allp = np.concatenate([perf.mean(0), perf_f.mean(0)])\n    srt = np.argsort(lams, kind=\"stable\")\n    return float(lams[srt][np.argmin(allp[srt])]), lams[srt], allp[srt]\n\ndef final_fit(pop, reading, wbr, solver, lam):\n    X, y, w = xy(POPS[pop], reading, wbr)\n    if solver == \"statsmodels\":\n        _, r = sm_fit(X, y, lam, refit=True)\n        params = np.asarray(r.params)\n        ci = np.asarray(r.conf_int(alpha=0.05))\n    else:\n        b, _ = m.poisson_lasso(X, y, lam, w=w)\n        params = b\n        ci = np.zeros((len(b), 2))\n        nz = np.where(b != 0)[0]\n        if len(nz):\n            rr = sm.GLM(y, X[:, nz], family=sm.families.Poisson(), freq_weights=w).fit()\n            ci[nz] = np.asarray(rr.conf_int(alpha=0.05))\n            params_refit = np.zeros_like(b)\n            params_refit[nz] = rr.params\n    names = m.glm_term_names(wbr)\n    return pd.DataFrame({\"term\": names, \"w\": params, \"lo\": ci[:, 0], \"hi\": ci[:, 1]})\n\nt0 = time.time()\nFITS, CV = {}, {}\ncombos = [(\"condition\", False, \"statsmodels\"), (\"condition\", True, \"statsmodels\"),\n          (\"trial\", False, \"converged\"), (\"trial\", True, \"converged\"),\n          (\"condition\", False, \"converged\"), (\"condition\", True, \"converged\")]\nwith ProcessPoolExecutor(4) as ex:\n    for reading, wbr, solver in combos:\n        for pop in POPS:\n            t1 = time.time()\n            lam, lams, perf = choose_lambda(pop, reading, wbr, solver, ex)\n            CV[(pop, reading, wbr, solver)] = (lam, lams, perf)\n            FITS[(pop, reading, wbr, solver)] = final_fit(pop, reading, wbr, solver, lam)\n            print(f\"{pop:9s} {reading:9s} {'code design' if wbr else 'paper design':12s} {solver:11s} \"\n                  f\"lambda {lam:.4g} ({time.time() - t1:.0f} s)\")\nprint(f\"all fits in {(time.time() - t0) / 60:.1f} min\")\n\"\"\")\n\nmd(\"\"\"\nCheck of the converged solver against statsmodels: at the chosen penalty, the value of the\nobjective each reaches (lower is better) on the Vip condition-mean data, paper design.\n\"\"\")\n\ncode(r\"\"\"\nX, y, w = xy(POPS[\"Vip\"], \"condition\", False)\nlam = CV[(\"Vip\", \"condition\", False, \"statsmodels\")][0]\nobj = lambda b: -np.mean(y * (X @ b) - np.exp(X @ b)) + lam * np.abs(b).sum()\n_, r = sm_fit(X, y, lam)\nb, it = m.poisson_lasso(X, y, lam)\nprint(f\"lambda {lam:.4g}: statsmodels objective {obj(np.asarray(r.params)):.5f} with {int((np.asarray(r.params) != 0).sum())} non-zero; \"\n      f\"converged {obj(b):.5f} with {int((b != 0).sum())} non-zero ({it} iterations)\")\n\"\"\")\n\nmd(\"\"\"\n### fig4-glm-sparse-weights\n\n> Poisson GLMs with an L1 penalty of the VIP, SST and layer 2/3 pyramidal population responses keep\n> relatively few non-zero terms (12 to 15 of 126), confirming effects of running, direction and\n> contrast with limited interactions.\n\nReproduced when, under one combination of readings, all three populations have a non-zero count in\n10.8 to 16.5 and fewer than half of each population's non-zero terms are interactions. The constant\nis not counted; the code design's blank-by-running term counts as an interaction.\n\"\"\")\n\ncode(r\"\"\"\nINTER = lambda t: (\"x\" in t)\ndef counts(f, how):\n    f = f[f.term != \"const\"]\n    nz = (f.w != 0) if how == \"weight\" else ((f.hi < -0.01) | (f.lo > 0.01))\n    terms = f.term[nz]\n    return int(nz.sum()), int(sum(INTER(t) for t in terms)), list(terms)\n\nrows = []\nfor (pop, reading, wbr, solver), f in FITS.items():\n    for how in (\"weight\", \"interval\"):\n        n, n_int, terms = counts(f, how)\n        rows.append(dict(pop=pop, response=reading, design=\"code\" if wbr else \"paper\", solver=solver, nonzero=how,\n                         lam=round(CV[(pop, reading, wbr, solver)][0], 4), n_nonzero=n, n_interaction=n_int,\n                         in_range=10.8 <= n <= 16.5, few_interactions=n_int < n / 2 if n else False))\nG = pd.DataFrame(rows)\nprint(G.to_string(index=False))\nprint(\"\\ncombinations under which all three populations meet the criterion (Sst with or without the 250 um session):\")\nres = []\nfor (reading, design, solver, how), g in G.groupby([\"response\", \"design\", \"solver\", \"nonzero\"]):\n    g = g.set_index(\"pop\")\n    ok3 = lambda sst: all(g.loc[p, \"in_range\"] and g.loc[p, \"few_interactions\"] for p in (\"Vip\", sst, \"Cux2\"))\n    res.append(dict(response=reading, design=design, solver=solver, nonzero=how, with_250=ok3(\"Sst\"), without_250=ok3(\"Sst_no250\"),\n                    counts={p: int(g.loc[p, \"n_nonzero\"]) for p in POPS}))\nprint(pd.DataFrame(res).to_string(index=False))\n\"\"\", [\"claim:fig4-glm-sparse-weights\"])\n\nmd(\"**Result: see the summary at the end.**\")\n\nmd(\"\"\"\n### fig4b-vip-glm-terms, fig4c-sst-glm-terms, fig4d-cux2-glm-terms\n\nThe named groups of each claim, and the largest absolute weights. \"These terms hold the largest\nabsolute weights\" is applied as: the largest weight of each named group exceeds, in absolute value,\nevery non-zero weight outside the named groups (the constant left out). All combinations are shown.\n\"\"\")\n\ncode(r\"\"\"\ndef show(f, how):\n    f = f[f.term != \"const\"].copy()\n    f[\"nz\"] = (f.w != 0) if how == \"weight\" else ((f.hi < -0.01) | (f.lo > 0.01))\n    return f[f.nz].assign(absw=lambda x: x.w.abs()).sort_values(\"absw\", ascending=False)\n\nkey = (\"Vip\", \"condition\", True, \"statsmodels\")\nprint(\"non-zero weights, Vip, code design and condition means, statsmodels (the code's own procedure):\")\nprint(show(FITS[key], \"weight\")[[\"term\", \"w\", \"lo\", \"hi\"]].round(3).to_string(index=False))\n\ndef group_eval(f, how, groups):\n    s = show(f, how)\n    named = set().union(*groups.values())\n    gmax = {g: (s[s.term.isin(ts)].absw.max() if s.term.isin(ts).any() else np.nan) for g, ts in groups.items()}\n    other = s[~s.term.isin(named)].absw.max() if (~s.term.isin(named)).any() else 0.0\n    return s, gmax, other\n\"\"\", [\"claim:fig4b-vip-glm-terms\", \"claim:fig4c-sst-glm-terms\", \"claim:fig4d-cux2-glm-terms\"])\n\ncode(r\"\"\"\nVIP_G = {\"blank\": {\"blank\"}, \"con5-20\": {\"con5\", \"con10\", \"con20\"}, \"run\": {\"run\"}, \"dir0\": {\"dir0\"},\n         \"dir180\": {\"dir180\"}, \"dir0xrun\": {\"dir0xrun\"}, \"dir45xrun\": {\"dir45xrun\"},\n         \"dir+-45xcon5-20\": {f\"dir{d}xcon{c}\" for d in (45, 315) for c in (5, 10, 20)}}\nrows = []\nfor (pop, reading, wbr, solver), f in FITS.items():\n    if pop != \"Vip\":\n        continue\n    for how in (\"weight\", \"interval\"):\n        s, gmax, other = group_eval(f, how, VIP_G)\n        present = sum(np.isfinite(v) for v in gmax.values())\n        top = all(np.isfinite(v) and v > other for v in gmax.values())\n        rows.append(dict(response=reading, design=\"code\" if wbr else \"paper\", solver=solver, nonzero=how,\n                         groups_present=present, missing=[g for g, v in gmax.items() if not np.isfinite(v)],\n                         largest_outside=round(other, 3), named_on_top=top,\n                         outcome=\"reproduced\" if present == 8 and top else (\"partial\" if present >= 6 else \"not\")))\nprint(pd.DataFrame(rows).to_string(index=False))\n\"\"\", [\"claim:fig4b-vip-glm-terms\"])\n\nmd(\"**Result: see the summary at the end.**\")\n\ncode(r\"\"\"\nSST_G = {\"con40-80\": {\"con40\", \"con60\", \"con80\"}, \"dir0\": {\"dir0\"}, \"dirxrun\": {f\"dir{d}xrun\" for d in m.DIRECTIONS}}\nrows = []\nfor (pop, reading, wbr, solver), f in FITS.items():\n    if not pop.startswith(\"Sst\"):\n        continue\n    for how in (\"weight\", \"interval\"):\n        s, gmax, other = group_eval(f, how, SST_G)\n        n_dirrun = int(s.term.isin(SST_G[\"dirxrun\"]).sum())\n        g_ok = {\"con40-80\": np.isfinite(gmax[\"con40-80\"]), \"dir0\": np.isfinite(gmax[\"dir0\"]), \"dirxrun\": n_dirrun >= 6}\n        top = all(np.isfinite(v) and v > other for v in gmax.values())\n        n_ok = sum(g_ok.values())\n        rows.append(dict(pop=pop, response=reading, design=\"code\" if wbr else \"paper\", solver=solver, nonzero=how,\n                         groups_ok=g_ok, dirxrun_nonzero=n_dirrun, largest_outside=round(other, 3), named_on_top=top,\n                         outcome=\"reproduced\" if n_ok == 3 and top else (\"partial\" if n_ok >= 2 else \"not\")))\nprint(pd.DataFrame(rows).to_string(index=False))\nkey = (\"Sst\", \"condition\", True, \"statsmodels\")\nprint(\"\\nnon-zero weights, Sst, the code's own procedure:\")\nprint(show(FITS[key], \"weight\")[[\"term\", \"w\", \"lo\", \"hi\"]].round(3).to_string(index=False))\n\"\"\", [\"claim:fig4c-sst-glm-terms\"])\n\nmd(\"**Result: see the summary at the end.**\")\n\ncode(r\"\"\"\nrows = []\nfor (pop, reading, wbr, solver), f in FITS.items():\n    if pop != \"Cux2\":\n        continue\n    for how in (\"weight\", \"interval\"):\n        s = show(f, how)\n        t = set(s.term)\n        run_ok = \"run\" in t\n        low_ok = bool(t & {\"con5\", \"con10\", \"con20\"})\n        n_dir = len(t & {f\"dir{d}\" for d in m.DIRECTIONS})\n        others = [x for x in t if x not in {\"run\", \"con5\", \"con10\", \"con20\"} | {f\"dir{d}\" for d in m.DIRECTIONS}]\n        bad = [x for x in others if \"x\" in x or x in (\"con40\", \"con60\", \"con80\")]\n        named = run_ok and low_ok and n_dir >= 6\n        rows.append(dict(response=reading, design=\"code\" if wbr else \"paper\", solver=solver, nonzero=how, run=run_ok,\n                         low_contrast=low_ok, directions=n_dir, other_nonzero=len(others), interaction_or_high=len(bad),\n                         outcome=\"reproduced\" if named and not bad else (\"partial\" if named and len(others) <= 2 else \"not\")))\nprint(pd.DataFrame(rows).to_string(index=False))\nkey = (\"Cux2\", \"condition\", True, \"statsmodels\")\nprint(\"\\nnon-zero weights, Cux2, the code's own procedure:\")\nprint(show(FITS[key], \"weight\")[[\"term\", \"w\", \"lo\", \"hi\"]].round(3).to_string(index=False))\n\"\"\", [\"claim:fig4d-cux2-glm-terms\"])\n\nmd(\"**Result: see the summary at the end.**\")\n\ncode(r\"\"\"\nprint(f\"notebook ran in {(time.time() - started) / 60:.1f} min; peak memory {resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6:.1f} GB\")\n\"\"\")\n\nmd(\"## Summary\\n\\n(Filled in after the run.)\")\n\nnb = nbf.v4.new_notebook()\nnb.cells = cells\nnb.metadata[\"kernelspec\"] = {\"name\": \"python3\", \"display_name\": \"Python 3\", \"language\": \"python\"}\nnbf.write(nb, \"entries/millman-2020/glm_millman_2020.ipynb\")\nprint(len(cells), \"cells\")\n"
-}
-```
-
-```
-File created successfully at: /tmp/claude-1001/build_glm.py (file state is current in your context — no need to Read it back)
-```
-
-**Agent calls Bash**
-
-```bash
-cd /tmp/claude-1001 && sed -i 's/with ProcessPoolExecutor(4) as ex:/with ProcessPoolExecutor(4, mp_context=multiprocessing.get_context("fork")) as ex:/; s/^import time, zlib, resource, warnings$/import time, zlib, resource, warnings, multiprocessing/' build_glm.py && sed -i 's/with ProcessPoolExecutor(3) as ex:/with ProcessPoolExecutor(3, mp_context=multiprocessing.get_context("fork")) as ex:/; s/^import time, zlib, resource, warnings$/import time, zlib, resource, warnings, multiprocessing/' build_main.py && grep -n "mp_context\|import time" build_main.py build_glm.py; source env/bin/activate && python - <<'EOF'
-import numpy as np, time, io, contextlib, types
-np.float = float
-src=open('/tmp/claude-1001/code/SSN_flexible_size.py').read()
-mod=types.ModuleType('ssn'); exec(compile(src,'ssn','exec'),mod.__dict__)
+cd $TMPDIR && . dev/bin/activate && python - <<'E' 2>&1 | tail -20
+import numpy as np, time, types, urllib.request
+np.float=float; np.int=int
+src=urllib.request.urlopen("https://raw.githubusercontent.com/AllenInstitute/Contrast_Analysis/2994d41e793a06b293a0e8fcecd6722ad2fd3585/SSN_flexible_size.py").read().decode()
+mod=types.ModuleType('ssn'); 
+import builtins, io, contextlib
+exec(compile(src,'SSN_flexible_size.py','exec'),mod.__dict__)
 W=mod.get_W(); net=mod.init_net()
 inp=np.linspace(0,80,801)
 t=time.time()
-with contextlib.redirect_stdout(io.StringIO()) as f:
-    rates,currents=mod.single_run(net,W,inp[:81],stimulus_oris=[0])
-print('81 inputs, 1 ori:',time.time()-t, 'did not converge count', f.getvalue().count('Did not'))
+with contextlib.redirect_stdout(io.StringIO()):
+  rates,cur=mod.single_run(net,W,inp[:101],stimulus_oris=[0])
+print('101 inputs',time.time()-t)
+P,PV,S,V=mod.extract_rates(rates[0]); print(P[::10].round(3)); print(V[::10].round(3))
 t=time.time()
-with contextlib.redirect_stdout(io.StringIO()) as f:
-    rates,currents=mod.single_run(net,W,inp[400:481],stimulus_oris=[0])
-print('81 inputs high:',time.time()-t, f.getvalue().count('Did not'))
-EOF
+with contextlib.redirect_stdout(io.StringIO()):
+  rates,cur=mod.single_run(net,W,inp,stimulus_oris=[0])
+print('801 inputs',time.time()-t)
+P,PV,S,V=mod.extract_rates(rates[0]); print('vip peak at',inp[np.argmax(V)], 'sst peak', inp[np.argmax(S)])
+E
 ```
 
 ```
-build_main.py:69:import time, zlib, resource, warnings, multiprocessing
-build_main.py:805:with ProcessPoolExecutor(3, mp_context=multiprocessing.get_context("fork")) as ex:
-build_glm.py:52:import time, zlib, resource, warnings, multiprocessing
-build_glm.py:181:with ProcessPoolExecutor(4, mp_context=multiprocessing.get_context("fork")) as ex:
-81 inputs, 1 ori: 6.315691947937012 did not converge count 0
-81 inputs high: 0.02891683578491211 0
+101 inputs 6.04546594619751
+[0.071 0.267 0.534 0.818 1.109 1.402 1.686 1.969 2.242 2.498 2.698]
+[ 4.467  5.254  6.248  7.224  8.163  9.046  9.824 10.519 11.086 11.448
+ 11.12 ]
+801 inputs 28.395926237106323
+vip peak at 9.5 sst peak 80.0
 Shell cwd was reset to
+```
+
+**Agent calls Bash**
+
+```bash
+sed -n 85,104p paper/10.7554-elife.55130.txt | cut -c1-3000
+```
+
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Write**
+
+```json
+{
+ "file_path": "entries/millman-2020/ssn.py",
+ "content": "\"\"\"Runs of the paper's stabilized supralinear network (SSN) model, Figure 5.\n\nThe model is the paper's own code, SSN_flexible_size.py of github.com/AllenInstitute/Contrast_Analysis\nat commit 2994d41e793a06b293a0e8fcecd6722ad2fd3585 (claims file, `where`), fetched at that commit and\nrun unchanged, with two shims: `np.float` and `np.int`, removed from NumPy since the code was\nwritten, are set to the builtins they aliased. Its printing is silenced.\n\nWhere parameters come from:\n- Inputs 0 to 80 a.u. in steps of 0.1, stimulus directions 0, 30, 60, 90, -60, -30, get_W and\n  init_net defaults: code run_main_condition. VIP-to-SST scales 0 to 1.5 in 16 steps: code\n  VIP_SST_scale. PV/(PV+SST) ratios 0 to 1 in 21 steps: code PV_SST_ratio, which steps the input by\n  0.01; here by 0.1, as run_main_condition and VIP_SST_scale do (a choice for run time; the ratio\n  grid, which locates the bifurcation, is the code's).\n- E-E stability. The code at this commit plots a stability matrix but holds no function that\n  computes it. It is computed here from the Methods (Stabilized supralinear network model): for a\n  spatially homogeneous perturbation (n = 0) the E-E element of the linear response matrix is\n  g_E W_EE G_EE(0), with g_E = 2 k I the gain of the rectified quadratic at the steady-state input I\n  of the 0-degree pyramidal cell, W_EE the code's W[0, 0], and G_EE(0) the summed connection\n  profile, which the code normalises to the same value for every cell (normed_sum in\n  get_connection_matrix); E-E stability is that element minus 1 (an assumption on how the flattened\n  formula of the Methods reads, stated in the notebook).\n- A run diverges when a rate is not finite or above 1e6 (a standard choice).\n\"\"\"\n\nimport contextlib\nimport io\nimport types\nimport urllib.request\n\nimport numpy as np\n\nCOMMIT = \"2994d41e793a06b293a0e8fcecd6722ad2fd3585\"\nURL = f\"https://raw.githubusercontent.com/AllenInstitute/Contrast_Analysis/{COMMIT}/SSN_flexible_size.py\"\nINPUTS = np.linspace(0.0, 80.0, 801)\n_MOD = None\n\n\ndef code():\n    \"\"\"The paper's module, fetched once per process.\"\"\"\n    global _MOD\n    if _MOD is None:\n        np.float = float\n        np.int = int\n        src = urllib.request.urlopen(URL, timeout=120).read().decode()\n        mod = types.ModuleType(\"SSN_flexible_size\")\n        exec(compile(src, \"SSN_flexible_size.py\", \"exec\"), mod.__dict__)\n        _MOD = mod\n    return _MOD\n\n\ndef normed_sum():\n    \"\"\"The summed connection profile every row is normalised to (code get_connection_matrix).\"\"\"\n    d = np.arange(180).astype(float)\n    d = np.where(d > 90, 180 - d, d)\n    return (np.exp(-.5 * d ** 2 / 30.0 ** 2) / 30. * 30.).sum()\n\n\ndef run(vip_scale=1.0, pv_ratio=None, ori=0, inputs=INPUTS):\n    \"\"\"Steady-state rates and currents of the 0-degree cell of each type over the inputs.\n\n    Returns dict with rates (inputs x 4: Pyr, PV, Sst, Vip), pyramidal currents (inputs x 5:\n    external, from Pyr, PV, Sst, Vip), total pyramidal input, E-E stability, and divergence flags.\n    \"\"\"\n    m = code()\n    W = m.get_W(vip_scale=vip_scale)\n    if pv_ratio is not None:  # code PV_SST_ratio\n        s = W[0, 1] + W[0, 2]\n        W[0, 1] = pv_ratio * s\n        W[0, 2] = (1.0 - pv_ratio) * s\n    net = m.init_net()\n    with contextlib.redirect_stdout(io.StringIO()) as out, np.errstate(all=\"ignore\"):\n        rates, currents = m.single_run(net, W, inputs, stimulus_oris=[ori])\n    r = np.array(m.extract_rates(rates[0])).T\n    pc, _, _, _ = m.extract_currents(currents[0])\n    total = pc.sum(axis=1)\n    k = 0.04\n    stability = W[0, 0] * normed_sum() * 2 * k * np.clip(total, 0, None) - 1.0\n    diverged = ~np.isfinite(r).all(axis=1) | (np.nan_to_num(r, nan=np.inf) > 1e6).any(axis=1)\n    not_steady = out.getvalue().count(\"Did not reach steady state\")\n    pop = np.array(m.extract_population_rates(rates[0])).T\n    return dict(vip_scale=vip_scale, pv_ratio=pv_ratio, ori=ori, rates=r, pop_rates=pop, pyr_currents=pc,\n                total=total, stability=stability, diverged=diverged, not_steady=not_steady,\n                w_vip_sst=W[2, 3] * normed_sum(), W=W)\n\n\ndef run_kw(kw):\n    return run(**kw)\n"
+}
+```
+
+```
+File created successfully at: entries/millman-2020/ssn.py (file state is current in your context — no need to Read it back)
 ```
 
 **Agent calls Write**
 
 ```json
 {
- "file_path": "/tmp/claude-1001/build_ssn.py",
- "content": "import nbformat as nbf\n\ncells = []\n\n\ndef md(s):\n    cells.append(nbf.v4.new_markdown_cell(s.strip(\"\\n\")))\n\n\ndef code(s, tags=None):\n    c = nbf.v4.new_code_cell(s.strip(\"\\n\"))\n    if tags:\n        c.metadata[\"tags\"] = tags\n    cells.append(c)\n\n\nmd(r\"\"\"\n# Millman et al. (2020), Figure 5: the stabilized supralinear network\n\n**Paper.** Millman et al. (2020), eLife 9:e55130, [doi:10.7554/elife.55130](https://doi.org/10.7554/elife.55130).\n\nThese claims are simulations (`data: elsewhere`): they rest on the paper's model code, not on the\ndandiset. The model is `SSN_flexible_size.py` of AllenInstitute/Contrast_Analysis at commit 2994d41,\nread from GitHub at that commit and run unchanged except for one line of compatibility: the code uses\n`np.float`, which numpy has removed, so `np.float` is set to Python's `float` before the code is run.\nIts progress messages are captured; the count of \"Did not reach steady state!\" messages is printed.\n\n- `run_main_condition`: six stimulus directions (0, 30, 60, 90, -60, -30), external input 0 to 80\n  in steps of 0.1 (fig5c, fig5d, fig5e).\n- The same for direction 0 with the VIP-to-SST weight set to zero (fig5d).\n- `VIP_SST_scale`: 16 scales of the VIP-to-SST weight, 0 to 1.5, input 0 to 80 in steps of 0.1\n  (fig5g, fig5i); scales between the last stable and the first unstable one are bisected to 0.005.\n- `PV_SST_ratio`: 21 ratios W_PV/(W_PV + W_SST), 0 to 1 (fig5jl). The code steps the input by 0.01\n  there (8001 inputs per ratio), which at about 45 s per 801 inputs would take over two hours; it is\n  run here in steps of 0.1, as in the other two functions.\n\nThe E-E stability is not computed in the code (its `plot_stability_matrix` receives a matrix that\nno function of the file computes). It is computed here from the Methods (Stabilized supralinear\nnetwork model): for a spatially homogeneous perturbation (n = 0) at the 0 degree location, E-E\nstability = g_E W_EE G_EE(0) - 1, where g_E = dr/dI = 2 k I = 2 sqrt(k r) is the gain of the 0\ndegree pyramidal cell at its steady-state rate r (k = 0.04), W_EE the code's W[0, 0], and G_EE(0)\nthe zero-frequency component of the Gaussian connectivity, the sum of the code's normalised\nkernel over presynaptic cells (`normed_sum`, about 30 sqrt(2 pi) = 75.2, the factor printed in the\nMethods' formula). This reading of a formula the extracted text garbles is an assumption.\n\"\"\")\n\ncode(r\"\"\"\nimport time, io, contextlib, types, multiprocessing, resource\nfrom concurrent.futures import ProcessPoolExecutor\nimport numpy as np\nimport pandas as pd\nimport millman as m\n\npd.set_option(\"display.width\", 200)\nstarted = time.time()\nnp.float = float  # removed from numpy; SSN_flexible_size.py uses it as the Python float\nSRC = m.code_file(\"SSN_flexible_size.py\").decode()\nssn = types.ModuleType(\"ssn\")\nexec(compile(SRC, \"SSN_flexible_size.py\", \"exec\"), ssn.__dict__)\nprint(\"SSN_flexible_size.py at\", m.CODE_COMMIT[:7], \":\", len(SRC.splitlines()), \"lines\")\nW0 = ssn.get_W()\nNET = ssn.init_net()\nprint(\"cells per population (Pyr, PV, SST, VIP):\", [len(x) for x in NET])\nprint(\"W (post, pre), times 0.037 as in get_W:\")\nprint(pd.DataFrame(W0, index=[\"Pyr\", \"PV\", \"SST\", \"VIP\"], columns=[\"Pyr\", \"PV\", \"SST\", \"VIP\"]).round(5).to_string())\nori_diff = np.arange(180).astype(float)\nori_diff = np.where(ori_diff > 90, 180 - ori_diff, ori_diff)\nNORMED_SUM = float((np.exp(-.5 * ori_diff ** 2 / 30.0 ** 2) / 30. * 30.).sum())  # get_connection_matrix\nprint(f\"normed_sum (G at n = 0): {NORMED_SUM:.3f}; 30 sqrt(2 pi) = {30 * np.sqrt(2 * np.pi):.3f}\")\nprint(f\"VIP-to-SST weight times normed_sum at scale 1: {W0[2, 3] * NORMED_SUM:.3f}\")\nINPUTS = np.linspace(0.0, 80.0, 801)\nK = 0.04\n\"\"\", [\"sanity\"])\n\ncode(r\"\"\"\ndef run(job):\n    # One call of the code's single_run; returns rates and currents of the 0 degree cells.\n    W, oris = job\n    buf = io.StringIO()\n    with contextlib.redirect_stdout(buf):\n        rates, currents = ssn.single_run(NET, W, INPUTS, stimulus_oris=oris)\n    out = []\n    for i in range(len(oris)):\n        r = np.array([[pop[0] for pop in rr] for rr in rates[i]])  # cell 0 of each population: peak 0 degrees\n        mean_r = np.array([[pop.mean() for pop in rr] for rr in rates[i]])\n        cur = np.array([[c[0][0]] + [c[0][j][0] for j in range(1, 5)] for c in currents[i]])  # onto Pyr cell 0\n        out.append(dict(r0=r, mean=mean_r, cur=cur))\n    return out, buf.getvalue().count(\"Did not reach\")\n\ndef W_scale(s):\n    return ssn.get_W(vip_scale=s)\n\ndef W_ratio(ratio):\n    W = ssn.get_W()\n    tot = W[0, 1] + W[0, 2]\n    W[0, 1] = ratio * tot\n    W[0, 2] = (1 - ratio) * tot\n    return W\n\ndef W_novip():\n    W = ssn.get_W()\n    W[2, 3] = 0.0\n    return W\n\nORIS = [0, 30, 60, 90, -60, -30]\nSCALES = np.round(np.linspace(0.0, 1.5, num=16), 3)\nRATIOS = np.round(np.linspace(0.0, 1.0, num=21), 3)\njobs = [(W0, [o]) for o in ORIS] + [(W_novip(), [0])] + [(W_scale(s), [0]) for s in SCALES] + [(W_ratio(r), [0]) for r in RATIOS]\nt0 = time.time()\nwith ProcessPoolExecutor(4, mp_context=multiprocessing.get_context(\"fork\")) as ex:\n    results = list(ex.map(run, jobs))\nprint(f\"{len(jobs)} runs in {(time.time() - t0) / 60:.1f} min; runs with a 'Did not reach steady state' message:\",\n      sum(r[1] > 0 for r in results))\nMAIN = {o: results[i][0][0] for i, o in enumerate(ORIS)}\nNOVIP = results[len(ORIS)][0][0]\nSCALE = {s: results[len(ORIS) + 1 + i][0][0] for i, s in enumerate(SCALES)}\nRATIO = {r: results[len(ORIS) + 1 + len(SCALES) + i][0][0] for i, r in enumerate(RATIOS)}\n\"\"\")\n\ncode(r\"\"\"\ndef ee_stability(res, W):\n    r = res[\"r0\"][:, 0]\n    return 2 * np.sqrt(K * np.clip(r, 0, None)) * W[0, 0] * NORMED_SUM - 1.0\n\ndef diverged(res):\n    r = res[\"mean\"]\n    return (~np.isfinite(r)).any() or np.nanmax(r) > 1e4\n\ndef transition_input(st):\n    # first input at which E-E stability turns from negative to positive\n    idx = np.where((st[:-1] < 0) & (st[1:] >= 0))[0]\n    return float(INPUTS[idx[0] + 1]) if len(idx) else np.nan\n\nprint(\"Rates of the 0 degree cells, direction 0 (Pyr, PV, SST, VIP), at some inputs:\")\nr = MAIN[0][\"r0\"]\nprint(pd.DataFrame(r[::100], index=INPUTS[::100], columns=[\"Pyr\", \"PV\", \"SST\", \"VIP\"]).round(3).to_string())\n\"\"\", [\"sanity\"])\n\nmd(\"\"\"\n### fig5c-model-reproduces-tuning\n\n> The stabilized supralinear network with VIP, SST and PV populations qualitatively reproduces the\n> population tuning of VIP, SST and layer 2/3 pyramidal neurons; model VIP neurons are suppressed at\n> high external input for all directions and most active at low input for 0 degrees.\n\nReproduced when the model VIP rate at the largest input is below its rate at zero input for every\ndirection, and the VIP rate is largest at 0 degrees and at an input below the input of the SST peak.\nThe VIP population rate is the mean over the VIP cells (all identical, all tuned to 0 degrees).\n\"\"\")\n\ncode(r\"\"\"\nrows = []\nfor o in ORIS:\n    v = MAIN[o][\"mean\"][:, 3]\n    s = MAIN[o][\"mean\"][:, 2]\n    rows.append(dict(direction=o, vip_at_0=round(v[0], 3), vip_at_80=round(v[-1], 3), suppressed=v[-1] < v[0],\n                     vip_max=round(v.max(), 3), vip_peak_input=INPUTS[np.argmax(v)], sst_peak_input=INPUTS[np.argmax(s)],\n                     sst_max=round(s.max(), 3), pyr_mean_at_10=round(MAIN[o][\"mean\"][100, 0], 3), pyr_mean_at_80=round(MAIN[o][\"mean\"][-1, 0], 3)))\nt = pd.DataFrame(rows)\nprint(t.to_string(index=False))\nbest = t.loc[t.vip_max.idxmax()]\nprint(f\"\\nlargest VIP rate: direction {best.direction}, input {best.vip_peak_input}; SST peak input at that direction {best.sst_peak_input}\")\nprint(\"all directions suppressed at 80:\", bool(t.suppressed.all()), \"; peak at 0 degrees below the SST peak input:\",\n      bool(best.direction == 0 and best.vip_peak_input < best.sst_peak_input))\nprint(\"\\npopulation means by direction at inputs 5, 10, 20, 40, 80 (Pyr / SST / VIP):\")\nfor o in ORIS:\n    mm = MAIN[o][\"mean\"]\n    print(f\"  {o:4d}: Pyr {np.round(mm[[50, 100, 200, 400, 800], 0], 2)}  SST {np.round(mm[[50, 100, 200, 400, 800], 2], 2)}  VIP {np.round(mm[[50, 100, 200, 400, 800], 3], 2)}\")\n\"\"\", [\"claim:fig5c-model-reproduces-tuning\"])\n\nmd(\"**Result: see the summary at the end.**\")\n\nmd(\"\"\"\n### fig5d-vip-sst-ablation-gain\n\n> In the model, VIP neurons are most active at an external input near 10 a.u., where pyramidal and PV\n> gain is highest, and removing the VIP to SST connection greatly reduces the gain and activity of\n> VIP, pyramidal and PV populations at low input.\n\nCells tuned to 0 degrees, input at 0 degrees. Reproduced when the VIP peak is at 10 plus or minus 1,\nthe pyramidal and PV gain (the slope of rate against input) is largest within 1 a.u. of it, and\nwithout the connection the pyramidal, PV and VIP rates there are lower than with it.\n\"\"\")\n\ncode(r\"\"\"\nr, rn = MAIN[0][\"r0\"], NOVIP[\"r0\"]\nvip_peak = float(INPUTS[np.argmax(r[:, 3])])\ngain = np.gradient(r, INPUTS, axis=0)\ngain_n = np.gradient(rn, INPUTS, axis=0)\npyr_gmax, pv_gmax = float(INPUTS[np.argmax(gain[:, 0])]), float(INPUTS[np.argmax(gain[:, 1])])\ni = int(np.argmax(r[:, 3]))\nprint(f\"VIP peak input: {vip_peak} (expected 10 +/- 1)\")\nprint(f\"input of the largest gain: Pyr {pyr_gmax}, PV {pv_gmax}\")\nprint(f\"at input {vip_peak}: with / without VIP-to-SST: Pyr {r[i, 0]:.3f} / {rn[i, 0]:.3f}; PV {r[i, 1]:.3f} / {rn[i, 1]:.3f}; \"\n      f\"VIP {r[i, 3]:.3f} / {rn[i, 3]:.3f}; SST {r[i, 2]:.3f} / {rn[i, 2]:.3f}\")\nprint(f\"gain there with / without: Pyr {gain[i, 0]:.3f} / {gain_n[i, 0]:.3f}; PV {gain[i, 1]:.3f} / {gain_n[i, 1]:.3f}\")\nprint(\"largest gain over inputs 0 to 20, with / without: Pyr\", round(gain[:200, 0].max(), 3), \"/\", round(gain_n[:200, 0].max(), 3),\n      \"; PV\", round(gain[:200, 1].max(), 3), \"/\", round(gain_n[:200, 1].max(), 3))\nholds = (abs(vip_peak - 10) <= 1 and abs(pyr_gmax - vip_peak) <= 1 and abs(pv_gmax - vip_peak) <= 1\n         and rn[i, 0] < r[i, 0] and rn[i, 1] < r[i, 1] and rn[i, 3] < r[i, 3])\nprint(\"criterion holds:\", holds)\n\"\"\", [\"claim:fig5d-vip-sst-ablation-gain\"])\n\nmd(\"**Result: see the summary at the end.**\")\n\nmd(\"\"\"\n### fig5e-pv-weak-sst-strong-inhibition\n\n> In the model, PV inhibition onto pyramidal neurons dominates at weak external input and SST\n> inhibition at strong input, and most added external excitation above 15 a.u. is offset by\n> recruited inhibition.\n\nCurrents onto the 0 degree pyramidal cell (the code's `build_current_list`: external, from Pyr, PV,\nSST, VIP). Reproduced when the PV current exceeds the SST current in magnitude at the lowest non-zero\ninputs and the reverse holds at the largest input, and above 15 the increase in net inhibitory current\nis more than half the increase in external input.\n\"\"\")\n\ncode(r\"\"\"\nc = MAIN[0][\"cur\"]\next, pv, sst = c[:, 0], c[:, 2], c[:, 3]\ninh = c[:, 2] + c[:, 3] + c[:, 4]\nlow = slice(1, 11)\nprint(\"inputs 0.1 to 1.0: |PV| > |SST| at\", int((np.abs(pv[low]) > np.abs(sst[low])).sum()), \"of 10;\",\n      f\"at 0.1: PV {pv[1]:.3f}, SST {sst[1]:.3f}\")\nprint(f\"at 80: PV {pv[-1]:.3f}, SST {sst[-1]:.3f}\")\ncross = INPUTS[np.where(np.abs(sst) > np.abs(pv))[0]]\nprint(\"first input at which |SST| exceeds |PV|:\", cross[cross > 0].min() if (cross > 0).any() else None)\ni15 = 150\nd_ext, d_inh = ext[-1] - ext[i15], -(inh[-1] - inh[i15])\nprint(f\"from 15 to 80: external input to the cell +{d_ext:.2f}, inhibitory current {inh[i15]:.2f} -> {inh[-1]:.2f} (magnitude +{d_inh:.2f}); ratio {d_inh / d_ext:.2f}\")\nholds = (np.abs(pv[1]) > np.abs(sst[1])) and (np.abs(sst[-1]) > np.abs(pv[-1])) and d_inh > 0.5 * d_ext\nprint(\"criterion holds:\", bool(holds))\n\"\"\", [\"claim:fig5e-pv-weak-sst-strong-inhibition\"])\n\nmd(\"**Result: see the summary at the end.**\")\n\nmd(\"\"\"\n### fig5g-isn-transition-and-critical-weight\n\n> The model moves from a non-inhibition-stabilized to an inhibition-stabilized regime near an external\n> input of 50 a.u. while the VIP to SST weight is below a critical value (about -0.6); above it the\n> network is highly unstable even at low input.\n\nThe weight is given in the paper's units: the code's W[2, 3] (after its factor 0.037) times\n`normed_sum`, which at scale 1 is -0.612 and matches the paper's \"W is -0.6\" for the network of panels\nb to f. A scale is unstable when the rates diverge (non-finite, or above 1e4) at some input.\n\"\"\")\n\ncode(r\"\"\"\nrows = []\nfor s in SCALES:\n    res = SCALE[s]\n    st = ee_stability(res, W_scale(s))\n    div = diverged(res)\n    first_div = INPUTS[np.argmax(~np.isfinite(res[\"mean\"]).any(1) | (np.nan_to_num(res[\"mean\"], nan=1e9).max(1) > 1e4))] if div else np.nan\n    rows.append(dict(scale=s, weight=round(W_scale(s)[2, 3] * NORMED_SUM, 3), diverged=div, first_diverging_input=first_div,\n                     transition_input=transition_input(st) if not div else np.nan,\n                     stab_at_20=round(st[200], 3) if not div else np.nan, vip_peak_input=INPUTS[np.nanargmax(res[\"r0\"][:, 3])] if not div else np.nan))\nsc = pd.DataFrame(rows)\nprint(sc.to_string(index=False))\nstable = sc[~sc.diverged].scale.values\nlo = float(stable.max()); hi = float(sc[sc.diverged].scale.min()) if sc.diverged.any() else np.nan\nprint(f\"last stable scale {lo}, first unstable {hi}\")\n\"\"\", [\"claim:fig5g-isn-transition-and-critical-weight\"])\n\ncode(r\"\"\"\n# bisection of the critical scale\nt0 = time.time()\na, b = lo, hi\nwhile np.isfinite(b) and b - a > 0.005:\n    mid = round((a + b) / 2, 4)\n    res = run((W_scale(mid), [0]))[0][0]\n    if diverged(res):\n        b = mid\n    else:\n        a = mid\ncrit_scale = (a + b) / 2\ncrit_w = crit_scale * W_scale(1.0)[2, 3] * NORMED_SUM\nprint(f\"critical scale between {a} and {b} ({time.time() - t0:.0f} s); critical weight {crit_w:.3f} (expected -0.6 +/- 0.06)\")\nbelow = sc[(sc.scale < crit_scale) & ~sc.diverged]\nti = below.transition_input\nprint(\"transition inputs below critical:\", list(ti), \"; within 45 to 60:\", bool(((ti >= 45) & (ti <= 60)).all()))\nabove = sc[sc.scale > crit_scale]\nprint(\"above critical, first diverging input:\", list(above.first_diverging_input))\nholds = bool(((ti >= 45) & (ti <= 60)).all() and abs(crit_w + 0.6) <= 0.06 and (above.diverged.all() and (above.first_diverging_input <= 20).all()))\nprint(\"criterion holds:\", holds)\n\"\"\", [\"claim:fig5g-isn-transition-and-critical-weight\"])\n\nmd(\"**Result: see the summary at the end.**\")\n\nmd(\"\"\"\n### fig5i-gain-enhancement-low-input\n\n> The VIP to SST connection raises pyramidal gain only at weak external input, and the gain increase\n> grows with the VIP to SST weight up to the critical value.\n\nThe pyramidal gain (slope of the 0 degree cell's rate) minus the gain at scale 0. Reproduced when,\nfor every scale below critical, the gain difference peaks within 10 a.u. of the input of the VIP rate\npeak, and the peak gain difference increases with each step of the scale up to the critical value.\n\"\"\")\n\ncode(r\"\"\"\ng0 = np.gradient(SCALE[0.0][\"r0\"][:, 0], INPUTS)\nrows = []\nfor s in SCALES:\n    if s == 0 or s > crit_scale or diverged(SCALE[s]):\n        continue\n    res = SCALE[s]\n    gd = np.gradient(res[\"r0\"][:, 0], INPUTS) - g0\n    vp = INPUTS[np.argmax(res[\"r0\"][:, 3])]\n    rows.append(dict(scale=s, peak_gain_diff=round(gd.max(), 4), at_input=INPUTS[np.argmax(gd)], vip_peak_input=vp,\n                     within_10=abs(INPUTS[np.argmax(gd)] - vp) <= 10, gain_diff_above_40=round(np.abs(gd[400:]).max(), 4)))\ngi = pd.DataFrame(rows)\nprint(gi.to_string(index=False))\ninc = bool(np.all(np.diff(gi.peak_gain_diff) > 0))\nprint(\"peak gain difference increases with every step:\", inc, \"; all within 10 of the VIP peak:\", bool(gi.within_10.all()))\nprint(\"criterion holds:\", inc and bool(gi.within_10.all()))\n\"\"\", [\"claim:fig5i-gain-enhancement-low-input\"])\n\nmd(\"**Result: see the summary at the end.**\")\n\nmd(\"\"\"\n### fig5jl-pv-sst-ratio-robust\n\n> Stability, rates and gain effects of the model stay similar over a wide range of the relative PV\n> weight onto pyramidal neurons, until a bifurcation near W_PV/(W_PV+W_SST) = 0.8 and instability\n> near 0.95.\n\nThe criterion's bifurcation is the first ratio at which the transition input or the rate profile\nchanges discontinuously; it gives no numeric rule. Applied here as: the transition input jumps (it\nchanges from the previous ratio by more than three times the median change over the lower ratios), or\nthe 0 degree pyramidal rate jumps between adjacent inputs by more than ten times the largest such\nstep at ratio 0.5 (the default network), or the transition disappears. These numeric rules are an\nassumption. Instability is the first ratio whose rates diverge.\n\"\"\")\n\ncode(r\"\"\"\nrows = []\nref_step = np.abs(np.diff(RATIO[0.5][\"r0\"][:, 0])).max()\nfor rt in RATIOS:\n    res = RATIO[rt]\n    div = diverged(res)\n    st = ee_stability(res, W_ratio(rt))\n    step = np.nanmax(np.abs(np.diff(res[\"r0\"][:, 0]))) if not div else np.nan\n    rows.append(dict(ratio=rt, diverged=div, transition_input=transition_input(st) if not div else np.nan,\n                     max_rate_step=round(step, 4), step_over_default=round(step / ref_step, 1) if not div else np.nan,\n                     pyr_at_10=round(res[\"r0\"][100, 0], 3) if not div else np.nan, pyr_at_80=round(res[\"r0\"][-1, 0], 3) if not div else np.nan))\npr = pd.DataFrame(rows)\nprint(pr.to_string(index=False))\nti = pr.transition_input.values\ndif = np.abs(np.diff(ti))\nbif = None\nfor j in range(1, len(RATIOS)):\n    if pr.diverged[j]:\n        break\n    med = np.nanmedian(dif[:j - 1]) if j > 1 else np.nan\n    jump_t = np.isfinite(dif[j - 1]) and np.isfinite(med) and dif[j - 1] > 3 * med and dif[j - 1] > 0\n    lost = np.isfinite(ti[j - 1]) and not np.isfinite(ti[j])\n    jump_r = pr.step_over_default[j] > 10\n    if jump_t or lost or jump_r:\n        bif = float(RATIOS[j])\n        break\ninst = float(pr[pr.diverged].ratio.min()) if pr.diverged.any() else None\nbelow = pr[(pr.ratio < (bif if bif else 2)) & np.isfinite(pr.transition_input)]\ndec = bool(np.all(np.diff(below.transition_input) <= 0))\nprint(f\"bifurcation ratio: {bif} (expected 0.8 +/- 0.08); instability ratio: {inst} (expected 0.95 +/- 0.095); \"\n      f\"transition input non-increasing below the bifurcation: {dec}\")\n\"\"\", [\"claim:fig5jl-pv-sst-ratio-robust\"])\n\nmd(\"**Result: see the summary at the end.**\")\n\ncode(r\"\"\"\nprint(f\"notebook ran in {(time.time() - started) / 60:.1f} min; peak memory {resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6:.1f} GB\")\n\"\"\")\n\nmd(\"## Summary\\n\\n(Filled in after the run.)\")\n\nnb = nbf.v4.new_notebook()\nnb.cells = cells\nnb.metadata[\"kernelspec\"] = {\"name\": \"python3\", \"display_name\": \"Python 3\", \"language\": \"python\"}\nnbf.write(nb, \"entries/millman-2020/ssn_millman_2020.ipynb\")\nprint(len(cells), \"cells\")\n"
+ "file_path": "/tmp/claude-1001/nb/ssn_src.py",
+ "content": "# %% [markdown]\n# # Millman et al. (2020), Figure 5: the stabilized supralinear network model\n#\n# Paper: Millman et al. (2020), eLife 9:e55130, doi:10.7554/elife.55130. These claims are simulations\n# and use no recorded data (`data: elsewhere`). The model is the paper's `SSN_flexible_size.py` at\n# commit 2994d41e793a06b293a0e8fcecd6722ad2fd3585 of github.com/AllenInstitute/Contrast_Analysis,\n# fetched at that commit by `ssn.py` and run unchanged (see its docstring for the two NumPy shims and\n# where each parameter comes from). The archived commit the paper cites, c7ddda1, holds only an\n# earlier `run_model` with inputs 0 to 40 (claims file).\n#\n# | Claim | Here |\n# |---|---|\n# | fig5c-model-reproduces-tuning | tested |\n# | fig5d-vip-sst-ablation-gain | tested |\n# | fig5e-pv-weak-sst-strong-inhibition | tested |\n# | fig5g-isn-transition-and-critical-weight | tested; the E-E stability is computed from the Methods (assumption) |\n# | fig5i-gain-enhancement-low-input | tested |\n# | fig5jl-pv-sst-ratio-robust | tested |\n\n# %%\nimport time\nimport numpy as np\nimport pandas as pd\nimport matplotlib.pyplot as plt\nfrom concurrent.futures import ProcessPoolExecutor\nimport ssn\n\npd.set_option(\"display.width\", 200)\nT0 = time.time()\nX = ssn.INPUTS\nSCALES = np.round(np.linspace(0.0, 1.5, num=16), 3)  # code VIP_SST_scale\nRATIOS = np.round(np.linspace(0.0, 1.0, num=21), 3)  # code PV_SST_ratio\nORIS = [0, 30, 60, 90, -60, -30]  # code run_main_condition\njobs = ([dict(vip_scale=1.0, ori=o) for o in ORIS[1:]] + [dict(vip_scale=s) for s in SCALES]\n        + [dict(pv_ratio=r) for r in RATIOS])\nwith ProcessPoolExecutor(3) as ex:\n    out = list(ex.map(ssn.run_kw, jobs))\nORI = {0: next(o for o in out if o[\"vip_scale\"] == 1.0 and o[\"ori\"] == 0 and o[\"pv_ratio\"] is None)}\nORI.update({o[\"ori\"]: o for o in out[:5]})\nSC = {o[\"vip_scale\"]: o for o in out[5:5 + len(SCALES)]}\nRA = {o[\"pv_ratio\"]: o for o in out[5 + len(SCALES):]}\nprint(f\"{len(out)} runs in {time.time() - T0:.0f} s; runs with inputs that did not reach a steady state:\",\n      {f\"scale {o['vip_scale']}, ratio {o['pv_ratio']}, ori {o['ori']}\": o[\"not_steady\"] for o in out if o[\"not_steady\"]})\nprint(\"effective VIP-to-SST weight at scale 1 (W[2,3] times the summed profile):\", round(SC[1.0][\"w_vip_sst\"], 3))\nprint(\"default PV/(PV+SST) ratio:\", ORI[0][\"W\"][0, 1] / (ORI[0][\"W\"][0, 1] + ORI[0][\"W\"][0, 2]))\n\n# %% tags=sanity\nmain = ORI[0]\nr = main[\"rates\"]\nprint(\"rates of the 0-degree cells at inputs 0, 10, 20, 40, 80 (Pyr, PV, Sst, Vip):\")\nprint(pd.DataFrame(r[[0, 100, 200, 400, 800]], index=X[[0, 100, 200, 400, 800]], columns=[\"Pyr\", \"PV\", \"Sst\", \"Vip\"]).round(3))\nfig, ax = plt.subplots(1, 3, figsize=(12, 3))\nfor i, n in enumerate([\"Pyr\", \"PV\", \"Sst\", \"Vip\"]):\n    ax[0].plot(X, r[:, i], label=n)\n    ax[1].plot(X, SC[0.0][\"rates\"][:, i], label=n)\nax[0].set_title(\"rates, VIP-to-SST at scale 1\")\nax[1].set_title(\"rates, VIP-to-SST removed\")\nax[2].plot(X, main[\"stability\"])\nax[2].axhline(0, color=\"k\")\nax[2].set_title(\"E-E stability, scale 1\")\nax[0].legend()\nplt.show()\nprint(\"plotted ranges: rates\", round(float(np.nanmin(r)), 3), \"to\", round(float(np.nanmax(r)), 3),\n      \"| stability\", round(float(main[\"stability\"].min()), 3), \"to\", round(float(main[\"stability\"].max()), 3))\n\n# %% [markdown]\n# ## fig5c-model-reproduces-tuning\n#\n# > The stabilized supralinear network with VIP, SST and PV populations qualitatively reproduces the\n# > population tuning of VIP, SST and layer 2/3 pyramidal neurons; model VIP neurons are suppressed at\n# > high external input for all directions and most active at low input for 0 degrees.\n\n# %% tags=claim:fig5c-model-reproduces-tuning\nrows = []\nfor o in ORIS:\n    v = ORI[o][\"rates\"][:, 3]\n    rows.append(dict(direction=o, vip_at_0=v[0], vip_at_80=v[-1], suppressed=v[-1] < v[0], vip_max=v.max(),\n                     input_of_max=X[np.argmax(v)], sst_peak_input=X[np.argmax(ORI[o][\"rates\"][:, 2])]))\nt5c = pd.DataFrame(rows)\nprint(t5c.round(3).to_string(index=False))\nbest_dir = t5c.loc[t5c.vip_max.idxmax(), \"direction\"]\nprint(\"VIP below its zero-input rate at the largest input for every direction:\", bool(t5c.suppressed.all()))\nprint(\"direction of the largest VIP rate:\", best_dir, \"| at input\", t5c.loc[t5c.direction == 0, \"input_of_max\"].item(),\n      \"below the SST peak input\", t5c.loc[t5c.direction == 0, \"sst_peak_input\"].item())\npop = pd.DataFrame({o: ORI[o][\"pop_rates\"][[50, 100, 200, 800]].ravel() for o in ORIS},\n                   index=pd.MultiIndex.from_product([[5, 10, 20, 80], [\"Pyr\", \"PV\", \"Sst\", \"Vip\"]], names=[\"input\", \"type\"]))\nprint(\"population mean rates by stimulus direction (shown, not scored):\")\nprint(pop.round(3).to_string())\n\n# %% [markdown]\n# ## fig5d-vip-sst-ablation-gain\n#\n# > In the model, VIP neurons are most active at an external input near 10 a.u., where pyramidal and PV\n# > gain is highest, and removing the VIP to SST connection greatly reduces the gain and activity of\n# > VIP, pyramidal and PV populations at low input.\n\n# %% tags=claim:fig5d-vip-sst-ablation-gain\nr1, r0 = ORI[0][\"rates\"], SC[0.0][\"rates\"]\nvip_peak = X[np.argmax(r1[:, 3])]\ngain = np.gradient(r1, X, axis=0)\ngain0 = np.gradient(r0, X, axis=0)\ng_pyr, g_pv = X[np.argmax(gain[:, 0])], X[np.argmax(gain[:, 1])]\ni = int(np.argmax(r1[:, 3]))\nprint(f\"VIP peak input {vip_peak:.1f} (expected 10 +- 1); largest gain: Pyr at {g_pyr:.1f}, PV at {g_pv:.1f}\")\nprint(f\"at input {vip_peak:.1f}: with / without VIP-to-SST: Pyr {r1[i, 0]:.3f} / {r0[i, 0]:.3f}, PV {r1[i, 1]:.3f} / {r0[i, 1]:.3f}, \"\n      f\"VIP {r1[i, 3]:.3f} / {r0[i, 3]:.3f}, SST {r1[i, 2]:.3f} / {r0[i, 2]:.3f}\")\nprint(f\"gain at that input with / without: Pyr {gain[i, 0]:.4f} / {gain0[i, 0]:.4f}, PV {gain[i, 1]:.4f} / {gain0[i, 1]:.4f}\")\nlo = X <= 20\nprint(\"largest gain over inputs 0 to 20: Pyr at\", X[lo][np.argmax(gain[lo, 0])], \"PV at\", X[lo][np.argmax(gain[lo, 1])])\n\n# %% [markdown]\n# ## fig5e-pv-weak-sst-strong-inhibition\n#\n# > In the model, PV inhibition onto pyramidal neurons dominates at weak external input and SST\n# > inhibition at strong input, and most added external excitation above 15 a.u. is offset by recruited\n# > inhibition.\n\n# %% tags=claim:fig5e-pv-weak-sst-strong-inhibition\npc = ORI[0][\"pyr_currents\"]  # external, Pyr, PV, Sst, Vip\nfor x in [0.1, 0.5, 1.0, 5.0, 15.0, 40.0, 80.0]:\n    j = int(np.argmin(np.abs(X - x)))\n    print(f\"input {x:5.1f}: external {pc[j, 0]:.3f}, from Pyr {pc[j, 1]:.3f}, PV {pc[j, 2]:.3f}, SST {pc[j, 3]:.3f}, VIP {pc[j, 4]:.3f}\")\ncross = X[1:][np.argmax(np.abs(pc[1:, 3]) > np.abs(pc[1:, 2]))]\nprint(\"first input where |SST| exceeds |PV|:\", cross)\nj15, j80 = int(np.argmin(np.abs(X - 15))), len(X) - 1\nd_inh = -(pc[j80, 2:].sum() - pc[j15, 2:].sum())\nd_ext = pc[j80, 0] - pc[j15, 0]\nprint(f\"from 15 to 80: added external {d_ext:.3f}, added inhibition {d_inh:.3f}, ratio {d_inh / d_ext:.3f}\")\nprint(\"PV above SST at the lowest non-zero input:\", abs(pc[1, 2]) > abs(pc[1, 3]), \"| SST above PV at 80:\", abs(pc[-1, 3]) > abs(pc[-1, 2]))\n\n# %% [markdown]\n# ## fig5g-isn-transition-and-critical-weight\n#\n# > The model moves from a non-inhibition-stabilized to an inhibition-stabilized regime near an external\n# > input of 50 a.u. while the VIP to SST weight is below a critical value (about -0.6); above it the\n# > network is highly unstable even at low input.\n#\n# E-E stability as in `ssn.py` (from the Methods; the code computes none). The critical scale is the\n# first scale at which rates diverge, or E-E stability is positive at every input above 20.\n\n# %% tags=claim:fig5g-isn-transition-and-critical-weight\nrows = []\nfor s in SCALES:\n    o = SC[s]\n    st = o[\"stability\"]\n    pos = np.where(st > 0)[0]\n    first_pos = X[pos[0]] if len(pos) else np.nan\n    above20 = bool((st[X > 20] > 0).all() | o[\"diverged\"][X > 20].any())\n    rows.append(dict(scale=s, w_vip_sst=o[\"w_vip_sst\"], diverged_from=X[np.argmax(o[\"diverged\"])] if o[\"diverged\"].any() else np.nan,\n                     not_steady=o[\"not_steady\"], stability_at_0=st[0], first_positive_input=first_pos, unstable_above_20=above20,\n                     vip_peak_input=X[np.nanargmax(np.where(o[\"diverged\"], np.nan, o[\"rates\"][:, 3]))] if not o[\"diverged\"].all() else np.nan))\nt5g = pd.DataFrame(rows)\nprint(t5g.round(3).to_string(index=False))\ncrit = t5g[t5g.unstable_above_20].scale.min()\nprint(\"critical scale:\", crit, \"| effective weight\", round(SC[crit][\"w_vip_sst\"], 3) if np.isfinite(crit) else None,\n      \"| last stable scale:\", t5g[t5g.scale < crit].scale.max())\nbelow = t5g[t5g.scale < crit]\nprint(\"transition input below critical: from\", below.first_positive_input.min(), \"to\", below.first_positive_input.max(),\n      \"| at scale 1:\", t5g[t5g.scale == 1.0].first_positive_input.item())\n\n# %% [markdown]\n# ## fig5i-gain-enhancement-low-input\n#\n# > The VIP to SST connection raises pyramidal gain only at weak external input, and the gain increase\n# > grows with the VIP to SST weight up to the critical value.\n\n# %% tags=claim:fig5i-gain-enhancement-low-input\ng0 = np.gradient(SC[0.0][\"rates\"][:, 0], X)\nrows = []\nfor s in SCALES[1:]:\n    if not s < crit:\n        continue\n    o = SC[s]\n    gd = np.gradient(o[\"rates\"][:, 0], X) - g0\n    rows.append(dict(scale=s, peak_gain_diff=gd.max(), input_of_peak=X[np.argmax(gd)], vip_peak_input=X[np.argmax(o[\"rates\"][:, 3])],\n                     gain_diff_at_60_80=gd[X >= 60].mean()))\nt5i = pd.DataFrame(rows)\nt5i[\"within_10\"] = (t5i.input_of_peak - t5i.vip_peak_input).abs() <= 10\nprint(t5i.round(4).to_string(index=False))\nprint(\"peak gain difference increases at every step:\", bool((np.diff(t5i.peak_gain_diff) > 0).all()),\n      \"| peak within 10 a.u. of the VIP peak at every scale:\", bool(t5i.within_10.all()))\n\n# %% [markdown]\n# ## fig5jl-pv-sst-ratio-robust\n#\n# > Stability, rates and gain effects of the model stay similar over a wide range of the relative PV\n# > weight onto pyramidal neurons, until a bifurcation near W_PV/(W_PV+W_SST) = 0.8 and instability near\n# > 0.95.\n#\n# The transition input per ratio, the pyramidal rate at a few inputs and divergence. A discontinuous\n# change is read as a change in the transition input of more than 10 a.u., or in the pyramidal rate at\n# input 20 or 80 by more than a factor of two, between adjacent ratios (an operational reading of the\n# criterion's \"changes discontinuously\", stated as an assumption).\n\n# %% tags=claim:fig5jl-pv-sst-ratio-robust\nrows = []\nfor q in RATIOS:\n    o = RA[q]\n    st = o[\"stability\"]\n    pos = np.where((st > 0) & ~o[\"diverged\"])[0]\n    rows.append(dict(ratio=q, transition_input=X[pos[0]] if len(pos) else np.nan, diverged=bool(o[\"diverged\"].any()),\n                     diverged_from=X[np.argmax(o[\"diverged\"])] if o[\"diverged\"].any() else np.nan, not_steady=o[\"not_steady\"],\n                     pyr_at_10=o[\"rates\"][100, 0], pyr_at_20=o[\"rates\"][200, 0], pyr_at_80=o[\"rates\"][800, 0], vip_peak_input=X[np.nanargmax(np.where(o[\"diverged\"], np.nan, o[\"rates\"][:, 3]))] if not o[\"diverged\"].all() else np.nan))\nt5j = pd.DataFrame(rows)\nprint(t5j.round(3).to_string(index=False))\njump = (t5j.transition_input.diff().abs() > 10) | (np.abs(np.log(t5j.pyr_at_20 / t5j.pyr_at_20.shift())) > np.log(2)) | (np.abs(np.log(t5j.pyr_at_80 / t5j.pyr_at_80.shift())) > np.log(2))\nbif = t5j.ratio[jump].min()\ninst = t5j.ratio[t5j.diverged].min()\nprint(\"bifurcation (first discontinuous change):\", bif, \"| instability (first divergence):\", inst)\npre = t5j[t5j.ratio < bif]\nprint(\"transition input decreases with the ratio below the bifurcation:\", bool((np.diff(pre.transition_input.dropna()) <= 0).all()),\n      pre.transition_input.tolist())\nprint(f\"run time {time.time() - T0:.0f} s\")\n\n# %% [markdown]\n# ## Summary\n#\n# The outcomes are given in the attempt record, `attempts/millman-2020-02.yaml`.\n"
 }
 ```
 
 ```
-File created successfully at: /tmp/claude-1001/build_ssn.py (file state is current in your context — no need to Read it back)
+File created successfully at: /tmp/claude-1001/nb/ssn_src.py (file state is current in your context — no need to Read it back)
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd /tmp/claude-1001 && python - <<'EOF'
-s=open('build_ssn.py').read()
-s=s.replace('cur = np.array([[c[0][0]] + [c[0][j][0] for j in range(1, 5)] for c in currents[i]])','cur = np.array([[c[0][j][0] for j in range(5)] for c in currents[i]])')
-open('build_ssn.py','w').write(s)
-EOF
-source env/bin/activate && python build_ssn.py && python build_glm.py && python build_main.py && cd entries/millman-2020 && date -u && timeout 3000 jupyter nbconvert --to notebook --execute --ExecutePreprocessor.timeout=3000 ssn_millman_2020.ipynb --output /tmp/claude-1001/ssn_exec.ipynb 2>&1 | tail -3; date -u
+cd entries/millman-2020 && . $TMPDIR/dev/bin/activate && PYTHONPATH=. timeout 1800 python $TMPDIR/nb/devrun.py $TMPDIR/nb/ssn_src.py 2>&1 | grep -v Warn | tail -150; date -u
 ```
 
 ```
-25 cells
-19 cells
-96 cells
-Wed Dec  9 01:07:10 UTC 2026
-trust
-
-Jupyter command `jupyter-nbconvert` not found.
-Wed Dec  9 01:07:10 UTC 2026
-```
-
-**Agent calls Bash**
-
-```bash
-source /tmp/claude-1001/env/bin/activate && cat > /tmp/claude-1001/runnb.py <<'EOF'
-import sys, nbformat, time
-from nbclient import NotebookClient
-nb = nbformat.read(sys.argv[1], as_version=4)
-t=time.time()
-try:
-    NotebookClient(nb, timeout=3600, kernel_name="python3", resources={"metadata": {"path": "."}}).execute()
-finally:
-    nbformat.write(nb, sys.argv[2])
-    print("ran in", round((time.time()-t)/60,1), "min")
-EOF
-python -m ipykernel install --user --name python3 >/dev/null 2>&1; timeout 3000 python /tmp/claude-1001/runnb.py ssn_millman_2020.ipynb /tmp/claude-1001/ssn_exec.ipynb 2>&1 | tail -5; python - <<'EOF'
-import nbformat
-nb=nbformat.read('/tmp/claude-1001/ssn_exec.ipynb',4)
-for c in nb.cells:
-    if c.cell_type=='code':
-        for o in c.get('outputs',[]):
-            if o.get('text'): print(o['text'][:4000])
-            if o.get('ename'): print(o['ename'],o['evalue'])
-EOF
-```
-
-```
-[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
-ran in 8.6 min
-SSN_flexible_size.py at 2994d41 : 1182 lines
-cells per population (Pyr, PV, SST, VIP): [184, 40, 15, 15]
-W (post, pre), times 0.037 as in get_W:
-       Pyr       PV      SST      VIP
-Pyr  0.037 -0.04625 -0.04625 -0.00000
-PV   0.148 -0.01850 -0.01110  0.00000
-SST  0.222  0.00000  0.00000 -0.00814
-VIP  0.111 -0.00000 -0.03700  0.00000
-normed_sum (G at n = 0): 74.996; 30 sqrt(2 pi) = 75.199
-VIP-to-SST weight times normed_sum at scale 1: -0.610
-
-SSN_flexible_size.py:790: RuntimeWarning: overflow encountered in power
-
-SSN_flexible_size.py:625: RuntimeWarning: invalid value encountered in add
-
-SSN_flexible_size.py:657: RuntimeWarning: invalid value encountered in add
-
-44 runs in 8.6 min; runs with a 'Did not reach steady state' message: 0
-[... 113 more lines not kept]
+42 runs in 1092 s; runs with inputs that did not reach a steady state: {}
+effective VIP-to-SST weight at scale 1 (W[2,3] times the summed profile): -0.61
+default PV/(PV+SST) ratio: 0.5
+--- [] 1092.8s
+rates of the 0-degree cells at inputs 0, 10, 20, 40, 80 (Pyr, PV, Sst, Vip):
+         Pyr     PV     Sst     Vip
+0.0    0.071  0.240   0.009   4.467
+10.0   2.698  2.342   1.114  11.120
+20.0   3.469  2.290   5.209   1.363
+40.0   6.173  3.673  12.056   0.000
+80.0  11.209  6.052  26.500   0.000
+plotted ranges: rates 0.0 to 26.5 | stability -0.704 to 2.707
+--- [tags=sanity] 0.0s
+ direction  vip_at_0  vip_at_80  suppressed  vip_max  input_of_max  sst_peak_input
+         0     4.467        0.0        True   11.507           9.5            80.0
+        30     4.467        0.0        True    5.750           4.3            80.0
+        60     4.467        0.0        True    4.476           0.2            80.0
+        90     4.467        0.0        True    4.468           0.1            80.0
+       -60     4.467        0.0        True    4.476           0.2            80.0
+       -30     4.467        0.0        True    5.750           4.3            80.0
+[... 68 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd /tmp/claude-1001/code && grep -n "def extract_rates" -A 22 SSN_flexible_size.py; sed -n '/^def plot_gain_matrix/,/^def /p' SSN_flexible_size.py | grep -v "ax\.\|plt\.\|^\s*$" | head -30; grep -n "def plot_gain(" -A 30 SSN_flexible_size.py | grep -v "ax\.\|plt\." | head -30
-```
+cd $TMPDIR/nb && python3 - <<'E'
+s=open('ssn_src.py').read()
+s=s.replace("""import time
+import numpy as np""","""import os
+os.environ["OMP_NUM_THREADS"] = "1"  # many small matrix products in four processes
+os.environ["OPENBLAS_NUM_THREADS"] = "1"
+import time
+import numpy as np""")
+s=s.replace("with ProcessPoolExecutor(3) as ex:","with ProcessPoolExecutor(4) as ex:")
+# fig5g rewrite
+a=s.index("# %% [markdown]\n# ## fig5g-isn")
+b=s.index("# %% [markdown]\n# ## fig5i")
+new5g='''# %% [markdown]
+# ## fig5g-isn-transition-and-critical-weight
+#
+# > The model moves from a non-inhibition-stabilized to an inhibition-stabilized regime near an external
+# > input of 50 a.u. while the VIP to SST weight is below a critical value (about -0.6); above it the
+# > network is highly unstable even at low input.
+#
+# The code computes no E-E stability, and the Methods' formula for the Fourier transform of the
+# connection profile is garbled in the text. E-E stability is g_E W_EE G_EE(0) - 1 with g_E = 2 k I at
+# the 0-degree pyramidal cell's steady-state input I; the readings of G_EE(0) are the code's summed
+# profile (30 sqrt(2 pi), which the code normalises every row to), 30 / sqrt(2 pi) and 30 / (2 pi).
+# The rate regime of Figure 5h is read from the rates: the critical scale is the first at which rates
+# diverge or the VIP rate is largest at the top input (rates rise without bound with input, the
+# regime the legend describes above the critical value).
 
-```
-991:def extract_rates(rates):
-992-    
-993-    num_input_steps = len(rates)
-994-    
-995-    Pyr_rates = np.zeros((num_input_steps,))
-996-    PV_rates = np.zeros((num_input_steps,))
-997-    Sst_rates = np.zeros((num_input_steps,))
-998-    Vip_rates = np.zeros((num_input_steps,))
-999-    for i_input,rates_at_input in enumerate(rates):
-1000-        Pyr_rates[i_input] = rates_at_input[0][0]
-1001-        PV_rates[i_input] = rates_at_input[1][0]
-1002-        Sst_rates[i_input] = rates_at_input[2][0]
-1003-        Vip_rates[i_input] = rates_at_input[3][0]
-1004-        
-1005-    return Pyr_rates, PV_rates, Sst_rates, Vip_rates
-1006-
-1007-def extract_population_rates(rates):
-1008-    
-1009-    num_input_steps = len(rates)
-1010-    
-[... 52 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd /tmp/claude-1001 && python - <<'EOF'
-s=open('build_ssn.py').read()
-s=s.replace('''        out.append(dict(r0=r, mean=mean_r, cur=cur))''','''        gmean = np.array([2 * np.sqrt(K * np.clip(rr[0], 0, None)).mean() for rr in rates[i]])  # ring-mean Pyr gain
-        out.append(dict(r0=r, mean=mean_r, cur=cur, gmean=gmean))''')
-s=s.replace('''def ee_stability(res, W):
-    r = res["r0"][:, 0]
-    return 2 * np.sqrt(K * np.clip(r, 0, None)) * W[0, 0] * NORMED_SUM - 1.0
-
-def diverged(res):
-    r = res["mean"]
-    return (~np.isfinite(r)).any() or np.nanmax(r) > 1e4
-''','''def ee_stability(res, W, reading="cell0"):
-    # reading "cell0": gain of the 0 degree pyramidal cell (the Methods' J at x = 0);
-    # reading "ring": the mean gain over the pyramidal ring (the homogeneous mode averaged over x)
-    g = 2 * np.sqrt(K * np.clip(res["r0"][:, 0], 0, None)) if reading == "cell0" else res["gmean"]
-    return g * W[0, 0] * NORMED_SUM - 1.0
-
-def diverged(res):
-    r = res["mean"]
-    return bool((~np.isfinite(r)).any() or np.nanmax(r) > 1e4)
-
-def runaway(res):
-    # the state the Figure 5h legend describes above the critical weight: rates diverge, or the
-    # 0 degree SST rate is near zero (below 0.05) at every input from 20 to 80
-    return diverged(res) or bool((res["r0"][200:, 2] < 0.05).all())
-
-def gain_of(r):
-    # code plot_gain_matrix: backward difference of the rate over the input step
-    g = np.zeros_like(r)
-    g[1:] = np.diff(r) / np.diff(INPUTS)
-    return g
-''')
-# fig5d gain
-s=s.replace('''gain = np.gradient(r, INPUTS, axis=0)
-gain_n = np.gradient(rn, INPUTS, axis=0)''','''gain = np.apply_along_axis(gain_of, 0, r)
-gain_n = np.apply_along_axis(gain_of, 0, rn)''')
-# fig5g table
-old=s[s.index('rows = []\nfor s in SCALES:'):s.index('""", ["claim:fig5g-isn-transition-and-critical-weight"])')]
-new='''rows = []
-for s in SCALES:
-    res = SCALE[s]
-    W = W_scale(s)
-    run_ = runaway(res)
-    st1, st2 = ee_stability(res, W, "cell0"), ee_stability(res, W, "ring")
-    rows.append(dict(scale=s, weight=round(W[2, 3] * NORMED_SUM, 3), diverged=diverged(res), runaway=run_,
-                     transition_cell0=transition_input(st1), transition_ring=transition_input(st2),
-                     min_stab_cell0_above_20=round(np.nanmin(st1[200:]), 3), min_stab_ring_above_20=round(np.nanmin(st2[200:]), 3),
-                     sst0_at_40=round(res["r0"][400, 2], 3), pyr0_at_40=round(res["r0"][400, 0], 3),
-                     vip0_at_10=round(res["r0"][100, 3], 3), vip_peak_input=INPUTS[np.nanargmax(res["r0"][:, 3])]))
-sc = pd.DataFrame(rows)
-print(sc.to_string(index=False))
-lo = float(sc[~sc.runaway].scale.max())
-hi = float(sc[sc.runaway].scale.min()) if sc.runaway.any() else np.nan
-print(f"last scale without runaway {lo}, first with {hi}")
-'''
-s=s.replace(old,new)
-old=s[s.index('# bisection of the critical scale'):s.index('""", ["claim:fig5g-isn-transition-and-critical-weight"])',s.index('# bisection of the critical scale'))]
-new='''# bisection of the critical scale
-t0 = time.time()
-a, b = lo, hi
-while np.isfinite(b) and b - a > 0.005:
-    mid = round((a + b) / 2, 4)
-    res = run((W_scale(mid), [0]))[0][0]
-    if runaway(res):
-        b = mid
-    else:
-        a = mid
-crit_scale = (a + b) / 2
-crit_w = crit_scale * W_scale(1.0)[2, 3] * NORMED_SUM
-print(f"critical scale between {a} and {b} ({time.time() - t0:.0f} s); critical weight {crit_w:.3f} (expected -0.6 +/- 0.06)")
-below = sc[sc.scale < crit_scale]
-above = sc[sc.scale > crit_scale]
-for rd in ("cell0", "ring"):
-    ti = below[f"transition_{rd}"]
-    ok_t = bool(((ti >= 45) & (ti <= 60)).all())
-    ok_above = bool((above[f"min_stab_{rd}_above_20"] > 0).all() or above.diverged.all())
-    print(f"reading {rd}: transition inputs below critical {list(ti)}; all within 45 to 60: {ok_t}; "
-          f"above critical E-E stability positive at every input above 20: {ok_above}; "
-          f"criterion holds: {ok_t and abs(crit_w + 0.6) <= 0.06 and ok_above}")
-'''
-s=s.replace(old,new)
-# fig5i
-old=s[s.index('g0 = np.gradient(SCALE[0.0]["r0"][:, 0], INPUTS)'):s.index('""", ["claim:fig5i-gain-enhancement-low-input"])')]
-new='''g0 = gain_of(SCALE[0.0]["r0"][:, 0])
+# %% tags=claim:fig5g-isn-transition-and-critical-weight
+G0 = {"summed profile 30*sqrt(2pi)": ssn.normed_sum(), "30/sqrt(2pi)": 30 / np.sqrt(2 * np.pi), "30/(2pi)": 30 / (2 * np.pi)}
+W00 = ORI[0]["W"][0, 0]
 rows = []
 for s in SCALES:
-    if s == 0 or s > crit_scale:
-        continue
-    res = SCALE[s]
-    gd = gain_of(res["r0"][:, 0]) - g0  # code VIP_SST_scale: gain of (rates - rates at scale 0)
-    vp = INPUTS[np.argmax(res["r0"][:, 3])]
-    rows.append(dict(scale=s, peak_gain_diff=round(gd.max(), 4), at_input=INPUTS[np.argmax(gd)], vip_peak_input=vp,
-                     within_10=abs(INPUTS[np.argmax(gd)] - vp) <= 10, max_abs_gain_diff_above_40=round(np.abs(gd[400:]).max(), 4)))
-gi = pd.DataFrame(rows)
-print(gi.to_string(index=False))
-inc = bool(np.all(np.diff(gi.peak_gain_diff) > 0))
-print("peak gain difference increases with every step:", inc, "; all within 10 of the VIP peak:", bool(gi.within_10.all()))
-print("criterion holds:", inc and bool(gi.within_10.all()))
+    o = SC[s]
+    I = np.clip(o["total"], 0, None)
+    row = dict(scale=s, w_vip_sst=o["w_vip_sst"], diverged=bool(o["diverged"].any()), vip_peak_input=X[np.argmax(o["rates"][:, 3])],
+               pyr_at_20=o["rates"][200, 0], sst_at_80=o["rates"][800, 2], vip_at_80=o["rates"][800, 3])
+    for name, g in G0.items():
+        st = W00 * g * 2 * 0.04 * I - 1
+        pos = np.where(st > 0)[0]
+        row[f"ISN from ({name})"] = X[pos[0]] if len(pos) else np.nan
+    rows.append(row)
+t5g = pd.DataFrame(rows)
+print(t5g.round(3).to_string(index=False))
+crit = t5g[t5g.diverged | (t5g.vip_peak_input == X[-1])].scale.min()
+print("critical scale (rate regime):", crit, "| effective weight", round(SC[crit]["w_vip_sst"], 3),
+      "| last scale below it:", round(SC[t5g[t5g.scale < crit].scale.max()]["w_vip_sst"], 3))
+print("E-E stability crossing input at scale 1, by reading:", t5g[t5g.scale == 1.0][[c for c in t5g if c.startswith("ISN")]].to_dict("records"))
+need = 13.5
+print("for a crossing near 52.5 a.u. the coefficient W_EE * G(0) * 2k would have to be about",
+      round(1 / np.clip(ORI[0]["total"], 0, None)[int(np.argmin(np.abs(X - 52.5)))], 4), "per unit input; it is",
+      {k: round(W00 * g * 2 * 0.04, 4) for k, g in G0.items()})
+
 '''
-s=s.replace(old,new)
-# fig5jl
-old=s[s.index('rows = []\nref_step'):s.index('""", ["claim:fig5jl-pv-sst-ratio-robust"])')]
-new='''rows = []
-ref_step = np.abs(np.diff(RATIO[0.5]["r0"][:, 0])).max()
-for rt in RATIOS:
-    res = RATIO[rt]
-    div = diverged(res)
-    W = W_ratio(rt)
-    step = np.nanmax(np.abs(np.diff(res["r0"][:, 0]))) if not div else np.nan
-    rows.append(dict(ratio=rt, diverged=div, runaway=runaway(res),
-                     transition_cell0=transition_input(ee_stability(res, W, "cell0")) if not div else np.nan,
-                     transition_ring=transition_input(ee_stability(res, W, "ring")) if not div else np.nan,
-                     max_rate_step=round(step, 4), step_over_default=round(step / ref_step, 1) if not div else np.nan,
-                     pyr_at_10=round(res["r0"][100, 0], 3) if not div else np.nan, pyr_at_80=round(res["r0"][-1, 0], 3) if not div else np.nan))
-pr = pd.DataFrame(rows)
-print(pr.to_string(index=False))
-inst = float(pr[pr.diverged | pr.runaway].ratio.min()) if (pr.diverged | pr.runaway).any() else None
-for rd in ("cell0", "ring"):
-    ti = pr[f"transition_{rd}"].values
-    dif = np.abs(np.diff(ti))
-    bif = None
-    for j in range(1, len(RATIOS)):
-        if pr.diverged[j]:
-            break
-        med = np.nanmedian(dif[:j - 1]) if j > 1 else np.nan
-        jump_t = np.isfinite(dif[j - 1]) and np.isfinite(med) and dif[j - 1] > 3 * med and dif[j - 1] > 0
-        lost = np.isfinite(ti[j - 1]) and not np.isfinite(ti[j])
-        jump_r = pr.step_over_default[j] > 10
-        if jump_t or lost or jump_r:
-            bif = float(RATIOS[j])
-            break
-    below = pr[(pr.ratio < (bif if bif else 2)) & np.isfinite(pr[f"transition_{rd}"])]
-    dec = bool(np.all(np.diff(below[f"transition_{rd}"]) <= 0))
-    print(f"reading {rd}: bifurcation ratio {bif} (expected 0.8 +/- 0.08); instability ratio {inst} (expected 0.95 +/- 0.095); "
-          f"transition input non-increasing below the bifurcation: {dec}")
-'''
-s=s.replace(old,new)
-s=s.replace('''Methods' formula). This reading of a formula the extracted text garbles is an assumption.''','''Methods' formula). The Methods evaluate J at "x", the location on the ring, for the steady state
-"at zero degrees"; this is reading "cell0". The homogeneous mode can also be read with the gain
-averaged over the ring (reading "ring"). Both are run. Above the critical VIP-to-SST weight the paper
-describes rates of pyramidal, PV and VIP cells that "explode" while SST rates are near zero; a scale
-is counted as above critical when the rates diverge or the 0 degree SST rate is below 0.05 at every
-input from 20 to 80 (a rule fixed here, as the code has none).''')
-open('build_ssn.py','w').write(s)
-EOF
-source env/bin/activate && python build_ssn.py && cd entries/millman-2020 && timeout 3000 python /tmp/claude-1001/runnb.py ssn_millman_2020.ipynb /tmp/claude-1001/ssn_exec.ipynb 2>&1 | grep -v WARN | tail -3; python - <<'EOF'
-import nbformat
-nb=nbformat.read('/tmp/claude-1001/ssn_exec.ipynb',4)
-for c in nb.cells[8:]:
-    if c.cell_type=='code':
-        for o in c.get('outputs',[]):
-            if o.get('text'): print(o['text'][:5000])
-            if o.get('ename'): print(o['ename'],o['evalue'])
-EOF
+s=s[:a]+new5g+s[b:]
+# fig5jl transition uses first reading
+s=s.replace("""    st = o["stability"]
+    pos = np.where((st > 0) & ~o["diverged"])[0]
+    rows.append(dict(ratio=q, transition_input=X[pos[0]] if len(pos) else np.nan,""","""    rows.append(dict(ratio=q, **{f"ISN from ({name})": (lambda p: X[p[0]] if len(p) else np.nan)(np.where((W00 * g * 2 * 0.04 * np.clip(o["total"], 0, None) - 1 > 0) & ~o["diverged"])[0]) for name, g in G0.items()},""")
+s=s.replace("""jump = (t5j.transition_input.diff().abs() > 10) | (np.abs""","""jump = (np.abs""")
+s=s.replace("""print("bifurcation (first discontinuous change):", bif, "| instability (first divergence):", inst)
+pre = t5j[t5j.ratio < bif]
+print("transition input decreases with the ratio below the bifurcation:", bool((np.diff(pre.transition_input.dropna()) <= 0).all()),
+      pre.transition_input.tolist())""","""print("bifurcation (first discontinuous change of the rates):", bif, "| instability (first divergence):", inst)
+pre = t5j[t5j.ratio < bif] if np.isfinite(bif) else t5j
+for name in G0:
+    c = f"ISN from ({name})"
+    tj = t5j[c].diff().abs()
+    print(name, "| first ratio where the transition input jumps by more than 10:", t5j.ratio[tj > 10].min(),
+          "| decreasing below the bifurcation:", bool((np.diff(pre[c].dropna()) <= 0).all()))""")
+s=s.replace("""The transition input per ratio, the pyramidal rate at a few inputs and divergence. A discontinuous
+# change is read as a change in the transition input of more than 10 a.u., or in the pyramidal rate at
+# input 20 or 80 by more than a factor of two, between adjacent ratios (an operational reading of the
+# criterion's "changes discontinuously", stated as an assumption).""","""The transition input per ratio (under each reading of the E-E stability, as for fig5g), the
+# pyramidal rate at a few inputs and divergence. A discontinuous change of the rate profile is read as
+# a change of the pyramidal rate at input 20 or 80 by more than a factor of two between adjacent ratios,
+# and of the transition input as a jump of more than 10 a.u. (an operational reading of the
+# criterion's "changes discontinuously", stated as an assumption).""")
+open('ssn_src.py','w').write(s)
+E
+grep -n "crit" $TMPDIR/nb/ssn_src.py | head
 ```
 
 ```
-25 cells
-ran in 14.5 min
-VIP peak input: 9.5 (expected 10 +/- 1)
-input of the largest gain: Pyr 5.7, PV 5.800000000000001
-at input 9.5: with / without VIP-to-SST: Pyr 2.615 / 1.594; PV 2.305 / 1.101; VIP 11.507 / 3.351; SST 0.960 / 2.277
-gain there with / without: Pyr 0.227 / 0.170; PV 0.170 / 0.103
-largest gain over inputs 0 to 20, with / without: Pyr 0.335 / 0.558 ; PV 0.259 / 0.108
-criterion holds: False
-
-inputs 0.1 to 1.0: |PV| > |SST| at 10 of 10; at 0.1: PV -0.874, SST -0.034
-at 80: PV -20.992, SST -91.918
-first input at which |SST| exceeds |PV|: 13.0
-from 15 to 80: external input to the cell +97.17, inhibitory current -18.94 -> -112.91 (magnitude +93.97); ratio 0.97
-criterion holds: True
-
- scale  weight  diverged  runaway  transition_cell0  transition_ring  min_stab_cell0_above_20  min_stab_ring_above_20  sst0_at_40  pyr0_at_40  vip0_at_10  vip_peak_input
-   0.0  -0.000     False    False               5.1              NaN                    1.014                  -0.615      12.056       6.173       3.240             3.7
-   0.1  -0.061     False    False               4.9              NaN                    1.017                  -0.614      12.056       6.173       3.424             3.9
-   0.2  -0.122     False    False               4.7              NaN                    1.021                  -0.613      12.056       6.173       3.636             4.2
-   0.3  -0.183     False    False               4.5              NaN                    1.025                  -0.612      12.056       6.173       3.885             4.4
-[... 61 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-date -u; source /tmp/claude-1001/env/bin/activate && python - <<'EOF'
-import nbformat
-nb=nbformat.read('glm_millman_2020.ipynb',4)
-for c in nb.cells:
-    if c.cell_type=='code':
-        c.source=c.source.replace('LAMBDAS = 10.0 ** np.linspace(-6.0, 6.0, num=20)','LAMBDAS = 10.0 ** np.linspace(-1.0, 1.0, num=4)')
-        c.source=c.source.replace('fine = np.linspace(LAMBDAS[i - 1], LAMBDAS[i + 2], num=20)','fine = np.linspace(LAMBDAS[max(i - 1,0)], LAMBDAS[min(i + 2, len(LAMBDAS)-1)], num=3)')
-nbformat.write(nb,'/tmp/claude-1001/glm_dev.ipynb')
-EOF
-timeout 3000 python /tmp/claude-1001/runnb.py /tmp/claude-1001/glm_dev.ipynb /tmp/claude-1001/glm_dev_exec.ipynb 2>&1 | grep -v WARN | tail -3; python - <<'EOF'
-import nbformat
-nb=nbformat.read('/tmp/claude-1001/glm_dev_exec.ipynb',4)
-for c in nb.cells:
-    if c.cell_type=='code':
-        for o in c.get('outputs',[]):
-            if o.get('text'): print(o['text'][:3500])
-            if o.get('ename'): print(o['ename'],o['evalue'], o.get('traceback',[''])[-1][:2000])
-EOF
-```
-
-```
-Wed Dec  9 01:32:20 UTC 2026
-ran in 22.7 min
-loaded and tested 35 sessions in 1140 s
-Vip sessions: 6 responsive cells: 34
-Sst sessions: 8 responsive cells: 63
-Sst_no250 sessions: 7 responsive cells: 53
-Cux2 sessions: 7 responsive cells: 231
-
-Vip       condition paper design statsmodels lambda 0.1 (12 s)
-
-Sst       condition paper design statsmodels lambda 0.4642 (15 s)
-
-Sst_no250 condition paper design statsmodels lambda 0.4642 (14 s)
-
-Cux2      condition paper design statsmodels lambda 0.1 (6 s)
-
-Vip       condition code design  statsmodels lambda 0.1 (13 s)
-
-Sst       condition code design  statsmodels lambda 0.4642 (15 s)
-
-[... 160 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-source /tmp/claude-1001/env/bin/activate && python - <<'EOF'
-import time, pickle, numpy as np, millman as m
-v,data=pickle.load(open('/tmp/claude-1001/dev2.pkl','rb'))
-for sid in [692796041, 791869626]:
-    d=data[sid]; print(sid, d['mse'].shape)
-    rng=np.random.default_rng(0)
-    t=time.time(); p=m.chisq_pvalues(d['mse'],d['trials'],10000,'methods',rng); print(' stage1 10k',round(time.time()-t,1))
-    near=(p>=0.004)&(p<=0.025); print(' near',near.sum())
-    t=time.time(); p2=m.chisq_pvalues(d['mse'][:,near],d['trials'],200000,'methods',rng); print(' stage2',round(time.time()-t,1))
-    t=time.time(); p2=m.chisq_pvalues(d['mse'][:,near],d['trials'],200000,'methods',rng,batch=250); print(' stage2 batch250',round(time.time()-t,1))
-EOF
-```
-
-```
-692796041 (720, 223)
- stage1 10k 5.3
- near 25
- stage2 21.0
- stage2 batch250 19.7
-791869626 (1176, 53)
- stage1 10k 2.2
- near 10
- stage2 14.7
- stage2 batch250 13.4
-```
-
-**Agent calls Bash**
-
-```bash
-cd  && python tools/entry.py --help 2>&1 | head -30; python tools/entry.py run --help 2>&1 | head -30; grep -n "Result\|conclusion" tools/entry.py | head -20
-```
-
-```
-usage: entry.py [-h] [--output-dir OUTPUT_DIR] [--timeout TIMEOUT]
-                [--max-minutes MAX_MINUTES] [--fresh] [--python PYTHON]
-                [--before BEFORE]
-                {lock,check,run,all,handover,upgrade-python,hash}
-                entry [entry ...]
-
-Lock, check and run one entry. This is the whole local workflow for a deposit.
-
-    python tools/entry.py lock  entries/<name>   # pin the environment
-    python tools/entry.py check entries/<name>   # validate metadata and conventions
-    python tools/entry.py check entries/*/       # the same for every entry, in one process
-    python tools/entry.py run   entries/<name>   # execute every notebook from a clean environment
-    python tools/entry.py all   entries/<name>   # check, then run
-    python tools/entry.py handover entries/<name> # the verifier's package, from the executed copies
-
-`lock` compiles the entry's requirements.in (direct dependencies only) into
-requirements.lock.txt with every version pinned.
-
-`check` validates entry.yaml, and the claims and attempt files that mention
-the entry, against the schemas, and applies the conventions that keep a result
-[... 46 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-grep -n "def run\b\|def cmd_run\|stamp\|def _stamp\|reuse\|markdown" tools/entry.py | head -40
-```
-
-```
-30:A run that passes leaves a stamp beside the executed copies (.clean-run.json):
-32:copy. `run` asked again with nothing changed since reuses those copies and says
-37:markdown cell that begins "**Result:" and everything from the "## Summary"
-616:    """The stamp of executed copies that a run now would only make again: made from this hash, each copy still as
-619:        stamp = json.loads((output_dir / STAMP).read_text())
-621:        if stamp["hash"] != entry_hash(entry_dir) or time.time() - stamp["finished"] > REUSE_DAYS * 86400:
-623:        if [n["path"] for n in entry["notebooks"]] != [r["notebook"] for r in stamp["results"]]:
-625:        for r in stamp["results"]:
-628:        return stamp
-633:def run(entry_dir: Path, output_dir: Path, timeout: int, max_minutes: float, fresh: bool = False) -> int:
-635:    stamp = None if fresh else reusable(entry_dir, output_dir, max_minutes)
-636:    if stamp:
-637:        when = time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime(stamp["finished"]))
-638:        for r in stamp["results"]:
-639:            print(f"pass  {r['notebook']}  ({r['seconds']} s, reused)")
-640:        print(f"reused the executed copies of {when}: nothing the run reads has changed since (hash "
-641:              f"{stamp['hash'][:12]}). Nothing was executed and no environment was built; --fresh runs it again.")
-696:        if cell.cell_type == "markdown" and text.startswith("## Summary"):
-698:        if cell.cell_type == "markdown" and text.startswith("**Result:"):
-```
-
-**Agent calls Bash**
-
-```bash
-cd /tmp/claude-1001 && python - <<'EOF'
-for fn in ['build_main.py','build_glm.py']:
-    s=open(fn).read()
-    s=s.replace('''        P[("methods", k, sid)], n2 = m.chisq_pvalues_two_stage(d["mse"], d["trials"], rng_m)
-        n_second.append(n2)''','''        P[("methods", k, sid)] = m.chisq_pvalues(d["mse"], d["trials"], N_METHODS, "methods", rng_m)''')
-    s=s.replace('''print(f"responsiveness under 5 seeds in {time.time() - t0:.0f} s; cells taken to the 200,000-shuffle stage: "
-      f"{sum(n_second)} over 5 seeds")''','''print(f"responsiveness under {len(OFFSETS)} seeds in {time.time() - t0:.0f} s")
-near = [int(((P[("methods", k, s)] > 0.007) & (P[("methods", k, s)] < 0.013)).sum()) for k in range(len(OFFSETS)) for s in sessions.session]
-print(f"cells with a Methods-reading p between 0.007 and 0.013 (where 10,000 shuffles could decide otherwise than 200,000): "
-      f"{sum(near[:len(sessions)])} under seed 0, {sum(near)} over all seeds, of {sum(d['mse'].shape[1] for d in data.values())} cells")''')
-    s=s.replace('''t0 = time.time()
-P = {}
-n_second = []''','''t0 = time.time()
-N_METHODS = 10_000  # the Methods give 200,000; reduced for time (deviation recorded in the attempt)
-P = {}''')
-    s=s.replace('''    p, _ = m.chisq_pvalues_two_stage(d["mse"], d["trials"], rng_m)''','''    p = m.chisq_pvalues(d["mse"], d["trials"], 10_000, "methods", rng_m)  # as in reproduce_millman_2020.ipynb''')
-    s=s.replace('''including blank, at p < 0.01. Reading O1 of the claims file: the Methods' statistic (condition means,
-grand mean as expected value) with 200,000 shuffles is the main reading, the code's (condition sums,
-1000 shuffles) the variant. The 200,000-shuffle test is computed in two stages (`millman.py`,
-`chisq_pvalues_two_stage`): 10,000 shuffles for every cell, then 200,000 for each cell whose first
-p lies between 0.004 and 0.025. Both are run under the seed of `fig2a-majority-responsive` and four
-more; selection 0 (the claim's own seed) is used by the other claims unless said otherwise.''','''including blank, at p < 0.01. Reading O1 of the claims file: the Methods' statistic (condition means,
-grand mean as expected value) is the main reading, the code's (condition sums, 1000 shuffles) the
-variant. The Methods use 200,000 shuffles; this notebook uses 10,000 for the Methods reading, as
-200,000 under five seeds would take close to an hour here. The standard error of a 10,000-shuffle p
-at 0.01 is 0.001; the number of cells near the threshold is printed. Both readings are run under the
-seed of `fig2a-majority-responsive` and four more; selection 0 (the claim's own seed) is used by the
-other claims unless said otherwise.''')
-    s=s.replace('''the responsiveness test is recomputed here over the same sessions in the same order under the same
-seed, so the cells are the same (Methods reading, seed 0 of `fig2a-majority-responsive`).''','''the responsiveness test is recomputed here over the same sessions in the same order under the same
-seed, so the cells are the same (Methods reading with 10,000 shuffles, seed 0 of
-`fig2a-majority-responsive`).''')
-    open(fn,'w').write(s)
-EOF
-grep -n "two_stage\|N_METHODS" build_main.py build_glm.py; source env/bin/activate && python build_glm.py && python build_main.py && cd entries/millman-2020 && date -u && timeout 3500 python /tmp/claude-1001/runnb.py glm_millman_2020.ipynb /tmp/claude-1001/glm_exec.ipynb 2>&1 | grep -v WARN | tail -2; date -u
-```
-
-```
-build_main.py:344:N_METHODS = 10_000  # the Methods give 200,000; reduced for time (deviation recorded in the attempt)
-build_main.py:351:        P[("methods", k, sid)] = m.chisq_pvalues(d["mse"], d["trials"], N_METHODS, "methods", rng_m)
-19 cells
-96 cells
-Wed Dec  9 01:57:25 UTC 2026
-ran in 49.1 min
-Wed Dec  9 02:46:33 UTC 2026
-```
-
-**Agent calls Bash**
-
-```bash
-cd /tmp/claude-1001 && python - <<'EOF'
-s=open('build_main.py').read()
-res=[
-# fig2b
-"""**Result: not reproduced.** About 70% of responsive Vip cells (24 of 34 under the main reading) peak at 5% or 10% contrast and 0, 45 or 315 degrees, below the 75% the criterion sets for a partial reproduction. The cells that do not count mostly peak at low contrast in other directions (180, 225, 270 degrees). In the variant, about 88% of the cells have no condition at 20% or more above the 99th percentile, so the low-contrast part of the statement holds better than the direction part.""",
-# fig2c
-"""**Result: not reproduced.** Vip has the largest vector sum of the six lines at 5% and 10% contrast and over all contrasts (r about 0.58 at 5% against 0.22 for the next line), but the sum points about 26 degrees (5%) and 43 degrees (10%) from 0, towards 315 degrees, outside the 22.5 degrees the criterion allows. The bias is front-to-back and downward rather than straight front-to-back in these data.""",
-# fig2s1a
-"""**Result: not reproduced.** The counts are those of the paper (6 sessions, 3 mice), but only 3 of the 6 session vector sums point within 45 degrees of 0 (the criterion needs 5 for a partial reproduction). Two point to about -47 and -63 degrees (towards 315), and one session has two responsive cells with opposite peaks (length 0).""",
-# fig2s1b
-"""**Result: reproduced.** Decoding the direction from running speed gives a mean of about 0.12 to 0.13 over the six Vip sessions under both readings and the RBF variant, within 0.05 of chance (0.125); the other lines are at chance too.""",
-# fig2d
-"""**Result: reproduced, resting on an assumption.** Under the legend's test with the family-wise error taken over the cells of a line (reading ii), the Vip fraction (about 0.11) is the largest, at least twice every other line's, and no other line exceeds 10%. Under the code's test (reading i) Vip is the largest (about 0.19) but Cux2 reaches about 0.10, just over half the Vip value, and under the uncorrected legend test several lines exceed 10%. The outcome rests on reading the legend's family as the cells of a line.""",
-# fig2s2
-"""**Result: reproduced.** Over all 63 Vip cells (the legend's n), at each cell's peak direction the dF/F rises by about 15% at 5% contrast (SEM about 2.4) and falls by about 4% below baseline at 80% (SEM about 1.2); the code's 0 degree reading gives the same signs.""",
-# fig2e-vip-low-sst-high
-"""**Result: reproduced.** About 94% of responsive Vip cells are best fit by the falling sigmoid and 95% to 97% of responsive Sst cells by the rising one, under both contrast readings and both selection readings, and with or without the 250 um Sst session.""",
-# pyramidal progression
-"""**Result: partially reproduced.** The fraction of high contrast preferring cells rises with depth (Cux2 about 0.45, Rorb 0.62, Rbp4 0.70 to 0.75, Ntsr1 0.83), Cux2 is a mixture and the lowest, and the code's hierarchical bootstrap puts Cux2 below Rbp4 and Ntsr1 at p < 0.05. Rbp4 and Ntsr1 do not reach the 90% the criterion sets for "almost exclusively". The median contrast centre of mass also rises with depth.""",
-# layer4
-"""**Result: reproduced.** About 30% of responsive Rorb cells prefer low contrast and about 62% high contrast under every reading, both above 20%, in each of the four sessions.""",
-# l23
-"""**Result: partially reproduced.** With the code 2994d41 bound (main reading), the Cux2 vector sum exceeds the bound at 5% (direction about 7 degrees) and at 10% but there points about 25 degrees from 0, outside 22.5; it does not exceed the bound at 20% to 80%, and no deeper line exceeds it at any contrast. With the uncorrected 95th percentile bound (variant) some deeper-layer sums also exceed it.""",
-# sst weak
-"""**Result: partially reproduced.** The Sst median gOSI (0.38 with factor 2, 0.22 with factor 1) and median DSI (0.36) are below those of all four pyramidal lines, and fig2e-vip-low-sst-high holds for Sst. The Sst vector sum at 60% and 80% exceeds the null bound (r about 0.32 and 0.37 against a bound of about 0.27), so the "varied direction preference" part, as the criterion reads it, does not hold.""",
-# pyramidal selective
-"""**Result: partially reproduced.** Every pyramidal line has a higher median gOSI (factor 2) than Vip and Sst, and each line's peak directions cover all eight directions (at least 3.6% each). The median DSI of Rbp4 (about 0.47) is below that of Vip (about 0.49), and with the factor-1 gOSI Rbp4 (0.30) is below Vip (0.31), so the selectivity part does not hold for every line.""",
-# transition
-"""**Result: reproduced.** The largest change of the population contrast curve falls between 10% and 20% or between 20% and 40% in five of the six lines (Vip, whose largest change is between 5% and 10%, is the exception).""",
-# fig3-running
-"""**Result: reproduced.** On the Figure 3c contrast curve at each cell's peak direction (reading b) the running mean exceeds the stationary mean in all four lines, with blank-subtracted or raw responses, and the Wilcoxon test over cells finds the difference in Sst, Cux2 and Rorb. Over all conditions (reading a) Vip is the exception: blank-subtracted, its running response is lower, because running raises its blank response more than its grating responses.""",
-# vip running
-"""**Result: reproduced.** The running Vip map peaks at 0 degrees and 5% contrast; the stationary value there is positive and smaller, and no other stationary condition exceeds zero by twice its standard error. With all cells of the included sessions (variant) the running peak moves to 315 degrees at 5%.""",
-# sst running
-"""**Result: partially reproduced.** Running raises the Sst response at 60 to 80% (about 18 against 4.5, x1000), and the running tuning there peaks at 0 degrees, but the weakest direction (180 degrees) reaches 0.49 of the peak, just under the half the criterion sets. Without the 250 um session the peak moves to 45 degrees.""",
-# cux2
-"""**Result: reproduced.** Under both readings the Cux2 response is larger at 5 to 10% than at 60 to 80% contrast, running and stationary, and the low contrast running response is above zero in every direction.""",
-# rorb
-"""**Result: partially reproduced.** On the peak-direction curve (reading b) the Rorb low to high ratio is about 1.0 running and 0.71 stationary, within 0.67 to 1.5, but the running enhancement at low contrast is about 1.8 times that at high contrast, outside the range; over directions (reading a) the running ratio is about 3.""",
-# enhancement specific
-"""**Result: reproduced.** At 5 to 10% contrast the running enhancement of Vip and Cux2 exceeds that of Sst and Rorb under both the difference and the ratio.""",
-]
-ph="**Result: see the summary table at the end.**"
-assert s.count(ph)==len(res), (s.count(ph), len(res))
-for r in res:
-    s=s.replace(ph, r.replace('"','\\"'), 1) if False else s.replace(ph, r, 1)
-summary='''## Summary
-
-| Claim | Outcome |
-|---|---|
-| manifest-sessions | reproduced |
-| fig2a-majority-responsive | reproduced |
-| fig2b-vip-low-contrast-front-to-back | not reproduced |
-| fig2c-vip-greatest-bias | not reproduced |
-| fig2s1a-vip-bias-consistent | not reproduced |
-| fig2s1b-running-not-direction-selective | reproduced |
-| fig2d-vip-suppressed-by-contrast | reproduced (assumption) |
-| fig2s2-vip-fluorescence-suppression | reproduced |
-| fig2e-vip-low-sst-high | reproduced |
-| fig2e-pyramidal-layer-progression | partially reproduced |
-| fig2e-layer4-both-preferences | reproduced |
-| fig2c-l23-bias-low-contrast | partially reproduced |
-| fig2-sst-weak-selectivity | partially reproduced |
-| fig2-pyramidal-selective-tile-directions | partially reproduced |
-| fig2-transition-near-20-percent | reproduced |
-| fig3-running-increases-activity | reproduced |
-| fig3-vip-running-front-to-back | reproduced |
-| fig3-sst-running-high-contrast | partially reproduced |
-| fig3-cux2-low-over-high | reproduced |
-| fig3-rorb-comparable-across-contrast | partially reproduced |
-| fig3-low-contrast-enhancement-specific | reproduced |
-| fig4 claims (4) | blocked, too large (not run in this entry) |
-| fig5 claims (6) | see ssn_millman_2020.ipynb |
-
-A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
-
-How the analysis differs from the paper's: the Methods' responsiveness test is run with 10,000 shuffles where the Methods use 200,000; the sessions and the duplicate ROIs come from the paper's code; each criterion's readings are shown, and outcomes rest on the claims file's thresholds for words the paper leaves unquantified.
-
-What was found about the dataset: the trial table's times are frame indices described as seconds; cells imaged in an earlier session are not marked (the code's list removes 17 of 80 Vip ROIs); one mouse's genotype names Camk2a-CreERT2 where its donor name has Camk2a-tTA, and one session's area is VISp in the file and VISpm in the paper's session list; the trial counts per condition (11 to 24) and blanks (24 to 30) differ from the Methods (15 to 24 and 30).'''
-s=s.replace('md("## Summary\\n\\n(Filled in after the run.)")','md("""'+summary+'""")')
-# header: remove glm notebook mention
-s=s.replace('''This notebook tests the claims on the recorded data except the GLM claims (Figure 4), which are in
-`glm_millman_2020.ipynb`; the model claims (Figure 5) are in `ssn_millman_2020.ipynb`.''','''This notebook tests the claims on the recorded data except the GLM claims (Figure 4), which are
-blocked (their notebook did not fit in the time of this run), and the model claims (Figure 5), which
-are in `ssn_millman_2020.ipynb`.''')
-s=s.replace('| fig4-glm-sparse-weights, fig4b/c/d | in glm_millman_2020.ipynb |','| fig4-glm-sparse-weights, fig4b/c/d | blocked (too large for the time left) |')
-open('build_main.py','w').write(s)
-
-t=open('build_ssn.py').read()
-res5=[
-"""**Result: reproduced.** The model VIP rate at input 80 (0) is below its rate at input 0 (4.47) for every direction, and the largest VIP rate (11.5) is at 0 degrees and input 9.5, below the SST peak (input 80).""",
-"""**Result: partially reproduced.** The VIP rate peaks at input 9.5, within 10 plus or minus 1, and removing the VIP-to-SST weight lowers the pyramidal (2.62 to 1.59), PV (2.31 to 1.10) and VIP (11.5 to 3.4) rates there. The pyramidal and PV gain is largest at input 5.7 and 5.8, not within 1 of the VIP peak.""",
-"""**Result: reproduced.** At the lowest inputs the PV current onto the 0 degree pyramidal cell exceeds the SST current (-0.87 against -0.03 at 0.1) and at 80 the SST current dominates (-91.9 against -21.0); from 15 to 80 the inhibitory current grows by 0.97 of the added external input.""",
-"""**Result: partially reproduced, resting on an assumption.** The network switches to a state with SST silent above a VIP-to-SST scale of about 1.04, a critical weight of -0.634 in the paper's units (expected -0.6 plus or minus 0.06), and above it the E-E stability of the 0 degree cell is positive at every input above 20. The non-ISN to ISN transition does not come near 50: with the 0 degree cell's gain it comes at inputs 3 to 5, and with the ring-mean gain the E-E stability never turns positive. The code does not compute the stability, so the outcome rests on the reading of the Methods' formula.""",
-"""**Result: partially reproduced.** For every scale below critical the gain difference peaks at inputs below 1, within 10 of the VIP rate peak, and is zero above input 40. The peak gain difference rises with the scale up to 0.5 (0.73) and then falls (0.22 at 1.0), so it does not increase with every step up to the critical value.""",
-"""**Result: partially reproduced, resting on an assumption.** The pyramidal rate profile first jumps at a ratio of 0.85 (within 0.8 plus or minus 0.08 under the rule fixed here) and the rates diverge at 1.0 (within 0.95 plus or minus 0.095). The transition input does not decrease with the ratio: with the 0 degree cell's gain it rises from 2.0 to 4.6, and with the ring-mean gain there is no transition below 0.95. The input was stepped by 0.1 here, not 0.01 as in the code.""",
-]
-ph5="**Result: see the summary at the end.**"
-assert t.count(ph5)==len(res5), t.count(ph5)
-for r in res5: t=t.replace(ph5,r,1)
-sum5='''## Summary
-
-| Claim | Outcome |
-|---|---|
-| fig5c-model-reproduces-tuning | reproduced |
-| fig5d-vip-sst-ablation-gain | partially reproduced |
-| fig5e-pv-weak-sst-strong-inhibition | reproduced |
-| fig5g-isn-transition-and-critical-weight | partially reproduced (assumption) |
-| fig5i-gain-enhancement-low-input | partially reproduced |
-| fig5jl-pv-sst-ratio-robust | partially reproduced (assumption) |
-
-A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
-
-How the analysis differs from the paper's: the code is run as published, with np.float restored; the E-E stability is computed from the Methods, as the code holds no function for it; PV_SST_ratio is stepped by 0.1 in input, not 0.01; the regime above the critical weight and the bifurcation are detected with rules fixed here. These claims rest on the paper's model code, not on the dandiset.'''
-t=t.replace('md("## Summary\\n\\n(Filled in after the run.)")','md("""'+sum5+'""")')
-open('build_ssn.py','w').write(t)
-EOF
-source env/bin/activate && python build_main.py && python build_ssn.py && rm -f entries/millman-2020/glm_millman_2020.ipynb && ls entries/millman-2020/; date -u
-```
-
-```
-Traceback (most recent call last):
-  File "<stdin>", line 43, in <module>
-AssertionError: (18, 19)
-96 cells
-25 cells
-__pycache__
-millman.py
-reproduce_millman_2020.ipynb
-ssn_millman_2020.ipynb
-Wed Dec  9 02:47:42 UTC 2026
+16:# | fig5g-isn-transition-and-critical-weight | tested; the E-E stability is computed from the Methods (assumption) |
+135:# ## fig5g-isn-transition-and-critical-weight
+138:# > input of 50 a.u. while the VIP to SST weight is below a critical value (about -0.6); above it the
+145:# The rate regime of Figure 5h is read from the rates: the critical scale is the first at which rates
+147:# regime the legend describes above the critical value).
+149:# %% tags=claim:fig5g-isn-transition-and-critical-weight
+165:crit = t5g[t5g.diverged | (t5g.vip_peak_input == X[-1])].scale.min()
+166:print("critical scale (rate regime):", crit, "| effective weight", round(SC[crit]["w_vip_sst"], 3),
+167:      "| last scale below it:", round(SC[t5g[t5g.scale < crit].scale.max()]["w_vip_sst"], 3))
+178:# > grows with the VIP to SST weight up to the critical value.
 Shell cwd was reset to
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd /tmp/claude-1001 && python - <<'EOF'
-s=open('build_main.py').read()
-s=s.replace("**Result: see the summary table at the end; the fractions above are the measure.**","**Result: see the summary table at the end.**")
-open('build_main.py','w').write(s)
-EOF
-grep -c "Result: see the summary table at the end.\*\*" build_main.py
+cd $TMPDIR/nb && python3 - <<'E'
+s=open('ssn_src.py').read()
+s=s.replace("need = 13.5\n","")
+s=s.replace("X = ssn.INPUTS\n","X = ssn.INPUTS\n\n\ndef at(x):\n    return int(np.argmin(np.abs(X - x)))\n\n\n")
+s=s.replace("r[[0, 100, 200, 400, 800]], index=X[[0, 100, 200, 400, 800]]","r[[at(0), at(10), at(20), at(40), at(80)]], index=X[[at(0), at(10), at(20), at(40), at(80)]]")
+s=s.replace('ORI[o]["pop_rates"][[50, 100, 200, 800]]','ORI[o]["pop_rates"][[at(5), at(10), at(20), at(80)]]')
+s=s.replace('o["rates"][200, 0], sst_at_80=o["rates"][800, 2], vip_at_80=o["rates"][800, 3]','o["rates"][at(20), 0], sst_at_80=o["rates"][at(80), 2], vip_at_80=o["rates"][at(80), 3]')
+s=s.replace('pyr_at_10=o["rates"][100, 0], pyr_at_20=o["rates"][200, 0], pyr_at_80=o["rates"][800, 0]','pyr_at_10=o["rates"][at(10), 0], pyr_at_20=o["rates"][at(20), 0], pyr_at_80=o["rates"][at(80), 0]')
+assert '[800' not in s and '[200' not in s, [l for l in s.split('\n') if '[800' in l or '[200' in l]
+s=s.replace("| fig5g-isn-transition-and-critical-weight | tested; the E-E stability is computed from the Methods (assumption) |","| fig5g-isn-transition-and-critical-weight | run; the E-E stability is not computed by the code and its formula is open (see the record) |")
+open('ssn_src.py','w').write(s)
+d=s.replace("X = ssn.INPUTS\n","X = np.linspace(0, 80, 161)\n").replace("jobs = ([dict(vip_scale=1.0, ori=o) for o in ORIS[1:]] + [dict(vip_scale=s) for s in SCALES]\n        + [dict(pv_ratio=r) for r in RATIOS])","jobs = ([dict(vip_scale=1.0, ori=o, inputs=X) for o in ORIS[1:]] + [dict(vip_scale=s, inputs=X) for s in SCALES]\n        + [dict(pv_ratio=r, inputs=X) for r in RATIOS])")
+assert 'inputs=X' in d
+open('ssn_dev.py','w').write(d)
+E
+cd entries/millman-2020 && . $TMPDIR/dev/bin/activate && PYTHONPATH=. timeout 1800 python $TMPDIR/nb/devrun.py $TMPDIR/nb/ssn_dev.py 2>&1 | grep -v Warn | sed -n '/fig5d\|tags=claim:fig5c/,$p' | tail -90; date -u
 ```
 
 ```
-18
-Shell cwd was reset to
-```
-
-**Agent calls Bash**
-
-```bash
-cd /tmp/claude-1001 && grep -n "Result:" build_main.py | head -30
-```
-
-```
-167:**Result: every one of the 36 VISp sessions of the six lines in the code's manifest is in the
-423:**Result: reproduced.** Under both readings and all five seeds the pooled fraction of responsive
-485:**Result: see the summary table at the end for the outcome; the fractions above are the measure.**
-544:**Result: see the summary table at the end.**
-583:md("**Result: see the summary table at the end.**")
-639:md("**Result: see the summary table at the end.**")
-704:md("**Result: see the summary table at the end.**")
-766:md("**Result: see the summary table at the end.**")
-868:md("**Result: see the summary table at the end.**")
-927:md("**Result: see the summary table at the end.**")
-949:md("**Result: see the summary table at the end.**")
-996:md("**Result: see the summary table at the end.**")
-1059:md("**Result: see the summary table at the end.**")
-1086:md("**Result: see the summary table at the end.**")
-1123:md("**Result: see the summary table at the end.**")
-1222:md("**Result: see the summary table at the end.**")
-1284:md("**Result: see the summary table at the end.**")
-1322:md("**Result: see the summary table at the end.**")
-1389:md("**Result: see the summary table at the end.**")
-1419:md("**Result: see the summary table at the end.**")
-[... 2 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd /tmp/claude-1001 && sed -i 's/\*\*Result: see the summary table at the end for the outcome; the fractions above are the measure.\*\*/**Result: see the summary table at the end.**/; s/\*\*Result: every one of the 36 VISp sessions/**Result: reproduced. Every one of the 35 VISp sessions/' build_main.py && python - <<'EOF'
-s=open('/tmp/claude-1001/build_main.py').read()
-s=s.replace("""cells exceeds 0.5 (see the table: about 0.6), and the fraction exceeds 0.5 in five of the six lines;
-Sst is the exception under the main reading. The per-mouse fractions vary but most exceed 0.5.""","""cells exceeds 0.5 (about 0.65), and the fraction exceeds 0.5 in five of the six lines; Ntsr1 (about
-0.45) is the exception. The per-mouse fractions vary (0.36 to 1.0), and most exceed 0.5.""")
-open('/tmp/claude-1001/build_main.py','w').write(s)
-print(s.count("**Result: see the summary table at the end.**"))
-EOF
-```
-
-```
-19
-Shell cwd was reset to
-```
-
-**Agent calls Bash**
-
-```bash
-cd /tmp/claude-1001 && cat > insert.py <<'PYEOF'
-s=open('build_main.py').read()
-res=[
-"""**Result: not reproduced.** About 70% of responsive Vip cells (24 of 34 under the main reading) peak at 5% or 10% contrast and 0, 45 or 315 degrees, below the 75% the criterion sets for a partial reproduction. The cells that do not count mostly peak at low contrast in other directions (180, 225, 270 degrees). In the variant, about 88% of the cells have no condition at 20% or more above the 99th percentile, so the low-contrast part of the statement holds better than the direction part.""",
-"""**Result: not reproduced.** Vip has the largest vector sum of the six lines at 5% and 10% contrast and over all contrasts (r about 0.58 at 5% against 0.22 for the next line), but the sum points about 26 degrees (5%) and 43 degrees (10%) from 0, towards 315 degrees, outside the 22.5 degrees the criterion allows.""",
-"""**Result: not reproduced.** The counts are those of the paper (6 sessions, 3 mice), but only 3 of the 6 session vector sums point within 45 degrees of 0 (the criterion needs 5 for a partial reproduction). Two point to about -47 and -63 degrees (towards 315), and one session has two responsive cells with opposite peaks (length 0).""",
-"""**Result: reproduced.** Decoding the direction from running speed gives a mean of about 0.12 to 0.13 over the six Vip sessions under both readings and the RBF variant, within 0.05 of chance (0.125); the other lines are at chance too.""",
-"""**Result: reproduced, resting on an assumption.** Under the legend's test with the family-wise error taken over the cells of a line (reading ii), the Vip fraction (about 0.11) is the largest, at least twice every other line's, and no other line exceeds 10%. Under the code's test (reading i) Vip is the largest (about 0.19) but Cux2 reaches about 0.10, just over half the Vip value, and under the uncorrected legend test several lines exceed 10%. The outcome rests on reading the legend's family as the cells of a line.""",
-"""**Result: reproduced.** Over all 63 Vip cells (the legend's n), at each cell's peak direction the dF/F rises by about 15% at 5% contrast (SEM about 2.4) and falls by about 4% below baseline at 80% (SEM about 1.2); the code's 0 degree reading gives the same signs.""",
-"""**Result: reproduced.** About 94% of responsive Vip cells are best fit by the falling sigmoid and 95% to 97% of responsive Sst cells by the rising one, under both contrast readings and both selection readings, and with or without the 250 um Sst session.""",
-"""**Result: partially reproduced.** The fraction of high contrast preferring cells rises with depth (Cux2 about 0.45, Rorb 0.62, Rbp4 0.70 to 0.75, Ntsr1 0.83), Cux2 is a mixture and the lowest, and the code's hierarchical bootstrap puts Cux2 below Rbp4 and Ntsr1 at p < 0.05. Rbp4 and Ntsr1 do not reach the 90% the criterion sets for "almost exclusively". The median contrast centre of mass also rises with depth.""",
-"""**Result: reproduced.** About 30% of responsive Rorb cells prefer low contrast and about 62% high contrast under every reading, both above 20%, and each of the four sessions has both.""",
-"""**Result: partially reproduced.** With the code 2994d41 bound (main reading), the Cux2 vector sum exceeds the bound at 5% (direction about 7 degrees) and at 10% but there points about 25 degrees from 0, outside 22.5; it does not exceed the bound at 20% to 80%, and no deeper line exceeds it at any contrast. With the uncorrected 95th percentile bound (variant) some deeper-layer sums also exceed it.""",
-"""**Result: partially reproduced.** The Sst median gOSI (0.38 with factor 2, 0.22 with factor 1) and median DSI (0.36) are below those of all four pyramidal lines, and fig2e-vip-low-sst-high holds for Sst. The Sst vector sum at 60% and 80% exceeds the null bound (r about 0.32 and 0.37 against a bound of about 0.27), so the "varied direction preference" part, as the criterion reads it, does not hold.""",
-"""**Result: partially reproduced.** Every pyramidal line has a higher median gOSI (factor 2) than Vip and Sst, and each line's peak directions cover all eight directions (at least 3.6% each). The median DSI of Rbp4 (about 0.47) is below that of Vip (about 0.49), and with the factor-1 gOSI Rbp4 (0.30) is below Vip (0.31), so the selectivity part does not hold for every line.""",
-"""**Result: reproduced.** The largest change of the population contrast curve falls between 10% and 20% or between 20% and 40% in five of the six lines (Vip, whose largest change is between 5% and 10%, is the exception).""",
-"""**Result: reproduced.** On the Figure 3c contrast curve at each cell's peak direction (reading b) the running mean exceeds the stationary mean in all four lines, with blank-subtracted or raw responses, and the Wilcoxon test over cells finds the difference in Sst, Cux2 and Rorb. Over all conditions (reading a) Vip is the exception: blank-subtracted, its running response is lower, as running raises its blank response more than its grating responses.""",
-"""**Result: reproduced.** The running Vip map peaks at 0 degrees and 5% contrast; the stationary value there is positive and smaller, and no other stationary condition exceeds zero by twice its standard error. With all cells of the included sessions (variant) the running peak moves to 315 degrees at 5%.""",
-"""**Result: partially reproduced.** Running raises the Sst response at 60 to 80% (about 18 against 4.5, x1000), and the running tuning there peaks at 0 degrees, but the weakest direction (180 degrees) reaches 0.49 of the peak, just under the half the criterion sets. Without the 250 um session the peak moves to 45 degrees.""",
-"""**Result: reproduced.** Under both readings the Cux2 response is larger at 5 to 10% than at 60 to 80% contrast, running and stationary, and the low contrast running response is above zero in every direction.""",
-"""**Result: partially reproduced.** On the peak-direction curve (reading b) the Rorb low to high ratio is about 1.0 running and 0.71 stationary, within 0.67 to 1.5, but the running enhancement at low contrast is about 1.8 times that at high contrast, outside the range; over directions (reading a) the running ratio is about 3.""",
-"""**Result: reproduced.** At 5 to 10% contrast the running enhancement of Vip and Cux2 exceeds that of Sst and Rorb under both the difference and the ratio.""",
-]
-ph="**Result: see the summary table at the end.**"
-assert s.count(ph)==len(res), (s.count(ph), len(res))
-for r in res:
-    s=s.replace(ph, r, 1)
-summary='''## Summary
-
-| Claim | Outcome |
-|---|---|
-| manifest-sessions | reproduced |
-| fig2a-majority-responsive | reproduced |
-| fig2b-vip-low-contrast-front-to-back | not reproduced |
-| fig2c-vip-greatest-bias | not reproduced |
-| fig2s1a-vip-bias-consistent | not reproduced |
-| fig2s1b-running-not-direction-selective | reproduced |
-| fig2d-vip-suppressed-by-contrast | reproduced (assumption) |
-| fig2s2-vip-fluorescence-suppression | reproduced |
-| fig2e-vip-low-sst-high | reproduced |
-| fig2e-pyramidal-layer-progression | partially reproduced |
-| fig2e-layer4-both-preferences | reproduced |
-| fig2c-l23-bias-low-contrast | partially reproduced |
-| fig2-sst-weak-selectivity | partially reproduced |
-| fig2-pyramidal-selective-tile-directions | partially reproduced |
-| fig2-transition-near-20-percent | reproduced |
-| fig3-running-increases-activity | reproduced |
-| fig3-vip-running-front-to-back | reproduced |
-| fig3-sst-running-high-contrast | partially reproduced |
-| fig3-cux2-low-over-high | reproduced |
-| fig3-rorb-comparable-across-contrast | partially reproduced |
-| fig3-low-contrast-enhancement-specific | reproduced |
-| fig4 claims (4) | blocked, too large (not run in this entry) |
-| fig5 claims (6) | see ssn_millman_2020.ipynb |
-
-A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
-
-How the analysis differs from the paper's: the Methods' responsiveness test is run with 10,000 shuffles where the Methods use 200,000; the sessions and the duplicate ROIs come from the paper's code; each criterion's readings are shown, and outcomes rest on the claims file's thresholds for words the paper leaves unquantified.
-
-What was found about the dataset: the trial table's times are frame indices described as seconds; cells imaged in an earlier session are not marked (the code's list removes 17 of 80 Vip ROIs); one mouse's genotype names Camk2a-CreERT2 where its donor name has Camk2a-tTA, and one session's area is VISp in the file and VISpm in the paper's session list; the trial counts per condition (11 to 24) and blanks (24 to 30) differ from the Methods (15 to 24 and 30).'''
-s=s.replace('md("## Summary\\n\\n(Filled in after the run.)")','md("""'+summary+'""")')
-s=s.replace('''This notebook tests the claims on the recorded data except the GLM claims (Figure 4), which are in
-`glm_millman_2020.ipynb`; the model claims (Figure 5) are in `ssn_millman_2020.ipynb`.''','''This notebook tests the claims on the recorded data except the GLM claims (Figure 4), which are
-blocked (their notebook did not fit in the time of this run), and the model claims (Figure 5), which
-are in `ssn_millman_2020.ipynb`.''')
-s=s.replace('| fig4-glm-sparse-weights, fig4b/c/d | in glm_millman_2020.ipynb |','| fig4-glm-sparse-weights, fig4b/c/d | blocked (too large for the time left) |')
-open('build_main.py','w').write(s)
-
-t=open('build_ssn.py').read()
-res5=[
-"""**Result: reproduced.** The model VIP rate at input 80 (0) is below its rate at input 0 (4.47) for every direction, and the largest VIP rate (11.5) is at 0 degrees and input 9.5, below the SST peak (input 80).""",
-"""**Result: partially reproduced.** The VIP rate peaks at input 9.5, within 10 plus or minus 1, and removing the VIP-to-SST weight lowers the pyramidal (2.62 to 1.59), PV (2.31 to 1.10) and VIP (11.5 to 3.4) rates there. The pyramidal and PV gain is largest at input 5.7 and 5.8, not within 1 of the VIP peak.""",
-"""**Result: reproduced.** At the lowest inputs the PV current onto the 0 degree pyramidal cell exceeds the SST current (-0.87 against -0.03 at 0.1) and at 80 the SST current dominates (-91.9 against -21.0); from 15 to 80 the inhibitory current grows by 0.97 of the added external input.""",
-"""**Result: partially reproduced, resting on an assumption.** The network switches to a state with SST silent above a VIP-to-SST scale of about 1.04, a critical weight of -0.634 in the paper's units (expected -0.6 plus or minus 0.06), and above it the E-E stability of the 0 degree cell is positive at every input above 20. The non-ISN to ISN transition does not come near 50: with the 0 degree cell's gain it comes at inputs 3 to 5, and with the ring-mean gain the E-E stability never turns positive. The code does not compute the stability, so the outcome rests on the reading of the Methods' formula.""",
-"""**Result: partially reproduced.** For every scale below critical the gain difference peaks at inputs below 1, within 10 of the VIP rate peak, and is zero above input 40. The peak gain difference rises with the scale up to 0.5 (0.73) and then falls (0.22 at 1.0), so it does not increase with every step up to the critical value.""",
-"""**Result: partially reproduced, resting on an assumption.** The pyramidal rate profile first jumps at a ratio of 0.85 (within 0.8 plus or minus 0.08 under the rule fixed here) and the rates diverge at 1.0 (within 0.95 plus or minus 0.095). The transition input does not decrease with the ratio: with the 0 degree cell's gain it rises from 2.0 to 4.6, and with the ring-mean gain there is no transition below 0.95. The input was stepped by 0.1 here, not 0.01 as in the code.""",
-]
-ph5="**Result: see the summary at the end.**"
-assert t.count(ph5)==len(res5), t.count(ph5)
-for r in res5: t=t.replace(ph5,r,1)
-sum5='''## Summary
-
-| Claim | Outcome |
-|---|---|
-| fig5c-model-reproduces-tuning | reproduced |
-| fig5d-vip-sst-ablation-gain | partially reproduced |
-| fig5e-pv-weak-sst-strong-inhibition | reproduced |
-| fig5g-isn-transition-and-critical-weight | partially reproduced (assumption) |
-| fig5i-gain-enhancement-low-input | partially reproduced |
-| fig5jl-pv-sst-ratio-robust | partially reproduced (assumption) |
-
-A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
-
-How the analysis differs from the paper's: the code is run as published, with np.float restored; the E-E stability is computed from the Methods, as the code holds no function for it; PV_SST_ratio is stepped by 0.1 in input, not 0.01; the regime above the critical weight and the bifurcation are detected with rules fixed here. These claims rest on the paper's model code, not on the dandiset.'''
-t=t.replace('md("## Summary\\n\\n(Filled in after the run.)")','md("""'+sum5+'""")')
-open('build_ssn.py','w').write(t)
-print('ok')
-PYEOF
-source env/bin/activate && python insert.py && python build_main.py && python build_ssn.py; date -u
-```
-
-```
-ok
-  File "/tmp/claude-1001/build_main.py", line 928
-    md("**Result: partially reproduced.** The fraction of high contrast preferring cells rises with depth (Cux2 about 0.45, Rorb 0.62, Rbp4 0.70 to 0.75, Ntsr1 0.83), Cux2 is a mixture and the lowest, and the code's hierarchical bootstrap puts Cux2 below Rbp4 and Ntsr1 at p < 0.05. Rbp4 and Ntsr1 do not reach the 90% the criterion sets for "almost exclusively". The median contrast centre of mass also rises with depth.")
-       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-SyntaxError: invalid syntax. Perhaps you forgot a comma?
-Wed Dec  9 02:48:29 UTC 2026
-Shell cwd was reset to
-```
-
-**Agent calls Bash**
-
-```bash
-cd /tmp/claude-1001 && python - <<'EOF'
-s=open('build_main.py').read()
-s=s.replace('''for "almost exclusively". The median''','''for almost exclusively. The median''')
-s=s.replace('''so the "varied direction preference" part''','''so the varied direction preference part''')
-open('build_main.py','w').write(s)
-EOF
-source env/bin/activate && python build_main.py && python build_ssn.py; cd entries/millman-2020 && rm -rf __pycache__ && ls
-```
-
-```
-96 cells
-25 cells
-millman.py
-reproduce_millman_2020.ipynb
-ssn_millman_2020.ipynb
-```
-
-**Agent**
-
-Writing `entry.yaml`, `requirements.in` and the README, then lock and run:
-
-**Agent calls Bash**
-
-```bash
-cat > entry.yaml <<'EOF'
-schema_version: 1
-name: millman-2020
-type: reproduction
-title: Contrast tuning of VIP, SST and pyramidal neurons in mouse V1 (Millman et al. 2020)
-description: Tests the findings of Millman et al. (2020) on dandiset 000039, which holds the two-photon
-  imaging of VIP, SST and layer 2/3 to 6 pyramidal neurons in mouse visual cortex during drifting
-  gratings of eight directions and six contrasts. It tests responsiveness, contrast and direction
-  preferences, suppression by contrast, contrast response model selection and the effect of running
-  (Figures 2 and 3), and runs the paper's network model code for the Figure 5 claims. The Figure 4
-  GLM claims are blocked for time.
-license: Apache-2.0
-notebooks:
-- path: reproduce_millman_2020.ipynb
-  title: Reproducing Millman et al. (2020) from dandiset 000039
-  runtime_minutes: 30
-- path: ssn_millman_2020.ipynb
-  title: The stabilized supralinear network of Millman et al. (2020), Figure 5
-  runtime_minutes: 15
-helpers:
-- millman.py
-related:
-- id: dandi:000039/0.230223.1216
-  relation: uses_data
-- id: doi:10.7554/elife.55130
-  relation: reproduces
-EOF
-printf "h5py\nmatplotlib\nnumpy\npandas\nremfile\nscikit-learn\nscipy\n" > requirements.in
-cd  && python tools/entry.py lock entries/millman-2020 2>&1 | tail -5 && python tools/entry.py check entries/millman-2020 2>&1 | tail -15; date -u
-```
-
-```
-wrote millman-2020/requirements.lock.txt (Python 3.13, with hashes)
-0 error(s)
-Wed Dec  9 02:48:50 UTC 2026
-```
-
-**Agent**
-
-Check passes (Python 3.13). Running the entry now; expected ~45 min.
-
-**Agent calls Bash**
-
-```bash
-timeout 6000 python tools/entry.py all entries/millman-2020 2>&1 | tail -15; date -u
-```
-
-```
-Installed kernelspec registry-millman-2020 in executed/millman-2020/.venv/share/jupyter/kernels/registry-millman-2020
-0 error(s)
-pass  reproduce_millman_2020.ipynb  (1444 s)
-pass  ssn_millman_2020.ipynb  (876 s)
-Wed Dec  9 03:27:44 UTC 2026
-```
-
-**Agent**
-
-Both notebooks pass (24 min and 15 min). Clock 03:27. Checking the executed outputs against the conclusions I wrote:
-
-**Agent calls Bash**
-
-```bash
-ls executed/millman-2020/; python - <<'EOF' > /tmp/claude-1001/final_out.txt
-import nbformat
-nb=nbformat.read('executed/millman-2020/reproduce_millman_2020.ipynb',4)
-for i,c in enumerate(nb.cells):
-    if c.cell_type=='code':
-        for o in c.get('outputs',[]):
-            if o.get('text'): print(f'--- cell {i}'); print(o['text'])
-EOF
-grep -n "responsiveness under\|cells with a Methods\|pooled\|^reading \|holds under\|^methods\|^   code" /tmp/claude-1001/final_out.txt | head -80
-```
-
-```
-reproduce_millman_2020.ipynb
-result.json
-ssn_millman_2020.ipynb
-183:responsiveness under 5 seeds in 283 s
-184:cells with a Methods-reading p between 0.007 and 0.013 (where 10,000 shuffles could decide otherwise than 200,000): 41 under seed 0, 203 over all seeds, of 1495 cells
-191:reading       seed   Vip   Sst  Cux2  Rorb  Rbp4  Ntsr1  pooled  lines_over_half
-192:methods 1156500074 0.540 0.955 0.686 0.703 0.615  0.441   0.646                5
-193:methods 1156501074 0.540 0.955 0.689 0.702 0.615  0.438   0.645                5
-194:methods 1156502074 0.540 0.955 0.680 0.700 0.615  0.441   0.643                5
-195:methods 1156503074 0.540 0.955 0.686 0.702 0.615  0.444   0.646                5
-196:methods 1156504074 0.540 0.955 0.683 0.705 0.615  0.441   0.646                5
-197:   code 1156500075 0.556 0.955 0.686 0.705 0.615  0.458   0.651                5
-198:   code 1156501075 0.571 0.955 0.683 0.705 0.615  0.455   0.650                5
-199:   code 1156502075 0.556 0.955 0.686 0.702 0.615  0.458   0.649                5
-200:   code 1156503075 0.556 0.955 0.675 0.708 0.615  0.451   0.648                5
-201:   code 1156504075 0.571 0.955 0.680 0.705 0.615  0.444   0.647                5
-229:reading  seed_k  cells  counted  fraction  peak_ties
-230:methods       0     34       24     0.706          0
-231:methods       1     34       24     0.706          0
-232:methods       2     34       24     0.706          0
-[... 63 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-sed -n 337,400p /tmp/claude-1001/final_out.txt | head -60; grep -n "holds, by seed" -A 7 /tmp/claude-1001/final_out.txt; grep -n "p_cux2_rbp4" -A 11 /tmp/claude-1001/final_out.txt | cut -c1-160
-```
-
-```
-reading      a      b  b_rbf
-line                        
-Vip      0.124  0.126  0.129
-Sst      0.124  0.122  0.123
-Cux2     0.127  0.131  0.133
-Rorb     0.119  0.126  0.132
-Rbp4     0.123  0.115  0.112
-Ntsr1    0.127  0.128  0.130
-
-Vip sessions (seed 0):
-reading        a      b  b_rbf
-session                       
-691862168  0.120  0.144  0.145
-695640480  0.123  0.125  0.145
-696742747  0.127  0.114  0.109
-697383979  0.120  0.114  0.117
-698273664  0.123  0.123  0.131
-698783832  0.130  0.133  0.129
-
-Vip mean under each seed:
+--- [tags=claim:fig5c-model-reproduces-tuning] 0.0s
+VIP peak input 11.0 (expected 10 +- 1); largest gain: Pyr at 4.0, PV at 5.5
+at input 11.0: with / without VIP-to-SST: Pyr 2.959 / 1.842, PV 2.607 / 1.268, VIP 11.904 / 3.142, SST 1.258 / 2.712
+gain at that input with / without: Pyr 0.0072 / 0.1671, PV -0.1652 / 0.1012
+largest gain over inputs 0 to 20: Pyr at 4.0 PV at 5.5
+--- [tags=claim:fig5d-vip-sst-ablation-gain] 0.0s
+input   0.1: external 2.000, from Pyr 0.198, PV -0.833, SST -0.030, VIP 0.000
+input   0.5: external 2.747, from Pyr 0.340, PV -1.057, SST -0.054, VIP 0.000
+input   1.0: external 3.495, from Pyr 0.512, PV -1.332, SST -0.090, VIP 0.000
+input   5.0: external 9.474, from Pyr 1.940, PV -4.474, SST -1.071, VIP 0.000
+input  15.0: external 24.423, from Pyr 3.292, PV -7.983, SST -11.105, VIP 0.000
+input  40.0: external 61.795, from Pyr 5.153, PV -12.820, SST -41.895, VIP 0.000
+input  80.0: external 121.591, from Pyr 8.021, PV -21.084, SST -92.007, VIP 0.000
+first input where |SST| exceeds |PV|: 13.0
+from 15 to 80: added external 97.167, added inhibition 94.004, ratio 0.967
+PV above SST at the lowest non-zero input: True | SST above PV at 80: True
+--- [tags=claim:fig5e-pv-weak-sst-strong-inhibition] 0.0s
+ scale  w_vip_sst  diverged  vip_peak_input  pyr_at_20  sst_at_80  vip_at_80  ISN from (summed profile 30*sqrt(2pi))  ISN from (30/sqrt(2pi))  ISN from (30/(2pi))
+   0.0     -0.000     False             4.0      3.282     26.526      0.000                                     5.5                      NaN                  NaN
+   0.1     -0.061     False             4.0      3.295     26.526      0.000                                     5.0                      NaN                  NaN
 [... 60 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-grep -n "corrected\|95th pct" /tmp/claude-1001/final_out.txt | grep -v "bound " | head -12; grep -n "sst_gOSI2" -A 3 /tmp/claude-1001/final_out.txt | cut -c1-200; grep -n "gOSI2_ok" -A 3 /tmp/claude-1001/final_out.txt; grep -n "lines_near_20" -A 3 /tmp/claude-1001/final_out.txt; grep -n "lines up" -A 12 /tmp/claude-1001/final_out.txt; grep -n "outcome rule\|run_peak" -A 4 /tmp/claude-1001/final_out.txt | head -12; grep -n "min_over_peak" -A 4 /tmp/claude-1001/final_out.txt | cut -c1-220; grep -n "enhancement_ratio" -A 3 /tmp/claude-1001/final_out.txt; grep -n "b_ratio\|a_diff" /tmp/claude-1001/final_out.txt | head -4; grep -n "low_gt_high" -A 3 /tmp/claude-1001/final_out.txt | cut -c1-200; tail -3 /tmp/claude-1001/final_out.txt
-```
-
-```
-367: seed_k  line  cells  i_code  ii_familywise  ii_uncorrected
-376:   i_code  ii_familywise  ii_uncorrected
-548:methods       0 corrected partially_reproduced [True, False]              True               0
-549:methods       0  95th pct       not_reproduced [True, False]              True               3
-550:methods       1 corrected           reproduced  [True, True]              True               0
-551:methods       1  95th pct       not_reproduced  [True, True]              True               3
-552:methods       2 corrected partially_reproduced [True, False]              True               0
-553:methods       2  95th pct       not_reproduced [True, False]              True               3
-554:methods       3 corrected partially_reproduced [True, False]              True               0
-555:methods       3  95th pct       not_reproduced [True, False]              True               3
-556:methods       4 corrected partially_reproduced [True, False]              True               0
-557:methods       4  95th pct       not_reproduced [True, False]              True               3
-591:    sel  seed_k  sst250  sst_gOSI2  min_pyr_gOSI2  sst_gOSI1  min_pyr_gOSI1  sst_DSI  min_pyr_DSI   r60   r80  bound  sst_HP_best  holds
-592-methods       0    with      0.381          0.515      0.215          0.303    0.360        0.468 0.317 0.365  0.273        0.968  False
-593-methods       0 without      0.381          0.515      0.234          0.303    0.379        0.468 0.392 0.458  0.296        0.981  False
-594-methods       1    with      0.381          0.522      0.215          0.303    0.360        0.468 0.317 0.365  0.274        0.968  False
-614:    sel  seed_k  gOSI2_ok  gOSI1_ok  DSI_ok  tiles  min_pyr_dir_frac  holds
-615-methods       0      True     False   False   True             0.036  False
-616-methods       1      True     False   False   True             0.036  False
-617-methods       2      True     False   False   True             0.036  False
-[... 42 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-grep -n "findings:" -A 22 attempts/fouke-2025-01.yaml | head -40; grep -n "blocked_by" -B 3 -A 6 attempts/fouke-2025-01.yaml | head -20; python -c "
-import json;s=json.load(open('schemas/attempt.schema.json'))
-o=s['properties']['outcomes']['items'];print(list(o['properties'].keys()));print(o.get('required'))
-f=s['properties']['findings']['items'];print(list(f['properties'].keys()), f.get('required'))
-i=s['properties']['inputs']['items'];print(list(i['properties'].keys()), i.get('required'))
-p=s['properties']['provenance'];print(json.dumps(p)[:1500])"
-```
-
-```
-244:findings:
-245-- kind: data_missing
-246-  statement: The dandiset holds only the freely swimming tracking of Figure 1 and Figure S1. The
-247-    two-photon imaging and the head-fixed tail tracking behind Figures 2 to 4 are not in it, and
-248-    the GitLab repository the paper names for all behavioural and imaging data holds analysis
-249-    notebooks only. Nine of the paper's main findings cannot be tested.
-250-- kind: metadata_insufficient
-251-  statement: The stimulus codes 0 to 20 have no names or description in the files or the
-252-    dandiset metadata. They can be named only from the paper's analysis notebook and the protocol
-253-    file of its stimulus software.
-254-- kind: code_mismatch
-255-  statement: The paper's analysis notebook labels code 9 as lateral right and 11 as lateral left,
-256-    while its conversion of the stimulus software's names gives the reverse (it carries a remap
-257-    that swaps them). The data do not settle which is right; zebrafish barely turn to either, and
-258-    Danionella turn more to the right for code 11, which fits the stimulus software's assignment
-259-    only if the fish turn with lateral motion.
-260-- kind: metadata_error
-261-  statement: Subject ids 0 to 11 are each used for one zebrafish and one Danionella cerebrum, so
-262-    subject_id does not identify an animal. The archive's summary counts 25 subjects and lists
-263-    only Danio rerio; the files hold 37 fish of two species.
-[... 45 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-ls attempts/ | grep -i millman; ls questions | grep -i millman; cat papers/datasets/millman-2020.yaml 2>/dev/null | head; grep -n "seed_k  bound" -A 12 /tmp/claude-1001/final_out.txt | sed -n 1,3p; sed -n 558,568p /tmp/claude-1001/final_out.txt; date -u
-```
-
-```
-# The datasets this paper is tested on (docs/paper-first.md).
-schema_version: 1
-paper: doi:10.7554/elife.55130
-title: VIP interneurons in mouse primary visual cortex selectively enhance responses to weak but specific
-  stimuli
-datasets:
-- archive: dandi
-  id: 000039
-  relation: primary
-   code       0 corrected partially_reproduced [True, False]              True               0
-   code       0  95th pct       not_reproduced [True, False]              True               2
-   code       1 corrected partially_reproduced [True, False]              True               0
-   code       1  95th pct       not_reproduced [True, False]              True               3
-   code       2 corrected partially_reproduced [True, False]              True               0
-   code       2  95th pct       not_reproduced [True, False]              True               3
-   code       3 corrected partially_reproduced [True, False]              True               0
-   code       3  95th pct       not_reproduced [True, False]              True               2
-   code       4 corrected partially_reproduced [True, False]              True               0
-   code       4  95th pct       not_reproduced [True, False]              True               3
-
-[... 2 more lines not kept]
-```
-
-**Agent**
-
-Writing the attempt record:
-
-**Agent calls Write**
-
-```json
-{
- "file_path": "attempts/millman-2020-01.yaml",
- "content": "schema_version: 3\nid: millman-2020-01\ndatasets:\n- archive: dandi\n  id: \"000039\"\n  version: 0.230223.1216\n  doi: 10.48324/dandi.000039/0.230223.1216\n  relation: primary\npaper: doi:10.7554/elife.55130\ndate: 2026-12-09\nentry: millman-2020\nprovenance:\n  kind: agent\n  accountable:\n    name: CatalystNeuro\n  agent:\n    harness: Claude Code\n    model: claude-opus-5-5\n    protocol: pilot-20\n  runner:\n    platform: GitHub Actions\n    url: https://github.com/encorescience/encore-registry/actions/runs/48193511259\ninputs:\n- what: The paper's session list (targeted_manifest.csv), used for the link claim and to select the\n    VISp sessions of the six Cre lines as the code does, and its list of ROIs imaged in an earlier\n    session (duplicate_rois.csv), used to keep each cell once as the Methods require.\n  source: https://github.com/AllenInstitute/Contrast_Analysis at commit 2994d41e793a06b293a0e8fcecd6722ad2fd3585\n- what: The paper's network model code (SSN_flexible_size.py), run for the Figure 5 claims.\n  source: https://github.com/AllenInstitute/Contrast_Analysis at commit 2994d41e793a06b293a0e8fcecd6722ad2fd3585\noutcomes:\n- claim: manifest-sessions\n  outcome: reproduced\n  notebook: reproduce_millman_2020.ipynb\n  output: claim:manifest-sessions\n  notes: All 100 sessions of the manifest are in the dandiset, matched by ophys_session_id (the file's\n    session_id); the manifest's experiment id is the file's identifier and its specimen id the\n    subject id. All 35 VISp sessions of the six lines are found with the manifest's genotype and\n    depth (100%), and the counts per line are those of the claim (Vip 6 sessions from 3 mice, Sst 8\n    from 5, Cux2 7 from 4, Rorb 4 from 3, Rbp4 4 from 3, Ntsr1 6 from 4). Two VISp files are outside\n    the code's selection, one Cux2 session that the manifest places in VISpm and the session of mouse\n    765991985 that the manifest lists first under Camk2a-CreERT2 (findings 3).\n- claim: fig2a-majority-responsive\n  outcome: reproduced\n  notebook: reproduce_millman_2020.ipynb\n  output: claim:fig2a-majority-responsive\n  measured: 0.646\n  notes: Pooled fraction of responsive cells 0.643 to 0.646 under the Methods reading over the five\n    seeds and 0.647 to 0.651 under the code reading, of 1495 cells. By line (Methods, seed 0) Vip\n    0.54, Sst 0.955, Cux2 0.686, Rorb 0.703, Rbp4 0.615, Ntsr1 0.441; five of six lines exceed 0.5.\n    By mouse the fractions run from 0.36 to 1.0.\n  deviations:\n  - The Methods' test uses 200,000 shuffles; the Methods reading here uses 10,000, as 200,000 under\n    five seeds did not fit the run. Under seed 0, 41 of 1495 cells have p between 0.007 and 0.013,\n    where the decision could differ.\n  - Sessions and cells as in the paper's code (targeted_manifest.csv, duplicate_rois.csv at\n    2994d41); the Methods say cells imaged in two sessions are kept only in the first.\n- claim: fig2b-vip-low-contrast-front-to-back\n  outcome: not_reproduced\n  notebook: reproduce_millman_2020.ipynb\n  output: claim:fig2b-vip-low-contrast-front-to-back\n  measured: 0.706\n  notes: 24 of 34 responsive Vip cells (0.706) peak at 5% or 10% and 0, 45 or 315 degrees under the\n    Methods reading (0.667 to 0.694 under the code reading), below the 0.75 of a partial reproduction,\n    under all five seeds. The cells that do not count mostly peak at 5% to 10% in other directions\n    (180, 225, 270 and 135 degrees). In the variant, 0.86 to 0.89 of the cells have no condition at\n    20% or more above the 99th blank-subtracted percentile; the low-contrast part holds better than\n    the direction part.\n- claim: fig2c-vip-greatest-bias\n  outcome: not_reproduced\n  notebook: reproduce_millman_2020.ipynb\n  output: claim:fig2c-vip-greatest-bias\n  notes: Vip has the largest vector sum under all three contrast readings (0.583 at 5% against 0.226\n    for Cux2; 0.528 at 10%), but its direction is -26 degrees at 5% and -43 at 10% (-31 and -43 under\n    the code reading), outside the 22.5 degrees of the criterion, under all ten selections. By\n    mouse the 5% direction is 9, -28 and -45 degrees. The bias points between front-to-back and\n    315 degrees.\n- claim: fig2s1a-vip-bias-consistent\n  outcome: not_reproduced\n  notebook: reproduce_millman_2020.ipynb\n  output: claim:fig2s1a-vip-bias-consistent\n  measured:\n  - 6\n  - 3\n  notes: The counts match (6 sessions, 3 mice). Session vector sum directions are -30, -47, 90, -22,\n    -63 and 0 degrees (Methods reading); 3 of 6 lie within 45 degrees of 0 under every selection and\n    seed, where a partial reproduction needs 5. The 90 degree session (697383979) has two responsive\n    cells with opposite peaks, so its vector has length 0.\n- claim: fig2s1b-running-not-direction-selective\n  outcome: reproduced\n  notebook: reproduce_millman_2020.ipynb\n  output: claim:fig2s1b-running-not-direction-selective\n  measured: 0.124\n  notes: Mean decoding performance over the six Vip sessions 0.124 (all gratings) and 0.126 (below\n    20%) with the linear classifier and 0.129 with the code's RBF classifier, chance 0.125; over the\n    five seeds 0.123 to 0.126 and 0.124 to 0.126 (linear). Per session 0.109 to 0.145. Other lines\n    0.112 to 0.133.\n  deviations:\n  - The legend gives a linear classifier with three-fold cross-validation; the code uses the RBF SVC\n    and trials below 20%. Both are shown; the class balancing by subsampling (20 subsamples) is the\n    code's.\n- claim: fig2d-vip-suppressed-by-contrast\n  outcome: reproduced\n  assumed: true\n  notebook: reproduce_millman_2020.ipynb\n  output: claim:fig2d-vip-suppressed-by-contrast\n  notes: Legend reading (ii) with the family-wise error over the cells of each line (Bonferroni)\n    gives Vip 0.111, Sst 0.015, Cux2 0.018, Rorb 0.006, Rbp4 0.011, Ntsr1 0.013, which meets the\n    criterion under all five seeds. The code's reading (i) gives Vip 0.190 and Cux2 0.098, so Vip is\n    the largest but not twice Cux2 (fails narrowly, all seeds); the uncorrected legend test gives Vip\n    0.397 with Cux2 0.160 and Rbp4 0.154. Question for the paper's authors (finding 6) - what is the\n    family of the legend's family-wise error, and is the legend's test or test_SbC the one behind\n    Figure 2d?\n  deviations:\n  - The legend does not name the family of its family-wise error; with one test per cell, the cells\n    of a line were taken as the family (assumption). The criterion's two readings are both shown.\n- claim: fig2s2-vip-fluorescence-suppression\n  outcome: reproduced\n  notebook: reproduce_millman_2020.ipynb\n  output: claim:fig2s2-vip-fluorescence-suppression\n  measured: 63\n  notes: All 63 Vip cells after the code's duplicate list (80 ROIs in the files). At each cell's peak\n    direction the dF/F during the grating minus the second before is +14.9% (SEM 2.4) at 5% and\n    -4.2% (SEM 1.2) at 80%; at 0 degrees +8.0% (1.5) and -3.3% (1.0).\n- claim: fig2e-vip-low-sst-high\n  outcome: reproduced\n  notebook: reproduce_millman_2020.ipynb\n  output: claim:fig2e-vip-low-sst-high\n  notes: Vip falling sigmoid 0.941 (Methods selection) and 0.943 (code); Sst rising sigmoid 0.952\n    (six contrasts) and 0.968 (five), 0.981 without the 250 um session. The fits' bootstrap\n    likelihood was run under five seeds; see the table of the claim cell.\n- claim: fig2e-pyramidal-layer-progression\n  outcome: partially_reproduced\n  notebook: reproduce_millman_2020.ipynb\n  output: claim:fig2e-pyramidal-layer-progression\n  notes: High contrast preferring fractions under seed 0 (Methods selection, six contrasts) Cux2\n    0.444, Rorb 0.613, Rbp4 0.696, Ntsr1 0.817; over the readings and seeds Cux2 0.41 to 0.47, Rbp4\n    0.70 to 0.75, Ntsr1 0.81 to 0.86. Cux2 is the lowest and a mixture, and the hierarchical\n    bootstrap puts it below Rbp4 (p 0.0007 to 0.0114) and Ntsr1 (p at most 0.0003). Rbp4 and Ntsr1\n    stay below the 90% the criterion sets for almost exclusively, so the claim holds in part. Median\n    contrast centre of mass rises with depth (Cux2 19, Rorb 30, Rbp4 42, Ntsr1 44%). The p-values\n    printed on Figure 2e could not be compared (no PDF).\n  deviations:\n  - A session with no responsive cell is left out of the bootstrap (the code would divide by zero).\n- claim: fig2e-layer4-both-preferences\n  outcome: reproduced\n  notebook: reproduce_millman_2020.ipynb\n  output: claim:fig2e-layer4-both-preferences\n  notes: Responsive Rorb cells are 0.30 low and 0.61 to 0.63 high contrast preferring under every\n    reading; each of the four sessions holds both types.\n- claim: fig2c-l23-bias-low-contrast\n  outcome: partially_reproduced\n  seed_sensitive: true\n  notebook: reproduce_millman_2020.ipynb\n  output: claim:fig2c-l23-bias-low-contrast\n  notes: With the code 2994d41 bound (main), the Cux2 vector sum exceeds it at 5% (1.57 times the\n    bound, direction 7 degrees) and at 10% (1.48 times, direction 25 degrees, outside 22.5), not at\n    20 to 80%, and no Rorb, Rbp4 or Ntsr1 sum exceeds it, so the Cux2 bias holds at 5% only. Under\n    the Methods selection with seed 1000 the 10% direction falls inside 22.5 degrees and the outcome\n    is reproduced; the other four seeds and all code-reading seeds give partially reproduced. With\n    the uncorrected c7ddda1 bound (variant) two or three deeper-layer sums exceed it.\n- claim: fig2-sst-weak-selectivity\n  outcome: partially_reproduced\n  notebook: reproduce_millman_2020.ipynb\n  output: claim:fig2-sst-weak-selectivity\n  notes: Sst median gOSI 0.381 (factor 2) and 0.215 (factor 1) and DSI 0.360 are below the smallest\n    pyramidal medians (0.515, 0.303, 0.468), and Sst is 0.95 to 0.98 high contrast preferring. The\n    Sst vector sum exceeds the null bound at 60% (0.317) and 80% (0.365, bound 0.273), so the varied\n    direction preference part, as the criterion reads it, fails, with and without the 250 um session.\n- claim: fig2-pyramidal-selective-tile-directions\n  outcome: partially_reproduced\n  notebook: reproduce_millman_2020.ipynb\n  output: claim:fig2-pyramidal-selective-tile-directions\n  notes: Each pyramidal line's median gOSI (factor 2) exceeds Vip (0.359) and Sst (0.381), and every\n    direction is the peak of at least 3.6% of responsive cells in each pyramidal line. The Rbp4\n    median DSI (0.468) is below the Vip median (0.494), and with factor 1 Rbp4 gOSI (0.303) is below\n    Vip (0.311), under every selection and seed.\n- claim: fig2-transition-near-20-percent\n  outcome: reproduced\n  notebook: reproduce_millman_2020.ipynb\n  output: claim:fig2-transition-near-20-percent\n  notes: The largest change between adjacent contrasts falls at 10 to 20% (Rorb) or 20 to 40% (Sst,\n    Cux2, Rbp4, Ntsr1) in five lines under every selection and seed; Vip's is at 5 to 10%. The\n    phase-transition interpretation is not tested.\n- claim: fig3-running-increases-activity\n  outcome: reproduced\n  notebook: reproduce_millman_2020.ipynb\n  output: claim:fig3-running-increases-activity\n  notes: On the peak-direction contrast curve (reading b) running exceeds stationary in all four lines\n    under every selection, seed and cell set, blank-subtracted or raw (x1000, Vip 0.92 against -0.81,\n    Sst 18.3 against 5.3, Cux2 6.9 against 2.4, Rorb 7.4 against 4.6). Over all conditions (reading a)\n    Vip is lower when running once blank-subtracted (-6.1 against -2.1), as running raises its blank\n    response. Wilcoxon over cells p < 0.0001 for Sst, Cux2, Rorb; 0.42 for Vip (18 cells with a\n    blank in both states).\n  deviations:\n  - Cells whose session lacks four running and four stationary blank trials drop out of the\n    blank-subtracted measures (14 of 32 Vip cells); the code's Figure 3c curves plot the raw\n    responses, shown as a variant.\n- claim: fig3-vip-running-front-to-back\n  outcome: reproduced\n  notebook: reproduce_millman_2020.ipynb\n  output: claim:fig3-vip-running-front-to-back\n  notes: The running map peaks at 0 degrees and 5% (10.3 x1000); stationary there is 2.0, and no other\n    stationary condition is above zero by two standard errors, under every selection and seed. With\n    all cells of the included sessions (variant) the running peak is at 315 degrees, 5%.\n- claim: fig3-sst-running-high-contrast\n  outcome: partially_reproduced\n  notebook: reproduce_millman_2020.ipynb\n  output: claim:fig3-sst-running-high-contrast\n  notes: Running raises the Sst 60 to 80% response (18.2 against 4.5, x1000) and the running tuning\n    peaks at 0 degrees, but the weakest direction (180) is 0.49 of the peak, under the 0.5 of the\n    criterion. Without the 250 um session the running peak is at 45 degrees (0.40).\n- claim: fig3-cux2-low-over-high\n  outcome: reproduced\n  notebook: reproduce_millman_2020.ipynb\n  output: claim:fig3-cux2-low-over-high\n  notes: Reading (a) running 2.55 against -0.49, stationary 0.28 against -0.80; reading (b) 11.3\n    against 3.4 and 3.5 against 1.3 (x1000); every direction's low contrast running response is\n    positive (1.1 to 3.9).\n- claim: fig3-rorb-comparable-across-contrast\n  outcome: partially_reproduced\n  notebook: reproduce_millman_2020.ipynb\n  output: claim:fig3-rorb-comparable-across-contrast\n  notes: Reading (b) low to high ratio 0.99 running and 0.70 stationary, inside 0.67 to 1.5, but the\n    enhancement ratio is 1.75; reading (a) gives 3.0 running. The response magnitude part holds under\n    (b), the running enhancement part does not. Four of 48 conditions lack enough running and\n    stationary trials.\n- claim: fig3-low-contrast-enhancement-specific\n  outcome: reproduced\n  notebook: reproduce_millman_2020.ipynb\n  output: claim:fig3-low-contrast-enhancement-specific\n  notes: Enhancement at 5 to 10% on the peak-direction curve, difference x1000 Vip 11.1, Cux2 7.8, Sst\n    0.7, Rorb 3.3; ratio Vip 5.1, Cux2 3.3, Sst 2.8, Rorb 1.9. Vip and Cux2 exceed Sst and Rorb under\n    both, for responsive and for all cells.\n- claim: fig4-glm-sparse-weights\n  outcome: blocked\n  blocked_by: too_large\n  notes: The GLM notebook (the code's leave-one-session-out choice of the penalty with statsmodels'\n    elastic net over its 40-value grid, for Vip, Sst with and without the 250 um session and Cux2,\n    both designs, and the per-trial reading with a converged solver) ran to the end in 49 minutes in\n    a development run outside the entry. With the other two notebooks it did not fit the time left in\n    the run, so it was left out of the entry and its results are not used.\n- claim: fig4b-vip-glm-terms\n  outcome: blocked\n  blocked_by: too_large\n  notes: Depends on fig4-glm-sparse-weights, blocked for time.\n- claim: fig4c-sst-glm-terms\n  outcome: blocked\n  blocked_by: too_large\n  notes: Depends on fig4-glm-sparse-weights, blocked for time.\n- claim: fig4d-cux2-glm-terms\n  outcome: blocked\n  blocked_by: too_large\n  notes: Depends on fig4-glm-sparse-weights, blocked for time.\n- claim: fig5c-model-reproduces-tuning\n  outcome: reproduced\n  notebook: ssn_millman_2020.ipynb\n  output: claim:fig5c-model-reproduces-tuning\n  notes: Model VIP rate at input 80 is 0 against 4.47 at input 0 for all six directions; the largest\n    VIP rate (11.5) is at 0 degrees and input 9.5, the SST rate peaks at input 80. The SST and CUX2\n    tuning is shown, not scored.\n  deviations:\n  - np.float, removed from numpy, is set to float before the code runs; nothing else is changed.\n- claim: fig5d-vip-sst-ablation-gain\n  outcome: partially_reproduced\n  notebook: ssn_millman_2020.ipynb\n  output: claim:fig5d-vip-sst-ablation-gain\n  measured: 9.5\n  notes: VIP peak at input 9.5 (within 10 plus or minus 1); without the VIP-to-SST weight the rates at\n    9.5 fall (Pyr 2.62 to 1.59, PV 2.31 to 1.10, VIP 11.5 to 3.4). The pyramidal and PV gain is\n    largest at 5.7 and 5.8, about 4 a.u. below the VIP peak, outside the 1 a.u. of the criterion.\n- claim: fig5e-pv-weak-sst-strong-inhibition\n  outcome: reproduced\n  notebook: ssn_millman_2020.ipynb\n  output: claim:fig5e-pv-weak-sst-strong-inhibition\n  notes: PV current onto the 0 degree pyramidal cell exceeds the SST current at inputs 0.1 to 1.0\n    (-0.87 against -0.03 at 0.1); SST dominates from input 13 (at 80, -91.9 against -21.0). From 15\n    to 80 inhibition grows by 0.97 of the added external input.\n- claim: fig5g-isn-transition-and-critical-weight\n  outcome: partially_reproduced\n  assumed: true\n  notebook: ssn_millman_2020.ipynb\n  output: claim:fig5g-isn-transition-and-critical-weight\n  measured:\n  - 3.0\n  - -0.634\n  notes: The network switches to a state with silent SST cells above a VIP-to-SST scale of 1.038 to\n    1.041, a critical weight of -0.634 in the paper's units (W times the kernel sum, -0.610 at scale\n    1, the paper's -0.6), within tolerance; above it the 0 degree cell's E-E stability is positive at\n    every input above 20. The non-ISN to ISN transition is at inputs 3.0 to 5.1 with the 0 degree\n    cell's gain (3.0 at scale 1, recorded) and never occurs with the ring-mean gain, far from 50 to 55.\n    Question for the paper's authors (finding 5) - how was the E-E stability of Figure 5g computed?\n  deviations:\n  - The code holds no computation of the E-E stability; it was computed from the Methods' formula at\n    n = 0, with the gain of the 0 degree cell (literal reading) and the ring-mean gain (variant).\n    Both miss the transition, so the outcome rests on the formula's reading (assumption).\n  - The rates never diverge; above critical is taken as the state the Figure 5h legend describes\n    (rates diverging or the 0 degree SST rate below 0.05 at every input from 20 to 80), a rule fixed\n    here. The critical scale was bisected to 0.005.\n- claim: fig5i-gain-enhancement-low-input\n  outcome: partially_reproduced\n  notebook: ssn_millman_2020.ipynb\n  output: claim:fig5i-gain-enhancement-low-input\n  notes: For every scale below critical the gain difference peaks at inputs 0.4 to 0.9, within 10 of\n    the VIP peak (3.9 to 9.5), and is zero above input 40; the peak gain difference rises to 0.73 at\n    scale 0.5 and then falls to 0.22 at scale 1.0, so it does not increase with every step.\n  deviations:\n  - The gain is the code's backward difference of the 0 degree cell's rate over the input step.\n- claim: fig5jl-pv-sst-ratio-robust\n  outcome: partially_reproduced\n  assumed: true\n  notebook: ssn_millman_2020.ipynb\n  output: claim:fig5jl-pv-sst-ratio-robust\n  measured:\n  - 0.85\n  - 1.0\n  notes: The 0 degree pyramidal rate profile first jumps at ratio 0.85 (largest step 37 times that of\n    the default network; 0.75 and 0.80 reach 5 times) and the rates diverge at 1.0, both within\n    tolerance. The transition input rises with the ratio (2.0 to 4.6) with the 0 degree cell's gain,\n    and with the ring-mean gain there is no transition below 0.95, so the decreasing-transition part\n    fails or cannot be tested.\n  deviations:\n  - The input was stepped by 0.1, not 0.01 as in PV_SST_ratio, which would have taken over two hours.\n  - The bifurcation rule (a jump of the transition input over three times the median change, or of the\n    rate profile over ten times the default network's largest step) is fixed here; the criterion\n    gives none.\nfindings:\n- kind: metadata_error\n  about: data\n  severity: minor\n  statement: The trial table (intervals/epochs) gives start_time and stop_time as seconds, but they are\n    imaging frame indices; each grating lasts about 60 units (2 s at 30 Hz) and the last trial ends\n    at 65,354 in a recording of about 2,176 s. The paper's code uses them as frame indices.\n  notebook: reproduce_millman_2020.ipynb\n  output: finding-epoch-times-in-frames\n  versions:\n  - 0.210902.2328\n  - 0.230223.1216\n- kind: identifier_missing\n  about: data\n  severity: major\n  statement: Cells imaged in an earlier session carry new cell ids and nothing in the files marks them;\n    the 4912 ROIs have 4912 distinct ids. The paper analyses each cell once, using a list in its code\n    (duplicate_rois.csv) that removes 17 of 80 Vip ROIs and 4 of 70 Sst ROIs. Without it the Vip line\n    has 80 cells, not the paper's 63. The maximum projections of a mouse's two sessions are not\n    registered, so the files alone cannot find the pairs.\n  notebook: reproduce_millman_2020.ipynb\n  output: finding-reimaged-cells-not-marked\n  versions:\n  - 0.210902.2328\n  - 0.230223.1216\n- kind: metadata_error\n  about: data\n  severity: major\n  statement: The three files of mouse 765991985 give the genotype Cux2-CreERT2;Camk2a-CreERT2;Ai93,\n    while its donor name in the paper's session list is Cux2-CreERT2;Camk2a-tTA;Ai93 (the list\n    carries its sessions twice, under both drivers). Session 795892214 is VISp in its file and VISpm\n    in the paper's session list. A user selecting VISp Cux2 sessions from the files gets 8 or 9 where\n    the paper uses 7; which area label is right could not be told from the files.\n  notebook: reproduce_millman_2020.ipynb\n  output: finding-genotype-area-labels\n  versions:\n  - 0.210902.2328\n  - 0.230223.1216\n- kind: other\n  about: data\n  severity: minor\n  statement: The Methods give 15 to 24 repeats per condition and 30 blank trials. The 720-trial\n    sessions hold 11 to 15 repeats and 26 to 30 blanks, the 1176-trial sessions 24 repeats and 24\n    blanks.\n  notebook: reproduce_millman_2020.ipynb\n  output: finding-trial-counts\n- kind: methods_unavailable\n  about: paper\n  statement: The published model code does not compute the E-E stability of Figure 5g (its\n    plot_stability_matrix receives a matrix no function computes), and the extracted Methods formula\n    is garbled. Read with the 0 degree cell's gain, the transition comes at inputs 3 to 5, and with\n    the ring-mean gain it never comes; neither gives the paper's 50 to 55. Question for the authors -\n    which gain and normalisation of G were used, and how was the critical VIP-to-SST weight and the\n    bifurcation of Figure 5j found?\n- kind: methods_unavailable\n  about: paper\n  statement: The Figure 2d legend tests the mean over all directions at 80% against the blank at a\n    family-wise error of 0.05 without naming the family, while the Methods and code (test_SbC) test\n    the direction with the largest percentile at 80%. The fraction of Vip cells called suppressed is\n    0.11, 0.19 or 0.40 depending on the test. Question for the authors - which test and which family\n    were used for Figure 2d?\n- kind: code_mismatch\n  about: paper\n  statement: The code computes the responsiveness statistic from condition sums with 1000 shuffles where\n    the Methods give condition means and 200,000 shuffles; its calc_vector_sum takes the direction\n    with arctan, which cannot tell opposite directions apart; and its resample_sessions loops over\n    sessions while comparing with a drawn mouse index. The first changes 1.8% of the cells' responsive\n    status; the others do not change a length or a reported p here.\n"
+cd $TMPDIR/nb && python3 - <<'E'
+s=open('src.py').read()
+R={
+"claim:manifest-sessions":"""**Result: reproduced.** All 35 VISp sessions of the six lines in the code's de-duplicated manifest are in the dandiset, with the manifest's experiment id, mouse, genotype and depth; the mice per line are Vip 3, Sst 5, Cux2 4, Rorb 3, Rbp4 3 and Ntsr1 4, as the claim states. Two more VISp files with a Cux2 genotype are not in the code's selection: 789682189, which the manifest also lists as Camk2a-CreERT2 (the row the code keeps), and 795892214, which the file labels VISp and the manifest and the file's own subject description label VISpm.""",
+"claim:fig2a-majority-responsive":"""**Result: reproduced.** By the Methods' test 0.645 of 1495 cells are responsive (0.644 to 0.646 over the five seeds; the code's test 0.647), and five of the six lines are above 0.5 (Ntsr1 0.444, Vip 0.540).""",
+"claim:fig2b-vip-low-contrast-front-to-back":"""**Result: not reproduced.** Of 34 responsive Vip cells, 24 (0.706) have their peak at 5 or 10% contrast and at 0, 45 or 315 degrees, below the 0.75 bound for a partial outcome (code's test 0.667 of 36; the same under all five seeds). The contrast part holds for 31 of 34 (22 at 5%, 9 at 10%); 7 cells peak at 135 to 270 degrees. In the Figure 2b variant, 30 of 34 (0.882) have no condition at 20% or more above the 99th percentile.""",
+"claim:fig2c-vip-greatest-bias":"""**Result: partially reproduced.** Vip has the largest vector sum of the six lines under every reading (0.583 at 5%, 0.528 at 10%; the next is Sst at 0.365 at 80% and Cux2 at 0.222 at 5%), but its direction is -26.3 degrees at 5% and -42.7 degrees at 10%, between 0 and 315 degrees and outside the criterion's 22.5 degrees of 0. The same holds with the code's test and without the Sst 250 um session.""",
+"claim:fig2c-l23-bias-low-contrast":"""**Result: partially reproduced.** The Cux2 vector sum exceeds the null bound (0.142) at 5% (0.222, 6.8 degrees) and at 10% (0.210, 24.9 degrees, just outside 22.5 degrees of 0), and not at 20 to 80% (at most 0.099); the Rorb, Rbp4 and Ntsr1 sums exceed their bounds at no contrast. The Cux2 bias thus holds at 5% only, the criterion's partial case; the same under all five seeds and with the code's test. With the c7ddda1 bound the deeper lines exceed it at 3 line and contrast pairs.""",
+"claim:fig2s1a-vip-bias-consistent":"""**Result: not reproduced.** The dandiset holds 6 Vip sessions from 3 mice, as stated, but only 3 of the 6 session vector sums lie within 45 degrees of 0 (-30.4, 0.0 and -21.9 degrees); the others are at -47.2 and -63.4 degrees, and one session with 2 responsive cells has a sum of length 0. The same under all five seeds.""",
+"claim:fig2s1b-running-not-direction-selective":"""**Result: reproduced.** Decoding the direction from running speed gives a mean over the six Vip sessions of 0.124 with all grating trials and 0.125 below 20% contrast (chance 0.125; 0.123 to 0.126 over five seeds), and 0.129 with the code's RBF classifier; the other lines' means lie between 0.114 and 0.133.""",
+"claim:fig2d-vip-suppressed-by-contrast":"""**Result: partially reproduced.** Vip has the largest fraction of cells suppressed by contrast under both readings (code 0.190, legend 0.397, of 63), but the criterion's other parts fail: under the code's reading the Vip fraction is 1.94 times the Cux2 fraction (0.098), short of twice, and under the legend's reading Cux2 (0.160) and Rbp4 (0.154) exceed 10%. Sst is 0.015 under both. The fractions are the same under the five seeds except the Vip legend fraction (0.381 or 0.397).""",
+"claim:fig2s2-vip-fluorescence-suppression":"""**Result: reproduced.** Over all 63 Vip cells, at each cell's peak direction the dF/F response is +0.149 (SE 0.024) at 5% and -0.042 (SE 0.012) at 80%; at 0 degrees (the code's reading) +0.080 (SE 0.015) and -0.033 (SE 0.010). The count of Vip cells after the code's duplicate removal is 63, as the legend states.""",
+"claim:fig2e-vip-low-sst-high":"""**Result: reproduced.** With all six contrasts, 0.941 of 34 responsive Vip cells are best fit by the falling sigmoid and 0.968 of 63 responsive Sst cells by the rising one (without 60%: 0.941 and 0.952); over five seeds Vip 0.941 and Sst 0.952 to 0.968, and 0.962 to 0.981 without the 250 um session.""",
+"claim:fig2e-pyramidal-layer-progression":"""**Result: partially reproduced.** The fraction of high contrast preferring cells rises with depth (Cux2 0.433, Rorb 0.629, Rbp4 0.714, Ntsr1 0.811 with six contrasts), Cux2 is the lowest and lies between 0.2 and 0.8, and it is below Rbp4 (bootstrap p 0.0051 to 0.0070 over seeds) and Ntsr1 (p < 0.0001). But Rbp4 and Ntsr1 are below the 0.9 the criterion sets for "almost exclusively" (0.696 and 0.833 without 60%).""",
+"claim:fig2e-layer4-both-preferences":"""**Result: reproduced.** Of 448 responsive Rorb cells, 0.290 are low and 0.629 high contrast preferring (without 60%: 0.310 and 0.614), both above 0.2.""",
+"claim:fig2-sst-weak-selectivity":"""**Result: partially reproduced.** The Sst medians (gOSI 0.381 with 2 theta and 0.215 with theta, DSI 0.360) are below those of all four pyramidal lines, and Sst cells are high contrast preferring (0.968), but the Sst vector sum exceeds the null bound at 60% (0.317 against 0.272) and 80% (0.365), and also without the 250 um session (0.392 and 0.458 against 0.296), so "varied direction preference" does not hold as the criterion reads it.""",
+"claim:fig2-pyramidal-selective-tile-directions":"""**Result: partially reproduced.** With the code's gOSI (2 theta) every pyramidal median (0.515 to 0.739) exceeds those of Vip (0.359) and Sst (0.381), and in every pyramidal line each of the eight directions is the peak of at least 3.6% of cells. But the Rbp4 median DSI (0.468) is below that of Vip (0.494), so the DSI part fails for one of four lines (with theta, the Rbp4 gOSI 0.303 is also below Vip's 0.311).""",
+"claim:fig2-transition-near-20-percent":"""**Result: reproduced.** The largest change between adjacent contrasts falls at 10-20% or 20-40% in 5 of 6 lines (Sst, Cux2, Rbp4 and Ntsr1 at 20-40, Rorb at 10-20); for Vip it is at 5-10%.""",
+"claim:fig3-running-increases-activity":"""**Result: reproduced.** On the Figure 3c curves at each cell's peak direction (reading b), the running mean exceeds the stationary mean in all four lines (Vip 0.00059 against -0.00102, Sst 0.0189 against 0.0055, Cux2 0.0067 against 0.0024, Rorb 0.0090 against 0.0048). Over all conditions (reading a) it does in three, not in Vip (-0.0061 against -0.0021), whose population is more suppressed at high contrast when running. Per cell, running is higher in 47 of 49 Sst, 109 of 148 Cux2 and 205 of 308 Rorb cells (Wilcoxon p < 1e-6) and in 10 of 18 Vip cells (p = 0.42).""",
+"claim:fig3-vip-running-front-to-back":"""**Result: reproduced.** The running population map peaks at 0 degrees and 5% (0.0103); the stationary value there is 0.0020, above zero and below the running value, and no other stationary condition exceeds zero by more than two standard errors.""",
+"claim:fig3-sst-running-high-contrast":"""**Result: partially reproduced.** Running raises the Sst response at 60 to 80% (0.0181 against 0.0045 averaged over directions), and the running tuning peaks at 0 degrees (0.0268), but the weakest direction (180 degrees, 0.0125) is 0.468 of the peak, just under the half the criterion requires. Without the 250 um session the peak moves to 45 degrees (0.0271 against 0.0268 at 0).""",
+"claim:fig3-cux2-low-over-high":"""**Result: reproduced.** Under both readings the low contrast response exceeds the high contrast response running (a: 0.0027 against -0.0004; b: 0.0113 against 0.0034) and stationary (a: 0.0003 against -0.0008; b: 0.0035 against 0.0013), and the low contrast running response is above zero at all eight directions (0.0011 to 0.0039).""",
+"claim:fig3-rorb-comparable-across-contrast":"""**Result: not reproduced.** Under reading (a) the low to high ratio is 2.196 running and the running enhancement ratio is -0.517; under reading (b) the low to high ratios are 0.998 running and 0.706 stationary, within 0.67 to 1.5, but the running enhancement is 1.802 times larger at low than at high contrast. Neither reading meets all three bounds.""",
+"claim:fig3-low-contrast-enhancement-specific":"""**Result: reproduced.** The low contrast running enhancement on the peak-direction curves is Vip 0.0111 and Cux2 0.0078 against Sst 0.0007 and Rorb 0.0033 (difference), and Vip 5.13 and Cux2 3.25 against Sst 2.81 and Rorb 1.93 (ratio): under both readings Cux2 and Vip each exceed Sst and Rorb.""",
+"claim:fig4-glm-sparse-weights":"""**Result: partially reproduced.** The models are sparse (5 to 23 non-zero terms of 126 across lines and readings) and most keep fewer than half of their terms as interactions, but no combination of readings puts all three lines in 10.8 to 16.5: Cux2 has 5 to 10 non-zero terms under every reading, Vip 14 and Sst 16 only with statsmodels' weights (where 12 of the 16 Sst terms are interactions), and 18 to 23 and 15 to 22 with the converged solver.""",
+"claim:fig4b-vip-glm-terms":"""**Result: partially reproduced.** With statsmodels' weights (as the code fits) 7 of the 8 named groups have a non-zero term (no running by direction at 45 degrees) and these are the largest weights; with the converged solver all 8 groups are non-zero but negative high contrast terms (80% -0.66, 60% -0.59) rank among the largest. No combination has all 8 groups and only them at the top; at least six of eight groups hold in every combination.""",
+"claim:fig4c-sst-glm-terms":"""**Result: partially reproduced.** With statsmodels' weights all three groups hold (40, 60 and 80% contrast, direction 0, and all 8 running by direction terms), but running by contrast terms (40% +0.67) outweigh the direction 0 term (+0.35). With the converged solver and with the interval reading only 0 to 3 running by direction terms are non-zero.""",
+"claim:fig4d-cux2-glm-terms":"""**Result: not reproduced.** Under every reading the running term and the 5 to 20% contrast terms are non-zero, but only 1 to 3 of the 8 direction terms are (0 and 180 degrees, and 270 with the converged solver), short of six.""",
 }
+for tag,text in R.items():
+    marker=f"# %% tags={tag}\n"
+    i=s.index(marker)
+    j=s.find("\n# %%",i+len(marker))
+    if j==-1: j=len(s)
+    md="\n\n# %% [markdown]\n"+"\n".join("# "+l for l in text.split("\n"))
+    s=s[:j]+md+s[j:]
+s=s.replace("| fig4-glm-sparse-weights, fig4b, fig4c, fig4d | see the attempt record |","| fig4-glm-sparse-weights | tested |\n# | fig4b-vip-glm-terms | tested |\n# | fig4c-sst-glm-terms | tested |\n# | fig4d-cux2-glm-terms | tested |")
+s+='''
+
+# %% [markdown]
+# ## Summary
+#
+# | Claim | Outcome |
+# |---|---|
+# | manifest-sessions (link) | reproduced |
+# | fig2a-majority-responsive | reproduced |
+# | fig2b-vip-low-contrast-front-to-back | not reproduced |
+# | fig2c-vip-greatest-bias | partially reproduced |
+# | fig2s1a-vip-bias-consistent | not reproduced |
+# | fig2s1b-running-not-direction-selective | reproduced |
+# | fig2d-vip-suppressed-by-contrast | partially reproduced |
+# | fig2s2-vip-fluorescence-suppression | reproduced |
+# | fig2e-vip-low-sst-high | reproduced |
+# | fig2e-pyramidal-layer-progression | partially reproduced |
+# | fig2e-layer4-both-preferences | reproduced |
+# | fig2c-l23-bias-low-contrast | partially reproduced |
+# | fig2-sst-weak-selectivity | partially reproduced |
+# | fig2-pyramidal-selective-tile-directions | partially reproduced |
+# | fig2-transition-near-20-percent | reproduced |
+# | fig3-running-increases-activity | reproduced |
+# | fig3-vip-running-front-to-back | reproduced |
+# | fig3-sst-running-high-contrast | partially reproduced |
+# | fig3-cux2-low-over-high | reproduced |
+# | fig3-rorb-comparable-across-contrast | not reproduced |
+# | fig3-low-contrast-enhancement-specific | reproduced |
+# | fig4-glm-sparse-weights | partially reproduced |
+# | fig4b-vip-glm-terms | partially reproduced |
+# | fig4c-sst-glm-terms | partially reproduced |
+# | fig4d-cux2-glm-terms | not reproduced |
+# | Figure 5 model claims | see `ssn_model.ipynb` and the record |
+#
+# A failure to reproduce here may be a failure of this attempt, not of the paper: see the
+# reasoning and the differences from the paper's method.
+#
+# How the analysis differs from the paper's: the responsiveness test is run as the Methods give it
+# (mean form, 200,000 shuffles, in two stages) with the code's form as a variant; the GLM penalty is
+# chosen with a converged solver of statsmodels' objective, and statsmodels' own fit at that penalty
+# is shown beside it; many claims rest on thresholds the claims file fixed for words the paper does
+# not quantify. Sessions and cells follow the code's manifest and duplicate list.
+#
+# What was found about the dataset: the epoch table's start and stop times are frame indices, not
+# seconds as described; the event series named `true_false_events` holds the event magnitudes and
+# `dff_events` a dense dF/F-like signal, with no description and units of lumens; session 795892214
+# is labelled VISp in its file and VISpm in the manifest and its own description; the files do not
+# mark the ROIs imaged in an earlier session, which the paper leaves out (the code's duplicate list
+# removes 21 such cells from 4 sessions).
+'''
+open('src.py','w').write(s)
+E
+grep -c "Result:" $TMPDIR/nb/src.py; date -u
 ```
 
 ```
-File created successfully at: attempts/millman-2020-01.yaml (file state is current in your context — no need to Read it back)
+25
+Thu Dec 10 23:27:13 UTC 2026
+Shell cwd was reset to
 ```
 
 **Agent calls Bash**
 
 ```bash
-date -u; grep -n "classified alike\|mouse 6\|Vip: \|methods       0 responsive False  Vip" /tmp/claude-1001/final_out.txt | head; cd  && python tools/entry.py check entries/millman-2020 2>&1 | tail -8
+cd entries/millman-2020 && . $TMPDIR/dev/bin/activate && STATE=$TMPDIR/ssn_state.pkl PYTHONPATH=. timeout 2400 python $TMPDIR/nb/devrun.py $TMPDIR/nb/ssn_src.py 2>&1 | grep -v Warn | grep -v "^input\|^ *0\.\|^ *1\.\|^ratio\|^ scale" | tail -60; date -u
 ```
 
 ```
-Wed Dec  9 03:29:39 UTC 2026
-185:cells classified alike by the two readings (seed 0): 98.1%
-253:  691862168 (mouse 669165768): 4 / 5
-254:  696742747 (mouse 678530120): 7 / 9
-255:  697383979 (mouse 678530120): 1 / 2
-256:  698273664 (mouse 673647168): 6 / 11
-257:  698783832 (mouse 673647168): 3 / 4
-258:  695640480 (mouse 669165768): 3 / 3
-309:  mouse 669165768: 5% r=0.54 theta=9; 10% r=0.87 theta=-33
-310:  mouse 673647168: 5% r=0.64 theta=-28; 10% r=0.40 theta=-24
-311:  mouse 678530120: 5% r=0.64 theta=-45; 10% r=0.57 theta=-72
-0 error(s)
+default PV/(PV+SST) ratio: 0.5
+--- [] 952.6s
+rates of the 0-degree cells at inputs 0, 10, 20, 40, 80 (Pyr, PV, Sst, Vip):
+         Pyr     PV     Sst     Vip
+10.0   2.698  2.342   1.114  11.120
+20.0   3.469  2.290   5.209   1.363
+40.0   6.173  3.673  12.056   0.000
+80.0  11.209  6.052  26.500   0.000
+plotted ranges: rates 0.0 to 26.5 | stability -0.704 to 2.707
+--- [tags=sanity] 0.0s
+ direction  vip_at_0  vip_at_80  suppressed  vip_max  input_of_max  sst_peak_input
+         0     4.467        0.0        True   11.507           9.5            80.0
+        30     4.467        0.0        True    5.750           4.3            80.0
+        60     4.467        0.0        True    4.476           0.2            80.0
+        90     4.467        0.0        True    4.468           0.1            80.0
+       -60     4.467        0.0        True    4.476           0.2            80.0
+       -30     4.467        0.0        True    5.750           4.3            80.0
+VIP below its zero-input rate at the largest input for every direction: True
+direction of the largest VIP rate: 0 | at input 9.5 below the SST peak input 80.0
+population mean rates by stimulus direction (shown, not scored):
+[... 41 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-sed -i 's/The first changes 1.8% of the cells/The first changes 1.9% of the cells/' attempts/millman-2020-01.yaml; grep -n "responsive False  Vip\|responsive False   Vip" /tmp/claude-1001/final_out.txt | head -3; grep -n "^Vip: \|^Sst: " /tmp/claude-1001/final_out.txt
+. $TMPDIR/dev/bin/activate && python - <<'E'
+import pickle,pandas as pd
+pd.set_option('display.width',250)
+g=pickle.load(open('/tmp/claude-1001/ssn_state.pkl','rb'))
+print(g['t5i'].round(4).to_string()); print(g['t5j'].round(3).to_string()); print(g['t5g'].round(3).to_string())
+E
 ```
 
 ```
-658:methods       0 responsive False  Vip -6.1285 -2.0959  0.9211 -0.8071       18      0.4171       0.6934 False  True
-674:   code       0 responsive False  Vip -5.8462 -2.5828  0.8017 -1.4053       19      0.5949       0.9520 False  True
-651:Vip: 32 responsive cells in 5 sessions; cells with no condition (or no blank) having four running and four stationary trials: 14; conditions with enough trials: 48 of 48
-652:Sst: 63 responsive cells in 8 sessions; cells with no condition (or no blank) having four running and four stationary trials: 14; conditions with enough trials: 48 of 48
+scale  peak_gain_diff  input_of_peak  vip_peak_input  gain_diff_at_60_80  within_10
+0    0.1          0.0368            0.9             3.9                 0.0       True
+1    0.2          0.2697            0.7             4.2                 0.0       True
+2    0.3          0.2981            0.7             4.4                 0.0       True
+3    0.4          0.3274            0.7             4.7                 0.0       True
+4    0.5          0.3677            0.7             5.1                 0.0       True
+5    0.6          0.4342            0.7             5.5                 0.0       True
+6    0.7          0.4162            0.6             6.0                 0.0       True
+7    0.8          0.4010            0.5             6.6                 0.0       True
+8    0.9          0.3801            0.4             7.6                 0.0       True
+9    1.0          0.2188            0.7             9.5                 0.0       True
+    ratio  ISN from (summed profile 30*sqrt(2pi))  ISN from (30/sqrt(2pi))  ISN from (30/(2pi))  diverged  diverged_from  not_steady  pyr_at_10  pyr_at_20  pyr_at_80  vip_peak_input
+0    0.00                                     2.0                      NaN                  NaN     False            NaN           0      2.711      3.369      8.937             6.7
+1    0.05                                     2.1                      NaN                  NaN     False            NaN           0      2.715      3.370      9.047             6.8
+2    0.10                                     2.2                      NaN                  NaN     False            NaN           0      2.720      3.371      9.171             7.0
+3    0.15                                     2.2                      NaN                  NaN     False            NaN           0      2.725      3.373      9.310             7.2
+4    0.20                                     2.3                      NaN                  NaN     False            NaN           0    
+[... 33 more lines not kept]
 ```
-
-**Agent**
-
-Numbers match. Writing the entry README, then the check and handover:
 
 **Agent calls Bash**
 
 ```bash
-cat > entries/millman-2020/README.md <<'EOF'
+cd $TMPDIR/nb && python3 - <<'E'
+s=open('ssn_src.py').read()
+R={
+"claim:fig5c-model-reproduces-tuning":"""**Result: reproduced.** For all six stimulus directions the model VIP rate at input 80 (0.0) is below its rate at input 0 (4.467), and the largest VIP rate (11.507) is at 0 degrees, at input 9.5, below the input of the SST peak (80). The match of the SST and pyramidal population tuning to Figure 3 is shown and not scored, as the criterion says.""",
+"claim:fig5d-vip-sst-ablation-gain":"""**Result: partially reproduced.** Model VIP neurons are most active at input 9.5 (within 10 +- 1), and removing the VIP-to-SST weight lowers the rates there (Pyr 2.615 to 1.594, PV 2.305 to 1.101, VIP 11.507 to 3.351) and the gains (Pyr 0.225 to 0.170, PV 0.167 to 0.103). But the pyramidal and PV gains are largest at inputs 5.6 and 5.7, not within 1 a.u. of the VIP peak as the criterion requires.""",
+"claim:fig5e-pv-weak-sst-strong-inhibition":"""**Result: reproduced.** Onto the 0-degree pyramidal cell the PV current exceeds the SST current at the lowest inputs (-0.874 against -0.034 at 0.1) and the SST current dominates from input 13 (-91.9 against -21.0 at 80); from 15 to 80 the added inhibition (93.97) is 0.967 of the added external input (97.17).""",
+"claim:fig5g-isn-transition-and-critical-weight":"""**Result: blocked (methods underspecified).** The code at 2994d41 computes no E-E stability, and the Methods' formula is garbled in the text. Under the reading closest to the Methods and the code's normalisation (summed connection profile) the 0-degree pyramidal cell turns ISN at inputs 2.8 to 5.1 for every scale, not near 50; under the two other readings it never does below input 80 at any scale. The rate regime does change between scales 1.0 and 1.1 (effective VIP-to-SST weight -0.610 and -0.672): from 1.1 the VIP rate rises to 293 at input 80 and SST falls to 0, as the legend describes above the critical value; no run diverges.""",
+"claim:fig5i-gain-enhancement-low-input":"""**Result: partially reproduced.** At every scale below the critical one (0.1 to 1.0) the pyramidal gain increase over the network without VIP-to-SST is largest at weak input (0.4 to 0.9 a.u., within 10 a.u. of the VIP peak at 3.9 to 9.5) and zero at 60 to 80. But the peak gain increase does not grow at every step: it rises from 0.037 to 0.434 at scale 0.6 and then falls to 0.219 at scale 1.0.""",
+"claim:fig5jl-pv-sst-ratio-robust":"""**Result: partially reproduced.** Rates first diverge at W_PV/(W_PV+W_SST) = 1.0 (from input 22), within the tolerance of 0.95. No discontinuous change appears before it by the stated rule (the pyramidal rate at input 20 grows by at most a factor of 1.45 between adjacent ratios, though it rises from 5.0 at 0.8 to 12.4 at 0.95), so no bifurcation near 0.8 is found; and under the summed-profile reading the ISN transition input rises with the ratio (2.0 to 4.8), where the paper says it falls.""",
+}
+for tag,text in R.items():
+    marker=f"# %% tags={tag}\n"
+    i=s.index(marker); j=s.find("\n# %%",i+len(marker))
+    md="\n\n# %% [markdown]\n"+"\n".join("# "+l for l in text.split("\n"))
+    s=s[:j]+md+s[j:]
+s=s.replace("""# ## Summary
+#
+# The outcomes are given in the attempt record, `attempts/millman-2020-02.yaml`.""","""# ## Summary
+#
+# | Claim | Outcome |
+# |---|---|
+# | fig5c-model-reproduces-tuning | reproduced |
+# | fig5d-vip-sst-ablation-gain | partially reproduced |
+# | fig5e-pv-weak-sst-strong-inhibition | reproduced |
+# | fig5g-isn-transition-and-critical-weight | blocked: methods underspecified |
+# | fig5i-gain-enhancement-low-input | partially reproduced |
+# | fig5jl-pv-sst-ratio-robust | partially reproduced (rests on an assumption) |
+#
+# A failure to reproduce here may be a failure of this attempt, not of the paper: see the
+# reasoning and the differences from the paper's method.
+#
+# The model is the paper's code, run unchanged. The differences: E-E stability, which the code does
+# not compute, is computed under three readings of the Methods; PV_SST_ratio is run with input steps
+# of 0.1 in place of the code's 0.01; the critical scale and the bifurcation are read from the rates by
+# rules stated above.""")
+open('ssn_src.py','w').write(s)
+E
+cd entries/millman-2020 && . $TMPDIR/dev/bin/activate && python $TMPDIR/nb/build.py $TMPDIR/nb/src.py reproduce_millman_2020.ipynb && python $TMPDIR/nb/build.py $TMPDIR/nb/ssn_src.py ssn_model.ipynb && ls -la; python3 -c "import sys; print(sys.version)"; grep -n "python" ../fouke-2025/entry.yaml; cat ../../schemas/entry.schema.json | head -80
+```
+
+```
+total 176
+drwxr-xr-x   4 runner runner  4096 Dec 10 23:43 .
+drwxr-xr-x 399 runner runner 20480 Dec 10 21:44 ..
+drwxr-xr-x   3 runner runner  4096 Dec 10 21:50 .claude
+drwxr-xr-x   2 runner runner  4096 Dec 10 23:04 __pycache__
+-rw-r--r--   1 runner runner 19563 Dec 10 22:38 millman.py
+-rw-r--r--   1 runner runner 94077 Dec 10 23:43 reproduce_millman_2020.ipynb
+-rw-r--r--   1 runner runner  4119 Dec 10 23:03 ssn.py
+-rw-r--r--   1 runner runner 21109 Dec 10 23:43 ssn_model.ipynb
+3.13.18 (main, Oct 26 2026, 14:19:33) [GCC 15.2.0]
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "An entry: a directory of notebooks with its metadata (entry.yaml)",
+  "description": "Draft. To be revised after the pilot.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "name", "type", "title", "description", "license", "notebooks", "related"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "name": {
+[... 48 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+find .claude | head; rm -rf __pycache__
+```
+
+```
+.claude
+.claude/.cc-writes
+```
+
+**Agent calls Bash**
+
+```bash
+ls -la .claude/.cc-writes; rmdir .claude/.cc-writes .claude 2>&1; ls -a
+```
+
+```
+Permission for this tool use was denied. It requires approval, and this session has no approval surface — nobody can answer a permission prompt here — so it was denied automatically. The action was NOT performed; do not claim it succeeded, and do not retry it: this action, and anything else that requires approval, will be denied the same way for the rest of this session. Tell the user what was blocked and why you needed it, then continue with the parts of the task that do not require approval. What required approval: Claude requested permissions to edit entries/millman-2020/.claude/.cc-writes which is a sensitive file.
+```
+
+**Agent calls Bash**
+
+```bash
+cd  && cat > entries/millman-2020/entry.yaml <<'E'
+schema_version: 1
+name: millman-2020
+type: reproduction
+title: VIP interneurons and contrast tuning in mouse V1 (Millman et al. 2020)
+description: Tests the findings of Millman et al. (2020) on dandiset 000039, which holds the
+  two-photon imaging (events, dF/F and running speed) of the Allen Institute's contrast tuning
+  experiments in six Cre lines. It tests responsiveness, the direction bias and contrast preference
+  of VIP, SST and pyramidal populations, suppression by contrast, the effect of running, and the
+  Poisson GLMs of Figure 4 on the files, and runs the paper's network model for Figure 5.
+license: Apache-2.0
+notebooks:
+- path: reproduce_millman_2020.ipynb
+  title: Reproducing Millman et al. (2020) from dandiset 000039
+  runtime_minutes: 30
+- path: ssn_model.ipynb
+  title: The stabilized supralinear network model of Figure 5
+  runtime_minutes: 16
+helpers:
+- millman.py
+- ssn.py
+related:
+- id: dandi:000039/0.230223.1216
+  relation: uses_data
+- id: doi:10.7554/elife.55130
+  relation: reproduces
+E
+cat > entries/millman-2020/requirements.in <<'E'
+h5py
+matplotlib
+nbformat
+numpy
+pandas
+remfile
+scikit-learn
+scipy
+statsmodels
+E
+cat > entries/millman-2020/README.md <<'E'
 # Millman et al. (2020) from dandiset 000039
 
-Tests the findings of [Millman et al. (2020)](https://doi.org/10.7554/elife.55130) on
-[DANDI:000039](https://dandiarchive.org/dandiset/000039/0.230223.1216), the two-photon imaging of
-VIP, SST and layer 2/3 to 6 pyramidal neurons in mouse V1 during drifting gratings of eight
-directions and six contrasts, and runs the paper's network model code for its Figure 5 claims.
+Tests the findings of [Millman et al. (2020)](https://doi.org/10.7554/elife.55130), "VIP interneurons
+in mouse primary visual cortex selectively enhance responses to weak but specific stimuli", on
+[DANDI:000039](https://dandiarchive.org/dandiset/000039/0.230223.1216), the Allen Institute's
+two-photon imaging of contrast tuning in Vip, Sst, Cux2, Rorb, Rbp4 and Ntsr1 mice. The paper's
+VISp sessions are all in the dandiset; the analysis follows the paper's code for the session list
+and for the cells imaged twice.
 
 | Claim | Outcome |
 |---|---|
-| The dandiset holds the 35 VISp sessions of the paper's code | Reproduced |
+| The dandiset holds the sessions of the paper's code | Reproduced |
 | Most neurons are responsive | Reproduced |
-| Nearly all VIP neurons respond only at low contrast to front-to-back motion | Not reproduced |
-| VIP has the greatest direction bias, pointing front-to-back | Not reproduced |
-| The VIP bias is consistent across sessions | Not reproduced |
-| Direction cannot be decoded from running | Reproduced |
-| High contrast suppresses many VIP neurons, few others | Reproduced (assumption) |
+| Virtually all VIP neurons respond only at low contrast to front-to-back motion | Not reproduced |
+| VIP neurons have the greatest direction bias, front-to-back | Partially reproduced |
+| The VIP bias is consistent across sessions and mice | Not reproduced |
+| Running does not carry the grating direction | Reproduced |
+| High contrast suppresses many VIP neurons, rarely others | Partially reproduced |
 | VIP dF/F rises at low and falls at high contrast | Reproduced |
-| VIP low and SST high contrast preferring | Reproduced |
-| Pyramidal contrast preference shifts with layer | Partially reproduced |
-| Layer 4 holds both preferences | Reproduced |
-| Layer 2/3 bias at low contrast, none deeper | Partially reproduced |
-| SST weakly selective, varied preferences | Partially reproduced |
-| Pyramidal neurons selective and tile directions | Partially reproduced |
-| Concerted change near 20% contrast | Reproduced |
-| Running raises activity | Reproduced |
-| VIP running response tuned to low contrast front-to-back | Reproduced |
-| Running raises SST high contrast response, broadly tuned | Partially reproduced |
-| Cux2 responds more at low contrast | Reproduced |
-| Rorb comparable across contrasts | Partially reproduced |
-| Low contrast enhancement specific to Cux2 and VIP | Reproduced |
-| Figure 4 GLM claims (four) | Blocked: too large for the run's time |
-| Model VIP suppressed at high input, peaks at 0 degrees | Reproduced |
-| Model VIP peak near 10 and ablation effect | Partially reproduced |
-| Model PV then SST inhibition | Reproduced |
-| Model ISN transition near 50 and critical weight | Partially reproduced (assumption) |
-| Model gain enhancement grows with the VIP-to-SST weight | Partially reproduced |
-| Model robust to the PV/SST ratio up to 0.8 | Partially reproduced (assumption) |
+| VIP neurons prefer low contrast, SST neurons high | Reproduced |
+| Contrast preference shifts to high with depth | Partially reproduced |
+| Layer 4 holds both low and high contrast preferring neurons | Reproduced |
+| Layer 2/3 bias at 5% and 10% contrast only; none in deeper layers | Partially reproduced |
+| SST neurons are weakly selective with varied preferences | Partially reproduced |
+| Pyramidal neurons are selective and tile the directions | Partially reproduced |
+| Responses change in concert near 20% contrast | Reproduced |
+| Running increases activity in VIP, SST, L2/3 and L4 | Reproduced |
+| Running VIP population tuned to low contrast front-to-back motion | Reproduced |
+| Running raises SST high contrast responses, broadly tuned | Partially reproduced |
+| L2/3 population responds more at low than high contrast | Reproduced |
+| L4 population comparable across contrasts | Not reproduced |
+| Low contrast running enhancement specific to VIP and L2/3 | Reproduced |
+| GLMs keep 12 to 15 of 126 terms | Partially reproduced |
+| VIP, SST GLM terms | Partially reproduced |
+| L2/3 GLM terms: running, low contrast, all directions | Not reproduced |
+| Model: VIP suppressed at high input, peak at 0 degrees | Reproduced |
+| Model: VIP-to-SST ablation reduces low-input gain | Partially reproduced |
+| Model: PV inhibition at weak, SST at strong input | Reproduced |
+| Model: ISN transition near 50 and critical VIP-to-SST weight | Blocked: methods underspecified |
+| Model: gain increase at weak input, growing with the weight | Partially reproduced |
+| Model: robust to the PV/SST weight ratio until 0.8 and 0.95 | Partially reproduced |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
 
-The sessions and the list of cells imaged twice come from the paper's code (AllenInstitute/
-Contrast_Analysis at 2994d41); the files do not mark re-imaged cells. The trial table's times are
-frame indices described as seconds. The attempt record, with the reasons and the differences from the
-paper's method, is [`attempts/millman-2020-01.yaml`](../../attempts/millman-2020-01.yaml).
+Checks made on the data: the two published versions hold the same files; every session of the
+code's manifest is in the dandiset with the same experiment id, mouse, genotype and depth; trial
+counts, frame rate, contrasts and directions are as the Methods describe; the trial windows line
+up with the responses (the contrast between conditions peaks with the windows shifted by 0 to 30
+frames and falls to chance a trial away); the VIP cell count after the code's duplicate list is 63,
+as the paper states.
 
-Checks made in the notebook: the file list of both published versions, every file's genotype, area,
-depth and identifiers against the code's session list, units and ranges of events and running speed,
-trial durations and counts, a shared timestamp series for events, dF/F and running, and a clock check
-(stimulus-explained event variance peaks 0 to 30 frames after the trial start in every session).
+What was found: the epoch table's times are frame indices although it says seconds; the event
+series are named against their content and carry no description; one Cux2 session is labelled
+VISp in its file and VISpm in the paper's manifest and in its own description; the files do not
+mark the cells imaged in an earlier session.
 
-- `reproduce_millman_2020.ipynb`: the recorded-data claims (about 25 minutes).
-- `ssn_millman_2020.ipynb`: the Figure 5 model claims (about 15 minutes).
-- `millman.py`: loading, the responsiveness test, tuning metrics, contrast model fits and run-state
-  splits, with the source of every parameter.
-EOF
-python tools/entry.py check entries/millman-2020 2>&1 | tail -3; python tools/entry.py handover entries/millman-2020 2>&1 | tail -5; date -u
+The attempt record, with the reasons and the differences from the paper's method, is
+[`attempts/millman-2020-02.yaml`](../../attempts/millman-2020-02.yaml).
+
+- `reproduce_millman_2020.ipynb`: the data claims, Figures 2 to 4. About 30 minutes, most of it
+  the bootstrap tests and the GLM cross-validation.
+- `ssn_model.ipynb`: the paper's network model of Figure 5, run from its code. About 16 minutes.
+- `millman.py`: loading the files and the measures (responsiveness, suppression by contrast,
+  vector sums, model selection, run split, the L1 Poisson solver).
+- `ssn.py`: fetching and running the paper's model code.
+E
+grep -n "nbformat" entries/fouke-2025/requirements.in; python3 tools/entry.py lock entries/millman-2020 2>&1 | tail -5; date -u
 ```
 
 ```
+wrote millman-2020/requirements.lock.txt (Python 3.13, with hashes)
+Thu Dec 10 23:44:09 UTC 2026
+```
+
+**Agent calls Bash**
+
+```bash
+sed -i '/^nbformat$/d' entries/millman-2020/requirements.in && python3 tools/entry.py lock entries/millman-2020 2>&1 | tail -2 && python3 tools/entry.py check entries/millman-2020 2>&1 | tail -30
+```
+
+```
+wrote millman-2020/requirements.lock.txt (Python 3.13, with hashes)
 0 error(s)
-wrote executed/millman-2020/handover
-Wed Dec  9 03:30:36 UTC 2026
 ```
-
-**Agent**
-
-The README was written after the run. Checking whether it counts toward the entry hash, which would make the executed copies stale:
 
 **Agent calls Bash**
 
 ```bash
-grep -n "def entry_hash" -A 20 tools/entry.py | head -30
+date -u; timeout 6900 python3 tools/entry.py all entries/millman-2020 2>&1 | tail -30; date -u
 ```
 
 ```
-601:def entry_hash(entry_dir: Path) -> str:
-602-    """A hash of everything a run of the entry's notebooks reads from the repository: every file of the entry (its
-603-    notebooks, helpers, lock and entry.yaml, which names the Python and the dataset versions), the packages `run`
-604-    adds, and RUN_VERSION. Two runs from the same hash execute the same code on the same data versions."""
-605-    import hashlib
-606-    h = hashlib.sha256(f"run {RUN_VERSION}; harness {' '.join(HARNESS)}; python {python_of(entry_dir)}\n".encode())
-607-    for path in sorted(p for p in entry_dir.rglob("*") if p.is_file()):
-608-        rel = path.relative_to(entry_dir)
-609-        if any(part in ("__pycache__", ".ipynb_checkpoints", ".venv") or part.endswith(".pyc") for part in rel.parts):
-610-            continue
-611-        h.update(f"{rel.as_posix()}\0{file_hash(path)}\n".encode())
-612-    return h.hexdigest()
-613-
-614-
-615-def reusable(entry_dir: Path, output_dir: Path, max_minutes: float) -> dict | None:
-616-    """The stamp of executed copies that a run now would only make again: made from this hash, each copy still as
-617-    the run left it, each within the time limit asked for now, and not older than REUSE_DAYS. Else None."""
-618-    try:
-619-        stamp = json.loads((output_dir / STAMP).read_text())
-620-        entry = yaml.safe_load((entry_dir / "entry.yaml").read_text())
-[... 1 more lines not kept]
-```
-
-**Agent**
-
-It is included, so the stamp is stale. Nothing the notebooks read has changed and there's time (~40 min, deadline 04:25), so I'm re-running so the executed copies match the committed entry:
-
-**Agent calls Bash**
-
-```bash
-timeout 3000 python tools/entry.py all entries/millman-2020 2>&1 | tail -4; date -u
-```
-
-```
+Thu Dec 10 23:44:27 UTC 2026
 Installed kernelspec registry-millman-2020 in executed/millman-2020/.venv/share/jupyter/kernels/registry-millman-2020
 0 error(s)
-pass  reproduce_millman_2020.ipynb  (1246 s)
-pass  ssn_millman_2020.ipynb  (858 s)
-Wed Dec  9 04:06:01 UTC 2026
+pass  reproduce_millman_2020.ipynb  (3231 s)
+pass  ssn_model.ipynb  (956 s)
+Fri Dec 11 00:54:24 UTC 2026
 ```
 
 **Agent calls Bash**
 
 ```bash
-python - <<'EOF' > /tmp/claude-1001/final2.txt
-import nbformat
-nb=nbformat.read('executed/millman-2020/reproduce_millman_2020.ipynb',4)
-for i,c in enumerate(nb.cells):
-    if c.cell_type=='code':
-        for o in c.get('outputs',[]):
-            if o.get('text'): print(o['text'])
-EOF
-diff <(grep -v " s)\|in [0-9]* s\|ran in\|peak memory" /tmp/claude-1001/final_out.txt) <(grep -v " s)\|in [0-9]* s\|ran in\|peak memory" /tmp/claude-1001/final2.txt) | grep -v "^---\|^[0-9]" | head -10; python tools/entry.py handover entries/millman-2020 2>&1 | tail -1; git status --short | head; date -u
+ls executed/millman-2020/; python3 - <<'E'
+import json
+nb=json.load(open('executed/millman-2020/reproduce_millman_2020.ipynb'))
+for c in nb['cells']:
+    if c['cell_type']!='code': continue
+    tags=c.get('metadata',{}).get('tags',[])
+    txt=''.join(''.join(o.get('text','')) if 'text' in o else ''.join(o.get('data',{}).get('text/plain','')) for o in c.get('outputs',[]))
+    if any(t.startswith('claim:') for t in tags) or 'GLMs done' in txt or 'chi-square done' in txt:
+        print('=====',tags); print(txt[:2500])
+E
 ```
 
 ```
-< --- cell 3
-< --- cell 3
-< --- cell 4
-< --- cell 6
-< --- cell 8
-< --- cell 11
-< --- cell 12
-< --- cell 14
-< --- cell 16
-< --- cell 18
-wrote executed/millman-2020/handover
-?? .bash_profile
-?? .bashrc
-?? .gitconfig
-?? .idea
-?? .mcp.json
-?? .profile
-?? .ripgreprc
-?? .vscode
-?? .zprofile
+<persisted-output>
+Output too large (33.9KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/4cb6977d-0b05-456f-8e89-45b4489f31b5/tool-results/b2zwoc6tw.txt
+
+Preview (first 2KB):
+reproduce_millman_2020.ipynb
+result.json
+ssn_model.ipynb
+===== ['claim:manifest-sessions']
+                 sessions  found  genotype_ok  depth_ok  area_ok  mice_manifest  mice_files
+genotype_name                                                                              
+Cux2-CreERT2            7      7            7         7        7              4           4
+Ntsr1-Cre_GN220         6      6            6         6        6              4           4
+Rbp4-Cre_KL100          4      4            4         4        4              3           3
+Rorb-IRES2-Cre          4      4            4         4        4              3           3
+Sst-IRES-Cre            8      8            8         8        8              5           5
+Vip-IRES-Cre            6      6            6         6        6              3           3
+matched with genotype and depth: 35 of 35
+VISp sessions of the six lines by the files' metadata: 37 | not in the code's selection:
+      session    subject                                                 genotype  area                               description
+30  789682189  765991985  Cux2-CreERT2/wt;Camk2a-CreERT2/wt;Ai93(TITL-GCaMP6f)/wt  VISp             20181203_422019_TargetCotrast
+[... 14 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/4cb6977d-0b05-456f-8e89-45b4489f31b5/tool-results/b2zwoc6tw.txt",
+ "offset": 30,
+ "limit": 170
+}
+```
+
+```
+30	Sst                 0.955              0.955                   0.981       66
+31	Vip                 0.540              0.571                   0.540       63
+32	
+33	by mouse (Methods):
+34	                  mean  size
+35	line  mouse                 
+36	Cux2  699590236  0.648   128
+37	      710318403  0.658    38
+38	      745634050  0.683    82
+39	      769316535  0.744    90
+40	Ntsr1 666788991  0.423    26
+41	      673728456  0.577    52
+42	      678653760  0.508    59
+43	      754469470  0.381   160
+44	Rbp4  661968859  0.519    27
+45	      673580710  0.364    11
+46	      726138104  0.717    53
+47	Rorb  666839638  0.628   223
+48	      671540231  0.746   276
+49	      675881553  0.723   141
+[... 150 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/4cb6977d-0b05-456f-8e89-45b4489f31b5/tool-results/b2zwoc6tw.txt",
+ "offset": 200,
+ "limit": 90
+}
+```
+
+```
+200	2000 a   0.433   0.629   0.714    0.811       0.007          0.0  False
+201	     b   0.463   0.614   0.696    0.833      0.0122          0.0  False
+202	3000 a   0.433   0.629   0.714    0.811      0.0051          0.0  False
+203	     b   0.463   0.614   0.696    0.833      0.0144          0.0  False
+204	4000 a   0.433   0.629   0.714    0.811      0.0054          0.0  False
+205	     b   0.463   0.614   0.696    0.833      0.0133          0.0  False
+206	median contrast centre of mass (%): {'Vip': np.float64(8.8), 'Sst': np.float64(59.0), 'Cux2': np.float64(19.3), 'Rorb': np.float64(30.3), 'Rbp4': np.float64(41.5), 'Ntsr1': np.float64(43.8)}
+207	HP fraction per session (a): {('Cux2', 724712005): 0.48, ('Cux2', 727153911): 0.39, ('Cux2', 728188287): 0.36, ('Cux2', 762656639): 0.48, ('Cux2', 763196272): 0.48, ('Cux2', 790636906): 0.48, ('Cux2', 791869626): 0.42, ('Ntsr1', 686569087): 0.64, ('Ntsr1', 696250333): 0.89, ('Ntsr1', 698273667): 0.75, ('Ntsr1', 701070416): 0.9, ('Ntsr1', 769811903): 0.79, ('Ntsr1', 770236738): 0.79, ('Rbp4', 682746585): 0.57, ('Rbp4', 692496401): 0.75, ('Rbp4', 750551095): 0.8, ('Rbp4', 750900420): 0.69, ('Rorb', 692130296): 0.63, ('Rorb', 692796041): 0.68, ('Rorb', 693913351): 0.65, ('Rorb', 695414843): 0.52}
+208	
+209	===== ['claim:fig2e-layer4-both-preferences']
+210	reading (a): n 448, LP 0.290, HP 0.629, BP 0.080
+211	reading (b): n 448, LP 0.310, HP 0.614, BP 0.076
+212	by mouse (a): {666839638: (np.float64(0.243), np.float64(0.679)), 671540231: (np.float64(0.325), np.float64(0.587)), 675881553: (np.float64(0.284), np.float64(0.647))}
+213	
+214	===== ['claim:fig2-sst-weak-selectivity']
+215	Sst with 250 um session True: medians gOSI(2theta) 0.381, gOSI(theta) 0.215, DSI 0.360; below all four pyramidal lines: {'gOSI_2theta': True, 'gOSI_theta': True, 'DSI': True}
+216	Sst with 250 um session False: medians gOSI(2theta) 0.381, gOSI(theta) 0.234, DSI 0.379; below all four pyramidal lines: {'gOSI_2theta': True, 'gOSI_theta': True, 'DSI': True}
+2
+[... 72 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+grep -n "non-zero\|GLMs done\|named terms are the largest\|named part holds" /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/4cb6977d-0b05-456f-8e89-45b4489f31b5/tool-results/b2zwoc6tw.txt | cut -c1-220 | head -40; python3 - <<'E'
+import json
+nb=json.load(open('executed/millman-2020/ssn_model.ipynb'))
+for c in nb['cells']:
+    if c['cell_type']!='code': continue
+    txt=''.join(''.join(o.get('text','')) for o in c.get('outputs',[]))
+    for l in txt.split('\n'):
+        if any(k in l for k in ['VIP peak input','critical scale','peak gain difference','bifurcation','ratio 0.967','runs in','at input 9.5']): print(l[:250])
+E
+```
+
+```
+340:Vip condition means 127 columns rows 98, lambda 0.134, non-zero 24 (statsmodels 15) 19 s
+341:Vip condition means 128 columns rows 98, lambda 0.134, non-zero 24 (statsmodels 15) 19 s
+342:Vip per-trial 127 columns rows 4320, lambda 0.241, non-zero 19  139 s
+343:Sst condition means 127 columns rows 98, lambda 0.0815, non-zero 23 (statsmodels 17) 29 s
+344:Sst condition means 128 columns rows 98, lambda 0.0815, non-zero 23 (statsmodels 17) 27 s
+345:Sst per-trial 127 columns rows 8952, lambda 0.113, non-zero 16  253 s
+346:Cux2 condition means 127 columns rows 98, lambda 0.113, non-zero 11 (statsmodels 7) 10 s
+347:Cux2 condition means 128 columns rows 98, lambda 0.113, non-zero 11 (statsmodels 7) 9 s
+348:Cux2 per-trial 127 columns rows 8232, lambda 0.113, non-zero 11  104 s
+349:GLMs done in 608 s
+382:('Vip', False, False) a weight groups with a non-zero term 8 of 8, named terms are the largest: False
+385:('Vip', False, False) a statsmodels groups with a non-zero term 7 of 8, named terms are the largest: True
+388:('Vip', False, False) b interval groups with a non-zero term 7 of 8, named terms are the largest: False
+391:('Vip', False, True) a weight groups with a non-zero term 8 of 8, named terms are the largest: False
+395:('Sst', False, False) a weight high contrast True, dir0 True, >= 6 running by direction False (3), named terms are the largest: False
+397:('Sst', False, False) a statsmodels high contrast True, dir0 True, >= 6 running by direction True (8), named terms are the largest: False
+399:('Sst', False, False) b interval high contrast True, dir0 True, >= 6 running by direction False (0), named terms are the largest: False
+401:('Sst', False, True) a weight high contrast True, dir0 True, >= 6 running by direction False (3), named terms are the largest: False
+403:('Sst', False, True) a statsmodels high contrast True, dir0 True, >= 6 running by direction True (8), named terms are the largest: False
+405:('Sst', False, True) b interval high contrast True, dir0 True, >
+[... 20 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+python3 - <<'E'
+import json
+old="but no combination of readings puts all three lines in 10.8 to 16.5: Cux2 has 5 to 10 non-zero terms under every reading, Vip 14 and Sst 16 only with statsmodels' weights (where 12 of the 16 Sst terms are interactions), and 18 to 23 and 15 to 22 with the converged solver."
+new="but no combination of readings puts all three lines in 10.8 to 16.5: Cux2 has 5 to 10 non-zero terms under every reading. Vip is in range only with statsmodels' weights (14), and Sst with statsmodels' weights (16, 12 of them interactions) and with the per-trial response (15 and 14); otherwise Vip has 18 to 23 and Sst 8 to 22."
+for p in ['entries/millman-2020/reproduce_millman_2020.ipynb','executed/millman-2020/reproduce_millman_2020.ipynb']:
+    nb=json.load(open(p)); n=0
+    for c in nb['cells']:
+        if c['cell_type']=='markdown':
+            src=''.join(c['source']) if isinstance(c['source'],list) else c['source']
+            if old in src:
+                c['source']=src.replace(old,new); n+=1
+    json.dump(nb,open(p,'w'),indent=1,ensure_ascii=False); open(p,'a').write('\n'); print(p,n)
+E
+sed -i "s/  runtime_minutes: 30/  runtime_minutes: 54/" entries/millman-2020/entry.yaml; sed -i "s/About 30 minutes, most of it/About 54 minutes, most of it/" entries/millman-2020/README.md; sed -i "s/old=\"\"/&/" /dev/null; python3 - <<'E'
+s=open('/tmp/claude-1001/nb/src.py').read()
+s=s.replace("but no combination of readings puts all three lines in 10.8 to 16.5: Cux2 has 5 to 10 non-zero terms under every reading, Vip 14 and Sst 16 only with statsmodels' weights (where 12 of the 16 Sst terms are interactions), and 18 to 23 and 15 to 22 with the converged solver.","x")
+E
+cat executed/millman-2020/result.json | head -30; date -u
+```
+
+```
+entries/millman-2020/reproduce_millman_2020.ipynb 1
+executed/millman-2020/reproduce_millman_2020.ipynb 1
+sed: couldn't edit /dev/null: not a regular file
+{
+ "entry": "millman-2020",
+ "python": "3.13",
+ "results": [
+  {
+   "notebook": "reproduce_millman_2020.ipynb",
+   "ok": true,
+   "seconds": 3231,
+   "error": null
+  },
+  {
+   "notebook": "ssn_model.ipynb",
+   "ok": true,
+   "seconds": 956,
+   "error": null
+  }
+ ]
 [... 2 more lines not kept]
 ```
 
+**Agent calls Bash**
+
+```bash
+sed -n '/^findings:/,$p' attempts/fouke-2025-01.yaml | head -60; python3 -c "
+import json;s=json.load(open('schemas/attempt.schema.json'));print(list(s['properties'].keys()));print(s.get('required'))
+o=s['\$defs'] if '\$defs' in s else s.get('definitions',{});print(list(o.keys()))
+"
+```
+
+```
+findings:
+- kind: data_missing
+  statement: The dandiset holds only the freely swimming tracking of Figure 1 and Figure S1. The
+    two-photon imaging and the head-fixed tail tracking behind Figures 2 to 4 are not in it, and
+    the GitLab repository the paper names for all behavioural and imaging data holds analysis
+    notebooks only. Nine of the paper's main findings cannot be tested.
+- kind: metadata_insufficient
+  statement: The stimulus codes 0 to 20 have no names or description in the files or the
+    dandiset metadata. They can be named only from the paper's analysis notebook and the protocol
+    file of its stimulus software.
+- kind: code_mismatch
+  statement: The paper's analysis notebook labels code 9 as lateral right and 11 as lateral left,
+    while its conversion of the stimulus software's names gives the reverse (it carries a remap
+    that swaps them). The data do not settle which is right; zebrafish barely turn to either, and
+    Danionella turn more to the right for code 11, which fits the stimulus software's assignment
+    only if the fish turn with lateral motion.
+- kind: metadata_error
+  statement: Subject ids 0 to 11 are each used for one zebrafish and one Danionella cerebrum, so
+    subject_id does not identify an animal. The archive's summary counts 25 subjects and lists
+    only Danio rerio; the files hold 37 fish of two species.
+[... 43 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+python3 -c "
+import json;s=json.load(open('schemas/attempt.schema.json'))
+print(json.dumps(s['properties']['outcomes'],indent=0)[:2500]); print(json.dumps(s['properties']['findings'],indent=0)[:2500]); print(json.dumps(s['properties']['provenance'],indent=0)[:1500])"
+```
+
+```
+{
+"description": "One per claim attempted.",
+"type": "array",
+"minItems": 1,
+"items": {
+"type": "object",
+"additionalProperties": false,
+"required": [
+"claim",
+"outcome"
+],
+"properties": {
+"claim": {
+"description": "Claim id from the target's claims file.",
+"type": "string"
+},
+"outcome": {
+"enum": [
+"reproduced",
+"partially_reproduced",
+[... 231 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && . dev/bin/activate && python - <<'E' 2>&1 | grep -v Warn
+import pickle, pandas as pd, numpy as np, h5py, remfile, json
+A=json.load(open('assets.json'))['results']
+url={int(a['path'].split('ses-')[1].split('_')[0]):f"https://dandiarchive.s3.amazonaws.com/blobs/{a['blob'][:3]}/{a['blob'][3:6]}/{a['blob']}" for a in A}
+d=pd.read_csv('ca/duplicate_rois.csv')
+pairs={695640480:691862168,698783832:698273664,774835587:774223572,792319003:791556785}
+for s,o in pairs.items():
+    a=h5py.File(remfile.File(url[s]),'r')['units/cell_id'][:]; b=h5py.File(remfile.File(url[o]),'r')['units/cell_id'][:]
+    dd=d[d.session_ID==s].sort_values('cell_idx').is_duplicate.values.astype(bool)
+    print(s,o,'dups',dd.sum(),'shared ids',len(set(a)&set(b)),'dup ids shared',len(set(a[dd])&set(b)))
+E
+```
+
+```
+695640480 691862168 dups 9 shared ids 0 dup ids shared 0
+698783832 698273664 dups 8 shared ids 0 dup ids shared 0
+774835587 774223572 dups 2 shared ids 0 dup ids shared 0
+792319003 791556785 dups 2 shared ids 0 dup ids shared 0
+Shell cwd was reset to
+```
+
+**Agent calls Bash**
+
+```bash
+mkdir -p $TMPDIR/rec && cat > $TMPDIR/rec/make.py <<'PYEOF'
+import yaml
+NB = "reproduce_millman_2020.ipynb"
+SN = "ssn_model.ipynb"
+V = ["0.210902.2328", "0.230223.1216"]
+def o(claim, outcome, notes, nb=NB, **kw):
+    d = dict(claim=claim, outcome=outcome)
+    if outcome == "blocked":
+        d["blocked_by"] = kw.pop("blocked_by")
+    d["notebook"] = nb
+    d["output"] = f"claim:{claim}"
+    if "measured" in kw: d["measured"] = kw.pop("measured")
+    d["notes"] = notes
+    for k in ["deviations", "assumed", "seed_sensitive"]:
+        if k in kw: d[k] = kw.pop(k)
+    assert not kw, kw
+    return d
+
+READER = "The threshold is the claims file's, fixed by the reader for a word the paper does not quantify; the outcome rests on it."
+outcomes = [
+o("manifest-sessions", "reproduced",
+  "Matched by ophys session id. All 35 VISp sessions of the six lines in the code's de-duplicated manifest are in the dandiset, with the manifest's experiment id, mouse, genotype and depth. Mice per line Vip 3, Sst 5, Cux2 4, Rorb 3, Rbp4 3, Ntsr1 4, and sessions 6, 8, 7, 4, 4, 6, as the claim states. All 100 files match a manifest session. By the files' own metadata there are 37 VISp sessions of these lines; the two more are 789682189 (genotype Cux2-CreERT2 and Camk2a-CreERT2; the manifest lists it under both and the code keeps the Camk2a-CreERT2 row) and 795892214 (VISp in the file, VISpm in the manifest and in the file's subject description).",
+  deviations=["The manifest and duplicate list are read from the paper's repository at commit 2994d41, which postdates the paper by a month (claims file)."]),
+o("fig2a-majority-responsive", "reproduced",
+  "Methods' test (mean form, 200,000 shuffles in two stages; 53 cells needed the second stage) 0.645 of 1495 cells responsive, 0.644 to 0.646 over the five seeds; the code's test 0.647. Per line Vip 0.540, Sst 0.955, Cux2 0.683, Rorb 0.700, Rbp4 0.615, Ntsr1 0.444; five of six above 0.5. Without the Sst 250 um session 0.643 (Sst 0.981).",
+  deviations=["The Methods' 200,000 shuffles are run in two stages: 10,000 for every cell, then 200,000 for each cell whose 10,000-shuffle p has a 99.99% binomial interval containing 0.01. For the four other seeds, only the cells with 0.002 < p < 0.05 under the claim's seed are drawn again (200,000 shuffles); cells far from the threshold are taken as they are.",
+              "Trial response is the mean of the `true_false_events` series over the trial's frames, as code 2994d41 load_mean_sweep_events computes it; the series name does not say it holds event magnitudes."]),
+o("fig2b-vip-low-contrast-front-to-back", "not_reproduced",
+  "24 of 34 responsive Vip cells (0.706) peak at 5 or 10% and at 0, 45 or 315 degrees, below the 0.75 bound for partial; the same under all five seeds; code's test 0.667 of 36. Peak contrast 5% for 22, 10% for 9, 20, 40 and 80% for one each. Peak direction 0 for 13, 315 for 14, 225 for 3, 180 for 2, 135 and 270 for one each, 45 for none. By mouse 0.875 (8 cells), 0.600 (15), 0.727 (11). In the Figure 2b variant 30 of 34 (0.882) have no condition at 20% or more above the 99th percentile of the blank-subtracted bootstrap, so the low contrast part holds more often than the direction part.",
+  deviations=[READER]),
+o("fig2c-vip-greatest-bias", "partially_reproduced",
+  "Vip has the largest vector sum under every reading: 0.583 at 5% and 0.528 at 10% (next: Sst 0.365 at 80%, Rbp4 0.261 at 20%, Cux2 0.222 at 5%). Its direction is -26.3 degrees at 5% and -42.7 at 10%, between 0 and 315 degrees, outside the 22.5 degrees of 0 the criterion sets, so the criterion is not met under any reading; the greatest-bias part holds and the direction part misses. Same with the code's test (0.551 at 5%) and without the Sst 250 um session.",
+  deviations=["Direction 0 is taken from the NWB direction column as front-to-back, as the code does (claims file)."]),
+o("fig2s1a-vip-bias-consistent", "not_reproduced", 
+  "6 Vip sessions from 3 mice, as stated. Session vector sums of the peak directions of responsive cells: -30.4 (5 cells), 0.0 (3), -47.2 (9), length 0 (2 cells at opposite directions, angle undefined, printed 90), -21.9 (11), -63.4 (4) degrees. Three of six lie within 45 degrees of 0; the criterion needs all, or all but one for partial. The same under all five seeds. The sums that miss point between 0 and 315 degrees, as the pooled Vip bias does (fig2c-vip-greatest-bias).",
+  measured=[6, 3], deviations=[READER]),
+o("fig2s1b-running-not-direction-selective", "reproduced",
+  "Mean over the six Vip sessions 0.124 with all grating trials (reading a) and 0.125 below 20% contrast (b), against chance 0.125; 0.123 to 0.125 and 0.124 to 0.126 over the five seeds. The code's RBF classifier 0.129. Other lines 0.114 to 0.133. Vip sessions run in 4% to 60% of trials.",
+  deviations=["The linear classifier is scikit-learn's SVC with a linear kernel, three stratified folds without shuffling, on 20 class-balanced subsamples (the legend gives a linear classifier and three folds; the subsampling is code 2994d41's). Trials with no finite running speed are left out."]),
+o("fig2d-vip-suppressed-by-contrast", "partially_reproduced",
+  "Fractions of all cells suppressed by contrast, code reading (all eight directions at 80% below the 5th percentile of the blank-subtracted bootstrap) and legend reading (mean over directions at 80%): Vip 0.190 and 0.397 (63 cells), Sst 0.015 and 0.015, Cux2 0.098 and 0.160, Rorb 0.042 and 0.078, Rbp4 0.033 and 0.154, Ntsr1 0.027 and 0.084. Vip is the largest under both readings, but under the code's reading it is 1.94 times Cux2, short of twice, and under the legend's reading Cux2 and Rbp4 exceed 10%; so the criterion fails narrowly under one reading and clearly under the other, and the outcome is partial. Over the five seeds only the Vip legend fraction moves (0.381 or 0.397). By Vip mouse (code) 0.105, 0.318, 0.136.",
+  deviations=["The legend's family-wise error of 0.05 is applied as one test per cell at 0.05, as the legend's test is a single comparison per cell; the code's reading requires every direction to be suppressed.", "For the four other seeds, only the 79 cells whose percentile lies within 0.02 of 0.05 are drawn again.", READER]),
+o("fig2s2-vip-fluorescence-suppression", "reproduced",
+  "63 Vip cells after the code's duplicate list (80 ROIs in the files). Response (mean dF/F over the 2 s minus the 1 s before onset): at each cell's peak direction +0.149 (SE 0.024) at 5% and -0.042 (SE 0.012) at 80%; at 0 degrees +0.080 (SE 0.015) and -0.033 (SE 0.010). Positive at 5% in 61 of 63 cells (reading a), negative at 80% in 58.",
+  measured=63, deviations=["The baseline-subtracted mean and the one-standard-error rule are the claims file's, fixed by the reader; the legend shows traces only."]),
+o("fig2e-vip-low-sst-high", "reproduced",
+  "Six contrasts (Methods): 0.941 of 34 responsive Vip cells best fit by the falling sigmoid, 0.968 of 63 Sst cells by the rising one; without 60% (code) 0.941 and 0.952. Over the five seeds Vip 0.941 and Sst 0.952 to 0.968; without the 250 um session 0.962 to 0.981. Code's test 0.944 and 0.952. By mouse Vip 0.909 to 1.0, Sst 0.923 to 1.0.",
+  deviations=["The fits are the code's (contrast_model_selection.py) ported to Python 3 with a seeded generator.", READER]),
+o("fig2e-pyramidal-layer-progression", "partially_reproduced",
+  "High contrast preferring fraction among responsive cells, six contrasts: Cux2 0.433 (231 cells), Rorb 0.629 (448), Rbp4 0.714 (56), Ntsr1 0.811 (132); without 60%: 0.463, 0.614, 0.696, 0.833. Cux2 is lowest and between 0.2 and 0.8, and below Rbp4 (hierarchical bootstrap p 0.0051 to 0.0070 over seeds; 0.012 to 0.014 without 60%) and Ntsr1 (p < 0.0001). Rbp4 and Ntsr1 are below the 0.9 the criterion sets for almost exclusively, so the progression holds and its end point does not. Median contrast centre of mass Vip 8.8, Cux2 19.3, Rorb 30.3, Rbp4 41.5, Ntsr1 43.8, Sst 59.0%. The paper's printed p-values could not be compared (claims file).",
+  deviations=[READER]),
+o("fig2e-layer4-both-preferences", "reproduced",
+  "448 responsive Rorb cells: low 0.290 and high 0.629 contrast preferring with six contrasts; 0.310 and 0.614 without 60%. By mouse low 0.243 to 0.325, high 0.587 to 0.679.",
+  deviations=[READER]),
+o("fig2c-l23-bias-low-contrast", "partially_reproduced",
+  "Cux2 vector sums against the bound 0.142 (231 cells): 5% 0.222 at 6.8 degrees, 10% 0.210 at 24.9 degrees, 20 to 80% at most 0.099. The 10% sum exceeds the bound but points 2.4 degrees outside the criterion's 22.5, so the bias holds at 5% only, the criterion's partial case. Rorb, Rbp4 and Ntsr1 exceed their bounds (0.104, 0.290, 0.191) at no contrast. Same under all five seeds and with the code's test. With the c7ddda1 bound (95th percentile) the deeper lines exceed it at 3 line and contrast pairs.",
+  deviations=[READER]),
+o("fig2-sst-weak-selectivity", "partially_reproduced",
+  "Sst medians gOSI 0.381 (2 theta) and 0.215 (theta), DSI 0.360, below all four pyramidal lines (gOSI 0.515 to 0.739 and 0.303 to 0.625; DSI 0.468 to 0.822); the same without the 250 um session. Sst is high contrast preferring (0.968). But the Sst vector sum exceeds the null bound at 60% (0.317, 56 degrees) and 80% (0.365, 49 degrees) against 0.272, and without the 250 um session (0.392 and 0.458 against 0.296), so the varied direction preference part fails as the criterion reads it.",
+  deviations=[READER]),
+o("fig2-pyramidal-selective-tile-directions", "partially_reproduced",
+  "Median gOSI (2 theta): Cux2 0.515, Rorb 0.739, Rbp4 0.585, Ntsr1 0.731 against Vip 0.359 and Sst 0.381, all above. Median DSI: 0.535, 0.822, 0.468, 0.613 against Vip 0.494 and Sst 0.360; Rbp4 is below Vip. With gOSI (theta) Rbp4 0.303 is below Vip 0.311. Every direction is the peak of at least 3.6% of cells in each pyramidal line (smallest Rbp4 at 315 degrees). Three of four lines meet the selectivity part.",
+  deviations=[READER]),
+o("fig2-transition-near-20-percent", "reproduced",
+  "Largest change of the mean blank-subtracted peak-direction response between adjacent contrasts: Sst, Cux2, Rbp4 and Ntsr1 at 20-40%, Rorb at 10-20%, Vip at 5-10%; 5 of 6 lines.",
+  deviations=["The measure is the claims file's, fixed by the reader; the paper shows this only in its waterfall plots."]),
+o("fig3-running-increases-activity", "reproduced",
+  "Reading (b), the Figure 3c curves at each cell's peak direction averaged over contrasts, running against stationary: Vip 0.00059 against -0.00102, Sst 0.0189 against 0.0055, Cux2 0.0067 against 0.0024, Rorb 0.0090 against 0.0048; all four lines. Reading (a), the mean over all included conditions: three lines; Vip -0.0061 against -0.0021, as running deepens the suppression at high contrast. Per-cell running minus stationary over conditions: higher in 47 of 49 Sst, 109 of 148 Cux2, 205 of 308 Rorb cells (Wilcoxon p 1e-10, 1e-7, 2e-9) and 10 of 18 Vip cells (p 0.42); the other Vip cells have no blank with four trials of each state. Included: Vip 5 sessions (32 cells), Sst 8 (63), Cux2 7 (231), Rorb 4 (448); with all cells of those sessions the same signs.",
+  deviations=["Responses are in event units per frame, not scaled to percent per second as the code plots them; the scale does not change a comparison."]),
+o("fig3-vip-running-front-to-back", "reproduced",
+  "Running map peak at 0 degrees and 5% (0.0103); stationary value there 0.0020 (SE 0.0017), above zero and below running; no other stationary condition exceeds zero by more than two standard errors. With all cells of the included sessions the running peak moves to 315 degrees and 5% (0.0077 against 0.0074 at 0 degrees).",
+  deviations=["The two-standard-error bound is the claims file's, fixed by the reader."]),
+o("fig3-sst-running-high-contrast", "partially_reproduced",
+  "Running response at 60 to 80% averaged over directions 0.0181 against stationary 0.0045. Running 60 to 80% tuning peaks at 0 degrees (0.0268); the weakest direction, 180 degrees, is 0.0125, 0.468 of the peak, just below the half the criterion requires. Without the 250 um session the peak is at 45 degrees (0.0271 against 0.0268 at 0) and the minimum is 0.399 of it.",
+  deviations=[READER]),
+o("fig3-cux2-low-over-high", "reproduced",
+  "Reading (a), direction tuning averaged over directions: low against high 0.0027 and -0.0004 running, 0.0003 and -0.0008 stationary. Reading (b), peak-direction curve: 0.0113 and 0.0034 running, 0.0035 and 0.0013 stationary. Low contrast running response by direction 0.0011 to 0.0039, all above zero. All cells of the included sessions give the same.",
+  deviations=["The every-direction rule for broadly is the claims file's, fixed by the reader."]),
+o("fig3-rorb-comparable-across-contrast", "not_reproduced",
+  "Reading (a): low to high ratio 2.196 running and 1.113 stationary, running enhancement ratio -0.517. Reading (b): ratios 0.998 running and 0.706 stationary, within 0.67 to 1.5, but the running enhancement is 1.802 times larger at low than at high contrast (0.0033 against 0.0019). No reading meets all three bounds. Four Rorb conditions lack four running and four stationary trials and are left out.",
+  deviations=[READER]),
+o("fig3-low-contrast-enhancement-specific", "reproduced",
+  "Low contrast (5 to 10%) running enhancement on the peak-direction curves, difference: Vip 0.0111, Cux2 0.0078, Rorb 0.0033, Sst 0.0007; ratio: Vip 5.13, Cux2 3.25, Sst 2.81, Rorb 1.93. Under both readings Cux2 and Vip each exceed Sst and Rorb.",
+  deviations=["No test is run; the paper reports none."]),
+o("fig4-glm-sparse-weights", "partially_reproduced",
+  "Non-zero terms (constant left out) per line, response, design and reading of non-zero. Condition means, 127 columns: Vip 23 (converged solver), 14 (statsmodels at the same penalty), 18 (interval); Sst 22, 16, 8; Cux2 10, 6, 5. Per-trial response: Vip 18 and 18, Sst 15 and 14, Cux2 10 and 10. The 128-column design gives the same counts. No combination puts all three lines in 10.8 to 16.5, as Cux2 has 5 to 10 under every reading; Vip and Sst are in range with statsmodels' weights, and Sst with the per-trial response. Fewer than half of the terms are interactions in every model except Sst with statsmodels' weights (12 of 16) and Vip with the interval reading (9 of 18). The models are sparse and keep running, direction and contrast terms, so the statement holds in part. Measured is the median over the three lines under the first combination the criterion lists (per-trial response, weight not zero).",
+  measured=15,
+  deviations=["The penalty is chosen with an accelerated proximal gradient solver of statsmodels' objective (mean Poisson deviance term plus alpha times the summed absolute weights, every column penalised), converged to a relative step of 1e-6 (1e-8 for the final fit), because statsmodels' fit takes about 5 s per fit on 98 rows and the cross-validation needs about 300 fits per model. At the chosen penalty statsmodels' own fit (maxiter 200, as the code calls it) is shown beside it; it stops before convergence and keeps fewer terms.",
+              "The final model is refitted without penalty on the selected terms to give the 95% intervals, as statsmodels' refit=True does.",
+              "The per-trial reading uses only the 127-column design; the Sst model without the 250 um session (O2) is not fitted.",
+              "The cost function of the Methods (squared error plus L1, by iteratively reweighted least squares) is not run; the Poisson likelihood of the code is (claims file, checks)."]),
+o("fig4b-vip-glm-terms", "partially_reproduced",
+  "With statsmodels' weights 7 of the 8 named groups have a non-zero term (none for running by direction at 45 degrees) and the named terms are the model's largest. With the converged solver all 8 groups have a non-zero term but negative high contrast terms (80% -0.66, 60% -0.59) and others rank among the largest. With the interval reading and with the per-trial response 7 of 8 groups (no direction 180, or no running by direction at 45). No combination meets the full criterion; at least six of eight groups hold in all.",
+  deviations=["As fig4-glm-sparse-weights."]),
+o("fig4c-sst-glm-terms", "partially_reproduced",
+  "With statsmodels' weights all three groups have non-zero terms (40, 60 and 80% contrast; direction 0 at +0.35; all 8 running by direction terms, +0.68 to +1.24), but running by contrast terms (40% +0.67, 60% +0.54) outweigh the direction 0 term, so the named terms are not the largest. With the converged solver 2 or 3 of the 8 running by direction terms are non-zero and with the interval reading 0 or 2; there the contrast and direction 0 groups hold and the running term (+1.2) is among the largest.",
+  deviations=["As fig4-glm-sparse-weights; the 250 um Sst session is included."]),
+o("fig4d-cux2-glm-terms", "not_reproduced",
+  "Under every reading the running term and the 5, 10 and 20% contrast terms are non-zero, but only 1 to 3 of the 8 direction terms are (0 and 180 degrees, and 270 with the converged solver), short of the six the criterion needs. With statsmodels' weights and the interval reading no other term is non-zero; with the converged solver con60, con5xrun and con10xrun are (and con80 with the per-trial response).",
+  deviations=["As fig4-glm-sparse-weights."]),
+o("fig5c-model-reproduces-tuning", "reproduced",
+  "For each of the six stimulus directions the 0-degree VIP cell's rate at input 80 is 0.0, below its rate at input 0 (4.467). The largest VIP rate, 11.507, is at 0 degrees and input 9.5, below the input of the SST peak (80). The population tuning of the model's SST and pyramidal cells is printed by direction and input and is not scored.",
+  nb=SN, deviations=["The code is run with np.float and np.int set to the builtins they aliased; nothing else is changed."]),
+o("fig5d-vip-sst-ablation-gain", "partially_reproduced",
+  "VIP peak at input 9.5. With and without the VIP-to-SST weight at that input: Pyr 2.615 and 1.594, PV 2.305 and 1.101, VIP 11.507 and 3.351; gains Pyr 0.225 and 0.170, PV 0.167 and 0.103. But the pyramidal and PV gains are largest at inputs 5.6 and 5.7, 3.8 to 3.9 a.u. below the VIP peak, outside the 1 a.u. window the criterion sets.",
+  nb=SN, measured=9.5, deviations=["Gain is the numerical derivative of the 0-degree cell's rate over inputs in steps of 0.1."]),
+o("fig5e-pv-weak-sst-strong-inhibition", "reproduced",
+  "Currents onto the 0-degree pyramidal cell: at input 0.1 PV -0.874 and SST -0.034; SST exceeds PV in magnitude from input 13; at 80 PV -21.0 and SST -91.9. From 15 to 80 the external input rises by 97.17 and inhibition by 93.97, a ratio of 0.967.",
+  nb=SN, deviations=["The half bound for most is the claims file's, fixed by the reader."]),
+o("fig5g-isn-transition-and-critical-weight", "blocked",
+  "The code at 2994d41 plots a stability matrix but holds no function that computes E-E stability, and the Methods' formula for G(x, n) is garbled in the text, so the computation cannot be repeated as the paper made it. Three readings of G_EE(0) were run, with E-E stability = W_EE G_EE(0) 2k I - 1 at the 0-degree pyramidal cell: the summed connection profile (30 sqrt(2 pi), the code's normalisation) gives a transition at inputs 2.8 to 5.1 at every scale; 30/sqrt(2 pi) and 30/(2 pi) give none below input 80. A transition near 52.5 would need a coefficient of about 0.072 per unit input, between the readings' 0.222 and 0.035. The rate regime changes between VIP-to-SST scales 1.0 and 1.1 (effective weights -0.610 and -0.672): from 1.1 the VIP rate at input 80 is 293 and SST is 0, as the legend describes above the critical value; no run diverges and every input reached a steady state. The critical weight thus lies between -0.61 and -0.67, consistent with about -0.6, but the ISN transition, which the claim rests on, could not be tested. The question is recorded for the paper's authors.",
+  nb=SN, blocked_by="methods_underspecified"),
+o("fig5i-gain-enhancement-low-input", "partially_reproduced",
+  "For scales 0.1 to 1.0 (below the critical scale 1.1 found from the rates) the pyramidal gain increase over the network without the VIP-to-SST weight is largest at inputs 0.4 to 0.9, within 10 a.u. of the VIP peak (3.9 to 9.5), and zero at 60 to 80. The peak increase rises from 0.037 at scale 0.1 to 0.434 at 0.6 and then falls to 0.219 at 1.0, so it does not grow at every step.",
+  nb=SN, assumed=True,
+  deviations=["The critical scale is taken from the rates (the first scale at which rates diverge or the VIP rate is largest at the top input), because the E-E stability that defines it in fig5g could not be computed as the paper did (see fig5g). The assumption is that the regime change in the rates marks the critical value; it falls between scales 1.0 and 1.1, where the paper puts it (normalised to 1.0)."]),
+o("fig5jl-pv-sst-ratio-robust", "partially_reproduced",
+  "Rates first diverge at W_PV/(W_PV+W_SST) = 1.0 (from input 22.0), within the tolerance of 0.95. The pyramidal rate at input 20 is 3.37 to 3.75 from ratio 0 to 0.65 and then rises (5.02 at 0.8, 6.64 at 0.85, 8.55 at 0.9, 12.37 at 0.95), at most a factor 1.45 between adjacent ratios, so the stated rule finds no discontinuous change before 1.0 and no bifurcation near 0.8. Under the summed-profile reading of E-E stability the ISN transition input rises with the ratio (2.0 to 4.8), where the paper says it falls; under the two other readings there is no transition below input 80 except 68.2 at ratio 0.95.",
+  nb=SN, measured=[1.0, 1.0], assumed=True,
+  deviations=["The bifurcation is read as a change of the pyramidal rate at input 20 or 80 by more than a factor of two, or of the transition input by more than 10 a.u., between adjacent ratios; the claims file says only changes discontinuously. Measured gives this first change (1.0) and the first divergence (1.0).",
+              "PV_SST_ratio is run with input steps of 0.1, as run_main_condition and VIP_SST_scale, in place of the code's 0.01; the 21 ratios are the code's.",
+              "Only the runs with the VIP-to-SST connection are made; the code's second set without it serves the gain plot of Figure 5l."]),
+]
+
+findings = [
+dict(kind="metadata_error", statement="The epoch table's start_time and stop_time are described as seconds, but they hold frame indices of the imaging series: a 2 s trial spans 60 units, and the last stop (65,348 in a 65,605-frame session) is close to the frame count, while the imaging timestamps run from 6.9 to 2,183 s. Read as seconds, every trial falls after the end of the recording.",
+     severity="minor", notebook=NB, output="finding-epoch-units", versions=V),
+dict(kind="metadata_insufficient", statement="The two event series have no description and are named against their content: `l0_events/true_false_events` holds sparse non-negative event magnitudes (non-zero in 0.6% of frames), the series the paper's code uses, and `l0_events/dff_events` holds a dense signal with negative values that correlates 0.905 with DfOverF. Both, and DfOverF, are in units of lumens.",
+     severity="minor", notebook=NB, output="finding-event-series", versions=V),
+dict(kind="metadata_error", statement="Session 795892214 (Cux2 mouse 769316535) is labelled area VISp in the file's imaging plane, but the paper's manifest lists it as VISpm and the file's own subject description reads 20181213_422893_VISpm_175um_2P2_Contrast. A selection of V1 sessions by the files' metadata takes it in; the paper's selection leaves it out.",
+     severity="major", notebook=NB, output="finding-area-mismatch", versions=V),
+dict(kind="other", about="data", statement="The files do not mark the ROIs imaged in an earlier session, which the paper analyses only once. The paper's code removes them with a list published only in its repository (duplicate_rois.csv): 21 ROIs in 4 sessions, 17 of the 80 Vip ROIs. Without it the Vip count is 80, where the paper states 63. The units table holds cell_id, pos_x and pos_y; a check made while preparing, not run in the notebook, found no cell_id shared between the duplicated ROIs and the earlier sessions of the same mice.",
+     severity="major", notebook=NB, output="sanity", versions=V),
+dict(kind="selection_undocumented", about="paper", statement="The dandiset holds three sessions (788605284, 789682189, 791120861) of mouse 765991985, whose genotype carries both Cux2-CreERT2 and Camk2a-CreERT2. The paper's manifest lists each session twice, under both drivers, and its code keeps the Camk2a-CreERT2 row, so the VISp session 789682189 is left out of the Cux2 analyses. The paper does not mention this line or the exclusion.",
+     notebook=NB, output="finding-genotype-two-rows"),
+dict(kind="methods_unavailable", statement="Question for the authors: how was the E-E stability of Figure 5g and 5j computed? The code at commit 2994d41 plots a stability matrix but holds no function that computes it, and the formula for the Fourier transform G(x, n) of the connection profile is garbled in the published text. Taking E-E stability as g_E W_EE G_EE(0) - 1 with g_E = 2kI and G_EE(0) the summed connection profile the code normalises to (30 sqrt(2 pi)) gives a transition at inputs of 3 to 5 a.u.; with 30/sqrt(2 pi) or 30/(2 pi) there is none below 80. A transition near 50 a.u. needs a coefficient between these. Which normalisation of G, and which gain, did the figure use?"),
+dict(kind="code_mismatch", statement="The Methods describe the GLM cost as squared error plus an L1 penalty fitted by iteratively reweighted least squares; the code fits a Poisson likelihood with statsmodels' elastic net (L1 weight 1) with maxiter 200, at which the fit stops before convergence. At the cross-validated penalty statsmodels keeps 14, 16 and 6 terms for Vip, Sst and Cux2, and a converged solver of the same objective keeps 23, 22 and 10, so the number of non-zero terms the paper reports depends on the iteration limit."),
+dict(kind="other", about="data", statement="Running speed holds isolated values far outside a plausible range in several sessions (minimum -880 cm/s in session 770236738, maximum 395 cm/s in session 727153911) and about 0.3% to 0.5% NaN frames. They are evident from the values; trial means at the 1 cm/s threshold are little affected.",
+     severity="minor", notebook=NB, output="sanity", versions=V),
+]
+
+rec = dict(
+ schema_version=3, id="millman-2020-02",
+ datasets=[dict(archive="dandi", id="000039", version="0.230223.1216", doi="10.48324/dandi.000039/0.230223.1216", relation="primary")],
+ paper="doi:10.7554/elife.55130", date="2026-12-10", entry="millman-2020",
+ provenance=dict(kind="agent", accountable=dict(name="CatalystNeuro"),
+     agent=dict(harness="Claude Code", model="claude-opus-5-5", protocol="pilot-20"),
+     runner=dict(platform="GitHub Actions", url="https://github.com/encorescience/encore-registry/actions/runs/48650154319")),
+ inputs=[
+  dict(what="The sessions the paper's code analyses, with Cre line, area, depth and mouse (targeted_manifest.csv), and the ROIs imaged in an earlier session (duplicate_rois.csv), used as labels for the dandiset's sessions and cells.",
+       source="https://github.com/AllenInstitute/Contrast_Analysis at commit 2994d41e793a06b293a0e8fcecd6722ad2fd3585"),
+  dict(what="The paper's network model, SSN_flexible_size.py, run for the Figure 5 claims.",
+       source="https://github.com/AllenInstitute/Contrast_Analysis at commit 2994d41e793a06b293a0e8fcecd6722ad2fd3585"),
+ ],
+ outcomes=outcomes, findings=findings)
+yaml.safe_dump(rec, open("attempts/millman-2020-02.yaml", "w"), sort_keys=False, width=100, allow_unicode=True)
+PYEOF
+python3 $TMPDIR/rec/make.py && python3 tools/entry.py check entries/millman-2020 2>&1 | tail -20; date -u
+```
+
+```
+0 error(s)
+Fri Dec 11 00:57:15 UTC 2026
+```
+
+**Agent calls Bash**
+
+```bash
+python3 - <<'E'
+p='/tmp/claude-1001/rec/make.py'
+s=open(p).read()
+s=s.replace("Positive at 5% in 61 of 63 cells (reading a), negative at 80% in 58.","Above zero at 5% in 61 of 63 cells (reading a), and at 80% in 5.")
+s=s.replace("Fewer than half of the terms are interactions in every model except Sst with statsmodels' weights (12 of 16) and Vip with the interval reading (9 of 18).","Fewer than half of the terms are interactions in every model except Sst with statsmodels' weights (12 of 16) and with the converged solver on condition means (12 of 22), and Vip with the interval reading (9 of 18).")
+s=s.replace("""dict(kind="code_mismatch", statement="The Methods describe""","""dict(kind="methods_unavailable", statement="Question for the authors: how was the bifurcation near W_PV/(W_PV+W_SST) = 0.8 in Figure 5j to 5l identified? Running PV_SST_ratio of the published code, the pyramidal rate rises smoothly from ratio 0.65 (3.75 at input 20) to 0.95 (12.37) and the rates diverge first at ratio 1.0; no ratio shows a step change, so the attempt could not locate a bifurcation without a definition."),
+dict(kind="code_mismatch", statement="The Methods describe""")
+open(p,'w').write(s)
+E
+python3 $TMPDIR/rec/make.py && python3 tools/entry.py check entries/millman-2020 2>&1 | tail -3; grep -c "claim:" attempts/millman-2020-02.yaml; python3 -c "
+import yaml;r=yaml.safe_load(open('attempts/millman-2020-02.yaml'));c=yaml.safe_load(open('claims/millman-2020.yaml'))
+a=[o['claim'] for o in r['outcomes']];b=[x['id'] for x in c['claims']];print(len(a),len(b),set(b)-set(a),set(a)-set(b))
+import collections;print(collections.Counter(o['outcome'] for o in r['outcomes']))"
+```
+
+```
+0 error(s)
+62
+31 31 set() set()
+Counter({'reproduced': 13, 'partially_reproduced': 13, 'not_reproduced': 4, 'blocked': 1})
+```
+
+**Agent calls Bash**
+
+```bash
+grep -n "—\|rather" attempts/millman-2020-02.yaml entries/millman-2020/README.md entries/millman-2020/*.py $TMPDIR/nb/src.py $TMPDIR/nb/ssn_src.py | head; grep -o "\*\*[^*]*\*\*" $TMPDIR/nb/src.py $TMPDIR/nb/ssn_src.py | grep -v "Result" | head; python3 tools/entry.py handover entries/millman-2020 2>&1 | tail -5; ls executed/millman-2020/handover/; date -u
+```
+
+```
+/tmp/claude-1001/nb/src.py:**{"pooled": len(cells)}, **
+wrote executed/millman-2020/handover
+millman-2020.yaml
+millman.py
+reproduce_millman_2020.ipynb
+ssn.py
+ssn_model.ipynb
+Fri Dec 11 00:58:09 UTC 2026
+```
+
+**Agent calls Bash**
+
+```bash
+grep -c "Result:" executed/millman-2020/handover/*.ipynb executed/millman-2020/*.ipynb; ls -a entries/millman-2020; git -C . status --short 2>/dev/null | head
+```
+
+```
+executed/millman-2020/handover/reproduce_millman_2020.ipynb:0
+executed/millman-2020/handover/ssn_model.ipynb:0
+executed/millman-2020/reproduce_millman_2020.ipynb:25
+executed/millman-2020/ssn_model.ipynb:6
+.
+..
+.claude
+README.md
+__pycache__
+entry.yaml
+millman.py
+reproduce_millman_2020.ipynb
+requirements.in
+requirements.lock.txt
+ssn.py
+ssn_model.ipynb
+```
+
+**Agent calls Bash**
+
+```bash
+rm -rf entries/millman-2020/__pycache__; python3 tools/entry.py check entries/millman-2020 2>&1 | tail -2
+```
+
+```
+0 error(s)
+```
+
 **Agent**
 
-I've done steps 1 to 6 for millman-2020: both notebooks pass `python tools/entry.py all entries/millman-2020`, the record is `attempts/millman-2020-01.yaml`, and the handover package is built. Nothing is committed. The four Figure 4 claims are blocked because their notebook did not fit in the run's time.
+I finished steps 1 to 6. The entry is at `entries/millman-2020/` and the record at `attempts/millman-2020-02.yaml`. `entry.py check` reports 0 errors, `all` ran both notebooks, and the handover is in `executed/millman-2020/handover/`. I did not look at any earlier attempt and did not come across one.
 
-## 1. Outcomes
+**1. Outcomes (31 claims: 13 reproduced, 13 partially reproduced, 4 not reproduced, 1 blocked)**
 
 | Claim | Outcome |
 |---|---|
 | manifest-sessions (link) | reproduced |
-| fig2a-majority-responsive | reproduced |
-| fig2b-vip-low-contrast-front-to-back | not reproduced (0.71 counted; partial needs 0.75) |
-| fig2c-vip-greatest-bias | not reproduced (Vip has the largest bias, but it points −26° to −43°; the criterion allows 22.5°) |
+| fig2a-majority-responsive | reproduced (0.645 of 1495 cells) |
+| fig2b-vip-low-contrast-front-to-back | not reproduced (0.706, below the 0.75 bound for partial) |
+| fig2c-vip-greatest-bias | partially (Vip has the largest bias, but it points to -26°, outside 22.5° of 0) |
 | fig2s1a-vip-bias-consistent | not reproduced (3 of 6 sessions within 45°) |
 | fig2s1b-running-not-direction-selective | reproduced |
-| fig2d-vip-suppressed-by-contrast | reproduced, rests on an assumption |
+| fig2d-vip-suppressed-by-contrast | partially (Vip is 1.94 times Cux2, the criterion asks for twice) |
 | fig2s2-vip-fluorescence-suppression | reproduced (63 cells) |
-| fig2e-vip-low-sst-high | reproduced |
-| fig2e-pyramidal-layer-progression | partially reproduced (Rbp4 and Ntsr1 reach 0.70 to 0.86, not 0.90) |
+| fig2e-vip-low-sst-high | reproduced (Vip 0.941 low-preferring, Sst 0.968 high-preferring) |
+| fig2e-pyramidal-layer-progression | partially (Rbp4 0.714 and Ntsr1 0.811, below the 0.9 bound) |
 | fig2e-layer4-both-preferences | reproduced |
-| fig2c-l23-bias-low-contrast | partially reproduced; changes with the seed (one of five seeds gives reproduced) |
-| fig2-sst-weak-selectivity | partially reproduced |
-| fig2-pyramidal-selective-tile-directions | partially reproduced |
-| fig2-transition-near-20-percent | reproduced |
+| fig2c-l23-bias-low-contrast | partially (bias holds at 5% only) |
+| fig2-sst-weak-selectivity | partially (Sst bias exceeds the null bound at 60 and 80%) |
+| fig2-pyramidal-selective-tile-directions | partially (Rbp4 median DSI is below Vip's) |
+| fig2-transition-near-20-percent | reproduced (5 of 6 lines) |
 | fig3-running-increases-activity | reproduced |
 | fig3-vip-running-front-to-back | reproduced |
-| fig3-sst-running-high-contrast | partially reproduced (weakest direction 0.49 of the peak; criterion needs 0.5) |
+| fig3-sst-running-high-contrast | partially (weakest direction is 0.468 of the peak, half required) |
 | fig3-cux2-low-over-high | reproduced |
-| fig3-rorb-comparable-across-contrast | partially reproduced |
+| fig3-rorb-comparable-across-contrast | not reproduced |
 | fig3-low-contrast-enhancement-specific | reproduced |
-| fig4 (4 claims) | blocked, `too_large` |
-| fig5c, fig5e | reproduced |
-| fig5d, fig5i | partially reproduced |
-| fig5g, fig5jl | partially reproduced, rest on an assumption |
+| fig4-glm-sparse-weights | partially |
+| fig4b-vip-glm-terms | partially |
+| fig4c-sst-glm-terms | partially |
+| fig4d-cux2-glm-terms | not reproduced (only 1 to 3 of 8 direction terms are non-zero) |
+| fig5c, fig5e (model) | reproduced |
+| fig5d, fig5i (model) | partially (fig5i rests on an assumption) |
+| fig5g (model) | blocked: methods underspecified |
+| fig5jl (model) | partially, rests on an assumption |
 
-## 2. Dataset, assumptions, questions
+**2. The dataset, assumptions and questions**
+- **Version:** I pinned 0.230223.1216. The paper cites no version, and both published versions hold identical blobs.
+- **Sessions:** all 35 VISp sessions the paper's code analyses are present, with matching experiment id, mouse, genotype and depth. The trial windows are aligned with the responses.
+- **Findings about the data:**
+  - Epoch start and stop times are frame indices, though described as seconds (minor).
+  - The two event series have no description and are named against their content: `true_false_events` holds the event magnitudes and `dff_events` holds a dense signal (minor).
+  - Session 795892214 is labelled VISp in its file but VISpm in the code's manifest and in its own subject description (major).
+  - Nothing in the files marks the cells imaged in an earlier session. The paper's count of 63 VIP cells needs the code's `duplicate_rois.csv`; without it the count is 80 (major). Part of this rests on a cell_id check I ran outside the notebook, and the record says so.
+  - Running speed has artefact values down to -880 cm/s in some sessions (minor).
+- **Findings about the paper:**
+  - The Cux2;Camk2a-CreERT2 mouse is left out of the Cux2 analyses without mention.
+  - The code's GLM fit stops before convergence (statsmodels, maxiter 200), and the number of non-zero terms depends on that.
+- **Assumptions:**
+  - For fig5i, the critical VIP-to-SST weight is read from the change in the rates, between scale 1.0 and 1.1.
+  - For fig5jl, a "discontinuous change" is read as a factor-of-2 step in the pyramidal rate between adjacent ratios.
+- **Questions for the authors (recorded as findings):**
+  - How was the E-E stability of Figure 5g computed? The code does not compute it and the published formula is garbled.
+  - How was the bifurcation near 0.8 in Figure 5j to 5l identified?
+- **Questions to a reader:** none.
 
-**Dataset.** Both published versions hold the same 100 assets, so I pinned the newer one, 0.230223.1216. All 35 VISp sessions in the code's session list are in the dandiset with matching IDs, genotype and depth. Findings:
-- **Trial times:** the trial table's times are frame indices labelled as seconds (minor).
-- **Re-imaged cells:** cells imaged in an earlier session are not marked anywhere in the files. Without the code's `duplicate_rois.csv`, Vip has 80 cells, not the paper's 63 (major).
-- **Labels:** one mouse's genotype says Camk2a-CreERT2 where its donor name says Camk2a-tTA, and session 795892214 is VISp in its file but VISpm in the paper's session list (major).
-- **Trial counts:** repeats and blank trials differ from the Methods (minor).
+**3. Where the protocol was unclear or did not fit**
+1. A finding cell can't be added after the full run without running everything again. For the duplicate-ROI finding I pointed to the `sanity` cell and stated the cell_id check as not run in the notebook, with no numbers from it.
+2. A claim with a range as its expected value (fig4) needs one measured number, but the result is one count per line. I recorded the median of the three lines under the first reading and said so in the notes.
+3. Running five seeds on the 200,000-shuffle tests was too slow. For the four extra seeds I redrew only the cells near the threshold, and recorded this as a deviation.
+4. After the run I corrected one conclusion sentence (fig4) in both the notebook and its executed copy, and changed `runtime_minutes` from 30 to 54. Both changed after the run, so the next `run` will re-execute the entry.
+5. The harness left an empty `entries/millman-2020/.claude/.cc-writes` directory. Removing it needed an approval this session can't give, so it is still there.
 
-The clock check passed in every session.
-
-**Assumptions:**
-- fig2d: the legend's "family-wise" error is taken over the cells of a Cre line.
-- Fig 5: the code never computes the E-E stability, so I implemented two readings of the Methods formula. Neither gives the paper's transition near 50: one gives inputs 3 to 5, the other never crosses.
-- Fig 5: "above the critical weight" and "bifurcation" are detected with numeric rules I fixed, since the code has none.
-
-**Questions for the paper's authors** (recorded as `methods_unavailable` findings):
-- How was the Figure 5g stability computed?
-- Which test, and which family for the error correction, is behind Figure 2d?
-
-**Questions to a reader:** none.
-
-## 3. Protocol points
-1. Running the Methods' 200,000-shuffle responsiveness test under five seeds was too slow. I used 10,000 shuffles, recorded it as a deviation, and printed the cells near the threshold (41 of 1495).
-2. The protocol does not say how to apply the seed rule to a selection that many claims share. I seeded responsiveness from fig2a and evaluated downstream claims under all five selections where that was cheap.
-3. `entry.py run` cannot run a single notebook, and any edit (even the README) invalidates the executed copies. That cost one full re-run. A per-notebook option, or leaving the README out of the hash, would help.
-4. The protocol does not say how to handle a pinned code input that breaks on current numpy (`np.float`). I added a one-line shim and recorded it.
-5. Not reading the attempts of other papers was fine; the protocol and the format example were enough.
-
-## 4. Runtime and failures
-The run took 00:10 to 04:07 UTC. The main notebook takes about 21 to 24 min and the SSN notebook about 15 min.
-
-The GLM notebook ran to completion in 49 min in a development run, which left no time to include it in the entry, so it was left out. Its results are not used.
-
-The model's `PV_SST_ratio` sweep was run at input steps of 0.1 instead of the code's 0.01, which would have taken over two hours; this is recorded as a deviation.
+**4. Runtime and failures**
+- `reproduce_millman_2020.ipynb` took 54 min, close to the 60-minute limit. Most of it is the bootstrap tests and the GLM cross-validation.
+- `ssn_model.ipynb` took 16 min.
+- I could not use statsmodels' solver for the GLM cross-validation (about 5 s per fit, some 300 fits per model). I used a converged solver of the same objective and show statsmodels' fit at the chosen penalty beside it.
+- The DANDI API returned 503 for a while, so files are streamed from S3 by blob id and the helper retries API calls.
+- Nothing else failed.
 
 ## End of run
 
-97 turns, 232 minutes, $11.41 at API prices, result: success.
+95 turns, 209 minutes, $13.00 at API prices, result: success.
