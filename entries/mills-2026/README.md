@@ -7,17 +7,14 @@ in a two-tone discrimination task and a contextual fear test.
 
 | Claim | Outcome |
 |---|---|
-| The dandiset holds the paper's electrophysiology units (link) | Not reproduced |
-| Sustained ASt responses to CS-shock, not CS-reward (Figure S9) | Reproduced, on 10 of 15 ASt mice |
 | ASt population trajectories for the two cues diverge (Figure 2Q) | Reproduced |
-| CS identity decoded from ASt activity above chance (Figure 3H) | Reproduced, seed-sensitive |
+| Sustained ASt responses to CS-shock, not CS-reward (Figure S9) | Partially reproduced, on 10 of 15 ASt mice |
+| CS identity decoded from ASt activity above chance (Figure 3H) | Partially reproduced, seed-sensitive, paired mice only |
 | Single-trial trajectories differ between cues (Figure S8) | Partially reproduced |
-| Drd2+ CS-shock responses greater in paired mice (Figure 5J) | Not reproduced |
-| Drd1a+ responses do not differ between groups (Figure 5H-I) | Not reproduced |
-| Drd2+ CS-reward responses do not differ between groups (Figure 5K) | Not reproduced |
-| Drd2-rich clusters respond to CS-shock (Figure 5M) | Not reproduced, on an assumed normalization |
-| Imaging mice discriminate the cues (Figure S13) | Not reproduced, on an assumed pixel scale |
+| Imaging mice discriminate the cues (Figure S13) | Partially reproduced, on an assumed pixel scale and freezing reading |
 | No change in activity between contexts (Figure S15) | Not reproduced, on assumptions |
+| The dandiset holds the paper's electrophysiology units (link) | Blocked: no per-unit region in the files |
+| Imaging responses and clusters of Drd1a+ and Drd2+ neurons (Figure 5H-M, 4 claims) | Blocked: curated neurons not marked |
 | Region comparisons with TS and CeA, paired against unpaired ephys, GLM, behavior relations (17 claims) | Blocked: data missing |
 | Motor-onset responses and behavior decoding (2 claims) | Blocked: pose not on the trial clock |
 | US responses (2 claims) | Blocked: no US session |
@@ -30,7 +27,8 @@ differences from the paper's method.
 Only the 12 Open Ephys sessions carry trial events. The 13 Neuropixels files, which hold all TS units, 9 of the
 paper's mice and all unpaired electrophysiology mice, have units but no trials, behavior or per-unit region. The
 pose of the Open Ephys sessions is not on the clock of their trials and spikes. The imaging files hold
-uncurated ROIs, about five times the paper's neuron counts, and their mice differ from the paper's groups. One
+uncurated ROIs, 2.4 to 4 times the paper's neuron counts, with no mark of the curated ones; their paired and
+unpaired groups, read from the session descriptions, are the paper's. One
 Open Ephys session and one imaging session are each deposited twice, and the two imaging copies differ in their
 timestamps. The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/mills-2026-02.yaml`](../../attempts/mills-2026-02.yaml).
@@ -40,8 +38,8 @@ the clock of spikes against trials (responses at true and shifted onsets), the c
 events, and the clock of the pose against the shocks (movement at the shock).
 
 - `reproduce_mills_2026.ipynb`: the survey of the dataset, the data checks, the electrophysiology claims and the
-  summary of all claims. About 3 minutes.
-- `imaging_mills_2026.ipynb`: the imaging claims and their checks. About 5 minutes, most of it streaming the
+  summary of all claims. About 4 minutes.
+- `imaging_mills_2026.ipynb`: the imaging claims and their checks. About 8 minutes, most of it streaming the
   files.
 - `astz.py`: streaming the files, the cue z-scores, freezing and darting from the pose, and the calcium traces.
   Other notebooks on this dandiset can import it.

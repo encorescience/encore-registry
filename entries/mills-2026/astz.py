@@ -13,7 +13,9 @@ Where parameters come from:
   below -2: STAR Methods, "Statistical analysis" (claims file, opening comment).
 - Freezing below 0.08 cm per frame for all body points, darting when the haunch
   ("center point of the mouse rear body") reaches 45 cm/s: STAR Methods,
-  "Behavioral analysis of two-tone discrimination task".
+  "Behavioral analysis of two-tone discrimination task". How missing points and
+  "total displacement" are read is in freeze_dart.
+- Paired or unpaired imaging mice: the session description of each file.
 - Pixel scale: an assumption. The files give pose in pixels and no scale. The
   operant chamber floor is 30 x 40 cm (STAR Methods, same section); the scale is
   taken as 40 cm over the 0.5 to 99.5 percentile extent of all body points along
@@ -92,7 +94,6 @@ def imaging_files():
     a = a[a.path.str.endswith(".nwb") & a.path.str.contains("image") & ~a.path.str.contains("ecephys")].copy()
     a["subject"] = a.path.str.split("/").str[0].str.replace("sub-", "", regex=False)
     a["session"] = np.where(a.subject.str.contains("Day4|CFC"), "context", "discrimination")
-    a["group"] = np.where(a.subject.str.lower().str.contains("unp"), "unpaired", "paired")
     return a.sort_values("path").reset_index(drop=True)
 
 
@@ -204,27 +205,58 @@ def pixel_scale(xy):
     return CHAMBER_LONG_CM / ext.max(), ext
 
 
-def freeze_dart(pose, cm_per_px):
-    """Per frame: freezing (all valid body points move < 0.08 cm) and darting (haunch >= 45 cm/s)."""
+def freeze_dart(pose, cm_per_px, mode="each"):
+    """Per frame: freezing and darting (haunch >= 45 cm/s; a missing haunch is not darting).
+
+    Freezing, "total displacement of ALL mouse body points was less than 0.08 cm per frame"
+    (STAR Methods), read three ways:
+    - "each": every one of the 14 points moves less than 0.08 cm. A frame with a missing point
+      (here or in the frame before) is not scored: NaN, left out of the shares.
+    - "sum": the summed displacement of the 14 points is below 0.08 cm; missing points as "each".
+    - "lenient": the first attempt's reading, kept as a variant: missing points count as still,
+      with at least 7 points present.
+    Freezing is returned as float (1, 0 or NaN), darting as bool.
+    """
     xy, t = pose["xy"], pose["t"]
     disp = np.linalg.norm(np.diff(xy, axis=0), axis=2) * cm_per_px  # frames-1 x nodes
     valid = np.isfinite(disp)
-    still = np.where(valid, disp < FREEZE_CM_PER_FRAME, True)
-    freeze = still.all(1) & (valid.sum(1) >= len(POSE_NODES) // 2)
+    if mode == "lenient":
+        still = np.where(valid, disp < FREEZE_CM_PER_FRAME, True)
+        freeze = (still.all(1) & (valid.sum(1) >= len(POSE_NODES) // 2)).astype(float)
+    else:
+        if mode == "each":
+            freeze = (disp < FREEZE_CM_PER_FRAME).all(1).astype(float)
+        else:
+            freeze = (disp.sum(1) < FREEZE_CM_PER_FRAME).astype(float)
+        freeze[~valid.all(1)] = np.nan
     dt = np.diff(t)
     speed = disp[:, POSE_NODES.index("Haunch")] / dt
     dart = np.nan_to_num(speed, nan=0.0) >= DART_CM_PER_S
-    return np.r_[False, freeze], np.r_[False, dart]
+    return np.r_[np.nan, freeze], np.r_[False, dart]
+
+
+def zero_motion_share(pose):
+    """Share of frame pairs in which every point present in both frames has exactly the same position."""
+    d = np.linalg.norm(np.diff(pose["xy"], axis=0), axis=2)
+    ok = np.isfinite(d).any(1)
+    return float((np.nan_to_num(d, nan=0.0) == 0).all(1)[ok].mean())
 
 
 def fraction_in(t, flag, starts, dur):
-    """Fraction of frames flagged within [start, start + dur) for each start."""
+    """Fraction of scored frames flagged within [start, start + dur) for each start (NaN frames left out)."""
+    flag = np.asarray(flag, dtype=float)
     out = np.full(len(starts), np.nan)
     for k, s in enumerate(starts):
         lo, hi = np.searchsorted(t, [s, s + dur])
-        if hi > lo:
-            out[k] = flag[lo:hi].mean()
+        if hi > lo and np.isfinite(flag[lo:hi]).any():
+            out[k] = np.nanmean(flag[lo:hi])
     return out
+
+
+def transient_count(x, k):
+    """Calcium transients: upward crossings of mean + k SD, each excursion above the threshold counted once."""
+    above = x > x.mean() + k * x.std()
+    return int(np.sum(above[1:] & ~above[:-1]) + above[0])
 
 
 def bout_onsets(t, flag, min_dur, min_gap=1.0):
@@ -260,8 +292,10 @@ def load_imaging(path, pose=False, deconvolved=False):
         else:
             st = R["starting_time"]
             ts = st[()] + np.arange(F.shape[0]) / st.attrs["rate"]
+        desc = _str(f["session_description"][()])
         out = dict(path=path, F=F, t=ts, genotype=_str(f["general/subject/genotype"][()]),
-                   subject=_str(f["general/subject/subject_id"][()]))
+                   subject=_str(f["general/subject/subject_id"][()]), session_description=desc,
+                   group=imaging_group(desc))
         if deconvolved:
             out["D"] = f["processing/ophys/Fluorescence/Deconvolved/data"][()]
         T = f["intervals/trials"]
@@ -278,6 +312,17 @@ def load_imaging(path, pose=False, deconvolved=False):
         if pose:
             out["pose"] = read_pose(f)
     return out
+
+
+def imaging_group(description):
+    """Paired or unpaired, from the session description ("CS-tone paired with US delivery" or
+    "CS-tone an US delivery are unpaired"); None for the contextual fear sessions."""
+    d = description.lower()
+    if "unpaired" in d:
+        return "unpaired"
+    if "paired with" in d:
+        return "paired"
+    return None
 
 
 def imaged_trials(s, corrected_only=True):
