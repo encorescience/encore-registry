@@ -8,7 +8,7 @@ sucrose concentrations. The fiber photometry and brief-access lick data are not 
 
 | Claims | Outcome |
 |---|---|
-| Share of LC-modulated neurons, phasic (Figure S1A) and tonic (Figure S1B) | Partially reproduced (shares match, some counts do not) |
+| Share of LC-modulated neurons, phasic (Figure S1A) and tonic (Figure S1B) | Partially reproduced (phasic shares match, two counts do not; tonic palatability and control shares and the palatability count do not) |
 | Bidirectional, consistent modulation (Figures 2B, S6) | Reproduced |
 | Decoding unchanged by phasic stimulation: palatability, sucrose (Figures 2C, 3F) | Reproduced |
 | Decoding unchanged by phasic stimulation: mixture (Figure 3A) | Not reproduced (3 sizes significant under the claim's seed, none under four further seeds) |
@@ -33,8 +33,9 @@ repeated-measures ANOVAs give time bin as a numeric variable, and only that read
 paper's false-positive share in the controls (2.90% against 2.88%) and the shares of modulated
 neurons (20.99% against 20.83%); it is the reading MATLAB documents for a numeric within factor,
 but MATLAB was not run. The PCA claims read the Methods' time points as all aligned frames; the
-other readings are shown. The same-condition variant of the selection is run on every claim, and
-would change three outcomes (figs5a, fig3j, figs3ef).
+other Methods reading changes only figs5a, and the code's window, a variant, would change five
+(figs5a, fig2h, fig3j, figs3ef, fig4gjm-flexible). The same-condition variant of the selection is
+run on every claim, and would change four outcomes (figs1a, figs5a, fig3j, figs3ef).
 The attempt record, with the reasons, the differences from the paper's method and the questions
 for the paper's authors, is [`attempts/fan-2026-01.yaml`](../../attempts/fan-2026-01.yaml).
 
