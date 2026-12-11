@@ -26,7 +26,8 @@
 #   2015-09-24, 09-25, 09-29, 09-30 (5017); vertical 2015-10-01, 10-02, 10-07, 10-08 (6110);
 #   3-rings 2016-01-27, 01-28, 01-29, 02-02 (7722). R, 7 sessions; ring 2017-01-24, 01-25 (3577);
 #   horizontal 2017-01-17, 01-18 (3699); vertical 2017-01-15, 01-16 (4040); 3-rings 2017-01-19
-#   (912). A further 2237 3-rings trials were held out for SVM hyperparameter searches.
+#   (912). SVM hyperparameter searches used a held-out dataset of 2237 3-rings trials; the paper
+#   does not say whether these are among the counts above.
 # - Neural data. Two 96-electrode Utah arrays per monkey, in PMd and M1; only the PMd array is
 #   analysed (R's M1 array was too poor). Multiunit threshold crossings (bandpass 250 to 7500 Hz,
 #   threshold -4.5 x RMS for J, -4.0 x RMS for R) per electrode, no spike sorting.
@@ -119,8 +120,9 @@ claims:
   - {quantity: R 3-rings trials (2017-01-19), value: 912, tolerance: 91.2}
   criterion: Sessions grouped by the Methods' dates. The paper does not say which trials it
     counts. Readings are (a) successful center-out trials with a delay; (b) all center-out trials
-    with a delay; (c) successful center-out trials with or without a delay. Reproduced when all
-    four counts are within tolerance under one reading.
+    with a delay; (c) successful center-out trials with or without a delay; (d) any of (a) to (c)
+    counting the return reaches to the center as trials too, as the task is center-out-and-back.
+    Reproduced when all four counts are within tolerance under one reading.
 - id: j-sessions-complete
   statement: Monkey J performed 6161 ring, 5017 horizontal, 6110 vertical and 7722 3-rings trials,
     over four sessions each.
@@ -238,10 +240,12 @@ claims:
     The paper does not fix the share. Readings are (a) of the total variance over all 96
     channels, condition averages centred within the task; (b) the same, centred over all
     conditions of the monkey; (c) of the variance within the top PCs. The test behind p < 1e-4 is
-    not named (O7); the reading used is a permutation test that shuffles target labels across
-    trials, refits the plane and recomputes the share (10000 shuffles, so p < 1e-4 means no
-    shuffle reaches the observed share). Reproduced when all eight values are within tolerance
-    under one reading and the permutation p is below 1e-4 for each monkey.
+    not named and its null is not given (O7). Readings are (a) a permutation test that shuffles
+    target labels across trials, refits the plane and recomputes the share; (b) the share in the
+    fitted plane against the shares of random 2-D planes in the same space. Each uses 10000
+    draws, so p < 1e-4 means no draw reaches the observed share. Reproduced when all eight values
+    are within tolerance under one reading of the share and p is below 1e-4 for each monkey under
+    one reading of the test.
 - id: plane-timecourse
   statement: After target onset the neural states projected onto the spatial plane start at its
     center, start to diverge after 50 ms (R 75 ms), and converge to the steady delay states after
@@ -330,11 +334,6 @@ claims:
   quote: "found that for almost all distances it did (J: 11/12 distances in the vertical and
     horizontal tasks, R: 11/12, p < 0.05), confirming that this axis encodes speed independently
     of target distance"
-  statistics:
-  - about: speed axis against maximum speed, per distance
-    p: 0.05
-    p_relation: "<"
-    n: 12 distances per monkey
   expected:
   - {quantity: J distances with a significant positive relation, value: 11, tolerance: 1.1}
   - {quantity: R distances with a significant positive relation, value: 11, tolerance: 1.1}
@@ -359,7 +358,8 @@ claims:
     (open). Readings are (a) the delay activity minus its projection on the speed axis, then a
     regression from it to target distance, the out-of-fold prediction (10 folds) correlated with
     distance; (b) each channel's delay activity regressed on maximum speed and the residuals used
-    as in (a). Pearson correlation, all trials of all tasks. Reproduced when the correlation is
+    as in (a). The correlation test is not named (O7); readings are Pearson and Spearman, all
+    trials of all tasks. Reproduced when the correlation is
     positive with p < 1e-4 in both monkeys under one reading.
 - id: speed-distance-projection
   statement: Projected onto the top PCs, the distance dimension is about half the size of the speed
@@ -516,8 +516,9 @@ claims:
     which F test; the reading judged is a one-way ANOVA of the arc errors across the three rings,
     per monkey, on the errors within the range possible on the 4 cm ring, the restriction the Fig
     4d legend applies to the inset means. Reproduced when p > 0.05 in both monkeys and the mean
-    angular error decreases from the 4 cm to the 12 cm ring in both; not reproduced when the ANOVA
-    finds a difference (p < 0.05) in either. Shown as variants with the effect sizes are the
+    angular error decreases from the 4 cm to the 12 cm ring in J (the text gives the decrease for
+    Fig 4c, which shows monkey J only; R is reported); not reproduced when the ANOVA finds a
+    difference (p < 0.05) in either. Shown as variants with the effect sizes are the
     unrestricted errors and two-sample F tests of variance between rings.
 - id: distance-error-below-direction
   statement: The mean error of distance classification, in cm, is significantly but only slightly
@@ -532,9 +533,10 @@ claims:
     (Fig 4d legend, the mean of the errors in Fig 4b); the direction errors are the arc errors of
     the 3-rings classifiers. The test is the Methods' default two-sided Welch t-test over trials.
     What the distance error is compared with is not said; readings are (a) the arc errors of each
-    ring separately, restricted as in arc-error-distance-independent; (b) the arc errors of the
-    three rings pooled. Reproduced when the distance error is lower with p < 0.05 in both monkeys
-    under one reading.
+    ring separately, restricted as in arc-error-distance-independent, the distance error lower
+    than each ring's; (b) the arc errors of the three rings pooled. The text names no monkey and
+    Fig 4 shows monkey J only. Reproduced when the distance error is lower with p < 0.05 in J
+    under one reading; R is reported.
 - id: distance-error-and-plane-projection
   statement: Projecting the delay activity onto the spatial plane before classification, which
     removes the speed information, raises the mean distance-classification error significantly
@@ -581,3 +583,18 @@ claims:
     arc-error-distance-independent). Reproduced when p > 0.05 for all three rings in both monkeys;
     not reproduced when any test gives p < 0.05. The differences in cm are reported, and the
     unrestricted arc errors are shown as a variant.
+checks:
+- date: 2026-12-11
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - speed-axis-within-distance, removed the statistics entry; p < 0.05 there is the threshold used to count distances (11 of 12), a method and not a result.
+  - spatial-plane-variance, the permutation test was given as the only test though the paper names no test or null; it is now one of two named readings, with random planes as the other.
+  - r-trial-counts and j-sessions-complete, added the reading that counts return reaches, since the Methods describe center-out-and-back reaches and do not say which trials are counted.
+  - distance-error-below-direction, the criterion required the result in both monkeys; the text names no monkey and Fig 4 shows monkey J only, so J decides and R is reported. Reading (a) now says the distance error must be lower than each ring's.
+  - arc-error-distance-independent, the decrease of angular error was required in both monkeys; the text gives it for Fig 4c, monkey J only, so it is now required in J and reported for R. The F test p > .05 stays required in both, as the text says.
+  - distance-after-speed, Pearson was given as the test though the paper names none; Spearman added as a reading.
+  - opening comment, the 2237 held-out 3-rings trials were called further trials; the paper does not say whether they are among the reported counts.
+  - open, arc-error-distance-independent and projected-distance-error-matches-direction are claims of absence whose test is only partly fixed (which F test; whether the arc errors are restricted to the 4 cm ring's range as in the Fig 4d inset). The criteria judge the restricted one-way ANOVA and Welch t-test and show the others; the paper cannot settle this.
+  - open, the thresholds for "nearly identically", "nearly orthogonal", "most conditions", divergence and convergence times, and the reach time and movement onset definitions are not in the paper; the criteria name readings for each, as recorded.
