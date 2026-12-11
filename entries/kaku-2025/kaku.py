@@ -38,6 +38,14 @@ API = "https://api.dandiarchive.org/api"
 STRUCTURE_TREE = ("https://raw.githubusercontent.com/cortex-lab/allenCCF/"
                   "e5a57fe7e1c9fb333fec51c29a8471131c233a76/structure_tree_safe_2017.csv")
 
+# Allen CCF 2017 annotation volume at 25 um, used for the extent of the nucleus ambiguus (O3:
+# "inside AMB's anterior-posterior and medial-lateral extent"). The Allen Institute serves it
+# from its ccf_2017 release directory; the file is checked against its MD5 (the server's ETag)
+# so that a changed file stops the notebook.
+CCF_ANNOTATION = ("https://download.alleninstitute.org/informatics-archive/current-release/"
+                  "mouse_ccf/annotation/ccf_2017/annotation_25.nrrd")
+CCF_ANNOTATION_MD5 = "5012b7fa0c0fd23dc455462e9b6298f4"
+
 BIN = 0.0034            # video frame (s); code get_movement_timing
 NFRAME = 1471           # frames per trial; code
 TRIAL_LEN = NFRAME * BIN  # 5.0014 s; code
@@ -58,6 +66,23 @@ def list_assets():
         out += r["results"]
         url = r["next"]
     return sorted(out, key=lambda a: a["path"])
+
+
+def ccf_annotation():
+    """The CCF 2017 annotation volume (25 um), as an array indexed [AP, DV, ML] of structure
+    ids, read in memory from CCF_ANNOTATION (about 4 MB, gzip-encoded NRRD) after an MD5 check."""
+    import gzip
+    import hashlib
+    raw = requests.get(CCF_ANNOTATION, timeout=120).content
+    if hashlib.md5(raw).hexdigest() != CCF_ANNOTATION_MD5:
+        raise ValueError("CCF annotation file differs from the one pinned")
+    head, body = raw.split(b"\n\n", 1)
+    h = dict(l.split(": ", 1) for l in head.decode().splitlines()[1:] if ": " in l and not l.startswith("#"))
+    sizes = [int(x) for x in h["sizes"].split()]
+    dt = {"unsigned int": "<u4", "uint32": "<u4", "uint": "<u4"}[h["type"].strip()]
+    data = gzip.decompress(body) if h["encoding"].strip() == "gzip" else body
+    # NRRD stores the first axis fastest: sizes are (AP, DV, ML) for the Allen volumes
+    return np.frombuffer(data, dt).reshape(sizes[::-1]).transpose(2, 1, 0)
 
 
 def s3_url(asset_id):
@@ -341,7 +366,22 @@ def detect_swallows(breath_ds, tongue_on, n_trials, fs=1 / BIN):
     with phase in (1.2, 1.7); at least 5 licks in the 1.5 s before and 1 in the 0.25 s after,
     last lick within 0.5 s, last four lick frequencies in (3.5, 13) Hz; inside a pause where the
     velocity stays within +-0.07 for >= 50 ms. Returns (trial index, onset frame) pairs; the
-    onset is the pause start."""
+    onset is the pause start.
+
+    The code (process_mat.py, detect_swallows, lines 1112-1172 at fbc0abe), in part:
+        breath = np.convolve(breathing[i], np.ones(5)/5, mode='same')
+        _peaks, _ = scipy.signal.find_peaks(breath, distance=10)
+        _peaks = _peaks[(peak_phase>a) & (peak_phase<b)]          # a, b = 1.2, 1.7
+        if (_bef.size >= 5) & (_after.size >= 1):    # 5 licks in 1.5 s before, 1 in 0.25 s after
+            if (_peak - _tongue_on[_bef[-1]] < 0.5):
+                ilf = 1/np.diff(_tongue_on[_bef])[-4:]
+                if ((ilf > 3.5) & (ilf < 13)).all():
+        if (velocity[j] >= -0.07) & (velocity[j] <= 0.07): ...
+        results = results[results[:,2] >= min_vel_duration]          # 0.05 s
+        results[:,0] = results[:,0]+1
+        ix = np.where((phase_lick_restricted_peaks[i] >= peak_on) & (... <= peak_off))[0]
+        if ix.size: val.append(int(peak_on))
+    """
     g = breath_ds * -1
     res = np.zeros(g.shape[0] + 1)
     res[:-1] = g
@@ -400,7 +440,24 @@ def swallow_intervals(aligned, max_ili, min_ili=1 / 15):
     """Code plot_licking_swallow_summary / plot_breath_swallow_summary: events with >= 4 events
     before and >= 2 after; cycle 0 (spanning the swallow) in (min_ili, max_ili); rows sorted by
     cycle 0, longest first. Returns cycle -1, 0, 1 and the latency to the first event after
-    the swallow."""
+    the swallow. Cycle 1 has no bound in the code.
+
+    The code (generate_figures.py, plot_licking_swallow_summary, lines 350-386 at fbc0abe):
+        if (lick[lick>=0].size >= num_after) & (lick[lick<0].size >= num_before):
+            ...
+            _ili = after_1 - before_1
+            if (_ili < max_ili) & (_ili > min_ili):
+        sorted_ix = np.argsort(ili)
+        sorted_ix = sorted_ix[::-1]
+        ...
+            ili_0.append(after_1 - before_1)
+            ili_1.append(after_2 - after_1)
+            ili_neg1.append(before_1 - before_2)
+        boundary = ili_0.size // split
+        #bottom 1/3rd
+        del_0neg1 = ili_0[:boundary] - ili_neg1[:boundary]
+        del_1neg1 = ili_1[:boundary] - ili_neg1[:boundary]
+    """
     rows = []
     for x in aligned:
         x = np.atleast_1d(x)
@@ -592,7 +649,18 @@ def peak_diff_lick_unit(c, spikes_cat, n_trial=40, nearest_median=True):
     first, and keeps psth_1_i[:40] of the fast half and psth_2_i[-40:] of the slow half, which
     are the 40 cycles on each side nearest the median (nearest_median=True, the code as it
     runs). The claims file's header describes them as the 40 fastest and 40 slowest
-    (nearest_median=False), run as a variant."""
+    (nearest_median=False), run as a variant.
+
+    The code (process_mat.py, get_peak_diff_lick_unit, lines 960-974 at fbc0abe):
+        sorted_indexes=sorted_indexes[::-1]          # argsort(ibi) reversed: longest first
+        ...
+        psth_1_i= np.where((ibi<d_bound) & (n_licks==2))[0]
+        psth_2_i= np.where((ibi>d_bound) & (n_licks==2))[0]
+        if len(psth_1_i)>n_trial:
+            psth_1_i=psth_1_i[:n_trial]
+        if len(psth_2_i)>n_trial:
+            psth_2_i=psth_2_i[-n_trial:]
+    """
     c = c[c.keep]
     c2 = c[c.n == 2].sort_values("ibi", ascending=False)
     if not len(c2):
