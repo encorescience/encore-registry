@@ -345,6 +345,13 @@ def selectivity_timecourse(row, t_from=-0.5, t_to=4.1, width=0.2):
 #   reading a: vermis site lobule VII (conjunction); 2.5, 3.0 medial Crus 1 (conjunction)
 #   reading b: vermis site lobules VIII and IX (output); 2.5, 3.0 lateral Crus 2 (input)
 #   reading c: both sites left out
+#   reading d: vermis site lobule VII (conjunction), as the Methods (Cerebellar
+#     photostimulation: "lobule VII, posterior 4.1 mm and lateral 0.5 mm (a
+#     conjunction region)") and the Results ("a spot over the posterior vermis
+#     (a conjunction region)", the Fig. 4a spot at 4.1, 0.5) name the
+#     photostimulation spot there; 2.5, 3.0 lateral Crus 2 (input)
+# Reading b is the one adopted (an assumption); site_lobule labels the 2.5, 3.0
+# site Crus 2 to match it.
 
 SPLIT = {"SIM": 2.5, "Crus 1": 3.2, "Crus 2": 2.7}
 
@@ -353,6 +360,8 @@ def site_lobule(post, lat):
     """Lobule targeted by a craniotomy at (post, lat) mm from lambda."""
     if lat < 1.0:
         return {2.0: "IV-V", 2.1: "IV-V", 3.0: "VI", 4.1: "VII-IX"}[round(post, 1)]
+    if (round(post, 1), round(lat, 1)) == (2.5, 3.0):
+        return "Crus 2"
     return "SIM" if post <= 2.0 else "Crus 1" if post <= 2.5 else "Crus 2"
 
 
@@ -360,9 +369,9 @@ def site_region(post, lat, reading):
     """'conjunction', 'input', 'output' or None (left out) for a recording site."""
     lob = site_lobule(post, lat)
     if lob == "VII-IX":
-        return {"a": "conjunction", "b": "output", "c": None}[reading]
+        return {"a": "conjunction", "b": "output", "c": None, "d": "conjunction"}[reading]
     if (round(post, 1), round(lat, 1)) == (2.5, 3.0):
-        return {"a": "conjunction", "b": "input", "c": None}[reading]
+        return {"a": "conjunction", "b": "input", "c": None, "d": "input"}[reading]
     if lob in SPLIT:
         return "conjunction" if lat < SPLIT[lob] else "input"
     return "output"
