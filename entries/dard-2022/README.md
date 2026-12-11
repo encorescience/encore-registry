@@ -54,6 +54,8 @@ The attempt record, with the reasons and the differences from the paper's method
 - `reproduce_dard_2022_models.ipynb`: the rate model and the LIF model, which it builds from the
   paper's code against libconfig compiled from source (needs a C++ compiler and cmake); about 45
   minutes, most of it the 260 LIF simulations.
+- `earlier_findings.ipynb`: the findings of the earlier attempt dard-2022-01 that this attempt did
+  not report, checked on the same version for the reconciliation; metadata only, about two minutes.
 - `dard.py`: loading, the session tables of Supplementary files 1 and 2, the measures of the
   paper's code (CICADA and somatic-inhibition), with where each parameter comes from, and the LIF
   build and runs.
