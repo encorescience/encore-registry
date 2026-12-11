@@ -125,39 +125,29 @@ outcomes:
     offset from its [1::1] downsampling; trials are the code's good trials (tracked by both cameras, no negative
     jaw likelihood), 54,569 in all.
 - claim: ed1-unidirectional-models-fail
-  outcome: partially_reproduced
-  notes: 'Breathing-driven model (inspirations from the fig1d breathing distribution, licks 112.2 ms before each,
-    licks added where intervals exceed the fig1d range, noise SD 10 ms): the Fig 1i peak difference is 0 ms in all
-    162 simulated sessions under all five seeds and both breathing distributions, against +10.5 ms (p = 1.5e-09)
-    in the data, so this model fails as stated (its Fig 1g difference is +42.1 to +59.7 ms). With a fixed latency
-    and 10 ms noise the first inspiration after a lick comes at the same time whatever the lick interval, so the
-    zero follows from the model and the measure. Licking-driven model (licks from the fig1d licking distribution,
-    inspirations 71.4 ms before each, omitted when the interval is under the fig1d range): under the 95% range
-    (shortest inter-breath interval 156 ms) 74.6% of licks keep an inspiration and sessions have a median of 280
-    kept two-lick cycles, but the code''s peak finder gives no value of either measure in any simulated session,
-    so this half of the criterion cannot be judged with the header''s measures. The result depends on the reading
-    of the observed range: with the full range (68 ms) every lick keeps an inspiration and no session has two-lick
-    cycles (no value); with the 1st to 99th percentile (136 ms) the Fig 1g measure has 2 values; with mean +- SD
-    (192 ms) or the interquartile range (211 ms) the licking model gives a positive, significant Fig 1g difference
-    (+17.6 ms over 84 simulated sessions, p = 4.1e-40; +19.4 ms over 106, p = 4.1e-83), so the claim would fail.
-    With medians in place of peaks (a variant, not the criterion) both models give positive and significant differences
-    (breathing model Fig 1i +3.0 ms against +16.0 ms in the data; licking model Fig 1g +11.6 ms against +32.1 ms).
-    Same outcome under the five seeds.'
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notes: 'The criterion needs both models to fail, and the result of the licking-driven model depends on the reading
+    of the Methods'' "empirically observed range" of inter-breath intervals, which the Methods do not give; the readings
+    give different outcomes. Breathing-driven model (inspirations from the fig1d breathing distribution, licks 112.2
+    ms before each, licks added where intervals exceed the fig1d range, noise SD 10 ms): the Fig 1i peak difference
+    is 0 ms in all 162 simulated sessions under all five seeds and both breathing distributions, against +10.5 ms
+    (p = 1.5e-09) in the data, which meets "not positive" as written (its Fig 1g difference is +42.1 to +59.7 ms).
+    With a fixed latency and 10 ms noise the first inspiration after a lick comes at the same time whatever the lick
+    interval, so the zero follows from the model and the measure; the breathing model''s own range was run only under
+    the 95% range. Licking-driven model (licks from the fig1d licking distribution, inspirations 71.4 ms before each,
+    omitted when the interval is under the range): under the 95% range (shortest inter-breath interval 156 ms) 74.6%
+    of licks keep an inspiration and sessions have a median of 280 kept two-lick cycles, but the code''s peak finder
+    gives no value of either measure in any simulated session; with the full range (68 ms) no session has two-lick
+    cycles (no value); with the 1st to 99th percentile (136 ms) the Fig 1g measure has 2 identical values (no test)
+    and the Fig 1i measure none; with mean +- SD (192 ms) or the interquartile range (211 ms) the licking model gives
+    a positive, significant Fig 1g difference (+17.6 ms over 84 simulated sessions, p = 4.1e-40; +19.4 ms over 106,
+    p = 4.1e-83), which contradicts the claim. With medians in place of peaks (a variant, not the criterion) both
+    models give positive and significant differences (breathing model Fig 1i +3.0 ms against +16.0 ms in the data;
+    licking model Fig 1g +11.6 ms against +32.1 ms). Same results under the five seeds.'
   notebook: reproduce_kaku_2025.ipynb
   output: claim:ed1-unidirectional-models-fail
-  assumed: true
   seed_sensitive: false
-  proposed:
-    outcome: blocked
-    blocked_by: methods_underspecified
-    reason: The criterion needs both models to fail. The breathing model's zero Fig 1i difference follows from the
-      fixed latency and the 20 ms bins, and the licking model's half depends on the reading of the Methods' 'empirically
-      observed range' of inter-breath intervals, which the Methods do not give. Under the 95% and full ranges it gives
-      no value of either measure, under mean +- SD and the interquartile range it gives a positive, significant Fig
-      1g difference (+17.6 and +19.4 ms), which contradicts the claim, and with medians in place of peaks both models
-      give positive differences. No reading has a better basis than the others, so the outcome rests on an arbitrary
-      choice (notebook, the second cell tagged claim:ed1-unidirectional-models-fail, and its conclusion). The verifier
-      of round 2 gave this outcome.
   deviations:
   - 'Simulated as the Methods (Simulation of licking-breathing coupling) say, with the criterion''s standard choices:
     fixed latencies are the data''s median latency from the last lick to the next inspiration (112.2 ms) and from
@@ -1401,3 +1391,35 @@ verifications:
       pattern, about 7% higher, not equal values.'
     response: Severity kept at critical. The statement now says the rates follow avg_firing_rate unit by unit, about
       7% higher, with the four values.
+- date: '2026-12-11'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 3, the one proposed change of outcome (ed1-unidirectional-models-fail) and the analysis behind
+    it in the executed notebook (cells 49 and 50) and the attempt record, with the paper's full text. Its report
+    is transcripts/kaku-2025/verifier-3-report.md.
+  results:
+  - claim: ed1-unidirectional-models-fail
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked (methods_underspecified). The criterion counts the claim as reproduced only if both models fail,
+      and the data give both differences positive (cell 49, Fig 1g +22.0 ms, p = 0.00045; Fig 1i +10.5 ms, p = 1.5e-09).
+      The breathing-driven model gives a Fig 1i difference of exactly +0.0 ms in all 162 simulated sessions, under
+      all five seeds and both breathing distributions, which meets "not positive" as written; it follows from the
+      model''s fixed latency, not from anything in the data. The licking-driven half depends on the Methods'' "empirically
+      observed range" of inter-breath intervals, for which the Methods give no value and the criterion names no standard
+      choice. Cell 50 runs five readings: the 95% range (156 ms) gives no value of either measure although sessions
+      keep a median of 280 two-lick cycles, the full range (68 ms) no value, the 1st to 99th percentile (136 ms) n
+      = 2 on Fig 1g and 0 on Fig 1i; mean +- SD (192 ms) gives Fig 1g +17.6 ms, n = 84, p = 4.1e-40, and the interquartile
+      range (211 ms) +19.4 ms, n = 106, p = 4.1e-83. The last two contradict the claim, the first three leave this
+      half impossible to judge. The claims-file header says readings of a method must all give the same outcome,
+      and sends the case where they do not to methods_underspecified; the observed range is a reading of the method,
+      not of what a reported number counts or of which subset the paper used. The 95% range was fixed before cell
+      50 existed, and the cell reports the readings that cut against the claim. The numbers in the reason match cell
+      50, and the round-2 mismatches have cleared. Minor remarks: the breathing model''s own range is run only under
+      the 95% range; for n = 2 cell 50 prints p = 0 from a degenerate t-test of two identical values; the notes still
+      described the claim as partially reproduced.'
+    response: Outcome changed from partially_reproduced (assumed) to blocked, methods_underspecified, and the proposal
+      removed. The claim's notes, the conclusion and the summary now give blocked; the notes and the conclusion say
+      that the breathing model's own range was run only under the 95% range. The helper that prints each measure
+      gives no t-test when all values are equal, so the 1st to 99th percentile reading and the breathing model's
+      Fig 1i now print no p.
