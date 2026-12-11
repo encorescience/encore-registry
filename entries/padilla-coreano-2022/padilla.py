@@ -18,11 +18,25 @@ Where each parameter comes from:
   an interval covers the onset); Methods 5 measure latency "from tone onset". A variant reads it
   from the labels.
 - offset_scan (clock check only): 0.1 s bins, 2 s before and after each shifted tone, 3 standard
-  errors; standard choices for a description of the clock, on which no outcome rests.
+  errors; standard choices for a description of the clock, on which no outcome rests. It uses a
+  fixed factor (1.0 or 1.5) and offsets of -120 to +120 s, so an offset outside that window, or a
+  clock that drifts, is not found by it.
+- video_led (clock check only): the dandiset description says that "the LED is on whenever the
+  CS-tone is played" in the videos, and that the offset between the neural recording and the
+  videos "in contained in the video_gap variable"; the files hold it as the BehaviorVideo
+  starting_time ("Video starts X seconds after session start"). Frames are reduced to the mean of
+  a 10 x 10 grid of blocks (a standard choice); the LED block is the one brightest during the 10 s
+  tones at the best lag.
+- pose_port_check (ed7b, check only): the head is the midpoint of the two ears; the port is taken
+  as the median head position of a track during the subject's port entries, and the subject's
+  track as the one whose head is closer to that point (median distance) during them. This is how
+  the verifier suggested the port and identity could be found; it is a check, no outcome rests on
+  it.
 - No analysis here draws random numbers, so no seed is used.
 """
 import re
 
+import av
 import h5py
 import numpy as np
 import remfile
@@ -57,10 +71,13 @@ def nwb_assets():
     return sorted([a for a in list_assets() if a["path"].endswith(".nwb")], key=lambda a: a["path"])
 
 
+def download_url(asset):
+    return requests.head(f"{API}/assets/{asset['asset_id']}/download/", allow_redirects=True,
+                         timeout=60).url
+
+
 def open_asset(asset):
-    url = requests.head(f"{API}/assets/{asset['asset_id']}/download/", allow_redirects=True,
-                        timeout=60).url
-    return h5py.File(remfile.File(url), "r")
+    return h5py.File(remfile.File(download_url(asset)), "r")
 
 
 def _s(x):
@@ -127,6 +144,11 @@ def load_session(asset, spikes=True):
     d["processing"] = list(f["processing"].keys())
     pose = "processing/behavior_Mouse1/PoseEstimation_Mouse1"
     d["pose_t0"] = float(f[pose][list(f[pose].keys())[0]]["timestamps"][0]) if pose in f else None
+    d["pose_nan"] = None
+    if pose in f:  # fraction of frames with no position, per track (left ear)
+        d["pose_nan"] = tuple(float(np.isnan(f[f"processing/behavior_Mouse{m}/PoseEstimation_Mouse{m}/Mouse{m}_LeftEar/data"][:, 0]).mean())
+                              for m in (1, 2))
+    d["video_start"] = float(f["acquisition/BehaviorVideo/starting_time"][()])
     f.close()
     return d
 
@@ -204,6 +226,39 @@ def trial_outcome(labels, t0=-2.0, rate=20.0, delivery=2.0):
     return out
 
 
+def in_port(pe_start, pe_stop, t0, t1):
+    """Whether any port entry interval overlaps [t0, t1)."""
+    return bool(np.any((pe_start < t1) & (pe_stop >= t0)))
+
+
+def first_entry(pe_start, pe_stop, t, t_end):
+    """Latency from t to the first port entry at or after t (0 when an interval covers t), up to t_end."""
+    if in_port(pe_start, pe_stop, t, t):
+        return 0.0
+    nxt = pe_start[(pe_start >= t) & (pe_start < t_end)]
+    return float(nxt[0] - t) if len(nxt) else np.nan
+
+
+def trial_outcome_ports(d, e, delivery=2.0):
+    """Win (1), lose (0) or excluded (-1) per tone for the subject of d against e, the rule of
+    Methods 5 applied to the two mice's port entry intervals in place of the labels (used for a
+    pair with port entries and no labels): who is at the port 1.5 to 3 s after tone onset; both is
+    a switch and excluded; neither, the first to enter after delivery (up to 12 s, the end of the
+    labelled window)."""
+    out = np.full(len(d["cs"]), -1)
+    for i, c in enumerate(d["cs"]):
+        s = in_port(d["pe_start"], d["pe_stop"], c + 1.5, c + 3.0)
+        o = in_port(e["pe_start"], e["pe_stop"], c + 1.5, c + 3.0)
+        if s != o:
+            out[i] = int(s)
+        elif not s:
+            ls = first_entry(d["pe_start"], d["pe_stop"], c + delivery, c + 12)
+            lo = first_entry(e["pe_start"], e["pe_stop"], c + delivery, c + 12)
+            if np.isfinite(ls) or np.isfinite(lo):
+                out[i] = int(np.nan_to_num(ls, nan=np.inf) < np.nan_to_num(lo, nan=np.inf))
+    return out
+
+
 def prepare(asset):
     """Load one file and reduce it to what the analyses use; the spike times are dropped.
 
@@ -278,4 +333,119 @@ def offset_scan(spikes, cs, offsets, binw=0.1, win=2.0, thr=3.0):
         with np.errstate(divide="ignore", invalid="ignore"):
             t = dlt.mean(1) / se
         out[j] = np.mean(np.abs(np.nan_to_num(t)) > thr)
+    return out
+
+
+def list_tree(f, skip=("specifications",)):
+    """Every group and dataset of an open file: path, shape, dtype, a scalar's value and the text
+    attributes."""
+    rows = []
+
+    def visit(name, obj):
+        if name.split("/")[0] in skip:
+            return
+        attrs = {k: _s(v) for k, v in obj.attrs.items()
+                 if k not in ("namespace", "object_id") and isinstance(v, (str, bytes))}
+        if isinstance(obj, h5py.Dataset):
+            val = _s(obj[()]) if obj.shape == () and obj.dtype.kind in "OSUf" else ""
+            rows.append(dict(path=name, shape=obj.shape, dtype=str(obj.dtype), value=val[:60],
+                             attrs={k: v[:70] for k, v in attrs.items()}))
+        else:
+            rows.append(dict(path=name + "/", shape=None, dtype="", value="",
+                             attrs={k: v[:70] for k, v in attrs.items()}))
+    f.visititems(visit)
+    return rows
+
+
+def video_block_means(url, t_end, grid=10):
+    """Stream an mp4 (remfile and PyAV, nothing written to disk) and return, for each frame up to
+    t_end s of video time, the mean grey level of each block of a grid x grid division of the
+    frame, with the frame times."""
+    c = av.open(remfile.File(url))
+    s = c.streams.video[0]
+    s.thread_type = "AUTO"
+    B, T = [], []
+    for fr in c.decode(s):
+        if fr.time > t_end:
+            break
+        g = fr.to_ndarray(format="gray")
+        H, W = g.shape
+        B.append(g[:H // grid * grid, :W // grid * grid].reshape(grid, H // grid, grid, W // grid).mean((1, 3)).ravel())
+        T.append(fr.time)
+    c.close()
+    return np.array(B, np.float32), np.array(T)
+
+
+def video_led(B, T, cs, cs_stop, lags=np.round(np.arange(-60, 60.001, 0.1), 1)):
+    """The block and lag (video time = tone time + lag) at which a block is brightest during the
+    tones, then the LED-on onsets of that block (threshold midway between its 5th and 99.5th
+    percentiles) nearest each tone + lag, within 5 s."""
+    Z = (B - B.mean(0)) / (B.std(0) + 1e-6)
+    C = np.vstack([np.zeros(Z.shape[1]), np.cumsum(Z, 0)])
+    best = (-np.inf, None, None)
+    for L in lags:
+        ok = (cs + L >= T[0]) & (cs_stop + L <= T[-1])
+        if ok.sum() < 3:
+            continue
+        i0, i1 = np.searchsorted(T, cs[ok] + L), np.searchsorted(T, cs_stop[ok] + L)
+        sc = (C[i1] - C[i0]).sum(0) / (i1 - i0).sum()
+        b = int(np.argmax(sc))
+        if sc[b] > best[0]:
+            best = (float(sc[b]), b, float(L))
+    score, b, lag = best
+    x = B[:, b]
+    thr = (np.percentile(x, 5) + np.percentile(x, 99.5)) / 2
+    on = (x > thr).astype(int)
+    onsets = T[np.flatnonzero(np.diff(on) == 1) + 1]
+    led = []
+    for c in cs:
+        if c + lag < T[0] + 2 or c + lag > T[-1] - 2:
+            continue
+        near = onsets[np.abs(onsets - (c + lag)) < 5]
+        led.append((c, near[0] if len(near) else np.nan))
+    return dict(block=b, score=score, lag=lag, led=np.array(led))
+
+
+def pose_port_check(f):
+    """For a file with port entries and pose: per track, the median head position during the
+    subject's port entries (the port estimate) and the median distance of the head from it, during
+    the entries and outside them (pose times are video times plus the BehaviorVideo starting_time)."""
+    v0 = float(f["acquisition/BehaviorVideo/starting_time"][()])
+    pe, pe2 = f["intervals/port_entries/start_time"][:], f["intervals/port_entries/stop_time"][:]
+    out = {}
+    for m in (1, 2):
+        g = f[f"processing/behavior_Mouse{m}/PoseEstimation_Mouse{m}"]
+        h = (g[f"Mouse{m}_LeftEar/data"][:, :2] + g[f"Mouse{m}_RightEar/data"][:, :2]) / 2
+        ts = g[f"Mouse{m}_LeftEar/timestamps"][:] + v0
+        j = np.searchsorted(pe, ts, side="right") - 1
+        inside = (j >= 0) & (ts <= pe2[np.maximum(j, 0)])
+        if np.all(np.isnan(h)):
+            out[m] = dict(nan_frac=1.0)
+            continue
+        med = np.nanmedian(h[inside], 0)
+        dist = np.linalg.norm(h - med, axis=1)
+        out[m] = dict(nan_frac=float(np.isnan(h[:, 0]).mean()), port_xy=tuple(np.round(med).astype(int)),
+                      dist_in=float(np.nanmedian(dist[inside])), dist_out=float(np.nanmedian(dist[~inside])))
+    return out
+
+
+def pulse_power(es, t, fs, dur=4.0):
+    """Check for a light-pulse train (phototagging, Methods 12) in dur s of raw voltage from t:
+    the power at 10 and 20 Hz, over the median power from 5 to 100 Hz, of (1) the multi-unit
+    threshold crossings summed over channels (4 SD, after removing the median over channels) and
+    (2) the absolute steps of the median over channels, both in 1 ms bins. Standard choices for a
+    check on which no outcome rests."""
+    x = es[int(t * fs):int((t + dur) * fs), :].astype(np.float32)
+    cm = np.median(x, 1)
+    y = x - x.mean(0) - cm[:, None]
+    sd = y.std(0)
+    cr = ((y[1:] < -4 * sd) & (y[:-1] >= -4 * sd)).sum(1).astype(float)
+    k = int(fs / 1000)
+    out = []
+    for sig in (cr, np.abs(np.diff(cm))):
+        b = sig[:len(sig) // k * k].reshape(-1, k).sum(1)
+        F = np.abs(np.fft.rfft(b - b.mean())) ** 2
+        fr = np.fft.rfftfreq(len(b), 1e-3)
+        ref = np.median(F[(fr > 5) & (fr < 100)])
+        out += [F[np.argmin(np.abs(fr - h))] / ref for h in (10, 20)]
     return out

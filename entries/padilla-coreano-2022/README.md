@@ -7,7 +7,9 @@ social competition through hypothalamic outputs", Nature 603, 667-671, on dandis
 - `reproduce_padilla_coreano_2022.ipynb`: the data check, the clock checks, the findings about the
   dataset, and the five behaviour claims of Extended Data Fig. 5 that the dataset can test.
 - `padilla.py`: streaming, file and description parsing, the mapping of label columns to tones, the
-  trial winner rule of Methods 5, and the offset scan used by the clock check.
+  trial winner rule of Methods 5 (from labels, and from two mice's port entries), the offset scan used
+  by the clock check, the reading of the LED in the videos, a listing of a file's contents, the port and
+  track check for ed7b and the check for a phototagging epoch.
 
 Outcomes: four behaviour claims reproduced or partially reproduced and one not reproduced (ED Fig. 5d,
 reward latency); every neural claim blocked, because the spike times and the raw voltage are on a
@@ -25,6 +27,13 @@ the units and sampling rate of the raw voltage; the span of the spike times agai
 and the tones; tone-locked firing of the units at the stored tone times and at shifted times, with the
 spike times as stored and multiplied by 1.5; tone-locked multi-unit activity in the raw voltage of three
 files; the agreement of the self-in-port labels with the port entries, against labels moved by one
-trial; delivery times; the first pose timestamps against the stated video offsets.
+trial; the same labels against the competitor's port entries; delivery times; the first pose
+timestamps against the stated video offsets; a full listing of one file per cohort; the LED in three
+videos against the stored tones and the stated video start (the alignment the dandiset description
+gives), which puts the LED within 1 s of the tones while the neural tone response is 1.8 to 27.6 s
+before them; the fraction of pose frames without a position in every file (all NaN in the 22 BLA
+files); the port location and the subject's pose track estimated from the port entries; the tone
+schedule and labels of sessions with more than 30 tones; the 10 and 20 Hz power of the raw voltage
+after the last tone, as a check for a phototagging epoch.
 
-Runtime about 3 minutes, peak memory about 1 GB.
+Runtime about 7 minutes (2.5 of them reading the three videos), peak memory about 1 GB.
