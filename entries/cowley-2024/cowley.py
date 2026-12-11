@@ -1,344 +1,399 @@
-"""Loading, behaviour measures and the paper's network for dandiset 000951.
+"""Loading and measures for Cowley et al. (2024) on dandiset 000951.
 
-Cowley, Calhoun, Rangarajan, Ireland, Turner, Pillow & Murthy (2024), Nature,
-doi:10.1038/s41586-024-07451-8. Claims in claims/cowley-2024.yaml.
+Paper: Cowley, Calhoun, Rangarajan, Ireland, Turner, Pillow & Murthy (2024), "Mapping model units
+to visual neurons reveals population code for social behaviour", Nature,
+doi:10.1038/s41586-024-07451-8. Claims: claims/cowley-2024.yaml.
 
-Each courtship file (`*_behavior+image.nwb`) holds one pair: head and body (thorax) positions of
-the male and female at 30 Hz, the male's forward, lateral and angular velocity per frame, per-frame
-sine, Pfast and Pslow song, song labels at 60 Hz, and the reconstructed visual input of the male
-(64 x 256 pixels per frame). Files are streamed from the archive at the pinned version; nothing is
-written to disk.
+Data are streamed from DANDI (remfile + h5py) at the pinned version below; nothing is written to
+disk. The trained networks come from the paper's code repository, pinned at a commit
+(MODEL_REPO, MODEL_COMMIT), and are read over HTTPS into memory.
 
-Where the parameters come from:
-
-- Courtship frames (claims file, shared detail C; Methods, Courtship experiments): 20-s window
-  centred on the frame; thorax distance below 5 mm, song in more than 0.1 of frames, female angle
-  from the male's heading (at his head) at most 45 degrees, or speed towards the female at least
-  4.5 mm/s. The window mean at the session edges is taken over the frames that exist (a standard
-  choice). Speed towards the female uses the male thorax velocity projected on the unit vector from
-  male thorax to female thorax (claims file, shared detail C).
-- Positions are read as millimetres: the files say metres, the values span about 30 (see the
-  notebook's data check).
-- Permutation tests: 1,000 runs, two-sided, non-paired unless stated (Methods, Statistical
-  analysis); the statistic is the difference of means (reading a) or medians (reading b), claims
-  file, shared detail T. p = (k + 1) / (n + 1), a standard choice.
-- The network: the architecture of classes/class_model.py and the weights of saved_models/ in
-  github.com/murthylab/one2one-mapping at commit REPO_COMMIT (Code availability). The weights were
-  saved by Keras 2.13, which Keras 3 cannot load, so the layers are rebuilt here as class_model.py
-  defines them and the weights are set from the `.weights.h5` files. Input: the 10 most recent
-  frames, columns 13 to 240 of the 64 x 256 image (class_stimuli.py, `[:, 13:241]`), minus 255
-  (Methods, Description of 1-to-1 network). Batchnorm epsilon 0.001 (the saved config). Movement
-  outputs are z-scored; `UNZ` holds the code's constants to convert back (get_predicted_output).
-- Knockout sets a unit to 0 (Methods, Knockout training); "knockout-centered" inactivation sets
-  it to its mean over the frames (class_model.py, get_predicted_silencted_output; Figure 4).
+Where each parameter comes from:
+- FRAME_RATE = 30 Hz: Methods, Courtship experiments ("downsampled to 30 Hz"), and the files'
+  starting_time rate.
+- Courtship frames (courtship_mask): Methods, Courtship experiments, the four criteria and the 20-s
+  centred window; the readings of the angle average (shared detail C of the claims file) are
+  both implemented. Windows at the session edges are truncated (a standard choice; it touches the
+  first and last 10 s of a session only).
+- Velocities: the files' own forward, lateral and angular velocity series, per bin, converted to
+  per second with the 30 Hz rate their descriptions give.
+- Permutation tests: Methods, Statistical analysis (1,000 runs, two-sided, non-paired unless
+  stated); the statistic is the difference of means or of medians (shared detail T); p is
+  (k + 1) / (n + 1), a standard choice whose floor is about 0.001, as the paper's.
+- Benjamini-Hochberg at alpha 0.05: Methods, Statistical analysis.
+- Network input: 64 x 256 images cropped to columns 13:241 (64 x 228) and recentred by
+  subtracting 255 (Methods, Description of 1-to-1 network; classes/class_stimuli.py get_x_batch),
+  the 10 most recent frames with the newest in input 0 (class_stimuli.py).
+- Output scaling back to mm/s and deg/s: classes/class_model.py get_predicted_output.
+- Inactivation to the mean ("knockout-centered"): classes/class_model.py
+  get_predicted_silencted_output, and Methods, Analysing how model LCs contribute to behaviour.
 """
 
-from __future__ import annotations
-
 import io
+import json
 import re
 import zipfile
 import pickle
 import urllib.request
+from concurrent.futures import ProcessPoolExecutor
 
 import h5py
 import numpy as np
+import pandas as pd
 import remfile
-from dandi.dandiapi import DandiAPIClient
 
-DANDISET_ID = "000951"
-DANDISET_VERSION = "0.240418.2218"
-FPS = 30.0
-WINDOW = 600                # 20 s at 30 Hz, Methods
-LC_TYPES = ["LC4", "LC6", "LC9", "LC10a", "LC10ad", "LC10bc", "LC10d", "LC11", "LC12", "LC13",
-            "LC15", "LC16", "LC17", "LC18", "LC20", "LC21", "LC22", "LC24", "LC25", "LC26", "LC31",
-            "LPLC1", "LPLC2"]           # class_model.py order = model unit order
+DANDISET = "000951"
+VERSION = "0.240418.2218"
+API = "https://api.dandiarchive.org/api"
+FRAME_RATE = 30.0
+
+MODEL_REPO = "https://raw.githubusercontent.com/murthylab/one2one-mapping"
+MODEL_COMMIT = "211e49886f74bd954866ded2474cace72187f4a6"
+
+LC_TYPES = ['LC4', 'LC6', 'LC9', 'LC10a', 'LC10ad', 'LC10bc', 'LC10d', 'LC11', 'LC12', 'LC13',
+            'LC15', 'LC16', 'LC17', 'LC18', 'LC20', 'LC21', 'LC22', 'LC24', 'LC25', 'LC26', 'LC31',
+            'LPLC1', 'LPLC2']  # classes/class_model.py, model LC unit order
 CONTROL = "PDB-control"
-OUTPUTS = ["forward", "lateral", "angular", "pfast", "pslow", "sine"]   # network output order
-REPO = "https://raw.githubusercontent.com/murthylab/one2one-mapping"
-REPO_COMMIT = "211e49886f74bd954866ded2474cace72187f4a6"
-UNZ = [(0.131218, 0.056153), (0.065737, 0.001365), (6.372305, 0.052968)]  # (sd, mean) of control
-N_LAG = 10
+OUTPUTS = ['forward_vel', 'lateral_vel', 'angular_vel', 'prob_pfast', 'prob_pslow', 'prob_sine']
 
-_B = "processing/behavior/"
-_J = _B + "Joint positions of head and body for male and female/"
-_M = _B + "Male courtship behavior/"
+B = "processing/behavior/"
+JOINTS = B + "Joint positions of head and body for male and female/"
+BEHAV = B + "Male courtship behavior/"
+IMAGES = B + "Reconstructed stimuli/data"
 
 
-# --- the archive ---------------------------------------------------------------------------------
+# ---------------------------------------------------------------- archive
 
-def assets() -> list[dict]:
-    """Every asset of the pinned version: path, size, streaming URL."""
-    with DandiAPIClient() as client:
-        ds = client.get_dandiset(DANDISET_ID, DANDISET_VERSION)
-        return [{"path": a.path, "size": a.size,
-                 "url": a.get_content_url(follow_redirects=1, strip_query=True)}
-                for a in ds.get_assets()]
+def _get_json(url):
+    with urllib.request.urlopen(url) as r:
+        return json.load(r)
 
 
-def genotype(path: str) -> str:
-    """LC type or control, from the subject folder (sub-<type>-fly<n>)."""
-    return re.match(r"sub-(.+)-fly\d+/", path).group(1)
+def list_assets():
+    """All assets of the pinned version: path, size, asset_id."""
+    url = f"{API}/dandisets/{DANDISET}/versions/{VERSION}/assets/?page_size=1000"
+    out = []
+    while url:
+        r = _get_json(url)
+        out += r["results"]
+        url = r["next"]
+    return pd.DataFrame([{"path": a["path"], "size": a["size"], "asset_id": a["asset_id"]}
+                         for a in out])
 
 
-def open_nwb(url: str) -> h5py.File:
-    return h5py.File(remfile.File(url), "r")
+def asset_url(asset_id):
+    return f"{API}/assets/{asset_id}/download/"
 
 
-# --- one courtship session ---------------------------------------------------------------------
-
-def _window_mean(x: np.ndarray, w: int = WINDOW) -> np.ndarray:
-    """Centred moving mean over w frames, over the frames that exist at the edges."""
-    x = np.asarray(x, float)
-    c = np.concatenate([[0.0], np.cumsum(x)])
-    n = len(x)
-    i = np.arange(n)
-    lo = np.clip(i - w // 2, 0, n)
-    hi = np.clip(i + w // 2, 0, n)
-    return (c[hi] - c[lo]) / (hi - lo)
+def open_h5(asset_id):
+    return h5py.File(remfile.File(asset_url(asset_id)), "r")
 
 
-def female_angle(mh, mb, fb) -> np.ndarray:
-    """Signed angle (degrees, right positive) of the female thorax from the male heading, at his head.
-
-    Heading is thorax to head. Divided by 180 it is the female position of the reconstruction
-    (class_reconstruct.py, get_position_along_circumfrence)."""
-    hd = mh - mb
-    rel = fb - mh
-    # right of the heading is the clockwise side; in x-y coordinates seen from above that is
-    # the side where cross(hd, rel) < 0 (class_reconstruct.py: orth = [hd_y, -hd_x]).
-    cross = hd[:, 0] * rel[:, 1] - hd[:, 1] * rel[:, 0]
-    dot = (hd * rel).sum(1)
-    return -np.degrees(np.arctan2(cross, dot))
-
-
-def load_session(asset: dict) -> dict:
-    """Read the tracks, velocities and song of one courtship file and derive per-frame measures."""
-    f = open_nwb(asset["url"])
-    pos = {k: f[_J + f"{k} position/data"][:] for k in
-           ("male head", "male body", "female head", "female body")}
-    beh = {k: f[_M + f"male {k}/data"][:] for k in
-           ("forward velocity", "lateral velocity", "angular velocity", "sine song",
-            "Pfast song", "Pslow song")}
-    labels = f[_B + "Song labels/song labels/data"][:]
-    start = f["session_start_time"][()].decode()
-    sid = f["general/subject/subject_id"][()].decode()
-    n_stim = f[_B + "Reconstructed stimuli/data"].shape[0]
-    f.close()
-    n = len(beh["sine song"])
-    mh, mb, fh, fb = (pos[k][:n] for k in ("male head", "male body", "female head", "female body"))
-    dist = np.linalg.norm(fb - mb, axis=1)
-    ang = female_angle(mh, mb, fb)
-    # male thorax velocity (mm/s) projected on the unit vector to the female thorax
-    vel = np.vstack([np.zeros((1, 2)), np.diff(pos["male body"], axis=0)])[:n] * FPS
-    u = (fb - mb) / np.maximum(dist[:, None], 1e-9)
-    towards = (vel * u).sum(1)
-    # female rotation and size as the reconstruction defines them (class_reconstruct.py)
-    hm = (mh - mb) / np.maximum(np.linalg.norm(mh - mb, axis=1, keepdims=True), 1e-9)
-    om = np.stack([hm[:, 1], -hm[:, 0]], 1)
-    hf = fh - fb
-    hf = hf / np.maximum(np.linalg.norm(hf, axis=1, keepdims=True), 1e-9)
-    rel = fb - mh
-    hf2 = np.stack([(hf * hm).sum(1), (hf * om).sum(1)], 1)
-    rel2 = np.stack([(rel * hm).sum(1), (rel * om).sum(1)], 1)
-    rel2 /= np.maximum(np.linalg.norm(rel2, axis=1, keepdims=True), 1e-9)
-    p_ = np.clip((hf2 * rel2).sum(1), -1, 1)
-    p_orth = hf2[:, 0] * -rel2[:, 1] + hf2[:, 1] * rel2[:, 0]
-    rotation = np.where(p_orth < 0, -1.0, 1.0) * np.degrees(np.arccos(p_))
-    d_head = np.linalg.norm(rel, axis=1)
-    size = 2 * np.arctan(2.0 / np.maximum(d_head, 1e-6)) / np.pi   # Methods: 4-mm sphere, 1 = 180 deg
-    sine, pfast, pslow = (beh[k].astype(bool) for k in ("sine song", "Pfast song", "Pslow song"))
-    song = sine | pfast | pslow
-    crit = {"dist": _window_mean(dist) < 5.0,
-            "song": _window_mean(song) > 0.1,
-            "angle_a": _window_mean(np.abs(ang)) <= 45.0,
-            "angle_b": np.abs(_window_mean(ang)) <= 45.0,
-            "towards": _window_mean(towards) >= 4.5}
-    court_a = crit["dist"] | crit["song"] | crit["angle_a"] | crit["towards"]
-    court_b = crit["dist"] | crit["song"] | crit["angle_b"] | crit["towards"]
-    # forward velocity recomputed from the head-body heading, to check the stored series
-    hd = mb[1:] - mb[:-1]
-    head = (mh - mb)[:-1]
-    head /= np.maximum(np.linalg.norm(head, axis=1, keepdims=True), 1e-9)
-    fwd_check = np.r_[(hd * head).sum(1), np.nan]
-    return {
-        "path": asset["path"], "url": asset["url"], "genotype": genotype(asset["path"]),
-        "subject_id": sid, "start": start, "year": int(start[:4]), "n": n,
-        "n_pos": len(pos["male body"]), "n_stim": n_stim, "n_labels": len(labels),
-        "labels": labels, "dist": dist.astype(np.float32), "angle": ang.astype(np.float32),
-        "towards": towards.astype(np.float32), "rotation": rotation.astype(np.float32),
-        "size": size.astype(np.float32),
-        "forward": beh["forward velocity"].astype(np.float32),
-        "lateral": beh["lateral velocity"].astype(np.float32),
-        "angular": beh["angular velocity"].astype(np.float32),
-        "fwd_check": fwd_check.astype(np.float32),
-        "sine": sine, "pfast": pfast, "pslow": pslow, "court_a": court_a, "court_b": court_b,
-        "crit": crit, "pos_range": (float(min(p.min() for p in pos.values())),
-                                    float(max(p.max() for p in pos.values()))),
-    }
+def courtship_sessions(assets):
+    """One row per courtship file (behavior+image.nwb): genotype, fly, date, year."""
+    rows = []
+    for _, a in assets.iterrows():
+        if not a.path.endswith("_behavior+image.nwb"):
+            continue
+        subj = a.path.split("/")[0][4:]
+        m = re.match(r"(.+)-fly(\d+)$", subj)
+        ses = a.path.split("_ses-")[1].replace("_behavior+image.nwb", "")
+        date = re.search(r"-(\d{6})-(\d{4})$", ses)
+        rows.append(dict(path=a.path, asset_id=a.asset_id, size=a["size"], genotype=m.group(1),
+                         fly=int(m.group(2)), session=ses, date=date.group(1),
+                         year=2000 + int(date.group(1)[:2])))
+    return pd.DataFrame(rows).sort_values(["genotype", "fly"]).reset_index(drop=True)
 
 
-def load_sessions(asset_list: list[dict], workers: int = 4) -> list[dict]:
-    """Every courtship session, sorted by path, read in parallel processes (h5py serialises threads)."""
-    import multiprocessing as mp
-    from concurrent.futures import ProcessPoolExecutor
-    beh = sorted((a for a in asset_list if a["path"].endswith("_behavior+image.nwb")),
-                 key=lambda a: a["path"])
-    with ProcessPoolExecutor(workers, mp_context=mp.get_context("spawn")) as ex:
-        return list(ex.map(load_session, beh, chunksize=4))
+# ---------------------------------------------------------------- courtship tracks
+
+def load_tracks(asset_id):
+    """Joint positions (mm, as stored), song bits and velocities of one session.
+
+    Positions have one more sample than the per-frame behaviour series and the images; the last
+    position is dropped, so that index i of every array is image i (the notebook's clock check
+    shows the reconstructed images follow positions[:n] at lag 0)."""
+    with open_h5(asset_id) as f:
+        pos = {k: f[JOINTS + k + "/data"][:] for k in
+               ["male head position", "male body position", "female head position",
+                "female body position"]}
+        beh = {k: f[BEHAV + k + "/data"][:] for k in f[BEHAV].keys()}
+        n_img = f[IMAGES].shape[0]
+        n_labels = f[B + "Song labels/song labels/data"].shape[0]
+    n = len(beh["male forward velocity"])
+    out = {k.replace(" position", "").replace(" ", "_"): v[:n] for k, v in pos.items()}
+    out["fwd"] = beh["male forward velocity"] * FRAME_RATE       # mm/s
+    out["lat"] = beh["male lateral velocity"] * FRAME_RATE       # mm/s
+    out["ang"] = beh["male angular velocity"] * FRAME_RATE       # deg/s
+    out["sine"] = beh["male sine song"].astype(bool)
+    out["pfast"] = beh["male Pfast song"].astype(bool)
+    out["pslow"] = beh["male Pslow song"].astype(bool)
+    out["n_pos"] = len(pos["male body position"])
+    out["n_img"] = n_img
+    out["n_labels"] = n_labels
+    return out
 
 
-def session_measures(s: dict) -> dict:
-    """Per-session summaries used by the Figure 1 and Extended Data Figure 1 claims."""
-    song = s["sine"] | s["pfast"] | s["pslow"]
-    n_song = song.sum()
-    n_types = s["sine"].sum() + s["pfast"].sum() + s["pslow"].sum()
-    return {
-        "path": s["path"], "genotype": s["genotype"], "year": s["year"], "frames": s["n"],
-        "dist": float(s["dist"].mean()),
-        "court_a": float(s["court_a"].mean()), "court_b": float(s["court_b"].mean()),
-        "n_court_a": int(s["court_a"].sum()), "n_court_b": int(s["court_b"].sum()),
-        "sine": float(s["sine"].mean()), "pfast": float(s["pfast"].mean()),
-        "pslow": float(s["pslow"].mean()),
-        "sine_prop_a": float(s["sine"].sum() / n_song) if n_song else np.nan,
-        "sine_prop_b": float(s["sine"].sum() / n_types) if n_types else np.nan,
-        "front": float((np.abs(s["angle"]) <= 45.0).mean()),
-        "forward": float(s["forward"].mean() * FPS),
-        "abs_lateral": float(np.abs(s["lateral"]).mean() * FPS),
-        "abs_angular": float(np.abs(s["angular"]).mean() * FPS),
-    }
+def female_angle(t):
+    """Signed angle (deg) of the female body from the male heading, at the male head (Methods,
+    Courtship experiments, third criterion; Visual input reconstruction, female position). The
+    sign follows the files' x-y frame; only its magnitude is used for the behavioural claims."""
+    head = t["male_head"] - t["male_body"]
+    to_f = t["female_body"] - t["male_head"]
+    a = np.arctan2(head[:, 0] * to_f[:, 1] - head[:, 1] * to_f[:, 0],
+                   head[:, 0] * to_f[:, 0] + head[:, 1] * to_f[:, 1])
+    return np.degrees(a)
 
 
-# --- statistics ----------------------------------------------------------------------------------
+def _centred_mean(x, win):
+    return pd.Series(x).rolling(win, center=True, min_periods=1).mean().to_numpy()
 
-def perm_test(x, y, rng, n=1000, stat="mean"):
-    """Two-sided non-paired permutation test of x against y; returns (difference, p)."""
+
+def courtship_mask(t, reading="a", window_s=20.0):
+    """Courtship frames (Methods, Courtship experiments). reading a averages |angle|; reading b
+    averages the signed angle and takes its absolute value (shared detail C)."""
+    win = int(round(window_s * FRAME_RATE))
+    dist = np.linalg.norm(t["male_body"] - t["female_body"], axis=1)
+    song = (t["sine"] | t["pfast"] | t["pslow"]).astype(float)
+    ang = female_angle(t)
+    vel = np.vstack([[np.nan, np.nan], np.diff(t["male_body"], axis=0)]) * FRAME_RATE
+    u = t["female_body"] - t["male_body"]
+    u = u / np.linalg.norm(u, axis=1, keepdims=True)
+    toward = np.nansum(vel * u, axis=1)
+    c1 = _centred_mean(dist, win) < 5.0
+    c2 = _centred_mean(song, win) > 0.1
+    if reading == "a":
+        c3 = _centred_mean(np.abs(ang), win) <= 45.0
+    else:
+        c3 = np.abs(_centred_mean(ang, win)) <= 45.0
+    c4 = _centred_mean(toward, win) >= 4.5
+    return c1 | c2 | c3 | c4
+
+
+def session_measures(t):
+    """Per-session measures used by the behavioural claims."""
+    dist = np.linalg.norm(t["male_body"] - t["female_body"], axis=1)
+    dist_head = np.linalg.norm(t["male_head"] - t["female_head"], axis=1)
+    song_any = t["sine"] | t["pfast"] | t["pslow"]
+    n_sine, n_pf, n_ps = t["sine"].sum(), t["pfast"].sum(), t["pslow"].sum()
+    ang = female_angle(t)
+    ca = courtship_mask(t, "a")
+    cb = courtship_mask(t, "b")
+    return dict(
+        n_frames=len(dist), n_pos=t["n_pos"], n_img=t["n_img"], n_labels=t["n_labels"],
+        nan_pos=int(sum(np.isnan(t[k]).any(axis=1).sum() for k in
+                        ["male_head", "male_body", "female_head", "female_body"])),
+        pos_min=float(min(np.nanmin(t[k]) for k in ["male_body", "female_body"])),
+        pos_max=float(max(np.nanmax(t[k]) for k in ["male_body", "female_body"])),
+        male_len=float(np.nanmedian(np.linalg.norm(t["male_head"] - t["male_body"], axis=1))),
+        dist=float(np.nanmean(dist)), dist_head=float(np.nanmean(dist_head)),
+        fwd=float(np.nanmean(t["fwd"])), abs_lat=float(np.nanmean(np.abs(t["lat"]))),
+        abs_ang=float(np.nanmean(np.abs(t["ang"]))),
+        max_abs_ang=float(np.nanmax(np.abs(t["ang"]))),
+        p_sine=float(t["sine"].mean()), p_pfast=float(t["pfast"].mean()),
+        p_pslow=float(t["pslow"].mean()), p_song=float(song_any.mean()),
+        sine_prop_a=float(n_sine / song_any.sum()) if song_any.sum() else np.nan,
+        sine_prop_b=float(n_sine / (n_sine + n_pf + n_ps)) if (n_sine + n_pf + n_ps) else np.nan,
+        overlap_song=int(((t["sine"].astype(int) + t["pfast"] + t["pslow"]) > 1).sum()),
+        front=float(np.nanmean(np.abs(ang) < 45.0)),
+        court_a=float(ca.mean()), court_b=float(cb.mean()),
+        n_court_a=int(ca.sum()), n_court_b=int(cb.sum()),
+        frac_ang_jump=float(np.mean(np.abs(t["ang"]) / FRAME_RATE > 90.0)),
+    )
+
+
+def _measures_one(aid):
+    return session_measures(load_tracks(aid))
+
+
+def all_session_measures(sessions, workers=8):
+    """session_measures for every session, in worker processes (h5py serializes threads)."""
+    with ProcessPoolExecutor(workers) as ex:
+        res = list(ex.map(_measures_one, sessions.asset_id))
+    return pd.concat([sessions.reset_index(drop=True), pd.DataFrame(res)], axis=1)
+
+
+# ---------------------------------------------------------------- statistics
+
+def perm_test(a, b, rng, stat="mean", n=1000):
+    """Two-sided non-paired permutation test of stat(a) - stat(b)."""
     f = np.mean if stat == "mean" else np.median
-    x, y = np.asarray(x, float), np.asarray(y, float)
-    x, y = x[~np.isnan(x)], y[~np.isnan(y)]
-    obs = f(x) - f(y)
-    z = np.concatenate([x, y])
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    a, b = a[~np.isnan(a)], b[~np.isnan(b)]
+    obs = f(a) - f(b)
+    x = np.concatenate([a, b])
     k = 0
     for _ in range(n):
-        p = rng.permutation(z)
-        if abs(f(p[:len(x)]) - f(p[len(x):])) >= abs(obs) - 1e-12:
-            k += 1
+        p = rng.permutation(x)
+        k += abs(f(p[:len(a)]) - f(p[len(a):])) >= abs(obs) - 1e-12
     return obs, (k + 1) / (n + 1)
 
 
-def paired_perm_test(d, rng, n=1000, one_sided=True):
-    """Paired permutation (sign-flip) test of the mean of differences d (> 0 for one-sided)."""
-    d = np.asarray(d, float)
+def paired_perm_test(a, b, rng, n=1000, one_sided=True):
+    """Paired permutation test of mean(a - b) by random sign flips; one-sided tests a > b."""
+    d = np.asarray(a, float) - np.asarray(b, float)
     obs = d.mean()
-    flips = rng.choice([-1.0, 1.0], size=(n, len(d)))
-    null = (flips * d).mean(1)
-    k = (null >= obs - 1e-12).sum() if one_sided else (np.abs(null) >= abs(obs) - 1e-12).sum()
+    k = 0
+    for _ in range(n):
+        s = rng.choice([-1.0, 1.0], size=len(d))
+        m = (s * d).mean()
+        k += (m >= obs - 1e-12) if one_sided else (abs(m) >= abs(obs) - 1e-12)
     return obs, (k + 1) / (n + 1)
 
 
 def bh(p, alpha=0.05):
-    """Benjamini-Hochberg: which p values are significant at FDR alpha."""
-    p = np.asarray(p, float)
+    """Benjamini-Hochberg: boolean array of rejected hypotheses."""
+    p = np.asarray(p)
     order = np.argsort(p)
     m = len(p)
-    thresh = alpha * np.arange(1, m + 1) / m
-    passed = p[order] <= thresh
+    thr = alpha * np.arange(1, m + 1) / m
+    passed = p[order] <= thr
     k = np.max(np.where(passed)[0]) + 1 if passed.any() else 0
-    sig = np.zeros(m, bool)
-    sig[order[:k]] = True
-    return sig
+    rej = np.zeros(m, bool)
+    rej[order[:k]] = True
+    return rej
 
 
-# --- the paper's network -------------------------------------------------------------------------
+# ---------------------------------------------------------------- network
 
-def fetch(path: str) -> bytes:
-    """A file of the paper's repository at the pinned commit."""
-    with urllib.request.urlopen(f"{REPO}/{REPO_COMMIT}/{path}", timeout=120) as r:
+def fetch_repo_file(relpath):
+    """A file of the paper's code repository at the pinned commit, in memory."""
+    with urllib.request.urlopen(f"{MODEL_REPO}/{MODEL_COMMIT}/{relpath}") as r:
         return r.read()
 
 
-def _bn(x, w, eps=1e-3):
-    g, b, m, v = w
-    return g * (x - m) / np.sqrt(v + eps) + b
-
-
 class Net:
-    """One saved network (kind KO, DO or noKO, run 0 to 9), rebuilt from its weights.
+    """The 1-to-1 network of classes/class_model.py, evaluated in numpy from the saved weights.
 
-    The vision network runs in Keras; the bottleneck and decision network in numpy, so that units
-    can be knocked out or held at their mean."""
+    The .keras files were written by Keras 2 and do not load in Keras 3, so the forward pass is
+    written out here from the weights file (<kind>_model<run>.weights.h5): layer order as in
+    initialize_model and make_vision_network; Conv2D and SeparableConv2D with stride 2 and 'same'
+    padding (TensorFlow's convention, the extra row or column of padding at the end);
+    DepthwiseConv2D (8, 29) 'valid'; batch normalization with epsilon 1e-3 at inference."""
 
-    def __init__(self, kind: str, run: int):
-        import keras
-        from keras import layers, Input, Model
-        self.name = f"{kind}_model{run}"
-        f = h5py.File(io.BytesIO(fetch(f"saved_models/{kind}_models/{kind}_model{run}.weights.h5")), "r")
-        P = "_layer_checkpoint_dependencies/"
+    EPS = 1e-3
 
-        def w(name, sub=False):
-            g = f[P + ("functional/" + P if sub else "") + name + "/vars"]
-            return [g[str(i)][()] for i in range(len(g))]
+    def __init__(self, kind="KO", run=0):
+        raw = fetch_repo_file(f"saved_models/{kind}_models/{kind}_model{run}.weights.h5")
+        f = h5py.File(io.BytesIO(raw), "r")
+        g = f["_layer_checkpoint_dependencies"]
+        v = g["functional/_layer_checkpoint_dependencies"]
 
-        x0 = Input((64, 228, 1))
-        x = layers.Conv2D(32, 3, strides=2, padding="same", name="c0")(x0)
-        x = layers.BatchNormalization(epsilon=1e-3, name="b0")(x)
-        x = layers.Activation("relu")(x)
-        for i in (1, 2):
-            x = layers.SeparableConv2D(32, 3, strides=2, padding="same", name=f"c{i}")(x)
-            x = layers.BatchNormalization(epsilon=1e-3, name=f"b{i}")(x)
-            x = layers.Activation("relu")(x)
-        x = layers.DepthwiseConv2D((8, 29), padding="valid", name="dw")(x)
-        x = layers.Flatten()(x)
-        x = layers.Dense(16, name="emb")(x)
-        self.vision = Model(x0, x)
-        for mine, theirs in [("c0", "conv2d"), ("b0", "batch_normalization"),
-                             ("c1", "separable_conv2d"), ("b1", "batch_normalization_2"),
-                             ("c2", "separable_conv2d_2"), ("b2", "batch_normalization_4"),
-                             ("dw", "depthwise_conv2d"), ("emb", "dense")]:
-            self.vision.get_layer(mine).set_weights(w(theirs, sub=True))
-        # Layers numbered in the order class_model.py creates them.
-        self.d1, self.bn1 = w("dense"), w("batch_normalization")
-        self.d2, self.bn2 = w("dense_2"), w("batch_normalization_2")
-        self.dec = [(w(f"dense_{4 + 2 * i}"), w(f"batch_normalization_{4 + 2 * i}")) for i in range(3)]
-        self.out = [w(f"dense_{10 + 2 * i}") for i in range(6)]
-        f.close()
+        def var(grp, name):
+            return [grp[name]["vars"][str(i)][()] for i in range(len(grp[name]["vars"]))]
 
-    def embed(self, frames: np.ndarray, batch: int = 1024) -> np.ndarray:
-        """16 vision embeddings per frame; frames uint8 (n, 64, 256) as stored in the dataset."""
-        out = []
-        for i in range(0, len(frames), batch):
-            x = frames[i:i + batch, :, 13:241].astype(np.float32)[..., None] - 255.0
-            out.append(self.vision(x, training=False).numpy())
-        return np.concatenate(out) if out else np.zeros((0, 16), np.float32)
+        def bnv(grp, name):
+            gamma, beta, mean, var_ = var(grp, name)
+            s = gamma / np.sqrt(var_ + self.EPS)
+            return s.astype(np.float32), (beta - mean * s).astype(np.float32)
 
-    def units(self, emb: np.ndarray, idx: np.ndarray) -> np.ndarray:
-        """Model LC responses (n, 23) for the samples whose most recent frame is idx."""
-        x = np.concatenate([emb[idx - lag] for lag in range(N_LAG)], axis=1)   # lag 0 first
-        h = np.maximum(_bn(x @ self.d1[0] + self.d1[1], self.bn1), 0)
-        return np.maximum(_bn(h @ self.d2[0] + self.d2[1], self.bn2), 0)
+        self.conv0 = var(v, "conv2d")
+        self.bn0 = bnv(v, "batch_normalization")
+        self.sep1 = var(v, "separable_conv2d")
+        self.bn1 = bnv(v, "batch_normalization_2")
+        self.sep2 = var(v, "separable_conv2d_2")
+        self.bn2 = bnv(v, "batch_normalization_4")
+        self.dw = var(v, "depthwise_conv2d")
+        self.vdense = var(v, "dense")
+        self.e1 = var(g, "dense")
+        self.ebn1 = bnv(g, "batch_normalization")
+        self.e2 = var(g, "dense_2")
+        self.ebn2 = bnv(g, "batch_normalization_2")
+        self.dec = [(var(g, d), bnv(g, b)) for d, b in
+                    [("dense_4", "batch_normalization_4"), ("dense_6", "batch_normalization_6"),
+                     ("dense_8", "batch_normalization_8")]]
+        self.out = [var(g, f"dense_{i}") for i in (10, 12, 14, 16, 18, 20)]
+        self.kind, self.run = kind, run
 
-    def units_static(self, emb: np.ndarray) -> np.ndarray:
-        """Model LC responses (n, 23) to sequences of 10 identical frames, one embedding row each."""
-        x = np.tile(emb, (1, N_LAG))
-        h = np.maximum(_bn(x @ self.d1[0] + self.d1[1], self.bn1), 0)
-        return np.maximum(_bn(h @ self.d2[0] + self.d2[1], self.bn2), 0)
+    # -- vision network on single images (n, 64, 228) float32, recentred
+    @staticmethod
+    def _pad_same(x, k=3, s=2):
+        n, h, w, c = x.shape
 
-    def decide(self, lc: np.ndarray) -> np.ndarray:
-        """Outputs (n, 6) from model LC responses: z-scored movement, song probabilities."""
-        h = lc
-        for d, b in self.dec:
-            h = np.maximum(_bn(h @ d[0] + d[1], b), 0)
-        o = np.concatenate([h @ W + c for W, c in self.out], axis=1)
-        o[:, 3:] = 1 / (1 + np.exp(-o[:, 3:]))
-        return o
+        def pads(L):
+            out = -(-L // s)
+            tot = max((out - 1) * s + k - L, 0)
+            return tot // 2, tot - tot // 2
+        return np.pad(x, ((0, 0), pads(h), pads(w), (0, 0)))
+
+    @staticmethod
+    def _patches(x, k, s):
+        # x (n, H, W, c) padded -> (n, oh, ow, k, k, c)
+        n, H, W, c = x.shape
+        oh, ow = (H - k) // s + 1, (W - k) // s + 1
+        sn, sh, sw, sc = x.strides
+        return np.lib.stride_tricks.as_strided(
+            x, (n, oh, ow, k, k, c), (sn, sh * s, sw * s, sh, sw, sc), writeable=False)
+
+    def vision(self, imgs):
+        x = imgs.astype(np.float32)[..., None]
+        k, b = self.conv0
+        p = self._patches(self._pad_same(x), 3, 2)
+        x = np.einsum("nhwijc,ijco->nhwo", p, k.astype(np.float32), optimize=True) + b
+        x = np.maximum(x * self.bn0[0] + self.bn0[1], 0)
+        for (dk, pk, pb), bn in [(self.sep1, self.bn1), (self.sep2, self.bn2)]:
+            p = self._patches(self._pad_same(x), 3, 2)
+            x = np.einsum("nhwijc,ijc->nhwc", p, dk[:, :, :, 0].astype(np.float32), optimize=True)
+            x = x @ pk[0, 0].astype(np.float32) + pb
+            x = np.maximum(x * bn[0] + bn[1], 0)
+        dk, db = self.dw   # (8, 29, 32, 1), input is exactly 8 x 29
+        x = np.einsum("nijc,ijc->nc", x, dk[:, :, :, 0].astype(np.float32)) + db
+        wk, wb = self.vdense
+        return x @ wk + wb   # (n, 16)
+
+    def lc_from_embed(self, emb_seq):
+        """emb_seq (n, 10, 16), index 0 the newest frame -> LC responses (n, 23)."""
+        x = emb_seq.reshape(len(emb_seq), -1)
+        x = np.maximum((x @ self.e1[0] + self.e1[1]) * self.ebn1[0] + self.ebn1[1], 0)
+        x = np.maximum((x @ self.e2[0] + self.e2[1]) * self.ebn2[0] + self.ebn2[1], 0)
+        return x
+
+    def decision(self, lc, unnormalize=True):
+        """LC responses (n, 23) -> outputs (n, 6) in OUTPUTS order."""
+        x = lc
+        for (w, b), (s, o) in self.dec:
+            x = np.maximum((x @ w + b) * s + o, 0)
+        y = np.column_stack([x @ w + b for w, b in self.out])
+        y[:, 3:] = 1 / (1 + np.exp(-y[:, 3:]))
+        if unnormalize:   # classes/class_model.py get_predicted_output
+            y[:, 0] = y[:, 0] * 0.131218 + 0.056153
+            y[:, 1] = y[:, 1] * 0.065737 + 0.001365
+            y[:, 2] = y[:, 2] * 6.372305 + 0.052968
+        return y
 
 
-def unz(out: np.ndarray) -> np.ndarray:
-    """Network movement outputs back to the dataset's units per frame (class_model.py constants)."""
-    o = out.copy()
-    for i, (sd, m) in enumerate(UNZ):
-        o[:, i] = o[:, i] * sd + m
-    return o
+def embed_frames(net, frames, batch=2048):
+    """Vision-network embeddings of raw 64 x 256 uint8 frames -> (n, 16)."""
+    out = []
+    for i in range(0, len(frames), batch):
+        x = frames[i:i + batch, :, 13:241].astype(np.float32) - 255.0
+        out.append(net.vision(x))
+    return np.concatenate(out)
+
+
+def lag_stack(emb, targets):
+    """For each target frame t, the embeddings of frames t, t-1, ..., t-9 (newest first)."""
+    idx = np.asarray(targets)[:, None] - np.arange(10)[None, :]
+    return emb[idx]
+
+
+def _decode_png(raw):
+    """Decode a PNG of the paper's repository (stimulus frames and fictive-female patches, the
+    network's inputs; no figure is read)."""
+    from PIL.Image import open as open_png
+    return open_png(io.BytesIO(raw))
+
+
+def simple_sequence(task):
+    """A simple stimulus sequence of the repository (varysize, varyposition, varyrotation):
+    the raw 64 x 256 frames and the parameters per frame."""
+    z = zipfile.ZipFile(io.BytesIO(fetch_repo_file(f"stimuli/simple_seqs/{task}.zip")))
+    P = pickle.loads(fetch_repo_file(f"stimuli/simple_seqs/{task}_stimulus_params_P.pkl"))
+    n = np.asarray(P["female_rotations"]).size
+    frames = np.stack([np.array(_decode_png(z.read(f"image{i}.png")).convert("L"))
+                       for i in range(n)])
+    return frames, {k: np.asarray(P[k]) for k in ["female_sizes", "female_positions",
+                                                  "female_rotations"]}
 
 
 def r2(y, yhat):
@@ -346,150 +401,182 @@ def r2(y, yhat):
     return 1 - np.sum((y - yhat) ** 2) / np.sum((y - y.mean()) ** 2)
 
 
-def bce_perf(y, p):
-    """1 minus binary cross-entropy (Methods, Linking model LC units to behaviour)."""
+def bce(y, p):
     p = np.clip(p, 1e-7, 1 - 1e-7)
-    return 1 + np.mean(y * np.log(p) + (1 - y) * np.log(1 - p))
+    return float(-np.mean(y * np.log(p) + (1 - y) * np.log(1 - p)))
 
 
-# --- simple sequences of the repository ------------------------------------------------------------
-
-def _png(data) -> "PIL.Image.Image":
-    """Decode a PNG of the repository's stimuli (network input, not a figure) with PIL's PNG reader."""
-    from PIL.PngImagePlugin import PngImageFile
-    return PngImageFile(io.BytesIO(data) if isinstance(data, bytes) else data)
-
-
-def simple_sequence(task: str) -> dict:
-    """Frames (320, 64, 256) uint8 and parameters of a repository simple sequence."""
-    P = pickle.loads(fetch(f"stimuli/simple_seqs/{task}_stimulus_params_P.pkl"))
-    z = zipfile.ZipFile(io.BytesIO(fetch(f"stimuli/simple_seqs/{task}.zip")))
-    n = np.asarray(P["female_rotations"]).size
-    frames = np.stack([np.array(_png(z.read(f"image{i}.png")).convert("L")) for i in range(n)])
-    return {"frames": frames.astype(np.uint8), "size": np.asarray(P["female_sizes"], float).ravel(),
-            "position": np.asarray(P["female_positions"], float).ravel(),
-            "rotation": np.asarray(P["female_rotations"], float).ravel()}
-
-
-# --- test windows and embeddings -----------------------------------------------------------------
-
-WIN = 90                    # 3-s test windows (Methods, Training and test data)
-
-
-def candidate_windows(s: dict, mask_key: str = "court_a") -> np.ndarray:
-    """Starts of non-overlapping 90-frame windows (a grid from frame N_LAG) whose frames are all
-    courtship frames, leaving room for the 9 earlier input frames and the velocity of each frame."""
-    m = s[mask_key]
-    starts = np.arange(N_LAG, s["n"] - WIN - 1, WIN)
-    ok = np.array([m[a:a + WIN].all() for a in starts], bool) if len(starts) else np.zeros(0, bool)
-    return starts[ok]
-
-
-def draw_test_windows(sessions, rng, per_type: int, types=None, mask_key="court_a"):
-    """Per genotype, draw per_type windows at random (without replacement) from all its sessions'
-    candidate windows. Returns {session index: sorted starts}."""
-    types = types or LC_TYPES + [CONTROL]
-    chosen = {}
-    for t in types:
-        pool = [(i, a) for i, s in enumerate(sessions) if s["genotype"] == t
-                for a in candidate_windows(s, mask_key)]
-        pick = rng.choice(len(pool), size=min(per_type, len(pool)), replace=False)
-        for k in pick:
-            i, a = pool[k]
-            chosen.setdefault(i, []).append(int(a))
-    return {i: sorted(v) for i, v in chosen.items()}
-
-
-_NETS: dict = {}
-
-
-def _init_worker():
+def keras_net(net):
+    """The same network as a Keras 3 model (TensorFlow backend), with the weights of `net` (a
+    Net), for speed. Architecture as classes/class_model.py initialize_model and
+    make_vision_network; it returns the LC responses and the vision embedding model."""
     import os
-    os.environ["TF_CPP_MIN_LOG_LEVEL"] = "3"
-    import tensorflow as tf
-    tf.config.threading.set_intra_op_parallelism_threads(1)
-    tf.config.threading.set_inter_op_parallelism_threads(1)
+    os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "3")
+    import keras
+    from keras import layers
+    x_in = keras.Input((64, 228, 1))
+    c0 = layers.Conv2D(32, 3, strides=2, padding="same")
+    b0 = layers.BatchNormalization(epsilon=Net.EPS)
+    s1 = layers.SeparableConv2D(32, 3, strides=2, padding="same")
+    b1 = layers.BatchNormalization(epsilon=Net.EPS)
+    s2 = layers.SeparableConv2D(32, 3, strides=2, padding="same")
+    b2 = layers.BatchNormalization(epsilon=Net.EPS)
+    dw = layers.DepthwiseConv2D((8, 29), padding="valid")
+    de = layers.Dense(16)
+    x = layers.Activation("relu")(b0(c0(x_in)))
+    x = layers.Activation("relu")(b1(s1(x)))
+    x = layers.Activation("relu")(b2(s2(x)))
+    x = de(layers.Flatten()(dw(x)))
+    vision = keras.Model(x_in, x)
+
+    def bn_weights(sb):
+        # Net stores scale and offset; as gamma=scale*sqrt(1+eps), beta=offset, mean 0, var 1
+        s, o = sb
+        return [s * np.sqrt(1 + Net.EPS), o, np.zeros_like(s), np.ones_like(s)]
+    c0.set_weights(net.conv0)
+    b0.set_weights(bn_weights(net.bn0))
+    s1.set_weights(net.sep1)
+    b1.set_weights(bn_weights(net.bn1))
+    s2.set_weights(net.sep2)
+    b2.set_weights(bn_weights(net.bn2))
+    dw.set_weights(net.dw)
+    de.set_weights(net.vdense)
+    return vision
 
 
-def embed_windows(job):
-    """Worker: read the frames of each window (9 earlier frames + 90) of one session and embed them
-    with each named network. Returns {net name: (n_windows, 99, 16) float32}."""
-    url, starts, nets = job
-    for kind, run in nets:
-        if (kind, run) not in _NETS:
-            _NETS[(kind, run)] = Net(kind, run)
-    f = open_nwb(url)
-    d = f[_B + "Reconstructed stimuli/data"]
-    frames = [d[a - (N_LAG - 1):a + WIN] for a in starts]
-    f.close()
-    out = {}
-    for kind, run in nets:
-        net = _NETS[(kind, run)]
-        e = net.embed(np.concatenate(frames))
-        out[f"{kind}{run}"] = e.reshape(len(starts), WIN + N_LAG - 1, 16).astype(np.float32)
-    return out
-
-
-def embed_all(sessions, chosen, nets, processes=4):
-    """Embeddings of every chosen window, by network name and session index."""
-    import multiprocessing as mp
-    order = sorted(chosen, key=lambda i: -len(chosen[i]))
-    jobs = [(sessions[i]["url"], chosen[i], nets) for i in order]
-    with mp.get_context("spawn").Pool(processes, initializer=_init_worker) as pool:
-        res = pool.map(embed_windows, jobs, chunksize=1)
-    return {i: r for i, r in zip(order, res)}
-
-
-def window_units(net: Net, emb: np.ndarray) -> np.ndarray:
-    """Model LC responses (n_windows * 90, 23) for windows embedded as (n_windows, 99, 16)."""
+def embed_frames_fast(vision, frames, batch=1024):
+    """As embed_frames, with the Keras model of keras_net."""
     out = []
-    for e in emb:
-        out.append(net.units(e, np.arange(N_LAG - 1, N_LAG - 1 + WIN)))
+    for i in range(0, len(frames), batch):
+        x = frames[i:i + batch, :, 13:241].astype(np.float32)[..., None] - 255.0
+        out.append(vision(x, training=False).numpy())
     return np.concatenate(out)
 
 
-def window_targets(s: dict, starts, shift: int) -> np.ndarray:
-    """Real outputs (n_windows * 90, 6) for the frames of the windows: movement per frame at index
-    t + shift of the stored series, song at frame t."""
-    rows = []
-    for a in starts:
-        t = np.arange(a, a + WIN)
-        rows.append(np.stack([s["forward"][t + shift], s["lateral"][t + shift], s["angular"][t + shift],
-                              s["pfast"][t], s["pslow"][t], s["sine"][t]], 1).astype(float))
-    return np.concatenate(rows)
+# ---------------------------------------------------------------- test frames from courtship
+
+CHUNK = 1664    # frames per HDF5 chunk of the reconstructed images (read whole chunks)
+WIN = 90        # 3-s windows (Methods, Training and test data)
+LAG = 9         # the 9 earlier frames each target frame needs (10 most recent frames)
 
 
-# --- static stimuli of Figure 3c-e ----------------------------------------------------------------
+def visual_params(t):
+    """Female size, position and rotation per frame from the tracks (Methods, Visual input
+    reconstruction): size as the visual angle of a 4-mm sphere at the male's head, 1 = 180
+    degrees; position as the angle from the male's heading / 180 degrees; rotation as the angle
+    between the male-head-to-female-body direction and the female's heading (0 = facing away)."""
+    d = np.linalg.norm(t["female_body"] - t["male_head"], axis=1)
+    size = 2 * np.arctan(2.0 / d) / np.pi
+    pos = female_angle(t) / 180.0
+    v = t["female_body"] - t["male_head"]
+    h = t["female_head"] - t["female_body"]
+    rot = np.degrees(np.arctan2(v[:, 0] * h[:, 1] - v[:, 1] * h[:, 0],
+                                v[:, 0] * h[:, 0] + v[:, 1] * h[:, 1]))
+    return np.column_stack([size, pos, rot])
 
-PATCH_HEIGHT = 0.55   # height / width of the drawn patch, in axis units; calibrated here on the repository's
-                      # simple-sequence images (class_reconstruct.py writes 0.46, which, as drawn by numpy here,
-                      # does not reproduce those images)
+
+def sample_session(row, rng_seed, n_windows=4):
+    """Test windows of one session: n_windows 3-s windows whose 90 target frames are all
+    courtship frames (reading a), drawn at random within one randomly chosen image chunk that
+    holds enough of them. Returns the cropped frames (n_windows, 99, 64, 228), the real outputs
+    per bin and the visual parameters at the target frames."""
+    rng = np.random.default_rng(rng_seed)
+    t = load_tracks(row.asset_id)
+    court = courtship_mask(t, "a")
+    n = len(court)
+    offs = LAG + WIN * np.arange((CHUNK - LAG) // WIN)
+    good = {}
+    for k in range(n // CHUNK):
+        starts = [k * CHUNK + o for o in offs if court[k * CHUNK + o:k * CHUNK + o + WIN].all()]
+        if len(starts) >= n_windows:
+            good[k] = starts
+    if not good:
+        return None
+    k = rng.choice(sorted(good))
+    starts = np.sort(rng.choice(good[k], n_windows, replace=False))
+    with open_h5(row.asset_id) as f:
+        block = f[IMAGES][k * CHUNK:(k + 1) * CHUNK, :, 13:241]
+    frames = np.stack([block[s - k * CHUNK - LAG:s - k * CHUNK + WIN] for s in starts])
+    tg = (starts[:, None] + np.arange(WIN)[None, :]).ravel()
+    real = np.column_stack([t["fwd"][tg] / FRAME_RATE, t["lat"][tg] / FRAME_RATE,
+                            t["ang"][tg] / FRAME_RATE, t["pfast"][tg], t["pslow"][tg],
+                            t["sine"][tg]]).astype(float)
+    return dict(frames=frames, real=real, params=visual_params(t)[tg], targets=tg,
+                n_blocks_ok=len(good))
 
 
-def female_patch(angle: int) -> np.ndarray:
-    """The repository's image of the fictive female at an integer rotation (data/stripes360deg), as grey
-    levels composited over white."""
-    rgba = np.array(_png(fetch(f"data/stripes360deg/fly{int(angle)}.png")).convert("RGBA")).astype(float) / 255
-    a = rgba[..., 3:4]
-    return ((rgba[..., :3] * a + (1 - a)).mean(2) * 255).astype(np.uint8)
+def window_lc(net_or_vision, frames, net):
+    """LC responses (n_targets, 23) for windows of cropped frames (n_win, 99, 64, 228)."""
+    nw = frames.shape[0]
+    flat = frames.reshape(-1, 64, 228).astype(np.float32)[..., None] - 255.0
+    emb = []
+    for i in range(0, len(flat), 2048):
+        emb.append(net_or_vision(flat[i:i + 2048], training=False).numpy())
+    emb = np.concatenate(emb).reshape(nw, LAG + WIN, 16)
+    idx = (LAG + np.arange(WIN))[:, None] - np.arange(10)[None, :]
+    seq = emb[:, idx, :].reshape(nw * WIN, 10, 16)
+    return net.lc_from_embed(seq)
 
 
-def draw_female(patch: np.ndarray, width: float, positions) -> np.ndarray:
-    """Images (n, 64, 256) of the female patch scaled to `width` axis units (2 units = 360 deg = 256 px)
-    and PATCH_HEIGHT * width high, centred vertically and at each lateral position (-1 to 1), on white.
-    A numpy stand-in for the matplotlib drawing of class_reconstruct.py (a standard choice; the notebook
-    compares the two on the repository's sequences)."""
+def _sample_one(args):
+    row, rng_seed, n_windows = args
+    return sample_session(row, rng_seed, n_windows)
+
+
+def sample_all(sessions, seeds, n_windows, workers=8):
+    """sample_session for every session, in worker processes."""
+    args = [(sessions.iloc[i], int(seeds[i]), n_windows) for i in range(len(sessions))]
+    with ProcessPoolExecutor(workers) as ex:
+        return list(ex.map(_sample_one, args))
+
+
+# ---------------------------------------------------------------- static fictive females
+
+_PATCHES = {}
+
+
+def fetch_patches():
+    """The 361 rotated female patches of the repository (data/stripes360deg/fly<k>.png,
+    k = -180..180), as PNG bytes."""
+    return {k: fetch_repo_file(f"data/stripes360deg/fly{k}.png") for k in range(-180, 181)}
+
+
+def _init_patches(patches):
+    for k, b in patches.items():
+        _PATCHES[k] = np.array(_decode_png(b))
+
+
+def draw_female(width, position, k):
+    """One 64 x 256 image as classes/class_reconstruct.py reconstruct_image_of_female draws it:
+    the patch for rotation k shown with extent (position -+ width/2, -+0.46 width/2) on axes
+    [-1, 1] x [-0.25, 0.25] in a 10 x 2.5 inch figure, saved with its bounding box and resized to
+    256 x 64 with Lanczos filtering. Requires _init_patches."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib import transforms
     from PIL import Image
-    W = max(1, int(round(width * 128)))
-    H = max(1, int(round(PATCH_HEIGHT * width * 128)))
-    im = np.array(Image.fromarray(patch).resize((W, H), Image.LANCZOS))
-    y0 = int(round(32 - H / 2))
-    ys = slice(max(y0, 0), min(y0 + H, 64))
-    sub = im[max(0, -y0):max(0, -y0) + (ys.stop - ys.start)]
-    out = np.full((len(positions), 64, 256), 255, np.uint8)
-    for n, pos in enumerate(positions):
-        canvas = np.full((64, 256 * 3 + W), 255, np.uint8)
-        x0 = int(round(384 + pos * 128 - W / 2))
-        canvas[ys, x0:x0 + W] = np.minimum(canvas[ys, x0:x0 + W], sub)
-        out[n] = canvas[:, 256:512]
-    return out
+    fig, ax = plt.subplots()
+    fig.set_size_inches(10, 2.5)
+    ax.set_xlim([-1, 1])
+    ax.set_ylim([-0.25, 0.25])
+    h = 0.46 * width
+    ax.imshow(_PATCHES[k], extent=(position - width / 2, position + width / 2, -h / 2, h / 2))
+    ax.set_facecolor((1, 1, 1))
+    buf = io.BytesIO()
+    fig.savefig(buf, bbox_inches=transforms.Bbox([[1.3, 0.3], [8.95, 2.15]]), format="png")
+    plt.close("all")
+    buf.seek(0)
+    return np.array(_decode_png(buf.getvalue()).convert("L").resize((256, 64), Image.LANCZOS))
+
+
+def _draw_batch(params):
+    return np.stack([draw_female(w, p, k) for w, p, k in params])
+
+
+def draw_many(params, patches, workers=4, batch=250):
+    """Draw images for a list of (width, position, k) in worker processes; yields batches."""
+    chunks = [params[i:i + batch] for i in range(0, len(params), batch)]
+    with ProcessPoolExecutor(workers, initializer=_init_patches, initargs=(patches,)) as ex:
+        for out in ex.map(_draw_batch, chunks):
+            yield out

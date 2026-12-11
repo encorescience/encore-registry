@@ -1,0 +1,451 @@
+schema_version: 3
+id: cowley-2024-02
+datasets:
+- archive: dandi
+  id: "000951"
+  version: 0.240418.2218
+  doi: 10.48324/dandi.000951/0.240418.2218
+  relation: primary
+paper: doi:10.1038/s41586-024-07451-8
+date: 2026-12-11
+entry: cowley-2024
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/48867644273
+inputs:
+- what: The trained KO, DO and noKO networks (saved_models/<kind>_models/<kind>_model<run>.weights.h5,
+    runs 0 to 9), the output scaling constants of classes/class_model.py, the three simple stimulus
+    sequences and their parameters (stimuli/simple_seqs), and the 361 rotated female patches
+    (data/stripes360deg) with the drawing procedure of classes/class_reconstruct.py.
+  source: https://github.com/murthylab/one2one-mapping at commit 211e49886f74bd954866ded2474cace72187f4a6
+outcomes:
+- claim: methods-courtship-sessions
+  outcome: reproduced
+  notebook: 01_behaviour_and_data.ipynb
+  output: claim:methods-courtship-sessions
+  measured:
+  - 459
+  - 75
+  notes: The dandiset holds 459 courtship files (behavior+image.nwb), 75 of them control
+    (PDB-control), and all 24 per-genotype counts match the Methods table. Genotypes are read from
+    the subject names. Each courtship file has an empty companion NWB file (finding 1), counted once.
+- claim: methods-courtship-frames
+  outcome: not_reproduced
+  notebook: 01_behaviour_and_data.ipynb
+  output: claim:methods-courtship-frames
+  measured:
+  - 78.2
+  - 59.4
+  - 81.7
+  notes: With the angle averaged as absolute values (reading a), pooled frames give 78.2% for
+    control, 59.4% for LC9 and 81.7% averaged over LC types, and LC9 is the lowest type; the mean
+    of per-session shares gives 79.1, 59.7 and 82.5. With the signed angle averaged then made
+    absolute (reading b) the shares are 89.6, 86.0 and 91.3, and LC10a is lowest. No reading puts
+    the three values within tolerance (70 +- 7, 42 +- 4.2, 70 +- 7). The LC9 ordering holds under
+    reading a.
+  deviations:
+  - Courtship frames are computed here from the tracks by the four criteria of the Methods; the
+    paper's own frame selection is not published. Windows at the session edges are truncated.
+  - The male's speed towards the female is his thorax velocity projected on the unit vector from
+    his thorax to the female's thorax (claims file, shared detail C).
+- claim: fig1e-distance-changes
+  outcome: partially_reproduced
+  notebook: 01_behaviour_and_data.ipynb
+  output: claim:fig1e-distance-changes
+  notes: With the difference of medians (reading T b), LC10a (+1.90 mm, p = 0.010), LC6 (-1.80,
+    p = 0.004) and LC26 (-2.00, p = 0.001) differ from control after Benjamini-Hochberg correction,
+    and LC9 is above control (+0.96 mm) with p = 0.055, not significant; 11 types are significant
+    in all. With the difference of means (reading T a) no type survives correction (LC26 p =
+    0.004, LC6 p = 0.006), though all four named types have the stated sign. Under the five seeds
+    the median reading gives the same three types each time (LC9 p 0.055 to 0.066); the mean
+    reading gives none, LC26, or LC6 and LC26. Head-to-head distance gives the same with medians.
+  deviations:
+  - The paper does not name the permutation test statistic; both readings of the claims file
+    (difference of means, of medians) are run, and the outcome is the better of the two, as the
+    claims file allows.
+- claim: extfig1c-distance-values
+  outcome: partially_reproduced
+  notebook: 01_behaviour_and_data.ipynb
+  output: claim:extfig1c-distance-values
+  measured:
+  - 1.051
+  - -1.819
+  notes: LC10a minus control is +1.051 mm (tolerance 0.927 to 1.133), the largest increase. LC6
+    minus control is -1.819 mm, outside -2.15 +- 0.215, and is the third largest decrease after
+    LC26 (-2.077) and LC15 (-1.847). With head-to-head distance LC10a is +1.029 and LC6 -1.826,
+    with LC26 at -2.218.
+- claim: extfig1c-blind-larger
+  outcome: blocked
+  blocked_by: other
+  notes: The CSTul blind and control sessions (refs. 9 and 52, 8-microphone chamber) are not in
+    dandiset 000951, which holds only the 459 LC-silenced and control sessions, and the claims file
+    gives no archive or identifier for them. This run did not search other archives for them.
+- claim: fig1e-sine-proportion
+  outcome: partially_reproduced
+  seed_sensitive: true
+  notebook: 01_behaviour_and_data.ipynb
+  output: claim:fig1e-sine-proportion
+  notes: With the difference of means, five of the six named types (LC4, LC6, LC11, LPLC2, LC10bc;
+    p 0.001 to 0.003) are significantly above control after correction; LPLC1 is above control
+    (+0.108) with p = 0.023, not significant after correction under the claim's seed. LC20 is also
+    significant. Under seeds +2000, +3000 and +4000 LPLC1 passes (p 0.014 to 0.017) and all six are
+    significant, so the outcome depends on the seed. With the difference of medians none is
+    significant. Readings a and b of the ratio are identical because song types never overlap in a
+    frame.
+  deviations:
+  - The permutation statistic is not named in the paper; both readings are run.
+- claim: extfig1f-lc10a-lc9-less-song
+  outcome: reproduced
+  notebook: 01_behaviour_and_data.ipynb
+  output: claim:extfig1f-lc10a-lc9-less-song
+  notes: For LC10a and LC9 the mean per-session probability of sine, Pfast and Pslow song is below
+    the control mean in all six comparisons (differences -0.018 to -0.037). Two-sided permutation p
+    values are 0.482, 0.020, 0.107 for LC10a and 0.132, 0.002, 0.017 for LC9.
+- claim: extfig1b-female-in-front
+  outcome: reproduced
+  notebook: 01_behaviour_and_data.ipynb
+  output: claim:extfig1b-female-in-front
+  notes: The mean fraction of frames with the female within 45 degrees of the male's heading is
+    below control (0.685) for LC9 (0.599, p = 0.098), LC10a (0.576, p = 0.070), LC10ad (0.609, p =
+    0.165) and LC21 (0.650, p = 0.516). LC10a, LC9 and LC10ad are the three lowest types. No
+    session has a share of zero (lowest 0.111), consistent with no type abolishing chasing.
+  deviations:
+  - Readings a and b of "in front" are the same quantity, since female position is the same angle
+    divided by 180 degrees.
+- claim: extfig1g-control-years
+  outcome: reproduced
+  assumed: true
+  notebook: 01_behaviour_and_data.ipynb
+  output: claim:extfig1g-control-years
+  notes: With the difference of means, Pfast song probability differs between the 11 control
+    sessions of 2017 and the 64 of 2021 (0.022 against 0.047, p = 0.032), and none of distance,
+    forward velocity, absolute lateral and angular velocity, sine and Pslow probability, or the
+    sine proportion differs (p 0.074 to 0.991), under all five seeds. With the difference of
+    medians nothing differs, Pfast included (p = 0.082), which would not reproduce the claim.
+  deviations:
+  - Assumed the difference of means as the test statistic. The paper does not name it; the legends
+    of Figure 1e and Extended Data Figure 1 show means, and for a claim of absence one test has to
+    be fixed. The median result is shown as a variant.
+  - Years are taken from the session dates in the file names; control sessions date from 2017 and
+    2021 only.
+- claim: fig1f-behaviour-prediction
+  outcome: not_reproduced
+  notebook: 02_networks_on_courtship.ipynb
+  output: claim:fig1f-behaviour-prediction
+  measured:
+  - 0.431
+  - 0.159
+  - 0.094
+  notes: KO_model0 with the silenced unit knocked out gives R2 0.431 (forward), 0.159 (lateral) and
+    0.094 (angular) over pooled test frames of all types; 0.426, 0.168 and 0.096 as the mean of
+    per-type values; 0.444, 0.142 and 0.092 on control frames. Forward velocity is below the
+    tolerance of 0.45 to 0.55 under every reading, so not even the partial case holds; lateral is
+    within tolerance and angular below. Half-samples of the windows under five seeds give forward
+    0.404 to 0.442. Without knockout the values are the same to 0.004.
+  deviations:
+  - Test frames are four 3-s windows of courtship frames per session, drawn at random within one
+    image chunk (164,880 target frames, 2.6 min per LC type and 14.8 min for control), where the
+    paper drew 15 min per type. Most were training frames for the released weights (claims file,
+    shared detail S, reading a); retraining on a new split (reading b) was not run.
+  - The network is evaluated from its weights file in numpy and Keras 3, since the released .keras
+    files were written by Keras 2 and do not load; the two evaluations agree to 3e-6.
+  - The seed check redraws half of the windows (five seeds), not the whole sample, to keep the
+    notebook within its time.
+- claim: fig1gh-mean-change-prediction
+  outcome: reproduced
+  notebook: 02_networks_on_courtship.ipynb
+  output: claim:fig1gh-mean-change-prediction
+  notes: Across the 23 LC types, Pearson r between real and predicted per-type means is 0.912 for
+    forward velocity and 0.803 for sine song, each with permutation p = 0.001 (no permutation of
+    1,000 reached the observed value) under all five seeds. Spearman gives 0.878 and 0.779. The
+    other outputs are lateral 0.454, angular 0.494, Pfast 0.767 and Pslow 0.838.
+  deviations:
+  - Test frames as in fig1f-behaviour-prediction.
+- claim: extfig4d-ko-beats-do-nok-means
+  outcome: partially_reproduced
+  notebook: 02_networks_on_courtship.ipynb
+  output: claim:extfig4d-ko-beats-do-nok-means
+  notes: Over 10 runs, KO correlations exceed both DO and noKO significantly for Pfast (mean r 0.788
+    against 0.536 and 0.548), Pslow (0.841 against 0.796 and 0.798) and sine song (0.840 against
+    0.774 and 0.781), p 0.001 to 0.004, three of six outputs under all five seeds. Forward velocity
+    is above DO (p = 0.026) but not noKO (p = 0.163); lateral and angular velocity are below both.
+  deviations:
+  - Test frames as in fig1f-behaviour-prediction.
+- claim: extfig3d-ko-vs-do-nok-runs
+  outcome: reproduced
+  notebook: 02_networks_on_courtship.ipynb
+  output: claim:extfig3d-ko-vs-do-nok-runs
+  measured:
+  - 8
+  - 4
+  notes: Under reading b (higher mean forward R2 over the 23 types) KO is above DO in 8 of 10 runs
+    and above noKO in 4 of 10, both within one run of 8 and 5. Under reading a (significant paired
+    one-sided permutation test per run) the counts are 5 and 1. The counts are the same under all
+    five seeds. Mean forward R2 per run is 0.411 to 0.447 for KO, 0.415 to 0.436 for DO and 0.422
+    to 0.439 for noKO.
+  deviations:
+  - The legend does not say whether "outperformed" means significant; the claims file names both
+    readings and the claim matches under reading b only.
+  - Test frames as in fig1f-behaviour-prediction.
+- claim: methods-imaging-flies
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notebook: 01_behaviour_and_data.ipynb
+  output: finding-imaging-unlabelled
+  notes: The 36 imaging files come from 27 subject ids, which are recording dates (19 with one file,
+    7 with two, 1 with three). No file names the LC type imaged; the subject description is the same
+    generic text in every file. The count per LC type cannot be made, and 36 files do not match the
+    paper's 25 flies without a mapping.
+- claim: extfig8a-reliable-combinations
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: Needs the LC type of each imaging session and the onset and identity of each stimulus
+    presentation. The files hold 32 stimulus image series and a dF/F trace with gaps, but no table
+    of when each stimulus was shown and no LC type, so repeats cannot be assigned to a sequence or
+    a type. Depends on methods-imaging-flies.
+- claim: fig2-artificial-responses
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: As extfig8a-reliable-combinations; the responses to the moving, looming and growing spots
+    cannot be assigned to stimuli or to LC6 and LC11 flies.
+- claim: fig2e-noise-corrected-r2
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: Depends on extfig8a-reliable-combinations, blocked for the missing LC types and stimulus
+    timing of the imaging files.
+- claim: fig2e-ko-beats-other-networks
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: Depends on fig2e-noise-corrected-r2.
+- claim: extfig8b-all-runs
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: Depends on fig2e-ko-beats-other-networks.
+- claim: extfig8d-linear-mapping
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: Depends on fig2e-noise-corrected-r2.
+- claim: extfig6d-neural-consistency
+  outcome: reproduced
+  seed_sensitive: true
+  notebook: 03_networks_on_simple_stimuli.ipynb
+  output: claim:extfig6d-neural-consistency
+  notes: With the per-pair mean over units (reading a), KO pairs of runs have mean correlations of
+    0.423, 0.368 and 0.296 on vary size, position and rotation, against 0.302, 0.271 and 0.172 for
+    DO and 0.363, 0.345 and 0.265 for noKO; all six paired one-sided tests give p < 0.05 under the
+    claim's seed (the largest, vary position against noKO, p = 0.048). Under seed +2000 two of the
+    three sequences pass, under the other four seeds all three. Per unit (reading b) KO is
+    significantly above in 7 to 13 of 23 units.
+- claim: extfig5c-behaviour-consistency
+  outcome: partially_reproduced
+  notebook: 03_networks_on_simple_stimuli.ipynb
+  output: claim:extfig5c-behaviour-consistency
+  notes: With inactivation to 0 (reading a), KO pairs of runs agree significantly more than both DO
+    and noKO pairs in 12 of 18 sequence-output pairs (forward velocity and the three song outputs
+    on all three sequences; mean KO r 0.28 to 0.76, DO and noKO near 0), under all five seeds.
+    Lateral and angular velocity do not differ. With inactivation to the mean (reading b) no pair
+    differs.
+- claim: fig3a-units-respond
+  outcome: reproduced
+  notebook: 02_networks_on_courtship.ipynb
+  output: claim:fig3a-units-respond
+  notes: All 23 KO_model0 units have nonzero response variance on the control test frames (reading
+    b). Under reading a (cross-validated R2 above 0.05), 13 units respond to size, 10 to position
+    and 11 to rotation, short of more than 11 for position and rotation; at a cut of 0.02 the
+    counts are 13, 16 and 16.
+  deviations:
+  - Visual parameters are computed from the tracks by the Methods' definitions; the reconstructed
+    images follow positions at lag 0 (notebook 01, data check).
+  - The claims file's reading b is weak (any unit with varying output responds); the outcome rests
+    on it.
+- claim: fig3b-no-single-unit-code
+  outcome: reproduced
+  notebook: 02_networks_on_courtship.ipynb
+  output: claim:fig3b-no-single-unit-code
+  notes: On 26,640 control test frames, the all-unit cross-validated R2 is 0.937 for size, 0.867 for
+    position and 0.529 for rotation, above every single unit (best 0.613 LC10d, 0.596 LC25, 0.412
+    LC22), and 11 of 69 unit-parameter R2 values exceed 0.30, under a quarter.
+  deviations:
+  - Control test frames only (reading a of the frames); all control courtship frames (reading b)
+    were not run.
+- claim: extfig11-one-hot
+  outcome: not_reproduced
+  notebook: 02_networks_on_courtship.ipynb
+  output: claim:extfig11-one-hot
+  notes: Under reading a the target unit is the largest response on its maximising sequence for all
+    five named units and for 16 others (21 of 23); under reading b for four named units (not LC9)
+    and 11 others. The criterion allows at most two others.
+  deviations:
+  - Candidates are the 26,640 control test sequences, not the paper's 500,000 sequences from
+    control training data, which are not published.
+- claim: fig4-single-inactivation-small
+  outcome: reproduced
+  notebook: 02_networks_on_courtship.ipynb
+  output: claim:fig4-single-inactivation-small
+  notes: All 138 single-unit normalized changes are below 0.30 (largest 0.212, LC6 on Pslow), and
+    inactivating all units lowers performance for every output (forward R2 0.444 to -0.050; sine
+    1 - cross-entropy 0.697 to 0.674).
+  deviations:
+  - Control test frames as in fig1f-behaviour-prediction; inactivation to the mean over these
+    frames.
+- claim: fig4bc-clip-contributors
+  outcome: not_reproduced
+  notebook: 02_networks_on_courtship.ipynb
+  output: claim:fig4bc-clip-contributors
+  notes: The last three units of the forward-velocity order are LC6, LC4 and LC21, not LC13 and LC22.
+    Under reading a (negative changes set to 1) two of six parts hold (LC10a contributes to sine
+    song; 22 units contribute to two or more outputs); under reading b one holds (LC10a to sine).
+    LC31 does not contribute to all three song outputs, LC22 not to forward velocity and Pfast,
+    LC13 not to angular velocity or sine song.
+  deviations:
+  - A unit's contribution is read as the cumulative normalized change at the CLIP step where it is
+    inactivated, as the Methods define the change for K inactivated units; the paper does not say
+    how a per-unit value is taken from the order. This is asked of the authors (finding 6).
+- claim: fig3g-size-encoders
+  outcome: partially_reproduced
+  notebook: 03_networks_on_simple_stimuli.ipynb
+  output: claim:fig3g-size-encoders
+  notes: LC10a encodes size (R2 0.829). LC17's size R2 peaks at a lag of 11 frames, at 0.096. Seven
+    of the eight named units exceed 0.30 on size, speed or velocity; LC17 does not. LC13 does not
+    encode the speed of size change (R2 0.045), though its R2 with the signed velocity is 0.401;
+    this is the one example that fails.
+  deviations:
+  - The response for an input sequence is aligned with its newest frame (class_stimuli.py).
+- claim: fig3g-distributed-code
+  outcome: reproduced
+  notebook: 03_networks_on_simple_stimuli.ipynb
+  output: claim:fig3g-distributed-code
+  notes: Every feature with any unit above 0.30 has at least two (from 3 to 11 units; rotation speed
+    and velocity have none), and 18 of 23 units exceed 0.30 for two or more features.
+- claim: fig4d-size-forward-sufficient-necessary
+  outcome: reproduced
+  notebook: 03_networks_on_simple_stimuli.ipynb
+  output: claim:fig4d-size-forward-sufficient-necessary
+  notes: Inactivating the first 10 units of the CLIP order for forward velocity on vary size leaves
+    R2 against the intact output at 0.931 (normalized change 0.069 under reading a, 0.058 under
+    reading b); inactivating the other 13 gives R2 -0.109 (1.109 and 0.933).
+- claim: fig4e-pslow-all-but-two
+  outcome: not_reproduced
+  notebook: 03_networks_on_simple_stimuli.ipynb
+  output: claim:fig4e-pslow-all-but-two
+  notes: In the Pslow CLIP order on vary rotation LC11 is third and LC25 thirteenth. Inactivating
+    the two together changes performance by 0.007, and adding any third unit raises it to at most
+    0.138. Pslow output changes little on this sequence (1 - cross-entropy 0.833 intact, 0.828 with
+    all units inactivated).
+  deviations:
+  - The sequence is vary rotation, as the claims file takes from the repository's script.
+- claim: fig4f-simple-stimuli-contributors
+  outcome: not_reproduced
+  notebook: 03_networks_on_simple_stimuli.ipynb
+  output: claim:fig4f-simple-stimuli-contributors
+  notes: Under both readings one of four parts holds (more than half of units contribute to two or
+    more sequence-output pairs). On vary size, LC16 (0.07), LC17 (0.00) and LPLC1 (0.17) do not
+    reach 0.30 for angular velocity; LC12 contributes to nine sequence-output pairs; vary position
+    sine song has one contributing unit.
+  deviations:
+  - Contribution read as in fig4bc-clip-contributors.
+- claim: fig3e-variance-decomposition
+  outcome: partially_reproduced
+  notebook: 03_networks_on_simple_stimuli.ipynb
+  output: claim:fig3e-variance-decomposition
+  measured: 32.3
+  notes: The mean interaction share over the 23 units is 32.3%, outside 25 +- 2.5%. The other parts
+    hold under both readings of "encodes" (share at least 0.1 or 0.2) - 22 or 20 units encode
+    position, 14 or 9 encode size, and the mean rotation share (0.036) is below the mean position
+    (0.483) and size (0.158) shares.
+  deviations:
+  - The 125,000 images are drawn by the repository's procedure, written out in cowley.draw_female;
+    redrawn courtship frames match the dataset's stored images (correlation 0.998 to 0.9995).
+    Size is the patch width on the code's axis, as the repository's own vary size frames show
+    (notebook 03, sanity cell).
+- claim: fig3d-tuning-examples
+  outcome: not_reproduced
+  notebook: 03_networks_on_simple_stimuli.ipynb
+  output: claim:fig3d-tuning-examples
+  notes: None of the three examples holds. LC31 barely responds over the bank (total variance 0.001,
+    88% interaction; position marginal peaks at 0.27). LPLC2's size marginal falls with size
+    (Spearman -1.0). LC10a's front tuning is larger at the smallest sizes than at the largest (0.587
+    against 0.052), though larger facing away than facing toward (0.385 against 0.264).
+  deviations:
+  - Images as in fig3e-variance-decomposition.
+- claim: fig5bc-connectome-sharing
+  outcome: blocked
+  blocked_by: other
+  notes: Not attempted in this run for lack of time; the FlyWire release 630 connection table was
+    not fetched. The claim needs no data from the dandiset.
+- claim: extfig2-simulation-recovery
+  outcome: partially_reproduced
+  seed_sensitive: true
+  notebook: 04_knockout_simulations.ipynb
+  output: claim:extfig2-simulation-recovery
+  notes: Under all 10 seeds KO recovers the hidden activity of more silenced units than noKO in the
+    8-unit case (6 to 8 of 8; median R2 0.76 to 0.88 against 0.04 to 0.19), predicts the silenced
+    output better for most silenced units (5 to 8 of 8), and recovers more of the 8 silenced units
+    in the 16-unit case (6 to 8 of 8). The part that neither network recovers the 8 unsilenced
+    units (R2 below 0.3 for both) fails under 9 of 10 seeds; 2 to 7 of them are below 0.3 for both,
+    and KO reaches 0.22 to 0.75 on the best of them. The full criterion holds under one seed (claim
+    seed + 5000), not under the claim's own seed; the script's own seed (314159) gives the same
+    parts as the claim's seed.
+  deviations:
+  - The scripts are run as published except for their seed, replaced by the claim's seed plus
+    1000 k (k = 0 to 9); the criterion takes the outcome over 10 seeds, read here as the parts
+    that hold under most seeds.
+findings:
+- kind: other
+  about: data
+  severity: minor
+  notebook: 01_behaviour_and_data.ipynb
+  output: finding-empty-files
+  statement: 459 of the 1,413 assets are NWB files named sub-X_ses-(-...--).nwb, all 187,360 bytes,
+    one beside each courtship file. They hold subject and session metadata only (session
+    description "Processed SLEAP pose data") and no acquisition or processing data.
+- kind: metadata_insufficient
+  severity: major
+  notebook: 01_behaviour_and_data.ipynb
+  output: finding-imaging-unlabelled
+  statement: The 36 two-photon imaging files do not say which LC type was imaged, and hold no table
+    of stimulus presentation times; the 32 stimulus image series are stored without onsets, and
+    the dF/F trace has gaps but no labels. Subject ids are recording dates (27 for 36 files, where
+    the paper reports 25 flies), and the single ROI mask covers the whole 256 x 256 frame in place
+    of the hand-drawn glomerulus ROI. No imaging claim can be tested.
+- kind: metadata_error
+  severity: minor
+  notebook: 01_behaviour_and_data.ipynb
+  output: finding-position-units
+  statement: The joint position series state their unit as meters (conversion 1.0), but the values
+    are millimetres (2.1 to 42.8 over all sessions; male head-to-thorax distance about 0.65).
+- kind: metadata_error
+  severity: minor
+  notebook: 01_behaviour_and_data.ipynb
+  output: finding-song-label-rate
+  statement: The song-label series states a rate of 30 Hz but holds about two labels per behaviour
+    frame (60 Hz, every second label agreeing with the 30 Hz song bits at 0.98 to 0.998), and in
+    108 sessions it runs on past the end of the tracks, to 23.6 times their length. Its description
+    says NaN marks copulation, but the series is int64.
+- kind: other
+  about: data
+  severity: minor
+  notebook: 01_behaviour_and_data.ipynb
+  output: finding-angular-jumps
+  statement: The male angular velocity series reaches about 180 degrees per bin (5,390 deg/s) in 449
+    of 459 sessions, a median of 0.04% of frames per session, consistent with head and tail swaps in
+    the tracking. These frames raise the mean absolute angular velocity, and the files do not mark
+    them.
+- kind: methods_unavailable
+  statement: Questions for the paper's authors. (1) Which statistic did the permutation tests use,
+    the difference of means or of medians? With medians, LC10a, LC6 and LC26 differ in
+    male-female distance after correction and the sine-proportion effects vanish; with means the
+    reverse, and the 2017 against 2021 Pfast difference holds only with means. (2) How exactly were
+    courtship frames selected? The four criteria of the Methods give 78 to 90% of control frames and
+    59 to 86% of LC9 frames here, against the paper's 70% and 42%; the averaging of the angle and the
+    speed towards the female are not defined. (3) In CLIP, how is a unit's contribution taken from
+    the cumulative order, and what does "clipped to be 1" mean for units whose inactivation raised
+    performance?
