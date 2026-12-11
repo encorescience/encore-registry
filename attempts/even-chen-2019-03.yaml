@@ -1,0 +1,1122 @@
+schema_version: 3
+id: even-chen-2019-03
+datasets:
+- archive: dandi
+  id: '000121'
+  version: 0.261209.0511
+  doi: 10.48324/dandi.000121/0.261209.0511
+  relation: primary
+paper: doi:10.1371/journal.pcbi.1006808
+date: '2026-12-11'
+entry: even-chen-2019
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/48793726404
+outcomes:
+- claim: session-configurations
+  outcome: not_reproduced
+  notebook: reproduce_even_chen_2019.ipynb
+  output: claim:session-configurations
+  measured:
+  - 120
+  - 132
+  notes: The sessions present each hold one configuration, and the distinct targets per configuration match Fig
+    1b (J 24, 24, 24, 48; R 36, 24, 24, 48), giving 120 conditions for J and 132 for R once the 8-target block of
+    Reggie 2017-01-17 is left out (138 with it). But Reggie's sessions the Methods date as vertical (2017-01-15,
+    01-16) hold targets on the x axis, at 0.52 to 12 cm spaced 1.04 cm, and those dated as horizontal (01-17, 01-18)
+    hold targets on the y axis spaced 1 cm. 8 of the 16 Jenkins sessions the Methods list are not in the dandiset,
+    so their configuration cannot be checked.
+  deviations:
+  - The configuration of the missing Jenkins sessions could not be checked.
+- claim: r-trial-counts
+  outcome: partially_reproduced
+  notebook: reproduce_even_chen_2019.ipynb
+  output: claim:r-trial-counts
+  measured:
+  - 3584
+  - 4064
+  - 3842
+  - 1340
+  notes: 'With the Methods'' dates, reading (a), successful delayed outward trials, puts three of the four counts
+    within 10%: ring 3584 (3577 +/- 358), horizontal 4064 (3699 +/- 370) and vertical 3842 (4040 +/- 404). The 3-rings
+    count is 1340, 47% above 912 +/- 91, under every reading ((b) 1345; (c) 1340; with return reaches (d) 3338 and
+    3343), so no reading puts all four within tolerance. With the line dates swapped, as the target axes suggest,
+    reading (a) gives horizontal 3842 and vertical 4064, also within 10%. 912 equals the successful delayed trials
+    of save_tag blocks 6, 8 and 10 of the 3-rings session, a selection the paper does not describe and the criterion
+    does not name.'
+  deviations:
+  - Counts exclude the decoder trials and the 8-target block of 2017-01-17; with them the Methods' horizontal count
+    under (a) is 4156.
+- claim: j-sessions-complete
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dandiset holds two of the four Jenkins sessions of each configuration (2015-10-09 and 10-15 ring; 09-24
+    and 09-25 horizontal; 10-01 and 10-02 vertical; 2016-01-27 and 01-28 3-rings); 2015-09-29, 09-30, 10-07, 10-08,
+    10-26, 10-27, 2016-01-29 and 02-02 are missing. The paper's Data Availability link (stanford.edu/~shenoy/Data/Even-ChenEtAlPLoSCompBio2019.zip)
+    answers 403 Forbidden, and no other public copy was found. For reference, the sessions present hold 2738, 2324,
+    3211 and 4524 successful delayed trials.
+  deviations: []
+- claim: delays-and-times
+  outcome: partially_reproduced
+  notebook: reproduce_even_chen_2019.ipynb
+  output: claim:delays-and-times
+  measured:
+  - 572.0
+  - 485.2
+  - 345.2
+  - 339.4
+  - 10.0
+  - 0.0
+  notes: 'Jenkins''s delays run from 300 to 700 ms and 10.0% of successful outward trials have a 0 ms delay; another
+    9.6% have 1 ms, so the share is 19.6% if those count as without delay. The rig''s is_delay_task flag is true
+    for all of them and its description says it is a task setting, so it does not tell them apart. Reggie''s delays
+    run from 400 to 1000 ms (1.1% of delayed trials above the widened bound of 990 ms) and Reggie has no trial without
+    a delay (0.0% against 10%). One pairing of the 24 holds the four times and both correlations: speed from the
+    tracker''s frames (a), onset at 50 mm/s, reach time as acquisition minus go cue and Pearson, with reaction times
+    J 345 ms and R 339 ms (R''s bound 342), reach times J 572 and R 485 ms, and r = -0.045 (J, p = 6e-7) and -0.42
+    (R, p < 1e-300). Under the other pairings Jenkins''s correlation misses p < 1e-4 (Pearson p = 0.005 and 0.03
+    with the onset at 10% of peak; Spearman p = 0.09 to 0.86), or Reggie''s reaction time is 343 ms, or the reach
+    time is out of tolerance. The times and correlations hold; the delay ranges and Reggie''s no-delay share do
+    not. target_held_time is described in the files as the time until which the target was held, so reach reading
+    (c) uses an event time; it gives 732 to 793 ms.'
+  deviations:
+  - Hand speed is computed under both readings of O3 (60 frames/s finite differences; Gaussian smoothing, SD 20
+    ms) and movement onset under both readings of O4; all are shown.
+  - Hand speed (O3) reading (a) differences the hand position between the tracker's frames, taken at the samples
+    where the 1 kHz sample-and-hold series changes; on a synthetic 10 cm minimum-jerk reach (sanity cell) it gives
+    a peak of 470.8 to 472.2 mm/s against a true 468.8 (0.45% to 0.73% above) at every frame phase, and the hand's
+    x at the peak 4.64 to 5.37 cm against 5.00.
+  - Jenkins is analysed on the 8 of his 16 sessions that the dandiset holds (two per configuration).
+- claim: channels-task-correlated
+  outcome: reproduced
+  notebook: reproduce_even_chen_2019.ipynb
+  output: claim:channels-task-correlated
+  measured:
+  - 73
+  - 80
+  notes: 73 channels for J and 80 for R under reading (a) (F test of x and y, p < 0.05/96) with O1 a and O2 a; every
+    pairing of readings gives 73 for J and 78 to 81 for R. The PMd channels are the 96 units of the electrode group
+    whose location is 'Caudal, dorsal Pre-motor cortex' (units 96 to 191 in each of the 15 files, sanity cell);
+    units 0 to 95 are the group 'M1 in Motor Cortex'.
+  deviations:
+  - The day's average rate (O1) is run under both readings of the claims file, (a) all the session's spikes over
+    its recorded time and (b) the mean of the session's analysed delay windows; trials (O2) as (a) successful delayed
+    and (b) all delayed trials, and (a-blk) as (a) with Reggie's 3-rings session restricted to its save_tag blocks
+    6, 8 and 10, whose 912 successful delayed trials are the count the Methods give for that session (shown for
+    every claim that uses these builds; it changes no outcome).
+  - Delayed trials are those with a delay of at least 200 ms, so that the window before the go cue lies in the delay
+    (Methods, 'Threshold crossings ... were binned during the 200 ms prior to the go cue'); this leaves out the
+    0 ms and the 1 ms trials. The 43 outward trials with the rig's decoder on (Reggie 2017-01-19) and the 99 trials
+    of an 8-target ring block in Reggie 2017-01-17 (save_tag 4) are left out; with that block Reggie would have
+    138 conditions where the Methods give 132.
+  - Jenkins is analysed on the 8 of his 16 sessions that the dandiset holds (two per configuration).
+- claim: pca-variance
+  outcome: reproduced
+  notebook: reproduce_even_chen_2019.ipynb
+  output: claim:pca-variance
+  measured:
+  - 52.5
+  - 77.0
+  - 83.6
+  - 87.6
+  - 90.4
+  - 92.3
+  - 74.9
+  - 81.6
+  - 87.3
+  - 90.6
+  - 92.3
+  - 93.4
+  notes: All twelve values are within 10% under every pairing of O1 and O2 (a) and (b). O1 a, O2 a gives J 52.5,
+    77.0, 83.6, 87.6, 90.4, 92.3% and R 74.9, 81.6, 87.3, 90.6, 92.3, 93.4%; O1 b gives J 54.6 to 94.3% and R 80.6
+    to 94.2%. With Reggie's 3-rings session restricted to blocks 6, 8 and 10, R's first PC explains 72.6% under
+    O1 a, just below 72.9%, and all twelve hold under O1 b. The values run 2 to 6 points below the paper's, and
+    95% needs 7 (J, O1 b) to 10 PCs, not 6 and 5; the criterion tests the twelve values only, so the statement's
+    95% retention does not hold here. Per session the first PC explains 51 to 88% (J) and 81 to 92% (R).
+  deviations:
+  - The day's average rate (O1) is run under both readings of the claims file, (a) all the session's spikes over
+    its recorded time and (b) the mean of the session's analysed delay windows; trials (O2) as (a) successful delayed
+    and (b) all delayed trials, and (a-blk) as (a) with Reggie's 3-rings session restricted to its save_tag blocks
+    6, 8 and 10, whose 912 successful delayed trials are the count the Methods give for that session (shown for
+    every claim that uses these builds; it changes no outcome).
+  - Delayed trials are those with a delay of at least 200 ms, so that the window before the go cue lies in the delay
+    (Methods, 'Threshold crossings ... were binned during the 200 ms prior to the go cue'); this leaves out the
+    0 ms and the 1 ms trials. The 43 outward trials with the rig's decoder on (Reggie 2017-01-19) and the 99 trials
+    of an 8-target ring block in Reggie 2017-01-17 (save_tag 4) are left out; with that block Reggie would have
+    138 conditions where the Methods give 132.
+  - Jenkins is analysed on the 8 of his 16 sessions that the dandiset holds (two per configuration).
+- claim: spatial-plane-variance
+  outcome: not_reproduced
+  notebook: reproduce_even_chen_2019.ipynb
+  output: claim:spatial-plane-variance
+  measured:
+  - 59.8
+  - 59.0
+  - 42.4
+  - 48.8
+  - 29.0
+  - 28.2
+  - 36.3
+  - 31.7
+  notes: No reading of the share puts all eight values within 10%. Reading (a) with O1 a, O2 a gives J 59.8, 59.0,
+    42.4 and 48.8% (ring, horizontal, vertical, 3-rings) and R 29.0, 28.2, 36.3 and 31.7%; Jenkins's 3-rings share
+    is 46.0 to 52.0% under every reading against 68.2%. With Reggie's 3-rings session restricted to blocks 6, 8
+    and 10, R has 28.9, 28.2, 37.5 and 29.8%. The permutation test (shuffled target labels, plane refit, 10000 draws)
+    finds no draw reaching Jenkins's mean share (p < 1e-4) and 43 reaching Reggie's (p = 0.0044; 50 with the blocks,
+    p = 0.0051); under the four further seeds (2000 draws each) J has 0 and R 5 to 14 draws at or above. Against
+    random planes within the top PCs, 482 (J) and 5407 (R) of 10000 reach the observed share. The tests are run
+    for share reading (a); the shares fail under every reading.
+  deviations:
+  - The day's average rate (O1) is run under both readings of the claims file, (a) all the session's spikes over
+    its recorded time and (b) the mean of the session's analysed delay windows; trials (O2) as (a) successful delayed
+    and (b) all delayed trials, and (a-blk) as (a) with Reggie's 3-rings session restricted to its save_tag blocks
+    6, 8 and 10, whose 912 successful delayed trials are the count the Methods give for that session (shown for
+    every claim that uses these builds; it changes no outcome).
+  - Delayed trials are those with a delay of at least 200 ms, so that the window before the go cue lies in the delay
+    (Methods, 'Threshold crossings ... were binned during the 200 ms prior to the go cue'); this leaves out the
+    0 ms and the 1 ms trials. The 43 outward trials with the rig's decoder on (Reggie 2017-01-19) and the 99 trials
+    of an 8-target ring block in Reggie 2017-01-17 (save_tag 4) are left out; with that block Reggie would have
+    138 conditions where the Methods give 132.
+  - The task of Reggie's line sessions is read from the target axis (x horizontal, y vertical), the opposite of
+    the Methods' dates (claim session-configurations); per-task values with the Methods' labels swap the horizontal
+    and vertical rows.
+  - Jenkins is analysed on the 8 of his 16 sessions that the dandiset holds (two per configuration).
+  - The test statistic for the single p-value per monkey is the mean over the four tasks of the share (reading a);
+    the claim's seed uses 10000 permutations and the four further seeds 2000 each, to keep the run under 15 minutes.
+- claim: plane-timecourse
+  outcome: not_reproduced
+  notebook: reproduce_even_chen_2019.ipynb
+  output: claim:plane-timecourse
+  notes: 'At target onset the condition states lie nearer the plane''s center than the converged states (mean radius
+    J 2.2 to 2.6 cm against 4.8 cm, R 1.9 to 2.5 against 4.4 cm). Divergence (95%) is at 25 (200 ms windows) or
+    50 ms (50 ms bins) for J and 75 or 125 ms for R with window centers, 75 to 175 ms with window ends. The distance
+    to the converged state never falls below 10% of its onset value; its minimum is 11 to 13% of it for J (at 425
+    to 525 ms) and 21 to 25% for R (at 600 to 725 ms), so no convergence time exists under either threshold. The
+    thresholds lie near or below the measure''s noise: two random halves of each condition''s trials give delay
+    states 0.55 to 0.62 cm apart for J and 0.75 to 0.83 cm for R (five seeds), 11 to 12% and 18 to 19% of the distance
+    at onset, so the failure to converge may come from sampling noise in the condition averages.'
+  deviations:
+  - The paper does not say whether a window's time is its center or its end; both are shown.
+  - Only bins that end before each trial's go cue are used, so late times rest on the trials with longer delays;
+    a condition-time with fewer than 5 trials is left out.
+  - O1 a and O2 a only.
+  - Jenkins is analysed on the 8 of his 16 sessions that the dandiset holds (two per configuration).
+- claim: direction-regression-same-structure
+  outcome: reproduced
+  notebook: reproduce_even_chen_2019.ipynb
+  output: claim:direction-regression-same-structure
+  notes: In the plane fit to the unit direction vector, the radius of the condition averages increases with distance
+    over the line and 3-rings conditions (Spearman rho 0.77 to 0.81 for J, 0.58 to 0.60 for R, p < 1e-10; median
+    within-direction rho 0.86 to 0.99), and the condition averages agree with those of the x, y plane after a Procrustes
+    fit with R squared 0.998 to 0.9998, above 0.9, in both monkeys under every pairing.
+  deviations:
+  - The day's average rate (O1) is run under both readings of the claims file, (a) all the session's spikes over
+    its recorded time and (b) the mean of the session's analysed delay windows; trials (O2) as (a) successful delayed
+    and (b) all delayed trials, and (a-blk) as (a) with Reggie's 3-rings session restricted to its save_tag blocks
+    6, 8 and 10, whose 912 successful delayed trials are the count the Methods give for that session (shown for
+    every claim that uses these builds; it changes no outcome).
+  - Delayed trials are those with a delay of at least 200 ms, so that the window before the go cue lies in the delay
+    (Methods, 'Threshold crossings ... were binned during the 200 ms prior to the go cue'); this leaves out the
+    0 ms and the 1 ms trials. The 43 outward trials with the rig's decoder on (Reggie 2017-01-19) and the 99 trials
+    of an 8-target ring block in Reggie 2017-01-17 (save_tag 4) are left out; with that block Reggie would have
+    138 conditions where the Methods give 132.
+  - Jenkins is analysed on the 8 of his 16 sessions that the dandiset holds (two per configuration).
+- claim: axes-nearly-orthogonal
+  outcome: not_reproduced
+  notebook: reproduce_even_chen_2019.ipynb
+  output: claim:axes-nearly-orthogonal
+  notes: Jenkins's unorthogonalised axes are within 10 degrees of orthogonal under O1 a (largest deviation 8.4 to
+    8.6 degrees; 12.9 to 13.3 under O1 b). Reggie's x and y axes, each fit on the top PCs without the null-space
+    step, are 58.4 to 65.6 degrees apart under every pairing, beyond both 10 and 20 degrees; the speed axis is within
+    8 degrees of orthogonal to both. Orthogonalising turns Reggie's y axis by 26 to 33 degrees.
+  deviations:
+  - The day's average rate (O1) is run under both readings of the claims file, (a) all the session's spikes over
+    its recorded time and (b) the mean of the session's analysed delay windows; trials (O2) as (a) successful delayed
+    and (b) all delayed trials, and (a-blk) as (a) with Reggie's 3-rings session restricted to its save_tag blocks
+    6, 8 and 10, whose 912 successful delayed trials are the count the Methods give for that session (shown for
+    every claim that uses these builds; it changes no outcome).
+  - Delayed trials are those with a delay of at least 200 ms, so that the window before the go cue lies in the delay
+    (Methods, 'Threshold crossings ... were binned during the 200 ms prior to the go cue'); this leaves out the
+    0 ms and the 1 ms trials. The 43 outward trials with the rig's decoder on (Reggie 2017-01-19) and the 99 trials
+    of an 8-target ring block in Reggie 2017-01-17 (save_tag 4) are left out; with that block Reggie would have
+    138 conditions where the Methods give 132.
+  - Jenkins is analysed on the 8 of his 16 sessions that the dandiset holds (two per configuration).
+- claim: onoff-predicts-kinematics
+  outcome: reproduced
+  notebook: reproduce_even_chen_2019.ipynb
+  output: claim:onoff-predicts-kinematics
+  notes: Pooling all tasks (reading a), all four correlations are positive with p < 0.05 under Spearman for every
+    pairing of O1, O2, O3 and O5. With O1 a, speed a and the target axis, J on r = 0.059 (p = 3e-11), off r = 0.087
+    (p = 6e-23); R on Spearman rho = 0.020 (p = 0.025; Pearson r = 0.012, p = 0.16), off r = 0.073 (p = 1e-16).
+    In the 3-rings task alone (reading b) Reggie's on-axis correlation is not significant under any reading (r =
+    -0.001 to 0.024, p > 0.3), with all 1340 trials or with blocks 6, 8 and 10. Jenkins's p-values (about 1e-11)
+    are far smaller than the paper's 1e-3. In each of Jenkins's sessions the on-axis r is 0.006 to 0.093.
+  deviations:
+  - The day's average rate (O1) is run under both readings of the claims file, (a) all the session's spikes over
+    its recorded time and (b) the mean of the session's analysed delay windows; trials (O2) as (a) successful delayed
+    and (b) all delayed trials. Hand positions at maximum speed exist for successful trials, so only O2 a is used.
+  - Jenkins is analysed on the 8 of his 16 sessions that the dandiset holds (two per configuration).
+  - Hand speed (O3) reading (a) differences the hand position between the tracker's frames, taken at the samples
+    where the 1 kHz sample-and-hold series changes; on a synthetic 10 cm minimum-jerk reach (sanity cell) it gives
+    a peak of 470.8 to 472.2 mm/s against a true 468.8 (0.45% to 0.73% above) at every frame phase, and the hand's
+    x at the peak 4.64 to 5.37 cm against 5.00.
+- claim: speed-axis-within-distance
+  outcome: reproduced
+  notebook: reproduce_even_chen_2019.ipynb
+  output: claim:speed-axis-within-distance
+  measured:
+  - 10
+  - 11
+  notes: With O1 a the in-sample speed axis has a positive slope with p < 0.05 at 10 of 12 distances for J and 11
+    of 12 for R under both speed readings, both within 11 +/- 1.1. With O1 b the counts are 8 (J) and 8 or 9 (R).
+    A cross-validated axis gives 10 (J) and 11 (R) with O1 a. The outcome rests on O1 a, one of the readings the
+    claims file names.
+  deviations:
+  - The day's average rate (O1) is run under both readings of the claims file, (a) all the session's spikes over
+    its recorded time and (b) the mean of the session's analysed delay windows; trials (O2) as (a) successful delayed
+    and (b) all delayed trials, and (a-blk) as (a) with Reggie's 3-rings session restricted to its save_tag blocks
+    6, 8 and 10, whose 912 successful delayed trials are the count the Methods give for that session (shown for
+    every claim that uses these builds; it changes no outcome).
+  - Reggie's x-axis line has distances 0.52 to 12 cm; distances are grouped by their rank (1 to 12) within each
+    line.
+  - Jenkins is analysed on the 8 of his 16 sessions that the dandiset holds (two per configuration).
+- claim: distance-after-speed
+  outcome: reproduced
+  notebook: reproduce_even_chen_2019.ipynb
+  output: claim:distance-after-speed
+  notes: The out-of-fold prediction of distance from the activity with speed removed is positively correlated with
+    distance in both monkeys under every reading, J r = 0.12 to 0.46, R r = 0.20 to 0.35, all p < 1e-30 (Pearson
+    and Spearman); over five fold seeds r varies by less than 0.004; within each task with varying distance r =
+    0.29 to 0.55.
+  deviations:
+  - The day's average rate (O1) is run under both readings of the claims file, (a) all the session's spikes over
+    its recorded time and (b) the mean of the session's analysed delay windows; trials (O2) as (a) successful delayed
+    and (b) all delayed trials, and (a-blk) as (a) with Reggie's 3-rings session restricted to its save_tag blocks
+    6, 8 and 10, whose 912 successful delayed trials are the count the Methods give for that session (shown for
+    every claim that uses these builds; it changes no outcome).
+  - Jenkins is analysed on the 8 of his 16 sessions that the dandiset holds (two per configuration).
+- claim: speed-distance-projection
+  outcome: not_reproduced
+  notebook: reproduce_even_chen_2019.ipynb
+  output: claim:speed-distance-projection
+  measured:
+  - 0.969
+  - 0.667
+  notes: The ratio of the distance projection to the speed projection on the top PCs is 0.92 to 1.14 for J under
+    every reading. For R it is 0.67 to 1.19 under O1 a and 0.48 to 0.89 under O1 b (0.48 with distance reading a,
+    within 0.4 to 0.6). Jenkins fails under all readings.
+  deviations:
+  - The day's average rate (O1) is run under both readings of the claims file, (a) all the session's spikes over
+    its recorded time and (b) the mean of the session's analysed delay windows; trials (O2) as (a) successful delayed
+    and (b) all delayed trials, and (a-blk) as (a) with Reggie's 3-rings session restricted to its save_tag blocks
+    6, 8 and 10, whose 912 successful delayed trials are the count the Methods give for that session (shown for
+    every claim that uses these builds; it changes no outcome).
+  - Jenkins is analysed on the 8 of his 16 sessions that the dandiset holds (two per configuration).
+- claim: single-trial-variance
+  outcome: not_reproduced
+  notebook: reproduce_even_chen_2019.ipynb
+  output: claim:single-trial-variance
+  measured:
+  - 1.41
+  - 0.86
+  - 17.07
+  - 8.18
+  notes: The speed axis explains 1.40 to 1.53% (J) and 0.85 to 0.87% (R) of the single-trial variance; J is within
+    0.5 point of 2% only under O1 b with speed b (1.53%). The plane explains 16.1 to 17.1% (J) and 8.0 to 8.2% (R),
+    outside 18 to 22% and 9 to 11% under every pairing.
+  deviations:
+  - The day's average rate (O1) is run under both readings of the claims file, (a) all the session's spikes over
+    its recorded time and (b) the mean of the session's analysed delay windows; trials (O2) as (a) successful delayed
+    and (b) all delayed trials, and (a-blk) as (a) with Reggie's 3-rings session restricted to its save_tag blocks
+    6, 8 and 10, whose 912 successful delayed trials are the count the Methods give for that session (shown for
+    every claim that uses these builds; it changes no outcome).
+  - Delayed trials are those with a delay of at least 200 ms, so that the window before the go cue lies in the delay
+    (Methods, 'Threshold crossings ... were binned during the 200 ms prior to the go cue'); this leaves out the
+    0 ms and the 1 ms trials. The 43 outward trials with the rig's decoder on (Reggie 2017-01-19) and the 99 trials
+    of an 8-target ring block in Reggie 2017-01-17 (save_tag 4) are left out; with that block Reggie would have
+    138 conditions where the Methods give 132.
+  - Jenkins is analysed on the 8 of his 16 sessions that the dandiset holds (two per configuration).
+- claim: ellipse-orientation
+  outcome: reproduced
+  notebook: reproduce_even_chen_2019.ipynb
+  output: claim:ellipse-orientation
+  notes: The distributions are elongated (median major to minor SD 1.3 to 1.8). In the 3-rings task 35 of 48 conditions
+    (J) and 28 to 33 of 48 (R) have their major axis within 45 degrees of the condition mean's direction (binomial
+    p = 0.002 for J; 0.013 to 0.31 for R); over all conditions 82 to 86 of 120 (J) and 96 to 102 of 132 (R), binomial
+    p < 1e-4. More than half under both readings, with all of Reggie's 3-rings trials or blocks 6, 8 and 10.
+  deviations:
+  - The day's average rate (O1) is run under both readings of the claims file, (a) all the session's spikes over
+    its recorded time and (b) the mean of the session's analysed delay windows; trials (O2) as (a) successful delayed
+    and (b) all delayed trials, and (a-blk) as (a) with Reggie's 3-rings session restricted to its save_tag blocks
+    6, 8 and 10, whose 912 successful delayed trials are the count the Methods give for that session (shown for
+    every claim that uses these builds; it changes no outcome).
+  - Delayed trials are those with a delay of at least 200 ms, so that the window before the go cue lies in the delay
+    (Methods, 'Threshold crossings ... were binned during the 200 ms prior to the go cue'); this leaves out the
+    0 ms and the 1 ms trials. The 43 outward trials with the rig's decoder on (Reggie 2017-01-19) and the 99 trials
+    of an 8-target ring block in Reggie 2017-01-17 (save_tag 4) are left out; with that block Reggie would have
+    138 conditions where the Methods give 132.
+  - Jenkins is analysed on the 8 of his 16 sessions that the dandiset holds (two per configuration).
+- claim: on-greater-than-off
+  outcome: reproduced
+  notebook: reproduce_even_chen_2019.ipynb
+  output: claim:on-greater-than-off
+  notes: Under reading (b), the trial-level Welch test, with O1 b, on-axis deviations exceed off-axis ones with
+    p < 0.05 in all seven pairs the paper reports as significant, under both neural axes (target axis, J 3e-9 ring,
+    1e-29 horizontal, 3e-3 vertical, 6e-15 3-rings; R 5e-14 ring, 6e-107 horizontal, 1e-18 vertical), with all of
+    Reggie's 3-rings trials or blocks 6, 8 and 10. Reggie's 3-rings is not significant with all trials (p = 0.11
+    to 0.14, target axis; paper 0.19) but is with the blocks under O1 b (p = 0.024). With O1 a Jenkins's vertical
+    task fails (p = 0.07, target axis). Over targets (reading a) several pairs fail (J ring p = 0.09 and vertical
+    p = 0.67 with O1 a). The outcome rests on reading b, named in the claims file. All seven pairs hold under O1
+    b with either neural axis, and under O1 a only with Reggie's 3-rings blocks and the mean-state axis (b). The
+    trial-level p-values (R horizontal 6e-107) are far smaller than the paper's (4e-7). On-axis exceeds off-axis
+    in 13 to 24 of the 24 targets of each line task, 15 to 19 of J's 24 ring targets, 24 to 31 of R's 36 and 24
+    to 37 of the 48 3-rings targets.
+  deviations:
+  - The day's average rate (O1) is run under both readings of the claims file, (a) all the session's spikes over
+    its recorded time and (b) the mean of the session's analysed delay windows; trials (O2) as (a) successful delayed
+    and (b) all delayed trials, and (a-blk) as (a) with Reggie's 3-rings session restricted to its save_tag blocks
+    6, 8 and 10, whose 912 successful delayed trials are the count the Methods give for that session (shown for
+    every claim that uses these builds; it changes no outcome).
+  - Delayed trials are those with a delay of at least 200 ms, so that the window before the go cue lies in the delay
+    (Methods, 'Threshold crossings ... were binned during the 200 ms prior to the go cue'); this leaves out the
+    0 ms and the 1 ms trials. The 43 outward trials with the rig's decoder on (Reggie 2017-01-19) and the 99 trials
+    of an 8-target ring block in Reggie 2017-01-17 (save_tag 4) are left out; with that block Reggie would have
+    138 conditions where the Methods give 132.
+  - The task of Reggie's line sessions is read from the target axis (x horizontal, y vertical), the opposite of
+    the Methods' dates (claim session-configurations); per-task values with the Methods' labels swap the horizontal
+    and vertical rows.
+  - Jenkins is analysed on the 8 of his 16 sessions that the dandiset holds (two per configuration).
+- claim: relative-deviation-decreases
+  outcome: reproduced
+  notebook: reproduce_even_chen_2019.ipynb
+  output: claim:relative-deviation-decreases
+  notes: Relative on- and off-axis deviations decrease with distance in both monkeys under every reading, Spearman
+    rho = -0.38 to -0.43 (p < 1e-100); shortest against longest distance, Welch t = 18.7 to 22.3 (p < 1e-52). For
+    J the mean relative on-axis deviation falls from 134% at 1 cm to 17% at 12 cm.
+  deviations:
+  - The day's average rate (O1) is run under both readings of the claims file, (a) all the session's spikes over
+    its recorded time and (b) the mean of the session's analysed delay windows; trials (O2) as (a) successful delayed
+    and (b) all delayed trials, and (a-blk) as (a) with Reggie's 3-rings session restricted to its save_tag blocks
+    6, 8 and 10, whose 912 successful delayed trials are the count the Methods give for that session (shown for
+    every claim that uses these builds; it changes no outcome).
+  - Delayed trials are those with a delay of at least 200 ms, so that the window before the go cue lies in the delay
+    (Methods, 'Threshold crossings ... were binned during the 200 ms prior to the go cue'); this leaves out the
+    0 ms and the 1 ms trials. The 43 outward trials with the rig's decoder on (Reggie 2017-01-19) and the 99 trials
+    of an 8-target ring block in Reggie 2017-01-17 (save_tag 4) are left out; with that block Reggie would have
+    138 conditions where the Methods give 132.
+  - Jenkins is analysed on the 8 of his 16 sessions that the dandiset holds (two per configuration).
+- claim: svm-ring-and-distance
+  outcome: not_reproduced
+  notebook: reproduce_even_chen_2019.ipynb
+  output: claim:svm-ring-and-distance
+  measured:
+  - 27.94
+  - 14.56
+  - 17.6
+  - 18.28
+  notes: With tuned hyperparameters (O6 b), O1 a and the claim's seed, ring direction accuracy is 27.9% for J (band
+    29.0 to 35.4%) and 14.6% for R (band 14.4 to 17.6%), and distance accuracy 17.6% (J, within 17.0 to 20.8%) and
+    18.3% (R, below 19.3) pooled, 17.8 and 18.3% as the mean of sides. With defaults (O6 a) J 28.3 and R 12.5% for
+    direction, 17.2 and 17.3% for distance. Over both O1 readings, Reggie's 3-rings blocks and the five seeds, J's
+    direction accuracy is 27.0 to 28.3% and R's distance accuracy 16.9 to 18.6%, below their bands in every case.
+    Chance is 1/24 and 1/36 for direction and 1/12 for distance.
+  deviations:
+  - Hyperparameters (O6) are run under both readings of the claims file, (a) scikit-learn defaults on z-scored channels
+    and (b) a grid search (C 0.1 to 100, gamma 'scale' or 0.001 to 0.03) on held-out 3-rings trials, 2237 for J
+    as in the Methods ('All hyperparameter searches were performed on a held-out dataset of 2237 trials from the
+    3-rings task configuration') and 30% of the 1340 for R, which has fewer, left out of every test under (b). Reading
+    (b) is the one the Methods describe and is taken as the main reading.
+  - Folds are stratified 10-fold splits drawn with the claim's seed; four further seeds are shown.
+  - Every classification is run with the day's average rate under O1 a and O1 b, and for Reggie also with his 3-rings
+    session restricted to save_tag blocks 6, 8 and 10 (the paper's 912 trials); there the held-out set for O6 b
+    is the session's 428 other successful delayed trials, and all 912 are tested.
+  - For the plane-projected distance classifier the plane (PCA of the condition averages and Eq 1) is refit without
+    each fold's test trials.
+  - Jenkins is analysed on the 8 of his 16 sessions that the dandiset holds (two per configuration).
+- claim: svm-3rings-by-ring
+  outcome: not_reproduced
+  notebook: reproduce_even_chen_2019.ipynb
+  output: claim:svm-3rings-by-ring
+  measured:
+  - 21.2
+  - 29.1
+  - 39.2
+  - 18.8
+  - 21.6
+  - 28.1
+  notes: With tuned hyperparameters (O1 a) J reaches 21.2, 29.1 and 39.2% on the 4, 8 and 12 cm rings and R 18.8,
+    21.6 and 28.1%; with defaults J reaches 22.8, 33.5 and 40.5%, within 10% under both O1 readings and all seeds,
+    and R 18.2, 19.4 and 21.1%. With Reggie's session restricted to blocks 6, 8 and 10, R has 16.6, 21.0 and 17.4%
+    (defaults) and 17.9, 24.9 and 26.7% (tuned). Reggie's 4 cm ring is below its band (19.8%) under every reading
+    at the claim's seed. Accuracy increases from the 4 to the 12 cm ring in both monkeys in every case. Chance is
+    1/16.
+  deviations:
+  - Hyperparameters (O6) are run under both readings of the claims file, (a) scikit-learn defaults on z-scored channels
+    and (b) a grid search (C 0.1 to 100, gamma 'scale' or 0.001 to 0.03) on held-out 3-rings trials, 2237 for J
+    as in the Methods ('All hyperparameter searches were performed on a held-out dataset of 2237 trials from the
+    3-rings task configuration') and 30% of the 1340 for R, which has fewer, left out of every test under (b). Reading
+    (b) is the one the Methods describe and is taken as the main reading.
+  - Folds are stratified 10-fold splits drawn with the claim's seed; four further seeds are shown.
+  - Every classification is run with the day's average rate under O1 a and O1 b, and for Reggie also with his 3-rings
+    session restricted to save_tag blocks 6, 8 and 10 (the paper's 912 trials); there the held-out set for O6 b
+    is the session's 428 other successful delayed trials, and all 912 are tested.
+  - For the plane-projected distance classifier the plane (PCA of the condition averages and Eq 1) is refit without
+    each fold's test trials.
+  - Jenkins is analysed on the 8 of his 16 sessions that the dandiset holds (two per configuration).
+  - Reggie's 3-rings session is used whole (1340 successful delayed trials) and, as a variant, restricted to the
+    paper's 912 trials of save_tag blocks 6, 8 and 10.
+- claim: arc-error-distance-independent
+  outcome: reproduced
+  notebook: reproduce_even_chen_2019.ipynb
+  output: claim:arc-error-distance-independent
+  assumed: true
+  seed_sensitive: true
+  notes: With tuned hyperparameters (O6 b) and the claim's seed the one-way ANOVA of the restricted arc errors gives
+    p = 0.088 for J and 0.195 for R under O1 a, 0.129 and 0.195 under O1 b, and 0.215 for R with blocks 6, 8 and
+    10; J's mean angular error falls from 42.2 to 26.7 to 19.3 degrees (R 53.3, 35.8, 32.4). Over the five seeds
+    J's p is 0.088, 0.030, 0.132, 0.027 and 0.368 (O1 a) and 0.129, 0.194, 0.047, 0.094 and 0.393 (O1 b); R's 0.195,
+    0.373, 0.129, 0.118 and 0.076 (0.215, 0.065, 0.055, 0.389 and 0.278 with the blocks). With defaults (O6 a) the
+    ANOVA finds a difference in both at the claim's seed (J p = 0.035 and 0.044, R p = 0.0004, and 0.0007 with the
+    blocks). Unrestricted, the arc errors differ between rings in every case (p < 1e-5). The tuned reading tests
+    about half the trials, the other half being held out for the grid search, J 761 to 780 per ring against 1493
+    to 1519 with defaults and R 299 to 320 against 444 to 450; for a claim that a difference is absent, fewer trials
+    favour p > 0.05. J's restricted arc errors spread more across rings when tuned (2.95 to 3.28 cm, claim's seed,
+    O1 a) than with defaults (2.89 to 3.15 cm), so its higher p comes from the smaller sample, not from smaller
+    differences. The hyperparameters are a question for the paper's authors (finding 6).
+  deviations:
+  - Hyperparameters (O6) are run under both readings of the claims file, (a) scikit-learn defaults on z-scored channels
+    and (b) a grid search (C 0.1 to 100, gamma 'scale' or 0.001 to 0.03) on held-out 3-rings trials, 2237 for J
+    as in the Methods ('All hyperparameter searches were performed on a held-out dataset of 2237 trials from the
+    3-rings task configuration') and 30% of the 1340 for R, which has fewer, left out of every test under (b). Reading
+    (b) is the one the Methods describe and is taken as the main reading.
+  - Folds are stratified 10-fold splits drawn with the claim's seed; four further seeds are shown.
+  - Every classification is run with the day's average rate under O1 a and O1 b, and for Reggie also with his 3-rings
+    session restricted to save_tag blocks 6, 8 and 10 (the paper's 912 trials); there the held-out set for O6 b
+    is the session's 428 other successful delayed trials, and all 912 are tested.
+  - For the plane-projected distance classifier the plane (PCA of the condition averages and Eq 1) is refit without
+    each fold's test trials.
+  - Jenkins is analysed on the 8 of his 16 sessions that the dandiset holds (two per configuration).
+  - 'Assumption: the outcome rests on reading O6 b, that the classifiers used hyperparameters tuned on held-out
+    3-rings trials, which the Methods describe (''All hyperparameter searches were performed on a held-out dataset'');
+    under scikit-learn defaults the claim is not reproduced.'
+- claim: distance-error-below-direction
+  outcome: reproduced
+  notebook: reproduce_even_chen_2019.ipynb
+  output: claim:distance-error-below-direction
+  notes: Jenkins's distance error (2.33 cm tuned, 2.39 cm defaults, O1 a) is lower than the restricted arc error
+    of each ring (2.95, 3.15 and 3.28 cm tuned; p < 1e-7) and of the rings pooled (3.12 cm, p = 2e-30), under both
+    readings, both O1 readings and all seeds. Reggie's too (2.46 against 3.94 cm pooled, p = 2e-32), also with blocks
+    6, 8 and 10 (2.42 against 3.90 cm). Over every reading and seed the difference for J is 0.48 to 1.11 cm per ring
+    and 0.56 to 0.89 cm pooled, larger than 'only slightly'; the criterion does not bound it.
+  deviations:
+  - Hyperparameters (O6) are run under both readings of the claims file, (a) scikit-learn defaults on z-scored channels
+    and (b) a grid search (C 0.1 to 100, gamma 'scale' or 0.001 to 0.03) on held-out 3-rings trials, 2237 for J
+    as in the Methods ('All hyperparameter searches were performed on a held-out dataset of 2237 trials from the
+    3-rings task configuration') and 30% of the 1340 for R, which has fewer, left out of every test under (b). Reading
+    (b) is the one the Methods describe and is taken as the main reading.
+  - Folds are stratified 10-fold splits drawn with the claim's seed; four further seeds are shown.
+  - Every classification is run with the day's average rate under O1 a and O1 b, and for Reggie also with his 3-rings
+    session restricted to save_tag blocks 6, 8 and 10 (the paper's 912 trials); there the held-out set for O6 b
+    is the session's 428 other successful delayed trials, and all 912 are tested.
+  - For the plane-projected distance classifier the plane (PCA of the condition averages and Eq 1) is refit without
+    each fold's test trials.
+  - Jenkins is analysed on the 8 of his 16 sessions that the dandiset holds (two per configuration).
+- claim: distance-error-and-plane-projection
+  outcome: partially_reproduced
+  notebook: reproduce_even_chen_2019.ipynb
+  output: claim:distance-error-and-plane-projection
+  measured:
+  - 2.33
+  - 2.65
+  - 2.46
+  - 3.25
+  notes: 'Projecting onto the plane raises the distance error with p < 1e-7 in both monkeys under every reading
+    and seed. Reggie''s values match reading (a) with defaults (full 2.52, projected 3.04 cm, within 2.50 to 3.06
+    and 2.94 to 3.60); tuned, 2.46 and 3.25 cm (2.46 just below 2.50). Jenkins''s do not: his projected error is
+    2.58 to 2.65 cm over every reading and seed, below the band of 2.73 to 3.33 cm, and his full error 2.33 to 2.39
+    cm is around the lower bound of 2.38. The increase holds and Jenkins''s values do not. The plane is refit without
+    each fold''s test trials.'
+  deviations:
+  - Hyperparameters (O6) are run under both readings of the claims file, (a) scikit-learn defaults on z-scored channels
+    and (b) a grid search (C 0.1 to 100, gamma 'scale' or 0.001 to 0.03) on held-out 3-rings trials, 2237 for J
+    as in the Methods ('All hyperparameter searches were performed on a held-out dataset of 2237 trials from the
+    3-rings task configuration') and 30% of the 1340 for R, which has fewer, left out of every test under (b). Reading
+    (b) is the one the Methods describe and is taken as the main reading.
+  - Folds are stratified 10-fold splits drawn with the claim's seed; four further seeds are shown.
+  - Every classification is run with the day's average rate under O1 a and O1 b, and for Reggie also with his 3-rings
+    session restricted to save_tag blocks 6, 8 and 10 (the paper's 912 trials); there the held-out set for O6 b
+    is the session's 428 other successful delayed trials, and all 912 are tested.
+  - For the plane-projected distance classifier the plane (PCA of the condition averages and Eq 1) is refit without
+    each fold's test trials.
+  - Jenkins is analysed on the 8 of his 16 sessions that the dandiset holds (two per configuration).
+- claim: projected-distance-error-matches-direction
+  outcome: not_reproduced
+  notebook: reproduce_even_chen_2019.ipynb
+  output: claim:projected-distance-error-matches-direction
+  notes: 'The plane-projected distance error is significantly lower than the restricted arc error of every ring
+    in both monkeys at the claim''s seed with defaults and O1 a: J by 0.25, 0.30 and 0.51 cm (p = 0.003, 2e-4, 2e-9)
+    and R by 0.67, 1.50 and 1.44 cm (p < 1e-4). Tuned, J by 0.30 to 0.63 cm (p = 0.007 to 1e-7) and R by 0.46 to
+    0.96 cm (p = 0.02 to 3e-6). Reggie''s 4 cm ring does not differ under some tuned readings (p = 0.054 with O1
+    b; up to 0.19 over seeds with blocks 6, 8 and 10), but under every reading and seed the 8 cm ring (p <= 0.011)
+    and the 12 cm ring (p <= 0.026) differ in both monkeys.'
+  deviations:
+  - Hyperparameters (O6) are run under both readings of the claims file, (a) scikit-learn defaults on z-scored channels
+    and (b) a grid search (C 0.1 to 100, gamma 'scale' or 0.001 to 0.03) on held-out 3-rings trials, 2237 for J
+    as in the Methods ('All hyperparameter searches were performed on a held-out dataset of 2237 trials from the
+    3-rings task configuration') and 30% of the 1340 for R, which has fewer, left out of every test under (b). Reading
+    (b) is the one the Methods describe and is taken as the main reading.
+  - Folds are stratified 10-fold splits drawn with the claim's seed; four further seeds are shown.
+  - Every classification is run with the day's average rate under O1 a and O1 b, and for Reggie also with his 3-rings
+    session restricted to save_tag blocks 6, 8 and 10 (the paper's 912 trials); there the held-out set for O6 b
+    is the session's 428 other successful delayed trials, and all 912 are tested.
+  - For the plane-projected distance classifier the plane (PCA of the condition averages and Eq 1) is refit without
+    each fold's test trials.
+  - Jenkins is analysed on the 8 of his 16 sessions that the dandiset holds (two per configuration).
+findings:
+- kind: data_missing
+  about: data
+  severity: major
+  statement: The dandiset holds 8 of the 16 sessions of monkey J that the paper analyses, two of each configuration.
+    Sessions 2015-09-29, 2015-09-30, 2015-10-07, 2015-10-08, 2015-10-26, 2015-10-27, 2016-01-29 and 2016-02-02 are
+    missing, about half of J's trials. The paper's Data Availability link answers 403 Forbidden.
+  notebook: reproduce_even_chen_2019.ipynb
+  output: finding-j-sessions-missing
+- kind: other
+  about: data
+  severity: major
+  statement: Reggie's line sessions do not match the Methods. The sessions the Methods list as vertical (2017-01-15
+    and 2017-01-16) hold targets on the x axis, and those listed as horizontal (2017-01-17 and 2017-01-18) hold
+    targets on the y axis. The x-axis targets are at 0.52 to 12 cm, 1.04 cm apart, where the Methods say the line
+    targets are 1 cm apart. The dandiset description notes the axis difference.
+  notebook: reproduce_even_chen_2019.ipynb
+  output: finding-r-line-dates
+- kind: data_missing
+  about: data
+  severity: minor
+  statement: Reggie's files hold no outward trial without a delay, apart from 32 decoder trials of 2017-01-19, where
+    the paper says 10% of trials had no delay.
+  notebook: reproduce_even_chen_2019.ipynb
+  output: finding-r-delays
+- kind: other
+  about: data
+  severity: minor
+  statement: Reggie's delays run from 400 to 1000 ms (13.5% of trials above 900 ms), where the paper says 400 to
+    900 ms. Jenkins's files hold, besides the 10% of trials with a 0 ms delay that the paper describes, as many
+    trials (9.6%) with a delay of exactly 1 ms, which the paper and the files do not describe; the rig's is_delay_task
+    flag is true for both.
+  notebook: reproduce_even_chen_2019.ipynb
+  output: finding-r-delays
+- kind: selection_undocumented
+  about: paper
+  statement: The paper reports 912 trials for Reggie's 3-rings session; the session holds 1340 successful delayed
+    outward trials, and 912 is the count in its save_tag blocks 6, 8 and 10. The paper does not describe this selection,
+    nor which 2237 3-rings trials formed the held-out set for the SVM hyperparameters.
+- kind: methods_unavailable
+  statement: Question for the authors. Which SVM hyperparameters (C and gamma of the RBF kernel) were used, and
+    were the 2237 held-out 3-rings trials left out of the 3-rings classifications? The Methods say only that hyperparameter
+    searches were run on a held-out set. With scikit-learn defaults the arc-length errors differ between rings (one-way
+    ANOVA, J p = 0.035, R p = 0.0004); with a grid search on held-out trials they do not (J p = 0.088, R p = 0.195),
+    so claim arc-error-distance-independent rests on the assumption that tuned values were used.
+- kind: other
+  about: data
+  severity: minor
+  found: on_prompt
+  statement: In Jenkins's files, reaction time measured from go_cue_time barely depends on the delay (Pearson
+    r = -0.020 to -0.045 over delayed trials, Spearman p = 0.09 to 0.86, under the two speed and two onset readings),
+    and trials with a delay of 0 or 1 ms have median reaction times (321 to 339 ms) within the range of the delayed
+    trials (301 to 344 ms). In Reggie's files reaction time falls from 421 to 425 ms at the shortest delays to 287 to
+    294 ms at the longest (r = -0.39 to -0.42). The paper reports a negative correlation for both monkeys. Whether
+    go_cue_time marks the go cue in Jenkins's files could not be established.
+  notebook: earlier_findings.ipynb
+  output: finding-j-reaction-time
+- kind: methods_unavailable
+  found: on_prompt
+  statement: Question for the authors, for the speed axis within distance (Figure 2f). Reggie's x-axis targets lie
+    at 12 distances from 5.2 to 120 mm, about 10.4 mm apart, and Reggie's y-axis targets at 12 distances from 10 to
+    120 mm, 10 mm apart, while the Results count 12 distances for Reggie. Were the two tasks' distances grouped by
+    rank, or otherwise?
+  notebook: earlier_findings.ipynb
+  output: finding-r-distance-grouping
+verifications:
+- date: '2026-12-11'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The executed notebook with the conclusion cells and the summary removed, the helper module
+    evenchen.py and the claims file, with the paper's full text. The verifier tested fit_plane, on_off, classify_layout,
+    the angle wrap-around and hand_kinematics on synthetic inputs and checked the dandiset's versions and file list.
+    Its report is transcripts/even-chen-2019/verifier-1-report.md. Problems 6 (Jenkins on 8 of 16 sessions) and
+    9 (helpers found correct) needed no change.
+  results:
+  - claim: session-configurations
+    agrees: true
+    outcome: not_reproduced
+    reason: The criterion needs every session's layout to match the Methods' date. In cells 10 and 12, Reggie's
+      four line sessions have the opposite axis to the Methods, the x-axis line runs 0.52 to 12 cm with 1.04 cm
+      spacing, and 2017-01-17 has an extra block of 8 ring targets. The condition counts do match (J 120, R 132)
+      once that block is dropped.
+    response: No change.
+  - claim: r-trial-counts
+    agrees: false
+    outcome: partially_reproduced
+    reason: Under reading (a), three counts are within tolerance (ring 3584, horizontal 4064, vertical 3842). The
+      3-rings count is 1340 against 912 +/- 91. Cell 14 shows that save_tag blocks 6, 8 and 10 hold exactly 912
+      trials, but no reading in the criterion selects blocks.
+    response: Changed to partially_reproduced. The first conclusion said wrongly that the horizontal count (4064)
+      was outside tolerance; it is within 3699 +/- 370. The 3-rings count fails under every reading the criterion
+      names, and the block selection is not one of them, so it is reported and does not decide the outcome.
+  - claim: j-sessions-complete
+    agrees: true
+    outcome: blocked
+    reason: 'I checked the archive: version 0.261209.0511 has 15 assets, 8 of them Jenkins (2 per configuration),
+      and the release notes say the other 8 are not in the source. The two earlier versions have fewer files. Each
+      count is a sum over four sessions, so no part can be tested.'
+    response: No change.
+  - claim: delays-and-times
+    agrees: false
+    outcome: partially_reproduced
+    reason: 'Holding: J delays 300 to 700 ms, J no-delay share 10.0% (0 ms trials only), reaction times J 338 to
+      353 and R 333/341 ms (frac onset), reach time reading (b) J 572 and R 485 ms, and R''s correlation (p near 0).
+      Failing: R delays run 400 to 1000 ms (1.1% outside 360 to 990), R has 0% no-delay trials, and J''s correlation
+      reaches p < 1e-4 only with Pearson and threshold onset (r about -0.04). Under threshold onset R''s reaction
+      time (343 to 347 ms) is out of tolerance, and J''s Spearman p is 0.05 to 0.65 (cell 18). The J
+      1 ms delay trials (9.6%) are excluded from the analysis as no-delay trials, yet the no-delay fraction is judged
+      on 0 ms trials only; counting both gives 19.6%. The notebook never reads the is_delay_task column, and no
+      single onset/speed pairing satisfies both the reaction-time tolerance and the J correlation; the cell does
+      not check this (problem 3). Hand speed reading (a) resamples the 60 Hz sample-and-hold signal at an arbitrary
+      phase (problem 4).'
+    response: 'Changed to partially_reproduced. Speed reading (a) now differences the position between the tracker''s
+      frames (the samples where the held position changes); on a synthetic minimum-jerk reach it gives 470.8 to 472.2
+      mm/s against a true 468.8 at every phase (range corrected in round 2; the check is now a sanity cell). The cell now checks every pairing for all four times and both correlations
+      together: one of 24 holds (speed a, 50 mm/s onset, reach b, Pearson; R reaction time 339 ms against a bound
+      of 342). A sanity cell prints is_delay_task against the delay per session: it is true for every Jenkins trial
+      with a 0 or 1 ms delay, and its description says it is a task setting, so it does not settle the 1 ms trials;
+      the notes give the no-delay share both ways (10.0% and 19.6%). It also prints the column descriptions: target_held_time
+      is the time until which the target was held, an event time. The delay ranges and Reggie''s no-delay share
+      still fail.'
+  - claim: channels-task-correlated
+    agrees: true
+    outcome: reproduced
+    reason: 'J 73 (expected 74), R 80 to 81 (expected 80) under every reading (cell 24). Not checked: whether units
+      96 to 191 really are PMd; a printout of the group names and locations per unit range would show this.'
+    response: 'A sanity cell now prints each file''s electrode groups with their locations and unit ranges: units
+      96 to 191 are ''Caudal, dorsal Pre-motor cortex'', units 0 to 95 ''M1 in Motor Cortex''. With the 3-rings
+      block reading R has 78 to 80. Outcome unchanged.'
+  - claim: pca-variance
+    agrees: true
+    outcome: reproduced
+    reason: All 12 values are within 10% under all four O1/O2 pairings (cell 26), e.g. J 52.5 to 92.3 and R 74.9
+      to 93.4. Note that reaching 95% takes 7 to 8 PCs, against the paper's 6 and 5. J uses 8 of 16 sessions.
+    response: 'No change of outcome. The block reading of Reggie''s 3-rings session is shown too: R''s first PC
+      is 72.6% under O1 a, just below its bound, and all twelve hold under O1 b.'
+  - claim: spatial-plane-variance
+    agrees: true
+    outcome: not_reproduced
+    reason: J 3-rings is 46 to 52% against 68.2 +/- 6.8 in every reading (cell 29). For R, the permutation p is
+      about 0.004 and the random-plane test gives about 5400 of 10000 draws at or above the observed share (cell
+      30). Cell 30 tests significance only for share reading (a), averaged over tasks; the shares fail under every
+      reading anyway (problem 8).
+    response: Added the block reading of Reggie's 3-rings session to the shares and to both tests (R 28.9, 28.2,
+      37.5, 29.8%; permutation p = 0.0051). The conclusion says the tests are run for reading (a) only. Outcome
+      unchanged.
+  - claim: plane-timecourse
+    agrees: true
+    outcome: not_reproduced
+    reason: 'The distance never drops below 10% of its onset value (minimum 11.8% for J, 20.7% for R; cell 32),
+      so there is no convergence time. Divergence matches only under readings that differ by monkey. Not checked:
+      whether the 5% and 10% thresholds can be reached at all; a split-half noise floor of the condition delay states
+      in the plane would show whether the failure comes from the data or from the threshold.'
+    response: 'Added the split-half noise floor: two random halves of each condition''s trials give delay states
+      0.55 to 0.62 cm apart for J and 0.75 to 0.83 cm for R, 11 to 12% and 18 to 19% of the distance at onset. The
+      conclusion now says the thresholds lie near or below the measure''s noise, so the failure may come from sampling
+      noise. Outcome unchanged, as the criterion fixes the thresholds.'
+  - claim: direction-regression-same-structure
+    agrees: true
+    outcome: reproduced
+    reason: 'Radius against distance: Spearman rho 0.60 to 0.81, p near 0. Procrustes R squared >= 0.998 in all
+      readings (cell 34).'
+    response: No change; the block reading gives R rho 0.58 to 0.60.
+  - claim: axes-nearly-orthogonal
+    agrees: true
+    outcome: not_reproduced
+    reason: For R the x-y angle is 58 to 64 degrees. J is within 10 degrees of 90 under O1 a (cell 37).
+    response: No change; with the block reading R's angle is 60 to 66 degrees.
+  - claim: onoff-predicts-kinematics
+    agrees: true
+    outcome: reproduced
+    reason: Under the all-tasks reading, all four correlations are positive with p < 0.05 (Spearman in all 8 combinations,
+      cell 40). Under the Fig 2d reading (3-rings only), R's on-axis correlation fails (p 0.3 to 0.7). J's p-values
+      are about 1e-13, far smaller than the paper's 1e-3. Onoff reading (b) was never run with R's 3-rings blocks
+      6, 8 and 10 (problem 1).
+    response: Added the block reading (R's 3-rings on-axis correlation is not significant with the blocks either)
+      and the new speed reading (a). All-tasks Spearman holds under every pairing; J's p-values are now about 1e-11,
+      and the conclusion says they are far smaller than the paper's. Outcome unchanged.
+  - claim: speed-axis-within-distance
+    agrees: true
+    outcome: reproduced
+    reason: 'Under O1 a: J 10/12 (tolerance 1.1) and R 11/12. Under O1 b it fails (J 8, R 8 to 9) (cell 42).'
+    response: No change; the outcome stays marked as resting on O1 a in the notes.
+  - claim: distance-after-speed
+    agrees: true
+    outcome: reproduced
+    reason: r is positive with p <= 1e-40 in both monkeys under every reading (cell 44).
+    response: No change.
+  - claim: speed-distance-projection
+    agrees: true
+    outcome: not_reproduced
+    reason: J's ratio is 0.92 to 1.13 in all readings against 0.5 +/- 0.1 (cell 46).
+    response: No change; with the new speed reading (a) J's ratio is 0.92 to 1.14.
+  - claim: single-trial-variance
+    agrees: true
+    outcome: not_reproduced
+    reason: Plane share J 16 to 17% (expected 20 +/- 2), R 8.2% (expected 10 +/- 1); J speed 1.40 to 1.53% (cell
+      48).
+    response: No change.
+  - claim: ellipse-orientation
+    agrees: true
+    outcome: reproduced
+    reason: 'Angle below 45: J 35/48 and 82/120, R 30/48 and 99/132 (cell 50).'
+    response: No change; with the block reading R has 28 or 32 of 48 and 96 or 102 of 132.
+  - claim: on-greater-than-off
+    agrees: true
+    outcome: reproduced
+    reason: Holds only under the trial-level Welch reading with O1 b (cell 52). The per-target reading fails (J
+      vertical p 0.26 to 0.67). The trial-level p-values (e.g. R horizontal 1e-107) do not resemble the paper's
+      (4e-7). R 3-rings was not run with blocks 6, 8 and 10 (problem 1).
+    response: 'Added the block reading: the seven pairs still hold under reading (b) with O1 b, and Reggie''s 3-rings
+      becomes significant with the blocks (p = 0.024), where the paper reports 0.19 (reported, not part of the criterion).
+      The conclusion and notes now say the trial-level p-values are far smaller than the paper''s. Outcome unchanged.'
+  - claim: relative-deviation-decreases
+    agrees: true
+    outcome: reproduced
+    reason: rho is -0.38 to -0.43 with p near 0, and the shortest-vs-longest Welch test gives p < 1e-50, for both
+      components in both monkeys (cell 54).
+    response: No change.
+  - claim: svm-ring-and-distance
+    agrees: true
+    outcome: not_reproduced
+    reason: J ring direction 27 to 28% (tolerance floor 29.0). R distance 17 to 18.3% (floor 19.3). R ring direction
+      12.3 to 14.7% (floor 14.4), within only at O6 b with the claim's seed (cell 59). Every SVM runs on O1 a only,
+      and R ring accuracy is at the edge of its threshold (problem 2). Chance levels are not shown (problem 10).
+    response: Every classifier now runs under O1 a and O1 b, and for Reggie also with the 3-rings blocks. J's direction
+      accuracy is 27.0 to 28.3% and R's distance accuracy 16.9 to 18.6% in every case, below their bands. Chance
+      levels are printed and stated. Outcome unchanged.
+  - claim: svm-3rings-by-ring
+    agrees: true
+    outcome: not_reproduced
+    reason: R gives 15 to 19 / 18 to 23 / 21 to 29% against 22/28/29. J is within under O6 a (cell 61). The selection
+      of blocks 6, 8 and 10 was never run (problem 1), and the O6 b grid search holds out 30% of R's 3-rings trials,
+      leaving about 300 per ring (problem 7).
+    response: 'Added O1 b and the block reading. With the blocks, the grid search uses the session''s 428 other
+      trials, so all 912 are tested: R has 16.6, 21.0, 17.4% (defaults) and 17.9, 24.9, 26.7% (tuned), still below
+      the bands. Outcome unchanged.'
+  - claim: arc-error-distance-independent
+    agrees: false
+    outcome: partially_reproduced
+    reason: 'At O6 b with the claim''s seed: J p = 0.088, R p = 0.195, and J''s angular error falls from 42 to 19
+      degrees. But under O6 a R has p < 0.002 at every seed, and J has p < 0.05 at 2 of 5 seeds under each O6 reading
+      (cell 63). The ANOVA is at the edge of its threshold, so O1 b could change the outcome (problem 2), and the
+      blocks reading was not run (problem 1).'
+    response: 'Kept as reproduced, resting on the assumption of tuned hyperparameters (O6 b) and marked seed sensitive;
+      the disagreement is recorded here. The protocol takes the outcome under the claim''s seed, and where the readings
+      of O6 differ it takes the one the paper best supports: the Methods say the hyperparameters were searched on
+      held-out trials. The new runs give the same outcome under O6 b with O1 b (J p = 0.129, R p = 0.195) and with
+      Reggie''s blocks (R p = 0.215); over seeds J finds a difference at 2 of 5 (O1 a) or 1 of 5 (O1 b). Under O6
+      a the claim is not reproduced, as the notes say, and the choice is a question for the authors (finding 6).'
+  - claim: distance-error-below-direction
+    agrees: true
+    outcome: reproduced
+    reason: J distance error 2.39 cm against arc errors of 2.89 to 3.15 cm, p <= 1e-8 under both readings, all seeds
+      and both O6 readings (cell 65).
+    response: No change; it also holds under O1 b and with Reggie's blocks.
+  - claim: distance-error-and-plane-projection
+    agrees: false
+    outcome: partially_reproduced
+    reason: The projected error is higher in both monkeys (p < 1e-8). R reading (a) values fit under O6 a (2.52/3.04),
+      but J's projected error is 2.61 to 2.65 against a floor of 2.73, and J full 2.39 sits at the edge of tolerance
+      (cell 67). The plane features for the projected SVM come from a plane fit with the target labels of every
+      trial, including the test folds (problem 5).
+    response: 'Changed to partially_reproduced: the increase is significant in both monkeys and Reggie''s values
+      match, and Jenkins''s values do not. The plane is now refit without each fold''s test trials; J''s projected
+      error is 2.58 to 2.65 cm over every reading and seed, so the change made no difference to the outcome.'
+  - claim: projected-distance-error-matches-direction
+    agrees: true
+    outcome: not_reproduced
+    reason: The projected distance error is lower than every ring's arc error, with p <= 0.03 in all 120 tests (cell
+      69).
+    response: Re-run with the plane refit within folds, under O1 b and with Reggie's blocks. Reggie's 4 cm ring
+      no longer differs under some tuned readings (p up to 0.19), but the 8 and 12 cm rings differ in every case
+      (p <= 0.026), so the outcome is unchanged.
+- date: '2026-12-11'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: 'Round 2. The full executed notebook with conclusions and summary, the helper module, the attempt record,
+    the README and the claims file, with the paper. Its report is transcripts/even-chen-2019/verifier-2-report.md. It
+    agreed with all 24 outcomes and found every point of round 1 resolved. Its sentence checks are answered under the
+    claims they concern; the README''s ''units of the hand series (mm at 1000 Hz, updated at about 60 Hz)'', which no
+    output showed, is now backed by the sanity cell, which prints each file''s hand rate (1000 Hz), unit (meters, conversion
+    0.001, so the values are mm) and median frame interval (16 to 17 ms). No finding is rated critical, and it said none
+    should be. It would rate finding 3 (Reggie has no trials without a delay) minor, not major: ''It shows in the values,
+    and no main analysis needs those trials, since the paper discards them.'' Finding 3 is now minor. The re-run changed
+    no number in any claim''s output.'
+  results:
+  - claim: session-configurations
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 24 as recorded.
+    response: No change.
+  - claim: r-trial-counts
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 24 as recorded.
+    response: No change.
+  - claim: j-sessions-complete
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 24 as recorded.
+    response: No change.
+  - claim: delays-and-times
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'I agree with all 24 as recorded. The deviation''s speed reading (a) ''within 1% at every frame phase'':
+      no output shows this test. Re-run on a synthetic minimum-jerk reach, the peak comes out at 469.0 to 472.2 mm/s
+      against a true 468.8, so the claim holds; the response''s ''471 to 472'' range is slightly too narrow. The round-1
+      reason in the record is shortened: it leaves out the reaction-time numbers and the threshold-onset failures.'
+    response: 'Added a sanity cell that runs hand_kinematics on a synthetic 10 cm minimum-jerk reach at every frame phase:
+      reading (a) gives 470.8 to 472.2 mm/s against 468.8 (0.45% to 0.73% above), reading (b) 458.6 to 460.0, and x at
+      the peak 4.64 to 5.37 cm under (a). The deviation and the round-1 response now give that range, and the round-1
+      reason now has the verifier''s reaction-time numbers and threshold-onset failures. Outcome unchanged.'
+  - claim: channels-task-correlated
+    agrees: true
+    outcome: reproduced
+    reason: 'I agree with all 24 as recorded. The notes'' ''units 96 to 191 in every file'': cell 9 prints the electrode
+      groups of only 2 of the 15 files.'
+    response: The sanity cell now prints the electrode groups of all 15 files; units 96 to 191 are the PMd group in each.
+      The notes cite it. Outcome unchanged.
+  - claim: pca-variance
+    agrees: true
+    outcome: reproduced
+    reason: 'I agree with all 24 as recorded. Cell 32''s ''7 (J) or 8 to 10 (R) PCs are needed for 95%'': under O1 a,
+      J needs 8 (cell 31).'
+    response: Corrected to '7 or 8 (J) and 8 to 10 (R)'. Outcome unchanged.
+  - claim: spatial-plane-variance
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 24 as recorded.
+    response: No change.
+  - claim: plane-timecourse
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 24 as recorded.
+    response: No change.
+  - claim: direction-regression-same-structure
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 24 as recorded.
+    response: No change.
+  - claim: axes-nearly-orthogonal
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 24 as recorded.
+    response: No change.
+  - claim: onoff-predicts-kinematics
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 24 as recorded.
+    response: No change.
+  - claim: speed-axis-within-distance
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. Speed-axis-within-distance holds only under O1 a, which the criteria allow.
+    response: No change; the notes already say the outcome holds under O1 a.
+  - claim: distance-after-speed
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 24 as recorded.
+    response: No change.
+  - claim: speed-distance-projection
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 24 as recorded.
+    response: No change.
+  - claim: single-trial-variance
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 24 as recorded.
+    response: No change.
+  - claim: ellipse-orientation
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 24 as recorded.
+    response: No change.
+  - claim: on-greater-than-off
+    agrees: true
+    outcome: reproduced
+    reason: 'Agrees. It holds under O1 b, and under O1 a only with blocks 6, 8 and 10 and the neural-state axis, which
+      the criteria allow. Cell 69 and the notes say ''The outcome rests on readings b and O1 b'', but cell 68 also prints
+      ''all seven significant pairs hold under (b) ... O1 a O2 a-blk axis b''. ''15 to 30 of the ring targets'': cell
+      68 row 72 has 31 (R, O1 a, a-blk), and the range mixes J''s 24 ring targets with R''s 36. Cell 69''s ''Reggie''s
+      3-rings ... p = 0.12 to 0.14, target axis'': under O1 a, cell 68 shows 0.108 and 0.115.'
+    response: The conclusion and notes now say the outcome rests on reading b, holding under O1 b with either axis and
+      under O1 a only with Reggie's blocks and the mean-state axis; the ring targets are given per monkey (15 to 19 of
+      J's 24, 24 to 31 of R's 36); the p range is now 0.11 to 0.14. Outcome unchanged.
+  - claim: relative-deviation-decreases
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 24 as recorded.
+    response: No change.
+  - claim: svm-ring-and-distance
+    agrees: true
+    outcome: not_reproduced
+    reason: 'I agree with all 24 as recorded. Cell 78''s ''R''s ring accuracy is 13.6 to 15.1%'' with the grid search:
+      cell 77 row 57 shows 15.18.'
+    response: Corrected to 13.6 to 15.2%. Outcome unchanged.
+  - claim: svm-3rings-by-ring
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 24 as recorded.
+    response: No change.
+  - claim: arc-error-distance-independent
+    agrees: true
+    outcome: reproduced
+    reason: 'In round 1 I rated this claim partially reproduced. I now accept ''reproduced'' under the protocol''s rule
+      (claim''s seed, the reading the paper supports). The assumption is stated in the notes, the deviations, cell 84
+      and the README, and it is reasonable, because the Methods say hyperparameters were searched on held-out trials.
+      Two caveats: it is sensitive to the seed (J gives p < 0.05 at 2 of 5 seeds under O1 a and 1 of 5 under O1 b, cell
+      83); and the tuned reading tests on half the trials, J 761 to 780 test trials per ring against 1493 to 1519 under
+      defaults, and R about 300 (cell 80). For a claim that something is absent, fewer trials favour p > 0.05. J''s arc-error
+      spread across rings is larger when tuned (2.95 to 3.28 cm) than with defaults (2.89 to 3.15 cm), so the higher
+      p comes from the smaller sample, not from smaller differences. The notes should say this.'
+    response: Added the second caveat, with the test-trial counts per ring and the spread of J's arc errors under both
+      readings, to the conclusion and the notes; the seed sensitivity was already given there. Outcome unchanged.
+  - claim: distance-error-below-direction
+    agrees: true
+    outcome: reproduced
+    reason: 'I agree with all 24 as recorded. Cell 87''s ''The difference, 0.5 to 0.8 cm for J'' and the notes'' 0.5
+      to 1.0 cm: cell 86 gives 0.50 to 1.10 cm per ring (row 16, 3.47 - 2.37) and 0.57 to 0.89 cm pooled, so neither
+      statement is right and the two disagree.'
+    response: The cell now prints the difference over every reading and seed (J 0.48 to 1.11 cm per ring, 0.56 to 0.89
+      cm pooled, unrounded), and the conclusion and notes give these numbers. Outcome unchanged.
+  - claim: distance-error-and-plane-projection
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 24 as recorded.
+    response: No change.
+  - claim: projected-distance-error-matches-direction
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 24 as recorded.
+    response: No change.
+reconciliation:
+  earlier: even-chen-2019-02
+  date: '2026-12-11'
+  blind: true
+  findings:
+  - finding: 1
+    status: still_present
+    now: 1
+    note: Finding 1 of even-chen-2019-03 lists the same eight missing Jenkins sessions (2015-09-29, 09-30, 10-07,
+      10-08, 10-26, 10-27, 2016-01-29 and 02-02), two of the four of each configuration.
+  - finding: 2
+    status: still_present
+    now: 2
+    note: Finding 2 reports the same exchange, targets on the x axis in Reggie's sessions of 2017-01-15 and 16 and on
+      the y axis in those of 2017-01-17 and 18, the reverse of the Methods' dates.
+  - finding: 3
+    status: still_present
+    now: 4
+    note: Finding 4 reports Reggie's delays of 400 to 1000 ms and the 9.6% of Jenkins's trials with a 1 ms delay,
+      which with the 10.0% at 0 ms make the earlier 19.6%; finding 3 reports that Reggie has no trial without a delay
+      apart from 32 decoder trials of 2017-01-19.
+  - finding: 4
+    status: still_present
+    now: 2
+    note: Finding 2 gives Reggie's x-axis targets at 0.52 to 12 cm, 1.04 cm apart, the same positions as the earlier
+      5.2 to 120 mm, 10.4 mm apart.
+  - finding: 5
+    status: still_present
+    now: 7
+    note: In earlier_findings.ipynb (cell finding-j-reaction-time) Jenkins's reaction time has r = -0.020 to -0.045
+      with the delay (Spearman p = 0.09 to 0.86) and the 0 and 1 ms trials have the same median reaction times as the
+      delayed ones, against r = -0.39 to -0.42 for Reggie. even-chen-2019-03 gave the weak Jenkins correlation under
+      claim delays-and-times (r = -0.045, p = 6e-7) but not as a finding.
+  - finding: 6
+    status: still_present
+    now: 5
+    note: Finding 5 reports the same 912 of 1340 successful delayed trials in save_tag blocks 6, 8 and 10 of Reggie's
+      3-rings session, and the unnamed 2237 held-out trials.
+  - finding: 7
+    status: still_present
+    now: 8
+    note: In earlier_findings.ipynb (cell finding-r-distance-grouping) Reggie's x-axis targets are still at 5.2 to
+      120 mm in steps of 10.4 to 10.5 mm and the y-axis targets at 10 to 120 mm in steps of 10 mm. even-chen-2019-03
+      grouped the distances by rank as a deviation of speed-axis-within-distance and asked no question.
+  outcomes:
+  - claim: session-configurations
+    earlier: partially_reproduced
+    cause: claims_changed
+    note: Both attempts find the same sessions, Reggie's four line sessions exchanged and 8 of Jenkins's 16 sessions
+      missing. The criterion even-chen-2019-02 applied gave partially reproduced when the only mismatches are
+      horizontal and vertical exchanged; the rewritten claims file has no such clause and says not reproduced
+      otherwise.
+    supports: not_reproduced
+    confidence: high
+  - claim: j-sessions-complete
+    earlier: not_reproduced
+    cause: label
+    note: Both find the same 8 of 16 Jenkins sessions, with 2738, 2324, 3211 and 4524 successful delayed trials.
+      even-chen-2019-02 judged the absence against a criterion it wrote itself, as the claims file then gave none,
+      and recorded not reproduced; even-chen-2019-03 recorded the counts over four sessions as untestable, blocked
+      with data_missing, as step 5 of the protocol directs when something a claim needs is not in the dataset.
+    supports: blocked
+    confidence: medium
+  - claim: spatial-plane-variance
+    earlier: partially_reproduced
+    cause: claims_changed
+    note: The shares of the total variance are nearly the same (J ring, vertical and 3-rings 59.8, 42.4 and 48.9
+      against 59.8, 42.4 and 48.8; R 28.9 to 36.2 against 28.2 to 36.3), and Jenkins's 3-rings share misses 68.2% in
+      both. The earlier criterion gave partially reproduced when at least four of seven values were within 10%; the
+      rewritten one asks for all eight under one reading, with no partial clause.
+    confidence: high
+  - claim: plane-timecourse
+    earlier: partially_reproduced
+    cause: claims_changed
+    note: The earlier criterion rescaled the distance between its value before onset and its minimum after onset,
+      D = (d - dmin)/(d0 - dmin), which forces D to reach 0, and with thresholds 0.9 and 0.1 and a 50 ms tolerance
+      gave J 80 and 280 ms and R 140 and 360 ms. The rewritten criterion takes the distance as a share of its value
+      at onset, with a 25 ms tolerance; even-chen-2019-03 finds it never falls below 11 to 13% (J) and 21 to 25% (R)
+      of that value, so no convergence time exists.
+    confidence: high
+  - claim: on-greater-than-off
+    earlier: partially_reproduced
+    cause: claims_changed
+    note: With the day's mean rate taken over the whole session both find Jenkins's vertical task short of p < 0.05
+      (trial-level Welch p = 0.069 in even-chen-2019-02, 0.07 in even-chen-2019-03). The earlier claims file fixed
+      that baseline; the rewritten one adds reading O1 b, the mean of the day's delay windows, under which
+      even-chen-2019-03 finds all seven pairs significant (J vertical p = 3e-3).
+    confidence: high
+  - claim: svm-3rings-by-ring
+    earlier: partially_reproduced
+    cause: claims_changed
+    note: With default hyperparameters the accuracies agree (J 23.5, 35.7 and 41.4% against 22.8, 33.5 and 40.5%,
+      within 10% in both; R 18.9, 20.9 and 23.1% against 18.2, 19.4 and 21.1%, below in both), and accuracy rises
+      with ring distance in both. The earlier criterion gave partially reproduced when the rise holds and some values
+      miss; the rewritten one states only when the claim is reproduced, and even-chen-2019-03 took tuned
+      hyperparameters (J 21.2, 29.1 and 39.2%) as its main reading.
+    confidence: high
+  - claim: arc-error-distance-independent
+    earlier: not_reproduced
+    cause: claims_changed
+    note: With default hyperparameters both find the restricted arc errors different between rings (J p = 0.0058 and
+      0.035, R p = 0.0025 and 0.0004). The earlier claims file fixed default hyperparameters and judged the
+      unrestricted errors; the rewritten one judges the restricted errors and names tuned hyperparameters (O6 b),
+      under which even-chen-2019-03 finds J p = 0.088 and R p = 0.195 at the claim's seed, with J below 0.05 under two
+      of five seeds and about half the trials held out for tuning.
+    confidence: high

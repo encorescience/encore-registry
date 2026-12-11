@@ -1,7 +1,7 @@
 #!/bin/bash
 # One attempt on one paper, start to finish, run from a clone of the repository:
 #
-#   tools/runner/chain.sh PAPER|DATASET [VERSION]      (tingley-2021; or 000147, DANDI:000147, <archive>:<id>)
+#   tools/runner/chain.sh PAPER|DATASET [VERSION] [--read-claims]   (tingley-2021; or 000147, DANDI:000147, <archive>:<id>)
 #
 # Records are by paper (docs/paper-first.md). Given a dataset, the chain makes its paper match first, which lists
 # the dataset for its paper (merge_match.sh), and goes on under the paper's key; given a paper, it starts from
@@ -16,8 +16,9 @@
 # and their revisions, a third round when the last revision proposed changes, and for a repeat attempt the
 # reconcile step, which compares it with the attempt before it. Then it records and merges the attempt. A
 # claims file whose check says it is not ready stops the chain, for a
-# person to look at. A repeat attempt on a new version of the dataset (VERSION given) keeps the
-# claims file, unless the earlier attempt is deprecated. Picks up where an earlier chain stopped: roles
+# person to look at. A repeat attempt keeps the paper's claims file, whether or not a VERSION is
+# given, unless the earlier attempt is deprecated, the file does not cover the paper's datasets, or the
+# chain is asked to read them again (--read-claims). Picks up where an earlier chain stopped: roles
 # committed since the attempt began ($RUNNER_STATE/attempt-<dataset>), on its branch or already on main,
 # are skipped, and a run of the next role that is still going is waited for. When a new attempt starts, a
 # branch already merged into main belongs to an earlier attempt and is deleted first, so the attempt
@@ -62,6 +63,14 @@
 # and revision. It skips the reconcile step and the finish: the branch is never merged, main and the site do not
 # change, and the last line printed is "<paper> REPLICATE <replicate> DONE". tools/replicates.py compares them.
 set -uo pipefail
+# --read-claims, anywhere among the arguments (or READ_CLAIMS=1): read the paper's claims again even though main
+# has a claims file, as after a change of model or of the reader's instructions. A run request asks for it with
+# its "Claims" answer (tools/runner/run_requests.py next).
+READ_CLAIMS=${READ_CLAIMS:-}
+kept_args=()
+for arg in "$@"; do if [ "$arg" = --read-claims ]; then READ_CLAIMS=1; else kept_args+=("$arg"); fi; done
+[ ${#kept_args[@]} -gt 0 ] || { echo "usage: chain.sh PAPER|DATASET [VERSION] [--read-claims]"; exit 2; }
+set -- "${kept_args[@]}"
 VERSION=${2:-}
 STATE=${RUNNER_STATE:-/tmp}
 here=$(cd "$(dirname "$0")" && pwd)
@@ -171,6 +180,11 @@ reset_branch(){ local start=$1
   [ "$(remote_branch)" = "$start" ]; }
 
 # GitHub's artifact service answering a web page, not JSON (mcguire-2016, 2026-11-11, issue 702), is GitHub failing too.
+# A run the account flagged, or that had no token for it, says so in an error of its own: a line of the log that
+# begins the message with ##[error]. Only that line counts. The log also echoes each step's script, which holds the
+# words of both messages, and `gh run view --log-failed` can return the whole job's log, so on 2026-12-09 seven
+# author runs that failed at another step were read as UNVERIFIED-UNAVAILABLE and handed to the verified account.
+NOT_KEPT='##\[error\](FLAGGED on the [a-z]+ account|[A-Z]+-UNAVAILABLE)'
 GITHUB_DOWN='git@github\.com: Permission denied \(publickey\)|remote: fatal error in commit_refs|remote rejected.*\((Internal Server Error|failure)\)|github\.com.*(returned error: 50[0-4]|HTTP 50[0-4]|Internal Server Error|Service Unavailable|Bad Gateway)|Failed to CreateArtifact|Failed to make request after [0-9]+ attempts'
 run_role(){ local role=$1 tries=0 flaky=0 outage=0 start before id st runlog acct out
   while true; do
@@ -204,10 +218,10 @@ run_role(){ local role=$1 tries=0 flaky=0 outage=0 start before id st runlog acc
     last_run=$id; st=$(wait_run "$id"); [ "$st" = stale-tls ] && stale; log "$role $st (run $id)"
     [ "$st" = success ] && return 0
     runlog=$(gh run view "$id" --log-failed 2>/dev/null || gh run view "$id" --log 2>/dev/null)
-    if echo "$runlog" | grep -qE "FLAGGED on the [a-z]+ account|[A-Z]+-UNAVAILABLE"; then
+    if echo "$runlog" | grep -qE "$NOT_KEPT"; then
       # Put the branch back where the run started, and run the role, and the rest, on the verified account.
       reset_branch "$start" || { last_why="could not reset $br after the flag"; log "STOPPED: $last_why"; return 1; }
-      why=$(echo "$runlog" | grep -oE "(FLAGGED on the [a-z]+ account|[A-Z]+-UNAVAILABLE)[^\"]*" | head -n 1 | cut -c1-200)
+      why=$(echo "$runlog" | grep -oE "$NOT_KEPT.*" | head -n 1 | sed 's/^##\[error\]//' | cut -c1-200)
       if [[ "${RUNNER_FALLBACK:-verified}" == queue:* ]] && [ -z "$REPLICATE" ]; then
         # Hand the paper to the verified account's lanes: first in their queue file, with the rest of its roles
         # marked for the verified account. A lane there resumes it from this role; its issue is closed (notify.py).
@@ -375,6 +389,7 @@ if [ -z "$recorded" ] && [ -z "$REPLICATE" ] && [ "${SIBLINGS:-1}" != 0 ]; then
 fi
 deprecated=$(python "$here/describe.py" deprecated "$d")
 on_main=$(python "$here/describe.py" claims-ready "$d")
+kept=$(python "$here/describe.py" claims-kept "$d")
 if [ -n "$recorded" ]; then
   :   # the claims are the ones the attempt tested
 elif [ -n "$REPLICATE" ]; then
@@ -384,13 +399,15 @@ elif [ -n "$REPLICATE" ]; then
     rm -f "$mark"; end "$d STOPPED: a replicate needs the paper's claims file on main and an attempt not deprecated"; exit 1
   fi
   log "replicate $REPLICATE: the claims on main"
-elif [ "$on_main" = true ] && [ "$deprecated" != true ] && ! is_done claims; then
+elif [ "$READ_CLAIMS" != 1 ] && [ "$on_main" = true ] && [ "$deprecated" != true ] && ! is_done claims; then
   log "main has checked claims; skipping the claims and their check"
   [ "${CLAIMS_ONLY:-}" = 1 ] && { rm -f "$mark"; end "$d CLAIMS MERGED (already on main)"; exit 0; }
-# A chain given a version keeps the paper's claims file: it is a repeat attempt on a new version of the dataset.
-# A first attempt has none to keep, whether or not a version was named (costabile-2023 on 2026-11-25: four run
-# requests named their published versions, the claims were never read, and the author found nothing to test).
-elif [ -z "$VERSION" ] || [ "$deprecated" = true ] || ! git cat-file -e "origin/main:claims/$d.yaml" 2>/dev/null; then
+# The claims are the paper's, not a dataset version's: a new attempt tests the claims file main has, whether or
+# not a version was named, and reads the claims only when main has none it can use (no file, one that does not
+# cover each of the paper's datasets, one whose check said it is not ready), the earlier attempt is deprecated, or
+# the chain was asked to (--read-claims). A first attempt has none to keep (costabile-2023 on 2026-11-25: four run requests named their published
+# versions, a version then meant "keep the claims", and the author found nothing to test).
+elif [ "$READ_CLAIMS" = 1 ] || [ "$kept" != true ] || [ "$deprecated" = true ]; then
   step claims
   fetch
   # The reader writes no claims file when the paper's text is not enough to read them from (a missing
