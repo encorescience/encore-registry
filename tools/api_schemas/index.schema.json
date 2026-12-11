@@ -1,0 +1,367 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://encorescience.org/api/schemas/index.schema.json",
+  "title": "Encore registry API: the index",
+  "description": "api/index.json: one row for each dataset, paper, attempt and person in the registry, with the address of its page and of its JSON file.",
+  "type": "object",
+  "properties": {
+    "about": {
+      "type": "string",
+      "description": "What the file is."
+    },
+    "generated": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the registry's records last changed before this build, in UTC: the time of the latest commit to the registry. Every file of one build has the same value."
+    },
+    "caution": {
+      "type": "string",
+      "description": "A sentence to show next to any outcome: a failure to reproduce is not a finding that the paper is wrong."
+    },
+    "files": {
+      "type": "object",
+      "description": "The pattern of each kind of file's address: `index`, `dataset`, `paper`, `attempt` and `author`.",
+      "properties": {
+        "index": {
+          "type": "string"
+        },
+        "dataset": {
+          "type": "string"
+        },
+        "paper": {
+          "type": "string"
+        },
+        "attempt": {
+          "type": "string"
+        },
+        "author": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "index",
+        "dataset",
+        "paper",
+        "attempt",
+        "author"
+      ]
+    },
+    "repository": {
+      "type": "string",
+      "format": "uri",
+      "description": "The git repository of the registry's records."
+    },
+    "license": {
+      "type": "string",
+      "format": "uri",
+      "description": "The license of the records: CC0."
+    },
+    "docs": {
+      "type": "string",
+      "format": "uri",
+      "description": "The documentation of these files."
+    },
+    "schemas": {
+      "type": "object",
+      "description": "The address of the JSON Schema of each kind of file.",
+      "properties": {
+        "index": {
+          "type": "string",
+          "format": "uri"
+        },
+        "dataset": {
+          "type": "string",
+          "format": "uri"
+        },
+        "paper": {
+          "type": "string",
+          "format": "uri"
+        },
+        "attempt": {
+          "type": "string",
+          "format": "uri"
+        },
+        "author": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "index",
+        "dataset",
+        "paper",
+        "attempt",
+        "author"
+      ]
+    },
+    "datasets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "title": "Dataset row",
+        "description": "One dataset with a page in the registry.",
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "The dataset's key: its archive and its identifier, for example `dandi:000003`."
+          },
+          "label": {
+            "type": "string",
+            "description": "How the site names it, for example `DANDI:000003`."
+          },
+          "name": {
+            "type": "string",
+            "description": "The dataset's title in its archive."
+          },
+          "status": {
+            "$ref": "common.schema.json#/$defs/dataset_status",
+            "description": "How far the registry has got with the dataset."
+          },
+          "tier": {
+            "anyOf": [
+              {
+                "$ref": "common.schema.json#/$defs/tier"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The verification tier of the least verified of its current attempts, or `null` when it has none."
+          },
+          "outcome_counts": {
+            "anyOf": [
+              {
+                "$ref": "common.schema.json#/$defs/outcome_counts"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The outcomes of the claims that rest on the dataset alone, over its current attempts. `null` when it has none."
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "The dataset's page."
+          },
+          "api": {
+            "type": "string",
+            "format": "uri",
+            "description": "The dataset's JSON file."
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "name",
+          "status",
+          "tier",
+          "outcome_counts",
+          "url",
+          "api"
+        ]
+      },
+      "description": "Every dataset with a page: one with an attempt, or one whose paper's claims have been read."
+    },
+    "papers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "title": "Paper row",
+        "description": "One paper listed in the registry.",
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "The paper's key, for example `senzai-2017`."
+          },
+          "doi": {
+            "type": "string",
+            "description": "The paper's DOI, in lower case."
+          },
+          "byline": {
+            "type": "string",
+            "description": "A short name for the paper, for example \"Senzai et al. 2017\"."
+          },
+          "title": {
+            "type": "string",
+            "description": "The paper's title."
+          },
+          "status": {
+            "$ref": "common.schema.json#/$defs/paper_status",
+            "description": "How far the registry has got with the paper."
+          },
+          "tier": {
+            "anyOf": [
+              {
+                "$ref": "common.schema.json#/$defs/tier"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The verification tier of the least verified of its current attempts, or `null`."
+          },
+          "outcome_counts": {
+            "anyOf": [
+              {
+                "$ref": "common.schema.json#/$defs/outcome_counts"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The outcomes of all the paper's claims, wherever their data are, over its current attempts. `null` when it has none."
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "The paper's page."
+          },
+          "api": {
+            "type": "string",
+            "format": "uri",
+            "description": "The paper's JSON file."
+          }
+        },
+        "required": [
+          "key",
+          "doi",
+          "byline",
+          "title",
+          "status",
+          "tier",
+          "outcome_counts",
+          "url",
+          "api"
+        ]
+      },
+      "description": "Every paper listed, tested or not."
+    },
+    "attempts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "title": "Attempt row",
+        "description": "One attempt.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The attempt's id: the paper's key and a number, for example `senzai-2017-02`."
+          },
+          "paper": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The key of the paper the attempt is on. In the attempt's own file this is `paper_key`."
+          },
+          "doi": {
+            "type": "string",
+            "description": "The DOI of the paper. In the attempt's own file this is `paper`."
+          },
+          "datasets": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The key of every dataset the attempt used."
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "The date of the attempt."
+          },
+          "tier": {
+            "$ref": "common.schema.json#/$defs/tier",
+            "description": "How far the attempt has been verified."
+          },
+          "current": {
+            "type": "boolean",
+            "description": "Whether it is the latest attempt on its paper for its datasets. A later attempt replaces it otherwise."
+          },
+          "deprecated": {
+            "type": "boolean",
+            "description": "Whether the attempt was set aside. In the attempt's own file `deprecated` is the reason, as text."
+          },
+          "outcome_counts": {
+            "$ref": "common.schema.json#/$defs/outcome_counts",
+            "description": "The outcomes of all the claims the attempt tested, the checks of the link between dataset and paper aside."
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "The attempt's page."
+          },
+          "api": {
+            "type": "string",
+            "format": "uri",
+            "description": "The attempt's JSON file."
+          }
+        },
+        "required": [
+          "id",
+          "paper",
+          "doi",
+          "datasets",
+          "date",
+          "tier",
+          "current",
+          "deprecated",
+          "outcome_counts",
+          "url",
+          "api"
+        ]
+      },
+      "description": "Every attempt, current or replaced, oldest first."
+    },
+    "authors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "title": "Author row",
+        "description": "One person.",
+        "properties": {
+          "orcid": {
+            "$ref": "common.schema.json#/$defs/orcid",
+            "description": "The person's ORCID iD."
+          },
+          "name": {
+            "type": "string",
+            "description": "The person's name."
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "The person's page."
+          },
+          "api": {
+            "type": "string",
+            "format": "uri",
+            "description": "The person's JSON file."
+          }
+        },
+        "required": [
+          "orcid",
+          "name",
+          "url",
+          "api"
+        ]
+      },
+      "description": "Every person an ORCID iD identifies as an author of a paper or a contributor of a dataset."
+    }
+  },
+  "required": [
+    "about",
+    "generated",
+    "caution",
+    "files",
+    "repository",
+    "license",
+    "docs",
+    "schemas",
+    "datasets",
+    "papers",
+    "attempts",
+    "authors"
+  ]
+}

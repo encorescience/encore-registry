@@ -1,0 +1,416 @@
+# Claims for Guy, Knopp, Chase, Holder-Pearson and Chase (2023), Sensors 23(24) 9774,
+# doi:10.3390/s23249774, on PhysioNet pressure-flow-circum-cpap.
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"),
+# 2026-12-09, protocol pilot-20 as stated in docs/protocol.md.
+#
+# Text read: the version of record, open access, as served by Europe PMC (PMC10747041, JATS
+# flattened to paper/10.3390-s23249774.txt). Introduction, Materials and Methods, Results,
+# Discussion, Conclusions, the figure legends of Figures 1 to 15 and Tables 1 to 3. The paper
+# has no supplement. No PDF was supplied, so the figures were not seen, only their legends and
+# the sentences that cite them. The flattened text gives each legend twice; the legends of
+# Figures 2 and 3 both read "against tidal volume normalised by subject weight", while the
+# Results say Figure 2 is without weight normalisation (R2 = 0.72). The Results text is
+# followed here.
+#
+# Code read: the paper links no code (Author Contributions name software by E.F.S.G., not
+# published). The tape devices are described in reference 63, the data in references 64 and
+# 65 (the PhysioNet dataset and its Scientific Data descriptor), the scaling factors in
+# reference 66. None of these was read; no claim rests on them beyond Equation (1).
+#
+# Data the paper used: 30 healthy adults, seated, breathing through CPAP circuitry with a
+# 3D-printed venturi flow sensor at the airway opening (pressure and flow), and two rotary
+# encoder tape measures giving dynamic circumference, one at armpit level over the upper
+# sternum (chest, thoracic) and one at the waist, the narrowest point of the lower trunk
+# (abdomen). Nine trials per subject, normal, deep and panting breathing, each at PEEP 0
+# (ZEEP), 4 and 8 cmH2O. One subject was excluded for an inspiratory flow sensor error in the
+# 4 cmH2O deep breathing trial, leaving 29 (numbered 1 to 29 in Table 1; the paper does not
+# say which dataset subject was dropped or whether Table 1 numbers are the dataset's own).
+# Table 1 gives sex, age, weight, height, BMI, asthma and a combined smoker/vaper flag per
+# subject; asthmatics are subjects 6 and 15; smokers or vapers are 3, 8, 15, 17, 19, 25, 27
+# and 28. Table 3 gives frequency and duration of use but does not say who vapes and who
+# smokes.
+#
+# Methods fixed by the paper. Tidal volume is the integral of flow (Methods, paragraph 3).
+# Tape expansion is the breath-wise peak circumferential change in mm (figure legends).
+# Scaled expansion = 0.7 x thoracic expansion + 0.28 x abdominal expansion (Equation (1),
+# standing values of reference 66). Tidal volume normalised by subject weight is in L/kg,
+# weight from Table 1. Figures 1 to 5 pool every breath of every trial of the 29 subjects.
+# Figures 13 to 15 show per-subject median ratios of peak abdominal to peak chest expansion
+# for each PEEP; ratios above 10 are left out of the plots only ("not shown for clarity").
+# Figures 9 to 12 are mean breaths of Subject 3 per trial.
+#
+# Details the paper leaves open, used by several criteria below, with the readings named.
+# (B) How breaths are delimited. Readings (B1) the breath boundaries in the dataset's processed
+# files, where it has them; (B2) a breath runs from one start of inspiration (flow crossing
+# from negative to positive) to the next.
+# (V) Tidal volume of a breath. Readings (V1) the integral of flow over the inspiratory part;
+# (V2) the maximum minus the minimum of integrated flow within the breath.
+# (P) Peak expansion of a breath. Readings (P1) the maximum of the circumference within the
+# breath minus its value at breath start; (P2) maximum minus minimum within the breath.
+# (R) R2. Readings (R1) the squared Pearson correlation, equal to the R2 of a least-squares
+# line with intercept (the paper reports an offset, so a line with intercept is implied);
+# (R2) a least-squares line through the origin, shown as a variant only and not used to judge
+# a claim, since a line through the origin has no offset and the paper reports one.
+# (M) The mean breath. Readings (M1) breaths of a trial resampled to a common length and
+# averaged; (M2) breaths aligned at their start and averaged over the shortest duration.
+# Every claim that uses these is reproduced when it holds under one combination of readings;
+# all combinations are shown.
+schema_version: 2
+paper: doi:10.3390/s23249774
+claims:
+- id: table1-cohort-link
+  kind: link
+  statement: The dataset's subjects are those of Table 1, so that subject weights, Subject 3
+    and the demographic groups of Figure 4 can be found in it.
+  source: Materials and Methods, paragraph 1 and Table 1
+  quote: Testing was conducted on 30 healthy adult subjects breathing normally, deeply (larger
+    volumes at decreased rate), and panting (increased rate) at PEEP levels of 0 (ZEEP), 4, and 8
+    cmH 2 O
+  criterion: Each Table 1 row is matched to a dataset subject on sex, age, weight (within 0.5
+    kg) and height (within 1 cm), using the subject information the dataset holds. Reproduced
+    when all 29 rows match distinct subjects and the one dataset subject left over has a
+    faulty inspiratory flow in its 4 cmH2O deep breathing trial (the exclusion of Materials
+    and Methods, paragraph 1); partially reproduced when all 29 match but the left-over
+    subject's flow looks normal; not reproduced otherwise. The matching gives the subject
+    numbering every other claim uses.
+- id: fig1-single-tape-poor
+  statement: Peak abdominal and peak chest expansion each vary widely against tidal volume over
+    all breaths of all subjects and trials, and neither alone correlates strongly with tidal
+    volume.
+  source: Results, paragraph 1; Discussion, paragraph 1; Figure 1
+  quote: Individually, peak abdominal and chest expansions do not show a strong correlation to
+    tidal volume over all breaths from all subjects and trials
+  depends_on:
+  - table1-cohort-link
+  criterion: Every breath of all nine trials of the 29 subjects, readings (B), (V), (P) and (R)
+    of the opening comment. Peak chest expansion against tidal volume and peak abdominal
+    expansion against tidal volume (L, not normalised, as in Figure 1). The paper gives no
+    number; it contrasts these with the scaled sum ("Tidal volume is more highly correlated
+    with scaled peak abdominal and/or chest motion", Results, paragraph 1). Reproduced when
+    each single-tape R2 is below the R2 of the scaled sum against tidal volume computed the
+    same way. Both single-tape R2 values are reported.
+- id: fig3-scaled-sum-weight-r2
+  statement: The scaled sum of thoracic and abdominal peak expansion (Equation (1)) correlates
+    with tidal volume normalised by subject weight with R2 = 0.79, over all breaths of the 29
+    subjects in all nine trials.
+  source: Results, paragraph 1; Figure 3
+  quote: The scaled sum of thoracic and abdominal motion, measured by the rotary encoder tape
+    measures, is compared to the tidal volume normalised by subject weight, as shown in Figure 3
+    (R 2 = 0.79)
+  depends_on:
+  - table1-cohort-link
+  expected:
+    quantity: R2, scaled sum of peak expansions against tidal volume per kg
+    value: 0.79
+    tolerance: 0.079
+  criterion: Scaled sum = 0.7 x peak chest + 0.28 x peak abdominal expansion (mm), Equation
+    (1); tidal volume divided by the subject's weight (L/kg), weight from Table 1 or the
+    dataset; every breath of all nine trials of the 29 subjects; readings (B), (V), (P) and
+    (R) of the opening comment. Reproduced when R2 is within tolerance under one combination.
+- id: fig2-scaled-sum-r2
+  statement: Without weight normalisation, the scaled sum of peak expansions correlates with
+    tidal volume with R2 = 0.72.
+  source: Results, paragraph 1; Figure 2
+  quote: The R 2 value for scaled summed tape motion compared to tidal volume without weight
+    normalisation is R 2 = 0.72
+  depends_on:
+  - table1-cohort-link
+  expected:
+    quantity: R2, scaled sum of peak expansions against tidal volume
+    value: 0.72
+    tolerance: 0.072
+  criterion: As fig3-scaled-sum-weight-r2, with tidal volume in L, not divided by weight.
+    Reproduced when R2 is within tolerance under one combination of readings.
+- id: unscaled-sum-r2
+  statement: The unscaled sum of peak chest and abdominal expansion correlates with tidal
+    volume with R2 = 0.75 when tidal volume is normalised by weight and 0.69 when it is not.
+  source: Results, paragraph 1
+  quote: The unscaled summed tape motion compared to the tidal volume with and without weight
+    normalisation is R 2 = 0.75 and 0.69, respectively
+  depends_on:
+  - table1-cohort-link
+  expected:
+  - quantity: R2, unscaled sum against tidal volume per kg
+    value: 0.75
+    tolerance: 0.075
+  - quantity: R2, unscaled sum against tidal volume
+    value: 0.69
+    tolerance: 0.069
+  criterion: Unscaled sum = peak chest + peak abdominal expansion (mm); otherwise as
+    fig3-scaled-sum-weight-r2. Reproduced when both values are within tolerance under one
+    combination of readings; partially reproduced when one is.
+- id: weight-normalisation-improves
+  statement: Normalising tidal volume by subject weight improves the correlation of tape motion
+    with tidal volume, for the scaled and the unscaled sum.
+  source: Results, paragraph 1; Discussion, paragraph 2
+  quote: There is likely a size dependency of this factor, indicated by the improved correlation
+    when normalised by weight
+  depends_on:
+  - fig3-scaled-sum-weight-r2
+  - fig2-scaled-sum-r2
+  - unscaled-sum-r2
+  criterion: The four R2 values of the three claims it depends on, under one combination of
+    readings. Reproduced when R2 with weight normalisation exceeds R2 without it for both the
+    scaled and the unscaled sum (0.79 > 0.72 and 0.75 > 0.69 in the paper); partially
+    reproduced when it does for one of the two. The paper's text does not claim that scaling
+    improves the correlation over the unscaled sum, so that ordering (0.79 > 0.75, 0.72 > 0.69
+    in the paper) is reported and not judged.
+- id: fig3-offset
+  statement: Comparing tidal volume with tape motion shows an offset of about 1 mL per kg
+    subject weight, which the paper suggests could partly be a free volume inhaled before the
+    chest and abdomen expand.
+  source: Discussion, paragraph 3; Figure 3
+  quote: An offset is present in the comparison of tidal volume and tape motion of approximately 1
+    mL/kg subject weight
+  depends_on:
+  - fig3-scaled-sum-weight-r2
+  expected:
+    quantity: tidal volume per kg at zero scaled tape motion
+    value: 1.0
+    tolerance: 0.5
+    unit: mL/kg
+  criterion: The fit of fig3-scaled-sum-weight-r2, with intercept. The paper does not say how
+    the offset was read. Readings (a) the tidal volume per kg at which the least-squares line
+    of scaled sum on tidal volume per kg crosses zero tape motion; (b) the intercept of the
+    least-squares line of tidal volume per kg on scaled sum. Tolerance 0.5 mL/kg, not 10%,
+    because the paper gives the value as "approximately 1", to one significant figure.
+    Reproduced when the offset is positive and within tolerance under one reading.
+- id: fig5-subject-specific
+  statement: The relation of the scaled sum to tidal volume per kg is subject-specific, so
+    that fits within individual subjects are tighter than the pooled fit.
+  source: Results, paragraph 2; Figure 5; Discussion, paragraph 2; Abstract, Results (higher
+    per-subject correlation)
+  quote: Figure 5 illustrates the scaled sum of expansions over all breath types against tidal
+    volume normalised by subject weight in subplots by subject to more clearly demonstrate the
+    subject specificity of this trend
+  depends_on:
+  - fig3-scaled-sum-weight-r2
+  criterion: The paper gives no per-subject number (the higher per-subject correlation is stated
+    only in the abstract). Per subject, R2 of the scaled sum against tidal volume per kg over
+    all its breaths of the nine trials, readings as fig3-scaled-sum-weight-r2. The threshold
+    below is fixed by this file, not by the paper. Reproduced when
+    the median per-subject R2 exceeds the pooled R2 and more than half the subjects have R2
+    above the pooled value. The per-subject slopes and R2 are reported.
+- id: fig4a-women-less-variable
+  statement: Women show slightly less variability than men in the scaled sum against tidal
+    volume per kg.
+  source: Results, paragraph 2; Figure 4a
+  quote: Women show slightly less variability compared to men
+  depends_on:
+  - table1-cohort-link
+  - fig3-scaled-sum-weight-r2
+  criterion: Sex from Table 1 (14 men and 15 women), subjects found through
+    table1-cohort-link. The paper does not say how variability was judged; it is read from
+    the scatter. Readings (a) the standard deviation of residuals from a least-squares line
+    fitted to the women's breaths and one fitted to the men's; (b) the R2 of those two lines
+    (higher meaning less variable); (c) the standard deviation of each group's residuals from
+    the pooled line of fig3-scaled-sum-weight-r2. Reproduced when women are less variable
+    under one reading; the size of the difference is reported, as "slightly" sets no amount.
+- id: fig4b-asthmatics-differ
+  statement: The two asthmatic subjects each show their own trend, and the two trends differ
+    widely from each other.
+  source: Results, paragraph 2; Figure 4b
+  quote: The two asthmatics show subject-specific trends but a large variation in comparison to
+    each other
+  depends_on:
+  - table1-cohort-link
+  - fig5-subject-specific
+  criterion: Asthmatics are subjects 6 and 15 (Table 1). The paper gives no measure, it is
+    read from the scatter; the measure here is fixed by this file and is not the paper's. For
+    each of the two, the least-squares slope and R2 of scaled sum against tidal volume per kg.
+    Reproduced when each has R2 at or above the pooled R2 of fig3-scaled-sum-weight-r2 and the
+    two slopes differ by more than the interquartile range of the 27 other subjects' slopes.
+- id: fig4c-vapers-lower-expansion
+  statement: Vapers show lower scaled expansion for a given tidal volume per kg than
+    non-vapers.
+  source: Results, paragraph 2; Figure 4c; Discussion, paragraph 2
+  quote: However, vapers are more highly correlated with lower-scaled expansions in relation to
+    tidal volume normalised by weight
+  depends_on:
+  - table1-cohort-link
+  - fig3-scaled-sum-weight-r2
+  criterion: The paper does not say which of the eight smokers or vapers of Table 1 (subjects
+    3, 8, 15, 17, 19, 25, 27, 28) vape; Table 3 gives use in "inhales" for 15, 17 and 25 only.
+    The vaper group is taken from the dataset's subject information where it separates them.
+    Where it does not, readings are (a) subjects 15, 17 and 25, whose use is counted in
+    inhales; (b) all eight. Measure, not given by the paper, read from the scatter; readings
+    (i) the least-squares slope of scaled sum on tidal volume per kg fitted to the vapers'
+    breaths, against the slope for all other subjects; (ii) the median over subjects of the
+    per-subject slope, vapers against others. Reproduced when the vapers' slope is lower under
+    one combination. The vaper group used is reported. The paper's sentence ("more highly
+    correlated with lower-scaled expansions") is read as vapers lying at lower scaled expansion
+    for a given tidal volume per kg; a further measure reading, (iii) the mean residual of the
+    vapers' breaths from the pooled line of fig3-scaled-sum-weight-r2 is negative and below
+    that of the others, follows the words "for a given tidal volume" directly and is allowed.
+- id: fig6-8-consistent-within-subject
+  statement: In every test the abdominal-thoracic pattern was similar from breath to breath
+    within a subject, while subjects interpreted deep breathing and panting differently.
+  source: Results, paragraph 3; Figures 6, 7 and 8
+  quote: However, in all tests, the abdominal–thoracic pattern was similar for each breath for a
+    given subject
+  depends_on:
+  - table1-cohort-link
+  criterion: The paper shows ZEEP traces only and gives no measure; the measure here is fixed
+    by this file. The pattern of a breath is the ratio of its peak abdominal to its peak chest
+    expansion, readings (B) and (P). For each of the nine trials, a Kruskal-Wallis test of the
+    breath ratios grouped by subject. Reproduced when, in each of the three ZEEP trials (the
+    trials of Figures 6 to 8), the test gives p < 0.05 and the median within-subject
+    interquartile range of the log ratio is below the interquartile range of the subject
+    medians of the log ratio; partially reproduced when this holds in one or two of the three.
+    The other six trials are reported.
+- id: fig8-panting-dominance-varies
+  statement: Subjects interpreted panting differently; in panting some subjects were
+    abdominal-dominant and others thoracic-dominant.
+  source: Results, paragraph 3; Figure 8
+  quote: In particular, in panting trials, some subjects exhibited abdominal-dominant
+    contributions, and others, thoracic-dominant motion
+  depends_on:
+  - table1-cohort-link
+  criterion: Panting at ZEEP (Figure 8). Per subject, the median over breaths of peak abdominal
+    over peak chest expansion, readings (B) and (P). Reproduced when at least one subject's
+    median ratio is above 1 and at least one is below 1; the counts are reported, and the
+    same for the 4 and 8 cmH2O panting trials.
+- id: fig9-11-amplitude-by-breath-type
+  statement: For Subject 3, circumferential changes of the mean breath are largest in deep
+    breathing and very small in panting, at every PEEP.
+  source: Results, paragraph 4; Figures 9, 10 and 11
+  quote: As expected, circumferential changes are highest where tidal volume is largest (“deep
+    breathing” in Figure 9 , Figure 10 and Figure 11 ) and very small under low tidal volume and
+    high respiration rate (“panting” in Figure 9 , Figure 10 and Figure 11 ) across all PEEPs
+  depends_on:
+  - table1-cohort-link
+  criterion: Subject 3 of Table 1, found through table1-cohort-link. For each trial the mean
+    breath of chest and abdominal circumference, readings (B) and (M). Reproduced when, at
+    each of the three PEEP levels, the peak-to-trough change of the mean breath is larger for
+    deep than for normal and larger for normal than for panting, in both chest and abdomen;
+    partially reproduced when deep is largest and panting smallest in the sum of the two
+    tapes but not in each. The same ordering over all 29 subjects is shown as a variant.
+- id: fig9-11-panting-chest-lags
+  statement: For Subject 3 the abdominal and chest circumference peaks coincide in normal and
+    deep breathing, but in panting the chest lags the abdomen, a pattern typical of subjects
+    during rapid shallow panting.
+  source: Results, paragraph 4; Figures 8 to 11; Discussion, paragraphs 5 and 6
+  quote: The abdominal and chest circumference peaks are similar during normal and deep
+    breathing, but the chest lags the abdomen when panting ... This pattern is typical in
+    subjects during rapid shallow panting
+  depends_on:
+  - table1-cohort-link
+  criterion: The paper gives no measure of lag. Lag is the time of the chest peak minus the
+    time of the abdominal peak in a breath, readings (B), (M). For Subject 3, in the mean
+    breath of each trial, the lag as a fraction of mean breath duration. Reproduced when, at
+    all three PEEP levels, the panting lag is positive and larger than the absolute lag in
+    normal and in deep breathing, and for "typical in subjects" more than half of the 29
+    subjects have a positive median breath lag in ZEEP panting (Figure 8); partially
+    reproduced when Subject 3 holds and the group part does not.
+- id: fig12-loops-wider-in-active
+  statement: For Subject 3 the mean-breath plot of chest against abdominal expansion forms a
+    wider loop in active breathing (panting and deep) than in normal breathing, widest in
+    panting, which the paper reads as possibly indicating volume redistribution between abdomen and thorax in forced expiration.
+  source: Results, paragraph 5; Figure 12; Discussion, paragraph 7
+  quote: This can be seen as a wider loop in Figure 12 , particularly in panting ... Deep
+    breathing shows an increased chest contribution in expiration, resulting in a looped profile
+    ( Figure 12 ), and the highest degree of looping is seen in panting
+  depends_on:
+  - fig9-11-amplitude-by-breath-type
+  criterion: Subject 3, mean breaths of each trial, readings (B) and (M). The paper does not
+    say which PEEP Figure 12 shows nor how loop width is judged. Width readings (a) the area
+    enclosed by the chest against abdomen loop divided by the product of the chest and
+    abdominal ranges (a loop width that does not grow with breath size); (b) the enclosed area
+    in mm2. PEEP readings (i) ZEEP; (ii) each of the three. Reproduced when, under one
+    combination, the panting width exceeds the deep width and the deep width exceeds the
+    normal width; partially reproduced when panting is widest but deep does not exceed
+    normal.
+- id: fig13-normal-ratio-falls-with-peep
+  statement: In normal breathing, chest contribution rises slightly with PEEP, so the ratio of
+    abdominal to chest motion diminishes as PEEP increases.
+  source: Results, paragraph 6; Figure 13; Discussion, paragraph 4
+  quote: Figure 13 shows a slight increase in chest contributions with increased PEEP in normal
+    breathing ... With increasing PEEP, the ratio of abdominal to chest motion in normal breathing
+    diminishes
+  depends_on:
+  - table1-cohort-link
+  criterion: Per subject and trial, the median over breaths of peak abdominal over peak chest
+    expansion, readings (B) and (P), all breaths kept (ratios above 10 are left out of the
+    plot only). The paper reports no test. Reproduced when the median over the 29 subjects of
+    these subject medians is lower at 8 than at ZEEP and does not rise from ZEEP to 4 or from 4
+    to 8 cmH2O; partially reproduced when it is lower at 8 than at ZEEP only.
+- id: fig14-deep-more-chest
+  statement: Deep breathing has a larger chest contribution than normal breathing, a lower
+    abdominal-to-chest ratio, which the paper takes as indicating the intercostal muscles are
+    needed to recruit larger volumes.
+  source: Results, paragraph 6; Figures 13 and 14; Discussion, paragraph 5
+  quote: There is an increased chest contribution in deep breathing ( Figure 14 ) compared to
+    normal breathing ( Figure 13 ), indicative of the intercostal muscular requirement to recruit
+    larger volumes
+  depends_on:
+  - fig13-normal-ratio-falls-with-peep
+  criterion: Subject medians of the ratio as in fig13-normal-ratio-falls-with-peep. The paper
+    reports no test. Reproduced when the median over subjects is lower for deep than for
+    normal breathing at all three PEEP levels; partially reproduced at one or two.
+- id: fig14-deep-spread-grows-with-peep
+  statement: In deep breathing the variation of the abdominal-to-chest ratio increases with
+    PEEP, while the median ratio stays relatively consistent across PEEP levels.
+  source: Discussion, paragraph 5; Figure 14
+  quote: As PEEP is increased, an increased variation in the ratio of abdominal-to-chest motion
+    was observed ( Figure 14 ), although median motion ratios remained relatively consistent
+    between PEEP levels
+  depends_on:
+  - fig13-normal-ratio-falls-with-peep
+  criterion: Deep breathing trials, subject medians of the ratio as in
+    fig13-normal-ratio-falls-with-peep. Variation, not defined by the paper, read as the
+    interquartile range of the subject medians across subjects (what Figure 14 shows). The
+    paper reports no test; "relatively consistent" is judged here, a choice of this file, by a
+    Friedman test of the subject medians across the three PEEP levels at p >= 0.05 (the claim
+    of no change). Reproduced when the interquartile range at 8 cmH2O exceeds that at ZEEP and
+    the Friedman test is not significant; partially reproduced when one of the two holds. The
+    medians, ranges and p are reported.
+- id: fig15-panting-more-abdominal
+  statement: In panting the abdominal-to-chest ratios are widely distributed but the median
+    abdominal contribution is higher, suggesting abdominal muscles are recruited more quickly
+    and dominate at increased breath rate.
+  source: Results, paragraph 6; Figure 15; Discussion, paragraph 6
+  quote: In panting, contributions show a wide distribution; however, it has a higher median
+    abdominal contribution
+  depends_on:
+  - fig13-normal-ratio-falls-with-peep
+  criterion: Panting trials, subject medians of the ratio as in
+    fig13-normal-ratio-falls-with-peep. The paper does not name the comparison. Readings (a)
+    higher than normal breathing; (b) higher than both normal and deep breathing (the
+    Discussion speaks of "the increase in abdominal-to-chest expansion seen in panting").
+    Reproduced when, under one reading, the median over subjects is higher in panting at all
+    three PEEP levels and the interquartile range of panting subject medians is the widest of
+    the three breath types at each PEEP; partially reproduced when the median part holds and
+    the spread part does not, or holds at one or two PEEP levels. The comparison of spread
+    across breath types is fixed by this file; the paper says only "a wide distribution".
+- id: normal-abdomen-exceeds-chest
+  statement: In normal breathing abdominal motion tends to be greater than chest motion, as the
+    diaphragm is the primary muscle of respiration.
+  source: Discussion, paragraph 4; Figures 6 to 11
+  quote: The initial elucidation of abdominal and thoracic modes of breathing in normal breathing
+    show that abdominal motion tends to be greater than chest motion
+  depends_on:
+  - fig13-normal-ratio-falls-with-peep
+  criterion: Normal breathing, subject medians of the ratio as in
+    fig13-normal-ratio-falls-with-peep. Readings (a) at ZEEP (the trials of Figure 6); (b) at
+    each PEEP level. Reproduced when, under one reading, the median over subjects is above 1
+    and more than half the subjects have a median above 1.
+checks:
+- date: 2026-12-09
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - Opening comment, reading (R2) of R2 (line through the origin) made a variant only, not used to judge, since the comment itself says the reported offset implies a line with intercept.
+  - weight-normalisation-improves, dropped "scaling improves it at either normalisation" from statement and criterion; the text never claims scaled beats unscaled (Results paragraph 1 compares the scaled sum with single tapes only), so that ordering is now reported, not judged; partial now means the weight ordering holds for one of the two sums.
+  - fig3-offset, statement softened; Discussion paragraph 3 says the offset "could partially" be a free volume, not that it is one.
+  - fig5-subject-specific, source now cites the Abstract, where the higher per-subject correlation is stated; criterion says its threshold is fixed by this file.
+  - fig4c-vapers-lower-expansion, added measure reading (iii), the vapers' mean residual from the pooled line, which matches "for a given tidal volume" more directly than a slope; the reading of "more highly correlated with lower-scaled expansions" is named.
+  - fig6-8-consistent-within-subject, statement said subjects differed in every test; Results paragraph 3 says they varied in deep breathing and panting only.
+  - fig9-11-panting-chest-lags, source Discussion paragraph 5 to paragraphs 5 and 6; the abdomen leading in panting is in paragraph 6.
+  - fig12-loops-wider-in-active, source Discussion paragraph 6 to paragraph 7, where the quoted looping sentences are; statement softened to the paper's "could be indicative".
+  - fig14-deep-more-chest, statement softened to the paper's "indicative of".
+  - fig15-panting-more-abdominal, criterion now says the comparison of spread across breath types is the file's choice.
+  - normal-abdomen-exceeds-chest, source Figures 6 and 9 to 11 to Figures 6 to 11, as the Discussion cites.
+  - Open, not settled, Figure 4d (subject-specific trends in smokers, "albeit less clearly") and the Discussion paragraph 6 remark that the abdomen sometimes leads in expiration in panting have no claim; both are minor and set no testable amount.
+  - Open, not settled, the legends of Figures 2 and 3 in the flattened text are identical; no PDF was available to confirm that Figure 2 is unnormalised, as Results paragraph 1 says.
+  - Open, not settled, several measures (fig4a to fig4c, fig6-8, fig12, fig14-spread, fig15) are fixed by this file because the paper gives none; outcomes on them rest on assumptions.
