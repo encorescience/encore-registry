@@ -1,0 +1,500 @@
+schema_version: 3
+id: jones-2021-02
+datasets:
+- archive: dandi
+  id: '000165'
+  version: 0.211118.1526
+  doi: 10.48324/dandi.000165/0.211118.1526
+  relation: primary
+paper: doi:10.1016/j.celrep.2021.110159
+date: '2026-12-11'
+entry: jones-2021
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/48808609313
+inputs:
+- what: Method details read from the paper's analysis code (site selection, velocity smoothing, SWR detection
+    and validity rules, MUA normalization, multitaper parameters, LMM code); no data.
+  source: https://github.com/emilyasterjones/interneurons_modulate_drive at commit 63b1acb
+outcomes:
+- claim: fig1-tables1-expression
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Histological cell counts (Table S1) are not in the dandiset, which holds LFP, MUA, position and
+    metadata only, as the paper's Data and Code Availability says; no other archive is named for them.
+- claim: figs1ef-exvivo-cno
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The slice patch-clamp recordings are not in the dandiset and the paper names no other deposit
+    for them.
+- claim: fig2ef-csd-sr
+  outcome: partially_reproduced
+  notebook: reproduce_jones_2021.ipynb
+  output: claim:fig2ef-csd-sr
+  notes: Cohort 1, 5 PV-Cre and 4 SST-Cre single-shank mice. Peak sink rose in PV-Cre (p = 5.8e-11) and
+    SST-Cre (p = 0.0012); peak source rose in PV-Cre (p = 2.5e-14); the SST-Cre source rose (log coefficient
+    0.064) with p = 0.0026, not significant under Holm over the rest family. Genotype tests not significant
+    (source p = 0.52, sink p = 0.15). Every mouse's mean source and sink are higher under CNO. Same under
+    both log readings.
+  deviations:
+  - CSD per the Methods (paragraph 4) with the code's (a + 2b + c)/4 smoothing (RTCSD.m), sign chosen
+    so that a source is positive, peak over the CA1-sr sites and the 100 ms after SWR start; the code's
+    5 SD SWR set was not run.
+  - The paper's equiripple filter coefficients are not published; 4th-order Butterworth filters applied
+    forwards and backwards are used (a standard choice).
+- claim: fig3b-mua-during-swr
+  outcome: not_reproduced
+  notebook: reproduce_jones_2021.ipynb
+  output: claim:fig3b-mua-during-swr
+  notes: No CA3 or DG increase is significant in either genotype (CA3 PV p = 0.22, SST p = 0.43; DG PV
+    p = 0.96, SST p = 0.50); CA1 unchanged (PV p = 0.0063, not significant after Holm; SST p = 0.98).
+    As deposited, MUA barely rises during SWRs (CA1 mean 0.44 SD) because the spike times are offset from
+    the LFP in most sessions (finding 1). With each session's spikes moved by its estimated lag, CA1 MUA
+    during SWRs averages 1.69 SD, and no CA3 or DG treatment effect is significant (smallest p = 0.68).
+    Same under both log readings.
+  deviations:
+  - MUA is taken at the cell-layer site with the highest MUA (Methods, Analysis of neural data, paragraph
+    5, and Table S2, which names CA1-pyr, CA3-pyr and DG-gc); the files' 'mua' labels mark another site
+    in many sessions.
+  - MUA during a SWR is the code's normrate (RTMUA.m), as the claims file says.
+  - The paper's equiripple filter coefficients are not published; 4th-order Butterworth filters applied
+    forwards and backwards are used (a standard choice).
+- claim: fig3c-swr-rate-bidirectional
+  outcome: not_reproduced
+  notebook: reproduce_jones_2021.ipynb
+  output: claim:fig3c-swr-rate-bidirectional
+  notes: 'Reading (a): PV +0.045 Hz, p = 0.084; SST -0.012 Hz, p = 0.55; genotype p = 0.82. Reading (b),
+    all logged: PV p = 9.0e-05 (increase), SST p = 0.69, genotype p = 0.74. Mean rates per mouse PV 0.459
+    to 0.507 Hz, SST 0.476 to 0.464 Hz. With the code''s 5 SD SWRs no effect passes 0.05/24. Only one
+    of three tests holds under either reading.'
+  deviations:
+  - The paper's equiripple filter coefficients are not published; 4th-order Butterworth filters applied
+    forwards and backwards are used (a standard choice).
+- claim: fig3d-swr-chains
+  outcome: not_reproduced
+  notebook: reproduce_jones_2021.ipynb
+  output: claim:fig3d-swr-chains
+  notes: Chain fraction fell in both genotypes (PV 0.397 to 0.362, SST 0.399 to 0.382) but neither decrease
+    passes Holm (PV p = 0.026, SST p = 0.067). The code's one-sided chain indicator gives the same.
+  deviations:
+  - A SWR counts as in a chain when another starts within 200 ms of its end or it starts within 200 ms
+    of the previous one's end; intervals entering excluded time are not counted (ripdescript.m counts
+    both members of a chain). The one-sided indicator is shown as a variant.
+- claim: fig3e-swr-length-sst
+  outcome: not_reproduced
+  notebook: reproduce_jones_2021.ipynb
+  output: claim:fig3e-swr-length-sst
+  notes: 'SST-Cre length 95.0 to 99.1 ms, p = 0.0032, not significant under Holm; PV-Cre length fell significantly
+    (95.9 to 93.1 ms, p = 0.00042); genotype p = 0.032, not significant under Holm. With the code''s 5
+    SD SWRs: SST up p = 0.0018, PV down p = 0.00037, genotype p = 0.031.'
+- claim: swr-longer-100ms-sst
+  outcome: not_reproduced
+  notebook: reproduce_jones_2021.ipynb
+  output: claim:swr-longer-100ms-sst
+  measured:
+  - 34.01
+  - 37.08
+  notes: '14 SST-Cre mice have both treatments (Picard and Riker have no vehicle session, finding 3).
+    Under every reading the percentage rises with CNO and the paired t test gives p < 0.05 (valid SWRs,
+    pooled: 34.0% to 37.1%, t = 2.96, p = 0.011), but the CNO value (37.1 to 38.4%) is outside 49.6 +/-
+    4.96% under every reading; the vehicle value is within tolerance only with the code''s >= (35.0%).'
+  deviations:
+  - 14 of the paper's 16 SST-Cre mice, as two have no vehicle session in the dandiset.
+- claim: fig3f-swr-frequency-pv
+  outcome: reproduced
+  notebook: reproduce_jones_2021.ipynb
+  output: claim:fig3f-swr-frequency-pv
+  notes: PV-Cre 154.97 to 158.12 Hz, p = 4.4e-06; SST-Cre p = 0.024, not significant under Holm; genotype
+    test not significant. Same under both log readings.
+- claim: fig3g-sw-amplitude-pv
+  outcome: partially_reproduced
+  notebook: reproduce_jones_2021.ipynb
+  output: claim:fig3g-sw-amplitude-pv
+  notes: 'PV-Cre increase significant (3156 to 3785, p = 5e-06) but SST-Cre also increased (2870 to 3443,
+    p = 0.00052) and the genotype test is not significant (p = 0.78). Reading (b), every CA1-sr site:
+    PV p = 1.6e-08, SST p = 0.0002, genotype p = 0.50. Amplitudes in the file''s units are about 3000,
+    against 357 to 416 uV in Table S6; the paper''s code (calcSWamp.m) takes the envelope at two samples,
+    200 ms before the start and 200 ms after the end of the SWR (finding 9), which may explain the difference.'
+  deviations:
+  - SW amplitude per the Methods (maximum of the envelope during the SWR), not the code's two-sample value.
+- claim: figs2a-swr-size-pv
+  outcome: reproduced
+  notebook: reproduce_jones_2021.ipynb
+  output: claim:figs2a-swr-size-pv
+  notes: PV-Cre size 7.85 to 7.29 SD, p = 1.7e-05; CA1 MUA during SWRs not significant after Holm (p =
+    0.0063). Same under both log readings.
+- claim: tables2-fast-ripples-pv
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The deposited LFP is filtered at 0.1-300 Hz and sampled at 1 kHz (every file's ElectricalSeries
+    says so), and fast ripples need the 125-600 Hz band of a 5 kHz signal (Methods, paragraph 5). The
+    wideband data are not deposited.
+- claim: tables2-detection-unchanged
+  outcome: reproduced
+  notebook: reproduce_jones_2021.ipynb
+  output: claim:tables2-detection-unchanged
+  notes: 'Ripple envelope mean and SD over rest and rest MUA at CA1-pyr, CA3-pyr and DG-gc, per mouse:
+    none of the ten tests significant (smallest p = 0.24 for the ripple measures, 0.46 for MUA), 14 mice
+    per genotype with both treatments (11 and 12 for DG MUA). Ripple mean 64.0 (PV vehicle) against 72.39
+    uV in Table S2.'
+  deviations:
+  - 14 of 16 mice per genotype, as two of each have no vehicle session.
+- claim: tables2-rest-sg-pv
+  outcome: not_reproduced
+  notebook: reproduce_jones_2021.ipynb
+  output: claim:tables2-rest-sg-pv
+  measured:
+  - 121677.65
+  - 174822.54
+  notes: 'PV-Cre parts hold under both readings (CA1 mean up p = 0.0005; SD up in CA1 p = 0.0002, CA3
+    p = 0.0009, DG p = 0.013 (a)). SST-Cre mean SG power fell in CA3 (p = 0.0006) and DG (p = 0.029),
+    so the absence fails. Neither reading has Table S2''s units: PV-Cre CA1 vehicle mean 121678 (squared
+    envelope) or 3437 (multitaper per Hz) against 109.51.'
+  deviations:
+  - What Table S2's rest SG power is (units uV2) is not settled by the paper; both readings of the claims
+    file are run and the expected values match neither (finding 10 asks).
+- claim: fig4d-swr-sg-power-pv
+  outcome: not_reproduced
+  notebook: reproduce_jones_2021.ipynb
+  output: claim:fig4d-swr-sg-power-pv
+  notes: PV-Cre CA1 up (1.46 to 2.77, p = 3.7e-08), CA3 p = 0.061, DG p = 0.16 (not significant); SST-Cre
+    CA1 also up (1.27 to 1.98, p = 0.00083); CA1 genotype p = 0.86. The criterion's partial outcome needs
+    the SST-Cre CA1 absence and the genotype difference.
+  deviations:
+  - Each SWR's multitaper SG power (100 ms from SWR start, tapers [3 5]) is z-scored against the same
+    site's 100 ms windows of rest; CNO sessions use the most recent earlier vehicle session (Methods,
+    paragraph 3, 'the day before'); 28 CNO sessions with no earlier vehicle session use their own. Data
+    points are SWR x site.
+- claim: fig4e-swr-sg-coherence-pv
+  outcome: not_reproduced
+  notebook: reproduce_jones_2021.ipynb
+  output: claim:fig4e-swr-sg-coherence-pv
+  notes: 'No change significant: CA1-CA3 PV p = 0.13, SST p = 0.16; CA1-DG PV p = 0.38, SST p = 0.20;
+    genotype tests not significant.'
+  deviations:
+  - Coherence between CA1-sr sites and CA3 or DG sites (code runRTcoh.m), multitaper with 5 tapers on
+    single 100 ms windows; windows aligned on SWR start, not the threshold crossing.
+- claim: figs2cd-sg-predicts-sw-frequency
+  outcome: not_reproduced
+  notebook: reproduce_jones_2021.ipynb
+  output: claim:figs2cd-sg-predicts-sw-frequency
+  notes: 'Reading (a), 13 PV-Cre mice with both treatments: r = 0.50, p = 0.084 (SW amplitude), r = 0.27,
+    p = 0.38 (frequency); R2 0.25 and 0.07 against 0.55 and 0.44. Reading (b), 16 mice: p = 0.073 and
+    0.39 (unlogged fits), 0.026 and 0.45 (logged fits).'
+- claim: ca3-swr-overlap
+  outcome: not_reproduced
+  notebook: reproduce_jones_2021.ipynb
+  output: claim:ca3-swr-overlap
+  measured: 33.33
+  notes: 33.33% (mean over 96 vehicle sessions) and 32.66% (pooled), just below the band 33.46 to 40.90%.
+    PV 31.67%, SST 34.92%.
+  deviations:
+  - CA3 SWRs are detected on the CA3-pyr site with the highest MUA; the 16-site noise rule is applied
+    to CA1 SWRs only.
+- claim: figs3-ca3-swr-pv
+  outcome: not_reproduced
+  notebook: reproduce_jones_2021.ipynb
+  output: claim:figs3-ca3-swr-pv
+  notes: 'Reading (a), all CA3 SWRs: of six effects only the PV-Cre rate decrease holds (0.325 to 0.281
+    Hz, p = 0.0017); CA3 MUA, length and frequency effects are not significant (PV frequency p = 0.066).
+    Reading (b), CA3 SWRs holding a CA1 midpoint: none of the six. The CA3 MUA uses the clock-offset spike
+    times (finding 1).'
+- claim: figs3c-ca3-swr-rate-sst
+  outcome: not_reproduced
+  notebook: reproduce_jones_2021.ipynb
+  output: claim:figs3c-ca3-swr-rate-sst
+  notes: SST-Cre CA3 SWR rate 0.347 to 0.335 Hz, p = 0.035 (a decrease, not significant) under reading
+    (a); not significant under reading (b). The legend's p = 0.77 also shows no effect; the claims file
+    judges the text.
+- claim: figs3-dentate-spikes
+  outcome: not_reproduced
+  notebook: reproduce_jones_2021.ipynb
+  output: claim:figs3-dentate-spikes
+  notes: DS MUA unchanged (PV p = 0.97, SST p = 0.76) as claimed; DS rate PV p = 0.0052 (decrease, not
+    significant under Holm), SST p = 0.23 (increase); PV length p = 0.62, PV amplitude p = 0.0057 (decrease,
+    not significant). 14 PV and 13 SST mice have a DG granule-layer site.
+  deviations:
+  - Dentate spikes at the DG-gc site with the highest MUA; peaks of the z-scored 5-100 Hz trace, amplitude
+    to the nearer neighbouring minimum, kept when log amplitude z > 0.75 and 5-25 ms long (Methods, paragraph
+    6).
+- claim: fig5b-mua-run
+  outcome: not_reproduced
+  notebook: reproduce_jones_2021.ipynb
+  output: claim:fig5b-mua-run
+  notes: 8 PV-Cre and 7 SST-Cre track mice. No CA3 or DG increase significant; PV-Cre CA3 MUA fell (252
+    to 175 Hz, p = 0.0015); SST-Cre CA3 rose with p = 0.019 (not significant). Under reading (b) PV-Cre
+    MUA fell significantly in all three regions. The position and MUA clocks against the LFP are not established
+    for the track sessions (findings 1 and 8).
+  deviations:
+  - MUA is taken at the cell-layer site with the highest MUA (Methods, Analysis of neural data, paragraph
+    5, and Table S2, which names CA1-pyr, CA3-pyr and DG-gc); the files' 'mua' labels mark another site
+    in many sessions.
+- claim: fig5d-sg-power-run
+  outcome: not_reproduced
+  notebook: reproduce_jones_2021.ipynb
+  output: claim:fig5d-sg-power-run
+  notes: '4 of 9 as stated: SST-Cre DG decrease (p = 1.2e-05) and the absences SST-Cre CA1, PV-Cre CA3
+    and DG. PV-Cre CA1 not increased (p = 0.69); SST-Cre CA3 decrease p = 0.0022, not significant under
+    Holm; no genotype test significant (CA1 p = 0.20). One PV-Cre mouse''s vehicle sessions dominate the
+    raw PV means.'
+  deviations:
+  - Multitaper power (tapers [3 5]) in 1 s bins of concatenated run, mean over 20-50 Hz and over the region's
+    sites (code continuous_specgram.m, run_continuous_specgram.m).
+- claim: fig5e-sg-coherence-run
+  outcome: not_reproduced
+  notebook: reproduce_jones_2021.ipynb
+  output: claim:fig5e-sg-coherence-run
+  notes: PV-Cre CA1-CA3 SG coherence fell per 1 s bin (0.562 to 0.536, p = 0.0084, not significant) and
+    per site pair and session (coefficient -0.046, p = 0.0017).
+- claim: fig5f-sg-frequency-pv
+  outcome: not_reproduced
+  notebook: reproduce_jones_2021.ipynb
+  output: claim:fig5f-sg-frequency-pv
+  notes: PV-Cre decrease significant in CA3 (38.74 to 37.80 Hz, p = 0.0008) and DG (39.19 to 38.50 Hz,
+    p = 7e-06) but not CA1 (p = 0.76); no SST-Cre effect (smallest p = 0.27); no genotype test significant.
+    The criterion names a partial outcome only for CA1, which fails; the decrease holds in two of three
+    regions.
+  deviations:
+  - Peaks taken at one site per region (the highest-MUA cell-layer site), on the concatenated run trace.
+- claim: fig5g-sg-theta-modulation
+  outcome: not_reproduced
+  notebook: reproduce_jones_2021.ipynb
+  output: claim:fig5g-sg-theta-modulation
+  notes: PV-Cre DG p = 0.018 and CA3 p = 0.16, both decreases and not significant; SST-Cre CA1 p = 0.47
+    (increase); PV-Cre CA1 absence holds; no genotype test significant.
+  deviations:
+  - Tort modulation index with 35 phase bins per 1 s bin, theta phase 5-11 Hz, mean over the region's
+    sites; the code's comod.m filter bank is not used.
+- claim: fig6b-fg-power-sst
+  outcome: not_reproduced
+  notebook: reproduce_jones_2021.ipynb
+  output: claim:fig6b-fg-power-sst
+  notes: SST-Cre CA1 not significant (p = 0.10); SST-Cre DG significantly decreased (188 to 148, p = 3.2e-05);
+    PV-Cre absences hold; genotype tests not significant.
+- claim: figs4e-sg-fg-inverse
+  outcome: not_reproduced
+  notebook: reproduce_jones_2021.ipynb
+  output: claim:figs4e-sg-fg-inverse
+  measured:
+  - 0.85
+  - 0.69
+  notes: '7 SST-Cre mice. Changes in SG and FG power are positively correlated: CA3 r = 0.92 (p = 0.0033),
+    DG r = 0.83 (p = 0.021) under reading (a); reading (b) the same sign. R2 0.85 and 0.69 against 0.81
+    and 0.84, but the claim needs negative correlations.'
+- claim: fig6e-sg-fg-ratio
+  outcome: not_reproduced
+  notebook: reproduce_jones_2021.ipynb
+  output: claim:fig6e-sg-fg-ratio
+  notes: PV-Cre increase in CA3 (6.18 to 7.72, p = 0.00068) and DG (5.17 to 6.27, p = 0.0010), not CA1
+    (p = 0.39); SST-Cre CA1 decrease p = 0.12; no genotype test significant. The criterion's partial outcome
+    needs the CA1 parts.
+  deviations:
+  - Ratio computed per site and 1 s bin, then averaged over the region's sites (code allSGFGratio).
+- claim: fig6f-fg-coherence-unchanged
+  outcome: reproduced
+  notebook: reproduce_jones_2021.ipynb
+  output: claim:fig6f-fg-coherence-unchanged
+  notes: None of the four effects significant per 1 s bin (smallest p = 0.081). Per site pair and session
+    the SST-Cre CA1-DG effect lies between 0.05/36 and 0.05 by the sufficient rule; the others are not
+    significant.
+- claim: fig6g-fg-frequency-sst
+  outcome: partially_reproduced
+  notebook: reproduce_jones_2021.ipynb
+  output: claim:fig6g-fg-frequency-sst
+  notes: SST-Cre increase in CA3 (78.98 to 81.03 Hz, p = 3.2e-11) and DG (79.39 to 81.33 Hz, p = 6.3e-07);
+    CA1 82.25 to 84.06 Hz with p = 0.014, not significant under Holm.
+- claim: fig6h-fg-theta-modulation-sst
+  outcome: not_reproduced
+  notebook: reproduce_jones_2021.ipynb
+  output: claim:fig6h-fg-theta-modulation-sst
+  notes: SST-Cre CA1 increase p = 0.032 (not significant); CA1 genotype p = 0.096. PV-Cre CA1 decrease
+    p = 0.089.
+- claim: figs4h-fg-theta-modulation-pv
+  outcome: partially_reproduced
+  notebook: reproduce_jones_2021.ipynb
+  output: claim:figs4h-fg-theta-modulation-pv
+  notes: PV-Cre decrease significant in DG (0.0101 to 0.0068, p = 1.0e-05); CA3 decrease p = 0.020, not
+    significant under Holm; CA1 decrease p = 0.089.
+- claim: figs5-theta-power-ca1
+  outcome: not_reproduced
+  notebook: reproduce_jones_2021.ipynb
+  output: claim:figs5-theta-power-ca1
+  notes: Neither CA1 increase significant (PV p = 0.37, SST p = 0.85); CA3 and DG not significant (smallest
+    p = 0.0044, PV-Cre DG, a decrease). One PV-Cre mouse's vehicle sessions carry most of the PV vehicle
+    mean (CA1 4698 against 602 under CNO).
+- claim: figs5-theta-coherence-frequency
+  outcome: reproduced
+  notebook: reproduce_jones_2021.ipynb
+  output: claim:figs5-theta-coherence-frequency
+  notes: PV-Cre DG theta frequency 9.05 to 9.43 Hz, p = 0.00078; none of the other nine significant after
+    Holm (smallest p = 0.0063, PV-Cre CA3 frequency).
+- claim: figs6-double-like-pv
+  outcome: not_reproduced
+  notebook: reproduce_jones_2021.ipynb
+  output: claim:figs6-double-like-pv
+  notes: PV vs P/S tests of theta modulation of SG not significant in CA3 (p = 0.13) or DG (p = 0.23),
+    though the P/S treatment effects are significant decreases in both; one other PV vs P/S test significant
+    (DG theta power, p = 4.8e-05). 13 P/S mice at rest, 7 on the track.
+- claim: figs6-double-unlike-sst
+  outcome: not_reproduced
+  notebook: reproduce_jones_2021.ipynb
+  output: claim:figs6-double-unlike-sst
+  notes: None of the eight named SST vs P/S tests significant. P/S FG frequency rose significantly in
+    CA3 and DG; P/S CA1 FG power and CA1 FG frequency did not change significantly.
+- claim: figs6-empty-vector-control
+  outcome: not_reproduced
+  notebook: reproduce_jones_2021.ipynb
+  output: claim:figs6-empty-vector-control
+  notes: '8 empty-vector mice. 11 of 58 treatment tests significant under Holm with reading (a), 10 with
+    (b): SWR chains, CA1 and CA3 SWR-coincident SG power, CA1-DG SWR coherence (a only), DG SG power,
+    DG SG and FG comodulation, DG FG power, CA3 and DG FG frequency, DG theta power.'
+- claim: running-speed-unchanged
+  outcome: not_reproduced
+  notebook: reproduce_jones_2021.ipynb
+  output: claim:running-speed-unchanged
+  measured:
+  - 4.71
+  - 5.12
+  notes: '30 track mice. Reading (a), speed above 1 cm/s: 4.71 against 5.12 cm/s (both within tolerance),
+    t(29) = 2.12, p = 0.043. Reading (b), whole session: 0.93 against 1.48 cm/s, t(29) = 5.34, p < 0.0001.
+    The test is significant under both, so the absence fails.'
+- claim: tables4-genotype-baseline
+  outcome: partially_reproduced
+  notebook: reproduce_jones_2021.ipynb
+  output: claim:tables4-genotype-baseline
+  measured:
+  - 38.74
+  - 39.99
+  - 39.19
+  - 40.5
+  - 6.18
+  - 3.95
+  - 5.17
+  - 3.32
+  notes: 'Vehicle, 8 PV-Cre and 7 SST-Cre track mice. Pass Holm over 36: DG SG frequency lower in PV-Cre
+    (39.19 against 40.50 Hz, p = 0.00073), CA3 SG/FG higher (6.18 against 3.95, p = 0.00063), DG SG/FG
+    higher (5.17 against 3.32, p = 0.00086). CA3 SG frequency lower (38.74 against 39.99 Hz) with p =
+    0.0027, not passing. All eight means within 10% of Table S4.'
+  deviations:
+  - Each mouse has one genotype, so the random slope of feature ~ group + (group|animal) is not identifiable;
+    a random intercept is fitted.
+- claim: tables6-sex-swr-size
+  outcome: not_reproduced
+  notebook: reproduce_jones_2021.ipynb
+  output: claim:tables6-sex-swr-size
+  measured:
+  - 7.74
+  - 7.83
+  notes: Vehicle sessions, 26 females and 27 males at rest. SWR size 7.74 SD (F) against 7.83 (M), p =
+    0.64; the smallest sex p is CA3 SWR length (p = 0.036); no feature passes reading (a).
+  deviations:
+  - Random intercept only, as for tables4-genotype-baseline; rest features are the 22 of the rest family
+    without CSD, run features the 36 of the run family.
+- claim: sex-stratified-effects
+  outcome: not_reproduced
+  notebook: reproduce_jones_2021.ipynb
+  output: claim:sex-stratified-effects
+  notes: 'None of the eight named exceptions has a significant sex interaction in the stated direction:
+    SST-Cre SW amplitude p = 0.11; SST-Cre CA1 FG power p = 0.022 (not significant); the significant run
+    MUA interactions (PV-Cre CA3 p = 4e-05, SST-Cre DG under (a)) show a larger fall in females, not a
+    larger rise. One other interaction significant (SST-Cre DG FG frequency). Table S7 was not available,
+    so the paper''s own values are not compared.'
+  deviations:
+  - Holm per genotype over the 58 rest and run features; 'FG power' read as CA1 FG power, CA3 and DG shown.
+findings:
+- kind: metadata_error
+  about: data
+  severity: critical
+  notebook: reproduce_jones_2021.ipynb
+  output: finding-mua-clock
+  statement: 'The MUA spike times are not on the clock of the LFP. In home cage sessions, CA1 MUA follows
+    the CA1 ripple envelope best at a lag that differs from session to session: in 316 sessions with a
+    clear peak (correlation > 0.1) the median lag is -122 ms, 286 have |lag| > 20 ms, 176 have |lag| >
+    100 ms, and lags reach 1.5 s; at lag 0 the median correlation is 0.027 against 0.352 at the peak.
+    In Bones02 the lag is -618 ms (r = 0.40, 0.004 at lag 0). Analyses of MUA around LFP events (MUA during
+    SWRs or dentate spikes) give near-zero responses as deposited. The last spike also ends up to 1122
+    s before or 884 s after the LFP. Not established for track sessions, where few have a clear peak (22
+    of 170).'
+- kind: other
+  about: data
+  severity: critical
+  notebook: reproduce_jones_2021.ipynb
+  output: finding-duplicate-session
+  statement: 'Session Chakotay01 (home cage) is deposited twice, as sub-Chakotay_ses-Chakotay01-HomeCage
+    and sub-Chakotay_ses-Chakotay01_HomeCage: same LFP shape (3701569 x 32), same start time and treatment,
+    identical samples. Counted once here.'
+- kind: data_missing
+  about: data
+  severity: major
+  notebook: reproduce_jones_2021.ipynb
+  output: finding-no-vehicle-sessions
+  statement: Four cohort 2 mice (Beverly and Worf, PV-Cre; Picard and Riker, SST-Cre) have only sessions
+    numbered 8, 9, 10, 12, 15, 16 and 17, all labelled CNO and recorded in February and March 2017, while
+    their cohort's other mice have sessions 1 to 7 alternating vehicle and CNO in June and July. The paper
+    gives every mouse six sessions alternating vehicle and CNO, so either their vehicle sessions are missing
+    or the deposited sessions are not the paper's. Most cohort 1 and 2 mice have 7 home cage sessions
+    where the paper says 6.
+- kind: metadata_error
+  about: data
+  severity: major
+  notebook: reproduce_jones_2021.ipynb
+  output: finding-cohort3-order
+  statement: In cohort 3 every home cage and track session 1 to 3 is labelled vehicle and 4 to 6 CNO,
+    where the paper says treatments alternated; whether the labels or the paper's description are wrong
+    could not be settled from the data. 146 of the 170 track sessions share the start date 2018-07-11,
+    across mice and session numbers, so the start times cannot order them.
+- kind: metadata_error
+  about: data
+  severity: minor
+  notebook: reproduce_jones_2021.ipynb
+  output: finding-session-description
+  statement: Every session description says the recording started 1 hour after CNO injection, including
+    the 272 sessions whose pharmacology field says Vehicle.
+- kind: metadata_error
+  about: data
+  severity: major
+  notebook: reproduce_jones_2021.ipynb
+  output: sanity
+  statement: Position and LFP may not share a clock. The position track ends up to 2160 s before or 1229
+    s after the LFP (36 sessions more than 5 s after, 8 more than 5 s before). In track sessions CA1 theta
+    amplitude follows speed best at a lag of -1.7 s (median; 10% to 90% from -5.6 to 23.4 s), within 1
+    s in only 36 of 170 sessions. This check is consistent with offsets but does not prove them, as theta
+    and speed need not peak together.
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  notebook: reproduce_jones_2021.ipynb
+  output: sanity
+  statement: 'The electrode labels tag one site per region with ''mua'', but the tag often does not mark
+    the cell-layer site with the highest MUA, which the paper uses: the same site in 274 of 510 sessions
+    for CA1, 142 of 510 for CA3 (often a ca3-sr site with almost no spikes) and 273 of 461 for DG. Nothing
+    in the files describes the tag.'
+- kind: other
+  about: data
+  severity: minor
+  notebook: reproduce_jones_2021.ipynb
+  output: sanity
+  statement: 'Session lengths differ from the paper: cohort 3 home cage sessions last about 25 min (12
+    to 27) where the paper says 60 min, and track sessions about 25 min (4.6 to 26) where it says 30 min;
+    position is sampled at 25 to 30 Hz.'
+- kind: code_mismatch
+  about: paper
+  statement: The paper's calcSWamp.m indexes the sharp-wave envelope with a two-element vector, renv([startind
+    - 200, endind + 200]), so SW amplitude is the larger of two samples 200 ms outside the SWR, not the
+    maximum during it as the Methods say.
+- kind: methods_unavailable
+  about: paper
+  statement: 'Questions for the authors. (1) What is the rest SG power of Table S2 (units uV2): the squared
+    envelope of the 30-50 Hz signal gives about 120000 and multitaper power about 3400 for PV-Cre CA1
+    vehicle, against 109.51. (2) Were SWRs counted at 3 SD (Methods) or 5 SD (code) for rate, length and
+    size? (3) For CNO sessions with no vehicle session the day before, which vehicle session was used
+    for z-scoring SWR-coincident SG power? (4) Which threshold decided that a feature''s errors were right
+    skewed and were logged? Both log readings gave the same outcome on every claim here.'
