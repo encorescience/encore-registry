@@ -21,7 +21,8 @@ Where parameters come from:
   The Methods' 200,000 shuffles are run in two stages (a standard choice that cannot change the
   outcome beyond a negligible probability): 10,000 shuffles for every cell, then 200,000 for
   each cell whose 10,000-shuffle p is not clearly on one side of 0.01 (its 99.99% binomial
-  interval contains 0.01).
+  interval contains 0.01). A cell with no event in any trial is given p = 1 (not responsive); the
+  code's compute_chi gives it p = 0 (see chisq_pvalues).
 - Duplicate ROIs: dropped as the code's duplicate_rois.csv flags them (Methods, Two-photon
   imaging: "only data from the first imaging session for each cell was analyzed").
 - Suppression by contrast: code contrast_metrics.py test_SbC and compute_blank_subtracted_NLL
@@ -241,7 +242,12 @@ def chisq_pvalues(mse, trials, rng, n_shuffles=1000, mean_form=True, cells=None,
         chi = _chi(sums, counts, grand, mean_form)
         exceed += (chi > obs[None, :]).sum(0)
         done += b
-    return exceed / n_shuffles
+    p = exceed / n_shuffles
+    # a cell with no event in any trial has an undefined statistic (0/0 in every condition); the
+    # code's compute_chi sets it to 0, so every shuffle ties and p is 0. Such a cell shows no
+    # response at all and is not counted as responsive (p = 1).
+    p[~(X != 0).any(axis=0)] = 1.0
+    return p
 
 
 def chisq_methods(mse, trials, rng, first=10000, full=200000, conf=0.9999):
@@ -457,3 +463,14 @@ def poisson_l1(X, y, alpha, maxit=20000, tol=1e-6, w0=None):
         w, t = wn, tn
         L *= 0.9
     return w
+
+
+def poisson_l1_check(X, y, w, alpha):
+    """Objective of poisson_l1 at w and its largest violation of the optimality (KKT) conditions:
+    for a zero weight the gradient must lie within plus or minus alpha, for a non-zero weight it must
+    equal -alpha times the weight's sign. 0 at the optimum."""
+    eta = np.clip(X @ w, -50, 50)
+    obj = np.mean(np.exp(eta) - y * eta) + alpha * np.abs(w).sum()
+    g = X.T @ (np.exp(eta) - y) / len(y)
+    viol = np.where(w == 0, np.maximum(np.abs(g) - alpha, 0), np.abs(g + alpha * np.sign(w)))
+    return obj, viol.max()

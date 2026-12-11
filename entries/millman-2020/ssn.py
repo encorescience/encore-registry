@@ -18,7 +18,9 @@ Where parameters come from:
   of the 0-degree pyramidal cell, W_EE the code's W[0, 0], and G_EE(0) the summed connection
   profile, which the code normalises to the same value for every cell (normed_sum in
   get_connection_matrix); E-E stability is that element minus 1 (an assumption on how the flattened
-  formula of the Methods reads, stated in the notebook).
+  formula of the Methods reads, stated in the notebook, which also runs three other readings of G_EE(0)).
+- Finer grids of VIP-to-SST scales (1.01 to 1.09) and PV ratios (0.70 to 0.99 in steps of 0.01) are
+  not in the code; they locate the critical scale and tell a jump of the rates from a steep change.
 - A run diverges when a rate is not finite or above 1e6 (a standard choice).
 """
 

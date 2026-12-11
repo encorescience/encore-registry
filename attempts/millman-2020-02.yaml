@@ -21,9 +21,8 @@ provenance:
     platform: GitHub Actions
     url: https://github.com/encorescience/encore-registry/actions/runs/48650154319
 inputs:
-- what: The sessions the paper's code analyses, with Cre line, area, depth and mouse (targeted_manifest.csv),
-    and the ROIs imaged in an earlier session (duplicate_rois.csv), used as labels for the dandiset's
-    sessions and cells.
+- what: The sessions the paper's code analyses, with Cre line, area, depth and mouse (targeted_manifest.csv), and
+    the ROIs imaged in an earlier session (duplicate_rois.csv), used as labels for the dandiset's sessions and cells.
   source: https://github.com/AllenInstitute/Contrast_Analysis at commit 2994d41e793a06b293a0e8fcecd6722ad2fd3585
 - what: The paper's network model, SSN_flexible_size.py, run for the Figure 5 claims.
   source: https://github.com/AllenInstitute/Contrast_Analysis at commit 2994d41e793a06b293a0e8fcecd6722ad2fd3585
@@ -32,53 +31,56 @@ outcomes:
   outcome: reproduced
   notebook: reproduce_millman_2020.ipynb
   output: claim:manifest-sessions
-  notes: Matched by ophys session id. All 35 VISp sessions of the six lines in the code's de-duplicated
-    manifest are in the dandiset, with the manifest's experiment id, mouse, genotype and depth. Mice per
-    line Vip 3, Sst 5, Cux2 4, Rorb 3, Rbp4 3, Ntsr1 4, and sessions 6, 8, 7, 4, 4, 6, as the claim states.
-    All 100 files match a manifest session. By the files' own metadata there are 37 VISp sessions of these
-    lines; the two more are 789682189 (genotype Cux2-CreERT2 and Camk2a-CreERT2; the manifest lists it
-    under both and the code keeps the Camk2a-CreERT2 row) and 795892214 (VISp in the file, VISpm in the
-    manifest and in the file's subject description).
+  notes: Matched by ophys session id. All 35 VISp sessions of the six lines in the code's de-duplicated manifest
+    are in the dandiset, with the manifest's experiment id, mouse, genotype and depth. Mice per line Vip 3, Sst
+    5, Cux2 4, Rorb 3, Rbp4 3, Ntsr1 4, and sessions 6, 8, 7, 4, 4, 6, as the claim states. All 100 files match
+    a manifest session. By the files' own metadata there are 37 VISp sessions of these lines; the two more are 789682189
+    (genotype Cux2-CreERT2 and Camk2a-CreERT2; the manifest lists it under both and the code keeps the Camk2a-CreERT2
+    row) and 795892214 (VISp in the file, VISpm in the manifest and in the file's subject description).
   deviations:
-  - The manifest and duplicate list are read from the paper's repository at commit 2994d41, which postdates
-    the paper by a month (claims file).
+  - The manifest and duplicate list are read from the paper's repository at commit 2994d41, which postdates the
+    paper by a month (claims file).
 - claim: fig2a-majority-responsive
   outcome: reproduced
   notebook: reproduce_millman_2020.ipynb
   output: claim:fig2a-majority-responsive
-  notes: Methods' test (mean form, 200,000 shuffles in two stages; 53 cells needed the second stage) 0.645
-    of 1495 cells responsive, 0.644 to 0.646 over the five seeds; the code's test 0.647. Per line Vip
-    0.540, Sst 0.955, Cux2 0.683, Rorb 0.700, Rbp4 0.615, Ntsr1 0.444; five of six above 0.5. Without
-    the Sst 250 um session 0.643 (Sst 0.981).
+  notes: Methods' test (mean form, 200,000 shuffles in two stages; 53 cells needed the second stage) 0.645 of 1495
+    cells responsive, 0.644 to 0.646 over the five seeds; the code's test 0.647. Per line Vip 0.540, Sst 0.955,
+    Cux2 0.683, Rorb 0.700, Rbp4 0.615, Ntsr1 0.444; five of six above 0.5. Without the Sst 250 um session 0.643
+    (Sst 0.981). No cell is without events, and none has events in only 1 to 3 trials, so the rule that gives a
+    cell without events p = 1 changes nothing.
   deviations:
-  - 'The Methods'' 200,000 shuffles are run in two stages: 10,000 for every cell, then 200,000 for each
-    cell whose 10,000-shuffle p has a 99.99% binomial interval containing 0.01. For the four other seeds,
-    only the cells with 0.002 < p < 0.05 under the claim''s seed are drawn again (200,000 shuffles); cells
-    far from the threshold are taken as they are.'
-  - Trial response is the mean of the `true_false_events` series over the trial's frames, as code 2994d41
-    load_mean_sweep_events computes it; the series name does not say it holds event magnitudes.
+  - 'The Methods'' 200,000 shuffles are run in two stages: 10,000 for every cell, then 200,000 for each cell whose
+    10,000-shuffle p has a 99.99% binomial interval containing 0.01. For the four other seeds, only the cells with
+    0.002 < p < 0.05 under the claim''s seed are drawn again (200,000 shuffles); cells far from the threshold are
+    taken as they are.'
+  - Trial response is the mean of the `true_false_events` series over the trial's frames, as code 2994d41 load_mean_sweep_events
+    computes it; the series name does not say it holds event magnitudes.
+  - A cell with no event in any trial is given p = 1 (not responsive); the code's compute_chi sets its statistic
+    to 0, so every shuffle ties and p is 0. There is no such cell in the 35 sessions.
 - claim: fig2b-vip-low-contrast-front-to-back
   outcome: not_reproduced
   notebook: reproduce_millman_2020.ipynb
   output: claim:fig2b-vip-low-contrast-front-to-back
-  notes: 24 of 34 responsive Vip cells (0.706) peak at 5 or 10% and at 0, 45 or 315 degrees, below the
-    0.75 bound for partial; the same under all five seeds; code's test 0.667 of 36. Peak contrast 5% for
-    22, 10% for 9, 20, 40 and 80% for one each. Peak direction 0 for 13, 315 for 14, 225 for 3, 180 for
-    2, 135 and 270 for one each, 45 for none. By mouse 0.875 (8 cells), 0.600 (15), 0.727 (11). In the
-    Figure 2b variant 30 of 34 (0.882) have no condition at 20% or more above the 99th percentile of the
-    blank-subtracted bootstrap, so the low contrast part holds more often than the direction part.
+  notes: 24 of 34 responsive Vip cells (0.706) peak at 5 or 10% and at 0, 45 or 315 degrees, below the 0.75 bound
+    for partial; the same under all five seeds; code's test 0.667 of 36. Peak contrast 5% for 22, 10% for 9, 20,
+    40 and 80% for one each. Peak direction 0 for 13, 315 for 14, 225 for 3, 180 for 2, 135 and 270 for one each,
+    45 for none. By mouse 0.875 (8 cells), 0.600 (15), 0.727 (11). In the Figure 2b variant 30 of 34 (0.882) have
+    no condition at 20% or more above the 99th percentile of the blank-subtracted bootstrap, so the low contrast
+    part holds more often than the direction part.
   deviations:
-  - The threshold is the claims file's, fixed by the reader for a word the paper does not quantify; the
-    outcome rests on it.
+  - The threshold is the claims file's, fixed by the reader for a word the paper does not quantify; the outcome
+    rests on it.
 - claim: fig2c-vip-greatest-bias
-  outcome: partially_reproduced
+  outcome: not_reproduced
   notebook: reproduce_millman_2020.ipynb
   output: claim:fig2c-vip-greatest-bias
-  notes: 'Vip has the largest vector sum under every reading: 0.583 at 5% and 0.528 at 10% (next: Sst
-    0.365 at 80%, Rbp4 0.261 at 20%, Cux2 0.222 at 5%). Its direction is -26.3 degrees at 5% and -42.7
-    at 10%, between 0 and 315 degrees, outside the 22.5 degrees of 0 the criterion sets, so the criterion
-    is not met under any reading; the greatest-bias part holds and the direction part misses. Same with
-    the code''s test (0.551 at 5%) and without the Sst 250 um session.'
+  notes: 'Vip has the largest vector sum under every reading: 0.583 at 5% and 0.528 at 10% (next: Sst 0.365 at 80%,
+    Rbp4 0.261 at 20%, Cux2 0.222 at 5%). Its direction is -26.3 degrees at 5% and -42.7 at 10%, between 0 and 315
+    degrees, outside the 22.5 degrees of 0 the criterion sets, so the criterion is not met under any reading; the
+    greatest-bias part holds and the direction part misses. Same with the code''s test (0.551 at 5%) and without
+    the Sst 250 um session. The criterion has no partial case, so a failed part makes the outcome not reproduced
+    (changed from partially reproduced after the first verification).'
   deviations:
   - Direction 0 is taken from the NWB direction column as front-to-back, as the code does (claims file).
 - claim: fig2s1a-vip-bias-consistent
@@ -88,293 +90,311 @@ outcomes:
   measured:
   - 6
   - 3
-  notes: '6 Vip sessions from 3 mice, as stated. Session vector sums of the peak directions of responsive
-    cells: -30.4 (5 cells), 0.0 (3), -47.2 (9), length 0 (2 cells at opposite directions, angle undefined,
-    printed 90), -21.9 (11), -63.4 (4) degrees. Three of six lie within 45 degrees of 0; the criterion
-    needs all, or all but one for partial. The same under all five seeds. The sums that miss point between
-    0 and 315 degrees, as the pooled Vip bias does (fig2c-vip-greatest-bias).'
+  notes: '6 Vip sessions from 3 mice, as stated. Session vector sums of the peak directions of responsive cells:
+    -30.4 (5 cells), 0.0 (3), -47.2 (9), length 0 (2 cells at opposite directions, angle undefined, printed 90),
+    -21.9 (11), -63.4 (4) degrees. Three of six lie within 45 degrees of 0; the criterion needs all, or all but
+    one for partial. The same under all five seeds. The sums that miss point between 0 and 315 degrees, as the pooled
+    Vip bias does (fig2c-vip-greatest-bias). Of the 5 sessions with a defined direction, 3 lie within 45 degrees.
+    With the code''s responsive cells (O1 variant) also 3 of 6 (two sessions change, to -14.3 and -78.7 degrees).'
   deviations:
-  - The threshold is the claims file's, fixed by the reader for a word the paper does not quantify; the
-    outcome rests on it.
+  - The threshold is the claims file's, fixed by the reader for a word the paper does not quantify; the outcome
+    rests on it.
 - claim: fig2s1b-running-not-direction-selective
   outcome: reproduced
   notebook: reproduce_millman_2020.ipynb
   output: claim:fig2s1b-running-not-direction-selective
-  notes: Mean over the six Vip sessions 0.124 with all grating trials (reading a) and 0.125 below 20%
-    contrast (b), against chance 0.125; 0.123 to 0.125 and 0.124 to 0.126 over the five seeds. The code's
-    RBF classifier 0.129. Other lines 0.114 to 0.133. Vip sessions run in 4% to 60% of trials.
+  notes: Mean over the six Vip sessions 0.124 with all grating trials (reading a) and 0.125 below 20% contrast (b),
+    against chance 0.125; 0.123 to 0.125 and 0.124 to 0.126 over the five seeds. The code's RBF classifier 0.129.
+    Other lines 0.114 to 0.133. Vip sessions run in 4% to 60% of trials.
   deviations:
   - The linear classifier is scikit-learn's SVC with a linear kernel, three stratified folds without shuffling,
-    on 20 class-balanced subsamples (the legend gives a linear classifier and three folds; the subsampling
-    is code 2994d41's). Trials with no finite running speed are left out.
+    on 20 class-balanced subsamples (the legend gives a linear classifier and three folds; the subsampling is code
+    2994d41's). Trials with no finite running speed are left out.
 - claim: fig2d-vip-suppressed-by-contrast
-  outcome: partially_reproduced
+  outcome: reproduced
   notebook: reproduce_millman_2020.ipynb
   output: claim:fig2d-vip-suppressed-by-contrast
-  notes: 'Fractions of all cells suppressed by contrast, code reading (all eight directions at 80% below
-    the 5th percentile of the blank-subtracted bootstrap) and legend reading (mean over directions at
-    80%): Vip 0.190 and 0.397 (63 cells), Sst 0.015 and 0.015, Cux2 0.098 and 0.160, Rorb 0.042 and 0.078,
-    Rbp4 0.033 and 0.154, Ntsr1 0.027 and 0.084. Vip is the largest under both readings, but under the
-    code''s reading it is 1.94 times Cux2, short of twice, and under the legend''s reading Cux2 and Rbp4
-    exceed 10%; so the criterion fails narrowly under one reading and clearly under the other, and the
-    outcome is partial. Over the five seeds only the Vip legend fraction moves (0.381 or 0.397). By Vip
-    mouse (code) 0.105, 0.318, 0.136.'
+  notes: 'Fractions of all cells suppressed by contrast. Legend reading with the family-wise error < 0.05 it states,
+    Bonferroni over each line''s cells: Vip 0.111 (63 cells), Sst 0.015, Cux2 0.018, Rorb 0.006, Rbp4 0.011, Ntsr1
+    0.013, so Vip is the largest, at least twice each other line (6.2 times Cux2) and no other line exceeds 10%.
+    Holm over each line gives the same (Rbp4 0.022), and Bonferroni over all 1495 cells too (Vip 0.048, others 0
+    to 0.015). The same under all five seeds (Cux2 0.015 to 0.018). Without the correction (0.05 per cell, as the
+    first version ran the legend reading) Vip 0.397, Cux2 0.160 and Rbp4 0.154, which fails. Code reading (every
+    direction at 80% below the 5th percentile): Vip 0.190, Cux2 0.098, short of twice under the claim''s seed; under
+    the seed plus 3000 Cux2 is 0.095 and the code reading holds too. By Vip mouse (code) 0.105, 0.318, 0.136. Changed
+    from partially reproduced after the first verification, which pointed out that the legend''s family-wise correction
+    had not been applied.'
   deviations:
-  - The legend's family-wise error of 0.05 is applied as one test per cell at 0.05, as the legend's test
-    is a single comparison per cell; the code's reading requires every direction to be suppressed.
-  - For the four other seeds, only the 79 cells whose percentile lies within 0.02 of 0.05 are drawn again.
-  - The threshold is the claims file's, fixed by the reader for a word the paper does not quantify; the
-    outcome rests on it.
+  - The legend's family is taken as the cells of each line (Bonferroni; Holm shown); Bonferroni over all cells gives
+    the same outcome. The legend does not name the family; with one test per cell, the cells are the only family
+    it can mean.
+  - For the four other seeds, only the 92 cells whose percentile lies within 0.02 of 0.05, or within a factor of
+    three of their line's Bonferroni threshold, are drawn again.
+  - The threshold is the claims file's, fixed by the reader for a word the paper does not quantify; the outcome
+    rests on it.
 - claim: fig2s2-vip-fluorescence-suppression
   outcome: reproduced
   notebook: reproduce_millman_2020.ipynb
   output: claim:fig2s2-vip-fluorescence-suppression
   measured: 63
-  notes: '63 Vip cells after the code''s duplicate list (80 ROIs in the files). Response (mean dF/F over
-    the 2 s minus the 1 s before onset): at each cell''s peak direction +0.149 (SE 0.024) at 5% and -0.042
-    (SE 0.012) at 80%; at 0 degrees +0.080 (SE 0.015) and -0.033 (SE 0.010). Above zero at 5% in 61 of
-    63 cells (reading a), and at 80% in 5.'
+  notes: '63 Vip cells after the code''s duplicate list (80 ROIs in the files). Response (mean dF/F over the 2 s
+    minus the 1 s before onset): at each cell''s peak direction +0.149 (SE 0.024) at 5% and -0.042 (SE 0.012) at
+    80%; at 0 degrees +0.080 (SE 0.015) and -0.033 (SE 0.010). Above zero at 5% in 61 of 63 cells (reading a), and
+    at 80% in 5.'
   deviations:
-  - The baseline-subtracted mean and the one-standard-error rule are the claims file's, fixed by the reader;
-    the legend shows traces only.
+  - The baseline-subtracted mean and the one-standard-error rule are the claims file's, fixed by the reader; the
+    legend shows traces only.
 - claim: fig2e-vip-low-sst-high
   outcome: reproduced
   notebook: reproduce_millman_2020.ipynb
   output: claim:fig2e-vip-low-sst-high
-  notes: 'Six contrasts (Methods): 0.941 of 34 responsive Vip cells best fit by the falling sigmoid, 0.968
-    of 63 Sst cells by the rising one; without 60% (code) 0.941 and 0.952. Over the five seeds Vip 0.941
-    and Sst 0.952 to 0.968; without the 250 um session 0.962 to 0.981. Code''s test 0.944 and 0.952. By
-    mouse Vip 0.909 to 1.0, Sst 0.923 to 1.0.'
+  notes: 'Six contrasts (Methods): 0.941 of 34 responsive Vip cells best fit by the falling sigmoid, 0.968 of 63
+    Sst cells by the rising one; without 60% (code) 0.941 and 0.952. Over the five seeds Vip 0.941 and Sst 0.952
+    to 0.968; without the 250 um session 0.962 to 0.981. Code''s test 0.944 and 0.952. By mouse Vip 0.909 to 1.0,
+    Sst 0.923 to 1.0.'
   deviations:
   - The fits are the code's (contrast_model_selection.py) ported to Python 3 with a seeded generator.
-  - The threshold is the claims file's, fixed by the reader for a word the paper does not quantify; the
-    outcome rests on it.
+  - The threshold is the claims file's, fixed by the reader for a word the paper does not quantify; the outcome
+    rests on it.
 - claim: fig2e-pyramidal-layer-progression
-  outcome: partially_reproduced
+  outcome: not_reproduced
   notebook: reproduce_millman_2020.ipynb
   output: claim:fig2e-pyramidal-layer-progression
-  notes: 'High contrast preferring fraction among responsive cells, six contrasts: Cux2 0.433 (231 cells),
-    Rorb 0.629 (448), Rbp4 0.714 (56), Ntsr1 0.811 (132); without 60%: 0.463, 0.614, 0.696, 0.833. Cux2
-    is lowest and between 0.2 and 0.8, and below Rbp4 (hierarchical bootstrap p 0.0051 to 0.0070 over
-    seeds; 0.012 to 0.014 without 60%) and Ntsr1 (p < 0.0001). Rbp4 and Ntsr1 are below the 0.9 the criterion
-    sets for almost exclusively, so the progression holds and its end point does not. Median contrast
-    centre of mass Vip 8.8, Cux2 19.3, Rorb 30.3, Rbp4 41.5, Ntsr1 43.8, Sst 59.0%. The paper''s printed
-    p-values could not be compared (claims file).'
+  notes: 'High contrast preferring fraction among responsive cells, six contrasts: Cux2 0.433 (231 cells), Rorb
+    0.629 (448), Rbp4 0.714 (56), Ntsr1 0.811 (132); without 60%: 0.463, 0.614, 0.696, 0.833. Cux2 is lowest and
+    between 0.2 and 0.8, and below Rbp4 (hierarchical bootstrap p 0.0051 to 0.0070 over seeds; 0.012 to 0.014 without
+    60%) and Ntsr1 (p < 0.0001). Rbp4 and Ntsr1 are below the 0.9 the criterion sets for almost exclusively, so
+    the progression holds and its end point does not. Median contrast centre of mass Vip 8.8, Cux2 19.3, Rorb 30.3,
+    Rbp4 41.5, Ntsr1 43.8, Sst 59.0%. The paper''s printed p-values could not be compared (claims file). The criterion
+    has no partial case, so a failed part makes the outcome not reproduced (changed from partially reproduced after
+    the first verification).'
   deviations:
-  - The threshold is the claims file's, fixed by the reader for a word the paper does not quantify; the
-    outcome rests on it.
+  - The threshold is the claims file's, fixed by the reader for a word the paper does not quantify; the outcome
+    rests on it.
 - claim: fig2e-layer4-both-preferences
   outcome: reproduced
   notebook: reproduce_millman_2020.ipynb
   output: claim:fig2e-layer4-both-preferences
-  notes: '448 responsive Rorb cells: low 0.290 and high 0.629 contrast preferring with six contrasts;
-    0.310 and 0.614 without 60%. By mouse low 0.243 to 0.325, high 0.587 to 0.679.'
+  notes: '448 responsive Rorb cells: low 0.290 and high 0.629 contrast preferring with six contrasts; 0.310 and
+    0.614 without 60%. By mouse low 0.243 to 0.325, high 0.587 to 0.679.'
   deviations:
-  - The threshold is the claims file's, fixed by the reader for a word the paper does not quantify; the
-    outcome rests on it.
+  - The threshold is the claims file's, fixed by the reader for a word the paper does not quantify; the outcome
+    rests on it.
 - claim: fig2c-l23-bias-low-contrast
   outcome: partially_reproduced
   notebook: reproduce_millman_2020.ipynb
   output: claim:fig2c-l23-bias-low-contrast
-  notes: 'Cux2 vector sums against the bound 0.142 (231 cells): 5% 0.222 at 6.8 degrees, 10% 0.210 at
-    24.9 degrees, 20 to 80% at most 0.099. The 10% sum exceeds the bound but points 2.4 degrees outside
-    the criterion''s 22.5, so the bias holds at 5% only, the criterion''s partial case. Rorb, Rbp4 and
-    Ntsr1 exceed their bounds (0.104, 0.290, 0.191) at no contrast. Same under all five seeds and with
-    the code''s test. With the c7ddda1 bound (95th percentile) the deeper lines exceed it at 3 line and
-    contrast pairs.'
+  notes: 'Cux2 vector sums against the bound 0.142 (231 cells): 5% 0.222 at 6.8 degrees, 10% 0.210 at 24.9 degrees,
+    20 to 80% at most 0.099. The 10% sum exceeds the bound but points 2.4 degrees outside the criterion''s 22.5,
+    so the bias holds at 5% only, the criterion''s partial case. Rorb, Rbp4 and Ntsr1 exceed their bounds (0.104,
+    0.290, 0.191) at no contrast. Same under all five seeds and with the code''s test. With the c7ddda1 bound (95th
+    percentile) the deeper lines exceed it at 3 line and contrast pairs.'
   deviations:
-  - The threshold is the claims file's, fixed by the reader for a word the paper does not quantify; the
-    outcome rests on it.
+  - The threshold is the claims file's, fixed by the reader for a word the paper does not quantify; the outcome
+    rests on it.
 - claim: fig2-sst-weak-selectivity
-  outcome: partially_reproduced
+  outcome: not_reproduced
   notebook: reproduce_millman_2020.ipynb
   output: claim:fig2-sst-weak-selectivity
-  notes: Sst medians gOSI 0.381 (2 theta) and 0.215 (theta), DSI 0.360, below all four pyramidal lines
-    (gOSI 0.515 to 0.739 and 0.303 to 0.625; DSI 0.468 to 0.822); the same without the 250 um session.
-    Sst is high contrast preferring (0.968). But the Sst vector sum exceeds the null bound at 60% (0.317,
-    56 degrees) and 80% (0.365, 49 degrees) against 0.272, and without the 250 um session (0.392 and 0.458
-    against 0.296), so the varied direction preference part fails as the criterion reads it.
+  notes: Sst medians gOSI 0.381 (2 theta) and 0.215 (theta), DSI 0.360, below all four pyramidal lines (gOSI 0.515
+    to 0.739 and 0.303 to 0.625; DSI 0.468 to 0.822); the same without the 250 um session. Sst is high contrast
+    preferring (0.968). But the Sst vector sum exceeds the null bound at 60% (0.317, 56 degrees) and 80% (0.365,
+    49 degrees) against 0.272, and without the 250 um session (0.392 and 0.458 against 0.296), so the varied direction
+    preference part fails as the criterion reads it. The code's responsive cells give the same (vector sums 0.317
+    and 0.365 against 0.273; 0.392 and 0.458 against 0.301 without the 250 um session). The criterion has no partial
+    case, so a failed part makes the outcome not reproduced (changed from partially reproduced after the first verification).
   deviations:
-  - The threshold is the claims file's, fixed by the reader for a word the paper does not quantify; the
-    outcome rests on it.
+  - The threshold is the claims file's, fixed by the reader for a word the paper does not quantify; the outcome
+    rests on it.
 - claim: fig2-pyramidal-selective-tile-directions
-  outcome: partially_reproduced
+  outcome: not_reproduced
   notebook: reproduce_millman_2020.ipynb
   output: claim:fig2-pyramidal-selective-tile-directions
-  notes: 'Median gOSI (2 theta): Cux2 0.515, Rorb 0.739, Rbp4 0.585, Ntsr1 0.731 against Vip 0.359 and
-    Sst 0.381, all above. Median DSI: 0.535, 0.822, 0.468, 0.613 against Vip 0.494 and Sst 0.360; Rbp4
-    is below Vip. With gOSI (theta) Rbp4 0.303 is below Vip 0.311. Every direction is the peak of at least
-    3.6% of cells in each pyramidal line (smallest Rbp4 at 315 degrees). Three of four lines meet the
-    selectivity part.'
+  notes: 'Median gOSI (2 theta): Cux2 0.515, Rorb 0.739, Rbp4 0.585, Ntsr1 0.731 against Vip 0.359 and Sst 0.381,
+    all above. Median DSI: 0.535, 0.822, 0.468, 0.613 against Vip 0.494 and Sst 0.360; Rbp4 is below Vip. With gOSI
+    (theta) Rbp4 0.303 is below Vip 0.311. Every direction is the peak of at least 3.6% of cells in each pyramidal
+    line (smallest Rbp4 at 315 degrees). With the code''s responsive cells (36 Vip cells) the same parts fail: DSI
+    Rbp4 0.467 against Vip 0.486, gOSI (theta) 0.300 against 0.311. The criterion has no partial case, so a failed
+    part makes the outcome not reproduced (changed from partially reproduced after the first verification).'
   deviations:
-  - The threshold is the claims file's, fixed by the reader for a word the paper does not quantify; the
-    outcome rests on it.
+  - The threshold is the claims file's, fixed by the reader for a word the paper does not quantify; the outcome
+    rests on it.
 - claim: fig2-transition-near-20-percent
   outcome: reproduced
   notebook: reproduce_millman_2020.ipynb
   output: claim:fig2-transition-near-20-percent
-  notes: 'Largest change of the mean blank-subtracted peak-direction response between adjacent contrasts:
-    Sst, Cux2, Rbp4 and Ntsr1 at 20-40%, Rorb at 10-20%, Vip at 5-10%; 5 of 6 lines.'
+  notes: 'Largest change of the mean blank-subtracted peak-direction response between adjacent contrasts: Sst, Cux2,
+    Rbp4 and Ntsr1 at 20-40%, Rorb at 10-20%, Vip at 5-10%; 5 of 6 lines.'
   deviations:
-  - The measure is the claims file's, fixed by the reader; the paper shows this only in its waterfall
-    plots.
+  - The measure is the claims file's, fixed by the reader; the paper shows this only in its waterfall plots.
 - claim: fig3-running-increases-activity
   outcome: reproduced
   notebook: reproduce_millman_2020.ipynb
   output: claim:fig3-running-increases-activity
-  notes: 'Reading (b), the Figure 3c curves at each cell''s peak direction averaged over contrasts, running
-    against stationary: Vip 0.00059 against -0.00102, Sst 0.0189 against 0.0055, Cux2 0.0067 against 0.0024,
-    Rorb 0.0090 against 0.0048; all four lines. Reading (a), the mean over all included conditions: three
-    lines; Vip -0.0061 against -0.0021, as running deepens the suppression at high contrast. Per-cell
-    running minus stationary over conditions: higher in 47 of 49 Sst, 109 of 148 Cux2, 205 of 308 Rorb
-    cells (Wilcoxon p 1e-10, 1e-7, 2e-9) and 10 of 18 Vip cells (p 0.42); the other Vip cells have no
-    blank with four trials of each state. Included: Vip 5 sessions (32 cells), Sst 8 (63), Cux2 7 (231),
-    Rorb 4 (448); with all cells of those sessions the same signs.'
+  notes: 'Reading (b), the Figure 3c curves at each cell''s peak direction averaged over contrasts, running against
+    stationary: Vip 0.00059 against -0.00102, Sst 0.0189 against 0.0055, Cux2 0.0067 against 0.0024, Rorb 0.0090
+    against 0.0048; all four lines. Reading (a), the mean over all included conditions: three lines; Vip -0.0061
+    against -0.0021, as running deepens the suppression at high contrast. Per-cell running minus stationary over
+    conditions: higher in 47 of 49 Sst, 109 of 148 Cux2, 205 of 308 Rorb cells (Wilcoxon p 1e-10, 1e-7, 2e-9) and
+    10 of 18 Vip cells (p 0.42); the other Vip cells have no blank with four trials of each state. Included: Vip
+    5 sessions (32 cells), Sst 8 (63), Cux2 7 (231), Rorb 4 (448); with all cells of those sessions the same signs.
+    Of the 32 responsive Vip cells of the included sessions, 18 have a condition with four running and four stationary
+    trials (Sst 49 of 63, Cux2 148 of 231, Rorb 308 of 448); a session now counts as included only when it contributes
+    such a condition (Vip 5, Sst 7, Cux2 7, Rorb 4). With the code''s responsive cells (O1 variant) four lines under
+    reading (b) and three under (a), as with the Methods'' cells.'
   deviations:
-  - Responses are in event units per frame, not scaled to percent per second as the code plots them; the
-    scale does not change a comparison.
+  - Responses are in event units per frame, not scaled to percent per second as the code plots them; the scale does
+    not change a comparison.
 - claim: fig3-vip-running-front-to-back
   outcome: reproduced
   notebook: reproduce_millman_2020.ipynb
   output: claim:fig3-vip-running-front-to-back
-  notes: Running map peak at 0 degrees and 5% (0.0103); stationary value there 0.0020 (SE 0.0017), above
-    zero and below running; no other stationary condition exceeds zero by more than two standard errors.
-    With all cells of the included sessions the running peak moves to 315 degrees and 5% (0.0077 against
-    0.0074 at 0 degrees).
+  notes: 'Running map peak at 0 degrees and 5% (0.0103); stationary value there 0.0020 (SE 0.0017), above zero and
+    below running; no other stationary condition exceeds zero by more than two standard errors. With all cells of
+    the included sessions the running peak moves to 315 degrees and 5% (0.0077 against 0.0074 at 0 degrees). With
+    the code''s responsive cells the same holds: running peak 0.0091 at 0 degrees and 5%, stationary 0.0011 there,
+    no other stationary condition above two standard errors.'
   deviations:
   - The two-standard-error bound is the claims file's, fixed by the reader.
 - claim: fig3-sst-running-high-contrast
-  outcome: partially_reproduced
+  outcome: not_reproduced
   notebook: reproduce_millman_2020.ipynb
   output: claim:fig3-sst-running-high-contrast
-  notes: Running response at 60 to 80% averaged over directions 0.0181 against stationary 0.0045. Running
-    60 to 80% tuning peaks at 0 degrees (0.0268); the weakest direction, 180 degrees, is 0.0125, 0.468
-    of the peak, just below the half the criterion requires. Without the 250 um session the peak is at
-    45 degrees (0.0271 against 0.0268 at 0) and the minimum is 0.399 of it.
+  notes: Running response at 60 to 80% averaged over directions 0.0181 against stationary 0.0045. Running 60 to
+    80% tuning peaks at 0 degrees (0.0268); the weakest direction, 180 degrees, is 0.0125, 0.468 of the peak, below
+    the half the criterion requires. Without the 250 um session the peak is at 45 degrees (0.0271 against 0.0268
+    at 0) and the minimum is 0.399 of it. The code's responsive cells are the same Sst cells for the included sessions
+    and give the same values. The criterion has no partial case, so a failed part makes the outcome not reproduced
+    (changed from partially reproduced after the first verification).
   deviations:
-  - The threshold is the claims file's, fixed by the reader for a word the paper does not quantify; the
-    outcome rests on it.
+  - The threshold is the claims file's, fixed by the reader for a word the paper does not quantify; the outcome
+    rests on it.
 - claim: fig3-cux2-low-over-high
   outcome: reproduced
   notebook: reproduce_millman_2020.ipynb
   output: claim:fig3-cux2-low-over-high
-  notes: 'Reading (a), direction tuning averaged over directions: low against high 0.0027 and -0.0004
-    running, 0.0003 and -0.0008 stationary. Reading (b), peak-direction curve: 0.0113 and 0.0034 running,
-    0.0035 and 0.0013 stationary. Low contrast running response by direction 0.0011 to 0.0039, all above
-    zero. All cells of the included sessions give the same.'
+  notes: 'Reading (a), direction tuning averaged over directions: low against high 0.0027 and -0.0004 running, 0.0003
+    and -0.0008 stationary. Reading (b), peak-direction curve: 0.0113 and 0.0034 running, 0.0035 and 0.0013 stationary.
+    Low contrast running response by direction 0.0011 to 0.0039, all above zero. All cells of the included sessions
+    give the same. The code''s responsive cells give the same under both readings.'
   deviations:
   - The every-direction rule for broadly is the claims file's, fixed by the reader.
 - claim: fig3-rorb-comparable-across-contrast
   outcome: not_reproduced
   notebook: reproduce_millman_2020.ipynb
   output: claim:fig3-rorb-comparable-across-contrast
-  notes: 'Reading (a): low to high ratio 2.196 running and 1.113 stationary, running enhancement ratio
-    -0.517. Reading (b): ratios 0.998 running and 0.706 stationary, within 0.67 to 1.5, but the running
-    enhancement is 1.802 times larger at low than at high contrast (0.0033 against 0.0019). No reading
-    meets all three bounds. Four Rorb conditions lack four running and four stationary trials and are
-    left out.'
+  notes: 'Reading (a): low to high ratio 2.196 running and 1.113 stationary, running enhancement ratio -0.517. Reading
+    (b): ratios 0.998 running and 0.706 stationary, within 0.67 to 1.5, but the running enhancement is 1.802 times
+    larger at low than at high contrast (0.0033 against 0.0019). No reading meets all three bounds. Four Rorb conditions
+    lack four running and four stationary trials and are left out. With the code''s responsive cells: (a) 2.319,
+    1.112, -0.651; (b) 1.026, 0.701, 1.926; no reading meets all three bounds.'
   deviations:
-  - The threshold is the claims file's, fixed by the reader for a word the paper does not quantify; the
-    outcome rests on it.
+  - The threshold is the claims file's, fixed by the reader for a word the paper does not quantify; the outcome
+    rests on it.
 - claim: fig3-low-contrast-enhancement-specific
   outcome: reproduced
   notebook: reproduce_millman_2020.ipynb
   output: claim:fig3-low-contrast-enhancement-specific
-  notes: 'Low contrast (5 to 10%) running enhancement on the peak-direction curves, difference: Vip 0.0111,
-    Cux2 0.0078, Rorb 0.0033, Sst 0.0007; ratio: Vip 5.13, Cux2 3.25, Sst 2.81, Rorb 1.93. Under both
-    readings Cux2 and Vip each exceed Sst and Rorb.'
+  notes: 'Low contrast (5 to 10%) running enhancement on the peak-direction curves, difference: Vip 0.0111, Cux2
+    0.0078, Rorb 0.0033, Sst 0.0007; ratio: Vip 5.13, Cux2 3.25, Sst 2.81, Rorb 1.93. Under both readings Cux2 and
+    Vip each exceed Sst and Rorb. With the code''s responsive cells the same (difference Vip 0.0090, Cux2 0.0055,
+    Rorb 0.0026, Sst 0.0006; ratio Vip 7.33, Cux2 3.00, Sst 2.73, Rorb 1.91).'
   deviations:
   - No test is run; the paper reports none.
 - claim: fig4-glm-sparse-weights
-  outcome: partially_reproduced
+  outcome: not_reproduced
   notebook: reproduce_millman_2020.ipynb
   output: claim:fig4-glm-sparse-weights
   measured: 15
-  notes: 'Non-zero terms (constant left out) per line, response, design and reading of non-zero. Condition
-    means, 127 columns: Vip 23 (converged solver), 14 (statsmodels at the same penalty), 18 (interval);
-    Sst 22, 16, 8; Cux2 10, 6, 5. Per-trial response: Vip 18 and 18, Sst 15 and 14, Cux2 10 and 10. The
-    128-column design gives the same counts. No combination puts all three lines in 10.8 to 16.5, as Cux2
-    has 5 to 10 under every reading; Vip and Sst are in range with statsmodels'' weights, and Sst with
-    the per-trial response. Fewer than half of the terms are interactions in every model except Sst with
-    statsmodels'' weights (12 of 16) and with the converged solver on condition means (12 of 22), and
-    Vip with the interval reading (9 of 18). The models are sparse and keep running, direction and contrast
-    terms, so the statement holds in part. Measured is the median over the three lines under the first
-    combination the criterion lists (per-trial response, weight not zero).'
+  notes: 'Non-zero terms (constant left out) per line, response, design and reading of non-zero. Condition means,
+    127 columns: Vip 23 (converged solver), 14 (statsmodels at the same penalty), 18 (interval); Sst 22, 16, 8;
+    Cux2 10, 6, 5. Per-trial response: Vip 18 and 18, Sst 15 and 14, Cux2 10 and 10. The 128-column design gives
+    the same counts. No combination puts all three lines in 10.8 to 16.5, as Cux2 has 5 to 10 under every reading;
+    Vip and Sst are in range with statsmodels'' weights, and Sst with the per-trial response. Fewer than half of
+    the terms are interactions in every model except Sst with statsmodels'' weights (12 of 16) and with the converged
+    solver on condition means (12 of 22), and Vip with the interval reading (9 of 18). Measured is the median over
+    the three lines under the first combination the criterion lists (per-trial response, weight not zero). The Sst
+    model without the 250 um session (O2) keeps 20, 15 (statsmodels) and 8 terms on condition means and 15 and 14
+    per trial; no combination holds with it either. statsmodels'' fit at maxiter 200 has not converged: its objective
+    is higher than the converged solver''s for every model (Vip -26.68 against -26.83, Sst -46.16 against -46.79,
+    Sst without 250 um -48.44 against -49.24, Cux2 -5.603 against -5.614) and its largest violation of the optimality
+    conditions is 0.30, 0.62, 0.85 and 0.04, where the converged solver''s is 0. The criterion has no partial case,
+    so a failed part makes the outcome not reproduced (changed from partially reproduced after the first verification).'
   deviations:
-  - The penalty is chosen with an accelerated proximal gradient solver of statsmodels' objective (mean
-    Poisson deviance term plus alpha times the summed absolute weights, every column penalised), converged
-    to a relative step of 1e-6 (1e-8 for the final fit), because statsmodels' fit takes about 5 s per
-    fit on 98 rows and the cross-validation needs about 300 fits per model. At the chosen penalty statsmodels'
-    own fit (maxiter 200, as the code calls it) is shown beside it; it stops before convergence and keeps
-    fewer terms.
+  - The penalty is chosen with an accelerated proximal gradient solver of statsmodels' objective (mean Poisson deviance
+    term plus alpha times the summed absolute weights, every column penalised), converged to a relative step of
+    1e-6 (1e-8 for the final fit), because statsmodels' fit takes about 5 s per fit on 98 rows and the cross-validation
+    needs about 300 fits per model. At the chosen penalty statsmodels' own fit (maxiter 200, as the code calls it)
+    is shown beside it; it stops before convergence and keeps fewer terms.
   - The final model is refitted without penalty on the selected terms to give the 95% intervals, as statsmodels'
     refit=True does.
-  - The per-trial reading uses only the 127-column design; the Sst model without the 250 um session (O2)
-    is not fitted.
-  - The cost function of the Methods (squared error plus L1, by iteratively reweighted least squares)
-    is not run; the Poisson likelihood of the code is (claims file, checks).
+  - The cost function of the Methods (squared error plus L1, by iteratively reweighted least squares) is not run;
+    the Poisson likelihood of the code is (claims file, checks).
+  - The per-trial reading uses only the 127-column design.
 - claim: fig4b-vip-glm-terms
   outcome: partially_reproduced
   notebook: reproduce_millman_2020.ipynb
   output: claim:fig4b-vip-glm-terms
-  notes: With statsmodels' weights 7 of the 8 named groups have a non-zero term (none for running by direction
-    at 45 degrees) and the named terms are the model's largest. With the converged solver all 8 groups
-    have a non-zero term but negative high contrast terms (80% -0.66, 60% -0.59) and others rank among
-    the largest. With the interval reading and with the per-trial response 7 of 8 groups (no direction
-    180, or no running by direction at 45). No combination meets the full criterion; at least six of eight
-    groups hold in all.
+  notes: With statsmodels' weights 7 of the 8 named groups have a non-zero term (none for running by direction at
+    45 degrees) and the named terms are the model's largest. With the converged solver all 8 groups have a non-zero
+    term but negative high contrast terms (80% -0.66, 60% -0.59) and others rank among the largest. With the interval
+    reading and with the per-trial response 7 of 8 groups (no direction 180, or no running by direction at 45).
+    No combination meets the full criterion; at least six of eight groups hold in all.
   deviations:
   - As fig4-glm-sparse-weights.
 - claim: fig4c-sst-glm-terms
   outcome: partially_reproduced
   notebook: reproduce_millman_2020.ipynb
   output: claim:fig4c-sst-glm-terms
-  notes: With statsmodels' weights all three groups have non-zero terms (40, 60 and 80% contrast; direction
-    0 at +0.35; all 8 running by direction terms, +0.68 to +1.24), but running by contrast terms (40%
-    +0.67, 60% +0.54) outweigh the direction 0 term, so the named terms are not the largest. With the
-    converged solver 2 or 3 of the 8 running by direction terms are non-zero and with the interval reading
-    0 or 2; there the contrast and direction 0 groups hold and the running term (+1.2) is among the largest.
+  notes: 'With statsmodels'' weights all three groups have non-zero terms (40, 60 and 80% contrast; direction 0
+    at +0.35; all 8 running by direction terms, +0.68 to +1.24), but running by contrast terms (40% +0.67, 60% +0.54)
+    outweigh the direction 0 term, so the named terms are not the largest. With the converged solver 2 or 3 of the
+    8 running by direction terms are non-zero and with the interval reading 0 or 2; there the contrast and direction
+    0 groups hold and the running term (+1.2) is among the largest. Without the 250 um session (O2) the pattern
+    is the same: with statsmodels'' weights all 8 running by direction terms and direction 0 (+0.26) are non-zero
+    but con40xrun (+0.73) and con60xrun (+0.65) outweigh direction 0; with the converged solver 2 or 3 running by
+    direction terms, with the interval reading 1 or 2.'
   deviations:
-  - As fig4-glm-sparse-weights; the 250 um Sst session is included.
+  - As fig4-glm-sparse-weights; the Sst model is fitted with and without the 250 um session.
 - claim: fig4d-cux2-glm-terms
   outcome: not_reproduced
   notebook: reproduce_millman_2020.ipynb
   output: claim:fig4d-cux2-glm-terms
-  notes: Under every reading the running term and the 5, 10 and 20% contrast terms are non-zero, but only
-    1 to 3 of the 8 direction terms are (0 and 180 degrees, and 270 with the converged solver), short
-    of the six the criterion needs. With statsmodels' weights and the interval reading no other term is
-    non-zero; with the converged solver con60, con5xrun and con10xrun are (and con80 with the per-trial
-    response).
+  notes: Under every reading the running term and the 5, 10 and 20% contrast terms are non-zero, but only 1 to 3
+    of the 8 direction terms are (0 and 180 degrees, and 270 with the converged solver), short of the six the criterion
+    needs. With statsmodels' weights and the interval reading no other term is non-zero; with the converged solver
+    con60, con5xrun and con10xrun are (and con80 with the per-trial response).
   deviations:
   - As fig4-glm-sparse-weights.
 - claim: fig5c-model-reproduces-tuning
   outcome: reproduced
   notebook: ssn_model.ipynb
   output: claim:fig5c-model-reproduces-tuning
-  notes: For each of the six stimulus directions the 0-degree VIP cell's rate at input 80 is 0.0, below
-    its rate at input 0 (4.467). The largest VIP rate, 11.507, is at 0 degrees and input 9.5, below the
-    input of the SST peak (80). The population tuning of the model's SST and pyramidal cells is printed
-    by direction and input and is not scored.
+  notes: For each of the six stimulus directions the 0-degree VIP cell's rate at input 80 is 0.0, below its rate
+    at input 0 (4.467). The largest VIP rate, 11.507, is at 0 degrees and input 9.5, below the input of the SST
+    peak (80). The population tuning of the model's SST and pyramidal cells is printed by direction and input and
+    is not scored.
   deviations:
   - The code is run with np.float and np.int set to the builtins they aliased; nothing else is changed.
 - claim: fig5d-vip-sst-ablation-gain
-  outcome: partially_reproduced
+  outcome: not_reproduced
   notebook: ssn_model.ipynb
   output: claim:fig5d-vip-sst-ablation-gain
   measured: 9.5
-  notes: 'VIP peak at input 9.5. With and without the VIP-to-SST weight at that input: Pyr 2.615 and 1.594,
-    PV 2.305 and 1.101, VIP 11.507 and 3.351; gains Pyr 0.225 and 0.170, PV 0.167 and 0.103. But the pyramidal
-    and PV gains are largest at inputs 5.6 and 5.7, 3.8 to 3.9 a.u. below the VIP peak, outside the 1
-    a.u. window the criterion sets.'
+  notes: 'VIP peak at input 9.5. With and without the VIP-to-SST weight at that input: Pyr 2.615 and 1.594, PV 2.305
+    and 1.101, VIP 11.507 and 3.351; gains Pyr 0.225 and 0.170, PV 0.167 and 0.103. But the pyramidal and PV gains
+    are largest at inputs 5.6 and 5.7, 3.8 to 3.9 a.u. below the VIP peak, outside the 1 a.u. window the criterion
+    sets. The criterion has no partial case, so a failed part makes the outcome not reproduced (changed from partially
+    reproduced after the first verification).'
   deviations:
   - Gain is the numerical derivative of the 0-degree cell's rate over inputs in steps of 0.1.
 - claim: fig5e-pv-weak-sst-strong-inhibition
   outcome: reproduced
   notebook: ssn_model.ipynb
   output: claim:fig5e-pv-weak-sst-strong-inhibition
-  notes: 'Currents onto the 0-degree pyramidal cell: at input 0.1 PV -0.874 and SST -0.034; SST exceeds
-    PV in magnitude from input 13; at 80 PV -21.0 and SST -91.9. From 15 to 80 the external input rises
-    by 97.17 and inhibition by 93.97, a ratio of 0.967.'
+  notes: 'Currents onto the 0-degree pyramidal cell: at input 0.1 PV -0.874 and SST -0.034; SST exceeds PV in magnitude
+    from input 13; at 80 PV -21.0 and SST -91.9. From 15 to 80 the external input rises by 97.17 and inhibition
+    by 93.97, a ratio of 0.967.'
   deviations:
   - The half bound for most is the claims file's, fixed by the reader.
 - claim: fig5g-isn-transition-and-critical-weight
@@ -382,61 +402,69 @@ outcomes:
   blocked_by: methods_underspecified
   notebook: ssn_model.ipynb
   output: claim:fig5g-isn-transition-and-critical-weight
-  notes: 'The code at 2994d41 plots a stability matrix but holds no function that computes E-E stability,
-    and the Methods'' formula for G(x, n) is garbled in the text, so the computation cannot be repeated
-    as the paper made it. Three readings of G_EE(0) were run, with E-E stability = W_EE G_EE(0) 2k I -
-    1 at the 0-degree pyramidal cell: the summed connection profile (30 sqrt(2 pi), the code''s normalisation)
-    gives a transition at inputs 2.8 to 5.1 at every scale; 30/sqrt(2 pi) and 30/(2 pi) give none below
-    input 80. A transition near 52.5 would need a coefficient of about 0.072 per unit input, between the
-    readings'' 0.222 and 0.035. The rate regime changes between VIP-to-SST scales 1.0 and 1.1 (effective
-    weights -0.610 and -0.672): from 1.1 the VIP rate at input 80 is 293 and SST is 0, as the legend describes
-    above the critical value; no run diverges and every input reached a steady state. The critical weight
-    thus lies between -0.61 and -0.67, consistent with about -0.6, but the ISN transition, which the claim
-    rests on, could not be tested. The question is recorded for the paper''s authors.'
+  notes: 'The code at 2994d41 holds no function that computes E-E stability, and the Methods'' formula for G(x,
+    n) is garbled in the text ("30 2 π"). Four readings of G_EE(0) were run, with E-E stability = W_EE G_EE(0) 2k
+    I - 1 at the 0-degree pyramidal cell. 30 sqrt(2 pi), the sum of the code''s own profile (30/sigma times a Gaussian
+    of width sigma), gives a transition at inputs 3.0 to 5.1 at every scale; 30/sqrt(2 pi) and 30/(2 pi) give none
+    below input 80 below the critical scale; 30 sqrt(2/pi), the reading the verifier of round 1 added, gives 54.0
+    at every scale below it (stability -0.012 at input 52.5 and +0.009 at 55 at scale 1) and 21.9 above it. On a
+    finer grid of scales the rate regime changes between 1.03 and 1.04 (effective weights -0.629 and -0.635, within
+    -0.6 +- 0.06): from 1.04 VIP reaches 293 at input 80 and SST 0; no run diverges. The readings give different
+    outcomes: only 30 sqrt(2/pi) matches the legend''s transition and critical value, and nothing in the paper or
+    the code supports it over the code''s summed profile except that match, so no reading is adopted. The question
+    is recorded for the paper''s authors.'
 - claim: fig5i-gain-enhancement-low-input
-  outcome: partially_reproduced
+  outcome: not_reproduced
   notebook: ssn_model.ipynb
   output: claim:fig5i-gain-enhancement-low-input
-  notes: For scales 0.1 to 1.0 (below the critical scale 1.1 found from the rates) the pyramidal gain
-    increase over the network without the VIP-to-SST weight is largest at inputs 0.4 to 0.9, within 10
-    a.u. of the VIP peak (3.9 to 9.5), and zero at 60 to 80. The peak increase rises from 0.037 at scale
-    0.1 to 0.434 at 0.6 and then falls to 0.219 at 1.0, so it does not grow at every step.
+  notes: For scales 0.1 to 1.0 (below the critical scale 1.1 found from the rates) the pyramidal gain increase over
+    the network without the VIP-to-SST weight is largest at inputs 0.4 to 0.9, within 10 a.u. of the VIP peak (3.9
+    to 9.5), and zero at 60 to 80. The peak increase rises from 0.037 at scale 0.1 to 0.434 at 0.6 and then falls
+    to 0.219 at 1.0, so it does not grow at every step. On a finer grid the critical scale is 1.04; no scale of
+    the code's grid lies between 1.0 and 1.04. The criterion has no partial case, so a failed part makes the outcome
+    not reproduced (changed from partially reproduced after the first verification).
   deviations:
-  - The critical scale is taken from the rates (the first scale at which rates diverge or the VIP rate
-    is largest at the top input), because the E-E stability that defines it in fig5g could not be computed
-    as the paper did (see fig5g). The assumption is that the regime change in the rates marks the critical
-    value; it falls between scales 1.0 and 1.1, where the paper puts it (normalised to 1.0).
+  - The critical scale is taken from the rates (the first scale at which rates diverge or the VIP rate is largest
+    at the top input), because the E-E stability that defines it in fig5g could not be computed as the paper did
+    (see fig5g). The assumption is that the regime change in the rates marks the critical value; it falls between
+    scales 1.0 and 1.1, where the paper puts it (normalised to 1.0).
   assumed: true
 - claim: fig5jl-pv-sst-ratio-robust
-  outcome: partially_reproduced
+  outcome: not_reproduced
   notebook: ssn_model.ipynb
   output: claim:fig5jl-pv-sst-ratio-robust
   measured:
+  - 0.97
   - 1.0
-  - 1.0
-  notes: Rates first diverge at W_PV/(W_PV+W_SST) = 1.0 (from input 22.0), within the tolerance of 0.95.
-    The pyramidal rate at input 20 is 3.37 to 3.75 from ratio 0 to 0.65 and then rises (5.02 at 0.8, 6.64
-    at 0.85, 8.55 at 0.9, 12.37 at 0.95), at most a factor 1.45 between adjacent ratios, so the stated
-    rule finds no discontinuous change before 1.0 and no bifurcation near 0.8. Under the summed-profile
-    reading of E-E stability the ISN transition input rises with the ratio (2.0 to 4.8), where the paper
-    says it falls; under the two other readings there is no transition below input 80 except 68.2 at ratio
-    0.95.
+  notes: 'Rates first diverge at W_PV/(W_PV+W_SST) = 1.0 (from input 22.0), within the tolerance of 0.95, on the
+    code''s grid and on a grid of 0.01 steps from 0.70 to 0.99. On the finer grid the pyramidal rate changes continuously
+    up to 0.96 (no 0.01 step carries more than 0.42 of the change over its 0.05 interval; the rate at input 20 rises
+    from 5.02 at 0.80 to 14.81 at 0.96) and falls in one step between 0.96 and 0.97 (14.81 to 3.79), so the first
+    discontinuous change of the rates is at 0.97, outside 0.8 +- 0.08. The transition input jumps first at 0.94
+    under 30/sqrt(2 pi) and at 0.98 under 30 sqrt(2/pi), and never under the two other readings of E-E stability,
+    also outside the tolerance. Below the bifurcation the transition input rises with the ratio under the summed-profile
+    reading (2.0 to 4.6) and under 30 sqrt(2/pi) falls from 70.3 at 0 to 18.1 at 0.91 and then rises; under the
+    two other readings it has at most one finite value, so that test is empty. Measured gives the first discontinuous
+    change of the rates (0.97) and the first divergence (1.0). Changed from partially reproduced after the first
+    verification: the criterion has no partial case, and the bifurcation is now located by a finer rule.'
   deviations:
-  - The bifurcation is read as a change of the pyramidal rate at input 20 or 80 by more than a factor
-    of two, or of the transition input by more than 10 a.u., between adjacent ratios; the claims file
-    says only changes discontinuously. Measured gives this first change (1.0) and the first divergence
-    (1.0).
-  - PV_SST_ratio is run with input steps of 0.1, as run_main_condition and VIP_SST_scale, in place of
-    the code's 0.01; the 21 ratios are the code's.
-  - Only the runs with the VIP-to-SST connection are made; the code's second set without it serves the
-    gain plot of Figure 5l.
+  - 'A discontinuous change is located on a grid of ratios five times finer than the code''s (0.70 to 0.99 in steps
+    of 0.01): the rate profile (pyramidal rate at input 20 or 80) changes discontinuously at a step that carries
+    more than 80% of the change over its 0.05 interval, when that change is more than 10% of the rate; the transition
+    input does when it appears, vanishes or moves by more than 5 a.u. in one step. The claims file says only changes
+    discontinuously; this rule replaces the factor-of-two rule of the first version, which the verifier found too
+    coarse for a 0.05 grid.'
+  - PV_SST_ratio is run with input steps of 0.1, as run_main_condition and VIP_SST_scale, in place of the code's
+    0.01; the 21 ratios are the code's, and the finer ratios are added.
+  - Only the runs with the VIP-to-SST connection are made; the code's second set without it serves the gain plot
+    of Figure 5l.
   assumed: true
 findings:
 - kind: metadata_error
-  statement: 'The epoch table''s start_time and stop_time are described as seconds, but they hold frame
-    indices of the imaging series: a 2 s trial spans 60 units, and the last stop (65,348 in a 65,605-frame
-    session) is close to the frame count, while the imaging timestamps run from 6.9 to 2,183 s. Read as
-    seconds, every trial falls after the end of the recording.'
+  statement: 'The epoch table''s start_time and stop_time are described as seconds, but they hold frame indices
+    of the imaging series: a 2 s trial spans 60 units, and the last stop (65,348 in a 65,605-frame session) is close
+    to the frame count, while the imaging timestamps run from 6.9 to 2,183 s. Read as seconds, every trial falls
+    after the end of the recording.'
   severity: minor
   notebook: reproduce_millman_2020.ipynb
   output: finding-epoch-units
@@ -445,16 +473,16 @@ findings:
   - 0.230223.1216
 - kind: metadata_insufficient
   statement: 'The two event series have no description and are named against their content: `l0_events/true_false_events`
-    holds sparse non-negative event magnitudes (non-zero in 0.6% of frames), the series the paper''s code
-    uses, and `l0_events/dff_events` holds a dense signal with negative values that correlates 0.905 with
-    DfOverF. Both, and DfOverF, are in units of lumens.'
+    holds sparse non-negative event magnitudes (non-zero in 0.6% of frames), the series the paper''s code uses,
+    and `l0_events/dff_events` holds a dense signal with negative values that correlates 0.905 with DfOverF. Both,
+    and DfOverF, are in units of lumens.'
   severity: minor
   notebook: reproduce_millman_2020.ipynb
   output: finding-event-series
   versions: *id001
 - kind: metadata_error
-  statement: Session 795892214 (Cux2 mouse 769316535) is labelled area VISp in the file's imaging plane,
-    but the paper's manifest lists it as VISpm and the file's own subject description reads 20181213_422893_VISpm_175um_2P2_Contrast.
+  statement: Session 795892214 (Cux2 mouse 769316535) is labelled area VISp in the file's imaging plane, but the
+    paper's manifest lists it as VISpm and the file's own subject description reads 20181213_422893_VISpm_175um_2P2_Contrast.
     A selection of V1 sessions by the files' metadata takes it in; the paper's selection leaves it out.
   severity: major
   notebook: reproduce_millman_2020.ipynb
@@ -462,48 +490,284 @@ findings:
   versions: *id001
 - kind: other
   about: data
-  statement: 'The files do not mark the ROIs imaged in an earlier session, which the paper analyses only
-    once. The paper''s code removes them with a list published only in its repository (duplicate_rois.csv):
-    21 ROIs in 4 sessions, 17 of the 80 Vip ROIs. Without it the Vip count is 80, where the paper states
-    63. The units table holds cell_id, pos_x and pos_y; a check made while preparing, not run in the notebook,
-    found no cell_id shared between the duplicated ROIs and the earlier sessions of the same mice.'
+  statement: 'The files do not mark the ROIs imaged in an earlier session, which the paper analyses only once. The
+    paper''s code removes them with a list published only in its repository (duplicate_rois.csv): 21 ROIs in 4 sessions,
+    17 of the 80 Vip ROIs. Without it the Vip count is 80, where the paper states 63. The units table holds cell_id,
+    pos_x and pos_y; a check made while preparing, not run in the notebook, found no cell_id shared between the
+    duplicated ROIs and the earlier sessions of the same mice.'
   severity: major
   notebook: reproduce_millman_2020.ipynb
   output: sanity
   versions: *id001
 - kind: selection_undocumented
   about: paper
-  statement: The dandiset holds three sessions (788605284, 789682189, 791120861) of mouse 765991985, whose
-    genotype carries both Cux2-CreERT2 and Camk2a-CreERT2. The paper's manifest lists each session twice,
-    under both drivers, and its code keeps the Camk2a-CreERT2 row, so the VISp session 789682189 is left
-    out of the Cux2 analyses. The paper does not mention this line or the exclusion.
+  statement: The dandiset holds three sessions (788605284, 789682189, 791120861) of mouse 765991985, whose genotype
+    carries both Cux2-CreERT2 and Camk2a-CreERT2. The paper's manifest lists each session twice, under both drivers,
+    and its code keeps the Camk2a-CreERT2 row, so the VISp session 789682189 is left out of the Cux2 analyses. The
+    paper does not mention this line or the exclusion.
   notebook: reproduce_millman_2020.ipynb
   output: finding-genotype-two-rows
 - kind: methods_unavailable
-  statement: 'Question for the authors: how was the E-E stability of Figure 5g and 5j computed? The code
-    at commit 2994d41 plots a stability matrix but holds no function that computes it, and the formula
-    for the Fourier transform G(x, n) of the connection profile is garbled in the published text. Taking
-    E-E stability as g_E W_EE G_EE(0) - 1 with g_E = 2kI and G_EE(0) the summed connection profile the
-    code normalises to (30 sqrt(2 pi)) gives a transition at inputs of 3 to 5 a.u.; with 30/sqrt(2 pi)
-    or 30/(2 pi) there is none below 80. A transition near 50 a.u. needs a coefficient between these.
-    Which normalisation of G, and which gain, did the figure use?'
+  statement: 'Question for the authors: how was the E-E stability of Figure 5g and 5j computed? The code at commit
+    2994d41 plots a stability matrix but holds no function that computes it, and the formula for the Fourier transform
+    G(x, n) of the connection profile is garbled in the published text ("30 2 π"). Taking E-E stability as g_E W_EE
+    G_EE(0) - 1 with g_E = 2kI, G_EE(0) = 30 sqrt(2 pi), the sum of the code''s own profile, gives a transition
+    at inputs of 3 to 5 a.u.; 30/sqrt(2 pi) or 30/(2 pi) gives none below 80; 30 sqrt(2/pi) gives 54, as the figure
+    shows. Which normalisation of G, and which gain, did the figure use?'
 - kind: methods_unavailable
-  statement: 'Question for the authors: how was the bifurcation near W_PV/(W_PV+W_SST) = 0.8 in Figure
-    5j to 5l identified? Running PV_SST_ratio of the published code, the pyramidal rate rises smoothly
-    from ratio 0.65 (3.75 at input 20) to 0.95 (12.37) and the rates diverge first at ratio 1.0; no ratio
-    shows a step change, so the attempt could not locate a bifurcation without a definition.'
+  statement: 'Question for the authors: how was the bifurcation near W_PV/(W_PV+W_SST) = 0.8 in Figure 5j to 5l
+    identified? Running PV_SST_ratio of the published code on ratios 0.01 apart, the pyramidal rate rises continuously
+    from 0.65 (3.75 at input 20) to 0.96 (14.8), falls in one step at 0.97 (3.8), and the rates diverge first at
+    1.0; the attempt found no discontinuous change near 0.8 under any of four readings of the E-E stability.'
 - kind: code_mismatch
-  statement: The Methods describe the GLM cost as squared error plus an L1 penalty fitted by iteratively
-    reweighted least squares; the code fits a Poisson likelihood with statsmodels' elastic net (L1 weight
-    1) with maxiter 200, at which the fit stops before convergence. At the cross-validated penalty statsmodels
-    keeps 14, 16 and 6 terms for Vip, Sst and Cux2, and a converged solver of the same objective keeps
-    23, 22 and 10, so the number of non-zero terms the paper reports depends on the iteration limit.
+  statement: The Methods describe the GLM cost as squared error plus an L1 penalty fitted by iteratively reweighted
+    least squares; the code fits a Poisson likelihood with statsmodels' elastic net (L1 weight 1) with maxiter 200,
+    at which the fit stops before convergence. At the cross-validated penalty statsmodels keeps 14, 16 and 6 terms
+    for Vip, Sst and Cux2, and a converged solver of the same objective keeps 23, 22 and 10; statsmodels' objective
+    is higher for every model and its largest violation of the optimality conditions is 0.04 to 0.85, where the
+    converged solver's is 0. The number of non-zero terms the paper reports depends on the iteration limit.
 - kind: other
   about: data
-  statement: Running speed holds isolated values far outside a plausible range in several sessions (minimum
-    -880 cm/s in session 770236738, maximum 395 cm/s in session 727153911) and about 0.3% to 0.5% NaN
-    frames. They are evident from the values; trial means at the 1 cm/s threshold are little affected.
+  statement: Running speed holds isolated values far outside a plausible range in several sessions (minimum -880
+    cm/s in session 770236738, maximum 395 cm/s in session 727153911) and about 0.3% to 0.5% NaN frames. They are
+    evident from the values; trial means at the 1 cm/s threshold are little affected.
   severity: minor
   notebook: reproduce_millman_2020.ipynb
   output: sanity
   versions: *id001
+verifications:
+- date: '2026-12-11'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The first executed notebooks with the conclusion cells and the summary removed, the helper
+    modules millman.py and ssn.py, and the claims file, with the paper's full text. The verifier tested chisq_pvalues
+    on synthetic input and checked the dandiset's file list. It had no attempt record. Its report is transcripts/millman-2020/verifier-1-report.md.
+    It also asked for the ported functions to be printed beside the paper's code; the main notebook now prints them
+    (cell tagged code-ports).
+  results:
+  - claim: manifest-sessions
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 15: all 35 of 35 manifest VISp sessions are found with matching genotype and depth. Mouse counts
+      match per line (Vip 3, Sst 5, Cux2 4, Rorb 3, Rbp4 3, Ntsr1 4).'
+    response: No change.
+  - claim: fig2a-majority-responsive
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 19: the pooled fraction is 0.645 under the Methods test and 0.647 under the code''s. 5 of 6 lines
+      are above 0.5 (Ntsr1 0.444). Stable across the five seeds. (Problem 4) A cell with no events gets obs = 0,
+      and every shuffle is 0, so p = 0 and the cell counts as responsive; the strict ">" with tied statistics also
+      pushes p down for very sparse cells. The notebook never reports how many cells have no events.'
+    response: A cell with no event in any trial is now given p = 1 (millman.py chisq_pvalues). The notebook prints
+      the cells without events (none) and those with events in only 1 to 3 trials (none), so the outcome and every
+      number are unchanged.
+  - claim: fig2b-vip-low-contrast-front-to-back
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 21: 0.706 of 34 responsive Vip cells count (0.667 with the code''s test), below the 75% floor.
+      No responsive Vip cell peaks at 45°. The variant gives 0.882, which is reported only.'
+    response: No change.
+  - claim: fig2c-vip-greatest-bias
+    agrees: false
+    outcome: not_reproduced
+    reason: 'Cell 24: Vip has the largest r_bias under every reading. Its direction is −26.3° at 5% and −42.7° at
+      10%, outside the criterion''s 22.5° bound under every reading and both O1/O2 variants.'
+    response: 'Changed to not reproduced: the criterion has no partial case and its direction part fails under every
+      reading. The notes say the greatest-bias part holds.'
+  - claim: fig2s1a-vip-bias-consistent
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 27: the counts match (6 sessions, 3 mice). Only 3 of 6 session vector sums lie within 45° (−47°,
+      −63°, and an undefined angle with r=0 from n=2). Partial needs 5 of 6. (Problem 5) The O1 code variant was
+      not run; the claim hangs on sessions of 2 to 5 cells. (Problem 9) One session''s angle (90°, r = 0, n = 2)
+      is undefined but is counted as a failure.'
+    response: Added the code's responsive cells (3 of 6 within 45 degrees) and the count over the 5 sessions with
+      a defined direction (3 of 5). Outcome unchanged.
+  - claim: fig2s1b-running-not-direction-selective
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 29: the Vip mean is 0.124 under reading (a) and 0.125 under (b), against chance 0.125 with balanced
+      classes, so within 0.05. Same for all seeds and all lines.'
+    response: No change.
+  - claim: fig2d-vip-suppressed-by-contrast
+    agrees: false
+    outcome: not_reproduced
+    reason: 'Cell 31: Vip has the largest fraction under both readings. Code reading: Vip 0.190 is short of 2 ×
+      Cux2 (0.098). Legend reading: Cux2 0.160 and Rbp4 0.154 exceed 10%. (Problem 3) The legend asks for family-wise
+      error < 0.05. The legend reading uses an uncorrected per-cell 0.05. A corrected threshold could flip the outcome
+      and was not run.'
+    response: 'Ran the legend reading at the family-wise error the legend states: Bonferroni over each line''s cells
+      gives Vip 0.111 and the other lines 0.006 to 0.018, so the criterion holds; Holm per line and Bonferroni over
+      all 1495 cells give the same, under all five seeds. Changed to reproduced.'
+  - claim: fig2s2-vip-fluorescence-suppression
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 33: n = 63 (expected 63 ± 6.3). Reading (a): +0.149 ± 0.024 at 5% and −0.042 ± 0.012 at 80%. Reading
+      (b) passes as well.'
+    response: No change.
+  - claim: fig2e-vip-low-sst-high
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 37: Vip LP 0.941. Sst HP 0.952 to 0.968 under both readings, all seeds and both O2 variants.'
+    response: No change.
+  - claim: fig2e-pyramidal-layer-progression
+    agrees: false
+    outcome: not_reproduced
+    reason: 'Cell 39: Cux2 HP 0.433 is the lowest and p < 0.05 against both deep lines. But Rbp4 (0.714) and Ntsr1
+      (0.811) are below the 90% "almost exclusively" threshold under both readings.'
+    response: 'Changed to not reproduced: the criterion has no partial case. The notes say the progression holds
+      and its end point does not.'
+  - claim: fig2e-layer4-both-preferences
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 41: Rorb LP 0.290 and HP 0.629 under (a); 0.310 and 0.614 under (b).'
+    response: No change.
+  - claim: fig2c-l23-bias-low-contrast
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 25: Cux2 exceeds the bound at 5% (6.8°) and 10%, but the 10% angle is 24.9° (> 22.5°). No exceedance
+      at 20 to 80%, and no deep line exceeds the main (2994d41) bound. This is the "one of 5% and 10% only" clause.'
+    response: No change.
+  - claim: fig2-sst-weak-selectivity
+    agrees: false
+    outcome: not_reproduced
+    reason: 'Cells 43 and 44: Sst median gOSI and DSI are below all four pyramidal lines. But the Sst vector sum
+      exceeds the null bound at 60% (0.317 vs 0.272) and 80% (0.365), with and without the 250 µm session. (Problem
+      5) The O1 code variant was not run.'
+    response: 'Changed to not reproduced: the criterion has no partial case. Added the code''s responsive cells,
+      which give the same (bounds 0.273 and 0.301).'
+  - claim: fig2-pyramidal-selective-tile-directions
+    agrees: false
+    outcome: not_reproduced
+    reason: 'Cell 45: tiling holds. Median DSI of Rbp4 (0.468) is below Vip (0.494). (Problem 5) The pyramidal claim
+      fails on margins that the code''s set (36 Vip cells instead of 34) could reverse: DSI Rbp4 0.468 vs Vip 0.494,
+      and gOSI(θ) 0.303 vs 0.311.'
+    response: 'Changed to not reproduced: the criterion has no partial case. Added the code''s responsive cells:
+      DSI Rbp4 0.467 against Vip 0.486 and gOSI (theta) 0.300 against 0.311, so the margins do not reverse.'
+  - claim: fig2-transition-near-20-percent
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 47: 5 of 6 lines have their largest change at 10–20 or 20–40%. Vip''s is at 5–10%.'
+    response: No change.
+  - claim: fig3-running-increases-activity
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 51: running exceeds stationary in all 4 lines under reading (b), but only 3 under (a), where Vip
+      reverses. The Vip difference is not significant (Wilcoxon p = 0.42, 18 cells with data). (Problem 8) Sessions
+      with no condition meeting the 4 running / 4 stationary rule still count toward sessions. Only 18 of 32 Vip
+      cells contribute, which is not stated. (Problem 5) The O1 code variant was not run for the Figure 3 claims.'
+    response: A session now counts only when it contributes a condition, and the notebook prints the cells with
+      data per line (Vip 18 of 32); the result text says so. Added the code's responsive cells (four lines under
+      reading b). Outcome unchanged.
+  - claim: fig3-vip-running-front-to-back
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 53, responsive cells: the running peak is 0°/5% (0.0103). Stationary there is 0.0020, above 0
+      and below running. No other stationary condition exceeds 2 SE. The all-cells variant peaks at 315°.'
+    response: Added the code's responsive cells, which give the same. Outcome unchanged.
+  - claim: fig3-sst-running-high-contrast
+    agrees: false
+    outcome: not_reproduced
+    reason: 'Cell 55: running exceeds stationary at high contrast. With the 250 µm session the tuning peaks at 0°,
+      but min/peak is 0.468 (< 0.5). Without it the peak is at 45°.'
+    response: 'Changed to not reproduced: the criterion has no partial case. Added the code''s responsive cells,
+      which give the same Sst values.'
+  - claim: fig3-cux2-low-over-high
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 58: low > high, running and stationary, under both readings. All 8 directions are above 0 at low
+      contrast while running.'
+    response: Added the code's responsive cells, which give the same.
+  - claim: fig3-rorb-comparable-across-contrast
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 59: (a) ratios are 2.20, 1.11 and −0.52; (b) 1.00, 0.71 and 1.80. Neither reading has all three
+      in 0.67–1.5.'
+    response: Added the code's responsive cells, which also fail. Outcome unchanged.
+  - claim: fig3-low-contrast-enhancement-specific
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 61: Vip and Cux2 enhancement each exceed Sst and Rorb under both the difference and the ratio.'
+    response: Added the code's responsive cells, which give the same.
+  - claim: fig4-glm-sparse-weights
+    agrees: false
+    outcome: not_reproduced
+    reason: 'Cell 66: no combination of readings passes for all three lines. Cux2 has 5 to 10 non-zero terms everywhere,
+      below 10.8. (Problem 7) The penalty is chosen with the notebook''s own proximal solver but then applied to
+      statsmodels (maxiter 200). The two disagree a lot. The statsmodels fit is probably not converged; the term
+      sets are solver-dependent.'
+    response: 'Changed to not reproduced: the criterion has no partial case. Added the objective and the largest
+      violation of the optimality conditions at the chosen penalty: statsmodels'' fit is not converged (violation
+      0.04 to 0.85, objective higher than the converged solver''s for every model). Added the Sst model without
+      the 250 um session; no combination holds with it either.'
+  - claim: fig4b-vip-glm-terms
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 68: 7 or 8 of the 8 groups are non-zero under every reading. The named terms are the largest only
+      in the statsmodels fit, which has 7 of 8 groups.'
+    response: No change.
+  - claim: fig4c-sst-glm-terms
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 69: the high-contrast and dir0 terms are non-zero everywhere. At least 6 running × direction terms
+      appear only in the statsmodels fit, and there the named terms are never the largest. The O2 variant was not
+      run (Problem 6).'
+    response: 'Fitted the Sst model without the 250 um session; the pattern is the same (statsmodels: all 8 running
+      by direction terms, con40xrun +0.73 above direction 0 +0.26). Outcome unchanged.'
+  - claim: fig4d-cux2-glm-terms
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 70: at most 3 of 8 direction terms are non-zero under every reading, so even the partial clause
+      fails.'
+    response: No change.
+  - claim: fig5c-model-reproduces-tuning
+    agrees: true
+    outcome: reproduced
+    reason: 'ssn cell 4: VIP at input 80 is below its zero-input rate for all 6 directions. The VIP maximum is at
+      0° and input 9.5, below the SST peak input (80).'
+    response: No change.
+  - claim: fig5d-vip-sst-ablation-gain
+    agrees: false
+    outcome: not_reproduced
+    reason: 'ssn cell 6: the VIP peak at 9.5 is within 10 ± 1, and the ablation lowers Pyr, PV and VIP. But Pyr
+      and PV gain peak at 5.6 and 5.7, more than 1 a.u. from the VIP peak.'
+    response: 'Changed to not reproduced: the criterion has no partial case.'
+  - claim: fig5e-pv-weak-sst-strong-inhibition
+    agrees: true
+    outcome: reproduced
+    reason: 'ssn cell 8: PV dominates at 0.1 and SST at 80 (crossover at 13). From 15 to 80, the added inhibition
+      is 0.967 of the added external input.'
+    response: No change.
+  - claim: fig5g-isn-transition-and-critical-weight
+    agrees: true
+    outcome: blocked
+    reason: 'ssn cell 10: the critical scale lies between 1.0 (−0.61, stable) and 1.1 (−0.672), consistent with
+      the paper normalising the critical value to 1.0. The ISN transition depends on G(0), which is garbled in the
+      text. None of the three readings run lands near 52.5, but a fourth, untried reading probably does. (Problem
+      1) 30·√(2/π) ≈ 23.94 fits the flattened text as well as 30/√(2π) does; it gives 0.0709 per unit input against
+      the 0.0717 needed, and I reaches 14.11 near input 54. This could move fig5g to reproduced and change the transition-input
+      part of fig5jl.'
+    response: 'Ran the fourth reading: the transition is at 54.0 at every scale below the critical one and at 21.9
+      above it, and a finer grid of scales puts the critical weight between -0.629 and -0.635. Kept blocked: the
+      four readings give different outcomes, and 30 sqrt(2pi), the sum of the code''s own connection profile, gives
+      a transition at 3 to 5; only the match with the figure supports 30 sqrt(2/pi). The question to the authors
+      now names all four readings.'
+  - claim: fig5i-gain-enhancement-low-input
+    agrees: false
+    outcome: not_reproduced
+    reason: 'ssn cell 12: the peak gain difference rises to scale 0.6 (0.434) and then falls (0.219 at scale 1.0),
+      so it is not monotonic.'
+    response: 'Changed to not reproduced: the criterion has no partial case.'
+  - claim: fig5jl-pv-sst-ratio-robust
+    agrees: false
+    outcome: not_reproduced
+    reason: 'ssn cell 14: instability at ratio 1.0 is within tolerance (0.855 to 1.045). No bifurcation is found
+      near 0.8: the first rate jump is at 1.0. The rule for "discontinuous" is the author''s own, and the result
+      could change under B1. (Problem 2) A factor-2 rate jump between neighbouring ratios is too coarse for a 0.05
+      grid. The "decreasing below the bifurcation" check is also vacuous for two of the readings, which have at
+      most one finite value.'
+    response: 'Changed to not reproduced: the criterion has no partial case. Replaced the factor-of-two rule: ratios
+      0.70 to 0.99 are run 0.01 apart and a change counts as discontinuous when it stays in one fine step. The rates
+      change continuously up to 0.96 and jump at 0.97; the transition input jumps first at 0.94 or 0.98 depending
+      on the reading; none is near 0.8. The fourth reading was added, and the notebook prints how many finite values
+      each reading''s decreasing test has.'
