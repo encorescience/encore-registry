@@ -24,16 +24,18 @@ Checks made of the data against its description: counts of files, subjects, rank
 deliveries, labelled trials, port entries and pose by file; that each mouse has one rank over all
 descriptions; that the two files of a competition share tones and pose and hold mirror-image labels;
 the units and sampling rate of the raw voltage; the span of the spike times against the raw recording
-and the tones; tone-locked firing of the units at the stored tone times and at shifted times, with the
-spike times as stored and multiplied by 1.5; tone-locked multi-unit activity in the raw voltage of three
+and the tones (in 7 of the 10 ephys files tones fall after the end of the raw recording itself);
+tone-locked firing of the units at the stored tone times and at shifted times, with the spike times as
+stored and multiplied by 1.5 (offsets up to 120 s), and the same up to 600 s with each file's own
+ratio as well, which shows that the peak of this scan does not reliably give an offset; tone-locked multi-unit activity in the raw voltage of three
 files; the agreement of the self-in-port labels with the port entries, against labels moved by one
 trial; the same labels against the competitor's port entries; delivery times; the first pose
 timestamps against the stated video offsets; a full listing of one file per cohort; the LED in three
 videos against the stored tones and the stated video start (the alignment the dandiset description
-gives), which puts the LED within 1 s of the tones while the neural tone response is 1.8 to 27.6 s
-before them; the fraction of pose frames without a position in every file (all NaN in the 22 BLA
+gives), which puts the LED within 1 s of the tones while the raw voltage responds 27.6 and 1.8 s
+before them in two of the three files (the third is unclear); the fraction of pose frames without a position in every file (all NaN in the 22 BLA
 files); the port location and the subject's pose track estimated from the port entries; the tone
 schedule and labels of sessions with more than 30 tones; the 10 and 20 Hz power of the raw voltage
 after the last tone, as a check for a phototagging epoch.
 
-Runtime about 7 minutes (2.5 of them reading the three videos), peak memory about 1 GB.
+Runtime about 7 minutes, peak memory 1.1 to 1.3 GB.

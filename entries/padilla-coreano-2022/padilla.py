@@ -18,9 +18,11 @@ Where each parameter comes from:
   an interval covers the onset); Methods 5 measure latency "from tone onset". A variant reads it
   from the labels.
 - offset_scan (clock check only): 0.1 s bins, 2 s before and after each shifted tone, 3 standard
-  errors; standard choices for a description of the clock, on which no outcome rests. It uses a
-  fixed factor (1.0 or 1.5) and offsets of -120 to +120 s, so an offset outside that window, or a
-  clock that drifts, is not found by it.
+  errors; standard choices for a description of the clock, on which no outcome rests. The main scan
+  uses a fixed factor (1.0 or 1.5) and offsets of -120 to +120 s. A wider scan (WIDE_OFFSETS, -600
+  to +600 s) is run with the factors 1.0 and 1.5 and with each file's own ratio of the raw recording's
+  length to the span of its spikes, counting an offset only where at least 15 tones fall inside the
+  spikes; a clock that drifts within a session is not found by either.
 - video_led (clock check only): the dandiset description says that "the LED is on whenever the
   CS-tone is played" in the videos, and that the offset between the neural recording and the
   videos "in contained in the video_gap variable"; the files hold it as the BehaviorVideo
@@ -47,6 +49,7 @@ VERSION = "0.260311.1727"
 API = "https://api.dandiarchive.org/api"
 PAPER = "padilla-coreano-2022"
 SCAN_OFFSETS = np.round(np.arange(-120, 120.001, 0.2), 1)  # s, for the clock check only
+WIDE_OFFSETS = np.round(np.arange(-600, 600.001, 0.2), 1)  # s, for the clock check only
 
 IN_PORT_SELF = (4, 5)
 IN_PORT_OTHER = (6, 7)
@@ -264,11 +267,14 @@ def prepare(asset):
 
     Keeps the end of the spike data (rec_end) and, for the clock check, offset_scan of the spike
     times as stored and multiplied by 1.5 (the ratio of the raw recording's length to the span of
-    the spikes)."""
+    the spikes), and the wider scan of the same with the file's own ratio added ("file")."""
     d = load_session(asset, spikes=True)
     sp = d.pop("spikes")
     d["rec_end"] = max((s_[-1] for s_ in sp if len(s_)), default=0.0)
     d["scan"] = {fac: offset_scan([s_ * fac for s_ in sp], d["cs"], SCAN_OFFSETS) for fac in (1.0, 1.5)}
+    d["ratio"] = d["es_shape"][0] / d["es_rate"] / d["rec_end"]
+    d["scan_wide"] = {k: offset_scan([s_ * fac for s_ in sp], d["cs"], WIDE_OFFSETS, min_tones=15)
+                      for k, fac in (("1.0", 1.0), ("1.5", 1.5), ("file", d["ratio"]))}
     if d["labels"] is not None:
         d["outcome"] = trial_outcome(d["labels"], d["labels_t0"], d["labels_rate"], 2.0)
         d["outcome_049"] = trial_outcome(d["labels"], d["labels_t0"], d["labels_rate"], 0.49)
@@ -311,10 +317,11 @@ def choose_label_maps(sessions):
             d["full_labels"] = d["labels"].shape[0] == len(d["cs"])
 
 
-def offset_scan(spikes, cs, offsets, binw=0.1, win=2.0, thr=3.0):
+def offset_scan(spikes, cs, offsets, binw=0.1, win=2.0, thr=3.0, min_tones=5):
     """For each offset added to the tone times, the fraction of units whose mean firing in the
     `win` s after the shifted tone differs from the `win` s before it by more than `thr` standard
-    errors across tones. Used only to describe the clock problem (no outcome rests on it)."""
+    errors across tones, where at least `min_tones` shifted tones fall inside the spikes (0
+    otherwise). Used only to describe the clock problem (no outcome rests on it)."""
     T = max(s[-1] for s in spikes if len(s)) + 1
     nb = int(T / binw) + 1
     X = np.zeros((len(spikes), nb), np.float32)
@@ -326,7 +333,7 @@ def offset_scan(spikes, cs, offsets, binw=0.1, win=2.0, thr=3.0):
     for j, off in enumerate(offsets):
         k = ((cs + off) / binw).astype(int)
         k = k[(k - w >= 0) & (k + w < nb)]
-        if len(k) < 5:
+        if len(k) < min_tones:
             continue
         dlt = (C[:, k + w] - 2 * C[:, k] + C[:, k - w]) / w  # post - pre, per unit and tone
         se = dlt.std(1, ddof=1) / np.sqrt(len(k))
