@@ -28,6 +28,9 @@ entries/ and transcripts/, and writes:
     api/papers/<key>.json         one paper: its claims, the outcomes of each attempt on it, and its badges
     api/attempts/<id>.json        one attempt, in full, as its page shows it
     api/authors/<orcid>.json      one person's papers, datasets and badge
+    api/index.html                the documentation of these files: every field, the vocabularies, worked examples
+    api/schemas/<kind>.schema.json  a JSON Schema for each kind of file (index, dataset, paper, attempt, author),
+                                  and common.schema.json, which they share; copied from tools/api_schemas/
     registry.json                 where the data are. It once held all of them; it now names the index,
                                   the per-record files and the git repository of the records
     assets/                       app.css, list.js and progress.js from tools/site_assets/
@@ -140,6 +143,7 @@ BLOCKED_BY = {
     "metadata_insufficient": "Metadata insufficient",
     "methods_underspecified": "Methods underspecified",
     "data_unreadable": "Data unreadable",
+    "dataset_missing": "Dataset not available to the attempt",
     "too_large": "Too large to analyse",
     "not_runnable": "Method cannot be run here",
     "other": "Other",
@@ -2185,7 +2189,7 @@ def footer(data: dict, root: str) -> str:
     columns = (
         column("Registry", [("Overview", f"{root}registry/"), ("Papers", f"{root}papers/"),
                             ("Datasets", f"{root}datasets/"), ("Authors", f"{root}authors/"),
-                            ("Pipeline", f"{root}pipeline/"), ("Data as JSON", f"{root}api/index.json")])
+                            ("Pipeline", f"{root}pipeline/"), ("Data as JSON", f"{root}api/")])
         + column("Method", [("Steps of a check", f"{root}method/"), ("Protocol", PROTOCOL_URL),
                             ("Reading an outcome", f"{root}registry/#caution"),
                             ("Badges", f"{REPO_URL}/blob/main/docs/badges.md"), ("Agent runs", f"{REPO_URL}/actions"),
@@ -3480,7 +3484,7 @@ def page_archives(data: dict) -> str:
       <div class="panel" id="open"><h2>Open data</h2>
         <p>The registry's records are in the public domain
         (<a href="{REPO_URL}/blob/main/LICENSE-data">CC0</a>). Each dataset, paper and attempt has a JSON file of
-        its own, and <a href="{root}api/index.json">the index</a> lists them all. <a href="{BADGES_DOC_URL}#json-files">The
+        its own, and <a href="{root}api/index.json">the index</a> lists them all. <a href="{root}api/">The
         guide to the files</a> says what each one holds. For every record at once, clone the
         <a href="{REPO_URL}">registry's repository</a>.</p></div>
     </div>
@@ -3769,6 +3773,492 @@ def page_runners(data: dict) -> str:
     return shell(data, f"Add attempts to the registry · {SITE_NAME}", root, "runners", body, path="runners/",
                  description="Run Encore attempts from your own GitHub organization with your own Claude account; "
                              "the registry checks each signed run and names the organization that ran it.")
+
+
+# The registry's data as JSON (page_api): the page at api/, the schemas the build publishes beside the files, and the
+# meaning of every value the files use. The schemas are source files (tools/api_schemas/); the page's tables of
+# fields are drawn from them, so the page, the schemas and the files that the tests validate cannot disagree.
+API_SCHEMAS = Path(__file__).resolve().parent / "api_schemas"
+API_KINDS = ("index", "dataset", "paper", "attempt", "author")
+API_DOCS_URL = SITE_URL + "api/"
+API_SCHEMAS_URL = SITE_URL + "api/schemas/"
+ISSUES_URL = f"{REPO_URL}/issues"
+
+BLOCKED_MEANS = {
+    "data_missing": "Something the claim needs is not in the dataset and is not public anywhere else.",
+    "metadata_insufficient": "The data are there but cannot be interpreted or linked, for lack of a description, "
+                             "a label, an identifier or a mapping.",
+    "methods_underspecified": "Neither the paper nor its code fixes the procedure well enough to repeat it.",
+    "data_unreadable": "The files could not be read.",
+    "dataset_missing": "The claim rests on one of the paper's datasets that the attempt could not use. The attempt "
+                       "lists it under <code>missing_datasets</code>.",
+    "too_large": "The computation was too large to run.",
+    "not_runnable": "The paper's method could not be run: its software could not be installed, or it could not "
+                    "finish within the time limit.",
+    "other": "Another reason, which the outcome's notes give.",
+}
+SEVERITY_MEANS = {
+    "critical": "The data are wrong, and nothing in the files shows it. An analysis that takes them as given comes "
+                "out wrong.",
+    "major": "A main analysis is blocked or changed, and a user would notice.",
+    "minor": "The problem is evident from the values, or easy to work around.",
+    "none": "A check that passed. The files leave such a finding out of <code>findings</code>.",
+}
+SCOPE_MEANS = {
+    "current": "Seen in the dataset's newest published version, or there is no newer published version to hold it "
+               "against.",
+    "older": "Seen only in an earlier version, and not looked for in the newest.",
+    "fixed": "The attempt looked for it in a later version and it was gone (<code>fixed_in</code>).",
+}
+FINDING_STATUS_MEANS = {
+    "new": "The attempt before did not report it.",
+    "still_present": "The attempt before reported it, and it is still there.",
+    "partly_fixed": "The attempt before reported it, and part of it is fixed.",
+}
+STATUS_MEANS = {
+    "attempted": "The dataset has at least one attempt.",
+    "pilot": "The dataset is in the pilot and has no attempt yet.",
+    "open": "The dataset has a paper and no attempt yet.",
+    "no_match": "No paper was found to match the dataset.",
+}
+PAPER_STATUS_MEANS = {
+    "attempted": "The paper has at least one current attempt.",
+    "claims": "The paper's claims have been read, and no attempt has tested them yet.",
+    "open": "The paper is listed, and its claims have not been read yet.",
+}
+CLAIM_DATA_MEANS = {
+    "dataset": "The test uses the dataset alone.",
+    "with_labels": "The test uses the dataset with names for its own codes taken from elsewhere. It counts as the "
+                   "dataset alone.",
+    "with_inputs": "The test uses the dataset together with other data from outside it. It is counted apart.",
+    "elsewhere": "The test uses data the paper deposited in another archive, which the dataset does not hold. It "
+                 "is counted apart.",
+}
+CLAIM_KIND_MEANS = {
+    "finding": "A finding of the paper.",
+    "link": "The registry's own check that the dataset is the paper's data. It is not a finding of the paper and "
+            "counts in no paper's totals.",
+}
+RELATION_MEANS = {
+    "primary": "The dataset holds the data the paper was published with.",
+    "reuses": "The paper reuses the dataset from another study.",
+}
+VERIFIER_MEANS = {
+    "agent": "An independent agent, which did not write the notebook.",
+    "person": "A person.",
+    "paper_author": "An author of the paper.",
+}
+MADE_BY_MEANS = {
+    "agent": "An agent made the attempt.",
+    "person": "A person made the attempt.",
+}
+
+
+def api_vocabularies() -> list[dict]:
+    """Every vocabulary of the API files, for the page: the definition in common.schema.json that lists its values,
+    the fields that use it (as HTML), and what each value means. The values are the keys of the builder's own constants where
+    it has them, so a value the builder writes is one the page explains (the tests check both against the schemas)."""
+    about = {k: "about the paper" if k in ABOUT_PAPER else "about the data" for k in FINDING_KINDS}
+    by_tier = {tier: kind for kind, tier in VERIFICATION_TIER.items()}
+    tier_note = {"runs": "No verification has agreed with every outcome yet."}
+    return [
+        {"def": "outcome", "title": "Outcomes", "fields": "<code>outcome</code>, and the keys of every <code>outcome_counts</code>",
+         "values": {k: OUTCOME_MEANS[k] for k in OUTCOMES}},
+        {"def": "blocked_by", "title": "Blocked reasons", "fields": "<code>blocked_by</code>",
+         "values": {k: BLOCKED_MEANS[k] for k in BLOCKED_BY}},
+        {"def": "tier", "title": "Verification tiers", "fields": "<code>tier</code>",
+         "values": {k: f"{label}. " + tier_note.get(k, "The latest verification is of kind "
+                                                    f"<code>{by_tier.get(k)}</code> and agrees with every outcome.")
+                    for k, label in TIERS.items()}},
+        {"def": "finding_kind", "title": "Finding kinds", "fields": "<code>kind</code> of a finding",
+         "values": {k: f"{label}. A finding of this kind is {about[k]}, unless its record says otherwise."
+                    for k, label in FINDING_KINDS.items()}},
+        {"def": "severity", "title": "Severity", "fields": "<code>severity</code>", "values": SEVERITY_MEANS},
+        {"def": "finding_scope", "title": "Finding scope", "fields": "<code>scope</code>", "values": SCOPE_MEANS},
+        {"def": "finding_status", "title": "Finding status", "fields": "<code>status</code> of a finding",
+         "values": {k: FINDING_STATUS_MEANS[k] for k in FINDING_STATUS}},
+        {"def": "dataset_status", "title": "Dataset status", "fields": "<code>status</code> of a dataset",
+         "values": {k: STATUS_MEANS[k] for k in STATUS}},
+        {"def": "paper_status", "title": "Paper status", "fields": "<code>status</code> of a paper", "values": PAPER_STATUS_MEANS},
+        {"def": "claim_data", "title": "Claim data", "fields": "<code>data</code> of an outcome", "values": CLAIM_DATA_MEANS},
+        {"def": "claim_kind", "title": "Claim kinds", "fields": "<code>kind</code> of an outcome", "values": CLAIM_KIND_MEANS},
+        {"def": "relation", "title": "Relations", "fields": "<code>relation</code>", "values": RELATION_MEANS},
+        {"def": "verification_kind", "title": "Verification kinds", "fields": "<code>kind</code> of a verification",
+         "values": {k: VERIFIER_MEANS[k] for k in VERIFICATION_TIER}},
+        {"def": "provenance_kind", "title": "Attempt kinds", "fields": "<code>kind</code> of an attempt",
+         "values": MADE_BY_MEANS},
+    ]
+
+
+_API_SCHEMAS: dict = {}
+
+
+def api_schema(name: str) -> dict:
+    """One of the API's schemas (tools/api_schemas/<name>.schema.json): `common` or one of API_KINDS."""
+    if name not in _API_SCHEMAS:
+        _API_SCHEMAS[name] = json.loads((API_SCHEMAS / f"{name}.schema.json").read_text())
+    return _API_SCHEMAS[name]
+
+
+def api_ref(ref: str, home: str) -> tuple[str, str, dict]:
+    """What a `$ref` in the schema `home` names: the schema it is in, the definition's name and the definition."""
+    file, _, pointer = ref.partition("#/$defs/")
+    name = file.removesuffix(".schema.json") or home
+    return name, pointer, api_schema(name)["$defs"][pointer]
+
+
+# The definitions of common.schema.json that the page shows once, in a table of their own, and names from every
+# field that holds one.
+API_SHARED = ("attempt_fields", "dataset_attempt", "claim_outcome", "finding", "verification", "reconciliation",
+              "outcome_counts", "badge", "badges", "claims_file", "dataset_version", "notebook")
+
+
+def api_properties(node: dict, home: str, shared: bool = False) -> tuple[dict, set, list[str]]:
+    """The fields of an object in a schema: its own and those of each definition it takes whole (`allOf`). Returns
+    the properties, the names of the required ones, and the shared definitions it takes whole, which the page
+    names in place of their fields when `shared` is false; with `shared` their fields are merged in as well."""
+    props, required, named = {}, set(), []
+    for part in node.get("allOf") or []:
+        if "$ref" not in part:
+            continue
+        at, name, target = api_ref(part["$ref"], home)
+        if name in API_SHARED and not shared:
+            named.append(name)
+            continue
+        more, need, also = api_properties(target, at, shared)
+        props.update(more)
+        required |= need
+        named += also
+    props.update(node.get("properties") or {})
+    return props, required | set(node.get("required") or []), named
+
+
+def api_code(text: str) -> str:
+    """A schema's description as HTML: escaped, with `code` between backticks."""
+    return re.sub(r"`([^`]+)`", r"<code>\1</code>", e(text))
+
+
+def api_type(prop: dict, home: str, anchor: str) -> str:
+    """The type of a field, as the page's tables print it: its JSON type, the vocabulary or shared object it holds
+    (a link to that table), and `or null` where it may be null. `anchor` is the id of the table an object of its
+    own gets (api_table)."""
+    if "anyOf" in prop:
+        kinds = [api_type(p, home, anchor) for p in prop["anyOf"] if p.get("type") != "null"]
+        return " or ".join(kinds + ["null"] * any(p.get("type") == "null" for p in prop["anyOf"]))
+    if "allOf" in prop:
+        _, _, named = api_properties(prop, home)
+        return "object: " + " and ".join(
+            f'<a href="#o-{n}">{e(api_schema("common")["$defs"][n]["title"].lower())}</a>' for n in named)
+    if "$ref" in prop:
+        _, name, target = api_ref(prop["$ref"], home)
+        title = e(target.get("title", name).lower())
+        if "enum" in target:
+            return f'string: <a href="#v-{name}">{title}</a>'
+        if name in API_SHARED:
+            return f'object: <a href="#o-{name}">{title}</a>'
+        return f'{target.get("type", "object")} ({title})'
+    kinds = prop.get("type", "object")
+    kinds = list(kinds) if isinstance(kinds, list) else [kinds]
+    if "enum" in prop:
+        values = " or ".join(f"<code>{e(v)}</code>" for v in prop["enum"] if v is not None)
+        return values + (" or null" if None in prop["enum"] else "")
+    out = []
+    for kind in kinds:
+        if kind == "array":
+            item = api_type(prop.get("items") or {}, home, anchor)
+            many = re.sub(r"^(object|string)\b", r"\1s", item)
+            out.append("array of " + (many if many != item or " " in item else item + "s"))
+        elif kind == "object" and prop.get("title") and prop.get("properties"):
+            out.append(f'object: <a href="#{anchor}">{e(prop["title"].lower())}</a>')
+        elif kind == "string" and prop.get("format") == "uri":
+            out.append("string (URL)")
+        elif kind == "string" and prop.get("format") in ("date", "date-time"):
+            out.append("string (date and time)" if prop["format"] == "date-time" else "string (date)")
+        else:
+            out.append(kind)
+    return " or ".join(out)
+
+
+def api_table(node: dict, home: str, anchor: str, title: str, lead: str = "", level: int = 3) -> str:
+    """One object of a schema as a table of its fields (name, type, meaning), followed by a table for each object
+    of its own that a field holds (one with a title and fields, such as a row of the index). A field the schema
+    does not require is marked optional. The table scrolls sideways by itself on a narrow screen."""
+    props, required, named = api_properties(node, home)
+    rows_, nested = "", ""
+    for name, prop in props.items():
+        inner = prop.get("items", prop) if prop.get("type") == "array" else prop
+        own = f"{anchor}-{name}"
+        if inner.get("type") == "object" and inner.get("title") and inner.get("properties"):
+            nested += api_table(inner, home, own, f'{title}: <code>{e(name)}</code>',
+                                api_code(inner.get("description", "")), level=4)
+        optional = "" if name in required else ' <span class="opt">optional</span>'
+        rows_ += (f'<tr><th scope="row"><code>{e(name)}</code>{optional}</th>'
+                  f'<td>{api_type(prop, home, own)}</td><td>{api_code(prop.get("description", ""))}</td></tr>')
+    also = "".join(
+        f'<p class="fields-also">It also has every field of '
+        f'<a href="#o-{n}">{e(api_schema("common")["$defs"][n]["title"].lower())}</a>.</p>' for n in named)
+    lead = f'<p class="fields-lead">{lead}</p>' if lead else ""
+    return (f'<h{level} class="fields-head" id="{anchor}">{title}</h{level}>{lead}'
+            f'<div class="table-scroll"><table class="fields"><thead><tr><th scope="col">Field</th>'
+            f'<th scope="col">Type</th><th scope="col">Meaning</th></tr></thead><tbody>{rows_}</tbody></table></div>'
+            f'{also}{nested}')
+
+
+def api_example(data: dict) -> dict | None:
+    """A real dataset, paper, attempt, claim and person for the page's example links and its worked examples, chosen
+    from the data at each build so that the links never go stale: the first DANDI dataset, by id, with a badge (so
+    a verified attempt), whose current attempt has an open finding, a listed paper and an author with an ORCID iD.
+    None when the registry has no such dataset (a demo build)."""
+    people = author_index(data)
+    for key, atts in sorted(current_attempts(data).items()):
+        if split_key(key)[0] != "dandi" or not badge_of(data, key):
+            continue
+        for a in atts:
+            q = paper_of(data, a)
+            claim = next((o for o in a["outcomes"] if o["outcome"] != "blocked" and o["notes"]
+                          and re.fullmatch(r"[\w.-]+", o["claim"])), None)
+            orcid = next((p["orcid"] for p in (authors_of(data, q["doi"]) if q else [])
+                          if p.get("orcid") in people), None)
+            if (q and claim and orcid and not a.get("deprecated") and a["tier"] != "runs"
+                    and any(f.get("scope") != "fixed" for f in a["findings"])):
+                return {"key": key, "dataset": page_of(key).removeprefix("datasets/").rstrip("/"),
+                        "label": dataset_label(key), "paper": q["key"], "byline": q["byline"], "attempt": a["id"],
+                        "claim": claim["claim"], "orcid": orcid}
+    return None
+
+
+def api_examples(example: dict) -> list[dict]:
+    """The page's worked examples: for each, a title, a sentence, a command line with curl and jq, and the same in
+    Python with the standard library only. They read the published site, at addresses the build chose
+    (api_example); the tests run each one against the built files."""
+    index = SITE_URL + "api/index.json"
+    dataset = SITE_URL + f'api/datasets/{example["dataset"]}.json'
+    attempt = SITE_URL + f'api/attempts/{example["attempt"]}.json'
+    start = "import json\nfrom urllib.request import urlopen\n\n"
+    return [
+        {"id": "example-findings", "title": "Every open finding on one dataset",
+         "text": f'The findings about {example["label"]} in its current attempts, leaving out an attempt that was set '
+                 "aside and a finding that a later version of the dataset fixed. Each line has the finding's scope, "
+                 "its severity, its kind and its statement.",
+         "sh": f"curl -s {dataset} \\\n"
+               "  | jq -r '.attempts[] | select(.deprecated == \"\") | .findings[] | select(.scope != \"fixed\")\n"
+               "           | [.scope, .severity // \"unrated\", .kind, .statement] | @tsv'",
+         "py": start + f'with urlopen("{dataset}") as response:\n'
+               "    dataset = json.load(response)\n"
+               'for attempt in dataset["attempts"]:\n'
+               '    if attempt["deprecated"]:  # the reason it was set aside; empty for an attempt that stands\n'
+               "        continue\n"
+               '    for finding in attempt["findings"]:\n'
+               '        if finding["scope"] != "fixed":\n'
+               '            print(finding["scope"], finding["severity"] or "unrated", finding["kind"],\n'
+               '                  finding["statement"], sep="\\t")'},
+        {"id": "example-blocked", "title": "Every paper with a blocked claim",
+         "text": "From the index alone: each paper with at least one blocked claim in its current attempts, with the "
+                 "number of blocked claims and the paper's page.",
+         "sh": f"curl -s {index} \\\n"
+               "  | jq -r '.papers[] | select(.outcome_counts != null and .outcome_counts.blocked > 0)\n"
+               "           | [.key, .outcome_counts.blocked, .url] | @tsv'",
+         "py": start + f'with urlopen("{index}") as response:\n'
+               "    index = json.load(response)\n"
+               'for paper in index["papers"]:\n'
+               '    counts = paper["outcome_counts"]  # null for a paper with no attempt\n'
+               '    if counts and counts["blocked"] > 0:\n'
+               '        print(paper["key"], counts["blocked"], paper["url"], sep="\\t")'},
+        {"id": "example-claim", "title": "One claim's outcome and notes",
+         "text": f'The claim <code>{e(example["claim"])}</code> of {e(example["byline"])} in the attempt '
+                 f'<code>{e(example["attempt"])}</code>: its outcome, the reason if it was blocked, and the notes.',
+         "sh": f"curl -s {attempt} \\\n"
+               f"  | jq '.outcomes[] | select(.claim == \"{example['claim']}\") | {{outcome, blocked_by, notes}}'",
+         "py": start + f'with urlopen("{attempt}") as response:\n'
+               "    attempt = json.load(response)\n"
+               'for outcome in attempt["outcomes"]:\n'
+               f'    if outcome["claim"] == "{example["claim"]}":\n'
+               '        shown = {key: outcome[key] for key in ("outcome", "blocked_by", "notes")}\n'
+               "        print(json.dumps(shown, indent=2, ensure_ascii=False))"},
+        {"id": "example-totals", "title": "Counts of outcomes across the registry",
+         "text": "From the index alone: the four outcome counts summed over every current attempt that was not set "
+                 "aside. An attempt's counts in the index cover all the claims of its paper, wherever their data "
+                 "are.",
+         "sh": f"curl -s {index} \\\n"
+               "  | jq '[.attempts[] | select(.current and (.deprecated | not)) | .outcome_counts | to_entries[]]\n"
+               "        | group_by(.key) | map({(.[0].key): (map(.value) | add)}) | add'",
+         "py": "import json\nfrom collections import Counter\nfrom urllib.request import urlopen\n\n"
+               f'with urlopen("{index}") as response:\n'
+               "    index = json.load(response)\n"
+               "totals = Counter()\n"
+               'for attempt in index["attempts"]:\n'
+               '    if attempt["current"] and not attempt["deprecated"]:\n'
+               '        totals.update(attempt["outcome_counts"])\n'
+               "print(json.dumps(dict(sorted(totals.items())), indent=2))"},
+    ]
+
+
+def page_api(data: dict) -> str:
+    """The registry's data as JSON, for someone who builds on them: a developer, an archive's curator or an agent.
+    What the files are and where, every field of each (drawn from the schemas, api_table), what each value means
+    (api_vocabularies), worked examples (api_examples), and what is meant to stay as it is."""
+    root = "../"
+    example = api_example(data)
+    examples = api_examples(example) if example else []
+    address = {"index": "index.json",
+               "dataset": f'datasets/{example["dataset"]}.json' if example else None,
+               "paper": f'papers/{example["paper"]}.json' if example else None,
+               "attempt": f'attempts/{example["attempt"]}.json' if example else None,
+               "author": f'authors/{example["orcid"]}.json' if example else None}
+    holds = {
+        "index": "One short row for each dataset, paper, attempt and person, with its status or its outcome counts, "
+                 "its page and its JSON file. Start here.",
+        "dataset": "One dataset: the current attempts on it in full, its papers and the claims read from them, its "
+                   "contributors and its badges.",
+        "paper": "One paper: its claims, the outcome of each claim in each attempt, and its badges.",
+        "attempt": "One attempt in full, as its page shows it: each claim's outcome with its notes, the findings "
+                   "about each dataset, the verifications and the transcripts.",
+        "author": "One person: their papers, their datasets and their badges.",
+    }
+    names = {"index": "Index", "dataset": "Dataset", "paper": "Paper", "attempt": "Attempt", "author": "Person"}
+    files = "".join(
+        f'<tr><th scope="row">{names[k]}</th><td><code>{e(API_FILES[k])}</code></td>'
+        f'<td>{holds[k]}</td>'
+        f'<td>{f"""<a href="{e(address[k])}">{e(address[k].rsplit("/", 1)[-1])}</a>""" if address[k] else ""}</td>'
+        f'<td><a href="schemas/{k}.schema.json">Schema</a></td></tr>' for k in API_KINDS)
+    common = api_schema("common")
+    tables = "".join(
+        f'<div class="panel">'
+        + api_table(api_schema(k), k, f"f-{k}", f'{names[k]}: <code>{e(API_FILES[k])}</code>') + "</div>"
+        for k in API_KINDS)
+    shared = "".join(
+        '<div class="panel">'
+        + api_table(common["$defs"][n], "common", f"o-{n}", e(common["$defs"][n]["title"]),
+                    api_code(common["$defs"][n].get("description", ""))) + "</div>"
+        for n in API_SHARED)
+    vocabularies = "".join(
+        f'<div class="panel"><h3 class="fields-head" id="v-{v["def"]}">{e(v["title"])}</h3>'
+        f'<p class="fields-lead">In {v["fields"]}.</p>'
+        f'<div class="table-scroll"><table class="fields vocab"><thead><tr><th scope="col">Value</th>'
+        f'<th scope="col">Meaning</th></tr></thead><tbody>'
+        + "".join(f'<tr><th scope="row"><code>{e(k)}</code></th><td>{meaning}</td></tr>'
+                  for k, meaning in v["values"].items())
+        + "</tbody></table></div></div>" for v in api_vocabularies())
+    worked = "".join(
+        f'<div class="panel" id="{x["id"]}"><h3 class="fields-head">{x["title"]}</h3><p>{x["text"]}</p>'
+        f'<pre class="snippet term" data-example="sh">{e(x["sh"])}</pre>'
+        f'<pre class="snippet term" data-example="py">{e(x["py"])}</pre></div>' for x in examples)
+    worked = (f'''<h2 class="section-head" id="examples">Examples</h2>
+  <p class="section-lead">Each example is given twice: as a command line with <code>curl</code> and
+  <a href="https://jqlang.org/">jq</a>, and in Python with the standard library only. The addresses are those of
+  real records, chosen when the site was built.</p>
+  {worked}''' if worked else "")
+    body = f'''<header class="page">
+  <h1>The registry as JSON</h1>
+  <p class="lede">Every dataset, paper, attempt and person in the registry has a JSON file with its full record, and
+  one index lists them all. Use the files to show Encore's results on another site, to study the outcomes, or to give
+  them to an agent.</p>
+  <p class="hero-actions"><a class="button" href="index.json">Open the index</a>
+  <a class="button secondary" href="#fields">Fields</a>
+  <a class="button secondary" href="#examples">Examples</a></p>
+</header>
+<main class="journals check apidoc">
+  <div class="grid2">
+    <div class="panel" id="access"><h2>Access</h2>
+      <p>The files are static and are written again each time the site is built. Reading them needs no key and no
+      account, and the registry sets no rate limit of its own. Each address starts with
+      <code>{SITE_URL}</code>.</p>
+      <p>A copy may be kept for five minutes by a cache. A reader that needs every record should clone the
+      <a href="#bulk">repository</a>, not request every file.</p></div>
+    <div class="panel" id="license"><h2>License and caution</h2>
+      <p>The registry's records are in the public domain (<a href="{REPO_URL}/blob/main/LICENSE-data">CC0</a>). You
+      may use them without asking. A link back to the page of the record (<code>url</code>) is welcome.</p>
+      <p>Each file has a <code>caution</code> sentence to show next to any outcome: “{e(CAUTION)} It may be a failure
+      of the attempt.”</p></div>
+  </div>
+  <h2 class="section-head" id="files">Files</h2>
+  <div class="panel">
+    <div class="table-scroll"><table class="fields files"><thead><tr><th scope="col">File</th>
+    <th scope="col">Address</th><th scope="col">Contents</th><th scope="col">Example</th>
+    <th scope="col">Schema</th></tr></thead><tbody>{files}</tbody></table></div>
+    <p><code>&lt;archive&gt;</code> and <code>&lt;id&gt;</code> are the two parts of a dataset's key in lower case:
+    <code>dandi:000003</code> is at <code>api/datasets/dandi/000003.json</code>. <code>&lt;key&gt;</code> is a
+    paper's key, the last part of its page's address. An attempt's <code>&lt;id&gt;</code> is its paper's key and
+    a number. The index gives the address of every file in the <code>api</code> field of its row, so a reader
+    never needs to build an address.</p>
+    <p>Every dataset with a page has a file: one with an attempt, and one whose paper's claims have been read and
+    not yet tested. Every paper listed has a file, tested or not. Every attempt has a file, current or replaced.
+    Every person with an ORCID iD who is an author of a listed paper or a contributor of a listed dataset has a
+    file. Any other address answers 404.</p>
+    <p>The schemas are <a href="https://json-schema.org/draft/2020-12">JSON Schema 2020-12</a>, under
+    <code>api/schemas/</code>. They share their vocabularies and objects in
+    <a href="schemas/common.schema.json">common.schema.json</a>.</p></div>
+  <h2 class="section-head" id="fields">Fields</h2>
+  <p class="section-lead">One table for each file, drawn from its schema. A field marked optional is absent from
+  some files. Every other field is in every file, and may be <code>null</code> only where its type says so.</p>
+  {tables}
+  <h2 class="section-head" id="objects">Shared objects</h2>
+  <p class="section-lead">Objects that more than one file holds. A dataset's file and an attempt's file show an
+  attempt with the same fields.</p>
+  {shared}
+  <h2 class="section-head" id="vocabularies">Vocabularies</h2>
+  <p class="section-lead">The values a field can take, and what each means. The
+  <a href="{PROTOCOL_URL}">protocol</a> defines them in full.</p>
+  <div class="grid2 vocabs">{vocabularies}</div>
+  <div class="panel" id="counts"><h3 class="fields-head">Outcome counts</h3>
+    <p>A dataset's file counts its claims in four groups, so that an outcome that may reflect data from outside
+    the dataset is not read as a judgement of the dataset.</p>
+    <ul class="receives">
+      <li><code>outcome_counts</code>: the paper's findings that rest on the dataset alone
+      (<code>data</code> is <code>dataset</code> or <code>with_labels</code>).</li>
+      <li><code>outcome_counts_with_outside_data</code>: the findings whose test also uses data from outside the
+      dataset (<code>with_inputs</code>).</li>
+      <li><code>outcome_counts_elsewhere</code>: the findings on data the paper deposited in another archive
+      (<code>elsewhere</code>).</li>
+      <li><code>outcome_counts_links</code>: the registry's checks that the dataset is the paper's data
+      (<code>kind</code> is <code>link</code>). These are not findings of the paper.</li>
+    </ul>
+    <p>The <code>outcome_counts</code> of a paper, of an attempt in the index, of a result in a paper's file and
+    of a person are the first three groups together: every finding of the paper, wherever its data are. The
+    <code>outcome_counts</code> of a dataset in the index are the first group alone. A current attempt is the
+    latest attempt on a paper for a dataset. An attempt that was set aside (<code>deprecated</code>) counts in no
+    total.</p></div>
+  {worked}
+  <h2 class="section-head" id="stability">Stability</h2>
+  <div class="grid2">
+    <div class="panel"><h2>Addresses</h2>
+      <p>The five addresses under <a href="#files">Files</a> are meant to stay. An attempt's file stays at its
+      address when a later attempt replaces it, and its <code>current</code> turns <code>false</code>.</p>
+      <p>Two earlier addresses are kept for the sites that read them. A DANDI dataset with an attempt also has its
+      file at <code>api/dandiset/&lt;id&gt;.json</code>, with the fields from <code>dataset</code> to
+      <code>badges</code> and no others. <code>registry.json</code>, which once held every record in one file,
+      now holds only the addresses of the index and of the other files.</p></div>
+    <div class="panel"><h2>Fields</h2>
+      <p>The fields in the tables on this page are meant to keep their names, their types and their meanings. The
+      schemas mark each of them as required, apart from those marked optional. A test in the registry validates
+      every file of a build against its schema, and fails when a build writes a field that the schemas do not
+      describe.</p>
+      <p>Fields may be added, and a vocabulary may gain a value. A reader should ignore a field it does not know,
+      and should treat a value it does not know as it treats <code>other</code>.</p></div>
+    <div class="panel"><h2>Updates</h2>
+      <p>The site is built again on every change to the registry, so the files change when an attempt, a claims
+      file or a paper is merged. The <code>generated</code> field of each file is the time of the registry's
+      latest change in that build, in UTC. Two files with the same <code>generated</code> describe the same
+      state of the registry.</p>
+      <p>Counts can go down as well as up: a newer attempt replaces an older one, and an attempt can be set
+      aside.</p></div>
+    <div class="panel"><h2>Limits</h2>
+      <p>The files under <code>data/</code> feed the site's own lists and may change without notice. The objects
+      that the tables leave undescribed (<code>statistics</code>, <code>entries</code>, <code>agent</code>,
+      <code>runner</code>, <code>missing_datasets</code>) follow the
+      <a href="{PROTOCOL_REPO_URL}/tree/main/schemas">schemas of the source records</a>.</p></div>
+  </div>
+  <div class="panel contact-panel" id="bulk"><h2>Bulk use, badges and questions</h2>
+    <p>For every record at once, clone the <a href="{REPO_URL}">registry's repository</a>. It holds the source
+    records as YAML and JSON files (<code>attempts/</code>, <code>claims/</code>, <code>papers/</code>,
+    <code>targets/</code>), the notebooks of every attempt (<code>entries/</code>) and the agents' transcripts
+    (<code>transcripts/</code>).</p>
+    <p>To show a badge for a dataset, a paper or a person, see <a href="{BADGES_DOC_URL}">Badges</a>. To ask a
+    question or report a problem with these files, open an <a href="{ISSUES_URL}">issue in the registry</a>.</p></div>
+</main>'''
+    return shell(data, f"The registry as JSON · {SITE_NAME}", root, "api", body, path="api/",
+                 description="The Encore registry's JSON files: an index and one file for each dataset, paper, "
+                             "attempt and person, with every field, the vocabularies, schemas and worked examples.")
 
 
 ABOUT_STEPS = [
@@ -5500,7 +5990,7 @@ def build(data: dict, output: Path) -> None:
     for sub, page in (("registry", page_overview), ("journals", page_journals),
                       ("institutions", page_institutions), ("funders", page_funders), ("labs", page_labs),
                       ("archives", page_archives), ("check", page_check), ("runners", page_runners),
-                      ("contact", page_contact)):
+                      ("contact", page_contact), ("api", page_api)):
         (output / sub).mkdir(exist_ok=True)
         (output / sub / "index.html").write_text(page(data))
     (output / "institutions" / "details").mkdir(exist_ok=True)
@@ -5724,6 +6214,8 @@ def write_api(data: dict, output: Path) -> None:
     caution = CAUTION + " It may be a failure of the attempt."
     current_ids = {a["id"] for atts in current_attempts(data).values() for a in atts}
     (output / "api" / "attempts").mkdir(parents=True, exist_ok=True)
+    # The schemas of these files, beside them, each at the address its `$id` names.
+    shutil.copytree(API_SCHEMAS, output / "api" / "schemas", dirs_exist_ok=True)
     attempts, seen = [], set()
     for a in sorted(data["attempts"], key=lambda a: (a["date"], a["id"])):
         if a["id"] in seen:
@@ -5775,7 +6267,7 @@ def write_api(data: dict, output: Path) -> None:
         "generated": data["records_updated"], "caution": caution,
         "files": {k: SITE_URL + v for k, v in API_FILES.items()},
         "repository": REPO_URL, "license": f"{REPO_URL}/blob/main/LICENSE-data",
-        "docs": BADGES_DOC_URL,
+        "docs": API_DOCS_URL, "schemas": {k: f"{API_SCHEMAS_URL}{k}.schema.json" for k in API_KINDS},
         "datasets": datasets, "papers": papers, "attempts": attempts, "authors": authors,
     }, indent=1) + "\n")
     (output / "registry.json").write_text(json.dumps({
@@ -5787,7 +6279,7 @@ def write_api(data: dict, output: Path) -> None:
         "bulk": ("For every record at once, clone the git repository. Its records are in the public domain (CC0), "
                  "as YAML and JSON files."),
         "license": f"{REPO_URL}/blob/main/LICENSE-data",
-        "docs": BADGES_DOC_URL,
+        "docs": API_DOCS_URL,
     }, indent=1) + "\n")
 
 
@@ -5850,7 +6342,7 @@ def sitemap(data: dict) -> str:
     pages = [(p, data["generated"][:10])
              for p in ("", "registry/", "journals/", "institutions/", "institutions/details/", "funders/", "labs/", "archives/", "check/",
                        "runners/", "contact/", "method/",
-                       "pipeline/")]
+                       "pipeline/", "api/")]
     pages += [(f"{kind}/", data["generated"][:10]) for kind in INDEX_LISTS]
     pages += [(page_of(d), max(a["date"] for a in atts)) for d, atts in current_attempts(data).items()]
     pages += [(page_of(d), data["generated"][:10]) for d in claims_only(data)]

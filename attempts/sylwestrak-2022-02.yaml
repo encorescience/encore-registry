@@ -1,0 +1,1072 @@
+schema_version: 3
+id: sylwestrak-2022-02
+datasets:
+- archive: dandi
+  id: "000302"
+  version: 0.260825.0031
+  doi: 10.48324/dandi.000302/0.260825.0031
+  relation: primary
+paper: doi:10.1016/j.cell.2022.08.019
+date: 2026-12-10
+entry: sylwestrak-2022
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/48630526706
+inputs:
+- what: The Allen CCF structure tree structure_tree_safe_2017.csv that the units' region ids refer to, used to name
+    and group the regions (claim ccf-region-link).
+  source: https://github.com/cortex-lab/allenCCF at commit e5a57fe7e1c9fb333fec51c29a8471131c233a76
+- what: The processed fiber photometry data of Figures 2 to 4 (FP/StandardTask and FP/WithheldRewards) and the
+    figure scripts whose windows and selections the photometry claims follow (photometry_elsewhere.ipynb).
+  source: https://github.com/SylwestrakLab/HbRewardCellTypes at commit a4e5ad1ca37fd33f1c3c2cdc993e9cef8e68f442
+- what: The paper's electrophysiology analysis code, read for the method details the claims file takes from it (unit
+    selection, tagging, windows, z-scoring, ramping, bootstrap, recovery, the session lists of the three cohorts);
+    no data were taken from it.
+  source: https://github.com/youngju-jo/YJ_neuropixels at commit 4c74ea3
+outcomes:
+- claim: ccf-region-link
+  outcome: reproduced
+  notebook: reproduce_sylwestrak_2022.ipynb
+  output: claim:ccf-region-link
+  notes: All 10548 units of the 32 files have a region id in structure_tree_safe_2017.csv, and for all of them the
+    acronym the tree gives equals the location the electrodes table stores for the unit's channel_index. No channel
+    index falls outside the electrodes table.
+- claim: fig5jk-ephys-yield
+  outcome: reproduced
+  notebook: reproduce_sylwestrak_2022.ipynb
+  output: claim:fig5jk-ephys-yield
+  measured:
+  - 7
+  - 18
+  - 6099
+  - 29
+  - 25
+  notes: The 18 files described as MHb-targeted optotagging sessions come from 7 mice and match the Tac1 list of
+    cohort_MHb.m. Under reading (a), all units passing Q (isi_violation below 0.5, rate above 0.2 Hz), they hold 6099
+    units, the paper's number exactly; reading (b), MH and LH only, gives 1946. Tagged units (salt_p below 0.01 and
+    spike probability above 0.2) number 29 in MH and 25 in LH, the paper's numbers, whether the stored SALT values or
+    values re-computed from the pulse tables are used. Without the ISI criterion the count is 6692.
+- claim: figs5b-septum-yield
+  outcome: reproduced
+  notebook: reproduce_sylwestrak_2022.ipynb
+  output: claim:figs5b-septum-yield
+  measured:
+  - 2181
+  - 10
+  - 10
+  notes: The 10 septum-targeted files come from 10 mice. Under reading (a) 2181 units pass Q, the paper's number
+    exactly; reading (b), MSC, TRS and LSX with their substructures, gives 1247.
+- claim: fig5n-tac1-mhb-ramping
+  outcome: reproduced
+  notebook: reproduce_sylwestrak_2022.ipynb
+  output: claim:fig5n-tac1-mhb-ramping
+  notes: For the 29 tagged Tac1 MHb units (6 sessions, 5 mice) the mean z-scored rate in the 2 s before the cue over the
+    last 71 rewarded trials rises by 0.0035 z per trial (95% CI 0.0027 to 0.0044), with the code's p = 4.5e-16 against
+    the paper's 4.6e-16 (regression p 2.0e-12). 11 of the 29 units ramp up singly and 2 down. Variants, all rewarded
+    trials z-scored slope 0.0026 (p = 4.6e-16); spikes/s over the last 71 trials 0.013 (p = 3.9e-05); spikes/s over all
+    rewarded trials -0.0008 (p = 0.80). By mouse the population slope is positive in 4 of 5 mice (ANM_0174, 4 units,
+    -0.0025).
+  deviations:
+  - The paper's processed session files are not in the dandiset; spike counts in the 10 ms bins of the code are
+    counted from the NWB spike times with the code's bin centres (bins 200 to 400 of the -4 to 7 s axis).
+- claim: fig5n-tac1-lhb-no-ramping
+  outcome: reproduced
+  notebook: reproduce_sylwestrak_2022.ipynb
+  output: claim:fig5n-tac1-lhb-no-ramping
+  notes: For the 25 tagged Tac1 LHb units (9 sessions, 4 mice) the population slope over the last 71 rewarded trials is
+    0.00073 z per trial (95% CI -0.00015 to 0.0016) with p = 0.102, the paper's 0.10, not significant at 0.05. The
+    variants are not significant either (all rewarded trials p = 0.14, spikes/s 0.80 and 0.21). Singly, 4 units ramp up
+    and 8 down.
+- claim: fig5o-tac1-mhb-ramp-up-dominates
+  outcome: reproduced
+  notebook: reproduce_sylwestrak_2022.ipynb
+  output: claim:fig5o-tac1-mhb-ramp-up-dominates
+  notes: Up, down and not significant by population, tagged Tac1 MHb 11, 2, 16 (29 units); MHb 277, 227, 457; tagged
+    Tac1 LHb 4, 8, 13; LHb 248, 212, 525; PVT 364, 263, 594; MSC 29, 80, 203; TRS 8, 25, 85. Every population has both
+    directions, and among tagged Tac1 MHb units up outnumber down more than twice, so both readings of "greatly" hold
+    (binomial test of 11 against 2, p = 0.022).
+  deviations:
+  - MSC and TRS are grouped with their substructures in the CCF tree (region_update_MHb.m groups regions this way);
+    PVT is CCF id 149, as the code's comment gives it. The claims header says region_update_MHb.m groups PVT into MTN;
+    MTN with its substructures, a variant, holds the same 1221 units with the same counts.
+- claim: fig7g-perturbation-recovery
+  outcome: reproduced
+  notebook: reproduce_sylwestrak_2022.ipynb
+  output: claim:fig7g-perturbation-recovery
+  notes: Of 588 MH units passing Q in the 4 perturbation sessions (25, 48, 43 and 30 perturbation trials), 25 are tagged
+    and 23 of them (0.92) have a significant increase in the first 0.5 s window; their recovery times are 0.5 to 5.0 s
+    (median 1.0 s) by the code's convention. Of 563 untagged units 173 are modulated, 58 with a significant increase
+    and 131 with a significant decrease in some window. Among the 173, 0.45 return to baseline only from 1 s or later
+    (the start of the recovering window), above the 10% and 25% readings of "substantial". The code's convention (window
+    index times 0.5 s) gives 0.96, but it assigns 1.0 s to every unit significant only in the first window, so it does
+    not measure the length of the return. All modulated units, tagged included, give 0.46 and 0.96. No unit fails to
+    recover within 7 s.
+  deviations:
+  - The signed-rank tests follow MATLAB's signrank (exact below 16 trials, normal approximation with continuity
+    correction above); the Benjamini-Hochberg step is implemented in the helper, as fdr_bh with 'pdep'.
+  - The recovery time is reported both by the code's convention (window index x 0.5 s) and by the start of the window
+    that begins the recovered run; the outcome is the same under both.
+- claim: fig7h-rewarded-trials-integrate
+  outcome: not_reproduced
+  notebook: reproduce_sylwestrak_2022.ipynb
+  output: claim:fig7h-rewarded-trials-integrate
+  measured:
+  - 1078
+  - 4
+  - 2
+  notes: Reading (b), all units passing Q in the 4 perturbation sessions, gives 1078 neurons, the paper's count (reading
+    (a), MH only, 588), from 2 mice. On rewarded trials (158, 176, 231 and 117 per session) the mean change from -2 to 0
+    s to 5 to 7 s after the cue is -0.0030 z (bootstrap SD 0.0114), and 0.57 of the 100 resampled means are at or below
+    zero, against the 0.05 the claim needs. Under the seeds plus 1000 to 4000 the fraction is 0.55 to 0.61; for MH units
+    0.54 to 0.69, and in spikes/s 0.56 to 0.73. As a variant, not a reading of the claim, the same test on the 18
+    MHb-targeted sessions (6099 units) finds a positive change (mean 0.023 z, no resampled mean at or below zero; with
+    the perturbation sessions added, 7177 units, 0.018 z);
+    MHb_analysis.m loads the Tac1 and perturbation cohorts together for its PSTH plots, so the figure's rewarded curve
+    may come from more sessions than the legend's 4, which the data cannot settle. Other selections within the
+    perturbation sessions do not integrate either, the 25 tagged MH units (mean -0.021 z, 0.82 of resampled means at
+    or below zero) or the sessions one by one (all units, fractions 1.00, 0.02, 0.05 and 1.00).
+  deviations:
+  - Per-trial values are spike counts in the code's 10 ms bins (centres -2.00 to 0.00 s and 5.00 to 7.00 s, from
+    window_time2idx.m), z-scored with the session statistics of process_session_MHb.m; the bootstrap draws use numpy's
+    generator with the claim's seed in place of MATLAB's randsample.
+- claim: fig7h-no-integration-unrewarded-perturbation
+  outcome: not_reproduced
+  notebook: reproduce_sylwestrak_2022.ipynb
+  output: claim:fig7h-no-integration-unrewarded-perturbation
+  notes: With the 1078 units of fig7h-rewarded-trials-integrate, perturbation trials show no change (mean 0.0019 z, SD
+    0.0090; fractions at or below and at or above zero 0.40 and 0.60), but unrewarded trials do (mean 0.0137 z, SD
+    0.0068), with 0.03 of resampled means at or below zero, below 0.05; under the five seeds 0.02 to 0.03. In spikes/s,
+    a variant, the unrewarded fraction is 0.05 to 0.14 over the five seeds, and for MH units with z-scores 0.02 to 0.07.
+    The unrewarded trials number 20, 32, 37 and 29 per session.
+- claim: fig7i-baseline-ramps-despite-perturbation
+  outcome: reproduced
+  notebook: reproduce_sylwestrak_2022.ipynb
+  output: claim:fig7i-baseline-ramps-despite-perturbation
+  notes: With all 1078 units, the pre-perturbation mean is -0.078 z (bootstrap SD 0.035) in the early half and 0.129 z
+    (SD 0.106) in the late half; the difference, 0.207, exceeds the sum of the SDs, 0.141. The fraction of iterations
+    with post above pre is 0.56 (early) and 0.50 (late). Under the five seeds the difference is 0.195 to 0.216 against
+    margins of 0.132 to 0.145, and the fractions 0.50 to 0.69. MH units only give 0.191 to 0.206 against 0.176 to
+    0.188. Perturbation trials per half are 14 and 11, 25 and 24, 22 and 22, 13 and 18.
+  deviations:
+  - The claim does not name the units; those of fig7h-rewarded-trials-integrate, on which it depends (all units passing
+    Q), are used, and MH units are shown as a variant with the same outcome.
+- claim: fig2f-th-cue
+  outcome: reproduced
+  notebook: photometry_elsewhere.ipynb
+  output: claim:fig2f-th-cue
+  notes: For the 5 TH mice of Th6.mat the two-way repeated measures ANOVA (epoch by outcome) gives an epoch effect with
+    p = 0.022 (F = 13.1), and post-cue exceeds pre-cue for correct (0.470 against 0.292% dF/F), incorrect (0.394 against
+    0.194) and omitted trials (0.339 against 0.103). 14 of the 15 mouse and outcome changes are positive.
+  deviations:
+  - The ANOVA, which Fig2_FPplots.m exports to Prism, is run with statsmodels' AnovaRM on the per-mouse values the
+    script computes.
+- claim: fig2f-chat-precue
+  outcome: not_reproduced
+  notebook: photometry_elsewhere.ipynb
+  output: claim:fig2f-chat-precue
+  notes: ChAT pre-cue correct against incorrect has p = 0.059 under reading (a), paired t uncorrected, and 0.216 under
+    (b), Holm-Sidak; Table S1 gives 0.01. Under (a) TH and Tac1 also have a significant pre-cue comparison (correct
+    against omitted, 0.033 and 0.039; Table S1 0.07 and 0.08); under (b) none does. The uncorrected correct against
+    incorrect p-values of TH (0.36) and Tac1 (0.26) equal Table S1's. Calb1 has no pre-cue outcome effect (p = 0.996);
+    LHb has one (p = 0.009, Greenhouse-Geisser 0.027).
+  deviations:
+  - The Holm-Sidak family is taken as the four cue comparisons of Table S1 for each cell type (pre and post, correct
+    against incorrect and against omitted).
+- claim: fig2g-post-poke-outcome
+  outcome: partially_reproduced
+  notebook: photometry_elsewhere.ipynb
+  output: claim:fig2g-post-poke-outcome
+  notes: The epoch by outcome interaction has p = 0.019 for TH and 0.003 for Tac1, but 0.159 for ChAT. Post-poke, correct
+    differs from incorrect for TH (p = 0.014), Tac1 (0.002) and ChAT (0.026 uncorrected, 0.052 Holm-Sidak), not for LHb
+    (0.072). Pre-poke only Tac1 differs (p = 0.037; others 0.07 to 0.49), as the claim says. The parts for TH and Tac1
+    and the pre-poke part hold; ChAT's interaction and the LHb post-poke difference do not. These two are the parts
+    Table S1 also tests with omitted trials, which have no poke trace in the files (0 of 741, 1027, 872, 644 and 657
+    omitted trials of TH, Tac1, ChAT, Calb1 and LHb, in the stored matrices and in the nested data struct), so the
+    correct against omitted comparisons and the three-outcome ANOVA could not be run.
+  deviations:
+  - Omitted trials have no nose poke trace in any file, and Fig2_FPplots.m builds none (it takes the stored poke trace of
+    each outcome), so the outcomes compared are correct and incorrect; with premature trials as a third outcome, a
+    variant, the interaction has p = 0.002 (TH), 0.0002 (Tac1), 0.062 (ChAT) and 0.030 (LHb), and with the
+    Greenhouse-Geisser correction 0.011, 0.002, 0.107 and 0.063.
+- claim: fig2h-reward-modulation
+  outcome: reproduced
+  notebook: photometry_elsewhere.ipynb
+  output: claim:fig2h-reward-modulation
+  notes: Paired t tests of -1 to 0 s against 0 to 4 s from port entry on correct trials give TH p = 0.0010, Tac1 0.0082
+    and ChAT 0.0066, and Calb1 0.55 and LHb 0.16. The mean TH trace peaks 0.37 s before entry, Tac1 rises to a peak 2.9 s
+    after it (from -1.24 to 1.59% dF/F) and ChAT falls (0.10 to -0.22%), the dynamics the statement describes.
+- claim: fig2jk-approach-consumption
+  outcome: reproduced
+  notebook: photometry_elsewhere.ipynb
+  output: claim:fig2jk-approach-consumption
+  notes: TH rises on approach by 0.72% dF/F (FDR p = 0.045) and Tac1 during consumption by 1.78% (FDR p = 0.0125). The
+    other entries of the legend are TH consumption -0.95% (FDR p = 0.004), Tac1 approach -0.38% (0.045) and ChAT
+    consumption -0.23% (0.0125), all significant as the legend has them.
+- claim: figs2gh-tac1-head-entry-kinetics
+  outcome: partially_reproduced
+  assumed: true
+  notebook: photometry_elsewhere.ipynb
+  output: claim:figs2gh-tac1-head-entry-kinetics
+  measured:
+  - 0.247
+  - 1.435
+  - 0.544
+  - 4.28
+  notes: Under reading (b), unrewarded entries (811 head entries of non-correct trials, 7 mice) reach 63% of their peak in
+    0.25 s and fall to 37% in 0.54 s after it; rewarded entries take 1.44 s to rise and have not fallen to 37% when the
+    trace ends, 4.28 s after their peak (recorded as 4.28, a lower bound). Unrewarded is faster for both, the order the
+    paper reports, but no value is within tolerance of 0.22, 2.29, 1.32 and 2.26 s. Reading (a) is not evaluated by
+    these data, as three of the four exponential fits give a time constant longer than the segment they are fitted on
+    (rise 1454 s on 0.40 s and 9 samples, unrewarded; rise 3.74 s on 2.72 s and decay 21152 s on 4.28 s, rewarded); only
+    the unrewarded decay (0.97 s) lies within its segment. An earlier run of the same code gave 4715 s and 8378 s for
+    the two longest, as fits the data do not constrain can.
+  deviations:
+  - Assumed, as the paper gives no method for the time constants, that rise and decay are measured on the mean over mice
+    of each mouse's mean z trace, from the value at entry, with the peak taken in 0 to 7 s after entry. The question is
+    put to the authors (findings).
+  - Unrewarded entries are the head-entry sync of incorrect, omitted and premature trials, as Fig2_FPplots.m drops it for
+    correct trials; rewarded entries are the reward sync of correct trials.
+- claim: fig3b-cue-shortens-latency
+  outcome: reproduced
+  notebook: photometry_elsewhere.ipynb
+  output: claim:fig3b-cue-shortens-latency
+  notes: In the 25 animals of the legend (TH 4, Tac1 7, ChAT 5, Calb1 5, LHb 4; 4270 correct trials) the light effect of
+    the two-way repeated measures ANOVA has p = 0.0013 (F = 13.2), and the mean latency is 1.55 and 1.64 s with the light
+    on against 3.13 and 8.91 s with it off. The reward effect (p = 0.006) and interaction (0.004) are significant too, as
+    the legend reports. The three other mice of the LHb file have no latency values, so the "all 28" run holds the same
+    25 animals and is not a separate test.
+    Latencies reach 526 s, so the per-animal means carry outliers; the trial medians are 1.30 s (light on) and 1.44 s.
+  deviations:
+  - The LHb animals are m417 to m420, the 4 that make the legend's 25; Fig3_FPplots.m loads all 7 mice of LHbCombo10.mat.
+- claim: fig3c-th-cue-not-reward
+  outcome: reproduced
+  assumed: true
+  notebook: photometry_elsewhere.ipynb
+  output: claim:fig3c-th-cue-not-reward
+  notes: For the 4 TH mice, consumption shows no type effect (ANOVA p = 0.17). In the approach window the types differ
+    (p = 0.0004, Greenhouse-Geisser 0.015). By the two-stage FDR method of Benjamini, Krieger and Yekutieli all four
+    light-on against light-off pairs are significant, so reading (i), the same-reward pairs, and (ii), all four pairs,
+    both hold, and rewarded against withheld with the same light is not significant, as the claim says. By
+    Benjamini-Hochberg three of the four light pairs are significant (FDR p 0.0013 to 0.031) and L+NoR against NoL+NoR is
+    not (FDR p = 0.063, uncorrected 0.042), so neither reading holds; rewarded against withheld is not significant (FDR p
+    0.34 and 0.50). The outcome rests on the FDR method. The z-score variant gives the same pattern under each method
+    (L+NoR against NoL+NoR Benjamini-Hochberg p = 0.056).
+  deviations:
+  - Assumed, as the paper does not name the FDR method after the repeated measures ANOVA (Figure 3 legend, "One-way
+    ANOVA with repeated measures and FDR correction") and the statistics were run in Prism (Fig3_FPplots.m, "Export
+    Stats for Prism"), that it is Prism's default, the two-stage step-up method of Benjamini, Krieger and Yekutieli, over
+    the six paired t tests. Benjamini-Hochberg, the method Fig2_FPplots.m uses for Figure 2J and 2K, is shown as well and
+    gives partially_reproduced. The question is put to the authors (findings).
+  - The criterion's "light-on types exceed light-off types" is read two ways, stated in the notebook before the result.
+- claim: fig3d-tac1-withheld
+  outcome: reproduced
+  assumed: true
+  notebook: photometry_elsewhere.ipynb
+  output: claim:fig3d-tac1-withheld
+  notes: Tac1 cued withheld trials (L+NoR) have the largest consumption change, +7.0% dF/F against 1.4 to 2.9% for the
+    other types, in all 7 mice (ANOVA p = 0.0001, Greenhouse-Geisser 0.0085). ChAT has no trial type effect with the
+    Greenhouse-Geisser correction (F(3, 12) = 3.64, epsilon 0.50, p = 0.098) and has one without it (p = 0.045), so the
+    absence the claim states holds with the correction and not without it; the outcome rests on the correction. In z
+    scores, a variant, ChAT has a type effect under both (p = 0.012 and 0.036); Fig3_FPplots.m exports z scores to Prism
+    (finding 9), so on the values the script sent to Prism the ChAT absence fails under either correction, and the
+    outcome holds only under the claims file's dF/F reading of the legend together with the assumed correction. Calb1
+    types differ without the correction
+    (p = 0.031) and not with it (0.099); one pair survives FDR by both methods (L+NoR against NoL+NoR, 0.31%,
+    Benjamini-Hochberg p = 0.046).
+  deviations:
+  - Assumed, as the legends name a "repeated measures correction" (Figure 2) and a "One-way ANOVA with repeated
+    measures" (Figure 3) without saying which, and the statistics were run in Prism, that the ANOVA carries the
+    Greenhouse-Geisser sphericity correction Prism offers for repeated measures. The uncorrected ANOVA is shown as well
+    and gives partially_reproduced. The question is put to the authors (findings).
+- claim: fig3jk-tac1-lhb-withheld
+  outcome: reproduced
+  notebook: photometry_elsewhere.ipynb
+  output: claim:fig3jk-tac1-lhb-withheld
+  notes: In all 7 LHb-targeted Tac1 mice (Int-LHb27.mat, 2288 correct trials, 467 withheld) the withheld change is
+    positive (1.22 to 3.62 z) and larger than the rewarded change. The rewarded change, mean 0.167 z, is not above zero
+    by the one-sample t test (two-sided p = 0.10, one-sided 0.052).
+- claim: fig4bc-tac1-ramping-photometry
+  outcome: partially_reproduced
+  notebook: photometry_elsewhere.ipynb
+  output: claim:fig4bc-tac1-ramping-photometry
+  notes: Tac1 late (correct trials 36 to 40) exceeds early (first 5) in 5 of 7 mice, late 1.09 against early 0.23 z, paired p =
+    0.026, but not after FDR across the six cohorts of Figure 4C (p = 0.078) or the five the script loops over (0.065),
+    which the criterion requires, nor by the two-stage FDR method of Benjamini, Krieger and Yekutieli over either family.
+    TH (FDR 0.53), Tac1 LHb (0.24) and ChAT (0.078) are not significant, as the claim says;
+    ChAT decreases (uncorrected p = 0.034) and Calb1 increases (0.039). The code's TH window (-1 to 0 s) gives TH p =
+    0.77. TH and ChAT have 4 of 5 mice with both windows, LHb 6 of 7.
+  deviations:
+  - The FDR family is the six cohorts of Figure 4C (TH, Tac1, ChAT, Calb1, LHb, Tac1 LHb); the five of Fig4_FPplots.m
+    give the same outcome. The paper does not name the FDR method and Fig4_FPplots.m runs no test; Benjamini-Hochberg
+    and the two-stage method of Benjamini, Krieger and Yekutieli give the same outcome.
+- claim: figs4-tac1-trial-history
+  outcome: reproduced
+  assumed: true
+  notebook: photometry_elsewhere.ipynb
+  output: claim:figs4-tac1-trial-history
+  notes: With the immediately preceding trial, current withheld trials average 1.37 z after a rewarded trial against 0.70
+    after a withheld one (220 and 35 trials; t test p = 0.0038, rank-sum 0.0022), and current rewarded trials 0.56
+    against 0.33 (708 and 182; p = 0.0006 and 0.0005). With the preceding correct trial p is 0.0016 to 0.018. The window
+    (FWHM of the mean response) is 0.27 to 4.72 s after entry. 1780 correct trials from stages 0 and 4 of TacRewLight.mat
+    enter; the legend gives 2860 trials. In every mouse the difference is positive for both current outcomes.
+  deviations:
+  - Assumed, as the paper does not define them, that the FWHM window is that of the mean z trace of all correct trials
+    (mean over mice), measured from the value at entry, and that rewarded means reward delivered (codes 1 and 3) on
+    correct trials. Both readings of the previous trial (immediately preceding, kept when correct; preceding correct)
+    are run and agree. The question is put to the authors (findings).
+  - The Methods say the data were pooled from stages 4 to 6; the repository's file holds stages 0 and 4 (1249 and 531
+    correct trials), all used, and the trial count differs from the legend's 2860.
+- claim: fig1-starmap-clusters
+  outcome: blocked
+  blocked_by: other
+  notes: The paper gives NeMO:9ACQ8G1 and links https://assets.nemoarchive.org/dat-9ACQ8G2. The first identifier does not
+    resolve (the NeMO API returns 404 for dat-9acq8g1); the second is a collection named for the paper whose record lists
+    no files and no manifest (manifest_file_urls is empty, "Total files" blank), checked on 2026-12-10. There are no
+    STARmap data to test.
+- claim: fig1i-ish-overlap
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The quadruple in situ hybridization images and counts are not in the dandiset, which holds only
+    electrophysiology, nor in the photometry repository; the paper deposits them nowhere.
+- claim: figs2j-chat-epm
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The elevated plus maze photometry is not in the dandiset, and the photometry repository holds only the
+    standard task and withheld reward files of Figures 2 to 4.
+- claim: fig3h-serotype-tropism
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The histological counts of GCaMP+ neurons in MHb and LHb are not in the dandiset or the photometry repository.
+- claim: figs3-th-learned-cue
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The free reward, reward size and reversal photometry sessions are not in the dandiset; the photometry
+    repository holds stage 6 standard task files and withheld reward files (rewardDur codes 0 to 3 only).
+- claim: figs3b-tac1-reward-size
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The reward size sessions (none, 10 and 20 ul) are not in the dandiset or the photometry repository, whose
+    files code only light and reward delivery.
+- claim: fig4j-tac1-inhibition-behavior
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The head-fixed two-port inhibition behaviour and the real time place preference data are not in the dandiset
+    or the repositories the paper links.
+- claim: fig5-imaging-task-modulated
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The two-photon imaging of Tac1 and TH MHb neurons is not in the dandiset, which holds only Neuropixels data, and
+    is deposited nowhere the paper names.
+- claim: fig5eg-imaging-population-ramp
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the two-photon imaging, which is not public (see fig5-imaging-task-modulated).
+- claim: fig5fh-imaging-responsive-fraction
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the two-photon imaging, which is not public (see fig5-imaging-task-modulated).
+- claim: fig6c-line-vs-point-attractor
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The trLFADS models are fit to the two-photon imaging, which is not public; the modeling repository the paper
+    links (google-research/computation-thru-dynamics) holds generic tutorials, not this paper's models.
+- claim: figs6e-reward-input-shifts
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig6c-line-vs-point-attractor, whose imaging data and models are not public.
+- claim: fig7j-in-silico-reward-probability
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig6c-line-vs-point-attractor, whose imaging data and models are not public.
+- claim: fig7k-photometry-reward-probability
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The Tac1 MHb photometry at reward probabilities 0.8 and 0.5 is not in the dandiset. The photometry
+    repository's Tac1 MHb standard task file holds only reward probability 1 (Tac6.mat); its 0.8 and 0.5 sessions are of
+    LHb-targeted Tac1 mice (Int-LHb27.mat) and nonspecific LHb mice (LHbCombo10.mat), not the population of Figure 7K.
+findings:
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: In the 4 perturbation sessions the laser pulses of the perturbation trains (15 per trial, 30 Hz from the
+    trial onset) are stored in the stim table with power, width and frequency 0 and with stop_time equal to start_time,
+    although the table describes power as the analog voltage input and width in seconds. The stimblock tables also hold
+    5 rows of -1 values per session with no description.
+  notebook: reproduce_sylwestrak_2022.ipynb
+  output: finding-perturbation-pulses
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: sub-ANM-0174_ses-20210910 is named "+ogen" and holds an OptogeneticSeries like the optotagging sessions,
+    but has no pulse tables, and all 281 units have NaN optotagging metrics; nothing in the file says that no tagging
+    was done or why.
+  notebook: reproduce_sylwestrak_2022.ipynb
+  output: finding-no-tagging-file
+- kind: selection_undocumented
+  about: data
+  severity: minor
+  statement: The units tables hold every sorted unit above 0.2 Hz, 10548 in all, including 1190 that the paper does not
+    count as single units (isi_violation 0.5 or more). The columns are described only as "QC metric", and nothing in the
+    files or the dandiset gives the paper's selection; with it the counts match the paper's exactly.
+  notebook: reproduce_sylwestrak_2022.ipynb
+  output: finding-unit-selection
+- kind: data_missing
+  about: data
+  severity: minor
+  statement: The trials tables hold only non-premature trials (types 0 to 3), with start_time equal to stop_time (both
+    the cue onset); the premature trials, the cue offset and the trial ends are not in the files, and the table's
+    description ("trials table") does not say that premature trials were removed.
+  notebook: reproduce_sylwestrak_2022.ipynb
+  output: finding-trials-table
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: The units' region is an integer described as the "id" column of structure_tree_safe_2017.csv, a file the
+    dandiset neither holds nor links; the electrodes table's x, y, z and location columns are all described as "my
+    description", and no coordinate has a unit.
+  notebook: reproduce_sylwestrak_2022.ipynb
+  output: finding-region-metadata
+- kind: other
+  about: paper
+  statement: The STARmap data are cited as NeMO:9ACQ8G1 with a link to https://assets.nemoarchive.org/dat-9ACQ8G2. The
+    first identifier does not exist on NeMO, and the second is a collection named for the paper whose record lists no
+    files, so the STARmap data of Figure 1 are not public.
+- kind: methods_unavailable
+  statement: Figure S2 reports tau on and tau off of Tac1 responses to rewarded and unrewarded head entries (0.22 against
+    2.29 s, 1.32 against 2.26 s), but neither the Methods nor the photometry code say how they were computed. Question
+    for the authors, were they exponential fits or rise and decay times, on which trace (mean over mice or trials, z or
+    dF/F), from which baseline, and over what window? On the repository's data a 63% and 37% reading gives 0.25 and 0.54
+    s for unrewarded entries and 1.44 s and more than 4.3 s for rewarded ones, and exponential fits do not converge to a
+    time constant.
+- kind: methods_unavailable
+  statement: Figure S4 computes the mean z score "during the time window corresponding to the full width at half max"
+    and splits trials by the previous trial's reward, without saying whose response defines the window, from which
+    baseline, or whether the previous trial is the immediately preceding one or the preceding correct one. Question for
+    the authors, which were used? The result holds under both previous-trial readings with the window taken from the mean
+    response of all correct trials.
+- kind: code_mismatch
+  statement: The Figure 3C to 3G legend gives the right panels as %dF/F, but Fig3_FPplots.m stashes and exports z scores
+    for them; and the legend counts 4 LHb animals, while the script loads all 7 mice of LHbCombo10.mat, 3 of which ran
+    at reward probability 0.5 with no latency values.
+- kind: selection_undocumented
+  about: paper
+  statement: The Figure S4 legend gives 2860 trials from 7 Tac1 mice, and the Methods say the data were pooled from
+    stages 4 to 6, but the repository's TacRewLight.mat holds 3796 trials (1780 correct) from stages 0 and 4; the
+    selection behind 2860 is not described.
+- kind: methods_unavailable
+  about: paper
+  statement: The legends of Figures 2 and 3 give "Two-way ANOVA with repeated measures correction" and "One-way ANOVA with
+    repeated measures and FDR correction", run in Prism, without naming the sphericity correction or the FDR method.
+    Question for the authors, was the Greenhouse-Geisser correction applied, and was the FDR method Prism's two-stage
+    method of Benjamini, Krieger and Yekutieli or Benjamini-Hochberg? Two outcomes depend on it, the ChAT trial type
+    effect of Figure 3D (p = 0.045 uncorrected, 0.098 corrected) and the TH light-on against light-off comparison L+NoR
+    against NoL+NoR of Figure 3C (significant by the two-stage method, Benjamini-Hochberg p = 0.063); this attempt
+    assumed the Greenhouse-Geisser correction and the two-stage method.
+- kind: other
+  about: paper
+  statement: Table S1 reports correct against omitted comparisons before and after the nose poke (TH below 0.001, LHb
+    below 0.01), but omitted trials have no nose poke, and none of the 3941 omitted trials of the standard task files in
+    the photometry repository has a poke trace, in the stored matrices or in the nested data struct they were built
+    from; Fig2_FPplots.m builds no other poke value for them. How the omitted-trial values at the poke were made is not
+    described.
+- kind: code_mismatch
+  found: on_prompt
+  statement: The Figure 4C legend measures every cohort 4 s after head entry into the reward port, but Fig4_FPplots.m
+    averages the TH reward responses over the 1 s before reward port entry (round((time_Win-1)*sr:(time_Win)*sr)), as its
+    header comment says, and the other cohorts over 0 to 4 s after it.
+  notebook: earlier_findings.ipynb
+  output: earlier-finding-7
+- kind: other
+  about: paper
+  found: on_prompt
+  statement: In the paper's photometry repository the standard task files of ChAT (chat6.mat, 6 of 20 sessions) and
+    nonspecific LHb (LHbCombo6.mat, 1 of 12) hold stage 5 sessions, while Fig2_FPplots.m and Fig4_FPplots.m load them as
+    protocol '6' ("Stage 6 after training") without filtering by stage. The Tac1 LHb file of the standard task
+    (Int-LHb26.mat) has rewLat NaN for all 2524 trials, so it holds no reward latencies.
+  notebook: earlier_findings.ipynb
+  output: earlier-finding-8
+- kind: methods_unavailable
+  found: on_prompt
+  statement: Questions for the authors. Which multiple comparison test follows the two-way repeated measures ANOVAs of
+    Figure 2, whose p values Table S1 gives without naming it? Which tests form the family of the FDR correction of Figure
+    4C ("All p values are FDR-corrected")? Fig2_FPplots.m exports the Figure 2F and 2G values and runs no ANOVA or
+    multiple comparison test, and Fig4_FPplots.m runs no test.
+  notebook: earlier_findings.ipynb
+  output: earlier-finding-9
+verifications:
+- date: '2026-12-10'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebooks)
+  reviewed: Round 1. The executed notebooks reproduce_sylwestrak_2022.ipynb and photometry_elsewhere.ipynb with the
+    conclusion cells and the summaries removed, the helper modules habenula.py and photometry.py and the claims file,
+    with the paper's full text. The verifier tested the helpers on synthetic inputs and checked the dandiset's S3
+    manifest for the blocked claims. It had no attempt record. Its report is
+    transcripts/sylwestrak-2022/verifier-1-report.md.
+  results:
+  - claim: ccf-region-link
+    agrees: true
+    outcome: reproduced
+    reason: Cell 18, all 10548 unit ids are in the tree, and the tree acronym equals the electrode location for 100% of
+      units.
+    response: No change.
+  - claim: fig5jk-ephys-yield
+    agrees: true
+    outcome: reproduced
+    reason: Cell 20, 18 sessions, 7 mice, 6099 units passing Q under reading (a), 29 tagged in MH and 25 in LH.
+      Re-computed SALT gives the same tags.
+    response: No change.
+  - claim: figs5b-septum-yield
+    agrees: true
+    outcome: reproduced
+    reason: Cell 22, 10 sessions, 10 mice, 2181 units under reading (a).
+    response: No change.
+  - claim: fig5n-tac1-mhb-ramping
+    agrees: true
+    outcome: reproduced
+    reason: Cell 26, slope +0.0035, p_code 4.5e-16 (paper 4.6e-16); 11 tagged units ramp up. The spikes/s, all-trials
+      variant is flat (p 0.80), so the result depends on the z-score, last-71-trials reading the claims file specifies.
+    response: No change; the notes already give the variants.
+  - claim: fig5n-tac1-lhb-no-ramping
+    agrees: true
+    outcome: reproduced
+    reason: Cell 28, p_code 0.102 (paper 0.10). All variants have p of 0.05 or more.
+    response: No change.
+  - claim: fig5o-tac1-mhb-ramp-up-dominates
+    agrees: true
+    outcome: reproduced
+    reason: Cell 30, all seven populations have both up and down units. Tagged MHb has 11 up against 2 down, so both
+      readings hold. (Problem 8) PVT is taken as CCF id 149 only, while the claims header says the code groups PVT into
+      MTN; the mixture part holds by a wide margin either way.
+    response: Added the variant with PVT as MTN and its substructures; it holds the same 1221 units and the same counts.
+      Outcome unchanged.
+  - claim: fig7g-perturbation-recovery
+    agrees: true
+    outcome: reproduced
+    reason: Cell 40, 23 of 25 tagged units rise in 0 to 0.5 s; untagged units have 58 increases and 131 decreases.
+      Recovery of 1 s or more holds in 0.96 of modulated untagged units by the code convention and 0.45 by the
+      start-of-window convention, so the 25% reading passes either way. (Problem 4) Under the code convention a unit
+      significant only in window 0 gets a recovery time of 1.0 s by construction; the 0.45 is the informative figure.
+    response: The notebook's method text, the conclusion and the notes now say that the code's convention gives 1.0 s to
+      every unit significant only in the first window, and lead with the 0.45. The helper quotes the lines of
+      stim_tau_MHb.m that set the convention. Outcome unchanged.
+  - claim: fig7h-rewarded-trials-integrate
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 34, reading (b) gives exactly 1078 units, but the bootstrap mean is about -0.003 and the fraction at or
+      below 0 is 0.55 to 0.61 over 5 seeds. MH units and spikes/s also fail. Only the MHb-targeted cohort, which is not
+      the claim's selection, integrates. Per-session bootstrap results, and results for tagged MH units, were asked for.
+    response: Added the bootstrap on the 25 tagged MH units (mean -0.021 z, fraction at or below zero 0.82) and on each
+      session alone (all units 1.00, 0.02, 0.05 and 1.00; tagged MH units 0.89, 1.00, 0.48 and 0.71). No selection
+      within the perturbation sessions integrates. The helper quotes the lines of PSTH2_MHb.m behind the weighting.
+      Outcome unchanged.
+  - claim: fig7h-no-integration-unrewarded-perturbation
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 36, on unrewarded trials (1078 units, z-score) the fraction at or below 0 is 0.02 to 0.03 in all 5
+      seeds, a significant positive integration. Perturbation trials do show no change.
+    response: No change.
+  - claim: fig7i-baseline-ramps-despite-perturbation
+    agrees: true
+    outcome: reproduced
+    reason: Cell 38, late minus early pre-cue baseline is 0.195 to 0.216, above the margin of 0.13 to 0.15, in every
+      seed. Post above pre fractions lie between 0.45 and 0.69. MH units give the same result.
+    response: The helper now quotes the half split of align_MHb.m. Outcome unchanged.
+  - claim: fig2f-th-cue
+    agrees: true
+    outcome: reproduced
+    reason: Cell 10, epoch effect p 0.022, and post-cue exceeds pre-cue for every outcome.
+    response: The ANOVA now also prints the Greenhouse-Geisser correction; the epoch factor has two levels, so its p is
+      unchanged. Outcome unchanged.
+  - claim: fig2f-chat-precue
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 12, ChAT pre-cue correct vs incorrect p is 0.059 uncorrected and 0.22 with Holm-Sidak. Uncorrected, TH
+      (0.033) and Tac1 (0.039) correct vs omitted are also below 0.05.
+    response: No change of outcome; the LHb pre-cue outcome effect is now also given with the Greenhouse-Geisser
+      correction (0.027).
+  - claim: fig2g-post-poke-outcome
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 14, the pre-poke part (only Tac1) and the TH and Tac1 interactions hold. The ChAT interaction (p 0.16)
+      and the LHb post-poke comparison (0.072) fail, so the criterion's all-parts rule is not met. (Problem 2) Omitted
+      trials are dropped from the poke analysis because their poke traces are empty, yet Table S1 reports correct vs
+      omitted at pre-poke and post-poke, so the authors must have had some poke-aligned omitted data; the LHb post-poke
+      part and the 3-outcome interaction were never run as Table S1 defines them. The notebook should show how
+      Fig2_FPplots.m builds omitted-trial poke values and what the .mat fields hold for omitted trials.
+    response: The notebook now prints, for each cohort, the omitted trials, those with a stored poke trace (none) and
+      those present in each sync of the nested data struct the stored matrices are built from (Start, Cue and LightOff
+      hold them, Poke none), and quotes Fig2_FPplots.m, which takes the stored poke trace of each outcome and builds
+      no other value. The correct against omitted comparisons and the three-outcome ANOVA cannot be run on the
+      repository's files; the notes say the two failing parts are those Table S1 also tests with omitted trials. A
+      finding about the paper (number 12) records the gap. Outcome unchanged.
+  - claim: fig2h-reward-modulation
+    agrees: true
+    outcome: reproduced
+    reason: Cell 16, TH p 0.001, Tac1 0.008, ChAT 0.007; Calb1 0.55 and LHb 0.16. The signs match the text, TH peaks at
+      -0.37 s, Tac1 rises, ChAT falls.
+    response: No change.
+  - claim: fig2jk-approach-consumption
+    agrees: true
+    outcome: reproduced
+    reason: Cell 18, TH approach +0.72 (FDR 0.045) and Tac1 consumption +1.78 (FDR 0.013). The other legend entries also
+      agree.
+    response: No change; Fig2_FPplots.m names Benjamini-Hochberg (mafdr 'BHFDR') for this figure.
+  - claim: figs2gh-tac1-head-entry-kinetics
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 20, no value is within tolerance under either reading (closest 0.247 against 0.22 +/- 0.022). Under
+      reading (b), unrewarded entries are faster than rewarded for both onset and offset. (Problem 5) Under reading (a)
+      the exponential fits are degenerate (tau 4714 s and 8377 s); the unrewarded rise has about 8 samples, and the
+      rewarded decay never reaches its end within the trace. The notebook reports these numbers without flagging that
+      the reading was not really evaluated.
+    response: The notebook now prints, for each fit, the length and number of samples of the segment and whether the
+      fitted time constant is longer than it; three of the four are. The conclusion and the notes say reading (a) is
+      not evaluated by these data. Outcome unchanged.
+  - claim: fig3b-cue-shortens-latency
+    agrees: true
+    outcome: reproduced
+    reason: Cell 24, light effect p 0.0013 with 25 animals, and latency is shorter with the light on. (Problem 7) The
+      "all 28 animals" variant is the same 25 animals, because m1200 to m1202 have no latency values; it is printed as a
+      separate variant without saying so.
+    response: The method text, conclusion and notes now say the "all 28" run holds the same 25 animals and is not a
+      separate test. Outcome unchanged.
+  - claim: fig3c-th-cue-not-reward
+    agrees: false
+    outcome: reproduced
+    reason: Reproduced under one FDR reading. Cell 26 uses BH, and the L+NoR vs NoL+NoR pair misses (q 0.063), so the
+      notebook's two readings fail. The paper does not name the FDR method. With the two-stage Benjamini-Krieger-Yekutieli
+      method, which is Prism's default, on the cell's printed raw p-values, all four light-on vs light-off pairs have q of
+      0.033 or less and rewarded vs withheld stays n.s. (q 0.18 and 0.26). (Problem 3) The two-stage method changes the
+      outcome and was not run; the notebook should print two-stage q-values next to BH.
+    response: The notebook now runs the two-stage method (statsmodels fdr_tsbky) next to Benjamini-Hochberg. By it all
+      four light pairs are significant and rewarded against withheld is not, in dF/F and in z scores. Outcome changed
+      from partially_reproduced to reproduced, marked assumed, as Prism's default is the best supported choice for a
+      test the paper ran in Prism without naming the method; Benjamini-Hochberg is shown and the question is put to the
+      authors (finding 11).
+  - claim: fig3d-tac1-withheld
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 28, Tac1 L+NoR is positive and the largest of the four types in 7 of 7 mice. The ChAT trial-type ANOVA
+      has p 0.0449, which fails the absence part, but that ANOVA has no sphericity correction (Problem 1). The legends
+      say "with repeated measures correction"; its F of 3.64 on (3, 12) degrees of freedom gives p above 0.05 for any
+      Greenhouse-Geisser epsilon below about 0.9, which could flip fig3d to reproduced. A Greenhouse-Geisser corrected p
+      and its epsilon would settle the ChAT part.
+    response: The helper photometry.py now computes every repeated measures ANOVA uncorrected and with the
+      Greenhouse-Geisser correction, and the notebook prints both. ChAT has epsilon 0.50 and corrected p = 0.098, so the
+      absence holds. Outcome changed from partially_reproduced to reproduced, marked assumed (the correction is taken as
+      the one the legends' "repeated measures correction" names); the uncorrected ANOVA is shown and the question is put
+      to the authors (finding 11). In z scores, a variant, ChAT has a type effect under both (0.012 and 0.036).
+  - claim: fig3jk-tac1-lhb-withheld
+    agrees: true
+    outcome: reproduced
+    reason: Cell 30, 7 of 7 animals meet the withheld conditions. The rewarded change is not above zero, two-sided p
+      0.10, one-sided 0.052.
+    response: No change.
+  - claim: fig4bc-tac1-ramping-photometry
+    agrees: false
+    outcome: not_reproduced
+    reason: Cell 32, Tac1 late above early has p 0.026 uncorrected but 0.065 or 0.078 after FDR. A two-stage FDR does not
+      rescue it. The absence parts hold.
+    response: The notebook now prints the two-stage FDR, which does not make Tac1 significant either. The outcome is kept
+      as partially_reproduced and the disagreement recorded. The Tac1 increase is present (5 of 7 mice, 0.23 to 1.09 z,
+      uncorrected p = 0.026) but weaker than the criterion asks once corrected, and the absence parts hold, which is the
+      protocol's partially_reproduced (the effect present but weaker, or holding in part).
+  - claim: figs4-tac1-trial-history
+    agrees: true
+    outcome: reproduced
+    reason: Cell 34, for both current outcomes, previous-rewarded exceeds previous-withheld (p 0.0006 to 0.018) under both
+      previous-trial readings and both tests. (Problem 6) The notebook uses 1780 trials from stages 0 and 4 against the
+      legend's 2860, and this is not stated. The trial-level tests treat trials as independent, which is the criterion's
+      own reading.
+    response: The method text now states the 1780 trials, their stages and the legend's 2860 before the result, and the
+      conclusion gives the trials per stage. Outcome unchanged.
+  - claim: fig1-starmap-clusters
+    agrees: true
+    outcome: blocked
+    reason: Not in DANDI:000302. The claim is data elsewhere at NeMO, and the notebook never attempted NeMO; the verifier
+      did not check NeMO. (Problem 9) The scope table misses that fig1-starmap-clusters, like the photometry claims, is
+      data elsewhere.
+    response: A cell (blocked-sources) now queries the NeMO identifiers API, which returns 404 for dat-9acq8g1 and, for
+      dat-9acq8g2, a collection named for the paper with no manifest files and no child collections. The header table
+      says the claim is data elsewhere. blocked_by stays other, since the protocol does not allow data_missing for a
+      claim whose data are elsewhere.
+  - claim: fig1i-ish-overlap
+    agrees: true
+    outcome: blocked
+    reason: The version's S3 manifest lists 32 assets, all ecephys NWB files holding only Units, BehavioralEvents,
+      ElectrodeGroup, OptogeneticSeries and ProcessingModule; there is no photometry, imaging, histology, ISH or model
+      output, so no part of these claims can be tested from the archive. (Problem 9) The notebook marks the blocked
+      claims "see the attempt record" with no per-claim reason.
+    response: The notebook's header table now gives each blocked claim its reason.
+  - claim: figs2j-chat-epm
+    agrees: true
+    outcome: blocked
+    reason: As fig1i-ish-overlap, no part can be tested from the archive. Whether the repository holds the other
+      photometry was not checked; a listing of its FP folder was asked for.
+    response: The blocked-sources cell lists the repository's FP folder at the pinned commit (6 standard task and 7
+      withheld reward files only).
+  - claim: fig3h-serotype-tropism
+    agrees: true
+    outcome: blocked
+    reason: As fig1i-ish-overlap, no part can be tested from the archive.
+    response: No change.
+  - claim: figs3-th-learned-cue
+    agrees: true
+    outcome: blocked
+    reason: As fig1i-ish-overlap. Whether the repository holds the free-reward, reward-size or reversal photometry was not
+      checked; a listing of its FP folder would answer this.
+    response: The blocked-sources cell lists the FP folder; it holds no free reward, reward size or reversal files.
+  - claim: figs3b-tac1-reward-size
+    agrees: true
+    outcome: blocked
+    reason: As figs3-th-learned-cue.
+    response: As figs3-th-learned-cue.
+  - claim: fig4j-tac1-inhibition-behavior
+    agrees: true
+    outcome: blocked
+    reason: As fig1i-ish-overlap, no part can be tested from the archive.
+    response: No change.
+  - claim: fig5-imaging-task-modulated
+    agrees: true
+    outcome: blocked
+    reason: As fig1i-ish-overlap, no part can be tested from the archive.
+    response: No change.
+  - claim: fig5eg-imaging-population-ramp
+    agrees: true
+    outcome: blocked
+    reason: As fig1i-ish-overlap, no part can be tested from the archive.
+    response: No change.
+  - claim: fig5fh-imaging-responsive-fraction
+    agrees: true
+    outcome: blocked
+    reason: As fig1i-ish-overlap, no part can be tested from the archive.
+    response: No change.
+  - claim: fig6c-line-vs-point-attractor
+    agrees: true
+    outcome: blocked
+    reason: As fig1i-ish-overlap, no part can be tested from the archive.
+    response: No change.
+  - claim: figs6e-reward-input-shifts
+    agrees: true
+    outcome: blocked
+    reason: As fig1i-ish-overlap, no part can be tested from the archive.
+    response: No change.
+  - claim: fig7j-in-silico-reward-probability
+    agrees: true
+    outcome: blocked
+    reason: As fig1i-ish-overlap, no part can be tested from the archive.
+    response: No change.
+  - claim: fig7k-photometry-reward-probability
+    agrees: true
+    outcome: blocked
+    reason: As fig1i-ish-overlap, no part can be tested from the archive.
+    response: No change.
+- date: '2026-12-10'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebooks)
+  reviewed: Round 2. The full executed notebooks reproduce_sylwestrak_2022.ipynb and photometry_elsewhere.ipynb with
+    their conclusions and summaries, the helper modules, the claims file, the attempt record and the README, with the
+    paper's full text. Its report is transcripts/sylwestrak-2022/verifier-2-report.md. No finding in the record is rated
+    critical, so the round has no findings to review; the verifier agreed that findings 1 to 5 are minor, each evident
+    from the values.
+  results:
+  - claim: ccf-region-link
+    agrees: true
+    outcome: reproduced
+    reason: Agreed, no assumption involved (cell 18).
+    response: No change.
+  - claim: fig5jk-ephys-yield
+    agrees: true
+    outcome: reproduced
+    reason: Agreed, no assumption involved (cell 21).
+    response: No change.
+  - claim: figs5b-septum-yield
+    agrees: true
+    outcome: reproduced
+    reason: Agreed, no assumption involved (cell 24).
+    response: No change.
+  - claim: fig5n-tac1-mhb-ramping
+    agrees: true
+    outcome: reproduced
+    reason: Agreed, no assumption involved (cell 29).
+    response: No change.
+  - claim: fig5n-tac1-lhb-no-ramping
+    agrees: true
+    outcome: reproduced
+    reason: Agreed, no assumption involved (cell 32).
+    response: No change.
+  - claim: fig5o-tac1-mhb-ramp-up-dominates
+    agrees: true
+    outcome: reproduced
+    reason: Agreed, no assumption involved (cell 35). The MTN variant for PVT is added, resolving the round-1 point.
+    response: No change.
+  - claim: fig7g-perturbation-recovery
+    agrees: true
+    outcome: reproduced
+    reason: Agreed, no assumption involved (cell 49). The recovery convention is stated in cells 48 and 50, with 0.45 as
+      the lead figure.
+    response: No change.
+  - claim: fig7h-rewarded-trials-integrate
+    agrees: true
+    outcome: not_reproduced
+    reason: Agreed, not reproduced (cell 40). The per-session and tagged-unit results asked for in round 1 are given.
+    response: No change.
+  - claim: fig7h-no-integration-unrewarded-perturbation
+    agrees: true
+    outcome: not_reproduced
+    reason: Agreed, not reproduced (cell 43).
+    response: No change.
+  - claim: fig7i-baseline-ramps-despite-perturbation
+    agrees: true
+    outcome: reproduced
+    reason: Agreed, no assumption involved (cell 46).
+    response: No change.
+  - claim: fig2f-th-cue
+    agrees: true
+    outcome: reproduced
+    reason: Agreed, no assumption involved (cell 10).
+    response: No change.
+  - claim: fig2f-chat-precue
+    agrees: true
+    outcome: not_reproduced
+    reason: Agreed, not reproduced (cell 13).
+    response: No change.
+  - claim: fig2g-post-poke-outcome
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agreed, partially (cell 16). Cell 16 shows no omitted trial has a poke trace, in the stored matrices or the
+      nested struct, and quotes Fig2_FPplots.m; the gap is recorded as finding 12. Table S1's correct-vs-omitted
+      comparisons at the poke cannot be run from the deposited files, and the partial outcome stands.
+    response: No change.
+  - claim: fig2h-reward-modulation
+    agrees: true
+    outcome: reproduced
+    reason: Agreed, no assumption involved (cell 19).
+    response: No change.
+  - claim: fig2jk-approach-consumption
+    agrees: true
+    outcome: reproduced
+    reason: Agreed, no assumption involved (cell 22).
+    response: No change.
+  - claim: figs2gh-tac1-head-entry-kinetics
+    agrees: true
+    outcome: partially_reproduced
+    reason: The assumed reading (mean over mice of each mouse's mean z trace, measured from the value at entry) is stated
+      and reasonable, and the outcome rests only on the order of the values, which holds under reading (b) in cell 25.
+      The fit values do not match, cell 26 and the notes say "rise 4715 s ... decay 8378 s" while the re-executed cell 25
+      prints tau_on_fit 1454.475 (unrewarded rise) and tau_off_fit 21151.779 (rewarded decay), the stale round-1 values.
+      The conclusion that reading (a) is not evaluated still holds, as three fitted taus are longer than their segments.
+    response: Cell 26 and the notes now give the re-executed values, 1454 s and 21152 s, and say that an earlier run of
+      the same code gave 4715 s and 8378 s, as unconstrained fits can. Outcome unchanged.
+  - claim: fig3b-cue-shortens-latency
+    agrees: true
+    outcome: reproduced
+    reason: Agreed, no assumption involved (cell 30). The "28 animals" run is stated to be the same 25.
+    response: No change.
+  - claim: fig3c-th-cue-not-reward
+    agrees: true
+    outcome: reproduced
+    reason: The assumption (two-stage FDR of Benjamini, Krieger and Yekutieli) is stated, and Prism's default FDR method
+      is the best-supported choice for statistics the script exports to Prism. Cell 33 shows L+NoR vs NoL+NoR with raw p
+      0.0417, significant by the two-stage method, BH q 0.063, and the z-score variant gives the same result; the
+      verifier checked the two-stage result by hand on the printed p-values. The outcome still depends on the FDR
+      method, an open question to the authors (finding 11).
+    response: No change; the dependence on the FDR method is stated in cell 34, the notes and finding 11.
+  - claim: fig3d-tac1-withheld
+    agrees: true
+    outcome: reproduced
+    reason: Agreed under the claims file's dF/F reading, and the assumption is stated. Cell 36 gives ChAT epsilon 0.502,
+      p 0.098 corrected, against 0.045 uncorrected, and the helper's correction matches pingouin's rm_anova on synthetic
+      data. This is the weakest of the assumed outcomes. Finding 9 says Fig3_FPplots.m exports z scores to Prism, and in
+      z scores ChAT has a type effect with and without the correction (0.012 and 0.036), so the outcome depends on dF/F,
+      which is the claims file's reading of the legend (defensible, not a misreading), and the assumed correction
+      together. The notes show both but do not connect the z variant to what the script sent to Prism.
+    response: Cell 37 and the notes now say that Fig3_FPplots.m exports z scores to Prism, that on those values the ChAT
+      absence fails under either correction, and that the outcome holds only under the claims file's dF/F reading
+      together with the assumed correction. The claim's units are the claims file's and are kept. Outcome unchanged.
+  - claim: fig3jk-tac1-lhb-withheld
+    agrees: true
+    outcome: reproduced
+    reason: Agreed, no assumption involved (cell 39).
+    response: No change.
+  - claim: fig4bc-tac1-ramping-photometry
+    agrees: true
+    outcome: partially_reproduced
+    reason: In round 1 the verifier said not reproduced and now accepts partially. The positive part fails after FDR
+      (cell 42, BH 0.078, 0.065 over the script's five cohorts, and the two-stage method also not significant), and the
+      three absence parts hold, which matches the protocol's "holding in part". The wording is reversed, cell 43 and the
+      notes say "Tac1 late ... exceeds early ... 0.23 against 1.09 z", while cell 42 has early 0.2256 and late 1.0926.
+    response: Cell 43 and the notes now read "late 1.09 against early 0.23 z". Outcome unchanged.
+  - claim: figs4-tac1-trial-history
+    agrees: true
+    outcome: reproduced
+    reason: The window and previous-trial assumptions are stated, and both previous-trial readings give the result (cell
+      45). The 1780 trials are stated.
+    response: No change.
+  - claim: fig1-starmap-clusters
+    agrees: true
+    outcome: blocked
+    reason: Agreed; cell 52 shows that NeMO returns 404 and an empty collection.
+    response: No change.
+  - claim: fig1i-ish-overlap
+    agrees: true
+    outcome: blocked
+    reason: Agreed; each blocked claim now has a reason, and cell 52 lists the photometry repository's FP folder.
+    response: No change.
+  - claim: figs2j-chat-epm
+    agrees: true
+    outcome: blocked
+    reason: Agreed (cell 52). The README says the photometry findings of Figures 2 to 4 are tested in
+      photometry_elsewhere.ipynb and lists the blocked claims as STARmap, in situ hybridization, histology, two-photon
+      imaging, behaviour and model, but four blocked claims are photometry, figs2j, figs3, figs3b and fig7k; the README's
+      table counts them correctly.
+    response: The README now says the photometry notebook tests 12 claims and names the four blocked photometry claims
+      and why their sessions are missing.
+  - claim: fig3h-serotype-tropism
+    agrees: true
+    outcome: blocked
+    reason: Agreed (cell 52).
+    response: No change.
+  - claim: figs3-th-learned-cue
+    agrees: true
+    outcome: blocked
+    reason: Agreed (cell 52). A blocked photometry claim that the README's text left out of its list.
+    response: As figs2j-chat-epm.
+  - claim: figs3b-tac1-reward-size
+    agrees: true
+    outcome: blocked
+    reason: Agreed (cell 52). A blocked photometry claim that the README's text left out of its list.
+    response: As figs2j-chat-epm.
+  - claim: fig4j-tac1-inhibition-behavior
+    agrees: true
+    outcome: blocked
+    reason: Agreed (cell 52).
+    response: No change.
+  - claim: fig5-imaging-task-modulated
+    agrees: true
+    outcome: blocked
+    reason: Agreed (cell 52).
+    response: No change.
+  - claim: fig5eg-imaging-population-ramp
+    agrees: true
+    outcome: blocked
+    reason: Agreed (cell 52).
+    response: No change.
+  - claim: fig5fh-imaging-responsive-fraction
+    agrees: true
+    outcome: blocked
+    reason: Agreed (cell 52).
+    response: No change.
+  - claim: fig6c-line-vs-point-attractor
+    agrees: true
+    outcome: blocked
+    reason: Agreed (cell 52).
+    response: No change.
+  - claim: figs6e-reward-input-shifts
+    agrees: true
+    outcome: blocked
+    reason: Agreed (cell 52).
+    response: No change.
+  - claim: fig7j-in-silico-reward-probability
+    agrees: true
+    outcome: blocked
+    reason: Agreed (cell 52).
+    response: No change.
+  - claim: fig7k-photometry-reward-probability
+    agrees: true
+    outcome: blocked
+    reason: Agreed (cell 52). A blocked photometry claim that the README's text left out of its list.
+    response: As figs2j-chat-epm.
+reconciliation:
+  earlier: sylwestrak-2022-01
+  date: 2026-12-10
+  blind: true
+  findings:
+  - finding: 1
+    status: still_present
+    now: 1
+    note: Both report the perturbation pulses of the 4 perturbation sessions stored in the stim table with width, frequency
+      and power 0; sylwestrak-2022-02 counts 15 per trial at 30 Hz (its finding 1).
+  - finding: 2
+    status: still_present
+    now: 2
+    note: Session 174_20210910 (sub-ANM-0174_ses-20210910) still has no pulse tables and NaN optotagging metrics for all
+      281 units (finding 2 of sylwestrak-2022-02).
+  - finding: 3
+    status: still_present
+    now: 5
+    note: The region ids still need structure_tree_safe_2017.csv, which the dandiset neither holds nor links (finding 5 of
+      sylwestrak-2022-02), and the trials tables still hold cue onsets only, without premature trials or trial ends (its
+      finding 4).
+  - finding: 4
+    status: still_present
+    now: 3
+    note: The units tables still hold all 10548 units above 0.2 Hz, 1190 of them with isi_violation 0.5 or more, and
+      nothing gives the paper's selection (finding 3 of sylwestrak-2022-02).
+  - finding: 5
+    status: still_present
+    now: 12
+    note: None of the 3941 omitted trials of the standard task files has a poke trace, while Table S1 reports correct
+      against omitted comparisons at the poke (finding 12 of sylwestrak-2022-02).
+  - finding: 6
+    status: still_present
+    now: 6
+    note: The NeMO collection the paper links for the STARmap data still lists no files, and NeMO:9ACQ8G1 does not
+      resolve (finding 6 of sylwestrak-2022-02).
+  - finding: 7
+    status: still_present
+    now: 13
+    note: The Figure 3 part, z scores exported where the legend gives %dF/F, is finding 9 of sylwestrak-2022-02.
+      Fig4_FPplots.m still sets the TH window to the 1 s before reward port entry against the legend's 4 s after head
+      entry (earlier_findings.ipynb, earlier-finding-7), added as finding 13.
+  - finding: 8
+    status: still_present
+    now: 14
+    note: The Figure S4 count of 2860 trials against the file's 3796 is finding 10 of sylwestrak-2022-02. The stage 5
+      sessions (6 of 20 in chat6.mat, 1 of 12 in LHbCombo6.mat) and the all-NaN rewLat of Int-LHb26.mat are still there
+      (earlier_findings.ipynb, earlier-finding-8), added as finding 14.
+  - finding: 9
+    status: still_present
+    now: 15
+    note: Questions 2, 3 and 5 and the omitted-trial part of question 1 are findings 7, 11, 8, 10 and 12 of
+      sylwestrak-2022-02. The multiple comparison test after the Figure 2 ANOVAs and the FDR family of Figure 4C are named
+      neither in the paper nor in the scripts (earlier_findings.ipynb, earlier-finding-9), added as finding 15.
+  outcomes:
+  - claim: fig3c-th-cue-not-reward
+    earlier: partially_reproduced
+    cause: reading
+    choice: Which FDR method follows the one-way repeated measures ANOVA of Figure 3C, run in Prism; sylwestrak-2022-01
+      used Benjamini-Hochberg, and sylwestrak-2022-02 assumed Prism's default, the two-stage method of Benjamini, Krieger
+      and Yekutieli.
+    note: Both attempts have the same values (approach ANOVA p 0.0004; L+NoR against NoL+NoR uncorrected 0.042, FDR p
+      0.063 by Benjamini-Hochberg, with the other three light pairs at 0.0013 to 0.031). By Benjamini-Hochberg that pair
+      fails in both; by the two-stage method, which only sylwestrak-2022-02 ran, all four light pairs are significant and
+      rewarded against withheld is not.
+    confidence: high
+  - claim: fig3d-tac1-withheld
+    earlier: partially_reproduced
+    cause: reading
+    choice: Whether the one-way repeated measures ANOVA of Figure 3D carries a sphericity correction; sylwestrak-2022-01
+      used none, and sylwestrak-2022-02 assumed the Greenhouse-Geisser correction.
+    note: Both get the same ChAT trial type effect without correction (p 0.045), which fails the claimed absence; with the
+      Greenhouse-Geisser correction (epsilon 0.50) sylwestrak-2022-02 gets p 0.098 and the absence holds. In z scores,
+      the values Fig3_FPplots.m exports to Prism, ChAT has a type effect with and without the correction (0.012 and
+      0.036).
+    confidence: high
+  - claim: fig4bc-tac1-ramping-photometry
+    earlier: not_reproduced
+    cause: label
+    note: The numbers are the same in both (Tac1 late 1.09 against early 0.23 z, 5 of 7 mice, paired p 0.026, FDR p 0.078
+      over six cohorts and 0.065 over five; TH, Tac1 LHb and ChAT not significant). The criterion's Tac1 part fails after
+      correction and its three absence parts hold, which sylwestrak-2022-01 recorded as not reproduced and
+      sylwestrak-2022-02 as partially reproduced, the protocol's holding in part.
+    supports: partially_reproduced
+    confidence: high
