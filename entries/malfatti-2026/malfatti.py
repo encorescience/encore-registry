@@ -30,10 +30,11 @@ Where each parameter comes from:
   run as a variant (`*_mouse` in NORMS) and asked of a reader. The signal is first reduced from
   30 kHz to 1 kHz (polyphase, anti-aliased), a standard choice that cannot change band power
   below 100 Hz.
-- Clock readings for the LFP (`erp_lag_scan`, `realign_lag`): the paper synchronised LFP and video
-  by an LED in the video (Methods, l.425-428), which the dandiset does not hold. The files' clock,
-  the files whose clock the prehension-triggered LFP supports, and a realignment by the triggered
-  LFP's lag are this attempt's readings.
+- Clock readings for the LFP (`erp_lag_scan`, `realign_lag`, `mouse_lag_shifts`): the paper
+  synchronised LFP and video by an LED in the video (Methods, l.425-428), which the dandiset does
+  not hold. The files' clock, the files whose clock the prehension-triggered LFP supports, a
+  realignment by each file's triggered LFP lag, and a realignment by each offset mouse's lag over
+  its files are this attempt's readings.
 - Beta band 13-30 Hz: not defined in the paper; a standard choice named in the claims file
   (supfig7-lfp-nonprehension).
 - Mixed ANOVA (`mixed_anova`): univariate split-plot ANOVA with type III (unweighted means)
@@ -587,19 +588,49 @@ def mouse_denominators(spectra_by_file):
     return out
 
 
-def lfp_session_power(spectra, prehensions, shift, mouse_den, norms=NORMS):
+def mouse_lag_shifts(scan_table, zmin=3.0, near=1.0, keep_within=2.0):
+    """Shifts of the 'mouse_lag' clock reading, one per (subject, session, detection reading).
+
+    scan_table has one row per file and detection reading with subject, session, parts, z_at_0,
+    best_lag_s, z_best and shift_used_s (realign_lag's shift). A mouse none of whose files has a
+    clock consistent with the tracking (best lag within `near` s of 0 and z at lag 0 >= zmin) is
+    taken to have one offset for all its files: the median of its files' realign_lag shifts that
+    are not 0, over both detection readings, rounded to the scan's 0.25 s steps. Each of its files
+    keeps its own shift when that lies within `keep_within` s of the mouse's offset and takes the
+    mouse's offset otherwise (no clear peak, or a peak far from it). Files of the other mice keep
+    realign_lag's shift. Like realign_lag, a choice of this attempt (the paper aligned by an LED)."""
+    sc = scan_table.copy()
+    ok = (sc.best_lag_s.abs() <= near) & (sc.z_at_0 >= zmin)
+    offset_mice = sorted(set(sc.subject) - set(sc[ok].subject))
+    lag = {}
+    for s in offset_mice:
+        v = sc[(sc.subject == s) & (sc.shift_used_s != 0)].shift_used_s
+        if len(v):
+            lag[s] = float(np.round(np.median(v) * 4) / 4)
+    out = {}
+    for r in sc.itertuples():
+        sh = r.shift_used_s
+        if r.subject in lag and (sh == 0 or abs(sh - lag[r.subject]) > keep_within):
+            sh = lag[r.subject]
+        out[(r.subject, r.session, r.parts)] = float(sh)
+    return out, lag
+
+
+def lfp_session_power(spectra, prehensions, shift, mouse_den, norms=NORMS, clocks=None):
     """Band power around and outside prehensions for one LFP file.
 
     Returns rows, one per clock ('file', or 'realigned' by the lag of realign_lag), window,
     normalisation, band, detection reading, accuracy and phase (mean over prehensions), plus phase
-    'outside' (accuracy 'all')."""
+    'outside' (accuracy 'all'). `clocks`, when given, maps clock names to a shift per detection
+    reading and replaces those two clocks."""
+    clocks = clocks or {"file": {k: 0.0 for k in DETECT_PARTS}, "realigned": shift}
     rows = []
     for (win, band), spec in spectra.items():
         for norm in norms:
             t, p = band_power(spec, norm, mouse_den[(win, band)].get(norm))
             for parts in DETECT_PARTS:
                 d = prehensions[parts]
-                for clock, sh in (("file", 0.0), ("realigned", shift[parts])):
+                for clock, sh in ((c, v[parts]) for c, v in clocks.items()):
                     for acc, dd in (("successful", d[d.success]), ("failed", d[~d.success])):
                         wm = window_means(t, p, dd.onset.values + sh)
                         for k, ph in enumerate(("before", "during")):

@@ -23,7 +23,9 @@ provenance:
 inputs:
 - what: The paper's analysis code, read for the prehension detection and classification (ReachClassify, ported to
     malfatti.py), the DeepLabCut body part order (config.yaml of the trained network), the session 5 split and the
-    normalisation of counts. No data from it are used.
+    normalisation of counts. No data from it are used. Its ReachClassify (M1MartinottiOnMovement_Core.py) and the
+    SciScripts Analysis.py it calls are fetched at these commits and run in a check cell on twelve files, to compare
+    the port's classes with the code's.
   source: https://gitlab.com/malfatti/M1MartinottiOnMovement at commit 86efdf15cefd15a7c0ba0b07665a39d99ae440e9
 - what: SciScripts, the paper's library, read for the helpers ReachClassify calls (EucDist, QuantifyTTLs, PolygonArea,
     RMS) and FilterSignal, ported to malfatti.py.
@@ -37,8 +39,8 @@ outcomes:
   notes: 'The claim rests on CNMF-E traces of pyramidal cells, selected as task-modulated and matched across sessions.
     The dandiset holds no cell segmentation, traces or matches: each miniscope NWB file has an empty OnePhotonSeries
     pointing at external AVI files (342 files, 89.4 GB, 752 x 480 pixels, 8 bit, uncompressed, about 12000 frames
-    per recording, 28 recordings). Streaming one 361 MB file took 5.0 s (72 MB/s), so streaming the video alone
-    takes about 21 minutes; motion correction, CNMF-E (CaImAn, distributed through conda) and matching across sessions
+    per recording, 28 recordings). In the last run streaming one 361 MB file took 7.6 s (47 MB/s), so streaming
+    the video alone takes about 31 minutes; motion correction, CNMF-E (CaImAn, distributed through conda) and matching across sessions
     on 28 recordings would take hours on the runner''s four CPUs, beyond the sixty minutes a notebook may take (cell
     blocked-imaging-estimate). The software is also not installable from the locked pip environment, so not_runnable
     applies as well. The prehension detection and classification the claim needs were run (prehension-overlap).'
@@ -87,8 +89,9 @@ outcomes:
     with the code's detection all p below 1e-06. Mean over the 13 mice, total prehensions 28.9 in session 1, 53.2
     in session 2, 40.5 in session 5 and 33.0 in session 6; successful 9.8, 14.9, 9.8 and 10.1. Sessions 5 and 6
     are five-minute halves normalised over the whole file, as the code normalises both halves; normalised to their
-    own five minutes the totals of sessions 5 and 6 (80.9 and 64.5) exceed session 2, so the direction part rests
-    on the code's normalisation. The stability after session 7 is reported only; the means of the later files are
+    own five minutes the totals of sessions 5 and 6 (80.9 and 64.5) exceed session 2 (52.6) with the Methods'
+    detection, and with the code's detection session 5 exceeds it (123.1 against 88.7) and session 6 is slightly
+    lower (87.5), so the direction part rests on the code's normalisation. The stability after session 7 is reported only; the means of the later files are
     96.6, 132.2, 91.7 and 131.3.
   deviations:
   - Ten sessions in place of eleven, as for fig1fh-no-genotype-effect-learning (Session6 file is a copy of Session5;
@@ -147,7 +150,9 @@ outcomes:
     are few in some mice (sub-67110, sub-67113 and sub-67314 have 0 to 9 per session) and 620 in all (Methods detection);
     sub-67109 contributes most. Leaving out one control mouse at a time gives at most 3 values within tolerance,
     and leaving out sub-67109 breaks the ordering in a session with the Methods' detection, so the ordering rests
-    largely on that mouse. With an 800 x 1080 frame for the classification the result is the same (at most 1 value
+    largely on that mouse. The port of the classification gives the same classes as the paper's own ReachClassify,
+    run in the notebook on twelve files (44 of 44 comparisons, 2064 prehensions), so the difference does not come
+    from the classification step. With an 800 x 1080 frame for the classification the result is the same (at most 1 value
     within tolerance, failed above successful in every session). The paper's percentages fit counts such as 2 of
     63 successful and 22 of 61 failed prehensions in session 1, against 32 and 51 here (Methods detection); the
     smallest fractions do not fix the paper's counts, so a difference in detection cannot be told apart from the
@@ -300,13 +305,17 @@ outcomes:
     1 s windows, per-bin normalisation), theta F(1,8) = 0.73, p = 0.42, ANOVA-type statistic (ATS) p = 0.10; low
     theta F(1,8) = 1.09, p = 0.33, ATS p = 0.26; theta accuracy F(1,8) = 1.65, p = 0.24. Shapiro's test rejects
     normality of the values and of the residuals, so the paper's rule takes the ATS. Cre+ power is higher in every
-    normalised reading (theta +0.136, low theta +0.214 on the main reading). Over the 32 normalised readings
-    (detection, window, two per-recording and two per-mouse normalisations, files' or realigned clock) the two
-    genotype effects are never both significant, by ANOVA, by ATS or by either form of the paper's rule; theta alone
-    reaches ATS p = 0.022 with the code's detection on the files' clock, low theta never (ATS p from 0.104, ANOVA
-    p from 0.091). On the files whose clock is established only one control is left in all three sessions, so
-    no genotype test can be made there. The files' clock, on which the windows of four controls are misplaced,
-    favours Cre+ (see fig4fh-gamma-session13) and still gives no effect, so the outcome does not rest on the clock.
+    normalised reading (theta +0.136, low theta +0.214 on the main reading). Over the 48 normalised readings
+    (detection, window, two per-recording and two per-mouse normalisations; files', realigned or mouse_lag clock)
+    the two genotype effects are never both significant, by ANOVA, by ATS or by either form of the paper's rule;
+    theta alone reaches ATS p = 0.022 with the code's detection on the files' clock, low theta never (ATS p from
+    0.104, ANOVA p from 0.077). On the files whose clock is established only one control is left in all three
+    sessions, so no genotype test can be made there; the mouse_lag clock, which keeps all six controls, gives
+    theta genotype p from 0.085 by ANOVA and 0.056 by ATS. The files' clock, on which the windows of four controls
+    are misplaced and their power around them is low, favours Cre+ (see fig4fh-gamma-session13) and still gives no
+    effect, so the outcome does not rest on the clock. The statement's accuracy part is not in the criterion; theta
+    accuracy reaches ATS p = 0.026 and 0.031, successful higher, in two readings of the realigned clock with global
+    normalisation, and p is above 0.05 in the others (ANOVA p from 0.147).
   deviations: &id001
   - Band power from a second-order Butterworth band-pass, applied forwards and backwards as sciscripts FilterSignal
     does, a spectrogram, normalised, averaged over the band's bins (Methods, LFP electrophysiology analysis). The
@@ -317,11 +326,15 @@ outcomes:
   - One LFP channel per file is in the dandiset, described as "All accepted MOp5 channels", which most likely
     means the mean over accepted channels, the first option of the claims file's reading (b).
   - The tracking and LFP of four control mice (sub-69107, sub-69109, sub-69110, sub-69204) are not on a shared clock
-    (finding). The paper aligned them by an LED in the video (Methods), which the dandiset does not hold. Three
+    (finding). The paper aligned them by an LED in the video (Methods), which the dandiset does not hold. Four
     clock readings of this attempt's own are run, the files' clock; only the files whose clock the
     prehension-triggered LFP supports (best lag within 1 s of 0 and z at lag 0 of at least 3, 19 of 33 files);
-    and onsets shifted by the lag of the prehension-triggered LFP where it stands out (z >= 3) more than 1 s from
-    0 (8 of 33 files with the Methods' detection), which leaves the files without a clear peak unshifted.
+    onsets shifted by the lag of the prehension-triggered LFP where it stands out (z >= 3) more than 1 s from
+    0 (8 of 33 files with the Methods' detection), which leaves the files without a clear peak unshifted; and
+    (mouse_lag, added in round 2 at the verifier's request) the files of the four offset mice shifted by each
+    mouse's median lag (-7.5, -8.5, -8.25 and -7.25 s) unless their own clear peak lies within 2 s of it, which
+    keeps all six controls, though the triggered LFP stands out at the shift used in only 5 of their 12 files
+    with the Methods' detection and 7 with the code's.
   - Test choice follows the paper's rule, ANOVA or, when Shapiro's test rejects normality, ANOVA-type statistics,
     computed as nparLD computes them; Shapiro's test is applied to the values entering the test and to the model's
     residuals, as the paper does not say which. Both tests are shown for every reading.
@@ -336,31 +349,46 @@ outcomes:
   notes: High theta power is higher on successful than failed prehensions in every normalised reading on the files'
     clock (+0.124 on the main reading), but not significantly in any reading, clock or test; main reading F(1,8)
     = 2.33, p = 0.17, ATS p = 0.60 (the paper's rule takes the ATS, as Shapiro's test rejects normality); over the
-    normalised readings of the files' and the realigned clock, p from 0.11 by ANOVA and from 0.13 by ATS. On the
-    files whose clock is established only one control is left in all three sessions, and no test is made there.
+    normalised readings of the files', realigned and mouse_lag clocks, p from 0.11 by ANOVA and from 0.13 by ATS.
+    On the files whose clock is established only one control is left in all three sessions, so the model with
+    genotype cannot be fitted there; as accuracy varies within mouse, it was tested there without genotype (4 mice
+    with both accuracies in all three sessions), and successful is above failed at p < 0.05 in none of the 16
+    normalised readings (succ - fail -1.155 to +0.176; the ATS p down to 0.0001 in some readings come with failed
+    higher). Without genotype on the other clocks (10 mice) p is from 0.074 by ANOVA and from 0.100 by ATS.
   deviations: *id001
 - claim: fig4fh-gamma-session13
   outcome: not_reproduced
   assumed: true
   notebook: reproduce_malfatti_2026.ipynb
   output: claim:fig4fh-gamma-session13
-  notes: Session 13, genotype by accuracy by phase, with the test the paper's rule picks. On the files' clock (11
-    mice) the genotype part holds for at least one band in all 16 normalised readings (main reading, low gamma ATS
-    p = 0.011 and ANOVA F(1,9) = 2.91, p = 0.12, Cre+ higher; high gamma passes Shapiro's test on the values and
-    takes the ANOVA, F(1,9) = 4.94, p = 0.053), and the accuracy part in none, over all mice (p above 0.3 on the
-    main reading) or in Cre+ mice before prehension as the paper tested it (p at least 0.06 by either test, and
-    successful below failed for low gamma); that would be partially reproduced. But the contrast comes from the
-    four controls whose tracking and LFP are on different clocks. In session 13 their low gamma power around the
-    tracking's onsets is the lowest of all mice (0.29 to 0.80, mean 0.61), while the two controls whose clock is
-    established have 0.80 and 1.51 (mean 1.15), level with the Cre+ mice (mean 1.17); with two and four mice the
-    two sets of controls differ at Mann-Whitney p = 0.13. On the files whose clock is established (5 Cre+, 2
+  notes: Session 13, genotype by accuracy by phase, with the test the paper's rule picks. The outcome depends on
+    the clock reading, and the one it rests on has two controls. On the files' clock (11 mice) the genotype part
+    holds for at least one band in all 16 normalised readings (main reading, low gamma ATS p = 0.011 and ANOVA F(1,9)
+    = 2.91, p = 0.12, Cre+ higher; high gamma passes Shapiro's test on the values and takes the ANOVA, F(1,9) =
+    4.94, p = 0.053), and the accuracy part in none, over all mice (p above 0.3 on the main reading) or in Cre+
+    mice before prehension as the paper tested it (no reading has successful above failed at p < 0.05; main
+    reading p at least 0.07 by either test; the smallest p, low gamma ATS p = 0.038 to 0.048 with the mouse-level
+    normalisations, come with successful below failed); that would be partially reproduced. But on that clock the
+    windows of four controls are misplaced (finding). In session 13 their low gamma power around the tracking's
+    onsets is 0.29 to 0.80 (mean 0.61), below the level near 1 of power outside prehensions, so their windows fall
+    at a time of systematically low power. The two controls whose clock is established have 0.80 (sub-66228, as
+    low as the offset controls) and 1.51, the Cre+ mice 0.91 to 1.72 (mean 1.17); with two and four mice the two
+    sets of controls do not differ by test (Mann-Whitney p = 0.13 for low gamma, 0.53 for high gamma), so that the
+    offset produces the file-clock difference is not shown. On the files whose clock is established (5 Cre+, 2
     controls) the genotype part fails in all 8 readings the claims file names (main reading, low gamma Cre+ minus
-    control 0.016, ATS p = 0.76; high gamma 0.207, ATS p = 0.60), so the claim is not reproduced. The realigned
-    clock leaves three of the four offset controls unshifted in session 13 and gives partially reproduced in 7
-    of 8 per-recording readings. With normalisation over a mouse's sessions (asked of a reader) the established
-    files give partially reproduced in all 8 readings (high gamma by ATS, with two controls). With the 10 mice of
+    control 0.016, ATS p = 0.76; high gamma 0.207, Cre+ 1.25 against 1.04, ATS p = 0.60), so the claim is not
+    reproduced; a test with two controls has little power. The realigned clock leaves three of the four offset
+    controls unshifted in session 13 and gives partially reproduced in 7 of 8 per-recording readings. The mouse_lag
+    clock (round 2) keeps all six controls and gives partially reproduced on the main reading (low gamma Cre+ minus
+    control 0.154, ATS p = 0.034, ANOVA p = 0.45) and in 2 of 8 per-recording readings, not reproduced in 6; in
+    session 13 the triggered LFP does not stand out at its shift for sub-69107 and sub-69110 (z -0.57 to 1.48), so
+    their windows are not shown to lie on their prehensions. With normalisation over a mouse's sessions (asked
+    of a reader) every clock gives partially reproduced in all 8 readings, the established files too (high gamma
+    by ATS, with two controls; 6 of 8 with Shapiro's test on the residuals). With the 10 mice of
     fig4d-theta-genotype, or with Shapiro's test on the residuals, the outcome changes in at most two readings of
-    a group, and the conclusion stands.
+    a group, and the conclusion stands. The established reading is kept as the only one in which every window is
+    shown to lie on its prehensions; on the files' and realigned clocks, on the main reading of the mouse_lag
+    clock and with the mouse-level normalisation the claim would be partially reproduced.
   deviations:
   - Band power from a second-order Butterworth band-pass, applied forwards and backwards as sciscripts FilterSignal
     does, a spectrogram, normalised, averaged over the band's bins (Methods, LFP electrophysiology analysis). The
@@ -371,11 +399,15 @@ outcomes:
   - One LFP channel per file is in the dandiset, described as "All accepted MOp5 channels", which most likely
     means the mean over accepted channels, the first option of the claims file's reading (b).
   - The tracking and LFP of four control mice (sub-69107, sub-69109, sub-69110, sub-69204) are not on a shared clock
-    (finding). The paper aligned them by an LED in the video (Methods), which the dandiset does not hold. Three
+    (finding). The paper aligned them by an LED in the video (Methods), which the dandiset does not hold. Four
     clock readings of this attempt's own are run, the files' clock; only the files whose clock the
     prehension-triggered LFP supports (best lag within 1 s of 0 and z at lag 0 of at least 3, 19 of 33 files);
-    and onsets shifted by the lag of the prehension-triggered LFP where it stands out (z >= 3) more than 1 s from
-    0 (8 of 33 files with the Methods' detection), which leaves the files without a clear peak unshifted.
+    onsets shifted by the lag of the prehension-triggered LFP where it stands out (z >= 3) more than 1 s from
+    0 (8 of 33 files with the Methods' detection), which leaves the files without a clear peak unshifted; and
+    (mouse_lag, added in round 2 at the verifier's request) the files of the four offset mice shifted by each
+    mouse's median lag (-7.5, -8.5, -8.25 and -7.25 s) unless their own clear peak lies within 2 s of it, which
+    keeps all six controls, though the triggered LFP stands out at the shift used in only 5 of their 12 files
+    with the Methods' detection and 7 with the code's.
   - Test choice follows the paper's rule, ANOVA or, when Shapiro's test rejects normality, ANOVA-type statistics,
     computed as nparLD computes them; Shapiro's test is applied to the values entering the test and to the model's
     residuals, as the paper does not say which. Both tests are shown for every reading.
@@ -386,22 +418,27 @@ outcomes:
     6H, LD-F1 model), in Cre+ mice before prehension.
   - Assumed, the outcome rests on the reading that keeps only the files whose tracking and LFP are shown to share
     a clock, as the paper's recordings did once aligned by the LED; it leaves 5 Cre+ and 2 control mice in session
-    13. On the files' clock and on the realigned clock, which keep misplaced windows for three or four controls,
-    the claim would be partially reproduced. It also rests on the claims file's per-recording normalisation, as
-    normalisation over a mouse's sessions gives partially reproduced on the established files. Every result is
-    printed.
+    13, so the genotype test has little power. On the files' clock and on the realigned clock, which keep misplaced
+    windows for three or four controls, the claim would be partially reproduced, and on the mouse_lag clock, which
+    keeps two controls whose session 13 windows are not shown to lie on their prehensions, it would be partially
+    reproduced on the main reading and in 2 of 8 per-recording readings. A window off its prehensions measures
+    power at another time, so a reading that keeps such windows does not test the claim's contrast. It also rests
+    on the claims file's per-recording normalisation, as normalisation over a mouse's sessions gives partially
+    reproduced on the established files. Every result is printed.
 - claim: supfig7-lfp-nonprehension
   outcome: not_reproduced
   notebook: reproduce_malfatti_2026.ipynb
   output: claim:supfig7-lfp-nonprehension
   notes: Power outside every -1 to 1 s prehension window, per mouse and session, sessions 11 to 13, 11 mice. With
     the test the paper's rule picks, the genotype by session interaction has p < 0.05 in 0 of the seven plotted
-    bands on the main reading and in at most 2 of 7 under any reading or clock (realigned clock, global
-    normalisation; the criterion needs 5), and in none with normalisation over a mouse's sessions or with absolute
-    power. Cre+ power is lowest in session 13 in the full, theta and beta bands and high theta shows no effect, as
-    the paper says, in every per-recording reading on both clocks (main reading, full band 0.997, 0.987 and 0.892);
-    with the mouse-level normalisations neither part holds. Only one control has a consistent clock in all three
-    sessions, so the established-clock reading cannot be tested.
+    bands on the main reading and in at most 2 of 7 under any reading or clock (realigned or mouse_lag clock,
+    global normalisation; the criterion needs 5), and in none with normalisation over a mouse's sessions or with
+    absolute power. Cre+ power is lowest in session 13 in the full, theta and beta bands and high theta shows no
+    effect, as the paper says, in every per-recording reading on the files', realigned and mouse_lag clocks (main
+    reading, full band 0.997, 0.987 and 0.892); with the mouse-level normalisations Cre+ power is not lowest in
+    session 13 on any clock, and high theta shows no effect on the realigned and mouse_lag clocks but not on the
+    files' clock. Only one control has a consistent clock in all three sessions, so the established-clock reading
+    cannot be tested; the mouse_lag clock, which keeps all six controls, gives at most 2 interactions.
   deviations:
   - Band power from a second-order Butterworth band-pass, applied forwards and backwards as sciscripts FilterSignal
     does, a spectrogram, normalised, averaged over the band's bins (Methods, LFP electrophysiology analysis). The
@@ -412,8 +449,9 @@ outcomes:
   - One LFP channel per file is in the dandiset, described as "All accepted MOp5 channels", which most likely
     means the mean over accepted channels, the first option of the claims file's reading (b).
   - The tracking and LFP of four control mice (sub-69107, sub-69109, sub-69110, sub-69204) are not on a shared clock
-    (finding); the analysis is run on the files' clock and on the realigned clock; the files whose clock is
-    established leave one control in all three sessions, too few for the test.
+    (finding); the analysis is run on the files' clock, the realigned clock and the mouse_lag clock (each offset
+    mouse shifted by its median lag); the files whose clock is established leave one control in all three
+    sessions, too few for the test.
   - Test choice follows the paper's rule, ANOVA or, when Shapiro's test rejects normality, ANOVA-type statistics,
     computed as nparLD computes them; Shapiro's test is applied to the values entering the test and to the model's
     residuals, as the paper does not say which. Both tests are shown for every reading.
@@ -729,6 +767,263 @@ verifications:
     reason: 'The 31 subjects are exactly 13 learning + 11 LFP + 7 miniscope mice. There are no caspase-group mice or pasta and
       wire data.'
     response: 'No change.'
+- date: '2026-12-11'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebook of round 1's revision, with its conclusions and summary, the helper module
+    malfatti.py, the claims file, the attempt record and the entry's README, with the paper's full text under paper/. The
+    verifier did not download data or re-run the notebook; its cell numbers count from 0 in that notebook (one cell earlier
+    than in this revision's notebook from cell 7 on).
+  results:
+  - claim: fig1fh-no-genotype-effect-learning
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 26: across all 28 readings, genotype p is 0.10-0.99 by ANOVA and 0.10-0.99 by ATS.'
+    response: No change of outcome. The port of the classification that the success counts use is now run beside the paper's
+      own ReachClassify, fetched from its repository at the pinned commit, and gives the same classes on twelve files (44
+      of 44 comparisons, 2064 prehensions; new sanity cell after the tracking summary).
+  - claim: fig1fh-session-effect
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 29: session p <= 1.1e-3 by both tests. Totals and successes go up from session 1 to 2 and are lower in
+      sessions 5 and 6 than in 2 (whole-file normalisation, as the criterion says). The cell 30 sentence that normalised
+      to their own five minutes (total_own) the totals in sessions 5 and 6 are higher than in session 2 is not supported
+      with the code''s detection, where session 6 is 87.5 against 88.7 for session 2; it holds for the Methods detection
+      only.'
+    response: 'Corrected in the conclusion and the notes: with the Methods'' detection sessions 5 and 6 (80.9 and 64.5)
+      exceed session 2 (52.6); with the code''s detection session 5 exceeds it (123.1 against 88.7) and session 6 is slightly
+      lower (87.5). No change of outcome.'
+  - claim: prehension-overlap
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 32: at most 1 of 10 values falls within tolerance. Failed > successful holds in every session under every
+      reading, detection and frame size. Remaining: the ReachClassify port is still unchecked against the repository; the
+      per-group success rates are now printed (cell 6) but not compared with Figures 1H and 4B. This bears on prehension-overlap,
+      where successful prehensions overlap 12-27% against the paper''s 2-6%.'
+    response: 'Added a cell that fetches the paper''s ReachClassify and the SciScripts functions it calls at the pinned
+      commits and runs them on the tracking and onsets of twelve files (four per group, both detections, both frames): the
+      classes are identical to the port''s in 44 of 44 comparisons (2064 prehensions), so the classification step is the
+      code''s and the overlap difference does not come from it. The detection step follows the Methods where they differ
+      from the code (finding on the code). The paper gives success rates only as plotted points in Figures 1H and 4B, not
+      as numbers, so no numeric comparison was added. No change of outcome.'
+  - claim: fig4b-clz-improves-success
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 36: Cre+ p = 0.002 and 0.0077; controls p = 0.59 and 0.48; all variants agree.'
+    response: No change. The classification port is now shown to match the code's ReachClassify (see prehension-overlap).
+  - claim: fig4d-theta-genotype
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 47: theta and low theta are both significant in 0 of 32 normalised readings. The file clock favours Cre+
+      and still shows no effect. The cell 48 sentence that the offset controls'' windows fall at times unrelated to their
+      prehensions is not supported: cell 40 shows a consistent offset of 7-9 s, not random timing, and their power around
+      onsets is 0.29-0.80 while random times would give about 1, so the windows land at a systematically low-power time.'
+    response: 'Sentence corrected in the conclusion and the notes (windows misplaced, power around them low). Added a fourth
+      clock reading, mouse_lag, which keeps all six controls (each offset mouse shifted by its median lag): both genotype
+      effects significant in 0 of 16 normalised readings, theta genotype p from 0.085 by ANOVA and 0.056 by ATS. No change
+      of outcome.'
+  - claim: fig4e-high-theta-accuracy
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Yes, with a gap. Cell 50: 0 of 32 readings reach p < 0.05 with successful higher. fig4e was never tested on
+      the established files. The accuracy effect is within mouse, so it does not need two genotypes. Leaving out the misplaced
+      controls could remove noise from the successful-vs-failed contrast.'
+    response: 'Added the test without genotype (accuracy, phase and session within mouse) on the established files: four
+      mice have both accuracies in all three sessions, and successful is above failed at p < 0.05 in none of the 16 normalised
+      readings (succ - fail -1.155 to +0.176; small ATS p in some readings come with failed higher). The mouse_lag clock
+      gives 0 of 16 with genotype and without. No change of outcome.'
+  - claim: fig4fh-gamma-session13
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Yes, but it is fragile. The assumption is stated in the deviations, the notes, cell 55 and the Summary, and
+      is reasonable in direction: the file-clock windows of four controls are misplaced, and the accuracy part fails on
+      every clock anyway, so partially reproduced is the best this claim could get. But the outcome is weaker than the record
+      makes it sound: the established-clock reading keeps only 2 controls; one of them, sub-66228, has low gamma of 0.80,
+      inside the offset controls'' range (0.29-0.80) and below every Cre+ mouse; normalising over a mouse''s sessions turns
+      the established-clock result into partially reproduced in all 8 readings. So not reproduced here partly reflects a
+      test that cannot detect an effect with 2 controls. Unsupported sentences: the README, Summary and finding 2 state
+      as fact that the offset produces a genotype difference the shared-clock mice do not show, where the only evidence
+      is 2 controls and Mann-Whitney p is 0.133 for low gamma and 0.533 for high gamma (the notes omit the latter); the
+      two shared-clock controls are level with the Cre+ mice only as the mean of one high and one low mouse; p at least
+      0.06 in Cre+ mice before prehension holds on the main reading but not across readings (low gamma ATS p 0.038-0.048
+      in the per-mouse normalisations, successful below failed). Remaining: the realignment is incomplete; three offset-control
+      files in session 13 stay unshifted, and shifting session 13 by each mouse''s own lag would keep all 6 controls in
+      the test, instead of 2.'
+    response: 'Added the mouse_lag clock the verifier described (each offset mouse''s files shifted by its median lag, -7.5,
+      -8.5, -8.25 and -7.25 s, unless their own clear peak lies within 2 s of it). It keeps all six controls and gives partially
+      reproduced on the main reading (low gamma Cre+ minus control 0.154, ATS p = 0.034, ANOVA p = 0.45) and in 2 of 8 per-recording
+      readings, not reproduced in 6. But the triggered LFP stands out at the shift used in only 5 of the 12 files of these
+      mice (Methods'' detection), and in session 13 not for sub-69107 and sub-69110 (z -0.57 to 1.48), so the offset is
+      not constant within a mouse and their windows are not shown to lie on their prehensions. The established reading stays
+      the assumption, as the only one in which every window is shown to lie on its prehensions, and the outcome is kept,
+      with no proposed change: the notes, the conclusion and the deviation now say that it rests on two controls with little
+      power, that sub-66228 is as low as the offset controls, and on which readings the claim would be partially reproduced.
+      Corrected the sentences quoted: the README, Summary and finding 2 no longer say the offset produces the difference,
+      and give both Mann-Whitney p; level with the Cre+ mice is removed; the Cre+ before-prehension accuracy test is described
+      across readings (main reading p at least 0.07; smallest p 0.038 to 0.048, successful below failed).'
+  - claim: supfig7-lfp-nonprehension
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 57: at most 2 of 7 interactions under any reading; the criterion needs 5, or 3 for partial.'
+    response: 'Added the mouse_lag clock (at most 2 interactions, so the outcome stands) and corrected the sentence on the
+      mouse-level normalisations: with them Cre+ power is not lowest in session 13 on any clock, and high theta shows no
+      effect on the realigned and mouse_lag clocks but not on the files'' clock. No change of outcome.'
+  - claim: pc-selection-counts
+    agrees: true
+    outcome: blocked
+    reason: 26 blocked claims, agreed. Cells 11 and 21, and cell 4 (31 subjects = 13 + 11 + 7).
+    response: No change.
+  - claim: supfig2i-baseline-lower
+    agrees: true
+    outcome: blocked
+    reason: 26 blocked claims, agreed. Cells 11 and 21, and cell 4 (31 subjects = 13 + 11 + 7).
+    response: No change.
+  - claim: fig1j-session-effect-controls
+    agrees: true
+    outcome: blocked
+    reason: 26 blocked claims, agreed. Cells 11 and 21, and cell 4 (31 subjects = 13 + 11 + 7).
+    response: No change.
+  - claim: fig1j-session2-success-lower
+    agrees: true
+    outcome: blocked
+    reason: 26 blocked claims, agreed. Cells 11 and 21, and cell 4 (31 subjects = 13 + 11 + 7).
+    response: No change.
+  - claim: fig1j-genotype-session6
+    agrees: true
+    outcome: blocked
+    reason: 26 blocked claims, agreed. Cells 11 and 21, and cell 4 (31 subjects = 13 + 11 + 7).
+    response: No change.
+  - claim: trial-adjacency
+    agrees: true
+    outcome: blocked
+    reason: 26 blocked claims, agreed. Cells 11 and 21, and cell 4 (31 subjects = 13 + 11 + 7).
+    response: No change.
+  - claim: supfig3-baseline-epochs
+    agrees: true
+    outcome: blocked
+    reason: 26 blocked claims, agreed. Cells 11 and 21, and cell 4 (31 subjects = 13 + 11 + 7).
+    response: No change.
+  - claim: supfig2j-phase-amplitudes
+    agrees: true
+    outcome: blocked
+    reason: 26 blocked claims, agreed. Cells 11 and 21, and cell 4 (31 subjects = 13 + 11 + 7).
+    response: No change.
+  - claim: supfig2j-control-training-decrease
+    agrees: true
+    outcome: blocked
+    reason: 26 blocked claims, agreed. Cells 11 and 21, and cell 4 (31 subjects = 13 + 11 + 7).
+    response: No change.
+  - claim: supfig2j-creplus-naive-failed
+    agrees: true
+    outcome: blocked
+    reason: 26 blocked claims, agreed. Cells 11 and 21, and cell 4 (31 subjects = 13 + 11 + 7).
+    response: No change.
+  - claim: supfig4-ratio-interaction
+    agrees: true
+    outcome: blocked
+    reason: 26 blocked claims, agreed. Cells 11 and 21, and cell 4 (31 subjects = 13 + 11 + 7).
+    response: No change.
+  - claim: supfig4-ratio-reconfiguration
+    agrees: true
+    outcome: blocked
+    reason: 26 blocked claims, agreed. Cells 11 and 21, and cell 4 (31 subjects = 13 + 11 + 7).
+    response: No change.
+  - claim: fig2d-latency-accuracy
+    agrees: true
+    outcome: blocked
+    reason: 26 blocked claims, agreed. Cells 11 and 21, and cell 4 (31 subjects = 13 + 11 + 7).
+    response: No change.
+  - claim: fig2d-control-temporal-separation
+    agrees: true
+    outcome: blocked
+    reason: 26 blocked claims, agreed. Cells 11 and 21, and cell 4 (31 subjects = 13 + 11 + 7).
+    response: No change.
+  - claim: fig2d-genotype-latency
+    agrees: true
+    outcome: blocked
+    reason: 26 blocked claims, agreed. Cells 11 and 21, and cell 4 (31 subjects = 13 + 11 + 7).
+    response: No change.
+  - claim: fig2i-peak-width
+    agrees: true
+    outcome: blocked
+    reason: 26 blocked claims, agreed. Cells 11 and 21, and cell 4 (31 subjects = 13 + 11 + 7).
+    response: No change.
+  - claim: supfig6-width-training
+    agrees: true
+    outcome: blocked
+    reason: 26 blocked claims, agreed. Cells 11 and 21, and cell 4 (31 subjects = 13 + 11 + 7).
+    response: No change.
+  - claim: assemblies-counts
+    agrees: true
+    outcome: blocked
+    reason: 26 blocked claims, agreed. Cells 11 and 21, and cell 4 (31 subjects = 13 + 11 + 7).
+    response: No change.
+  - claim: fig3g-salience
+    agrees: true
+    outcome: blocked
+    reason: 26 blocked claims, agreed. Cells 11 and 21, and cell 4 (31 subjects = 13 + 11 + 7).
+    response: No change.
+  - claim: fig3k-assembly-area
+    agrees: true
+    outcome: blocked
+    reason: 26 blocked claims, agreed. Cells 11 and 21, and cell 4 (31 subjects = 13 + 11 + 7).
+    response: No change.
+  - claim: fig3l-resilience
+    agrees: true
+    outcome: blocked
+    reason: 26 blocked claims, agreed. Cells 11 and 21, and cell 4 (31 subjects = 13 + 11 + 7).
+    response: No change.
+  - claim: supfig1-cfos-validation
+    agrees: true
+    outcome: blocked
+    reason: 26 blocked claims, agreed. Cells 11 and 21, and cell 4 (31 subjects = 13 + 11 + 7).
+    response: No change.
+  - claim: fig5b-ablation-efficiency
+    agrees: true
+    outcome: blocked
+    reason: 26 blocked claims, agreed. Cells 11 and 21, and cell 4 (31 subjects = 13 + 11 + 7).
+    response: No change.
+  - claim: fig5d-pasta-drops
+    agrees: true
+    outcome: blocked
+    reason: 26 blocked claims, agreed. Cells 11 and 21, and cell 4 (31 subjects = 13 + 11 + 7).
+    response: No change.
+  - claim: fig5gh-hanging-wire
+    agrees: true
+    outcome: blocked
+    reason: 26 blocked claims, agreed. Cells 11 and 21, and cell 4 (31 subjects = 13 + 11 + 7).
+    response: No change.
+  - claim: fig5i-ablation-prehension
+    agrees: true
+    outcome: blocked
+    reason: 26 blocked claims, agreed. Cells 11 and 21, and cell 4 (31 subjects = 13 + 11 + 7).
+    response: No change.
+  findings:
+  - finding: 1
+    agrees: true
+    reason: 'Cell 9 shows it: in all 13 mice, the frame counts are equal and the left-paw likelihood is identical, while
+      Session6 differs from Session7. Only one series is printed; identical tracking for the other series rests on the cell
+      10 remark seen while preparing. No versions or fixed_in given. critical is right: one recording is deposited as two,
+      and nothing in the files says so.'
+    response: 'The finding''s cell now compares all 30 tracked series (x, y and likelihood of the ten body parts): identical
+      between Session5 and Session6 in all 13 mice, and different between Session6 and Session7 in all 13; the remark is
+      replaced by that output. The pinned version 0.261113.1541 is the only published version of the dandiset (the draft
+      was last modified at its publication), so there is no other version to give under versions or fixed_in.'
+  - finding: 2
+    agrees: true
+    reason: 'The named cell, cell 42, shows only part of it (sub-69204 at -7.25 s, z 3.33, in session 11 and -8.5 s, z 4.25,
+      in session 12, against sub-66547 at lag 0); the rest is supported by cell 40 and cell 54. Exceptions: in sub-69110
+      session 12 (Methods detection) the peak that stands out is at -0.25 s with z 3.37, and sub-69204 session 13 (code
+      detection) peaks at -6.75 s. The causal sentence (the offset produces a genotype difference) goes beyond the outputs.
+      No versions or fixed_in given. critical is right: the signals are on different clocks, the dandiset''s description
+      says they are aligned, and a file-clock analysis comes out wrong; the evidence is inferential, from a lag scan of
+      the prehension-triggered average, but convincing, as the four mice peak at similar lags of -6.75 to -8.5 s across
+      mice and sessions.'
+    response: 'Statement corrected: peaks that stand out more than 1 s from the onsets lie 6.75 to 8.75 s before them; the
+      sub-69110 session 12 peak near 0 is named, with its z of 2.28 at lag 0 and no peak with the code''s detection; the
+      offset is shown not to be constant within a mouse (5 of 12 files stand out at the mouse''s lag); the causal sentence
+      is replaced by what the outputs show, with both Mann-Whitney p. Severity kept at critical, as the verifier agreed.
+      No other version to check (see finding 1).'
 findings:
 - kind: other
   about: data
@@ -748,15 +1043,20 @@ findings:
   statement: In the LFP group the tracking and the LFP of the four control mice dated 2021-12-31 (sub-69107, sub-69109,
     sub-69110, sub-69204) are not on a shared clock. Over onsets shifted by -20 to 20 s, the prehension-triggered
     average of the LFP does not stand out at the tracking's onsets in any of their 12 CLZ-session files (z -1.7
-    to 2.3) and, where it stands out, peaks 7 to 9 s before them (sub-69204, -7.25 s in session 11 and -8.5 s in
-    session 12, z 3.3 and 4.3), while in 19 of the 21 files of the other mice it peaks within 1 s of the onsets
-    (z 3.4 to 4.7). Two files of other mice are also offset (sub-66546 session 12 by -2.25 s, sub-66128 session
-    11). Prehension-locked LFP of these mice, 4 of the 6 controls, is misplaced by several seconds, although the
-    dandiset's description says the timestamps are aligned across modalities within each session. Taken as given,
-    the offset produces a genotype difference; in session 13 the four offset controls have the lowest gamma power
-    around the tracking's onsets (low gamma 0.29 to 0.80 of the recording mean), while the two controls with a
-    shared clock (0.80 and 1.51) are level with the Cre+ mice (mean 1.17), so an analysis on the files' clock
-    finds Cre+ gamma power higher (claim fig4fh-gamma-session13).
+    to 2.3) and, where it stands out more than 1 s from them, peaks 6.75 to 8.75 s before them (for example
+    sub-69204, -7.25 s in session 11 and -8.5 s in session 12, z 3.3 and 4.3), while in 19 of the 21 files of the
+    other mice it peaks within 1 s of the onsets (z 3.4 to 4.7). One file of these mice has a peak near 0
+    (sub-69110 session 12 with the Methods' detection, -0.25 s, z 3.37, but z 2.28 at lag 0 and no peak with the
+    code's detection). Two files of other mice are also offset (sub-66546 session 12 by -2.25 s, sub-66128 session
+    11). The offset is not the same in every file of a mouse; with each file shifted by its mouse's median lag (or by
+    its own clear peak near it), the triggered LFP stands out in only 5 of the 12 files (Methods' detection). Prehension-locked LFP of these mice, 4 of the 6
+    controls, is misplaced by several seconds, although the dandiset's description says the timestamps are aligned
+    across modalities within each session. Taken as given, the files' clock puts the windows of these controls
+    at a time of low power; in session 13 they have the four lowest low gamma powers around the tracking's onsets
+    (0.29 to 0.80 of the recording mean), and an analysis on the files' clock finds Cre+ gamma power higher
+    (claim fig4fh-gamma-session13). The two controls with a shared clock have 0.80 and 1.51; two mice are too few
+    to show by a test that the offset makes the genotype difference (Mann-Whitney p = 0.13 for low gamma, 0.53 for
+    high gamma).
 - kind: data_missing
   severity: major
   notebook: reproduce_malfatti_2026.ipynb
