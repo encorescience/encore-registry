@@ -1,41 +1,47 @@
 # Mills, Lee, Howe, Li et al. (2026) from dandiset 001203
 
-Tests the findings of [Mills et al. (2026)](https://doi.org/10.1016/j.neuron.2026.08.012) that can be
-tested on [DANDI:001203](https://dandiarchive.org/dandiset/001203/0.261103.1719), which holds Open
-Ephys and Neuropixels recordings of the amygdalostriatal transition zone (ASt) and calcium imaging of
-its Drd1a+ and Drd2+ neurons during a two-tone discrimination task and contextual fear.
+Tests the findings of [Mills et al. (2026)](https://doi.org/10.1016/j.neuron.2026.08.012) that can be tested on
+[DANDI:001203](https://dandiarchive.org/dandiset/001203/0.261103.1719), version 0.261103.1719. The dandiset holds
+Open Ephys and Neuropixels recordings and Miniscope calcium imaging of the amygdalostriatal transition zone (ASt)
+in a two-tone discrimination task and a contextual fear test.
 
 | Claim | Outcome |
 |---|---|
-| The dandiset holds the paper's ephys units, with its counts per region and group | Not reproduced |
-| Sustained ASt responses to CS-shock, not CS-reward (Figure S9) | Partially reproduced |
-| ASt CS-reward responses unrelated to reward behavior (Figure S10N-U) | Partially reproduced |
-| Regions differ for CS-reward; robust ASt phasic CS-reward response (Figure 2O) | Partially reproduced |
-| ASt trajectories for the two cues diverge from onset (Figure 2Q) | Reproduced |
-| Single-trial shock-reward trajectories less similar than same-cue pairs (Figure S8) | Partially reproduced |
-| CS identity decoded from ASt activity in paired mice (Figure 3H) | Not reproduced |
-| Imaging mice discriminate the cues (Figure S13) | Reproduced |
-| Drd2+ CS-shock responses greater in paired mice (Figure 5J) | Partially reproduced |
+| The dandiset holds the paper's electrophysiology units (link) | Not reproduced |
+| Sustained ASt responses to CS-shock, not CS-reward (Figure S9) | Reproduced, on 10 of 15 ASt mice |
+| ASt population trajectories for the two cues diverge (Figure 2Q) | Reproduced |
+| CS identity decoded from ASt activity above chance (Figure 3H) | Reproduced, seed-sensitive |
+| Single-trial trajectories differ between cues (Figure S8) | Partially reproduced |
+| Drd2+ CS-shock responses greater in paired mice (Figure 5J) | Not reproduced |
 | Drd1a+ responses do not differ between groups (Figure 5H-I) | Not reproduced |
 | Drd2+ CS-reward responses do not differ between groups (Figure 5K) | Not reproduced |
-| Drd2-rich clusters respond to CS-shock (Figure 5M) | Not reproduced |
-| No change in activity between contexts (Figure S15) | Not reproduced |
-| Ephys behavior claims (three) | Blocked: metadata insufficient |
-| Region comparisons, unpaired controls, GLM, unpredicted US (sixteen) | Blocked: data missing |
-| RNAscope and optogenetics (thirteen) | Blocked: data missing |
-| snRNA-seq (three) | Blocked: not runnable |
+| Drd2-rich clusters respond to CS-shock (Figure 5M) | Not reproduced, on an assumed normalization |
+| Imaging mice discriminate the cues (Figure S13) | Not reproduced, on an assumed pixel scale |
+| No change in activity between contexts (Figure S15) | Not reproduced, on assumptions |
+| Region comparisons with TS and CeA, paired against unpaired ephys, GLM, behavior relations (17 claims) | Blocked: data missing |
+| Motor-onset responses and behavior decoding (2 claims) | Blocked: pose not on the trial clock |
+| US responses (2 claims) | Blocked: no US session |
+| snRNA-seq on GEO (3 claims) | Blocked: not runnable |
+| RNAscope and optogenetics (13 claims) | Blocked: data missing |
 
-A failure to reproduce here may be a failure of this attempt, not of the paper: see the
-reasoning and the differences from the paper's method.
+A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the
+differences from the paper's method.
 
-The Neuropixels files have no trial events, no behavior and no region per unit (they give a probe
-depth), so the ephys claims are tested on the 10 paired ASt mice recorded with Open Ephys, and claims
-on TS, CeA or unpaired neurons are blocked or tested on their paired ASt part only. The poses of the
-Open Ephys sessions are on a different clock from their spikes and trial events. In the imaging
-poses the paper's freezing rule counts only frames that repeat the previous pose. The imaging files hold every CNMF-E ROI, not the paper's curated neurons, and the
-three imaging claims of no difference fail on them. The attempt record, with the reasons and the
-differences from the paper's method, is [`attempts/mills-2026-01.yaml`](../../attempts/mills-2026-01.yaml).
+Only the 12 Open Ephys sessions carry trial events. The 13 Neuropixels files, which hold all TS units, 9 of the
+paper's mice and all unpaired electrophysiology mice, have units but no trials, behavior or per-unit region. The
+pose of the Open Ephys sessions is not on the clock of their trials and spikes. The imaging files hold
+uncurated ROIs, about five times the paper's neuron counts, and their mice differ from the paper's groups. One
+Open Ephys session and one imaging session are each deposited twice, and the two imaging copies differ in their
+timestamps. The attempt record, with the reasons and the differences from the paper's method, is
+[`attempts/mills-2026-02.yaml`](../../attempts/mills-2026-02.yaml).
 
-- `reproduce_mills_2026.ipynb`: the analysis. It takes 19 to 25 minutes, most of it streaming the files.
-- `mills.py`: loading the files, cue responses for spikes and calcium, and freezing and darting from
-  the poses. Other notebooks on this dandiset can import it.
+Checks made: trial, tone and event counts against the Methods, tone durations, frame rates, unit firing rates,
+the clock of spikes against trials (responses at true and shifted onsets), the clock of imaging against the cue
+events, and the clock of the pose against the shocks (movement at the shock).
+
+- `reproduce_mills_2026.ipynb`: the survey of the dataset, the data checks, the electrophysiology claims and the
+  summary of all claims. About 3 minutes.
+- `imaging_mills_2026.ipynb`: the imaging claims and their checks. About 5 minutes, most of it streaming the
+  files.
+- `astz.py`: streaming the files, the cue z-scores, freezing and darting from the pose, and the calcium traces.
+  Other notebooks on this dandiset can import it.
