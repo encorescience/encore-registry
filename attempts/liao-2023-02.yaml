@@ -519,6 +519,16 @@ findings:
     0.43 cycle before onset.'
   notebook: reproduce_liao_2023.ipynb
   output: claim:fig2d-yaw-locked-both-states
+- kind: data_missing
+  about: data
+  severity: major
+  found: on_prompt
+  statement: Trial epochs (pellet drop to find, in general/stimulus) are present for 12 of the 33 rats (1,425 rows)
+    and DeepLabCut torso tracking (processing/torso_dlc) for 19 (302 of 495 files), while the paper counts trials
+    across all 33 rats (471 trials, Figure 2D) and over 17 rats (254). The trial table's status columns (epoch_status,
+    pellet_loc_status), which take the values 0, -1 and -2, are not described in any file.
+  notebook: earlier_findings.ipynb
+  output: finding-trials-tracking
 verifications:
 - date: '2026-12-11'
   kind: agent
@@ -1036,3 +1046,116 @@ verifications:
       between "under one reading" and opening comment C should still be resolved by a reader.'
     response: Applied; the outcome is partially reproduced and proposed is removed. The narrow margin and the single
       combination are stated in the conclusion cell and the notes; the conflict is already in questions/liao-2023.yaml.
+reconciliation:
+  earlier: liao-2023-01
+  date: '2026-12-11'
+  blind: true
+  findings:
+  - finding: 1
+    status: still_present
+    now: 1
+    note: Finding 1 reports the same table, processing/data_36columns, with no column names or units and nothing
+      in the files saying which come from torso-sensor sessions; the column table is only in the authors' repository.
+  - finding: 2
+    status: still_present
+    now: 7
+    note: Checked in earlier_findings.ipynb, section Finding 2. 12 of 33 rats have trial rows in general/stimulus
+      (1,425 rows) and 19 have processing/torso_dlc (302 of 495 files); the status columns take the values 0, -1
+      and -2 and no file describes them.
+  - finding: 3
+    status: still_present
+    now: 2
+    note: Finding 2 reports the same columns of SLR107 and SLR108, assigned to the right cleidomastoid and holding
+      only zeros. The SLR100 part (a channel labelled LNS, two labelled RDN) is not in that finding; the authors'
+      channel map that liao2023.py uses lists SLR100 as LNS LDN RDN RDN.
+  - finding: 4
+    status: still_present
+    now: 1
+    note: Finding 1 reports that the percentile keys of signal_percentiles name columns by number only and are stored
+      as strings; the prefixes are the same keys (liao2023.py reads d_33 and d_-33) and are still not described.
+  - finding: 5
+    status: still_present
+    now: 1
+    note: Finding 1 reports the arena ellipse parameters stored as undescribed delimited text in the ImageSeries
+      comments. The 11 tracking files without an ellipse were not counted again; earlier_findings.ipynb finds the
+      same 302 files with tracking.
+  - finding: 6
+    status: still_present
+    now: 4
+    note: Finding 4 reports the same conflict, pi in the Results and about pi/2 in the Figure 2E legend, with 0.74
+      to 0.83 pi measured against 0.67 to 0.83 pi earlier.
+  - finding: 7
+    status: still_present
+    now: 5
+    note: Finding 5 reports that the paper does not say which 29 rats enter Figure 1F, nor the session types and
+      channels per figure. The authors' code, linked from the dandiset's description and not from the paper, settles
+      the test of Figure 1H and the segments of Figure 5B (counts equal to the legend's); the EMG band-pass question
+      is not taken up.
+  outcomes:
+  - claim: fig1f-pitch-three-gaussians
+    earlier: not_reproduced
+    cause: claims_changed
+    note: The reader's answer of 2026-12-11 replaced the least-squares fit (1 or 2 degree bins, rats open) with the
+      cross-entropy fit of figure_1_FG.m at 3 degree bins over its 29 rats, under which liao-2023-02 gets -17.6 and
+      44.09 degrees and r2 0.983. The least-squares fits of the two attempts also differ (-31.19 and 18.93 against
+      -17.1 and no upper intersection), from different rats, files and start values, not separated here.
+    supports: reproduced
+    confidence: high
+  - claim: fig1h-sniff-frequency-by-state
+    earlier: partially_reproduced
+    cause: claims_changed
+    note: The criterion changed from a least-squares fit to the cross-entropy fit of figure_1_H.m. Both least-squares
+      fits miss the SDs the same way (1.13 and 1.14 Hz earlier, 1.07 and 1.20 Hz now, against 1.5 and 1.4); the
+      code's fit gives 1.54 and 1.44 Hz, within tolerance, and 32 of 33 rats are significant in both attempts.
+    supports: reproduced
+    confidence: high
+  - claim: fig2d-yaw-lag-difference
+    earlier: partially_reproduced
+    cause: reading
+    choice: How CW and CCW are separated when the criterion says by the sign of the velocity at each sample;
+      liao-2023-01 rectified every sample of the snippet (cw_sample = np.maximum(X, 0) in liao.py), liao-2023-02
+      assigned each onset snippet by the sign at onset as figure_2_D.m does and then set that split aside as biased.
+    note: With its rectified split liao-2023-01 measured foraging minus rearing of +2 ms (CW), +1 ms (CCW) and +1.5
+      ms (mean) at 1 ms resolution, which met the partial clause. liao-2023-02 measured -1.6, +0.8 and -0.4 ms with
+      the sign-at-onset split, which its random-time control shows puts a peak at lag 0 by itself; with the slow-component
+      split both attempts find foraging earlier (-8 ms against -2.8 to -12.6 ms).
+    confidence: medium
+  - claim: fig5b-neck-phase-shifts
+    earlier: not_reproduced
+    cause: data_used
+    note: liao-2023-01 pooled the first channel of each muscle in every file of a rat and cut 4 s segments on a fixed
+      grid (SM 1,136/24 with all samples in the state), while liao-2023-02 used the channel and session type per
+      rat of figure_5_B.m and the code's scanning rule (SM 1,808/67, the legend 1,803/67). The shifts move with them
+      (SM 0.698 against 0.979, CT 0.262 against 0.448 under the same reading), and the partial outcome of liao-2023-02
+      rests on CT at 0.455 pi with the onset train, 0.005 pi above its bound.
+    confidence: medium
+  - claim: fig6bc-two-yaw-clusters
+    earlier: partially_reproduced
+    cause: error
+    error_in: earlier
+    note: liao-2023-01 did not advance the orientation columns by the 9.5 ms sensor delay that the authors' figure
+      scripts remove and the files do not state (finding 3). A check run for this reconciliation, liao-2023-02's peak
+      analysis without the shift, gives modes at 1.77 and 4.91 rad for CW and CCW with pi/8 bins, the values liao-2023-01
+      recorded, against 0.98 and 4.12 rad (CW) with it; the two attempts' inspiration onsets agree within 0.5 ms
+      (median, two SLR105 files).
+    confidence: high
+  - claim: figs3ab-rearing-less-evident
+    earlier: partially_reproduced
+    cause: unclear
+    note: In a check run for this reconciliation, liao-2023-02's analysis gives CCW p 4.74e-05 and CW p 0.0796 with
+      the 9.5 ms shift and the inter-peak-interval rule of figure_6_D.m, CCW p 0.261 without the shift, and CCW p
+      0.0055 (CW 0.134) without either. liao-2023-01 had neither and kept 3 to 7 times the paper's scans (1,415,
+      2,010, 1,713, 1,692 against 283, 486, 418, 439 now and 269, 458, 400, 424 in the paper), so its CCW p of 0.356
+      also comes from its other choices, which were not separated.
+    supports: reproduced
+    confidence: low
+  - claim: figs3cdef-other-features
+    earlier: not_reproduced
+    cause: error
+    error_in: earlier
+    note: In a check run for this reconciliation, liao-2023-02's analysis gives 5, 11 and 16 rats with the 9.5 ms
+      sensor shift and 3, 9 and 16 without it, so the unhandled delay alone moves two counts out of tolerance;
+      liao-2023-01's locomotion count (5) is lower still, as it placed tracking frames at k/20 s without the Video
+      Boundary of general/notes that liao-2023-02 aligns them by.
+    supports: reproduced
+    confidence: medium
