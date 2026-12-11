@@ -10,7 +10,7 @@ Barlow-Levick model claims need no recordings and are tested.
 
 | Claim | Outcome |
 |---|---|
-| Pure-delay BL model: ND suppression peaks at spacing / delay (Figure 1D) | Reproduced |
+| Pure-delay BL model: ND suppression peaks at spacing / delay (Figure 1D) | Reproduced, resting on an assumption |
 | Lowpass BL model: faster excitation favours fast PD motion (Figure 1J) | Partially reproduced |
 | Lowpass BL model: faster inhibitory decay favours fast PD motion (Figure 1M) | Partially reproduced |
 | The shifts hold with spatial filters and for an isolated point (Figure S1A-D) | Partially reproduced |
@@ -25,7 +25,9 @@ reasoning and the differences from the paper's method.
 
 The partial outcomes for Figures 1J and 1M come from the Methods' inhibitory weight A = 6, under
 which the PD response at 500 deg/s is 0 for every time constant; with the code's A = 2 both
-orderings hold. For Figure S1, changing the inhibitory time constant does not give the stated
+orderings hold. Figure S1A-B match the model with A = 6 (and the code's spatial filter) in their
+peaks and in where the PD response reaches 0, so the paper's figures used A = 6 and also show a PD
+response of 0 at 500 deg/s. For Figure S1, changing the inhibitory time constant does not give the stated
 ordering for an isolated point under any reading. The circuit-model claims are also run, as a variant that
 decides no outcome, on the averaged kernels and the synthetic filters of the paper's modelling
 code.
