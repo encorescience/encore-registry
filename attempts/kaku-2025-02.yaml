@@ -1,0 +1,635 @@
+schema_version: 3
+id: kaku-2025-02
+datasets:
+- archive: dandi
+  id: 001619
+  version: 0.251027.1953
+  doi: 10.48324/dandi.001619/0.251027.1953
+  relation: primary
+paper: doi:10.1101/2025.01.27.635041
+date: '2026-12-11'
+entry: kaku-2025
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/48758699370
+inputs:
+- what: The paper's analysis code, ported to the NWB files in kaku.py (unit and trial filters, onsets,
+    bouts, peak differences, swallow detection and modulation, phase tuning).
+  source: https://github.com/NuoLiLabBCM/KakuEtAl2025 at commit fbc0abe
+- what: Allen CCF 2017 structure tree (structure_tree_safe_2017.csv), used only to group the region names
+    in the files into parent structures.
+  source: https://github.com/cortex-lab/allenCCF at commit e5a57fe7e1c9fb333fec51c29a8471131c233a76
+outcomes:
+- claim: code-dataset-link
+  outcome: reproduced
+  notebook: reproduce_kaku_2025.ipynb
+  output: claim:code-dataset-link
+  measured: 20109
+  notes: All inputs of process_mat.py are in the files (spike times per trial with per-trial counts, unit
+    metrics, CCF positions, airflow at 25 kHz with timestamps, side and bottom DLC traces with likelihoods,
+    3D tracks). 20,109 units pass get_good_units, 0.9% under 20,300; with the drift metric 16,957 (16.5%
+    under). The inputs can be built only after reading the spike index as start offsets (finding 1).
+  deviations:
+  - The NWB files are read directly in Python; the code reads MAT files made by the authors' nwb2mat converter,
+    which was not run (a Windows installer).
+- claim: fig1d-lick-breath-frequencies
+  outcome: partially_reproduced
+  notebook: reproduce_kaku_2025.ipynb
+  output: claim:fig1d-lick-breath-frequencies
+  measured:
+  - 6.07
+  - 4.19
+  - 3.77
+  - 8.4
+  - 2.41
+  - 6.39
+  notes: 'Reading (b), within lick bouts, gives licking 6.07 +- 1.08 Hz (95% range 3.77 to 8.40) and breathing
+    4.19 +- 1.01 Hz (2.41 to 6.39): both means and both licking bounds are within tolerance, both breathing
+    bounds are not. Reading (a), within trials, gives breathing 3.89 Hz (2.10 to 6.68), all within tolerance,
+    and licking 26.96 Hz (1.11 to 147.06), because brief tongue detections between licks count as onsets
+    (285,579 intervals above 20 Hz). No reading matches all six values. Measured values are reading (b).'
+  deviations:
+  - As in the code, onsets are found on the good trials concatenated (each 5.0014 s long), with the code's
+    one-frame offset from its [1::1] downsampling; trials are the code's good trials (tracked by both
+    cameras, no negative jaw likelihood), 54,569 in all.
+- claim: fig1f-inspiration-between-licks
+  outcome: not_reproduced
+  notebook: reproduce_kaku_2025.ipynb
+  output: claim:fig1f-inspiration-between-licks
+  notes: 26.41% of the 230,060 inspiration onsets inside lick bouts fall between a tongue onset and its
+    offset (per session median 25.5%, range up to 42.3%, no session at 0), against 5% under reading (b)
+    and 0 under (a). By mouse 5.4% to 38.5%. Median latency from the last lick to the next inspiration
+    132.6, 91.8 and 81.6 ms for 1, 2 and 3 licks per cycle.
+  deviations:
+  - As in the code, onsets are found on the good trials concatenated (each 5.0014 s long), with the code's
+    one-frame offset from its [1::1] downsampling; trials are the code's good trials (tracked by both
+    cameras, no negative jaw likelihood), 54,569 in all.
+  - Tongue offsets are the code's (likelihood falling below 0.95 in either view); inspirations are counted
+    inside the code's bouts without the 0.2 s margin, the criterion naming none.
+- claim: fig1g-lick-delayed-before-slow-breath
+  outcome: partially_reproduced
+  notebook: reproduce_kaku_2025.ipynb
+  output: claim:fig1g-lick-delayed-before-slow-breath
+  notes: '71 of 173 sessions have at least 40 two-lick cycles in each half and both peaks. (a) Sessions:
+    mean slow minus fast 22.0 ms, t = 3.68, p = 0.00045; positive in 60, zero in 6, negative in 5. (b)
+    Mice (n = 20): mean 13.6 ms, p = 0.18. 4 mice have a non-positive mean (DL008 -120 ms, DL011 -50,
+    DL027 -33.3, DL031 0), so the ''in all mice'' part fails.'
+  deviations:
+  - Method ported from the paper's code (NuoLiLabBCM/KakuEtAl2025 at fbc0abe, process_mat.py), as the
+    claims file's header names it.
+  - As in the code, onsets are found on the good trials concatenated (each 5.0014 s long), with the code's
+    one-frame offset from its [1::1] downsampling; trials are the code's good trials (tracked by both
+    cameras, no negative jaw likelihood), 54,569 in all.
+  - 102 of 173 sessions give no value under the code's minimum of 40 cycles per half, where the paper
+    says all sessions.
+- claim: fig1f-licking-mode-switch
+  outcome: not_reproduced
+  notebook: reproduce_kaku_2025.ipynb
+  output: claim:fig1f-licking-mode-switch
+  notes: The median inter-breath interval rises strictly with the number of licks in 116 of 117 sessions
+    (210.8, 292.4, 435.2 and 559.3 ms pooled for 1 to 4 licks), as stated. The median latency from the
+    last lick to the next inspiration is 132.6, 91.8, 81.6 and 108.8 ms, a spread of 62% of the smallest,
+    where the criterion allows 20%.
+  deviations:
+  - Method ported from the paper's code (NuoLiLabBCM/KakuEtAl2025 at fbc0abe, process_mat.py), as the
+    claims file's header names it.
+  - The criterion's 20% is read as (max - min) / min of the group medians, pooled over sessions; the criterion
+    does not say how the spread is taken.
+- claim: fig1i-breath-delayed-before-slow-lick
+  outcome: reproduced
+  notebook: reproduce_kaku_2025.ipynb
+  output: claim:fig1i-breath-delayed-before-slow-lick
+  notes: '86 sessions with at least 100 cycles per half. (a) Sessions: mean 10.5 ms, t = 6.79, p = 1.5e-09
+    (positive 44, zero 37, negative 5). (b) Mice (n = 23): 9.6 ms, p = 0.0012.'
+  deviations:
+  - Method ported from the paper's code (NuoLiLabBCM/KakuEtAl2025 at fbc0abe, process_mat.py), as the
+    claims file's header names it.
+  - As in the code, onsets are found on the good trials concatenated (each 5.0014 s long), with the code's
+    one-frame offset from its [1::1] downsampling; trials are the code's good trials (tracked by both
+    cameras, no negative jaw likelihood), 54,569 in all.
+- claim: ed1-unidirectional-models-fail
+  outcome: blocked
+  blocked_by: other
+  notes: The simulations were not written in the time of this run. The empirical inputs the criterion
+    names (frequency distributions, latencies) are computed in the notebook for other claims.
+- claim: ed2-rats-similar
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The rat lickometer and thermocouple recordings are not in the dandiset (31 mice only), and the
+    paper gives no other deposit.
+- claim: ed1bc-licks-pause-at-swallows
+  outcome: not_reproduced
+  notebook: reproduce_kaku_2025.ipynb
+  output: claim:ed1bc-licks-pause-at-swallows
+  notes: 'In 90 sessions with at least 20 swallows, the tongue-onset probability 0 to 100 ms after swallow
+    onset is 0.0308 per 3.4 ms bin against 0.0212 after expiration onsets; it is lower after swallows
+    in 4 sessions (Wilcoxon p = 4e-16, in the other direction). The pooled 20 ms histogram shows the pause
+    before the onset: 0.068 to 0.020 onsets per event from -100 to 0 ms against about 0.12 around expirations,
+    and 0.316 and 0.275 at 20 to 60 ms after it. The criterion''s window, a standard choice of the claims
+    file, falls on the resumption of licking.'
+  deviations:
+  - Method ported from the paper's code (NuoLiLabBCM/KakuEtAl2025 at fbc0abe, process_mat.py), as the
+    claims file's header names it.
+  - Expiration onset is the Hilbert phase (1 to 15 Hz, as for inspirations) crossing pi in the convention
+    where inspiration is 0, the claims file's standard choice.
+- claim: fig1k-rhythms-follow-swallow-at-fixed-latency
+  outcome: reproduced
+  notebook: reproduce_kaku_2025.ipynb
+  output: claim:fig1k-rhythms-follow-swallow-at-fixed-latency
+  notes: 'Licks: median latency to the first lick after the swallow 54.4 (top third) and 37.4 ms (bottom
+    third), a difference of 17.0 ms, against a cycle -1 difference of 27.2 (O5 a) and 37.4 ms (O5 b).
+    Breaths: 37.4 against 95.2 ms (a); 23.8 against 122.4 ms (b). 5,779 lick and 6,286 breath events of
+    6,635 swallows.'
+  deviations:
+  - Method ported from the paper's code (NuoLiLabBCM/KakuEtAl2025 at fbc0abe, process_mat.py), as the
+    claims file's header names it.
+- claim: fig1l-lick-interval-preserved
+  outcome: not_reproduced
+  notebook: reproduce_kaku_2025.ipynb
+  output: claim:fig1l-lick-interval-preserved
+  notes: 'O5 (a), the code''s third with the longest cycle 0 (1,926 events pooled over sessions): mean
+    Delta(1,-1) +120.5 ms, t = 11.9, p < 1e-4. Variants: (b) 86.3 ms, (c) 51.6 ms, (d) 90.7 ms over 140
+    sessions, all p < 1e-4. Tongue onsets include brief detections between licks (as in the code), which
+    shorten cycle -1 in some events.'
+  deviations:
+  - Method ported from the paper's code (NuoLiLabBCM/KakuEtAl2025 at fbc0abe, process_mat.py), as the
+    claims file's header names it.
+- claim: fig1l-lick-cycle-prolonged
+  outcome: reproduced
+  notebook: reproduce_kaku_2025.ipynb
+  output: claim:fig1l-lick-cycle-prolonged
+  measured: 33.45
+  notes: 'O5 (a): mean Delta(0,-1) 33.45 ms (expected 33.3 +- 3.3), t = 36.2, p < 1e-4. (b) 4.06 ms, (c)
+    11.05 ms, (d) 39.1 ms, all p < 1e-4; only (a) is within tolerance.'
+  deviations:
+  - Method ported from the paper's code (NuoLiLabBCM/KakuEtAl2025 at fbc0abe, process_mat.py), as the
+    claims file's header names it.
+- claim: fig1n-breath-interval-preserved
+  outcome: reproduced
+  notebook: reproduce_kaku_2025.ipynb
+  output: claim:fig1n-breath-interval-preserved
+  notes: 'O5 (a), 2,095 events: mean Delta(1,-1) for breaths -1.9 ms, t = -1.16, p = 0.24. Variants: (b)
+    -25.0 ms, p < 1e-4; (c) -0.8 ms, p = 0.31; (d) -7.0 ms, p = 0.007.'
+  deviations:
+  - Method ported from the paper's code (NuoLiLabBCM/KakuEtAl2025 at fbc0abe, process_mat.py), as the
+    claims file's header names it.
+- claim: fig1n-breath-cycle-prolonged
+  outcome: reproduced
+  notebook: reproduce_kaku_2025.ipynb
+  output: claim:fig1n-breath-cycle-prolonged
+  measured: 47.99
+  notes: 'O5 (a): mean Delta(0,-1) 47.99 ms (expected 48.0 +- 4.8), t = 29.3, p < 1e-4. (b) 1.3 ms, p
+    = 0.36; (c) 40.5 ms; (d) 71.0 ms.'
+  deviations:
+  - Method ported from the paper's code (NuoLiLabBCM/KakuEtAl2025 at fbc0abe, process_mat.py), as the
+    claims file's header names it.
+- claim: units-count
+  outcome: partially_reproduced
+  notebook: reproduce_kaku_2025.ipynb
+  output: claim:units-count
+  measured:
+  - 20109
+  - 60.0
+  - 3997
+  - 2542
+  - 8936
+  - 335
+  - 31
+  notes: 'Without the drift metric (code): 20,109 units, 60.0 +- 32.9 per probe file, 3,997 in the cerebellum,
+    2,542 in the pons, 8,936 in the medulla, 4,634 elsewhere (1,220 in the arbor vitae, 976 without a
+    region, of which 971 are in the 19 files whose positions cannot be matched, finding 2). With the drift
+    metric: 16,957 units. Total, per-probe mean and 31 mice match; the three regions are under tolerance
+    and the files hold 335 insertions, not 339. The 19,000 units of Extended Data Fig 4c is not matched
+    by amplitude > 150 uV alone (145,163 units).'
+  deviations:
+  - Regions are grouped with the Allen CCF 2017 structure tree (cortex-lab/allenCCF at e5a57fe); every
+    region name in the files is found in it. Units of the 19 files with mismatched histology columns have
+    no region.
+- claim: region-spike-rates
+  outcome: partially_reproduced
+  notebook: reproduce_kaku_2025.ipynb
+  output: claim:region-spike-rates
+  measured:
+  - 21.3
+  - 27.3
+  - 10.9
+  notes: 'avg_firing_rate: cerebellum 21.3 +- 28.8, vestibular nuclei (VNC) 27.3 +- 28.8, medulla 13.2
+    +- 18.2 with VNC and 10.9 +- 14.5 without. Spikes over trial time: 22.7, 29.1, 14.2 and 11.7. Cerebellum
+    and medulla without VNC are within tolerance; VNC is not under any reading, so the criterion fails,
+    while both groups still fire faster than the medulla, as stated.'
+- claim: fig2-licking-breathing-tuned-counts
+  outcome: partially_reproduced
+  notebook: reproduce_kaku_2025.ipynb
+  output: claim:fig2-licking-breathing-tuned-counts
+  measured:
+  - 3521
+  - 1007
+  - 179
+  notes: 'Licking, breathing and both-tuned units (counts including the both-tuned): V2 (a) order 4 with
+    V3 (a) 3,521, 1,007, 179, within tolerance; V2 (a) with V3 (b) 3,390, 851, 145; V2 (b) order 2 with
+    V3 (a) 3,594, 1,045, 204; V2 (b) with V3 (b) 3,467, 865, 159; the code''s order 5 with 100 resamples
+    3,495, 1,010, 173 (within). Not every reading is within tolerance, under (i) or (ii). Both-tuned units
+    are 4.3% to 5.7% of licking and 17.0% to 19.5% of breathing units under every reading, so the partial
+    criterion holds. Under V3 (a) the counts are the same for all five seeds; under V3 (b), V2 (a), breathing
+    845 to 859 and licking 3,385 to 3,391.'
+  deviations:
+  - Method ported from the paper's code (NuoLiLabBCM/KakuEtAl2025 at fbc0abe, process_mat.py), as the
+    claims file's header names it.
+  - The resampled tuning curves (V3) are fitted with the code's circular Gaussian by least squares on
+    a grid (preferred phase in 10 degree steps, 12 widths from 0.1 to pi/2, amplitude and baseline exact),
+    not by curve_fit, which would take hours for the 2,000 resamples per unit and filter; the MI that
+    is thresholded is the code's curve_fit MI. Resamples are drawn as multinomial counts on the 20 phase
+    bins, which is what drawing spike or session phases with replacement and binning them gives.
+  - Significance is computed only for units with curve_fit MI > 0.6, since no other unit can be tuned.
+  seed_sensitive: false
+- claim: fig2-swallow-modulated-counts
+  outcome: not_reproduced
+  notebook: reproduce_kaku_2025.ipynb
+  output: claim:fig2-swallow-modulated-counts
+  measured:
+  - 18494
+  - 281
+  - 216
+  - 87
+  notes: 'Units of sessions with a swallow: 18,494 (expected 18,485); with at least 20 swallows: 10,807.
+    V4 (a): swallow-only 281 (i) or 335 (ii), licking and swallowing 216, breathing and swallowing 87;
+    V4 (b): 207 or 259, 126, 84. None of the combinations puts the four numbers within tolerance. Swallow-modulated
+    units over five seeds: 550 to 561. Licking and breathing tuning here is V2 (a) with V3 (a); the other
+    tuning readings give 213 to 222 and 83 to 88.'
+  deviations:
+  - Method ported from the paper's code (NuoLiLabBCM/KakuEtAl2025 at fbc0abe, process_mat.py), as the
+    claims file's header names it.
+  - The mean of the two MIs must be at least 0.3 and the larger of the two bootstrap p-values at most
+    0.01, as in generate_activity_maps.m.
+  seed_sensitive: false
+- claim: fig2f-breathing-units-location
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notebook: reproduce_kaku_2025.ipynb
+  output: claim:fig2f-breathing-units-location
+  notes: 'Posterior ventral IRN: 85 of 469 quality units breathing-tuned (18.1%) against 6.5% of pons
+    and medulla units, Fisher p = 7.7e-17, and p < 1e-15 under every tuning reading. Near the preBotzinger
+    complex: 13 quality units under both distances, 3 breathing-tuned with V2 (a) V3 (a) (p = 0.048) and
+    with the code''s order 5 (p = 0.05), 2 with V2 (b) or V3 (b) (p = 0.2). The readings of the tuning
+    method give different outcomes, so the claim is blocked by the claims file''s rule for method readings.
+    Question for the authors in finding 7.'
+  deviations:
+  - 'Assumed (O3): the extents of AMB, IRN and NTS are taken from the CCF positions of every unit the
+    files label as that structure (63 AMB units of any quality; only 5 are quality units), since the attempt
+    has no atlas volume. Near the preBotzinger complex is then within 300 or 500 um ventral of the most
+    ventral AMB unit, inside the AP range (11460 to 12420 um) and distance from midline (1320 to 1500
+    um) of AMB units; the posterior-dorsal IRN/PARN is IRN or PARN units posterior to 11790 um AP and
+    dorsal to 6130 um DV. The claims file names AMB''s extent; the units are the best available sample
+    of it.'
+- claim: fig2g-licking-units-location
+  outcome: reproduced
+  notebook: reproduce_kaku_2025.ipynb
+  output: claim:fig2g-licking-units-location
+  notes: 'Licking-tuned (V2 a, V3 a): XII 72 of 166 (43.4%), V 118 of 224 (52.7%), IRN 711 of 1,803 (39.4%),
+    against 25.3% of pons and medulla units; Fisher p 3.7e-07, 4.5e-18, 3e-34. Pons 492 of 2,542 (19.4%).
+    Every tuning reading gives the same outcome.'
+- claim: fig2h-swallow-units-location
+  outcome: not_reproduced
+  notebook: reproduce_kaku_2025.ipynb
+  output: claim:fig2h-swallow-units-location
+  notes: 'Swallow-modulated units against 3.0% of all units of the same sessions: IC 35 of 309 (11.3%,
+    p = 4.5e-11), NLL 18 of 158 (11.4%, p = 1.6e-06), V 5 of 189 (2.6%, p = 0.67), lateral to NTS 4 of
+    257 or 284 (p = 0.95, 0.97), above AMB 3 of 55 (p = 0.23) or 3 of 77 (p = 0.40). 2 of 5 regions under
+    both distances.'
+  deviations:
+  - 'Assumed (O3): the extents of AMB, IRN and NTS are taken from the CCF positions of every unit the
+    files label as that structure (63 AMB units of any quality; only 5 are quality units), since the attempt
+    has no atlas volume. The NTS extent is likewise from units labelled NTS; above AMB is within 300 or
+    500 um dorsal of the most dorsal AMB unit. Near the preBotzinger complex is within 300 or 500 um ventral
+    of the most ventral AMB unit, inside the AP range (11460 to 12420 um) and distance from midline (1320
+    to 1500 um) of AMB units; the posterior-dorsal IRN/PARN is IRN or PARN units posterior to 11790 um
+    AP and dorsal to 6130 um DV. The claims file names AMB''s extent; the units are the best available
+    sample of it.'
+  assumed: true
+- claim: ed6e-swallow-latencies
+  outcome: reproduced
+  notebook: reproduce_kaku_2025.ipynb
+  output: claim:ed6e-swallow-latencies
+  notes: 'Time of the swallow PSTH peak (50 ms boxcar, within +-150 ms): swallow-modulated units in V
+    and IRN, n = 107, median -1 ms; in IC and NLL, n = 53, median +18 ms; Mann-Whitney p = 1.1e-05.'
+  deviations:
+  - Method ported from the paper's code (NuoLiLabBCM/KakuEtAl2025 at fbc0abe, process_mat.py), as the
+    claims file's header names it.
+- claim: ed7-glm-separate-clusters
+  outcome: blocked
+  blocked_by: other
+  notes: The GLM over 20,109 units under the readings of O8 was not run in the time of this run.
+- claim: ed7g-cae-better-than-features
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The autoencoder needs the raw side and bottom videos, which are not in the dandiset (it holds
+    DeepLabCut traces only).
+- claim: ed7h-prebotc-exception
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on ed7g-cae-better-than-features; the raw videos are not in the dandiset.
+- claim: ed8bc-prebotc-inspiration-phase
+  outcome: blocked
+  blocked_by: other
+  notebook: reproduce_kaku_2025.ipynb
+  output: claim:ed8bc-prebotc-inspiration-phase
+  notes: Under every tuning reading and both distances only 2 breathing units with MI > 0.9 and P < 0.001
+    lie near the preBotzinger complex; both prefer the inspiration half-cycle (phase measured from each
+    session's mean tuning-filter phase at inspiration onsets), Rayleigh p = 0.14. Too few units under
+    the claim's own rule.
+  deviations:
+  - 'Assumed (O3): the extents of AMB, IRN and NTS are taken from the CCF positions of every unit the
+    files label as that structure (63 AMB units of any quality; only 5 are quality units), since the attempt
+    has no atlas volume. Near the preBotzinger complex is then within 300 or 500 um ventral of the most
+    ventral AMB unit, inside the AP range (11460 to 12420 um) and distance from midline (1320 to 1500
+    um) of AMB units; the posterior-dorsal IRN/PARN is IRN or PARN units posterior to 11790 um AP and
+    dorsal to 6130 um DV. The claims file names AMB''s extent; the units are the best available sample
+    of it.'
+- claim: ed8e-licking-units-protrusion
+  outcome: reproduced
+  notebook: reproduce_kaku_2025.ipynb
+  output: claim:ed8e-licking-units-protrusion
+  notes: 'Licking units with MI > 0.9 and P < 0.001: 910 (V2 a), 930 (V2 b), 901 (order 5); 70% to 71%
+    prefer a jaw phase within pi/2 of their session''s circular median protrusion phase (median distance
+    0.92 to 0.94 rad).'
+  deviations:
+  - 'Full protrusion is the frame of largest bottom-view 2D tongue distance from its position at onset
+    within each protrusion (protrusions of 2 to 60 frames inside one trial), not the 3D distance the criterion
+    names: the 3D track lacks the trials with frame drops and its axes are undocumented. The circular
+    median is over up to 2,000 protrusions per session.'
+- claim: ed8i-ipsilateral-lick-selectivity
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: The files do not record which of the nine lickport targets each trial used, and the 3D tracking
+    (jaw_side, tongue_bottom, lickport_bottom x, y, z) has no description of its axes or of the midline,
+    so neither lick-angle reading of O9 can be placed left or right.
+- claim: ed4c-licking-map-insensitive-to-sorting
+  outcome: reproduced
+  notebook: reproduce_kaku_2025.ipynb
+  output: claim:ed4c-licking-map-insensitive-to-sorting
+  measured: 2366
+  notes: '2,366 quality units with amplitude > 500 uV (expected 2,223 +- 222). Over 30 regions with at
+    least 20 of them, mean licking MI in the subset against all units: Spearman rho = 0.93, p = 4.3e-14
+    (order 2 0.95, order 5 0.94). The paper''s 19,000 units with amplitude > 150 uV is not reproduced
+    (145,163 of all units, 20,109 after the full filter).'
+- claim: fig3a-premotor-regions
+  outcome: blocked
+  blocked_by: other
+  notes: The masseter and genioglossus premotor neurons mapped into CCF come from reference 43; the claims
+    file gives no archive identifier for the mapped positions, and this attempt did not locate a deposit
+    of them in CCF.
+- claim: fig3b-licking-units-in-premotor-regions
+  outcome: blocked
+  blocked_by: other
+  notes: Needs the premotor density contours of fig3a-premotor-regions, which could not be built.
+- claim: fig3ce-descending-stimulation-rhythmic-licking
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The ALM and latSC photostimulation sessions are not in the dandiset: its 31 subjects are VGAT-ChR2-EYFP
+    mice of the licking task and the files hold no stimulation markers.'
+- claim: fig3dfh-projections-and-rhythm-site
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The anterograde tracing and the Phox2b fibre-site photostimulation data are not in the dandiset.
+- claim: ed10-site-classes
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The brainstem photostimulation sessions and jaw tracking during light are not in the dandiset.
+- claim: fig4b-artificial-licking-keeps-lick-timing
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The cued licking task with ALM photostimulation is not in the dandiset.
+- claim: fig4c-artificial-licking-breath-timing
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The cued licking task with ALM photostimulation is not in the dandiset.
+- claim: ed11b-alm-breathing-rate
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The ALM photostimulation sessions are not in the dandiset.
+- claim: fig4e-licking-units-anticipate-breath
+  outcome: reproduced
+  notebook: reproduce_kaku_2025.ipynb
+  output: claim:fig4e-licking-units-anticipate-breath
+  notes: 'Slow minus fast peak difference of licking units, positive and significant under every reading:
+    O1 (a), O2 (a) 58.2 ms over 1,132 units (p = 1.5e-121); O1 (b) or (c), O2 (a) 52.9 ms over 403 (p
+    = 5.5e-41); O1 (a), O2 (b) 76.9 ms over 13 (p = 0.0096); O1 (b) or (c), O2 (b) 210 ms over 2 (p =
+    0.03). With the 40 fastest and 40 slowest cycles, 65.4 ms over 1,039 (p = 1.8e-179).'
+  deviations:
+  - Method ported from the paper's code (NuoLiLabBCM/KakuEtAl2025 at fbc0abe, process_mat.py), as the
+    claims file's header names it.
+  - The code's get_peak_diff_lick_unit keeps psth_1_i[:40] and psth_2_i[-40:] of cycles sorted longest
+    first, the 40 cycles on each side nearest the median; the claims file's header calls them the 40 fastest
+    and 40 slowest. The code as it runs is used and the header's reading is shown as a variant; both give
+    the outcome.
+  - Peak differences are computed for units with curve_fit MI > 0.6 under any filter; O1 selects among
+    them with V2 (a), V3 (a).
+  - 'Assumed (O3): the extents of AMB, IRN and NTS are taken from the CCF positions of every unit the
+    files label as that structure (63 AMB units of any quality; only 5 are quality units), since the attempt
+    has no atlas volume. Near the preBotzinger complex is then within 300 or 500 um ventral of the most
+    ventral AMB unit, inside the AP range (11460 to 12420 um) and distance from midline (1320 to 1500
+    um) of AMB units; the posterior-dorsal IRN/PARN is IRN or PARN units posterior to 11790 um AP and
+    dorsal to 6130 um DV. The claims file names AMB''s extent; the units are the best available sample
+    of it.'
+  assumed: true
+- claim: fig4f-breathing-units-anticipate-lick
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notebook: reproduce_kaku_2025.ipynb
+  output: claim:fig4f-breathing-units-anticipate-lick
+  notes: 'O2 (a): 33.3 ms over 89 breathing units (O1 a, p = 9.5e-08), 32.7 ms over 55 (O1 b or c, p =
+    2.1e-05). O2 (b): 1 breathing unit near the preBotzinger complex on the simultaneous recordings (20
+    ms), which a t-test cannot judge. The readings do not all give an outcome, so the claim is blocked
+    as its criterion says.'
+  deviations:
+  - Method ported from the paper's code (NuoLiLabBCM/KakuEtAl2025 at fbc0abe, process_mat.py), as the
+    claims file's header names it.
+  - 'Assumed (O3): the extents of AMB, IRN and NTS are taken from the CCF positions of every unit the
+    files label as that structure (63 AMB units of any quality; only 5 are quality units), since the attempt
+    has no atlas volume. Near the preBotzinger complex is then within 300 or 500 um ventral of the most
+    ventral AMB unit, inside the AP range (11460 to 12420 um) and distance from midline (1320 to 1500
+    um) of AMB units; the posterior-dorsal IRN/PARN is IRN or PARN units posterior to 11790 um AP and
+    dorsal to 6130 um DV. The claims file names AMB''s extent; the units are the best available sample
+    of it.'
+- claim: fig4d-simultaneous-recordings
+  outcome: not_reproduced
+  notebook: reproduce_kaku_2025.ipynb
+  output: claim:fig4d-simultaneous-recordings
+  measured:
+  - 2
+  - 2
+  notes: 'Sessions with licking units in the posterior-dorsal IRN/PARN on one probe and breathing units
+    near the preBotzinger complex on the other: 2 recordings in 2 mice under O1 (a) (2 to 14 licking and
+    1 to 2 breathing units), 1 recording under O1 (b) and (c); the same at 300 and 500 um. 162 sessions
+    have two probes.'
+  deviations:
+  - 'Assumed (O3): the extents of AMB, IRN and NTS are taken from the CCF positions of every unit the
+    files label as that structure (63 AMB units of any quality; only 5 are quality units), since the attempt
+    has no atlas volume. Near the preBotzinger complex is then within 300 or 500 um ventral of the most
+    ventral AMB unit, inside the AP range (11460 to 12420 um) and distance from midline (1320 to 1500
+    um) of AMB units; the posterior-dorsal IRN/PARN is IRN or PARN units posterior to 11790 um AP and
+    dorsal to 6130 um DV. The claims file names AMB''s extent; the units are the best available sample
+    of it.'
+  - The files do not say which recordings are the paper's 43 simultaneous ones, or which were made in
+    the cued task (Extended Data Fig 12c); recordings are selected by unit location alone.
+  assumed: true
+- claim: fig4g-licking-breathing-pairs-correlated
+  outcome: partially_reproduced
+  notebook: reproduce_kaku_2025.ipynb
+  output: claim:fig4g-licking-breathing-pairs-correlated
+  measured:
+  - 18
+  - 18
+  - 5
+  - 13
+  notes: 'Pairs: 18 under O1 (a), 4 under (b) and (c), against 119. Under every reading of O6 more than
+    three quarters are significant (O1 a 16 to 18 of 18; b and c 4 of 4) and anticorrelated pairs outnumber
+    positive ones (12 to 14 against 4 to 5; 4 against 0).'
+  deviations:
+  - 'Assumed (O3): the extents of AMB, IRN and NTS are taken from the CCF positions of every unit the
+    files label as that structure (63 AMB units of any quality; only 5 are quality units), since the attempt
+    has no atlas volume. Near the preBotzinger complex is then within 300 or 500 um ventral of the most
+    ventral AMB unit, inside the AP range (11460 to 12420 um) and distance from midline (1320 to 1500
+    um) of AMB units; the posterior-dorsal IRN/PARN is IRN or PARN units posterior to 11790 um AP and
+    dorsal to 6130 um DV. The claims file names AMB''s extent; the units are the best available sample
+    of it.'
+  - Correlograms over the first 5.0014 s of the good trials; the shuffle pairs trial i with trial i +
+    k for k = 1 to 50 (circular); the pointwise 95% interval (i) is the 2.5th to 97.5th percentile of
+    the 50 shifted correlograms, and the Bonferroni interval (ii) is their mean +- z SD with z for 0.05
+    over the 41 (5 ms) or 21 (10 ms) bins within +-100 ms, a normal approximation since 50 shifts cannot
+    give a percentile at that level.
+  assumed: true
+- claim: fig4g-symmetric-lags
+  outcome: not_reproduced
+  notebook: reproduce_kaku_2025.ipynb
+  output: claim:fig4g-symmetric-lags
+  measured:
+  - 5
+  - 11
+  - 2
+  notes: Of 16 to 18 significant pairs (O1 a), breathing units lag in 3 to 5, licking units in 10 to 13
+    and 2 peak at 0; with 10 ms bins breathing lags are 3 of 18 or 3 of 16 (under a quarter). Under O1
+    (b) and (c), 0 or 1 of 4. The partial criterion fails.
+  deviations:
+  - 'Assumed (O3): the extents of AMB, IRN and NTS are taken from the CCF positions of every unit the
+    files label as that structure (63 AMB units of any quality; only 5 are quality units), since the attempt
+    has no atlas volume. Near the preBotzinger complex is then within 300 or 500 um ventral of the most
+    ventral AMB unit, inside the AP range (11460 to 12420 um) and distance from midline (1320 to 1500
+    um) of AMB units; the posterior-dorsal IRN/PARN is IRN or PARN units posterior to 11790 um AP and
+    dorsal to 6130 um DV. The claims file names AMB''s extent; the units are the best available sample
+    of it.'
+  assumed: true
+- claim: ed12c-correlation-without-licking
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The baseline of the cued licking task (trial start to Go cue) cannot be found: the files hold
+    no Go cue times, trial types or trial start times in session time.'
+- claim: fig4h-fewer-correlations-outside-oscillator
+  outcome: not_reproduced
+  notebook: reproduce_kaku_2025.ipynb
+  output: claim:fig4h-fewer-correlations-outside-oscillator
+  measured:
+  - 158
+  - 119
+  notes: 'Pairs of breathing units with non-oscillator units of the licking probe: 158 (reading a) or
+    174 (b) under O1 (a). With the pointwise interval every pair is significant in both groups at 5 ms;
+    with Bonferroni at 5 ms, 119 of 158 against 16 of 18 oscillator pairs (chi-square p = 0.20, with Yates
+    0.32). No reading gives p < 0.0001.'
+  deviations:
+  - 'Assumed (O3): the extents of AMB, IRN and NTS are taken from the CCF positions of every unit the
+    files label as that structure (63 AMB units of any quality; only 5 are quality units), since the attempt
+    has no atlas volume. Near the preBotzinger complex is then within 300 or 500 um ventral of the most
+    ventral AMB unit, inside the AP range (11460 to 12420 um) and distance from midline (1320 to 1500
+    um) of AMB units; the posterior-dorsal IRN/PARN is IRN or PARN units posterior to 11790 um AP and
+    dorsal to 6130 um DV. The claims file names AMB''s extent; the units are the best available sample
+    of it.'
+  assumed: true
+- claim: fig5b-voluntary-lick-latency
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The cued licking task (Go cue, response window) is not in the dandiset.
+- claim: fig5c-preemptive-breath-adjustment
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The cued licking task is not in the dandiset.
+- claim: fig5e-photostim-lick-latency-longer
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The ALM photostimulation sessions are not in the dandiset.
+- claim: fig5f-artificial-licking-late-breath-adjustment
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The ALM photostimulation sessions are not in the dandiset.
+findings:
+- kind: format_error
+  severity: critical
+  notebook: reproduce_kaku_2025.ipynb
+  output: finding-spike-index
+  statement: units/spike_times_index holds the index where each unit's spikes start (its first value is
+    0), not where they end as the NWB ragged-array convention says. A standard reader (pynwb) gives every
+    unit the spikes of the unit before it, the first unit none, and drops the last unit's spikes. The
+    per-trial counts in 'unit and trial pairs' match the start-offset reading in every unit of every file
+    checked (34 of 34), and the rates computed that way match avg_firing_rate.
+- kind: format_error
+  severity: major
+  notebook: reproduce_kaku_2025.ipynb
+  output: finding-histology-length
+  statement: In 19 of 335 files the ccf_x, ccf_y, ccf_z and unit_region columns of units/histology are
+    longer than the units table (for example 1,129 against 1,122 units), while its unit column has the
+    table's length; the extra entries do not follow the unit ids, so the positions and regions of the
+    971 quality units in these files cannot be matched to them.
+- kind: metadata_error
+  severity: minor
+  notebook: reproduce_kaku_2025.ipynb
+  output: finding-trial-times
+  statement: The trials table of every file gives 0 as the start_time and stop_time of every trial; only
+    trial_duration is set. Spikes, airflow and tracking are stored from each trial's start, so trials
+    cannot be placed in session time.
+- kind: data_missing
+  severity: major
+  notebook: reproduce_kaku_2025.ipynb
+  output: finding-no-task-data
+  statement: The files hold the multi-directional licking task only, with no trial types, lickport target
+    per trial, cues or stimulation markers. The cued licking task, the ALM, latSC and brainstem photostimulation,
+    the rat recordings and the raw videos of the paper are not in the dandiset, which blocks 17 of the
+    45 claims (Figures 3 to 5 and Extended Data 2, 7g-h, 8i, 10 to 12).
+- kind: metadata_insufficient
+  severity: minor
+  statement: units/histology names its columns ccf_x, ccf_y and ccf_z with no axis or unit; the values
+    (x 2,420 to 8,840, y 0 to 7,420, z 8,760 to 13,180) and the paper's code (generate_activity_maps.m)
+    show x is medial-lateral, y dorsal-ventral and z anterior-posterior, in micrometres. The 3D tracking
+    has no description of its axes or units. Region names are full Allen names padded with spaces, without
+    acronyms, and 128 units have ccf_y = 0.
+- kind: other
+  about: data
+  severity: minor
+  statement: The dandiset has 335 probe files (173 sessions, 162 with two probes) where the paper reports
+    339 insertions; 6 files have no unit passing the quality filter.
+- kind: methods_unavailable
+  statement: Question for the authors. How were the preBotzinger complex and the posterior-dorsal IRN/PARN
+    delimited in CCF, and which 43 recordings form the simultaneous licking and breathing oscillator recordings
+    of Figure 4d? With AMB's extent taken from the units labelled AMB, 13 quality units lie within 300
+    or 500 um ventral of it, and only 2 recordings qualify.
+- kind: methods_unavailable
+  statement: 'Question for the authors. The Results cite Methods for the cross-correlation analysis of
+    Figure 4g-h and Extended Data Fig 12 that the preprint does not contain: what bin, window, trial shuffle
+    and significance rule were used? With a pointwise 95% interval from 50 trial shifts, every pair is
+    significant.'
+- kind: methods_unavailable
+  statement: Question for the authors. The Methods give a 4-pole Butterworth filter and a Wilcoxon rank-sum
+    test against 1000 resamples for phase tuning, the code butter(5) and a Mann-Whitney test between 100
+    resamples of the unit and 100 of random phases. Which was used for the counts of Figure 2? Breathing-tuned
+    counts are 1,007 to 1,045 under the code's test and 851 to 865 when the unit's MI is ranked against
+    1000 random-phase MIs.
+- kind: methods_unavailable
+  statement: Question for the authors. Over what window and against what reference is the lick pause at
+    swallows of Extended Data Fig 1b-c measured? Licking pauses in the 100 ms before the detected swallow
+    onset (the start of the airflow plateau) and resumes 20 to 60 ms after it.
