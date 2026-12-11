@@ -11,7 +11,7 @@ in a two-tone discrimination task and a contextual fear test.
 | Sustained ASt responses to CS-shock, not CS-reward (Figure S9) | Partially reproduced, on 10 of 15 ASt mice |
 | CS identity decoded from ASt activity above chance (Figure 3H) | Partially reproduced, seed-sensitive, paired mice only |
 | Single-trial trajectories differ between cues (Figure S8) | Partially reproduced |
-| Imaging mice discriminate the cues (Figure S13) | Partially reproduced, on an assumed pixel scale and freezing reading |
+| Imaging mice discriminate the cues (Figure S13) | Partially reproduced, on an assumed pixel scale and freezing reading; a change to reproduced is proposed for review |
 | No change in activity between contexts (Figure S15) | Not reproduced, on assumptions |
 | The dandiset holds the paper's electrophysiology units (link) | Blocked: no per-unit region in the files |
 | Imaging responses and clusters of Drd1a+ and Drd2+ neurons (Figure 5H-M, 4 claims) | Blocked: curated neurons not marked |
@@ -24,13 +24,13 @@ in a two-tone discrimination task and a contextual fear test.
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the
 differences from the paper's method.
 
-Only the 12 Open Ephys sessions carry trial events. The 13 Neuropixels files, which hold all TS units, 9 of the
-paper's mice and all unpaired electrophysiology mice, have units but no trials, behavior or per-unit region. The
+Only the 12 Open Ephys sessions carry trial events. The 13 Neuropixels files, from 9 paired mice and the 4 unpaired
+electrophysiology mice, have units but no trials, behavior or per-unit region, and no unit is labeled TS. The
 pose of the Open Ephys sessions is not on the clock of their trials and spikes. The imaging files hold
 uncurated ROIs, 2.4 to 4 times the paper's neuron counts, with no mark of the curated ones; their paired and
 unpaired groups, read from the session descriptions, are the paper's. One
-Open Ephys session and one imaging session are each deposited twice, and the two imaging copies differ in their
-timestamps. The attempt record, with the reasons and the differences from the paper's method, is
+Open Ephys session and one imaging session are each deposited twice; the two imaging copies have the same pose and
+cue events 19 to 72 s apart. The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/mills-2026-02.yaml`](../../attempts/mills-2026-02.yaml).
 
 Checks made: trial, tone and event counts against the Methods, tone durations, frame rates, unit firing rates,
