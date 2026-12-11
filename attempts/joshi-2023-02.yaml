@@ -413,6 +413,33 @@ findings:
     gives 0.016 s. The paper reports 0.008 s, which is the IQR of the touchdown offsets. The script
     also stores offsets by annotation index, so an annotation with no plant within 50 frames (one of
     the 114) leaves a 0 among the offsets; this does not change the median or the IQR here.
+- kind: other
+  about: data
+  severity: minor
+  found: on_prompt
+  statement: The headstage analog series (magnetometer, gyroscope and accelerometer) is zero in all
+    nine columns in every window read (8 windows of 10,000 samples) in 15 of the 20 files that have
+    it, all files of Jaq, Lotus and Roqui; the five Monty files hold non-zero values. The Peanut
+    files have no such series, and nothing in the series says that the sensors were off. Its
+    description names ten columns, timestamps among them, for its nine.
+  notebook: earlier_findings.ipynb
+  output: earlier-finding-7
+- kind: metadata_error
+  about: data
+  severity: minor
+  found: on_prompt
+  statement: In Lotus session 02 the sleep epochs are tagged sleep1, sleep1, sleep2, sleep3 and
+    sleep5, so the tags do not number them; the epoch order and times do. Its first linear-track
+    epoch (02_linear1) lasts 0.54 min and has a frame series of 948 frames at 30 frames/s, where the
+    file's other linear-track epochs have series at 125 frames/s.
+  notebook: earlier_findings.ipynb
+  output: earlier-finding-8
+- kind: paper_inconsistency
+  found: on_prompt
+  statement: The Methods say the data are from eight to twenty run sessions, while the per-rat
+    counts in the same sentence (10, 17, 14, 12 and 8) range from 8 to 17.
+  notebook: earlier_findings.ipynb
+  output: earlier-finding-10
 verifications:
 - date: '2026-12-10'
   kind: agent
@@ -972,3 +999,63 @@ verifications:
       of 22 files. Cell 12 now shows that analog, associated_files and sample_count hold IMU channels,
       statescript logs and sample counts. (Round-1 B1 resolved.)
     response: No change.
+reconciliation:
+  earlier: joshi-2023-01
+  date: '2026-12-11'
+  blind: true
+  findings:
+  - finding: 1
+    status: still_present
+    now: 1
+    note: Finding 1 reports the same absence of any position, DeepLabCut tracking and video, which
+      blocks 23 of the 25 claims. Its statement does not repeat that there is no LFP and no sorted
+      units, which the attempt's notebook also shows (cell blocked).
+  - finding: 2
+    status: still_present
+    now: 2
+    note: Finding 2 reports the same SpatialSeries in meters holding video frame indices
+      (video_frame_ind), with the same conversions 0.0029, 0.000938 and 0.00165.
+  - finding: 3
+    status: still_present
+    now: 3
+    note: Finding 3 gives the same 68 W-track epochs against 61, with the same per-subject counts 11,
+      20, 11, 18 and 8; finding 4 reports the missing Lotus session 03.
+  - finding: 4
+    status: still_present
+    now: 7
+    note: Finding 7 reports the same None location for every channel of every file, with locations
+      only on the electrode groups and no group marked by layer.
+  - finding: 5
+    status: still_present
+    now: 6
+    note: Finding 6 reports the same Peanut session 01 sleep epoch 03 with voltage for 486 s of its
+      1005 s.
+  - finding: 6
+    status: still_present
+    now: 5
+    note: Finding 5 names the same three Roqui epochs (session 03 epoch 08, session 04 epoch 04,
+      session 06 sleep epoch 05) whose frame series run past the epoch stop by 11.1, 17.3 and 1183.9
+      s.
+  - finding: 7
+    status: still_present
+    now: 9
+    note: Checked in earlier_findings.ipynb (cell earlier-finding-7). In the windows read, the
+      analog series is zero in every column in 15 of the 20 files that have it (the earlier attempt
+      counted 14), the Peanut files have none, and the description names ten columns for nine.
+  - finding: 8
+    status: still_present
+    now: 10
+    note: Checked in earlier_findings.ipynb (cell earlier-finding-8). Lotus session 02 tags its
+      sleep epochs sleep1, sleep1, sleep2, sleep3 and sleep5, and its 0.54 min epoch 02_linear1 has a
+      948-frame series at 30 frames/s.
+  - finding: 9
+    status: still_present
+    now: 8
+    note: Finding 8 reports the same last line of validate_plant_times.m, which takes the touchdown
+      IQR from the fingersplay offsets (0.016 s) where the paper gives 0.008 s.
+  - finding: 10
+    status: still_present
+    now: 11
+    note: Checked in earlier_findings.ipynb (cell earlier-finding-10). The paper is unchanged and
+      its per-rat counts range from 8 to 17; the W-track epochs per subject in the files range from 8
+      to 20, which is what the words eight to twenty match.
