@@ -7,6 +7,8 @@
     python tools/runner/run_requests.py next                  # take the next request: "FOLDER [VERSION]"
     python tools/runner/run_requests.py finish FOLDER STATUS  # report a chain's last line on its request
     python tools/runner/run_requests.py order                 # the queued requests, in order, as JSON
+    python tools/runner/run_requests.py republished [--file N] # attempted dandisets published again since their
+                                                              # last attempt; with --file, request a run for up to N
 
 A request's state is its label: `awaiting-approval`, `queued`, `running`, `needs-you`, or `invalid`;
 a request that merged is closed. `check` runs in .github/workflows/run-requests.yml on every change
@@ -15,7 +17,9 @@ requests after the items in its queue.txt and before the targets it chooses itse
 
 Who may steer the queue is queue/priority.yaml on main: their requests need no approval, and only
 their `approved` and `priority` labels count; any other is taken off. Queued requests run with
-priority first, then oldest first. The form's text is untrusted: `next` re-reads and re-validates
+priority first, then oldest first. A request this repository's own workflow files for a dandiset published again
+since its last attempt (`republished`, .github/workflows/reruns.yml) is queued without approval too. The form's
+text is untrusted: `next` re-reads and re-validates
 it, and passes the runner only a dataset and a version that match a strict pattern.
 """
 
@@ -44,6 +48,11 @@ KIND = "run-request"
 STATES = ["awaiting-approval", "queued", "running", "needs-you", "invalid"]
 BOARD = "queue-board"
 VERSION = re.compile(r"0\.[0-9]{6}\.[0-9]{4}")
+# The author of an issue a workflow of this repository opens with its own token, as `gh` and the API name it. Only
+# such a workflow can be that author, and the only one that files requests is reruns.yml.
+BOT = {"github-actions", "app/github-actions", "github-actions[bot]"}
+AUTO = "auto-rerun"
+DANDI_API = "https://api.dandiarchive.org/api"
 
 
 def gh(*args: str, input: str | None = None) -> str:
@@ -126,7 +135,7 @@ def state(issue: dict, events: list[dict], steer: set[str]) -> tuple[str, list[s
         if kept in labels:
             return kept, drop, notes
     author = ((issue.get("author") or issue.get("user") or {}).get("login") or "").lower()
-    if author in steer or ("approved" in labels and "approved" not in drop):
+    if author in steer or author in BOT or ("approved" in labels and "approved" not in drop):
         return "queued", drop, notes
     return "awaiting-approval", drop, notes
 
@@ -270,6 +279,81 @@ def finish(folder: str, status: str) -> None:
                                      "the details. To run it again once that is sorted, swap `needs-you` for `queued`.")
 
 
+def version_date(version: str) -> str:
+    """The day a published version was made, from its id: 0.261203.1528 is 2026-12-03."""
+    return f"20{version[2:4]}-{version[4:6]}-{version[6:8]}" if VERSION.fullmatch(version or "") else ""
+
+
+def republished(latest: dict[str, str], records: list[dict]) -> list[dict]:
+    """The attempted dandisets published again since their last attempt: the archive's latest published version
+    (`latest`, by dandiset id) is one no attempt has read, and was made on or after the day of the last attempt.
+    An older latest version that no attempt read was passed over on purpose, for the version the paper names."""
+    import paper_records
+    read: dict[str, set[str]] = {}
+    last: dict[str, tuple[str, str, str]] = {}
+    for record in records:
+        if record.get("deprecated"):
+            continue
+        for d in paper_records.record_datasets(record):
+            if d.get("archive", "dandi") != "dandi":
+                continue
+            read.setdefault(str(d["id"]), set()).add(str(d.get("version")))
+            last[str(d["id"])] = max(last.get(str(d["id"]), ("", "", "")),
+                                     (str(record.get("date", "")), record["id"], str(d.get("version"))))
+    out = []
+    for dandiset, (date, attempt, version) in sorted(last.items()):
+        new = latest.get(dandiset) or ""
+        if new and new not in read[dandiset] and version_date(new) >= date:
+            out.append({"dandiset": dandiset, "version": new, "attempt": attempt, "date": date, "read": version})
+    return out
+
+
+def latest_published() -> dict[str, str]:
+    """Each dandiset's latest published version, from the DANDI Archive."""
+    import urllib.request
+    out, url = {}, f"{DANDI_API}/dandisets/?page_size=1000&embargoed=false&empty=false"
+    while url:
+        with urllib.request.urlopen(url, timeout=60) as r:
+            page = json.load(r)
+        for d in page["results"]:
+            out[d["identifier"]] = (d.get("most_recent_published_version") or {}).get("version") or ""
+        url = page.get("next")
+    return out
+
+
+def rerun_body(item: dict) -> str:
+    return (f"### Dataset\n\n{item['dandiset']}\n\n### Version\n\nthe published version below\n\n"
+            f"### Published version\n\n{item['version']}\n\n### Why\n\n"
+            f"Version {item['version']} was published after attempt `{item['attempt']}` ({item['date']}), which read "
+            f"{item['read']}. Filed by the daily check for dandisets published again since their last attempt "
+            f"(docs/queue.md).\n")
+
+
+def reruns(limit: int | None) -> None:
+    """List the dandisets published again since their last attempt; with a limit, file a run request for up to that
+    many, oldest attempt first. One with an open request, or with an earlier automatic request for the same
+    version (whatever became of it), is left alone, so that a stopped or closed request is not filed again daily."""
+    import paper_records
+    records = [yaml.safe_load(p.read_text()) or {} for p in sorted((paper_records.ROOT / "attempts").glob("*.yaml"))]
+    found = republished(latest_published(), records)
+    waiting = {request(i["body"])[0] for i in open_requests()}
+    earlier = json.loads(gh("issue", "list", "--repo", REPO, "--label", AUTO, "--state", "all", "--limit", "1000",
+                            "--json", "body"))
+    asked = {request(i["body"])[:2] for i in earlier}
+    todo = [f for f in found if f["dandiset"] not in waiting and (f["dandiset"], f["version"]) not in asked]
+    for f in found:
+        note = "" if f in todo else " (already requested)"
+        print(f"{f['dandiset']} {f['version']}: last attempt {f['attempt']} on {f['date']} read {f['read']}{note}")
+    if limit is None:
+        return
+    for f in sorted(todo, key=lambda f: f["date"])[:limit]:
+        url = gh("issue", "create", "--repo", REPO, "--title", f"Run request: {f['dandiset']}", "--label", KIND,
+                 "--label", AUTO, "--body-file", "-", input=rerun_body(f)).strip()
+        print(f"filed {url}")
+        check(int(url.rsplit("/", 1)[1]))      # an issue opened with the workflow's token starts no workflow
+    board()
+
+
 def main(argv: list[str]) -> int:
     cmd, *rest = argv or ["help"]
     if cmd == "check" and len(rest) == 1:
@@ -284,6 +368,8 @@ def main(argv: list[str]) -> int:
         finish(*rest)
     elif cmd == "order" and not rest:
         print(json.dumps([{"number": i["number"], "dataset": request(i["body"])[0]} for i in order(open_requests())]))
+    elif cmd == "republished" and (not rest or (len(rest) == 2 and rest[0] == "--file" and rest[1].isdigit())):
+        reruns(int(rest[1]) if rest else None)
     else:
         print(__doc__, file=sys.stderr)
         return 2

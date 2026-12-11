@@ -87,3 +87,33 @@ def test_priority_runs_first_then_the_oldest():
     c = issue(3, labels=["queued"], created="2026-10-22T08:00:00Z")
     d = issue(4, labels=["awaiting-approval"], created="2026-10-22T07:00:00Z")
     assert [i["number"] for i in rr.order([a, b, c, d])] == [2, 3, 1]
+
+
+def record(id, date, dandiset, version, **more):
+    return {"id": id, "date": date, "datasets": [{"archive": "dandi", "id": dandiset, "version": version}], **more}
+
+
+def test_a_dandiset_published_again_since_its_last_attempt_is_found():
+    records = [record("a-2026-01", "2026-11-04", "000620", "0.261019.2000"),      # published again a month later
+               record("b-2023-01", "2026-10-22", "000037", "0.230426.0054"),      # read an older version on purpose
+               record("c-2026-01", "2026-10-01", "001933", "0.260825.1457"),
+               record("c-2026-02", "2026-12-05", "001933", "0.261203.1325"),      # the repeat has read the new one
+               record("d-2026-01", "2026-10-19", "001888", "draft"),              # read the draft, since published
+               record("e-2026-01", "2026-10-19", "000001", "0.200101.0000", deprecated=True),
+               {"id": "f-2020-01", "date": "2026-11-01", "datasets": [{"archive": "crcns", "id": "hc-3", "version": "1"}]}]
+    latest = {"000620": "0.261204.0247", "000037": "0.240209.1623", "001933": "0.261203.1325",
+              "001888": "0.261119.1736", "000001": "0.261201.0000", "002000": "0.261201.0000"}
+    assert rr.republished(latest, records) == [
+        {"dandiset": "000620", "version": "0.261204.0247", "attempt": "a-2026-01", "date": "2026-11-04",
+         "read": "0.261019.2000"},
+        {"dandiset": "001888", "version": "0.261119.1736", "attempt": "d-2026-01", "date": "2026-10-19", "read": "draft"}]
+    assert rr.version_date("0.261203.1528") == "2026-12-03" and rr.version_date("draft") == ""
+
+
+def test_an_automatic_request_reads_as_a_request_and_is_queued_without_approval():
+    item = {"dandiset": "000620", "version": "0.261204.0247", "attempt": "a-2026-01", "date": "2026-11-04",
+            "read": "0.261019.2000"}
+    assert rr.request(rr.rerun_body(item)) == ("000620", "0.261204.0247", [])
+    filed = {"number": 9, "author": {"login": "app/github-actions"}, "labels": [], "body": rr.rerun_body(item)}
+    assert rr.state(filed, [], STEER)[0] == "queued"
+    assert rr.state(dict(filed, author={"login": "someone"}), [], STEER)[0] == "awaiting-approval"

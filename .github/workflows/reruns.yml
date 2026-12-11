@@ -1,0 +1,53 @@
+name: Request reruns
+run-name: "Request reruns of dandisets published again"
+
+# Every day, asks the DANDI Archive for each dandiset's latest published version and files a run request
+# (docs/queue.md) for every attempted dandiset published again since its last attempt, so that a repeat attempt
+# tests the new version (tools/runner/run_requests.py republished). Such a request is queued without approval. At
+# most MAX requests are filed a day, oldest attempt first; the rest wait for the next day. A dandiset with an open
+# request, or with an earlier automatic request for the same version, is left alone.
+
+on:
+  schedule:
+    - cron: "47 6 * * *"
+  workflow_dispatch:
+    inputs:
+      max:
+        description: "The most requests to file in this run"
+        default: "3"
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: reruns
+  cancel-in-progress: false
+
+jobs:
+  reruns:
+    runs-on: ubuntu-latest
+    env:
+      MAX: ${{ inputs.max || '3' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Lay the protocol over the checkout (tools/protocol.sh, at the version protocol.lock names)
+        run: bash tools/protocol.sh
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - run: pip install --no-cache-dir pyyaml
+
+      - name: File the requests
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$MAX" =~ ^[0-9]+$ ]] || { echo "max must be a number"; exit 1; }
+          gh label create auto-rerun --color D4C5F9 --description "Run request filed by the daily check for new published versions" 2>/dev/null || true
+          python tools/runner/run_requests.py republished --file "$MAX"

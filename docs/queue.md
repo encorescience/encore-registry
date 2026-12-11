@@ -20,6 +20,10 @@ A request whose attempt merged is closed, with a link to the pull request. The r
 
 [queue/priority.yaml](../queue/priority.yaml) lists the people, the CatalystNeuro team, whose requests are queued without approval, who approve other people's requests, and who can put a request ahead of the others with the `priority` label. Queued requests run with priority first, then oldest first. An `approved` or `priority` label added by anyone else is taken off again. The list is read from `main`, so a branch cannot widen it. Approval is there because every run uses the CatalystNeuro subscriptions: a request costs a few hours of their usage.
 
+## Dandisets published again
+
+`.github/workflows/reruns.yml` runs every day. It asks the DANDI Archive for each dandiset's latest published version and files a run request for every attempted dandiset published again since its last attempt, so a repeat attempt tests the new version. These requests carry the `auto-rerun` label and are queued without approval. At most three are filed a day, oldest attempt first. A dandiset with an open request, or with an earlier automatic request for the same version, is left alone. To see what the check would file, run `python tools/runner/run_requests.py republished`.
+
 ## Operation
 
 `.github/workflows/run-requests.yml` checks a request whenever it is opened, edited or labelled (`tools/runner/run_requests.py check`), labels its state, and rewrites the board. The queue runner (`tools/runner/run_queue.sh`) takes requests after the items in its own `queue.txt` and before the targets it chooses itself; it marks the request `running`, runs the chain, and reports the chain's last line on the request (`run_requests.py next` and `finish`).
