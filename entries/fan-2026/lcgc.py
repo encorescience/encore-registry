@@ -136,8 +136,15 @@ def mixed_anova(Y, time="categorical"):
     time="categorical": time bin as a 9-df factor (the usual RM two-way ANOVA; Methods).
     time="code": time bin as the numeric covariate the code's fitrm call gives it (WithinDesign
     a numeric TimeBin 1..10, WithinModel 'TimeBin'): ranova then tests the group effect on the
-    contrast sum_t t * y_t (1 df). This is an assumption about MATLAB's ranova; it is the reading
-    under which the phasic palatability shares match the paper (see the notebook).
+    contrast sum_t t * y_t (1 df). MATLAB's documentation of the repeated measures model says how
+    a model string on a numeric within factor is read (RepeatedMeasuresModel.anova, WithinModel):
+    "anova multiplies Y ... by the terms of the model, and uses the columns of the result as the
+    responses. For example, if there is a Time factor and 'Time' is the model specification, then
+    anova uses two terms, the constant and the uncentered Time term." fitrm "treats all numeric
+    variables as continuous" (fitrm, WithinDesign). The between-group effect is tested on the
+    constant column (the sum over bins) and the group x TimeBin effect on the uncentered TimeBin
+    column. MATLAB itself was not run (it cannot be installed here), so this stays an assumption;
+    it is also the only reading whose tdTomato false-positive share matches the paper's (notebook).
     time="linear": the same with the centered linear trend (a further variant).
     """
     Y = np.asarray(Y, dtype=np.float64)
@@ -269,10 +276,17 @@ def rm_anova_2x(Y):
     p_i = stats.f.sf(F_i, df1 * eps, df2 * eps)
     tt = stats.ttest_rel(Y[:, 1, :], Y[:, 0, :], axis=0)
     p_bins = np.minimum(tt.pvalue * T, 1)
+    # variant: one pooled error for all bins (the mean of the per-bin variances of D, df T(n - 1)),
+    # the pooled-error reading of a Bonferroni post hoc test. The paired tests above, a separate error
+    # per comparison, are the main reading of Prism's post hoc tests when sphericity is not assumed
+    se_pool = np.sqrt(D.var(0, ddof=1).mean() / n)
+    t_pool = D.mean(0) / se_pool
+    p_pool = np.minimum(2 * stats.t.sf(np.abs(t_pool), T * (n - 1)) * T, 1)
     return dict(F_stim=F_c, df_stim=(1, n - 1), p_stim=p_c, F_int=F_i,
                 df_int=(df1 * eps, df2 * eps), p_int=p_i, eps=eps,
                 mean_nostim=Y[:, 0, :].mean(), mean_stim=Y[:, 1, :].mean(),
-                bin_means=Y.mean(0), p_bins_bonf=p_bins, t_bins=tt.statistic)
+                bin_means=Y.mean(0), p_bins_bonf=p_bins, t_bins=tt.statistic,
+                p_bins_pooled=p_pool, t_bins_pooled=t_pool)
 
 
 # ----------------------------------------------------------------------------------------------
@@ -475,7 +489,9 @@ class Decoder:
 
     With 40 training trials and at least 50 predictors the pooled covariance is singular. MATLAB's
     fitcdiscr then regularizes the correlation matrix with the smallest Gamma that makes it
-    invertible (its MinGamma); in the limit this classifies each test trial by the nearest class
+    invertible (fitcdiscr documentation, Gamma: "For linear discriminant analysis, if the
+    empirical covariance matrix is singular, then the software automatically applies the minimal
+    regularization required to invert the covariance matrix"); in the limit this classifies each test trial by the nearest class
     mean after removing the span of the within-class deviations, in the per-predictor
     standardized space ("mingamma", the main reading, an assumption). The variant "pinv" uses
     the pseudoinverse of the pooled correlation matrix (MATLAB's 'pseudolinear').
@@ -627,7 +643,9 @@ def common_axis_tests(P):
     no-stim midpoint and half pole distance (code PA_project). Two readings: an ordinary two-way
     ANOVA tastant x stim (error df 88, the legend) with Bonferroni post hoc t-tests on its pooled
     error (x4); and the RM reading (stim within, trial index within tastant as subject; error df
-    44) with paired post hoc tests (x4)."""
+    44) with paired post hoc tests (x4). The RM reading's pairing of no-stim trial i with stim
+    trial i is arbitrary: the files keep no acquisition order, so no true pairing exists, and it
+    is shown only as a variant."""
     m = axis_measures(P, LABELS, "PA")
     sc = (P - m["c_ns"]) @ m["ax_ns"] / m["scale"]
     Y = np.stack([sc[:48].reshape(4, 12), sc[48:].reshape(4, 12)], 0)        # stim x tastant x trial

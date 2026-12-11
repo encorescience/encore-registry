@@ -11,9 +11,10 @@ sucrose concentrations. The fiber photometry and brief-access lick data are not 
 | Share of LC-modulated neurons, phasic (Figure S1A) and tonic (Figure S1B) | Partially reproduced (shares match, some counts do not) |
 | Bidirectional, consistent modulation (Figures 2B, S6) | Reproduced |
 | Decoding unchanged by phasic stimulation: palatability, sucrose (Figures 2C, 3F) | Reproduced |
-| Decoding unchanged by phasic stimulation: mixture (Figure 3A) | Not reproduced (3 sizes significant; seed-sensitive) |
+| Decoding unchanged by phasic stimulation: mixture (Figure 3A) | Not reproduced (3 sizes significant under the claim's seed, none under four further seeds) |
 | Correlation with palatability and mixture rank increases (Figures 2D, 3B); unchanged for sucrose and under tonic stimulation | Reproduced |
-| Palatability axis: shift, 1.55-fold dynamic range, no rotation, pairwise changes, common-axis shift, Procrustes, all discriminative neurons (Figures 2E to 2H, S3A, S3B, S4A, S5A to S5C) | Reproduced |
+| Palatability axis: shift, 1.55-fold dynamic range, no rotation, pairwise changes, common-axis shift, Procrustes, all discriminative neurons (Figures 2E to 2H, S3A, S3B, S4A, S5B, S5C) | Reproduced |
+| Palatability dispersion not significantly changed (Figure S5A) | Partially reproduced (holds under one of the two Methods readings of the PCA time points) |
 | Mixture and sucrose axes: stretching, rotation, pairwise changes (Figures 3C to 3E, 3H to 3J, S4B, S4C, S3E, S3F) | Reproduced |
 | Mixture rotation in all discriminative neurons (Figure S3D) | Partially reproduced |
 | Dispersion: mixture trend to reduction, sucrose expansion (Figures S5D, S5G to S5I) | Not reproduced |
@@ -29,8 +30,11 @@ reasoning and the differences from the paper's method.
 
 Every tested outcome rests on an assumption about the selection of neurons: the code's
 repeated-measures ANOVAs give time bin as a numeric variable, and only that reading gives the
-paper's shares of modulated neurons (20.99% against 20.83%, controls 2.90% against 2.88%). The
-PCA claims read the Methods' time points as all aligned frames; the other readings are shown.
+paper's false-positive share in the controls (2.90% against 2.88%) and the shares of modulated
+neurons (20.99% against 20.83%); it is the reading MATLAB documents for a numeric within factor,
+but MATLAB was not run. The PCA claims read the Methods' time points as all aligned frames; the
+other readings are shown. The same-condition variant of the selection is run on every claim, and
+would change three outcomes (figs5a, fig3j, figs3ef).
 The attempt record, with the reasons, the differences from the paper's method and the questions
 for the paper's authors, is [`attempts/fan-2026-01.yaml`](../../attempts/fan-2026-01.yaml).
 
@@ -43,7 +47,9 @@ stimulation contrast only from delivery on, with a shifted-label control).
 - `reproduce_fan_2026.ipynb`: the selection, single-neuron, PCA and modulation-type claims. About
   four minutes.
 - `decoding_fan_2026.ipynb`: the decoding claims, with 1,000-permutation tests run in four
-  processes. About 32 minutes.
+  processes. About 34 minutes.
+- `decoding_variants_fan_2026.ipynb`: the decoding claims on the same-condition selection
+  variant; decides no outcome. About 15 minutes.
 - `lcgc.py`: loading the files (from the archive's version manifest), the paper's selection tests,
   the Kendall ANOVA, PCA and attribute axes, permutation tests, modulation-type models and a
   Gram-matrix linear discriminant decoder. Other notebooks on this dandiset can import it.
