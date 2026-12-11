@@ -1,52 +1,85 @@
-# Claims for Even-Chen, Sheffer, Vyas, Ryu & Shenoy (2019) on dandiset 000121.
-# Source: the full text of the paper (PLOS Computational Biology, open access), read from the
-# journal's JATS XML: Methods, Results and figure legends.
+# Claims for Even-Chen, Sheffer, Vyas, Ryu & Shenoy (2019), PLoS Comput Biol 15(2), e1006808,
+# on dandiset 000121.
+# Written by an agent (model claude-opus-5-5, Claude Code, runner GitHub Actions), 2026-12-11,
+# protocol pilot-20 (docs/protocol.md, Reader).
 #
-# When these criteria were written, the author had seen the data check only: the file list and
-# metadata of both published versions, every group and column of the files, the trials tables of
-# all 12 sessions (counts, target positions, delays, success flags), the time span and count of
-# spikes of every unit, the hand samples of two sessions, and one check of which array is which
-# (on one session per monkey: live channels, the number of channels whose 200 ms pre-go count
-# regresses significantly on target x and y, and 5-fold SVM decoding of ring targets in windows
-# before the target, before the go cue and after it). That check found 66 significant channels
-# of 95 live ones for R (0124) and 57 for J (1015) on units 96 to 191, so it bears on
-# channels-task-correlated. No other claim's analysis had been run.
+# Text read: the version of record as served by Europe PMC (PMC6402694, open access JATS,
+# flattened to paper/10.1371-journal.pcbi.1006808.txt): Introduction, Materials and methods,
+# Results, Discussion and the legends of Figs 1 to 4. The paper has no supplement (the PMC record
+# says so, and the text cites none). No PDF was available; no figure had to be read, as every
+# claim below rests on a sentence of the text or a legend.
 #
-# The paper names no analysis code, and its data link (stanford.edu/~shenoy/Data/...zip) returns
-# 403. The conversion code (catalystneuro/shenoy-lab-to-nwb, commit 319acb4) was read; it settles
-# how the units and trial times were made (see the notebook header).
+# Code: the paper links no analysis code. It names scikit-learn for the SVMs (Methods,
+# Classification with support vector machines). Its Data Availability statement points to
+# http://www.stanford.edu/~shenoy/Data/Even-ChenEtAlPLoSCompBio2019.zip; the dandiset is taken
+# to be the public deposit of the same recordings.
 #
-# The dandiset holds all 7 sessions of monkey R and 5 of the 16 of monkey J (ring 1 of 4,
-# vertical 2 of 4, 3-rings 2 of 4, horizontal 0 of 4). Results for J use those 5 sessions.
+# Data the paper used (Materials and methods, Experimental design and Neural recording).
+# - Two rhesus monkeys, J and R, instructed-delay center-out-and-back reaches. Target acceptance
+#   window a 2 cm box, hold 500 ms, delays uniform 300 to 700 ms (J) and 400 to 900 ms (R); 10% of
+#   trials had no delay and were removed from the analysis; trials failed after 5 s.
+# - Four target configurations (Fig 1b). Ring, 8 cm radius, 24 targets (J) or 36 (R). Horizontal
+#   and vertical lines, 24 targets, 12 on each side of the center spaced 1 cm apart (1 to 12 cm).
+#   3-rings, radii 4, 8 and 12 cm, 16 targets each. Conditions are the distinct targets of all
+#   tasks together, J 120 and R 132 (24 + 24 + 24 + 48 and 36 + 24 + 24 + 48).
+# - Sessions. J, 16 sessions; ring 2015-10-09, 10-15, 10-26, 10-27 (6161 trials); horizontal
+#   2015-09-24, 09-25, 09-29, 09-30 (5017); vertical 2015-10-01, 10-02, 10-07, 10-08 (6110);
+#   3-rings 2016-01-27, 01-28, 01-29, 02-02 (7722). R, 7 sessions; ring 2017-01-24, 01-25 (3577);
+#   horizontal 2017-01-17, 01-18 (3699); vertical 2017-01-15, 01-16 (4040); 3-rings 2017-01-19
+#   (912). A further 2237 3-rings trials were held out for SVM hyperparameter searches.
+# - Neural data. Two 96-electrode Utah arrays per monkey, in PMd and M1; only the PMd array is
+#   analysed (R's M1 array was too poor). Multiunit threshold crossings (bandpass 250 to 7500 Hz,
+#   threshold -4.5 x RMS for J, -4.0 x RMS for R) per electrode, no spike sorting.
+# - Behaviour. Contralateral hand position from an infrared bead tracker at 60 frames/s. Measured
+#   variables are target position, delay, reaction time, reach time, maximum hand speed and the
+#   hand position at maximum speed.
 #
-# Method choices fixed here, where the paper is silent:
-# - Trials. Successful center-out trials (target not at the center) with a delay of at least
-#   250 ms (no-delay trials removed, as in the Methods). Trials to targets outside a session's
-#   configuration are dropped.
-# - PMd. Units 96 to 191, the array whose units point to the electrode rows of group "2" (PMd),
-#   whose LFP is labelled PMd, and which carries the delay-period target signal; the units'
-#   electrode_group column labels them M1 (see the data check). The file's label is a variant.
-# - Delay activity. Threshold crossings per channel in the 200 ms before the go cue, in
-#   spikes/s, minus the channel's mean rate over the whole session (the "average rate for that
-#   day"). The mean over the session's analysed delay windows is a variant.
-# - Condition. A target within a configuration (J 96 here of 120, R 132).
-# - Kinematics. Hand x and y (1 kHz samples of a 60 Hz tracker) smoothed with a Gaussian of SD
-#   20 ms; speed from the gradient. Maximum speed between the go cue and 1000 ms after it, and
-#   the hand position at that time. Movement onset is the last time before the peak that speed
-#   is below 10% of the peak. Reaction time is onset minus go cue.
-# - Spatial plane. PCA on mean-centred condition averages (all configurations of a monkey
-#   together), keeping 6 PCs for J and 5 for R; x then y regressed (least squares, with
-#   intercept) from the PC scores of single trials to target x and y in mm, with the y fit made in
-#   the null space of the x coefficients. The plane's coordinates are in mm, with the center
-#   target at the origin.
-# - Speed axis. Least-squares regression (with intercept) of single-trial maximum speed on the
-#   full PMd delay activity after projecting out the x and y directions, fit on all trials.
-# - On- and off-axis. The unit vector from the center to the target, and its normal.
-# - SVM. sklearn SVC with an RBF kernel and default C and gamma, on z-scored features (scaler fit
-#   on the training folds), one-vs-one; 10-fold stratified cross-validation with a fixed seed;
-#   mean and SEM over folds. The paper tuned hyperparameters on 2237 held-out trials and does not
-#   report them.
-# Quotes and statistics added 2026-10-19 from the full text (Europe PMC PMC6402694).
+# Method fixed by the paper (Materials and methods; Results; legends).
+# - Delay activity. The average firing rate of each of the 96 PMd channels in the 200 ms before
+#   the go cue ("the 96-dimensional neural state space", Results), after subtracting from each
+#   channel's rate its average rate for that day. Recordings of all days and tasks are combined.
+# - PCA on the condition averages (n x c), mean-centred across conditions; top 6 PCs kept for J
+#   and 5 for R. Single trials are projected with the same transformation A.
+# - Spatial plane. Regression of x then y target position (cm) on the PC scores of single trials
+#   (Eq 1, no intercept), the y fit made in the null space of the x coefficients.
+# - Speed axis. Regression of single-trial maximum speed on the full 96-channel delay activity
+#   (Eq 2), fit after projecting the data into the null space of the x and y coefficients.
+# - On-axis is along the reach (distance), off-axis perpendicular to it (direction); deviations
+#   are displacements of a trial from its condition average.
+# - SVMs. scikit-learn SVC, RBF kernel, one-vs-one; accuracy is the mean over 10-fold cross
+#   validation and the error is the SEM over folds. Classifiers use the full-dimensional delay
+#   activity unless the text says the data were projected to the spatial plane.
+# - Statistics. Two distributions are compared by a two-sided Welch t-test (Student's t-test
+#   assuming unequal variances) at p = 0.05 unless the text says otherwise (Methods).
+#
+# Details the paper leaves open, used by the criteria below. Each could change the outcome
+# unless it says otherwise.
+# - O1, the day's average rate subtracted from each channel. Readings: (a) the mean rate over the
+#   whole day's recording; (b) the mean of the day's analysed delay windows.
+# - O2, which trials are analysed. Readings: (a) successful trials with a delay; (b) all trials
+#   with a delay that reached the go cue. Trial counts have their own readings (r-trial-counts).
+# - O3, maximum speed and its position. The paper gives the tracker rate only. Readings for the
+#   speed: (a) finite differences of the hand position; (b) the same after low-pass smoothing
+#   (a Gaussian kernel of SD 20 ms is the standard choice used here). The search window for the
+#   maximum is from the go cue to target acquisition.
+# - O4, movement onset, for reaction and reach time. Readings: (a) the last time before peak speed
+#   that speed is below 10% of the peak; (b) the first time after the go cue that speed exceeds
+#   a fixed threshold (5 cm/s).
+# - O5, the direction that defines on and off axis for the neural state. Readings: (a) the target
+#   direction from the center (as for the hand); (b) the direction of the condition's mean
+#   neural state from the plane's origin (the "mean neural state from the origin" of the ellipse
+#   analysis).
+# - O6, SVM hyperparameters and features. The paper tuned on held-out trials and reports no
+#   values. Readings: (a) scikit-learn defaults (C = 1, gamma = 1 / (n_features x variance)) on
+#   z-scored channels; (b) C and gamma chosen by grid search on a held-out set of 3-rings trials
+#   not used in the tests. Fold assignment (stratified by target, fixed seed) is a standard choice
+#   that should not change the outcome.
+# - O7, the statistical tests whose names the paper does not give for a reported p-value; listed
+#   in each criterion.
+#
+# This file replaces one written after a check of the dataset's data. Method choices taken from
+# that check (which units are PMd, which sessions the dandiset holds, partial outcomes built on
+# them) are removed; choices the paper does not make are named above as open.
 schema_version: 2
 dataset:
   archive: dandi
@@ -54,134 +87,137 @@ dataset:
 paper: doi:10.1371/journal.pcbi.1006808
 claims:
 - id: session-configurations
-  statement: The sessions are those the Methods list for each target configuration; for monkey R,
-    ring on 2017-01-24 and 25, horizontal on 2017-01-17 and 18, vertical on 2017-01-15 and 16, and
-    3-rings on 2017-01-19; for J, ring, vertical and 3-rings on the dates listed.
-  source: Materials and methods, Experimental design, paragraph 3; Figure 1b
-  quote: "36 for R (3577 over two sessions: 2017-01-24, 2017-01-25) ... For horizontal configuration
-    ... 3699 trials over two sessions for R (2017-01-17, 2017-01-18). For vertical ... 4040 trials
-    over two sessions for R (2017-01-15, 2017-01-16)"
-  criterion: Each session's configuration is inferred from its target positions (ring, all targets
-    on one circle; horizontal, all targets on the x axis; vertical, all on the y axis; 3-rings,
-    three circles of 16). Reproduced when every session of the dandiset has the configuration the
-    Methods give for its date. Partially reproduced when the only mismatches are horizontal and
-    vertical exchanged. Not reproduced otherwise.
+  statement: Each session holds one target configuration, on the dates the Methods list; the ring
+    has 24 targets for J and 36 for R at 8 cm, the horizontal and vertical lines 24 targets 1 cm
+    apart, and the 3-rings 16 targets on each of rings of 4, 8 and 12 cm, giving 120 conditions
+    for J and 132 for R.
+  source: Materials and methods, Experimental design, paragraph beginning "All target configurations"; Figure 1b legend; Materials
+    and methods, Dimensionality reduction, paragraph beginning "To focus our investigation"
+  quote: "Positions of all targets for four target configurations: ring (24 targets for J; 36 for
+    R), horizontal line (24 targets), vertical line (24 targets) and 3-rings configuration (48
+    total targets in 3 rings of 16 targets each)"
+  expected:
+  - {quantity: J conditions, value: 120, tolerance: 0}
+  - {quantity: R conditions, value: 132, tolerance: 0}
+  criterion: Tolerance 0, as target counts are fixed by design. A session's configuration is read
+    from its target positions (ring, all targets on one 8 cm circle; horizontal, all on the x
+    axis; vertical, all on the y axis; 3-rings, three circles of 16). Reproduced when every
+    session has the configuration the Methods give for its date and the distinct targets per
+    configuration match Fig 1b; not reproduced otherwise.
 - id: r-trial-counts
   statement: Monkey R performed 3577 ring trials over two sessions, 3699 horizontal over two, 4040
     vertical over two, and 912 3-rings trials in one session.
-  source: Materials and methods, Experimental design, paragraph 3
+  source: Materials and methods, Experimental design, paragraph beginning "All target configurations"
   quote: 36 for R (3577 over two sessions ... 3699 trials over two sessions for R ... 4040 trials
     over two sessions for R ... 912 trials from one session for R
   depends_on:
   - session-configurations
   expected:
-  - quantity: R ring trials (2017-01-24 and 25)
-    value: 3577
-    tolerance: 357.7
-  - quantity: R horizontal trials (2017-01-17 and 18)
-    value: 3699
-    tolerance: 369.9
-  - quantity: R vertical trials (2017-01-15 and 16)
-    value: 4040
-    tolerance: 404
-  - quantity: R 3-rings trials (2017-01-19)
-    value: 912
-    tolerance: 91.2
-  criterion: Sessions are grouped by the dates the Methods give. The count can be read as (a)
-    successful center-out trials with a delay; (b) all center-out trials with a delay, successful
-    or not; (c) successful center-out trials including those without a delay. Reproduced when all
-    four counts are within tolerance under one reading; partially reproduced when two or three are.
+  - {quantity: R ring trials (2017-01-24 and 25), value: 3577, tolerance: 357.7}
+  - {quantity: R horizontal trials (2017-01-17 and 18), value: 3699, tolerance: 369.9}
+  - {quantity: R vertical trials (2017-01-15 and 16), value: 4040, tolerance: 404}
+  - {quantity: R 3-rings trials (2017-01-19), value: 912, tolerance: 91.2}
+  criterion: Sessions grouped by the Methods' dates. The paper does not say which trials it
+    counts. Readings are (a) successful center-out trials with a delay; (b) all center-out trials
+    with a delay; (c) successful center-out trials with or without a delay. Reproduced when all
+    four counts are within tolerance under one reading.
 - id: j-sessions-complete
-  statement: Monkey J contributed 6161 ring, 5017 horizontal, 6110 vertical and 7722 3-rings trials,
+  statement: Monkey J performed 6161 ring, 5017 horizontal, 6110 vertical and 7722 3-rings trials,
     over four sessions each.
-  source: Materials and methods, Experimental design, paragraph 3
+  source: Materials and methods, Experimental design, paragraph beginning "All target configurations"
   quote: "24 targets for J (6161 trials over four sessions ... For horizontal configuration: 5017
     trials over four sessions for J ... For vertical: 6110 trials over four sessions ... (7722
     trials over four sessions for J"
+  depends_on:
+  - session-configurations
+  expected:
+  - {quantity: J ring trials, value: 6161, tolerance: 616.1}
+  - {quantity: J horizontal trials, value: 5017, tolerance: 501.7}
+  - {quantity: J vertical trials, value: 6110, tolerance: 611}
+  - {quantity: J 3-rings trials, value: 7722, tolerance: 772.2}
+  criterion: As r-trial-counts, with the same readings, over the four sessions of each
+    configuration on the Methods' dates.
 - id: delays-and-times
-  statement: Delays were uniform from 300 to 700 ms for J and 400 to 900 ms for R, 10% of trials
-    had no delay; average reaction time was 346 ms (J) and 311 ms (R), average reach time 582 ms
-    (J) and 482 ms (R), and reaction time was negatively correlated with delay (p < 1e-4 for both).
+  statement: Delays were uniform from 300 to 700 ms for J and 400 to 900 ms for R, with 10% of
+    trials without delay; the average reach time of successful trials was 582 ms (J) and 482 ms
+    (R), the average reaction time 346 ms (J) and 311 ms (R), and reaction time was negatively
+    correlated with delay length (p < 1e-4 in both).
   source: Materials and methods, Experimental design, paragraph 1
-  quote: "Delays were distributed uniformly from 300 to 700 ms for J and 400 to 900 ms for R ... The
-    average reach time of successful trials was J: 582 ms, R: 482 ms and the average reaction time
-    was J: 346 ms, R: 311 ms. Also, the reaction time was negatively correlated"
+  quote: "Delays were distributed uniformly from 300 to 700 ms for J and 400 to 900 ms for R ...
+    The average reach time of successful trials was J: 582 ms, R: 482 ms and the average reaction
+    time was J: 346 ms, R: 311 ms. Also, the reaction time was negatively correlated ( p < 1e-4
+    for both J and R) with the length of the delay period"
   statistics:
-  - about: reaction time against delay, J and R
+  - about: reaction time against delay length, each monkey
     p: 1.0e-4
     p_relation: "<"
+    n: J and R
   expected:
-  - quantity: J reaction time
-    value: 346
-    tolerance: 34.6
-    unit: ms
-  - quantity: R reaction time
-    value: 311
-    tolerance: 31.1
-    unit: ms
-  - quantity: J reach time
-    value: 582
-    tolerance: 58.2
-    unit: ms
-  - quantity: R reach time
-    value: 482
-    tolerance: 48.2
-    unit: ms
-  criterion: Successful center-out trials. Delays of delayed trials must lie in the stated range
-    widened by 10% of each bound (J 270 to 770 ms, R 360 to 990 ms), and the no-delay fraction of
-    successful center-out trials must be within 9 to 11%. Reaction time as fixed above. Reach time
-    can be read as (a) first target acquisition after the go cue minus movement onset, or (b)
-    first acquisition minus the go cue. Pearson correlation of reaction time with delay over
-    delayed trials, per monkey. Reproduced when the delays, the four times (under one reading)
-    and the negative correlations at p < 1e-4 all hold; partially reproduced when some do.
+  - {quantity: J reach time, value: 582, tolerance: 58.2, unit: ms}
+  - {quantity: R reach time, value: 482, tolerance: 48.2, unit: ms}
+  - {quantity: J reaction time, value: 346, tolerance: 34.6, unit: ms}
+  - {quantity: R reaction time, value: 311, tolerance: 31.1, unit: ms}
+  - {quantity: J no-delay fraction, value: 10, tolerance: 1, unit: "%"}
+  - {quantity: R no-delay fraction, value: 10, tolerance: 1, unit: "%"}
+  criterion: Successful center-out trials. Delays of delayed trials must lie within the stated
+    ranges widened by 10% of each bound (J 270 to 770 ms, R 360 to 990 ms). Reaction time is
+    movement onset minus go cue, with onset under the readings of O4; speed under O3. Reach time
+    is not defined; readings are (a) target acquisition (entry into the 2 cm window) minus
+    movement onset; (b) acquisition minus go cue; (c) end of the 500 ms hold minus movement
+    onset. The correlation test is not named (O7); readings are Pearson and Spearman over
+    delayed trials, per monkey. Reproduced when the delays, the no-delay fractions, the four
+    times under one pairing of readings, and negative correlations at p < 1e-4 in both monkeys
+    all hold.
 - id: channels-task-correlated
-  statement: Of the 96 PMd electrodes, 74 for J and 80 for R had activity significantly correlated
-    with the x and y location of the target (p < .05, Bonferroni over 96).
-  source: Materials and methods, Neural recording and signal preprocessing, paragraph 2
-  quote: Of the 96 electrodes, we found that 74 for J and 80 for R had significant correlation (p <
-    .05, with Bonferroni correction where n = 96) with the task
+  statement: Of the 96 PMd electrodes, 74 for J and 80 for R had delay activity significantly
+    correlated with the x and y location of the target (p < .05, Bonferroni over 96).
+  source: Materials and methods, Neural recording and signal preprocessing, last paragraph
+  quote: Of the 96 electrodes, we found that 74 for J and 80 for R had significant correlation ( p
+    < .05, with Bonferroni correction where n = 96) with the task
   expected:
-  - quantity: J significant channels
-    value: 74
-    tolerance: 7.4
-  - quantity: R significant channels
-    value: 80
-    tolerance: 8
-  criterion: For each channel, an ordinary least-squares regression of its delay activity on target
-    x and y over all analysed trials of the monkey, F-test p < 0.05/96. Reproduced when both counts
-    are within tolerance; partially reproduced when one is. Counts per session and on the array
-    the file labels PMd are shown as variants.
+  - {quantity: J significant channels, value: 74, tolerance: 7.4}
+  - {quantity: R significant channels, value: 80, tolerance: 8}
+  criterion: Threshold crossings in the 200 ms before the go cue per channel, all analysed trials
+    of the monkey (O1, O2). The paper says it fit "a regression from each channel separately to
+    the task (x, y location of the target)" and does not give its form. Readings are (a) an
+    ordinary least-squares regression of the channel's count on target x and y, F test, p <
+    0.05/96; (b) a regression from the channel's count to target x and one to target y, the
+    channel counted when either is significant at p < 0.05/96. Reproduced when both counts are
+    within tolerance under one reading.
 - id: pca-variance
   statement: The top six PCs of the condition-averaged delay activity explain cumulatively 58, 82,
-    88, 92, 94 and 95% of the variance for J (120 conditions) and 81, 89, 92, 94, 95 and 96% for R
-    (132 conditions).
-  source: Materials and methods, Dimensionality reduction, paragraph 2
-  quote: "The top 6 PCs explained the following cumulative percentages of the variance: 58% 82% 88%
-    92% 94% 95% (J); 81% 89% 92% 94% 95% 96% (R)"
+    88, 92, 94 and 95% of the variance for J and 81, 89, 92, 94, 95 and 96% for R, so 6 PCs (J)
+    and 5 (R) retain 95%.
+  source: Materials and methods, Dimensionality reduction, paragraph beginning "To focus our investigation"
+  quote: "The top 6 PCs explained the following cumulative percentages of the variance: 58% 82%
+    88% 92% 94% 95% (J); 81% 89% 92% 94% 95% 96% (R). We kept the top 6, 5 (J, R) principal
+    components in order to retain 95% percent of the variance."
+  depends_on:
+  - session-configurations
   expected:
-  - {quantity: R number of conditions, value: 132, tolerance: 0}
-  - {quantity: R cumulative variance PC1, value: 81, tolerance: 8.1, unit: "%"}
-  - {quantity: R cumulative variance PC2, value: 89, tolerance: 8.9, unit: "%"}
-  - {quantity: R cumulative variance PC3, value: 92, tolerance: 9.2, unit: "%"}
-  - {quantity: R cumulative variance PC4, value: 94, tolerance: 9.4, unit: "%"}
-  - {quantity: R cumulative variance PC5, value: 95, tolerance: 9.5, unit: "%"}
-  - {quantity: R cumulative variance PC6, value: 96, tolerance: 9.6, unit: "%"}
   - {quantity: J cumulative variance PC1, value: 58, tolerance: 5.8, unit: "%"}
   - {quantity: J cumulative variance PC2, value: 82, tolerance: 8.2, unit: "%"}
   - {quantity: J cumulative variance PC3, value: 88, tolerance: 8.8, unit: "%"}
   - {quantity: J cumulative variance PC4, value: 92, tolerance: 9.2, unit: "%"}
   - {quantity: J cumulative variance PC5, value: 94, tolerance: 9.4, unit: "%"}
   - {quantity: J cumulative variance PC6, value: 95, tolerance: 9.5, unit: "%"}
-  criterion: Reproduced when all values are within tolerance. Partially reproduced when those of R
-    (complete data) are and those of J (5 of 16 sessions, 96 of 120 conditions) are not.
+  - {quantity: R cumulative variance PC1, value: 81, tolerance: 8.1, unit: "%"}
+  - {quantity: R cumulative variance PC2, value: 89, tolerance: 8.9, unit: "%"}
+  - {quantity: R cumulative variance PC3, value: 92, tolerance: 9.2, unit: "%"}
+  - {quantity: R cumulative variance PC4, value: 94, tolerance: 9.4, unit: "%"}
+  - {quantity: R cumulative variance PC5, value: 95, tolerance: 9.5, unit: "%"}
+  - {quantity: R cumulative variance PC6, value: 96, tolerance: 9.6, unit: "%"}
+  criterion: PCA as the Methods give it (opening comment), under O1 and O2. Reproduced when all
+    twelve values are within tolerance under one pairing of readings.
 - id: spatial-plane-variance
-  statement: The spatial plane captures a large part of the variance of the condition-averaged
-    activity for the ring, horizontal, vertical and 3-rings tasks; 66.8, 64.4, 47.7 and 68.2% for J
-    and 33.7, 30.7, 31.0 and 30.1% for R (p < 1e-4).
-  source: Results, Structure of neural activity during delay period, paragraph 2; Figure 2a
+  statement: The spatial plane (x neural, y neural) captures a large share of the variance of the
+    condition-averaged delay activity for the ring, horizontal, vertical and 3-rings tasks, 66.8,
+    64.4, 47.7 and 68.2% for J and 33.7, 30.7, 31.0 and 30.1% for R (p < 1e-4 for both monkeys).
+  source: Results, Structure of neural activity during delay period, paragraph beginning "We first oriented"; Figure 2a
   quote: "The spatial plane captures a large percentage of the overall variance of the
     trial-averaged neural responses for the ring, horizontal, vertical, and 3-rings tasks: 66.8%,
-    64.4%, 47.7%, and 68.2% (monkey J), 33.7%, 30.7%, 31.0%, 30.1% (monkey R)"
+    64.4%, 47.7%, and 68.2% (monkey J), 33.7%, 30.7%, 31.0%, 30.1% (monkey R) for each task,
+    respectively ( p < 1e-4 for both monkeys)"
   statistics:
   - p: 1.0e-4
     p_relation: "<"
@@ -189,51 +225,86 @@ claims:
   depends_on:
   - pca-variance
   expected:
+  - {quantity: J ring, value: 66.8, tolerance: 6.68, unit: "%"}
+  - {quantity: J horizontal, value: 64.4, tolerance: 6.44, unit: "%"}
+  - {quantity: J vertical, value: 47.7, tolerance: 4.77, unit: "%"}
+  - {quantity: J 3-rings, value: 68.2, tolerance: 6.82, unit: "%"}
   - {quantity: R ring, value: 33.7, tolerance: 3.37, unit: "%"}
   - {quantity: R horizontal, value: 30.7, tolerance: 3.07, unit: "%"}
   - {quantity: R vertical, value: 31.0, tolerance: 3.1, unit: "%"}
   - {quantity: R 3-rings, value: 30.1, tolerance: 3.01, unit: "%"}
-  - {quantity: J ring, value: 66.8, tolerance: 6.68, unit: "%"}
-  - {quantity: J vertical, value: 47.7, tolerance: 4.77, unit: "%"}
-  - {quantity: J 3-rings, value: 68.2, tolerance: 6.82, unit: "%"}
-  criterion: For each task, the variance of its condition averages (centred within the task) that
-    lies in the plane (orthonormalised), as a share of (a) their total variance over all PMd
-    channels, or (b) their variance within the top PCs. R's horizontal and vertical tasks are taken
-    (a) by the dates of the Methods, or (b) by the target geometry in the files. J horizontal is not
-    in the dandiset. Reproduced when, under one pairing of readings, all R values and all J values
-    are within tolerance; partially reproduced when all R values are, or when at least four of the
-    seven are. The p-value is compared with planes fit to target positions shuffled across
-    conditions (1000 shuffles).
+  criterion: Plane as in the Methods (opening comment). For each task, the variance of its
+    condition averages in the plane (axes orthonormalised) as a share of their total variance.
+    The paper does not fix the share. Readings are (a) of the total variance over all 96
+    channels, condition averages centred within the task; (b) the same, centred over all
+    conditions of the monkey; (c) of the variance within the top PCs. The test behind p < 1e-4 is
+    not named (O7); the reading used is a permutation test that shuffles target labels across
+    trials, refits the plane and recomputes the share (10000 shuffles, so p < 1e-4 means no
+    shuffle reaches the observed share). Reproduced when all eight values are within tolerance
+    under one reading and the permutation p is below 1e-4 for each monkey.
 - id: plane-timecourse
-  statement: After target onset the neural state in the spatial plane starts at the center,
-    diverges after 50 ms (R 75 ms) and converges to the steady delay state after 300 ms (R 400 ms).
-  source: Results, Structure of neural activity during delay period, paragraph 2; Figure 2c
+  statement: After target onset the neural states projected onto the spatial plane start at its
+    center, start to diverge after 50 ms (R 75 ms), and converge to the steady delay states after
+    300 ms (R 400 ms).
+  source: Results, Structure of neural activity during delay period, paragraph beginning "We first oriented"; Figure 2c
   quote: "at target onset, the neural states projected onto this plane start at the center of this
     plane, start to diverge after 50 ms (R: 75 ms), and converge to the steady neural states after
     J: 300 ms, R: 400ms"
   depends_on:
   - spatial-plane-variance
   expected:
-  - {quantity: J divergence time, value: 50, tolerance: 50, unit: ms}
-  - {quantity: R divergence time, value: 75, tolerance: 50, unit: ms}
-  - {quantity: J convergence time, value: 300, tolerance: 50, unit: ms}
-  - {quantity: R convergence time, value: 400, tolerance: 50, unit: ms}
-  criterion: Tolerance of 50 ms because the times are round values read from a figure and the
-    thresholds are chosen here. Delay activity in 20 ms bins aligned on target onset, smoothed with
-    a 3-bin boxcar, projected onto the plane; condition averages at each time use trials whose go
-    cue comes after the bin. d(t) is the mean over conditions of the distance of the condition's
-    state from its converged delay state (the 200 ms before the go cue). With d0 the mean of d over
-    the 100 ms before target onset and dmin its minimum after onset, D(t) = (d(t) - dmin) / (d0 -
-    dmin). Divergence is the first bin after onset with D below 0.9, convergence the first with D
-    below 0.1. Reproduced when all four times are within tolerance; partially reproduced when the
-    times of one monkey are, or both divergence times are.
+  - {quantity: J divergence time, value: 50, tolerance: 25, unit: ms}
+  - {quantity: R divergence time, value: 75, tolerance: 25, unit: ms}
+  - {quantity: J convergence time, value: 300, tolerance: 25, unit: ms}
+  - {quantity: R convergence time, value: 400, tolerance: 25, unit: ms}
+  criterion: Tolerance 25 ms, larger than 10% of the shorter times, because the paper gives the
+    times to the nearest 25 ms. Fig 2c legend gives the measure, the average distance of the
+    neural state from the converged delay state, in the spatial plane, aligned on target onset.
+    The paper does not give the bin, smoothing or thresholds (open). Readings are rates in
+    sliding 200 ms windows (as the delay state) or in 50 ms bins, stepped by 25 ms, averaged per
+    condition, distance averaged over conditions; divergence is the first time the distance
+    falls below (a) 95% or (b) 90% of its value at target onset, and convergence the first time
+    it falls below (a) 5% or (b) 10% of that value. The condition states at target onset must
+    lie nearer the plane's center than the converged states (smaller mean radius).
+    Reproduced when all four times are within tolerance under one reading.
+- id: direction-regression-same-structure
+  statement: Reach direction and distance are encoded together as x, y coordinates; when the
+    activity is regressed only to a unit vector in the target direction, the neural states are
+    structured nearly identically to those in the x, y plane.
+  source: Results, Structure of neural activity during delay period, paragraph beginning "It is
+    worth noting"; Discussion, Independence of direction and distance, paragraph 2
+  quote: even when the population activity is regressed only to a unit vector in the target
+    direction (without distance information), the resulting neural states are structured nearly
+    identically to the structure in Fig 2a
+  depends_on:
+  - spatial-plane-variance
+  criterion: A direction plane fit as the spatial plane (Eq 1 on the top PCs, sequential and
+    orthogonalised) but to the unit vector of the target direction. "Nearly identically" is not
+    quantified (open). Reproduced when, per monkey, (1) in the direction plane the radius of the
+    condition averages increases with target distance among targets of the same direction
+    (Spearman over the conditions of the horizontal, vertical and 3-rings tasks, rho > 0, p <
+    0.05), and (2) the condition averages in the two planes agree after a Procrustes rotation and
+    scaling, with R squared above (a) 0.9 or (b) 0.8, the two thresholds read for "nearly".
+- id: axes-nearly-orthogonal
+  statement: The x, y and speed projections found without orthogonalisation are nearly orthogonal,
+    so orthogonalising them changes them little.
+  source: Materials and methods, Dimensionality reduction, last paragraph
+  quote: In practice, this process did not change the projections much, as the projections found
+    without orthogonalization were also nearly orthogonal.
+  depends_on:
+  - spatial-plane-variance
+  criterion: The x, y and speed coefficient vectors fit each without the null-space step, mapped
+    to the 96 channel space (x and y through A). "Nearly orthogonal" is not quantified (open).
+    Reproduced when every pairwise angle is within (a) 10 or (b) 20 degrees of 90 under one
+    reading, per monkey.
 - id: onoff-predicts-kinematics
   statement: On single trials, on-axis and off-axis deviations of the neural state in the spatial
-    plane are positively correlated with the on-axis and off-axis deviations of the hand position at
-    maximum speed (on-axis p = 1e-3 J, 4e-3 R; off-axis p = 4e-4 J, 2e-4 R).
-  source: Results, Structure of neural activity during delay period, paragraph 3; Figure 2d
-  quote: Both on-axis ... and off-axis ... deviations in the neural state were positively correlated
-    with on-axis and off-axis deviations in the position of max-speed for both monkeys
+    plane are positively correlated with the on-axis and off-axis deviations of the hand position
+    at maximum speed (on-axis p = 1e-3 J, 4e-3 R; off-axis p = 4e-4 J, 2e-4 R).
+  source: Results, Structure of neural activity during delay period, paragraph beginning "To show that"; Figure 2d
+  quote: Both on-axis ( p = 1e-3 for J, 4e-3 for R) and off-axis ( p = 4e-4 for J, 2e-4 for R)
+    deviations in the neural state were positively correlated with on-axis and off-axis deviations
+    in the position of max-speed for both monkeys.
   statistics:
   - about: on-axis, J
     p: 1.0e-3
@@ -245,96 +316,111 @@ claims:
     p: 2.0e-4
   depends_on:
   - spatial-plane-variance
-  criterion: Deviations are from the condition mean, of the plane coordinates and of the hand
-    position at maximum speed, each split along the target direction and its normal. Pearson
-    correlation of neural with kinematic deviation, separately on and off axis, per monkey, over
-    (a) all tasks pooled, or (b) the 3-rings task alone. Reproduced when under one reading all four
-    correlations are positive with two-sided p < 0.05; partially reproduced when two or three are.
+  criterion: Deviations are from the condition average, of the plane coordinates and of the hand
+    position at maximum speed (O3), split on and off axis; the hand's axis is the target direction,
+    the neural axis under O5. The test is not named (O7); readings are Pearson and Spearman
+    correlation, two-sided. Which trials are pooled is not said; readings are (a) all tasks; (b)
+    the 3-rings task, as Fig 2d shows. Reproduced when all four correlations are positive with p <
+    0.05 under one reading.
 - id: speed-axis-within-distance
-  statement: The speed axis of delay activity varies with maximum speed for reaches to the same
+  statement: The speed axis of delay activity varies with maximum speed among reaches to the same
     target distance, for 11 of 12 distances in J and 11 of 12 in R (p < 0.05), so it encodes speed
     independently of distance.
-  source: Results, Structure of neural activity during delay period, paragraph 4; Figure 2e and 2f
-  quote: "We then tested whether the neural state in this dimension varied with speed for reaches to
-    the same target, and found that for almost all distances it did (J: 11/12 distances in the
-    vertical and horizontal tasks, R: 11/12, p < 0.05)"
+  source: Results, Structure of neural activity during delay period, paragraph beginning "Next, we investigated"; Figure 2e and 2f
+  quote: "found that for almost all distances it did (J: 11/12 distances in the vertical and
+    horizontal tasks, R: 11/12, p < 0.05), confirming that this axis encodes speed independently
+    of target distance"
+  statistics:
+  - about: speed axis against maximum speed, per distance
+    p: 0.05
+    p_relation: "<"
+    n: 12 distances per monkey
   expected:
-  - {quantity: J distances with a significant positive correlation, value: 11, tolerance: 1.1}
-  - {quantity: R distances with a significant positive correlation, value: 11, tolerance: 1.1}
-  criterion: Horizontal and vertical trials, grouped by target distance (1 to 12 cm, both sides and
-    both tasks together). Per distance, Pearson correlation of the speed-axis projection with
-    maximum speed, counted when positive with p < 0.05. The axis is fit (a) on all trials of all
-    tasks, or (b) on the horizontal and vertical trials. Reproduced when both counts are within
-    tolerance under one reading; partially reproduced when one is. Projections cross-validated in
-    10 folds are shown as a variant. J has only vertical sessions here.
+  - {quantity: J distances with a significant positive relation, value: 11, tolerance: 1.1}
+  - {quantity: R distances with a significant positive relation, value: 11, tolerance: 1.1}
+  criterion: Speed axis as in the Methods (Eq 2, all trials of all tasks, after the x and y null
+    space). Horizontal and vertical trials pooled (Fig 2f legend), grouped by target distance 1 to
+    12 cm, both sides together. Per distance a linear regression of the speed-axis projection on
+    maximum speed (O3), "fit for each reach distance separately" (Fig 2f legend), counted when the
+    slope is positive with two-sided p < 0.05. Reproduced when both counts are within tolerance.
 - id: distance-after-speed
   statement: After regressing out speed from the neural activity, a positive correlation with
     target distance remains (p < 1e-4 for J and R).
-  source: Results, Structure of neural activity during delay period, paragraph 4
+  source: Results, Structure of neural activity during delay period, paragraph beginning "Next, we investigated"
   quote: we found that after regressing out speed from the neural activity, there is still a
-    positive correlation
+    positive correlation ( p < 1e-4 for J and R) with target distance
   statistics:
   - p: 1.0e-4
     p_relation: "<"
     n: J and R
-  criterion: Each channel's delay activity is regressed on maximum speed and the residuals kept. A
-    linear regression from the residuals to target distance, over all trials of all tasks, is
-    cross-validated in 10 folds (fixed seed); the Pearson correlation of the out-of-fold predictions
-    with distance must be positive with p < 1e-4 in both monkeys for reproduced, in one for
-    partially reproduced. The in-sample fit is shown as a variant.
+  depends_on:
+  - speed-axis-within-distance
+  criterion: The paper does not say how speed is regressed out or what is correlated with distance
+    (open). Readings are (a) the delay activity minus its projection on the speed axis, then a
+    regression from it to target distance, the out-of-fold prediction (10 folds) correlated with
+    distance; (b) each channel's delay activity regressed on maximum speed and the residuals used
+    as in (a). Pearson correlation, all trials of all tasks. Reproduced when the correlation is
+    positive with p < 1e-4 in both monkeys under one reading.
 - id: speed-distance-projection
-  statement: Projected onto the top PCs, the distance dimension is about half as large as the speed
-    dimension.
-  source: Results, Structure of neural activity during delay period, paragraph 4
-  quote: when projecting the speed and distance dimensions onto the top PCs, the distance projection
-    is approximately half compared to the projection of the speed dimension
+  statement: Projected onto the top PCs, the distance dimension is about half the size of the speed
+    dimension, so the structure in the top PCs reflects speed more strongly.
+  source: Results, Structure of neural activity during delay period, paragraph beginning "Next, we investigated"
+  quote: when projecting the speed and distance dimensions onto the top PCs, the distance
+    projection is approximately half compared to the projection of the speed dimension
+  depends_on:
+  - distance-after-speed
   expected:
   - {quantity: J ratio of distance to speed projection, value: 0.5, tolerance: 0.1}
   - {quantity: R ratio of distance to speed projection, value: 0.5, tolerance: 0.1}
-  criterion: Tolerance of 20% as the paper says "approximately half". The speed axis as above; the
-    distance axis is the regression of target distance on the speed-residualised activity (all
-    trials). Each axis is normalised to unit length and projected onto the top PCs (6 J, 5 R); the
-    ratio is the norm of the distance projection over that of the speed projection. Reproduced when
-    both ratios are within tolerance; partially reproduced when one is.
+  criterion: Tolerance 0.1, larger than 10%, because the paper gives "approximately half" with no
+    number. Speed axis as above; distance axis as in distance-after-speed under its readings. Each
+    axis normalised to unit length in the 96 channel space and projected on the top PCs (6 J, 5
+    R); the ratio is the norm of the distance projection over that of the speed projection.
+    Reproduced when both ratios are within tolerance under one reading.
 - id: single-trial-variance
   statement: Across all single trials the speed dimension explains 2% (J) and 1% (R) of the
     variance of the neural state, and the spatial plane 20% (J) and 10% (R).
-  source: Results, Structure of neural activity during delay period, paragraph 4
+  source: Results, Structure of neural activity during delay period, paragraph beginning "We note that"
   quote: "This dimension explains J: 2%, R: 1% of the variance in the neural state across all
     trials; for reference, the spatial plane explains J: 20%, R: 10% for single trials"
+  depends_on:
+  - speed-axis-within-distance
   expected:
   - {quantity: J speed dimension, value: 2, tolerance: 0.5, unit: "%"}
   - {quantity: R speed dimension, value: 1, tolerance: 0.5, unit: "%"}
   - {quantity: J spatial plane, value: 20, tolerance: 2, unit: "%"}
   - {quantity: R spatial plane, value: 10, tolerance: 1, unit: "%"}
-  criterion: The speed values are whole percentages, so the tolerance is the rounding interval
-    (0.5 point), larger than 10%. Variance of the single-trial delay activity (centred over trials,
-    all PMd channels) along the unit speed axis, and in the orthonormalised plane, as a share of
-    the total. Reproduced when all four are within tolerance; partially reproduced when the values
-    of one monkey are, or both plane values or both speed values are.
+  criterion: The speed values are whole percentages, so their tolerance is the rounding interval
+    (0.5 point). Variance of the single-trial delay activity (all 96 channels, centred over all
+    trials) along the unit speed axis, and within the orthonormalised plane, as a share of the
+    total variance. Reproduced when all four are within tolerance.
 - id: ellipse-orientation
-  statement: The distributions of single-trial neural states for each condition are elliptical, and
-    for most conditions their major axis points along the direction of the mean neural state from
-    the origin.
-  source: Results, Neural state variability during delay, paragraph 2; Figure 3a and 3c
+  statement: The distribution of single-trial neural states in the spatial plane for each condition
+    is elongated, and for most conditions its major axis points in the direction of the mean neural
+    state from the origin.
+  source: Results, Neural state variability during delay, paragraph beginning "We characterized"; Figure 3a and 3c
   quote: we found that the ellipses for most conditions were oriented in the direction of the mean
     neural state from the origin
   depends_on:
   - spatial-plane-variance
-  criterion: For each condition with at least 10 trials, the first PC of its trials in the plane;
-    the axial angle (0 to 90 degrees) between it and the direction of the condition mean from the
-    origin. Reproduced when, in each monkey, more than half of the conditions have an angle below
-    45 degrees and a one-sided Wilcoxon signed-rank test of the angles against 45 degrees has p <
-    0.05; partially reproduced when that holds in one monkey.
+  criterion: Per condition, the first PC of its trials in the plane (Results, Neural state
+    variability, paragraph beginning "We characterized"), and the axial angle (0 to 90 degrees) between it and the direction
+    of the condition mean from the origin. "Oriented in the direction" is read as an angle below
+    45 degrees, and "most" as more than half. The conditions are (a) the 3-rings task, as Fig 3a
+    and 3c show; (b) all conditions. Reproduced when more than half of the conditions have an angle
+    below 45 degrees in each monkey under one reading. A two-sided binomial test of the count
+    against one half is shown.
 - id: on-greater-than-off
-  statement: The mean absolute on-axis (distance) deviation of the neural state is larger than the
-    off-axis (direction) deviation, in each task (J p = 9e-7 ring, 4e-7 horizontal, 1e-8 vertical,
-    3e-14 3-rings; R 8e-3, 4e-7, 2e-7 and 0.19).
-  source: Results, Neural state variability during delay, paragraph 2; Figure 3
+  statement: Deviations of the neural state are larger in distance (on-axis) than in direction
+    (off-axis); the mean absolute on-axis deviation per target exceeds the off-axis one in each
+    task (J p = 9e-7 ring, 4e-7 horizontal, 1e-8 vertical, 3e-14 3-rings; R 8e-3, 4e-7, 2e-7, and
+    0.19 for 3-rings, not significant).
+  source: Results, Neural state variability during delay, paragraph beginning "To quantify"; Figure 3
   quote: The mean absolute on-axis deviation for each target and for each monkey was systematically
     greater than the mean absolute off-axis deviations in the tasks
   statistics:
   - about: J ring
+    test: two-sided Welch t-test (the Methods' default)
     p: 9.0e-7
   - about: J horizontal
     p: 4.0e-7
@@ -352,27 +438,30 @@ claims:
     p: 0.19
   depends_on:
   - spatial-plane-variance
-  criterion: Per target, the mean absolute on-axis and off-axis deviation from the condition mean
-    in the plane. The test can be read as (a) a paired t-test over targets, (b) a Welch t-test over
-    targets, or (c) a Welch t-test over trials. Six task and monkey pairs where the paper reports p
-    < 0.05 are in the dandiset (J ring, vertical, 3-rings; R ring, horizontal, vertical; R tasks by
-    the Methods' dates). Reproduced when on-axis exceeds off-axis with p < 0.05 in all six under one
-    reading; partially reproduced when in three to five. R 3-rings is reported.
+  criterion: Deviations from the condition average in the plane, on and off axis under O5. The test
+    is the Methods' default, a two-sided Welch t-test; its samples are not said. Readings are (a)
+    the per-target mean absolute on-axis and off-axis deviations (n = targets of the task); (b)
+    the absolute deviations of all trials of the task. Reproduced when on-axis exceeds off-axis
+    with p < 0.05 in the seven task and monkey pairs where the paper reports p < 0.05, under one
+    reading. R 3-rings is reported with its p-value. A paired t-test over targets is shown.
 - id: relative-deviation-decreases
-  statement: Relative deviations of the neural state (deviation as a fraction of reach distance), on
-    and off axis, decrease with reach distance.
-  source: Results, Neural state variability during delay, paragraph 3; Figure 3b and 3d
+  statement: Relative deviations of the neural state (deviation as a share of reach distance), on
+    and off axis, decrease as reach distance increases.
+  source: Results, Neural state variability during delay, paragraph beginning "In addition to showing"; Figure 3b and 3d
   quote: we found that the relative deviations in both distance and direction in the neural state
     decreased as a function of reach distance
   depends_on:
-  - spatial-plane-variance
-  criterion: All tasks pooled, per monkey. Spearman correlation between target distance and the
-    trial's absolute on-axis (and off-axis) deviation divided by target distance. Reproduced when
-    all four correlations are negative with p < 0.05; partially reproduced when two or three are.
+  - on-greater-than-off
+  criterion: Fig 3b legend fixes the measure, the absolute on-axis and off-axis deviation of each
+    trial as a percentage of reach distance, data from all tasks, averaged over trials of the same
+    distance. The paper reports no test (open). Readings are (a) Spearman correlation over trials
+    between distance and relative deviation; (b) a Welch t-test (the Methods' default) between
+    the trials at the shortest and the longest distance. Reproduced when, under one reading, the
+    relation is negative with p < 0.05 for both components in both monkeys.
 - id: svm-ring-and-distance
   statement: Direction classification of the ring targets reaches 32.2% for J (24 targets) and 16%
     for R (36 targets); distance classification over 12 targets reaches 18.9% (J) and 21.4% (R).
-  source: Results, Accuracy of endpoint prediction from delay activity, paragraph 2; Figure 4a and
+  source: Results, Accuracy of endpoint prediction from delay activity, paragraph beginning "Most studies"; Figure 4a and
     4b
   quote: direction was J:32.2% ± 0.6% accuracy for 24 targets (R:16% ±.5% for 36 targets) while
     distance classification for only 12 targets was lower for J (18.9% ±.1%) and comparable for R
@@ -382,16 +471,17 @@ claims:
   - {quantity: R ring direction accuracy, value: 16.0, tolerance: 1.6, unit: "%"}
   - {quantity: J distance accuracy, value: 18.9, tolerance: 1.89, unit: "%"}
   - {quantity: R distance accuracy, value: 21.4, tolerance: 2.14, unit: "%"}
-  criterion: The paper's SEMs (0.1 to 0.6%) are the spread over folds of one cross-validation, not
-    the uncertainty of a repeat with other trials or with the paper's unreported hyperparameters,
-    so the tolerance is 10%. SVM as fixed above. Distance is classified separately on each side
-    (12 targets) of each of the horizontal and vertical tasks, and the accuracies are averaged
-    weighted by trials. Reproduced when all four are within tolerance; partially reproduced when
-    two or three are, or when only the R values are.
+  criterion: The paper's errors (0.1 to 0.6%) are SEMs over the folds of one cross validation and
+    do not cover the unreported hyperparameters (O6), so the tolerance is 10%. SVMs as in the
+    Methods under O6, on the 96-channel delay activity. Distance, per Fig 4b legend, is classified
+    on one side of the center at a time (12 targets) for the horizontal and vertical tasks, and
+    the results aggregated across directions; readings for the aggregate are (a) accuracy over all
+    pooled test trials; (b) the mean of the four side accuracies. Reproduced when all four values
+    are within tolerance under one reading.
 - id: svm-3rings-by-ring
   statement: Classifying the 16 directions of each ring of the 3-rings task separately, accuracy
     increases with ring distance; 23, 36 and 43% for J and 22, 28 and 29% for R.
-  source: Results, Accuracy of endpoint prediction from delay activity, paragraph 2; Figure 4c
+  source: Results, Accuracy of endpoint prediction from delay activity, paragraph beginning "As classification accuracy"; Figure 4c
   quote: when classifying targets in 3-rings separately for each distance, accuracy increases with
     ring distance (23%, 36%, 43% for J; 22%, 28%, 29% for R)
   expected:
@@ -401,18 +491,18 @@ claims:
   - {quantity: R 4 cm ring, value: 22, tolerance: 2.2, unit: "%"}
   - {quantity: R 8 cm ring, value: 28, tolerance: 2.8, unit: "%"}
   - {quantity: R 12 cm ring, value: 29, tolerance: 2.9, unit: "%"}
-  criterion: Reproduced when all six values are within tolerance; partially reproduced when the
-    accuracy increases from the 4 cm to the 12 cm ring in both monkeys but some values are outside
-    tolerance; not reproduced otherwise.
+  criterion: SVMs as in the Methods under O6, one classifier per ring on its 16 targets. Reproduced
+    when all six values are within tolerance and accuracy increases from the 4 cm to the 12 cm ring
+    in both monkeys.
 - id: arc-error-distance-independent
-  statement: Angular errors of direction classification decrease with ring distance, but errors
-    measured as arc length are not significantly different between rings (F test, p > .05 for J and
-    R).
-  source: Results, Accuracy of endpoint prediction from delay activity, paragraph 3; Figure 4c and
+  statement: Mean angular error of direction classification decreases with ring distance, but the
+    errors expressed as arc length are not significantly different between rings (F test, p > .05
+    for J and R).
+  source: Results, Accuracy of endpoint prediction from delay activity, paragraph beginning "Two factors"; Figure 4c and
     4d
   quote: When presenting the decoding accuracy in term of angular error, mean error decreases as a
-    function target distance (Fig 4c). In contrast, when presenting the errors as arc-length ... the
-    arc-length error distributions are not significantly different
+    function target distance ... the arc-length error distributions are not significantly
+    different (F test; p > .05 for both J and R)
   statistics:
   - test: F test
     p: 0.05
@@ -420,38 +510,74 @@ claims:
     n: J and R
   depends_on:
   - svm-3rings-by-ring
-  criterion: A claim of absence, judged on the paper's F test, read as a one-way ANOVA of the
-    per-trial arc-length errors (angle error in radians times ring radius, 0 for correct trials)
-    across the three rings, per monkey. Reproduced when p > 0.05 in both monkeys and the mean
+  criterion: Per trial, the angular error is the absolute angle between true and predicted
+    direction (Fig 4a legend; 0 for correct trials), and the arc error that angle in radians times
+    the ring radius. A claim of absence, judged on the paper's F test. The paper does not say
+    which F test; the reading judged is a one-way ANOVA of the arc errors across the three rings,
+    per monkey, on the errors within the range possible on the 4 cm ring, the restriction the Fig
+    4d legend applies to the inset means. Reproduced when p > 0.05 in both monkeys and the mean
     angular error decreases from the 4 cm to the 12 cm ring in both; not reproduced when the ANOVA
-    finds a difference (p < 0.05) in either. The test restricted to errors within the range of the
-    4 cm ring is shown as a variant, with the size of the differences.
-- id: distance-error-and-plane-projection
-  statement: Mean distance-classification error is slightly but significantly lower than the
-    arc-length error of direction classification, and projecting the activity onto the spatial
-    plane before classification raises it (J 2.64 to 3.03 cm; R given as 2.78 and 3.27 cm), to
-    the level of the direction errors.
-  source: Results, Accuracy of endpoint prediction from delay activity, paragraph 4; Figure 4d
+    finds a difference (p < 0.05) in either. Shown as variants with the effect sizes are the
+    unrestricted errors and two-sample F tests of variance between rings.
+- id: distance-error-below-direction
+  statement: The mean error of distance classification, in cm, is significantly but only slightly
+    lower than the arc-length error of direction classification.
+  source: Results, Accuracy of endpoint prediction from delay activity, paragraph beginning "Another benefit"; Figure 4d
   quote: we found that the mean classification error for distance classification was significantly
-    (albeit only slightly) lower than the errors for directional classification ... The resulting
-    classification error rate (Fig 4d, blue bars) is significantly greater than classification using
-    the full dimensional neural activity
+    (albeit only slightly) lower than the errors for directional classification
+  depends_on:
+  - svm-ring-and-distance
+  - arc-error-distance-independent
+  criterion: The distance error is |true minus predicted distance| in cm from the distance SVM
+    (Fig 4d legend, the mean of the errors in Fig 4b); the direction errors are the arc errors of
+    the 3-rings classifiers. The test is the Methods' default two-sided Welch t-test over trials.
+    What the distance error is compared with is not said; readings are (a) the arc errors of each
+    ring separately, restricted as in arc-error-distance-independent; (b) the arc errors of the
+    three rings pooled. Reproduced when the distance error is lower with p < 0.05 in both monkeys
+    under one reading.
+- id: distance-error-and-plane-projection
+  statement: Projecting the delay activity onto the spatial plane before classification, which
+    removes the speed information, raises the mean distance-classification error significantly
+    (J 2.64 to 3.03 cm; R 2.78 and 3.27 cm).
+  source: Results, Accuracy of endpoint prediction from delay activity, paragraph beginning "Another benefit"; Figure 4d
+  quote: The resulting classification error rate ( Fig 4d , blue bars) is significantly greater
+    than classification using the full dimensional neural activity (3.03 cm v.s. 2.64 cm J, 2.78
+    cm v.s. 3.27 cm R; p < .05 for J and R)
   statistics:
   - about: plane-projected against full-dimensional distance error, J and R
+    test: two-sided Welch t-test (the Methods' default)
     p: 0.05
     p_relation: "<"
-  - about: plane-projected distance error against direction errors, each distance in J and R
-    p: 0.05
-    p_relation: ">"
+  depends_on:
+  - distance-error-below-direction
   expected:
   - {quantity: J full-dimensional distance error, value: 2.64, tolerance: 0.264, unit: cm}
   - {quantity: J plane-projected distance error, value: 3.03, tolerance: 0.303, unit: cm}
   - {quantity: R full-dimensional distance error, value: 2.78, tolerance: 0.278, unit: cm}
   - {quantity: R plane-projected distance error, value: 3.27, tolerance: 0.327, unit: cm}
-  criterion: The text gives R as "2.78 cm v.s. 3.27 cm" after J's "3.03 cm v.s. 2.64 cm"
-    (projected first), so R can be read as (a) full 2.78 and projected 3.27, as the claim that
-    projection raises the error implies, or (b) projected 2.78 and full 3.27. Distance errors are
-    |true - predicted| in cm from the distance SVM. Reproduced when under one reading all four
-    values are within tolerance and the projected error exceeds the full one by a Welch t-test over
-    trials at p < 0.05 in both monkeys; partially reproduced when the increase holds in both but
-    some values are outside tolerance, or when it holds in one monkey.
+  criterion: The text gives J as projected then full and R as 2.78 then 3.27, so R reads as (a)
+    full 2.78 and projected 3.27, which the stated increase requires; (b) projected 2.78 and full
+    3.27, as the order of J's pair has it. The distance SVM under O6 on the 96-channel activity,
+    and on its 2-D projection to the spatial plane. Reproduced when all four values are within
+    tolerance under one reading of R and the projected error exceeds the full one by a two-sided
+    Welch t-test over trials at p < 0.05 in both monkeys.
+- id: projected-distance-error-matches-direction
+  statement: After projection onto the spatial plane, the distance-classification error is not
+    significantly different from the arc-length errors of direction classification at any ring
+    distance.
+  source: Results, Accuracy of endpoint prediction from delay activity, paragraph beginning "Another benefit"; Figure 4d
+  quote: and is not significantly different than the directional classification errors ( p >. 05
+    for each distance in J and R)
+  statistics:
+  - about: plane-projected distance error against direction arc errors, each ring distance
+    test: two-sided Welch t-test (the Methods' default)
+    p: 0.05
+    p_relation: ">"
+    n: three ring distances, J and R
+  depends_on:
+  - distance-error-and-plane-projection
+  criterion: A claim of absence, judged on the Methods' default two-sided Welch t-test over trials,
+    the plane-projected distance errors against the arc errors of each ring (restricted as in
+    arc-error-distance-independent). Reproduced when p > 0.05 for all three rings in both monkeys;
+    not reproduced when any test gives p < 0.05. The differences in cm are reported, and the
+    unrestricted arc errors are shown as a variant.
