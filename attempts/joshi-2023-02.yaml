@@ -44,11 +44,15 @@ outcomes:
     the total are not. Two W-track epochs are shorter than 15 min (Roqui-03 epoch 08, 11.0 min;
     Roqui-04 epoch 04, 9.2 min); without them Roqui has 18 and the total 66, both within
     tolerance, and Lotus and Monty remain outside it; this variant is the attempt's own and not part of
-    the criterion. Lotus has no session 03 in the dandiset, and has 3 fewer W-track epochs than the
+    the criterion. Both epochs it removes have frame series that run past their stop time (by 11.1 and
+    17.3 s), so their stop times may be too early; by their frames they last 11.13 and 9.52 min, still
+    under 15 min. Lotus has no session 03 in the dandiset, and has 3 fewer W-track epochs than the
     paper reports. Its sessions 01 and 02 hold 8 epochs of a task named linear, with 0 to 0.07 pokes
     per min against 73.6 to 129.0 in its W-track epochs; counted as W-track they would give 19, also
     outside tolerance. The notebook lists each subject's W-track epochs with session date, duration
-    and poke rate; nothing in the files or the paper's code marks which of them the paper used. The second part of the claim, 24 epochs from rats 1, 2, 3 and 5
+    and poke rate; nothing in the files or the paper's code marks which of them the paper used, so whether the
+    paper's 61 epochs are a subset of the 68 cannot be told, and the difference may come from the
+    paper's selection as much as from the dandiset. The second part of the claim, 24 epochs from rats 1, 2, 3 and 5
     passing the decode criteria, could not be tested, as the criteria need the decoded and the
     actual position of the rat per run and the files hold no position; no value is given for it.
   deviations:
@@ -356,8 +360,9 @@ findings:
   notebook: reproduce_joshi_2023.ipynb
   output: finding-frame-index-as-meters
   statement: The series in processing/behavior/position hold video frame indices (30, 31, 32 and so
-    on, described as video_frame_ind) but are stored as SpatialSeries in meters, with the camera's
-    meters per pixel (0.00165, 0.000938 or 0.0029) as the conversion. Read as the file states, they
+    on, described as video_frame_ind) but are stored as SpatialSeries in meters, with a conversion
+    of 0.00165, 0.000938 or 0.0029, which by its size may be a camera's meters per pixel; the files
+    do not say what it is. Read as the file states, they
     give a position that grows by one pixel per frame.
 - kind: selection_undocumented
   about: data
@@ -746,3 +751,224 @@ verifications:
       in all 22 files. They hold headstage accelerometer, gyroscope and magnetometer channels (20
       files), state script logs and the acquisition sample count. None holds tracking. Outcome
       unchanged.
+- date: '2026-12-11'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebook after the round-1 revision, with its conclusion cells
+    and summary, the helper module joshi_data.py, the claims file, the attempt record, the README and
+    the paper's full text. Its report is transcripts/joshi-2023/verifier-2-report.md. The verifier agreed
+    with all 25 outcomes and found that the round-1 reasons are restated faithfully. No finding in the
+    record is rated critical, so the round has no findings to record; the verifier said it would not upgrade
+    any, as each problem shows in the files' own values or names (finding-epoch-stop, cell 16, minor is
+    right; finding-lotus-03, cell 14; finding-epoch-counts, cell 13). It listed five imprecisions in the
+    text. Those in cells 4 and 6 and the Summary are answered under methods-epochs. The README said the
+    raw 30 kHz tetrode recordings, and Peanut also has three 128-channel cortical probes (cell 3, 480
+    channels); the README now says so. The finding frame-index-as-meters called the conversion values
+    the camera's meters per pixel, which is the author's reading and not labelled by any printed output;
+    the finding and the Summary now give the values and say that by their size they may be a camera's
+    meters per pixel, which the files do not state. The README now gives the run time printed by the notebook
+    (6.5 min). Cell numbers are those of the notebook the verifier reviewed; no cell was added or removed.
+  results:
+  - claim: methods-epochs
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 19 gives 68 W-track epochs in total, and Jaq 11, Roqui 20, Lotus 11, Monty 18, Peanut
+      8. Roqui, Lotus, Monty and the total are outside tolerance, and the output ends with W-track counts
+      all within tolerance False. The decode count cannot be computed because there is no position (cell
+      25). The deviations are stated and reasonable. (C3, still open) Cell 15 now lists every W-track
+      epoch with its date, but because the paper''s code leaves the epoch lists blank, nothing shows whether
+      the paper''s 61 epochs are a subset of the 68, so not reproduced may reflect the paper''s epoch
+      selection as much as the deposit; the outcome stands either way. (New) Both W-track epochs shorter
+      than 15 min (Roqui-03 08, 11.0 min; Roqui-04 04, 9.2 min) are among the epochs whose frame series
+      runs 11 to 17 s past the stop time (cell 16); their stop times may be truncated, so the 15-min variant
+      rests on epoch times that may be wrong. It is not part of the criterion. Imprecisions in the text,
+      none bearing on the outcome: cell 4 says the sleep camera is at 30 frames/s, but cell 3 shows 1
+      sleep series at 125 and 1 Lotus linear series at 30; cell 6 says pokes are frequent in the W-track
+      epochs, but Peanut-01 averages 3.55/min and its epoch 08_wtrack has 0.00/min, and W-track poke rates
+      differ about tenfold between subjects (Jaq and Lotus 73.6 to 152.2/min, Roqui, Monty and Peanut
+      0 to 23.9/min) with nothing in the notebook explaining it; the Summary''s more epochs than the paper
+      for Roqui and Monty leaves out Jaq, 11 against 10. (B4, B5, B6 resolved.)'
+    response: Cell 4 now gives the frame rates as cell 3 prints them (118 of 119 sleep series at 30 frames/s
+      and one at 125; 7 of Lotus's 8 linear series at 125 and one at 30). Cell 5 now prints the range
+      over files of the poke rates by task (W-track 3.55 to 141.7, sleep 0 to 0.79 per min) and of the
+      pokes outside every epoch (3 to 13), and cell 6 now says that the contrast is weaker than these
+      ranges suggest, gives the per-subject difference and the epoch without pokes, and says nothing in
+      the files explains it. The Summary now names Jaq (11 against 10, within tolerance). Cells 18 and
+      20 and the notes now say that the two epochs the 15-min variant removes have frame series running
+      past their stop time, so their stop times may be too early, and that by their frames (11.13 and
+      9.52 min) they are still under 15 min. Cell 20 and the notes now say that whether the paper's 61
+      epochs are a subset of the 68 cannot be told, and that the difference may come from the paper's
+      selection as much as from the dandiset; the selection_undocumented finding already records this.
+      Re-run; the counts are unchanged. Outcome unchanged.
+  - claim: ed1-plant-validation
+    agrees: true
+    outcome: reproduced
+    reason: Cell 22 gives medians of 0.0080 / 0.0080 s, IQRs of 0.0160 / 0.0080 s, and counts of 114 /
+      66, all within tolerance. The deviation (the deposit's plant frames are used, not frames re-detected
+      with method P) is stated and cannot be avoided. (B2, inherent and still open) ED1 tests the deposit's
+      plant frames, not plant detection; the record states this. (B3 resolved) The script's loop is printed
+      and uses min(abs(...)). The code_mismatch finding (about the paper) has no severity.
+    response: No change to the analysis; B2 stays as stated in the deviation, as the tracking of that
+      video is not public. The code_mismatch finding is about the paper, and the protocol asks for a severity
+      only on findings about the data, so it has none. Outcome unchanged.
+  - claim: fig1c-stepping-8hz
+    agrees: true
+    outcome: blocked
+    reason: Agrees. In cell 25, nose position, forelimb tracking, units and LFP are each present in 0
+      of 22 files. Cell 12 now shows that analog, associated_files and sample_count hold IMU channels,
+      statescript logs and sample counts. (Round-1 B1 resolved.)
+    response: No change.
+  - claim: fig1d-peak-frequency-out-in
+    agrees: true
+    outcome: blocked
+    reason: Agrees. In cell 25, nose position, forelimb tracking, units and LFP are each present in 0
+      of 22 files. Cell 12 now shows that analog, associated_files and sample_count hold IMU channels,
+      statescript logs and sample counts. (Round-1 B1 resolved.)
+    response: No change.
+  - claim: ed2-speed-theta-out-gt-in
+    agrees: true
+    outcome: blocked
+    reason: Agrees. In cell 25, nose position, forelimb tracking, units and LFP are each present in 0
+      of 22 files. Cell 12 now shows that analog, associated_files and sample_count hold IMU channels,
+      statescript logs and sample counts. (Round-1 B1 resolved.)
+    response: No change.
+  - claim: ed2c-acceleration-theta-none
+    agrees: true
+    outcome: blocked
+    reason: Agrees. In cell 25, nose position, forelimb tracking, units and LFP are each present in 0
+      of 22 files. Cell 12 now shows that analog, associated_files and sample_count hold IMU channels,
+      statescript logs and sample counts. (Round-1 B1 resolved.)
+    response: No change.
+  - claim: fig1e-steps-theta-outbound
+    agrees: true
+    outcome: blocked
+    reason: Agrees. In cell 25, nose position, forelimb tracking, units and LFP are each present in 0
+      of 22 files. Cell 12 now shows that analog, associated_files and sample_count hold IMU channels,
+      statescript logs and sample counts. (Round-1 B1 resolved.)
+    response: No change.
+  - claim: ed2d-steps-theta-inbound-none
+    agrees: true
+    outcome: blocked
+    reason: Agrees. In cell 25, nose position, forelimb tracking, units and LFP are each present in 0
+      of 22 files. Cell 12 now shows that analog, associated_files and sample_count hold IMU channels,
+      statescript logs and sample counts. (Round-1 B1 resolved.)
+    response: No change.
+  - claim: fig1f-steps-theta-out-gt-in
+    agrees: true
+    outcome: blocked
+    reason: Agrees. In cell 25, nose position, forelimb tracking, units and LFP are each present in 0
+      of 22 files. Cell 12 now shows that analog, associated_files and sample_count hold IMU channels,
+      statescript logs and sample counts. (Round-1 B1 resolved.)
+    response: No change.
+  - claim: ed2g-speed-control
+    agrees: true
+    outcome: blocked
+    reason: Agrees. In cell 25, nose position, forelimb tracking, units and LFP are each present in 0
+      of 22 files. Cell 12 now shows that analog, associated_files and sample_count hold IMU channels,
+      statescript logs and sample counts. (Round-1 B1 resolved.)
+    response: No change.
+  - claim: discussion-steps-speed
+    agrees: true
+    outcome: blocked
+    reason: Agrees. In cell 25, nose position, forelimb tracking, units and LFP are each present in 0
+      of 22 files. Cell 12 now shows that analog, associated_files and sample_count hold IMU channels,
+      statescript logs and sample counts. (Round-1 B1 resolved.)
+    response: No change.
+  - claim: ed3-trotting
+    agrees: true
+    outcome: blocked
+    reason: Agrees. In cell 25, nose position, forelimb tracking, units and LFP are each present in 0
+      of 22 files. Cell 12 now shows that analog, associated_files and sample_count hold IMU channels,
+      statescript logs and sample counts. (Round-1 B1 resolved.)
+    response: No change.
+  - claim: fig2b-plants-near-current-position
+    agrees: true
+    outcome: blocked
+    reason: Agrees. In cell 25, nose position, forelimb tracking, units and LFP are each present in 0
+      of 22 files. Cell 12 now shows that analog, associated_files and sample_count hold IMU channels,
+      statescript logs and sample counts. (Round-1 B1 resolved.)
+    response: No change.
+  - claim: fig2d-decode-modulation-outbound
+    agrees: true
+    outcome: blocked
+    reason: Agrees. In cell 25, nose position, forelimb tracking, units and LFP are each present in 0
+      of 22 files. Cell 12 now shows that analog, associated_files and sample_count hold IMU channels,
+      statescript logs and sample counts. (Round-1 B1 resolved.)
+    response: No change.
+  - claim: ed4c-mua-modulation-outbound
+    agrees: true
+    outcome: blocked
+    reason: Agrees. In cell 25, nose position, forelimb tracking, units and LFP are each present in 0
+      of 22 files. Cell 12 now shows that analog, associated_files and sample_count hold IMU channels,
+      statescript logs and sample counts. (Round-1 B1 resolved.)
+    response: No change.
+  - claim: step-parity-none
+    agrees: true
+    outcome: blocked
+    reason: Agrees. In cell 25, nose position, forelimb tracking, units and LFP are each present in 0
+      of 22 files. Cell 12 now shows that analog, associated_files and sample_count hold IMU channels,
+      statescript logs and sample counts. (Round-1 B1 resolved.)
+    response: No change.
+  - claim: fig3d-decode-modulation-inbound-none
+    agrees: true
+    outcome: blocked
+    reason: Agrees. In cell 25, nose position, forelimb tracking, units and LFP are each present in 0
+      of 22 files. Cell 12 now shows that analog, associated_files and sample_count hold IMU channels,
+      statescript logs and sample counts. (Round-1 B1 resolved.)
+    response: No change.
+  - claim: fig3e-decode-out-gt-in
+    agrees: true
+    outcome: blocked
+    reason: Agrees. In cell 25, nose position, forelimb tracking, units and LFP are each present in 0
+      of 22 files. Cell 12 now shows that analog, associated_files and sample_count hold IMU channels,
+      statescript logs and sample counts. (Round-1 B1 resolved.)
+    response: No change.
+  - claim: ed5c-mua-inbound-none
+    agrees: true
+    outcome: blocked
+    reason: Agrees. In cell 25, nose position, forelimb tracking, units and LFP are each present in 0
+      of 22 files. Cell 12 now shows that analog, associated_files and sample_count hold IMU channels,
+      statescript logs and sample counts. (Round-1 B1 resolved.)
+    response: No change.
+  - claim: ed5c-mua-out-gt-in
+    agrees: true
+    outcome: blocked
+    reason: Agrees. In cell 25, nose position, forelimb tracking, units and LFP are each present in 0
+      of 22 files. Cell 12 now shows that analog, associated_files and sample_count hold IMU channels,
+      statescript logs and sample counts. (Round-1 B1 resolved.)
+    response: No change.
+  - claim: ed6a-sequence-peaks-similar
+    agrees: true
+    outcome: blocked
+    reason: Agrees. In cell 25, nose position, forelimb tracking, units and LFP are each present in 0
+      of 22 files. Cell 12 now shows that analog, associated_files and sample_count hold IMU channels,
+      statescript logs and sample counts. (Round-1 B1 resolved.)
+    response: No change.
+  - claim: ed6a-sequence-length-similar
+    agrees: true
+    outcome: blocked
+    reason: Agrees. In cell 25, nose position, forelimb tracking, units and LFP are each present in 0
+      of 22 files. Cell 12 now shows that analog, associated_files and sample_count hold IMU channels,
+      statescript logs and sample counts. (Round-1 B1 resolved.)
+    response: No change.
+  - claim: ed6c-phase-precession-similar
+    agrees: true
+    outcome: blocked
+    reason: Agrees. In cell 25, nose position, forelimb tracking, units and LFP are each present in 0
+      of 22 files. Cell 12 now shows that analog, associated_files and sample_count hold IMU channels,
+      statescript logs and sample counts. (Round-1 B1 resolved.)
+    response: No change.
+  - claim: ed7-centre-outbound-most-robust
+    agrees: true
+    outcome: blocked
+    reason: Agrees. In cell 25, nose position, forelimb tracking, units and LFP are each present in 0
+      of 22 files. Cell 12 now shows that analog, associated_files and sample_count hold IMU channels,
+      statescript logs and sample counts. (Round-1 B1 resolved.)
+    response: No change.
+  - claim: ed7-tjunction-inbound
+    agrees: true
+    outcome: blocked
+    reason: Agrees. In cell 25, nose position, forelimb tracking, units and LFP are each present in 0
+      of 22 files. Cell 12 now shows that analog, associated_files and sample_count hold IMU channels,
+      statescript logs and sample counts. (Round-1 B1 resolved.)
+    response: No change.

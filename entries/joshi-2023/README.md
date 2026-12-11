@@ -3,7 +3,8 @@
 Tests the findings of [Joshi et al. (2023)](https://doi.org/10.1038/s41586-023-05928-6) on
 [DANDI:000410](https://dandiarchive.org/dandiset/000410/0.260915.1202), version 0.260915.1202, the
 only published version (the draft the paper cites holds the same assets). The dandiset holds, for
-five rats, the raw 30 kHz tetrode recordings of each day, the epochs (sleep box, linear track and
+five rats, the raw 30 kHz recordings of each day (tetrodes, and for one rat also three 128-channel
+cortical probes), the epochs (sleep box, linear track and
 W-track), a task table, the well pokes, and per epoch a series of video frame indices. It holds no
 position of the rat, no tracking of the nose or limbs, no video, no LFP and no sorted units.
 
@@ -28,7 +29,7 @@ the camera frame rates; the clocks of the voltage, the frame series and the well
 epochs, with the contrast of poke rates between W-track and sleep epochs; the voltage samples inside
 each epoch.
 
-- `reproduce_joshi_2023.ipynb`: the analysis. It takes about ten minutes, most of it reading the
+- `reproduce_joshi_2023.ipynb`: the analysis. It takes about seven minutes, most of it reading the
   timestamps of the voltage to check each epoch's coverage.
 - `joshi_data.py`: listing and streaming the files, a survey of what each file holds, the per-epoch
   voltage coverage, reading the Zenodo deposit, and the plant offsets of the deposit's
