@@ -77,25 +77,38 @@ def _laser_epochs(url, f, trials):
     and the delay epoch, for each photostimulation trial.
 
     The laser trace holds 100,000 samples (5 s at 20 kHz) per trial, in trial
-    order (data check). Only the samples needed are fetched, by byte range."""
+    order. Only the samples needed are fetched, by byte range. The trace's
+    own timestamps are read at the first sample of every window, and a
+    window whose timestamp is not the expected time (within 1 ms) is counted
+    in `n_bad` and left out (NaN)."""
     d = f["stimulus/presentation/laser_power/data"]
-    off = d.id.get_offset()
-    per = d.shape[0] // len(trials)
+    ts = f["stimulus/presentation/laser_power/timestamps"]
+    off, off_t = d.id.get_offset(), ts.id.get_offset()
+    per = 100000
     fs = per / TRIAL_LEN
+    start = trials["start_time"].values
     real = requests.get(url, allow_redirects=False).headers.get("Location", url)
     sess = requests.Session()
     out = np.full((len(trials), 2), np.nan)
+    n_bad = 0
     for i in np.where(trials["StimTrials"].values)[0]:
         for k, col in enumerate(["PoleInTime", "PoleOutTime"]):
             t = trials[col].values[i]
             if not np.isfinite(t):
                 continue
-            a = i * per + int((t + 0.1) * fs)
+            a = i * per + int(round((t + 0.1) * fs))
             b = a + int(0.03 * fs)
+            if b > d.shape[0]:
+                n_bad += 1
+                continue
+            r = sess.get(real, headers={"Range": f"bytes={off_t + 8 * a}-{off_t + 8 * a + 7}"})
+            if abs(np.frombuffer(r.content, dtype="<f8")[0] - (start[i] + t + 0.1)) > 0.001:
+                n_bad += 1
+                continue
             r = sess.get(real, headers={"Range": f"bytes={off + 8 * a}-{off + 8 * b - 1}"})
             v = np.frombuffer(r.content, dtype="<f8")
             out[i, k] = np.nanmax(v) if np.isfinite(v).any() else np.nan
-    return out
+    return out, dict(laser_samples=int(d.shape[0]), laser_expected=per * len(trials), laser_bad_windows=n_bad)
 
 
 def load_session(asset, laser=False):
@@ -136,7 +149,8 @@ def load_session(asset, laser=False):
     trials["CueTime"] = cue[:, 1]
     trials["CueTime0"] = cue[:, 0]
     if laser:
-        le = _laser_epochs(url, f, trials)
+        le, chk = _laser_epochs(url, f, trials)
+        meta.update(chk)
         trials["laser_sample"] = le[:, 0]
         trials["laser_delay"] = le[:, 1]
 
@@ -213,22 +227,31 @@ def selectivity_test(x_r, x_l, alpha=0.01):
 
 
 def boxcar(x, width_bins):
+    """Moving average over `width_bins` bins (np.convolve, mode "same"). Output
+    bin i averages input bins i - width_bins // 2 to i + (width_bins - 1) // 2,
+    so for an even width the window is centred on the left edge of bin i
+    (checked on an impulse in the notebook)."""
     k = np.ones(width_bins) / width_bins
     return np.apply_along_axis(lambda v: np.convolve(v, k, mode="same"), -1, x)
 
 
 # ------------------------------------------------------------ unit tables
 
-def control_mask(trials):
+def control_mask(trials, stim=False):
     """Trials used for the activity map: GoodTrials (the file says to discard
-    the others) and no photostimulation (PhotostimulationType 0)."""
+    the others) and no photostimulation (PhotostimulationType 0). The paper
+    says "correct trials" (Methods, Selectivity) and does not say whether the
+    photostimulation trials of the Figure 5 sessions were left out; leaving
+    them out is an assumption, and `stim=True` keeps them (a variant)."""
+    if stim:
+        return trials["GoodTrials"].values.copy()
     return trials["GoodTrials"].values & (trials["PhotostimulationType"].values == 0)
 
 
-def correct_masks(trials, early):
+def correct_masks(trials, early, stim=False):
     """Correct 'lick right' and 'lick left' control trials. `early` is reading E:
     'exclude' drops early lick trials (a), 'include' keeps them (b)."""
-    c = control_mask(trials)
+    c = control_mask(trials, stim)
     if early == "exclude":
         c = c & ~trials["LickEarly"].values
     return c & trials["HitR"].values, c & trials["HitL"].values
@@ -244,7 +267,7 @@ def split_15(rng, idx_r, idx_l, n=15):
     return pr[:n], pl[:n], pr[n:], pl[n:]
 
 
-def unit_epoch_table(sessions, response_len, early, rng, spikes="SS"):
+def unit_epoch_table(sessions, response_len, early, rng, spikes="SS", stim=False, skip=()):
     """One row per cell of the cerebellar task files: per epoch, the
     two-tailed t-test P on all correct trials (reading T a) and on the trials
     left after the 15 + 15 split (reading T b), the preference from the 15 +
@@ -256,10 +279,10 @@ def unit_epoch_table(sessions, response_len, early, rng, spikes="SS"):
         if "Pcp2" not in m["genotype"]:
             continue
         tr = s["trials"]
-        rr, ll = correct_masks(tr, early)
+        rr, ll = correct_masks(tr, early, stim)
         ir, il = np.where(rr)[0], np.where(ll)[0]
         for u in s["units"]:
-            if spikes not in u:
+            if spikes not in u or (m["path"], u["unit"]) in skip:
                 continue
             rates = epoch_rates(u[spikes], tr, response_len)
             sp = split_15(rng, ir, il)
@@ -291,9 +314,55 @@ def unit_epoch_table(sessions, response_len, early, rng, spikes="SS"):
 def selectivity_timecourse(row, t_from=-0.5, t_to=4.1, width=0.2):
     """Selectivity (preferred minus non-preferred rate, Hz) of one unit in 10 ms
     steps aligned to PoleInTime, 200 ms boxcar (Fig. 2e legend), on the
-    trials left after the 15 + 15 split, with the preference of `pref`."""
+    trials left after the 15 + 15 split. Each point is labelled with the
+    centre of its 200 ms window."""
     tr = row["trials"]
     _, _, rr, rl = row["split"]
     b, edges = binned(row["spk"], len(tr), tr["PoleInTime"].values, t_from, t_to)
-    r = boxcar(b / BIN, int(round(width / BIN)))
-    return edges[:-1] + BIN / 2, r[rr].mean(0) - r[rl].mean(0)
+    w = int(round(width / BIN))
+    r = boxcar(b / BIN, w)
+    # time of each point is the centre of its averaging window (boxcar)
+    t = edges[:-1] + (BIN / 2 if w % 2 else 0.0)
+    return t, r[rr].mean(0) - r[rl].mean(0)
+
+
+# ------------------------------------------------------------ regions by site
+
+# The dataset has no unit positions, only each file's craniotomy coordinate
+# (posterior, lateral from lambda). Assumption: a unit lies in the lobule the
+# craniotomy targeted. The Methods (Electrophysiology) list the targets: lobules
+# IV and V at 2.1 mm posterior and 0.5 mm lateral; VI at 3.0, 0.5; VII, VIII and
+# IX at 4.1, 0.5; simplex at 2.0, 2.0; Crus 1 at 2.5, 2.5; Crus 2 at 3.0, 3.0.
+# Sub-lobules split at 2.5 (SIM), 3.2 (Crus 1) and 2.7 mm (Crus 2) lateral, and
+# the regions (conjunction: medial SIM, Crus 1, Crus 2 and lobule VII;
+# input-dominant: the lateral parts; output-dominant: lobules II to VI and VIII
+# to X) follow the Methods (Definition of lobules and sub-lobules; Definition of
+# input-dominant, output-dominant and conjunction regions). Two sites are not
+# settled by the coordinates, and the readings differ on them: the vermis site
+# at 4.1, 0.5 (lobules VII, VIII and IX), and the site at 2.5, 3.0, as near to
+# the Crus 1 target as to the Crus 2 one, medial if Crus 1 (3.0 < 3.2) and
+# lateral if Crus 2 (3.0 > 2.7).
+#   reading a: vermis site lobule VII (conjunction); 2.5, 3.0 medial Crus 1 (conjunction)
+#   reading b: vermis site lobules VIII and IX (output); 2.5, 3.0 lateral Crus 2 (input)
+#   reading c: both sites left out
+
+SPLIT = {"SIM": 2.5, "Crus 1": 3.2, "Crus 2": 2.7}
+
+
+def site_lobule(post, lat):
+    """Lobule targeted by a craniotomy at (post, lat) mm from lambda."""
+    if lat < 1.0:
+        return {2.0: "IV-V", 2.1: "IV-V", 3.0: "VI", 4.1: "VII-IX"}[round(post, 1)]
+    return "SIM" if post <= 2.0 else "Crus 1" if post <= 2.5 else "Crus 2"
+
+
+def site_region(post, lat, reading):
+    """'conjunction', 'input', 'output' or None (left out) for a recording site."""
+    lob = site_lobule(post, lat)
+    if lob == "VII-IX":
+        return {"a": "conjunction", "b": "output", "c": None}[reading]
+    if (round(post, 1), round(lat, 1)) == (2.5, 3.0):
+        return {"a": "conjunction", "b": "input", "c": None}[reading]
+    if lob in SPLIT:
+        return "conjunction" if lat < SPLIT[lob] else "input"
+    return "output"
