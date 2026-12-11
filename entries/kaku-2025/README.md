@@ -5,7 +5,9 @@ doi:10.1101/2025.01.27.635041) on DANDI:001619, version 0.251027.1953, from the 
 `claims/kaku-2025.yaml`.
 
 - `reproduce_kaku_2025.ipynb`: the data check, one section per tested claim, and a summary.
-  It streams all 335 NWB files once (about 30 minutes with 4 processes).
+  It streams all 335 NWB files once, with 4 processes; in the runs made so far the pass took 30
+  to 47 minutes and the whole notebook 42 to 62 minutes, with the download speed. Two runs of the same code gave slightly different numbers (for example 70 or
+  71 sessions in fig1g); the cause was not established, and every outcome is the same under both.
 - `kaku.py`: reading the files, and ports of the paper's analysis code
   (github.com/NuoLiLabBCM/KakuEtAl2025 at commit fbc0abe, MIT licence): onsets of licks,
   inspirations and swallows, the lick-breath timing measures, phase tuning, swallow

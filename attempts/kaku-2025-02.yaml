@@ -74,7 +74,9 @@ outcomes:
     41.29% to 41.47% of the time (five seeds; tongue duty cycle within bouts 36.8%), and the observed fraction is
     lower in 170 of 173 sessions (Wilcoxon p = 7.5e-30), so inspirations avoid protrusions without the ''never''
     of the claim. Leaving out detections of 1 to 2 frames (28.4% of detections) gives 26.39%. Median latency from
-    the last lick to the next inspiration 132.6, 91.8 and 81.6 ms for 1, 2 and 3 licks per cycle.'
+    the last lick to the next inspiration 132.6, 91.8 and 81.6 ms for 1, 2 and 3 licks per cycle. Airflow and video
+    belong to the same trials and show no session-specific offset (clock check), but an offset shared by all sessions
+    cannot be excluded, since the files hold no common event; such an offset would move inspirations against protrusions.'
   deviations:
   - As in the code, onsets are found on the good trials concatenated (each 5.0014 s long), with the code's one-frame
     offset from its [1::1] downsampling; trials are the code's good trials (tracked by both cameras, no negative
@@ -103,7 +105,8 @@ outcomes:
   notes: The median inter-breath interval rises strictly with the number of licks in 116 of 117 sessions (210.8,
     292.4, 435.2 and 559.3 ms pooled for 1 to 4 licks), as stated. The median latency from the last lick to the
     next inspiration is 132.6, 91.8, 81.6 and 108.8 ms, a spread of 62% of the smallest, where the criterion allows
-    20%.
+    20%. A constant airflow-video offset shared by all sessions, which the clock check cannot exclude, would shift
+    all four latencies alike and leave the spread's numerator unchanged.
   deviations:
   - Method ported from the paper's code (NuoLiLabBCM/KakuEtAl2025 at fbc0abe, process_mat.py), as the claims file's
     header names it.
@@ -126,11 +129,17 @@ outcomes:
   notes: 'Breathing-driven model (inspirations from the fig1d breathing distribution, licks 112.2 ms before each,
     licks added where intervals exceed the fig1d range, noise SD 10 ms): the Fig 1i peak difference is 0 ms in all
     162 simulated sessions under all five seeds and both breathing distributions, against +10.5 ms (p = 1.5e-09)
-    in the data, so this model fails as stated (its Fig 1g difference is +42.1 to +59.7 ms). Licking-driven model
-    (licks from the fig1d licking distribution, inspirations 71.4 ms before each, omitted when the interval is under
-    the fig1d range): neither peak-difference measure gives a value in any simulated session, since the inspiration
-    placed before each lick is the highest peak within the code''s 240 ms peak distance and two-lick cycles have
-    no second-lick peak above threshold, so this half of the criterion cannot be judged with the header''s measures.
+    in the data, so this model fails as stated (its Fig 1g difference is +42.1 to +59.7 ms). With a fixed latency
+    and 10 ms noise the first inspiration after a lick comes at the same time whatever the lick interval, so the
+    zero follows from the model and the measure. Licking-driven model (licks from the fig1d licking distribution,
+    inspirations 71.4 ms before each, omitted when the interval is under the fig1d range): under the 95% range
+    (shortest inter-breath interval 156 ms) 74.6% of licks keep an inspiration and sessions have a median of 280
+    kept two-lick cycles, but the code''s peak finder gives no value of either measure in any simulated session,
+    so this half of the criterion cannot be judged with the header''s measures. The result depends on the reading
+    of the observed range: with the full range (68 ms) every lick keeps an inspiration and no session has two-lick
+    cycles (no value); with the 1st to 99th percentile (136 ms) the Fig 1g measure has 2 values; with mean +- SD
+    (192 ms) or the interquartile range (211 ms) the licking model gives a positive, significant Fig 1g difference
+    (+17.6 ms over 84 simulated sessions, p = 4.1e-40; +19.4 ms over 106, p = 4.1e-83), so the claim would fail.
     With medians in place of peaks (a variant, not the criterion) both models give positive and significant differences
     (breathing model Fig 1i +3.0 ms against +16.0 ms in the data; licking model Fig 1g +11.6 ms against +32.1 ms).
     Same outcome under the five seeds.'
@@ -138,6 +147,17 @@ outcomes:
   output: claim:ed1-unidirectional-models-fail
   assumed: true
   seed_sensitive: false
+  proposed:
+    outcome: blocked
+    blocked_by: methods_underspecified
+    reason: The criterion needs both models to fail. The breathing model's zero Fig 1i difference follows from the
+      fixed latency and the 20 ms bins, and the licking model's half depends on the reading of the Methods' 'empirically
+      observed range' of inter-breath intervals, which the Methods do not give. Under the 95% and full ranges it gives
+      no value of either measure, under mean +- SD and the interquartile range it gives a positive, significant Fig
+      1g difference (+17.6 and +19.4 ms), which contradicts the claim, and with medians in place of peaks both models
+      give positive differences. No reading has a better basis than the others, so the outcome rests on an arbitrary
+      choice (notebook, the second cell tagged claim:ed1-unidirectional-models-fail, and its conclusion). The verifier
+      of round 2 gave this outcome.
   deviations:
   - 'Simulated as the Methods (Simulation of licking-breathing coupling) say, with the criterion''s standard choices:
     fixed latencies are the data''s median latency from the last lick to the next inspiration (112.2 ms) and from
@@ -145,7 +165,9 @@ outcomes:
     data session has inside bouts, simulated as one bout.'
   - 'Assumed: the ''empirically observed range'' of intervals is the 95% range of fig1d reading (b) (within bouts);
     breathing intervals are also drawn from reading (a) as a variant. Licks added in a long interval are spaced
-    evenly. The Methods give neither.'
+    evenly. The Methods give neither. For the licking model the notebook also runs the full range, the 1st to 99th
+    percentile, mean +- SD and the interquartile range; the 95% range is one of the readings that leave the licking
+    model without a value of either measure.'
 - claim: ed2-rats-similar
   outcome: blocked
   blocked_by: data_missing
@@ -351,9 +373,10 @@ outcomes:
   outcome: blocked
   blocked_by: too_large
   notes: 'Timed in the notebook on a design of a median session''s size (102,087 bins of 17 ms, 77 lagged features):
-    one unpenalized Poisson fit 0.40 s, one L1 fit 0.68 s, about 7.6 s per unit for every reading of O8 (two links,
-    no penalty and five L1 weights), about 10.6 hours for the 20,109 units on 4 processes, against the notebook
-    limit of one hour. The data the GLM needs (3D jaw and tongue tracks, airflow, spikes) are in the files.'
+    one unpenalized Poisson fit 0.44 s, one L1 fit 0.72 s, about 8.1 s per unit for every reading of O8 (two links,
+    no penalty and five L1 weights), about 11.3 hours for the 20,109 units on 4 processes, against the notebook
+    limit of one hour. The timing varies with the machine''s load (an earlier run gave 1.31 s per L1 fit and 20
+    hours). The data the GLM needs (3D jaw and tongue tracks, airflow, spikes) are in the files.'
   notebook: reproduce_kaku_2025.ipynb
   output: claim:ed7-glm-separate-clusters
 - claim: ed7g-cae-better-than-features
@@ -455,7 +478,11 @@ outcomes:
     the 3 proxy recordings it gives 67.8 ms over 18 units (O1 a, p = 0.0032) and 92.0 ms over 5 (O1 b or c, p =
     0.13). O2 is taken as a reading of which subset the paper used, to which ''under one reading'' applies (claims
     file header); this is asked of a reader (questions/kaku-2025.yaml).'
+  assumed: true
   deviations:
+  - 'Assumed: O2 (which recordings Fig 4e-f use) is a reading of which subset the paper used, to which the header''s
+    ''under one reading'' applies, and the outcome is judged under O2 (a). The fig4e criterion''s ''under all readings''
+    can be read to require O2 (b) as well, which the dandiset cannot give; the conflict is put to a reader (questions/kaku-2025.yaml).'
   - Method ported from the paper's code (NuoLiLabBCM/KakuEtAl2025 at fbc0abe, process_mat.py), as the claims file's
     header names it.
   - The code's get_peak_diff_lick_unit keeps psth_1_i[:40] and psth_2_i[-40:] of cycles sorted longest first, the
@@ -480,7 +507,11 @@ outcomes:
     c, p = 2.1e-05), positive and significant under every reading of O1. O2 (b) cannot be run on the paper''s simultaneous
     recordings, which are not in the dandiset; on the proxy recordings there are 2 breathing units (30.0 ms, p =
     0.2). O2 is taken as a reading of which subset the paper used (claims file header); asked of a reader (questions/kaku-2025.yaml).'
+  assumed: true
   deviations:
+  - 'Assumed: O2 (which recordings Fig 4e-f use) is a reading of which subset the paper used, to which the header''s
+    ''under one reading'' applies, and the outcome is judged under O2 (a). If O2 (b) must hold too, the claim cannot
+    be tested on the dandiset; the conflict is put to a reader (questions/kaku-2025.yaml).'
   - Method ported from the paper's code (NuoLiLabBCM/KakuEtAl2025 at fbc0abe, process_mat.py), as the claims file's
     header names it.
   - Judged under O2 (a), the reading the paper's code takes (plot_summary loops over all files), since the recordings
@@ -592,7 +623,8 @@ findings:
     where they end as the NWB ragged-array convention says. A standard reader (pynwb) gives every unit the spikes
     of the unit before it, the first unit none, and drops the last unit's spikes. The per-trial counts in 'unit
     and trial pairs' match the start-offset reading in every unit of every file checked (34 of 34), and the rates
-    computed that way match avg_firing_rate.
+    computed that way follow avg_firing_rate unit by unit, about 7% higher (2.47, 0.88, 1.54 and 2.56 against 2.30,
+    0.82, 1.44 and 2.39 spikes/s for units 0 to 3 of the first file).
 - kind: format_error
   severity: major
   notebook: reproduce_kaku_2025.ipynb
@@ -999,3 +1031,373 @@ verifications:
     outcome: blocked
     reason: The cued task and photostimulation are not in the archive.
     response: No change.
+- date: '2026-12-11'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebook (from an earlier run of the same code), the helper module kaku.py, the
+    claims file and the attempt record, with the paper's full text. Its report is transcripts/kaku-2025/verifier-2-report.md.
+    It agreed with 46 of 48 outcomes, found text that did not match the printed outputs for 11 of them, and asked that
+    the ed1 assumption's part in the licking model's degeneracy be stated. In reply the notebook gained a cell running
+    the licking model under five readings of the observed range, and was run three times; each run prints the numbers
+    of the text, and the summary and the README say that an earlier run of the same code gave slightly different numbers.
+    The README's runtime was corrected.
+  results:
+  - claim: code-dataset-link
+    agrees: true
+    outcome: reproduced
+    reason: Agrees; one of the 46 outcomes it agrees with, with no further remark.
+    response: No change.
+  - claim: fig1d-lick-breath-frequencies
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees; one of the 46 outcomes it agrees with, with no further remark.
+    response: No change.
+  - claim: fig1f-inspiration-between-licks
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Agrees. The text gives Wilcoxon p = 7.5e-30 where cell 37 printed 7.2e-30. Point 3: a constant airflow-video
+      offset shared by all sessions cannot be excluded; it bears on fig1f-inspiration (26.4%), the mode-switch latencies,
+      ed1bc and the latencies in fig1k-n.'
+    response: No change of outcome. The executed copy the verifier read came from an earlier run of the same code, seeds
+      and dataset version, which gave slightly different numbers. This revision ran the notebook three times; the three
+      runs agree with each other exactly (except timings) and print the numbers of the text. The cause of the earlier
+      difference was not established; the notebook's summary and the README now say this. This run prints p = 7.5e-30.
+      The notes now say that a shared airflow-video offset cannot be excluded, as the clock check states; the files hold
+      no common event with which to test it.
+  - claim: fig1g-lick-delayed-before-slow-breath
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees. The text says '71 sessions ... 22.0 ms (t = 3.68, p = 0.00045) ... mice 13.6 ms with p = 0.18', but
+      cell 40 prints 70 sessions, 21.7 ms, t = 3.59, p = 0.00061, 59 positive, mice 13.3 ms, p = 0.19. The round-1 response,
+      're-run gives 71 sessions ... verifier's re-run differed by one session', is contradicted by cell 40.
+    response: No change of outcome. The executed copy the verifier read came from an earlier run of the same code, seeds
+      and dataset version, which gave slightly different numbers. This revision ran the notebook three times; the three
+      runs agree with each other exactly (except timings) and print the numbers of the text. The cause of the earlier
+      difference was not established; the notebook's summary and the README now say this. This run prints 71 sessions,
+      22.0 ms, t = 3.68, p = 0.00045, 60 positive, mice 13.6 ms, p = 0.18; both runs give 4 mice with a non-positive
+      mean.
+  - claim: fig1f-licking-mode-switch
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Agrees. Point 3: a constant airflow-video offset shared by all sessions cannot be excluded; it bears on
+      fig1f-inspiration (26.4%), the mode-switch latencies, ed1bc and the latencies in fig1k-n.'
+    response: No change. The notes now say that a constant shared offset would shift all four latency medians alike and
+      leave the spread's numerator (51 ms) unchanged.
+  - claim: fig1i-breath-delayed-before-slow-lick
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. The text gives '10.5 ms ... p = 1.5e-09; by mouse, 9.6 ms (n = 23, p = 0.0012)', but cell 46 prints
+      10.2 ms, p = 1.4e-09, mice 8.7 ms, p = 0.00076; the round-1 response '+10.5 ms, p = 1.5e-09' is contradicted by
+      the outputs.
+    response: No change of outcome. The executed copy the verifier read came from an earlier run of the same code, seeds
+      and dataset version, which gave slightly different numbers. This revision ran the notebook three times; the three
+      runs agree with each other exactly (except timings) and print the numbers of the text. The cause of the earlier
+      difference was not established; the notebook's summary and the README now say this. This run prints 10.5 ms, p
+      = 1.5e-09, mice 9.6 ms, p = 0.0012.
+  - claim: ed1-unidirectional-models-fail
+    agrees: false
+    outcome: blocked
+    reason: 'Would call it blocked (methods_underspecified). The criterion needs both models to fail. In cell 49 the
+      breathing model''s Fig 1i difference is exactly +0.0 ms in all 162 simulated sessions, which follows from the measure:
+      with a fixed latency and 10 ms noise both peaks fall in the same 20 ms bin. The licking model gives n = 0 on both
+      measures: with licks at about 6 Hz and the shortest allowed breath interval at about 156 ms almost every lick keeps
+      an inspiration, so there are no two-lick cycles, and one half cannot be judged. The median-based variant contradicts
+      the claim for both models (breathing model Fig 1i +2.8 ms, p = 2.7e-89; licking model Fig 1g +11.6 ms, p = 2.2e-107).
+      The criterion defines only ''reproduced'', the outcome depends on details the Methods leave open, and the claims
+      file''s rule sends that case to methods_underspecified. The assumption (the 95% range of fig1d reading b) is stated
+      and reasonable, but it also helps make the licking model degenerate, and the record should say so. The text''s
+      numbers (+10.5 ms, p = 1.5e-09; +3.0 against +16.0 ms; +42.1 to +59.7 ms) differ from cell 49 (+10.2, 1.4e-09;
+      +2.8 against +15.9; 41.8 to 60.0).'
+    response: 'Outcome kept as verified (round 2), with a change to blocked, methods_underspecified, proposed under ''proposed''.
+      A cell was added that runs the licking model under five readings of the observed range: under the 95% range 74.6%
+      of licks keep an inspiration and sessions have a median of 280 kept two-lick cycles, but the peak finder gives
+      no value; under the full range no session has two-lick cycles; under mean +- SD and the interquartile range the
+      licking model gives a positive, significant Fig 1g difference (+17.6 ms, p = 4.1e-40; +19.4 ms, p = 4.1e-83). The
+      notes and the conclusion now say this, and that the 95% range is one of the readings that leave the model without
+      a value. The executed copy the verifier read came from an earlier run of the same code, seeds and dataset version,
+      which gave slightly different numbers. This revision ran the notebook three times; the three runs agree with each
+      other exactly (except timings) and print the numbers of the text. The cause of the earlier difference was not established;
+      the notebook''s summary and the README now say this. This run prints +10.5 ms, +3.0 against +16.0 ms and +42.1
+      to +59.7 ms.'
+  - claim: ed2-rats-similar
+    agrees: true
+    outcome: blocked
+    reason: Agrees; one of the 46 outcomes it agrees with, with no further remark.
+    response: No change.
+  - claim: ed1bc-licks-pause-at-swallows
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Agrees. Point 6, the window, is a claims-file issue, now with a reader. Point 3: a constant airflow-video
+      offset shared by all sessions cannot be excluded; it bears on fig1f-inspiration (26.4%), the mode-switch latencies,
+      ed1bc and the latencies in fig1k-n.'
+    response: No change. The window is asked of a reader; the shared offset cannot be tested without a common event in
+      the files.
+  - claim: fig1k-rhythms-follow-swallow-at-fixed-latency
+    agrees: true
+    outcome: reproduced
+    reason: 'Agrees. Point 3: a constant airflow-video offset shared by all sessions cannot be excluded; it bears on
+      fig1f-inspiration (26.4%), the mode-switch latencies, ed1bc and the latencies in fig1k-n.'
+    response: No change; see fig1f-inspiration-between-licks.
+  - claim: fig1l-lick-interval-preserved
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees; one of the 46 outcomes it agrees with, with no further remark.
+    response: No change.
+  - claim: fig1l-lick-cycle-prolonged
+    agrees: true
+    outcome: reproduced
+    reason: Agrees; one of the 46 outcomes it agrees with, with no further remark.
+    response: No change.
+  - claim: fig1n-breath-interval-preserved
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. The text gives '-1.9 ms, t = -1.16, p = 0.24' where cell 63 printed -1.96, t = -1.21, p = 0.2267;
+      the round-1 response 'p = 0.24' is contradicted by the outputs.
+    response: No change of outcome. The executed copy the verifier read came from an earlier run of the same code, seeds
+      and dataset version, which gave slightly different numbers. This revision ran the notebook three times; the three
+      runs agree with each other exactly (except timings) and print the numbers of the text. The cause of the earlier
+      difference was not established; the notebook's summary and the README now say this. This run prints -1.89 ms, t
+      = -1.16, p = 0.2445.
+  - claim: fig1n-breath-cycle-prolonged
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. The record's measured 47.99 does not match cell 65, 47.957.
+    response: No change. The executed copy the verifier read came from an earlier run of the same code, seeds and dataset
+      version, which gave slightly different numbers. This revision ran the notebook three times; the three runs agree
+      with each other exactly (except timings) and print the numbers of the text. The cause of the earlier difference
+      was not established; the notebook's summary and the README now say this. This run prints 47.99 ms.
+  - claim: units-count
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees; one of the 46 outcomes it agrees with, with no further remark.
+    response: No change.
+  - claim: region-spike-rates
+    agrees: false
+    outcome: not_reproduced
+    reason: Still says not_reproduced. The criterion defines only 'reproduced'. VNC is 27.3-29.1 against 38 +- 3.8 under
+      every reading (cell 30). The author's argument (the ordering holds) is recorded fairly in the record, and this
+      is a judgement call.
+    response: 'Kept as partially_reproduced, and the disagreement recorded again: two of three means are within tolerance
+      and the ordering the statement gives holds, an effect present but weaker. Outcomes may not change in round 2 except
+      by a proposal, and the author does not propose one here.'
+  - claim: fig2-licking-breathing-tuned-counts
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Agrees. The text gives 3,521 licking, 1,007 breathing and 179, the code 3,495, 1,010 and 173, and a both
+      count of 204, where cell 68 prints 3522 / 1004 / 178, 3496 / 1010 / 173 and 205; the record''s measured values
+      and its V3 (b) and V2 (b) counts also differ. Point 8: the counts that match the paper and every swallow-overlap
+      and fig2h result rest on V3 (a), which equals MI > 0.6.'
+    response: 'No change of outcome. The executed copy the verifier read came from an earlier run of the same code, seeds
+      and dataset version, which gave slightly different numbers. This revision ran the notebook three times; the three
+      runs agree with each other exactly (except timings) and print the numbers of the text. The cause of the earlier
+      difference was not established; the notebook''s summary and the README now say this. This run prints 3,521, 1,007
+      and 179, the code''s choices 3,495, 1,010 and 173, and 204, the record''s values. Point 8 is stated in the conclusion
+      and the notes: the V3 (a) counts are counts of MI > 0.6.'
+  - claim: fig2-swallow-modulated-counts
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Agrees. Point 4: the flicker is documented, not corrected (finding 11, cell 19); DL023 and DL028-DL035 give
+      no swallow sessions, which may bias fig2-swallow counts, fig2h and ed6e. Point 8: the counts that match the paper
+      and every swallow-overlap and fig2h result rest on V3 (a), which equals MI > 0.6.'
+    response: 'No change. The flicker is not corrected: the code reads tongue presence frame by frame, and merging brief
+      detections would be a choice of this attempt the paper does not make; the notes name the mice without swallow sessions.
+      The overlap counts are given under every tuning reading, V3 (b) included (lick+swallow 213 to 222, breath+swallow
+      83 to 88).'
+  - claim: fig2f-breathing-units-location
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. The text gives 6.5%, p = 4e-08 and 1.7e-07, and 1.4e-24, where cell 76 prints 6.4%, 3.8e-08, 1.6e-07
+      and 9.7e-25.
+    response: No change. The executed copy the verifier read came from an earlier run of the same code, seeds and dataset
+      version, which gave slightly different numbers. This revision ran the notebook three times; the three runs agree
+      with each other exactly (except timings) and print the numbers of the text. The cause of the earlier difference
+      was not established; the notebook's summary and the README now say this. This run prints 6.5%, 4e-08, 1.7e-07 and
+      1.4e-24.
+  - claim: fig2g-licking-units-location
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. The record gives 4.5e-18 and 3e-34 where cell 78 prints 4.6e-18 and 3.3e-34.
+    response: No change. The executed copy the verifier read came from an earlier run of the same code, seeds and dataset
+      version, which gave slightly different numbers. This revision ran the notebook three times; the three runs agree
+      with each other exactly (except timings) and print the numbers of the text. The cause of the earlier difference
+      was not established; the notebook's summary and the README now say this. This run prints 4.5e-18 and 3e-34.
+  - claim: fig2h-swallow-units-location
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Agrees. Point 4: the flicker is documented, not corrected (finding 11, cell 19); DL023 and DL028-DL035 give
+      no swallow sessions, which may bias fig2-swallow counts, fig2h and ed6e. Point 8: the counts that match the paper
+      and every swallow-overlap and fig2h result rest on V3 (a), which equals MI > 0.6.'
+    response: No change. Swallow modulation (V4 a) does not use the licking or breathing tuning, so fig2h does not rest
+      on V3 (a); the flicker is noted under fig2-swallow-modulated-counts.
+  - claim: ed6e-swallow-latencies
+    agrees: true
+    outcome: reproduced
+    reason: 'Agrees. The text gives p = 1.1e-05 where cell 82 prints 1.2e-05. Point 4: the flicker is documented, not
+      corrected (finding 11, cell 19); DL023 and DL028-DL035 give no swallow sessions, which may bias fig2-swallow counts,
+      fig2h and ed6e.'
+    response: No change. The executed copy the verifier read came from an earlier run of the same code, seeds and dataset
+      version, which gave slightly different numbers. This revision ran the notebook three times; the three runs agree
+      with each other exactly (except timings) and print the numbers of the text. The cause of the earlier difference
+      was not established; the notebook's summary and the README now say this. This run prints p = 1.1e-05.
+  - claim: ed7-glm-separate-clusters
+    agrees: true
+    outcome: blocked
+    reason: Agrees. The text says 'one L1 fit under a second ... more than 10 hours' and the record '0.40 s, 0.68 s,
+      7.6 s, 10.6 hours', and the header 'about 12 h', where cell 85 prints an L1 fit of 1.31 s, 14.3 s per unit and
+      20.0 h.
+    response: The notes now give this run's timing (0.44 s, 0.72 s, 8.1 s per unit, 11.3 hours) and the earlier run's
+      (1.31 s, 20 hours); the conclusion gives approximate values and says the timing varies with the machine's load;
+      the header says more than 10 h. Outcome unchanged.
+  - claim: ed7g-cae-better-than-features
+    agrees: true
+    outcome: blocked
+    reason: Agrees; one of the 46 outcomes it agrees with, with no further remark.
+    response: No change.
+  - claim: ed7h-prebotc-exception
+    agrees: true
+    outcome: blocked
+    reason: Agrees; one of the 46 outcomes it agrees with, with no further remark.
+    response: No change.
+  - claim: ed8bc-prebotc-inspiration-phase
+    agrees: true
+    outcome: reproduced
+    reason: Agrees; one of the 46 outcomes it agrees with, with no further remark.
+    response: No change.
+  - claim: ed8e-licking-units-protrusion
+    agrees: true
+    outcome: reproduced
+    reason: 'Agrees. The assumption, the 2D bottom-view protrusion instead of the 3D one, is stated and reasonable: cell
+      93 prints ''Only trials without frame drops are kept''.'
+    response: No change.
+  - claim: ed8i-ipsilateral-lick-selectivity
+    agrees: true
+    outcome: blocked
+    reason: Agrees; one of the 46 outcomes it agrees with, with no further remark.
+    response: No change.
+  - claim: ed4c-licking-map-insensitive-to-sorting
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. The text gives p = 4.3e-14 where cell 96 prints 5.6e-14.
+    response: No change. The executed copy the verifier read came from an earlier run of the same code, seeds and dataset
+      version, which gave slightly different numbers. This revision ran the notebook three times; the three runs agree
+      with each other exactly (except timings) and print the numbers of the text. The cause of the earlier difference
+      was not established; the notebook's summary and the README now say this. This run prints 4.3e-14.
+  - claim: fig3a-premotor-regions
+    agrees: true
+    outcome: blocked
+    reason: Agrees; one of the 46 outcomes it agrees with, with no further remark.
+    response: No change.
+  - claim: fig3b-licking-units-in-premotor-regions
+    agrees: true
+    outcome: blocked
+    reason: Agrees; one of the 46 outcomes it agrees with, with no further remark.
+    response: No change.
+  - claim: fig3ce-descending-stimulation-rhythmic-licking
+    agrees: true
+    outcome: blocked
+    reason: Agrees; one of the 46 outcomes it agrees with, with no further remark.
+    response: No change.
+  - claim: fig3dfh-projections-and-rhythm-site
+    agrees: true
+    outcome: blocked
+    reason: Agrees; one of the 46 outcomes it agrees with, with no further remark.
+    response: No change.
+  - claim: ed10-site-classes
+    agrees: true
+    outcome: blocked
+    reason: Agrees; one of the 46 outcomes it agrees with, with no further remark.
+    response: No change.
+  - claim: fig4b-artificial-licking-keeps-lick-timing
+    agrees: true
+    outcome: blocked
+    reason: Agrees; one of the 46 outcomes it agrees with, with no further remark.
+    response: No change.
+  - claim: fig4c-artificial-licking-breath-timing
+    agrees: true
+    outcome: blocked
+    reason: Agrees; one of the 46 outcomes it agrees with, with no further remark.
+    response: No change.
+  - claim: ed11b-alm-breathing-rate
+    agrees: true
+    outcome: blocked
+    reason: Agrees; one of the 46 outcomes it agrees with, with no further remark.
+    response: No change.
+  - claim: fig4e-licking-units-anticipate-breath
+    agrees: true
+    outcome: reproduced
+    reason: 'Agrees. It rests on reading O2 as ''which subset the paper used'', judged under O2 (a), which follows the
+      header rule, and the code''s plot_summary loops over all files; but the criterion says ''under all readings'',
+      so it would mark the outcome assumed: true, or note the conflict next to it. The text gives ''58.2 ms over 1,132
+      (p = 1.5e-121) and 52.9 ms over 403 (p = 5.5e-41)'' and the record''s variant ''65.4 ms over 1,039 (1.8e-179)'',
+      where cell 101 prints 58.9 / 1129 / 3.8e-124, 53.1 / 401 / 1.2e-40 and 65.2 / 1045 / 1.2e-179.'
+    response: 'Marked assumed: true, with a deviation that states the assumption and the conflict, which is put to a
+      reader. The executed copy the verifier read came from an earlier run of the same code, seeds and dataset version,
+      which gave slightly different numbers. This revision ran the notebook three times; the three runs agree with each
+      other exactly (except timings) and print the numbers of the text. The cause of the earlier difference was not established;
+      the notebook''s summary and the README now say this. This run prints 58.2 ms over 1,132, 52.9 ms over 403 and 65.4
+      ms over 1,039.'
+  - claim: fig4f-breathing-units-anticipate-lick
+    agrees: true
+    outcome: reproduced
+    reason: 'Agrees. As for fig4e, it would mark the outcome assumed: true, or note the conflict next to it.'
+    response: 'Marked assumed: true, with a deviation that states the assumption and the conflict, which is put to a
+      reader.'
+  - claim: fig4d-simultaneous-recordings
+    agrees: true
+    outcome: blocked
+    reason: Agrees. The fig4d/g/h criteria test data that the paper places in the cued task, a claims-file issue.
+    response: No change; the question is with a reader.
+  - claim: fig4g-licking-breathing-pairs-correlated
+    agrees: true
+    outcome: blocked
+    reason: Agrees. As fig4d, a claims-file issue.
+    response: No change; the question is with a reader.
+  - claim: fig4g-symmetric-lags
+    agrees: true
+    outcome: blocked
+    reason: Agrees. As fig4d, a claims-file issue.
+    response: No change; the question is with a reader.
+  - claim: ed12c-correlation-without-licking
+    agrees: true
+    outcome: blocked
+    reason: Agrees. Its criterion tests data that the paper places in the cued task, a claims-file issue.
+    response: No change.
+  - claim: fig4h-fewer-correlations-outside-oscillator
+    agrees: true
+    outcome: blocked
+    reason: Agrees. As fig4d, a claims-file issue.
+    response: No change; the question is with a reader.
+  - claim: fig5b-voluntary-lick-latency
+    agrees: true
+    outcome: blocked
+    reason: Agrees; one of the 46 outcomes it agrees with, with no further remark.
+    response: No change.
+  - claim: fig5c-preemptive-breath-adjustment
+    agrees: true
+    outcome: blocked
+    reason: Agrees; one of the 46 outcomes it agrees with, with no further remark.
+    response: No change.
+  - claim: fig5e-photostim-lick-latency-longer
+    agrees: true
+    outcome: blocked
+    reason: Agrees; one of the 46 outcomes it agrees with, with no further remark.
+    response: No change.
+  - claim: fig5f-artificial-licking-late-breath-adjustment
+    agrees: true
+    outcome: blocked
+    reason: Agrees; one of the 46 outcomes it agrees with, with no further remark.
+    response: No change.
+  findings:
+  - finding: 1
+    agrees: true
+    reason: 'The notebook shows it in the cells it names (finding-spike-index, cells 12-13): the index starts [0 4839
+      6560 9583], the per-trial counts match the start-offset reading (1.0) and not the NWB reading (0.0), pynwb gives
+      units 0-3 [0, 4839, 1721, 3023] spikes, so each unit gets the previous unit''s spikes, and 34 of 34 files checked
+      behave the same way. ''Drops the last unit''s spikes'' is not printed, but follows from the index. The finding
+      gives no versions or fixed_in, and this is the dandiset''s only version. Critical is right: a spike train that
+      holds another unit''s spikes is the defining case; a standard reader assigns them silently, and only a cross-check
+      against the ''unit and trial pairs'' counts reveals it. It called the statement''s ''the rates computed that way
+      match avg_firing_rate'' loose: cell 12 shows 2.47 / 0.88 / 1.54 / 2.56 against 2.30 / 0.82 / 1.44 / 2.39, the same
+      pattern, about 7% higher, not equal values.'
+    response: Severity kept at critical. The statement now says the rates follow avg_firing_rate unit by unit, about
+      7% higher, with the four values.
