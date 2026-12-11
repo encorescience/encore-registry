@@ -11,7 +11,7 @@ in a two-tone discrimination task and a contextual fear test.
 | Sustained ASt responses to CS-shock, not CS-reward (Figure S9) | Partially reproduced, on 10 of 15 ASt mice |
 | CS identity decoded from ASt activity above chance (Figure 3H) | Partially reproduced, seed-sensitive, paired mice only |
 | Single-trial trajectories differ between cues (Figure S8) | Partially reproduced |
-| Imaging mice discriminate the cues (Figure S13) | Partially reproduced, on an assumed pixel scale and freezing reading; a change to reproduced is proposed for review |
+| Imaging mice discriminate the cues (Figure S13) | Reproduced, on an assumed pixel scale and freezing reading |
 | No change in activity between contexts (Figure S15) | Not reproduced, on assumptions |
 | The dandiset holds the paper's electrophysiology units (link) | Blocked: no per-unit region in the files |
 | Imaging responses and clusters of Drd1a+ and Drd2+ neurons (Figure 5H-M, 4 claims) | Blocked: curated neurons not marked |
