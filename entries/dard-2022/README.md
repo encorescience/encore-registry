@@ -20,7 +20,7 @@ histology of the paper are not in it. The paper's rate and LIF models are run fr
 | Post-movement activity per age (Figure 2B) | Reproduced |
 | Proportion of inhibiting movements follows a sigmoid (V50 9.0) | Partially reproduced |
 | Fraction of immobility-associated cells follows a sigmoid | Partially reproduced |
-| DF/F rises after movement before P9 and falls after | Not reproduced (assumption) |
+| DF/F rises after movement before P9 and falls after | Not reproduced (assumption); a change to reproduced is proposed, judging bins as for Figure 2A |
 | Twitches and complex movements do not differ | Not reproduced (assumption) |
 | Movements in REM sleep and wake both raise activity in a P5 pup | Reproduced |
 | P5-8: pyramidal cells and interneurons both activated | Reproduced |

@@ -71,7 +71,11 @@ outcomes:
     59 sessions, 32 pups, 33,308 cells (1303 without a transient, left out of the means). Median
     over pups 55.0% at P5, 55.1% at P6, 33.4% at P12; linear fit on pup values slope -3.38 %/day,
     r2 0.780, p 2.2e-11. Over the five seeds P5 and P6 do not change, P12 is 33.4 or 34.9, r2 0.773
-    to 0.780. With the code's 100 surrogates the values are the same.
+    to 0.780. With the code's 100 surrogates the values are the same. These values have not been
+    the same in every full run of the entry with the same code and seeds. The run the verifier read
+    in round 2 printed P6 54.8%, P12 33.5% (34.8% under one seed), r2 0.780 to 0.786 and p 1.5e-11.
+    The computation repeats exactly within one process, and the cause was not found. Under either
+    set the values are within tolerance.
   deviations:
   - >-
     Per cell, the SCE frames in which it is active, capped at its number of transients, over its
@@ -170,7 +174,8 @@ outcomes:
     rises at P5 to P8 (+2.92, +1.38, +0.66, +0.90) and also at P10 (+0.27) and P12 (+0.10), and
     falls only at P11 (-0.44), so the bin-by-bin test is weak evidence for the decrease after P9.
     With the code's line (95th percentile of the pooled surrogate maxima) P7 does not exceed. P9
-    exceeds bin by bin and does not fall below within 2 s.
+    exceeds bin by bin and does not fall below within 2 s. The same bin-by-bin reading is proposed
+    for fig2s1a-dff-pmth-switch, so that the two claims rest on one reading.
   deviations:
   - >-
     Assumed that "exceeds ... after onset" is judged bin by bin, as the legend of Figure 2A marks
@@ -195,7 +200,7 @@ outcomes:
     above too (0.028 against 0.025), so the criterion's partial outcome does not hold either. DF/F
     rises from its pre-onset median at P10 (+0.012) and P12 (+0.012) and falls only at P11 (-0.011),
     a single session. Bin by bin, every group except P8 has bins both above and below the surrogate
-    median within the window, since DF/F starts from a pre-onset level below it. The outcome is the
+    median within the window. The outcome is the
     same under all five seeds and in two robustness variants. Leaving out cells with a median F
     below a tenth of their session's drops 0 to 31 cells per group and changes no value by more
     than 0.003. With z-scored DF/F (each cell divided by its standard deviation, CICADA's z-score
@@ -207,6 +212,21 @@ outcomes:
     surrogate median, and bin by bin every group but one is both above and below it, so that
     reading cannot tell an increase from a decrease; the question is in the findings.
   - The DF/F surrogates are computed only in the 0 to 2 s window the criterion tests, to keep the run short.
+  proposed:
+    outcome: reproduced
+    reason: >-
+      The verified outcome judges this claim by the window mean, while fig2a-pmth-switch-at-p9 is
+      judged bin by bin. The claims file defines this claim as fig2a, whose criterion tests bins
+      (it adds any bin in 0 to 10 s as a variant of the 0 to 2 s window), and the Figure 2-figure
+      supplement 1A legend also marks single bins. One reading should be applied to both claims,
+      and the bin-by-bin one is the one the claims file and the legends support. Read bin by bin,
+      the criterion is met: some bin of the group median within 0 to 2 s is above the surrogate
+      median at each of P5 to P8 and some bin is below it at each of P10 to P12, under all five
+      seeds and both DF/F robustness variants (reproduce_dard_2022_dff.ipynb, the cell after the
+      claim's cell). The outcome rests on the same assumption as fig2a's. The reading says little
+      about direction. P5, P6, P7, P10, P11 and P12 have bins on both sides. At P10 and P12 the
+      bins below come last (from 1.25 s and 1.67 s), after bins above, and the window means rise
+      at P10 and P12; only at P11, a single session, are nearly all bins below.
 - claim: fig2s1b-twitches-complex-no-difference
   outcome: not_reproduced
   assumed: true
@@ -303,11 +323,11 @@ outcomes:
     52 sessions, 28 mice. With the Methods' comparison (above the 99th percentile) the free sigmoid
     gives V50 8.59, within tolerance, and r2 0.289, outside (0.495 to 0.605); pyramidal cells alone
     8.60 and 0.285. Over the five seeds V50 is 8.38 to 8.67 and r2 0.27 to 0.32, the same outcome.
-    With bottom 0 and top 100, V50 is about 18.6. The code's at-or-above comparison gives V50 9.019
-    and r2 0.540 for all cells and 9.029 and 0.557 for pyramidal cells, both within tolerance. It
+    With bottom 0 and top 100, V50 is about 18.6. The code's at-or-above comparison gives V50 9.022
+    and r2 0.54 for all cells and 9.029 and 0.557 for pyramidal cells, both within tolerance. It
     counts the 997 cells without a transient as immobility-associated, and all 4019 cells whose
     transients all fall in immobility (the above comparison flags 419 of these). Without the 997
-    silent cells, above gives V50 8.625 and r2 0.289, and at-or-above V50 9.020 and r2 0.583, so the
+    silent cells, above gives V50 8.625 and r2 0.289, and at-or-above V50 9.014 and r2 0.583, so the
     outcome turns on the comparison, not on the silent cells. That the code's comparison gives the
     paper's values suggests the paper used it; whether the criterion should accept it is asked of a
     reader (questions/dard-2022.yaml).
@@ -391,7 +411,9 @@ outcomes:
     not (0.106). So reading (a) holds at T = 2 and 5 s. Reading (b) does not separate the groups (the
     P5-8 minimum within 5 s is -0.014). On the code's lag axis, shifted by half a frame, the P5-8
     peak is at +0.167 s, beyond one frame, which would make the claim partially reproduced (round 1
-    outcome). The code's own session set (33 and 20 sessions) gives the same pattern.
+    outcome). The code's own session set (33 and 20 sessions) gives the same pattern. The criterion
+    defines reading (a) for T = 1, 2 and 5 s; if it is taken to require every T, the failure at
+    T = 1 s would make the outcome partially reproduced.
   deviations:
   - The correlograms of sessions with different frame rates are resampled to a common 12 Hz grid before summing, as correlations_exp.py interp_corrs does.
   - >-
@@ -446,7 +468,8 @@ outcomes:
     of LIF simulation, the strong minimum is below zero under all four other seeds (-0.061 to
     -0.327) and the weak one is also below zero under two (-0.122 and -0.042; +0.064 and +0.032
     under the others). Whether the weak correlogram stays above zero at 5,000 s under other seeds
-    was not run.
+    was not run. The criterion tests positive lags only; in the LIF run at the claim's seed the
+    strong-J_EI correlogram is also below zero at negative lags (minimum -0.032 over [-5, 0) s).
   deviations:
   - >-
     For the seed check the LIF correlogram is simulated for 800 s (the value commented out in
@@ -521,7 +544,7 @@ findings:
     above the 99th percentile of its shifted counts; CICADA compares at or above
     (cicada_activity_intervals_ratio_analysis.py line 505), which also counts every cell without a
     transient (997 here) and every cell whose transients all fall in immobility. On this dataset the
-    at-or-above comparison gives the paper's V50 and r2 (9.019, 0.540) and the Methods' comparison
+    at-or-above comparison gives the paper's V50 and r2 (9.022, 0.54) and the Methods' comparison
     does not (8.59, 0.289).
 - kind: methods_unavailable
   about: paper
@@ -536,7 +559,9 @@ findings:
     Question for the authors. How was the decrease of DF/F after P9 (Figure 2-figure supplement 1A)
     judged? The legend marks only the bins where the median exceeds the surrogate median. On this
     dataset the DF/F at P10 to P12 has bins both above and below that median after onset, and its
-    mean over the 2 s after onset is above it at P10 and P12. This attempt assumed the window mean.
+    mean over the 2 s after onset is above it at P10 and P12. This attempt assumed the window mean,
+    and after the verifier's second round proposes the bin-by-bin reading used for Figure 2A. The
+    legend gives no test for a decrease; the claims file's "falls below it" extends the legend.
 - kind: methods_unavailable
   about: paper
   statement: >-
@@ -757,8 +782,8 @@ verifications:
     response: >-
       No change of outcome; the claim is tested as the claims file has it, and the question of the
       comparison is added to questions/dard-2022.yaml for a reader. The notebook now gives both
-      comparisons without the 997 cells that have no transient (the record had said 1977, which is
-      the count of cells without a transient in immobility; corrected): ">" V50 8.625 and r2 0.289,
+      comparisons without the 997 cells that have no transient (the round-1 report had given 1,977,
+      which is the count of cells without a transient in immobility): ">" V50 8.625 and r2 0.289,
       ">=" V50 9.020 and r2 0.583. Of the 4019 cells whose transients all fall in immobility, ">"
       flags 419 and ">=" all.
   - claim: fig3a-p5-8-both-types-activated
@@ -860,3 +885,210 @@ verifications:
       code's 5,000 s gives a strong-J_EI minimum of -0.076 and a weak one of +0.132 within 5 s. The
       seed check, run with 800 s of simulation to fit the time limit, has the weak correlogram also
       below zero under two of four seeds.
+- date: '2026-12-11'
+  kind: agent
+  by: verifier-2 (Claude Code, claude-opus-5-5)
+  reviewed: >-
+    Round 2. The full executed notebooks, the helper module, the claims file and the attempt record, with
+    the paper. The verifier counted 16 reproduced, 3 partially reproduced, 2 not reproduced and 7 blocked,
+    agreed with every outcome except the pair fig2a and fig2s1a, and found no finding rated critical,
+    agreeing with the ratings given (findings 1 to 3 major, 4 to 6 minor). In reply the record proposes
+    changing fig2s1a to reproduced under fig2a's bin-by-bin reading, with the analysis in a new cell of
+    reproduce_dard_2022_dff.ipynb; corrects the sentences the outputs did not support (fig1b, fig2d, the
+    clock sentence of the first notebook's summary, which now rests on a printed count of sessions whose
+    contrast is positive, 32 of 33 at P5-8, and the DF/F conclusion and summary); and adds notes on fig5c
+    reading (a) at T = 1 s and on the LIF correlogram at negative lags. The round-1 response on fig2d,
+    which said the record had given 1,977 cells without onsets, now says the round-1 report gave it.
+  results:
+  - claim: session-table-link
+    agrees: true
+    outcome: reproduced
+    reason: I agree with every outcome except the pair fig2a / fig2s1a.
+    response: No change needed.
+  - claim: fig1b-sce-fraction-decreases
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Agrees with the outcome. The conclusion says "55.1% at P6 and 33.4% at P12 ... r2 0.780, p 2.2e-11
+      ... P12 at 34.9% under one". Cell 13 prints P6 54.8, P12 33.5, r2 0.786, p 1.5e-11, and 34.8 under
+      seed +3000. The record's "r2 0.773 to 0.780" does not match the printed range of 0.780 to 0.786.
+      The outcome is unaffected.
+    response: >-
+      No change of outcome. The stated values came from an earlier run, and the run the verifier read
+      printed other values; the computation was checked twice within one process and repeats exactly,
+      but full runs of the entry have given one of two sets. The final run prints P6 55.1, P12 33.4 (34.9
+      under one seed), r2 0.773 to 0.780, p 2.2e-11, the values the conclusion and the record now give,
+      and both say that the run read in round 2 printed P6 54.8, P12 33.5, r2 0.780 to 0.786, that the
+      cause was not found, and that both sets are within tolerance.
+  - claim: fig1c-transient-frequency-minimum-p10
+    agrees: true
+    outcome: reproduced
+    reason: I agree with every outcome except the pair fig2a / fig2s1a.
+    response: No change needed.
+  - claim: fig1s1a-cell-count-no-age-effect
+    agrees: true
+    outcome: reproduced
+    reason: I agree with every outcome except the pair fig2a / fig2s1a.
+    response: No change needed.
+  - claim: fig1s1e-activity-stable
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with every outcome except the pair fig2a / fig2s1a.
+    response: No change needed.
+  - claim: fig1s1b-active-sleep-74
+    agrees: true
+    outcome: reproduced
+    reason: I agree with every outcome except the pair fig2a / fig2s1a.
+    response: No change needed.
+  - claim: fig1s1c-esw-not-changed-by-window
+    agrees: true
+    outcome: blocked
+    reason: I agree with every outcome except the pair fig2a / fig2s1a.
+    response: No change needed.
+  - claim: fig1s1c-theta-peak-p11
+    agrees: true
+    outcome: blocked
+    reason: I agree with every outcome except the pair fig2a / fig2s1a.
+    response: No change needed.
+  - claim: fig1s1c-esw-bilateral-synchrony
+    agrees: true
+    outcome: blocked
+    reason: I agree with every outcome except the pair fig2a / fig2s1a.
+    response: No change needed.
+  - claim: fig1s1f-limb-movements-both-sides
+    agrees: true
+    outcome: blocked
+    reason: >-
+      I now agree with this; in round 1 I had it as partially reproduced. The two limb assignments give
+      opposite orderings (nb1 cell 31), and nothing in the files or the paper says which hemisphere was
+      imaged.
+    response: No change needed.
+  - claim: fig2a-pmth-switch-at-p9
+    agrees: false
+    reason: >-
+      fig2a reproduced (assumed) and fig2s1a not reproduced (assumed) apply two different readings to
+      sister claims: fig2a is judged bin by bin, fig2s1a by the window mean. The claims file defines fig2s1a
+      "As fig2a", and fig2a's criterion implies a bin-by-bin test, adding "any bin in 0 to 10 s" as a
+      variant of the 0 to 2 s window. Under the window mean, fig2a is not reproduced: P10 (1.30) and P12
+      (1.89) lie within the 5th to 95th lines (nb1 cell 35). Each assumption is stated and reasonable
+      taken alone; together they are not. One reading should be applied to both claims.
+    response: >-
+      Kept as reproduced, the outcome round 1 agreed with. The bin-by-bin reading is the one the claims
+      file and the Figure 2A legend support, so it is kept for fig2a and a change of fig2s1a to the same
+      reading is proposed (see that claim). The conclusion now says so.
+  - claim: fig2s1a-dff-pmth-switch
+    agrees: false
+    reason: >-
+      fig2a reproduced (assumed) and fig2s1a not reproduced (assumed) apply two different readings to
+      sister claims. Under bin by bin, fig2s1a is reproduced by the letter: in nb2 cell 7, any_above is
+      true for each of P5-8 and any_below is true for each of P10-12, under all five seeds. One reading
+      should be applied to both claims. The 2S1A legend marks only bins that "exceed" the surrogate median,
+      so the paper gives no test for a decrease in DF/F; the claims file's "falls below it" is its own
+      extension of the legend, worth a note but not a misreading. Points 3 and 4 of round 1: the direction-specific
+      numbers show a mean rise at P10 and P12 in both active cells and DF/F, and a fall only at P11, which
+      is a single session.
+    response: >-
+      Kept as not reproduced, the verified outcome, as round 2 may not change it; a change to reproduced
+      is proposed under `proposed`, applying fig2a's bin-by-bin reading. The analysis is a new cell after
+      the claim's cell in reproduce_dard_2022_dff.ipynb: the criterion is met bin by bin under all five
+      seeds and both robustness variants, and the cell prints when the bins above and below fall. The
+      conclusion's clause that DF/F starts from a pre-onset level below the surrogate median is removed
+      (at P12 the pre-onset median is above it). The note on the legend is added to the finding that asks
+      how the decrease was judged; no question is added for a reader, as the verifier does not count it
+      a misreading.
+  - claim: fig2s1b-twitches-complex-no-difference
+    agrees: true
+    outcome: not_reproduced
+    reason: The assumption is the claims file's own test, and it is stated. I agree.
+    response: No change needed.
+  - claim: fig2s1c-rem-and-wake-movements
+    agrees: true
+    outcome: reproduced
+    reason: I agree with every outcome except the pair fig2a / fig2s1a.
+    response: No change needed.
+  - claim: fig2b-post-movement-activity
+    agrees: true
+    outcome: reproduced
+    reason: I agree with every outcome except the pair fig2a / fig2s1a.
+    response: No change needed.
+  - claim: fig2c-inhibiting-movements-sigmoid
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with every outcome except the pair fig2a / fig2s1a.
+    response: No change needed.
+  - claim: fig2d-immobility-cells-sigmoid
+    agrees: true
+    outcome: partially_reproduced
+    reason: >-
+      Agrees with the outcome. The conclusion, the record's notes and finding 7 say "V50 9.019 and r2
+      0.540" and, without silent cells, "at-or-above V50 9.020". Cell 46 prints 9.022 / 0.54 and 9.014
+      / 0.583.
+    response: >-
+      Corrected to the printed values (9.022 and 0.54; 9.014 and 0.583) in the conclusion, the notes,
+      finding 7 and the question in questions/dard-2022.yaml.
+  - claim: fig3a-p5-8-both-types-activated
+    agrees: true
+    outcome: reproduced
+    reason: I agree with every outcome except the pair fig2a / fig2s1a.
+    response: No change needed.
+  - claim: fig3b-p10-12-pyramidal-inhibited-interneurons-activated
+    agrees: true
+    outcome: reproduced
+    reason: I agree with every outcome except the pair fig2a / fig2s1a.
+    response: No change needed.
+  - claim: fig3s1e-labeled-and-inferred-interneurons
+    agrees: true
+    outcome: reproduced
+    reason: I agree with every outcome except the pair fig2a / fig2s1a.
+    response: No change needed.
+  - claim: fig3s3-no-switch-in-extrahippocampal-inputs
+    agrees: true
+    outcome: blocked
+    reason: I agree with every outcome except the pair fig2a / fig2s1a.
+    response: No change needed.
+  - claim: fig4b-syt2-rise-after-p9
+    agrees: true
+    outcome: blocked
+    reason: I agree with every outcome except the pair fig2a / fig2s1a.
+    response: No change needed.
+  - claim: fig4s1-no-axonal-signal-before-p9
+    agrees: true
+    outcome: blocked
+    reason: I agree with every outcome except the pair fig2a / fig2s1a.
+    response: No change needed.
+  - claim: fig4d-gabaergic-axons-active-after-movement
+    agrees: true
+    outcome: reproduced
+    reason: I agree with every outcome except the pair fig2a / fig2s1a.
+    response: No change needed.
+  - claim: fig5c-crosscorrelogram-asymmetry
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      I agree, with one caveat. Reading (a) is defined "for T = 1, 2 and 5 s", and at T = 1 s it fails
+      (P5-8 0.115 against half of P9-12's, 0.106; nb1 cell 59). The record says so openly. If reading
+      (a) is taken to require every T, the outcome is partially reproduced.
+    response: >-
+      No change of outcome. The notes now say that if reading (a) is taken to require every T, the outcome
+      would be partially reproduced.
+  - claim: fig5s1a-movement-durations-lognormal
+    agrees: true
+    outcome: reproduced
+    reason: I agree with every outcome except the pair fig2a / fig2s1a.
+    response: No change needed.
+  - claim: fig5b-model-strong-inhibition-undershoot
+    agrees: true
+    outcome: reproduced
+    reason: I agree.
+    response: No change needed.
+  - claim: fig5c-model-correlogram-undershoot
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      I agree. The seed check runs 800 s where the code runs 5,000 s; this is stated as a deviation. In
+      the LIF model at the claim's seed, the strong-J_EI correlogram also goes negative at negative lags
+      (-0.032). The criterion does not test that.
+    response: >-
+      No change of outcome. The conclusion and the notes now say that the strong-J_EI LIF correlogram
+      is also below zero at negative lags (minimum -0.032 over [-5, 0) s), which the criterion does not
+      test.
