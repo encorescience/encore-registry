@@ -563,6 +563,26 @@ findings:
   notebook: reproduce_millman_2020.ipynb
   output: sanity
   versions: *id001
+- kind: methods_unavailable
+  statement: 'Question for the authors: which test, and which family for its family-wise error, gave the fractions of
+    Figure 2d? The legend tests the mean response over all directions at 80% contrast against the blank at a family-wise
+    error below 0.05 without naming the family, while the Methods and the code (test_SbC at commit 2994d41) test the
+    peak direction at 80% at 0.05 with no correction. The fraction of Vip cells called suppressed is 0.111 under the
+    legend test with Bonferroni over each line''s cells, 0.190 under the code''s test and 0.397 under the legend test
+    uncorrected.'
+  found: on_prompt
+  notebook: earlier_findings.ipynb
+  output: earlier-finding-6
+- kind: code_mismatch
+  statement: 'The code at commit 2994d41 differs from the Methods in three places. Its responsiveness statistic uses
+    condition sums against the trial count times the grand mean, with 1000 shuffles (chisq_categorical.py, called
+    by chi_square_all_conditions), where the Methods give condition means and 200,000 shuffles. Its calc_vector_sum
+    takes the direction as -arctan(y/x), so all cells at 180 degrees give the direction 0 and all at 225 give 45. Its
+    resample_sessions compares the drawn mouse index with a loop index over sessions, so with three sessions from two
+    mice the second mouse is never drawn. The first gives 0.647 of cells responsive against 0.645 under the Methods.'
+  found: on_prompt
+  notebook: earlier_findings.ipynb
+  output: earlier-finding-7-chisq
 verifications:
 - date: '2026-12-11'
   kind: agent
@@ -1050,3 +1070,146 @@ verifications:
       than those of the other ROIs. With that output the finding meets the condition the verifier gave, so its severity
       is raised to critical and its output now points at that cell. No verifier has yet reviewed the critical rating
       with this output.'
+reconciliation:
+  earlier: millman-2020-01
+  date: '2026-12-11'
+  blind: true
+  findings:
+  - finding: 1
+    status: still_present
+    now: 1
+    note: Finding 1 reports the same fields, start_time and stop_time of the epoch table labelled as seconds but holding
+      imaging frame indices (last stop 65,354 in the earlier attempt, 65,348 in a 65,605-frame session here).
+  - finding: 2
+    status: still_present
+    now: 4
+    note: Finding 4 reports the same ROIs, unmarked in the files and listed only in the code's duplicate_rois.csv (21
+      ROIs in 4 sessions, 17 of 80 Vip ROIs, so 80 Vip cells where the paper has 63). It adds that cell_id and positions
+      do not reveal the pairs and rates it critical where the earlier attempt rated it major.
+  - finding: 3
+    status: still_present
+    now: 3
+    note: Finding 3 reports session 795892214 as VISp in its file and VISpm in the manifest, and finding 5 the three
+      sessions of mouse 765991985, whose genotype carries both Cux2-CreERT2 and Camk2a-CreERT2 and which the manifest
+      lists under both drivers. Neither repeats the earlier remark on the Camk2a-tTA donor name.
+  - finding: 4
+    status: still_present
+    now: 10
+    note: Finding 10 gives the same counts, 11 to 15 repeats and 26 to 30 blank trials in the 720-trial sessions and
+      24 of each in the 1176-trial sessions, against the 15 to 24 and 30 of the Methods.
+  - finding: 5
+    status: still_present
+    now: 6
+    note: Finding 6 asks the same question, as the code computes no E-E stability and the Methods formula is garbled;
+      its summed-profile reading gives the transition at inputs 3 to 5 as the earlier one did, and it adds that 30 sqrt(2/pi)
+      gives 54. Finding 7 asks the related question on the bifurcation of Figure 5j.
+  - finding: 6
+    status: still_present
+    now: 11
+    note: The paper is unchanged, and test_SbC at commit 2994d41 still tests only the peak direction at 80% with no
+      correction (earlier_findings.ipynb, cell tagged earlier-finding-6). This attempt's Figure 2d notes give Vip 0.111,
+      0.190 and 0.397 under the three tests and take the family as an assumption, without a finding.
+  - finding: 7
+    status: still_present
+    now: 12
+    note: Run unchanged in earlier_findings.ipynb, the code at 2994d41 sums responses per condition with 1000 shuffles
+      by default, its calc_vector_sum returns 0 degrees for cells all at 180 and 45 for cells all at 225, and its resample_sessions
+      never draws the second mouse when three sessions come from two mice.
+  outcomes:
+  - claim: fig2e-pyramidal-layer-progression
+    earlier: partially_reproduced
+    cause: label
+    note: The fractions agree (Cux2 0.444 against 0.433, Rbp4 0.696 against 0.714, Ntsr1 0.817 against 0.811); in both
+      Cux2 is lowest and below the deep lines by the bootstrap, and Rbp4 and Ntsr1 stay below the 0.9 of the criterion.
+      The earlier attempt called a failed part partially reproduced; this one calls it not reproduced, as the criterion
+      has no partial case.
+    confidence: high
+  - claim: fig2-sst-weak-selectivity
+    earlier: partially_reproduced
+    cause: label
+    note: The numbers are the same in both (Sst median gOSI 0.381 and 0.215 and DSI 0.360, below every pyramidal line;
+      Sst vector sum 0.317 at 60% and 0.365 at 80%, above the null bound). The varied direction part fails in both, and
+      the attempts label that differently.
+    confidence: high
+  - claim: fig2-pyramidal-selective-tile-directions
+    earlier: partially_reproduced
+    cause: label
+    note: Both find the same failed part, Rbp4 median DSI 0.468 below Vip 0.494 and Rbp4 gOSI (theta) 0.303 below Vip
+      0.311, with tiling holding at 3.6% or more. The earlier attempt labelled this partially reproduced and this one
+      not reproduced.
+    confidence: high
+  - claim: fig3-sst-running-high-contrast
+    earlier: partially_reproduced
+    cause: label
+    note: Both find running above stationary at 60 to 80% (18.2 against 4.5 x1000; 0.0181 against 0.0045) and the running
+      peak at 0 degrees, with the weakest direction, 180, below half the peak (0.49 earlier, 0.468 here). The failed
+      part is the same, labelled partially reproduced earlier and not reproduced here.
+    confidence: high
+  - claim: fig3-rorb-comparable-across-contrast
+    earlier: partially_reproduced
+    cause: label
+    note: Under reading (b) both find the low to high ratios inside 0.67 to 1.5 (0.99 and 0.70 earlier, 0.998 and 0.706
+      here) and the running enhancement ratio outside it (1.75 earlier, 1.802 here). The same part fails in both, labelled
+      differently.
+    confidence: high
+  - claim: fig4-glm-sparse-weights
+    earlier: blocked
+    note: The earlier attempt left the GLM notebook out of its entry because it did not fit the time left in its run
+      (too_large), so it reported no counts; this attempt ran it. None of the causes fits a run that stopped for time,
+      so none is given. This attempt finds Cux2 with 5 to 10 non-zero terms under every reading, outside 10.8 to 16.5.
+    supports: not_reproduced
+    confidence: high
+  - claim: fig4b-vip-glm-terms
+    earlier: blocked
+    note: Blocked earlier as it depends on fig4-glm-sparse-weights, which the earlier run left out for time; no cause
+      fits, so none is given. This attempt finds 6 to 8 of the 8 named groups non-zero under every reading and never
+      all of them with the largest weights.
+    supports: partially_reproduced
+    confidence: high
+  - claim: fig4c-sst-glm-terms
+    earlier: blocked
+    note: Blocked earlier as it depends on fig4-glm-sparse-weights, which the earlier run left out for time; no cause
+      fits, so none is given. This attempt finds the three groups non-zero with statsmodels' weights but running by contrast
+      terms larger than the direction 0 term, and two groups with the converged solver.
+    supports: partially_reproduced
+    confidence: high
+  - claim: fig4d-cux2-glm-terms
+    earlier: blocked
+    note: Blocked earlier as it depends on fig4-glm-sparse-weights, which the earlier run left out for time; no cause
+      fits, so none is given. This attempt finds only 1 to 3 of the 8 direction terms non-zero under every reading,
+      where the criterion needs six.
+    supports: not_reproduced
+    confidence: high
+  - claim: fig5d-vip-sst-ablation-gain
+    earlier: partially_reproduced
+    cause: label
+    note: The model runs agree (VIP peak at input 9.5; without the VIP to SST weight Pyr 2.62 to 1.59 and VIP 11.5 to
+      3.4, here 2.615 to 1.594 and 11.507 to 3.351), and in both the pyramidal and PV gain peaks near 5.6 to 5.8, about
+      4 a.u. below the VIP peak. The failed window part is labelled partially reproduced earlier and not reproduced here.
+    confidence: high
+  - claim: fig5g-isn-transition-and-critical-weight
+    earlier: partially_reproduced
+    cause: reading
+    choice: Which normalisation of G_EE(0) the E-E stability of Figure 5g uses, given the garbled Methods formula; the
+      earlier attempt scored the sum of the code's profile, 30 sqrt(2 pi), while this one ran four normalisations, found
+      that only 30 sqrt(2/pi) gives the paper's transition, and adopted none.
+    note: Under 30 sqrt(2 pi) both find the transition at inputs 3.0 to 5.1 and the critical weight within tolerance
+      (-0.634 earlier, -0.629 to -0.635 here). The earlier attempt scored that reading as partially reproduced (assumed);
+      this one found 54.0 under 30 sqrt(2/pi) and recorded the claim as blocked for methods_underspecified.
+    confidence: high
+  - claim: fig5i-gain-enhancement-low-input
+    earlier: partially_reproduced
+    cause: label
+    note: Both find the gain difference peaking at inputs 0.4 to 0.9, within 10 of the VIP peak (3.9 to 9.5), and its
+      peak rising and then falling to about 0.22 at scale 1.0, so the increase part fails in both. The peak values differ
+      (0.73 at scale 0.5 earlier, 0.434 at 0.6 here), as the earlier cell tagged claim:fig5i-gain-enhancement-low-input
+      takes a backward difference of the rate and this one np.gradient; the outcome difference is the label.
+    confidence: high
+  - claim: fig5jl-pv-sst-ratio-robust
+    earlier: partially_reproduced
+    cause: label
+    note: Both find the rates diverging first at ratio 1.0, within tolerance, and the transition input not falling with
+      the ratio, so each fails a part and the labels differ. They also place the bifurcation differently (0.85 earlier
+      by a jump of over ten times the default network's largest step on the code's 0.05 grid, 0.97 here on a 0.01 grid),
+      and the finer grid shows the rate rising continuously from 5.02 at 0.80 to 14.81 at 0.96.
+    confidence: medium
