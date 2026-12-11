@@ -15,7 +15,7 @@ the paper, in 495 NWB files.
 | Rearing is more frequent near the wall | Reproduced |
 | Head-torso yaw velocity is coherent with breathing at 8 to 12 Hz | Reproduced |
 | CW and CCW yaw velocity are locked to breathing in both states; their sum is not | Not reproduced |
-| The yaw peak lags 11 ms more in foraging than in rearing | Partially reproduced (assumption) |
+| The yaw peak lags 11 ms more in foraging than in rearing | Partially reproduced (assumption); not reproduced proposed |
 | Equal numbers of CW and CCW movements in foraging | Reproduced |
 | Pitch velocity shifts by pi relative to breathing between states | Not reproduced |
 | Roll velocity is locked to breathing in foraging only | Reproduced |
@@ -24,7 +24,7 @@ the paper, in 495 NWB files.
 | NL and DN are delayed in rearing; VI timing is unchanged | Reproduced |
 | Neck muscle subgroups fire at distinct phases that shift with state | Not reproduced |
 | All neck muscles are coherent with breathing in both states | Reproduced |
-| SM, CM, SP and BC shift by pi, CT by pi/2 | Not reproduced (assumption) |
+| SM, CM, SP and BC shift by pi, CT by pi/2 | Not reproduced (assumption); partially reproduced proposed |
 | Orofacial activation phases in foraging and rearing | Not reproduced |
 | VI and NL shift by pi/4, DN by 0.65 pi | Partially reproduced |
 | Bilateral DN activation predominates; unilateral is more common in foraging | Reproduced |
@@ -42,8 +42,11 @@ the paper, in 495 NWB files.
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
 
-The counts of rats, implants, trials and coherence segments in the dataset match the paper almost
-exactly. The NWB files do not name the 36 columns of the main data matrix, the muscle of each EMG
+The counts of rats, implants per muscle, the 1,167 trials of Figure 1I and the coherence segments
+in the dataset match the paper closely. The trial counts of the CW and CCW index (254 and 471) could
+not be matched, and the onset counts of Figures 3E and 4D are 2.3 to 4.5 times the legends' in the
+scripts' example rats. The orientation columns are stored without the 9.5 ms sensor delay
+correction that every figure script applies (cell tagged `finding-sensor-delay`). The NWB files do not name the 36 columns of the main data matrix, the muscle of each EMG
 channel, or which files have the torso sensor; these come from the authors' analysis repository
 (https://github.com/Rhythm-n-Rodents/CURBIO_SL_DK, linked from the dandiset's description), which
 this entry reads at a fixed commit and whose figure scripts it follows for the choices the paper
@@ -63,8 +66,10 @@ After the first verification, the Figure 2D claims are judged against a control 
 code splits snippets into CW and CCW (which by itself puts a peak at onset), and the coherence
 claims with breathing are also run with the inspiration onsets as a point process. "(assumption)"
 marks an outcome that rests on a choice the paper leaves open; the attempt record says which.
+After the second verification two changes of outcome are proposed ("proposed" in the table); the
+recorded outcomes stand until a third verification round reviews them.
 
 - `reproduce_liao_2023.ipynb`: the analysis. It streams about 85 GB of the NWB files' main matrix
-  (about 15 minutes) and keeps every fourth sample (500 Hz) in memory, then runs every claim.
+  (9 to 12 minutes in the runs made, printed in the first cell; the whole notebook ran in 15 to 16 minutes) and keeps every fourth sample (500 Hz) in memory, then runs every claim.
 - `liao2023.py`: loading, inspiration onsets, sniff cycles, multitaper coherence and peak and phase
   measures, with the source of each parameter. Other notebooks on this dandiset can import it.
