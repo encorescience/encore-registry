@@ -1,66 +1,56 @@
-I did steps 1 to 5 of the Author section and ran the handover. 12 of the 42 claims were tested and 30 are blocked. The entry passes `check` and a clean run in 11.5 minutes, and the attempt record is `attempts/zhu-2023-01.yaml`. Nothing is committed.
+I finished the attempt on zhu-2023 (DANDI:000572, version 0.230826.0140, the version the paper cites and the only published one). Of the 42 claims, 12 were tested and 30 are blocked because the data are not in the dataset. The entry is at `entries/zhu-2023`, the record is `attempts/zhu-2023-02.yaml`, and the check, the clean run and the handover all passed. I did not look for the earlier attempts and did not come across any of their results.
 
-## 1. Outcomes
+### 1. Outcome per claim
 
 | Claim | Outcome |
 |---|---|
-| methods-recording-yield | reproduced, resting on an assumption: penetrations counted per shank, 528 against 542 (the files give 264) |
-| methods-expert-performance | reproduced (76.9% ± 7.7%) |
-| fig2e-selective-counts | reproduced, resting on the tenure assumption (40, 127, 388 against 42, 134, 402) |
-| ed4c-preference-counts | not reproduced (209 right and 225 left, against 248 and 289) |
-| fig2e-selectivity-dynamics | partially reproduced; part 3 can't be tested, and the result depends on the seed |
-| fig2e-response-collapse | partially reproduced; the lobule part can't be tested |
-| ed4fg-ramping | reproduced (83.5% ramp, 60% of them up) |
-| fig5c-cerebellar-selectivity-abolished | not reproduced (68 neurons against 88; ratio 0.54; paired P = 0.056) |
-| methods-purkinje-count | partially reproduced (250 against 244); region counts can't be tested |
-| ed9b-few-cs-selective | not reproduced (6.0% of cells, above the 5% bound) |
-| fig7c-six-cs-types | not reproduced (best k is 2 under every reading; one outlier cell) |
-| fig7c-cs-correct-error-same | reproduced (differences only in the response epoch, which the criterion allows) |
-| 22 claims (anatomy, MouseLight, video, behavioural mapping, ALM) | blocked: data missing |
-| 8 claims that group units by region | blocked: metadata insufficient |
+| methods-recording-yield | reproduced; rests on an assumption (each of the probe's two shanks counts as a penetration, giving 528) |
+| methods-expert-performance | reproduced (76.9% ± 7.7% against 78.55% ± 6.83%) |
+| fig2e-selective-counts | partially reproduced (order holds; 27/101/271 against 42/134/402) |
+| ed4c-preference-counts | not reproduced (157 right / 168 left against 248 / 289) |
+| fig2e-selectivity-dynamics | partially reproduced (parts 1 and 2 hold under reading T b; part 3 needs unit regions) |
+| fig2e-response-collapse | partially reproduced (lobule part untestable) |
+| ed4fg-ramping | reproduced |
+| methods-purkinje-count | partially reproduced (250 cells; no split by region possible) |
+| ed9b-few-cs-selective | not reproduced (13 of 250 = 5.2%, against a 5% bound) |
+| fig7c-six-cs-types | not reproduced (best k = 2, one outlier cell; six is never best) |
+| fig7c-cs-correct-error-same | reproduced; seed-sensitive (2 of 5 seeds give one significant test) |
+| fig5c-cerebellar-selectivity-abolished | partially reproduced; rests on an assumption; seed-sensitive (effect meets the criterion, 53 cells against 88) |
+| The other 30 claims (anatomy, MouseLight, unit regions, video, optogenetic map, ALM recordings) | blocked, data_missing |
 
-## 2. The dataset, assumptions and questions
+### 2. Dataset, assumptions and questions
 
-**Version.** I pinned 0.230826.0140, the only published version; the draft is identical.
+**What the dataset holds.** 264 task files from 36 L7-cre mice (1,451 cells, of which 250 are identified Purkinje cells) and 25 passive files from one Sim1 mouse (the paper used two). It has no CCF positions for units, no anatomy, no video, no ALM recordings and no behaviour-only mapping sessions. The spike and trial clocks agree: selective cells jump from 89 to 264 at the go cue, and stay near the false-positive level with shuffled labels.
 
-**What it holds.** 264 behaviour sessions from 36 mice, 1,451 units and 250 Purkinje cells, plus one of the two Sim1-cre mice. It has no anatomy, ALM recordings, behaviour-only mapping sessions, video or lick times.
+**Findings recorded:**
+- **Critical:** two Sim1 recordings are deposited twice under different file names (29 cells counted twice).
+- **Critical:** in one file, units 1 and 2 are the same Purkinje cell (99.6% of spikes shared).
+- **Major:** the PhotostimulationType description in all 289 files describes ALM photoinhibition, which none of these experiments is.
+- **Major:** the 1,466 units without complex spikes are labelled `PCSimpleSpikes`, although the paper says their cell type could not be inferred.
+- **Major:** the laser power trace is labelled mW but peaks near 0.14 in 51 files and near 1.7 in 97.
+- **Major:** no unit positions; the ALM, mapping, video and anatomy data are missing.
+- **Minor:** cell, session and penetration counts differ from the paper; 2,173 trials marked GoodTrials have no outcome; one mouse's files have a 1.2 s delay where the paper gives 1.3 s.
 
-**Findings recorded about the data:**
-- No unit has a CCF position or a lobule. This is major and blocks every claim that groups units by region.
-- The trials over which each unit was recorded appear only through the per-spike trial ids. Over all trials of a session, the selective counts drop to 25, 96 and 265. Major.
-- The `PhotostimulationType` description is copied from an ALM photoinhibition experiment. The trial table doesn't say which epoch was stimulated. In 150 sessions, some or all photostimulation trials show no light in the laser trace (4,279 of 11,470 trials). Major.
-- The laser power has two scales: the 2019 sessions read about 0.076 mW and the 2020 to 2021 sessions about 0.78 mW, a factor of 10.2. Major.
-- Minor:
-  - the waveform series point to electrode rows past the end of the electrodes table;
-  - several columns are described only by their names;
-  - unexplained epoch lengths in 14.8% of trials;
-  - `experiment_description` disagrees with the trial tables in 50 sessions;
-  - mouse BAYLORNL58Z's genotype lists 0 copies of Pcp2-cre.
+**Assumptions:**
+- A penetration is one probe shank (the paper's 542 is exactly 2 × 271 sessions).
+- For Fig. 5, the photostimulation recordings stand in for the conjunction regions. Two readings were run: all photostimulation sites, or only the simplex, Crus and lobule VII sites.
 
-**Assumptions, each run under every reading:**
-- Unit tenure: a unit's trials run from its first to its last trial id.
-- Penetrations are counted per shank.
-- Fig. 5 sessions: all sessions with delay photostimulation, with the lobule VII site the Methods name as a second reading.
-- Two readings of the z-score spread for CS clustering.
+**Questions for the paper's authors** (recorded as `methods_unavailable` findings):
+- How are penetrations counted?
+- How were the 88 Fig. 5 neurons selected and assigned to regions, and how was each trial's photostimulation epoch recorded?
+- Which units and trials give the Fig. 2e counts, and what normalisation was used for the CS z-scores of Fig. 7c?
 
-**Questions for the paper's authors,** recorded as `methods_unavailable` findings:
-- Which trials was each unit analysed over?
-- Which recordings and trials make up Fig. 5c?
-- How were the CS PSTHs z-scored and resampled for clustering?
+**Questions asked of a reader:** none.
 
-**Questions to a reader:** none.
+### 3. Where the protocol was unclear
 
-## 3. Where the protocol was unclear
+1. **Criterion only partly testable.** There is no rule for a criterion with a part the data cannot test (lobules, intermingling). I used `partially_reproduced` when the testable parts held and said so in a deviation.
+2. **Missing positions: which block reason.** `data_missing` and `metadata_insufficient` both seemed to fit for unit positions that are absent while the spikes are present. I used `data_missing`.
+3. **`measured` for partly testable values.** For a claim with four expected values of which only one is testable (methods-purkinje-count), I recorded a single number.
+4. **Severity of a wrong description.** The PhotostimulationType text is wrong, but the laser trace shows the truth, so it is unclear whether it is critical. I rated it major.
+5. **Development cache.** To develop on the subset quickly I saved the streamed spikes and trials (not the NWB files) in a temporary directory. Nothing in the entry reads it; the notebook streams everything. You may want to confirm this fits "do not download".
+6. **Clean-run stamp.** Removing `__pycache__` after the run did not invalidate the stamp. I confirmed `run` reuses the executed copy.
 
-1. There is no rule for an outcome when one required part of a criterion can't be run. When the testable parts held, I used `partially_reproduced` and said the rest was untested. For ed4c I judged on the counts.
-2. Step 1.6 covers method details taken from the paper, not readings of the data that the paper never addresses (tenure, penetrations per shank). I recorded each as an assumption, showed both readings, and set `assumed: true`.
-3. Under per-claim seeds, claims that reuse another claim's selection (the 15 + 15 trial split) redraw it. So a unit's preference can differ between claims. I accepted this as the rule requires.
-4. A finding cell should load only what it needs, but some findings (tenure, laser power, counts) need the whole dataset. Those cells reuse the loaded sessions.
-5. The clock check asks for decoding with shifted labels. I compared counts of selective units with labels shifted by one trial: 24.9% with true labels, 3.1% shifted, against a nominal 1%. I report it as consistent with a shared clock, not proven.
-6. It is unclear whether a power scale that is off by a factor of 10 in some sessions is major ("scale differs between files") or minor ("wrong conversion factor"). I chose major.
+### 4. Runtime and failures
 
-## 4. Runtime and failures
-
-The work took about 1 h 40 min, from 04:56 to about 06:35 UTC. Each full notebook run takes about 11.5 minutes with 1.1 GB peak memory. Loading threads in parallel gave no speed-up because h5py serialises them, so the helper uses separate processes.
-
-I couldn't remove an empty `entries/zhu-2023/.claude/.cc-writes` folder: the command needed approval, which this session can't grant. Git ignores empty folders, so it won't be committed. The untracked dotfiles and `scripts` in the repository root are device files the sandbox created before the run started; I left them alone.
+The notebook takes about 21 min, 13 of them streaming the 289 files, with 1.9 GB peak memory. Nothing failed in the final runs. The session lasted from 22:34 to about 00:52 UTC, well before the 02:49 cut-off.
