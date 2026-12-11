@@ -9,9 +9,9 @@ sessions of monkey J.
 | Claim | Outcome |
 |---|---|
 | Sessions, dates and target configurations | Not reproduced |
-| Monkey R trial counts | Not reproduced |
+| Monkey R trial counts | Partially reproduced |
 | Monkey J trial counts | Blocked: data missing |
-| Delays, reaction and reach times | Not reproduced |
+| Delays, reaction and reach times | Partially reproduced |
 | 74 (J) and 80 (R) channels tuned to target position | Reproduced |
 | Cumulative variance of the top six PCs | Reproduced |
 | Share of condition-average variance in the spatial plane | Not reproduced |
@@ -30,7 +30,7 @@ sessions of monkey J.
 | SVM accuracy per ring of the 3-rings task | Not reproduced |
 | Arc-length errors do not differ between rings | Reproduced (assumed tuned hyperparameters; seed sensitive) |
 | Distance errors below arc-length errors | Reproduced |
-| Plane projection raises distance errors (values) | Not reproduced |
+| Plane projection raises distance errors (values) | Partially reproduced |
 | Projected distance errors match arc-length errors | Not reproduced |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
@@ -41,17 +41,20 @@ delays, reaction and reach times; target positions against the hand position at 
 acquisition (same units and axes, r above 0.98); the PMd units by their electrode group; the
 clock of the spikes against the trials, by decoding target direction in 100 ms bins after target
 onset (at chance before the target appears, above chance after); the units of the hand series
-(mm at 1000 Hz, updated at about 60 Hz).
+(mm at 1000 Hz, updated at about 60 Hz); the electrode group and location of each unit range; the
+descriptions of the trial columns used; the rig's is_delay_task flag against the delays.
 
 What was found about the dataset: 8 of the 16 Jenkins sessions are missing; Reggie's sessions
 dated as vertical by the Methods hold targets on the x axis (0.52 to 12 cm, 1.04 cm apart) and
 those dated as horizontal hold targets on the y axis; Reggie has no trials without a delay and
 delays up to 1000 ms (the paper says 10% without delay and 400 to 900 ms); Jenkins has trials
-with a 1 ms delay as often as trials with none. The attempt record, with the reasons and the
+with a 1 ms delay as often as trials with none, and the rig's is_delay_task flag is true for both;
+the paper's 912 Reggie 3-rings trials are the successful delayed trials of save_tag blocks 6, 8
+and 10, a selection the paper does not describe. The attempt record, with the reasons and the
 differences from the paper's method, is
 [`attempts/even-chen-2019-03.yaml`](../../attempts/even-chen-2019-03.yaml).
 
-- `reproduce_even_chen_2019.ipynb`: the analysis. It takes about 12 minutes; streaming the 15
+- `reproduce_even_chen_2019.ipynb`: the analysis. It takes about 17 minutes; streaming the 15
   files takes under two, the permutation test and the SVMs most of the rest.
 - `evenchen.py`: loading the trials, the PMd delay counts, the target-aligned counts and the hand
   kinematics, and the PCA and plane measures. Other notebooks on this dandiset can import it.

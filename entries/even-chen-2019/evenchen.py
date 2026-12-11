@@ -22,10 +22,12 @@ Where the parameters come from:
   the 200 ms window (`MIN_DELAY_S`) cannot hold a delay window; in this dataset those are the
   trials with a delay of 0 or 1 ms (shown in the notebook). Choosing 200 ms is a standard choice
   that only separates those two groups from the 300 to 1000 ms delays.
-- Hand speed (claims file, O3): reading (a) finite differences of the position sampled at the
-  tracker's 60 frames/s (Methods, "polling at 60 frames/s"), `speed_fd`; reading (b) a Gaussian
+- Hand speed (claims file, O3): reading (a) finite differences between the tracker's frames
+  (Methods, "polling at 60 frames/s"). The 1 kHz series holds each frame until the next one, so
+  the frames are taken at the samples where the position changes and differenced over their own
+  times; reading (b) a Gaussian
   smoothing of SD 20 ms (the claims file's standard choice) of the 1 kHz series before
-  differentiating, `speed_smooth`. The maximum is searched from the go cue to the first target
+  differentiating. The maximum is searched from the go cue to the first target
   acquisition after it (claims file, O3).
 - Movement onset (claims file, O4): (a) the last time before the peak speed at which speed is
   below 10% of the peak; (b) the first time after the go cue at which speed exceeds 50 mm/s.
@@ -131,10 +133,13 @@ def hand_kinematics(hand_xy, t_go, t_acq, t_held):
     if len(seg) < 50 or np.isnan(seg).any():
         return out
     t = (i0 + np.arange(len(seg))) / 1000.0
-    # (a) 60 frames/s finite differences, interpolated back to 1 ms
-    tf = np.arange(t[0], t[-1], 1 / HAND_FPS)
-    pf = np.column_stack([np.interp(tf, t, seg[:, k]) for k in range(2)])
-    vf = np.hypot(*np.gradient(pf, tf, axis=0).T)
+    # (a) finite differences between the tracker's frames: the samples where the held position
+    # changes are the frame times (about 60 per second)
+    fr = np.flatnonzero(np.r_[True, np.any(np.diff(seg, axis=0) != 0, axis=1)])
+    if len(fr) < 3:
+        return out
+    tf = t[fr]
+    vf = np.hypot(*np.gradient(seg[fr], tf, axis=0).T)
     speed_a = np.interp(t, tf, vf)
     # (b) Gaussian smoothing, SD 20 ms, then differences at 1 kHz
     sm = gaussian_filter1d(seg, SMOOTH_SD_MS, axis=0, mode="nearest")
@@ -178,6 +183,7 @@ def load_session(asset, kinematics=True):
         "delay": go - shown, "acq": acq, "held": tr["target_held_time"][:],
         "start": tr["start_time"][:], "save_tag": tr["save_tag"][:],
         "decode_on": tr["decode_on"][:].astype(bool),
+        "is_delay_task": tr["is_delay_task"][:].astype(bool),
     })
     n_center = int((~out).sum())
     df = df[out].reset_index(drop=True)
@@ -241,6 +247,20 @@ def load_session(asset, kinematics=True):
     f.close()
     return {"trials": df, "rate": counts_rate, "tc": tc, "day_rate": day_rate,
             "n_center": n_center}
+
+
+def describe_file(asset):
+    """Descriptions of the trials table's columns and the electrode group of each unit range."""
+    f = open_asset(asset)
+    tr = f["intervals/trials"]
+    cols = {k: tr[k].attrs.get("description", "") for k in tr.keys() if isinstance(tr[k], h5py.Dataset)}
+    groups = [f[r].name for r in f["units/electrode_group"][:]]
+    ranges = []
+    for g in dict.fromkeys(groups):
+        k = [i for i, x in enumerate(groups) if x == g]
+        ranges.append((g, f[g].attrs["location"], k[0], k[-1], len(k)))
+    f.close()
+    return cols, ranges
 
 
 def load_all(assets=None, kinematics=True, verbose=True):
