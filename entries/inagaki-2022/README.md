@@ -12,7 +12,7 @@ of this attempt is `attempts/inagaki-2022-02.yaml`.
 
 The notebook runs in about 13 minutes and uses about 3 GB of memory.
 
-Of 57 claims, 30 are tested: 16 reproduced, 2 partially reproduced and 12 not reproduced. The
+Of 57 claims, 30 are tested: 17 reproduced, 2 partially reproduced and 11 not reproduced. The
 other 27 are blocked, most because the dandiset holds no thalamus, M1, auditory-task,
 videography, slice or anatomy data. A failure to reproduce here may be a failure of this
 attempt, not of the paper: see the reasoning and the differences from the paper's method.
