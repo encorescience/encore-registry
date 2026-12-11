@@ -1,350 +1,309 @@
-"""Loading and measures for Even-Chen et al. (2019) on DANDI:000121.
+"""Loading and measures for dandiset 000121, the delay-period recordings of Even-Chen, Sheffer,
+Vyas, Ryu & Shenoy (2019), PLoS Comput Biol 15(2):e1006808, doi:10.1371/journal.pcbi.1006808.
 
-Each session file is streamed from the archive and reduced, as it loads, to what the
-analysis needs: the trials table, per-trial threshold-crossing counts of the 96 channels of
-each array in a few windows, 20 ms bins aligned on target onset, and the hand kinematics of
-each trial. Where a parameter comes from is said beside it:
+Each NWB file holds one session of one monkey (Jenkins, "J", or Reggie, "R"): a trials table
+(target position in mm, go cue, target shown time, target acquisition times, success flag,
+save_tag block), threshold crossings of 192 electrodes as 192 units (units 0 to 95 the M1 array,
+96 to 191 the PMd array, by their electrode group), and hand position in mm at 1000 Hz (updated
+about 60 times per second). Files are streamed from the archive at the pinned version; nothing
+is written to disk. Only the PMd units, the trials and the hand x, y are read.
 
-- [claims] the claims file's criterion or its header's "Method choices fixed here";
-- [paper] a passage of the paper (Methods unless said otherwise), quoted or cited;
-- [standard] a standard choice for a detail that cannot change a result.
+Where the parameters come from:
+
+- Delay activity: threshold crossings of the 96 PMd channels counted in the 200 ms before the go
+  cue, as a rate in spikes/s (claims file, opening comment; Methods, "Threshold crossings
+  recorded on the array's 96 electrodes ... were binned during the 200 ms prior to the go cue").
+- Day baseline (claims file, O1): from each channel's rate its average rate for that day is
+  subtracted (Methods, Neural recording, "we subtracted from each channel's instantaneous firing
+  rate its average rate (for that day)"). Reading (a), `day_rate`: all spikes of the session over
+  its observed duration; reading (b): the mean of the day's analysed delay windows (computed in
+  the notebook).
+- Delayed trials: the Methods remove trials without delay. Trials whose delay is shorter than
+  the 200 ms window (`MIN_DELAY_S`) cannot hold a delay window; in this dataset those are the
+  trials with a delay of 0 or 1 ms (shown in the notebook). Choosing 200 ms is a standard choice
+  that only separates those two groups from the 300 to 1000 ms delays.
+- Hand speed (claims file, O3): reading (a) finite differences of the position sampled at the
+  tracker's 60 frames/s (Methods, "polling at 60 frames/s"), `speed_fd`; reading (b) a Gaussian
+  smoothing of SD 20 ms (the claims file's standard choice) of the 1 kHz series before
+  differentiating, `speed_smooth`. The maximum is searched from the go cue to the first target
+  acquisition after it (claims file, O3).
+- Movement onset (claims file, O4): (a) the last time before the peak speed at which speed is
+  below 10% of the peak; (b) the first time after the go cue at which speed exceeds 50 mm/s.
+- Target-onset aligned counts for the time course (claim plane-timecourse) are kept in 25 ms
+  bins from 300 ms before to 800 ms after the target was shown (`TC_EDGES`); the bin width is
+  the claims file's step, and the span a standard choice that covers the delays.
 """
 
+from __future__ import annotations
+
+import h5py
 import numpy as np
 import pandas as pd
-import h5py
 import remfile
-import requests
+from dandi.dandiapi import DandiAPIClient
 from scipy.ndimage import gaussian_filter1d
 
-DANDISET = "000121"
-VERSION = "0.261209.0511"  # asked for in the prompt; the newest published version
-API = "https://api.dandiarchive.org/api"
+DANDISET_ID = "000121"
+DANDISET_VERSION = "0.261209.0511"
 
-# [claims] "Units 96 to 191, the array whose units point to the electrode rows of group '2' (PMd)".
-PMD = slice(96, 192)
-M1 = slice(0, 96)
-# [paper] "Threshold crossings ... were binned during the 200 ms prior to the go cue".
-DELAY_WIN = 0.200
-# [claims] "Successful center-out trials ... with a delay of at least 250 ms"; [paper]
-# "10% of the trials had no delay. Non-delayed trials were removed from the analysis."
-MIN_DELAY = 0.250
-# [claims] plane-timecourse: "Delay activity in 20 ms bins aligned on target onset";
-# bins from 100 ms before onset ([claims] d0 is the mean over the 100 ms before onset) to
-# 1000 ms after (the longest delay of R).
-TC_BIN = 0.020
-TC_START = -0.100
-TC_NBINS = 55
-# [claims] Kinematics: Gaussian of SD 20 ms; peak speed from the go cue to 1000 ms after it;
-# onset is the last time before the peak that speed is below 10% of the peak.
-KIN_SD_MS = 20
-KIN_WIN_MS = 1000
-KIN_PAD_MS = 100  # [standard] padding so that the smoothing has data at the window edges
-ONSET_FRAC = 0.10
+WINDOW_S = 0.2            # delay window before the go cue (Methods)
+MIN_DELAY_S = 0.2         # trials with a shorter delay hold no delay window (see docstring)
+HAND_FPS = 60.0           # Methods, Polaris tracker
+SMOOTH_SD_MS = 20.0       # claims file, O3 (b)
+ONSET_FRACTION = 0.10     # claims file, O4 (a)
+ONSET_THRESHOLD = 50.0    # mm/s, claims file, O4 (b)
+TC_EDGES = np.round(np.arange(-0.3, 0.8001, 0.025), 3)   # s from target shown
 
-# Configurations by the dates the Methods give (Experimental design, paragraph 3).
+# Sessions and the configuration the paper's Methods give for each date.
 METHODS_CONFIG = {
-    "JenkinsC": {"ring": ["2015-10-09", "2015-10-15", "2015-10-26", "2015-10-27"],
-                 "horizontal": ["2015-09-24", "2015-09-25", "2015-09-29", "2015-09-30"],
-                 "vertical": ["2015-10-01", "2015-10-02", "2015-10-07", "2015-10-08"],
-                 "3-rings": ["2016-01-27", "2016-01-28", "2016-01-29", "2016-02-02"]},
-    "Reggie": {"ring": ["2017-01-24", "2017-01-25"],
-               "horizontal": ["2017-01-17", "2017-01-18"],
-               "vertical": ["2017-01-15", "2017-01-16"],
-               "3-rings": ["2017-01-19"]},
+    ("J", "2015-10-09"): "ring", ("J", "2015-10-15"): "ring", ("J", "2015-10-26"): "ring",
+    ("J", "2015-10-27"): "ring",
+    ("J", "2015-09-24"): "horizontal", ("J", "2015-09-25"): "horizontal",
+    ("J", "2015-09-29"): "horizontal", ("J", "2015-09-30"): "horizontal",
+    ("J", "2015-10-01"): "vertical", ("J", "2015-10-02"): "vertical",
+    ("J", "2015-10-07"): "vertical", ("J", "2015-10-08"): "vertical",
+    ("J", "2016-01-27"): "3-rings", ("J", "2016-01-28"): "3-rings",
+    ("J", "2016-01-29"): "3-rings", ("J", "2016-02-02"): "3-rings",
+    ("R", "2017-01-24"): "ring", ("R", "2017-01-25"): "ring",
+    ("R", "2017-01-17"): "horizontal", ("R", "2017-01-18"): "horizontal",
+    ("R", "2017-01-15"): "vertical", ("R", "2017-01-16"): "vertical",
+    ("R", "2017-01-19"): "3-rings",
 }
-MONKEY = {"JenkinsC": "J", "Reggie": "R"}
 
 
-def methods_config(subject, date):
-    for cfg, dates in METHODS_CONFIG[subject].items():
-        if date in dates:
-            return cfg
-    return None
+def client_assets():
+    """The dandiset's NWB assets at the pinned version, sorted by path."""
+    ds = DandiAPIClient().get_dandiset(DANDISET_ID, DANDISET_VERSION)
+    return sorted(ds.get_assets(), key=lambda a: a.path)
 
 
-def list_assets():
-    r = requests.get(f"{API}/dandisets/{DANDISET}/versions/{VERSION}/assets/",
-                     params={"page_size": 200}).json()
-    assert r["next"] is None
-    return sorted(({"path": a["path"], "asset_id": a["asset_id"], "size": a["size"]}
-                   for a in r["results"]), key=lambda a: a["path"])
-
-
-def open_asset(asset_id):
-    url = requests.head(f"{API}/assets/{asset_id}/download/", allow_redirects=True).url
+def open_asset(asset):
+    url = asset.get_content_url(follow_redirects=1, strip_query=True)
     return h5py.File(remfile.File(url), "r")
 
 
-def _ragged(t, name):
-    d = t[name][:]
-    ix = t[name + "_index"][:]
-    return np.split(d, ix[:-1])
+def session_key(path):
+    """(monkey, date) from an asset path such as sub-Reggie/sub-Reggie_ses-20170119T123128_..."""
+    monkey = "J" if "Jenkins" in path else "R"
+    s = path.split("_ses-")[1][:8]
+    return monkey, f"{s[:4]}-{s[4:6]}-{s[6:8]}"
 
 
-def read_trials(f):
-    t = f["intervals/trials"]
-    pos = _ragged(t, "target_pos")
-    acq = _ragged(t, "target_acquire_times")
-    xy = np.array([p[:2] for p in pos])
-    df = pd.DataFrame({
-        "start": t["start_time"][:], "stop": t["stop_time"][:],
-        "success": t["is_successful"][:].astype(bool),
-        "go": t["go_cue_time"][:], "shown": t["target_shown_time"][:],
-        "tx": xy[:, 0], "ty": xy[:, 1],
-        "acq1": [a[0] if len(a) else np.nan for a in acq],
-        "save_tag": t["save_tag"][:], "decode_on": t["decode_on"][:].astype(bool),
-    })
-    df["delay"] = df.go - df.shown
-    df["r"] = np.hypot(df.tx, df.ty)
-    df["center_out"] = df.r > 0.5
-    return df
+def ragged(group, name):
+    data = group[name][:]
+    index = group[name + "_index"][:]
+    return np.split(data, index[:-1])
 
 
-def infer_config(df):
-    """Configuration from the geometry of the target positions [claims, session-configurations].
+def classify_layout(xy):
+    """Configuration read from the distinct target positions (mm) of a session."""
+    r = np.round(np.hypot(xy[:, 0], xy[:, 1]))
+    if np.all(np.abs(xy[:, 1]) < 1e-6):
+        return "x-axis line"
+    if np.all(np.abs(xy[:, 0]) < 1e-6):
+        return "y-axis line"
+    radii = sorted(set(r))
+    if len(radii) == 1:
+        return f"ring {len(xy)} at {radii[0]:.0f} mm"
+    if len(radii) == 3 and all(np.sum(r == v) == 16 for v in radii):
+        return "3 rings of 16"
+    return "mixed"
 
-    Returns the configuration and a boolean mask of the trials whose target belongs to it.
-    Positions are grouped to 0.1 mm. The configuration is decided from the positions that hold
-    most of the center-out trials; trials to positions outside it are dropped [claims].
+
+def first_after(times, t0):
+    t = times[np.isfinite(times) & (times >= t0)] if np.isfinite(t0) else np.array([])
+    return t[0] if len(t) else np.nan
+
+
+def hand_kinematics(hand_xy, t_go, t_acq, t_held):
+    """Speed readings, maximum speed, its position, onset and times for one trial.
+
+    hand_xy is the session's 1 kHz hand position (mm) with sample i at time i / 1000 s.
+    Returns a dict; values are NaN when the window holds missing samples.
     """
-    co = df[df.center_out]
-    pos = co.groupby([np.round(co.tx.values, 1), np.round(co.ty.values, 1)]).size()
-    xs = np.array([p[0] for p in pos.index]); ys = np.array([p[1] for p in pos.index])
-    n = pos.values
-    on_x = np.abs(ys) < 0.05; on_y = np.abs(xs) < 0.05
-    radii = np.round(np.hypot(xs, ys))
-    if n[on_x].sum() > 0.9 * n.sum() and on_x.sum() >= 20:
-        cfg, keep = "horizontal", on_x
-    elif n[on_y].sum() > 0.9 * n.sum() and on_y.sum() >= 20:
-        cfg, keep = "vertical", on_y
-    elif set(np.unique(radii)) == {40, 80, 120} and len(n) == 48:
-        cfg, keep = "3-rings", np.ones(len(n), bool)
-    elif len(np.unique(radii)) == 1:
-        cfg, keep = "ring", np.ones(len(n), bool)
-    else:
-        cfg, keep = "unknown", np.ones(len(n), bool)
-    kept = set(zip(xs[keep], ys[keep]))
-    mask = np.array([(x, y) in kept for x, y in zip(np.round(df.tx.values, 1), np.round(df.ty.values, 1))])
-    mask &= df.center_out.values
-    return cfg, mask
-
-
-def _counts(st, edges):
-    """Spike counts of one sorted spike train in [edges[..., k], edges[..., k+1])."""
-    return np.searchsorted(st, edges[..., 1:]) - np.searchsorted(st, edges[..., :-1])
-
-
-def kinematics(hand, t0, rate, go, acq1):
-    """Hand kinematics of each trial from the 1 kHz hand series [claims, Kinematics].
-
-    Returns max speed (mm/s), hand x,y at max speed (mm), movement onset (s), and a flag for
-    trials whose window holds NaN samples (they get NaN).
-    """
-    n = len(go)
-    out = np.full((n, 5), np.nan)
-    L = KIN_WIN_MS + 2 * KIN_PAD_MS
-    for i in range(n):
-        if not np.isfinite(go[i]):
-            continue
-        i0 = int(round((go[i] - t0) * rate)) - KIN_PAD_MS
-        if i0 < 0 or i0 + L > hand.shape[0]:
-            continue
-        w = hand[i0:i0 + L]
-        if np.isnan(w).any():
-            continue
-        xs = gaussian_filter1d(w, KIN_SD_MS, axis=0)
-        sp = np.hypot(*np.gradient(xs, 1.0 / rate, axis=0).T)
-        s = sp[KIN_PAD_MS:KIN_PAD_MS + KIN_WIN_MS]
-        k = int(np.argmax(s))
-        below = np.nonzero(s[:k + 1] < ONSET_FRAC * s[k])[0]
-        onset = go[i] + (below[-1] / rate if len(below) else np.nan)
-        out[i] = [s[k], xs[KIN_PAD_MS + k, 0], xs[KIN_PAD_MS + k, 1], onset, 0]
+    out = {}
+    if not (np.isfinite(t_go) and np.isfinite(t_acq)) or t_acq <= t_go:
+        return out
+    i0 = int(round((t_go - 0.3) * 1000))
+    i1 = int(round((t_acq + 0.1) * 1000))
+    i0 = max(i0, 0)
+    seg = hand_xy[i0:i1]
+    if len(seg) < 50 or np.isnan(seg).any():
+        return out
+    t = (i0 + np.arange(len(seg))) / 1000.0
+    # (a) 60 frames/s finite differences, interpolated back to 1 ms
+    tf = np.arange(t[0], t[-1], 1 / HAND_FPS)
+    pf = np.column_stack([np.interp(tf, t, seg[:, k]) for k in range(2)])
+    vf = np.hypot(*np.gradient(pf, tf, axis=0).T)
+    speed_a = np.interp(t, tf, vf)
+    # (b) Gaussian smoothing, SD 20 ms, then differences at 1 kHz
+    sm = gaussian_filter1d(seg, SMOOTH_SD_MS, axis=0, mode="nearest")
+    speed_b = np.hypot(*np.gradient(sm, 0.001, axis=0).T)
+    win = (t >= t_go) & (t <= t_acq)
+    for lab, sp, pos in (("a", speed_a, seg), ("b", speed_b, sm)):
+        iw = np.flatnonzero(win)
+        k = iw[np.argmax(sp[iw])]
+        peak = sp[k]
+        out[f"vmax_{lab}"] = peak
+        out[f"xmax_{lab}"], out[f"ymax_{lab}"] = pos[k, 0] / 10.0, pos[k, 1] / 10.0   # cm
+        below = np.flatnonzero((sp[:k] < ONSET_FRACTION * peak) & (t[:k] >= t_go - 0.1))
+        out[f"onset_frac_{lab}"] = t[below[-1]] if len(below) else np.nan
+        above = np.flatnonzero((sp > ONSET_THRESHOLD) & (t >= t_go))
+        out[f"onset_thr_{lab}"] = t[above[0]] if len(above) else np.nan
     return out
 
 
-def load_session(asset):
-    """Stream one session and reduce it to trials, counts and kinematics."""
-    f = open_asset(asset["asset_id"])
-    subject = f["general/subject/subject_id"][()].decode()
-    sid = f["general/session_id"][()].decode()
-    date = f"{sid[:4]}-{sid[4:6]}-{sid[6:8]}"
-    df = read_trials(f)
-    cfg, in_cfg = infer_config(df)
-    df["in_config"] = in_cfg
-    u = f["units"]
-    si = u["spike_times_index"][:]
-    starts = np.r_[0, si[:-1]]
-    obs = u["obs_intervals"][:]
-    oix = u["obs_intervals_index"][:]
-    ostart = np.r_[0, oix[:-1]]
-    groups = np.array([f[r].name.split("/")[-1] for r in u["electrode_group"][:]])
-    el = u["electrodes"][:]
-    loc = f["general/extracellular_ephys/electrodes/location"][:].astype(str)
+def load_session(asset, kinematics=True):
+    """Trials, PMd delay counts, target-aligned counts, day rates and hand measures of a session.
 
-    go = df.go.values; shown = df.shown.values
-    ok = np.isfinite(go)
-    gof = np.where(ok, go, 0.0); shf = np.where(np.isfinite(shown), shown, 0.0)
-    win = {
-        "delay": np.stack([gof - DELAY_WIN, gof], 1),
-        "pre_target": np.stack([shf - 0.2, shf], 1),
-        "post_target": np.stack([shf + 0.1, shf + 0.3], 1),
-        "post_go": np.stack([gof + 0.1, gof + 0.3], 1),
-    }
-    tc_edges = shf[:, None] + TC_START + TC_BIN * np.arange(TC_NBINS + 1)[None, :]
-    counts = {k: np.zeros((len(df), 192), np.int32) for k in win}
-    tc = np.zeros((len(df), TC_NBINS, 96), np.uint8)
-    mean_rate = np.zeros(192)
-    st_all = u["spike_times"]
-    for j in range(192):
-        st = st_all[starts[j]:si[j]]
-        dur = sum(b - a for a, b in obs[ostart[j]:oix[j]].reshape(-1, 2))
-        mean_rate[j] = len(st) / dur if dur > 0 else np.nan
-        for k, e in win.items():
-            counts[k][:, j] = _counts(st, e)[:, 0]
-        if 96 <= j < 192:
-            tc[:, :, j - 96] = np.minimum(_counts(st, tc_edges), 255)
-    for k in counts:
-        counts[k][~ok] = -1
-    hs = f["processing/behavior/Position/Hand"]
-    t0 = hs["starting_time"][()]; rate = hs["starting_time"].attrs["rate"]
-    hand = hs["data"][:, :2]  # mm (the series' stated unit; conversion 0.001 to metres)
-    kin = kinematics(hand, t0, rate, go, df.acq1.values)
-    del hand
-    df["max_speed"] = kin[:, 0]; df["hx"] = kin[:, 1]; df["hy"] = kin[:, 2]; df["onset"] = kin[:, 3]
-    return {
-        "subject": subject, "monkey": MONKEY[subject], "date": date, "path": asset["path"],
-        "config": cfg, "methods_config": methods_config(subject, date),
-        "description": f["session_description"][()].decode(),
-        "trials": df, "counts": counts, "tc": tc, "mean_rate": mean_rate,
-        "unit_group": groups, "unit_electrode": el, "electrode_location": loc,
-        "n_spikes": np.diff(np.r_[0, si]),
-    }
-
-
-def analysed_mask(df, min_delay=MIN_DELAY):
-    """Successful center-out trials in the session's configuration with a delay [claims]."""
-    return (df.success & df.in_config & (df.delay >= min_delay) & np.isfinite(df.go)).values
-
-
-def delay_activity(s, mask, array=PMD, baseline="session"):
-    """Rates in the 200 ms before the go cue (spikes/s), minus the channel's mean rate.
-
-    baseline "session": the channel's mean rate over the whole session [claims; paper
-    "we subtracted from each channel's instantaneous firing rate its average rate (for that
-    day)"]; "delay": the mean over the session's analysed delay windows [claims, variant].
+    Returns a dict: `trials` (DataFrame of the outward trials, target in cm), `counts` (trials x 96
+    spike counts in the 200 ms before the go cue, NaN where there is no go cue), `tc` (trials x 96
+    x bins, counts in TC_EDGES bins from target shown, -1 after the go cue or where missing),
+    `day_rate` (96 rates, spikes/s over the observed time) and `n_center` (trials to the
+    center target).
     """
-    r = s["counts"]["delay"][mask][:, array] / DELAY_WIN
-    if baseline == "session":
-        return r - s["mean_rate"][array][None, :]
-    return r - r.mean(0, keepdims=True)
+    monkey, date = session_key(asset.path)
+    f = open_asset(asset)
+    tr = f["intervals/trials"]
+    pos = np.array(tr["target_pos"][:]).reshape(-1, 3)
+    out = np.hypot(pos[:, 0], pos[:, 1]) > 0
+    go = tr["go_cue_time"][:]
+    shown = tr["target_shown_time"][:]
+    acq_lists = ragged(tr, "target_acquire_times")
+    acq = np.array([first_after(a, g) for a, g in zip(acq_lists, go)])
+    df = pd.DataFrame({
+        "monkey": monkey, "date": date, "trial": np.arange(len(go)),
+        "tx": pos[:, 0] / 10.0, "ty": pos[:, 1] / 10.0,
+        "succ": tr["is_successful"][:].astype(bool), "go": go, "shown": shown,
+        "delay": go - shown, "acq": acq, "held": tr["target_held_time"][:],
+        "start": tr["start_time"][:], "save_tag": tr["save_tag"][:],
+        "decode_on": tr["decode_on"][:].astype(bool),
+    })
+    n_center = int((~out).sum())
+    df = df[out].reset_index(drop=True)
+    df["dist"] = np.hypot(df.tx, df.ty)
+    df["layout"] = classify_layout(np.unique(pos[out, :2], axis=0))
+    df["methods_task"] = METHODS_CONFIG.get((monkey, date), "not in paper")
+
+    # PMd units: electrode group whose location names the premotor cortex
+    groups = [f[r].name for r in f["units/electrode_group"][:]]
+    locs = {g: f[g].attrs["location"] for g in set(groups)}
+    pmd = np.array(["pre-motor" in locs[g].lower() or "pmd" in locs[g].lower() for g in groups])
+    units = np.flatnonzero(pmd)
+    assert len(units) == 96, len(units)
+    idx = f["units/spike_times_index"][:]
+    starts = np.concatenate([[0], idx[:-1]])
+    lo, hi = starts[units[0]], idx[units[-1]]
+    assert np.all(np.diff(units) == 1)
+    st_all = f["units/spike_times"][lo:hi]
+    obs = f["units/obs_intervals"][:]
+    obs_idx = f["units/obs_intervals_index"][:]
+    go_o = df.go.to_numpy()
+    sh_o = df.shown.to_numpy()
+    counts = np.full((len(df), 96), np.nan)
+    nb = len(TC_EDGES) - 1
+    tc = np.full((len(df), 96, nb), -1, dtype=np.int16)
+    day_rate = np.zeros(96)
+    ok = np.isfinite(go_o)
+    for j, u in enumerate(units):
+        st = st_all[starts[u] - lo: idx[u] - lo]
+        o0 = obs_idx[u - 1] if u > 0 else 0
+        dur = np.sum(obs[o0:obs_idx[u], 1] - obs[o0:obs_idx[u], 0])
+        day_rate[j] = len(st) / dur
+        counts[ok, j] = (np.searchsorted(st, go_o[ok]) - np.searchsorted(st, go_o[ok] - WINDOW_S))
+        edges = sh_o[ok, None] + TC_EDGES[None, :]
+        c = np.searchsorted(st, edges.ravel()).reshape(edges.shape)
+        cc = np.diff(c, axis=1).astype(np.int16)
+        valid = edges[:, 1:] <= go_o[ok, None] + 1e-9
+        cc[~valid] = -1
+        tc[ok, j] = cc
+    counts_rate = counts / WINDOW_S
+
+    if kinematics:
+        hand = f["processing/behavior/Position/Hand/data"][:, :2]
+        rate = f["processing/behavior/Position/Hand/starting_time"].attrs["rate"]
+        t0 = f["processing/behavior/Position/Hand/starting_time"][()]
+        assert abs(rate - 1000) < 1e-6 and abs(t0) < 1e-9
+        rows = []
+        for g, a, h in zip(df.go, df.acq, df.held):
+            rows.append(hand_kinematics(hand, g, a, h))
+        kin = pd.DataFrame(rows, index=df.index)
+        df = pd.concat([df, kin], axis=1)
+        # where the hand is at the first acquisition, to check that target_pos is in hand mm
+        ia = np.round(df.acq.to_numpy() * 1000)
+        good = np.isfinite(ia) & (ia < len(hand))
+        hx = np.full(len(df), np.nan)
+        hy = np.full(len(df), np.nan)
+        hx[good] = hand[ia[good].astype(int), 0]
+        hy[good] = hand[ia[good].astype(int), 1]
+        df["hand_acq_x"], df["hand_acq_y"] = hx / 10.0, hy / 10.0
+        del hand
+    f.close()
+    return {"trials": df, "rate": counts_rate, "tc": tc, "day_rate": day_rate,
+            "n_center": n_center}
 
 
-def cond_means(X, labels):
-    labs = pd.unique(labels)
-    return labs, np.stack([X[labels == c].mean(0) for c in labs])
+def load_all(assets=None, kinematics=True, verbose=True):
+    """load_session over every asset; returns a list of the session dicts."""
+    import time
+    assets = assets if assets is not None else client_assets()
+    sessions = []
+    for a in assets:
+        t = time.time()
+        s = load_session(a, kinematics=kinematics)
+        s["path"] = a.path
+        sessions.append(s)
+        if verbose:
+            print(f"{a.path.split('/')[1][:32]}: {len(s['trials'])} outward trials, "
+                  f"{time.time() - t:.0f} s", flush=True)
+    return sessions
 
 
-def onoff(dx, dy, tx, ty):
-    """Split deviations into on-axis (along the target direction) and off-axis (its normal)
-    [claims, "The unit vector from the center to the target, and its normal"]."""
-    r = np.hypot(tx, ty)
-    ux, uy = tx / r, ty / r
-    return dx * ux + dy * uy, -dx * uy + dy * ux
+# ---------------------------------------------------------------- measures
+
+def task_of(df):
+    """The task as the data show it, named with the paper's terms where the layout fixes it."""
+    lay = df.layout
+    return np.select([lay.str.startswith("ring"), lay == "x-axis line", lay == "y-axis line",
+                      lay == "3 rings of 16"], ["ring", "horizontal", "vertical", "3-rings"],
+                     "mixed")
 
 
-def fit_plane(Z, tx, ty):
-    """x then y regressed (least squares, with intercept) from PC scores to target x and y,
-    with the y fit in the null space of the x coefficients [claims; paper Methods,
-    Dimensionality reduction: "sequentially fitting ... we projected the neural data into the
-    null-space of the previous regression coefficients"]. Returns the two coefficient vectors
-    and intercepts, in PC space."""
-    A = np.c_[Z, np.ones(len(Z))]
-    bx = np.linalg.lstsq(A, tx, rcond=None)[0]
-    wx = bx[:-1]
-    P = np.eye(Z.shape[1]) - np.outer(wx, wx) / (wx @ wx)
-    Zp = Z @ P
-    by = np.linalg.lstsq(np.c_[Zp, np.ones(len(Z))], ty, rcond=None)[0]
-    wy = P @ by[:-1]
-    return wx, bx[-1], wy, by[-1]
+def condition_means(X, labels):
+    """Mean of the rows of X for each label; returns (unique labels, means)."""
+    u, inv = np.unique(labels, return_inverse=True)
+    sums = np.zeros((len(u), X.shape[1]))
+    np.add.at(sums, inv, X)
+    n = np.bincount(inv)
+    return u, sums / n[:, None]
 
 
-def plane_coords(Z, wx, cx, wy, cy):
-    return np.c_[Z @ wx + cx, Z @ wy + cy]
+def pca(M, d=None):
+    """PCA of the rows of M, mean-centred; returns (mean, components d x n, explained fractions)."""
+    mu = M.mean(0)
+    U, S, Vt = np.linalg.svd(M - mu, full_matrices=False)
+    ev = S ** 2 / np.sum(S ** 2)
+    return mu, (Vt if d is None else Vt[:d]), ev
 
 
-def assemble(S, monkey, min_delay=MIN_DELAY, baseline="session"):
-    """Analysed trials of one monkey over all its sessions, with their PMd delay activity."""
-    rows, X, Xm1 = [], [], []
-    for s in S:
-        if s["monkey"] != monkey:
-            continue
-        m = analysed_mask(s["trials"], min_delay)
-        d = s["trials"][m].copy()
-        d["session"] = s["date"]
-        d["config"] = s["config"]
-        d["methods_config"] = s["methods_config"]
-        rows.append(d)
-        X.append(delay_activity(s, m, PMD, baseline))
-        Xm1.append(delay_activity(s, m, M1, baseline))
-    T = pd.concat(rows, ignore_index=True)
-    T["cond"] = (T.config + ":" + np.round(T.tx, 1).astype(str) + "," + np.round(T.ty, 1).astype(str))
-    T["theta"] = np.arctan2(T.ty, T.tx)
-    return T, np.vstack(X), np.vstack(Xm1)
+def fit_plane(Z, xy):
+    """Sequential regression of target x then y on scores Z (Eq 1, no intercept), y in the null
+    space of the x coefficients. Returns beta_x, beta_y (in Z coordinates)."""
+    bx = np.linalg.lstsq(Z, xy[:, 0], rcond=None)[0]
+    P = np.eye(Z.shape[1]) - np.outer(bx, bx) / (bx @ bx)
+    by = np.linalg.lstsq(Z @ P, xy[:, 1], rcond=None)[0]
+    by = P @ by
+    return bx, by
 
 
-def pca_condavg(X, cond, d):
-    """PCA on mean-centred condition averages [paper, Dimensionality reduction: "we performed
-    PCA using N condition-average ... mean-centering across conditions before applying PCA"].
-    Returns the condition labels, their means, the centre, the components (rows) and the
-    cumulative explained variance (fractions)."""
-    labs, C = cond_means(X, cond)
-    mu = C.mean(0)
-    U, sv, Vt = np.linalg.svd(C - mu, full_matrices=False)
-    cum = np.cumsum(sv ** 2) / np.sum(sv ** 2)
-    return labs, C, mu, Vt, cum
+def orthonormal(*vecs):
+    Q, _ = np.linalg.qr(np.column_stack(vecs))
+    return Q
 
 
-class Space:
-    """The top PCs, the spatial plane and its orthonormal basis in channel space."""
-
-    def __init__(self, X, T, d):
-        self.d = d
-        self.labs, self.C, self.mu, self.Vt, self.cum = pca_condavg(X, T.cond.values, d)
-        self.A = self.Vt[:d]
-        Z = (X - self.mu) @ self.A.T
-        self.wx, self.cx, self.wy, self.cy = fit_plane(Z, T.tx.values, T.ty.values)
-        V = np.c_[self.A.T @ self.wx, self.A.T @ self.wy]
-        self.Q = np.linalg.qr(V)[0]
-
-    def plane(self, X):
-        """Plane coordinates in mm, the center target at the origin [claims]."""
-        Z = (X - self.mu) @ self.A.T
-        return plane_coords(Z, self.wx, self.cx, self.wy, self.cy)
-
-
-def angle_diff(a, b):
-    """Absolute angle between two directions, in radians (0 to pi)."""
-    return np.abs((a - b + np.pi) % (2 * np.pi) - np.pi)
-
-
-def svm_cv(F, y, seed, n_folds=10):
-    """SVC, RBF kernel, default C and gamma, on features z-scored with a scaler fit on the
-    training folds; one-vs-one; stratified 10-fold cross-validation [claims, SVM; paper
-    "Multiclass classification was handled with one-vs-one classification ... radial-basis
-    function ... mean accuracy across 10-fold cross validation, and errors are the standard
-    error of the mean (SEM) across folds"]. Returns out-of-fold predictions and per-fold
-    accuracies."""
-    from sklearn.model_selection import StratifiedKFold
-    from sklearn.pipeline import make_pipeline
-    from sklearn.preprocessing import StandardScaler
-    from sklearn.svm import SVC
-    y = np.asarray(y)
-    pred = np.empty_like(y)
-    acc = []
-    for tr, te in StratifiedKFold(n_folds, shuffle=True, random_state=seed).split(F, y):
-        clf = make_pipeline(StandardScaler(), SVC(kernel="rbf", decision_function_shape="ovo"))
-        clf.fit(F[tr], y[tr])
-        pred[te] = clf.predict(F[te])
-        acc.append(np.mean(pred[te] == y[te]))
-    return pred, np.array(acc)
+def on_off(dev, axis_dir):
+    """Split deviations (n x 2) into on-axis and off-axis components along unit vectors (n x 2)."""
+    on = np.sum(dev * axis_dir, 1)
+    perp = np.column_stack([-axis_dir[:, 1], axis_dir[:, 0]])
+    off = np.sum(dev * perp, 1)
+    return on, off
