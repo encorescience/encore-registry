@@ -14,7 +14,7 @@ and a miniscope group (7 mice, sessions 1, 2, 5 and 6), with the miniscope recor
 | CLZ raised the success ratio of Cre+ mice in the LFP group, not of controls | Reproduced |
 | Theta and low theta power higher in Cre+ mice around prehensions | Not reproduced |
 | High theta power higher on successful prehensions | Not reproduced |
-| Gamma effects in session 13 (genotype and accuracy) | Partially reproduced, on an assumption |
+| Gamma effects in session 13 (genotype and accuracy) | Not reproduced, on an assumption (only the LFP files whose clock is shown to match the tracking) |
 | LFP power outside prehensions: genotype by session interactions | Not reproduced |
 | Calcium imaging and assembly findings (21 claims) | Blocked: too large (no cell traces, raw video only) |
 | c-Fos validation, caspase ablation and its behaviour (5 claims) | Blocked: data missing |
@@ -29,14 +29,15 @@ shifted by -20 to 20 s); the contents of the miniscope files; and duplicate reco
 
 What was found about the dataset: the learning group's Session6 file is an exact copy of its
 Session5 file in all 13 mice; in four of the six control mice of the LFP group, the tracking and the
-LFP are on clocks offset by about 7 to 9 s; the miniscope files hold raw video only; one session's
-tracking is 20 s long; LFP values labelled volts are microvolts, one channel per file, unidentified;
+LFP are on clocks offset by about 7 to 9 s, which on the files' clock produces a genotype
+difference in gamma power that the mice with a shared clock do not show; the miniscope files hold raw video only; one session's
+tracking is 20 s long; LFP values labelled volts are microvolts, one channel per file, described only as "All accepted MOp5 channels"; the frame size of the tracked video is not given;
 and several metadata fields (sex, session dates, one genotype) are wrong or placeholders. The attempt
 record, with the reasons and the differences from the paper's method, is
 [`attempts/malfatti-2026-02.yaml`](../../attempts/malfatti-2026-02.yaml).
 
-- `reproduce_malfatti_2026.ipynb`: the analysis. It takes about 12 minutes, most of it streaming the
+- `reproduce_malfatti_2026.ipynb`: the analysis. It takes about 14 minutes, most of it streaming the
   tracking of 224 files and the LFP of 33.
 - `malfatti.py`: streaming, prehension detection and the port of the paper's prehension
-  classification, LFP band power, the clock check and the mixed ANOVA. Other notebooks on this
+  classification, LFP band power, the clock check, the mixed ANOVA and the ANOVA-type statistic (as nparLD computes it). Other notebooks on this
   dandiset can import it.

@@ -19,20 +19,31 @@ Where each parameter comes from:
   M1MartinottiOnMovement_Core.py (commit 86efdf1), with the sciscripts helpers it calls
   (EucDist, QuantifyTTLs, PolygonArea, RMS; SciScripts commit 15d9dac). Every class other than
   'Success' is pooled as failed, as the code does (claims file, opening comment). The video
-  size is the camera's 1920 x 1080 at 50 frames/s (Methods; the code's defaults).
-- LFP band power (`band_power`). A second-order Butterworth band-pass per band (Methods, "LFP
-  electrophysiology analysis"), applied forwards and backwards as sciscripts FilterSignal does,
-  then a spectrogram, normalised, and averaged over the frequency bins inside the band. The
-  spectrogram window and the normalisation are not given by the paper; the claims file
-  (fig4d-theta-genotype, readings c and d) names the readings, and all are run. The signal is
-  first reduced from 30 kHz to 1 kHz (polyphase, anti-aliased), a standard choice that cannot
-  change band power below 100 Hz.
+  size is the camera's 1920 x 1080 at 50 frames/s (Methods; the code's defaults); as tracked x
+  never exceeds 795 px, an 800 x 1080 frame is run as a variant (`success_crop`).
+- LFP band power (`band_spectrum`, `band_power`). A second-order Butterworth band-pass per band
+  (Methods, "LFP electrophysiology analysis"), applied forwards and backwards as sciscripts
+  FilterSignal does, then a spectrogram, normalised, and averaged over the frequency bins inside
+  the band. The spectrogram window and the normalisation are not given by the paper; the claims
+  file (fig4d-theta-genotype, readings c and d) names the readings, and all are run. The Methods'
+  "cumulative mean" (l.433) may also mean the mean over all of a mouse's sessions; that reading is
+  run as a variant (`*_mouse` in NORMS) and asked of a reader. The signal is first reduced from
+  30 kHz to 1 kHz (polyphase, anti-aliased), a standard choice that cannot change band power
+  below 100 Hz.
+- Clock readings for the LFP (`erp_lag_scan`, `realign_lag`): the paper synchronised LFP and video
+  by an LED in the video (Methods, l.425-428), which the dandiset does not hold. The files' clock,
+  the files whose clock the prehension-triggered LFP supports, and a realignment by the triggered
+  LFP's lag are this attempt's readings.
 - Beta band 13-30 Hz: not defined in the paper; a standard choice named in the claims file
   (supfig7-lfp-nonprehension).
 - Mixed ANOVA (`mixed_anova`): univariate split-plot ANOVA with type III (unweighted means)
   sums of squares and sphericity assumed, the "mixed-models ANOVA" of the Statistical analysis
-  section. The paper's ANOVA-type statistics (nparLD) have no Python implementation; the same
-  ANOVA on ranks is shown as a stand-in where the paper used them.
+  section.
+- ANOVA-type statistics (`ats`): the paper's choice for data that Shapiro's test finds not normal
+  (Statistical analysis; reference 41, nparLD), computed as nparLD computes them (Brunner, Domhof
+  and Langer 2002) and tested on F(f, inf) as the paper reports. Whether Shapiro's test is applied
+  to the values or to the model's residuals is not said; both are run (`shapiro_p`,
+  `shapiro_residuals_p`).
 """
 
 import json
@@ -58,6 +69,10 @@ BODY_PARTS = ["Nose", "RPaw", "RFinger1", "RFinger2", "RFinger3",
 LH_CUTOFF = 0.7          # Methods; Core.LHCutOff
 VIDEO_FPS = 50           # Methods; code default
 VIDEO_W, VIDEO_H = 1920, 1080   # Methods; code default
+# Variant: the tracked x positions never exceed 795 px, so the tracked video may have been cropped;
+# the smallest frame of the Methods' height that holds every tracked position (an assumption of this
+# attempt, the real frame size is not in the dandiset).
+VIDEO_CROP = (800, 1080)
 DETECT_PARTS = {"methods": ["LPaw", "LFinger1", "LFinger2", "LFinger3"],
                 "code": ["LPaw", "LFinger1"]}
 
@@ -84,9 +99,15 @@ def list_assets():
     return out
 
 
-def asset_url(asset_id):
-    r = requests.head(f"{API}/assets/{asset_id}/download/", allow_redirects=True, timeout=60)
-    return r.url
+def asset_url(asset_id, tries=4):
+    """The asset's download address, retried on a timeout (the archive's storage is sometimes slow)."""
+    for k in range(tries):
+        try:
+            r = requests.head(f"{API}/assets/{asset_id}/download/", allow_redirects=True, timeout=60)
+            return r.url
+        except (requests.Timeout, requests.ConnectionError):
+            if k == tries - 1:
+                raise
 
 
 def open_nwb(path):
@@ -234,8 +255,11 @@ def session_prehensions(path):
     for parts in DETECT_PARTS:
         reaches, onsets = detect_prehensions(trk["lh"], trk["rate"], parts)
         cls, valid = classify_prehensions(reaches, onsets, trk["x"], trk["y"], trk["lh"])
+        cls_crop, _ = classify_prehensions(reaches, onsets, trk["x"], trk["y"], trk["lh"],
+                                           width=VIDEO_CROP[0], height=VIDEO_CROP[1])
         df = pd.DataFrame(dict(frame=valid, onset=trk["t0"] + valid / trk["rate"], cls=cls))
         df["success"] = df.cls == "Success"
+        df["success_crop"] = cls_crop == "Success"
         df["n_onsets"] = len(onsets)
         out[parts] = df
     out["duration"] = trk["x"].shape[0] / trk["rate"]
@@ -268,13 +292,12 @@ def load_lfp(f):
     return x, t0, st
 
 
-def band_power(x, band, win_s=1.0, norm="per_bin", fs=LFP_FS):
-    """Normalised spectrogram power averaged over the bins of a band.
+def band_spectrum(x, band, win_s=1.0, fs=LFP_FS):
+    """Spectrogram of the band-passed signal, before normalisation.
 
     win_s: Hann window length (claims file reading d: 1 s, 50% overlap; 0.5 s variant).
-    norm: 'per_bin', each frequency bin divided by its mean over the recording, or 'global',
-    each value divided by the mean over all time and frequency bins (reading c).
-    Returns (times in s from the signal's first sample, power per time bin)."""
+    Returns (times in s from the signal's first sample, the band's bins x time (float32), the
+    mean over all bins up to 120 Hz and all times, which the 'global' normalisation divides by)."""
     lo, hi = BANDS[band]
     b, a = signal.butter(2, [lo / (fs / 2), hi / (fs / 2)], "bandpass")
     xf = signal.filtfilt(b, a, x, padtype="odd", padlen=0)
@@ -282,12 +305,31 @@ def band_power(x, band, win_s=1.0, norm="per_bin", fs=LFP_FS):
     fr, t, s = signal.spectrogram(xf, fs, window="hann", nperseg=n, noverlap=n // 2, nfft=n)
     keep = fr <= 120
     fr, s = fr[keep], s[keep]
+    inb = (fr >= lo) & (fr <= hi)
+    return t, s[inb].astype(np.float32), float(s.mean())
+
+
+# Normalisations ("dividing each power value by the cumulative mean", Methods l.433). The claims
+# file (fig4d-theta-genotype, reading c) names the two per-recording ones; the mouse-level ones
+# divide by the mean over all of a mouse's CLZ sessions (asked of a reader, round 1 of
+# verification), and 'none' keeps absolute power.
+NORMS = ("per_bin", "global", "per_bin_mouse", "global_mouse", "none")
+
+
+def band_power(spec, norm, mouse_den=None):
+    """Band power per time bin from band_spectrum's output under one normalisation.
+
+    'per_bin': each frequency bin divided by its mean over the recording; 'global': each value
+    divided by the mean over all time and frequency bins of the recording; '*_mouse': the same
+    over all of the mouse's recordings (mouse_den: per-bin vector or scalar); 'none': raw."""
+    t, s, all_mean = spec
     if norm == "per_bin":
         s = s / s.mean(axis=1, keepdims=True)
-    else:
-        s = s / s.mean()
-    inb = (fr >= lo) & (fr <= hi)
-    return t, s[inb].mean(axis=0)
+    elif norm == "global":
+        s = s / all_mean
+    elif norm in ("per_bin_mouse", "global_mouse"):
+        s = s / (mouse_den[:, None] if np.ndim(mouse_den) else mouse_den)
+    return t, s.mean(axis=0)
 
 
 def window_means(t, p, onsets, before=(-1.0, 0.0), during=(0.0, 1.0)):
@@ -388,16 +430,91 @@ def mixed_anova(df, dv, subject, between, within):
     return out
 
 
-def rank_transform(df, dv):
-    d = df.copy()
-    d[dv] = stats.rankdata(d[dv])
-    return d
+def _wide(df, dv, subject, between, within):
+    """Subjects x within cells (complete cases), and the group of each subject."""
+    within = list(within)
+    levels = [sorted(df[w].unique()) for w in within]
+    if len(within) > 1:
+        cells = pd.MultiIndex.from_product(levels, names=within)
+    else:
+        cells = pd.Index(levels[0], name=within[0])
+    wide = df.pivot_table(index=subject, columns=within, values=dv, aggfunc="mean").reindex(columns=cells).dropna()
+    if between is None:
+        g = pd.Series("all", index=wide.index)
+    else:
+        g = df.drop_duplicates(subject).set_index(subject).loc[wide.index, between]
+    return wide, g, [len(l) for l in levels]
+
+
+def ats(df, dv, subject, between, within):
+    """ANOVA-type statistic (Brunner, Domhof and Langer 2002), as nparLD computes it for the
+    F1-LD-F1, F1-LD-F2 and LD-F1 designs the paper names: mid-ranks over all observations,
+    relative effects p per group and within cell, V = N * Cov(p), and for each effect with
+    contrast matrix C and T = C'(CC')^-C, ATS = N p'Tp / tr(TV) on F(f, inf) with
+    f = tr(TV)^2 / tr(TVTV). Complete cases; the paper's reference [41] is nparLD.
+    Returns a DataFrame like mixed_anova's (df2 is inf)."""
+    wide, g, k = _wide(df, dv, subject, between, within)
+    within = list(within)
+    y = wide.values
+    n_sub, t = y.shape
+    r = stats.rankdata(y.ravel()).reshape(y.shape) / y.size
+    glev = sorted(g.unique())
+    a = len(glev)
+    p, blocks, N = [], [], n_sub
+    for lev in glev:
+        rg = r[(g == lev).values]
+        p.append(rg.mean(axis=0))
+        cov = np.cov(rg, rowvar=False, ddof=1).reshape(t, t) if len(rg) > 1 else np.full((t, t), np.nan)
+        blocks.append(N / len(rg) * cov)
+    p = np.concatenate(p)
+    V = np.zeros((a * t, a * t))
+    for i, b in enumerate(blocks):
+        V[i * t:(i + 1) * t, i * t:(i + 1) * t] = b
+
+    def P(m):
+        return np.eye(m) - np.ones((m, m)) / m
+
+    def J(m):
+        return np.ones((m, m)) / m
+
+    import itertools
+    factors = ([between] if between is not None else []) + within
+    sizes = ([a] if between is not None else []) + k
+    rows = []
+    for rr in range(1, len(factors) + 1):
+        for combo in itertools.combinations(range(len(factors)), rr):
+            mats = [P(sizes[i]) if i in combo else J(sizes[i]) for i in range(len(factors))]
+            if between is None:
+                mats = [J(1)] + mats
+            C = mats[0]
+            for mm in mats[1:]:
+                C = np.kron(C, mm)
+            T = C.T @ np.linalg.pinv(C @ C.T) @ C
+            TV = T @ V
+            tr = np.trace(TV)
+            stat = N / tr * float(p @ T @ p)
+            f = tr ** 2 / np.trace(TV @ TV)
+            rows.append((" x ".join(factors[i] for i in combo), stat, f, np.inf))
+    out = pd.DataFrame(rows, columns=["effect", "F", "df1", "df2"])
+    out["p"] = stats.chi2.sf(out.F * out.df1, out.df1)
+    out.attrs["n_subjects"] = n_sub
+    out.attrs["subjects"] = list(wide.index)
+    return out
 
 
 def shapiro_p(values):
     v = np.asarray(values, float)
     v = v[np.isfinite(v)]
     return float(stats.shapiro(v).pvalue) if len(v) >= 3 else np.nan
+
+
+def shapiro_residuals_p(df, dv, subject, between, within):
+    """Shapiro's test on the residuals of the split-plot model: each subject's cell value minus
+    its group's mean in that cell. A reading of the paper's normality rule (Statistical analysis),
+    which does not say whether the raw values or the residuals are tested."""
+    wide, g, _ = _wide(df, dv, subject, between, within)
+    res = wide.values - wide.groupby(g.values).transform("mean").values
+    return shapiro_p(res.ravel())
 
 
 LAGS = np.round(np.arange(-20, 20.001, 0.25), 2)
@@ -434,13 +551,13 @@ def realign_lag(lags, z, zmin=3.0, near=1.0):
     return float(lags[i]) if (z[i] >= zmin and abs(lags[i]) > near) else 0.0
 
 
-def lfp_session_power(path, prehensions, wins=(1.0, 0.5), norms=("per_bin", "global"), bands=tuple(BANDS)):
-    """Band power around and outside prehensions for one LFP file.
+def lfp_session_spectra(path, prehensions, wins=(1.0, 0.5), bands=tuple(BANDS)):
+    """Spectra and clock check of one LFP file.
 
-    prehensions: the dict from session_prehensions for the same file. Returns (rows, scan, stats):
-    rows has one entry per clock ('file', or 'realigned' by the lag of realign_lag), window,
-    normalisation, band, detection reading, accuracy and phase (mean over prehensions), plus phase
-    'outside' (accuracy 'all'); scan is the clock check per detection reading."""
+    prehensions: the dict from session_prehensions for the same file. Returns (spectra, scan, stats):
+    spectra[(win, band)] is band_spectrum's output with times on the file's clock; scan is the
+    clock check per detection reading; stats holds the raw signal's summary and the realigned
+    variant's shift per detection reading."""
     with open_nwb(path) as f:
         x, t0, st = load_lfp(f)
     scan, shift = {}, {}
@@ -448,23 +565,48 @@ def lfp_session_power(path, prehensions, wins=(1.0, 0.5), norms=("per_bin", "glo
         lags, v, z = erp_lag_scan(x, t0, prehensions[parts].onset.values)
         scan[parts] = dict(lags=lags, rms=v, z=z)
         shift[parts] = realign_lag(lags, z)
-    rows = []
+    spectra = {}
     for win in wins:
-        for norm in norms:
-            for band in bands:
-                t, p = band_power(x, band, win, norm)
-                t = t + t0
-                for parts in DETECT_PARTS:
-                    d = prehensions[parts]
-                    for clock, sh in (("file", 0.0), ("realigned", shift[parts])):
-                        for acc, dd in (("successful", d[d.success]), ("failed", d[~d.success])):
-                            wm = window_means(t, p, dd.onset.values + sh)
-                            for k, ph in enumerate(("before", "during")):
-                                rows.append(dict(clock=clock, win=win, norm=norm, band=band, parts=parts,
-                                                 accuracy=acc, phase=ph,
-                                                 power=np.nanmean(wm[:, k]) if len(wm) else np.nan, n=len(wm)))
-                        om, nb = outside_mean(t, p, d.onset.values + sh)
-                        rows.append(dict(clock=clock, win=win, norm=norm, band=band, parts=parts, accuracy="all",
-                                         phase="outside", power=om, n=nb))
+        for band in bands:
+            t, s, am = band_spectrum(x, band, win)
+            spectra[(win, band)] = (t + t0, s, am)
     st["shift"] = shift
-    return rows, scan, st
+    return spectra, scan, st
+
+
+def mouse_denominators(spectra_by_file):
+    """Mouse-level normalisation denominators from a list of one mouse's spectra dicts: per (win,
+    band), the per-bin mean and the overall mean pooled over all time bins of all its files."""
+    out = {}
+    for key in spectra_by_file[0]:
+        specs = [sp[key] for sp in spectra_by_file]
+        n = np.array([s[1].shape[1] for s in specs], float)
+        per_bin = sum(s[1].sum(axis=1, dtype=np.float64) for s in specs) / n.sum()
+        glob = float(np.sum([s[2] * k for s, k in zip(specs, n)]) / n.sum())
+        out[key] = dict(per_bin_mouse=per_bin, global_mouse=glob)
+    return out
+
+
+def lfp_session_power(spectra, prehensions, shift, mouse_den, norms=NORMS):
+    """Band power around and outside prehensions for one LFP file.
+
+    Returns rows, one per clock ('file', or 'realigned' by the lag of realign_lag), window,
+    normalisation, band, detection reading, accuracy and phase (mean over prehensions), plus phase
+    'outside' (accuracy 'all')."""
+    rows = []
+    for (win, band), spec in spectra.items():
+        for norm in norms:
+            t, p = band_power(spec, norm, mouse_den[(win, band)].get(norm))
+            for parts in DETECT_PARTS:
+                d = prehensions[parts]
+                for clock, sh in (("file", 0.0), ("realigned", shift[parts])):
+                    for acc, dd in (("successful", d[d.success]), ("failed", d[~d.success])):
+                        wm = window_means(t, p, dd.onset.values + sh)
+                        for k, ph in enumerate(("before", "during")):
+                            rows.append(dict(clock=clock, win=win, norm=norm, band=band, parts=parts,
+                                             accuracy=acc, phase=ph,
+                                             power=np.nanmean(wm[:, k]) if len(wm) else np.nan, n=len(wm)))
+                    om, nb = outside_mean(t, p, d.onset.values + sh)
+                    rows.append(dict(clock=clock, win=win, norm=norm, band=band, parts=parts, accuracy="all",
+                                     phase="outside", power=om, n=nb))
+    return rows
