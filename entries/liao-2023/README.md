@@ -1,56 +1,62 @@
 # Liao and Kleinfeld (2023) from dandiset 000540
 
 Tests the findings of [Liao and Kleinfeld (2023)](https://doi.org/10.1016/j.cub.2023.04.008) on
-[DANDI:000540](https://dandiarchive.org/dandiset/000540/0.230515.0530), which holds 495 recordings from 33
-rats searching for food in an open arena: breathing, head and torso orientation, EMG envelopes of neck,
-vibrissa and nose muscles, and, for 19 rats, DeepLabCut torso tracking.
+[DANDI:000540](https://dandiarchive.org/dandiset/000540/0.230515.0530), which holds the breathing,
+head and torso orientation, EMG envelopes, torso tracking and trial annotations of the 33 rats of
+the paper, in 495 NWB files.
 
 | Claim | Outcome |
 |---|---|
-| Cohort: 33 rats, 17 with a torso sensor | Reproduced |
-| Head pitch fit by three Gaussians, thresholds -16.5 and 43.5 degrees | Not reproduced |
-| Head-torso yaw fit by one Gaussian, SD 19.7 degrees | Reproduced |
-| Sniffing near 11 Hz in foraging and 8 Hz in rearing | Partially reproduced |
-| Foraging dominates as the rat nears the food | Reproduced |
-| Rearing more frequent near the wall | Reproduced |
-| Head-torso yaw velocity coherent with breathing at 8 to 12 Hz | Reproduced |
-| CW and CCW yaw velocity locked to breathing, their sum not | Not reproduced |
-| Yaw peak lag 11 ms greater in foraging | Partially reproduced |
-| Equal numbers of CW and CCW turns | Reproduced |
-| Pitch velocity phase shifts by pi between states | Not reproduced |
-| Roll velocity locked in foraging only | Reproduced |
-| Neck muscles locked to head movement | Reproduced |
-| Neck muscle modulation at inspiration onset by state | Reproduced |
-| Nasolabialis and deflector nasi delayed in rearing, vibrissa not | Reproduced |
-| Two neck subgroups -0.75 pi apart | Not reproduced |
-| Neck muscles coherent with breathing in both states | Reproduced, resting on an assumption |
-| Neck phase shifts of pi (CT pi/2) | Not reproduced |
-| Orofacial activation phases by state | Not reproduced |
-| Orofacial phase shifts pi/4 and 0.65 pi | Partially reproduced |
-| Deflector nasi bilateral, unilateral more in foraging | Reproduced |
-| Deflector nasi lags clavotrapezius in foraging, leads in rearing | Reproduced |
-| Ipsilateral vibrissa and nose muscles more active in turns | Reproduced |
-| Yaw velocity peaks in two clusters of the sniff cycle | Partially reproduced |
-| Inward turns on inspiration (16 of 17 rats) | Reproduced |
-| Weaker dependence in rearing | Partially reproduced |
-| Radial position, locomotion and turn speed differ by phase | Not reproduced |
-| Expiratory turns faster | Reproduced |
-| Left and right neck muscles coactivated, CM side peaks | Not reproduced |
-| Neck oscillator model coupling strengths | Reproduced |
-| Nose oscillator model coupling strength | Reproduced |
+| Cohort: 33 rats with head sensor and thermocouple, 17 with a torso sensor, EMG counts per muscle | Reproduced |
+| Head pitch is fit by three Gaussians with thresholds at -16.5 and 43.5 degrees | Partially reproduced |
+| Head-torso yaw is fit by one Gaussian (SD 19.7 degrees) | Reproduced |
+| Sniffing near 11 Hz in foraging and 8 Hz in rearing, separated in 32 of 33 rats | Partially reproduced |
+| Foraging dominates as the rat approaches the food (1,167 trials, 10 rats) | Reproduced |
+| Rearing is more frequent near the wall | Reproduced |
+| Head-torso yaw velocity is coherent with breathing at 8 to 12 Hz | Reproduced |
+| CW and CCW yaw velocity are locked to breathing in both states; their sum is not | Partially reproduced |
+| The yaw peak lags 11 ms more in foraging than in rearing | Partially reproduced |
+| Equal numbers of CW and CCW movements in foraging | Reproduced |
+| Pitch velocity shifts by pi relative to breathing between states | Not reproduced |
+| Roll velocity is locked to breathing in foraging only | Reproduced |
+| All five neck muscles are locked to head movement | Reproduced |
+| Neck envelopes are modulated at inspiration onset; SM most in rearing, the others in foraging | Reproduced |
+| NL and DN are delayed in rearing; VI timing is unchanged | Reproduced |
+| Neck muscle subgroups fire at distinct phases that shift with state | Not reproduced |
+| All neck muscles are coherent with breathing in both states | Reproduced |
+| SM, CM, SP and BC shift by pi, CT by pi/2 | Not reproduced |
+| Orofacial activation phases in foraging and rearing | Not reproduced |
+| VI and NL shift by pi/4, DN by 0.65 pi | Partially reproduced |
+| Bilateral DN activation predominates; unilateral is more common in foraging | Reproduced |
+| DN lags CT in foraging and leads it in rearing | Reproduced |
+| Ipsilateral VI and DN are more active during head turns | Reproduced |
+| Yaw velocity peaks form an inspiratory and an expiratory cluster | Reproduced |
+| Inward turns fall in inspiration (16 of 17 rats) | Reproduced |
+| The dependence is weaker in rearing (CCW significant, CW not) | Reproduced |
+| INS and EXP turns differ in radial position, locomotion and turn speed (5, 11, 16 rats) | Reproduced |
+| Expiratory turns are faster | Reproduced |
+| Left and right neck muscles are coactivated at zero lag; CM has side peaks at 0.25 s | Not reproduced |
+| Three-oscillator model values (19.2 and -13.2 rad/s) | Reproduced |
+| Two-oscillator model value (11.8 rad/s) | Reproduced |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
 
-The analysis uses the processed signals in the files (a 36-column matrix at 2 kHz) and does not
-re-filter the raw channels. The matrix has no column names; the notebook identifies the columns from
-their values. Checks made: counts of rats, files, muscles, sexes, weights and sampling rates against the
-paper; that the velocity columns are the derivatives of the angle columns; that the percentiles in the
-files are the same for all files of a rat; a search for recordings deposited twice (none found). The
-clock of the tracking could not be established. The attempt record, with the reasons and the
-differences from the paper's method, is [`attempts/liao-2023-01.yaml`](../../attempts/liao-2023-01.yaml).
+The counts of rats, implants, trials and coherence segments in the dataset match the paper almost
+exactly. The NWB files do not name the 36 columns of the main data matrix, the muscle of each EMG
+channel, or which files have the torso sensor; these come from the authors' analysis repository
+(https://github.com/Rhythm-n-Rodents/CURBIO_SL_DK, linked from the dandiset's description), which
+this entry reads at a fixed commit and whose figure scripts it follows for the choices the paper
+leaves open. The attempt record, with the reasons and the differences from the paper's method, is
+[`attempts/liao-2023-02.yaml`](../../attempts/liao-2023-02.yaml).
 
-- `reproduce_liao_2023.ipynb`: the analysis. It takes about 14 minutes, most of it streaming 94 GB of
-  processed matrices with 8 processes.
-- `liao.py`: loading, the per-file reduction (sniff cycles, peaks, onset-triggered sums, multitaper
-  spectra) and where each parameter comes from. Other notebooks on this dandiset can import it.
+Checks made on the data (notebook, cell tagged `sanity`): counts per rat and session type; table,
+video and thermocouple sampling rates; the time column against the video frames that bound each
+file; coverage of the torso tracking; duplicate breathing traces (none); ranges of every variable
+used; the stored per-rat percentiles against the data; a time-shift contrast for the shared clock
+of breathing and head movement; and that each angular velocity is the derivative of its angle.
+
+- `reproduce_liao_2023.ipynb`: the analysis. It streams about 85 GB of the NWB files' main matrix
+  (about 15 minutes) and keeps every fourth sample (500 Hz) in memory, then runs every claim.
+- `liao2023.py`: loading, inspiration onsets, sniff cycles, multitaper coherence and peak and phase
+  measures, with the source of each parameter. Other notebooks on this dandiset can import it.
