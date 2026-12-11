@@ -31,7 +31,8 @@ and for the cells imaged twice.
 | L4 population comparable across contrasts | Not reproduced |
 | Low contrast running enhancement specific to VIP and L2/3 | Reproduced |
 | GLMs keep 12 to 15 of 126 terms | Not reproduced |
-| VIP, SST GLM terms | Partially reproduced |
+| VIP GLM terms: blank, low contrast, running, directions 0 and 180 | Partially reproduced |
+| SST GLM terms: high contrast, direction 0, running by direction | Partially reproduced |
 | L2/3 GLM terms: running, low contrast, all directions | Not reproduced |
 | Model: VIP suppressed at high input, peak at 0 degrees | Reproduced |
 | Model: VIP-to-SST ablation reduces low-input gain | Not reproduced |
@@ -44,8 +45,8 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 reasoning and the differences from the paper's method.
 
 Checks made on the data: the two published versions hold the same files; every session of the
-code's manifest is in the dandiset with the same experiment id, mouse, genotype and depth; trial
-counts, frame rate, contrasts and directions are as the Methods describe; the trial windows line
+code's manifest is in the dandiset with the same experiment id, mouse, genotype and depth; frame
+rate, contrasts and directions are as the Methods describe; the trial windows line
 up with the responses (the contrast between conditions peaks with the windows shifted by 0 to 30
 frames and falls to chance a trial away); the VIP cell count after the code's duplicate list is 63,
 as the paper states.
@@ -53,7 +54,9 @@ as the paper states.
 What was found: the epoch table's times are frame indices although it says seconds; the event
 series are named against their content and carry no description; one Cux2 session is labelled
 VISp in its file and VISpm in the paper's manifest and in its own description; the files do not
-mark the cells imaged in an earlier session.
+mark the cells imaged in an earlier session (they share no cell id with the earlier session); the
+720-trial sessions hold 11 to 15 trials per condition and 26 to 30 blank trials, and the 1176-trial
+sessions 24 of each, where the Methods give 15 to 24 per condition and 30 blank trials.
 
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/millman-2020-02.yaml`](../../attempts/millman-2020-02.yaml).
