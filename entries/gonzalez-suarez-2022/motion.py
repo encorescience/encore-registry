@@ -1,17 +1,16 @@
-"""Loading DANDI:000296 and the models of Gonzalez-Suarez et al. (2022), Current Biology 32.
+"""Loading dandiset 000296 and the toy Barlow-Levick models of Gonzalez-Suarez et al. (2022).
 
-The dandiset holds one NWB file per fly, each with a single TwoPhotonSeries of
-dF/F movies and the genotype as a text label. Files are streamed from the
-archive with remfile and h5py; nothing is written to disk.
+The dandiset holds one NWB file per imaging session, each with a single dF/F movie
+(acquisition/TwoPhotonSeries) and no stimulus, ROI, trial or timestamp table. The survey
+functions read each file's metadata and the shape of its movie, and one chunk of the movie to
+find duplicate deposits; they never read a whole movie.
 
-Model parameters are taken from the claims file (claims/gonzalez-suarez-2022.yaml,
-methods B and M), which cites the paper's Methods and the code at
-https://github.com/ClarkLabCode/TimingModels, commit
-100bb2f52cb9628477c3883e4b17774b0b244e67. Each function says where its
-parameters come from.
+The toy model functions follow the paper's Methods, "Toy Barlow-Levick (BL) models (Figures 1
+and S1)", whose parameters are cited where they are used. Where a parameter comes from
+elsewhere it says so.
 """
-from concurrent.futures import ThreadPoolExecutor
-import time
+import concurrent.futures
+import hashlib
 
 import h5py
 import numpy as np
@@ -23,362 +22,352 @@ VERSION = "0.220805.1724"
 API = "https://api.dandiarchive.org/api"
 
 
+# ---------------------------------------------------------------- the dandiset
+
 def list_assets():
-    """All assets of the pinned version, as dicts with path, size and asset_id."""
-    url = f"{API}/dandisets/{DANDISET}/versions/{VERSION}/assets/?page_size=1000"
-    out = []
+    """Every asset of the pinned version, as returned by the DANDI API."""
+    url = f"{API}/dandisets/{DANDISET}/versions/{VERSION}/assets/?page_size=1000&metadata=true"
+    assets = []
     while url:
         r = requests.get(url, timeout=60)
         r.raise_for_status()
-        js = r.json()
-        out += js["results"]
-        url = js["next"]
-    return out
+        page = r.json()
+        assets += page["results"]
+        url = page["next"]
+    return assets
 
 
 def s3_url(asset_id):
+    """The S3 address the API redirects to (a HEAD on the signed address itself is refused)."""
     r = requests.head(f"{API}/assets/{asset_id}/download/", allow_redirects=False, timeout=60)
-    r.raise_for_status()
+    if r.status_code not in (301, 302, 307):
+        raise RuntimeError(f"no redirect for asset {asset_id}: HTTP {r.status_code}")
     return r.headers["Location"]
 
 
-def open_nwb(asset_id):
-    """Open one NWB file as a stream with h5py."""
-    return h5py.File(remfile.File(s3_url(asset_id)), "r")
+def _str(v):
+    if isinstance(v, bytes):
+        return v.decode()
+    if isinstance(v, np.ndarray):
+        return ";".join(_str(x) for x in v.ravel())
+    return v
 
 
-def _text(f, path):
-    if path not in f:
-        return None
-    v = f[path][()]
-    return v.decode() if isinstance(v, bytes) else v
+def _scalar(f, key):
+    return _str(f[key][()]) if key in f else None
 
 
-def file_summary(asset):
-    """What a file holds: its labels, the groups under every top-level container,
-    the shape, unit and rate of each acquisition series, and a fingerprint of the
-    movie. Reads metadata and one small block of the movie."""
-    for attempt in range(4):
-        try:
-            f = open_nwb(asset["asset_id"])
-            d = {"path": asset["path"], "size": asset["size"]}
-            for key, path in [("identifier", "identifier"),
-                              ("subject_description", "general/subject/description"),
-                              ("location", "general/optophysiology/imaging_plane/location"),
-                              ("indicator", "general/optophysiology/imaging_plane/indicator"),
-                              ("imaging_rate", "general/optophysiology/imaging_plane/imaging_rate"),
-                              ("session_start", "session_start_time"),
-                              ("sex", "general/subject/sex")]:
-                d[key] = _text(f, path)
-            for top in ["acquisition", "stimulus/presentation", "stimulus/templates",
-                        "processing", "intervals", "analysis", "scratch"]:
-                d["in_" + top.replace("/", "_")] = sorted(f[top].keys()) if top in f else None
-            d["series"] = []
-            for k in f["acquisition"]:
-                g = f["acquisition"][k]
-                if "data" not in g:
-                    continue
-                d["series"].append({
-                    "name": k,
-                    "shape": list(g["data"].shape),
-                    "dtype": str(g["data"].dtype),
-                    "unit": g["data"].attrs.get("unit"),
-                    "rate": float(g["starting_time"].attrs["rate"]) if "starting_time" in g else None,
-                    "has_timestamps": "timestamps" in g,
-                })
-            # a fingerprint of the movie: the first 40 frames of a 16 x 16 patch at the
-            # centre (about one HDF5 chunk); two files of one recording give the same numbers
-            d_ = f["acquisition/TwoPhotonSeries/data"]
-            r0, c0 = d_.shape[1] // 2 - 8, d_.shape[2] // 2 - 8
-            blk = d_[:40, r0:r0 + 16, c0:c0 + 16]
-            d["fp_mean"], d["fp_std"] = float(blk.mean()), float(blk.std())
-            d["fp_min"], d["fp_max"] = float(blk.min()), float(blk.max())
-            d["fp_integer"] = bool(np.all(blk == np.round(blk)))
-            f.close()
-            return d
-        except Exception as e:  # network errors: retry, then report the file as failed
-            err = repr(e)
-            time.sleep(3)
-    return {"path": asset["path"], "size": asset["size"], "error": err}
+def s3_of(asset):
+    """The unsigned S3 address in the asset's metadata (contentUrl)."""
+    urls = [u for u in asset["metadata"]["contentUrl"] if "s3.amazonaws.com" in u]
+    if not urls:
+        raise RuntimeError(f"no S3 address for {asset['path']}")
+    return urls[0]
 
 
-def survey(assets, threads=16):
-    """file_summary for every asset, in parallel threads (the reads are network bound)."""
-    with ThreadPoolExecutor(threads) as ex:
-        return list(ex.map(file_summary, assets))
+def survey_file(asset):
+    """Metadata of one file, the shape of its movie, and a hash of the movie's first chunk.
+
+    Raises on any failure to read: a file that cannot be read is an error, not a default.
+    """
+    with h5py.File(remfile.File(s3_of(asset)), "r") as f:
+        groups = {}
+        for g in ("acquisition", "processing", "stimulus/presentation", "stimulus/templates",
+                  "intervals", "analysis", "scratch"):
+            groups[g] = sorted(f[g].keys()) if g in f else None
+        ts = f["acquisition/TwoPhotonSeries"]
+        data = ts["data"]
+        chunk = data.chunks
+        # one chunk from the centre of the field of view (the image edges can be all zero)
+        r0 = (data.shape[1] // 2 // chunk[1]) * chunk[1]
+        c0 = (data.shape[2] // 2 // chunk[2]) * chunk[2]
+        first = data[: chunk[0], r0:r0 + chunk[1], c0:c0 + chunk[2]]
+        rec = dict(
+            path=asset["path"],
+            asset_id=asset["asset_id"],
+            size=asset["size"],
+            identifier=_scalar(f, "identifier"),
+            description=_scalar(f, "general/subject/description"),
+            subject_id=_scalar(f, "general/subject/subject_id"),
+            sex=_scalar(f, "general/subject/sex"),
+            species=_scalar(f, "general/subject/species"),
+            age=_scalar(f, "general/subject/age"),
+            genotype=_scalar(f, "general/subject/genotype"),
+            location=_scalar(f, "general/optophysiology/imaging_plane/location"),
+            indicator=_scalar(f, "general/optophysiology/imaging_plane/indicator"),
+            imaging_rate=_scalar(f, "general/optophysiology/imaging_plane/imaging_rate"),
+            session_description=_scalar(f, "session_description"),
+            session_start_time=_scalar(f, "session_start_time"),
+            n_frames=data.shape[0],
+            frame_shape=tuple(data.shape[1:]),
+            dtype=str(data.dtype),
+            unit=_str(data.attrs.get("unit")),
+            series_rate=float(ts["starting_time"].attrs["rate"]) if "starting_time" in ts else None,
+            has_timestamps="timestamps" in ts,
+            series_keys=";".join(sorted(ts.keys())),
+            centre_chunk_hash=hashlib.sha1(np.ascontiguousarray(first).tobytes()).hexdigest(),
+            centre_chunk_finite=float(np.isfinite(first).mean()),
+            centre_chunk_mean=float(np.nanmean(first)),
+            centre_chunk_sd=float(np.nanstd(first)),
+        )
+        for g, keys in groups.items():
+            rec["group_" + g.replace("/", "_")] = None if keys is None else ";".join(keys)
+        return rec
 
 
-def read_block(asset_id, rows=(96, 160), cols=(32, 96)):
-    """All frames of a spatial patch of one movie, as float32 (frames, rows, cols)."""
-    f = open_nwb(asset_id)
-    d = f["acquisition/TwoPhotonSeries/data"]
-    blk = d[:, rows[0]:rows[1], cols[0]:cols[1]].astype(np.float32)
-    f.close()
-    return blk
+def survey(assets, workers=24):
+    """survey_file over every asset, in parallel processes (h5py serialises threads; the work
+    is network bound, and each process holds well under 300 MB)."""
+    with concurrent.futures.ProcessPoolExecutor(workers) as ex:
+        return list(ex.map(survey_file, assets, chunksize=4))
 
 
-def autocorrelation(trace):
-    """Autocorrelation of a mean-subtracted trace, normalized to 1 at lag 0, each
-    lag divided by its number of overlapping samples."""
-    x = np.asarray(trace, float) - np.mean(trace)
-    n = len(x)
-    spec = np.fft.rfft(x, 2 * n)
-    ac = np.fft.irfft(spec * np.conj(spec))[:n] / np.arange(n, 0, -1)
-    return ac / ac[0]
+def mean_trace(asset, n_frames=None):
+    """Spatial mean of the dF/F movie per frame, read chunk-row by chunk-row.
+
+    Only used on single files, for the data check; it reads the whole movie once.
+    """
+    with h5py.File(remfile.File(s3_of(asset)), "r") as f:
+        data = f["acquisition/TwoPhotonSeries/data"]
+        n = data.shape[0] if n_frames is None else min(n_frames, data.shape[0])
+        step = data.chunks[0]
+        out = np.empty(n)
+        for t0 in range(0, n, step):
+            block = data[t0:min(n, t0 + step)]
+            out[t0:t0 + block.shape[0]] = np.nanmean(block.reshape(block.shape[0], -1), axis=1)
+        return out
 
 
-# ---------------------------------------------------------------------------
-# Toy Barlow-Levick models (claims file, method B; paper, Methods, "Toy
-# Barlow-Levick (BL) models"). Velocities in deg/s, times in ms. Input spacing
-# 5 deg and spatial period 30 deg (Methods). Positive velocity is the preferred
-# direction: the point reaches the excitatory input first and the inhibitory
-# input 5/v s later (as in BLM/BarlowLevickModelLowpassPeriodicBarResponses.m).
-# ---------------------------------------------------------------------------
-SPACING = 5.0
-PERIOD = 30.0
-SIGMA_SPACE = 5.0 / (2 * np.sqrt(2 * np.log(2)))   # Gaussian with FWHM 5 deg (Methods)
-BL_VELOCITIES = np.arange(5.0, 500.0 + 1e-9, 5.0)  # code: vRange 1..100 units of 5 deg
+# ---------------------------------------------------------------- toy BL models
+# Methods, "Toy Barlow-Levick (BL) models": periodic delta stimulus with spatial period
+# lambda = 30 degrees, two inputs 5 degrees apart, spatial filters delta or Gaussian with FWHM 5
+# degrees and unit area; pure delay filters delta(t) and delta(t - tau); lowpass filters
+# exp(-t/tau)/tau; response R(S_exc - A S_inh), R(x) = max(x, 0); A = 6 for Figure 1 and S1,
+# 2 for Figure S7. The excitatory input is reached first by PD motion (Figure 1A), so for a
+# velocity v (deg/s, positive PD) the inhibitory input sees each passing dt_arm = DPHI / v later
+# (earlier for ND). The computation follows the paper's code (BLM/*.m at commit 100bb2f): the
+# linear response over one temporal period P = LAMBDA/|v| is the periodic sum of the
+# kernels, sum_k f_exc(t + kP) - A f_inh(t + kP - dt_arm), and the response is the time mean of
+# its positive part over the period.
+#
+# Weight of a passing. The Methods give c(t, x) = C0 sum_n delta(x - n lambda - v t) with "C0 set
+# to be 1 second"; a constant in seconds makes the stimulus dimensionless only if each passing
+# is a unit-area impulse in time, which is what the code computes. That is the main reading
+# (weight="unit"). Taken literally as a spatial delta, a passing filtered by a unit-area
+# spatial filter has area 1/|v| in time; that reading (weight="spatial") multiplies every
+# response at velocity v by 1/|v|, and is shown as a variant.
+
+from scipy.special import erfc, erfcx
+
+LAMBDA = 30.0      # deg, Methods
+DPHI = 5.0         # deg, Methods
+FWHM = 5.0         # deg, Methods (the code's sigmaSpace is this FWHM in units of 5 deg)
+SIGMA = FWHM / (2 * np.sqrt(2 * np.log(2)))
+DT = 5e-5          # s; numerical step (standard choice; the code uses 1e-5 s)
+T_SPAN = 2.0       # s; the periodic sum covers at least this much kernel (the code sums 10
+                   # periods on each side; 2 s is over 15 times the slowest time constant)
 
 
-def _grid(P, max_dt=0.05, min_n=4000):
-    """Time samples over one period P (ms): at least 4000, at most 0.05 ms apart.
-    A standard numerical choice; the code uses 0.01 ms."""
-    n = int(max(min_n, np.ceil(P / max_dt)))
-    return np.arange(n) * (P / n)
+def lowpass(tau, sigma_t=0.0):
+    """First-order lowpass exp(-t/tau)/tau, convolved with a unit-area Gaussian of sd sigma_t
+    (the passing of a point through a Gaussian spatial filter), as in the code's gaussTail form."""
+    if sigma_t == 0.0:
+        return lambda t: np.where(t >= 0, np.exp(-np.clip(t, 0, None) / tau) / tau, 0.0)
 
-
-def exp_kernel(tau):
-    """First-order lowpass kernel exp(-t/tau)/tau, zero for t < 0 (Methods)."""
     def f(t):
+        # exponentially modified Gaussian, unit area; erfc(z) e^a = erfcx(z) e^(-t^2 / 2 sd^2)
+        # for z > 0, which avoids overflow when the passing is slow
         t = np.asarray(t, float)
-        return np.where(t >= 0, np.exp(-np.clip(t, 0, None) / tau) / tau, 0.0)
+        z = (sigma_t / tau - t / sigma_t) / np.sqrt(2)
+        out = np.empty_like(t)
+        pos = z > 0
+        out[pos] = 0.5 * erfcx(z[pos]) * np.exp(-t[pos] ** 2 / (2 * sigma_t ** 2)) / tau
+        a = sigma_t ** 2 / (2 * tau ** 2) - t[~pos] / tau
+        out[~pos] = 0.5 * erfc(z[~pos]) * np.exp(a) / tau
+        return out
     return f
 
 
-def gamma_mix_kernel(p, tau1, tau2):
-    """p t/tau1^2 exp(-t/tau1) + (1-p) t/tau2^2 exp(-t/tau2), zero for t < 0
-    (Methods, Toy BL models, for Figure S7)."""
+def delay(tau, sigma_t):
+    """Pure delay delta(t - tau), seen through a Gaussian spatial filter (sd sigma_t in time)."""
+    return lambda t: np.exp(-(t - tau) ** 2 / (2 * sigma_t ** 2)) / (sigma_t * np.sqrt(2 * np.pi))
+
+
+def rise(p, tau1, tau2):
+    """p (t/tau1^2) e^(-t/tau1) + (1 - p)(t/tau2^2) e^(-t/tau2) (Methods, Figure S7)."""
     def f(t):
-        t = np.clip(np.asarray(t, float), 0, None)
-        return p * t / tau1 ** 2 * np.exp(-t / tau1) + (1 - p) * t / tau2 ** 2 * np.exp(-t / tau2)
+        tt = np.clip(t, 0, None)
+        return p * tt / tau1 ** 2 * np.exp(-tt / tau1) + (1 - p) * tt / tau2 ** 2 * np.exp(-tt / tau2)
     return f
 
 
-def exgauss_kernel(tau, sigma_t):
-    """The exponential kernel convolved with a unit-area Gaussian of width sigma_t
-    (ms): the response of a lowpass input with a Gaussian spatial filter to one
-    passing point. Same expression as the code's gaussTail form."""
-    from scipy.special import log_ndtr
+def bl_mean_response(v, make_exc, make_inh, A, periodic=True, gaussian=False, weight="unit"):
+    """Mean rectified response at velocity v (deg/s; v > 0 is PD).
 
-    def f(t):
-        t = np.asarray(t, float)
-        return np.exp(log_ndtr(t / sigma_t - sigma_t / tau) + sigma_t ** 2 / (2 * tau ** 2) - t / tau) / tau
-    return f
-
-
-def bl_mean_response(v, f_exc, f_inh, A, tau_max, M=None):
-    """Mean of R(S_exc - A S_inh) over one temporal period, for a periodic train of
-    points (period 30 deg) moving at v deg/s. f_exc and f_inh are each input's
-    response to one passing point (per ms). M=None sums the train until the
-    kernels have decayed, the Methods' infinite sum; an integer M sums
-    k = -M..M, as the code does with M = 10."""
-    P = PERIOD / abs(v) * 1000.0
-    dT = SPACING / v * 1000.0
-    t = _grid(P)
-    if M is None:
-        n_past = int(np.ceil(40 * tau_max / P)) + int(abs(dT) / P) + 3
-        ks = range(-3, n_past + 1)
+    make_exc, make_inh: functions of sigma_t (the temporal sd of a passing through the spatial
+    filter, 0 without one) returning the kernel as a function of t in seconds.
+    periodic=False is the isolated point of Figure S1C-D: one passing, and the response is
+    integrated over time (the time mean over any fixed window that holds the response, up to a
+    constant common to all velocities).
+    """
+    sigma_t = SIGMA / abs(v) if gaussian else 0.0
+    f_exc, f_inh = make_exc(sigma_t), make_inh(sigma_t)
+    dt_arm = DPHI / v
+    if periodic:
+        P = LAMBDA / abs(v)
+        t = np.arange(0, P, DT)
+        M = int(np.ceil(T_SPAN / P)) + 1
+        lin = np.zeros_like(t)
+        for k in range(-M, M + 1):
+            lin += f_exc(t + k * P) - A * f_inh(t + k * P - dt_arm)
+        r = np.maximum(lin, 0).mean()
     else:
-        ks = range(-M, M + 1)
-    lin = np.zeros_like(t)
-    for k in ks:
-        lin += f_exc(t + k * P) - A * f_inh(t + k * P - dT)
-    return float(np.mean(np.maximum(lin, 0.0)))
+        t = np.arange(-1.0, T_SPAN + 1.0, DT)
+        lin = f_exc(t) - A * f_inh(t - dt_arm)
+        r = np.maximum(lin, 0).sum() * DT
+    return r / abs(v) if weight == "spatial" else r
 
 
-def bl_isolated_response(v, f_exc, f_inh, A, tau_max, per_passage=False):
-    """Response to a single point moving at v deg/s: the time integral of the
-    rectified response, which is the mean over any fixed window holding the whole
-    response, up to a constant. per_passage=True divides it by the time the point
-    takes to cross one spatial period (30 deg / v), the scale of the periodic model."""
-    dT = SPACING / v * 1000.0
-    t = np.arange(min(0.0, dT) - 50.0, max(0.0, dT) + 40 * tau_max, 0.02)
-    lin = f_exc(t) - A * f_inh(t - dT)
-    integral = float(np.sum(np.maximum(lin, 0.0)) * 0.02)
-    return integral / (PERIOD / abs(v) * 1000.0) if per_passage else integral
-
-
-def _gauss_space(x, sigma):
-    return np.exp(-0.5 * (x / sigma) ** 2) / (np.sqrt(2 * np.pi) * sigma)
-
-
-def pure_delay_mean_response(v, delay, A, sigma_space=SIGMA_SPACE):
-    """Pure-delay BL model with Gaussian spatial filters (Figure 1B-D; Methods):
-    S_exc(t) = sum_n G(v t - 30 n), S_inh(t) = sum_n G(v (t - delay) - 30 n - 5),
-    with G a unit-area Gaussian in space; mean of R(S_exc - A S_inh) over a period.
-    Times in ms."""
-    P = PERIOD / abs(v) * 1000.0
-    t = _grid(P)
-    vs = v / 1000.0
-
-    def comb(x):
-        x = np.mod(x + PERIOD / 2, PERIOD) - PERIOD / 2
-        return sum(_gauss_space(x - n * PERIOD, sigma_space) for n in range(-2, 3))
-
-    lin = comb(vs * t) - A * comb(vs * (t - delay) - SPACING)
-    return float(np.mean(np.maximum(lin, 0.0)))
-
-
-def pure_delay_isolated_response(v, delay, A, sigma_space=SIGMA_SPACE):
-    """As pure_delay_mean_response, for one point: the time integral of the rectified response."""
-    vs = v / 1000.0
-    width = 8 * sigma_space / abs(vs)
-    dT = SPACING / vs
-    t = np.linspace(min(0, dT) - width, max(0, dT) + delay + width, 40000)
-    lin = _gauss_space(vs * t, sigma_space) - A * _gauss_space(vs * (t - delay) - SPACING, sigma_space)
-    return float(np.sum(np.maximum(lin, 0.0)) * (t[1] - t[0]))
+def tuning(velocities, make_exc, make_inh, A, **kw):
+    return np.array([bl_mean_response(v, make_exc, make_inh, A, **kw) for v in velocities])
 
 
 def log_center_of_mass(v, r):
-    """Velocity at the log-velocity center of mass, exp(sum r log v / sum r), with
-    negative r set to 0 (claims file, method T; used for the models as well)."""
+    """exp(sum R log v / sum R), negative R set to 0 (claims file, method T)."""
     r = np.clip(np.asarray(r, float), 0, None)
     return float(np.exp(np.sum(r * np.log(v)) / np.sum(r)))
 
 
-# ---------------------------------------------------------------------------
-# Circuit model for T4 (claims file, method M; paper, Methods, "Circuit models
-# for T4 neurons", "Synthetic filters", "Smoothing measured temporal filters";
-# code CircuitModel/ at the commit above). Parameters are the defaults of
-# SetModelParameters.m unless stated.
-# ---------------------------------------------------------------------------
-TIMING_REPO = ("https://raw.githubusercontent.com/ClarkLabCode/TimingModels/"
-               "100bb2f52cb9628477c3883e4b17774b0b244e67/CircuitModel/")
-DT = 1 / 240          # s (claims file, method M; code p.dt)
-DX = 0.5              # deg (code p.dx)
-X_EXTENT = 360.0      # deg (code p.xExtent)
-T_ON = 5.0            # s of motion, all of it averaged (code p.tOn, p.tAv = 0)
-FWHM_BLUR = 5.7       # deg (Methods)
-PR_SPACING = 5.0      # deg (Methods, Delta)
-E_EXC, E_INH = 60.0, -30.0   # code p.V2 and p.V1 = p.V3; the Methods give no values
-MODEL_VELOCITIES = 2.0 ** np.arange(3, 9.0001, 0.1)   # code logV = 3:0.1:9
+def trough_velocity(v, r, rtol=1e-9):
+    """Velocity of the smallest response. When several sampled velocities tie at the minimum
+    (a run of exact zeros after rectification), the tie is broken by the centre of the first
+    run of tied values (the run at the lowest velocities), and the run's bounds are returned
+    too. This tie-break is a choice made here: the claim's criterion does not settle it."""
+    r = np.asarray(r)
+    tied = r <= r.min() + rtol * max(r.max(), 1e-300)
+    idx = np.flatnonzero(tied)
+    first_run = [idx[0]]
+    for i in idx[1:]:
+        if i == first_run[-1] + 1:
+            first_run.append(i)
+        else:
+            break
+    centre = v[first_run[len(first_run) // 2]] if len(first_run) % 2 else \
+        0.5 * (v[first_run[len(first_run) // 2 - 1]] + v[first_run[len(first_run) // 2]])
+    return float(centre), float(v[first_run[0]]), float(v[first_run[-1]]), int(len(idx))
 
 
-def load_filter_file(name="filterData_250ms_deconv_20220206.mat"):
-    """The paper's averaged, deconvolved kernels from its code repository at the
-    pinned commit, read into memory. Returns (dict name -> kernel at 30 Hz, dt in s)."""
-    import io
-    r = requests.get(TIMING_REPO + name, timeout=120)
+# ---------------------------------------------------------------- circuit model (variant only)
+# The circuit-model claims take, in their main reading, kernels extracted from the dataset, which
+# cannot be extracted (no stimulus). As the claims file's variant, the model is run here on the
+# averaged, already deconvolved kernels the paper's code ships (CircuitModel/filterData_*ms_
+# deconv_20220206.mat at commit 100bb2f), following CircuitModel/*.m: Laguerre smoothing (5
+# functions, alpha 0.2), pchip interpolation to 1/240 s over 1 s, unit l2 norm; Gaussian spatial
+# filters FWHM 5.7 deg on a 0.5 deg grid; inputs 5 deg apart (Mi9 on the ND side, Mi4 and CT1 on
+# the PD side); reversal potentials -30 (Mi9, Mi4, CT1) and +60 (Mi1, Tm3), g_leak 1; calcium the
+# half-square of V_m; ON bars 5 deg wide, period 30 deg, contrast 1 on 0, for 5 s from rest; the
+# response is the mean over time and space (SetModelParameters.m, MakeModelFilters.m,
+# LoadAndUpsampleMeasuredTemporalFilters.m, ComputeSynapticModelResponseWithMeasuredFilters.m,
+# MovingBars.m, GenerateMeasuredFilterMovingBarTimingFigures.m). These are outside inputs.
+
+import io
+
+from scipy.interpolate import PchipInterpolator
+
+CODE_COMMIT = "100bb2f52cb9628477c3883e4b17774b0b244e67"
+CODE_RAW = f"https://raw.githubusercontent.com/ClarkLabCode/TimingModels/{CODE_COMMIT}/CircuitModel/"
+SIM_DT = 1 / 240      # s, Methods (Numerical methods)
+SIM_DX = 0.5          # deg, Methods
+BAR_WIDTH, BAR_PERIOD = 5.0, 30.0
+SHIFT = int(np.floor(5 / SIM_DX))   # input spacing in samples, as the code computes it
+V_CODE = 2.0 ** np.arange(3, 9.0001, 0.1)   # the code's velocities, deg/s
+
+
+def load_code_kernels(tau_ms=250):
+    """The averaged kernels of the paper's code, by name (Mi1, Tm3, Mi4, CT1, Mi9, Mi1_Slo, ...)."""
+    r = requests.get(CODE_RAW + f"filterData_{tau_ms}ms_deconv_20220206.mat", timeout=60)
     r.raise_for_status()
-    with h5py.File(io.BytesIO(r.content), "r") as m:
-        names = ["".join(chr(c) for c in m[ref][()].ravel()) for ref in m["filterList"][()].ravel()]
-        mat = m["filterMat"][()]          # (filters, lags): MATLAB's lags x filters, transposed by HDF5
-        dt = float(m["dtFilter"][()].ravel()[0])
-    return {n: mat[i].astype(float) for i, n in enumerate(names)}, dt
+    with h5py.File(io.BytesIO(r.content), "r") as f:
+        names = ["".join(chr(c) for c in f[ref][()].ravel()) for ref in f["filterList"][()].ravel()]
+        mat = f["filterMat"][()]
+        t_sec = f["tSec"][()].ravel()
+    return {n: mat[i] for i, n in enumerate(names)}, t_sec
 
 
-def laguerre_functions(n, order=5, a=0.2):
-    """Discrete Laguerre functions, ported from utils/getLaguerrePolys.m (five
-    functions, alpha 0.2: Methods, Smoothing measured temporal filters)."""
+def laguerre_basis(n, order=5, a=0.2):
+    """Port of getLaguerrePolys.m (discrete Laguerre functions)."""
     L = np.zeros((n, order))
-    L[0, 0] = np.sqrt(1 - a)
+    x = np.zeros(n)
+    x[0] = 1
+    L[0, 0] = np.sqrt(1 - a) * x[0]
     for j in range(1, order):
         L[0, j] = np.sqrt(a) * L[0, j - 1]
     for t in range(1, n):
-        L[t, 0] = np.sqrt(a) * L[t - 1, 0]
+        L[t, 0] = np.sqrt(a) * L[t - 1, 0] + np.sqrt(1 - a) * x[t]
         for j in range(1, order):
             L[t, j] = np.sqrt(a) * L[t - 1, j] + np.sqrt(a) * L[t, j - 1] - L[t - 1, j - 1]
     return L
 
 
-def model_kernel(raw, dt_raw):
-    """Smooth a measured, already deconvolved kernel by projection on five Laguerre
-    functions, interpolate it to 1/240 s over 1 s with pchip and give it unit l2
-    norm (utils/LoadAndUpsampleMeasuredTemporalFilters.m with the options of
-    GenerateMeasuredFilterMovingBarTimingFigures.m: no second deconvolution, pchip)."""
-    from scipy.interpolate import PchipInterpolator
-    L = laguerre_functions(len(raw))
+def prepare_kernel(raw, t_sec):
+    """Laguerre projection, pchip interpolation to 1/240 s over [0, 1) s, unit l2 norm."""
+    L = laguerre_basis(len(raw))
     smooth = L @ (L.T @ raw)
-    t_raw = np.arange(len(raw)) * dt_raw
-    t = np.arange(0, 1 - 1e-12, DT)
-    f = PchipInterpolator(t_raw, smooth)(t)
-    return f / np.linalg.norm(f)
+    t = np.arange(0, 1 - SIM_DT / 2, SIM_DT)
+    k = PchipInterpolator(t_sec, smooth)(t)
+    return k / np.linalg.norm(k)
 
 
-def synthetic_kernel(tau, highpass):
-    """Second-order lowpass f(t) = 2 tau^-3/2 t exp(-t/tau), or its derivative
-    g(t) = 2 tau^-3/2 (tau - t) exp(-t/tau), at 1/240 s over 1 s, with unit l2
-    norm (Methods, Synthetic filters; tau in s)."""
-    t = np.arange(0, 1 - 1e-12, DT)
-    f = 2 * tau ** -1.5 * ((tau - t) if highpass else t) * np.exp(-t / tau)
-    return f / np.linalg.norm(f)
+def synthetic_kernel(tau, highpass=False):
+    """Second-order low- or highpass filter of the Methods (Synthetic filters), unit l2 norm."""
+    t = np.arange(0, 1 - SIM_DT / 2, SIM_DT)
+    k = (tau - t) * np.exp(-t / tau) if highpass else t * np.exp(-t / tau)
+    return k / np.linalg.norm(k)
 
 
-def _spatial_kernel():
-    s = FWHM_BLUR / (2 * np.sqrt(2 * np.log(2)))
-    x = np.arange(0, X_EXTENT, DX)
-    xc = np.where(x >= X_EXTENT / 2, x - X_EXTENT, x)    # centred on 0, circular
-    return np.exp(-xc ** 2 / (2 * s ** 2)) / np.sqrt(2 * np.pi * s ** 2) * DX
+def _blur_kernel(n):
+    sigma = 5.7 / (2 * np.sqrt(2 * np.log(2)))
+    x = (np.arange(n) - n // 2) * SIM_DX
+    g = np.exp(-x ** 2 / (2 * sigma ** 2)) / np.sqrt(2 * np.pi * sigma ** 2) * SIM_DX
+    return np.roll(g, -(n // 2))   # centred at index 0, for circular convolution
 
 
-def _bars(v, sign):
-    """Light 5 deg bars, period 30 deg, contrast 1 on 0 (code stimuli/MovingBars.m),
-    moving toward +x (sign +1, PD) or -x (sign -1, ND). Array (time, space)."""
-    t = np.arange(0, T_ON - 1e-12, DT)[:, None]
-    x = np.arange(0, X_EXTENT, DX)[None, :]
-    return (np.mod(v * t - sign * x, 30.0) < 5.0).astype(float)
+def circuit_response(v, kernels, gains, t_on=5.0):
+    """Mean calcium response to ON bars moving at v deg/s (v > 0 is PD) over one spatial period.
+
+    kernels: dict with Mi9, Mi1, Tm3, Mi4, CT1 arrays; gains: dict with the same keys.
+    One spatial period (30 deg) on a circular grid gives the same mean as the code's 360 deg.
+    """
+    t = np.arange(0, t_on - SIM_DT / 2, SIM_DT)
+    x = np.arange(0, BAR_PERIOD, SIM_DX)
+    stim = (np.mod(abs(v) * t[:, None] - np.sign(v) * x[None, :], BAR_PERIOD) < BAR_WIDTH).astype(float)
+    blur = np.real(np.fft.ifft(np.fft.fft(stim, axis=1) * np.fft.fft(_blur_kernel(len(x)))[None, :], axis=1))
+    nt = len(t)
+    m = 1 << int(np.ceil(np.log2(nt + 240)))
+    B = np.fft.rfft(blur, m, axis=0)
+
+    def filt(k):
+        return np.fft.irfft(B * np.fft.rfft(k, m)[:, None], m, axis=0)[:nt]
+
+    r9 = np.roll(filt(kernels["Mi9"]), +SHIFT, axis=1)
+    r1 = filt(kernels["Mi1"])
+    r3 = filt(kernels["Tm3"])
+    r4 = np.roll(filt(kernels["Mi4"]), -SHIFT, axis=1)
+    rc = np.roll(filt(kernels["CT1"]), -SHIFT, axis=1)
+    relu = lambda z: np.maximum(z, 0)
+    g9, g1, g3 = gains["Mi9"] * relu(-r9), gains["Mi1"] * relu(r1), gains["Tm3"] * relu(r3)
+    g4, gc = gains["Mi4"] * relu(r4), gains["CT1"] * relu(rc)
+    num = -30 * g9 + 60 * (g1 + g3) - 30 * (g4 + gc)
+    den = 1 + g9 + g1 + g3 + g4 + gc
+    return float(np.mean(relu(num / den) ** 2))
 
 
-def circuit_response(v, inputs, periodic_domain=True):
-    """Mean calcium response of the T4 circuit model to light bars at v deg/s, in
-    the PD and the ND. `inputs` is a list of (kernel, gain, offset, polarity, kind):
-    offset -1 for the ND-side input (Mi9, read at x - 5 deg), 0 centred, +1 for
-    PD-side inputs (Mi4, CT1, read at x + 5 deg); polarity +1 for ON inputs and -1
-    for Mi9 (OFF); kind 'exc' or 'inh'. Each input is gain * R(polarity * kernel *
-    blurred stimulus); V = sum(g E) / (1 + sum g); calcium = R(V)^2, averaged
-    over the 5 s and over space
-    (models/ComputeSynapticModelResponseWithMeasuredFilters.m)."""
-    from scipy.signal import fftconvolve
-    sk = np.fft.rfft(_spatial_kernel())
-    shift = int(np.floor(PR_SPACING / DX))
-    out = []
-    for sign in (+1, -1):
-        stim = _bars(v, sign)
-        blur = np.fft.irfft(np.fft.rfft(stim, axis=1) * sk[None, :], n=stim.shape[1], axis=1)
-        if periodic_domain:
-            # The bars repeat every 30 deg and every operation is shift-invariant, so the
-            # response repeats too: its spatial mean over 360 deg equals that over the
-            # first 30 deg (60 samples). Exact, and twelve times faster.
-            blur = blur[:, : int(30.0 / DX)]
-        num = np.zeros_like(blur)
-        den = np.ones_like(blur)
-        for kernel, gain, offset, polarity, kind in inputs:
-            if gain == 0:
-                continue
-            r = fftconvolve(blur, kernel[:, None], axes=0)[: blur.shape[0]]
-            r = np.roll(r, -offset * shift, axis=1)
-            g = gain * np.maximum(polarity * r, 0.0)
-            num += g * (E_EXC if kind == "exc" else E_INH)
-            den += g
-        vm = num / den
-        out.append(float(np.mean(np.maximum(vm, 0.0) ** 2)))
-    return out
+def circuit_tuning(kernels, gains, velocities=V_CODE):
+    pd_ = np.array([circuit_response(v, kernels, gains) for v in velocities])
+    nd = np.array([circuit_response(-v, kernels, gains) for v in velocities])
+    return pd_, nd
 
 
-def circuit_tuning(inputs, velocities=MODEL_VELOCITIES, periodic_domain=True):
-    """PD and ND tuning curves of the circuit model over the code's velocities."""
-    r = np.array([circuit_response(v, inputs, periodic_domain) for v in velocities])
-    return r[:, 0], r[:, 1]
-
-
-def measured_inputs(k, mi1="Mi1", tm3="Tm3", mi4="Mi4", ct1="CT1", mi9="Mi9",
-                    g_mi4=0.15, g_ct1=0.15, g_mi9=0.3, g_exc=0.1):
-    """Inputs of the data-driven model from a dict of model kernels. The defaults are
-    the parallel model (code gMi4 = gCT1 = 0.15, so g_inh = 0.3 (Mi9 + (Mi4 + CT1)/2));
-    the three-input model is g_mi4=0.3, g_ct1=0 (Methods; claims file, method M).
-    Mi1 and Tm3 each take g_exc / 2 (code gMi1 = gTm3 = 0.05)."""
-    return [(k[mi9], g_mi9, -1, -1, "inh"),
-            (k[mi1], g_exc / 2, 0, +1, "exc"),
-            (k[tm3], g_exc / 2, 0, +1, "exc"),
-            (k[mi4], g_mi4, +1, +1, "inh"),
-            (k[ct1], g_ct1, +1, +1, "inh")]
+THREE_INPUT = dict(Mi9=0.3, Mi1=0.05, Tm3=0.05, Mi4=0.3, CT1=0.0)
+CT1_DELAYED = dict(Mi9=0.3, Mi1=0.05, Tm3=0.05, Mi4=0.0, CT1=0.3)
+PARALLEL = dict(Mi9=0.3, Mi1=0.05, Tm3=0.05, Mi4=0.15, CT1=0.15)
