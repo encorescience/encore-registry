@@ -715,6 +715,25 @@ findings:
     in the 13th (BAYLORZJA08, 2021-12-12) the one photostimulation trial has no pole times. As PhotostimulationType
     only marks stimulated trials, which epoch was stimulated in these files cannot be read, and they drop out of
     the Figure 5 analysis.
+- kind: metadata_insufficient
+  about: data
+  severity: major
+  found: on_prompt
+  notebook: earlier_findings.ipynb
+  output: earlier-finding-3
+  statement: Units are recorded over part of a session only, and the files do not say over which trials. 585 of the
+    1,701 unit rows of the task files span less than half of their file's trials; within their span they fire at a
+    median of 41.9 Hz, and outside it they have no spike in a median of 252 trials. The units table holds only spike
+    times and per-spike trial ids, so a unit's trials can be read only from its first and last spike.
+- kind: format_error
+  about: data
+  severity: minor
+  found: on_prompt
+  notebook: earlier_findings.ipynb
+  output: earlier-finding-6
+  statement: The electrodes references of the SpikeEventSeries in analysis point past the end of the electrodes table
+    in all 289 files (372 of 1,966 series). In 288 files the largest reference equals the number of rows, and no series
+    refers to row 0, so the references look like 1-based electrode ids where NWB expects 0-based row indices.
 verifications:
 - date: '2026-12-11'
   kind: agent
@@ -1357,3 +1376,157 @@ verifications:
       it, because the split fails only under readings that are themselves assumptions.'
     response: Outcome changed from reproduced to partially_reproduced and the proposal removed. The conclusion (cell
       49), the summary, the entry README and the claim's notes now give partially reproduced.
+reconciliation:
+  earlier: zhu-2023-01
+  date: '2026-12-11'
+  blind: true
+  findings:
+  - finding: 1
+    status: still_present
+    now: 6
+    note: Finding 6 of zhu-2023-02 reports the same gap, no CCF position or lobule for any unit, with only spike times
+      and trials in the units table and one craniotomy coordinate and depth per file.
+  - finding: 2
+    status: still_present
+    now: 7
+    note: Finding 7 of zhu-2023-02 lists the same missing parts, the ALM recordings, the behaviour-only mapping sessions,
+      the videos, the anatomy and the second Sim1 mouse. The missing lick times are stated in its notes on ed8cd-reaction-ignore.
+  - finding: 3
+    status: still_present
+    now: 16
+    note: 585 of 1,701 unit rows of the task files (34.4%; the earlier record gives 37%) span less than half of their
+      file's trials, firing at a median 41.9 Hz within the span and not at all in a median of 252 other trials, and the
+      units table has no column giving a unit's trials (earlier_findings.ipynb, finding 3).
+  - finding: 4
+    status: still_present
+    now: 3
+    note: Finding 3 of zhu-2023-02 reports the ALM photoinhibition description of PhotostimulationType and that the epoch
+      must be read from the laser trace, and its finding 15 the files whose trace has no reading. experiment_description
+      still disagrees with the trial tables on photostimulation in 50 task files (earlier_findings.ipynb, finding 4).
+  - finding: 5
+    status: still_present
+    now: 5
+    note: Finding 5 of zhu-2023-02 reports the same two scales of the laser_power trace, near 0.14 in 50 task files of
+      eight mice and near 1.7 in 98, against the 0.8 to 1.2 mW of the Methods.
+  - finding: 6
+    status: still_present
+    now: 17
+    note: 372 of 1,966 SpikeEventSeries, in all 289 files, refer past the end of their electrodes table; in 288 files the
+      largest reference equals the number of rows and none refers to row 0 (earlier_findings.ipynb, finding 6).
+  - finding: 7
+    status: still_present
+    now: 10
+    note: Finding 10 of zhu-2023-02 reports the two undocumented CueTime columns and the 1.2 s delay. The other parts
+      hold too, the outcome columns described by their names, no units-table column for the unit or spike kind, the
+      first CueTime column NaN in 3,850 trials and 14.8% of trials with a sample or delay epoch other than 1.3 s (earlier_findings.ipynb,
+      findings 7 and 8).
+  - finding: 8
+    status: still_present
+    now: 8
+    note: Finding 8 of zhu-2023-02 reports the same counts against the paper's (1,451 cells and 264 files against 1,366
+      units and 271 sessions). BAYLORNL58Z still has 0 copies of Pcp2-cre in its genotype, with 17 files and 86 SS series
+      (earlier_findings.ipynb, findings 7 and 8).
+  - finding: 9
+    status: still_present
+    now: 12
+    note: Finding 12 of zhu-2023-02 asks the authors which units and trials enter the Figure 2e counts, the question the
+      earlier one asks; it does not mention that units are recorded over part of the session.
+  - finding: 10
+    status: still_present
+    now: 11
+    note: Finding 11 of zhu-2023-02 asks the same question, which recordings, units and regions make up the 88 neurons of
+      Figure 5c, having found 10 cells under its main reading.
+  - finding: 11
+    status: still_present
+    now: 12
+    note: Finding 12 of zhu-2023-02 also asks what normalisation was used for the CS z-scores of Figure 7c; it found, as
+      the earlier attempt did, that k = 2 has the largest silhouette with one cell split off.
+  outcomes:
+  - claim: ed2ei-functional-alm-input
+    earlier: blocked
+    cause: reading
+    choice: With no unit positions in the files, whether units may be placed in regions by the lobule their recording
+      craniotomy targeted; the earlier attempt blocked the claim, this attempt placed them so (region reading b).
+    note: The earlier attempt blocked the claim as metadata_insufficient for lack of unit positions. This attempt assigned
+      the 236 cells of the one Sim1 mouse to regions by recording site and found the Kruskal-Wallis test significant with
+      the 4 mW trials (P = 0.0055) but not the conjunction pairwise tests (P = 0.12 and 0.22); under region reading a
+      every test holds.
+    confidence: high
+  - claim: fig2e-selective-counts
+    earlier: reproduced
+    cause: error
+    error_in: this
+    note: This attempt tests each unit on every trial of its file (zhu2023.py, correct_masks and unit_epoch_table, cell
+      claim:fig2e-selective-counts) and finds 27, 101 and 271; the earlier one used each unit's trials from its first to
+      its last spike and found 40, 127 and 388, and 25, 96 and 265 over all trials. A third of the unit rows fire at a
+      median 41.9 Hz within their span and not at all in a median of 252 other trials (earlier_findings.ipynb, finding
+      3), so these trials were not recorded and count here as zero rates, a data problem this attempt did not check.
+    supports: reproduced
+    confidence: medium
+  - claim: fig2e-selectivity-dynamics
+    earlier: partially_reproduced
+    cause: reading
+    choice: With no unit positions in the files, whether part 3 may be tested with units placed in regions by the lobule
+      their recording craniotomy targeted; the earlier attempt left it untested, this attempt tested it so.
+    note: The earlier attempt found parts 1 and 2 under T a with the claim's seed (sample peak 5.77 Hz against 2.23 Hz
+      late in the delay; delay peak at 2.405 s) and left part 3 untested. This attempt found all three under T b (part
+      3, 27 of 399 conjunction-site cells delay-selective against 62 of 1,052); under T a its parts 1 and 2 fail (3.77
+      against 6.66 Hz; peak at 2.29 s), as its sample-selective and delay-selective cells come from all trials of each
+      file (see fig2e-selective-counts).
+    confidence: medium
+  - claim: fig2e-response-collapse
+    earlier: partially_reproduced
+    cause: reading
+    choice: With no unit positions in the files, whether the lobule part may be tested with units placed in the lobule
+      their recording craniotomy targeted; the earlier attempt left it untested, this attempt tested it so.
+    note: The first two parts agree, late-delay selectivity 7.64 Hz falling to 1.15 Hz with 47% of delay-and-response
+      selective neurons inverting in the earlier attempt, 6.20 Hz to 0.51 Hz and 47% in this one. The earlier attempt
+      found response-selective units at 9 of 10 recording sites but did not test the lobule part; this one found them at
+      the sites of all 6 sampled lobules.
+    supports: reproduced
+    confidence: high
+  - claim: ed6a-fraction-conjunction
+    earlier: blocked
+    cause: reading
+    choice: With no unit positions in the files, whether units may be placed in regions by the lobule their recording
+      craniotomy targeted; the earlier attempt blocked the claim, this attempt placed them so (region reading b).
+    note: The earlier attempt blocked the claim and showed, as a variant, 16 of 175 delay-selective units at the lobule
+      VII site against 15 of 228 at the lobule IV/V site (P = 0.44). This attempt, by recording site, found 26 of 399 at
+      conjunction sites against 75 of 1,052 elsewhere (P 0.68 to 0.98) and no reading with P < 0.05.
+    confidence: high
+  - claim: fig3c-selectivity-conjunction
+    earlier: blocked
+    cause: reading
+    choice: With no unit positions in the files, whether units may be placed in regions by the lobule their recording
+      craniotomy targeted; the earlier attempt blocked the claim, this attempt placed them so (region reading b).
+    note: The earlier attempt blocked the claim as metadata_insufficient. This attempt, by recording site, found 26, 38
+      and 37 delay-selective cells against 73, 20 and 41, and a Kruskal-Wallis P of 0.84 (no reading below 0.05).
+    confidence: high
+  - claim: fig7b-ss-selectivity
+    earlier: blocked
+    cause: reading
+    choice: With no unit positions in the files, whether Purkinje cells may be placed in regions by the lobule their recording
+      craniotomy targeted; the earlier attempt blocked the claim, this attempt placed them so (region reading b).
+    note: The earlier attempt blocked the claim and showed, over all 31 Purkinje cells with SS delay selectivity, 10.08
+      Hz in correct trials (P < 0.0001) and -3.96 Hz in error trials (P = 0.13), -5.53 Hz (P = 0.022) with at least 4
+      error trials. This attempt, with 8 cells at conjunction sites, found 10.55 Hz (P = 0.0037) and -7.45 Hz (P = 0.25);
+      under region reading a, with 16 to 20 cells, both tests hold with E b.
+    confidence: high
+  - claim: fig7b-cs-no-selectivity
+    earlier: blocked
+    cause: reading
+    choice: With no unit positions in the files, whether Purkinje cells may be placed in regions by the lobule their recording
+      craniotomy targeted; the earlier attempt blocked the claim, this attempt placed them so (region reading b).
+    note: The earlier attempt blocked the claim with fig7b-ss-selectivity; its variant over all 31 cells gave CS selectivity
+      in error trials of 0.16 Hz (P = 0.049), and 0.18 Hz (P = 0.017) with at least 4. This attempt, with 8 cells, found
+      0.20 Hz in error trials (P = 0.011), so both attempts see CS error-trial selectivity where it was computed.
+    confidence: high
+  - claim: fig7d-cs-types-not-localized
+    earlier: blocked
+    cause: reading
+    choice: With no unit positions in the files, whether Purkinje cells may be placed in regions by the lobule their recording
+      craniotomy targeted; the earlier attempt blocked the claim, this attempt placed them so (region reading b).
+    note: The earlier attempt blocked the claim as metadata_insufficient. This attempt, by recording site, found chi2(10)
+      = 7.834, P = 0.645 over 243 Purkinje cells, and P 0.35 to 0.72 under the other region readings, on six k-means
+      types that the clustering itself does not prefer.
+    confidence: high
