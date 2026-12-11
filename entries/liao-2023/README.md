@@ -14,8 +14,8 @@ the paper, in 495 NWB files.
 | Foraging dominates as the rat approaches the food (1,167 trials, 10 rats) | Reproduced |
 | Rearing is more frequent near the wall | Reproduced |
 | Head-torso yaw velocity is coherent with breathing at 8 to 12 Hz | Reproduced |
-| CW and CCW yaw velocity are locked to breathing in both states; their sum is not | Partially reproduced |
-| The yaw peak lags 11 ms more in foraging than in rearing | Partially reproduced |
+| CW and CCW yaw velocity are locked to breathing in both states; their sum is not | Not reproduced |
+| The yaw peak lags 11 ms more in foraging than in rearing | Partially reproduced (assumption) |
 | Equal numbers of CW and CCW movements in foraging | Reproduced |
 | Pitch velocity shifts by pi relative to breathing between states | Not reproduced |
 | Roll velocity is locked to breathing in foraging only | Reproduced |
@@ -24,13 +24,13 @@ the paper, in 495 NWB files.
 | NL and DN are delayed in rearing; VI timing is unchanged | Reproduced |
 | Neck muscle subgroups fire at distinct phases that shift with state | Not reproduced |
 | All neck muscles are coherent with breathing in both states | Reproduced |
-| SM, CM, SP and BC shift by pi, CT by pi/2 | Not reproduced |
+| SM, CM, SP and BC shift by pi, CT by pi/2 | Not reproduced (assumption) |
 | Orofacial activation phases in foraging and rearing | Not reproduced |
 | VI and NL shift by pi/4, DN by 0.65 pi | Partially reproduced |
 | Bilateral DN activation predominates; unilateral is more common in foraging | Reproduced |
 | DN lags CT in foraging and leads it in rearing | Reproduced |
 | Ipsilateral VI and DN are more active during head turns | Reproduced |
-| Yaw velocity peaks form an inspiratory and an expiratory cluster | Reproduced |
+| Yaw velocity peaks form an inspiratory and an expiratory cluster | Reproduced (assumption) |
 | Inward turns fall in inspiration (16 of 17 rats) | Reproduced |
 | The dependence is weaker in rearing (CCW significant, CW not) | Reproduced |
 | INS and EXP turns differ in radial position, locomotion and turn speed (5, 11, 16 rats) | Reproduced |
@@ -54,7 +54,15 @@ Checks made on the data (notebook, cell tagged `sanity`): counts per rat and ses
 video and thermocouple sampling rates; the time column against the video frames that bound each
 file; coverage of the torso tracking; duplicate breathing traces (none); ranges of every variable
 used; the stored per-rat percentiles against the data; a time-shift contrast for the shared clock
-of breathing and head movement; and that each angular velocity is the derivative of its angle.
+of breathing and head movement; that each angular velocity is the derivative of its angle; and the
+duration of the rising and falling phases of the thermocouple signal, against the polarity the paper
+states. A cell tagged `code-sources` checks the channel map, channel lists and session types used
+here against the authors' repository and prints the script lines the analysis follows.
+
+After the first verification, the Figure 2D claims are judged against a control for the way the
+code splits snippets into CW and CCW (which by itself puts a peak at onset), and the coherence
+claims with breathing are also run with the inspiration onsets as a point process. "(assumption)"
+marks an outcome that rests on a choice the paper leaves open; the attempt record says which.
 
 - `reproduce_liao_2023.ipynb`: the analysis. It streams about 85 GB of the NWB files' main matrix
   (about 15 minutes) and keeps every fourth sample (500 Hz) in memory, then runs every claim.

@@ -318,12 +318,17 @@ class CrossSpec:
         self.s12 = 0.0
         self.m = 0
 
-    def add(self, x, y, starts):
+    def add(self, x, y, starts, y_points=False):
+        """y_points: y is a 0/1 train of events (inspiration onsets), entered as a
+        point process, mean-subtracted per segment and not z-scored, as Chronux
+        coherencycpb treats binned spike counts (claims file, opening comment C,
+        reading b)."""
         if len(starts) == 0:
             return
         idx = starts[:, None] + np.arange(self.n)[None]
         X = taper_ffts(zscore_rows(np.asarray(x, float)[idx]), self.nw, self.k, self.nfft)
-        Y = taper_ffts(zscore_rows(np.asarray(y, float)[idx]), self.nw, self.k, self.nfft)
+        yy = np.asarray(y, float)[idx]
+        Y = taper_ffts(yy if y_points else zscore_rows(yy), self.nw, self.k, self.nfft)
         self.s1 = self.s1 + (np.abs(X) ** 2).sum((0, 1))
         self.s2 = self.s2 + (np.abs(Y) ** 2).sum((0, 1))
         self.s12 = self.s12 + (np.conj(X) * Y).sum((0, 1))  # Chronux: S12 = conj(J1) J2
@@ -336,6 +341,13 @@ class CrossSpec:
         confc = np.sqrt(1 - 0.05 ** (1 / (dof - 1))) if self.m else np.nan
         return dict(C=np.abs(c), phi=np.angle(c), f=self.f, confC=confc, n=self.m,
                     S1=self.s1 / max(self.k * self.m, 1), S2=self.s2 / max(self.k * self.m, 1))
+
+
+def onset_train(onsets, n):
+    """0/1 train with a 1 at each inspiration onset (claims file, opening comment C, reading b)."""
+    t = np.zeros(n, np.float32)
+    t[onsets[onsets < n]] = 1
+    return t
 
 
 def find_peaks_rule(x, height, prominence):
