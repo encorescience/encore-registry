@@ -122,6 +122,15 @@ def paper(body: str) -> tuple[str, list[str]]:
     return key, []
 
 
+READ_AGAIN = "read the claims again"
+
+
+def read_claims(body: str) -> bool:
+    """Whether a request asks for the paper's claims to be read again, where the runner would keep the claims file
+    main has: after a change of model or of the reader's instructions, say. Only the form's own answer counts."""
+    return form(body).get("Claims", "").strip() == READ_AGAIN
+
+
 def name(body: str) -> str:
     """What the runner's chain is given, and reports under: the request's paper when it names one, else its
     dataset's folder (tools/runner/chain.sh takes either)."""
@@ -272,7 +281,7 @@ def board() -> None:
 
 def next_request() -> str:
     """Mark the first queued request running and return its "FOLDER [VERSION]", or "PAPER [VERSION]" when it names
-    a paper, re-validated; "" when none."""
+    a paper, re-validated, with " --read-claims" when it asks for the claims to be read again; "" when none."""
     steer = allowed()
     for issue in order(open_requests()):
         new, _, _ = state(issue, events_of(issue["number"]), steer)
@@ -282,8 +291,10 @@ def next_request() -> str:
         folder = name(issue["body"])
         set_state(issue["number"], "running", {lab["name"] for lab in issue["labels"]})
         comment(issue["number"], f"Started {datetime.now(timezone.utc):%Y-%m-%d %H:%M} UTC on `{folder}`"
-                                 f"{f' ({version})' if version else ''}. The runner comments here when the attempt ends.")
-        return f"{folder} {version}".strip()
+                                 f"{f' ({version})' if version else ''}"
+                                 f"{', reading the claims again' if read_claims(issue['body']) else ''}. "
+                                 "The runner comments here when the attempt ends.")
+        return f"{folder} {version}".strip() + (" --read-claims" if read_claims(issue["body"]) else "")
     return ""
 
 

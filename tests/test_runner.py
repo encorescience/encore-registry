@@ -457,8 +457,9 @@ def test_reading_the_claims_does_not_depend_on_the_version():
     chain = (REPO / "tools" / "runner" / "chain.sh").read_text()
     block = chain[chain.index('if [ -n "$recorded" ]; then\n  :'):chain.index("step author\n")]
     assert "$VERSION" not in block
-    def runs(version, kept, ready="false", deprecated="false"):
+    def runs(version, kept, ready="false", deprecated="false", read=""):
         script = (f'd=x-2020\nVERSION="{version}"\nREPLICATE=""\nrecorded=""\ndeprecated={deprecated}\non_main={ready}\n'
+                  f'READ_CLAIMS={read}\n'
                   f'kept={kept}\n'
                   'is_done(){ return 1; }\nlog(){ :; }\nfetch(){ :; }\nend(){ echo "END $*"; exit 0; }\n'
                   'step(){ echo "RUN $1"; }\nclaims_file(){ echo claims/x-2020.yaml; }\nhere=/nonexistent\n'
@@ -472,6 +473,20 @@ def test_reading_the_claims_does_not_depend_on_the_version():
         assert runs(version, kept="true") == []                                       # main's claims are kept
         assert runs(version, kept="true", ready="true") == []                         # checked claims on main
         assert runs(version, kept="true", deprecated="true")[:2] == ["claims", "claims-check"]
+        assert runs(version, kept="true", ready="true", read="1")[:2] == ["claims", "claims-check"]   # asked to
+
+
+def test_the_chain_takes_read_claims_anywhere_among_its_arguments():
+    chain = (REPO / "tools" / "runner" / "chain.sh").read_text()
+    head = chain[chain.index("READ_CLAIMS=${READ_CLAIMS:-}"):chain.index("STATE=${RUNNER_STATE")]
+    def parsed(*args):
+        script = "set -uo pipefail\n" + head + 'echo "$1|$VERSION|$READ_CLAIMS|$#"'
+        return subprocess.run(["/bin/bash", "-c", script, "chain.sh", *args], capture_output=True, text=True).stdout.strip()
+    assert parsed("gable-2026") == "gable-2026|||1"
+    assert parsed("000147", "0.261124.1906") == "000147|0.261124.1906||2"
+    assert parsed("gable-2026", "--read-claims") == "gable-2026||1|1"
+    assert parsed("000147", "0.261124.1906", "--read-claims") == "000147|0.261124.1906|1|2"
+    assert parsed("--read-claims").startswith("usage:")
 
 
 def test_main_s_claims_are_kept_unless_missing_unready_or_short_of_a_dataset(monkeypatch):

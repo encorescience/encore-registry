@@ -8,6 +8,10 @@ The record stays where it is: claims, attempts, entries and verifications are fi
 
 A dataset can be used by several papers: its own, and later ones that reuse it. A request names a dataset, and the run is then for the dataset's own paper. To test another of its papers, give that paper's DOI or its key in the registry under "Paper". The paper must be one the registry lists for the dataset (`papers/datasets/<key>.yaml`); otherwise the request is marked `invalid`. The runner then starts the chain from the paper, and the queue board shows the paper beside the dataset.
 
+## Reading the claims again
+
+A paper's claims are read once and kept: a later attempt tests the claims file on `main`, whichever version of the dataset it reads. To have them read again, for example after a change of model or of the reader's instructions, choose "read the claims again" under "Claims". The runner then starts the chain with `--read-claims`, and the reader and the claims check run before the author.
+
 ## A request's life
 
 | Label | Meaning | What moves it on |

@@ -66,6 +66,14 @@ def test_a_paper_the_registry_does_not_list_for_the_dataset_makes_the_request_in
     assert rr.state(request, [], STEER)[0] == "invalid"
 
 
+def test_a_request_can_ask_for_the_claims_to_be_read_again():
+    again = body() + "\n### Claims\n\nread the claims again\n"
+    assert rr.read_claims(again) is True
+    assert rr.read_claims(body()) is False                                            # a request from before the field
+    assert rr.read_claims(body() + "\n### Claims\n\nkeep the paper's claims\n") is False
+    assert rr.read_claims(body(why="please read the claims again")) is False          # only the form's answer counts
+
+
 def test_a_request_is_settled_by_an_attempt_on_its_dataset_made_since():
     # Issue 560: wirth-2017 is the paper of CRCNS:hc-21 and hc-12; a chain from hc-21 merged it, and the request for
     # hc-12 stayed open. The sweep closes a request whose dataset an attempt on main has tested since it was made.
