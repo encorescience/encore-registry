@@ -784,6 +784,24 @@ findings:
     Methods describe it, with a 5 ms or 1 ms count, the time at which 1% of 4762 ALM cells increase
     their rate is 12 to 13 ms, against 25.0 +/- 0.8 ms in the paper, and 0.55 to 0.8% of simulated
     cells without any change are marked as go-up cells under 15 ms.
+- kind: methods_unavailable
+  found: on_prompt
+  notebook: earlier_findings.ipynb
+  output: earlier-finding-10
+  statement: Question for the paper's authors. For the session-based analysis, over which period is
+    the 2 spikes/s exclusion computed, which test decides "significant selectivity before the Go
+    cue", and which 129 sessions do the Figure S1 legends count? Neither the paper nor the dandiset
+    states them. The dandiset's ALM files of the stimulation and perturbation experiments number 129
+    only when the duplicated session (finding-duplicate-file) is counted twice; there are 128 sessions.
+- kind: methods_unavailable
+  found: on_prompt
+  notebook: earlier_findings.ipynb
+  output: earlier-finding-11
+  statement: Question for the paper's authors. Which trials enter the logistic regression of Figure
+    7E (perturbation trials only, or control and perturbation trials), and which windows and
+    measures define the onset response and the loss of the Go cue response in Figure 7F (D_go levels
+    in the two windows, or their changes)? Neither the paper nor the dandiset states them, and the
+    choice for Figure 7F decides whether the paper's test finds a correlation.
 verifications:
 - date: 2026-12-11
   kind: agent
@@ -1483,3 +1501,197 @@ verifications:
       the wrong window. That fits the critical definition.
     response: Raised from major to critical, the verifier's rating. It was rated major when the verifier
       reviewed it; the verifier reviewed cell 16 and gave critical.
+reconciliation:
+  earlier: inagaki-2022-01
+  date: 2026-12-11
+  blind: true
+  findings:
+  - finding: 1
+    status: still_present
+    now: 1
+    note: The same two files, sub-HI159/sub-HI159_ecephys+ogen.nwb and
+      sub-HI159/sub-HI159_ses-HI159-090418_ecephys+ogen.nwb, hold session HI159_090418; this attempt
+      finds them identical by SHA-256 and size, the earlier one by spike times and Go cue times.
+  - finding: 2
+    status: still_present
+    now: 6
+    note: Both report that the 6126 LickEarly trials have every outcome flag at 0 and that only the first
+      lick is kept, so stimulation-triggered licks have no direction or trial type (128 trials earlier,
+      173 of 173 code 1 and 2 trials with such a lick now).
+  - finding: 3
+    status: still_present
+    now: 5
+    note: Finding 5 reports the same electrodes table, x, y and z described as mm but holding micrometres
+      in ALM and an undescribed frame in the midbrain. The other parts of the earlier finding are
+      findings 4 (no area per unit, only MB or SC) and 16 (13 sessions with no coordinates for any unit).
+  - finding: 4
+    status: still_present
+    now: 8
+    note: Both find that the PhotostimulationType description of codes 3 to 6 says 600 ms after the Go
+      cue while the activity changes from 0.6 s before it, the earlier attempt on the ALM D_go projection
+      (0.816 against 0.088) and this one on midbrain rates (26.2 against 1.8 spikes/s).
+  - finding: 5
+    status: still_present
+    now: 7
+    note: Both report PhotostimulationType 9, described only as "All other conditions used mainly for
+      exploration", in the midbrain recordings, with the Figure 5G trials not identifiable; the counts
+      differ (9249 trials earlier, 8801 of the midbrain recordings now).
+  - finding: 6
+    status: still_present
+    now: 3
+    note: Both list the same missing data (thalamus, M1 and auditory-task recordings, video and tracking,
+      whole-cell, slice and anatomy data, muscimol sessions), which block 24 of 57 claims in the earlier
+      record and 21 of 57 now.
+  - finding: 7
+    status: still_present
+    now: 10
+    note: Both report the 5607 spikes of session HI208_070519 with trial id 413, one past its 412-row
+      trial table.
+  - finding: 8
+    status: still_present
+    now: 9
+    note: Finding 9 reports the trial start_time and stop_time at 0 in every trial. The earlier finding's
+      second part, non-early-lick trials with a first lick before the Go cue, appears in this attempt
+      only as a deviation of fig2c-ptlower-silencing-licks, where such trials are excluded.
+  - finding: 9
+    status: still_present
+    now: 12
+    note: Finding 12 asks the same question about how selectivity explained and activity explained
+      (Figures 1F, S1I) are computed, on the smoothing; with the 10 ms boxcar both attempts get about
+      40% and 68% (40.2 and 67.7 earlier, 39.9 and 67.6 now).
+  - finding: 10
+    status: still_present
+    now: 18
+    note: earlier_findings.ipynb (cell earlier-finding-10) finds no statement of the rate period, the
+      inclusion test or a session list in the dandiset metadata or any file's texts, and 129 ALM
+      stimulation and perturbation files only with the duplicated session counted twice.
+  - finding: 11
+    status: still_present
+    now: 19
+    note: earlier_findings.ipynb (cell earlier-finding-11) finds nothing in the dandiset that names the
+      trials of the Figure 7E regression or the windows of Figure 7F, and the two attempts chose
+      differently for 7F (outcome fig7f-onset-not-correlated below).
+  - finding: 12
+    status: still_present
+    now: 4
+    note: Finding 4 reports that midbrain units carry only MB or SC, so PPN/MRN cells are not named. This
+      attempt assigns areas from the coordinates read as Allen CCF (ccf-coordinates-link, partially
+      reproduced), which the files do not say they are.
+  outcomes:
+  - claim: fig1-selective-neurons
+    earlier: partially_reproduced
+    cause: label
+    confidence: high
+    note: Both use the same 4762-cell pool and get close counts, 1373 delay-selective and 2111
+      response-selective earlier against 1404 and 2103 now, with no count within tolerance in either;
+      with the 2 spikes/s exclusion the fractions are 0.414 and 0.572 earlier and 0.415 and 0.556 now,
+      the delay fraction outside 10% in both. The earlier attempt called common but weaker selectivity
+      partial; this one applies the criterion's count rule as not reproduced.
+  - claim: fig2g-ptlower-cdresponse-not-dgo
+    earlier: not_reproduced
+    cause: unclear
+    confidence: low
+    note: On 26 sessions in both, the D_go change under silencing differs (earlier 0.883 against 0.681
+      over both trial types, p = 0.029, and lick-left p = 0.016; now 0.882 against 0.790 lick-right, p =
+      0.251, and 0.895 against 0.752 lick-left, p = 0.076), as does the control CD_response change
+      (0.165 and 0.376). Pooling both trial types in this attempt's code, a check run for this
+      reconciliation, gives p = 0.125 (0.054 to 0.179 over five seeds), so the trial-type reading does
+      not explain the difference, and the earlier code was not available to find what does; this
+      attempt's outcome is also seed-sensitive (lick-left p = 0.018 under seed +2000).
+  - claim: figs2g-network-effect
+    earlier: not_reproduced
+    cause: label
+    supports: reproduced
+    confidence: high
+    note: Under reading (a) the numbers are close, PT-lower CD_response lick-right 18.07 to 6.55 and
+      lick-left -45.32 to -25.52 earlier against falls of 11.2 and 17.1 now, other cells falling 14.05
+      and -12.21 earlier against 16.1 and -11.8 now. The earlier attempt read falls as a lower signed
+      projection, so the lick-left PT-lower change toward zero counted as a rise; this attempt signs the
+      change by trial type, the magnitude reading the earlier notes say the legend's "collapsed"
+      suggests, under which both attempts' numbers meet the criterion.
+  - claim: fig5a-fast-go-responses
+    earlier: blocked
+    cause: reading
+    choice: Whether the midbrain units' x, y and z values, which the files describe as mm from bregma,
+      may be read as Allen CCFv3 micrometres to name each unit's area; the earlier attempt did not and
+      blocked the claim as metadata_insufficient, this one did, through a link claim it added
+      (ccf-coordinates-link).
+    confidence: high
+    note: With areas from the coordinates this attempt finds go-up cells under 15 ms in NLL (1 of 5), PRN,
+      MGB (2 of 5) and PPN/MRN at the claim's seed, but NLL has none under seed +2000 and its procedure
+      puts the ALM 1% latency at 12 to 13 ms against the paper's 25 ms. The earlier attempt ran no area
+      analysis.
+  - claim: figs5d-ppn-fast-fraction
+    earlier: blocked
+    cause: reading
+    choice: Whether the midbrain units' x, y and z values, which the files describe as mm from bregma,
+      may be read as Allen CCFv3 micrometres to name each unit's area; the earlier attempt did not and
+      blocked the claim as metadata_insufficient, this one did, through a link claim it added
+      (ccf-coordinates-link).
+    confidence: high
+    note: With the CCF areas this attempt counts 704 PPN/MRN cells, 8.38% of them fast go-up cells
+      against 4.5% in the paper and 0.28% go-down cells against 0.15%; the earlier attempt could not name
+      PPN/MRN cells and ran no count.
+  - claim: fig6b-stimulation-triggers-licks
+    earlier: partially_reproduced
+    cause: random
+    supports: partially_reproduced
+    confidence: high
+    note: The proportions are the same (0.0146 against 0.0391 earlier, 0.015 against 0.039 now, 19 mice),
+      and the bootstrap p lies near the criterion's 0.001, so the draws at the claim's seed decide
+      (earlier 0.003, 0.001 to 0.003 over five seeds; now 0.000, and 0.001 to 0.003 under the other
+      four). With 10,000 iterations this attempt gets 0.0016 at the claim's seed and 0.0008 to 0.0020
+      under the others, just above 0.001 for most.
+  - claim: fig6e-no-lick-and-omitted
+    earlier: not_reproduced
+    cause: label
+    supports: partially_reproduced
+    confidence: high
+    note: Both find the omitted-trial intervals include 0 and the D_go change in stimulation trials
+      without a lick not smaller at 50 ms (0.316 against 0.181 earlier, 0.289 against 0.242 now) and a
+      little smaller at 100 ms (0.214 against 0.246, 0.199 against 0.220). The earlier attempt rated the
+      claim by its failed first part, this one as one part holding and one failing.
+  - claim: figs6n-dgo-predicts-licks
+    earlier: partially_reproduced
+    cause: random
+    confidence: low
+    note: Both find 7 sessions with more than five stimulation-triggered licks; 3 are significant at the
+      earlier claim's seed (2 or 3 over five seeds) and 2 now (1 or 2, of 6 or 7 sessions, over five
+      seeds), and the criterion's partial band is 3 or 5. Which borderline sessions cross p < 0.05
+      depends on the trial split that defines D_go and the bootstrap draws; as the seed ranges only meet
+      at 2, a systematic difference in the D_go projections cannot be ruled out without the earlier
+      code.
+  - claim: figs8c-licks-reduced-after-perturbation
+    earlier: not_reproduced
+    cause: claims_changed
+    supports: reproduced
+    confidence: high
+    note: The criterion was amended after this attempt asked about it (questions/inagaki-2022.yaml). The
+      earlier attempt applied the first measure, a first lick in (T_go + 0.6, T_go + 1.5), to Syn+ and
+      CamKII+ sessions, which this attempt also finds higher under perturbation (CamKII+ 0.379 against
+      0.126); under amended reading (b), CamKII+ sessions only, a lick by 1.5 s falls from 0.794 to
+      0.445, p = 0.028.
+  - claim: fig7e-attenuation-predicts-no-lick
+    earlier: reproduced
+    cause: error
+    error_in: this
+    supports: reproduced
+    confidence: high
+    note: Both fit nearly the same Go cue coefficient (0.494 earlier, 0.470 now), but this attempt's
+      bootstrap, ia.hier_boot (inagaki.py, line 241) called from cell claim:fig7e-attenuation-predicts-no-lick,
+      draws separate trial indices for y, x1 and x2, which breaks the pairing of each trial's lick with
+      its D_go value and pulls the coefficients toward 0 (p = 0.306; 0.505 when only trials are
+      resampled). A check run for this reconciliation on the same 13 sessions and splits, drawing each
+      trial's values together, gives p = 0.026 (reading a) and 0.031 (b) with animals, sessions and
+      trials resampled.
+  - claim: fig7f-onset-not-correlated
+    earlier: not_reproduced
+    cause: reading
+    choice: Whether Figure 7F correlates the D_go levels in the laser-onset and Go cue windows across
+      trials, or, per session, the change at laser onset against the loss of the Go cue response; the
+      earlier attempt took the levels, this one the changes.
+    confidence: high
+    note: The earlier attempt correlated D_go levels in (T_go - 0.6, T_go - 0.4) and (T_go, T_go + 0.2)
+      over 801 perturbation trials, r = 0.440, p < 0.001; this attempt correlates per-session changes, r =
+      0.759 over 13 sessions with bootstrap p = 0.162. The earlier change-based variant over trials, r =
+      -0.255, p = 0.996, also finds no positive correlation.
