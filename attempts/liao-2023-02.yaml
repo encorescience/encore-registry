@@ -171,7 +171,7 @@ outcomes:
   - The CW plus CCW sum is tested both as the average over all snippets (figure_2_D.m) and as the equal-weight mean
     of the CW and CCW curves; both fail in foraging.
 - claim: fig2d-yaw-lag-difference
-  outcome: partially_reproduced
+  outcome: not_reproduced
   notebook: reproduce_liao_2023.ipynb
   output: claim:fig2d-yaw-lag-difference
   measured: 14.44
@@ -188,8 +188,10 @@ outcomes:
     period) the corrected peaks lie at -0.301 (CW) and -0.433 (CCW) cycle in foraging and -0.347 and -0.336 in rearing,
     so foraging lags rearing by +0.046 cycle for CW and leads it by 0.096 cycle for CCW (mean -0.025); of the +14.4
     ms CW difference, +10.1 ms comes from the longer rearing cycle alone, and the CCW difference in cycles is negative
-    under all five seeds (-0.20 to -0.07). The verifiers of rounds 1 and 2 would give not reproduced; not reproduced
-    is proposed (see proposed and verifications).'
+    under all five seeds (-0.20 to -0.07). No reading measures a foraging lag of a peak near onset that exceeds the
+    rearing one. The verifiers of rounds 1 and 2 would give not reproduced, the second revision proposed it, and
+    the verifier of round 3 agreed. Read as distance before onset (a question for a reader, questions/liao-2023.yaml),
+    the uncorrected slow-component split gives foraging further from onset by +2.8, +12.6 and +7.7 ms.'
   deviations:
   - Lags are those of the local peak nearest onset, interpolated between samples of the 500 Hz signals (parabola
     through the peak and its neighbours).
@@ -198,16 +200,6 @@ outcomes:
     split. The paper does not address the bias; the uncorrected readings are shown and give differences of -12.6
     to +0.8 ms.
   assumed: true
-  proposed:
-    outcome: not_reproduced
-    reason: The partial outcome rests on the random-time correction, which is not among the criterion's readings,
-      and on peaks that are not close to onset (0.30 to 0.43 cycle before it). In cycles the corrected CW difference
-      is +0.046 cycle, and +10.1 of its +14.4 ms come from the longer rearing cycle; the CCW difference is negative
-      in cycles under all five seeds and changes sign in ms (-12.5 to +3.7). Under the criterion's readings without
-      the correction the differences are -12.6 to +0.8 ms, and the one positive value (CCW, +0.8 ms) comes from the
-      split that puts a peak at lag 0 and is less than half the 2 ms sample spacing. No reading measures a foraging
-      lag of a peak near onset that exceeds the rearing one, so the claim is not reproduced, as the verifiers of
-      rounds 1 and 2 found. The analysis is in the notebook's cell tagged claim:fig2d-yaw-lag-difference.
 - claim: fig2d-cw-ccw-balance
   outcome: reproduced
   notebook: reproduce_liao_2023.ipynb
@@ -299,7 +291,7 @@ outcomes:
     158, 110, 115. Reading C(b), breathing as the onset train, gives the same: all five muscles significant over
     more than half of each band in both states.'
 - claim: fig5b-neck-phase-shifts
-  outcome: not_reproduced
+  outcome: partially_reproduced
   notebook: reproduce_liao_2023.ipynb
   output: claim:fig5b-neck-phase-shifts
   measured:
@@ -314,24 +306,17 @@ outcomes:
     magnitude, same sign). Two of five shifts is below the three the partial outcome needs, though the ordering
     (four large shifts, CT about half) holds. Under reading C(b) of the opening comment (onsets as a point process)
     reading a gives three shifts within tolerance (SM 0.978, CM 0.967, CT 0.455), which meets the partial outcome;
-    readings b and c give one and two. The two breathing signals give different outcomes. The recorded outcome
-    rests on adopting C(a), the reading the claims file names as main and the one figure_5_B.m uses (it passes the
-    thermocouple column to Chronux coherencyc); the claim's criterion accepts a result under one reading of P and
-    C, so partially reproduced is proposed, and the conflict between the criterion and the opening comment C is
-    asked of a reader (questions/liao-2023.yaml). CT clears its lower bound of 0.45 by 0.005 pi under C(b).
+    readings b and c give one and two. The two breathing signals give different outcomes. The first revision
+    adopted C(a), the reading the claims file names as main and the one figure_5_B.m uses (it passes the thermocouple
+    column to Chronux coherencyc), and recorded not reproduced; the claim's criterion accepts a result under one
+    reading of P and C, so partially reproduced was proposed after round 2 and agreed in round 3. The conflict
+    between the criterion and the opening comment C is asked of a reader (questions/liao-2023.yaml). CT clears its
+    lower bound of 0.45 by 0.005 pi under C(b), and only one of the six combinations of P and C gives three shifts.
   assumed: true
-  proposed:
-    outcome: partially_reproduced
-    reason: The criterion reads "Reproduced when, under one reading of P and C, the five shifts are within tolerance
-      and CT is in phase with SP and BC; partially reproduced when three or four shifts are". Under C(b) with reading
-      (a) of P three shifts are within tolerance (SM 0.978, CM 0.967, CT 0.455 pi) and CT is in phase with SP and
-      BC, which meets the partial outcome. Adopting C(a) because figure_5_B.m uses it overrides that wording; the
-      opening comment C ("the outcome is the one both give") does not say what to do when the readings disagree.
-      The verifier of round 2 would give partially reproduced, and this revision agrees. The result is narrow (CT
-      0.455 against a bound of 0.45). The analysis is in the cell tagged claim:fig5b-neck-phase-shifts.
   deviations:
   - Assumption. The breathing signal of the coherence is the thermocouple (opening comment C, reading a), as figure_5_B.m
-    computes it; the onset train (reading b) gives a partial outcome.
+    computes it; the onset train (reading b) gives a partial outcome, and the outcome follows the criterion's "under
+    one reading of P and C".
 - claim: fig5c-orofacial-activation-phase
   outcome: not_reproduced
   notebook: reproduce_liao_2023.ipynb
@@ -1016,3 +1001,38 @@ verifications:
       (44.0 and 53.5 ms). It does not show the offset from the data alone, since the dataset holds no reference with
       known timing on both clocks; the 9.5 ms is the authors' value. Under the rule that a finding the data could
       not settle is rated at most major, it is raised from minor to major, not to critical.
+- date: '2026-12-11'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: 'Round 3: the two proposed changes of outcome (fig2d-yaw-lag-difference and fig5b-neck-phase-shifts)
+    and the analysis behind them in the executed notebook of the second revision, with the attempt record, the helper
+    module and the claims file. Nothing else was reviewed. Its report is transcripts/liao-2023/verifier-3-report.md.
+    It reported one possible misreading of the paper in the claims file (the sense of "time-lag" in fig2d-yaw-lag-difference),
+    added to questions/liao-2023.yaml as a question for a reader.'
+  results:
+  - claim: fig2d-yaw-lag-difference
+    agrees: true
+    outcome: not_reproduced
+    reason: 'The random-time correction is not one of the criterion''s readings, so the earlier partial outcome rested
+      on a reading the criterion does not include, and the proposal drops it. One uncorrected value meets the letter
+      of the partial clause, +0.81 ms (CCW, sign-at-onset split), but cell 33 shows that this split puts the peak
+      at lag 0.0 ms around random times under all five seeds, so its lags are set by the split, and +0.81 ms is under
+      half the 2 ms sample spacing. The numbers in cells 33 and 36 match the record''s reason, and no peak is within
+      a quarter cycle of onset. It reports, without correcting, that "time-lag" in the paper may mean distance before
+      onset; under that reading the uncorrected slow-component split gives +2.8 (CW), +12.6 (CCW) and +7.7 ms (mean),
+      which would meet the partial clause but not the reproduced one. A reader should settle which sense the paper
+      means.'
+    response: Applied; the outcome is not reproduced and proposed is removed. The sense of "time-lag" is added to
+      questions/liao-2023.yaml for a reader, and the claim stays as tested on the claims file. The conclusion cell,
+      the notes, the Summary and the README say so.
+  - claim: fig5b-neck-phase-shifts
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'The shifts in cell 59 agree with the phases printed in cell 56 to rounding (SM 0.977, CM 0.967 after
+      wrapping, CT 0.454 pi), and in foraging CT is within 0.25 pi of SP and BC. C(b) is one of the claims file''s
+      own readings and cell 56 runs it for every muscle. Reading (a) of P with C(b) gives three shifts within tolerance,
+      so the partial clause is met as written. The result is narrow: CT clears its bound of 0.45 pi by 0.005 pi and
+      misses under C(a) (0.448 pi), and only one of the six P and C combinations reaches three shifts. The conflict
+      between "under one reading" and opening comment C should still be resolved by a reader.'
+    response: Applied; the outcome is partially reproduced and proposed is removed. The narrow margin and the single
+      combination are stated in the conclusion cell and the notes; the conflict is already in questions/liao-2023.yaml.

@@ -15,7 +15,7 @@ the paper, in 495 NWB files.
 | Rearing is more frequent near the wall | Reproduced |
 | Head-torso yaw velocity is coherent with breathing at 8 to 12 Hz | Reproduced |
 | CW and CCW yaw velocity are locked to breathing in both states; their sum is not | Not reproduced |
-| The yaw peak lags 11 ms more in foraging than in rearing | Partially reproduced (assumption); not reproduced proposed |
+| The yaw peak lags 11 ms more in foraging than in rearing | Not reproduced (assumption) |
 | Equal numbers of CW and CCW movements in foraging | Reproduced |
 | Pitch velocity shifts by pi relative to breathing between states | Not reproduced |
 | Roll velocity is locked to breathing in foraging only | Reproduced |
@@ -24,7 +24,7 @@ the paper, in 495 NWB files.
 | NL and DN are delayed in rearing; VI timing is unchanged | Reproduced |
 | Neck muscle subgroups fire at distinct phases that shift with state | Not reproduced |
 | All neck muscles are coherent with breathing in both states | Reproduced |
-| SM, CM, SP and BC shift by pi, CT by pi/2 | Not reproduced (assumption); partially reproduced proposed |
+| SM, CM, SP and BC shift by pi, CT by pi/2 | Partially reproduced (assumption) |
 | Orofacial activation phases in foraging and rearing | Not reproduced |
 | VI and NL shift by pi/4, DN by 0.65 pi | Partially reproduced |
 | Bilateral DN activation predominates; unilateral is more common in foraging | Reproduced |
@@ -66,8 +66,11 @@ After the first verification, the Figure 2D claims are judged against a control 
 code splits snippets into CW and CCW (which by itself puts a peak at onset), and the coherence
 claims with breathing are also run with the inspiration onsets as a point process. "(assumption)"
 marks an outcome that rests on a choice the paper leaves open; the attempt record says which.
-After the second verification two changes of outcome are proposed ("proposed" in the table); the
-recorded outcomes stand until a third verification round reviews them.
+After the second verification two changes of outcome were proposed, and a third verification round
+agreed with both: the Figure 2D lag difference is not reproduced, since no reading compares peaks
+near onset and the corrected difference mostly reflects the longer rearing cycle, and the phase
+shifts of Figure 5B are partially reproduced, since the claim's criterion accepts the onset-train
+reading of the coherence, under which three shifts are within tolerance.
 
 - `reproduce_liao_2023.ipynb`: the analysis. It streams about 85 GB of the NWB files' main matrix
   (9 to 12 minutes in the runs made, printed in the first cell; the whole notebook ran in 15 to 16 minutes) and keeps every fourth sample (500 Hz) in memory, then runs every claim.
