@@ -73,7 +73,7 @@ outcomes:
     r2 0.780, p 2.2e-11. Over the five seeds P5 and P6 do not change, P12 is 33.4 or 34.9, r2 0.773
     to 0.780. With the code's 100 surrogates the values are the same. These values have not been
     the same in every full run of the entry with the same code and seeds. The run the verifier read
-    in round 2 printed P6 54.8%, P12 33.5% (34.8% under one seed), r2 0.780 to 0.786 and p 1.5e-11.
+    in round 2, and the two runs after round 3, printed P6 54.8%, P12 33.5% (34.8% under one seed), r2 0.780 to 0.786 and p 1.5e-11.
     The computation repeats exactly within one process, and the cause was not found. Under either
     set the values are within tolerance.
   deviations:
@@ -174,8 +174,8 @@ outcomes:
     rises at P5 to P8 (+2.92, +1.38, +0.66, +0.90) and also at P10 (+0.27) and P12 (+0.10), and
     falls only at P11 (-0.44), so the bin-by-bin test is weak evidence for the decrease after P9.
     With the code's line (95th percentile of the pooled surrogate maxima) P7 does not exceed. P9
-    exceeds bin by bin and does not fall below within 2 s. The same bin-by-bin reading is proposed
-    for fig2s1a-dff-pmth-switch, so that the two claims rest on one reading.
+    exceeds bin by bin and does not fall below within 2 s. The same bin-by-bin reading is applied to
+    fig2s1a-dff-pmth-switch, so that the two claims rest on one reading.
   deviations:
   - >-
     Assumed that "exceeds ... after onset" is judged bin by bin, as the legend of Figure 2A marks
@@ -188,45 +188,36 @@ outcomes:
     pause of the imaging are left out (cicada_psth_analysis.py removes epochs overlapping invalid
     times).
 - claim: fig2s1a-dff-pmth-switch
-  outcome: not_reproduced
+  outcome: reproduced
   assumed: true
   notebook: reproduce_dard_2022_dff.ipynb
   output: claim:fig2s1a-dff-pmth-switch
   notes: >-
-    DF/F from the raw traces (reading b; the files hold no DF/F, so reading a cannot be run). With
-    the mean of the 0 to 2 s window, the group median is above the surrogate median at P5 to P8
-    (0.227, 0.176, 0.355, 0.094 against 0.107, 0.123, 0.255, 0.050), and also at P10 (0.023 against
-    0.019) and P12 (0.048 against 0.031); only P11 is below (0.013 against 0.025). Pooled P10-12 is
-    above too (0.028 against 0.025), so the criterion's partial outcome does not hold either. DF/F
-    rises from its pre-onset median at P10 (+0.012) and P12 (+0.012) and falls only at P11 (-0.011),
-    a single session. Bin by bin, every group except P8 has bins both above and below the surrogate
-    median within the window. The outcome is the
-    same under all five seeds and in two robustness variants. Leaving out cells with a median F
-    below a tenth of their session's drops 0 to 31 cells per group and changes no value by more
-    than 0.003. With z-scored DF/F (each cell divided by its standard deviation, CICADA's z-score
-    option), pooled P10-12 is above its surrogate median (0.338 against 0.245), as are P10 and P12;
-    only P11 is below.
+    DF/F from the raw traces (reading b; the files hold no DF/F, so reading a cannot be run). Bin by
+    bin, as for fig2a-pmth-switch-at-p9, some bin of the group median within 0 to 2 s is above the
+    surrogate median at each of P5 to P8 and some bin is below it at each of P10 to P12, under all
+    five seeds and in both robustness variants. The reading says little about direction: every group
+    except P8 has bins on both sides. At P5 to P7 the bins below are the first after onset (up to
+    0.36 s); at P10 and P12 they come last (from 1.25 s and 1.67 s), after bins above; only at P11, a
+    single session, are nearly all bins below. With the mean of the 0 to 2 s window, the outcome
+    would be not reproduced: the group median is above the surrogate median at P5 to P8 (0.227,
+    0.176, 0.355, 0.094 against 0.107, 0.123, 0.255, 0.050), and also at P10 (0.023 against 0.019)
+    and P12 (0.048 against 0.031); only P11 is below (0.013 against 0.025). Pooled P10-12 is above
+    too (0.028 against 0.025). DF/F rises from its pre-onset median at P10 (+0.012) and P12 (+0.012)
+    and falls only at P11 (-0.011). Leaving out cells with a median F below a tenth of their
+    session's drops 0 to 31 cells per group and changes no value by more than 0.003. With z-scored
+    DF/F (each cell divided by its standard deviation, CICADA's z-score option), the window minima
+    at P10 to P12 are below the surrogate medians (P10 -0.037, P11 -0.114, P12 0.132 against 0.220,
+    0.227, 0.250), and pooled P10-12 has a window mean above its surrogate median (0.338 against
+    0.245).
   deviations:
   - >-
-    Assumed that the window is judged by its mean. The legend marks only the bins that exceed the
-    surrogate median, and bin by bin every group but one is both above and below it, so that
-    reading cannot tell an increase from a decrease; the question is in the findings.
+    Assumed that "exceeds ... after onset" and "falls below it" are judged bin by bin, as for
+    fig2a-pmth-switch-at-p9, since the claims file defines this claim as fig2a and the Figure
+    2-figure supplement 1A legend marks single bins that exceed the surrogate median; the window
+    mean, which gives not reproduced, is shown. The legend gives no test for a decrease; the
+    question is in the findings.
   - The DF/F surrogates are computed only in the 0 to 2 s window the criterion tests, to keep the run short.
-  proposed:
-    outcome: reproduced
-    reason: >-
-      The verified outcome judges this claim by the window mean, while fig2a-pmth-switch-at-p9 is
-      judged bin by bin. The claims file defines this claim as fig2a, whose criterion tests bins
-      (it adds any bin in 0 to 10 s as a variant of the 0 to 2 s window), and the Figure 2-figure
-      supplement 1A legend also marks single bins. One reading should be applied to both claims,
-      and the bin-by-bin one is the one the claims file and the legends support. Read bin by bin,
-      the criterion is met: some bin of the group median within 0 to 2 s is above the surrogate
-      median at each of P5 to P8 and some bin is below it at each of P10 to P12, under all five
-      seeds and both DF/F robustness variants (reproduce_dard_2022_dff.ipynb, the cell after the
-      claim's cell). The outcome rests on the same assumption as fig2a's. The reading says little
-      about direction. P5, P6, P7, P10, P11 and P12 have bins on both sides. At P10 and P12 the
-      bins below come last (from 1.25 s and 1.67 s), after bins above, and the window means rise
-      at P10 and P12; only at P11, a single session, are nearly all bins below.
 - claim: fig2s1b-twitches-complex-no-difference
   outcome: not_reproduced
   assumed: true
@@ -559,8 +550,8 @@ findings:
     Question for the authors. How was the decrease of DF/F after P9 (Figure 2-figure supplement 1A)
     judged? The legend marks only the bins where the median exceeds the surrogate median. On this
     dataset the DF/F at P10 to P12 has bins both above and below that median after onset, and its
-    mean over the 2 s after onset is above it at P10 and P12. This attempt assumed the window mean,
-    and after the verifier's second round proposes the bin-by-bin reading used for Figure 2A. The
+    mean over the 2 s after onset is above it at P10 and P12. This attempt first assumed the window mean,
+    and after the verifier's third round judges bin by bin, the reading used for Figure 2A. The
     legend gives no test for a decrease; the claims file's "falls below it" extends the legend.
 - kind: methods_unavailable
   about: paper
@@ -1092,3 +1083,31 @@ verifications:
       No change of outcome. The conclusion and the notes now say that the strong-J_EI LIF correlogram
       is also below zero at negative lags (minimum -0.032 over [-5, 0) s), which the criterion does not
       test.
+- date: '2026-12-11'
+  kind: agent
+  by: verifier-3 (Claude Code, claude-opus-5-5)
+  reviewed: >-
+    Round 3. The one proposed change of outcome, fig2s1a-dff-pmth-switch to reproduced (assumed), and
+    the analysis behind it in reproduce_dard_2022_dff.ipynb. The verifier agreed. In reply the outcome
+    is changed and the proposal removed.
+  results:
+  - claim: fig2s1a-dff-pmth-switch
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      The numbers come from the data: cell 8 re-reads any_above and any_below from cell 7, computed
+      from the DF/F group PMTHs of the raw traces (reading b) under five seeds, and prints that the
+      criterion is met under all five seeds and in both robustness variants. The reading was not
+      chosen to reach the result: the bin-by-bin reading is the one fig2a-pmth-switch-at-p9 already
+      uses, and the change answers the round-2 objection that two sister claims were judged on
+      opposite readings. The criterion is applied as written, as neither the criterion nor the legend
+      asks for a window mean. Caveat: against a surrogate median the bin-by-bin test says little about
+      direction (six of the seven groups have bins on both sides; at P10 and P12 the window means are
+      above the surrogate median and rise from the pre-onset level; pooled P10-12 is above under the
+      window mean), so the outcome must stay marked assumed, with the window-mean result in the notes.
+      The claims file's "falls below it" for P10-12 is its own extension of the legend, not a
+      misreading.
+    response: >-
+      Outcome changed to reproduced, marked assumed, and the proposal removed. The notes keep the
+      window-mean result and the caveat on direction; the notebook's conclusion and summary, the
+      entry README and the finding that asks how the decrease was judged are updated to match.
