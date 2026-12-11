@@ -61,9 +61,9 @@ GROUPS = {
 KEEP = (-3.9, 2.8)
 
 
-def list_assets():
-    """All assets of the pinned version: path, asset id, S3 URL and SHA-256."""
-    url = f"{API}/dandisets/{DANDISET}/versions/{VERSION}/assets/?page_size=1000"
+def list_assets(version=VERSION):
+    """All assets of a version (the pinned one by default): path, asset id and size."""
+    url = f"{API}/dandisets/{DANDISET}/versions/{version}/assets/?page_size=1000"
     rows = []
     while url:
         page = requests.get(url, timeout=60).json()
@@ -75,9 +75,9 @@ def list_assets():
     )
 
 
-def asset_meta(asset_id):
+def asset_meta(asset_id, version=VERSION):
     m = requests.get(
-        f"{API}/dandisets/{DANDISET}/versions/{VERSION}/assets/{asset_id}/", timeout=60
+        f"{API}/dandisets/{DANDISET}/versions/{version}/assets/{asset_id}/", timeout=60
     ).json()
     s3 = [u for u in m["contentUrl"] if "s3" in u][0]
     return s3, m["digest"].get("dandi:sha2-256")

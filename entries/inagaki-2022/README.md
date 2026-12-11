@@ -11,7 +11,8 @@ of this attempt is `attempts/inagaki-2022-02.yaml`.
   cell-pooled and session-based mode analyses, and the lookup of midbrain units in the Allen CCFv3
   annotation volume, with the source of every parameter.
 
-The notebook runs in about 16 minutes and uses about 4 GB of memory.
+The notebook took 11 to 21 minutes in five runs (the last cell prints the time) and uses about 4 GB
+of memory at peak (3.7 to 3.8 GB).
 
 Of 57 claims, 32 are tested: 18 reproduced, 3 partially reproduced and 11 not reproduced. The
 other 25 are blocked, most because the dandiset holds no thalamus, M1, auditory-task,
