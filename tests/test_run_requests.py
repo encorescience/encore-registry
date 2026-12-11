@@ -40,6 +40,32 @@ def test_a_request_gives_a_folder_and_a_version():
     assert rr.request(body(dataset="CRCNS:ret-1"))[0] == "crcns-ret-1"
 
 
+def with_paper(paper, dataset="000010"):
+    return (f"### Dataset\n\n{dataset}\n\n### Paper\n\n{paper}\n\n### Version\n\nlatest published\n\n"
+            "### Published version\n\n_No response_\n\n### Why\n\nA refresh.\n")
+
+
+def test_a_request_can_name_one_of_the_dataset_s_papers_by_doi_or_key():
+    # 000010 is reused by gable-2026 (and others); a request for the dataset alone runs the dataset's own paper.
+    import paper_records
+    doi = paper_records.doi_of("gable-2026")
+    for given in ("gable-2026", doi, "doi:" + doi, "https://doi.org/" + doi.upper()):
+        assert rr.paper(with_paper(given)) == ("gable-2026", []), given
+        assert rr.request(with_paper(given)) == ("000010", "", [])
+        assert rr.name(with_paper(given)) == "gable-2026"                  # what the chain is given
+    assert rr.paper(body()) == ("", []) and rr.name(body()) == "000147"      # no paper: the dataset, as before
+    assert rr.paper(with_paper("_No response_")) == ("", [])
+
+
+def test_a_paper_the_registry_does_not_list_for_the_dataset_makes_the_request_invalid():
+    key, problems = rr.paper(with_paper("gable-2026", dataset="000147"))
+    assert key == "" and "does not list `gable-2026`" in problems[0]
+    key, problems = rr.paper(with_paper("10.9999/not-a-paper; rm -rf"))
+    assert key == "" and "is not a paper the registry lists" in problems[0]
+    request = {"number": 3, "author": {"login": "bendichter"}, "labels": [], "body": with_paper("10.9999/nope")}
+    assert rr.state(request, [], STEER)[0] == "invalid"
+
+
 def test_a_request_is_settled_by_an_attempt_on_its_dataset_made_since():
     # Issue 560: wirth-2017 is the paper of CRCNS:hc-21 and hc-12; a chain from hc-21 merged it, and the request for
     # hc-12 stayed open. The sweep closes a request whose dataset an attempt on main has tested since it was made.

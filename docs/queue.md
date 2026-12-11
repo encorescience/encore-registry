@@ -4,6 +4,10 @@ Anyone can ask for an attempt on a dataset by opening a [run request](https://gi
 
 The record stays where it is: claims, attempts, entries and verifications are files in this repository, and each run is a GitHub Actions job ([pipeline.md](https://github.com/encorescience/encore-protocol/blob/main/docs/pipeline.md)). The queue is how runs are asked for, ordered and reported on.
 
+## A request for one paper
+
+A dataset can be used by several papers: its own, and later ones that reuse it. A request names a dataset, and the run is then for the dataset's own paper. To test another of its papers, give that paper's DOI or its key in the registry under "Paper". The paper must be one the registry lists for the dataset (`papers/datasets/<key>.yaml`); otherwise the request is marked `invalid`. The runner then starts the chain from the paper, and the queue board shows the paper beside the dataset.
+
 ## A request's life
 
 | Label | Meaning | What moves it on |
