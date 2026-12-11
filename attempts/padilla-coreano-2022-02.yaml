@@ -753,6 +753,51 @@ findings:
   statement: The pose estimates of all 22 BLA files are NaN in every frame of both tracks, although the files hold the
     pose series and the dandiset description says identity-corrected AlphaTracker pose is included; in the 21 chrimson
     files at most 4.5% of frames are NaN.
+- kind: other
+  about: data
+  severity: critical
+  found: on_prompt
+  notebook: earlier_findings.ipynb
+  output: finding-earlier-2-spike-raw-offset
+  statement: In 18 of the 21 chrimson files and in 20190201-ephys3-4-2v4 the spike times, multiplied by 1.5, line up
+    with threshold crossings of the raw voltage only at an offset (-28.361 to -5.948 s in the chrimson files, 4.897 s
+    in the ephys file, with peaks of 14.4 to 69.3 SD over lags of -60 to +60 s), and in 20191025-chrimson2-3-1v3,
+    20191029-chrimson1-1-1v2 and 20191029-chrimson1-2-1v2 at no lag within 60 s (peaks of 5.4, 4.5 and 4.6 SD), while
+    the 22 BLA files and the other 9 ephys files line up within 3 ms. In those files the units and the raw voltage do
+    not share a start, and nothing in the files gives the offset.
+- kind: other
+  about: data
+  severity: critical
+  found: on_prompt
+  notebook: earlier_findings.ipynb
+  output: finding-earlier-11-same-recording
+  statement: The raw voltage of sub-20191025-chrimson2-3-1v3 is the recording of sub-20191029-chrimson2-3-1v3. Both
+    hold 61438265 samples, identical in 500 samples at 100 s and in 2,000 samples at each of samples 1e6, 3e7 and 6e7,
+    while the two files have different session starts (2019-10-25T11:41 and 2019-10-29T12:24) and different units (49
+    and 45). The 20191029 file's spikes line up with the recording (peak of 38.8 SD at -16.612 s) and the 20191025
+    file's at no lag within 60 s (5.4 SD), so the 20191025 file most likely carries the other session's recording in
+    place of its own.
+- kind: code_mismatch
+  found: on_prompt
+  notebook: earlier_findings.ipynb
+  output: finding-earlier-16-paper-input
+  statement: The paper's processed HMM-GLM input (dataset_forHMMGLM_proc.mat, github.com/Tyelab/HMMGLM at 3fc3567)
+    holds 14 animals in trial2animal, where Methods 17 says 13 mice. Its 965 trials split 487 and 478 by the sign of
+    trial2relrank, as the label trials of the dandiset's 34 labelled files split by relative rank (487 dom, 478 sub),
+    where the ED Fig. 5k legend gives 482 dom and 478 sub trials.
+- kind: methods_unavailable
+  found: on_prompt
+  notebook: earlier_findings.ipynb
+  output: finding-earlier-17-input-counts
+  statement: Methods 17 says only that spikes were determined "using 4 standard deviations from the mean", without
+    saying whether the threshold is applied below the mean or on both sides, or whether the HMM-GLM input is counts or
+    normalised rates; the paper's processed input holds integer counts (uint16, 0 to 793). Which threshold and which
+    input did the paper use?
+- kind: methods_unavailable
+  found: on_prompt
+  statement: The paper does not say how the reward latencies of ED Fig. 5d (326 dom and 358 sub win trials) were
+    measured, from the port entries (an electrical lickometer or infrared beam, Methods 5) or from the scored video, or
+    how they were matched to trials. Which source gives the latencies?
 verifications:
 - date: '2026-12-11'
   kind: agent
@@ -2031,3 +2076,159 @@ verifications:
       of units at the stored times with spikes x1.5, peak at -0.2 s), gives the raw voltage offsets for two files only with
       chrimson2-2-2v3 unclear, and adds that the spike scan does not give the offsets reliably (offset-scan-wide). No other
       version of the dandiset was checked, so no versions or fixed_in are given.
+reconciliation:
+  earlier: padilla-coreano-2022-01
+  date: '2026-12-11'
+  blind: true
+  findings:
+  - finding: 1
+    status: still_present
+    now: 2
+    note: Finding 2 reports the same scale of the spike times, the last spike at the raw recording's duration divided by
+      1.5 in every file (median ratio 1.500, 53 files), as if divided by 30 kHz for a 20 kHz recording.
+  - finding: 2
+    status: still_present
+    now: 14
+    note: earlier_findings.ipynb (finding-earlier-2-spike-raw-offset) repeats the earlier cross-correlation and gives the
+      same files, 18 chrimson files at -28.361 to -5.948 s, 20190201-ephys3-4-2v4 at 4.897 s, and the three named
+      chrimson files at no lag within 60 s (4.5 to 5.4 SD).
+  - finding: 3
+    status: still_present
+    now: 1
+    note: Finding 1 reports the same missing offset between the neural recording and the tones, port entries and labels,
+      which the video_gap of the dandiset description does not give; it shows it from tone-locked firing and the raw
+      voltage, where the earlier attempt used port entries.
+  - finding: 4
+    status: still_present
+    now: 3
+    note: Finding 3 reports the same 5,879 units, all labelled unsorted, against the paper's 998 curated cells.
+  - finding: 5
+    status: still_present
+    now: 7
+    note: Finding 7 lists the same absent data (alone sessions, phototagging pulses, optogenetic experiments, the
+      unimplanted cohort, ex vivo recordings, AlphaTracker evaluation frames and body weights), and finding 6 the
+      missing port location.
+  - finding: 6
+    status: still_present
+    now: 4
+    note: Finding 4 reports that the 10 ephys files hold no labels, port entries or pose, and finding 13 that the pose of
+      all 22 BLA files is NaN in every frame of both tracks.
+  - finding: 7
+    status: still_present
+    now: 6
+    note: Finding 6 reports the same pose tracks named Mouse1 and Mouse2 with nothing that ties either to the file's
+      subject; it does not mention the missing nose.
+  - finding: 8
+    status: still_present
+    now: 8
+    note: Finding 8 reports the same deliveries 0.49 s after tone onset against the 2 s of Methods 5, and finding 2 the
+      tones after the end of the raw recording in 7 of the 10 ephys files (28 tones).
+  - finding: 9
+    status: still_present
+    now: 9
+    note: Finding 9 reports the same pair_in_dataset value, not included, in every subject description, against 20
+      competitions whose two files are both in the dataset.
+  - finding: 10
+    status: still_present
+    now: 10
+    note: Findings 10 and 11 report the same two errors, the session start of sub-20200121-BLA2-1-1v2 (2020-01-22T13:30)
+      and the swapped mouse numbers in the description of sub-20200123-BLA1-3-2v3.
+  - finding: 11
+    status: still_present
+    now: 15
+    note: earlier_findings.ipynb (finding-earlier-11-same-recording) finds the same 61438265 samples, identical at four
+      points, in the 20191025 and 20191029 chrimson2-3-1v3 files, which hold 49 and 45 units, and the 20191025 file's
+      spikes at no lag within 60 s of its recording (5.4 SD).
+  - finding: 12
+    status: still_present
+    now: 5
+    note: Finding 5 gives the same two pairs, whose labels are mirror images in only 71% and 77% of bins;
+      earlier_findings.ipynb (finding-earlier-12-label-mirror) shows they are 20200122-BLA1-3v4 and 20200121-BLA2-3v4
+      (0.675 and 0.756 of position bins, the earlier 68% and 76%), with the other 12 sessions at 0.996 or more.
+  - finding: 13
+    status: not_checked
+    note: It records a check that passed (rated none in the record's findings review), not a problem, and under pilot-20
+      such a check is not a finding; earlier_findings.ipynb (finding-earlier-13-counts) gives the same counts on this
+      version (34 labelled files, 965 label trials, 14 mice, and 12, 11, 15 and 15 files per rank).
+  - finding: 14
+    status: still_present
+    now: 5
+    note: Finding 5 reports the same 18 of 34 labelled files with fewer label columns than tones, with nothing saying which
+      tones were scored and port-entry matching that does not settle it in several files.
+  - finding: 15
+    status: not_checked
+    note: It records a check that passed (rated none in the findings review), that the paper's processed HMM-GLM input
+      matches the labelled trials and gives their neural offset; it was not repeated, as it is not a problem, and the
+      missing offset it bears on is finding 1.
+  - finding: 16
+    status: still_present
+    now: 16
+    note: The paper's input at the same commit holds 14 animals and 487 and 478 trials by the sign of trial2relrank, the
+      split of the dandiset's label trials by relative rank (finding-earlier-16-paper-input), while Methods 17 says 13
+      mice and the ED Fig. 5k legend 482 dom trials.
+  - finding: 17
+    status: still_present
+    now: 17
+    note: Methods 17 still gives neither the threshold direction nor the form of the input, and the paper's input holds
+      integer counts (finding-earlier-17-input-counts). The earlier statement that the two directions give different
+      outcomes for ED Fig. 5k is left out, as the blind attempt blocks that claim.
+  - finding: 18
+    status: still_present
+    now: 18
+    note: The paper still does not say where the ED Fig. 5d latencies come from, and finding 18 keeps that question; the
+      second question, which tones the labels cover, is finding 5 (18 of 34 files, finding-earlier-18-label-tones).
+  outcomes:
+  - claim: fig1i-hmmglm-decodes-behaviour
+    earlier: reproduced
+    cause: reading
+    choice: Whether a per-file offset between the neural and behaviour clocks, which no file holds, may be estimated from
+      the units' responses to port entries and used to align the raw voltage to the labels (the earlier attempt, on 17 of
+      the 34 labelled files) or leaves the claim blocked (this attempt).
+    note: Both attempts find that no file gives the offset. The earlier attempt estimated it per file from port entries,
+      kept the 17 labelled files where it was clear and the raw voltage matched the spikes (512 of 965 trials, 10 mice),
+      found the same offset within 1 s from the paper's processed input in 16 of the 17, and got HMM-GLM AUCs of 0.60 to
+      0.83 (median 0.774, sign test p = 0.0039); this attempt found that tone-locked firing does not give the offsets
+      reliably and blocked the claim as metadata_insufficient without trying port entries or the paper's input.
+    confidence: medium
+  - claim: ed5j-six-states
+    earlier: not_reproduced
+    cause: reading
+    choice: Whether a per-file offset between the neural and behaviour clocks, which no file holds, may be estimated from
+      the units' responses to port entries (the earlier attempt) or leaves the claim blocked (this attempt).
+    note: The claim depends on fig1i-hmmglm-decodes-behaviour, which this attempt blocked for the clock offset. On its 17
+      aligned files the earlier attempt found the held-out likelihood selecting 2 states (3 with crossings in either
+      direction), where the paper's processed input selects 6, so its outcome comes from the input it built.
+    confidence: medium
+  - claim: ed5k-hmmglm-generalizes-across-rank
+    earlier: reproduced
+    cause: reading
+    choice: Whether a per-file offset between the neural and behaviour clocks, which no file holds, may be estimated from
+      the units' responses to port entries (the earlier attempt) or leaves the claim blocked (this attempt).
+    note: The claim depends on fig1i-hmmglm-decodes-behaviour, which this attempt blocked for the clock offset. The earlier
+      attempt, on 299 dom and 213 sub trials of its 17 aligned files, had 9 of 9 AUCs above 0.5 in every combination with
+      crossings in either direction, an assumption, while negative crossings gave 7 of 9 (p = 0.18) from sub to dom.
+    confidence: medium
+  - claim: ed5b-rank1-wins-most
+    earlier: reproduced
+    cause: reading
+    choice: Whether the competitions per rank of ED Fig. 5b are counted over every file the dataset holds, labelled or not
+      (the earlier attempt), or over the competitions whose winner the labels give (this attempt).
+    note: Both find rank 1 highest (90.9% with ties left out). The earlier attempt took all 53 files as its counts (12, 11,
+      15 and 15, within tolerance), though its percentages rest on the 36 decided (11, 8, 9 and 8); this attempt counts
+      both mice of the 20 labelled competitions (12, 9, 11 and 8), three of them outside tolerance.
+    supports: partially_reproduced
+    confidence: medium
+  - claim: ed5c-rewards-not-different
+    earlier: partially_reproduced
+    cause: label
+    note: Both find that rewards did not differ (earlier p = 0.498 over 20 sessions, this attempt p = 0.880 over 20
+      competitions) and that no file holds a body weight. The earlier attempt recorded the part that could be tested as
+      partially_reproduced; this attempt kept blocked (data_missing), where its verifier would give partially_reproduced.
+    supports: partially_reproduced
+    confidence: high
+  protocol: docs/pilot-notes.md describes only pilot-14 after pilot-13, and has no entry for pilot-15 to pilot-20.
+    pilot-14 files records by paper, with one claims file per paper, which changes nothing here (one dataset, the same
+    claims file). The version notes of docs/protocol.md add that from pilot-18 findings are rated by severity (the
+    earlier record's ratings come from a later review), from pilot-19 each finding names the notebook cell that shows
+    it, and from pilot-20 a check that passed is not a finding, so the earlier findings 13 and 15, rated none, have no
+    counterpart. No difference in outcome comes from these changes.
