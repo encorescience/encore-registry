@@ -15,7 +15,7 @@ laboratories, from 2019-06-11 to 2020-03-23.
 | 80% of mice proficient within 40 days | Reproduced |
 | Threshold and bias interquartile ranges during training | Not reproduced |
 | Absolute bias 9.8 and threshold 17.8 during training | Reproduced |
-| Variability across mice falls with training | Partially reproduced |
+| Variability across mice falls with training | Partially reproduced (change to reproduced proposed) |
 | Early sessions predict slow learners (53%) | Blocked: methods underspecified |
 | Easy-trial errors at proficiency (9.5%) | Partially reproduced |
 | Threshold and bias at proficiency | Reproduced (rests on an assumption) |
@@ -62,7 +62,9 @@ at proficiency. Problems found in the data:
 - there is no training status;
 - start times hold local clocks labelled UTC;
 - `probabilityLeft` in basic-task sessions is not a block probability;
-- some trial stop times are not in seconds.
+- some trial stop times are not in seconds;
+- stimulus onset times are missing on 5.9% of the trials of the paper's mice, and on 14.9% of
+  Lab 4's trials at basic proficiency.
 
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/ibl-2021-02.yaml`](../../attempts/ibl-2021-02.yaml).
@@ -78,11 +80,12 @@ Checks made in the notebook:
 - session durations;
 - a search for sessions deposited twice, and which mouse the twice-deposited one belongs to;
 - gaps in each mouse's dates before proficiency, and mice whose recomputed proficiency falls after
-  their first full-task session;
+  their first full-task session, and the training-time results without those mice;
 - missing stimulus onset times by lab.
 
-- `ibl_2021.ipynb`: the analysis. It takes about 45 minutes, ten of them streaming the 6615 files and
-  twelve fitting the Random Forest and Logistic Regression lab classifiers.
+- `ibl_2021.ipynb`: the analysis. It took 51 to 57 minutes in the runs made so far, 14 to 21 of them
+  streaming the 6615 files and 13 to 19 fitting the Random Forest and Logistic Regression lab
+  classifiers; both times are printed.
 - `ibl_behavior.py`: streaming the sessions, the trial coding, the psychometric fit, the
   recomputed training status, the lab tests and the lab classifier. Other notebooks on this
   dandiset can import it.
