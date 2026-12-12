@@ -507,6 +507,16 @@ findings:
     'training'), not 40 cm as the Methods say; the centres agree. Nothing in the files states the
     zone borders, so an analysis that takes them from the Methods counts 6.7 cm too much of each
     zone.
+- kind: methods_unavailable
+  found: on_prompt
+  notebook: earlier_findings.ipynb
+  output: finding-speed-measure
+  statement: Question for the authors. Which running velocity does Figure S2D show, the mean of all
+    speed samples or the code's mean_running_speed over samples above a threshold? Before surgery
+    Stroke mice run faster than Sham mice by the mean of all samples within trials (7.9 against
+    5.2 cm/s, p = 0.047 under Tukey over all group and phase cells, 0.052 within the phase, 0.157
+    under Bonferroni), and not by the mean of samples above 5 cm/s (17.5 against 15.0 cm/s, p =
+    0.45, 0.12 and 0.35).
 verifications:
 - date: 2026-12-12
   kind: agent
@@ -1155,3 +1165,100 @@ verifications:
     reason: Cell 77, sex effect p = 0.571, sex by time p = 0.580, no time point differs. The other four
       measures were not tested. Problem 8 is resolved.
     response: No change.
+reconciliation:
+  earlier: heiser-2025-01
+  date: 2026-12-12
+  blind: true
+  findings:
+  - finding: 1
+    status: still_present
+    now: 1
+    note: Finding 1 of this attempt reports the same absence of cell matches across sessions, which
+      blocks the claims on tracked cells in both attempts.
+  - finding: 2
+    status: still_present
+    now: 1
+    note: Finding 1 of this attempt reports the same empty TwoPhotonSeries (shape 0, 0, 0) and the
+      missing CASCADE spike probabilities, against the paper's Data availability statement.
+  - finding: 3
+    status: still_present
+    now: 2
+    note: Finding 2 of this attempt reports the same 18 sessions of mice 63, 89 and 95 with position
+      from 0 to 1.70 m and reward zones at the same fractions of the range.
+  - finding: 4
+    status: still_present
+    now: 4
+    note: Finding 4 of this attempt reports the same session of mouse 115 on 2022-08-21 (day 12) with
+      every timestamp NaN, left out by both attempts.
+  - finding: 5
+    status: still_present
+    now: 6
+    note: Finding 6 of this attempt reports that no file gives a mouse's outcome group, which both
+      attempts take from Table S2; it does not repeat that sham mice also carry a days after
+      injection field, a detail of the same missing label.
+  - finding: 6
+    status: still_present
+    now: 3
+    note: Finding 3 of this attempt names the same nine mice (69, 108, 110, 111, 113, 114, 115, 116,
+      122) with the last session of Table S2 missing.
+  - finding: 7
+    status: still_present
+    now: 6
+    note: Finding 6 of this attempt reports the same mouse 121 (14 sessions), in the dataset and not
+      in the paper.
+  - finding: 8
+    status: still_present
+    now: 1
+    note: Finding 1 of this attempt lists the same missing histology and sensorimotor tests among the
+      data the claims need.
+  - finding: 9
+    status: still_present
+    now: 9
+    note: Finding 9 of this attempt reports the same difference between the Methods and the code's
+      place cell classifier (4 sigma, 7 times in-field, boxcar smoothing). It gives the boxcar as six
+      bins where the earlier one gave three, and does not repeat the stability on CASCADE spike rates.
+  - finding: 10
+    status: still_present
+    now: 10
+    note: Question 1 of finding 10 of this attempt asks the same question, which comparisons form the
+      Tukey family of the two-way RM ANOVAs.
+  - finding: 11
+    status: still_present
+    now: 12
+    note: Not reported by this attempt, which used the mean of all speed samples. Checked in
+      earlier_findings.ipynb (cell finding-speed-measure), the healthy phase Stroke against Sham
+      difference is 7.9 against 5.2 cm/s (Tukey over all cells p = 0.047) with all samples and 17.5
+      against 15.0 cm/s (p = 0.45) with samples above 5 cm/s, and the paper does not say which it
+      shows.
+  - finding: 12
+    status: still_present
+    now: 10
+    note: Question 4 of finding 10 of this attempt asks the same question, how close to a reward zone
+      is defined in Figure 5F, G.
+  - finding: 13
+    status: still_present
+    now: 10
+    note: Question 2 of finding 10 of this attempt asks the same question, which Recovery mouse was
+      left out of Figures 3D to F and by what test; both attempts find every mouse above chance.
+  outcomes:
+  - claim: fig3a-outcome-groups
+    earlier: reproduced
+    cause: error
+    error_in: earlier
+    note: Both attempts compute the same relative performance (matching the code's animal_groups.csv;
+      mouse 108 at 0.775 early and 0.697 late). The earlier notebook's rule (cell
+      claim:fig3a-outcome-groups) labels any injected mouse with early performance at or above 0.75
+      as Sham without testing the late phase, so 108 agreed with Table S2 by construction, and its
+      notes say the other injected mice are above 75% in both phases, which 108 is not. Under the
+      Methods' rule 108 fits no group, one mouse differs, and the criterion's partial clause applies.
+    supports: partially_reproduced
+    confidence: high
+  - claim: figs8-no-sex-difference
+    earlier: blocked
+    cause: label
+    note: Both attempts find the same data, sex in the files matching Table S2 and only the VR
+      performance part testable; the earlier attempt blocked the whole claim (data_missing) and ran
+      nothing, while this one tested that part (sex effect p = 0.57, sex by time p = 0.58) and
+      recorded partially_reproduced. The protocol does not say whether a claim whose other parts
+      cannot be tested is blocked or judged on the part that can.
+    confidence: medium
