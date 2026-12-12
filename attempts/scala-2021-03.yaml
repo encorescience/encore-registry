@@ -113,6 +113,9 @@ outcomes:
     depends on the missing intervals. The file 20190515_sample_6, which starts at -100 pA, stores a step of
     exactly -100 pA on a zero baseline, and its sweep labelled 0 pA moves the membrane potential by -2.4 mV
     against -48.0 mV for its -100 pA sweep, so its stimulus is not the -200 pA series stored 100 pA too high.
+    A second test in the same cell does not agree, the slope of the voltage change over the negative sweeps
+    (376 MOhm) against the code's input resistance (604.5 MOhm); it cannot detect an offset, since a constant
+    offset in the stored currents leaves the slope unchanged, so the conclusion rests on the 0 pA sweep alone.
 - claim: soma-depth-count
   outcome: reproduced
   notebook: scala_000008.ipynb
@@ -228,8 +231,11 @@ outcomes:
     within-family pairs and r = 0.510 (p 8.7e-14); reading (b) gives r = 0.508 over 208 pairs. Both are below
     0.54. Sst Pvalb Calb2 has no cell in the published reduced reference (finding 11), so it is dropped; with it
     the within-family pairs would be 187 + 13 = 200, the paper's count, so the paper's run had this t-type. The
-    correlation over all pairs is 0.630, against 0.633 printed by the code's notebook. With the code's own
-    family vector (finding 12), 184 pairs and r = 0.533. The cluster counts of the reference show 0 Sst Pvalb
+    correlation over all pairs is 0.630, against 0.633 in the stored output of the code's notebook
+    (families.ipynb cell 11, printed here beside its 50 t-types); that value is finite, which it could be only
+    if the code's reference had at least 10 cells of each of the 50 t-types. With the code's own family vector (finding 12), 184
+    pairs and r = 0.533. The claims file counts L6b with CT and calls this the code's family; the code does
+    otherwise, and this is asked of a reader (questions/scala-2021.yaml); both groupings give r below 0.54. The cluster counts of the reference show 0 Sst Pvalb
     Calb2 cells in each of its four groups (neurons, pvsst, viplamp, exc), and no cluster stands out as holding
     them under another name (Calb2 is high only in Sst Calb2 and Sst Chodl, where Pvalb is low). For
     information, the same analysis on the other reduced references gives r = 0.346 to 0.605; the only one that
@@ -270,8 +276,9 @@ outcomes:
   notebook: scala_000008.ipynb
   output: claim:fig4b-sst-rebound
   notes: Over 10 layer 5 Sst t-types with at least 5 cells and reference cells (45 pairs), r = 0.329, p = 0.027;
-    with the rebound alone r = 0.370, p = 0.012. Eleven t-types have 5 cells, as the code printed; the eleventh
-    has no reference cells.
+    with the rebound alone r = 0.370, p = 0.012. Eleven t-types have 5 cells, as the stored output of the
+    code's notebook (physiological-temperature.ipynb cell 18, printed here) also gives; the eleventh has no
+    reference cells.
 - claim: fig4e-pvalb-axon-shape
   outcome: blocked
   blocked_by: methods_underspecified
@@ -345,7 +352,8 @@ outcomes:
     all 10,400,600 subsets is 0.04969 (516,815 subsets with a mean distance at most the observed), below 0.05;
     the criterion enumerates only up to 1,000,000 subsets and decides on the random estimate, so the exact p is
     a variant and the outcome stays as the criterion gives it under the claim seed. Question for the authors
-    in finding 14.
+    in finding 14. Whether the criterion should use the exact p when it is feasible, as its stated intent that
+    no seed decide the outcome suggests, is asked of a reader (questions/scala-2021.yaml).
 - claim: rnaseq-depth
   outcome: reproduced
   notebook: scala_000008.ipynb
@@ -440,8 +448,10 @@ outcomes:
   notebook: scala_000008.ipynb
   output: claim:link-ephys-features
   notes: All 1,328 files match a published row. 1,320 cells (99.40%) agree to a relative 1e-4 on the 28 features
-    other than the rheobase; the 8 others differ in a few spike-train features (AP and ISI Fano factors and CVs,
-    AP amplitude). The rheobase agrees in 1,290 cells (97.1%) under the claim seed and in 1,284 to 1,290 under
+    other than the rheobase. Of the 8 others, four differ on five or six spike-train features (the AP and ISI
+    Fano factors and coefficients of variation, with spike frequency adaptation, wildness or the maximum AP
+    count), one on the membrane time constant alone, and three on 22 to 25 of the 28 features, including the
+    input resistance, sag ratio, AP threshold and latency. The rheobase agrees in 1,290 cells (97.1%) under the claim seed and in 1,284 to 1,290 under
     the five seeds; the largest difference is 40 pA.
   deviations:
   - The paper's code is run with current numpy, scipy and pandas; np.float and scipy's cumtrapz are renamed and
@@ -511,7 +521,7 @@ outcomes:
   notebook: scala_000035.ipynb
   output: claim:ed6-it-et-overlap
   notes: (a) In the ephys representation of the 185 cells at 34 degrees, 75% of the 12 ET cells are classified as
-    IT (IT 100% correct, Pvalb 30% as Sst). (b) Among the 43 layer 5 IT and 12 ET cells, 33% of ET are classified
+    IT (IT 100% correct, Pvalb 40% as Sst). (b) Among the 43 layer 5 IT and 12 ET cells, 33% of ET are classified
     as IT in the plane of input resistance and AP threshold and 50% in that of input resistance and AP width.
     Both readings show the overlap.
 - claim: ed6-it-et-ap-threshold
@@ -533,8 +543,9 @@ outcomes:
   outcome: reproduced
   notebook: scala_000035.ipynb
   output: claim:ed6-sst-transcriptomic-distance
-  notes: Nine layer 5 Sst t-types at 34 degrees have at least 5 cells, as the code printed; 8 have reference
-    cells (Sst Pvalb Calb2 has none). Over their 28 pairs r = 0.672, p = 9.0e-05.
+  notes: Nine layer 5 Sst t-types at 34 degrees have at least 5 cells, as the stored output of the code's
+    notebook (physiological-temperature.ipynb cell 19, printed here) also gives; 8 have reference cells (Sst
+    Pvalb Calb2 has none). Over their 28 pairs r = 0.672, p = 9.0e-05.
   deviations:
   - Sst Pvalb Calb2 is left out for lack of reference cells in the published reference pickle.
 - claim: link-cells
@@ -549,8 +560,8 @@ outcomes:
   notebook: scala_000035.ipynb
   output: claim:link-features
   notes: Over the 184 cells with a published row, the 17 features extracted here correlate with the published
-    ones with Spearman 0.977 to 0.9995; 181 of 184 cells are identical on 16 of the features and 175 on the
-    rheobase.
+    ones with Spearman 0.977 to 0.9995. Each of 15 features is identical in 181 of the 184 cells, AP width in
+    182 and the rheobase in 176.
 findings:
 - kind: metadata_error
   about: data
@@ -651,7 +662,9 @@ findings:
   about: paper
   statement: The published reduced 10x v2 reference (Zenodo record 5118962, 10X_cells_v2_AIBS.pickle) has no Sst
     Pvalb Calb2 cell, so the code's Fig. 4c analysis run on it uses 49 t-types and 187 within-family pairs, not
-    the 50 and 200 of the paper, and gives a within-family r of 0.51 against the paper's 0.60. Of the seven
+    the 50 and 200 of the paper, and gives a within-family r of 0.51 against the paper's 0.60. The stored
+    output of the code's notebook (families.ipynb cell 11) gives 50 t-types and a finite r of 0.633 over all
+    pairs, which it could give only if the authors' copy of this reference had at least 10 cells of each. Of the seven
     reduced references in the record, only the Broad 10x v3 nuclei have cells of this type (16); the six of the
     Allen Institute have none, so in the code's t-type assignment only the Broad reference can vote for this
     type. The paper's 50 t-types and 200 pairs for Fig. 4c imply that its 10x v2 reference had cells of it.
@@ -659,8 +672,8 @@ findings:
   about: paper
   statement: The family vector of families.ipynb (cell 7) sets the last five reference clusters to CT; in the
     reference's order these are L6b Ror1, L6b Kcnip1 and the three L5/6 NP types, so L6b Col6a1 and the L6b
-    Shisa6 types get families of their own and the NP types are counted as CT, while the paper puts L6b in CT
-    and NP apart.
+    Shisa6 types get families of their own and the NP types are counted as CT. The claims file counts L6b with
+    CT and NP apart and calls this the code's grouping; the paper's text does not mention L6b.
 - kind: methods_unavailable
   about: paper
   statement: Question for the authors on fig5b-ttype-variability. The k-means band of Fig. 5b depends on n_init and
@@ -769,12 +782,16 @@ verifications:
   - claim: fig1b-depth-layers
     agrees: true
     outcome: partially_reproduced
-    reason: 'Cell 34: 18 of 19 t-types agree (95%). L5 IT_4 (n=4) has median depth 0.767, which falls in L6.'
+    reason: 'Cell 34: 18 of 19 t-types agree (95%). L5 IT_4 (n=4) has median depth 0.767, which falls in L6.
+      Normalized depth from the table (µm/µm) and from the files'' 4x fields differs by more than 0.01 in 322
+      cells, up to 0.443 (cell 28); fig1b, l45-it1-boundary and fig4d give the same outcomes under both sources
+      (problem 10).'
     response: No change.
   - claim: l45-it1-boundary
     agrees: true
     outcome: reproduced
-    reason: 'Cell 36: median 0.277, IQR 0.252-0.303; both readings hold.'
+    reason: 'Cell 36: median 0.277, IQR 0.252-0.303; both readings hold. The outcome is the same under the
+      table''s and the files'' normalized depth (problem 10).'
     response: No change.
   - claim: lamp5-lhx6-deep
     agrees: true
@@ -804,7 +821,8 @@ verifications:
   - claim: fig4d-it-depth
     agrees: true
     outcome: reproduced
-    reason: 'Cell 70: r = 0.698 across 8 t-types.'
+    reason: 'Cell 70: r = 0.698 across 8 t-types. The outcome is the same under the table''s and the files''
+      normalized depth (problem 10).'
     response: No change.
   - claim: fig4a-vip-tau
     agrees: true
@@ -998,3 +1016,323 @@ verifications:
     reason: '000035 cell 22: r = 0.672, p = 9e-5, using 8 of 9 t-types (problem 1).'
     response: No change; the reference check added for fig4c shows the ninth t-type, Sst Pvalb Calb2, has no
       reference cells.
+- date: '2026-12-12'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebooks)
+  reviewed: The full executed notebooks of the first revision (scala_000008.ipynb and scala_000035.ipynb), with their
+    conclusions and summaries, the helper module scala.py, the claims file, the attempt record and the paper's full
+    text. Its report is transcripts/scala-2021/verifier-2-report.md.
+  results:
+  - claim: link-metadata-table
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 48 outcomes.
+    response: No change.
+  - claim: cohort-cells-mice
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 48 outcomes.
+    response: No change.
+  - claim: cohort-ages
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 48 outcomes.
+    response: No change.
+  - claim: cohort-genotypes
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 48 outcomes.
+    response: No change.
+  - claim: stimulus-protocol
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 48 outcomes. The -2.4 mV response of the sweep labelled 0 pA supports the conclusion
+      (cell 33). But cell 31 sets a second test, the slope against the input resistance, and cell 32 prints 376 MOhm
+      against 604.5 MOhm; the conclusion does not mention this disagreement. That test cannot detect an offset anyway,
+      because a constant offset leaves the slope unchanged. The round-1 reason repeats its own imprecise wording,
+      "the 11% of files that start at -100 pA"; the 11% are all 146 non-conforming files, and not all of them start
+      at -100 pA. Problem 6 is resolved apart from this caveat.
+    response: The conclusion (000008 cell 33), the markdown before the test (cell 31) and the claim's notes now say
+      that the slope test disagrees (376 against 604.5 MOhm), that it cannot detect a constant offset, and that the
+      conclusion rests on the 0 pA sweep alone. The round-1 reason is kept in the verifier's words; as it notes, the
+      11% are the 146 non-conforming files of 000008, which finding 5 describes. Outcome unchanged.
+  - claim: soma-depth-count
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 48 outcomes.
+    response: No change.
+  - claim: ed4-example-cell
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 48 outcomes.
+    response: No change.
+  - claim: ephys-feature-count
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 48 outcomes.
+    response: No change.
+  - claim: fig2-family-features
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 48 outcomes. Problem 3 is resolved, the 13 Sncg cells are now left out (cell 61, 1,206
+      cells).
+    response: No change.
+  - claim: fig3d-families-ephys
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 48 outcomes.
+    response: No change.
+  - claim: ed6-it-et-room-features
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 48 outcomes.
+    response: No change.
+  - claim: fig1a-ttype-coverage
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 48 outcomes. Problem 5 is unchanged and has no effect on any outcome.
+    response: No change.
+  - claim: fig1b-depth-layers
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 48 outcomes. Problem 10 (normalized depth from the table and from the files differs by
+      more than 0.01 in 322 cells; no effect on any outcome) is unchanged and was not carried into any reason in the
+      record.
+    response: Problem 10 is now in the round-1 reasons of fig1b-depth-layers, l45-it1-boundary and fig4d-it-depth,
+      in the verifier's round-1 words. Outcome unchanged.
+  - claim: l45-it1-boundary
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 48 outcomes. Problem 10 is unchanged, with no effect on any outcome, and was not carried
+      into any reason.
+    response: Problem 10 added to the round-1 reason. Outcome unchanged.
+  - claim: fig4c-distance-correlation
+    agrees: true
+    outcome: not_reproduced
+    reason: 'The criterion is applied correctly, r = 0.510 against a band of 0.54 to 0.66 (cell 92). The input, however,
+      is not the paper''s. The published reference pickle has no Sst Pvalb Calb2 cells, while the paper''s 200 pairs
+      imply its reference had them. The two checks the attempt could make (the Broad reference, r = 0.496; the code''s
+      family vector, r = 0.533) both stay below 0.54, so the outcome stands. The cause may still be the published
+      input, not the paper. The claims file misreads its sources: the header says "the code puts the L6b t-types in
+      CT" and the criterion counts pairs by the code''s family (L6b counted with CT), but the code''s family vector
+      (cell 90) gives L6b Col6a1 and the two L6b Shisa6 types families of their own and puts the three L5/6 NP types
+      in CT. Finding 12 says "the paper puts L6b in CT", but the paper text does not mention L6b at all. The notes''
+      "against 0.633 printed by the code''s notebook" is shown by no output.'
+    response: Added a cell that prints the stored output of the code's families.ipynb cell 11 (50 t-types, r 0.633
+      over all pairs); the conclusion and notes say that this finite value implies the authors' reference had at least
+      10 cells of each of the 50 t-types, which supports the verifier's point that the published input differs, and
+      finding 11 says so too. The misreading of the code's family vector is a question to a reader in questions/scala-2021.yaml;
+      the claim is tested as the file has it. Finding 12 now says that the L6b grouping is the claims file's and that
+      the paper does not mention L6b; the helper's docstrings and the notebook's common-selections text no longer
+      attribute it to the code. Outcome unchanged.
+  - claim: ed7-within-families
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 48 outcomes.
+    response: No change.
+  - claim: fig4d-it-depth
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 48 outcomes. Problem 10 is unchanged, with no effect on any outcome, and was not carried
+      into any reason.
+    response: Problem 10 added to the round-1 reason. Outcome unchanged.
+  - claim: fig4a-vip-tau
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 48 outcomes.
+    response: No change.
+  - claim: fig4b-sst-rebound
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 48 outcomes. The notes' "as the code printed" is shown by no output.
+    response: Added a cell that prints the stored output of the code's physiological-temperature.ipynb cell 18 (11
+      t-types); the conclusion and notes cite it. Outcome unchanged.
+  - claim: fig4e-pvalb-axon-shape
+    agrees: true
+    outcome: blocked
+    reason: I accept the author's reasons. The data are held elsewhere, so this is blocked for missing methods (the
+      paper gives no measure), not for missing data.
+    response: No change.
+  - claim: fig3d-morph-combined
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 48 outcomes. Problem 9 is unchanged and has no effect on any outcome.
+    response: No change.
+  - claim: fig5a-ttypes-between-families
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 48 outcomes.
+    response: No change.
+  - claim: fig5b-ttype-variability
+    agrees: true
+    outcome: reproduced
+    reason: The assumption is stated in the record's deviations and in cell 74, and it is reasonable. The code calls
+      KMeans(n_clusters=k, random_state=42) (cell 78), and scikit-learn's default in 2020 was n_init 10. Cell 73 shows
+      the outcome depends on it, with the current default only 8 of 35 t-types are above the band (23%), which would
+      make it partial. Two of the five seeds would also give partial. The fragility is disclosed. Problem 2 is resolved
+      (the code's KMeans call is printed).
+    response: No change; the outcome stays reproduced, marked assumed and seed_sensitive.
+  - claim: ed8-leiden-entropy
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 48 outcomes. Problem 8 is resolved, the code's loops are printed (cell 78), and with
+      the cells in the table's order rho = 0.242 and p = 0.081, still not reproduced.
+    response: No change.
+  - claim: fig5c-vip-mybpc1-rebound
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 48 outcomes.
+    response: No change.
+  - claim: fig5d-sst-pvalb-calb2-firing
+    agrees: true
+    outcome: blocked
+    reason: The outcome follows the letter of the criterion. But the criterion says its permutation procedure is fixed
+      "so that no random seed decides the outcome", and cell 114 shows the seed does decide it, at seed +1000 the
+      bound is 0.0491 and the claim would be reproduced. The exact p over all 10.4 million subsets is 0.04969, below
+      0.05 (cell 116, computed in 7 s). The criterion defeats its own stated intent here. That is a problem with the
+      claims file, not with the attempt. Only the claims file can settle this.
+    response: Added a question to a reader (questions/scala-2021.yaml) asking whether the criterion should use the
+      exact p when it is feasible; the notes say it is asked. The outcome stays blocked as the criterion gives it
+      under the claim seed, with seed_sensitive and the exact p as a variant; no change of outcome is proposed, since
+      the criterion as written decides it.
+  - claim: rnaseq-depth
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 48 outcomes.
+    response: No change.
+  - claim: ttype-qc-counts
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 48 outcomes.
+    response: No change.
+  - claim: ed2-smartseq-similarity
+    agrees: true
+    outcome: reproduced
+    reason: 000008 cell 141 shows the single-nucleus Smart-seq2 reference has the highest median maximal correlation
+      (0.703). The single-cell Smart-seq2 and 10x v2 assignments agree for 0.786 of 1,232 cells. Both parts of the
+      criterion hold. Using the reduced references is stated as a deviation and is reasonable.
+    response: No change.
+  - claim: morph-reconstructions
+    agrees: true
+    outcome: blocked
+    reason: I accept the author's reasons. The data are held elsewhere, so this is blocked because the code could
+      not run (the archive could not be reached), not for missing data. The morphology table counts were added (cell
+      135).
+    response: No change.
+  - claim: fig2-rrr
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 48 outcomes. Problem 7 is resolved, the glmnet stand-in agrees with an independent solver
+      to within 3.0e-06 on this data (cells 121 and 124). This is indirect, since glmnet itself could not be run.
+    response: No change.
+  - claim: ed5-rrr-ion-channels
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 48 outcomes. The stand-in check of problem 7 (cells 121 and 124) applies; it is indirect,
+      since glmnet itself could not be run.
+    response: No change.
+  - claim: hold-time-yield
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 48 outcomes.
+    response: No change.
+  - claim: link-ephys-features
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 48 outcomes. The notes' "the 8 others differ in a few spike-train features (AP and ISI
+      Fano factors and CVs, AP amplitude)" is not supported, 000008 cell 52 shows three of those cells differ on about
+      24 features, including input resistance, sag ratio, AP threshold and latency.
+    response: Cell 52 now prints, for each of the 8 cells, the features that differ (four differ on 5 or 6 spike-train
+      features, one on the membrane time constant alone, three on 22 to 25 of the 28). The conclusion and notes now
+      say this. Outcome unchanged.
+  - claim: sst-pvalb-calb2-intermediate
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 48 outcomes.
+    response: No change.
+  - claim: lamp5-lhx6-deep
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 48 outcomes.
+    response: No change.
+  - claim: chandelier-pvalb-vipr2
+    agrees: true
+    outcome: blocked
+    reason: I accept the author's reasons. The data are held elsewhere, so this is blocked for missing methods (the
+      paper gives no measure), not for missing data.
+    response: No change.
+  - claim: fig3b-morph-depth
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 48 outcomes.
+    response: No change.
+  - claim: ed5-rrr-morphology
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 48 outcomes.
+    response: No change.
+  - claim: l5-pvalb-martinotti-morphotypes
+    agrees: true
+    outcome: blocked
+    reason: I accept the author's reasons. The data are held elsewhere, so this is blocked for missing methods (the
+      paper gives no measure), not for missing data.
+    response: No change.
+  - claim: ed6-cohort
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 48 outcomes.
+    response: No change.
+  - claim: ed6-stimulus-protocol
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 48 outcomes.
+    response: No change.
+  - claim: ed6-it-et-overlap
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 48 outcomes. The notes' "Pvalb 30% as Sst" is not supported, 000035 cell 20 prints Pvalb
+      to Sst 0.4.
+    response: Notes corrected to 40%. Outcome unchanged.
+  - claim: ed6-it-et-ap-threshold
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 48 outcomes.
+    response: No change.
+  - claim: ed6-sst-temperature
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 48 outcomes.
+    response: No change.
+  - claim: ed6-sst-transcriptomic-distance
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 48 outcomes. The notes' "as the code printed" is shown by no output.
+    response: Added a cell that prints the stored output of the code's physiological-temperature.ipynb cell 19 (9
+      t-types); the conclusion and notes cite it. Outcome unchanged.
+  - claim: link-cells
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 48 outcomes.
+    response: No change.
+  - claim: link-features
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 48 outcomes. The notes' "175 on the rheobase" is not supported, 000035 cell 11 prints
+      176. "181 of 184 cells are identical on 16 of the features" is a per-feature count, not a per-cell one, and
+      AP width is 182.
+    response: Notes and the conclusion of 000035 cell 12 now give the per-feature counts (15 features identical in
+      181 of 184 cells, AP width in 182, the rheobase in 176). Outcome unchanged.
+  findings:
+  - finding: 1
+    agrees: true
+    reason: The outputs show it. 000008 cell 13 (finding-thickness-fields) prints that cortical_thickness_um equals
+      the table's Cortical thickness (4x) in 1,283 of 1,283 cells, and cortical_thickness_4x equals Soma depth (4x)
+      in 1,283 of 1,283 cells. Neither field equals any other column. The 322-cell and 0.44 figures are in cell 35,
+      not cell 13. Critical is right. A soma depth filed under a field named for cortical thickness is data under
+      the wrong label; nothing in the files says so, and a user who reads the fields as named takes a depth for a
+      thickness. The unit error on cortical_thickness_um would be minor on its own. The rating is close because the
+      thickness values in cell 9 range from 16.5 to 675.1, which a careful user might question, but it would keep
+      it critical.
+    response: The finding cell (finding-thickness-fields) now prints the comparison of the fields' ratio with the
+      paper's normalized depth (322 of 1,283 cells differ by more than 0.01, up to 0.443), so every number in the
+      statement is shown in the cell the finding names. Severity kept at critical, as the verifier agreed.

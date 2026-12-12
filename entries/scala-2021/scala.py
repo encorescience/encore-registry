@@ -19,8 +19,10 @@ Where each parameter comes from:
   visualization; code phenotype-tsne.ipynb).
 - Layer boundaries 0.07, 0.29, 0.73 of normalized depth: Fig. 1b legend and
   data/m1_nissl_layer_boundaries.csv.
-- The family of a t-type: the code's rule (ttype-assignment.ipynb; claims file opening
-  comment): L6b t-types counted with CT, "L5 PT" with ET.
+- The family of a t-type: the claims file's rule (opening comment and fig4c criterion): the
+  first word of an inhibitory name, else the first two letters of the second, L6b t-types
+  counted with CT, "L5 PT" with ET. The family vector of families.ipynb (cell 7) differs for the
+  L6b and NP types (the notebook's FAM_CODE, a variant); the paper does not mention L6b.
 """
 import io, json, re, sys, types, time, warnings, zlib
 import numpy as np
@@ -298,6 +300,14 @@ def mini_atlas_csv(name, **kw):
     return pd.read_csv(RAW + "data/" + name, **kw)
 
 
+def code_outputs(notebook, cell):
+    """The text outputs stored in cell `cell` (from 0) of the code's notebook code/<notebook> at
+    MINI_ATLAS, as the paper's authors ran it; for reference only, never a measured value."""
+    c = requests.get(RAW + "code/" + notebook, timeout=120).json()["cells"][cell]
+    return " | ".join("".join(o.get("text", [])).strip().replace("\n", " | ")
+                      for o in c.get("outputs", []) if o.get("text"))
+
+
 def reference_10x():
     """The reduced 10x v2 reference (Yao et al. 2021) as the paper's code reads it
     (10X_cells_v2_AIBS.pickle), streamed from the zip of Zenodo record 5118962."""
@@ -309,9 +319,10 @@ def reference_10x():
 
 
 def code_family(name):
-    """Family of a t-type name, as families.ipynb (cell 7) computes it: the first word for
-    inhibitory types, else the first two letters of the second word; the L6b types (the last
-    five reference clusters) are CT, and the files' "PT" is the paper's ET."""
+    """Family of a t-type name by the claims file's rule: the first word for inhibitory types,
+    else the first two letters of the second word, as families.ipynb (cell 7) computes it; the
+    L6b types are CT, as the claims file says (the code sets the last five reference clusters to
+    CT, which is not the same; see module docstring), and the files' "PT" is the paper's ET."""
     w = name.split()
     if w[0] == "L6b":
         return "CT"
