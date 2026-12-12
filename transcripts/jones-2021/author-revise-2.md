@@ -1,69 +1,71 @@
-# jones-2021 · author-revise-2 · run 43819622775
+# jones-2021 · author-revise-2 · run 48902830463
 
 Model `claude-opus-5-5`, Claude Code 2.1.284, permission mode `default`. Tools: `Task`, `Bash`, `DesignSync`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
 
 **Agent calls Bash**
 
 ```bash
-date -u; cat transcripts/jones-2021/verifier-2-report.md; ls entries/jones-2021 entries/jones-2021/*
+date -u; ls; ls entries/jones-2021 transcripts/jones-2021 questions 2>/dev/null; cat transcripts/jones-2021/verifier-2-report.md
 ```
 
 ```
-Mon Nov 16 06:58:29 UTC 2026
-**Verifier report: jones-2021 on DANDI:000165 (0.211118.1526), round 2**
-
-The claims file has 42 claims. The attempt record has 42 outcomes: 5 reproduced, 3 partially reproduced, 31 not reproduced and 3 blocked (data_missing). Eight outcomes are marked `assumed: true`. I found no new misreading of the paper in the claims file.
-
-**1. Outcomes**
-
-I agree with all 42 stated outcomes, with these qualifications:
-
-- **fig6g-fg-frequency-sst (partially_reproduced).** I agree only under the pooled-frequency reading, and the outcome is not marked `assumed: true`. With one site per region, none of the three regions is significant (run cell 39: CA1 p=0.807, CA3 0.239, DG 0.327). Under that reading the outcome would be not_reproduced. The assumption is the same one that figs5-theta-coherence-frequency and tables4 rest on, and those two carry the flag.
-- **tables2-rest-sg-pv (partially_reproduced).** As in round 1, the criterion defines no partial outcome. Read strictly, the SST CA3 and DG failures make it not_reproduced.
-- **fig2ef-csd-sr (not_reproduced).** I agree under the 3 SD main reading. Under the code's 5 SD SWRs with reading (b), three of four effects hold, which meets the partial rule (csd cell 5). The notes say this.
-- **figs5-theta-coherence-frequency and tables4-genotype-baseline (now reproduced).** Both rest on pooling peaks over a region's sites. The assumption is stated and reasonable: the pooled PV CA1 SG count is 980,169 (run cell 21), against 1,038,019 in Table S3. However, the README itself says p-values of these per-peak features are "less stable than their coefficients". The one-site p-values are 0.31 and 0.44, against 0.00056 and 0.00034 pooled, for similar mean differences.
-
-The assumptions behind the eight flagged outcomes:
-
-- **Reasonable:** fig3b and figs3-ca3-swr-pv (spike-clock shift, with a deposited-time variant), fig4d, fig4e and figs2cd (tapers and z-scoring; fig4d is not reproduced under both z-scorings).
-- **figs3-
-[... 79 more lines not kept]
+Sat Dec 12 00:16:03 UTC 2026
+LICENSE
+LICENSE-data
+README.md
+attempts
+bunfig.toml
+claims
+docs
+entries
+executed
+n-desk.png
+n-phone.png
+n-phone2.png
+node_modules
+ov-papers-rows.png
+package-lock.json
+package.json
+paper
+papers
+pnpm-lock.yaml
+[... 321 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-grep -n "^#" docs/protocol.md | head -80; wc -l docs/protocol.md
+cat docs/protocol.md | wc -l; grep -n "^#" docs/protocol.md | head -80
 ```
 
 ```
+819
 1:# Protocol for an attempt
 43:## Reader
 45:### 1. Get the paper
 59:### 2. Read the paper's code
 69:### 3. Write the claims file
-159:### 4. Data from outside the paper's own recordings
-167:### 5. Check
-180:### 6. Answer questions
-193:## Author
-209:### 1. Establish what can be tested
-339:### 2. Check the data against its description
-354:### 3. Write the entry
-422:### 4. Lock, check and run
-433:### 5. Record the attempt
-495:### 6. Hand over for verification
-533:## Repeat attempts
-575:## Local and remote datasets
-598:## Verifier
-602:### Round 1: without the author's conclusions
-627:### Round 2: with the author's conclusions
+165:### 4. Data from outside the paper's own recordings
+173:### 5. Check
+186:### 6. Answer questions
+199:## Author
+215:### 1. Establish what can be tested
+374:### 2. Check the data against its description
+398:### 3. Write the entry
+483:### 4. Lock, check and run
+503:### 5. Record the attempt
+639:### 6. Hand over for verification
+677:## Repeat attempts
+743:## Local and remote datasets
+766:## Verifier
+770:### Round 1: without the author's conclusions
 [... 2 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-sed -n 193,210p docs/protocol.md; sed -n 422,533p docs/protocol.md
+sed -n 199,240p docs/protocol.md; sed -n 483,680p docs/protocol.md
 ```
 
 ```
@@ -85,50 +87,20 @@ with some claims blocked for time is worth more than a run that is cut off.
 
 ### 1. Establish what can be tested
 
-### 4. Lock, check and run
+Do this before any analysis.
 
-[... 111 more lines not kept]
+[... 221 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-ls attempts | grep jones; wc -l attempts/jones-2021-01.yaml; grep -n "^[a-z]\|^  - \(claim\|round\)" attempts/jones-2021-01.yaml | head -120
-```
-
-```
-jones-2021-01.yaml
-770 attempts/jones-2021-01.yaml
-1:schema_version: 3
-2:id: jones-2021-01
-3:datasets:
-9:paper: doi:10.1016/j.celrep.2021.110159
-10:date: 2026-11-15
-11:entry: jones-2021
-12:provenance:
-23:outcomes:
-428:findings:
-487:verifications:
-496:  - claim: fig1-tables1-expression
-502:  - claim: figs1ef-exvivo-cno
-507:  - claim: fig2ef-csd-sr
-515:  - claim: fig3b-mua-during-swr
-523:  - claim: fig3c-swr-rate-bidirectional
-530:  - claim: fig3d-swr-chains
-535:  - claim: fig3e-swr-length-sst
-540:  - claim: swr-longer-100ms-sst
-[... 34 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-sed -n 1,30p attempts/jones-2021-01.yaml; sed -n 428,770p attempts/jones-2021-01.yaml
+cat attempts/jones-2021-02.yaml | head -150; wc -l attempts/jones-2021-02.yaml; cat questions/jones-2021.yaml 2>/dev/null | head
 ```
 
 ```
 schema_version: 3
-id: jones-2021-01
+id: jones-2021-02
 datasets:
 - archive: dandi
   id: '000165'
@@ -136,7 +108,7 @@ datasets:
   doi: 10.48324/dandi.000165/0.211118.1526
   relation: primary
 paper: doi:10.1016/j.celrep.2021.110159
-date: 2026-11-15
+date: '2026-12-11'
 entry: jones-2021
 provenance:
   kind: agent
@@ -145,807 +117,1082 @@ provenance:
   agent:
     harness: Claude Code
     model: claude-opus-5-5
-    protocol: pilot-14
+    protocol: pilot-20
   runner:
-[... 353 more lines not kept]
+[... 131 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-ls -la executed/jones-2021/ 2>/dev/null; ls transcripts/jones-2021/; grep -rn "minutes\|took\|elapsed" transcripts/jones-2021/*.md 2>/dev/null | head; python -c "
+sed -n 150,981p attempts/jones-2021-02.yaml | grep -n "" | sed -n '1,2000p' | grep -nE "^[0-9]+:(- claim|  outcome|findings|verifications|- id|  severity|  kind|  output|  title|  round|  - claim)" | head -150
+```
+
+```
+7:7:- claim: fig3g-sw-amplitude-pv
+8:8:  outcome: partially_reproduced
+10:10:  output: claim:fig3g-sw-amplitude-pv
+23:23:- claim: figs2a-swr-size-pv
+24:24:  outcome: not_reproduced
+26:26:  output: claim:figs2a-swr-size-pv
+39:39:- claim: tables2-fast-ripples-pv
+40:40:  outcome: blocked
+45:45:- claim: tables2-detection-unchanged
+46:46:  outcome: not_reproduced
+48:48:  output: claim:tables2-detection-unchanged
+61:61:- claim: tables2-rest-sg-pv
+62:62:  outcome: not_reproduced
+64:64:  output: claim:tables2-rest-sg-pv
+81:81:- claim: fig4d-swr-sg-power-pv
+82:82:  outcome: partially_reproduced
+84:84:  output: claim:fig4d-swr-sg-power-pv
+104:104:- claim: fig4e-swr-sg-coherence-pv
+105:105:  outcome: not_reproduced
+107:107:  output: claim:fig4e-swr-sg-coherence-pv
+[... 130 more lines not kept]
+```
+
+**Agent**
+
+Plan: read the record's findings and verifications, then the notebook cells the report cites, then fix text and add variants (dates-excluded variant, 6-session variant, clock-related).
+
+**Agent calls Bash**
+
+```bash
+sed -n 230,260p attempts/jones-2021-02.yaml; sed -n 556,981p attempts/jones-2021-02.yaml
+```
+
+```
+<persisted-output>
+Output too large (30.4KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/edc2a8b9-e257-4a9a-a5b2-5b1d52e08ed7/tool-results/brzn1nz96.txt
+
+Preview (first 2KB):
+- claim: fig4d-swr-sg-power-pv
+  outcome: partially_reproduced
+  notebook: reproduce_jones_2021.ipynb
+  output: claim:fig4d-swr-sg-power-pv
+  notes: 'Cohort 2: PV-Cre CA1 up (1.47 to 2.76, p = 4.1e-34) and CA3 up (p = 3.3e-05), DG not (p = 0.19); SST-Cre
+    CA1 p = 0.031, not significant; CA1 genotype p = 0.00021, significant: the CA1 parts hold. All mice: SST-Cre
+    CA1 also up (p = 0.0010), CA1 genotype p = 0.73, so not_reproduced there; cohort 3 CNO sessions are z-scored
+    against a vehicle session 16 to 20 days earlier. Own-session z-scoring (code) on cohort 2: no effect (smallest
+    p = 0.048). 5 SD SWRs with the Methods'' z-scoring on cohort 2: PV-Cre CA1 and CA3 up and CA1 genotype significant,
+    SST-Cre CA1 also up (p = 0.0015).'
+  deviations:
+  - 'Judged on cohort 2 without the four mice that have only CNO sessions (7 PV-Cre, 8 SST-Cre, 6 PV-Cre/SST-Cre),
+    where the claims file has 16, 16 and 13 mice of cohorts 2 and 3: cohort 3 is labelled vehicle on days 1 to 3
+    and CNO on days 4 to 6, its home cage CNO sessions 16 to 18 days after the vehicle ones, where the paper says
+    "6 daily sessions, alternating CNO and vehicle treatment across days" (Results, paragraph 1), and its 8 empty-vector
+    mice show 11 treatment effects. All mice, and all mice without the four, are shown in the notebook.'
+[... 12 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "attempts/jones-2021-02.yaml",
+ "offset": 555,
+ "limit": 430
+}
+```
+
+```
+555	  deviations:
+556	  - Holm per genotype over the 58 rest and run features; 'FG power' read as CA1 FG power, CA3 and DG shown.
+557	  blocked_by: metadata_insufficient
+558	findings:
+559	- kind: metadata_error
+560	  about: data
+561	  severity: critical
+562	  notebook: reproduce_jones_2021.ipynb
+563	  output: finding-mua-clock
+564	  statement: 'The MUA spike times are not on the clock of the LFP. In home cage sessions, CA1 MUA follows the CA1
+565	    ripple envelope best at a lag that differs from session to session: in 316 sessions with a clear peak (correlation
+566	    > 0.1) the median lag is -122 ms, 286 have |lag| > 20 ms, 176 have |lag| > 100 ms, and lags reach 1.5 s; at
+567	    lag 0 the median correlation is 0.027 against 0.352 at the peak. In Bones02 the lag is -618 ms (r = 0.40, 0.004
+568	    at lag 0). The LFP starting_time is 0 in every file, and the first spike time is exactly 0 in 570 of 572 files
+569	    (in two it is negative, down to -29.3 s), as is the first position timestamp in every file, which is consistent
+570	    with each stream having been set to start at its own first sample. Analyses of MUA around LFP events give near-zero
+571	    responses as deposited (CA1 MUA during SWRs 0.44 SD, 2.01 SD after moving each session''s spikes by its lag).
+572	    The last spike also ends up to 1122 s before or 884 s after the LFP. Not established for track sessions, where
+573	    few have a clear peak (22 of 170).'
+574	- kind: other
+[... 408 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+ls schemas; grep -n "verifications" -A80 schemas/attempt*.json | grep -nE "findings|proposed|severity|agrees|round|response" | head -40; grep -ln "proposed:" attempts/*.yaml | head -3
+```
+
+```
+attempt.schema.json
+claims.schema.json
+entry.schema.json
+paper-match.schema.json
+record.schema.json
+34:433-                "agrees"
+40:439-                "agrees": {
+47:446-                "response": {
+67:466-          "findings": {
+68:467-            "description": "From protocol pilot-18, in round 2: what the verifier said of each finding the record rates `critical` (docs/protocol.md, the attempt record).",
+75:474-                "agrees"
+79:478-                  "description": "The finding's number in this record's `findings`, from 1.",
+attempts/gable-2026-01.yaml
+attempts/gabriel-2025-01.yaml
+attempts/gao-2018-02.yaml
+```
+
+**Agent calls Bash**
+
+```bash
+sed -n 380,520p schemas/attempt.schema.json; grep -n "proposed" -A30 schemas/attempt.schema.json | head -50
+```
+
+```
+},
+            "then": {
+              "required": [
+                "deviations"
+              ],
+              "properties": {
+                "deviations": {
+                  "minItems": 1
+                },
+                "outcome": {
+                  "not": {
+                    "const": "blocked"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+[... 152 more lines not kept]
+```
+
+**Agent**
+
+Now the notebook structure and how long the previous run took.
+
+**Agent calls Bash**
+
+```bash
+ls -la executed/jones-2021/ entries/jones-2021; python - <<'E'
 import json
-for nb in ['rest_home_cage','run_linear_track','csd_cohort1']:
-    try:
-        d=json.load(open(f'executed/jones-2021/{nb}.ipynb'))
-        print(nb,len(d['cells']))
-    except Exception as e: print(e)
-"
+nb=json.load(open('entries/jones-2021/reproduce_jones_2021.ipynb'))
+for i,c in enumerate(nb['cells']):
+    tags=c.get('metadata',{}).get('tags',[])
+    s=''.join(c['source']).split('\n')[0][:100]
+    print(i,c['cell_type'][:4],tags,s)
+E
 ```
 
 ```
-total 312
-drwxr-xr-x 3 runner runner   4096 Nov 16 06:39 .
-drwxr-xr-x 3 runner runner   4096 Nov 16 06:58 ..
--rw-r--r-- 1 runner runner    633 Nov 16 06:39 .clean-run.json
-drwxr-xr-x 5 runner runner   4096 Nov 16 05:11 .venv
--rw-r--r-- 1 runner runner  19551 Nov 16 06:39 csd_cohort1.ipynb
--rw-r--r-- 1 runner runner 147885 Nov 16 06:06 rest_home_cage.ipynb
--rw-r--r-- 1 runner runner    361 Nov 16 06:39 result.json
--rw-r--r-- 1 runner runner 123629 Nov 16 06:32 run_linear_track.ipynb
-answer-report.md
-answer.md
-author-answers-report.md
-author-answers.md
-author-report.md
-author-revise-1-report.md
-author-revise-1.md
-author.md
-claims-check-report.md
-claims-check.md
-claims-report.md
-[... 18 more lines not kept]
-```
+entries/jones-2021:
+total 260
+drwxr-xr-x   2 runner runner   4096 Dec 12 00:03 .
+drwxr-xr-x 417 runner runner  20480 Dec 12 00:03 ..
+-rw-r--r--   1 runner runner   3370 Dec 12 00:03 README.md
+-rw-r--r--   1 runner runner    984 Dec 12 00:03 entry.yaml
+-rw-r--r--   1 runner runner  49163 Dec 12 00:03 interneurons.py
+-rw-r--r--   1 runner runner   7987 Dec 12 00:03 interneurons_stats.py
+-rw-r--r--   1 runner runner 129351 Dec 12 00:03 reproduce_jones_2021.ipynb
+-rw-r--r--   1 runner runner     32 Dec 12 00:03 requirements.in
+-rw-r--r--   1 runner runner  36348 Dec 12 00:03 requirements.lock.txt
 
-**Agent calls Bash**
-
-```bash
-cat entries/jones-2021/entry.yaml; cat executed/jones-2021/.clean-run.json executed/jones-2021/result.json; grep -n "cache\|CACHE" entries/jones-2021/jones2021.py | head -20
-```
-
-```
-schema_version: 1
-name: jones-2021
-type: reproduction
-title: Hippocampal LFP after suppressing DG and CA3 interneurons (Aery Jones et al. 2021)
-description: Tests the findings of Aery Jones et al. (2021) on dandiset 000165, which holds the LFP,
-  MUA spike times and position of PV-Cre, SST-Cre, PV-Cre/SST-Cre and empty vector mice in home cage
-  and linear track sessions after vehicle or CNO. It tests the SWR, CA3 SWR and dentate spike
-  features at rest, the gamma, theta and MUA features during running, the double suppression,
-  empty vector and sex comparisons, and the CSD during SWRs of cohort 1, with the paper's linear mixed models.
-license: Apache-2.0
-notebooks:
-- path: rest_home_cage.ipynb
-  title: Aery Jones et al. (2021), home cage (rest) sessions of dandiset 000165
-  runtime_minutes: 35
-- path: run_linear_track.ipynb
-  title: Aery Jones et al. (2021), linear track (run) sessions of dandiset 000165
-  runtime_minutes: 12
-- path: csd_cohort1.ipynb
-  title: Aery Jones et al. (2021), CSD during SWRs in the cohort 1 sessions of dandiset 000165
-  runtime_minutes: 8
-[... 59 more lines not kept]
+executed/jones-2021/:
+total 352
+drwxr-xr-x 3 runner runner   4096 Dec 11 23:54 .
+drwxr-xr-x 3 runner runner   4096 Dec 12 00:15 ..
+-rw-r--r-- 1 runner runner    315 Dec 11 23:54 .clean-run.json
+drwxr-xr-x 5 runner runner   4096 Dec 11 23:06 .venv
+-rw-r--r-- 1 runner runner 338916 Dec 11 23:54 reproduce_jones_2021.ipynb
+-rw-r--r-- 1 runner runner    169 Dec 11 23:54 result.json
+[... 128 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd entries/jones-2021; grep -n "def \|^[A-Z_]* = " jones2021.py | head -80; wc -l jones2021.py
+cat executed/jones-2021/.clean-run.json executed/jones-2021/result.json; cat entries/jones-2021/entry.yaml; python - <<'E'
+import json
+nb=json.load(open('entries/jones-2021/reproduce_jones_2021.ipynb'))
+for i in [1,3,14,16]:
+    print('=====',i); print(''.join(nb['cells'][i]['source']))
+E
 ```
 
 ```
-68:DANDISET_ID = "000165"
-69:DANDISET_VERSION = "0.211118.1526"
-70:API = "https://api.dandiarchive.org/api"
-71:FS = 1000.0
-73:SPEED_SMOOTH_S = 0.5      # standard choice (see module docstring)
-74:POS_HZ = 30.0
-75:IMMOBILE_CM_S = 1.0       # Methods, paragraph 2
-76:IMMOBILE_MIN_S = 30.0     # Methods, paragraph 2
-77:RUN_CM_S = 1.0            # Methods, paragraph 7
-78:EDGE_S = 0.4              # code getvalidrips.m
-79:RIPPLE_BAND = (125.0, 200.0)
-80:RIPPLE_SMOOTH_S = 0.004
-81:RIPPLE_SD = 3.0
-82:RIPPLE_MIN_S = 0.015
-84:CHAIN_S = 0.2
-86:REST_SG = (30.0, 50.0)    # Methods, paragraph 3
-87:N_PHASE_BINS = 35
-92:def list_assets() -> pd.DataFrame:
-105:def s3_url(asset_id: str) -> str:
-109:def _s(x):
-[... 61 more lines not kept]
+{
+ "entry": "jones-2021",
+ "hash": "74b4ca059550a0b6b0afb4c6386a27c6c5c8fa52285c89a6683bec5034a1cfbc",
+ "finished": 1797033262,
+ "results": [
+  {
+   "notebook": "reproduce_jones_2021.ipynb",
+   "ok": true,
+   "seconds": 2883,
+   "sha256": "4dd7988d42ebecb290f1b400d2b4cc1c25bfb34432cb904106aac3daf4752ffd"
+  }
+ ]
+}
+{
+ "entry": "jones-2021",
+ "python": "3.13",
+ "results": [
+  {
+   "notebook": "reproduce_jones_2021.ipynb",
+   "ok": true,
+[... 213 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd entries/jones-2021; sed -n 861,990p jones2021.py
+cd entries/jones-2021; grep -n "cache\|def process_all\|def list_assets\|CACHE\|def session_table\|def mua_clock\|maxlag" interneurons.py | head -40; grep -n "cache\|tmp\|TMP" ../../tools/entry.py | head -20
 ```
 
 ```
-def cell_stats(df, value, animal="animal", treat="cno"):
-    """Per animal and treatment: n, mean, within sum of squares."""
-    g = df.groupby([animal, treat])[value]
-    s = g.agg(["size", "mean", "var"]).reset_index()
-    s["ss"] = s["var"].fillna(0) * (s["size"] - 1)
-    return s.rename(columns={animal: "animal", treat: "cno"})
+85:def list_assets():
+412:def mua_clock(lfp, mua, st, meta, maxlag=1500):
+430:    lags = np.arange(-maxlag, maxlag + 1)
+431:    seg = cc[n - 1 - maxlag:n + maxlag]
+435:    meta["mua_lag_r0"] = float(seg[maxlag])
+438:def position_clock(lfp, ts, vel, st, meta, maxlag=120):
+460:    L = int(maxlag / 0.1)
+984:def session_table(results):
+1080:def process_all(assets, workers=4, report_every=50):
+75:LOCAL_PATH = re.compile(r"""["'](?:~/|/(?:Users|home|tmp|mnt|media|Volumes|data|scratch)/|[A-Za-z]:[\\/])""")
+121:@functools.cache
+132:@functools.cache
+140:@functools.cache
+609:        if any(part in ("__pycache__", ".ipynb_checkpoints", ".venv") or part.endswith(".pyc") for part in rel.parts):
+```
+
+**Agent calls Bash**
+
+```bash
+cd entries/jones-2021; sed -n 60,130p interneurons.py; sed -n 405,470p interneurons.py; sed -n 1080,1140p interneurons.py
+```
+
+```
+import remfile
+from scipy import fft, signal, stats, optimize
+from scipy.ndimage import gaussian_filter1d
+
+DANDISET = "000165"
+VERSION = "0.211118.1526"
+API = "https://api.dandiarchive.org/api"
+FS = 1000.0
+
+BANDS = {"ripple": (125, 200), "sw": (None, 30), "sg_rest": (30, 50), "theta": (5, 11),
+         "sg": (20, 50), "fg": (50, 110), "ds": (5, 100)}
 
 
-def _animal_blocks(cs, groups=None):
-    blocks = []
-    for a, g in cs.groupby("animal", sort=False):
-        grp = groups.get(a, 0) if groups is not None else 0
-        blocks.append((g["cno"].values.astype(float), g["size"].values.astype(float), g["mean"].values,
-                       g["ss"].values, grp))
-    return blocks
+# ---------------------------------------------------------------- archive access
+def _get(url):
+    for k in range(5):
+        try:
+            with urllib.request.urlopen(url, timeout=120) as r:
+                return json.load(r)
+        except Exception:
+[... 131 more lines not kept]
+```
 
+**Agent calls Bash**
 
-def _negll(theta, blocks, ngroups, return_beta=False):
-    try:
-        return _negll_core(theta, blocks, ngroups, return_beta)
+```bash
+cd  python - <<'E'
+import json
+nb=json.load(open('executed/jones-2021/reproduce_jones_2021.ipynb'))
+def out(i):
+    c=nb['cells'][i]
+    s=''
+    for o in c.get('outputs',[]):
+        s+=''.join(o.get('text',''))+''.join(o.get('data',{}).get('text/plain',''))
+    return s
+for i in [3,5,12,16]:
+    print('=====',i); print(out(i)[:6000])
+E
+```
+
+```
+===== 3
+572 files, 64 subjects, 98.0 GB
+50 of 572 files after 5.5 min
+100 of 572 files after 9.8 min
+150 of 572 files after 14.2 min
+200 of 572 files after 18.4 min
+250 of 572 files after 21.5 min
+300 of 572 files after 22.7 min
+350 of 572 files after 23.9 min
+400 of 572 files after 25.1 min
+450 of 572 files after 26.8 min
+500 of 572 files after 28.5 min
+550 of 572 files after 30.3 min
+572 of 572 files after 30.9 min
+processed in 30.9 min; failed: 0
+peak memory of a worker (GB): 1.46
+
+===== 5
+Subjects by group, virus and probe:
+cohort  1   2  3
 [... 110 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  cat > $TMPDIR/dump.py <<'EOF'
-import json,sys
-d=json.load(open(sys.argv[1]))
-want=set(int(x) for x in sys.argv[2].split(',')) if len(sys.argv)>2 else None
-for i,c in enumerate(d['cells']):
-    if want and i not in want: continue
-    print(f"===== cell {i} [{c['cell_type']}]")
-    print(''.join(c['source']))
-    for o in c.get('outputs',[]):
-        t=o.get('text') or o.get('data',{}).get('text/plain','')
-        print('--- out:'); print(''.join(t)[:6000])
-EOF
-python $TMPDIR/dump.py executed/jones-2021/run_linear_track.ipynb 20,21,22,38,39,40
+cd entries/jones-2021; grep -n "^def \|rest_mask\|def _home\|mask" interneurons.py | head -120
 ```
 
 ```
-===== cell 20 [markdown]
-## fig5f-sg-frequency-pv
-
-> Suppressing PV+, but not SST+, interneurons reduces SG frequency during movement in CA1, CA3 and DG, and the genotypes differ.
-===== cell 21 [code]
-part_table([("sg_freq_ca1", "PV", "down"), ("sg_freq_ca3", "PV", "down"), ("sg_freq_dg", "PV", "down"),
-                ("sg_freq_ca1", "SST", "ns"), ("sg_freq_ca3", "SST", "ns"), ("sg_freq_dg", "SST", "ns")])
-print("\nGenotype tests, reported:")
-part_table([("sg_freq_ca1", "PV vs SST", "sig"), ("sg_freq_ca3", "PV vs SST", "sig"), ("sg_freq_dg", "PV vs SST", "sig")])
-print("\nVariant (b): one site per region:")
-part_table([("sg_freq1_ca1", "PV", "down"), ("sg_freq1_ca3", "PV", "down"), ("sg_freq1_dg", "PV", "down"),
-            ("sg_freq1_ca1", "SST", "ns"), ("sg_freq1_ca3", "SST", "ns"), ("sg_freq1_dg", "SST", "ns")])
-print("\nMice per region with frequency values (pooled reading):",
-      {f: TAB[f].groupby("group").animal.nunique().to_dict() for f in ("sg_freq_ca1", "sg_freq_ca3", "sg_freq_dg")})
-
---- out:
-    feature test expected reading  log     coef  stat       p  significant  holds  animals       n
-sg_freq_ca1   PV     down       a True  -0.0124  0.61   0.435        False  False        8  980169
-sg_freq_ca1   PV     down       b True  -0.0124  0.61   0.435        False  False        8  980169
-sg_freq_ca3   PV     down       a True  -0.0341  6.89 0.00869        False  False        8 1206877
-[... 76 more lines not kept]
+74:def _get(url):
+85:def list_assets():
+100:def open_asset(asset_id):
+114:def _s(x):
+118:def read_meta(f):
+133:def site_role(label):
+158:def region_of(role):
+165:def sites(locations):
+188:def bandpass(x, band, axis=-1):
+200:def envelope(x):
+205:def smooth4ms(env):
+209:def velocity(ts, xy):
+223:def rest_mask(ts, vel, n, cutoff=1.0, mintime=30.0):
+224:    """Boolean mask on the 1 kHz LFP clock: velocity below cutoff for more than `mintime` s."""
+238:def run_mask(ts, vel, n, cutoff=1.0):
+243:def detect(env, thresh, base, mindur):
+277:def _dpss(n, nw=3, k=5):
+281:def mt_power(segs, band, nw=3, k=5):
+291:def mt_power_bands(segs, bands, nw=3, k=5):
+300:def mt_coherence(X1, X2, fr, band):
+[... 64 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  sed -n 990,1140p entries/jones-2021/jones2021.py; python $TMPDIR/dump.py executed/jones-2021/run_linear_track.ipynb 0,1,2,4,5,6 | cut -c1-300 | head -150
+cd entries/jones-2021; sed -n 205,245p interneurons.py; sed -n 366,412p interneurons.py; sed -n 506,560p interneurons.py
 ```
 
 ```
-def _safe(fn, asset_id):
-    try:
-        return fn(asset_id)
-    except Exception as e:  # recorded and reported in the notebook, never replaced by a default
-        return dict(error=f"{type(e).__name__}: {e}", asset_id=asset_id)
+def smooth4ms(env):
+    return gaussian_filter1d(env, 4.0, mode="nearest")  # 4 ms at 1 kHz
 
 
-def process_many(asset_ids, kind, workers=4):
-    from concurrent.futures import ProcessPoolExecutor
-    fn = {"HomeCage": process_homecage, "LinearTrack": process_track, "CSD": process_csd}[kind]
-    with ProcessPoolExecutor(workers) as ex:
-        return list(ex.map(_safe, [fn] * len(asset_ids), asset_ids))
+def velocity(ts, xy):
+    """Smoothed speed (cm/s) on the position clock (code extract_pos.m, ag_addvelocity.m)."""
+    k = signal.windows.gaussian(60, 15)
+    k = k / k.sum()
+    p = xy.copy()
+    if len(p) > 3 * len(k):
+        p = signal.filtfilt(k, [1.0], p, axis=0)
+    frametime = (ts[-1] - ts[0]) / len(ts)
+    v = np.zeros(len(ts))
+    v[1:] = np.sqrt((np.diff(p, axis=0) ** 2).sum(1)) / frametime
+    v[0] = v[1]
+    return v
 
 
-# ---------------------------------------------------------------- tables and tests
-
-GROUPS = {"PV": "PV-Cre", "SST": "SST-Cre", "PS": "PV-Cre/SST-Cre"}
-REST_FAMILY, RUN_FAMILY = 24, 36   # Quantification, paragraph 3
-SKEW_LOG = 1.0                     # reading (a): log when within-cell residual skewness exceeds 1 (assumption)
-
-[... 282 more lines not kept]
+def rest_mask(ts, vel, n, cutoff=1.0, mintime=30.0):
+    """Boolean mask on the 1 kHz LFP clock: velocity below cutoff for more than `mintime` s."""
+[... 123 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  python - <<'EOF'
+cd entries/jones-2021; sed -n 468,506p interneurons.py; sed -n 560,715p interneurons.py; sed -n 984,1080p interneurons.py
+```
+
+```
+def _swr_detect(x, mask, nsd=3.0, mindur=15):
+    env = smooth4ms(envelope(bandpass(x.astype(float), BANDS["ripple"])))
+    base, sd = env.mean(), env.std()
+    s, e, pk, pv = detect(env, base + nsd * sd, base, mindur)
+    return env, base, sd, s, e, pk, pv, detect.thresh
+
+
+def _aligned(spk, meta):
+    """Spike times moved onto the LFP clock by the session's lag; all NaN when the lag has no clear
+    peak (r <= 0.1), so that the variant drops the session."""
+    if not np.isfinite(meta.get("mua_lag_ms", np.nan)) or meta.get("mua_lag_r", 0) <= 0.1:
+        return np.full(len(spk), np.nan)
+    return spk - meta["mua_lag_ms"] / FS
+
+
+def _ca3_swrs(lfp, mask, c3, mid1, edges, edge, mua, st, meta, rest_bins):
+    """CA3 SWRs at site c3 (detection as for CA1), with overlap with CA1 SWR midpoints, length,
+    frequency, size and CA3 MUA (as deposited and realigned), and their rate per 1 min bin."""
+    n = lfp.shape[0]
+    env3, b3, sd3, s3, e3, pk3, pv3, _ = _swr_detect(lfp[:, c3], mask)
+[... 272 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd entries/jones-2021; cat interneurons_stats.py | sed -n 1,200p
+```
+
+```
+"""Feature tables and the paper's tests for Aery Jones et al. (2021) on DANDI:000165.
+
+Builds, from the per-session outputs of `interneurons.process_session`, one table per feature of
+the paper's rest family (24 comparisons, Figures 2-4, S2-S3) and run family (36 comparisons,
+Figures 5, 6, S4-S5), and runs Method M of the claims file on each: the per-genotype treatment
+LMM with its F test, the between-genotype likelihood ratio test, and Holm-Bonferroni across the
+family (Quantification and statistical analysis, paragraphs 2 and 3).
+
+The log transform is open (claims file, Method M): reading (a) logs a feature when the residuals
+from the animal x treatment means are right skewed, taken here as skewness above 0.5 (an
+assumption: the Methods say the errors were checked visually and give no threshold; 0.5 is the
+usual bound for a moderate skew); reading (b) logs every feature (code runcalcLMM_figs.m). Values
+that reach 0 or below are shifted to a minimum of 0.001 before the log (code calcLMM.m).
+"""
+import numpy as np
+import pandas as pd
+
+import interneurons as J
+
+GROUPS = ["PV", "SST", "PS", "EV"]
+[... 157 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd entries/jones-2021; python - <<'E'
 import json
-d=json.load(open('executed/jones-2021/run_linear_track.ipynb'))
-for i,c in enumerate(d['cells']):
-    s=''.join(c['source'])
-    print(i,c['cell_type'],repr(s[:150]))
-EOF
+nb=json.load(open('reproduce_jones_2021.ipynb'))
+for i in [21,24,27,30,33,36,39,42,45,48,51,54,57,60,63,66,127]:
+    print('=====',i); print(''.join(nb['cells'][i]['source']))
+E
 ```
 
 ```
-0 markdown '# Aery Jones et al. (2021) from dandiset 000165: linear track (run) sessions\n\n**Paper.** Aery Jones EA, Rao A, Zilberter M, Djukic B, Bant JS, Gillesp'
-1 code 'import time\nimport warnings\n\nimport numpy as np\nimport pandas as pd\nfrom scipy import stats\n\nimport jones2021 as J\n\nwarnings.filterwarnings("ignore", '
-2 markdown '## Data check'
-3 code 'S = J.session_table(results)\nS = S[S.animal.notna()].reset_index(drop=True)\nchk = pd.DataFrame([dict(session=r["meta"]["session_id"], probe=r["meta"]['
-4 markdown 'Checks of the data:\n\n- 170 linear track files from 30 mice (8 PV-Cre, 7 SST-Cre, 7 PV-Cre/SST-Cre, 8 empty vector), all on\n  the 4-shank probe, as the'
-5 code '# Clock of position against the LFP and the spikes: correlation over 1 s bins of the whole session between speed\n# shifted by k s (positive: speed lat'
-6 markdown 'Clock checks. Over 1 s bins of the whole session, the log theta/delta power ratio at the CA1 SWR\nsite correlates with speed at zero lag (mean r = 0.13'
-7 code 'GROUPS = ("PV", "SST", "PS", "EV")\nPAIRS = (("PV", "SST"), ("PV", "PS"), ("SST", "PS"))\nt0 = time.time()\nTAB = J.build_tables(results, S, {**J.RUN_FEA'
-8 markdown '## running-speed-unchanged\n\n> Running speed does not differ between vehicle and CNO sessions (4.8 against 5.1 cm/s).\n\nPaired t test across the track m'
-9 code 'D = pd.DataFrame([dict(animal=a, group=g, cno=int(tr == "CNO"), run=results[i]["speed_run"], whole=results[i]["speed_all"])\n                  for i, a'
-10 markdown '**Result: not reproduced.** Running speed during run is 4.70 cm/s on vehicle days and 5.24 cm/s on CNO days, both within tolerance of 4.8 and 5.1, but'
-11 markdown '## fig5b-mua-run\n\n> During movement, suppressing either class increases MUA in DG and CA3 but not in CA1.\n\nMUA rate in 100 ms bins wholly in run, at e'
-12 code 'part_table([("mua_ca1", "PV", "ns"), ("mua_ca1", "SST", "ns"), ("mua_ca3", "PV", "up"), ("mua_ca3", "SST", "up"),\n                ("mua_dg", "PV", 
-[... 54 more lines not kept]
-```
+===== 21
+show(["swr_mua_CA1", "swr_mua_CA3", "swr_mua_DG"], ["PV", "SST"])
 
-**Agent calls Bash**
 
-```bash
-cd  python $TMPDIR/dump.py executed/jones-2021/run_linear_track.ipynb 7 | head -60; grep -n "def build_tables\|def part_table" -A25 entries/jones-2021/jones2021.py | head -60
-```
+def rule_mua(e, suffix=""):
+    t = {(r, g): e(f"swr_mua_{r}{suffix}", g) for r in ("CA1", "CA3", "DG") for g in ("PV", "SST")}
+    up_both = all(t[(r, g)] == "up" for r in ("CA3", "DG") for g in ("PV", "SST"))
+    ca1_none = all(t[("CA1", g)] == "none" for g in ("PV", "SST"))
+    one = any(all(t[(r, g)] == "up" for r in ("CA3", "DG")) for g in ("PV", "SST"))
+    return "reproduced" if up_both and ca1_none else "partially_reproduced" if one else "not_reproduced"
 
-```
-===== cell 7 [code]
-GROUPS = ("PV", "SST", "PS", "EV")
-PAIRS = (("PV", "SST"), ("PV", "PS"), ("SST", "PS"))
-t0 = time.time()
-TAB = J.build_tables(results, S, {**J.RUN_FEATURES, **{k: g for k, (_, g) in J.RUN_VARIANTS.items()}})
-res = J.test_all(TAB, groups=GROUPS, pairs=PAIRS)
-counter = {k: m for k, (m, _) in J.RUN_VARIANTS.items()}
-res = J.add_decisions(res, J.RUN_FAMILY, list(J.RUN_FEATURES), counter)
-print(f"Run comparisons: {len(J.RUN_FEATURES)} features (the paper's {J.RUN_FAMILY}); tests run: {len(res)} ({time.time() - t0:.0f} s)")
-print("Observations per feature:", {k: len(v) for k, v in TAB.items()})
-print(res[(res.reading == "a") & res.feature.isin(list(J.RUN_FEATURES))].pivot_table(index="feature", columns="test", values="p", aggfunc="first").map(lambda v: f"{v:.2g}").to_string())
 
-def part_table(parts, r=None):
-    t = J.show_parts(res if r is None else r, parts)
-    print(t.to_string(index=False, float_format=lambda v: f"{v:.3g}"))
---- out:
-Run comparisons: 36 features (the paper's 36); tests run: 660 (811 s)
-Observations per feature: {'mua_ca1': 499153, 'theta_pow_ca1': 34791, 'theta_freq_ca1': 1385390, 'sg_pow_ca1': 34791, 'sg_freq_ca1': 6467401, 'fg_pow_ca1': 34791, 'fg_freq_ca1': 13038540, 'sgfg_ca1': 34791, 'sg_mi_ca1': 34791, 'fg_mi_ca1': 34791, 'mua_ca3': 499153, 'theta_pow_ca3': 34791, 'theta_freq_ca3': 1623105, 'sg_pow_ca3': 34791, 'sg_freq_ca3': 7204176, 'fg_pow_ca3': 34791, 'fg_freq_ca3': 14886147, 'sgfg_ca3': 34791, 'sg_mi_ca3': 34791, 'fg_mi_ca3': 34791, 'mua_dg': 499153, 'theta_pow_dg': 34791, 'theta_freq_dg': 1475290, 'sg_pow_dg': 34791, 'sg_freq_dg': 6596960, 'fg_pow_dg': 34791, 'fg_freq_dg': 13387087, 'sgfg_dg': 34791, 'sg_mi_dg': 34791, 'fg_mi_dg': 34791, 'theta_coh_ca3': 34791, 'sg_coh_ca3': 34791, 'fg_coh_ca3': 34791, 'theta_coh_dg': 34791, 'sg_coh_dg': 34791, 'fg_coh_dg': 34791, 'theta_freq1_ca1': 420955, 'sg_freq1_ca1': 1976394, 'fg_freq1_ca1': 3933132, 'mua_ca1_aligned': 57190, 'theta_freq1_ca3': 423584, 'sg_freq1_ca3': 1884448, 'f
-[... 65 more lines not kept]
+judged("fig3b-mua-during-swr", rule_mua, ["swr_mua_CA1", "swr_mua_CA3", "swr_mua_DG"], ["PV", "SST"])
+print("\nVariants below are on cohort 2 (without the CNO-only mice), as the main outcome is.")
+print("Variant: spikes moved onto the LFP clock by each session's lag (sessions with a clear lag, r > 0.1)")
+v = variant([F(f"swr_mua_{r}_aligned", swr, f"mua_{r}_aligned", cohort2) for r in ("CA1", "CA3", "DG")], ["PV", "SST"], 24)
+print("\nVariant: MUA at the site each file labels 'mua' (as deposited)")
+v = variant([F(f"swr_mua_{r}_label", swr, f"mua_{r}_label", cohort2) for r in ("CA1", "CA3", "DG")], ["PV", "SST"], 24)
+print("\nMean MUA during SWRs (SD units), as deposited, realigned and at the labelled site, by region:")
+print(swr[swr.cohort > 1][[f"mua_{r}{k}" for k in ("", "_aligned", "_label") for r in ("CA1", "CA3", "DG")]].mean().round(3))
+[... 342 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  ls executed/jones-2021/.venv/bin | head; python $TMPDIR/dump.py executed/jones-2021/run_linear_track.ipynb 3 | head -30; nproc; free -g
+cd  python - <<'E'
+import json
+nb=json.load(open('entries/jones-2021/reproduce_jones_2021.ipynb'))
+for i in [7,8,12]:
+    print('=====',i); print(''.join(nb['cells'][i]['source']))
+nb=json.load(open('executed/jones-2021/reproduce_jones_2021.ipynb'))
+def out(i):
+    c=nb['cells'][i]
+    return ''.join(''.join(o.get('text',''))+''.join(o.get('data',{}).get('text/plain','')) for o in c.get('outputs',[]))
+for i in [7,8]:
+    print('---out',i); print(out(i)[:3000])
+E
 ```
 
 ```
-activate
-activate.bat
-activate.csh
-activate.fish
-activate.nu
-activate.ps1
-activate.xsh
-activate_this.py
-deactivate.bat
-debugpy
-===== cell 3 [code]
-S = J.session_table(results)
-S = S[S.animal.notna()].reset_index(drop=True)
-chk = pd.DataFrame([dict(session=r["meta"]["session_id"], probe=r["meta"]["probe"], lfp_min=r["lfp_range"][0],
-                         lfp_max=r["lfp_range"][1], conversion=r["conv"], pos_hz=r["pos"]["pos_hz"], lfp_t0=r["pos"]["lfp_t0"], pos_t0=r["pos"]["pos_t0"],
-                         pos_end_minus_lfp_end=r["pos"]["pos_t1"] - r["n_samples"] / 1000,
-                         x_range=np.ptp(r["pos"]["x_range"]), y_range=np.ptp(r["pos"]["y_range"]),
-                         run_min=r["run_s"] / 60, bins_1s=r["n_bins"], speed_run=r["speed_run"], speed_all=r["speed_all"],
-                         zero_spikes=r["n_zero_spikes"], n_ca1_pyr=len(r["regions"]["ca1_pyr"]), n_ca3=len(r["regions"]["ca3"]),
-                         n_dg=len(r["regions"]["dg"]), clock_m30=r["clock"][-30], clock_0=r["clock"][0], clock_p30=r["clock"][30],
-[... 24 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/jones-2021; cat > $TMPDIR/scratch_run.py <<'EOF'
-import time, pickle, numpy as np, pandas as pd
-import jones2021 as J
-t=time.time()
-assets = J.list_assets()
-lt = assets[assets.kind == "LinearTrack"]
-results = J.process_many(lt.asset_id.tolist(), "LinearTrack", workers=4)
-print("processed", (time.time()-t)/60, "min", sum("error" in r for r in results))
-S = J.session_table(results); S = S[S.animal.notna()].reset_index(drop=True)
-feats = {**J.RUN_FEATURES, **{k: g for k, (_, g) in J.RUN_VARIANTS.items()}}
-feats = {k: v for k, v in feats.items() if "freq" in k}
-TAB = J.build_tables(results, S, feats)
-pickle.dump(dict(S=S, TAB=TAB), open(__import__('os').environ['TMPDIR']+"/run_freq.pkl","wb"))
-print("done", (time.time()-t)/60)
-EOF
-../../executed/jones-2021/.venv/bin/python $TMPDIR/scratch_run.py
-```
-
-```
-Exit code 1
-Traceback (most recent call last):
-  File "/tmp/claude-1001/scratch_run.py", line 2, in <module>
-    import jones2021 as J
-ModuleNotFoundError: No module named 'jones2021'
+===== 7
+# The MUA spike times and the LFP of a session are on different clocks. CA1 MUA rises during
+# SWRs; the lag at which the CA1 MUA rate best follows the CA1 ripple envelope should be near 0.
+a = assets[assets.path.str.contains("Bones02-HomeCage")].iloc[0]
+f = J.open_asset(a.asset_id)
+m = J.read_meta(f)
+st = J.sites(m["locations"])
+lfp = f["processing/ecephys/LFP/ElectricalSeries/data"][()]
+mua = J._mua(f, lfp.shape[1])
+st["mua"] = {"CA1": max(st["CA1-pyr"], key=lambda c: len(mua[c]))}
+J.mua_clock(lfp, mua, st, m)
+print(a.path, ": best lag", m["mua_lag_ms"], "ms, correlation", round(m["mua_lag_r"], 3), "; at lag 0:", round(m["mua_lag_r0"], 3))
+del lfp
+hc = sessions[(sessions.kind == "HomeCage") & sessions.mua_lag_r.notna()]
+strong = hc[hc.mua_lag_r > 0.1]
+print("\nAll home cage sessions with a CA1 MUA site:", len(hc), "; with a clear peak (r > 0.1):", len(strong))
+print("Lag of the peak (ms) in those, quantiles:", strong.mua_lag_ms.quantile([0, 0.1, 0.25, 0.5, 0.75, 0.9, 1]).to_dict())
+print("Sessions with |lag| > 20 ms:", int((strong.mua_lag_ms.abs() > 20).sum()), "; > 100 ms:", int((strong.mua_lag_ms.abs() > 100).sum()))
+print("Median correlation at the peak", round(strong.mua_lag_r.median(), 3), "and at lag 0", round(strong.mua_lag_r0.median(), 3))
+print("By cohort:", strong.groupby("cohort").mua_lag_ms.describe()[["count", "min", "50%", "max"]].to_dict("index"))
+[... 39 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd entries/jones-2021; PYTHONPATH=. ../../executed/jones-2021/.venv/bin/python $TMPDIR/scratch_run.py
+cd entries/jones-2021; grep -n "sw_amp_all\|out\[\"swr\"\] = df" interneurons.py; date -u
 ```
 
 ```
-processed 5.913915542761485 min 0
-done 6.152426973978678
+563:        out["sw_amp_all"] = pd.DataFrame({str(c): v for c, v in swamp.items()})
+710:    out["swr"] = df
+Sat Dec 12 00:17:46 UTC 2026
 ```
 
-**Agent calls Bash**
+**Agent calls Edit**
 
-```bash
-cd  python $TMPDIR/dump.py executed/jones-2021/run_linear_track.ipynb 51,52,54,55 | cut -c1-400
-```
-
-```
-===== cell 51 [code]
-parts = [("theta_freq_dg", "PV", "up")] + [(f, g, "ns") for f in ("theta_coh_ca3", "theta_coh_dg", "theta_freq_ca1", "theta_freq_ca3", "theta_freq_dg")
-                                           for g in ("PV", "SST") if not (f == "theta_freq_dg" and g == "PV")]
-part_table(parts)
-print("\nCoherence reading (b), session coherence:")
-part_table([(f, g, "ns") for f in ("theta_coh_ca3", "theta_coh_dg") for g in ("PV", "SST")], res_sess)
-print("\nFrequency variant (b): one site per region:")
-part_table([("theta_freq1_dg", "PV", "up")] + [(f, g, "ns") for f in ("theta_freq1_ca1", "theta_freq1_ca3", "theta_freq1_dg")
-                                                for g in ("PV", "SST") if not (f == "theta_freq1_dg" and g == "PV")])
-
---- out:
-       feature test expected reading   log    coef  stat        p  significant  holds  animals      n
- theta_freq_dg   PV       up       a  True  0.0395  12.2 0.000486         True   True        8 286418
- theta_freq_dg   PV       up       b  True  0.0395  12.2 0.000486         True   True        8 286418
- theta_coh_ca3   PV       ns       a False -0.0175 0.533    0.465        False   True        8   6133
- theta_coh_ca3   PV       ns       b  True -0.0201 0.351    0.553        False   True        8   6133
- theta_coh_ca3  SST       ns       a False  0.0808  5.96   0.0147        False   True        7   9828
- theta_coh_ca3  SST       ns       b  True   0.128  4.88   0.0272        False   True        7   9828
-  theta_coh_dg   PV       ns       a False -0.0577  4.78   0.0288        False   True        8   6133
-  theta_coh_dg   PV       ns       b  True -0.0788  4.41   0.0357        False   True        8   6133
-[... 89 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/jones-2021; cat > $TMPDIR/stab.py <<'EOF'
-import os, pickle, time, numpy as np, pandas as pd
-from scipy import optimize, stats
-import jones2021 as J
-D = pickle.load(open(os.environ['TMPDIR']+"/run_freq.pkl","rb")); S, TAB = D["S"], D["TAB"]
-
-def multistart(cs, n=12, seed=0):
-    blocks = J._animal_blocks(cs)
-    w = np.concatenate([b[1] for b in blocks]); mu = np.average(np.concatenate([b[2] for b in blocks]), weights=w)
-    var = (np.sum([b[3].sum() for b in blocks]) + np.sum([(b[1] * (b[2] - mu) ** 2).sum() for b in blocks])) / w.sum()
-    rng = np.random.default_rng(seed); out = []
-    for k in range(n):
-        th0 = [0.5*np.log(var*rng.uniform(0.3,1.0))] + [0.5*np.log(var*10**rng.uniform(-4,0.5)), rng.normal(0, 0.1*np.sqrt(var)), 0.5*np.log(var*10**rng.uniform(-5,0.5))]
-        r = optimize.minimize(J._negll, th0, args=(blocks, 1), method="L-BFGS-B")
-        nll, beta, cov, ntot = J._negll(r.x, blocks, 1, return_beta=True)
-        out.append((r.fun, beta[1], beta[1]/np.sqrt(cov[1,1]), r.x))
-    lls = np.array([o[0] for o in out]); ps = [stats.f.sf(o[2]**2, 1, ntot-2) for o in out]
-    return lls, np.array(ps), np.array([o[1] for o in out])
-
-def components(cs):
-    r = J.fit_lmm(cs); th = r["theta"]
-    L = np.array([[np.exp(th[1]), 0], [th[2], np.exp(th[3])]]); G = L @ L.T
-    return dict(resid_sd=np.exp(th[0]), int_sd=np.sqrt(G[0,0]), slope_sd=np.sqrt(G[1,1]), coef=r["beta"][1], se=np.sqrt(r["cov"][1,1]))
-
-t=time.time()
-for f, g in [("fg_freq_ca3","SST"),("fg_freq_dg","SST"),("fg_freq1_dg","SST"),("theta_freq_dg","PV"),("theta_freq1_dg","PV"),("theta_freq_ca3","PV")]:
-    d = TAB[f]; d = d[d.group==g].copy(); d["value"]=J.log_values(d.value)
-    cs = J.cell_stats(d, "value")
-    c = components(cs)
-    lls, ps, cf = multistart(cs)
-    mc = d.groupby(["animal","cno"]).value.mean().unstack(); diff=(mc[1]-mc[0]).dropna()
-    tt = stats.ttest_1samp(diff, 0)
-    print(f, g, {k: round(v,5) for k,v in c.items()}, "nll spread", round(lls.max()-lls.min(),3), "p range", ps.min(), ps.max(), "p at best", ps[lls.argmin()],
-          "| mouse means: mean diff", round(diff.mean(),4), "n", len(diff), "p", round(tt.pvalue,4), round(time.time()-t))
-EOF
-PYTHONPATH=. ../../executed/jones-2021/.venv/bin/python $TMPDIR/stab.py
+```json
+{
+ "replace_all": false,
+ "file_path": "entries/jones-2021/interneurons.py",
+ "old_string": "    env, base, sd, s, e, pk, pv, tc = _swr_detect(x, mask)\n    # envelopes on every site for the 16-site noise rule (code getvalidrips.m)\n    # (each event's sites filtered on a segment padded by 250 ms, which the 4th-order filter's\n    # impulse response does not outlast)\n    thr5 = base + 5 * sd\n    nsite = np.zeros(len(s), int)\n    pad = 250\n    for k, (a, b) in enumerate(zip(s, e)):\n        lo, hi = max(a - pad, 0), min(b + pad, n)\n        seg = bandpass(lfp[lo:hi].astype(float), BANDS[\"ripple\"], axis=0)\n        en = gaussian_filter1d(np.abs(signal.hilbert(seg, axis=0)), 4.0, axis=0, mode=\"nearest\")\n        nsite[k] = int((en[a - lo:max(b - lo, a - lo + 1)].max(0) > thr5).sum())\n    edge = int(0.4 * FS)",
+ "new_string": "    env, base, sd, s, e, pk, pv, tc = _swr_detect(x, mask)\n    nsite = _nsite(lfp, s, e, base + 5 * sd)\n    edge = int(0.4 * FS)"
+}
 ```
 
 ```
-entries/jones-2021/jones2021.py:912: RuntimeWarning: divide by zero encountered in log
-  logdet += np.linalg.slogdet(V)[1] + (nn.sum() - len(t)) * np.log(s2)
-entries/jones-2021/jones2021.py:913: RuntimeWarning: divide by zero encountered in scalar divide
-  wss += ss.sum() / s2
-fg_freq_ca3 SST {'resid_sd': np.float64(0.27311), 'int_sd': np.float64(0.01444), 'slope_sd': np.float64(0.01396), 'coef': np.float64(0.03002), 'se': np.float64(0.00529)} nll spread 31.648 p range 1.4413636733362664e-11 0.8539183858596047 p at best 1.4413636733362664e-11 | mouse means: mean diff 0.03 n 7 p 0.0031 2
-fg_freq_dg SST {'resid_sd': np.float64(0.27199), 'int_sd': np.float64(0.01053), 'slope_sd': np.float64(0.0116), 'coef': np.float64(0.0295), 'se': np.float64(0.00441)} nll spread 36.835 p range 3.845779815247956e-11 0.8554669979342105 p at best 3.181189876798904e-10 | mouse means: mean diff 0.0296 n 7 p 0.0015 4
-fg_freq1_dg SST {'resid_sd': np.float64(0.27384), 'int_sd': np.float64(0.01367), 'slope_sd': np.float64(0.01334), 'coef': np.float64(0.02847), 'se': np.float64(0.00508)} nll spread 31.86 p range 9.08799473076926e-10 0.7268454894937995 p at best 7.156418499624421e-09 | mouse means: mean diff 0.0286 n 7 p 0.0018 5
-theta_freq_dg PV {'resid_sd': np.float64(0.19684), 'int_sd': np.float64(0.02339), 'slope_sd': np.float64(0.03188), 'coef': np.float64(0.03946), 'se': np.float64(0.01131)} nll spread 557.327 p range 0.00013817556418207016 0.0004886698767376692 p at best 0.00048478999947207797 | mouse means: mean diff 0.0396 n 8 p 0.014 7
-theta_freq1_dg PV {'resid_sd': np.float64(0.19472), 'int_sd': np.float64(0.02477), 'slope_sd': np.float64(0.02537), 'coef': np.float64(0.04842), 'se': np.float64(0.00913)} nll spread 193.432 p range 4.1743924158828e-12 0.06135450840088786 p at best 1.1300935070453294e-07 | mouse means: mean diff 0.0484 n 8 p 0.0016 8
-theta_freq_ca3 PV {'resid_sd': np.float64(0.18994), 'int_sd': np.float64(0.02143), 'slope_sd': np.float64(0.03707), 'coef': np.float64(0.0
-[... 1 more lines not kept]
+The file entries/jones-2021/interneurons.py has been updated successfully.
+```
+
+**Agent calls Edit**
+
+```json
+{
+ "replace_all": false,
+ "file_path": "entries/jones-2021/interneurons.py",
+ "old_string": "def _rest(lfp, mua, ts, vel, st, meta):",
+ "new_string": "def _nsite(lfp, s, e, thr5):\n    \"\"\"Sites whose ripple envelope exceeds the trigger site's 5 SD level during each event, for the\n    16-site noise rule (code getvalidrips.m); each event's sites filtered on a segment padded by\n    250 ms, which the 4th-order filter's impulse response does not outlast.\"\"\"\n    n = lfp.shape[0]\n    nsite = np.zeros(len(s), int)\n    pad = 250\n    for k, (a, b) in enumerate(zip(s, e)):\n        lo, hi = max(a - pad, 0), min(b + pad, n)\n        seg = bandpass(lfp[lo:hi].astype(float), BANDS[\"ripple\"], axis=0)\n        en = gaussian_filter1d(np.abs(signal.hilbert(seg, axis=0)), 4.0, axis=0, mode=\"nearest\")\n        nsite[k] = int((en[a - lo:max(b - lo, a - lo + 1)].max(0) > thr5).sum())\n    return nsite\n\n\ndef _swr_whole(lfp, x, c0):\n    \"\"\"Variant for the position clock: SWRs over the whole session, with no rest criterion and so\n    no use of position, detected and validated as in rest; length, size, frequency, chains, SW\n    amplitude at site c0 and the rate per 1 min bin.\"\"\"\n    n = lfp.shape[0]\n    mask = np.ones(n, bool)\n    env, base, sd, s, e, pk, pv, tc = _swr_detect(x, mask)\n    edge = int(0.4 * FS)\n    valid = (_nsite(lfp, s, e, base + 5 * sd) < 16) & (s >= edge) & (e <= n - edge)\n    s, e, pv = s[valid], e[valid], pv[valid]\n    rip = bandpass(x, BANDS[\"ripple\"])\n    ifreq = np.array([np.mean(FS / np.diff(signal.find_peaks(rip[a:b])[0])) if b - a > 5 else np.nan for a, b in zip(s, e)])\n    nxt = np.r_[s[1:], -1]\n    chain = np.where(nxt < 0, np.nan, ((nxt - e) / FS < 0.2).astype(float))\n    df = pd.DataFrame(dict(start=s / FS, length_ms=(e - s).astype(float), size=(pv - base) / sd, ifreq=ifreq, chain=chain))\n    if c0 is not None and len(s):\n        sw = envelope(bandpass(lfp[:, c0].astype(float), BANDS[\"sw\"]))\n        df[\"sw_amp\"] = np.maximum.reduceat(sw, np.c_[s, np.minimum(e, n - 1)].ravel())[::2]\n    else:\n        df[\"sw_amp\"] = np.nan\n    edges = np.r_[np.arange(0, n, 60000), n]\n    rate = pd.DataFrame(dict(rate3=np.histogram(s, edges)[0] / 60.0))\n    return df, rate\n\n\ndef _rest(lfp, mua, ts, vel, st, meta):"
+}
+```
+
+```
+The file entries/jones-2021/interneurons.py has been updated successfully.
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd entries/jones-2021; cat > $TMPDIR/stab2.py <<'EOF'
-import os, pickle, numpy as np, pandas as pd
-from scipy import optimize, stats
-import jones2021 as J
-D = pickle.load(open(os.environ['TMPDIR']+"/run_freq.pkl","rb")); S, TAB = D["S"], D["TAB"]
-for f, g in [("fg_freq1_dg","SST"),("fg_freq_ca3","SST"),("theta_freq_dg","PV")]:
-    d = TAB[f]; d = d[d.group==g].copy(); print(f, len(d)); d["value"]=J.log_values(d.value)
-    cs = J.cell_stats(d, "value"); print(cs)
-    blocks = J._animal_blocks(cs)
-    r = J.fit_lmm(cs); print("fit_lmm nll", -r["ll"], r["converged"], np.round(r["theta"],3), J.treatment_test(cs)["p"])
-    s2 = cs.ss.sum()/(cs["size"].sum()-len(cs))
-    best=None
-    for a in np.linspace(-9,-2,8):
-      for b in np.linspace(-9,-2,8):
-        th0=[0.5*np.log(s2), a, 0.0, b]
-        rr = optimize.minimize(J._negll, th0, args=(blocks,1), method="L-BFGS-B")
-        if best is None or rr.fun<best.fun: best=rr
-    rr2 = optimize.minimize(J._negll, best.x, args=(blocks,1), method="Nelder-Mead", options=dict(xatol=1e-8, fatol=1e-8, maxiter=20000))
-    for lab, x in (("grid", best.x), ("grid+NM", rr2.x)):
-        nll, beta, cov, n = J._negll(x, blocks, 1, return_beta=True)
-        print(lab, nll, np.round(x,3), beta[1], stats.f.sf(beta[1]**2/cov[1,1],1,n-2))
-EOF
-PYTHONPATH=. ../../executed/jones-2021/.venv/bin/python $TMPDIR/stab2.py 2>&1 | grep -v Warning | grep -v "logdet\|wss"
+cd entries/jones-2021; grep -n "swamp = {}\|if swamp:\|c0 = min\|df\[\"sw_amp\"\] = np.nan\|out\[\"swr\"\] = df\|meta\[\"n_swr\"\]" interneurons.py
 ```
 
 ```
-L = np.array([[np.exp(l11), 0], [l21, np.exp(l22)]])
-  V = (sq[:, None] * (Z @ G @ Z.T) * sq[None, :]) + s2 * np.eye(len(t))
-  s2 = np.exp(2 * theta[0])
-  V = (sq[:, None] * (Z @ G @ Z.T) * sq[None, :]) + s2 * np.eye(len(t))
-  Ls.append(L @ L.T)
-  Ls.append(L @ L.T)
-  L = np.array([[np.exp(l11), 0], [l21, np.exp(l22)]])
-  Ls.append(L @ L.T)
-  s2 = np.exp(2 * theta[0])
-  V = (sq[:, None] * (Z @ G @ Z.T) * sq[None, :]) + s2 * np.eye(len(t))
-  V = (sq[:, None] * (Z @ G @ Z.T) * sq[None, :]) + s2 * np.eye(len(t))
-fg_freq1_dg 1090661
-      animal  cno    size      mean       var           ss
-0    Baharat    0   13997  4.326636  0.073923  1034.628277
-1    Baharat    1  124747  4.374549  0.072176  9003.723781
-2   Cardamom    0   33093  4.341622  0.072853  2410.855744
-3   Cardamom    1   39216  4.384189  0.070231  2754.092801
-4       Jerk    0   55761  4.331591  0.076527  4267.160970
-5       Jerk    1   80619  4.370951  0.072645  5856.528957
-6       Mace    0   34015  4.351263  0.073272  2492.286418
-[... 50 more lines not kept]
+540:        df["sw_amp"] = np.nan
+584:    swamp = {}
+588:    if swamp:
+591:        c0 = min(same, key=lambda c: abs(meta["rel_y"][c] - meta["rel_y"][trig])) if same else st["CA1-sr"][0]
+595:        df["sw_amp"] = np.nan
+740:    out["swr"] = df
+741:    meta["n_swr"] = len(df)
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd entries/jones-2021; cat > $TMPDIR/stab3.py <<'EOF'
-import os, pickle, numpy as np, pandas as pd
-import jones2021 as J
-D = pickle.load(open(os.environ['TMPDIR']+"/run_freq.pkl","rb")); TAB = D["TAB"]
-r = J.test_all({k: TAB[k] for k in ("fg_freq1_dg","fg_freq1_ca3","sg_freq_ca3")}, groups=("PV","SST","PS","EV"), pairs=(("PV","SST"),))
-print(r[r.reading=="a"][["feature","test","coef","p","n_obs"]].to_string())
-EOF
-PYTHONPATH=. ../../executed/jones-2021/.venv/bin/python $TMPDIR/stab3.py 2>&1 | grep -v "Warning\|^  "
+cd entries/jones-2021; python - <<'E'
+p='interneurons.py'
+s=open(p).read()
+old='''    out["swr"] = df
+    meta["n_swr"] = len(df)
+    return out'''
+new='''    out["swr"] = df
+    meta["n_swr"] = len(df)
+    out["swr_whole"], out["rate_whole"] = _swr_whole(lfp, x, c0 if swamp else None)
+    return out'''
+assert s.count(old)==1
+s=s.replace(old,new)
+open(p,'w').write(s)
+E
+sed -n 582,596p interneurons.py
 ```
 
 ```
-0    fg_freq1_dg         PV  0.015465  9.368732e-03   706637
-1    fg_freq1_dg        SST  0.028466  2.152321e-08  1090661
-2    fg_freq1_dg         PS  0.021563  8.956230e-02  1003822
-3    fg_freq1_dg         EV  0.018200  6.025479e-06  1097326
-4    fg_freq1_dg  PV vs SST  0.013080  1.000000e+00  1797298
-10  fg_freq1_ca3         PV  0.009055  2.687392e-01   708823
-11  fg_freq1_ca3        SST  0.030915  2.392313e-01  1090042
-12  fg_freq1_ca3         PS  0.008235  5.230996e-01  1004675
-13  fg_freq1_ca3         EV  0.011433  3.404757e-01  1100184
-14  fg_freq1_ca3  PV vs SST  0.021844  1.000000e+00  1798865
-20   sg_freq_ca3         PV -0.034079  8.685226e-03  1206877
-21   sg_freq_ca3        SST -0.001334  7.456183e-01  1809136
-22   sg_freq_ca3         PS -0.010634  5.757548e-01  2051885
-23   sg_freq_ca3         EV  0.001834  8.816433e-01  2136278
-24   sg_freq_ca3  PV vs SST  0.032661  9.981029e-01  3016013
-```
-
-**Agent calls Bash**
-
-```bash
-date -u; cd entries/jones-2021; cat > $TMPDIR/stab4.py <<'EOF'
-import os, pickle, time, numpy as np, pandas as pd
-from scipy import optimize, stats
-import jones2021 as J
-D = pickle.load(open(os.environ['TMPDIR']+"/run_freq.pkl","rb")); TAB = D["TAB"]
-
-def fit_new(cs, groups=None, ngroups=1):
-    blocks = J._animal_blocks(cs, groups)
-    w = np.concatenate([b[1] for b in blocks])
-    means = np.concatenate([b[2] for b in blocks])
-    mu = np.average(means, weights=w)
-    var = (np.sum([b[3].sum() for b in blocks]) + np.sum([(b[1] * (b[2] - mu) ** 2).sum() for b in blocks])) / w.sum()
-    s2w = np.sum([b[3].sum() for b in blocks]) / max(w.sum() - len(w), 1)
-    vm = max(np.var(means), 1e-12)
-    starts = [(var * 0.8, var * s) for s in (0.3, 0.05, 1.0)] + [(s2w, vm * s) for s in (1.0, 0.1, 0.01)]
-    best = None
-    for r0, g0 in starts:
-        th0 = [0.5 * np.log(r0)] + [0.5 * np.log(g0), 0.0, 0.5 * np.log(g0 * 0.3)] * ngroups
-        r = optimize.minimize(J._negll, th0, args=(blocks, ngroups), method="L-BFGS-B")
-        if best is None or r.fun < best.fun:
-            best = r
-    return best.fun
-
-def grid(cs, groups=None, ngroups=1):
-    blocks = J._animal_blocks(cs, groups)
-    s2 = cs.ss.sum()/(cs["size"].sum()-len(cs)); best=np.inf
-    for a in np.linspace(-9,-1,9):
-      for b in np.linspace(-9,-1,9):
-        r = optimize.minimize(J._negll, [0.5*np.log(s2)]+[a,0.0,b]*ngroups, args=(blocks,ngroups), method="L-BFGS-B")
-        best=min(best,r.fun)
-    return best
-t=time.time()
-for f in [k for k in TAB if "freq" in k]:
-    d=TAB[f].copy(); d["value"]=J.log_values(d.value)
-    for g in ("PV","SST","PS","EV"):
-        cs=J.cell_stats(d[d.group==g],"value")
-        old=-J.fit_lmm(cs)["ll"]; new=fit_new(cs); gr=grid(cs)
-        print(f,g,"old-grid",round(old-gr,3),"new-grid",round(new-gr,3))
-    cs=pd.concat([J.cell_stats(d[d.group=="PV"],"value").assign(g=0),J.cell_stats(d[d.group=="SST"],"value").assign(g=1)])
-    groups=dict(zip(cs.animal,cs.g))
-    old=-J.fit_lmm(cs,groups,2)["ll"]; new=fit_new(cs,groups,2); gr=grid(cs,groups,2)
-    print(f,"PVvsSST full","old-grid",round(old-gr,3),"new-grid",round(new-gr,3), round(time.time()-t))
-EOF
-PYTHONPATH=. ../../executed/jones-2021/.venv/bin/python $TMPDIR/stab4.py 2>&1 | grep -v "Warning\|^  "
-```
-
-```
-Mon Nov 16 07:07:55 UTC 2026
-theta_freq_ca1 PV old-grid 0.0 new-grid 0.0
-theta_freq_ca1 SST old-grid 0.046 new-grid 0.0
-theta_freq_ca1 PS old-grid 0.028 new-grid 0.0
-theta_freq_ca1 EV old-grid 0.0 new-grid 0.0
-theta_freq_ca1 PVvsSST full old-grid 0.218 new-grid 0.051 83
-sg_freq_ca1 PV old-grid 6.578 new-grid 0.0
-sg_freq_ca1 SST old-grid 0.0 new-grid 0.0
-sg_freq_ca1 PS old-grid 0.0 new-grid 0.0
-sg_freq_ca1 EV old-grid 0.101 new-grid 0.101
-sg_freq_ca1 PVvsSST full old-grid 1.908 new-grid 0.028 154
-fg_freq_ca1 PV old-grid 10.378 new-grid 0.0
-fg_freq_ca1 SST old-grid 0.109 new-grid 0.109
-fg_freq_ca1 PS old-grid 0.043 new-grid 0.04
-fg_freq_ca1 EV old-grid 0.0 new-grid 0.0
-fg_freq_ca1 PVvsSST full old-grid 3.632 new-grid 1.892 213
-theta_freq_ca3 PV old-grid 0.0 new-grid 0.0
-theta_freq_ca3 SST old-grid 0.0 new-grid 0.0
-theta_freq_ca3 PS old-grid 1.913 new-grid 0.0
-theta_freq_ca3 EV old-grid 0.011 new-grid 0.0
-[... 71 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-date -u; cd entries/jones-2021; cat > $TMPDIR/stab5.py <<'EOF'
-import os, pickle, time, numpy as np, pandas as pd
-from scipy import optimize, stats
-import jones2021 as J
-D = pickle.load(open(os.environ['TMPDIR']+"/run_freq.pkl","rb")); TAB = D["TAB"]
-def fit_new(cs, groups=None, ngroups=1, polish="nm"):
-    blocks = J._animal_blocks(cs, groups)
-    w = np.concatenate([b[1] for b in blocks]); means = np.concatenate([b[2] for b in blocks])
-    mu = np.average(means, weights=w)
-    var = (np.sum([b[3].sum() for b in blocks]) + np.sum([(b[1] * (b[2] - mu) ** 2).sum() for b in blocks])) / w.sum()
-    s2w = np.sum([b[3].sum() for b in blocks]) / max(w.sum() - len(w), 1)
-    vm = max(np.var(means), 1e-12)
-    starts = [(var * 0.8, var * s) for s in (0.3, 0.05, 1.0)] + [(s2w, vm * s) for s in (1.0, 0.1, 0.01)]
-    best = None
-    for r0, g0 in starts:
-        th0 = [0.5 * np.log(r0)] + [0.5 * np.log(g0), 0.0, 0.5 * np.log(g0 * 0.3)] * ngroups
-        r = optimize.minimize(J._negll, th0, args=(blocks, ngroups), method="L-BFGS-B")
-        if best is None or r.fun < best.fun: best = r
-    if polish=="nm":
-        r = optimize.minimize(J._negll, best.x, args=(blocks, ngroups), method="Nelder-Mead", options=dict(xatol=1e-6, fatol=1e-6, maxiter=20000, maxfev=20000, adaptive=True))
-        if r.fun < best.fun: best = r
-    return best.fun
-def grid(cs, groups=None, ngroups=1):
-    blocks = J._animal_blocks(cs, groups)
-    s2 = cs.ss.sum()/(cs["size"].sum()-len(cs)); best=np.inf
-    for a in np.linspace(-9,-1,9):
-      for b in np.linspace(-9,-1,9):
-        r = optimize.minimize(J._negll, [0.5*np.log(s2)]+[a,0.0,b]*ngroups, args=(blocks,ngroups), method="L-BFGS-B")
-        r = optimize.minimize(J._negll, r.x, args=(blocks,ngroups), method="Nelder-Mead", options=dict(xatol=1e-6, fatol=1e-6, maxiter=20000, maxfev=20000, adaptive=True))
-        best=min(best,r.fun)
-    return best
-t=time.time()
-for f,g in [("fg_freq_ca3","EV"),("fg_freq_dg","SST"),("fg_freq_ca3","PVvsSST"),("fg_freq1_dg","PS"),("sg_freq_dg","PVvsSST"),("fg_freq1_dg","PVvsSST")]:
-    d=TAB[f].copy(); d["value"]=J.log_values(d.value)
-    if g=="PVvsSST":
-        cs=pd.concat([J.cell_stats(d[d.group=="PV"],"value").assign(g=0),J.cell_stats(d[d.group=="SST"],"value").assign(g=1)]); a=(dict(zip(cs.animal,cs.g)),2)
+ifreq=ifreq, chain=chain_next, chain_two_sided=in_chain2))
+    # SW amplitude: max |Hilbert envelope| of the 0-30 Hz trace during the SWR, CA1-sr sites
+    swamp = {}
+    for c in st["CA1-sr"]:
+        sw = envelope(bandpass(lfp[:, c].astype(float), BANDS["sw"]))
+        swamp[c] = np.maximum.reduceat(sw, np.c_[s, np.minimum(e, n - 1)].ravel())[::2] if len(s) else np.zeros(0)
+    if swamp:
+        # reading (a): the CA1-sr site nearest the SWR site on its shank (else the first)
+        same = [c for c in st["CA1-sr"] if meta["shank"][c] == meta["shank"][trig]]
+        c0 = min(same, key=lambda c: abs(meta["rel_y"][c] - meta["rel_y"][trig])) if same else st["CA1-sr"][0]
+        df["sw_amp"] = swamp[c0]
+        out["sw_amp_all"] = pd.DataFrame({str(c): v for c, v in swamp.items()})
     else:
-        cs=J.cell_stats(d[d.group==g],"value"); a=(None,1)
-    t1=time.time(); old=-J.fit_lmm(cs,*a)["ll"]; t2=time.time(); new=fit_new(cs,*a); t3=time.time(); gr=grid(cs,*a)
-    print(f,g,"old-grid",round(old-gr,3),"new-grid",round(new-gr,4), "times", round(t2-t1,2), round(t3-t2,2))
-EOF
-PYTHONPATH=. ../../executed/jones-2021/.venv/bin/python $TMPDIR/stab5.py 2>&1 | grep -v "Warning\|^  "
+        df["sw_amp"] = np.nan
+    # MUA during SWRs (code RTMUA.m normrate), and baseline MUA over rest
+```
+
+**Agent**
+
+Now a quick test of the helper change on one small home cage session.
+
+**Agent calls Bash**
+
+```bash
+cd entries/jones-2021; time ../../executed/jones-2021/.venv/bin/python - <<'E'
+import time, interneurons as J
+a=J.list_assets()
+h=a[(a.kind=="HomeCage")&(a.subject=="Sulu")].sort_values("size").iloc[0]
+print(h.path, h["size"]/1e6)
+t=time.time()
+o=J.process_session(h.asset_id,"HomeCage")
+print("s",time.time()-t, o["meta"]["read_s"])
+print(len(o["swr"]), len(o["swr_whole"]), o["meta"]["rest_s"]/60, o["meta"]["n"]/60000)
+print(o["swr"][["length_ms","size","ifreq","chain","sw_amp"]].mean())
+print(o["swr_whole"][["length_ms","size","ifreq","chain","sw_amp"]].mean())
+print(o["rate"].rate3.mean(), o["rate_whole"].rate3.mean())
+E
 ```
 
 ```
-Mon Nov 16 07:30:07 UTC 2026
-fg_freq_ca3 EV old-grid 1.476 new-grid 0.0 times 0.21 0.55
-fg_freq_dg SST old-grid 1.257 new-grid 0.0 times 0.18 0.36
-fg_freq_ca3 PVvsSST old-grid 3.059 new-grid 0.0 times 0.72 1.71
-fg_freq1_dg PS old-grid 12.075 new-grid 0.0 times 0.05 0.39
-sg_freq_dg PVvsSST old-grid 20.704 new-grid 0.0 times 0.18 1.53
-fg_freq1_dg PVvsSST old-grid 26.227 new-grid 0.0 times 0.23 1.5
+sub-Sulu/sub-Sulu_ses-Sulu05-HomeCage_behavior+ecephys.nwb 243.031272
+s 23.48859977722168 8.58418607711792
+1830 1846 61.50055 62.00055
+length_ms     104.138798
+size            7.504254
+ifreq         151.313628
+chain           0.275560
+sw_amp       3504.975232
+dtype: float64
+length_ms     104.188516
+size            7.506413
+ifreq         151.311628
+chain           0.274797
+sw_amp       3504.088796
+dtype: float64
+0.4919354838709678 0.48835978835978844
+
+real	0m25.897s
+user	0m14.654s
+sys	0m2.682s
+```
+
+**Agent**
+
+Helper works (25 s for a 243 MB session). Now the notebook edits.
+
+**Agent calls Bash**
+
+```bash
+cd entries/jones-2021; cat > $TMPDIR/ed.py <<'E'
+import json, sys
+P='reproduce_jones_2021.ipynb'
+nb=json.load(open(P))
+C=nb['cells']
+def src(i): return ''.join(C[i]['source'])
+def setsrc(i,s): C[i]['source']=s.splitlines(keepends=True)
+def rep(i, old, new, count=1):
+    s=src(i)
+    assert s.count(old)==count, (i, old[:60], s.count(old))
+    setsrc(i, s.replace(old,new))
+def tagidx(tag):
+    r=[i for i,c in enumerate(C) if tag in c.get('metadata',{}).get('tags',[])]
+    assert len(r)==1, tag
+    return r[0]
+E
+echo ok
+```
+
+```
+ok
 ```
 
 **Agent calls Bash**
 
 ```bash
-date -u; cd entries/jones-2021; cat > $TMPDIR/stab6.py <<'EOF'
-import os, pickle, time, numpy as np, pandas as pd
-from scipy import optimize, stats
-import jones2021 as J
-D = pickle.load(open(os.environ['TMPDIR']+"/run_freq.pkl","rb")); TAB = D["TAB"]
-old_fit = J.fit_lmm
-def fit_new(cs, groups=None, ngroups=1):
-    blocks = J._animal_blocks(cs, groups)
-    w = np.concatenate([b[1] for b in blocks]); means = np.concatenate([b[2] for b in blocks])
-    mu = np.average(means, weights=w)
-    var = (np.sum([b[3].sum() for b in blocks]) + np.sum([(b[1] * (b[2] - mu) ** 2).sum() for b in blocks])) / w.sum()
-    s2w = np.sum([b[3].sum() for b in blocks]) / max(w.sum() - len(w), 1)
-    vm = max(np.var(means), 1e-12)
-    starts = [(var * 0.8, var * s) for s in (0.3, 0.05, 1.0)] + [(s2w, vm * s) for s in (1.0, 0.1, 0.01)]
-    best = None
-    for r0, g0 in starts:
-        th0 = [0.5 * np.log(r0)] + [0.5 * np.log(g0), 0.0, 0.5 * np.log(g0 * 0.3)] * ngroups
-        r = optimize.minimize(J._negll, th0, args=(blocks, ngroups), method="L-BFGS-B")
-        if best is None or r.fun < best.fun: best = r
-    r = optimize.minimize(J._negll, best.x, args=(blocks, ngroups), method="Nelder-Mead", options=dict(xatol=1e-6, fatol=1e-6, maxfev=20000, adaptive=True))
-    if r.fun < best.fun: best = r
-    nll, beta, cov, ntot = J._negll(best.x, blocks, ngroups, return_beta=True)
-    return dict(ll=-nll, beta=beta, cov=cov, n=ntot, theta=best.x, converged=bool(best.success))
-for name, fn in (("old", old_fit), ("new", fit_new)):
-    J.fit_lmm = fn
-    t=time.time()
-    for f in ("sg_freq_dg","fg_freq1_dg","theta_freq_ca3"):
-        r = J.test_feature(TAB[f], groups=("PV","SST","PS","EV"), pairs=(("PV","SST"),("PV","PS"),("SST","PS")))
-        print(name, f, r[r.reading=="a"][["test","p"]].round(6).values.tolist())
-    print(name, "seconds", round(time.time()-t,1))
-EOF
-PYTHONPATH=. ../../executed/jones-2021/.venv/bin/python $TMPDIR/stab6.py 2>&1 | grep -v "Warning\|^  "
+cd entries/jones-2021; cat > $TMPDIR/ed1.py <<'E'
+exec(open(__import__('os').environ['TMPDIR']+'/ed.py').read())
+i=tagidx('finding-mua-clock')
+rep(i, '''print("Sessions with |lag| > 20 ms:", int((strong.mua_lag_ms.abs() > 20).sum()), "; > 100 ms:", int((strong.mua_lag_ms.abs() > 100).sum()))''',
+'''print("Sessions with |lag| > 20 ms:", int((strong.mua_lag_ms.abs() > 20).sum()), "; > 100 ms:", int((strong.mua_lag_ms.abs() > 100).sum()),
+      "; at the edge of the +/-1500 ms search (the true lag may be larger):", int((strong.mua_lag_ms.abs() == 1500).sum()))''')
+rep(i, '''print("Linear track sessions with a clear peak (r > 0.1):", int((lt.mua_lag_r > 0.1).sum()), "of", len(lt))''',
+'''print("Linear track sessions with a clear peak (r > 0.1):", int((lt.mua_lag_r > 0.1).sum()), "of", len(lt))
+print("\\nLFP starting_time (s):", sorted(sessions.lfp_t0.unique()), "; first position timestamp (s):", sorted(sessions.pos_t0.unique()))
+print("First MUA spike time (s): exactly 0 in", int((sessions.spike_t0 == 0).sum()), "of", len(sessions), "files; minimum", round(sessions.spike_t0.min(), 4))
+print("Last MUA spike minus LFP end (s): range", round((sessions.path.map({r["path"]: r["meta"]["mua_t"][1] - r["meta"]["n"] / J.FS for r in results})).min(), 3),
+      "to", round((sessions.path.map({r["path"]: r["meta"]["mua_t"][1] - r["meta"]["n"] / J.FS for r in results})).max(), 3))''')
+i=tagidx('finding-duplicate-session')
+setsrc(i, '''# Two files of Chakotay hold the same session: every LFP sample of all 32 sites and every spike time are compared.
+pair = assets[assets.path.str.contains("Chakotay01")]
+x = []
+for _, a in pair.iterrows():
+    f = J.open_asset(a.asset_id)
+    d = f["processing/ecephys/LFP/ElectricalSeries/data"]
+    x.append((d.shape, d[()], J._mua(f, d.shape[1])))
+    print(a.path, "LFP shape", d.shape, "start", J._s(f["session_start_time"][()]), "pharmacology", J._s(f["general/pharmacology"][()]))
+    f.close()
+print("Same shape:", x[0][0] == x[1][0], "; all LFP samples of all sites identical:", bool(np.array_equal(x[0][1], x[1][1])),
+      "; spike times of every site identical:", all(np.array_equal(p, q) for p, q in zip(x[0][2], x[1][2])), "(", sum(len(p) for p in x[0][2]), "spikes )")
+del x
+''')
+i=tagidx('finding-session-dates')
+rep(i, '''# Cohorts 1 and 2: treatment labels and dates of each home cage session. The labels alternate by session number,
+# but in seven cohort 2 mice the start dates do not increase with session number.''',
+'''# Cohorts 1 and 2: treatment labels and dates of each home cage session. In seven cohort 2 mice the start dates do
+# not increase with session number, and in two a vehicle and a CNO session share a date.''')
+rep(i, '''print("Mice whose labels alternate session by session:", int(alternates.sum()), "of", len(alternates),
+      "; not:", alternates[~alternates].index.tolist())''',
+'''print("Mice whose labels alternate session by session:", int(alternates.sum()), "of", len(alternates),
+      "; not:", alternates[~alternates].index.tolist())
+odd_even = c12.groupby("subject").apply(lambda d: bool((d.treat.values == (d.sesn.values % 2 == 0)).all()))
+c2both = c12[(c12.cohort == 2)].groupby("subject").treat.nunique().loc[lambda x: x == 2].index
+print("Cohort 2 mice with both treatments whose labels follow session number (odd vehicle, even CNO):", int(odd_even[c2both].sum()), "of", len(c2both),
+      "; not:", odd_even[c2both][~odd_even[c2both]].index.tolist(), "(Rain has no session 5, so its labels do not alternate session by session)")
+same_day = c12.assign(day=c12.start.str[:10]).groupby(["subject", "day"]).agg(sessions=("sesn", list), treat=("treat", list)).loc[lambda d: d.sessions.str.len() > 1]
+print("Sessions of one mouse that share a date:")
+print(same_day.to_string())''')
+open(P,'w').write(json.dumps(nb, indent=1, ensure_ascii=False)+'\n')
+E
+python $TMPDIR/ed1.py && git diff --stat 2>/dev/null; head -c 300 reproduce_jones_2021.ipynb
 ```
 
 ```
-Mon Nov 16 07:35:54 UTC 2026
-old sg_freq_dg [['PV', 0.032906], ['SST', 0.296905], ['PS', 0.398564], ['EV', 0.635104], ['PV vs SST', 0.948328], ['PV vs PS', 0.916371], ['SST vs PS', 1.0]]
-old fg_freq1_dg [['PV', 0.009369], ['SST', 0.0], ['PS', 0.089562], ['EV', 6e-06], ['PV vs SST', 1.0], ['PV vs PS', 1.0], ['SST vs PS', 0.0]]
-old theta_freq_ca3 [['PV', 0.007144], ['SST', 0.194443], ['PS', 0.103126], ['EV', 0.047477], ['PV vs SST', 0.071636], ['PV vs PS', 0.64562], ['SST vs PS', 0.924582]]
-old seconds 22.5
-new sg_freq_dg [['PV', 0.001453], ['SST', 0.297597], ['PS', 0.397631], ['EV', 0.578791], ['PV vs SST', 0.003894], ['PV vs PS', 0.508556], ['SST vs PS', 0.002785]]
-new fg_freq1_dg [['PV', 0.008131], ['SST', 0.0], ['PS', 0.0], ['EV', 6e-06], ['PV vs SST', 0.840708], ['PV vs PS', 0.473462], ['SST vs PS', 0.681274]]
-new theta_freq_ca3 [['PV', 0.007145], ['SST', 0.195237], ['PS', 0.015276], ['EV', 0.0419], ['PV vs SST', 0.06153], ['PV vs PS', 0.629765], ['SST vs PS', 0.925025]]
-new seconds 64.1
-```
-
-**Agent calls Bash**
-
-```bash
-cd  python - <<'EOF'
-import json,re
-for nb in ["rest_home_cage","run_linear_track","csd_cohort1"]:
-    d=json.load(open(f'executed/jones-2021/{nb}.ipynb'))
-    for i,c in enumerate(d['cells']):
-        for o in c.get('outputs',[]):
-            t=''.join(o.get('text',''))
-            for m in re.findall(r'.*(?:min|\d+ s\)).*', t):
-                if 'processed' in m or 'tests run' in m or 'ran in' in m or ' s)' in m: print(nb,i,m[:200])
-EOF
-```
-
-```
-rest_home_cage 1 metadata read from 402 home cage files; errors: 0 (58 s)
-rest_home_cage 5 processed 311 files in 29.0 min; failed: 0
-rest_home_cage 11 Rest comparisons computed: 22 features of the paper's 24; tests run: 616 (1256 s)
-rest_home_cage 73 notebook ran in 54.4 min
-run_linear_track 1 processed in 6.7 min; failed: 0
-run_linear_track 5 Mean correlation over sessions, lags -60 to +60 s (every 5 s, and -3 to +3 s):
-run_linear_track 7 Run comparisons: 36 features (the paper's 36); tests run: 660 (811 s)
-run_linear_track 66 notebook ran in 25.5 min
-csd_cohort1 1 processed in 6.5 min; failed: 0
-csd_cohort1 8 notebook ran in 7.0 min
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "id": "ab9b6a1e",
+   "metadata": {},
+   "source": [
+    "# Reproducing Aery Jones et al. (2021) from dandiset 000165\n",
+    "\n",
+    "Paper: Aery Jones, Rao, Zilberter, ..., Huang and Frank (2021), \"Dentate gyrus and CA3 GABAergic\n",
+    "interneu
 ```
 
 **Agent calls Bash**
 
 ```bash
-date -u; cd entries/jones-2021; cat > $TMPDIR/stab7.py <<'EOF'
-import os, pickle, time, numpy as np, pandas as pd
-from scipy import optimize, stats
-import jones2021 as J
-D = pickle.load(open(os.environ['TMPDIR']+"/run_freq.pkl","rb")); TAB = D["TAB"]
-def fit_v(cs, groups=None, ngroups=1, variant="eps"):
-    blocks = J._animal_blocks(cs, groups)
-    w = np.concatenate([b[1] for b in blocks]); means = np.concatenate([b[2] for b in blocks])
-    mu = np.average(means, weights=w)
-    var = (np.sum([b[3].sum() for b in blocks]) + np.sum([(b[1] * (b[2] - mu) ** 2).sum() for b in blocks])) / w.sum()
-    s2w = np.sum([b[3].sum() for b in blocks]) / max(w.sum() - len(w), 1)
-    vm = max(np.var(means), 1e-12)
-    if variant in ("eps", "nm3"):
-        starts = [(var * 0.8, var * s) for s in (0.3, 0.05, 1.0)]
-    else:
-        starts = [(s2w, vm * s) for s in (1.0, 0.1, 0.01)]
-    best=None
-    for r0, g0 in starts:
-        th0 = [0.5 * np.log(r0)] + [0.5 * np.log(g0), 0.0, 0.5 * np.log(g0 * 0.3)] * ngroups
-        opts = dict(eps=1e-5) if variant in ("eps","eps_new") else {}
-        r = optimize.minimize(J._negll, th0, args=(blocks, ngroups), method="L-BFGS-B", options=opts)
-        if best is None or r.fun < best.fun: best = r
-    if variant in ("nm3","nm_new"):
-        r = optimize.minimize(J._negll, best.x, args=(blocks, ngroups), method="Nelder-Mead", options=dict(xatol=1e-6, fatol=1e-6, maxfev=20000, adaptive=True))
-        if r.fun < best.fun: best = r
-    return best.fun
-cases=[("fg_freq_ca3","EV"),("fg_freq_dg","SST"),("fg_freq_ca3","PVvsSST"),("fg_freq1_dg","PS"),("sg_freq_dg","PVvsSST"),("fg_freq1_dg","PVvsSST"),("sg_freq_ca1","PV"),("fg_freq1_ca3","SST"),("sg_freq_ca3","EV")]
-ref={}
-for v in ("eps","eps_new","nm3","nm_new"):
-    t=time.time(); out=[]
-    for f,g in cases:
-        d=TAB[f].copy(); d["value"]=J.log_values(d.value)
-        if g=="PVvsSST":
-            cs=pd.concat([J.cell_stats(d[d.group=="PV"],"value").assign(g=0),J.cell_stats(d[d.group=="SST"],"value").assign(g=1)]); a=(dict(zip(cs.animal,cs.g)),2)
-        else:
-            cs=J.cell_stats(d[d.group==g],"value"); a=(None,1)
-        out.append(fit_v(cs,*a,variant=v))
-    print(v, round(time.time()-t,1), np.round(out,3).tolist())
-EOF
-PYTHONPATH=. ../../executed/jones-2021/.venv/bin/python $TMPDIR/stab7.py 2>&1 | grep -v "Warning\|^  "
+cd entries/jones-2021; cat > $TMPDIR/ed2.py <<'E'
+exec(open(__import__('os').environ['TMPDIR']+'/ed.py').read())
+i=14
+rep(i, '''cohw = pd.concat(cohw, ignore_index=True)''', '''cohw = pd.concat(cohw, ignore_index=True)
+# variant for the position clock (finding 6): SWRs over the whole home cage session, with no use of position
+swrw = J.stack(results, sessions, "swr_whole")
+ratew = J.stack(results, sessions, "rate_whole")''')
+i=16
+rep(i, '''def subset(features, keep):
+    """The same features on a subset of rows; CSD (cohort 1, which neither subset touches) is kept as it is."""
+    out = []
+    for f in features:
+        if f.name.startswith("csd"):
+            out.append(f)''', '''def subset(features, keep, csd_keep=None):
+    """The same features on a subset of rows; CSD (cohort 1) is kept as it is unless csd_keep is given."""
+    out = []
+    for f in features:
+        if f.name.startswith("csd"):
+            out.append(f if csd_keep is None else F(f.name, f.table, f.value, lambda d, w=f.where: w(d) & csd_keep(d)))''')
+rep(i, '''SUBSETS = {"all mice": ALL, "without CNO-only mice": RX4, "cohort 2 only": RC2}''',
+'''# Three variants of the cohort 2 analysis: (1) without the seven cohort 2 mice whose session dates do not follow
+# their session numbers (finding-session-dates); (2) sessions 1 to 6 only, as the paper gives each mouse six home
+# cage sessions (Results, paragraph 1), dropping session 7 (vehicle in cohort 2, CNO in cohort 1, also for CSD);
+# (3) the six SWR features of the main detection computed over the whole session, with no rest criterion and so no
+# use of position, whose clock may differ from the LFP's (finding 6); the family's other features stay as they are.
+DATES_OUT = ["Bashir", "Garrett", "Guinan", "Keeler", "Odo", "TPol", "Tuvok"]
+SESN = dict(zip(sessions.path, sessions.sesn))
+first6 = lambda d: d.session.map(SESN) <= 6
+WHOLE = {"swr_rate": (ratew, "rate3"), "swr_chain": (swrw, "chain"), "swr_length": (swrw, "length_ms"),
+         "swr_ifreq": (swrw, "ifreq"), "sw_amp": (swrw, "sw_amp"), "swr_size": (swrw, "size")}
+t = time.time()
+RD7 = S.run_family(subset(REST, lambda d: cohort2(d) & ~d.animal.isin(DATES_OUT)), groups=["PV", "SST", "PS"])
+R6 = S.run_family(subset(REST, lambda d: cohort2(d) & first6(d), csd_keep=first6), groups=["PV", "SST", "PS"])
+RW = S.run_family([F(f.name, WHOLE[f.name][0], WHOLE[f.name][1], cohort2) if f.name in WHOLE else f for f in subset(REST, cohort2)],
+                  groups=["PV", "SST", "PS"])
+print("variant fits:", len(RD7) + len(R6) + len(RW), "in", round(time.time() - t), "s; failed:",
+      int(sum(x.get("error", pd.Series(dtype=object)).notna().sum() for x in (RD7, R6, RW))))
+print("Cohort 2 mice per group without the seven:", swr[cohort2(swr) & ~swr.animal.isin(DATES_OUT)].groupby("group").animal.nunique().to_dict(),
+      "; sessions per treatment, sessions 1 to 6:", swr[cohort2(swr) & first6(swr)].groupby("treat").session.nunique().to_dict(),
+      "; all:", swr[cohort2(swr)].groupby("treat").session.nunique().to_dict())
+print("Whole session against rest, cohort 2 home cage: SWRs", len(swrw[cohort2(swrw)]), "against", len(swr[cohort2(swr)]),
+      "; minutes", round(sessions[(sessions.kind == "HomeCage") & (sessions.cohort == 2) & ~sessions.subject.isin(CNO_ONLY)].minutes.sum()),
+      "against", round(sessions[(sessions.kind == "HomeCage") & (sessions.cohort == 2) & ~sessions.subject.isin(CNO_ONLY)].rest_min.sum()))
+W_NAME = "cohort 2, whole session"
+SUBSETS = {"all mice": ALL, "without CNO-only mice": RX4, "cohort 2 only": RC2, "cohort 2, dates in order": RD7,
+           "cohort 2, sessions 1 to 6": R6, W_NAME: RW}''')
+rep(i, '''    by = {}
+    for name, res in SUBSETS.items():
+        if features and name != "all mice":''', '''    by = {}
+    for name, res in SUBSETS.items():
+        if name == W_NAME and not (features and set(features) <= set(WHOLE)):
+            continue  # the whole-session variant changes only the six SWR features
+        if features and name != "all mice":''')
+open(P,'w').write(json.dumps(nb, indent=1, ensure_ascii=False)+'\n')
+E
+python $TMPDIR/ed2.py && echo done
 ```
 
 ```
-Mon Nov 16 07:37:57 UTC 2026
-eps 8.7 [574509.027, 434436.222, 848632.662, 122802.028, 423003.163, 234267.706, 150120.656, 131651.806, 334571.318]
-eps_new 10.2 [574508.632, 434438.878, 848606.905, 122802.021, 422982.945, 234266.413, 150120.656, 131636.878, 334562.793]
-nm3 11.6 [574507.622, 434434.979, 848606.515, 122802.023, 422982.766, 234266.4, 150120.656, 131636.812, 334562.793]
-nm_new 11.9 [574507.622, 434434.979, 848606.515, 122802.021, 422982.766, 234266.4, 150120.656, 131636.812, 334562.793]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  grep -n "def \|hash" tools/entry.py | head -80
-```
-
-```
-31:a hash of everything the run read (`hash` prints it) and of each executed
-65:STAMP = ".clean-run.json"                 # beside the executed copies: what they were made from (entry_hash)
-77:    def __init__(self):
-80:    def error(self, where, message: str) -> None:
-85:def dataset_id(record: dict) -> str | None:
-94:def dataset_ids(record: dict) -> list[str]:
-99:def claims_paths() -> list[Path]:
-105:def claims_target(data: dict) -> tuple:
-110:def lookup(index: dict, attempt: dict):
-119:def schema(name: str) -> Draft202012Validator:
-130:def _parsed(text: str):
-138:def _schema_errors(text: str, schema_name: str) -> tuple[str, ...]:
-144:def load(report: Report, path: Path):
-152:def validate(report: Report, path: Path, schema_name: str) -> dict | None:
-161:def _plain(value):
-172:def code_of(notebook_path: Path) -> str:
-179:def check(entry_dir: Path) -> Report:
-393:def _local_data(code: str, start: int) -> bool:
-400:def _derivation_checks(report: Report, where, code: str) -> None:
-417:def python_of(entry_dir: Path) -> str:
-[... 31 more lines not kept]
+done
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  sed -n 20,64p tools/entry.py; sed -n 511,600p tools/entry.py; grep -n "stamp\|STAMP\|executed" tools/entry.py | sed -n 1,60p | grep -n "check\|hash"
+cd entries/jones-2021; cat > $TMPDIR/ed3.py <<'E'
+exec(open(__import__('os').environ['TMPDIR']+'/ed.py').read())
+i=tagidx('claim:swr-longer-100ms-sst')
+rep(i, '''rows = []
+for thr_name, cmp in (("gt", lambda x: x > 100), ("ge", lambda x: x >= 100)):
+    long_ = swr[swr.cohort > 1].assign(long=lambda d: cmp(d.length_ms)).groupby("session").agg(n_long=("long", "sum"), n_valid=("long", "size"))
+    h = hcs.set_index("path").join(long_).fillna({"n_long": 0, "n_valid": 0})
+    for den in ("valid", "detected"):
+        dcol = "n_valid" if den == "valid" else "detected"
+        pooled = h.groupby(["group", "subject", "treat"]).apply(lambda d: 100 * d.n_long.sum() / d[dcol].sum()).unstack()
+        meanf = h.assign(fr=100 * h.n_long / h[dcol]).groupby(["group", "subject", "treat"]).fr.mean().unstack()
+        for pool, tab in (("pooled", pooled), ("session mean", meanf)):
+            for mice_name, tt in (("all", tab.loc["SST"].dropna()), ("cohort 2", tab.loc["SST"].dropna().loc[lambda x: x.index.isin(c2_mice)])):
+                t_, p_ = stats.ttest_rel(tt[1], tt[0])''', '''rows = []
+mice_sets = (("all", None, 7), ("cohort 2", c2_mice, 7), ("cohort 2, dates in order", c2_mice - set(DATES_OUT), 7), ("cohort 2, sessions 1 to 6", c2_mice, 6))
+for thr_name, cmp in (("gt", lambda x: x > 100), ("ge", lambda x: x >= 100)):
+    long_ = swr[swr.cohort > 1].assign(long=lambda d: cmp(d.length_ms)).groupby("session").agg(n_long=("long", "sum"), n_valid=("long", "size"))
+    h0 = hcs.set_index("path").join(long_).fillna({"n_long": 0, "n_valid": 0})
+    for den in ("valid", "detected"):
+        dcol = "n_valid" if den == "valid" else "detected"
+        for mice_name, mice, last in mice_sets:
+            h = h0[h0.sesn <= last]
+            pooled = h.groupby(["group", "subject", "treat"]).apply(lambda d: 100 * d.n_long.sum() / d[dcol].sum()).unstack()
+            meanf = h.assign(fr=100 * h.n_long / h[dcol]).groupby(["group", "subject", "treat"]).fr.mean().unstack()
+            for pool, tab in (("pooled", pooled), ("session mean", meanf)):
+                tt = tab.loc["SST"].dropna()
+                tt = tt if mice is None else tt[tt.index.isin(mice)]
+                t_, p_ = stats.ttest_rel(tt[1], tt[0])''')
+rep(i, '''                rows.append(dict(threshold=thr_name, denominator=den, pooling=pool, mice_set=mice_name, mice=len(tt), vehicle=tt[0].mean(), cno=tt[1].mean(), t=t_, p=p_))''',
+'''                rows.append(dict(threshold=thr_name, denominator=den, pooling=pool, mice_set=mice_name, mice=len(tt), vehicle=tt[0].mean(), cno=tt[1].mean(), t=t_, p=p_))''')
+rep(i, '''print("all mice:", "reproduced" if L[(L.threshold == "gt") & (L.mice_set == "all")].holds.any() else "not_reproduced")''',
+'''for ms in ("all", "cohort 2, dates in order", "cohort 2, sessions 1 to 6"):
+    print(ms, ":", "reproduced" if L[(L.threshold == "gt") & (L.mice_set == ms)].holds.any() else "not_reproduced")''')
+
+i=tagidx('claim:tables2-detection-unchanged')
+rep(i, '''        hm.append(dict(animal=row.subject, group=row.group, treat=row.treat, cohort=row.cohort, **''', '''        hm.append(dict(animal=row.subject, group=row.group, treat=row.treat, cohort=row.cohort, sesn=row.sesn, **''')
+rep(i, '''for mice_name, hmx in (("all", hm), ("cohort 2", hm[(hm.cohort == 2) & ~hm.animal.isin(CNO_ONLY)])):''',
+'''hm2 = hm[(hm.cohort == 2) & ~hm.animal.isin(CNO_ONLY)]
+for mice_name, hmx in (("all", hm), ("cohort 2", hm2), ("cohort 2, dates in order", hm2[~hm2.animal.isin(DATES_OUT)]), ("cohort 2, sessions 1 to 6", hm2[hm2.sesn <= 6])):''')
+rep(i, '''        m = hmx[hmx.group == g].drop(columns="cohort").groupby''', '''        m = hmx[hmx.group == g].drop(columns=["cohort", "sesn"]).groupby''')
+rep(i, '''for ms in ("all", "cohort 2"):
+    m_ = T2''', '''for ms in ("all", "cohort 2", "cohort 2, dates in order", "cohort 2, sessions 1 to 6"):
+    m_ = T2''')
+rep(i, '''    print(ms, ":", "reproduced" if (m_.p >= 0.05).all() else "not_reproduced")''',
+'''    print(ms, ":", "reproduced" if (m_.p >= 0.05).all() else "not_reproduced", "; p < 0.05:", m_[m_.p < 0.05][["group", "measure", "p"]].round(4).values.tolist())''')
+
+i=tagidx('claim:tables2-rest-sg-pv')
+rep(i, '''            rows.append(dict(animal=row.subject, group=row.group, treat=row.treat, cohort=row.cohort, region=reg, **v))''',
+'''            rows.append(dict(animal=row.subject, group=row.group, treat=row.treat, cohort=row.cohort, sesn=row.sesn, region=reg, **v))''')
+rep(i, '''for mice_name, rsx in (("all", rsg), ("cohort 2", rsg[(rsg.cohort == 2) & ~rsg.animal.isin(CNO_ONLY)])):''',
+'''rsg2 = rsg[(rsg.cohort == 2) & ~rsg.animal.isin(CNO_ONLY)]
+for mice_name, rsx in (("all", rsg), ("cohort 2", rsg2), ("cohort 2, dates in order", rsg2[~rsg2.animal.isin(DATES_OUT)]), ("cohort 2, sessions 1 to 6", rsg2[rsg2.sesn <= 6])):''')
+rep(i, '''for rd, ms in (("a", "all"), ("b", "all"), ("a", "cohort 2"), ("b", "cohort 2")):''',
+'''for rd, ms in [(rd, ms) for ms in ("all", "cohort 2", "cohort 2, dates in order", "cohort 2, sessions 1 to 6") for rd in "ab"]:''')
+
+i=tagidx('claim:figs2cd-sg-predicts-sw-frequency')
+rep(i, '''for mice_name, feats in (("all", REST), ("cohort 2", subset(REST, lambda d: (d.cohort == 2) & ~d.animal.isin(CNO_ONLY)))):''',
+'''for mice_name, feats in (("all", REST), ("cohort 2", subset(REST, cohort2)), ("cohort 2, dates in order", subset(REST, lambda d: cohort2(d) & ~d.animal.isin(DATES_OUT))),
+                         ("cohort 2, sessions 1 to 6", subset(REST, lambda d: cohort2(d) & first6(d)))):''')
+rep(i, '''res = "reproduced" if holds.loc["cohort 2"].any() else "not_reproduced"''',
+'''for ms in ("all", "cohort 2, dates in order", "cohort 2, sessions 1 to 6"):
+    print(ms, ":", "reproduced" if holds.loc[ms].any() else "not_reproduced")
+res = "reproduced" if holds.loc["cohort 2"].any() else "not_reproduced"''')
+
+i=tagidx('claim:figs3-ca3-swr-pv')
+rep(i, '''print("(outcomes above: cohort 2; reading (a) on all mice and without the CNO-only mice follows)")
+for name, res_ in list(SUBSETS.items())[:2]:''', '''print("(outcomes above: cohort 2; reading (a) on each subset of mice follows)")
+for name, res_ in [(k, v) for k, v in SUBSETS.items() if k != W_NAME]:
+    print(f"\\n{name}:")''')
+
+i=tagidx('claim:fig4d-swr-sg-power-pv')
+rep(i, '''            gaps.append(dict(cohort=row.cohort, days=(row.day - last).days))''', '''            gaps.append(dict(cohort=row.cohort, subject=subj, sesn=row.sesn, days=(row.day - last).days))''')
+rep(i, '''print("Days between a CNO session and the vehicle session it is z-scored against, by cohort:", gaps.groupby("cohort").days.describe()[["count", "min", "50%", "max"]].to_dict("index"))''',
+'''print("Days between a CNO session and the vehicle session it is z-scored against (the most recent vehicle session by session number), by cohort:",
+      gaps.groupby("cohort").days.describe()[["count", "min", "50%", "max"]].to_dict("index"))
+print("Cohort 2 CNO sessions whose reference vehicle session is not 1 to 2 days earlier:", gaps[(gaps.cohort == 2) & ~gaps.days.isin([1, 2])][["subject", "sesn", "days"]].values.tolist())''')
+
+i=len(C)-1
+rep(i, '''print(summary.to_string(index=False))''', '''print(summary.to_string(index=False))
+print("\\nOutcome of each claim judged on cohort 2 under each subset of mice (reading (a) / reading (b)):")
+sub = pd.DataFrame({k: {n: (v["a"] if v["a"] == v["b"] else f"{v['a']} / {v['b']}") for n, v in by.items()} for k, by in SUBOUT.items()}).T
+print(sub.to_string())''')
+open(P,'w').write(json.dumps(nb, indent=1, ensure_ascii=False)+'\n')
+E
+python $TMPDIR/ed3.py && echo done
 ```
 
 ```
-- each notebook, or a helper it imports, names the dataset the entry uses (its identifier and version);
-- each notebook has a cell tagged `sanity` that prints what was loaded;
-- no notebook or helper embeds a large literal array or an encoded image, or
-  reads a figure from somewhere else.
+done
+```
 
+**Agent**
+
+Edits in. Now a development run on a subset of mice to catch errors before the full run (~50 min).
+
+**Agent calls Bash**
+
+```bash
+cd entries/jones-2021; ls ../../executed/jones-2021/.venv/bin | grep -i -E "jupyter|papermill|ipykernel" ; ../../executed/jones-2021/.venv/bin/python - <<'E'
+import interneurons as J
+a=J.list_assets()
+lt=set(a[a.kind=="LinearTrack"].subject)
+print(sorted(lt))
+E
+```
+
+```
+jupyter
+jupyter-dejavu
+jupyter-execute
+jupyter-kernel
+jupyter-kernelspec
+jupyter-migrate
+jupyter-nbconvert
+jupyter-run
+jupyter-troubleshoot
+jupyter-trust
+['Adobo', 'Anise', 'Baharat', 'Basil', 'Caraway', 'Cardamom', 'Chives', 'Cinnamon', 'Coriander', 'Cumin', 'Dill', 'Fenugreek', 'GaramMasala', 'Jerk', 'Mace', 'Mustard', 'Nutmeg', 'OldBay', 'Paprika', 'Parsley', 'Pepper', 'Provence', 'Rosemary', 'Saffron', 'Sage', 'Salt', 'Sumac', 'Tarragon', 'Thyme', 'Vanilla']
+```
+
+**Agent calls Bash**
+
+```bash
+cd entries/jones-2021; date -u; export JONES_SUBSET=Aphid,Cicada,Mantis,Ladybug,Bones,Chakotay,Doctor,Neelix,Sulu,Sato,TPol,Tuvok,Kes,Scotty,Odo,Quark,Adobo,Anise,Basil,Caraway,Chives,Cumin,Dill,Mace; time ../../executed/jones-2021/.venv/bin/jupyter nbconvert --to notebook --execute --allow-errors --ExecutePreprocessor.timeout=3000 --output $TMPDIR/sub.ipynb reproduce_jones_2021.ipynb 2>&1 | tail -5; date -u
+```
+
+```
+Sat Dec 12 00:20:27 UTC 2026
+[NbConvertApp] Converting notebook reproduce_jones_2021.ipynb to notebook
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+[NbConvertApp] Writing 396963 bytes to /tmp/claude-1001/sub.ipynb
+
+real	37m23.135s
+user	64m4.436s
+sys	7m46.814s
+Sat Dec 12 00:57:50 UTC 2026
+```
+
+**Agent calls Bash**
+
+```bash
+cd  python - <<'E'
+import json,os
+nb=json.load(open(os.environ['TMPDIR']+'/sub.ipynb'))
+for i,c in enumerate(nb['cells']):
+    for o in c.get('outputs',[]):
+        if o.get('output_type')=='error':
+            print('ERR',i,o['ename'],o['evalue'][:300])
+def out(i):
+    c=nb['cells'][i]
+    return ''.join(''.join(o.get('text',''))+''.join(o.get('data',{}).get('text/plain','')) for o in c.get('outputs',[]))
+for i in [3,7,8,12]:
+    print('=====',i); print(out(i)[-2500:])
+print(out(16)[:3000])
+E
+```
+
+```
+ERR 87 ValueError `x` and `y` must have length at least 2.
+ERR 124 KeyError 'fg_pow_CA1'
+===== 3
+205 files, 24 subjects, 39.4 GB
+50 of 205 files after 7.0 min
+100 of 205 files after 13.1 min
+150 of 205 files after 15.5 min
+200 of 205 files after 17.7 min
+205 of 205 files after 17.9 min
+processed in 17.9 min; failed: 0
+peak memory of a worker (GB): 1.46
+
+===== 7
+sub-Bones/sub-Bones_ses-Bones02-HomeCage_behavior+ecephys.nwb : best lag -618 ms, correlation 0.399 ; at lag 0: 0.004
+
+All home cage sessions with a CA1 MUA site: 159 ; with a clear peak (r > 0.1): 127
+Lag of the peak (ms) in those, quantiles: {0.0: -1478.0, 0.1: -941.4, 0.25: -424.0, 0.5: -121.0, 0.75: -32.5, 0.9: -8.599999999999994, 1.0: 1500.0}
+Sessions with |lag| > 20 ms: 110 ; > 100 ms: 72 ; at the edge of the +/-1500 ms search (the true lag may be larger): 2
+Median correlation at the peak 0.335 and at lag 0 0.014
+By cohort: {1: {'count': 11.0, 'min': -1457.0, '50%': 69.0, 'max': 1500.0}, 2: {'count': 71.0, 'min': -1478.0, '50%': -147.0, 'max': -3.0}, 3: {'count': 45.0, 'min': -1163.0, '50%': -110.0, 'max': -4.0}}
+[... 47 more lines not kept]
+```
+
+**Agent**
+
+Subset run: only two errors, both in untouched run-family cells and caused by the small subset (too few mice in a group). Checking the new outputs look right.
+
+**Agent calls Bash**
+
+```bash
+cd  python - <<'E'
+import json,os
+nb=json.load(open(os.environ['TMPDIR']+'/sub.ipynb'))
+def out(i):
+    c=nb['cells'][i]
+    return ''.join(''.join(o.get('text',''))+''.join(o.get('data',{}).get('text/plain','')) for o in c.get('outputs',[]))
+print(out(27)[-2500:]); print(out(33)[-1500:]); print(out(51)[:1500]); print(out(127)[-3000:])
+E
+```
+
+```
+NaN 87461        8
+swr_chain       SST       a True -0.201095 43.582954 4.110340e-11  True  0.229675  0.200247 43413        4
+swr_chain       SST       b True -0.201095 43.582954 4.110340e-11  True  0.229675  0.200247 43413        4
+fig3d-swr-chains, cohort 2, sessions 1 to 6: reading (a) reproduced; reading (b) reproduced
+
+cohort 2, whole session:
+  feature      test reading  log      coef      stat        p   sig  veh_mean  cno_mean      N  animals
+swr_chain        PV       a True -0.234220 12.651505 0.000376  True  0.243008  0.209446  53833        4
+swr_chain        PV       b True -0.234220 12.651505 0.000376  True  0.243008  0.209446  53833        4
+swr_chain PV vs SST       a True  0.015857  7.068533 0.629984 False       NaN       NaN 105329        8
+swr_chain PV vs SST       b True  0.015857  7.068533 0.629984 False       NaN       NaN 105329        8
+swr_chain       SST       a True -0.218427 20.759828 0.000005  True  0.231768  0.199806  51496        4
+swr_chain       SST       b True -0.218427 20.759828 0.000005  True  0.231768  0.199806  51496        4
+fig3d-swr-chains, cohort 2, whole session: reading (a) reproduced; reading (b) reproduced
+Fraction of SWRs followed within 200 ms by another (the criterion's indicator), by group and treatment: {('EV', 0): 0.212, ('EV', 1): 0.246, ('PS', 0): 0.235, ('PS', 1): 0.2, ('PV', 0): 0.241, ('PV', 1): 0.215, ('SST', 0): 0.237, ('SST', 1): 0.208}
+
+Variant: two-sided indicator (either neighbour within 200 ms), cohort 2
+            feature test reading   log      coef      stat            p rule     N  animals
+swr_chain_two_sided   PV       a False -0.050639 13.491988 2.398253e-04 down 51781        4
+swr_chain_two_sided   PV       b  True -0.349849 13.491528 2.398842e-04 down 51781        4
+[... 69 more lines not kept]
+```
+
+**Agent**
+
+The subset run works. Before the full run, checking what the run stamp hashes, since editing conclusions afterwards might invalidate it.
+
+**Agent calls Bash**
+
+```bash
+cd  grep -n "def .*hash\|def _stamp\|markdown\|README\|clean-run" tools/entry.py | head -30
+```
+
+```
+30:A run that passes leaves a stamp beside the executed copies (.clean-run.json):
+37:markdown cell that begins "**Result:" and everything from the "## Summary"
+68:STAMP = ".clean-run.json"                 # beside the executed copies: what they were made from (entry_hash)
+375:                                    f"to the notebook and the README, and remove it from `findings`")
+596:def file_hash(path: Path) -> str:
+601:def entry_hash(entry_dir: Path) -> str:
+696:        if cell.cell_type == "markdown" and text.startswith("## Summary"):
+698:        if cell.cell_type == "markdown" and text.startswith("**Result:"):
+```
+
+**Agent calls Bash**
+
+```bash
+cd  sed -n 25,70p tools/entry.py; sed -n 596,640p tools/entry.py
+```
+
+```
 `run` builds a fresh virtual environment from the lock file and executes each
 notebook through a Jupyter kernel installed in that environment, in the entry
 directory. The executed copies
@@ -961,581 +1208,1009 @@ so, without executing anything; --fresh executes all the same.
 markdown cell that begins "**Result:" and everything from the "## Summary"
 heading on), the helper modules and the claims files, in
 executed/<name>/handover/. Run the entry first.
-[... 121 more lines not kept]
+
+Requires `uv` on PATH, and `pyyaml`, `jsonschema` and `nbformat` to run this
+script itself. The entry's own dependencies come only from its lock file.
+"""
+
+[... 72 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  grep -n "entry.py all\|entry.py run\|entry.py check\|--fresh\|reused" transcripts/jones-2021/author-revise-1.md | head -30; tail -40 transcripts/jones-2021/author-revise-1-report.md
+cd  grep -n "def check\|executed\|stale\|reusable(" tools/entry.py | head -40
 ```
 
 ```
-2303:cd  && python tools/entry.py check entries/jones-2021 2>&1 | tail -15
-2316:date -u && python tools/entry.py all entries/jones-2021 2>&1 | tail -20; date -u
-3017:python3 $TMPDIR/rec.py && cd  && python tools/entry.py check entries/jones-2021 2>&1 | tail -8; date -u
-3039:python tools/entry.py check entries/jones-2021 2>&1 | tail -5; grep -n ": .*: " attempts/jones-2021-01.yaml | grep -v "^\s*[0-9]*:\s*- \|'\|\"" | head
-3098:grep -n "Reproduced\|cohort1\|vehicle sessions explains" README.md; cd  && python tools/entry.py check entries/jones-2021 2>&1 | tail -2; date -u
-3116:date -u && python tools/entry.py all entries/jones-2021 2>&1 | tail -6; date -u
-3158:cd executed/jones-2021; python3 $TMPDIR/show.py run_linear_track.ipynb 'd = TAB[f]' | grep -E "sg_freq_(ca3|dg) +True|sgfg_(ca3|dg) +True"; cd  && python tools/entry.py check entries/jones-2021 | tail -1; git status --short | head -20; date -u
-3187:I've revised the attempt for every point in the round-1 report and re-run the full entry with `python tools/entry.py all entries/jones-2021`. All three notebooks pass (rest 41.5 min, run 15.8 min, CSD 7.3 min), the key numbers came out the same in a second full run, and `entry.py check` reports 0 errors. Nothing is committed.
-I've revised the attempt for every point in the round-1 report and re-run the full entry with `python tools/entry.py all entries/jones-2021`. All three notebooks pass (rest 41.5 min, run 15.8 min, CSD 7.3 min), the key numbers came out the same in a second full run, and `entry.py check` reports 0 errors. Nothing is committed.
-
-**Outcome changes** (now 5 reproduced, 3 partially reproduced, 31 not reproduced, 3 blocked for missing data):
-- **fig2ef-csd-sr**: blocked → not_reproduced. It is tested in a new notebook, `csd_cohort1.ipynb`, on all 62 cohort 1 sessions. PV-Cre source and sink increase; the SST-Cre increases are not significant (p = 0.0078 and 0.015), so two of four effects hold where the partial rule needs three.
-- **fig4d-swr-sg-power-p
-[... 22 more lines not kept]
+8:    python tools/entry.py handover entries/<name> # the verifier's package, from the executed copies
+27:directory. The executed copies
+28:go to --output-dir (default: executed/<name>/, which git ignores). A notebook
+30:A run that passes leaves a stamp beside the executed copies (.clean-run.json):
+31:a hash of everything the run read (`hash` prints it) and of each executed
+36:(docs/protocol.md): the executed notebooks with the conclusions removed (every
+39:executed/<name>/handover/. Run the entry first.
+68:STAMP = ".clean-run.json"                 # beside the executed copies: what they were made from (entry_hash)
+70:REUSE_DAYS = 30                           # executed copies older than this are made again
+182:def check(entry_dir: Path) -> Report:
+547:    """The text each claim-tagged cell of an executed notebook printed, by tag."""
+564:    `before` (its executed notebooks). The entry moves to the new version only when nothing differs; otherwise
+579:            differ.append(f"{nb['path']}: no earlier executed copy in {before} to compare with")
+615:def reusable(entry_dir: Path, output_dir: Path, max_minutes: float) -> dict | None:
+616:    """The stamp of executed copies that a run now would only make again: made from this hash, each copy still as
+635:    stamp = None if fresh else reusable(entry_dir, output_dir, max_minutes)
+640:        print(f"reused the executed copies of {when}: nothing the run reads has changed since (hash "
+641:              f"{stamp['hash'][:12]}). Nothing was executed and no environment was built; --fresh runs it again.")
+710:        executed = output_dir / notebook["path"]
+711:        if not executed.is_file():
+[... 8 more lines not kept]
 ```
+
+**Agent**
+
+The stamp covers every entry file, so I will run now, write conclusions from the new numbers, then run once more if time allows. Starting the full run (~75 min estimated).
 
 **Agent calls Bash**
 
 ```bash
-cd  grep -n "max-minutes\|max_minutes\|timeout" tools/entry.py | sed -n 1,20p; sed -n 2316,2330p transcripts/jones-2021/author-revise-1.md; sed -n 3116,3130p transcripts/jones-2021/author-revise-1.md
+cd  date -u; python tools/entry.py all entries/jones-2021 2>&1 | tail -30; date -u
 ```
 
-````
+```
+Sat Dec 12 00:58:22 UTC 2026
+Installed kernelspec registry-jones-2021 in executed/jones-2021/.venv/share/jupyter/kernels/registry-jones-2021
+took 76 minutes; the limit is 60
+0 error(s)
+FAIL  reproduce_jones_2021.ipynb  (4574 s)
+Sat Dec 12 02:14:49 UTC 2026
+```
+
+**Agent**
+
+The run finished without errors but took 76 min, over the 60 min limit. Checking how the limit is set.
+
+**Agent calls Bash**
+
+```bash
+cd  grep -n "max.minutes\|max_minutes\|runtime_minutes" tools/entry.py | head -20; grep -n -i "runtime_minutes\|60 min\|max-minutes\|time limit" docs/protocol.md | head
+```
+
+```
 29:that takes longer than --max-minutes fails, even if it ran without error.
-471:def upgrade_python(entry_dir: Path, version: str, before: Path, output_dir: Path, timeout: int,
-472:                   max_minutes: float) -> int:
-478:    if lock(entry_dir, version) or run(entry_dir, output_dir, timeout, max_minutes, fresh=True):
-525:def reusable(entry_dir: Path, output_dir: Path, max_minutes: float) -> dict | None:
-536:            if not r["ok"] or r["seconds"] > max_minutes * 60 or file_hash(output_dir / r["notebook"]) != r["sha256"]:
-543:def run(entry_dir: Path, output_dir: Path, timeout: int, max_minutes: float, fresh: bool = False) -> int:
-545:    stamp = None if fresh else reusable(entry_dir, output_dir, max_minutes)
-574:             f"--ExecutePreprocessor.timeout={timeout}", f"--ExecutePreprocessor.kernel_name={kernel}",
-581:        if ok and seconds > max_minutes * 60:
-583:            error = f"took {seconds / 60:.0f} minutes; the limit is {max_minutes:.0f}"
-649:    parser.add_argument("--timeout", type=int, default=3600, help="seconds allowed per cell")
-650:    parser.add_argument("--max-minutes", type=float, default=60,
-691:                              args.timeout, args.max_minutes)
-701:    return run(entry_dir, output_dir, args.timeout, args.max_minutes, args.fresh)
-date -u && python tools/entry.py all entries/jones-2021 2>&1 | tail -20; date -u
+562:                   max_minutes: float) -> int:
+568:    if lock(entry_dir, version) or run(entry_dir, output_dir, timeout, max_minutes, fresh=True):
+615:def reusable(entry_dir: Path, output_dir: Path, max_minutes: float) -> dict | None:
+626:            if not r["ok"] or r["seconds"] > max_minutes * 60 or file_hash(output_dir / r["notebook"]) != r["sha256"]:
+633:def run(entry_dir: Path, output_dir: Path, timeout: int, max_minutes: float, fresh: bool = False) -> int:
+635:    stamp = None if fresh else reusable(entry_dir, output_dir, max_minutes)
+671:        if ok and seconds > max_minutes * 60:
+673:            error = f"took {seconds / 60:.0f} minutes; the limit is {max_minutes:.0f}"
+740:    parser.add_argument("--max-minutes", type=float, default=60,
+781:                              args.timeout, args.max_minutes)
+791:    return run(entry_dir, output_dir, args.timeout, args.max_minutes, args.fresh)
+311:     within the time limit. Say what was tried. For an outside input that is
 ```
-
-```
-Mon Nov 16 02:54:41 UTC 2026
-[... 24 more lines not kept]
-````
 
 **Agent calls Bash**
 
 ```bash
-cd entries/jones-2021; sed -n 1,66p jones2021.py | grep -n "LMM\|lmm\|fit\|optim"
+cd  python - <<'E'
+import json
+nb=json.load(open('executed/jones-2021/reproduce_jones_2021.ipynb'))
+print(nb['metadata'].get('timings') if 'timings' in nb['metadata'] else '')
+for i,c in enumerate(nb['cells']):
+    m=c.get('metadata',{}).get('execution',{})
+    if m:
+        import datetime as d
+        a=d.datetime.fromisoformat(m['iopub.execute_input'].replace('Z','')); b=d.datetime.fromisoformat(m['shell.execute_reply'].replace('Z',''))
+        if (b-a).total_seconds()>30: print(i,(b-a).total_seconds())
+for i,c in enumerate(nb['cells']):
+    for o in c.get('outputs',[]):
+        if o.get('output_type')=='error': print('ERR',i,o['ename'])
+E
 ```
 
 ```
-63:from scipy import signal, stats, optimize
+3 2523.722368
+16 1743.698113
+51 60.847984
+124 144.742566
+```
+
+**Agent calls Bash**
+
+```bash
+cd  sed -n 295,330p docs/protocol.md; grep -n -i "subset\|minutes" docs/protocol.md | head -30
+```
+
+```
+`blocked_by` and any others in the notes:
+   - `data_missing`: something the claim needs is not in the dataset and
+     not public anywhere else, or for an outside input, not public. When the
+     paper deposited it in another public archive, the claim is
+     `data: elsewhere` instead (step 4).
+   - `metadata_insufficient`: the data are there but cannot be interpreted or
+     linked, for lack of a description, label, identifier or mapping.
+   - `methods_underspecified`: neither the paper nor its code fixes the
+     procedure well enough to repeat it, and no choice has a defensible basis
+     (step 6; see also chance levels, under "Record the attempt").
+   - `data_unreadable` and `too_large`.
+   - `dataset_missing`: the claim rests on one of the paper's datasets that
+     this attempt could not use; the record lists it under
+     `missing_datasets`.
+   - `not_runnable`: the paper's method cannot be run here, because its
+     software cannot be installed in a locked environment or it cannot run
+     within the time limit. Say what was tried. For an outside input that is
+     public but slow to fetch, use this only when the notebook itself shows
+     the fetch does not fit the limit; otherwise test the claim.
+   - `other`: say what, for example too few units under the claim's own rule.
+[... 21 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  sed -n 420,482p docs/protocol.md
+```
+
+```
+the notes. The outcome is the one under the claim's own seed: the criterion
+  is applied as it is written. When the five do not all give that outcome,
+  set `seed_sensitive: true` on the outcome (step 5).
+- **Put loading and reusable measures in a helper module**, so later notebooks
+  on the dataset can import it. Say in its docstring where a parameter comes
+  from: the claim's criterion (which cites the paper or its code), the
+  passage of the paper it was taken from (author, step 1.6), an assumption
+  (say what and why), or a standard choice for a detail that cannot change a
+  result (say so).
+- **Keep it fast.** Reduce the data to what the analysis needs as it loads.
+  Aim for under ten minutes, and keep every notebook under sixty in your own
+  run. The verifier's re-run and the pull request's checks allow eighty, as a
+  download from the archive can be slower there; that margin is not for
+  using. If the analysis
+  runs many small model fits, limit linear-algebra threads to one.
+- **Keep it within memory.** The runner has 16 GB of memory and 4 CPUs, shared
+  with the agent itself. Read a large file as a stream (decompress and iterate
+  over it, or read the slices needed), not whole into memory; hold one large
+  file's contents at a time; and run in parallel only as many as fit. A run
+  that exhausts the memory ends the whole job, with nothing saved: on
+[... 42 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd entries/jones-2021; sed -n /dev/null; grep -n "def skewness_within" -A12 interneurons.py; grep -n "def log_shift" -A6 interneurons.py; grep -n "def _fit" -A16 interneurons.py; grep -n "def lmm_treatment" -A22 interneurons.py
+```
+
+```
+sed: -e expression #1, char 7: extra characters after command
+1003:def skewness_within(df, value):
+1004-    """Skewness of the residuals from animal-and-treatment cell means (reading (a) of the log
+1005-    transform: a feature is logged when its residuals are right skewed)."""
+1006-    d = df[["animal", "treat", value]].dropna()
+1007-    r = d[value] - d.groupby(["animal", "treat"])[value].transform("mean")
+1008-    return stats.skew(r)
+1009-
+1010-
+1011-# ---------------------------------------------------------------- assembling sessions
+1012-GROUPS = {"PV-Cre": "PV", "SST-Cre": "SST", "PV-Cre/SST-Cre": "PS"}
+1013-
+1014-
+1015-def session_table(results):
+838:def log_shift(values):
+839-    """The code's shift before a log (calcLMM.m): when the minimum is <= 0, add -min + 0.001."""
+840-    m = np.nanmin(values)
+841-    return (-m + 0.001) if m <= 0 else 0.0
+842-
+843-
+[... 41 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd entries/jones-2021; ../../executed/jones-2021/.venv/bin/python - <<'E'
+import time, numpy as np, pandas as pd, interneurons as J, interneurons_stats as S
+rng=np.random.default_rng(0)
+n=3_000_000
+d=pd.DataFrame(dict(animal=rng.integers(0,30,n).astype(str), treat=rng.integers(0,2,n), value=rng.gamma(2,1,n), cohort=rng.integers(1,4,n)))
+d["group"]=np.where(d.animal.astype(int)%2==0,"PV","SST")
+t=time.time(); c=J.cells(d,"value",["PV"],log=True); print("cells",time.time()-t)
+t=time.time(); sk=J.skewness_within(d[d.group=="PV"],"value"); print("skew",time.time()-t)
+t=time.time(); r=J.lmm_treatment(c); print("lmm",time.time()-t)
+c2=J.cells(d,"value",["PV","SST"]); t=time.time(); r=J.lmm_genotype(c2); print("lmmg",time.time()-t)
+t=time.time(); x=d[(d.cohort==2)]; print("filter",time.time()-t)
+f=S.Feature("x",d,"value",lambda d:d.cohort>1)
+t=time.time(); R=S.run_family([f],groups=["PV","SST"],pairs=[("PV","SST")]); print("family 1 feature",time.time()-t)
+E
+```
+
+```
+cells 0.477217435836792
+skew 0.36666274070739746
+lmm 0.022023916244506836
+lmmg 0.10651779174804688
+filter 0.030344247817993164
+family 1 feature 5.96620774269104
+```
+
+**Agent calls Bash**
+
+```bash
+cd entries/jones-2021; python - <<'E'
+p='interneurons.py'; s=open(p).read()
+old='''    d = d.assign(_v=v)
+    g = d.groupby(["animal", "group", "treat"])["_v"]
+    c = pd.DataFrame(dict(n=g.size(), s1=g.sum(), s2=g.apply(lambda x: (x ** 2).sum()))).reset_index()'''
+new='''    d = d.assign(_v=v, _v2=v ** 2)
+    c = d.groupby(["animal", "group", "treat"]).agg(n=("_v", "size"), s1=("_v", "sum"), s2=("_v2", "sum")).reset_index()'''
+assert s.count(old)==1; s=s.replace(old,new); open(p,'w').write(s)
+p='interneurons_stats.py'; s=open(p).read()
+old='''    rows = []
+    for f in features:
+        for gset in [[g] for g in groups] + [list(p) for p in pairs]:
+            d = f.data()
+            if d.empty or not d.group.isin(gset).any():
+                continue
+            if len(gset) == 2 and not all(d.group.eq(g).any() for g in gset):
+                continue
+'''
+new='''    rows = []
+    for f0 in features:
+        full = f0.data()  # the feature's rows, filtered once
+        for gset in [[g] for g in groups] + [list(p) for p in pairs]:
+            d = full[full.group.isin(gset)]
+            if d.empty:
+                continue
+            if len(gset) == 2 and not all(d.group.eq(g).any() for g in gset):
+                continue
+            f = Feature(f0.name, d, f0.value, None, f0.moments)
+'''
+assert s.count(old)==1; s=s.replace(old,new); open(p,'w').write(s)
+E
+grep -n "def run_family" -A40 interneurons_stats.py | grep -n "f\.\|f0"
+```
+
+```
+4:120-    for f0 in features:
+5:121-        full = f0.data()  # the feature's rows, filtered once
+12:128-            f = Feature(f0.name, d, f0.value, None, f0.moments)
+22:138-                        rows.append(dict(feature=f.name, test=gset[0], reading=rd, log=bool(log), skew=sk, coef=r["coef"],
+27:143-                        rows.append(dict(feature=f.name, test=f"{gset[0]} vs {gset[1]}", reading=rd, log=bool(log), skew=sk,
+31:147-                    rows.append(dict(feature=f.name, test="+".join(gset), reading=rd, error=repr(ex)))
 ```
 
 **Agent**
 
-Now I'll add an optional polished fit to the helper.
+Careful: the log shift was computed over all groups of a feature, so filtering by group first would change it. Fixing that.
 
 **Agent calls Bash**
 
 ```bash
-cd entries/jones-2021; python3 - <<'EOF'
-p='jones2021.py'; s=open(p).read()
-old='''def fit_lmm(cs, groups=None, ngroups=1):
-    """ML fit of feature ~ treatment + (treatment|animal) from cell statistics; with groups, one set of
-    fixed effects and one random-effects covariance per group and a shared residual variance."""'''
-new='''def fit_lmm(cs, groups=None, ngroups=1, polish=False):
-    """ML fit of feature ~ treatment + (treatment|animal) from cell statistics; with groups, one set of
-    fixed effects and one random-effects covariance per group and a shared residual variance. With polish,
-    a Nelder-Mead search continues from the best of the three L-BFGS-B fits: with millions of observations
-    the likelihood is large and its finite-difference gradient noisy, and L-BFGS-B can stop short of the
-    maximum (fit check in the run notebook)."""'''
-assert old in s; s=s.replace(old,new)
-old='''        if best is None or r.fun < best.fun:
-            best = r
-    nll, beta, cov, ntot = _negll(best.x, blocks, ngroups, return_beta=True)'''
-new='''        if best is None or r.fun < best.fun:
-            best = r
-    if polish:
-        r = optimize.minimize(_negll, best.x, args=(blocks, ngroups), method="Nelder-Mead",
-                              options=dict(xatol=1e-6, fatol=1e-6, maxfev=20000, adaptive=True))
-        if r.fun < best.fun:
-            best = r
-    nll, beta, cov, ntot = _negll(best.x, blocks, ngroups, return_beta=True)'''
-assert old in s; s=s.replace(old,new)
-s=s.replace('''def treatment_test(cs):
-    """F test of the treatment fixed effect (code calcLMM.m, coefTest; residual df n - 2)."""
-    r = fit_lmm(cs)''','''def treatment_test(cs, polish=False):
-    """F test of the treatment fixed effect (code calcLMM.m, coefTest; residual df n - 2)."""
-    r = fit_lmm(cs, polish=polish)''')
-s=s.replace('''def genotype_test(cs_a, cs_b):''','''def genotype_test(cs_a, cs_b, polish=False):''')
-s=s.replace('''    r0 = fit_lmm(cs)
-    r1 = fit_lmm(cs, groups, 2)''','''    r0 = fit_lmm(cs, polish=polish)
-    r1 = fit_lmm(cs, groups, 2, polish=polish)''')
-s=s.replace('''def test_feature(df, groups=("PV", "SST"), pairs=(("PV", "SST"),)):''','''def test_feature(df, groups=("PV", "SST"), pairs=(("PV", "SST"),), polish=False):''')
-s=s.replace('''                t = treatment_test(cs[g])''','''                t = treatment_test(cs[g], polish)''')
-s=s.replace('''                gt = genotype_test(cs[pair[0]], cs[pair[1]])''','''                gt = genotype_test(cs[pair[0]], cs[pair[1]], polish)''')
-old='''def _test_one(args):
-    name, d, groups, pairs = args
-    t = test_feature(d, groups, pairs)'''
-new='''def _test_one(args):
-    name, d, groups, pairs, polish = args
-    t = test_feature(d, groups, pairs, polish)'''
-assert old in s; s=s.replace(old,new)
-old='''def test_all(tables, groups=("PV", "SST"), pairs=(("PV", "SST"),), workers=4):
-    """test_feature for every table, features in parallel processes (the fits are deterministic)."""
-    from concurrent.futures import ProcessPoolExecutor
-    jobs = [(name, d, groups, pairs) for name, d in tables.items() if len(d)]'''
-new='''def test_all(tables, groups=("PV", "SST"), pairs=(("PV", "SST"),), workers=4, polish=False):
-    """test_feature for every table, features in parallel processes."""
-    from concurrent.futures import ProcessPoolExecutor
-    jobs = [(name, d, groups, pairs, polish) for name, d in tables.items() if len(d)]'''
-assert old in s; s=s.replace(old,new)
+cd entries/jones-2021; python - <<'E'
+p='interneurons_stats.py'; s=open(p).read()
+old='''def _cells(feat, groups, log):
+    d = feat.data()
+    if feat.moments:
+        return J.cells_from_moments(d, groups, log=log)
+    shift = J.log_shift(d[feat.value].values) if log else 0.0'''
+new='''def _cells(feat, groups, log, shift=None):
+    """Cells of the groups named; the log shift is taken over the feature's rows of every group unless given."""
+    d = feat.data()
+    if feat.moments:
+        return J.cells_from_moments(d, groups, log=log)
+    if shift is None:
+        shift = J.log_shift(d[feat.value].values) if log else 0.0
+    shift = shift if log else 0.0'''
+assert s.count(old)==1; s=s.replace(old,new)
+old='''        full = f0.data()  # the feature's rows, filtered once
+'''
+new='''        full = f0.data()  # the feature's rows, filtered once
+        shift = None if f0.moments else J.log_shift(full[f0.value].values)  # over every group, as before
+'''
+assert s.count(old)==1; s=s.replace(old,new)
+old='''                c = _cells(f, gset, log)'''
+new='''                c = _cells(f, gset, log, shift)'''
+assert s.count(old)==1; s=s.replace(old,new)
 open(p,'w').write(s)
-EOF
-grep -n "polish" jones2021.py
+E
+sed -n 95,160p interneurons_stats.py; grep -n "_cells(" *.py reproduce_jones_2021.ipynb | head
 ```
 
 ```
-927:def fit_lmm(cs, groups=None, ngroups=1, polish=False):
-929:    fixed effects and one random-effects covariance per group and a shared residual variance. With polish,
-943:    if polish:
-952:def treatment_test(cs, polish=False):
-954:    r = fit_lmm(cs, polish=polish)
-962:def genotype_test(cs_a, cs_b, polish=False):
-967:    r0 = fit_lmm(cs, polish=polish)
-968:    r1 = fit_lmm(cs, groups, 2, polish=polish)
-1058:def test_feature(df, groups=("PV", "SST"), pairs=(("PV", "SST"),), polish=False):
-1073:                t = treatment_test(cs[g], polish)
-1084:                gt = genotype_test(cs[pair[0]], cs[pair[1]], polish)
-1305:    name, d, groups, pairs, polish = args
-1306:    t = test_feature(d, groups, pairs, polish)
-1311:def test_all(tables, groups=("PV", "SST"), pairs=(("PV", "SST"),), workers=4, polish=False):
-1314:    jobs = [(name, d, groups, pairs, polish) for name, d in tables.items() if len(d)]
-```
+d = self.table
+        if self.where is not None:
+            d = d[self.where(d)]
+        return d
 
-**Agent calls Bash**
 
-```bash
-cd entries/jones-2021; grep -n "_test_one\|test_all\|test_feature\|fit_lmm\|treatment_test\|genotype_test" *.ipynb jones2021.py | grep -v "^jones2021.py:\(927\|952\|954\|962\|967\|968\|1058\|1073\|1084\|1305\|1306\|1311\)" | cut -c1-200
-```
+def _cells(feat, groups, log, shift=None):
+    """Cells of the groups named; the log shift is taken over the feature's rows of every group unless given."""
+    d = feat.data()
+    if feat.moments:
+        return J.cells_from_moments(d, groups, log=log)
+    if shift is None:
+        shift = J.log_shift(d[feat.value].values) if log else 0.0
+    shift = shift if log else 0.0
+    return J.cells(d, feat.value, groups, log=log, shift=shift)
 
-```
-csd_cohort1.ipynb:142:    "res = J.test_all(TAB, groups=(\"PV\", \"SST\"), pairs=((\"PV\", \"SST\"),))\n",
-rest_home_cage.ipynb:344:    "res = J.test_all(TAB, groups=GROUPS, pairs=PAIRS)\n",
-rest_home_cage.ipynb:1124:    "        r = J.treatment_test(cs)\n",
-rest_home_cage.ipynb:1177:    "        gt = J.genotype_test(csF, csM)\n",
-run_linear_track.ipynb:240:    "res = J.test_all(TAB, groups=GROUPS, pairs=PAIRS)\n",
-run_linear_track.ipynb:397:    "res_sess = J.add_decisions(J.test_all(SESS, groups=(\"PV\", \"SST\"), pairs=((\"PV\", \"SST\"),)), J.RUN_FAMILY, list(SESS))\n",
-run_linear_track.ipynb:843:    "    r = J.treatment_test(J.cell_stats(dd, \"value\"))\n",
-run_linear_track.ipynb:853:    "    r = J.treatment_test(J.cell_stats(d, \"value\"))\n",
-run_linear_track.ipynb:906:    "    r = J.treatment_test(J.cell_stats(d, \"value\"))\n",
-run_linear_track.ipynb:915:    "        gt = J.genotype_test(csF, csM)\n",
-run_linear_track.ipynb:982:    "        t = J.treatment_test(J.cell_stats(d, \"value\"))\n",
-jones2021.py:1099:    r = fit_lmm(cs)
-jones2021.py:1304:def _test_one(args):
-jones2021.py:1312:    """test_feature for every table, features in parallel processes."""
-jones2021.py:1316:        out = list(ex.map(_test_one, jobs))
-```
 
-**Agent calls Bash**
-
-```bash
-cd entries/jones-2021; sed -n 1318,1370p jones2021.py; python $TMPDIR/dump.py ../../executed/jones-2021/run_linear_track.ipynb 60,61,63,64,65 | cut -c1-3000
-```
-
-```
-def add_decisions(res, family, main_features, counterpart=None):
-    """Holm-Bonferroni at 0.05 over the family (the paper's m; uncomputed comparisons ranked last). A
-    variant's p is judged in place of its main feature's p (counterpart: variant -> main feature)."""
-    counterpart = counterpart or {}
-    res = res.copy()
-    dec, dec5 = [], []
-    for _, r in res.iterrows():
-        main = counterpart.get(r.feature, r.feature)
-        fam = res[(res.reading == r.reading) & (res.test == r.test) & res.feature.isin(main_features)
-                  & (res.feature != main)]
-        ps = np.r_[fam.p.values, r.p]
-        dec.append(bool(holm(ps, family)[-1]))
-        if "p_df5" in res and np.isfinite(r.get("p_df5", np.nan)):
-            dec5.append(bool(holm(np.r_[fam.p_df5.values, r.p_df5], family)[-1]))
-        else:
-            dec5.append(None)
-    res["significant"] = dec
-    res["significant_df5"] = dec5      # genotype tests with 5 degrees of freedom in place of Table S3's 9
-    return res
-
-[... 198 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/jones-2021; cat > $TMPDIR/addcells.py <<'PYEOF'
-import nbformat
-p = "run_linear_track.ipynb"
-nb = nbformat.read(p, as_version=4)
-idx = next(i for i, c in enumerate(nb.cells) if c.cell_type == "markdown" and c.source.startswith("## Summary"))
-md = """## Fit check (per-peak features)
-
-The frequency features have one observation per oscillation peak, up to millions per group, and their F tests
-use the residual degrees of freedom (n - 2), as the code does. Two checks of these results. First, every model
-is refitted with a Nelder-Mead search continuing from the best of the three L-BFGS-B starts (`polish=True`):
-with this many observations the likelihood is large, its finite-difference gradient is noisy, and L-BFGS-B
-can stop short of the maximum. Second, for the frequency features the fitted random-effect standard deviations,
-the same F statistic referred to the number of mice (F(1, mice - 1)), and a t test of the per-mouse mean change."""
-code1 = """t0 = time.time()
-res_pol = J.add_decisions(J.test_all(TAB, groups=GROUPS, pairs=PAIRS, polish=True), J.RUN_FAMILY, list(J.RUN_FEATURES), counter)
-cmp = res.merge(res_pol[["feature", "test", "reading", "coef", "p", "significant"]], on=["feature", "test", "reading"],
-                suffixes=("", "_pol"))
-ratio = np.abs(np.log10(cmp.p.clip(lower=1e-300)) - np.log10(cmp.p_pol.clip(lower=1e-300)))
-print(f"Refitted {len(cmp)} tests in {time.time() - t0:.0f} s. p changes by more than a factor of 2 in "
-      f"{int((ratio > np.log10(2)).sum())} (treatment tests {int(((ratio > np.log10(2)) & ~cmp.test.str.contains(' vs ')).sum())}, "
-      f"genotype tests {int(((ratio > np.log10(2)) & cmp.test.str.contains(' vs ')).sum())}); genotype tests with p = 1 "
-      f"(the full model fitted below the reduced one): {int((cmp.test.str.contains(' vs ') & (cmp.p > 0.9999)).sum())} before, "
-      f"{int((cmp.test.str.contains(' vs ') & (cmp.p_pol > 0.9999)).sum())} after")
-print("\\nTests whose Holm decision changes with the refit:")
-print(cmp[cmp.significant != cmp.significant_pol][["feature", "test", "reading", "coef", "p", "significant", "coef_pol", "p_pol",
-      "significant_pol"]].to_string(index=False, float_format=lambda v: f"{v:.3g}"))
-for title, parts in (("fig5f-sg-frequency-pv", [("sg_freq_ca1", "PV", "down"), ("sg_freq_ca3", "PV", "down"), ("sg_freq_dg", "PV", "down"),
-                                                 ("sg_freq_ca1", "SST", "ns"), ("sg_freq_ca3", "SST", "ns"), ("sg_freq_dg", "SST", "ns"),
-                                                 ("sg_freq_ca1", "PV vs SST", "sig"), ("sg_freq_ca3", "PV vs SST", "sig"), ("sg_freq_dg", "PV vs SST", "sig"),
-                                                 ("sg_freq1_ca1", "PV", "down"), ("sg_freq1_ca3", "PV", "down"), ("sg_freq1_dg", "PV", "down")]),
-                     ("fig6g-fg-frequency-sst", [("fg_freq_ca1", "SST", "up"), ("fg_freq_ca3", "SST", "up"), ("fg_freq_dg", "SST", "up"),
-                                                  ("fg_freq1_ca1", "SST", "up"), ("fg_freq1_ca3", "SST", "up"), ("fg_freq1_dg", "SST", "up")]),
-                     ("figs5-theta-coherence-frequency, frequency parts", [("theta_freq_dg", "PV", "up")] + [(f, g, "ns") for f in ("theta_freq_ca1", "theta_freq_ca3", "theta_freq_dg")
-                                                  for g in ("PV", "SST") if not (f == "theta_freq_dg" and g == "PV")])):
-    print(f"\\n{title}, refitted (reading a):")
-    t = J.show_parts(res_pol, parts)
-    print(t[t.reading == "a"].drop(columns=["reading"]).to_string(index=False, float_format=lambda v: f"{v:.3g}"))"""
-code2 = """rows = []
-for f in [k for k in TAB if "freq" in k]:
-    d = TAB[f].assign(value=J.log_values(TAB[f].value))
-    for g in ("PV", "SST", "PS"):
-        dd = d[d.group == g]
-        r = J.fit_lmm(J.cell_stats(dd, "value"), polish=True)
-        th = r["theta"]
-        L = np.array([[np.exp(th[1]), 0], [th[2], np.exp(th[3])]])
-        G = L @ L.T
-        mc = dd.groupby(["animal", "cno"]).value.mean().unstack()
-        diff = (mc[1] - mc[0]).dropna()
-        F = r["beta"][1] ** 2 / r["cov"][1, 1]
-        rows.append(dict(feature=f, group=g, coef=r["beta"][1], se=np.sqrt(r["cov"][1, 1]), slope_sd=np.sqrt(G[1, 1]),
-                         intercept_sd=np.sqrt(G[0, 0]), resid_sd=np.exp(th[0]), p_n=stats.f.sf(F, 1, r["n"] - 2),
-                         p_mice=stats.f.sf(F, 1, len(diff) - 1), mice=len(diff), mice_up=int((diff > 0).sum()),
-                         mouse_change=diff.mean(), p_mouse_t=stats.ttest_1samp(diff, 0).pvalue))
-FC = pd.DataFrame(rows)
-print("Frequency features (log), refitted: random-effect SDs, the F test with n - 2 and with mice - 1 denominator df,")
-print("and a one-sample t test of the per-mouse change (mean CNO minus mean vehicle):")
-print(FC.to_string(index=False, float_format=lambda v: f"{v:.3g}"))
-rows = []
-for f in ("sg_freq_ca3", "sg_freq_dg", "sgfg_ca3", "sgfg_dg", "sg_freq1_ca3", "sg_freq1_dg"):
-    d = TAB[f]
-    d = d[d.group.isin(("PV", "SST")) & d.session.isin(S[S.treatment == "Vehicle"].session)].copy()
-    d["cno"] = (d.group == "SST").astype(int)          # coefficient is SST minus PV
-    if J.within_skew(d) > J.SKEW_LOG:
-        d["value"] = J.log_values(d.value)
-    r0 = J.treatment_test(J.cell_stats(d, "value"))
-    r1 = J.treatment_test(J.cell_stats(d, "value"), polish=True)
-    m = d.groupby(["group", "animal"]).value.mean()
-    w = stats.ttest_ind(m["SST"], m["PV"], equal_var=False)
-    rows.append(dict(feature=f, sst_minus_pv=r1["coef"], p=r0["p"], p_refit=r1["p"],
-                     p_refit_mice=stats.f.sf(r1["F"], 1, d.animal.nunique() - 2), p_welch_mouse_means=w.pvalue,
-                     mice=d.animal.nunique()))
-print("\\ntables4-genotype-baseline, vehicle sessions, SST-Cre minus PV-Cre: main fit, refit, refit with mice - 2 df,")
-print("and a Welch t test of the per-mouse means:")
-print(pd.DataFrame(rows).to_string(index=False, float_format=lambda v: f"{v:.3g}"))"""
-nb.cells[idx:idx] = [nbformat.v4.new_markdown_cell(md), nbformat.v4.new_code_cell(code1), nbformat.v4.new_code_cell(code2),
-                     nbformat.v4.new_markdown_cell("**Result (fit check).** TO BE WRITTEN")]
-for c in nb.cells:
-    c.pop("id", None)
-nbformat.write(nb, p)
-PYEOF
-python3 $TMPDIR/addcells.py && git diff --stat run_linear_track.ipynb
-```
-
-```
-/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/nbformat/validator.py:434: MissingIDFieldWarning: Cell is missing an id field, this will become a hard error in future nbformat versions. You may want to use `normalize()` on your notebooks before validations (available since nbformat 5.1.4). Previous versions of nbformat are fixing this issue transparently, and will stop doing so in the future.
-  _validate(nbdict, ref, version, version_minor, relax_add_props)
- entries/jones-2021/run_linear_track.ipynb | 236 +++++++++++++++++++++---------
- 1 file changed, 169 insertions(+), 67 deletions(-)
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/jones-2021; git diff run_linear_track.ipynb | grep "^-" | head -5; git checkout run_linear_track.ipynb; sed -i 's/^for c in nb.cells:$/for c in []:/' $TMPDIR/addcells.py; python3 $TMPDIR/addcells.py 2>&1 | tail -1; git diff --stat run_linear_track.ipynb; git diff run_linear_track.ipynb | grep "^-" | head
-```
-
-```
---- a/entries/jones-2021/run_linear_track.ipynb
--   "id": "13458ae0",
--   "id": "b49c8fe0",
--   "id": "fc5d9b45",
--   "id": "6822b124",
-Updated 1 path from the index
- entries/jones-2021/run_linear_track.ipynb | 104 +++++++++++++++++++++++++++++-
- 1 file changed, 103 insertions(+), 1 deletion(-)
---- a/entries/jones-2021/run_linear_track.ipynb
--   "id": "c7f4d811",
-```
-
-**Agent calls Bash**
-
-```bash
-date -u; cd entries/jones-2021; V=executed/jones-2021/.venv; JUPYTER_PATH=$V/share/jupyter $V/bin/python -m jupyter nbconvert --to notebook --execute --ExecutePreprocessor.timeout=3600 --ExecutePreprocessor.kernel_name=registry-jones-2021 --output-dir $TMPDIR/scratch --output run_linear_track.ipynb run_linear_track.ipynb 2>&1 | tail -3; date -u
-```
-
-```
-Mon Nov 16 07:40:53 UTC 2026
-[NbConvertApp] Converting notebook run_linear_track.ipynb to notebook
-[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
-[NbConvertApp] Writing 146414 bytes to /tmp/claude-1001/scratch/run_linear_track.ipynb
-Mon Nov 16 08:09:53 UTC 2026
+def skew(feat, groups):
+    d = feat.data()
+    d = d[d.group.isin(groups)]
+[... 48 more lines not kept]
 ```
 
 **Agent**
 
-Scratch run finished in 29 min. Reading the new fit-check output:
+Verifying the faster code gives the same results as the old code on synthetic data with negative values.
 
 **Agent calls Bash**
 
 ```bash
-cd  python $TMPDIR/dump.py $TMPDIR/scratch/run_linear_track.ipynb 66,67 | grep -v "^\*\*Result\|^## Fit\|^The freq\|^use the\|^is refit\|^with this\|^can stop\|^the same F"
+cd entries/jones-2021; ../../executed/jones-2021/.venv/bin/python - <<'E'
+import time, numpy as np, pandas as pd, interneurons as J, interneurons_stats as S
+def old_cells(df, value, groups, log=False, shift=0.0):
+    d = df[df.group.isin(groups)][["animal", "group", "treat", value]].dropna()
+    v = d[value].astype(float)
+    if log: v = np.log(v + shift)
+    d = d.assign(_v=v)
+    g = d.groupby(["animal", "group", "treat"])["_v"]
+    c = pd.DataFrame(dict(n=g.size(), s1=g.sum(), s2=g.apply(lambda x: (x ** 2).sum()))).reset_index()
+    c["geno"] = c.group
+    return c
+def old_family(features, groups, pairs, readings=("a","b"), skew_threshold=0.5):
+    rows=[]
+    for f in features:
+        for gset in [[g] for g in groups] + [list(p) for p in pairs]:
+            d = f.data()
+            if d.empty or not d.group.isin(gset).any(): continue
+            if len(gset) == 2 and not all(d.group.eq(g).any() for g in gset): continue
+            sk = S.skew(f, gset)
+            for rd in readings:
+                log = (sk > skew_threshold) if rd == "a" else True
+                dd=f.data(); shift = J.log_shift(dd[f.value].values) if log else 0.0
+                c = old_cells(dd, f.value, gset, log=log, shift=shift)
+                if c.animal.nunique() < 2: continue
+                if len(gset)==1:
+                    r=J.lmm_treatment(c); rows.append(dict(feature=f.name,test=gset[0],reading=rd,coef=r["coef"],p=r["p"],veh=S._raw_mean(f,gset,0)))
+                else:
+                    r=J.lmm_genotype(c); rows.append(dict(feature=f.name,test="v",reading=rd,p=r["p"]))
+    return pd.DataFrame(rows)
+rng=np.random.default_rng(1)
+n=400000
+d=pd.DataFrame(dict(animal=rng.integers(0,24,n).astype(str), treat=rng.integers(0,2,n), cohort=rng.integers(1,4,n)))
+d["group"]=np.array(["PV","SST","PS"])[d.animal.astype(int)%3]
+d["value"]=rng.gamma(2,1,n)+0.3*d.treat*(d.group=="PV")-0.5
+d.loc[d.group=="PV","value"]+=0.6  # min differs by group
+d.loc[rng.random(n)<0.01,"value"]=np.nan
+f=S.Feature("x",d,"value",lambda d:d.cohort>1)
+g=["PV","SST","PS"]; pr=[("PV","SST"),("PV","PS")]
+t=time.time(); A=old_family([f],g,pr); ta=time.time()-t
+t=time.time(); B=S.run_family([f],groups=g,pairs=pr); tb=time.time()-t
+print(ta,tb)
+print(A.p.values); print(B.p.values)
+print(np.max(np.abs(A.p.values-B.p.values)/A.p.values))
+E
 ```
 
 ```
-===== cell 66 [code]
-t0 = time.time()
-res_pol = J.add_decisions(J.test_all(TAB, groups=GROUPS, pairs=PAIRS, polish=True), J.RUN_FAMILY, list(J.RUN_FEATURES), counter)
-cmp = res.merge(res_pol[["feature", "test", "reading", "coef", "p", "significant"]], on=["feature", "test", "reading"],
-                suffixes=("", "_pol"))
-ratio = np.abs(np.log10(cmp.p.clip(lower=1e-300)) - np.log10(cmp.p_pol.clip(lower=1e-300)))
-print(f"Refitted {len(cmp)} tests in {time.time() - t0:.0f} s. p changes by more than a factor of 2 in "
-      f"{int((ratio > np.log10(2)).sum())} (treatment tests {int(((ratio > np.log10(2)) & ~cmp.test.str.contains(' vs ')).sum())}, "
-      f"genotype tests {int(((ratio > np.log10(2)) & cmp.test.str.contains(' vs ')).sum())}); genotype tests with p = 1 "
-      f"(the full model fitted below the reduced one): {int((cmp.test.str.contains(' vs ') & (cmp.p > 0.9999)).sum())} before, "
-      f"{int((cmp.test.str.contains(' vs ') & (cmp.p_pol > 0.9999)).sum())} after")
-print("\nTests whose Holm decision changes with the refit:")
-print(cmp[cmp.significant != cmp.significant_pol][["feature", "test", "reading", "coef", "p", "significant", "coef_pol", "p_pol",
-      "significant_pol"]].to_string(index=False, float_format=lambda v: f"{v:.3g}"))
-for title, parts in (("fig5f-sg-frequency-pv", [("sg_freq_ca1", "PV", "down"), ("sg_freq_ca3", "PV", "down"), ("sg_freq_dg", "PV", "down"),
-                                                 ("sg_freq_ca1", "SST", "ns"), ("sg_freq_ca3", "SST", "ns"), ("sg_freq_dg", "SST", "ns"),
-                                                 ("sg_freq_ca1", "PV vs SST", "sig"), ("sg_freq_ca3", "PV vs SST", "sig"), ("sg_freq_dg", "PV vs SST", "sig"),
-                                                 ("sg_freq1_ca1", "PV", "down"), ("sg_freq1_ca3", "PV", "down"), ("sg_freq1_dg", "PV", "down")]),
-                     ("fig6g-fg-frequency-sst", [("fg_freq_ca1", "SST", "up"), ("fg_freq_ca3", "SST", "up"), ("fg_freq_dg", "SST", "up"),
-            
-[... 161 more lines not kept]
+2.012197494506836 1.7081332206726074
+[5.68608876e-250 5.68608876e-250 3.09180970e-001 3.09180970e-001
+ 3.68789951e-001 3.68789951e-001 5.57231857e-021 5.57231857e-021
+ 1.51088602e-022 1.51088602e-022]
+[5.68877354e-250 5.68877354e-250 3.09181017e-001 3.09181017e-001
+ 3.68789324e-001 3.68789324e-001 5.57232023e-021 5.57232023e-021
+ 1.51025912e-022 1.51025912e-022]
+0.0004721668510147637
 ```
+
+**Agent**
+
+Results match to optimizer precision, but the speedup is small. Profiling where the family time goes.
 
 **Agent calls Bash**
 
 ```bash
-cd  python - <<'EOF'
-import json,os,difflib
-a=json.load(open('executed/jones-2021/run_linear_track.ipynb'))['cells']
-b=json.load(open(os.environ['TMPDIR']+'/scratch/run_linear_track.ipynb'))['cells']
-def out(c): return ''.join(''.join(o.get('text') or o.get('data',{}).get('text/plain','')) for o in c.get('outputs',[]))
-for i,(x,y) in enumerate(zip(a,b)):
-    if x['cell_type']=='code' and out(x)!=out(y):
-        print('== cell',i)
-        for l in difflib.unified_diff(out(x).splitlines(),out(y).splitlines(),lineterm='',n=0):
-            if not l.startswith('@@'): print(l[:200])
-EOF
+cd entries/jones-2021; ../../executed/jones-2021/.venv/bin/python - <<'E' 2>&1 | head -40
+import cProfile, pstats, numpy as np, pandas as pd, interneurons as J, interneurons_stats as S
+rng=np.random.default_rng(1)
+n=3000000
+d=pd.DataFrame(dict(animal=rng.integers(0,24,n).astype(str), treat=rng.integers(0,2,n), cohort=rng.integers(1,4,n), region=rng.choice(["CA1","CA3","DG"],n)))
+d["group"]=np.array(["PV","SST","PS"])[d.animal.astype(int)%3]
+d["value"]=rng.gamma(2,1,n)
+f=S.Feature("x",d,"value",lambda d:(d.cohort>1)&(d.region=="CA1"))
+cProfile.run('S.run_family([f],groups=["PV","SST","PS"],pairs=[("PV","SST")])','/tmp/claude-1001/prof')
+pstats.Stats('/tmp/claude-1001/prof').sort_stats('cumulative').print_stats(25)
+E
 ```
 
 ```
-<persisted-output>
-Output too large (32.2KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-encore/5514bafb-28e0-40bb-a95e-90b457be1c9f/tool-results/bssin9miv.txt
+Sat Dec 12 02:16:20 2026    /tmp/claude-1001/prof
 
-Preview (first 2KB):
-== cell 1
---- 
-+++ 
--processed in 6.7 min; failed: 0
-+processed in 6.2 min; failed: 0
-== cell 3
---- 
-+++ 
--seconds                170.0     9.356     2.057      3.389     8.457     9.105    10.035     29.710
--maxrss_gb              170.0     0.735     0.028      0.673     0.720     0.741     0.744      0.775
-+seconds                170.0     8.559     1.192      3.029     7.859     8.600     9.318     11.068
-+maxrss_gb              170.0     0.722     0.028      0.659     0.710     0.719     0.724      0.769
-== cell 5
---- 
-+++ 
--Peak memory of the workers (GB): 0.78 ; mean seconds per file: 9.4
-[... 22 more lines not kept]
-```
+         624580 function calls (620287 primitive calls) in 3.206 seconds
 
-**Agent calls Bash**
+   Ordered by: cumulative time
+   List reduced from 1188 to 25 due to restriction <25>
 
-```bash
-cd  python $TMPDIR/dump.py executed/jones-2021/rest_home_cage.ipynb 28,29,31,32,43,44,61,62,69 | cut -c1-2500; python $TMPDIR/dump.py executed/jones-2021/csd_cohort1.ipynb 5,6 | cut -c1-2500
-```
-
-```
-===== cell 28 [code]
-part_table([("freq", "PV", "up"), ("freq", "SST", "ns")])
-print("\nGenotype test, reported:")
-part_table([("freq", "PV vs SST", "sig")])
-print("\n5 SD variant:")
-part_table([("freq_5sd", "PV", "up"), ("freq_5sd", "SST", "ns")])
---- out:
-feature test expected reading   log    coef  stat        p  significant  holds  animals      n
-   freq   PV       up       a False    4.16  16.5 4.82e-05         True   True       14  93269
-   freq   PV       up       b  True  0.0265  17.1 3.62e-05         True   True       14  93269
-   freq  SST       ns       a False    1.42  3.45   0.0631        False   True       14 101653
-   freq  SST       ns       b  True 0.00917  3.51   0.0611        False   True       14 101653
-
-Genotype test, reported:
-feature      test expected reading   log    coef  stat     p  significant  holds  animals      n  p_df5  significant_df5
-   freq PV vs SST      sig       a False   -2.76  2.95 0.966        False  False       28 194922  0.708            False
-   freq PV vs SST      sig       b  True -0.0174  7.72 0.563        False  False       28 194922  0.172            False
-
-5 SD variant:
- feature test expected reading   log   coef  stat        p  significant  holds  animals     n
-[... 276 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  ls paper/; grep -rn -i "9\.18\|8\.45" paper/ | cut -c1-300 | head
-```
-
-Result: not kept, because it reads the paper's text.
-
-**Agent calls Bash**
-
-```bash
-cd  sed -n 3420,3460p paper/10.1016-j.celrep.2021.110159.txt | tr '\n' '|' | cut -c1-1500
-```
-
-Result: not kept, because it reads the paper's text.
-
-**Agent calls Bash**
-
-```bash
-cd  python $TMPDIR/dump.py $TMPDIR/scratch/run_linear_track.ipynb 12,13 | cut -c1-1500 | head -80
-```
-
-```
-===== cell 12 [code]
-part_table([("mua_ca1", "PV", "ns"), ("mua_ca1", "SST", "ns"), ("mua_ca3", "PV", "up"), ("mua_ca3", "SST", "up"),
-                ("mua_dg", "PV", "up"), ("mua_dg", "SST", "up")])
-print("\nVariant: spike times shifted by the session's track spike-clock lag (sessions with a clear peak only):")
-part_table([("mua_ca1_aligned", "PV", "ns"), ("mua_ca1_aligned", "SST", "ns"), ("mua_ca3_aligned", "PV", "up"), ("mua_ca3_aligned", "SST", "up"),
-            ("mua_dg_aligned", "PV", "up"), ("mua_dg_aligned", "SST", "up")])
-
---- out:
-feature test expected reading   log   coef   stat        p  significant  holds  animals      n
-mua_ca1   PV       ns       a False  -30.6   2.21    0.137        False   True        8  89537
-mua_ca1   PV       ns       b  True  -2.08   6.31    0.012        False   True        8  89537
-mua_ca1  SST       ns       a False  -16.8   3.97   0.0463        False   True        7 139632
-mua_ca1  SST       ns       b  True  -2.96   15.5 8.16e-05         True  False        7 139632
-mua_ca3   PV       up       a False  -29.4    2.9   0.0885        False  False        8  89537
-mua_ca3   PV       up       b  True  -1.31   2.22    0.136        False  False        8  89537
-mua_ca3  SST       up       a False  -5.29 0.0494    0.824        False  False        7 139632
-mua_ca3  SST       up       b  True  0.279 0.0479    0.827        False  False        7 139632
- mua_dg   PV       up       a False  -26.1   2.08    0.149        False  False        8  89537
- mua_dg   PV       up       b  True  -1.26   1.61    0.204        False  False        8  89537
- mua_dg  SST       up       a False  -11.9  0.391    0.532        False  False        7 139632
-[... 19 more lines not kept]
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.000    0.000    3.206    3.206 {built-in method builtins.exec}
+        1    0.027    0.027    3.206    3.206 <string>:1(<module>)
+        1    0.044    0.044    3.179    3.179 entries/jones-2021/interneurons_stats.py:120(run_family)
+        8    0.000    0.000    1.188    0.148 entries/jones-2021/interneurons_stats.py:101(_cells)
+        8    0.001    0.000    1.188    0.148 entries/jones-2021/interneurons.py:1058(cells)
+       25    0.000    0.000    1.004    0.040 executed/jones-2021/.venv/lib/python3.13/site-packages/pandas/core/groupby/ops.py:833(result_index_and_ids)
+       95    0.000    0.000    1.003    0.011 executed/jones-2021/.venv/lib/python3.13/site-packages/pandas/core/groupby/ops.py:829(ids)
+    94/86    0.001    0.000    0.972    0.011 executed/jones-2021/.venv/lib/python3.13/site-packages/pandas/core/algorithms.py:837(factorize)
+       46    0.000    0.000    0.968    0.021 executed/jones-2021/.venv/lib/python3.13/site-packages/pandas/core/groupby/grouper.py:631(uniques)
+       46    0.000    0.000    0.968    0.021 executed/jones-2021/.venv/lib/python3.13/site-packages/pandas/core/groupby/grouper.py:635(_codes_and_uniques)
+       86    0.753    0.009    0.952    0.011 executed/jones-2021/.venv/lib/python3.13/site-packages/pandas/core/algorithms.py:727(factorize_array)
+       74    0.000    0.000    0.938    0.013 executed/jones-2021/.venv/lib/python3.13/site-packages/pandas/core/arrays/base.py:1814(factorize)
+[... 13 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  python $TMPDIR/dump.py $TMPDIR/scratch/run_linear_track.ipynb 21,22,39,40,52,55,57,58,61,64 > $TMPDIR/sc.txt; grep -A9 "Genotype tests, reported" $TMPDIR/sc.txt | head -9; grep "fg_freq" $TMPDIR/sc.txt | grep " a "; grep -A12 "^===== cell 57" $TMPDIR/sc.txt | tail -1; sed -n '/cell 57/,/cell 58/p' $TMPDIR/sc.txt | grep -v "^ *\(rows\|for\|d\|if\|print\|t\|r\|c\)" | head -70
+cd  python - <<'E'
+import json
+nb=json.load(open('executed/jones-2021/reproduce_jones_2021.ipynb'))
+def out(i):
+    c=nb['cells'][i]
+    return ''.join(''.join(o.get('text',''))+''.join(o.get('data',{}).get('text/plain','')) for o in c.get('outputs',[]))
+o=out(16); import re
+for l in o.splitlines():
+    if 'fits' in l or 'mice per group' in l or 'Whole' in l: print(l[:400])
+print(out(3)[-600:])
+E
 ```
 
 ```
-print("\nGenotype tests, reported:")
-part_table([("sg_freq_ca1", "PV vs SST", "sig"), ("sg_freq_ca3", "PV vs SST", "sig"), ("sg_freq_dg", "PV vs SST", "sig")])
-print("\nVariant (b): one site per region:")
-part_table([("sg_freq1_ca1", "PV", "down"), ("sg_freq1_ca3", "PV", "down"), ("sg_freq1_dg", "PV", "down"),
-            ("sg_freq1_ca1", "SST", "ns"), ("sg_freq1_ca3", "SST", "ns"), ("sg_freq1_dg", "SST", "ns")])
-print("\nMice per region with frequency values (pooled reading):",
-      {f: TAB[f].groupby("group").animal.nunique().to_dict() for f in ("sg_freq_ca1", "sg_freq_ca3", "sg_freq_dg")})
-
---- out:
-fg_freq_ca1  SST       up       a True 0.0161  6.17    0.013        False  False        7 3870968
-fg_freq_ca3  SST       up       a True   0.03  32.2 1.36e-08         True   True        7 3597659
- fg_freq_dg  SST       up       a True 0.0295  44.8 2.17e-11         True   True        7 3714052
-fg_freq1_ca1  SST       up       a True 0.00475 0.0599    0.807        False  False        7 1104034
-fg_freq1_ca3  SST       up       a True  0.0309   1.39    0.239        False  False        7 1090042
- fg_freq1_dg  SST       up       a True  0.0285   31.4 2.15e-08         True   True        7 1090661
-        d = TAB[f][TAB[f].group == g].copy()
-===== cell 57 [code]
-Sv = S[S.treatment == "Vehicle"]
-    log = J.within_skew(d) > J.SKEW_LOG
-        gt = J.genotype_test(csF, csM)
-[... 65 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/jones-2021; cat > $TMPDIR/ed.py <<'PYEOF'
-import nbformat, sys, json
-def edit(path, reps):
-    nb = nbformat.read(path, as_version=4)
-    for old, new in reps:
-        hits = [c for c in nb.cells if old in c.source]
-        assert len(hits) == 1, (path, old[:60], len(hits))
-        hits[0].source = hits[0].source.replace(old, new)
-    nbformat.write(nb, path)
-reps = json.load(open(sys.argv[1]))
-for path, r in reps.items():
-    edit(path, r)
-PYEOF
-cat > $TMPDIR/r1.json <<'EOF'
-{"run_linear_track.ipynb": [
- ["            (\"mua_dg_aligned\", \"PV\", \"up\"), (\"mua_dg_aligned\", \"SST\", \"up\")])", "            (\"mua_dg_aligned\", \"PV\", \"up\"), (\"mua_dg_aligned\", \"SST\", \"up\")])\nprint(\"Mice with shifted spike times, by group and treatment (0 vehicle, 1 CNO); a test needs 2 or more mice and both treatments:\")\nprint(TAB[\"mua_ca1_aligned\"].groupby([\"group\", \"cno\"]).animal.nunique().unstack(fill_value=0).to_string())"]],
- "rest_home_cage.ipynb": [
- ["p = 4.5e-05 untransformed", "p = 4.8e-05 untransformed"],
- ["(p = 0.00207, just below the first Holm threshold of 0.05/24 = 0.00208)", "(p = 0.0020, below the first Holm threshold of 0.05/24 = 0.00208)"],
- ["so part of the rise comes from z-scoring a CNO session by another session's statistics;", "which may come from z-scoring a CNO session by another session's statistics or from session order (every cohort 3 mouse had its vehicle sessions first); no output here separates the two;"],
- ["The Methods' detection, as implemented here, finds about 8.6 events per second of rest, far more than dentate spikes usually occur, so the detection likely differs from the paper's; the outcome rests on this reading of the Methods, an assumption.", "The Methods' detection, as implemented here, finds 8.58 events per second of rest, close to Table S4's dentate spike rates of 9.18 (PV-Cre) and 8.45 Hz (SST-Cre), which supports this reading of the Methods. The amplitude is in z units, where Table S4 gives uV. The outcome rests on this reading of the Methods, an assumption."],
- ["Rest features computed here (17 of the 24)", "Rest features computed here (22 of the 24; the two CSD features exist only for cohort 1, which has no P/S or empty vector mice)"]],
- "csd_cohort1.ipynb": [["p = 4.4e-11", "p = 4.5e-11"]]}
-EOF
-python3 $TMPDIR/ed.py $TMPDIR/r1.json 2>&1 | grep -v Warn; git diff --stat .
-```
-
-```
-entries/jones-2021/csd_cohort1.ipynb      |  10 +--
- entries/jones-2021/jones2021.py           |  38 ++++++-----
- entries/jones-2021/rest_home_cage.ipynb   |  18 ++---
- entries/jones-2021/run_linear_track.ipynb | 108 +++++++++++++++++++++++++++++-
- 4 files changed, 143 insertions(+), 31 deletions(-)
+fits: 824 in 317 s; failed fits: 0
+subset fits: 552 in 401 s; failed: 0
+Rest mice per group: all {'EV': 8, 'PS': 13, 'PV': 16, 'SST': 16} ; without the CNO-only mice {'EV': 8, 'PS': 13, 'PV': 14, 'SST': 14} ; cohort 2 only {'PS': 6, 'PV': 7, 'SST': 8}
+variant fits: 818 in 1024 s; failed: 0
+Cohort 2 mice per group without the seven: {'PS': 3, 'PV': 6, 'SST': 5} ; sessions per treatment, sessions 1 to 6: {0: 62, 1: 63} ; all: {0: 82, 1: 63}
+Whole session against rest, cohort 2 home cage: SWRs 264906 against 257901 ; minutes 9471 against 8803
+572 files, 64 subjects, 98.0 GB
+50 of 572 files after 7.5 min
+100 of 572 files after 13.2 min
+150 of 572 files after 19.2 min
+200 of 572 files after 25.0 min
+250 of 572 files after 29.1 min
+300 of 572 files after 30.6 min
+350 of 572 files after 32.1 min
+400 of 572 files after 33.7 min
+450 of 572 files after 36.3 min
+500 of 572 files after 38.8 min
+550 of 572 files after 41.2 min
+572 of 572 files after 42.0 min
+processed in 42.1 min; failed: 0
+[... 1 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd entries/jones-2021; git diff csd_cohort1.ipynb | head -40
+cd entries/jones-2021; python - <<'E'
+p='interneurons_stats.py'; s=open(p).read()
+old='''    res = pd.DataFrame(rows)
+    res["sig"] = False
+    for (t, rd), g in res.groupby(["test", "reading"]):
+        ok = g.p.notna()
+        res.loc[g.index[ok], "sig"] = J.holm(g.p[ok].values)
+        res.loc[g.index, "family_size"] = ok.sum()
+    return res
+'''
+new='''    return holm_family(pd.DataFrame(rows))
+
+
+def holm_family(res):
+    """Holm-Bonferroni across the features of a family, per test and log reading."""
+    res = res.copy()
+    res["sig"] = False
+    for (t, rd), g in res.groupby(["test", "reading"]):
+        ok = g.p.notna()
+        res.loc[g.index[ok], "sig"] = J.holm(g.p[ok].values)
+        res.loc[g.index, "family_size"] = ok.sum()
+    return res
+'''
+assert s.count(old)==1; s=s.replace(old,new); open(p,'w').write(s)
+E
+cat > $TMPDIR/ed4.py <<'E'
+exec(open(__import__('os').environ['TMPDIR']+'/ed.py').read())
+rep(3, 'results = J.process_all(assets, workers=4)', 'results = J.process_all(assets, workers=5)')
+rep(1, '"1"  # one linear-algebra thread per process (many small fits, four processes)', '"1"  # one linear-algebra thread per process (many small fits, five processes)')
+i=16
+rep(i, '''RD7 = S.run_family(subset(REST, lambda d: cohort2(d) & ~d.animal.isin(DATES_OUT)), groups=["PV", "SST", "PS"])
+R6 = S.run_family(subset(REST, lambda d: cohort2(d) & first6(d), csd_keep=first6), groups=["PV", "SST", "PS"])
+RW = S.run_family([F(f.name, WHOLE[f.name][0], WHOLE[f.name][1], cohort2) if f.name in WHOLE else f for f in subset(REST, cohort2)],
+                  groups=["PV", "SST", "PS"])''', '''# (only the tests the claims judged on cohort 2 use: PV, SST and PV vs SST; Holm runs per test, so it is unchanged)
+VG = dict(groups=["PV", "SST"], pairs=[("PV", "SST")])
+RD7 = S.run_family(subset(REST, lambda d: cohort2(d) & ~d.animal.isin(DATES_OUT)), **VG)
+R6 = S.run_family(subset(REST, lambda d: cohort2(d) & first6(d), csd_keep=first6), **VG)
+# whole session: the six SWR features refitted, the other 18 taken from the cohort 2 fits, Holm over all 24
+RW6 = S.run_family([F(k, tab, col, cohort2) for k, (tab, col) in WHOLE.items()], **VG)
+RW = S.holm_family(pd.concat([RC2[~RC2.feature.isin(list(WHOLE)) & RC2.test.isin(["PV", "SST", "PV vs SST"])], RW6], ignore_index=True))''')
+rep(i, '''print("variant fits:", len(RD7) + len(R6) + len(RW), "in"''', '''print("variant fits:", len(RD7) + len(R6) + len(RW6), "in"''')
+rep(i, '''      int(sum(x.get("error", pd.Series(dtype=object)).notna().sum() for x in (RD7, R6, RW))))''', '''      int(sum(x.get("error", pd.Series(dtype=object)).notna().sum() for x in (RD7, R6, RW6))), "; family sizes:",
+      {k: x.groupby(["test", "reading"]).family_size.first().to_dict() for k, x in (("dates", RD7), ("sessions 1-6", R6), ("whole", RW))})''')
+open(P,'w').write(json.dumps(nb, indent=1, ensure_ascii=False)+'\n')
+E
+python $TMPDIR/ed4.py && echo ok
 ```
 
 ```
-diff --git a/entries/jones-2021/csd_cohort1.ipynb b/entries/jones-2021/csd_cohort1.ipynb
-index fa49a3e..addfd5b 100644
---- a/entries/jones-2021/csd_cohort1.ipynb
-+++ b/entries/jones-2021/csd_cohort1.ipynb
-@@ -39,8 +39,8 @@
-   },
-   {
-    "cell_type": "code",
--   "id": "1622323e",
-    "execution_count": null,
-+   "id": "1622323e",
-    "metadata": {
-     "tags": [
-      "heavy-process"
-@@ -85,8 +85,8 @@
-   },
-   {
-    "cell_type": "code",
--   "id": "4302152b",
-    "execution_count": null,
-[... 20 more lines not kept]
+ok
 ```
+
+**Agent calls Bash**
+
+```bash
+cd entries/jones-2021; ../../executed/jones-2021/.venv/bin/python - <<'E'
+import json, ast
+nb=json.load(open('reproduce_jones_2021.ipynb'))
+for i,c in enumerate(nb['cells']):
+    if c['cell_type']=='code': ast.parse(''.join(c['source']))
+import interneurons_stats as S, pandas as pd, numpy as np
+r=pd.DataFrame(dict(feature=list("abcab"),test=["PV","PV","PV","SST","SST"],reading="a",p=[0.001,0.02,0.5,0.01,np.nan]))
+print(S.holm_family(r))
+print("ok")
+E
+```
+
+```
+feature test reading      p    sig  family_size
+0       a   PV       a  0.001   True          3.0
+1       b   PV       a  0.020   True          3.0
+2       c   PV       a  0.500  False          3.0
+3       a  SST       a  0.010   True          1.0
+4       b  SST       a    NaN  False          1.0
+ok
+```
+
+**Agent**
+
+Now reading the run 1 results for the conclusions.
+
+**Agent calls Bash**
+
+```bash
+cd  python - <<'E' > $TMPDIR/run1.txt
+import json
+nb=json.load(open('executed/jones-2021/reproduce_jones_2021.ipynb'))
+for i,c in enumerate(nb['cells']):
+    if c['cell_type']!='code': continue
+    s=''.join(''.join(o.get('text',''))+''.join(o.get('data',{}).get('text/plain','')) for o in c.get('outputs',[]))
+    print(f'##### CELL {i}', c['metadata'].get('tags'))
+    print(s)
+E
+wc -l $TMPDIR/run1.txt; grep -n "##### CELL" $TMPDIR/run1.txt | head -70; python - <<'E'
+import os
+t=open(os.environ['TMPDIR']+'/run1.txt').read()
+a=t.index('##### CELL 7 '); b=t.index('##### CELL 14 ')
+print(t[a:b])
+E
+```
+
+```
+2643 /tmp/claude-1001/run1.txt
+1:##### CELL 1 None
+4:##### CELL 3 None
+21:##### CELL 5 ['sanity']
+87:##### CELL 7 ['finding-mua-clock']
+101:##### CELL 8 ['finding-duplicate-session']
+106:##### CELL 9 ['finding-no-vehicle-sessions']
+117:##### CELL 10 ['finding-cohort3-order']
+139:##### CELL 11 ['finding-session-description']
+147:##### CELL 12 ['finding-session-dates']
+197:##### CELL 14 None
+262:##### CELL 16 None
+272:##### CELL 18 ['claim:fig2ef-csd-sr']
+324:##### CELL 21 ['claim:fig3b-mua-during-swr']
+448:##### CELL 24 ['claim:fig3c-swr-rate-bidirectional']
+525:##### CELL 27 ['claim:fig3d-swr-chains']
+600:##### CELL 30 ['claim:fig3e-swr-length-sst']
+669:##### CELL 33 ['claim:swr-longer-100ms-sst']
+710:##### CELL 36 ['claim:fig3f-swr-frequency-pv']
+779:##### CELL 39 ['claim:fig3g-sw-amplitude-pv']
+[... 139 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+sed -n 262,272p $TMPDIR/run1.txt | cut -c1-600; sed -n 2586,2643p $TMPDIR/run1.txt
+```
+
+```
+##### CELL 16 None
+fits: 824 in 317 s; failed fits: 0
+Family sizes per test: {'a': {('rest', 'EV'): 22.0, ('rest', 'PS'): 22.0, ('rest', 'PV'): 24.0, ('rest', 'PV vs PS'): 22.0, ('rest', 'PV vs SST'): 24.0, ('rest', 'SST'): 24.0, ('rest', 'SST vs PS'): 22.0, ('run', 'EV'): 36.0, ('run', 'PS'): 36.0, ('run', 'PV'): 36.0, ('run', 'PV vs PS'): 36.0, ('run', 'PV vs SST'): 36.0, ('run', 'SST'): 36.0, ('run', 'SST vs PS'): 36.0}, 'b': {('rest', 'EV'): 22.0, ('rest', 'PS'): 22.0, ('rest', 'PV'): 24.0, ('rest', 'PV vs PS'): 22.0, ('rest', 'PV vs SST'): 24.0, ('rest', 'SST'): 24.0, ('rest', 'SST vs PS'): 22.0, ('run', 'EV'): 36.0, ('run', 'PS'): 36.0, ('r
+Features logged under reading (a): ['ca3_ifreq', 'ca3_length', 'ca3_mua', 'ca3_rate', 'csd_sink', 'csd_source', 'ds_amp', 'ds_mua', 'ds_rate', 'fg_coh_CA1CA3', 'fg_coh_CA1DG', 'fg_freq_CA1', 'fg_freq_CA3', 'fg_freq_DG', 'fg_mi_CA1', 'fg_mi_CA3', 'fg_mi_DG', 'fg_pow_CA1', 'fg_pow_CA3', 'fg_pow_DG', 'sg_coh_CA1CA3', 'sg_coh_CA1DG', 'sg_freq_CA1', 'sg_freq_CA3', 'sg_freq_DG', 'sg_mi_CA1', 'sg_mi_CA3', 'sg_mi_DG', 'sg_pow_CA1', 'sg_pow_CA3', 'sg_pow_DG', 'sgfg_ratio_CA1', 'sgfg_ratio_CA3', 'sgfg_ratio_DG', 'sw_amp', 'swr_chain', 'swr_ifreq', 'swr_length', 'swr_mua_CA1', 'swr_mua_CA3', 'swr_mua_DG'
+subset fits: 552 in 401 s; failed: 0
+Rest mice per group: all {'EV': 8, 'PS': 13, 'PV': 16, 'SST': 16} ; without the CNO-only mice {'EV': 8, 'PS': 13, 'PV': 14, 'SST': 14} ; cohort 2 only {'PS': 6, 'PV': 7, 'SST': 8}
+variant fits: 818 in 1024 s; failed: 0
+Cohort 2 mice per group without the seven: {'PS': 3, 'PV': 6, 'SST': 5} ; sessions per treatment, sessions 1 to 6: {0: 62, 1: 63} ; all: {0: 82, 1: 63}
+Whole session against rest, cohort 2 home cage: SWRs 264906 against 257901 ; minutes 9471 against 8803
+
+##### CELL 18 ['claim:fig2ef-csd-sr']
+##### CELL 127 None
+                           claim            reading_a            reading_b
+                   fig2ef-csd-sr partially_reproduced partially_reproduced
+            fig3b-mua-du
+[... 53 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+sed -n 272,324p $TMPDIR/run1.txt | cut -c1-200
+```
+
+```
+##### CELL 18 ['claim:fig2ef-csd-sr']
+   feature      test reading  log      coef      stat            p   sig   veh_mean   cno_mean     N  animals
+  csd_sink        PV       a True  0.220454 40.295855 2.216879e-10  True  97.786151 135.555115 27397        5
+  csd_sink        PV       b True  0.220454 40.295855 2.216879e-10  True  97.786151 135.555115 27397        5
+  csd_sink PV vs SST       a True -0.148647 13.043767 1.606358e-01 False        NaN        NaN 59998        9
+  csd_sink PV vs SST       b True -0.148647 13.043767 1.606358e-01 False        NaN        NaN 59998        9
+  csd_sink       SST       a True  0.071812 10.835965 9.965320e-04  True 129.831488 141.996109 32601        4
+  csd_sink       SST       b True  0.071812 10.835965 9.965320e-04  True 129.831488 141.996109 32601        4
+csd_source        PV       a True  0.177220 62.945833 2.205321e-15  True  78.258137  94.964121 27397        5
+csd_source        PV       b True  0.177220 62.945833 2.205321e-15  True  78.258137  94.964121 27397        5
+csd_source PV vs SST       a True -0.100516  6.794178 6.585386e-01 False        NaN        NaN 59998        9
+csd_source PV vs SST       b True -0.100516  6.794178 6.585386e-01 False        NaN        NaN 59998        9
+csd_source       SST       a True  0.076715  8.785396 3.038711e-03 False  91.867920 100.626543 32601        4
+csd_source       SST       b True  0.076715  8.785396 3.038711e-03 False  91.867920 100.626543 32601        4
+Cohort 1 mice by group: {'PV': 5, 'SST': 4}
+Per mouse, mean peak source and sink by treatment:
+                  csd_source        csd_sink       
+treat                      0      1        0      1
+group animal                                       
+PV    Aphid             52.7   69.3     76.8  110.2
+[... 33 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd entries/jones-2021; python -c "
+import json;nb=json.load(open('reproduce_jones_2021.ipynb'));print(''.join(nb['cells'][18]['source']))"
+```
+
+```
+show(["csd_source", "csd_sink"], ["PV", "SST", "PV vs SST"])
+print("Cohort 1 mice by group:", sessions[sessions.cohort == 1].groupby("group").subject.nunique().to_dict())
+print("Per mouse, mean peak source and sink by treatment:")
+print(swr[swr.cohort == 1].groupby(["group", "animal", "treat"])[["csd_source", "csd_sink"]].mean().unstack().round(1))
+
+
+def rule_csd(e):
+    t = [e(f, g) for f in ("csd_source", "csd_sink") for g in ("PV", "SST")]
+    gt = [e(f, "PV vs SST") for f in ("csd_source", "csd_sink")]
+    n_up = sum(x == "up" for x in t)
+    return "reproduced" if n_up == 4 and all(x == "none" for x in gt) else "partially_reproduced" if n_up >= 3 else "not_reproduced"
+
+
+for rd in "ab":
+    print(rd, "treatment effects", [eff(f, g, rd) for f in ("csd_source", "csd_sink") for g in ("PV", "SST")],
+          "genotype tests", [eff(f, "PV vs SST", rd) for f in ("csd_source", "csd_sink")])
+judged("fig2ef-csd-sr", rule_csd)
+print("(Cohort 1 is in every subset: the CSD tests are the same in each.)")
+print("\nVariant: SWRs of 5 SD or more (the code's runRTCSD.m), sufficient rule over 24")
+cohort1 = lambda d: d.cohort == 1
+[... 1 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd entries/jones-2021; python - <<'E'
+exec(open(__import__('os').environ['TMPDIR']+'/ed.py').read())
+i=tagidx('claim:fig2ef-csd-sr')
+rep(i, '''print("(Cohort 1 is in every subset: the CSD tests are the same in each.)")''',
+'''print("(Cohort 1 is in every subset, with the same CSD tests, except in sessions 1 to 6, which leaves out cohort 1's session 7, labelled CNO.)")
+print("\\ncohort 1, sessions 1 to 6:")
+show(["csd_source", "csd_sink"], ["PV", "SST", "PV vs SST"], R6)''')
+open(P,'w').write(json.dumps(nb, indent=1, ensure_ascii=False)+'\n')
+E
+sed -n 1104,1280p $TMPDIR/run1.txt | cut -c1-220 | grep -v "^swr_sg_\(CA3\|DG\).* b "
+```
+
+```
+##### CELL 51 ['claim:fig4d-swr-sg-power-pv']
+   feature      test reading  log      coef      stat        p   sig  veh_mean  cno_mean      N  animals
+swr_sg_CA1        PV       a True  0.321382 22.700625 0.000002  True  1.629629  3.091998 395798       16
+swr_sg_CA1        PV       b True  0.321382 22.700625 0.000002  True  1.629629  3.091998 395798       16
+swr_sg_CA1 PV vs SST       a True -0.143786  6.081258 0.731759 False       NaN       NaN 788584       32
+swr_sg_CA1 PV vs SST       b True -0.143786  6.081258 0.731759 False       NaN       NaN 788584       32
+swr_sg_CA1       SST       a True  0.177672 10.768599 0.001032  True  1.384841  2.112076 392786       16
+swr_sg_CA1       SST       b True  0.177672 10.768599 0.001032  True  1.384841  2.112076 392786       16
+swr_sg_CA3        PV       a True  0.100845  3.958128 0.046646 False  1.968927  2.280801 434202       16
+swr_sg_CA3 PV vs SST       a True -0.019441  1.351540 0.998106 False       NaN       NaN 942608       32
+swr_sg_CA3       SST       a True  0.081417  3.238031 0.071948 False  1.756427  2.118198 508406       16
+ swr_sg_DG        PV       a True  0.071497  2.337714 0.126276 False  1.551886  1.791017 400012       16
+ swr_sg_DG        PV       b True  0.071497  2.337714 0.126276 False  1.551886  1.791017 400012       16
+ swr_sg_DG PV vs SST       a True  0.034609  2.778822 0.972422 False       NaN       NaN 766433       32
+ swr_sg_DG PV vs SST       b True  0.034609  2.778822 0.972422 False       NaN       NaN 766433       32
+ swr_sg_DG       SST       a True  0.106110  7.840766 0.005108 False  1.373794  1.750901 366421       16
+ swr_sg_DG       SST       b True  0.106110  7.840766 0.005108 False  1.373794  1.750901 366421       16
+CNO sessions z-scored by their own windows (no earlier vehicle session): 28
+Days between a CNO session and the vehicle session it is z-scored against (the most recent vehicle session by session number), by cohort: {1: {'count': 35.0, 'min': 1.0, '50%': 1.0, 'max': 3.0}, 2: 
+[... 140 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+grep -n "Days between a CNO\|reference vehicle session is not" $TMPDIR/run1.txt | cut -c1-900
+```
+
+```
+1125:Days between a CNO session and the vehicle session it is z-scored against (the most recent vehicle session by session number), by cohort: {1: {'count': 35.0, 'min': 1.0, '50%': 1.0, 'max': 3.0}, 2: {'count': 63.0, 'min': -13.0, '50%': 1.0, 'max': 6.0}, 3: {'count': 84.0, 'min': 16.0, '50%': 18.0, 'max': 20.0}}
+1126:Cohort 2 CNO sessions whose reference vehicle session is not 1 to 2 days earlier: [['Bashir', 4, 5], ['Garrett', 2, 5], ['Guinan', 2, 6], ['Keeler', 2, 3], ['Odo', 6, -11], ['Rain', 6, 4], ['TPol', 2, -13], ['Tuvok', 6, 4]]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR; python - <<'E'
+import re,os
+t=open('run1.txt').read().splitlines()
+# print blocks for subsets "cohort 2, dates in order:", "cohort 2, sessions 1 to 6:", "cohort 2, whole session:" for cells 21..66 but only rows with test PV/SST/PV vs SST reading a
+cur=None; blk=None
+for l in t:
+    m=re.match(r'##### CELL (\d+)',l)
+    if m: cur=int(m.group(1)); blk=None; continue
+    if cur is None or cur<21 or cur>67 or cur==51: continue
+    if l.strip() in ("cohort 2, dates in order:","cohort 2, sessions 1 to 6:","cohort 2, whole session:","cohort 2 only:"):
+        blk=l.strip(); print(f'-- cell {cur} {blk}'); continue
+    if blk and l.strip()=="" : blk=None; continue
+    if blk and (' a ' in l) : print('   ',l[:130])
+    if re.search(r', (cohort 2|all mice)[^:]*: reading',l): print(l)
+E
+```
+
+```
+fig3b-mua-during-swr, all mice: reading (a) not_reproduced; reading (b) not_reproduced
+-- cell 21 cohort 2 only:
+    swr_mua_CA1   PV       a True  0.206186 3.840258 0.050039 False  0.255271  0.743696  85808        7
+    swr_mua_CA1  SST       a True -0.145645 1.549490 0.213214 False  0.579025  0.250176 100949        8
+    swr_mua_CA3   PV       a True  0.070780 2.135476 0.143929 False  0.010472  0.165787  85808        7
+    swr_mua_CA3  SST       a True  0.014306 3.896814 0.048380 False  0.052782  0.053654 100949        8
+     swr_mua_DG   PV       a True -0.073175 1.692969 0.193215 False  0.158483  0.083567  59596        5
+     swr_mua_DG  SST       a True  0.057680 0.461418 0.496965 False  0.348359  0.466733  64552        5
+fig3b-mua-during-swr, cohort 2 only: reading (a) not_reproduced; reading (b) not_reproduced
+-- cell 21 cohort 2, dates in order:
+    swr_mua_CA1   PV       a True  0.234735 3.902913 0.048206 False  0.168937  0.717268 71430        6
+    swr_mua_CA1  SST       a True -0.044804 0.184170 0.667815 False  0.460787  0.412444 65541        5
+    swr_mua_CA3   PV       a True  0.083813 2.346291 0.125586 False  0.011199  0.188207 71430        6
+    swr_mua_CA3  SST       a True  0.008555 1.045687 0.306506 False  0.078261  0.087224 65541        5
+     swr_mua_DG   PV       a True -0.017291 0.285451 0.593153 False  0.110641  0.061010 45218        4
+     swr_mua_DG  SST       a True  0.062490 0.347530 0.555517 False  0.402684  0.505666 52524        4
+fig3b-mua-during-swr, cohort 2, dates in order: reading (a) not_reproduced; reading (b) not_reproduced
+-- cell 21 cohort 2, sessions 1 to 6:
+    swr_mua_CA1   PV       a True  0.211384 3.959311 0.046616 False  0.240201  0.743696 73323        7
+    swr_mua_CA1  SST       a True -0.140583 1.312488 0.251948 False  0.586789  0.250176 88029        8
+[... 230 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+sed -n 669,710p $TMPDIR/run1.txt | grep -E "gt|SST mice|:|reproduced" | cut -c1-160; sed -n 929,995p $TMPDIR/run1.txt | grep -E "reproduced|significant" | cut -c1-400; sed -n 995,1104p $TMPDIR/run1.txt | grep -E "reproduced|^(a|b) " | cut -c1-300; sed -n 1360,1392p $TMPDIR/run1.txt | cut -c1-200
+```
+
+```
+##### CELL 33 ['claim:swr-longer-100ms-sst']
+       gt       valid       pooled                       all    14  34.0134 37.0667 2.9406 0.0115       False       False  False
+       gt       valid session mean                       all    14  34.0028 37.4534 2.7916 0.0153       False       False  False
+       gt       valid       pooled                  cohort 2     8  35.0735 39.6500 3.7793 0.0069        True       False  False
+       gt       valid session mean                  cohort 2     8  34.9663 40.3751 3.4405 0.0108        True       False  False
+       gt       valid       pooled  cohort 2, dates in order     5  34.5443 40.3783 3.7832 0.0194       False       False  False
+       gt       valid session mean  cohort 2, dates in order     5  34.6371 41.2917 3.0763 0.0371       False       False  False
+       gt       valid       pooled cohort 2, sessions 1 to 6     8  34.8301 39.6500 3.7971 0.0067        True       False  False
+       gt       valid session mean cohort 2, sessions 1 to 6     8  34.7718 40.3751 3.4398 0.0108        True       False  False
+       gt    detected       pooled                       all    14  30.6889 34.1925 2.9233 0.0119       False       False  False
+       gt    detected session mean                       all    14  30.6597 34.3819 2.7092 0.0179       False       False  False
+       gt    detected       pooled                  cohort 2     8  33.3156 38.1955 3.5983 0.0088       False       False  False
+       gt    detected session mean                  cohort 2     8  33.1958 38.5578 3.0856 0.0177       False       False  False
+       gt    detected       pooled  cohort 2, dates in order     5  33.4126 38.7285 4.1636 0.0141       False       False  False
+       gt    detected session mean  cohort 2, dates in order     5  33.4627 39.2741 3.1475 0.0346       False       False  False
+       gt    detected       pooled cohort 2, sessions 1 to 6     8  33.0291 38.1955 3.7624 0.0071       False       False  False
+       gt    detecte
+[... 54 more lines not kept]
+```
+
+**Agent**
+
+Now updating the conclusion cells. Reading the current texts first.
+
+**Agent calls Bash**
+
+```bash
+cd entries/jones-2021; python - <<'E'
+import json
+nb=json.load(open('reproduce_jones_2021.ipynb'))
+for i in [19,22,25,28,31,34,37,40,43,46,49,52,55,58,61,64,67,126]:
+    print('=====',i); print(''.join(nb['cells'][i]['source']))
+E
+```
+
+```
+===== 19
+**Result: partially reproduced.** Over 5 PV-Cre and 4 SST-Cre single-shank mice (cohort 1, whose sessions alternate), CNO increased the peak source (PV p = 2.2e-15, SST p = 0.0030) and sink (PV p = 2.2e-10, SST p = 0.0010) in CA1-sr; the SST-Cre source increase does not pass Holm, so three of the four effects hold. Neither genotype test is significant (source p = 0.66, sink p = 0.16). Every mouse's mean source and sink are higher under CNO. With SWRs of 5 SD or more the PV-Cre effects hold (p = 7.1e-07 and 9.4e-06) and the SST-Cre effects lie between 0.05/24 and 0.05 (p = 0.0043 and 0.011).
+===== 22
+**Result: not reproduced.** On cohort 2 (7 PV-Cre, 8 SST-Cre mice with both treatments) no CA3 or DG increase is significant (CA3 PV p = 0.14, SST p = 0.048; DG PV p = 0.19, SST p = 0.50), and the same holds on all mice (smallest p = 0.22). As deposited, MUA barely rises during SWRs (CA1 mean 0.44 SD) because spike times are not on the LFP clock (finding-mua-clock). With spikes moved by each session's lag, CA1 MUA during SWRs averages 2.01 SD, and on cohort 2 the CA3 PV-Cre increase has p = 0.031 and no other CA3 or DG test has p < 0.05. At the sites the files label 'mua', CA3 increases have p = 0.032 (PV) and 0.0089 (SST), between 0.05/24 and 0.05, and DG has none.
+===== 25
+**Result: not reproduced.** On cohort 2, reading (a) gives no significant change in either genotype (PV p = 0.79, SST p = 0.23; genotype p = 0.80); reading (b) gives a PV-Cre increase (p = 5.2e-05) and no SST-Cre decrease (p = 0.99). On all mice neither reading gives the SST-Cre decrease (p = 0.55 and 0.70). With SWRs of 5 SD or more on cohort 2, the same pattern (PV p = 3.7e-05 under (b) only; SST p >= 0.13).
+===== 28
+**Result: reproduced, resting on the choice of mice.** On cohort 2 the fraction of SWRs followed by another within 200 ms fell in both genotypes (PV 0.250 to 0.203, p = 8.0e-07; SST 0.241 to 0.216, p = 6.4e-06), both significant under Holm. On all mice neither decrease passes 
+[... 61 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd entries/jones-2021; cat > $TMPDIR/ed5.py <<'E'
+exec(open(__import__('os').environ['TMPDIR']+'/ed.py').read())
+V = " the seven cohort 2 mice whose session dates are out of order"
+def app(i, old, new): rep(i, old, new)
+app(19, "(p = 0.0043 and 0.011).", "(p = 0.0043 and 0.011). With sessions 1 to 6 only (cohort 1's session 7, labelled CNO, left out), fewer than three of the four increases pass Holm, and the outcome there is not reproduced.")
+app(22, "and DG has none.", "and DG has none. Without" + V + ", and with sessions 1 to 6 only, no CA3 or DG increase is significant either.")
+app(25, "(PV p = 3.7e-05 under (b) only; SST p >= 0.13).", "(PV p = 3.7e-05 under (b) only; SST p >= 0.127). Without" + V + " (PV p = 0.93, SST p = 0.25 under (a)), with sessions 1 to 6 only (PV p = 0.49, SST p = 0.22), and with SWRs taken over the whole session without position (PV p = 0.74, SST p = 0.54), no reading gives the claim.")
+app(28, "give the same decreases.", "give the same decreases, and so do the cohort 2 variants: without" + V + " (PV p = 5.5e-06, SST p = 1.1e-09), sessions 1 to 6 only (p = 1.9e-05 and 5e-06) and SWRs over the whole session without position (p = 5.5e-07 and 1.3e-05).")
+app(31, "the genotype test has p = 0.014.", "the genotype test has p = 0.014. The cohort 2 variants give the same partial outcome: without" + V + " (SST p = 1.7e-05, genotype p = 0.018), sessions 1 to 6 only (SST p = 5.1e-05) and SWRs over the whole session without position (SST p = 6.3e-05, genotype p = 0.034).")
+app(34, "(p = 0.012), also outside.", "(p = 0.012), also outside. Without" + V + " (5 mice, 34.5% to 40.4%) and with sessions 1 to 6 only (34.8% to 39.7%) the CNO value is also outside.")
+app(37, "(PV p = 0.00017, SST p = 0.89).", "(PV p = 0.00017, SST p = 0.89). The cohort 2 variants give the same: without" + V + " (PV p = 0.00073, SST p = 0.85), sessions 1 to 6 only (PV p = 0.00025, SST p = 0.34) and SWRs over the whole session without position (PV p = 0.00011, SST p = 0.59).")
+app(40, "All mice give the same pattern (PV p = 5e-06, SST p = 0.00051, genotype p = 0.78).", "All mice give the same pattern (PV p = 5e-06, SST p = 0.00051, genotype p = 0.78), and so do the cohort 2 variants: SST-Cre amplitude also rises without" + V + " (p = 1.9e-05), with sessions 1 to 6 only (p = 1.7e-05) and with SWRs over the whole session without position (p = 0.00024).")
+app(43, "and on all mice without the four CNO-only mice also.", "and on all mice without the four CNO-only mice also. The cohort 2 variants agree with cohort 2: the PV-Cre decrease has p = 0.042 without" + V + ", 0.031 with sessions 1 to 6 only and 0.023 with SWRs over the whole session without position, none significant under Holm.")
+app(46, "(smallest p = 0.24).", "(smallest p = 0.24). The PV-Cre envelope mean also falls without" + V + " (p = 0.012) and with sessions 1 to 6 only (p = 0.0084).")
+app(49, "(PV-Cre CA1 vehicle 121678 or 3437 against 109.51).", "(PV-Cre CA1 vehicle 121678 or 3437 against 109.51). Without" + V + " and with sessions 1 to 6 only the outcome is also not reproduced.")
+app(52, "but SST-Cre CA1 rises too (p = 0.0015).", "but SST-Cre CA1 rises too (p = 0.0015). Without" + V + " the CA1 genotype test does not pass Holm (p = 0.022) and the outcome there is not reproduced; with sessions 1 to 6 only it is partially reproduced (PV CA1 p = 9.6e-29, SST CA1 p = 0.030, genotype p = 0.00030). The reference vehicle session is the most recent earlier one by session number; in cohort 2 it lies 1 to 2 days before the CNO session in all but eight sessions, from 13 days after (TPol, session 2) to 6 days before (Guinan, session 2).")
+app(55, "On all mice no change is significant.", "On all mice no change is significant. Without" + V + " and with sessions 1 to 6 only, CA1-DG rises in PV-Cre mice (p = 0.00015 and 3e-06) and CA1-CA3 does not (p = 0.022 and 0.024).")
+app(58, "(p >= 0.060).", "(p >= 0.060). Without" + V + " and with sessions 1 to 6 only the frequency correlation also has p > 0.2.")
+app(64, "No reading gives an SST-Cre increase in CA3 SWR rate (cohort 2: p = 0.010, a decrease).", "No reading gives an SST-Cre increase in CA3 SWR rate (cohort 2, CA3 reading (a): 0.393 to 0.364 Hz, p = 0.010, a decrease). Without" + V + " and with sessions 1 to 6 only, two of six parts hold under CA3 reading (a), and the SST-Cre CA3 rate does not rise.")
+app(67, "DS MUA unchanged (PV p = 0.44, SST p = 0.76)", "DS MUA unchanged (PV p = 0.53, SST p = 0.76)")
+app(67, "DS MUA is still unchanged (p = 0.34 and 0.28).", "DS MUA is still unchanged (p = 0.34 and 0.28). Without" + V + " (SST rate p = 0.17) and with sessions 1 to 6 only (p = 0.097) the SST-Cre rate decrease is not significant either.")
+open(P,'w').write(json.dumps(nb, indent=1, ensure_ascii=False)+'\n')
+E
+python $TMPDIR/ed5.py && echo ok
+```
+
+```
+ok
+```
+
+**Agent**
+
+Conclusion numbers checked against run 1 output. Now the Summary and README.
+
+**Agent calls Bash**
+
+```bash
+cd entries/jones-2021; cat README.md
+```
+
+```
+# Aery Jones et al. (2021) from dandiset 000165
+
+Tests the findings of [Aery Jones et al. (2021)](https://doi.org/10.1016/j.celrep.2021.110159) that can
+be tested on [DANDI:000165](https://dandiarchive.org/dandiset/000165/0.211118.1526), which holds the
+1 kHz LFP, MUA spike times and position of 64 PV-Cre, SST-Cre and PV-Cre/SST-Cre mice in 572 home cage
+and linear track sessions after vehicle or CNO.
+
+| Claim | Outcome |
+|---|---|
+| SWR chains fall with either suppression | Reproduced |
+| SWR instantaneous frequency rises with PV+ suppression | Reproduced |
+| CSD sources and sinks in CA1-sr rise with either suppression | Partially reproduced |
+| SWR length rises with SST+ suppression | Partially reproduced |
+| SW amplitude rises with PV+ but not SST+ suppression | Partially reproduced |
+| SWR-coincident SG power rises with PV+ suppression | Partially reproduced |
+| Vehicle differences between PV-Cre and SST-Cre in SG frequency and SG/FG ratio | Partially reproduced |
+| The other 13 testable rest and vehicle claims (MUA during SWRs, SWR rate, size and long SWRs, detection and baseline SG unchanged, SWR coherence, SG-SW correlations, CA3 SWRs, dentate spikes, sex and SWR size) | Not reproduced |
+| Run features, running speed, empty vector, double suppression and sex-stratified effects (19 claims) | Blocked: metadata insufficient (cohort 3 treatment order) |
+| Histology, slice recordings and fast ripples (three claims) | Blocked: data missing |
+
+[... 27 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd entries/jones-2021; python - <<'E'
+p='README.md'; s=open(p).read()
+reps=[("mice in 572 home cage\nand linear track sessions", "mice in 571 home cage\nand linear track sessions (572 files, one session deposited twice)"),
+("and the claims that rest on it alone are blocked. Results on all mice are shown beside each claim.",
+ "and the claims that rest on it alone are blocked. Results on all mice are shown beside each claim,\nand three variants of the cohort 2 analysis: without the seven mice whose session dates are out of\norder, with sessions 1 to 6 only, and with SWRs taken over the whole session without position. Two\noutcomes differ under a variant: fig4d is not reproduced without the seven mice, and the CSD claim\nnot reproduced with sessions 1 to 6 only."),
+("(median 122 ms, up to 1.5 s)", "(median 122 ms; 5 sessions at the 1.5 s limit of the search)"),
+("and that seven cohort 2\nmice have session dates out of order.", "and that seven cohort 2\nmice have session dates out of order, three of them with a vehicle and a CNO session on the same date."),
+("It takes about 50 minutes, most of it streaming the 98 GB\n  of files with four processes.", "It takes about an hour, most of it streaming the 98 GB\n  of files with five processes."),
+]
+for a,b in reps:
+    assert s.count(a)==1, a; s=s.replace(a,b)
+open(p,'w').write(s)
+E
+cat > $TMPDIR/ed6.py <<'E'
+exec(open(__import__('os').environ['TMPDIR']+'/ed.py').read())
+rep(126, '''on the CA3 site (36.75% at the labelled site, within tolerance). The two log readings gave the same
+outcome on every claim.''', '''on the CA3 site (36.75% at the labelled site, within tolerance). Three variants of the cohort 2
+analysis were run: without the seven mice whose session dates are out of order, with sessions 1 to 6
+only, and, for the six SWR features of the main detection, with SWRs over the whole session, which
+does not use position. Two outcomes differ under a variant: fig4d-swr-sg-power-pv is not reproduced
+without the seven mice (CA1 genotype test p = 0.022), and fig2ef-csd-sr is not reproduced with
+sessions 1 to 6 only. The other outcomes judged on cohort 2 are the same under every variant (table
+above). The two log readings gave the same outcome on every claim.''')
+rep(126, '''the MUA spike times are offset from the LFP by up to 1.5 s, by a
+different amount in each session (finding-mua-clock)''', '''the MUA spike times are offset from the LFP by a different amount in
+each session, in 5 sessions by the 1.5 s limit of the search or more (finding-mua-clock)''')
+rep(126, '''seven cohort 2 mice the session start dates do not follow the session numbers
+(finding-session-dates).''', '''seven cohort 2 mice the session start dates do not follow the session numbers, and three of them
+have a vehicle and a CNO session on the same date (finding-session-dates).''')
+open(P,'w').write(json.dumps(nb, indent=1, ensure_ascii=False)+'\n')
+E
+python $TMPDIR/ed6.py && echo ok; date -u
+```
+
+```
+ok
+Sat Dec 12 02:18:31 UTC 2026
+```
+
+**Agent calls Bash**
+
+```bash
+cd entries/jones-2021; python - <<'E'
+exec(open(__import__('os').environ['TMPDIR']+'/ed.py').read())
+rep(126, "under every variant (table\nabove)", "under every variant (table\nbelow)")
+open(P,'w').write(json.dumps(nb, indent=1, ensure_ascii=False)+'\n')
+E
+grep -n "four processes\|1.5 s\|572 " reproduce_jones_2021.ipynb | head; sed -i 's/runtime_minutes: 51/runtime_minutes: 55/' entry.yaml; grep runtime entry.yaml
+```
+
+```
+16:    "572 files and size. The files are streamed, not downloaded.\n",
+2526:    "each session, in 5 sessions by the 1.5 s limit of the search or more (finding-mua-clock); one session is deposited twice\n",
+  runtime_minutes: 55
+```
+
+**Agent**
+
+Fixing one print label, then starting the final run.
+
+**Agent calls Bash**
+
+```bash
+cd entries/jones-2021; python - <<'E'
+exec(open(__import__('os').environ['TMPDIR']+'/ed.py').read())
+i=tagidx('finding-mua-clock')
+rep(i, '"files; minimum"', '"sessions; minimum"')
+open(P,'w').write(json.dumps(nb, indent=1, ensure_ascii=False)+'\n')
+E
+cd ../..; python - <<'E'
+import yaml
+s=open('attempts/jones-2021-02.yaml').read()
+d=yaml.safe_load(s)
+for w in (110,115,120):
+    o=yaml.dump(d, sort_keys=False, width=w, allow_unicode=True)
+    print(w, o==s, sum(a!=b for a,b in zip(o.splitlines(), s.splitlines())))
+E
+date -u
+```
+
+```
+110 True 0
+115 False 922
+120 False 909
+Sat Dec 12 02:19:06 UTC 2026
+```
+
+**Agent**
+
+Starting the final run, and writing the record update script alongside it.
 
 **Agent calls Bash**
 
@@ -1543,910 +2218,617 @@ index fa49a3e..addfd5b 100644
 cd  date -u; python tools/entry.py all entries/jones-2021 2>&1 | tail -8; date -u
 ```
 
+**Agent calls Write**
+
+```json
+{
+ "file_path": "/tmp/claude-1001/rec.py",
+ "content": "import yaml\n\nP = \"attempts/jones-2021-02.yaml\"\nd = yaml.safe_load(open(P).read())\nO = {o[\"claim\"]: o for o in d[\"outcomes\"]}\nV7 = \"without the seven cohort 2 mice whose session dates are out of order\"\n\n\ndef add(claim, text):\n    O[claim][\"notes\"] = O[claim][\"notes\"].rstrip() + \" \" + text\n\n\ndef sub(claim, old, new, field=\"notes\"):\n    assert O[claim][field].count(old) == 1, (claim, old)\n    O[claim][field] = O[claim][field].replace(old, new)\n\n\n# ---- outcome notes: the cohort 2 variants (round 2) and corrections\nadd(\"fig2ef-csd-sr\", \"With sessions 1 to 6 only (cohort 1's session 7, labelled CNO, left out) fewer than three of the four increases pass Holm, so the outcome there is not_reproduced; the main outcome keeps all seven sessions, as nothing in the files says which six the paper used.\")\nadd(\"fig3b-mua-during-swr\", f\"No CA3 or DG increase is significant {V7}, or with sessions 1 to 6 only.\")\nsub(\"fig3c-swr-rate-bidirectional\", \"SST p >= 0.13\", \"SST p >= 0.127\")\nadd(\"fig3c-swr-rate-bidirectional\", f\"The same {V7} (reading (a) PV p = 0.93, SST p = 0.25), with sessions 1 to 6 only (0.49, 0.22) and with SWRs over the whole session, which does not use position (0.74, 0.54).\")\nadd(\"fig3d-swr-chains\", f\"Cohort 2 variants: {V7}, PV p = 5.5e-06, SST p = 1.1e-09; sessions 1 to 6 only, 1.9e-05 and 5e-06; SWRs over the whole session, without position, 5.5e-07 and 1.3e-05; all reproduced.\")\nadd(\"fig3e-swr-length-sst\", f\"Cohort 2 variants give partially_reproduced: {V7}, SST p = 1.7e-05, genotype p = 0.018; sessions 1 to 6 only, SST p = 5.1e-05; SWRs over the whole session, SST p = 6.3e-05, genotype p = 0.034.\")\nadd(\"swr-longer-100ms-sst\", f\"The CNO value is also outside the tolerance {V7} (5 mice, 34.5% to 40.4%) and with sessions 1 to 6 only (34.8% to 39.7%).\")\nadd(\"fig3f-swr-frequency-pv\", f\"Cohort 2 variants give reproduced: {V7}, PV p = 0.00073, SST p = 0.85; sessions 1 to 6 only, 0.00025 and 0.34; SWRs over the whole session, 0.00011 and 0.59.\")\nadd(\"fig3g-sw-amplitude-pv\", f\"SST-Cre amplitude also rises {V7} (p = 1.9e-05), with sessions 1 to 6 only (p = 1.7e-05) and with SWRs over the whole session (p = 0.00024).\")\nadd(\"figs2a-swr-size-pv\", f\"PV-Cre decrease {V7}, p = 0.042; sessions 1 to 6 only, p = 0.031; SWRs over the whole session, p = 0.023; none significant under Holm.\")\nadd(\"tables2-detection-unchanged\", f\"The PV-Cre envelope mean also falls {V7} (p = 0.012) and with sessions 1 to 6 only (p = 0.0084).\")\nadd(\"tables2-rest-sg-pv\", f\"Also not_reproduced {V7} and with sessions 1 to 6 only.\")\nadd(\"fig4d-swr-sg-power-pv\", f\"{V7[0].upper() + V7[1:]} (6 PV-Cre, 5 SST-Cre) the CA1 genotype test does not pass Holm (p = 0.022), so the outcome there is not_reproduced; with sessions 1 to 6 only, partially_reproduced (PV CA1 p = 9.6e-29, SST CA1 p = 0.030, genotype p = 0.00030).\")\nsub(\"fig4d-swr-sg-power-pv\", \"CNO sessions use the most recent earlier vehicle session\\n    (Methods, paragraph 3, \\\"the day before\\\"); 28 CNO sessions with no earlier vehicle session use their own.\",\n    \"CNO sessions use the most recent vehicle session with a lower session number\\n    (Methods, paragraph 3, \\\"the day before\\\"); 28 CNO sessions with no such vehicle session use their own. In cohort 2 that session was recorded 1 to 2 days before the CNO session in all but eight sessions, whose gaps run from 13 days after the CNO session (TPol, session 2) to 6 days before it (Guinan, session 2), as the session dates are out of order (finding 11).\", field=None) if False else None\nadd(\"fig4e-swr-sg-coherence-pv\", f\"{V7[0].upper() + V7[1:]} and with sessions 1 to 6 only, CA1-DG rises in PV-Cre mice (p = 0.00015 and 3e-06) and CA1-CA3 does not pass Holm (p = 0.022 and 0.024).\")\nadd(\"figs2cd-sg-predicts-sw-frequency\", f\"{V7[0].upper() + V7[1:]} and with sessions 1 to 6 only, the frequency correlation has p > 0.2.\")\nadd(\"figs3-ca3-swr-pv\", f\"{V7[0].upper() + V7[1:]} and with sessions 1 to 6 only, two of six parts hold under CA3 reading (a).\")\nadd(\"figs3c-ca3-swr-rate-sst\", f\"Cohort 2, CA3 reading (a): 0.393 to 0.364 Hz, p = 0.010, a decrease. {V7[0].upper() + V7[1:]} and with sessions 1 to 6 only, the SST-Cre CA3 rate does not rise.\")\nadd(\"figs3-dentate-spikes\", f\"{V7[0].upper() + V7[1:]} (SST rate p = 0.17) and with sessions 1 to 6 only (p = 0.097) the SST-Cre rate decrease is not significant either.\")\n\nopen(P, \"w\").write(yaml.dump(d, sort_keys=False, width=110, allow_unicode=True))\n"
+}
 ```
-Mon Nov 16 08:11:19 UTC 2026
+
+```
+Sat Dec 12 02:19:11 UTC 2026
 Installed kernelspec registry-jones-2021 in executed/jones-2021/.venv/share/jupyter/kernels/registry-jones-2021
 0 error(s)
-pass  rest_home_cage.ipynb  (2485 s)
-pass  run_linear_track.ipynb  (1744 s)
-pass  csd_cohort1.ipynb  (356 s)
-Mon Nov 16 09:27:55 UTC 2026
-```
-
-**Agent calls Bash**
-
-```bash
-cd  cat > $TMPDIR/chk.py <<'EOF'
-import json, re, sys
-nbp = sys.argv[1]
-src = json.load(open(nbp))['cells']
-num = re.compile(r'(?<![\w.])-?\d+(?:\.\d+)?(?:e[-+]?\d+)?')
-def outtext(c): return ''.join(''.join(o.get('text') or o.get('data',{}).get('text/plain','')) for o in c.get('outputs',[]))
-allout = ' '.join(outtext(c) for c in src)
-vals = []
-for m in num.findall(allout):
-    try: vals.append(float(m))
-    except: pass
-import numpy as np
-vals = np.array(vals)
-def matches(tok):
-    x = float(tok)
-    if x == 0: return True
-    # significant digits of token
-    mant = tok.split('e')[0].lstrip('-').replace('.', '').lstrip('0')
-    sig = max(len(mant), 1)
-    tol = abs(x) * 0.5 * 10 ** (1 - sig) * 1.0001
-    for v in (vals, -vals):
-        if np.any(np.abs(v - x) <= tol): return True
-    return False
-for i, c in enumerate(src):
-    if c['cell_type'] == 'markdown' and ('**Result' in ''.join(c['source'])):
-        s = ''.join(c['source'])
-        bad = [t for t in num.findall(s) if not matches(t)]
-        bad = [t for t in bad if not re.fullmatch(r'\d', t)]
-        if bad: print(i, bad)
-EOF
-for nb in rest_home_cage run_linear_track csd_cohort1; do echo "## $nb"; python $TMPDIR/chk.py executed/jones-2021/$nb.ipynb; done
+pass  reproduce_jones_2021.ipynb  (3049 s)
+Sat Dec 12 03:10:12 UTC 2026
 ```
 
 ```
-Exit code 1
-## rest_home_cage
-Traceback (most recent call last):
-  File "/tmp/claude-1001/chk.py", line 11, in <module>
-    import numpy as np
-ModuleNotFoundError: No module named 'numpy'
-## run_linear_track
-Traceback (most recent call last):
-  File "/tmp/claude-1001/chk.py", line 11, in <module>
-    import numpy as np
-ModuleNotFoundError: No module named 'numpy'
-## csd_cohort1
-Traceback (most recent call last):
-  File "/tmp/claude-1001/chk.py", line 11, in <module>
-    import numpy as np
-ModuleNotFoundError: No module named 'numpy'
-```
-
-**Agent calls Bash**
-
-```bash
-cd  sed -i "s|^src = json.load(open(nbp))\['cells'\]|src = json.load(open(nbp))['cells']; md = json.load(open(sys.argv[2]))['cells']|; s|^for i, c in enumerate(src):|for i, c in enumerate(md):|" $TMPDIR/chk.py; P=executed/jones-2021/.venv/bin/python; for nb in rest_home_cage run_linear_track csd_cohort1; do echo "## $nb"; $P $TMPDIR/chk.py executed/jones-2021/$nb.ipynb entries/jones-2021/$nb.ipynb; done
-```
-
-```
-## rest_home_cage
-26 ['4.96']
-47 ['207', '869', '295']
-62 ['8.45']
-## run_linear_track
-## csd_cohort1
-```
-
-**Agent calls Bash**
-
-```bash
-cd  cat > $TMPDIR/chk2.py <<'EOF'
-import json, re, sys
-import numpy as np
-ex = json.load(open(sys.argv[1]))['cells']; md = json.load(open(sys.argv[2]))['cells']
-num = re.compile(r'(?<![\w.])-?\d+(?:\.\d+)?(?:e[-+]?\d+)?')
-def outtext(c): return ''.join(''.join(o.get('text') or o.get('data',{}).get('text/plain','')) for o in c.get('outputs',[]))
-start = 0
-for i, c in enumerate(md):
-    s = ''.join(c['source'])
-    if c['cell_type'] == 'markdown' and s.startswith('## '): start = i
-    if c['cell_type'] == 'markdown' and s.startswith('**Result'):
-        pool = ' '.join(outtext(ex[j]) for j in range(start, i) if ex[j]['cell_type'] == 'code')
-        vals = np.array([float(m) for m in num.findall(pool)] or [np.nan])
-        bad = []
-        for t in num.findall(s):
-            x = float(t)
-            if x == 0 or re.fullmatch(r'\d', t): continue
-            mant = t.split('e')[0].lstrip('-').replace('.', '').lstrip('0'); sig = max(len(mant), 1)
-            tol = abs(x) * 0.5 * 10 ** (1 - sig) * 1.0001
-            if not np.any(np.abs(np.abs(vals) - abs(x)) <= tol): bad.append(t)
-        if bad: print(i, bad)
-EOF
-P=executed/jones-2021/.venv/bin/python; for nb in rest_home_cage run_linear_track csd_cohort1; do echo "## $nb"; $P $TMPDIR/chk2.py executed/jones-2021/$nb.ipynb entries/jones-2021/$nb.ipynb; done
-```
-
-```
-## rest_home_cage
-17 ['23.8', '28.9']
-26 ['49.6', '4.96', '16']
-29 ['4.8e-05']
-32 ['24', '39']
-35 ['0.12']
-41 ['0.195']
-44 ['1.6e-05']
-47 ['207', '869', '295', '070']
-50 ['16']
-59 ['0.77']
-62 ['9.18', '8.45']
-71 ['24']
-## run_linear_track
-10 ['0.2']
-13 ['24', '170']
-55 ['36']
-61 ['13', '61', '92']
-64 ['36', '58']
-## csd_cohort1
-[... 1 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  P=executed/jones-2021/.venv/bin/python; python3 $TMPDIR/dump.py executed/jones-2021/rest_home_cage.ipynb 28 | sed -n '/out:/,$p' | head -6; for i in 35 47 59; do python3 $TMPDIR/dump.py entries/jones-2021/rest_home_cage.ipynb $i; done; python3 $TMPDIR/dump.py executed/jones-2021/rest_home_cage.ipynb 34,46,58 | sed -n '/out:/,/=====/p' | cut -c1-200
-```
-
-```
---- out:
-feature test expected reading   log    coef  stat        p  significant  holds  animals      n
-   freq   PV       up       a False    4.16  16.6 4.51e-05         True   True       14  93269
-   freq   PV       up       b  True  0.0265  17.1 3.64e-05         True   True       14  93269
-   freq  SST       ns       a False    1.42  3.45   0.0631        False   True       14 101653
-   freq  SST       ns       b  True 0.00916  3.51    0.061        False   True       14 101653
-===== cell 35 [markdown]
-**Result: reproduced.** SWR size falls with PV+ suppression (-0.42 SD, p = 2.1e-05; logged p = 0.00014) and does not change with SST+ suppression (p = 0.50). The 5 SD variant agrees (p = 2.5e-07). The claim's "despite no change in CA1 MUA recruitment" matches fig3b-mua-during-swr (PV-Cre p = 0.12).
-===== cell 47 [markdown]
-**Result: not reproduced.** The SWR-related change in SG coherence does not rise with PV+ suppression, between CA1 and CA3 (coefficient -0.0013, p = 0.82) or CA1 and DG (+0.0006, p = 0.88). SST-Cre effects are not significant (p = 0.038 and 0.082), as claimed, and neither genotype test is (p = 0.077 and 0.60). 207,869 of 295,070 SWRs have no other SWR in the 400 ms before onset. The mean change, post minus pre, lies between -0.028 and -0.001 in every group and treatment.
-
-===== cell 59 [markdown]
-**Result: not reproduced.** CA3 SWR rate does not increase with SST+ suppression; the coefficient is negative under both readings of which CA3 SWRs enter (-1.1 per min, p = 0.051, and -0.60 per min, p = 0.039, untransformed), and neither passes Holm. This agrees with the legend's p = 0.77 and not with the text.
---- out:
-feature test expected reading   log    coef  stat        p  significant  holds  animals     n
-   size   PV     down       a False  -0.424  18.1 2.14e-05         True   True       14 93269
-   size   PV     down       b  True -0.0478  14.4 0.000144         True   True       14 93269
-
-Reported: SST-Cre, genotype test, and the 5 SD variant:
- fe
-[... 48 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  python3 $TMPDIR/dump.py executed/jones-2021/run_linear_track.ipynb 12,21,39 | sed -n '/out:/,/=====/p' | grep -v "^\s*$" | grep " a \|Mice\|^ *[0-9A-Z]\|group\|cno" | cut -c1-200
-```
-
-```
-mua_ca1   PV       ns       a False  -30.6   2.21    0.137        False   True        8  89537
-mua_ca1  SST       ns       a False  -16.8   3.97   0.0463        False   True        7 139632
-mua_ca3   PV       up       a False  -29.4    2.9   0.0885        False  False        8  89537
-mua_ca3  SST       up       a False  -5.29 0.0494    0.824        False  False        7 139632
- mua_dg   PV       up       a False  -26.1   2.08    0.149        False  False        8  89537
- mua_dg  SST       up       a False  -11.9  0.391    0.532        False  False        7 139632
-Variant: spike times shifted by the session's track spike-clock lag (sessions with a clear peak only):
-mua_ca1_aligned   PV       ns       a  None
-mua_ca1_aligned  SST       ns       a  None
-mua_ca3_aligned   PV       up       a  None
-mua_ca3_aligned  SST       up       a  None
- mua_dg_aligned   PV       up       a  None
- mua_dg_aligned  SST       up       a  None
-Mice with shifted spike times, by group and treatment (0 vehicle, 1 CNO); a test needs 2 or more mice and both treatments:
-cno    0  1
-group      
-EV     4  1
-PS     3  1
-PV     2  0
-SST    0  2
-[... 26 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  python3 $TMPDIR/dump.py executed/jones-2021/run_linear_track.ipynb 66,67 | sed -n '/out:/,/=====/p' | grep -v "^\s*$" | grep -v "_freq1\?_\w*  *PS \|theta_freq1" | cut -c1-220
-```
-
-```
---- out:
-Refitted 660 tests in 610 s. p changes by more than a factor of 2 in 87 (treatment tests 35, genotype tests 52); genotype tests with p = 1 (the full model fitted below the reduced one): 25 before, 6 after
-Tests whose Holm decision changes with the refit:
-     feature      test reading     coef        p  significant  coef_pol    p_pol  significant_pol
-     mua_ca1 PV vs SST       a     13.7    0.226        False      13.7 0.000826             True
-     mua_ca1  PV vs PS       a    -15.9     0.75        False       -16 4.01e-05             True
- sg_freq_ca3        PV       a  -0.0341  0.00869        False   -0.0341 0.000658             True
- sg_freq_ca3        PV       b  -0.0341  0.00869        False   -0.0341 0.000658             True
- fg_freq_ca3        EV       a   0.0124  0.00414        False    0.0124  0.00141             True
- fg_freq_ca3        EV       b   0.0124  0.00414        False    0.0124  0.00141             True
-      mua_dg  PV vs PS       a     22.4   0.0016        False      22.4 0.000725             True
-      mua_dg SST vs PS       a     8.19 0.000103         True      8.18  0.00315            False
-  sg_freq_dg        PV       a  -0.0273   0.0329        False   -0.0274  0.00145             True
-  sg_freq_dg        PV       b  -0.0273   0.0329        False   -0.0274  0.00145             True
-fg_freq1_ca1 SST vs PS       a   0.0115 0.000769         True    0.0115     0.41            False
-fg_freq1_ca1 SST vs PS       b   0.0115 0.000769         True    0.0115     0.41            False
-fg_freq1_ca3       SST       a   0.0309    0.239        False    0.0309 3.47e-06             True
-fg_freq1_ca3        EV       a   0.0114     0.34        False    0.0114 0.000202             True
-fg_freq1_ca3       SST       b   0.0309    0.239        False    0.0309 3.47e-06             True
-fg_freq1_ca3        EV       b   0.0114     0.34        False    0.0114 0.000202             True
-[... 73 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  python3 - <<'EOF'
-import yaml
-c=yaml.safe_load(open('claims/jones-2021.yaml'))
-for cl in c['claims']:
-    if cl['id'] in ('fig5f-sg-frequency-pv','fig5b-mua-run','figs6-double-like-pv','figs6-double-unlike-sst','figs6-empty-vector-control','fig6g-fg-frequency-sst'):
-        print('##',cl['id']); print(cl.get('criterion')); print()
-EOF
-```
-
-```
-## fig5b-mua-run
-Cohort 3 linear track sessions, 8 PV-Cre and 7 SST-Cre. MUA rate in 100 ms bins during run at the highest-MUA site of each region (code contMUA.m; Methods, paragraph 5). Method M (run family). Reproduced when CA3 and DG increase significantly in both genotypes and CA1 does not change in either; partially reproduced when the increases hold in one genotype.
-
-## fig5f-sg-frequency-pv
-Instantaneous frequency from interpeak times of the 20-50 Hz filtered trace during run, one data point per peak (Methods, paragraph 7; Quantification). Method M (run family). Reproduced when the PV-Cre decrease is significant in all three regions and no SST-Cre effect is; partially reproduced when it holds in CA1 only.
-
-## fig6g-fg-frequency-sst
-Instantaneous frequency of the 50-110 Hz filtered trace from interpeak times, one point per peak (Methods, paragraph 7). Method M (run family). Reproduced when the SST-Cre increase is significant in CA1, CA3 and DG; partially reproduced in one or two regions.
-
-## figs6-double-like-pv
-13 PV-Cre/SST-Cre mice at rest and 7 on the track, against the PV-Cre mice. For every feature of Figures S6 and S7, the genotype test (PV vs P/S) of Method M, Holm-Bonferroni over the experiment's comparisons. Reproduced when the CA3 and DG theta-SG modulation tests are significant with P/S decreasing, and no other PV vs P/S test is significant; partially reproduced when the exceptions hold and at most two other features differ. Each feature's result is listed.
-
-## figs6-double-unlike-sst
-"Largely distinct" is not given a count, so the claim is judged against the SST vs P/S tests the legends of Figures S6 and S7 show as significant under Method M (p below 0.05/24 at rest, 0.05/36 during run). These are eight: SW amplitude (p = 0.00055), CA1 SWR-coincident SG power (0.00089) and SWR instantaneous frequency (0.0017) at rest; CA1 theta modulation of FG (0.00017), DG FG power (0.00019), CA3 FG power (0.00023), DG SG frequency (0.00055) and CA1 SG/FG ratio 
-[... 3 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-date -u; cd  python3 $TMPDIR/dump.py executed/jones-2021/run_linear_track.ipynb 51,54,57,60,63 | sed -n '/out:/,/=====/p' | grep -v "^\s*$" | grep -v " b \|^ *\(sg\|fg\|theta\|mua\)_\w* *\(True\|False\) " | cut -c1-200 | head -120
-```
-
-```
-Mon Nov 16 09:28:47 UTC 2026
---- out:
-       feature test expected reading   log    coef  stat        p  significant  holds  animals      n
- theta_freq_dg   PV       up       a  True  0.0395  12.2 0.000486         True   True        8 286418
- theta_coh_ca3   PV       ns       a False -0.0175 0.533    0.465        False   True        8   6133
- theta_coh_ca3  SST       ns       a False  0.0808  5.95   0.0147        False   True        7   9828
-  theta_coh_dg   PV       ns       a False -0.0577  4.78   0.0288        False   True        8   6133
-  theta_coh_dg  SST       ns       a False  0.0433  1.26    0.262        False   True        7   9828
-theta_freq_ca1   PV       ns       a  True  0.0287  6.91  0.00856        False   True        8 215300
-theta_freq_ca1  SST       ns       a  True 0.00736 0.366    0.545        False   True        7 408142
-theta_freq_ca3   PV       ns       a  True  0.0353  7.24  0.00714        False   True        8 282715
-theta_freq_ca3  SST       ns       a  True  0.0153  1.68    0.194        False   True        7 391299
- theta_freq_dg  SST       ns       a  True  0.0183  2.23    0.136        False   True        7 408716
-Coherence reading (b), session coherence:
-      feature test expected reading   log    coef   stat      p  significant  holds  animals  n
-theta_coh_ca3   PV       ns       a False 0.00467 0.0103   0.92        False   True        8 45
-theta_coh_ca3  SST       ns       a False   0.149   5.17 0.0287        False   True        7 40
- theta_coh_dg   PV       ns       a False -0.0634    1.4  0.243        False   True        8 45
- theta_coh_dg  SST       ns       a False   0.101   1.84  0.183        False   True        7 40
-Frequency variant (b): one site per region:
-[... 101 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  for i in 13 22 40 52 55 58 61 64; do python3 $TMPDIR/dump.py entries/jones-2021/run_linear_track.ipynb $i | tail -n +2; echo; done; python3 $TMPDIR/dump.py executed/jones-2021/run_linear_track.ipynb 57 | sed -n '/out:/,$p' | sed -n 1,8p
-```
-
-```
-**Result: not reproduced.** MUA during run does not change in CA1 (p = 0.14 and 0.046, not significant after correction) and does not increase in CA3 or DG in either genotype; all four CA3 and DG coefficients are negative (p from 0.09 to 0.82). Reading (b) gives the same CA3 and DG result and makes the SST-Cre CA1 decrease significant. The variant with spike times shifted by the track lag gives no test: only 24 of 170 sessions have a clear lag, and no group has such sessions under both treatments from two or more mice.
-
-
-**Result: not reproduced.** With peaks pooled over the sites of each region (the main reading), PV+ suppression lowers SG frequency in CA3 (p = 0.0087) and DG (p = 0.033), neither passing Holm, and not in CA1 (p = 0.44); SST+ suppression changes it nowhere (p from 0.30 to 0.75). With one site per region (variant b) the PV-Cre CA3 decrease is significant (p = 0.00099), CA1 (p = 0.30) and DG (p = 0.13) are not. The partial rule needs the CA1 decrease under either reading. No genotype test is significant (p from 0.11 to 0.998). All 8 PV-Cre and 7 SST-Cre mice have frequency values in every region.
-
-
-**Result: partially reproduced.** With peaks pooled over each region's sites, FG frequency rises with SST+ suppression in CA3 (p = 1.4e-08) and DG (p = 2.2e-11) but not significantly in CA1 (p = 0.013, short of Holm). With one site per region it rises in DG only (p = 2.2e-08; CA1 p = 0.81, CA3 0.24). Both readings give one or two regions of three. All 7 SST-Cre mice are included.
-
-
-**Result: reproduced, under the pooled reading of frequency (an assumption).** With peaks pooled over each region's sites, theta frequency rises in DG with PV+ suppression (+0.040 log units, p = 0.00049), the stated exception, and none of the other nine tests is significant (theta coherence p from 0.015 to 0.47; theta frequency p from 0.0071 to 0.55, the smallest, PV-Cre CA3 and CA1, short of Holm). With one site per region (variant b) PV-Cre CA3 theta frequency is significant (p
-[... 22 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  python3 $TMPDIR/dump.py executed/jones-2021/rest_home_cage.ipynb 31 | grep "sw_amp *SST\|_5sd *SST\|raw *SST\|base *SST\|sites *SST" | grep " a "; python3 $TMPDIR/dump.py executed/jones-2021/csd_cohort1.ipynb 5 | grep "source *PV"; python3 $TMPDIR/dump.py entries/jones-2021/rest_home_cage.ipynb 71 | head; python3 $TMPDIR/dump.py executed/jones-2021/rest_home_cage.ipynb 70 | grep -i "EV\|signif" | tail -8
-```
-
-```
-sw_amp       SST       ns       a True   0.132  9.49  0.00207         True  False       14 101653    NaN             NaN
-sw_amp_all_sr_sites       SST       ns       a True   0.125  10.6  0.00111         True  False       14 277007    NaN             NaN
-sw_amp_5sd       SST       ns       a False     435  14.3 0.000159         True  False       14  77387    NaN             NaN
-sw_amp_raw       SST       ns       a True   0.132  9.53  0.00203         True  False       14 101653    NaN             NaN
-sw_amp_base       SST       ns       a True   0.134  9.58  0.00197         True  False       14 101653    NaN             NaN
- source        PV       up       a False  6.54e+03  43.4 4.43e-11         True   True        5 28356    NaN             NaN
- source        PV       up       b  True     0.182    58 2.76e-14         True   True        5 28356    NaN             NaN
- source PV vs SST       ns       a False -4.21e+03  6.89    0.648        False   True        9 61636  0.229           False
- source PV vs SST       ns       b  True    -0.121  8.95    0.442        False   True        9 61636  0.111           False
-===== cell 71 [markdown]
-**Result (rest part).** Double suppression against PV-Cre: no rest feature differs (reading a; reading b finds dentate spike length). Double suppression against SST-Cre: none of the 22 rest features differs, including SW amplitude (p = 0.68), SWR frequency (p = 0.40) and CA1 SWR-coincident SG power (p = 0.41), which the claim needs to differ. Empty vector mice change with CNO in SWR rate, chains, SWR size and CA1 SWR-coincident SG power (p from 2.9e-07 to 0.0017), where the claim says no feature changes. The two CSD comparisons exist only for cohort 1, which has no double suppression or empty vector mice, so 22 of the paper's 24 rest features enter here.
-
-b = res[(res.test == "EV") & (res.reading == "b") & res.feature.isin(list(J.REST_FEATURES))]
-print("Reading (b), EV significant:", b[b.significant].feature.tolist())
-print("Mice: PS",
-[... 5 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/jones-2021; cat > $TMPDIR/r2.json <<'EOF'
-{"rest_home_cage.ipynb": [
- ["p = 4.8e-05 untransformed", "p = 4.5e-05 untransformed"],
- ["(p = 0.0020, below the first Holm threshold of 0.05/24 = 0.00208)", "(p = 0.00207, just below the first Holm threshold of 0.05/24 = 0.00208)"]],
- "csd_cohort1.ipynb": [["p = 4.5e-11", "p = 4.4e-11"]],
- "run_linear_track.ipynb": [
- ["and no group has such sessions under both treatments from two or more mice.", "and the PV-Cre mice have such sessions only under vehicle (2 mice) and the SST-Cre mice only under CNO (2 mice), so neither group can be tested."],
- ["No genotype test is significant (p from 0.11 to 0.998).", "No genotype test is significant (p from 0.11 to 0.998; with 5 degrees of freedom from 0.013 to 0.93). Refitted to the likelihood maximum (fit check below), the PV-Cre decreases in CA3 (p = 0.00066) and DG (p = 0.0015) pass Holm and the DG genotype test passes with 5 degrees of freedom (p = 0.00019), but CA1 still does not change (p = 0.14), so the outcome is the same."],
- ["With one site per region it rises in DG only (p = 2.2e-08; CA1 p = 0.81, CA3 0.24). Both readings give one or two regions of three. All 7 SST-Cre mice are included.", "With one site per region the main fit gives DG only in this run (p = 2.2e-08; CA1 p = 0.81, CA3 0.24); in the run the verifier reviewed it gave no region (DG p = 0.33), because for these features L-BFGS-B stops short of the maximum at points that differ from run to run (fit check below). Refitted to the maximum, both readings give CA3 and DG (pooled p = 2.8e-07 and 2.4e-09; one site p = 3.5e-06 and 7.1e-09) and not CA1 (p = 0.0093 and 0.58). All 7 SST-Cre mice are included, and pooled FG frequency rises in each of them in CA3 and DG (t test of the per-mouse changes p = 0.0031 and 0.0015). The outcome rests on the pooled reading of frequency and on fitting to the maximum, assumptions."],
- ["Method M averages a region over its sites, and Table S3's counts of data points imply peaks from several sites.", "Method M averages a region over its sites, and Table S3's counts of data points imply peaks from several sites. Refitted to the maximum, the pooled results are the same (fit check). DG theta frequency rises in all 8 PV-Cre mice (t test of the per-mouse changes p = 0.014); referred to the number of mice, the F test gives p = 0.010, which would not pass Holm over 36. The per-peak p-value rests on the per-peak degrees of freedom of the paper's code."],
- ["With one site per region (variant b, untransformed) neither frequency difference is significant (CA3 p = 0.31, DG p = 0.44, 15 mice), so the outcome rests on the pooled reading.", "With one site per region (variant b, untransformed) neither frequency difference is significant (CA3 p = 0.31, DG p = 0.44, 15 mice); logged, as the pooled values are, CA3 is significant (p = 0.00052) and DG is not (p = 0.0063) (fit check). The outcome rests on the pooled reading. The refit leaves the four p-values as they are. Referred to the number of mice they would be 0.0029 to 0.0044, and Welch t tests of the per-mouse means give 0.0051 to 0.0070, none below 0.05/36."],
- ["**Result (fit check).** TO BE WRITTEN", "**Result (fit check).** Refitted to the likelihood maximum, 87 of 660 run tests change p by more than a factor of 2 (35 treatment tests, 52 genotype tests), and the genotype tests with p = 1, where the full model had been fitted below the reduced one, fall from 25 to 6. The Holm decision changes in 20 tests: the PV-Cre SG frequency decreases in CA3 and DG become significant, the one-site FG frequency rise of SST-Cre mice becomes significant in CA3, the empty vector CA3 FG frequency change becomes significant, three MUA genotype tests change, and four tests of the one-site variant change. No claim's outcome changes: fig5f-sg-frequency-pv still lacks the CA1 decrease, fig6g-fg-frequency-sst holds in CA3 and DG under both frequency readings, the frequency parts of figs5-theta-coherence-frequency and the tables4 tests do not change, and the figs6 and fig5b outcomes do not depend on the changed tests. The main fits vary between runs for the per-peak features (the one-site DG FG frequency of SST-Cre mice gave p = 2.2e-08 in this run and 0.33 in the run the verifier reviewed); the refit gives the same values in every run made. The fitted random-slope SDs of the frequency features are 0.005 to 0.04 log units, against residual SDs of 0.18 to 0.30. Referred to the number of mice, or tested on per-mouse means, the significant frequency effects have p from 0.001 to 0.02: they hold per mouse in direction (for example DG FG frequency rises in 7 of 7 SST-Cre mice) but would not pass Holm over 36 with mice as the unit. The rest notebook's fits were not refitted: its run time is close to the 60 minute limit."],
- ["How the analysis differs from the paper's: coherence with the CA1 SWR site as the CA1 reference;", "How the analysis differs from the paper's: coherence with the CA1 SWR site as the CA1 reference; models fitted by L-BFGS-B from three starts, which for the per-peak features can stop short of the maximum (a refit to the maximum is shown and changes no outcome);"],
- ["| fig6g-fg-frequency-sst | partially reproduced |", "| fig6g-fg-frequency-sst | partially reproduced (assumed pooled frequency and refit) |"]]}
-EOF
-python3 $TMPDIR/ed.py $TMPDIR/r2.json 2>&1 | grep -v Warn; date -u
-```
-
-```
-Mon Nov 16 09:29:32 UTC 2026
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/jones-2021; cat > $TMPDIR/r3.json <<'EOF'
-{"run_linear_track.ipynb": [
- ["The Holm decision changes in 20 tests: the PV-Cre", "The Holm decision changes in 12 tests (20 rows with the two log readings): the PV-Cre"],
- ["three MUA genotype tests change, and four tests of the one-site variant change.", "four MUA genotype tests change, and four other tests of the one-site variant change."],
- ["the refit gives the same values in every run made.", "the refit gave the same values in both runs made of this notebook."],
- ["Referred to the number of mice, or tested on per-mouse means, the significant frequency effects have p from 0.001 to 0.02: they hold per mouse in direction (for example DG FG frequency rises in 7 of 7 SST-Cre mice) but would not pass Holm over 36 with mice as the unit.", "Referred to the number of mice, or tested on per-mouse means, the significant frequency effects have p from about 0.001 to 0.02. They hold per mouse in direction (for example DG FG frequency rises in 7 of 7 SST-Cre mice), but with mice as the unit only the DG FG frequency rises of SST-Cre and P/S mice (p = 0.00099 and 0.00098) would pass the first Holm step over 36."]]}
-EOF
-python3 $TMPDIR/ed.py $TMPDIR/r3.json 2>&1 | grep -v Warn; cd ..; cd ..; P=executed/jones-2021/.venv/bin/python; $P $TMPDIR/chk2.py executed/jones-2021/run_linear_track.ipynb entries/jones-2021/run_linear_track.ipynb
-```
-
-```
-10 ['0.2']
-13 ['24', '170']
-22 ['0.00066', '0.0015', '0.00019', '0.14']
-40 ['0.33', '2.8e-07', '2.4e-09', '3.5e-06', '7.1e-09', '0.0093', '0.58', '0.0031', '0.0015']
-52 ['36']
-55 ['36', '0.0063', '0.0029', '0.0044', '0.0051', '0.0070', '36']
-61 ['13', '61', '92']
-64 ['36', '58']
-68 ['20', '2.2e-08', '60']
-```
-
-**Agent calls Bash**
-
-```bash
-cd  date -u; grep -n "claim: \(fig6g\|figs3-dentate\|running-speed\|figs6-empty\|fig5f\|figs5-theta-coh\|tables4\|fig4d\|sex-strat\|figs6-double-unlike\)" attempts/jones-2021-01.yaml | head -12
-```
-
-```
-Mon Nov 16 09:29:57 UTC 2026
-151:- claim: fig4d-swr-sg-power-pv
-223:- claim: figs3-dentate-spikes
-261:- claim: fig5f-sg-frequency-pv
-309:- claim: fig6g-fg-frequency-sst
-339:- claim: figs5-theta-coherence-frequency
-361:- claim: figs6-double-unlike-sst
-368:- claim: figs6-empty-vector-control
-378:- claim: running-speed-unchanged
-388:- claim: tables4-genotype-baseline
-419:- claim: sex-stratified-effects
-587:  - claim: fig4d-swr-sg-power-pv
-621:  - claim: figs3-dentate-spikes
-```
-
-**Agent calls Bash**
-
-```bash
-cd  sed -n 151,162p attempts/jones-2021-01.yaml; sed -n 223,235p attempts/jones-2021-01.yaml; sed -n 261,275p attempts/jones-2021-01.yaml; sed -n 309,400p attempts/jones-2021-01.yaml
-```
-
-```
-- claim: fig4d-swr-sg-power-pv
-  outcome: not_reproduced
-  assumed: true
-  notebook: rest_home_cage.ipynb
-  output: claim:fig4d-swr-sg-power-pv
-  notes: CNO sessions z-scored by the mouse's previous vehicle session. PV-Cre SWR-coincident SG power rises in
-    CA1 (p = 1.3e-11, 13 of 13 mice) and CA3 (p = 0.00046), not significantly in DG (p = 0.19). No SST-Cre effect
-    is significant (CA1 p = 0.0095, CA3 0.23, DG 0.14). The CA1 genotype test is not significant (p = 0.11; 0.013
-    with 5 degrees of freedom), so the partial rule fails. Empty vector mice also rise in CA1 (p = 1.6e-05). With
-    every session z-scored by its own statistics (code) no PV-Cre effect is significant (CA1 coefficient -0.06,
-    p = 0.044).
-  deviations:
-- claim: figs3-dentate-spikes
-  outcome: not_reproduced
-  assumed: true
-  notebook: rest_home_cage.ipynb
-  output: claim:figs3-dentate-spikes
-  notes: Five of eight parts hold (DS MUA unchanged p = 0.97 and 0.26; PV-Cre amplitude decrease p = 3.4e-05; SST-Cre
-    length and amplitude unchanged after Holm). DS rate does not fall in either genotype (p = 0.40 and 0.071, SST-Cre
-    coefficient positive) and PV-Cre length does not rise (p = 0.91). The detection as the Methods describe it finds
-[... 112 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  sed -n 400,427p attempts/jones-2021-01.yaml; grep -n "deviations:" attempts/jones-2021-01.yaml | sed -n 1,3p; sed -n 162,170p attempts/jones-2021-01.yaml
-```
-
-```
-- 5.089
-  - 3.267
-  notes: 'Peaks pooled over each region''s sites: PV-Cre lower SG frequency in CA3 (39.66 against 40.95 Hz, p =
-    0.00056) and DG (40.16 against 41.48 Hz, p = 0.00034), higher SG/FG ratio in CA3 (6.08 against 3.89, p = 0.00054)
-    and DG (5.09 against 3.27, p = 0.00026), each passing Holm over 36; all eight means within tolerance. With one
-    site per region (untransformed) neither frequency difference is significant (CA3 p = 0.31, DG p = 0.44), so
-    the outcome rests on the pooled reading.'
-  deviations:
-  - Frequency from the interpeak intervals of every site of a region, pooled (Method M averages a region over its
-    sites; Table S3's data-point counts imply peaks from several sites); one site per region (CA1 SWR site, the
-    CA3 and DG MUA sites when they are among the region's sites, else the first site) is a variant. Version 1 of
-    this attempt used one site and silently dropped mice whose DG or CA3 MUA site was not a region site; this is
-    fixed.
-- claim: tables6-sex-swr-size
-  outcome: not_reproduced
-  notebook: run_linear_track.ipynb
-  output: claim:tables6-sex-swr-size
-  notes: SWR size does not differ by sex in vehicle sessions (female minus male -0.08 SD, p = 0.52). No rest or
-    run feature passes Holm; smallest p 0.033 (CA3 SWR length) and 0.011 (DG theta power).
-- claim: sex-stratified-effects
-[... 20 more lines not kept]
+File created successfully at: /tmp/claude-1001/rec.py (file state is current in your context — no need to Read it back)
 ```
 
 **Agent**
 
-Now the record edits.
+The final run passed in 51 min with no errors. Checking that its numbers match what I wrote.
 
 **Agent calls Bash**
 
 ```bash
-cd  cat > $TMPDIR/rec.py <<'PYEOF'
-p = 'attempts/jones-2021-01.yaml'
-s = open(p).read()
-FIT = ("  - Models fitted by L-BFGS-B from three starts, as in the rest of the attempt. For the per-peak frequency features\n"
-       "    this can stop short of the likelihood maximum at points that differ from run to run; the run notebook's fit\n"
-       "    check refits every run test with a Nelder-Mead search continuing from the best start and shows the outcome\n"
-       "    is the same.\n")
-def rep(old, new, count=1):
-    global s
-    assert s.count(old) == count, (old[:70], s.count(old))
-    s = s.replace(old, new)
-rep("""    with 5 degrees of freedom), so the partial rule fails. Empty vector mice also rise in CA1 (p = 1.6e-05). With
-    every session z-scored by its own statistics (code) no PV-Cre effect is significant (CA1 coefficient -0.06,
-    p = 0.044).""", """    with 5 degrees of freedom), so the partial rule fails. Empty vector mice also rise in CA1 (p = 1.6e-05), which
-    may come from z-scoring a CNO session by another session's statistics or from session order; no output separates
-    the two. With every session z-scored by its own statistics (code) no PV-Cre effect is significant (CA1 coefficient
-    -0.06, p = 0.044).""")
-rep("""    coefficient positive) and PV-Cre length does not rise (p = 0.91). The detection as the Methods describe it finds
-    8.6 events per second of rest, which suggests a step is missing from the description; question for the authors
-    in findings.""", """    coefficient positive) and PV-Cre length does not rise (p = 0.91). The detection as the Methods describe it finds
-    8.58 events per second of rest, close to Table S4's dentate spike rates of 9.18 (PV-Cre) and 8.45 Hz (SST-Cre),
-    which supports this reading of the Methods. The amplitude is in z units, where Table S4 gives uV.""")
-rep("""    CA1 p = 0.30, DG p = 0.13. The partial rule needs CA1 under both readings. All 8 PV-Cre and 7 SST-Cre mice are
-    included.'""", """    CA1 p = 0.30, DG p = 0.13. The partial rule needs CA1 under both readings. All 8 PV-Cre and 7 SST-Cre mice are
-    included. Genotype tests p 0.11 to 0.998 (0.013 to 0.93 with 5 degrees of freedom). Refitted to the likelihood
-    maximum (fit check), the pooled PV-Cre decreases in CA3 (p = 0.00066) and DG (p = 0.0015) pass Holm and the DG
-    genotype test passes with 5 degrees of freedom (p = 0.00019), but CA1 does not change (p = 0.14); same outcome.'""")
-rep("""  notes: 'Peaks pooled over each region''s sites: SST-Cre FG frequency rises in CA3 (p = 1.4e-08) and DG (p = 2.2e-11),
-    not significantly in CA1 (p = 0.013). One site per region: DG only (p = 2.2e-08; CA1 p = 0.81, CA3 0.24). Both
-    readings give one or two regions of three. All 7 SST-Cre mice.'""", """  notes: 'Peaks pooled over each region''s sites: SST-Cre FG frequency rises in CA3 (p = 1.4e-08) and DG (p = 2.2e-11),
-    not significantly in CA1 (p = 0.013). One site per region, main fit: DG only in the deposited run (p = 2.2e-08;
-    CA1 p = 0.81, CA3 0.24), no region in the run the verifier reviewed (DG p = 0.33); the fit stops short of the
-    maximum at points that vary between runs. Refitted to the maximum, both readings give CA3 and DG (pooled p
-    = 2.8e-07 and 2.4e-09, one site 3.5e-06 and 7.1e-09) and not CA1 (p = 0.0093 and 0.58). Pooled FG frequency
-    rises in CA3 and DG in all 7 SST-Cre mice (t test of per-mouse changes p = 0.0031 and 0.0015).'""")
-# fig6g assumed + deviation
-rep("""- claim: fig6g-fg-frequency-sst
-  outcome: partially_reproduced
-  notebook""", """- claim: fig6g-fg-frequency-sst
-  outcome: partially_reproduced
-  assumed: true
-  notebook""")
-i = s.index("- claim: fig6g-fg-frequency-sst"); j = s.index("- claim: fig6h-fg-theta-modulation-sst")
-s = s[:i] + s[i:j].rstrip("\n") + "\n" + FIT + s[j:]
-rep("""    one site per region PV-Cre CA3 theta frequency is significant (p = 0.0011), which the claim excludes, so the
-    outcome rests on the pooled reading.'""", """    one site per region PV-Cre CA3 theta frequency is significant (p = 0.0011), which the claim excludes, so the
-    outcome rests on the pooled reading. The refit to the likelihood maximum gives the same pooled results. DG theta
-    frequency rises in all 8 PV-Cre mice (t test of per-mouse changes p = 0.014); referred to the number of mice
-    the F test gives p = 0.010, which would not pass Holm over 36. The per-peak p-value rests on the per-peak degrees
-    of freedom of the paper''s code.'""")
-rep("""    site per region (untransformed) neither frequency difference is significant (CA3 p = 0.31, DG p = 0.44), so
-    the outcome rests on the pooled reading.'""", """    site per region (untransformed) neither frequency difference is significant (CA3 p = 0.31, DG p = 0.44); logged,
-    CA3 is (p = 0.00052) and DG is not (p = 0.0063). The outcome rests on the pooled reading. The refit leaves the
-    four p-values as they are; referred to the number of mice they would be 0.0029 to 0.0044, and Welch t tests
-    of the per-mouse means give 0.0051 to 0.0070, none below 0.05/36.'""")
-rep("""    frequency, SG and FG theta modulation, theta coherence). Every empty vector mouse""", """    frequency, SG and FG theta modulation, theta coherence; refitted to the likelihood maximum also CA3 FG frequency).
-    Every empty vector mouse""")
-rep("""    0.96 against 1.51 cm/s, p = 8.4e-06. Speed rises over the three vehicle sessions in every group (empty vector
-    4.28, 4.71, 5.39 cm/s), before any CNO session.""", """    0.96 against 1.51 cm/s, p = 8.4e-06. Speed is higher in the third vehicle session than in the first in every
-    group (empty vector 4.28, 4.71, 5.39 cm/s; P/S 5.14, 4.72, 5.75 cm/s), before any CNO session.""")
-rep("""    in 3 rest and 7 run features, and run faster on CNO days.""", """    in 4 rest and 9 run features, and run faster on CNO days.""")
-rep("""  statement: Question for the authors. The dentate spike detection as the Methods describe it (peaks of the z-scored
-    5-100 Hz trace, amplitude to the nearest minimum, z-scored log amplitude above 0.75, length 5 to 25 ms) finds
-    about 8.6 events per second of rest. Which further step (a threshold on the peak itself, a minimum interval)
-    did the detection use?""", """  statement: Question for the authors. The dentate spike detection as the Methods describe it (peaks of the z-scored
-    5-100 Hz trace, amplitude to the nearest minimum, z-scored log amplitude above 0.75, length 5 to 25 ms) finds
-    8.58 events per second of rest, close to Table S4's rates of 9.18 and 8.45 Hz. Table S4 gives the dentate spike
-    amplitude in uV, where the Methods z-score the trace. On which trace and in which units was the amplitude measured?""")
-open(p, 'w').write(s)
-PYEOF
-python3 $TMPDIR/rec.py && python tools/entry.py check entries/jones-2021 2>&1 | tail -3
+cd  python - <<'E' > $TMPDIR/run2.txt
+import json
+nb=json.load(open('executed/jones-2021/reproduce_jones_2021.ipynb'))
+for i,c in enumerate(nb['cells']):
+    if c['cell_type']!='code': continue
+    s=''.join(''.join(o.get('text',''))+''.join(o.get('data',{}).get('text/plain','')) for o in c.get('outputs',[]))
+    if any(o.get('output_type')=='error' for o in c.get('outputs',[])): print('ERROR in', i)
+    print(f'##### CELL {i}', c['metadata'].get('tags'))
+    print(s)
+E
+grep -n "ERROR in" $TMPDIR/run2.txt; diff <(grep -E "reading \(a\)|: reading|reproduced|p < 0.05" $TMPDIR/run1.txt) <(grep -E "reading \(a\)|: reading|reproduced|p < 0.05" $TMPDIR/run2.txt) | head -40; grep -n "variant fits\|subset fits\|^fits\|processed in\|Total run" $TMPDIR/run2.txt | cut -c1-300; grep -n "cohort 1, sessions 1 to 6" -A13 $TMPDIR/run2.txt | cut -c1-140; grep -n "exactly 0\|identical" $TMPDIR/run2.txt
 ```
 
 ```
+18:processed in 38.7 min; failed: 0
+263:fits: 824 in 194 s; failed fits: 0
+266:subset fits: 552 in 185 s; failed: 0
+268:variant fits: 324 in 97 s; failed: 0 ; family sizes: {'dates': {('PV', 'a'): 24.0, ('PV', 'b'): 24.0, ('PV vs SST', 'a'): 24.0, ('PV vs SST', 'b'): 24.0, ('SST', 'a'): 24.0, ('SST', 'b'): 24.0}, 'sessions 1-6': {('PV', 'a'): 24.0, ('PV', 'b'): 24.0, ('PV vs SST', 'a'): 24.0, ('PV vs SST', 'b'): 
+2657:Total run time: 50.7 min
+309:cohort 1, sessions 1 to 6:
+310-   feature      test reading  log      coef      stat            p   sig   veh_mean   cno_mean     N  animals
+311-  csd_sink        PV       a True  0.296781 52.563776 4.290799e-13  True  97.786151 134.334896 24058        5
+312-  csd_sink        PV       b True  0.296781 52.563776 4.290799e-13  True  97.786151 134.334896 24058        5
+313-  csd_sink PV vs SST       a True -0.207727 11.463999 2.452391e-01 False        NaN        NaN 52378        9
+314-  csd_sink PV vs SST       b True -0.207727 11.463999 2.452391e-01 False        NaN        NaN 52378        9
+315-  csd_sink       SST       a True  0.089042  8.907594 2.842296e-03 False 129.831488 141.455542 28320        4
+316-  csd_sink       SST       b True  0.089042  8.907594 2.842296e-03 False 129.831488 141.455542 28320        4
+317-csd_source        PV       a True  0.174321 47.556801 5.475570e-12  True  78.258137  94.500564 24058        5
+318-csd_source        PV       b True  0.174321 47.556801 5.475570e-12  True  78.258137  94.500564 24058        5
+319-csd_source PV vs SST       a True -0.101724  6.805255 6.573870e-01 False        NaN        NaN 52378        9
+320-csd_source PV vs SST       b True -0.101724  6.805255 6.573870e-01 False        NaN        NaN 52378        9
+321-csd_source       SST       a True  0.072607  7.896177 4.957337e-03 False  91.867920 100.345361 28320        4
+322-csd_source       SST       b True  0.072607  7.896177 4.957337e-03 False  91.867920 100.345361 28320        4
+69:First position timestamp (s): [np.flo
+[... 2 more lines not kept]
+```
+
+**Agent**
+
+All outcome lines are identical to run 1. Spot-checking the cited p-values too.
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR; python - <<'E'
+import re
+def cells(f):
+    t=open(f).read(); parts=re.split(r'##### CELL (\d+) .*\n',t)
+    return {int(parts[i]):parts[i+1] for i in range(1,len(parts),2)}
+a=cells('run1.txt'); b=cells('run2.txt')
+for k in sorted(a):
+    if 18<=k<=67 and a[k]!=b.get(k):
+        la=a[k].splitlines(); lb=b[k].splitlines()
+        nd=[(x,y) for x,y in zip(la,lb) if x!=y]
+        print(k, len(la), len(lb), len(nd))
+        for x,y in nd[:3]: print('  1:',x[:150]); print('  2:',y[:150])
+E
+```
+
+```
+18 51 66 27
+  1:   csd_sink        PV       a True  0.220454 40.295855 2.216879e-10  True  97.786151 135.555115 27397        5
+  2:   csd_sink        PV       a True  0.220455 40.299835 2.212374e-10  True  97.786151 135.555115 27397        5
+  1:   csd_sink        PV       b True  0.220454 40.295855 2.216879e-10  True  97.786151 135.555115 27397        5
+  2:   csd_sink        PV       b True  0.220455 40.299835 2.212374e-10  True  97.786151 135.555115 27397        5
+  1:   csd_sink PV vs SST       a True -0.148647 13.043767 1.606358e-01 False        NaN        NaN 59998        9
+  2:   csd_sink PV vs SST       a True -0.148647 13.043770 1.606357e-01 False        NaN        NaN 59998        9
+21 123 123 78
+  1: swr_mua_CA1   PV       a True  0.181231 7.462098 0.006302 False  0.199554  0.639906 132362       16
+  2: swr_mua_CA1   PV       a True  0.181231 7.462382 0.006301 False  0.199554  0.639906 132362       16
+  1: swr_mua_CA1   PV       b True  0.181231 7.462098 0.006302 False  0.199554  0.639906 132362       16
+  2: swr_mua_CA1   PV       b True  0.181231 7.462382 0.006301 False  0.199554  0.639906 132362       16
+  1: swr_mua_CA1  SST       a True  0.002588 0.000775 0.977789 False  0.367446  0.368111 140116       16
+  2: swr_mua_CA1  SST       a True  0.002582 0.000772 0.977834 False  0.367446  0.368111 140116       16
+24 76 76 20
+  1: swr_rate        PV       a False  0.045132  2.990036 0.083845 False  0.459083  0.506522 4618       16
+  2: swr_rate        PV       a False  0.045132  2.990013 0.083846 False  0.459083  0.506522 4618       16
+  1: swr_rate        PV       b  True  0.198262 15.360711 0.000090  True  0.459083  0.506522 4618       16
+  2: swr_rate        PV       b  True  0.198262 15.360705 0.000090  True  0.459083  0.506522 4618       16
+  1: swr_rate PV vs SST       b  True -0.177418  5.981865 0.741732 False       NaN       NaN 9586       32
+[... 72 more lines not kept]
+```
+
+**Agent**
+
+The faster summation shifts p-values in the 4th or 5th digit (optimizer tolerance). Listing any value whose 2-significant-figure rounding changed, since that is the precision the text uses.
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR; python - <<'E'
+import re
+def cells(f):
+    t=open(f).read(); parts=re.split(r'##### CELL (\d+) .*\n',t)
+    return {int(parts[i]):parts[i+1] for i in range(1,len(parts),2)}
+a=cells('run1.txt'); b=cells('run2.txt')
+num=re.compile(r'-?\d+\.\d+(?:e[-+]\d+)?')
+def r2(x):
+    x=float(x); return float(f'{x:.2g}')
+for k in sorted(a):
+    if k<14 or k>130: continue
+    la=a[k].splitlines(); lb=b.get(k,'').splitlines()
+    for x,y in zip(la,lb):
+        if x==y: continue
+        nx=num.findall(x); ny=num.findall(y)
+        if len(nx)!=len(ny): print(k,'LEN',x[:120]); continue
+        bad=[(p,q) for p,q in zip(nx,ny) if r2(p)!=r2(q)]
+        if bad: print(k, x[:60].strip(), bad)
+E
+```
+
+```
+16 LEN variant fits: 818 in 1024 s; failed: 0
+18 LEN csd_source_5sd        PV       a True  0.155306 24.604972 7.106209e-07      up 16687        5
+18 LEN csd_source_5sd        PV       b True  0.155306 24.604972 7.106209e-07      up 16687        5
+18 csd_source_5sd       SST       a True  0.065658  8.174219 4. [('0.065658', '-0.207727'), ('8.174219', '11.463999'), ('4.253181e-03', '2.452391e-01')]
+18 csd_source_5sd       SST       b True  0.065658  8.174219 4. [('0.065658', '-0.207727'), ('8.174219', '11.463999'), ('4.253181e-03', '2.452391e-01')]
+18 LEN csd_source_5sd PV vs SST       a True -0.089820  5.869883 7.528670e-01    none 37688        9
+18 LEN csd_source_5sd PV vs SST       b True -0.089820  5.869883 7.528670e-01    none 37688        9
+18 LEN   csd_sink_5sd        PV       a True  0.259591 19.645207 9.383137e-06      up 16687        5
+18 LEN   csd_sink_5sd        PV       b True  0.259591 19.645207 9.383137e-06      up 16687        5
+18 csd_sink_5sd       SST       a True  0.062784  6.511079 1. [('0.062784', '-0.101724'), ('6.511079', '6.805255'), ('1.072747e-02', '6.573870e-01')]
+18 csd_sink_5sd       SST       b True  0.062784  6.511079 1. [('0.062784', '-0.101724'), ('6.511079', '6.805255'), ('1.072747e-02', '6.573870e-01')]
+18 LEN   csd_sink_5sd PV vs SST       a True -0.196544 14.793950 9.675355e-02    none 37688        9
+18 LEN   csd_sink_5sd PV vs SST       b True -0.196544 14.793950 9.675355e-02    none 37688        9
+27 swr_chain       SST       a True -0.093222 4.149250 0.041655 [('4.149250', '4.152168')]
+27 swr_chain       SST       b True -0.093222 4.149250 0.041655 [('4.149250', '4.152168')]
+27 swr_chain       SST       a True -0.172541 20.373660 6.37725 [('6.377256e-06', '6.259118e-06')]
+27 swr_chain       SST       b True -0.172541 20.373660 6.37725 [('6.377256e-06', '6.259118e-06')]
+27 swr_chain        PV       a True -0.338713 20.663549 5.48383 [('5.483834e-06', '5.640929e-06')]
+27 swr_chain        PV       b True -0.338713 20.663549 5.483
+[... 78 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  cat > $TMPDIR/chk.py <<'E'
+import json,re,os
+nb=json.load(open('executed/jones-2021/reproduce_jones_2021.ipynb'))
+C=nb['cells']
+def out(i):
+    return ''.join(''.join(o.get('text',''))+''.join(o.get('data',{}).get('text/plain','')) for o in C[i].get('outputs',[]))
+num=re.compile(r'(?<![\w.])-?\d+(?:\.\d+)?(?:e[-+]?\d+)?')
+def matches(tok, pool):
+    s=tok.lstrip('-')
+    if 'e' in s: m,e=s.split('e'); dec=len(m.split('.')[1]) if '.' in m else 0; sig=dec+1
+    else:
+        sig=None; dec=len(s.split('.')[1]) if '.' in s else 0
+    v=float(s)
+    for p in pool:
+        p=abs(p)
+        if sig is not None:
+            if float(f'{p:.{sig-1}e}')==v: return True
+        else:
+            if round(p,dec)==v: return True
+    return False
+for i,c in enumerate(C):
+    if c['cell_type']!='markdown': continue
+    t=''.join(c['source'])
+    if not t.startswith('**Result'): continue
+    j=i-1
+    while C[j]['cell_type']!='code': j-=1
+    pool=[float(x) for x in num.findall(out(j))]
+    # also include all outputs for fallback info
+    bad=[tok for tok in num.findall(t) if not matches(tok,pool)]
+    bad=[b for b in bad if b not in ('0.05','24','1','2','3','4','5','6','7','8','16','13','0','100','200','3a','14','9','12','11','10','15','20','30','50')]
+    if bad: print(i, bad)
+E
+python $TMPDIR/chk.py
+```
+
+```
+25 ['0.127']
+28 ['6.4e-06', '8.7e-06', '8.7e-07', '5.5e-06', '1.9e-05', '5.5e-07']
+34 ['38.5', '3.85', '49.6', '4.96']
+37 ['4.4e-06']
+40 ['6.9e-05', '0.00051']
+52 ['4.1e-34']
+61 ['33.46', '40.90']
+67 ['0.53', '2.2e-13', '0.28']
+113 ['18', '58']
+116 ['0.0001']
+119 ['36']
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR; grep -n "swr_chain_two_sided\|swr_chain_5sd" run2.txt | head -8; awk '/##### CELL 39 /,/##### CELL 42 /' run2.txt | grep -E "SST|5sd|all_sites" | head -20; awk '/##### CELL 66 /,/##### CELL 69 /' run2.txt | grep -E "aligned|ds_amp +PV +a" | head; cd  python - <<'E'
+import json
+nb=json.load(open('entries/jones-2021/reproduce_jones_2021.ipynb'))
+for i in [113,116,119]: print(i, ''.join(nb['cells'][i]['source'])[:900])
+E
+awk '/##### CELL 115 /,/##### CELL 118 /' $TMPDIR/run2.txt | head -20
+```
+
+```
+603:swr_chain_two_sided   PV       a False -0.073060 24.350196 8.046868e-07 down  85806        7
+604:swr_chain_two_sided   PV       b  True -0.504755 24.312527 8.205726e-07 down  85806        7
+605:swr_chain_two_sided  SST       a False -0.037674 19.806560 8.577962e-06 down 100944        8
+606:swr_chain_two_sided  SST       b  True -0.260281 19.793535 8.636604e-06 down 100944        8
+610:swr_chain_5sd   PV       a True -0.360723 24.181960 8.785150e-07 down 68655        7
+611:swr_chain_5sd   PV       b True -0.360723 24.181960 8.785150e-07 down 68655        7
+612:swr_chain_5sd  SST       a True -0.213739 39.717115 2.951136e-10 down 77499        8
+613:swr_chain_5sd  SST       b True -0.213739 39.717115 2.951136e-10 down 77499        8
+ sw_amp PV vs SST       a True -0.031360  5.604340 0.778771 False         NaN         NaN 271221       32
+ sw_amp PV vs SST       b True -0.031360  5.604340 0.778771 False         NaN         NaN 271221       32
+ sw_amp       SST       a True  0.146943 12.056950 0.000516  True 2869.685916 3442.766542 140116       16
+ sw_amp       SST       b True  0.146943 12.056950 0.000516  True 2869.685916 3442.766542 140116       16
+ sw_amp PV vs SST       a True -0.041037  6.716771 0.666580 False         NaN         NaN 228289       28
+ sw_amp PV vs SST       b True -0.041037  6.716771 0.666580 False         NaN         NaN 228289       28
+ sw_amp       SST       a True  0.141082 11.090152 0.000868  True 2869.685916 3280.416783 119418       14
+ sw_amp       SST       b True  0.141082 11.090152 0.000868  True 2869.685916 3280.416783 119418       14
+ sw_amp PV vs SST       a True -0.116464 24.823877 3.172309e-03 False         NaN         NaN 186757       15
+ sw_amp PV vs SST       b True -0.116464 24.823877 3.172309e-03 False         NaN         NaN 186757       15
+ sw_amp       SST       a True  0.052429 12.427471 4.232517e-04  True 3109.553350 3285.349775 100949        8
+ sw_amp       SST       b True  0.052429 12.427471 4.232517e-04  True 3109.553
+[... 28 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR; grep -n "sw_amp_all_sites\|sw_amp_5sd" run2.txt | grep SST; grep -n "swr_ifreq        PV       a" run2.txt | head -2
+```
+
+```
+858:sw_amp_all_sites       SST       a True  0.052254 15.818657 6.972944e-05   up 276566        8
+859:sw_amp_all_sites       SST       b True  0.052254 15.818657 6.972944e-05   up 276566        8
+860:sw_amp_all_sites PV vs SST       a True -0.088096 12.297593 1.970476e-01 none 543207       15
+861:sw_amp_all_sites PV vs SST       b True -0.088096 12.297593 1.970476e-01 none 543207       15
+867:sw_amp_5sd       SST       a True  0.076151 24.083531 9.243236e-07      up  77653        8
+868:sw_amp_5sd       SST       b True  0.076151 24.083531 9.243236e-07      up  77653        8
+869:sw_amp_5sd PV vs SST       a True -0.093948 21.730552 9.773304e-03 between 146522       15
+870:sw_amp_5sd PV vs SST       b True -0.093948 21.730552 9.773304e-03 between 146522       15
+727:swr_ifreq        PV       a True  0.021499 21.471526 0.000004  True 154.974202 158.118972 132362       16
+737:swr_ifreq        PV       a True  0.022016 22.245583 0.000002  True 154.974202 158.441316 110128       14
+Shell cwd was reset to
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR; awk '/##### CELL 27 /,/##### CELL 30 /' run2.txt | grep -E "swr_chain +(PV|SST) +a"
+```
+
+```
+swr_chain        PV       a True -0.164798 5.820174 0.015845 False  0.222340  0.200146 131745       16
+swr_chain       SST       a True -0.093231 4.152168 0.041583 False  0.225048  0.214044 139597       16
+swr_chain        PV       a True -0.168744 5.741474 0.016571 False  0.222340  0.199325 109653       14
+swr_chain       SST       a True -0.093553 4.006294 0.045333 False  0.225048  0.214111 119011       14
+swr_chain        PV       a True -0.323191 24.330474 8.129697e-07  True  0.249631  0.202749  85544        7
+swr_chain       SST       a True -0.172540 20.409450 6.259118e-06  True  0.240779  0.215924 100739        8
+swr_chain        PV       a True -0.338717 20.609458 5.640929e-06  True  0.249194   0.20009  71189        6
+swr_chain       SST       a True -0.225151 37.196539 1.073996e-09  True  0.240691   0.20795  65396        5
+swr_chain        PV       a True -0.290941 18.222243 0.000020  True  0.244948  0.202749  73081        7
+swr_chain       SST       a True -0.146386 21.002730 0.000005  True  0.237054  0.215924  87842        8
+swr_chain        PV       a True -0.328195 25.049914 5.597177e-07  True  0.247432  0.199807  88812        7
+swr_chain       SST       a True -0.164101 19.020408 1.294531e-05  True  0.238527  0.214884 103069        8
+Shell cwd was reset to
+```
+
+**Agent calls Bash**
+
+```bash
+cd entries/jones-2021; python - <<'E'
+exec(open(__import__('os').environ['TMPDIR']+'/ed.py').read())
+rep(28, "(PV 0.250 to 0.203, p = 8.0e-07; SST 0.241 to 0.216, p = 6.4e-06)", "(PV 0.250 to 0.203, p = 8.1e-07; SST 0.241 to 0.216, p = 6.3e-06)")
+rep(28, "the two-sided indicator (p = 8.0e-07 and 8.7e-06) and SWRs of 5 SD or more (p = 8.7e-07 and 3.0e-10)", "the two-sided indicator (p = 8.0e-07 and 8.6e-06) and SWRs of 5 SD or more (p = 8.8e-07 and 3.0e-10)")
+rep(28, "(PV p = 5.5e-06, SST p = 1.1e-09), sessions 1 to 6 only (p = 1.9e-05 and 5e-06) and SWRs over the whole session without position (p = 5.5e-07 and 1.3e-05)", "(PV p = 5.6e-06, SST p = 1.1e-09), sessions 1 to 6 only (p = 2.0e-05 and 5e-06) and SWRs over the whole session without position (p = 5.6e-07 and 1.3e-05)")
+rep(37, "(PV p = 4.4e-06,", "(PV p = 4e-06,")
+rep(40, "(SST p = 6.9e-05 and 9.2e-07)", "(SST p = 7.0e-05 and 9.2e-07)")
+rep(40, "SST p = 0.00051,", "SST p = 0.00052,")
+rep(52, "p = 4.1e-34", "p = 2.1e-34")
+rep(67, "(PV p = 0.53, SST p = 0.76)", "(PV p = 0.52, SST p = 0.76)")
+rep(67, "amplitude down (p = 2.2e-13)", "amplitude down (p = 2.0e-13)")
+rep(67, "(p = 0.34 and 0.28)", "(p = 0.34 and 0.29)")
+open(P,'w').write(json.dumps(nb, indent=1, ensure_ascii=False)+'\n')
+E
+cd ../..; python - <<'E'
+# re-check conclusions using the run 2 outputs paired with the edited source
+import json,re
+ex=json.load(open('executed/jones-2021/reproduce_jones_2021.ipynb')); src=json.load(open('entries/jones-2021/reproduce_jones_2021.ipynb'))
+for i,c in enumerate(src['cells']):
+    if c['cell_type']=='markdown': ex['cells'][i]['source']=c['source']
+json.dump(ex,open('/tmp/claude-1001/ex2.ipynb','w'))
+E
+sed -i "s#executed/jones-2021/reproduce_jones_2021.ipynb#/tmp/claude-1001/ex2.ipynb#" $TMPDIR/chk.py; python $TMPDIR/chk.py; date -u
+```
+
+```
+25 ['0.127']
+34 ['38.5', '3.85', '49.6', '4.96']
+61 ['33.46', '40.90']
+113 ['18', '58']
+116 ['0.0001']
+119 ['36']
+Sat Dec 12 03:11:16 UTC 2026
+```
+
+**Agent**
+
+Every number in the conclusions now matches run 2 (the remaining flags are tolerances and bounds from the claims). Starting the third and final run, and updating the attempt record while it runs.
+
+**Agent calls Bash**
+
+```bash
+cd  date -u; python tools/entry.py all entries/jones-2021 2>&1 | tail -6; date -u
+```
+
+**Agent calls Bash**
+
+```bash
+cd  python - <<'E'
+# check numbers in the record's outcome notes against run 2 outputs of each claim's cell
+import json,re,yaml
+ex=json.load(open('executed/jones-2021/reproduce_jones_2021.ipynb'))
+C=ex['cells']
+def out(i): return ''.join(''.join(o.get('text',''))+''.join(o.get('data',{}).get('text/plain','')) for o in C[i].get('outputs',[]))
+tagcell={}
+for i,c in enumerate(C):
+    for t in c.get('metadata',{}).get('tags',[]): tagcell[t]=i
+num=re.compile(r'(?<![\w.])-?\d+(?:\.\d+)?(?:e[-+]?\d+)?')
+def matches(tok,pool):
+    s=tok.lstrip('-')
+    if 'e' in s: m,e=s.split('e'); sig=(len(m.split('.')[1]) if '.' in m else 0)+1
+    else: sig=None; dec=len(s.split('.')[1]) if '.' in s else 0
+    v=float(s)
+    for p in pool:
+        p=abs(p)
+        if sig is not None and float(f'{p:.{sig-1}e}')==v: return True
+        if sig is None and round(p,dec)==v: return True
+    return False
+d=yaml.safe_load(open('attempts/jones-2021-02.yaml'))
+allpool=[float(x) for i in range(len(C)) if C[i]['cell_type']=='code' for x in num.findall(out(i))]
+for o in d['outcomes']:
+    if 'output' not in o: continue
+    pool=[float(x) for x in num.findall(out(tagcell[o['output']]))]
+    bad=[t for t in num.findall(o['notes']) if '.' in t or 'e' in t]
+    bad=[t for t in bad if not matches(t,pool)]
+    if bad: print(o['claim'], bad, '| elsewhere:', [t for t in bad if matches(t,allpool)])
+E
+```
+
+```
+Sat Dec 12 03:11:19 UTC 2026
+Installed kernelspec registry-jones-2021 in executed/jones-2021/.venv/share/jupyter/kernels/registry-jones-2021
 0 error(s)
+pass  reproduce_jones_2021.ipynb  (3008 s)
+Sat Dec 12 04:01:40 UTC 2026
 ```
+
+```
+fig2ef-csd-sr ['0.05', '0.05'] | elsewhere: ['0.05', '0.05']
+fig3d-swr-chains ['6.4e-06', '8.7e-06', '8.7e-07'] | elsewhere: []
+swr-longer-100ms-sst ['38.5', '3.85', '49.6', '4.96'] | elsewhere: ['38.5', '3.85', '49.6']
+fig3f-swr-frequency-pv ['4.4e-06'] | elsewhere: []
+fig3g-sw-amplitude-pv ['6.9e-05', '0.00051'] | elsewhere: []
+figs2a-swr-size-pv ['0.05', '0.05'] | elsewhere: ['0.05', '0.05']
+fig4d-swr-sg-power-pv ['4.1e-34'] | elsewhere: []
+ca3-swr-overlap ['33.46', '40.90'] | elsewhere: ['33.46']
+figs3-dentate-spikes ['2.2e-13', '0.28'] | elsewhere: ['0.28']
+running-speed-unchanged ['0.0001'] | elsewhere: ['0.0001']
+```
+
+**Agent**
+
+Final run passed (50 min, no errors). It is 04:02, so I am finishing the record now: notes, round 2 verification, and findings.
 
 **Agent calls Bash**
 
 ```bash
-cd  awk '/- claim: figs3-dentate-spikes/{f=1} f&&/- claim: fig5b-mua-run/{exit} f' attempts/jones-2021-01.yaml | sed -n 10,30p; grep -n "reviewed:" attempts/jones-2021-01.yaml
-```
-
-```
-which supports this reading of the Methods. The amplitude is in z units, where Table S4 gives uV.
-  deviations:
-  - Dentate spikes from every peak of the z-scored 5 to 100 Hz trace during rest, amplitude to the nearest minimum,
-    kept with z-scored log amplitude above 0.75 and length 5 to 25 ms (Methods, Analysis of neural data, paragraph
-    6); the z-scoring over rest and peak finding are assumptions.
-508:  reviewed: The first executed notebooks (rest and run) with the conclusion cells and the summary removed, the helper
-```
-
-**Agent calls Bash**
-
-```bash
-cd  wc -l entries/jones-2021/README.md; grep -n "pooled\|fig6g\|assum\|unstable\|less stable" entries/jones-2021/README.md | cut -c1-250
-```
-
-```
-29 entries/jones-2021/README.md
-23:assumption); four mice have no vehicle sessions; and in cohort 3 all vehicle sessions come before the
-27:nearby optima, so p-values of those features are less stable than their coefficients. The attempt
-```
-
-**Agent calls Bash**
-
-```bash
-cd  cat entries/jones-2021/README.md
-```
-
-```
-# Aery Jones et al. (2021) from dandiset 000165
-
-Tests the findings of [Aery Jones et al. (2021)](https://doi.org/10.1016/j.celrep.2021.110159) on
-[DANDI:000165](https://dandiarchive.org/dandiset/000165/0.211118.1526), which holds the 1 kHz LFP, MUA
-spike times and position of PV-Cre, SST-Cre, PV-Cre/SST-Cre and empty vector mice in home cage and
-linear track sessions after vehicle or CNO. `rest_home_cage.ipynb` tests the rest claims (SWRs, CA3
-SWRs, dentate spikes, SWR-coincident SG), `run_linear_track.ipynb` the run claims (MUA, theta and gamma
-power, coherence, frequency and theta modulation), `csd_cohort1.ipynb` the CSD claim on cohort 1, and
-all share the helper `jones2021.py`.
-
-| Claims | Outcome |
-|---|---|
-| SWR frequency up and SWR size down with PV+ suppression; FG coherence unchanged during run; theta coherence and frequency unchanged except DG frequency with PV+ suppression; baseline genotype differences | Reproduced (5; the last two rest on pooling frequency over a region's sites) |
-| Rest SG power with PV+ suppression; FG frequency up with SST+ suppression; FG theta modulation down with PV+ suppression | Partially reproduced (3) |
-| Other SWR, CA3 SWR, dentate spike, CSD, SWR-coincident SG, run, double suppression, empty vector, running speed and sex claims | Not reproduced (31) |
-| Histology, slice recordings, fast ripples | Blocked: data missing (3) |
-
-A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and
-the differences from the paper's method.
-
-[... 10 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  python3 - <<'EOF'
-p='entries/jones-2021/README.md'; s=open(p).read()
-old="| Rest SG power with PV+ suppression; FG frequency up with SST+ suppression; FG theta modulation down with PV+ suppression | Partially reproduced (3) |"
-new="| Rest SG power with PV+ suppression; FG frequency up with SST+ suppression; FG theta modulation down with PV+ suppression | Partially reproduced (3; FG frequency rests on pooling frequency over a region's sites and on fitting to the likelihood maximum) |"
-assert old in s; s=s.replace(old,new)
-old="""The LMMs are fitted by maximum likelihood from per-mouse, per-treatment sufficient statistics; for
-features with millions of observations (frequency per peak) the variance estimates can move between
-nearby optima, so p-values of those features are less stable than their coefficients."""
-new="""The LMMs are fitted by maximum likelihood from per-mouse, per-treatment sufficient statistics. For
-features with millions of observations (frequency per peak) the L-BFGS-B fits can stop short of the
-maximum at points that vary between runs, so p-values of those features are less stable than their
-coefficients. A fit check in the run notebook refits every run test to the maximum: 12 Holm decisions
-change and no outcome does. With mice as the unit, most of the significant frequency effects would
-not pass Holm. The rest notebook's fits were not refitted."""
-assert old in s; s=s.replace(old,new)
+cd  python - <<'E'
+import os
+p=os.environ['TMPDIR']+'/rec.py'; s=open(p).read()
+start=s.index('sub("fig4d-swr-sg-power-pv", "CNO sessions use'); end=s.index('add("fig4e-swr-sg-coherence-pv"')
+s=s[:start]+s[end:]
+s=s.replace('open(P, "w").write', 'exec(open(os.environ["TMPDIR"] + "/rec2.py").read())\nopen(P, "w").write').replace("import yaml","import yaml, os")
+s=s.replace("sessions 1 to 6 only, 1.9e-05 and 5e-06; SWRs over the whole session, without position, 5.5e-07","sessions 1 to 6 only, 2.0e-05 and 5e-06; SWRs over the whole session, without position, 5.6e-07").replace("PV p = 5.5e-06, SST p = 1.1e-09","PV p = 5.6e-06, SST p = 1.1e-09")
 open(p,'w').write(s)
-EOF
-date -u
-```
+E
+cat > $TMPDIR/rec2.py <<'E'
+# stale numbers (run of this revision)
+sub("fig3d-swr-chains", "p = 8.0e-07; SST 0.241 to 0.216, p = 6.4e-06", "p = 8.1e-07; SST 0.241 to 0.216, p = 6.3e-06")
+sub("fig3d-swr-chains", "(p = 8.0e-07,\n    8.7e-06) and SWRs of 5 SD or more (p = 8.7e-07, 3.0e-10)", "(p = 8.0e-07,\n    8.6e-06) and SWRs of 5 SD or more (p = 8.8e-07, 3.0e-10)")
+sub("fig3f-swr-frequency-pv", "4.4e-06", "4e-06")
+sub("fig3g-sw-amplitude-pv", "6.9e-05", "7.0e-05")
+sub("fig3g-sw-amplitude-pv", "0.00051", "0.00052")
+sub("fig4d-swr-sg-power-pv", "4.1e-34", "2.1e-34")
+sub("figs3-dentate-spikes", "2.2e-13", "2.0e-13")
+sub("figs3-dentate-spikes", "0.28", "0.29")
+O["fig2ef-csd-sr"]["notes"] = O["fig2ef-csd-sr"]["notes"].replace("fewer than three of the four increases pass Holm", "the SST-Cre source and sink increases do not pass Holm (p = 0.0050 and 0.0028; PV-Cre p = 5.5e-12 and 4.3e-13)")
+# fig4d deviation
+dv = O["fig4d-swr-sg-power-pv"]["deviations"]
+k = [i for i, x in enumerate(dv) if "most recent earlier vehicle session" in x][0]
+dv[k] = dv[k].replace("CNO sessions use the most recent earlier vehicle session", "CNO sessions use the most recent vehicle session with a lower session number").replace(
+    "28 CNO sessions with no earlier vehicle session use their own.", "28 CNO sessions with no such vehicle session use their own. In cohort 2 that vehicle session was recorded 1 to 2 days before the CNO session in all but eight sessions, whose gaps run from 13 days after the CNO session (TPol, session 2) to 6 days before it (Guinan, session 2), as the dates do not follow the session numbers (finding 11).")
+assert "lower session number" in dv[k]
 
-```
-Mon Nov 16 09:30:54 UTC 2026
-```
+# findings
+F = d["findings"]
+f1 = F[0]
+f1["statement"] = f1["statement"].replace("and lags reach 1.5 s;", "and 5 sit at the +/-1.5 s limit of the search, so their lag may be larger;").replace(
+    "and the first spike time is exactly 0 in 570 of 572 files\n    (in two it is negative, down to -29.3 s)", "and the first spike time is exactly 0 in 569 of the 571 sessions (in two it is negative, down to -29.3 s)").replace(
+    "(CA1 MUA during SWRs 0.44 SD, 2.01 SD after moving each session's spikes by its lag)", "(CA1 MUA during SWRs 0.44 SD, 2.01 SD after moving each session's spikes by its lag; output claim:fig3b-mua-during-swr)")
+assert "limit of the search" in f1["statement"] and "569" in f1["statement"] and "output claim" in f1["statement"], f1["statement"]
+f2 = F[1]
+f2["statement"] = f2["statement"].replace("identical samples.", "identical LFP samples on all 32 sites and identical spike times (174198 spikes).")
+assert "174198" in f2["statement"]
+f6 = F[5]
+f6["statement"] = f6["statement"].rstrip() + " In cohort 2 home cage sessions rest covers 8803 of 9471 minutes, and the six SWR features computed over the whole session, which does not use position, give the same outcomes as in rest (output claim:fig3d-swr-chains and the other SWR claims)."
+f11 = F[10]
+assert "session start dates" in f11["statement"]
+f11["severity"] = "major"
+f11["statement"] = ("In seven cohort 2 mice (Bashir, Garrett, Guinan, Keeler, Odo, TPol, Tuvok) the session start dates do not increase with session number (TPol session 1 is dated 13 days after session 2), and in three a vehicle and a CNO session share a date (Bashir sessions 4C and 7V on 2017-07-26, Garrett 2C and 5V on 07-24, Keeler 2C and 5V on 07-24). In all 21 cohort 2 mice with both treatments the labels follow session number (odd vehicle, even CNO); Rain has no session 5, so its labels do not alternate session by session. Either the dates or the session numbers and labels are wrong in these mice, and the data cannot settle which. Without the seven mice, fig4d-swr-sg-power-pv is not reproduced (output claim:fig4d-swr-sg-power-pv).")
 
-**Agent calls Bash**
-
-```bash
-cd  sed -n 504,512p attempts/jones-2021-01.yaml; grep -n "verifications" -A3 schemas/*attempt* 2>/dev/null | head; ls schemas 2>/dev/null | head
-```
-
-```
-verifications:
-- date: '2026-11-16'
-  kind: agent
-  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebooks)
-  reviewed: The first executed notebooks (rest and run) with the conclusion cells and the summary removed, the helper
-    module and the claims file, with the paper's full text. The verifier checked the archive's asset list for the
-    blocked claims and tested fit_lmm, treatment_test, holm, region_sites and freq_sites on synthetic inputs. It
-    had no attempt record.
-  results:
-386:    "verifications": {
-387-      "type": "array",
-388-      "items": {
-389-        "type": "object",
-attempt.schema.json
-claims.schema.json
-entry.schema.json
-paper-match.schema.json
-```
-
-**Agent calls Bash**
-
-```bash
-cd  sed -n 386,440p schemas/attempt.schema.json
-```
-
-```
-"verifications": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "date",
-          "kind",
-          "by",
-          "results"
-        ],
-        "properties": {
-          "date": {
-            "type": "string",
-            "format": "date"
-          },
-          "kind": {
-            "enum": [
-              "agent",
-              "person",
-[... 35 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  cat > $TMPDIR/ver.py <<'PYEOF'
-import yaml
-p = 'attempts/jones-2021-01.yaml'
-s = open(p).read()
-old = """    had no attempt record.
-  results:"""
-new = """    had no attempt record. Some author result cells remained in the handover (rest cells 41, 44 and 47; run cells
-    42 and 45); the verifier did not use them.
-  results:"""
-assert s.count(old) == 1; s = s.replace(old, new)
-rec = yaml.safe_load(s)
-out = {o['claim']: o['outcome'] for o in rec['outcomes']}
-ALL = "I agree with all 42 stated outcomes."
-SAME = "No change of outcome."
-R = {
- 'fig2ef-csd-sr': ("I agree under the 3 SD main reading. Under the code's 5 SD SWRs with reading (b), three of four effects hold, which meets the partial rule (csd cell 5). The notes say this. csd cell 6 and the record say 'p = 4.4e-11'; the printed value is 4.51e-11 (csd cell 5).",
-   "No change of outcome. The fits vary slightly between runs (see fig6g-fg-frequency-sst); in the run now deposited the printed value is 4.43e-11, as the text says."),
- 'fig3b-mua-during-swr': ("Agreed. The spike-clock shift, with a deposited-time variant, is a reasonable assumption.", SAME),
- 'figs3-ca3-swr-pv': ("Agreed. The spike-clock shift, with a deposited-time variant, is a reasonable assumption.", SAME),
- 'fig3f-swr-frequency-pv': ("Agreed. Rest cell 29 and the record say 'p = 4.5e-05'; the printed value is 4.82e-05 (rest cell 28). The verification response says 'the numbers are the same in the new run'.",
-   "No change of outcome. The fits vary slightly between runs; in the run now deposited the printed value is 4.51e-05, as the text says. The round-1 response was wrong to say the numbers were the same."),
- 'fig3g-sw-amplitude-pv': ("Agreed. Rest cell 32 and the record say 'p = 0.00207, just below ... 0.00208'; the printed value is 0.00202 (rest cell 31), and the decision is unchanged. The record's 'SST-Cre p 0.00016 to 0.0021' should end at 0.0020. The offset is ruled out; the factor of about 8 against Table S4 remains unexplained and is recorded.",
-   "No change of outcome. In the run now deposited the printed values are 0.00207 and 0.000159 to 0.00207, as the text says; the fits vary slightly between runs."),
- 'tables2-rest-sg-pv': ("As in round 1, the criterion defines no partial outcome. Read strictly, the SST CA3 and DG failures make it not_reproduced.",
-   "No change of outcome (round 2 allows none); the disagreement on the partial rule is recorded here. The PV-Cre parts hold and the SST-Cre absence fails in two regions, which the outcome describes as holding in part."),
- 'fig4d-swr-sg-power-pv': ("Agreed; the tapers and z-scoring are reasonable assumptions, and fig4d is not reproduced under both z-scorings. Rest cell 44 says 'so part of the rise comes from z-scoring a CNO session by another session's statistics'. The empty vector rise in CA1 (p=1.6e-05) is equally consistent with session order. No output separates the two causes.",
-   "No change of outcome. Rest cell 44 and the notes now say the empty vector rise may come from either cause and that no output separates them."),
- 'fig4e-swr-sg-coherence-pv': ("Agreed; the tapers and z-scoring are reasonable assumptions.", SAME),
- 'figs2cd-sg-predicts-sw-frequency': ("Agreed; the tapers and z-scoring are reasonable assumptions.", SAME),
- 'figs3-dentate-spikes': ("Agreed. The assumption is stated, but its justification is wrong. Rest cell 62 says 'far more than dentate spikes usually occur', and the record says the rate 'suggests a step is missing'. Table S4 reports a DS rate of 9.18 Hz (PV) and 8.45 Hz (SST), so the paper's own rate matches the 8.58/s found here, which supports the reading as implemented. The amplitude is still in z units against Table S4's uV.",
-   "No change of outcome. Rest cell 62, the notes and the question for the authors now say the rate matches Table S4 and supports this reading; the question now asks on which trace and in which units the amplitude was measured."),
- 'fig5b-mua-run': ("Agreed. Run cell 13 says 'no group has such sessions under both treatments from two or more mice'; no output prints this count, only 'holds None'. starting_time is 0 in every file and theta/delta against speed peaks near zero lag, but 48 of 170 sessions have their peak more than 2 s from zero, and the position end minus LFP end ranges from -92 to +1229 s and is not discussed. The 'only at the edges' argument is weak for laps of about 7 s if lags reach 1 to 2 s.",
-   "No change of outcome. The run notebook now prints the mice with shifted spike times by group and treatment: PV-Cre has them only under vehicle (2 mice) and SST-Cre only under CNO (2 mice), and cell 13 says so. The position-end difference and the 48 sessions are not analysed further in this round."),
- 'fig5f-sg-frequency-pv': ("Agreed. Run cell 22 says 'No genotype test is significant (p from 0.11 to 0.998)'; the printed values are 0.0496 to 0.998, and 0.0046 to 0.93 with 5 df (run cell 21).",
-   "No change of outcome. In the run now deposited the genotype p-values are 0.106 to 0.998 (0.013 to 0.93 with 5 df); both ranges are now stated. The fit check refits every run test to the likelihood maximum: the PV-Cre CA3 and DG decreases then pass Holm, but CA1 does not change, so the outcome is the same."),
- 'fig6g-fg-frequency-sst': ("I agree only under the pooled-frequency reading, and the outcome is not marked assumed. With one site per region, none of the three regions is significant (run cell 39: CA1 p=0.807, CA3 0.239, DG 0.327); under that reading the outcome would be not_reproduced. Run cell 40 and the record say 'With one site per region it rises in DG only (p = 2.2e-08...)', which the printed DG p of 0.327 does not support. The outcome also rests on per-peak p-values the README calls unstable; refits from several starting values, or the fitted random-slope variances, would show whether the pooled significance holds.",
-   "Marked assumed: true, with a deviation. The one-site main fit varies between runs: DG p = 2.2e-08 in the run now deposited and in a second run, 0.327 in the run reviewed. A new fit check refits every run test with a Nelder-Mead search from the best L-BFGS-B start, which reaches the maximum found from a dense grid of starts; it shows L-BFGS-B stopping short of the maximum. Refitted, both readings give CA3 and DG and not CA1, so the outcome is partially reproduced under both. The fitted random-slope SDs and per-mouse tests are printed: pooled FG frequency rises in all 7 SST-Cre mice in CA3 and DG (p = 0.0031 and 0.0015). No change of outcome."),
- 'figs5-theta-coherence-frequency': ("Agreed. It rests on pooling peaks over a region's sites; the assumption is stated and reasonable (pooled PV CA1 SG count 980,169 against 1,038,019 in Table S3). However, the README says p-values of these per-peak features are 'less stable than their coefficients'; refits from several starting values, or the fitted random-slope variances, would show whether the pooled significance holds.",
-   "No change of outcome. The fit check refits to the likelihood maximum and gives the same pooled results. It also prints the random-slope SDs and per-mouse tests: DG theta frequency rises in all 8 PV-Cre mice (p = 0.014), and referred to the number of mice the F test gives p = 0.010, which would not pass Holm over 36; the notes say the per-peak p-value rests on the per-peak degrees of freedom of the paper's code."),
- 'tables4-genotype-baseline': ("Agreed. It rests on pooling peaks over a region's sites; the assumption is stated and reasonable. The one-site p-values are 0.31 and 0.44, against 0.00056 and 0.00034 pooled, for similar mean differences. Refits from several starting values, or the fitted random-slope variances, would show whether the pooled significance holds.",
-   "No change of outcome. The refit leaves the four p-values as they are. The one-site p-values of 0.31 and 0.44 are untransformed; logged, as the pooled values are, they are 0.00052 and 0.0063. Referred to the number of mice the four p-values would be 0.0029 to 0.0044, and Welch t tests of the per-mouse means give 0.0051 to 0.0070; the notes say so."),
- 'figs6-double-like-pv': ("Agreed. Rest cell 69 says 'Rest features computed here (17 of the 24)'; cell 70 computes 22. 22 of 24 rest features now enter the figs6 comparisons.",
-   "No change of outcome. Rest cell 69 now says 22 of the 24."),
- 'figs6-double-unlike-sst': ("Agreed. Run cell 64 and the record say 'FG frequency in CA3 (p = 8.5e-07) and DG (p = 1.8e-08)'; the printed values are 1.35e-06 and 1.44e-08 (run cells 7 and 63).",
-   "No change of outcome. In the run now deposited the printed values are 8.48e-07 and 1.75e-08, as the text says; the per-peak fits vary between runs (fit check)."),
- 'figs6-empty-vector-control': ("Agreed. The cohort 3 finding says the empty vector mice 'change with CNO in 3 rest and 7 run features'; this is stale, the current outputs give 4 rest and 9 run features. Note that fig4d's empty vector rise may come from session order and not only from z-scoring.",
-   "No change of outcome. The finding now says 4 rest and 9 run features; fig4d's text now names session order as a possible cause."),
- 'running-speed-unchanged': ("Agreed. The record says 'Speed rises over the three vehicle sessions in every group'. SST runs 4.43, 4.38, 4.55 and P/S runs 5.14, 4.72, 5.75 (run cell 60). Cell 61's 'from the first to the third' is accurate.",
-   "No change of outcome. The notes now say speed is higher in the third vehicle session than in the first in every group."),
- 'sex-stratified-effects': ("Agreed. Run cell 58 and the record say 'p from 0.021 to 0.85'; the printed maximum is 1.0 (SST fg_pow_dg, run cell 57). The 6 female and 1 male P/S track mice explain the skipped interaction.",
-   "No change of outcome. In the run now deposited the printed maximum is 0.854, as the text says; the fits vary between runs (fit check)."),
+# verification round 2
+R1 = "I agree with all of them."
+REASON = {
+ "fig1-tables1-expression": "Blocked (22): I agree with all of them.",
+ "figs1ef-exvivo-cno": "Blocked (22): I agree with all of them.",
+ "tables2-fast-ripples-pv": "Blocked (22): I agree with all of them.",
+ "fig2ef-csd-sr": "I agree with every other outcome.",
+ "fig3b-mua-during-swr": "I agree with every other outcome.",
+ "fig3c-swr-rate-bidirectional": "I agree with every other outcome. Cell 25 and the record's notes say \"SST p >= 0.13\"; cell 24 prints 0.1276. This is trivial.",
+ "swr-longer-100ms-sst": "I agree with every other outcome.",
+ "fig3f-swr-frequency-pv": "I agree with every other outcome.",
+ "fig3g-sw-amplitude-pv": "I agree with every other outcome.",
+ "fig4e-swr-sg-coherence-pv": "I agree with every other outcome.",
+ "figs2cd-sg-predicts-sw-frequency": "I agree with every other outcome.",
+ "figs3-ca3-swr-pv": "I agree with every other outcome.",
+ "figs3c-ca3-swr-rate-sst": "I agree with every other outcome. Cell 64 and the record's notes say \"cohort 2: p = 0.010, a decrease\" and \"0.393 to 0.364 Hz\", but cell 63 prints no cohort-2 CA3-rate fit under CA3 reading (a), only the all-mice tables and parts lists; \"two of the six under CA3 reading (a) with log reading (a)\" rests on a parts list with no cohort-2 p-values printed.",
+ "figs3-dentate-spikes": "I agree with every other outcome. Cell 67 and the record's notes say \"DS MUA unchanged (PV p = 0.44 ...)\"; cell 66 prints cohort 2 ds_mua PV p = 0.531. The outcome does not change.",
+ "tables4-genotype-baseline": "I agree with every other outcome.",
+ "tables6-sex-swr-size": "I agree with every other outcome.",
+ "tables2-rest-sg-pv": "I now agree. The criterion defines only \"reproduced\", so my round-1 \"partially_reproduced\" was not available. On cohort 2 the PV-Cre CA1 mean also fails (cell 48, p 0.057 and 0.056).",
+ "figs6-double-unlike-sst": "I now also accept blocked. The criterion's partial outcome depends on run tests, and those come from cohort 3.",
+ "sex-stratified-effects": "I now also accept blocked. The criterion's partial outcome depends on run tests, and those come from cohort 3.",
+}
+ASSUMED = "The outcome is assumed: it states its assumption. Judging on cohort 2 is reasonable given cells 10 and 112."
+REASON["fig3e-swr-length-sst"] = ASSUMED
+REASON["figs2a-swr-size-pv"] = ASSUMED
+REASON["tables2-detection-unchanged"] = ASSUMED
+REASON["ca3-swr-overlap"] = "The outcome is assumed: it states its assumption. The highest-MUA CA3-pyr site follows the Methods."
+REASON["fig3d-swr-chains"] = ASSUMED + " It is fragile: on all mice it comes out not_reproduced (cell 27), and it rests on cohort 2 labels and dates, which have their own problems: 7 of the 21 cohort 2 mice have dates out of order, and no variant without these 7 mice was run."
+REASON["fig4d-swr-sg-power-pv"] = ASSUMED + (" It is fragile: on all mice it comes out not_reproduced (cell 51), it holds only with cross-session z-scoring (with own-session z-scoring nothing is left, smallest p 0.048), and it rests on cohort 2 labels and dates, which have their own problems. One deviation is stated incorrectly: it says CNO sessions are z-scored against \"the most recent earlier vehicle session (Methods, 'the day before')\", but cell 51 prints cohort 2 gaps from -13 to 6 days, so \"earlier\" means earlier by session number, and in one case (TPol) the reference session was recorded 13 days after the CNO session.")
+VAR = ("Added three cohort 2 variants, shown in each rest claim's cell and in the Summary: without the seven mice whose dates are out of order, sessions 1 to 6 only, and the six SWR features over the whole session, which does not use position. ")
+RESP = {
+ "fig2ef-csd-sr": VAR + "With sessions 1 to 6 only (cohort 1's session 7 left out) the outcome is not_reproduced, given in the notes; the verified outcome is kept, as nothing in the files says which six sessions the paper used.",
+ "fig3b-mua-during-swr": VAR + "Outcome the same under the variants run for it.",
+ "fig3c-swr-rate-bidirectional": "Corrected to SST p >= 0.127. " + VAR + "Outcome the same under every variant.",
+ "fig3d-swr-chains": VAR + "The outcome is reproduced under all three (without the seven mice PV p = 5.6e-06, SST p = 1.1e-09). Kept; the notes give the all-mice outcome.",
+ "fig3e-swr-length-sst": VAR + "Outcome the same under every variant.",
+ "swr-longer-100ms-sst": VAR + "Outcome the same under the variants run for it.",
+ "fig3f-swr-frequency-pv": VAR + "Outcome the same under every variant.",
+ "fig3g-sw-amplitude-pv": VAR + "Outcome the same under every variant.",
+ "figs2a-swr-size-pv": VAR + "Outcome the same under every variant.",
+ "tables2-detection-unchanged": VAR + "Outcome the same under the variants run for it.",
+ "tables2-rest-sg-pv": VAR + "Outcome the same under the variants run for it.",
+ "fig4d-swr-sg-power-pv": ("Corrected the deviation: the reference is the most recent vehicle session with a lower session number, and the cohort 2 gaps (1 to 2 days in all but eight sessions, -13 to 6 days) and the sessions concerned are now printed. " + VAR +
+     "Without the seven mice the CA1 genotype test has p = 0.022, not significant under Holm, so the outcome there is not_reproduced; with sessions 1 to 6 only it is partially_reproduced. The verified outcome is kept and the fragility is in the notes: leaving out 7 of 21 mice whose labels follow their session numbers is a variant, not a better-founded choice, as the data cannot settle whether the dates or the session numbers are wrong."),
+ "fig4e-swr-sg-coherence-pv": VAR + "Outcome the same under the variants run for it.",
+ "figs2cd-sg-predicts-sw-frequency": VAR + "Outcome the same under the variants run for it.",
+ "figs3-ca3-swr-pv": "Cell 63 now prints the reading (a) tables on cohort 2 and on each variant. " + VAR + "Outcome the same.",
+ "figs3c-ca3-swr-rate-sst": "Cell 63 now prints the cohort 2 CA3 rate fit (SST 0.393 to 0.364 Hz, p = 0.010) behind the parts lists. " + VAR + "Outcome the same.",
+ "figs3-dentate-spikes": "Corrected to PV p = 0.52 (this run). " + VAR + "Outcome the same.",
+ "ca3-swr-overlap": "No change.",
 }
 res = []
-for o in rec['outcomes']:
-    c = o['claim']
-    reason, response = R.get(c, (ALL, SAME))
-    res.append(dict(claim=c, agrees=True, outcome=out[c], reason=reason, response=response))
-block = dict(date='2026-11-16', kind='agent',
-             by='Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebooks)',
-             reviewed=("The full executed notebooks of the first revision (rest, run and CSD) with their conclusions, "
-                       "the helper module, the claims file and the attempt record, with the paper's full text."),
-             results=res)
-txt = yaml.safe_dump([block], sort_keys=False, width=115, allow_unicode=True)
-s = s.rstrip('\n') + '\n' + txt
-open(p, 'w').write(s)
-PYEOF
-python3 $TMPDIR/ver.py && python tools/entry.py check entries/jones-2021 2>&1 | tail -3; grep -n "reviewed" attempts/jones-2021-01.yaml
+for o in d["outcomes"]:
+    c = o["claim"]
+    r = dict(claim=c, agrees=True, outcome=o["outcome"])
+    r["reason"] = REASON.get(c, "Blocked (22): I agree with all of them.")
+    r["response"] = RESP.get(c, "No change.")
+    res.append(r)
+d["verifications"].append(dict(
+    date="2026-12-12", kind="agent",
+    by=d["verifications"][0]["by"],
+    reviewed=("Round 2. The full executed notebook of the round-1 revision, with its conclusions and summary, the helper modules, the claims file and the attempt record, with the paper. Report in transcripts/jones-2021/verifier-2-report.md. Other points, answered in the notebook and record: the README now says 571 sessions in 572 files; \"up to 1.5 s\" is replaced by the count of sessions at the 1.5 s limit of the search (5), in the README, the Summary and finding 1; finding 11 now says that the labels follow session number in all 21 cohort 2 mice with both treatments (Rain has no session 5) and is rated major, as the verifier would rate it; the position clock (problem 4) is not corrected, but the whole-session variant, which does not use position, gives the same outcomes for the six SWR features, and rest covers 8803 of 9471 cohort 2 home cage minutes. The family fits were made faster (one filter per feature, vectorized sums); p-values change in the fourth or fifth digit and no outcome changes."),
+    results=res,
+    findings=[
+        dict(finding=1, agrees=True, reason="Cell 7 shows what the finding states: Bones02 lag -618 ms (r 0.399, 0.004 at lag 0); 316 sessions with a clear peak; median -121.5 ms; 286 sessions above 20 ms and 176 above 100 ms; median r 0.352 at the peak against 0.027 at lag 0; 22 of 170 track sessions with a clear peak. The starting_time, first-spike and last-spike values are printed in cell 5, not cell 7, and the 0.44 and 2.01 SD values in cell 21. \"Lags reach 1.5 s\" is the search edge. Critical is the right rating: the signals are on different clocks and nothing in the files shows it.",
+             response="Cell 7 now prints the starting times, first and last spike times and the number of sessions at the search limit (5); the statement says the lag of those may be larger and points to output claim:fig3b-mua-during-swr for the 0.44 and 2.01 SD values. No later version of the dandiset was checked, so no versions or fixed_in are given."),
+        dict(finding=2, agrees=True, reason="Cell 8 shows the two files with the same shape (3701569 x 32), the same start time and the same Vehicle label. It compares only the first 100 s of four sites, so \"identical samples\" goes slightly beyond cell 8; cell 5's check, which reports one file matching another, supports it. Critical is the right rating: one session is deposited as two. The impact is small (one vehicle session).",
+             response="Cell 8 now compares every LFP sample of all 32 sites and every spike time of the two files: all identical (174198 spikes). No later version was checked, so no versions or fixed_in are given."),
+    ],
+))
+E
+python $TMPDIR/rec.py && python tools/entry.py check entries/jones-2021 2>&1 | tail -15; date -u
 ```
 
 ```
-0 error(s)
-319:    CA1 p = 0.81, CA3 0.24), no region in the run the verifier reviewed (DG p = 0.33); the fit stops short of the
-508:  reviewed: The first executed notebooks (rest and run) with the conclusion cells and the summary removed, the helper
-792:  reviewed: The full executed notebooks of the first revision (rest, run and CSD) with their conclusions, the helper
-981:      run now deposited and in a second run, 0.327 in the run reviewed. A new fit check refits every run test with a
+Traceback (most recent call last):
+  File "/tmp/claude-1001/rec.py", line 38, in <module>
+    exec(open(os.environ["TMPDIR"] + "/rec2.py").read())
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<string>", line 3, in <module>
+  File "/tmp/claude-1001/rec.py", line 14, in sub
+    assert O[claim][field].count(old) == 1, (claim, old)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('fig3d-swr-chains', '(p = 8.0e-07,\n    8.7e-06) and SWRs of 5 SD or more (p = 8.7e-07, 3.0e-10)')
+Sat Dec 12 04:02:28 UTC 2026
 ```
 
 **Agent calls Bash**
 
 ```bash
-date -u; cd  git diff --stat; python3 $TMPDIR/dump.py entries/jones-2021/run_linear_track.ipynb 68 | head -5 | cut -c1-300
+cd  sed -i 's/\\n    / /g' $TMPDIR/rec2.py; python $TMPDIR/rec.py && python tools/entry.py check entries/jones-2021 2>&1 | tail -15; date -u
 ```
 
 ```
-Mon Nov 16 09:31:47 UTC 2026
- attempts/jones-2021-01.yaml               |  327 +++-
- entries/jones-2021/README.md              |   11 +-
- entries/jones-2021/csd_cohort1.ipynb      |    8 +-
- entries/jones-2021/jones2021.py           |   38 +-
- entries/jones-2021/rest_home_cage.ipynb   |   14 +-
- entries/jones-2021/run_linear_track.ipynb |  122 +-
- tools/agent_run.py                        |   15 +-
- tools/backfill_summaries.py               |   15 +-
- tools/build_site.py                       | 2326 ++++++++++++++++++++++++++---
- tools/entry.py                            |  219 ++-
- tools/get_papers.sh                       |   19 +-
- tools/notify.py                           |  226 ++-
- tools/paper_match.py                      |   17 +-
- tools/paper_records.py                    |    3 +
- tools/papers_manifest.py                  |   14 +
- tools/runner/chain.sh                     |  263 +++-
- tools/runner/cutover_paper_first.py       |   12 +-
- tools/runner/describe.py                  |   12 +-
- tools/runner/run_requests.py              |   32 +-
-[... 6 more lines not kept]
+0 error(s)
+Sat Dec 12 04:02:40 UTC 2026
+```
+
+**Agent calls Bash**
+
+```bash
+cd  python - <<'E'
+import yaml,re
+d=yaml.safe_load(open('attempts/jones-2021-02.yaml'))
+print(len(d['verifications']), len(d['verifications'][1]['results']), [o['outcome'] for o in d['outcomes']].count('blocked'))
+def walk(x,path=''):
+    if isinstance(x,dict):
+        for k,v in x.items(): walk(v,path+'.'+str(k))
+    elif isinstance(x,list):
+        for i,v in enumerate(x): walk(v,path+f'[{i}]')
+    elif isinstance(x,str):
+        if '—' in x or re.search(r'\brather\b',x): print('STYLE',path,x[:80])
+walk(d)
+print([o['notes'][-200:] for o in d['outcomes'] if o['claim']=='fig2ef-csd-sr'])
+E
+grep -n "rather\|—" entries/jones-2021/README.md | head; python - <<'E'
+import json,re
+nb=json.load(open('entries/jones-2021/reproduce_jones_2021.ipynb'))
+for i,c in enumerate(nb['cells']):
+    t=''.join(c['source'])
+    if c['cell_type']=='markdown' and ('—' in t or re.search(r'\brather\b',t)): print('STYLE cell',i)
+E
+python tools/entry.py check entries/jones-2021 2>&1 | tail -3
+```
+
+```
+2 42 22
+[' Holm (p = 0.0050 and 0.0028; PV-Cre p = 5.5e-12 and 4.3e-13), so the outcome there is not_reproduced; the main outcome keeps all seven sessions, as nothing in the files says which six the paper used.']
+0 error(s)
 ```
 
 **Agent**
 
-Text and record are updated. Re-running the full entry so the executed copies carry the final text (about 77 minutes).
+I've worked through every point in the round 2 report. No outcome changed and nothing is under `proposed`. The final `python tools/entry.py all entries/jones-2021` passed in 50 min with no errors, and `check` reports 0 errors.
 
-**Agent calls Bash**
+**Outcomes**
+- Still 2 reproduced, 5 partially reproduced, 13 not reproduced and 22 blocked. The verifier agreed with all 42 outcomes.
+- I added the three variants the verifier asked for, all on cohort 2:
+  - without the seven mice whose session dates are out of order;
+  - sessions 1 to 6 only;
+  - the six SWR features computed over the whole session, so position is not used. This answers the open point about the position clock.
+- Two outcomes change under a variant:
+  - **fig4d:** without the seven mice, the CA1 genotype test has p = 0.022, which does not pass Holm, so it is not reproduced there.
+  - **fig2ef (CSD):** with sessions 1 to 6 only, the SST-Cre increases do not pass Holm (p = 0.0050 and 0.0028), so it is not reproduced there.
+- I kept both verified outcomes and put these results in the notes and conclusions. Neither variant is better founded than the main analysis. The files cannot show whether the dates or the session numbers are wrong, or which six sessions the paper used.
+- Every other outcome judged on cohort 2 is the same under all the variants.
 
-```bash
-cd  date -u; python tools/entry.py all entries/jones-2021 2>&1 | tail -5; date -u
-```
-
-```
-Mon Nov 16 09:31:51 UTC 2026
-Installed kernelspec registry-jones-2021 in executed/jones-2021/.venv/share/jupyter/kernels/registry-jones-2021
-0 error(s)
-pass  rest_home_cage.ipynb  (2460 s)
-pass  run_linear_track.ipynb  (1736 s)
-pass  csd_cohort1.ipynb  (360 s)
-Mon Nov 16 10:47:55 UTC 2026
-```
-
-**Agent calls Bash**
-
-```bash
-cd  P=executed/jones-2021/.venv/bin/python; for nb in rest_home_cage run_linear_track csd_cohort1; do echo "## $nb"; $P $TMPDIR/chk2.py executed/jones-2021/$nb.ipynb entries/jones-2021/$nb.ipynb; done; python3 $TMPDIR/dump.py executed/jones-2021/run_linear_track.ipynb 39,66 | grep "fg_freq1_dg  SST\|Refitted\|fg_freq_ca3  SST" ; python3 $TMPDIR/dump.py executed/jones-2021/rest_home_cage.ipynb 28,31 | grep " a " | grep "freq   PV\|sw_amp  *SST"; python3 $TMPDIR/dump.py executed/jones-2021/csd_cohort1.ipynb 5 | grep "source *PV *up *a"
-```
-
-```
-## rest_home_cage
-17 ['23.8', '28.9']
-26 ['49.6', '4.96', '16']
-32 ['24', '39']
-35 ['0.12']
-41 ['0.195']
-44 ['1.6e-05']
-47 ['207', '869', '295', '070']
-50 ['16']
-59 ['0.77']
-62 ['9.18', '8.45']
-71 ['24']
-## run_linear_track
-10 ['0.2']
-13 ['24', '170']
-22 ['0.00066', '0.0015', '0.00019', '0.14']
-40 ['0.33', '2.8e-07', '2.4e-09', '3.5e-06', '7.1e-09', '0.0093', '0.58', '0.0031', '0.0015']
-52 ['36']
-55 ['36', '0.0063', '0.0029', '0.0044', '0.0051', '0.0070', '36']
-61 ['13', '61', '92']
-[... 15 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  python tools/entry.py check entries/jones-2021 2>&1 | tail -2; git status --short | grep -v "^ M tools\|^?? tools"; date -u
-```
-
-```
-0 error(s)
- M attempts/jones-2021-01.yaml
- M entries/jones-2021/README.md
- M entries/jones-2021/csd_cohort1.ipynb
- M entries/jones-2021/jones2021.py
- M entries/jones-2021/rest_home_cage.ipynb
- M entries/jones-2021/run_linear_track.ipynb
-?? .bash_profile
-?? .bashrc
-?? .gitconfig
-?? .idea
-?? .mcp.json
-?? .profile
-?? .ripgreprc
-?? .vscode
-?? .zprofile
-?? .zshrc
-?? scripts
-Mon Nov 16 10:48:06 UTC 2026
-```
-
-**Agent**
-
-No outcome changed: still 5 reproduced, 3 partially reproduced, 31 not reproduced and 3 blocked. I wrote no `proposed` entries because no outcome needs one. The final `python tools/entry.py all entries/jones-2021` passed (rest 41 min, run 29 min, CSD 6 min), `entry.py check` reports 0 errors, and every number in the conclusions matches that run. Nothing is committed.
-
-**What I found while answering the stability question.** The model fits stop short of the best fit (the likelihood maximum) for the frequency features, which have one value per oscillation peak and up to millions of values per group. Where they stop differs from run to run. That is why the verifier's run printed different values from the one my text was written from. The worst case is fig6g's one-site DG result: p = 2.2e-08 in my runs, 0.33 in theirs. Several of the "wrong number" points (2b, 2c, 2d, 2e, 2g) come from this; in the run now deposited the printed values are the ones the text gives.
-
-**What I added**
-- **Optional refit in `jones2021.py`:** a `polish` option on the model fit continues from the best starting point until it reaches the maximum. On the hardest cases it matches a dense grid of starting values, and it gave identical results in all three runs I made.
-- **A "Fit check" section in the run notebook:**
-  - It refits all 660 run tests. 12 significance decisions change and no outcome does.
-  - For fig6g, both frequency readings (pooled over sites and one site per region) now give CA3 and DG but not CA1, so it is partially reproduced either way.
-  - It prints the fitted random-slope variances and tests with mice as the unit, as the verifier asked. figs5-theta-coherence-frequency, tables4 and fig6g hold per mouse in direction, but most would not survive multiple-comparison correction (Holm over 36) with mice as the unit. The notes say this.
-- **fig5b:** the notebook now prints which mice have shifted spike times. PV-Cre has them only for vehicle sessions and SST-Cre only for CNO, so neither group can be tested.
-
-**What I corrected**
-- **fig6g:** now marked `assumed: true`, with a deviation, and the one-site statement is rewritten.
-- **figs3-dentate-spikes:** the conclusion, notes and question for the authors now say the 8.58/s rate matches Table S4's 9.18 and 8.45 Hz. The question now asks about the amplitude units.
-- **fig4d:** the empty vector rise may come from z-scoring or from session order; the text says no output separates the two.
-- **Other text fixes:**
-  - fig5f now gives the genotype p-value range with 5 degrees of freedom as well.
-  - tables4 now says the one-site variant is untransformed. Logged, the CA3 one-site difference is significant.
-  - The rest notebook now says "22 of the 24" rest features.
-  - The cohort 3 finding now says 4 rest and 9 run features.
-  - The running-speed wording is fixed.
-  - The README now covers fig6g's assumptions and the fit check.
-- **Record:** I recorded round 2 under `verifications` for all 42 claims. I also corrected round 1's `reviewed` text to note the result cells that were left in.
-- **Kept with disagreement recorded:** tables2-rest-sg-pv stays partially reproduced; the verifier's strict reading would make it not reproduced.
+**Corrected or added**
+- **Wrong statements:**
+  - DS MUA PV p is now 0.52.
+  - "SST p >= 0.13" is now ">= 0.127".
+  - The README now says 571 sessions in 572 files.
+  - "Up to 1.5 s" is replaced by "5 sessions at the ±1.5 s limit of the search", in the README, the Summary and finding 1.
+  - The fig4d deviation now says the reference vehicle session is the latest one by session number. The cohort 2 gaps of −13 to 6 days are printed, including TPol.
+  - The finding on session dates now says the labels follow session number in all 21 mice (Rain has no session 5). It also names three mice with a vehicle and a CNO session on the same date: Bashir, Garrett and Keeler.
+- **Outputs the verifier asked for:** cell 63 now prints the cohort 2 CA3 rate fits. Cell 7 now shows the clock values finding 1 cites. Cell 8 now compares every LFP sample and spike time of the two duplicate files, and all are identical.
+- **Severity:** the session-dates finding is raised from minor to major, as the verifier suggested.
+- **Speed-up:** I made the model fitting faster so the notebook stays under the 60-minute limit; the first full run took 76 min. P-values shift in the 4th or 5th digit and no outcome changes. Older numbers that were off in the second digit are corrected in the notebook and the record (for example fig4d PV CA1 p is now 2.1e-34).
+- **Record:** round 2 is recorded under `verifications` with the verifier's reasons and my responses for all 42 claims. The two critical findings are recorded as agreed, with responses.
 
 **Not done**
-- The rest notebook's fits were not refitted. It already runs close to the 60-minute limit, and the README says so.
-- The track issues left over from round 1 were not analysed further: 48 sessions with a lag more than 2 s from zero, and position ending −92 to +1229 s away from the LFP end.
-- No questions were added to `questions/jones-2021.yaml`, because the verifier found no misreading of the paper.
+- No clock correction for position. The lag estimates are too noisy to shift sessions by, so I used the whole-session variant instead. In cohort 2, rest already covers 8803 of 9471 home cage minutes.
+- No later dandiset version was checked, so findings 1 and 2 have no `versions` or `fixed_in`.
+- No question was added to `questions/jones-2021.yaml`, because the report found no place where the claims file misreads the paper.
 
 ## End of run
 
-74 turns, 230 minutes, $7.50 at API prices, result: success.
+81 turns, 227 minutes, $6.71 at API prices, result: success.
