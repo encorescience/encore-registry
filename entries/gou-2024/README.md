@@ -28,5 +28,8 @@ The attempt record, with the reasons and the differences from the paper's method
 
 - `reproduce_gou_2024.ipynb`: the survey of the files and the two model claims. It took 4.9 minutes in
   its last run, 29 s of it reading the files' metadata.
+- `earlier_findings.ipynb`: the check, on this version, of the two findings of the earlier attempt
+  (`attempts/gou-2024-01.yaml`) that this attempt did not report, written when the two were
+  reconciled.
 - `sparsity.py`: listing and streaming the dandiset's files, and the paper's LN and LNL models with
   the filter, impulse response and shape index measures.

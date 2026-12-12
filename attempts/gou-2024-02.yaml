@@ -511,6 +511,21 @@ findings:
   statement: The paper chose 44 panoramic images from the database of Meyer et al. (2014), leaving out
     indoor and architectural scenes, but does not list them, so the natural scene statistics of Figures
     1B and S1C cannot be repeated exactly.
+- kind: other
+  about: data
+  severity: minor
+  found: on_prompt
+  notebook: earlier_findings.ipynb
+  output: finding-empty-last-frame
+  statement: The last frame of the image series is zero in every pixel in 213 of the 282 files, an empty
+    frame at the end of the recording. No file's second-to-last frame is empty, and in one file per recording
+    length, read over an 8 x 16 pixel block, no earlier frame is zero. The files with an empty last frame
+    span 9 of the 11 recording lengths; none of the 18 files of 5105 frames or the 2 of 7797 frames has one.
+- kind: paper_inconsistency
+  found: on_prompt
+  statement: The Quantification section says significance was assessed with "Wilcoxon signed-rank tests
+    (unpaired data) and Wilcoxon rank-sum tests (paired data)", the reverse of the data each test is for,
+    while the legends of Figures 1, 3, 5 and 7 give Wilcoxon signed-rank tests across flies.
 verifications:
 - date: '2026-12-12'
   kind: agent
@@ -1227,3 +1242,52 @@ verifications:
     reason: Blocked (data_missing). I agree. Cell 7 shows the stimulus, intervals, processing, analysis
       and optogenetics groups are empty in all 282 files.
     response: No change.
+reconciliation:
+  earlier: gou-2024-01
+  date: '2026-12-12'
+  blind: true
+  findings:
+  - finding: 1
+    status: still_present
+    now: 1
+    note: Both attempts report that each of the 282 files holds only the TwoPhotonSeries, with no stimulus,
+      epochs, laser times, ROIs or dF/F traces; the same version was read by both.
+  - finding: 2
+    status: still_present
+    now: 2
+    note: Both report the series' starting_time rate of 3.0 Hz against the imaging plane's 13.0 Hz, with
+      the 27-frame flash period and the 11994-frame recordings lasting 15.4 min at 13 Hz.
+  - finding: 3
+    status: still_present
+    now: 4
+    note: Both report that no field names the experiment (session description '2 Photon Imaging' in every
+      file) and that file counts per cell type exceed the paper's fly counts, with L3 at 16 files against
+      8 flies in both.
+  - finding: 4
+    status: still_present
+    now: 3
+    note: Both report the series labelled \DeltaF/F holding raw integer fluorescence, with values up to
+      16394 in both (minimum -29 in the earlier sample, -26 in this one).
+  - finding: 5
+    status: still_present
+    now: 7
+    note: Not reported by this attempt. In earlier_findings.ipynb (cell finding-empty-last-frame) the last
+      frame is zero in every pixel in 213 of 282 files and no second-to-last frame is, and the one-per-length
+      sample has an empty last frame in 9 of 11 files, as the earlier attempt found.
+  - finding: 6
+    status: still_present
+    now: 5
+    note: Both report the 404 for github.com/ClarkLabCode/SparsityLNL and the missing time unit and stimulus
+      length of the LN and LNL models, with the LN filters agreeing only at 360,000 frames. This attempt
+      does not repeat the earlier question about the form of f2.
+  - finding: 7
+    status: still_present
+    now: 6
+    note: Both report that the 44 images of the Meyer et al. (2014) database used for Figure 1B and S1 are
+      not listed.
+  - finding: 8
+    status: still_present
+    now: 8
+    note: Not reported by this attempt. The STAR Methods of the paper read for this check still pair signed-rank
+      tests with unpaired data and rank-sum tests with paired data, while the legends of Figures 1, 3, 5
+      and 7 give signed-rank tests across flies (earlier_findings.ipynb, last section).
