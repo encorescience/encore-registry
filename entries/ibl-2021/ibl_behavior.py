@@ -425,10 +425,20 @@ def make_classifier(name, seed):
 
 
 def loo_predict(name, X, y, seed):
+    """Leave-one-out predictions (the same as scikit-learn's cross_val_predict with LeaveOneOut,
+    without its overhead)."""
     if name == "gnb":
         return gnb_loo_accuracy(X, y)
-    from sklearn.model_selection import LeaveOneOut, cross_val_predict
-    return cross_val_predict(make_classifier(name, seed), X, y, cv=LeaveOneOut())
+    import warnings
+    from sklearn.base import clone
+    model = make_classifier(name, seed)
+    pred = np.empty_like(y)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")   # liblinear's deprecation notice
+        for i in range(len(y)):
+            keep = np.arange(len(y)) != i
+            pred[i] = clone(model).fit(X[keep], y[keep]).predict(X[i:i + 1])[0]
+    return pred
 
 
 def lab_classifier(X, labs, n_mice, iterations, seed, name="gnb", with_confusion=False):
@@ -457,3 +467,30 @@ def lab_classifier(X, labs, n_mice, iterations, seed, name="gnb", with_confusion
         conf /= conf.sum(1, keepdims=True)
         return acc, null, pd.DataFrame(conf, index=names, columns=names)
     return acc, null
+
+
+def _classify_draws(name, X, draws, seed0):
+    out = []
+    for it, idx, y, ys in draws:
+        out.append((it, np.mean(loo_predict(name, X[idx], y, seed0 + it) == y),
+                    np.mean(loo_predict(name, X[idx], ys, seed0 + it) == ys)))
+    return out
+
+
+def lab_classifier_parallel(X, labs, n_mice, iterations, seed, name, n_jobs=4):
+    """As lab_classifier (the same draws from the same seed, so the same result), with the
+    subsamples fitted in n_jobs processes; for the slower Random Forest and Logistic Regression."""
+    from joblib import Parallel, delayed
+    rng = np.random.default_rng(seed)
+    X = np.asarray(X, float)
+    labs = np.asarray(labs)
+    idx_by = [np.flatnonzero(labs == l) for l in np.unique(labs)]
+    y = np.repeat(np.arange(len(idx_by)), n_mice)
+    draws = []
+    for it in range(iterations):
+        idx = np.concatenate([rng.choice(ix, n_mice, replace=False) for ix in idx_by])
+        draws.append((it, idx, y, rng.permutation(y)))
+    chunks = [draws[i::n_jobs] for i in range(n_jobs)]
+    res = sorted(r for part in Parallel(n_jobs=n_jobs)(delayed(_classify_draws)(name, X, c, seed) for c in chunks)
+                 for r in part)
+    return np.array([r[1] for r in res]), np.array([r[2] for r in res])
