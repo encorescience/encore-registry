@@ -17,7 +17,7 @@ claims file names as their source; a link claim matches the two by name.
 | 1-hour OCT fit shifts to the slow population | Reproduced (resting on an assumption) |
 | 10-min single and double fits equal | Reproduced |
 | Rate distributions, OCT finds fewer low-rate capillaries | Reproduced |
-| Mean duration not related to rate | Reproduced (resting on an assumption) |
+| Mean duration not related to rate | Not reproduced |
 | 80% of stalls under 10 s, with 662 and 809 stalls | Reproduced (without each capillary's first stall) |
 | Duration distributions comparable | Not reproduced |
 | Repeatability (Figure 5, three claims) | Blocked: metadata insufficient |

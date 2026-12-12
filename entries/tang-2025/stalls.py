@@ -184,6 +184,34 @@ def mhist(values, centres) -> np.ndarray:
     return np.bincount(idx, minlength=len(centres)).astype(float)
 
 
+def matlab_colon(a: float, d: float, b: float) -> np.ndarray:
+    """MATLAB a:d:b, built from both ends as MATLAB's colon operator does, for checking `mhist`."""
+    tol = 2.0 * np.finfo(float).eps * max(abs(a), abs(b))
+    n = int(np.floor((b - a) / d + tol))
+    c = a + n * d
+    if abs(c - b) < tol:
+        c = b
+    v = np.zeros(n + 1)
+    k = np.arange(n // 2 + 1)
+    v[k] = a + k * d
+    v[n - k] = c - k * d
+    if n % 2 == 0:
+        v[n // 2] = (a + c) / 2
+    return v
+
+
+def matlab_hist(values, centres) -> np.ndarray:
+    """MATLAB hist(values, centres) as hist.m computes it: edges at centre plus half the bin
+    width, each moved up by eps(edge), then histc (left edge included)."""
+    x = np.asarray(centres, dtype=float)
+    bw = np.append(np.diff(x), 0)
+    xx = np.concatenate([[x[0] - bw[0] / 2], x + bw / 2])
+    bins = xx + np.spacing(np.abs(xx))
+    bins[0], bins[-1] = -np.inf, np.inf
+    idx = np.searchsorted(bins, np.asarray(values, dtype=float), side="right") - 1
+    return np.bincount(idx, minlength=len(x))[:len(x)].astype(float)
+
+
 # ---------------------------------------------------------------- fits
 
 def double_exp(x, a, b, c, d, e):
