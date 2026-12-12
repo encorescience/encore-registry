@@ -231,7 +231,7 @@ outcomes:
     0.009, sensitivity Sham against No-Recovery p = 0.005, all lower in stroke groups; Tukey over
     all cells gives only the sensitivity comparison (p = 0.007; accuracy 0.093, 0.097). All 20 mice
     used (none excluded by fig3d); without mouse 89 within-phase Tukey p = 0.036, 0.008, 0.004.
-    Without the artefact ROIs the p-values are unchanged. Methods zones widened (variant),
+    Without the artefact ROIs the p-values move by at most 0.0003. Methods zones widened (variant),
     sensitivities 88.1, 78.6 and 75.9%. Cells ranked without the held-out trial (variant),
     accuracy 22.5, 8.1 and 6.3% and sensitivity 85.3, 69.3 and 64.6%, with the three comparisons
     holding under within-phase Tukey (p = 0.003, 0.002, 0.002).
@@ -257,7 +257,9 @@ outcomes:
   deviations:
   - Assumption, Tukey family reading b, with phases within a group compared by Tukey-Kramer on the
     RM ANOVA's within-subject error (pooled over groups, mice with every phase); under Tukey over
-    all cells neither comparison holds.
+    all cells neither comparison holds. This test has no GG correction and its error is dominated
+    by the 11 Sham mice, so its p-values are far smaller than the paired tests' (0.019, 0.077) and
+    the paper's (0.038, 0.045).
 - claim: fig3f-cross-session-decoder
   outcome: blocked
   blocked_by: data_missing
@@ -338,7 +340,7 @@ outcomes:
   - 4.22
   - 4.86
   notes: All four values within tolerance (code phase cut). No-Recovery above Sham early, p =
-    0.038 within-phase Tukey; late p = 0.054; over all cells or Bonferroni p >= 0.27. Without mouse
+    0.038 within-phase Tukey; late p = 0.054; over all cells or Bonferroni p >= 0.265. Without mouse
     63 p = 0.089 and 0.133. The criterion's clauses do not cover values within tolerance with one
     of two comparisons; the claim holds in part.
   deviations:
@@ -356,7 +358,9 @@ outcomes:
   deviations:
   - Assumption, Tukey family reading b, with phases within a group compared by Tukey-Kramer on the
     RM ANOVA's within-subject error; under Tukey over all cells only the comparison with Sham
-    holds and the outcome would be partially reproduced.
+    holds and the outcome would be partially reproduced. This test has no GG correction and its
+    error is dominated by the 11 Sham mice, so its p-value (0.0013) is far smaller than the paired
+    test's (0.071) and the paper's (0.026).
 - claim: fig5g-sham-reward-zones
   outcome: reproduced
   notebook: reproduce_heiser_2025.ipynb
@@ -594,7 +598,11 @@ verifications:
     agrees: true
     outcome: reproduced
     reason: Cell 27, no between-group comparison reaches p < 0.05 under Tukey (either reading) or
-      Bonferroni, for speed or licks. The closest is healthy speed, Tukey p = 0.052.
+      Bonferroni, for speed or licks. The closest is healthy speed, Tukey p = 0.052. (Problem 7, does
+      not affect a conclusion) posthoc, loc_tests and cell 23 run Tukey tests one-way and treat cells
+      as independent; loc_tests also ignores that in, close and far sum to 100% per mouse; rm_anova
+      drops mice missing a phase, and a random-intercept mixed model stands in for Prism's GG model.
+      All of these are stated as assumptions, and the decisive p-values are far from 0.05.
     response: With the two lost sessions restored, healthy speed has p = 0.047 under Tukey over all
       cells, 0.052 within the phase and 0.157 under Bonferroni, so the outcome rests on the choice
       of test, as the record states (assumed). No change of outcome. (Problem 7) The between-group
@@ -605,7 +613,14 @@ verifications:
     outcome: partially_reproduced
     reason: Cell 21, both readings give 4 No Recovery and 5 Recovery, matching Table S2. Mouse 108
       (early 0.775, late 0.697) falls outside the rule's classes; the paper's own animal_groups.csv
-      gives the same late value of 0.697. One mouse differs.
+      gives the same late value of 0.697. One mouse differs. (Problem 1, affects a conclusion) Two
+      sessions failed on network errors and were dropped without a retry (mouse 83 on 2021-07-24,
+      mouse 90 on 2021-07-30); cell 13 then reports them as Table S2 counts not in the dataset, which
+      reads as a data problem when the files exist in the archive. Mouse 83's lost session is early
+      phase, its early mean is 0.865 against the code's 1.135, and Sham has n = 10 on day 3. Several
+      Recovery comparisons are marginal (p = 0.056, 0.075), so the missing Recovery session may
+      matter. (Problem 6, does not affect a conclusion) Cell 6 prints False for both
+      session_description checks and never explains it; the likely cause is the two failed rows.
     response: No change. (Problem 1) A session that fails on a network error is now tried again,
       and the notebook stops if any still fails; all 295 sessions loaded, and cell 13 no longer
       reports the two lost sessions as missing from the dataset. With mouse 83's session restored,
@@ -829,3 +844,314 @@ verifications:
     response: The VR performance part is now tested, with sex read from each file and checked
       against Table S2. No sex effect (p = 0.57) or sex by time interaction (p = 0.58), and no time
       point differs; the outcome is partially reproduced, the other four measures untested.
+- date: 2026-12-12
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The full executed notebook of the first revision, with its conclusion cells and summary, the
+    helper module, the claims file, the attempt record and the README, with the paper's full text. Its
+    report is transcripts/heiser-2025/verifier-2-report.md. No finding in the record is rated critical,
+    so none was reviewed as one; the verifier would not raise finding-short-position (major) or finding-zone-width
+    (minor) to critical.
+  results:
+  - claim: figs1-spheres-under-window
+    agrees: true
+    outcome: blocked
+    reason: Cell 16, across all 295 files, analysis/ is empty, the only reference images are the mean
+      and correlation images, and the TwoPhotonSeries has shape (0, 0, 0).
+    response: No change.
+  - claim: figs1e-lesion-sphere-correlation
+    agrees: true
+    outcome: blocked
+    reason: Cell 16, across all 295 files, analysis/ is empty, the only reference images are the mean
+      and correlation images, and the TwoPhotonSeries has shape (0, 0, 0).
+    response: No change.
+  - claim: figs1f-region-distribution
+    agrees: true
+    outcome: blocked
+    reason: Cell 16, across all 295 files, analysis/ is empty, the only reference images are the mean
+      and correlation images, and the TwoPhotonSeries has shape (0, 0, 0).
+    response: No change.
+  - claim: fig1e-expert-licking
+    agrees: true
+    outcome: reproduced
+    reason: Cell 28, mean 88.8%, 20 of 20 mice above 60%.
+    response: No change.
+  - claim: fig1f-spheres-performance
+    agrees: true
+    outcome: blocked
+    reason: Cell 16, across all 295 files, analysis/ is empty, the only reference images are the mean
+      and correlation images, and the TwoPhotonSeries has shape (0, 0, 0).
+    response: No change.
+  - claim: fig1g-performance-neural-correlations
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 38, early r = 0.713, 0.819 and 0.528, all with CIs above 0. Two of three metrics hold;
+      firing rate was not tested. Remaining (problem 9), CASCADE not run; the record now describes this
+      honestly, but it still caps fig1g at partial. The cell 0 table's firing rate part blocked, no CASCADE
+      output, contradicts the record, which now says not tested.
+    response: The cell 0 table now says the firing rate part was not tested (no CASCADE output in the
+      files, CASCADE not run), as the record does. CASCADE was not run in this revision either, since
+      the final revision corrects text and adds requested outputs; it remains for a later attempt, and
+      the outcome stays partially reproduced.
+  - claim: figs1h-no-region-effect
+    agrees: true
+    outcome: blocked
+    reason: Cell 16, across all 295 files, analysis/ is empty, the only reference images are the mean
+      and correlation images, and the TwoPhotonSeries has shape (0, 0, 0).
+    response: No change.
+  - claim: figs1g-visual-areas
+    agrees: true
+    outcome: blocked
+    reason: Cell 16, across all 295 files, analysis/ is empty, the only reference images are the mean
+      and correlation images, and the TwoPhotonSeries has shape (0, 0, 0).
+    response: No change.
+  - claim: figs2-transient-motor-deficit
+    agrees: true
+    outcome: blocked
+    reason: Cell 16, across all 295 files, analysis/ is empty, the only reference images are the mean
+      and correlation images, and the TwoPhotonSeries has shape (0, 0, 0).
+    response: No change.
+  - claim: figs2-no-licking-speed-change
+    agrees: true
+    outcome: reproduced
+    reason: Cell 31, healthy speed has p = 0.047 under Tukey over all cells, 0.052 under within-phase
+      Tukey and 0.157 under Bonferroni. The criterion's rests on the choice clause applies, and the record
+      says so. The assumption rests on reading (b) of the Tukey family, which is the claims header's own
+      reading, so it is reasonable.
+    response: No change.
+  - claim: figs2c-open-field
+    agrees: true
+    outcome: blocked
+    reason: Cell 16, across all 295 files, analysis/ is empty, the only reference images are the mean
+      and correlation images, and the TwoPhotonSeries has shape (0, 0, 0).
+    response: No change.
+  - claim: fig1j-fewer-stable-place-cells
+    agrees: true
+    outcome: blocked
+    reason: Cell 16, across all 295 files, analysis/ is empty, the only reference images are the mean
+      and correlation images, and the TwoPhotonSeries has shape (0, 0, 0).
+    response: No change.
+  - claim: fig1l-more-noncoding-cells
+    agrees: true
+    outcome: blocked
+    reason: Cell 16, across all 295 files, analysis/ is empty, the only reference images are the mean
+      and correlation images, and the TwoPhotonSeries has shape (0, 0, 0).
+    response: No change.
+  - claim: fig1k-unstable-unchanged
+    agrees: true
+    outcome: blocked
+    reason: Cell 16, across all 295 files, analysis/ is empty, the only reference images are the mean
+      and correlation images, and the TwoPhotonSeries has shape (0, 0, 0).
+    response: No change.
+  - claim: fig2b-healthy-transitions
+    agrees: true
+    outcome: blocked
+    reason: Cell 16, across all 295 files, analysis/ is empty, the only reference images are the mean
+      and correlation images, and the TwoPhotonSeries has shape (0, 0, 0).
+    response: No change.
+  - claim: fig2c-early-turnover
+    agrees: true
+    outcome: blocked
+    reason: Cell 16, across all 295 files, analysis/ is empty, the only reference images are the mean
+      and correlation images, and the TwoPhotonSeries has shape (0, 0, 0).
+    response: No change.
+  - claim: fig2c-late-reconsolidation
+    agrees: true
+    outcome: blocked
+    reason: Cell 16, across all 295 files, analysis/ is empty, the only reference images are the mean
+      and correlation images, and the TwoPhotonSeries has shape (0, 0, 0).
+    response: No change.
+  - claim: fig2d-sham-class-maintenance
+    agrees: true
+    outcome: blocked
+    reason: Cell 16, across all 295 files, analysis/ is empty, the only reference images are the mean
+      and correlation images, and the TwoPhotonSeries has shape (0, 0, 0).
+    response: No change.
+  - claim: fig2d-stroke-class-loss
+    agrees: true
+    outcome: blocked
+    reason: Cell 16, across all 295 files, analysis/ is empty, the only reference images are the mean
+      and correlation images, and the TwoPhotonSeries has shape (0, 0, 0).
+    response: No change.
+  - claim: figs3-late-partial-recovery
+    agrees: true
+    outcome: blocked
+    reason: Cell 16, across all 295 files, analysis/ is empty, the only reference images are the mean
+      and correlation images, and the TwoPhotonSeries has shape (0, 0, 0).
+    response: No change.
+  - claim: fig3a-outcome-groups
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 22, 4 No-Recovery and 5 Recovery mice. Mouse 108 is late deficit only, so one mouse differs,
+      which is the partial clause. Problem 1, the lost sessions, is resolved; cell 3 needed no retries
+      and processed all 295 sessions, cell 13 says all loaded, and mouse 83's early value is 1.135, equal
+      to the code's (cell 22). Problem 6 is resolved, 295 of 295 match (cell 6).
+    response: No change. The record's round-1 reasons now state problems 1, 6 and 7 in the verifier's
+      words, as it asked.
+  - claim: fig3a-performance-time-course
+    agrees: true
+    outcome: reproduced
+    reason: Cell 25, F(22, 183) = 6.16, p = 4e-13. Day-3 p = 0.0001 and 0.0003.
+    response: No change.
+  - claim: figs1d-lesion-size-outcome
+    agrees: true
+    outcome: blocked
+    reason: Cell 16, across all 295 files, analysis/ is empty, the only reference images are the mean
+      and correlation images, and the TwoPhotonSeries has shape (0, 0, 0).
+    response: No change.
+  - claim: figs1c-sphere-counts
+    agrees: true
+    outcome: blocked
+    reason: Cell 16, across all 295 files, analysis/ is empty, the only reference images are the mean
+      and correlation images, and the TwoPhotonSeries has shape (0, 0, 0).
+    response: No change.
+  - claim: fig3b-stable-place-cells-outcome
+    agrees: true
+    outcome: blocked
+    reason: Cell 16, across all 295 files, analysis/ is empty, the only reference images are the mean
+      and correlation images, and the TwoPhotonSeries has shape (0, 0, 0).
+    response: No change.
+  - claim: fig3d-decoder-healthy-above-chance
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 43, 5 of 6 tests hold. Recovery accuracy has Bonferroni p = 0.089. Problems 2 (zone chance,
+      now 35 bins with empirical chance 44.36%), 4 (artefact ROIs, removing them changes nothing) and
+      5 (held-out trial, shown as a variant) are resolved. The claims header still gives 40 cm zones and
+      a 43.75% chance without saying the decoder uses the code's 33.3 cm borders; the record raises this
+      with the reader.
+    response: No change. The question to a reader on the header's zones is in questions/heiser-2025.yaml.
+  - claim: fig3de-decoder-early-loss
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 46, 3 of 6 values are within tolerance; No-Recovery accuracy 11.38, Sham sensitivity
+      87.95 and Recovery sensitivity 76.45 are outside. Within-phase Tukey p = 0.0081, 0.0085 and 0.0052.
+      Cell 49 says leaving out the artefact ROIs changes no p-value at the third decimal, and the record's
+      notes say the p-values are unchanged; cells 46 and 48 differ by up to 0.0003 (0.0507 to 0.0505,
+      0.0974 to 0.0975, 0.2263 to 0.2260), which can move the third decimal. The conclusion is unaffected.
+      The README does not mark this claim as resting on the post-hoc test, though it is assumed and the
+      summary marks it.
+    response: Cell 49 and the notes now say that leaving out the artefact ROIs moves the p-values by at
+      most 0.0003 and changes no conclusion. The README marks the claim as resting on the post-hoc test.
+      No change of outcome.
+  - claim: fig3de-decoder-recovery-late
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 46, accuracy 22.25 is in tolerance, sensitivity 87.15 is not. Under reading (b) both
+      rises hold (p = 0.0011 and 0.0002). The Tukey-Kramer on the RM error is correct, but has no GG correction
+      and its error is dominated by the 11 Sham mice, so it is much more liberal than the paired tests
+      (0.019 and 0.077; the paper gives 0.038 and 0.045). The record and notebook report all three tests.
+      The README does not mark this claim as resting on the post-hoc test.
+    response: The deviation now says that the RM-error test has no GG correction and gives far smaller
+      p-values than the paired tests and the paper. The README marks the claim as resting on the post-hoc
+      test. No change of outcome.
+  - claim: fig3f-cross-session-decoder
+    agrees: true
+    outcome: blocked
+    reason: Cell 16, across all 295 files, analysis/ is empty, the only reference images are the mean
+      and correlation images, and the TwoPhotonSeries has shape (0, 0, 0).
+    response: No change.
+  - claim: fig4a-periodicity
+    agrees: true
+    outcome: blocked
+    reason: Cell 16, across all 295 files, analysis/ is empty, the only reference images are the mean
+      and correlation images, and the TwoPhotonSeries has shape (0, 0, 0).
+    response: No change.
+  - claim: figs4c-periodicity-not-licking
+    agrees: true
+    outcome: blocked
+    reason: Cell 16, across all 295 files, analysis/ is empty, the only reference images are the mean
+      and correlation images, and the TwoPhotonSeries has shape (0, 0, 0).
+    response: No change.
+  - claim: fig4b-yintercept-consolidation
+    agrees: true
+    outcome: blocked
+    reason: Cell 16, across all 295 files, analysis/ is empty, the only reference images are the mean
+      and correlation images, and the TwoPhotonSeries has shape (0, 0, 0).
+    response: No change.
+  - claim: fig4c-precision-loss
+    agrees: true
+    outcome: blocked
+    reason: Cell 16, across all 295 files, analysis/ is empty, the only reference images are the mean
+      and correlation images, and the TwoPhotonSeries has shape (0, 0, 0).
+    response: No change.
+  - claim: fig4g-similarity-loss
+    agrees: true
+    outcome: blocked
+    reason: Cell 16, across all 295 files, analysis/ is empty, the only reference images are the mean
+      and correlation images, and the TwoPhotonSeries has shape (0, 0, 0).
+    response: No change.
+  - claim: fig4g-sham-drift
+    agrees: true
+    outcome: blocked
+    reason: Cell 16, across all 295 files, analysis/ is empty, the only reference images are the mean
+      and correlation images, and the TwoPhotonSeries has shape (0, 0, 0).
+    response: No change.
+  - claim: fig5b-mean-correlation-unchanged
+    agrees: true
+    outcome: reproduced
+    reason: Cell 53, no comparison has p < 0.05.
+    response: No change.
+  - claim: fig5c-synchronous-pairs-place-cells
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 56, part 2 holds under reading (b); part 1 fails (largest gap at the 87.6th percentile).
+    response: No change.
+  - claim: fig5d-synchronous-place-cell-pairs
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 59, with the Methods' place cells, p = 0.29 and 0.15, and 11.95 is outside 8.3 +- 2.3.
+      In round 1 it said partially reproduced (weak); it now accepts not reproduced, because the claims
+      header makes the Methods' place cells the main reading. The code-parameter variant reproduces it
+      fully (all four values in tolerance, p = 0.029 and 0.0096 under reading b), and in it 3 No-Recovery
+      and 4 Recovery mice have place cells early, which matches Figure S5B's group sizes; this is weak
+      evidence that Figure 5 used the code's place cells. The record puts the question to the authors.
+    response: No change.
+  - claim: figs5b-noncoding-synchronous-pairs
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 62, all four values are in tolerance. Early p = 0.038, late p = 0.054. Cell 63 and the
+      record's notes say that with Tukey over all cells or Bonferroni neither holds (p >= 0.27); cell
+      62 prints Bonferroni late p = 0.2650, so the bound should be 0.265. The README does not mark this
+      claim as resting on the post-hoc test.
+    response: Cell 63 and the notes now give p >= 0.265. The README marks the claim as resting on the
+      post-hoc test. No change of outcome.
+  - claim: fig5e-spatial-synchrony-decline
+    agrees: true
+    outcome: reproduced
+    reason: Cell 65, vs Sham p = 0.0004; healthy to early p = 0.0013 (RM error). The RM-error test is
+      much more liberal than the paired test, p = 0.0013 against paired 0.071 (the paper gives 0.026);
+      the record and notebook report all three tests, so the dependence is visible.
+    response: The deviation now says that the RM-error test has no GG correction and gives a far smaller
+      p-value than the paired test and the paper. No change of outcome.
+  - claim: fig5g-sham-reward-zones
+    agrees: true
+    outcome: reproduced
+    reason: Cell 68, reading (c), far 22.85 and in 48.59 are in tolerance; in > far at p < 0.001. Remaining
+      (problem 10), reading (c) reproduces this claim, while under fig5g-recovery only reading (a) gives
+      the pattern; no single reading supports both. Under consistent reading (a), with either zone width,
+      both claims are partial (cells 68 and 71).
+    response: No change. The notes give each reading's result, and how close is defined is among the questions
+      to the authors (findings).
+  - claim: fig5g-recovery-close-fields
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 71, reading (a), far 20.48 is outside 16.1 +- 2.9; all the comparisons hold. No single
+      fig5g reading supports both claims (problem 10).
+    response: No change; see fig5g-sham-reward-zones.
+  - claim: figs6-reward-distance-stability
+    agrees: true
+    outcome: blocked
+    reason: Cell 16, across all 295 files, analysis/ is empty, the only reference images are the mean
+      and correlation images, and the TwoPhotonSeries has shape (0, 0, 0).
+    response: No change.
+  - claim: figs5a-distance-synchrony
+    agrees: true
+    outcome: reproduced
+    reason: Cell 74, r = -0.032.
+    response: No change.
+  - claim: figs8-no-sex-difference
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 77, sex effect p = 0.571, sex by time p = 0.580, no time point differs. The other four
+      measures were not tested. Problem 8 is resolved.
+    response: No change.

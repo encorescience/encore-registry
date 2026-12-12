@@ -15,12 +15,12 @@ CASCADE spike rates, no histology and no sensorimotor tests.
 | No group difference in licks per trial or running speed | Reproduced (rests on the post-hoc test) |
 | Task performance correlates with place cell ratio, stability, firing rate | Partially reproduced |
 | Within-session decoder above chance in the healthy condition | Partially reproduced |
-| Decoder accuracy and sensitivity lower early after stroke | Partially reproduced |
-| Decoder recovers late in Recovery mice | Partially reproduced |
+| Decoder accuracy and sensitivity lower early after stroke | Partially reproduced (rests on the post-hoc test) |
+| Decoder recovers late in Recovery mice | Partially reproduced (rests on the post-hoc test) |
 | Mean pairwise correlation does not differ between groups | Reproduced |
 | Highly synchronous pairs are mostly place cells | Partially reproduced |
 | Fewer synchronous place cell pairs in No-Recovery mice early | Not reproduced |
-| More synchronous noncoding pairs in No-Recovery mice | Partially reproduced |
+| More synchronous noncoding pairs in No-Recovery mice | Partially reproduced (rests on the post-hoc test) |
 | Spatial synchrony declines in No-Recovery mice early | Reproduced (rests on the post-hoc test) |
 | Synchronous place cells of sham mice in reward zones | Reproduced |
 | Synchronous place cells of Recovery mice close to reward zones late | Partially reproduced |
