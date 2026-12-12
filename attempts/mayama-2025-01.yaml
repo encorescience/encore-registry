@@ -1,0 +1,277 @@
+schema_version: 3
+id: mayama-2025-01
+datasets:
+- archive: dandi
+  id: "001611"
+  version: 0.260611.0634
+  doi: 10.48324/dandi.001611/0.260611.0634
+  relation: primary
+paper: doi:10.48550/arxiv.2510.04084
+date: 2026-12-12
+entry: mayama-2025
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/49003918749
+inputs:
+- what: The paper's Source Data (SourceData.xlsx, one sheet per figure panel), used as the reference
+    values of the link claim and, beside the claims, to compare the recomputed curves (Fig. 2b to
+    3g).
+  source: https://github.com/yunipoke/Bridging_integrated_information_theory_and_the_free_energy_principle_in_living_neuronal_networks
+    at commit 17fdaeeba34f6f99c6a1f9848aa61aef6d812d1c
+- what: The paper's analysis code (Fig2c-d.py, Fig3.py, Fig4.py, utils.py), read for the method
+    details the helper transcribes; no data are taken from it.
+  source: https://github.com/yunipoke/Bridging_integrated_information_theory_and_the_free_energy_principle_in_living_neuronal_networks
+    at commit 17fdaeeba34f6f99c6a1f9848aa61aef6d812d1c
+- what: The complex-extraction code the paper uses (HPC.m, coreness.m), read to time the
+    hierarchical min-cut partition; it was not run.
+  source: https://github.com/JunKitazono/BidirectionallyConnectedCores at commit 133c7edb
+outcomes:
+- claim: sourcedata-link
+  outcome: reproduced
+  notebook: reproduce_mayama_2025.ipynb
+  output: claim:sourcedata-link
+  notes: Under reading (b) of M2 (the code's rule for preferring electrodes) each of the 27 dandiset
+    experiments matches the Source Data experiment of the same number in all 100 sessions, for both
+    the network IQR (largest relative difference 2.1e-05) and the session Bayesian surprise
+    (largest 5.1e-05); the pairs are one to one and 27 of 27 agree. The EXP number in each file's
+    identifier is the paper's experiment number. Under reading (a), the Methods' rule, only 4
+    experiments agree and the pairs are not one to one, so the paper's numbers used the code's
+    rule.
+- claim: fig2b-psth-peak
+  outcome: reproduced
+  notebook: reproduce_mayama_2025.ipynb
+  output: claim:fig2b-psth-peak
+  notes: Under reading (a), all recorded electrodes, the PSTH equals the Source Data curve
+    (correlation 1.000 in every state). The largest value of each stimulated curve over 10 to 979
+    ms is at 10 ms; the late maxima, after the minimum over 10 to 100 ms, are at 96 ms for (1,0),
+    112 ms for (0,1) and 53 ms for (1,1), so (1,0) and (0,1) lie inside 90 to 220 ms. Under
+    reading (b), the preferring electrodes, they are at 96, 112 and 101 ms (correlation with the
+    Source Data 0.993 to 1.000).
+- claim: preferring-electrode-counts
+  outcome: reproduced
+  notebook: reproduce_mayama_2025.ipynb
+  output: claim:preferring-electrode-counts
+  measured:
+  - 352.0
+  - 353.1
+  - 287.7
+  notes: Under reading (b) the means are 352.0 (SD 366.1) s(1)-preferring and 353.1 (SD 354.1)
+    s(2)-preferring electrodes. Non-preferring or inactive are 287.7 (SD 317.0) when the total is
+    the electrode table, recorded electrodes plus the 32 stimulation electrodes (mean 992.9, the
+    criterion's "about 993"); with only the units in the files (mean 960.9) it is 255.7, outside
+    the tolerance. Under reading (a) the preferring means are 470.7 and 489.9, outside the
+    tolerance.
+  deviations:
+  - The files hold no units for the 32 stimulation electrodes. They are counted as inactive, so
+    that the total is the electrode table (units plus stimulation electrodes), the total of about
+    993 the criterion states; the count over units alone is shown.
+- claim: fig2c-kld-increase
+  outcome: reproduced
+  notebook: reproduce_mayama_2025.ipynb
+  output: claim:fig2c-kld-increase
+  measured: 7613
+  notes: 7,613 electrodes have a finite KLD in every session. The change from session 1 to session
+    100 has median 0.0605 (mean 0.134, positive in 4,918), Wilcoxon p = 2.66e-144. The mean-change
+    curve equals the Source Data.
+- claim: fig2d-s1-selective-growth
+  outcome: reproduced
+  notebook: reproduce_mayama_2025.ipynb
+  output: claim:fig2d-s1-selective-growth
+  notes: Under reading (b) the session-100 change of s(1)-preferring electrodes is 1.334 spikes per
+    trial with s(1) = 1 and 0.339 with s(1) = 0 (the Source Data values), larger in 22 of 27
+    experiments, Wilcoxon p = 0.00247. Under reading (a), 1.306 against 0.315, p = 0.00125.
+- claim: fig3bcd-vfe-down-bs-acc-up
+  outcome: reproduced
+  notebook: reproduce_mayama_2025.ipynb
+  output: claim:fig3bcd-vfe-down-bs-acc-up
+  notes: Under reading (b), session 100 against session 1, VFE mean change -64.24 (p = 0.0014),
+    Bayesian surprise +29.45 (p = 0.0006), accuracy +93.69 (p = 1.5e-08); accuracy rises more than
+    surprise. The mean-change curves equal the Source Data to within 4e-4. Under reading (a) the
+    same directions with p = 0.0017, 0.00067 and 1.5e-08.
+- claim: fig3e-source-specific-surprise
+  outcome: reproduced
+  notebook: reproduce_mayama_2025.ipynb
+  output: claim:fig3e-source-specific-surprise
+  measured:
+  - 1712
+  - 1487
+  notes: Under reading (b), s(1) surprise exceeds s(2) surprise in (1,0) trials in 1,712 of 2,700
+    sessions (binomial p = 1.6e-44), and s(2) exceeds s(1) in (0,1) trials in 1,487 (p = 1.5e-07);
+    there are no ties. Under reading (a), 1,705 (p = 7.2e-43) and 1,363 (p = 0.63), so the (0,1)
+    part fails under the Methods' rule.
+- claim: fig3fg-iqr-tracks-surprise
+  outcome: reproduced
+  notebook: reproduce_mayama_2025.ipynb
+  output: claim:fig3fg-iqr-tracks-surprise
+  measured: 0.777
+  notes: Under reading (b) the pooled Spearman rho is 0.777 [0.679, 0.848], p = 4.4e-22, Q = 626.8,
+    I2 = 95.9, tau2 = 0.298, rho positive in 27 of 27 experiments. Under reading (a) 0.766 [0.660,
+    0.841], p = 6.2e-20.
+- claim: fig4b-phi-final-increase
+  outcome: blocked
+  blocked_by: too_large
+  notebook: reproduce_mayama_2025.ipynb
+  output: too-large-phi
+  notes: Needs the pairwise PhiR matrix of all preferring electrodes (30 to 972 per experiment) for
+    each of 2,700 sessions and 7 scales, and the hierarchical min-cut partition of each of the
+    18,900 graphs. On this runner PhiR at the 7 scales for one session of EXP4 (972 electrodes)
+    took 32.1 s (the vectorised computation agrees with the paper's per-pair loop to 1.7e-18), so
+    PhiR alone is estimated at 15.2 h. One minimum cut of that graph took 49.6 s and split off a
+    single vertex; the partition needs about n - 1 such cuts, estimated at 3.4 h for that one graph.
+    Nothing beyond the timing was run.
+- claim: figs4-phi-hill-shaped
+  outcome: blocked
+  blocked_by: too_large
+  notebook: reproduce_mayama_2025.ipynb
+  output: too-large-phi
+  notes: Needs Phi_mc per session; blocked as fig4b-phi-final-increase (PhiR alone about 15.2 h, the
+    min-cut partition about 3.4 h for one of 18,900 graphs).
+- claim: fig4c-hill-at-each-tau
+  outcome: blocked
+  blocked_by: too_large
+  notebook: reproduce_mayama_2025.ipynb
+  output: too-large-phi
+  notes: Needs Phi_mc per session at each scale; blocked as fig4b-phi-final-increase.
+- claim: fig4d-main-complex-size-hill
+  outcome: blocked
+  blocked_by: too_large
+  notebook: reproduce_mayama_2025.ipynb
+  output: too-large-phi
+  notes: Needs the main complexes of each session's graph; blocked as fig4b-phi-final-increase.
+- claim: fig4ef-phi-scales-with-size
+  outcome: blocked
+  blocked_by: too_large
+  notebook: reproduce_mayama_2025.ipynb
+  output: too-large-phi
+  notes: Needs Phi_mc and main-complex size; blocked as fig4b-phi-final-increase.
+- claim: fig4gh-iqr-tracks-coreness
+  outcome: blocked
+  blocked_by: too_large
+  notebook: reproduce_mayama_2025.ipynb
+  output: too-large-phi
+  notes: Needs the coreness of each vertex, from all complexes of each graph; blocked as
+    fig4b-phi-final-increase. The electrode IQR it uses is computed by the helper.
+- claim: fig4i-iqr-inside-main-complex
+  outcome: blocked
+  blocked_by: too_large
+  notebook: reproduce_mayama_2025.ipynb
+  output: too-large-phi
+  notes: Needs the main complex of each session; blocked as fig4b-phi-final-increase.
+- claim: fig5ab-phi-vfe-weak-positive
+  outcome: blocked
+  blocked_by: too_large
+  notebook: reproduce_mayama_2025.ipynb
+  output: too-large-phi
+  notes: Needs Phi_mc; blocked as fig4b-phi-final-increase. The session VFE it is correlated with
+    is computed (fig3bcd-vfe-down-bs-acc-up).
+- claim: fig5cd-phi-bayesian-surprise
+  outcome: blocked
+  blocked_by: too_large
+  notebook: reproduce_mayama_2025.ipynb
+  output: too-large-phi
+  notes: Needs Phi_mc; blocked as fig4b-phi-final-increase. The session Bayesian surprise is
+    computed and equals the Source Data.
+- claim: fig5ef-phi-accuracy-weak-positive
+  outcome: blocked
+  blocked_by: too_large
+  notebook: reproduce_mayama_2025.ipynb
+  output: too-large-phi
+  notes: Needs Phi_mc; blocked as fig4b-phi-final-increase.
+- claim: fig5-surprise-strongest
+  outcome: blocked
+  blocked_by: too_large
+  notebook: reproduce_mayama_2025.ipynb
+  output: too-large-phi
+  notes: Depends on fig5ab-phi-vfe-weak-positive, fig5cd-phi-bayesian-surprise and
+    fig5ef-phi-accuracy-weak-positive, which are blocked as too large.
+- claim: tables1-regressions
+  outcome: blocked
+  blocked_by: too_large
+  notebook: reproduce_mayama_2025.ipynb
+  output: too-large-phi
+  notes: Regresses Phi_mc on Bayesian surprise and accuracy; blocked as fig4b-phi-final-increase.
+- claim: figs2-surprise-coefficients-positive
+  outcome: blocked
+  blocked_by: too_large
+  notebook: reproduce_mayama_2025.ipynb
+  output: too-large-phi
+  notes: Needs Phi_mc; blocked as fig4b-phi-final-increase.
+- claim: figs3-accuracy-coefficients-weaker
+  outcome: blocked
+  blocked_by: too_large
+  notebook: reproduce_mayama_2025.ipynb
+  output: too-large-phi
+  notes: Depends on figs2-surprise-coefficients-positive and needs Phi_mc; blocked as
+    fig4b-phi-final-increase.
+- claim: fig5gh-coreness-contrast-tracks-surprise-contrast
+  outcome: blocked
+  blocked_by: too_large
+  notebook: reproduce_mayama_2025.ipynb
+  output: too-large-phi
+  notes: Needs the coreness of each vertex; blocked as fig4b-phi-final-increase.
+- claim: theory-shared-critical-mode
+  outcome: reproduced
+  notebook: reproduce_mayama_2025.ipynb
+  output: claim:theory-shared-critical-mode
+  notes: In a random 8-unit model scaled so that the dominant eigenvalue of M runs from 0.5 to
+    0.998, the mode sums of the susceptibility, of B and of the Lyapunov covariance, and the atomic
+    Phi from the Gaussian KL, agree with the direct forms to at most 6e-12. (1 - lambda*) B goes
+    from 1.93e-04 to 5.80e-05 against A*/2 = 5.72e-05, (1 - lambda*) Phi_atom to 0.255 against
+    1/4, and B / (2 A* Phi_atom) to 0.993; B and Phi_atom rise together (Spearman rho 1.0 over the
+    scales). This checks the algebra in one model, not the cultures.
+  deviations:
+  - The claim is a derivation with no data; it is checked numerically on a random symmetric
+    coupling matrix with a weak field (the claim's seed), as the criterion allows.
+- claim: theory-hill-shaped-eigenvalue
+  outcome: reproduced
+  notebook: reproduce_mayama_2025.ipynb
+  output: claim:theory-hill-shaped-eigenvalue
+  notes: In the one-dimensional example lambda = J(1 - m^2) increases at every step up to J = 1
+    (largest 0.9992 at J = 1.0) and decreases at every step above it (0.394 at J = 1.5, 0.0054 at
+    J = 4), staying below 1; the Supplementary Note's derivative on the ordered branch agrees with
+    the numerical one to 2e-4. The plateau of a learning trajectory with many units is not checked.
+  deviations:
+  - The claim is a derivation with no data; it is checked on the Supplementary Note's
+    one-dimensional example, as the criterion allows.
+findings:
+- kind: metadata_error
+  about: data
+  severity: minor
+  notebook: reproduce_mayama_2025.ipynb
+  output: finding-times-in-ms
+  versions:
+  - 0.260611.0634
+  statement: The trial start and stop times and the spike times are in milliseconds (trial starts
+    1000 apart, spike times up to 262,128 in sessions of 256 one-second trials), while the trial
+    table describes start_time as "in seconds" and NWB defines spike_times in seconds.
+- kind: metadata_error
+  about: data
+  severity: minor
+  notebook: reproduce_mayama_2025.ipynb
+  output: finding-subject-age
+  versions:
+  - 0.260611.0634
+  statement: The subject age is P0D (reference birth) for cultures made from E18 embryonic cortex
+    and recorded at 8 to 35 days in vitro; the days in vitro are given only in the subject
+    description.
+- kind: code_mismatch
+  statement: Methods 5.3 classify electrodes as s(1)- or s(2)-preferring by the sign of the
+    difference between their mean responses in (1,0) and (0,1) trials. The paper's code
+    (Fig2c-d.py) also drops electrodes whose mean response is 0 in any session, and the paper's
+    numbers follow the code. The Methods' rule gives 470.7 and 489.9 preferring electrodes, not
+    352.0 and 353.1, matches the Source Data in 4 of 27 experiments, and loses the (0,1) result of
+    Figure 3e (p = 0.63).
+- kind: other
+  about: paper
+  statement: The 287.7 non-preferring or inactive electrodes of Methods 5.3 count the 32
+    stimulation electrodes, which the Methods say were excluded from the recordings. The files hold
+    on average 960.9 recorded electrodes; 352.0 + 353.1 + 287.7 = 992.8, the recorded electrodes
+    plus the 32 stimulation electrodes, and over recorded electrodes alone the count is 255.7.
