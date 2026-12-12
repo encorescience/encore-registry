@@ -1,0 +1,831 @@
+# Claims for Mayama, Akita, Shimizu, Takano & Takahashi, "Bridging integrated information theory
+# and the free-energy principle in living neuronal networks", arXiv preprint,
+# doi:10.48550/arxiv.2510.04084, on dandiset 001611.
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-12,
+# protocol pilot-20 as stated in docs/protocol.md (Reader, steps 1 to 4).
+#
+# Text read. The arXiv preprint, from its PDF as extracted text (paper/10.48550-arxiv.2510.04084.txt).
+# The file header says "arXiv v1", but the page stamp of the text reads "arXiv:2510.04084v2
+# [q-bio.NC] 29 Jul 2026", so the text is version 2. It holds the main text, the Methods (sections
+# 5.1 to 5.12), the Data and Code availability statements and the Supporting Information (Table S1,
+# Figures S1 to S4 with their legends, and the Supplementary Note on the Ising neural Bayesian
+# model). No figure page was opened; no number below is read from a figure.
+#
+# Code read. (1) The paper's analysis code, github.com/yunipoke/Bridging_integrated_information_
+# theory_and_the_free_energy_principle_in_living_neuronal_networks, commit 17fdaeeb (2026-06-10;
+# archived as Zenodo doi:10.5281/zenodo.20625936, v1.3). Python scripts Fig2b.py (PSTH plot),
+# Fig2c-d.py (response KLD, preferring electrodes, s(1)-on/off responses), Fig3.py (reverse
+# engineering of VFE, Bayesian surprise and accuracy; response IQR; Fig. 3 statistics), Fig4.py
+# (pairwise PhiR, normalisation of the min-cut values, main-complex size, coreness, IQR inside and
+# outside the main complex), Fig5.py (correlations, contrasts, regressions of Table S1 and Figs.
+# S1 to S4), utils.py (meta-analysis, first-against-last-session test, IQR, mutual information) and
+# SourceData.xlsx (one sheet per figure panel, Fig2b to FigS4). The code starts from derivatives
+# (neuronal_responses.npy, psth.npy, pref_spike_series) whose making from the spikes is not
+# published; the panel letters inside Fig4.py run one ahead of the paper's (its "Fig4c" is the
+# paper's Fig. 4b, and so on to "Fig4j" for Fig. 4i), while the sheets of SourceData.xlsx carry the
+# paper's letters. (2) For complex extraction the paper uses github.com/JunKitazono/
+# BidirectionallyConnectedCores (MATLAB, commit 133c7edb, 2025-05-13; HPC.m finds complexes and main
+# complexes by hierarchical min-cut partitioning, coreness.m gives each vertex the largest min-cut
+# weight of the complexes holding it). The paper's script that calls it on the PhiR matrices is not
+# published; Fig4.py loads its outputs (Phi_R_mc_multitemporal, coreness_multitemporal,
+# inside_main_complex_multitemporal).
+#
+# Data the paper used, as it reports them. Dissociated cortical cultures from E18 Wistar rat embryos
+# (sex not determined) on MaxOne HD-MEAs (26,400 electrodes, up to 1,024 recorded at 20 kHz); 12
+# cultures, 27 experiments, mean 18.4 +/- 6.96 DIV; experiments with severe noise were excluded
+# before analysis. The 32 electrodes with the largest spike amplitudes stimulated (odd amplitude
+# ranks carry o(1) to o(16), even ranks o(17) to o(32)); up to 992 other electrodes recorded. Two
+# hidden binary sources s(1), s(2), each Bernoulli 0.5 per trial; o(1) to o(16) carry s(1) with
+# probability 0.75 and s(2) with 0.25, o(17) to o(32) the reverse; each observation equal to 1 is a
+# biphasic pulse (positive first, 350 mV, 200 us). One experiment is 100 sessions of 256 trials at 1-s
+# intervals with 244 s of rest between sessions; all 2,700 sessions are analysed. Spikes were
+# detected after a 300 to 3000 Hz Butterworth band-pass at 5 SD below zero. Measured variables are
+# the spike times of each recorded electrode, the stimulation times and electrodes, and per trial the
+# two hidden source states and 32 observations. The dandiset's description says it holds the detected
+# spikes of 100 sessions for each of 27 experiments (2,700 files), with stimulation times,
+# stimulation electrodes and recorded electrodes. The paper's derivatives (neuronal responses, PSTH,
+# KLD, preferring electrodes, VFE, Bayesian surprise, accuracy, PhiR matrices, main-complex
+# membership, coreness) are on Zenodo, doi:10.5281/zenodo.19901678 and doi:10.5281/zenodo.20625764;
+# no claim needs them, but they can be used to check intermediate steps.
+#
+# Methods shared by the claims (each criterion names those it uses).
+#   M1. Evoked response r of an electrode in a trial is its spike count 10 to 300 ms after the
+#       stimulation (Methods 5.3). Trials are grouped by state, (s(1), s(2)) in (0,0), (1,0), (0,1),
+#       (1,1).
+#   M2. Preferring electrodes, per experiment (Methods 5.3). The mean r over all (1,0) trials of
+#       all 100 sessions minus the mean over all (0,1) trials; above 0 is s(1)-preferring, below 0
+#       s(2)-preferring. Open detail P. The code (Fig2c-d.py) also drops electrodes whose mean r over
+#       all trials of a session is 0 in any session. Readings (a) the Methods' rule alone (main, as
+#       the Methods come first), (b) the code's rule. Every claim that uses preferring electrodes is
+#       run under both.
+#   M3. FEP quantities (Methods 5.5, settled by Fig3.py). Per trial, x1 and x2 are the mean r over
+#       the s(1)- and s(2)-preferring electrodes; from each state's trials the state's session-1 mean
+#       is subtracted, then each session's mean shift from session 1 (the trend), then the values are
+#       z-scored over all sessions and trials, mapped by x/2 + 1/2 and clipped to [0, 1]. phi = ln of
+#       the mean x (and of 1 minus it) over sessions 1 to 10 for those sessions, and over the
+#       previous session for later ones. W1, W0 are logit of Hebbian sums with a prior of 3000/2 over
+#       3000 per entry, accumulated over the previous sessions only. Bayesian surprise, accuracy and
+#       VFE (surprise minus accuracy) per trial and source with eps = 1e-6 in the logs; a session's
+#       value is the sum over its 256 trials and both sources.
+#   M4. Response IQR (Methods 5.6, Fig3.py and Fig4.py). Network IQR per session, the IQR of x1 over
+#       the trials of each state (raw mean counts, before M3's normalisation), averaged over the 4
+#       states, the same for x2, and the two averaged. Electrode IQR, the IQR of the electrode's r
+#       over each state's trials, averaged over the 4 states.
+#   M5. PhiR graphs (Methods 5.7 and 5.8, settled by Fig4.py). Only stimulated trials ((s(1),
+#       s(2)) not (0,0)). Spikes of each preferring electrode at 1 ms in 10 to 300 ms (290 bins).
+#       For tau in 1, 2, 4, 8, 16, 32, 64 ms, sliding windows of width tau (step 1 ms), the window's
+#       spike sum binarised as above the electrode's median over all windows and trials of the
+#       session; transitions from each window to the next adjacent one (T - 2 tau + 1 per trial),
+#       pooled over trials into a 4 x 4 transition matrix per pair (rows never visited set to 0.25);
+#       PhiR = I(joint past; joint future) - I(X) - I(Y) + the minimum of the four single-pair
+#       mutual informations, natural logarithm.
+#   M6. Complexes (Methods 5.8). Min-cut weight Phi_mc of a vertex set; complexes and main
+#       complexes as defined there, found with HPC.m; per session and tau the largest Phi_mc of the
+#       main complexes, divided by the number of edges n(n - 1)/2 (n preferring electrodes); the
+#       session's Phi_mc is the maximum over tau; main-complex size (vertices in that main complex
+#       over n) and coreness (coreness.m, divided by n(n - 1)/2) at that tau. Open detail C. The
+#       script feeding HPC.m is not published; PhiR can be negative in principle and a min cut needs
+#       non-negative weights. Readings (a) PhiR as computed, (b) negative PhiR set to 0. Both are run
+#       where the graph has negative weights.
+#   M7. Change across sessions (utils.plot_session_transitions). Curves are the mean over the 27
+#       experiments of the change from session 1; the "final session" test is a two-sided Wilcoxon
+#       signed-rank test of session 100 against session 1 over the 27 experiments.
+#   M8. Meta-analysis (Methods 5.10, utils.forest_plot). Per experiment a Spearman rho over the 100
+#       sessions; Fisher z with variance (1 + rho^2/2)/(n - 3), n = 100; DerSimonian-Laird tau^2;
+#       random-effects pooled z, two-sided Z-test, back-transformed with tanh; Q and I^2 as in
+#       utils.forest_plot. Regression coefficients are pooled the same way with their squared
+#       standard errors (utils.forest_plot_beta).
+#   M9. Regressions (Methods 5.9, Fig5.py). Within each experiment, OLS with intercept of the
+#       z-scored session Phi_mc on z-scored Bayesian surprise and/or accuracy, with or without the
+#       z-scored session index t (z-scored by its own mean and SD over 1 to 100); the hill test
+#       regresses on t and t^2, where t^2 is the square of the z-scored t.
+#
+# Data from outside the dandiset. None of the claims needs outside data, except the link claim,
+# which compares with the paper's SourceData.xlsx in the code repository at commit 17fdaeeb, and the
+# two theory claims, which are derivations and use no data.
+schema_version: 2
+paper: doi:10.48550/arxiv.2510.04084
+claims:
+- id: sourcedata-link
+  kind: link
+  statement: The 27 experiments of the dandiset are those of the paper, and the session-wise
+    network response IQR and Bayesian surprise computed from them agree with the values the paper
+    deposited in its Source Data.
+  source: Data availability; Code availability; SourceData.xlsx, sheet Fig3f, in the paper's code
+    repository at commit 17fdaeeb
+  data: with_inputs
+  criterion: The values of sheet Fig3f (experiment, session, resp_iqr, bs) are the comparison.
+    Network IQR (M4) and session Bayesian surprise (M3) are computed for each experiment of the
+    dandiset under preferring-electrode readings (a) and (b) of M2. Each dandiset experiment is
+    paired with the Source Data experiment whose 100 IQR values it matches best (the experiment
+    numbering is not given; Fig2b.py to Fig5.py number experiments by the sorted names of their
+    derivative folders). The link holds (reproduced) when, under one reading, the 27 pairs are one
+    to one and, for at least 25 of them, both IQR and Bayesian surprise agree within 1% in at least
+    95 of the 100 sessions; partially reproduced when 14 to 24 experiments agree; not reproduced
+    otherwise. These thresholds are set here (the paper gives none) to absorb rounding. The reading
+    under which the values match is reported, as it tells which rule of M2 the paper's numbers used.
+- id: fig2b-psth-peak
+  statement: Spike counts after stimulation, averaged over sessions, electrodes and experiments,
+    peak at about 100 to 200 ms, which fixes the 10 to 300 ms evoked-response window.
+  source: Figure 2b; Results, Perceptual inference by neuronal networks, paragraph 1; Methods 5.3
+  quote: Across electrodes and experiments, spike counts peaked around 100-200 ms post-stimulation;
+    thus, the number of spikes within a 10-300 ms window was defined as the evoked response
+  criterion: Per state, the PSTH at 1 ms bins from 10 to 980 ms after stimulation (the range
+    Fig2b.py plots), averaged over sessions and electrodes within an experiment and then over the 27
+    experiments, as in Fig2b.py. The PSTH's electrodes are open (psth.npy is made by unpublished
+    code). Readings (a) all recorded electrodes, (b) the preferring electrodes (M2). Reproduced when,
+    under one reading, the peak of the curve for each stimulated state lies between 100 and 200 ms.
+- id: preferring-electrode-counts
+  statement: Per experiment there were on average 352.0 s(1)-preferring, 353.1 s(2)-preferring and
+    287.7 non-preferring or inactive electrodes (n = 27).
+  source: Methods 5.3, paragraph 2
+  quote: The numbers of s(1)-preferring, s(2)-preferring, and nonpreferring/inactive electrodes were
+    352.0 ± 359.3, 353.1 ± 347.5, and 287.7 ± 311.0, respectively (n = 27)
+  expected:
+  - quantity: mean number of s(1)-preferring electrodes per experiment
+    value: 352.0
+    tolerance: 35.2
+  - quantity: mean number of s(2)-preferring electrodes per experiment
+    value: 353.1
+    tolerance: 35.3
+  - quantity: mean number of non-preferring or inactive electrodes per experiment
+    value: 287.7
+    tolerance: 28.8
+  criterion: Electrodes classified by M2; non-preferring or inactive are the recorded electrodes
+    that are not preferring (the three counts add to about 993, the number recorded). Tolerances
+    are 10% of the means; the paper's SDs (359.3, 347.5, 311.0) describe the spread over
+    experiments and would admit any value, so they are not used. Reproduced when all three means
+    are within tolerance under one reading of M2 (a or b); the reading is reported.
+- id: fig2c-kld-increase
+  statement: Across electrodes, the KL divergence between the evoked spike-count distributions of
+    (1,0) and (0,1) trials increased significantly from the first to the final session.
+  source: Figure 2c; Results, Perceptual inference by neuronal networks, paragraph 2; Methods 5.4
+  quote: KLD significantly increased in the final session (Wilcoxon signed-rank test; final session,
+    n = 7,613 electrodes from 27 experiments, ****p = 2.7 × 10−144 < 0.001)
+  statistics:
+  - test: Wilcoxon signed-rank test
+    p: 2.7e-144
+    n: 7,613 electrodes from 27 experiments
+  expected:
+  - quantity: electrodes with a finite KLD in every session, over 27 experiments
+    value: 7613
+    tolerance: 761
+  criterion: As in Fig2c-d.py and Methods 5.4. Per experiment, session and recorded electrode,
+    lambda(1,0) and lambda(0,1) are the session's mean evoked counts (M1) in (1,0) and (0,1)
+    trials, and KLD = lambda(1,0) ln(lambda(1,0)/lambda(0,1)) + lambda(0,1) - lambda(1,0).
+    Electrodes with a zero lambda in any session are left out (the paper's "converged"
+    electrodes). The change of KLD from session 1 to session 100, pooled over the electrodes of all
+    experiments, is tested against zero by a two-sided Wilcoxon signed-rank test. Reproduced when
+    the median change is positive with p < 0.001 and the electrode count is within tolerance;
+    partially reproduced when the increase is significant but the count is outside tolerance.
+- id: fig2d-s1-selective-growth
+  statement: In s(1)-preferring electrodes, the mean evoked response grew more from the first to
+    the final session in trials with s(1) = 1 than in trials with s(1) = 0.
+  source: Figure 2d; Results, Perceptual inference by neuronal networks, paragraph 2
+  quote: Responses when s(1) = 1 grew significantly more than those when s(1) = 0 (Wilcoxon
+    signed-rank test; final session, n = 27, ***p = 2.5 × 10−3 < 0.005)
+  statistics:
+  - test: Wilcoxon signed-rank test
+    p: 2.5e-3
+    n: 27 experiments
+  criterion: As in Fig2c-d.py. Per experiment and session, the mean evoked count (M1) over the
+    s(1)-preferring electrodes (M2) and over trials with s(1) = 1 (states (1,0) and (1,1)), and over
+    trials with s(1) = 0; each minus its session-1 value. Session-100 changes with s(1) = 1 against
+    s(1) = 0, two-sided Wilcoxon signed-rank test over the 27 experiments. Reproduced when the
+    s(1) = 1 change is larger with p < 0.05 under the reading of M2 used (both are reported).
+  depends_on:
+  - preferring-electrode-counts
+- id: fig3bcd-vfe-down-bs-acc-up
+  statement: Across sessions variational free energy decreased while Bayesian surprise and accuracy
+    increased, each significantly by the final session; accuracy increased more than Bayesian
+    surprise, so VFE (surprise minus accuracy) fell.
+  source: Figure 3b to 3d; Results, Canonical neural network and variational Bayesian inference,
+    paragraph 1
+  quote: Across experiments, VFE decreased, whereas both Bayesian surprise and accuracy increased
+    significantly (Fig.3b-3d) ... Since accuracy increased more strongly than Bayesian surprise,
+    VFE-which is the latter minus the former-decreased across sessions
+  statistics:
+  - about: VFE, session 100 against session 1
+    test: Wilcoxon signed-rank test
+    p: 1.4e-3
+    n: 27 experiments
+  - about: Bayesian surprise, session 100 against session 1
+    test: Wilcoxon signed-rank test
+    p: 6.0e-4
+    n: 27 experiments
+  - about: accuracy, session 100 against session 1
+    test: Wilcoxon signed-rank test
+    p: 1.5e-8
+    n: 27 experiments
+  criterion: Session VFE, Bayesian surprise and accuracy by M3; each tested by M7. Reproduced when
+    VFE falls and both Bayesian surprise and accuracy rise from session 1 to session 100, each with
+    p < 0.05 by the Wilcoxon test, under one reading of M2; partially reproduced when two of the
+    three hold. The mean changes of the three and the p-values are reported.
+  depends_on:
+  - preferring-electrode-counts
+- id: fig3e-source-specific-surprise
+  statement: Bayesian surprise is selectively larger for the source that is currently on, the s(1)
+    component in (1,0) trials and the s(2) component in (0,1) trials.
+  source: Figure 3e; Results, Canonical neural network and variational Bayesian inference,
+    paragraph 1
+  quote: For (1, 0), the s(1) Bayesian surprise was significantly greater than the s(2) Bayesian
+    surprise (two-sided binomial test on the sign of paired differences; k = 1,712, n = 2,700, p =
+    1.6 × 10−44). Conversely, for (0, 1), the s(2) Bayesian surprise was significantly greater
+    (k = 1,487, n = 2,700, p = 1.5 × 10−7)
+  statistics:
+  - about: (1,0) trials, s(1) against s(2) surprise
+    test: two-sided binomial test on the sign of paired differences
+    statistic: k = 1,712
+    p: 1.6e-44
+    n: 2,700 sessions
+  - about: (0,1) trials, s(2) against s(1) surprise
+    test: two-sided binomial test on the sign of paired differences
+    statistic: k = 1,487
+    p: 1.5e-7
+    n: 2,700 sessions
+  expected:
+  - quantity: sessions with s(1) surprise above s(2) surprise in (1,0) trials
+    value: 1712
+    tolerance: 171
+  - quantity: sessions with s(2) surprise above s(1) surprise in (0,1) trials
+    value: 1487
+    tolerance: 149
+  criterion: Per session, the mean over (1,0) trials of the per-trial Bayesian surprise of source 1
+    and of source 2 (M3; as Fig3.py's states_Bayesian_surprise), and the same over (0,1) trials.
+    The binomial test is not in the code; k is read as the number of sessions in which the
+    on-source's surprise is the larger, tested against 0.5 over 2,700 sessions (ties, if any, are
+    dropped, a standard choice). Reproduced when both tests give p < 0.05 in the stated direction
+    and both k are within tolerance; partially reproduced when the directions hold with p < 0.05
+    but a k is outside tolerance.
+  depends_on:
+  - preferring-electrode-counts
+- id: fig3fg-iqr-tracks-surprise
+  statement: Session-wise Bayesian surprise is strongly and positively correlated with response
+    diversity, the session-wise IQR of evoked activity (meta-analytic mean rho 0.777).
+  source: Figure 3f and 3g; Results, Canonical neural network and variational Bayesian inference,
+    paragraph 1
+  quote: Moreover, Bayesian surprise was strongly coupled to response diversity quantified by the
+    session-wise interquartile range (IQR) of evoked activity (mean ρ = 0.777, 95% CI [0.679,
+    0.848]
+  statistics:
+  - test: random-effects meta-analysis of Spearman correlations, two-sided Z-test
+    statistic: mean rho = 0.777, tau^2 = 0.298, Q = 626.7, I^2 = 95.9
+    p: 4.4e-22
+    ci:
+      level: 0.95
+      low: 0.679
+      high: 0.848
+    n: 27 experiments of 100 sessions
+  expected:
+  - quantity: pooled Spearman rho, network response IQR against Bayesian surprise
+    value: 0.777
+    tolerance: 0.098
+  criterion: Network IQR by M4, session Bayesian surprise by M3, pooled by M8. The tolerance is the
+    distance to the farther bound of the paper's 95% CI, and the value must lie inside [0.679,
+    0.848]. Reproduced when the pooled rho is in that interval with p < 0.05; partially reproduced
+    when it is positive with p < 0.05 but outside the interval.
+  depends_on:
+  - preferring-electrode-counts
+- id: fig4b-phi-final-increase
+  statement: The session-wise integrated-information proxy Phi_mc (maximised over tau) was
+    significantly higher in the final session than in the first.
+  source: Figure 4b legend
+  quote: The final-session increase was significant (Wilcoxon signed-rank test; final session, n =
+    27, *p = 4.1 × 10−2 < 0.05)
+  statistics:
+  - test: Wilcoxon signed-rank test
+    p: 4.1e-2
+    n: 27 experiments
+  criterion: Phi_mc per session by M5 and M6, tested by M7. Reproduced when session 100 exceeds
+    session 1 with p < 0.05 under a reading of M2 and of C; the result under every reading is
+    reported.
+  depends_on:
+  - preferring-electrode-counts
+- id: figs4-phi-hill-shaped
+  statement: Phi_mc follows a hill-shaped, concave-down trajectory across sessions; the pooled
+    coefficient of squared session in within-experiment regressions is significantly negative.
+  source: Figure 4b; Results, Integrated information and informational cores, paragraphs 2 and 3;
+    Supplementary Figure S4
+  quote: The pooled coefficient is significantly negative ... The coefficient was negative in 21/27
+    experiments and significantly negative in 15/27 experiments. The estimated quadratic vertices
+    -βt/2βt2 were, after removing the effect of z-scoring of t, found to fall between sessions 1
+    and 100 in 17/27 experiments
+  statistics:
+  - test: random-effects meta-analysis of the t^2 coefficient, two-sided Z-test
+    statistic: beta = -0.222, Q = 1084.5, tau^2 = 0.0739, I^2 = 97.6
+    p: 3.7e-5
+    ci:
+      level: 0.95
+      low: -0.328
+      high: -0.117
+    n: 27 experiments of 100 sessions
+  expected:
+  - quantity: pooled standardized t^2 coefficient
+    value: -0.222
+    tolerance: 0.106
+  - quantity: experiments with a negative t^2 coefficient
+    value: 21
+    tolerance: 2.1
+  - quantity: experiments with a significantly negative t^2 coefficient (p < 0.05)
+    value: 15
+    tolerance: 1.5
+  - quantity: experiments whose vertex lies between sessions 1 and 100
+    value: 17
+    tolerance: 1.7
+  criterion: Session Phi_mc by M5 and M6, regressed by M9 on z-scored t and its square, the t^2
+    coefficients pooled by M8, as in Fig5.py. The vertex is -b1/(2 b2) mapped back to sessions by
+    the mean and SD of t. The tolerance of the pooled coefficient is the distance to the farther
+    bound of the paper's 95% CI; counts use 10%. Reproduced when the pooled coefficient is negative
+    with p < 0.05 and inside [-0.328, -0.117], and the three counts are within tolerance; partially
+    reproduced when the pooled coefficient is significantly negative but a value is outside
+    tolerance.
+  depends_on:
+  - preferring-electrode-counts
+- id: fig4c-hill-at-each-tau
+  statement: Qualitatively similar rise-and-fall trajectories of Phi_mc appear when each temporal
+    scale tau is analysed separately, so the hill shape is not only a product of choosing tau per
+    session.
+  source: Figure 4c; Results, Integrated information and informational cores, paragraph 2
+  quote: Qualitatively similar rise-and-fall patterns were also observed when each temporal scale
+    was analyzed separately (Fig.4c), suggesting that the trajectory was not solely driven by the
+    session-wise selection of τ
+  criterion: Phi_mc per session at each fixed tau (M5, M6 without the maximum over tau). The paper
+    shows the mean change from session 1 (M7) and gives no test. Measures set here from the paper's
+    own tools, (i) the mean-change curve peaks at an interior session (not in sessions 1 to 10 nor
+    91 to 100) and its session-100 value is below its peak, and (ii) the pooled t^2 coefficient of
+    the Supplementary Figure S4 method (M9, M8) is negative. The share of scales that must show it
+    is open. Readings (a) all seven scales, (b) a majority (at least 4 of 7). Reproduced when (i)
+    holds under reading (a) or (b); (ii) is reported alongside. The curves are reported for every
+    tau.
+  depends_on:
+  - preferring-electrode-counts
+- id: fig4d-main-complex-size-hill
+  statement: The size of the main complex, as a fraction of the graph, followed an expansion and
+    contraction across sessions similar to Phi_mc.
+  source: Figure 4d; Results, Integrated information and informational cores, paragraph 3
+  quote: Main-complex size followed a similar expansion-contraction profile (Fig.4d)
+  criterion: Main-complex size at the tau maximising Phi_mc (M6), as a change from session 1
+    averaged over experiments (M7, no test in the paper). Measures as in fig4c-hill-at-each-tau,
+    (i) the mean-change curve peaks at an interior session (not in sessions 1 to 10 nor 91 to 100)
+    and its session-100 value is below the peak, and (ii) the pooled t^2 coefficient by the
+    Supplementary Figure S4 method is negative. Reproduced when (i) holds; (ii) is reported.
+  depends_on:
+  - preferring-electrode-counts
+- id: fig4ef-phi-scales-with-size
+  statement: Phi_mc scaled positively with main-complex size (meta-analytic mean rho 0.286).
+  source: Figure 4e and 4f; Results, Integrated information and informational cores, paragraph 3
+  quote: scaled positively with maincomplex size (mean ρ = 0.286, 95% CI [0.077, 0.471]
+  statistics:
+  - test: random-effects meta-analysis of Spearman correlations, two-sided Z-test
+    statistic: mean rho = 0.286, Q = 734.2, I^2 = 96.5, tau^2 = 0.318
+    p: 7.8e-3
+    ci:
+      level: 0.95
+      low: 0.077
+      high: 0.471
+    n: 27 experiments of 100 sessions
+  expected:
+  - quantity: pooled Spearman rho, Phi_mc against main-complex size
+    value: 0.286
+    tolerance: 0.209
+  criterion: Phi_mc and main-complex size by M6, pooled by M8. The tolerance is the distance to the
+    farther bound of the paper's 95% CI. Reproduced when the pooled rho is positive with p < 0.05
+    and inside [0.077, 0.471]; partially reproduced when positive and significant but outside it.
+  depends_on:
+  - preferring-electrode-counts
+- id: fig4gh-iqr-tracks-coreness
+  statement: Response diversity increased with mean coreness; the session-wise mean electrode IQR
+    correlated positively with mean coreness (meta-analytic mean rho 0.709).
+  source: Figure 4g and 4h; Results, Integrated information and informational cores, paragraph 3
+  quote: Response diversity also increased with mean coreness (mean ρ = 0.709, 95% CI [0.531,
+    0.827]
+  statistics:
+  - test: random-effects meta-analysis of Spearman correlations, two-sided Z-test
+    statistic: mean rho = 0.709, Q = 1239.2, I^2 = 97.9, tau^2 = 0.594
+    p: 3.4e-9
+    ci:
+      level: 0.95
+      low: 0.531
+      high: 0.827
+    n: 27 experiments of 100 sessions
+  expected:
+  - quantity: pooled Spearman rho, mean electrode IQR against mean coreness
+    value: 0.709
+    tolerance: 0.178
+  criterion: Electrode IQR (M4) and normalised coreness (M6) of each preferring electrode, each
+    averaged over the preferring electrodes per session, as in Fig4.py (the legend says "across
+    all electrodes"; the graph holds only preferring electrodes), pooled by M8. The tolerance is
+    the distance to the farther bound of the paper's 95% CI. Reproduced when the pooled rho is
+    positive with p < 0.05 and inside [0.531, 0.827]; partially reproduced when positive and
+    significant but outside it.
+  depends_on:
+  - preferring-electrode-counts
+- id: fig4i-iqr-inside-main-complex
+  statement: The mean response IQR of electrodes inside the main complex was significantly larger
+    than that of electrodes outside it.
+  source: Figure 4i legend; Results, Integrated information and informational cores, paragraph 3
+  quote: The mean IQR inside the main complex was significantly larger (Wilcoxon signed-rank test;
+    n = 2,700, ****p = 4.0×10−70 < 0.001)
+  statistics:
+  - test: Wilcoxon signed-rank test
+    p: 4.0e-70
+    n: 2,700 session pairs
+  criterion: Per session, the mean electrode IQR (M4) over preferring electrodes inside the main
+    complex (M6) and over those outside; the 2,700 session pairs pooled over experiments, two-sided
+    Wilcoxon signed-rank test, as in Fig4.py. Sessions whose main complex holds every vertex have
+    no outside value; the paper reports n = 2,700, so none is expected; any such session is dropped
+    and counted. Reproduced when inside exceeds outside with p < 0.001.
+  depends_on:
+  - preferring-electrode-counts
+- id: fig5ab-phi-vfe-weak-positive
+  statement: Phi_mc showed a modest, heterogeneous but significantly positive correlation with
+    variational free energy across sessions (meta-analytic mean rho 0.360).
+  source: Figure 5a and 5b; Results, Integrated information during perceptual inference under the
+    FEP, paragraph 1
+  quote: accuracy and VFE showed more modest and heterogeneous positive associations ...
+    mean ρ = 0.360, 95% CI [0.013, 0.629]
+  statistics:
+  - test: random-effects meta-analysis of Spearman correlations, two-sided Z-test
+    statistic: mean rho = 0.360, Q = 1996.6, I^2 = 98.7, tau^2 = 0.918
+    p: 4.2e-2
+    ci:
+      level: 0.95
+      low: 0.013
+      high: 0.629
+    n: 27 experiments of 100 sessions
+  expected:
+  - quantity: pooled Spearman rho, VFE against Phi_mc
+    value: 0.360
+    tolerance: 0.347
+  criterion: Session VFE (M3) and Phi_mc (M6), pooled by M8. The tolerance is the distance to the
+    farther bound of the paper's 95% CI. Reproduced when the pooled rho is positive with p < 0.05
+    and inside [0.013, 0.629]; partially reproduced when it is positive and inside the interval but
+    p >= 0.05; not reproduced otherwise.
+  depends_on:
+  - preferring-electrode-counts
+- id: fig5cd-phi-bayesian-surprise
+  statement: Phi_mc correlated strongly and positively with Bayesian surprise across sessions
+    (meta-analytic mean rho 0.886).
+  source: Figure 5c and 5d; Results, Integrated information during perceptual inference under the
+    FEP, paragraph 1
+  quote: Bayesian surprise showed the most robust positive association with Φmc R across
+    experiments ... mean ρ = 0.886, 95% CI [0.810, 0.933]
+  statistics:
+  - test: random-effects meta-analysis of Spearman correlations, two-sided Z-test
+    statistic: mean rho = 0.886, Q = 1043.4, I^2 = 97.5, tau^2 = 0.532
+    p: 5.0e-23
+    ci:
+      level: 0.95
+      low: 0.810
+      high: 0.933
+    n: 27 experiments of 100 sessions
+  expected:
+  - quantity: pooled Spearman rho, Bayesian surprise against Phi_mc
+    value: 0.886
+    tolerance: 0.076
+  criterion: Session Bayesian surprise (M3) and Phi_mc (M6), pooled by M8. The tolerance is the
+    distance to the farther bound of the paper's 95% CI. Reproduced when the pooled rho is positive
+    with p < 0.05 and inside [0.810, 0.933]; partially reproduced when positive and significant but
+    outside it.
+  depends_on:
+  - preferring-electrode-counts
+- id: fig5ef-phi-accuracy-weak-positive
+  statement: Phi_mc showed a modest, heterogeneous but significantly positive correlation with
+    accuracy (meta-analytic mean rho 0.378), with negative correlations in 7 of 27 experiments.
+  source: Figure 5e and 5f; Results, Integrated information during perceptual inference under the
+    FEP, paragraph 1; Discussion 3.3
+  quote: mean ρ = 0.378, 95% CI [0.029, 0.645], Q = 2027.4, I2 = 98.7, τ 2 = 0.942, and
+    p = 3.4×10−2 ... 7/27 experiments exhibited negative correlations
+  statistics:
+  - test: random-effects meta-analysis of Spearman correlations, two-sided Z-test
+    statistic: mean rho = 0.378, Q = 2027.4, I^2 = 98.7, tau^2 = 0.942
+    p: 3.4e-2
+    ci:
+      level: 0.95
+      low: 0.029
+      high: 0.645
+    n: 27 experiments of 100 sessions
+  expected:
+  - quantity: pooled Spearman rho, accuracy against Phi_mc
+    value: 0.378
+    tolerance: 0.349
+  - quantity: experiments with a negative Spearman rho
+    value: 7
+    tolerance: 0.7
+  criterion: Session accuracy (M3) and Phi_mc (M6), pooled by M8. The tolerance of rho is the
+    distance to the farther bound of the paper's 95% CI; the count's 10% tolerance admits 7 alone.
+    Reproduced when the pooled rho is positive with p < 0.05 and inside [0.029, 0.645] and 7
+    experiments have rho < 0; partially reproduced when the pooled rho holds and the count is 5 to
+    9; not reproduced otherwise.
+  depends_on:
+  - preferring-electrode-counts
+- id: fig5-surprise-strongest
+  statement: Of the three FEP quantities, Bayesian surprise has the strongest and most consistent
+    association with Phi_mc; its associations with accuracy and VFE are weaker and more
+    heterogeneous.
+  source: Results, Integrated information during perceptual inference under the FEP, paragraph 1;
+    Figure 5b, 5d and 5f
+  quote: Thus, integrated information was most consistently associated with belief updating,
+    whereas its positive relationships with accuracy and VFE were weaker and more heterogeneous
+  criterion: From the three meta-analyses of fig5ab-phi-vfe-weak-positive,
+    fig5cd-phi-bayesian-surprise and fig5ef-phi-accuracy-weak-positive (M8). "Strongest" is read as
+    the larger pooled rho and "more consistent" as the smaller between-experiment tau^2, as the
+    paper reports both (0.886 and 0.532 against 0.360, 0.918 and 0.378, 0.942). Reproduced when the
+    Bayesian-surprise pooled rho exceeds both others and its tau^2 is below both; partially
+    reproduced when only the rho order holds. The number of experiments with rho > 0.3 for each
+    quantity (the colouring of Figure 5a, 5c, 5e) is reported.
+  depends_on:
+  - fig5ab-phi-vfe-weak-positive
+  - fig5cd-phi-bayesian-surprise
+  - fig5ef-phi-accuracy-weak-positive
+- id: tables1-regressions
+  statement: In within-experiment regressions of Phi_mc, Bayesian surprise had more consistent
+    positive coefficients than accuracy in univariate and multivariable models, with and without
+    session index, and models with Bayesian surprise explained more variance than models with
+    accuracy alone.
+  source: Supplementary Table S1 and Supplementary Figure S1; Results, Integrated information
+    during perceptual inference under the FEP, paragraph 2
+  quote: Bayesian surprise showed more consistent positive coefficients than accuracy in both
+    univariate and multivariable models, and models containing Bayesian surprise generally
+    accounted for more session-wise variation in Φmc R than the corresponding accuracy-only models
+  expected:
+  - quantity: median R^2, Phi ~ BS
+    value: 0.735
+    tolerance: 0.074
+  - quantity: median beta_BS, Phi ~ BS
+    value: 0.858
+    tolerance: 0.086
+  - quantity: experiments with beta_BS > 0, Phi ~ BS
+    value: 27
+    tolerance: 2.7
+  - quantity: experiments with p_BS < 0.05, Phi ~ BS
+    value: 27
+    tolerance: 2.7
+  - quantity: median R^2, Phi ~ Acc
+    value: 0.359
+    tolerance: 0.036
+  - quantity: median beta_Acc, Phi ~ Acc
+    value: 0.473
+    tolerance: 0.047
+  - quantity: experiments with beta_Acc > 0, Phi ~ Acc
+    value: 18
+    tolerance: 1.8
+  - quantity: experiments with p_Acc < 0.05, Phi ~ Acc
+    value: 22
+    tolerance: 2.2
+  - quantity: median R^2, Phi ~ BS + Acc
+    value: 0.809
+    tolerance: 0.081
+  - quantity: median beta_BS, Phi ~ BS + Acc
+    value: 0.829
+    tolerance: 0.083
+  - quantity: experiments with beta_BS > 0, Phi ~ BS + Acc
+    value: 26
+    tolerance: 2.6
+  - quantity: experiments with p_BS < 0.05, Phi ~ BS + Acc
+    value: 26
+    tolerance: 2.6
+  - quantity: median beta_Acc, Phi ~ BS + Acc
+    value: -0.124
+    tolerance: 0.012
+  - quantity: experiments with beta_Acc > 0, Phi ~ BS + Acc
+    value: 12
+    tolerance: 1.2
+  - quantity: experiments with p_Acc < 0.05, Phi ~ BS + Acc
+    value: 23
+    tolerance: 2.3
+  - quantity: median R^2, Phi ~ BS + t
+    value: 0.788
+    tolerance: 0.079
+  - quantity: median beta_BS, Phi ~ BS + t
+    value: 0.696
+    tolerance: 0.070
+  - quantity: experiments with beta_BS > 0, Phi ~ BS + t
+    value: 27
+    tolerance: 2.7
+  - quantity: experiments with p_BS < 0.05, Phi ~ BS + t
+    value: 27
+    tolerance: 2.7
+  - quantity: median R^2, Phi ~ Acc + t
+    value: 0.661
+    tolerance: 0.066
+  - quantity: median beta_Acc, Phi ~ Acc + t
+    value: 0.135
+    tolerance: 0.014
+  - quantity: experiments with beta_Acc > 0, Phi ~ Acc + t
+    value: 15
+    tolerance: 1.5
+  - quantity: experiments with p_Acc < 0.05, Phi ~ Acc + t
+    value: 19
+    tolerance: 1.9
+  - quantity: median R^2, Phi ~ BS + Acc + t
+    value: 0.838
+    tolerance: 0.084
+  - quantity: median beta_BS, Phi ~ BS + Acc + t
+    value: 0.685
+    tolerance: 0.069
+  - quantity: experiments with beta_BS > 0, Phi ~ BS + Acc + t
+    value: 27
+    tolerance: 2.7
+  - quantity: experiments with p_BS < 0.05, Phi ~ BS + Acc + t
+    value: 26
+    tolerance: 2.6
+  - quantity: median beta_Acc, Phi ~ BS + Acc + t
+    value: -0.106
+    tolerance: 0.011
+  - quantity: experiments with beta_Acc > 0, Phi ~ BS + Acc + t
+    value: 10
+    tolerance: 1.0
+  - quantity: experiments with p_Acc < 0.05, Phi ~ BS + Acc + t
+    value: 15
+    tolerance: 1.5
+  criterion: The six models of M9 per experiment, as in Fig5.py (statsmodels OLS; medians over the
+    27 experiments; p from the OLS t-test). Tolerances are 10% of each value (a count of 27 cannot
+    exceed 27). The pattern is that, in each model holding both, more experiments have beta_BS > 0
+    than beta_Acc > 0 and the median beta_BS exceeds the median beta_Acc; across models, the
+    median beta_BS exceeds the median beta_Acc of the matching single-predictor model (Phi ~ BS
+    against Phi ~ Acc, Phi ~ BS + t against Phi ~ Acc + t); and the median R^2 of Phi ~ BS exceeds
+    that of Phi ~ Acc, with and without t, and the difference R^2(BS) - R^2(Acc) is positive in
+    most experiments (Supplementary Figure S1a). Reproduced when the pattern holds and at least
+    80% of the 30 values are within tolerance; partially reproduced when the pattern holds with
+    fewer values within tolerance; not reproduced when the pattern fails.
+  depends_on:
+  - preferring-electrode-counts
+- id: figs2-surprise-coefficients-positive
+  statement: Pooled over experiments, the standardized Bayesian-surprise coefficient for Phi_mc was
+    positive in all four models that hold it, including those with accuracy and session index.
+  source: Supplementary Figure S2; Results, Integrated information during perceptual inference
+    under the FEP, paragraph 2
+  quote: The pooled Bayesian-surprise coefficient was positive in all models
+  statistics:
+  - about: Phi ~ BS
+    test: random-effects meta-analysis, two-sided Z-test
+    statistic: beta = 0.829, Q = 177.3, tau^2 = 0.010, I^2 = 85.3
+    p: 8.4e-309
+    ci:
+      level: 0.95
+      low: 0.785
+      high: 0.872
+  - about: Phi ~ BS + Acc
+    test: random-effects meta-analysis, two-sided Z-test
+    statistic: beta = 0.782, Q = 635.9, tau^2 = 0.061, I^2 = 95.9
+    p: 4.9e-55
+    ci:
+      level: 0.95
+      low: 0.684
+      high: 0.880
+  - about: Phi ~ BS + t
+    test: random-effects meta-analysis, two-sided Z-test
+    statistic: beta = 0.696, Q = 437.4, tau^2 = 0.060, I^2 = 94.1
+    p: 6.3e-43
+    ci:
+      level: 0.95
+      low: 0.596
+      high: 0.795
+  - about: Phi ~ BS + Acc + t
+    test: random-effects meta-analysis, two-sided Z-test
+    statistic: beta = 0.694, Q = 464.2, tau^2 = 0.078, I^2 = 94.4
+    p: 6.4e-34
+    ci:
+      level: 0.95
+      low: 0.582
+      high: 0.806
+  expected:
+  - quantity: pooled beta_BS, Phi ~ BS
+    value: 0.829
+    tolerance: 0.044
+  - quantity: pooled beta_BS, Phi ~ BS + Acc
+    value: 0.782
+    tolerance: 0.098
+  - quantity: pooled beta_BS, Phi ~ BS + t
+    value: 0.696
+    tolerance: 0.100
+  - quantity: pooled beta_BS, Phi ~ BS + Acc + t
+    value: 0.694
+    tolerance: 0.112
+  criterion: Coefficients and standard errors from the M9 models, pooled by M8 as in
+    utils.forest_plot_beta. Each tolerance is the distance to the farther bound of the paper's 95%
+    CI. Reproduced when all four pooled coefficients are positive with p < 0.05 and inside their
+    intervals; partially reproduced when all four are positive and significant but one or more lie
+    outside.
+  depends_on:
+  - preferring-electrode-counts
+- id: figs3-accuracy-coefficients-weaker
+  statement: The pooled standardized accuracy coefficient was weaker and more heterogeneous than
+    the Bayesian-surprise coefficient, not significant in three models and slightly negative in
+    the model with Bayesian surprise and session index.
+  source: Supplementary Figure S3; Results, Integrated information during perceptual inference
+    under the FEP, paragraph 2
+  quote: The pooled accuracy coefficient was weaker and more heterogeneous than the
+    Bayesian-surprise coefficient
+  statistics:
+  - about: Phi ~ Acc
+    test: random-effects meta-analysis, two-sided Z-test
+    statistic: beta = 0.252, Q = 328.3, tau^2 = 0.609, I^2 = 99.3
+    p: 9.5e-2
+    ci:
+      level: 0.95
+      low: -0.044
+      high: 0.548
+  - about: Phi ~ BS + Acc
+    test: random-effects meta-analysis, two-sided Z-test
+    statistic: beta = -0.072, Q = 961.2, tau^2 = 0.093, I^2 = 97.3
+    p: 0.235
+    ci:
+      level: 0.95
+      low: -0.192
+      high: 0.047
+  - about: Phi ~ Acc + t
+    test: random-effects meta-analysis, two-sided Z-test
+    statistic: beta = 0.020, Q = 1042.6, tau^2 = 0.149, I^2 = 97.5
+    p: 0.799
+    ci:
+      level: 0.95
+      low: -0.132
+      high: 0.172
+  - about: Phi ~ BS + Acc + t
+    test: random-effects meta-analysis, two-sided Z-test
+    statistic: beta = -0.106, Q = 560.8, tau^2 = 0.059, I^2 = 95.4
+    p: 3.5e-2
+    ci:
+      level: 0.95
+      low: -0.205
+      high: -0.008
+  expected:
+  - quantity: pooled beta_Acc, Phi ~ Acc
+    value: 0.252
+    tolerance: 0.296
+  - quantity: pooled beta_Acc, Phi ~ BS + Acc
+    value: -0.072
+    tolerance: 0.120
+  - quantity: pooled beta_Acc, Phi ~ Acc + t
+    value: 0.020
+    tolerance: 0.152
+  - quantity: pooled beta_Acc, Phi ~ BS + Acc + t
+    value: -0.106
+    tolerance: 0.099
+  criterion: As in figs2-surprise-coefficients-positive, for the accuracy coefficient. Each
+    tolerance is the distance to the farther bound of the paper's 95% CI. Reproduced when each
+    pooled accuracy coefficient is below the pooled Bayesian-surprise coefficient of the same
+    model (or, for the single-predictor models, of Phi ~ BS and Phi ~ BS + t), its tau^2 is above
+    the matching Bayesian-surprise tau^2, the first three are not significant (p >= 0.05) and all
+    four lie inside their intervals; partially reproduced when the order of coefficients holds
+    but a significance or interval condition fails.
+  depends_on:
+  - figs2-surprise-coefficients-positive
+- id: fig5gh-coreness-contrast-tracks-surprise-contrast
+  statement: The contrast in coreness between s(1)- and s(2)-preferring electrodes tracked the
+    contrast between source-specific Bayesian surprise (meta-analytic mean rho 0.441).
+  source: Figure 5g and 5h; Results, Integrated information during perceptual inference under the
+    FEP, paragraph 3
+  quote: Finally, the contrast in coreness between s(1)- and s(2)-preferring electrodes tracked the
+    contrast in source-specific Bayesian surprise (mean ρ = 0.441, 95% CI [0.275, 0.581]
+  statistics:
+  - test: random-effects meta-analysis of Spearman correlations, two-sided Z-test
+    statistic: mean rho = 0.441, Q = 611.3, I^2 = 95.7, tau^2 = 0.268
+    p: 5.9e-9
+    ci:
+      level: 0.95
+      low: 0.275
+      high: 0.581
+    n: 27 experiments of 100 sessions
+  expected:
+  - quantity: pooled Spearman rho, coreness contrast against Bayesian-surprise contrast
+    value: 0.441
+    tolerance: 0.166
+  criterion: As in Fig5.py. Bayesian-surprise contrast per session (S1 - S2)/(S1 + S2), S the sum
+    over trials of each source's surprise (M3); coreness contrast (C1 - C2)/(C1 + C2), C the mean
+    normalised coreness (M6) over s(1)- and over s(2)-preferring electrodes; pooled by M8. The
+    tolerance is the distance to the farther bound of the paper's 95% CI. Reproduced when the
+    pooled rho is positive with p < 0.05 and inside [0.275, 0.581]; partially reproduced when
+    positive and significant but outside it.
+  depends_on:
+  - preferring-electrode-counts
+- id: theory-shared-critical-mode
+  statement: In an Ising neural Bayesian model with a naive mean-field approximation, Bayesian
+    surprise and an atomic-partition integrated-information proxy are both amplified by the same
+    factor 1/(1 - lambda) near a positive critical mode, so they can covary.
+  source: Results, Theoretical interpretation, shared critical modes; Supplementary Note, Shared
+    amplification under positive near-critical modes
+  quote: Both quantities are therefore amplified by the same effective critical factor
+  data: elsewhere
+  where: No data; an analytical derivation in the Supplementary Note of the paper (arXiv
+    2510.04084v2, pages 36 to 42)
+  criterion: A derivation, not tested on data. It is checked, if at all, by following the algebra
+    of the Supplementary Note (mean-field susceptibility, second-order expansion of the KL
+    divergence, Lyapunov solution of the linear-Gaussian proxy) and confirming the two leading
+    terms near lambda = 1.
+- id: theory-hill-shaped-eigenvalue
+  statement: In the same model, the dominant eigenvalue, and with it the integrated-information
+    proxy, rises while learning strengthens effective coupling and falls once responses stabilise
+    toward plus or minus 1, giving a rise, a peak and a lower plateau.
+  source: Results, Theoretical interpretation, shared critical modes, last paragraph; Supplementary
+    Note, Hill-shaped trajectory of Phi through learning
+  quote: This provides a possible mechanism by which integrated information can rise during
+    connectivity development and fall after response stabilization
+  data: elsewhere
+  where: No data; an analytical derivation in the Supplementary Note of the paper (arXiv
+    2510.04084v2, pages 42 to 44)
+  criterion: A derivation, not tested on data. It may be checked on the one-dimensional example
+    of the Supplementary Note (m = tanh(Jm), lambda = J(1 - m^2)), where lambda rises with J up to
+    J = 1 and falls on the ordered branch.
