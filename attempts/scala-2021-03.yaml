@@ -41,7 +41,10 @@ inputs:
     (10X_cells_v2_AIBS.pickle in reduced-allen-data.zip), streamed from the archive at run time, for
     fig4c-distance-correlation, ed7-within-families, fig4d-it-depth, fig4b-sst-rebound, fig4a-vip-tau,
     fig5c-vip-mybpc1-rebound, fig5d-sst-pvalb-calb2-firing and ed6-sst-transcriptomic-distance; and the
-    reduced Tasic et al. (2018) reference (tasic2018.pickle in the same zip) for ttype-qc-counts.
+    reduced Tasic et al. (2018) reference (tasic2018.pickle in the same zip) for ttype-qc-counts and
+    ed2-smartseq-similarity; and the other six reduced MOp references of the same zip (10x v2 nuclei, 10x v3
+    cells and nuclei, Smart-seq2 cells and nuclei of the Allen Institute, 10x v3 nuclei of the Broad Institute)
+    for ed2-smartseq-similarity.
   source: doi:10.5281/zenodo.5118962
 outcomes:
 - claim: link-metadata-table
@@ -107,7 +110,9 @@ outcomes:
     steps in 20 pA increments; 1,183 start at -200 pA and 1,216 stay at or below 1,380 pA, so 1,182 (89.0%)
     conform on the steps, many others running from -100 to 1,480 pA (finding 5). Since at most 89% conform,
     the claim could not be reproduced in full even with the timing, and whether it is partially reproduced
-    depends on the missing intervals.
+    depends on the missing intervals. The file 20190515_sample_6, which starts at -100 pA, stores a step of
+    exactly -100 pA on a zero baseline, and its sweep labelled 0 pA moves the membrane potential by -2.4 mV
+    against -48.0 mV for its -100 pA sweep, so its stimulus is not the -200 pA series stored 100 pA too high.
 - claim: soma-depth-count
   outcome: reproduced
   notebook: scala_000008.ipynb
@@ -162,7 +167,8 @@ outcomes:
   notebook: scala_000008.ipynb
   output: claim:fig2-family-features
   notes: Under reading (b), five groups, Pvalb has the highest median maximum AP count (71, others 15 to 27) and
-    Sst the highest median sag ratio (1.154) and rebound (5.70 mV). Under reading (a), seven families, Pvalb and
+    Sst the highest median sag ratio (1.154) and rebound (5.70 mV); the 13 Sncg cells, in none of the five
+    groups, are left out (1,206 cells). Under reading (a), seven families, Pvalb and
     Sst lead for the AP count and the rebound but ET has the highest median sag ratio (1.252). The two-sided
     Mann-Whitney tests, for information, give p = 7.6e-139 (Pvalb AP count), 3.3e-38 (Sst sag ratio) and
     2.2e-59 (Sst rebound).
@@ -223,7 +229,12 @@ outcomes:
     0.54. Sst Pvalb Calb2 has no cell in the published reduced reference (finding 11), so it is dropped; with it
     the within-family pairs would be 187 + 13 = 200, the paper's count, so the paper's run had this t-type. The
     correlation over all pairs is 0.630, against 0.633 printed by the code's notebook. With the code's own
-    family vector (finding 12), 184 pairs and r = 0.533.
+    family vector (finding 12), 184 pairs and r = 0.533. The cluster counts of the reference show 0 Sst Pvalb
+    Calb2 cells in each of its four groups (neurons, pvsst, viplamp, exc), and no cluster stands out as holding
+    them under another name (Calb2 is high only in Sst Calb2 and Sst Chodl, where Pvalb is low). For
+    information, the same analysis on the other reduced references gives r = 0.346 to 0.605; the only one that
+    has the type, the Broad 10x v3 nuclei (16 cells), gives 50 t-types, 200 pairs and r = 0.496, so on that
+    reference adding the type does not bring r into the tolerance.
   deviations:
   - Sst Pvalb Calb2 is left out for lack of reference cells in the published reference pickle.
 - claim: ed7-within-families
@@ -294,7 +305,8 @@ outcomes:
     Under the claim seed and four more (n_init 10) the band top is 0.496, 0.456, 0.439, 0.469 and 0.548 with 12,
     19, 23, 15 and 7 t-types above; at +2000 Pvalb Vipr2_2 is above the band and at +4000 fewer than a quarter
     are, so two of the five seeds give partial. The code's handling of the excluded cells gives 10 of 36 above
-    (28%).
+    (28%). The code's call, printed from its repository, is KMeans(n_clusters=k, random_state=42), with the
+    defaults of its scikit-learn.
   deviations:
   - Assumption. The criterion says scikit-learn defaults; the code ran in 2020, when KMeans defaulted to n_init
     10, and current versions run k-means++ once. n_init 10 is used as the code's effective setting; both are
@@ -306,7 +318,10 @@ outcomes:
   notes: Leiden at resolution 2 gives 15 to 20 clusters (median 17). Over 35 t-types the Spearman correlation
     between median entropy and normalized variance is 0.189 (one-sided p 0.138). With the seed sets i + 1000 to
     i + 4000 it is 0.146 to 0.212 (p 0.11 to 0.20). The positive sign agrees with the claim; the test the reader
-    chose does not reach p < 0.05.
+    chose does not reach p < 0.05. The code's loops, printed from its repository, seed Leiden run i with i and
+    call np.random.seed(i) before each t-type's draw, as here, so the order in which t-types are visited does
+    not matter; the order of the cells does, and it differs (files against the paper's table). With the cells
+    in the table's order, as in the code, rho is 0.242 (one-sided p 0.081).
 - claim: fig5c-vip-mybpc1-rebound
   outcome: blocked
   blocked_by: methods_underspecified
@@ -326,8 +341,11 @@ outcomes:
     position from Sst to Pvalb). Reading (b), with 13 high-firing cells and 10,400,600 possible subsets, gives
     p = 0.0498 from 100,000 random subsets under the claim seed, with a Clopper-Pearson upper bound of 0.0512, so
     it does not hold and the readings disagree. Under seed +1000 p = 0.0477 with bound 0.0491 and (b) holds,
-    which would make the claim reproduced; under +2000 to +4000 the bound is 0.0501 to 0.0520. Question for the
-    authors in finding 14.
+    which would make the claim reproduced; under +2000 to +4000 the bound is 0.0501 to 0.0520. The exact p over
+    all 10,400,600 subsets is 0.04969 (516,815 subsets with a mean distance at most the observed), below 0.05;
+    the criterion enumerates only up to 1,000,000 subsets and decides on the random estimate, so the exact p is
+    a variant and the outcome stays as the criterion gives it under the claim seed. Question for the authors
+    in finding 14.
 - claim: rnaseq-depth
   outcome: reproduced
   notebook: scala_000008.ipynb
@@ -353,18 +371,30 @@ outcomes:
     highest neural correlation below 0.4, none map to Meis2/CR and 5 are ambiguous between groups, leaving 1,232.
     The cells that pass are exactly those with a t-type in the paper's table (1,329 of 1,329 agree).
 - claim: ed2-smartseq-similarity
-  outcome: blocked
-  blocked_by: other
-  notes: Not attempted in this run, for time and memory. It needs the bootstrapped mapping of every cell to the
-    seven MOp reference data sets (ttype-assignment.ipynb, cell 8), whose reduced versions are in Zenodo record
-    5118962 (about 2 GB unpacked); nothing in the dandisets bears on it.
+  outcome: reproduced
+  notebook: scala_000008.ipynb
+  output: claim:ed2-smartseq-similarity
+  notes: The 1,232 cells that pass quality control (ttype-qc-counts) are mapped to each of the seven reduced MOp
+    references of Zenodo record 5118962 as the code's consensus_assignment does. The median maximal correlation
+    is highest for the single-nucleus Smart-seq2 reference (0.703; single-cell 10x v2 0.623, single-cell
+    Smart-seq2 0.621, the others 0.497 to 0.578), and the single-cell Smart-seq2 and single-cell 10x v2
+    assignments agree for 78.6% of the cells, so both parts hold. Sst Pvalb Calb2 has no reference cell in the
+    six references of the Allen Institute and 16 in the Broad 10x v3 nuclei (finding 11), so in the six no cell
+    can be assigned to it. Nothing in the dandisets bears on this claim (data elsewhere).
+  deviations:
+  - The reduced references of Zenodo record 5118962 are used, as the code reads them, not the full data sets of
+    GEO or NeMO. The assignments are the cluster of the highest correlation (the code's m1ass); the code's
+    bootstrap, which changes neither the correlations nor that cluster, is not run.
 - claim: morph-reconstructions
   outcome: blocked
   blocked_by: not_runnable
   notebook: scala_000008.ipynb
   output: claim:morph-reconstructions
-  notes: The SWC files are at the Brain Image Library, which the runner could not reach (connection timeout);
-    the count could not be made.
+  notes: The SWC files are at the Brain Image Library, which the runner could not reach (the connection failed
+    in each run, and again from outside the notebook during the revision); the count the criterion asks for
+    could not be made. For information only, the paper's morphometric table (mini-atlas
+    m1_patchseq_morph_features.csv) has 646 cells, 369 inhibitory and 269 excitatory with a t-type and no
+    exclusion, over 73 t-types, the four numbers of the claim; it is not the criterion's source.
 - claim: fig2-rrr
   outcome: reproduced
   notebook: scala_000008.ipynb
@@ -380,7 +410,10 @@ outcomes:
     four more the folds give R2 0.372 to 0.373.
   deviations:
   - glmnet_python cannot be installed; its elastic-net fits are replaced by scikit-learn's ElasticNet and
-    MultiTaskElasticNet, which solve the same objective with no standardization and no intercept.
+    MultiTaskElasticNet, which solve the same objective with no standardization and no intercept. glmnet itself
+    could not be run for a comparison; the stand-in agrees with an independent solver of the objective glmnet
+    documents (accelerated proximal gradient) to within 5.6e-07 on synthetic data and 3.0e-06 on this claim's
+    data, with the same genes selected (27 and 29 in the full multi-response fit at lambda 0.5 and 0.45).
 - claim: ed5-rrr-ion-channels
   outcome: reproduced
   notebook: scala_000008.ipynb
@@ -394,7 +427,7 @@ outcomes:
     and correlations 0.866, 0.699, 0.569 (main reading); the variant gives 0.333; the five seeds give R2 0.338 to
     0.341.
   deviations:
-  - glmnet replaced by scikit-learn as in fig2-rrr.
+  - glmnet replaced by scikit-learn as in fig2-rrr, where the stand-in is checked against an independent solver.
 - claim: hold-time-yield
   outcome: reproduced
   notebook: scala_000008.ipynb
@@ -571,7 +604,8 @@ findings:
   - "000035"
   statement: The Methods describe steps from -200 pA up to 1,380 pA; 146 of the 1,328 files of 000008 start
     elsewhere (often -100 pA) or go above 1,380 pA (often to 1,480 pA, one file to 1,780 pA), and 11 of the 185
-    files of 000035 do (up to 1,580 pA).
+    files of 000035 do (up to 1,580 pA). In the one file starting at -100 pA that was examined, the stored
+    step and the membrane responses show a real -100 pA step, not an offset in the stored stimulus.
   notebook: scala_000008.ipynb
   output: claim:stimulus-protocol
 - kind: metadata_insufficient
@@ -617,7 +651,10 @@ findings:
   about: paper
   statement: The published reduced 10x v2 reference (Zenodo record 5118962, 10X_cells_v2_AIBS.pickle) has no Sst
     Pvalb Calb2 cell, so the code's Fig. 4c analysis run on it uses 49 t-types and 187 within-family pairs, not
-    the 50 and 200 of the paper, and gives a within-family r of 0.51 against the paper's 0.60.
+    the 50 and 200 of the paper, and gives a within-family r of 0.51 against the paper's 0.60. Of the seven
+    reduced references in the record, only the Broad 10x v3 nuclei have cells of this type (16); the six of the
+    Allen Institute have none, so in the code's t-type assignment only the Broad reference can vote for this
+    type. The paper's 50 t-types and 200 pairs for Fig. 4c imply that its 10x v2 reference had cells of it.
 - kind: code_mismatch
   about: paper
   statement: The family vector of families.ipynb (cell 7) sets the last five reference clusters to CT; in the
@@ -637,3 +674,327 @@ findings:
     with Vip Sncg" (Fig. 5c) and "grouped in one part of the landscape" (Fig. 5d)? On these data the readings
     based on embedding position hold and those based on transcriptomic distance or grouping tests do not, or only
     under some seeds.
+verifications:
+- date: '2026-12-11'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebooks)
+  reviewed: The first executed notebooks (scala_000008.ipynb and scala_000035.ipynb) with the conclusion cells and
+    the summary removed, the helper module scala.py and the claims file, with the paper's full text. The verifier
+    queried the DANDI API for the file lists and asset metadata of both dandisets and tested code_family,
+    knn_predict, ephys_representation and confusion on synthetic inputs. It had no attempt record and took the
+    claims from the claims file. Its report is transcripts/scala-2021/verifier-1-report.md.
+  results:
+  - claim: link-metadata-table
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 18: all 1,328 cells match and agree on all 18 fields.'
+    response: No change.
+  - claim: link-ephys-features
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 40: 99.40% of cells agree on the 28 non-rheobase features (rule is at least 99%); 97.1% agree on
+      rheobase.'
+    response: No change.
+  - claim: cohort-cells-mice
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 20: 1,328 cells (reading b) and 266 mice. The missing cell, 20190211_sample_10, is also absent from
+      the paper''s feature table.'
+    response: No change.
+  - claim: cohort-ages
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 22: median 75, IQR 64-100, range 35-245, the same under every quantile method.'
+    response: No change.
+  - claim: cohort-genotypes
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 24: 9 of 10 lines match and the total is 266. The files have 26 wild-type mice plus 1
+      Scnn1a-Tg3-Cre mouse; the paper says 27 wild type.'
+    response: No change.
+  - claim: stimulus-protocol
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). Each file holds one series with NaN sweep start times, so intervals and repeats
+      can't be read (cells 15, 26). Steps can be tested; 89.0% conform, so even with intervals the claim could be
+      at most partially reproduced. The 11% of files that start at -100 pA and go to 1,480 pA were never examined
+      for a possible +100 pA offset in the stored stimulus (problem 6).
+    response: Added a cell that reads one file starting at -100 pA (20190515_sample_6) and prints its stored
+      stimulus and responses. The step is exactly -100 pA on a zero baseline, and the sweep labelled 0 pA moves the
+      membrane potential by -2.4 mV against -48.0 mV for the -100 pA sweep, so there is no offset in that file.
+      Notes and finding 5 updated; the outcome is unchanged.
+  - claim: soma-depth-count
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 30: 1,283 cells have a depth, and the missing cell has one, so reading (b) applies. Depths come
+      from the paper''s table; the files'' mislabelled field also gives 1,283.'
+    response: No change.
+  - claim: ed4-example-cell
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 42: all 23 values within tolerance; rheobase is stable across 5 seeds.'
+    response: No change.
+  - claim: ephys-feature-count
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 44: 1,320 cells have all 17 features; 1,219 of them have a t-type.'
+    response: No change.
+  - claim: fig2-family-features
+    agrees: true
+    outcome: reproduced
+    reason: Cell 46, reading (b), Pvalb has the highest median AP count, Sst the highest sag ratio and rebound.
+      Under reading (a) ET has the highest sag ratio. In reading (b) (grp5) the 13 Sncg cells are pooled into the
+      "excitatory" group instead of being left out; the medians barely move (problem 3).
+    response: Fixed. Reading (b) now leaves the 13 Sncg cells out (1,206 cells); the medians of the five groups
+      are unchanged at the printed precision and the outcome is the same.
+  - claim: fig3d-families-ephys
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 48: ET to IT is 0.49 and no other off-diagonal entry is at least 25%, under both handlings of
+      excluded cells.'
+    response: No change.
+  - claim: ed6-it-et-room-features
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 50: the top four are sag ratio, input resistance, AP width and rebound, with both the extracted
+      and the published features.'
+    response: No change.
+  - claim: fig1a-ttype-coverage
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 32: 1,226 / 817 / 409 / 76 t-types. The paper''s table gives 1,227 / 77. The one missing cell is
+      the only L6 CT Gpr139 cell. The criterion''s allowance covers the cell counts but not the t-type count; the
+      claims file lists this as an open question (problem 5).'
+    response: No change.
+  - claim: fig1b-depth-layers
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 34: 18 of 19 t-types agree (95%). L5 IT_4 (n=4) has median depth 0.767, which falls in L6.'
+    response: No change.
+  - claim: l45-it1-boundary
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 36: median 0.277, IQR 0.252-0.303; both readings hold.'
+    response: No change.
+  - claim: lamp5-lhx6-deep
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 38: median depth 0.807 and 100% in L5/L6, but n = 2.'
+    response: No change.
+  - claim: fig4c-distance-correlation
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 66, r = 0.510 (a) / 0.508 (b); the tolerance band is 0.54-0.66, with 49 t-types and 187 pairs
+      against the paper's 50 and 200. Sst Pvalb Calb2 has 0 cells in the 10x reference subset and is dropped;
+      adding it back would add exactly 13 Sst pairs, giving 200, so the paper very likely had a reference profile
+      for this type, and the notebook's handling of the reference (names or indices) may drop it. Its 13 pairs
+      could move r. The notebook never checks the cluster size or whether the name appears under another label
+      (problem 1).
+    response: Added a cell printing the reference cells of every cluster in each of the four groups (Sst Pvalb
+      Calb2 has 0 in all) and the mean Sst, Pvalb and Calb2 expression of each Sst and Pvalb cluster; no cluster
+      stands out as holding the type under another name. The code's map_to_clusters indexes clusters by label,
+      so the names are not shifted. The new ed2 cell counts the type in all seven reduced references (only the
+      Broad 10x v3 nuclei have it, 16 cells) and, for information, repeats fig4c on each; on the Broad reference,
+      with 50 t-types and 200 pairs, r = 0.496. Outcome unchanged; notes and finding 11 updated.
+  - claim: ed7-within-families
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 68: 5 of 6 families have r > 0; all 17 features pass the half-of-families test.'
+    response: No change.
+  - claim: fig4d-it-depth
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 70: r = 0.698 across 8 t-types.'
+    response: No change.
+  - claim: fig4a-vip-tau
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked (methods_underspecified). Cell 76: reading (a) gives rho = -0.58 (p about 1e-15); reading (b)
+      gives rho = -0.25 (p = 0.26). The readings disagree.'
+    response: No change.
+  - claim: fig4b-sst-rebound
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 72: r = 0.329, p = 0.027, using 10 of 11 t-types (problem 1).'
+    response: No change; the reference check added for fig4c covers the eleventh t-type.
+  - claim: fig4e-pvalb-axon-shape
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). No morphology in the dandiset, and the paper gives no measure.
+    response: Kept as blocked with methods_underspecified. The claim is data elsewhere (the Brain Image Library),
+      and a claim whose data are in another archive is never blocked as data_missing (protocol, author step 4;
+      the entry check rejects it); what stops it is that the paper gives no measure, as the criterion says.
+  - claim: fig3d-morph-combined
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 62: inhibitory separability is lower for morphology (0.737) than ephys (0.844-0.849); combined is
+      highest (0.873-0.876). Holds for 16 and 17 PCs and both handlings. Separability is compared over different
+      cell sets (1,219 for ephys, 635 for morphology, 628 combined), but the margins are large (problem 9).'
+    response: No change.
+  - claim: fig5a-ttypes-between-families
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 52: 80% of t-types have at most 25% wrong. Sst Pvalb Calb2 to Pvalb 0.385; Lamp5 Egln3_1 to
+      Vip+Sst 0.9; Vip Mybpc1_3 to Sst 0.375; pooled Vip Mybpc1 to Sst 0.254. Both handlings agree.'
+    response: No change.
+  - claim: fig5b-ttype-variability
+    agrees: true
+    outcome: reproduced
+    reason: Cell 54 (n_init=10, random_state 42), 17 of 35 t-types above the band (top 0.460). Pvalb Vipr2_2 at
+      0.449 is not above; Vip Mybpc1_2 at 0.692 is. The margin is thin; with seed claim+2000 the band top is 0.439,
+      and with n_init="auto" only 23% are above. The criterion fixes these settings, so the outcome stands, but it
+      is fragile (problem 2). It could not check the code's KMeans call.
+    response: Added a cell that prints the code's KMeans call from its repository (KMeans(n_clusters=k,
+      random_state=42)) beside the notebook's. The outcome stays reproduced, marked assumed and seed_sensitive as
+      before.
+  - claim: ed8-leiden-entropy
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 56, rho = 0.189, one-sided p = 0.138; p is 0.11-0.20 under the other four seed offsets.
+      leiden_entropies reseeds numpy inside the t-type loop; whether this matches the code's loop order was not
+      shown, but all five seed offsets give p > 0.1 (problem 8).
+    response: Added a cell that prints the code's Leiden and subsampling loops beside the notebook's. Both seed
+      Leiden run i with i and reseed numpy with i before each t-type's draw, so the order of t-types does not
+      matter; the order of the cells within a t-type differs (files against the paper's table), and a variant with
+      the cells in the table's order gives rho 0.242, one-sided p 0.081. Outcome unchanged.
+  - claim: fig5c-vip-mybpc1-rebound
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked (methods_underspecified). Cell 78: reading (a) holds (rho = 0.356, p = 0.019); reading (b) does
+      not (rho = 0.067).'
+    response: No change.
+  - claim: fig5d-sst-pvalb-calb2-firing
+    agrees: true
+    outcome: blocked
+    reason: Blocked (methods_underspecified). Cell 80, reading (a) is positive (0.363). Reading (b) has p = 0.0498,
+      but the Clopper-Pearson upper bound is 0.0512, so (b) fails. The outcome depends on the seed; across five
+      seeds p runs from 0.0477 to 0.0506, and with seed +1000 both readings hold and the claim would be reproduced.
+      The exact p over all 10.4M subsets is computable and would settle it, but the criterion only allows exact
+      enumeration up to 1M subsets (problem 4).
+    response: Added the exact p over all 10,400,600 subsets as a variant, 0.04969 (below 0.05). The criterion
+      decides on the random estimate at this size, so the outcome stays blocked under the claim seed and
+      seed_sensitive; the notes give the exact p.
+  - claim: rnaseq-depth
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 88: median exonic counts 1.28M, intronic 0.69M, mean detected genes 9,097 (from the paper''s count
+      tables).'
+    response: No change.
+  - claim: ttype-qc-counts
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 92: 78 / 14 / 5 / 1,232; QC pass/fail matches the paper''s table for all 1,329 cells.'
+    response: No change.
+  - claim: ed2-smartseq-similarity
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). Not run; the seven reference data sets were not loaded. It asked for a listing
+      of the Zenodo archive to see whether it holds them.
+    response: Changed to reproduced. The archive holds all seven reduced references (listing printed), and the
+      claim was run on them with the code's mapping. The median maximal correlation is highest for the
+      single-nucleus Smart-seq2 reference (0.703; the others 0.497 to 0.623), and the single-cell Smart-seq2 and
+      10x v2 assignments agree for 78.6% of 1,232 cells, so both parts of the criterion hold. The claim is data
+      elsewhere, so data_missing would not apply in any case.
+  - claim: morph-reconstructions
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). Cell 90, the Brain Image Library timed out. The mini-atlas morphology table has
+      646 rows (cell 62), which supports the 646 count but was not used for the claim. It asked for the
+      inhibitory and excitatory counts, and the t-type count, among those 646 rows.
+    response: Kept as blocked with not_runnable; the claim is data elsewhere, so data_missing does not apply, and
+      the Brain Image Library could not be reached again during the revision. Added the counts asked for, for
+      information only, 646 cells, 369 inhibitory and 269 excitatory with a t-type, 73 t-types; the criterion
+      counts the SWC files, so they do not decide the outcome.
+  - claim: fig2-rrr
+    agrees: true
+    outcome: reproduced
+    reason: Cell 84 (the Methods' four log transforms), lambda 0.5 gives R2 0.371, correlations 0.898/0.716/0.651,
+      24 genes; lambda 0.45 gives 0.380/0.901/0.73/0.661. Stable across seeds. Gene selection and standardization
+      use all 1,219 cells before cross-validation, which is what the paper's code does. glmnet is replaced by
+      scikit-learn; the objectives are equivalent, and the gene counts it selects match the paper's (problem 7). It
+      asked for a direct comparison against glmnet on a small problem.
+    response: glmnet cannot be installed here, so it could not be compared directly. Added a comparison of the
+      stand-in with an independent solver of glmnet's documented objective (accelerated proximal gradient) on
+      synthetic data (largest difference 5.6e-07) and on this claim's data (3.0e-06, same genes). The leakage is
+      the code's and is left as is. Outcome unchanged.
+  - claim: ed5-rrr-ion-channels
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 86: R2 0.339, correlations 0.866/0.699/0.569, 25 genes.'
+    response: No change; the stand-in check under fig2-rrr applies.
+  - claim: hold-time-yield
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 60: Spearman -0.0123.'
+    response: No change.
+  - claim: sst-pvalb-calb2-intermediate
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 58: (a) 0.385 classed Pvalb and 0.577 Sst; (b) distances 1.11 and 1.13, both below 1.82.'
+    response: No change.
+  - claim: chandelier-pvalb-vipr2
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). Morphology only; the dandiset holds none.
+    response: Kept as blocked with methods_underspecified; the claim is data elsewhere (the Brain Image Library),
+      so data_missing does not apply, and the paper gives no measure.
+  - claim: fig3b-morph-depth
+    agrees: true
+    outcome: blocked
+    reason: Blocked (methods_underspecified). The paper gives no measure. The mini-atlas morphology tables were
+      loaded but not used for this claim.
+    response: No change.
+  - claim: ed5-rrr-morphology
+    agrees: true
+    outcome: blocked
+    reason: Blocked (methods_underspecified). The paper gives no measure; not run.
+    response: No change.
+  - claim: l5-pvalb-martinotti-morphotypes
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). Morphology only.
+    response: Kept as blocked with methods_underspecified; the claim is data elsewhere, so data_missing does not
+      apply, and the paper gives no measure.
+  - claim: link-cells
+    agrees: true
+    outcome: reproduced
+    reason: '000035 cell 8: 185 of 185 match, with 100% agreement on t-type, layer and depth.'
+    response: No change.
+  - claim: link-features
+    agrees: true
+    outcome: reproduced
+    reason: '000035 cell 10: Spearman rho at least 0.977 for all 17 features.'
+    response: No change.
+  - claim: ed6-cohort
+    agrees: true
+    outcome: reproduced
+    reason: '000035 cell 12: all counts exact; 185 cells with features, within the tolerance of 184.'
+    response: No change.
+  - claim: ed6-stimulus-protocol
+    agrees: true
+    outcome: partially_reproduced
+    reason: '000035 cell 14: 174 of 185 cells conform (94.1%); the rule needs 100% for reproduced and 90% for
+      partial.'
+    response: No change.
+  - claim: ed6-it-et-overlap
+    agrees: true
+    outcome: reproduced
+    reason: '000035 cell 16: (a) ET to IT 0.75; (b) 0.33 and 0.50 in the two planes.'
+    response: No change.
+  - claim: ed6-it-et-ap-threshold
+    agrees: true
+    outcome: reproduced
+    reason: '000035 cell 18: p = 3.5e-4, rank 3.'
+    response: No change.
+  - claim: ed6-sst-temperature
+    agrees: true
+    outcome: reproduced
+    reason: '000035 cell 20: AP width and AP amplitude have the largest shifts; all six Spearman rho > 0, median
+      0.929.'
+    response: No change.
+  - claim: ed6-sst-transcriptomic-distance
+    agrees: true
+    outcome: reproduced
+    reason: '000035 cell 22: r = 0.672, p = 9e-5, using 8 of 9 t-types (problem 1).'
+    response: No change; the reference check added for fig4c shows the ninth t-type, Sst Pvalb Calb2, has no
+      reference cells.

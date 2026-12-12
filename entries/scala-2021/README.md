@@ -14,12 +14,13 @@ counts). The 29 electrophysiological features are extracted from them with the p
 mini-atlas repository at commit 3bf98a5), and they match the paper's feature table for 99.4% of the cells.
 Claims that need the soma depth in µm, the five exclusions, hold times or yields take them from the
 paper's metadata table, after a link claim shows that the files and the table agree; claims on gene
-expression use the paper's count tables, morphometrics and reduced 10x reference.
+expression use the paper's count tables, morphometrics and the reduced reference transcriptomes of
+Zenodo record 5118962.
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and
 the differences from the paper's method.
 
-- `scala_000008.ipynb`: 34 claims on the main data set. About 25 minutes, most of it streaming and
+- `scala_000008.ipynb`: 35 claims on the main data set. About 25 minutes, most of it streaming and
   extracting the 1,328 files with four processes.
 - `scala_000035.ipynb`: 8 claims on the 34 degree cohort, with the layer 5 Sst cells of 000008 for the
   comparison between temperatures. About 6 minutes.
@@ -27,7 +28,8 @@ the differences from the paper's method.
   kNN classifier of the code, and the stand-in for glmnet.
 
 Checks made on the data (in the notebooks' data-check cells): counts of cells, mice and sweeps; sampling
-rate and sweep length; the step currents and their timing within the sweep; the response to the
+rate and sweep length; the step currents and their timing within the sweep; the stored stimulus and the responses of a file
+whose steps start at -100 pA; the response to the
 hyperpolarizing step against the period before it; the declared units against the values; every metadata
 field of the files against the paper's table (all 1,328 cells agree on 18 fields); the extracted features
 against the paper's feature tables.
