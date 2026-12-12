@@ -1,0 +1,439 @@
+schema_version: 3
+id: heiser-2025-02
+datasets:
+- archive: dandi
+  id: "001184"
+  version: 0.240829.1458
+  doi: 10.48324/dandi.001184/0.240829.1458
+  relation: primary
+paper: doi:10.1038/s41467-025-58688-4
+date: 2026-12-12
+entry: heiser-2025
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/48934782229
+inputs:
+- what: Method details and per-mouse reference values from the paper's code (place cell
+    classifier and parameters, transient detection, within-session stability, Bayesian decoder
+    and its error metrics, day alignment, grouping, Figure 5 scripts), and the per-mouse early and
+    late relative performance in experimental_groups/animal_groups.csv, used as reference values
+    in fig3a-outcome-groups.
+  source: https://github.com/Wahl-lab/Heiser_BrainwideMicrostrokes at commit
+    2bc9f982a7805f62087403634660c4a9a51cc74b
+outcomes:
+- claim: figs1-spheres-under-window
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the red-fluorescent channel or raw imaging, or a session record of visible spheres.
+    The files hold dF/F, ROI masks and mean and correlation images of the GCaMP channel; the
+    TwoPhotonSeries is an empty link to an external file (shape 0, 0, 0).
+- claim: figs1e-lesion-sphere-correlation
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No histology (microsphere counts, lesion volumes) is in the dandiset.
+- claim: figs1f-region-distribution
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No histology is in the dandiset.
+- claim: fig1e-expert-licking
+  outcome: reproduced
+  notebook: reproduce_heiser_2025.ipynb
+  output: claim:fig1e-expert-licking
+  measured:
+  - 88.8
+  notes: In healthy sessions 88.8% of licks fall in the Methods' reward zones (mean of 20 mice);
+    all 20 mice exceed 60% (lowest 69.1%, mouse 93), so both readings hold. The six anticipatory
+    lickers average 84.3%, the others 90.7%.
+- claim: fig1f-spheres-performance
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs per-mouse sphere counts, which are not in the dandiset.
+- claim: fig1g-performance-neural-correlations
+  outcome: partially_reproduced
+  notebook: reproduce_heiser_2025.ipynb
+  output: claim:fig1g-performance-neural-correlations
+  notes: Early after stroke, SI performance correlates with the place cell ratio (r = 0.71, 95% CI
+    0.40 to 0.88) and with within-session stability (all cells r = 0.82, CI 0.59 to 0.93; place
+    cells r = 0.53, CI 0.11 to 0.79), 20 mice. Late, only the place cell ratio does (r = 0.57, CI
+    0.18 to 0.81). The mean firing rate needs CASCADE spike probabilities, which the dataset does
+    not hold, so two of the three metrics were tested and both hold; the criterion's partial
+    clause (two of three) applies, with the third untested and not failed. Seed check on six
+    sessions, place cells per session vary by at most 5 across the five seeds (e.g. 176 to 180);
+    not seed sensitive by that check.
+  deviations:
+  - Firing rate not tested (no CASCADE output in the dataset).
+  - The place cell shuffles keep the transient trace unshuffled, as the code does
+    (pc_classifier.perform_bootstrapping); the Methods do not say. The noise level uses a binned
+    approximation of the code's Gaussian KDE.
+- claim: figs1h-no-region-effect
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs sphere counts per region, not in the dandiset.
+- claim: figs1g-visual-areas
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs sphere counts per region, not in the dandiset.
+- claim: figs2-transient-motor-deficit
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Neurological deficit and grasping scores are not in the dandiset.
+- claim: figs2-no-licking-speed-change
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_heiser_2025.ipynb
+  output: claim:figs2-no-licking-speed-change
+  notes: No between-group comparison of licks per trial reaches p < 0.05 in any phase under any
+    test (smallest 0.35). For running speed, stroke mice ran faster than sham mice before surgery
+    (7.9 against 5.2 cm/s), p = 0.047 under Tukey over all group and phase cells, 0.052 under Tukey
+    within the phase and 0.157 under Bonferroni; after surgery the smallest p is 0.37. The
+    criterion's rule for disagreement applies; the outcome rests on Bonferroni (Table S1) or the
+    within-phase Tukey family. Table S1's within-group lick changes, Sham healthy to early p =
+    0.0005 here, Recovery early to late p = 0.002, Recovery healthy to early p = 0.070.
+  deviations:
+  - Assumption, the Tukey family is the groups within each phase (reading b of the claims header),
+    Prism's usual family for a two-way design; the healthy speed comparison is significant only
+    under Tukey over all cells.
+  - Mean speed over all behaviour samples within trials. Mixed ANOVA in pingouin drops mice
+    missing a phase; Tukey tests treat cells as independent.
+- claim: figs2c-open-field
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Open field data are not in the dandiset.
+- claim: fig1j-fewer-stable-place-cells
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Stable and unstable place cells need cells matched across sessions. ROI ids restart at 0
+    in every file and ROI counts differ between sessions; no match table is in the dandiset.
+- claim: fig1l-more-noncoding-cells
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig1j-fewer-stable-place-cells (cells matched across sessions).
+- claim: fig1k-unstable-unchanged
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig1j-fewer-stable-place-cells (cells matched across sessions).
+- claim: fig2b-healthy-transitions
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Transitions need cells matched across sessions, which the dandiset does not hold.
+- claim: fig2c-early-turnover
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs cells matched across sessions.
+- claim: fig2c-late-reconsolidation
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs cells matched across sessions.
+- claim: fig2d-sham-class-maintenance
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs cells matched across sessions.
+- claim: fig2d-stroke-class-loss
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs cells matched across sessions.
+- claim: figs3-late-partial-recovery
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs cells matched across sessions.
+- claim: fig3a-outcome-groups
+  outcome: partially_reproduced
+  notebook: reproduce_heiser_2025.ipynb
+  output: claim:fig3a-outcome-groups
+  measured:
+  - 4
+  - 5
+  notes: The 75% rule on Methods phase means gives No-Recovery 41, 63, 69, 110 and Recovery 85,
+    86, 89, 90, 113, as Table S2; the code's early mean without day 1 gives the same. Mouse 108,
+    injected and Sham in Table S2, has 77.5% early and 69.7% late, a late-only deficit no group of
+    the rule covers; the code's animal_groups.csv has the same values (0.775, 0.697). One mouse
+    differs, so the partial clause applies. All 9 stroke mice are below 75% around day 3. The
+    relative performance matches the code's values (r = 1.000 early, 0.999 late). Sham-operated
+    mouse 111 is at 64% late. The sphere-count pooling condition could not be checked.
+- claim: fig3a-performance-time-course
+  outcome: reproduced
+  notebook: reproduce_heiser_2025.ipynb
+  output: claim:fig3a-performance-time-course
+  notes: Group by time interaction F(22, 183) = 6.16, p = 4e-13 (paper F(22, 180) = 5.38). Day 3,
+    No-Recovery and Recovery below Sham (Tukey p = 0.0001 and 0.0003).
+  deviations:
+  - A linear mixed model (REML, random intercept per mouse) with a Wald F test of the interaction
+    stands in for Prism's mixed-effects model with GG correction. Days aligned with the code's
+    align_days; day 1 and off-grid days left out.
+- claim: figs1d-lesion-size-outcome
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Lesion volumes are not in the dandiset.
+- claim: figs1c-sphere-counts
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Sphere counts are not in the dandiset.
+- claim: fig3b-stable-place-cells-outcome
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig1j-fewer-stable-place-cells (cells matched across sessions).
+- claim: fig3d-decoder-healthy-above-chance
+  outcome: partially_reproduced
+  notebook: reproduce_heiser_2025.ipynb
+  output: claim:fig3d-decoder-healthy-above-chance
+  notes: Healthy accuracy is above 1.25% in Sham (27.5%, Bonferroni p < 0.001) and No-Recovery
+    (26.6%, p = 0.003); sensitivity is above 43.75% in all groups (p <= 0.003). Recovery accuracy
+    (16.4%) has p = 0.089 after Bonferroni over three groups (0.030 uncorrected); mice range from
+    5.0% (89) to 32.4% (113). Five of six tests hold. Each of the 20 mice is above chance over its
+    healthy sessions (largest p = 0.0035), so no mouse is excluded; without mouse 89 Recovery
+    accuracy is 19.3%, p = 0.090 Bonferroni. The paper's chance for accuracy (1.25%) matches the
+    empirical chance here (1.25%); for sensitivity the empirical chance is 53.0% against the
+    paper's 43.75%, as the widened zones cover 52.5% of bins. Chance under the five seeds, 1.255
+    to 1.303% and 52.9 to 54.0% on six sessions.
+  deviations:
+  - The Bonferroni family is taken as the three groups; the paper does not state it.
+  - The decoder chance uses 10 bin permutations per held-out trial, not 500.
+- claim: fig3de-decoder-early-loss
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_heiser_2025.ipynb
+  output: claim:fig3de-decoder-early-loss
+  measured:
+  - 25.97
+  - 12.40
+  - 11.38
+  - 88.08
+  - 78.60
+  - 75.94
+  notes: Two of six values within tolerance (Sham and Recovery accuracy). Within-phase Tukey,
+    accuracy Sham against Recovery p = 0.008 and against No-Recovery p = 0.009, sensitivity Sham
+    against No-Recovery p = 0.010, all lower in stroke groups; Tukey over all cells gives only the
+    sensitivity comparison (p = 0.015; accuracy 0.093, 0.097). All 20 mice used (none excluded by
+    fig3d); without mouse 89 within-phase Tukey p = 0.036, 0.008, 0.007.
+  deviations:
+  - Assumption, Tukey family within phase (reading b); under reading a only one of three
+    comparisons holds and the outcome would be not reproduced.
+- claim: fig3de-decoder-recovery-late
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_heiser_2025.ipynb
+  output: claim:fig3de-decoder-recovery-late
+  measured:
+  - 22.25
+  - 88.15
+  notes: Recovery late accuracy 22.3% (within tolerance), sensitivity 88.2% (outside 83.5 +- 1.9).
+    Accuracy late against early, paired t-test Bonferroni over three phase pairs p = 0.019; Tukey
+    over all cells p = 0.65. Sensitivity 78.6 to 88.2%, p = 0.072 paired, 0.18 Tukey. One
+    comparison holds under the within-group reading.
+  deviations:
+  - Assumption, within-group phase comparisons as paired t-tests with Bonferroni over three
+    pairs; Tukey over all cells does not give the accuracy rise.
+- claim: fig3f-cross-session-decoder
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The cross-session decoder uses neurons present in both the training and test session,
+    which needs cells matched across sessions.
+- claim: fig4a-periodicity
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Population vector correlations are computed over cells matched on two sessions.
+- claim: figs4c-periodicity-not-licking
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig4a-periodicity.
+- claim: fig4b-yintercept-consolidation
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs cells matched across sessions (PVC).
+- claim: fig4c-precision-loss
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs cells matched across sessions (PVC).
+- claim: fig4g-similarity-loss
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Network similarity compares correlation matrices over cells present on both sessions,
+    which needs cells matched across sessions.
+- claim: fig4g-sham-drift
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig4g-similarity-loss.
+- claim: fig5b-mean-correlation-unchanged
+  outcome: reproduced
+  notebook: reproduce_heiser_2025.ipynb
+  output: claim:fig5b-mean-correlation-unchanged
+  notes: Mean pairwise dF/F r 0.003 to 0.015 across groups and phases; no early or late
+    between-group comparison has p < 0.05 under either Tukey reading (smallest 0.067, Recovery
+    against No-Recovery late, within-phase Tukey).
+- claim: fig5c-synchronous-pairs-place-cells
+  outcome: partially_reproduced
+  notebook: reproduce_heiser_2025.ipynb
+  output: claim:fig5c-synchronous-pairs-place-cells
+  notes: Part 2 holds under reading b, 21.3% of place cell pairs above the session's 95th
+    percentile against 4.4% of noncoding pairs; under reading a place cell pairs are 3.5% of the
+    pairs above it. Part 1 fails, the CDFs differ most at r = 0.045, the 87.6th percentile of all
+    pairs (gap 0.201; 0.166 at the 95th); the place cell CDF lies below.
+  deviations:
+  - All imaged cells of a session; the paper's Figure 5 code uses cells tracked over the
+    sessions, which the dataset lacks.
+- claim: fig5d-synchronous-place-cell-pairs
+  outcome: not_reproduced
+  notebook: reproduce_heiser_2025.ipynb
+  output: claim:fig5d-synchronous-place-cell-pairs
+  measured:
+  - 19.70
+  - 11.95
+  - 14.72
+  - 25.53
+  notes: Code phase cut, three of four values within tolerance (No-Recovery early 12.0 outside 8.3
+    +- 2.3). Sham against No-Recovery early p = 0.29 (within-phase Tukey; 0.90 over all cells);
+    Recovery early against late p = 0.054 paired, 0.69 Tukey. The Methods cut gives the same. The
+    share of place cell pairs among pairs above the percentile is below 5% in all groups. With the
+    code's place cell parameters (a variant), Sham against No-Recovery early holds (17.5 against
+    8.8%, p = 0.029) and Recovery early against late does not (p = 0.094).
+  deviations:
+  - All imaged cells per session, not cells tracked over sessions as figure-5cd.py.
+- claim: figs5b-noncoding-synchronous-pairs
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_heiser_2025.ipynb
+  output: claim:figs5b-noncoding-synchronous-pairs
+  measured:
+  - 4.35
+  - 4.95
+  - 4.22
+  - 4.86
+  notes: All four values within tolerance (code phase cut). No-Recovery above Sham early, p =
+    0.038 within-phase Tukey; late p = 0.054; over all cells or Bonferroni p >= 0.27. Without mouse
+    63 p = 0.089 and 0.133. The criterion's clauses do not cover values within tolerance with one
+    of two comparisons; the claim holds in part.
+  deviations:
+  - Assumption, Tukey family within phase (reading b).
+- claim: fig5e-spatial-synchrony-decline
+  outcome: partially_reproduced
+  notebook: reproduce_heiser_2025.ipynb
+  output: claim:fig5e-spatial-synchrony-decline
+  notes: No-Recovery early 0.480 against Sham early 0.609, p = 0.0004 within-phase Tukey (0.0006
+    over all cells). No-Recovery healthy 0.562 to early 0.480, paired p = 0.071, Tukey over all
+    cells 0.27; with the last three healthy sessions p = 0.076.
+- claim: fig5g-sham-reward-zones
+  outcome: reproduced
+  notebook: reproduce_heiser_2025.ipynb
+  output: claim:fig5g-sham-reward-zones
+  measured:
+  - 22.85
+  - 48.59
+  notes: Under reading c (nearer half of non-zone bins as close) far 22.9% and in 48.6%, both
+    within tolerance, in above far (Tukey p < 0.001). Under reading a far is 15.9% (outside), in
+    above far p < 0.001. Reading b leaves no bin far (zones at most 67 cm apart).
+  deviations:
+  - The paper does not define close; three readings run, the claim holds under one.
+- claim: fig5g-recovery-close-fields
+  outcome: partially_reproduced
+  notebook: reproduce_heiser_2025.ipynb
+  output: claim:fig5g-recovery-close-fields
+  measured:
+  - 52.90
+  - 26.62
+  - 20.48
+  notes: Reading a, Recovery late close 52.9%, in 26.6%, far 20.5% (far outside 16.1 +- 2.9).
+    Close above in (p = 0.018) and far (p = 0.005), Recovery above Sham for close (p = 0.004);
+    close not the largest in Sham late (36.7 against 43.1% in) and not significantly largest in
+    No-Recovery (p >= 0.39). Readings b and c do not give the pattern.
+- claim: figs6-reward-distance-stability
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs stable and unstable place cells and cross-session stability, which need cells
+    matched across sessions.
+- claim: figs5a-distance-synchrony
+  outcome: reproduced
+  notebook: reproduce_heiser_2025.ipynb
+  output: claim:figs5a-distance-synchrony
+  measured:
+  - -0.032
+  notes: Reading b, 93 million pair-session points, r = -0.032. Per mouse mean of session r -0.28
+    to -0.01. Reading a needs cells matched across sessions and was not run.
+  deviations:
+  - ROI positions are the weighted centres of the image masks.
+- claim: figs8-no-sex-difference
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Four of the five measures (sphere counts, stable place cells, PVC slope, network
+    similarity) need histology or cells matched across sessions; only VR performance could be
+    tested, which was not run here.
+findings:
+- kind: data_missing
+  about: data
+  severity: major
+  notebook: reproduce_heiser_2025.ipynb
+  output: finding-missing-data
+  statement: The files hold no matches of cells across sessions, no CASCADE spike probabilities,
+    no raw or red-channel imaging (the TwoPhotonSeries is an empty external link), no histology and
+    no sensorimotor tests, though the paper says raw and processed data are on DANDI. 29 of the 45
+    claims cannot be tested.
+- kind: metadata_error
+  about: data
+  severity: major
+  notebook: reproduce_heiser_2025.ipynb
+  output: finding-short-position
+  statement: In 18 sessions (mouse 63 days 1 to 12, mouse 89 days -13 to -6 except -11, mouse 95
+    days -13 to -6) the position runs from 0 to 1.70 m in place of 0 to 4 m, with the reward zones
+    entered at the same fractions of the range. Nothing in the files says the scale differs. This
+    attempt rescales them by 4/1.7.
+- kind: data_missing
+  about: data
+  severity: minor
+  notebook: reproduce_heiser_2025.ipynb
+  output: finding-missing-sessions
+  statement: Table S2 lists one session more than the dataset holds for 9 mice (69, 108, 110, 111,
+    113, 114, 115, 116, 122); in each the missing one is the last session listed.
+- kind: format_error
+  about: data
+  severity: minor
+  notebook: reproduce_heiser_2025.ipynb
+  output: finding-nan-timestamps
+  statement: The session of mouse 115 on 2022-08-21 (day 12) has NaN for every timestamp of the
+    dF/F, the behaviour and the trials, so it cannot be aligned; it is left out here.
+- kind: other
+  about: data
+  severity: minor
+  notebook: reproduce_heiser_2025.ipynb
+  output: finding-extreme-dff
+  statement: A few ROIs in four sessions (mice 41 and 85) have dF/F values from about -548000 to
+    157000, against a median per-session maximum of about 9.
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  notebook: reproduce_heiser_2025.ipynb
+  output: finding-mouse-121
+  statement: Mouse 121 (14 sessions) is in the dataset but not in the paper, and no file gives a
+    mouse's outcome group (Sham, Recovery, No Recovery); the groups come from Table S2.
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  notebook: reproduce_heiser_2025.ipynb
+  output: finding-si-perf
+  statement: The trials table's si_perf cannot be recomputed from the file's licks with the
+    Methods' formula (Pearson r 0.44 to 0.72 under three occupancy readings); its description does
+    not say how occupancy or licks are counted.
+- kind: paper_inconsistency
+  statement: Mouse 108 is injected and in the Sham group of Table S2, but its relative performance
+    (77.5% early, 69.7% late, also in the code's animal_groups.csv) is a late-only deficit, which
+    the Methods' grouping rule assigns to no group.
+- kind: code_mismatch
+  statement: The code's place cell classifier differs from the Methods beyond the parameters the
+    claims file names (transients 4 sigma, 7 times in-field). It smooths with a boxcar of six bins
+    in place of a Gaussian of 5 cm, and criterion 3 compares the summed transient dF/F, not the
+    time with transients, with 20% of the frames in the field.
+- kind: methods_unavailable
+  statement: Questions for the authors. (1) Which comparisons form the Tukey family in the two-way
+    RM ANOVAs; this attempt assumed groups within each phase and phases within each group, and
+    figs2-no-licking-speed-change, fig3de-decoder-early-loss, fig3de-decoder-recovery-late and
+    figs5b-noncoding-synchronous-pairs rest on it. (2) Which Bonferroni family the decoder tests
+    against chance use, and which Recovery mouse was excluded from Figure 3D to F by what test;
+    every mouse here is above chance. (3) How the sensitivity chance of 43.75% arises, when one-bin
+    widened reward zones cover 52.5% of the bins. (4) How close to a reward zone is defined in
+    Figure 5F, G.

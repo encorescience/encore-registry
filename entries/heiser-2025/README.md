@@ -1,48 +1,49 @@
 # Heiser et al. (2025) from dandiset 001184
 
-Tests the findings of [Heiser et al. (2025)](https://doi.org/10.1038/s41467-025-58688-4) that can be
-tested on [DANDI:001184](https://dandiarchive.org/dandiset/001184/0.240829.1458), version 0.240829.1458,
-the version the paper cites. The dandiset holds one NWB file per imaging session of 21 mice: CA1 dF/F of
-the CaImAn ROIs, ROI masks, VR position, speed, licks, trials and the session's lick spatial information.
-It holds no matches of cells across sessions, no spike probabilities, no raw movie, and no histology or
-sensorimotor scores, so the claims on tracked cells, microspheres, lesions and motor tests are blocked.
+Tests the findings of [Heiser et al. (2025)](https://doi.org/10.1038/s41467-025-58688-4) that can
+be tested on [DANDI:001184](https://dandiarchive.org/dandiset/001184/0.240829.1458), version
+0.240829.1458, the version the paper cites. The dandiset holds, per imaging session, the dF/F of
+all CA1 ROIs, their masks, and the VR position, speed, licks, reward zones, trials and SI task
+performance of 20 mice of the paper and one more. It holds no matches of cells across sessions, no
+CASCADE spike rates, no histology and no sensorimotor tests.
 
 | Claim | Outcome |
 |---|---|
-| Expert mice lick mostly in the reward zones | Reproduced |
-| Task performance correlates with place cell ratio, stability and firing rate | Partially reproduced (no spike data) |
-| No change in running speed or licks per trial | Reproduced (resting on the reading of running speed) |
-| Outcome groups from relative performance | Reproduced |
-| Performance time course, group by time interaction | Reproduced |
-| Healthy decoder above chance in all groups | Partially reproduced |
-| Decoder loss early after stroke | Partially reproduced |
-| Decoder recovery late in Recovery mice | Partially reproduced |
-| Mean pairwise correlation unchanged | Reproduced |
-| Most synchronous pairs are place cells | Partially reproduced |
-| Fewer synchronous place cell pairs in No Recovery mice early | Not reproduced |
-| More synchronous noncoding pairs in No Recovery mice | Partially reproduced |
-| Spatial synchrony declines in No Recovery mice early | Reproduced |
-| Sham place fields concentrate in reward zones | Reproduced |
-| Recovery place fields concentrate close to reward zones late | Partially reproduced |
-| Synchrony does not depend on distance between cells | Reproduced |
-| 18 claims on tracked cells (Figures 1J to 1L, 2, 3B, 3F, 4, S3, S4C, S6) | Blocked: metadata insufficient |
-| 11 claims on histology, sensorimotor tests and sex (Figures 1F, S1, S2A to C, S8) | Blocked: data missing |
+| Outcome groups from the 75% rule (4 No-Recovery, 5 Recovery) | Partially reproduced |
+| Group by time interaction of task performance | Reproduced |
+| Expert mice lick mostly in reward zones | Reproduced |
+| No group difference in licks per trial or running speed | Reproduced (rests on the post-hoc test) |
+| Task performance correlates with place cell ratio, stability, firing rate | Partially reproduced |
+| Within-session decoder above chance in the healthy condition | Partially reproduced |
+| Decoder accuracy and sensitivity lower early after stroke | Partially reproduced |
+| Decoder recovers late in Recovery mice | Partially reproduced |
+| Mean pairwise correlation does not differ between groups | Reproduced |
+| Highly synchronous pairs are mostly place cells | Partially reproduced |
+| Fewer synchronous place cell pairs in No-Recovery mice early | Not reproduced |
+| More synchronous noncoding pairs in No-Recovery mice | Partially reproduced |
+| Spatial synchrony declines in No-Recovery mice early | Partially reproduced |
+| Synchronous place cells of sham mice in reward zones | Reproduced |
+| Synchronous place cells of Recovery mice close to reward zones late | Partially reproduced |
+| Pairwise distance does not predict synchrony | Reproduced |
+| Histology and sensorimotor claims (ten claims) | Blocked: data missing |
+| Claims on cells matched across sessions (18 claims) and the sex comparison | Blocked: data missing |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
 
-The record, with the reasons and the differences from the paper's method, is
-[`attempts/heiser-2025-01.yaml`](../../attempts/heiser-2025-01.yaml).
+Checks made on the data: subjects, sessions and ROI counts against Table S2; the phase and day in
+each file's description; frame times against the behaviour clock; imaging rate; dF/F, position and
+speed ranges; reward-zone positions against the Methods; running epochs against speed; the file's
+SI performance against the Methods' formula; and a clock check (spatial tuning and lick placement
+with the behaviour shifted by 20 s). Problems found: 9 mice lack their last session; 18 sessions
+have position on a 0 to 170 cm scale; one session has NaN timestamps; a few ROIs have extreme
+dF/F; mouse 121 is not in the paper; no file names the outcome groups.
 
-- `reproduce_heiser_2025.ipynb`: the analysis. It streams every session once (about 15 minutes on four
-  processes) and then tests the claims; about 20 minutes in all.
-- `seeds_heiser_2025.ipynb`: the place cell classification under four more seeds, and the measures of the
-  place-cell claims under each; about 30 minutes.
-- `heiser.py`: loading, frame alignment, place cells (the Methods' parameters and the code's), within-session
-  stability, the Bayesian decoder, pairwise correlations, and the mixed-model comparisons. Other notebooks on
-  this dandiset can import it.
+The attempt record, with the reasons and the differences from the paper's method, is
+[`attempts/heiser-2025-02.yaml`](../../attempts/heiser-2025-02.yaml).
 
-Checks made in the notebook: the frame timestamps lie on the behaviour clock and the frames per trial match
-the imaging rate; decoding position works with the true alignment and collapses with a shifted one; the ROI
-counts per session match Table S2 of the paper; the sex of each mouse matches Table S2; the phases in the
-files match the days after injection; the outcome groups follow from the files' performance values.
+- `reproduce_heiser_2025.ipynb`: the analysis. It takes about 40 minutes with 4 processes, most of
+  it streaming the files and the place-field shuffles.
+- `heiser2025.py`: loading, place cells, within-session stability, the Bayesian decoder, pairwise
+  measures and statistics, with the source of each parameter. Other notebooks on this dandiset can
+  import it.

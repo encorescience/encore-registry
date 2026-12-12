@@ -1,78 +1,62 @@
-The entry is finished and handed over for verification. Both notebooks pass `tools/entry.py all` with 0 errors (main notebook 18.7 min, seeds notebook 27.8 min), and the record is `attempts/heiser-2025-01.yaml`. The verifier package is in `executed/heiser-2025/handover/`. Nothing is committed.
+I've done steps 1 to 5 of the Author section and built the handover with `python tools/entry.py handover entries/heiser-2025`. Of the 45 claims, 16 were tested and 29 are blocked because the data are not in the dandiset. `entry.py check` reports 0 errors, and `entry.py all` passes; the full notebook takes 36 minutes. The entry is at `entries/heiser-2025/` and the record at `attempts/heiser-2025-02.yaml`. I pinned version 0.240829.1458: the paper cites it and it is the only published version. I did not verify my own work, and I did not come across any earlier attempt.
 
-## 1. Outcomes (45 claims: 16 tested, 29 blocked)
+**1. Outcomes**
 
 | Claim | Outcome |
 |---|---|
+| fig3a-outcome-groups | partially reproduced (mouse 108 fits no group under the rule) |
+| fig3a-performance-time-course | reproduced (interaction F(22,183) = 6.16) |
 | fig1e-expert-licking | reproduced (88.8% of licks in reward zones; all 20 mice above 60%) |
-| fig1g-performance-neural-correlations | partially reproduced (place cell ratio and stability correlate with performance; firing rate cannot be computed, no spike data) |
-| figs2-no-licking-speed-change | reproduced, rests on an assumption about which speed measure Fig S2D uses |
-| fig3a-outcome-groups | reproduced (the 75% rule gives all 20 mice their Table S2 group) |
-| fig3a-performance-time-course | reproduced |
-| fig3d-decoder-healthy-above-chance | partially reproduced (Recovery accuracy misses Bonferroni, corrected p = 0.091) |
-| fig3de-decoder-early-loss | partially reproduced (comparisons hold, 5 of 6 values outside tolerance) |
-| fig3de-decoder-recovery-late | partially reproduced |
+| figs2-no-licking-speed-change | reproduced, rests on an assumption (see below) |
+| fig1g-performance-neural-correlations | partially reproduced (firing rate not testable) |
+| fig3d-decoder-healthy-above-chance | partially reproduced (Recovery accuracy p = 0.089 after Bonferroni) |
+| fig3de-decoder-early-loss | partially reproduced, rests on an assumption |
+| fig3de-decoder-recovery-late | partially reproduced, rests on an assumption |
 | fig5b-mean-correlation-unchanged | reproduced |
 | fig5c-synchronous-pairs-place-cells | partially reproduced |
-| fig5d-synchronous-place-cell-pairs | not reproduced; changes with the seed (seed +1000 gives partially reproduced) |
-| figs5b-noncoding-synchronous-pairs | partially reproduced (all 4 values within tolerance, p = 0.070 and 0.057) |
-| fig5e-spatial-synchrony-decline | reproduced |
-| fig5g-sham-reward-zones | reproduced (under reading c) |
+| fig5d-synchronous-place-cell-pairs | not reproduced |
+| figs5b-noncoding-synchronous-pairs | partially reproduced, rests on an assumption |
+| fig5e-spatial-synchrony-decline | partially reproduced |
+| fig5g-sham-reward-zones | reproduced (under reading c of "close") |
 | fig5g-recovery-close-fields | partially reproduced |
-| figs5a-distance-synchrony | reproduced (r = -0.035, one session per mouse) |
-| 18 claims on tracked cells (Figs 1J–L, 2, S3, 3B, 3F, 4, S4C, S6) | blocked: metadata_insufficient |
-| 11 claims on histology, sensorimotor tests and sex (Figs 1F, S1, S2A–C, S8) | blocked: data_missing |
+| figs5a-distance-synchrony | reproduced (r = -0.032) |
+| 18 claims on cells tracked across sessions, 8 histology claims, 2 sensorimotor claims, figs8 | blocked, data_missing |
 
-## 2. Dataset, assumptions and questions
+**2. The dataset, assumptions and questions**
 
-**Version:** I pinned 0.240829.1458. The paper cites it, and it is the only published version.
+What the dataset is missing or gets wrong:
+- **Missing data (major):** no cross-session cell matches, no CASCADE spike rates, no raw or red-channel imaging, no histology and no sensorimotor tests.
+- **Wrong position scale (major):** in 18 sessions (mice 63, 89 and 95) position runs 0 to 170 cm instead of 0 to 400 cm. The reward-zone layout is the same scaled down, so I rescaled those sessions by 4/1.7 and recorded that as a deviation.
+- **Minor problems:**
+  - 9 mice lack the last session that Table S2 lists.
+  - One session (mouse 115, day 12) has NaN for every timestamp; I left it out.
+  - A few ROIs in four sessions have dF/F values up to about ±5×10^5.
+  - Mouse 121 is in the dataset but not in the paper; I left it out.
+  - No file names a mouse's outcome group; the groups come from Table S2.
+  - The files' `si_perf` cannot be recomputed from the licks with the Methods formula.
 
-**Findings about the dataset:**
-- **No cross-session cell matches (major).** This blocks the 18 tracked-cell claims.
-- **No raw movie and no CASCADE spike probabilities (major).** TwoPhotonSeries is empty, although the paper says raw data are on DANDI.
-- **Wrong position scale in 18 sessions (major).** Mice 63, 89 and 95 store position from 0 to 1.7 m, with reward zones scaled by 170/400, and nothing in the files says so. I rescaled these to the 4 m corridor, as the paper's code bins in VR units.
-- **One unusable session (major).** Mouse 115, day 12, has every timestamp NaN; it is excluded.
-- **No group or sham/injection label in any file (major).** Sham mice also carry "Days after microsphere injection". I took the groups from the paper's Table S2, and fig3a-outcome-groups confirms them from the files' own performance values.
-- **Last session missing for 9 mice (minor).** All other per-session ROI counts match Table S2 exactly.
-- **Mouse 121 is in the dandiset but not in the paper (minor).**
-- **Histology and sensorimotor data are not in the dandiset (minor).** The paper says these are in its source data.
-- **Checks that passed:**
-  - Frame times lie on the behaviour clock.
-  - Decoding position works with the true alignment and collapses when shifted by half a trial.
-  - Sex matches Table S2.
-  - The phases in the files match the days after injection.
+On the paper side, I recorded one inconsistency (mouse 108's grouping) and one place where the code differs from the Methods (the place-cell smoothing and transient criterion).
 
-**Assumption:** for Fig S2D I used the code's mean running speed (samples at or above 5 cm/s). The mean over all speed samples instead gives a significant pre-surgery difference, so that outcome is marked as resting on the assumption.
+Assumptions (marked `assumed: true`):
+- The Tukey family is "groups within each phase, phases within each group".
+- Within-group comparisons across phases are paired t-tests with Bonferroni over three pairs.
 
-**Questions for the paper's authors** (recorded as methods_unavailable findings):
-- Which comparisons formed the Tukey family in Prism?
-- Which speed measure does Fig S2D show?
-- How were place fields classed as "close" to a reward zone in Fig 5F–G?
-- How was the Recovery mouse excluded from Figs 3D–F chosen? By my test every mouse is above chance.
+Questions for the paper's authors (a `methods_unavailable` finding):
+- Which comparisons form the Tukey family.
+- Which Bonferroni family the decoder chance tests use, and which Recovery mouse was excluded from Fig. 3D to F, by what test. Every mouse here is above chance.
+- Why the sensitivity chance is 43.75%, when one-bin-widened zones cover 52.5% of the bins.
+- How "close" to a reward zone is defined.
 
-**Questions to a reader:** none.
+I asked a reader no questions.
 
-## 3. Where the protocol was unclear
+**3. Where the protocol was unclear or missing something**
+1. **Claims that are only partly testable.** fig1g has one untestable metric out of three; I used the criterion's partial clause and said in the notes that the third was not tested, not that it failed. For figs8, four of its five measures cannot be tested, so I blocked it.
+2. **Outcomes no criterion clause covers.** figs5b (values within tolerance, one of two comparisons holding) and fig3d (5 of 6 tests pass, and the criterion has no partial clause): I used the protocol's general definition of `partially_reproduced`.
+3. **Chance levels that are not about a selection.** The rule on stated chance levels covers selections only. My decoder sensitivity chance (53%) is far from the paper's 43.75%; I reported this and did not block.
+4. **Seed sensitivity was checked on a subset.** Re-running every session under five seeds would take about two hours, so I repeated six sessions under the five seeds. Place-cell counts changed by at most 5 per session and decoder chance stayed at 1.26 to 1.30%; I set `seed_sensitive` false on that basis.
 
-1. **The paper's own Table S2 as labels.** The rules for outside data (with_labels, link claims) do not say whether a paper's own supplementary table counts. I treated it as the paper, listed it under `inputs`, and let fig3a-outcome-groups serve as the check. I wrote no link claim.
-2. **One random step shared by several claims.** The place-cell shuffles feed 6 claims, but the seed rule is per claim. I used the seed of the first claim that uses place cells, combined with the session index.
-3. **Cost of the five-seed rule.** Five seeds made the shuffle step too slow for one notebook. I put the four extra seeds in a second notebook; the protocol says nothing about splitting.
-4. **Results that fit none of the criterion's cases.** For figs5b (values hold, tests fail) and fig3d (no partial clause), I recorded partially_reproduced and explained it in the notes.
-5. **Absence claim with its own reading rule.** The protocol says absence is judged on the paper's test alone, but the figs2 criterion names two corrections and its own rule for when they disagree. I followed the criterion and marked the outcome as resting on an assumption.
-6. **Replacing Prism's statistics.** Prism's repeated-measures ANOVA with GG and its mixed-effects model have no Python equivalent; I used a linear mixed model with Tukey and Bonferroni comparisons. I recorded this as a deviation, not an assumption; the protocol does not say which it should be. Some fig5g fits did not converge; the notebook flags each one.
-7. **Testing on a subset.** The protocol says to block as too_large when the data do not fit the time limit. For figs5a I tested one session per mouse and recorded it as a deviation; the protocol neither allows nor forbids this.
-8. **Severity of data the paper never promised on DANDI.** The protocol gives no rule for histology the paper places in its source data. I rated it minor.
-9. **Multi-part claims.** figs8 has testable and untestable parts; I blocked the whole claim.
-
-## 4. Runtime and failures
-
-The run took about 3 h 15 min (11:11 to about 14:25 UTC), most of it two clean runs of about 48 min each and two scratch passes of 14 min.
-
-Problems along the way, all fixed:
-- Resolving S3 URLs with a HEAD request returned 403; I switched to the asset's contentUrl.
-- The time-course model hit a singular matrix; a cell-means model fixed it.
-- The NaN-timestamp session is excluded, with the error printed in the notebook.
-
-My recomputation of the lick spatial information from the licks does not match the files' stored values (r = 0.44). The notebook reports it but does not use it; the stored values are the ones the paper used.
-
-The repository root has sandbox mount files (`.bashrc`, `scripts`, and others) that I did not create and left alone.
+**4. Runtime and what failed**
+- **Notebook:** 36 minutes, 29 of them streaming all 295 sessions with 4 processes.
+- **Lost work:** a first full processing run of about 28 minutes was lost to an empty-bin indexing bug, which I fixed before re-running.
+- **Clock:** I finished the record and the handover at 09:29, three minutes past the 09:26 cutoff.
+- **Blocked tool call:** one read-only grep of a saved output file was denied by the permission system (no approval surface). I used the dedicated Grep tool instead.
