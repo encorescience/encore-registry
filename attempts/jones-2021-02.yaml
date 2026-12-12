@@ -694,6 +694,30 @@ findings:
     even CNO); Rain has no session 5, so its labels do not alternate session by session. Either the dates or the
     session numbers and labels are wrong in these mice, and the data cannot settle which. Without the seven mice,
     fig4d-swr-sg-power-pv is not reproduced (output claim:fig4d-swr-sg-power-pv).
+- kind: other
+  about: data
+  severity: major
+  notebook: earlier_findings.ipynb
+  output: finding-earlier-4-lfp-scale
+  statement: The scale of the LFP is unclear. Every file stores the LFP as int16 with unit microvolts and conversion
+    1.0. In home cage sessions the mean ripple-band (125-200 Hz) envelope at the SWR site is 60.9 file units (median
+    over 402 files), close to Table S2's 72.39 uV, but the SW amplitude in vehicle sessions is about 3000 file units
+    (3372.0 PV-Cre, 3028.5 SST-Cre) against Table S4's 375.21 and 384.95 uV, rest SG power in PV-Cre CA1 is 129656.22
+    (squared envelope) or 3654.23 (multitaper) against Table S2's 109.51 uV2 (reproduce_jones_2021.ipynb, outputs
+    claim:fig3g-sw-amplitude-pv and claim:tables2-rest-sg-pv), and the LFP reaches the int16 limits in 135 of 402
+    files. In track sessions the same envelope is 11.6 file units (median over 170 files) and no file reaches the
+    limits, so the two kinds of session may not share a scale.
+  found: on_prompt
+- kind: format_error
+  about: data
+  severity: minor
+  notebook: earlier_findings.ipynb
+  output: finding-earlier-8-zero-spikes
+  statement: In all 572 files every unit with spikes has a spike at exactly 0.0 s (median 31 per file), and the next
+    spike of a unit comes a median 0.817 s later. A spike at the same instant on every site is not plausible as a
+    recorded spike; an analysis of spike counts at the start of a session, or of first-spike times, has to drop
+    them.
+  found: on_prompt
 verifications:
 - date: '2026-12-11'
   kind: agent
@@ -1326,3 +1350,308 @@ verifications:
       is deposited as two. The impact is small (one vehicle session).'
     response: 'Cell 8 now compares every LFP sample of all 32 sites and every spike time of the two files: all identical
       (174198 spikes). No later version was checked, so no versions or fixed_in are given.'
+reconciliation:
+  earlier: jones-2021-01
+  date: '2026-12-12'
+  blind: true
+  findings:
+  - finding: 1
+    status: still_present
+    now: 1
+    note: Finding 1 of jones-2021-02 reports the same session-specific offset of the MUA spike times from the LFP in
+      home cage sessions (median lag -122 ms, 286 of 316 sessions beyond 20 ms), and the same effect on CA1 MUA during
+      SWRs (0.44 SD as deposited and 2.01 after the shift, against 0.39 and 1.73 earlier).
+  - finding: 2
+    status: still_present
+    now: 3
+    note: Finding 3 names the same four mice (Beverly and Worf, PV-Cre; Picard and Riker, SST-Cre) with only sessions
+      8, 9, 10, 12, 15, 16 and 17, all labelled CNO.
+  - finding: 3
+    status: still_present
+    now: 4
+    note: Finding 4 reports the same cohort 3 order, vehicle in sessions 1 to 3 and CNO in 4 to 6 on the track and
+      in the home cage, and empty-vector mice that change with the label (11 significant effects, against 4 rest and
+      9 run features earlier).
+  - finding: 4
+    status: still_present
+    now: 12
+    note: jones-2021-02 did not report it. earlier_findings.ipynb (finding-earlier-4-lfp-scale) shows unit microvolts
+      and conversion 1.0 in all 572 files, the int16 limits reached in 135 of 402 home cage files, and a mean ripple-band
+      envelope of 60.9 file units at home cage SWR sites against 11.6 on the track; jones-2021-02's own outputs give
+      SW amplitudes of about 3000 file units and rest SG power of 129656.22 or 3654.23 against 109.51 uV2.
+  - finding: 5
+    status: still_present
+    now: 4
+    note: Finding 4 reports that 146 of the 170 track sessions share the start date 2018-07-11, across mice and session
+      numbers, so the start times cannot order them; this is the same field of the same files.
+  - finding: 6
+    status: still_present
+    now: 2
+    note: Finding 2 reports the same two Chakotay01 home cage files, with identical LFP samples on all 32 sites and
+      identical spike times (174198 spikes); earlier_findings.ipynb also reads the session id Chakotay01_HomeCage in
+      both.
+  - finding: 7
+    status: still_present
+    now: 8
+    note: Finding 8 reports cohort 3 home cage and track sessions of about 25 min against the paper's 60 and 30 min;
+      the 7 home cage sessions of most cohort 1 and 2 mice, against the paper's 6, are in finding 3.
+  - finding: 8
+    status: still_present
+    now: 13
+    note: jones-2021-02's finding 1 notes only that the first spike of a session is at 0. earlier_findings.ipynb (finding-earlier-8-zero-spikes)
+      finds a spike at exactly 0.0 s in every unit with spikes in all 572 files (median 31 per file), with the next
+      spike of a unit a median 0.817 s later.
+  - finding: 9
+    status: still_present
+    now: 7
+    note: Finding 7 reports that nothing in the files describes the 'mua' tag, and finding 5 the vehicle sessions whose
+      description says the recording started 1 hour after CNO injection; the 'ca1-pyr 1' and 'dg-val gc' tokens are
+      read by jones-2021-02 without a finding.
+  - finding: 10
+    status: not_checked
+    note: It asks the paper's authors in which units the dentate spike amplitude of Table S4 was measured, which the
+      data cannot answer; jones-2021-02 does not ask it (earlier_findings.ipynb, earlier finding 10).
+  - finding: 11
+    status: still_present
+    now: 10
+    note: Finding 10 asks the same question about which features were logged (part 4, the threshold for right-skewed
+      errors) and asks about the SWR threshold (part 2); how SWR start and end were defined is not asked again.
+  - finding: 12
+    status: still_present
+    now: 1
+    note: Finding 1 reports the same offset of the spike times from the LFP. It does not ask which alignment the paper's
+      analysis used, but the problem the question rests on is the same.
+  - finding: 13
+    status: not_checked
+    note: It records a check that passed (rated none in the findings review), so it was not repeated; the limit it
+      gives, a spike offset checkable in only 24 of 170 track sessions, is in finding 1 of jones-2021-02 (22 of 170),
+      and its finding 6 reads the track's position and LFP clocks as possibly offset (median lag -1.7 s, within 1 s
+      in 36 of 170).
+  - finding: 14
+    status: not_checked
+    note: It asks the paper's authors about the tapers, the z-scoring of vehicle epochs and the sites used for instantaneous
+      frequency, which the data cannot answer; jones-2021-02 took the tapers from the paper's code (tapers [3 5]) and
+      asks a different z-scoring question (finding 10, part 3).
+  outcomes:
+  - claim: fig2ef-csd-sr
+    earlier: not_reproduced
+    cause: reading
+    choice: Whether the 100 ms CSD window after SWR onset starts at the SWR's start boundary, where the envelope first
+      crosses its mean (jones-2021-01), or at the 3 SD threshold crossing that detects it, as the paper's RTCSD.m does
+      (jones-2021-02).
+    note: Both use the 5 PV-Cre and 4 SST-Cre mice of cohort 1 and the same (a + 2b + c)/4 smoothing. The SST-Cre sink
+      increase has p = 0.015 in jones-2021-01 (jones2021.py, process_csd, window lfp[a:a + SWR_WIN] from the event start)
+      and p = 0.0010 in jones-2021-02 (interneurons.py, _rest, window lfp[a:a + 100] from the threshold crossing), while
+      the SST-Cre source fails Holm in both (0.0078, 0.0030), so three of four effects hold only in the later attempt.
+      The ripple filters also differ (equiripple against Butterworth), and no run separated the two causes.
+    confidence: medium
+  - claim: fig3d-swr-chains
+    earlier: not_reproduced
+    cause: data_used
+    note: jones-2021-02 judged the rest claims on cohort 2 alone (7 PV-Cre, 8 SST-Cre), leaving out cohort 3 because
+      its vehicle sessions all precede its CNO sessions, and there both decreases pass Holm (PV p = 8.1e-07, SST p
+      = 6.3e-06). On all mice it gets PV p = 0.016 and SST p = 0.042, not_reproduced, as jones-2021-01 did on cohorts
+      2 and 3 (PV p = 0.48, SST p = 0.0064).
+    confidence: high
+  - claim: fig3e-swr-length-sst
+    earlier: not_reproduced
+    cause: data_used
+    note: On cohort 2, which jones-2021-02 judged, the SST-Cre lengthening passes Holm (p = 0.00012) and the genotype
+      test does not (p = 0.034), a partial outcome. On all mice jones-2021-02 gets SST p = 0.0034 and a significant
+      PV-Cre decrease (p = 0.00042), not_reproduced, the outcome jones-2021-01 had on cohorts 2 and 3 (SST p = 0.011).
+    confidence: high
+  - claim: fig3g-sw-amplitude-pv
+    earlier: not_reproduced
+    cause: label
+    note: Both attempts find the same pattern, PV-Cre amplitude up (p = 7.8e-08 earlier, 5.6e-13 on cohort 2), SST-Cre
+      amplitude also up significantly (p = 0.00207, 0.00042) and the genotype test not significant (p = 0.53, 0.0032
+      short of Holm); jones-2021-02 on all mice gives the same. The criterion names no partial outcome; jones-2021-01
+      called this not_reproduced, and jones-2021-02's rule_sw (cell claim:fig3g-sw-amplitude-pv) calls any significant
+      PV-Cre increase partially_reproduced.
+    confidence: high
+  - claim: figs2a-swr-size-pv
+    earlier: reproduced
+    cause: data_used
+    note: jones-2021-01 on cohorts 2 and 3 finds the PV-Cre decrease significant (-0.42 SD, p = 2.1e-05), and jones-2021-02
+      finds the same on all mice (7.85 to 7.29 SD, p = 1.7e-05). On cohort 2 alone, which jones-2021-02 judged, the
+      decrease is 7.59 to 7.27 SD with p = 0.026, short of Holm.
+    confidence: high
+  - claim: tables2-rest-sg-pv
+    earlier: partially_reproduced
+    cause: label
+    note: On all mice both attempts find the PV-Cre parts holding (CA1 mean p = 0.0005, SD up in CA1, CA3 and DG) and
+      SST-Cre baseline SG falling in CA3 and DG; jones-2021-01 called that partially_reproduced, while jones-2021-02's
+      cell claim:tables2-rest-sg-pv gives this criterion, which names no partial outcome, only reproduced or not_reproduced.
+      On cohort 2, which jones-2021-02 judged, the PV-Cre CA1 increase also fails (p = 0.057 and 0.056).
+    confidence: medium
+  - claim: fig4d-swr-sg-power-pv
+    earlier: not_reproduced
+    cause: data_used
+    note: On cohort 2 jones-2021-02 finds PV-Cre CA1 and CA3 up, SST-Cre CA1 not significant (p = 0.031) and the CA1
+      genotype test significant (p = 0.00021), a partial outcome. On all mice it finds SST-Cre CA1 up (p = 0.0010) and
+      genotype p = 0.73, not_reproduced, as jones-2021-01 had on cohorts 2 and 3 (genotype p = 0.11), where cohort 3
+      CNO sessions are z-scored by a vehicle session 16 to 20 days earlier.
+    confidence: high
+  - claim: fig5b-mua-run
+    earlier: not_reproduced
+    cause: label
+    note: Both attempts tested the cohort 3 track sessions, whose vehicle sessions all precede the CNO sessions. jones-2021-01
+      took the labels as given (CA1 unchanged, CA3 and DG not up), and jones-2021-02 blocked the claim as metadata_insufficient
+      because the contrast is confounded with session order, while its notebook gives not_reproduced on the deposited
+      labels.
+    supports: blocked
+    confidence: high
+  - claim: fig5d-sg-power-run
+    earlier: not_reproduced
+    cause: label
+    note: The same cohort 3 contrast. jones-2021-01 took the labels as given (five of nine parts, PV-Cre CA1 p = 0.71),
+      and jones-2021-02 blocked the claim for the confound, its notebook giving not_reproduced on the deposited labels.
+    supports: blocked
+    confidence: high
+  - claim: fig5e-sg-coherence-run
+    earlier: not_reproduced
+    cause: label
+    note: The same cohort 3 contrast. jones-2021-01 took the labels as given (CA1-CA3 SG coherence down with PV+ suppression,
+      p = 0.0024), and jones-2021-02 blocked the claim for the confound, its notebook giving not_reproduced on the deposited
+      labels.
+    supports: blocked
+    confidence: high
+  - claim: fig5f-sg-frequency-pv
+    earlier: not_reproduced
+    cause: label
+    note: The same cohort 3 contrast. jones-2021-01 took the labels as given (PV-Cre CA1 p = 0.44), and jones-2021-02
+      blocked the claim for the confound, its notebook giving not_reproduced on the deposited labels.
+    supports: blocked
+    confidence: high
+  - claim: fig5g-sg-theta-modulation
+    earlier: not_reproduced
+    cause: label
+    note: The same cohort 3 contrast. jones-2021-01 took the labels as given (PV-Cre decreases in CA3 and DG, p = 0.018
+      and 0.00098), and jones-2021-02 blocked the claim for the confound, its notebook giving not_reproduced on the deposited
+      labels.
+    supports: blocked
+    confidence: high
+  - claim: fig6b-fg-power-sst
+    earlier: not_reproduced
+    cause: label
+    note: The same cohort 3 contrast. jones-2021-01 took the labels as given (SST-Cre CA1 p = 0.080, DG down p = 1.1e-05),
+      and jones-2021-02 blocked the claim for the confound, its notebook giving not_reproduced on the deposited labels.
+    supports: blocked
+    confidence: high
+  - claim: figs4e-sg-fg-inverse
+    earlier: not_reproduced
+    cause: label
+    note: The same cohort 3 contrast, with the same numbers. jones-2021-01 found SG and FG power changes positively correlated
+      (CA3 r = 0.92, DG r = 0.81) and jones-2021-02 the same on the deposited labels (CA3 r = 0.92, DG r = 0.83), but
+      blocked the claim for the confound.
+    supports: blocked
+    confidence: high
+  - claim: fig6e-sg-fg-ratio
+    earlier: not_reproduced
+    cause: label
+    note: The same cohort 3 contrast. jones-2021-01 took the labels as given (PV-Cre CA1 p = 0.32, genotype tests p =
+      0.17, 0.040, 0.051), and jones-2021-02 blocked the claim for the confound, its notebook giving not_reproduced on
+      the deposited labels.
+    supports: blocked
+    confidence: high
+  - claim: fig6f-fg-coherence-unchanged
+    earlier: reproduced
+    cause: label
+    note: The same cohort 3 contrast. jones-2021-01 took the labels as given (no FG coherence effect, p 0.20 to 0.50),
+      and jones-2021-02 blocked the claim for the confound, its notebook giving reproduced on the deposited labels.
+    supports: blocked
+    confidence: high
+  - claim: fig6g-fg-frequency-sst
+    earlier: partially_reproduced
+    cause: label
+    note: The same cohort 3 contrast. jones-2021-01 took the labels as given (SST-Cre up in CA3 and DG, not CA1), and
+      jones-2021-02 blocked the claim for the confound, its notebook giving partially_reproduced on the deposited labels.
+    supports: blocked
+    confidence: high
+  - claim: fig6h-fg-theta-modulation-sst
+    earlier: not_reproduced
+    cause: label
+    note: The same cohort 3 contrast. jones-2021-01 took the labels as given (SST-Cre CA1 p = 0.085), and jones-2021-02
+      blocked the claim for the confound, its notebook giving not_reproduced on the deposited labels.
+    supports: blocked
+    confidence: high
+  - claim: figs4h-fg-theta-modulation-pv
+    earlier: partially_reproduced
+    cause: label
+    note: The same cohort 3 contrast. jones-2021-01 took the labels as given (PV-Cre DG down p = 2.1e-06, CA3 p = 0.0098),
+      and jones-2021-02 blocked the claim for the confound, its notebook giving partially_reproduced on the deposited
+      labels.
+    supports: blocked
+    confidence: high
+  - claim: figs5-theta-power-ca1
+    earlier: not_reproduced
+    cause: label
+    note: The same cohort 3 contrast. jones-2021-01 took the labels as given (CA1 theta power not up, PV-Cre p = 0.34,
+      SST-Cre p = 0.80), and jones-2021-02 blocked the claim for the confound, its notebook giving not_reproduced on
+      the deposited labels.
+    supports: blocked
+    confidence: high
+  - claim: figs5-theta-coherence-frequency
+    earlier: reproduced
+    cause: label
+    note: The same cohort 3 contrast. jones-2021-01 took the labels as given (PV-Cre DG theta frequency up, p = 0.00049,
+      on the pooled reading it assumed), and jones-2021-02 blocked the claim for the confound, its notebook giving reproduced
+      on the deposited labels.
+    supports: blocked
+    confidence: high
+  - claim: figs6-double-like-pv
+    earlier: not_reproduced
+    cause: label
+    note: The claimed exceptions, SG theta modulation in CA3 and DG, are run features of cohort 3. jones-2021-01 took
+      the labels as given (p = 0.60 and 0.52), and jones-2021-02 blocked the claim for the confound, its notebook giving
+      not_reproduced on the deposited labels.
+    confidence: high
+  - claim: figs6-double-unlike-sst
+    earlier: not_reproduced
+    cause: label
+    note: Five of the eight SST vs P/S tests are run features of cohort 3. jones-2021-01 took the labels as given (none
+      of the eight significant), and jones-2021-02 blocked the claim for the confound, its notebook giving not_reproduced
+      on the deposited labels; the three rest tests fail in both (SW amplitude p = 0.68 and 0.65).
+    confidence: high
+  - claim: figs6-empty-vector-control
+    earlier: not_reproduced
+    cause: label
+    note: All 8 empty-vector mice are in cohort 3. Both attempts find them changing with the label (4 rest and 9 run
+      features in jones-2021-01, 11 of 58 tests in jones-2021-02); jones-2021-01 recorded this as not_reproduced, and
+      jones-2021-02 took it as evidence of the confound and blocked the claim.
+    supports: blocked
+    confidence: high
+  - claim: running-speed-unchanged
+    earlier: not_reproduced
+    cause: label
+    note: Both find run speed higher on CNO days (4.70 against 5.24 cm/s, p = 0.012; 4.71 against 5.12 cm/s, p = 0.042)
+      in cohort 3 track mice. jones-2021-01 took the labels as given, also showing speed rising across the three vehicle
+      sessions before any CNO session, and jones-2021-02 blocked the claim for the confound.
+    supports: blocked
+    confidence: high
+  - claim: tables4-genotype-baseline
+    earlier: reproduced
+    cause: reading
+    choice: Whether a region's SG frequency comes from the interpeak intervals pooled over all its sites (jones-2021-01)
+      or from one site per region, the highest-MUA cell-layer site (jones-2021-02).
+    note: Both use the vehicle track sessions of 8 PV-Cre and 7 SST-Cre mice, with all eight means within tolerance.
+      Pooled, jones-2021-01 finds all four tests significant (CA3 SG frequency p = 0.00056); with one site jones-2021-02
+      finds CA3 SG frequency p = 0.0027, short of Holm, and jones-2021-01's own one-site variant gives CA3 p = 0.31 untransformed
+      and 0.00052 logged. jones-2021-02 also fits a random intercept only.
+    confidence: medium
+  - claim: sex-stratified-effects
+    earlier: not_reproduced
+    cause: label
+    note: Seven of the eight named exceptions are run features of cohort 3. jones-2021-01 took the labels as given (no
+      named exception significant), and jones-2021-02 blocked the claim for the confound, its notebook finding none of
+      the eight in the stated direction on the deposited labels; the rest exception fails in both (SST-Cre SW amplitude
+      p = 0.40 and 0.11).
+    confidence: high
+  protocol: The earlier attempt was made under pilot-14 and this one under pilot-20. docs/pilot-notes.md has no headings
+    for pilot-15 to pilot-20, so the changes are read from docs/protocol.md and tools/entry.py. From pilot-15 a finding
+    of kind other or selection_undocumented says whether it is about the data or the paper; from pilot-17 an attempt
+    names the notes from the paper's authors it used (jones-2021 has none); from pilot-18 the attempt rates each finding
+    about the data (the earlier findings were rated later, under findings_review); from pilot-19 a critical or major
+    finding names the notebook cell that shows it; and from pilot-20 a check that passed is not a finding, so the earlier
+    finding 13, rated none, has no counterpart. These changes shape the findings, not the outcomes; the claims file
+    is the one written on 2026-11-10 for both, and no outcome that differs here comes from the protocol.
