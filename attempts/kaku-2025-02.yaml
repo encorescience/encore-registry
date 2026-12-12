@@ -688,6 +688,65 @@ findings:
   statement: Question for the authors. How was the frame of full tongue protrusion of Extended Data Fig 8d-f found,
     and what are the axes and units of the 3D tracking in the dandiset (which sign of x is the mouse's left)? This
     attempt used the bottom-view 2D tongue position.
+- kind: metadata_error
+  found: on_prompt
+  severity: minor
+  notebook: earlier_findings.ipynb
+  output: earlier-finding-3
+  statement: The subject age field reads P210W to P303W (210 to 303 weeks) in all 335 files, which does not fit adult
+    mice in an acute recording study. The general/stimulus field reads 'photostim' in all 335 files, but no file
+    holds an acquisition series, a stimulus presentation or an intervals table other than the trials, so none holds
+    photostimulation or cue data.
+- kind: metadata_error
+  found: on_prompt
+  severity: major
+  notebook: earlier_findings.ipynb
+  output: earlier-finding-4
+  statement: The 'left'/'right' text of units/unit_info/unit_location, which always matches the insertion's recordable_brain_regions
+    and the sign of its ml_location, puts 99.5% of 260,249 units on the side opposite to the one ccf_x gives if it
+    increases to the right (midline 5,700 um). The files name neither the CCF axes nor their direction, so the side
+    of a unit cannot be fixed.
+- kind: metadata_error
+  found: on_prompt
+  severity: critical
+  notebook: earlier_findings.ipynb
+  output: earlier-finding-5
+  statement: The idx field of the 3D tracking matches the DLC trial number in 154 of 173 sessions and the trial number
+    minus one in 19 sessions of 15 subjects, judged by the correlation of the bottom-camera DLC tongue track with
+    the 3D tongue track (median 0.983 at the matching offset). The files do not
+    say how idx counts trials, so a reader who takes it as the trial number pairs the 3D tracks with the wrong trial
+    in those 19 sessions.
+- kind: other
+  about: data
+  found: on_prompt
+  severity: minor
+  notebook: earlier_findings.ipynb
+  output: earlier-finding-8
+  statement: In all 162 two-probe sessions the airflow and the DLC tracking of the two files are the same recording
+    deposited twice (identical samples and lengths). The 3D tracking holds one trial fewer than the trials table
+    in 211 of 335 files, and the side-camera DLC rows differ from trials x 1471 in 25 files.
+- kind: other
+  about: data
+  found: on_prompt
+  severity: minor
+  notebook: earlier_findings.ipynb
+  output: earlier-finding-9
+  statement: In six mice (DL029 to DL034) the cross-correlation of the airflow with the tongue-visible indicator peaks
+    later than in the other mice (88.4 to 112.2 ms, median 103.7, against 54.4 to 95.2 ms, median 78.2, in the 22
+    other mice that peak within one breath cycle; Mann-Whitney p = 0.00054). The files do not say how the airflow
+    and video clocks were aligned, so a per-mouse offset of 20 to 30 ms between them cannot be excluded.
+- kind: methods_unavailable
+  found: on_prompt
+  statement: Question for the authors. Is the swallow modulation index normalised by the larger of the two window
+    rates (the code) or by the peak spike rate during swallowing (the Methods)? In the 90 sessions with at least
+    20 swallows the first gives 544 swallow-modulated units and the second 379, all among the 544.
+- kind: methods_unavailable
+  found: on_prompt
+  statement: Question for the authors. The peak windows of get_peak_diff_lick_behv and get_peak_diff_lick_unit start
+    40 and 60 ms later for the slow half than for the fast half. Was the slow-minus-fast difference of Figures 1g
+    and 4e compared with a random split of the same cycles, or taken with equal windows? For Figure 1g, random splits
+    give a positive difference (8.5 ms with one split per session), and the measured 22.0 ms exceeds the mean of
+    20 random splits by 12.4 ms (paired p = 0.051 over 71 sessions).
 verifications:
 - date: '2026-12-11'
   kind: agent
@@ -1423,3 +1482,167 @@ verifications:
       that the breathing model's own range was run only under the 95% range. The helper that prints each measure
       gives no t-test when all values are equal, so the 1st to 99th percentile reading and the breathing model's
       Fig 1i now print no p.
+reconciliation:
+  earlier: kaku-2025-01
+  date: '2026-12-12'
+  blind: true
+  findings:
+  - finding: 1
+    status: still_present
+    now: 1
+    note: Both attempts report that units/spike_times_index holds where each unit's spikes start, so pynwb gives each
+      unit the spikes of the unit before it; this attempt's cell finding-spike-index matches the start-offset reading
+      to the per-trial counts in 34 of 34 units checked.
+  - finding: 2
+    status: still_present
+    now: 2
+    note: Both report the 19 files whose histology columns are longer than the units table (680 against 613 units
+      in the earlier example, 1,129 against 1,122 in this one); the earlier attempt took the rows by position, this
+      one leaves those units without a position.
+  - finding: 3
+    status: still_present
+    now: 14
+    note: In earlier_findings.ipynb (cell earlier-finding-3) all 335 files give an age of P210W to P303W and 'photostim'
+      as the stimulus, and no file holds an acquisition series, a stimulus presentation or an intervals table other
+      than the trials.
+  - finding: 4
+    status: still_present
+    now: 15
+    note: In earlier_findings.ipynb (cell earlier-finding-4) the unit_location text is opposite to the side ccf_x gives
+      when read with x increasing to the right for 99.5% of 260,249 units in the 316 files with matching histology
+      lengths (99.3% in the earlier count); the text follows the sign of the insertion's ml_location in every file.
+  - finding: 5
+    status: still_present
+    now: 16
+    note: In earlier_findings.ipynb (cell earlier-finding-5) the 3D idx matches the DLC trial in 154 sessions and the
+      trial minus one in 19 sessions of 15 subjects, with a median correlation of 0.983 at the best offset, the same
+      counts as the earlier attempt.
+  - finding: 6
+    status: still_present
+    now: 5
+    note: This attempt's finding 5 reports that the 3D tracking has no description of its axes or units, and its finding
+      4 that the trial tables hold no lickport target per trial, the two parts of the earlier statement; its question
+      13 asks which sign of x is the mouse's left.
+  - finding: 7
+    status: still_present
+    now: 3
+    note: Both report that every trial of the trials table starts and stops at 0 while spikes, airflow and tracking
+      are stored from each trial's start, so trials cannot be placed in session time.
+  - finding: 8
+    status: still_present
+    now: 17
+    note: In earlier_findings.ipynb (cell earlier-finding-8) all 162 two-probe sessions hold the same airflow and side-camera
+      jaw records in both files, the 3D tracking holds one trial fewer than the trials table in 211 files, and the
+      side-camera DLC rows differ from trials x 1471 in 25 files, as before.
+  - finding: 9
+    status: still_present
+    now: 18
+    note: In earlier_findings.ipynb (cell earlier-finding-9) the airflow-tongue cross-correlation peaks at a median of
+      103.7 ms in DL029 to DL034 against 78.2 ms in the 22 other subjects that peak within one cycle (Mann-Whitney
+      p = 0.00054), the same values as before; only the lag part was rechecked. This attempt's finding 11 (tongue
+      flicker in DL028 to DL035) is a different problem in overlapping mice.
+  - finding: 10
+    status: still_present
+    now: 4
+    note: Both report that the dandiset holds only the multi-directional licking task, without the cued task, the photostimulation,
+      the rat recordings or the raw videos; the 335 files against 339 insertions are in this attempt's finding 6.
+  - finding: 11
+    status: still_present
+    now: 9
+    note: This attempt's question 9 reports the Methods' 4-pole filter against the code's butter(5). The drift metric
+      half is not among its findings, but its units-count notes give the same counts, 20,109 units without the drift
+      metric and 16,957 with it.
+  - finding: 12
+    status: still_present
+    now: 9
+    note: Both ask whether the Methods' test against 1000 resampled MIs or the code's Mann-Whitney test between 100 resamples
+      of the unit and 100 of random phases gave the counts of Figure 2; here breathing-tuned counts are 1,007 to 1,045
+      under the code's test and 851 to 865 under the other.
+  - finding: 13
+    status: still_present
+    now: 19
+    note: In earlier_findings.ipynb (cell earlier-finding-13) the code's normalisation gives 544 swallow-modulated
+      units in the 90 sessions with at least 20 swallows and the PSTH-peak normalisation 379; this attempt's analysis
+      notebook gives 281 against 207 swallow-only units but raises no question about it.
+  - finding: 14
+    status: still_present
+    now: 7
+    note: Both ask how the preBotzinger complex and the posterior-dorsal IRN/PARN were delimited and which 43 recordings
+      form Figure 4d; the earlier attempt finds 36 to 41 units below AMB and 2 or 3 recordings, this one 27 to 30 units
+      and 3 recordings.
+  - finding: 15
+    status: still_present
+    now: 20
+    note: In earlier_findings.ipynb (cell earlier-finding-15) random splits of the Fig 1g cycles give a positive difference
+      (8.5 ms with one split per session) and the measured 22.0 ms exceeds the mean of 20 splits by 12.4 ms (paired
+      p = 0.051); the earlier attempt had 15.7 ms and 13.3 ms. Fig 4e was not rechecked.
+  outcomes:
+  - claim: units-count
+    earlier: not_reproduced
+    cause: label
+    note: Both attempts count 20,109 units, 60.0 per probe file, 31 mice and 335 insertions, with the three regions under
+      tolerance (cerebellum 4,157 against 3,997, pons 3,021 against 2,542, medulla 8,992 against 8,936; this attempt
+      gives no region to the 971 quality units of the 19 files with mismatched histology). The earlier attempt read
+      a criterion with no partial outcome as not reproduced after round 3, this one calls the matching total and mean
+      per probe a partial reproduction, as the protocol defines it.
+    supports: partially_reproduced
+    confidence: high
+  - claim: region-spike-rates
+    earlier: not_reproduced
+    cause: label
+    note: The same means under avg_firing_rate (21.26, 27.24 and 10.91 spikes/s against 21.3, 27.3 and 10.9), with the
+      vestibular nuclei outside tolerance under every reading in both and both groups faster than the medulla. The
+      earlier attempt read a criterion with no partial outcome as not reproduced, this one as partially reproduced.
+    supports: partially_reproduced
+    confidence: high
+  - claim: ed1-unidirectional-models-fail
+    earlier: reproduced
+    cause: reading
+    choice: Which range of inter-breath intervals the Methods' 'empirically observed range' is, below which a simulated
+      inspiration is omitted; the earlier attempt used only the 95% range of Figure 1d, this attempt also ran the full
+      range, the 1st to 99th percentile, mean +- SD and the interquartile range.
+    note: Under the 95% range both find a Fig 1i difference of 0 ms in all 162 sessions of the breathing-driven model
+      and almost no Fig 1g value from the licking-driven model, which the earlier attempt counted as a failure of the
+      model. Under mean +- SD and the interquartile range this attempt's licking-driven model gives +17.6 and +19.4
+      ms (p = 4.1e-40 and 4.1e-83), so the readings disagree and it blocked the claim. The latency from inspiration
+      to lick also differs (119 ms earlier, from each in-bout lick back to the preceding inspiration; 71.4 ms here,
+      from each inspiration to the next lick), which does not change the 95% range result.
+    confidence: medium
+  - claim: fig2f-breathing-units-location
+    earlier: blocked
+    cause: reading
+    choice: Whether AMB's anterior-posterior and medial-lateral extent in the claims file's O3 is the extent of the
+      whole nucleus or its extent in each 100 um AP step; the earlier attempt ran both, this attempt the whole nucleus
+      only.
+    note: With the whole nucleus both find breathing units enriched near the preBotzinger complex (earlier 20 or 21
+      tuned of 36 and 41 units, here 12 of 27 and 12 of 30, p = 4e-08 and 1.7e-07). The earlier attempt's per-step
+      reading leaves 12 or 15 units with 2 or 3 tuned (p 0.04 to 0.27), so its readings disagreed and it blocked the
+      claim under the header's rule.
+    confidence: high
+  - claim: fig2h-swallow-units-location
+    earlier: blocked
+    cause: error
+    error_in: this
+    note: The criterion takes the swallow-modulated units of fig2-swallow-modulated-counts, whose V4 readings (a) and
+      (b) the header requires to agree, but this attempt's cell claim:fig2h-swallow-units-location in reproduce_kaku_2025.ipynb
+      runs swallow_mod(QS, "a") only; the earlier attempt ran both, found 4 of 5 regions under (a) and 2 or 3 under
+      (b), and blocked the claim. Under (a) the two also differ in V (13 of 234 units, 5.6%, from the CCF annotation
+      volume earlier; 5 of 189, 2.6%, from the files' region names here), giving 4 and 3 of 5 regions.
+    confidence: medium
+  - claim: ed8bc-prebotc-inspiration-phase
+    earlier: blocked
+    cause: reading
+    choice: Whether AMB's anterior-posterior and medial-lateral extent in the claims file's O3 is the extent of the
+      whole nucleus or its extent in each 100 um AP step; the earlier attempt ran both, this attempt the whole nucleus
+      only.
+    note: With the whole nucleus both find most breathing units near the preBotzinger complex preferring the inspiration
+      half (earlier 14 of 18 or 19, 74% to 78%, Rayleigh p < 0.0001; here 11 units, 73% to 82%, p = 3.3e-06). The
+      earlier attempt's per-step reading leaves 2 units (Rayleigh p 0.15 to 0.17), so its readings disagreed and it
+      blocked the claim.
+    confidence: high
+  protocol: docs/pilot-notes.md has no section for any version after pilot-14, so the changes are read from docs/protocol.md,
+    which names three. From pilot-18 each finding about the data carries a severity (kaku-2025-01's were rated afterwards,
+    under findings_review); from pilot-19 such a finding names the notebook cell that shows it and the versions it
+    was seen in; from pilot-20 a check that passed is no longer recorded as a finding. They change how findings are
+    recorded, not how a claim is tested, and none of the six differences in outcome comes from them. What pilot-15
+    to pilot-17 changed is not written in either file.
