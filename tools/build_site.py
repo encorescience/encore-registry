@@ -210,13 +210,21 @@ def load_yaml(path: Path):
 
 
 def tier_of(attempt: dict) -> str:
-    verifications = attempt.get("verifications") or []
-    if not verifications:
-        return "runs"
-    latest = verifications[-1]
+    """An attempt is verified when the latest verdict on each of its claims agrees with its outcome.
+
+    A later round reviews only the claims whose outcome changed (docs/protocol.md), so the verdict on a claim is the
+    one of the last round that reviewed it, not of the last round. The tier is the weakest kind among the rounds that
+    gave those verdicts: an attempt a person checked in part and an agent in the rest is verified by an agent.
+    """
+    verdicts = {}   # claim -> (agrees, the kind of the round that said so), from the last round that reviewed it
+    for verification in attempt.get("verifications") or []:
+        for result in verification.get("results", []):
+            verdicts[result["claim"]] = (bool(result.get("agrees")), verification["kind"])
     claims = {o["claim"] for o in attempt["outcomes"]}
-    agreed = {r["claim"] for r in latest.get("results", []) if r.get("agrees")}
-    return VERIFICATION_TIER.get(latest["kind"], "runs") if claims <= agreed else "runs"
+    if not claims or not all(verdicts.get(claim, (False, None))[0] for claim in claims):
+        return "runs"
+    tiers = [VERIFICATION_TIER.get(verdicts[claim][1], "runs") for claim in claims]
+    return min(tiers, key=list(TIERS).index)
 
 
 # The GitHub organizations whose runs are Encore's own. A run from any other is an outside organization's, made in
