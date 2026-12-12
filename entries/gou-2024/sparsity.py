@@ -26,8 +26,9 @@ Where each parameter comes from:
   f1(t) = 2 tau^(-3/2) (tau - t) exp(-t / tau) and
   f2(t) = 2 tau^(-3/2) t exp(-t / tau): STAR Methods, model sections, as the
   claims file's criterion for figs3-lnl-model gives them. Both forms have unit
-  L2 norm when t is in seconds and the norm is an integral, which is what the
-  Methods' "normalized so that their L2-norm is equal to 1" says.
+  L2 norm, taken as an integral, in any time unit shared by t and tau (the
+  Methods' "normalized so that their L2-norm is equal to 1"), so the norm does
+  not pick the unit.
 - The time unit and the discretization of the convolution are not given by
   the paper, and they set how strongly the LNL nonlinearity saturates (the
   rectified f1 output is scaled by 1/gamma before x / (1 + x)). SCALES lists
