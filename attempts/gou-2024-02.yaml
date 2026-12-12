@@ -37,11 +37,15 @@ outcomes:
 - claim: fig1b-natural-sparsity-varies
   outcome: blocked
   blocked_by: other
-  notes: The claim's data are elsewhere, the panoramic image database of Meyer et al. (2014), whose record
-    the paper's reference 49 gives (https://pub.uni-bielefeld.de/record/2689637). The host could not be
-    reached from this run's network, which allowed the DANDI archive, so no image was read. The paper
-    does not list the 44 images it chose, so the selection could not be repeated exactly in any case (see
-    findings).
+  notes: The claim's data are elsewhere, the panoramic image database of Meyer et al. (2014), the paper's
+    reference 49. Its DataCite record (doi:10.4119/unibi/2689637) lists it as public under the ODC-By
+    licence, with 9 RAR archives, 6 JPEG files and a PDF, at https://pub.uni-bielefeld.de/record/2689637.
+    In the notebook's run that page and its download address refused the request with HTTP 403 and an
+    empty body (cell after the data check), so no image was read. Earlier in this run, outside the notebook,
+    and in the verifier's sandbox, the same addresses returned a proof-of-work bot check page ("Making
+    sure you're not a bot!") in place of the record; it was not worked around. The paper does not list the 44 images it chose,
+    so the selection could not be repeated exactly in any case (see findings). The data are public, so
+    the block is not data_missing.
 - claim: stim-sparsity-index-values
   outcome: blocked
   blocked_by: data_missing
@@ -182,37 +186,51 @@ outcomes:
   outcome: reproduced
   notebook: reproduce_gou_2024.ipynb
   output: claim:figs3-lnl-model
-  seed_sensitive: true
-  notes: Under the claim's seed every part of the criterion holds under all three scale readings and both
-    stimulus lengths. With N = 36,000 and time in seconds the shape index rises from -0.48 at 1/30 to
-    0.25 at 30/30 (reading a, Spearman 1.0; -0.84 to 0.32 with time in ms, -0.66 to 1.00 with discrete
-    30 Hz filters); the mean output rises from 0.037 to 0.216 (Spearman 1.0 under every reading); the
-    1/30 light response peaks at 0.17 s and then falls below its pre-flash baseline (minimum -0.0025,
-    4% of the peak; 23% in ms, 7% discrete); the 1/30 dark response dips to -0.0041 at 0.10 s before a
-    peak of 0.073 at 0.43 s; the sparse-minus-dense shape index difference is 0.14 at contrast 0.1 against
-    0.61 at contrast 1 (0.96 against 1.14 in ms, 0.76 against 1.57 discrete). With N = 36,000 all five
-    seeds pass under every reading. With N = 3600 the seed plus 1000 fails the impulse response part under
-    the ms and discrete readings, so the outcome is not the same under all five seeds at that length.
-    The statement's last part holds in the model, its filter peak being largest at the sparsest fill fractions
-    (0.032 at 1/30 to 0.021 at 30/30 in seconds), but the data's ordering, and the data's filter shapes
-    across contrast, cannot be compared here. Question for the paper's authors, the time unit and discretization
-    of the model's convolutions (see findings).
+  assumed: true
+  notes: Under the adopted reading, continuous time in ms, every part of the criterion holds for all five
+    seeds. At N = 36,000 the shape index rises from -0.84 at 1/30 to 0.32 at 30/30 (reading a, Spearman
+    1.0; -0.83 to 0.32 under reading b) and the mean output from 0.149 to 0.371 (Spearman 1.0). In the
+    1/30 run of 360,000 frames the light response peaks and then falls 10.5% to 16.5% of its peak below
+    the pre-flash baseline (7.1 to 11.2 standard errors over flashes), and the dark response dips 5.4%
+    to 6.6% of its later peak (9.4 to 11.4 standard errors) before that peak (baseline a, five seeds).
+    The sparse-minus-dense shape index gap is 0.90 to 0.97 at contrast 0.1 against 1.14 to 1.23 at contrast
+    1 (0.965 against 1.140 under the claim's seed). The outcome depends on the time unit. The shape index,
+    mean output and contrast parts hold at N = 36,000 for all five seeds under all three readings, but
+    with time in seconds the 1/30 light undershoot in the 360,000-frame runs is -1.2% to 1.3% of the peak
+    (-1.6 to 1.6 standard errors), so the model shows no resolvable suppression after a light flash and
+    the claim would be partially reproduced; the first version's sign-only pass at N = 36,000 under that
+    reading came from noise. With discrete 30 Hz filters the undershoot is -0.3% to 2.5% of the peak,
+    above 2 standard errors in 2 of 5 seeds, the claim's seed among them. The dark dip is resolved under
+    every reading (9.0 to 12.8 standard errors). At N = 3600 the impulse responses are too noisy for the
+    2 standard error floor (1 of 5 seeds passes under ms). The statement's last part holds in the model,
+    its filter peak being larger at 1/30 than at 30/30 under every reading (0.163 to 0.031 in ms), but
+    the data's ordering is shown only in Figure 1G, which is not in the text read here, and the data's
+    filter shapes across contrast cannot be compared. Question for the paper's authors, the time unit
+    and discretization of the model's convolutions (see findings).
   deviations:
   - The STAR Methods do not give the time unit or the discretization of the convolutions, which set how
     far the rectified signal saturates before x / (1 + x). Three readings were run, continuous time in
-    seconds (under which the printed filter forms have unit L2 norm), continuous time in ms (the unit
-    in which tau is printed) and discrete filters at the 30 Hz frame rate with unit vector norm. All give
-    the same outcome under the claim's seed.
-  - The model stimulus length is not given; 3600 frames per condition (the Methods' length for experimental
-    filters) and 36,000 were run.
+    seconds (under which the printed filter forms have unit L2 norm), continuous time in ms and discrete
+    filters at the 30 Hz frame rate with unit vector norm. They give different outcomes, the 1/30 light
+    undershoot being resolved only in ms (and in 2 of 5 seeds with discrete filters). Assumed here, continuous
+    time in ms, the only unit the model section gives ("tau1 = 80 ms", "tau2 = 150 ms", STAR Methods,
+    Linear-nonlinear-linear (LNL) model for sparsity adaptation). Every reading is shown in the notebook.
+  - The model stimulus length is not given. 3600 frames per condition (the Methods' length for experimental
+    filters) and 36,000 were run for the sweeps, and 360,000 for the 1/30 impulse responses. The outcome
+    is taken at the longest runs, as for figs1e-ln-model-no-change, since the claim is about the model
+    and the shorter runs add sampling noise.
   - Measures chosen here where the criterion names none. Rising (shape index, mean output) as a positive
     Spearman correlation with fill fraction, the claims file's measure in fig1h-mi1-shape-index and fig1ij-mi1-baseline-rises.
-    Positive then negative as a maximum above 0 followed by a minimum below 0, over 0 to 2 s. Convergence
-    at low contrast as a smaller sparse-minus-dense shape index difference at contrast 0.1 than at 1.
+    Positive then negative as a maximum above 0 followed by a minimum after it more than 2 standard errors
+    over flashes below 0, over 0 to 2 s, and negative then positive likewise (the first version asked
+    only for the signs; both are shown). Convergence at low contrast as a smaller sparse-minus-dense shape
+    index difference at contrast 0.1 than at 1.
   - The model's parameters and forms are those the criterion gives from the STAR Methods (tau1 80 ms,
     gamma 1/12, x / (1 + x), tau2 150 ms). The simulation step (1/360 s), the frame response as the mean
-    over the frame, a 60-frame burn-in, an OLS intercept and the 5% floor that starts a lobe in the shape
-    index are standard choices.
+    over the frame, a 60-frame burn-in and an OLS intercept are standard choices. The shape index's first
+    lobe is the first lobe between zero crossings that reaches 20% of the filter's largest absolute value,
+    a standard choice (the claims file uses 0.2 of the peak as the size of a lobe in figs4a-l3-amplitude-not-shape);
+    the first version's rule, the first sample above 5%, is shown as a variant.
 - claim: figs1e-ln-model-no-change
   outcome: reproduced
   notebook: reproduce_gou_2024.ipynb
@@ -224,7 +242,11 @@ outcomes:
     length as sampling error does (0.18 at N = 3600, 0.059 at 36,000, 0.017 at 360,000; each 0.17 to 0.19
     times the square root of 3600 / N). With N = 3600 the distance is 0.16 to 0.19 over the five seeds
     and with N = 36,000 0.055 to 0.092 (0.034 to 0.054 from the mean filter), so the criterion fails at
-    both shorter lengths. Question for the paper's authors, how long the model's stimulus was (see findings).
+    both shorter lengths. Fitting the odd part of the response (u / 2) and its even part (|u| / 2) separately
+    shows the spread is sampling error. The odd-part filters are the same at every fill fraction (largest
+    distance 5.4e-11 or less), and the even part, whose expected correlation with the ternary noise is
+    0, gives a fit of 0.057 to 0.119 of the odd fit's norm at N = 3600 and 0.0066 to 0.0134 at 360,000.
+    Question for the paper's authors, how long the model's stimulus was (see findings).
   deviations:
   - The paper does not say how long the model's stimulus was. Three lengths were run, 3600 frames (the
     length the STAR Methods give for the experimental filters, "usually 3600 for each sparsity condition"),
@@ -474,7 +496,9 @@ findings:
 - kind: methods_unavailable
   statement: The STAR Methods do not give the time unit or the discretization of the LN and LNL models'
     convolutions, nor how long the models' stimulus was, and the model code the paper links (github.com/ClarkLabCode/SparsityLNL)
-    returned 404 on 2026-12-12. The unit sets how far the LNL nonlinearity saturates, and the length decides
+    returned 404 on 2026-12-12. The unit sets how far the LNL nonlinearity saturates, and with it whether
+    the LNL model's light response at 1/30 falls below baseline after its peak (10.5% to 16.5% of the
+    peak with time in ms, -1.2% to 1.3% with time in seconds, over 360,000 frames). The length decides
     whether the LN filters fall within 5% of each other (they do at 360,000 frames per fill fraction and
     not at 3600 or 36,000). Question for the authors, which time unit, time step and stimulus length the
     simulations of Figures S1E and S3 used.
@@ -483,3 +507,416 @@ findings:
   statement: The paper chose 44 panoramic images from the database of Meyer et al. (2014), leaving out
     indoor and architectural scenes, but does not list them, so the natural scene statistics of Figures
     1B and S1C cannot be repeated exactly.
+verifications:
+- date: '2026-12-12'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The first executed notebook with the conclusion cells and the summary removed,
+    the helper module sparsity.py and the claims file, with the paper's full text. The verifier
+    re-ran parts of the analysis (shape_index on synthetic and seed 0 filters, OLS on a known
+    kernel) and checked the archive's metadata. It had no attempt record. Its report is
+    transcripts/gou-2024/verifier-1-report.md; its cell numbers are those of the handover notebook.
+  results:
+  - claim: fig1b-natural-sparsity-varies
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). The data are outside the dandiset, the paper names no archive
+      for the Meyer et al. database, and the 44 images it used are not listed. The notebook gives no
+      evidence of an access attempt (problem 2). 'The database host could not be reached' has no
+      cell behind it, no URL is tried and no error is shown. From the verifier's sandbox
+      pub.uni-bielefeld.de got only as far as a bot-check page, so access could not be confirmed
+      either. Even with access, the image selection could not be matched exactly.
+    response: Outcome kept, blocked_by kept as other. Added a cell that reads the database's
+      DataCite record (doi:10.4119/unibi/2689637, public under ODC-By, 9 RAR archives) and requests
+      the landing page and the download address, printing the status and the page. In the notebook's
+      run both answered HTTP 403 with an empty body; earlier requests got the proof-of-work bot check
+      page. The notes now say so. The data are public and the claim is data elsewhere, for which the protocol
+      does not allow data_missing, so the disagreement on blocked_by is recorded and not adopted.
+  - claim: stim-sparsity-index-values
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). No stimulus in any file (cell 7, where the stimulus, intervals,
+      processing and analysis groups are empty in all 282 files). Applying the Methods formula to
+      the helper's ternary generator gives 0.818 and 0.711, so the claims file's 1 - sqrt(F) reading
+      holds. That is a check of the formula, not of the data.
+    response: No change.
+  - claim: fig1g-mi1-filter-shape-changes
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). Each file holds only a TwoPhotonSeries (cell 7). The API's
+      variableMeasured for the dandiset and for an asset queried lists only TwoPhotonSeries,
+      OpticalChannel and ImagingPlane. There is no stimulus, epoch times, laser times or ROIs.
+      Filters, impulse responses, epoch baselines and laser contrasts all need the stimulus per
+      frame.
+    response: No change.
+  - claim: fig1h-mi1-shape-index
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). Each file holds only a TwoPhotonSeries (cell 7). The API's
+      variableMeasured for the dandiset and for an asset queried lists only TwoPhotonSeries,
+      OpticalChannel and ImagingPlane. There is no stimulus, epoch times, laser times or ROIs.
+      Filters, impulse responses, epoch baselines and laser contrasts all need the stimulus per
+      frame.
+    response: No change.
+  - claim: fig1ij-mi1-baseline-rises
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). Each file holds only a TwoPhotonSeries (cell 7). The API's
+      variableMeasured for the dandiset and for an asset queried lists only TwoPhotonSeries,
+      OpticalChannel and ImagingPlane. There is no stimulus, epoch times, laser times or ROIs.
+      Filters, impulse responses, epoch baselines and laser contrasts all need the stimulus per
+      frame.
+    response: No change.
+  - claim: fig1kl-mi1-sparse-impulse-shapes
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). Each file holds only a TwoPhotonSeries (cell 7). The API's
+      variableMeasured for the dandiset and for an asset queried lists only TwoPhotonSeries,
+      OpticalChannel and ImagingPlane. There is no stimulus, epoch times, laser times or ROIs.
+      Filters, impulse responses, epoch baselines and laser contrasts all need the stimulus per
+      frame.
+    response: No change.
+  - claim: fig1m-dark-peak-lags
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). Each file holds only a TwoPhotonSeries (cell 7). The API's
+      variableMeasured for the dandiset and for an asset queried lists only TwoPhotonSeries,
+      OpticalChannel and ImagingPlane. There is no stimulus, epoch times, laser times or ROIs.
+      Filters, impulse responses, epoch baselines and laser contrasts all need the stimulus per
+      frame.
+    response: No change.
+  - claim: fig1n-mi1-dense-symmetric
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). Each file holds only a TwoPhotonSeries (cell 7). The API's
+      variableMeasured for the dandiset and for an asset queried lists only TwoPhotonSeries,
+      OpticalChannel and ImagingPlane. There is no stimulus, epoch times, laser times or ROIs.
+      Filters, impulse responses, epoch baselines and laser contrasts all need the stimulus per
+      frame.
+    response: No change.
+  - claim: figs1k-mi1-uniform-noise
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). Each file holds only a TwoPhotonSeries (cell 7). The API's
+      variableMeasured for the dandiset and for an asset queried lists only TwoPhotonSeries,
+      OpticalChannel and ImagingPlane. There is no stimulus, epoch times, laser times or ROIs.
+      Filters, impulse responses, epoch baselines and laser contrasts all need the stimulus per
+      frame.
+    response: No change.
+  - claim: fig2c-shape-independent-of-contrast
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). Each file holds only a TwoPhotonSeries (cell 7). The API's
+      variableMeasured for the dandiset and for an asset queried lists only TwoPhotonSeries,
+      OpticalChannel and ImagingPlane. There is no stimulus, epoch times, laser times or ROIs.
+      Filters, impulse responses, epoch baselines and laser contrasts all need the stimulus per
+      frame.
+    response: No change.
+  - claim: figs2b-dense-gain-varies-with-contrast
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). Each file holds only a TwoPhotonSeries (cell 7). The API's
+      variableMeasured for the dandiset and for an asset queried lists only TwoPhotonSeries,
+      OpticalChannel and ImagingPlane. There is no stimulus, epoch times, laser times or ROIs.
+      Filters, impulse responses, epoch baselines and laser contrasts all need the stimulus per
+      frame.
+    response: No change.
+  - claim: fig2de-impulse-shapes-across-contrast
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). Each file holds only a TwoPhotonSeries (cell 7). The API's
+      variableMeasured for the dandiset and for an asset queried lists only TwoPhotonSeries,
+      OpticalChannel and ImagingPlane. There is no stimulus, epoch times, laser times or ROIs.
+      Filters, impulse responses, epoch baselines and laser contrasts all need the stimulus per
+      frame.
+    response: No change.
+  - claim: figs2-mi1-gcamp7b
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). Each file holds only a TwoPhotonSeries (cell 7). The API's
+      variableMeasured for the dandiset and for an asset queried lists only TwoPhotonSeries,
+      OpticalChannel and ImagingPlane. There is no stimulus, epoch times, laser times or ROIs.
+      Filters, impulse responses, epoch baselines and laser contrasts all need the stimulus per
+      frame.
+    response: No change.
+  - claim: fig2i-no-transition-frequency-adaptation
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). Each file holds only a TwoPhotonSeries (cell 7). The API's
+      variableMeasured for the dandiset and for an asset queried lists only TwoPhotonSeries,
+      OpticalChannel and ImagingPlane. There is no stimulus, epoch times, laser times or ROIs.
+      Filters, impulse responses, epoch baselines and laser contrasts all need the stimulus per
+      frame.
+    response: No change.
+  - claim: fig3b-chrimson-laser-drives-calcium
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). Each file holds only a TwoPhotonSeries (cell 7). The API's
+      variableMeasured for the dandiset and for an asset queried lists only TwoPhotonSeries,
+      OpticalChannel and ImagingPlane. There is no stimulus, epoch times, laser times or ROIs.
+      Filters, impulse responses, epoch baselines and laser contrasts all need the stimulus per
+      frame.
+    response: No change.
+  - claim: fig3c-laser-raises-baseline
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). Each file holds only a TwoPhotonSeries (cell 7). The API's
+      variableMeasured for the dandiset and for an asset queried lists only TwoPhotonSeries,
+      OpticalChannel and ImagingPlane. There is no stimulus, epoch times, laser times or ROIs.
+      Filters, impulse responses, epoch baselines and laser contrasts all need the stimulus per
+      frame.
+    response: No change.
+  - claim: fig3dh-shapes-unchanged-by-laser
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). Each file holds only a TwoPhotonSeries (cell 7). The API's
+      variableMeasured for the dandiset and for an asset queried lists only TwoPhotonSeries,
+      OpticalChannel and ImagingPlane. There is no stimulus, epoch times, laser times or ROIs.
+      Filters, impulse responses, epoch baselines and laser contrasts all need the stimulus per
+      frame.
+    response: No change.
+  - claim: figs3-lnl-model
+    agrees: true
+    outcome: reproduced
+    reason: Cells 24, 25 and 27. At N = 36,000, all 5 seeds pass under all three time-scale
+      readings. Shape index goes from about -0.45 to -0.84 at 1/30 up to +0.25 to +1.0 at 30/30
+      (Spearman 1.0). Mean output rises (Spearman 1.0). At 1/30, the light response is positive then
+      negative and the dark response negative then positive. The sparse-dense shape index gap is
+      smaller at contrast 0.1 than at 1. Some parts pass only narrowly (problem 3). Light 'then
+      negative' passes with an undershoot of 4% of the peak (continuous_s, N = 36,000) or 7%
+      (discrete), with no noise estimate. (Problem 1) The shape index's first-lobe rule takes a
+      small opposite-sign value at lag 0 as the first lobe; it causes the si_b failures in cell 27
+      and odd intermediate values in cell 25.
+    response: Outcome kept as reproduced, now marked assumed. The shape index's first lobe is now
+      the first lobe reaching 20% of the peak, with the old 5% sample rule shown as a variant; with
+      it every seed passes the shape index and contrast parts at both lengths. Added per-seed noise
+      estimates (standard error over flashes) and a 1/30 run of 360,000 frames. They show that with
+      time in seconds the light undershoot is not resolved (-1.2% to 1.3% of the peak, -1.6 to 1.6
+      standard errors), so the first version's pass under that reading came from noise, while in ms
+      it is 10.5% to 16.5% (7.1 to 11.2 standard errors). The impulse test now asks for more than 2
+      standard errors, the readings give different outcomes, and time in ms, the unit in which the
+      Methods print tau, is adopted as an assumption. seed_sensitive is removed, as under the
+      adopted reading all five seeds pass; the N = 3600 runs, too noisy for the floor, are shown.
+      The model's peak ordering is printed against fill fraction; Figure 1G is not in the text read,
+      so the data's ordering is not compared (said in the notes). Problem 5, the criterion's remark
+      that the text garbles f1 and f2, is asked in questions/gou-2024.yaml; the claim is unchanged.
+  - claim: figs1e-ln-model-no-change
+    agrees: true
+    outcome: reproduced
+    reason: Cell 20, the largest pairwise distance between unit-norm filters is 0.014 to 0.021 at N
+      = 360,000 for all 5 seeds, under the 5% bound; it is 0.16 to 0.19 at N = 3600 and 0.055 to
+      0.092 at N = 36,000. Cell 22 shows the spread times sqrt(N) staying constant (0.165 to 0.185),
+      so the spread is sampling noise. The expected filter is also exactly f/2 at every fill
+      fraction, because ternary noise is sign-symmetric and the even part of the rectifier cannot
+      correlate with s. The paper gives no stimulus length, and the criterion's 5% was set to allow
+      for finite length. (Problem 4) The LN pass depends on a stimulus 100 times longer than the
+      only length the paper gives; the notebook does not state why the longer run is the right
+      reading.
+    response: Outcome kept. Added a cell that fits the odd part (u / 2) and the even part (|u| / 2)
+      of the response separately. The odd-part filters are identical at every fill fraction (largest
+      distance 5.4e-11), the two fits add up to the full fit, and the even-part fit shrinks as 1 /
+      sqrt(N) (0.057 to 0.119 of the odd fit's norm at N = 3600, 0.0066 to 0.0134 at 360,000). The
+      markdown above it and the conclusion now say why the longest stimulus is the reading adopted.
+  - claim: fig4a-mi1-voltage-adapts
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). Each file holds only a TwoPhotonSeries (cell 7). The API's
+      variableMeasured for the dandiset and for an asset queried lists only TwoPhotonSeries,
+      OpticalChannel and ImagingPlane. There is no stimulus, epoch times, laser times or ROIs.
+      Filters, impulse responses, epoch baselines and laser contrasts all need the stimulus per
+      frame.
+    response: No change.
+  - claim: fig4b-l1-adapts
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). Each file holds only a TwoPhotonSeries (cell 7). The API's
+      variableMeasured for the dandiset and for an asset queried lists only TwoPhotonSeries,
+      OpticalChannel and ImagingPlane. There is no stimulus, epoch times, laser times or ROIs.
+      Filters, impulse responses, epoch baselines and laser contrasts all need the stimulus per
+      frame.
+    response: No change.
+  - claim: figs4b-l5-adapts
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). Each file holds only a TwoPhotonSeries (cell 7). The API's
+      variableMeasured for the dandiset and for an asset queried lists only TwoPhotonSeries,
+      OpticalChannel and ImagingPlane. There is no stimulus, epoch times, laser times or ROIs.
+      Filters, impulse responses, epoch baselines and laser contrasts all need the stimulus per
+      frame.
+    response: No change.
+  - claim: figs4a-l3-amplitude-not-shape
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). Each file holds only a TwoPhotonSeries (cell 7). The API's
+      variableMeasured for the dandiset and for an asset queried lists only TwoPhotonSeries,
+      OpticalChannel and ImagingPlane. There is no stimulus, epoch times, laser times or ROIs.
+      Filters, impulse responses, epoch baselines and laser contrasts all need the stimulus per
+      frame.
+    response: No change.
+  - claim: figs4c-glutamate-not-adapting
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). Each file holds only a TwoPhotonSeries (cell 7). The API's
+      variableMeasured for the dandiset and for an asset queried lists only TwoPhotonSeries,
+      OpticalChannel and ImagingPlane. There is no stimulus, epoch times, laser times or ROIs.
+      Filters, impulse responses, epoch baselines and laser contrasts all need the stimulus per
+      frame.
+    response: No change.
+  - claim: fig4c-ach-mirrors-mi1
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). Each file holds only a TwoPhotonSeries (cell 7). The API's
+      variableMeasured for the dandiset and for an asset queried lists only TwoPhotonSeries,
+      OpticalChannel and ImagingPlane. There is no stimulus, epoch times, laser times or ROIs.
+      Filters, impulse responses, epoch baselines and laser contrasts all need the stimulus per
+      frame.
+    response: No change.
+  - claim: fig4d-tm3-adapts
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). Each file holds only a TwoPhotonSeries (cell 7). The API's
+      variableMeasured for the dandiset and for an asset queried lists only TwoPhotonSeries,
+      OpticalChannel and ImagingPlane. There is no stimulus, epoch times, laser times or ROIs.
+      Filters, impulse responses, epoch baselines and laser contrasts all need the stimulus per
+      frame.
+    response: No change.
+  - claim: fig4ef-tm1-tm2-adapt
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). Each file holds only a TwoPhotonSeries (cell 7). The API's
+      variableMeasured for the dandiset and for an asset queried lists only TwoPhotonSeries,
+      OpticalChannel and ImagingPlane. There is no stimulus, epoch times, laser times or ROIs.
+      Filters, impulse responses, epoch baselines and laser contrasts all need the stimulus per
+      frame.
+    response: No change.
+  - claim: fig4-delayed-nc-activation
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). Each file holds only a TwoPhotonSeries (cell 7). The API's
+      variableMeasured for the dandiset and for an asset queried lists only TwoPhotonSeries,
+      OpticalChannel and ImagingPlane. There is no stimulus, epoch times, laser times or ROIs.
+      Filters, impulse responses, epoch baselines and laser contrasts all need the stimulus per
+      frame.
+    response: No change.
+  - claim: figs4mn-tm1-contrast-sweep
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). Each file holds only a TwoPhotonSeries (cell 7). The API's
+      variableMeasured for the dandiset and for an asset queried lists only TwoPhotonSeries,
+      OpticalChannel and ImagingPlane. There is no stimulus, epoch times, laser times or ROIs.
+      Filters, impulse responses, epoch baselines and laser contrasts all need the stimulus per
+      frame.
+    response: No change.
+  - claim: fig5d-rf-center-not-surround
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). Each file holds only a TwoPhotonSeries (cell 7). The API's
+      variableMeasured for the dandiset and for an asset queried lists only TwoPhotonSeries,
+      OpticalChannel and ImagingPlane. There is no stimulus, epoch times, laser times or ROIs.
+      Filters, impulse responses, epoch baselines and laser contrasts all need the stimulus per
+      frame.
+    response: No change.
+  - claim: fig5c-center-biphasic-sparse
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). Each file holds only a TwoPhotonSeries (cell 7). The API's
+      variableMeasured for the dandiset and for an asset queried lists only TwoPhotonSeries,
+      OpticalChannel and ImagingPlane. There is no stimulus, epoch times, laser times or ROIs.
+      Filters, impulse responses, epoch baselines and laser contrasts all need the stimulus per
+      frame.
+    response: No change.
+  - claim: figs5-spatiotemporal-impulse-responses
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). Each file holds only a TwoPhotonSeries (cell 7). The API's
+      variableMeasured for the dandiset and for an asset queried lists only TwoPhotonSeries,
+      OpticalChannel and ImagingPlane. There is no stimulus, epoch times, laser times or ROIs.
+      Filters, impulse responses, epoch baselines and laser contrasts all need the stimulus per
+      frame.
+    response: No change.
+  - claim: fig6c-mi1-moving-bar-impulses
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). Each file holds only a TwoPhotonSeries (cell 7). The API's
+      variableMeasured for the dandiset and for an asset queried lists only TwoPhotonSeries,
+      OpticalChannel and ImagingPlane. There is no stimulus, epoch times, laser times or ROIs.
+      Filters, impulse responses, epoch baselines and laser contrasts all need the stimulus per
+      frame.
+    response: No change.
+  - claim: figs6b-moving-bar-filters-reversed
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). Each file holds only a TwoPhotonSeries (cell 7). The API's
+      variableMeasured for the dandiset and for an asset queried lists only TwoPhotonSeries,
+      OpticalChannel and ImagingPlane. There is no stimulus, epoch times, laser times or ROIs.
+      Filters, impulse responses, epoch baselines and laser contrasts all need the stimulus per
+      frame.
+    response: No change.
+  - claim: figs6c-speed-reverses-trend
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). Each file holds only a TwoPhotonSeries (cell 7). The API's
+      variableMeasured for the dandiset and for an asset queried lists only TwoPhotonSeries,
+      OpticalChannel and ImagingPlane. There is no stimulus, epoch times, laser times or ROIs.
+      Filters, impulse responses, epoch baselines and laser contrasts all need the stimulus per
+      frame.
+    response: No change.
+  - claim: fig7a-t4-t5-respond-to-nc
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). Each file holds only a TwoPhotonSeries (cell 7). The API's
+      variableMeasured for the dandiset and for an asset queried lists only TwoPhotonSeries,
+      OpticalChannel and ImagingPlane. There is no stimulus, epoch times, laser times or ROIs.
+      Filters, impulse responses, epoch baselines and laser contrasts all need the stimulus per
+      frame.
+    response: No change.
+  - claim: fig7b-nc-tuned-slower
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). Each file holds only a TwoPhotonSeries (cell 7). The API's
+      variableMeasured for the dandiset and for an asset queried lists only TwoPhotonSeries,
+      OpticalChannel and ImagingPlane. There is no stimulus, epoch times, laser times or ROIs.
+      Filters, impulse responses, epoch baselines and laser contrasts all need the stimulus per
+      frame.
+    response: No change.
+  - claim: fig7cd-t4-sparsity-adaptation
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). Each file holds only a TwoPhotonSeries (cell 7). The API's
+      variableMeasured for the dandiset and for an asset queried lists only TwoPhotonSeries,
+      OpticalChannel and ImagingPlane. There is no stimulus, epoch times, laser times or ROIs.
+      Filters, impulse responses, epoch baselines and laser contrasts all need the stimulus per
+      frame.
+    response: No change.
+  - claim: fig7ef-t5-inverted-polarity
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). Each file holds only a TwoPhotonSeries (cell 7). The API's
+      variableMeasured for the dandiset and for an asset queried lists only TwoPhotonSeries,
+      OpticalChannel and ImagingPlane. There is no stimulus, epoch times, laser times or ROIs.
+      Filters, impulse responses, epoch baselines and laser contrasts all need the stimulus per
+      frame.
+    response: No change.
+  - claim: figs7ij-t4-t5-baseline-rises
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). Each file holds only a TwoPhotonSeries (cell 7). The API's
+      variableMeasured for the dandiset and for an asset queried lists only TwoPhotonSeries,
+      OpticalChannel and ImagingPlane. There is no stimulus, epoch times, laser times or ROIs.
+      Filters, impulse responses, epoch baselines and laser contrasts all need the stimulus per
+      frame.
+    response: No change.
+  - claim: fig7gh-t4-t5-sum
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). Each file holds only a TwoPhotonSeries (cell 7). The API's
+      variableMeasured for the dandiset and for an asset queried lists only TwoPhotonSeries,
+      OpticalChannel and ImagingPlane. There is no stimulus, epoch times, laser times or ROIs.
+      Filters, impulse responses, epoch baselines and laser contrasts all need the stimulus per
+      frame.
+    response: No change.
+  - claim: disc-sparse-recruits-on-and-off
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). All the claims it depends on are blocked.
+    response: No change.

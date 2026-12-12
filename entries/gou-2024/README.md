@@ -7,8 +7,8 @@ holds 282 two-photon image series of the fly optic lobe, one per subject.
 | Claim | Outcome |
 |---|---|
 | A simple LN model gives filters that do not change with sparsity (simulation) | Reproduced, resting on an assumption |
-| An LNL model reproduces the filter shape change, the baseline rise and the impulse responses (simulation) | Reproduced |
-| Sparsity varies across natural scenes (outside database) | Blocked: the database could not be reached |
+| An LNL model reproduces the filter shape change, the baseline rise and the impulse responses (simulation) | Reproduced, resting on an assumption (the model's time unit is the millisecond) |
+| Sparsity varies across natural scenes (outside database) | Blocked: the database host refused scripted requests, and the paper does not list its 44 images |
 | The 39 claims on the recordings and the stimulus | Blocked: data missing |
 
 The files hold one motion-corrected image series each, with the fly's genotype, cell type and
@@ -26,7 +26,7 @@ central chunk per file). The image series is labelled dF/F but holds raw fluores
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/gou-2024-02.yaml`](../../attempts/gou-2024-02.yaml).
 
-- `reproduce_gou_2024.ipynb`: the survey of the files and the two model claims. It takes about two
-  minutes, half of it reading the files' metadata.
+- `reproduce_gou_2024.ipynb`: the survey of the files and the two model claims. It takes about three
+  minutes, about a minute of it reading the files' metadata.
 - `sparsity.py`: listing and streaming the dandiset's files, and the paper's LN and LNL models with
   the filter, impulse response and shape index measures.

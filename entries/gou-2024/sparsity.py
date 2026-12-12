@@ -48,9 +48,15 @@ Where each parameter comes from:
   a standard choice, so that each epoch starts from a steady state.
 - Impulse response window -0.3 to 2 s (9 frames before, 60 after): claims
   file, M5, which reads it from the figures.
-- Shape index lobes: readings (a) and (b) of the claims file, M6. A lobe
-  starts where the filter first exceeds 5% of its largest absolute value (a
-  standard choice, to keep rounding error out of the lobe search).
+- Shape index lobes: readings (a) and (b) of the claims file, M6. The first
+  lobe is the first run of one sign, between zero crossings, whose largest
+  absolute value reaches 20% of the filter's largest absolute value (rule
+  "lobe"). The claims file counts a lobe as present when it exceeds 0.2 of
+  the peak in figs4a-l3-amplitude-not-shape; here it is a standard choice that
+  keeps a small value of the other sign at lag 0 from being taken as the
+  first lobe. The rule of the first version, the first sample above 5% of
+  the largest absolute value (rule "sample"), is kept as a variant: the
+  verifier showed that it can take a -6% value at lag 0 as the first lobe.
 """
 
 from __future__ import annotations
@@ -245,8 +251,9 @@ def ols_filter(frames_all, r_all, start=BURN, n_lags=N_LAGS):
 def impulse_responses(frames_all, r_all, start=BURN):
     """M5: mean response from -0.3 to 2 s around each light and each dark frame.
 
-    Returns the raw light and dark responses, and the two baseline readings of
-    the claims file: (a) minus the mean over -0.3 to 0 s, (b) minus the epoch's
+    Returns the raw light and dark responses, their standard error over
+    flashes (`_sem`; successive windows overlap, so it is a rough guide), and
+    the two baseline readings of the claims file: (a) minus the mean over -0.3 to 0 s, (b) minus the epoch's
     mean response.
     """
     n = len(r_all)
@@ -257,6 +264,7 @@ def impulse_responses(frames_all, r_all, start=BURN):
         W = np.stack([r_all[i - PRE:i + POST] for i in on])
         m = W.mean(axis=0)
         out[name] = m
+        out[name + "_sem"] = W.std(axis=0, ddof=1) / np.sqrt(len(on))
         out[name + "_a"] = m - m[:PRE].mean()
         out[name + "_b"] = m - r_all[start:].mean()
         out["n_" + name] = len(on)
@@ -279,18 +287,30 @@ def _runs(sign):
     return runs
 
 
-def shape_index(k, reading="a", floor=0.05):
+def first_lobe(k, rule="lobe", floor=None):
+    """Start index and sign of the filter's first lobe, under rule "lobe" (20%) or "sample" (5%)."""
+    k = np.asarray(k, float)
+    top = np.abs(k).max()
+    if rule == "sample":
+        first = int(np.argmax(np.abs(k) > (0.05 if floor is None else floor) * top))
+        return first, np.sign(k[first])
+    floor = 0.2 if floor is None else floor
+    for a, b, sg in _runs(np.sign(k)):
+        if np.abs(k[a:b]).max() >= floor * top:
+            return a, sg
+
+
+def shape_index(k, reading="a", rule="lobe", floor=None):
     """M6, (A - B) / (A + B).
 
     (a) A and B the unsigned areas of the first lobe and the next lobe of
         opposite sign, lobes bounded by zero crossings; B = 0 without one.
     (b) A the total area with the sign of the first lobe, B the total area of
         the opposite sign.
-    The first lobe starts where |k| first exceeds `floor` of max |k|.
+    The first lobe is found by `first_lobe` (module docstring).
     """
     k = np.asarray(k, float)
-    first = int(np.argmax(np.abs(k) > floor * np.abs(k).max()))
-    sgn = np.sign(k[first])
+    first, sgn = first_lobe(k, rule, floor)
     if reading == "b":
         A = np.abs(k[np.sign(k) == sgn].sum())
         B = np.abs(k[np.sign(k) == -sgn].sum())
