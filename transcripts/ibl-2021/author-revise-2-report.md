@@ -1,19 +1,22 @@
-No outcomes changed. The verifier agreed with all 39 in round 2 and asked for no proposed changes, so none were made. The counts stay at 20 reproduced (lab-link included), 13 partially reproduced, 5 not reproduced and 1 blocked.
+I worked through every point in the round-2 report. The entry was re-run from scratch with `python tools/entry.py all entries/ibl-2021`: 0 errors, the notebook passed in 56 min, and the record validates against the schema. I did not commit anything.
 
-**Corrections (wording only):**
-- **fig5dg and fig5s2-glm-accuracy:** cells 116 and 119 and both claims' notes in the record now say the criterion *allows* a match under one reading. They no longer say fig5cf-glm-weights matched.
-- **fig2s2:** cell 34 and the record now say both means are within tolerance under *every* reading, not "most". The new output confirms this for all 20 rows.
-- **fig2bc:** cell 28 now says the early bias range is shifted to the left and the later one is wider than the paper's, with its upper bound above it.
-- **fig3s3:** I removed the sentence about an unrecorded run of 100 subsamples.
-- **Wheel finding:** I dropped "the timestamps are not monotonic". No output shows it, because the helper returns on the length mismatch before checking order.
-- **Loading time:** the README and cells 0 and 2 now say "three to four minutes", not "about six". Cell 3 printed 3.4 minutes in the reviewed run and 3.6 in the re-run.
-- **session-end-criteria:** the record now says the per-day count of 5,683 of 6,435 includes the 90-minute rule. It also says the outcome is decided on the per-session count, and the outcome is the same either way.
-- **Round-1 record:** a note now says its cell numbers refer to the round-1 notebook.
+**Outcomes**
+- No outcome changed, as round 2 requires.
+- **fig2s2-variability-decreases:** stays partially reproduced, and a change to **reproduced** is now recorded under `proposed`. The verifier was right: the criterion also names days 14 and 39, and reading 2 at those days puts all four values within tolerance. The mean rises from 80.83 to 85.41 and the s.d. falls from 17.30 to 10.74. The match is fragile: only 12 mice remain at day 39, and the day-14 s.d. clears its lower bound by 0.11. The notebook conclusion, notes, measured values, summary and README now say this. A third verification round needs to settle it; the tool that checks for proposals returns `true`.
+- **fig3s1bc:** the line saying the verifier would give not reproduced is removed. The round-2 verifier accepts partially reproduced.
 
-**Re-run:** `python tools/entry.py all entries/000045-ibl-2021` passed in 1607 s, and `check` reports 0 errors. I compared the numbers in the conclusion cells against the new outputs. Every one that differed from the printed text was a rounding, a different number format, or a value quoted from the paper or a tolerance.
+**Corrected or added**
+- **fig2bc narrowing sentence:** the notebook and the record now give the actual widths (11.4, then 11.7; 11.3 over all later days), so they no longer contradict each other.
+- **Run times:** the loading cell now prints how long it took (13.8 min in this run). The README, the loading cell's text, the fig3s3 deviation and `entry.yaml` now give the ranges from the verifier's run and mine: loading 14 to 21 min, the two classifiers 13 to 19 min, the whole notebook 51 to 57 min.
+- **Finding 1 (duplicate session):** the cell now prints each neighbouring session's contrasts. CSHL_013's five are all 50% and 100% only, which backs the statement. The severity stays `critical`, as the verifier agreed. It has no `versions` or `fixed_in` because the pinned version is the newest one published, so no later version could be checked.
+- **Finding 3:** the statement now says where the counts 113 and 79 are printed.
+- **Finding 9 (missing stimulus onset times):** it has its own cell, `finding-stimon-missing`, which prints the by-lab figures. The statement now gives that cell's count, 243,636 of 4,162,616 trials for the paper's 176 mice, plus the whole-dataset total.
+- **Mice with a late recomputed P1:** five mice, plus two that start on the dataset's first date, are now shown as variants in the four training-time claims. Leaving them out changes no outcome; for example, the lab test gives p = 0.088 and 0.118.
+- **Date gaps:** 17 mice have gaps of 10 to 19 days before P1. Whether sessions are missing there cannot be told from the files, so this is now in the notes as a limitation.
+- **Lost filtered values in fig2bc:** the notebook now shows why 12 early threshold values disappear under the code's filter. A missing value on a neighbouring day spreads through the filter.
+- **Rolling-median variant:** it now also drops days without a fit. Some numbers in the variants changed, but no outcome did.
+- **Round-2 record:** all 39 claims and the review of finding 1 are recorded under `verifications`, with each response.
 
-**Record:** I added round 2 under `verifications`, covering all 39 claims, each marked as agreeing with the verifier's outcome. Reasons follow the report's wording, and each `response` says what changed. The points that belong to no claim (loading time, round-1 cell numbers) are noted in the round's `reviewed` field.
-
-**Not done:**
-- The Random Forest still runs 50 of the criterion's 2000 subsamples, because the full run would take about 122 minutes. The verifier accepted this as a disclosed deviation.
-- Nothing is committed, as instructed.
+**Not done**
+- No question was added to `questions/ibl-2021.yaml`, because the verifier reported no place where the claims file misreads the paper.
+- Whether training days really line up with the paper's 50:50 days still rests on the claims file's answer. The verifier notes this touches only variants or fig2bc, which fails under every reading, so it is left as it is.

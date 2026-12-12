@@ -1,28 +1,38 @@
-I made the round-1 revisions to `000045-ibl-2021`. The final run of `python tools/entry.py all entries/000045-ibl-2021` passes with 0 errors in 26.3 minutes, and its numbers match the earlier run. Nothing is committed.
+I've answered all ten of the verifier's points and changed six outcomes. The entry passes `check`, and a clean run of `python tools/entry.py all entries/ibl-2021` passed in 2408 s (about 40 minutes). Its outputs match my development run exactly, and every conclusion matches the new numbers. Nothing is committed.
 
-**Outcome changes.** The new totals are 19 reproduced (plus lab-link), 13 partially reproduced, 5 not reproduced and 1 blocked.
+**Outcomes changed** (round 1, so changes were allowed):
 
 | Claim | Was | Now | Why |
 |---|---|---|---|
-| fig2g-days-differ-across-labs | not reproduced | partially reproduced | I accepted the verifier's view: the labs differ at p = 0.029, not at the required p < 0.001, and one of the two interquartile ranges matches. |
-| fig3s2a-trial-duration | not reproduced | partially reproduced | Accepted: the s.d. is within tolerance and the median, 420.45 ms, is just outside it. |
-| fig3s4-looser-criterion | not reproduced | partially reproduced | Accepted: one of the six lab tests (trials per minute) and the mouse count miss. |
-| fig5s2-glm-accuracy | blocked | reproduced | Accepted: my rule that readings of an open detail must agree is not in the criterion, so I removed it from the notebook header. All four values are within tolerance under reading (b). No other outcome rested on that rule. |
-| fig3s3-other-classifiers | blocked | reproduced | The verifier said partially reproduced because the Random Forest was undecided. It now runs in parallel on 50 of the 2000 subsamples: its 2.5th percentile is 0.035 (bootstrap interval 0.029 to 0.057), below the shuffled mean of 0.100, so it is not above chance. |
+| fig3s3-other-classifiers | blocked, too large | reproduced | Logistic Regression and Random Forest now run in about 12 min (four processes, a faster leave-one-out, fewer subsamples). Neither is above chance under any of the five seeds. |
+| early-sessions-predict-slow-learners | not reproduced | blocked, methods underspecified | As the verifier read the criterion: one reading gives 0.524 (in tolerance), the others 0.190 to 0.429. |
+| fig2g-days-differ-across-labs | partially | not reproduced | p is now 0.0501, so the labs don't differ even at 0.05. |
+| fig2bc-threshold-bias-iqr | partially | not reproduced | Under the code's own median filter, at most 4 of 8 bounds match and the threshold range does not narrow. |
+| fig3s2a-trial-duration | partially | not reproduced | Median 419 ms (out of tolerance) and lab test p = 0.08. |
+| fig2s2-variability-decreases | reproduced | partially reproduced | With the code's day count and filter, the s.d. values fall below tolerance under every reading. |
 
-**Disagreement kept.** fig5dg-history-weights-higher-full stays reproduced, against the verifier's partially reproduced. Its criterion uses the weights of fig5cf, which counts as matched when any one reading matches. The verifier applies that same rule to fig5s2-glm-accuracy, and on the code's sessions both t-tests pass. This is recorded under `verifications`.
+The new totals are 18 reproduced, 12 partially reproduced, 8 not reproduced and 1 blocked.
 
-**Outputs added for the report's problems:**
-- **Missing stimulus onsets (B1):** no 1b or P2 window fails only because its reaction time is undefined (0 windows under every reading), so the counts are not lowered.
-- **Mice that may have started before the dataset (B2):** 6 of the 136 mice start in its first week. Leaving them out leaves fig2g at two of four values within tolerance, and the five fastest mice started between August and November 2019.
-- **50% weight in fig5cf (B3):** the failure is not caused by averaging over different mice. In the 7 mice that have a 50% weight, it is 8.05, above their 100% weight of 3.25.
-- **Mislabelled column (B5):** it now says it holds a Kruskal-Wallis corrected p.
-- **Survival curve (B6):** mice that never reach proficiency are now censored with the same day count as the others. The proportion counted without the proficiency day moves from 0.741 to 0.749.
-- **Session-end status False (B7):** a variant recomputes these sessions too, giving 5,734 of 6,539 (88%). The outcome is the same.
-- **Days against sessions in P2 (B8):** 10 days with more than one full-task session fall in 7 mice, which bounds the effect.
+**Corrected or added**
+- **Paper's mouse selection (point 1):** the two mice outside project ibl_neuropixel_brainwide_01 (SWC_029, SWC_030) are now left out, leaving 176. The notebook prints that the cutoff date and the excluded session don't affect this dataset.
+- **Duplicated session (point 9):** it belongs to CSHL_015. It is a full-task session with all contrasts, and CSHL_015 was on that task that week while CSHL_013 was at stage 1. Only the CSHL_013 copy is left out now, and finding 1 says so; it stays rated critical for round 2.
+- **Figure 2 method (points 4 and 6):** I read the paper's code at the cited commit. Figure 2 now uses its scipy `medfilt` and its training-day count; the pandas rolling median and recounted days are shown as variants. fig2-abs-bias stays reproduced, but now only under the unfiltered reading the criterion allows; with the code's filter the mean absolute bias is 8.40, out of tolerance.
+- **fig3s1bc (point 3):** the 50:50 block is now included, as the code does it. p = 0.034, and 0.024 without it, so that choice doesn't change the outcome.
+- **fig3s5 variants (point 5):** all session variants the criterion names now run. Each gives three or four of the seven p values below 0.05, so it stays not reproduced.
+- **fig5s1b (point 7):** the per-task contrast filter is shown as a variant; it changes nothing. **S1 drop-outs (point 8):** the two mice are named (CSH_ZAD_011 and SWC_014, which have only full-task sessions on their S1 days).
+- **Outputs the verifier asked for:**
+  - per-mouse proficiency dates;
+  - date gaps before proficiency (17 of 82 mice have a gap over 7 days);
+  - mice whose recomputed proficiency falls after their first full-task session (5 complete-history mice, 28 in all);
+  - missing stimulus-onset times by lab.
+- **New finding 9 (minor):** stimulus-onset times are missing on 6% of trials, unevenly by lab. Within the proficiency sessions, Lab 4 lacks them on 14.9% of trials with a response.
+- **Record:** round 1 is under `verifications`, with the verifier's reasons quoted and my response for each claim. Notes, measured values, deviations, the README (outcomes, and runtime now about 45 minutes) and the notebook summary are updated.
 
-The notes, deviations, findings, notebook conclusions, summary and README are updated to match. The `verifications` entry covers all 39 claims.
+**Disagreement kept**
+- **fig3s1bc:** I kept partially reproduced; the verifier would give not reproduced. The bias-shift half holds (p = 0.14), so the claim holds in part.
 
-**Not done:**
-- **Random Forest at full size:** the full 2000 subsamples would take about 2 hours even on 4 cores, and the notebook limit is 30 minutes. The record lists the 50-subsample run as a deviation.
-- **Untracked files:** `git status` shows untracked dotfiles and a `scripts` entry at the repository root. They are `/dev/null` character devices from the sandbox, not files I made, so I left them alone.
+**Not done**
+- **No reader questions:** the verifier reported no place where the claims file misreads the paper.
+- **Fewer classifier subsamples:** fig3s3 draws 1000 and 100 subsamples under its seed, not the code's 2000, to stay within the time limit. This is recorded as a deviation.
+- **50:50 days:** that the basic-task days are the paper's 50:50 days still rests on the claims file's answer; the files can't confirm it.
+- **Trial-duration mean:** the mean over mice is 468.6 ms, matching the paper's "468", but the paper's text and code both say median. I noted it and did not raise a question.

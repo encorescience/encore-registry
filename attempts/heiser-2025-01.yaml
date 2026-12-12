@@ -1,0 +1,657 @@
+schema_version: 3
+id: heiser-2025-01
+datasets:
+- archive: dandi
+  id: 001184
+  version: 0.240829.1458
+  doi: 10.48324/dandi.001184/0.240829.1458
+  relation: primary
+paper: doi:10.1038/s41467-025-58688-4
+date: '2026-12-09'
+entry: heiser-2025
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/48288626544
+inputs:
+- what: Outcome group and sex of each mouse, and its neurons imaged per session, from Table S2 of the
+    paper's Supplementary Information.
+  source: doi:10.1038/s41467-025-58688-4
+- what: The list of sham-operated mice (91, 111, 115, 122), hard-coded in experimental_groups/hheise_grouping.py,
+    and the method details cited in the helper (place cell pipeline, decoder, parameter files).
+  source: https://github.com/Wahl-lab/Heiser_BrainwideMicrostrokes at commit 2bc9f982a7805f62087403634660c4a9a51cc74b
+outcomes:
+- claim: figs1-spheres-under-window
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The files hold one green-channel mean image and a local correlation image per session; the raw
+    movie is empty (TwoPhotonSeries of shape 0 x 0 x 0) and there is no red channel in which the fluorescent
+    microspheres would show (finding-no-cell-matches).
+- claim: figs1e-lesion-sphere-correlation
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Microsphere counts and lesion volumes are not in the dandiset. The paper's code repository holds
+    one example mouse (microsphere_histology/microsphere_summary.csv, mouse 41) and its Source Data workbook
+    was not available here.
+- claim: figs1f-region-distribution
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Microsphere counts and lesion volumes per region are not in the dandiset.
+- claim: fig1e-expert-licking
+  outcome: reproduced
+  notebook: reproduce_heiser_2025.ipynb
+  output: claim:fig1e-expert-licking
+  measured: 88.8
+  notes: Per healthy session, the percentage of lick onsets whose position lies in a reward zone, mean
+    per mouse. The mean over the 20 mice is 88.8% (SD 8.9), and 20 of 20 mice are above 60% (lowest 69.1%,
+    mouse 93), so both readings hold. The six anticipatory lickers average 84.3%, the others 90.7%.
+  deviations:
+  - Position in the 18 sessions stored on a 0 to 1.7 m scale is rescaled to the 4 m corridor, as the code
+    bins VR position in VR units (hheise_placecell.Synchronization, np.linspace(-10, 110, n_bins)) and
+    the reward zones of those sessions sit at 170/400 of the Methods' positions (finding-short-corridor).
+- claim: fig1f-spheres-performance
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Whole-brain microsphere counts are not in the dandiset.
+- claim: fig1g-performance-neural-correlations
+  outcome: partially_reproduced
+  notebook: reproduce_heiser_2025.ipynb
+  output: claim:fig1g-performance-neural-correlations
+  notes: Per mouse and phase, mean lick SI (the files' si_perf) against the place cell ratio and the mean
+    within-session stability, Pearson r over the 20 mice with 95% intervals. Early after stroke, place
+    cell ratio r = 0.72 (0.41 to 0.88), stability of all cells r = 0.82 (0.59 to 0.93), of place cells
+    r = 0.53 (0.12 to 0.79); late after stroke, place cell ratio r = 0.57 (0.17 to 0.81), stability r
+    = 0.42 (-0.03 to 0.73) and 0.29 (-0.17 to 0.65). The code's place cell parameters give the same pattern
+    (early r = 0.65 and 0.52). The third metric, mean firing rate, needs CASCADE spike probabilities,
+    which the dandiset does not hold, so at most two of three metrics can hold, the criterion's partial
+    case. Place cells under the claim's seed and seeds +1000 to +4000 (seeds_heiser_2025.ipynb, cell seeds).
+    The early place cell ratio r ranges from 0.714 to 0.723 over the five seeds, with the lower bound
+    of its interval 0.397 to 0.412.
+  deviations:
+  - Place cells follow the Methods (Linear corridor analysis, paragraph 1) with the binning, the within-trial
+    shuffle of 50-frame pieces and the unshuffled transient trace of the code (pc_classifier.bin_activity_to_vr,
+    perform_bootstrapping); the code's parameter file (boxcar smoothing, 4 sigma, 7 times) is run as a
+    variant.
+  - Position in the 18 sessions stored on a 0 to 1.7 m scale is rescaled to the 4 m corridor, as the code
+    bins VR position in VR units (hheise_placecell.Synchronization, np.linspace(-10, 110, n_bins)) and
+    the reward zones of those sessions sit at 170/400 of the Methods' positions (finding-short-corridor).
+  - Within-session stability is computed on smoothed dF/F maps (Methods, Linear corridor analysis, paragraph
+    2); the code computes it on CASCADE spike rates (hheise_placecell.SpatialInformation), which the dandiset
+    does not hold.
+  - One session (mouse 115, day 12) is left out; its timestamps are NaN (finding-nan-timestamps).
+  seed_sensitive: false
+- claim: figs1h-no-region-effect
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Microsphere counts per region are not in the dandiset.
+- claim: figs1g-visual-areas
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Microsphere counts per Allen area are not in the dandiset.
+- claim: figs2-transient-motor-deficit
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Neurological deficit scores and grasping success are not in the dandiset.
+- claim: figs2-no-licking-speed-change
+  outcome: reproduced
+  notebook: reproduce_heiser_2025.ipynb
+  output: claim:figs2-no-licking-speed-change
+  notes: 'Mean running velocity (speed samples at or above 5 cm/s), Sham 11 against Stroke 9: healthy
+    15.0 against 17.5 cm/s (Tukey within the phase p = 0.074, Bonferroni p = 0.22), early 13.9 against
+    13.3, late 16.5 against 16.1 (p >= 0.67). Licks per trial, three groups: no between-group comparison
+    below p = 0.38. So no between-group comparison within a phase has p < 0.05 under Tukey or Bonferroni.
+    Under the variant, the mean over all speed samples, sham and stroke mice differ before surgery (5.2
+    against 7.9 cm/s, Tukey within the phase p = 0.005, Bonferroni p = 0.016, Tukey over all means p =
+    0.054), which would make the outcome not reproduced. The within-group changes in licks Table S1 lists:
+    Sham healthy against early 75.1 against 44.9 (p = 0.0002), Recovery healthy against early p = 0.067,
+    Recovery early against late p = 0.015.'
+  deviations:
+  - Prism's two-way repeated-measures ANOVA and mixed-effects model are replaced by a linear mixed model
+    of the per-mouse phase means with a random intercept per mouse (statsmodels, REML); comparisons of
+    cell means use the studentized range (Tukey) over the means of a slice (reading b of the claims header)
+    and over all means (reading a), and Bonferroni. The Greenhouse-Geisser correction has no counterpart
+    in this model.
+  - 'Assumed: the speed of Figure S2D is the code''s mean_running_speed (hheise_behav.VRPerformance, the
+    mean of speed samples at or above a threshold), as the legend says mean running velocity; the threshold
+    is held in the lab database and is taken as the Methods'' 5 cm/s running threshold. The code''s other
+    measure, track length over trial time, and the mean over all samples were not the legend''s running
+    velocity; the mean over all samples is run as a variant and gives a different outcome.'
+  assumed: true
+- claim: figs2c-open-field
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Open field distances are not in the dandiset.
+- claim: fig1j-fewer-stable-place-cells
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: Stable and unstable place cells are defined from correlations of a cell's maps across sessions
+    3 days apart. Each file numbers its ROIs from 0 within its own session, with masks in that session's
+    motion-corrected frame; no table, column or file maps ROIs across sessions (finding-no-cell-matches).
+    The paper matched cells semi-automatically and kept only ROIs confirmed by eye (Methods, Single-cell
+    tracking), which cannot be repeated from the files.
+- claim: fig1l-more-noncoding-cells
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: Depends on fig1j-fewer-stable-place-cells. Each file numbers its ROIs from 0 within its own session,
+    with masks in that session's motion-corrected frame; no table, column or file maps ROIs across sessions
+    (finding-no-cell-matches). The paper matched cells semi-automatically and kept only ROIs confirmed
+    by eye (Methods, Single-cell tracking), which cannot be repeated from the files.
+- claim: fig1k-unstable-unchanged
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: Depends on fig1j-fewer-stable-place-cells. Each file numbers its ROIs from 0 within its own session,
+    with masks in that session's motion-corrected frame; no table, column or file maps ROIs across sessions
+    (finding-no-cell-matches). The paper matched cells semi-automatically and kept only ROIs confirmed
+    by eye (Methods, Single-cell tracking), which cannot be repeated from the files.
+- claim: fig2b-healthy-transitions
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: Transitions of a cell's class between sessions need the cell on both sessions. Each file numbers
+    its ROIs from 0 within its own session, with masks in that session's motion-corrected frame; no table,
+    column or file maps ROIs across sessions (finding-no-cell-matches). The paper matched cells semi-automatically
+    and kept only ROIs confirmed by eye (Methods, Single-cell tracking), which cannot be repeated from
+    the files.
+- claim: fig2c-early-turnover
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: Depends on fig2b-healthy-transitions. Each file numbers its ROIs from 0 within its own session,
+    with masks in that session's motion-corrected frame; no table, column or file maps ROIs across sessions
+    (finding-no-cell-matches). The paper matched cells semi-automatically and kept only ROIs confirmed
+    by eye (Methods, Single-cell tracking), which cannot be repeated from the files.
+- claim: fig2c-late-reconsolidation
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: Depends on fig2c-early-turnover. Each file numbers its ROIs from 0 within its own session, with
+    masks in that session's motion-corrected frame; no table, column or file maps ROIs across sessions
+    (finding-no-cell-matches). The paper matched cells semi-automatically and kept only ROIs confirmed
+    by eye (Methods, Single-cell tracking), which cannot be repeated from the files.
+- claim: fig2d-sham-class-maintenance
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: Depends on fig1j-fewer-stable-place-cells. Each file numbers its ROIs from 0 within its own session,
+    with masks in that session's motion-corrected frame; no table, column or file maps ROIs across sessions
+    (finding-no-cell-matches). The paper matched cells semi-automatically and kept only ROIs confirmed
+    by eye (Methods, Single-cell tracking), which cannot be repeated from the files.
+- claim: fig2d-stroke-class-loss
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: Depends on fig2d-sham-class-maintenance. Each file numbers its ROIs from 0 within its own session,
+    with masks in that session's motion-corrected frame; no table, column or file maps ROIs across sessions
+    (finding-no-cell-matches). The paper matched cells semi-automatically and kept only ROIs confirmed
+    by eye (Methods, Single-cell tracking), which cannot be repeated from the files.
+- claim: figs3-late-partial-recovery
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: Depends on fig2d-sham-class-maintenance. Each file numbers its ROIs from 0 within its own session,
+    with masks in that session's motion-corrected frame; no table, column or file maps ROIs across sessions
+    (finding-no-cell-matches). The paper matched cells semi-automatically and kept only ROIs confirmed
+    by eye (Methods, Single-cell tracking), which cannot be repeated from the files.
+- claim: fig3a-outcome-groups
+  outcome: reproduced
+  notebook: reproduce_heiser_2025.ipynb
+  output: claim:fig3a-outcome-groups
+  measured:
+  - 4
+  - 5
+  notes: 'Relative performance is the files'' si_perf over the mean of the last three healthy sessions.
+    With the Methods'' phase means, and with the code''s early mean (days 2 to 7), the rule gives each
+    of the 20 mice its Table S2 group: No Recovery 41, 63, 69, 110; Recovery 85, 86, 89, 90, 113; the
+    other injected mice (33, 83, 93, 95, 108, 114, 116) above 75% in both phases, pooled with the sham-operated
+    mice. No mouse changes group between readings. All nine stroke mice are below 0.75 on day 3 (0.08
+    to 0.54; output of claim:fig3a-performance-time-course). The early and late values match the paper''s
+    code output animal_groups.csv for the Methods'' early mean (for example 41 at 0.374 and 0.509). The
+    sphere-count condition for pooling cannot be checked (no histology). Table S2''s groups and the sham-operated
+    list are thus confirmed from the dandiset''s own performance values, which the later claims use.'
+- claim: fig3a-performance-time-course
+  outcome: reproduced
+  notebook: reproduce_heiser_2025.ipynb
+  output: claim:fig3a-performance-time-course
+  notes: 'Relative performance per session on the code''s day grid (place_cell_transitions align_days).
+    Interaction of group and time by a likelihood-ratio test of nested mixed models: with all grid points
+    (16, as the code''s mapping keeps days 2 and 4 where day 3 exists) chi2(26) = 125.8, p < 0.001; with
+    the 12 points the df of 22 implies (last three healthy, days 3 to 27) chi2(22) = 118.8, p < 0.001.
+    Day 3, No Recovery 0.21 and Recovery 0.41 against Sham 1.15, Tukey p < 0.001 both, within the time
+    point and over all means. Day 18, No Recovery 0.31 against Sham 1.13 (p < 0.001) and against Recovery
+    1.12 (p < 0.001 within the time point).'
+  deviations:
+  - Prism's two-way repeated-measures ANOVA and mixed-effects model are replaced by a linear mixed model
+    of the per-mouse phase means with a random intercept per mouse (statsmodels, REML); comparisons of
+    cell means use the studentized range (Tukey) over the means of a slice (reading b of the claims header)
+    and over all means (reading a), and Bonferroni. The Greenhouse-Geisser correction has no counterpart
+    in this model. The interaction is tested by a likelihood ratio, not Prism's F with GG; group by time
+    cells without data are left out of the full model.
+  - Which 12 time points the paper's model used is not stated; both readings are run.
+- claim: figs1d-lesion-size-outcome
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Lesion volumes are not in the dandiset.
+- claim: figs1c-sphere-counts
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Microsphere counts are not in the dandiset.
+- claim: fig3b-stable-place-cells-outcome
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: Depends on fig1j-fewer-stable-place-cells. Each file numbers its ROIs from 0 within its own session,
+    with masks in that session's motion-corrected frame; no table, column or file maps ROIs across sessions
+    (finding-no-cell-matches). The paper matched cells semi-automatically and kept only ROIs confirmed
+    by eye (Methods, Single-cell tracking), which cannot be repeated from the files.
+- claim: fig3d-decoder-healthy-above-chance
+  outcome: partially_reproduced
+  notebook: reproduce_heiser_2025.ipynb
+  output: claim:fig3d-decoder-healthy-above-chance
+  notes: 'Healthy within-session decoder per mouse, one-sample t-tests against chance, Bonferroni over
+    three groups. Accuracy: Sham 27.6% (corrected p < 0.001), No Recovery 26.7% (p = 0.003), Recovery
+    16.5% (p = 0.030 uncorrected, 0.091 corrected). Sensitivity: 89.1%, 87.1% and 79.6%, all corrected
+    p <= 0.004. Five of six tests hold. Every mouse''s healthy accuracy is above chance over its own sessions
+    (lowest mouse 89, 5.1%, p < 0.001), so the criterion''s test names no mouse to leave out of Figure
+    3D; without mouse 89 the Recovery accuracy test still misses (19.4%, corrected p = 0.094).'
+  deviations:
+  - The decoder ranks cells by within-session stability of dF/F maps; the code ranks by stability of CASCADE
+    spike rates (hheise_decoder.BayesianDecoderWithinSession, neuron_subset stability), which the dandiset
+    does not hold.
+  - Frames within 0.5 s of either end of a test trial are not decoded, as in the code's estimate_position,
+    and are left out of both metrics.
+  - Position in the 18 sessions stored on a 0 to 1.7 m scale is rescaled to the 4 m corridor, as the code
+    bins VR position in VR units (hheise_placecell.Synchronization, np.linspace(-10, 110, n_bins)) and
+    the reward zones of those sessions sit at 170/400 of the Methods' positions (finding-short-corridor).
+- claim: fig3de-decoder-early-loss
+  outcome: partially_reproduced
+  notebook: reproduce_heiser_2025.ipynb
+  output: claim:fig3de-decoder-early-loss
+  measured:
+  - 26.1
+  - 12.8
+  - 11.5
+  - 88.7
+  - 78.6
+  - 74.3
+  notes: 'Early after stroke, accuracy Sham 26.1%, Recovery 12.8%, No Recovery 11.5%; sensitivity 88.7%,
+    78.6%, 74.3%. Only the sham accuracy is within tolerance. Comparisons, Tukey within the phase: accuracy
+    Recovery against Sham p = 0.017, No Recovery against Sham p = 0.016, sensitivity No Recovery against
+    Sham p = 0.0007, so all three hold with the stroke groups lower; Tukey over all nine means gives p
+    = 0.12, 0.11 and 0.006. All 20 mice are used, as fig3d''s test names none to leave out; without mouse
+    89, accuracy Recovery against Sham is p = 0.065.'
+  deviations:
+  - Prism's two-way repeated-measures ANOVA and mixed-effects model are replaced by a linear mixed model
+    of the per-mouse phase means with a random intercept per mouse (statsmodels, REML); comparisons of
+    cell means use the studentized range (Tukey) over the means of a slice (reading b of the claims header)
+    and over all means (reading a), and Bonferroni. The Greenhouse-Geisser correction has no counterpart
+    in this model.
+- claim: fig3de-decoder-recovery-late
+  outcome: partially_reproduced
+  notebook: reproduce_heiser_2025.ipynb
+  output: claim:fig3de-decoder-recovery-late
+  measured:
+  - 22.5
+  - 88.0
+  notes: 'Recovery mice, early to late: accuracy 12.8% to 22.5% (Tukey within the group p = 0.001), sensitivity
+    78.6% to 88.0% (p = 0.0003). Accuracy is within tolerance of 21.2 +- 2.0%, sensitivity outside that
+    of 83.5 +- 1.9%. Both comparisons hold with late higher.'
+  deviations:
+  - Prism's two-way repeated-measures ANOVA and mixed-effects model are replaced by a linear mixed model
+    of the per-mouse phase means with a random intercept per mouse (statsmodels, REML); comparisons of
+    cell means use the studentized range (Tukey) over the means of a slice (reading b of the claims header)
+    and over all means (reading a), and Bonferroni. The Greenhouse-Geisser correction has no counterpart
+    in this model.
+- claim: fig3f-cross-session-decoder
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: The decoder trained on the last healthy session needs the same cells in the test session. Each
+    file numbers its ROIs from 0 within its own session, with masks in that session's motion-corrected
+    frame; no table, column or file maps ROIs across sessions (finding-no-cell-matches). The paper matched
+    cells semi-automatically and kept only ROIs confirmed by eye (Methods, Single-cell tracking), which
+    cannot be repeated from the files.
+- claim: fig4a-periodicity
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: Population vector correlations across sessions need matched cells. Each file numbers its ROIs
+    from 0 within its own session, with masks in that session's motion-corrected frame; no table, column
+    or file maps ROIs across sessions (finding-no-cell-matches). The paper matched cells semi-automatically
+    and kept only ROIs confirmed by eye (Methods, Single-cell tracking), which cannot be repeated from
+    the files.
+- claim: figs4c-periodicity-not-licking
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: Depends on fig4a-periodicity. Each file numbers its ROIs from 0 within its own session, with
+    masks in that session's motion-corrected frame; no table, column or file maps ROIs across sessions
+    (finding-no-cell-matches). The paper matched cells semi-automatically and kept only ROIs confirmed
+    by eye (Methods, Single-cell tracking), which cannot be repeated from the files.
+- claim: fig4b-yintercept-consolidation
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: Population vector correlations across sessions need matched cells. Each file numbers its ROIs
+    from 0 within its own session, with masks in that session's motion-corrected frame; no table, column
+    or file maps ROIs across sessions (finding-no-cell-matches). The paper matched cells semi-automatically
+    and kept only ROIs confirmed by eye (Methods, Single-cell tracking), which cannot be repeated from
+    the files.
+- claim: fig4c-precision-loss
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: Depends on fig4b-yintercept-consolidation. Each file numbers its ROIs from 0 within its own session,
+    with masks in that session's motion-corrected frame; no table, column or file maps ROIs across sessions
+    (finding-no-cell-matches). The paper matched cells semi-automatically and kept only ROIs confirmed
+    by eye (Methods, Single-cell tracking), which cannot be repeated from the files.
+- claim: fig4g-similarity-loss
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: Cosine similarity of pairwise correlations across sessions needs matched cells. Each file numbers
+    its ROIs from 0 within its own session, with masks in that session's motion-corrected frame; no table,
+    column or file maps ROIs across sessions (finding-no-cell-matches). The paper matched cells semi-automatically
+    and kept only ROIs confirmed by eye (Methods, Single-cell tracking), which cannot be repeated from
+    the files.
+- claim: fig4g-sham-drift
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: Depends on fig4g-similarity-loss. Each file numbers its ROIs from 0 within its own session, with
+    masks in that session's motion-corrected frame; no table, column or file maps ROIs across sessions
+    (finding-no-cell-matches). The paper matched cells semi-automatically and kept only ROIs confirmed
+    by eye (Methods, Single-cell tracking), which cannot be repeated from the files.
+- claim: fig5b-mean-correlation-unchanged
+  outcome: reproduced
+  notebook: reproduce_heiser_2025.ipynb
+  output: claim:fig5b-mean-correlation-unchanged
+  notes: Mean pairwise dF/F r per session, per mouse and phase. Post-stroke between-group comparisons
+    (six) all have p >= 0.12 under Tukey within the phase; the largest difference is Recovery 0.0094 against
+    No Recovery 0.0031 late. Before stroke Recovery mice are higher than Sham (0.0147 against 0.0066,
+    Tukey within the phase p = 0.007), which the claim does not cover.
+  deviations:
+  - Prism's two-way repeated-measures ANOVA and mixed-effects model are replaced by a linear mixed model
+    of the per-mouse phase means with a random intercept per mouse (statsmodels, REML); comparisons of
+    cell means use the studentized range (Tukey) over the means of a slice (reading b of the claims header)
+    and over all means (reading a), and Bonferroni. The Greenhouse-Geisser correction has no counterpart
+    in this model.
+- claim: fig5c-synchronous-pairs-place-cells
+  outcome: partially_reproduced
+  notebook: reproduce_heiser_2025.ipynb
+  output: claim:fig5c-synchronous-pairs-place-cells
+  notes: 'Last three healthy sessions per mouse, 138072 place cell pairs and 14.8 million noncoding pairs.
+    Part 1: the CDFs of place cell and noncoding pairs differ most at r = 0.045, the 87.6th percentile
+    of all pairs (gap 0.199), against a gap of 0.164 at the 95th; the code''s parameters give the 88.8th.
+    Part 2: reading (b) holds, 21.1% of place cell pairs are above the session''s 95th percentile against
+    4.4% of noncoding pairs; reading (a) fails, place cell pairs are 3.5% of the pairs above the percentile
+    and no mouse is above half. One part holds. Place cells under the claim''s seed and seeds +1000 to
+    +4000 (seeds_heiser_2025.ipynb, cell seeds). Over the five seeds the place cell pairs above the percentile
+    range from 21.0% to 21.8%, their share 3.45% to 3.52%, and the largest gap stays at the 87.6th percentile.'
+  deviations:
+  - Place cells follow the Methods (Linear corridor analysis, paragraph 1) with the binning, the within-trial
+    shuffle of 50-frame pieces and the unshuffled transient trace of the code (pc_classifier.bin_activity_to_vr,
+    perform_bootstrapping); the code's parameter file (boxcar smoothing, 4 sigma, 7 times) is run as a
+    variant.
+  - Position in the 18 sessions stored on a 0 to 1.7 m scale is rescaled to the 4 m corridor, as the code
+    bins VR position in VR units (hheise_placecell.Synchronization, np.linspace(-10, 110, n_bins)) and
+    the reward zones of those sessions sit at 170/400 of the Methods' positions (finding-short-corridor).
+  seed_sensitive: false
+- claim: fig5d-synchronous-place-cell-pairs
+  outcome: not_reproduced
+  notebook: reproduce_heiser_2025.ipynb
+  output: claim:fig5d-synchronous-place-cell-pairs
+  measured:
+  - 20.1
+  - 13.5
+  - 14.7
+  - 25.2
+  notes: 'Percent of place cell pairs above the session''s 95th percentile, Methods'' phases: Sham early
+    20.1%, No Recovery early 13.5%, Recovery early 14.7%, late 25.2%. Three values are within tolerance,
+    No Recovery early is not (8.3 +- 2.3%). Sham against No Recovery early, Tukey within the phase p =
+    0.45; Recovery early against late p = 0.13. The code''s phase cut, the code''s place cell parameters
+    and the share among all pairs above the percentile give no comparison at p < 0.05. Place cells under
+    the claim''s seed and seeds +1000 to +4000 (seeds_heiser_2025.ipynb, cell seeds). Over the five seeds,
+    No Recovery early ranges from 12.7% to 17.0% and its comparison from p = 0.30 to 0.79; the Recovery
+    early against late comparison from p = 0.046 to 0.21. Under seed +1000 that comparison holds (p =
+    0.046) with both its values within tolerance (13.8% and 25.3%), which is the criterion''s partial
+    case; under the other four seeds neither comparison holds.'
+  deviations:
+  - Place cells follow the Methods (Linear corridor analysis, paragraph 1) with the binning, the within-trial
+    shuffle of 50-frame pieces and the unshuffled transient trace of the code (pc_classifier.bin_activity_to_vr,
+    perform_bootstrapping); the code's parameter file (boxcar smoothing, 4 sigma, 7 times) is run as a
+    variant.
+  - Prism's two-way repeated-measures ANOVA and mixed-effects model are replaced by a linear mixed model
+    of the per-mouse phase means with a random intercept per mouse (statsmodels, REML); comparisons of
+    cell means use the studentized range (Tukey) over the means of a slice (reading b of the claims header)
+    and over all means (reading a), and Bonferroni. The Greenhouse-Geisser correction has no counterpart
+    in this model.
+  - Position in the 18 sessions stored on a 0 to 1.7 m scale is rescaled to the 4 m corridor, as the code
+    bins VR position in VR units (hheise_placecell.Synchronization, np.linspace(-10, 110, n_bins)) and
+    the reward zones of those sessions sit at 170/400 of the Methods' positions (finding-short-corridor).
+  - Mice 112 and 121 are left out (figure-5cd.py); 112 is not in the dandiset.
+  seed_sensitive: true
+- claim: figs5b-noncoding-synchronous-pairs
+  outcome: partially_reproduced
+  notebook: reproduce_heiser_2025.ipynb
+  output: claim:figs5b-noncoding-synchronous-pairs
+  measured:
+  - 4.35
+  - 4.95
+  - 4.23
+  - 4.86
+  notes: 'Percent of noncoding pairs above the session''s 95th percentile: Sham early 4.35%, No Recovery
+    early 4.95%, Sham late 4.23%, No Recovery late 4.86%, all four within tolerance, No Recovery higher
+    in both phases. Sham against No Recovery, Tukey within the phase, p = 0.070 early and 0.057 late;
+    Bonferroni p = 0.25 and 0.20. The comparisons fail and the values hold, between the criterion''s cases;
+    the effect is present and weaker. Without mouse 63, p = 0.15 and 0.15; the code''s parameters and
+    phase cut give p >= 0.054. Place cells under the claim''s seed and seeds +1000 to +4000 (seeds_heiser_2025.ipynb,
+    cell seeds). Over the five seeds the early p ranges from 0.065 to 0.073 and the late from 0.055 to
+    0.058; the values move by at most 0.01 points.'
+  deviations:
+  - Place cells follow the Methods (Linear corridor analysis, paragraph 1) with the binning, the within-trial
+    shuffle of 50-frame pieces and the unshuffled transient trace of the code (pc_classifier.bin_activity_to_vr,
+    perform_bootstrapping); the code's parameter file (boxcar smoothing, 4 sigma, 7 times) is run as a
+    variant.
+  - Prism's two-way repeated-measures ANOVA and mixed-effects model are replaced by a linear mixed model
+    of the per-mouse phase means with a random intercept per mouse (statsmodels, REML); comparisons of
+    cell means use the studentized range (Tukey) over the means of a slice (reading b of the claims header)
+    and over all means (reading a), and Bonferroni. The Greenhouse-Geisser correction has no counterpart
+    in this model.
+  - Position in the 18 sessions stored on a 0 to 1.7 m scale is rescaled to the 4 m corridor, as the code
+    bins VR position in VR units (hheise_placecell.Synchronization, np.linspace(-10, 110, n_bins)) and
+    the reward zones of those sessions sit at 170/400 of the Methods' positions (finding-short-corridor).
+  seed_sensitive: false
+- claim: fig5e-spatial-synchrony-decline
+  outcome: reproduced
+  notebook: reproduce_heiser_2025.ipynb
+  output: claim:fig5e-spatial-synchrony-decline
+  notes: '95th percentile of the Pearson r between smoothed spatial dF/F maps of all pairs, per session.
+    No Recovery mice: healthy 0.562, early 0.477 (Tukey within the group p = 0.0009); Sham early 0.609
+    (No Recovery against Sham early p = 0.0001). Recovery mice also fall from 0.631 to 0.564 (p = 0.003)
+    and recover late (0.635, p = 0.002), as Table S1 lists.'
+  deviations:
+  - Prism's two-way repeated-measures ANOVA and mixed-effects model are replaced by a linear mixed model
+    of the per-mouse phase means with a random intercept per mouse (statsmodels, REML); comparisons of
+    cell means use the studentized range (Tukey) over the means of a slice (reading b of the claims header)
+    and over all means (reading a), and Bonferroni. The Greenhouse-Geisser correction has no counterpart
+    in this model.
+  - Position in the 18 sessions stored on a 0 to 1.7 m scale is rescaled to the 4 m corridor, as the code
+    bins VR position in VR units (hheise_placecell.Synchronization, np.linspace(-10, 110, n_bins)) and
+    the reward zones of those sessions sit at 170/400 of the Methods' positions (finding-short-corridor).
+- claim: fig5g-sham-reward-zones
+  outcome: reproduced
+  notebook: reproduce_heiser_2025.ipynb
+  output: claim:fig5g-sham-reward-zones
+  measured:
+  - 22.1
+  - 49.2
+  notes: 'Place fields (centre of mass) of place cells in place cell pairs above the 95th percentile of
+    dF/F correlation. Reading (c), the corridor outside the zones split into nearer and farther halves:
+    healthy Sham 49.2% in against 22.1% far (Tukey among locations p < 0.001), both within tolerance.
+    Reading (a), close within 20 cm: 49.2% in, 15.7% far (outside tolerance), p < 0.001. Reading (b),
+    within 40 cm, leaves no corridor far from a zone (the zones are 66 to 67 cm apart), so it cannot test
+    the claim. The pairs of high spatial correlation, the variant, give 54.1% in against 18.8% far under
+    (c). Place cells under the claim''s seed and seeds +1000 to +4000 (seeds_heiser_2025.ipynb, cell seeds).
+    Over the five seeds, under (c), in ranges from 47.9% to 49.2% and far from 22.1% to 23.2%, p < 0.001
+    throughout.'
+  deviations:
+  - Place cells follow the Methods (Linear corridor analysis, paragraph 1) with the binning, the within-trial
+    shuffle of 50-frame pieces and the unshuffled transient trace of the code (pc_classifier.bin_activity_to_vr,
+    perform_bootstrapping); the code's parameter file (boxcar smoothing, 4 sigma, 7 times) is run as a
+    variant.
+  - Prism's two-way repeated-measures ANOVA and mixed-effects model are replaced by a linear mixed model
+    of the per-mouse location means with a random intercept per mouse (statsmodels, REML); comparisons
+    of cell means use the studentized range (Tukey) over the means of a slice (reading b of the claims
+    header) and over all means (reading a), and Bonferroni. The Greenhouse-Geisser correction has no counterpart
+    in this model.
+  - The mixed model of percent on group and location within a phase did not converge for some readings;
+    the notebook prints a note for each such fit.
+  - Position in the 18 sessions stored on a 0 to 1.7 m scale is rescaled to the 4 m corridor, as the code
+    bins VR position in VR units (hheise_placecell.Synchronization, np.linspace(-10, 110, n_bins)) and
+    the reward zones of those sessions sit at 170/400 of the Methods' positions (finding-short-corridor).
+  seed_sensitive: false
+- claim: fig5g-recovery-close-fields
+  outcome: partially_reproduced
+  notebook: reproduce_heiser_2025.ipynb
+  output: claim:fig5g-recovery-close-fields
+  measured:
+  - 53.4
+  - 26.2
+  - 20.4
+  notes: 'Reading (a): late Recovery 53.4% close, 26.2% in, 20.4% far; close and in are within tolerance,
+    far is outside that of 16.1 +- 2.9%. Close exceeds in (Tukey among locations p = 0.002) and far (p
+    = 0.0002), and Recovery exceeds Sham for close fields (53.4% against 36.2%, Tukey among groups p =
+    0.025). In late Sham the largest bin is in; in late No Recovery close is the largest (40.9%) but not
+    at p < 0.05 against both others. So the comparisons hold and one value is outside tolerance, the criterion''s
+    partial case. Reading (c) gives close 44.1% and none of the comparisons at p < 0.05; the spatial-correlation
+    pairs under (a) give 55.0%, 25.3%, 19.7% with the comparisons holding. Place cells under the claim''s
+    seed and seeds +1000 to +4000 (seeds_heiser_2025.ipynb, cell seeds). Over the five seeds, under (a),
+    far ranges from 20.4% to 20.7% and the three Recovery comparisons stay below p = 0.027.'
+  deviations:
+  - Place cells follow the Methods (Linear corridor analysis, paragraph 1) with the binning, the within-trial
+    shuffle of 50-frame pieces and the unshuffled transient trace of the code (pc_classifier.bin_activity_to_vr,
+    perform_bootstrapping); the code's parameter file (boxcar smoothing, 4 sigma, 7 times) is run as a
+    variant.
+  - Prism's two-way repeated-measures ANOVA and mixed-effects model are replaced by a linear mixed model
+    of the per-mouse location means with a random intercept per mouse (statsmodels, REML); comparisons
+    of cell means use the studentized range (Tukey) over the means of a slice (reading b of the claims
+    header) and over all means (reading a), and Bonferroni. The Greenhouse-Geisser correction has no counterpart
+    in this model.
+  - The mixed model of percent on group and location within a phase did not converge for some readings;
+    the notebook prints a note for each such fit.
+  - Position in the 18 sessions stored on a 0 to 1.7 m scale is rescaled to the 4 m corridor, as the code
+    bins VR position in VR units (hheise_placecell.Synchronization, np.linspace(-10, 110, n_bins)) and
+    the reward zones of those sessions sit at 170/400 of the Methods' positions (finding-short-corridor).
+  seed_sensitive: false
+- claim: figs6-reward-distance-stability
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: Depends on fig1j-fewer-stable-place-cells (stable and unstable place cells, cross-session stability).
+    Each file numbers its ROIs from 0 within its own session, with masks in that session's motion-corrected
+    frame; no table, column or file maps ROIs across sessions (finding-no-cell-matches). The paper matched
+    cells semi-automatically and kept only ROIs confirmed by eye (Methods, Single-cell tracking), which
+    cannot be repeated from the files.
+- claim: figs5a-distance-synchrony
+  outcome: reproduced
+  notebook: reproduce_heiser_2025.ipynb
+  output: claim:figs5a-distance-synchrony
+  measured: -0.035
+  notes: 'ROI centres from the image masks (grid spacing 1.66 and 1.52 um per pixel) for the last healthy
+    session of each of the 20 mice, 5.5 million pairs: Pearson r of distance against dF/F r is -0.035,
+    within 0.1 of -0.04. Per mouse r ranges from -0.344 (mouse 89) to -0.011. Median distance of pairs
+    above the 95th percentile 320 um, others 342 um.'
+  deviations:
+  - One session per mouse (the last healthy one), as streaming the masks of all 294 sessions (about 130
+    GB) does not fit the time limit; each pair in the session is one point (reading b). Reading (a), a
+    pair's r averaged over its sessions, needs cells matched across sessions and is not run.
+- claim: figs8-no-sex-difference
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Sphere counts are not in the dandiset, and the stable place cell percentage, PVC slope and network
+    similarity need cells matched across sessions (finding-no-cell-matches). Only the VR performance part
+    could be run; it was not, as the claim is judged on all its tests together. Sex in the files matches
+    Table S2 (5 male mice).
+findings:
+- kind: identifier_missing
+  about: data
+  severity: major
+  statement: The files hold no matches of cells across sessions. ROIs are numbered from 0 in each session
+    and their masks are in each session's own motion-corrected frame. The paper's analyses of tracked
+    cells (stable place cells, transitions, cross-session decoding, population vector correlations, network
+    similarity) depend on cells matched by hand (Methods, Single-cell tracking), so 18 of the paper's
+    45 findings cannot be tested.
+  notebook: reproduce_heiser_2025.ipynb
+  output: finding-no-cell-matches
+- kind: data_missing
+  about: data
+  severity: major
+  statement: 'The raw imaging data are not in the files: acquisition/TwoPhotonSeries has data of shape
+    0 x 0 x 0 and no external file, although the paper''s Data availability says raw and processed data
+    are on DANDI. The CASCADE spike probabilities that the paper''s firing rates, within-session stability
+    (code) and population vector correlations (code) use are not in the files either.'
+  notebook: reproduce_heiser_2025.ipynb
+  output: finding-no-cell-matches
+- kind: metadata_error
+  about: data
+  severity: major
+  statement: 18 sessions (mouse 63 on days 1 to 12, mice 89 and 95 on days -13 to -6) store VR position
+    from 0 to 1.7 m, and their reward zones are entered at 0.06, 0.51, 0.96 and 1.42 m, 170/400 of the
+    4 m corridor's positions. Nothing in the files says the scale differs; binned in metres, these sessions
+    leave most of the 4 m corridor empty and put the reward zones in the wrong place.
+  notebook: reproduce_heiser_2025.ipynb
+  output: finding-short-corridor
+- kind: format_error
+  about: data
+  severity: major
+  statement: 'In the session of mouse 115 on 2022-08-21 (day 12) every timestamp is NaN: the 124924 position
+    and speed timestamps, the 29936 dF/F timestamps and the 14 trial start times. The session cannot be
+    aligned to behaviour and is left out.'
+  notebook: reproduce_heiser_2025.ipynb
+  output: finding-nan-timestamps
+- kind: metadata_insufficient
+  about: data
+  severity: major
+  statement: No file says whether a mouse received microspheres or sham surgery, or which outcome group
+    it belongs to; sham-operated mice carry a 'Days after microsphere injection' field like the others.
+    The groups come only from Table S2 of the paper and the list of sham-operated mice in the paper's
+    code; this attempt confirms them from the files' performance values (fig3a-outcome-groups).
+  notebook: reproduce_heiser_2025.ipynb
+  output: finding-no-group-labels
+- kind: data_missing
+  about: data
+  severity: minor
+  statement: Nine mice (69, 108, 110, 111, 113, 114, 115, 116, 122) have one session fewer in the dandiset
+    than Table S2 lists; the ROI counts of all other sessions match Table S2 in order, and the missing
+    one is the last in each case (for mouse 69 the last listed session falls after day 15, in the late
+    phase).
+  notebook: reproduce_heiser_2025.ipynb
+  output: finding-missing-last-sessions
+- kind: other
+  about: data
+  severity: minor
+  statement: Mouse 121 (14 sessions) is in the dandiset but not in the paper's Table S2, and no file says
+    why or which group it belongs to; the paper's code leaves it out of Figure 5.
+  notebook: reproduce_heiser_2025.ipynb
+  output: finding-no-group-labels
+- kind: data_missing
+  about: data
+  severity: minor
+  statement: The histology (microsphere counts, lesion volumes) and the sensorimotor tests (neurological
+    score, grasping, open field) are not in the dandiset. The paper says these are in the manuscript or
+    its source data; 11 of its findings cannot be tested from the dandiset.
+- kind: code_mismatch
+  statement: The Methods define place cells with 3 sigma transients, a 6-fold in-field dF/F and Gaussian
+    smoothing of 5 cm, and within-session stability on spatial activity maps; the code's parameter file
+    (place_cell_params.txt) uses 4 sigma, 7-fold and boxcar smoothing of 3 bins, and the code computes
+    stability on CASCADE spike rates. The two parameter sets give place cell ratios of 6.3% and 4.4% here.
+- kind: methods_unavailable
+  statement: 'Question for the authors: which comparisons formed the Tukey-Kramer family in Prism (groups
+    within each phase, or all group by phase means)? The decoder comparisons of Figure 3D hold within
+    a phase (p = 0.016 and 0.017) and not over all nine means (p = 0.11 and 0.12).'
+- kind: methods_unavailable
+  statement: 'Question for the authors: which running velocity does Figure S2D show (the code''s mean_running_speed,
+    and with which threshold, or track length over trial time)? With the mean of samples above 5 cm/s
+    sham and stroke mice do not differ; with the mean of all samples they differ before surgery (5.2 against
+    7.9 cm/s, p = 0.005).'
+- kind: methods_unavailable
+  statement: 'Question for the authors: how were place fields classed as in, close to or far from a reward
+    zone in Figure 5F, G (field position, and the distance that counts as close)? Sham fields far from
+    zones are 15.7% with a 20 cm limit and 22.1% with a split of the corridor in halves; the Recovery
+    comparisons hold with the first and not the second.'
+- kind: methods_unavailable
+  statement: 'Question for the authors: by what test was the Recovery mouse left out of Figures 3D to
+    3F judged not above chance, and which mouse was it? Every mouse''s healthy decoder accuracy is above
+    chance over its own sessions here (lowest, mouse 89, 5.1%).'
