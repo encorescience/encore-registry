@@ -62,6 +62,9 @@ The attempt record, with the reasons and the differences from the paper's method
   minutes, most of it drawing the images and running the networks on them.
 - `04_knockout_simulations.ipynb`: the paper's linear-network simulation scripts under ten seeds.
   12 to 17 minutes.
+- `earlier_findings.ipynb`: written by the reconcile step after this attempt was verified. It checks
+  the findings of the earlier attempt cowley-2024-01 that this one did not report. About three
+  minutes.
 - `cowley.py`: loading, the courtship-frame criteria, the permutation tests, and the network
   evaluated from its weights file (the `.keras` files were written by Keras 2 and do not load in
   Keras 3).

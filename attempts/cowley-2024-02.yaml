@@ -483,6 +483,33 @@ findings:
     to be 1" mean for units whose inactivation raised performance? (4) For Figure 1f, were frames with
     angular velocity jumps near 180 degrees per bin (head-tail swaps in tracking) removed from the angular
     velocity target? Here they are 75 of 164,880 test frames and carry 22% of its variance.
+- kind: code_mismatch
+  found: on_prompt
+  notebook: earlier_findings.ipynb
+  output: earlier-finding-6
+  statement: The Methods define female size so that 1 is 180 visual degrees for a 4-mm sphere, but the
+    deposited reconstructed images draw the female wider than that scale allows. Over 1,000 frames from
+    each of five control sessions, the width of the dark pixels divided by the Methods' size times 128
+    pixels has a median of 1.63 to 1.72 for females seen side-on, and up to 1.83. This matches the scale
+    of the repository's class_reconstruct.py, which is twice the Methods' scale.
+- kind: methods_unavailable
+  found: on_prompt
+  notebook: earlier_findings.ipynb
+  output: earlier-finding-7
+  statement: The test split behind the network results (3-s windows, 15 min per LC type and control) is
+    not published. No asset, file object or interval of the dandiset and no file of the code repository
+    at commit 211e49886f74bd954866ded2474cace72187f4a6 names one, so the released networks can only be
+    evaluated on frames they were probably trained on. Question for the paper's authors - can the test
+    windows be released?
+- kind: methods_unavailable
+  found: on_prompt
+  notebook: earlier_findings.ipynb
+  output: earlier-finding-10
+  statement: The code repository has no code for the static bank of Figure 3c-e. Its simple-sequence
+    images are drawn with a patch height different from the 0.46 of the width that class_reconstruct.py
+    sets. Drawn by that file's procedure, vary size frames correlate with the repository's own at a median
+    of 0.9084 with a height of 0.46 and 0.9952 with 0.55. Question for the paper's authors - can the code
+    that drew the static bank and the simple sequences be released?
 verifications:
 - date: '2026-12-12'
   kind: agent
@@ -902,3 +929,125 @@ verifications:
     outcome: not_reproduced
     reason: 'Now not reproduced, which is right: the criterion has no partial case.'
   findings: []
+reconciliation:
+  earlier: cowley-2024-01
+  date: 2026-12-12
+  blind: true
+  findings:
+  - finding: 1
+    status: still_present
+    now: 2
+    note: Finding 2 of this attempt reports the same files and fields. The 36 imaging files name no LC
+      type, and their subject ids are recording dates (27 for 36 files, against the paper's 25 flies).
+  - finding: 2
+    status: still_present
+    now: 2
+    note: Finding 2 of this attempt reports the same series. The 32 stimulus image series of each imaging
+      file all start at time 0 with no timestamps or intervals, so the dF/F trace cannot be cut into
+      presentations.
+  - finding: 3
+    status: still_present
+    now: 2
+    note: Finding 2 of this attempt reports the whole-frame ROI mask (256 x 256) and the 30 Hz dF/F against
+      the paper's 50 Hz. It does not state the backward timestamps, which earlier_findings.ipynb finds
+      still in 7 of 36 files (1 to 11 backward steps, up to 2.833 s).
+  - finding: 4
+    status: still_present
+    now: 3
+    note: Finding 3 of this attempt reports the same joint position series labelled meters holding
+      millimetres (2.1 to 42.8 here, 1.8 to 43.4 in the earlier attempt).
+  - finding: 5
+    status: still_present
+    now: 4
+    note: Finding 4 of this attempt reports the same song-label series running past the end of the tracks,
+      to about 11.8 times their duration, and the NaN description on an int64 series. The session counts
+      differ with the cut (126 sessions longer than twice the tracking earlier, 108 with more than 2.1
+      labels per frame here).
+  - finding: 6
+    status: still_present
+    now: 7
+    note: Not reported by this attempt, which used the code's scale without a finding. In
+      earlier_findings.ipynb the stored female is wider than the Methods' size allows, a median ratio of
+      dark width to the Methods' size times 128 pixels of 1.63 to 1.72 for side-on females in five
+      control sessions.
+  - finding: 7
+    status: still_present
+    now: 8
+    note: This attempt states in its fig1f deviation that most test frames were training frames, but has
+      no finding. earlier_findings.ipynb finds no split in the dandiset's assets, in a courtship file's
+      objects and intervals, or in the repository's 473 files (its one path with "test",
+      data/stripes360deg/test.txt, is an empty file among the female patches).
+  - finding: 8
+    status: still_present
+    now: 6
+    note: Question 1 of finding 6 asks the same, which statistic the permutation tests used, and gives the
+      same split between means and medians for distance, sine proportion and the control years.
+  - finding: 9
+    status: still_present
+    now: 6
+    note: Question 3 of finding 6 asks the same, what "clipped to be 1" means for units whose inactivation
+      raised performance, with how a unit's contribution is taken from the CLIP order.
+  - finding: 10
+    status: still_present
+    now: 9
+    note: The repository at the pinned commit still has no script for the static bank (13 Python files
+      and notebooks, none for Figure 3c-e). Drawn by class_reconstruct.py's procedure, vary size frames
+      match the repository's at a median r of 0.9084 with the height of 0.46 and 0.9952 with 0.55.
+  outcomes:
+  - claim: fig1e-distance-changes
+    earlier: not_reproduced
+    cause: label
+    note: The numbers are nearly the same. With medians, LC10a, LC6 and LC26 pass the correction in both and
+      LC9 is above control but not significant (p = 0.067 earlier, 0.055 here), the partial case. The
+      earlier attempt adopted the difference of means as an assumption (2 of 4 under its draw), and this
+      one took the better of the two readings the criterion names, as the protocol asks for readings named
+      in a criterion.
+    supports: partially_reproduced
+    confidence: high
+  - claim: fig1e-sine-proportion
+    earlier: reproduced
+    cause: random
+    note: Both use the difference of means with the same permutation and Benjamini-Hochberg code, and
+      LPLC1's difference is +0.108 in both. Its p is at most 0.014 in the earlier draw and 0.023 here,
+      which decides whether it passes the correction; over five seeds all six pass in 2 of 5 earlier and
+      3 of 5 here, and both mark the outcome seed sensitive.
+    confidence: high
+  - claim: extfig3d-ko-vs-do-nok-runs
+    earlier: not_reproduced
+    cause: data_used
+    note: The attempts drew different test frames from the same courtship frames, 30 windows of 3 s per type
+      (90 s) earlier and four windows per session in one image chunk here (about 2.6 min per LC type).
+      Here the mean forward R2 per run is 0.411 to 0.447 for KO, 0.415 to 0.436 for DO and 0.422 to 0.439
+      for noKO, so small changes in the frames move the counts;
+      under reading b they are 9 and 7 earlier and 8 and 4 here, against 8 and 5.
+    confidence: medium
+  - claim: fig4-single-inactivation-small
+    earlier: partially_reproduced
+    cause: data_used
+    note: The code is the same in substance (inactivation to the mean over control test frames, the same
+      normalized change); the control test frames differ (27,000 frames from 300 windows earlier, 26,640
+      from four windows per control session here). The one pair at or above 0.30 earlier is LC10bc on sine
+      song at 0.303, just at the chosen cut; here the largest is 0.212 (LC6 on Pslow).
+    confidence: medium
+  - claim: fig4bc-clip-contributors
+    earlier: partially_reproduced
+    cause: data_used
+    note: The CLIP code and both readings of the clip are the same in the two attempts, on the different
+      control test frames of fig4-single-inactivation-small. Under reading a the earlier song parts rest on
+      units whose cumulative change was negative and set to 1, and with this attempt's frames the signs
+      fall otherwise, so LC31 and LC13 lose their parts (4 of 6 earlier, 2 of 6 here); reading b gives 1 of
+      6 in both.
+    confidence: medium
+  - claim: extfig2-simulation-recovery
+    earlier: reproduced
+    cause: error
+    error_in: earlier
+    note: The criterion asks for the repository's scripts. This attempt ran them; the earlier one ran a numpy
+      rewrite (network_simple.ipynb, cell tagged claim:extfig2-simulation-recovery) that departs from the
+      16-unit script in three ways. It trains 15 epochs where the script has 25, on all 17 data sets where
+      the script uses the 8 silenced and the control set, and from new weights where the script re-seeds
+      so that KO and noKO start at the ground truth's weights (checked here with the locked Keras). Run as
+      published, KO reaches 0.22 to 0.75 on the best unsilenced unit and the units 9 to 16 part fails
+      under 9 of 10 seeds; in the rewrite they stay at or below 0.140.
+    supports: not_reproduced
+    confidence: high
