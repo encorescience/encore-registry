@@ -1,31 +1,36 @@
-I've worked through all ten points in the round-1 report. Two claims moved from blocked to partially reproduced and no other outcome changed. The entry was re-run with `python tools/entry.py all entries/mills-2026`: checks gave 0 errors and the notebook passed in 19 minutes, with the same numbers as the run before it. Nothing is committed.
+I've addressed every point in round 1, re-run the entry with `python tools/entry.py all entries/mills-2026`, and the checks pass with 0 errors. Both notebooks ran (212 s and 489 s), and the numbers in the conclusions, README and attempt record are from that run. Round 1 is recorded under `verifications`, all 48 claims with the verifier's reasons and my responses, ahead of the round-2 review. Nothing is committed.
 
 **Outcome changes**
-- **figs10-no-reward-relationship:** now partially reproduced, marked as resting on an assumption. The across-trials test across latency quartiles was run and finds no relationship in three of four readings (p = 0.14, 0.185, 0.18). The fourth (latency taken as tone duration, 10 ms bins) gives p = 0.047. The across-mice test needs unpaired mice, none of which have trial events, so it cannot be run.
-- **fig2o-region-differs-cs-reward:** now partially reproduced. The ASt phasic CS-reward response is above zero (t(111) = 7.79, p = 3.9e-12). The comparison between regions cannot be run because no unit is labeled TS.
-- **fig2o-ast-greater and fig2p:** still blocked. I ran ASt against the 22 CeA units from 2 mice and printed it for the record (no CS-shock difference). With 2 of the paper's 8 CeA mice and no TS units, it does not decide these claims.
-- **figs10lm and fig3fg:** still blocked. A new check that fits the pose lag separately in each quarter of every session confirms a fixed offset in only 2 ASt mice, and only to within about 0.6 s. fig3fg judges a 0 to 1 s window after bout onsets, so an error that size would push the test toward the claim's own answer.
+- **Imaging group labels (problem 1):** the verifier was right. Seven mice I had taken as paired are unpaired according to their files' session descriptions. Groups now come from those descriptions, which gives the paper's 10, 8, 9 and 6 mice.
+- **fig5j, fig5h, fig5k, fig5m:** changed from not reproduced to blocked (`metadata_insufficient`), as the verifier proposed. The files hold every detected ROI, 2.4 to 4 times the paper's counts, and the ROI table only has `roi_name` and `image_mask`, so the paper's hand-curated neurons cannot be picked out. The tests on all ROIs with the corrected groups are still shown in the notes. For example, the fig5j tests are now both significant.
+- **figs13:** changed from not reproduced to partially reproduced, resting on assumptions. Paired Drd1a mice pass (p = 0.0054). Paired Drd2 mice go the same way but miss p < 0.05 (p = 0.055, and 0.041 to 0.101 across the 18 readings run).
+- **fig2-recorded-neurons:** changed from not reproduced to blocked (`metadata_insufficient`). Counting units by their file's region label, as the criterion asks, gives 1515, 0, 885 and 633 against the paper's 193, 212, 145 and 71.
+- **figs9:** changed from reproduced to partially reproduced, because the long-latency group has 112 neurons against the paper's 96 ± 10.
+- **fig3h-cs-decoded-paired-only:** changed from reproduced to partially reproduced. The paired result passes only under the claim's own seed, and the unpaired half cannot be tested. It stays marked seed-sensitive.
+- **Kept:** fig2q (reproduced), figs8 (partially reproduced), figs15 (not reproduced) and all the other blocked claims. figs15 still fails because Drd2 freezing is not higher in the conditioned context under any reading (p 0.062 to 0.319). With the corrected transient count, no activity measure differs between contexts.
 
-**Added or corrected**
-- **Port latency (figs9):** now the tone duration, since the Methods say collecting the reward ends the tone. The first port entry is shown as the other reading; both give the same outcome.
-- **Freezing (figs13, figs15):** in the imaging poses, about 20% of frames repeat the previous pose almost exactly (under 0.5 px) and every other frame moves more than 1.6 px. The paper's freezing rule therefore counts only those repeated frames, whatever the pixel scale.
-  - In figs13, freezing alone does not differ between cues; the difference comes from darting. figs13 stays reproduced.
-  - figs15 still fails on its activity part, so its outcome does not depend on freezing.
-  - This is recorded as new finding 12 (minor).
-- **Imaging checks:**
-  - Fluorescence decays within each clip by the same amount in every group, so it does not explain the group differences.
-  - A version with the baseline trend removed keeps them.
-  - Mouse-level tests are added for fig5h CS-reward and fig5k.
-  - fig5h is also shown without the two thin unpaired sessions.
-  - Each session holds 15 imaged reward trials, not the roughly 22 the Methods imply. The 10 s requirement drops only one event.
-- **Neuropixels units:** they do have a probe depth, a good/mua label and histology images. I corrected finding 3, and the fig2 cell now counts the units labeled good (still above the paper's counts).
-- **Wording fixes:**
-  - fig2q: the full-PCA distance is the Methods' reading, not only the code's.
-  - figs8: five animals cannot reach p < 0.01, and the pooled reading overstates the evidence.
-  - snRNA-seq claims: the reason now says the data are at GEO and the paper's R pipeline can't be installed in the entry's Python environment.
-  - README, header and summary updated to 13 tested and 35 blocked.
-- **Verification record:** round 1 is recorded for all 48 claims. The verifier disagreed with the block on 4 claims, and each response says what changed.
+**Corrections and additions**
+- **Freezing:** frames where SLEAP missed a body point are no longer counted as still. The adopted reading leaves them out, with the summed-displacement reading and the old reading shown as variants. For figs13, the measurement window now ends at 9.9 s so it excludes the 0.1 s shock.
+- **Why freezing barely changes with the pixel scale:** exactly repeated video frames are at most 1.9% of a session, so they are not the cause. Almost no single-point steps fall near the threshold (1 to 11% are between 0.2 and 1.5 px), so moving the threshold changes little.
+- **figs15 transients:** each excursion above 2 SD is now counted once. The old count of every local peak, which gave the only significant activity result (p = 0.042), is kept as a variant.
+- **Parts of blocked claims now run on the Open Ephys mice and reported in the notes:**
+  - fig2o: ASt against CeA, and the one-sample test of the ASt reward response.
+  - fig2p: ASt against CeA, using `signed_rank_class`.
+  - figs5: port entries in paired mice, p = 0.0010 over 20 s.
+  - figs10: the latency-quartile ANOVA.
+
+  These claims stay blocked because they need TS units, unpaired mice or behavior that the dandiset does not have.
+- **Outputs the verifier asked for are all added:**
+  - the ROI table's columns;
+  - the Neuropixels unit columns (they have a good/mua label but no region) and their 384 channels, so no sync channel;
+  - the share of repeated pose frames;
+  - each shock against its tone, which shows all 12 Open Ephys mice were paired;
+  - the extra "undefined" trial, which holds four reward cues and no US event;
+  - per-trial pose lags: one fixed offset fits 3012 and 3024 well, the others look like noise.
+- **Findings:**
+  - Updated: the imaging counts finding (the groups now match the paper), the shock-motion finding (now 5 of 19 paired sessions, not 12 of 26), the pose-clock finding, and the questions to the paper's authors.
+  - Added at the end, as a new minor finding: the paired or unpaired group appears only in the session description, not reliably in the subject names.
 
 **Not done**
-- No reader question was added, because the verifier reported no place where the claims file misreads the paper.
-- The GEO snRNA-seq data was not fetched or analysed. Those three claims stay blocked because the paper's R pipeline can't run in the entry's environment.
+- I added nothing to `questions/mills-2026.yaml`: the verifier found no place where the claims file misreads the paper.
+- fig1b, fig1j and figs2 stay blocked as `not_runnable`, where the verifier gave `other`. Their method is in R and there is no R on the runner, so I did not fetch the GEO data. That reason is now in the notes.

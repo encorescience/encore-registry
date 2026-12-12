@@ -1,33 +1,27 @@
-I've revised the attempt for every point in the round-1 report, and the entry re-runs cleanly: `tools/entry.py all` passed in 26 min and `check` reports 0 errors. Every conclusion in the notebook and record matches the new numbers. Nothing is committed.
+No outcome changed this round. The entry re-ran from a clean environment in 6.4 min and `tools/entry.py check` reports no errors. Nothing is committed.
 
-**Outcome changes**
-- **ed5c (rewards):** reproduced → partially_reproduced, as the verifier gave it. The rewards part holds (p = 0.498 over 20 sessions). The body-weight part can't be tested: a new cell prints every subject field of all 53 files, and none holds a weight.
-- **ed5d (latency):** reproduced → not_reproduced, marked as resting on an assumption. I ran the robustness checks the verifier asked for:
-  - Using the hand-scored labels on the same trials: p = 0.16.
-  - Leaving out the files whose labels and port entries agree at r below 0.3: p = 0.158.
-  - Matching each file's labels to the tones they actually belong to, then leaving out the poorly matched files: p = 0.375.
-  - Subordinates are slower in every version. The difference is significant only when trials whose labels can't be placed on the port entries are kept.
-- **fig1i, ed5j, ed5k (HMM-GLM):** these were blocked and are now tested. I ported the paper's MATLAB HMM-GLM (Tyelab/HMMGLM at the pinned commit) line by line to `hmmglm.py`. On the paper's own processed input it reproduces Fig. 1i and ED Fig. 5k. The main input is multi-unit counts I computed from the raw recordings of the 17 labelled files whose offset can be placed (512 of 965 trials, 10 of 14 mice).
-  - **fig1i:** reproduced, marked as resting on an assumption. HMM-GLM AUCs are 0.60 to 0.83 against GLM medians near 0.54, and the tests give sign p = 0.0039 and rank-sum p = 0.0003. Two other ways of preparing the input or forming the folds fail: rates z-scored per channel, and random folds without the one-bin shift. The outcome rests on counts and contiguous folds, which the paper's own input and code use.
-  - **ed5j:** not_reproduced. Held-out likelihood peaks at 2 states, not 6.
-  - **ed5k:** not_reproduced. Trained on subordinates (only 4 mice) and tested on dominants, 7 of 9 labels are above chance (p = 0.18). On the paper's input both directions pass.
+**Outcomes (unchanged)**
+- **Counts:** 3 reproduced (ed5e, ed5f, ed5g), 1 partially reproduced (ed5b), 1 not reproduced (ed5d), 41 blocked.
+- **ed5c, the one disagreement:** the verifier would give `partially_reproduced`. I kept it `blocked` (`data_missing`) and recorded why: the criterion has two parts and the weight correlation cannot be tested at all, so "partially reproduced" would suggest it was tested and held only in part.
+- **ed5d stays not reproduced, with one caveat.** Measured from the files' own delivery time (0.49 s after tone onset, which the criterion does not name), the port-entry reading on all files gives p = 0.010. The other 15 readings, including every reading the criterion names, give p = 0.062 to 0.80. The claims file says the two latency readings "differ by a constant", which is wrong when a mouse already at the port has latency 0. I added this as a question for a reader in the new `questions/padilla-coreano-2022.yaml`; if it is answered toward the recorded delivery time, the outcome could change.
 
-The README and summary now carry the required "failure to reproduce" sentence.
+**Added or corrected, by verifier point**
+- **B1, the clock block:**
+  - The notebook now quotes the dandiset description and lists one file per cohort in full. No file holds a sync, TTL, laser, gap or weight entry; the offset the description calls `video_gap` is stored as the video's start time.
+  - I then read the LED in three videos (new helper code using PyAV, added to the requirements). On the session clock the LED comes on 0.08 to 0.87 s before the stored tones, so the tones and videos agree. The neural tone response in the same files is 27.6, 26.4 and 1.8 s before them.
+  - So the documented alignment does not hold for the neural data, and reading all 52 videos would not supply the offsets. That is why the 25 claims stay `metadata_insufficient` and not `too_large`.
+  - Finding 1 (critical) wrongly said no file holds `video_gap`; it now states the LED result.
+- **B2:** the 5,879 unsorted units against the paper's 998 curated cells are now a further block reason for the claims that have cell counts.
+- **B3, ed5b:** each per-rank count is now compared with its tolerance; only rank 1 is within it. Adding the one unlabelled pair (chrimson2-20191025-2v4, winners from port entries) leaves rank 1 highest.
+- **B4, ed5d:** added the from-delivery reading and the dropped trials by rank (29 dominant, 40 subordinate).
+- **B5, label perspective:** no file's labels agree better with the competitor's port entries than with the subject's own (0 of 29).
+- **B6, ed7b:** I tried the suggested route and it stays blocked. Estimating the port and the subject's pose track from port entries puts both mice of a pair on the same track in 2 of 6 pairs.
+- **New finding 13 (major, added at the end):** the pose arrays of all 22 BLA files are NaN in every frame.
+- **Finding 6 (pose):** updated to say the pose timestamps are video time and need the stated video start added.
+- **B7, alone trials:** in 11 of the 12 sessions with more than 30 tones, the extra tones follow the same schedule and the labels place the competitor in them. Nothing marks alone trials.
+- **Phototagging epoch (from section C):** inconclusive. In BLA1-3-1v3, no 4 s piece after the last tone has more 10 or 20 Hz power than the largest in the session (0 of 20). In chrimson2-2-2v3, 7 of 16 pieces do, never more than 2 in a row. It gives no pulse times, so the phototagging claims stay blocked.
+- **Record:** the README, the notebook's result and summary text, and the claim notes now match the new numbers. Round 1 is recorded under `verifications` for all 46 claims.
 
-**Added or corrected**
-- A file-contents cell: the full group tree of one file per cohort, the units table columns, and the 52 mp4 assets. It shows there is no `video_gap`, stimulus, optogenetic series or weight.
-- A cell checking which tones the label trials belong to. In 18 files the labels hold fewer trials than tones, and in several the labelled trials start at a later tone.
-- Alignment checks for the HMM-GLM input:
-  - The computed counts follow the spikes in the same windows (median r 0.40 to 0.96 per file).
-  - The paper's processed input confirms the estimated offset in 16 of the 17 files used. The exception, 20191029-chrimson2-2-2v3, is noted as most likely misaligned.
-- Sessions are now the main reading for ed5c and ed5e, and files a variant, since files double-count sessions.
-- I removed the ed5f "competitor's view" variant (it gave identical numbers) and noted that the two switch rules can't differ.
-- The header table now counts 22 single-unit claims, 46 in all.
-- Three new findings, the two code-repository inputs, and the round-1 `verifications` entry for all 46 claims.
-
-**Not done, and why**
-- **Behaviour videos:** not read. The LED places the tone in the video, and the labels are already on the tone clock; it doesn't give the offset between video and logger, which is what's missing.
-- **ed7b partial route:** not tried, block kept. Identifying the subject by dye pattern would mean scoring the videos by hand, and a port location estimated from poses isn't the paper's hand-marked one.
-- **The SVM model and the five-model Kruskal-Wallis test:** not run, because the fig1i criterion doesn't use them.
-- **ed5j on the paper's input:** run for 1, 6 and 10 states only.
-- **Questions for a reader:** none added, since the verifier found no misreading of the paper in the claims file.
+**Not done**
+- B8: I did not widen `offset_scan` beyond ±120 s. It is descriptive only, and its limits are now stated in the helper's docstring.
+- B9 needed no change.

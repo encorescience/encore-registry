@@ -1,22 +1,23 @@
-No outcomes changed and none are proposed. The verifier agreed with all 20 outcomes, and nothing in the new outputs calls for a change. The entry passes `python tools/entry.py all` (0 errors, notebook runs in about 8 minutes). I ran it a second time after the last text edits, and the numbers were the same both times.
+The verifier agreed with all 24 outcomes in round 2, so no outcome changed and nothing is under `proposed`. The entry has been re-run with `python tools/entry.py all entries/even-chen-2019`: 0 errors, the notebook passes in about 12 minutes, and every claim's numbers are identical to the previous run. The attempt record also validates against the schema.
 
 **Outputs added**
-- **Trials per distance (cell 41):** it now prints the trial count per distance within each task and session: R 152 to 182, J 106 to 164.
-- **Fig 4d inset comparison (cell 73):** it now compares the distance error against arc errors limited to the 4 cm ring's range, as the inset does.
-  - The full-activity error is still lower than every ring's arc error (p at most 3.1e-05).
-  - After projection onto the plane, the error matches the arc error for J's 4 and 8 cm rings (p = 0.46 and 0.11). It does not match J's 12 cm ring or any of R's rings.
-  - So the part of the claim that projection brings the error "to the level of the direction errors" holds for 2 of 6 rings with the limit, and 1 of 6 without it. Cell 74 and the record's notes now say this.
-  - The outcome stays reproduced because the criterion is met.
+- **Electrode groups:** the sanity cell now prints the electrode groups of all 15 files, not 2. Units 96 to 191 are the PMd group in every file.
+- **Hand series:** the same cell prints each file's hand series: 1000 Hz, unit meters with conversion 0.001 (so the values are mm), and a median frame interval of 16 to 17 ms. This backs the README sentence the verifier flagged. These checks are in `describe_file` in `evenchen.py`.
+- **Synthetic speed check:** a new sanity cell runs the speed calculation on a synthetic 10 cm minimum-jerk reach at every frame phase. Reading (a) gives 470.8 to 472.2 mm/s against a true 468.8 (0.45% to 0.73% too high), and reading (b) gives 458.6 to 460.0. This backs the "within 1%" deviation.
+- **Distance-error cell:** it now prints the gap between arc error and distance error over every reading and seed. For J it is 0.48 to 1.11 cm per ring and 0.56 to 0.89 cm pooled.
 
-**Text corrected**
-- **plane-timecourse (cell 36 and the notes):** they now say that by the letter of the criterion the result is reproduced, and that partially reproduced is a judgment beyond it. "J's times are robust" is gone. They now say both monkeys' times depend on the threshold: J falls outside tolerance at thresholds 0.8 (150 ms) and 0.05 (390 ms), and R's variant convergence of 310 ms is also outside tolerance.
-- **Cell 39:** "p at most 3.0e-21" is now 3.1e-21.
-- **Cell 42:** the unsupported "110 to 180 trials per distance" is replaced by the ranges cell 41 now prints.
-- **Summary and the electrode_group finding:** "no target signal" now reads "almost no target information in the decoding", and both mention that 40 of 96 channels of R's labelled array regress on target position when sessions are pooled.
-- **delays-and-times notes:** they now say only R's mean (340 ms against a bound of 342 ms) is just inside, and J's 342 ms is well within tolerance.
-- **Round 2 under `verifications`:** recorded for all 20 claims, with the verifier's reasons as written in its report and what I changed under `response`.
+**Text corrected** (notebook conclusions, notes, README)
+- **on-greater-than-off:** the outcome rests on reading b. It holds under O1 b with either axis, and under O1 a only with Reggie's blocks and the mean-state axis. The ring targets are now given per monkey (15 to 19 of J's 24, 24 to 31 of R's 36), and Reggie's 3-rings p range is now 0.11 to 0.14.
+- **Other numbers:**
+  - R's tuned ring accuracy is now 13.6 to 15.2%.
+  - J needs 7 or 8 PCs for 95% of variance, not 7.
+  - The distance-error gap in the conclusion and notes now matches the printed range.
+  - My round-1 speed range is now 470.8 to 472.2 mm/s.
+- **arc-error-distance-independent:** added the caveat the verifier asked for. The tuned reading tests about half the trials, and J's arc errors spread more across rings when tuned, so its higher p comes from the smaller sample.
+- **Round-1 reason for delays-and-times:** restored the verifier's reaction-time numbers and threshold-onset failures, which my earlier summary had left out.
 
-**Not done**
-- **pca-variance:** no change, since the verifier said nothing more was needed.
-- **Unsettled questions:** the horizontal/vertical swap and the paper's trial subsets cannot be settled from the available data. They are recorded as such.
-- **Stray files:** the working tree has untracked files I did not create: `.bashrc`, `.bash_profile`, `.profile`, `.zprofile`, `.zshrc`, `.gitconfig`, `.ripgreprc`, `.mcp.json`, `.idea`, `.vscode` and `scripts`. The workflow should leave these out when it commits.
+**Findings:** finding 3 (Reggie has no trials without a delay) is now `minor` instead of `major`, as the verifier suggested. It shows in the values, and the paper discards those trials anyway. No finding is rated `critical`, so the round's `findings` list is empty. I recorded the rating change in the round's `reviewed` text, because the schema's per-finding entries are meant for critical findings.
+
+**Recorded:** round 2 is under `verifications`, with 24 results, the verifier's reasons in its own words, and my response to each.
+
+**Not done:** the verifier reported no place where the claims file misreads the paper, so I added nothing to `questions/even-chen-2019.yaml`. Nothing is committed.
