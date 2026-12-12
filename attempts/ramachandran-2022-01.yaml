@@ -1,0 +1,286 @@
+schema_version: 3
+id: ramachandran-2022-01
+datasets:
+- archive: dandi
+  id: "000173"
+  version: 0.220927.0404
+  doi: 10.48324/dandi.000173/0.220927.0404
+  relation: primary
+paper: doi:10.1088/1741-2552/ac889f
+date: 2026-12-08
+entry: ramachandran-2022
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/48179309379
+outcomes:
+- claim: fig3a-psth-shape
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The PSTH needs the peripheral stimulus onsets, which the Methods take from the EMG
+    artifact. The files hold spike times only, with no EMG, stimulus times or trial table. The
+    spike trains are locked to a 5 s period, so the stimulation left a trace, but the onsets
+    themselves are not in the dandiset and no other deposit of them was found.
+- claim: fig3b-ultrasound-increase-vs-sham
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the peripheral stimulus onsets (see fig3a-psth-shape), which are not in the dandiset.
+- claim: fig3b-sham-no-increase
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the peripheral stimulus onsets, which are not in the dandiset.
+- claim: fig3b-10hz-highest
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the peripheral stimulus onsets, which are not in the dandiset.
+- claim: fig3b-75hz-least
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the peripheral stimulus onsets, which are not in the dandiset.
+- claim: fig3b-control
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the peripheral stimulus onsets and the control (no-ultrasound) sessions; neither is
+    in the dandiset. Every file is named by an SRF and sham, and none is a control session.
+- claim: control-vs-sham-firing
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the peripheral stimulus onsets and the control sessions; neither is in the dandiset.
+- claim: fig3c-increase-duration
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the peripheral stimulus onsets, which are not in the dandiset.
+- claim: fig4a-correlation-vs-sham
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_ramachandran_2022.ipynb
+  output: claim:fig4a-correlation-vs-sham
+  notes: Pair STTC changes pooled over sessions (10 Hz 910 pairs, 50 Hz 3242, 75 Hz 3743, 100 Hz
+    5249, 125 Hz 3360, sham 8280); Kruskal-Wallis H = 726.5, p = 9.0e-155. 50, 75, 100 and 125 Hz
+    each differ from sham at Bonferroni-corrected p < 0.05 (B1, 21 comparisons, 50 Hz p = 3.4e-3,
+    the others smaller), but 10 Hz differs too (mean -0.0161 against sham -0.0051, B1 p = 1.4e-5),
+    which the criterion excludes. The same holds under B2, with onset at 1800 s and with the other
+    copy of the sham. Three of the four differences are below the paper's 1e-4 in the main reading
+    (50 Hz is not), four with onset at 1800 s. With one mean per session, no SRF differs from sham
+    (rank-sum, uncorrected p 0.12 to 0.83). No random draws are used, so no seed applies.
+  deviations:
+  - Ultrasound onset is not in the files. It is taken at the restart of the stimulus phase near 30
+    min after the session start where one is clear (57 of 86 sessions, median 1830 s), else at 1800
+    s, the Methods' 30 min of stimulation before ultrasound ("stimulation once every five seconds
+    for thirty minutes. Following this, ultrasound stimulation was delivered for five minutes",
+    Methods, Setup and Experimental Design). The after window starts at that time, as the 5 min of
+    ultrasound appear not to be in the recordings (the ultrasound part of most files lasts about
+    5400 s). Onset at 1800 s for every session is shown as a variant.
+  - The sham session is the shared second part of each animal's files, taken from the animal's
+    first file (the other copy is a variant). The three animals with one file (BH265, BH279,
+    BH280) contribute no sham, so the sham group has 27 sessions.
+  - The control group is not in the dandiset; the Kruskal-Wallis test runs over six groups. B1
+    keeps the paper's 21 comparisons of seven groups.
+  - Units carry no quality labels, so readings U1 and U2 are the same; all units are used.
+- claim: fig4a-control-only-100hz
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dandiset holds no control sessions.
+- claim: fig4a-100hz-highest
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_ramachandran_2022.ipynb
+  output: claim:fig4a-100hz-highest
+  notes: 100 Hz has the highest mean (0.0282) and median (0.0267) pair change and differs from each
+    of 10, 50, 75, 125 Hz and sham at corrected p below 1e-7 under every reading (B1 and B2, both
+    onset readings, both sham copies). The comparison with control cannot be made, as the dandiset
+    has no control sessions, so the criterion counts five of six, which it rates as partial. The
+    part that can be tested holds in full.
+  deviations:
+  - Ultrasound onset assumed as for fig4a-correlation-vs-sham; sham from the animal's first file.
+  - No control group; five of the six comparisons can be made.
+- claim: fig4a-50hz-lowest
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_ramachandran_2022.ipynb
+  output: claim:fig4a-50hz-lowest
+  notes: 50 Hz (mean -0.0123) is lower than sham (-0.0051), 75, 100 and 125 Hz and differs from each
+    at corrected p < 0.05, and does not differ from 10 Hz (mean -0.0161, B1 p = 0.71), so reading (a)
+    holds. Against sham B1 p = 3.4e-3, above the paper's 1e-5; with onset at 1800 s (B1 p = 1e-8) or
+    the other sham copy (1.5e-6) it is below. The control comparison cannot be made, so the count is
+    four of five, which the criterion rates as partial.
+  deviations:
+  - Ultrasound onset assumed as for fig4a-correlation-vs-sham; sham from the animal's first file.
+  - No control group; four of the five comparisons can be made.
+- claim: fig4a-direction-by-srf
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_ramachandran_2022.ipynb
+  output: claim:fig4a-direction-by-srf
+  notes: Mean pair change -0.0161 at 10 Hz, -0.0123 at 50 Hz, +0.0037 at 75 Hz, +0.0282 at 100 Hz and
+    +0.0084 at 125 Hz; all five signs hold under every reading. Fractions of pairs above 0 are 0.40,
+    0.44, 0.54, 0.63 and 0.50; 125 Hz is barely positive by its median (0.0007).
+  deviations:
+  - Ultrasound onset assumed as for fig4a-correlation-vs-sham.
+- claim: fig4b-significant-change-ratio
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_ramachandran_2022.ipynb
+  output: claim:fig4b-significant-change-ratio
+  notes: With pairs pooled (P1), all five SRFs have the stated majority under S1 and S2 with 10 or 5
+    min baseline bins; under S1 with 10 min bins the positive fractions are 0.396 (10 Hz), 0.389
+    (50), 0.592 (75), 0.679 (100) and 0.637 (125). Under S3, 75 Hz has a negative majority (0.474),
+    four of five. With the mean of session fractions (P2), three or four SRFs hold in the main
+    reading (the 50 Hz sessions average 0.57 positive) and five with onset at 1800 s. Over all pairs
+    without the threshold the same majorities hold, 125 Hz barely (0.504).
+  deviations:
+  - Ultrasound onset assumed as for fig4a-correlation-vs-sham.
+- claim: fig4-mixed-changes
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_ramachandran_2022.ipynb
+  output: claim:fig4-mixed-changes
+  notes: In each of the six conditions the dandiset holds, more than half of the sessions have a
+    positive and a negative change; all changes (b) 10/10, 13/13, 10/10, 15/16, 9/10 and 26/27
+    sessions (10, 50, 75, 100, 125 Hz, sham); significant changes under S1 with 10 min bins 8/10,
+    11/13, 8/10, 11/16, 8/10 and 18/27. Under S3 sham falls to 13/27. The control condition cannot
+    be tested, so the count is six of seven, which the criterion rates as partial.
+  deviations:
+  - Ultrasound onset assumed as for fig4a-correlation-vs-sham.
+  - No control group.
+- claim: fig4ce-correlation-duration
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_ramachandran_2022.ipynb
+  output: claim:fig4ce-correlation-duration
+  measured:
+  - 0.478
+  - 10.0
+  notes: Under reading (a), the 50 Hz sessions, with 5 min bins and end rule E1, 0.478 of the 23
+    cases (groups of significantly increased or decreased pairs) last to the last bin and the others
+    last a median 10 min, under S1 and S2 with either baseline bin. Other readings differ; over all
+    ultrasound sessions (b) with 5 min bins the fraction is 0.30 to 0.44 under E1 and 0.56 to 0.60
+    under E2, and with 10 min bins it is 0.46 to 0.78. In the main onset reading with 5 min bins 4
+    of 20 readings meet both parts and 16 meet the partial range and the duration. With onset at
+    1800 s, reading (a) with E1 and 5 min bins also gives 0.478 under S1. The outcome holds under
+    the criterion's rule of any reading, but rests on few readings.
+  deviations:
+  - Ultrasound onset assumed as for fig4a-correlation-vs-sham.
+  - Thirteen sessions have less than 60 min after ultrasound in the files (shortest 1475 s); their
+    last bin is the last one they hold.
+- claim: fig4fh-few-neurons-drive-changes
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_ramachandran_2022.ipynb
+  output: claim:fig4fh-few-neurons-drive-changes
+  measured: 0.903
+  notes: 39 hub neurons (absolute STTC change above 0.1 with at least 81% of the other neurons) in
+    the ultrasound sessions; their fraction of other neurons is a median 0.903 (0.816 to 1.0).
+    Sessions with a hub are 4 of 16 at 100 Hz and 5 of 13 at 50 Hz. Under S3 the hubs are in more
+    than half of the significant pairs in 3 of the 4 100 Hz hub sessions and 2 of the 5 50 Hz hub
+    sessions. Under S1 and S2 no 50 Hz session reaches half (0.22 to 0.47). The same holds with
+    sessions of at least 10 units.
+  deviations:
+  - The criterion's "in those sessions" is read as the sessions it requires, one 100 Hz and one 50
+    Hz session with a hub, matching the paper's characteristic sessions (Figures 4F to 4H). Read as
+    every 100 and 50 Hz session with a hub, no reading holds and the claim would not be reproduced.
+  - Ultrasound onset assumed as for fig4a-correlation-vs-sham.
+- claim: correlation-75hz-least
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig3b-75hz-least, which needs the stimulus onsets. The correlation part alone is
+    shown under fig4a-direction-by-srf; 75 Hz has the smallest absolute mean pair change of the five
+    SRFs (0.0037), but this is not judged.
+- claim: large-correlation-change-with-firing-change
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs a firing response change per neuron, which needs the stimulus onsets.
+- claim: fig5-condition-levels-kept
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs unit depths along the probe to assign layers. The files have no electrodes table and
+    no depth, channel or waveform column for the units.
+- claim: fig5b-100hz-l3-above-l5
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs unit depths, which are not in the dandiset.
+- claim: fig5c-50hz-no-layer-difference
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs unit depths, which are not in the dandiset.
+- claim: fig5d-sham-l5-not-significant
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs unit depths, which are not in the dandiset.
+findings:
+- kind: other
+  about: data
+  severity: critical
+  statement: Each file holds an ultrasound session followed by the animal's sham session, and the
+    sham is the same recording in every file of the animal (two or three copies, sorted with each
+    file's units). Population spike counts of an animal's files correlate after the junction (median
+    0.40 to 0.98 per pair in 25 of 27 animals) and not before it, which starts a median 5480 s into
+    the file (3572 to 7360 s). Nothing in the files marks the junction or says that the second part
+    is the sham; an analysis that takes each file as one session mixes ultrasound and sham data and
+    counts each sham two or three times.
+  notebook: reproduce_ramachandran_2022.ipynb
+  output: finding-sham-appended
+  versions:
+  - 0.220820.1811
+  - 0.220927.0404
+- kind: data_missing
+  about: data
+  severity: major
+  statement: The files hold spike times only. The peripheral stimulus onsets (EMG artifact times),
+    the ultrasound times, the units' depths or channels, an electrodes table and the five control
+    sessions the Methods describe are not in the dandiset. The firing, layer and control-condition
+    findings (13 of the 21 claims) cannot be tested, and the correlation findings rest on an
+    assumed ultrasound time.
+  notebook: reproduce_ramachandran_2022.ipynb
+  output: finding-no-event-times
+  versions:
+  - 0.220820.1811
+  - 0.220927.0404
+- kind: other
+  about: data
+  severity: major
+  statement: The 118 assets are 59 distinct files; 57 files are deposited twice and one three times,
+    under paths with different session labels (for example sub-BH247_ses-20211103 and
+    sub-BH247_ses-20211106 hold byte-identical files). Counting assets doubles every session.
+  notebook: reproduce_ramachandran_2022.ipynb
+  output: finding-duplicate-assets
+  versions:
+  - 0.220820.1811
+  - 0.220927.0404
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: session_start_time is one date per animal, on 30 consecutive days from 2021-11-03 in the
+    order of the animal numbers, and 59 of 118 paths are labelled ses-20211103. These look like
+    placeholders, not recording dates.
+  notebook: reproduce_ramachandran_2022.ipynb
+  output: finding-session-dates
+  versions:
+  - 0.220820.1811
+  - 0.220927.0404
+- kind: other
+  about: data
+  severity: minor
+  statement: The file identifiers give 16 sessions at 100 Hz and 13 at 50 Hz, where the Methods give
+    15 of each; 10, 75 and 125 Hz match the Methods' 10 each.
+  versions:
+  - 0.220820.1811
+  - 0.220927.0404
+- kind: methods_unavailable
+  statement: A significant correlation change must exceed "the standard deviation of the baseline
+    correlation for the specific recording" (Results, Correlation Change, paragraph 1), which is not
+    defined further (the SD of each pair over baseline time bins, of the session mean over bins, or
+    over pairs, and with which bin width). The choice decides fig4fh-few-neurons-drive-changes here
+    (it holds under the SD over pairs only) and changes fig4b and fig4ce. Which SD was used?
+- kind: paper_inconsistency
+  statement: The Methods give 60 ultrasound sessions (15 at 50 and 100 Hz, 10 at 10, 75 and 125 Hz),
+    a sham per animal and five control sessions in thirty animals, while Statistical Analysis speaks
+    of "the thirty sessions analyzed and reported here".
+inputs: []

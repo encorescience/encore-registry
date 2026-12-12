@@ -1,4 +1,4 @@
-# mills-2026 · verifier-2 · run 44738785360
+# mills-2026 · verifier-2 · run 48875137056
 
 Model `claude-opus-5-5`, Claude Code 2.1.284, permission mode `default`. Tools: `Task`, `Bash`, `DesignSync`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
 
@@ -9,86 +9,86 @@ cd  ls -la; ls paper docs 2>/dev/null; cat round-1-report.md
 ```
 
 ```
-total 432
-drwxr-xr-x 6 runner runner    4096 Nov 20 13:20 .
-drwxr-xr-x 8 runner runner    4096 Nov 20 13:20 ..
-crw-rw-rw- 1 nobody nogroup   1, 3 Nov 20 12:44 .bash_profile
-crw-rw-rw- 1 nobody nogroup   1, 3 Nov 20 12:44 .bashrc
-drwxr-xr-x 5 runner runner    4096 Nov 20 13:20 .claude
--rw-r--r-- 1 runner runner       0 Nov 20 13:20 .env
--rw-r--r-- 1 runner runner       0 Nov 20 13:20 .env.development
--rw-r--r-- 1 runner runner       0 Nov 20 13:20 .env.development.local
--rw-r--r-- 1 runner runner       0 Nov 20 13:20 .env.local
--rw-r--r-- 1 runner runner       0 Nov 20 13:20 .env.production
--rw-r--r-- 1 runner runner       0 Nov 20 13:20 .env.production.local
--rw-r--r-- 1 runner runner       0 Nov 20 13:20 .env.test
--rw-r--r-- 1 runner runner       0 Nov 20 13:20 .env.test.local
-drwx------ 2 runner runner    4096 Nov 20 13:20 .git
-crw-rw-rw- 1 nobody nogroup   1, 3 Nov 20 12:44 .gitconfig
-crw-rw-rw- 1 nobody nogroup   1, 3 Nov 20 12:44 .github
--rw-r--r-- 1 runner runner       0 Nov 20 13:20 .gitmodules
-crw-rw-rw- 1 nobody nogroup   1, 3 Nov 20 12:44 .idea
-crw-rw-rw- 1 nobody nogroup   1, 3 Nov 20 12:44 .mcp.json
-[... 83 more lines not kept]
+total 396
+drwxr-xr-x 6 runner runner    4096 Dec 11 21:28 .
+drwxr-xr-x 8 runner runner    4096 Dec 11 21:28 ..
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec 11 21:02 .bash_profile
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec 11 21:02 .bashrc
+drwxr-xr-x 5 runner runner    4096 Dec 11 21:28 .claude
+-rw-r--r-- 1 runner runner       0 Dec 11 21:28 .env
+-rw-r--r-- 1 runner runner       0 Dec 11 21:28 .env.development
+-rw-r--r-- 1 runner runner       0 Dec 11 21:28 .env.development.local
+-rw-r--r-- 1 runner runner       0 Dec 11 21:28 .env.local
+-rw-r--r-- 1 runner runner       0 Dec 11 21:28 .env.production
+-rw-r--r-- 1 runner runner       0 Dec 11 21:28 .env.production.local
+-rw-r--r-- 1 runner runner       0 Dec 11 21:28 .env.test
+-rw-r--r-- 1 runner runner       0 Dec 11 21:28 .env.test.local
+drwx------ 2 runner runner    4096 Dec 11 21:28 .git
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec 11 21:02 .gitconfig
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec 11 21:02 .github
+-rw-r--r-- 1 runner runner       0 Dec 11 21:28 .gitmodules
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec 11 21:02 .idea
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec 11 21:02 .mcp.json
+[... 86 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  head -60 mills-2026.yaml; echo ----; head -60 mills-2026-01.yaml; cat README.md
+cd  cat README.md; head -60 mills-2026.yaml; echo ----; head -60 mills-2026-02.yaml; grep -c "^- id:\|^  - id:" mills-2026.yaml mills-2026-02.yaml
 ```
 
 ```
-# Claims for Mills, Lee, Howe, Li et al. (2026), "Amygdalostriatal transition zone neurons encode
-# sustained cue responses to guide defensive behaviors", Neuron, doi:10.1016/j.neuron.2026.08.012,
-# tested on DANDI:001203.
-# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"),
-# 2026-11-20, protocol pilot-18 as stated in docs/protocol.md.
-#
-# Text read. paper/10.1016-j.neuron.2026.08.012.txt, from Europe PMC (PMC13592531, NIHMS2206276):
-# the author-accepted manuscript under CC BY, which its header says is the publisher's accepted
-# version, with the Summary, Results with figure legends 1 to 6, Discussion, Resource
-# availability, STAR Methods and Key resources table. The supplement read is MMC1 (the legends of
-# Figures S1 to S17, as text extracted from its PDF). MMC2 (Data S1, 46 pages) is image only: per
-# mouse histology of electrode, probe, fiber and virus placements, with the mice left out for
-# poor targeting or CeA expression. Its first pages were looked at to identify it; no claim rests
-# on it, but an author can use it to match exclusions. Figures themselves were not looked at.
-#
-# Code read. https://github.com/Tyelab/Mills-et-al-2026 at commit
-# 1fee26d1a5bb8179c44b02b24632d3d872e0b801 (2026-09-08), linked in Data and code availability. It
-# holds five Python analyses of the electrophysiology, all reading one MATLAB file (discAll.mat,
-# not in the repository): the CS decoding of Figure 3H (named "fig4H" in the code), freezing and
-# darting decoding, the GLM of Figures 3I to 3M (named "fig4G"), the average trajectories of
-[... 142 more lines not kept]
+# Mills, Lee, Howe, Li et al. (2026) from dandiset 001203
+
+Tests the findings of [Mills et al. (2026)](https://doi.org/10.1016/j.neuron.2026.08.012) that can be tested on
+[DANDI:001203](https://dandiarchive.org/dandiset/001203/0.261103.1719), version 0.261103.1719. The dandiset holds
+Open Ephys and Neuropixels recordings and Miniscope calcium imaging of the amygdalostriatal transition zone (ASt)
+in a two-tone discrimination task and a contextual fear test.
+
+| Claim | Outcome |
+|---|---|
+| ASt population trajectories for the two cues diverge (Figure 2Q) | Reproduced |
+| Sustained ASt responses to CS-shock, not CS-reward (Figure S9) | Partially reproduced, on 10 of 15 ASt mice |
+| CS identity decoded from ASt activity above chance (Figure 3H) | Partially reproduced, seed-sensitive, paired mice only |
+| Single-trial trajectories differ between cues (Figure S8) | Partially reproduced |
+| Imaging mice discriminate the cues (Figure S13) | Partially reproduced, on an assumed pixel scale and freezing reading |
+| No change in activity between contexts (Figure S15) | Not reproduced, on assumptions |
+| The dandiset holds the paper's electrophysiology units (link) | Blocked: no per-unit region in the files |
+| Imaging responses and clusters of Drd1a+ and Drd2+ neurons (Figure 5H-M, 4 claims) | Blocked: curated neurons not marked |
+| Region comparisons with TS and CeA, paired against unpaired ephys, GLM, behavior relations (17 claims) | Blocked: data missing |
+| Motor-onset responses and behavior decoding (2 claims) | Blocked: pose not on the trial clock |
+| US responses (2 claims) | Blocked: no US session |
+[... 148 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  sed -n 60,2000p mills-2026-01.yaml
+cd  sed -n 60,2000p mills-2026-02.yaml
 ```
 
 ```
 <persisted-output>
-Output too large (59.6KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work--temp-work/7c00732c-ca37-42b9-b343-126c67a560dc/tool-results/bzu7atzsl.txt
+Output too large (51.6KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work--temp-work/b2a38cd9-26d6-47d7-bb34-aaa0b2a77830/tool-results/bk94myyzl.txt
 
 Preview (first 2KB):
-    selected these trials or neurons in a way it does not state. By mouse, CS-shock sustained z exceeds both CS-reward
-    groups in 7 of 10 mice. The paired ASt units are those of the 10 Open Ephys mice (112 units below 50 Hz); the
-    5 paired Neuropixels ASt mice have no trial events. The link claim fig2-recorded-neurons fails on its counts
-    but holds in part (10 of the 15 paired ASt mice can be used), so this claim is tested on that part, as the protocol
-    says for a partial link.
+  output: claim:fig2-recorded-neurons
+  notes: The criterion counts units labeled with each region. The files give a region per probe (Neuropixels) or
+    per file (Open Ephys), not per unit, and no TS label. Taking each unit's file label, units below 50 Hz are 1515
+    paired ASt units in 15 mice (112 Open Ephys, 1403 Neuropixels), 885 paired CeA units in 6 mice, no TS units, and
+    633 unpaired ASt units in 4 mice, against the paper's 193 in 15, 145 in 8, 212 in 7 and 71 in 4. With only the
+    Neuropixels units labeled 'good' (the files' curation label), 686, 177, 0 and 410. The ASt mouse counts match;
+    the unit counts are 3 to 9 times the paper's. The paper's per-unit regions and unit selection are not in the
+    files, so its counts cannot be formed. The first attempt compared the units with trial events (112 ASt in 10
+    mice, 22 CeA in 2) with the paper's counts, which is not what the criterion counts. The 12 Open Ephys mice are
+    taken as paired; their events show it (every shock co-terminates with a CS-shock tone; data check cells).
   deviations:
-  - 10 of the paper's 15 paired ASt mice (Open Ephys only); df 333 against the paper's 479.
-  - 'Port latency is the tone duration (STAR Methods, Two-tone discrimination tasks: ''Collection of the reward
-    prior to the end of the tone resulted in termination of the tone''); the first port entry at or after onset
-    is run as the other reading and gives the same outcome. A trial is slow when it is over 2 s.'
-  - Units are the files' curated units below 50 Hz (code, discall.py).
-- claim: fig2q-trajectories-diverge
-  outcome: reproduced
-  notebook: reproduce_mills_2026.ipynb
-  output: claim:fig2q-trajectories-diverge
-  notes: The mean CS-shock to CS-reward distance over 0 to 18 s is 7.36 in the complete PC space against a largest
+  - Each unit takes the region of its probe or file, since the files have no per-unit region.
+- claim: fig2e-ast-sustained-clusters
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The clustering covers ASt, TS and CeA neurons. No TS unit has events or a region label, and 4 of the
 [... 10 more lines not kept]
 ```
 
@@ -96,422 +96,541 @@ Preview (first 2KB):
 
 ```json
 {
- "file_path": "/home/runner/.claude/projects/-home-runner-work--temp-work/7c00732c-ca37-42b9-b343-126c67a560dc/tool-results/bzu7atzsl.txt"
+ "file_path": "/home/runner/.claude/projects/-home-runner-work--temp-work/b2a38cd9-26d6-47d7-bb34-aaa0b2a77830/tool-results/bk94myyzl.txt"
 }
 ```
 
 ```
-1	    selected these trials or neurons in a way it does not state. By mouse, CS-shock sustained z exceeds both CS-reward
-2	    groups in 7 of 10 mice. The paired ASt units are those of the 10 Open Ephys mice (112 units below 50 Hz); the
-3	    5 paired Neuropixels ASt mice have no trial events. The link claim fig2-recorded-neurons fails on its counts
-4	    but holds in part (10 of the 15 paired ASt mice can be used), so this claim is tested on that part, as the protocol
-5	    says for a partial link.
-6	  deviations:
-7	  - 10 of the paper's 15 paired ASt mice (Open Ephys only); df 333 against the paper's 479.
-8	  - 'Port latency is the tone duration (STAR Methods, Two-tone discrimination tasks: ''Collection of the reward
-9	    prior to the end of the tone resulted in termination of the tone''); the first port entry at or after onset
-10	    is run as the other reading and gives the same outcome. A trial is slow when it is over 2 s.'
-11	  - Units are the files' curated units below 50 Hz (code, discall.py).
-12	- claim: fig2q-trajectories-diverge
-13	  outcome: reproduced
-14	  notebook: reproduce_mills_2026.ipynb
-15	  output: claim:fig2q-trajectories-diverge
-16	  notes: The mean CS-shock to CS-reward distance over 0 to 18 s is 7.36 in the complete PC space against a largest
-17	    baseline distance of 2.87 (mean 2.05), and 7.16 against 1.94 in the 41 components that explain 90% of the variance.
-18	    Within single mice the cue mean exceeds the baseline maximum in 3 of 10 (the mice with the most units responding
-19	    to CS-shock). The paired ASt units are those of the 10 Open Ephys mice (112 units below 50 Hz); the 5 paired
-20	    Neuropixels ASt mice have no trial events. The link claim fig2-recorded-neurons fails on its counts but holds
-[... 860 more lines not kept]
+1	  output: claim:fig2-recorded-neurons
+2	  notes: The criterion counts units labeled with each region. The files give a region per probe (Neuropixels) or
+3	    per file (Open Ephys), not per unit, and no TS label. Taking each unit's file label, units below 50 Hz are 1515
+4	    paired ASt units in 15 mice (112 Open Ephys, 1403 Neuropixels), 885 paired CeA units in 6 mice, no TS units, and
+5	    633 unpaired ASt units in 4 mice, against the paper's 193 in 15, 145 in 8, 212 in 7 and 71 in 4. With only the
+6	    Neuropixels units labeled 'good' (the files' curation label), 686, 177, 0 and 410. The ASt mouse counts match;
+7	    the unit counts are 3 to 9 times the paper's. The paper's per-unit regions and unit selection are not in the
+8	    files, so its counts cannot be formed. The first attempt compared the units with trial events (112 ASt in 10
+9	    mice, 22 CeA in 2) with the paper's counts, which is not what the criterion counts. The 12 Open Ephys mice are
+10	    taken as paired; their events show it (every shock co-terminates with a CS-shock tone; data check cells).
+11	  deviations:
+12	  - Each unit takes the region of its probe or file, since the files have no per-unit region.
+13	- claim: fig2e-ast-sustained-clusters
+14	  outcome: blocked
+15	  blocked_by: data_missing
+16	  notes: The clustering covers ASt, TS and CeA neurons. No TS unit has events or a region label, and 4 of the
+17	    paper's 8 CeA mice and 5 of its 15 ASt mice are Neuropixels mice without events. Not run on the Open Ephys
+18	    subset, as the shares by region would compare ASt with 2 CeA mice and no TS.
+19	- claim: fig2o-ast-greater-cs-shock-responses
+20	  outcome: blocked
+[... 826 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  python3 - <<'EOF' > $TMPDIR/nb.txt
-import json
-nb=json.load(open('reproduce_mills_2026.ipynb'))
+cd  cat > $TMPDIR/dump.py <<'EOF'
+import json,sys
+nb=json.load(open(sys.argv[1]))
 for i,c in enumerate(nb['cells']):
-    print(f"\n######## CELL {i} [{c['cell_type']}]")
-    src=''.join(c['source'])
-    print(src if c['cell_type']=='markdown' else src[:3000])
+    print(f"===== [{i}] {c['cell_type']} id={c.get('id')} tags={c.get('metadata',{}).get('tags')}")
+    print(''.join(c['source']))
     for o in c.get('outputs',[]):
-        if 'text' in o: print('--OUT--'); print(''.join(o['text']))
-        elif 'data' in o and 'text/plain' in o['data']: print('--OUT--'); print(''.join(o['data']['text/plain'])[:3000])
-        elif o.get('output_type')=='error': print('--ERR--', o.get('ename'), o.get('evalue'))
+        if 'text' in o: print('>>>',''.join(o['text']))
+        elif 'data' in o:
+            d=o['data']
+            if 'text/plain' in d: print('>>>',''.join(d['text/plain']))
+            else: print('>>> [', list(d), ']')
+        elif o.get('output_type')=='error': print('ERR', o['ename'], o['evalue'])
 EOF
-wc -l $TMPDIR/nb.txt; grep -n '######## CELL' $TMPDIR/nb.txt | head -80
+python3 $TMPDIR/dump.py reproduce_mills_2026.ipynb > $TMPDIR/rep.txt; python3 $TMPDIR/dump.py imaging_mills_2026.ipynb > $TMPDIR/img.txt; wc -l $TMPDIR/*.txt; grep "=====" $TMPDIR/rep.txt $TMPDIR/img.txt
 ```
 
 ```
-1840 /tmp/claude-1001/nb.txt
-2:######## CELL 0 [markdown]
-46:######## CELL 1 [code]
-72:######## CELL 2 [markdown]
-79:######## CELL 3 [code]
-206:######## CELL 4 [code]
-259:######## CELL 5 [code]
-313:######## CELL 6 [markdown]
-320:######## CELL 7 [code]
-364:######## CELL 8 [code]
-391:######## CELL 9 [code]
-448:######## CELL 10 [code]
-579:######## CELL 11 [markdown]
-621:######## CELL 12 [markdown]
-630:######## CELL 13 [code]
-688:######## CELL 14 [markdown]
-700:######## CELL 15 [markdown]
-715:######## CELL 16 [code]
-812:######## CELL 17 [markdown]
-825:######## CELL 18 [markdown]
-[... 35 more lines not kept]
-```
-
-**Agent**
-
-Notebook extracted (54 cells; numbering differs from round 1). Reading it now.
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "/tmp/claude-1001/nb.txt",
- "limit": 720
-}
-```
-
-```
-File content (33863 tokens) exceeds maximum allowed tokens (25000). Use offset and limit parameters to read specific portions of the file, or search for specific content instead of reading the whole file.
+1000 /tmp/claude-1001/img.txt
+  1141 /tmp/claude-1001/rep.txt
+  2141 total
+/tmp/claude-1001/rep.txt:===== [0] markdown id=3f98e85e tags=None
+/tmp/claude-1001/rep.txt:===== [1] code id=02e6fc69 tags=None
+/tmp/claude-1001/rep.txt:===== [2] markdown id=2dfa785d tags=None
+/tmp/claude-1001/rep.txt:===== [3] code id=e2a5d421 tags=['sanity']
+/tmp/claude-1001/rep.txt:===== [4] code id=5598c4ab tags=['sanity']
+/tmp/claude-1001/rep.txt:===== [5] code id=d14a0001 tags=['finding-npx-no-events']
+/tmp/claude-1001/rep.txt:===== [6] markdown id=5d367365 tags=None
+/tmp/claude-1001/rep.txt:===== [7] code id=d3594bd2 tags=None
+/tmp/claude-1001/rep.txt:===== [8] code id=339f1110 tags=['finding-duplicate-session']
+/tmp/claude-1001/rep.txt:===== [9] code id=82f69753 tags=['sanity']
+/tmp/claude-1001/rep.txt:===== [10] code id=b11c757d tags=['sanity']
+/tmp/claude-1001/rep.txt:===== [11] markdown id=764db017 tags=None
+/tmp/claude-1001/rep.txt:===== [12] code id=d000ca12 tags=['sanity']
+/tmp/claude-1001/rep.txt:===== [13] code id=57a2bb7a tags=['finding-pose-clock']
+/tmp/claude-1001/rep.txt:===== [14] code id=10aa2668 tags=['sanity']
+/tmp/claude-1001/rep.txt:===== [15] markdown id=39fd7558 tags=None
+/tmp/claude-1001/rep.txt:===== [16] code id=3cf0fca6 tags=None
+[... 63 more lines not kept]
 ```
 
 **Agent calls Read**
 
 ```json
 {
- "file_path": "/tmp/claude-1001/nb.txt",
- "limit": 460
+ "file_path": "/tmp/claude-1001/rep.txt"
 }
 ```
 
 ```
-1	
-2	######## CELL 0 [markdown]
-3	# Mills, Lee, Howe, Li et al. (2026) on DANDI:001203
-4	
-5	Paper: Mills et al., "Amygdalostriatal transition zone neurons encode sustained cue responses to guide
-6	defensive behaviors", Neuron (2026), doi:10.1016/j.neuron.2026.08.012.
-7	Claims: `claims/mills-2026.yaml`, written from the author-accepted manuscript (Europe PMC
-8	PMC13592531) with the supplement's figure legends, and the paper's code at
-9	github.com/Tyelab/Mills-et-al-2026, commit 1fee26d.
+1	===== [0] markdown id=3f98e85e tags=None
+2	# Mills et al. (2026), electrophysiology: reproduction on DANDI:001203
+3	
+4	Paper: Mills, Lee, Howe, Li et al. (2026), "Amygdalostriatal transition zone neurons encode sustained cue
+5	responses to guide defensive behaviors", Neuron, doi:10.1016/j.neuron.2026.08.012.
+6	
+7	Dataset: DANDI:001203, version 0.261103.1719. This version was asked for in the task; it is also the only
+8	published version (the other is the draft, modified at the same time, 2026-11-03). The paper cites the
+9	dandiset without a version.
 10	
-11	Dataset: [DANDI:001203](https://dandiarchive.org/dandiset/001203/0.261103.1719), version
-12	0.261103.1719, doi:10.48324/dandi.001203/0.261103.1719. The paper cites the dandiset without a
-13	version. This is the only published version (released 2026-11-03, "Initial release following
-14	publication in Neuron"), and the draft has the same 706 assets, so it is pinned. Every file is
-15	streamed from the archive; nothing is written to disk.
-16	
-17	What the dandiset holds, as the inventory below shows: 13 Open Ephys sessions (12 mice, one
-18	deposited twice) with spikes, trial events, port entries and SLEAP poses; 13 Neuropixels
-19	recordings with spikes but no trial events, no behavior and no per-unit region; 31 calcium
-20	imaging discrimination sessions (30 mice, one deposited twice) and 22 contextual fear imaging
-[... 440 more lines not kept]
+11	Claims: `claims/mills-2026.yaml`, written from the author-accepted manuscript (Europe PMC PMC13592531) with the
+12	supplement legends (MMC1) and the code at https://github.com/Tyelab/Mills-et-al-2026 (commit 1fee26d). This
+13	attempt read the same text under `paper/`.
+14	
+15	This notebook holds the dataset survey, the checks of the data and the electrophysiology claims. The imaging
+16	claims are in `imaging_mills_2026.ipynb`. Helper: `astz.py`.
+17	
+18	| Claim | Status here |
+19	|---|---|
+20	| fig2-recorded-neurons (link) | counted; blocked, as the files carry no per-unit region or curation |
+[... 652 more lines not kept]
 ```
 
 **Agent calls Read**
 
 ```json
 {
- "file_path": "/tmp/claude-1001/nb.txt",
- "offset": 460,
- "limit": 480
+ "file_path": "/tmp/claude-1001/rep.txt",
+ "offset": 672,
+ "limit": 470
 }
 ```
 
 ```
-460	        d["z" + typ], d["grid"] = M.ca_cue_z(d["F"], d["t"], on)
-461	tab = pd.DataFrame([{"file": d["file"], "genotype": d["gen"], "group": d["grp"], "ROIs": d["F"].shape[1], "frames": d["F"].shape[0],
-462	                     "frame interval s": round(d["dt"], 4), "CS events": len(d["cs_on"]), "imaged CS-shock": d["nShock"],
-463	                     "imaged CS-reward": d["nReward"], "F range": f'{d["F"].min():.1f} to {d["F"].max():.1f}'} for d in DISC])
-464	print(tab.to_string())
-465	# Imaged clips per session and how far each CS event is covered by a clip (from before onset to +1, +3, +10 s)
-466	def covered(d, typ, post):
-467	    on = d["cs_on"][d["cs_type"] == typ]
-468	    return int(sum(((d["clip_start"] <= o) & (d["clip_stop"] >= o + post)).any() for o in on))
-469	print(pd.DataFrame([{"file": d["file"], "clips": len(d["clip_start"]), **{f"{typ} to +{p} s": covered(d, typ, p) for typ in ["Shock", "Reward"] for p in [1, 3, 10]}}
-470	                    for d in DISC]).to_string())
-471	cnt = tab.groupby(["genotype", "group"]).agg(mice=("file", "size"), ROIs=("ROIs", "sum"))
-472	cnt["paper neurons"] = [320, 237, 296, 257]; cnt["paper mice"] = [10, 8, 9, 6]
-473	print(cnt)
-474	print("context sessions:", len(CTX), pd.DataFrame([{"file": d["file"], "genotype": d["gen"], "context": d["session_description"], "ROIs": d["F"].shape[1],
-475	      "frame interval s": round(d["dt"], 4), "minutes": round((d["t"][-1] - d["t"][0]) / 60, 1)} for d in CTX]).to_string())
-476	print("peak memory MB", resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024, "elapsed s", round(time.time() - T0))
-477	--OUT--
-478	dropped: ['sub-J933-Disc4/sub-J933-Disc4_ses-J933-Disc4_image+ophys.nwb']
-479	                                             file genotype     group  ROIs  frames  frame interval s  CS events  imaged CS-shock  imaged CS-reward          F range
-[... 460 more lines not kept]
+672	0  3014        5          1.16      0.47  False
+673	1  3016       14          1.14      3.56   True
+674	2  3024       18          1.50      5.33   True
+675	3  3026       12          1.25      0.68  False
+676	4  3029        5          0.92      0.60  False
+677	5  6197       11          1.25      0.93  False
+678	6  6253        5          1.28      0.65  False
+679	7  6429        6          0.82      0.69  False
+680	8  7008       19          1.63      2.04   True
+681	9  7049       17          2.02      1.98  False
+682	
+683	===== [26] markdown id=f52cceff tags=None
+684	**Result: reproduced.** With all 112 components, the mean CS-shock to CS-reward distance over 0 to 18 s
+685	is 7.36, against a baseline maximum of 2.87 (baseline mean 2.05). With the 41 components that explain 90% of the
+686	variance it is 7.16, against 1.94. The first second after onset gives 8.27. Only paired mice have events, so
+687	the PCA is fitted on paired mice only. By mouse, the cue distance exceeds the baseline maximum in 3 of 10 mice
+688	(3016, 3024, 7008), three of the four mice with 14 or more units.
+689	===== [27] markdown id=57f15341 tags=None
+690	## fig3h-cs-decoded-paired-only
+691	
+[... 450 more lines not kept]
 ```
 
 **Agent calls Read**
 
 ```json
 {
- "file_path": "/tmp/claude-1001/nb.txt",
- "offset": 940,
- "limit": 450
+ "file_path": "/tmp/claude-1001/img.txt"
 }
 ```
 
 ```
-940	######## CELL 22 [code]
-941	def trial_rates(s, on, win):
-942	    return np.array([((s >= o + win[0]) & (s < o + win[1])).sum() / (win[1] - win[0]) for o in on])
-943	def response_class(s, on, win, z, reading):
-944	    """Opening comment of the claims file: signed-rank test at 0.01 and mean z above +2 or below -2.
-945	    Reading (a) against the same trial's 20 s baseline, (b) against an equal-length window before onset."""
-946	    r = trial_rates(s, on, win)
-947	    b = trial_rates(s, on, (-20, 0) if reading == "a" else (-(win[1] - win[0]), 0))
-948	    p = 1.0 if np.all(r == b) else ss.wilcoxon(r, b).pvalue
-949	    return 1 if (p < 0.01 and z > 2) else (-1 if (p < 0.01 and z < -2) else 0)
-950	rows = []
-951	for width in [0.1, 0.01]:
-952	    for d in OE:
-953	        for u, s in enumerate(d["units"]):
-954	            r = {"width": width, "region": d["region"], "mouse": d["subject_id"][:12], "unit": u}
-955	            for cs, on in [("shock", d["shock_on"]), ("reward", d["reward_on"])]:
-956	                z, c = M.cue_z(s, on, width)
-957	                for wn, win in [("phasic", M.PHASIC), ("sustained", M.SUSTAINED)]:
-958	                    r[f"{cs} {wn}"] = zz = M.window_mean(z, c, win)
-959	                    for rd in "ab":
-[... 430 more lines not kept]
+1	===== [0] markdown id=ebd23cd0 tags=None
+2	# Mills et al. (2026), calcium imaging: reproduction on DANDI:001203
+3	
+4	Paper: Mills, Lee, Howe, Li et al. (2026), Neuron, doi:10.1016/j.neuron.2026.08.012. Dataset: DANDI:001203,
+5	version 0.261103.1719, the version asked for in the task and the only published one. Claims:
+6	`claims/mills-2026.yaml` (author-accepted manuscript, supplement legends MMC1, code at commit 1fee26d).
+7	
+8	This notebook tests the imaging claims. The survey of the dataset, the electrophysiology claims and the summary of
+9	all claims are in `reproduce_mills_2026.ipynb`. Helper: `astz.py`.
+10	
+11	| Claim | Status here |
+12	|---|---|
+13	| fig5j-drd2-cs-shock-responses | run on all ROIs; blocked, as the curated neurons are not marked |
+14	| fig5h-drd1-no-difference | run on all ROIs; blocked, as fig5j |
+15	| fig5k-drd2-cs-reward-no-difference | run on all ROIs; blocked, as fig5j |
+16	| fig5m-drd2-rich-clusters-cs-shock | run on all ROIs; blocked, as fig5j |
+17	| figs13-imaging-mice-discriminate | tested, on an assumed pixel scale and freezing reading |
+18	| figs15-no-context-encoding | tested, freezing on an assumed pixel scale |
+19	| figs14-us-shock-scaling, figs14q-few-salience-neurons | blocked: no US session in the dandiset |
+20	===== [1] code id=545a2ca8 tags=None
+[... 571 more lines not kept]
 ```
 
 **Agent calls Read**
 
 ```json
 {
- "file_path": "/tmp/claude-1001/nb.txt",
- "offset": 1390,
- "limit": 460
+ "file_path": "/tmp/claude-1001/img.txt",
+ "offset": 591,
+ "limit": 420
 }
 ```
 
 ```
-1390	  Drd2 CS-shock short: paired n=1189 mean 0.036 (range -2.1 to 15.4), unpaired n=625 mean -0.171; t(1812) = 5.48, p = 4.91e-08; dropped (no baseline) 0
-1391	  Drd2 CS-shock long: paired n=1189 mean -0.077 (range -1.4 to 3.4), unpaired n=625 mean -0.178; t(1812) = 4.90, p = 1.04e-06; dropped (no baseline) 0
-1392	variant, baseline trend removed:
-1393	  Drd2 CS-shock short: paired n=1189 mean 1.127 (range -8.9 to 34.5), unpaired n=625 mean 0.241; t(1812) = 5.88, p = 4.9e-09; dropped (no baseline) 0
-1394	  Drd2 CS-shock long: paired n=1189 mean 1.197 (range -13.1 to 27.3), unpaired n=625 mean 0.597; t(1812) = 2.85, p = 0.0044; dropped (no baseline) 0
-1395	                                             file     group  ROIs  short   long
-1396	0   sub-C1-J642-Disc5_ses-C1-J642-Disc5_image+oph    paired    24  0.519 -0.296
-1397	1   sub-C3-J670-Disc5Unp_ses-C3-J670-Disc5Unp_ima  unpaired    43  0.095 -0.080
-1398	2   sub-C6-J588-Disc5_ses-C6-J588-Disc5_image+oph    paired    84  0.288  0.268
-1399	3   sub-C6-J650-Disc5_ses-C6-J650-Disc5_image+oph    paired    77  3.789  0.846
-1400	4   sub-C8-J633-Disc5Unp_ses-C8-J633-Disc5Unp_ima  unpaired    12  0.426  0.036
-1401	5   sub-C8-J634-Disc5Unp_ses-C8-J634-Disc5Unp_ima  unpaired    80 -0.753 -0.882
-1402	6   sub-G1B1-J895-R-DISC4_ses-G1B1-J895_image+oph    paired   109  0.212 -0.024
-1403	7   sub-G1B2-J904-L-DISC6_ses-G1B2-J904_image+oph    paired   110 -0.378 -0.256
-1404	8   sub-G2B1-J915-R-DISC4_ses-G2B1-J915_image+oph  unpaired   247 -0.305 -1.055
-1405	9   sub-G2B2-J917-R-DISC6_ses-G2B2-J917_image+oph  unpaired   132 -0.375 -0.561
-1406	10  sub-G3B2-J908-R-DISC5_ses-G3B2-J908_image+oph    paired   141  0.238 -0.625
-1407	11  sub-G3B4-J907-R-DISC4_ses-G3B4-J907_image+oph    paired   118 -0.061 -0.840
-1408	12  sub-G4B2-J919-L-DISC6_ses-G4B2-J919_image+oph  unpaired   111 -0.806 -0.932
-1409	13  sub-J932-Disc6_ses-J932-Disc6_image+ophys.nwb    paired   195 -0.168 -0.681
-[... 432 more lines not kept]
+591	8        9  1866            0.479   -0.560
+592	
+593	>>>     span normalization  linkage  rois                                  cluster_sizes    rho       p
+594	0    cue         scale  average  2036            (10, 3, 10, 112, 26, 1, 4, 4, 1866)  0.669  0.0486
+595	1    cue         scale     ward  2036     (286, 454, 121, 94, 269, 39, 417, 76, 280)  0.300  0.4330
+596	2    cue          clip  average  2036              (2, 16, 10, 1, 7, 4, 1971, 24, 1)  0.226  0.5580
+597	3    cue          clip     ward  2036    (103, 248, 575, 74, 232, 273, 321, 37, 173)  0.133  0.7320
+598	4    cue          soft  average  2036            (3, 9, 1783, 1, 3, 105, 26, 105, 1)  0.264  0.4930
+599	5    cue          soft     ward  2036  (147, 180, 388, 132, 217, 138, 162, 312, 360)  0.100  0.7980
+600	6   full         scale  average  2036             (34, 1, 7, 11, 3, 3, 2, 117, 1858)  0.085  0.8280
+601	7   full         scale     ward  2036    (126, 308, 171, 53, 318, 221, 223, 95, 521) -0.183  0.6370
+602	8   full          clip  average  2036             (20, 10, 7, 8, 10, 26, 1953, 1, 1)  0.322  0.3980
+603	9   full          clip     ward  2036     (17, 134, 198, 337, 98, 529, 219, 40, 464)  0.050  0.8980
+604	10  full          soft  average  2036               (2, 29, 1, 8, 1945, 2, 38, 8, 3)  0.601  0.0872
+605	11  full          soft     ward  2036   (155, 83, 222, 353, 173, 417, 286, 136, 211)  0.367  0.3320
+606	ROIs: Drd1a 847  Drd2 1189
+607	
+608	===== [24] markdown id=c4ac9002 tags=None
+609	**Result: blocked (metadata_insufficient)**, as fig5j-drd2-cs-shock-responses. On all 2036 ROIs of the paired
+610	mice (847 Drd1a and 1189 Drd2), the adopted normalization (an ROI scaled down so that its largest |z| is 10) with
+[... 391 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  grep -n "^- id:\|^  id:\|^- claim_id\|^  - id:" mills-2026.yaml | head -60; grep -n "Room" *.ipynb | head;
+```
+
+```
+88:- id: fig1b-ast-distinct-subclusters
+107:- id: fig1j-ast-drd2-enriched
+144:- id: fig1l-rnascope-drd2-enriched
+180:- id: figs4-cdh6-slit2-gradient
+207:- id: figs5-ephys-mice-discriminate
+241:- id: fig2-recorded-neurons
+264:- id: fig2e-ast-sustained-clusters
+287:- id: fig2o-ast-greater-cs-shock-responses
+313:- id: fig2o-region-differs-cs-reward
+339:- id: fig2p-ast-more-responsive
+359:- id: fig2q-trajectories-diverge
+377:- id: figs7-paired-greater-than-unpaired
+407:- id: figs7-cs-reward-sustained-no-difference
+420:- id: figs7d-paired-more-responsive
+454:- id: figs7f-baseline-rate-no-difference
+478:- id: figs8-single-trial-divergence
+504:- id: figs9-sustained-only-cs-shock
+539:- id: figs10b-paired-more-defensive
+553:- id: figs10-high-defensive-mice-greater-responses
+586:- id: figs10lm-defensive-trials-greater-responses
+[... 28 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  sed -n 241,264p mills-2026.yaml; sed -n 359,377p mills-2026.yaml; sed -n 478,539p mills-2026.yaml; sed -n 709,737p mills-2026.yaml; sed -n 903,932p mills-2026.yaml; sed -n 1079,1103p mills-2026.yaml
+```
+
+```
+- id: fig2-recorded-neurons
+  kind: link
+  statement: The dandiset holds the electrophysiology units the paper analyses, with the counts per
+    region and group it reports.
+  source: Figure 2 legend (ASt 15 mice, 193 neurons; TS 7 mice, 212; CeA 8 mice, 145); Figure S7
+    legend (unpaired 4 mice, 71); code scripts/utils/discall.py
+  expected:
+  - quantity: paired ASt neurons
+    value: 193
+    tolerance: 19
+  - quantity: paired TS neurons
+    value: 212
+    tolerance: 21
+  - quantity: paired CeA neurons
+    value: 145
+    tolerance: 14
+  - quantity: unpaired ASt neurons
+    value: 71
+    tolerance: 7
+  criterion: Units labeled with each region, in paired or unpaired mice, kept by the code's mean
+[... 169 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  grep -n "^def \|^FREEZE\|^DART" astz.py; python3 - <<'EOF'
+import re
+src=open('astz.py').read()
+for name in ['transient_count','freeze_dart','zero_motion_share','fraction_in','pixel_scale','imaged_trials']:
+    m=re.search(r'\ndef '+name+r'\(.*?(?=\ndef |\Z)',src,re.S); print(m.group(0) if m else name+' missing')
+EOF
+```
+
+```
+49:FREEZE_CM_PER_FRAME = 0.08
+50:DART_CM_PER_S = 45.0
+54:def assets():
+66:def s3_url(path):
+72:def open_nwb(path):
+76:def _str(x):
+82:def ephys_files():
+91:def imaging_files():
+102:def load_oe(path, pose=False):
+127:def read_pose(f):
+140:def cue_onsets(trials):
+147:def first_entry_latency(trials, onsets):
+157:def bin_counts(spikes, events, t0, t1, binsize):
+167:def z_trace(counts, centers, binsize, base=(-20.0, 0.0)):
+177:def window_mean(z, centers, lo, hi):
+182:def signed_rank_class(spikes, events, win, base, mean_z, alpha=0.01, zthr=2.0):
+200:def pixel_scale(xy):
+208:def freeze_dart(pose, cm_per_px, mode="each"):
+238:def zero_motion_share(pose):
+245:def fraction_in(t, flag, starts, dur):
+[... 89 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  python3 - <<'EOF' 2>&1 | tail -20
+import numpy as np, astz as A
+x=np.zeros(100); x[10:15]=10; x[50:52]=10; x[0]=10
+print('transients (expect 3):', A.transient_count(x,2))
+n=len(A.POSE_NODES); T=6
+xy=np.zeros((T,n,2)); xy[2,:,0]=0.5  # frame2 moves 0.5 px each point
+xy[4,3,:]=np.nan
+pose=dict(xy=xy,t=np.arange(T)/30)
+for m in ('each','sum','lenient'):
+    f,d=A.freeze_dart(pose,0.05,m); print(m,f,d)
+EOF
+```
+
+```
+Traceback (most recent call last):
+  File "<stdin>", line 1, in <module>
+ModuleNotFoundError: No module named 'numpy'
+```
+
+**Agent calls Bash**
+
+```bash
+cd  ls ~/.venv* .venv 2>/dev/null; which -a python3 python; ls /opt 2>/dev/null; pip list 2>/dev/null | grep -i numpy
+```
+
+```
+/opt/hostedtoolcache/Python/3.13.18/x64/bin/python3
+/usr/bin/python3
+/bin/python3
+/opt/hostedtoolcache/Python/3.13.18/x64/bin/python
+/opt/hostedtoolcache/Python/3.13.18/x64/python
+/usr/bin/python
+/bin/python
+actionarchivecache
+az
+containerd
+google
+hca
+hostedtoolcache
+microsoft
+pipx
+pipx_bin
+post-generation
+primer
+runner-cache
+volume-initializer
+```
+
+**Agent calls Bash**
+
+```bash
+cd  for p in /usr/bin/python3; do $p -c "import numpy,pandas,scipy;print('ok')"; done
+```
+
+```
+Exit code 1
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import numpy,pandas,scipy;print('ok')
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'numpy'
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && python3 -m venv v && v/bin/pip install -q numpy pandas scipy h5py 2>&1 | tail -2; v/bin/python -c "import numpy;print(numpy.__version__)"
+```
+
+```
+[notice] A new release of pip is available: 26.2.2 -> 26.3.1
+[notice] To update, run: /tmp/claude-1001/v/bin/python3 -m pip install --upgrade pip
+2.5.5
+Shell cwd was reset to
+```
+
+**Agent calls Bash**
+
+```bash
+cd  $TMPDIR/v/bin/python - <<'EOF' 2>&1 | tail -20
+import sys, types
+for m in ("remfile","pynwb","dandi","dandi.dandiapi","fsspec"):
+    sys.modules.setdefault(m, types.ModuleType(m))
+import numpy as np, astz as A
+x=np.zeros(100); x[10:15]=10; x[50:52]=10; x[0]=10
+print('transients (expect 3):', A.transient_count(x,2))
+n=len(A.POSE_NODES); T=6
+xy=np.zeros((T,n,2)); xy[2,:,0]=0.5
+xy[4,3,:]=np.nan
+pose=dict(xy=xy,t=np.arange(T)/30)
+for m in ('each','sum','lenient'):
+    f,d=A.freeze_dart(pose,0.05,m); print(m,f,d)
+print('zero motion', A.zero_motion_share(pose))
+EOF
+```
+
+```
+Traceback (most recent call last):
+  File "<stdin>", line 4, in <module>
+  File "astz.py", line 38, in <module>
+    import requests
+ModuleNotFoundError: No module named 'requests'
+```
+
+**Agent calls Bash**
+
+```bash
+cd  $TMPDIR/v/bin/pip install -q requests 2>&1 | grep -v notice; $TMPDIR/v/bin/python - <<'EOF' 2>&1 | tail -20
+import sys, types
+for m in ("remfile","pynwb","fsspec"):
+    sys.modules.setdefault(m, types.ModuleType(m))
+import numpy as np, astz as A
+x=np.zeros(100); x[10:15]=10; x[50:52]=10; x[0]=10
+print('transients (expect 3):', A.transient_count(x,2))
+n=len(A.POSE_NODES); T=6
+xy=np.zeros((T,n,2)); xy[2,:,0]=0.5
+xy[4,3,:]=np.nan
+pose=dict(xy=xy,t=np.arange(T)/30)
+for m in ('each','sum','lenient'):
+    f,d=A.freeze_dart(pose,0.05,m); print(m,f,d)
+print('zero motion', A.zero_motion_share(pose))
+EOF
+```
+
+```
+transients (expect 3): 3
+each [nan  1.  1.  1. nan nan] [False False False False False False]
+sum [nan  1.  0.  0. nan nan] [False False False False False False]
+lenient [nan  1.  1.  1.  1.  1.] [False False False False False False]
+zero motion 0.6
+```
+
+**Agent calls Bash**
+
+```bash
+cd  $TMPDIR/v/bin/pip install -q pyyaml 2>&1 | grep -v notice; $TMPDIR/v/bin/python - <<'EOF'
+import yaml, collections
+r=yaml.safe_load(open('mills-2026-02.yaml')); c=yaml.safe_load(open('mills-2026.yaml'))
+cl=[x['id'] for x in (c['claims'] if isinstance(c,dict) else c)]
+oc=[o['claim'] for o in r['outcomes']]
+print(len(cl), len(oc), set(cl)^set(oc))
+print(collections.Counter(o['outcome'] for o in r['outcomes']))
+print([o['claim'] for o in r['outcomes'] if o.get('assumed')])
+print(len(r['verifications'][0]['results']))
+for i,f in enumerate(r['findings'],1): print(i,f.get('severity'),f['kind'],f.get('output'),f.get('versions'),f.get('fixed_in'))
+EOF
+```
+
+```
+48 48 set()
+Counter({'blocked': 42, 'partially_reproduced': 4, 'reproduced': 1, 'not_reproduced': 1})
+['figs13-imaging-mice-discriminate', 'figs15-no-context-encoding']
+48
+1 critical metadata_error finding-pose-clock None None
+2 critical other finding-duplicate-session None None
+3 critical metadata_error finding-duplicate-imaging None None
+4 major data_missing finding-npx-no-events None None
+5 major metadata_insufficient finding-npx-no-events None None
+6 major selection_undocumented finding-imaging-counts None None
+7 major other finding-imaging-shock-motion None None
+8 major data_missing finding-missing-experiments None None
+9 minor metadata_insufficient None None None
+10 minor other finding-imaging-timing None None
+11 minor metadata_insufficient None None None
+12 None methods_unavailable None None None
+13 minor metadata_insufficient finding-imaging-counts None None
 ```
 
 **Agent**
 
-I've read the whole notebook. Next I'm counting claims and outcomes from the YAML files and checking the claims file's criteria for the changed claims.
+**Verifier report, round 2: Mills et al. (2026) on DANDI:001203 (0.261103.1719)**
 
-**Agent calls Bash**
+**1. Outcomes**
 
-```bash
-cd  python3 -c "
-import yaml,collections
-c=yaml.safe_load(open('mills-2026.yaml')); a=yaml.safe_load(open('mills-2026-01.yaml'))
-print(type(c), list(c.keys()) if isinstance(c,dict) else '')
-cl=c['claims']; print('claims',len(cl))
-ids=[x['id'] for x in cl]
-oc=a['outcomes']; print('outcomes',len(oc), collections.Counter(o['outcome'] for o in oc))
-print('missing', set(ids)-{o['claim'] for o in oc}, set(o['claim'] for o in oc)-set(ids))
-print([o['claim'] for o in oc if o.get('assumed')])
-print(collections.Counter(o.get('blocked_by') for o in oc))
-print(len(a['findings']), [ (i+1,f.get('severity')) for i,f in enumerate(a['findings'])])
-"
-```
+The claims file has 48 claims and the attempt record has 48 outcomes, one per claim: 42 blocked, 4 partially reproduced, 1 reproduced, 1 not reproduced. I agree with all 48.
 
-```
-<class 'dict'> ['schema_version', 'paper', 'claims', 'checks']
-claims 48
-outcomes 48 Counter({'blocked': 35, 'not_reproduced': 6, 'partially_reproduced': 5, 'reproduced': 2})
-missing set() set()
-['figs13-imaging-mice-discriminate', 'figs15-no-context-encoding', 'figs10-no-reward-relationship']
-Counter({'data_missing': 29, None: 13, 'metadata_insufficient': 3, 'not_runnable': 3})
-12 [(1, 'critical'), (2, 'major'), (3, 'major'), (4, 'major'), (5, 'major'), (6, 'critical'), (7, 'minor'), (8, 'minor'), (9, 'minor'), (10, 'none'), (11, None), (12, 'minor')]
-```
+- **fig2q, reproduced.** Agree.
+- **figs8, fig3h (seed-sensitive) and figs9, partially reproduced.** Agree. Each has the reason I gave in round 1, and the printed values support it (reproduce notebook, cells 21, 28–29 and 32).
+- **fig2-recorded-neurons and fig5h/j/k/m, blocked (metadata_insufficient).** Agree.
+- **fig1b, fig1j and figs2, blocked (not_runnable).** Agree; the reason (R methods, no R on the runner) is stated.
+- **Data_missing blocks.** Agree. The parts that can be run are now run and kept separate from the outcomes.
+- **Outcomes with `assumed: true`.** There are two, and both state their assumptions in their deviations:
+  - figs13 (partially reproduced) assumes the pixel scale, the every-point freezing rule with incomplete frames left unscored, the 9.9 s window, and groups taken from the session description. These are reasonable.
+  - figs15 (not reproduced) assumes the transient count, the spike estimate and the freezing measure. These are reasonable too. The outcome rests on Drd2 freezing (p = 0.319, n = 5; imaging cell 31). From the printed per-mouse values, dropping J895, whose conditioned session has only 29% of frames scored, still gives p ≈ 0.23. The deviation calls the count-each-excursion-once rule "the claims file's reading", but the claims file only says "peaks above 2 SD". Either reading leaves the outcome unchanged.
 
-**Agent calls Bash**
+I found no place where the claims file misreads the paper.
 
-```bash
-cd  python3 -c "
-import yaml
-c=yaml.safe_load(open('mills-2026.yaml'))
-for x in c['claims']:
-  if x['id'] in ('figs10-no-reward-relationship','fig2o-region-differs-cs-reward','figs13-imaging-mice-discriminate','figs15-no-context-encoding','figs9-sustained-only-cs-shock','fig5h-drd1-no-difference','fig2-recorded-neurons','figs5-ephys-mice-discriminate','fig5j-drd2-cs-shock-responses'):
-    print(yaml.safe_dump(x,width=110,sort_keys=False)); print('====')
-print(yaml.safe_dump(c['checks'],width=110))
-"; sed -n 60,140p mills-2026.yaml
-```
+**2. Sentences the outputs do not support**
 
-```
-id: figs5-ephys-mice-discriminate
-statement: Paired mice in the electrophysiology experiments discriminate the cues, with more port entry to CS-reward
-  and more defensive behavior to CS-shock, while unpaired mice do not.
-source: Figure S5D-E
-quote: Paired group mice showed distinct responses to the CS-shock and CS-reward tones in reward port entry behavior
-  (Two-tailed paired t-test, t20 = 12.469, ****p < 0.0001) (D) and defensive responses
-statistics:
-- about: paired mice, port entry, CS-reward against CS-shock
-  test: two-tailed paired t-test
-  statistic: t20 = 12.469
-  p: 0.0001
-  p_relation: <
-  n: 21 paired mice
-- about: paired mice, defensive behavior, CS-shock against CS-reward
-  test: two-tailed paired t-test
-  statistic: t20 = 6.711
-  p: 0.0001
-  p_relation: <
-  n: 21 paired mice
-- about: unpaired mice, port entry
-[... 372 more lines not kept]
-```
+- **fig2p** (reproduce cell 39, and the record's fig2p notes): "for CS-shock phasic and sustained the CeA share is as large or larger". Cell 36 shows otherwise for CS-shock sustained with 10 ms bins: ASt 0.152 against CeA 0.091 under both readings.
+- **Shock counts** (reproduce cell 11): "28 and 29 in two mice, where 30 shocks are logged". Cells 9 and 10 show mouse 3024 logs 29 shocks, not 30.
+- **Unit counts** (record, fig2-recorded-neurons notes): "the unit counts are 3 to 9 times the paper's". Cell 18 gives 6.1 to 8.9 times (1515/193, 885/145, 633/71), and 1.2 to 5.8 times with the 'good' label.
+- **Pairing** (record, fig2 notes and finding 11): "every shock co-terminates with a CS-shock tone". In cell 10, mouse 3012 has 2 of 30 shocks with no logged tone. Cell 11 itself states this exception.
+- **Imaged trials** (imaging cell 11, and finding 10's "30 imaged trials elsewhere"): "Each session has 60 CS events and 30 imaged trials". Cell 6 shows 27 for K035, 22 for G4B2-C8-6860 and 0 for C3-J670-Disc7Unp.
+- **Room labels** (record, figs15 deviation): "Room A is unconditioned for J907, J908, K010, K029, K047". No printed output shows rooms; cell 31 drops the description column.
+- **Shock movement** (imaging summary, cell 33): "5 paired sessions with no movement at the shock". Cell 9 shows C6-J588 at 8.3 cm/s after the shock against 2.3 before the tone. The finding's narrower wording (no peak of 20 cm/s or more within 1 s) is what the output supports.
+- **Freezing and scale** (imaging cell 28, record figs13 notes, response): "which is why freezing changes little with the scale". This is an inference. The 0.2–1.5 px bin does not cover the 1.3–2.0 px range that a ±20% scale moves the threshold through.
+- **Spike clock** (finding 1): "Spikes do share the trial clock". Cell 12 shows this in 8 of 12 sessions; for the other 4, cell 15 itself says the clock is not established.
+- **README:** "The 13 Neuropixels files, which hold all TS units, 9 of the paper's mice and all unpaired…". Cell 4 shows 13 subjects (9 paired, 4 unpaired), and no output identifies any TS unit (cell 18: TS = 0).
 
-**Agent**
+Every other sentence I checked in the Result cells, both Summaries, the README and the notes matches the printed values. The README's claim counts (17, 13, 4, …) add up to 48.
 
-Most numbers check out. I've found a few sentences the outputs contradict and one note with no output behind it. Next I'm checking the criteria for fig2q, figs8, fig3h and fig5m.
-
-**Agent calls Bash**
-
-```bash
-cd  python3 -c "
-import yaml
-c=yaml.safe_load(open('mills-2026.yaml'))
-for x in c['claims']:
-  if x['id'] in ('fig2q-trajectories-diverge','figs8-single-trial-divergence','fig5m-drd2-rich-clusters-cs-shock','fig3h-cs-decoded-paired-only','fig5k-drd2-cs-reward-no-difference'):
-    print(x['id']); print(x.get('criterion')); print(x.get('statistics')); print('====')
-"; grep -n -i "S6\|10 ms\|freezing\|0.08" paper/10.1016-j.neuron.2026.08.012.txt | head -30
-```
-
-Result: not kept, because it reads the paper's text.
-
-**Agent calls Bash**
-
-```bash
-cd  python3 -c "
-import yaml
-c=yaml.safe_load(open('mills-2026.yaml'))
-for x in c['claims']:
-  if x['id'] in ('figs8-single-trial-divergence','fig5m-drd2-rich-clusters-cs-shock','fig3h-cs-decoded-paired-only'):
-    print(x['id']); print(x.get('criterion')); print('====')
-"; grep -n -i "Figure S6\|10 ms bin\|0.08 cm\|soft normal" paper/10.1016-j.neuron.2026.08.012.txt | head
-```
-
-Result: not kept, because it reads the paper's text.
-
-**Agent calls Bash**
-
-```bash
-cd  python3 -c "
-import yaml
-c=yaml.safe_load(open('mills-2026.yaml'))
-for x in c['claims']:
-  if x['id'] in ('fig5m-drd2-rich-clusters-cs-shock','fig3h-cs-decoded-paired-only'):
-    print(x['id']); print(x.get('statement')); print(x.get('criterion')); print('====')
-"
-```
-
-```
-fig3h-cs-decoded-paired-only
-CS identity can be decoded from ASt activity above chance during the cue in paired but not unpaired mice.
-As the code does (scripts/notebook_utils/fig4h_decoding_workflow.py at the commit read), following the STAR Methods (Logistic regression classifier). Mice with more than 10 ASt units below 50 Hz (12 in the code's printout, 9 paired and 3 unpaired); spikes in 100 ms bins from -20 to 40 s around each CS onset; at most 29 trials per CS, equal numbers of each by random draw; stratified 5-fold cross-validation over trials; per fold a standard-scaled liblinear logistic regression trained on all bins of the training trials and tested bin by bin on held-out trials; chance from 20 label shuffles per fold. Accuracy averaged over 0 to 18 s per mouse. The legend names a Mann-Whitney U test against chance; the code runs a Wilcoxon signed-rank test of each mouse's accuracy against its own chance (printed W = 0, p = 0.0039 for paired, p = 0.5 for unpaired), shown as a variant. Reproduced when the paired mice's accuracies exceed chance by the Mann-Whitney U test at p < 0.01 and the unpaired mice's do not at p < 0.05. With 3 unpaired mice a two-sided Mann-Whitney U test of their accuracies against their chance values cannot reach p < 0.05, so the unpaired part cannot fail; the unpaired accuracy above chance is reported.
-====
-fig5m-drd2-rich-clusters-cs-shock
-Clustering imaged neurons of paired Drd1a-Cre and Drd2-Cre mice, the clusters richest in Drd2+ neurons respond to CS-shock or are inhibited by CS-reward, while those richest in Drd1a+ neurons prefer CS-reward or are inhibited by CS-shock; Drd2+ neurons are the main contributors to CS-shock responses.
-Per neuron of paired mice, CS-shock and CS-reward z traces concatenated, soft normalized to a maximum z of 10, agglomerative hierarchical clustering on Euclidean distance, cut into nine clusters as the figure names (STAR Methods; Figure 5M legend). Linkage and trace span are open; readings average an
-[... 1 more lines not kept]
-```
-
-**Agent**
-
-**Verifier report, round 2: Mills et al. 2026 on DANDI:001203 (attempt mills-2026-01)**
-
-Counts are taken from the files. The claims file has 48 claims and the attempt record has 48 outcomes: 2 reproduced, 5 partially reproduced, 6 not reproduced and 35 blocked (29 data_missing, 3 metadata_insufficient, 3 not_runnable). The notebook now has 54 cells, so cell numbers differ from round 1. I found no new place where the claims file misreads the paper.
-
-**1. Outcomes and assumptions**
-
-I agree with all 13 tested outcomes and all 35 blocked ones. Caveats:
-
-- **figs10-no-reward-relationship** (partially reproduced, `assumed: true`): I agree. Using the tone duration as the latency follows the Methods and is stated. But with that latency, the 10 ms bin gives p = 0.047 (cell 19), and the claims file names 10 ms as the bin Figure S6 shows. So the across-trials half of this claim of absence holds under 3 of 4 readings, not cleanly. The notes say this.
-- **figs13-imaging-mice-discriminate** (reproduced, `assumed: true`): I agree. The assumptions (pixel scale, haunch as the rear body centre) are stated and reasonable. The whole difference comes from darting (cell 34), so the result rests on the darting threshold, which depends on the assumed scale. Drd2 p = 0.046 is near the threshold.
-- **figs15-no-context-encoding** (not reproduced, `assumed: true`): I agree. Drd2 peak rate gives p = 0.042, and Drd2 freezing is not higher in Context A whatever the scale (cell 48). The assumption is stated and does not decide the outcome.
-- **fig5h and fig5k** (not reproduced): I agree under the criterion. Both still rest on uncurated ROIs, 2.6 and 3.3 times the paper's n, with mouse-level and deconvolved tests not significant. This is stated as a deviation.
-- **fig5m** (not reproduced): see section 3. One reading that is not shown in the notebook may decide this outcome.
-
-**2. Sentences the printed outputs do not support**
-
-- **fig5m note:** "While preparing, a version of the window reading that dropped the 233 ROIs whose clips start late gave rho 0.76, p = 0.017; it was not run here". No cell prints this.
-- **figs14 note:** "plus one 'undefined' trial in some". No cell prints this either.
-- **Cell 26 and the fig2q note:** cell 26 says the 3 mice are "the mice with the most responsive units", and the note says "the mice with the most units responding to CS-shock". One of the 3 is 7008, which has 0.00 CS-shock-responsive units in cell 5 and a sustained CS-shock z of −0.04 in cell 16.
-- **Cell 0:** "31 calcium imaging discrimination sessions (30 mice, one deposited twice)". Cells 9 and 10 show 34 files and 33 mice.
-- **Cell 11, finding 1 and the figs5, figs10lm and fig3fg notes:**
-  - "changes by up to 200 s between quarters": cell 8 shows 7001 going from +288.0 to −241.2 s and 7049 from +242.2 to −228.0 s.
-  - "constant (within 0.6 s)" includes 3024, whose quarter lags run from −10.0 to −9.2 s (0.8 s).
-  - Cell 11 says the lags are "different in each" session, and the Summary (cell 52) says "by a different amount in each session". In cell 7, 3016 and 3024 both have −9.8 s.
-  - "clusters … in five of the six 2018 sessions": 3014's best spread is 60.4 px and its quarter lags drift (cells 7 and 8), so four sessions is supported.
-- **fig2p note:** "reading (b) and 10 ms bins give p 0.15 to 1". Cell 51 shows p = 0.0986 (10 ms, reading (a), CS-reward phasic).
-- **Finding 9:** "each discrimination session has 15 imaged CS-reward trials". Seven sessions have 17 to 19 (cell 10).
-- **Note and cell 32 on fig3h:** "two mice (3026, 6197) are at chance". 6197 scores 0.53 to 0.60 against chance near 0.49 (cell 31), and no per-mouse test was run.
-- **README:** "about 20 minutes". Cell 53 prints 25.1 minutes.
-
-Every other number in the "**Result:" cells, the Summary, the README and the outcome notes matches the outputs.
-
-The record states my round-1 reasons faithfully and mostly in my wording. Recording "agrees: false" for fig2o-ast-greater and fig2p is a fair reading of my problem 2.
+The record states my round-1 reasons in my words, taken from my report, with the problem numbers attached. Problem 10 is not quoted in any reason, but it is answered in reproduce cell 10.
 
 **3. Round-1 points**
 
-All ten points are resolved:
+- **Resolved:** problems 1 (groups), 2 (ROIs not curated, now blocked), 3, 4 (the floor is now printed), 5 (cells 35–38), 6 (transient_count), 8, 9, 10, 11 and 12 (9.9 s window). All of section C is answered.
+- **Mostly resolved:** problem 7. Missing points are no longer counted as still, the summed reading is run, and exactly repeated frames are at most 1.9%. I re-tested `transient_count` and `freeze_dart` (each/sum/lenient) on synthetic input, and they behave as their docstrings say.
 
-- 1 (figs10 run)
-- 2 (one-sample test run; ASt against CeA printed)
-- 3 (mouse-level tests, decay table, detrended variant)
-- 4 (displacement distribution; freezing and darting shown separately)
-- 5 (tone-duration latency)
-- 6 (attainable Wilcoxon p stated)
-- 7 (probe_depth, label and histology listed)
-- 8 (complete-space distance is the Methods' reading)
-- 9 (per-quarter lag fit)
-- 10 (variant without the thin sessions)
+**Remaining point that bears on a conclusion:** whether the freezing measure tracks behaviour or the tracking of each video. This affects figs13 and figs15.
+- The share of single-point steps below 0.2 px ranges from 11% to 89% across sessions (imaging cell 26).
+- The six C-cohort Drd2 sessions sit at 11–24% and have defensive shares of 0.003 to 0.09.
+- The every-point and summed readings give almost identical freezing (cell 27), so freezing is mostly frames in which every point barely moves.
+- figs15 compares two different sessions per mouse, so differences in tracking between sessions enter the test directly.
 
-Of my section C items, clip coverage and the mouse-level tests are answered. The GEO data remain outside access.
-
-What remains that bears on a conclusion:
-
-- **fig5m:** the criterion says reproduced "under one reading". The record says the full-window reading, with late-starting ROIs dropped instead of early bins, gave rho 0.76, p = 0.017. If so, the outcome would change. That reading should be run and printed in the notebook, or the reason for excluding it argued there.
-- **fig5h and fig5k:** the significant results come from the uncurated ROI count. This is inherent in the data and stated.
-- **figs13 and figs15:** the paper's freezing rule, applied to these poses, counts only frames that nearly repeat the previous pose (finding 12). figs13 therefore passes on darting alone, under the haunch and pixel-scale assumptions.
+**Checked, does not change an outcome:** removing from the figs13 Drd2 paired test the 4 sessions with no shock-locked movement (C1-J642, C6-J588, C6-J650, J933) gives p ≈ 0.25 from the cell 26 values. The test still fails.
 
 **4. Critical findings**
 
-- **Finding 1** (Open Ephys poses not on the clock of the spikes and trial table): shown.
-  - Cell 5 shows spikes and trial events share a clock.
-  - Cell 7 shows the nose clustering at port entries at nonzero lags, with the shock-speed check agreeing within 0.6 s in 3012, 3016 and 3024, and no clustering in the 2019 sessions.
-  - Cell 8 shows the drift; cell 9 is the imaging control.
-  - **Critical is right:** these are signals on different clocks, and the files don't say so. The "up to 200 s" and "five of six" wording should be corrected (section 2).
-- **Finding 6** (duplicate deposits): shown.
-  - Cell 4: the two 6197 files have identical spike trains and CS onsets.
-  - Cell 9: the two J933 files have identical traces. The `_ses-` copy has 55 port entries against 193, with best lag −236.4 s and spread 27.0 px, against 1.6 s and 2.8 px for the other copy.
-  - **Critical is right:** one recording deposited as two, plus port entries that are silently wrong. The finding's last sentence, "The duplication shows in the shared subject names", should be dropped. It is inaccurate, since many subjects legitimately have several files (J895, K008 and others, cell 3), and it contradicts the critical rating.
+No finding gives `versions` or `fixed_in`.
+
+- **Finding 1 (pose not on the trial clock), cell finding-pose-clock (reproduce cell 13).** The output shows what the finding states:
+  - Speed at the shock is 2.9 to 9.0 cm/s.
+  - The best lags are −27.5 to 112.5 s.
+  - The last pose time differs from the end of the ephys recording by −63 to 183 s.
+  - 24 of 30 shocks in 3012 and 19 of 29 in 3024 sit within 1 s of the best lag.
+
+  `critical` is right: the signals are on different clocks and no file says so. The finding's sentence on the spike clock should say 8 of 12 sessions.
+- **Finding 2 (Open Ephys session 6197 deposited twice), cell finding-duplicate-session (reproduce cell 8).** The output shows the same identifier and identical spike trains (11 units), trials and pose. `critical` is right: one session is deposited as two.
+- **Finding 3 (imaging session J933 deposited twice), cell finding-duplicate-imaging (imaging cell 5).** The output shows identical fluorescence (13278 × 331), timestamps that differ by 19.9 to 69.3 s, and 30 corrected trials in each copy. That supports a duplicate deposit, which is `critical` by definition. The output does not compare the two copies' CS event or trial times, so "at least one copy aligns the imaging wrongly to the cues" is inferred, not shown. The rating stays `critical`; the cell should print that comparison.
+
+The other findings are not rated `critical`. Finding 7 (5 paired imaging sessions with no shock movement) would be `critical` if the events are off the clock, but the data do not settle that, so `major` is acceptable.
 
 ## End of run
 
-16 turns, 4 minutes, $2.01 at API prices, result: success.
+20 turns, 4 minutes, $2.13 at API prices, result: success.

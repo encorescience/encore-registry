@@ -1,34 +1,34 @@
-# malfatti-2026 · verifier-1 · run 45951194569
+# malfatti-2026 · verifier-1 · run 48859719009
 
 Model `claude-opus-5-5`, Claude Code 2.1.284, permission mode `default`. Tools: `Task`, `Bash`, `DesignSync`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
 
 **Agent calls Bash**
 
 ```bash
-cd  ls -la; ls paper docs 2>/dev/null
+cd  ls -la; ls paper docs 2>/dev/null; ls docs/* 2>/dev/null
 ```
 
 ```
 Exit code 2
-total 236
-drwxr-xr-x 6 runner runner    4096 Nov 27 06:48 .
-drwxr-xr-x 8 runner runner    4096 Nov 27 06:48 ..
-crw-rw-rw- 1 nobody nogroup   1, 3 Nov 27 06:17 .bash_profile
-crw-rw-rw- 1 nobody nogroup   1, 3 Nov 27 06:17 .bashrc
-drwxr-xr-x 5 runner runner    4096 Nov 27 06:48 .claude
--rw-r--r-- 1 runner runner       0 Nov 27 06:47 .env
--rw-r--r-- 1 runner runner       0 Nov 27 06:47 .env.development
--rw-r--r-- 1 runner runner       0 Nov 27 06:47 .env.development.local
--rw-r--r-- 1 runner runner       0 Nov 27 06:47 .env.local
--rw-r--r-- 1 runner runner       0 Nov 27 06:47 .env.production
--rw-r--r-- 1 runner runner       0 Nov 27 06:47 .env.production.local
--rw-r--r-- 1 runner runner       0 Nov 27 06:47 .env.test
--rw-r--r-- 1 runner runner       0 Nov 27 06:47 .env.test.local
-drwx------ 2 runner runner    4096 Nov 27 06:48 .git
-crw-rw-rw- 1 nobody nogroup   1, 3 Nov 27 06:17 .gitconfig
-crw-rw-rw- 1 nobody nogroup   1, 3 Nov 27 06:17 .github
--rw-r--r-- 1 runner runner       0 Nov 27 06:47 .gitmodules
-crw-rw-rw- 1 nobody nogroup   1, 3 Nov 27 06:17 .idea
+total 320
+drwxr-xr-x 6 runner runner    4096 Dec 11 20:07 .
+drwxr-xr-x 8 runner runner    4096 Dec 11 20:07 ..
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec 11 19:31 .bash_profile
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec 11 19:31 .bashrc
+drwxr-xr-x 5 runner runner    4096 Dec 11 20:07 .claude
+-rw-r--r-- 1 runner runner       0 Dec 11 20:07 .env
+-rw-r--r-- 1 runner runner       0 Dec 11 20:07 .env.development
+-rw-r--r-- 1 runner runner       0 Dec 11 20:07 .env.development.local
+-rw-r--r-- 1 runner runner       0 Dec 11 20:07 .env.local
+-rw-r--r-- 1 runner runner       0 Dec 11 20:07 .env.production
+-rw-r--r-- 1 runner runner       0 Dec 11 20:07 .env.production.local
+-rw-r--r-- 1 runner runner       0 Dec 11 20:07 .env.test
+-rw-r--r-- 1 runner runner       0 Dec 11 20:07 .env.test.local
+drwx------ 2 runner runner    4096 Dec 11 20:07 .git
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec 11 19:31 .gitconfig
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec 11 19:31 .github
+-rw-r--r-- 1 runner runner       0 Dec 11 20:07 .gitmodules
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec 11 19:31 .idea
 [... 24 more lines not kept]
 ```
 
@@ -40,7 +40,7 @@ cd  cat malfatti-2026.yaml
 
 ```
 <persisted-output>
-Output too large (64.4KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work--temp-work/1898e845-3098-418f-9707-1a0a295f108f/tool-results/bsl70dj4s.txt
+Output too large (64.4KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work--temp-work/c63f0447-5211-4a5f-80a7-fe3ab76280d5/tool-results/bvmqkeb06.txt
 
 Preview (first 2KB):
 # Claims for Malfatti, Velica et al. (2026), "Increased layer 5 Martinotti cell excitation reduces
@@ -62,11 +62,84 @@ Preview (first 2KB):
 [... 10 more lines not kept]
 ```
 
+**Agent calls Bash**
+
+```bash
+cd  cat malfatti.py
+```
+
+```
+"""Loading and measures for Malfatti, Velica et al. (2026) on DANDI:002056.
+
+Everything is streamed from the archive at the pinned version; nothing is written to disk.
+
+Where each parameter comes from:
+
+- Prehension detection (`detect_prehensions`). Blocks of frames where the DeepLabCut
+  likelihood of the left paw and its three fingers is above 0.7 (Methods, "Pellet prehension
+  task analysis": "prehensions were reliably detected as blocks where the tracking likelihood
+  for the left paw and its three fingers was above 70%"). The paper's code
+  (MS_PRT_Reaches.py, BehavOnly.py, LFP_PRT_Reaches.py at commit 86efdf1) tests only LPaw and
+  LFinger1 (`for b in range(5,7)`), fills single-frame gaps, drops single-frame blocks and
+  keeps the first onset in each rounded second (`np.unique(np.round(Time[TTLs]))`); the
+  claims file's opening comment fixes the Methods' four body parts as the main reading and the
+  code's two as a variant. The code finds onsets with sciscripts `QuantifyTTLs(Reaches)`, whose
+  default threshold is the mean plus 2.5 standard deviations of the 0/1 signal; onsets are
+  taken here as the rising edges of the blocks, as the claims file says ("takes block onsets").
+- Accuracy (`classify_prehensions`). A line-by-line port of `ReachClassify` in
+  M1MartinottiOnMovement_Core.py (commit 86efdf1), with the sciscripts helpers it calls
+  (EucDist, QuantifyTTLs, PolygonArea, RMS; SciScripts commit 15d9dac). Every class other than
+[... 450 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  python3 -c "
+import json
+nb=json.load(open('reproduce_malfatti_2026.ipynb'))
+for i,c in enumerate(nb['cells']):
+    print('='*20,i,c['cell_type'])
+    print(''.join(c['source']))
+    for o in c.get('outputs',[]):
+        if 'text' in o: print('--OUT--');print(''.join(o['text'])[:6000])
+        elif 'data' in o:
+            d=o['data']
+            if 'text/plain' in d: print('--OUT--');print(''.join(d['text/plain'])[:6000])
+            if 'image/png' in d: print('[image]')
+        elif o.get('output_type')=='error': print('--ERR--',o['ename'],o['evalue'])
+"
+```
+
+```
+<persisted-output>
+Output too large (158.1KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work--temp-work/c63f0447-5211-4a5f-80a7-fe3ab76280d5/tool-results/bh1x1h3jt.txt
+
+Preview (first 2KB):
+==================== 0 markdown
+# Reproducing Malfatti, Velica et al. (2026) from dandiset 002056
+
+**Paper.** Malfatti T, Velica A, et al. (2026). Increased layer 5 Martinotti cell excitation reduces
+pyramidal cell population plasticity and improves learned motor execution. *eLife* 14:RP109286.
+[doi:10.7554/elife.109286](https://doi.org/10.7554/elife.109286). The claims file
+(`claims/malfatti-2026.yaml`) was written from the eLife reviewed preprint v3 (revised by the
+authors), with its supplement (Supplemental Figures 1 to 7 and Supplemental Tables 1 to 6); the
+paper's code was read at https://gitlab.com/malfatti/M1MartinottiOnMovement, commit 86efdf1.
+
+**Dandiset.** [DANDI:002056](https://dandiarchive.org/dandiset/002056/0.261113.1541), version
+0.261113.1541. This version was asked for in the prompt of this attempt; it is also the only
+published version (the paper cites no DANDI version). It holds 566 assets from 31 subjects: 13
+mice of the behaviour-only learning group (sessions 1 to 10, DeepLabCut tracking), 11 mice of the
+LFP group (sessions 8 to 13, one LFP channel and tracking) and 7 mice of the miniscope group
+(sessions 1, 2, 5 and 6, tracking and the raw miniscope videos as external AVI files).
+[... 19 more lines not kept]
+```
+
 **Agent calls Read**
 
 ```json
 {
- "file_path": "malfatti-2026.yaml"
+ "file_path": "/home/runner/.claude/projects/-home-runner-work--temp-work/c63f0447-5211-4a5f-80a7-fe3ab76280d5/tool-results/bvmqkeb06.txt"
 }
 ```
 
@@ -98,7 +171,7 @@ Preview (first 2KB):
 
 ```json
 {
- "file_path": "malfatti-2026.yaml",
+ "file_path": "/home/runner/.claude/projects/-home-runner-work--temp-work/c63f0447-5211-4a5f-80a7-fe3ab76280d5/tool-results/bvmqkeb06.txt",
  "offset": 905
 }
 ```
@@ -130,61 +203,38 @@ Preview (first 2KB):
 **Agent calls Bash**
 
 ```bash
-cd  grep -c "^- id:" malfatti-2026.yaml; python3 -c "
-import json
-nb=json.load(open('reproduce_malfatti_2026.ipynb'))
-for i,c in enumerate(nb['cells']):
-    print('='*20,i,c['cell_type'])
-    print(''.join(c['source']))
-    for o in c.get('outputs',[]):
-        if 'text' in o: print('--OUT--');print(''.join(o['text']))
-        elif 'data' in o:
-            d=o['data']
-            if 'text/plain' in d: print('--OUT--');print(''.join(d['text/plain'])[:5000])
-        elif o.get('output_type')=='error': print('ERR',o['ename'],o['evalue'])
-" > $TMPDIR/nb.txt; wc -l $TMPDIR/nb.txt
+cd  grep -c "^- id:" malfatti-2026.yaml; grep "^- id:" malfatti-2026.yaml
 ```
 
 ```
 34
-1272 /tmp/claude-1001/nb.txt
-```
-
-**Agent calls Bash**
-
-```bash
-cd  grep "^- id:" malfatti-2026.yaml | nl
-```
-
-```
-1	- id: pc-selection-counts
-     2	- id: supfig1-cfos-validation
-     3	- id: fig1fh-no-genotype-effect-learning
-     4	- id: fig1fh-session-effect
-     5	- id: supfig2i-baseline-lower
-     6	- id: fig1j-session-effect-controls
-     7	- id: fig1j-session2-success-lower
-     8	- id: fig1j-genotype-session6
-     9	- id: prehension-overlap
-    10	- id: trial-adjacency
-    11	- id: supfig3-baseline-epochs
-    12	- id: supfig2j-phase-amplitudes
-    13	- id: supfig2j-control-training-decrease
-    14	- id: supfig2j-creplus-naive-failed
-    15	- id: supfig4-ratio-interaction
-    16	- id: supfig4-ratio-reconfiguration
-    17	- id: fig2d-latency-accuracy
-    18	- id: fig2d-control-temporal-separation
-    19	- id: fig2d-genotype-latency
-    20	- id: fig2i-peak-width
-[... 14 more lines not kept]
+- id: pc-selection-counts
+- id: supfig1-cfos-validation
+- id: fig1fh-no-genotype-effect-learning
+- id: fig1fh-session-effect
+- id: supfig2i-baseline-lower
+- id: fig1j-session-effect-controls
+- id: fig1j-session2-success-lower
+- id: fig1j-genotype-session6
+- id: prehension-overlap
+- id: trial-adjacency
+- id: supfig3-baseline-epochs
+- id: supfig2j-phase-amplitudes
+- id: supfig2j-control-training-decrease
+- id: supfig2j-creplus-naive-failed
+- id: supfig4-ratio-interaction
+- id: supfig4-ratio-reconfiguration
+- id: fig2d-latency-accuracy
+- id: fig2d-control-temporal-separation
+- id: fig2d-genotype-latency
+[... 15 more lines not kept]
 ```
 
 **Agent calls Read**
 
 ```json
 {
- "file_path": "/tmp/claude-1001/nb.txt"
+ "file_path": "/home/runner/.claude/projects/-home-runner-work--temp-work/c63f0447-5211-4a5f-80a7-fe3ab76280d5/tool-results/bh1x1h3jt.txt"
 }
 ```
 
@@ -192,308 +242,175 @@ cd  grep "^- id:" malfatti-2026.yaml | nl
 1	==================== 0 markdown
 2	# Reproducing Malfatti, Velica et al. (2026) from dandiset 002056
 3	
-4	Paper. Malfatti T, Velica A, et al. (2026). Increased layer 5 Martinotti cell excitation reduces
-5	pyramidal cell population plasticity and improves learned motor execution. *eLife* 14:RP109286,
-6	[doi:10.7554/eLife.109286](https://doi.org/10.7554/eLife.109286). The claims file was written from
-7	the eLife reviewed preprint v3 (2026-11-02), its Methods, legends and supplement (Supplemental
-8	Figures 1 to 7, Supplemental Tables 1 to 6); this attempt read the same text.
-9	
-10	Dandiset. [DANDI:002056](https://dandiarchive.org/dandiset/002056/0.261113.1541), version
-11	0.261113.1541. The paper cites no version of the dandiset. This is its only published version
-12	(2026-11-13, "First release"), and the draft has the same 566 assets and size (95.86 GB), so the
-13	published version is pinned.
-14	
-15	Code. The paper's code, https://gitlab.com/malfatti/M1MartinottiOnMovement at commit 86efdf1
-16	(the commit the claims file read), and the functions it calls from SciScripts
-17	(https://gitlab.com/malfatti/SciScripts) at commit ef25f53, the last before 86efdf1. The prehension
-18	detection and classification and the statistics follow them; `m1mc.py` says where each parameter
-19	comes from.
-20	
-[... 625 more lines not kept]
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "/tmp/claude-1001/nb.txt",
- "offset": 646
-}
-```
-
-```
-646	     paw and 3 fingers     all sessions      total prehensions per 10 min ANOVA-type statistic  0.002 1.00,inf 0.969         0.362       0.988     0.969
-647	     paw and 3 fingers     all sessions      total prehensions        raw ANOVA-type statistic  0.002 1.00,inf 0.964         0.474       0.985     0.964
-648	     paw and 3 fingers     all sessions successful prehensions per 10 min ANOVA-type statistic  0.009 1.00,inf 0.923         0.948       0.887     0.923
-649	     paw and 3 fingers     all sessions successful prehensions        raw ANOVA-type statistic  0.004 1.00,inf 0.948         0.976       0.885     0.948
-650	     paw and 3 fingers     all sessions          success ratio      ratio          mixed ANOVA  0.707     1,11 0.418        -0.032       0.418      0.46
-651	     paw and 3 fingers sessions 1, 2, 6      total prehensions per 10 min ANOVA-type statistic  0.005 1.00,inf 0.946        -1.098       0.927     0.946
-652	     paw and 3 fingers sessions 1, 2, 6      total prehensions        raw ANOVA-type statistic  0.003 1.00,inf 0.955        -0.921       0.939     0.955
-653	     paw and 3 fingers sessions 1, 2, 6 successful prehensions per 10 min ANOVA-type statistic  0.070 1.00,inf 0.792        -1.840       0.656     0.792
-654	     paw and 3 fingers sessions 1, 2, 6 successful prehensions        raw ANOVA-type statistic  0.072 1.00,inf 0.788        -1.810       0.663     0.788
-655	     paw and 3 fingers sessions 1, 2, 6          success ratio      ratio          mixed ANOVA  2.514     1,11 0.141        -0.077       0.141     0.122
-656	
-657	Smallest genotype p over all readings and variants: 0.141 (main table: 0.145); under the mixed ANOVA 0.141, the ATS 0.122
-658	
-659	==================== 23 markdown
-660	## fig1fh-session-effect
-661	
-662	> Mice improved in the task, with an effect of training session on total prehensions, successful
-663	> prehensions and success ratio; totals and successes rose from session 1 to 2, fell in the harder
-664	> sessions 5 an
-[... 609 more lines not kept]
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "m1mc.py"
-}
-```
-
-```
-1	"""Loading and measures for dandiset 002056 (Malfatti, Velica et al. 2026, eLife 14:RP109286).
-2	
-3	The dandiset holds three groups of mice on the single pellet prehension task, each file one
-4	session of one mouse, with DeepLabCut (DLC) positions and likelihoods of ten body parts at 50
-5	frames/s:
-6	
-7	- `BehaviourL5GqMC`: the behaviour-only learning group (CLZ before every session), 13 mice,
-8	  sessions 1 to 10 as deposited.
-9	- `L5PCMSMCGq`: the miniscope group, 7 mice, sessions 1, 2, 5 and 6. The NWB files hold the DLC
-10	  tracking and a OnePhotonSeries that points to the raw miniscope AVI files; no extracted traces.
-11	- `LFPM1GqMC`: the LFP group, 11 mice, sessions 8 to 13, one LFP channel at 30 kHz.
-12	
-13	Files are streamed from the archive at the pinned version with remfile and h5py; nothing is
-14	written to disk.
-15	
-16	Where the parameters come from:
+4	**Paper.** Malfatti T, Velica A, et al. (2026). Increased layer 5 Martinotti cell excitation reduces
+5	pyramidal cell population plasticity and improves learned motor execution. *eLife* 14:RP109286.
+6	[doi:10.7554/elife.109286](https://doi.org/10.7554/elife.109286). The claims file
+7	(`claims/malfatti-2026.yaml`) was written from the eLife reviewed preprint v3 (revised by the
+8	authors), with its supplement (Supplemental Figures 1 to 7 and Supplemental Tables 1 to 6); the
+9	paper's code was read at https://gitlab.com/malfatti/M1MartinottiOnMovement, commit 86efdf1.
+10	
+11	**Dandiset.** [DANDI:002056](https://dandiarchive.org/dandiset/002056/0.261113.1541), version
+12	0.261113.1541. This version was asked for in the prompt of this attempt; it is also the only
+13	published version (the paper cites no DANDI version). It holds 566 assets from 31 subjects: 13
+14	mice of the behaviour-only learning group (sessions 1 to 10, DeepLabCut tracking), 11 mice of the
+15	LFP group (sessions 8 to 13, one LFP channel and tracking) and 7 mice of the miniscope group
+16	(sessions 1, 2, 5 and 6, tracking and the raw miniscope videos as external AVI files).
 17	
-18	- Prehension detection follows the paper's code (https://gitlab.com/malfatti/M1MartinottiOnMovement,
-19	  commit 86efdf1; MS_PRT_Reaches.py, BehavOnly.py and LFP_PRT_Reaches.py share it), as the claims
-20	  file's opening comment fixes: frames where the likelihood of LPaw and LFinger1 (columns 5 and 6
-[... 550 more lines not kept]
+18	This is a repeat attempt, made blind to the earlier ones.
+19	
+20	| Claim | Tested here | Blocked by |
+[... 547 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/home/runner/.claude/projects/-home-runner-work--temp-work/c63f0447-5211-4a5f-80a7-fe3ab76280d5/tool-results/bh1x1h3jt.txt",
+ "offset": 568,
+ "limit": 600
+}
+```
+
+```
+568	print("\nLargest genotype p under any reading:", R1.geno_p.max().round(4), "| smallest:", R1.geno_p.min().round(4),
+569	      "| smallest on ranks:", R1.geno_p_ranks.min().round(4))
+570	--OUT--
+571	detection sessions          measure  n_mice  geno_F geno_df  geno_p  geno_p_ranks  cre_minus_ctrl  session_F session_df  session_p  session_p_ranks  gxs_p  shapiro_p
+572	  methods      all            total      13       0    1,11   0.985         0.965           0.474       9.02       9,99    7.6e-10         1.94e-09  0.795   1.22e-08
+573	  methods      all       successful      13   0.033    1,11   0.859         0.947            1.23       6.56       9,99   2.71e-07         6.37e-07  0.636   5.36e-08
+574	  methods      all      total_10min      13       0    1,11   0.988         0.969           0.362       9.03       9,99   7.59e-10          1.5e-09  0.794   1.12e-08
+575	  methods      all successful_10min      13   0.032    1,11   0.862         0.924             1.2       6.57       9,99   2.65e-07         3.98e-07  0.632   4.95e-08
+576	  methods      all            ratio      13   0.582    1,11   0.462         0.506          -0.029       4.58       9,99   4.57e-05         0.000117 0.0126    0.00145
+577	  methods    1,2,6            total      13   0.006    1,11   0.939         0.956          -0.921       3.44       2,22     0.0502            0.028  0.876    0.00503
+578	  methods    1,2,6       successful      13   0.086    1,11   0.775         0.862           -1.25       1.37       2,22      0.275           0.0662  0.953     0.0028
+579	  methods    1,2,6      total_10min      13   0.009    1,11   0.927         0.948            -1.1       3.42       2,22     0.0508           0.0231   0.88    0.00471
+580	  methods    1,2,6 successful_10min      13   0.093    1,11   0.766         0.833           -1.29       1.37       2,22      0.276           0.0539   0.95    0.00272
+581	  methods    1,2,6            ratio      13    1.86    1,11     0.2         0.225          -0.067 
+[... 586 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/home/runner/.claude/projects/-home-runner-work--temp-work/c63f0447-5211-4a5f-80a7-fe3ab76280d5/tool-results/bh1x1h3jt.txt",
+ "offset": 1168,
+ "limit": 560
+}
+```
+
+```
+File content (30288 tokens) exceeds maximum allowed tokens (25000). Use offset and limit parameters to read specific portions of the file, or search for specific content instead of reading the whole file.
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/home/runner/.claude/projects/-home-runner-work--temp-work/c63f0447-5211-4a5f-80a7-fe3ab76280d5/tool-results/bh1x1h3jt.txt",
+ "offset": 1168,
+ "limit": 300
+}
+```
+
+```
+1168	     file   methods  1.0 per_bin   True      10        0.0        True   1.248     1,8  0.2964       2.024         1,8      0.1926          NaN          NaN
+1169	     file   methods  1.0  global  False      10        0.0       False   1.078     1,8  0.3295       0.929         1,8      0.3633        6.385        2.034
+1170	     file   methods  1.0  global   True      10        0.0        True   1.146     1,8  0.3156       2.507         1,8      0.1520          NaN          NaN
+1171	     file   methods  0.5 per_bin  False      10        0.0       False   1.089     1,8  0.3272       1.354         1,8      0.2781        0.225        0.097
+1172	     file   methods  0.5 per_bin   True      10        0.0        True   1.637     1,8  0.2366       2.861         1,8      0.1292          NaN          NaN
+1173	     file   methods  0.5  global  False      10        0.0       False   0.957     1,8  0.3566       1.327         1,8      0.2826        5.635        2.536
+1174	     file   methods  0.5  global   True      10        0.0        True   1.350     1,8  0.2788       3.477         1,8      0.0992          NaN          NaN
+1175	     file      code  1.0 per_bin  False      10        0.0       False   1.649     1,8  0.2350       1.143         1,8      0.3162        0.241        0.073
+1176	     file      code  1.0 per_bin   True      10        0.0        True   1.903     1,8  0.2051       1.957         1,8      0.1994          NaN          NaN
+1177	     file      code  1.0  global  False      10        0.0       False   1.663     1,8  0.2332       1.086         1,8      0.3278        7.296        2.032
+1178	     file      code  1.0  global   True      10        0.0        True   1.864     1,8  0.2094       2.493         1,8      0.1530          NaN          NaN
+1179	     file      code  0.5 per_bin  False      10        0.0       False   1.769     1,8  0.2202       1.514         1,8      0.2535        0.264        0.099
+1180	     file      code  0.5 per_bin   True      10    
+[... 287 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd paper; grep -n -i -E "cumulative|spectrogram|butterworth|left paw|right paw|fifth session|five minutes|LED|synchron|session 7|sessions 8|saline" 10.7554-elife.109286.txt | head -60
+cd  python3 -c "
+import json
+nb=json.load(open('reproduce_malfatti_2026.ipynb'))
+for i,c in enumerate(nb['cells']):
+    if i<43: continue
+    txt=''
+    for o in c.get('outputs',[]):
+        if 'text' in o: txt+=''.join(o['text'])
+    if c['cell_type']=='code':
+        lines=txt.split('\n')
+        keep=[l for l in lines if l.startswith('  ') or 'Per reading' in l or 'Main' in l or not l.startswith(('     file','realigned'))]
+        print('=====',i); print('\n'.join(keep))
+    else:
+        print('=====',i,'md'); print(''.join(c['source']))
+" > $TMPDIR/rest.txt; wc -l $TMPDIR/rest.txt
 ```
 
 ```
-108:thick-tufted type A pyramidal tract PC where they can reset and synchronize PC activity in a
-113:evaluated skilled forelimb motor learning and execution in a prehension task during
-156:mm in diameter) was drilled at the site of injection (coordinates relative to bregma: AP 0.8 mm,
-172:sterile saline (9 mg/ml, Fresenius Kabi, Sweden) at a speed of 200 nl/min.
-174:(10 Chrna2-Cretg/wt; 10 Chrna2-Crewt/wt) were injected bilaterally with 300 nl of AAV9-hSyn-DIOhM3Dq-mCherry diluted in 300 nl sterile saline (9 mg/ml, Fresenius Kabi, Sweden) at a speed of
-178:saline (9 mg/ml, Fresenius Kabi, Sweden) at a speed of 200 nl/min. One week post injection, the
-186:to manufacture 2×5 arrays of 10 tungsten wire electrodes. The wires were assembled to a 16
-197:electrodes were slowly inserted at DV −1.30 mm. Four additional craniotomies were drilled for the
-227:solution were diluted in sterile saline to a final drug concentration of 1 μg/ml. The mice then
-234:of the experimenter for five minutes during two consecutive days and sugar pellets (non-pareille,
-254:same distance as a fixed position on the plate outside the slit. After the fifth session, the pellet was
-257:plate was placed 2cm to the right of the slit opening, forcing the mice to reach with their left paw.
-291:reached through the slit for pellets placed on a spoon. After five minutes in the fifth session, the
-309:with 1-4% isoflurane for two to five minutes while the miniscope was mounted on the baseplate
-312:this habituation step the mice were sedated with 1-4% isoflurane for two to five minutes while the
-318:with 1-4% isoflurane for two to five minutes while the miniscope was mounted on the baseplate.
-322:was recorded with the video camera on session 1-6. A blinking LED was recorded with the
-323:behaviour video camera to enable synchronization of the time stamps of the miniscope recordings
-327:data acquisition device (DAQ) and a computer with Miniscope controller software installed. Focus
-333:The mice were tested in t
-[... 40 more lines not kept]
+405 /tmp/claude-1001/rest.txt
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/tmp/claude-1001/rest.txt"
+}
+```
+
+```
+1	===== 43
+2	mice used: 10 | left out: ['66127']
+3	prehensions per mouse, session and accuracy (Methods detection):
+4	session          11                12                13           
+5	accuracy     failed successful failed successful failed successful
+6	geno subject                                                      
+7	Cre+ 66127       11          0     46          7    105         16
+8	     66128      130         13     93         27    106         23
+9	     66547      148          8    178         19    132         41
+10	     66548      149          6    156         35    147         37
+11	     67584      164         25    127         16    156         29
+12	Ctrl 66228       60          8    132         24     84         16
+13	     66546      194         24    167         24    113         23
+14	     69107      103         13     90         10     71          9
+15	     69109      102         11     88         16    132         18
+16	     69110       58          9     40          5     33          9
+17	     69204       81         14     74         16     70          9
+18	
+19	== theta
+20	    clock detection  win    norm  ranks  n_mice  shapiro_p  paper_rule  geno F geno df  geno p  accuracy F accuracy df  accuracy p  Cre+ - Ctrl  succ - fail
+[... 386 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd paper; sed -n 240,300p 10.7554-elife.109286.txt; echo -----; sed -n 405,440p 10.7554-elife.109286.txt
+cd $TMPDIR; curl -s "https://api.dandiarchive.org/api/dandisets/002056/versions/0.261113.1541/" | python3 -c "
+import json,sys; d=json.load(sys.stdin)
+for k in ['name','description','assetsSummary']: print(k, json.dumps(d.get(k),indent=0)[:3000])
+"
 ```
 
-```
-2cm to the right of the slit. On the third day of habituation, mice were presented sugar pellets on a
-spoon, outside the slit of the arena, which they were allowed to retrieve with their tongues.
-Following habituation, the mice underwent ten minutes long test sessions every other day. All test
-Neuroscience
-
-=== page 5 ===
-Malfatti, Velica et al., 2025 eLife 14:RP109286.  https://doi.org/10.7554/eLife.109286.3
-5 of 38
-sessions were performed after 15-20 hours of food restriction, starting at 5 p.m. the previous day.
-After the test session, the mice were returned to their homecage with free access to food and
-water. For all mice, the initial sessions were performed with spoon aided pellet delivery, to make it
-easier for mice to understand that they should reach for the pellet. The spoon was initially placed
-closer to the opening of the slit to increase success rate and motivation to perform the test. As the
-mice reached more, the spoon was gradually moved further away from the slit untill it was at the
-same distance as a fixed position on the plate outside the slit. After the fifth session, the pellet was
-presented on the fixed position on the plate, instead of on the spoon. The use of a gradually
-increasing difficulty in the task is needed due to the very challenging position of the plate. The
-plate was placed 2cm to the right of the slit opening, forcing the mice to reach with their left paw.
-The female experimenter was blinded regarding mouse genotype during the test. The behavior
-was recorded from the front using a high-speed camera (Panasonic high-speed camera, HC-V750)
-[... 78 more lines not kept]
-```
+Result: the fetched text is not kept.
 
 **Agent calls Bash**
 
 ```bash
 cd $TMPDIR; python3 - <<'EOF'
-import json,urllib.request,collections
-API="https://api.dandiarchive.org/api"
-v=json.load(urllib.request.urlopen(f"{API}/dandisets/002056/versions/0.261113.1541/"))
-print(v.get('name')); print(v.get('description','')[:1500])
-print(json.dumps(v.get('assetsSummary'),indent=0)[:1500])
-url=f"{API}/dandisets/002056/versions/0.261113.1541/assets/?page_size=1000"
+import requests, collections
+url="https://api.dandiarchive.org/api/dandisets/002056/versions/0.261113.1541/assets/?page_size=1000"
 out=[]
 while url:
-    p=json.load(urllib.request.urlopen(url)); out+=p['results']; url=p['next']
-c=collections.Counter()
-for a in out:
-    parts=a['path'].split('/')
-    c[(parts[0][:9], parts[1].split('-')[0] if '-' in parts[1] else parts[1].split('_')[-1])]+=1
-ext=collections.Counter(a['path'].rsplit('.',1)[-1] for a in out)
-print(len(out),ext)
-print(sorted(set(a['path'].split('/')[1].split('_')[-1] for a in out if a['path'].endswith('.nwb'))))
-print(sorted(set(a['path'].split('/')[1].split('-')[0] for a in out if a['path'].endswith('.avi'))))
-json.dump(out,open('assets.json','w'))
-EOF
-```
-
-```
-Calcium imaging of pyramidal cells and LFP recordings in layer 5 of mouse primary motor cortex
-This dataset contains 1-photon calcium imaging (UCLA miniscope, GCaMP6f) and local field potential recordings, both from layer 5 of the primary motor cortex (MOp5). Additionally, it contains DeepLabCut-tracked behavior (per-bodypart tracking data with likelihood values) from mice trained on a prehension task, with timestamps aligned across modalities within each session. It accompanies the study "Increased layer 5 Martinotti cell excitation reduces pyramidal cell population plasticity and improves learned motor execution". Chrna2 Martinotti cells were chemogenetically activated during training in Cre+ animals to examine their role in pyramidal cell tuning, assembly reconfiguration, LFP activity, and consolidation of learned motor skills.
-{
-"species": [
-{
-"name": "Mus musculus - House mouse",
-"schemaKey": "SpeciesType",
-"identifier": "http://purl.obolibrary.org/obo/NCBITaxon_10090"
-}
-],
-"approach": [
-{
-"name": "behavioral approach",
-"schemaKey": "ApproachType"
-},
-{
-"name": "electrophysiological approach",
-"schemaKey": "ApproachType"
-},
-{
-[... 53 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR; curl -s -m 30 -o core.py "https://gitlab.com/malfatti/M1MartinottiOnMovement/-/raw/86efdf1/Python3/Core.py"; ls -la core.py; head -c 300 core.py; curl -s -m 30 "https://gitlab.com/api/v4/projects/malfatti%2FM1MartinottiOnMovement/repository/tree?ref=86efdf1&recursive=true&per_page=100" | head -c 2000
-```
-
-Result: the fetched text is not kept.
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR; python3 - <<'EOF'
-import json,urllib.request
-u="https://gitlab.com/api/v4/projects/malfatti%2FM1MartinottiOnMovement/repository/tree?ref=86efdf1&recursive=true&per_page=100&page={}"
-files=[]
-for pg in range(1,10):
-    r=json.load(urllib.request.urlopen(u.format(pg)))
-    if not r: break
-    files+= [x['path'] for x in r if x['type']=='blob']
-print([f for f in files if f.endswith('.py') or 'dict' in f.lower()])
-EOF
-```
-
-```
-['M1MartinottiOnMovement-BehavOnly.py', 'M1MartinottiOnMovement-CaspM1MC_PHHW.py', 'M1MartinottiOnMovement-LFP_PRT_EPhys.py', 'M1MartinottiOnMovement-LFP_PRT_Reaches.py', 'M1MartinottiOnMovement-MS_PRT_AssembliesAnalysis.py', 'M1MartinottiOnMovement-MS_PRT_AssembliesDetection.py', 'M1MartinottiOnMovement-MS_PRT_CalciumImaging.py', 'M1MartinottiOnMovement-MS_PRT_MCSEDCEM.py', 'M1MartinottiOnMovement-MS_PRT_Reaches.py', 'M1MartinottiOnMovement-PRT_Tracking.py', 'M1MartinottiOnMovement-Tracing.py', 'M1MartinottiOnMovement_Core.py']
-Shell cwd was reset to
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR; for f in M1MartinottiOnMovement_Core.py M1MartinottiOnMovement-BehavOnly.py M1MartinottiOnMovement-LFP_PRT_Reaches.py; do curl -s -m 30 -o $f "https://gitlab.com/api/v4/projects/malfatti%2FM1MartinottiOnMovement/repository/files/$f/raw?ref=86efdf1"; wc -l $f; done; grep -n "def ReachClassify" -A 80 M1MartinottiOnMovement_Core.py
-```
-
-Result: the fetched text is not kept.
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR; grep -n -i -E "split|session|TotalTime|ratio|range\(5|QuantifyTTLs|unique|round|Stats|Full|Paired|Factor" M1MartinottiOnMovement-BehavOnly.py | head -120
-```
-
-```
-21:from sciscripts.Analysis import Analysis, DLC, Stats
-44:    if 'iteration-' not in _
-54:    print(f"    [{ScriptName}] {'/'.join(DLCFile.split('/')[-2:])}")
-56:    Output = DLCFile.split('DLC_resnet')[0]+'_Reaches'
-68:    DLCVideoFile = f"{'/'.join(DLCFile.split('/')[:-1])}/{DLCFile.split('/')[-1].split('DLC_')[0]}.*"
-92:    for b in range(5,7):
-112:    TTLs = Analysis.QuantifyTTLs(Reaches)
-113:    TTLsSec = TTLs[np.unique(np.round(Time[TTLs]).astype(int), return_index=True)[1]]
-131:    print(f"    [{ScriptName}] {'/'.join(DLCFile.split('/')[-2:])}")
-133:    Output = DLCFile.split('DLC_resnet')[0]+'_Reaches'
-154:    DLCVideoFile = f"{'/'.join(DLCFile.split('/')[:-1])}/{DLCFile.split('/')[-1].split('DLC_')[0]}.*"
-175:    try: Session = int(DLCFile.split('/')[-2].split('_')[-1].split(' ')[-1])
-176:    except: Session = DF
-178:    print(f"   [{ScriptName}] Session {Session}, {Result.shape[0]} reaches, {Result[Result=='Success'].shape[0]} correct")
-188:Session5Split = IO.Txt.Read(f"{DataPath}/BehavOnly/Session5Split.dict")
-200:    Group['Sessions'] = np.array([
-201:        int(DLCFile.replace(DataPath+'/','').split('/')[-2].split('_')[-1].split(' ')[-1])
-206:        _.split('/')[-1].split('DLC_')[0].split(' ')[0].split('_')[0]
-221:            (DLCFile.split('DLC_resnet')[0]+'_Reaches').replace(
-240:    Group['TotalTimes'] = [
-[... 50 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR; sed -n 255,350p M1MartinottiOnMovement-BehavOnly.py; sed -n 436,470p M1MartinottiOnMovement-BehavOnly.py
-```
-
-```
-print(f'    [{ScriptName}] Merging multiple trials...')
-    GInd = [
-        [
-            F for F,Folder in enumerate(Group['DLCFiles'])
-            if Group['Animals'][F] == animal and Group['Sessions'][F] == session
-        ]
-        for a,animal in enumerate(np.unique(Group['Animals']))
-        for s,session in enumerate(np.unique(Group['Sessions']))
-    ]
-
-    ASMatch = np.array([len(_) != 0 for _ in GInd])
-
-    GInd = [v for e,v in enumerate(GInd) if ASMatch[e]]
-
-    DFs = []; FToDel = []
-    for F,Folder in enumerate(Group['DLCFiles']):
-        if F in FToDel: continue
-
-        ToMerge = [_ for _ in GInd if F in _]
-        if len(ToMerge) != 1:
-[... 110 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR; timeout 600 python3 - <<'EOF'
-import json,h5py,remfile
-out=json.load(open('assets.json'))
-API="https://api.dandiarchive.org/api"
-for a in out:
-    p=a['path']
-    if p.endswith('.nwb') and ('Session5Trial1_behavior' in p or 'Session1Trial1_behavior' in p):
-        with h5py.File(remfile.File(f"{API}/assets/{a['asset_id']}/download/"),'r') as h:
-            st=h['processing/behavior/LPawLikelihood/starting_time']
-            print(p.split('/')[1], float(st[()]), st.attrs['rate'], h['intervals/trials/start_time'][:], h['intervals/trials/stop_time'][:])
+    j=requests.get(url,timeout=60).json(); out+=j['results']; url=j['next']
+print(len(out))
+ext=collections.Counter(a['path'].rsplit('.',1)[-1] for a in out); print(ext)
+subs=sorted(set(a['path'].split('/')[0] for a in out)); print(len(subs), subs)
+print([a['path'] for a in out if not a['path'].endswith(('.nwb','.avi'))][:20])
 EOF
 ```
 
@@ -501,335 +418,302 @@ EOF
 Exit code 1
 Traceback (most recent call last):
   File "<stdin>", line 1, in <module>
-ModuleNotFoundError: No module named 'h5py'
+ModuleNotFoundError: No module named 'requests'
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  ls -a; which -a python python3; ls ~/.venv* /opt 2>/dev/null | head; python3 -c "import numpy,scipy,pandas;print('ok')"
+cd $TMPDIR; curl -s "https://api.dandiarchive.org/api/dandisets/002056/versions/0.261113.1541/assets/?page_size=1000" > a1.json; python3 - <<'EOF'
+import json, collections
+j=json.load(open('a1.json')); out=j['results']; print(j['count'], j['next'])
+ext=collections.Counter(a['path'].rsplit('.',1)[-1] for a in out); print(ext)
+subs=sorted(set(a['path'].split('/')[0] for a in out)); print(len(subs), subs)
+print([a['path'] for a in out if not a['path'].endswith(('.nwb','.avi'))][:20])
+EOF
+```
+
+Result: the fetched text is not kept.
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR; python3 - <<'EOF'
+import json
+j=json.load(open('a1.json'))['results']
+a=[x for x in j if x['path'].endswith('ophys+behavior.nwb')][0]
+print(a['path'], a['asset_id'], a['size'])
+open('aid','w').write(a['asset_id'])
+EOF
+curl -s "https://api.dandiarchive.org/api/assets/$(cat $TMPDIR/aid)/" | python3 -c "import json,sys; d=json.load(sys.stdin); print(d.get('variableMeasured')); print(d.get('wasGeneratedBy',[{}])[0].get('description','')[:500] if d.get('wasGeneratedBy') else '')"
+```
+
+Result: the fetched text is not kept.
+
+**Agent calls Bash**
+
+```bash
+cd  python3 -c "import pingouin" 2>&1; python3 -c "import statsmodels; print('sm ok')" 2>&1; python3 -c "import scipy,pandas,numpy;print('ok')"
 ```
 
 ```
 Exit code 1
-.
-..
-.bash_profile
-.bashrc
-.claude
-.env
-.env.development
-.env.development.local
-.env.local
-.env.production
-.env.production.local
-.env.test
-.env.test.local
-.git
-.gitconfig
-.github
-.gitmodules
-.idea
-.mcp.json
-[... 41 more lines not kept]
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import pingouin
+ModuleNotFoundError: No module named 'pingouin'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import statsmodels; print('sm ok')
+    ^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'statsmodels'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import scipy,pandas,numpy;print('ok')
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'scipy'
 ```
 
 **Agent calls Bash**
 
 ```bash
-for p in /usr/bin/python3; do $p -c "import numpy,scipy,pandas;print('ok')"; done; cd $TMPDIR && python3 -m venv v && v/bin/pip -q install numpy scipy pandas h5py remfile pingouin statsmodels 2>&1 | tail -2; v/bin/python -c "import h5py,pingouin;print('ok')"
+ls .claude; which -a python3 python; ls ~/.venv* /opt 2>/dev/null | head; pip --version 2>&1
+```
+
+```
+agents
+commands
+/opt/hostedtoolcache/Python/3.13.18/x64/bin/python3
+/usr/bin/python3
+/bin/python3
+/opt/hostedtoolcache/Python/3.13.18/x64/bin/python
+/opt/hostedtoolcache/Python/3.13.18/x64/python
+/usr/bin/python
+/bin/python
+/opt:
+actionarchivecache
+az
+containerd
+google
+hca
+hostedtoolcache
+microsoft
+pipx
+pipx_bin
+pip 26.3 from /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/pip (python 3.13)
+```
+
+**Agent calls Bash**
+
+```bash
+for p in /usr/bin/python3; do $p -c "import scipy,pandas,numpy;print('ok', scipy.__version__)"; done 2>&1; cd $TMPDIR && python3 -m venv v && v/bin/pip install -q numpy scipy pandas statsmodels 2>&1 | tail -2
 ```
 
 ```
 Traceback (most recent call last):
   File "<string>", line 1, in <module>
-    import numpy,scipy,pandas;print('ok')
+    import scipy,pandas,numpy;print('ok', scipy.__version__)
     ^^^^^^^^^^^^^^^^^^^^^^^^^
-ModuleNotFoundError: No module named 'numpy'
-[notice] A new release of pip is available: 26.2.2 -> 26.3
+ModuleNotFoundError: No module named 'scipy'
+[notice] A new release of pip is available: 26.2.2 -> 26.3.1
 [notice] To update, run: /tmp/claude-1001/v/bin/python3 -m pip install --upgrade pip
-ok
 Shell cwd was reset to
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd $TMPDIR; timeout 900 v/bin/python - <<'EOF'
-import json,h5py,remfile
-out=json.load(open('assets.json'))
-API="https://api.dandiarchive.org/api"
-for a in out:
-    p=a['path']
-    if p.endswith('.nwb') and ('Session5Trial1_behavior' in p):
-        with h5py.File(remfile.File(f"{API}/assets/{a['asset_id']}/download/"),'r') as h:
-            st=h['processing/behavior/LPawLikelihood/starting_time']
-            print(p.split('/')[1], float(st[()]), h['intervals/trials/start_time'][:], h['intervals/trials/stop_time'][:], h['general/session_description'][()][:200] if 'general/session_description' in h else '')
-EOF
-```
-
-```
-sub-65304_ses-Session5Trial1_behavior.nwb 0.0 [0.] [607.68] 
-sub-65305_ses-Session5Trial1_behavior.nwb 0.0 [0.] [617.28] 
-sub-65367_ses-Session5Trial1_behavior.nwb 0.0 [0.] [608.64] 
-sub-65368_ses-Session5Trial1_behavior.nwb 0.0 [0.] [610.56] 
-sub-65369_ses-Session5Trial1_behavior.nwb 0.0 [0.] [626.88] 
-sub-66159_ses-Session5Trial1_behavior.nwb 0.0 [0.] [607.2] 
-sub-66160_ses-Session5Trial1_behavior.nwb 0.0 [0.] [607.68] 
-sub-66161_ses-Session5Trial1_behavior.nwb 0.0 [0.] [607.2] 
-sub-66253_ses-Session5Trial1_behavior.nwb 0.0 [0.] [605.28] 
-sub-66258_ses-Session5Trial1_behavior.nwb 0.0 [0.] [605.76] 
-sub-66305_ses-Session5Trial1_behavior.nwb 0.0 [0.] [608.64] 
-sub-66415_ses-Session5Trial1_behavior.nwb 0.0 [0.] [607.2] 
-sub-67297_ses-Session5Trial1_behavior.nwb 0.0 [0.] [604.8]
-Shell cwd was reset to
-```
-
-**Agent calls Bash**
-
-```bash
-cd  timeout 900 $TMPDIR/v/bin/python - <<'EOF'
-import numpy as np, pandas as pd, pingouin as pg, warnings
-warnings.filterwarnings("ignore")
-import m1mc
-from statsmodels.stats.multitest import multipletests
-rng=np.random.default_rng(0)
-# mixed anova 1 between 1 within, unequal groups
-rows=[]
-for m in range(13):
-    g='A' if m<6 else 'B'
-    base=rng.normal()
-    for s in range(10):
-        rows.append(dict(mouse=m,gen=g,session=s,y=base+0.3*s*(g=='A')+rng.normal()))
-d=pd.DataFrame(rows)
-print(m1mc.mixed_anova(d,'y','mouse','gen',['session']))
-print(pg.mixed_anova(d,dv='y',within='session',subject='mouse',between='gen',correction=False)[['Source','F','DF1','DF2','p-unc']])
-# two within
-rows=[]
-for m in range(10):
-    g='A' if m<4 else 'B'
-    base=rng.normal()
-    for a in range(2):
-        for s in range(3):
-            rows.append(dict(mouse=m,gen=g,acc=a,session=s,y=base+0.5*a+0.4*s*(g=='A')+rng.normal()))
-d2=pd.DataFrame(rows)
-t=m1mc.mixed_anova(d2,'y','mouse','gen',['acc','session']); print(t)
-# compare with statsmodels-free manual via pingouin rm_anova for within-only effects (no between)
-print(pg.rm_anova(d2,dv='y',within=['acc','session'],subject='mouse')[['Source','F','ddof1','ddof2','p-unc']])
-print(m1mc.mixed_anova(d2,'y','mouse',None,['acc','session']))
-p=rng.uniform(0,0.1,7); print(np.allclose(m1mc.holm(p), multipletests(p,method='holm')[1]))
-print(m1mc.overlap_flags(np.array([0.,1.5,5,6.9,10])))
-EOF
-```
-
-```
-Exit code 1
-        effect         F  df1  df2         p
-0          gen  6.370053    1   11  0.028279
-1      session  2.026152    9   99  0.044000
-2  gen:session  4.335528    9   99  0.000089
-Traceback (most recent call last):
-  File "<stdin>", line 15, in <module>
-  File "/tmp/claude-1001/v/lib/python3.13/site-packages/pandas/core/frame.py", line 4336, in __getitem__
-    indexer = self.columns._get_indexer_strict(key, "columns")[1]
-              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
-  File "/tmp/claude-1001/v/lib/python3.13/site-packages/pandas/core/indexes/base.py", line 6557, in _get_indexer_strict
-    self._raise_if_missing(keyarr, indexer, axis_name)
-    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/claude-1001/v/lib/python3.13/site-packages/pandas/core/indexes/base.py", line 6609, in _raise_if_missing
-    raise KeyError(f"{not_found} not in index")
-KeyError: "['p-unc'] not in index"
-```
-
-**Agent calls Bash**
-
-```bash
-cd  timeout 900 $TMPDIR/v/bin/python - <<'EOF'
-import numpy as np, pandas as pd, pingouin as pg, warnings
-warnings.filterwarnings("ignore")
-import m1mc
-from statsmodels.stats.multitest import multipletests
+cd $TMPDIR && cat > t.py <<'EOF'
+import sys, types
+for mod in ("h5py","remfile","requests"): sys.modules[mod]=types.ModuleType(mod)
+sys.path.insert(0,"
+import malfatti as m, numpy as np, pandas as pd
 from statsmodels.stats.anova import AnovaRM
 rng=np.random.default_rng(0)
+# balanced split-plot: 6 + 5 subjects, within 'a' (3 levels) x 'b' (2 levels)
 rows=[]
-for m in range(13):
-    g='A' if m<6 else 'B'
-    base=rng.normal()
-    for s in range(10):
-        rows.append(dict(mouse=m,gen=g,session=s,y=base+0.3*s*(g=='A')+rng.normal()))
-d=pd.DataFrame(rows)
-print(m1mc.mixed_anova(d,'y','mouse','gen',['session']))
-r=pg.mixed_anova(d,dv='y',within='session',subject='mouse',between='gen',correction=False); print(r.iloc[:,:7])
-rows=[]
-for m in range(10):
-    g='A' if m<4 else 'B'
-    base=rng.normal()
-    for a in range(2):
-        for s in range(3):
-            rows.append(dict(mouse=m,gen=g,acc=a,session=s,y=base+0.5*a+0.4*s*(g=='A')+rng.normal()))
-d2=pd.DataFrame(rows)
-print(m1mc.mixed_anova(d2,'y','mouse',None,['acc','session']))
-print(AnovaRM(d2,'y','mouse',within=['acc','session']).fit())
-print(m1mc.mixed_anova(d2,'y','mouse','gen',['acc','session']))
-p=rng.uniform(0,0.1,7); print(np.allclose(m1mc.holm(p), multipletests(p,method='holm')[1]))
-print(m1mc.overlap_flags(np.array([0.,1.5,5,6.9,10])))
+for s in range(11):
+    g="A" if s<6 else "B"; u=rng.normal()
+    for a in range(3):
+        for b in range(2):
+            rows.append(dict(s=s,g=g,a=a,b=b,y=u+0.3*a*(g=="A")+0.5*b+rng.normal()))
+df=pd.DataFrame(rows)
+print(m.mixed_anova(df,"y","s","g",["a","b"]))
+# within-only check
+print(m.mixed_anova(df,"y","s",None,["a","b"]))
+print(AnovaRM(df,"y","s",within=["a","b"]).fit())
+# manual classic split-plot for g, a, g x a with one within factor (avg over b)
+d=df.groupby(["s","g","a"],as_index=False).y.mean()
+Y=d.pivot(index="s",columns="a",values="y"); G=d.drop_duplicates("s").set_index("s").g
+k=3; n=len(Y); gm=Y.values.mean()
+subj=Y.mean(1); 
+ssb=sum(k*(subj[G==l].mean()-gm)**2*(G==l).sum() for l in "AB")
+ssS=k*((subj-subj.groupby(G).transform("mean"))**2).sum()
+F=ssb/1/(ssS/(n-2)); print("geno manual F",F)
+ssA=n*((Y.mean(0)-gm)**2).sum()
+cell=Y.groupby(G).mean(); 
+ssGA=sum((G==l).sum()*((cell.loc[l]-cell.loc[l].mean()-Y.mean(0)+gm)**2).sum() for l in "AB")
+res=Y.values-subj.values[:,None]-np.array([cell.loc[G[s]].values-cell.loc[G[s]].mean() for s in Y.index])
+ssE=(res**2).sum(); dfe=(n-2)*(k-1)
+print("a manual F",ssA/2/(ssE/dfe),"gxa",ssGA/2/(ssE/dfe))
+print(m.mixed_anova(d,"y","s","g",["a"]))
+# unbalanced group sizes with type III: between F with one-way on subject means
 EOF
+v/bin/python t.py
 ```
 
 ```
-effect         F  df1  df2         p
-0          gen  6.370053    1   11  0.028279
-1      session  2.026152    9   99  0.044000
-2  gen:session  4.335528    9   99  0.000089
-        Source         SS  DF1  DF2         MS         F     p_unc
-0          gen  55.314469    1   11  55.314469  6.370053  0.028279
-1      session  18.205151    9   99   2.022795  2.026152  0.044000
-2  Interaction  38.955101    9   99   4.328345  4.335528  0.000089
-        effect         F  df1  df2         p
-0          acc  3.912810    1    9  0.079304
-1      session  0.940173    2   18  0.408919
-2  acc:session  0.117425    2   18  0.889883
-                  Anova
-=========================================
-            F Value Num DF  Den DF Pr > F
------------------------------------------
-acc          3.9128 1.0000  9.0000 0.0793
-session      0.9402 2.0000 18.0000 0.4089
-acc:session  0.1174 2.0000 18.0000 0.8899
-=========================================
-[... 11 more lines not kept]
+/tmp/claude-1001/t.py:23: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  subj=Y.mean(1);
+/tmp/claude-1001/t.py:27: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  ssA=n*((Y.mean(0)-gm)**2).sum()
+/tmp/claude-1001/t.py:29: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  ssGA=sum((G==l).sum()*((cell.loc[l]-cell.loc[l].mean()-Y.mean(0)+gm)**2).sum() for l in "AB")
+/tmp/claude-1001/t.py:29: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  ssGA=sum((G==l).sum()*((cell.loc[l]-cell.loc[l].mean()-Y.mean(0)+gm)**2).sum() for l in "AB")
+      effect          F  df1  df2         p
+0          g   0.353915    1    9  0.566559
+1          a   1.973801    2   18  0.167868
+2      g x a   1.624152    2   18  0.224664
+3          b  10.726966    1    9  0.009603
+4      g x b   0.066476    1    9  0.802337
+5      a x b   1.896941    2   18  0.178830
+6  g x a x b   1.399736    2   18  0.272259
+  effect          F  df1  df2         p
+0      a   2.077881    2   20  0.151388
+1      b  12.101423    1   10  0.005934
+2  a x b   1.624706    2   20  0.221912
+[... 16 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd $TMPDIR; timeout 600 v/bin/python - <<'EOF'
-import json,h5py,remfile
-out=json.load(open('assets.json'))
-API="https://api.dandiarchive.org/api"
-n=0
-for a in out:
-    p=a['path']
-    if p.endswith('ecephys+behavior.nwb') and 'Session11' in p and n<2:
-        n+=1
-        with h5py.File(remfile.File(f"{API}/assets/{a['asset_id']}/download/"),'r') as h:
-            e=h['acquisition/ElectricalSeries']
-            print(p, dict(e.attrs), {k:e['data'].attrs[k] for k in e['data'].attrs})
-            el=h['general/extracellular_ephys/electrodes']
-            for k in el: 
-                try: print(' ',k, el[k][()])
-                except Exception as ex: print(k,ex)
-            for k in h['general/extracellular_ephys']: print(' grp',k, dict(h['general/extracellular_ephys'][k].attrs) if hasattr(h['general/extracellular_ephys'][k],'attrs') else '')
-            print(h['general/session_description'][()] if 'general/session_description' in h else '')
-EOF
+cd $TMPDIR && sed -i 's/g="A" if s<6 else "B"/g="A" if s<6 else "B"/; s/range(11)/range(12)/' t.py && v/bin/python t.py 2>/dev/null | sed -n '/geno manual/,$p'
 ```
 
 ```
-sub-66127/sub-66127_ses-Session11Trial1_ecephys+behavior.nwb {'comments': 'no comments', 'description': 'MOp5 local field potential', 'namespace': 'core', 'neurodata_type': 'ElectricalSeries', 'object_id': 'aa9165b1-2c64-43b4-a205-03597d81fe98'} {'conversion': np.float64(1.0), 'offset': np.float64(0.0), 'resolution': np.float64(-1.0), 'unit': 'volts'}
-  channelName [b'Channel0']
-  group [<HDF5 object reference>]
-  group_name [b'MOp5Group']
-  id [0]
-  location [b'MOp5']
-  x [1.5]
-  y [0.8]
-  z [-1.3]
- grp MOp5Group {'description': 'Channel recorded in MOp5', 'location': 'MOp5', 'namespace': 'core', 'neurodata_type': 'ElectrodeGroup', 'object_id': '4b633d60-a3df-4ac8-a4f9-a4ad18a7904b'}
- grp electrodes {'colnames': array(['location', 'group', 'channelName', 'group_name', 'x', 'y', 'z'],
-      dtype=object), 'description': 'metadata about extracellular electrodes', 'namespace': 'core', 'neurodata_type': 'ElectrodesTable', 'object_id': '3b9d9400-072b-4138-a160-cd5f532f2be2'}
-
-sub-66128/sub-66128_ses-Session11Trial1_ecephys+behavior.nwb {'comments': 'no comments', 'description': 'MOp5 local field potential', 'namespace': 'core', 'neurodata_type': 'ElectricalSeries', 'object_id': 'e2572cb6-5f3f-4bec-8cd4-98584bb16d6a'} {'conversion': np.float64(1.0), 'offset': np.float64(0.0), 'resolution': np.float64(-1.0), 'unit': 'volts'}
-  channelName [b'Channel0']
-  group [<HDF5 object reference>]
-  group_name [b'MOp5Group']
-  id [0]
-  location [b'MOp5']
-  x [1.5]
-[... 6 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR; timeout 600 v/bin/python - <<'EOF'
-import json,h5py,remfile
-out=json.load(open('assets.json'))
-API="https://api.dandiarchive.org/api"
-a=[a for a in out if a['path'].endswith('sub-69107_ses-Session11Trial1_ecephys+behavior.nwb')][0]
-with h5py.File(remfile.File(f"{API}/assets/{a['asset_id']}/download/"),'r') as h:
-    hits=[]
-    def v(name,obj):
-        for k,val in obj.attrs.items():
-            if 'ccept' in str(val): hits.append((name,k,val))
-        if isinstance(obj,h5py.Dataset) and obj.dtype.kind in 'OS' and obj.size<50:
-            s=str(obj[()]); 
-            if 'ccept' in s or 'sync' in s.lower() or 'LED' in s: hits.append((name,s[:300]))
-    h.visititems(v)
-    print(hits)
-    for k in ['session_description','session_start_time','experiment_description','notes','data_collection']:
-        if k in h: print(k, h[k][()])
-        elif 'general/'+k in h: print(k, h['general/'+k][()])
-    print(list(h['general'].keys()))
-EOF
-```
-
-```
-[('acquisition/ElectricalSeries/electrodes', 'description', 'All accepted MOp5 channels'), ('specifications/core/2.11.0/nwb.base', 'b\'{"datasets":[{"doc":"An abstract data type for a dataset.","neurodata_type_inc":"Data","neurodata_type_def":"NWBData"},{"dtype":[{"doc":"Start index into the TimeSeries \\\'data\\\' and \\\'timestamp\\\' datasets of the referenced TimeSeries. The first dimension of those arrays is always time.","name":"id'), ('specifications/hdmf-common/1.10.0/table', 'b\'{"datasets":[{"shape":[[null],[null,null],[null,null,null],[null,null,null,null]],"dims":[["dim0"],["dim0","dim1"],["dim0","dim1","dim2"],["dim0","dim1","dim2","dim3"]],"doc":"An n-dimensional dataset representing a column of a DynamicTable. If used without an accompanying VectorIndex, first dimen')]
-session_description b'LFPM1GqMC-69107-Session11-Trial1 MOp5 local field potential recording'
-session_start_time b'2021-12-31T23:59:59.840000+00:00'
-experiment_description b'LFP recorded from MOp5 at AP 0.8 ML 1.5 DV -1.3 mm relative to bregma.'
-['devices', 'experiment_description', 'extracellular_ephys', 'session_id', 'subject']
+geno manual F 0.5288448929405568
+a manual F 1.2267138676231035 gxa 2.6766763311667083
+  effect         F  df1  df2         p
+0      g  0.528845    1   10  0.483770
+1      a  1.226714    2   20  0.314393
+2  g x a  2.676676    2   20  0.093314
 Shell cwd was reset to
+```
+
+**Agent calls Bash**
+
+```bash
+cd  grep -n -i -E "cumulative|spectrogram|LED|synchron|aligned" paper/10.7554-elife.109286.txt | head -30
+```
+
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Bash**
+
+```bash
+cd  sed -n 405,440p paper/10.7554-elife.109286.txt; grep -n -i "four seconds\|4 s\|two sessions\|session 5\|fifth session\|five minutes" paper/10.7554-elife.109286.txt | head
+```
+
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Bash**
+
+```bash
+cd  sed -n 248,300p paper/10.7554-elife.109286.txt
+```
+
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && cat > t2.py <<'EOF'
+import sys, types
+for mod in ("h5py","remfile","requests"): sys.modules[mod]=types.ModuleType(mod)
+sys.path.insert(0,"
+import malfatti as m, numpy as np
+N=500; lh=np.zeros((N,10))
+def blk(a,b): lh[a:b,[5,6,7,8]]=0.9
+blk(100,120); lh[110,7]=0.1   # 1-frame gap -> filled
+blk(130,131)                  # single frame -> dropped
+blk(200,210); blk(215,230)    # two onsets 0.3 s apart in different/same rounded second
+blk(300,320); lh[300:320,8]=0.1  # only paw+finger1 -> code reading only
+r,on=m.detect_prehensions(lh,50,"methods"); print("methods",on, on/50)
+r,on=m.detect_prehensions(lh,50,"code"); print("code",on, on/50)
+# band_power sanity: 8 Hz sine -> theta power concentrated
+fs=1000; t=np.arange(60*fs)/fs; x=np.sin(2*np.pi*8*t)*(t>30)+0.1*np.random.randn(len(t))
+tt,p=m.band_power(x,"high_theta"); print(p[tt<29].mean().round(3), p[tt>31].mean().round(3))
+EOF
+v/bin/python t2.py
+```
+
+```
+methods [ 99 199] [1.98 3.98]
+code [ 99 199 299] [1.98 3.98 5.98]
+0.214 1.008
+Shell cwd was reset to
+```
+
+**Agent calls Bash**
+
+```bash
+cd  python3 -c "
+import json;nb=json.load(open('reproduce_malfatti_2026.ipynb'));print(len(nb['cells']))
+for i,c in enumerate(nb['cells'][49:],49): print(i,c['cell_type'],''.join(c['source'])[:300])"
+```
+
+```
+50
+49 code bands7 = ["full", "theta", "beta", "gamma", "low_theta", "low_gamma", "high_gamma"]
+S7 = {}
+for band in bands7 + ["high_theta"]:
+    S7[band] = summarise(band, [11, 12, 13], ["session"], ["geno", "session", "geno x session"], outside=True)
+    print(f"== {band}")
+    print(S7[band].to_string(index=F
 ```
 
 **Agent**
 
-**A. Outcomes**
-
-The claims file has 34 claims. The notebook tests 8 of them and treats 26 as blocked.
+**A. Outcomes** (34 claims in the claims file: 8 tested, 26 blocked)
 
 | Claim | Outcome | Reason |
 |---|---|---|
-| pc-selection-counts, supfig2i-baseline-lower, fig1j-session-effect-controls, fig1j-session2-success-lower, fig1j-genotype-session6, trial-adjacency, supfig3-baseline-epochs, supfig2j-phase-amplitudes, supfig2j-control-training-decrease, supfig2j-creplus-naive-failed, supfig4-ratio-interaction, supfig4-ratio-reconfiguration, fig2d-latency-accuracy, fig2d-control-temporal-separation, fig2d-genotype-latency, fig2i-peak-width, supfig6-width-training, assemblies-counts, fig3g-salience, fig3k-assembly-area, fig3l-resilience (21) | blocked (data_missing; the notebook says too_large) | I checked the archive. It has 566 assets: 224 NWB and 342 AVI. The miniscope NWBs have an empty `OnePhotonSeries` and only a `behavior` processing module, and `variableMeasured` lists no ROI or fluorescence data. No part of these claims can be tested without re-deriving CNMF-E traces from 89.4 GB of raw video. |
-| supfig1-cfos-validation, fig5b-ablation-efficiency | blocked (data_missing) | The archive has no histology. The only groups are BehaviourL5GqMC, L5PCMSMCGq and LFPM1GqMC. |
-| fig5d-pasta-drops, fig5gh-hanging-wire, fig5i-ablation-prehension | blocked (data_missing) | The archive has no caspase group, pasta handling or hanging wire data. |
-| fig1fh-no-genotype-effect-learning | reproduced | Cell 22: the genotype p is above 0.05 under every reading and variant (smallest 0.141). The main table's raw-count total gives F(1,11) = 0.048, p = 0.831, against the paper's 0.048 and 0.83. The success ratio gives 0.327, p = 0.579, against 0.336 and 0.574. |
-| fig1fh-session-effect | reproduced | Cell 24: the session effect has p ≤ 5.25e-07 for all three measures under the auto test (ATS ≤ 0.002). Means over mice rise from session 1 to 2 (for example 48.1 to 90.0 for total, raw) and fall in sessions 5 and 6, in every table. The degrees of freedom are 9,99 rather than 10,110 because only 10 distinct sessions are deposited. |
-| prehension-overlap | partially_reproduced | Cell 26: failed exceeds successful in every session under all 24 readings and variants. At most 1 of the 10 values is within tolerance; for example, successful in session 1 is 13.9 to 30.6% against 3.17%. |
-| fig4b-clz-improves-success | reproduced | Cell 28: in Cre+ mice CLZ beats saline in 5 of 5 mice (reading a, F(1,4) = 19.7, p = 0.011; reading b, p = 0.0085). Controls show no effect (p = 0.62 and 0.63). The same holds with the four-body-part variant. |
-| fig4d-theta-genotype | not_reproduced | Cell 32: under the criterion's test (mixed ANOVA, since Shapiro does not reject) the genotype p is 0.167 to 0.480 for theta and 0.143 to 0.447 for low theta. That is 0 of 12 readings, although Cre+ is higher in all 12. The accuracy effect also has p > 0.17. |
-| fig4e-high-theta-accuracy | not_reproduced | Cell 34: the accuracy p is 0.117 to 0.745, so 0 of 12 readings pass, although successful is higher in all 12. |
-| fig4fh-gamma-session13 | not_reproduced | Cell 36: no reading gives both genotype effects, and no reading gives an accuracy effect (0 of 12). One band holds only in 4 of 12 readings, all realigned, 3 of them through the ATS. No deposited reading gives even the partial outcome. |
-| supfig7-lfp-nonprehension | not_reproduced | Cell 38: the genotype × session interaction reaches p < 0.05 in only 0 to 2 of the 7 bands. Partial needs at least 3. |
-
-The paper states no chance level for any selection, so there was nothing to compare.
+| fig1fh-no-genotype-effect-learning | reproduced | Cell 26: the genotype effect has p ≥ 0.20 under every reading (both session sets, raw or 10-min counts, Methods or code detection), and p ≥ 0.225 on ranks. n = 13 mice, F(1,11), as in the paper. |
+| fig1fh-session-effect | reproduced | Cells 26/28: the session effect has p ≤ 4.6e-05 for total, successful and ratio. Session 2 is above session 1, and sessions 5 and 6 are below session 2, for raw and code-normalised counts under both detections. There are 10 sessions (df 9,99), not 11, because the Session6 file is a copy of Session5 (cell 9). |
+| prehension-overlap | partially_reproduced | Cell 30: at most 1 of 10 values is within tolerance under any reading (successful overlaps are 12–35% against 2–6% reported). Failed exceeds successful in every session under all readings, which is the criterion's partial condition. |
+| fig4b-clz-improves-success | reproduced | Cell 33: Cre+ treatment p = 0.002 for reading (a) and 0.0077 for (b), with CLZ higher in 5 of 5 mice. Controls give p = 0.59 and 0.48. The code detection gives the same result. Sessions 8–13 only (session 7 is not in the dandiset). |
+| fig4d-theta-genotype | not_reproduced | Cell 43: with the test the paper's rule picks, the genotype p is 0.08–0.38 for theta and 0.16–0.50 for low theta under all 16 readings. Cre+ is higher in every reading but never significant. Theta accuracy p ≥ 0.08. Mouse count matches the paper (10, F(1,8)). |
+| fig4e-high-theta-accuracy | not_reproduced | Cell 45: accuracy p is 0.12–0.69 under all readings. Successful is above failed in direction only. |
+| fig4fh-gamma-session13 | partially_reproduced (rests on the file clock) | Cell 47: on the file clock, the genotype effect holds (Cre+ higher, p < 0.05) for low gamma (Methods detection) and/or high gamma (0.5 s windows or code detection) in all 8 readings. Successful > failed is never significant. Under the realigned code-detection readings neither band holds, which would be not_reproduced. Low-gamma p-values are 0.040–0.049 and come from the rank stand-in. |
+| supfig7-lfp-nonprehension | not_reproduced | Cell 49: the genotype × session interaction is significant in 0 of 7 bands on the file clock, and in at most 1 of 7 realigned; the criterion needs ≥ 5 (3 for partial). Cre+ session 13 lowest (full, theta, beta) and no high-theta effect do hold. |
+| 21 calcium-imaging/assembly claims (pc-selection-counts … fig3l-resilience) | blocked: too_large | I confirmed in the archive: variableMeasured has no PlaneSegmentation, Fluorescence or RoiResponseSeries; the NWB OnePhotonSeries are empty (0,0,0) and point to 342 uncompressed AVIs (89.4 GB). CNMF-E, motion correction and cross-session matching would be needed. No part of any criterion can be tested without traces. |
+| supfig1-cfos-validation, fig5b-ablation-efficiency | blocked: data_missing | The archive holds only .nwb (224) and .avi (342) files. There is no histology. |
+| fig5d-pasta-drops, fig5gh-hanging-wire, fig5i-ablation-prehension | blocked: data_missing | The 31 subjects are exactly 13 learning + 11 LFP + 7 miniscope mice. There are no caspase-group mice or pasta and wire data. |
 
 **B. Problems**
 
-1. **[affects a conclusion]** Cells 19–20 and 30–38, `locked_lag`/`SHIFT`: the "realigned" reading is the notebook's own.
-   - It moves the onsets of four mice by a lag chosen to maximise the prehension-locked LFP, and then tests prehension-locked power on the same data, which is circular. It also adds about 8 s of shift to WT mice only, so the shift is confounded with genotype.
-   - The partial genotype result in fig4fh exists only under this reading, and it raises supfig7 from 0 to 2 bands. Neither changes the outcomes above, but the fig4fh pattern depends on it.
-   - The "dated December 2021" description rests on `session_start_time` values like 2021-12-31T23:59:59.84 (69107), which looks like a placeholder, not a recording date.
-2. **[affects a conclusion]** Cell 26: the miniscope DLC gives very few prehensions. Six of 28 files have none: for example, 67111 has none in sessions 1–2, and 67110 has 4, 11, 0 and 6. Mouse 67109 alone supplies 322 of the 841 prehensions.
-   - This is hard to square with the paper analysing PCs for 3 control and 3 Cre+ mice in all four sessions. The notebook never checks tracking quality per file, nor which 6 mice the paper used.
-   - So the overlap magnitudes that fail (the "partial" part) may reflect detection that does not match the paper's in this group.
-3. **[does not affect a conclusion]** `learning_table`: it keeps deposited sessions 7–10 under their own numbers. The module docstring (lines 32–33) and BehavOnly.py line 330 both renumber sessions after 5 by +1. Only the unjudged "stable after session 7" description is affected.
-4. **[does not affect a conclusion]** `learning_table`: session 5 is split at a fixed 300 s, while the code uses per-mouse thresholds from `Session5Split.dict`, which is not in the repository. The Methods' "after five minutes" supports 300 s, and I checked that the DLC start time is 0 in all 13 session-5 files.
-5. **[does not affect a conclusion]** `learning_table(keep_copy=True)`: this variant counts a duplicated recording as an eleventh session. It only serves to match the paper's degrees of freedom and has no meaning of its own, but the genotype outcome is the same.
-6. **[does not affect a conclusion]** `lfp_tests`: the auto test almost always picks the mixed ANOVA (Shapiro with Holm over 24 cells of 4–6 mice each). The ATS would give a theta genotype p < 0.05 in 7 of 12 readings. The criterion and the paper's F(1,8) both point to the ANOVA, so the outcome stands, but it rests on that choice.
-7. **[does not affect a conclusion]** `window_means`: with 1 s spectrogram windows, a "before" bin centred just before onset reaches up to 0.5 s past it, so the before and during phases blur. The 0.5 s variant reduces this. No judged contrast is a phase contrast.
-8. **[does not affect a conclusion]** Cells 15–17: the reason given is too_large, but the deciding fact is that no extracted traces or ROIs are deposited. Re-deriving them also needs CNMF-E and cell-matching parameters, not only compute time.
+1. **[affects a conclusion] LFP and tracking clocks are misaligned (cells 36–38, `realign_lag`).** In 4 of the 6 control mice (69107, 69109, 69110, 69204), the prehension-triggered LFP does not peak at lag 0; peaks sit 7–9 s away. 14 of 33 files fail the check, even though the dandiset says timestamps are "aligned across modalities". On the file clock, the controls' "around prehension" windows are effectively random times, so the genotype contrasts for fig4d and fig4fh are confounded. The realigned variant shifts only files with z ≥ 3, so several stay unshifted (for example 69109 s11/s12 and 69110 s12/s13, Methods detection). The partial outcome for fig4fh depends on the file clock. fig4d is not significant either way.
+2. **[affects a conclusion] Wrong accuracy test for fig4fh (cell 47).** The paper's session-13 gamma accuracy statistics are for Cre+ mice before prehension (LD-F1). The notebook tests only the overall accuracy main effect. Under the 0.5 s Methods readings, where both genotype parts hold, a significant subgroup test would turn partial into reproduced.
+3. **[affects a conclusion] Rank ANOVA stands in for nparLD ATS, chosen by a Shapiro test on pooled raw values rather than residuals (`summarise`/`decided`, `rank_transform`).** For fig4fh low gamma, this choice flips the result: parametric p is about 0.12, ranks give 0.040–0.049. It is a stated assumption, but the outcome rests on it.
+4. **[affects a conclusion; this is in the claims file] Per-recording normalisation (`band_power`, claims reading c).** Both normalisations divide by that recording's own mean, so mean band power in every file is about 1. Session-level and mouse-level differences outside prehensions are largely removed by construction. For supfig7, the session and genotype × session effects can then only reflect the split into prehension and non-prehension time. The paper's "cumulative mean" (Methods l.433) could mean across a mouse's sessions; that reading was not offered in the claims file and was not run.
+5. **[does not affect a conclusion] Session 5 split and missing session (cells 9, 23–24).** Session 5 is split at a fixed 300 s on the file clock, not at the code's per-mouse split times. One plate session is missing because of the duplicate file. The 5 < 2 and 6 < 2 directions hold for raw counts, but fail under the notebook's own per-half normalisation (`total_own`). The criterion's readings are raw counts or whole-file normalisation, so the outcome stands.
+6. **[does not affect a conclusion] Before and during windows overlap (`window_means`).** It selects spectrogram bin centres, so a 1 s Hann window centred in [−1, 0) reaches +0.5 s into the during window. This blurs the phase contrasts, which no criterion judges.
+7. **[does not affect a conclusion, unverified] Possible frame-size mismatch (cell 6, `classify_prehensions`).** Tracked x never exceeds 795 px, which suggests a cropped frame. The classifier's area threshold assumes 1920 × 1080, the code's default. Whether the paper passed the real frame size is unknown, and it could shift success classification for fig4b, overlap and fig1fh. The note in cell 7 that "positions lie within the frame" passes over this.
+8. **[does not affect a conclusion] Miniscope overlap is dominated by one mouse (cell 31).** 67109 contributes most prehensions in sessions 1–2, and 67111 has none detected there. The failed > successful pattern rests largely on that one mouse.
+9. **[does not affect a conclusion] Mouse count in fig4fh (cell 47).** The session-13 tests use 11 mice, but the paper's high-gamma test has F(1,8), i.e. 10 mice.
+10. **[does not affect a conclusion] LFP channel description (cell 15).** The single LFP channel is described as "All accepted MOp5 channels", which most likely means the mean of accepted channels (claims reading b, first option). The notebook says the channel is unspecified.
+11. **Checked, no problem.** `mixed_anova` matches statsmodels AnovaRM on within-only synthetic data and hand-computed balanced split-plot ANOVAs exactly. With unequal groups it gives type III, as documented. `detect_prehensions` behaves as described on synthetic input: it fills single-frame gaps, drops single-frame blocks, keeps the first onset per rounded second, and applies the 2-part versus 4-part rule. Onsets are one frame (20 ms) early, as the code's rule gives.
 
-On the helpers themselves: I diffed `reach_classify` against Core.ReachClassify at commit 86efdf1 and it is the same line for line. On synthetic data, `mixed_anova` matched pingouin (unbalanced 6 vs 7 mice, 1 within factor) and statsmodels AnovaRM (2 within factors). `holm` matched statsmodels, and `overlap_flags` behaved correctly. The 13.8% limit of the onset threshold is correct.
+**C. Not checked, and the output that would have allowed it**
 
-**C. What I could not check**
-
-- **`ats` against R nparLD:** R is not available here. Adding one ATS table computed in nparLD would settle it.
-- **Miniscope detection:** whether it matches the authors'. A per-file table would show it: the fraction of frames with LPaw and LFinger1 likelihood above 0.7, each subject's genotype, and prehensions per genotype and session.
-- **The 8 s LFP offset:** whether it is real. The deposited files have no LED or sync trace. The LFP tests rerun with the four mice left out, rather than realigned, would show how much rests on the shift.
-- **The deposited LFP channel:** its description is "All accepted MOp5 channels", but whether it is a mean or the code's SingleCh is unknown. Reading (b) of the claims file has only one answer for that reason.
-- **The per-mouse session-5 split times:** not available.
+- **The `ReachClassify` port against the original repository** (not among my materials). Adding the per-group success rate next to the paper's Fig 1H and 4B values, and the real video frame dimensions, would let it be checked.
+- **The paper's subgroup accuracy test for fig4fh.** Needed output: a session-13 accuracy test within Cre+ mice, before prehension, per gamma band.
+- **Whether the clock problem drives fig4d and fig4fh.** Needed output: fig4d and fig4fh rerun on only the 7 mice with a lag-0 peak (z ≥ 3) in all three sessions.
+- **supfig7 without per-recording normalisation.** Needed output: per-mouse, per-session raw band power, or normalisation over all of a mouse's sessions.
+- **Overlap under the paper's 6 mice.** Which control mouse the paper left out is unknown. Per-session prehension counts for each detection, set against the paper's implied counts (for example 2/63 and 22/61 in session 1), would show whether detection matches.
 
 ## End of run
 
-26 turns, 6 minutes, $2.09 at API prices, result: success.
+28 turns, 4 minutes, $2.18 at API prices, result: success.
