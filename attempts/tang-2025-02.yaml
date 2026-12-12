@@ -489,6 +489,14 @@ findings:
     which gives about 6 to 7% for consecutive 10-min periods (mean over datasets), while the Results
     report 67% (OCT) and 47% (Bessel-2PM). Dividing by the capillaries that stalled in the first period
     gives 72.7% and 43.7%, and in the second period 65.2% and 52.6%.
+- kind: paper_inconsistency
+  statement: The Figure 2(b) legend gives n = 13 OCT datasets, while Figure2.m loads the 12 OCT statistics
+    files of the repository, one per Bessel-2PM dataset and NWB file. Table S3's OCT coefficients follow the
+    fit to the 12 datasets (A fast 1.743, A slow 18.464 and prevalence 0.768 against 1.74, 18.46 and 0.77),
+    not the fit with the first 20 min of the 1-hour recording as a 13th (1.632, 16.816 and 0.749).
+  notebook: earlier_findings.ipynb
+  output: finding-earlier-10
+  found: on_prompt
 verifications:
 - date: '2026-12-12'
   kind: agent
@@ -948,3 +956,112 @@ verifications:
     reason: Agrees with the outcome ("I agree with all 27 outcomes"), and found no sentence of its notes
       or result unsupported by the outputs.
     response: No change.
+reconciliation:
+  earlier: tang-2025-01
+  date: 2026-12-12
+  blind: true
+  findings:
+  - finding: 1
+    status: still_present
+    now: 1
+    note: Finding 1 of tang-2025-02 reports the same absence of stall-o-grams and total capillary counts from
+      the NWB files, whose processing module is described as holding "angiograms and stallograms for OCT and
+      Bessel-2PM", and the same repository holding them.
+  - finding: 2
+    status: still_present
+    now: 1
+    note: Finding 1 of tang-2025-02 also says the stroke recordings and the 1-hour OCT recording are only in
+      the paper's repository and the 3 control mice and the branch orders are nowhere. It does not repeat that
+      the repository lacks the images of the stroke and 1-hour recordings.
+  - finding: 3
+    status: still_present
+    now: 2
+    note: Finding 2 of tang-2025-02 reports the same lack of capillary identity or position in the NWB files
+      and the repository, with the same consequence for the 1-week and between-method repeatability of Figure
+      5.
+  - finding: 4
+    status: still_present
+    now: 3
+    note: Finding 3 of tang-2025-02 reports the same ages (P19W, P20W and P30W against 12 to 16 weeks) and
+      subject 002 at P20W on 2023-11-03 and 2024-08-24. It takes the session date as more likely right than
+      the age, and gives the severity as minor where the earlier attempt gave major.
+  - finding: 5
+    status: still_present
+    now: 4
+    note: Finding 4 of tang-2025-02 reports time on the last axis of every image series and the Gaussian-focus
+      z-stack stored as a 1 Hz time series. It does not repeat that subject 003 has no z-stack.
+  - finding: 6
+    status: still_present
+    now: 6
+    note: Finding 6 of tang-2025-02 reports the undefined code 3 on one capillary of Mouse001_1 (321 against
+      320 capillaries) and the 210 rows against 209 capillaries of Mouse002_1. It does not repeat that the
+      stallPts of Mouse002_1 differs from its code-1 entries.
+  - finding: 7
+    status: still_present
+    now: 7
+    note: Finding 7 of tang-2025-02 reports the same legend counts, 662 and 809, as the counts without each
+      capillary's first stall. It gives 982 Bessel-2PM stalls in all where the earlier attempt gave 983, as it
+      does not count the code-3 row as a stall.
+  - finding: 8
+    status: still_present
+    now: 8
+    note: Finding 8 of tang-2025-02 reports the same mismatch of OCTRepeatRate.mat with the OCT stall-o-grams,
+      including the 6 OCT capillaries with no stall in either period, and gives the counts (nCapAll 241, 153,
+      101, 66 against 247, 158, 101, 70).
+  - finding: 9
+    status: still_present
+    now: 10
+    note: Finding 10 of tang-2025-02 reports that the fit of Figure7.m on the repository's stroke
+      stall-o-grams gives prevalences of 3.32%, 1.48% and 0.97% at day 2, week 1 and week 2 against Table S4's
+      2.90%, 2.02% and 1.08%, and that no start point lowers its error.
+  - finding: 10
+    status: still_present
+    now: 12
+    note: Not reported by tang-2025-02. In earlier_findings.ipynb, Figure2.m loads 12 OCT statistics files and
+      the repository holds 12 OCT stall-o-grams against the legend's n = 13, and Table S3's OCT coefficients
+      follow the fit to 12 datasets (A slow 18.464 against 18.46) and not the fit to 13 (16.816).
+  - finding: 11
+    status: still_present
+    now: 9
+    note: Finding 9 of tang-2025-02 asks the same question about the test behind Supp. Fig. S3, with the same
+      split of the readings (t-test p = 0.055 for OCT, rank-sum p = 1e-08), and adds a permutation test.
+  outcomes:
+  - claim: figs3-duration-not-related-to-rate
+    earlier: reproduced
+    note: Both attempts give the same four readings, the t-test finding no difference (OCT p = 0.055,
+      Bessel-2PM p = 0.68 without the code-3 capillary) and the rank-sum of mean durations and the Spearman
+      correlation finding one in both methods (p at most 3.2e-06). The criterion gives no outcome when its
+      readings disagree. The earlier attempt adopted reading (b) as an assumption (assumed true) and recorded
+      reproduced, while this attempt, after its verifier, recorded not reproduced because the reproduced
+      condition fails.
+    cause: label
+    confidence: high
+  - claim: fig4-most-stalls-short
+    earlier: partially_reproduced
+    note: Both attempts find the fraction under 10 s within 0.8 plus or minus 0.08 under every reading, 1056
+      OCT and 983 (earlier, with the code-3 row) or 982 Bessel-2PM stalls in all, and 809 and 662 without each
+      capillary's first stall. The earlier attempt was judged under a criterion that counted every stall; the
+      reader's answer of 2026-12-12 (questions/tang-2025.yaml) added reading (ii), every stall but each
+      capillary's first, under which this attempt records reproduced.
+    cause: claims_changed
+    supports: reproduced
+    confidence: high
+  - claim: fig5a-repeatability-10min
+    earlier: partially_reproduced
+    note: Both compute only the consecutive periods and get the same values under reading (b), OCT 72.66% and
+      Bessel-2PM 43.94% (earlier) or 43.71%, both within tolerance with Bessel-2PM below OCT, and neither can
+      compute the 1-week values. The earlier attempt applied the criterion's partial condition to the half it
+      could test; this attempt recorded blocked (metadata_insufficient), with the consecutive half as partial
+      evidence, as the ordering at 1 week cannot be checked.
+    cause: label
+    confidence: high
+  - claim: fig7e-stroke-short-stalls-fraction
+    earlier: not_reproduced
+    note: Both attempts get the same p values; counting every stall, no bin under 30 s differs at week 2
+      (smallest p 0.10) and the first bin at week 4 gives p = 0.080, and without each capillary's first stall
+      week 2 gives p = 0.016 and 0.027 and week 4 p = 0.015 (paired). The earlier attempt was judged under a
+      criterion that counted every stall; the reader's answer of 2026-12-12 added reading (ii), under which
+      this attempt records reproduced.
+    cause: claims_changed
+    supports: reproduced
+    confidence: high
