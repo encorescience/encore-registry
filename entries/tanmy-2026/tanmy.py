@@ -159,6 +159,7 @@ def parse_prism(b: bytes) -> tuple[list[dict], list[dict]]:
             pk = val.get("peaks", {})
             aucs.append({"input": [x["title"] for x in s.get("inputSheets", [])],
                          "baseline": sm["baseline"], "totalArea": sm["totalArea"],
+                         "totalPeakArea": sm.get("totalPeakArea", np.nan),
                          "peakY": max([p["peakY"] for p in pk.values()], default=np.nan)})
     return sheets, aucs
 
@@ -310,6 +311,25 @@ def amplitude(y: np.ndarray, mode: str = "first", **kw) -> float:
     return float((np.max(y) - b) / b * 100)
 
 
+def total_area(x: np.ndarray, y: np.ndarray, base_mode: str = "first", n_first: int = 40) -> float:
+    """Variant: the area between the normalized trace and its baseline over the whole
+    recording, counting the parts below the baseline as positive (percent x minutes).
+    This is how GraphPad Prism computes the 'totalArea' of its area-under-curve analysis:
+    on the authors' own analyses it reproduces their totalArea (notebook,
+    fig1j-nmda-amplitude), whereas their 'totalPeakArea' is the area of the peak above
+    the baseline, as area() reading D2a. Not the paper's definition of the area."""
+    yb = y / baseline_value(y, base_mode, n_first) * 100 - 100
+    return float(np.trapezoid(np.abs(yb), x)) if len(yb) > 1 else 0.0
+
+
+def noise_amplitude(y: np.ndarray, n_first: int = 40) -> float:
+    """The amplitude measure (maximum over the baseline, %) applied to the pre-drug
+    frames alone: what noise gives before the drug arrives. Subtracted from the D1b
+    amplitude as a variant (verifier round 2, R3)."""
+    b = float(np.mean(y[:n_first]))
+    return float((np.max(y[:n_first]) - b) / b * 100)
+
+
 def area(x: np.ndarray, y: np.ndarray, base_mode: str = "first", end_mode: str = "cross",
          unit: str = "pct_min", n_first: int = 40) -> float:
     """Area under the normalized trace above the baseline, from response onset to the
@@ -383,6 +403,15 @@ def bath_table(recs: list[dict]) -> pd.DataFrame:
                "y_first": float(y[0]), "hash": trace_hash(y / y[0]),
                "x": x, "y": y}
         nb = N_BASE[k]
+        row["amp_noise"] = noise_amplitude(y, nb)
+        row["amp_pre_minus_noise"] = amplitude(y, "pre", n_first=nb) - row["amp_noise"]
+        for bm in ("first", "pre"):
+            row[f"area_total_{bm}"] = total_area(x, y, bm, nb)
+        # the authors' own Prism area-under-curve analysis of this sheet, where there is one
+        au = [a for _, b in r["prism"] for a in parse_prism(b)[1]
+              if s is not None and a["input"] and a["input"][0] == title and a["baseline"] < 200]
+        row["authors_totalArea"] = au[0]["totalArea"] if au else np.nan
+        row["authors_totalPeakArea"] = au[0]["totalPeakArea"] if au else np.nan
         for bm in ("first", "pre", "trace"):
             row[f"amp_{bm}"] = amplitude(y, bm, n_first=nb)
             for em in ("cross", "sd"):
@@ -503,7 +532,9 @@ def chart_events(v: np.ndarray, fs: float) -> dict:
     least 10 pulses lasting 4 to 6 s is a train, its frequency the pulse rate rounded to 10,
     50 or 100 Hz (kept when within a factor 1.3), and its pulse count 5 s times that
     frequency (Methods: 50, 250 and 500 pulses). Other groups of 10 or more pulses are
-    returned as rejected. An AP is an upward crossing of AP_THRESHOLD_MV (Methods) that
+    returned as rejected. For every group the median interval between pulses, the fraction
+    of intervals within 5% of it, and the intervals under half (an extra pulse) and over 1.5
+    times it (a missed pulse) are returned. An AP is an upward crossing of AP_THRESHOLD_MV (Methods) that
     starts after a pulse onset and before the next pulse (the last pulse: one interval) and
     is not the artifact; crossings within AP_REFRACTORY_MS are one AP. AP
     probability is APs over pulses. The main count ('ap_prob_shape', 'ap_prob') also counts a
@@ -531,9 +562,14 @@ def chart_events(v: np.ndarray, fs: float) -> dict:
         dur = (art[b] - art[a]) / fs
         rate = (n - 1) / dur if dur > 0 else np.inf
         f = min((10, 50, 100), key=lambda c: abs(np.log(rate / c)))
+        iv = np.diff(art[a:b + 1]) / fs * 1000
+        ivm = float(np.median(iv))
+        ivs = {"interval_ms_median": ivm,
+               "intervals_regular": float(np.mean(np.abs(iv / ivm - 1) < 0.05)),
+               "intervals_short": int((iv < 0.5 * ivm).sum()), "intervals_long": int((iv > 1.5 * ivm).sum())}
         if not 4.0 <= dur <= 6.0 or abs(np.log(rate / f)) > np.log(1.3):
             out["rejected"].append({"start_s": art[a] / fs, "duration_s": dur, "pulses_found": n,
-                                    "rate": rate})
+                                    "rate": rate, **ivs})
             continue
         p = art[a:b + 1]
         ends = np.r_[p[1:], p[-1] + int(fs / f)]
@@ -541,7 +577,7 @@ def chart_events(v: np.ndarray, fs: float) -> dict:
         kc = np.clip(k, 0, None)
         in_train = (k >= 0) & (up < ends[kc])
         row = {"freq": f, "rate": rate, "start_s": p[0] / fs, "duration_s": dur,
-               "pulses_found": n, "pulses": 5 * f,
+               "pulses_found": n, "pulses": 5 * f, **ivs,
                "artifact_crossings_per_pulse": int((in_train & (up - p[kc] < BLANKS_MS[0] * fs / 1000)).sum()) / n}
         for w in BLANKS_MS:
             row[f"ap_prob_b{w}"] = int((in_train & (up - p[kc] >= w * fs / 1000)).sum()) / (5 * f)

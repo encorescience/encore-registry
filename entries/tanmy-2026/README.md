@@ -38,9 +38,11 @@ reasoning and the differences from the paper's method.
 The amplitude and area are measured from the mean of the first 40 frames (20 for DHPG), an
 assumption: the paper normalizes to the "initial response" and does not say over which frames, but
 its Table 1 baselines are exactly these means in the example ROIs; the notebook also shows the
-first frame and an onset estimated from each trace. In the whole-cell recordings the stimulus
-artifacts themselves cross the -20 mV threshold in most cells; they are told from APs by their
-abrupt end, a rule that matches the authors' own artifact-blanked copies of three recordings.
+first frame and an onset estimated from each trace. In the whole-cell recordings a -20 mV
+crossing falls within 0.3 ms of the pulse onset at most pulses in 143 of 248 trains; such a
+crossing is counted as an AP unless it ends abruptly, as the artifact does, a rule that matches the
+authors' own artifact-blanked copies of three recordings. Whether these early crossings are APs
+cannot be settled from the data, and counts that drop them are shown.
 The dandiset files several identical traces under different animals, agonists or ages, and many
 stimulation response windows under more than one animal; each recording is counted once, and the
 files as deposited are shown as a variant. The record, with
@@ -51,11 +53,13 @@ Checks made: counts by agonist, age and kind against the paper; frame intervals 
 against the Methods (3 s and 1 s); trace lengths against the movie frame counts; duplicate traces
 and windows; subject identifiers against the authors' folder names and dates of birth; the
 stimulus trains in the whole-cell recordings against the Methods' 5-s trains at 10, 50 and 100 Hz;
-the areas and peaks computed here against the authors' Prism results; and the AP counts against
+the areas and peaks computed here against the authors' Prism results (the area here matches
+their peak area, 'totalPeakArea', in 64 of 72 sheets within 10%; their 'totalArea' counts the area
+below the baseline over the whole recording and is shown as a variant); and the AP counts against
 the authors' artifact-blanked copies of three recordings.
 No file records drug or stimulus times, so the clock of these events could not be checked.
 
-- `reproduce_tanmy_2026.ipynb`: the analysis. It takes about eight minutes, most of it streaming
+- `reproduce_tanmy_2026.ipynb`: the analysis. It takes about ten minutes, most of it streaming
   the analysis files and the whole-cell recordings.
 - `tanmy.py`: listing and streaming the files, reading the embedded Prism projects and Excel
   workbooks, choosing each recording's trace, the amplitude and area measures, the statistics of
