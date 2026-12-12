@@ -1,7 +1,7 @@
 #!/bin/bash
 # One attempt on one paper, start to finish, run from a clone of the repository:
 #
-#   tools/runner/chain.sh PAPER|DATASET [VERSION]      (tingley-2021; or 000147, DANDI:000147, <archive>:<id>)
+#   tools/runner/chain.sh PAPER|DATASET [VERSION] [--read-claims]   (tingley-2021; or 000147, DANDI:000147, <archive>:<id>)
 #
 # Records are by paper (docs/paper-first.md). Given a dataset, the chain makes its paper match first, which lists
 # the dataset for its paper (merge_match.sh), and goes on under the paper's key; given a paper, it starts from
@@ -16,8 +16,9 @@
 # and their revisions, a third round when the last revision proposed changes, and for a repeat attempt the
 # reconcile step, which compares it with the attempt before it. Then it records and merges the attempt. A
 # claims file whose check says it is not ready stops the chain, for a
-# person to look at. A repeat attempt on a new version of the dataset (VERSION given) keeps the
-# claims file, unless the earlier attempt is deprecated. Picks up where an earlier chain stopped: roles
+# person to look at. A repeat attempt keeps the paper's claims file, whether or not a VERSION is
+# given, unless the earlier attempt is deprecated, the file does not cover the paper's datasets, or the
+# chain is asked to read them again (--read-claims). Picks up where an earlier chain stopped: roles
 # committed since the attempt began ($RUNNER_STATE/attempt-<dataset>), on its branch or already on main,
 # are skipped, and a run of the next role that is still going is waited for. When a new attempt starts, a
 # branch already merged into main belongs to an earlier attempt and is deleted first, so the attempt
@@ -62,6 +63,14 @@
 # and revision. It skips the reconcile step and the finish: the branch is never merged, main and the site do not
 # change, and the last line printed is "<paper> REPLICATE <replicate> DONE". tools/replicates.py compares them.
 set -uo pipefail
+# --read-claims, anywhere among the arguments (or READ_CLAIMS=1): read the paper's claims again even though main
+# has a claims file, as after a change of model or of the reader's instructions. A run request asks for it with
+# its "Claims" answer (tools/runner/run_requests.py next).
+READ_CLAIMS=${READ_CLAIMS:-}
+kept_args=()
+for arg in "$@"; do if [ "$arg" = --read-claims ]; then READ_CLAIMS=1; else kept_args+=("$arg"); fi; done
+[ ${#kept_args[@]} -gt 0 ] || { echo "usage: chain.sh PAPER|DATASET [VERSION] [--read-claims]"; exit 2; }
+set -- "${kept_args[@]}"
 VERSION=${2:-}
 STATE=${RUNNER_STATE:-/tmp}
 here=$(cd "$(dirname "$0")" && pwd)
@@ -380,6 +389,7 @@ if [ -z "$recorded" ] && [ -z "$REPLICATE" ] && [ "${SIBLINGS:-1}" != 0 ]; then
 fi
 deprecated=$(python "$here/describe.py" deprecated "$d")
 on_main=$(python "$here/describe.py" claims-ready "$d")
+kept=$(python "$here/describe.py" claims-kept "$d")
 if [ -n "$recorded" ]; then
   :   # the claims are the ones the attempt tested
 elif [ -n "$REPLICATE" ]; then
@@ -389,13 +399,15 @@ elif [ -n "$REPLICATE" ]; then
     rm -f "$mark"; end "$d STOPPED: a replicate needs the paper's claims file on main and an attempt not deprecated"; exit 1
   fi
   log "replicate $REPLICATE: the claims on main"
-elif [ "$on_main" = true ] && [ "$deprecated" != true ] && ! is_done claims; then
+elif [ "$READ_CLAIMS" != 1 ] && [ "$on_main" = true ] && [ "$deprecated" != true ] && ! is_done claims; then
   log "main has checked claims; skipping the claims and their check"
   [ "${CLAIMS_ONLY:-}" = 1 ] && { rm -f "$mark"; end "$d CLAIMS MERGED (already on main)"; exit 0; }
-# A chain given a version keeps the paper's claims file: it is a repeat attempt on a new version of the dataset.
-# A first attempt has none to keep, whether or not a version was named (costabile-2023 on 2026-11-25: four run
-# requests named their published versions, the claims were never read, and the author found nothing to test).
-elif [ -z "$VERSION" ] || [ "$deprecated" = true ] || ! git cat-file -e "origin/main:claims/$d.yaml" 2>/dev/null; then
+# The claims are the paper's, not a dataset version's: a new attempt tests the claims file main has, whether or
+# not a version was named, and reads the claims only when main has none it can use (no file, one that does not
+# cover each of the paper's datasets, one whose check said it is not ready), the earlier attempt is deprecated, or
+# the chain was asked to (--read-claims). A first attempt has none to keep (costabile-2023 on 2026-11-25: four run requests named their published
+# versions, a version then meant "keep the claims", and the author found nothing to test).
+elif [ "$READ_CLAIMS" = 1 ] || [ "$kept" != true ] || [ "$deprecated" = true ]; then
   step claims
   fetch
   # The reader writes no claims file when the paper's text is not enough to read them from (a missing
