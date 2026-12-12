@@ -634,6 +634,9 @@ claims:
   criterion: Midbrain and hindbrain units of the tactile task assigned to areas in the Allen CCF;
     single-neuron latency of the opening comment, go-up cells. Reproduced when each of NLL, PRN,
     MGB and PPN/MRN has at least one cell with latency < 15 ms; counts per area reported.
+  data: with_labels
+  depends_on:
+  - ccf-coordinates-link
 - id: figs5d-ppn-fast-fraction
   statement: In PPN/MRN, 4.5% of neurons are go-up cells with latency under 15 ms and 0.15% are
     go-down cells.
@@ -648,8 +651,10 @@ claims:
     value: 0.15
     tolerance: 0.015
     unit: percent
+  data: with_labels
   depends_on:
   - fig5a-fast-go-responses
+  - ccf-coordinates-link
   criterion: As fig5a, over PPN/MRN cells with at least 40 correct trials of each direction.
     Whether the < 15 ms bound applies to go-down cells is open; readings, go-down cells with
     latency < 15 ms, and all go-down cells. Reproduced when both are within tolerance under one
@@ -973,13 +978,22 @@ claims:
     silencing.
   source: Results, Perturbation of thalamus-projecting PPN/MRN neurons blocks movement initiation,
     paragraph 2; Figure S8C
-  quote: Even after the end of the perturbation, mice showed reduced licks ( Figure S8C )
+  quote: Even after the end of the perturbation, mice showed reduced licks ( Figure S8C ). Thus,
+    unlike PT lower silencing in which mice licked after silencing ( Figure 2B ), mice behaved as if
+    there was no Go cue.
   depends_on:
   - fig7b-perturbation-blocks-licks
-  criterion: Figure S8C is a lick raster; the paper gives no measure or test. Reading (written
-    here), proportion of trials with a first lick after the laser ends (T_go + 0.6 s) up to
-    T_go + 1.5 s, control against perturbation, early-lick trials excluded; hierarchical
-    bootstrap. Reproduced when lower in perturbation trials at p < 0.05.
+  criterion: Figure S8C is a lick raster of the CamKII+ animals ("All data in Figure S8 except G is
+    based on animals injected with AAV retro -CamKII-Cre in the thalamus", n = 4 mice, 0.25 and
+    1 mW); the paper gives no measure or test. Control against perturbation trials, CamKII+
+    sessions, early-lick trials excluded (Methods, Behavioral analysis). Readings (written here),
+    (a) proportion of trials with any lick after the laser ends, in (T_go + 0.6 s, T_go + 1.5 s);
+    (b) proportion of trials with a lick by T_go + 1.5 s, the response window ("Trials in which
+    mice did not lick within 1.5 seconds after the Go cue ('no response' trials)", Behavioral
+    task), which, with licks blocked during the laser, counts licks made after it. Hierarchical
+    bootstrap, null that the proportion in perturbation trials is the same or higher than in
+    control (as Figure 2C). Reproduced when lower in perturbation trials at p < 0.05 under one
+    reading.
 - id: fig7c-ppn-cells-perturbed
   statement: Among PPN/MRN cells with Go cue latency under 50 ms, stGtACR1 perturbation excites 23
     of 45 time-locked to the laser and silences 13 of 45, and the Go cue response is abolished in
@@ -1092,6 +1106,26 @@ claims:
   criterion: Amplitude and phase of mean spike activity at 40 Hz by FFT during the perturbation, for
     the 45 PPN/MRN and 44 ALM cells of Figure 7C (Figure S8F legend). Reading, the median 40 Hz
     amplitude increase over control is larger in PPN/MRN than in ALM (two-sided ranksum).
+- id: ccf-coordinates-link
+  kind: link
+  statement: The x, y and z values the dandiset gives each midbrain unit are Allen CCFv3 coordinates
+    in micrometres (x anterior-posterior, y medial-lateral, z dorsal-ventral), the recording sites
+    the paper estimated from CM-DiI tracks, so that units can be assigned to the paper's areas with
+    the CCFv3 annotation volume (2017 release, Allen Institute).
+  source: STAR Methods, Histology analysis
+  quote: Tips of the probe tracks were annotated manually and transformed into the Allen CCF to
+    estimate recording sites
+  data: with_labels
+  criterion: Added by the author (protocol, author step 1.4). Units are matched to areas by looking
+    up their coordinates in the CCFv3 annotation volume at 25 um; the paper's areas are the Allen
+    structures PPN and MRN (PPN/MRN), NLL, PRNr and PRNc (PRN), MG (MGB), SCs and SCm (SC) and SNr,
+    with their descendants. Reproduced when at least 90% of midbrain units with coordinates fall
+    inside the brain, the units of the PPN/MRN-targeted sessions (PPN recordings and the Syn+ and
+    CamKII+ perturbation sessions) fall in PPN/MRN more often than in any other of these areas,
+    the SC recording sessions hold SC units, and the number of NLL units with at least 40 correct
+    trials per direction is within 10% of the paper's 23 (Methods, Coding direction analysis,
+    paragraph 3); partially reproduced when the placement holds and the count does not; not
+    reproduced otherwise.
 checks:
 - date: 2026-12-08
   kind: agent
