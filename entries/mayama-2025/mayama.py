@@ -30,6 +30,24 @@ Where each parameter comes from:
 - IQR: numpy percentiles 25 and 75 with linear interpolation, as utils.iqr of
   the paper's code (claims file, M4).
 - Meta-analysis: a transcription of utils.forest_plot (claims file, M8).
+- PhiR: a vectorised transcription of calculate_pairwise_Phi_R in Fig4.py
+  (claims file, M5); checked against the per-pair loop in the notebook.
+- Complexes: a transcription of HPC.m and coreness.m of
+  github.com/JunKitazono/BidirectionallyConnectedCores at commit 133c7edb
+  (claims file, M6). HPC.m splits the graph by its minimum cut and recurses on
+  both sides down to single vertices; every split set is a candidate, a
+  candidate is a complex when its min-cut weight exceeds that of every
+  ancestor, and a main complex is a complex with no complex below it. For a
+  symmetric matrix HPC.m uses the Nagamochi-Ibaraki minimum cut of LEMON, with
+  each undirected edge weighted once by W(i, j); here the minimum cut is the
+  Stoer-Wagner algorithm, which finds a cut of the same (minimum) weight. Where
+  several cuts tie, the two may split differently: a standard choice that the
+  notebook checks against the paper's Source Data. Phi_mc of a graph is the
+  largest min-cut weight of its main complexes, and the main complex reported
+  is that one; Phi_mc and coreness are divided by n(n - 1)/2 and the
+  main-complex size by n (Fig4.py).
+- Negative PhiR (claims file, open detail C): reading (a) the weights as
+  computed, reading (b) negative weights set to 0.
 """
 from __future__ import annotations
 
@@ -40,7 +58,9 @@ import urllib.request
 from concurrent.futures import ProcessPoolExecutor
 
 import h5py
+import numba
 import numpy as np
+from threadpoolctl import threadpool_limits
 import remfile
 import scipy.stats as st
 
@@ -105,6 +125,8 @@ def read_header(asset_id):
             session_start_time=_str(f["session_start_time"][()]),
             subject_id=_str(f["general/subject/subject_id"][()]),
             subject_description=_str(f["general/subject/description"][()]),
+            subject_age=_str(f["general/subject/age"][()]),
+            subject_age_reference=_str(f["general/subject/age"].attrs.get("reference", "")),
             n_electrodes=int(e["id"].shape[0]),
             n_stim_electrodes=int(np.sum(e["group_name"][:].astype(str) == "stim_array")),
             n_units=int(u["id"].shape[0]),
@@ -167,7 +189,6 @@ def read_session(asset_id, psth=True):
         stim_xy=np.stack([ex[egroup == "stim_array"], ey[egroup == "stim_array"]], 1),
         # spikes before the first trial and after the last trial's 1 s
         n_pre=int(np.sum(~ok)),
-        # spikes 0 to 10 ms after the start (stimulation artefact period)
     )
     if psth:
         inp = ok & (dt >= 0) & (dt < PSTH_MS)
@@ -415,15 +436,17 @@ def group_assets(assets, gap_hours=1.0):
     return groups
 
 
-# ---------------------------------------------------------------- PhiR (timing only)
+# ---------------------------------------------------------------- PhiR, complexes and coreness
 
 TAUS = [1, 2, 4, 8, 16, 32, 64]   # ms, Methods 5.8
 
 
 def spike_series(asset_id, electrodes_channel_ids, n_bins=290):
     """1 ms spike counts from 10 to 300 ms after each trial start for the given
-    electrodes (by channel id): electrodes x 256 x 290 (Methods 5.7)."""
+    electrodes (by channel id): electrodes x 256 x 290 (Methods 5.7), the
+    trial states and the file's identifier."""
     with open_nwb(asset_id) as f:
+        ident = _str(f["identifier"][()])
         start = f["intervals/trials/start_time"][:]
         s = f["intervals/trials/s"][:]
         ch = f["units/channel_id"][:]
@@ -439,7 +462,7 @@ def spike_series(asset_id, electrodes_channel_ids, n_bins=290):
         d = t[ok] - start[k[ok]] - WIN[0]
         m = (d >= 0) & (d < n_bins)
         np.add.at(out[i], (k[ok][m], np.floor(d[m]).astype(int)), 1)
-    return out, states_of(s)
+    return out, states_of(s), ident
 
 
 def _mi(p):
@@ -542,3 +565,171 @@ def phi_r_pair_loop(series, tau, i, j):
     p4 = p.reshape(2, 2, 2, 2)
     a = _mi(p4.sum((1, 3))); b = _mi(p4.sum((0, 2))); c = _mi(p4.sum((1, 2))); d = _mi(p4.sum((0, 3)))
     return whole - a - b + min(a, b, c, d)
+
+
+@numba.njit(cache=False)
+def min_cut(W):
+    """Global minimum cut of a symmetric weight matrix (Stoer-Wagner, O(n^3)).
+    Returns the cut weight and a boolean mask of one side."""
+    n = W.shape[0]
+    A = W.copy()
+    label = np.arange(n)
+    alive = np.ones(n, np.bool_)
+    best_w = np.inf
+    best_mask = np.zeros(n, np.bool_)
+    for phase in range(n - 1):
+        w = np.zeros(n)
+        inA = np.zeros(n, np.bool_)
+        prev = -1
+        last = -1
+        cut = 0.0
+        for step in range(n - phase):
+            sel = -1
+            bw = -np.inf
+            for v in range(n):
+                if alive[v] and not inA[v] and w[v] > bw:
+                    bw = w[v]
+                    sel = v
+            inA[sel] = True
+            prev = last
+            last = sel
+            cut = bw
+            for v in range(n):
+                if alive[v] and not inA[v]:
+                    w[v] += A[sel, v]
+        if cut < best_w:
+            best_w = cut
+            best_mask = label == last
+        for v in range(n):
+            A[prev, v] += A[last, v]
+            A[v, prev] = A[prev, v]
+        A[prev, prev] = 0.0
+        alive[last] = False
+        for v in range(n):
+            if label[v] == last:
+                label[v] = prev
+    return best_w, best_mask
+
+
+def hpc(W):
+    """Complexes of the graph W by hierarchical partitioning, as HPC.m.
+
+    Returns the candidates (vertex index arrays), their min-cut weights,
+    boolean flags for complexes and main complexes, and the size of the
+    smaller side of each candidate's cut."""
+    n = len(W)
+    verts, wmc, parent, small = [], [], [], []
+    stack = [(np.arange(n), -1)]
+    while stack:
+        v, par = stack.pop()
+        if len(v) < 2:
+            continue
+        w, mask = min_cut(np.ascontiguousarray(W[np.ix_(v, v)]))
+        idx = len(verts)
+        verts.append(v); wmc.append(w); parent.append(par)
+        small.append(min(mask.sum(), (~mask).sum()))
+        stack.append((v[mask], idx))
+        stack.append((v[~mask], idx))
+    m = len(verts)
+    tmax = np.zeros(m); is_c = np.zeros(m, bool); is_main = np.zeros(m, bool)
+    mrac = np.zeros(m, int)
+    for i in range(m):           # parents come before their children
+        p = parent[i]
+        if p < 0:
+            tmax[i] = wmc[i]; is_c[i] = True; is_main[i] = True; mrac[i] = i
+        elif wmc[i] > tmax[p]:
+            tmax[i] = wmc[i]; is_c[i] = True
+            is_main[mrac[p]] = False; is_main[i] = True; mrac[i] = i
+        else:
+            tmax[i] = tmax[p]; mrac[i] = mrac[p]
+    return verts, np.array(wmc), is_c, is_main, np.array(small)
+
+
+def complex_summary(W):
+    """Phi_mc (the largest min-cut weight of the main complexes), the vertices
+    of that main complex, and the coreness of each vertex (coreness.m: the
+    largest min-cut weight of the complexes holding it, 0 if none), all
+    unnormalised; and the number of minimum cuts made."""
+    verts, wmc, is_c, is_main, small = hpc(W)
+    n = len(W)
+    mains = np.flatnonzero(is_main)
+    top = mains[np.argmax(wmc[mains])]
+    inside = np.zeros(n, bool); inside[verts[top]] = True
+    core = np.zeros(n)
+    for i in np.flatnonzero(is_c):
+        core[verts[i]] = np.maximum(core[verts[i]], wmc[i])
+    return dict(phi=float(wmc[top]), inside=inside, coreness=core, n_cuts=len(verts),
+                n_complexes=int(is_c.sum()), n_main=int(is_main.sum()),
+                first_cut_smaller_side=int(small[0]), share_single_vertex_cuts=float(np.mean(small == 1)))
+
+
+def phi_session(asset_id, channel_ids, blas_threads=1):
+    """PhiR graphs at the 7 scales of one session (stimulated trials only,
+    M5) and their complexes under readings (a) and (b) of open detail C.
+    Reading (b) is computed only when the graph has a negative weight;
+    otherwise it equals (a). Returns per-scale arrays and timings. Run in
+    parallel, so linear algebra is limited to `blas_threads` threads."""
+    with threadpool_limits(blas_threads):
+        return _phi_session(asset_id, channel_ids)
+
+
+def _phi_session(asset_id, channel_ids):
+    import time as _t
+    t0 = _t.time()
+    ser, stt, ident = spike_series(asset_id, channel_ids)
+    ser = ser[:, stt != 0]
+    t_read = _t.time() - t0
+    n = len(channel_ids)
+    out = dict(identifier=ident, phi_a=np.zeros(7), phi_b=np.zeros(7), inside_a=np.zeros((7, n), bool),
+               inside_b=np.zeros((7, n), bool), core_a=np.zeros((7, n)), core_b=np.zeros((7, n)),
+               neg_frac=np.zeros(7), neg_sum=np.zeros(7), n_cuts=np.zeros(7, int),
+               n_complexes=np.zeros(7, int), t_phir=0.0, t_hpc=0.0, t_read=t_read)
+    iu = np.triu_indices(n, 1)
+    for j, tau in enumerate(TAUS):
+        t1 = _t.time()
+        P = phi_r_matrix(ser, tau)
+        out["t_phir"] += _t.time() - t1
+        neg = P[iu] < 0
+        out["neg_frac"][j] = neg.mean()
+        out["neg_sum"][j] = -P[iu][neg].sum()
+        t1 = _t.time()
+        ca = complex_summary(P)
+        cb = complex_summary(np.clip(P, 0, None)) if neg.any() else ca
+        out["t_hpc"] += _t.time() - t1
+        for r, c in (("a", ca), ("b", cb)):
+            out["phi_" + r][j] = c["phi"]; out["inside_" + r][j] = c["inside"]
+            out["core_" + r][j] = c["coreness"]
+        out["n_cuts"][j] = ca["n_cuts"]; out["n_complexes"][j] = ca["n_complexes"]
+    return out
+
+
+def phi_experiment(asset_ids, channel_ids, workers=4):
+    """phi_session over the sessions of one experiment, in parallel, in order
+    of the session number in the identifiers."""
+    with ProcessPoolExecutor(workers) as pool:
+        out = list(pool.map(phi_session, asset_ids, [channel_ids] * len(asset_ids)))
+    return sorted(out, key=lambda d: parse_identifier(d["identifier"])[1])
+
+
+def electrode_iqr(counts, state):
+    """Electrode IQR (M4): per session, the IQR of each electrode's evoked
+    count over the trials of each state, averaged over the 4 states.
+    counts: sessions x trials x electrodes; returns sessions x electrodes."""
+    return np.mean([iqr(counts[:, state == s, :].astype(float), axis=1) for s in range(4)], 0)
+
+
+def neg_phir_session(asset_id, channel_ids, blas_threads=2):
+    """Fraction of negative PhiR among the pairs at each of the 7 scales for
+    one session (open detail C), and the time taken."""
+    with threadpool_limits(blas_threads):
+        return _neg_phir_session(asset_id, channel_ids)
+
+
+def _neg_phir_session(asset_id, channel_ids):
+    import time as _t
+    t0 = _t.time()
+    ser, stt, ident = spike_series(asset_id, channel_ids)
+    ser = ser[:, stt != 0]
+    iu = np.triu_indices(len(channel_ids), 1)
+    fr = [float((phi_r_matrix(ser, tau)[iu] < 0).mean()) for tau in TAUS]
+    return ident, np.array(fr), _t.time() - t0
