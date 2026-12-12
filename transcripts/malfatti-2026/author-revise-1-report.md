@@ -1,25 +1,25 @@
-I've finished the round-1 revision. The final `python tools/entry.py all entries/malfatti-2026` passed: 0 check errors, and the notebook ran in 7.3 min with 4.0 GB peak memory. All conclusions now match the new numbers, and the record passes the attempt schema.
+I've revised the attempt for every point in the round-1 report and re-run it with `python tools/entry.py all entries/malfatti-2026`. It passes in 13 minutes, and every number in the conclusions comes from the final run. The record validates against the schema and the entry check reports 0 errors. Nothing is committed.
 
 **Outcome changes**
-- **fig4fh-gamma-session13:** partially reproduced → not reproduced, as the verifier gave it. I dropped the "realigned" reading (moving four mice's prehension onsets by about 8 s) because the verifier is right that it is circular and confounded with genotype. All LFP claims are now judged on the files as deposited, where neither gamma genotype effect holds (low gamma p 0.17 to 0.40, high gamma p 0.14 to 0.19). The `assumed` flag is removed.
-- **The 21 imaging claims:** the reason changes from `too_large` to `data_missing`. No traces or cells are deposited, and the paper does not give the CNMF-E parameters or the cell-matching threshold needed to derive them again.
-- Every other outcome is unchanged.
+- **fig4fh-gamma-session13: partially reproduced → not reproduced**, marked as resting on an assumption. The verifier's point that 4 of the 6 control mice have tracking and LFP on different clocks turned out to decide the claim:
+  - In session 13, those four controls have the lowest gamma power around the tracking's prehension onsets (low gamma 0.29 to 0.80, mean 0.61).
+  - The two controls whose clocks match are level with the Cre+ mice (1.15 against 1.17).
+  - Keeping only files whose clocks are shown to match (5 Cre+, 2 controls), the genotype effect fails in all 8 readings the claims file names (low gamma difference 0.016).
+  - On the files' clock it would be partially reproduced. With a normalisation over each mouse's sessions, which I've asked a reader about (below), it would also be partially reproduced on the matched files.
+  - The paper's own accuracy test (Cre+ mice, before prehension) also fails, with p of at least 0.06.
+- The other 33 outcomes are unchanged.
 
-**What I added or corrected**
-- **Leaving out the four offset mice:** this is now a variant for every LFP claim, as the verifier asked. It gives the same outcomes. The realigned reading is still shown, only for comparison.
-- **fig4d-theta-genotype:** the notes now say the outcome rests on the criterion's choice of test. The rank-based test alone would give a theta genotype p below 0.05 in 4 of the 6 deposited readings.
-- **Miniscope tracking table:** added the per-file table the verifier asked for. The left paw and its first finger are both well tracked in a median of only 0.2% of frames, against 1.4% and 2.4% in the other two groups. The median file has 9.7 prehensions per 10 min, against 66.8 and 117.2. The prehension-overlap claim also has a new variant leaving out 67109 (38% of all prehensions), plus results per mouse and averaged over mice. It stays partially reproduced, and its notes now say the failing magnitudes may come from poor detection.
-- **Session numbering:** behaviour sessions after 5 are now renumbered +1, as the paper's code does. No test changes.
-- **Session 5 split:** the data check now prints the tracking start time (0 s in all 13 session-5 files), and a new deviation records that the code's per-mouse split times are not public.
-- **Start dates:** the "dated December 2021" wording is gone. 65 of the 66 LFP files give a start time of 23:59:5x on the last day of a month, which looks like a placeholder. This is a new minor finding, added at the end.
-- **Smaller points:** I noted that the "before" and "during" windows overlap in time, and that the duplicated-session variant only reproduces the paper's degrees of freedom.
-- **The 8 s offset finding:** downgraded from critical to major. The files hold no sync trace, so the offset is consistent with the data but not shown.
-- **Records:** added the round-1 `verifications` block, with the verifier's reasons and my responses. I also updated the README and the notebook summary.
+**Added or corrected**
+- **Statistics:** the paper's ANOVA-type statistic is now computed as the R package nparLD does, in place of the ANOVA on ranks. I checked it against paired and Welch t on ranks, which it equals in those designs. Shapiro's test now runs on both the raw values and the model's residuals, since the paper doesn't say which.
+- **Clock:** a third clock reading keeps only the files whose clocks match. The notes say that the realigned variant leaves three of the four offset controls unshifted in session 13.
+- **Normalisation:** a normalisation over all of a mouse's sessions, plus absolute power, as the verifier asked. supfig7 has no significant genotype × session interaction under either. I added the question to the new `questions/malfatti-2026.yaml`; the claims file is unchanged.
+- **fig4fh mouse count:** a variant with the 10 mice the paper's F(1,8) implies.
+- **Video frame size:** a variant classifying prehensions with an 800 × 1080 frame, since tracked positions never pass x = 795, plus success rates per group under both frame sizes. No outcome changes. This is a new minor finding.
+- **prehension-overlap:** the counts implied by the paper's percentages, against ours. The notes now say the ordering rests largely on sub-67109.
+- **Text and record:** the LFP channel description, the session 5 split and the before/during window overlap are now stated as deviations. The clock finding now quotes the dandiset's description ("timestamps aligned across modalities") and gives its effect on the gamma genotype contrast. I updated the README, the summary and the helper docstrings, recorded round 1 under `verifications`, and added retries to the archive download request after one run failed on a storage timeout.
 
-**What I did not do**
-- I did not check the rank-based test against R's nparLD, because R is not installed here.
-- Nothing can settle which 6 miniscope mice the paper used, whether the 8 s offset is real, what the LFP channel holds, or the per-mouse split times. Neither the paper nor the files say.
-- I added no reader questions, because the verifier reported no misreading of the claims file.
-- I left `runtime_minutes: 11` in `entry.yaml`, since changing it would force another full run.
-- Some dotfiles (`.bashrc`, `.profile` and others) and `scripts/` appeared untracked at the repository root. I didn't create them; they look like sandbox artefacts, so I left them alone.
-- Nothing is committed.
+**Not done, and why**
+- fig4d (theta genotype) can't be tested on matched-clock files: only one control has matching clocks in all three sessions. It isn't reproduced on any clock either way.
+- The paper's per-mouse session 5 split times and the real video frame size aren't public, so I couldn't add them.
+- The paper gives success rates only in Figures 1H and 4B, so there are no numbers to compare ours with.
+- I couldn't check the prehension-classification port against the paper's repository in this run.

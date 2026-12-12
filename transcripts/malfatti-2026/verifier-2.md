@@ -1,4 +1,4 @@
-# malfatti-2026 · verifier-2 · run 45957996465
+# malfatti-2026 · verifier-2 · run 48880092619
 
 Model `claude-opus-5-5`, Claude Code 2.1.284, permission mode `default`. Tools: `Task`, `Bash`, `DesignSync`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
 
@@ -9,140 +9,138 @@ cd  ls -la; ls paper docs 2>/dev/null; cat round-1-report.md
 ```
 
 ```
-total 344
-drwxr-xr-x 6 runner runner    4096 Nov 27 07:38 .
-drwxr-xr-x 8 runner runner    4096 Nov 27 07:38 ..
-crw-rw-rw- 1 nobody nogroup   1, 3 Nov 27 07:22 .bash_profile
-crw-rw-rw- 1 nobody nogroup   1, 3 Nov 27 07:22 .bashrc
-drwxr-xr-x 5 runner runner    4096 Nov 27 07:38 .claude
--rw-r--r-- 1 runner runner       0 Nov 27 07:37 .env
--rw-r--r-- 1 runner runner       0 Nov 27 07:37 .env.development
--rw-r--r-- 1 runner runner       0 Nov 27 07:37 .env.development.local
--rw-r--r-- 1 runner runner       0 Nov 27 07:37 .env.local
--rw-r--r-- 1 runner runner       0 Nov 27 07:37 .env.production
--rw-r--r-- 1 runner runner       0 Nov 27 07:37 .env.production.local
--rw-r--r-- 1 runner runner       0 Nov 27 07:37 .env.test
--rw-r--r-- 1 runner runner       0 Nov 27 07:37 .env.test.local
-drwx------ 2 runner runner    4096 Nov 27 07:38 .git
-crw-rw-rw- 1 nobody nogroup   1, 3 Nov 27 07:22 .gitconfig
-crw-rw-rw- 1 nobody nogroup   1, 3 Nov 27 07:22 .github
--rw-r--r-- 1 runner runner       0 Nov 27 07:37 .gitmodules
-crw-rw-rw- 1 nobody nogroup   1, 3 Nov 27 07:22 .idea
-crw-rw-rw- 1 nobody nogroup   1, 3 Nov 27 07:22 .mcp.json
-[... 71 more lines not kept]
+total 468
+drwxr-xr-x 6 runner runner    4096 Dec 11 22:05 .
+drwxr-xr-x 8 runner runner    4096 Dec 11 22:05 ..
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec 11 21:23 .bash_profile
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec 11 21:23 .bashrc
+drwxr-xr-x 5 runner runner    4096 Dec 11 22:05 .claude
+-rw-r--r-- 1 runner runner       0 Dec 11 22:05 .env
+-rw-r--r-- 1 runner runner       0 Dec 11 22:05 .env.development
+-rw-r--r-- 1 runner runner       0 Dec 11 22:05 .env.development.local
+-rw-r--r-- 1 runner runner       0 Dec 11 22:05 .env.local
+-rw-r--r-- 1 runner runner       0 Dec 11 22:05 .env.production
+-rw-r--r-- 1 runner runner       0 Dec 11 22:05 .env.production.local
+-rw-r--r-- 1 runner runner       0 Dec 11 22:05 .env.test
+-rw-r--r-- 1 runner runner       0 Dec 11 22:05 .env.test.local
+drwx------ 2 runner runner    4096 Dec 11 22:05 .git
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec 11 21:23 .gitconfig
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec 11 21:23 .github
+-rw-r--r-- 1 runner runner       0 Dec 11 22:05 .gitmodules
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec 11 21:23 .idea
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec 11 21:23 .mcp.json
+[... 63 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  cat README.md; head -50 malfatti-2026.yaml; echo ----; cat malfatti-2026-01.yaml
+cd  head -50 malfatti-2026.yaml; echo ----; cat malfatti-2026-02.yaml; echo ----; cat README.md
 ```
 
 ```
 <persisted-output>
-Output too large (59.5KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work--temp-work/33d7ee1d-6727-4e2f-8be4-a91f90114a59/tool-results/b1bf62727.txt
+Output too large (65.4KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work--temp-work/c3042d51-f360-465a-b84c-a72e71d67294/tool-results/b3nu3pj65.txt
 
 Preview (first 2KB):
-# Malfatti, Velica et al. (2026) from dandiset 002056
-
-Tests the findings of [Malfatti, Velica et al. (2026)](https://doi.org/10.7554/eLife.109286) that
-can be tested on [DANDI:002056](https://dandiarchive.org/dandiset/002056/0.261113.1541). The
-dandiset holds DeepLabCut tracking of the single pellet prehension task for three groups of mice
-(behaviour-only learning, miniscope, LFP), the raw miniscope videos, and one LFP channel per mouse
-of the LFP group.
-
-| Claim | Outcome |
-|---|---|
-| No genotype effect on learning (Figure 1F-H) | Reproduced |
-| Effect of session on learning (Figure 1F-H) | Reproduced |
-| Failed prehensions overlap more often than successful ones | Partially reproduced |
-| CLZ raises the success ratio of trained Cre+ mice (Figure 4B) | Reproduced |
-| Higher theta and low theta power in Cre+ mice (Figure 4D) | Not reproduced |
-| Higher high theta power on successful prehensions (Figure 4E) | Not reproduced |
-[... 15 more lines not kept]
+# Claims for Malfatti, Velica et al. (2026), "Increased layer 5 Martinotti cell excitation reduces
+# pyramidal cell population plasticity and improves learned motor execution", eLife 14:RP109286,
+# on DANDI:002056.
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-11-27,
+# protocol pilot-18 (docs/protocol.md, Reader).
+#
+# Text read: the eLife reviewed preprint v3 (2026-11-02, revised by the authors), from a PDF
+# supplied by a person (paper/10.7554-elife.109286.txt): main text, Materials and methods,
+# figure legends and the authors' responses, with its supplement (supp-file02: Supplemental
+# Figures 1 to 7 and Supplemental Tables 1 to 6 of expanded statistics). Missing from the
+# supplement: Supplemental Table 1M to 1P, which the Results cite for the pasta handling test and
+# the prehension task after ablation (claims fig5d-pasta-drops and fig5i-ablation-prehension
+# carry no statistics for that reason). Equation 1 (assembly resilience) is lost in the text
+# extraction and the PDF could not be rendered; equation 2 (salience) survives only as its
+# terms. Both are taken from the code.
+#
+[... 10 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  cat README.md; echo ----; cat malfatti-2026-01.yaml
+cd  cat malfatti-2026-02.yaml
 ```
 
 ```
 <persisted-output>
-Output too large (55.5KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work--temp-work/33d7ee1d-6727-4e2f-8be4-a91f90114a59/tool-results/brxb6if2d.txt
+Output too large (58.1KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work--temp-work/c3042d51-f360-465a-b84c-a72e71d67294/tool-results/bjh2vm8qa.txt
 
 Preview (first 2KB):
+schema_version: 3
+id: malfatti-2026-02
+datasets:
+- archive: dandi
+  id: '002056'
+  version: 0.261113.1541
+  doi: 10.48324/dandi.002056/0.261113.1541
+  relation: primary
+paper: doi:10.7554/elife.109286
+date: '2026-12-11'
+entry: malfatti-2026
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+[... 27 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  cat README.md
+```
+
+```
 # Malfatti, Velica et al. (2026) from dandiset 002056
 
-Tests the findings of [Malfatti, Velica et al. (2026)](https://doi.org/10.7554/eLife.109286) that
-can be tested on [DANDI:002056](https://dandiarchive.org/dandiset/002056/0.261113.1541). The
-dandiset holds DeepLabCut tracking of the single pellet prehension task for three groups of mice
-(behaviour-only learning, miniscope, LFP), the raw miniscope videos, and one LFP channel per mouse
-of the LFP group.
+Tests the findings of [Malfatti, Velica et al. (2026)](https://doi.org/10.7554/elife.109286) that can
+be tested on [DANDI:002056](https://dandiarchive.org/dandiset/002056/0.261113.1541), version
+0.261113.1541. The dandiset holds DeepLabCut tracking of a single pellet prehension task for a
+behaviour-only learning group (13 mice), an LFP group (11 mice, one LFP channel, sessions 8 to 13)
+and a miniscope group (7 mice, sessions 1, 2, 5 and 6), with the miniscope recordings as raw video.
 
 | Claim | Outcome |
 |---|---|
-| No genotype effect on learning (Figure 1F-H) | Reproduced |
-| Effect of session on learning (Figure 1F-H) | Reproduced |
-| Failed prehensions overlap more often than successful ones | Partially reproduced |
-| CLZ raises the success ratio of trained Cre+ mice (Figure 4B) | Reproduced |
-| Higher theta and low theta power in Cre+ mice (Figure 4D) | Not reproduced |
-| Higher high theta power on successful prehensions (Figure 4E) | Not reproduced |
-[... 15 more lines not kept]
+| Genotype had no effect on prehension counts or success ratio in the learning group | Reproduced |
+| Training session affected prehension counts and success ratio | Reproduced |
+| Prehensions within 2 s of another, more often for failed ones (percentages per session) | Partially reproduced |
+| CLZ raised the success ratio of Cre+ mice in the LFP group, not of controls | Reproduced |
+| Theta and low theta power higher in Cre+ mice around prehensions | Not reproduced |
+| High theta power higher on successful prehensions | Not reproduced |
+| Gamma effects in session 13 (genotype and accuracy) | Not reproduced, on an assumption (only the LFP files whose clock is shown to match the tracking) |
+| LFP power outside prehensions: genotype by session interactions | Not reproduced |
+| Calcium imaging and assembly findings (21 claims) | Blocked: too large (no cell traces, raw video only) |
+| c-Fos validation, caspase ablation and its behaviour (5 claims) | Blocked: data missing |
+[... 23 more lines not kept]
 ```
 
 **Agent calls Read**
 
 ```json
 {
- "file_path": "README.md"
-}
-```
-
-```
-1	# Malfatti, Velica et al. (2026) from dandiset 002056
-2	
-3	Tests the findings of [Malfatti, Velica et al. (2026)](https://doi.org/10.7554/eLife.109286) that
-4	can be tested on [DANDI:002056](https://dandiarchive.org/dandiset/002056/0.261113.1541). The
-5	dandiset holds DeepLabCut tracking of the single pellet prehension task for three groups of mice
-6	(behaviour-only learning, miniscope, LFP), the raw miniscope videos, and one LFP channel per mouse
-7	of the LFP group.
-8	
-9	| Claim | Outcome |
-10	|---|---|
-11	| No genotype effect on learning (Figure 1F-H) | Reproduced |
-12	| Effect of session on learning (Figure 1F-H) | Reproduced |
-13	| Failed prehensions overlap more often than successful ones | Partially reproduced |
-14	| CLZ raises the success ratio of trained Cre+ mice (Figure 4B) | Reproduced |
-15	| Higher theta and low theta power in Cre+ mice (Figure 4D) | Not reproduced |
-16	| Higher high theta power on successful prehensions (Figure 4E) | Not reproduced |
-17	| Gamma effects in session 13 (Figure 4F-H) | Not reproduced |
-18	| Genotype by session interaction outside prehensions (Supplemental Figure 7) | Not reproduced |
-19	| Calcium imaging findings (Figures 1J, 2, 3, Supplemental Figures 2 to 6; 21 claims) | Blocked: data missing |
-20	| Histology and caspase ablation (Supplemental Figure 1, Figure 5; 5 claims) | Blocked: data missing |
-[... 17 more lines not kept]
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "malfatti-2026-01.yaml"
+ "file_path": "/home/runner/.claude/projects/-home-runner-work--temp-work/c3042d51-f360-465a-b84c-a72e71d67294/tool-results/bjh2vm8qa.txt"
 }
 ```
 
 ```
 1	schema_version: 3
-2	id: malfatti-2026-01
+2	id: malfatti-2026-02
 3	datasets:
 4	- archive: dandi
-5	  id: "002056"
+5	  id: '002056'
 6	  version: 0.261113.1541
 7	  doi: 10.48324/dandi.002056/0.261113.1541
 8	  relation: primary
 9	paper: doi:10.7554/elife.109286
-10	date: 2026-11-27
+10	date: '2026-12-11'
 11	entry: malfatti-2026
 12	provenance:
 13	  kind: agent
@@ -151,63 +149,242 @@ of the LFP group.
 16	  agent:
 17	    harness: Claude Code
 18	    model: claude-opus-5-5
-19	    protocol: pilot-18
+19	    protocol: pilot-20
 20	  runner:
-[... 793 more lines not kept]
+[... 840 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  python3 - <<'EOF' > $TMPDIR/nb.txt
+import json
+nb=json.load(open('reproduce_malfatti_2026.ipynb'))
+for i,c in enumerate(nb['cells']):
+    print(f"=== CELL {i} [{c['cell_type']}] id={c.get('id')} tags={c.get('metadata',{}).get('tags')}")
+    src=''.join(c['source'])
+    if c['cell_type']=='code':
+        print(src[:1500] + ('\n...[src truncated]' if len(src)>1500 else ''))
+        for o in c.get('outputs',[]):
+            if o.get('output_type')=='stream': print('--OUT--\n'+''.join(o['text']))
+            elif 'data' in o:
+                d=o['data']
+                if 'text/plain' in d: print('--OUT--\n'+''.join(d['text/plain']))
+            elif o.get('output_type')=='error': print('--ERR--', o.get('ename'), o.get('evalue'))
+    else:
+        print(src)
+EOF
+wc -l $TMPDIR/nb.txt; grep -n "=== CELL" $TMPDIR/nb.txt | head -80
+```
+
+```
+2298 /tmp/claude-1001/nb.txt
+1:=== CELL 0 [markdown] id=cell-000 tags=None
+36:=== CELL 1 [code] id=cell-001 tags=None
+59:=== CELL 2 [markdown] id=cell-002 tags=None
+63:=== CELL 3 [code] id=cell-003 tags=None
+93:=== CELL 4 [code] id=cell-004 tags=['sanity']
+157:=== CELL 5 [markdown] id=cell-005 tags=None
+165:=== CELL 6 [code] id=cell-006 tags=['sanity']
+203:=== CELL 7 [markdown] id=cell-007 tags=None
+214:=== CELL 8 [markdown] id=cell-008 tags=None
+218:=== CELL 9 [code] id=cell-009 tags=['finding-learning-session6-duplicate']
+246:=== CELL 10 [markdown] id=cell-010 tags=None
+254:=== CELL 11 [code] id=cell-011 tags=['finding-no-cell-traces']
+294:=== CELL 12 [code] id=cell-012 tags=['finding-short-recordings']
+331:=== CELL 13 [markdown] id=cell-013 tags=None
+335:=== CELL 14 [code] id=cell-014 tags=['finding-lfp-units']
+349:=== CELL 15 [markdown] id=cell-015 tags=None
+354:=== CELL 16 [code] id=cell-016 tags=['finding-session-dates']
+391:=== CELL 17 [code] id=cell-017 tags=['finding-genotype-label']
+412:=== CELL 18 [markdown] id=cell-018 tags=None
+[... 42 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/tmp/claude-1001/nb.txt",
+ "limit": 700
+}
+```
+
+```
+1	=== CELL 0 [markdown] id=cell-000 tags=None
+2	# Reproducing Malfatti, Velica et al. (2026) from dandiset 002056
+3	
+4	**Paper.** Malfatti T, Velica A, et al. (2026). Increased layer 5 Martinotti cell excitation reduces
+5	pyramidal cell population plasticity and improves learned motor execution. *eLife* 14:RP109286.
+6	[doi:10.7554/elife.109286](https://doi.org/10.7554/elife.109286). The claims file
+7	(`claims/malfatti-2026.yaml`) was written from the eLife reviewed preprint v3 (revised by the
+8	authors), with its supplement (Supplemental Figures 1 to 7 and Supplemental Tables 1 to 6); the
+9	paper's code was read at https://gitlab.com/malfatti/M1MartinottiOnMovement, commit 86efdf1.
+10	
+11	**Dandiset.** [DANDI:002056](https://dandiarchive.org/dandiset/002056/0.261113.1541), version
+12	0.261113.1541. This version was asked for in the prompt of this attempt; it is also the only
+13	published version (the paper cites no DANDI version). It holds 566 assets from 31 subjects: 13
+14	mice of the behaviour-only learning group (sessions 1 to 10, DeepLabCut tracking), 11 mice of the
+15	LFP group (sessions 8 to 13, one LFP channel and tracking) and 7 mice of the miniscope group
+16	(sessions 1, 2, 5 and 6, tracking and the raw miniscope videos as external AVI files).
+17	
+18	This is a repeat attempt, made blind to the earlier ones.
+19	
+20	| Claim | Tested here | Blocked by |
+[... 680 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/tmp/claude-1001/nb.txt",
+ "offset": 700,
+ "limit": 500
+}
+```
+
+```
+700	> 5, 4.76% and 29.71% in session 6, and 4.0% and 29.91% over all sessions.
+701	
+702	Miniscope group, sessions 1, 2, 5 and 6, pooled over mice and genotypes; the two trials of session 2
+703	of sub-67111 and sub-67112 are taken as separate files (the gap between them is not known). Readings:
+704	(a) the next prehension starts within 2 s after the onset; (b) the previous one started within 2 s
+705	before; (c) either. All seven mice are used, since the dandiset does not say which control mouse the
+706	paper left out; a variant leaves out each control mouse in turn. Accuracy is shown with the
+707	1920 x 1080 frame and with the 800 x 1080 frame. The counts the paper's percentages imply are printed
+708	against the counts found here.
+709	=== CELL 32 [code] id=cell-032 tags=['claim:prehension-overlap']
+710	def overlap_table(parts, exclude=(), success="success"):
+711	    rows = []
+712	    for _, r in files[(files.group == "miniscope") & ~files.subject.isin(exclude)].iterrows():
+713	        d = P[r.path][parts].sort_values("onset")
+714	        on = d.onset.values
+715	        nxt = np.r_[np.diff(on), np.inf]
+716	        prv = np.r_[np.inf, np.diff(on)]
+717	        for i, s in enumerate(d[success].values):
+718	            rows.append(dict(subject=r.subject, session=r.session, successful=s, a=nxt[i] <= 2, b=prv[i] <= 2))
+719	    D = pd.DataFrame(rows)
+[... 480 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/tmp/claude-1001/nb.txt",
+ "offset": 1199,
+ "limit": 260
+}
+```
+
+```
+1199	for band in ("theta", "low_theta"):
+1200	    T4d[band] = summarise(band, [11, 12, 13], ["accuracy", "phase", "session"], ["geno", "accuracy"])
+1201	    print(f"\n== {band} (p: ANOVA; ATS p: ANOVA-type statistic; shapiro on the values, shapiro_res on the residuals)")
+1202	    print(T4d[band].to_string(index=False))
+1203	
+1204	
+1205	def fig4d_holds(reading, test):
+1206	    th, lt = rows_of(T4d["theta"], reading), rows_of(T4d["low_theta"], reading)
+1207	    if th is None or lt is None:
+1208	        return None
+1209	    pick = {"anova": lambda r, e: r[f"{e} p"], "ats": lambda r, e: r[f"{e} ATS p"],
+1210	            "rule": lambda r, e: rule_p(r, e, "shapiro"), "rule_res": lambda r, e: rule_p(r, e, "shapiro_res")}[test]
+1211	    return bool(pick(th, "geno") < 0.05 and th["Cre+ - Ctrl"] > 0 and pick(lt, "geno") < 0.05 and lt["Cre+ - Ctrl"] > 0)
+1212	
+1213	
+1214	print("\nReadings in which both genotype effects (theta, low theta) have p < 0.05 with Cre+ higher, by test"
+1215	      " (rule: the paper's rule with Shapiro on the values; rule_
+1216	...[src truncated]
+1217	--OUT--
+1218	mice used (file clock): 10 | left out: ['66127']
+[... 240 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  grep -n "^- id:\|^  - id:\|id: " malfatti-2026.yaml | head -60
+```
+
+```
+82:- id: pc-selection-counts
+114:- id: supfig1-cfos-validation
+135:- id: fig1fh-no-genotype-effect-learning
+169:- id: fig1fh-session-effect
+204:- id: supfig2i-baseline-lower
+227:- id: fig1j-session-effect-controls
+254:- id: fig1j-session2-success-lower
+279:- id: fig1j-genotype-session6
+297:- id: prehension-overlap
+355:- id: trial-adjacency
+379:- id: supfig3-baseline-epochs
+410:- id: supfig2j-phase-amplitudes
+444:- id: supfig2j-control-training-decrease
+471:- id: supfig2j-creplus-naive-failed
+488:- id: supfig4-ratio-interaction
+531:- id: supfig4-ratio-reconfiguration
+551:- id: fig2d-latency-accuracy
+606:- id: fig2d-control-temporal-separation
+624:- id: fig2d-genotype-latency
+651:- id: fig2i-peak-width
+[... 14 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "malfatti-2026.yaml",
+ "offset": 866,
+ "limit": 200
+}
+```
+
+```
+866	- id: fig4b-clz-improves-success
+867	  statement: In mice trained before hM3Dq expression, CLZ (sessions 11-13) raised the prehension
+868	    success rate of Cre+ mice compared with saline (sessions 8-10), which was not seen in controls.
+869	  source: Results, Increased Ma2 cell excitation resulted in improved execution of a learned motor
+870	    task, paragraph 1; Figure 4B; Supplemental Table 1G-L
+871	  quote: We found an overall effect of session in the success rate ... and when grouping by genotype
+872	    we found that CLZ treatment increased the success rate in Chrna2-Cre+ mice compared to saline
+873	    treatment, which was not observed in control mice
+874	  statistics:
+875	  - about: session effect
+876	    test: ANOVA
+877	    statistic: F(6,54) = 4.27
+878	    p: 0.001
+879	    n: 11 mice
+880	  - about: genotype by session interaction
+881	    test: ANOVA
+882	    statistic: F(6,54) = 2.203
+883	    p: 0.057
+884	  - about: session effect, Cre+
+885	    test: ANOVA
+[... 180 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
 cd  python3 -c "
-import json
-nb=json.load(open('reproduce_malfatti_2026.ipynb'))
-for i,c in enumerate(nb['cells']):
-    src=''.join(c['source'])
-    print(f'=== [{i}] {c[\"cell_type\"]}')
-    if c['cell_type']=='markdown': print(src)
-    else:
-        print(src[:600]+('...' if len(src)>600 else ''))
-        for o in c.get('outputs',[]):
-            t=o.get('text') or o.get('data',{}).get('text/plain','')
-            print('--OUT--'); print(''.join(t))
-" > $TMPDIR/nb.txt; wc -l $TMPDIR/nb.txt
+import yaml
+a=yaml.safe_load(open('malfatti-2026-02.yaml')); c=yaml.safe_load(open('malfatti-2026.yaml'))
+cl=c['claims'] if isinstance(c,dict) and 'claims' in c else c
+ids=[x['id'] for x in cl]; print(len(ids))
+o=[x['claim'] for x in a['outcomes']]; print(len(o), set(ids)^set(o))
+from collections import Counter; print(Counter(x['outcome'] for x in a['outcomes']))
+print(sum(1 for x in a['outcomes'] if x.get('assumed')))
+"
 ```
 
 ```
-1390 /tmp/claude-1001/nb.txt
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "/tmp/claude-1001/nb.txt"
-}
-```
-
-```
-1	=== [0] markdown
-2	# Reproducing Malfatti, Velica et al. (2026) from dandiset 002056
-3	
-4	Paper. Malfatti T, Velica A, et al. (2026). Increased layer 5 Martinotti cell excitation reduces
-5	pyramidal cell population plasticity and improves learned motor execution. *eLife* 14:RP109286,
-6	[doi:10.7554/eLife.109286](https://doi.org/10.7554/eLife.109286). The claims file was written from
-7	the eLife reviewed preprint v3 (2026-11-02), its Methods, legends and supplement (Supplemental
-8	Figures 1 to 7, Supplemental Tables 1 to 6); this attempt read the same text.
-9	
-10	Dandiset. [DANDI:002056](https://dandiarchive.org/dandiset/002056/0.261113.1541), version
-11	0.261113.1541. The paper cites no version of the dandiset. This is its only published version
-12	(2026-11-13, "First release"), and the draft has the same 566 assets and size (95.86 GB), so the
-13	published version is pinned.
-14	
-15	Code. The paper's code, https://gitlab.com/malfatti/M1MartinottiOnMovement at commit 86efdf1
-16	(the commit the claims file read), and the functions it calls from SciScripts
-17	(https://gitlab.com/malfatti/SciScripts) at commit ef25f53, the last before 86efdf1. The prehension
-18	detection and classification and the statistics follow them; `m1mc.py` says where each parameter
-19	comes from.
-20	
-[... 627 more lines not kept]
+34
+34 set()
+Counter({'blocked': 26, 'not_reproduced': 4, 'reproduced': 3, 'partially_reproduced': 1})
+1
 ```
 
 **Agent calls Read**
@@ -215,26 +392,13 @@ for i,c in enumerate(nb['cells']):
 ```json
 {
  "file_path": "/tmp/claude-1001/nb.txt",
- "offset": 647,
- "limit": 400
+ "offset": 1458,
+ "limit": 560
 }
 ```
 
 ```
-647	                  main     all sessions      total prehensions per 10 min          mixed ANOVA  0.043     1,11 0.839         4.878       0.839     0.731
-648	                  main     all sessions      total prehensions        raw          mixed ANOVA  0.048     1,11 0.831         5.143       0.831     0.717
-649	                  main     all sessions successful prehensions per 10 min          mixed ANOVA  0.041     1,11 0.844         1.467       0.844     0.868
-650	                  main     all sessions successful prehensions        raw          mixed ANOVA  0.044     1,11 0.837         1.533       0.837     0.843
-651	                  main     all sessions          success ratio      ratio          mixed ANOVA  0.327     1,11 0.579        -0.024       0.579     0.736
-652	                  main sessions 1, 2, 6      total prehensions per 10 min          mixed ANOVA  0.146     1,11 0.709         4.230       0.709     0.494
-653	                  main sessions 1, 2, 6      total prehensions        raw          mixed ANOVA  0.175     1,11 0.683         4.690       0.683     0.489
-654	                  main sessions 1, 2, 6 successful prehensions per 10 min ANOVA-type statistic  0.096 1.00,inf 0.756        -1.137         0.8     0.756
-655	                  main sessions 1, 2, 6 successful prehensions        raw ANOVA-type statistic  0.077 1.00,inf 0.781        -1.024       0.822     0.781
-656	                  main sessions 1, 2, 6          success ratio      ratio          mixed ANOVA  2.457     1,11 0.145        -0.089       0.145     0.126
-657	copy kept as a session     all sessions      total prehensions per 10 min          mixed ANOVA  0.006     1,11 0.939         1.904       0.939     0.877
-658	copy kept as a session     all sessions      total prehensions        raw          mixed ANOVA  0.008     1,11 0.932         2.134       0.932     0.864
-659	copy kept as a session     all sessions successful prehensions per 10 min          mixed ANOVA  0.006     1,11 0
-[... 387 more lines not kept]
+File content (28775 tokens) exceeds maximum allowed tokens (25000). Use offset and limit parameters to read specific portions of the file, or search for specific content instead of reading the whole file.
 ```
 
 **Agent calls Read**
@@ -242,224 +406,311 @@ for i,c in enumerate(nb['cells']):
 ```json
 {
  "file_path": "/tmp/claude-1001/nb.txt",
- "offset": 1046,
- "limit": 350
+ "offset": 1458,
+ "limit": 280
 }
 ```
 
 ```
-1046	
-1047	low theta (4-7 Hz)
-1048	    alignment  win normalisation      test  gen F  gen p gen p ANOVA/ATS  acc F  acc p acc p ANOVA/ATS  Cre+ mean  WT mean  success mean  failed mean
-1049	    deposited  0.5           all mixed ANO  1.716 0.2265     0.227/0.114  1.064 0.3324     0.332/0.088   138.3631 110.0554      126.5208     116.2362
-1050	    deposited  0.5           bin mixed ANO  1.944 0.2007     0.201/0.077  1.132 0.3184     0.318/0.185     1.2964   1.0228        1.1804       1.0840
-1051	    deposited  0.5           cum mixed ANO  0.660 0.4401     0.440/0.538  1.113 0.3223     0.322/0.061     1.5442   1.2966        1.4682       1.3231
-1052	    deposited  1.0           all mixed ANO  1.597 0.2419     0.242/0.170  0.760 0.4086     0.409/0.133   180.4971 143.4512      163.2817     153.2574
-1053	    deposited  1.0           bin mixed ANO  1.976 0.1975     0.197/0.104  0.937 0.3614     0.361/0.181     1.2848   1.0089        1.1568       1.0817
-1054	    deposited  1.0           cum mixed ANO  0.640 0.4469     0.447/0.580  0.872 0.3777     0.378/0.075     1.5225   1.2789        1.4361       1.3165
-1055	four left out  0.5           all ANOVA-typ  0.055 0.8143     0.988/0.814  2.042 0.1530     0.390/0.153   138.3631 137.8383      146.6995     129.6768
-1056	four left out  0.5           bin ANOVA-typ  0.003 0.9598     0.958/0.960  1.276 0.2587     0.379/0.259     1.2964   1.2799        1.3702       1.2116
-1057	four left out  0.5           cum mixed ANO  0.000 0.9841     0.984/0.936  1.423 0.2988     0.299/0.506     1.5442   1.5332        1.6848       1.3964
-1058	four left out  1.0           all mixed ANO  0.005 0.9458     0.946/0.549  1.011 0.3716     0.372/0.534   180.4971 183.6708      191.7280     171.3821
-1059	four left out  1.0           bin mixed ANO  0.000 0.9975     0.997/0.756  1.117 0.3502     0.350/0.464     1.2848   1.2839        1.3573       1.2118
-1060	four left out  1.0           cum mixed ANO  0.001 0.9744     0.974/0.926  1.581 0.2771     0.277/0.790   
-[... 331 more lines not kept]
+1458	    print(f"-- {band}, session 13, Cre+ mice, before prehension: accuracy")
+1459	    print(sub[band][["clock", "detection", "win", "norm", "n_mice", "shapiro", "shapiro_res", "accuracy df", "accuracy F",
+1460	                     "accuracy p", "accuracy ATS p", "succ - fail"]].to_string(index=False))
+1461	
+1462	
+1463	def fig4fh_parts(reading, normality="shapiro", T=None):
+1464	    T = tabs if T is None else T
+1465	    r = {b: rows_of(T[b], reading) for b in T}
+1466	    s = {b: rows_of(sub[b], reading) for b in sub}
+1467	    if any(v is None for v in r.values()):
+1468	        return None
+1469	    lg = rule_p(r["low_gamma"], "geno", normality) < 0.05 and r["low_gamma"]["Cre+ - Ctrl"] > 0
+1470	    hg = rule_p(r["high_gamma"], "geno", normality) < 0.05 and r["high_gamma"]["Cre+ - Ctrl"] > 0
+1471	    acc_all = any(rule_p(r[b], "accuracy", normality) < 0.05 and r[b]["succ - fail"] > 0 for b in r)
+1472	    acc_sub
+1473	...[src truncated]
+1474	--OUT--
+1475	== gamma, session 13, all mice
+1476	      clock detection  win          norm  n_mice  n_ctrl  shapiro  shapiro_res geno df  geno F  geno p  geno ATS p accuracy df  accuracy F  accuracy p  accuracy ATS p  Cre+ - Ctrl  succ - fail
+1477	       file   methods  1.0       per_bin      11       6   0.0208       0.0007     1,9   5.244  0.0478      0.0026         1,9       0.064      0.8054          0.7652        0.548        0.020
+[... 260 more lines not kept]
 ```
 
-**Agent calls Grep**
+**Agent calls Bash**
+
+```bash
+sed -n 1738,1760p $TMPDIR/nb.txt; echo ...; grep -n "^--OUT--" $TMPDIR/nb.txt | awk -F: '$1>1738 && $1<2000'
+```
+
+```
+file   methods  0.5          none      11       6   0.0000       0.0000     1,9   1.229  0.2964      0.5173         1,9       1.206      0.3007          0.0698     3175.658      206.243
+       file      code  1.0       per_bin      11       6   0.0000       0.0000     1,9   2.254  0.1675      0.0069         1,9       1.991      0.1918          0.5135        0.405        0.218
+       file      code  1.0        global      11       6   0.0000       0.0000     1,9   2.052  0.1858      0.0074         1,9       2.313      0.1626          0.4882        1.439        0.856
+       file      code  1.0 per_bin_mouse      11       6   0.1763       0.3695     1,9  10.758  0.0095      0.0000         1,9       1.272      0.2885          0.4538        0.730        0.110
+       file      code  1.0  global_mouse      11       6   0.1739       0.3500     1,9  10.079  0.0113      0.0000         1,9       1.592      0.2388          0.2726        2.607        0.442
+       file      code  1.0          none      11       6   0.0000       0.0000     1,9   1.228  0.2965      0.5259         1,9       1.231      0.2960          0.9388     3345.185      310.021
+       file      code  0.5       per_bin      11       6   0.0000       0.0000     1,9   2.788  0.1293      0.0100         1,9       0.811      0.3914          0.8138        0.409        0.109
+       file      code  0.5        global      11       6   0.0000       0.0000     1,9   2.616  0.1403      0.0119         1,9       0.998      0.3440          0.7468        1.451        0.433
+       file      code  0.5 per_bin_mouse      11       6   0.0028       0.0817     1,9  11.273  0.0084      0.0000         1,9       0.197      0.6673          0.8148        0.719        0.025
+       file      code  0.5  global_mouse      11       6   0.0024       0.0697     1,9  10.622  0.0099      0.0000         1,9       0.277      0.6114          0.7339        2.530        0.112
+       file      code  0.5          none      11       6   0.0000       0.000
+[... 14 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+sed -n 1760,1780p $TMPDIR/nb.txt; echo; sed -n 1850,2000p $TMPDIR/nb.txt
+```
+
+```
+established      code  1.0        global       7       2   0.0033       0.0642     1,5   0.379  0.5651      0.5812         1,5       2.023      0.2142          0.2237        0.833        1.034
+established      code  1.0 per_bin_mouse       7       2   0.0007       0.0199     1,5   1.691  0.2502      0.0034         1,5       1.340      0.2993          0.5176        0.354        0.265
+established      code  1.0  global_mouse       7       2   0.0006       0.0144     1,5   1.441  0.2838      0.0052         1,5       1.611      0.2603          0.3820        1.191        1.000
+established      code  1.0          none       7       2   0.0000       0.0000     1,5   0.358  0.5758      0.4337         1,5       0.360      0.5747          0.5956     3347.223      488.047
+established      code  0.5       per_bin       7       2   0.0001       0.0022     1,5   0.539  0.4958      0.6529         1,5       1.810      0.2363          0.2321        0.260        0.177
+established      code  0.5        global       7       2   0.0001       0.0020     1,5   0.485  0.5173      0.6716         1,5       2.217      0.1967          0.2090        0.898        0.652
+established      code  0.5 per_bin_mouse       7       2   0.0000       0.0002     1,5   2.031  0.2134      0.0003         1,5       1.343      0.2988          0.4071        0.374        0.174
+established      code  0.5  global_mouse       7       2   0.0000       0.0002     1,5   1.784  0.2392      0.0034         1,5       1.698      0.2494          0.3323        1.268        0.637
+established      code  0.5          none       7       2   0.0000       0.0000     1,5   0.358  0.5758      0.4718         1,5       0.359      0.5753          0.4275     3218.511      424.606
+  realigned   methods  1.0       per_bin      11       6   0.4360       0.0004     1,9   4.223  0.0701      0.0101         1,9       0.183      0.6790          0.5448        0.420       -0.069
+  realigned   methods  1.0        global      11       6   0.3138     
+[... 162 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+sed -n 2000,2298p $TMPDIR/nb.txt | cut -c1-260
+```
+
+```
+bands7 = ["full", "theta", "beta", "gamma", "low_theta", "low_gamma", "high_gamma"]
+S7 = {}
+for band in bands7 + ["high_theta"]:
+    S7[band] = summarise(band, [11, 12, 13], ["session"], ["geno", "session", "geno x session"], outside=True)
+print("Main reading and the mouse-level normalisations, file clock, Methods detection, 1 s windows:")
+for band in S7:
+    t = S7[band]
+    print(f"== {band}")
+    print(t[(t.clock == "file") & (t.detection == "methods") & (t.win == 1.0)].drop(columns=["clock", "detection", "win"])
+          .to_string(index=False))
+S7R = []
+for rd in READINGS:
+    sel = {b: rows_of(S7[b], rd) for b in S7}
+    if any(v is None for v in sel.values()):
+        continue
+    x = lfp_data("full", [11, 12, 13], rd[1], rd[2], rd[3], True, rd[0])
+    low13 = []
+    for b in ("full", "theta", "beta"):
+        mm = lfp_data(b, [11, 12, 13], rd[1], rd[2], rd[3], True, rd[0]).query("geno == 'Cre+'").groupby("session").power.mean()
+        low13.append(bool(mm[13] < mm[11] and mm[13] < mm[12]))
+[... 278 more lines not kept]
+```
+
+**Agent calls Read**
 
 ```json
 {
- "pattern": "def learning_table",
- "path": "m1mc.py",
- "output_mode": "content",
- "-A": 60
+ "file_path": "malfatti-2026.yaml",
+ "offset": 135,
+ "limit": 70
 }
 ```
 
 ```
-515:def learning_table(files, datas, parts=LEFT_CODE, keep_copy=False):
-516-    """Per mouse and session counts of the behaviour-only group.
-517-
-518-    The deposited session 5 holds the spoon (first 300 s) and plate halves (Methods); they become
-519-    sessions 5 and 6. Deposited sessions after 5 are renumbered +1, as BehavOnly.py (line 330)
-520-    does, so deposited sessions 7 to 10 are sessions 8 to 11. The deposited session 6 (session 7
-521-    after renumbering) is the same recording as session 5 (identical traces, shown in the data
-522-    check) and is dropped, unless keep_copy, which counts it as session 7. That variant has no
-523-    meaning of its own: it only gives the paper's eleven sessions and degrees of freedom. Genotype
-524-    is taken per subject from its files that state one."""
-525-    gen = {}
-526-    for d in datas:
-527-        if d["genotype"] != "unknown":
-528-            gen.setdefault(d["subject"], d["genotype"])
-529-    rows = []
-530-    for (_, r), d in zip(files.iterrows(), datas):
-531-        p = prehensions(d, parts)
-532-        if r.session == 6 and not keep_copy:
-533-            continue
-534-        if r.session == 5:
-[... 40 more lines not kept]
+135	- id: fig1fh-no-genotype-effect-learning
+136	  statement: In a separate group of mice given CLZ before every session (6 Cre+, 7 controls),
+137	    genotype had no effect on the total number of prehensions, the number of successful
+138	    prehensions or the success ratio.
+139	  source: Results, Increased Ma2 cell excitation affected calcium signal amplitudes, paragraph 2;
+140	    Figure 1F-H; Supplemental Table 1A-C
+141	  quote: Our analysis revealed no effect of genotype on prehension performance in a separate group of
+142	    mice treated with CLZ before each session (n = 13 mice; 6 Chrna2-Cre+ and 7 controls
+143	  statistics:
+144	  - about: total prehensions
+145	    test: ANOVA, genotype effect
+146	    statistic: F(1,11) = 4.8e-02
+147	    p: 0.83
+148	    n: 13 mice
+149	  - about: successful prehensions
+150	    test: ANOVA, genotype effect
+151	    statistic: F(1,11) = 3.4e-02
+152	    p: 0.856
+153	    n: 13 mice
+154	  - about: success ratio
+[... 50 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  grep -n -i -E "10 min|five minutes|per minute|ten minutes|prehensions per" paper/10.7554-elife.109286.txt | head -30; grep -n -i -E "10 min|per 10|five minutes|duration" malfatti-2026.yaml | head -30
+grep -n "high_gamma, session 13, Cre+" -A6 $TMPDIR/nb.txt | head; grep -n "gamma, session 13, Cre+" $TMPDIR/nb.txt
 ```
 
-Result: not kept, because it reads the paper's text.
+```
+1789:-- high_gamma, session 13, Cre+ mice, before prehension: accuracy
+1790-      clock detection  win          norm  n_mice  shapiro  shapiro_res accuracy df  accuracy F  accuracy p  accuracy ATS p  succ - fail
+1791-       file   methods  1.0       per_bin       5   0.4188       0.9291         1,4       1.247      0.3267          0.4292        0.142
+1792-       file   methods  1.0        global       5   0.3955       0.8610         1,4       1.431      0.2977          0.4292        0.537
+1793-       file   methods  1.0 per_bin_mouse       5   0.4649       0.7413         1,4       1.123      0.3489          0.4235        0.145
+1794-       file   methods  1.0  global_mouse       5   0.2526       0.4459         1,4       1.335      0.3122          0.5930        0.544
+1795-       file   methods  1.0          none       5   0.0000       0.0000         1,4       1.000      0.3739          0.1138      596.910
+1537:-- gamma, session 13, Cre+ mice, before prehension: accuracy
+1663:-- low_gamma, session 13, Cre+ mice, before prehension: accuracy
+1789:-- high_gamma, session 13, Cre+ mice, before prehension: accuracy
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "malfatti-2026.yaml",
+ "offset": 297,
+ "limit": 58
+}
+```
+
+```
+297	- id: prehension-overlap
+298	  statement: Some prehensions fell within 2 s of another prehension, more often for failed than
+299	    successful ones; 3.17% and 36.07% in session 1, 6.08% and 28.26% in session 2, 1.79% and
+300	    28.12% in session 5, 4.76% and 29.71% in session 6, and 4.0% and 29.91% over all sessions.
+301	  source: Results, Increased Ma2 cell excitation affected calcium signal amplitudes, paragraph 4
+302	  quote: Specifically, in the first session, 3.17% of successful and 36.07% of error prehensions
+303	    occurred within 2s of a succeeding prehension. Similar proportions were found in later
+304	    sessions ... When considering all sessions combined, we found a total prehension overlap of
+305	    4.0% for successful and 29.91% for error prehensions
+306	  expected:
+307	  - quantity: successful prehensions overlapping, session 1
+308	    value: 3.17
+309	    tolerance: 0.32
+310	    unit: '%'
+311	  - quantity: failed prehensions overlapping, session 1
+312	    value: 36.07
+313	    tolerance: 3.61
+314	    unit: '%'
+315	  - quantity: successful prehensions overlapping, session 2
+316	    value: 6.08
+[... 38 more lines not kept]
+```
 
 **Agent calls Bash**
 
 ```bash
-cd  sed -n 286,296p paper/10.7554-elife.109286.txt; sed -n 596,604p paper/10.7554-elife.109286.txt; sed -n 150,200p malfatti-2026.yaml
-```
-
-Result: not kept, because it reads the paper's text.
-
-**Agent calls Bash**
-
-```bash
-cd  grep -n "assumed" malfatti-2026-01.yaml; grep -n -c "^- id:" malfatti-2026.yaml; grep -n -B2 -A25 "id: prehension-overlap" malfatti-2026.yaml | grep -n -i -E "tolerance|criterion" ; grep -n -i "tolerance" malfatti-2026.yaml | head
+cd  grep -n "^def \|^    def " malfatti.py | head -60; grep -n "def ats" -A70 malfatti.py | head -110
 ```
 
 ```
-805:      neither genotype effect holds (p 0.384 or more). assumed removed.'
-34
-15:309-    tolerance: 0.32
-19:313-    tolerance: 3.61
-23:317-    tolerance: 0.61
-27:321-    tolerance: 2.83
-95:    tolerance: 107
-98:    tolerance: 40.3
-101:    tolerance: 11.49
-104:    tolerance: 1.6
-107:    tolerance on the mean per mouse and session is its reported spread. Per-session counts are
-113:    excluded percentage are within tolerance.
-126:    tolerance: 7.6
-130:    tolerance: 0.08
-134:    tolerance: 3.2
-309:    tolerance: 0.32
-```
-
-**Agent calls Bash**
-
-```bash
-cd  grep -c "^- claim:" malfatti-2026-01.yaml; awk '/id: prehension-overlap/,/id: trial-adjacency/' malfatti-2026.yaml | sed -n 1,80p
-```
-
-```
-34
-- id: prehension-overlap
-  statement: Some prehensions fell within 2 s of another prehension, more often for failed than
-    successful ones; 3.17% and 36.07% in session 1, 6.08% and 28.26% in session 2, 1.79% and
-    28.12% in session 5, 4.76% and 29.71% in session 6, and 4.0% and 29.91% over all sessions.
-  source: Results, Increased Ma2 cell excitation affected calcium signal amplitudes, paragraph 4
-  quote: Specifically, in the first session, 3.17% of successful and 36.07% of error prehensions
-    occurred within 2s of a succeeding prehension. Similar proportions were found in later
-    sessions ... When considering all sessions combined, we found a total prehension overlap of
-    4.0% for successful and 29.91% for error prehensions
-  expected:
-  - quantity: successful prehensions overlapping, session 1
-    value: 3.17
-    tolerance: 0.32
-    unit: '%'
-  - quantity: failed prehensions overlapping, session 1
-    value: 36.07
-    tolerance: 3.61
-    unit: '%'
-  - quantity: successful prehensions overlapping, session 2
-[... 40 more lines not kept]
+89:def list_assets():
+102:def asset_url(asset_id, tries=4):
+113:def open_nwb(path):
+119:def nwb_table():
+138:def load_tracking(f):
+149:def _eucdist(a, b):
+154:def _quantify_ttls(data, std_no=2.5, edge="rise"):
+162:def _polygon_area(x, y):
+177:def _rms(v):
+181:def detect_prehensions(lh, rate=VIDEO_FPS, parts="methods"):
+199:def classify_prehensions(reaches, onsets, x, y, lh, fps=VIDEO_FPS, width=VIDEO_W, height=VIDEO_H):
+247:def session_prehensions(path):
+274:def all_prehensions(paths, workers=4):
+283:def load_lfp(f):
+295:def band_spectrum(x, band, win_s=1.0, fs=LFP_FS):
+319:def band_power(spec, norm, mouse_den=None):
+335:def window_means(t, p, onsets, before=(-1.0, 0.0), during=(0.0, 1.0)):
+345:def outside_mean(t, p, onsets, half=1.0):
+355:def _contrasts(k):
+364:def mixed_anova(df, dv, subject, between, within):
+[... 83 more lines not kept]
 ```
 
 **Agent**
 
-**Round 2 verifier report: malfatti-2026-01 (DANDI:002056, version 0.261113.1541)**
+# Verifier report, round 2: malfatti-2026-02 (DANDI:002056 version 0.261113.1541)
 
-**1. Outcomes**
+I worked only from the materials provided. I did not download data or re-run the notebook. Cell indices count from 0 in the re-executed notebook.
 
-The claims file has 34 claims, and the attempt record has 34 outcomes: 26 blocked, 3 reproduced, 1 partially reproduced and 4 not reproduced.
+## 1. Outcomes
 
-- **Blocked imaging claims (21), now `data_missing`:** I agree.
-- **Blocked histology and caspase claims (5):** I agree.
-- **fig1fh-no-genotype-effect-learning, reproduced:** I agree. Cell 24 gives a smallest genotype p of 0.141.
-- **fig1fh-session-effect, reproduced:** I agree on the raw-count reading. The per-10-min reading is mislabelled (see 2a).
-- **prehension-overlap, partially reproduced:** I agree (cell 30).
-- **fig4b-clz-improves-success, reproduced:** I agree (cell 33).
-- **fig4d-theta-genotype, not reproduced:** I agree. With the files as deposited, the theta genotype p is 0.235 to 0.48 and low theta 0.198 to 0.447 (cell 38). The outcome rests on the criterion's choice of test, and the record says so.
-- **fig4e-high-theta-accuracy, not reproduced:** I agree (cell 41).
-- **fig4fh-gamma-session13, not reproduced:** I agree with the change from partial. As deposited, no gamma-band genotype part holds (cell 44).
-- **supfig7-lfp-nonprehension, not reproduced:** I agree. As deposited, 0 bands show the interaction (cell 47).
+The claims file has 34 claims, and the attempt record has 34 outcomes with matching ids: 3 reproduced, 1 partially reproduced, 4 not reproduced and 26 blocked (21 too_large, 5 data_missing). One outcome is marked `assumed: true`.
 
-No outcome now rests on an assumption: the record has no `assumed: true`. The fig4fh assumption, realigning the four mice, was removed.
+| Claim | Agree? | Basis |
+|---|---|---|
+| fig1fh-no-genotype-effect-learning: reproduced | Yes | Cell 26: across all 28 readings, genotype p is 0.10–0.99 by ANOVA and 0.10–0.99 by ATS. |
+| fig1fh-session-effect: reproduced | Yes | Cell 29: session p ≤ 1.1e-3 by both tests. Totals and successes go up from session 1 to 2 and are lower in sessions 5 and 6 than in 2 (whole-file normalisation, as the criterion says). |
+| prehension-overlap: partially reproduced | Yes | Cell 32: at most 1 of 10 values falls within tolerance. Failed > successful holds in every session under every reading, detection and frame size. |
+| fig4b-clz-improves-success: reproduced | Yes | Cell 36: Cre+ p = 0.002 and 0.0077; controls p = 0.59 and 0.48; all variants agree. |
+| fig4d-theta-genotype: not reproduced | Yes | Cell 47: theta and low theta are both significant in 0 of 32 normalised readings. The file clock favours Cre+ and still shows no effect. |
+| fig4e-high-theta-accuracy: not reproduced | Yes, with a gap (§3) | Cell 50: 0 of 32 readings reach p < 0.05 with successful higher. |
+| fig4fh-gamma-session13: not reproduced, assumed | Yes, but it is fragile (see below) | Cells 53–55 |
+| supfig7-lfp-nonprehension: not reproduced | Yes | Cell 57: at most 2 of 7 interactions under any reading; the criterion needs 5, or 3 for partial. |
+| 26 blocked claims | Yes | Cells 11 and 21, and cell 4 (31 subjects = 13 + 11 + 7) |
 
-**2. Sentences the printed outputs do not support**
+**The assumption for fig4fh** is stated in the deviations, the notes, cell 55 and the Summary. It is reasonable in direction: the file-clock windows of four controls are misplaced, and the accuracy part fails on every clock anyway, so partially reproduced is the best this claim could get. But the outcome is weaker than the record makes it sound:
+- The established-clock reading keeps only 2 controls.
+- One of those two, sub-66228, has low gamma of 0.80 (cell 54). That is inside the offset controls' range (0.29–0.80) and below every Cre+ mouse.
+- Normalising over a mouse's sessions turns the established-clock result into partially reproduced in all 8 readings.
 
-**a. Cell 28, and the fig1fh-session-effect notes.** The cell says the means "rise from session 1 to 2 and fall in sessions 5 and 6 below session 2, for totals and successes, raw and per 10 min". The notes say "raw and per 10 min, and under both variants".
-- `learning_table` (m1mc.py lines 544–546) divides the two 300 s halves of session 5 by the whole file's duration (about 607 s).
-- So the "per 10 min" values for sessions 5 and 6 are roughly per 5 min. Cell 27 shows this: session 5 is 60.8 "per 10 min" but 61.5 raw.
-- Normalised to their 5 min, session 5 would be about 123 total and 30 successful per 10 min. Both are above session 2 (88.7 and 24.0), so that reading fails the decrease part of the criterion.
-- The outcome stands on raw counts. The per-10-min reading is mislabelled, and it is not run correctly for the halves in either fig1fh claim.
+So "not reproduced" here partly reflects a test that cannot detect an effect with 2 controls.
 
-**b. Summary, cell 49:** "realigning them … changes none of them either." This is false. Cell 44 shows that realigning gives one genotype part of fig4fh in 4 of 6 readings, which is the criterion's partial outcome.
+## 2. Sentences the outputs do not support
 
-**c. Summary, cell 49:** "one mouse at a scale 10 to 50 times the others." Cell 7 gives roughly 3.8 to 61 (4011–4397 against 71.8–1056.7). Cell 8 and finding 6 correctly say 4 to 60.
+- **README:** "It takes about 14 minutes". Cell 60 prints 20.5 min.
+- **README, Summary (cell 59) and finding 2:** the file-clock genotype difference in gamma power is one "that the mice with a shared clock do not show" / is "produce[d]" by the offset. The only evidence is 2 controls (cell 54). One of them (0.80) is as low as the offset controls. The Mann–Whitney p is 0.133 for low gamma and 0.533 for high gamma. Cell 55 rightly says this "rests on the clock check … not on a test", but the README, Summary and finding state it as fact. The record's notes also omit the high-gamma p = 0.53.
+- **Cell 55 and fig4fh notes:** the two shared-clock controls are "level with the Cre+ mice (mean 1.17)". This holds only for the mean of one high mouse (1.51) and one low mouse (0.80).
+- **Cell 55 and fig4fh notes:** in Cre+ mice before prehension, "p at least 0.06 by either test". This is true on the main reading (low gamma ATS 0.070). It is not true across readings: in cell 53, low-gamma ATS p is 0.038–0.048 in the per-mouse normalisations, with successful below failed. The outcome is unaffected because the direction is wrong.
+- **Cell 48:** the offset controls' windows "fall at times unrelated to their prehensions". Cell 40 shows a consistent offset of 7–9 s, not random timing. Their per-recording power around onsets is 0.29–0.80 (cell 54), while random times would give about 1 (outside-prehension values sit near 1 in cell 39). So the windows land at a systematically low-power time.
+- **Cell 30:** "normalised to their own five minutes (total_own) the totals in sessions 5 and 6 are higher than in session 2". With the code's detection, session 6 is 87.5 against 88.7 for session 2 (cell 29). The sentence holds for the Methods detection only.
+- **Finding 2:** "where it stands out, peaks 7 to 9 s before them". In sub-69110 session 12 (Methods detection) the peak that stands out is at −0.25 s, with z 3.37 (cell 40). Separately, sub-69204 session 13 (code detection) peaks at −6.75 s.
 
-**d. Summary, cell 49:** "The session start times are placeholders." This is stated as fact. Cell 8 and finding 15 say only that they "look like placeholders".
+Every other number I checked matches the printed outputs:
+- the record's notes for all 8 tested claims, including the `measured` values for overlap;
+- the "**Result:**" cells 27, 30, 34, 37, 48, 51, 55 and 58;
+- the Summary table.
 
-**e. Attempt record, prehension-overlap notes:** "Leaving out 67113, 67314 or both changes the values by less than 1 point." That holds for reading (a) only. Cell 30 shows larger changes:
-- reading (c), failed in session 2: 61.70 → 63.04;
-- reading (c) with the paw and three fingers: 65.15 → 67.19.
+**My round-1 reasons** are carried in `verifications[0].results`. They are close to verbatim from my round-1 table, with my problem numbers added in brackets, and they are accurate. The fig4fh reason leaves out my remark that a significant subgroup test would have turned partial into reproduced. That does not matter, because the test was run and failed.
 
-**f. Finding 5:** "Two further sessions (66128 session 11, 66546 session 12) show no locked potential at any lag." Cell 21 prints only the z score at lag 0 (below 2) and the best lag. Cell 22 says only that "the clock could not be established". Nothing printed supports "at any lag".
+## 3. Round-1 points
 
-**g. Streaming time.**
-- The pc-selection-counts notes say "about 27 min at the measured rate".
-- Cell 18 prints 23 min.
-- Cell 19 says "about half an hour".
+**Resolved:**
+1. Clock (established-clock reading added; the realigned reading's limits are stated).
+2. The paper's Cre+ before-prehension accuracy test was added.
+3. The rank stand-in was replaced with ATS. `malfatti.ats` follows the Brunner et al. form, the rank shift cancels in the contrasts, and Shapiro is run on both values and residuals.
+5. The 300 s split is now a deviation.
+6. The window overlap is now a deviation.
+7. An 800 × 1080 frame variant was run, and no outcome changes.
+8. The dependence on sub-67109 is stated.
+9. A 10-mouse variant was run.
+10. The channel description is fixed.
 
-Everything else I checked matches the printed numbers:
-- all "**Result:**" cells: 25, 28 apart from (a), 31, 34, 39, 42, 45 and 48;
-- the README;
-- the other notes, including the fig4d, fig4e, fig4fh and supfig7 F and p values and ranges, the 16 of 24 sessions with a lag of −6.9 to −9.0 s, and the 97% and 38% shares of prehensions.
+**Partly resolved:**
+- **Point 4.** Mouse-level normalisation and absolute power were run and the question was sent to a reader. The fig4fh outcome now depends on the answer.
 
-The `verifications` block states my round-1 reasons faithfully and largely in my own words, merged per claim from my sections A, B and C.
+**Remaining, and bearing on a conclusion:**
+- **fig4fh realignment is incomplete.** Three offset-control files in session 13 (sub-69107, 69110, 69204) stay unshifted. Those mice show consistent lags in their other sessions (sub-69107 −7.5 s; sub-69204 −7.25 and −8.5 s; sub-69110 −8.25 s with the code's detection). Shifting session 13 by each mouse's own lag would keep all 6 controls in the test, instead of 2.
+- **fig4e was never tested on the established files.** The accuracy effect is within mouse, so it does not need two genotypes. Leaving out the misplaced controls could remove noise from the successful-vs-failed contrast.
+- **The ReachClassify port is still unchecked against the repository.** The per-group success rates are now printed (cell 6) but not compared with Figures 1H and 4B. This bears on prehension-overlap, where successful prehensions overlap 12–27% against the paper's 2–6%.
 
-**3. Round-1 points**
+## 4. Findings rated critical
 
-Resolved:
-- **A** (blocked as `data_missing`, not too_large).
-- **B1:** outcomes are now judged as deposited, a variant leaving the four mice out was added, and the start-time placeholder is now a finding. The Summary sentence in 2b still gets the effect of realigning wrong.
-- **B3** (sessions after 5 renumbered).
-- **B4** (300 s split stated as a deviation).
-- **B5** (the keep_copy variant described as having no meaning of its own).
-- **B6:** stated in the fig4d conclusion and notes.
-- **B7** (stated as a deviation).
-- **B8** (the deciding fact is now that no traces are deposited).
+**Finding 1 (Session6 is a copy of Session5)**
+- Cell 9 shows it: in all 13 mice, the frame counts are equal and the left-paw likelihood is identical, while Session6 differs from Session7.
+- Only one series is printed. "Identical tracking" for the other series rests on the cell 10 remark "seen … while preparing".
+- No `versions` or `fixed_in` given.
+- **`critical` is right:** one recording is deposited as two, and nothing in the files says so.
 
-What remains that bears on a conclusion:
-- **Miniscope detection (B2):** this is now documented in cells 15–16, but it cannot be resolved. The overlap magnitudes may reflect the detection, and the paper's 6 mice are unknown. This affects how much the "partial" in prehension-overlap means.
-- **Choice of test for fig4d (B6):** the ATS alone gives a theta genotype p of 0.017 to 0.034 in 4 of 6 deposited readings. The outcome rests on Shapiro selecting the mixed ANOVA.
-- **`ats` against R nparLD:** still unchecked. It decides some cells in fig1fh (sessions 1, 2 and 6), fig4e and fig4fh, though no outcome turns on them.
-- **The deposited LFP channel** (a mean or a single channel) and **the per-mouse session-5 split times:** still unknown.
-- **New:** the per-10-min normalisation of sessions 5 and 6 in 2a.
+**Finding 2 (LFP and tracking on different clocks in sub-69107, 69109, 69110, 69204)**
+- The named cell, cell 42, shows only part of it: sub-69204 peaking at −7.25 s (z 3.33) in session 11 and −8.5 s (z 4.25) in session 12, against sub-66547 at lag 0.
+- The rest of the statement is supported by other cells:
+  - the 12 files with z at lag 0 between −1.7 and 2.3, and the 19 of 21 other files peaking within 1 s, are in cell 40 (sanity);
+  - the session-13 gamma values are in cell 54.
+- The exceptions noted in §2 apply.
+- The causal sentence (the offset "produces a genotype difference") goes beyond the outputs, as said in §2.
+- No `versions` or `fixed_in` given.
+- **`critical` is right:** the signals are on different clocks, the dandiset's description says they are aligned, and a file-clock analysis comes out wrong. The evidence is inferential, from a lag scan of the prehension-triggered average. It is still convincing, because sub-69107, 69109, 69110 and 69204 peak at similar lags of −6.75 to −8.5 s across mice and sessions.
 
-**4. Critical findings**
-
-Two findings are rated `critical`: number 3 and number 4. Both are rated correctly.
-
-**Finding 3: session 6 is a copy of session 5 in the behaviour-only group.**
-- Cell 9 shows 13 pairs of files with identical LPaw likelihood traces, Session5Trial1 = Session6Trial1 in every behaviour-only mouse.
-- Cell 11 shows the pellet moving at 300 s in all 13 mice (median 112 px), which supports the paper's session 6 being the second half of session 5.
-- `critical` is right: one recording is deposited as two sessions, nothing in the files says so, and counting the files as labelled counts session 5 twice.
-
-**Finding 4: the two session 2 files of 67111 hold the same behaviour video.**
-- Cell 9 shows identical DLC frame counts (30384 and 30384) and pellet x correlated at r = 0.98, a median 0.97 px apart. For comparison, the two files of 67112 give r = −0.035.
-- The LPaw likelihood correlates at only r = 0.559, and cell 15 shows different tracking: 0 against 1 prehension, and LFinger1 above 0.7 in 0.1% against 1.1% of frames. So "the same video tracked twice" is plausible rather than proven.
-- `critical` is right if it holds: one imaging recording carries behaviour that is not its own, and nothing in the files shows it. Its effect here is negligible, at most 1 prehension.
-
-**Not rated critical, but a candidate: finding 5 (the 8 s offset in four LFP mice).** If the offset is real, it is "signals on different clocks", which the brief rates critical. Cell 21 is strong evidence for it: lag 0 has no locked potential in any of the four mice's 24 sessions, while 16 of them peak at −6.9 to −9.0 s and the other 7 mice peak near 0. The rating `major` is defensible only because the files cannot confirm the offset. I would rate it `critical`, with the record noting that it is unconfirmed.
+No other finding is rated critical.
 
 ## End of run
 
-15 turns, 3 minutes, $1.26 at API prices, result: success.
+22 turns, 3 minutes, $2.02 at API prices, result: success.
