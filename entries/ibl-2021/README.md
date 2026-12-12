@@ -15,7 +15,7 @@ laboratories, from 2019-06-11 to 2020-03-23.
 | 80% of mice proficient within 40 days | Reproduced |
 | Threshold and bias interquartile ranges during training | Not reproduced |
 | Absolute bias 9.8 and threshold 17.8 during training | Reproduced |
-| Variability across mice falls with training | Partially reproduced (change to reproduced proposed) |
+| Variability across mice falls with training | Reproduced (fragile: 12 mice at day 39) |
 | Early sessions predict slow learners (53%) | Blocked: methods underspecified |
 | Easy-trial errors at proficiency (9.5%) | Partially reproduced |
 | Threshold and bias at proficiency | Reproduced (rests on an assumption) |
