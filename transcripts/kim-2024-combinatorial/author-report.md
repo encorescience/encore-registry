@@ -1,45 +1,38 @@
-Steps 1 to 6 are done. The entry passed `check` and a clean `all` run (notebook 1577 s), and the handover is built in `executed/kim-2024-combinatorial/handover/`. Nothing is committed. Only one claim of 37 could be tested; the other 36 are blocked.
+## Report: kim-2024-combinatorial, attempt 02 (blind)
 
-**1. Outcomes**
+The entry is at `entries/kim-2024-combinatorial/` and the record at `attempts/kim-2024-combinatorial-02.yaml`. `entry.py check` gives 0 errors, `all` passes in 34 min, and the handover package is built. I did not verify my own work, commit or push. I did not see any earlier attempt's results.
+
+**(1) Outcomes on DANDI:001188 version 0.240912.1925, the version the paper cites**
 
 | Claim | Outcome |
 |---|---|
-| methods-imaging-cohort | partially reproduced: 14 mice match; 76 fields of view (FOVs) against the 78 reported |
-| fig1f-faster-reversals, ed1c-context-specific-saving, fig1i-alm-photoinhibition, ed1ab-movements-consistent, ed10d-distinct-cd-faster-relearning | blocked, data_missing (no home-cage logs, photoinhibition mice or video) |
-| fig3-performance-similar-across-contexts | blocked, metadata_insufficient |
-| methods-matched-neurons-within-context, methods-matched-neurons-across-contexts, and the 26 imaging claims that depend on them | blocked, metadata_insufficient |
-| fig6-rnn-reuses-cd, fig6-aff-new-and-reactivated-cd | blocked, methods_underspecified |
+| methods-imaging-cohort | partially_reproduced: 14 mice, as expected, but 76 fields of view (FOVs) against 78 |
+| fig6-rnn-reuses-cd | not_reproduced, resting on assumptions (`assumed: true`): mean CD dot product −0.11, against a criterion of absolute value above 0.8 |
+| fig1f, ed1c, fig1i, ed1ab | blocked, `data_missing`: the dandiset has no home-cage logs, photoinhibition sessions or videos |
+| fig3-performance and the 28 other imaging claims | blocked, `data_missing`: no trial outcomes in this version, no task context, no co-registration |
+| ed10d | blocked, `data_missing`: it depends on fig1f and ed6 |
+| fig6-aff-new-and-reactivated-cd | blocked, `methods_underspecified` |
 
-**2. Dataset, assumptions, questions**
+**(2) What was found about the dataset**
+- **No trial outcomes (major).** In the cited version every outcome flag is False on all 71,870 trials. Version 0.251008.1146 fills them except for subject JH035, and 0.251010.2006 fills them in all files.
+- **No task context or pole position (major).** No session records its task context and no trial its pole position, in any version. All 233 sessions are labelled "tactile", although the paper has auditory sessions.
+- **Broken ROI footprint index (major, all versions).** `voxel_mask_index` is stored as uint8 and wraps at 256. In 31 files the ROI boundaries cannot be recovered from it.
+- **Hidden trial columns (major).** Five trial columns, including the pole and cue times, are missing from `colnames`, so pynwb does not show them. In 52 sessions from 6 mice the pole enters at 2.57 s, not 1.57 s; selectivity onset in the newest version confirms the later time.
+- **Fluorescence time base (major).** The fluorescence series starts at 0 s at 6 Hz but holds only the imaged trials' frames. Trials can be matched to frames only through the undocumented `frames per trial` array.
+- **Wrong imaging metadata (major).** Location is V1 and excitation 600 nm; fixed in 0.260213.1642. I rated this major, not critical, with the reason recorded.
+- **Minor:** two files have more trials in the table than were imaged; 76 FOVs where the paper says 78; the fluorescence series has the neuropil series' description.
+- **Check that passed:** the per-mouse imaging span (26 to 233 days, mean 96.86) matches the Methods (95.86).
 
-I pinned 0.240912.1925, the version the paper cites. All four published versions have the same 233 files from 14 GP4.3 mice. Each notebook cell named below prints the evidence.
-- **Critical:** in 0.240912.1925, 0.251008.1146 and 0.251010.2006, every Fluorescence and Neuropil matrix is the correct matrix transposed and reshaped. The values match exactly after reordering; nothing in the file shows the problem. Fixed in 0.260213.1642. Cell `finding-fluorescence-scrambled`.
-- **Major:**
-  - All trial outcome columns are empty in the cited version; they are filled from 0.251010.2006.
-  - No version says which task context (1, 2, 1', 2', auditory 3) or experiment a session belongs to, and none gives the pole position. The stimulus field says "tactile" in every file. This alone blocks every claim that compares sessions or contexts, in every version.
-  - The ROI series' own time base does not match the trial table. Trials can only be cut with the undocumented `frames per trial` array, which in two files covers fewer trials than the table. Cutting by the time base drops delay-epoch decoding from 0.99 to 0.45.
-  - GoodTrials, StimTrials and PhotostimulationType hold one value on every trial; PhotostimulationType=1 reads as "photoinhibition of left ALM".
-- **Minor:**
-  - The ROI mask index is stored as uint8 and wraps around; it can be recovered.
-  - The imaging location reads V1 until 0.260213.1642.
-  - Session start times are the conversion date, and each mouse has one age across sessions months apart.
-  - 76 FOVs where the paper reports 78.
-  - 52 sessions start the sample at 2.57 s (cue at 5.17 s), which the paper does not describe.
-- **Clock check:** in four sessions of 0.260213.1642, lick-direction decoding is at chance before sample onset and 0.91 to 0.99 in the delay. Shifted labels give 0.56 to 0.63 in the delay. It could not be run on the cited version, which has no trial outcomes.
-- **Assumption:** none that an outcome rests on. The FOV count uses the session-id label, recorded as a deviation; mean images back it loosely.
-- **Question for the paper's authors:** the model equations, optimiser, learning rates and code for the two network claims (a `methods_unavailable` finding).
-- **Questions to a reader:** none.
+Assumptions: the RNN dynamics form, time step, weight scales, ramp amplitude, loss and optimizer, all listed in `rnn_model.py`. Every reading I ran gives the same outcome. The question for the paper's authors (a `methods_unavailable` finding) asks for the model equations and training details. I asked no questions of a reader.
 
-**3. Protocol gaps**
-1. The cited version is unusable, but the protocol says to pin it anyway. I pinned it and used the newest version only to check findings and run the clock check; outcomes would be the same either way.
-2. The clock check needs trial labels the pinned version lacks. I ran it on the newest version, after showing that its fluorescence equals the pinned one once reordered.
-3. ed2l-error-trials-predict-lick needs no matching, but its `depends_on` blocks it by rule. I blocked it and noted that it could be run on 0.260213.1642.
-4. There is no data category or rule for simulation-only claims. I blocked both as methods_underspecified.
-5. `blocked_by: data_missing` excludes data that is public elsewhere, which includes a later version of the same dataset. I used metadata_insufficient as the main reason, since context labels are missing in every version.
-6. The protocol asks to show that a unit is the same across sessions, but has no method for whole FOVs. I compared mean images and reported the result as "consistent with", not shown.
+**(3) Where the protocol was unclear**
+1. **Pinning the cited version blocks almost everything.** The protocol says to pin the cited version, and in that version nearly every claim is blocked; a later version has the outcome flags. I pinned the cited version and recorded `fixed_in`.
+2. **Block reason for data that a later version has.** `data_missing` is defined as "not public anywhere", but the outcomes are public in a later version of the same dataset. I used `data_missing` and said so in the notes.
+3. **Clock check without trial types.** The cited version has no trial types, so I could not run the required contrast on it. I ran the within-trial check on the newest version and named the cited version as not established.
+4. **Severity table versus a uniform placeholder.** The table puts "Data filed under the wrong area" under critical. Every file says V1 uniformly while the dandiset's own description names ALM, so I rated it major and gave the reason.
+5. **Simulation claims.** No `data` value fits a simulation. I kept the default.
 
-**4. Runtime and failures**
-- The notebook takes about 26 min, almost all of it streaming. Each fluorescence dataset is stored as one chunk, so any read pulls the whole matrix.
-- Peak memory was 1.4 GB. Nothing failed.
-- The survey of FOV mean images is slow (about 7 min) and only weakly separates fields.
-- Untracked dotfiles that I did not create (`.bashrc`, `.idea`, `.mcp.json` and others) are at the repo root. The workflow should not commit them.
+**(4) Runtime and failures**
+- The notebook takes 34 min. Most of that is opening 4 × 233 files; the RNN section takes about 9 min. Peak memory is 1 GB.
+- Nothing failed.
+- One leftover: I could not remove an empty `.claude/.cc-writes` folder that the harness created inside the entry directory, because the command needed approval that nobody could give here. It should be deleted before commit.

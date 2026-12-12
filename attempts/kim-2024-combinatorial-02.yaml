@@ -1,0 +1,354 @@
+schema_version: 3
+id: kim-2024-combinatorial-02
+datasets:
+- archive: dandi
+  id: "001188"
+  version: 0.240912.1925
+  doi: 10.48324/dandi.001188/0.240912.1925
+  relation: primary
+paper: doi:10.1038/s41586-024-08193-3
+date: 2026-12-12
+entry: kim-2024-combinatorial
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/48995949229
+outcomes:
+- claim: methods-imaging-cohort
+  outcome: partially_reproduced
+  notebook: reproduce_kim_2024.ipynb
+  output: claim:methods-imaging-cohort
+  measured:
+  - 14
+  - 76
+  notes: The cited version holds 14 GP4.3 mice, as expected, and 76 fields of view (a subject and
+    FOV label), two fewer than the 78 expected, which is outside the exact tolerance. Every FOV has
+    2 to 7 sessions (233 sessions). The days from the first to the last imaging session per mouse
+    span 26 to 233 with a mean of 96.86 (s.d. 71.14), against 26 to 233 and 95.86 (s.d. 71.95) in
+    the Methods, which fits the 14 mice being the 14 of the paper's neuronal analyses and not
+    including the removed mouse. The files do not say which FOVs are missing.
+  deviations:
+  - A field of view is counted as one subject and FOV label from the file names (FOV labels are
+    reused across mice). The paper does not say how its 78 are counted.
+- claim: fig1f-faster-reversals
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the home-cage training logs (trials to criterion per context) of 23 mice. The
+    dandiset holds only the imaging sessions of the 14 GP4.3 mice, one NWB file each, and no
+    behaviour logs; the archive lists no other dataset for the paper.
+- claim: ed1c-context-specific-saving
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig1f-faster-reversals; the home-cage training logs are not in the dandiset.
+- claim: fig1i-alm-photoinhibition
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the home-cage photoinhibition sessions of five GAD2-IRES-Cre mice. The dandiset holds
+    only GP4.3 imaging sessions; their trials have one photostimulation type and no
+    photoinhibition.
+- claim: ed1ab-movements-consistent
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the 400 fps orofacial videos or their DeepLabCut tracking; the dandiset holds
+    neither, and the trained models are not published.
+- claim: methods-matched-neurons-within-context
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the expert-early and expert-late sessions of context 1. No file records its task
+    context, and in the cited version no trial carries an outcome, so the sessions of context 1
+    cannot be told from the others. The co-registration of ROIs is not in the dandiset; rebuilding
+    it with CellReg needs the ROI footprints, whose index is stored as uint8 and wraps (in 31 of
+    233 files it cannot be rebuilt by counting the wraps).
+- claim: fig2e-selectivity-stable-within-context
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Selectivity needs each trial's type and outcome, which the cited version does not hold
+    (every outcome flag is false on every trial). It also needs the task context of each session
+    and the co-registration of ROIs (see methods-matched-neurons-within-context). Later versions
+    hold the outcome flags but still no task context.
+- claim: ed3c-cd-contributors-more-stable
+  outcome: blocked
+  blocked_by: data_missing
+  notes: As fig2e-selectivity-stable-within-context; no trial types in the cited version, no task
+    context, no co-registration.
+- claim: ed3f-cd-projection-more-stable-than-population
+  outcome: blocked
+  blocked_by: data_missing
+  notes: As fig2e-selectivity-stable-within-context; no trial types in the cited version, no task
+    context, no co-registration.
+- claim: fig2i-decoding-no-decline-with-time
+  outcome: blocked
+  blocked_by: data_missing
+  notes: As fig2e-selectivity-stable-within-context; no trial types in the cited version, no task
+    context, no co-registration.
+- claim: fig2j-decoding-within-across-sessions
+  outcome: blocked
+  blocked_by: data_missing
+  notes: As fig2e-selectivity-stable-within-context; no trial types in the cited version, no task
+    context, no co-registration.
+- claim: fig2k-cd-weights-correlated-across-sessions
+  outcome: blocked
+  blocked_by: data_missing
+  notes: As fig2e-selectivity-stable-within-context; no trial types in the cited version, no task
+    context, no co-registration.
+- claim: ed4-sample-response-cd-stable
+  outcome: blocked
+  blocked_by: data_missing
+  notes: As fig2e-selectivity-stable-within-context. CD_Sample also needs the pole position of each
+    trial, which no version holds; it can be inferred from the lick direction only when the task
+    context is known.
+- claim: fig3-performance-similar-across-contexts
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Performance needs the trial outcomes, which are false on every trial in the cited version,
+    and the task context of each session, which no version records.
+- claim: methods-matched-neurons-across-contexts
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the context 1 and context 2 sessions of each FOV (no task context in any version, no
+    trial outcomes in the cited version) and the co-registration of ROIs (not in the dandiset;
+    footprint index broken).
+- claim: fig3d-delay-selectivity-uncorrelated
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on methods-matched-neurons-across-contexts; no trial types in the cited version, no
+    task context, no co-registration.
+- claim: ed5-sample-response-selectivity-stable-across-contexts
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on methods-matched-neurons-across-contexts; no trial types in the cited version, no
+    task context, no co-registration.
+- claim: ed5q-selectivity-distance-across-contexts
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on methods-matched-neurons-across-contexts; no trial types in the cited version, no
+    task context, no co-registration.
+- claim: fig3g-cross-context-decoding-near-chance
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on methods-matched-neurons-across-contexts; no trial types in the cited version, no
+    task context, no co-registration.
+- claim: fig3h-cd-weights-weakly-correlated-across-contexts
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on methods-matched-neurons-across-contexts and fig2k; no trial types in the cited
+    version, no task context, no co-registration.
+- claim: ed6-individual-variability
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on methods-matched-neurons-across-contexts; no trial types in the cited version, no
+    task context, no co-registration. Its parameters of learning speed also need the home-cage
+    logs.
+- claim: fig4d-selectivity-reactivated
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the FOVs imaged in contexts 1, 2 and 1'; no task context in any version, no trial
+    types in the cited version, no co-registration.
+- claim: ed7-sample-response-stable-1-2-1prime
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig4d-selectivity-reactivated.
+- claim: fig4h-cd-context1-decoding-recovers
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig4d-selectivity-reactivated.
+- claim: fig4i-cd-context2-reactivated
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig4d-selectivity-reactivated.
+- claim: ed7-sample-response-decoding-stable
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig4d-selectivity-reactivated; CD_Sample also needs the pole position of each
+    trial.
+- claim: ed8e-uniform-shift-not-decoding
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on methods-matched-neurons-across-contexts; no trial types in the cited version, no
+    task context, no co-registration.
+- claim: fig5c-auditory-selectivity-distinct
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the sessions of the auditory task (context 3). All 233 files are labelled tactile and
+    none records its task context; no trial types in the cited version.
+- claim: fig5f-auditory-new-cd
+  outcome: blocked
+  blocked_by: data_missing
+  notes: As fig5c-auditory-selectivity-distinct.
+- claim: ed9-sample-distinct-response-stable-auditory
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig5f-auditory-new-cd.
+- claim: ed10b-memory-trace
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig4d-selectivity-reactivated.
+- claim: ed10c-memory-trace-decoding
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig4i-cd-context2-reactivated.
+- claim: ed10d-distinct-cd-faster-relearning
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig1f-faster-reversals (home-cage logs not in the dandiset) and
+    ed6-individual-variability (no trial types in the cited version, no task context).
+- claim: ed2l-error-trials-predict-lick
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs correct and error trials by instructed direction; every outcome flag is false in the
+    cited version. Later versions hold them (from 0.251010.2006 in all files), but the task context
+    of a session is still not recorded.
+- claim: ed12d-stimulus-activity-predicts-reorganization
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on ed6-individual-variability.
+- claim: fig6-rnn-reuses-cd
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_kim_2024.ipynb
+  output: claim:fig6-rnn-reuses-cd
+  notes: 50 re-implemented RNNs learn context 1, then the reversal (final losses at most 0.008 and
+    the readout sign right on both trial types in all 50 networks), but the mean dot product of
+    their CD_Delay vectors in contexts 1 and 2 is -0.112 (mean of absolute values 0.329, range
+    -0.74 to 0.75, none above 0.8), against the criterion's absolute value above 0.8. Under the five
+    seeds the mean is -0.112, -0.137, -0.174, -0.145 and -0.201. Under the other readings run, the
+    current form of the dynamics gives -0.080, a sparse readout from 2 units 0.307, ramp amplitudes
+    0.5 and 2 give -0.185 and 0.179, a learning rate of 0.003 gives 0.165, and 1000 iterations
+    (10 networks) -0.267. The CD is weakly aligned with the readout direction (mean cosine 0.245),
+    and the CD of context 1' is not aligned with that of context 1 either (mean -0.017). The paper's
+    networks may differ in details the text read does not give.
+  deviations:
+  - The model's display equations are missing from the text read and the model code is not
+    published. Assumed, the dynamics tau dr/dt = -r + f(W r + I) (the form tau dx/dt = -x + W f(x)
+    + I is run as a variant), Euler steps of 10 ms from r = 0, recurrent and readout weights
+    N(0, 1/N), the maximum eigenvalue read as the largest eigenvalue modulus, a ramp to 1 at the end
+    of the delay, mean squared error over all time steps, and Adam with learning rate 0.01, one full
+    batch per iteration. These are standard choices for a trained rate network; the outcome is the
+    same under every reading run.
+  - The CD vectors are normalized, so that the dot product is a cosine; the Methods say only that
+    Fig. 6d plots a dot product.
+- claim: fig6-aff-new-and-reactivated-cd
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notes: The AFF network's governing equations, the matching of its stabilization weights and its
+    learning rules are given in the Methods only as display equations, which are missing from the
+    text read (Methods, Amplifying feedforward network), and the model code is not published. The
+    words describe the architecture (layers of 30, 200, 5 and 2 units, stabilization layers of 200
+    and 5, linear units, targets of 6 and 0) but not the input time course, the initial weights'
+    range, the learning rate or the number of training steps, so a re-implementation would rest on
+    choices with no basis in the paper. The question is for the paper's authors (findings).
+findings:
+- kind: data_missing
+  severity: major
+  statement: In the version the paper cites, every trial outcome flag (HitR, HitL, ErrR, ErrL,
+    NoLickR, NoLickL, LickEarly) is false on every trial of all 233 files (71,870 trials), and no
+    other column gives the trial type or outcome. No selectivity, coding direction, decoding or
+    performance can be computed. Version 0.251008.1146 fills the flags in all files but the 31 of
+    subject BAYLORJH035, and 0.251010.2006 in all 233.
+  notebook: reproduce_kim_2024.ipynb
+  output: finding-no-trial-outcomes
+  versions:
+  - 0.240912.1925
+  - 0.251008.1146
+  fixed_in: 0.251010.2006
+- kind: metadata_insufficient
+  severity: major
+  statement: No file records the task context of its session (context 1, 2, 1', 2' or the auditory
+    context 3) or the pole position (or tone) of a trial, and the stimulus field says tactile for
+    all 233 sessions, while the paper reports 8 fields of view imaged in the auditory task. Which
+    sessions are expert-early and expert-late in context 1, or belong to context 2 or 1', cannot
+    be told from the files, so every analysis across sessions or contexts is blocked, as is
+    stimulus selectivity in the sample epoch.
+  notebook: reproduce_kim_2024.ipynb
+  output: finding-no-task-context
+  versions:
+  - 0.240912.1925
+  - 0.260213.1642
+- kind: format_error
+  severity: major
+  statement: The PlaneSegmentation's voxel_mask_index is stored as uint8, so it wraps at 256; it is
+    not increasing and its last value is the voxel count modulo 256 (for example 246 for 192,502
+    voxels). ROI footprints read through it, as pynwb does, are wrong. In 202 of 233 files the index
+    decreases exactly as often as the voxel count requires, so it can be rebuilt by counting the
+    wraps; in the other 31 at least one ROI has 256 voxels or more and the boundaries cannot be
+    recovered from the index. The paper's co-registration across days (CellReg) runs on these
+    footprints.
+  notebook: reproduce_kim_2024.ipynb
+  output: finding-voxel-mask-index
+  versions:
+  - 0.240912.1925
+  - 0.251008.1146
+  - 0.251010.2006
+  - 0.260213.1642
+- kind: format_error
+  severity: major
+  statement: Five columns of the trial table (CueTime, PoleInTime, PoleOutTime, GoodTrials and
+    PhotostimulationType) are not listed in the table's colnames attribute, so pynwb does not show
+    them. They hold the event times, and these differ between sessions; in 52 sessions from 6 mice
+    (BAYLORJH130, 134, 158, 159, 160 and 176) the pole enters 2.57 s after the trial start, one
+    second later than in the other 181 (1.57 s, the baseline the Methods give). The newest version's
+    selectivity onset confirms the later time. A pynwb user sees neither the event times nor this
+    difference.
+  notebook: reproduce_kim_2024.ipynb
+  output: finding-hidden-trial-columns
+  versions:
+  - 0.240912.1925
+  - 0.260213.1642
+- kind: metadata_error
+  severity: major
+  statement: The fluorescence and neuropil series start at 0 s at 6 Hz, but they hold only the
+    imaged trials' frames concatenated, while the trial table's times are those of the behaviour
+    system, with gaps between trials; in all 233 files the last trial ends after the end of the
+    series on its own time base (for example 3,669 s against 1,951 s). Trials can be matched to
+    frames only through the TwoPhotonSeries' undocumented frames per trial array (five identical
+    blocks, one per plane). An analysis that aligns trials by the NWB times reads the wrong frames.
+  notebook: reproduce_kim_2024.ipynb
+  output: finding-fluorescence-time-base
+- kind: metadata_error
+  severity: major
+  statement: The imaging plane's location is V1 and its excitation wavelength 600 nm in every file,
+    where the paper and the dandiset's description give anterior lateral motor cortex and the
+    Methods 920 nm. Rated major, not critical, as every file carries the same value and the
+    dandiset's own description names ALM.
+  notebook: reproduce_kim_2024.ipynb
+  output: finding-imaging-plane-metadata
+  versions:
+  - 0.240912.1925
+  - 0.251008.1146
+  - 0.251010.2006
+  fixed_in: 0.260213.1642
+- kind: other
+  about: data
+  severity: minor
+  statement: In two files (BAYLORJH122 FOV1 2022-12-18 and FOV5 2022-12-22) the trial table has 380
+    and 489 trials but the frames per trial array describes 364 and 455, and nothing says which
+    trials of the table were imaged.
+  notebook: reproduce_kim_2024.ipynb
+  output: finding-trial-count-mismatch
+- kind: data_missing
+  severity: minor
+  statement: The files hold 76 fields of view (a subject and FOV label) from 14 mice, two fewer than
+    the 78 the paper reports.
+  notebook: reproduce_kim_2024.ipynb
+  output: claim:methods-imaging-cohort
+- kind: metadata_error
+  severity: minor
+  statement: The fluorescence series is described as "Time series fluorescence signals outside each
+    ROI", the description of the neuropil series, in every file.
+  notebook: reproduce_kim_2024.ipynb
+  output: finding-fluorescence-description
+- kind: methods_unavailable
+  statement: The Methods' display equations for the RNN and the AFF network (dynamics,
+    stabilization weights, backpropagated signals and weight updates) are missing from the text
+    read, and the model code is not published. For the RNN, which form of rate dynamics was used,
+    the time step, the scale of the readout weights, the ramp amplitude, the loss and the optimizer
+    with its learning rate? A re-implementation with standard choices learns the reversal but its
+    CD_Delay vectors in contexts 1 and 2 are not aligned (mean dot product -0.11). For the AFF
+    network, the equations and training settings are needed to re-implement it at all.
