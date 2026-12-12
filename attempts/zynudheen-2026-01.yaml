@@ -1,0 +1,315 @@
+schema_version: 3
+id: zynudheen-2026-01
+datasets:
+- archive: dandi
+  id: "002133"
+  version: 0.261207.1523
+  doi: 10.48324/dandi.002133/0.261207.1523
+  relation: primary
+paper: doi:10.3389/fphys.2026.1898182
+date: 2026-12-12
+entry: zynudheen-2026
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/48978634888
+inputs:
+- what: The rate propagation model simulated for the model claims, its Equations 1 to 10 (Methods
+    2.10) and weights (Supplementary Table S1). No data; the model code is not published.
+  source: doi:10.3389/fphys.2026.1898182
+outcomes:
+- claim: methods-units-bees
+  outcome: reproduced
+  notebook: reproduce_zynudheen_2026.ipynb
+  output: claim:methods-units-bees
+  measured:
+  - 146
+  - 45
+  notes: The files hold 163 sorted units from 45 bees, 146 of them marked included_in_analysis
+    (from all 45 bees); 146 units and 45 bees are within tolerance and are given as measured.
+    In the 43 bees of Supplementary Table S2 the included units number 140, the paper's count.
+    All 163 sorted units would be outside the tolerance. Every bee has 80 trials, 10 of each of
+    eight stimuli.
+  deviations:
+  - The 17 units marked as excluded (too few spikes, empty trials) are left out, following the
+    files' included_in_analysis flag, which says it lists the units the authors' script excluded.
+- claim: supp-table-s2-depth
+  outcome: reproduced
+  notebook: reproduce_zynudheen_2026.ipynb
+  output: claim:supp-table-s2-depth
+  measured:
+  - 108.3
+  - 226.1
+  notes: The depth stored in the electrodes table equals Table S2 for all 43 bees (largest
+    difference 0.0 um). The range is 108.3 to 226.1 um over the 43 bees and over all 45; bee038
+    (182.0 um) and bee039 (189.9 um) are in the files and not in Table S2.
+- claim: fig3c-response-categories
+  outcome: not_reproduced
+  notebook: reproduce_zynudheen_2026.ipynb
+  output: claim:fig3c-response-categories
+  measured:
+  - 17.1
+  - 26.4
+  - 22.1
+  - 27.1
+  - 10
+  notes: Under the adopted reading (authors' kernel, response reading R(b)) the 140 units are 24
+    unimodal light (17.1%), 37 unimodal odour (26.4%), 31 bimodal (22.1%), 38 non-responsive
+    (27.1%) and 10 compound only. No reading of kernel (authors' 28.3 ms, 20, 50, 100 ms, the
+    authors' stored rates) and response test (R(a), R(b)) puts more than one of the five within
+    tolerance, under either bimodal reading. Every R(b) reading gives 30 or 31 bimodal units,
+    against the paper's 15 to 18. Under R(a) 68 to 110 units are non-responsive. Variants change
+    little; a pair with sigma 0 not counted as a response gives 24, 36, 31, 38, 11; the 146
+    included units of all 45 bees give 25, 38, 34, 39, 10; counting green as a light and geraniol
+    as an odour gives 42 bimodal. Bimodal units come from 21 of 43 bees, at most 3 per bee. The
+    outcome is the same under every reading, so it does not rest on the adopted one.
+  deviations:
+  - The 140 units are the included units of the 43 bees of Supplementary Table S2 (Methods 2.6,
+    "140 units from 43 animal preparations").
+  - The kernel width is not in the paper. The files' description of trial_firing_rates gives the
+    authors' script's kernel (alpha, standard deviation 20*sqrt(2) ms, shifted by its median),
+    which is used as the main reading; the fixed widths of the claims file are read as the
+    kernel's standard deviation, and the reading of Nawrot et al. (1999) is not run separately,
+    as that paper gives no single rule for the width and the authors' script, which uses a
+    kernel function of the same kind, fixes it.
+  - The rate is baseline corrected by the mean of -1 to 0 s of the trial average (Methods 2.9.1);
+    sigma is the sample standard deviation over -0.4 to 0 s (a standard choice). The sigma from
+    single trials, the claims file's variant, was tried while preparing and leaves 111 to 136 of
+    140 units non-responsive; it is not in the notebook.
+- claim: methods-compound-responders
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_zynudheen_2026.ipynb
+  output: claim:methods-compound-responders
+  measured:
+  - 28
+  - 3
+  - 17
+  - 31
+  notes: Under the adopted kernel and R(b), counting a response to either compound (the reading
+    the criterion lists first), the counts are 28 bimodal with and 3 without a compound response,
+    17 unimodal light and 31 unimodal odour with one; two of four (3 and 17) are within
+    tolerance. With the compound of the unit's own element (favoured by Results 3.1) they are
+    27, 4, 16 and 28, none within tolerance. The 100 ms kernel (either) and the stored rates
+    (either) also give two of four; the 20 and 50 ms kernels at most one; every R(a) reading none.
+    The outcome rests on the kernel and response readings.
+  deviations:
+  - Kernel and response test as in fig3c-response-categories; the authors' kernel and R(b) are
+    adopted as assumptions (Methods 2.9.2, "Units that never crossed the response threshold",
+    and the crossing that defines latency in 2.9.3 and Figure 2E; under R(a) 70% of the units
+    are non-responsive, against the paper's 30%).
+- claim: fig4a-bimodal-enhancement-suppression
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_zynudheen_2026.ipynb
+  output: claim:fig4a-bimodal-enhancement-suppression
+  notes: Under the adopted reading (authors' kernel, R(b), AUC from the crossing), the 27
+    bimodal units with a compound response give 54 contrasts, 11 above +0.05, 33 below -0.05
+    and 10 in the band (18.5%); with only the sets whose compound evoked a response, 43
+    contrasts, 9 above, 24 below, 10 in the band (23.3%). Contrasts range from -0.741 to 0.310.
+    Every reading with R(b) is reproduced (band 12.5 to 23.3%). Under R(a) only 0 to 7 bimodal
+    units are selected and the outcome ranges from not reproduced to partially reproduced or
+    reproduced, so the outcome rests on R(b). The 27 units are more than the paper's 15.
+  deviations:
+  - The AUC window is read as 0.4 s from the threshold crossing (Figure 2 legend), adopted as an
+    assumption because Results 3.5 says the model's AUC was taken from 0 to 0.4 s since "the
+    model does not account for delay/latency in the responses", which implies the recordings'
+    AUC started at the response. Methods 2.9.4 gives 0 to 0.4 s after onset; both are shown.
+  - Where a rate never crosses the threshold, the window from the crossing does not exist and
+    the AUC over 0 to 0.4 s is used (a choice; the paper computes AUCs of responses).
+- claim: fig4b-bimodal-latency
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_zynudheen_2026.ipynb
+  output: claim:fig4b-bimodal-latency
+  notes: With the adopted kernel and R(b), one row per unit with the mean latency over sets with
+    a crossing (rows c, 27 units), Friedman p = 0.0009, and Tukey-Kramer on mean ranks gives
+    light against compound p = 0.44, odour against light p = 0.0007 and odour against compound
+    p = 0.038. With one row per unit and set (rows a, 23 rows) Friedman p = 0.071 and with the
+    earlier latency of the two sets (rows b) p = 0.146; neither meets the criterion. The criterion
+    is met under one rows reading, so the claim is reproduced. Mean latencies (rows a) are
+    0.114 s for light, 0.208 s for odour and 0.135 s for the compound (medians 0.081, 0.201,
+    0.133 s). Among the other kernels, 50 ms (rows c) and 100 ms (rows a) meet the criterion, and
+    20 ms and the stored rates do not under any rows reading, so the outcome rests on the kernel.
+    Tukey HSD on the raw latencies (variant) gives odour against light p = 0.0024 and against
+    compound p = 0.022, light against compound p = 0.72 (rows a). The units are 27, against the
+    paper's 15.
+  deviations:
+  - Latency counts only for a response under the response reading; under R(b) this is any
+    crossing of 5 sigma in 0 to 0.4 s.
+- claim: fig5a-unimodal-contrast-counts
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_zynudheen_2026.ipynb
+  output: claim:fig5a-unimodal-contrast-counts
+  measured:
+  - 18
+  - 20
+  - 26
+  - -0.615
+  - 0.546
+  notes: Under the adopted reading (authors' kernel, R(b), AUC from the crossing) with pairs
+    where the unit responded to both the element and the compound of the set (pairs a), 64
+    contrasts, 18 in the band, 20 below -0.05 and 26 above +0.05, extremes -0.615 and 0.546; two
+    of three counts and the maximum are within tolerance. Pairs (b) give 77 contrasts (18, 21, 38)
+    and pairs (c) 69 (19, 23, 27). No reading puts all three counts within tolerance; with the AUC
+    over 0 to 0.4 s after onset at most one count is, so the outcome rests on the AUC reading.
+    The 100 ms kernel with R(a) or R(b) also gives two of three counts in one pairs reading.
+  deviations:
+  - AUC window as in fig4a-bimodal-enhancement-suppression.
+- claim: fig5a-unimodal-both-directions
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_zynudheen_2026.ipynb
+  output: claim:fig5a-unimodal-both-directions
+  notes: Under the adopted reading (pairs a), unimodal light MBONs have 8 contrasts above +0.05
+    and 7 below -0.05 (of 20), and unimodal odour MBONs 18 above and 13 below (of 44). Every R(b)
+    reading gives both directions in both groups. Under R(a) the light group has 2 to 6 contrasts
+    and none below -0.05 with the authors' kernel, the 20 ms kernel or the stored rates, so the
+    outcome rests on R(b).
+  deviations:
+  - Kernel, response test and AUC window as in fig4a-bimodal-enhancement-suppression; the
+    authors' kernel, R(b) and the AUC from the crossing are assumptions.
+- claim: fig5b-unimodal-light-latency
+  outcome: reproduced
+  notebook: reproduce_zynudheen_2026.ipynb
+  output: claim:fig5b-unimodal-light-latency
+  notes: Friedman test of light against compound latency over rows of unit and set, with the
+    adopted reading p = 0.157 (20 rows from 16 units), median compound minus light difference
+    0.0015 s (medians 0.031 and 0.035 s). Every kernel and response reading of this row
+    definition gives p from 0.157 to 1.0. The per-unit variants give p = 0.593 (earlier set) and
+    p = 0.020 (mean over sets) with the adopted kernel.
+- claim: fig5c-unimodal-odour-latency
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_zynudheen_2026.ipynb
+  output: claim:fig5c-unimodal-odour-latency
+  notes: Friedman test of odour against compound latency over rows of unit and set, with the
+    adopted reading p = 0.123 (44 rows from 28 units), median compound minus odour difference
+    -0.0055 s. The 20 and 100 ms kernels with R(b), the stored rates and the authors' kernel with
+    R(a) also give p >= 0.05, but the 50 ms kernel with R(b) gives p = 0.027 and the 20, 50 and
+    100 ms kernels with R(a) give p = 0.016 to 0.040, so the outcome rests on the adopted kernel
+    and response readings. Per-unit variants give p = 0.34 and 0.45.
+  deviations:
+  - Kernel and response test as in methods-compound-responders; the authors' kernel and R(b) are
+    assumptions.
+- claim: fig5bc-light-faster
+  outcome: reproduced
+  notebook: reproduce_zynudheen_2026.ipynb
+  output: claim:fig5bc-light-faster
+  notes: With the adopted reading the median light latency of unimodal light MBONs is 0.031 s (20
+    rows) against 0.174 s for the odour latency of unimodal odour MBONs (44 rows), Mann-Whitney
+    p < 0.0001. Every reading gives a lower light median (Mann-Whitney p 0.0000 to 0.032). Over
+    all responses of the 140 units the medians are 0.058 s (light, 65) and 0.186 s (odour, 101).
+- claim: fig3a-phasic-responses
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_zynudheen_2026.ipynb
+  output: claim:fig3a-phasic-responses
+  notes: With the adopted reading all 299 responding unit-stimulus pairs are phasic at the
+    one-half threshold, and the tonic share is 0 with an odour and 0 with light, so it is not
+    higher with an odour; the late mean (1 to 3 s) is a median 3.5% of the peak. At 0.25, 97.7%
+    are phasic, tonic 2.1% with an odour against 3.1% with light; at 0.75 all are phasic. The
+    first part of the criterion holds under every reading. The 100 ms kernel meets the whole
+    criterion at one half (R(b), tonic 2.7% against 2.0%; R(a), 0.6% against 0%), so the outcome
+    rests on the kernel; the differences are of a few pairs. Offset peaks were not judged.
+  deviations:
+  - Kernel and response test as in methods-compound-responders; the authors' kernel and R(b) are
+    assumptions. The measure of phasic and tonic activity is the claims file's, not the paper's.
+- claim: figs2-kc-basal-ring-compound
+  outcome: reproduced
+  notebook: reproduce_zynudheen_2026.ipynb
+  output: claim:figs2-kc-basal-ring-compound
+  notes: Simulated from the printed equations; no data. Under all five seeds (3021724782 and
+    plus 1000 to 4000) and both readings of Equation 4, the PN rates peak at 32.6 to 49.5 and
+    fall to 1.0 to 8.6 over 2 to 3 s, and KC_br is 0 for a light or an odour alone and peaks at
+    14.1 to 58.4 for the compound. KC_lip falls to 0 of its peak by 2 to 3 s; KC_col also when
+    Equation 4 decays with w_l, but keeps 3 to 17% of its peak with w_c as printed. Not seed
+    sensitive.
+  deviations:
+  - w_aopn, w_avpn and w_c, random in the Table S1 A3d column, are drawn from the claim's seed;
+    the inhibition terms are left out (w_n = 0), as Equations 1 to 7 alone do not need them.
+- claim: fig7-a3d-model
+  outcome: reproduced
+  notebook: reproduce_zynudheen_2026.ipynb
+  output: claim:fig7-a3d-model
+  notes: Simulated; no data. In all 20 runs (w_aopn and w_avpn uniform or integer, two readings
+    of Equation 4, five seeds from 411976203) the 50 bimodal, unimodal odour and unimodal light
+    MBONs each have contrasts of both signs (bimodal 19 to 29 positive of 50, odour 23 to 35).
+    Under the claim's seed and the Table S1 reading, 29 and 21 bimodal, 24 and 26 odour. The
+    contrast rises with w_c/w_n (Spearman rho 0.61 bimodal, 0.73 odour). The suppressed compound
+    responses peak a median 0.054 s (odour) and 0.060 s (bimodal) from the unimodal peak; the
+    statement's "keeping the shape" is not tested by the criterion and is not shown by this
+    measure. Not seed sensitive.
+  deviations:
+  - The bimodal MBON's unimodal peak time is that of its larger unimodal response (a choice for
+    the shape measure).
+- claim: fig8-a3v-model
+  outcome: reproduced
+  notebook: reproduce_zynudheen_2026.ipynb
+  output: claim:fig8-a3v-model
+  notes: Simulated; no data. In all 10 runs (two readings of Equation 4, five seeds from
+    2067217194) the bimodal (34 to 36 positive of 50) and unimodal odour MBONs (35 to 39
+    positive) have contrasts of both signs; unimodal light MBONs have 1 to 4 negative. The shape
+    measure goes the claim's way for the bimodal (median peak shift of suppressed MBONs 0.085 s
+    against 0.060 s in fig7) and odour MBONs (0.0745 against 0.054 s), and not for the light
+    MBONs (0.008 against 0.058 s). Not seed sensitive.
+findings:
+- kind: selection_undocumented
+  about: data
+  severity: minor
+  statement: The dandiset holds 45 bees and 146 units marked included_in_analysis, where the paper
+    analyses 140 units from 43 bees. The two extra bees, bee038 (4 included units) and bee039
+    (2), are not in the paper's Supplementary Table S2, and nothing in the files or the dandiset
+    metadata says that they are outside the paper's analysis. A user who takes the included
+    units gets 146 and different category counts.
+  notebook: reproduce_zynudheen_2026.ipynb
+  output: finding-extra-bees
+- kind: selection_undocumented
+  about: data
+  severity: minor
+  statement: Every session presented eight stimuli, also green light (L3) and geraniol (O3), in
+    80 trials over 83 minutes, where the paper describes six stimuli, 60 trials and an
+    experiment of about 70 minutes. The files label the extra stimuli correctly; the paper does
+    not say that two of the stimuli presented were left out of its analysis.
+  notebook: reproduce_zynudheen_2026.ipynb
+  output: finding-extra-stimuli
+- kind: paper_inconsistency
+  statement: Methods 2.1 gives a recording depth of 100 to 200 um, while Supplementary Table S2
+    and the files give 108.3 to 226.1 um, with four bees deeper than 200 um (bee008 226.1, bee020
+    200.4, bee042 200.3, bee049 201.4).
+  notebook: reproduce_zynudheen_2026.ipynb
+  output: finding-depth-range
+- kind: methods_unavailable
+  statement: Question for the paper's authors. How exactly was a response detected? The paper
+    gives no kernel width, and Methods 2.9.2 describes both a mean rate over 0 to 0.4 s above 5
+    sigma and a threshold crossing. With the kernel the files describe for the authors' script
+    (alpha, sigma 20*sqrt(2) ms), a crossing in 0 to 0.4 s gives 24 unimodal light, 37 unimodal
+    odour, 31 bimodal, 38 non-responsive and 10 compound-only units of 140, and the authors'
+    stored rates give the same; the mean test leaves 98 units non-responsive. Neither matches the
+    paper's 28, 48, 15 to 18, 42 and 7. Was sigma computed differently (from single trials, over
+    another window), was a further condition applied (a minimum spike count, a response in
+    single trials), and how were units with no baseline spikes (sigma 0) treated? Is
+    data_analysis_sample.m, named in the files, the script used for the paper?
+- kind: methods_unavailable
+  statement: Question for the paper's authors. Over which window was the AUC computed? Methods
+    2.9.4 gives the first 0.4 s after stimulus onset, the Figure 2 legend 0.4 s from the
+    threshold crossing, and Results 3.5 implies that the recordings' AUC took the latency into
+    account. The unimodal contrast counts of Figure 5A come out at 18, 20 and 26 (band, below,
+    above) with the window from the crossing and further from the paper with the window from
+    onset. This attempt adopted the window from the crossing.
+- kind: methods_unavailable
+  statement: Question for the paper's authors. How did the two stimulus sets enter the latency
+    tests and the unimodal contrasts? Figure 5A shows 70 contrasts for 57 unimodal units, so
+    some units contribute two; which unit and set pairs were used? For the Friedman tests of
+    Figures 4B, 5B and 5C, was there one row per unit and set, or one per unit (and then which
+    latency)? For bimodal units, the Friedman test is significant at p < 0.001 here only with one
+    row per unit and the mean latency over sets (p = 0.0009), not with one row per unit and set
+    (p = 0.071).
