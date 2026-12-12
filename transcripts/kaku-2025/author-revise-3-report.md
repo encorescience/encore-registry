@@ -1,10 +1,13 @@
-The verifier agreed with all three proposed changes, so none of them stand any longer. All three are now applied.
+One outcome changed and no proposals remain open.
 
-**Outcomes changed**
-- **units-count**: partially reproduced → **not reproduced**. The criterion has no partial outcome. The dandiset has 335 insertions against the paper's 339, pons has 3,021 units and medulla 8,992, and all three are outside tolerance. The total, the mean per probe and the number of mice match.
-- **fig2f-breathing-units-location**: reproduced → **blocked, methods_underspecified**. The claims file can be read two ways for the preBötzinger region. Taking the whole nucleus's extent gives 36 or 41 units (p < 0.0001). Taking the extent at each AP step gives 12 or 15 units (p 0.04 to 0.27). The two readings give different outcomes, so the claim is blocked. I removed the `assumed` flag because both readings are now reported.
-- **ed8bc-prebotc-inspiration-phase**: reproduced → **blocked, methods_underspecified**, for the same reason. The whole-nucleus reading gives 18 or 19 units with Rayleigh p < 0.0001. The per-step reading leaves 2 units with Rayleigh p 0.15 to 0.17. The notes now give those p values from the notebook.
+**Outcome changed.** The verifier agreed with the one proposal. `ed1-unidirectional-models-fail` went from `partially_reproduced` (assumed) to `blocked`, `methods_underspecified`. The claim needs both models to fail. The breathing-driven model does, with a Fig 1i difference of exactly 0 ms, but that zero comes from the model's fixed latency, not from the data. The licking-driven model's result depends on how the Methods' "empirically observed range" of breath intervals is read, and the Methods never give that range. Three of the five readings give no value to judge, and two give a positive, significant difference that contradicts the claim. I removed `proposed` and `assumed`. The other 47 outcomes are unchanged.
 
-No other outcome was touched. I updated the attempt notes for these three claims, their conclusion cells in the notebook, the summary table and intro, and the entry README. Round 3 is recorded under `verifications`, with the verifier's reason in its own words and my response for each of the three claims.
+**Proposals still standing.** None.
 
-`python tools/entry.py all entries/kaku-2025` passed with 0 check errors, and the notebook ran in 2,973 s (about 50 minutes). The re-run printed the same numbers as the updated text for all three claims. Nothing is committed.
+**Other changes:**
+- **Record:** I rewrote the claim's notes to match the new outcome (the verifier's remark 3). Round 3 is recorded under `verifications` with this one claim, `agrees: true`, the verifier's reason and my response.
+- **Notebook:** the ed1 conclusion and its row in the summary now say blocked (methods underspecified). The conclusion also says the breathing model's own range was run under the 95% reading only (remark 1).
+- **Degenerate test (remark 2):** the function that prints each measure no longer runs a t-test when all values are equal. The reading that gave p = 0 from two identical values now prints "all values equal, no test", and so does the breathing model's Fig 1i.
+- **README:** unchanged, because it lists no per-claim outcomes.
+
+`python tools/entry.py all entries/kaku-2025` passed with 0 errors; the notebook took 2,967 s, about 49 minutes. The new outputs print the numbers the text gives (for example +10.5 ms, p = 1.5e-09; +17.6 and +19.4 ms; +3.0 against +16.0 ms). Nothing was committed.
