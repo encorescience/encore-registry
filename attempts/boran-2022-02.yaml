@@ -182,10 +182,11 @@ outcomes:
   outcome: partially_reproduced
   notebook: reproduce_boran_2022.ipynb
   output: claim:fig3b-test-neurons
-  measured: [88, 30, 30, 18]
+  measured: [44, 17, 12, 10]
   notes: Under the Methods' reading (a), test above maintenance, the paired test finds 88 test
-    neurons (by atlas 30, 30 and 18; the measured values), about twice the paper's 46; reading (c)
-    gives 91. Under the Results' reading (b), test above both encoding and maintenance, the paired
+    neurons (by atlas 30, 30 and 18), about twice the paper's 46; reading (c) gives 91. The measured
+    values are reading (b), paired, by atlas, the reading on which the outcome rests (the
+    verifier, round 2, found the earlier choice of reading (a) misleading). Under the Results' reading (b), test above both encoding and maintenance, the paired
     test finds 44 (paper 46), about half of the 94 maintenance neurons as the paper says, with
     hippocampus 20, entorhinal 20 and amygdala 4 by name (17, 12 and 10 by atlas), so that only some
     regional counts are within tolerance under either region reading. The region variants do not
@@ -208,7 +209,7 @@ outcomes:
     in this fit the first four components, ordered by variance, are time components, so the claims
     file's test of dPCs 2 to 4 tests time components here (null median 32.9%, p = 0.278); the test
     that bears on set size is that of the set-size components, 20.1% observed against a null median
-    of 20.0% with shuffled labels, p = 0.408 (0.26 to 0.44 over seeds). The distances between set
+    of 20.0% with shuffled labels, p = 0.408 (0.30 to 0.44 over seeds; for dPCs 2 to 4, 0.26 to 0.36). The distances between set
     sizes in the set-size dPCs are as large during fixation (8.9 to 14.3), before the array appears,
     as during maintenance (10.1 to 13.4), so the trajectories do not separate the set sizes beyond
     noise. The null was run for the main reading only.
@@ -237,9 +238,15 @@ outcomes:
     against 20.3, p = 0.002); with the 200 ms kernel test is slightly higher (18.5 against 18.2),
     and with trials subsampled test is higher or equal (51.9 against 49.8 at 200 ms; 60.0 against
     59.9 at 167 ms). The claim holds under one reading on the edge-free points (neurons, 167 ms
-    kernel), and over the whole trial only with the edge correction. The 167 ms combinations use 200
-    runs and were not repeated over seeds; on the edge-free points with the 200 ms kernel, encoding
-    and test are within 0.2 of each other under all five seeds.
+    kernel), and over the whole trial only with the edge correction. On the edge-free points with the
+    200 ms kernel, encoding and test differ by 0.0 to 0.3 under the five seeds (18.2 against 18.5
+    with the claim's seed). The 167 ms combination on which the outcome rests (neurons, edge
+    corrected, edge-free) was repeated over the seeds plus 1000 to 4000 (100 runs each; verifier
+    round 2). Encoding has the highest median speed under all five seeds (22.4 to 22.8 against test
+    20.9 to 22.1) and maintenance is the slowest against encoding and test (p = 0.001), but encoding
+    exceeds test significantly only with the claim's seed (p = 0.031; 0.17 to 0.73 with the others)
+    and is the highest in 51 to 64% of runs. The criterion asks only that encoding be the highest,
+    which holds under all five seeds; it is not clearly the highest.
   deviations:
   - Edge-corrected smoothing as in fig4a-dpca-separates-set-sizes (assumption).
   - Speed and distance are also averaged over edge-free time points only, at least 3 kernel SD from
@@ -260,7 +267,11 @@ outcomes:
     edge-corrected and with truncated rates alike (5.40 against 5.32, p = 0.008). This is the
     outcome under the claim's seed. It is seed sensitive, as with the seed plus 3000 fixation is
     larger on the edge-free points (5.46 against 5.34; the other seeds 5.35 against 5.33, 5.43
-    against 5.41, 5.52 against 5.43), and maintenance is the largest in only 47% of runs. Over the
+    against 5.41, 5.52 against 5.43), and maintenance is the largest in only 47% of runs. Its excess
+    over fixation is significant only with the claim's seed (p = 0.003; 0.23 to 0.91 with the seeds
+    plus 1000 to 4000). With the 167 ms kernel, edge corrected, on the edge-free points, repeated
+    over the seeds (verifier round 2), maintenance has the largest median in four of five seeds (5.56
+    to 5.71 against fixation 5.53 to 5.69), never significantly (p 0.20 to 0.79). Over the
     whole trial the result depends on the edge treatment, with fixation largest under edge-corrected
     rates (5.78; maintenance largest in 21% of runs) and maintenance under truncated rates (5.40
     against 5.0, 5.02 and 4.96). With trials subsampled (b) fixation is larger under every kernel
@@ -331,8 +342,9 @@ findings:
   statement: Participant 12's two sessions are each deposited twice. The files obj-1h9ryn9 and obj-p4v231
     hold the same session (identifier subject12_session01, 29 units, 33670 spikes, identical spike
     trains and trials), and obj-16z48k1 and obj-cpvbt2 the same other session (subject12_session02, 28
-    units). The dandiset counts 18 files for 16 sessions, and nothing in the file names or metadata
-    marks the copies; a user who loads every file counts 57 of participant 12's neurons twice.
+    units). The dandiset counts 18 files for 16 sessions. Only the shared `identifier` inside the files
+    marks the copies; the file names and the dandiset's metadata do not. A user who loads every file
+    counts 57 of participant 12's neurons twice.
   notebook: reproduce_boran_2022.ipynb
   output: finding-duplicate-files
 - kind: metadata_error
@@ -362,9 +374,14 @@ findings:
     set-size variance equals that with shuffled labels. Shifting the labels by one or two trials does
     not change this, nor does any circular shift of the labels by 1 to 173 trials (cell
     alignment); units are modulated from 360 ms after the memory array onset, so the trial rows are
-    aligned with their spikes. Whether the set-size labels are reordered against the spike trains in
-    some way that is not a shift, or the paper's effect is absent, could not be settled from the
-    files; the behaviour fits the labels exactly.
+    aligned in time with their spikes. Another label of the same rows, whether the test array
+    changed, stands out from its circular shifts in the test period (60 units against a median of 39,
+    share of shifts at or above 0.006; cell alignment-labels), which is consistent with rows that
+    belong to their spikes, although it is a single test of six. In encoding the true set-size labels
+    give fewer workload units (26) than 98% of the shifts, which is not explained. Whether the
+    set-size labels alone are reordered against the spike trains, or the paper's effect is absent,
+    could not be settled from the files (the original files on G-Node GIN were not compared); the
+    behaviour fits the labels exactly.
   notebook: reproduce_boran_2022.ipynb
   output: finding-no-set-size-signal
 - kind: metadata_insufficient
@@ -387,7 +404,8 @@ findings:
 - kind: metadata_error
   severity: minor
   statement: The two sessions of participant 12 have the same session_start_time (2016-12-17T10:38),
-    although the second session's trials start about 23 minutes after the first's on the shared clock;
+    although on the shared clock the first session's trials start 1.8 min after it and the second's
+    24.6 min after it, about 23 minutes after the first's;
     the four files of that participant differ only by an object suffix in their names.
   notebook: reproduce_boran_2022.ipynb
   output: finding-duplicate-files
@@ -432,6 +450,15 @@ findings:
   statement: Test neurons are defined in Methods 2.3 as firing more during test than during maintenance,
     and in Results 3.2 as firing more than during encoding and maintenance. Here the Methods' definition
     gives 88 test neurons and the Results' 44; the paper's 46 fits the Results.
+- kind: metadata_error
+  severity: minor
+  statement: The Probe epochs run from the test array onset to the next trial's start, not for the 2
+    s of the test array. In every session all but the last last longer than 2 s, up to 245.9 s, as
+    they take in the response, the inter-trial interval and any pause; only the last of each session
+    lasts 2 s. The trial rows end 2 s after the Probe onset, and nothing says that the Probe epoch is
+    defined differently from the other three, whose durations are those described.
+  notebook: reproduce_boran_2022.ipynb
+  output: finding-probe-epochs
 verifications:
 - date: '2026-12-12'
   kind: agent
@@ -517,8 +544,16 @@ verifications:
     agrees: true
     outcome: not_reproduced
     reason: "Cell 33, Hipp+ 2, Ent+ 1, Hipp- 2 (paper 10/5/6). None is significant (p >= .26) under
-      either reading or any seed."
-    response: "No change."
+      either reading or any seed. Set size leaves almost no trace in the neural data (per-unit workload effects at or below the 5 %
+      chance rate in every period, dPCA set-size variance equal to its shuffled null, decoding at
+      chance), and 45.6 % of response timestamps fall before test onset. These suggest a possible
+      trial or timing problem in the DANDI conversion, which the notebook does not rule out; its
+      label-shift check covers only +/-2 trials (problem 3)."
+    response: "No change of outcome. Problem 3, added in round 2, as round 1 left it out of
+      this reason: a new cell (alignment) gives the modulation latency at 10 ms resolution (360 ms
+      after memory array onset) and the per-unit set-size effect under every circular shift of the
+      labels, 1 to 173 trials, with no offset at which set size appears; the GIN files were not
+      compared. Round 2 added the same shifts for the other labels of the rows (alignment-labels)."
   - claim: maintenance-neurons-correct-vs-incorrect
     agrees: true
     outcome: not_reproduced
@@ -539,10 +574,18 @@ verifications:
     reason: "Cells 39 and 40, 33.1 % and 82.1 % are within tolerance, but set-size variance is at
       chance (dPCs 2 to 4 p = .28; set-size components 20.1 % against a null median of 20.0 %, p =
       .41). In this fit dPCs 2 to 4 are time components (margins TTTTS...). The test on dPCs 2 to 4
-      tests time components; the set-size-components test is the meaningful one (problem 8)."
+      tests time components; the set-size-components test is the meaningful one (problem 8). Set size leaves almost no trace in the neural data (per-unit workload effects at or below the 5 %
+      chance rate in every period, dPCA set-size variance equal to its shuffled null, decoding at
+      chance), and 45.6 % of response timestamps fall before test onset. These suggest a possible
+      trial or timing problem in the DANDI conversion, which the notebook does not rule out; its
+      label-shift check covers only +/-2 trials (problem 3)."
     response: "No change of outcome. The conclusion and notes now say that the claims file's test of
       dPCs 2 to 4 tests time components in this fit and that the set-size-components test is the one
-      that bears on set size."
+      that bears on set size. Problem 3, added in round 2, as round 1 left it out of
+      this reason: a new cell (alignment) gives the modulation latency at 10 ms resolution (360 ms
+      after memory array onset) and the per-unit set-size effect under every circular shift of the
+      labels, 1 to 173 trials, with no offset at which set size appears; the GIN files were not
+      compared. Round 2 added the same shifts for the other labels of the rows (alignment-labels)."
   - claim: fig4b-speed-lowest-in-maintenance
     agrees: true
     outcome: reproduced
@@ -580,19 +623,35 @@ verifications:
       Leave-one-participant-out IQR is 44.2 to 45.0 %. Chance (null median 50 %) matches the paper's
       chance level. Reading (d) still resamples to 60 trials per label, so it is not the session's
       own trial count; the paper probably used all correct trials, unbalanced (problem 6). The null
-      of single runs is too wide for a median over runs (problem 7)."
+      of single runs is too wide for a median over runs (problem 7). Set size leaves almost no trace in the neural data (per-unit workload effects at or below the 5 %
+      chance rate in every period, dPCA set-size variance equal to its shuffled null, decoding at
+      chance), and 45.6 % of response timestamps fall before test onset. These suggest a possible
+      trial or timing problem in the DANDI conversion, which the notebook does not rule out; its
+      label-shift check covers only +/-2 trials (problem 3)."
     response: "No change of outcome. The helper's description of the own mode is corrected. Reading
       (d) is now run as the paper's trial counts suggest, all of each session's correct trials,
       unbalanced, 20 folds (145 to 169 training trials), per session, giving 44.6 to 57.9% and no
       session with p < .05. A null of medians over 20 runs (100 shuffles) is added, 5th to 95th
-      percentile 43.3 to 55.5%, p = .94."
+      percentile 43.3 to 55.5%, p = .94. Problem 3, added in round 2, as round 1 left it out of
+      this reason: a new cell (alignment) gives the modulation latency at 10 ms resolution (360 ms
+      after memory array onset) and the per-unit set-size effect under every circular shift of the
+      labels, 1 to 173 trials, with no offset at which set size appears; the GIN files were not
+      compared. Round 2 added the same shifts for the other labels of the rows (alignment-labels)."
   - claim: fig4d-decode-workload-regions
     agrees: true
     outcome: not_reproduced
     reason: "Cell 50, Hipp 48.3 %, Ent 45.4 %, Amg 46.7 % (by name), all p > .64; the atlas reading
       gives the same. Only the amygdala non-significance matches, so the partial condition (two of
-      three regions) fails."
-    response: "No change."
+      three regions) fails. Set size leaves almost no trace in the neural data (per-unit workload effects at or below the 5 %
+      chance rate in every period, dPCA set-size variance equal to its shuffled null, decoding at
+      chance), and 45.6 % of response timestamps fall before test onset. These suggest a possible
+      trial or timing problem in the DANDI conversion, which the notebook does not rule out; its
+      label-shift check covers only +/-2 trials (problem 3)."
+    response: "No change of outcome. Problem 3, added in round 2, as round 1 left it out of
+      this reason: a new cell (alignment) gives the modulation latency at 10 ms resolution (360 ms
+      after memory array onset) and the per-unit set-size effect under every circular shift of the
+      labels, 1 to 173 trials, with no offset at which set size appears; the GIN files were not
+      compared. Round 2 added the same shifts for the other labels of the rows (alignment-labels)."
   - claim: decode-performance-not-significant
     agrees: true
     outcome: reproduced
@@ -602,3 +661,168 @@ verifications:
     response: "No change of outcome. A null of medians over 20 runs is added for all neurons (95th
       percentile 57.8%), and the notes and conclusion now say that this decoder would not have
       detected the paper's 55% either, so the absence is weak evidence."
+- date: '2026-12-12'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (verifier-2 role, separate context, did not write the notebook)
+  reviewed: The full executed notebook of the revision after round 1, with its conclusions and summary,
+    the helper module, the claims file and this record, with the paper under paper/
+    (transcripts/boran-2022/verifier-2-report.md).
+  results:
+  - claim: behavior-accuracy-by-set-size
+    agrees: true
+    outcome: reproduced
+    reason: "Yes (cell 21)."
+    response: "No change of outcome. The summary and README no longer say that the behaviour matches
+      exactly: accuracy is within tolerance (84.3 against 88% at set size 4), F is 89.78 against
+      89.79, and the response time slope is 69 to 76 ms/item against 118."
+  - claim: behavior-capacity
+    agrees: true
+    outcome: reproduced
+    reason: "Yes (cell 24)."
+    response: "No change."
+  - claim: table1-capacity-and-neurons
+    agrees: true
+    outcome: reproduced
+    reason: "Yes (cell 27). The neuron counts and capacities do match exactly."
+    response: "No change."
+  - claim: behavior-rt-set-size
+    agrees: true
+    outcome: partially_reproduced
+    reason: "Yes, under the claims file as written (cell 30). The step reading of the RT slope stays a
+      claims-file issue; under it, behavior-rt-set-size would be reproduced, 118.1 ms, F = 48.47 and
+      2678 trials (cell 30)."
+    response: "No change of outcome. The question is already with a reader
+      (questions/boran-2022.yaml) and the notes say so."
+  - claim: neurons-recorded
+    agrees: true
+    outcome: partially_reproduced
+    reason: "Yes (cells 18, 33). The paper's region assignment is still unknown, and every per-region
+      count depends on it."
+    response: "No change. The question is asked of the authors (methods_unavailable finding)."
+  - claim: spike-sorting-quality
+    agrees: true
+    outcome: not_reproduced
+    reason: "Yes; the outcome rests on the ISI SD, 1.77 against 1.39 to 1.69 (cell 36)."
+    response: "No change."
+  - claim: firing-rates-by-period
+    agrees: true
+    outcome: reproduced
+    reason: "Yes (cell 39)."
+    response: "No change."
+  - claim: fig2c-maintenance-neurons
+    agrees: true
+    outcome: partially_reproduced
+    reason: "Yes (cell 42). Variant (d) would put all fig2c counts in tolerance (cell 42), but the
+      paper's region assignment is unknown."
+    response: "No change; the notes already say why variant (d) is not adopted."
+  - claim: fig2d-workload-modulated-maintenance-neurons
+    agrees: true
+    outcome: not_reproduced
+    reason: "Yes (cell 45). Cell 46 says the cluster test finds 1, 0 and 1 (p 0.5 to 1.0), but by
+      atlas Hipp- has p = 0.43 (cell 45); the record gives the correct range, 0.43 to 1.0. Trial
+      alignment (round-1 problem 3) is only partly settled; every workload conclusion is not
+      reproduced either because the effect is absent or because of an undetected label problem."
+    response: "No change of outcome. The conclusion now gives p 0.43 to 1.0. On trial alignment, a
+      new cell (alignment-labels) applies the circular shifts to the other labels of the trial rows,
+      in the test period. Whether the test array changed stands out (60 units against a median of 39
+      over the shifts, share of shifts at or above 0.006); the answer and its correctness do not.
+      This is consistent with rows that belong to their spikes but is one test of six, and it does
+      not exclude a reordering of the set-size labels alone. The fewer workload units in encoding
+      than in 98% of the shifts and the absence of an evoked rise in the summed rate are now stated
+      in the alignment conclusion and in the finding on the missing set-size signal. The GIN files
+      were not compared, as GIN is not an archive the registry reads and the claims file names no
+      such input; the finding says so."
+  - claim: maintenance-neurons-correct-vs-incorrect
+    agrees: true
+    outcome: not_reproduced
+    reason: "Yes (cell 48)."
+    response: "No change."
+  - claim: fig3b-test-neurons
+    agrees: true
+    outcome: partially_reproduced
+    reason: "Yes (cell 51). The record's measured values [88, 30, 30, 18] are for reading (a), the
+      Methods reading, while the partial outcome rests on reading (b), where the total is 44; this is
+      consistent with the notes but a misleading choice of measured values."
+    response: "No change of outcome. The measured values are now reading (b), paired, by atlas, [44,
+      17, 12, 10], and the notes say why."
+  - claim: fig4a-dpca-separates-set-sizes
+    agrees: true
+    outcome: not_reproduced
+    reason: "Yes (cells 54 to 55). The assumption, the edge-corrected smoothing, is reasonable, and the
+      outcome does not depend on it in any way the outputs contradict; the set-size variance is at
+      chance under the main reading (p = .41), although the null was run for that reading only. The
+      record's seed range for the set-size components, 0.26 to 0.44, should be 0.30 to 0.44; 0.26 is
+      the seed range of the dPC 2 to 4 test (cell 55)."
+    response: "No change of outcome. The notes now give 0.30 to 0.44 for the set-size components and
+      0.26 to 0.36 for dPCs 2 to 4."
+  - claim: fig4b-speed-lowest-in-maintenance
+    agrees: true
+    outcome: reproduced
+    reason: "Yes (cells 58 to 60). The edge-free time points and the 167 ms kernel are reasonable
+      assumptions. Maintenance is the slowest period, robust (p = .001 in every combination).
+      Encoding is the highest on the edge-free points only with neurons subsampled and the 167 ms
+      kernel, 22.8 against 21.0 in test, p = .031, from 200 runs, and this combination was not
+      repeated over seeds; with the 200 ms kernel test is equal to encoding or higher. It qualifies
+      under the claims file's under one reading, but it is fragile. The record's within 0.2 under all
+      five seeds is wrong at the claim's seed (18.2 against 18.5, a gap of 0.3)."
+    response: "No change of outcome. The 167 ms combination (neurons, edge corrected, edge-free) is now
+      run under the seeds plus 1000 to 4000, 100 runs each (new cell). Encoding has the highest
+      median under all five seeds (22.4 to 22.8 against test 20.9 to 22.1), so the criterion's
+      encoding is highest holds and seed_sensitive is not set; its excess over test is significant
+      only with the claim's seed (p 0.17 to 0.73 with the others), and the notes and conclusion say
+      it is not clearly the highest. The notes now give 0.0 to 0.3 for the 200 ms seeds."
+  - claim: fig4c-distance-largest-in-maintenance
+    agrees: true
+    outcome: reproduced
+    reason: "Yes, with reservations (cells 63 to 64). With neurons subsampled and the 200 ms kernel
+      maintenance is the largest period, 5.39 against fixation 5.26, p = .003, but the margin is
+      about 2.5 %, maintenance is largest in only 47 % of runs, and fixation is larger at seed +3000
+      (5.46 against 5.34). With the 167 ms kernel maintenance and fixation do not differ (p = .79
+      corrected, p = .54 truncated); with trials subsampled fixation is larger every time; truncated
+      whole-trial rates give maintenance largest at p = .001 under both kernels. Reproduced under one
+      reading can be defended and seed_sensitive is warranted; it is weak support, and the distances
+      reflect noise, not set size."
+    response: "No change of outcome. The seed checks now also give maintenance against fixation, p 0.23
+      to 0.91 with the seeds plus 1000 to 4000 at 200 ms, and the 167 ms combination over the seeds,
+      maintenance largest by median in four of five, never significantly (p 0.20 to 0.79). The notes
+      and conclusion say so."
+  - claim: fig4d-decode-workload-all
+    agrees: true
+    outcome: not_reproduced
+    reason: "Yes (cells 67 to 68)."
+    response: "No change. Trial alignment is answered under fig2d-workload-modulated-maintenance-neurons."
+  - claim: fig4d-decode-workload-regions
+    agrees: true
+    outcome: not_reproduced
+    reason: "Yes (cell 71)."
+    response: "No change."
+  - claim: decode-performance-not-significant
+    agrees: true
+    outcome: reproduced
+    reason: "Yes (cell 74)."
+    response: "No change."
+  findings:
+  - finding: 1
+    agrees: true
+    reason: "The output shows it. Cell 5 (finding-duplicate-files) prints identical spike trains and
+      identical trials for obj-1h9ryn9 and obj-p4v231 (29 units, 33,670 spikes) and for obj-16z48k1
+      and obj-cpvbt2 (28 units, 35,008 spikes), and cell 3 shows 18 files holding 16 distinct
+      identifiers. Critical is right; one session deposited as two is exactly the critical case. The
+      shared identifier is the only trace in the files, and a user who loads every file counts 57
+      neurons twice. A small correction, nothing in the metadata marks the copies overstates it,
+      because the identical identifiers do. No versions or fixed_in are given."
+    response: "Kept critical. The statement now says that only the shared identifier inside the files
+      marks the copies. No versions or fixed_in are given because the version read, 0.231010.1811, is
+      the only published version of the dandiset (the draft has the same 18 assets), so there is no
+      later version to look in."
+  - finding: 2
+    agrees: true
+    reason: "The output shows it. Cell 8 (finding-unit-electrodes) prints ECR contacts spaced 4.1 to
+      6.3 mm apart, about 36 mm over seven gaps; units sit on rows ECR1 to ECR8, and ECR3 to 8 are
+      labelled superior temporal gyrus; 614 of 809 units get a non-MTL region. That these row numbers
+      are microwire numbers is an inference, but it fits the units' spread over rows 1 to 8 and the
+      paper's statement that the microwires protrude 4 mm from the tip. Critical is right; units are
+      filed under the wrong area, nothing in the files flags it, and region analyses that take
+      location as given come out wrong. No versions or fixed_in are given."
+    response: "Kept critical. No versions or fixed_in, as for finding 1, because 0.231010.1811 is the
+      only published version."

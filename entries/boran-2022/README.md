@@ -28,7 +28,9 @@ in a visual change detection task with set sizes 1, 2, 4 and 6.
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
 
-The behaviour, the neuron counts per participant and the capacities match the paper exactly. No
+The neuron counts per participant and the capacities match the paper exactly. The behaviour
+matches in part: accuracy and the ANOVA are within tolerance (F 89.78 against 89.79), while the
+response time slope is 69 to 76 ms/item against 118. No
 neural measure in the files distinguishes the set sizes, so the workload findings are not found.
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/boran-2022-02.yaml`](../../attempts/boran-2022-02.yaml).
@@ -37,9 +39,11 @@ Checks made on the data (in the notebook's data check): counts of participants, 
 and units; trial and epoch durations; that spikes lie inside the trial rows and are sorted; the
 waveform units; the response timestamps; repeated files; the clock of spikes against the trial
 events (units responding at the array onsets); and the alignment of the set-size labels with the
-spikes (modulation latency at 10 ms resolution, and every circular shift of the labels).
+spikes (modulation latency at 10 ms resolution, and every circular shift of the set-size labels
+and of the other labels of the trial rows); the epochs (the Probe epochs run to the next trial's
+start, not for 2 s).
 
-- `reproduce_boran_2022.ipynb`: the analysis. It takes about 52 minutes, most of it permutation
+- `reproduce_boran_2022.ipynb`: the analysis. It takes about 35 minutes in a clean run (the notebook itself prints about 34), most of it permutation
   nulls, dPCA refits and decoder runs.
 - `mtlwm.py`: loading the files, the periods, regions, permutation t-tests, capacity, dPCA and the
   pseudo-population decoder. Other notebooks on this dandiset can import it.
