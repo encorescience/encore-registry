@@ -2650,8 +2650,8 @@ def page_overview(data: dict) -> str:
 
 # --- the home page and the page for journals ----------------------------------------------------------------------
 # The home page says what Encore does and for whom, to a visitor who has not seen the registry: an editor, an author,
-# a curator. Everything it shows as evidence (the example, the numbers, the journals) is read from the registry when
-# the site is built, so it never drifts from the record. The registry's own overview is at registry/ (page_overview).
+# a curator. Everything it shows as evidence (the numbers, the journals) is read from the registry when the site is
+# built, so it never drifts from the record. The registry's own overview is at registry/ (page_overview).
 
 HOME_STEPS = [
     ("The claims are written from the paper",
@@ -2683,9 +2683,10 @@ OUTCOME_MEANS = {
 
 
 def home_example(data: dict, attempts: list[dict], papers: dict) -> tuple[dict, dict] | None:
-    """The attempt the home page shows, with its paper: the most reproduced verified attempt (most_reproduced) whose
-    claims had at least three different outcomes and that has a finding about the data, so that the example shows
-    all a check returns. Failing that, one with two outcomes. None when the registry has no such attempt yet."""
+    """The attempt the site shows as its example, with its paper: the most reproduced verified attempt
+    (most_reproduced) whose claims had at least three different outcomes and that has a finding about the data, so
+    that the example shows all a check returns. Failing that, one with two outcomes. None when the registry has no
+    such attempt yet."""
     ranked = [(a, papers.get(a["paper"].lower())) for a in most_reproduced(attempts, n=len(attempts)) if a["findings"]]
     for least in (3, 2):
         for a, paper in ranked:
@@ -2746,9 +2747,6 @@ def page_home(data: dict) -> str:
     n_claims = sum(counts.values())
     n_papers = sum(1 for q in papers_of(data) if q["attempts"])
     names = [ARCHIVES.get(k, {}).get("name", k) for k in attempted_archives(data)]
-    papers = {q["doi"]: q for q in papers_of(data) if q["attempts"]}
-    shown = home_example(data, attempts, papers)
-    example = example_card(data, *shown, "") if shown else ""
 
     stats = [(f"{n_papers:,}", "papers checked", "papers/?status=attempted"),
              (f"{n_claims:,}", "claims given an outcome", "registry/"),
@@ -2802,7 +2800,6 @@ def page_home(data: dict) -> str:
     <p class="hero-by">Developed by <a href="{CN_URL}">CatalystNeuro</a>. The protocol, the code and every record are
     public.</p>
   </div>
-  {example}
 </div></header>
 <main class="home">
 {record}
