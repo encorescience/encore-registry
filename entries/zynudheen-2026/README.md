@@ -19,12 +19,15 @@ the vertical lobe of 45 honeybees, during light, odour and light-odour compound 
 | Unimodal odour MBONs: odour and compound latencies equal | Reproduced (assumed) |
 | Light responses faster than odour responses | Reproduced |
 | Most responses phasic, tonic activity more with odour | Not reproduced (assumed) |
-| Model: basal ring KCs respond only to the compound | Reproduced (simulation) |
+| Model: basal ring KCs respond only to the compound | Reproduced (simulation, assumed) |
 | Model: A3d feedforward inhibition gives both contrast signs | Reproduced (simulation) |
 | Model: A3v feedback inhibition gives both contrast signs | Reproduced (simulation) |
 
 "Assumed" marks an outcome that rests on a method choice the paper leaves open: the kernel width,
-the response test or the AUC window. The notebook shows every reading.
+the response test, the AUC window, which compound responders form the bimodal group (for the
+bimodal latencies), or, for the model, reading "only during the compound" as "only in the compound
+condition" (the model's basal ring KCs also respond after the compound's offset). The notebook
+shows every reading.
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
@@ -32,13 +35,17 @@ reasoning and the differences from the paper's method.
 The paper links no code. The rate kernel is the one the files' own description gives for the
 authors' script, and the rate computed from the spike times matches the authors' stored rates.
 Under every reading, 30 or 31 of the 140 units come out bimodal, about twice the paper's 15 to 18,
-so the groups of the later claims are larger than the paper's.
+so the groups of the later claims are larger than the paper's. With the onsets moved 0.5 s
+earlier the response test makes about 5 units bimodal by chance, and most bimodal units cross the
+threshold by a small margin; computing the threshold from single trials leaves 118 to 137 units
+non-responsive.
 
 Checks made in the notebook: the two published versions hold the same files; trial counts (80 per
 bee, 10 per stimulus), stimulus labels, onset intervals (62.9 to 63.1 s) and the stored depth
 against Table S2; that spike times lie within the stored trial windows; the helper's rate against
 the stored rates (lag 0); a contrast of responses at the true onsets against onsets moved 0.5 s
-earlier; light against odour latency; and a search for units deposited twice (identical spike
+earlier, also as response categories; light against odour latency; the actual width of the
+truncated kernels; and a search for units deposited twice (identical spike
 times or per-trial counts; none found).
 
 Found about the dataset and the paper: the files hold 45 bees and 146 included units where the

@@ -21,11 +21,18 @@ Where each parameter comes from:
   description, kernel_make_L('ALP', 20*sqrt(2) ms)), and the fixed widths 20, 50 and 100 ms of the
   claims file, read as the kernel's standard deviation (the width convention of Nawrot et al.
   1999). The kernel is shifted earlier by its median, as the files describe the authors' rate;
-  this shift is applied to every width (an assumption for the fixed widths).
+  this shift is applied to every width (an assumption for the fixed widths). The widths are
+  nominal: the kernel is cut at 7 tau (141 samples for the authors' width, as the description
+  says of kernel_make_L), so its actual standard deviation is about 7% smaller (26.3 ms for the
+  authors' nominal 28.3 ms); `kernel_sd` gives it. The cut is the authors' own, as described.
 - The response test (Methods 2.9.2): sigma is the standard deviation over -0.4 to 0 s of the
   trial-averaged, baseline-corrected rate (sample standard deviation, as MATLAB's std; a
   standard choice). Reading R 'a': the mean over 0 to 0.4 s exceeds 5 sigma; reading R 'b': the
-  rate exceeds 5 sigma at any sample in 0 to 0.4 s (claims file, reading R).
+  rate exceeds 5 sigma at any sample in 0 to 0.4 s (claims file, reading R). The claims file's
+  variant, sigma from single trials, is the readings 'a_st' and 'b_st': sigma is the standard
+  deviation of all samples of the 10 single-trial rates in -0.4 to 0 s, pooled (a choice: the
+  claims file does not say how single trials enter); the latency and the AUC from the crossing
+  then use that threshold too (columns with the suffix '_st').
 - Latency: the first sample in 0 to 0.4 s above 5 sigma (Methods 2.9.3, Figure 2E).
 - AUC: the integral of the positive part of the rate, over 0 to 0.4 s (reading A 'a', Methods
   2.9.4) or over 0.4 s from the threshold crossing (reading A 'b', Figure 2 legend; adopted, since
@@ -126,6 +133,14 @@ def alpha_kernel(sigma, dt=DT):
     return k, shift
 
 
+def kernel_sd(sigma, dt=DT):
+    """Actual standard deviation (s) of the truncated kernel of nominal width sigma."""
+    k, _ = alpha_kernel(sigma, dt)
+    t = np.arange(len(k)) * dt
+    m = (k * t).sum()
+    return float(np.sqrt((k * (t - m) ** 2).sum()))
+
+
 def trial_rates(spikes, onsets, sigma):
     """Single-trial rates (Hz) on TIME for each onset, from the spike times."""
     k, shift = alpha_kernel(sigma)
@@ -142,16 +157,36 @@ def trial_rates(spikes, onsets, sigma):
     return out
 
 
-def mean_rate(spikes, onsets, sigma):
-    """Trial-averaged rate, baseline corrected by the mean of -1 to 0 s (Methods 2.9.1)."""
-    r = trial_rates(spikes, onsets, sigma).mean(axis=0)
-    return r - r[TIME < 0].mean()
+def mean_rate(spikes, onsets, sigma, single=False):
+    """Trial-averaged rate, baseline corrected by the mean of -1 to 0 s (Methods 2.9.1).
+
+    With single=True also the single-trial rates, corrected by the same baseline."""
+    tr = trial_rates(spikes, onsets, sigma)
+    r = tr.mean(axis=0)
+    b = r[TIME < 0].mean()
+    return (r - b, tr - b) if single else r - b
 
 
-def response_measures(rate):
-    """sigma, threshold, both response readings, latency and both AUC readings."""
+def single_trial_sigma(trials):
+    """Pooled standard deviation of the single-trial rates over -0.4 to 0 s (variant of sigma)."""
+    return trials[:, (TIME >= -0.4) & (TIME < 0)].ravel().std(ddof=1)
+
+
+def with_single_trial_sigma(rate, trials):
+    """The measures under trial-averaged sigma, and under single-trial sigma with suffix '_st'."""
+    m = response_measures(rate)
+    st = response_measures(rate, sd=single_trial_sigma(trials))
+    m.update({f"{k}_st": st[k] for k in ("sigma", "thr", "resp_a", "resp_b", "latency", "auc_b")})
+    return m
+
+
+def response_measures(rate, sd=None):
+    """sigma, threshold, both response readings, latency and both AUC readings.
+
+    sd: the sigma to use; by default the standard deviation of the rate over -0.4 to 0 s."""
     base = rate[(TIME >= -0.4) & (TIME < 0)]
-    sd = base.std(ddof=1)
+    if sd is None:
+        sd = base.std(ddof=1)
     thr = 5 * sd
     w = (TIME >= 0) & (TIME < 0.4)
     rw = rate[w]
@@ -178,7 +213,7 @@ def unit_table(bees, sigma, stimuli=STIMULI + EXTRA_STIMULI, onset_shift=0.0):
         for k, sp in enumerate(d["spikes"]):
             for s in stimuli:
                 on = tr["stimulus_onset"][tr["stimulus_name"] == s] + onset_shift
-                m = response_measures(mean_rate(sp, on, sigma))
+                m = with_single_trial_sigma(*mean_rate(sp, on, sigma, single=True))
                 m.update(subject=d["subject"], unit=k, unit_id=int(d["unit_id"][k]),
                          included=bool(d["included"][k]), stimulus=s, n_trials=len(on))
                 rows.append(m)
@@ -267,20 +302,25 @@ def compound_responders(resp, cats, own=True):
     return pd.Series(out)
 
 
+def _sfx(R):
+    return "_st" if R.endswith("_st") else ""
+
+
 def latencies(table, R):
     """Unit x stimulus latency, NaN where the unit does not respond under reading R."""
-    lat = measure_matrix(table, "latency")
+    lat = measure_matrix(table, "latency" + _sfx(R))
     resp = response_matrix(table, R)
     return lat.where(resp)
 
 
-def aucs(table, A):
+def aucs(table, A, R="b"):
     """Unit x stimulus AUC. Reading 'b' falls back to the 0 to 0.4 s window where the rate never
-    crosses the threshold (no crossing, no window; a choice stated in the notebook)."""
+    crosses the threshold (no crossing, no window; a choice stated in the notebook). Under a
+    response reading with single-trial sigma, the crossing is that of its threshold."""
     a = measure_matrix(table, "auc_a")
     if A == "a":
         return a
-    b = measure_matrix(table, "auc_b")
+    b = measure_matrix(table, "auc_b" + _sfx(R))
     return b.fillna(a)
 
 
@@ -377,7 +417,7 @@ def stored_unit_table(asset, stimuli=STIMULI + EXTRA_STIMULI):
     for k in range(len(uid)):
         for s in stimuli:
             idx = (fu == k) & np.isin(ft, np.nonzero(names == s)[0])
-            m = response_measures(fr[idx].mean(axis=0))
+            m = with_single_trial_sigma(fr[idx].mean(axis=0), fr[idx])
             m.update(subject=subject, unit=k, unit_id=int(uid[k]), included=bool(included[k]),
                      stimulus=s, n_trials=int(idx.sum()))
             rows.append(m)
