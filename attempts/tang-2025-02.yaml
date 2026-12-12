@@ -66,7 +66,7 @@ outcomes:
   - Cumulative incidence is computed from the stall-o-grams. OCT totals are num_stall / incid x 100
     from the repository's OCT statistics files, as the OCT stall-o-grams hold only stalling capillaries.
     For Bessel-2PM the total is the number of stall-o-gram rows; Mouse002_1 has 210 rows where its
-    statistics file divides by 209, a difference of at most 0.10 percentage points.
+    statistics file divides by 209, a difference of at most 0.105 percentage points.
 - claim: tables2-single-exponential-coefficients
   outcome: reproduced
   notebook: reproduce_tang_2025.ipynb
@@ -313,8 +313,9 @@ outcomes:
   notes: Two of five prevalences are within Table S4's tolerances, baseline 0.749% and week 4 0.794%.
     Day 2 (3.316% against 2.90 plus or minus 0.31), week 1 (1.481% against 2.02 plus or minus 0.20) and
     week 2 (0.969% against 1.08 plus or minus 0.06) are not; day 2 is the highest. Four other start
-    points reach the same weighted error at every timepoint, so this is the fit's minimum, not a local
-    one. The stalling capillary counts are the paper's (fig7bc-stroke-shift-to-frequent), so the curves
+    points reach the same weighted error at every timepoint (0.0571 at day 2), so five starts find the
+    same minimum, which does not show that it is the global one. The day-2 fit is degenerate, its second
+    component at A = 0 with tau 0.012 min. The stalling capillary counts are the paper's (fig7bc-stroke-shift-to-frequent), so the curves
     use the same data; how the paper's fit differs is asked of the authors (finding 10). Figure7.m sets
     t = (0:nframes-1) * 7.5 / 60, the axis used here; with the axis starting at 7.5 s, 1 of 5
     prevalences is within tolerance (baseline 0.28%, day 2 2.82%, week 1 0.11%, week 2 0.67%, week 4
@@ -425,7 +426,8 @@ findings:
   severity: minor
   statement: Subject ages read P19W, P20W and P30W, where the Methods give 12 to 16 weeks for all mice,
     and subject 002 is given as P20W both on 2023-11-03 and on 2024-08-24, ten months apart. Each age
-    is the same at every session of a subject.
+    is the same at every session of a subject. The repository names the later session Mouse002_3, so
+    the age or the Methods are more likely wrong than the subject.
   notebook: reproduce_tang_2025.ipynb
   output: finding-ages
 - kind: format_error
@@ -550,7 +552,8 @@ verifications:
       tau of about 850 min, so all amplitude sits in a population with tau far above 60 min. The
       notebook''s own sort by shorter tau gives a slow share of 0.500, which would make this partial.
       A straight line fits as well (R squared 0.972 against 0.971). (Problem 1) The outcome turns on how
-      a degenerate fit is labelled, and the notebook prints both without resolving it. (C) The fit with
+      a degenerate fit is labelled, and the notebook prints both without resolving it. The other start
+      points reach a higher SSE (229.8 against 224.9), so the default-start fit stands. (C) The fit with
       the fast component''s tau bounded at or below 20 min, or the SSE over a grid of that tau, would
       show whether the degenerate solution is the only optimum.'
     response: Added both outputs. With tau fast at most 20 min and tau slow at least 20 min the fit
@@ -558,8 +561,9 @@ verifications:
       the code's start). Over a grid of fixed tau fast from 0.1 to 200 min the share of the longer
       component is 0.973 to 1.000 with tau 410 to 417 min; the error falls only above 200 min, to the
       tied minimum of 224.9 at 850 min, where both components are slow by the Results' 20-min boundary.
-      The tied optimum is the global one, and every fit that separates the components gives a share
-      above 0.91 and tau slow above 60 min. The outcome is kept, still marked as resting on the
+      The tied fit has the lowest error found. Every fit with tau fast at most 20 min, or fixed from 0.1
+      to 200 min, gives a share above 0.91 and tau slow above 60 min; at tau fast 400 min, where both
+      components are above 20 min, the share of the longer one is 0.680. The outcome is kept, still marked as resting on the
       assumption that the tie is broken by the Results' boundary.
   - claim: figs7-10min-fits-equal
     agrees: true
@@ -602,7 +606,8 @@ verifications:
       The flaw is in the claims file''s readings; the notebook followed them as written. (C) A
       tie-corrected Mann-Whitney test, and the same comparison among capillaries with equal stall
       counts, would separate a real difference from the averaging artifact.'
-    response: Changed to not reproduced, as the criterion's reproduced condition fails, and the
+    response: Changed to not reproduced, the verifier's outcome here, as the criterion's reproduced
+      condition fails, so agrees false refers to the outcome of round 1 (reproduced, assumed). The
       assumption that adopted reading (b) is withdrawn. Added a tie-corrected Mann-Whitney test (p 1.6e-10
       and 5.8e-08), the first stall of each capillary (p 0.086 and 0.67), and, since equal stall counts
       mean equal rates within a recording, a permutation test that shuffles durations among each
@@ -737,3 +742,209 @@ verifications:
       on the NWB Bessel images, but stall-o-gram rows have no positions, so stalls cannot be linked to
       segments.'
     response: No change; the repository's full file list and READMEs are now printed.
+- date: '2026-12-12'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebook of the first revision, the helper module stalls.py, the
+    claims file, the attempt record and the README, with the paper. No finding in the record is rated
+    critical, so no finding was reviewed under the round's findings; the verifier confirmed that the outputs
+    show findings 1 to 5 and that their ratings are right, and noted that subject 002's sessions are ten
+    months apart while the repository names the later one Mouse002_3, so finding 3 is most likely an age
+    or Methods error, which finding 3 now says. It also found that the README gave the runtime as about
+    four minutes where cell 90 printed 2.5 min; the README now gives 2.5 to 4.1 min, the range over the runs
+    so far (the revision's runs printed 4.1 and 4.0). Its report is transcripts/tang-2025/verifier-2-report.md.
+  results:
+  - claim: github-stallogram-link
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the outcome. The record's notes on the clock check (cells 17 and 19) match the
+      outputs.
+    response: No change.
+  - claim: fig2ab-double-exponential-fits-better
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the outcome. The record's deviation and cell 6 say "at most 0.10 percentage points"
+      where cell 5 prints 0.105.
+    response: Both now say 0.105.
+  - claim: tables2-single-exponential-coefficients
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the outcome ("I agree with all 27 outcomes"), and found no sentence of its notes
+      or result unsupported by the outputs.
+    response: No change.
+  - claim: tables3-double-exponential-populations
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the outcome ("I agree with all 27 outcomes"), and found no sentence of its notes
+      or result unsupported by the outputs.
+    response: No change.
+  - claim: fig2c-downsampled-bessel-matches-oct
+    agrees: true
+    outcome: reproduced
+    reason: 'Agrees with the outcome. Problem 5 is resolved: cell 32 adds an offset variant, which moves
+      the curve by at most 0.114 points.'
+    response: No change.
+  - claim: fig2c-long-stalls-similar
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the outcome ("I agree with all 27 outcomes"), and found no sentence of its notes
+      or result unsupported by the outputs.
+    response: No change.
+  - claim: figs1-one-hour-shifts-to-slow
+    agrees: true
+    outcome: reproduced
+    reason: 'Agrees, and the assumption is now reasonable. The tie is broken with the Results'' own boundary
+      ("tau slow (>20 minutes)"), and cell 38 shows the outcome does not depend on the tie: with tau fast
+      at or below 20 min the slow share is 0.973 and tau slow 412 min, and with tau fast fixed from 0.1
+      to 200 min the share is 0.973 to 1.000 and tau slow 410 to 417 min, all meeting both conditions.
+      The round-1 response''s "every fit that separates the components gives a share above 0.91" overstates,
+      as the grid has tau fast 400 min with a share of 0.680; both components there are above 20 min,
+      so the outcome is not affected, and the notes say this correctly. The round-1 reason left out the
+      note that the default-start fit stands because the other starts reach a higher error (229.8 against
+      224.9).'
+    response: The round-1 response now says which fits give a share above 0.91 and gives the 0.680 at
+      tau fast 400 min, and the round-1 reason now carries the omitted note. No change of outcome.
+  - claim: figs7-10min-fits-equal
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the outcome ("I agree with all 27 outcomes"), and found no sentence of its notes
+      or result unsupported by the outputs.
+    response: No change.
+  - claim: fig3a-rates-exponential-minority-frequent
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the outcome. Problem 9 was sent to a reader and is resolved as far as the attempt
+      goes.
+    response: No change.
+  - claim: fig3b-oct-fewer-low-rate
+    agrees: true
+    outcome: reproduced
+    reason: 'Agrees with the outcome. The bin-edge question is settled: cell 48 emulates MATLAB''s hist,
+      and all 567 healthy rates lie on an edge. Attaching the round-1 bin-edge point, raised mainly for
+      fig7bc, to this claim is acceptable.'
+    response: No change.
+  - claim: figs3-duration-not-related-to-rate
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Agrees. The outcome matches the verifier''s round-1 outcome, and the assumption that adopted
+      reading (b) is withdrawn. The record''s agrees false in round 1 must refer to the round-1 outcome,
+      which should be clear to a reader. Still open: the outcome depends on the claims file, whose criterion
+      gives no verdict when readings disagree, and readings (a) and (d) are confounded by averaging. The
+      permutation test removes the difference in (a) (p 0.26 and 0.71), while (c) stays significant (p
+      0.012 to 0.020 for OCT, 0.0005 for Bessel-2PM). A reader''s answer could change the outcome. In
+      cell 52, that high-rate capillaries do not have shorter stalls holds for the readings that find
+      a difference.'
+    response: The round-1 response now says that its agrees false refers to the round-1 outcome (reproduced,
+      assumed) and that the outcome was changed to the verifier's. The question of which readings count
+      is with a reader (questions/tang-2025.yaml); the outcome stays as tested on the claims file.
+  - claim: fig4-most-stalls-short
+    agrees: true
+    outcome: reproduced
+    reason: 'Agrees. The pass rests on reading (ii), which leaves out each capillary''s first stall and
+      which the claims file added after the attempt''s counts were known. The reading is grounded in the
+      paper: the Figure 4(a) legend gives n = 662 and 809 stalls, leaving out first stalls gives exactly
+      982 - 320 and 1056 - 247 (cell 54), and Figure7.m also leaves out first stalls. The claims file''s
+      checks block records only the 2026-12-09 check, so the amendment is not logged there. Not a misreading
+      of the paper.'
+    response: No change of outcome. The notes already say the reading was added by a reader's answer after
+      the counts were known. The amendment is recorded in the answered question in questions/tang-2025.yaml;
+      the claims file's checks block is written only by reader runs, so the attempt does not change it.
+  - claim: fig4-duration-distributions-comparable
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees with the outcome ("I agree with all 27 outcomes"), and found no sentence of its notes
+      or result unsupported by the outputs.
+    response: No change.
+  - claim: fig5a-repeatability-10min
+    agrees: true
+    outcome: blocked
+    reason: 'Agrees with the outcome. Problem 4 is resolved: cell 60 checks the consecutive values per
+      reading. The repository''s files, fields and READMEs are printed (cell 90), and none gives a capillary
+      position.'
+    response: No change.
+  - claim: fig5b-repeatability-20min
+    agrees: true
+    outcome: blocked
+    reason: Agrees with the outcome ("I agree with all 27 outcomes"), and found no sentence of its notes
+      or result unsupported by the outputs.
+    response: No change.
+  - claim: fig5-bessel-repeatability-rises-with-duration
+    agrees: true
+    outcome: blocked
+    reason: Agrees with the outcome ("I agree with all 27 outcomes"), and found no sentence of its notes
+      or result unsupported by the outputs.
+    response: No change.
+  - claim: fig6c-frequent-stallers-repeat
+    agrees: true
+    outcome: reproduced
+    reason: 'Agrees with the outcome. Problem 7: cell 63 locates the difference in hAll. The cause is
+      still unknown, and it does not affect the outcome.'
+    response: No change.
+  - claim: fig6d-oct-more-frequent-stallers
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the outcome ("I agree with all 27 outcomes"), and found no sentence of its notes
+      or result unsupported by the outputs.
+    response: No change.
+  - claim: fig7a-stroke-incidence-differs
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the outcome; the log-rank p values in the notes match cell 69.
+    response: No change.
+  - claim: tables4-stroke-prevalence
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Agrees with the outcome. Cell 72 prints Figure7.m''s axis, t = (0:nframes-1) * 7.5 / 60,
+      and the alternative axis gives 1 of 5 within tolerance. Cell 73 and the notes ("No other start point
+      found a lower weighted error, so the difference is not a local minimum of this fit", "this is the
+      fit''s minimum, not a local one") are not supported: cell 72 shows only that four other starts reach
+      the same error (for example 0.0571 at day 2), the same minimum from five starts, not a proven global
+      minimum. The day-2 fit is degenerate, its second component with A = 0 and tau = 0.012.'
+    response: Cell 73 and the notes now say that five starts find the same minimum, that this does not
+      show it is the global one, and that the day-2 fit is degenerate (A = 0, tau 0.012 min). No change
+      of outcome.
+  - claim: fig7bc-stroke-shift-to-frequent
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. Day 2 under reading (b) has paired p = 0.049, at the threshold.
+    response: No change; the notes already say day 2 is near the threshold.
+  - claim: fig7d-stroke-more-stalls
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Agrees with the outcome. The notes'' "one mouse (Mouse008) holds 362 of the 918 stalls" cannot
+      be checked from the outputs: cell 78 prints 362 as the first per-mouse count, but no cell prints
+      the order of MICE.'
+    response: Cell 78 now prints the per-mouse counts with the mouse names; Mouse008 holds 362 of the
+      918 day-2 stalls.
+  - claim: fig7e-stroke-short-stalls-fraction
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. The pass comes from 1 of 4 combinations of reading and test, with no correction for
+      multiple comparisons, and is fragile. It depends on reading (ii), added after the counts were known
+      (see fig4-most-stalls-short). The README row "Reproduced (without each capillary's first stall)"
+      leaves out that only the paired test passes.
+    response: The README row now says the pass is by the paired t-test only. No change of outcome.
+  - claim: discussion-more-stalling-in-bessel
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the outcome ("I agree with all 27 outcomes"), and found no sentence of its notes
+      or result unsupported by the outputs.
+    response: No change.
+  - claim: discussion-plasma-only-stalls
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the outcome ("I agree with all 27 outcomes"), and found no sentence of its notes
+      or result unsupported by the outputs.
+    response: No change.
+  - claim: figs4-imaging-sequence-no-effect
+    agrees: true
+    outcome: blocked
+    reason: Agrees with the outcome ("I agree with all 27 outcomes"), and found no sentence of its notes
+      or result unsupported by the outputs.
+    response: No change.
+  - claim: figs8-branch-order-venous
+    agrees: true
+    outcome: blocked
+    reason: Agrees with the outcome ("I agree with all 27 outcomes"), and found no sentence of its notes
+      or result unsupported by the outputs.
+    response: No change.

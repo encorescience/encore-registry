@@ -26,7 +26,7 @@ claims file names as their source; a link claim matches the two by name.
 | Table S4 stroke prevalences | Not reproduced |
 | Stroke shift to frequent stalling | Reproduced |
 | Stroke increases stalls of every duration | Partially reproduced |
-| Stroke short-stall fraction lower at weeks 2 and 4 | Reproduced (without each capillary's first stall) |
+| Stroke short-stall fraction lower at weeks 2 and 4 | Reproduced (without each capillary's first stall, by the paired t-test only) |
 | More stalling capillaries with Bessel-2PM; plasma-only stalls | Reproduced |
 | Control mice (Supp. Fig. S4), branch order (Supp. Fig. S8) | Blocked: data missing |
 
@@ -43,7 +43,7 @@ could not be established on the subset that could be read). What was found is in
 files, no capillary identity anywhere, ages that differ from the Methods, the time axis stored last,
 and no spatial scale.
 
-- `reproduce_tang_2025.ipynb`: the analysis, about four minutes, most of it streaming the Bessel-2PM
+- `reproduce_tang_2025.ipynb`: the analysis, 2.5 to 4.1 min in recent runs, most of it streaming the Bessel-2PM
   stacks.
 - `stalls.py`: loading both sources, stall measures, the fits of the paper's code, MATLAB-style
   histograms and the weighted log-rank test.
