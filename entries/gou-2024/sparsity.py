@@ -1,45 +1,56 @@
-"""Loading, data checks and model simulations for dandiset 001205 (Gou, Matulis and Clark 2024).
+"""Loading and measures for Gou, Matulis and Clark (2024) on DANDI:001205.
 
-Gou T, Matulis CA, Clark DA (2024). Adaptation to visual sparsity enhances responses to isolated
-stimuli. Current Biology 34, 5697-5713. doi:10.1016/j.cub.2024.10.053.
+Two parts.
 
-Each NWB file of the dandiset holds one fly and one acquisition, a TwoPhotonSeries movie
-(frames x 256 x 127 or 128 pixels), with the subject's genotype, the indicator and the imaged
-cell type (`imaging_plane.location`). Files are streamed from the archive at the pinned version;
-nothing is written to disk.
+Dataset. The dandiset is read at one pinned version (VERSION) by streaming
+each NWB file from the archive with remfile and h5py; nothing is downloaded to
+disk. `list_assets` reads the file list from the DANDI API, `survey_file`
+reads the metadata and the array shape of one file and a hash of one storage
+chunk near the centre of the field of view (the first 409 frames of rows 120
+to 127 and columns 48 to 63 in most files), and
+`mean_trace` reads the mean of a central 64 x 64 pixel block over every frame.
+The block and the chunk are standard choices that cannot change a result; they
+only keep the reads small.
 
-Where the parameters come from:
+Models. The paper's linear-nonlinear (LN) and linear-nonlinear-linear (LNL)
+models (STAR Methods, "Linear-nonlinear (LN) model ..." and
+"Linear-nonlinear-linear (LNL) model for sparsity adaptation"), run on the
+full-field ternary noise of the STAR Methods table ("Full field ternary noise
+sparsity sweeping stimulus": 30 Hz frames, fill fractions 1/30 to 30/30, light
+and dark with equal probability), and the measures the claims file names:
+OLS filters (M3), impulse responses (M5) and the shape index (M6).
 
-- The dataset functions read what the files hold and parameters that cannot change a result
-  (`TRACE_ROWS`, `TRACE_COLS`: the block of pixels averaged for a whole-recording trace, a
-  standard choice to keep the read small; `HASH_BLOCK`: the chunk read to compare recordings).
-- `EPOCH_S` = 32 s, a 30 s stimulus epoch and a 2 s gray interleave: STAR Methods, "Full field
-  ternary noise sparsity sweeping stimulus" ("Each epoch lasted 30 s and epochs were interleaved
-  by 2 s periods of uniform gray").
-- The models follow the STAR Methods, "Numerical modeling". LN model: r = [f * s]+, f(t) =
-  2 tau^(-3/2) (tau - t) exp(-t/tau), tau = 80 ms. LNL model: r = f2 * (x / (1 + x)), x =
-  [s * f1]+ / gamma, f1 as f, f2(t) = 2 tau2^(-3/2) t exp(-t/tau2), tau1 = 80 ms, tau2 = 150 ms,
-  gamma = 1/12, both filters of unit L2 norm. The extracted text garbles the formulas; the
-  prefactor 2 tau^(-3/2) is the one that gives both forms a unit L2 norm in continuous time,
-  which the Methods state, so convolutions are integrals (sums times the time step).
-  The time unit of tau and t is not stated and sets how strongly gamma saturates the LNL model
-  (`TIME_UNIT`): seconds and milliseconds are both run (an open detail, see the notebook).
-- Stimuli: ternary full-field noise updated at 30 Hz, each frame light or dark with
-  probability F (equal odds) and gray otherwise, fill fractions 1/30 to 30/30; the contrast
-  sweep uses F = 1/30 and 30/30 with contrasts 0.1 to 1 (STAR Methods, stimulus list). Each fill
-  fraction is presented as 4 epochs of 30 s, each after 2 s of gray, giving N = 3600 stimulus
-  and response pairs ("N (usually 3600 for each sparsity condition)", STAR Methods, "Computing
-  the temporal filter").
-- `SIM_STEPS` = 10 simulation steps per 30 Hz frame, and the response of a frame is the mean of
-  its steps: a standard choice of the simulation's resolution (the paper does not give one); a
-  run at one step per frame is shown as a check.
-- Filters: OLS regression of the response on the stimulus at lags 0 to 59 frames (2 s), with an
-  intercept (STAR Methods, "Computing the temporal filter"; the intercept is a standard
-  choice, claims file M3).
-- Impulse responses: mean response from 0 to 2 s after each light or dark frame (STAR Methods),
-  with the two baselines of claims file M5: (a) the mean over the 0.3 s before the frame, (b)
-  the epoch mean.
-- Shape index (A - B) / (A + B), with the two lobe readings of claims file M6.
+Where each parameter comes from:
+- tau = 80 ms (LN and LNL f1), tau2 = 150 ms (LNL f2), gamma = 1/12, the
+  nonlinearity x / (1 + x), and the filter forms
+  f1(t) = 2 tau^(-3/2) (tau - t) exp(-t / tau) and
+  f2(t) = 2 tau^(-3/2) t exp(-t / tau): STAR Methods, model sections, as the
+  claims file's criterion for figs3-lnl-model gives them. Both forms have unit
+  L2 norm when t is in seconds and the norm is an integral, which is what the
+  Methods' "normalized so that their L2-norm is equal to 1" says.
+- The time unit and the discretization of the convolution are not given by
+  the paper, and they set how strongly the LNL nonlinearity saturates (the
+  rectified f1 output is scaled by 1/gamma before x / (1 + x)). SCALES lists
+  the readings run: continuous time in seconds, continuous time in
+  milliseconds (the unit in which the Methods print tau), and a discrete
+  filter at the 30 Hz frame rate with unit vector norm. The LN model is
+  positively homogeneous, so the scale cannot change its filters.
+- 60 lags (2 s at 30 Hz) and an intercept in the OLS fit: claims file, M3
+  (the intercept is a standard choice the claims file names).
+- N = 3600 frames per fill fraction: STAR Methods, "Computing the temporal
+  filter ...", "usually 3600 for each sparsity condition". A longer stimulus
+  (N_LONG) is run as a second reading, since the paper does not say how long
+  its model stimulus was.
+- Simulation step DT = 1/360 s (12 steps per stimulus frame) and the response
+  of a frame taken as its mean over the frame: standard choices; at this step
+  the filters are resolved to 3% of tau1.
+- A burn-in of 60 frames of the same stimulus before each epoch, discarded:
+  a standard choice, so that each epoch starts from a steady state.
+- Impulse response window -0.3 to 2 s (9 frames before, 60 after): claims
+  file, M5, which reads it from the figures.
+- Shape index lobes: readings (a) and (b) of the claims file, M6. A lobe
+  starts where the filter first exceeds 5% of its largest absolute value (a
+  standard choice, to keep rounding error out of the lobe search).
 """
 
 from __future__ import annotations
@@ -47,33 +58,24 @@ from __future__ import annotations
 import hashlib
 import json
 import urllib.request
-from concurrent.futures import ThreadPoolExecutor
 
-import h5py
 import numpy as np
-import remfile
 
-DANDISET_ID = "001205"
-DANDISET_VERSION = "0.250602.0251"
+DANDISET = "001205"
+VERSION = "0.250602.0251"
 API = "https://api.dandiarchive.org/api"
 
-TRACE_ROWS = slice(96, 160)
-TRACE_COLS = slice(32, 96)
-HASH_BLOCK = (slice(None), slice(120, 128), slice(48, 64))  # time slice filled in per file
-EPOCH_S = 32.0
-
-FRAME_HZ = 30.0
-N_LAGS = 60
-SIM_STEPS = 10
-EPOCHS_PER_CONDITION = 4
-EPOCH_FRAMES = 900
-GRAY_FRAMES = 60
-FILL_FRACTIONS = (1 / 30, 2 / 30, 4 / 30, 8 / 30, 15 / 30, 30 / 30)
-CONTRASTS = (0.1, 0.2, 0.4, 0.8, 1.0)
-TAU_LN = 0.080
-TAU1, TAU2, GAMMA = 0.080, 0.150, 1 / 12
-LOBE_FLOOR = 0.1
-TIME_UNIT = {"seconds": 1.0, "milliseconds": 1000.0}
+FILL_FRACTIONS = np.array([1, 2, 4, 8, 15, 30]) / 30   # STAR Methods stimulus table
+CONTRASTS = np.array([0.1, 0.2, 0.4, 0.8, 1.0])        # Figure 2A-E, S3G-I
+FRAME_RATE = 30.0                                      # full-field stimulus update rate (STAR Methods)
+N_LAGS = 60                                            # M3
+N_FRAMES = 3600                                        # STAR Methods, "usually 3600"
+N_LONG = 36000                                         # second reading, 20 min per epoch
+STEPS = 12                                             # simulation steps per frame
+DT = 1 / (FRAME_RATE * STEPS)
+BURN = 60                                              # burn-in frames, discarded
+PRE, POST = 9, 60                                      # impulse window, -0.3 to 2 s (M5)
+SCALES = ("continuous_s", "continuous_ms", "discrete_30hz")
 
 
 # ---------------------------------------------------------------- dataset
@@ -83,271 +85,218 @@ def _get(url):
         return json.load(r)
 
 
-def version_metadata():
-    return _get(f"{API}/dandisets/{DANDISET_ID}/versions/{DANDISET_VERSION}/")
+def dandiset_metadata():
+    return _get(f"{API}/dandisets/{DANDISET}/versions/{VERSION}/")
 
 
 def list_assets():
-    url = f"{API}/dandisets/{DANDISET_ID}/versions/{DANDISET_VERSION}/assets/?page_size=1000"
-    out = []
+    """Every asset of the pinned version: path, size and asset id."""
+    out, url = [], f"{API}/dandisets/{DANDISET}/versions/{VERSION}/assets/?page_size=1000"
     while url:
         page = _get(url)
-        out += page["results"]
+        out += [dict(path=a["path"], size=a["size"], asset_id=a["asset_id"]) for a in page["results"]]
         url = page["next"]
-    return sorted(out, key=lambda a: a["path"])
+    return out
 
 
-def asset_url(asset):
-    """The S3 address of an asset's blob, from its metadata (no download)."""
-    meta = _get(f"{API}/assets/{asset['asset_id']}/")
-    return next(u for u in meta["contentUrl"] if "s3" in u)
+def s3_url(asset_id):
+    """The asset's S3 address, from its metadata in the archive."""
+    urls = _get(f"{API}/assets/{asset_id}/")["contentUrl"]
+    return next(u for u in urls if "s3.amazonaws.com" in u)
 
 
-def open_file(asset):
-    return h5py.File(remfile.File(asset_url(asset)), "r")
+def open_nwb(asset_id):
+    import h5py
+    import remfile
+    return h5py.File(remfile.File(s3_url(asset_id)), "r")
 
 
-def _text(f, path):
-    v = f[path][()]
-    return v.decode() if isinstance(v, bytes) else v
+GROUPS = ["acquisition", "analysis", "processing", "stimulus/presentation", "stimulus/templates",
+          "intervals", "general/optogenetics"]
 
 
-def describe(asset):
-    """Everything a file holds apart from the movie's pixels."""
-    with open_file(asset) as f:
-        tps = f["acquisition/TwoPhotonSeries"]
-        data = tps["data"]
-        groups = {}
-        f.visititems(lambda name, obj: groups.setdefault(name, type(obj).__name__)
-                     if not name.startswith("specifications") else None)
-        return {
-            "path": asset["path"],
-            "size_mb": asset["size"] / 1e6,
-            "subject_id": _text(f, "general/subject/subject_id"),
-            "genotype": _text(f, "general/subject/description"),
-            "sex": _text(f, "general/subject/sex"),
-            "age": _text(f, "general/subject/age"),
-            "cell_type": _text(f, "general/optophysiology/imaging_plane/location"),
-            "indicator": _text(f, "general/optophysiology/imaging_plane/indicator"),
-            "imaging_rate": float(f["general/optophysiology/imaging_plane/imaging_rate"][()]),
-            "series_rate": float(tps["starting_time"].attrs["rate"]),
-            "series_start": float(tps["starting_time"][()]),
-            "unit": str(data.attrs["unit"]),
-            "conversion": float(data.attrs["conversion"]),
-            "n_frames": data.shape[0],
-            "height": data.shape[1],
-            "width": data.shape[2],
-            "dtype": str(data.dtype),
-            "chunk_frames": data.chunks[0],
-            "session_start": _text(f, "session_start_time"),
-            "session_description": _text(f, "session_description"),
-            "identifier": _text(f, "identifier"),
-            "acquisition": sorted(f["acquisition"].keys()),
-            "stimulus_presentation": sorted(f["stimulus/presentation"].keys()),
-            "stimulus_templates": sorted(f["stimulus/templates"].keys()),
-            "processing": sorted(f["processing"].keys()),
-            "intervals": sorted(f["intervals"].keys()),
-            "analysis": sorted(f["analysis"].keys()),
-            "optogenetics": sorted(f["general/optogenetics"].keys()),
-            "n_objects": len(groups),
-        }
+def survey_file(asset):
+    """Metadata, shape, the objects in each data group, and the values of one central chunk."""
+    f = open_nwb(asset["asset_id"])
+    ds = f["acquisition/TwoPhotonSeries/data"]
+    plane = f["general/optophysiology/imaging_plane"]
+    x = ds[: ds.chunks[0], 120:128, 48:64]
+    s = lambda k: f[k][()].decode() if isinstance(f[k][()], bytes) else f[k][()]
+    row = dict(
+        path=asset["path"], subject_id=s("general/subject/subject_id"),
+        genotype=s("general/subject/description"), location=s(plane.name + "/location"),
+        indicator=s(plane.name + "/indicator"), imaging_rate=float(plane["imaging_rate"][()]),
+        series_rate=float(f["acquisition/TwoPhotonSeries/starting_time"].attrs["rate"]),
+        series_start=float(f["acquisition/TwoPhotonSeries/starting_time"][()]),
+        has_timestamps="timestamps" in f["acquisition/TwoPhotonSeries"],
+        n_frames=ds.shape[0], height=ds.shape[1], width=ds.shape[2], dtype=str(ds.dtype),
+        unit=ds.attrs["unit"], conversion=float(ds.attrs["conversion"]),
+        session_start=s("session_start_time"), age=s("general/subject/age"), sex=s("general/subject/sex"),
+        species=s("general/subject/species"), excitation=float(plane["excitation_lambda"][()]),
+        chunk_md5=hashlib.md5(x.tobytes()).hexdigest(), chunk_min=float(x.min()),
+        chunk_max=float(x.max()), chunk_mean=float(x.mean()),
+        chunk_integer=bool(np.all(x == np.round(x))),
+    )
+    for g in GROUPS:
+        row["n_" + g.replace("/", "_")] = len(f[g].keys()) if g in f else 0
+    f.close()
+    return row
 
 
-def describe_all(assets, workers=16):
-    with ThreadPoolExecutor(workers) as ex:
-        return list(ex.map(describe, assets))
+def survey_file_retry(asset, tries=3):
+    for i in range(tries):
+        try:
+            return survey_file(asset)
+        except Exception as e:  # a failed read is reported, never filled in
+            err = repr(e)
+    return dict(path=asset["path"], error=err)
 
 
-def block_digest(asset):
-    """SHA-1 of two chunks of the movie (start and middle), and their value summary."""
-    with open_file(asset) as f:
-        data = f["acquisition/TwoPhotonSeries/data"]
-        ct, n = data.chunks[0], data.shape[0]
-        mid = (n // 2 // ct) * ct
-        a = data[0:ct, HASH_BLOCK[1], HASH_BLOCK[2]]
-        b = data[mid:mid + ct, HASH_BLOCK[1], HASH_BLOCK[2]]
-    x = np.concatenate([a.ravel(), b.ravel()])
-    return {
-        "path": asset["path"],
-        "digest": hashlib.sha1(np.ascontiguousarray(x).tobytes()).hexdigest(),
-        "min": float(x.min()), "max": float(x.max()), "mean": float(x.mean()),
-        "integer": bool(np.all(x == np.round(x))),
-    }
+def mean_trace(asset_id, rows=(96, 160), cols=(32, 96)):
+    """Mean of a 64 x 64 pixel block in every frame, read one chunk row of frames at a time."""
+    f = open_nwb(asset_id)
+    ds = f["acquisition/TwoPhotonSeries/data"]
+    ct = ds.chunks[0]
+    out = [ds[s:s + ct, rows[0]:rows[1], cols[0]:cols[1]].mean(axis=(1, 2)) for s in range(0, ds.shape[0], ct)]
+    f.close()
+    return np.concatenate(out)
 
 
-def block_digests(assets, workers=16):
-    with ThreadPoolExecutor(workers) as ex:
-        return list(ex.map(block_digest, assets))
-
-
-def mean_trace(asset):
-    """Mean of a central block of pixels (`TRACE_ROWS`, `TRACE_COLS`) in every frame."""
-    with open_file(asset) as f:
-        data = f["acquisition/TwoPhotonSeries/data"]
-        ct, n = data.chunks[0], data.shape[0]
-        return np.concatenate([data[s:s + ct, TRACE_ROWS, TRACE_COLS].mean(axis=(1, 2))
-                               for s in range(0, n, ct)])
-
-
-def period_power(trace, periods):
-    """Power of the trace, with a 61 s running mean removed, at each period (in frames)."""
-    x = np.asarray(trace, float)
-    w = 801
-    x = x - np.convolve(np.pad(x, w // 2, mode="edge"), np.ones(w) / w, mode="valid")
-    t = np.arange(len(x))
-    return np.array([np.abs(np.sum(x * np.exp(-2j * np.pi * t / p))) ** 2 / len(x)
-                     for p in periods])
+def autocorr(x, max_lag):
+    x = np.asarray(x, float) - np.mean(x)
+    c = np.correlate(x, x, "full")[len(x) - 1:len(x) + max_lag]
+    return c / c[0]
 
 
 # ---------------------------------------------------------------- models
 
-def _filter_hp(t, tau):
+def ternary_frames(rng, n, fill, contrast=1.0):
+    """Full-field ternary noise: each frame non-gray with probability `fill`, light or dark equally."""
+    on = rng.random(n) < fill
+    sign = np.where(rng.random(n) < 0.5, 1.0, -1.0)
+    return contrast * on * sign
+
+
+def f_high(t, tau):
     return 2 * tau ** -1.5 * (tau - t) * np.exp(-t / tau)
 
 
-def _filter_lp(t, tau):
+def f_low(t, tau):
     return 2 * tau ** -1.5 * t * np.exp(-t / tau)
 
 
-def _conv(x, k, dt):
-    n = len(x)
-    m = int(2 ** np.ceil(np.log2(n + len(k))))
-    return np.fft.irfft(np.fft.rfft(x, m) * np.fft.rfft(k, m), m)[:n] * dt
+def _conv(x, k):
+    from scipy.signal import fftconvolve
+    return fftconvolve(x, k)[: len(x)]
 
 
-def ternary_epochs(rng, fill, contrast=1.0, uniform=False, n_epochs=EPOCHS_PER_CONDITION):
-    """Stimulus frames of the epochs of one condition, each preceded by gray frames."""
-    out = []
-    for _ in range(n_epochs):
-        on = rng.random(EPOCH_FRAMES) < fill
-        if uniform:
-            val = rng.uniform(-1, 1, EPOCH_FRAMES)
-        else:
-            val = np.where(rng.random(EPOCH_FRAMES) < 0.5, 1.0, -1.0)
-        s = np.zeros(GRAY_FRAMES + EPOCH_FRAMES)
-        s[GRAY_FRAMES:] = np.where(on, val * contrast, 0.0)
-        out.append(s)
-    return out
+def linear_stage(frames, tau=0.080, scale="continuous_s"):
+    """s * f1, sampled on the simulation grid (or on frames for the discrete reading)."""
+    if scale == "discrete_30hz":
+        t = np.arange(N_LAGS) / FRAME_RATE
+        k = f_high(t, tau)
+        k = k / np.linalg.norm(k)
+        return _conv(frames, k)
+    s = np.repeat(frames, STEPS)
+    t = np.arange(int(2.0 / DT)) * DT
+    u = _conv(s, f_high(t, tau)) * DT            # integral, time in seconds
+    if scale == "continuous_ms":
+        u = u * np.sqrt(1000.0)                  # the same integral with time in ms
+    return u
 
 
-def simulate(model, frames, unit="seconds", steps=SIM_STEPS):
-    """Model response per stimulus frame (mean over the frame's simulation steps)."""
-    scale = TIME_UNIT[unit]
-    dt = scale / (FRAME_HZ * steps)
-    t = np.arange(0, 3.0 * scale, dt)
-    s = np.repeat(frames, steps)
-    if model == "LN":
-        y = np.maximum(_conv(s, _filter_hp(t, TAU_LN * scale), dt), 0)
-    elif model == "LNL":
-        x = np.maximum(_conv(s, _filter_hp(t, TAU1 * scale), dt), 0) / GAMMA
-        y = _conv(x / (1 + x), _filter_lp(t, TAU2 * scale), dt)
-    else:
-        raise ValueError(model)
-    return y.reshape(-1, steps).mean(axis=1)
+def frame_mean(x, scale):
+    return x if scale == "discrete_30hz" else x.reshape(-1, STEPS).mean(axis=1)
 
 
-def ols_filter(stims, resps, n_lags=N_LAGS):
-    """OLS filter over the stimulus epochs of one condition (gray frames give lags only)."""
-    from numpy.lib.stride_tricks import sliding_window_view
-    X = np.concatenate([sliding_window_view(s, n_lags)[GRAY_FRAMES - n_lags + 1:, ::-1]
-                        for s in stims])
-    y = np.concatenate([r[GRAY_FRAMES:] for r in resps])
-    X = np.column_stack([X, np.ones(len(X))])
-    k, *_ = np.linalg.lstsq(X, y, rcond=None)
-    return k[:-1]
+def ln_model(frames, scale="continuous_s"):
+    """LN: r = [f * s]+, f high-pass with tau 80 ms (STAR Methods, LN model)."""
+    return frame_mean(np.maximum(linear_stage(frames, 0.080, scale), 0), scale)
 
 
-def impulse_responses(stims, resps, n_after=N_LAGS, n_before=9):
-    """Light and dark impulse responses, raw and under baselines (a) pre-frame and (b) epoch mean."""
+def lnl_model(frames, scale="continuous_s", gamma=1 / 12, tau2=0.150):
+    """LNL: r = ( x / (1 + x) ) * f2, x = [s * f1]+ / gamma (STAR Methods, LNL model)."""
+    x = np.maximum(linear_stage(frames, 0.080, scale), 0) / gamma
+    y = x / (1 + x)
+    if scale == "discrete_30hz":
+        t = np.arange(N_LAGS) / FRAME_RATE
+        k = f_low(t, tau2)
+        return _conv(y, k / np.linalg.norm(k))
+    t = np.arange(int(2.0 / DT)) * DT
+    return frame_mean(_conv(y, f_low(t, tau2)) * DT, scale)
+
+
+def run_epoch(model, rng, fill, n=N_FRAMES, contrast=1.0, scale="continuous_s"):
+    """One epoch with a burn-in; returns the frames and the per-frame response after the burn-in."""
+    frames = ternary_frames(rng, n + BURN, fill, contrast)
+    r = model(frames, scale=scale)
+    return frames[BURN:], r[BURN:], frames, r
+
+
+def ols_filter(frames_all, r_all, start=BURN, n_lags=N_LAGS):
+    """M3: OLS of r(t) on s(t), s(t-1), ..., s(t-59), with an intercept; rows from `start`."""
+    idx = np.arange(start, len(r_all))
+    S = np.stack([frames_all[idx - i] for i in range(n_lags)], axis=1)
+    S = np.column_stack([S, np.ones(len(idx))])
+    k, *_ = np.linalg.lstsq(S, r_all[idx], rcond=None)
+    return k[:n_lags]
+
+
+def impulse_responses(frames_all, r_all, start=BURN):
+    """M5: mean response from -0.3 to 2 s around each light and each dark frame.
+
+    Returns the raw light and dark responses, and the two baseline readings of
+    the claims file: (a) minus the mean over -0.3 to 0 s, (b) minus the epoch's
+    mean response.
+    """
+    n = len(r_all)
     out = {}
-    for name, sign in (("light", 1), ("dark", -1)):
-        raw, pre, epoch_mean = [], [], []
-        for s, r in zip(stims, resps):
-            ep = r[GRAY_FRAMES:]
-            for i in np.flatnonzero(np.sign(s) == sign):
-                if i - n_before < GRAY_FRAMES or i + n_after > len(s):
-                    continue
-                raw.append(r[i:i + n_after])
-                pre.append(r[i - n_before:i].mean())
-                epoch_mean.append(ep.mean())
-        raw = np.asarray(raw)
-        out[name] = {"raw": raw.mean(axis=0),
-                     "a": (raw - np.asarray(pre)[:, None]).mean(axis=0),
-                     "b": (raw - np.asarray(epoch_mean)[:, None]).mean(axis=0),
-                     "n": len(raw)}
+    for name, sel in (("light", frames_all > 0), ("dark", frames_all < 0)):
+        on = np.flatnonzero(sel)
+        on = on[(on >= start + PRE) & (on + POST <= n)]
+        W = np.stack([r_all[i - PRE:i + POST] for i in on])
+        m = W.mean(axis=0)
+        out[name] = m
+        out[name + "_a"] = m - m[:PRE].mean()
+        out[name + "_b"] = m - r_all[start:].mean()
+        out["n_" + name] = len(on)
+    out["t"] = np.arange(-PRE, POST) / FRAME_RATE
     return out
 
 
-def _lobes(k):
-    """Signed areas of the runs of constant sign of k, in order."""
-    sign = np.sign(k)
-    areas, cur, cur_sign = [], 0.0, 0
-    for v, sg in zip(k, sign):
-        if sg == 0:
+def _runs(sign):
+    """Start and end indices of runs of equal non-zero sign."""
+    runs, i = [], 0
+    while i < len(sign):
+        if sign[i] == 0:
+            i += 1
             continue
-        if cur_sign and sg != cur_sign:
-            areas.append(cur)
-            cur = 0.0
-        cur_sign = sg
-        cur += v
-    if cur_sign:
-        areas.append(cur)
-    return areas
+        j = i
+        while j + 1 < len(sign) and sign[j + 1] == sign[i]:
+            j += 1
+        runs.append((i, j + 1, sign[i]))
+        i = j + 1
+    return runs
 
 
-def shape_index(k, reading="a", floor=LOBE_FLOOR):
-    """(A - B) / (A + B). Reading (a): A and B the first and second lobes between zero
-    crossings (B = 0 without a second lobe). Reading (b): A the total area with the first lobe's
-    sign, B the total area of the opposite sign. Samples smaller in size than `floor` times the
-    filter's largest sample are set to 0 first, so that a near-zero sample of the other sign
-    neither starts nor splits a lobe."""
+def shape_index(k, reading="a", floor=0.05):
+    """M6, (A - B) / (A + B).
+
+    (a) A and B the unsigned areas of the first lobe and the next lobe of
+        opposite sign, lobes bounded by zero crossings; B = 0 without one.
+    (b) A the total area with the sign of the first lobe, B the total area of
+        the opposite sign.
+    The first lobe starts where |k| first exceeds `floor` of max |k|.
+    """
     k = np.asarray(k, float)
-    k = np.where(np.abs(k) < floor * np.abs(k).max(), 0.0, k)
-    lobes = _lobes(k)
-    if not lobes:
-        return np.nan
-    if reading == "a":
-        A = abs(lobes[0])
-        B = abs(lobes[1]) if len(lobes) > 1 else 0.0
-    else:
-        first = np.sign(lobes[0])
-        A = sum(abs(v) for v in lobes if np.sign(v) == first)
-        B = sum(abs(v) for v in lobes if np.sign(v) != first)
+    first = int(np.argmax(np.abs(k) > floor * np.abs(k).max()))
+    sgn = np.sign(k[first])
+    if reading == "b":
+        A = np.abs(k[np.sign(k) == sgn].sum())
+        B = np.abs(k[np.sign(k) == -sgn].sum())
+        return (A - B) / (A + B)
+    runs = [r for r in _runs(np.sign(k)) if r[1] > first]
+    A = np.abs(k[first:runs[0][1]].sum())
+    nxt = [r for r in runs[1:] if r[2] == -sgn]
+    B = np.abs(k[nxt[0][0]:nxt[0][1]].sum()) if nxt else 0.0
     return (A - B) / (A + B)
-
-
-def impulse_shape(trace, t):
-    """The peak, the minimum before it and the minimum after it, with their times."""
-    trace = np.asarray(trace, float)
-    i = int(np.argmax(trace))
-    out = {"peak": trace[i], "t_peak": t[i]}
-    if i > 0:
-        j = int(np.argmin(trace[:i]))
-        out.update(min_before=trace[j], t_min_before=t[j])
-    else:
-        out.update(min_before=np.nan, t_min_before=np.nan)
-    j = i + int(np.argmin(trace[i:]))
-    out.update(min_after=trace[j], t_min_after=t[j])
-    return out
-
-
-def run_sweep(model, rng, unit="seconds", n_epochs=EPOCHS_PER_CONDITION, fills=FILL_FRACTIONS,
-              contrast=1.0, steps=SIM_STEPS):
-    """Filter, impulse responses and mean output of the model for each fill fraction."""
-    out = {}
-    for fill in fills:
-        stims = ternary_epochs(rng, fill, contrast=contrast, n_epochs=n_epochs)
-        resps = [simulate(model, s, unit, steps) for s in stims]
-        out[fill] = {"k": ols_filter(stims, resps),
-                     "ir": impulse_responses(stims, resps),
-                     "mean": float(np.mean(np.concatenate([r[GRAY_FRAMES:] for r in resps])))}
-    return out
-
-
-def max_normalized_difference(filters):
-    """Largest L2 norm and largest sample of the difference between two filters, each divided
-    by its L2 norm, over all pairs."""
-    kn = [k / np.linalg.norm(k) for k in filters]
-    pairs = [(a, b) for i, a in enumerate(kn) for b in kn[i + 1:]]
-    return (max(np.linalg.norm(a - b) for a, b in pairs),
-            max(np.abs(a - b).max() for a, b in pairs))

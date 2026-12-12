@@ -1,32 +1,32 @@
-# Gou, Matulis and Clark (2024) from dandiset 001205
+# Gou, Matulis & Clark (2024) from dandiset 001205
 
 Tests the findings of [Gou et al. (2024)](https://doi.org/10.1016/j.cub.2024.10.053) on
-[DANDI:001205](https://dandiarchive.org/dandiset/001205/0.250602.0251), which holds one raw
-two-photon movie per fly for 282 flies (Mi1, L1, L3, L5, Tm1, Tm2, Tm3, T4 and T5).
+[DANDI:001205](https://dandiarchive.org/dandiset/001205/0.250602.0251), version 0.250602.0251, which
+holds 282 two-photon image series of the fly optic lobe, one per subject.
 
 | Claim | Outcome |
 |---|---|
-| A simple LN model does not change its filters with sparsity (simulation) | Reproduced, resting on an assumption about the simulated stimulus length |
-| An LNL model reproduces several features of sparsity adaptation (simulation) | Reproduced, seed sensitive at the experiments' stimulus length |
-| Sparsity varies across natural scenes (outside image database) | Blocked: the database's site refuses scripted access |
-| The 39 findings on the recordings | Blocked: dataset missing |
+| A simple LN model gives filters that do not change with sparsity (simulation) | Reproduced, resting on an assumption |
+| An LNL model reproduces the filter shape change, the baseline rise and the impulse responses (simulation) | Reproduced |
+| Sparsity varies across natural scenes (outside database) | Blocked: the database could not be reached |
+| The 39 claims on the recordings and the stimulus | Blocked: data missing |
 
-The files hold no stimulus, epochs, regions of interest or traces, so no finding on the recordings
-can be tested on the dandiset. The paper's Dryad deposit
-([doi:10.5061/dryad.t1g1jwtbs](https://doi.org/10.5061/dryad.t1g1jwtbs)), which says it holds the
-data behind every figure, could not be read in this run. The two model claims need no data and are
-counted apart from the dataset.
+The files hold one motion-corrected image series each, with the fly's genotype, cell type and
+indicator. They hold no stimulus, no stimulus, epoch or laser times, no regions of interest and no
+dF/F traces, so no finding on the recordings can be tested. The two model claims use no data from
+the dandiset.
 
-Checks made on the data: every file was opened and its contents listed; subject, session and
-identifier counts; cell types, indicators and genotypes against the paper's genotype table; fly
-counts against the paper's legends; frame sizes and data types; recordings deposited twice (two
-chunks of every movie compared, and start times); the frame rate against the recording lengths and
-the flash probe's period; the unit of the movie against its values. The problems found are in the
-attempt record, [`attempts/gou-2024-01.yaml`](../../attempts/gou-2024-01.yaml), with the reasons and
-the differences from the paper's method.
+Checks made on the data: file, subject and frame counts; genotypes, cell types and indicators
+against the paper's genotype table; species, sex, age and excitation wavelength; the unit and the
+values of the image series; the two sampling rates in each file against the period of the flash
+probe; the contents of every data group; duplicate recordings (session start times and a hash of one
+central chunk per file). The image series is labelled dF/F but holds raw fluorescence, and its rate
+(3 Hz) disagrees with the imaging plane's (13 Hz), which the data support.
 
-- `reproduce_gou_2024.ipynb`: the survey of the dandiset and the two model claims. It takes about
-  15 minutes, most of it streaming parts of the files.
-- `sparsity.py`: listing and reading the files, the data checks, the paper's LN and LNL models,
-  OLS filters, impulse responses and the shape index. Other notebooks on this dandiset can import
-  it.
+The attempt record, with the reasons and the differences from the paper's method, is
+[`attempts/gou-2024-02.yaml`](../../attempts/gou-2024-02.yaml).
+
+- `reproduce_gou_2024.ipynb`: the survey of the files and the two model claims. It takes about two
+  minutes, half of it reading the files' metadata.
+- `sparsity.py`: listing and streaming the dandiset's files, and the paper's LN and LNL models with
+  the filter, impulse response and shape index measures.
