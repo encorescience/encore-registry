@@ -21,23 +21,25 @@ CASCADE spike rates, no histology and no sensorimotor tests.
 | Highly synchronous pairs are mostly place cells | Partially reproduced |
 | Fewer synchronous place cell pairs in No-Recovery mice early | Not reproduced |
 | More synchronous noncoding pairs in No-Recovery mice | Partially reproduced |
-| Spatial synchrony declines in No-Recovery mice early | Partially reproduced |
+| Spatial synchrony declines in No-Recovery mice early | Reproduced (rests on the post-hoc test) |
 | Synchronous place cells of sham mice in reward zones | Reproduced |
 | Synchronous place cells of Recovery mice close to reward zones late | Partially reproduced |
 | Pairwise distance does not predict synchrony | Reproduced |
 | Histology and sensorimotor claims (ten claims) | Blocked: data missing |
-| Claims on cells matched across sessions (18 claims) and the sex comparison | Blocked: data missing |
+| No sex differences (VR performance only; other measures need data the dandiset lacks) | Partially reproduced |
+| Claims on cells matched across sessions (18 claims) | Blocked: data missing |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
 
 Checks made on the data: subjects, sessions and ROI counts against Table S2; the phase and day in
 each file's description; frame times against the behaviour clock; imaging rate; dF/F, position and
-speed ranges; reward-zone positions against the Methods; running epochs against speed; the file's
+speed ranges; reward-zone positions against the Methods and the paper's code; sex against Table S2; running epochs against speed; the file's
 SI performance against the Methods' formula; and a clock check (spatial tuning and lick placement
 with the behaviour shifted by 20 s). Problems found: 9 mice lack their last session; 18 sessions
 have position on a 0 to 170 cm scale; one session has NaN timestamps; a few ROIs have extreme
-dF/F; mouse 121 is not in the paper; no file names the outcome groups.
+dF/F; mouse 121 is not in the paper; no file names the outcome groups; the reward zones are 33.3 cm
+wide, not 40 cm as the Methods say.
 
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/heiser-2025-02.yaml`](../../attempts/heiser-2025-02.yaml).

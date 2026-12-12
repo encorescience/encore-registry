@@ -49,7 +49,7 @@ PHASE_ORDER = ["healthy", "early", "late"]
 SHAM_OPERATED = [91, 111, 115, 122]
 # Mice with anticipatory licking (Methods, Training protocol).
 ANTICIPATORY = [33, 69, 91, 93, 110, 122]
-# Sex from Table S2.
+# Male mice from Table S2 (the files' general/subject/sex is checked against it in the notebook).
 MALE = [33, 69, 91, 93, 116]
 
 # VR corridor (Methods, Virtual environment and task): 4 m, reward zones 40 cm wide centred at
@@ -57,6 +57,12 @@ MALE = [33, 69, 91, 93, 116]
 TRACK_CM = 400.0
 RZ_CENTRES_CM = np.array([30.0, 137.0, 243.0, 350.0])
 RZ_WIDTH_CM = 40.0
+# Reward zones of the training corridor in the code (vr_behavior/hheise_behav.py, CorridorPattern
+# 'training'), in VR units from -10 to 110 over the 4 m corridor: 10 units = 33.3 cm wide, with the
+# same centres as the Methods. The files' reward_zones epochs are entered and left at these borders
+# (notebook, finding-zone-width).
+CODE_RZ_VR = np.array([[-6.0, 4.0], [26.0, 36.0], [58.0, 68.0], [90.0, 100.0]])
+CODE_RZ_CM = (CODE_RZ_VR + 10.0) / 120.0 * TRACK_CM
 
 # Place cells (Methods, Linear corridor analysis). "code" values from
 # linear_corridor_analysis/place_cell_params.txt and pc_classifier.py, run as a variant.
@@ -235,6 +241,7 @@ def behavior_summary(beh):
         n_licks=len(lick_pos),
         licks_per_trial=len(lick_pos) / n_tr,
         pct_licks_in_rz=100.0 * np.mean(in_rz(lick_pos)) if len(lick_pos) else np.nan,
+        pct_licks_in_rz_code=100.0 * np.mean(in_rz(lick_pos, CODE_RZ_CM)) if len(lick_pos) else np.nan,
         mean_speed=float(np.mean(beh["speed_cm_s"][within])),
         si_perf=float(beh["si_perf"][0]),
         si_perf_unique=len(np.unique(beh["si_perf"])),
@@ -453,8 +460,21 @@ def within_session_stability(tmaps):
 # Bayesian decoder (Methods, Bayesian decoder; code, bayesian_decoder/hheise_decoder.py)
 # ----------------------------------------------------------------------------------------------
 
+def rz_bins_code():
+    """Reward-zone bins of the decoder as the code computes them (hheise_decoder.quantify_error):
+    the CorridorPattern borders rescaled to 80 bins (hheise_behav.rescale_borders, not rounded),
+    widened by one bin on each side, and bin y in a zone when start <= y < end. This gives 35 of 80
+    bins, so a uniform guess has the paper's chance of 43.75% (Figure 3E legend)."""
+    b = (CODE_RZ_VR + 10.0) / (120.0 / N_BINS)
+    b[:, 0] -= 1
+    b[:, 1] += 1
+    y = np.arange(N_BINS)
+    return np.any([(lo <= y) & (y < hi) for lo, hi in b], axis=0)
+
+
 def rz_bins_widened():
-    """Reward-zone bins, widened by one bin on each side (code, hheise_decoder.quantify_error)."""
+    """Variant: the Methods zones (40 cm) in bins, widened by one bin on each side (floor and
+    ceiling of the borders). 42 of 80 bins."""
     b = rz_borders_cm() / BIN_CM
     lo = np.floor(b[:, 0]).astype(int) - 1
     hi = np.ceil(b[:, 1]).astype(int) + 1
@@ -488,53 +508,71 @@ def within_session_decoder(F, fb, tmaps, stab, rate, rng, n_chance=10, n_cells=1
     """Leave-one-trial-out decoding with the top 100 neurons by within-session stability, dF/F,
     running frames only (code, decoder_params.txt). Accuracy: fraction of predicted frames whose bin
     is right. Sensitivity: of the frames in a reward zone, the fraction predicted in a reward zone,
-    both with zones widened by one bin (code, quantify_error). Chance: the same decoding with the
+    with the code's zones (rz_bins_code, 35 bins); the Methods zones widened by one bin
+    (rz_bins_widened, 42 bins) are a variant (suffix _mw). Chance: the same decoding with the
     80 bins of the training maps permuted, n_chance times per session (the Methods shuffle the
     training position bins 500 times and average over sessions of all animals; fewer shuffles per
-    session is a standard choice for a mean over ~300 sessions)."""
+    session is a standard choice for a mean over ~300 sessions).
+    The cells are ranked by stability over all trials of the session, as the code ranks them
+    (hheise_decoder, neuron_subset 'stability' from SpatialInformation.ROI). As that includes the
+    held-out trial, a variant (suffix _nl) ranks them on the training trials of each fold only."""
     order = np.argsort(-np.nan_to_num(stab, nan=-np.inf))
     cells = order[: min(n_cells, len(order))]
     win = int(np.round(rate * 0.5))
-    rzm = rz_bins_widened()
+    masks = {"": rz_bins_code(), "_mw": rz_bins_widened()}
     n_tr = tmaps.shape[2]
     run = fb["running"]
     tr_run = fb["trial"][run]
-    act_run = F[run][:, cells].T.astype(np.float64)
+    F_run = F[run]
     bins_run = fb["bins"][run]
     cnt = np.zeros((n_tr, N_BINS))
     np.add.at(cnt, (tr_run, bins_run), 1)
-    sm = gaussian_filter1d(np.nan_to_num(tmaps[cells], nan=0.0), 1.0, axis=1)
-    acc, sens, cacc, csens = [], [], [], []
-    for test in range(n_tr):
-        train = np.arange(n_tr) != test
+    sm_all = gaussian_filter1d(np.nan_to_num(tmaps, nan=0.0), 1.0, axis=1)
+    res = {k: [] for k in ["acc", "acc_nl", "cacc"] + [p + s for s in masks for p in ["sens", "sens_nl", "csens"]]}
+
+    def fit(cs, train):
+        sm = sm_all[cs]
         mean = sm[:, :, train].mean(axis=2)
         sd = sm[:, :, train].std(axis=2)
         msd = sd.mean(axis=1, keepdims=True)
         sd = np.where(sd < msd, msd, sd)
         sd = np.where(sd <= 0, 1e-6, sd)
+        return mean, sd
+
+    for test in range(n_tr):
+        train = np.arange(n_tr) != test
         occ = cnt[train].sum(0) / cnt[train].sum()
         occ = np.where(occ <= 0, 1e-12, occ)
         sel = tr_run == test
         y = bins_run[sel]
-        a = act_run[:, sel]
 
-        def score(pred):
+        def score(pred, acc_key, sens_key):
             ok = pred >= 0
-            if ok.sum() == 0:
-                return np.nan, np.nan
             p, yt = pred[ok], y[ok]
-            inz = rzm[yt]
-            return np.mean(p == yt), (np.mean(rzm[p[inz]]) if inz.any() else np.nan)
+            res[acc_key].append(np.mean(p == yt) if ok.any() else np.nan)
+            for s, rzm in masks.items():
+                inz = rzm[yt]
+                res[sens_key + s].append(np.mean(rzm[p[inz]]) if inz.any() else np.nan)
 
-        s = score(_decode(a, mean, sd, occ, win))
-        acc.append(s[0]); sens.append(s[1])
+        mean, sd = fit(cells, train)
+        a = F_run[sel][:, cells].T.astype(np.float64)
+        score(_decode(a, mean, sd, occ, win), "acc", "sens")
         for _ in range(n_chance):
             perm = rng.permutation(N_BINS)
-            s = score(_decode(a, mean[:, perm], sd[:, perm], occ, win))
-            cacc.append(s[0]); csens.append(s[1])
-    return dict(dec_acc=np.nanmean(acc), dec_sens=np.nanmean(sens),
-                dec_chance_acc=np.nanmean(cacc), dec_chance_sens=np.nanmean(csens),
-                dec_n_cells=len(cells))
+            score(_decode(a, mean[:, perm], sd[:, perm], occ, win), "cacc", "csens")
+        # variant without the held-out trial in the ranking
+        st = within_session_stability(tmaps[:, :, train])
+        cells_nl = np.argsort(-np.nan_to_num(st, nan=-np.inf))[: len(cells)]
+        mean, sd = fit(cells_nl, train)
+        a = F_run[sel][:, cells_nl].T.astype(np.float64)
+        score(_decode(a, mean, sd, occ, win), "acc_nl", "sens_nl")
+    out = dict(dec_n_cells=len(cells), dec_acc=np.nanmean(res["acc"]), dec_acc_nl=np.nanmean(res["acc_nl"]),
+               dec_chance_acc=np.nanmean(res["cacc"]))
+    for s in masks:
+        out["dec_sens" + s] = np.nanmean(res["sens" + s])
+        out["dec_sens_nl" + s] = np.nanmean(res["sens_nl" + s])
+        out["dec_chance_sens" + s] = np.nanmean(res["csens" + s])
+    return out
 
 
 # ----------------------------------------------------------------------------------------------
@@ -544,11 +582,12 @@ def within_session_decoder(F, fb, tmaps, stab, rate, rng, n_chance=10, n_cells=1
 R_EDGES = np.linspace(-1, 1, 801)
 
 
-def rz_category(centre_cm, close_cm):
-    """'in' a reward zone (Methods borders), 'close' within close_cm of a zone border, else 'far'.
-    Neither the paper nor the code defines 'close' (claims, fig5g-sham-reward-zones, readings a, b)."""
-    b = rz_borders_cm()
-    if in_rz(np.array([centre_cm]))[0]:
+def rz_category(centre_cm, close_cm, borders=None):
+    """'in' a reward zone (Methods borders, or the given ones), 'close' within close_cm of a zone
+    border, else 'far'. Neither the paper nor the code defines 'close' (claims,
+    fig5g-sham-reward-zones, readings a, b)."""
+    b = rz_borders_cm() if borders is None else borders
+    if in_rz(np.array([centre_cm]), b)[0]:
         return "in"
     dist = np.min(np.minimum(np.abs(centre_cm - b[:, 0]), np.abs(centre_cm - b[:, 1])))
     return "close" if dist <= close_cm else "far"
@@ -607,7 +646,7 @@ def pairwise_summary(F, maps_s, is_pc, fields, centroids_um):
     fl = fields[np.isin(fields[:, 0], cells)] if len(fields) else fields
     cents = field_centres(fl, maps_s)
     for lab, fn in [("c20", lambda x: rz_category(x, 20)), ("c40", lambda x: rz_category(x, 40)),
-                    ("half", rz_category_half)]:
+                    ("half", rz_category_half), ("fz20", lambda x: rz_category(x, 20, CODE_RZ_CM))]:
         cat = [fn(x) for _, x in cents]
         for k in ["in", "close", "far"]:
             out[f"fld_{lab}_{k}"] = cat.count(k)
@@ -655,17 +694,51 @@ def session_rng(seed, asset_id):
     return np.random.default_rng([seed, int(asset_id.replace("-", "")[:12], 16)])
 
 
-def process_session(asset_id, seed_pc, seed_dec, with_centroids=True, n_shuffle=N_SHUFFLE):
+def file_layout(f, depth=3):
+    """Paths of the groups under processing/ and analysis/ down to the given depth, and the name
+    and shape of each reference image, for the survey of what the files hold."""
+    groups = []
+
+    def walk(g, path, d):
+        for k in g:
+            o = g[k]
+            if isinstance(o, h5py.Group):
+                groups.append(f"{path}/{k}")
+                if d < depth:
+                    walk(o, f"{path}/{k}", d + 1)
+
+    for top in ["processing", "analysis"]:
+        if top in f:
+            groups.append(top)
+            walk(f[top], top, 1)
+    ri = "processing/ophys/ImageSegmentation/PlaneSegmentation/reference_images"
+    refs = []
+    if ri in f:
+        def visit(name, o):
+            if isinstance(o, h5py.Dataset) and o.ndim >= 2:
+                refs.append(f"{name} {o.shape}")
+        f[ri].visititems(visit)
+    return "; ".join(groups), "; ".join(refs)
+
+
+def _text(v):
+    return v.decode() if isinstance(v, bytes) else str(v)
+
+
+def process_session(asset_id, seed_pc, seed_dec, with_centroids=True, n_shuffle=N_SHUFFLE, max_abs_dff=None):
     """All per-session measures used by the notebook. seed_pc is the seed of the first claim that
     uses place cells (fig1g-performance-neural-correlations) and drives the place-field shuffles;
-    seed_dec is that of fig3d-decoder-healthy-above-chance and drives the decoder's chance shuffles."""
+    seed_dec is that of fig3d-decoder-healthy-above-chance and drives the decoder's chance shuffles.
+    max_abs_dff, when given, leaves out the ROIs whose |dF/F| exceeds it (variant for the
+    artefact ROIs, notebook finding-extreme-dff); the main analysis keeps every ROI."""
     rng = session_rng(seed_pc, asset_id)
     rng_dec = session_rng(seed_dec, asset_id)
     f = open_nwb(asset_id)
-    meta = parse_description(f["session_description"][()].decode()
-                             if isinstance(f["session_description"][()], bytes) else f["session_description"][()])
+    meta = parse_description(_text(f["session_description"][()]))
     beh = load_behavior(f)
     out = dict(asset_id=asset_id, **meta, rate=beh["rate"])
+    out["sex"] = _text(f["general/subject/sex"][()])
+    out["layout"], out["reference_images"] = file_layout(f)
     out["pos_max_raw"] = float(np.nanmax(beh["pos_cm"]))
     out["nan_timestamps"] = int(np.isnan(beh["frame_t"]).sum() + np.isnan(beh["pos_t"]).sum())
     if out["nan_timestamps"]:
@@ -684,6 +757,9 @@ def process_session(asset_id, seed_pc, seed_dec, with_centroids=True, n_shuffle=
                frac_running=float(fb["running"].mean()),
                frames_outside_trials=int((fb["trial"] < 0).sum()))
     F = f["processing/ophys/DfOverF/RoiResponseSeries/data"][:].astype(np.float32)
+    out["n_cells_file"] = F.shape[1]
+    if max_abs_dff is not None:
+        F = F[:, np.abs(F).max(axis=0) <= max_abs_dff]
     out.update(n_cells=F.shape[1], dff_min=float(F.min()), dff_max=float(F.max()),
                dff_median=float(np.median(F)), dff_nan=int(np.isnan(F).sum()))
     # speed check of the running epochs: fraction of frames inside 'running' epochs with speed > 5 cm/s
@@ -703,7 +779,7 @@ def process_session(asset_id, seed_pc, seed_dec, with_centroids=True, n_shuffle=
         sigma_median=float(np.median(pc["sigma"])), n_empty_bins=pc["n_empty_bins"],
     )
     out.update(within_session_decoder(F, fb, tm, stab, beh["rate"], rng_dec))
-    cen = roi_centroids(f, beh["grid_spacing"]) if with_centroids else None
+    cen = roi_centroids(f, beh["grid_spacing"]) if with_centroids and max_abs_dff is None else None
     out.update(pairwise_summary(F, maps_s, is_pc, pc["methods"]["fields"], cen))
     # the same pairwise measures with the code's place cells (variant)
     pv = pairwise_summary(F, smooth_maps(pc["maps"], "boxcar"), pc["code"]["is_pc"], pc["code"]["fields"], None)
@@ -719,14 +795,23 @@ def process_all(asset_ids, seed_pc, seed_dec, workers=4, **kw):
         return [fu.result() for fu in futs]
 
 
-def _safe_process(asset_id, seed_pc, seed_dec, **kw):
-    """process_session, returning the error in place of the result when a session fails, so that
-    the notebook can report it."""
+def _safe_process(asset_id, seed_pc, seed_dec, attempts=4, **kw):
+    """process_session, tried again after a network error (up to `attempts` times, waiting 30 s
+    more each time). A session that still fails returns its error in place of the result, so that
+    the notebook can report it; the notebook stops if any remain. The result does not depend on
+    the try, as each session's generators are made afresh from the seeds."""
+    import time
     import traceback
-    try:
-        return process_session(asset_id, seed_pc, seed_dec, **kw)
-    except Exception:
-        return dict(asset_id=asset_id, error=traceback.format_exc())
+    err = None
+    for i in range(attempts):
+        try:
+            out = process_session(asset_id, seed_pc, seed_dec, **kw)
+            out["attempts"] = i + 1
+            return out
+        except Exception:
+            err = traceback.format_exc()
+            time.sleep(30 * (i + 1))
+    return dict(asset_id=asset_id, error=err, attempts=attempts)
 
 
 # ----------------------------------------------------------------------------------------------
@@ -774,10 +859,11 @@ def rm_anova(df, dv, between="group", within="phase", subject="mouse"):
 def posthoc(df, dv, between="group", within="phase", subject="mouse"):
     """Pairwise comparisons for a two-way RM design. Which comparisons form the Tukey family is not
     stated (claims header): reading (a) Tukey-Kramer over all group x phase cell means; reading (b)
-    Tukey-Kramer between groups within each phase, and for phases within a group paired t-tests
-    with Bonferroni over the three phase pairs; and Bonferroni-corrected t-tests between groups
-    over all between-group comparisons of all phases. The Tukey tests treat cells as independent
-    (assumption; Prism uses the RM ANOVA's error terms)."""
+    Tukey-Kramer between groups within each phase, and Tukey-Kramer for phases within a group on
+    the RM ANOVA's within-subject error (tukey_rm_within_group); paired t-tests with Bonferroni over
+    the three phase pairs are a variant; and Bonferroni-corrected t-tests between groups over all
+    between-group comparisons of all phases. The between-group Tukey tests and reading (a) treat
+    cells as independent (assumption; Prism uses the RM ANOVA's error terms)."""
     from statsmodels.stats.multicomp import pairwise_tukeyhsd
     d = df.dropna(subset=[dv]).copy()
     rows = []
@@ -807,6 +893,30 @@ def posthoc(df, dv, between="group", within="phase", subject="mouse"):
                     n_between += 1
     for a, b, p in tt:
         rows.append(dict(a=a, b=b, test="bonferroni_between", p=min(1.0, p * n_between)))
+    # Reading (b), phases within a group, as Tukey-Kramer on the RM ANOVA's within-subject error
+    # (Prism's comparisons within each group of a two-way RM design): mice with every phase, error
+    # SS pooled over groups with df sum (n_g - 1)(k - 1), q = |difference| / sqrt(MS / n_g) on the
+    # studentized range of k phases.
+    wide = d.pivot_table(index=[subject, between], columns=within, values=dv)[phases].dropna()
+    k = len(phases)
+    if k > 1 and len(wide):
+        gl = wide.index.get_level_values(between)
+        ss, df_err = 0.0, 0
+        for g in groups:
+            x = wide[gl == g].to_numpy()
+            if len(x) > 1:
+                e = x - x.mean(axis=1, keepdims=True) - x.mean(axis=0, keepdims=True) + x.mean()
+                ss += float((e ** 2).sum())
+                df_err += (len(x) - 1) * (k - 1)
+        ms = ss / df_err if df_err else np.nan
+        for g in groups:
+            x = wide[gl == g]
+            if len(x) > 1 and df_err:
+                for i, p1 in enumerate(phases):
+                    for p2 in phases[i + 1:]:
+                        q = abs(x[p1].mean() - x[p2].mean()) / np.sqrt(ms / len(x))
+                        rows.append(dict(a=f"{g}|{p1}", b=f"{g}|{p2}", test="tukey_rm_within_group",
+                                         p=float(stats.studentized_range.sf(q, k, df_err))))
     for g in groups:
         dg = d[d[between] == g].pivot_table(index=subject, columns=within, values=dv)
         pairs = [(p1, p2) for i, p1 in enumerate(phases) for p2 in phases[i + 1:]]

@@ -23,9 +23,9 @@ provenance:
 inputs:
 - what: Method details and per-mouse reference values from the paper's code (place cell
     classifier and parameters, transient detection, within-session stability, Bayesian decoder
-    and its error metrics, day alignment, grouping, Figure 5 scripts), and the per-mouse early and
-    late relative performance in experimental_groups/animal_groups.csv, used as reference values
-    in fig3a-outcome-groups.
+    and its error metrics, the reward-zone borders of the training corridor, day alignment,
+    grouping, Figure 5 scripts), and the per-mouse early and late relative performance in
+    experimental_groups/animal_groups.csv, used as reference values in fig3a-outcome-groups.
   source: https://github.com/Wahl-lab/Heiser_BrainwideMicrostrokes at commit
     2bc9f982a7805f62087403634660c4a9a51cc74b
 outcomes:
@@ -33,8 +33,9 @@ outcomes:
   outcome: blocked
   blocked_by: data_missing
   notes: Needs the red-fluorescent channel or raw imaging, or a session record of visible spheres.
-    The files hold dF/F, ROI masks and mean and correlation images of the GCaMP channel; the
-    TwoPhotonSeries is an empty link to an external file (shape 0, 0, 0).
+    The files hold dF/F, ROI masks and the mean and local correlation images of the GCaMP channel
+    (the only reference images in all 295 files); the TwoPhotonSeries is an empty link to an
+    external file (shape 0, 0, 0).
 - claim: figs1e-lesion-sphere-correlation
   outcome: blocked
   blocked_by: data_missing
@@ -51,7 +52,8 @@ outcomes:
   - 88.8
   notes: In healthy sessions 88.8% of licks fall in the Methods' reward zones (mean of 20 mice);
     all 20 mice exceed 60% (lowest 69.1%, mouse 93), so both readings hold. The six anticipatory
-    lickers average 84.3%, the others 90.7%.
+    lickers average 84.3%, the others 90.7%. With the 33.3 cm zones that the files' reward-zone
+    epochs show (finding-zone-width), the mean is 85.3% and all 20 mice exceed 60% (lowest 65.1%).
 - claim: fig1f-spheres-performance
   outcome: blocked
   blocked_by: data_missing
@@ -64,12 +66,13 @@ outcomes:
     0.40 to 0.88) and with within-session stability (all cells r = 0.82, CI 0.59 to 0.93; place
     cells r = 0.53, CI 0.11 to 0.79), 20 mice. Late, only the place cell ratio does (r = 0.57, CI
     0.18 to 0.81). The mean firing rate needs CASCADE spike probabilities, which the dataset does
-    not hold, so two of the three metrics were tested and both hold; the criterion's partial
-    clause (two of three) applies, with the third untested and not failed. Seed check on six
-    sessions, place cells per session vary by at most 5 across the five seeds (e.g. 176 to 180);
-    not seed sensitive by that check.
+    not hold and this attempt did not compute, so two of the three metrics were tested and both
+    hold; the criterion's partial clause (two of three) applies, with the third untested and not
+    failed. Seed check on six sessions, place cells per session vary by at most 5 across the five
+    seeds (e.g. 176 to 180); not seed sensitive by that check.
   deviations:
-  - Firing rate not tested (no CASCADE output in the dataset).
+  - Firing rate not tested. CASCADE is public, but its spike probabilities are not in the dataset
+    and running it was not attempted in this attempt.
   - The place cell shuffles keep the transient trace unshuffled, as the code does
     (pc_classifier.perform_bootstrapping); the Methods do not say. The noise level uses a binned
     approximation of the code's Gaussian KDE.
@@ -111,7 +114,11 @@ outcomes:
   outcome: blocked
   blocked_by: data_missing
   notes: Stable and unstable place cells need cells matched across sessions. ROI ids restart at 0
-    in every file and ROI counts differ between sessions; no match table is in the dandiset.
+    in every file and ROI counts differ between sessions; no match table is in any of the 295
+    files (processing/ holds only behavior and ophys with DfOverF and ImageSegmentation, and
+    analysis/ is empty in every file), nor in the asset metadata. New matching could be built
+    from the ROI masks and mean images, but it would replace the paper's hand-confirmed tracking
+    with a different method.
 - claim: fig1l-more-noncoding-cells
   outcome: blocked
   blocked_by: data_missing
@@ -163,7 +170,7 @@ outcomes:
   notebook: reproduce_heiser_2025.ipynb
   output: claim:fig3a-performance-time-course
   notes: Group by time interaction F(22, 183) = 6.16, p = 4e-13 (paper F(22, 180) = 5.38). Day 3,
-    No-Recovery and Recovery below Sham (Tukey p = 0.0001 and 0.0003).
+    No-Recovery and Recovery below Sham (Tukey p = 0.0001 and 0.0003), 11 Sham mice.
   deviations:
   - A linear mixed model (REML, random intercept per mouse) with a Wald F test of the interaction
     stands in for Prism's mixed-effects model with GG correction. Days aligned with the code's
@@ -185,17 +192,27 @@ outcomes:
   notebook: reproduce_heiser_2025.ipynb
   output: claim:fig3d-decoder-healthy-above-chance
   notes: Healthy accuracy is above 1.25% in Sham (27.5%, Bonferroni p < 0.001) and No-Recovery
-    (26.6%, p = 0.003); sensitivity is above 43.75% in all groups (p <= 0.003). Recovery accuracy
+    (26.6%, p = 0.003); sensitivity is above 43.75% in all groups (p <= 0.0065). Recovery accuracy
     (16.4%) has p = 0.089 after Bonferroni over three groups (0.030 uncorrected); mice range from
     5.0% (89) to 32.4% (113). Five of six tests hold. Each of the 20 mice is above chance over its
     healthy sessions (largest p = 0.0035), so no mouse is excluded; without mouse 89 Recovery
-    accuracy is 19.3%, p = 0.090 Bonferroni. The paper's chance for accuracy (1.25%) matches the
-    empirical chance here (1.25%); for sensitivity the empirical chance is 53.0% against the
-    paper's 43.75%, as the widened zones cover 52.5% of bins. Chance under the five seeds, 1.255
-    to 1.303% and 52.9 to 54.0% on six sessions.
+    accuracy is 19.3%, p = 0.090 Bonferroni. Mouse 89's accuracy is 5.2% in its five healthy
+    sessions on the 4 m scale and 4.8% in its five rescaled ones. With the code's reward zones (35
+    of 80 bins) the empirical chance is 1.25% for accuracy and 44.4% for sensitivity, against the
+    paper's 1.25% and 43.75%; with the Methods' zones widened it is 53.0%. Without the artefact
+    ROIs of mouse 85, Recovery accuracy is 16.41%, p = 0.089. Ranking cells without the held-out
+    trial (variant), Recovery accuracy is 12.0% (p = 0.22) and the other five tests hold. Chance
+    under the five seeds, 1.255 to 1.303% and 44.25 to 45.47% on six sessions.
   deviations:
+  - Sensitivity uses the reward zones as the code defines them for the decoder
+    (hheise_decoder.quantify_error with hheise_behav.CorridorPattern 'training' rescaled to 80
+    bins and widened by one bin), 35 of 80 bins; they give the Figure 3E legend's chance of 43.75%
+    and match the files' reward-zone epochs. The Methods' 40 cm zones widened by one bin (42 bins)
+    are a variant.
   - The Bonferroni family is taken as the three groups; the paper does not state it.
   - The decoder chance uses 10 bin permutations per held-out trial, not 500.
+  - Cells are ranked by stability over all trials of the session, as the code ranks them; this
+    includes the held-out trial, and ranking on the training trials only is shown as a variant.
 - claim: fig3de-decoder-early-loss
   outcome: partially_reproduced
   assumed: true
@@ -205,17 +222,23 @@ outcomes:
   - 25.97
   - 12.40
   - 11.38
-  - 88.08
-  - 78.60
-  - 75.94
-  notes: Two of six values within tolerance (Sham and Recovery accuracy). Within-phase Tukey,
-    accuracy Sham against Recovery p = 0.008 and against No-Recovery p = 0.009, sensitivity Sham
-    against No-Recovery p = 0.010, all lower in stroke groups; Tukey over all cells gives only the
-    sensitivity comparison (p = 0.015; accuracy 0.093, 0.097). All 20 mice used (none excluded by
-    fig3d); without mouse 89 within-phase Tukey p = 0.036, 0.008, 0.007.
+  - 87.95
+  - 76.45
+  - 72.72
+  notes: Three of six values within tolerance (Sham and Recovery accuracy, No-Recovery
+    sensitivity); Sham and Recovery sensitivity are just above their ranges (87.6 and 76.4).
+    Within-phase Tukey, accuracy Sham against Recovery p = 0.008 and against No-Recovery p =
+    0.009, sensitivity Sham against No-Recovery p = 0.005, all lower in stroke groups; Tukey over
+    all cells gives only the sensitivity comparison (p = 0.007; accuracy 0.093, 0.097). All 20 mice
+    used (none excluded by fig3d); without mouse 89 within-phase Tukey p = 0.036, 0.008, 0.004.
+    Without the artefact ROIs the p-values are unchanged. Methods zones widened (variant),
+    sensitivities 88.1, 78.6 and 75.9%. Cells ranked without the held-out trial (variant),
+    accuracy 22.5, 8.1 and 6.3% and sensitivity 85.3, 69.3 and 64.6%, with the three comparisons
+    holding under within-phase Tukey (p = 0.003, 0.002, 0.002).
   deviations:
   - Assumption, Tukey family within phase (reading b); under reading a only one of three
     comparisons holds and the outcome would be not reproduced.
+  - Sensitivity with the code's reward zones, as in fig3d-decoder-healthy-above-chance.
 - claim: fig3de-decoder-recovery-late
   outcome: partially_reproduced
   assumed: true
@@ -223,14 +246,18 @@ outcomes:
   output: claim:fig3de-decoder-recovery-late
   measured:
   - 22.25
-  - 88.15
-  notes: Recovery late accuracy 22.3% (within tolerance), sensitivity 88.2% (outside 83.5 +- 1.9).
-    Accuracy late against early, paired t-test Bonferroni over three phase pairs p = 0.019; Tukey
-    over all cells p = 0.65. Sensitivity 78.6 to 88.2%, p = 0.072 paired, 0.18 Tukey. One
-    comparison holds under the within-group reading.
+  - 87.15
+  notes: Recovery late accuracy 22.3% (within tolerance), sensitivity 87.15% (outside 83.5 +-
+    1.9). Late against early (12.4% and 76.45%), Tukey-Kramer on the RM ANOVA's within-subject
+    error, accuracy p = 0.0011, sensitivity p = 0.0002; Tukey over all cells p = 0.65 and 0.23;
+    paired t-tests with Bonferroni p = 0.019 and 0.077. Under reading b both comparisons hold with
+    one value outside tolerance, which the criterion's clauses do not name; the claim holds in
+    part. Cells ranked without the held-out trial (variant), late accuracy 17.4% and sensitivity
+    83.5%, both rises at p <= 0.0018.
   deviations:
-  - Assumption, within-group phase comparisons as paired t-tests with Bonferroni over three
-    pairs; Tukey over all cells does not give the accuracy rise.
+  - Assumption, Tukey family reading b, with phases within a group compared by Tukey-Kramer on the
+    RM ANOVA's within-subject error (pooled over groups, mice with every phase); under Tukey over
+    all cells neither comparison holds.
 - claim: fig3f-cross-session-decoder
   outcome: blocked
   blocked_by: data_missing
@@ -288,12 +315,16 @@ outcomes:
   - 11.95
   - 14.72
   - 25.53
-  notes: Code phase cut, three of four values within tolerance (No-Recovery early 12.0 outside 8.3
-    +- 2.3). Sham against No-Recovery early p = 0.29 (within-phase Tukey; 0.90 over all cells);
-    Recovery early against late p = 0.054 paired, 0.69 Tukey. The Methods cut gives the same. The
-    share of place cell pairs among pairs above the percentile is below 5% in all groups. With the
-    code's place cell parameters (a variant), Sham against No-Recovery early holds (17.5 against
-    8.8%, p = 0.029) and Recovery early against late does not (p = 0.094).
+  notes: Methods place cells, code phase cut, three of four values within tolerance (No-Recovery
+    early 12.0 outside 8.3 +- 2.3). Sham against No-Recovery early p = 0.29 (within-phase Tukey;
+    0.90 over all cells); Recovery early against late p = 0.15 (Tukey-Kramer on the RM error;
+    paired 0.054, all cells 0.69). The Methods cut gives the same (p = 0.24 and 0.15). The share
+    of place cell pairs among pairs above the percentile is below 5% in all groups. With the
+    code's place cell parameters (a variant), all four values are within tolerance (17.5, 8.8,
+    15.3, 21.2%) and both comparisons hold under reading b (within-phase Tukey p = 0.029,
+    Tukey-Kramer on the RM error p = 0.0096), not under Tukey over all cells (0.40, 0.87); there
+    3 No-Recovery and 4 Recovery mice have place cells early. The outcome follows the Methods'
+    place cells, the claims file's main reading.
   deviations:
   - All imaged cells per session, not cells tracked over sessions as figure-5cd.py.
 - claim: figs5b-noncoding-synchronous-pairs
@@ -313,12 +344,19 @@ outcomes:
   deviations:
   - Assumption, Tukey family within phase (reading b).
 - claim: fig5e-spatial-synchrony-decline
-  outcome: partially_reproduced
+  outcome: reproduced
+  assumed: true
   notebook: reproduce_heiser_2025.ipynb
   output: claim:fig5e-spatial-synchrony-decline
   notes: No-Recovery early 0.480 against Sham early 0.609, p = 0.0004 within-phase Tukey (0.0006
-    over all cells). No-Recovery healthy 0.562 to early 0.480, paired p = 0.071, Tukey over all
-    cells 0.27; with the last three healthy sessions p = 0.076.
+    over all cells). No-Recovery healthy 0.562 to early 0.480, p = 0.0013 Tukey-Kramer on the RM
+    ANOVA's within-subject error (reading b), 0.27 Tukey over all cells, 0.071 paired with
+    Bonferroni; with the last three healthy sessions p = 0.0036 on the RM error. Recovery healthy
+    against early p = 0.003 and early against late p = 0.0018 (Table S1 0.001 and 0.021).
+  deviations:
+  - Assumption, Tukey family reading b, with phases within a group compared by Tukey-Kramer on the
+    RM ANOVA's within-subject error; under Tukey over all cells only the comparison with Sham
+    holds and the outcome would be partially reproduced.
 - claim: fig5g-sham-reward-zones
   outcome: reproduced
   notebook: reproduce_heiser_2025.ipynb
@@ -328,7 +366,9 @@ outcomes:
   - 48.59
   notes: Under reading c (nearer half of non-zone bins as close) far 22.9% and in 48.6%, both
     within tolerance, in above far (Tukey p < 0.001). Under reading a far is 15.9% (outside), in
-    above far p < 0.001. Reading b leaves no bin far (zones at most 67 cm apart).
+    above far p < 0.001. Reading b leaves no bin far (zones at most 67 cm apart). With the files'
+    33.3 cm zones under reading a, in 41.2% (within) and far 21.46% (just outside), in above far p
+    < 0.001.
   deviations:
   - The paper does not define close; three readings run, the claim holds under one.
 - claim: fig5g-recovery-close-fields
@@ -342,7 +382,9 @@ outcomes:
   notes: Reading a, Recovery late close 52.9%, in 26.6%, far 20.5% (far outside 16.1 +- 2.9).
     Close above in (p = 0.018) and far (p = 0.005), Recovery above Sham for close (p = 0.004);
     close not the largest in Sham late (36.7 against 43.1% in) and not significantly largest in
-    No-Recovery (p >= 0.39). Readings b and c do not give the pattern.
+    No-Recovery (p >= 0.39). Readings b and c do not give the pattern. With the files' 33.3 cm
+    zones (reading a), close 50.2%, in 20.8%, far 29.0%, close above in (p = 0.006) and far (p =
+    0.040), Recovery above Sham (p = 0.009), far outside tolerance.
 - claim: figs6-reward-distance-stability
   outcome: blocked
   blocked_by: data_missing
@@ -354,16 +396,25 @@ outcomes:
   output: claim:figs5a-distance-synchrony
   measured:
   - -0.032
-  notes: Reading b, 93 million pair-session points, r = -0.032. Per mouse mean of session r -0.28
-    to -0.01. Reading a needs cells matched across sessions and was not run.
+  notes: Reading b, 93.3 million pair-session points, r = -0.032. Per mouse mean of session r
+    -0.28 to -0.01. Reading a needs cells matched across sessions and was not run.
   deviations:
   - ROI positions are the weighted centres of the image masks.
 - claim: figs8-no-sex-difference
-  outcome: blocked
-  blocked_by: data_missing
-  notes: Four of the five measures (sphere counts, stable place cells, PVC slope, network
-    similarity) need histology or cells matched across sessions; only VR performance could be
-    tested, which was not run here.
+  outcome: partially_reproduced
+  notebook: reproduce_heiser_2025.ipynb
+  output: claim:figs8-no-sex-difference
+  notes: Only the VR performance part was tested. Sex in the files matches Table S2 (males 33,
+    69, 91, 93, 116). No sex effect on relative performance (F(1, 195) = 0.32, p = 0.57; paper F(1,
+    18) = 0.062, p = 0.81) and no sex by time interaction (F(11, 195) = 0.86, p = 0.58; paper F(11,
+    191) = 0.749, p = 0.69); no time point differs after Bonferroni or Sidak (smallest uncorrected
+    p = 0.046). Sphere counts, stable place cells, PVC slope and network similarity need histology
+    or cells matched across sessions and are not tested, so the absence holds for the one measure
+    tested.
+  deviations:
+  - A linear mixed model (REML, random intercept per mouse) with Wald F tests stands in for
+    Prism's mixed-effects model with GG correction; its denominator df is the residual df (195),
+    not Prism's. Same 12 aligned time points as fig3a-performance-time-course.
 findings:
 - kind: data_missing
   about: data
@@ -371,9 +422,11 @@ findings:
   notebook: reproduce_heiser_2025.ipynb
   output: finding-missing-data
   statement: The files hold no matches of cells across sessions, no CASCADE spike probabilities,
-    no raw or red-channel imaging (the TwoPhotonSeries is an empty external link), no histology and
-    no sensorimotor tests, though the paper says raw and processed data are on DANDI. 29 of the 45
-    claims cannot be tested.
+    no raw or red-channel imaging (the TwoPhotonSeries is an empty external link, and the only
+    reference images are the GCaMP mean and local correlation images), no histology and no
+    sensorimotor tests, though the paper says raw and processed data are on DANDI. The analysis/
+    group is empty in all 295 files of the paper's mice. 28 of the 45 claims cannot be tested, and
+    two more only in part.
 - kind: metadata_error
   about: data
   severity: major
@@ -403,7 +456,9 @@ findings:
   notebook: reproduce_heiser_2025.ipynb
   output: finding-extreme-dff
   statement: A few ROIs in four sessions (mice 41 and 85) have dF/F values from about -548000 to
-    157000, against a median per-session maximum of about 9.
+    157000, against a median per-session maximum of about 9. Leaving out the 21 ROIs with |dF/F|
+    above 50 changes the place cell ratio and decoder values of these sessions by little and no
+    conclusion here.
 - kind: metadata_insufficient
   about: data
   severity: minor
@@ -430,10 +485,347 @@ findings:
     time with transients, with 20% of the frames in the field.
 - kind: methods_unavailable
   statement: Questions for the authors. (1) Which comparisons form the Tukey family in the two-way
-    RM ANOVAs; this attempt assumed groups within each phase and phases within each group, and
-    figs2-no-licking-speed-change, fig3de-decoder-early-loss, fig3de-decoder-recovery-late and
-    figs5b-noncoding-synchronous-pairs rest on it. (2) Which Bonferroni family the decoder tests
+    RM ANOVAs; this attempt assumed groups within each phase and, for phases within a group,
+    Tukey-Kramer on the RM error, and figs2-no-licking-speed-change, fig3de-decoder-early-loss,
+    fig3de-decoder-recovery-late, figs5b-noncoding-synchronous-pairs and
+    fig5e-spatial-synchrony-decline rest on it. (2) Which Bonferroni family the decoder tests
     against chance use, and which Recovery mouse was excluded from Figure 3D to F by what test;
-    every mouse here is above chance. (3) How the sensitivity chance of 43.75% arises, when one-bin
-    widened reward zones cover 52.5% of the bins. (4) How close to a reward zone is defined in
-    Figure 5F, G.
+    every mouse here is above chance. (3) Whether the place cells of Figure 5 are those of the
+    Methods' parameters or of the code's (place_cell_params.txt); fig5d-synchronous-place-cell-pairs
+    is reproduced only with the code's. (4) How close to a reward zone is defined in Figure 5F, G.
+- kind: other
+  about: data
+  severity: minor
+  notebook: reproduce_heiser_2025.ipynb
+  output: finding-zone-width
+  statement: The reward zones in the files are 33.3 cm wide (entered at 13.3, 120, 226.7 and
+    333.3 cm and left at 46.7, 153.3, 260 and 366.7 cm), as in the paper's code (CorridorPattern
+    'training'), not 40 cm as the Methods say; the centres agree. Nothing in the files states the
+    zone borders, so an analysis that takes them from the Methods counts 6.7 cm too much of each
+    zone.
+verifications:
+- date: 2026-12-12
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the
+    notebook)
+  reviewed: The first executed notebook with the conclusion cells and the summary removed, the
+    helper module and the claims file, with the paper's full text. The verifier checked the
+    archive's asset list for the blocked claims and tested transient_mask, noise_sigma,
+    detect_fields, within_session_stability, align_day and rz_category on synthetic inputs. Its
+    report is transcripts/heiser-2025/verifier-1-report.md.
+  results:
+  - claim: fig1e-expert-licking
+    agrees: true
+    outcome: reproduced
+    reason: Cell 25, the mean over 20 mice is 88.8% of licks in zones, and 20 of 20 mice are above
+      60%. Anticipatory lickers average 84.3%.
+    response: No change to the outcome. The notebook adds the same measure with the files' 33.3 cm
+      zones (85.3%, all 20 mice above 60%).
+  - claim: fig1g-performance-neural-correlations
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 33, early phase, place cell ratio r = 0.75 [0.47, 0.90]; within-session stability
+      r = 0.86 (all cells) and 0.51 [0.09, 0.78] (place cells). Two of three metrics hold. Firing
+      rate was not computed. (Problem 9) CASCADE is a public tool and could be run on the files'
+      dF/F at 30 Hz, so blocking the firing-rate part as data missing caps the claim at partial
+      without need.
+    response: The verifier's numbers came from the run in which two sessions failed; with every
+      session loaded the early r are 0.71, 0.82 and 0.53, and two of three metrics still hold. The
+      firing-rate part was not run here, and the record no longer calls it data missing; it says
+      the dataset does not hold CASCADE output and this attempt did not compute it. Running CASCADE
+      (TensorFlow and its pretrained models, on about 300 sessions) was not attempted in this
+      revision; it remains for a later attempt, and the outcome stays partially reproduced.
+  - claim: figs1h-no-region-effect
+    agrees: true
+    outcome: blocked
+    reason: The archive's API lists 309 assets, all session NWB files with ophys and behaviour.
+      There is no histology and no red channel; TwoPhotonSeries is empty (cell 16).
+    response: No change.
+  - claim: figs1g-visual-areas
+    agrees: true
+    outcome: blocked
+    reason: The archive's API lists 309 assets, all session NWB files with ophys and behaviour.
+      There is no histology and no red channel.
+    response: No change.
+  - claim: figs1-spheres-under-window
+    agrees: true
+    outcome: blocked
+    reason: The archive's API lists 309 assets, all session NWB files with ophys and behaviour.
+      There is no histology and no red channel; TwoPhotonSeries is empty (cell 16). It asked
+      whether the reference images include a red channel.
+    response: The notebook now lists the reference images of all 295 files; each holds only
+      MeanIntensityImage and LocalCorrelationImage, both single-plane. No change.
+  - claim: figs1e-lesion-sphere-correlation
+    agrees: true
+    outcome: blocked
+    reason: No histology and no red channel in any of the 309 assets.
+    response: No change.
+  - claim: figs1f-region-distribution
+    agrees: true
+    outcome: blocked
+    reason: No histology and no red channel in any of the 309 assets.
+    response: No change.
+  - claim: fig1f-spheres-performance
+    agrees: true
+    outcome: blocked
+    reason: No histology and no red channel in any of the 309 assets.
+    response: No change.
+  - claim: figs1d-lesion-size-outcome
+    agrees: true
+    outcome: blocked
+    reason: No histology and no red channel in any of the 309 assets.
+    response: No change.
+  - claim: figs1c-sphere-counts
+    agrees: true
+    outcome: blocked
+    reason: No histology and no red channel in any of the 309 assets.
+    response: No change.
+  - claim: figs2-transient-motor-deficit
+    agrees: true
+    outcome: blocked
+    reason: No sensorimotor or open-field data in any asset.
+    response: No change.
+  - claim: figs2c-open-field
+    agrees: true
+    outcome: blocked
+    reason: No sensorimotor or open-field data in any asset.
+    response: No change.
+  - claim: figs2-no-licking-speed-change
+    agrees: true
+    outcome: reproduced
+    reason: Cell 27, no between-group comparison reaches p < 0.05 under Tukey (either reading) or
+      Bonferroni, for speed or licks. The closest is healthy speed, Tukey p = 0.052.
+    response: With the two lost sessions restored, healthy speed has p = 0.047 under Tukey over all
+      cells, 0.052 within the phase and 0.157 under Bonferroni, so the outcome rests on the choice
+      of test, as the record states (assumed). No change of outcome. (Problem 7) The between-group
+      Tukey tests still treat cells as independent and the mixed ANOVA drops mice missing a phase,
+      as the deviations state; phases within a group now use the RM error term.
+  - claim: fig3a-outcome-groups
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 21, both readings give 4 No Recovery and 5 Recovery, matching Table S2. Mouse 108
+      (early 0.775, late 0.697) falls outside the rule's classes; the paper's own animal_groups.csv
+      gives the same late value of 0.697. One mouse differs.
+    response: No change. (Problem 1) A session that fails on a network error is now tried again,
+      and the notebook stops if any still fails; all 295 sessions loaded, and cell 13 no longer
+      reports the two lost sessions as missing from the dataset. With mouse 83's session restored,
+      its early value is 1.135, equal to the code's, and the correlation with the code's early
+      values is 1.000. (Problem 6) The description checks print each mismatching row; with every
+      session loaded the phase label agrees with the day in 295 of 295 files.
+  - claim: fig3a-performance-time-course
+    agrees: true
+    outcome: reproduced
+    reason: Cell 23, interaction F(22, 181) = 5.87, p = 2e-12. On day 3, No Recovery vs Sham p =
+      0.0001 and Recovery vs Sham p = 0.0006.
+    response: No change. With every session loaded, F(22, 183) = 6.16, p = 4e-13, and day-3 p =
+      0.0001 and 0.0003 with 11 Sham mice.
+  - claim: fig3d-decoder-healthy-above-chance
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 37, sensitivity is above chance in all three groups. Accuracy is above chance in
+      Sham and No Recovery, but not in Recovery (Bonferroni p = 0.089; 0.090 without mouse 89). The
+      per-mouse test excludes no mouse, while the paper excluded one. (Problem 2) The widened zones
+      mark 42 bins, so chance is 52.5% (empirical 53.0%) against the paper's 43.75%, which
+      corresponds to 35 bins; the claims file is inconsistent here. (Problem 4) Artefact ROIs of
+      mouse 85 stay in, and no run without them is shown. (Problem 5) The top-100 cells are picked
+      by stability on all trials, including the held-out trial. It asked whether mouse 89's low
+      accuracy is tied to its rescaled sessions.
+    response: Sensitivity now uses the reward zones as the paper's code defines them for the
+      decoder (CorridorPattern borders rescaled to 80 bins and widened by one bin), 35 bins, giving
+      empirical chance 44.4% against the paper's 43.75%; the files' zone epochs sit at these
+      borders (new finding-zone-width), and a question to a reader asks the claims header to say
+      so. The Methods' zones are a variant. A new cell reruns the four artefact sessions without
+      ROIs above |dF/F| 50 (Recovery accuracy 16.41%, p = 0.089, unchanged). A variant ranks cells
+      on the training trials only (Recovery accuracy 12.0%, p = 0.22). Mouse 89 has 5.2% in its
+      unscaled and 4.8% in its rescaled healthy sessions. The outcome stays partially reproduced.
+  - claim: fig3de-decoder-early-loss
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 39, all three required comparisons hold under the within-phase Tukey reading (p =
+      0.004, 0.004, 0.004) but not under the all-cells reading (accuracy p = 0.062, 0.067). Only 1
+      of 6 values is within tolerance (Recovery accuracy 12.40); sensitivities are 3 to 6 points
+      high (problem 2).
+    response: With the code's zones, sensitivities are 87.95, 76.45 and 72.72%, and three of six
+      values are within tolerance; within-phase Tukey p = 0.008, 0.009 and 0.005, all-cells p =
+      0.093, 0.097 and 0.007. The outcome stays partially reproduced, resting on the Tukey family.
+  - claim: fig3de-decoder-recovery-late
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 39, late accuracy 22.19 is within tolerance; late sensitivity 88.10 is outside
+      83.5 +- 1.9. Late vs early holds for accuracy only, and only under paired Bonferroni (p =
+      0.018; Tukey all-cells 0.64). Sensitivity p = 0.075. (Problem 3) Reading (b) of the Tukey
+      family uses paired t-tests with Bonferroni for phases within a group, not Tukey-Kramer as the
+      claims header's reading (b) says.
+    response: Reading (b) now compares phases within a group by Tukey-Kramer on the RM ANOVA's
+      within-subject error, as the claims header says; the paired Bonferroni test is kept as a
+      variant. Under it both rises hold (accuracy p = 0.0011, sensitivity p = 0.0002); sensitivity
+      87.15% is still outside tolerance. The outcome stays partially reproduced, resting on the
+      Tukey family.
+  - claim: fig3f-cross-session-decoder
+    agrees: true
+    outcome: blocked
+    reason: No cross-session cell matches, none in the one file walked (cell 16), none in the asset
+      metadata. ROI masks and reference images are present, so new matching could be built, but
+      that would replace the paper's hand-confirmed tracking with a different method. It asked for
+      the processing/ and analysis/ groups of every file.
+    response: The notebook now lists the groups of all 295 files; none holds a match table, and
+      analysis/ is empty in every file. No change.
+  - claim: fig1j-fewer-stable-place-cells
+    agrees: true
+    outcome: blocked
+    reason: No cross-session cell matches, none in the one file walked, none in the asset metadata.
+    response: No change; see fig3f-cross-session-decoder.
+  - claim: fig1l-more-noncoding-cells
+    agrees: true
+    outcome: blocked
+    reason: No cross-session cell matches.
+    response: No change.
+  - claim: fig1k-unstable-unchanged
+    agrees: true
+    outcome: blocked
+    reason: No cross-session cell matches.
+    response: No change.
+  - claim: fig2b-healthy-transitions
+    agrees: true
+    outcome: blocked
+    reason: No cross-session cell matches.
+    response: No change.
+  - claim: fig2c-early-turnover
+    agrees: true
+    outcome: blocked
+    reason: No cross-session cell matches.
+    response: No change.
+  - claim: fig2c-late-reconsolidation
+    agrees: true
+    outcome: blocked
+    reason: No cross-session cell matches.
+    response: No change.
+  - claim: fig2d-sham-class-maintenance
+    agrees: true
+    outcome: blocked
+    reason: No cross-session cell matches.
+    response: No change.
+  - claim: fig2d-stroke-class-loss
+    agrees: true
+    outcome: blocked
+    reason: No cross-session cell matches.
+    response: No change.
+  - claim: figs3-late-partial-recovery
+    agrees: true
+    outcome: blocked
+    reason: No cross-session cell matches.
+    response: No change.
+  - claim: fig3b-stable-place-cells-outcome
+    agrees: true
+    outcome: blocked
+    reason: No cross-session cell matches.
+    response: No change.
+  - claim: fig4a-periodicity
+    agrees: true
+    outcome: blocked
+    reason: No cross-session cell matches.
+    response: No change.
+  - claim: figs4c-periodicity-not-licking
+    agrees: true
+    outcome: blocked
+    reason: No cross-session cell matches.
+    response: No change.
+  - claim: fig4b-yintercept-consolidation
+    agrees: true
+    outcome: blocked
+    reason: No cross-session cell matches.
+    response: No change.
+  - claim: fig4c-precision-loss
+    agrees: true
+    outcome: blocked
+    reason: No cross-session cell matches.
+    response: No change.
+  - claim: fig4g-similarity-loss
+    agrees: true
+    outcome: blocked
+    reason: No cross-session cell matches.
+    response: No change.
+  - claim: fig4g-sham-drift
+    agrees: true
+    outcome: blocked
+    reason: No cross-session cell matches.
+    response: No change.
+  - claim: figs6-reward-distance-stability
+    agrees: true
+    outcome: blocked
+    reason: No cross-session cell matches.
+    response: No change.
+  - claim: fig5b-mean-correlation-unchanged
+    agrees: true
+    outcome: reproduced
+    reason: Cell 42, no early or late between-group comparison reaches p < 0.05 under either Tukey
+      reading.
+    response: No change.
+  - claim: fig5c-synchronous-pairs-place-cells
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 44, part 2 holds under reading (b) (21.3% of place cell pairs above the percentile
+      vs 4.36% of noncoding pairs) and fails under (a) (3.5% share). Part 1 fails, the largest CDF
+      gap is at the 87.6th percentile, not near the 95th.
+    response: No change.
+  - claim: fig5d-synchronous-place-cell-pairs
+    agrees: false
+    outcome: partially_reproduced
+    reason: Cell 46, with the Methods place cells, no comparison holds under any cut or measure.
+      Only the code-parameter place cells give Sham vs No Recovery early p = 0.038 (within-phase
+      Tukey), with values 17.34 and 8.81 in tolerance. Recovery early vs late fails everywhere.
+      This is one pass among about 18 tries (partially reproduced, weak). (Problem 10) The passing
+      results come from picking among several readings and variants.
+    response: Kept not reproduced, and the disagreement is recorded. The claims file makes the
+      Methods' place cells the main reading and the code's parameters a variant (protocol, reader
+      step 2, Methods first), and under the Methods' place cells no comparison holds and one value
+      is outside tolerance. With true Tukey-Kramer on the RM error, the code-parameter variant now
+      gives all four values in tolerance and both comparisons (p = 0.029 and 0.0096); this is
+      reported in the notes, and which place cells Figure 5 used is asked of the paper's authors.
+  - claim: figs5b-noncoding-synchronous-pairs
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 48, all four values are within tolerance (4.35, 4.95, 4.22, 4.86). Early Sham vs
+      No Recovery p = 0.040 (within-phase Tukey); late p = 0.054. Without mouse 63, neither holds.
+    response: No change (early p = 0.038 with every session loaded).
+  - claim: fig5e-spatial-synchrony-decline
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 50, No Recovery early is below Sham early (p = 0.0003). No Recovery early vs its
+      own healthy value fails (paired p = 0.071; Tukey 0.27).
+    response: Changed to reproduced, resting on the Tukey family. The verifier's problem 3 showed
+      that reading (b) used paired t-tests in place of Tukey-Kramer; with Tukey-Kramer on the RM
+      ANOVA's within-subject error, the No-Recovery healthy to early drop has p = 0.0013, so both
+      comparisons of the criterion hold under reading (b). Under Tukey over all cells (0.27) or
+      paired Bonferroni (0.071) it does not, which the notes and the assumption record.
+  - claim: fig5g-sham-reward-zones
+    agrees: true
+    outcome: reproduced
+    reason: Cell 52, reading (c), far 22.85 and in 48.59 are both within tolerance, and in > far at
+      p < 1e-4. Under reading (a), far = 15.9 is outside tolerance.
+    response: No change. A variant with the files' 33.3 cm zones is added (in 41.2%, far 21.46%).
+  - claim: fig5g-recovery-close-fields
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 54, reading (a), close > in (p = 0.019), close > far (p = 0.005) and Recovery >
+      Sham for close fields (p = 0.0045) all hold, and close is not the largest bin in Sham or No
+      Recovery. Far = 20.41 is outside 16.1 +- 2.9. Under reading (c), which is the one that
+      reproduces fig5g-sham, nothing holds. (Problem 10) No single fig5g reading supports both the
+      Sham and the Recovery claim.
+    response: No change of outcome; the notes give each reading's result, so that the dependence on
+      the reading is visible.
+  - claim: figs5a-distance-synchrony
+    agrees: true
+    outcome: reproduced
+    reason: Cell 56, pooled r = -0.032, within -0.04 +- 0.1 (reading b; reading a needs tracked
+      cells).
+    response: No change.
+  - claim: figs8-no-sex-difference
+    agrees: false
+    reason: Blocked in the notebook; partly testable. Sex is in the DANDI asset metadata and matches
+      Table S2 (males 33, 69, 91, 93, 116). The VR performance part (mixed model of sex and time on
+      si_perf) could have been run. Sphere counts, stable place cells, PVC slope and similarity are
+      blocked. (Problem 8) The helper defines MALE but never uses it.
+    response: The VR performance part is now tested, with sex read from each file and checked
+      against Table S2. No sex effect (p = 0.57) or sex by time interaction (p = 0.58), and no time
+      point differs; the outcome is partially reproduced, the other four measures untested.
