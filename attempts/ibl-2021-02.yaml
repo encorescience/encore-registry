@@ -699,6 +699,36 @@ findings:
     criterion use only the trials that have it.'
   notebook: ibl_2021.ipynb
   output: finding-stimon-missing
+- kind: format_error
+  about: data
+  severity: major
+  found: on_prompt
+  statement: In 807 files the wheel position data and its timestamps differ in length, with 1.48 to 3.00 times as many
+    timestamps as samples (181623 samples against 340799 timestamps in KS018's session of 2019-11-01), and 16 files have no
+    wheel series. In the first five sessions of ibl_witten_07 (2019-06-11 to 2019-06-14) the wheel moves the opposite way to
+    the recorded choice on every trial but at most one (agreement 0.000 to 0.001), against 0.998 to 1.000 in its 60 later
+    readable sessions and 0.984 to 1.000 in 16 other sessions drawn at random; nothing in the files marks those sessions.
+  notebook: earlier_findings.ipynb
+  output: earlier-finding-6-lengths
+- kind: other
+  about: data
+  severity: minor
+  found: on_prompt
+  statement: One session, ZM_1367 on 2019-06-11 (biasedChoiceWorld, 470 trials), uses contrasts of 4% and 8%, which are not
+    among the contrasts the paper describes (100, 50, 25, 12.5, 6.25 and 0%); every other session of the dataset uses only
+    those.
+  notebook: earlier_findings.ipynb
+  output: earlier-finding-8
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  found: on_prompt
+  statement: The dandiset's metadata do not say which of its 178 mice are the paper's. Its description cites the paper's
+    preprint and it links the paper, but it names no project or list of mice. The subject records of SWC_029 (project
+    churchland_learninglifespan) and SWC_030 (no project) do not name the paper's project, ibl_neuropixel_brainwide_01,
+    while all their 73 and 76 sessions carry it.
+  notebook: earlier_findings.ipynb
+  output: earlier-finding-10
 verifications:
 - date: '2026-12-12'
   kind: agent
@@ -1248,3 +1278,131 @@ verifications:
       (fragile).'
     response: Changed to reproduced and `proposed` removed. Cell 44, the notes, the Summary and the README now give reproduced,
       with the match described as fragile.
+reconciliation:
+  earlier: ibl-2021-01
+  date: '2026-12-12'
+  blind: true
+  findings:
+  - finding: 1
+    status: still_present
+    now: 2
+    note: Both attempts find the dataset starts on 2019-06-11 with 6615 sessions and 178 mice, against the paper's 10,903
+      sessions and 206 mice; ibl-2021-01 counts 41 project mice that begin mid-training, ibl-2021-02 40 of the 178 mice.
+  - finding: 2
+    status: still_present
+    now: 3
+    note: Both find no training status (trained 1a, 1b, ready4ephysrig) in the files and recompute proficiency from the trials.
+  - finding: 3
+    status: still_present
+    now: 1
+    note: The same session, CSHL_015 and CSHL_013 on 2019-07-15 (562 trials, same start time), deposited under both mice.
+  - finding: 4
+    status: still_present
+    now: 5
+    note: Both find probabilityLeft varying from trial to trial between 0 and 1 in basic-task sessions, where it is described
+      as the block probability; ibl-2021-02 finds it in every one of the 3502 basic-task sessions.
+  - finding: 5
+    status: still_present
+    now: 4
+    note: Both find session_start_time holding each rig's local clock labelled +00:00, with Berkeley and New York sessions
+      starting at a median of 11:00.
+  - finding: 6
+    status: still_present
+    now: 10
+    note: earlier_findings.ipynb finds 807 files whose wheel data and timestamps differ in length (181623 against 340799 in
+      KS018's session of 2019-11-01) and 16 without a wheel series, as before; the wheel moves opposite to the choice in the
+      first five sessions of ibl_witten_07, the one checked before (fa8c9e16) among them, and not in its 60 later readable
+      sessions.
+  - finding: 7
+    status: still_present
+    now: 9
+    note: ibl-2021-02's finding gives the same 257021 trials without a stimulus onset; it does not state the responses before
+      the onset, which earlier_findings.ipynb also finds still there (1554 trials in 229 sessions, down to -5638 s, against
+      1,541 in 220 sessions as ibl-2021-01 counted them).
+  - finding: 8
+    status: still_present
+    now: 11
+    note: earlier_findings.ipynb finds the same session, ZM_1367 on 2019-06-11, with contrasts of 4% and 8%, and no other
+      session with a contrast outside the paper's set.
+  - finding: 9
+    status: not_checked
+    note: The finding is about the paper's text (the Methods and Results against Appendix 1, table 1d), not the files, so no
+      version of the dataset can show or fix it; its count of 84 mice is ibl-2021-01's own computation.
+  - finding: 10
+    status: still_present
+    now: 12
+    note: earlier_findings.ipynb reads the version's metadata, which cite the preprint and link the paper but name no project
+      or list of mice, and finds SWC_029 (churchland_learninglifespan) and SWC_030 (no project) outside the paper's project
+      by their subject records.
+  outcomes:
+  - claim: fig2g-days-differ-across-labs
+    earlier: partially_reproduced
+    cause: data_used
+    note: ibl-2021-01 kept SWC_030, whose subject record names no project but whose sessions carry the paper's, and found p
+      = 0.029 over 83 mice; ibl-2021-02 left SWC_030 and SWC_029 out and found p = 0.05013 over 82 mice (0.01611 over 84 in
+      its first run, with both kept). Lab 2's interquartile range is 7.75 days in both and Lab 6's 5.75 and 5.0 against
+      22, and no p comes near the p < 0.001 the criterion asks, so the outcomes part on a 0.05 line the criterion does not
+      draw.
+    confidence: high
+  - claim: fig2bc-threshold-bias-iqr
+    earlier: partially_reproduced
+    cause: label
+    note: On the rolling median the numbers are close (ibl-2021-01 threshold 11.1-24.3 then 11.5-23.7, bias -8.4 to 6.1
+      then -8.8 to 7.5; ibl-2021-02 threshold 11.4 to 23.9 then 11.4 to 23.1, bias -10.0 to 6.7 then -9.1 to 7.3), with
+      four of eight bounds within tolerance and the threshold range narrowing in both. ibl-2021-02 decided on scipy's medfilt,
+      under which the threshold range does not narrow (11.4 to 22.8, then 11.3 to 23.0), and rated four bounds with the
+      bias ranges off as not reproduced where ibl-2021-01 rated the same pattern partially reproduced; the criterion defines
+      only reproduced, which neither meets.
+    confidence: medium
+  - claim: fig2s2-variability-decreases
+    earlier: partially_reproduced
+    cause: reading
+    choice: Whether a training day counts every date with a session from the mouse's first kept session (ibl-2021-02, the
+      code's training_day) or only the kept days, numbered one after another (ibl-2021-01).
+    note: Both test days 15 and 40 and days 14 and 39. With the code's count, ibl-2021-02's reading 2 at days 14 and 39
+      gives means 80.83% and 85.41% and s.d. 17.30% and 10.74%, all within tolerance (12 mice at day 39, the day-14 s.d.
+      0.11 above its bound); with the days renumbered, ibl-2021-01's day-15 s.d. is 15.03 to 17.12% under every reading,
+      below 19.1 +- 1.91.
+    supports: reproduced
+    confidence: medium
+  - claim: fig3s2a-trial-duration
+    earlier: partially_reproduced
+    cause: label
+    note: The numbers are essentially the same, median 420.45 against 419.0 ms, s.d. 219.4 against 218.6 ms and Kruskal-Wallis
+      p = 0.061 against 0.0798 uncorrected; both medians fall just below 421.2 ms and neither p below 0.05. ibl-2021-01 rated
+      this partially reproduced and ibl-2021-02 not reproduced; the criterion defines only reproduced.
+    confidence: high
+  - claim: fig3s1bc-choice-consistency-full
+    earlier: not_reproduced
+    cause: label
+    note: Both find choices per contrast and block more consistent within labs than in shuffles (p = 0.017 over 60 mice and
+      0.0338 over 61) and the bias shift not (p = 0.154 and 0.1406). The criterion asks both p >= 0.05 and says nothing of
+      a partial outcome; ibl-2021-01 rated one part failing not reproduced, ibl-2021-02 partially reproduced, as one of the
+      two parts holds.
+    supports: partially_reproduced
+    confidence: medium
+  - claim: fig5cf-glm-weights
+    earlier: partially_reproduced
+    cause: data_used
+    note: Under reading (b) on the code's sessions, with no 50% weight and the visual weights rising in both, ibl-2021-02's
+      history weights are 0.202, 0.432, 0.303 and 0.446, all within tolerance, while ibl-2021-01's basic unrewarded weight
+      is 0.2966, just below 0.297; the mice differ (69 complete-history mice with basic sessions against 70 mice with P1b).
+      Under reading (a) both find the mean 50% weight above the 100% weight in the basic task (8.048 against 3.616 in
+      ibl-2021-02), which ibl-2021-02's increase test leaves out (ibl_2021.ipynb, cell tagged claim:fig5cf-glm-weights), so
+      its statement that the visual weights rise in every fit set does not hold for reading (a); its outcome rests on reading
+      (b).
+    supports: reproduced
+    confidence: low
+  protocol: ibl-2021-01 was made under pilot-10 and ibl-2021-02 under pilot-20. Of the versions between, docs/pilot-notes.md
+    describes pilot-12, pilot-13 and pilot-14. Under pilot-12 ibl-2021-02 was made blind, with a new entry and notebook written
+    from scratch, so its choices (176 mice by the subject records, complete-history mice only, scipy's medfilt, the code's
+    training day) are a second reading and not a revision of ibl-2021-01's; this pair is what the rule was made for, and
+    every outcome that differs does so through those choices or through a label, not through a rule. Under pilot-13 a notebook
+    may take 60 minutes, not 30; ibl-2021-02 ran 1000 Logistic Regression and 100 Random Forest subsamples for fig3s3-other-classifiers
+    where ibl-2021-01 ran 2000 and 50, with the same outcome. Under pilot-14 the claims file is filed by paper
+    (claims/ibl-2021.yaml, not claims/000045/), and no difference among the six claims traces to a change in its
+    criteria. The later versions, which pilot-notes.md does not describe, show in docs/protocol.md and tools/entry.py
+    as findings that say what they are about (pilot-15), notes from the paper's authors (pilot-17), a severity on each finding
+    about the data (pilot-18), the cell that shows it (pilot-19) and no checks that passed recorded as findings (pilot-20);
+    ibl-2021-02 rates its own findings, where ibl-2021-01's were rated afterwards under findings_review, and none of these
+    changes moved an outcome.
