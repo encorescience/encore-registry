@@ -1,0 +1,443 @@
+schema_version: 3
+id: tanmy-2026-01
+datasets:
+- archive: dandi
+  id: "002058"
+  version: 0.261204.1934
+  doi: 10.48324/dandi.002058/0.261204.1934
+  relation: primary
+paper: doi:10.1007/s10162-026-01066-8
+date: 2026-12-12
+entry: tanmy-2026
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/48952833749
+outcomes:
+- claim: table1-percent-change-consistent
+  outcome: reproduced
+  notebook: reproduce_tanmy_2026.ipynb
+  output: claim:table1-percent-change-consistent
+  measured:
+  - 57.0
+  - 19.7
+  - 10.6
+  notes: The three example ROIs were identified by agonist, cell count and mean baseline, and
+    confirmed by finding every Table 1 per-cell peak among their cells (NMDA in sub-24-003-1, 8
+    cells, P8; AMPA in sub-24-038, 11 cells, P15; DHPG in sub-24-042-1, 9 cells, P14). The % change
+    of the means is 57.0, 19.7 and 10.6% with the first frame as baseline and 58.2, 19.9 and 10.6%
+    with the mean of the first 10 frames, all within tolerance. The NMDA per-cell baselines are
+    higher than Table 1's (35252 against 34109 for the first cell) while the peaks are identical.
+    The general statement has no criterion from the paper; as description, the coefficient of
+    variation across cells is 0.15, 0.05 and 0.04 for the raw baseline and 0.11, 0.11 and 0.23
+    for the % change.
+  deviations:
+  - The Excel workbooks of the three files are the data used; an average column and repeated
+    columns are removed to leave the cells. The Table 1 per-cell peaks are used to confirm the
+    identification, beyond the criterion's cell count and mean baseline.
+- claim: fig1h-ap5-blocks-nmda
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_tanmy_2026.ipynb
+  output: claim:fig1h-ap5-blocks-nmda
+  notes: Four files hold NMDA with AP5 (30-min recordings at P7 and P8). The amplitude in the
+    authors' AP5 window is 0.44, 0.009, 0.11 and 0.10 times the NMDA amplitude, below half in all
+    4 (reading a) and at most 20% in 3 of 4 (reading b).
+  deviations:
+  - The files do not record when AP5 or the second NMDA application arrived. The amplitude under
+    AP5 is measured in the authors' Prism sheet named for the AP5 response (or "New AP5"), as the
+    maximum over the window's first value; that this window is NMDA under AP5 is assumed from
+    its name.
+- claim: fig1j-nmda-amplitude
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_tanmy_2026.ipynb
+  output: claim:fig1j-nmda-amplitude
+  measured:
+  - 32.98
+  - 19.31
+  - 1.75
+  notes: Under the adopted pre-response baseline (D1 reading b), with each recording counted once,
+    the means are 32.98 +/- 4.85% (N 22), 19.31 +/- 2.73% (N 21) and 1.75 +/- 0.72% (N 14), all
+    within the paper's SEMs, P7 > P14 > P21, Kruskal-Wallis p < 0.0001 (K-S normality failed).
+    From the first frame (reading a) the means are 26.27, 13.44 and 3.11%, P7 and P14 outside
+    tolerance, which would make the claim partially reproduced. As deposited (no duplicates
+    removed) the reading b means are 32.98, 20.05 and 1.53%, P21 just outside. The dandiset has
+    22, 22 and 16 NMDA files at P7-8, P14-15 and P21-22 (paper 22, 23, 16).
+  deviations:
+  - The paper does not say from which level the peak change is measured. The pre-response level
+    (mean of 5 frames ending at the lowest frame in the 2 min before the peak) is adopted, as the
+    field's standard F0 and because the authors' own Prism area analyses of these traces set their
+    baseline closer to it than to the first frame in 48 of 74 cases; the first frame is shown.
+  - Traces are the authors' ROI-averaged normalized traces from their Prism projects, chosen by
+    sheet name (tanmy.pick_bath_sheet); one file without a Prism project uses the mean of its
+    Excel per-cell columns. The ROIs are not deposited.
+  - Two NMDA traces each filed twice at P21 are counted once, and one trace filed both as NMDA
+    P14 and as DHPG P7 is dropped (finding 1); the files as deposited are shown.
+- claim: fig1k-nmda-area
+  outcome: partially_reproduced
+  notebook: reproduce_tanmy_2026.ipynb
+  output: claim:fig1k-nmda-area
+  measured:
+  - 100.77
+  - 41.22
+  - 2.17
+  notes: Percent times minutes is the only units reading that brings the P7 mean within tolerance
+    (73.4 or 100.8 against 81.91; percent times seconds gives about 4400). Under the adopted
+    baseline (D1b, D2a, dedup) the means are 100.77, 41.22 and 2.17, P14 and P21 within tolerance,
+    P7 not. From the first frame they are 73.43, 25.31 and 9.40, P7 within, P14 and P21 not. Under
+    every reading the order is P7 > P14 > P21 and the Kruskal-Wallis p is below 0.0001; the
+    D2 reading (baseline crossing or baseline + 2 SD) changes the means by less than 2.
+  deviations:
+  - Units of the area (D3) are taken as percent times minutes, the unit of the authors' Prism
+    area analyses (x in minutes) and the only reading that brings the P7 mean within tolerance;
+    the claims file's three readings are shown.
+- claim: fig1-nmda-p7-p14-area-not-amplitude
+  outcome: reproduced
+  notebook: reproduce_tanmy_2026.ipynb
+  output: claim:fig1-nmda-p7-p14-area-not-amplitude
+  notes: The P7 to P14 area difference is significant by Tukey (p = 0.009 under D1b, 0.012 under
+    D1a), the claims file's reading b of D5, and not by Dunn's (p 0.076 to 0.090). The amplitude
+    difference is not significant by Dunn's test, the Methods' post hoc (p = 0.23 under D1b, 0.15
+    under D1a), although Tukey's would find it (p = 0.020 and 0.011), with a difference of 13.7
+    points.
+  deviations:
+  - The area part holds only under the Tukey reading of D5; Dunn's test, the only post hoc the
+    Methods name, does not find it.
+- claim: fig2b-dnqx-blocks-ampa
+  outcome: reproduced
+  notebook: reproduce_tanmy_2026.ipynb
+  output: claim:fig2b-dnqx-blocks-ampa
+  notes: Four files have a DNQX window (sub-22-017-1, -2, sub-22-018-1, -2; P14 and P21). The
+    amplitude under DNQX is 0.006, 0.11, 0.28 and 0.42 times the AMPA amplitude, below half in all
+    4 and at most 20% in 2. Two of the files share an identical AMPA-DNQX sheet but their DNQX
+    windows differ.
+  deviations:
+  - The DNQX amplitude is measured in the authors' "DNQX-Normalized" window as its maximum over
+    its first value; the time of DNQX arrival is not recorded.
+- claim: fig2d-ampa-amplitude
+  outcome: partially_reproduced
+  notebook: reproduce_tanmy_2026.ipynb
+  output: claim:fig2d-ampa-amplitude
+  measured:
+  - 15.73
+  - 24.76
+  - 9.99
+  notes: Under D1b (dedup) the means are 15.73, 24.76 and 9.99% (N 16, 19, 20), only P21 within
+    tolerance, Kruskal-Wallis p = 0.0013. Under D1a they are 12.19, 18.52 and 6.05%, only P14
+    within. P14 is above P7 under every reading and the P7 mean is about half the paper's. The
+    dandiset has 17, 20 and 22 AMPA files (paper 19, 21, 22) and 2 more at P13; counting the P13
+    files in P14 lowers the P14 mean by 1.0 to 1.4 points.
+- claim: fig2e-ampa-area
+  outcome: partially_reproduced
+  notebook: reproduce_tanmy_2026.ipynb
+  output: claim:fig2e-ampa-area
+  measured:
+  - 36.33
+  - 52.49
+  - 23.86
+  notes: Under D1b (dedup) 36.33, 52.49 and 23.86, P7 within tolerance, P14 and P21 not,
+    Kruskal-Wallis p = 0.0012. Under D1a 26.77, 37.29 and 11.31, P14 and P21 within, P7 not,
+    p = 0.0012. P14 is above P7 under every reading.
+- claim: fig2-ampa-pairwise
+  outcome: partially_reproduced
+  notebook: reproduce_tanmy_2026.ipynb
+  output: claim:fig2-ampa-pairwise
+  notes: Under D1b (dedup), P14 against P21 is significant for amplitude (Dunn p = 0.0008) and area
+    (Dunn p = 0.0008); P7 against P21 is not, for amplitude (Dunn 0.33, Tukey 0.47) or area (Dunn
+    0.31, Tukey 0.74). Two of the four comparisons hold under every reading. The absence of a P7 to
+    P14 amplitude difference holds (Dunn p = 0.19), the P14 mean being the higher.
+- claim: fig2-ampa-residual-p21
+  outcome: reproduced
+  notebook: reproduce_tanmy_2026.ipynb
+  output: claim:fig2-ampa-residual-p21
+  notes: At P21 the AMPA mean amplitude is 9.99% under D1b (6.05% under D1a, N 20) against an NMDA
+    mean of 1.75% (3.11%, N 14), and the AMPA amplitudes are above zero (Wilcoxon signed-rank
+    p = 0.00066, K-S normality rejected, p = 0.001).
+- claim: fig3b-mglur-antagonists-block-dhpg
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notebook: reproduce_tanmy_2026.ipynb
+  output: claim:fig3b-mglur-antagonists-block-dhpg
+  notes: No file name, Prism sheet or Excel workbook names LY367385 or MPEP, and no file records
+    drug times. Three DHPG files have a sheet "DHPG only" and one (sub-25-079) shows two DHPG-like
+    responses in 20 min, so the antagonist recording may be among them, but nothing says which
+    part, if any, is under the antagonists.
+- claim: fig3d-dhpg-amplitude
+  outcome: partially_reproduced
+  notebook: reproduce_tanmy_2026.ipynb
+  output: claim:fig3d-dhpg-amplitude
+  measured:
+  - 6.38
+  - 7.42
+  - 1.33
+  notes: Under D1b (dedup) 6.38, 7.42 and 1.33% (N 16, 10, 12), P14 and P21 within tolerance, P7
+    not, ANOVA p = 0.039 (normality passed), P14 above P7. Under D1a 7.52, 5.17 and 1.62%, P7 and
+    P21 within, P14 not, ANOVA p = 0.014, P7 > P14 > P21. The dandiset has 18, 12 and 12 DHPG files
+    (paper 16, 16, 12) and 2 more at P13; two P14 traces are also filed elsewhere (finding 1).
+- claim: fig3e-dhpg-area
+  outcome: partially_reproduced
+  notebook: reproduce_tanmy_2026.ipynb
+  output: claim:fig3e-dhpg-area
+  measured:
+  - 13.45
+  - 25.31
+  - 1.72
+  notes: Under D1b (dedup) 13.45, 25.31 and 1.72, none within tolerance, Kruskal-Wallis p = 0.0043;
+    under D1a 18.61, 13.21 and 3.34, none within, p = 0.0089. As deposited D1a gives 20.54 and
+    14.47, within tolerance at P7 and P14. The decline to P21 is significant under every reading.
+- claim: fig3-dhpg-p7-to-p14
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_tanmy_2026.ipynb
+  output: claim:fig3-dhpg-p7-to-p14
+  notes: Under the adopted D1b the P14 means (7.42% and 25.31) are above the P7 means (6.38% and
+    13.45); P21 is below 25% of P7 for both (0.21 and 0.13). From the first frame (D1a) every part
+    holds (P14 5.17 against P7 7.52%, area 13.21 against 18.61, P21/P7 0.22 and 0.18), so the
+    outcome rests on the baseline reading. No P7 to P14 post hoc test is significant (Dunn p =
+    1.0, Tukey 0.40 to 0.90).
+  deviations:
+  - The outcome depends on the baseline reading (D1), adopted as for the other bath claims.
+- claim: fig4-relative-contributions
+  outcome: not_reproduced
+  notebook: reproduce_tanmy_2026.ipynb
+  output: claim:fig4-relative-contributions
+  notes: Under every reading NMDA is largest at P7, AMPA largest at P21 and DHPG smallest at every
+    age, for amplitude and area. At P14 NMDA and AMPA are not within each other's SEM (amplitude
+    19.31 +/- 2.73 against 24.76 +/- 3.38 under D1b, 13.44 against 18.52 under D1a; area 41.22
+    against 52.49), so the criterion's four conditions hold for neither measure; three of four
+    hold for both.
+- claim: ampa-declines-less-than-nmda-dhpg
+  outcome: reproduced
+  notebook: reproduce_tanmy_2026.ipynb
+  output: claim:ampa-declines-less-than-nmda-dhpg
+  measured:
+  - 0.053
+  - 0.635
+  - 0.209
+  notes: The P21/P7 ratio is largest for AMPA under every reading, for amplitude (D1b dedup NMDA
+    0.053, AMPA 0.635, DHPG 0.209) and area (0.021, 0.657, 0.128). None of the amplitude ratios is
+    within 10% of the values derived from Table 2 (0.083, 0.40, 0.18).
+- claim: fig5b-ap-probability-no-age-difference
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_tanmy_2026.ipynb
+  output: claim:fig5b-ap-probability-no-age-difference
+  measured: 70.2
+  notes: Trains and their frequency were recovered from the stimulus artifacts in the chart
+    recordings (249 of 251 trains last 4.5 to 5.5 s). With the first train per cell and a 0.1 ms
+    AP width, the paper's test finds no age difference (Kruskal-Wallis p = 0.16, 0.18 and 0.18 at
+    10, 50 and 100 Hz, 0.14 pooled; cells 26, 22 and 13 against 29, 20 and 16), and no reading
+    gives a significant test (the parametric ANOVA, not the one normality selects, gives p = 0.030
+    to 0.042 at 50 Hz under some readings). The mean is 70.2% over cells pooled over frequencies
+    (77.3, 71.0 and 65.1% per frequency), not about 50%; 74.1% with a 0.05 ms width and 55.8% with
+    0.2 ms. Within each age the probability does not differ across frequencies (p >= 0.26). The
+    two-way ANOVA variant finds an age effect (p = 0.001).
+  deviations:
+  - The files carry no stimulus channel or labels; trains are found from the artifacts, and an AP
+    must stay above -20 mV for at least 0.1 ms to reject the artifacts, which also cross -20 mV
+    but last about 0.04 ms. The width is a standard choice not in the paper; 0.05 and 0.2 ms are
+    shown and give the same test result but different means.
+  - The cell is the AxoGraph file prefix; ages are the files' ages, which put 26, 22 and 13 cells
+    with trains at P7-8, P14-15 and P21-22.
+- claim: fig5-ap-probability-bimodal
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_tanmy_2026.ipynb
+  output: claim:fig5-ap-probability-bimodal
+  notes: With the 0.1 ms width, 80% of 61 cells are below 20% or above 80% (bimodal) and 33 cells
+    exceed 100% at some frequency, but 62% of cells, not about half, are above 50%. With the 0.2
+    ms width the fraction is 0.54, within the criterion's 0.45 to 0.55, which would make the claim
+    reproduced; with 0.05 ms it is 0.62.
+  deviations:
+  - As for fig5b-ap-probability-no-age-difference; the outcome rests on the AP width.
+- claim: fig5c-frequency-dependence
+  outcome: reproduced
+  notebook: reproduce_tanmy_2026.ipynb
+  output: claim:fig5c-frequency-dependence
+  notes: At P7 the mean amplitude rises from 10 to 50 and to 100 Hz (dedup 1.44, 4.84 and 8.10%,
+    7 animals with all three; deposited 1.92, 7.79 and 9.34%, 19). Saturation reading (b), a
+    smaller rise from 50 to 100 than from 10 to 50 Hz, holds in more than half the P7 animals (0.57
+    dedup, 0.63 deposited) but not over all ages (0.39, 0.43); reading (a) holds in at most 0.32.
+  deviations:
+  - Amplitudes are measured in the authors' "Response Normalized" windows as the maximum over the
+    window's first value (in points of the normalized trace), since the authors' area analyses of
+    these windows set the baseline to the first value; 8 files without windows use their full
+    normalized trace from the first frame. Windows filed under more than one animal are dropped in
+    dedup (finding 2).
+- claim: table3-synaptic-10hz
+  outcome: not_reproduced
+  notebook: reproduce_tanmy_2026.ipynb
+  output: claim:table3-synaptic-10hz
+  measured:
+  - 1.15
+  - 2.50
+  - 0.77
+  - 0.15
+  - 0.44
+  - 0.09
+  notes: Dedup amplitudes 1.15, 2.50 and 0.77% (N 13, 8, 9), Kruskal-Wallis p = 0.38, where the
+    paper's test is significant (p < 0.0001); areas 0.15, 0.44 and 0.09, p = 0.53, not significant
+    as in the paper. As deposited (19, 19, 13 files) the amplitude test gives p = 0.073. The P21
+    amplitude (0.77%, 0.68% as deposited) matches the misplaced-decimal reading 0.8 +/- 0.2, not
+    the printed 8.0.
+  deviations:
+  - As for fig5c-frequency-dependence. The response windows are the authors' cut windows; with no
+    stimulus times in the files the window cannot be checked against the stimulus.
+- claim: table3-synaptic-50hz
+  outcome: not_reproduced
+  notebook: reproduce_tanmy_2026.ipynb
+  output: claim:table3-synaptic-50hz
+  measured:
+  - 4.52
+  - 3.23
+  - 1.22
+  - 0.92
+  - 0.48
+  - 0.12
+  notes: Dedup amplitudes 4.52, 3.23 and 1.22% (N 8, 16, 10), Kruskal-Wallis p = 0.14 against the
+    paper's 0.0023; areas 0.92, 0.48 and 0.12, p = 0.072 (paper 0.33). No mean is within tolerance.
+    As deposited the amplitude test agrees with the table (p = 0.0010) but the area test does not
+    (p = 0.0021).
+- claim: table3-synaptic-100hz
+  outcome: not_reproduced
+  notebook: reproduce_tanmy_2026.ipynb
+  output: claim:table3-synaptic-100hz
+  measured:
+  - 8.07
+  - 5.69
+  - 3.27
+  - 1.82
+  - 1.57
+  - 0.47
+  notes: Dedup amplitudes 8.07, 5.69 and 3.27% (N 8, 14, 9), Kruskal-Wallis p = 0.046 against the
+    paper's 0.37; areas 1.82, 1.57 and 0.47, p = 0.067 against the paper's < 0.0001. Both tests
+    disagree with the table, as they do with the files as deposited (p = 0.0038 and 0.072). Only
+    the P21 area is within tolerance.
+- claim: fig5-synaptic-developmental-decline
+  outcome: partially_reproduced
+  notebook: reproduce_tanmy_2026.ipynb
+  output: claim:fig5-synaptic-developmental-decline
+  notes: Dedup, 4 of 6 series (amplitude and area at 50 and 100 Hz) follow P7 >= P14 >= P21 and the
+    P7 against P21 Dunn test is significant in 1 of 6; as deposited 5 of 6 follow the order and 3
+    of 6 are significant.
+- claim: fig6-gaba-glycine-neonatal
+  outcome: not_reproduced
+  notebook: reproduce_tanmy_2026.ipynb
+  output: claim:fig6-gaba-glycine-neonatal
+  notes: The dandiset has 5, 7, 6 and 4 GABA/glycine files at P1, P2, P3 and P7-8 (paper 6, 6, 8,
+    5), and one each at P14 and P21, left out. The means decline from P1 (D1b dedup amplitude 6.21,
+    3.39, 1.06 and 1.33%), but no omnibus test (p 0.06 to 0.15) and no P1 against P3 or P7 post
+    hoc test (Dunn and Tukey p >= 0.07) is significant under any reading.
+- claim: fig6de-gaba-glycine-regression
+  outcome: not_reproduced
+  notebook: reproduce_tanmy_2026.ipynb
+  output: claim:fig6de-gaba-glycine-regression
+  measured:
+  - -0.383
+  - -0.366
+  notes: Under D1b, D2a, dedup, with the group day, amplitude R = -0.383 (p = 0.095) and area
+    R = -0.366 (p = 0.11), n 20; under every other reading R lies between -0.18 and -0.41 and no
+    p is below 0.05.
+- claim: agonist-spike-probability
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: The whole-cell files name no agonist in any file name, note or series, and record no drug
+    times, so the recordings made during NMDA or AMPA cannot be identified.
+findings:
+- kind: other
+  about: data
+  severity: critical
+  notebook: reproduce_tanmy_2026.ipynb
+  output: finding-duplicate-traces
+  statement: Eight normalized ROI-averaged traces in the authors' Prism projects are each filed in
+    two or three files. Four of them are filed under different agonists or ages, so at least one
+    label of each is wrong; for example the same trace is NMDA at P14 in sub-25-059-1 and DHPG at
+    P7 in sub-25-081-2, and one AMPA trace appears at P8, P14 and P21 (sub-24-033, sub-25-053-2,
+    sub-25-049-1). Nothing in the files marks them as copies.
+- kind: other
+  about: data
+  severity: critical
+  notebook: reproduce_tanmy_2026.ipynb
+  output: finding-stim-duplicate-windows
+  statement: In the stimulation sessions 26 of the authors' response windows ("Response Normalized
+    <f> Hz") are identical across files, in 28 of the 52 stimulation files, across animals and
+    ages (one 100 Hz window is in six animals at P7, P14 and P21). These windows carry the
+    measured synaptic amplitudes and areas; an analysis that reads them as deposited counts other
+    animals' responses.
+- kind: other
+  about: data
+  severity: major
+  notebook: reproduce_tanmy_2026.ipynb
+  output: finding-prism-template-sheets
+  statement: The embedded Prism projects carry data sheets copied from other experiments, for
+    example the same "DHPG-area" raw trace in the projects of 18 subjects, whose files include
+    NMDA and AMPA sessions, and identical "NMDA-area", "AMPA-Normalized response only" and 100 Hz
+    response sheets in 4 to 6 subjects each. Which sheet holds a recording's own trace has to be
+    inferred from sheet names.
+- kind: data_missing
+  severity: major
+  notebook: reproduce_tanmy_2026.ipynb
+  output: sanity
+  statement: The NWB files hold the raw movies but no ROIs, segmentation or fluorescence traces,
+    and no times of drug application or afferent stimulation. The measured traces exist only in
+    Excel and Prism files embedded as opaque bytes and JSON under /scratch, so the paper's
+    measures cannot be repeated from the movies.
+- kind: metadata_error
+  severity: major
+  notebook: reproduce_tanmy_2026.ipynb
+  output: finding-subject-ids
+  statement: Subject identifiers do not identify animals consistently. Eight subject_ids carry two
+    different dates of birth across their files (for example 25-041-2 at P21 and at P7), and three
+    files name in their folder an animal other than their subject_id (sub-24-029-1 and -2 are
+    "Sub-24-030", sub-25-009 ses-104 is "Sub-25-017"). One file (sub-24-006, ses-25-014) gives age
+    P8 for a recording identical to sub-24-006-1 at P1.
+- kind: metadata_insufficient
+  severity: major
+  notebook: reproduce_tanmy_2026.ipynb
+  output: finding-ephys-unlabelled
+  statement: The ten whole-cell files store voltage and current series named only by source file,
+    channel and segment. No stimulus channel, train frequency, agonist or drug time is stored. The
+    stimulus trains can be recovered from their artifacts in the voltage, but the recordings made
+    during bath agonists cannot be identified.
+- kind: other
+  about: data
+  severity: minor
+  notebook: reproduce_tanmy_2026.ipynb
+  output: sanity
+  statement: The counts differ from the paper's. Bath files per age (P7-8, P14-15, P21-22) are
+    NMDA 22, 22, 16 (paper 22, 23, 16), AMPA 17, 20, 22 (19, 21, 22) and DHPG 18, 12, 12 (16, 16,
+    12), with four more AMPA and DHPG files at P13, outside the paper's groups; GABA/glycine files
+    are 5, 7, 6 and 4 at P1, P2, P3 and P7-8 (6, 6, 8, 5) with one each at P14 and P21; stimulation
+    files 19, 19 and 14 (20, 18, 16); whole-cell cells with trains 26, 22 and 13 (29, 20, 16).
+- kind: methods_unavailable
+  statement: The paper does not say from which level the normalized peak amplitude and the area
+    are measured. "Normalized by setting the initial response at 100%" (Methods, Data Analyses)
+    suggests the first frame, but the authors' Prism area analyses set baselines near the level
+    just before the response, and the outcomes differ (NMDA amplitude at P7 26.3% from the first
+    frame, 33.0% from the pre-response level, against 32.7%). Which baseline was used for Tables
+    2 and 3, and over which frames?
+- kind: methods_unavailable
+  statement: The unit of the areas ("AU") is not stated. The authors' Prism analyses integrate the
+    percent trace over minutes, and only that unit brings the NMDA P7 mean near 81.91; can the
+    authors confirm percent times minutes?
+- kind: methods_unavailable
+  statement: How were AP5, DNQX and the mGluR antagonists applied (after washout, or with a second
+    agonist application), and which part of each 30-min recording was measured? The files do not
+    record it.
+- kind: paper_inconsistency
+  statement: Table 3 prints the 10 Hz P21 amplitude as 8.0 +/- 0.2%, which contradicts the Results
+    ("the weakest at P21") and its own ANOVA pattern; the dandiset's windows give 0.77%, which
+    supports a misplaced decimal (0.8%).
+- kind: selection_undocumented
+  about: paper
+  statement: The paper's age groups are P7-8, P14-15 and P21-22, but the dandiset holds four AMPA
+    and DHPG files at P13 and GABA/glycine files at P14 and P21. Were these excluded, or are their
+    ages misrecorded?

@@ -1,0 +1,57 @@
+# Tanmy, Wang & Lu (2026) from dandiset 002058
+
+Tests the findings of [Tanmy, Wang & Lu (2026)](https://doi.org/10.1007/s10162-026-01066-8) on
+[DANDI:002058](https://dandiarchive.org/dandiset/002058/0.261204.1934), which holds the GCaMP6f
+movies of mouse MNTB slices, with the authors' Excel and Prism analysis files embedded in each
+NWB file, and ten whole-cell current-clamp recordings. The ROIs the paper drew are not in the
+files, so every calcium measure is taken from the authors' ROI-averaged traces in their Prism
+projects.
+
+| Claim | Outcome |
+|---|---|
+| Example ROIs: % change to NMDA, AMPA and DHPG (Table 1) | Reproduced |
+| AP5 abolishes the NMDA response | Reproduced (assumption) |
+| NMDA amplitude declines with age (32.7, 19.0, 2.7%) | Reproduced (assumption) |
+| NMDA area declines with age | Partially reproduced |
+| P7 to P14, NMDA area falls but amplitude not significantly | Reproduced |
+| DNQX abolishes the AMPA response | Reproduced |
+| AMPA amplitude and area decline with age | Partially reproduced (two claims) |
+| AMPA pairwise comparisons | Partially reproduced |
+| A residual AMPA response remains at P21 | Reproduced |
+| LY367385 with MPEP abolish the DHPG response | Blocked: metadata insufficient |
+| DHPG amplitude and area decline with age | Partially reproduced (two claims) |
+| DHPG declines from P7 to P14 and is nearly absent at P21 | Not reproduced (assumption) |
+| Relative contributions of the receptors at each age (Fig. 4) | Not reproduced |
+| AMPA declines less than NMDA and DHPG | Reproduced |
+| AP probability does not differ with age, mean about 50% | Partially reproduced (assumption) |
+| AP probability is bimodal | Partially reproduced (assumption) |
+| Synaptic responses increase with frequency | Reproduced |
+| Table 3, synaptic amplitude and area at 10, 50 and 100 Hz | Not reproduced (three claims) |
+| Synaptic responses decline with age at every frequency | Partially reproduced |
+| GABA/glycine responses at P1 to P7 differ (Fig. 6B, C) | Not reproduced |
+| GABA/glycine responses correlate with age (Fig. 6D, E) | Not reproduced |
+| Spikes during bath agonists | Blocked: metadata insufficient |
+
+A failure to reproduce here may be a failure of this attempt, not of the paper: see the
+reasoning and the differences from the paper's method.
+
+The amplitude and area are measured from the level just before the response, an assumption: the
+paper normalizes to the initial frame and does not say from which level the change is measured;
+the notebook shows both. The dandiset files several identical traces under different animals,
+agonists or ages, and many stimulation response windows under more than one animal; each
+recording is counted once, and the files as deposited are shown as a variant. The record, with
+the reasons and the differences from the paper's method, is
+[`attempts/tanmy-2026-01.yaml`](../../attempts/tanmy-2026-01.yaml).
+
+Checks made: counts by agonist, age and kind against the paper; frame intervals of the traces
+against the Methods (3 s and 1 s); trace lengths against the movie frame counts; duplicate traces
+and windows; subject identifiers against the authors' folder names and dates of birth; and the
+stimulus trains in the whole-cell recordings against the Methods' 5-s trains at 10, 50 and 100 Hz.
+No file records drug or stimulus times, so the clock of these events could not be checked.
+
+- `reproduce_tanmy_2026.ipynb`: the analysis. It takes about seven minutes, most of it streaming
+  the analysis files and the whole-cell recordings.
+- `tanmy.py`: listing and streaming the files, reading the embedded Prism projects and Excel
+  workbooks, choosing each recording's trace, the amplitude and area measures, the statistics of
+  the Methods, and the train and AP detection in the whole-cell recordings. Other notebooks on this
+  dandiset can import it.
