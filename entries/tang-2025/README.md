@@ -18,7 +18,7 @@ claims file names as their source; a link claim matches the two by name.
 | 10-min single and double fits equal | Reproduced |
 | Rate distributions, OCT finds fewer low-rate capillaries | Reproduced |
 | Mean duration not related to rate | Reproduced (resting on an assumption) |
-| 80% of stalls under 10 s, with 662 and 809 stalls | Partially reproduced |
+| 80% of stalls under 10 s, with 662 and 809 stalls | Reproduced (without each capillary's first stall) |
 | Duration distributions comparable | Not reproduced |
 | Repeatability (Figure 5, three claims) | Blocked: metadata insufficient |
 | Frequent stallers repeat, OCT finds more of them | Reproduced |
@@ -26,7 +26,7 @@ claims file names as their source; a link claim matches the two by name.
 | Table S4 stroke prevalences | Not reproduced |
 | Stroke shift to frequent stalling | Reproduced |
 | Stroke increases stalls of every duration | Partially reproduced |
-| Stroke short-stall fraction lower at weeks 2 and 4 | Not reproduced |
+| Stroke short-stall fraction lower at weeks 2 and 4 | Reproduced (without each capillary's first stall) |
 | More stalling capillaries with Bessel-2PM; plasma-only stalls | Reproduced |
 | Control mice (Supp. Fig. S4), branch order (Supp. Fig. S8) | Blocked: data missing |
 
