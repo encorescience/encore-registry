@@ -1,0 +1,451 @@
+schema_version: 3
+id: tang-2025-02
+datasets:
+- archive: dandi
+  id: "001537"
+  version: 0.260921.1805
+  doi: 10.48324/dandi.001537/0.260921.1805
+  relation: primary
+paper: doi:10.1177/0271678x251353141
+date: 2026-12-12
+entry: tang-2025
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/49002115694
+inputs:
+- what: Stall-o-grams of the 12 healthy datasets (Data/OCT_Stallograms, Data/Bessel_Stallograms), the
+    per-dataset statistics files (Data/OCT_Bessel_Stats, used for the OCT total capillary counts), the
+    stroke stall-o-grams (Data/Stroke_OCT_Stallograms), the 1-hour OCT stall-o-gram
+    (Data/Supplementary/Mouse002_1hr_OCT.mat), the precomputed repeat counts (OCTRepeatRate.mat,
+    BesselRepeatRate_NoPlasma.mat), and the MATLAB scripts Figure2.m to Figure7.m and FigureSupp.m,
+    from which the stroke total capillary counts (ncapstot) and the 1-hour total (151) are read. All in
+    OCT-Bessel-github.zip, read into memory.
+  source: https://github.com/BUNPC/OCTBesselStalls at commit 17dfa0461761fbbb435702885c007367780399c4
+outcomes:
+- claim: github-stallogram-link
+  outcome: reproduced
+  notebook: reproduce_tang_2025.ipynb
+  output: claim:github-stallogram-link
+  notes: All 12 repository datasets (Mouse001_1 to Mouse007_1) match one NWB file each by the identifier
+    Mouse<NNN>_<T>_OCT-Bessel, and no NWB file is left unmatched. Subject ids, sexes (females 001 to
+    003, males 004 to 007, as the repository README) and frame counts (160 OCT volumes, 700 Bessel-2PM
+    frames) agree for 12 of 12. The clock check does not decide the outcome. For Bessel-2PM, on 4 x 4
+    pixel blocks of every file, the mean over capillaries of the largest absolute correlation with any
+    pixel is above its average over lags of 25 frames or more in 11 of 12 files (Mouse005_1 is not,
+    0.295 against 0.300), above every such lag in 4 of 12, and close to its value at lag plus or minus 1
+    (for example 0.338 against 0.331 and a far-lag average of 0.264 in Mouse001_1). For OCT, on one
+    file and every 16th row of the volume (a full volume is 31 GB), lag 0 (0.488) is not above the
+    other lags (0.468 to 0.555), so the OCT clock could not be established. No capillary position is
+    deposited, which limits both checks. The time-averaged Bessel-2PM images correlate at most 0.83
+    between files (Mouse003_1 against Mouse003_2, the same ROI a week apart), so no recording is
+    deposited twice.
+  deviations:
+  - The OCT clock check covers one of 12 files and a sixteenth of its rows, as a full OCT volume (31 GB
+    of float64) cannot be streamed within the notebook's time.
+- claim: fig2ab-double-exponential-fits-better
+  outcome: reproduced
+  notebook: reproduce_tang_2025.ipynb
+  output: claim:fig2ab-double-exponential-fits-better
+  notes: R squared (squared correlation of mean curve and fit), double against single exponential,
+    is 0.99928 against 0.98919 for Bessel-2PM (gain 0.0101) and 0.99811 against 0.99413 for OCT under
+    reading (a), the 12 datasets (gain 0.0040). Under reading (b), with the first 20 min of the 1-hour
+    recording as a 13th OCT dataset, 0.99780 against 0.99311 (gain 0.0047). Both readings give the
+    double exponential the better fit for both methods and the larger gain to Bessel-2PM. The
+    statistics files' Bessel-2PM curves (as Figure2.m loads them) give 0.99928 and 0.98918.
+  deviations:
+  - Fits use scipy's curve_fit (trust-region reflective) with the start points, bounds and 1/variance
+    weights of Figure2.m, in place of MATLAB's fit.
+  - Cumulative incidence is computed from the stall-o-grams. OCT totals are num_stall / incid x 100
+    from the repository's OCT statistics files, as the OCT stall-o-grams hold only stalling capillaries.
+    For Bessel-2PM the total is the number of stall-o-gram rows; Mouse002_1 has 210 rows where its
+    statistics file divides by 209, a difference of at most 0.10 percentage points.
+- claim: tables2-single-exponential-coefficients
+  outcome: reproduced
+  notebook: reproduce_tang_2025.ipynb
+  output: claim:tables2-single-exponential-coefficients
+  measured:
+  - 17.6
+  - 8.42
+  - 1.341
+  - 14.358
+  - 12.338
+  - 1.277
+  notes: All six coefficients are within Table S2's tolerances. Bessel-2PM A 17.604% (fit SE 0.090),
+    tau 8.420 min (0.107), prevalence 1.341% (0.035); OCT A 14.358% (0.248), tau 12.338 min (0.421),
+    prevalence 1.277% (0.048).
+- claim: tables3-double-exponential-populations
+  outcome: reproduced
+  notebook: reproduce_tang_2025.ipynb
+  output: claim:tables3-double-exponential-populations
+  measured:
+  - 7.146
+  - 2.692
+  - 0.854
+  - 1.743
+  - 1.049
+  - 18.464
+  - 22.955
+  - 0.768
+  notes: All eight values are within Table S3's tolerances, and every relation of the criterion holds.
+    A fast is 7.15% (Bessel-2PM) and 1.74% (OCT), below 10%; tau fast 2.69 and 1.05 min, within 0.9 to
+    3.3 min; tau slow 183.9 and 22.96 min, above 20 min; OCT A fast and tau fast are below the
+    Bessel-2PM values. The Bessel-2PM A slow is at its bound of 100 (SE 53) and tau slow has an SE of
+    106 min, undetermined as the paper says.
+- claim: fig2c-downsampled-bessel-matches-oct
+  outcome: reproduced
+  notebook: reproduce_tang_2025.ipynb
+  output: claim:fig2c-downsampled-bessel-matches-oct
+  notes: The mean of the 48 down-sampled curves equals the mean of the 12 per-dataset means (largest
+    difference 1e-14), so readings (i)(a) and (i)(b) coincide. Interpolated at the 160 OCT time points,
+    it lies inside the OCT mean plus or minus one SD at all 160 (reading ii a; largest difference 1.00
+    percentage point, smallest SD 0.72), with the population or the sample SD. At 20 min it is 14.14%
+    against OCT's 13.09% (8.0% apart, reading ii b), closer than the full Bessel-2PM curve (18.29%,
+    39.7% apart).
+  deviations:
+  - The down-sampled curves are placed on a 7 s grid (four Bessel-2PM frames) and interpolated at the
+    OCT time points, a standard choice; Figure 2(c)'s code is not in the repository.
+- claim: fig2c-long-stalls-similar
+  outcome: reproduced
+  notebook: reproduce_tang_2025.ipynb
+  output: claim:fig2c-long-stalls-similar
+  notes: With Bessel-2PM stalls under 4 frames and 1-frame OCT stalls removed, the Bessel-2PM mean lies
+    inside the OCT mean plus or minus one SD at all 160 OCT time points (largest difference 0.66
+    percentage points), and the 20-min values are 5.47% and 5.65% (3.1% apart). Both readings hold.
+- claim: figs1-one-hour-shifts-to-slow
+  outcome: reproduced
+  notebook: reproduce_tang_2025.ipynb
+  output: claim:figs1-one-hour-shifts-to-slow
+  assumed: true
+  notes: The unweighted fit from the code's start point gives two tied components, both at the
+    amplitude bound of 100 with time constants of 850.2 and 850.5 min (prevalence 3.39%, R squared
+    0.971). Taking the slow population as components with tau above 20 min (Results), both are slow,
+    the slow share is 1.00 against 0.914 for the 20-min OCT fit, and tau slow is far longer than the
+    60-min recording. Taking the shorter of the two as fast, the share would be 0.50. Three other start
+    points reach a slightly higher squared error (229.8 against 224.9), with A fast 2.78% at tau 0.1 min
+    and A slow 100% at tau 412 min, a slow share of 0.973, so the claim also holds where the components
+    are not tied. A straight line
+    fits the curve with R squared 0.972 (the curve rises from 0.66% to 17.22%).
+  deviations:
+  - The criterion cannot tell the fast from the slow component when the two are tied. The tie is broken
+    with the Results' description of the slow population ("The long time constant tau slow (>20
+    minutes)", Results, paragraph 2), an assumption, and the result from other start points is shown.
+- claim: figs7-10min-fits-equal
+  outcome: reproduced
+  notebook: reproduce_tang_2025.ipynb
+  output: claim:figs7-10min-fits-equal
+  measured:
+  - 0.99903
+  - 0.99862
+  notes: On the first 350 Bessel-2PM frames R squared is 0.99903 (double) and 0.99862 (single), both
+    within 0.999 plus or minus 0.001.
+- claim: fig3a-rates-exponential-minority-frequent
+  outcome: reproduced
+  notebook: reproduce_tang_2025.ipynb
+  output: claim:fig3a-rates-exponential-minority-frequent
+  measured:
+  - 247
+  - 320
+  notes: 247 OCT and 320 Bessel-2PM stalling capillaries. High rate (at least 0.3 stalls/min) in 24.7%
+    (OCT) and 13.8% (Bessel-2PM). Low rate under reading (b), below 0.3, in 75.3% and 86.3%; under
+    reading (a), at most 0.1, in 48.6% (OCT, below half) and 67.2%, so the claim holds under reading
+    (b) only. The histograms fall from bin 1 to bin 3 (73, 47, 31 and 141, 74, 35) and an exponential
+    fits them with R squared 0.986 and 0.995. Counting the undocumented code 3 as a stall, as Figure3.m
+    would, gives 321 Bessel-2PM capillaries, the n of Supp. Fig. S3.
+  deviations:
+  - The undocumented code 3 of Mouse001_1's Bessel-2PM stall-o-gram (one capillary, all 700 frames)
+    is read as not a stall, which gives the 320 capillaries of Figure 3(a) and of the statistics files.
+    Figure3.m's `GTStallingMatrix > 0` would count it (321).
+- claim: fig3b-oct-fewer-low-rate
+  outcome: reproduced
+  notebook: reproduce_tang_2025.ipynb
+  output: claim:fig3b-oct-fewer-low-rate
+  notes: The Bessel-2PM normalized cumulative proportion is above OCT's at low rates (0.468 against
+    0.303 in the first bin, 0.694 against 0.490 in the second). By the paired t-test (the Methods'
+    "pairwise t-test") Bessel-2PM is significantly higher in 9 bins from 0.025 to 0.475 stalls/min
+    (smallest p 0.0005); by the two-sample test in 11 bins (smallest p 0.0001). OCT is significantly
+    higher in no bin under either test.
+- claim: figs3-duration-not-related-to-rate
+  outcome: reproduced
+  notebook: reproduce_tang_2025.ipynb
+  output: claim:figs3-duration-not-related-to-rate
+  assumed: true
+  notes: The readings disagree. Reading (b), a two-sample t-test of per-capillary mean durations, rate
+    at least 0.3 against at most 0.1 stalls/min, finds no difference in either method (OCT 61 against
+    120 capillaries, 12.24 against 10.12 s, p = 0.055; Bessel-2PM 44 against 215, 9.46 against 11.49 s,
+    p = 0.68). Reading (a), the rank-sum test of the same values, finds OCT different (p = 9.6e-09;
+    Bessel-2PM p = 3.2e-06 too). Reading (c), the rank-sum test of individual stalls, finds Bessel-2PM
+    different (p = 0.00068; OCT p = 0.18). Reading (d), Spearman correlation of mean duration with rate,
+    is positive and significant in both (rho 0.41, p = 1.3e-11; rho 0.31, p = 1.0e-08). The adopted
+    reading (b) gives the outcome. Where a difference is found, OCT high-rate capillaries have the
+    longer mean durations, the opposite of the shortening the paper suspected. The question of which
+    test was used is for the paper's authors (finding 9).
+  deviations:
+  - The paper names neither the test nor the groups. Reading (b) is adopted as an assumption, as the
+    sentence and Supp. Fig. S3 are about each capillary's average duration and the paper's other
+    comparisons of distributions are t-tests (Methods, Statistical analyses; Figure 3 and 4 legends).
+    All four readings are shown.
+- claim: fig4-most-stalls-short
+  outcome: partially_reproduced
+  notebook: reproduce_tang_2025.ipynb
+  output: claim:fig4-most-stalls-short
+  measured:
+  - 0.803
+  - 982
+  - 1056
+  notes: The fraction of stalls under 10 s is within 0.8 plus or minus 0.08 for both methods under
+    every reading, (a) below 10 s OCT 0.803 and Bessel-2PM 0.841, (b) the first merged OCT bin 0.803
+    and 0.811, (c) per-capillary means 0.709 and 0.834. The stall counts, 1056 (OCT) and 982
+    (Bessel-2PM), are outside 809 and 662 plus or minus 10%. Leaving out each capillary's first stall
+    gives exactly 809 and 662 stalls, with fractions 0.790 and 0.822. Whether the claim should count
+    stalls that way is asked of a reader (questions/tang-2025.yaml). The measured fraction is OCT's
+    under reading (a).
+  deviations:
+  - Stalls are counted as Figure4.m's calc_stats counts them, every stall, as the criterion says; the
+    count that matches the paper's n is shown as a variant.
+- claim: fig4-duration-distributions-comparable
+  outcome: not_reproduced
+  notebook: reproduce_tang_2025.ipynb
+  output: claim:fig4-duration-distributions-comparable
+  notes: The paper's test finds differences. With Bessel-2PM bins grouped into OCT bins as Figure4.m,
+    the paired t-test of the per-dataset normalized cumulative distributions gives p < 0.05 in 12 of
+    32 OCT bins and the two-sample test in 14, from 33.75 s up (smallest p 0.0051 and 0.0035), with
+    OCT's cumulative proportion the higher. The differences are small, at most 0.043 (at 11.25 s,
+    0.908 against 0.865), and the first bins are 0.800 and 0.777. Counting every stall, as the
+    criterion says.
+- claim: fig5a-repeatability-10min
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notebook: reproduce_tang_2025.ipynb
+  output: claim:fig5a-repeatability-10min
+  notes: The 1-week values need the same capillary to be found in two recordings, which the paper did by
+    hand ("Capillaries that stalled across both measurements were manually identified", Methods). No
+    capillary identity or position is in the NWB files or the repository; OCT stall-o-grams hold only
+    each recording's stalling capillaries, and Bessel-2PM stall-o-grams differ in row count between
+    weeks (147 and 165 for Mouse001). The consecutive periods of one recording can be compared row by
+    row. Their means over 12 datasets are, under reading (b), capillaries that stalled in the first
+    period, OCT 72.66% and Bessel-2PM 43.71%, both within 67 and 47 plus or minus 10%; reading (c)
+    65.16% and 52.57%; reading (a) 51.60% and 31.66%; reading (d), equation (4) as written, 6.73% and
+    6.01%. Bessel-2PM is below OCT under every reading.
+- claim: fig5b-repeatability-20min
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: Every value of the claim compares two recordings (OCT one week apart, Bessel-2PM one week apart,
+    OCT against Bessel-2PM on the same day), which needs capillary identities that are deposited
+    nowhere (see fig5a-repeatability-10min). It depends on fig5a-repeatability-10min.
+- claim: fig5-bessel-repeatability-rises-with-duration
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: Rests on the 1-week values of fig5a-repeatability-10min and fig5b-repeatability-20min, which
+    need capillary identities across recordings that are deposited nowhere.
+- claim: fig6c-frequent-stallers-repeat
+  outcome: reproduced
+  notebook: reproduce_tang_2025.ipynb
+  output: claim:fig6c-frequent-stallers-repeat
+  notes: Under the README reading (at least x stalls in at least one period, a stall in both) the
+    fraction rises from 0.518 to 0.914 (OCT) and from 0.341 to 0.857 (Bessel-2PM) for x = 1 to 4; under
+    the text reading (at least x in the first period, a stall in the second) from 0.727 to 0.979 and
+    from 0.476 to 0.971. No step decreases under either reading. The repository's precomputed counts
+    differ for OCT (finding 8).
+  deviations:
+  - Computed from the stall-o-grams, not from OCTRepeatRate.mat and BesselRepeatRate_NoPlasma.mat,
+    whose OCT counts do not match the stall-o-grams. From those files the ratios are 0.477 to 0.894
+    (OCT) and 0.339 to 0.857 (Bessel-2PM), also rising.
+- claim: fig6d-oct-more-frequent-stallers
+  outcome: reproduced
+  notebook: reproduce_tang_2025.ipynb
+  output: claim:fig6d-oct-more-frequent-stallers
+  notes: Proportion with at least x stalls in at least one period, OCT against Bessel-2PM, 0.640 against
+    0.475 (x = 2), 0.409 against 0.247 (x = 3), 0.283 against 0.153 (x = 4).
+- claim: fig7a-stroke-incidence-differs
+  outcome: reproduced
+  notebook: reproduce_tang_2025.ipynb
+  output: claim:fig7a-stroke-incidence-differs
+  notes: Time to first stall per capillary, pooled over the 8 mice, non-stalling capillaries censored at
+    10 min (1487 capillaries and 140 stalling at baseline). Against baseline, day 2 gives p = 1.1e-05
+    (Gehan-Breslow), 1.4e-05 (Tarone-Ware) and 1.1e-05 (Fleming-Harrington 1, 0); week 1 gives 0.0056,
+    0.0059 and 0.0056; unweighted 1.7e-05 and 0.0061. Incidence at 10 min is higher, 14.95% and 13.13%
+    against 9.74% (mean over mice). Week 2 (p 0.25 to 0.26) and week 4 (0.097 to 0.11) do not differ.
+    The paper gives p = 0.0001 and 0.005.
+  deviations:
+  - The weighted log-rank test is written in the helper; the paper names neither the weights nor the
+    unit, and all three weightings of the criterion give the same outcome.
+- claim: tables4-stroke-prevalence
+  outcome: not_reproduced
+  notebook: reproduce_tang_2025.ipynb
+  output: claim:tables4-stroke-prevalence
+  measured:
+  - 0.749
+  - 3.316
+  - 1.481
+  - 0.969
+  - 0.794
+  notes: Two of five prevalences are within Table S4's tolerances, baseline 0.749% and week 4 0.794%.
+    Day 2 (3.316% against 2.90 plus or minus 0.31), week 1 (1.481% against 2.02 plus or minus 0.20) and
+    week 2 (0.969% against 1.08 plus or minus 0.06) are not; day 2 is the highest. Four other start
+    points reach the same weighted error at every timepoint, so this is the fit's minimum, not a local
+    one. The stalling capillary counts are the paper's (fig7bc-stroke-shift-to-frequent), so the curves
+    use the same data; how the paper's fit differs is asked of the authors (finding 10).
+  deviations:
+  - Fits use scipy's curve_fit with Figure7.m's start, bounds and weights, in place of MATLAB's fit.
+- claim: fig7bc-stroke-shift-to-frequent
+  outcome: reproduced
+  notebook: reproduce_tang_2025.ipynb
+  output: claim:fig7bc-stroke-shift-to-frequent
+  measured:
+  - 140
+  - 181
+  - 179
+  - 170
+  - 180
+  notes: Under reading (b), below 0.5 stalls/min, the proportion is lower than baseline at day 2 (0.609
+    against 0.767, paired p = 0.049, two-sample p = 0.039) and at week 1 (0.622, p = 0.025 and 0.036).
+    Under reading (a), at or below 0.5, day 2 is lower (0.665 against 0.820, p = 0.026 and 0.029) and
+    week 1 is not significantly lower (0.730, p = 0.16 and 0.19). Weeks 2 and 4 are not lower. The
+    stalling capillary counts equal the paper's.
+- claim: fig7d-stroke-more-stalls
+  outcome: partially_reproduced
+  notebook: reproduce_tang_2025.ipynb
+  output: claim:fig7d-stroke-more-stalls
+  notes: Counting every stall, the totals rise from 462 at baseline to 918 at day 2 and 726 at week 1.
+    Of the 11 duration bins holding a baseline stall, the 63.75 s bin is not above baseline at day 2,
+    and the 63.75 s and 236.25 s bins are not at week 1. With the code's count, leaving out each
+    capillary's first stall (322, 737 and 547 stalls), every bin is above baseline at day 2 and two (26.25
+    and 236.25 s) are not at week 1. Per-mouse counts are printed; at day 2 one mouse (Mouse008) holds
+    362 of the 918 stalls. Whether every stall should be counted is asked of a reader.
+- claim: fig7e-stroke-short-stalls-fraction
+  outcome: not_reproduced
+  notebook: reproduce_tang_2025.ipynb
+  output: claim:fig7e-stroke-short-stalls-fraction
+  notes: Counting every stall, as the criterion says, no bin under 30 s differs from baseline at week 2
+    under either reading (smallest p 0.10, at 11.25 s, paired) and the first bin at week 4 does not
+    (0.777 against 0.816, p = 0.080 paired and 0.082 two-sample), although the short fractions are
+    lower than baseline. With the code's count, leaving out each capillary's first stall, week 2
+    differs at 11.25 s (p = 0.016 paired) and 26.25 s (p = 0.027) and week 4 in the first bin (p =
+    0.015 paired, 0.031 two-sample), as the paper states. Day 2 and week 1, reported only, differ at
+    11.25 s at week 1 (p = 0.041 paired) and nowhere at day 2. Whether every stall should be counted is
+    asked of a reader (questions/tang-2025.yaml).
+  deviations:
+  - The variant that matches the paper is not the criterion's count, so it does not decide the outcome.
+- claim: discussion-more-stalling-in-bessel
+  outcome: reproduced
+  notebook: reproduce_tang_2025.ipynb
+  output: claim:discussion-more-stalling-in-bessel
+  notes: Bessel-2PM finds more stalling capillaries than OCT in 7 of 12 same-day pairs, the least the
+    criterion allows, and 320 against 247 in total. In the other 5 pairs OCT finds 2 to 10 more.
+- claim: discussion-plasma-only-stalls
+  outcome: reproduced
+  notebook: reproduce_tang_2025.ipynb
+  output: claim:discussion-plasma-only-stalls
+  measured:
+  - 2.81
+  - 16.4
+  notes: Under reading (a) plasma-only stalls add 2.81 percentage points to the incidence on average,
+    and the stalling capillaries rise by 16.40% per dataset on average, both within tolerance. Pooled,
+    2.80 points and 15.00% (320 to 368 capillaries), also within. Reading (b), the relative increase in
+    incidence, is 16.40%, which does not match 3. The recomputed incidences with plasma equal the
+    repository's _w_Plasma statistics except Mouse002_1 (24.29 against 24.40%, the 210 against 209
+    capillaries). The part on the main findings is not tested, as the criterion says.
+- claim: figs4-imaging-sequence-no-effect
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The 3 control mice with two OCT recordings are not in DANDI:001537 (its 12 files are the 7
+    mice of the main experiment, subjects 001 to 007) nor in the paper's GitHub repository (healthy
+    datasets, stroke data and the 1-hour recording only). No other deposit is named in the paper.
+- claim: figs8-branch-order-venous
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Branch orders were counted by hand (Methods) and are in neither source; the NWB files hold
+    image series only and no repository file names branch order. The 622 segments cannot be
+    reconstructed without capillary positions.
+findings:
+- kind: data_missing
+  about: data
+  severity: major
+  statement: The NWB files hold no stall annotations. Their processing module is described as holding
+    "angiograms and stallograms for OCT and Bessel-2PM" but holds only the OCT and Bessel-2PM angiogram
+    series and, in 10 of 12 files, a Gaussian-focus z-stack. The stall-o-grams behind every result of the paper, the total
+    capillary counts, the stroke recordings and the 1-hour OCT recording are only in the paper's GitHub
+    repository (BUNPC/OCTBesselStalls), and the 3 control mice and the branch orders are nowhere.
+  notebook: reproduce_tang_2025.ipynb
+  output: finding-no-stallograms
+- kind: identifier_missing
+  about: data
+  severity: major
+  statement: No capillary identity or position is deposited, in the NWB files or in the repository. OCT
+    stall-o-grams list only each recording's stalling capillaries and Bessel-2PM stall-o-grams differ
+    in row count between weeks, so a capillary cannot be followed across recordings or located in the
+    angiograms. The repeatability between weeks and between OCT and Bessel-2PM (Figure 5) cannot be
+    computed, and the annotations cannot be checked against the images capillary by capillary.
+  notebook: reproduce_tang_2025.ipynb
+  output: claim:fig5a-repeatability-10min
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: Subject ages read P19W, P20W and P30W, where the Methods give 12 to 16 weeks for all mice,
+    and subject 002 is given as P20W both on 2023-11-03 and on 2024-08-24, ten months apart. Each age
+    is the same at every session of a subject.
+  notebook: reproduce_tang_2025.ipynb
+  output: finding-ages
+- kind: format_error
+  about: data
+  severity: minor
+  statement: Every image series stores time on its last axis, (512, 512, 700) for Bessel-2PM and (400,
+    400, depth, 160) for OCT, where NWB puts time first; a reader that follows the format takes 512 or
+    400 samples. The Gaussian-focus z-stack is stored as a time series at 1 Hz.
+  notebook: reproduce_tang_2025.ipynb
+  output: finding-time-axis
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: No file gives a pixel size, a depth spacing for the OCT volumes (126 to 163 planes), a field
+    of view, an imaging plane or a device, nor the time between the OCT and the Bessel-2PM recordings
+    (both series start at 0 s of a session dated at midnight). The processing module is named
+    angiogram_stalling in 4 files and angiograms_and_stallograms in 8.
+  notebook: reproduce_tang_2025.ipynb
+  output: finding-no-scale
+- kind: other
+  about: paper
+  statement: In the paper's repository, the Bessel-2PM stall-o-gram of Mouse001_1 holds a code 3 that
+    the README does not define, on every frame of one capillary. Figure3.m and FigureSupp.m keep any
+    code above 0 after removing plasma-only stalls, so they count it as one 700-frame stall (321
+    capillaries, the n of Supp. Fig. S3), while Figure 3(a) and the statistics files give 320. The
+    statistics file of Mouse002_1 divides by 209 capillaries where its stall-o-gram has 210 rows.
+- kind: code_mismatch
+  statement: The Figure 4(a) legend gives n = 662 Bessel-2PM and 809 OCT stalls. These are the stall
+    counts with each capillary's first stall left out; Figure4.m, which makes the figure, counts every
+    stall (982 and 1056). Figure7.m leaves out each capillary's first stall for the stroke durations,
+    while the Methods say the stroke statistics were computed as for the other OCT data. Which count
+    the figures use changes the Figure 7(e) tests.
+- kind: other
+  about: paper
+  statement: The repository's precomputed OCT repeat counts (OCTRepeatRate.mat, used by Figure6.m) do
+    not match its own OCT stall-o-grams. nCapAll is 241, 153, 101, 66 against 247, 158, 101, 70, and
+    nCapRepeatAll 115, 103, 81, 59 against 128, 112, 86, 64; its heatmap has 14 bins while capillaries
+    have up to 14 stalls in a period. The Bessel-2PM counts differ by at most 2.
+- kind: methods_unavailable
+  statement: Question for the authors. Which test and groups support "no significant differences" in
+    average stall duration between capillaries with higher and lower stall rates (Supp. Fig. S3)? A
+    t-test of per-capillary mean durations (rate at least 0.3 against at most 0.1 stalls/min) finds
+    none, but a rank-sum test of the same values finds one for OCT (p = 1e-08), a rank-sum test of
+    individual stalls finds one for Bessel-2PM, and mean duration correlates positively with rate in
+    both. The attempt assumed the t-test.
+- kind: methods_unavailable
+  statement: Question for the authors. How were the Table S4 fits made? The fit of Figure7.m (mean of
+    the 8 mice, equation (3), 1/variance weights, start [1 10 1 90 1]) on the repository's stroke
+    stall-o-grams and ncapstot gives prevalences of 3.32%, 1.48% and 0.97% at day 2, week 1 and week 2,
+    against 2.90%, 2.02% and 1.08%, and no other start point lowers its error; baseline and week 4
+    agree. The weighting and unit of the weighted log-rank test of Figure 7(a) are also not given (all
+    three common weightings give the paper's conclusion).
+- kind: paper_inconsistency
+  statement: Equation (4) divides the common stalling capillaries by the adjusted total of capillaries,
+    which gives about 6 to 7% for consecutive 10-min periods (mean over datasets), while the Results
+    report 67% (OCT) and 47% (Bessel-2PM). Dividing by the capillaries that stalled in the first period
+    gives 72.7% and 43.7%, and in the second period 65.2% and 52.6%.
