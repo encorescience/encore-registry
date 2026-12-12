@@ -20,7 +20,7 @@ in a visual change detection task with set sizes 1, 2, 4 and 6.
 | Test neurons, 46 of 809 (Figure 3b) | Partially reproduced |
 | dPCA separates set sizes (Figure 4a) | Not reproduced |
 | Speed lowest in maintenance (Figure 4b) | Reproduced |
-| Distance largest in maintenance (Figure 4c) | Partially reproduced |
+| Distance largest in maintenance (Figure 4c) | Reproduced |
 | Workload decoded from all neurons, 87.5% (Figure 4d) | Not reproduced |
 | Workload decoded from hippocampus and entorhinal cortex | Not reproduced |
 | Performance not decoded | Reproduced |
@@ -35,10 +35,11 @@ The attempt record, with the reasons and the differences from the paper's method
 
 Checks made on the data (in the notebook's data check): counts of participants, sessions, trials
 and units; trial and epoch durations; that spikes lie inside the trial rows and are sorted; the
-waveform units; the response timestamps; repeated files; and the clock of spikes against the trial
-events (units responding at the array onsets).
+waveform units; the response timestamps; repeated files; the clock of spikes against the trial
+events (units responding at the array onsets); and the alignment of the set-size labels with the
+spikes (modulation latency at 10 ms resolution, and every circular shift of the labels).
 
-- `reproduce_boran_2022.ipynb`: the analysis. It takes about 38 minutes, most of it permutation
+- `reproduce_boran_2022.ipynb`: the analysis. It takes about 52 minutes, most of it permutation
   nulls, dPCA refits and decoder runs.
 - `mtlwm.py`: loading the files, the periods, regions, permutation t-tests, capacity, dPCA and the
   pseudo-population decoder. Other notebooks on this dandiset can import it.

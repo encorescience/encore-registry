@@ -526,11 +526,13 @@ def dpca_cv_lambda(trial_data, gen, n_rep=5, n_comp=15):
     return LAMBDAS[np.argmin(errs.mean(0))], errs
 
 
-def speed_distance(Z, grid):
+def speed_distance(Z, grid, span=TRIAL):
     """Z: components x 4 x T trajectories. Speed: Euclidean norm of the time derivative, averaged
     over set sizes; distance: Euclidean distance between the six pairs of set-size trajectories,
     averaged over pairs. Both averaged over time within each period (claims file readings).
-    Returns dicts period -> value."""
+    span: only time points inside it are averaged; an edge-free span (3 kernel SD from the trial
+    edges) removes the dependence on how the kernel is treated at the edges (verifier round 1,
+    problem 5). Returns dicts period -> value."""
     dt = grid[1] - grid[0]
     v = np.linalg.norm(np.diff(Z, axis=2) / dt, axis=0).mean(0)      # T-1
     tv = (grid[1:] + grid[:-1]) / 2
@@ -538,6 +540,7 @@ def speed_distance(Z, grid):
     d = np.mean([np.linalg.norm(Z[:, i] - Z[:, j], axis=0) for i, j in pairs], 0)
     sp, di = {}, {}
     for k, (a, b) in PERIODS.items():
+        a, b = max(a, span[0]), min(b, span[1])
         sp[k] = v[(tv >= a) & (tv < b)].mean()
         di[k] = d[(grid >= a) & (grid < b)].mean()
     return sp, di
@@ -555,9 +558,11 @@ def decoding_counts(sessions, centre, width=1.0):
 def make_splits(labels_per_session, k_per_label, n_splits, gen, mode="equal"):
     """One resampling run of the pseudo-population. For each session and label, trials are
     drawn and dealt into n_splits splits. mode 'equal' (reading c): k_per_label trials drawn
-    without replacement, k_per_label / n_splits per split. mode 'own' (reading d): all of the
-    session's trials of that label dealt into the splits, then each split resampled with
-    replacement to k_per_label / n_splits, so that no trial is in two splits.
+    without replacement, k_per_label / n_splits per split. mode 'own': all of the session's
+    trials of that label dealt into the splits, then each split resampled with replacement to
+    k_per_label / n_splits, so that no trial is in two splits. This uses every trial but still
+    gives the classifier k_per_label trials per label; it is not the session's own trial count
+    (reading d), which `decode_session` runs.
     Returns, per session, an array splits x labels x m of trial indices."""
     m = k_per_label // n_splits
     out = []
@@ -599,3 +604,27 @@ def decode_run(counts, splits, zscore=True, C=1.0):
         clf.fit(A @ A.T, y[tr])
         acc.append((clf.predict(B @ A.T) == y[te]).mean())
     return float(np.mean(acc))
+
+
+def decode_session(counts, labels, gen, n_folds=20, zscore=True, C=1.0, shuffle=False):
+    """Reading (d) of fig4d-decode-workload-all, per session: all of a session's trials, labels
+    unbalanced as they are, n_folds stratified cross-validation folds (with 20 folds the classifier
+    trains on 95% of the trials, the paper's 145 to 169 of 153 to 178 correct trials, Results 3.3).
+    Linear SVM as in decode_run. counts: units x trials; labels 0/1. Returns the accuracy over all
+    held-out trials and the majority-class rate."""
+    from sklearn.svm import SVC
+    from sklearn.model_selection import StratifiedKFold
+    y = gen.permutation(labels) if shuffle else np.asarray(labels)
+    X = counts.T.astype(float)
+    cv = StratifiedKFold(n_folds, shuffle=True, random_state=int(gen.integers(2 ** 31)))
+    hit = 0
+    for tr, te in cv.split(X, y):
+        A, B = X[tr], X[te]
+        if zscore:
+            mu, sd = A.mean(0), A.std(0)
+            sd[sd == 0] = 1
+            A, B = (A - mu) / sd, (B - mu) / sd
+        clf = SVC(kernel="precomputed", C=C)
+        clf.fit(A @ A.T, y[tr])
+        hit += int((clf.predict(B @ A.T) == y[te]).sum())
+    return hit / len(y), max(np.mean(y), 1 - np.mean(y))
