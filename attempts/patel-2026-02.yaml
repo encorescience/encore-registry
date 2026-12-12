@@ -84,16 +84,17 @@ outcomes:
     Main reading, the 21 group-housed cells of 2022 (the paper's count) against 29 isolated cells. Current
     by housing interaction F(25, 1200) = 4.70, p = 3.3e-13 (0 mV) and 4.98, p = 2.6e-14 (-20 mV), but
     isolated cells fire more at only 14 and 13 of 26 steps, and no Sidak test is significant (smallest p =
-    0.325 and 0.146 with the pooled error, 0.116 with t-tests). The interaction holds; "most steps" and a
-    significant post hoc test do not. Variant with all 37 group-housed cells: F(25, 1600) = 4.65, p = 3.6e-13
+    0.325 and 0.146 with the pooled error, 0.116 with t-tests). The interaction holds; "most steps" holds at 0 mV (14 of 26, a majority) and fails at
+    -20 mV (13 of 26); no significant post hoc test is found under either reading. Variant with all 37 group-housed cells: F(25, 1600) = 4.65, p = 3.6e-13
     and 6.88, p = 1.7e-22; isolated cells fire more at 17 and 15 of 26 steps; Sidak tests significant at 180
     pA with the pooled error (p = 0.018 and 0.042) and at 120 to 180 pA with t-tests (p = 0.018). The outcome
     rests on which cells the paper used.
   deviations:
   - >-
     Current levels are taken from the sweep order, -120 + 20 i pA (Methods, Ex vivo whole-cell patch-clamp
-    electrophysiology, "500-ms current injections from -120 to +500 pA in 20-pA increments"), because the
-    stimulus series of 11 usable cells holds no step; the voltage responses of sweeps 0 to 6 confirm the
+    electrophysiology, "500-ms current injections from -120 to +500 pA in 20-pA increments"). The recorded
+    stimulus holds these steps in every usable cell, 2.5 to 2.6% larger in 11 cells (512 or 513 pA at the
+    nominal 500 pA; cell finding-stimulus-no-step); the voltage responses of sweeps 0 to 6 confirm the
     hyperpolarising steps (cell sanity).
   - >-
     Spikes are threshold crossings with a 10 mV hysteresis (a crossing counts only after the voltage fell
@@ -305,11 +306,12 @@ outcomes:
     population generation and decoding) samples a time point of each label from every animal, in five
     folds within each animal, with every fold holding a bout of each class. Eligible bouts (> 1 s, >= 2 s
     from other bouts) number five or more of each liquid in 1 of 9 nonspecific mice and 2 of 7 BLA-mPFC
-    mice; 3 nonspecific mice and 1 BLA-mPFC mouse have no eligible water bout. The counts are the same
-    under three readings of the bout rule (2 s before and after with a full imaging window; 2 s before and
-    after; 2 s before only); every mouse has five bouts of each liquid only when the rule is dropped. For
-    information only, the decoder on the mice that qualify gives a mean accuracy of 0.793 (1 nonspecific
-    mouse; shuffled 0.755) and 0.784 (2 BLA-mPFC mice; shuffled 0.459). The question of how the paper
+    mice; 3 nonspecific mice have no eligible water bout and 1 BLA-mPFC mouse (Cohort16-M3-1) no eligible
+    alcohol bout. The counts are the same under three readings of the bout rule (2 s before and after with a
+    full imaging window; 2 s before and after; 2 s before only). With the rule dropped, 7 of 9 nonspecific
+    mice (not Cohort10-M5-2, 18 alcohol and 4 water bouts, or Cohort9-M5-3, 22 and 3) and all 7 BLA-mPFC mice
+    have five bouts of each liquid. For information only, the decoder on the mice that qualify gives a mean
+    accuracy of 0.793 (1 nonspecific mouse; shuffled 0.755) and 0.785 (2 BLA-mPFC mice; shuffled 0.459). The question of how the paper
     treated such animals is a finding (methods_unavailable).
 - claim: fig3h-blampfc-decodes-better
   outcome: blocked
@@ -415,6 +417,7 @@ outcomes:
     Every neuron in the files is used (748 and 439 against the paper's 240 and 281; cell
     finding-neuron-counts); the paper's curation is not recorded.
   - The z-score floor of ed5d-cue-response-modest applies; it removes few mPFC windows.
+  - Nonstimulated trials are those without code 4 (as fig6c-stim-increases-mpfc-alcohol-gh, an assumption); the all-trials reading does not depend on it.
 - claim: fig5c-isolation-no-water-change
   outcome: reproduced
   notebook: reproduce_patel_2026.ipynb
@@ -424,6 +427,7 @@ outcomes:
     all readings p = 0.35 to 0.84; seeds 0.70 to 0.95.
   deviations:
   - As fig5b-isolation-increases-mpfc-alcohol (all neurons).
+  - Nonstimulated trials are those without code 4 (as fig6c-stim-increases-mpfc-alcohol-gh, an assumption); the all-trials reading does not depend on it.
 - claim: fig5d-isolation-decreases-mpfc-sucrose
   outcome: not_reproduced
   notebook: reproduce_patel_2026.ipynb
@@ -441,6 +445,7 @@ outcomes:
     applied to it. The isolation sucrose session of Cohort13b-M3-2 holds the traces of Cohort13b-M2-2 and is
     left out (6 isolated mice; 5 enter the nonstimulated comparison, one having no bout of a liquid there).
   - As fig5b-isolation-increases-mpfc-alcohol (all neurons).
+  - Nonstimulated trials are those without code 4 (as fig6c-stim-increases-mpfc-alcohol-gh, an assumption); the all-trials reading does not depend on it.
 - claim: ed7-mpfc-responses-stable
   outcome: blocked
   blocked_by: data_missing
@@ -451,6 +456,7 @@ outcomes:
   outcome: not_reproduced
   notebook: reproduce_patel_2026.ipynb
   output: claim:fig6c-stim-increases-mpfc-alcohol-gh
+  assumed: true
   seed_sensitive: true
   notes: >-
     Stimulated (code 4) against nonstimulated (code 3) choice-trial alcohol bouts, 605 neurons from 5 of 6
@@ -461,59 +467,81 @@ outcomes:
     = 0.16 to 0.19 under all five seeds.
   deviations:
   - As fig5b-isolation-increases-mpfc-alcohol (all neurons; random matching).
+  - >-
+    Assumption. Trial code 4 is taken as a choice trial with stimulation and code 3 as one without, from the
+    trial-code series comment ("4 is both with opto"), the only source in the files. The data do not confirm
+    it: cue responses on code-4 and code-3 trials do not differ in cohort 13b (paired p = 0.41 over 32
+    sessions; cell finding-opto-code), and cohort 16, which the paper does not stimulate, has code-4 trials in
+    the same trial-code sequence as cohort 13b (cell sanity).
 - claim: fig6de-stim-fewer-alcohol-inhibited
   outcome: not_reproduced
   notebook: reproduce_patel_2026.ipynb
   output: claim:fig6de-stim-fewer-alcohol-inhibited
+  assumed: true
   notes: >-
     5 mice. Inhibited 8.8% stimulated against 9.9% nonstimulated, t(4) = -0.47, two-sided p = 0.665,
     one-sided 0.332; excited 10.5% against 8.1%, p = 0.141. No reading or seed gives p < 0.05 for the
     inhibited proportion (0.086 to 0.75).
   deviations:
   - As fig5b-isolation-increases-mpfc-alcohol (all neurons; random matching).
+  - Trial code 4 is assumed to mark the stimulated trials (as fig6c-stim-increases-mpfc-alcohol-gh).
 - claim: fig6f-stim-decreases-mpfc-alcohol-si
   outcome: not_reproduced
   notebook: reproduce_patel_2026.ipynb
   output: claim:fig6f-stim-decreases-mpfc-alcohol-si
+  assumed: true
   notes: >-
     Isolation alcohol session, 363 neurons from 4 of 5 mice. Stimulated responses are higher, 0.194
     against 0.021, one-sided p = 0.962 for a decrease, two-sided p = 0.076. All readings and seeds give a
     higher stimulated mean (one-sided p 0.77 to 0.96).
   deviations:
   - As fig5b-isolation-increases-mpfc-alcohol (all neurons; random matching).
+  - Trial code 4 is assumed to mark the stimulated trials (as fig6c-stim-increases-mpfc-alcohol-gh).
 - claim: fig6gj-stim-no-water-effect
   outcome: reproduced
   notebook: reproduce_patel_2026.ipynb
   output: claim:fig6gj-stim-no-water-effect
+  assumed: true
   notes: >-
     Over neurons, group-housed p = 0.458 (671 neurons), isolated p = 0.179 (379). Over mice, group-housed
     excited p = 0.264, inhibited 0.262; isolated 0.516 and 0.82. The first-bout readings give a group-housed
     inhibited p of 0.060 and 0.061; seeds over neurons 0.066 to 0.78.
   deviations:
   - As fig5b-isolation-increases-mpfc-alcohol (all neurons; random matching).
+  - Trial code 4 is assumed to mark the stimulated trials (as fig6c-stim-increases-mpfc-alcohol-gh).
 - claim: fig6k-stim-decreases-mpfc-sucrose-gh
   outcome: not_reproduced
   notebook: reproduce_patel_2026.ipynb
   output: claim:fig6k-stim-decreases-mpfc-sucrose-gh
+  assumed: true
   notes: >-
     Group-housed sucrose session, 925 neurons from 8 mice. Stimulated 0.034 against nonstimulated 0.018,
     one-sided p = 0.632 for a decrease; other readings 0.22 to 0.56; seeds 0.37 to 0.56.
   deviations:
   - As fig5d-isolation-decreases-mpfc-sucrose (sucrose bottle) and fig5b-isolation-increases-mpfc-alcohol (all neurons; 8 mice against the paper's 7).
+  - >-
+    Assumption. Trial code 4 is taken as a choice trial with stimulation and code 3 as one without, from the
+    trial-code series comment ("4 is both with opto"), the only source in the files. The data do not confirm
+    it: cue responses on code-4 and code-3 trials do not differ in cohort 13b (paired p = 0.41 over 32
+    sessions; cell finding-opto-code), and cohort 16, which the paper does not stimulate, has code-4 trials in
+    the same trial-code sequence as cohort 13b (cell sanity).
 - claim: fig6lm-stim-fewer-sucrose-excited
   outcome: reproduced
   notebook: reproduce_patel_2026.ipynb
   output: claim:fig6lm-stim-fewer-sucrose-excited
+  assumed: true
   notes: >-
     8 mice. Excited 3.3% stimulated against 4.8% nonstimulated, t(7) = -3.90, two-sided p = 0.0059,
     one-sided 0.0029; inhibited 2.3% against 3.7%, two-sided p = 0.155. Seeds give p = 0.009 to 0.017 for
     the excited decrease. The onset-to-onset separation (a variant in the claims file, M2) gives p = 0.456.
   deviations:
   - As fig6k-stim-decreases-mpfc-sucrose-gh.
+  - Trial code 4 is assumed to mark the stimulated trials (as fig6k-stim-decreases-mpfc-sucrose-gh).
 - claim: fig6n-isolation-occludes-sucrose-effect
   outcome: reproduced
   notebook: reproduce_patel_2026.ipynb
   output: claim:fig6n-isolation-occludes-sucrose-effect
+  assumed: true
   seed_sensitive: true
   notes: >-
     Isolation sucrose session, 543 neurons from 6 mice. Stimulated 0.035 against -0.027, two-sided p =
@@ -522,10 +550,12 @@ outcomes:
     Cohort13b-M1-2, whose clock could not be established (cell finding-long-sessions), p = 0.277 (5 mice).
   deviations:
   - As fig5d-isolation-decreases-mpfc-sucrose (sucrose bottle; Cohort13b-M3-2 left out).
+  - Trial code 4 is assumed to mark the stimulated trials (as fig6k-stim-decreases-mpfc-sucrose-gh).
 - claim: ed8n-stim-fewer-sucrose-inhibited-si
   outcome: not_reproduced
   notebook: reproduce_patel_2026.ipynb
   output: claim:ed8n-stim-fewer-sucrose-inhibited-si
+  assumed: true
   notes: >-
     6 mice. Inhibited 0.6% stimulated against 1.7%, t(5) = -2.10, two-sided p = 0.090 (one-sided 0.045);
     excited 2.8% against 3.1%, p = 0.643. Other readings 0.18 to 0.52; seeds 0.078 to 0.33; without the
@@ -533,15 +563,18 @@ outcomes:
     criterion names does not reach p < 0.05.
   deviations:
   - As fig6n-isolation-occludes-sucrose-effect.
+  - Trial code 4 is assumed to mark the stimulated trials (as fig6k-stim-decreases-mpfc-sucrose-gh).
 - claim: ed8op-stim-no-alcohol-proportions-si
   outcome: reproduced
   notebook: reproduce_patel_2026.ipynb
   output: claim:ed8op-stim-no-alcohol-proportions-si
+  assumed: true
   notes: >-
     4 of 5 mice (one has no alcohol bout on stimulated trials). Excited 6.5% against 5.1%, p = 0.216;
     inhibited 3.1% against 2.6%, p = 0.621. Every reading and seed gives p = 0.19 or more.
   deviations:
   - As fig5b-isolation-increases-mpfc-alcohol (all neurons; random matching).
+  - Trial code 4 is assumed to mark the stimulated trials (as fig6c-stim-increases-mpfc-alcohol-gh).
 - claim: fig6q-nphr-decreases-alcohol-bouts
   outcome: blocked
   blocked_by: data_missing
@@ -615,7 +648,7 @@ findings:
   notebook: reproduce_patel_2026.ipynb
   output: finding-neuron-counts
   statement: >-
-    The imaging files hold two to three times the neurons the paper analysed, with no flag for the curated
+    The imaging files hold 1.6 to 3.3 times the neurons the paper analysed, with no flag for the curated
     ones: 1,113 nonspecific BLA neurons against the paper's 540 (10 mice), 390 BLA-mPFC against 196 (11
     mice), and for mPFC, in mice with 50 licks or more, 748, 439, 925 and 652 against 240, 281, 284 and 343. The Methods say neurons with
     abnormal morphology or traces were excluded by visual curation; which were kept is not recorded. The
@@ -632,7 +665,7 @@ findings:
     near-zero s.d., and z-scores up to 1e20. Clustering the BLA alcohol responses puts 46 cohort 9 neurons,
     and no neuron of the other cohorts, in a cluster of their own (cell claim:fig3f-blampfc-distinct-clusters).
 - kind: metadata_error
-  severity: major
+  severity: critical
   notebook: reproduce_patel_2026.ipynb
   output: finding-forced-trial-codes
   statement: >-
@@ -656,10 +689,12 @@ findings:
   notebook: reproduce_patel_2026.ipynb
   output: finding-stimulus-no-step
   statement: >-
-    The current-step stimulus is missing from the stimulus series of 11 usable cells (protocols "current
-    inject" and "current inject -70"), which hold only noise, and every series description says "20pA steps
-    from 0-500pA" though the sweeps run from -120 pA (the first six sweeps hyperpolarise). One file
-    (sub-M6-3-male-2022-07-27, obj-hirjcn) holds a single sweep.
+    Every series description says "20pA steps from 0-500pA", though the sweeps run from -120 pA (the first
+    six sweeps hyperpolarise). In 11 usable cells (protocols "current inject" and "current inject -70") the
+    recorded steps are 2.5 to 2.6% larger than these nominal ones (512 or 513 pA at the nominal 500 pA, off by
+    10 pA or more from sweep 23 to 26 on); in the other usable cells they are within 1.4%. The stimulus series
+    of the 13 cells without voltage hold no step (at most 2 pA). One file (sub-M6-3-male-2022-07-27,
+    obj-hirjcn) holds a single sweep.
 - kind: format_error
   severity: minor
   notebook: reproduce_patel_2026.ipynb
@@ -696,8 +731,9 @@ findings:
     Question for the paper's authors. How were animals with fewer than five eligible drinking bouts of a
     class (> 1 s, >= 2 s from other bouts) handled in the pseudo-population decoding of Fig. 3h and
     Extended Data Fig. 6b? In the dandiset's licks only 1 of 9 usable nonspecific and 2 of 7 usable BLA-mPFC
-    mice have five such bouts of each liquid, and four have no eligible water bout, which the five-fold scheme
-    with a bout of each class in every fold cannot use.
+    mice have five such bouts of each liquid; three nonspecific mice have no eligible water bout and one
+    BLA-mPFC mouse no eligible alcohol bout, which the five-fold scheme with a bout of each class in every fold
+    cannot use.
 - kind: methods_unavailable
   statement: >-
     Question for the paper's authors. How was a matched number of bouts per condition chosen when z-scored
@@ -975,7 +1011,7 @@ verifications:
       No change of outcome. The counts are now given under three readings (2 s before and after with a full
       window, 2 s before and after, 2 s before only) and with no rule; the three readings give the same 1
       and 2 mice. The decoder is now run, for information only, on the mice that qualify (mean accuracy
-      0.793 and 0.784).
+      0.793 and 0.785).
   - claim: fig3h-blampfc-decodes-better
     agrees: true
     outcome: blocked
@@ -1184,3 +1220,579 @@ verifications:
     outcome: blocked
     reason: blocked, other; as ed9e-isolation-decreases-social-response.
     response: As ed9e-isolation-decreases-social-response.
+- date: '2026-12-12'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: >-
+    Round 2. The full executed notebook reproduce_patel_2026.ipynb of the revision after round 1, with its
+    conclusions and summary, the helper module patel.py, the claims file, the attempt record and the paper's
+    full text. Its cell numbers are indices in the re-executed notebook, counted from 0. Its report is
+    transcripts/patel-2026/verifier-2-report.md.
+  results:
+  - claim: fig1c-isolation-alcohol-sex-opposite
+    agrees: true
+    outcome: blocked
+    reason: >-
+      I agree with every outcome.
+    response: >-
+      No change.
+  - claim: fig1-threeway-sex-liquid-housing
+    agrees: true
+    outcome: blocked
+    reason: >-
+      I agree with every outcome.
+    response: >-
+      No change.
+  - claim: fig1d-male-escalation-time-course
+    agrees: true
+    outcome: blocked
+    reason: >-
+      I agree with every outcome.
+    response: >-
+      No change.
+  - claim: fig1e-water-sex-not-housing
+    agrees: true
+    outcome: blocked
+    reason: >-
+      I agree with every outcome.
+    response: >-
+      No change.
+  - claim: ed1c-rank-alcohol-males
+    agrees: true
+    outcome: blocked
+    reason: >-
+      I agree with every outcome.
+    response: >-
+      No change.
+  - claim: ed1d-rank-water-none
+    agrees: true
+    outcome: blocked
+    reason: >-
+      I agree with every outcome.
+    response: >-
+      No change.
+  - claim: ed1e-rank-alcohol-isolation
+    agrees: true
+    outcome: blocked
+    reason: >-
+      I agree with every outcome.
+    response: >-
+      No change.
+  - claim: ed1g-subordinate-licks-per-bout
+    agrees: true
+    outcome: blocked
+    reason: >-
+      I agree with every outcome.
+    response: >-
+      No change.
+  - claim: ed1i-dominant-bout-number
+    agrees: true
+    outcome: blocked
+    reason: >-
+      I agree with every outcome.
+    response: >-
+      No change.
+  - claim: ed1l-rank-alcohol-females
+    agrees: true
+    outcome: blocked
+    reason: >-
+      I agree with every outcome.
+    response: >-
+      No change.
+  - claim: ed1n-sex-alcohol-water
+    agrees: true
+    outcome: blocked
+    reason: >-
+      I agree with every outcome.
+    response: >-
+      No change.
+  - claim: ed1r-licks-blood-alcohol
+    agrees: true
+    outcome: blocked
+    reason: >-
+      I agree with every outcome.
+    response: >-
+      No change.
+  - claim: fig2c-male-blampfc-excitability-up
+    agrees: true
+    outcome: partially_reproduced
+    reason: >-
+      I agree. The assumption that the paper's sample is the 21 group-housed cells recorded in 2022 is
+      stated in cell 28 and in the deviations, and it is reasonable: the 21 cells from 7 mice match the
+      paper's count exactly (cell 27). The pooled-error Sidak tests leave the fig2c result unchanged (cell
+      31). Cell 32 and the notes say isolated neurons fire more at "only" 14 and 13 of 26 steps and that
+      "most steps" does not hold; 14 of 26 is a majority, so "most steps" holds at 0 mV and fails only at
+      -20 mV (cell 31). The outcome is unaffected, because no Sidak test is significant under either
+      reading.
+    response: >-
+      No change of outcome. Cell 32 and the notes now say that "most steps" holds at 0 mV (14 of 26) and
+      fails at -20 mV (13 of 26), and that no Sidak test is significant under either reading.
+  - claim: fig2d-female-blampfc-excitability-down
+    agrees: true
+    outcome: blocked
+    reason: >-
+      I agree. Cell 25 lists every series in the flat files; the larger files hold a second histology image,
+      not a second recording, so the female block stands.
+    response: >-
+      No change.
+  - claim: fig2e-female-higher-baseline-excitability
+    agrees: true
+    outcome: partially_reproduced
+    reason: >-
+      I agree. The assumption that the paper's sample is the 21 group-housed cells recorded in 2022 is
+      stated in cell 28 and in the deviations, and it is reasonable: the 21 cells from 7 mice match the
+      paper's count exactly (cell 27). One required condition, "most steps", fails at -20 mV (11 of 26
+      steps), which could be read as not reproduced on the rule used for ed2e. Partial is defensible because
+      the core interaction test holds under both spike readings, whereas in ed2e it is the interaction
+      itself that fails.
+    response: >-
+      No change.
+  - claim: fig2-threeway-sex-current-housing
+    agrees: true
+    outcome: blocked
+    reason: >-
+      I agree. Cell 25 lists every series in the flat files; the larger files hold a second histology image,
+      not a second recording, so the female block stands.
+    response: >-
+      No change.
+  - claim: supt1-male-input-resistance-up
+    agrees: true
+    outcome: partially_reproduced
+    reason: >-
+      I agree. The assumption that the paper's sample is the 21 group-housed cells recorded in 2022 is
+      stated in cell 28 and in the deviations, and it is reasonable: the 21 cells from 7 mice match the
+      paper's count exactly (cell 27). Supplementary Table 1 is unavailable, so no input-resistance number
+      is checked.
+    response: >-
+      No change. Supplementary Table 1 is not in the paper text or the supplement under paper/, as the notes
+      say, so no number can be checked against it.
+  - claim: supt1-female-input-resistance-threshold
+    agrees: true
+    outcome: blocked
+    reason: >-
+      I agree. Cell 25 lists every series in the flat files; the larger files hold a second histology image,
+      not a second recording, so the female block stands.
+    response: >-
+      No change.
+  - claim: ed2e-nonspecific-bla-excitability
+    agrees: true
+    outcome: not_reproduced
+    reason: >-
+      I agree.
+    response: >-
+      No change.
+  - claim: ed2bcd-nonspecific-bla-no-rank
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      I agree with every outcome.
+    response: >-
+      No change.
+  - claim: ed3c-male-rank-blampfc-excitability
+    agrees: true
+    outcome: partially_reproduced
+    reason: >-
+      I agree with every outcome.
+    response: >-
+      No change.
+  - claim: ed3d-female-rank-blampfc-none
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      I agree with every outcome.
+    response: >-
+      No change.
+  - claim: ed4ef-chrimson-decreases-social
+    agrees: true
+    outcome: blocked
+    reason: >-
+      I agree with every outcome.
+    response: >-
+      No change.
+  - claim: ed4gm-locomotion-unchanged
+    agrees: true
+    outcome: blocked
+    reason: >-
+      I agree with every outcome.
+    response: >-
+      No change.
+  - claim: ed4kl-nphr-social
+    agrees: true
+    outcome: blocked
+    reason: >-
+      I agree with every outcome.
+    response: >-
+      No change.
+  - claim: ed5c-grin-no-effect-licks
+    agrees: true
+    outcome: blocked
+    reason: >-
+      I agree with every outcome.
+    response: >-
+      No change.
+  - claim: ed5d-cue-response-modest
+    agrees: true
+    outcome: partially_reproduced
+    reason: >-
+      I now accept partial. The statement has two parts: "modest" holds and "transient" does not. This
+      replaces my round-1 "not reproduced". The assumption that cohort 16 is BLA-mPFC and cohorts 9 and 10
+      are nonspecific is stated and reasonable: the mouse counts are 11 and 10, as in the paper, and cohort
+      16 has fewer neurons per mouse (cell 10).
+    response: >-
+      No change.
+  - claim: fig3f-blampfc-distinct-clusters
+    agrees: true
+    outcome: not_reproduced
+    reason: >-
+      I agree. The assumption is stated, and it is reasonable given cell 59: the only cluster that separates
+      the two populations holds cohort 9 neurons only, and with cohort 10 alone no reading gives a
+      difference (p = 0.15 to 0.61). This reading uses 4 of the 10 nonspecific mice. The criterion's k = 1
+      defect is still open and has been sent to a reader.
+    response: >-
+      No change. The k = 1 question stays in questions/patel-2026.yaml for a reader.
+  - claim: ed5ef-alcohol-water-nonoverlapping
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      The assumption that cohort 16 is BLA-mPFC and cohorts 9 and 10 are nonspecific is stated and
+      reasonable: the mouse counts are 11 and 10, as in the paper, and cohort 16 has fewer neurons per mouse
+      (cell 10). The ed5ef nonspecific result still rests mainly on cohort 9; with cohort 10 alone only 1 to
+      3 neurons are excited by each liquid. This is stated.
+    response: >-
+      No change.
+  - claim: fig3h-nonspecific-decoding-85
+    agrees: true
+    outcome: blocked
+    reason: >-
+      I agree with the block. Two sentences supporting it are wrong. The columns of cell 65 are
+      alcohol/water, so of the mice said to have no eligible water bout, the BLA-mPFC mouse Cohort16-M3-1
+      (0/2) has no eligible alcohol bout; and with no rule all_bouts_5 is 7 of 9 nonspecific mice,
+      Cohort10-M5-2 (18/4) and Cohort9-M5-3 (22/3) falling short, not every mouse. The BLA-mPFC accuracy is
+      0.785 in cell 65, not 0.784.
+    response: >-
+      No change of outcome. Cell 66, the notes and the methods_unavailable finding now say three nonspecific
+      mice have no eligible water bout and one BLA-mPFC mouse no eligible alcohol bout, that 7 of 9
+      nonspecific and all 7 BLA-mPFC mice have five bouts of each liquid with no rule, and give 0.785.
+  - claim: fig3h-blampfc-decodes-better
+    agrees: true
+    outcome: blocked
+    reason: >-
+      I agree with the block. Two sentences supporting it are wrong. The columns of cell 65 are
+      alcohol/water, so of the mice said to have no eligible water bout, the BLA-mPFC mouse Cohort16-M3-1
+      (0/2) has no eligible alcohol bout; and with no rule all_bouts_5 is 7 of 9 nonspecific mice,
+      Cohort10-M5-2 (18/4) and Cohort9-M5-3 (22/3) falling short, not every mouse. The BLA-mPFC accuracy is
+      0.785 in cell 65, not 0.784.
+    response: >-
+      No change of outcome. Cell 66, the notes and the methods_unavailable finding now say three nonspecific
+      mice have no eligible water bout and one BLA-mPFC mouse no eligible alcohol bout, that 7 of 9
+      nonspecific and all 7 BLA-mPFC mice have five bouts of each liquid with no rule, and give 0.785.
+  - claim: ed6b-decoding-above-chance
+    agrees: true
+    outcome: blocked
+    reason: >-
+      I agree with the block. Two sentences supporting it are wrong. The columns of cell 65 are
+      alcohol/water, so of the mice said to have no eligible water bout, the BLA-mPFC mouse Cohort16-M3-1
+      (0/2) has no eligible alcohol bout; and with no rule all_bouts_5 is 7 of 9 nonspecific mice,
+      Cohort10-M5-2 (18/4) and Cohort9-M5-3 (22/3) falling short, not every mouse. The BLA-mPFC accuracy is
+      0.785 in cell 65, not 0.784.
+    response: >-
+      No change of outcome. Cell 66, the notes and the methods_unavailable finding now say three nonspecific
+      mice have no eligible water bout and one BLA-mPFC mouse no eligible alcohol bout, that 7 of 9
+      nonspecific and all 7 BLA-mPFC mice have five bouts of each liquid with no rule, and give 0.785.
+  - claim: fig3k-blampfc-response-predicts-bouts
+    agrees: true
+    outcome: not_reproduced
+    reason: >-
+      The assumption that cohort 16 is BLA-mPFC and cohorts 9 and 10 are nonspecific is stated and
+      reasonable: the mouse counts are 11 and 10, as in the paper, and cohort 16 has fewer neurons per mouse
+      (cell 10).
+    response: >-
+      No change.
+  - claim: fig3ijl-no-other-correlations
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      The assumption that cohort 16 is BLA-mPFC and cohorts 9 and 10 are nonspecific is stated and
+      reasonable: the mouse counts are 11 and 10, as in the paper, and cohort 16 has fewer neurons per mouse
+      (cell 10).
+    response: >-
+      No change.
+  - claim: ed6ij-cue-responses-no-correlation
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      The assumption that cohort 16 is BLA-mPFC and cohorts 9 and 10 are nonspecific is stated and
+      reasonable: the mouse counts are 11 and 10, as in the paper, and cohort 16 has fewer neurons per mouse
+      (cell 10).
+    response: >-
+      No change.
+  - claim: ed6k-bout-duration-not-number
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      The assumption that cohort 16 is BLA-mPFC and cohorts 9 and 10 are nonspecific is stated and
+      reasonable: the mouse counts are 11 and 10, as in the paper, and cohort 16 has fewer neurons per mouse
+      (cell 10).
+    response: >-
+      No change.
+  - claim: ed6cd-rank-stratified-correlation
+    agrees: true
+    outcome: blocked
+    reason: >-
+      I agree. Subject descriptions are printed for all 53 sessions and give no rank.
+    response: >-
+      No change.
+  - claim: fig4e-chr2-increases-alcohol
+    agrees: true
+    outcome: blocked
+    reason: >-
+      I agree with every outcome.
+    response: >-
+      No change.
+  - claim: fig4cd-chr2-no-sucrose-water-effect
+    agrees: true
+    outcome: blocked
+    reason: >-
+      I agree with every outcome.
+    response: >-
+      No change.
+  - claim: fig4hi-chr2-longer-bouts
+    agrees: true
+    outcome: blocked
+    reason: >-
+      I agree with every outcome.
+    response: >-
+      No change.
+  - claim: fig4g-chr2-bout-number-unchanged
+    agrees: true
+    outcome: blocked
+    reason: >-
+      I agree with every outcome.
+    response: >-
+      No change.
+  - claim: fig5b-isolation-increases-mpfc-alcohol
+    agrees: true
+    outcome: not_reproduced
+    reason: >-
+      The assumption (random matching) is stated. It is reasonable, and the outcome does depend on it:
+      matching by the first bouts reproduces the claim (cell 83).
+    response: >-
+      No change. A deviation now also says that the nonstimulated trials are those without code 4, an
+      assumption.
+  - claim: fig5c-isolation-no-water-change
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      I agree.
+    response: >-
+      No change. A deviation now says that the nonstimulated trials rest on code 4 marking stimulation and
+      that the all-trials reading does not depend on it.
+  - claim: fig5d-isolation-decreases-mpfc-sucrose
+    agrees: true
+    outcome: not_reproduced
+    reason: >-
+      I agree.
+    response: >-
+      No change. A deviation now says that the nonstimulated trials rest on code 4 marking stimulation and
+      that the all-trials reading does not depend on it.
+  - claim: ed7-mpfc-responses-stable
+    agrees: true
+    outcome: blocked
+    reason: >-
+      I agree with every outcome.
+    response: >-
+      No change.
+  - claim: fig6c-stim-increases-mpfc-alcohol-gh
+    agrees: true
+    outcome: not_reproduced
+    reason: >-
+      I agree with the outcome. It rests on trial code 4 meaning that light was delivered, which comes only
+      from the series comment: cell 18 finds no difference between cue responses on code-4 and code-3 trials
+      (p = 0.41), and cohort 16, which the paper does not stimulate, has code-4 trials with a trial-code
+      sequence identical to cohort 13b's (cell 6). The outcome should carry assumed: true with this
+      assumption stated.
+    response: >-
+      No change of outcome. Marked assumed, with a deviation stating that code 4 is taken as stimulation
+      from the series comment only, and the two observations that leave it unconfirmed. The notebook's
+      result cell and the summary now say the outcome rests on this assumption.
+  - claim: fig6de-stim-fewer-alcohol-inhibited
+    agrees: true
+    outcome: not_reproduced
+    reason: >-
+      I agree with the outcome. It rests on trial code 4 meaning that light was delivered, which comes only
+      from the series comment: cell 18 finds no difference between cue responses on code-4 and code-3 trials
+      (p = 0.41), and cohort 16, which the paper does not stimulate, has code-4 trials with a trial-code
+      sequence identical to cohort 13b's (cell 6). The outcome should carry assumed: true with this
+      assumption stated.
+    response: >-
+      No change of outcome. Marked assumed, with a deviation stating that code 4 is taken as stimulation
+      from the series comment only, and the two observations that leave it unconfirmed. The notebook's
+      result cell and the summary now say the outcome rests on this assumption.
+  - claim: fig6f-stim-decreases-mpfc-alcohol-si
+    agrees: true
+    outcome: not_reproduced
+    reason: >-
+      I agree with the outcome. It rests on trial code 4 meaning that light was delivered, which comes only
+      from the series comment: cell 18 finds no difference between cue responses on code-4 and code-3 trials
+      (p = 0.41), and cohort 16, which the paper does not stimulate, has code-4 trials with a trial-code
+      sequence identical to cohort 13b's (cell 6). The outcome should carry assumed: true with this
+      assumption stated.
+    response: >-
+      No change of outcome. Marked assumed, with a deviation stating that code 4 is taken as stimulation
+      from the series comment only, and the two observations that leave it unconfirmed. The notebook's
+      result cell and the summary now say the outcome rests on this assumption.
+  - claim: fig6gj-stim-no-water-effect
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      I agree with the outcome. It rests on trial code 4 meaning that light was delivered, which comes only
+      from the series comment: cell 18 finds no difference between cue responses on code-4 and code-3 trials
+      (p = 0.41), and cohort 16, which the paper does not stimulate, has code-4 trials with a trial-code
+      sequence identical to cohort 13b's (cell 6). The outcome should carry assumed: true with this
+      assumption stated.
+    response: >-
+      No change of outcome. Marked assumed, with a deviation stating that code 4 is taken as stimulation
+      from the series comment only, and the two observations that leave it unconfirmed. The notebook's
+      result cell and the summary now say the outcome rests on this assumption.
+  - claim: fig6k-stim-decreases-mpfc-sucrose-gh
+    agrees: true
+    outcome: not_reproduced
+    reason: >-
+      I agree with the outcome. It rests on trial code 4 meaning that light was delivered, which comes only
+      from the series comment: cell 18 finds no difference between cue responses on code-4 and code-3 trials
+      (p = 0.41), and cohort 16, which the paper does not stimulate, has code-4 trials with a trial-code
+      sequence identical to cohort 13b's (cell 6). The outcome should carry assumed: true with this
+      assumption stated.
+    response: >-
+      No change of outcome. Marked assumed, with a deviation stating that code 4 is taken as stimulation
+      from the series comment only, and the two observations that leave it unconfirmed. The notebook's
+      result cell and the summary now say the outcome rests on this assumption.
+  - claim: fig6lm-stim-fewer-sucrose-excited
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      I agree with the outcome. It rests on trial code 4 meaning that light was delivered, which comes only
+      from the series comment: cell 18 finds no difference between cue responses on code-4 and code-3 trials
+      (p = 0.41), and cohort 16, which the paper does not stimulate, has code-4 trials with a trial-code
+      sequence identical to cohort 13b's (cell 6). The outcome should carry assumed: true with this
+      assumption stated.
+    response: >-
+      No change of outcome. Marked assumed, with a deviation stating that code 4 is taken as stimulation
+      from the series comment only, and the two observations that leave it unconfirmed. The notebook's
+      result cell and the summary now say the outcome rests on this assumption.
+  - claim: fig6n-isolation-occludes-sucrose-effect
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      I agree with the outcome. It rests on trial code 4 meaning that light was delivered, which comes only
+      from the series comment: cell 18 finds no difference between cue responses on code-4 and code-3 trials
+      (p = 0.41), and cohort 16, which the paper does not stimulate, has code-4 trials with a trial-code
+      sequence identical to cohort 13b's (cell 6). The outcome should carry assumed: true with this
+      assumption stated. t0 is 0 s in every session, the 65,535-frame session has a variant without it, and
+      this is recorded as a finding.
+    response: >-
+      No change of outcome. Marked assumed, with a deviation stating that code 4 is taken as stimulation
+      from the series comment only, and the two observations that leave it unconfirmed. The notebook's
+      result cell and the summary now say the outcome rests on this assumption.
+  - claim: ed8n-stim-fewer-sucrose-inhibited-si
+    agrees: true
+    outcome: not_reproduced
+    reason: >-
+      I agree with the outcome. It rests on trial code 4 meaning that light was delivered, which comes only
+      from the series comment: cell 18 finds no difference between cue responses on code-4 and code-3 trials
+      (p = 0.41), and cohort 16, which the paper does not stimulate, has code-4 trials with a trial-code
+      sequence identical to cohort 13b's (cell 6). The outcome should carry assumed: true with this
+      assumption stated.
+    response: >-
+      No change of outcome. Marked assumed, with a deviation stating that code 4 is taken as stimulation
+      from the series comment only, and the two observations that leave it unconfirmed. The notebook's
+      result cell and the summary now say the outcome rests on this assumption.
+  - claim: ed8op-stim-no-alcohol-proportions-si
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      I agree with the outcome. It rests on trial code 4 meaning that light was delivered, which comes only
+      from the series comment: cell 18 finds no difference between cue responses on code-4 and code-3 trials
+      (p = 0.41), and cohort 16, which the paper does not stimulate, has code-4 trials with a trial-code
+      sequence identical to cohort 13b's (cell 6). The outcome should carry assumed: true with this
+      assumption stated.
+    response: >-
+      No change of outcome. Marked assumed, with a deviation stating that code 4 is taken as stimulation
+      from the series comment only, and the two observations that leave it unconfirmed. The notebook's
+      result cell and the summary now say the outcome rests on this assumption.
+  - claim: fig6q-nphr-decreases-alcohol-bouts
+    agrees: true
+    outcome: blocked
+    reason: >-
+      I agree with every outcome.
+    response: >-
+      No change.
+  - claim: ed9c-coregistered-fraction
+    agrees: true
+    outcome: blocked
+    reason: >-
+      I now accept this, since the criterion names CellReg, which is MATLAB software. This is a limitation
+      of the attempt's environment, not of the data.
+    response: >-
+      No change.
+  - claim: ed9e-isolation-decreases-social-response
+    agrees: true
+    outcome: blocked
+    reason: >-
+      I agree with every outcome.
+    response: >-
+      No change.
+  - claim: ed9fg-stim-social-response
+    agrees: true
+    outcome: blocked
+    reason: >-
+      I agree with every outcome.
+    response: >-
+      No change.
+  - claim: ed9hi-stim-inverts-social-response
+    agrees: true
+    outcome: blocked
+    reason: >-
+      I agree with every outcome.
+    response: >-
+      No change.
+  - claim: ed9k-o-social-decoding
+    agrees: true
+    outcome: blocked
+    reason: >-
+      I agree with every outcome.
+    response: >-
+      No change.
+  - claim: ed9q-stim-recruits-isolation-ensemble
+    agrees: true
+    outcome: blocked
+    reason: >-
+      I agree with every outcome.
+    response: >-
+      No change.
+  findings:
+  - finding: 1
+    agrees: true
+    reason: >-
+      Cell 8 shows what it states. Three pairs of sessions have identical traces: Cohort16-M1-4/M2-1 (29
+      neurons), Cohort16-M3-3/M3-4 (14) and the isolation sucrose sessions of Cohort13b-M2-2/M3-2 (109).
+      Movie frame counts and lick counts differ within each pair, including the quoted 40,856 against 48,135
+      frames and 658 against 552 alcohol licks. Cell 8 compares only the first 2,000 frames, but the whole-
+      trace minimum and 99th percentile are also identical within each pair (cell 6), which supports
+      identity over the whole trace. Cells 6 and 9 confirm the stated frame matches. The finding gives no
+      versions or fixed_in. Critical is right: one recording is deposited under two mice, nothing in the
+      metadata shows it, and an analysis that takes the files as given would count those neurons twice and
+      pair them with the wrong licks.
+    response: >-
+      No change. The finding is about the one version the attempt read, so it has no versions or fixed_in.
+  - finding: 6
+    agrees: true
+    reason: >-
+      Rated major in the record; outside the critical list, I would also rate it critical. In 13 of 30 mice
+      the codes contradict the series comment ("1 is water"), so the forced-trial data are filed under the
+      wrong label (cell 17). Nothing in the files shows this unless you cross-check the licks, and an
+      analysis that trusts the codes would mislabel the forced trials.
+    response: >-
+      Severity changed from major to critical, the verifier's rating: labels that say the opposite of the
+      data are a critical example in the protocol's table. The verifier reviewed the finding against cell 17
+      and rated it critical, so agrees is recorded as true.

@@ -28,8 +28,8 @@ Where each parameter comes from:
 - Excitability (`spike_counts`): action potentials per 500-ms step (Methods,
   Ex vivo whole-cell patch-clamp electrophysiology). Steps run from -120 pA in
   20-pA increments (Methods: "500-ms current injections from -120 to +500 pA in
-  20-pA increments"); sweep i is taken as -120 + 20 i pA, because the stimulus
-  series of most files holds no step (see the notebook). Spikes are upward
+  20-pA increments"); sweep i is taken as -120 + 20 i pA, the paper's protocol.
+  The recorded steps of 11 cells are 2 to 3% larger (see the notebook). Spikes are upward
   crossings of 0 mV or of -20 mV (claims file M6, readings a and b).
 - Post hoc tests across current steps: Sidak over the 26 steps (figure
   legends), with the pooled within-cell error (`pooled_step_tests`, as Prism
