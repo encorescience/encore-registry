@@ -9,7 +9,7 @@ photoinhibition or video data.
 | Claim | Outcome |
 |---|---|
 | 14 mice and 78 fields of view in the neuronal analyses | Partially reproduced (14 mice, 76 fields of view) |
-| Trained RNNs keep the same CD_Delay across a contingency reversal | Not reproduced, by a re-implementation resting on assumptions |
+| Trained RNNs keep the same CD_Delay across a contingency reversal | Blocked: methods underspecified (the result of a re-implementation turns on the readout scale, which the Methods do not give) |
 | Learning speed across reversals, photoinhibition, tongue and jaw movements (4 claims) | Blocked: data missing |
 | Performance and every neuronal claim (29 claims), and the relearning claim that needs both | Blocked: data missing |
 | The AFF network model | Blocked: methods underspecified |
@@ -22,12 +22,13 @@ no file says which task context its session was recorded in. Every analysis of s
 coding directions, decoding and performance is therefore blocked. Later versions fill in the
 outcome flags (all files from 0.251010.2006) but still have no task context. The notebook's data
 check counts subjects, fields of view, sessions, trials and ROIs, checks rates, units and the
-layout of the frames against the trial table, and checks the within-trial clock on the newest
-version; its finding cells show each problem in the data. The attempt record is
+layout of the frames against the trial table, lists everything one file holds, checks the
+within-trial clock on the newest version, and compares the mean images of sessions to check that
+each FOV label is one field of view; its finding cells show each problem in the data. The attempt record is
 [`attempts/kim-2024-combinatorial-02.yaml`](../../attempts/kim-2024-combinatorial-02.yaml).
 
-- `reproduce_kim_2024.ipynb`: the analysis. It takes about 35 minutes, most of it opening the 233
-  files of the cited version and of three later versions over the network.
-- `kim2024.py`: listing and streaming the dandiset's files, and reading their metadata and trial
-  tables. Other notebooks on this dandiset can import it.
+- `reproduce_kim_2024.ipynb`: the analysis. It takes about 55 minutes, most of it opening the 233
+  files of the cited version and of three later versions over the network, and training the RNNs.
+- `kim2024.py`: listing and streaming the dandiset's files, and reading their metadata, trial
+  tables and mean images. Other notebooks on this dandiset can import it.
 - `rnn_model.py`: the re-implemented RNN of the paper's Methods, with the assumptions it makes.

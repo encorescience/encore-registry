@@ -13,6 +13,14 @@ Parameters and where they come from:
 - The trial table is read with h5py, as five of its columns are not listed in the table's
   `colnames` attribute and pynwb does not show them (see the notebook's findings).
 - N_THREADS, the number of files read at once; a standard choice that cannot change a result.
+- FOV_PLANE and the image similarity (image_similarity): the files give no imaging depth or
+  position of a field of view, so whether sessions sharing a FOV label image the same tissue is
+  checked from the Suite2p mean images of one plane (the second of five). Each image is high-pass
+  filtered (minus a Gaussian blur of s.d. 20 pixels, then smoothed with s.d. 1 pixel), cropped by 64
+  pixels per side and z-scored; the similarity of two sessions is the peak of their normalized
+  cross-correlation over shifts of up to 60 pixels (70 um), to allow for the drift of a FOV between
+  days. These are the author's choices for a check; the paper's co-registration (CellReg) is not
+  used here.
 """
 import json
 import urllib.request
@@ -34,6 +42,7 @@ NEUROPIL = "processing/ophys/Neuropil/ROI Response Series"
 PLANESEG = "processing/ophys/ImageSegmentation/PlaneSegmentation"
 IMAGING_PLANE = "general/optophysiology/ImagingPlane"
 N_THREADS = 16
+FOV_PLANE = 1
 
 
 def list_assets(version=VERSION):
@@ -138,6 +147,33 @@ def survey(assets, fn=session_metadata):
     with ThreadPoolExecutor(N_THREADS) as ex:
         rows = list(ex.map(one, assets.asset_id))
     return pd.concat([assets.reset_index(drop=True), pd.DataFrame(rows)], axis=1)
+
+
+def mean_image(h, plane=FOV_PLANE):
+    """The Suite2p mean image of one plane of a session."""
+    return {"mean_image": h[f"processing/ophys/Backgrounds_{plane}/meanImg"][:].astype(np.float32)}
+
+
+def _prep(x):
+    from scipy import ndimage
+    x = x - ndimage.gaussian_filter(x, 20)
+    x = ndimage.gaussian_filter(x, 1)[64:-64, 64:-64]
+    return (x - x.mean()) / x.std()
+
+
+def image_similarity(images, max_shift=60):
+    """Peak normalized cross-correlation, over shifts up to max_shift pixels, of every pair of
+    images; a symmetric matrix with 1 on the diagonal."""
+    f = [np.fft.rfft2(_prep(x)) for x in images]
+    shape = _prep(images[0]).shape
+    c = np.array(shape) // 2
+    n = len(images)
+    m = np.eye(n)
+    for i in range(n):
+        for j in range(i + 1, n):
+            xc = np.fft.fftshift(np.fft.irfft2(f[i] * np.conj(f[j]), s=shape)) / (shape[0] * shape[1])
+            m[i, j] = m[j, i] = xc[c[0] - max_shift:c[0] + max_shift + 1, c[1] - max_shift:c[1] + max_shift + 1].max()
+    return m
 
 
 def frames_per_trial(h):

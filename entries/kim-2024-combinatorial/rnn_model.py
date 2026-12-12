@@ -16,7 +16,11 @@ Assumptions (the display equations are missing from the text read, and the model
 published):
 - dynamics, reading "rate": tau dr/dt = -r + f(W r + I); reading "current": tau dx/dt = -x +
   W f(x) + I with r = f(x). Both are standard rate-network forms.
-- Euler steps of dt = 10 ms, r(0) = 0, W ~ N(0, 1/N) before scaling, readout entries N(0, 1/N).
+- Euler steps of dt = 10 ms, r(0) = 0, W ~ N(0, 1/N) before scaling.
+- readout entries Gaussian with s.d. readout_sd. The Methods say only "Gaussian random readout
+  vectors", and this scale, relative to the rates bounded by tanh, decides how far the trained
+  activity lies along the readout. The default 1/sqrt(N) is one reading; the notebook runs s.d.
+  0.1/sqrt(N) to 1 (N(0, 1), the plain reading of "Gaussian").
 - ramp amplitude 1 at t = 0 (the paper gives no value); readings 0.5 and 2 are run.
 - loss, the mean squared error of both readouts over all time steps; optimizer Adam (the field's
   usual choice for BPTT) with learning rate 0.01, one full batch of the two trial types per
@@ -27,7 +31,7 @@ import numpy as np
 
 
 def train_network(rng, n=50, tau=0.2, dt=0.01, t_sample=1.0, t_delay=1.0, max_eig=0.9, input_sd=0.3,
-                  amp=1.0, iters=100, lr=0.01, sparse=False, form="rate"):
+                  amp=1.0, iters=100, lr=0.01, sparse=False, form="rate", readout_sd=None):
     """Train one network in context 1, then 2, then 1'. Returns losses, CDs and readouts."""
     n_t = int(round((t_sample + t_delay) / dt))
     n_s = int(round(t_sample / dt))
@@ -39,7 +43,8 @@ def train_network(rng, n=50, tau=0.2, dt=0.01, t_sample=1.0, t_delay=1.0, max_ei
         w_r, w_l = np.zeros(n), np.zeros(n)
         w_r[0], w_l[1] = 1.0, 1.0
     else:
-        w_r, w_l = rng.normal(0, 1 / np.sqrt(n), n), rng.normal(0, 1 / np.sqrt(n), n)
+        sd = 1 / np.sqrt(n) if readout_sd is None else readout_sd
+        w_r, w_l = rng.normal(0, sd, n), rng.normal(0, sd, n)
     ramp = amp * np.arange(1, n_t + 1) / n_t
 
     def targets(ctx):

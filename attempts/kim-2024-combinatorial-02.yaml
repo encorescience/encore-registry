@@ -33,10 +33,19 @@ outcomes:
     2 to 7 sessions (233 sessions). The days from the first to the last imaging session per mouse
     span 26 to 233 with a mean of 96.86 (s.d. 71.14), against 26 to 233 and 95.86 (s.d. 71.95) in
     the Methods, which fits the 14 mice being the 14 of the paper's neuronal analyses and not
-    including the removed mouse. The files do not say which FOVs are missing.
+    including the removed mouse. The files give no imaging depth or position, so each label was
+    checked against the Suite2p mean images. Within every one of the 76 labels the least similar
+    pair of sessions is more similar than 95% of pairs of different labels in the same mouse
+    (medians 0.750 within a label and 0.088 between labels), and every session's most similar
+    session has its own label (233 of 233), so no label covers two fields of view. Eight pairs of
+    labels overlap in part (peak similarity 0.32 to 0.53); counting any as one would lower the count
+    further. The files do not say which FOVs are missing. The criterion has no rule for a partial
+    match; one of the two counts matches, so the outcome is partially reproduced.
   deviations:
   - A field of view is counted as one subject and FOV label from the file names (FOV labels are
-    reused across mice). The paper does not say how its 78 are counted.
+    reused across mice). The paper does not say how its 78 are counted. That a label is one field of
+    view is checked with the mean images (peak normalized cross-correlation over shifts of up to 60
+    pixels, plane 2 of 5), a check chosen for this attempt.
 - claim: fig1f-faster-reversals
   outcome: blocked
   blocked_by: data_missing
@@ -210,28 +219,34 @@ outcomes:
   blocked_by: data_missing
   notes: Depends on ed6-individual-variability.
 - claim: fig6-rnn-reuses-cd
-  outcome: not_reproduced
-  assumed: true
+  outcome: blocked
+  blocked_by: methods_underspecified
   notebook: reproduce_kim_2024.ipynb
   output: claim:fig6-rnn-reuses-cd
-  notes: 50 re-implemented RNNs learn context 1, then the reversal (final losses at most 0.008 and
-    the readout sign right on both trial types in all 50 networks), but the mean dot product of
-    their CD_Delay vectors in contexts 1 and 2 is -0.112 (mean of absolute values 0.329, range
-    -0.74 to 0.75, none above 0.8), against the criterion's absolute value above 0.8. Under the five
-    seeds the mean is -0.112, -0.137, -0.174, -0.145 and -0.201. Under the other readings run, the
-    current form of the dynamics gives -0.080, a sparse readout from 2 units 0.307, ramp amplitudes
-    0.5 and 2 give -0.185 and 0.179, a learning rate of 0.003 gives 0.165, and 1000 iterations
-    (10 networks) -0.267. The CD is weakly aligned with the readout direction (mean cosine 0.245),
-    and the CD of context 1' is not aligned with that of context 1 either (mean -0.017). The paper's
-    networks may differ in details the text read does not give.
+  notes: The result of a re-implementation turns on the scale of the readout vectors, which the
+    Methods give only as "Gaussian random readout vectors" (Recurrent neural networks), while they
+    give the input s.d. (0.3). 50 re-implemented RNNs per reading learn context 1, then the
+    reversal. With readout entries of s.d. 1/sqrt(N) the mean dot product of their CD_Delay vectors
+    in contexts 1 and 2 is -0.112 (mean of absolute values 0.329, none above 0.8; final losses at
+    most 0.008, readout sign right in all 50), and under the five seeds -0.112, -0.137, -0.174,
+    -0.145 and -0.201. At that scale the current form of the dynamics gives -0.080, a sparse readout
+    from 2 units 0.307, ramp amplitudes 0.5 and 2 give -0.185 and 0.179, a learning rate of 0.003
+    gives 0.165, and 1000 iterations (10 networks) -0.267; the CD is weakly aligned with the readout
+    (mean cosine 0.245). Over readout s.d. the mean dot product is 0.805 at 0.1/sqrt(N) (34 of 50
+    networks above 0.8, cosine of the CD with the readout 0.787, final loss in context 2 up to 0.190,
+    49 of 50 with the right readout sign), 0.454 at 0.3/sqrt(N), -0.186 at 3/sqrt(N) and 0.145 at 1
+    (N(0, 1), the plain reading of "Gaussian"). Only the smallest scale, where activity follows the
+    output as the Results describe ("RNN activity mostly followed the network output"), meets the
+    criterion, and only just. No scale has a basis in the paper, so the claim is blocked; the
+    question is for the paper's authors (findings).
   deviations:
   - The model's display equations are missing from the text read and the model code is not
     published. Assumed, the dynamics tau dr/dt = -r + f(W r + I) (the form tau dx/dt = -x + W f(x)
-    + I is run as a variant), Euler steps of 10 ms from r = 0, recurrent and readout weights
-    N(0, 1/N), the maximum eigenvalue read as the largest eigenvalue modulus, a ramp to 1 at the end
+    + I is run as a variant), Euler steps of 10 ms from r = 0, recurrent weights N(0, 1/N) before
+    scaling, the maximum eigenvalue read as the largest eigenvalue modulus, a ramp to 1 at the end
     of the delay, mean squared error over all time steps, and Adam with learning rate 0.01, one full
-    batch per iteration. These are standard choices for a trained rate network; the outcome is the
-    same under every reading run.
+    batch per iteration. The readout s.d. is run from 0.1/sqrt(N) to 1, and the outcome differs
+    across that range.
   - The CD vectors are normalized, so that the dot product is a cosine; the Methods say only that
     Fig. 6d plots a dot product.
 - claim: fig6-aff-new-and-reactivated-cd
@@ -335,7 +350,8 @@ findings:
 - kind: data_missing
   severity: minor
   statement: The files hold 76 fields of view (a subject and FOV label) from 14 mice, two fewer than
-    the 78 the paper reports.
+    the 78 the paper reports. The sessions' mean images show that each label is one field of view,
+    so the difference is not in how the labels are counted.
   notebook: reproduce_kim_2024.ipynb
   output: claim:methods-imaging-cohort
 - kind: metadata_error
@@ -349,6 +365,573 @@ findings:
     stabilization weights, backpropagated signals and weight updates) are missing from the text
     read, and the model code is not published. For the RNN, which form of rate dynamics was used,
     the time step, the scale of the readout weights, the ramp amplitude, the loss and the optimizer
-    with its learning rate? A re-implementation with standard choices learns the reversal but its
-    CD_Delay vectors in contexts 1 and 2 are not aligned (mean dot product -0.11). For the AFF
+    with its learning rate? The readout scale decides the result of a re-implementation. With
+    readout entries of s.d. 0.1/sqrt(N) the mean dot product of CD_Delay in contexts 1 and 2 is
+    0.805, and with s.d. 0.3/sqrt(N), 1/sqrt(N) and 1 it is 0.454, -0.112 and 0.145. For the AFF
     network, the equations and training settings are needed to re-implement it at all.
+verifications:
+- date: '2026-12-12'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The first executed notebook with the conclusion cells and the summary removed, the
+    helper modules kim2024.py and rnn_model.py and the claims file, with the paper's full text. The
+    verifier re-ran the RNN module under three readout scales, checked the BPTT gradients by finite
+    differences, and checked the archive's file list and metadata for the blocked claims. It had no
+    attempt record. Its report is transcripts/kim-2024-combinatorial/verifier-1-report.md.
+  results:
+  - claim: methods-imaging-cohort
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 27 finds 14 mice (expected 14, exact) but 76 FOVs (expected 78, tolerance 0), so
+      the FOV count fails. The criterion has no partial rule; read strictly, this is not_reproduced.
+      The imaging span per mouse (26 to 233 days, mean 96.86) matches the paper's 26 to 233.
+      (Problem 4) A FOV is taken to be a (subject, FOV label) pair, and this is never checked; no
+      comparison of imaging depth or mean images across sessions sharing a label. A 2-FOV shortfall
+      could come from a label covering two physical FOVs, or from FOVs not deposited; the labels
+      have gaps, so they do not settle it.
+    response: Added a full listing of one file (it holds no imaging depth or position) and a
+      comparison of the Suite2p mean images of every pair of sessions of a mouse. Within every label
+      the least similar pair is more similar than 95% of pairs of different labels (medians 0.750
+      and 0.088), and every session's closest match has its own label, so no label covers two fields
+      of view; eight label pairs overlap in part, which could only lower the count. Outcome kept as
+      partially reproduced, as one of the two counts matches; the notes say the criterion has no
+      partial rule. The data_missing finding on the count now says the labels were checked.
+  - claim: fig6-rnn-reuses-cd
+    agrees: false
+    outcome: blocked
+    reason: Blocked (methods_underspecified). The mean CD(1).CD(2) is between -0.27 and 0.31 under
+      every reading run, against the >0.8 bound, but the result depends on an unstated scale that
+      was never varied. (Problem 1) The Methods give only "Gaussian random readout vectors"; the
+      code fixes entries at N(0, 1/N). Rerunning the module with 10 networks per reading, entries
+      scaled x0.1 give mean dot 0.865, cos(CD1, readout) 0.80, final loss at most 0.075; x0.3 give
+      0.457; x sqrt(N), the plain reading of "Gaussian", 0.110. An allowed reading meets the
+      criterion, so not_reproduced is not supported. (Problem 2) The notebook prints cos(CD1,
+      readout) = 0.245, while the paper says "RNN activity mostly followed the network output", so
+      the main reading does not reproduce the model's described regime and is a weak basis for
+      judging the claim. (Problem 3) The BPTT gradients are correct to 4 significant figures in both
+      forms.
+    response: Outcome changed to blocked, methods_underspecified. Added a readout_sd parameter to
+      rnn_model.py and a sweep in the notebook on 50 networks per reading, with mean dot product,
+      cosine of the CD with the readout and final losses. It gives 0.805 at s.d. 0.1/sqrt(N) (cosine 0.787,
+      context 2 loss up to 0.190), 0.454 at 0.3/sqrt(N), -0.112 at 1/sqrt(N), -0.186 at 3/sqrt(N)
+      and 0.145 at 1. Only the smallest scale meets the criterion, and the paper gives no scale. The
+      input s.d. is given by the Methods (0.3) and was not varied. The methods_unavailable finding
+      now asks for the readout scale.
+  - claim: fig1f-faster-reversals
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). There are no home-cage training logs; the archive lists 233 NWB
+      ophys files only.
+    response: No change.
+  - claim: ed1c-context-specific-saving
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). There are no home-cage training logs; the archive lists 233 NWB
+      ophys files only.
+    response: No change.
+  - claim: fig1i-alm-photoinhibition
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). All 14 subjects are GP4.3; no GAD2 mice are in the archive. Cell
+      6 shows a single photostimulation type and StimTrials true on every trial.
+    response: No change.
+  - claim: ed1ab-movements-consistent
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). No video or tracking. The archive's variableMeasured lists only
+      ProcessingModule, TwoPhotonSeries, OpticalChannel, PlaneSegmentation and ImagingPlane.
+    response: No change; the added listing of one file shows no video or tracking group.
+  - claim: methods-matched-neurons-within-context
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing; task context is arguably metadata_insufficient). Each needs trial
+      types and outcomes, which are absent in the cited version (cell 12), and the context of each
+      session (cell 15). The archive's asset-level variableMeasured contains no behavioural or image
+      series. The only fragment within reach is CellReg matched-neuron counts, on the 202 files
+      whose footprint index is recoverable, but without context labels they cannot be assigned to
+      the claim's FOVs. (Problem 5) The statement that co-registration would have to be rebuilt
+      "from footprints whose index is broken" overstates the problem; the index is recoverable by
+      counting wraps in 202 of 233 files. Missing trial outcomes block these claims regardless.
+    response: Outcome kept. The text of the blocked-claims cell now says the index can be rebuilt in
+      202 of 233 files and that the missing trial types and task context block these claims whatever
+      the footprints. A listing of one file's full tree was added; it holds no behaviour, lick or
+      trial-type group outside the trial table. data_missing is kept as the main reason, as the
+      trial outcomes are absent from the cited version; the missing task context is recorded as a
+      metadata_insufficient finding.
+  - claim: fig2e-selectivity-stable-within-context
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing; task context is arguably metadata_insufficient). Each needs trial
+      types and outcomes, which are absent in the cited version (cell 12), and the context of each
+      session (cell 15). The archive's asset-level variableMeasured contains no behavioural or image
+      series. The only fragment within reach is CellReg matched-neuron counts, on the 202 files
+      whose footprint index is recoverable, but without context labels they cannot be assigned to
+      the claim's FOVs. (Problem 5) The statement that co-registration would have to be rebuilt
+      "from footprints whose index is broken" overstates the problem; the index is recoverable by
+      counting wraps in 202 of 233 files. Missing trial outcomes block these claims regardless.
+    response: Outcome kept. The text of the blocked-claims cell now says the index can be rebuilt in
+      202 of 233 files and that the missing trial types and task context block these claims whatever
+      the footprints. A listing of one file's full tree was added; it holds no behaviour, lick or
+      trial-type group outside the trial table. data_missing is kept as the main reason, as the
+      trial outcomes are absent from the cited version; the missing task context is recorded as a
+      metadata_insufficient finding.
+  - claim: ed3c-cd-contributors-more-stable
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing; task context is arguably metadata_insufficient). Each needs trial
+      types and outcomes, which are absent in the cited version (cell 12), and the context of each
+      session (cell 15). The archive's asset-level variableMeasured contains no behavioural or image
+      series. The only fragment within reach is CellReg matched-neuron counts, on the 202 files
+      whose footprint index is recoverable, but without context labels they cannot be assigned to
+      the claim's FOVs. (Problem 5) The statement that co-registration would have to be rebuilt
+      "from footprints whose index is broken" overstates the problem; the index is recoverable by
+      counting wraps in 202 of 233 files. Missing trial outcomes block these claims regardless.
+    response: Outcome kept. The text of the blocked-claims cell now says the index can be rebuilt in
+      202 of 233 files and that the missing trial types and task context block these claims whatever
+      the footprints. A listing of one file's full tree was added; it holds no behaviour, lick or
+      trial-type group outside the trial table. data_missing is kept as the main reason, as the
+      trial outcomes are absent from the cited version; the missing task context is recorded as a
+      metadata_insufficient finding.
+  - claim: ed3f-cd-projection-more-stable-than-population
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing; task context is arguably metadata_insufficient). Each needs trial
+      types and outcomes, which are absent in the cited version (cell 12), and the context of each
+      session (cell 15). The archive's asset-level variableMeasured contains no behavioural or image
+      series. The only fragment within reach is CellReg matched-neuron counts, on the 202 files
+      whose footprint index is recoverable, but without context labels they cannot be assigned to
+      the claim's FOVs. (Problem 5) The statement that co-registration would have to be rebuilt
+      "from footprints whose index is broken" overstates the problem; the index is recoverable by
+      counting wraps in 202 of 233 files. Missing trial outcomes block these claims regardless.
+    response: Outcome kept. The text of the blocked-claims cell now says the index can be rebuilt in
+      202 of 233 files and that the missing trial types and task context block these claims whatever
+      the footprints. A listing of one file's full tree was added; it holds no behaviour, lick or
+      trial-type group outside the trial table. data_missing is kept as the main reason, as the
+      trial outcomes are absent from the cited version; the missing task context is recorded as a
+      metadata_insufficient finding.
+  - claim: fig2i-decoding-no-decline-with-time
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing; task context is arguably metadata_insufficient). Each needs trial
+      types and outcomes, which are absent in the cited version (cell 12), and the context of each
+      session (cell 15). The archive's asset-level variableMeasured contains no behavioural or image
+      series. The only fragment within reach is CellReg matched-neuron counts, on the 202 files
+      whose footprint index is recoverable, but without context labels they cannot be assigned to
+      the claim's FOVs. (Problem 5) The statement that co-registration would have to be rebuilt
+      "from footprints whose index is broken" overstates the problem; the index is recoverable by
+      counting wraps in 202 of 233 files. Missing trial outcomes block these claims regardless.
+    response: Outcome kept. The text of the blocked-claims cell now says the index can be rebuilt in
+      202 of 233 files and that the missing trial types and task context block these claims whatever
+      the footprints. A listing of one file's full tree was added; it holds no behaviour, lick or
+      trial-type group outside the trial table. data_missing is kept as the main reason, as the
+      trial outcomes are absent from the cited version; the missing task context is recorded as a
+      metadata_insufficient finding.
+  - claim: fig2j-decoding-within-across-sessions
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing; task context is arguably metadata_insufficient). Each needs trial
+      types and outcomes, which are absent in the cited version (cell 12), and the context of each
+      session (cell 15). The archive's asset-level variableMeasured contains no behavioural or image
+      series. The only fragment within reach is CellReg matched-neuron counts, on the 202 files
+      whose footprint index is recoverable, but without context labels they cannot be assigned to
+      the claim's FOVs. (Problem 5) The statement that co-registration would have to be rebuilt
+      "from footprints whose index is broken" overstates the problem; the index is recoverable by
+      counting wraps in 202 of 233 files. Missing trial outcomes block these claims regardless.
+    response: Outcome kept. The text of the blocked-claims cell now says the index can be rebuilt in
+      202 of 233 files and that the missing trial types and task context block these claims whatever
+      the footprints. A listing of one file's full tree was added; it holds no behaviour, lick or
+      trial-type group outside the trial table. data_missing is kept as the main reason, as the
+      trial outcomes are absent from the cited version; the missing task context is recorded as a
+      metadata_insufficient finding.
+  - claim: fig2k-cd-weights-correlated-across-sessions
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing; task context is arguably metadata_insufficient). Each needs trial
+      types and outcomes, which are absent in the cited version (cell 12), and the context of each
+      session (cell 15). The archive's asset-level variableMeasured contains no behavioural or image
+      series. The only fragment within reach is CellReg matched-neuron counts, on the 202 files
+      whose footprint index is recoverable, but without context labels they cannot be assigned to
+      the claim's FOVs. (Problem 5) The statement that co-registration would have to be rebuilt
+      "from footprints whose index is broken" overstates the problem; the index is recoverable by
+      counting wraps in 202 of 233 files. Missing trial outcomes block these claims regardless.
+    response: Outcome kept. The text of the blocked-claims cell now says the index can be rebuilt in
+      202 of 233 files and that the missing trial types and task context block these claims whatever
+      the footprints. A listing of one file's full tree was added; it holds no behaviour, lick or
+      trial-type group outside the trial table. data_missing is kept as the main reason, as the
+      trial outcomes are absent from the cited version; the missing task context is recorded as a
+      metadata_insufficient finding.
+  - claim: ed4-sample-response-cd-stable
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing; task context is arguably metadata_insufficient). Each needs trial
+      types and outcomes, which are absent in the cited version (cell 12), and the context of each
+      session (cell 15). The archive's asset-level variableMeasured contains no behavioural or image
+      series. The only fragment within reach is CellReg matched-neuron counts, on the 202 files
+      whose footprint index is recoverable, but without context labels they cannot be assigned to
+      the claim's FOVs. (Problem 5) The statement that co-registration would have to be rebuilt
+      "from footprints whose index is broken" overstates the problem; the index is recoverable by
+      counting wraps in 202 of 233 files. Missing trial outcomes block these claims regardless.
+    response: Outcome kept. The text of the blocked-claims cell now says the index can be rebuilt in
+      202 of 233 files and that the missing trial types and task context block these claims whatever
+      the footprints. A listing of one file's full tree was added; it holds no behaviour, lick or
+      trial-type group outside the trial table. data_missing is kept as the main reason, as the
+      trial outcomes are absent from the cited version; the missing task context is recorded as a
+      metadata_insufficient finding.
+  - claim: fig3-performance-similar-across-contexts
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). In cell 12 every outcome flag is 0 across all 71,870 trials of the
+      cited version, and no session carries a task-context label (cells 14 and 15).
+    response: No change.
+  - claim: methods-matched-neurons-across-contexts
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing; task context is arguably metadata_insufficient). Each needs trial
+      types and outcomes, which are absent in the cited version (cell 12), and the context of each
+      session (cell 15). The archive's asset-level variableMeasured contains no behavioural or image
+      series. The only fragment within reach is CellReg matched-neuron counts, on the 202 files
+      whose footprint index is recoverable, but without context labels they cannot be assigned to
+      the claim's FOVs. (Problem 5) The statement that co-registration would have to be rebuilt
+      "from footprints whose index is broken" overstates the problem; the index is recoverable by
+      counting wraps in 202 of 233 files. Missing trial outcomes block these claims regardless.
+    response: Outcome kept. The text of the blocked-claims cell now says the index can be rebuilt in
+      202 of 233 files and that the missing trial types and task context block these claims whatever
+      the footprints. A listing of one file's full tree was added; it holds no behaviour, lick or
+      trial-type group outside the trial table. data_missing is kept as the main reason, as the
+      trial outcomes are absent from the cited version; the missing task context is recorded as a
+      metadata_insufficient finding.
+  - claim: fig3d-delay-selectivity-uncorrelated
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing; task context is arguably metadata_insufficient). Each needs trial
+      types and outcomes, which are absent in the cited version (cell 12), and the context of each
+      session (cell 15). The archive's asset-level variableMeasured contains no behavioural or image
+      series. The only fragment within reach is CellReg matched-neuron counts, on the 202 files
+      whose footprint index is recoverable, but without context labels they cannot be assigned to
+      the claim's FOVs. (Problem 5) The statement that co-registration would have to be rebuilt
+      "from footprints whose index is broken" overstates the problem; the index is recoverable by
+      counting wraps in 202 of 233 files. Missing trial outcomes block these claims regardless.
+    response: Outcome kept. The text of the blocked-claims cell now says the index can be rebuilt in
+      202 of 233 files and that the missing trial types and task context block these claims whatever
+      the footprints. A listing of one file's full tree was added; it holds no behaviour, lick or
+      trial-type group outside the trial table. data_missing is kept as the main reason, as the
+      trial outcomes are absent from the cited version; the missing task context is recorded as a
+      metadata_insufficient finding.
+  - claim: ed5-sample-response-selectivity-stable-across-contexts
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing; task context is arguably metadata_insufficient). Each needs trial
+      types and outcomes, which are absent in the cited version (cell 12), and the context of each
+      session (cell 15). The archive's asset-level variableMeasured contains no behavioural or image
+      series. The only fragment within reach is CellReg matched-neuron counts, on the 202 files
+      whose footprint index is recoverable, but without context labels they cannot be assigned to
+      the claim's FOVs. (Problem 5) The statement that co-registration would have to be rebuilt
+      "from footprints whose index is broken" overstates the problem; the index is recoverable by
+      counting wraps in 202 of 233 files. Missing trial outcomes block these claims regardless.
+    response: Outcome kept. The text of the blocked-claims cell now says the index can be rebuilt in
+      202 of 233 files and that the missing trial types and task context block these claims whatever
+      the footprints. A listing of one file's full tree was added; it holds no behaviour, lick or
+      trial-type group outside the trial table. data_missing is kept as the main reason, as the
+      trial outcomes are absent from the cited version; the missing task context is recorded as a
+      metadata_insufficient finding.
+  - claim: ed5q-selectivity-distance-across-contexts
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing; task context is arguably metadata_insufficient). Each needs trial
+      types and outcomes, which are absent in the cited version (cell 12), and the context of each
+      session (cell 15). The archive's asset-level variableMeasured contains no behavioural or image
+      series. The only fragment within reach is CellReg matched-neuron counts, on the 202 files
+      whose footprint index is recoverable, but without context labels they cannot be assigned to
+      the claim's FOVs. (Problem 5) The statement that co-registration would have to be rebuilt
+      "from footprints whose index is broken" overstates the problem; the index is recoverable by
+      counting wraps in 202 of 233 files. Missing trial outcomes block these claims regardless.
+    response: Outcome kept. The text of the blocked-claims cell now says the index can be rebuilt in
+      202 of 233 files and that the missing trial types and task context block these claims whatever
+      the footprints. A listing of one file's full tree was added; it holds no behaviour, lick or
+      trial-type group outside the trial table. data_missing is kept as the main reason, as the
+      trial outcomes are absent from the cited version; the missing task context is recorded as a
+      metadata_insufficient finding.
+  - claim: fig3g-cross-context-decoding-near-chance
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing; task context is arguably metadata_insufficient). Each needs trial
+      types and outcomes, which are absent in the cited version (cell 12), and the context of each
+      session (cell 15). The archive's asset-level variableMeasured contains no behavioural or image
+      series. The only fragment within reach is CellReg matched-neuron counts, on the 202 files
+      whose footprint index is recoverable, but without context labels they cannot be assigned to
+      the claim's FOVs. (Problem 5) The statement that co-registration would have to be rebuilt
+      "from footprints whose index is broken" overstates the problem; the index is recoverable by
+      counting wraps in 202 of 233 files. Missing trial outcomes block these claims regardless.
+    response: Outcome kept. The text of the blocked-claims cell now says the index can be rebuilt in
+      202 of 233 files and that the missing trial types and task context block these claims whatever
+      the footprints. A listing of one file's full tree was added; it holds no behaviour, lick or
+      trial-type group outside the trial table. data_missing is kept as the main reason, as the
+      trial outcomes are absent from the cited version; the missing task context is recorded as a
+      metadata_insufficient finding.
+  - claim: fig3h-cd-weights-weakly-correlated-across-contexts
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing; task context is arguably metadata_insufficient). Each needs trial
+      types and outcomes, which are absent in the cited version (cell 12), and the context of each
+      session (cell 15). The archive's asset-level variableMeasured contains no behavioural or image
+      series. The only fragment within reach is CellReg matched-neuron counts, on the 202 files
+      whose footprint index is recoverable, but without context labels they cannot be assigned to
+      the claim's FOVs. (Problem 5) The statement that co-registration would have to be rebuilt
+      "from footprints whose index is broken" overstates the problem; the index is recoverable by
+      counting wraps in 202 of 233 files. Missing trial outcomes block these claims regardless.
+    response: Outcome kept. The text of the blocked-claims cell now says the index can be rebuilt in
+      202 of 233 files and that the missing trial types and task context block these claims whatever
+      the footprints. A listing of one file's full tree was added; it holds no behaviour, lick or
+      trial-type group outside the trial table. data_missing is kept as the main reason, as the
+      trial outcomes are absent from the cited version; the missing task context is recorded as a
+      metadata_insufficient finding.
+  - claim: ed6-individual-variability
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing; task context is arguably metadata_insufficient). Each needs trial
+      types and outcomes, which are absent in the cited version (cell 12), and the context of each
+      session (cell 15). The archive's asset-level variableMeasured contains no behavioural or image
+      series. The only fragment within reach is CellReg matched-neuron counts, on the 202 files
+      whose footprint index is recoverable, but without context labels they cannot be assigned to
+      the claim's FOVs. (Problem 5) The statement that co-registration would have to be rebuilt
+      "from footprints whose index is broken" overstates the problem; the index is recoverable by
+      counting wraps in 202 of 233 files. Missing trial outcomes block these claims regardless.
+    response: Outcome kept. The text of the blocked-claims cell now says the index can be rebuilt in
+      202 of 233 files and that the missing trial types and task context block these claims whatever
+      the footprints. A listing of one file's full tree was added; it holds no behaviour, lick or
+      trial-type group outside the trial table. data_missing is kept as the main reason, as the
+      trial outcomes are absent from the cited version; the missing task context is recorded as a
+      metadata_insufficient finding.
+  - claim: fig4d-selectivity-reactivated
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing; task context is arguably metadata_insufficient). Each needs trial
+      types and outcomes, which are absent in the cited version (cell 12), and the context of each
+      session (cell 15). The archive's asset-level variableMeasured contains no behavioural or image
+      series. The only fragment within reach is CellReg matched-neuron counts, on the 202 files
+      whose footprint index is recoverable, but without context labels they cannot be assigned to
+      the claim's FOVs. (Problem 5) The statement that co-registration would have to be rebuilt
+      "from footprints whose index is broken" overstates the problem; the index is recoverable by
+      counting wraps in 202 of 233 files. Missing trial outcomes block these claims regardless.
+    response: Outcome kept. The text of the blocked-claims cell now says the index can be rebuilt in
+      202 of 233 files and that the missing trial types and task context block these claims whatever
+      the footprints. A listing of one file's full tree was added; it holds no behaviour, lick or
+      trial-type group outside the trial table. data_missing is kept as the main reason, as the
+      trial outcomes are absent from the cited version; the missing task context is recorded as a
+      metadata_insufficient finding.
+  - claim: ed7-sample-response-stable-1-2-1prime
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing; task context is arguably metadata_insufficient). Each needs trial
+      types and outcomes, which are absent in the cited version (cell 12), and the context of each
+      session (cell 15). The archive's asset-level variableMeasured contains no behavioural or image
+      series. The only fragment within reach is CellReg matched-neuron counts, on the 202 files
+      whose footprint index is recoverable, but without context labels they cannot be assigned to
+      the claim's FOVs. (Problem 5) The statement that co-registration would have to be rebuilt
+      "from footprints whose index is broken" overstates the problem; the index is recoverable by
+      counting wraps in 202 of 233 files. Missing trial outcomes block these claims regardless.
+    response: Outcome kept. The text of the blocked-claims cell now says the index can be rebuilt in
+      202 of 233 files and that the missing trial types and task context block these claims whatever
+      the footprints. A listing of one file's full tree was added; it holds no behaviour, lick or
+      trial-type group outside the trial table. data_missing is kept as the main reason, as the
+      trial outcomes are absent from the cited version; the missing task context is recorded as a
+      metadata_insufficient finding.
+  - claim: fig4h-cd-context1-decoding-recovers
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing; task context is arguably metadata_insufficient). Each needs trial
+      types and outcomes, which are absent in the cited version (cell 12), and the context of each
+      session (cell 15). The archive's asset-level variableMeasured contains no behavioural or image
+      series. The only fragment within reach is CellReg matched-neuron counts, on the 202 files
+      whose footprint index is recoverable, but without context labels they cannot be assigned to
+      the claim's FOVs. (Problem 5) The statement that co-registration would have to be rebuilt
+      "from footprints whose index is broken" overstates the problem; the index is recoverable by
+      counting wraps in 202 of 233 files. Missing trial outcomes block these claims regardless.
+    response: Outcome kept. The text of the blocked-claims cell now says the index can be rebuilt in
+      202 of 233 files and that the missing trial types and task context block these claims whatever
+      the footprints. A listing of one file's full tree was added; it holds no behaviour, lick or
+      trial-type group outside the trial table. data_missing is kept as the main reason, as the
+      trial outcomes are absent from the cited version; the missing task context is recorded as a
+      metadata_insufficient finding.
+  - claim: fig4i-cd-context2-reactivated
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing; task context is arguably metadata_insufficient). Each needs trial
+      types and outcomes, which are absent in the cited version (cell 12), and the context of each
+      session (cell 15). The archive's asset-level variableMeasured contains no behavioural or image
+      series. The only fragment within reach is CellReg matched-neuron counts, on the 202 files
+      whose footprint index is recoverable, but without context labels they cannot be assigned to
+      the claim's FOVs. (Problem 5) The statement that co-registration would have to be rebuilt
+      "from footprints whose index is broken" overstates the problem; the index is recoverable by
+      counting wraps in 202 of 233 files. Missing trial outcomes block these claims regardless.
+    response: Outcome kept. The text of the blocked-claims cell now says the index can be rebuilt in
+      202 of 233 files and that the missing trial types and task context block these claims whatever
+      the footprints. A listing of one file's full tree was added; it holds no behaviour, lick or
+      trial-type group outside the trial table. data_missing is kept as the main reason, as the
+      trial outcomes are absent from the cited version; the missing task context is recorded as a
+      metadata_insufficient finding.
+  - claim: ed7-sample-response-decoding-stable
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing; task context is arguably metadata_insufficient). Each needs trial
+      types and outcomes, which are absent in the cited version (cell 12), and the context of each
+      session (cell 15). The archive's asset-level variableMeasured contains no behavioural or image
+      series. The only fragment within reach is CellReg matched-neuron counts, on the 202 files
+      whose footprint index is recoverable, but without context labels they cannot be assigned to
+      the claim's FOVs. (Problem 5) The statement that co-registration would have to be rebuilt
+      "from footprints whose index is broken" overstates the problem; the index is recoverable by
+      counting wraps in 202 of 233 files. Missing trial outcomes block these claims regardless.
+    response: Outcome kept. The text of the blocked-claims cell now says the index can be rebuilt in
+      202 of 233 files and that the missing trial types and task context block these claims whatever
+      the footprints. A listing of one file's full tree was added; it holds no behaviour, lick or
+      trial-type group outside the trial table. data_missing is kept as the main reason, as the
+      trial outcomes are absent from the cited version; the missing task context is recorded as a
+      metadata_insufficient finding.
+  - claim: ed8e-uniform-shift-not-decoding
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing; task context is arguably metadata_insufficient). Each needs trial
+      types and outcomes, which are absent in the cited version (cell 12), and the context of each
+      session (cell 15). The archive's asset-level variableMeasured contains no behavioural or image
+      series. The only fragment within reach is CellReg matched-neuron counts, on the 202 files
+      whose footprint index is recoverable, but without context labels they cannot be assigned to
+      the claim's FOVs. (Problem 5) The statement that co-registration would have to be rebuilt
+      "from footprints whose index is broken" overstates the problem; the index is recoverable by
+      counting wraps in 202 of 233 files. Missing trial outcomes block these claims regardless.
+    response: Outcome kept. The text of the blocked-claims cell now says the index can be rebuilt in
+      202 of 233 files and that the missing trial types and task context block these claims whatever
+      the footprints. A listing of one file's full tree was added; it holds no behaviour, lick or
+      trial-type group outside the trial table. data_missing is kept as the main reason, as the
+      trial outcomes are absent from the cited version; the missing task context is recorded as a
+      metadata_insufficient finding.
+  - claim: fig5c-auditory-selectivity-distinct
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing; task context is arguably metadata_insufficient). Each needs trial
+      types and outcomes, which are absent in the cited version (cell 12), and the context of each
+      session (cell 15). The archive's asset-level variableMeasured contains no behavioural or image
+      series. The only fragment within reach is CellReg matched-neuron counts, on the 202 files
+      whose footprint index is recoverable, but without context labels they cannot be assigned to
+      the claim's FOVs. (Problem 5) The statement that co-registration would have to be rebuilt
+      "from footprints whose index is broken" overstates the problem; the index is recoverable by
+      counting wraps in 202 of 233 files. Missing trial outcomes block these claims regardless.
+    response: Outcome kept. The text of the blocked-claims cell now says the index can be rebuilt in
+      202 of 233 files and that the missing trial types and task context block these claims whatever
+      the footprints. A listing of one file's full tree was added; it holds no behaviour, lick or
+      trial-type group outside the trial table. data_missing is kept as the main reason, as the
+      trial outcomes are absent from the cited version; the missing task context is recorded as a
+      metadata_insufficient finding.
+  - claim: fig5f-auditory-new-cd
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing; task context is arguably metadata_insufficient). Each needs trial
+      types and outcomes, which are absent in the cited version (cell 12), and the context of each
+      session (cell 15). The archive's asset-level variableMeasured contains no behavioural or image
+      series. The only fragment within reach is CellReg matched-neuron counts, on the 202 files
+      whose footprint index is recoverable, but without context labels they cannot be assigned to
+      the claim's FOVs. (Problem 5) The statement that co-registration would have to be rebuilt
+      "from footprints whose index is broken" overstates the problem; the index is recoverable by
+      counting wraps in 202 of 233 files. Missing trial outcomes block these claims regardless.
+    response: Outcome kept. The text of the blocked-claims cell now says the index can be rebuilt in
+      202 of 233 files and that the missing trial types and task context block these claims whatever
+      the footprints. A listing of one file's full tree was added; it holds no behaviour, lick or
+      trial-type group outside the trial table. data_missing is kept as the main reason, as the
+      trial outcomes are absent from the cited version; the missing task context is recorded as a
+      metadata_insufficient finding.
+  - claim: ed9-sample-distinct-response-stable-auditory
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing; task context is arguably metadata_insufficient). Each needs trial
+      types and outcomes, which are absent in the cited version (cell 12), and the context of each
+      session (cell 15). The archive's asset-level variableMeasured contains no behavioural or image
+      series. The only fragment within reach is CellReg matched-neuron counts, on the 202 files
+      whose footprint index is recoverable, but without context labels they cannot be assigned to
+      the claim's FOVs. (Problem 5) The statement that co-registration would have to be rebuilt
+      "from footprints whose index is broken" overstates the problem; the index is recoverable by
+      counting wraps in 202 of 233 files. Missing trial outcomes block these claims regardless.
+    response: Outcome kept. The text of the blocked-claims cell now says the index can be rebuilt in
+      202 of 233 files and that the missing trial types and task context block these claims whatever
+      the footprints. A listing of one file's full tree was added; it holds no behaviour, lick or
+      trial-type group outside the trial table. data_missing is kept as the main reason, as the
+      trial outcomes are absent from the cited version; the missing task context is recorded as a
+      metadata_insufficient finding.
+  - claim: ed10b-memory-trace
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing; task context is arguably metadata_insufficient). Each needs trial
+      types and outcomes, which are absent in the cited version (cell 12), and the context of each
+      session (cell 15). The archive's asset-level variableMeasured contains no behavioural or image
+      series. The only fragment within reach is CellReg matched-neuron counts, on the 202 files
+      whose footprint index is recoverable, but without context labels they cannot be assigned to
+      the claim's FOVs. (Problem 5) The statement that co-registration would have to be rebuilt
+      "from footprints whose index is broken" overstates the problem; the index is recoverable by
+      counting wraps in 202 of 233 files. Missing trial outcomes block these claims regardless.
+    response: Outcome kept. The text of the blocked-claims cell now says the index can be rebuilt in
+      202 of 233 files and that the missing trial types and task context block these claims whatever
+      the footprints. A listing of one file's full tree was added; it holds no behaviour, lick or
+      trial-type group outside the trial table. data_missing is kept as the main reason, as the
+      trial outcomes are absent from the cited version; the missing task context is recorded as a
+      metadata_insufficient finding.
+  - claim: ed10c-memory-trace-decoding
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing; task context is arguably metadata_insufficient). Each needs trial
+      types and outcomes, which are absent in the cited version (cell 12), and the context of each
+      session (cell 15). The archive's asset-level variableMeasured contains no behavioural or image
+      series. The only fragment within reach is CellReg matched-neuron counts, on the 202 files
+      whose footprint index is recoverable, but without context labels they cannot be assigned to
+      the claim's FOVs. (Problem 5) The statement that co-registration would have to be rebuilt
+      "from footprints whose index is broken" overstates the problem; the index is recoverable by
+      counting wraps in 202 of 233 files. Missing trial outcomes block these claims regardless.
+    response: Outcome kept. The text of the blocked-claims cell now says the index can be rebuilt in
+      202 of 233 files and that the missing trial types and task context block these claims whatever
+      the footprints. A listing of one file's full tree was added; it holds no behaviour, lick or
+      trial-type group outside the trial table. data_missing is kept as the main reason, as the
+      trial outcomes are absent from the cited version; the missing task context is recorded as a
+      metadata_insufficient finding.
+  - claim: ed10d-distinct-cd-faster-relearning
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). Needs trials to criterion (missing) and also CD dot products
+      (blocked as the imaging claims).
+    response: No change.
+  - claim: ed2l-error-trials-predict-lick
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing; task context is arguably metadata_insufficient). Each needs trial
+      types and outcomes, which are absent in the cited version (cell 12), and the context of each
+      session (cell 15). The archive's asset-level variableMeasured contains no behavioural or image
+      series. The only fragment within reach is CellReg matched-neuron counts, on the 202 files
+      whose footprint index is recoverable, but without context labels they cannot be assigned to
+      the claim's FOVs. (Problem 5) The statement that co-registration would have to be rebuilt
+      "from footprints whose index is broken" overstates the problem; the index is recoverable by
+      counting wraps in 202 of 233 files. Missing trial outcomes block these claims regardless.
+    response: Outcome kept. The text of the blocked-claims cell now says the index can be rebuilt in
+      202 of 233 files and that the missing trial types and task context block these claims whatever
+      the footprints. A listing of one file's full tree was added; it holds no behaviour, lick or
+      trial-type group outside the trial table. data_missing is kept as the main reason, as the
+      trial outcomes are absent from the cited version; the missing task context is recorded as a
+      metadata_insufficient finding.
+  - claim: ed12d-stimulus-activity-predicts-reorganization
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing; task context is arguably metadata_insufficient). Each needs trial
+      types and outcomes, which are absent in the cited version (cell 12), and the context of each
+      session (cell 15). The archive's asset-level variableMeasured contains no behavioural or image
+      series. The only fragment within reach is CellReg matched-neuron counts, on the 202 files
+      whose footprint index is recoverable, but without context labels they cannot be assigned to
+      the claim's FOVs. (Problem 5) The statement that co-registration would have to be rebuilt
+      "from footprints whose index is broken" overstates the problem; the index is recoverable by
+      counting wraps in 202 of 233 files. Missing trial outcomes block these claims regardless.
+    response: Outcome kept. The text of the blocked-claims cell now says the index can be rebuilt in
+      202 of 233 files and that the missing trial types and task context block these claims whatever
+      the footprints. A listing of one file's full tree was added; it holds no behaviour, lick or
+      trial-type group outside the trial table. data_missing is kept as the main reason, as the
+      trial outcomes are absent from the cited version; the missing task context is recorded as a
+      metadata_insufficient finding.
+  - claim: fig6-aff-new-and-reactivated-cd
+    agrees: true
+    outcome: blocked
+    reason: Blocked (methods_underspecified). The AFF governing equations, stabilization weights and
+      update rules are display equations missing from the text, and no code is published. I agree.
+    response: No change.
