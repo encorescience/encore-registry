@@ -1,53 +1,54 @@
-**Round 2 verification: Even-Chen et al. 2019 (doi:10.1371/journal.pcbi.1006808) on DANDI:000121, version 0.220124.2156**
+**Verifier report, round 2: Even-Chen et al. 2019 on DANDI:000121 (0.261209.0511)**
 
-The claims file has 20 claims, and the attempt record gives an outcome for all 20: 6 reproduced, 7 partially reproduced, 6 not reproduced, 1 blocked (data_missing). The paper's JATS XML and a text extraction are saved in `paper/`.
+**1. Outcomes**
 
-**1. Stated outcomes**
+The claims file has 24 claims and the attempt record has 24 outcomes. I agree with all 24 as recorded:
 
-I agree with all 20 outcomes. Two need a comment:
+- **Reproduced (11):** channels-task-correlated, pca-variance, direction-regression-same-structure, onoff-predicts-kinematics, speed-axis-within-distance, distance-after-speed, ellipse-orientation, on-greater-than-off, relative-deviation-decreases, arc-error-distance-independent, distance-error-below-direction.
+- **Partially reproduced (3):** r-trial-counts, delays-and-times, distance-error-and-plane-projection.
+- **Not reproduced (9):** session-configurations, spatial-plane-variance, plane-timecourse, axes-nearly-orthogonal, speed-distance-projection, single-trial-variance, svm-ring-and-distance, svm-3rings-by-ring, projected-distance-error-matches-direction.
+- **Blocked, data missing (1):** j-sessions-complete.
 
-- **plane-timecourse (partially_reproduced).** By the letter of the criterion this is reproduced. All four main times are within tolerance (cell 35: 70/90 ms and 270/350 ms; R's 350 ms sits exactly on its bound). I accept the downgrade, because R's divergence cannot be told from baseline noise: 6 of the 10 pre-onset bins are below 0.9. The record should say plainly that this is a judgment beyond the criterion. That matters because pca-variance follows the letter in the other direction: its variant passes (80.5%) and the outcome is not raised.
-- **distance-error-and-plane-projection (reproduced).** This is correct by the criterion. The claim also says projection raises the error "to the level of the direction errors", and the paper gives p > .05 for every ring in J and R. In cell 73 this holds for only 1 of 6 rings (J 4 cm, p = 0.46). The notes disclose it.
+Only arc-error-distance-independent is marked `assumed: true`. The assumption is stated in the notes, the deviations, cell 84 and the README. It is reasonable, because the Methods say hyperparameters were searched on held-out trials. In round 1 I rated this claim partially reproduced. I now accept "reproduced" under the protocol's rule (claim's seed, the reading the paper supports), with two caveats:
 
-**2. Sentences the printed outputs do not support**
+- **It is sensitive to the seed.** J gives p < 0.05 at 2 of 5 seeds under O1 a and 1 of 5 under O1 b (cell 83).
+- **The tuned reading tests on half the trials.** J has 761 to 780 test trials per ring against 1493 to 1519 under defaults, and R about 300 (cell 80). For a claim that something is absent, fewer trials favour p > 0.05. J's arc-error spread across rings is larger when tuned (2.95 to 3.28 cm) than with defaults (2.89 to 3.15 cm), so the higher p comes from the smaller sample, not from smaller differences. The notes should say this.
 
-- **Cell 36:** "J's times are robust". This is true only for the two checks added (pre-onset SD 0.03, and the non-overlapping converged state). Under the other thresholds in cell 35, J diverges at 150 ms (threshold 0.8, outside 0 to 100 ms) and converges at 390 ms (threshold 0.05, outside 250 to 350 ms). The same cell gives "(convergence 310 ms)" for R's variant without saying it is also outside 400 ± 50 ms. The attempt record's notes repeat "J's times are robust".
-- **Cell 39:** "off axis J 0.101, R 0.083, p at most 3.0e-21". J's p is 3.1e-21 (cell 38).
-- **Cell 42:** "Split by task and session, 110 to 180 trials per distance". No per-task, per-session trial counts are printed in cell 41.
-- **Summary (cell 75):** the array labelled PMd "has 29 silent channels and no target signal". Cell 26 prints 40 of 96 of those channels as significant for R when sessions are pooled. Cell 9 shows up to 6 significant delay channels and 16 movement channels per session. Cell 10's wording, "almost no target information", fits the decoding results. "No target signal" does not. The record's electrode_group finding should also mention the 40 of 96.
-- **Attempt record, delays-and-times notes:** "the means are 342 ms (J) and 340 ms (R), just inside". Only R's value is just inside (bound 342). J's 342 ms is well inside its range of 311 to 381 ms. Cell 24 states this correctly.
+Speed-axis-within-distance holds only under O1 a. On-greater-than-off holds under O1 b, and under O1 a only with blocks 6, 8 and 10 and the neural-state axis. Both are allowed by the criteria.
 
-Every other sentence I checked matches the printed numbers. That covers the "**Result:**" cells 18 to 74, the Summary, the README and the record's notes and findings. The checks include:
-- the trial-count percentages;
-- the 484 to 1963 s gaps between trials;
-- 99.93 to 99.95% of spikes inside trials;
-- the 12 of 13 PCA values within tolerance;
-- the share of seven plane values within tolerance under any pairing (at most three);
-- the threshold ranges of 10 to 150 ms and 230 to 390 ms;
-- the per-session counts;
-- the Fig 4d inset restriction, which I confirmed against the paper's legend.
+**2. Sentences the outputs do not support**
 
-The record states my round-1 reasons faithfully and in my own wording. Each problem from round 1 is attached to the claim it bears on. The only cuts are minor details, such as B3's per-session rate range, and those are covered in the responses.
+- **Cell 69 and the on-greater notes:** "The outcome rests on readings b and O1 b." Cell 68 also prints "all seven significant pairs hold under (b) … O1 a O2 a-blk axis b".
+- **Cell 69 and the on-greater notes:** "15 to 30 of the ring targets." Cell 68 row 72 has 31 (R, O1 a, a-blk). The range also mixes J's 24 ring targets with R's 36.
+- **Cell 69:** "Reggie's 3-rings … p = 0.12 to 0.14, target axis." Under O1 a, cell 68 shows 0.108 and 0.115.
+- **Cell 78:** "R's ring accuracy is 13.6 to 15.1%" with the grid search. Cell 77 row 57 shows 15.18.
+- **Cell 87:** "The difference, 0.5 to 0.8 cm for J." The notes say 0.5 to 1.0 cm. Cell 86 gives 0.50 to 1.10 cm per ring (row 16: 3.47 − 2.37) and 0.57 to 0.89 cm pooled, so neither statement is right and the two disagree.
+- **Cell 32:** "7 (J) or 8 to 10 (R) PCs are needed for 95%." Under O1 a, J needs 8 (cell 31).
+- **Channels notes:** "units 96 to 191 in every file." Cell 9 prints the electrode groups of only 2 of the 15 files.
+- **README:** "the units of the hand series (mm at 1000 Hz, updated at about 60 Hz)". No output shows this; 1000 Hz is only an assert in `evenchen.py`.
+- **Deviations:** speed reading (a) "within 1% at every frame phase". No output shows this test. I re-ran it on a synthetic minimum-jerk reach: the peak comes out at 469.0 to 472.2 mm/s against a true 468.8, so the claim holds. The response's "471 to 472" range is slightly too narrow.
+
+Everything else in the conclusions, the Summary, the README and the notes matches the printed numbers, including the 13.5% of R delays above 900 ms (cell 26) and the 1 of 24 joint pairing (cell 21).
+
+**Round-1 reasons in the record:** they are in my words, mostly verbatim, with my round-1 problem points attached to the right claims. The delays-and-times reason is shortened: it leaves out my reaction-time numbers and the threshold-onset failures. The substance, that no single pairing met everything, is kept.
 
 **3. Round-1 points**
 
 Resolved:
-- **B1:** the variant with onset searched only after the go cue is added, the share of early onsets is printed, and the conclusion says R's mean matches only because those trials are kept.
-- **B2:** with deviations from session × condition means the correlations barely change.
-- **B3:** spikes fall within trials, so the main day mean is the rate over trial time.
-- **B4:** the pre-onset spread of D and the non-overlapping converged state are added, the outcome is changed to partial, and "starts at the center" is addressed.
-- **B5:** counts per task and session are added.
-- **B6:** the per-session p values now print correctly.
-- **B7:** the ring task is dropped from the per-task test.
-- **B8:** a paired test is added and the leak is recorded.
-- **B9:** the reading that counts failed trials without a go cue is added.
-- **B10 to B13:** each is now stated in the notebook.
+- **1.** The block reading of R's 3-rings session is now run for every claim that uses it.
+- **2.** The SVMs now run under O1 b.
+- **3.** The `is_delay_task` crosstab is printed, the no-delay share is given both ways, and every pairing is checked jointly.
+- **4.** Peak speed is now accurate (I verified this). New, but no conclusion depends on it: `xmax_a` now misses by up to 5 mm on the synthetic reach (4.48 to 5.52 cm against 5.00). Onoff holds under speed (b) as well.
+- **5.** The plane is refit within each fold.
+- **7.** With the block reading, all 912 trials are tested.
+- **8.** The conclusion now says the tests use share reading (a) only.
 
-Under C:
-- Done: spikes between trials, session confounds, divergence robustness.
-- Cannot be settled: whether the horizontal/vertical swap comes from the paper or the conversion, and the paper's trial subsets (912 trials, 2237 held-out).
+All section C items were addressed: electrode groups (2 files only), the delay flag, the block runs, SVMs under O1 b, the split-half noise floor, and the column descriptions.
 
-Still open and bearing on a conclusion:
-- **plane-timecourse:** the record should say the outcome is a judgment beyond the criterion, and should note that both monkeys' times depend on the threshold.
-- **distance-error-and-plane-projection:** the part of the claim about projected error matching the direction errors holds for 1 of 6 rings. The test also compares against unrestricted arc errors, while the paper's Fig 4d inset uses errors within the 4 cm ring's range. The restricted comparison was not run.
-- **pca-variance:** this stays fragile. The outcome depends on how the day's mean is taken (72.8% against 80.5% for R's PC1). The choice is now justified and disclosed, so nothing more is needed beyond the statement already made.
+Remaining that bears on a conclusion: only the arc-error-distance-independent caveats in section 1 (the assumed tuned reading, seed sensitivity, smaller test sets).
+
+**4. Critical findings**
+
+No finding in the attempt record is rated `critical`. None should be: every problem listed is visible in the files' values or descriptions. The dandiset description notes the swapped line axes, and the delays and missing sessions show in the values.
+
+One rating I would change, though it is not critical: finding 3 (Reggie has no trials without a delay) fits `minor` better than `major`. It shows in the values, and no main analysis needs those trials, since the paper discards them.
