@@ -503,6 +503,46 @@ def _ca3_swrs(lfp, mask, c3, mid1, edges, edge, mua, st, meta, rest_bins):
     return d3, rate
 
 
+def _nsite(lfp, s, e, thr5):
+    """Sites whose ripple envelope exceeds the trigger site's 5 SD level during each event, for the
+    16-site noise rule (code getvalidrips.m); each event's sites filtered on a segment padded by
+    250 ms, which the 4th-order filter's impulse response does not outlast."""
+    n = lfp.shape[0]
+    nsite = np.zeros(len(s), int)
+    pad = 250
+    for k, (a, b) in enumerate(zip(s, e)):
+        lo, hi = max(a - pad, 0), min(b + pad, n)
+        seg = bandpass(lfp[lo:hi].astype(float), BANDS["ripple"], axis=0)
+        en = gaussian_filter1d(np.abs(signal.hilbert(seg, axis=0)), 4.0, axis=0, mode="nearest")
+        nsite[k] = int((en[a - lo:max(b - lo, a - lo + 1)].max(0) > thr5).sum())
+    return nsite
+
+
+def _swr_whole(lfp, x, c0):
+    """Variant for the position clock: SWRs over the whole session, with no rest criterion and so
+    no use of position, detected and validated as in rest; length, size, frequency, chains, SW
+    amplitude at site c0 and the rate per 1 min bin."""
+    n = lfp.shape[0]
+    mask = np.ones(n, bool)
+    env, base, sd, s, e, pk, pv, tc = _swr_detect(x, mask)
+    edge = int(0.4 * FS)
+    valid = (_nsite(lfp, s, e, base + 5 * sd) < 16) & (s >= edge) & (e <= n - edge)
+    s, e, pv = s[valid], e[valid], pv[valid]
+    rip = bandpass(x, BANDS["ripple"])
+    ifreq = np.array([np.mean(FS / np.diff(signal.find_peaks(rip[a:b])[0])) if b - a > 5 else np.nan for a, b in zip(s, e)])
+    nxt = np.r_[s[1:], -1]
+    chain = np.where(nxt < 0, np.nan, ((nxt - e) / FS < 0.2).astype(float))
+    df = pd.DataFrame(dict(start=s / FS, length_ms=(e - s).astype(float), size=(pv - base) / sd, ifreq=ifreq, chain=chain))
+    if c0 is not None and len(s):
+        sw = envelope(bandpass(lfp[:, c0].astype(float), BANDS["sw"]))
+        df["sw_amp"] = np.maximum.reduceat(sw, np.c_[s, np.minimum(e, n - 1)].ravel())[::2]
+    else:
+        df["sw_amp"] = np.nan
+    edges = np.r_[np.arange(0, n, 60000), n]
+    rate = pd.DataFrame(dict(rate3=np.histogram(s, edges)[0] / 60.0))
+    return df, rate
+
+
 def _rest(lfp, mua, ts, vel, st, meta):
     n = lfp.shape[0]
     mask = rest_mask(ts, vel, n)
@@ -514,17 +554,7 @@ def _rest(lfp, mua, ts, vel, st, meta):
     trig = st["swr"][0]
     x = lfp[:, trig].astype(float)
     env, base, sd, s, e, pk, pv, tc = _swr_detect(x, mask)
-    # envelopes on every site for the 16-site noise rule (code getvalidrips.m)
-    # (each event's sites filtered on a segment padded by 250 ms, which the 4th-order filter's
-    # impulse response does not outlast)
-    thr5 = base + 5 * sd
-    nsite = np.zeros(len(s), int)
-    pad = 250
-    for k, (a, b) in enumerate(zip(s, e)):
-        lo, hi = max(a - pad, 0), min(b + pad, n)
-        seg = bandpass(lfp[lo:hi].astype(float), BANDS["ripple"], axis=0)
-        en = gaussian_filter1d(np.abs(signal.hilbert(seg, axis=0)), 4.0, axis=0, mode="nearest")
-        nsite[k] = int((en[a - lo:max(b - lo, a - lo + 1)].max(0) > thr5).sum())
+    nsite = _nsite(lfp, s, e, base + 5 * sd)
     edge = int(0.4 * FS)
     ok = mask[s] & mask[np.minimum(e, n - 1)] & (s >= edge) & (e <= n - edge)
     valid = ok & (nsite < 16)
@@ -709,6 +739,7 @@ def _rest(lfp, mua, ts, vel, st, meta):
         df["csd_sink"] = snk
     out["swr"] = df
     meta["n_swr"] = len(df)
+    out["swr_whole"], out["rate_whole"] = _swr_whole(lfp, x, c0 if swamp else None)
     return out
 
 
@@ -1030,9 +1061,8 @@ def cells(df, value, groups, log=False, shift=0.0):
     v = d[value].astype(float)
     if log:
         v = np.log(v + shift)
-    d = d.assign(_v=v)
-    g = d.groupby(["animal", "group", "treat"])["_v"]
-    c = pd.DataFrame(dict(n=g.size(), s1=g.sum(), s2=g.apply(lambda x: (x ** 2).sum()))).reset_index()
+    d = d.assign(_v=v, _v2=v ** 2)
+    c = d.groupby(["animal", "group", "treat"]).agg(n=("_v", "size"), s1=("_v", "sum"), s2=("_v2", "sum")).reset_index()
     c["geno"] = c.group
     return c
 

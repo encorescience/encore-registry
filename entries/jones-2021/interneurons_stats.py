@@ -98,11 +98,14 @@ class Feature:
         return d
 
 
-def _cells(feat, groups, log):
+def _cells(feat, groups, log, shift=None):
+    """Cells of the groups named; the log shift is taken over the feature's rows of every group unless given."""
     d = feat.data()
     if feat.moments:
         return J.cells_from_moments(d, groups, log=log)
-    shift = J.log_shift(d[feat.value].values) if log else 0.0
+    if shift is None:
+        shift = J.log_shift(d[feat.value].values) if log else 0.0
+    shift = shift if log else 0.0
     return J.cells(d, feat.value, groups, log=log, shift=shift)
 
 
@@ -117,17 +120,20 @@ def skew(feat, groups):
 def run_family(features, groups=GROUPS, pairs=PAIRS, readings=("a", "b"), skew_threshold=0.5):
     """Treatment tests per group and genotype tests per pair, for each log reading."""
     rows = []
-    for f in features:
+    for f0 in features:
+        full = f0.data()  # the feature's rows, filtered once
+        shift = None if f0.moments else J.log_shift(full[f0.value].values)  # over every group, as before
         for gset in [[g] for g in groups] + [list(p) for p in pairs]:
-            d = f.data()
-            if d.empty or not d.group.isin(gset).any():
+            d = full[full.group.isin(gset)]
+            if d.empty:
                 continue
             if len(gset) == 2 and not all(d.group.eq(g).any() for g in gset):
                 continue
+            f = Feature(f0.name, d, f0.value, None, f0.moments)
             sk = skew(f, gset)
             for rd in readings:
                 log = (sk > skew_threshold) if rd == "a" else True
-                c = _cells(f, gset, log)
+                c = _cells(f, gset, log, shift)
                 if c.animal.nunique() < 2:
                     continue
                 try:
@@ -143,7 +149,12 @@ def run_family(features, groups=GROUPS, pairs=PAIRS, readings=("a", "b"), skew_t
                                          N=int(c.n.sum()), animals=c.animal.nunique()))
                 except Exception as ex:  # a failed fit is reported, never replaced
                     rows.append(dict(feature=f.name, test="+".join(gset), reading=rd, error=repr(ex)))
-    res = pd.DataFrame(rows)
+    return holm_family(pd.DataFrame(rows))
+
+
+def holm_family(res):
+    """Holm-Bonferroni across the features of a family, per test and log reading."""
+    res = res.copy()
     res["sig"] = False
     for (t, rd), g in res.groupby(["test", "reading"]):
         ok = g.p.notna()
