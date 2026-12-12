@@ -1,0 +1,559 @@
+# Claims for Kanitscheider, Coen-Cagli, Kohn & Pouget (2015), "Measuring Fisher Information
+# Accurately in Correlated Neural Populations", PLoS Comput Biol 11(6) e1004218, on CRCNS infe-1.
+#
+# Provenance: written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"),
+# 2026-12-12, protocol as stated in docs/protocol.md (pilot-20).
+#
+# Text read: the version of record (PMC4451760, open access, Europe PMC full-text XML), main text,
+# Materials and Methods sections 1 to 9, figure legends, and the supplement: S1 Text (synthetic
+# tuning curve model) and the legends of S1 to S7 Fig (pcbi.1004218.s001 to s008). The flattened
+# text in paper/ drops the display equations; they were read from the same Europe PMC XML (Eqs 1
+# to 34). The axes of Fig 6 and Fig 7 (trial grid and units) were read from the published figure
+# images, as the text does not give them. The data descriptor of infe-1 was read only to know
+# which data the archive holds.
+#
+# Code: the paper says "All relevant data and matlab code to reproduce the results of the paper
+# are available through the CRCNS public repository" (Data Availability), doi:10.6080/K0PK0D3B,
+# which is infe-1 itself. The code sits among the dataset's files, which a reader does not open,
+# so it was not read here and no commit applies. By the descriptor it holds the analytical
+# bias-corrected estimators (I, I_shuffle, I_diag, I_cross), decoders with early stopping, ridge
+# regression and variational Bayes, conversion between Fisher information and percent correct,
+# and two scripts, main_CompareEstimators_ModelData.m and main_CompareEstimators_V1Data.m (the
+# latter makes Fig 6). Where a criterion below names a detail as open, the author follows that
+# code when it settles the detail, and says so.
+#
+# Data the paper used.
+# (1) Recordings (Methods section 9): one adult male anesthetized macaque (Macaca fascicularis),
+#     a 10 x 10 Utah array in opercular V1; well-isolated single units and small multi-unit
+#     clusters, together called neurons; 52 units. Stimuli were static sinusoidal gratings, 2 deg
+#     diameter, Michelson contrast 0.25, at orientations offset by -7, 0 and 14 deg from the
+#     population preference, each with pixel noise of SD 0% or 24% of the pixel range: 6
+#     conditions, each shown 900 times for 250 ms, followed by 250 ms gray, in pseudo-random
+#     order. The measured variable is the spike count of each unit per trial. The main count
+#     window is 250 ms; Fig 7C uses windows of 250, 200, 100 and 50 ms starting 30 ms after
+#     stimulus onset. A 7 deg pair is -7 against 0 deg; a 21 deg pair is -7 against 14 deg.
+#     Fig 6: top row 7 deg, bottom row 21 deg; left column no noise, right column noise.
+# (2) Simulations (Methods section 8): N = 50 model neurons (Gabor filters on 32 x 32 Gabor images
+#     with white pixel noise SD 0.2, half-rectified, Poisson), orientations -7 and 0 deg (dtheta =
+#     7 deg), tuning amplitude g = 30 (g = 1 in Fig 7A and 7B), T from 50 to 4000 trials per
+#     stimulus, 200 experiments per T; ground truth from Eqs 32, 33 and 1. The descriptor says
+#     infe-1 holds a synthetic dataset from this model: 50 neurons, two orientations, 100,000
+#     trials per orientation, and the ground-truth information. Fig 3 (populations A and B), Fig
+#     2B-D (other N), Fig 7A-B (g = 1), S1 Text (Von Mises, Gaussian), S6 Fig (Von Mises,
+#     Poisson) use other simulations the descriptor does not list.
+#
+# Method fixed by the paper, for every claim below.
+# - Units. Fisher information is in rad^-2 (Fig 6 and Fig 7 axes), so dtheta is in radians:
+#   7 deg = 0.1222 rad, 21 deg = 0.3665 rad.
+# - Bias-corrected (BC) estimator, Eq 2: I_bc = dmu' S^-1 dmu (2T-N-3)/(2T-2) - 2N/(T dtheta^2),
+#   with dmu = (mu+ - mu-)/dtheta and S = (S+ + S-)/2, the mean of the two unbiased (T-1)
+#   sample covariances (Eq 10). T is the number of trials per stimulus. The naive estimator is
+#   Eq 11 (no correction). I_shuffle, Eq 6: sum_i (dmu_i)^2 / s_i^2 (T-2)/(T-1) - 2N/(T
+#   dtheta^2). I_AB, Eq 28; I_diag, Eq 29, with A the shuffled data and B the original data.
+# - Decoder (Methods section 2): linear decoder trained by gradient descent on squared error,
+#   weights initialized randomly, with early stopping. Data split in three sets of approximately
+#   equal size (training, test, validation); training stops when the test error starts to
+#   increase; information is taken on the validation set with Eq 8 (the "validation set" or
+#   lower bound). The "training set" or upper bound is the same Eq 8 on the training trials.
+#   The decoder's estimate, for errors and MSE, is the validation-set value.
+# - Relative error is sqrt(MSE)/I (Fig 2 legend); MSE is over the experiments at one T.
+# - V1 subsampling (Fig 6 legend): at each T, 100 subsamples of T trials per stimulus drawn
+#   without replacement from the 900; T = 900 uses all trials. Trial grid read from Fig 6 and
+#   Fig 7C: T = 50, 75, 100, 150, 300, 600, 900. Simulation grid read from Fig 7A: 50, 100,
+#   250, 500, 1000, 2500, 4000. Shaded areas (bootstrap SD) are display only.
+#
+# Details the paper leaves open, with the readings each criterion names.
+# - "Asymptotic value" of a V1 condition: (a) the BC estimate at T = 900; (b) the mean of the
+#   decoder's training and validation values at T = 900 (the ground truth used in S4 Fig).
+# - Decoder at T = 900 on all trials: (a) one random split and initialization; (b) the mean over
+#   100 random splits and initializations. Learning rate, initial weight scale and stopping
+#   details are not given; the deposited code settles them if it holds them.
+# - "Within 10% of its asymptotic value with N trials": (a) the mean BC over the 100 subsamples
+#   is within 10% at that T; (b) it is within 10% at that T and at every larger T.
+# - Population-average firing rate R and spikes per neuron per trial: (a) the mean count over
+#   neurons and all trials of both stimuli of the pair; (b) the same for each stimulus apart.
+# - Conversion from Fisher information to percent correct is called "known" and not given:
+#   (a) PC = Phi(dtheta sqrt(I) / 2), the ideal observer of one trial with the criterion at the
+#   midpoint; (b) PC = Phi(dtheta sqrt(I) / sqrt(2)), two-interval forced choice. The deposited
+#   conversion function settles it if present.
+# - Simulation experiments from the deposited synthetic data: (a) 200 experiments, each drawing
+#   T trials per stimulus without replacement from the 100,000; (b) regenerating responses from
+#   the model of Methods section 8. Ground truth for I is the deposited value; ground truth of
+#   I_shuffle and I_diag is not stated to be deposited: (a) from the model's analytical moments
+#   (Eqs 32, 33), (b) from moments of all 100,000 trials.
+#
+# The paper reports no statistical tests; no claim has statistics.
+schema_version: 2
+paper: doi:10.1371/journal.pcbi.1004218
+claims:
+- id: fig6-decoder-gap-7deg
+  statement: In V1 data (7 deg, no noise, 52 units), the decoder's training and validation
+    information diverge at small numbers of trials, and at all 900 trials the gap between them
+    is still 18% of the asymptotic value.
+  source: Results, Evaluations on neural data, paragraph 3; Figure 6 top-left
+  quote: Fig 6 (top-left) shows that the decoder's upper and lower information bounds (obtained
+    from the training and validating sets) diverge for small numbers of trials ... While the gap
+    between the two bounds is much reduced when using all 900 trials, it remains sizeable (18% of
+    the asymptotic value).
+  expected:
+    quantity: (training minus validation information) / asymptotic value, T = 900, 7 deg, no noise
+    value: 18
+    tolerance: 1.8
+    unit: percent
+  criterion: Condition -7 against 0 deg, no pixel noise, 250 ms counts, all 52 units. The early
+    stopping decoder of Methods section 2, on 100 subsamples per T (Fig 6 legend) and on all 900
+    trials. Reproduced when the mean training value exceeds the mean validation value at every T
+    on the grid, the gap shrinks from T = 50 to T = 900, and the T = 900 gap divided by the
+    asymptotic value is within tolerance under one combination of the readings for the
+    asymptotic value (a, b) and for the T = 900 decoder (single run, mean of 100 runs) named in
+    the opening comment. Partially reproduced when the divergence holds and the gap is outside
+    tolerance but between 9% and 95%.
+- id: fig6-bc-100-trials-7deg
+  statement: In the same V1 condition, the bias-corrected estimate is within 10% of its
+    asymptotic value with as few as 100 trials.
+  source: Results, Evaluations on neural data, paragraph 3; Figure 6 top-left
+  quote: In contrast, the information obtained from a bias-corrected estimator is within 10% of its
+    asymptotic value with a little as 100 trials
+  expected:
+    quantity: smallest T on the grid at which the mean BC estimate is within 10% of the asymptote
+    value: 100
+    tolerance: 10
+    unit: trials per stimulus
+  criterion: Eq 2 on 100 subsamples per T. The tolerance of 10 trials allows only T = 100 on the
+    grid (50, 75, 100, 150, ...); reproduced when the smallest such T is 100, under one of the
+    readings of the asymptotic value and of "within 10%" in the opening comment. Partially
+    reproduced when it is 75 or 150.
+- id: fig6-asymptote-between-bounds
+  statement: The asymptotic value of the bias-corrected estimate lies between the decoder's
+    training and validation bounds.
+  source: Results, Evaluations on neural data, paragraph 3; Figure 6
+  quote: Moreover, the asymptotic value lies in between the two bounds from the cross-validated
+    decoder indicating that the bias corrected estimate must be close to the true information
+    value.
+  criterion: For the 7 deg no-noise condition (the paragraph's subject), the BC estimate at T =
+    900 lies strictly between the decoder's validation and training values at T = 900, under
+    either reading of the T = 900 decoder. Reproduced when it holds; the other three conditions
+    of Fig 6 are reported as well.
+- id: fig6-decoder-gap-all-conditions
+  statement: Across the four V1 conditions (7 or 21 deg, with or without pixel noise), the gap
+    between the decoder's training and validation values at 900 trials stays between 9% and 95%
+    of the asymptotic value.
+  source: Results, Evaluations on neural data, paragraph 5; Figure 6
+  quote: Fig 6 shows that the gap between decoder estimates on training and validation sets
+    remained sizeable (between 9% and 95% of the asymptotic value) at 900 trials in all
+    conditions.
+  expected:
+  - quantity: smallest gap over the four conditions
+    value: 9
+    tolerance: 0.9
+    unit: percent of asymptotic value
+  - quantity: largest gap over the four conditions
+    value: 95
+    tolerance: 9.5
+    unit: percent of asymptotic value
+  criterion: For each condition, (training minus validation)/asymptote at T = 900. Reproduced when
+    all four gaps lie in the range widened by 10% of each bound (8.1% to 104.5%) under one
+    combination of readings (asymptotic value a or b; T = 900 decoder single run or mean of
+    100), and the smallest and largest are each within tolerance of 9% and 95%. Partially
+    reproduced when all four lie in the widened range but an end does not match.
+- id: fig6-bc-50-150-trials
+  statement: In all four V1 conditions the bias-corrected estimate reaches within 10% of its
+    asymptotic value with 50 to 150 trials.
+  source: Results, Evaluations on neural data, paragraph 5; Figure 6
+  quote: In contrast, the direct estimator reached within 10% of its asymptotic value, with 50 to
+    150 trials.
+  expected:
+  - quantity: smallest per-condition T at which the mean BC is within 10% of the asymptote
+    value: 50
+    tolerance: 5
+    unit: trials per stimulus
+  - quantity: largest per-condition T at which the mean BC is within 10% of the asymptote
+    value: 150
+    tolerance: 15
+    unit: trials per stimulus
+  criterion: For each condition, the smallest grid T at which the mean BC estimate over 100
+    subsamples is within 10% of the asymptotic value. Reproduced when every condition's T lies
+    in 45 to 165 (the range widened by 10% of each bound), that is, on the grid 50, 75, 100 or
+    150, under one combination of the readings of the asymptotic value and of "within 10%".
+    Not reproduced when any condition needs 300 trials or more.
+- id: fig6-firing-rates
+  statement: Population-average spike counts in the four V1 conditions are 0.7 (7 deg, no
+    noise), 0.7 (21 deg, no noise), 2.2 (7 deg, noise) and 2.1 (21 deg, noise) spikes per trial.
+  source: Figure 6 legend
+  quote: Population-average firing rates were R = 0.7 spikes/trial (top-left); R = 0.7
+    spikes/trial (bottom-left); R = 2.2 spikes/trial (top-right); and R = 2.1 spikes/trial
+    (bottom-right).
+  expected:
+  - quantity: R, 7 deg, no noise
+    value: 0.7
+    tolerance: 0.07
+    unit: spikes per neuron per trial
+  - quantity: R, 21 deg, no noise
+    value: 0.7
+    tolerance: 0.07
+    unit: spikes per neuron per trial
+  - quantity: R, 7 deg, noise
+    value: 2.2
+    tolerance: 0.22
+    unit: spikes per neuron per trial
+  - quantity: R, 21 deg, noise
+    value: 2.1
+    tolerance: 0.21
+    unit: spikes per neuron per trial
+  criterion: 250 ms counts, all 52 units, all 900 trials. R is read as the mean count per neuron
+    per trial (Results, Robustness to deviations from Gaussianity, paragraph 4, gives 0.7 spikes
+    per neuron per trial for the top-left panel), over the two stimuli of the panel (reading a)
+    or per stimulus (reading b). Reproduced when all four values are within tolerance under one
+    reading.
+- id: fig6-percent-correct
+  statement: Converting the bias-corrected estimate at 900 trials to percent correct gives 77%
+    (7 deg, no noise) and 61% (7 deg, noise) and 92% (21 deg, no noise) and 70% (21 deg, noise).
+  source: Figure 6 legend
+  quote: percent correct with 7 deg separation is 77% (top-left) and 61% (top-right), whereas the
+    corresponding values with 21 deg separation are 92% (bottom-left) and 70% (bottom-right).
+  expected:
+  - quantity: percent correct, 7 deg, no noise
+    value: 77
+    tolerance: 7.7
+    unit: percent
+  - quantity: percent correct, 7 deg, noise
+    value: 61
+    tolerance: 6.1
+    unit: percent
+  - quantity: percent correct, 21 deg, no noise
+    value: 92
+    tolerance: 9.2
+    unit: percent
+  - quantity: percent correct, 21 deg, noise
+    value: 70
+    tolerance: 7
+    unit: percent
+  criterion: BC estimate (Eq 2) on all 900 trials of each condition, dtheta in radians,
+    converted with the paper's "known conversion", which the text does not give. Readings (a)
+    PC = Phi(dtheta sqrt(I)/2) and (b) PC = Phi(dtheta sqrt(I)/sqrt(2)); the deposited
+    conversion function settles it if present. Reproduced when all four values are within
+    tolerance under one reading, and the order 21 deg above 7 deg holds in both noise levels.
+- id: s4-mse-cortical
+  statement: Taking the mean of the decoder's two bounds at 900 trials as ground truth, the
+    bias-corrected estimator has a lower mean squared error than the decoder in most V1
+    conditions.
+  source: Results, Evaluations on neural data, paragraph 3; S4 Fig
+  quote: Using the mean between the two bounds for the decoder as ground truth, we also verified
+    that in most conditions the bias-corrected estimator leads to a lower mean squared error
+    ( S4 Fig ).
+  criterion: Ground truth per V1 condition is the arithmetic mean of the decoder's training and
+    validation values at T = 900 (S4 Fig legend). MSE at each grid T over the 100 subsamples,
+    for Eq 2 and for the decoder's validation estimate. "Conditions" can be read as (a) the four
+    stimulus conditions, judged at T = 50 to 600, a condition counting when BC has the lower MSE
+    at most of those T, or (b) all condition and T pairs. Reproduced when, under one reading, BC
+    has the lower MSE in more than half.
+- id: s5-shuffle-diag-cortical
+  statement: In the V1 data, the bias-corrected estimates of I_shuffle and I_diag behave as in
+    the simulations of Figs 4 and 5, converging with fewer trials than the cross-validated
+    decoder.
+  source: Results, Evaluations on neural data, paragraph 5; S5 Fig
+  quote: We compared also the direct and decoding-based estimators of I shuffle and I diag , and
+    found for the cortical data ( S5 Fig ) results analogous to the simulations of Figs 4 and 5
+  criterion: The S5 legend says conventions are as in Fig 5 and does not name the condition; the
+    readings are (a) the 7 deg no-noise condition of Fig 6 top-left, (b) all four conditions.
+    I_shuffle by Eq 6 and by the decoder trained and tested on trials shuffled per neuron within
+    each stimulus; I_diag by Eq 29 and by the decoder trained on shuffled and tested on original
+    trials; 100 subsamples per T. Reproduced when, under one reading, the mean BC estimate of each
+    quantity is within 10% of its T = 900 value by T = 150 while the decoder's training and
+    validation values still differ by more than 10% of that value at T = 150.
+- id: fig7c-50ms-low-counts
+  statement: Shortening the V1 count window to 50 ms reduces the count to 0.07 spikes per neuron
+    per trial (from 0.7 at 250 ms), and 19% of trials have no spike in any neuron (0.07% at 250
+    ms).
+  source: Results, Robustness to deviations from Gaussianity at low spike counts, paragraph 4;
+    Figure 7C
+  quote: For the original observation widow (250ms, top-left panel of Fig 6 ) the average count is
+    0.7 spikes per neuron per trial, which is reduced to 0.07 spikes per neuron per trial for the
+    smallest observation window of 50ms ... (19% of the trials for a 50ms window, compared to
+    0.07% of trials for 250ms window)
+  expected:
+  - quantity: mean count, 50 ms window
+    value: 0.07
+    tolerance: 0.007
+    unit: spikes per neuron per trial
+  - quantity: trials with no spike in any neuron, 50 ms window
+    value: 19
+    tolerance: 1.9
+    unit: percent
+  - quantity: trials with no spike in any neuron, 250 ms window
+    value: 0.07
+    tolerance: 0.007
+    unit: percent
+  criterion: The 7 deg no-noise condition (Fig 7C legend), windows starting 30 ms after onset.
+    Silent trials are counted over (a) the trials of the two stimuli of that condition, or (b)
+    all trials of all conditions. Reproduced when all three values are within tolerance under one
+    reading. Needs spike times or counts for the shorter windows; if the dataset holds only 250
+    ms counts the 50 ms values cannot be tested.
+- id: fig7c-50ms-bc-biased
+  statement: With a 50 ms window the bias-corrected estimator is biased at small numbers of
+    trials, though it remains asymptotically unbiased.
+  source: Results, Robustness to deviations from Gaussianity at low spike counts, paragraph 4;
+    Figure 7C
+  quote: For such a small observation windows we observe that the direct estimator does get biased
+    at small numbers of trials.
+  depends_on:
+  - fig7c-50ms-low-counts
+  criterion: The 7 deg no-noise condition, 50 ms window from 30 ms after onset, 100 subsamples
+    per T. The paper gives no bias threshold; the 10% band the Results use for "within its
+    asymptotic value" is applied. Reproduced when the mean BC estimate at T = 50 differs from the
+    BC estimate at T = 900 by more than 10% of the latter, and the mean BC at T = 600 is within
+    10% of it.
+- id: fig7c-100ms-unbiased-2n
+  statement: With a 100 ms window (0.24 spikes per neuron per trial, 4% silent trials) the
+    bias-corrected estimator is unbiased from about twice as many trials as neurons.
+  source: Results, Robustness to deviations from Gaussianity at low spike counts, paragraph 4;
+    Figure 7C
+  quote: even for a 100ms window (average spike count of 0.24, with 4% silent trials) it is
+    unbiased with as little as T ≥ 2 N .
+  expected:
+  - quantity: mean count, 100 ms window
+    value: 0.24
+    tolerance: 0.024
+    unit: spikes per neuron per trial
+  - quantity: trials with no spike in any neuron, 100 ms window
+    value: 4
+    tolerance: 0.4
+    unit: percent
+  criterion: The 7 deg no-noise condition, 100 ms from 30 ms after onset; silent trials read as
+    in fig7c-50ms-low-counts. With N = 52, 2N = 104; the first grid T at or above it is 150.
+    Reproduced when both values are within tolerance under one reading and the mean BC
+    estimate is within 10% of the T = 900 BC estimate at T = 150 and every larger grid T.
+- id: fig1b-decoder-underestimates
+  statement: In the model (N = 50), the early-stopping decoder's validation estimate underestimates
+    the true information unless the number of trials is much larger than the number of neurons,
+    needing about 25 times as many trials as neurons to reach 90% of the true information.
+  source: Results, Measuring Fisher information with cross-validated decoding, paragraph 2;
+    Figure 1B
+  quote: We see that cross-validated decoding using early stopping underestimates information
+    (dashed line) substantially unless the number of trials is much larger than the number of
+    neurons (e.g., by a factor of 25 to reach 90% of the true information
+  expected:
+    quantity: T/N at which the mean validation estimate reaches 90% of the true information
+    value: 25
+    tolerance: 2.5
+  criterion: Simulated experiments (readings a or b of the opening comment), 200 per T on the
+    grid 50 to 4000. Mean validation estimate over experiments, against the true information.
+    The crossing of 90% is found by linear interpolation in log T between grid points (a
+    standard choice; the paper does not say). Reproduced when the mean validation estimate is
+    below the truth at every T and the crossing T/N is within tolerance. Partially reproduced
+    when it underestimates at every T but the crossing falls outside 22.5 to 27.5.
+- id: fig1c-naive-overestimates
+  statement: The naive direct estimate (Eq 11, empirical tuning and covariance without bias
+    correction) substantially overestimates the true information.
+  source: Results, Measuring Fisher information using direct estimation, paragraph 1; Figure 1C
+  quote: However, this naïve estimate of Fisher information substantially overestimates the true
+    Fisher information ( Fig 1C ).
+  criterion: Simulated experiments, 200 per T. Reproduced when the mean naive estimate exceeds the
+    true information at every T on the grid and the excess decreases as T grows; the size of the
+    excess at T = 50 is reported, and its agreement with Eq 12's expectation ((2T-2)/(2T-N-3)
+    times (I + 2N/(T dtheta^2))) is shown.
+- id: fig1d-bc-unbiased
+  statement: The bias-corrected estimator closely approximates the true information, even for
+    small numbers of trials, and is on average unbiased; its variance grows as trials decrease.
+  source: Results, Measuring Fisher information using direct estimation, paragraph 5; Figure 1D
+  quote: It closely approximates the true information, even for small numbers of trials, and is on
+    average unbiased. As expected, the variance of the estimate increases as the number of trials
+    decreases.
+  criterion: Simulated experiments, 200 per T, Eq 2. The paper gives no test of unbiasedness.
+    Readings (a) the mean over experiments is within two standard errors (SD/sqrt(200)) of the
+    true information at every T; (b) it is within 10% of the truth at every T (the band of the
+    paper's V1 comparisons). The paper says its model's ground truth is approximate because of
+    rectification (Methods section 8), so reproduced when (b) holds, with (a) reported, and the
+    SD across experiments decreases with T.
+- id: fig2a-relative-error-250
+  statement: With 250 trials, the bias-corrected estimate has a relative error of 11% against 24%
+    for the decoder, and the decoder needs 1000 trials to match the bias-corrected accuracy at 250.
+  source: Results, Measuring Fisher information using direct estimation, paragraph 5; Figure 2A
+  quote: For instance, with 250 trials, the bias-corrected estimate is within 11% of the true
+    information while the decoder estimate is within 24%. To achieve the same level of accuracy
+    as the bias-corrected method for 250 trials, the decoder estimate requires 1000 trials.
+  depends_on:
+  - fig1b-decoder-underestimates
+  - fig1d-bc-unbiased
+  expected:
+  - quantity: BC relative error, T = 250
+    value: 11
+    tolerance: 1.1
+    unit: percent
+  - quantity: decoder relative error, T = 250
+    value: 24
+    tolerance: 2.4
+    unit: percent
+  - quantity: T at which the decoder relative error equals the BC relative error at T = 250
+    value: 1000
+    tolerance: 100
+    unit: trials per stimulus
+  criterion: Relative error sqrt(MSE)/I (Fig 2 legend) over 200 simulated experiments, decoder
+    estimate from the validation set. The decoder's matching T is found by linear interpolation
+    in log T on the grid (standard choice). Reproduced when all three are within tolerance.
+- id: fig2a-bc-better-all-t
+  statement: For every number of trials above the number of neurons, the direct estimator has a
+    lower error than the decoder.
+  source: Results, Measuring Fisher information using direct estimation, paragraph 5; Figure 2A
+  quote: For all simulations illustrated ( T > N ), the direct estimator is more reliable than the
+    decoding estimate.
+  criterion: MSE over 200 simulated experiments at each grid T above 50 (100 to 4000), Eq 2
+    against the decoder's validation estimate. Reproduced when BC has the lower MSE at every such
+    T.
+- id: fig2bcd-population-size
+  statement: The advantage of the bias-corrected estimator over decoding is roughly independent of
+    population size and grows with trials from T = N to T = 5N; for (N+5)/2 < T < N it can be
+    less accurate than decoding.
+  source: Results, Measuring Fisher information using direct estimation, paragraph 5; Figure 2B-D
+  quote: Fig 2B shows that the improvement of the bias-corrected estimator over decoding is roughly
+    independent of the population size, and increases with the number of trials between T = N
+    and T = 5 N . For a smaller number of trials, in the range ( N + 5) / 2 < T < N , the
+    bias-corrected estimator can be calculated but it may be less accurate than the decoding
+    estimate ( Fig 2C and 2D ).
+  criterion: Needs simulations of the Methods section 8 model at several N (the population sizes
+    of Fig 2B are not given in the text) with T = N, 2N, 5N and T below N; the deposited synthetic
+    data have N = 50 only. Reproduced when the ratio of decoder to BC relative error at T = 5N
+    exceeds that at T = N for every N tested, varies across N by less than it varies across T/N,
+    and at least one T below N has the decoder more accurate.
+- id: fig3-crossed-information
+  statement: For a decoder trained on population A and tested on population B (N = 50), the
+    bias-corrected estimator of I_AB is more reliable than decoding once T is at least 5N.
+  source: Results, Assessing context-dependent encoding and decoding, paragraph 4; Figure 3
+  quote: In Fig 3 we show that, for N = 50, as soon as T ≥ 5 N , the direct estimator is more
+    reliable than the decoding estimate.
+  criterion: Simulations of populations A (Table 2) and B (sigma = P/8, lambda = P/3), Methods
+    section 8; these are not among the deposited data by the descriptor. Eq 28 against a decoder
+    trained on A and tested on B, 200 experiments per T. Reproduced when BC has the lower MSE at
+    every grid T at or above 250 and the decoder has the lower MSE at some T below 250.
+- id: fig4-ishuffle
+  statement: For I_shuffle (N = 50), the direct estimator is more reliable than decoding for T > N,
+    and below 1000 trials its advantage is larger than for I in Fig 2A.
+  source: Results, Directly measuring the impact of correlations on encoding and decoding,
+    paragraph 3; Figure 4
+  quote: With N = 50 neurons, for T > N , the direct estimator is more reliable than the decoding
+    estimate, and for small numbers of trials ( T < 1000) the gap between the decoder and the
+    direct estimator is even larger than in Fig 2A .
+  criterion: Simulated experiments, 200 per T. Eq 6 against a decoder trained and tested on data
+    shuffled across trials per neuron within each stimulus; truth for I_shuffle by the readings
+    of the opening comment. "Gap" is read as the ratio of decoder to BC MSE. Reproduced when BC
+    has the lower MSE at every grid T from 100 to 4000 and the ratio for I_shuffle exceeds the
+    ratio for I at every grid T below 1000.
+- id: fig5-idiag
+  statement: For I_diag the direct estimator is more reliable than decoding for T at least 2N, and
+    at T = 1000 its relative error (6%) matches those for I (6%) and I_shuffle (5%).
+  source: Results, Directly measuring the impact of correlations on encoding and decoding,
+    paragraph 5; Figure 5
+  quote: In Fig 5 , we show the comparison for I diag and find that the direct estimator is more
+    reliable than the cross-validated decoder for T ≥ 2 N ... Note that the accuracy of the
+    estimator for I diag (relative error of 6% compared to ground truth, for T = 1000) is
+    comparable to those for I (namely the information in the original data; relative error of 6%
+    for T = 1000) and I shuffle (relative error of 5% for T = 1000)
+  expected:
+  - quantity: BC relative error for I_diag, T = 1000
+    value: 6
+    tolerance: 0.6
+    unit: percent
+  - quantity: BC relative error for I, T = 1000
+    value: 6
+    tolerance: 0.6
+    unit: percent
+  - quantity: BC relative error for I_shuffle, T = 1000
+    value: 5
+    tolerance: 0.5
+    unit: percent
+  criterion: Simulated experiments, 200 per T. Eq 29 for I_diag against a decoder trained on
+    shuffled and tested on original data; truth for I_diag and I_shuffle by the readings of the
+    opening comment. Reproduced when BC has the lower MSE at every grid T at or above 100 and the
+    three relative errors are within tolerance under one reading of the truth.
+- id: fig7ab-low-counts-model
+  statement: With tuning amplitude g = 1 (0.8 spikes per neuron per trial, against 11.3 at g =
+    30), the direct estimator is more reliable than decoding once T is at least 3N.
+  source: Results, Robustness to deviations from Gaussianity at low spike counts, paragraph 3;
+    Figure 7A-B
+  quote: except for the average tuning amplitude, which we set to g = 1 instead of g = 30,
+    corresponding to 0.8 spikes per neuron per trial (compared to 11.3 spikes per neuron per trial
+    in Fig 2A ) ... We find that as soon as T ≥ 3 N , the direct estimator is more reliable than
+    the decoding estimate.
+  expected:
+  - quantity: mean count, g = 30 model
+    value: 11.3
+    tolerance: 1.13
+    unit: spikes per neuron per trial
+  - quantity: mean count, g = 1 model
+    value: 0.8
+    tolerance: 0.08
+    unit: spikes per neuron per trial
+  criterion: The g = 30 count can be taken from the deposited synthetic data (mean over neurons,
+    trials and both stimuli). The g = 1 model is not deposited by the descriptor and must be
+    simulated; its ground truth is the estimate from T = 100,000 trials (Results, same
+    paragraph). Reproduced when both counts are within tolerance and BC has the lower MSE at
+    every grid T at or above 150, with the decoder lower at some T below 150. Partially
+    reproduced when only the g = 30 count can be tested and it matches.
+- id: s1-variance-formula
+  statement: The analytical variance of the bias-corrected estimator (Eq 19) matches its empirical
+    variance across simulated experiments.
+  source: Results, Measuring Fisher information using direct estimation, paragraph 4; Methods
+    section 8, last paragraph; S1 Fig
+  quote: Specifically, the direct estimator bias and variance were exactly predicted by Eq ( 2 )
+    and Eq ( 19 ), respectively ( S1 Fig and S3 Fig ).
+  criterion: S1 Text model (Von Mises tuning, Gaussian responses, limited-range correlations, c0
+    = 0.2), N = 100, 1000 experiments, T = 200; not among the deposited data. Parameters other than
+    those stated (tuning width, amplitude distribution, dtheta) are not given and are open.
+    Reproduced when the empirical variance is within 10% of Eq 19 at T = 200 and the mean
+    relative difference is centered near 0.
+- id: s2-ishuffle-population-size
+  statement: For I_shuffle the decoder's error grows with population size (N = 50 to 250) while
+    the direct estimator's error falls.
+  source: Results, Directly measuring the impact of correlations on encoding and decoding,
+    paragraph 3; S2 Fig
+  quote: Furthermore, this weakness of decoding methods becomes even more apparent in large
+    populations, leading to larger estimation errors for I shuffle in large than small
+    populations. Conversely, the error of the direct estimator of I shuffle decreases in larger
+    populations ( S2 Fig ).
+  criterion: The model of Methods section 8 at N = 50 and N = 250; N = 250 is not deposited.
+    Relative error for I_shuffle at matched T. Reproduced when at most grid T the decoder's
+    relative error is larger at N = 250 than at N = 50 and the BC relative error is smaller.
+- id: s3-unbiased-other-model
+  statement: In the S1 Text model, with a larger gap between I and I_diag, the direct estimators
+    of I, I_shuffle and I_diag are all unbiased.
+  source: Results, Directly measuring the impact of correlations on encoding and decoding,
+    paragraph 5; S3 Fig
+  quote: We therefore repeated the analysis using a different model of noise correlations [ 12 ](
+    S1 Text ), one which produces a larger gap between I and I diag , and found similar results (
+    S3 Fig ).
+  criterion: S1 Text model, N = 100, 1000 experiments, T = 200, not deposited. Reproduced when the
+    mean of each estimator (Eqs 2, 6, 29) is within two standard errors of its exact value and
+    I_diag is smaller than I.
+- id: s6-von-mises-poisson
+  statement: In a model with Von Mises tuning and independent Poisson variability at low spike
+    counts, the direct estimator again outperforms decoding as in Fig 7A-B.
+  source: Results, Robustness to deviations from Gaussianity at low spike counts, paragraph 3;
+    S6 Fig
+  quote: Similar results are obtained for a model of Von Mises tuning curves and independent
+    Poisson variability, in which the ground truth can be calculated ( S6 Fig ).
+  criterion: Model not deposited; N = 50 with counts matched to Fig 7A-B (0.8 spikes per neuron
+    per trial); tuning parameters otherwise open. Reproduced when BC has the lower MSE at every
+    grid T at or above 150.
+- id: s7-other-decoders
+  statement: Variational Bayes and L2-regularized leave-one-out decoders are not systematically
+    better than early stopping; all three are worse than the bias-corrected estimator and take 1
+    to 4 orders of magnitude longer to run.
+  source: Discussion, paragraph 3; S7 Fig
+  quote: We found that the performance of these alternative decoding methods was not
+    systematically better than early stopping ( S7 Fig ). All three decoding methods performed
+    significantly worse than the bias-corrected estimator and had run times between 1 and 4
+    orders of magnitude larger than the bias-corrected estimator ( S7 Fig ).
+  expected:
+  - quantity: smallest log10 ratio of decoder run time to BC run time, over the three decoders
+    value: 1
+    tolerance: 0.1
+  - quantity: largest log10 ratio of decoder run time to BC run time, over the three decoders
+    value: 4
+    tolerance: 0.4
+  criterion: Model of Methods section 8, N = 50, simulated experiments; LOOCV with ridge parameter
+    0.1 (S7 legend); variational Bayes logistic regression (deposited code, per the descriptor).
+    No test is given for "significantly worse"; read as a higher MSE at every grid T. The
+    expected range 1 to 4 orders is widened by 10% of each bound (0.9 to 4.4). Run times depend
+    on hardware; reproduced when every decoder's MSE exceeds BC's at every grid T, no
+    alternative decoder has the lower MSE than early stopping at every T, and each decoder's run
+    time ratio lies in 0.9 to 4.4 orders of magnitude.
