@@ -13,10 +13,10 @@ the neural claims are blocked.
 |---|---|
 | 459 courtship sessions, 75 control, counts per LC type | Reproduced |
 | About 70% courtship frames in controls, 42% for LC9 | Not reproduced |
-| Silencing LC10a or LC9 raises male-female distance, LC6 or LC26 lowers it | Partially reproduced |
+| Silencing LC10a or LC9 raises male-female distance, LC6 or LC26 lowers it | Partially reproduced (assumes the median as test statistic) |
 | LC10a +1.03 mm and LC6 -2.15 mm, the largest changes | Not reproduced |
 | Blinding raises distance by 4.80 mm | Blocked: sessions not in the dandiset |
-| Six LC types raise the proportion of sine song | Partially reproduced |
+| Six LC types raise the proportion of sine song | Partially reproduced (with the mean as test statistic, seed sensitive) |
 | LC10a and LC9 sing less of all three song types | Reproduced |
 | LC9, LC10a, LC10ad and LC21 have the female in front less | Reproduced |
 | 2017 and 2021 controls differ only in Pfast song | Reproduced (assumes the mean as test statistic) |
@@ -42,6 +42,10 @@ the neural claims are blocked.
 | Connectome sharing (FlyWire 630) | Blocked: not attempted |
 | Knockout training recovers silenced units in linear-network simulations | Not reproduced (seed sensitive) |
 
+The paper does not name the statistic of its permutation tests. No single statistic makes all three
+behavioural outcomes above hold: with the difference of means the distance claim is not reproduced, and
+with the difference of medians the sine claim and the 2017 against 2021 claim are not.
+
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
 
@@ -49,14 +53,15 @@ The attempt record, with the reasons and the differences from the paper's method
 [`attempts/cowley-2024-02.yaml`](../../attempts/cowley-2024-02.yaml).
 
 - `01_behaviour_and_data.ipynb`: the data check, the findings about the files and the behavioural
-  claims. About seven minutes.
+  claims. Four to six minutes.
 - `02_networks_on_courtship.ipynb`: the released networks on the dataset's reconstructed visual
-  input. About 45 minutes, most of it running 30 networks and drawing two further sets of test windows.
+  input. 50 to 55 minutes in the two complete runs, most of it running 30 networks and drawing two
+  further sets of test windows.
 - `03_networks_on_simple_stimuli.ipynb`: the networks on the repository's simple sequences and a
-  bank of 125,000 static images drawn by the repository's procedure. About 30 minutes, most of it
-  drawing the images.
+  bank of 125,000 static images drawn by the repository's procedure, at two size scales. 30 to 47
+  minutes, most of it drawing the images and running the networks on them.
 - `04_knockout_simulations.ipynb`: the paper's linear-network simulation scripts under ten seeds.
-  About ten minutes.
+  12 to 17 minutes.
 - `cowley.py`: loading, the courtship-frame criteria, the permutation tests, and the network
   evaluated from its weights file (the `.keras` files were written by Keras 2 and do not load in
   Keras 3).

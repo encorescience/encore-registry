@@ -62,6 +62,7 @@ outcomes:
     to the female's thorax (claims file, shared detail C).
 - claim: fig1e-distance-changes
   outcome: partially_reproduced
+  assumed: true
   notebook: 01_behaviour_and_data.ipynb
   output: claim:fig1e-distance-changes
   notes: With the difference of medians (reading T b), LC10a (+1.90 mm, p = 0.010), LC6 (-1.80, p = 0.004)
@@ -72,8 +73,11 @@ outcomes:
     each time (LC9 p 0.055 to 0.066); the mean reading gives none, LC26, or LC6 and LC26. Head-to-head
     distance gives the same with medians.
   deviations:
-  - The paper does not name the permutation test statistic; both readings of the claims file (difference
-    of means, of medians) are run, and the outcome is the better of the two, as the claims file allows.
+  - Assumed the difference of medians as the test statistic. The paper does not name it; both readings
+    of the claims file (difference of means, of medians) are run, and the outcome rests on medians. With
+    means the claim is not reproduced. The paper used one statistic for all its permutation tests, and
+    no single statistic makes this claim, fig1e-sine-proportion and extfig1g-control-years all hold; with
+    means this claim fails, with medians the other two fail.
 - claim: extfig1c-distance-values
   outcome: not_reproduced
   notebook: 01_behaviour_and_data.ipynb
@@ -106,7 +110,9 @@ outcomes:
     depends on the seed. With the difference of medians none is significant. Readings a and b of the ratio
     are identical because song types never overlap in a frame.
   deviations:
-  - The permutation statistic is not named in the paper; both readings are run.
+  - The permutation statistic is not named in the paper; both readings are run, and the criterion takes
+    the outcome under one reading. The outcome holds only with the difference of means, while fig1e-distance-changes
+    holds in part only with medians (see its deviation).
 - claim: extfig1f-lc10a-lc9-less-song
   outcome: reproduced
   notebook: 01_behaviour_and_data.ipynb
@@ -163,11 +169,11 @@ outcomes:
     0.041).'
   deviations:
   - Test frames are four 3-s windows of courtship frames per session, drawn at random within one image
-    chunk (164,880 target frames, 2.6 min per LC type and 14.8 min for control), where the paper drew
+    chunk (164,880 target frames, 2.6 to 4.8 min per LC type and 14.8 min for control), where the paper drew
     15 min per type. Most were training frames for the released weights (claims file, shared detail S,
     reading a); retraining on a new split (reading b) was not run.
   - The network is evaluated from its weights file in numpy and Keras 3, since the released .keras files
-    were written by Keras 2 and do not load; the two evaluations agree to 3e-6.
+    were written by Keras 2 and do not load; the two evaluations differ by at most 4.1e-6.
   - The seed check redraws half of the windows (five seeds), and two whole new draws are run (another
     chunk of each session, and courtship reading b), each with its own generator (the claim's seed plus
     1 and plus 2).
@@ -212,8 +218,8 @@ outcomes:
   notebook: 01_behaviour_and_data.ipynb
   output: finding-imaging-unlabelled
   notes: The 36 imaging files come from 27 subject ids, which are recording dates (19 with one file, 7
-    with two, 1 with three). No file names the LC type imaged; the subject description is the same generic
-    text in every file. The count per LC type cannot be made, and 36 files do not match the paper's 25
+    with two, 1 with three). No file names the LC type imaged; the subject description is one text, of
+    915 characters, in all 36 files. The count per LC type cannot be made, and 36 files do not match the paper's 25
     flies without a mapping. Across all 36 files there is no subject genotype, the experiment description
     is the same generic text, the imaging plane location is "Central Brain, Optical Glomeruli" in every
     file, and the dF/F traces are sampled at 30 Hz in 108 to 173 segments.
@@ -314,8 +320,9 @@ outcomes:
   notes: The last three units of the forward-velocity order are LC6, LC4 and LC21, not LC13 and LC22.
     Under reading a (negative changes set to 1) two of six parts hold (LC10a contributes to sine song;
     22 units contribute to two or more outputs); under reading b one holds (LC10a to sine). LC31 does
-    not contribute to all three song outputs, LC22 not to forward velocity and Pfast, LC13 not to angular
-    velocity or sine song.
+    not contribute to all three song outputs, and LC22 not to forward velocity and Pfast. LC13 does not
+    contribute to angular velocity (0.04); its sine change is negative (-0.14), so it contributes to sine
+    song under reading a and not under reading b, and the LC13 part fails under both.
   deviations:
   - A unit's contribution is read as the cumulative normalized change at the CLIP step where it is inactivated,
     as the Methods define the change for K inactivated units; the paper does not say how a per-unit value
@@ -435,7 +442,7 @@ findings:
   notebook: 01_behaviour_and_data.ipynb
   output: finding-imaging-unlabelled
   statement: The 36 two-photon imaging files do not say which LC type was imaged (no genotype; the subject
-    description is the same text in every file), and hold no record of when each stimulus was shown; the
+    description is one text, the same in all 36 files), and hold no record of when each stimulus was shown; the
     32 stimulus image series in each file are templates that all start at time 0 at 30 Hz, with no timestamps
     or intervals, and the dF/F trace is split into 108 to 173 segments without labels. The dF/F is sampled
     at 30 Hz, where the paper imaged at 50 Hz. Subject ids are recording dates (27 for 36 files, where
@@ -451,18 +458,20 @@ findings:
   severity: minor
   notebook: 01_behaviour_and_data.ipynb
   output: finding-song-label-rate
-  statement: The song-label series states a rate of 30 Hz but holds about two labels per behaviour frame
-    (60 Hz, every second label agreeing with the 30 Hz song bits at 0.98 to 0.998), and in 108 sessions
-    it runs on past the end of the tracks, to 23.6 times their length. Its description says NaN marks
-    copulation, but the series is int64.
+  statement: The song-label series states a rate of 30 Hz but holds two labels per behaviour frame in
+    most sessions (median 2.001; 60 Hz). In the one session compared, every second label agrees with the
+    30 Hz song bits at 0.98 to 0.998. In 108 sessions the series holds more than 2.1 labels per behaviour
+    frame, up to 23.6, so at 60 Hz it runs on past the end of the tracks, to about 11.8 times their duration.
+    Its description says NaN marks copulation, but the series is int64.
 - kind: other
   about: data
   severity: minor
   notebook: 01_behaviour_and_data.ipynb
   output: finding-angular-jumps
-  statement: The male angular velocity series reaches about 180 degrees per bin (5,390 deg/s) in 449 of
-    459 sessions, a median of 0.04% of frames per session, consistent with head and tail swaps in the
-    tracking. These frames raise the mean absolute angular velocity, and the files do not mark them.
+  statement: The male angular velocity series exceeds 90 degrees per bin in 449 of 459 sessions, in a
+    median of 0.04% of frames per session, and reaches 179.7 degrees per bin (5,390 deg/s); the median
+    per-session maximum is 5,378 deg/s and the smallest 832 deg/s. This is consistent with head and tail
+    swaps in the tracking. These frames raise the mean absolute angular velocity, and the files do not mark them.
 - kind: methods_unavailable
   statement: Questions for the paper's authors. (1) Which statistic did the permutation tests use, the
     difference of means or of medians? With medians, LC10a, LC6 and LC26 differ in male-female distance
@@ -490,9 +499,10 @@ verifications:
     units that work. B10 (extfig1b readings a and b identical), already stated in the deviation; not a
     misreading of the paper, so not asked. B11 (helpers correct), no change. Cell numbers in the reasons
     refer to the round-1 notebooks; cells were added since (notebook 01 cell 16, notebook 02 cell 8, notebook
-    03 cells 26 and 29 and a fig5bc section). The re-run of this revision ran notebooks 01 to 03 and was
-    stopped by the time limit during notebook 04, whose code did not change; notebook 02 took 64 min in
-    that run.
+    03 cells 26 and 29 and a fig5bc section). The author's own re-run in that revision ran notebooks 01
+    to 03 and was stopped by the command time limit during notebook 04, whose code did not change (notebook
+    02 took 64 min in that run); the executed copies given to round 2 come from a later complete run, in
+    which notebook 02 took 55 min and notebook 04 ran to completion in 17 min.
   results:
   - claim: methods-courtship-sessions
     agrees: true
@@ -583,7 +593,7 @@ verifications:
   - claim: extfig8a-reliable-combinations
     agrees: true
     outcome: blocked
-    reason: Needs the LC type per file (absent).
+    reason: Needs the LC type per file (absent). Not attempted in any notebook.
   - claim: fig2-artificial-responses
     agrees: true
     outcome: blocked
@@ -691,3 +701,204 @@ verifications:
     reason: 'NB04 cell 4: the criterion holds for 1 of 10 seeds. The KO-better parts hold in nearly every
       seed. The failing part is units 9 to 16 below 0.3 for both (KO maximum 0.22 to 0.75).'
     response: 'Changed to not reproduced: the criterion names no partial case.'
+- date: '2026-12-12'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: 'Round 2. The full executed notebooks of the complete run of 2026-12-12, 08:02 to 10:05, the helper
+    module, the claims file and the attempt record, with the paper. Report in transcripts/cowley-2024/verifier-2-report.md.
+    Points without a claim of their own, with the response. Sentences the numbers do not support: notebook
+    01 cell 4 (position range, now 2.1 to 42.8) and cell 17 (speed criterion, now 2.0 to 13.8%); notebook 02
+    cell 0 and the Summary (test minutes, now 2.6 to 4.8 min per LC type, with every type printed in cell 3)
+    and cell 29 (LC13); notebook 03 cell 22 (12 pairs); the record''s fig1f deviation (4.1e-6); finding-song-label-rate
+    (two labels per frame, about 11.8 times the track duration at 60 Hz, agreement shown in one session); finding-angular-jumps
+    (449 sessions have a frame above 90 degrees per bin; smallest per-session maximum 832 deg/s); the subject
+    description (notebook 01 cell 11 now prints one distinct text over 36 files); the round-1 note on the run
+    (corrected: the author''s own run was stopped in notebook 04, the copies reviewed come from a later complete
+    run); and the README run times, now given from both complete runs. The extfig8a round-1 reason now includes
+    the omitted "Not attempted in any notebook". The final re-run of this revision (python tools/entry.py all) passed:
+    notebook 01 341 s, 02 3,100 s, 03 1,933 s, 04 716 s, with every number the conclusions use unchanged. No
+    finding is rated critical; the verifier would keep every current rating.'
+  results:
+  - claim: methods-courtship-sessions
+    agrees: true
+    outcome: reproduced
+    reason: Agrees; the outcome matches its criterion and the printed numbers.
+    response: 'Corrected the data check (notebook 01 cell 4): positions run from 2.1 to 42.8.'
+  - claim: methods-courtship-frames
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees; the per-criterion courtship shares asked for are in NB01 cell 16.
+    response: 'Corrected the notebook 01 conclusion (cell 17): the speed criterion admits 2.0% (LC21) to 13.8%
+      (LPLC2) of a type''s frames.'
+  - claim: fig1e-distance-changes
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees with the outcome, but it rests on the difference of medians without being marked as assumed.
+      Under means none of the four named types is significant (NB01 cell 19), which is not reproduced. The
+      criterion does not say "under one reading"; only the sine criterion does. The paper used one statistic
+      for all these tests; under means alone fig1e becomes not reproduced, under medians alone the sine claim
+      and extfig1g do. fig1e should be marked assumed, and the record and README should say the three behavioural
+      outcomes cannot all hold under one statistic.
+    response: Marked assumed (difference of medians). The deviation, the conclusion in notebook 01 (cell 20),
+      the notebook's Summary and the README now say that with means this claim is not reproduced and that no
+      single statistic makes this claim, fig1e-sine-proportion and extfig1g-control-years all hold. Outcome
+      unchanged. Question (1) to the paper's authors in the findings already asks which statistic was used;
+      the same point is asked of a reader in questions/cowley-2024.yaml.
+  - claim: extfig1c-distance-values
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Now not reproduced, which is right: the criterion has no partial case.'
+  - claim: extfig1c-blind-larger
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked by other, not data missing, is accepted: ref. 9 names a Princeton DataSpace deposit that
+      the attempt did not check.'
+  - claim: fig1e-sine-proportion
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees; the outcome rests on means, and under medians it is 0 of 6 (NB01 cell 23).
+    response: The deviation, the Summary of notebook 01 and the README now say the outcome holds only with
+      means, against medians for fig1e-distance-changes. Not marked assumed, since its criterion takes the
+      outcome under one reading. Outcome unchanged.
+  - claim: extfig1f-lc10a-lc9-less-song
+    agrees: true
+    outcome: reproduced
+    reason: Agrees; the outcome matches its criterion and the printed numbers.
+  - claim: extfig1b-female-in-front
+    agrees: true
+    outcome: reproduced
+    reason: Agrees; the outcome matches its criterion and the printed numbers.
+  - claim: extfig1g-control-years
+    agrees: true
+    outcome: reproduced
+    reason: Agrees; the assumption (difference of means) is stated in the deviations and in NB01 cell 30 and
+      is reasonable on its own. Under medians it would not be reproduced (NB01 cell 29, Pfast p = 0.082).
+  - claim: fig1f-behaviour-prediction
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Agrees. B1 and B2 are resolved (NB02 cell 8): without the 75 wrap frames angular R2 is 0.121,
+      still below 0.135, and no fresh draw reaches 0.45 forward. Retraining on a new split (reading S b) was
+      not run; since the test frames were mostly training frames this would be expected to raise R2 if anything,
+      so the outcome looks sound, but it is still untested.'
+    response: 'Corrected the deviation: 2.6 to 4.8 min per LC type (notebook 02 cell 3 now prints the minutes
+      of every type), and the numpy and Keras evaluations differ by at most 4.1e-6. Retraining on a new split
+      was not run: it means training the 1-to-1 network with knockout as the Methods describe, beyond what
+      this revision could run. Outcome unchanged.'
+  - claim: fig1gh-mean-change-prediction
+    agrees: true
+    outcome: reproduced
+    reason: Agrees; the outcome matches its criterion and the printed numbers.
+  - claim: extfig4d-ko-beats-do-nok-means
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees; the outcome matches its criterion and the printed numbers.
+  - claim: extfig3d-ko-vs-do-nok-runs
+    agrees: true
+    outcome: reproduced
+    reason: Agrees; the outcome matches its criterion and the printed numbers.
+  - claim: methods-imaging-flies
+    agrees: true
+    outcome: blocked
+    reason: 'Agrees. B3 resolved: NB01 cell 11 prints all 32 stimulus series, all start at 0 with no timestamps
+      or intervals, and genotype is empty in all 36 files.'
+    response: Notebook 01 cell 11 now also prints the number of distinct subject description texts (1 over
+      36 files), which supports the sentence in the notes and in the imaging finding.
+  - claim: extfig8a-reliable-combinations
+    agrees: true
+    outcome: blocked
+    reason: Agrees; the outcome matches its criterion and the printed numbers.
+  - claim: fig2-artificial-responses
+    agrees: true
+    outcome: blocked
+    reason: Agrees; the outcome matches its criterion and the printed numbers.
+  - claim: fig2e-noise-corrected-r2
+    agrees: true
+    outcome: blocked
+    reason: Agrees; the outcome matches its criterion and the printed numbers.
+  - claim: fig2e-ko-beats-other-networks
+    agrees: true
+    outcome: blocked
+    reason: Agrees; the outcome matches its criterion and the printed numbers.
+  - claim: extfig8b-all-runs
+    agrees: true
+    outcome: blocked
+    reason: Agrees; the outcome matches its criterion and the printed numbers.
+  - claim: extfig8d-linear-mapping
+    agrees: true
+    outcome: blocked
+    reason: Agrees; the outcome matches its criterion and the printed numbers.
+  - claim: extfig6d-neural-consistency
+    agrees: true
+    outcome: reproduced
+    reason: Agrees; reproduced but fragile. Vary position against noKO gives p = 0.048, and seed +2000 gives
+      2 of 3; the record marks it seed_sensitive.
+  - claim: extfig5c-behaviour-consistency
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees; the outcome matches its criterion and the printed numbers.
+    response: 'Corrected the notebook 03 conclusion (cell 22) to 12 pairs: the forward-velocity and three song
+      outputs on all three sequences.'
+  - claim: fig3a-units-respond
+    agrees: true
+    outcome: reproduced
+    reason: 'Agrees with the outcome as tested. B9 stays open: reading b (nonzero variance) cannot fail, and
+      under reading a position (10) and rotation (11) fall short; the attempt deferred this to its questions
+      file.'
+    response: No change; the question to a reader stays in questions/cowley-2024.yaml.
+  - claim: fig3b-no-single-unit-code
+    agrees: true
+    outcome: reproduced
+    reason: Agrees; the outcome matches its criterion and the printed numbers.
+  - claim: extfig11-one-hot
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees; the outcome matches its criterion and the printed numbers.
+  - claim: fig4-single-inactivation-small
+    agrees: true
+    outcome: reproduced
+    reason: Agrees; the outcome matches its criterion and the printed numbers.
+  - claim: fig4bc-clip-contributors
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees; the outcome matches its criterion and the printed numbers.
+    response: 'Corrected the notes and the notebook 02 conclusion: LC13 does not contribute to angular velocity
+      (0.04) under either reading; its sine change is -0.14, so it contributes to sine under reading a and
+      not under reading b. The LC13 part fails either way. Outcome unchanged.'
+  - claim: fig3g-size-encoders
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees; the outcome matches its criterion and the printed numbers.
+  - claim: fig3g-distributed-code
+    agrees: true
+    outcome: reproduced
+    reason: Agrees; the outcome matches its criterion and the printed numbers.
+  - claim: fig4d-size-forward-sufficient-necessary
+    agrees: true
+    outcome: reproduced
+    reason: Agrees; the outcome matches its criterion and the printed numbers.
+  - claim: fig4e-pslow-all-but-two
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees; the outcome matches its criterion and the printed numbers.
+  - claim: fig4f-simple-stimuli-contributors
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees; the outcome matches its criterion and the printed numbers.
+  - claim: fig3e-variance-decomposition
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Now not reproduced, which is right: the criterion has no partial case. Both size scales are run
+      (NB03 cells 26 and 29) and both fail; the 2x scale gives an interaction share of 44.5%.'
+  - claim: fig3d-tuning-examples
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees; under the other size scale (NB03 cell 29) none of the three examples holds either.
+  - claim: fig5bc-connectome-sharing
+    agrees: true
+    outcome: blocked
+    reason: Agrees; NB03 cell 31 now has a section saying it was not attempted and why (B4 resolved).
+  - claim: extfig2-simulation-recovery
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Now not reproduced, which is right: the criterion has no partial case.'
+  findings: []
