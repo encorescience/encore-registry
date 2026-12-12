@@ -15,7 +15,8 @@ Where each parameter comes from:
   baseline (Methods, Population-level mean response calculation; claims file
   M3), on the CNMF-E trace the files hold. A neuron's scalar response is its
   mean z from bout onset to 3 s (M3). Matching of bout counts across
-  conditions: reading "random" (bouts drawn at random) or "first" (M3).
+  conditions: reading "random" (bouts drawn at random) or "first" (M3). A
+  variant averages the random reading over many draws (`neuron_responses`).
 - Responsive neurons: mean z at least +1.98 (excited) or at most -1.98
   (inhibited) (Methods; claims file M4); the Wilcoxon reading is a variant.
 - Decoding (`decode`): claims file M5 and Methods, Pseudo-simultaneous
@@ -30,12 +31,16 @@ Where each parameter comes from:
   20-pA increments"); sweep i is taken as -120 + 20 i pA, because the stimulus
   series of most files holds no step (see the notebook). Spikes are upward
   crossings of 0 mV or of -20 mV (claims file M6, readings a and b).
+- Post hoc tests across current steps: Sidak over the 26 steps (figure
+  legends), with the pooled within-cell error (`pooled_step_tests`, as Prism
+  does; Methods, Statistics) or with separate t-tests, both shown.
 - Input resistance: steady-state voltage change to the -120 pA step divided by
   120 pA, over the last 100 ms or the last 50 ms of the step (claims file,
   supt1-male-input-resistance-up).
 """
 import json
 import urllib.request
+import warnings
 
 import h5py
 import numpy as np
@@ -144,6 +149,7 @@ def read_session(asset_id, pre=5.0, post=10.0):
         rate=float(rr["starting_time"].attrs["rate"]),
         t0=float(rr["starting_time"][()]),
         raw_frames=f["acquisition/OnePhotonSeries/data"].shape[0],
+        seg_cols=tuple(_s(c) for c in f["processing/ophys/ImageSegmentation/PlaneSegmentation"].attrs["colnames"]),
         trace=rr["data"][:].astype(np.float32),
     )
     return out
@@ -302,6 +308,26 @@ def sidak(p, m):
     return 1 - (1 - np.asarray(p)) ** m
 
 
+def pooled_step_tests(Y, is_a):
+    """Group difference at each level with the pooled within-cell error, two-sided p per level.
+
+    Y: (subjects, levels); is_a: boolean mask of the first group. The error is
+    the mixed ANOVA's subjects-within-groups and level x subjects-within-groups
+    sums of squares pooled (the within-cell variance over all levels and
+    groups), with their summed df. This is the textbook pooled-error comparison
+    of groups at each level of a repeated factor, which Prism's Sidak tests use
+    in place of separate t-tests (Methods, Statistics: "GraphPad Prism"); the
+    exact df rule of Prism is not given in the paper, so this is a standard choice.
+    """
+    from scipy import stats
+    Y = np.asarray(Y, float); a, b = Y[is_a], Y[~is_a]
+    ss = ((a - a.mean(0)) ** 2).sum() + ((b - b.mean(0)) ** 2).sum()
+    df = Y.shape[1] * (len(Y) - 2)
+    se = np.sqrt(ss / df * (1 / len(a) + 1 / len(b)))
+    t = (a.mean(0) - b.mean(0)) / se
+    return 2 * stats.t.sf(np.abs(t), df)
+
+
 # ---------------------------------------------------------------- patch clamp
 
 def read_cell(asset_id):
@@ -406,14 +432,16 @@ def session_measures(s, pre=5.0, post=10.0):
     return out
 
 
-def neuron_responses(m, conds, rng=None, sep="sep_gap", match="random", zkey="z3", t0=0.0, t1=3.0):
+def neuron_responses(m, conds, rng=None, sep="sep_gap", match="random", zkey="z3", t0=0.0, t1=3.0, draws=1):
     """Per-neuron responses of one session to each condition (claims file M3).
 
     conds: {name: boolean Series over the session's bouts}. Only bouts separated
     per `sep` (M2) and with a full window are used; conditions are cut to the same
-    number of bouts (`match`, M3 readings). Returns ({name: (neurons,) mean z t0..t1},
-    {name: (neurons, frames) mean z trace}, {name: bouts used}) or None when a
-    condition has no bout.
+    number of bouts (`match`, M3 readings). With match "random" and draws > 1, the
+    scalar response is the mean over that many random draws (a variant that
+    removes the dependence on one draw; the traces are from the first draw).
+    Returns ({name: (neurons,) mean z t0..t1}, {name: (neurons, frames) mean z
+    trace}, {name: bouts used}) or None when a condition has no bout.
     """
     B = m["bouts"]
     pos = np.cumsum(B.has_window.values) - 1
@@ -433,4 +461,14 @@ def neuron_responses(m, conds, rng=None, sep="sep_gap", match="random", zkey="z3
                 resp[c] = np.nanmean(response_window(z, t0=t0, t1=t1), 0)
                 trace[c] = np.nanmean(z, 0)
         n[c] = len(rows)
+    if match == "random" and draws > 1:
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", RuntimeWarning)
+            rw = {c: response_window(m[zkey][pos[idx[c]]], t0=t0, t1=t1) for c in conds}
+            acc = {c: [resp[c]] for c in conds}
+            for _ in range(draws - 1):
+                kk = matched({c: len(v) for c, v in idx.items()}, rng, "random")
+                for c in conds:
+                    acc[c].append(np.nanmean(rw[c][kk[c]], 0))
+            resp = {c: np.nanmean(np.stack(acc[c]), 0) for c in conds}
     return resp, trace, n
