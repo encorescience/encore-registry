@@ -10,13 +10,17 @@ Where each parameter comes from:
 - VERSION: the only published version of the dandiset (the paper cites none).
 - FRAME_MIN: 0.05 min per frame for bath application, "200 images were acquired at the
   interval of 3 s" (Methods, Calcium Imaging); 1/60 min for stimulation, "the frame rate
-  was increased to 1 Hz" (same passage). The Prism sheets' x columns use these steps.
+  was increased to 1 Hz" (same passage). The Prism sheets' x columns use these steps,
+  except one bath sheet whose x column counts frames, put in minutes by bath_table.
 - Normalization: "normalized by setting the initial response at 100%" (Methods, Data
-  Analyses). Baseline reading (a), the first frame, follows that sentence; reading (b),
-  the mean of the first N_PRE frames, is a standard choice (claims file, D1); N_PRE = 10
-PRE_WIN = 40
-N_ONSET = 5
-  frames (30 s) is a standard choice: the drug arrival time is not recorded in the files.
+  Analyses). Baseline reading (a), the first frame, follows that sentence. Reading (b),
+  the mean of the frames before drug onset (claims file, D1): the files do not record
+  the onset, and N_BASE (40 frames for NMDA, AMPA and GABA, 20 for DHPG) is taken from
+  Table 1, whose per-cell baselines are exactly these means in the example ROIs; GABA,
+  with no example, takes the 40 of the other 10-min bath protocols (an assumption). A
+  variant estimates the onset from each trace (baseline_value 'trace', PRE_WIN, N_ONSET).
+  N_PRE = 10 frames (30 s), the frames whose SD sets the D2 reading (b) threshold, is a
+  standard choice.
 - Area: "from the response onset to the time point where the response returned to the
   baseline" (Methods, Data Analyses). Reading (a): the contiguous segment around the
   peak above baseline; reading (b): the same with a baseline + 2 SD threshold (claims
@@ -50,6 +54,7 @@ FRAME_MIN_STIM = 1 / 60
 N_PRE = 10
 PRE_WIN = 40
 N_ONSET = 5
+N_BASE = {"NMDA": 40, "AMPA": 40, "DHPG": 20, "GABA": 40}
 AGONISTS = ["NMDA", "AMPA", "DHPG", "GABA"]
 AGE_GROUP = {7: "P7", 8: "P7", 14: "P14", 15: "P14", 21: "P21", 22: "P21"}
 
@@ -275,41 +280,48 @@ def pick_stim_sheets(rec: dict) -> dict:
 
 
 # ---------------------------------------------------------------- measures
-def baseline_value(y: np.ndarray, mode: str) -> float:
+def baseline_value(y: np.ndarray, mode: str, n_first: int = 40, pre_win: int | None = PRE_WIN,
+                   n_onset: int = N_ONSET) -> float:
     """D1: 'first' = the first frame (reading a, "normalized by setting the initial
-    response at 100%"); 'pre' = the level just before the response (reading b, the frames
-    before drug or stimulus onset). The files do not record the onset, so it is taken
-    from the trace: the lowest frame in the PRE_WIN frames before the peak, and the
-    baseline is the mean of N_ONSET frames ending there (a standard choice)."""
+    response at 100%"); 'pre' = the mean of the frames before drug onset (reading b), the
+    first n_first frames. Table 1's per-cell baselines are exactly the mean of the first
+    40 frames (NMDA, AMPA) and the first 20 frames (DHPG) of the example ROIs' cells
+    (notebook, table1-percent-change-consistent), so N_BASE gives n_first per agonist.
+    'trace' = a variant that estimates the onset from the trace, as the lowest frame in
+    the pre_win frames before the peak (every frame before it when None), the baseline
+    being the mean of n_onset frames ending there; PRE_WIN = 40 and N_ONSET = 5 are the
+    author's choices, varied in the notebook."""
     if mode == "first":
         return float(y[0])
+    if mode == "pre":
+        return float(np.mean(y[:n_first]))
     ip = int(np.argmax(y))
-    lo = max(0, ip - PRE_WIN)
+    lo = 0 if pre_win is None else max(0, ip - pre_win)
     if ip == 0:
         return float(y[0])
     im = lo + int(np.argmin(y[lo:ip]))
-    return float(np.mean(y[max(0, im - N_ONSET + 1):im + 1]))
+    return float(np.mean(y[max(0, im - n_onset + 1):im + 1]))
 
 
-def amplitude(y: np.ndarray, mode: str = "first") -> float:
+def amplitude(y: np.ndarray, mode: str = "first", **kw) -> float:
     """Normalized peak amplitude (%): the maximal percent change from the baseline,
     with the trace re-expressed so that the baseline is 100% (Methods, Data Analyses)."""
-    b = baseline_value(y, mode)
+    b = baseline_value(y, mode, **kw)
     return float((np.max(y) - b) / b * 100)
 
 
 def area(x: np.ndarray, y: np.ndarray, base_mode: str = "first", end_mode: str = "cross",
-         unit: str = "pct_min") -> float:
+         unit: str = "pct_min", n_first: int = 40) -> float:
     """Area under the normalized trace above the baseline, from response onset to the
     return to baseline, around the peak (Methods, Data Analyses).
 
     end_mode 'cross' (D2 reading a): the contiguous run of frames above the baseline that
     contains the peak (or to the end of the recording); 'sd' (D2 reading b): the run
     above baseline + 2 SD of the first N_PRE frames, integrated above the baseline.
-    With base_mode 'pre' the run starts no earlier than the onset frame.
+    The run is found the same way under both baselines (no onset frame is imposed).
     unit (D3): 'pct_min' (percent x minutes, as the authors' Prism analyses), 'pct_s',
     'pct_frame', 'frac_s'."""
-    yb = y / baseline_value(y, base_mode) * 100 - 100  # percent change
+    yb = y / baseline_value(y, base_mode, n_first) * 100 - 100  # percent change
     thr = 0.0 if end_mode == "cross" else 2 * float(np.std(yb[:N_PRE], ddof=1))
     ip = int(np.argmax(yb))
     if yb[ip] <= thr:
@@ -353,6 +365,10 @@ def bath_table(recs: list[dict]) -> pd.DataFrame:
         if s is not None:
             x, y = trace_of(s, FRAME_MIN_BATH)
             title = s["title"]
+            if len(x) > 1 and abs(float(np.median(np.diff(x))) - 1) < 1e-6:
+                # an x column in frames (1, 2, 3, ...), not minutes: put it in minutes
+                x = (x - x[0]) * FRAME_MIN_BATH
+                src += ", x in frames"
         else:
             m = excel_cells(r)
             if m is None:
@@ -366,11 +382,12 @@ def bath_table(recs: list[dict]) -> pd.DataFrame:
                "dt_min": float(np.median(np.diff(x))) if len(x) > 1 else np.nan,
                "y_first": float(y[0]), "hash": trace_hash(y / y[0]),
                "x": x, "y": y}
-        for bm in ("first", "pre"):
-            row[f"amp_{bm}"] = amplitude(y, bm)
+        nb = N_BASE[k]
+        for bm in ("first", "pre", "trace"):
+            row[f"amp_{bm}"] = amplitude(y, bm, n_first=nb)
             for em in ("cross", "sd"):
                 for u in ("pct_min", "pct_s", "pct_frame", "frac_s"):
-                    row[f"area_{bm}_{em}_{u}"] = area(x, y, bm, em, u)
+                    row[f"area_{bm}_{em}_{u}"] = area(x, y, bm, em, u, n_first=nb)
         rows.append(row)
     return pd.DataFrame(rows)
 
@@ -456,62 +473,96 @@ def summary(df: pd.DataFrame, col: str, order=("P7", "P14", "P21"), by: str = "g
 
 # ---------------------------------------------------------------- whole-cell recordings
 AP_THRESHOLD_MV = -20.0   # Methods, Afferent Stimulation: "threshold at -20 mV"
-AP_MIN_WIDTH_MS = 0.1     # standard choice: a crossing must stay above threshold this long,
-                          # to reject the stimulus artifacts (about 0.04 ms wide)
 ARTIFACT_DV_MV = 8.0      # standard choice: a jump of more than 8 mV in one 20-us sample marks a
-                          # stimulus artifact (AP upstrokes rise by less per sample)
-TRAIN_GAP_S = 0.5
-AP_WIDTHS_MS = (0.05, 0.1, 0.2)  # the main width and two variants
+                          # stimulus artifact
+TRAIN_GAP_S = 0.5         # standard choice: pulses less than 0.5 s apart belong to one train
+BLANK_MS = 0.5            # assumption: a crossing starting within 0.5 ms of a pulse's artifact onset
+                          # may be the artifact (a square pulse of about 0.24 ms that itself crosses
+                          # -20 mV); it counts as an AP only when it falls back smoothly (the main
+                          # count, 'shape'). The Fig. 5A legend says "Stimulus artifacts were deleted
+                          # for clarity"
+BLANKS_MS = (0.3, 0.5, 1.0)   # variants: every crossing within this interval of the pulse dropped
+AP_REFRACTORY_MS = 0.5    # standard choice: crossings closer than this are one AP
+
+
+def _abrupt_fall(v: np.ndarray, u: int, max_samples: int = 200) -> bool:
+    """Whether the voltage falls back below AP_THRESHOLD_MV after the crossing at sample u with a drop of more
+    than ARTIFACT_DV_MV in one sample: the abrupt end of a stimulus artifact, which an AP's repolarization
+    does not have."""
+    seg = v[u:u + max_samples]
+    below = np.where(seg <= AP_THRESHOLD_MV)[0]
+    end = int(below[0]) if len(below) else len(seg) - 1
+    return bool(end > 0 and np.max(-np.diff(seg[:end + 1])) > ARTIFACT_DV_MV)
 
 
 def chart_events(v: np.ndarray, fs: float) -> dict:
-    """Stimulus trains and AP counts in one continuous current-clamp chart (mV).
+    """Stimulus trains and APs in one continuous current-clamp chart (mV).
 
-    Trains are found from the stimulus artifacts and threshold crossings (any event),
-    grouped when less than TRAIN_GAP_S apart; a train lasting 4 to 6 s is kept, its
-    frequency is the median event rate rounded to 10, 50 or 100 Hz, and its pulse count
-    is 5 s times that frequency (Methods: 50, 250 and 500 pulses). APs are upward
-    crossings of AP_THRESHOLD_MV that stay above it for at least AP_MIN_WIDTH_MS (and, as
-    variants, the other AP_WIDTHS_MS), within the train and up to one interval after it."""
+    Pulses are the stimulus artifacts alone (onsets of jumps above ARTIFACT_DV_MV, samples
+    within 1 ms merged). Pulses less than TRAIN_GAP_S apart form a group; a group of at
+    least 10 pulses lasting 4 to 6 s is a train, its frequency the pulse rate rounded to 10,
+    50 or 100 Hz (kept when within a factor 1.3), and its pulse count 5 s times that
+    frequency (Methods: 50, 250 and 500 pulses). Other groups of 10 or more pulses are
+    returned as rejected. An AP is an upward crossing of AP_THRESHOLD_MV (Methods) that
+    starts after a pulse onset and before the next pulse (the last pulse: one interval) and
+    is not the artifact; crossings within AP_REFRACTORY_MS are one AP. AP
+    probability is APs over pulses. The main count ('ap_prob_shape', 'ap_prob') also counts a
+    crossing within BLANK_MS of the pulse when its fall back below threshold has no one-sample
+    drop above ARTIFACT_DV_MV (an AP's smooth repolarization, not the artifact's abrupt end);
+    the authors' own artifact-blanked copies of three charts agree with it (notebook). The
+    variants drop every crossing within each interval of BLANKS_MS. The latency of every
+    -20 mV crossing after its pulse onset is returned, to show where the artifact ends."""
     dv = np.abs(np.diff(v))
     art = np.where(dv > ARTIFACT_DV_MV)[0]
+    out = {"trains": [], "rejected": [], "latency_ms": np.array([])}
+    if len(art) < 3:
+        return out
+    art = art[np.r_[True, np.diff(art) > fs * 0.001]]
     up = np.where((v[1:] > AP_THRESHOLD_MV) & (v[:-1] <= AP_THRESHOLD_MV))[0] + 1
-    ev = np.unique(np.r_[art, up])
-    trains = []
-    if len(ev) < 3:
-        return {"trains": trains}
-    # merge samples of one event (within 1 ms)
-    ev = ev[np.r_[True, np.diff(ev) > fs * 0.001]]
-    gaps = np.where(np.diff(ev) > TRAIN_GAP_S * fs)[0]
-    for a, b in zip(np.r_[0, gaps + 1], np.r_[gaps, len(ev) - 1]):
-        dur = (ev[b] - ev[a]) / fs
-        if not 4.0 <= dur <= 6.0 or b - a < 10:
+    if len(up):
+        up = up[np.r_[True, np.diff(up) > fs * AP_REFRACTORY_MS / 1000]]
+    j = np.searchsorted(art, up, side="right") - 1
+    out["latency_ms"] = (up[j >= 0] - art[j[j >= 0]]) / fs * 1000
+    gaps = np.where(np.diff(art) > TRAIN_GAP_S * fs)[0]
+    for a, b in zip(np.r_[0, gaps + 1], np.r_[gaps, len(art) - 1]):
+        n = b - a + 1
+        if n < 10:
             continue
-        rate = (b - a) / dur
+        dur = (art[b] - art[a]) / fs
+        rate = (n - 1) / dur if dur > 0 else np.inf
         f = min((10, 50, 100), key=lambda c: abs(np.log(rate / c)))
-        if abs(np.log(rate / f)) > np.log(1.3):
+        if not 4.0 <= dur <= 6.0 or abs(np.log(rate / f)) > np.log(1.3):
+            out["rejected"].append({"start_s": art[a] / fs, "duration_s": dur, "pulses_found": n,
+                                    "rate": rate})
             continue
-        i0, i1 = ev[a], ev[b] + int(fs / f)
-        row = {"freq": f, "rate": rate, "start_s": i0 / fs, "duration_s": dur, "pulses": 5 * f}
-        cand = up[(up >= i0) & (up <= i1)]
-        for w in AP_WIDTHS_MS:
-            w_min = int(round(w * fs / 1000))
-            n_ap = int(sum(np.all(v[i:i + w_min] > AP_THRESHOLD_MV) for i in cand))
-            row[f"ap_prob_w{w}"] = n_ap / (5 * f)
-        row["ap_prob"] = row[f"ap_prob_w{AP_MIN_WIDTH_MS}"]
-        trains.append(row)
-    return {"trains": trains}
+        p = art[a:b + 1]
+        ends = np.r_[p[1:], p[-1] + int(fs / f)]
+        k = np.searchsorted(p, up, side="right") - 1
+        kc = np.clip(k, 0, None)
+        in_train = (k >= 0) & (up < ends[kc])
+        row = {"freq": f, "rate": rate, "start_s": p[0] / fs, "duration_s": dur,
+               "pulses_found": n, "pulses": 5 * f,
+               "artifact_crossings_per_pulse": int((in_train & (up - p[kc] < BLANKS_MS[0] * fs / 1000)).sum()) / n}
+        for w in BLANKS_MS:
+            row[f"ap_prob_b{w}"] = int((in_train & (up - p[kc] >= w * fs / 1000)).sum()) / (5 * f)
+        early = in_train & (up - p[kc] < BLANK_MS * fs / 1000)
+        row["ap_prob_shape"] = (int((in_train & ~early).sum())
+                                + int(sum(not _abrupt_fall(v, u) for u in up[early]))) / (5 * f)
+        row["ap_prob"] = row["ap_prob_shape"]
+        out["trains"].append(row)
+    return out
 
 
 def ephys_cells(asset_id: str, path: str) -> pd.DataFrame:
     """Every stimulation train in the chart (continuous) recordings of one whole-cell
-    file, with the cell taken from the AxoGraph file name prefix ('29Aug24-05')."""
+    file, with the cell taken from the AxoGraph file name prefix ('29Aug24-05'); also the
+    rejected pulse groups and the latencies of all -20 mV crossings (chart_events)."""
     for attempt in range(4):
         try:
             f = h5py.File(remfile.File(_s3_url(asset_id)), "r")
             sf = json.loads(f["scratch/source_files"][()])
             age = f["general/subject/age"][()].decode()
-            rows = []
+            rows, rej, lat = [], [], []
             for s in sf:
                 if "chart" not in s["original_name"]:
                     continue
@@ -523,10 +574,13 @@ def ephys_cells(asset_id: str, path: str) -> pd.DataFrame:
                     d = g["data"]
                     fs = float(g["starting_time"].attrs["rate"])
                     v = d[:].astype(float) * float(d.attrs["conversion"]) * 1000
-                    for t in chart_events(v, fs)["trains"]:
-                        rows.append({"path": path, "age": age, "cell": cell, "chart": s["original_name"], **t})
+                    ev = chart_events(v, fs)
+                    base = {"path": path, "age": age, "cell": cell, "chart": s["original_name"]}
+                    rows += [{**base, **t} for t in ev["trains"]]
+                    rej += [{**base, **t} for t in ev["rejected"]]
+                    lat.append(ev["latency_ms"])
             f.close()
-            return pd.DataFrame(rows)
+            return pd.DataFrame(rows), pd.DataFrame(rej), np.concatenate(lat) if lat else np.array([])
         except OSError as e:
             err = e
             time.sleep(3 * (attempt + 1))
