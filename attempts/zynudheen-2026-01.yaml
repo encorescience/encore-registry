@@ -185,9 +185,10 @@ outcomes:
     where the unit responded to both the element and the compound of the set (pairs a), 64
     contrasts, 18 in the band, 20 below -0.05 and 26 above +0.05, extremes -0.615 and 0.546; two
     of three counts and the maximum are within tolerance. Pairs (b) give 77 contrasts (18, 21, 38)
-    and pairs (c) 69 (19, 23, 27). No reading puts all three counts within tolerance; with the AUC
-    over 0 to 0.4 s after onset at most one count is, so the outcome rests on the AUC reading.
-    The 100 ms kernel with R(a) or R(b) also gives two of three counts in one pairs reading. Pairs
+    and pairs (c) 69 (19, 23, 27). No reading puts all three counts within tolerance. With the
+    adopted kernel and the AUC over 0 to 0.4 s after onset (A(a)) at most one count is, so at the
+    adopted kernel the outcome rests on the AUC reading. The 100 ms kernel gives two of three counts
+    with A(a), under R(a) with pairs (b) and under R(b) with pairs (a), so there it does not. Pairs
     (c) with units responding to either compound give 73 contrasts (20, 26, 27), none of the three
     counts within tolerance. With sigma from single trials there are at most 20 contrasts and no
     count is within tolerance.
@@ -254,7 +255,8 @@ outcomes:
     higher with an odour; the late mean (1 to 3 s) is a median 3.5% of the peak. At 0.25, 97.7%
     are phasic, tonic 2.1% with an odour against 3.1% with light; at 0.75 all are phasic. The
     first part of the criterion holds under every reading. The 100 ms kernel meets the whole
-    criterion at one half (R(b), tonic 2.7% against 2.0%; R(a), 0.6% against 0%), so the outcome
+    criterion (R(b) at every threshold, at one half tonic 2.7% against 2.0%; R(a) at one half, 0.6%
+    against 0%), and so does the 20 ms kernel with R(b) at 0.25 (0.8% against 0%), so the outcome
     rests on the kernel; the differences are of a few pairs. Offset peaks were not judged.
   deviations:
   - Kernel and response test as in methods-compound-responders; the authors' kernel and R(b) are
@@ -342,7 +344,7 @@ findings:
     sigma and a threshold crossing. With the kernel the files describe for the authors' script
     (alpha, sigma 20*sqrt(2) ms), a crossing in 0 to 0.4 s gives 24 unimodal light, 37 unimodal
     odour, 31 bimodal, 38 non-responsive and 10 compound-only units of 140, and the authors'
-    stored rates give the same; the mean test leaves 98 units non-responsive. Neither matches the
+    stored rates give nearly the same (24, 38, 31, 37, 10); the mean test leaves 98 units non-responsive. Neither matches the
     paper's 28, 48, 15 to 18, 42 and 7. Was sigma computed differently (from single trials, over
     another window), was a further condition applied (a minimum spike count, a response in
     single trials), and how were units with no baseline spikes (sigma 0) treated? Is
@@ -532,4 +534,120 @@ verifications:
     outcome: reproduced
     reason: Both signs for every type and seed. On the shape reading, the peak-time shift is larger than
       in fig7 for bimodal (0.085 vs 0.060 s) and odour MBONs, but not for light MBONs (0.008 vs 0.058 s).
+    response: No change.
+- date: '2026-12-12'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The full executed notebook after the first revision, with its conclusion cells and summary,
+    the helper module, the claims file, the attempt record and the paper's full text. Its report is
+    transcripts/zynudheen-2026/verifier-2-report.md.
+  results:
+  - claim: methods-units-bees
+    agrees: true
+    outcome: reproduced
+    reason: No assumption needed; not marked assumed. Finding 1 is shown by cell 12 (bee038 has 4 units
+      and bee039 has 2; 146 against 140).
+    response: No change.
+  - claim: supp-table-s2-depth
+    agrees: true
+    outcome: reproduced
+    reason: No assumption needed; not marked assumed.
+    response: No change.
+  - claim: fig3c-response-categories
+    agrees: true
+    outcome: not_reproduced
+    reason: No assumption needed, as no reading matches. The README's "Under every reading, 30 or 31 of
+      the 140 units come out bimodal" holds only under every R(b) reading; R(a) gives 1 to 9 bimodal
+      units and the single-trial readings 0 or 1 (cell 22). Cell 26's "Under R(a) 98 to 110 units are
+      non-responsive at the three narrower kernels" is wrong, as the 50 ms kernel gives 89 (the record's
+      68 to 110 is correct). Cell 26's "only the non-responsive share, under the second bimodal reading
+      (28%), is within tolerance" misses that 27.1% is also within 30 +- 3 under the first reading. Cell
+      26, finding 4 and the Summary say the stored rates give the same counts or categories, but cell 22
+      row 34 gives 24/38/31/37/10 against 24/37/31/38/10, close but not the same. Problems 1 (single-trial
+      sigma) and 2 (chance crossings applied to the categories, about 5 of 31 bimodal units) of round 1
+      are resolved.
+    response: README now says the 30 or 31 bimodal units hold under every R(b) reading and gives the R(a)
+      range. Cell 26 now gives 68 to 110 non-responsive units under R(a) (89 to 110 at the three narrower
+      kernels), says the non-responsive share is within tolerance under both bimodal readings, and says
+      the stored rates give nearly the same counts, with both sets of numbers; the Summary and finding 4
+      are corrected the same way. Outcome unchanged.
+  - claim: methods-compound-responders
+    agrees: true
+    outcome: partially_reproduced
+    reason: Assumed (kernel and R(b)), stated and reasonable. Problem 3 of round 1 remains, disclosed;
+      neither compound selection matches the paper's groups (27 or 28 bimodal units against 15), so fig4a,
+      fig4b and fig5 are tested on different populations.
+    response: No change; the difference in group sizes is stated in the notes of the later claims.
+  - claim: fig4a-bimodal-enhancement-suppression
+    agrees: true
+    outcome: reproduced
+    reason: Assumed (R(b)), stated and reasonable. The deviation also lists the AUC window, but every
+      R(b) reading passes under both A readings.
+    response: No change.
+  - claim: fig4b-bimodal-latency
+    agrees: true
+    outcome: reproduced
+    reason: Assumed (kernel, R(b) and the own-element selection), stated and reasonable. Problem 4 of
+      round 1 remains, disclosed; reproduced holds in 4 of 30 combinations, never under rows (a) at the
+      adopted kernel, with p = 0.0009 against a 0.001 cutoff (cell 36). The criterion allows it, but the
+      outcome is fragile.
+    response: No change; the notes already state the 4 of 30 combinations and the margin.
+  - claim: fig5a-unimodal-contrast-counts
+    agrees: true
+    outcome: partially_reproduced
+    reason: Assumed (kernel, R(b) and AUC window), stated and reasonable. Cell 40 and the record's notes
+      say that with A(a) at most one count is within tolerance, so the outcome rests on the AUC reading,
+      but cell 39 rows 97 (100 ms, R(a), pairs b) and 104 (100 ms, R(b), pairs a) are A(a) readings with
+      2 of 3 counts within tolerance, which is partial; the record's next sentence refers to these rows.
+      The statement holds only for the adopted kernel.
+    response: Cell 40 and the notes now say that with A(a) at most one count is within tolerance at the
+      adopted kernel, that the 100 ms kernel gives two of three with A(a) in those two readings, and that
+      the outcome rests on the AUC reading only at the adopted kernel. Outcome unchanged.
+  - claim: fig5a-unimodal-both-directions
+    agrees: true
+    outcome: reproduced
+    reason: Assumed (R(b)), stated and reasonable.
+    response: No change.
+  - claim: fig5b-unimodal-light-latency
+    agrees: true
+    outcome: reproduced
+    reason: No assumption needed; every rows-(a) reading gives p >= 0.05 (cell 45).
+    response: No change.
+  - claim: fig5c-unimodal-odour-latency
+    agrees: true
+    outcome: reproduced
+    reason: Assumed (kernel), stated and reasonable. Problem 5 of round 1 is resolved, the kernel now being
+      recorded as an assumption with its reason.
+    response: No change.
+  - claim: fig5bc-light-faster
+    agrees: true
+    outcome: reproduced
+    reason: No assumption needed; every reading has a lower light median (cell 49).
+    response: No change.
+  - claim: fig3a-phasic-responses
+    agrees: true
+    outcome: not_reproduced
+    reason: Assumed (kernel), stated and reasonable. The record says the outcome rests on the kernel
+      because the 100 ms kernel meets the whole criterion; the 20 ms kernel with R(b) at the 0.25 variant
+      also passes (cell 52, row 9, 0.008 vs 0.000), which round 1 also missed. It does not change the
+      outcome.
+    response: Cell 53 and the notes now name the 20 ms kernel with R(b) at 0.25 as a passing reading, and
+      say that the 100 ms kernel passes under R(b) at every threshold. Outcome unchanged.
+  - claim: figs2-kc-basal-ring-compound
+    agrees: true
+    outcome: reproduced
+    reason: Assumed ("only during the compound" read as "in the compound condition"), stated and
+      reasonable. The claims file's wording can fairly be read the stricter way, by time; the record says
+      so openly, and under that reading the claim fails. Acceptable. The onset and offset peaks are equal
+      because the PNs reach steady state, consistent with Equation 1.
+    response: No change.
+  - claim: fig7-a3d-model
+    agrees: true
+    outcome: reproduced
+    reason: No assumption needed; the model numbers check out.
+    response: No change.
+  - claim: fig8-a3v-model
+    agrees: true
+    outcome: reproduced
+    reason: No assumption needed; the model numbers check out.
     response: No change.

@@ -34,14 +34,15 @@ reasoning and the differences from the paper's method.
 
 The paper links no code. The rate kernel is the one the files' own description gives for the
 authors' script, and the rate computed from the spike times matches the authors' stored rates.
-Under every reading, 30 or 31 of the 140 units come out bimodal, about twice the paper's 15 to 18,
-so the groups of the later claims are larger than the paper's. With the onsets moved 0.5 s
+Under every reading with the crossing test R(b), 30 or 31 of the 140 units come out bimodal, about twice the paper's 15 to 18,
+so the groups of the later claims are larger than the paper's (the mean-rate test R(a) gives 1 to 9
+bimodal units and leaves 68 to 110 units non-responsive). With the onsets moved 0.5 s
 earlier the response test makes about 5 units bimodal by chance, and most bimodal units cross the
 threshold by a small margin; computing the threshold from single trials leaves 118 to 137 units
 non-responsive.
 
 Checks made in the notebook: the two published versions hold the same files; trial counts (80 per
-bee, 10 per stimulus), stimulus labels, onset intervals (62.9 to 63.1 s) and the stored depth
+bee, 10 per stimulus), stimulus labels, onset intervals (62.89 to 64.76 s) and the stored depth
 against Table S2; that spike times lie within the stored trial windows; the helper's rate against
 the stored rates (lag 0); a contrast of responses at the true onsets against onsets moved 0.5 s
 earlier, also as response categories; light against odour latency; the actual width of the
@@ -56,7 +57,7 @@ exceed the 100 to 200 um depth range the Methods give.
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/zynudheen-2026-01.yaml`](../../attempts/zynudheen-2026-01.yaml).
 
-- `reproduce_zynudheen_2026.ipynb`: the analysis, about nine minutes, most of it streaming the files
+- `reproduce_zynudheen_2026.ipynb`: the analysis, five to seven minutes, most of it streaming the files
   and simulating the model.
 - `mbon.py`: loading the files, the firing rate, the response test, latency and AUC, and the rate
   propagation model of the paper's Equations 1 to 10. Other notebooks on this dandiset can import it.
