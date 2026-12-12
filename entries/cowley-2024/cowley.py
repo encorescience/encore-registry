@@ -149,9 +149,10 @@ def _centred_mean(x, win):
     return pd.Series(x).rolling(win, center=True, min_periods=1).mean().to_numpy()
 
 
-def courtship_mask(t, reading="a", window_s=20.0):
-    """Courtship frames (Methods, Courtship experiments). reading a averages |angle|; reading b
-    averages the signed angle and takes its absolute value (shared detail C)."""
+def courtship_criteria(t, window_s=20.0):
+    """The four courtship criteria of the Methods (Courtship experiments), each over the 20-s
+    centred window, as boolean arrays; the angle criterion under both readings of shared detail C
+    (angle_a averages |angle|, angle_b averages the signed angle and takes its absolute value)."""
     win = int(round(window_s * FRAME_RATE))
     dist = np.linalg.norm(t["male_body"] - t["female_body"], axis=1)
     song = (t["sine"] | t["pfast"] | t["pslow"]).astype(float)
@@ -160,14 +161,19 @@ def courtship_mask(t, reading="a", window_s=20.0):
     u = t["female_body"] - t["male_body"]
     u = u / np.linalg.norm(u, axis=1, keepdims=True)
     toward = np.nansum(vel * u, axis=1)
-    c1 = _centred_mean(dist, win) < 5.0
-    c2 = _centred_mean(song, win) > 0.1
-    if reading == "a":
-        c3 = _centred_mean(np.abs(ang), win) <= 45.0
-    else:
-        c3 = np.abs(_centred_mean(ang, win)) <= 45.0
-    c4 = _centred_mean(toward, win) >= 4.5
-    return c1 | c2 | c3 | c4
+    return dict(dist=_centred_mean(dist, win) < 5.0,
+                song=_centred_mean(song, win) > 0.1,
+                angle_a=_centred_mean(np.abs(ang), win) <= 45.0,
+                angle_b=np.abs(_centred_mean(ang, win)) <= 45.0,
+                toward=_centred_mean(toward, win) >= 4.5)
+
+
+def courtship_mask(t, reading="a", window_s=20.0):
+    """Courtship frames (Methods, Courtship experiments): any of the four criteria holds.
+    reading a averages |angle|; reading b averages the signed angle and takes its absolute value
+    (shared detail C)."""
+    k = courtship_criteria(t, window_s)
+    return k["dist"] | k["song"] | k["angle_" + reading] | k["toward"]
 
 
 def session_measures(t):
@@ -177,8 +183,9 @@ def session_measures(t):
     song_any = t["sine"] | t["pfast"] | t["pslow"]
     n_sine, n_pf, n_ps = t["sine"].sum(), t["pfast"].sum(), t["pslow"].sum()
     ang = female_angle(t)
-    ca = courtship_mask(t, "a")
-    cb = courtship_mask(t, "b")
+    k = courtship_criteria(t)
+    ca = k["dist"] | k["song"] | k["angle_a"] | k["toward"]
+    cb = k["dist"] | k["song"] | k["angle_b"] | k["toward"]
     return dict(
         n_frames=len(dist), n_pos=t["n_pos"], n_img=t["n_img"], n_labels=t["n_labels"],
         nan_pos=int(sum(np.isnan(t[k]).any(axis=1).sum() for k in
@@ -198,6 +205,9 @@ def session_measures(t):
         front=float(np.nanmean(np.abs(ang) < 45.0)),
         court_a=float(ca.mean()), court_b=float(cb.mean()),
         n_court_a=int(ca.sum()), n_court_b=int(cb.sum()),
+        **{f"n_crit_{name}": int(v.sum()) for name, v in k.items()},
+        n_only_angle_a=int((k["angle_a"] & ~(k["dist"] | k["song"] | k["toward"])).sum()),
+        n_only_angle_b=int((k["angle_b"] & ~(k["dist"] | k["song"] | k["toward"])).sum()),
         frac_ang_jump=float(np.mean(np.abs(t["ang"]) / FRAME_RATE > 90.0)),
     )
 
@@ -475,20 +485,21 @@ def visual_params(t):
     return np.column_stack([size, pos, rot])
 
 
-def sample_session(row, rng_seed, n_windows=4):
+def sample_session(row, rng_seed, n_windows=4, reading="a", avoid_chunk=None):
     """Test windows of one session: n_windows 3-s windows whose 90 target frames are all
-    courtship frames (reading a), drawn at random within one randomly chosen image chunk that
-    holds enough of them. Returns the cropped frames (n_windows, 99, 64, 228), the real outputs
-    per bin and the visual parameters at the target frames."""
+    courtship frames (reading a or b of shared detail C), drawn at random within one randomly
+    chosen image chunk that holds enough of them, other than avoid_chunk. Returns the cropped
+    frames (n_windows, 99, 64, 228), the real outputs per bin and the visual parameters at the
+    target frames, and the chunk used."""
     rng = np.random.default_rng(rng_seed)
     t = load_tracks(row.asset_id)
-    court = courtship_mask(t, "a")
+    court = courtship_mask(t, reading)
     n = len(court)
     offs = LAG + WIN * np.arange((CHUNK - LAG) // WIN)
     good = {}
     for k in range(n // CHUNK):
         starts = [k * CHUNK + o for o in offs if court[k * CHUNK + o:k * CHUNK + o + WIN].all()]
-        if len(starts) >= n_windows:
+        if len(starts) >= n_windows and k != avoid_chunk:
             good[k] = starts
     if not good:
         return None
@@ -502,7 +513,7 @@ def sample_session(row, rng_seed, n_windows=4):
                             t["ang"][tg] / FRAME_RATE, t["pfast"][tg], t["pslow"][tg],
                             t["sine"][tg]]).astype(float)
     return dict(frames=frames, real=real, params=visual_params(t)[tg], targets=tg,
-                n_blocks_ok=len(good))
+                n_blocks_ok=len(good), chunk=int(k))
 
 
 def window_lc(net_or_vision, frames, net):
@@ -519,13 +530,15 @@ def window_lc(net_or_vision, frames, net):
 
 
 def _sample_one(args):
-    row, rng_seed, n_windows = args
-    return sample_session(row, rng_seed, n_windows)
+    row, rng_seed, n_windows, reading, avoid = args
+    return sample_session(row, rng_seed, n_windows, reading, avoid)
 
 
-def sample_all(sessions, seeds, n_windows, workers=8):
-    """sample_session for every session, in worker processes."""
-    args = [(sessions.iloc[i], int(seeds[i]), n_windows) for i in range(len(sessions))]
+def sample_all(sessions, seeds, n_windows, workers=8, reading="a", avoid_chunks=None):
+    """sample_session for every session, in worker processes; avoid_chunks gives, per session,
+    a chunk not to draw from (None for none)."""
+    avoid = avoid_chunks if avoid_chunks is not None else [None] * len(sessions)
+    args = [(sessions.iloc[i], int(seeds[i]), n_windows, reading, avoid[i]) for i in range(len(sessions))]
     with ProcessPoolExecutor(workers) as ex:
         return list(ex.map(_sample_one, args))
 

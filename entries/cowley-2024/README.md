@@ -6,14 +6,15 @@ be tested on [DANDI:000951](https://dandiarchive.org/dandiset/000951/0.240418.22
 ([murthylab/one2one-mapping](https://github.com/murthylab/one2one-mapping) at commit
 211e49886f74bd954866ded2474cace72187f4a6). The dandiset holds the courtship tracking, song and
 reconstructed visual input of 459 pairs and 36 two-photon imaging sessions. The imaging files name
-no LC type and hold no stimulus timing, so the neural claims are blocked.
+no LC type, and their stimulus image series all start at time 0 with no presentation onsets, so
+the neural claims are blocked.
 
 | Claim | Outcome |
 |---|---|
 | 459 courtship sessions, 75 control, counts per LC type | Reproduced |
 | About 70% courtship frames in controls, 42% for LC9 | Not reproduced |
 | Silencing LC10a or LC9 raises male-female distance, LC6 or LC26 lowers it | Partially reproduced |
-| LC10a +1.03 mm and LC6 -2.15 mm, the largest changes | Partially reproduced |
+| LC10a +1.03 mm and LC6 -2.15 mm, the largest changes | Not reproduced |
 | Blinding raises distance by 4.80 mm | Blocked: sessions not in the dandiset |
 | Six LC types raise the proportion of sine song | Partially reproduced |
 | LC10a and LC9 sing less of all three song types | Reproduced |
@@ -35,11 +36,11 @@ no LC type and hold no stimulus timing, so the neural claims are blocked.
 | Contributors on the simple sequences | Not reproduced |
 | KO runs agree more in their unit responses | Reproduced (seed sensitive) |
 | KO runs agree more in inactivation effects | Partially reproduced |
-| Variance decomposition of tuning maps, 25% interaction | Partially reproduced |
+| Variance decomposition of tuning maps, 25% interaction | Not reproduced |
 | Tuning examples LC31, LPLC2, LC10a | Not reproduced |
 | Imaging: fly counts, reliable combinations, real vs model responses (seven claims) | Blocked: metadata insufficient |
-| Connectome sharing (FlyWire 630) | Blocked: not attempted in this run |
-| Knockout training recovers silenced units in linear-network simulations | Partially reproduced (seed sensitive) |
+| Connectome sharing (FlyWire 630) | Blocked: not attempted |
+| Knockout training recovers silenced units in linear-network simulations | Not reproduced (seed sensitive) |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
@@ -48,11 +49,11 @@ The attempt record, with the reasons and the differences from the paper's method
 [`attempts/cowley-2024-02.yaml`](../../attempts/cowley-2024-02.yaml).
 
 - `01_behaviour_and_data.ipynb`: the data check, the findings about the files and the behavioural
-  claims. About three minutes.
+  claims. About seven minutes.
 - `02_networks_on_courtship.ipynb`: the released networks on the dataset's reconstructed visual
-  input. About 30 minutes, most of it running 30 networks.
+  input. About 45 minutes, most of it running 30 networks and drawing two further sets of test windows.
 - `03_networks_on_simple_stimuli.ipynb`: the networks on the repository's simple sequences and a
-  bank of 125,000 static images drawn by the repository's procedure. About 25 minutes, most of it
+  bank of 125,000 static images drawn by the repository's procedure. About 30 minutes, most of it
   drawing the images.
 - `04_knockout_simulations.ipynb`: the paper's linear-network simulation scripts under ten seeds.
   About ten minutes.
