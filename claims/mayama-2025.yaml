@@ -133,8 +133,15 @@ claims:
   criterion: Per state, the PSTH at 1 ms bins from 10 to 980 ms after stimulation (the range
     Fig2b.py plots), averaged over sessions and electrodes within an experiment and then over the 27
     experiments, as in Fig2b.py. The PSTH's electrodes are open (psth.npy is made by unpublished
-    code). Readings (a) all recorded electrodes, (b) the preferring electrodes (M2). Reproduced when,
-    under one reading, the peak of the curve for each stimulated state lies between 100 and 200 ms.
+    code). Readings (a) all recorded electrodes, (b) the preferring electrodes (M2). The statement
+    is loose. In the paper's own Source Data (sheet Fig2b, code repository at commit 17fdaeeb) the
+    largest value of each stimulated state's curve is at 10 ms, the first plotted bin, and the
+    100 to 200 ms peak is a later hump. So the peak is read as the late maximum, the largest value
+    after the curve's minimum over 10 to 100 ms; in the Source Data it is at 96, 112 and 53 ms for
+    (1,0), (0,1) and (1,1). Reproduced when, under one reading, each stimulated state's curve has a
+    late maximum above that minimum, and the late maxima of (1,0) and (0,1) lie within 90 to 220
+    ms (100 to 200 ms widened by 10% of each bound). The late maxima of all three states are
+    reported next to the Source Data values.
 - id: preferring-electrode-counts
   statement: Per experiment there were on average 352.0 s(1)-preferring, 353.1 s(2)-preferring and
     287.7 non-preferring or inactive electrodes (n = 27).
@@ -647,7 +654,7 @@ claims:
     against Phi ~ Acc, Phi ~ BS + t against Phi ~ Acc + t); and the median R^2 of Phi ~ BS exceeds
     that of Phi ~ Acc, with and without t, and the difference R^2(BS) - R^2(Acc) is positive in
     most experiments (Supplementary Figure S1a). Reproduced when the pattern holds and at least
-    80% of the 30 values are within tolerance; partially reproduced when the pattern holds with
+    80% of the 30 values are within tolerance (a share set here; the paper gives none); partially reproduced when the pattern holds with
     fewer values within tolerance; not reproduced when the pattern fails.
   depends_on:
   - preferring-electrode-counts
@@ -767,10 +774,13 @@ claims:
   criterion: As in figs2-surprise-coefficients-positive, for the accuracy coefficient. Each
     tolerance is the distance to the farther bound of the paper's 95% CI. Reproduced when each
     pooled accuracy coefficient is below the pooled Bayesian-surprise coefficient of the same
-    model (or, for the single-predictor models, of Phi ~ BS and Phi ~ BS + t), its tau^2 is above
-    the matching Bayesian-surprise tau^2, the first three are not significant (p >= 0.05) and all
+    model (or, for the single-predictor models, of Phi ~ BS and Phi ~ BS + t), its I^2 is above
+    the matching Bayesian-surprise I^2, the first three are not significant (p >= 0.05) and all
     four lie inside their intervals; partially reproduced when the order of coefficients holds
-    but a significance or interval condition fails.
+    but a heterogeneity, significance or interval condition fails. "More heterogeneous" is read
+    by I^2, which is higher for accuracy in all four of the paper's pairs (99.3, 97.3, 97.5, 95.4
+    against 85.3, 95.9, 94.1, 94.4); by tau^2 the paper's own values fail in Phi ~ BS + Acc + t
+    (0.059 against 0.078), so tau^2 is reported, not required.
   depends_on:
   - figs2-surprise-coefficients-positive
 - id: fig5gh-coreness-contrast-tracks-surprise-contrast
@@ -829,3 +839,15 @@ claims:
   criterion: A derivation, not tested on data. It may be checked on the one-dimensional example
     of the Supplementary Note (m = tanh(Jm), lambda = J(1 - m^2)), where lambda rises with J up to
     J = 1 and falls on the ordered branch.
+checks:
+- date: 2026-12-12
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - fig2b-psth-peak. The criterion asked for the curve's peak to lie between 100 and 200 ms. The paper's own Source Data (sheet Fig2b, code repository at commit 17fdaeeb) has the maximum of every stimulated state at 10 ms and a later hump at 96, 112 and 53 ms for (1,0), (0,1) and (1,1), so the criterion failed on the paper's own curve. The peak is now read as the late maximum after the curve's minimum over 10 to 100 ms; the range is widened to 90 to 220 ms as the protocol sets for a reported range; it is required of (1,0) and (0,1), and the (1,1) value is reported.
+  - figs3-accuracy-coefficients-weaker. The criterion required the accuracy tau^2 to exceed the Bayesian-surprise tau^2 in every model, which the paper's own values fail in Phi ~ BS + Acc + t (0.059 against 0.078, Supplementary Figures S2d and S3d). "More heterogeneous" is now judged by I^2, which is higher for accuracy in all four of the paper's pairs; tau^2 is reported.
+  - tables1-regressions. The 80% share of values within tolerance is now marked as set here, since Table S1 gives no such rule.
+  - Checked and left as written. The quotes, sources, p-values, intervals and tolerances (each CI-based tolerance is the distance to the farther bound) match the text; M1 to M9 match Fig2b.py, Fig2c-d.py, Fig3.py, Fig4.py, Fig5.py and utils.py at commit 17fdaeeb; the interior-peak rule of fig4c-hill-at-each-tau and fig4d-main-complex-size-hill agrees with the paper's Source Data (peaks at sessions 24 to 38 for the seven scales and 55 for main-complex size); the ΔR^2 condition of tables1-regressions agrees with Source Data sheet FigS1a (positive in 24 and 22 of 27 experiments).
+  - Open. The paper's sentence on Fig. 2b fits its own (1,1) curve only loosely (late maximum at 53 ms), so fig2b-psth-peak rests on the reading above. The interior-peak windows (sessions 11 to 90) and the shares of scales in fig4c-hill-at-each-tau, and the thresholds of sourcedata-link, are set here since the paper gives no test. Open details P (preferring-electrode rule) and C (negative PhiR in the min cut) remain open with the readings the header names.
+  - Open. The two theory claims are derivations with no data; data elsewhere with a where of no data is kept as no claim kind fits them better.
