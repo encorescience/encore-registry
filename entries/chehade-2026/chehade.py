@@ -215,16 +215,17 @@ def isolated(reach_times, gap=2.0):
 # ---------------------------------------------------------------- Ca2+ events
 
 def noise_sd(x, lo=0.25, hi=0.5):
-    """Noise SD from the power spectrum between lo and hi of the sampling rate,
-    median method (paper, Methods: "median method for estimating pixel noise,
-    with a minimum noise frequency of 0.25 and a maximum noise frequency of 0.5";
-    implemented as CaImAn's get_noise_fft, which the IDEAS deconvolution is built on:
-    assumption about the implementation)."""
-    T = x.shape[0]
-    ff = np.fft.rfftfreq(T)  # cycles per sample, 0 to 0.5
-    ind = (ff > lo) & (ff <= hi)
-    psd = (np.abs(np.fft.rfft(x - x.mean(0), axis=0)) ** 2) / T
-    return np.sqrt(np.median(psd[ind] / 2, axis=0) * 2)
+    """Noise SD from the power spectral density between lo and hi of the sampling rate,
+    median method (paper, Methods: "median method for estimating pixel noise, with a minimum
+    noise frequency of 0.25 and a maximum noise frequency of 0.5"). The IDEAS Deconvolution
+    workflow calls CaImAn's constrained_foopsi with noise_method and noise_range
+    (github.com/inscopix/ideas-toolbox-caiman, toolbox/tools/caiman_isx_academic.py), whose
+    noise estimate is GetSn: Welch's PSD (scipy defaults) and sqrt(median(PSD / 2)), which is
+    the SD for white noise. Repeated here as GetSn; x is frames, or frames x cells."""
+    from scipy import signal
+    ff, P = signal.welch(x, axis=0)
+    ind = (ff > lo) & (ff < hi)
+    return np.sqrt(np.median(P[ind] / 2, axis=0))
 
 
 def baselines(tr):
@@ -244,7 +245,9 @@ def detect_events(trace, sd_mode="noise", base=None):
     say): ``noise``, the noise SD of the trace (the paper estimates it for the
     denoising), or ``trace``, the SD of the baseline-subtracted trace (the literal
     reading of "2 standard deviations (SD) from the baseline"). Both are run;
-    where they disagree the literal reading is adopted (assumption). Denoising itself is not
+    where they disagree the trace SD is adopted (assumption): the Methods apply the detection
+    to the denoised traces, from which the deconvolution has removed the noise, so the SD
+    available on the trace the rule is applied to is the SD of that trace. Denoising itself is not
     repeated: the IDEAS workflow is not available, so the raw CNMF-E trace is
     smoothed by the same 5-frame average (assumption).
     Returns peak indices and the AUC of each event (sum above baseline over its
@@ -298,6 +301,36 @@ def mad_keep(v, k=3.0):
 WIN = 20  # frames each side: +-1 s at 20 Hz (paper, Methods, Peri-event Analysis)
 
 
+def peri_ideas(x, events, rng, n_shuffle=1000, alpha=0.05):
+    """Classification as the IDEAS peri-event workflow does it
+    (github.com/inscopix/ideas-neural-circuit-analysis, analysis/peri_event_workflow.py, read at
+    commit 7bb9d811): the statistic is the mean over events of post minus pre, the pre window
+    -1 to 0 s and the post window 0 to +1 s, both including the event frame (21 samples each at
+    20 Hz); the null comes from 1000 circular shifts of the whole event train by a random
+    offset (np.roll of the one-hot event vector, which keeps the inter-event intervals),
+    dropping shifted events without a complete window; a cell is up when the fraction of the
+    null below its value is above 1 - alpha/2, down when it is below alpha/2
+    (compute_statistical_metrics). x: frames x cells; events: frame indices with a full window."""
+    T = x.shape[0]
+    cs = np.vstack([np.zeros((1, x.shape[1])), np.cumsum(x, 0)])
+    e = np.arange(WIN, T - WIN)
+    diff = np.full((T, x.shape[1]), np.nan)
+    diff[e] = (cs[e + WIN + 1] - cs[e]) / (WIN + 1) - (cs[e + 1] - cs[e - WIN]) / (WIN + 1)
+    ev = np.asarray(events)
+    obs = diff[ev].mean(0)
+    null = np.empty((n_shuffle, x.shape[1]))
+    for i in range(n_shuffle):
+        s = (ev + rng.integers(0, T)) % T
+        s = s[(s >= WIN) & (s < T - WIN)]
+        null[i] = diff[s].mean(0) if len(s) else np.nan
+    null = null[np.isfinite(null[:, 0])]
+    above = (obs[None, :] > null).mean(0)
+    cat = np.zeros(x.shape[1], int)
+    cat[(1 - above) < alpha / 2] = 1
+    cat[(above < alpha / 2) & ~((1 - above) < alpha / 2)] = -1
+    return cat
+
+
 def peri_classify(x, events, rng, n_shuffle=1000, alpha=0.05):
     """Classify cells as up (1), down (-1) or non-modulated (0) around events.
 
@@ -335,7 +368,8 @@ def peri_classify(x, events, rng, n_shuffle=1000, alpha=0.05):
 
 def magnitude(avg, reading="a"):
     """Magnitude of modulation, the 'difference in dF/F between the +1 and -1 s
-    windows' (paper). (a) mean over 0 to +1 s minus mean over -1 to 0 s of the
+    windows' (paper), here in the units of the trace given (the deposited CNMF-E traces are
+    not dF/F; the notebook also divides by each cell's noise SD). (a) mean over 0 to +1 s minus mean over -1 to 0 s of the
     trial-averaged trace; (b) its last sample minus its first (claims)."""
     if reading == "a":
         return avg[:, WIN:].mean(1) - avg[:, :WIN].mean(1)
@@ -492,6 +526,17 @@ def nonreach_centers(T, forbidden_mask, n, rng):
     return np.array(out, int)
 
 
+def max_windows(forbidden_mask):
+    """Most non-overlapping 2-s windows of allowed frames (greedy from the start, which is
+    optimal for windows of equal length)."""
+    n, run = 0, 0
+    for f in forbidden_mask:
+        run = 0 if f else run + 1
+        if run == 2 * WIN:
+            n, run = n + 1, 0
+    return n
+
+
 def logistic_session(X, y, n_cells, rng, kfold=5, var=85.0):
     """5-fold stratified CV; PCA on the training fold keeping the first k PCs with cumulative
     explained variance >= 85%; Firth logistic regression; class 1 when p > 0.5; balanced accuracy
@@ -557,13 +602,13 @@ def spectral_embedding(traces, n_pcs=6, frac=0.2):
 SEED_OFFSETS = (0, 1000, 2000, 3000, 4000)  # the claim's seed and four more (protocol)
 
 
-def process_session(key, t, tr, reach_all, seeds):
+def process_session(key, t, tr, reach_all, seeds, red=None):
     """Every per-session measure, from one session's accepted-cell traces.
 
     key: (age, mouse) index; t: frame times (s); tr: frames x accepted cells (raw CNMF-E
     traces, NaN rows removed); reach_all: the reach times used for epochs and RUSBoost labels;
     seeds: dict of the claims' seeds ('peri', 'rus', 'log'), each session's generators
-    derived from the claim's seed and the session index.
+    derived from the claim's seed and the session index; red: tdTomato label per accepted cell.
     """
     k = (key[0], int(key[1][3:]))  # session index for the generators: age and mouse number
     T, N = tr.shape
@@ -575,6 +620,8 @@ def process_session(key, t, tr, reach_all, seeds):
     dur_reach, dur_non = m_reach.sum() / FS, m_non.sum() / FS
     out["dur_reach"], out["dur_non"] = dur_reach, dur_non
     cells = {}
+    # scale of the deposited traces: per-cell median and noise SD (GetSn)
+    cells["median"], cells["sn"] = np.median(tr, 0), noise_sd(tr)
     base = baselines(tr)
     for mode in ("noise", "trace"):
         fr, fn, ar, an = (np.full(N, np.nan) for _ in range(4))
@@ -599,6 +646,7 @@ def process_session(key, t, tr, reach_all, seeds):
             cats, avg, trials = peri_classify(xs, ev, np.random.default_rng((seeds["peri"] + off, *k)))
             sfx = "" if off == 0 else f"_s{off}"
             cells["cat_a" + sfx], cells["cat_b" + sfx] = cats["a"], cats["b"]
+            cells["cat_i" + sfx] = peri_ideas(xs, ev, np.random.default_rng((seeds["peri"] + 2 + off, *k)))
         cells["mag_a"], cells["mag_b"] = magnitude(avg, "a"), magnitude(avg, "b")
         cells["var_a"], cells["var_b"] = variability(trials, "a"), variability(trials, "b")
         out["avg"] = avg.astype(np.float32)
@@ -624,16 +672,20 @@ def process_session(key, t, tr, reach_all, seeds):
             res[off] = row
         out["rus"] = res
     # logistic regression: isolated reaches, z-scored traces (NaN set to 0)
+    out["n_segments_available"] = {}
     if len(ev) >= 5:
         Xr = segments(z, ev)
+        # non-reach windows may not overlap the 2-s window of any reach, isolated or not
+        # ("periods without reaching", Methods, Binomial logistic regression)
         reach_seg = np.zeros(T, bool)
-        for c in ev:
-            reach_seg[c - WIN:c + WIN] = True
+        for c in np.searchsorted(t, reach_all):
+            reach_seg[max(c - WIN, 0):c + WIN] = True
         res = {}
         for reading, forbid in (("a", ~m_non | reach_seg), ("b", reach_seg)):
             for off in (0,):  # the claim's seed only (time limit)
                 g = np.random.default_rng((seeds["log"] + off, *k))
                 cen = nonreach_centers(T, forbid, len(ev), g)
+                out["n_segments_available"][reading] = max_windows(forbid)
                 if len(cen) < len(ev):
                     res[(reading, off)] = None
                     continue
@@ -644,51 +696,200 @@ def process_session(key, t, tr, reach_all, seeds):
                     r.pop("weights")
                 res[(reading, off)] = r
         out["logit"] = res
+    # pairwise correlations of tdTomato-labelled cells (supp3; 01_Compute_Correlations.R): raw
+    # traces in the longest reach epoch and the longest non-reach epoch
+    if red is not None and np.nansum(red) >= 2:
+        rc = {}
+        for name, spans in (("reach", reach_sp), ("non", non_sp)):
+            if not spans:
+                continue
+            a, b = max(spans, key=lambda s: s[1] - s[0])
+            m = (t >= a) & (t < b)
+            x = tr[m][:, np.asarray(red) == 1]
+            if m.sum() < 3:
+                continue
+            r = np.corrcoef(x.T)
+            iu = np.triu_indices(x.shape[1], 1)
+            rc[name] = dict(r=r[iu].astype(np.float32), i=iu[0], j=iu[1], length=b - a)
+        out["corr"] = rc
     return out
 
 
+class LMM:
+    """Linear mixed model y ~ fixed + (1 | mouse) [+ (1 | mouse:age)], fitted by REML, with
+    Satterthwaite degrees of freedom for contrasts (as lmerTest). The paper's emmeans contrasts
+    use Kenward-Roger df (claims, opening comment), which needs R pbkrtest; Satterthwaite is the
+    closest that can be computed here (deviation). A variance component estimated at zero is a
+    boundary (singular) fit, as in lme4; it is kept in the model and listed in ``SINGULAR``.
+
+    The REML criterion is profiled over the residual variance and computed from per-mouse
+    sums (X'X, Z'X, Z'Z, ...), with Z the mouse intercept and, when nested, one column per age
+    of the mouse. Variance parameters are optimised as square roots of their ratio to the
+    residual variance (L-BFGS-B)."""
+
+    def __init__(self, df, y, fixed, groups="mouse", nested=True):
+        import patsy
+        from scipy import optimize
+        df = df.reset_index(drop=True)
+        Y, X = patsy.dmatrices(f"{y} ~ {fixed}", df, return_type="dataframe")
+        self.names = list(X.columns)
+        self.design_info = X.design_info
+        Xa, ya = X.to_numpy(float), Y.to_numpy(float)[:, 0]
+        g = df.loc[Y.index, groups].to_numpy()
+        ages = df.loc[Y.index, "age"].to_numpy() if nested else None
+        self.nested, self.N, self.p = nested, len(ya), Xa.shape[1]
+        self.blocks = []
+        for m in pd.unique(g):
+            i = g == m
+            Xi, yi = Xa[i], ya[i]
+            cols = [np.ones(i.sum())]
+            if nested:
+                cols += [(ages[i] == a).astype(float) for a in np.unique(ages[i])]
+            Z = np.column_stack(cols)
+            kind = np.array([0] + [1] * (Z.shape[1] - 1))
+            self.blocks.append(dict(ZtZ=Z.T @ Z, ZtX=Z.T @ Xi, Zty=Z.T @ yi, XtX=Xi.T @ Xi,
+                                    Xty=Xi.T @ yi, yty=yi @ yi, kind=kind))
+        self.n_vc = 2 if nested else 1
+        best = None
+        for start in ([0.5] * self.n_vc, [1.5] * self.n_vc, [0.05] * self.n_vc):
+            r = optimize.minimize(self._profiled, np.array(start), method="L-BFGS-B",
+                                  bounds=[(0, None)] * self.n_vc)
+            if best is None or r.fun < best.fun:
+                best = r
+        t = best.x
+        XVX, XVy, yVy, _ = self._sums(t ** 2)
+        beta = np.linalg.solve(XVX, XVy)
+        s2 = (yVy - beta @ XVy) / (self.N - self.p)
+        self.sigma2 = s2
+        self.vc = s2 * t ** 2  # mouse, mouse:age
+        self.fe_params = pd.Series(beta, index=self.names)
+        self._cov = s2 * np.linalg.inv(XVX)
+        self.singular = bool((self.vc < 1e-8 * s2).any())
+        if self.singular:
+            SINGULAR.append(f"{y} ~ {fixed}" + (" + (1|mouse/age)" if nested else " + (1|mouse)"))
+        # variance parameters kept for the Satterthwaite df: those not on the boundary
+        self._phi_idx = [j for j in range(self.n_vc) if self.vc[j] >= 1e-8 * s2]
+        phi = np.r_[self.vc[self._phi_idx], s2]
+        H = self._hessian(phi)
+        try:
+            self._A = np.linalg.inv(H)  # asymptotic covariance of the variance parameters
+        except np.linalg.LinAlgError:
+            self._A = np.linalg.pinv(H)
+        self._phi = phi
+        self.converged = bool(best.success)
+
+    def _sums(self, rel):
+        """X'V*^-1 X, X'V*^-1 y, y'V*^-1 y and log|V*| for V* = I + Z G* Z', G* = diag(rel by kind)."""
+        p = self.p
+        XVX, XVy, yVy, logdet = np.zeros((p, p)), np.zeros(p), 0.0, 0.0
+        for b in self.blocks:
+            G = rel[b["kind"]] if self.nested else np.full(len(b["kind"]), rel[0])
+            Aq = np.eye(len(G)) + G[:, None] * b["ZtZ"]  # I + G Z'Z
+            sign, ld = np.linalg.slogdet(Aq)
+            logdet += ld
+            GZtX = G[:, None] * b["ZtX"]
+            GZty = G * b["Zty"]
+            S_X = np.linalg.solve(Aq, GZtX)
+            S_y = np.linalg.solve(Aq, GZty)
+            XVX += b["XtX"] - b["ZtX"].T @ S_X
+            XVy += b["Xty"] - b["ZtX"].T @ S_y
+            yVy += b["yty"] - b["Zty"] @ S_y
+        return XVX, XVy, yVy, logdet
+
+    def _profiled(self, t):
+        XVX, XVy, yVy, logdet = self._sums(np.asarray(t) ** 2)
+        beta = np.linalg.solve(XVX, XVy)
+        r2 = max(yVy - beta @ XVy, 1e-300)
+        return (self.N - self.p) * np.log(r2) + logdet + np.linalg.slogdet(XVX)[1]
+
+    def _rel(self, phi):
+        rel = np.zeros(self.n_vc)
+        rel[self._phi_idx] = phi[:-1] / phi[-1]
+        return rel
+
+    def _deviance(self, phi):
+        """-2 REML log-likelihood (without constants) at absolute variances phi."""
+        s2 = phi[-1]
+        XVX, XVy, yVy, logdet = self._sums(self._rel(phi))
+        beta = np.linalg.solve(XVX, XVy)
+        return (self.N * np.log(s2) + logdet + np.linalg.slogdet(XVX / s2)[1]
+                + (yVy - beta @ XVy) / s2)
+
+    def _cov_at(self, phi):
+        XVX = self._sums(self._rel(phi))[0]
+        return phi[-1] * np.linalg.inv(XVX)
+
+    def _hessian(self, phi):
+        k = len(phi)
+        h = 1e-3 * phi
+        H = np.zeros((k, k))
+        for i in range(k):
+            for j in range(i, k):
+                ei, ej = np.eye(k)[i] * h[i], np.eye(k)[j] * h[j]
+                f = lambda d: self._deviance(phi + d)
+                H[i, j] = H[j, i] = (f(ei + ej) - f(ei - ej) - f(-ei + ej) + f(-ei - ej)) / (4 * h[i] * h[j])
+        return H / 2  # Hessian of -l_R
+
+    def _grad_cov(self, L):
+        """Gradient of L' Cov(beta) L with respect to the variance parameters."""
+        k = len(self._phi)
+        h = 1e-4 * self._phi
+        return np.array([(L @ self._cov_at(self._phi + np.eye(k)[i] * h[i]) @ L
+                          - L @ self._cov_at(self._phi - np.eye(k)[i] * h[i]) @ L) / (2 * h[i])
+                         for i in range(k)])
+
+    def cov_params(self):
+        return pd.DataFrame(self._cov, index=self.names, columns=self.names)
+
+    def df(self, L):
+        """Satterthwaite df of the contrast L'beta."""
+        v = L @ self._cov @ L
+        g = self._grad_cov(L)
+        return float(2 * v ** 2 / (g @ self._A @ g))
+
+    def ftest(self, Lmat):
+        """F test of the rows of Lmat jointly, Satterthwaite denominator df (as lmerTest)."""
+        from scipy import stats
+        Lmat = np.atleast_2d(Lmat)
+        q = Lmat.shape[0]
+        b = Lmat @ self.fe_params.to_numpy()
+        CL = Lmat @ self._cov @ Lmat.T
+        F = float(b @ np.linalg.solve(CL, b)) / q
+        w, P = np.linalg.eigh(CL)
+        nus = np.array([self.df(P[:, m] @ Lmat) for m in range(q)])
+        E = np.sum(nus[nus > 2] / (nus[nus > 2] - 2))
+        ddf = 2 * E / (E - q) if E > q else np.nan
+        return F, q, ddf, float(stats.f.sf(F, q, ddf)) if np.isfinite(ddf) else np.nan
+
+
 def lmm(df, y, fixed, groups="mouse", nested=True):
-    """Linear mixed model y ~ fixed + (1 | mouse) [+ (1 | mouse:age)], REML (statsmodels
-    MixedLM). The paper fits lmerTest with Kenward-Roger df, which is not available in
-    Python: p-values here are Wald z tests (deviation). When the nested model cannot be fitted
-    (a singular variance component), it is refitted without the mouse:age term, and, if that
-    fails too, by ordinary least squares; ``LMM_FALLBACKS`` lists each."""
-    import statsmodels.formula.api as smf
-    import warnings
-    df = df.reset_index(drop=True)
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore")
-        for vc in (({"age": "0 + C(age)"},) if nested else ()) + (None,):
-            m = smf.mixedlm(f"{y} ~ {fixed}", df, groups=df[groups], vc_formula=vc, re_formula="1")
-            for method in (["lbfgs", "powell"], "nm"):
-                try:
-                    r = m.fit(reml=True, method=method, maxiter=5000)
-                    np.linalg.cholesky(r.cov_params().to_numpy()[:len(r.fe_params), :len(r.fe_params)])
-                    if nested and vc is None:
-                        LMM_FALLBACKS.append(f"{y} ~ {fixed}")
-                    return r
-                except Exception:
-                    continue
-        r = smf.ols(f"{y} ~ {fixed}", df).fit()
-        r.fe_params = r.params
-        LMM_FALLBACKS.append(f"OLS: {y} ~ {fixed}")
-        return r
+    """Linear mixed model y ~ fixed + (1 | mouse) [+ (1 | mouse:age)] (see ``LMM``)."""
+    return LMM(df, y, fixed, groups, nested)
 
 
-LMM_FALLBACKS = []
+SINGULAR = []
 
 
 def contrast(res, terms):
-    """Sum of the named fixed effects (a contrast), its estimate, SE and two-sided Wald p."""
+    """Sum of the named fixed effects (a contrast): estimate, SE, two-sided p from the t
+    distribution with Satterthwaite df, and the df."""
     from scipy import stats
     names = list(res.fe_params.index)
-    L = np.zeros(len(res.fe_params))
+    L = np.zeros(len(names))
     for t in terms:
         L[names.index(t)] = 1
     est = float(L @ res.fe_params.to_numpy())
-    V = res.cov_params().to_numpy()[:len(L), :len(L)]
-    se = float(np.sqrt(L @ V @ L))
-    return est, se, 2 * stats.norm.sf(abs(est / se))
+    se = float(np.sqrt(L @ res.cov_params().to_numpy() @ L))
+    ddf = res.df(L)
+    return est, se, 2 * stats.t.sf(abs(est / se), ddf), ddf
+
+
+def predict(res, newdf):
+    """Model-estimated means (fixed effects only) for the rows of newdf, as emmeans gives for
+    the cells of the design (the second reading of a percentage; claims, opening comment)."""
+    import patsy
+    X = patsy.build_design_matrices([res.design_info], newdf, return_type="dataframe")[0]
+    return X.to_numpy() @ res.fe_params.to_numpy()
 
 
 def age_contrasts(res, factor, level, ages=AGES, extra=""):
@@ -700,7 +901,7 @@ def age_contrasts(res, factor, level, ages=AGES, extra=""):
         if a != ages[0]:
             terms.append(f"C({factor})[T.{level}]:C(age)[T.{a}]{extra}")
         rows.append((a,) + contrast(res, terms))
-    out = pd.DataFrame(rows, columns=["age", "estimate", "se", "p"])
+    out = pd.DataFrame(rows, columns=["age", "estimate", "se", "p", "df"])
     out["p_bh"] = bh(out["p"])
     return out
 

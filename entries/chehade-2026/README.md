@@ -19,32 +19,33 @@ DANDI file by subject and age, and its row count equals the video's frame count.
 | CSp and IT frequency unchanged in non-reach epochs; IT unchanged in reach epochs (Fig. 3C, G, H) | Reproduced (assumed) |
 | CSp frequency declines in reach epochs by 22, 45 and 88% (Fig. 3D) | Not reproduced (assumed) |
 | Subtype AUC unchanged (Supp. Fig. 2D-G) | Reproduced (assumed) |
-| Pairwise correlations unchanged (Supp. Fig. 3) | Blocked: not runnable |
-| Fewer modulated neurons in MitoPark mice (Fig. 4D) | Reproduced (assumed) |
-| Larger up-modulation magnitude at 18 and 20 weeks (Fig. 4E) | Reproduced (assumed) |
-| Larger down-modulation magnitude at all ages (Fig. 4F) | Partially reproduced (assumed) |
-| Larger variability, up- and down-modulated (Fig. 4G, 4H) | Not reproduced (assumed) |
-| Fewer modulated CSp neurons (Fig. 4L) | Reproduced (assumed) |
-| CSp magnitude and variability not robustly changed (Supp. Fig. 4, two claims) | Reproduced (assumed) |
+| Pairwise correlations unchanged (Supp. Fig. 3) | Reproduced (assumed) |
+| Fewer modulated neurons in MitoPark mice (Fig. 4D) | Reproduced |
+| Larger up-modulation magnitude at 18 and 20 weeks (Fig. 4E) | Reproduced |
+| Larger down-modulation magnitude at all ages (Fig. 4F) | Partially reproduced |
+| Larger variability, up- and down-modulated (Fig. 4G, 4H) | Not reproduced |
+| Fewer modulated CSp neurons (Fig. 4L) | Reproduced |
+| CSp magnitude and variability not robustly changed (Supp. Fig. 4, two claims) | Reproduced |
 | Longitudinal stability of CSp categories (Fig. 5, two claims) | Blocked: data missing |
 | Seven functional clusters (Fig. 6A) | Reproduced (seed sensitive) |
-| Clusters overlap modulation categories (Supp. Fig. 5E) | Reproduced (assumed) |
+| Clusters overlap modulation categories (Supp. Fig. 5E) | Reproduced |
 | Cluster proportions differ in 4 of 7 clusters at 20 weeks (Fig. 6F-I) | Partially reproduced |
 | Logistic regression decodes reaches with high balanced accuracy (Fig. 7A) | Partially reproduced (assumed) |
-| Balanced accuracy does not differ between groups (Fig. 7A) | Reproduced (assumed) |
+| Balanced accuracy does not differ between groups (Fig. 7A) | Reproduced |
 | MitoPark activity needs more PCs for 85% variance (Fig. 7B) | Reproduced |
-| Cluster weights diverge (Fig. 7C) | Blocked: not runnable |
+| Cluster weights diverge (Fig. 7C) | Not reproduced (assumed) |
 | Weight SD across folds does not differ (Supp. Fig. 6A) | Reproduced |
 | Striatal TH loss; lens positions matched (Supp. Fig. 1I, 1D-F) | Blocked: not runnable |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
 
-The paper leaves several method details open: which SD the event threshold uses, which statistic
-the IDEAS peri-event workflow tests against its shuffles, and which periods supply the non-reach
-segments of the logistic regression. Each was run under every reading, and outcomes marked
-"assumed" rest on the reading adopted. The mixed models are statsmodels MixedLM with Wald z tests,
-not lmerTest with Kenward-Roger df. The attempt record, with the reasons and the differences from
+The paper leaves some method details open: which SD the event threshold uses and which periods
+supply the non-reach segments of the logistic regression. Each was run under every reading, and
+outcomes marked "assumed" rest on the reading adopted. The statistic of the IDEAS peri-event
+workflow is taken from its public source. The mixed models are fitted by REML with Satterthwaite
+df, the closest to the paper's Kenward-Roger df that can be computed without R. The quantile
+mixed models of Supp. Fig. 3 and the GAMM of Fig. 7C are replaced by stated substitutes. The attempt record, with the reasons and the differences from
 the paper's method, is [`attempts/chehade-2026-01.yaml`](../../attempts/chehade-2026-01.yaml).
 
 Checks made in the notebook: every trace file links to one DANDI file with the same frame count;
@@ -52,7 +53,10 @@ the DANDI genotype and cell type agree with the deposit's mouse table for all 10
 cell lists match the trace headers in name and status; the frame interval is 0.04996 s (20.02 Hz)
 in every file and the DANDI rate is 20.015 to 20.017 Hz; the traces and reach times share a clock
 (on average 33.6% and 37.9% of cells modulated at the true reach times, in the two reach
-sources, against 7.5% and 7.2% with the reaches moved 30 s; true above shifted in 93 of 94 sessions).
+sources, against 7.5% and 7.2% with the reaches moved 30 s; true above shifted in 93 of 94 sessions);
+the deposited traces are scaled to unit noise SD (median 0.99 in every cohort, group and
+recording year), so their units are the same across sessions; the REML fits match statsmodels
+MixedLM on simulated data.
 
 - `reproduce_chehade_2026.ipynb`: the analysis. It takes about 25 minutes, most of it streaming
   2.3 GB of traces from Zenodo.
