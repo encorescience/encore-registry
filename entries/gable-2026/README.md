@@ -25,9 +25,10 @@ holds every phototagged unit twice, and two more units twice in one session with
 spikes. The notebook runs all 64 combinations. None rebuilds the paper's 8 Sim1_KJ18-Cre and 3
 Tlx_PL56-Cre mice in 20 sessions (at most 7 and 3, in 17 or 18 sessions, with the duplicates
 kept; 6 and 2 with each unit once), and the outcomes of the three pair claims depend on the
-combination, so they rest on the one the paper best supports, stated in the notebook. Counting
-each duplicated unit once more than halves the top bin's difference (0.048 against 0.130 with the
-duplicates); in the adopted reading, keeping the duplicates puts the lowest bin's difference below
+combination, so they rest on the one the paper best supports, stated in the notebook. With the
+sessions held fixed, the duplicated units raise the top bin's difference from 0.048 to 0.121 (the
+adopted reading's 14 sessions) and from 0.069 to 0.130 (the 17 sessions selected with them); in
+the adopted reading, keeping the duplicates puts the lowest bin's difference below
 tolerance and makes one middle bin significant. The attempt record,
 with the reasons and the differences from the paper's method, is
 [`attempts/gable-2026-02.yaml`](../../attempts/gable-2026-02.yaml).
@@ -37,10 +38,10 @@ quality and cell-type labels; trial, event and photostimulation counts per sessi
 against Li et al. (2015) (sample and delay 1.3 s each); the units' observation intervals (shared by
 all units of a session, no spike outside them); firing-rate ranges; the clock shared by spikes and
 trial events (decoding of the instructed lick direction from sample onset, against labels moved by
-one trial); files deposited twice (none), units deposited twice (72 identical pairs) and units
+one trial; not established in 210862_20130626, and leaving that session out changes no outcome); files deposited twice (none), units deposited twice (72 identical pairs) and units
 sharing nearly all their spikes (2 pairs); the trials without task events (906, by outcome).
 
-- `reproduce_gable_2026.ipynb`: the analysis. It takes about 10 minutes, most of it streaming the
+- `reproduce_gable_2026.ipynb`: the analysis. It takes about 4 minutes, most of it streaming the
   files' metadata.
 - `alm_coupling.py`: loading from the dandiset, the selection readings, trial-specific activity,
   population coupling, pair tables and the hierarchical bootstrap test, with the source of each

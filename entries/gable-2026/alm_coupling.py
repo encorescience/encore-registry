@@ -565,14 +565,16 @@ def select(summaries, r):
     return chosen
 
 
-def reading_result(summaries, r, cov_key=None):
+def reading_result(summaries, r, cov_key=None, chosen=None):
     """Selection, coupling, bins and pair tables under one reading.
 
     cov_key names another covariance (as "cov_a_ps", photostimulation trials kept) where a session
-    has it; a check, not a reading."""
+    has it; a check, not a reading. chosen, a list of (summary, units) as select returns, replaces
+    the selection (a check that holds the sessions fixed, not a reading)."""
     def cov(sm):
         return sm[cov_key] if cov_key and cov_key in sm else sm[f"cov_{r['O3']}"]
-    chosen = select(summaries, r)
+    if chosen is None:
+        chosen = select(summaries, r)
     coups, kept_units = [], []
     no_var = 0
     for sm, units in chosen:
