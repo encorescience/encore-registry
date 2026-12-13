@@ -19,16 +19,19 @@ Where each parameter comes from:
   derivative test is run on the raw trace at its native rate (assumption: the Methods do not say
   on which trace). The bleedthrough exclusion of dual-channel static scans is not applied.
 - Runs (``find_runs``): speed (absolute treadmill velocity) of at least 1 cm/s sustained for at
-  least 1 s (Methods, "Locomotion and pupillometry"). The Methods do not say whether the speed is
-  smoothed first; they refer to Neyhart et al. 2024 for details, and low-pass (1 Hz) and median
-  filter the speed for the models ("Hemodynamic predictive modelling"). Assumption: the speed is
-  median filtered over 5 s and low-passed at 1 Hz (``RUN_MEDIAN_S``, ``RUN_LOWPASS``). On the raw
-  speed, runs are fragmented and far shorter than the paper's duration quartiles (Supplemental
-  Figure 3A, 5.42, 10.53 and 16.51 s); the notebook shows the raw-speed reading as a variant.
+  least 1 s (Methods, "Locomotion and pupillometry"). The Methods refer to Neyhart et al. 2024
+  (reference 23) for the full details, and its "Locomotion and pupillometry" section says:
+  "Treadmill traces were processed with a 0.5 second median filter. Running periods were defined
+  as running at a speed of least 1cm/sec for at least 1 second. Periods less than 3 seconds apart
+  were grouped together into a single period." These are ``RUN_MEDIAN_S`` and ``RUN_MERGE_S``;
+  runs of at least 1 s are found first and then grouped, in the order of that passage. The
+  filter runs on the speed on the 20 Hz grid. The notebook shows the raw-speed reading (no filter,
+  no grouping) and the earlier smoothed reading (5 s median filter and 1 Hz low-pass) as variants.
 - Dilations (``find_dilations``): periods of increasing pupil radius lasting over 1 s with average
   speed over 0.02 mm/s (Methods, same section). The radius is low-passed at 1 Hz before the
   derivative is taken (assumption: without smoothing, frame-to-frame tracking noise breaks every
-  rise into pieces shorter than 1 s; the Methods low-pass locomotion at 1 Hz). The files give the
+  rise into pieces shorter than 1 s). Reference 23 says the radius "was 1hz lowpass filtered" before
+  dilations were found. The files give the
   radius in pixels with no conversion to mm; the scale is a parameter (see the notebook).
 - Quiescence (``quiescent_mask``): not running, excluding 5 s before each run onset and 15 s after
   each offset (Methods, "Correction of hemodynamic artifact").
@@ -40,6 +43,12 @@ Where each parameter comes from:
   the mean quiescent offset, F_corr = F_sensor - beta * F_control_aligned, shifted by the median of
   quiescent sensor frames and low-passed at 1 Hz (claims header, from the Methods). Direction
   ``"sensor_on_control"`` is reading (a) of the header, ``"control_on_sensor"`` reading (b).
+- Offset selection (``run_events``, ``require_quiet_after``): runs followed by 20 s without running,
+  for offset traces that test a return to baseline (assumption; the paper's separate onset and
+  offset counts imply such a selection, see the notebook).
+- Deconvolution (supp5): Wiener deconvolution of NE with the lambda rule of reference 23
+  (``wiener_lambda``); axon traces by CaImAn's OASIS method with an AR(1) model on the unfiltered
+  native-rate dF/F (``constrained_foopsi_ar1``), then a 1 Hz low-pass (Methods, "Deconvolution").
 """
 import io
 import json
@@ -91,6 +100,11 @@ def _s(x):
     return x.decode() if isinstance(x, bytes) else x
 
 
+def _attr(obj, name):
+    v = obj.attrs.get(name)
+    return v.decode() if isinstance(v, bytes) else (None if v is None else str(v))
+
+
 def read_raw(f):
     """Everything the analysis uses from one file, as numpy arrays."""
     d = {"description": _s(f["general/experiment_description"]) if "experiment_description" in f["general"] else "",
@@ -106,6 +120,10 @@ def read_raw(f):
     d["series"] = series
     acq = f["acquisition"]
     d["tread"] = (acq["treadmill_velocity/timestamps"][()], acq["treadmill_velocity/data"][()])
+    d["units"] = {"treadmill_velocity": _attr(acq["treadmill_velocity/data"], "unit"),
+                  "pupil_radius": (_attr(acq["pupil_radius/data"], "unit") if "pupil_radius" in acq else None)}
+    bins = "processing/brightness_binned_fluorescence/brightness_bins"
+    d["n_bins"] = len([k for k in f[bins] if k.startswith("Mask_")]) if bins in f else 0
     d["pupil"] = ((acq["pupil_radius/timestamps"][()], acq["pupil_radius/data"][()])
                   if "pupil_radius" in acq else None)
     d["pred"] = {}
@@ -127,13 +145,27 @@ def _interp(t, x, grid):
     return np.interp(grid, t[ok], x[ok], left=np.nan, right=np.nan)
 
 
-def preprocess(t, F, grid):
-    """dF/F of one trace on ``grid`` (see module docstring); returns (dff, baseline, raw kept)."""
+def _detrend(t, F):
     keep = t >= t[0] + 20.0
     t, F = t[keep], F[keep]
-    fs = 1.0 / np.median(np.diff(t))
     tt = (t - t.mean()) / (t.std() + 1e-12)
-    F = F - np.polyval(np.polyfit(tt, F, 4), tt) + F.mean()
+    return t, F - np.polyval(np.polyfit(tt, F, 4), tt) + F.mean()
+
+
+def native_dff(t, F):
+    """dF/F at the native frame rate without the 1 Hz low-pass, for CNMF deconvolution of axon traces
+    (Methods, "Deconvolution": the deconvolved axon traces are low-passed afterwards). Same discard,
+    detrend and rolling 5th-percentile baseline as ``preprocess``."""
+    t, F = _detrend(t, F)
+    fs = 1.0 / np.median(np.diff(t))
+    base = pd.Series(F).rolling(int(20 * 60 * fs), center=True, min_periods=1).quantile(0.05).to_numpy()
+    return t, (F - base) / base
+
+
+def preprocess(t, F, grid):
+    """dF/F of one trace on ``grid`` (see module docstring); returns (dff, baseline, raw kept)."""
+    t, F = _detrend(t, F)
+    fs = 1.0 / np.median(np.diff(t))
     F = lowpass(F, fs)
     Fg = _interp(t, F, grid)
     w = int(20 * 60 * FS)
@@ -156,7 +188,7 @@ def reduce_session(raw):
     s0 = next(iter(raw["series"].values()))
     t0, t1 = s0["t"][0] + 20.0, s0["t"][-1]
     grid = np.arange(t0, t1, 1 / FS)
-    out = {k: raw[k] for k in ("description", "session_id", "subject", "age")}
+    out = {k: raw[k] for k in ("description", "session_id", "subject", "age", "units", "n_bins")}
     out["t"] = grid
     out["dff"], out["flags"], out["indicator"], out["location"] = {}, {}, {}, {}
     # raw head and frame count of each series, for the duplicate and clock checks
@@ -169,6 +201,8 @@ def reduce_session(raw):
         out["flags"][name] = exclusion_flags(s["t"], s["F"], dff, base)
         out["indicator"][name] = s["indicator"]
         out["location"][name] = s["location"]
+        if s["indicator"] == "GCaMP8s":
+            out.setdefault("native", {})[name] = native_dff(s["t"], s["F"])
     tt, v = raw["tread"]
     out["speed"] = _interp(tt, np.abs(v), grid)
     out["pupil"] = None
@@ -202,24 +236,31 @@ def _segments(mask):
     return np.flatnonzero(d == 1), np.flatnonzero(d == -1)  # start, stop (exclusive)
 
 
-RUN_MEDIAN_S = 5.0  # assumption, see the module docstring; 0 for the raw-speed reading
-RUN_LOWPASS = True
+RUN_MEDIAN_S = 0.5  # reference 23, see the module docstring; 0 for the raw-speed reading
+RUN_LOWPASS = False  # True only for the earlier smoothed variant
+RUN_MERGE_S = 3.0  # reference 23: periods less than 3 s apart are grouped; 0 for no grouping
 
 
 def run_speed(speed):
     x = np.nan_to_num(speed)
     if RUN_MEDIAN_S:
-        x = ndimage.median_filter(x, size=int(RUN_MEDIAN_S * FS))
+        x = ndimage.median_filter(x, size=max(1, int(round(RUN_MEDIAN_S * FS))))
     if RUN_LOWPASS:
         x = lowpass(x, FS)
     return x
 
 
 def find_runs(speed, thr=1.0, min_dur=1.0):
-    """(onset, offset) indices of runs: speed >= 1 cm/s for >= 1 s (Methods)."""
+    """(onset, offset) indices of runs: speed >= 1 cm/s for >= 1 s (Methods), then runs less than
+    ``RUN_MERGE_S`` apart grouped into one (reference 23)."""
     on, off = _segments(run_speed(speed) >= thr)
     keep = (off - on) >= min_dur * FS
-    return on[keep], off[keep]
+    on, off = on[keep], off[keep]
+    if RUN_MERGE_S and len(on) > 1:
+        gap_ok = (on[1:] - off[:-1]) >= RUN_MERGE_S * FS
+        on = on[np.r_[True, gap_ok]]
+        off = off[np.r_[gap_ok, True]]
+    return on, off
 
 
 def quiescent_mask(n, runs, pre=5.0, post=15.0):
@@ -353,10 +394,39 @@ def wiener_deconvolve(x, t_off, lam):
     return out
 
 
-def oasis_ar1(y, g):
-    """Non-negative AR(1) deconvolution by the OASIS algorithm (Friedrich et al. 2017), the temporal
-    step CNMF uses (CaImAn), with no sparsity penalty. Substitution for CNMF on a single FOV trace:
-    the files hold one axon trace per scan, so there is no spatial factorization to run."""
+def wiener_lambda(x, t_off, target=0.1):
+    """Regularization chosen as reference 23 (Neyhart et al. 2024, "Deconvolution") chose it: "we
+    first standardized the signal, then varied lambda until the absolute reconstruction error was 10%
+    of its maximum (i.e. 10% of when the signal flattened completely)". The reconstruction is the
+    deconvolved trace convolved again with the kernel; the error is the mean absolute difference from
+    the standardized trace, whose maximum (a flat deconvolved trace) is the mean absolute value."""
+    good = np.isfinite(x)
+    z = (x[good] - x[good].mean()) / x[good].std()
+    n = len(z)
+    h = np.exp(-np.arange(n) / FS / t_off)
+    h /= h.sum()
+    H = np.fft.rfft(h, 2 * n)
+    Z = np.fft.rfft(z, 2 * n)
+    emax = np.mean(np.abs(z))
+
+    def err(lam):
+        rec = np.fft.irfft(Z * np.abs(H) ** 2 / (np.abs(H) ** 2 + lam), 2 * n)[:n]
+        return np.mean(np.abs(z - rec)) / emax
+
+    lo, hi = -8.0, 4.0  # log10 lambda; the error rises with lambda
+    for _ in range(40):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if err(10 ** mid) < target else (lo, mid)
+    return 10 ** ((lo + hi) / 2)
+
+
+def oasis_ar1(y, g, lam=0.0):
+    """Non-negative AR(1) deconvolution by OASIS (Friedrich et al. 2017), the algorithm CaImAn's
+    CNMF uses for its temporal step, minimizing 1/2 |c - y|^2 + lam * sum(s). The L1 penalty enters
+    as a shift of the data (Friedrich et al. 2017, eq. 4): lam * (1 - g) at every sample but the
+    last, lam at the last."""
+    y = np.asarray(y, float) - lam * (1 - g)
+    y[-1] -= lam * g
     pools = []  # value, weight, start, length
     for k, yk in enumerate(y):
         pools.append([yk, 1.0, k, 1])
@@ -370,22 +440,67 @@ def oasis_ar1(y, g):
     c = np.empty(len(y))
     for v, w, t, l in pools:
         c[t:t + l] = max(v, 0.0) * g ** np.arange(l)
-    s = np.r_[0.0, c[1:] - g * c[:-1]]
+    s = np.r_[c[0], c[1:] - g * c[:-1]]
     return c, s
 
 
-def ar1_coefficient(y):
-    """AR(1) coefficient from the autocovariance (lags 1 and 2), as CaImAn estimates it for p=1."""
+def noise_sn(y):
+    """Noise level as CaImAn's GetSn estimates it (defaults): the power spectral density (Welch)
+    averaged as exp(mean(log)) over 0.25 to 0.5 of the sampling rate, sn = sqrt(PSD / 2)."""
+    ff, pxx = signal.welch(y)
+    ind = (ff > 0.25) & (ff < 0.5)
+    return float(np.sqrt(np.exp(np.mean(np.log(pxx[ind] / 2)))))
+
+
+def ar1_coefficient(y, sn, lags=5):
+    """AR(1) coefficient as CaImAn's estimate_time_constant gives it for p=1 (lags 5, fudge factor
+    1): least squares on the autocovariance at lags 1 to 6, with the noise variance removed at lag
+    0; values above 1 become 0.95 and below 0 become 0.15, as there."""
     y = y - y.mean()
-    c1, c2 = np.dot(y[1:], y[:-1]), np.dot(y[2:], y[:-2])
-    return float(np.clip(c2 / c1, 0.5, 0.999)) if c1 > 0 else 0.9
+    n = len(y)
+    L = lags + 1
+    f = np.fft.rfft(y, 2 * n)
+    xc = np.fft.irfft(np.abs(f) ** 2)[:L + 1] / n  # lags 0..L
+    A = xc[:L][:, None].copy()  # Toeplitz column xc[0..L-1] against p = 1
+    A[0, 0] -= sn ** 2
+    g = float(np.linalg.lstsq(A, xc[1:L + 1], rcond=None)[0][0])
+    return 0.95 if g > 1 else (0.15 if g < 0 else g)
 
 
-def cnmf_like(x):
-    """Axon trace deconvolved by OASIS AR(1), then low-passed at 1 Hz (Methods)."""
-    good = np.isfinite(x)
-    out = np.full_like(x, np.nan)
-    y = x[good]
-    c, s = oasis_ar1(y - np.percentile(y, 5), ar1_coefficient(y))
-    out[good] = lowpass(s, FS)
-    return out
+def constrained_foopsi_ar1(y):
+    """Deconvolution as CaImAn's constrained_foopsi does it with method "oasis" and p=1: noise sn and
+    AR(1) coefficient estimated from the trace, then the sparsest non-negative spike train whose
+    reconstruction leaves a residual of at most sn^2 T, with a non-negative baseline b. Solved here
+    by bisection on the L1 penalty, alternating with b = max(0, mean(y - c)). p=1 is a substitution
+    for CaImAn's default p=2 (see the notebook). Returns (c, s, g, sn)."""
+    sn = noise_sn(y)
+    g = ar1_coefficient(y, sn)
+    T = len(y)
+    target = sn ** 2 * T
+
+    def solve(lam):
+        b = max(0.0, float(np.percentile(y, 15)))
+        for _ in range(3):
+            c, s = oasis_ar1(y - b, g, lam)
+            b = max(0.0, float(np.mean(y - c)))
+        return c, s, b
+
+    c, s, b = solve(0.0)
+    if np.sum((y - b - c) ** 2) >= target:
+        return c, s, g, sn
+    lo, hi = 0.0, float(np.max(y) - np.min(y)) + 1.0
+    for _ in range(25):
+        lam = (lo + hi) / 2
+        c, s, b = solve(lam)
+        lo, hi = (lam, hi) if np.sum((y - b - c) ** 2) < target else (lo, lam)
+    c, s, b = solve(lo)
+    return c, s, g, sn
+
+
+def cnmf_deconvolve(t, dff, grid):
+    """Axon dF/F at its native rate (``native_dff``) deconvolved by ``constrained_foopsi_ar1``, the
+    spike train low-passed at 1 Hz (Methods, "Deconvolution") and put on the 20 Hz grid."""
+    good = np.isfinite(dff)
+    c, s, g, sn = constrained_foopsi_ar1(dff[good])
+    fs = 1.0 / np.median(np.diff(t))
+    return _interp(t[good], lowpass(s, fs), grid), g, sn

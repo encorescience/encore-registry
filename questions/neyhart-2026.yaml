@@ -1,0 +1,35 @@
+# Questions from attempt neyhart-2026-01 (author revision after verifier round 1, 2026-12-13) about
+# the claims file claims/neyhart-2026.yaml. Each is asked under docs/protocol.md, "Hand over for
+# verification", on a point the verifier reported. The attempt applied the criteria as written.
+dataset: dandi:001865
+paper: doi:10.64898/2026.03.29.715097
+questions:
+- claim: supp1e-mapple-undercorrection
+  asked: 2026-12-13
+  question: Reading (b) compares the run-onset dip of mApple with the dip of uncorrected GRAB-NE in
+    the same scans. The GRAB-NE trace holds the NE rise as well as the artifact, so its net dip is
+    not a measure of its sensitivity to the artifact. Should reading (b) compare mApple with a
+    static green reporter (GFP or NE-mut, as supp1c-artifact-wavelength does), or with the
+    regression beta of the correction, in place of the net GRAB-NE dip?
+  passage: Results, Validation of two-channel correction method, paragraph 3, "mApple's reduced
+    sensitivity to the hemodynamic artifact resulted in systematic undercorrection of the NE
+    signal"; Supplemental Figure 1E.
+  why: In the notebook the uncorrected GRAB-NE of the mApple scans dips by only 0.0016 dF/F after
+    onset, as the NE rise offsets the artifact, while mApple dips by 0.0075, so reading (b) fails.
+    Against GFP (0.0500) or NE-mut (0.0475), mApple's dip is the smaller, so reading (b) would hold
+    under the other comparison. Reading (a) fails either way, so the outcome would move from not
+    reproduced to partially reproduced at most.
+- claim: fig1d-corrected-run
+  asked: 2026-12-13
+  question: The header names two readings of the regression direction and runs both in every
+    corrected claim. Reading (b), the control regressed on the sensor with F_corrected = F_sensor -
+    beta * F_control, multiplies the control by a slope of control per unit sensor, where the
+    subtraction needs sensor per unit control, so it does not remove the artifact in proportion. Should reading (b) be dropped, or
+    reformulated as F_corrected = F_sensor - F_control / beta?
+  passage: Methods, Correction of hemodynamic artifact, "A scaling factor (beta) was estimated via
+    linear regression of the control on the sensor ... F_corrected = F_sensor - beta * F_control_aligned".
+  why: The verifier found that on synthetic data reading (b) recovers the NE signal at r = 0.49,
+    against 0.999 for reading (a). In this attempt the two readings give the same outcome in
+    fig1d-corrected-run, fig2a-regions and fig1e-corrected-dilation, but differ in places that bear
+    on others (fig2c-dilation-scaling at 140 px/mm is partial under reading (a) and short of partial
+    under reading (b)), and every corrected claim (fig1d to fig4f) runs both.
