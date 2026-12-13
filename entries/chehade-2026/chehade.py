@@ -480,26 +480,44 @@ def rusboost_f1(z, y, seed):
 
 # ---------------------------------------------------------------- logistic regression (Fig. 7)
 
-def firth_logit(X, y, max_iter=1000, tol=1e-6):
+def firth_logit(X, y, max_iter=5000, tol=1e-6):
     """Logistic regression with the Jeffreys-prior (Firth) penalty, as fitglm with
-    'LikelihoodPenalty','jeffreys-prior' (binomial_logistic_regression.mlx). X without intercept."""
+    'LikelihoodPenalty','jeffreys-prior' (binomial_logistic_regression.mlx). X without intercept.
+    Newton steps on the penalised score, capped at 5 and halved until the penalised
+    log-likelihood does not decrease (as R logistf), until the largest step is below tol and
+    the penalised log-likelihood changes by less than tol / 100. Returns the coefficients and
+    whether the fit converged."""
+    from scipy.special import expit
     Xc = np.column_stack([np.ones(len(X)), X])
-    b = np.zeros(Xc.shape[1])
-    for _ in range(max_iter):
-        p = 1 / (1 + np.exp(-np.clip(Xc @ b, -30, 30)))
+
+    def pen(b):
+        eta = Xc @ b
+        p = expit(eta)
         W = p * (1 - p)
-        XtWX = Xc.T @ (Xc * W[:, None])
-        inv = np.linalg.pinv(XtWX)
-        h = np.einsum("ij,jk,ik->i", Xc * np.sqrt(W)[:, None], inv, Xc * np.sqrt(W)[:, None])
+        I = Xc.T @ (Xc * W[:, None])
+        return np.sum(y * eta - np.logaddexp(0, eta)) + 0.5 * np.linalg.slogdet(I)[1], p, W, I
+
+    b = np.zeros(Xc.shape[1])
+    f, p, W, I = pen(b)
+    for _ in range(max_iter):
+        inv = np.linalg.inv(I)
+        sw = Xc * np.sqrt(W)[:, None]
+        h = np.einsum("ij,jk,ik->i", sw, inv, sw)
         U = Xc.T @ (y - p + h * (0.5 - p))
         step = inv @ U
         mx = np.max(np.abs(step))
-        if mx > 10:
-            step *= 10 / mx
-        b += step
-        if np.max(np.abs(step)) < tol:
-            break
-    return b
+        if mx > 5:
+            step *= 5 / mx
+        for _ in range(30):
+            fn, pn, Wn, In = pen(b + step)
+            if fn >= f:
+                break
+            step /= 2
+        b, df_ = b + step, fn - f
+        f, p, W, I = fn, pn, Wn, In
+        if np.max(np.abs(step)) < tol and abs(df_) < tol / 100:
+            return b, True
+    return b, False
 
 
 def segments(z, centers):
@@ -541,10 +559,11 @@ def logistic_session(X, y, n_cells, rng, kfold=5, var=85.0):
     """5-fold stratified CV; PCA on the training fold keeping the first k PCs with cumulative
     explained variance >= 85%; Firth logistic regression; class 1 when p > 0.5; balanced accuracy
     (mean of class recalls) per fold; |back-projected weights| (cells x 40) per fold; k and the
-    number of components PCA returns (binomial_logistic_regression.mlx)."""
+    number of components PCA returns (binomial_logistic_regression.mlx); the number of folds
+    whose Firth fit converged."""
     from sklearn.model_selection import StratifiedKFold
     skf = StratifiedKFold(kfold, shuffle=True, random_state=int(rng.integers(2**31)))
-    bal, ks, ncomp, ntrain, weights = [], [], [], [], []
+    bal, ks, ncomp, ntrain, weights, conv = [], [], [], [], [], []
     for tr, te in skf.split(X, y):
         mu = X[tr].mean(0)
         U, S, Vt = np.linalg.svd(X[tr] - mu, full_matrices=False)
@@ -553,7 +572,8 @@ def logistic_session(X, y, n_cells, rng, kfold=5, var=85.0):
         expl = 100 * ev[keep] / ev[keep].sum()
         k = int(np.searchsorted(np.cumsum(expl), var - 1e-9) + 1)
         V = Vt[:k].T
-        b = firth_logit((X[tr] - mu) @ V, y[tr])
+        b, ok = firth_logit((X[tr] - mu) @ V, y[tr])
+        conv.append(ok)
         p = 1 / (1 + np.exp(-np.clip(b[0] + ((X[te] - mu) @ V) @ b[1:], -30, 30)))
         yh = p > 0.5
         rec = [np.mean(yh[y[te] == c] == c) for c in (0, 1)]
@@ -564,7 +584,8 @@ def logistic_session(X, y, n_cells, rng, kfold=5, var=85.0):
         w = np.abs(V @ b[1:]).reshape(n_cells, 2 * WIN)
         weights.append(w)
     return dict(bal=np.mean(bal), k=np.mean(ks), pc_a=np.mean(100 * np.array(ks) / np.array(ncomp)),
-                pc_b=np.mean(100 * np.array(ks) / np.array(ntrain)), weights=np.stack(weights))
+                pc_b=np.mean(100 * np.array(ks) / np.array(ntrain)), weights=np.stack(weights),
+                converged=int(np.sum(conv)))
 
 
 # ---------------------------------------------------------------- spectral clustering (Fig. 6)

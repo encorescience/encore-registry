@@ -95,31 +95,44 @@ outcomes:
   notebook: reproduce_chehade_2026.ipynb
   output: claim:fig2n-nonreach-event-frequency
   measured:
-  - 11.8
-  - 6.1
-  - 11.7
-  - 18.7
-  notes: 'Noise SD (CaImAn GetSn on the raw trace, given as measured): interaction p = 0.16, group effect
-    of the additive model -0.42 events/min, p = 0.080, so the group effect does not hold; reductions 11.8,
-    6.1, 11.7 and 18.7% from per-cell means (two within tolerance) and 7.9, 7.6, 15.0 and 20.7% from the
-    model means (one). SD of the baseline-subtracted trace: group effect p = 0.0024; reductions 9.4, 9.5,
-    6.4 and 15.9% (per-cell) and 8.8, 8.6, 6.7 and 16.4% (model), none within tolerance. Neither reading
-    meets the partial rule at 3 MADs. Two variants would: the trace SD at 2.5 MADs (11.3 and 10.4% within
-    tolerance), and the additive models means under the trace SD (9.7 to 10.2% at every age, two within
-    tolerance), which by construction differ little between ages. Control frequency at 14 weeks is 3.51
-    (noise SD) and 1.52 events/min (trace SD) against the papers 2.22, so the detector differs from the
-    papers.'
+  - 9.4
+  - 9.5
+  - 6.4
+  - 15.9
+  notes: 'Adopted SD of the baseline-subtracted trace (as supp2bc), 3 MADs: interaction p = 0.13; group
+    effect of the additive model -0.15 events/min, p = 0.0024, MitoPark lower. Reductions 9.4, 9.5, 6.4
+    and 15.9% from per-cell means (none within tolerance; given as measured), 8.8, 8.6, 6.7 and 16.4%
+    from the means of the group by age model (none), and 9.7, 10.0, 10.2 and 10.0% from the means of the
+    additive model (16 and 18 weeks within tolerance). The recorded outcome took the group by age model''s
+    means as the model-estimated means; under the additive model''s means, the model the criterion takes
+    the group effect from, the partial rule is met (proposed). The trace SD at 2.5 MADs also meets it
+    from per-cell means (11.3 and 10.4% at 14 and 16 weeks). Noise SD (CaImAn GetSn on the raw trace):
+    interaction p = 0.16, additive group effect -0.42 events/min, p = 0.080, so the group effect does
+    not hold; reductions 11.8, 6.1, 11.7 and 18.7% (per-cell) and 7.9, 7.6, 15.0 and 20.7% (group by age
+    model). Control frequency at 14 weeks is 3.51 (noise SD) and 1.52 events/min (trace SD) against the
+    paper''s 2.22, so the detector differs from the paper''s.'
   deviations:
   - The IDEAS deconvolution (denoising) is not repeated; events are detected on the raw CNMF-E trace smoothed
     over 5 frames, with the baseline and event rules of the Methods. The noise SD is CaImAns GetSn (Welch
     PSD, median method, 0.25 to 0.5), which the IDEAS Deconvolution workflow calls (github.com/inscopix/ideas-toolbox-caiman).
-  - Which SD the 2-SD threshold uses is not stated; both readings were run and give the same outcome.
-    Assumption on the denoising and detection implementation.
+  - Which SD the 2-SD threshold uses is not stated; both readings were run. The SD of the baseline-subtracted
+    trace is adopted, as for supp2bc-event-auc-unchanged, where the argument is given; under the noise
+    SD the group effect does not hold. Which model's means are the model-estimated means is not stated
+    either; the proposed outcome rests on the additive model, from which the criterion takes the group
+    effect. Assumption on the denoising and detection implementation.
   - MAD outlier cut-off not stated; 3 scaled MADs within each group and age (claims), with 2.5 and 3.5
     as variants.
   - The interaction is tested by an F test with Satterthwaite denominator df, not KRmodcomp. Mixed models
     fitted by REML in the helper (chehade.LMM, which matches statsmodels MixedLM) with Satterthwaite df,
     not lmerTest with Kenward-Roger df, which needs R pbkrtest.
+  proposed:
+    outcome: partially_reproduced
+    reason: Raised by the round-2 verifier. Under the adopted trace SD the group effect holds (p = 0.0024),
+      and the additive model, from which the criterion takes the group effect, gives model-estimated reductions
+      of 9.7, 10.0, 10.2 and 10.0%, two within tolerance (16 and 18 weeks; notebook, fig2n cell). The
+      recorded outcome used the means of the group by age model without stating that choice. With the
+      additive model's means the partial rule is met. The outcome rests on the trace SD and on that reading
+      of the percentage (assumed).
 - claim: fig2o-reach-event-frequency
   outcome: not_reproduced
   assumed: true
@@ -211,8 +224,9 @@ outcomes:
   notes: Under reading (b) no test has BH p < 0.05 in any of the four panels (smallest BH p 0.21, IT non-reach).
     Uncorrected, three tests have p < 0.05, all IT (non-reach tau 0.5 at 20 weeks, p = 0.010, and tau
     0.9 at 16 weeks, p = 0.028; reach tau 0.5 at 20 weeks, p = 0.044); the CSp panels have none (smallest
-    p 0.16). Median correlations are -0.03 to 0.06 in every panel, group and age. 47 CSp and 48 IT sessions
-    had at least 3 pairs.
+    p 0.16). Median correlations are -0.03 to 0.06 in every panel, group and age. At least 3 pairs were
+    available in 47 CSp sessions in both epoch types, and in 48 IT sessions in non-reach epochs and 47
+    in reach epochs.
   deviations:
   - The quantile additive mixed models (R qgam) are replaced by a two-stage substitute. The tau-quantile
     (0.1, 0.25, 0.5, 0.75, 0.9) of each sessions pairwise correlations, then q ~ group * age + log(length)
@@ -395,29 +409,45 @@ outcomes:
   assumed: true
   notebook: reproduce_chehade_2026.ipynb
   output: claim:fig7a-reach-decoding-accurate
-  notes: Non-reach reading (b), session exclusion. Group mean balanced accuracy is 0.618, 0.566, 0.604,
-    0.639 (control) and 0.577, 0.535, 0.550, 0.573 (MitoPark), all above 0.5 and below 0.675; mouse exclusion
-    gives 0.516 to 0.639. Under reading (a), non-reach epochs only, 19 sessions cannot supply as many
-    segments as reaches and the means include 0.477 (control, 20 weeks) and 0.490 (MitoPark, 18 weeks),
-    which would be not reproduced. Under reading (b) one session is dropped (14w_ncb2647, 163 reaches
-    and 184 windows). The Source Datas group means are 0.75 to 0.83. 6 sessions had fewer than 5 isolated
-    reaches, and 7 have no reach file.
+  notes: 'Non-reach reading (b), session exclusion, with the corrected Firth fit (799 of 800 folds converged).
+    Group mean balanced accuracy is 0.826, 0.820, 0.864 and 0.849 (control) and 0.849, 0.866, 0.882 and
+    0.868 (MitoPark) at 14 to 20 weeks. Under every reading and exclusion all group means are at least
+    0.675 (0.820 to 0.903), against the Source Data''s 0.75 to 0.83; per-mouse values are 0.69 to 1.00
+    (reading a). Under reading (a) 19 sessions cannot supply as many segments as reaches; under reading
+    (b) one session is dropped (14w_ncb2647, 163 reaches and 184 windows). 6 sessions had fewer than 5
+    isolated reaches, and 7 have no usable reach file. The recorded outcome came from the round-2 routine,
+    whose fits did not converge: its group means were 0.49 to 0.64 and differed between machines (MitoPark
+    at 18 weeks, reading b, 0.550 in the author''s run and 0.493 in the verifier''s).'
   deviations:
-  - Which periods supply the non-reach segments is not stated and the readings give different outcomes.
-    Reading (b), any 2-s window that does not overlap the 2-s window of any reach, is adopted, since under
-    reading (a) many sessions the paper analysed could not supply enough segments.
-  - Run under the claims seed only (time limit).
-  - Segments from the 5-frame smoothed raw traces, z-scored, not the denoised traces; Firth logistic regression
-    implemented in Python. For the IT cohort the windows of the reaches missing from record 24798336 cannot
-    be excluded.
+  - Which periods supply the non-reach segments is not stated. Reading (b), any 2-s window that does not
+    overlap the 2-s window of any reach, is adopted for the claims that use the weights, since under reading
+    (a) 19 sessions could not supply enough segments; with the corrected fit both readings give the same
+    outcome here.
+  - Run under the claim's seed only (time limit).
+  - Segments from the 5-frame smoothed raw traces, z-scored, not the denoised traces. Firth logistic regression
+    implemented in Python, with Newton steps halved until the penalised log-likelihood does not decrease,
+    as R logistf; the routine of the round-2 notebook had no step halving and did not converge. For the
+    IT cohort the windows of the reaches missing from record 24798336 cannot be excluded.
+  proposed:
+    outcome: reproduced
+    reason: 'The Firth fit of the round-2 notebook did not converge: on three sessions 0 of 5 folds converged,
+      and its balanced accuracy moved by up to 0.05 when the segments moved by 1e-9 (notebook, the cell
+      before the fig7a claim cell). Its results depended on floating-point rounding, which is why the
+      author''s and the verifier''s runs differed. With step halving 799 of 800 folds converge and every
+      group mean is 0.820 to 0.903 under every reading of the non-reach periods and of the exclusion,
+      at least 0.675, which the criterion counts as reproduced. The readings no longer disagree, so the
+      outcome would not rest on an assumption.'
 - claim: fig7a-accuracy-no-group-difference
   outcome: reproduced
   notebook: reproduce_chehade_2026.ipynb
   output: claim:fig7a-accuracy-no-group-difference
-  notes: No age contrast has BH p < 0.05 under either non-reach reading and either exclusion (smallest
-    BH p 0.40, reading b with mouse exclusion; reading a with session exclusion 0.71 to 0.76).
+  notes: With the corrected Firth fit no age contrast has BH p < 0.05 under either non-reach reading and
+    either exclusion (smallest BH p 0.42, reading b with session exclusion at 16 weeks); the estimates
+    of MitoPark minus control are -0.05 to +0.05. The round-2 routine, whose fits did not converge, also
+    gave no significant contrast.
   deviations:
   - Satterthwaite df in place of Kenward-Roger df.
+  - Balanced accuracies from the corrected Firth fit (fig7a-reach-decoding-accurate).
 - claim: fig7b-more-pcs-for-85-percent
   outcome: reproduced
   notebook: reproduce_chehade_2026.ipynb
@@ -425,7 +455,8 @@ outcomes:
   notes: The MitoPark group needs a larger share of PCs, +14.7 percentage points (p = 0.00012) with denominator
     (a) and +13.4 with (b) under non-reach reading (b); +11.7 to +14.6 under the other segment and exclusion
     readings, all p <= 0.0046. Means are 39 to 53% (control) and 43 to 65% (MitoPark). The group effect
-    is tested in the additive model with Satterthwaite df, not anova with Kenward-Roger df.
+    is tested in the additive model with Satterthwaite df, not anova with Kenward-Roger df. The number
+    of PCs does not depend on the Firth fit, so its correction leaves these values unchanged.
   deviations:
   - Run under the claims seed only (time limit); Satterthwaite df.
 - claim: fig7c-cluster-weights-diverge
@@ -433,31 +464,48 @@ outcomes:
   assumed: true
   notebook: reproduce_chehade_2026.ipynb
   output: claim:fig7c-cluster-weights-diverge
-  notes: 'Under reading (i), the group term, no cluster diverges at any age with normalised weights (a),
-    and with raw weights (b) clusters 1, 2, 3, 5 and 6 diverge at 18 weeks and none at 20 weeks; the criterion
-    fails under both. Under reading (ii), the pointwise band, normalised weights meet it (clusters 1,
-    2, 5 and 7 at 18 weeks and 2, 5 and 6 at 20 weeks, 7 against 5 at 14 and 16 weeks) and raw weights
-    do not. Without the AR1 term the bands are too narrow: they mark clusters 3 and 7 at 14 weeks, where
-    the papers group test finds none. Non-reach reading (a) gives no cluster under (i) with normalised
-    weights.'
+  notes: Non-reach reading (b), weights from the corrected Firth fit. Under reading (i), the group term,
+    no cluster diverges at any age with normalised weights (a), so the criterion fails. With raw weights
+    (b) under (i), clusters 1 to 7 diverge at 16 weeks, 2, 3, 4, 5 and 6 at 18 weeks and 1, 2 and 3 at
+    20 weeks (8 against 7), which meets it; the Source Data lists cluster 2 at 16 weeks, 2, 3 and 5 at
+    18 weeks and 1 and 3 at 20 weeks. Under reading (ii), the pointwise band, both weightings meet it
+    (9 against 7 normalised, 11 against 7 raw). With normalised weights the bands mark 4 clusters at 14
+    weeks, where the paper's group test finds none. Non-reach reading (a) with normalised weights gives
+    cluster 6 at 18 weeks only under (i), which fails. The round-2 routine, whose fits did not converge,
+    also failed under (i) with normalised weights.
   deviations:
   - The mgcv GAMM with AR1 residuals (Figure7_CoefficientCurvesAnalysis.R) is replaced by a linear mixed
     model w ~ group + cr(time, 6 df) + group x cr(time, 6 df) + (1 | mouse), unpenalised cubic regression
     splines centred so that the group term is the time-averaged difference, without the AR1 term; group
     term with Satterthwaite df; pointwise 95% bands from the fixed-effect covariance. R is not available
     in the runner.
-  - The readings of a divergence give different outcomes. Reading (i), the group term, is adopted, since
-    it is the quantity the Source Data Table reports ("p value (group)") and the bands of reading (ii)
-    are too narrow without the AR1 term.
-  - Weights from non-reach reading (b) of fig7a-reach-decoding-accurate, under the claims seed only.
+  - The readings give different outcomes. Normalised weights (a) are adopted because the MATLAB script
+    writes them and the R script clips its bands to 0 to 1 (claims file), and reading (i), the group term,
+    because it is the quantity the Source Data Table reports ("p value (group)"). The pointwise bands
+    of reading (ii) are computed without the AR1 term, which treats the 40 time points of a mouse as independent.
+    Raw weights under (i), and either weighting under (ii), would meet the criterion.
+  - Weights from non-reach reading (b) of fig7a-reach-decoding-accurate, with the corrected Firth fit,
+    under the claim's seed only.
 - claim: supp6a-weight-variability-no-difference
   outcome: reproduced
   notebook: reproduce_chehade_2026.ipynb
   output: claim:supp6a-weight-variability-no-difference
-  notes: The SD across folds of the cluster weights, averaged over time and clusters, does not differ
-    at any age (smallest BH p 0.45 under non-reach reading (b), 0.11 under reading (a)).
+  notes: With the corrected Firth fit and non-reach reading (b), the SD of cluster weights across folds
+    is lower in MitoPark mice at 16 and 18 weeks (BH p 0.031 at both; 14 weeks 0.68, 20 weeks 0.097),
+    which the criterion counts as not reproduced (proposed). With non-reach reading (a) no contrast is
+    significant (18 weeks BH p = 0.0504). The Source Data gives adjusted p = 0.002 at 18 weeks, against
+    the legend. The round-2 routine, whose fits did not converge, gave no significant contrast under either
+    reading.
   deviations:
-  - Run under the claims seed only (time limit); Satterthwaite df.
+  - Run under the claim's seed only (time limit); Satterthwaite df.
+  - Weights from the corrected Firth fit; the proposed outcome rests on non-reach reading (b) of fig7a-reach-decoding-accurate.
+  proposed:
+    outcome: not_reproduced
+    reason: The weights of the round-2 notebook came from Firth fits that did not converge (see fig7a-reach-decoding-accurate).
+      With the corrected fit and non-reach reading (b), adopted for the logistic regression, two age contrasts
+      are significant (16 and 18 weeks, BH p 0.031; notebook, supp6a cell), which the criterion counts
+      as not reproduced. Under reading (a) none is (18 weeks BH p = 0.0504), so the outcome would rest
+      on reading (b) (assumed). The Source Data also gives adjusted p = 0.002 at 18 weeks.
 - claim: supp1i-striatal-th-loss
   outcome: blocked
   blocked_by: not_runnable
@@ -476,11 +524,12 @@ findings:
   severity: major
   notebook: reproduce_chehade_2026.ipynb
   output: finding-dandi-video-only
-  statement: Each DANDI file holds only the raw OnePhotonSeries (24,000 to 29,000 frames of about 480
-    x 400 pixels) and subject metadata. There are no ROIs, cell traces, red-channel cell labels, reach
-    times or behaviour, so none of the paper's claims can be tested from the dataset alone. The paper's
-    derived data are on Zenodo (records 20213678 and 24798336), which the dandiset links only through
-    record 23734033 in its related resources.
+  statement: Each DANDI file holds only the raw OnePhotonSeries (18,084 to 28,888 frames; 458 x 400 pixels
+    in the first file) and subject metadata. There are no ROIs, cell traces, red-channel cell labels,
+    reach times or behaviour, so none of the paper's claims can be tested from the dataset alone. The
+    paper's derived data are on Zenodo (records 20213678 and 24798336), which the dandiset links only
+    through record 23734033 in its related resources, with the URL http://10.5281/zenodo.23734033, which
+    has no doi.org host.
 - kind: metadata_error
   about: data
   severity: minor
@@ -502,13 +551,15 @@ findings:
   about: paper
   notebook: reproduce_chehade_2026.ipynb
   output: finding-reach-subset
-  statement: The reach files of records 23734033 and 24798336 ("isolated reaches for PEA") hold, in all
-    46 sessions that can be compared, exactly the reaches more than about 1 s after the previous one,
-    less one; the Methods define isolated reaches by a 2-s gap (3 of 46 sessions match that rule). No
-    version holds every reach with its outcome, so total reaches and success rate (Fig. 1) cannot be recomputed,
-    and for the IT cohort all reaches are not available. Seven sessions with traces have no reach file
-    in any version (16w and 18w ncb1898, 18w ncb1903, 18w and 20w ncb2066, 20w ncb2696, 20w ncb2752);
-    the Source Data lists 144 and 140 reaches for ncb1898 at 16 weeks and ncb1903 at 18 weeks.
+  statement: 'The reach files of records 23734033 and 24798336 ("isolated reaches for PEA", the same file
+    in both) hold, in all 46 sessions that can be compared, exactly the reaches more than about 1 s after
+    the previous one, less one; the Methods define isolated reaches by a 2-s gap (3 of 46 sessions match
+    that rule). No version holds every reach with its outcome, so total reaches and success rate (Fig.
+    1) cannot be recomputed, and for the IT cohort all reaches are not available. Three sessions with
+    reaches in the Source Data (sheet Fig1.B) have no reach file in any version but the placeholder: 16w
+    ncb1898 (144 reaches, a session the mouse table lists as not recorded, with traces and a DANDI file),
+    18w ncb1898 (294) and 18w ncb1903 (140). Four more sessions have no reach file and 0 reaches in the
+    Source Data.'
 - kind: methods_unavailable
   about: paper
   statement: Question for the authors. Which SD does the event threshold use ("more than 2 standard deviations
@@ -530,9 +581,9 @@ findings:
   statement: Question for the authors. From which periods were the non-reach segments of the logistic
     regression drawn ("periods without reaching", Methods, Binomial logistic regression), the non-reach
     epochs of at least 30 s or any time outside the windows of reaches? Under the first, 19 sessions cannot
-    supply as many segments as reaches and two group means fall below 0.5; under the second all means
-    are 0.53 to 0.64. This attempt adopted the second. Neither gives the Source Datas balanced accuracies
-    of 0.75 to 0.83.
+    supply as many segments as reaches. Both give group mean balanced accuracies of 0.82 to 0.90, near
+    the Source Data's 0.75 to 0.83, but they differ for the weight variability of Supp. Fig. 6A (two significant
+    ages under the second, none under the first). This attempt adopted the second.
 verifications:
 - date: '2026-12-13'
   kind: agent
@@ -583,12 +634,16 @@ verifications:
       reading was never run. (Problem 1) Percentages are only computed as raw per-cell means. (Problem
       7) The noise-SD against trace-SD choice is the authors and flips fig2ns group effect; noise_sd underestimates
       the SD of white noise by the square root of ln 2, and that SD, taken from the raw trace, is applied
-      to the smoothed trace.
-    response: Added the model-estimated reductions (emmeans of the group by age model, and of the additive
+      to the smoothed trace. (Problem 4) C.lmm silently falls back to dropping the mouse:age term, or
+      to OLS on cell rows, which inflates significance badly. LMM_FALLBACKS is never printed, so no cell-level
+      p value can be trusted to come from a mixed model.
+    response: 'Added the model-estimated reductions (emmeans of the group by age model, and of the additive
       model as a variant); none meets the rule at 3 MADs. The noise SD is now CaImAns GetSn (Welch PSD,
       median), which the IDEAS deconvolution calls; it returns 1.99 for white noise of SD 2. With it the
       group effect is p = 0.080. The interaction is tested with a Satterthwaite F test. Outcome unchanged;
-      the notes say that the trace SD at 2.5 MADs and the additive models means would be partial.
+      the notes say that the trace SD at 2.5 MADs and the additive models means would be partial. The
+      fallbacks are removed from every mixed model: the helper fits each model by REML, keeps a variance
+      component estimated at zero as a boundary fit, as lme4 does, and the last cell counts these fits.'
   - claim: fig2o-reach-event-frequency
     agrees: true
     outcome: not_reproduced
@@ -650,12 +705,15 @@ verifications:
       < 1e-14; the chi-square values are close to the papers. Under (a): MitoPark 62.9% at 14 weeks, chi-square
       p = 0.51 and 0.20 at 14 and 20 weeks, so it fails (cell 35). (Problem 2) Cell 34 calls peri-event
       reading (a) "main", but the claims file leaves (a) and (b) open; dependent claims must be judged
-      under the reading that fig4d uses.'
+      under the reading that fig4d uses. (Problem 11, does not affect a conclusion) IT cohort: isolated
+      is applied to a reach subset (reaches more than about 1 s apart, minus one), so a reach whose dropped
+      predecessor fell within 2 s can pass as isolated. This is a stated deviation, and the CSp-only checks
+      agree where they were run.'
     response: The IDEAS peri-event source is public (github.com/inscopix/ideas-neural-circuit-analysis);
       the classification now follows it (post minus pre, circular shifts of the event train), as the claims
       file says that source settles the reading. Control 57.1 to 64.2%, MitoPark 77.5 to 87.0%. All dependent
       claims use these categories, and the notebook text no longer calls (a) the main reading. Outcome
-      unchanged; no longer marked assumed.
+      unchanged; no longer marked assumed. Problem 11 stays a stated deviation.
   - claim: fig4e-up-modulation-magnitude
     agrees: true
     outcome: reproduced
@@ -796,3 +854,271 @@ verifications:
     reason: The registration images are only in Zenodo 24798336.
     response: 'Kept as blocked, not_runnable: the images are public, and the atlas registration (QuickNII,
       VisuAlign) is interactive.'
+- date: '2026-12-13'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebook of the round-1 revision (re-run on the verifier's runner,
+    16.3 min), the helper module chehade.py, the claims file, the attempt record with its conclusions,
+    and the paper. Its report is transcripts/chehade-2026/verifier-2-report.md.
+  results:
+  - claim: fig1-14wk-similar
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked outcomes, fig1 (two claims): agree.'
+    response: No change. Finding 4 now gives the Source Data totals of the sessions without a usable reach
+      file, printed in the notebook.
+  - claim: fig1-reaching-declines
+    agrees: true
+    outcome: blocked
+    reason: As fig1-14wk-similar.
+    response: No change.
+  - claim: fig2jk-rusboost-decodes-reaches
+    agrees: true
+    outcome: reproduced
+    reason: One of the 30 outcomes the report agrees with; its Result cell matches the printed numbers
+      (report, sections 1 and 2).
+    response: No change.
+  - claim: fig2m-reach-epoch-duration
+    agrees: true
+    outcome: reproduced
+    reason: One of the 30 outcomes the report agrees with; its Result cell matches the printed numbers
+      (report, sections 1 and 2).
+    response: No change.
+  - claim: fig2n-nonreach-event-frequency
+    agrees: false
+    outcome: partially_reproduced
+    reason: The claims file's second reading of a percentage is "the model-estimated means". The criterion
+      takes the group effect from the additive model group + age. Under the adopted trace SD at 3 MADs,
+      the group effect holds (p = 0.0024). The additive model's means give 10.0 and 10.2%, which are within
+      tolerance at 16 and 18 weeks (2 of 4) (cell 31). The record treats the group-by-age model as "the
+      model's means" and the additive model as a variant. That choice decides the outcome, and the record
+      does not state it as an assumption. The trace SD with the 2.5-MAD cut-off is also partial.
+    response: Agreed. In round 2 the outcome may not change, so it stays not reproduced and the change
+      to partially reproduced, assumed, is proposed for round 3. The trace SD is now stated as adopted
+      for fig2n as for supp2bc, the measured values are the trace-SD per-cell reductions, and the notes
+      and the Result cell state the choice of model.
+  - claim: fig2o-reach-event-frequency
+    agrees: true
+    outcome: not_reproduced
+    reason: The assumptions are stated and reasonable. All of them hold under both SD readings.
+    response: No change.
+  - claim: supp2bc-event-auc-unchanged
+    agrees: true
+    outcome: reproduced
+    reason: 'The trace-SD choice is stated and argued from the Methods ("applied to the denoised traces").
+      This is reasonable. Remaining: the noise-SD contrast (0.038) depends on Satterthwaite in place of
+      Kenward-Roger df.'
+    response: No change of outcome. Kenward-Roger df need R pbkrtest, which is not available in the runner,
+      and no Python implementation was found; Satterthwaite df, the lmerTest default, are kept. The noise-SD
+      contrast belongs to the reading not adopted.
+  - claim: fig3cg-nonreach-subtypes-unchanged
+    agrees: true
+    outcome: reproduced
+    reason: The assumptions are stated and reasonable. All of them hold under both SD readings.
+    response: No change.
+  - claim: fig3d-csp-reach-frequency-declines
+    agrees: true
+    outcome: not_reproduced
+    reason: The assumptions are stated and reasonable. All of them hold under both SD readings.
+    response: No change.
+  - claim: fig3h-it-reach-frequency-unchanged
+    agrees: true
+    outcome: reproduced
+    reason: The assumptions are stated and reasonable. All of them hold under both SD readings.
+    response: No change.
+  - claim: supp2dg-subtype-auc-unchanged
+    agrees: true
+    outcome: reproduced
+    reason: The trace-SD choice is stated and argued from the Methods. This is reasonable.
+    response: No change.
+  - claim: supp3-pairwise-correlation-unchanged
+    agrees: true
+    outcome: reproduced
+    reason: Rests on reading (b) and the two-stage substitute for qgam. Both are stated, as the criterion
+      requires. The notes say "48 IT sessions". That is true for non-reach epochs; reach epochs have 47
+      (cell 46). This is minor.
+    response: Notes corrected to 48 IT sessions in non-reach and 47 in reach epochs.
+  - claim: fig4d-fewer-modulated-pyramidal
+    agrees: true
+    outcome: reproduced
+    reason: One of the 30 outcomes the report agrees with; its Result cell matches the printed numbers
+      (report, sections 1 and 2).
+    response: No change.
+  - claim: fig4e-up-modulation-magnitude
+    agrees: true
+    outcome: reproduced
+    reason: One of the 30 outcomes the report agrees with; its Result cell matches the printed numbers
+      (report, sections 1 and 2).
+    response: No change.
+  - claim: fig4f-down-modulation-magnitude
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'One of the 30 outcomes the report agrees with; its Result cell matches the printed numbers
+      (report, sections 1 and 2). Remaining: the 16-week contrast (BH p 0.026) depends on Satterthwaite
+      in place of Kenward-Roger df.'
+    response: No change. Kenward-Roger df need R pbkrtest, which is not available in the runner, and no
+      Python implementation was found; Satterthwaite df, the lmerTest default, are kept. The criterion
+      gives partially reproduced at two or three ages, so the outcome would change only if both the 16-
+      and the 20-week contrasts (BH p 0.026 and 0.033) lost significance.
+  - claim: fig4g-up-variability
+    agrees: true
+    outcome: not_reproduced
+    reason: One of the 30 outcomes the report agrees with; its Result cell matches the printed numbers
+      (report, sections 1 and 2).
+    response: No change.
+  - claim: fig4h-down-variability
+    agrees: true
+    outcome: not_reproduced
+    reason: One of the 30 outcomes the report agrees with; its Result cell matches the printed numbers
+      (report, sections 1 and 2).
+    response: No change.
+  - claim: fig4l-csp-fewer-modulated
+    agrees: true
+    outcome: reproduced
+    reason: One of the 30 outcomes the report agrees with; its Result cell matches the printed numbers
+      (report, sections 1 and 2).
+    response: No change.
+  - claim: supp4-csp-modulation-magnitude-ns
+    agrees: true
+    outcome: reproduced
+    reason: One of the 30 outcomes the report agrees with; its Result cell matches the printed numbers
+      (report, sections 1 and 2).
+    response: No change.
+  - claim: supp4-csp-variability-not-robust
+    agrees: true
+    outcome: reproduced
+    reason: One of the 30 outcomes the report agrees with; its Result cell matches the printed numbers
+      (report, sections 1 and 2).
+    response: No change.
+  - claim: fig5-stable-csp-fraction
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked outcomes, fig5 (two claims): agree.'
+    response: No change.
+  - claim: fig5-fleiss-kappa
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked outcomes, fig5 (two claims): agree.'
+    response: No change.
+  - claim: fig6-seven-functional-clusters
+    agrees: true
+    outcome: reproduced
+    reason: 'I now agree. The criterion reads "Reproduced when the silhouette maximum is at K = 7". Under
+      the claim''s seed it is: 0.3590 against 0.3582 at K = 5 (cell 69). seed_sensitive records that three
+      of the five seeds peak at K = 5.'
+    response: No change.
+  - claim: supp5e-cluster-modulation-overlap
+    agrees: true
+    outcome: reproduced
+    reason: One of the 30 outcomes the report agrees with; its Result cell matches the printed numbers
+      (report, sections 1 and 2).
+    response: No change.
+  - claim: fig6fi-cluster-proportions
+    agrees: true
+    outcome: partially_reproduced
+    reason: One of the 30 outcomes the report agrees with; its Result cell matches the printed numbers
+      (report, sections 1 and 2).
+    response: No change.
+  - claim: fig7a-reach-decoding-accurate
+    agrees: false
+    outcome: not_reproduced
+    reason: 'The partial rule needs every group mean above 0.5. Cell 76 (claim seed) shows otherwise:
+      under the adopted reading (b) with exclusion by session, MitoPark at 18 weeks is 0.493; reading
+      (b) with exclusion by mouse, MitoPark at 16 weeks is 0.491; reading (a), 0.492 (by session) and
+      0.465 (by mouse). No reading keeps every mean above 0.5, so the printed outputs make this not_reproduced.
+      The numbers in cell 77, the notes and finding 7 are not the ones the notebook printed (0.618, 0.566,
+      0.604 and 0.639 and 0.577, 0.535, 0.550 and 0.573 stated; 0.622, 0.558, 0.594, 0.644 and 0.565,
+      0.505, 0.493, 0.571 printed).'
+    response: 'The stated numbers were those of the author''s run; the verifier''s run printed others
+      from the same code. The cause is the Firth fit, which did not converge: on three sessions 0 of 5
+      folds converged and balanced accuracy moved by up to 0.05 when the segments moved by 1e-9 (new cell
+      before the claim cell), so the results depended on floating-point rounding and differed between
+      machines. The fit now halves its steps, as R logistf; 799 of 800 folds converge, and every group
+      mean is 0.820 to 0.903 under every reading. The outcome stays partially reproduced, as round 2 requires,
+      and the change to reproduced is proposed for round 3. Cell, notes and finding 7 give the new numbers.'
+  - claim: fig7a-accuracy-no-group-difference
+    agrees: true
+    outcome: reproduced
+    reason: I now agree. No contrast has BH p < 0.05 under any reading (cell 78). Cell 79 says "smallest
+      BH p 0.40, reading b with mouse exclusion; reading a with session exclusion 0.71 to 0.76"; cell
+      78 prints 0.26, and 0.766 to 0.849. The conclusion of no significant contrast still holds.
+    response: With the corrected Firth fit no contrast is significant (smallest BH p 0.42); the cell and
+      notes give the new numbers.
+  - claim: fig7b-more-pcs-for-85-percent
+    agrees: true
+    outcome: reproduced
+    reason: One of the 30 outcomes the report agrees with; its Result cell matches the printed numbers
+      (report, sections 1 and 2).
+    response: No change; the number of PCs does not depend on the Firth fit.
+  - claim: fig7c-cluster-weights-diverge
+    agrees: true
+    outcome: not_reproduced
+    reason: 'I agree with the outcome. With non-reach reading (b), cell 85 prints "criterion met: False"
+      under both (i) and (ii) and with both weightings. The stated basis for adopting reading (i) is wrong,
+      though: cell 86 says raw weights give clusters 1, 2, 3, 5 and 6 at 18 weeks where cell 85 prints
+      [4, 5, 6], and that reading (ii) meets the criterion with normalised weights (7 against 5) where
+      cell 85 prints 6 against 9, "criterion met: False"; the note that the bands mark clusters 3 and
+      7 at 14 weeks is wrong (cell 85 prints [3, 5, 6, 7]). The outcome rests on the substitute model
+      and on non-reach reading (b). Under reading (a) with normalised weights, reading (ii) is met.'
+    response: 'The differences came from the non-converged Firth fits (see fig7a-reach-decoding-accurate).
+      With the corrected fit, normalised weights under reading (i) give no diverging cluster, so the outcome
+      stays not reproduced; raw weights under (i), and both weightings under (ii), now meet the criterion.
+      The basis is restated: normalised weights because the MATLAB script writes them and the R script
+      clips its bands to 0 to 1, and reading (i) because the Source Data reports the group p-value. The
+      cell and notes give the new numbers and say that the outcome rests on these readings.'
+  - claim: supp6a-weight-variability-no-difference
+    agrees: true
+    outcome: reproduced
+    reason: One of the 30 outcomes the report agrees with; its Result cell matches the printed numbers
+      (report, sections 1 and 2). Cell 83 says "smallest BH p 0.45 ... 0.11"; cell 82 prints 0.4436 and
+      0.1048. This is minor.
+    response: With the corrected Firth fit, non-reach reading (b) gives two significant contrasts (16
+      and 18 weeks, BH p 0.031). The outcome stays reproduced, as round 2 requires, and the change to
+      not reproduced, assumed, is proposed for round 3.
+  - claim: supp1i-striatal-th-loss
+    agrees: true
+    outcome: blocked
+    reason: 'The claims file marks supp1i and supp1df "data: elsewhere", and not_runnable with the stated
+      reason is consistent with that.'
+    response: No change.
+  - claim: supp1df-lens-position-matched
+    agrees: true
+    outcome: blocked
+    reason: 'The claims file marks supp1i and supp1df "data: elsewhere", and not_runnable with the stated
+      reason is consistent with that.'
+    response: No change.
+  findings:
+  - finding: 1
+    agrees: true
+    reason: 'Cell 6 shows only the OnePhotonSeries, and cell 5 covers all 103 assets. major is right.
+      The frame range in the statement is wrong: cell 14 prints session lengths of 903 to 1443 s at 20.02
+      Hz, about 18,100 to 28,900 frames. The statement that the dandiset links the deposit only through
+      record 23734033 is not shown in any output.'
+    response: The finding cell now prints the frame range of all 103 files (18,084 to 28,888) and the
+      dandiset's related resources; the statement gives both.
+  - finding: 2
+    agrees: true
+    reason: Cell 15 shows the four labels. The 25,068 frames match the 16w_ncb2696 traces. The subject
+      and age fields are correct, so minor is right.
+    response: No change.
+  - finding: 3
+    agrees: false
+    severity: critical
+    reason: Cell 9 shows 50 of 96 files are one identical 10-reach list. In each file, those reach times
+      would be taken as that session's reaches, and nothing in the file itself shows they are not. If
+      the finding is rated, I would rate it critical. The claim that record 23734033 replaces the placeholder
+      files is not shown (cell 9 shows this for 24798336 only).
+    response: Kept without a severity. The placeholder is in the paper's Zenodo deposit, which this attempt
+      uses as an input; the attempt's dataset is DANDI:002042, and the protocol rates findings about the
+      dataset by their harm to its users, so the finding is filed about the paper and shown on its page.
+      The verifier's rating is recorded here. The sources cell now lists record 23734033, whose reach
+      file has the same MD5 as that of 24798336.
+  - finding: 4
+    agrees: false
+    severity: major
+    reason: 'Cell 10 supports it (46 of 46 sessions; 3 of 46 meet the 2-s rule). I would rate it major:
+      total reaches, success rate and isolation in the IT cohort are blocked or changed, and the user
+      would notice. "Source Data lists 144 and 140 reaches ..." is not in any output.'
+    response: Kept without a severity, for the reason given at finding 3. Cell 10 now prints the Source
+      Data totals of the sessions without a usable reach file; the statement is corrected from them (three
+      sessions with reaches, four with 0 reaches).
