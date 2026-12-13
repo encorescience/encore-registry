@@ -1,48 +1,51 @@
 # Bakker, Lesage, Vanni et al. (2025) from dandiset 001210
 
 Tests the findings of [Bakker et al. (2025)](https://doi.org/10.1117/1.nph.12.s1.s14606) that can
-be tested on [DANDI:001210](https://dandiarchive.org/dandiset/001210/0.241111.1757). The dandiset
-holds the raw GCaMP, green and red widefield frames and the treadmill movement mask of two mice, M32
-(Sham) and M34 (CaCl), at the first acquisition. The paper used 34 mice, three acquisitions, an
-Allen atlas fit per mouse and carotid ultrasound. Nothing processed is deposited, so the notebook
-computes the hemodynamically corrected GCaMP, HbO and HbR from the raw frames with the paper's
-pipeline and tests the whole-brain claims of Figures 2, 4, 8 and 10.
+be tested on [DANDI:001210](https://dandiarchive.org/dandiset/001210/0.241111.1757), which holds the
+raw GCaMP and intrinsic optical imaging of two mice, one Sham (M32) and one CaCl (M34), at the
+first of the paper's three acquisitions. The paper analysed 34 mice.
 
 | Claim | Outcome |
 |---|---|
-| HbO rises and HbR falls after spontaneous GCaMP activations (Figure 2) | Reproduced (one Sham mouse) |
-| HbO and HbT follow GCaMP by about 1 s, HbR inverse (Figure 2B) | Reproduced (one Sham mouse) |
-| Signals back near baseline within 5 s (Figure 2B) | Reproduced (one Sham mouse) |
-| GCaMP dip before and undershoot after the peak (Figure 2A) | Reproduced (one Sham mouse) |
-| Unfiltered data give very similar curves (Figure 10) | Reproduced (one Sham mouse) |
-| Curves locked to HbO activations (Figure 4B) | Reproduced (one Sham mouse) |
-| 50.5% of HbO activations preceded by GCaMP, 10.8% of GCaMP followed by HbO (Figure 8C, D) | Not reproduced |
-| Matches for random activation times (Figure 8E, F) | Not reproduced |
-| GCaMP crosses the threshold about 10 times as often as HbO (Figure 8A, B) | Not reproduced |
-| Brain-area differences of NVC (Table 1, Figure 3; eight claims) | Blocked: data missing |
-| Ultrasound, CaCl against Sham, over time (five claims) | Blocked: data missing |
-| Resting state network patterns of Figure 6A (three claims) | Blocked: metadata insufficient |
-| Group and time comparisons of the networks, with and without GSR (three claims) | Blocked: data missing |
+| Neurovascular coupling is present at rest in the whole-brain average | Reproduced (one Sham mouse) |
+| HbO and HbT follow GCaMP with a delay of about 1 s, HbR inversely | Reproduced (one Sham mouse) |
+| The signals are back around baseline within 5 s | Reproduced (one Sham mouse) |
+| GCaMP dips before its peak and undershoots after it | Reproduced (one Sham mouse) |
+| Unfiltered data give similar curves | Reproduced (one Sham mouse) |
+| Around HbO events the hemodynamic response is larger and the GCaMP response smaller | Reproduced (one Sham mouse) |
+| Matches of HbO and GCaMP events within 2 s (50.5% and 10.8%) | Not reproduced |
+| Matches with randomly timed events (5.1% and 25.8%) | Not reproduced |
+| GCaMP crosses the threshold about 10 times more often than HbO | Not reproduced |
+| Differences between brain areas (Table 1 and seven Figure 3C claims) | Blocked: data missing |
+| Ultrasound diameter change | Blocked: data missing |
+| No group difference in NVC (Table 2, Figure 11) | Blocked: data missing |
+| Resting state network patterns (three Figure 6A claims) | Blocked: metadata insufficient |
+| No group or time difference in networks, also after GSR | Blocked: data missing |
+| No group difference in movement | Blocked: data missing |
 
-A failure to reproduce here may be a failure of this attempt, not of the paper: see the
-reasoning and the differences from the paper's method.
+A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning
+and the differences from the paper's method.
 
-The Figure 8 values depend on the normalisation cutoffs. The Methods give 0.08 Hz for GCaMP and
-for the hemodynamics, the paper's code uses 0.3 Hz and 1/120 Hz, and with the code's values the
-counts and matches move toward the paper's without reaching them for each group. The red camera's
-frames are offset from the green camera's by about 42 pixels in the deposited files, and are
-registered here before HbO and HbR are computed. The attempt record, with the reasons and the
-differences from the paper's method, is
-[`attempts/bakker-2025-01.yaml`](../../attempts/bakker-2025-01.yaml).
+Every outcome rests on assumptions. The dandiset holds raw frames, so the coregistration of the two
+cameras, the hemodynamic correction, the filters, the conversion to HbO and HbR and the brain mask
+are rebuilt from the Methods, with the details the paper does not give (coefficients, pathlengths,
+filter order, the form of the correction) assumed and stated in `nvc.py`. The HbO delay depends on
+the assumed ratio of pathlengths. The Figure 8 event counts give about 2.6 GCaMP events per HbO
+event where the paper has about 10, under every variant tried.
 
-Checks made on the data: file contents and storage, frame counts and rates, groups, the movement
-mask's values, the camera offset, brain masks, outlier frames and pixels, the units and ranges of
-the computed signals, and a shared clock for the cameras and the treadmill (movement responses and
-the GCaMP to HbO lag).
+Checks made on the data (in the notebook's data check): the files' metadata against the Methods
+(rate, image size, groups, wavelengths); units and ranges of the computed signals; one clock for
+the movement series and both cameras (GCaMP rises after movement starts, against shifted labels;
+HbR lags GCaMP); no recording deposited twice. Problems found: only 2 of 34 mice and one acquisition
+are deposited; the red camera is not coregistered with the other (35 to 42 columns apart); there is
+no atlas, ROI or brain mask; the movement mask is stored as a position in meters; the GCaMP emission
+wavelength is given as 567 nm.
 
-- `reproduce_bakker_2025.ipynb`: the analysis. It streams the six files (9.4 GB each) three times
-  and takes about 33 minutes, with a peak memory of 8.5 GB.
-- `nvc.py`: streaming, the hemodynamic correction, HbO and HbR, outlier masks, activation
-  detection, event-locked curves, matches and the NVC parameters, each with the passage of the
-  paper or the line of the paper's code (and of the umIT package it calls) it follows. Other
-  notebooks on this dandiset can import it.
+The attempt record, with the reasons and the differences from the paper's method, is
+[`attempts/bakker-2025-02.yaml`](../../attempts/bakker-2025-02.yaml).
+
+- `reproduce_bakker_2025.ipynb`: the analysis. It takes about 17 minutes, most of it streaming the
+  six files of about 9.4 GB each and processing them on every second pixel.
+- `nvc.py`: reading the image series by rows from the archive, coregistration, the brain mask, the
+  corrected GCaMP dF/F, HbO and HbR, the outlier exclusions, event detection, event-locked curves
+  and event matching. Other notebooks on this dandiset can import it.
