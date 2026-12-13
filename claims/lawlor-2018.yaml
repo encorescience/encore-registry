@@ -116,8 +116,9 @@ claims:
     reader's addition and is recorded as such.
 - id: fig8-warp-paths
   statement: The inferred DTW path of each reach follows the high-likelihood regions of the
-    alignment matrix; a shift shows as early horizontal steps, a stretch as a shallow stretch
-    of path, and a reach needing little correction as a nearly diagonal path.
+    alignment matrix; a shift (reach 154) shows as many horizontal steps at the beginning of the
+    reach, a stretch (reach 315) as in the stretch schematic of Fig. 3C, and a reach needing
+    little correction (reach 28) as a relatively diagonal path.
   source: Results, PMd recordings from monkeys during a reaching task, paragraph 7; Figure 8
   quote: As expected, the DTW path in each reach traverses the high-correspondence regions in the
     alignment matrix, thereby maximizing the path’s log likelihood.
@@ -125,12 +126,18 @@ claims:
   - fig7-single-reach-corrections
   criterion: Paths from the first neuron-wise fold of the converged basic model for Monkey M,
     as in the code (main.m, "Fig 8", wv = 1). Holds by construction of dynamic programming for
-    the path's own likelihood; the test is the shape of the paths. Reproduced when, for the
-    example reaches, the reach the paper shows as a shift has more horizontal (over 1) steps
-    in its first half than in its second, the stretched reach has more horizontal steps than
-    up-2 steps overall, and the reach shown as needing little correction has the largest share
-    of diagonal steps of the four. The step counts are the reader's reading of
-    the legend's descriptions and are recorded as such.
+    the path's own likelihood; the test is the shape of the paths. The example reaches are those
+    the Results name, 154 (shift, Fig. 8A), 315 (stretch, Fig. 8B) and 28 (little correction,
+    Fig. 8D), with 276 the fourth (main.m); if the paper's reach numbering cannot be matched,
+    the four reaches of fig7-single-reach-corrections are classified by their Fig. 7 panels.
+    Since every path runs from (1,1) to (T,T) with t advancing one bin per step, the counts of
+    horizontal (tau + 0) and up-2 (tau + 2) steps over a whole path are always equal, so only
+    their placement can be tested. Reproduced when reach 154 has more horizontal steps in its
+    first half than in its second; reach 315 has a run of path, not beginning at the first
+    bin, over which horizontal steps exceed up-2 steps by at least 3 (slope of tau against t
+    below 1, the stretch of Fig. 3C); and reach 28 has the largest share of diagonal steps of
+    the four. The step rules and the run threshold of 3 are the reader's reading of the text's
+    descriptions and are recorded as such.
 - id: fig9-basic-sig-neurons
   statement: In the basic model, time warping significantly improves the cross-validated
     predictive power of more than half the neurons, 28 of 48 in Monkey M and 28 of 38 in
@@ -139,11 +146,6 @@ claims:
     Figure 10 left panel; Table 1
   quote: For more than half of the neurons modeled, we found that time warping significantly
     improved predictive power (28/48 in Monkey M; 28/38 in Monkey T; at p < .05, bootstrap test)
-  statistics:
-  - test: bootstrap test, per neuron
-    p: 0.05
-    p_relation: "<"
-    n: 48 neurons (Monkey M) and 38 neurons (Monkey T)
   expected:
   - quantity: Monkey M neurons significantly improved by time warping, basic model
     value: 28
@@ -157,7 +159,14 @@ claims:
   - units-after-exclusion
   criterion: Basic model (baseline, 20 untuned and 40 direction-tuned raised cosine covariates
     aligned to movement onset; Methods, LNP Basic and Comprehensive models) fitted with the
-    code's cross validation, lassoglm settings and step prior (see the opening comment). For
+    code's cross validation, lassoglm settings and step prior (see the opening comment).
+    Reaches are successful reaches (held at the target at least 100 ms), aligned to the 8 cm/s
+    onset, window 400 ms before to 200 ms after onset in 10 ms bins (Methods). The Methods also
+    drop reaches with peak speed below 12 cm/s and reaches with multiple speed peaks, which the
+    code does not implement (processing/is_reach_wonky.m is empty) and whose peak definition the
+    paper does not give; readings, (i) both rules applied, a speed peak being a local maximum of
+    hand speed above the 8 cm/s threshold, (ii) the code's reach set without them. Every claim
+    on the PMd data uses the same readings. For
     each neuron, RPR2 of LNP+DTW over LNP on all held-out bins, and its 95% bootci interval from
     1000 resamples of bins (main.m). The paper does not say which side of zero counts as
     significant. Readings, (a) the interval lies wholly above zero, (b) the interval excludes
@@ -227,11 +236,6 @@ claims:
   source: Results, PMd recordings from monkeys during a reaching task, paragraph 10; Figure 10
     right panel, purple markers; Table 1, row Comprehensive, Time warp
   quote: The median effect size of time-warp variability remains greater than zero (purple markers)
-  statistics:
-  - test: bootstrap test, per neuron
-    p: 0.05
-    p_relation: "<"
-    n: 48 neurons (Monkey M) and 38 neurons (Monkey T)
   expected:
   - quantity: Monkey M median RPR2, time warp, comprehensive model
     value: 0.0041
@@ -261,14 +265,8 @@ claims:
   statement: In the comprehensive model the median effect size of spike history is 1.3e-2 in
     both monkeys, significant for 40 of 48 and 36 of 38 neurons.
   source: Table 1, row Comprehensive, Spike history; Figure 10 right panel, green markers
-  quote: For each effect, this table presents the median effect size (in terms of RPR 2 ) across all
-    neurons, as well as the number of individual neurons for which that effect was statistically
-    significant
-  statistics:
-  - test: bootstrap test, per neuron
-    p: 0.05
-    p_relation: "<"
-    n: 48 neurons (Monkey M) and 38 neurons (Monkey T)
+  inferred: Numbers from Table 1 cells; no sentence states them. The legend says the table gives
+    median RPR2 and the count of neurons significant at p < .05, bootstrap test.
   expected:
   - quantity: Monkey M median RPR2, spike history
     value: 0.013
@@ -294,14 +292,8 @@ claims:
   statement: In the comprehensive model the median effect size of directional tuning is 8.6e-3
     in Monkey M and 1.3e-2 in Monkey T, significant for 33 of 48 and 31 of 38 neurons.
   source: Table 1, row Comprehensive, Directional tuning; Figure 10 right panel, orange markers
-  quote: For each effect, this table presents the median effect size (in terms of RPR 2 ) across all
-    neurons, as well as the number of individual neurons for which that effect was statistically
-    significant
-  statistics:
-  - test: bootstrap test, per neuron
-    p: 0.05
-    p_relation: "<"
-    n: 48 neurons (Monkey M) and 38 neurons (Monkey T)
+  inferred: Numbers from Table 1 cells; no sentence states them. The legend says the table gives
+    median RPR2 and the count of neurons significant at p < .05, bootstrap test.
   expected:
   - quantity: Monkey M median RPR2, directional tuning
     value: 0.0086
@@ -361,8 +353,10 @@ claims:
     parameter, so we used 0.05.
   criterion: LNP basic model for Monkey M, alpha 0.01, with lambda 0.0005, 0.005, 0.05 and 0.5
     (the paper says only "multiple lambda values around 0.05 spanning multiple orders of
-    magnitude"; these four are a standard choice). The population measure is the median over
-    neurons of the held-out Pseudo-R2. "Not particularly sensitive" is read as the median at
+    magnitude"; these four are a reader's choice, and the grid could change the outcome). The
+    population measure is not named; readings, (a) the median over neurons of the held-out
+    Pseudo-R2, (b) the mean over neurons. Monkey M because the supplement says all fitting
+    parameters were set on MM. "Not particularly sensitive" is read as the median at
     each lambda being within 25% of the median at 0.05, a reader's threshold recorded as such.
 - id: figs3-gain
   statement: The per-reach, per-neuron ratio of firing rate predicted by LNP+DTW to that of the
@@ -381,8 +375,9 @@ claims:
   - fig9-basic-sig-neurons
   criterion: As in main.m ("Stretch vs shift (Fig S3)"), for each neuron and reach the mean
     converged LNP+DTW prediction over the reach divided by the mean LNP prediction, pooled over
-    all reaches and neurons, basic model. The monkey is not stated; readings, (a) Monkey M (the
-    code's default file), (b) Monkey T, (c) both pooled. Reproduced when, under one reading, both
+    all reaches and neurons. The monkey is not stated; readings, (a) Monkey M (the code's default
+    file), (b) Monkey T, (c) both pooled. The model is not stated either; readings, (i) the basic
+    model (main.m), (ii) the comprehensive model. Reproduced when, under one reading, both
     values are within tolerance.
 - id: figs4-speed-threshold
   statement: The time-warp effect is present at every speed threshold for movement onset from 6
@@ -424,8 +419,8 @@ claims:
   quote: The model converges after 5-10 iterations.
   expected:
   - quantity: iterations to convergence
-    value: 7.5
-    tolerance: 3.0
+    value: 7.75
+    tolerance: 3.25
     unit: iterations
   depends_on:
   - fig9-basic-sig-neurons
@@ -489,3 +484,19 @@ claims:
     parameters per neuron (main.m, beta_corr). Reproduced when the LNP+DTW median correlation
     exceeds the LNP median for weak and strong warp and the two are within each other's bootstrap
     intervals with no warp.
+checks:
+- date: 2026-12-13
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - fig8-warp-paths. The criterion required the stretched reach to have more horizontal than up-2 steps overall, which cannot happen because every path runs from (1,1) to (T,T) with t advancing one bin per step (Methods, DTW Priors; Results, Dynamic Time Warping), so the two counts are always equal. The stretch test now looks for an interior run of path with slope below 1, a reader's threshold recorded as such.
+  - fig8-warp-paths. The statement's "shallow stretch of path" is not in the paper; it now gives the reaches the Results name (154 shift, 315 stretch, 28 little correction) and refers to Fig. 3C, and the criterion names those reaches.
+  - fig9-basic-sig-neurons, tab1-comprehensive-time-warp, tab1-spike-history, tab1-directional-tuning. Removed the statistics entries; p < .05 is the threshold used to count significant neurons, a method (protocol, Reader step 1), not a result.
+  - tab1-spike-history, tab1-directional-tuning. The quoted Table 1 legend does not state the numbers; replaced the quote with an inferred note saying the values are read from Table 1 cells.
+  - fig9-basic-sig-neurons. The header lists the 12 cm/s peak-speed and multiple-speed-peak reach exclusions as open and named in the criteria, but no criterion named them; added readings (i) rules applied, (ii) the code's reach set without them, for all claims on the PMd data (Methods, Data acquisition and processing, paragraph 2).
+  - lambda-insensitivity. The lambda grid was called a standard choice, but a grid can change the outcome; now called a reader's choice. The population measure is not named in the supplement; added the mean as a second reading. Added the supplement's statement that all fitting parameters were set on MM as the reason for Monkey M.
+  - figs3-gain. The model of the gain analysis is not stated in the supplement (the header lists it as open); added readings basic and comprehensive model.
+  - figs6-convergence. Expected 7.5 with tolerance 3.0 (4.5 to 10.5) disagreed with the criterion's range 4.5 to 11, which is the protocol's rule for a range (5 to 10 widened by 10% of each bound); set to 7.75 with tolerance 3.25.
+  - Open, not settled. Unit counts (MM 95 in the paper, 94 in the dataset description) and the session choice (MM_S1, MT_S1) rest on the code and dataset description, not the paper.
+  - Open, not settled. Code details cited in the header (bootci settings, comparison models, basis offsets, shuffle bins, stopping rule) were not checked against the repository here; only the paper and supplement were read.
