@@ -1,0 +1,267 @@
+schema_version: 3
+id: theis-2016-01
+datasets:
+- archive: crcns
+  id: cai-3
+  version: unversioned
+  doi: 10.6080/K05D8PS8
+  relation: primary
+paper: doi:10.1016/j.neuron.2016.04.014
+date: 2026-12-13
+entry: theis-2016
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/49123718496
+inputs:
+- what: The paper's STM code (c2s), read for method details only (window, PCA, iterations,
+    leave-one-out folds, evaluation measures); it is not run. The models are re-implemented in
+    spikeinf.py.
+  source: https://github.com/lucastheis/c2s at commit 9f12398a33a1
+outcomes:
+- claim: table1-datasets
+  outcome: not_reproduced
+  notebook: reproduce_theis_2016.ipynb
+  output: claim:table1-datasets
+  measured:
+  - 60
+  - 50
+  - 11
+  - 13743
+  - 1.85
+  - 21
+  - 15856
+  - 1.82
+  - 13
+  - 8
+  - 16427
+  - 2.61
+  - 6
+  - 8486
+  - 4.46
+  - 9
+  - 4
+  - 8810
+  - 5.79
+  notes: The files hold 60 recordings of 50 cells and 63,322 spikes (paper 90 traces, 73 neurons,
+    more than 100,000 spikes). Every count is below its tolerance. Rates under reading (a), total
+    spikes over total time, and (b), mean of per-trace rates, are 1.85 and 1.81 (dataset 1, paper
+    1.86), 1.82 and 1.79 (dataset 2, paper 2.47), 2.61 and 2.51 (dataset 3, paper 2.58), 4.46 and
+    4.51 (dataset 4, paper 4.36), 5.79 and 5.79 spikes/s (dataset 5, paper 4.87). Datasets 2 and 5
+    differ in rate under both readings, so the criterion's partial outcome does not apply. The
+    data set's descriptor says it is the training subset of the paper's data, with the rest held
+    back for a competition; the counts are those of that subset, and the claim cannot be
+    reproduced from this data set. Spike times and binned spikes agree except in dataset 4
+    (8527 spike times against 8486 binned spikes; finding 2).
+  deviations:
+  - Only the deposited subset of the paper's data could be counted.
+- claim: fig2a-stm-best-correlation
+  outcome: blocked
+  blocked_by: not_runnable
+  notes: The claim needs the seven algorithms of Table 2, or under the claims file's reading (b) at
+    least VP10, VP09 and OD13. All six competitors are Matlab code (VP10, VP09, OD13 from their
+    authors' pages; PP13 and YF06 "provided by the authors") or the paper's own unpublished
+    re-implementation (SI08), with hyperparameter grids that are not listed. No Matlab can be
+    installed in the locked environment and no port was attempted in the time available. The STM
+    alone is run (fig4 claims); its mean correlations at 40 ms are 0.499, 0.439, 0.428 and 0.452
+    on datasets 1 to 4 (11, 21, 13 and 6 traces).
+- claim: fig2b-stm-best-information-gain
+  outcome: blocked
+  blocked_by: not_runnable
+  notes: As fig2a-stm-best-correlation. The STM's mean information gain at 40 ms is 3.18, 2.38,
+    3.00 and 3.92 bits/s on datasets 1 to 4.
+- claim: stm-correlation-improvement
+  outcome: blocked
+  blocked_by: not_runnable
+  notes: Needs SI08 and PP13 (see fig2a-stm-best-correlation); the claims file blocks the claim
+    without them. Depends on fig2a-stm-best-correlation, also blocked.
+- claim: stm-information-improvement
+  outcome: blocked
+  blocked_by: not_runnable
+  notes: Needs SI08 and PP13 (see fig2a-stm-best-correlation). Depends on
+    fig2b-stm-best-information-gain, also blocked.
+- claim: figs1-auc-similar
+  outcome: blocked
+  blocked_by: not_runnable
+  notes: Needs SI08 and PP13 (see fig2a-stm-best-correlation).
+- claim: figs1-stm-svm-auc
+  outcome: blocked
+  blocked_by: not_runnable
+  notes: Needs the paper's SI08 re-implementation, which is not published (see
+    fig2a-stm-best-correlation).
+- claim: fig3-correlation-decays-with-bin-width
+  outcome: reproduced
+  notebook: reproduce_theis_2016.ipynb
+  output: claim:fig3-correlation-decays-with-bin-width
+  notes: For the STM, the one algorithm of Table 2 run here, mean correlation at 10 ms is 0.298,
+    0.259, 0.247 and 0.324 on datasets 1 to 4 and at 500 ms 0.803, 0.710, 0.826 and 0.695, with
+    Spearman rho +1.00 on each and no decrease between neighbouring widths. LNP, both networks
+    and the raw trace show the same (rho at least +0.99). On dataset 4 the STM result holds under
+    all five seeds (companion notebook). The six competing algorithms were not run, so the claim's
+    "for all algorithms" is tested only on the STM; the outcome says nothing about them.
+  deviations:
+  - Only the STM of Table 2's algorithms is run (see fig2a-stm-best-correlation); LNP, ML-NN and
+    the raw trace are shown as variants.
+  - STM re-implemented in numpy (deviations of fig4-stm-better-than-lnp).
+- claim: fig3-stm-best-fine-bins
+  outcome: blocked
+  blocked_by: not_runnable
+  notes: Needs PP13 and SI08 (see fig2a-stm-best-correlation). The STM's mean correlation on
+    dataset 1 is 0.298 at 10 ms and 0.393 at 20 ms, so it crosses 0.4 between 20 and 30 ms, against
+    the paper's about 17 ms; this part could be judged, but the claim rests on all three widths.
+- claim: fig3-vp10-fine-bins
+  outcome: blocked
+  blocked_by: not_runnable
+  notes: Needs VP10 and YF06 (see fig2a-stm-best-correlation).
+- claim: fig4-nn-marginal-gain
+  outcome: reproduced
+  notebook: reproduce_theis_2016.ipynb
+  output: claim:fig4-nn-marginal-gain
+  notes: Reading (b) holds for both networks and both measures. The ML-NN mean minus the STM mean
+    is -0.002 to +0.005 (10-5 network) and +0.004 to +0.013 (5-3) in correlation, and +0.03 to
+    +0.10 bits/s in information gain, against 2 SEM of 0.025 to 0.042 and 0.18 to 0.30. Reading (a)
+    does not hold; the one-sided Wilcoxon test finds the network above the STM on some datasets
+    (10-5, correlation dataset 3 p = 0.047 and information gain dataset 2 p = 0.012; 5-3,
+    correlation datasets 1 and 4 p = 0.034 and 0.016, information gain dataset 1 p = 0.0034).
+    Under the five seeds on dataset 4 reading (b) holds every time; the difference in correlation
+    ranges from -0.002 to +0.009 (10-5) and +0.005 to +0.013 (5-3), and reading (a) on dataset 4
+    varies with the seed. The outcome is the same under all five.
+  deviations:
+  - Networks re-implemented in numpy and trained for 100 L-BFGS iterations (c2s's STM limit is
+    3000; the paper gives none for the network). On the first fold of datasets 1 and 4, 300
+    iterations change the held-out correlation by +0.006 and -0.001.
+  - The STM against which the networks are compared stops at 200 iterations; on the first fold of
+    dataset 1, 600 iterations raise its held-out correlation from 0.578 to 0.597, more than the
+    networks gain from 100 to 300 iterations (0.567 to 0.573), so the networks' margin over a
+    fully trained STM may be smaller still.
+  - Seeds were varied on dataset 4 only, for time.
+- claim: fig4-stm-better-than-lnp
+  outcome: partially_reproduced
+  notebook: reproduce_theis_2016.ipynb
+  output: claim:fig4-stm-better-than-lnp
+  notes: The STM mean is above the LNP mean on all four datasets, by 0.140, 0.124, 0.077 and 0.038
+    in correlation and 0.66, 0.87, 1.42 and 0.04 bits/s in information gain. The one-sided Wilcoxon
+    test is significant on datasets 1 to 3 for both measures (p 4.8e-07 to 0.004), not on dataset
+    4 (6 traces; correlation p = 0.078, information gain p = 0.5). Under the five seeds on dataset
+    4 the correlation p ranges from 0.031 to 0.078 (significant under two) and the information
+    gain p from 0.42 to 0.66, so the claim fails on dataset 4 for information gain under every
+    seed and the outcome does not change. The paper had 9 cells in dataset 4; the data set holds 6.
+  deviations:
+  - STM and LNP re-implemented in numpy from the Methods and c2s, since c2s needs the C++ library
+    cmt; the cmt on PyPI is an unrelated package, and building the original from source was not
+    tried. The notebook header and helper say cmt "does not build here", which overstates this.
+  - STM fits stop at 200 L-BFGS iterations (c2s, up to 3000 with threshold 1e-9), for time. On the
+    first fold of dataset 1 the held-out correlation is 0.572, 0.578 and 0.597 at 100, 200 and
+    600 iterations; on dataset 4, 0.185, 0.187 and 0.187.
+  - Initial values (Gaussian weights of standard deviation 0.01, biases at the log mean rate) are a
+    standard choice; c2s takes cmt's defaults, which were not read.
+  - The leave-one-cell-out predictions of the STM and LNP are shared by fig3, fig4 and the seed
+    checks, under the seed of this claim plus the fold's number.
+  - Fewer traces than the paper (11, 21, 13 and 6 against 16, 31, 19 and 9), the deposited subset.
+- claim: stm-insensitive-k-m
+  outcome: blocked
+  blocked_by: too_large
+  notes: The claims file reads the unnamed dataset as each of datasets 1 to 4, reproduced when a
+    reading holds on one. The grid of 16 STMs was run on dataset 4 only (100 iterations, converged
+    there); the main notebook estimates 341 min with 4 workers for datasets 1 to 3. On dataset 4
+    neither reading holds; the 16 means span 0.0185 (0.4418 to 0.4603) against a 2 SEM of 0.0119,
+    and K = 2, M = 2 is above K = 3, M = 2 at p = 0.016, the smallest p possible with 6 traces.
+    K = 3, M = 2 (0.4524) is not the best of the grid. Datasets 1 to 3 could still satisfy the
+    claim, so the outcome is left open.
+- claim: fig5a-training-set-saturation
+  outcome: blocked
+  blocked_by: too_large
+  notes: The claims file's reading (every training set size from 1 cell to the maximum, ten random
+    draws, for each held-out cell) needs 6160 fits of four STMs, about 29.6 h with 4 workers by the
+    main notebook's estimate from its measured fold times (dataset 2 alone about 22 h). Not run.
+- claim: fig5b-training-spikes-saturation
+  outcome: blocked
+  blocked_by: too_large
+  notes: Uses the training sets of fig5a-training-set-saturation, not run (see there).
+- claim: fig5cd-firing-rate-independence
+  outcome: blocked
+  blocked_by: not_runnable
+  notes: Needs the Gaussian process fits of every algorithm to compare the STM against (see
+    fig2a-stm-best-correlation).
+- claim: fig6-generalization
+  outcome: blocked
+  blocked_by: not_runnable
+  notes: Needs the competing algorithms (see fig2a-stm-best-correlation).
+- claim: fig7de-awake-generalization
+  outcome: blocked
+  blocked_by: not_runnable
+  notes: Needs the competing algorithms (see fig2a-stm-best-correlation). The awake data set 5 is
+    in the files (9 segments of 4 cells, against the paper's 15 of 6).
+- claim: fig7f-motion-no-impairment
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The files of dataset 5 hold calcium, spikes, spike times, fps and cell_num only (sanity
+    cell), with no ball velocity, so moving and stationary periods cannot be told apart. No other
+    deposit of the velocity was found in the bucket (cai-3 holds only data.zip and its docs). It
+    also depends on fig7de-awake-generalization, blocked as not runnable.
+- claim: figs6-svoboda-on-par
+  outcome: blocked
+  blocked_by: not_runnable
+  notes: Needs VP10 (see fig2a-stm-best-correlation). The Svoboda lab data (CRCNS cai-1, by the
+    claims file) were not read.
+- claim: discussion-correlation-ceiling
+  outcome: blocked
+  blocked_by: not_runnable
+  notes: Depends on fig2a-stm-best-correlation, blocked. For reference, the STM's mean correlations
+    at 40 ms (0.499, 0.439, 0.428, 0.452 on datasets 1 to 4) all lie in 0.36 to 0.66, and the
+    per-trace correlations of the STM range from 0.169 to 0.643; the best algorithm cannot be
+    named without the others.
+- claim: fig8b-simulated-performance
+  outcome: blocked
+  blocked_by: not_runnable
+  notes: Needs all seven algorithms on simulated data (see fig2a-stm-best-correlation).
+- claim: fig8c-simulation-not-predictive
+  outcome: blocked
+  blocked_by: not_runnable
+  notes: Depends on fig8b-simulated-performance and fig2a-stm-best-correlation, both blocked.
+- claim: supervised-among-best
+  outcome: blocked
+  blocked_by: not_runnable
+  notes: Needs the ranking of all seven algorithms (see fig2a-stm-best-correlation).
+findings:
+- kind: data_missing
+  severity: major
+  notebook: reproduce_theis_2016.ipynb
+  output: finding-subset
+  statement: The data set holds 60 recordings of 50 cells (63,322 spikes), against the 90 traces of
+    73 neurons (more than 100,000 spikes) of the paper's Table 1, in every one of the five
+    datasets (for example 11 of 16 neurons in dataset 1, 21 of 31 in dataset 2). The descriptor
+    (version 0.8, 2016) says the rest was set aside as the test set of a competition and would be
+    released when it ended; it is not in the bucket, which holds one data.zip. Every comparison
+    of the paper runs here on fewer cells, and the paper's counts and dataset rates (dataset 2,
+    1.82 against 2.47 spikes/s; dataset 5, 5.79 against 4.87) cannot be checked.
+- kind: format_error
+  severity: minor
+  notebook: reproduce_theis_2016.ipynb
+  output: finding-ds4-spike-times
+  statement: In three dataset 4 recordings `spike_times` holds 41 spikes that the binned `spikes`
+    train does not (822 against 820, 2727 against 2692, 963 against 959), because they fall before
+    the start of the calcium trace (35 spikes, down to -1483 ms) or after its end (6 spikes). Inside
+    the trace the two fields agree. A user counting spikes from the times gets 8527 for dataset 4,
+    from the trains 8486.
+- kind: data_missing
+  severity: major
+  notebook: reproduce_theis_2016.ipynb
+  output: sanity
+  statement: The awake dataset 5 has no ball velocity or motion annotation, which the paper uses to
+    split moving from stationary periods (Figure 7f). Its files hold calcium, spikes, spike times,
+    fps and cell_num only.
+- kind: methods_unavailable
+  statement: The six competing algorithms cannot be run as the paper ran them. PP13 and YF06 were
+    Matlab code provided privately by their authors, SI08 is the paper's own re-implementation,
+    none of them published with the paper, and the hyperparameter grids searched (54 sets for
+    VP10, 66 for YF06, ranges for OD13 and SI08) are not listed. Which of the six would the authors
+    release, and what were the grids?
+verifications: []
