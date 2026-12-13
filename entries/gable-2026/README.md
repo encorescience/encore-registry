@@ -1,34 +1,43 @@
-# Gable, Newman, Young, Scheib, Bliese, Miller & Kerlin (2026) from dandiset 000010
+# Gable et al. (2026), Figure S4, from DANDI:000010
 
-Tests the findings of [Gable et al. (2026)](https://doi.org/10.1523/jneurosci.0974-26.2026) that
-can be tested on [DANDI:000010](https://dandiarchive.org/dandiset/000010/0.220126.1905), the ALM
-silicon-probe recordings of Li et al. (2015) that the paper reanalyses for Figure S4 and Table 5.
-The paper's own two-photon imaging of tuft synapses and dendrites is not public.
+Tests the findings of [Gable et al. (2026)](https://doi.org/10.1523/jneurosci.0974-26.2026) that can
+be tested on [DANDI:000010](https://dandiarchive.org/dandiset/000010/0.220126.1905), the ALM
+silicon-probe recordings of Li et al. (2015) that the paper reanalyses for Figure S4 and Table 5:
+whether neurons at the two extremes of population coupling are more correlated with each other
+than with the rest. The paper's other findings rest on its own two-photon imaging of synapses and
+tuft dendrites, which is not in the dandiset nor in any public archive the paper names.
 
 | Claim | Outcome |
 |---|---|
-| The reanalysis includes 11 mice, 20 sessions, 753 same-range and 6,586 different-range pairs | Not reproduced |
-| The lowest coupling bin is more correlated within than across bins | Blocked (methods underspecified): partially reproduced under 15 of 16 readings, but one reading of the firing rate gives reproduced |
-| The three highest coupling bins are more correlated within than across bins | Blocked (methods underspecified): with units counted once not reproduced under 7 of 8 readings, but one reading of the trial set gives partially reproduced |
-| The three middle coupling bins show no such excess | Blocked (methods underspecified): the outcome turns on how the firing rate is measured or which trials enter |
-| 30 claims on the paper's imaging | Blocked (data missing): the data are not public |
+| Mice, sessions and neuron pairs of the reanalysis (8 + 3 mice, 20 sessions, 753 and 6,586 pairs) | Not reproduced |
+| Lowest coupling bin more correlated within itself (0.06) | Reproduced, resting on an assumption |
+| Three highest bins more correlated within themselves (0.02, 0.06, 0.1) | Not reproduced, resting on an assumption |
+| No excess in the three middle bins | Reproduced, resting on an assumption |
+| 30 claims on the paper's imaging | Blocked: data not public |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
 
-The paper's code does not hold the step that builds its per-session arrays from the dandiset, so
-the unit filter, the firing-rate measure and the trial set are run under every reading the paper
-allows, with units stored twice counted once and with every stored row kept. Half of the files
-store some units twice under a repeated id. Where the outcomes differ, units stored twice are
-counted once and only units above 0.5 Hz enter, as assumptions with a stated basis; a claim whose
-outcome turns on another open detail is blocked. An earlier revision kept every stored row; the
-verifier found that unreasonable, and with units counted once the lowest and high coupling claims
-turn on the firing-rate measure and the trial set, so a third verification round agreed that they
-are blocked. No reading selects the paper's 11 mice and 20 sessions. The attempt record, with the reasons and the differences from the paper's method,
-is [`attempts/gable-2026-01.yaml`](../../attempts/gable-2026-01.yaml).
+The paper leaves open which units enter a selected session, how the firing-rate threshold is
+measured, which trials are kept, whether the Ai32 crosses count as the two Cre lines, and how the
+sessions without a photostimulation record were handled; the dataset adds a sixth question, as it
+holds every phototagged unit twice. The notebook runs all 64 combinations. None rebuilds the
+paper's 8 Sim1_KJ18-Cre and 3 Tlx_PL56-Cre mice in 20 sessions (at most 7 and 3, in 17 or 18
+sessions), and the outcomes of the three pair claims depend on the combination, so they rest on
+the one the paper best supports, stated in the notebook. Counting each duplicated unit once
+halves the top bin's difference (0.055 against 0.130 with the duplicates). The attempt record,
+with the reasons and the differences from the paper's method, is
+[`attempts/gable-2026-02.yaml`](../../attempts/gable-2026-02.yaml).
 
-- `reproduce_gable_2026.ipynb`: the analysis. It takes about four minutes, most of it streaming
-  the files.
-- `alm_coupling.py`: loading the files, the session selection, trial-specific activity,
-  population coupling, pair correlations and the session bootstrap. Other notebooks on this
-  dandiset can import it.
+Checks made on the data (in the notebook's data check): subjects, genotypes and strains; unit
+quality and cell-type labels; trial, event and photostimulation counts per session; epoch timing
+against Li et al. (2015) (sample and delay 1.3 s each); the units' observation intervals (shared by
+all units of a session, no spike outside them); firing-rate ranges; the clock shared by spikes and
+trial events (decoding of the instructed lick direction from sample onset, against labels moved by
+one trial); files deposited twice (none) and units deposited twice (72 pairs).
+
+- `reproduce_gable_2026.ipynb`: the analysis. It takes about 10 minutes, most of it streaming the
+  files' metadata.
+- `alm_coupling.py`: loading from the dandiset, the selection readings, trial-specific activity,
+  population coupling, pair tables and the hierarchical bootstrap test, with the source of each
+  parameter.

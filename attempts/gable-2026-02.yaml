@@ -1,0 +1,401 @@
+schema_version: 3
+id: gable-2026-02
+datasets:
+- archive: dandi
+  id: "000010"
+  version: 0.220126.1905
+  doi: 10.48324/dandi.000010/0.220126.1905
+  relation: reuses
+paper: doi:10.1523/jneurosci.0974-26.2026
+date: 2026-12-13
+entry: gable-2026
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/49062249827
+inputs:
+- what: The printed output of the paper's FigureS4.ipynb as the claims file's opening comment
+    describes it (20 sessions of 18 to 25 neurons each, 771 same-range pairs). It was used only to
+    choose among the readings of which units enter a selected session (O1), never to set a value.
+  source: https://github.com/kerlin-lab/Gable_2026 at commit 688e662767ed32b6ea60a2827c3483408edf6deb
+outcomes:
+- claim: figs4-session-selection
+  outcome: not_reproduced
+  notebook: reproduce_gable_2026.ipynb
+  output: claim:figs4-session-selection
+  measured: [9, 15, 452, 4650]
+  assumed: true
+  notes: No reading of the 64 run gives the paper's 8 Sim1_KJ18-Cre and 3 Tlx_PL56-Cre mice, and none
+    puts all four values, or the mice and the sessions together, within tolerance. Counting each
+    unit once, the most is 7 Sim1 and 2 Tlx mice in 15 or 16 sessions; with the duplicate units
+    kept, 7 and 3 mice in 17 or 18 sessions, which needs the Ai32 crosses and the sessions without a
+    photostimulation record (without the crosses at most 1 Tlx mouse; without those sessions at most
+    4 + 1 mice). Measured values are those of the adopted reading (Da O1b O2b O3a Ga Pa), 7 + 2
+    mice, 15 sessions, 452 same-range and 4,650 different-range pairs, against 753 and 6,586 (771
+    same-range in the code's output). Single counts fall within tolerance only in some readings, the
+    same-range count in six readings with all units (O1 a, 684 to 803), the different-range count in
+    some O1 a readings, and 18 sessions in two readings with duplicates kept. The candidate pool is
+    32 sessions of 13 mice (Sim1 or Tlx line, at least 18 units in the file); the Sim1 mice never
+    selected are 210861 (12 units above 0.5 Hz), 219033 (no session of 18 units) and 219037 (at most
+    16 units above 0.5 Hz). The shared clock of spikes and trial events was shown by decoding the
+    instructed direction (median balanced accuracy 0.501 before sample onset, 0.774 at 3.0 to 3.5 s,
+    labels moved one trial 0.51 to 0.55); in session 210862_20130626 the accuracy stayed below 0.6,
+    so the clock is not established there.
+  deviations:
+  - The paper does not fix which units enter a selected session (O1), how the session-wide rate is
+    measured (O2), or which trials are kept (O3); every reading the claims file names was run.
+  - Whether the Ai32 crosses (chr2-eyfp x sim1-cre, chr2-eyfp x tlx-cre) count as Sim1_KJ18-Cre and
+    Tlx_PL56-Cre mice is not said (Methods, Secondary analysis of electrophysiology dataset, "eight
+    Sim1_KJ18-Cre mice and three Tlx_PL56-Cre mice"); both readings were run.
+  - The paper excludes photostimulation trials (same paragraph, "Trials with photostimulation were
+    excluded"), but 9 candidate files hold no photostimulation record. Using them as having no such
+    trials, and leaving them out, were both run.
+  - The dataset holds every phototagged unit twice. Each unit counted once (protocol, author step
+    1.2) and the units as deposited were both run; the adopted reading counts each once.
+  - Trials whose window from sample onset to GO + 2 s runs past the units' observation interval are
+    dropped, as the code drops trials holding a NaN (claims file E3), and kept trials share the
+    shortest window from sample onset, 4.6 s (O5). Smoothing is within each trial (O4).
+  - The adopted reading rests on these assumptions. O1 b, as the code prints 18 to 25 neurons per
+    session while all units give up to 34. O2 b, as the same Methods paragraph calls the activity
+    from stimulus onset to GO + 2 s "session-wide". O3 a, as TSA is defined for CL, CR, IL and IR
+    (Methods, Activity extraction). G a and P a, as without them the paper's 3 Tlx mice and 11 mice
+    cannot be approached. D a, by the protocol's rule.
+- claim: figs4-lowest-couplers-correlated
+  outcome: reproduced
+  notebook: reproduce_gable_2026.ipynb
+  output: claim:figs4-lowest-couplers-correlated
+  measured: 0.0547
+  assumed: true
+  notes: Under the adopted reading (Da O1b O2b O3a Ga Pa; 15 sessions, 295 units) the lowest-bin
+    pairs correlate at 0.0326 within the bin and -0.0183 with other bins, mean difference 0.0547
+    (tolerance 0.054 to 0.066), Holm-corrected one-tailed p 0.0007 (raw 0.0001), 58 same-range and
+    706 different-range pairs. Over the five seeds the difference is 0.0546 to 0.0548 and p 0.0007
+    each time. The value lies near the lower edge of the tolerance; with the duplicates kept the
+    same reading gives 0.0507 (partially reproduced). Over the 64 readings the difference is 0.0128
+    to 0.0684 and positive in every one, Holm p 0.0007 to 0.27; 6 readings give reproduced, 50
+    partially reproduced and 8 not reproduced, all 8 of the latter with the sessions without a
+    photostimulation record left out. The selection does not rebuild the paper's sessions (see
+    figs4-session-selection), so this compares the paper's 20 sessions with 15 others in part. The
+    statement's parallel with the synapses rests on the imaging, which is not tested here.
+  deviations:
+  - Run under every reading, as figs4-session-selection matched under none; the outcome rests on
+    the adopted reading, stated in figs4-session-selection.
+  - Acceptance rule of the bootstrap as in the claims file (E8), about half the draws kept; 10,000
+    kept draws per group. The seed is the claim's, a standard choice the paper does not give.
+- claim: figs4-high-couplers-correlated
+  outcome: not_reproduced
+  notebook: reproduce_gable_2026.ipynb
+  output: claim:figs4-high-couplers-correlated
+  measured: [0.0046, 0.0179, 0.0551]
+  assumed: true
+  notes: Under the adopted reading the mean differences in bins 57.14 to 71.43%, 71.43 to 85.71% and
+    85.71 to 100% are 0.0046 (Holm p 0.54), 0.0179 (p 0.0007) and 0.0551 (p 0.0007). Two of three
+    are significant and only the top bin is within tolerance (0.05 to 0.15), so not reproduced; the
+    five seeds give the same (bin 5 p 0.53 to 0.56). With the duplicates kept the same reading gives
+    0.0227, 0.0224 and 0.1297, all significant, bin 6 below tolerance, partially reproduced; there
+    11 of the top bin's same-range pairs and 1 of bin 5's are a unit and its own duplicate (r = 1).
+    No reading of the 64 gives reproduced (38 not reproduced, 26 partially); bin 71.43 to 85.71% is
+    0.0096 to 0.0479 in every reading, below the paper's 0.06, while the top bin is significant in
+    every reading (0.0461 to 0.1674).
+  deviations:
+  - As for figs4-lowest-couplers-correlated.
+- claim: figs4-middle-couplers-not-correlated
+  outcome: reproduced
+  notebook: reproduce_gable_2026.ipynb
+  output: claim:figs4-middle-couplers-not-correlated
+  assumed: true
+  notes: Under the adopted reading bins 14.29 to 28.57%, 28.57 to 42.86% and 42.86 to 57.14% give mean
+    differences 0.0029, -0.0025 and 0.0036, Holm-corrected one-tailed p 0.56, 0.92 and 0.56 (0.51
+    to 0.92 over the five seeds). With the duplicates kept, bin 14.29 to 28.57% is significant
+    (0.0080, p 0.0057), which would make the claim not reproduced. Over the 64 readings, 45 give
+    reproduced and 19 not reproduced; the three differences range from -0.0089 to 0.0103.
+  deviations:
+  - As for figs4-lowest-couplers-correlated.
+- claim: fig2f-sd-input-elevated
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own two-photon imaging (iGluSnFR3 and jRGECO1a in ALM tufts), which
+    is not in DANDI:000010 (the Li et al. 2015 recordings) and is not deposited in any public archive
+    the paper names; the repository of Code and data availability (kerlin-lab/Gable_2026 at 688e662)
+    holds notebooks that load processed data from the lab's servers, and no data.
+- claim: fig2j-tsa-dendrite-specific
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own two-photon imaging (iGluSnFR3 and jRGECO1a in ALM tufts), which
+    is not in DANDI:000010 (the Li et al. 2015 recordings) and is not deposited in any public archive
+    the paper names; the repository of Code and data availability (kerlin-lab/Gable_2026 at 688e662)
+    holds notebooks that load processed data from the lab's servers, and no data.
+- claim: fig2i-tsa-extended-kinetics
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own two-photon imaging (iGluSnFR3 and jRGECO1a in ALM tufts), which
+    is not in DANDI:000010 (the Li et al. 2015 recordings) and is not deposited in any public archive
+    the paper names; the repository of Code and data availability (kerlin-lab/Gable_2026 at 688e662)
+    holds notebooks that load processed data from the lab's servers, and no data.
+- claim: figs1-controls-unchanged
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own two-photon imaging (iGluSnFR3 and jRGECO1a in ALM tufts), which
+    is not in DANDI:000010 (the Li et al. 2015 recordings) and is not deposited in any public archive
+    the paper names; the repository of Code and data availability (kerlin-lab/Gable_2026 at 688e662)
+    holds notebooks that load processed data from the lab's servers, and no data.
+- claim: fig2n-abrupt-input-dendrite-specific
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own two-photon imaging (iGluSnFR3 and jRGECO1a in ALM tufts), which
+    is not in DANDI:000010 (the Li et al. 2015 recordings) and is not deposited in any public archive
+    the paper names; the repository of Code and data availability (kerlin-lab/Gable_2026 at 688e662)
+    holds notebooks that load processed data from the lab's servers, and no data.
+- claim: fig2m-abrupt-input-fast-kinetics
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own two-photon imaging (iGluSnFR3 and jRGECO1a in ALM tufts), which
+    is not in DANDI:000010 (the Li et al. 2015 recordings) and is not deposited in any public archive
+    the paper names; the repository of Code and data availability (kerlin-lab/Gable_2026 at 688e662)
+    holds notebooks that load processed data from the lab's servers, and no data.
+- claim: table1-both-sexes
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own two-photon imaging (iGluSnFR3 and jRGECO1a in ALM tufts), which
+    is not in DANDI:000010 (the Li et al. 2015 recordings) and is not deposited in any public archive
+    the paper names; the repository of Code and data availability (kerlin-lab/Gable_2026 at 688e662)
+    holds notebooks that load processed data from the lab's servers, and no data.
+- claim: figs1l-multibranch-specific
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own two-photon imaging (iGluSnFR3 and jRGECO1a in ALM tufts), which
+    is not in DANDI:000010 (the Li et al. 2015 recordings) and is not deposited in any public archive
+    the paper names; the repository of Code and data availability (kerlin-lab/Gable_2026 at 688e662)
+    holds notebooks that load processed data from the lab's servers, and no data.
+- claim: figs2ab-correlation-declines-with-distance
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own two-photon imaging (iGluSnFR3 and jRGECO1a in ALM tufts), which
+    is not in DANDI:000010 (the Li et al. 2015 recordings) and is not deposited in any public archive
+    the paper names; the repository of Code and data availability (kerlin-lab/Gable_2026 at 688e662)
+    holds notebooks that load processed data from the lab's servers, and no data.
+- claim: fig2c-dendrite-correlation-bimodal
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own two-photon imaging (iGluSnFR3 and jRGECO1a in ALM tufts), which
+    is not in DANDI:000010 (the Li et al. 2015 recordings) and is not deposited in any public archive
+    the paper names; the repository of Code and data availability (kerlin-lab/Gable_2026 at 688e662)
+    holds notebooks that load processed data from the lab's servers, and no data.
+- claim: figs1c-tuft-spikes-rare
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own two-photon imaging (iGluSnFR3 and jRGECO1a in ALM tufts), which
+    is not in DANDI:000010 (the Li et al. 2015 recordings) and is not deposited in any public archive
+    the paper names; the repository of Code and data availability (kerlin-lab/Gable_2026 at 688e662)
+    holds notebooks that load processed data from the lab's servers, and no data.
+- claim: fig3c-coupling-distribution
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own two-photon imaging (iGluSnFR3 and jRGECO1a in ALM tufts), which
+    is not in DANDI:000010 (the Li et al. 2015 recordings) and is not deposited in any public archive
+    the paper names; the repository of Code and data availability (kerlin-lab/Gable_2026 at 688e662)
+    holds notebooks that load processed data from the lab's servers, and no data.
+- claim: figs3-coupling-rank-robust
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own two-photon imaging (iGluSnFR3 and jRGECO1a in ALM tufts), which
+    is not in DANDI:000010 (the Li et al. 2015 recordings) and is not deposited in any public archive
+    the paper names; the repository of Code and data availability (kerlin-lab/Gable_2026 at 688e662)
+    holds notebooks that load processed data from the lab's servers, and no data.
+- claim: figs3f-coupling-not-from-early-response
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own two-photon imaging (iGluSnFR3 and jRGECO1a in ALM tufts), which
+    is not in DANDI:000010 (the Li et al. 2015 recordings) and is not deposited in any public archive
+    the paper names; the repository of Code and data availability (kerlin-lab/Gable_2026 at 688e662)
+    holds notebooks that load processed data from the lab's servers, and no data.
+- claim: fig3d-high-couplers-correlated
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own two-photon imaging (iGluSnFR3 and jRGECO1a in ALM tufts), which
+    is not in DANDI:000010 (the Li et al. 2015 recordings) and is not deposited in any public archive
+    the paper names; the repository of Code and data availability (kerlin-lab/Gable_2026 at 688e662)
+    holds notebooks that load processed data from the lab's servers, and no data.
+- claim: fig3d-lowest-couplers-correlated
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own two-photon imaging (iGluSnFR3 and jRGECO1a in ALM tufts), which
+    is not in DANDI:000010 (the Li et al. 2015 recordings) and is not deposited in any public archive
+    the paper names; the repository of Code and data availability (kerlin-lab/Gable_2026 at 688e662)
+    holds notebooks that load processed data from the lab's servers, and no data.
+- claim: figs3e-spontaneous-lowest-couplers
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own two-photon imaging (iGluSnFR3 and jRGECO1a in ALM tufts), which
+    is not in DANDI:000010 (the Li et al. 2015 recordings) and is not deposited in any public archive
+    the paper names; the repository of Code and data availability (kerlin-lab/Gable_2026 at 688e662)
+    holds notebooks that load processed data from the lab's servers, and no data.
+- claim: fig3f-sc-most-active-at-spike
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own two-photon imaging (iGluSnFR3 and jRGECO1a in ALM tufts), which
+    is not in DANDI:000010 (the Li et al. 2015 recordings) and is not deposited in any public archive
+    the paper names; the repository of Code and data availability (kerlin-lab/Gable_2026 at 688e662)
+    holds notebooks that load processed data from the lab's servers, and no data.
+- claim: fig3f-dendrite-specific-every-group
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own two-photon imaging (iGluSnFR3 and jRGECO1a in ALM tufts), which
+    is not in DANDI:000010 (the Li et al. 2015 recordings) and is not deposited in any public archive
+    the paper names; the repository of Code and data availability (kerlin-lab/Gable_2026 at 688e662)
+    holds notebooks that load processed data from the lab's servers, and no data.
+- claim: figs3g-dff-groups-less-distinct
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own two-photon imaging (iGluSnFR3 and jRGECO1a in ALM tufts), which
+    is not in DANDI:000010 (the Li et al. 2015 recordings) and is not deposited in any public archive
+    the paper names; the repository of Code and data availability (kerlin-lab/Gable_2026 at 688e662)
+    holds notebooks that load processed data from the lab's servers, and no data.
+- claim: figs2c-no-coupling-clustering
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own two-photon imaging (iGluSnFR3 and jRGECO1a in ALM tufts), which
+    is not in DANDI:000010 (the Li et al. 2015 recordings) and is not deposited in any public archive
+    the paper names; the repository of Code and data availability (kerlin-lab/Gable_2026 at 688e662)
+    holds notebooks that load processed data from the lab's servers, and no data.
+- claim: fig4df-group-timing
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own two-photon imaging (iGluSnFR3 and jRGECO1a in ALM tufts), which
+    is not in DANDI:000010 (the Li et al. 2015 recordings) and is not deposited in any public archive
+    the paper names; the repository of Code and data availability (kerlin-lab/Gable_2026 at 688e662)
+    holds notebooks that load processed data from the lab's servers, and no data.
+- claim: fig4h-go-mode-sc
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own two-photon imaging (iGluSnFR3 and jRGECO1a in ALM tufts), which
+    is not in DANDI:000010 (the Li et al. 2015 recordings) and is not deposited in any public archive
+    the paper names; the repository of Code and data availability (kerlin-lab/Gable_2026 at 688e662)
+    holds notebooks that load processed data from the lab's servers, and no data.
+- claim: fig4h-outcome-nc
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own two-photon imaging (iGluSnFR3 and jRGECO1a in ALM tufts), which
+    is not in DANDI:000010 (the Li et al. 2015 recordings) and is not deposited in any public archive
+    the paper names; the repository of Code and data availability (kerlin-lab/Gable_2026 at 688e662)
+    holds notebooks that load processed data from the lab's servers, and no data.
+- claim: fig4h-response-similar
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own two-photon imaging (iGluSnFR3 and jRGECO1a in ALM tufts), which
+    is not in DANDI:000010 (the Li et al. 2015 recordings) and is not deposited in any public archive
+    the paper names; the repository of Code and data availability (kerlin-lab/Gable_2026 at 688e662)
+    holds notebooks that load processed data from the lab's servers, and no data.
+- claim: fig5b-spike-go-mode-sc-wc
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own two-photon imaging (iGluSnFR3 and jRGECO1a in ALM tufts), which
+    is not in DANDI:000010 (the Li et al. 2015 recordings) and is not deposited in any public archive
+    the paper names; the repository of Code and data availability (kerlin-lab/Gable_2026 at 688e662)
+    holds notebooks that load processed data from the lab's servers, and no data.
+- claim: fig5d-spike-outcome-nc
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own two-photon imaging (iGluSnFR3 and jRGECO1a in ALM tufts), which
+    is not in DANDI:000010 (the Li et al. 2015 recordings) and is not deposited in any public archive
+    the paper names; the repository of Code and data availability (kerlin-lab/Gable_2026 at 688e662)
+    holds notebooks that load processed data from the lab's servers, and no data.
+- claim: fig5b-go-mode-dendrite-specific
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own two-photon imaging (iGluSnFR3 and jRGECO1a in ALM tufts), which
+    is not in DANDI:000010 (the Li et al. 2015 recordings) and is not deposited in any public archive
+    the paper names; the repository of Code and data availability (kerlin-lab/Gable_2026 at 688e662)
+    holds notebooks that load processed data from the lab's servers, and no data.
+- claim: fig5d-outcome-not-dendrite-specific
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own two-photon imaging (iGluSnFR3 and jRGECO1a in ALM tufts), which
+    is not in DANDI:000010 (the Li et al. 2015 recordings) and is not deposited in any public archive
+    the paper names; the repository of Code and data availability (kerlin-lab/Gable_2026 at 688e662)
+    holds notebooks that load processed data from the lab's servers, and no data.
+- claim: fig1efg-task-selective-synapses
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own two-photon imaging (iGluSnFR3 and jRGECO1a in ALM tufts), which
+    is not in DANDI:000010 (the Li et al. 2015 recordings) and is not deposited in any public archive
+    the paper names; the repository of Code and data availability (kerlin-lab/Gable_2026 at 688e662)
+    holds notebooks that load processed data from the lab's servers, and no data.
+findings:
+- kind: other
+  about: data
+  severity: critical
+  statement: Every phototagged unit is deposited twice. Each of the 72 units labelled PT (45) or IT
+    (27), in 50 of the 99 extracellular files, has a second unit in the same file labelled Pyr with
+    an identical spike-time array; nothing in the files marks the pair. An analysis that takes the
+    units as given counts these neurons twice, inflates unit counts (one Tlx_PL56-Cre session
+    reaches 18 units only through them), and gets pairs correlated at r = 1. In the Figure S4
+    analysis both copies get nearly the same population coupling and fall in the same bin, mostly
+    the top one, where they double the same-range excess (0.130 against 0.055 without them).
+  notebook: reproduce_gable_2026.ipynb
+  output: finding-duplicate-units
+- kind: data_missing
+  about: data
+  severity: major
+  statement: Ten files declare photostimulation sites but hold no photostimulation record (no
+    photostim events, no laser traces), the nine of mice 210861, 210862 and 210863 (sites left ALM
+    and left pons) and one of mouse 219253. Whether those sessions had
+    photostimulation trials cannot be told, so such trials cannot be excluded, as the reanalysed
+    paper and Li et al. (2015) do; six of these sessions hold at least 18 units and are
+    candidates for the Figure S4 selection.
+  notebook: reproduce_gable_2026.ipynb
+  output: finding-photostim-unrecorded
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: The trials tables give the task of all 31,439 trials in the 99 extracellular files as
+    "audio delay" (task_protocol 1), while the files' experiment description and Li et al. (2015)
+    describe an object location (tactile) discrimination task.
+  notebook: reproduce_gable_2026.ipynb
+  output: finding-task-label
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: The photostimulation events do not say which of a file's declared sites (for example
+    left ALM and left pons) was stimulated, and their `control` column holds codes (2) whose meaning
+    is not given (control_description lists only "1" and "2"); the series is described as "no
+    description" and its data value (82) is not explained. The site can be inferred only from which laser traces a file holds.
+  notebook: reproduce_gable_2026.ipynb
+  output: finding-photostim-site
+- kind: data_missing
+  about: data
+  severity: minor
+  statement: Spikes are deposited only within each trial's first 5.5 s (the units' observation
+    intervals), though trials last up to 17.7 s. In trials with early licks the delay is prolonged,
+    so their response epoch is not covered; in sub-210862 ses-20130626, GO + 2 s falls after the end
+    of the observed interval in 96 of 262 trials, all with early licks, and the GO cue itself in 23.
+  notebook: reproduce_gable_2026.ipynb
+  output: finding-obs-window
+- kind: methods_unavailable
+  statement: Question for the paper's authors. How were the 8 Sim1_KJ18-Cre and 3 Tlx_PL56-Cre mice
+    and the 20 sessions of Figure S4 selected from DANDI:000010? In particular, (1) did the analysis
+    keep all units of a session with at least 18 units above 0.5 Hz, or only those units; (2) was
+    the session-wide rate taken over the whole recording or over the windows from sample onset to
+    GO + 2 s; (3) were early-lick and no-response trials kept; (4) were the Ai32 (ChR2) crosses
+    counted as Sim1_KJ18-Cre and Tlx_PL56-Cre mice; (5) how were photostimulation trials identified
+    in the sessions of mice 210861 to 210863, which hold no photostimulation record; (6) were the
+    duplicated phototagged units counted once? None of the 64 combinations run here gives 8 + 3
+    mice and 20 sessions (at most 7 + 3 mice in 17 or 18 sessions, with the duplicates kept), and
+    the outcomes of the pair claims depend on the combination. This attempt assumed all-unit-once,
+    units above 0.5 Hz, window rate, CL/CR/IL/IR trials, crosses counted and unrecorded sessions
+    used.
+- kind: other
+  about: paper
+  statement: The paper's own imaging data, on which 30 of its 34 findings rest, are not public. The
+    Code and data availability statement points to github.com/kerlin-lab/Gable_2026, whose notebooks
+    load processed data from the lab's servers and which holds no data.
+- kind: paper_inconsistency
+  statement: The supplement's legends refer to Table 8 for the statistics of Figure S4 (and to Tables
+    6 and 7 for Figures S1 and S3E) where the main text gives them in Table 5 (and Tables 2 and 4).
