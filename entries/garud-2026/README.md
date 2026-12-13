@@ -49,6 +49,10 @@ documented mapping. The record, with the reasons and the differences from the pa
 
 - `reproduce_garud_2026.ipynb`: the analysis. It takes five to ten minutes, most of it streaming the
   358 sessions with events.
+- `earlier_findings.ipynb`: written by the reconcile step, not by this attempt's author. It checks on this
+  version the findings of the earlier attempt (`garud-2026-01`) that this attempt did not report: the lick
+  code and the unmarked near-zero 470 nm runs (earlier finding 5), and the two findings on the Krausz table,
+  whose download is refused. It takes about two minutes.
 - `floeder.py`: listing and streaming the files, the TTL alignment of photometry to events, dF/F
   under both readings, reward-locked bins, and the measures of the claims. Other notebooks on this
   dandiset can import it.

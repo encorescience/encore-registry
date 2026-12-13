@@ -321,6 +321,20 @@ findings:
 - kind: methods_unavailable
   statement: The Code Availability gives https://osf.io/g3e2d/, but the project is not public; the OSF API answered
     401 (authentication required) on 2026-12-13, so no method detail could be settled from the code.
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  found: on_prompt
+  statement: The files do not say which lick spout the lick code in use belongs to. Licks are recorded as code 5
+    ("Lick3 onset") in every file with events (454746 events in the 144 FP files, 843952 in the 214 dLight-ramp2
+    files, against 38 of codes 1 and 3), but the task parameter golicktube is [1 1 3 1] in the FP files and
+    [1 1 1 1] in the dLight-ramp2 files. In sub-JF-dLight-ramp2-M4 Day9 and sub-JF-dLight-ramp2-M5 Day9 the 470 nm
+    signal stays near zero for the last 2951 and 2975 samples (22.7 and 22.9 s) of the recording, after the last
+    event, and nothing in the files marks these samples (the files have no intervals group).
+  notebook: earlier_findings.ipynb
+  output: earlier-finding-5
+  versions:
+  - 0.250828.1728
 verifications:
 - date: '2026-12-13'
   kind: agent
@@ -685,3 +699,154 @@ verifications:
       since Day9 matches the cohort. "Identical photometry" is shown for the 470 nm channel only. Critical is
       right; one recording is deposited as two, under the wrong day. The same blobs are in both versions.
     response: Kept critical. The statement now says "through Day8" and "identical 470 nm photometry".
+reconciliation:
+  earlier: garud-2026-01
+  date: 2026-12-13
+  blind: true
+  findings:
+  - finding: 1
+    status: still_present
+    now: 2
+    note: Finding 2 reports the same two recordings deposited twice, sub-JF-dLight-ramp2-F2 Day3 and Day4 and
+      sub-JF-dLight-ramp2-F4 Day5 and Day6, with identical 470 nm photometry and events, and adds the dates that
+      place each copy.
+  - finding: 2
+    status: still_present
+    now: 1
+    note: Finding 1 reports the same separate clocks, the photometry starting 3.6 s to 251 s before the event log's
+      zero, with the TTL channels described only as "raw photometry channel ttl1/ttl2" as the only link.
+  - finding: 3
+    status: still_present
+    now: 3
+    note: Finding 3 reports the same 64 of the 144 FP files whose stored rate (120481.9 Hz) or timestamps make the
+      photometry 1000 times too fast.
+  - finding: 4
+    status: still_present
+    now: 6
+    note: Finding 6 reports the same 144 VR-FP files with photometry and TTL channels only (session description
+      "photometry_only") and no events or task parameters; it rates the finding minor where the earlier attempt
+      rated it major.
+  - finding: 5
+    status: still_present
+    now: 11
+    note: In earlier_findings.ipynb (earlier-finding-5) licks are code 5 ("Lick3 onset") in every file while
+      golicktube is [1 1 3 1] in the FP files and [1 1 1 1] in the dLight-ramp2 files, and the near-zero 470 nm runs
+      of dLight-ramp2-M4 Day9 and M5 Day9 (2951 and 2975 samples at the end of the recording) are not marked; the
+      TTL part is in finding 1. The eventFlag description on this version does give a meaning (omission or cue
+      identity depending on the task), so that part of the earlier statement does not hold.
+  - finding: 6
+    status: still_present
+    now: 8
+    note: Finding 8 reports the same blocks of 8 sessions (FP 8 long then 8 short, dLight-ramp2 8 long, 8 short,
+      8 long) against the paper's alternation across days; the earlier attempt recorded it about the data with
+      severity none, this one about the paper.
+  - finding: 7
+    status: still_present
+    now: 7
+    note: Finding 7 reports the same two pairs of ITIs (~8 and ~55 s in the Results, ~15 and ~45 s in the Methods).
+      The other half, the Figure 2B reward split given as > 80 and < 20 µL and as ≥ 80 and ≤ 20 µL, is in the same
+      text of the same preprint; this attempt did not test the Krausz claims and did not report it.
+  - finding: 8
+    status: still_present
+    now: 9
+    note: Finding 9 asks the same questions on Figure 4 (the dF/F formula, the ITI reference, what an observation is,
+      the session numbering), with the slope negative under all 16 readings and p < 0.001 under none.
+  - finding: 9
+    status: not_checked
+    note: The questions are on the Krausz et al. hexLevelDf table on Mendeley Data, not on DANDI:001552, and the
+      table could not be read; the earlier attempt's link and the file list's link both answer HTTP 403 with a
+      Cloudflare challenge (earlier_findings.ipynb, earlier-finding-9).
+  - finding: 10
+    status: still_present
+    now: 10
+    note: Finding 10 reports the same OSF project (osf.io/g3e2d) answering 401; the supplement was again not in the
+      text read (notes of figs2-no-velocity-coupling-without-goal).
+  - finding: 11
+    status: not_checked
+    note: The values of the nom_rwd columns can be read only from hexLevelDf, whose download was refused (HTTP 403,
+      Cloudflare challenge, earlier_findings.ipynb, earlier-finding-11).
+  outcomes:
+  - claim: krausz-included-observations
+    earlier: reproduced
+    cause: data_used
+    note: The earlier attempt read hexLevelDf.csv.zip from Mendeley Data on 2026-11-25, checked its SHA-256 and kept
+      264,042 rows over 10 rats; on 2026-12-13 the same file answers scripts with a Cloudflare challenge (HTTP 403),
+      at the earlier attempt's own link as at the file list's link (earlier_findings.ipynb, earlier-finding-9), so
+      this attempt blocked the claim as not_runnable. Neither attempt's code is at fault; only the earlier one had
+      the table.
+    confidence: high
+  - claim: fig2a-ramp-toward-goal
+    earlier: reproduced
+    cause: data_used
+    note: Rests on hexLevelDf, which the earlier attempt read (mean per-rat r -0.68, t(9) = -7.25) and this attempt
+      could not obtain (HTTP 403, Cloudflare challenge; see krausz-included-observations).
+    confidence: high
+  - claim: fig2b-ramp-scales-with-reward
+    earlier: reproduced
+    cause: data_used
+    note: Rests on hexLevelDf, which the earlier attempt read (high -0.0355 against low -0.0152 per hex,
+      t(9) = -7.30) and this attempt could not obtain (HTTP 403, Cloudflare challenge; see
+      krausz-included-observations).
+    confidence: high
+  - claim: fig2c-ramp-similar-early-late
+    earlier: reproduced
+    cause: data_used
+    note: Rests on hexLevelDf, which the earlier attempt read (early -0.0253 and late -0.0277 per hex, p = 0.52)
+      and this attempt could not obtain (HTTP 403, Cloudflare challenge; see krausz-included-observations).
+    confidence: high
+  - claim: fig2d-ramp-scales-with-velocity
+    earlier: reproduced
+    cause: data_used
+    note: Rests on hexLevelDf, which the earlier attempt read (fast 0.162 against slow -0.053, t(9) = 7.40) and this
+      attempt could not obtain (HTTP 403, Cloudflare challenge; see krausz-included-observations).
+    confidence: high
+  - claim: fig2e-velocity-covaries-with-distance
+    earlier: reproduced
+    cause: data_used
+    note: Rests on hexLevelDf, which the earlier attempt read (mean r -0.66 and 0.59) and this attempt could not
+      obtain (HTTP 403, Cloudflare challenge; see krausz-included-observations).
+    confidence: high
+  - claim: fig2f-coupling-grows-near-goal
+    earlier: reproduced
+    cause: data_used
+    note: Rests on hexLevelDf, which the earlier attempt read (r = -0.494, df = 18, p = 0.027 over distances 1 to 20)
+      and this attempt could not obtain (HTTP 403, Cloudflare challenge; see krausz-included-observations).
+    confidence: high
+  - claim: fig2gh-stationary-dip
+    earlier: reproduced
+    cause: data_used
+    note: Rests on hexLevelDf, which the earlier attempt read (t(9) = -4.274 with all rows off the ports, an
+      assumption) and this attempt could not obtain (HTTP 403, Cloudflare challenge; see
+      krausz-included-observations).
+    confidence: high
+  - claim: fig3-recovered-value-increases
+    earlier: partially_reproduced
+    cause: data_used
+    note: Rests on hexLevelDf, which the earlier attempt read (A > 0 in 7 of 10 rats, an assumption of no minimum
+      count) and this attempt could not obtain (HTTP 403, Cloudflare challenge; see krausz-included-observations).
+    confidence: high
+  - claim: fig3cd-gaussian-shape-wins
+    earlier: partially_reproduced
+    cause: data_used
+    note: Rests on hexLevelDf, which the earlier attempt read (Gaussian best in 9 of 10 rats, the paper 8) and this
+      attempt could not obtain (HTTP 403, Cloudflare challenge; see krausz-included-observations).
+    confidence: high
+  - claim: fig5bc-gaussian-ct-td-best
+    earlier: reproduced
+    cause: data_used
+    note: Rests on hexLevelDf, which the earlier attempt read (Gaussian CT TD lowest summed BIC, best in 8 of 10
+      rats) and this attempt could not obtain (HTTP 403, Cloudflare challenge; see krausz-included-observations).
+    confidence: high
+  - claim: fig5d-tonic-term-and-gaussian-contribute
+    earlier: reproduced
+    cause: data_used
+    note: Rests on hexLevelDf, which the earlier attempt read (ΔBIC 1201.0 and 665.0 under reading a) and this
+      attempt could not obtain (HTTP 403, Cloudflare challenge; see krausz-included-observations).
+    confidence: high
+  protocol: The earlier attempt ran under pilot-18 and this one under pilot-20. docs/pilot-notes.md has no heading
+    after pilot-14, so the changes are taken from docs/protocol.md and tools/entry.py. pilot-19 asks a critical or
+    major finding about the data for the notebook and tagged cell that show it and the versions it was seen in, and
+    pilot-20 stops a check that passed being recorded as a finding rated none. Here they changed how the findings
+    are recorded (this attempt's two critical findings name their cells and both versions, and the blocks of
+    sessions, recorded by the earlier attempt about the data with severity none, are now a finding about the paper),
+    not how a claim is tested, and none explains a difference of outcome.
