@@ -9,31 +9,49 @@ in the paper's five datasets.
 | Claim | Outcome |
 |---|---|
 | Table 1 counts and rates | Not reproduced (the data set is a subset) |
-| Correlation falls as bins get finer | Reproduced (STM) |
+| The STM has the best correlation / information gain on each dataset | Partially reproduced (3 of 4) / Reproduced, against four of six competitors |
+| Median improvement over SI08 and PP13 in correlation | Not reproduced (larger than the paper's) |
+| Improvement in relative information gain | Partially reproduced (SI08 matches, PP13 does not) |
+| AUC about the same as SI08 and PP13 | Not reproduced (the STM's AUC is higher) |
+| An SVM on the STM features beats SI08 on 3 of 4 datasets | Partially reproduced (4 of 4) |
+| Correlation falls as bins get finer | Reproduced (five algorithms) |
+| The STM best at fine bins; 0.4 reached at about 17 ms | Not reproduced |
+| VP10 like the STM at coarse bins, like YF06 at fine ones | Partially reproduced (3 of 4) |
 | The STM is significantly better than an LNP model | Partially reproduced (3 of 4 datasets) |
-| A two-layer network improves only marginally on the STM | Reproduced |
-| Not sensitive to K and M | Blocked: too large (dataset 4 only run) |
+| A two-layer network improves only marginally on the STM | Reproduced (with the error bar of Figure 4) |
+| The advantage does not depend on firing rate | Partially reproduced |
+| Best correlation 0.4 to 0.6 | Reproduced |
+| Two of the three best algorithms are supervised | Partially reproduced |
+| Not sensitive to K and M | Blocked: too large (datasets 3 and 4 run, neither passes) |
 | Saturation with training set size and spikes (Figure 5a, b) | Blocked: too large |
+| Generalization across datasets and to awake data (Figures 6, 7d,e) | Blocked: too large for this run |
 | Performance during motion (Figure 7f) | Blocked: data missing (no ball velocity) |
-| Comparisons with the six other algorithms, and claims resting on them (14 claims) | Blocked: not runnable |
+| Svoboda lab data (Figure S6) | Blocked: the data were not loaded |
+| Simulated data (Figure 8b, c) | Blocked: VP09 and OD13 not runnable |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
 
-The paper's STM code needs a C++ library that does not build here, so the models are
+The paper's STM code needs a C++ library (cmt) that was not built here, so the models are
 re-implemented in numpy from the Methods and the paper's c2s code, with fewer optimiser iterations.
-The competing algorithms are Matlab code or unpublished re-implementations and are not run. The
-attempt record, with the reasons and the differences from the paper's method, is
-[`attempts/theis-2016-01.yaml`](../../attempts/theis-2016-01.yaml).
+Of the six competing algorithms, VP10 and PP13 are run through OASIS (fast-oopsi's MAP problem, and
+the published successor of PP13), YF06 and SI08 are rebuilt from the Methods, and VP09 and OD13,
+Matlab code only, are not run. The substitutes for SI08 and PP13 come out much weaker than the
+paper's, which drives the comparisons with them. The attempt record, with the reasons and the
+differences from the paper's method, is [`attempts/theis-2016-01.yaml`](../../attempts/theis-2016-01.yaml).
 
 Checks made on the data: the MD5 of the zip against the data set's checksums, counts per dataset
 against the descriptor and the paper, the 5th and 80th percentile normalisation of the traces, the
 binned spike trains against the spike times, every pair of recordings for duplicates, and the lag
 between spikes and calcium increments in every recording.
 
-- `reproduce_theis_2016.ipynb`: the data check and the claims; about 55 minutes, most of it fitting
-  the models with leave-one-cell-out cross-validation on four CPUs.
+- `reproduce_theis_2016.ipynb`: the data check, Table 1, the STM against LNP and the networks, and
+  the cost estimates; about 61 minutes on the last runner, most of it fitting the models with
+  leave-one-cell-out cross-validation on four CPUs.
 - `reproduce_theis_2016_checks.ipynb`: convergence of the fits, the effect of the random seed on
-  dataset 4, and the K, M grid on dataset 4; about 12 minutes.
+  dataset 4, and the K, M grid on datasets 3 and 4; about 40 minutes.
+- `reproduce_theis_2016_competitors.ipynb`: the STM against VP10, PP13, YF06 and SI08; about 35
+  minutes.
 - `spikeinf.py`: streaming the data, the STM, LNP and network models, and the evaluation measures of
   c2s (correlation, information gain, AUC).
+- `competitors.py`: the competing algorithms as run here, with the source of every choice.
