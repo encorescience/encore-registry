@@ -63,7 +63,8 @@
 # cell out within a dataset, all segments of the held-out cell tested together (code). Evaluation
 # (Methods, Performance evaluation; c2s evaluate): bins of 40 ms (4 bins of 10 ms summed, non
 # overlapping) unless stated; correlation is Pearson's r per trace between binned true and
-# inferred spike trains; information gain per trace in bits after a monotonic piecewise linear
+# inferred spike trains; information gain per trace (bits per bin in the Methods, bits per second
+# in the code, a fixed factor at 100 Hz) after a monotonic piecewise linear
 # function f (10 support points at percentiles of the predictions, smoothness penalty 5e-8, SLSQP)
 # fitted to maximise information gain over all cells of the evaluated set, with the baseline rate
 # the average firing rate over all traces of that set (code); relative information gain is the sum
@@ -201,9 +202,9 @@ claims:
     algorithm over all traces of the dataset) in place of correlation. Reproduced when the STM has
     the highest mean information gain on all four datasets; partially reproduced on two or three.
 - id: stm-correlation-improvement
-  statement: Across all 75 recordings, the median improvement in correlation of the STM is 0.12
-    (95% CI 0.07 to 0.14) over SI08 and 0.1 (0.08 to 0.13) over PP13, a median improvement of 33%
-    and 32%.
+  statement: Across all 75 recordings, the median improvement in correlation of the STM over its
+    two closest competitors is 0.12 (95% CI 0.07 to 0.14) over SI08 and 0.1 (0.08 to 0.13) over
+    PP13, a median improvement of 33% and 32%.
   source: Results, Supervised learning sets benchmark, paragraph 2
   quote: The median improvement in correlation across all recordings achieved by the STM over its
     two closest competitors was 0.12 (0.07–0.14; median and bootstrapped 95%-confidence interval,
@@ -377,9 +378,10 @@ claims:
     in the paper's text; readings (a) linear interpolation in bin width between the evaluated
     widths; (b) interpolation in log bin width (Figure 3 axes not readable here). Bins of 17 and
     29 ms are not whole multiples of 10 ms, so the crossing is necessarily interpolated. The
-    "in particular for small bin widths" part is judged on all four datasets; it holds when the
-    STM's lead over the best competitor at 10 ms is larger than at 500 ms on at least three.
-    Reproduced when the three widths match under a reading and the lead part holds. Depends on
+    "in particular for small bin widths" part cites Figure 3, all four datasets; on a dataset it
+    holds when the STM's lead over the best competitor at 10 ms is larger than at 500 ms.
+    Reproduced when the three widths match under a reading and the lead part holds on all four
+    datasets; partially when the widths match and the lead part holds on two or three. Depends on
     open detail 1 for PP13 and SI08.
   depends_on:
   - fig3-correlation-decays-with-bin-width
@@ -392,7 +394,7 @@ claims:
     but its performance deteriorated consistently on all datasets to the performance level of VF06
     with increasing sampling rates ( Fig. 3 )
   criterion: The "VF06" of the quote is read as YF06, a typo. "Sampling rate" is read as the evaluation rate (the
-    inverse bin width), since inference always runs at 100 Hz (same paragraph 4). On each dataset,
+    inverse bin width), since inference always runs at 100 Hz (same section, paragraph 4). On each dataset,
     with mean correlation per bin width, "similar" at low rates holds when, at 500 ms, the VP10
     mean lies within the STM's 2 SEM interval (the paper's error bars, Loftus and Masson); "to
     the level of YF06" holds when, at 10 ms, the VP10 mean lies within the YF06 2 SEM interval or
@@ -413,9 +415,10 @@ claims:
     "Marginal" has no threshold in the paper; readings (a) the paper's test (Methods, Statistical
     analysis), a one-sided Wilcoxon signed rank test of the better model against the STM, finds
     no significant ML-NN advantage (p >= 0.05) on any dataset; (b) the ML-NN mean exceeds the STM
-    mean by less than the STM's 2 SEM error bar on every dataset. Reproduced when both measures
-    meet a reading for both hidden-layer sizes, or for one size if the paper's choice is read as
-    either; the mean differences are reported.
+    mean by less than the STM's 2 SEM error bar on every dataset. Figure 4 shows one network and
+    its size is not given; the Methods test both sizes and find them alike, so both are run.
+    Reproduced when, for both measures, a reading holds for at least one size; the mean
+    differences for both sizes are reported.
 - id: fig4-stm-better-than-lnp
   statement: The STM performs significantly better than a simple LNP model.
   source: Results, Supervised learning sets benchmark, paragraph 6; Figure 4 legend
@@ -431,7 +434,7 @@ claims:
   statement: The STM's performance is not particularly sensitive to the number of components K
     and quadratic features M (K and M from 1 to 4, grid search on one dataset).
   source: Methods, Supervised learning in flexible probabilistic models for spike inference,
-    paragraph 4
+    paragraph following the STM equation
   quote: The performance of the algorithm was not particularly sensitive to the choice of these
     parameters (we evaluated K = 1, … 4 and M = 1, …, 4 in a grid search using one dataset)
   criterion: The dataset of the grid search is not named; readings, each of datasets 1 to 4.
@@ -610,7 +613,12 @@ claims:
     printed) or another unit. Same leave-one-out evaluation, correlation and information gain at
     40 ms. "Good" and "top" are judged by rank of the mean correlation among the seven
     algorithms; reproduced when the STM is in the top three, SI08 is ranked below the STM, and
-    PP13, VP10, YF06, OD13 and VP09 all rank above SI08. Depends on open detail 1.
+    PP13, VP10, YF06, OD13 and VP09 all rank above SI08. The top-three bound is this file's
+    reading of "among the top-performing", none being given. The statement's "the weakest on
+    real data" is checked on the datasets 1 to 4 means of fig2a-stm-best-correlation (OD13 and
+    VP09 the two lowest of the seven) and reported with the outcome. Depends on open detail 1.
+  depends_on:
+  - fig2a-stm-best-correlation
 - id: fig8c-simulation-not-predictive
   statement: Performance on simulated data does not predict performance on real data.
   source: Results, Comparisons on artificial data, paragraph 1; Figure 8c; Discussion, paragraph 4
@@ -625,3 +633,38 @@ claims:
   depends_on:
   - fig2a-stm-best-correlation
   - fig8b-simulated-performance
+- id: supervised-among-best
+  statement: The STM's two closest competitors on the anesthetized and ex vivo data are SI08 and
+    PP13, so two of the three best algorithms (STM and SI08) rely on supervised learning.
+  source: Discussion, paragraph 1; Results, Supervised learning sets benchmark, paragraph 2
+  quote: Interestingly, two of the three best algorithms rely on supervised learning to infer the
+    relationship between calcium signal and spikes
+  criterion: Per-trace values of fig2a-stm-best-correlation and fig2b-stm-best-information-gain
+    (40 ms, leave-one-cell-out, datasets 1 to 4). The paper does not say how "best" is ranked
+    across datasets or by which measure; readings for the pooling, (a) the mean over the 75
+    traces pooled (open detail 3), (b) the mean of the four per-dataset means; for the measure,
+    (i) correlation, the measure of "its two closest competitors" in Results paragraph 2, (ii)
+    information gain. Reproduced when, under a reading, the STM ranks first and SI08 and PP13
+    second and third among the seven algorithms; partially when SI08 is among the three best but
+    PP13 is not. Depends on open detail 1.
+  depends_on:
+  - fig2a-stm-best-correlation
+  - fig2b-stm-best-information-gain
+checks:
+- date: '2026-12-13'
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - stm-correlation-improvement, statement now says SI08 and PP13 are the STM's two closest competitors, as the quoted sentence says.
+  - fig3-stm-best-fine-bins, the "in particular for small bin widths" part is now judged on all four datasets (partial on two or three), since the paper cites all of Figure 3 without restriction; the earlier "at least three" had no source.
+  - fig3-vp10-fine-bins, cross-reference "same paragraph 4" corrected to "same section, paragraph 4".
+  - fig4-nn-marginal-gain, the rule on the two hidden-layer sizes rewritten plainly (Figure 4 shows one network of unstated size; both sizes run, a reading must hold for at least one); same outcome as intended.
+  - stm-insensitive-k-m, source changed from "paragraph 4" to the paragraph following the STM equation, since paragraph counts around the equations are ambiguous in the flattened text.
+  - fig8b-simulated-performance, the statement's "the weakest on real data" (OD13, VP09) had no check; now reported from the fig2a values, with depends_on fig2a-stm-best-correlation added; the top-three bound marked as this file's reading.
+  - Header, information gain units noted (bits per bin in the Methods, bits per second in c2s evaluate); the other statements on c2s were checked at commit 9f12398 and hold (summed 10 ms bins, AUC counting a bin n times, f with 10 support points and penalty 5e-8, baseline rate over all traces, cell_num leave-one-out, default bin factors).
+  - New claim supervised-among-best, for the Discussion's finding that two of the three best algorithms are supervised, which had no claim.
+  - Open, figs1-auc-similar, the sign of the AUC difference is not stated in the paper; the file reads it as STM minus competitor, and the judgement (both intervals include 0) does not depend on it.
+  - Open, the algorithm subsets of Figures 6, 7, S5 and S6 (open detail 4) and the Figure 2 to 8 markers stay unknown; the supplement PDF could not be rendered here either.
+  - Open, fig8b-simulated-performance and fig8c-simulation-not-predictive rest on simulated data from the paper's generative model, which no `data` value names; they keep the default and their criteria say so.
+  - Open, Figure 1 example-cell observations (YF06 noisy, VP10 and PP13 missing single spikes and failing on GCaMP6 dynamics) have no claim; they are shown on single example cells, and the GCaMP6 failure is covered by the per-dataset rankings of fig2a and fig2b.
