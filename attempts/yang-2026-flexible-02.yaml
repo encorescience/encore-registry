@@ -665,6 +665,40 @@ findings:
     join for 0.9998 of the cells and the long-pulse space holds the paper's 4,344 cells. The paper's split-half script gives these cells a minimum
     of -100 pA and runs on every file, so its 3,598 split cells can include about 80 cells that are not in the long-pulse space they are compared
     with.
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  found: on_prompt
+  statement: The files hold no transcriptomic label or sample identifier. In a fixed sample of 30 files (every 148th in path order), no string
+    dataset or attribute holds the file's t-type, t-type id or transcriptomic sample id from the paper's join, and no object is named for
+    one, so the t-types, subclasses and RNA sample ids of these Patch-seq cells come only from the Allen metadata, joined by file name or
+    session. The Cre line can be read from the subject genotype, which equals the join's full genotype in all 30 files.
+  notebook: earlier_findings.ipynb
+  output: finding-earlier-3
+  versions:
+  - 0.210913.1639
+- kind: other
+  about: paper
+  found: on_prompt
+  statement: The A_t values of Table 2 (rows d to i) depend on an arbitrary order. The code (q2_anchor.py, spearman) ranks the binary t-type
+    mismatch with np.argsort(np.argsort(x)), so the tied 0s and 1s are ranked in the order the sort leaves them, and A_t carries an offset,
+    shared with its null, that moves with that order and with the pair sample. The paper's q2_anchor.py, run unchanged with seed 0 on its
+    own published PCA scores (numpy 2.5.5), gives A_t 0.0370, 0.0316 and 0.0106 against the printed 0.0214, 0.0250 and 0.0213, while
+    A_t minus the null mean (0.0264, 0.0261, 0.0161) is within 0.0005 of the printed difference (0.0264, 0.0266, 0.0166); a stable sort
+    moves A_t by up to 0.0020 and the difference by at most 0.0003. The significance against the shuffles holds, but the printed A_t values
+    cannot be reproduced to their three decimals; A_t minus the null mean, or the tie-corrected Spearman, would be.
+  notebook: earlier_findings.ipynb
+  output: finding-earlier-6
+- kind: other
+  about: paper
+  found: on_prompt
+  statement: In the split-half analysis (q1_split_half_long_square.py, line 268) the random fallback split draws its permutation from a
+    generator made afresh with seed 0 for each cell, so every cell with the same number of usable long squares gets the same split, and
+    the seed decides which cells form the pool. With seed 0 this attempt gets the paper's 3,598 split cells (358 random splits); with the
+    claim's seed it gets 3,256 (16 random splits), and two of the three same-pool cross-regime values move outside their tolerances. The
+    paper reports the pool and its values without saying that they depend on this seed.
+  notebook: earlier_findings.ipynb
+  output: finding-earlier-7
 verifications:
 - date: '2026-12-13'
   kind: agent
@@ -1033,3 +1067,112 @@ verifications:
     response: Outcome changed to reproduced, measured membership set to 0.9998 and the proposal removed. The notes and a deviation say that the
       outcome rests on IPFX's default call while the other claims keep the -100 pA space, and which claims were checked on the rebuilt space.
       The notebook's join-link conclusion and summary, the README and the attempt notes updated to match.
+reconciliation:
+  earlier: yang-2026-flexible-01
+  date: '2026-12-13'
+  blind: true
+  findings:
+  - finding: 1
+    status: still_present
+    now: 1
+    note: Finding 1 reports the same two files, sub-673135474_ses-680563483 and sub-673135516_ses-680897463, as one recording under two subjects
+      and genotypes, with all 24 acquisition series byte-identical and the same session start time; the earlier attempt showed it by identical
+      long-square traces and 94 identical IPFX features.
+  - finding: 2
+    status: still_present
+    now: 3
+    note: Finding 3 reports the same four files of subject 636828314, whose sweep table gives sweep 1 two response series (data_00001_AD0 and
+      data_00001_AD1), so that IPFX cannot open them, and their absence from the paper's join.
+  - finding: 3
+    status: still_present
+    now: 6
+    note: Not reported by yang-2026-flexible-02. In earlier_findings.ipynb (finding-earlier-3) none of 30 sampled files holds its t-type, t-type
+      id or transcriptomic sample id in any string dataset or attribute, and no object is named for one; the genotype equals the join's in all
+      30, and in all 4,430 joined files by yang-2026-flexible-02's join-link.
+  - finding: 4
+    status: not_checked
+    note: A check that passed (rated none), not a problem, and protocol pilot-20 records no passed check as a finding, so there is nothing to
+      carry over. Repeated in earlier_findings.ipynb (finding-earlier-4), the 4,435 files, the 4,430 join rows that match them and the join's
+      4,344, 4,139 and 4,422 regime cells are the same; yang-2026-flexible-02 gets 4,344 long-pulse cells only with IPFX's default call and a
+      long-pulse k80 of 10 against the paper's 11 (table1-phenotype-spaces).
+  - finding: 5
+    status: still_present
+    now: 4
+    note: Finding 4 asks the same question about the missing script that ran IPFX on all cells, its IPFX version and what extract_ok = 1 requires.
+      Its other part, the missing script that wrote results/q3b/q3b_primary_null_1000.csv, is not in finding 4 but still holds at the same commit,
+      where earlier_findings.ipynb (finding-earlier-5) finds the file only read, by figures_eneuro_supplement.py, and written by none of the 14
+      code files.
+  - finding: 6
+    status: still_present
+    now: 7
+    note: yang-2026-flexible-02 saw the spread of A_t over seeds and tie orders in its table2-alignment-ttype notes but recorded no finding. The
+      paper's q2_anchor.py, run unchanged on its published scores (earlier_findings.ipynb, finding-earlier-6), gives the earlier numbers exactly,
+      A_t 0.0370, 0.0316 and 0.0106 against the printed 0.0214, 0.0250 and 0.0213, with A_t minus the null mean 0.0264, 0.0261 and 0.0161 against
+      0.0264, 0.0266 and 0.0166.
+  - finding: 7
+    status: still_present
+    now: 8
+    note: yang-2026-flexible-02 describes the per-cell generator and the seed sensitivity in its split-half-reliability notes (3,598 split cells
+      with seed 0, 3,256 with the claim's seed) but recorded no finding. The paper's script at the same commit makes the generator with seed 0
+      inside its per-cell function (line 268), and its own candidate_splits gives two cells with the same number of sweeps the same random split
+      (earlier_findings.ipynb, finding-earlier-7).
+  outcomes:
+  - claim: fig4ab-rna-tracks-shared-map
+    earlier: blocked
+    cause: data_used
+    note: yang-2026-flexible-01 did not test the claim because the NeMO server answered 502 or timed out on every request for the count matrix
+      (20200513_Mouse_PatchSeq_Release_count.v2.csv, release 20200611) on 2026-11-22, so it had no transcriptomic data; yang-2026-flexible-02
+      fetched the same public matrix and tested it. It measured rho(T, mean S) 0.506, within tolerance, and rho(T, rank range) 0.095, outside
+      the tolerance of 0.0083 around 0.083; with only one attempt's numbers and a long-pulse space that keeps 82 cells the paper's join leaves
+      out, the evidence does not settle the outcome.
+    confidence: high
+  - claim: fig4-alternative-panels
+    earlier: blocked
+    cause: data_used
+    note: yang-2026-flexible-01 did not test the claim because the NeMO server answered 502 or timed out on every request for the count matrix
+      (20200513_Mouse_PatchSeq_Release_count.v2.csv, release 20200611) on 2026-11-22, so it had no transcriptomic data; yang-2026-flexible-02
+      fetched the same public matrix and tested it. It measured rho with mean S 0.547 (curated, 263 genes) and 0.519 (HVG500), both with p 0.020,
+      and the asymmetry rule holds for both panels.
+    confidence: high
+    supports: reproduced
+  - claim: fig4c-joint-excitability-modules
+    earlier: blocked
+    cause: data_used
+    note: yang-2026-flexible-01 did not test the claim because the NeMO server answered 502 or timed out on every request for the count matrix
+      (20200513_Mouse_PatchSeq_Release_count.v2.csv, release 20200611) on 2026-11-22, so it had no transcriptomic data; yang-2026-flexible-02
+      fetched the same public matrix and tested it. It measured rho 0.318 with mean S (p 0.020) and -0.022 with rank range (p 0.41) for the joint
+      distance over the nine excitability modules.
+    confidence: high
+    supports: reproduced
+  - claim: fig4c-kv3-strongest
+    earlier: blocked
+    cause: data_used
+    note: yang-2026-flexible-01 did not test the claim because the NeMO server answered 502 or timed out on every request for the count matrix
+      (20200513_Mouse_PatchSeq_Release_count.v2.csv, release 20200611) on 2026-11-22, so it had no transcriptomic data; yang-2026-flexible-02
+      fetched the same public matrix and tested it. It measured rho 0.411 with mean S for the Kv3 module, the largest under both readings (next
+      HCN 0.282).
+    confidence: high
+    supports: reproduced
+  - claim: fig4c-no-module-tracks-rank-range
+    earlier: blocked
+    cause: data_used
+    note: yang-2026-flexible-01 did not test the claim because the NeMO server answered 502 or timed out on every request for the count matrix
+      (20200513_Mouse_PatchSeq_Release_count.v2.csv, release 20200611) on 2026-11-22, so it had no transcriptomic data; yang-2026-flexible-02
+      fetched the same public matrix and tested it. It measured a largest single-module |rho| with rank range of 0.051 (Cav), all nine below 0.10.
+    confidence: high
+    supports: reproduced
+  - claim: pvalb-marker-control
+    earlier: blocked
+    cause: data_used
+    note: yang-2026-flexible-01 did not test the claim because the NeMO server answered 502 or timed out on every request for the count matrix
+      (20200513_Mouse_PatchSeq_Release_count.v2.csv, release 20200611) on 2026-11-22, so it had no transcriptomic data; yang-2026-flexible-02
+      fetched the same public matrix and tested it. It measured rho 0.546 with mean S for the Pvalb marker module, above every excitability module
+      (largest Kv3 0.411).
+    confidence: high
+    supports: reproduced
+  protocol: yang-2026-flexible-01 was made under pilot-18 and yang-2026-flexible-02 under pilot-20. docs/pilot-notes.md has sections only up to
+    pilot-14, so it describes neither pilot-19 nor pilot-20; from docs/protocol.md, pilot-19 asks each finding for the notebook and tagged cell
+    that show it and the dataset versions it was seen in, which yang-2026-flexible-02's findings about the data give and yang-2026-flexible-01's
+    do not, and pilot-20 no longer records a check that passed as a finding, which is why earlier finding 4 (rated none) has no counterpart. The
+    claims file is the one written for yang-2026-flexible-01 and was kept. Neither change touches a criterion or an analysis rule, and no outcome
+    difference comes from the protocol.
