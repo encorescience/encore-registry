@@ -483,8 +483,8 @@ outcomes:
   - The deconvolution of supp5b-deconvolved-peak-timing, with its lambda centre (reference 23's rule in
     place of the claims file's value that minimizes ringing).
   - The fits with a free offset are adopted (assumption), as without one the axon fit of fig4d reaches
-    its bound; without an offset the outcome would be reproduced. This revision proposes changing the
-    adoption (see proposed).
+    its bound. The round-2 revision proposed changing the adoption (see proposed); the round-3 verifier
+    did not agree, as the fit without an offset passes at lambda x1 and x0.1 but not at x10.
   proposed:
     outcome: reproduced
     reason: The verifier pointed out, and this revision agrees, that the bound reached without an offset
@@ -495,6 +495,13 @@ outcomes:
       -0.0004 at 1 s (notebook, supp5d cell), so the free-offset 20 s fits (3.26 to 8.55 s) describe a
       small slow component left after that fall. The outcome would be reproduced, still resting on the
       deconvolution assumptions (assumed); at lambda x10 the fit without an offset gives 0.72 and 0.87 s.
+      In round 3 the verifier did not agree and would keep partially reproduced (assumed). The lambda
+      comes from supp5b, whose criterion is met only under all its readings, a decade either side; at
+      lambda x10 with T_off by area the fit without an offset gives 0.72 and 0.87 s, above 0.45 s and
+      below the raw NE tau. The lambda centre departs from the claims file's value that minimizes
+      ringing, which would probably lie higher, where tau is longer, and tau is at most 0.45 s at every
+      lambda only under the swapped T_off. Under a reading of the criterion that judges one lambda, the
+      outcome would be reproduced at x1 and x0.1.
 - claim: fig5b-behavior-model-performance
   outcome: blocked
   blocked_by: too_large
@@ -1195,3 +1202,32 @@ verifications:
       are identical over every sample with equal frame counts (6,800 to 28,000). The tag is in the cell's
       metadata and is now also named in a first comment line. No fixed_in, for the reason given for finding
       1.
+- date: '2026-12-13'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 3. Only the proposed change of outcome for supp5d-deconvolved-fast-clearance and the
+    analysis behind it in the full executed notebook of the round-2 revision (cells 81, 100 and 108 to
+    110), with the helper module, the claims file and the attempt record. Nothing else was reviewed. Its
+    report is transcripts/neyhart-2026/verifier-3-report.md.
+  results:
+  - claim: supp5d-deconvolved-fast-clearance
+    agrees: false
+    outcome: partially_reproduced
+    reason: I would keep partially_reproduced (assumed). The fit without an offset is allowed, as the
+      fig4d criterion counts a result under a reading, and the reason for free-offset fits concerns the
+      axon fit. But the deconvolved traces come from the supp5b criterion, which leaves lambda open over
+      a decade either side and counts as reproduced only under all readings, and the supp5d criterion
+      does not narrow the range. At lambda x10 with T_off by area the fit without an offset gives 0.72
+      s (10 s window) and 0.87 s (20 s window), above 0.45 s but below the raw NE tau, the claims file's
+      definition of partially reproduced. The proposal mentions the x10 result but does not let it
+      count. The lambda centre departs from the claims file, which centres it on the value that
+      minimizes ringing; as ringing falls with lambda, that centre would probably be higher, where tau
+      is longer, so the departure favours the proposed result. Tau is at most 0.45 s without an offset
+      at every lambda only under the swapped T_off (0.19 to 0.32 s), which I argued against in round 1.
+      This replaces my round-2 recommendation, made on the x1 result alone. The supp5d criterion says
+      neither under a reading nor under the readings; if only one lambda is to be judged, the outcome
+      would be reproduced (assumed) at x1 and x0.1 with T_off by area, without an offset.
+    response: Outcome kept at partially_reproduced and the proposal left, with the verifier's view added
+      to its reason. The deviation, the result cell, the summary and the README now say the proposal was
+      not agreed and why. The ambiguity in the criterion (one lambda or all) is added to
+      questions/neyhart-2026.yaml for a reader.

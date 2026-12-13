@@ -32,7 +32,7 @@ its reference 23 is tested on [DANDI:001176](https://dandiarchive.org/dandiset/0
 | Axons peak early and NE late in runs (1.1% against 45.4%) | Partially reproduced (assumed model 3) |
 | NE peaks later in longer runs, axons do not | Reproduced (assumed model 3) |
 | Axon dilation responses are phasic, NE sustained | Reproduced (assumed model 3 and pupil scale) |
-| Deconvolved peak timing, dilation and clearance (three claims) | Reproduced, reproduced and partially reproduced (assumed deconvolution); reproduced is proposed for the clearance claim |
+| Deconvolved peak timing, dilation and clearance (three claims) | Reproduced, reproduced and partially reproduced (assumed deconvolution); reproduced was proposed for the clearance claim and not agreed in round 3, as it fails at lambda x10 |
 | Behaviour model performance and triggered averages (two claims) | Blocked: retraining too large |
 | Behaviour model on the aged cohort | Partially reproduced (12-month cohort only) |
 | Behaviour model for corrected NE | Blocked: retraining too large |
