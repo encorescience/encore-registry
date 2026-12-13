@@ -1,0 +1,525 @@
+schema_version: 3
+id: belal-2026-01
+datasets:
+- archive: dandi
+  id: "001832"
+  version: 0.260611.2102
+  doi: 10.48324/dandi.001832/0.260611.2102
+  relation: primary
+paper: doi:10.64898/2026.06.17.732978
+date: 2026-12-13
+entry: belal-2026
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/49091902409
+inputs:
+- what: >-
+    The paper's analysis code. Its per-recording fit settings (arguments of each kept analyse_PSC
+    call, per-cell charge limits, Figure S5 timing, the cells the graphs scripts drop) are
+    transcribed into belal_settings.py, and its R and Python functions are ported in belal.py. Its
+    per-cell tables of peak amplitudes and decay constants (Paper analysis/*/xlsx/*.csv) are read in
+    the data check to compare the port with the paper, cell by cell; no outcome uses them.
+  source: https://github.com/vernonclarke/analysis_Belal2026 at commit ff4ef821be97fed85f690779911ce33df5163451
+outcomes:
+- claim: fig1ef-gabazine-reduces-chi-psc
+  outcome: reproduced
+  notebook: reproduce_belal_2026.ipynb
+  output: claim:fig1ef-gabazine-reduces-chi-psc
+  notes: Gabazine reduced peak and charge transfer in all 10 dSPNs and all 6 iSPNs. Paired signed-rank
+    tests, Holm over the two cell types, give adjusted p 0.0039 (dSPN) and 0.031 (iSPN) for each measure,
+    with V 0 (peak) and 55 or 21 (charge), the values the paper prints. Median peaks -184.6 against -95.6
+    pA (dSPN) and -226.1 against -46.8 pA (iSPN); median charge 23.2 against 4.8 and 49.2 against 3.9
+    pC.
+- claim: fig2d-dspn-ispn-psc-similar
+  outcome: reproduced
+  notebook: reproduce_belal_2026.ipynb
+  output: claim:fig2d-dspn-ispn-psc-similar
+  notes: Peak W = 42, p = 0.22 and charge transfer W = 18, p = 0.22, the paper's values. Medians -125.5
+    (dSPN) against -205.7 pA (iSPN) and 13.7 against 43.1 pC.
+- claim: fig2e-slow-component-larger
+  outcome: not_reproduced
+  notebook: reproduce_belal_2026.ipynb
+  output: claim:fig2e-slow-component-larger
+  notes: The slow component's absolute amplitude exceeds the fast one's in 4 of 10 dSPNs (share 0.4; 0.3
+    to 0.4 over the five seeds) and in 5 of 6 iSPNs (0.83; 0.67 to 0.83). The criterion needs more than
+    half in each cell type and fails for dSPNs under every seed. Median fast and slow amplitudes 65.5
+    and 72.4 pA (dSPN), 85.2 and 170.5 pA (iSPN). Paired signed-rank tests, Holm over two, give p 0.70
+    (dSPN) and 0.13 (iSPN). The two-component decomposition is not unique for many cells; the five seeds
+    give different fits for 33 cells (data check), and the paper's printed decay constants differ from
+    these by more than 10% in some cells (comparison table).
+  deviations:
+  - The R fits (minpack.lm nls.lm for BF.LM, optim L-BFGS-B for MLE, R's random starts) are replaced by
+    bounded least squares in scipy with the code's bounds, starting values and number of starts; the starts
+    are first fitted to every tenth sample and the best are refitted to the full trace. Gaussian MLE and
+    least squares share the optimum, so both methods are fitted by least squares.
+- claim: fig2f-decay-similar-dspn-ispn
+  outcome: reproduced
+  notebook: reproduce_belal_2026.ipynb
+  output: claim:fig2f-decay-similar-dspn-ispn
+  notes: Rank-sum dSPN against iSPN, Holm over two, gives adjusted p 0.44 for the fast decay (medians
+    17.8 against 5.7 ms) and 0.96 for the slow decay (142.7 against 154.8 ms); over the five seeds the
+    adjusted p range from 0.29 to 0.96. The paper prints p = 1 for both.
+  deviations:
+  - The R fits (minpack.lm nls.lm for BF.LM, optim L-BFGS-B for MLE, R's random starts) are replaced by
+    bounded least squares in scipy with the code's bounds, starting values and number of starts; the starts
+    are first fitted to every tenth sample and the best are refitted to the full trace. Gaussian MLE and
+    least squares share the optimum, so both methods are fitted by least squares.
+- claim: disc-fast-slow-decay-order-of-magnitude
+  outcome: partially_reproduced
+  notebook: reproduce_belal_2026.ipynb
+  output: claim:disc-fast-slow-decay-order-of-magnitude
+  notes: Main seed, ratio of median slow to median fast decay 8.0 in dSPNs (inside 5 to 20) and 27.0 in
+    iSPNs (outside); median of per-cell ratios 11.4 and 23.4. Under seeds +1000, +2000 and +3000 the per-cell-ratio
+    reading gives 14.4 to 15.1 (dSPN) and 16.1 to 18.2 (iSPN), both inside, so the outcome there is reproduced;
+    under +4000 it is partially reproduced (12.1 and 23.4). The outcome follows the fits' random starts.
+  deviations:
+  - The R fits (minpack.lm nls.lm for BF.LM, optim L-BFGS-B for MLE, R's random starts) are replaced by
+    bounded least squares in scipy with the code's bounds, starting values and number of starts; the starts
+    are first fitted to every tenth sample and the best are refitted to the full trace. Gaussian MLE and
+    least squares share the optimum, so both methods are fitted by least squares.
+  seed_sensitive: true
+- claim: disc-relative-amplitudes-similar
+  outcome: reproduced
+  notebook: reproduce_belal_2026.ipynb
+  output: claim:disc-relative-amplitudes-similar
+  notes: Slow over (fast + slow) amplitude, median 0.48 (dSPN) and 0.64 (iSPN), W = 23, p = 0.49; slow
+    over fast gives the same ranks and p. Reproduced under all five seeds. Variant per-component amplitude
+    tests, Holm over two, give p 0.64 (fast) and 0.36 (slow).
+  deviations:
+  - The R fits (minpack.lm nls.lm for BF.LM, optim L-BFGS-B for MLE, R's random starts) are replaced by
+    bounded least squares in scipy with the code's bounds, starting values and number of starts; the starts
+    are first fitted to every tenth sample and the best are refitted to the full trace. Gaussian MLE and
+    least squares share the optimum, so both methods are fitted by least squares.
+- claim: fig3d-delta-kd-reduces-charge
+  outcome: reproduced
+  notebook: reproduce_belal_2026.ipynb
+  output: claim:fig3d-delta-kd-reduces-charge
+  notes: Charge transfer to 900 ms, median 29.3 (control, 7 cells) against 12.2 pC (knockdown, 10 cells),
+    W = 60, p = 0.014, the paper's values.
+- claim: fig3d-delta-kd-amplitude-unchanged
+  outcome: reproduced
+  notebook: reproduce_belal_2026.ipynb
+  output: claim:fig3d-delta-kd-amplitude-unchanged
+  notes: Peak W = 19, p = 0.13, the paper's values; medians -237.6 (control) and -137.8 pA (knockdown),
+    a smaller peak that the test does not find significant.
+- claim: fig3e-delta-kd-slow-not-fast
+  outcome: reproduced
+  notebook: reproduce_belal_2026.ipynb
+  output: claim:fig3e-delta-kd-slow-not-fast
+  notes: Main reading (fitted areas, Holm over two), slow median 25.4 against 7.2 pC, adjusted p = 0.014;
+    fast 1.3 against 2.0 pC, p = 0.60. Over the five seeds slow 0.009 to 0.014 and fast 0.42 to 0.81.
+    Second reading (fitted amplitudes), slow p = 0.050 and fast p = 0.27. The paper prints W = 62, p =
+    0.014 (slow) and W = 23, p = 0.27 (fast).
+  deviations:
+  - The R fits (minpack.lm nls.lm for BF.LM, optim L-BFGS-B for MLE, R's random starts) are replaced by
+    bounded least squares in scipy with the code's bounds, starting values and number of starts; the starts
+    are first fitted to every tenth sample and the best are refitted to the full trace. Gaussian MLE and
+    least squares share the optimum, so both methods are fitted by least squares.
+- claim: fig3f-delta-kd-kinetics-unchanged
+  outcome: reproduced
+  notebook: reproduce_belal_2026.ipynb
+  output: claim:fig3f-delta-kd-kinetics-unchanged
+  notes: Holm-adjusted p 0.34 (fast decay, medians 5.4 against 11.4 ms) and 0.60 (slow, 86.0 against 84.6
+    ms); the same outcome under all five seeds.
+  deviations:
+  - The R fits (minpack.lm nls.lm for BF.LM, optim L-BFGS-B for MLE, R's random starts) are replaced by
+    bounded least squares in scipy with the code's bounds, starting values and number of starts; the starts
+    are first fitted to every tenth sample and the best are refitted to the full trace. Gaussian MLE and
+    least squares share the optimum, so both methods are fitted by least squares.
+- claim: fig3jl-ngfi-evoked-psc-slow
+  outcome: reproduced
+  notebook: reproduce_belal_2026.ipynb
+  output: claim:fig3jl-ngfi-evoked-psc-slow
+  notes: In the 7 cells the code keeps, median absolute peak 162.4 pA (5 of 7 above 100 pA) and the slow
+    component dominates in 6 of 7 (two cells are fitted with a slow component only, as the script keeps
+    them). With all 8 cells, 185.0 pA and 7 of 8. Same outcome under all five seeds.
+  deviations:
+  - The R fits (minpack.lm nls.lm for BF.LM, optim L-BFGS-B for MLE, R's random starts) are replaced by
+    bounded least squares in scipy with the code's bounds, starting values and number of starts; the starts
+    are first fitted to every tenth sample and the best are refitted to the full trace. Gaussian MLE and
+    least squares share the optimum, so both methods are fitted by least squares.
+  - Cell 5 (sub-m24d05002) is dropped as Figure 3B graphs.R drops it (by a DBSCAN plot); the result with
+    it is shown.
+- claim: fig3l-ngfi-slow-matches-chi-slow
+  outcome: not_reproduced
+  notebook: reproduce_belal_2026.ipynb
+  output: claim:fig3l-ngfi-slow-matches-chi-slow
+  notes: NGFI-evoked slow decay median 294.8 ms (7 cells) against the ChI-evoked slow decay of Figure
+    2, 149.7 ms (16 cells, range 71.4 to 520.6 ms). The NGFI median is inside that range, but the rank-sum
+    test finds a difference, W = 91, p = 0.018 (0.006 to 0.018 over the five seeds). Second reading, Figure
+    3 CRISPR controls (86.0 ms), p = 0.0006. The two-component decomposition is not unique for many cells;
+    the five seeds give different fits for 33 cells (data check), and the paper's printed decay constants
+    differ from these by more than 10% in some cells (comparison table).
+  deviations:
+  - The R fits (minpack.lm nls.lm for BF.LM, optim L-BFGS-B for MLE, R's random starts) are replaced by
+    bounded least squares in scipy with the code's bounds, starting values and number of starts; the starts
+    are first fitted to every tenth sample and the best are refitted to the full trace. Gaussian MLE and
+    least squares share the optimum, so both methods are fitted by least squares.
+- claim: fig7c-ach-release-elevated-mcipark
+  outcome: reproduced
+  notebook: reproduce_belal_2026.ipynb
+  output: claim:fig7c-ach-release-elevated-mcipark
+  notes: 56 ROIs (30 control, 26 MCI-Park) in 15 slices from 3 and 2 animals, 2 or 3 trials each. Median
+    peak dF/F 0.559 (control) and 0.716 (MCI-Park); mixed-model effect MCI-Park minus control +0.230.
+    Slice cluster bootstrap (9,999 resamples), 95% interval 0.038 to 0.425, p = 0.018 (0.016 to 0.020
+    over the five seeds); the paper's rlmer bootstrap gives p = 0.046. The unpaired t-test the Methods
+    name gives p = 0.0054; slice means alone give Mann-Whitney p = 0.15.
+  deviations:
+  - robustlmm::rlmer has no Python implementation; the same model, dff ~ Condition + (1 | SliceID) with
+    sum contrasts, is fitted by REML (lme4::lmer), with the paper's cluster bootstrap over slices. The
+    claims file names the non-robust lmer as a variant; the paper's robust fit was not run.
+  - dF/F, PMT background 144, F0 over 1 s before the stimulus, trials averaged per ROI and the maximum
+    taken, as Figure 7 analysis.ipynb.
+- claim: fig7b-ach-transient-time-course
+  outcome: reproduced
+  notebook: reproduce_belal_2026.ipynb
+  output: claim:fig7b-ach-transient-time-course
+  notes: Both group-averaged traces peak in the first frame after the stimulus and fall below 10% of the
+    peak 0.62 s (control) and 0.67 s (MCI-Park) after it, and below the pre-stimulus mean plus 2 SD after
+    0.51 and 0.57 s, both readings within 5 s. The group traces extend 1.85 and 3.19 s after the stimulus,
+    set by the shortest trial.
+- claim: fig8a-mcipark-th-loss
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dandiset holds no TH immunostaining images (its 354 assets are 184 icephys, 164 imaging and
+    4 RNAscope files, a figure-metadata file and dataset_description.json; FigureMappings for Figure 8
+    lists icephys files only). The analysis repository holds two example TIFFs (Paper analysis/images,
+    'Figure 8 P 40 TH control.tif' and 'Figure 8 P 40 TH MCI .tif'); they are not deposited in an archive
+    the registry reads, and were not used.
+- claim: fig8d-mcipark-chi-psc-reduced
+  outcome: reproduced
+  notebook: reproduce_belal_2026.ipynb
+  output: claim:fig8d-mcipark-chi-psc-reduced
+  notes: Peak median -133.2 (control, 8 cells) against -9.6 pA (MCI-Park, 6 cells), W = 0; charge 35.2
+    against 2.0 pC, W = 48; both p = 0.00067, the paper's values. With controls integrated to 1000 ms,
+    as the MCI-Park cells, the same p.
+- claim: fig8e-mcipark-both-components-smaller
+  outcome: reproduced
+  notebook: reproduce_belal_2026.ipynb
+  output: claim:fig8e-mcipark-both-components-smaller
+  notes: Fast component median 67.1 against 3.4 pA and slow 126.6 against 7.0 pA, each Holm-adjusted p
+    = 0.0013, under all five seeds.
+  deviations:
+  - The R fits (minpack.lm nls.lm for BF.LM, optim L-BFGS-B for MLE, R's random starts) are replaced by
+    bounded least squares in scipy with the code's bounds, starting values and number of starts; the starts
+    are first fitted to every tenth sample and the best are refitted to the full trace. Gaussian MLE and
+    least squares share the optimum, so both methods are fitted by least squares.
+- claim: fig8f-mcipark-kinetics-unchanged
+  outcome: reproduced
+  notebook: reproduce_belal_2026.ipynb
+  output: claim:fig8f-mcipark-kinetics-unchanged
+  notes: Holm over the four unpaired tests of the code's call, adjusted p 0.69 for both control against
+    MCI-Park comparisons (fast 8.4 against 10.7 ms, slow 192.9 against 164.0 ms); same outcome under all
+    five seeds.
+  deviations:
+  - The R fits (minpack.lm nls.lm for BF.LM, optim L-BFGS-B for MLE, R's random starts) are replaced by
+    bounded least squares in scipy with the code's bounds, starting values and number of starts; the starts
+    are first fitted to every tenth sample and the best are refitted to the full trace. Gaussian MLE and
+    least squares share the optimum, so both methods are fitted by least squares.
+- claim: fig9-cylinder-test-lesion
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dandiset holds no cylinder-test scores and no TH images (assets and dataset_description.json
+    searched; FigureMappings for Figure 9 lists icephys files only). The files record 6-OHDA status only
+    in the session description.
+- claim: fig9e-6ohda-chi-psc-amplitude-reduced
+  outcome: reproduced
+  notebook: reproduce_belal_2026.ipynb
+  output: claim:fig9e-6ohda-chi-psc-amplitude-reduced
+  notes: Peak medians 185.2 against 30.3 pA (dSPN, 10 and 9 cells; W = 6, Holm-adjusted p = 0.0026) and
+    206.8 against 20.7 pA (iSPN, 6 and 5 cells; W = 0, p = 0.013), the paper's values.
+  deviations:
+  - Following Figure 9 scripts, the trace is the average of the glutamate and GABA-B antagonist level
+    with no gabazine subtraction; most 6-OHDA cells have no gabazine sweeps.
+- claim: fig9f-6ohda-chi-psc-charge-reduced
+  outcome: reproduced
+  notebook: reproduce_belal_2026.ipynb
+  output: claim:fig9f-6ohda-chi-psc-charge-reduced
+  notes: Charge medians 43.7 against 5.5 pC (dSPN, W = 77, adjusted p = 0.023) and 56.9 against 3.2 pC
+    (iSPN, W = 30, p = 0.017), the paper's values.
+  deviations:
+  - As fig9e, the antagonist level without gabazine subtraction, with the scripts' per-cell charge limits.
+- claim: fig9g-6ohda-both-components-smaller
+  outcome: reproduced
+  notebook: reproduce_belal_2026.ipynb
+  output: claim:fig9g-6ohda-both-components-smaller
+  notes: 6-OHDA medians lower for both components in both cell types, fast 101.5 to 11.4 pA (dSPN) and
+    87.0 to 7.2 pA (iSPN), slow 147.3 to 27.7 and 188.8 to 14.6 pA. Holm-adjusted p 0.0002, 0.052, 0.017
+    and 0.017 (the code's table gives 0.052 for iSPN fast too). Same outcome under all five seeds. Component
+    areas (variant) 0.001, 0.091, 0.040, 0.017.
+  deviations:
+  - The R fits (minpack.lm nls.lm for BF.LM, optim L-BFGS-B for MLE, R's random starts) are replaced by
+    bounded least squares in scipy with the code's bounds, starting values and number of starts; the starts
+    are first fitted to every tenth sample and the best are refitted to the full trace. Gaussian MLE and
+    least squares share the optimum, so both methods are fitted by least squares.
+- claim: fig9h-6ohda-kinetics-unchanged
+  outcome: reproduced
+  notebook: reproduce_belal_2026.ipynb
+  output: claim:fig9h-6ohda-kinetics-unchanged
+  notes: Control against 6-OHDA decay tests, Holm over the four unpaired tests per component, adjusted
+    p 1.0 and 1.0 (fast) and 0.79 and 0.69 (slow); same under all five seeds. Cells with one component
+    enter that component only.
+  deviations:
+  - The R fits (minpack.lm nls.lm for BF.LM, optim L-BFGS-B for MLE, R's random starts) are replaced by
+    bounded least squares in scipy with the code's bounds, starting values and number of starts; the starts
+    are first fitted to every tenth sample and the best are refitted to the full trace. Gaussian MLE and
+    least squares share the optimum, so both methods are fitted by least squares.
+- claim: figs5-independent-6ohda-reduced
+  outcome: reproduced
+  notebook: reproduce_belal_2026.ipynb
+  output: claim:figs5-independent-6ohda-reduced
+  notes: 21 and 21 cells. Peak medians -294.4 against -91.4 pA, W = 39, p = 6.3e-07; charge transfer as
+    the code computes it 70.5 against 21.6, W = 404, p = 4.3e-07, the paper's values. The variant with
+    a pre-stimulus baseline, stimulus to 600 ms, gives 35.5 against 9.4 pC, p = 4.9e-05.
+  deviations:
+  - Charge transfer is computed as Figure S5 ctrl.R and 6OHDA.R compute it, with the 100 ms after the
+    stimulus as baseline and the integral from 100 to 600 ms after it (finding); a variant with a pre-stimulus
+    baseline is shown.
+  - The three cells the graphs script drops by its robust-distance rule are dropped as named in the script;
+    the rule is not re-run.
+- claim: figs5-independent-kinetics-unchanged
+  outcome: reproduced
+  notebook: reproduce_belal_2026.ipynb
+  output: claim:figs5-independent-kinetics-unchanged
+  notes: Holm over the four unpaired tests of the code's call, adjusted p 0.054 for the fast decay (medians
+    30.0 against 15.3 ms; unadjusted 0.027) and 0.98 for the slow decay. Over the five seeds the fast
+    adjusted p is 0.054 to 0.138 and the outcome holds. The paper prints p = 0.31 and 0.77.
+  deviations:
+  - The R fits (minpack.lm nls.lm for BF.LM, optim L-BFGS-B for MLE, R's random starts) are replaced by
+    bounded least squares in scipy with the code's bounds, starting values and number of starts; the starts
+    are first fitted to every tenth sample and the best are refitted to the full trace. Gaussian MLE and
+    least squares share the optimum, so both methods are fitted by least squares.
+- claim: fig10ef-npy-psc-unchanged
+  outcome: reproduced
+  notebook: reproduce_belal_2026.ipynb
+  output: claim:fig10ef-npy-psc-unchanged
+  notes: Control against 6-OHDA, Holm over four per measure, peak adjusted p 1.0 (dSPN) and 0.58 (iSPN),
+    charge 0.36 and 0.10, the paper's values.
+- claim: fig10g-npy-components-unchanged
+  outcome: reproduced
+  notebook: reproduce_belal_2026.ipynb
+  output: claim:fig10g-npy-components-unchanged
+  notes: No control against 6-OHDA comparison of fitted amplitudes or areas has adjusted p below 0.05;
+    the smallest is 0.10 (iSPN slow area); same outcome under all five seeds.
+  deviations:
+  - The R fits (minpack.lm nls.lm for BF.LM, optim L-BFGS-B for MLE, R's random starts) are replaced by
+    bounded least squares in scipy with the code's bounds, starting values and number of starts; the starts
+    are first fitted to every tenth sample and the best are refitted to the full trace. Gaussian MLE and
+    least squares share the optimum, so both methods are fitted by least squares.
+  - One dSPN control cell (sub-m23316014) has no fit that meets the fast constraint under one seed and
+    is left out under that seed.
+- claim: fig10h-npy-kinetics-unchanged
+  outcome: reproduced
+  notebook: reproduce_belal_2026.ipynb
+  output: claim:fig10h-npy-kinetics-unchanged
+  notes: All control against 6-OHDA decay comparisons have Holm-adjusted p of 0.95 or more; same under
+    all five seeds.
+  deviations:
+  - The R fits (minpack.lm nls.lm for BF.LM, optim L-BFGS-B for MLE, R's random starts) are replaced by
+    bounded least squares in scipy with the code's bounds, starting values and number of starts; the starts
+    are first fitted to every tenth sample and the best are refitted to the full trace. Gaussian MLE and
+    least squares share the optimum, so both methods are fitted by least squares.
+- claim: fig11f-ngfi-chi-charge-reduced-amplitude-not
+  outcome: reproduced
+  notebook: reproduce_belal_2026.ipynb
+  output: claim:fig11f-ngfi-chi-charge-reduced-amplitude-not
+  notes: Charge to 400 ms, median 7.7 (control, 7 cells) against 2.4 pC (6-OHDA, 11 cells), W = 68, p
+    = 0.0059; peak -125.3 against -78.5 pA, W = 17, p = 0.056, the paper's values.
+- claim: fig11-ngfi-currents-decay-faster
+  outcome: reproduced
+  notebook: reproduce_belal_2026.ipynb
+  output: claim:fig11-ngfi-currents-decay-faster
+  notes: Reading (a), charge over absolute peak, 77.1 (control) against 52.9 ms (6-OHDA), W = 63, p =
+    0.027. Reading (b), one-component fit decay, 61.5 against 39.4 ms, W = 60, p = 0.056 under all five
+    seeds. The criterion takes the outcome under a reading that holds, so it rests on reading (a).
+  deviations:
+  - The paper gives no measure of decay. Reading (a) is adopted as the measure the paper's own numbers
+    support (the claim is stated as the reason charge falls more than peak), an assumption; the question
+    is put to the authors (finding).
+  - Reading (b) fit settings are not given anywhere; the fit uses the code's other settings (BF.LM, 100
+    starts, latency limit 25 ms) over the 400 ms charge window, an assumption.
+  assumed: true
+- claim: fig11b-beta2-reduced-ndnf
+  outcome: reproduced
+  notebook: reproduce_belal_2026.ipynb
+  output: claim:fig11b-beta2-reduced-ndnf
+  notes: 167 NDNF cells (77 unlesioned, 90 lesioned) from 4 mice; mean counts 21.9 and 18.4; fixed effect
+    6-OHDA minus control -3.55 counts. Animal cluster bootstrap (1,999), 95% interval -5.40 to -2.04,
+    p < 0.0005 (no resample on the other side of zero) under all five seeds; the paper gives p = 0.004.
+  deviations:
+  - rlmer is replaced by the REML fit of count ~ Group + (1 | Animal/field), with the paper's cluster
+    bootstrap over animals, as for fig7c.
+- claim: figs6-beta2-reduced-th
+  outcome: reproduced
+  notebook: reproduce_belal_2026.ipynb
+  output: claim:figs6-beta2-reduced-th
+  notes: 87 TH cells (42 and 45); mean counts 8.1 and 6.1; fixed effect -2.04. Bootstrap 95% interval
+    -4.50 to -0.97, p < 0.0005 under all five seeds, as the paper.
+  deviations:
+  - rlmer replaced by the REML fit, as fig11b.
+- claim: figs6-beta2-reduction-similar-th-ndnf
+  outcome: reproduced
+  notebook: reproduce_belal_2026.ipynb
+  output: claim:figs6-beta2-reduction-similar-th-ndnf
+  notes: (a) Relative reduction 0.25 (TH) and 0.16 (NDNF), ratio 1.55, within a factor of two. (b) Group
+    by cell type interaction in one model, bootstrap p = 0.16 (0.15 to 0.20 over the five seeds), not
+    significant. Both readings hold.
+  deviations:
+  - The combined model uses REML in place of rlmer, with random intercepts for animal and for field within
+    animal and cell type.
+- claim: fig4cd-fast-gaba-augments-subthreshold
+  outcome: blocked
+  blocked_by: not_runnable
+  notes: Not run. The claim rests on the NEURON 8.2.6 model at github.com/vernonclarke/msNEURON_Belal2026
+    (commit 003dbfe8), whose simulations are run from the notebooks in its simulations folder with compiled
+    mechanisms. This run spent its five-hour limit on the 33 claims on the dataset (two full runs of 39
+    minutes each); installing NEURON, compiling the mechanisms and running the Delta t sweeps was not
+    tried.
+- claim: fig4cd-m1-enhances-fast-gaba-window
+  outcome: blocked
+  blocked_by: not_runnable
+  notes: Not run. The claim rests on the NEURON 8.2.6 model at github.com/vernonclarke/msNEURON_Belal2026
+    (commit 003dbfe8), whose simulations are run from the notebooks in its simulations folder with compiled
+    mechanisms. This run spent its five-hour limit on the 33 claims on the dataset (two full runs of 39
+    minutes each); installing NEURON, compiling the mechanisms and running the Delta t sweeps was not
+    tried.
+- claim: figs2-m1-lowers-spike-threshold
+  outcome: blocked
+  blocked_by: not_runnable
+  notes: Not run. The claim rests on the NEURON 8.2.6 model at github.com/vernonclarke/msNEURON_Belal2026
+    (commit 003dbfe8), whose simulations are run from the notebooks in its simulations folder with compiled
+    mechanisms. This run spent its five-hour limit on the 33 claims on the dataset (two full runs of 39
+    minutes each); installing NEURON, compiling the mechanisms and running the Delta t sweeps was not
+    tried.
+- claim: fig4ef-slow-gaba-broad-window
+  outcome: blocked
+  blocked_by: not_runnable
+  notes: Not run. The claim rests on the NEURON 8.2.6 model at github.com/vernonclarke/msNEURON_Belal2026
+    (commit 003dbfe8), whose simulations are run from the notebooks in its simulations folder with compiled
+    mechanisms. This run spent its five-hour limit on the 33 claims on the dataset (two full runs of 39
+    minutes each); installing NEURON, compiling the mechanisms and running the Delta t sweeps was not
+    tried.
+- claim: fig5d-fast-gaba-suppresses-spikes
+  outcome: blocked
+  blocked_by: not_runnable
+  notes: Not run. The claim rests on the NEURON 8.2.6 model at github.com/vernonclarke/msNEURON_Belal2026
+    (commit 003dbfe8), whose simulations are run from the notebooks in its simulations folder with compiled
+    mechanisms. This run spent its five-hour limit on the 33 claims on the dataset (two full runs of 39
+    minutes each); installing NEURON, compiling the mechanisms and running the Delta t sweeps was not
+    tried.
+- claim: figs3-gaba-synapse-threshold
+  outcome: blocked
+  blocked_by: not_runnable
+  notes: Not run. The claim rests on the NEURON 8.2.6 model at github.com/vernonclarke/msNEURON_Belal2026
+    (commit 003dbfe8), whose simulations are run from the notebooks in its simulations folder with compiled
+    mechanisms. This run spent its five-hour limit on the 33 claims on the dataset (two full runs of 39
+    minutes each); installing NEURON, compiling the mechanisms and running the Delta t sweeps was not
+    tried.
+- claim: fig5ef-slow-gaba-suppresses-more
+  outcome: blocked
+  blocked_by: not_runnable
+  notes: Not run. The claim rests on the NEURON 8.2.6 model at github.com/vernonclarke/msNEURON_Belal2026
+    (commit 003dbfe8), whose simulations are run from the notebooks in its simulations folder with compiled
+    mechanisms. This run spent its five-hour limit on the 33 claims on the dataset (two full runs of 39
+    minutes each); installing NEURON, compiling the mechanisms and running the Delta t sweeps was not
+    tried.
+- claim: figs4-dspn-m1-no-effect-fast
+  outcome: blocked
+  blocked_by: not_runnable
+  notes: Not run. The claim rests on the NEURON 8.2.6 model at github.com/vernonclarke/msNEURON_Belal2026
+    (commit 003dbfe8), whose simulations are run from the notebooks in its simulations folder with compiled
+    mechanisms. This run spent its five-hour limit on the 33 claims on the dataset (two full runs of 39
+    minutes each); installing NEURON, compiling the mechanisms and running the Delta t sweeps was not
+    tried.
+- claim: figs4ef-dspn-fast-gaba-suprathreshold
+  outcome: blocked
+  blocked_by: not_runnable
+  notes: Not run. The claim rests on the NEURON 8.2.6 model at github.com/vernonclarke/msNEURON_Belal2026
+    (commit 003dbfe8), whose simulations are run from the notebooks in its simulations folder with compiled
+    mechanisms. This run spent its five-hour limit on the 33 claims on the dataset (two full runs of 39
+    minutes each); installing NEURON, compiling the mechanisms and running the Delta t sweeps was not
+    tried.
+- claim: fig6-dspn-slow-gaba
+  outcome: blocked
+  blocked_by: not_runnable
+  notes: Not run. The claim rests on the NEURON 8.2.6 model at github.com/vernonclarke/msNEURON_Belal2026
+    (commit 003dbfe8), whose simulations are run from the notebooks in its simulations folder with compiled
+    mechanisms. This run spent its five-hour limit on the 33 claims on the dataset (two full runs of 39
+    minutes each); installing NEURON, compiling the mechanisms and running the Delta t sweeps was not
+    tried.
+- claim: figs1-model-rheobase
+  outcome: blocked
+  blocked_by: not_runnable
+  notes: Not run. The claim rests on the NEURON 8.2.6 model at github.com/vernonclarke/msNEURON_Belal2026
+    (commit 003dbfe8), whose simulations are run from the notebooks in its simulations folder with compiled
+    mechanisms. This run spent its five-hour limit on the 33 claims on the dataset (two full runs of 39
+    minutes each); installing NEURON, compiling the mechanisms and running the Delta t sweeps was not
+    tried.
+
+findings:
+- kind: data_missing
+  severity: major
+  notebook: reproduce_belal_2026.ipynb
+  output: finding-th-and-cylinder-missing
+  statement: The TH immunostaining of Figures 8a and 9b and the cylinder-test scores the paper uses to
+    select lesioned mice are not in the dandiset, which holds icephys, imaging and RNAscope files only.
+    The claims on TH loss and on forelimb use cannot be tested.
+- kind: identifier_missing
+  severity: minor
+  notebook: reproduce_belal_2026.ipynb
+  output: finding-no-animal-id
+  statement: Each icephys file is its own subject (subject_id is the cell), and no file names the animal
+    it came from. The paper's counts of animals per group (for example 10 dSPNs from 6 animals) cannot
+    be checked, and analyses by animal are not possible.
+- kind: metadata_error
+  severity: minor
+  notebook: reproduce_belal_2026.ipynb
+  output: finding-electrode-filter
+  statement: The electrode metadata give a 5000 Hz low-pass filter, while the session descriptions and
+    the Methods give 2 kHz.
+- kind: metadata_insufficient
+  severity: minor
+  notebook: reproduce_belal_2026.ipynb
+  output: finding-fig3-labels
+  statement: The Figure 3 CRISPR files name their only pharmacological level 'intensity 20 %', where the
+    paper's table names it 'AP5+NBQX+CGP55845A', and give the genotype as ChAT-Cre/+ without the A2a-eGFP
+    reporter the paper names. The Figure 3B files give 'NDNF-Flp/+; Drd2-eGFP/+ or Drd1a-eGFP/+', where
+    the paper names A2a-eGFP mice.
+- kind: metadata_error
+  severity: minor
+  notebook: reproduce_belal_2026.ipynb
+  output: finding-imaging-frame-rate
+  statement: The GRAB-ACh imaging files give a frame rate of 19.465 Hz for the image and ROI series, where
+    the Methods give 21.26 frames per second.
+- kind: other
+  about: data
+  severity: minor
+  notebook: reproduce_belal_2026.ipynb
+  output: finding-rnascope-ndnf-cell-count
+  statement: The RNAscope count table holds 77 (unlesioned) and 90 (lesioned) NDNF cells, where the Methods
+    give 39 to 45 cells per condition; the TH cells (42 and 45) match. The paper's code uses all 167 NDNF
+    cells, so the Methods' count is the likely error.
+- kind: code_mismatch
+  statement: Figure S5 ctrl.R and 6OHDA.R cut each trace at the stimulus before calling charge_transfer_fun
+    with a 100 ms baseline, so the baseline is the first 100 ms after the stimulus and the integral runs
+    from 100 to 600 ms after it; the result is not negated. This is not the total charge transfer the
+    legend describes. The comparison keeps its direction with a pre-stimulus baseline (p = 4.9e-05).
+- kind: other
+  about: paper
+  statement: The two-component product-function fits that Figures 2, 3, 8 to 10 and S5 rest on are not
+    unique. With the code's bounds and starts, different random starts give different decompositions of
+    the same trace for 33 cells, and the paper's printed decay constants differ from the fits here by
+    more than 10% in many cells. Claims judged on component amplitudes or decays can change with the fit (here disc-fast-slow-decay-order-of-magnitude).
+- kind: methods_unavailable
+  statement: Figure 11 says ChI-evoked currents in NGFIs decayed more rapidly after 6-OHDA, but gives
+    no measure or test of decay, and Figure 11 analysis.R fits none. Which measure was meant (charge over
+    peak, a fitted decay constant with which settings, or the trace shape)? Charge over peak gives p =
+    0.027 and a one-component fit p = 0.056.
