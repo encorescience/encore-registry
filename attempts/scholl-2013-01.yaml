@@ -34,7 +34,8 @@ outcomes:
     and median 0.156, all within tolerance; reading (b), all 72 neurons, gives 0.189, 0.142 and 0.153,
     and S=pre, N=clip on the 71 neurons with a defined OSI gives 0.187, 0.134 and 0.153. The readings
     with negative responses kept fail on mean or SD because neuron 11 has OSI -3.402 there (its blank
-    rate is above its responses). With the claims file's ANOVA applied the result is the same (35 control
+    rate, 3.918 spk/s, is above 7 of its 12 responses; its largest response, blank rate subtracted, is
+    2.812). With the claims file's ANOVA applied the result is the same (35 control
     neurons 0.183, 0.145, 0.157; all 53 passing 0.193, 0.152, 0.157), so the outcome does not rest on
     the selection. The count is not met; the flag gives 52 control neurons, not 53 (35 with the ANOVA).
     With the ANOVA applied 53 neurons pass in all, but 18 of them carry the muscimol flag; on those 53
@@ -62,8 +63,9 @@ outcomes:
 - claim: lgn-sine-square-paired
   outcome: blocked
   blocked_by: data_missing
-  notes: Every file holds one set of 12 directions for one neuron, and no two files share spike trains,
-    so the second recording of the 11 neurons measured with both waveforms is not in the data set; no
+  notes: Every file holds one set of 12 directions for one neuron, and no two files share a spike train
+    (every trial with at least 3 spikes compared across all 2556 pairs of files), so the second recording
+    of the 11 neurons measured with both waveforms is not in the data set; no
     waveform label tells which recording is there either.
 - claim: lgn-tuned-fraction
   outcome: reproduced
@@ -330,27 +332,30 @@ outcomes:
   output: claim:osi-ci-larger-for-selective
   notes: LGN part only. With all 72 neurons (71 under S=pre, N=clip) the OSI 95% confidence interval widens
     with OSI (Spearman rho 0.474 to 0.532), and the PCA slope of CI width on OSI (reading a) is positive
-    in every reading (1.184 to 9.287), so more selective neurons have wider intervals. The slope is within
-    8.7 +/- 6.8 only with negative responses kept and the pre-stimulus baseline (S=pre, N=keep), where neurons
-    1 and 11 have OSI outside 0 to 1. With every neuron that slope is 9.287 under the claim's seed, with
-    a bootstrap SD of 347, and 13.472, 13.146, 6.501 and -21.729 under the seed plus 1000 to 4000; with
-    the claims file's ANOVA applied it is 5.400 to 6.041 under the five seeds (SD 2.5 to 3.0), neuron 11
-    still in. Under the leading reading (S=blank, N=clip) the slope is 1.318 to 1.332 under the five seeds,
-    below the paper's range, 0.724 with the ANOVA and 0.705 with the most permissive ANOVA reading. Reading
-    (b) gives -5764 to 5307 and reading (c) -0.067 to 1.912 (1.912 with the ANOVA and S=pre, N=clip, at
-    the edge of the tolerance). The criterion as written is met under the claim's seed by S=pre, N=keep;
-    the outcome is partially_reproduced because that slope is driven by OSI values outside 0 to 1 and is
-    not stable (bootstrap SD 347, one seed negative), while the direction of the effect holds in every
-    reading. This judgement is the same under all five seeds. No measured list is given, as the V1 slope
-    was not measured.
+    in every reading (1.184 to 9.287), so more selective neurons have wider intervals. Under the leading
+    reading (S=blank, N=clip) the slope is 1.318 to 1.332 under the five seeds, below the paper's range,
+    0.724 with the ANOVA and 0.705 with the most permissive ANOVA reading. The slope is within 8.7 +/- 6.8
+    with negative responses kept and the pre-stimulus baseline (S=pre, N=keep), where neurons 1 (OSI -0.195)
+    and 11 (OSI 1.239) are outside 0 to 1. With every neuron that slope is 9.287 under the claim's seed,
+    with a bootstrap SD of 347, and 13.472, 13.146, 6.501 and -21.729 under the seed plus 1000 to 4000;
+    these two neurons make it unstable, and without them (70 neurons) it is 8.383 to 9.590 under the five
+    seeds (SD 3.9 to 5.1), within tolerance. With the claims file's ANOVA applied it is 5.400 to 6.041
+    under the five seeds (SD 2.5 to 3.0), and 2.147 to 2.348 without neuron 11 (SD 1.1 to 1.5), also within
+    tolerance. Reading (c) matches with the ANOVA and S=pre, N=clip, every OSI inside 0 to 1 (0.005 to 0.618),
+    at 1.912 under the claim's seed and 1.875 to 1.934 under the others, at the edge of the tolerance.
+    Reading (b) gives -5764 to 5307 and reading (c) otherwise -0.067 to 1.468. The LGN part's criterion
+    is met, stable over the seeds, under S=pre, N=keep with OSI inside 0 to 1, and not under the leading
+    reading. The outcome is partially_reproduced because the V1 part is not in the data set. This judgement
+    is the same under all five seeds. No measured list is given, as the V1 slope was not measured.
   deviations:
   - The V1 half of the claim is not tested.
   - The CI is the 2.5th to 97.5th percentile of 10,000 bootstrap OSIs, trials resampled within each condition
     (Methods, Statistics); resamples with an undefined OSI (all responses zero) are left out, at most 2
     of 10,000 for a neuron in the slope (2348 for neuron 1 under S=pre, N=clip, whose own OSI is undefined
     and which is not in the slope).
-  - A match under S=pre, N=keep is not counted as reproduction, as OSI values outside 0 to 1 drive it and
-    it is unstable across seeds and bootstrap resamples; S=blank, N=clip is the leading reading.
+  - S=blank, N=clip is the leading reading, under which the LGN slope is below the paper's range. The
+    stable matches under S=pre, N=keep are shown with the neurons whose OSI is outside 0 to 1 left out,
+    a selection made here and not in the claims file.
   - F1 is the amplitude of the modulation at the temporal frequency (twice the modulus of the normalised
     Fourier coefficient), taken from the Methods' naming of F0 + F1 as the peak response and of F1 as
     the modulation amplitude (Materials and Methods, Analysis).
@@ -700,4 +705,196 @@ verifications:
     agrees: true
     outcome: blocked
     reason: No V1 or cat records.
+    response: No change.
+- date: '2026-12-13'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebook after the round-1 revision, with its conclusion cells and
+    summary, the helper module lgn.py, the claims file, the attempt record, the README and the paper's
+    full text. Its report is transcripts/scholl-2013/verifier-2-report.md. No finding in the record is
+    rated critical, so the round has no findings to record; the verifier added that the muscimol count
+    discrepancy (finding 3, minor) is visible only against the paper and cannot be shown to be a mislabel,
+    so minor is acceptable, and the rating is kept. The verifier agreed with every outcome and listed
+    four places the outputs do not support (its items 2a to 2d), each corrected below under the claim it
+    concerns. The cell numbers it cites are those of the notebook it reviewed; the new cell after the
+    undefined-resamples cell of osi-ci-larger-for-selective shifts later cells by one. The verifier
+    also said that the claims file reads lgn-osi-population's n = 53 as the cells without muscimol while
+    the claims file's own ANOVA keeps exactly 53 cells that match all three values; this was already
+    asked of a reader in questions/scholl-2013.yaml in round 1, and the claim is not changed. Of its
+    round-1 points it named 2 (the meaning of n = 53), 3 (20 against 19 muscimol cells) and 5 (choosing
+    among readings) as still bearing on a conclusion; 2 waits for the reader's answer, 3 cannot be settled
+    from the files, and for 5 the osi-ci conclusion is corrected as in its item 2a.
+  results:
+  - claim: lgn-osi-population
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 18, rows 9, 13 and 15, and cell 59: mean, SD and median hold with and without the ANOVA.
+      The count (52, tolerance 0) is judged only under reading (a). Under reading (b) the claims file
+      does not judge it, so reproduced follows the criterion. No assumption is needed. (Item 2b) Cell 20
+      and the notes say neuron 11''s blank rate, 3.918 spk/s, is above its responses; cell 11 shows its
+      largest spontaneous-subtracted response is +2.812, so the blank rate is above most of its responses,
+      not all of them.'
+    response: Outcome kept. Cell 11 now prints the number of negative responses of neuron 11 (7 of 12),
+      and the conclusion and the notes now say its blank rate is above 7 of its 12 responses, with the
+      largest response, blank rate subtracted, 2.812 spk/s.
+  - claim: lgn-sine-square-same
+    agrees: true
+    outcome: blocked
+    reason: Cells 5 and 22. The README has no waveform field, and no field or group of fields splits the
+      cells 48/24.
+    response: No change.
+  - claim: lgn-sine-square-paired
+    agrees: true
+    outcome: blocked
+    reason: 'Cells 5 and 22. (Item 2d) The README and Summary say no two files share spike trains, but
+      cell 7 compares only the 135 pairs of files with the same array shape, out of 2556 pairs. A neuron
+      deposited twice with different trial counts would not be detected.'
+    response: Outcome kept. Cell 7 now also compares every trial with at least 3 spikes in any file with
+      every such trial in every other file, whatever the shapes (all 2556 pairs, 6411 distinct spike trains);
+      no spike train is found in more than one file. The README, the summary and these notes now say what
+      was compared.
+  - claim: lgn-tuned-fraction
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 25, rows 16 to 23, and cell 59: the count fails with any ANOVA (22 of 53, 24 of 60). The
+      assumption that all 72 cells were analysed is stated, and it is reasonable: the paper''s 42% of all
+      is 30/72, and its median is given with n = 72.'
+    response: No change.
+  - claim: lgn-horizontal-overrepresentation
+    agrees: true
+    outcome: reproduced
+    reason: Changed from its round-1 partial. The claims file's criterion explicitly lets the outcome rest
+      on a stated convention when the data do not settle it. Convention (a) is stated, and the descriptor,
+      the README and Figure 2's axis all say orientation. The assumption is reasonable but weakly supported,
+      since the 0 to 330 range fits a drift direction equally well (cell 28).
+    response: No change; the notes already give the support for each convention.
+  - claim: lgn-tuning-width
+    agrees: true
+    outcome: reproduced
+    reason: Yes, by the criterion's one reading rule. It is fragile. Cell 31, row 18 is 1 of 24 readings,
+      and the leading reading fails (row 8, SD 16.39). With the ANOVA, 2 of 24 match. Round-1 point 5 still
+      bears on it, as it rests on 1 of 24 non-leading readings.
+    response: No change; the conclusion, the notes, the README and the summary already say it holds in 1
+      of 24 readings and not under the leading one.
+  - claim: lgn-direction-selectivity
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 35: the SD is never within tolerance. Cell 37: reading (iii) calls 1.000 of tuned cells
+      significant under the null.'
+    response: No change.
+  - claim: fig2-example-cells
+    agrees: true
+    outcome: blocked
+    reason: Cell 40.
+    response: No change.
+  - claim: lgn-rf-orientation-match
+    agrees: true
+    outcome: blocked
+    reason: Cells 61 to 62.
+    response: No change.
+  - claim: muscimol-lgn-osi
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 43: values hold in 7 of 8 rows and the test is not significant. The count is 20 or 18,
+      never 19. (Item 2c) Cell 64 says values and test match; under the leading reading the mean is 0.1976,
+      which fails (cell 43, row 1; cell 59). The values match in 3 of the 4 readings without the ANOVA.'
+    response: Outcome kept. The summary row now says the values match in 7 of 8 rows and not under the
+      leading reading with every neuron (mean 0.198), and that the test is not significant in all. The
+      notes already said so.
+  - claim: fig3-example-cells
+    agrees: true
+    outcome: blocked
+    reason: Cell 40.
+    response: No change.
+  - claim: mouse-v1-vm-less-than-lgn
+    agrees: true
+    outcome: blocked
+    reason: Cells 61 to 62.
+    response: No change.
+  - claim: mouse-v1-vm-simple-complex-same
+    agrees: true
+    outcome: blocked
+    reason: Cells 61 to 62.
+    response: No change.
+  - claim: mouse-lgn-vs-v1-simple-vm-same
+    agrees: true
+    outcome: blocked
+    reason: Cells 61 to 62.
+    response: No change.
+  - claim: mouse-v1-spike-osi-higher
+    agrees: true
+    outcome: blocked
+    reason: Cells 61 to 62.
+    response: No change.
+  - claim: mouse-v1-spike-simple-complex-same
+    agrees: true
+    outcome: blocked
+    reason: Cells 61 to 62.
+    response: No change.
+  - claim: mouse-v1-extracellular-osi
+    agrees: true
+    outcome: blocked
+    reason: Cells 61 to 62.
+    response: No change.
+  - claim: mouse-v1-depth
+    agrees: true
+    outcome: blocked
+    reason: Cells 61 to 62.
+    response: No change.
+  - claim: peak-rate-not-related-to-osi
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 47. The assumption is stated, but the label does not depend on it: with the ANOVA the LGN
+      part holds, but V1 is blocked, so the outcome is still partial.'
+    response: No change.
+  - claim: osi-ci-larger-for-selective
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Yes, on the label. The label is right because the V1 part is blocked. The stated reason is
+      partly unsupported (item 2a). Cell 54 (a slope of the paper''s size holds only where impossible OSI
+      values drive it), cell 64 and the deviation (OSI values outside 0 to 1 drive it and it is unstable
+      across seeds) are not supported. Cell 51, row 14 is a match with every OSI inside 0 to 1, reading
+      (c), ANOVA on, S=pre, N=clip, slope 1.912; it is at the edge of the tolerance and falls to 1.875 at
+      one seed (cell 52). The stable match (ANOVA on, S=pre, N=keep, 5.40 to 6.04 over five seeds, SD
+      about 2.5 to 3.0) is not unstable. No cell shows that neuron 11 drives it, because no slope with
+      neuron 11 left out is printed.'
+    response: Outcome kept, as the V1 part is blocked. A new cell prints the OSI of the neurons outside
+      0 to 1 under S=pre, N=keep (1 at -0.195, 11 at 1.239) and the slope (a) under the five seeds with
+      every neuron, without neuron 11, and with OSI inside 0 to 1, with and without the ANOVA, and the OSI
+      range in the reading (c) match. Without the two neurons the slope with every other neuron is 8.383
+      to 9.590 (SD 3.9 to 5.1), stable and within tolerance; with the ANOVA and without neuron 11 it is
+      2.147 to 2.348, within tolerance. So neuron 11 does not make the ANOVA match, and the two neurons
+      outside 0 to 1 make the every-neuron slope unstable, not the match. The conclusion, the summary,
+      the notes and the deviation now say that the LGN part's criterion is met, stable over the seeds,
+      under S=pre, N=keep with OSI inside 0 to 1 and in reading (c) with the ANOVA, and not under the leading
+      reading, and that the outcome is partial because the V1 part is not in the data set.
+  - claim: fig4b-tuning-curves
+    agrees: true
+    outcome: blocked
+    reason: Cells 61 to 62.
+    response: No change.
+  - claim: cat-lgn-osi
+    agrees: true
+    outcome: blocked
+    reason: Cells 61 to 62.
+    response: No change.
+  - claim: cat-lgn-less-than-mouse-lgn
+    agrees: true
+    outcome: blocked
+    reason: Cells 61 to 62.
+    response: No change.
+  - claim: cat-v1-vm-higher
+    agrees: true
+    outcome: blocked
+    reason: Cells 61 to 62.
+    response: No change.
+  - claim: cat-v1-spike-osi
+    agrees: true
+    outcome: blocked
+    reason: Cells 61 to 62.
+    response: No change.
+  - claim: mouse-no-lgn-to-v1-increase
+    agrees: true
+    outcome: blocked
+    reason: Cells 61 to 62.
     response: No change.
