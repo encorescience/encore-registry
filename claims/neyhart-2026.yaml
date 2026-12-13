@@ -87,8 +87,11 @@ claims:
     right
   quote: "We observed a small increase, then larger decrease in NE levels proceeding pupil dilation"
   criterion: Single-channel GRAB-NE scans; mean dilation-triggered trace over dilation onsets outside
-    running (both readings of the header). Reproduced when, after dilation onset, the mean trace first
-    rises above baseline and then falls below it by a larger magnitude than the rise. The paper's count
+    running (both readings of the header). The paper says the changes come "proceeding pupil dilation",
+    which can mean following or (as a typo) preceding onset. Readings (a) after dilation onset; (b) over
+    the whole peri-dilation window, the rise allowed to begin before onset. Reproduced when, under a
+    reading, the mean trace first rises above baseline and then falls below it by a larger magnitude
+    than the rise. The paper's count
     (n=18,382 dilations from 101 ROIs) is reported for comparison.
 - id: supp1b-artifact-depth
   statement: In five simultaneous GRAB-NE planes 100 um apart, the run-aligned artifact is stronger at
@@ -100,7 +103,8 @@ claims:
     and the size of the post-onset dip as the minimum below baseline in the post-onset window. The
     paper does not say how "stronger" is measured or whether it must hold at every step. Readings
     (a) the dip grows monotonically with depth across the five planes; (b) the deepest plane's dip
-    is larger than the shallowest. Reproduced under (a); partially reproduced under (b) only.
+    is larger than the shallowest. Reproduced when the result holds under a reading; the notebook
+    reports both.
 - id: supp1c-static-fluorophores
   statement: Static fluorophores (GFP, mApple, NE-mut) imaged under the same conditions show similar
     run- and dilation-aligned fluorescence changes, so these changes are hemodynamic.
@@ -108,8 +112,10 @@ claims:
   quote: "All three reporters exhibited qualitatively similar fluorescence changes at run onset and
     dilation, confirming that these dynamics were hemodynamic in origin"
   criterion: For each control indicator, mean run onset- and offset-triggered and dilation-triggered
-    traces. Reproduced when each indicator shows a decrease after run onset and a rise after offset,
-    as GRAB-NE does in supp1a-uncorrected-run-dip. The paper's counts (runs, mApple 108, NE-mut 418,
+    traces. Reproduced when each indicator shows a decrease after run onset, as GRAB-NE does in
+    supp1a-uncorrected-run-dip, and the dilation pattern of supp1a-uncorrected-dilation (under its
+    readings). The Results name onset and dilation only; the change after offset is reported. The
+    paper's counts (runs, mApple 108, NE-mut 418,
     GFP 15; dilations, mApple 1,517, NE-mut 6,267, GFP 801) are reported for comparison. An indicator
     the dataset does not hold is reported as missing.
 - id: supp1c-artifact-wavelength
@@ -152,7 +158,8 @@ claims:
     regression direction). Mean run onset- and offset-triggered corrected NE, rNE and NE-mut. Reproduced
     when the corrected NE mean rises above the pre-onset baseline after onset (SEM band clear of
     baseline) and after offset falls back to within the SEM band of the pre-onset baseline by the end
-    of the post-offset window, and the NE-mut mean shows a run-locked deflection. The paper's count
+    of the post-offset window, and the uncorrected rNE and NE-mut means each show a run-locked
+    deflection. The paper's count
     (n=422 bouts, 31 ROIs, 6 animals) is reported for comparison.
 - id: fig1e-corrected-dilation
   statement: Corrected NE increases with pupil dilation outside running.
@@ -291,8 +298,8 @@ claims:
   criterion: A claim of absence. The paper reports no test on NE-mut; the test it uses for the same
     measure on NE is the pairwise test of fig2c-dilation-scaling (Bonferroni over 6 pairs), applied
     here to NE-mut peak dF/F by the same dilation quartiles. Reproduced when the Q1 against Q4 pair is
-    not significant and median peaks do not rise monotonically; not reproduced when Q1 against Q4 is
-    significant with medians rising. The median per quartile and all six p-values are reported.
+    not significant (Bonferroni corrected p of 0.05 or more); not reproduced when it is, in either
+    direction. The median per quartile, the direction and all six p-values are reported.
 - id: fig2d-sustained-after-offset
   statement: Longer runs produce more sustained corrected NE elevations after run offset.
   source: Results, Applying two-channel correction to characterize behaviorally-linked NE dynamics,
@@ -342,8 +349,8 @@ claims:
     tolerance: 0.0075
     unit: dF/F
   - quantity: RMSE on held-out data, range 0.02 to 0.04 widened by 10% of each bound
-    value: 0.03
-    tolerance: 0.012
+    value: 0.031
+    tolerance: 0.013
     unit: dF/F
   criterion: Per the Methods. rNE + NE-mut scans with pupil data, pooled over VIS, SS and MO;
     preprocessed as in the header; 10 intensity-bin rNE traces jointly z-scored; behavior is pupil
@@ -478,9 +485,9 @@ claims:
   - fig4e-peak-timing
   criterion: Runs of fig4e-peak-timing split into duration quartiles (the paper's edges 2.60, 4.69 and
     8.93 s, Supplemental Figure 3D); median peak time in seconds after onset per quartile and signal.
-    Reproduced when the NE median rises from each quartile to the next, and the axon median stays near
-    onset in all quartiles (below the NE median in each, and without a monotonic rise). No test is
-    reported.
+    The paper gives no measure of "near the beginning". Reproduced when the NE median rises from each
+    quartile to the next, and the axon median is below the NE median in each quartile and rises less
+    from Q1 to Q4 than the NE median does. No test is reported.
 - id: fig4f-dilation-axon-phasic
   statement: Outside running, both axon and corrected NE are modulated by pupil dilation; axon responses
     are more phasic and NE co-varies with pupil in a more sustained way.
@@ -658,3 +665,19 @@ claims:
     The medians were read from the figure, which prints them. Reproduced when the held-out median r
     exceeds that of fig5b and the values fall within tolerance; partially reproduced when the held-out
     median r exceeds that of fig5b only.
+checks:
+- date: 2026-12-13
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - fig3b-hemodynamic-model-performance. The held-out RMSE range 0.02 to 0.04 widened by 10% of each bound is 0.018 to 0.044, so value 0.031 and tolerance 0.013; the file had 0.03 and 0.012 (0.018 to 0.042).
+  - supp1a-uncorrected-dilation. The Results say the rise and fall come "proceeding pupil dilation", which may mean following or preceding onset; the criterion fixed the window after onset. Both readings are now named.
+  - supp1b-artifact-depth. The criterion made the second reading of "stronger at deeper depths" only a partial reproduction; protocol step 3 counts a claim reproduced under any reading the text allows. Now reproduced under either.
+  - supp1c-static-fluorophores. The Results say the static fluorophores show similar changes "at run onset and dilation"; the criterion required a rise after offset, which the paper does not state for them, and did not judge the dilation traces. Now it judges onset and dilation, and reports offset.
+  - fig1d-corrected-run. The legend says uncorrected rNE and NE-mut both show locomotion-locked transients, and the statement says so; the criterion checked NE-mut only. rNE added.
+  - supp2b-nemut-no-dilation-scaling. A claim of absence is judged on the paper's test alone (protocol step 3); the criterion added a condition on monotonic medians and left cases undecided. Now decided by the Bonferroni-corrected Q1 against Q4 test alone, either direction.
+  - fig4e-peak-timing-by-duration. The criterion required the axon median not to rise monotonically with duration; the paper says only that axons peak near the beginning regardless of duration, which a small monotonic rise in seconds does not contradict. Now the axon median must be below the NE median in each quartile and rise less than it.
+  - Open. The quartile edges of Supplemental Figure 3 (in fig2b, fig2c, fig2d, fig4e-peak-timing-by-duration) and the medians of Supplemental Figure 6 (supp6-corrected-ne-model) are read from figure images; no PDF renderer was available in this check, so they were not verified. The criteria recompute quartiles from the data, so the edges do not decide outcomes; the supp6 expected values do.
+  - Open. The test in Figure 2B and 2C is named Mann-Whitney in the Results and Kruskal-Wallis in the legend, and whether the printed p-values are already Bonferroni-multiplied is not said; the criteria name both readings.
+  - Open. Several criteria use measures the paper does not give (peak window, latency, half width, "near-instantaneously" as tau at most 0.45 s, the 1 s peak-time agreement in fig5cd, the lambda range in supp5b); each is named as a reading in its criterion.
