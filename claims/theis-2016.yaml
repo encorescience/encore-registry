@@ -1,0 +1,627 @@
+# Claims for Theis, Berens, Froudarakis, Reimer, Roman Roson, Baden, Euler, Tolias & Bethge (2016),
+# Neuron 90(3), 471-482, "Benchmarking Spike Rate Inference in Population Calcium Imaging",
+# doi:10.1016/j.neuron.2016.04.014, on CRCNS data set cai-3 (doi:10.6080/K05D8PS8).
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-13,
+# protocol as stated in docs/protocol.md (Reader), version pilot-20.
+#
+# Text read: the accepted author manuscript in PubMed Central (PMC4888799, JATS XML flattened to
+# text under paper/), with Summary, Introduction, Results, Discussion, Methods, the legends of
+# Figures 1 to 8 and Tables 1 and 2; and the publisher's Supplemental Information (mmc1.pdf, read
+# from its text): the legends of Figures S1 to S6 and the Supplementary Experimental Procedures.
+# The PDF of the main paper was not supplied, so the bar heights and the significance markers of
+# Figures 2 to 8 could not be read; no claim rests on a value read from a figure. The supplement
+# PDF could not be rendered here, so the algorithm subsets named only in the legends of Figures
+# 6, 7 and S5 ("see legend for color code") are not known (open detail 4 below).
+# Figure numbering in the manuscript text is off by one for the artificial data: the Results
+# cite "Fig. 7" for them, the Discussion and the legends make them Figure 8; the claims use
+# Figure 8.
+#
+# Code: the paper links https://github.com/lucastheis/c2s (read at commit 9f12398a33a1, 2016-12-23).
+# It holds the STM method: c2s/c2s.py with preprocess (robust linear detrending with a three-scale
+# Gaussian scale mixture, normalisation to the 5th and 80th percentiles, scipy.signal.resample to
+# 100 Hz), train (1000 ms windows, PCA keeping 95% of the variance, STM with 3 components and 2
+# quadratic features, 4 models averaged geometrically), predict, and evaluate (correlation, AUC and
+# information gain after summing non-overlapping groups of 10 ms bins); scripts c2s-leave-one-out.py
+# (holds out all traces sharing a cell_num together, so the segments of one cell are never split
+# between training and test) and c2s-evaluate.py (default bin factors 1, 2, 3, 4, 5, 10, 15, 20,
+# 25, 30, 40, 50 of 10 ms, that is 10 to 500 ms; results per trace, unweighted by default). It
+# holds no code for the other algorithms, the figures, the statistics, the training-set-size
+# analysis or the simulations. The other algorithms come from the paper's footnotes and Methods:
+# VP10 https://github.com/jovo/fast-oopsi, VP09 https://github.com/jovo/smc-oopsi, OD13
+# http://www.commsp.ee.ic.ac.uk/%7Epld/software//ca_transient.zip; PP13 and YF06 were Matlab code
+# "provided by the authors", and SI08 was re-implemented by the paper's authors; none of these
+# three is published by the paper.
+#
+# Data the paper used (Table 1; Results, Benchmarking spike inference algorithms; Methods and
+# Supplementary Experimental Procedures). Simultaneous two-photon calcium imaging and loose-patch
+# (juxtacellular) spike recordings, spikes extracted by thresholding, all resampled to 100 Hz.
+# Dataset 1, V1 layer 2/3 of anesthetized mice, OGB-1, 3D AOD scanning at 322.5 +- 53.2 Hz, 16
+# neurons, 19,876 spikes. Dataset 2, anesthetized V1, OGB-1, 2D galvo at 11.8 +- 0.9 Hz, 31
+# neurons, 32,385 spikes. Dataset 3, anesthetized V1, GCaMP6s, resonant scanning at 59.1 Hz, 19
+# segments from 11 neurons (2 mice), 23,974 spikes, spontaneous activity. Dataset 4, ex vivo
+# retina, retinal ganglion cells, OGB-1, galvo at 7.8 Hz, 9 cells, 12,488 spikes, light stimuli.
+# Dataset 5, awake head-fixed V1 on a treadmill (Styrofoam ball), GCaMP6s, 59.1 Hz, 15 segments
+# from 6 neurons (1 mouse), 12,413 spikes, with ball velocity used to split moving from stationary
+# periods (threshold 0.5 cm/s, 5 s before and after). In all, 90 traces from 73 neurons. The V1
+# OGB-1 mice saw no stimulus, gratings, or natural and phase-scrambled movies. Outside data: the
+# GENIE data of the Svoboda lab on crcns.org (GCaMP5 9 cells, GCaMP6f 11, GCaMP6s 9), cited as
+# Svoboda (2014) with no identifier; by its description it is CRCNS cai-1. Simulated data come
+# from a generative model (Methods, Generation of artificial data).
+# The data set cai-3, by its description (paper/cai-3.data-description.txt, read for that alone),
+# holds datasets 1 to 5 as calcium traces and spike trains at 100 Hz, with spike times and, for
+# datasets 3 and 5, the cell of each segment; it says it is a subset of the paper's data (the
+# training set of a later competition), with the rest withheld. The description lists no ball
+# velocity. Which claims the deposited subset can test is the author's to find.
+#
+# Method common to the claims, from the Methods and the code, unless a claim says otherwise.
+# Preprocessing (Methods, Preprocessing; c2s preprocess): resample to 100 Hz, remove a linear
+# trend by robust regression with K = 3 Gaussian scale mixture residuals, scale so the 5th
+# percentile is 0 and the 80th is 1. STM (Methods, Supervised learning; c2s train and
+# c2s-leave-one-out.py defaults): 1000 ms windows centred on each bin, PCA keeping at least 95% of
+# the variance, K = 3, M = 2, L-BFGS on the Poisson log-likelihood, 4 random initialisations with
+# predictions averaged geometrically. Cross-validation (Methods, Performance evaluation): leave one
+# cell out within a dataset, all segments of the held-out cell tested together (code). Evaluation
+# (Methods, Performance evaluation; c2s evaluate): bins of 40 ms (4 bins of 10 ms summed, non
+# overlapping) unless stated; correlation is Pearson's r per trace between binned true and
+# inferred spike trains; information gain per trace in bits after a monotonic piecewise linear
+# function f (10 support points at percentiles of the predictions, smoothness penalty 5e-8, SLSQP)
+# fitted to maximise information gain over all cells of the evaluated set, with the baseline rate
+# the average firing rate over all traces of that set (code); relative information gain is the sum
+# over cells of information gain over the sum of marginal entropies; AUC per trace counts a bin with
+# n spikes n times (code). Since the marginal entropy of a trace does not depend on the algorithm,
+# algorithms rank the same per trace in information gain and in relative information gain.
+# Statistics (Methods, Statistical analysis): mean +- 2 SEM by generalized Loftus and Masson
+# standard errors for repeated measures; a one-sided Wilcoxon signed rank test of the STM against
+# its next best competitor per dataset, or of the best model against the STM when the STM is not
+# best, * p < 0.05, ** p < 0.01.
+#
+# Details the paper and its code leave open, named again in the claims they touch:
+# (1) the hyperparameter grids of the competitors (54 VP10 sets over observation noise and
+#     expected spike count, 66 YF06 sets over low-pass cutoff, deconvolution time constant and
+#     iterative smoothing; the OD13 time constant range; the SI08 regularisation range) are not
+#     listed, and PP13, YF06 and SI08 have no implementation published with the paper; readings
+#     (a) public implementations of the same methods (for PP13 the published successor of
+#     Pnevmatikakis et al. 2016), with grids spanning the parameters named; (b) the STM alone
+#     against the competitors that can be run as the paper ran them (VP10, VP09, OD13);
+# (2) "next best competitor" for the Wilcoxon test is read as the competitor with the highest mean
+#     over traces of the dataset;
+# (3) how a value "across all recordings" pools the four datasets (traces pooled, N = 75);
+# (4) the algorithm subsets of Figures 6, 7 and S5, given only in figure legends not readable here;
+#     readings (a) all seven algorithms of Table 2; (b) those of Figure 2 that were not shown to
+#     fail on the anesthetized data, at least SI08, PP13, VP10 and YF06;
+# (5) Table 1's sp/s, read as (a) total spikes over total recording time, or (b) the mean over
+#     traces of each trace's rate.
+schema_version: 2
+paper: doi:10.1016/j.neuron.2016.04.014
+claims:
+- id: table1-datasets
+  statement: The benchmark comprises 90 traces from 73 neurons with more than 100,000 spikes, in
+    four main datasets (V1 OGB-1 AOD, 16 neurons; V1 OGB-1 galvo, 31 neurons; V1 GCaMP6s, 19
+    segments from 11 neurons; retina OGB-1, 9 cells) and an awake V1 GCaMP6s dataset of 15
+    segments from 6 neurons, with the spike counts and mean rates of Table 1.
+  source: Results, Benchmarking spike inference algorithms on experimental data, paragraph 1;
+    Table 1
+  quote: we acquired a large benchmark dataset with a total of 90 traces from 73 neurons, in which
+    we simultaneously recorded calcium signals and spikes ( Fig. 1b ; in total >100,000 spikes)
+  expected:
+  - quantity: traces, all datasets
+    value: 90
+    tolerance: 9
+  - quantity: neurons, all datasets
+    value: 73
+    tolerance: 7.3
+  - quantity: dataset 1 neurons
+    value: 16
+    tolerance: 1.6
+  - quantity: dataset 1 spikes
+    value: 19876
+    tolerance: 1987.6
+  - quantity: dataset 1 rate
+    value: 1.86
+    tolerance: 0.186
+    unit: spikes/s
+  - quantity: dataset 2 neurons
+    value: 31
+    tolerance: 3.1
+  - quantity: dataset 2 spikes
+    value: 32385
+    tolerance: 3238.5
+  - quantity: dataset 2 rate
+    value: 2.47
+    tolerance: 0.247
+    unit: spikes/s
+  - quantity: dataset 3 segments
+    value: 19
+    tolerance: 1.9
+  - quantity: dataset 3 neurons
+    value: 11
+    tolerance: 1.1
+  - quantity: dataset 3 spikes
+    value: 23974
+    tolerance: 2397.4
+  - quantity: dataset 3 rate
+    value: 2.58
+    tolerance: 0.258
+    unit: spikes/s
+  - quantity: dataset 4 cells
+    value: 9
+    tolerance: 0.9
+  - quantity: dataset 4 spikes
+    value: 12488
+    tolerance: 1248.8
+  - quantity: dataset 4 rate
+    value: 4.36
+    tolerance: 0.436
+    unit: spikes/s
+  - quantity: dataset 5 segments
+    value: 15
+    tolerance: 1.5
+  - quantity: dataset 5 neurons
+    value: 6
+    tolerance: 0.6
+  - quantity: dataset 5 spikes
+    value: 12413
+    tolerance: 1241.3
+  - quantity: dataset 5 rate
+    value: 4.87
+    tolerance: 0.487
+    unit: spikes/s
+  criterion: Counts are taken per dataset from the traces, their cell labels (datasets 3 and 5)
+    and the spike trains. Spikes are counted from the spike times or the binned trains, whichever
+    the data hold, and both are reported if they differ. The rate (open detail 5) is read as (a)
+    total spikes over total recording time or (b) the mean of per-trace rates; it matches under
+    either. Reproduced when every value is within tolerance; partially reproduced when the
+    datasets present match in their rates but not all counts. The paper's own totals are not
+    fully consistent (the awake claim says the anesthetized and ex vivo data hold 75 traces from
+    70 cells, where Table 1 gives 16 + 31 + 11 + 9 = 67 cells); this is noted, not judged.
+- id: fig2a-stm-best-correlation
+  statement: On each of the four anesthetized or ex vivo datasets, the STM reconstructs the true
+    spike train with a higher correlation (40 ms bins, leave-one-cell-out) than every other
+    algorithm.
+  source: Results, Supervised learning sets benchmark, paragraph 2; Figure 2a
+  quote: A quantitative comparison revealed that our STM method reconstructed the true spike trains
+    better than its competitors, yielding a consistently higher correlation and information gain
+    for all four datasets ( Fig. 2a, b ; evaluated at 25 Hz; for statistics, see figure)
+  criterion: Common method of the header, datasets 1 to 4 (n = 16, 31, 19 and 9 traces in the
+    paper), the seven algorithms of Table 2 plus the raw calcium trace as baseline. For each
+    dataset the mean correlation over traces. Reproduced when the STM has the highest mean on all
+    four datasets; partially reproduced on two or three. The one-sided Wilcoxon signed rank test
+    of the STM against the next best competitor (open detail 2) is reported per dataset; the
+    paper's markers are in the figure only, not in the text read. The competitors are run under
+    the readings of open detail 1; under reading (b) the claim is judged against VP10, VP09 and
+    OD13 and the outcome says it is partial in scope.
+- id: fig2b-stm-best-information-gain
+  statement: On each of the four anesthetized or ex vivo datasets, the STM gains more information
+    about the true spike train than every other algorithm.
+  source: Results, Supervised learning sets benchmark, paragraph 2; Figure 2b
+  quote: A quantitative comparison revealed that our STM method reconstructed the true spike trains
+    better than its competitors, yielding a consistently higher correlation and information gain
+    for all four datasets
+  criterion: As fig2a-stm-best-correlation, with information gain per trace (header; f fitted per
+    algorithm over all traces of the dataset) in place of correlation. Reproduced when the STM has
+    the highest mean information gain on all four datasets; partially reproduced on two or three.
+- id: stm-correlation-improvement
+  statement: Across all 75 recordings, the median improvement in correlation of the STM is 0.12
+    (95% CI 0.07 to 0.14) over SI08 and 0.1 (0.08 to 0.13) over PP13, a median improvement of 33%
+    and 32%.
+  source: Results, Supervised learning sets benchmark, paragraph 2
+  quote: The median improvement in correlation across all recordings achieved by the STM over its
+    two closest competitors was 0.12 (0.07–0.14; median and bootstrapped 95%-confidence interval,
+    N=75) for SI08 ... and 0.1 (0.08–0.13) for PP13 ... yielding a median improvement of 33% and
+    32%, respectively
+  statistics:
+  - about: median STM minus SI08 correlation
+    ci:
+      level: 0.95
+      low: 0.07
+      high: 0.14
+    n: 75 traces of datasets 1 to 4
+  - about: median STM minus PP13 correlation
+    ci:
+      level: 0.95
+      low: 0.08
+      high: 0.13
+    n: 75 traces of datasets 1 to 4
+  expected:
+  - quantity: median correlation improvement over SI08
+    value: 0.12
+    tolerance: 0.05
+  - quantity: median correlation improvement over PP13
+    value: 0.1
+    tolerance: 0.03
+  - quantity: median relative improvement over SI08
+    value: 33
+    tolerance: 3.3
+    unit: percent
+  - quantity: median relative improvement over PP13
+    value: 32
+    tolerance: 3.2
+    unit: percent
+  criterion: Per trace, the STM correlation minus the competitor's, both at 40 ms from
+    leave-one-cell-out within each dataset, pooled over the 75 traces of datasets 1 to 4 (open
+    detail 3); the median and a percentile bootstrap 95% interval over traces (resampling count
+    not given; 10,000 is a standard choice that cannot change the outcome). The differences match
+    when the median lies inside the paper's interval (0.07 to 0.14; 0.08 to 0.13); the tolerances
+    above are the wider side of each interval. The relative improvement is not defined in the
+    paper; readings (a) the median over traces of (STM minus competitor) over the competitor;
+    (b) the median difference over the median competitor correlation; it matches under either.
+    Depends on the SI08 and PP13 implementations (open detail 1); without them the claim is
+    blocked for those comparisons.
+  depends_on:
+  - fig2a-stm-best-correlation
+- id: stm-information-improvement
+  statement: The STM explains 6.8 (5.0 to 7.7) percent points more of the marginal entropy than
+    SI08, and 9.6 (8.1 to 12.1) more than PP13, measured by relative information gain.
+  source: Results, Supervised learning sets benchmark, paragraph 2
+  quote: Similarly, the STM explained 6.8 (5.0–7.7; SI08 ) and 9.6 (8.1–12.1; PP13) percent points
+    more marginal entropy (measured by the relative information gain)
+  statistics:
+  - about: STM minus SI08 relative information gain
+    ci:
+      level: 0.95
+      low: 5.0
+      high: 7.7
+      unit: percent points
+  - about: STM minus PP13 relative information gain
+    ci:
+      level: 0.95
+      low: 8.1
+      high: 12.1
+      unit: percent points
+  expected:
+  - quantity: relative information gain improvement over SI08
+    value: 6.8
+    tolerance: 1.8
+    unit: percent points
+  - quantity: relative information gain improvement over PP13
+    value: 9.6
+    tolerance: 2.5
+    unit: percent points
+  criterion: Information gain and marginal entropy per trace as in the header. The paper does not
+    say how the difference is summarised; by the preceding sentence (median and bootstrapped 95%
+    interval over N = 75) the readings are (a) the median over the 75 traces of the per-trace
+    difference in information gain over marginal entropy, with a bootstrap interval; (b) the
+    difference in relative information gain (summed information gain over summed entropy) over
+    all 75 traces, bootstrapped over traces; (c) the mean over the four datasets of the
+    per-dataset difference in relative information gain. A value matches when it lies inside the
+    paper's interval (5.0 to 7.7; 8.1 to 12.1); tolerances are the wider side. Depends on the SI08
+    and PP13 implementations (open detail 1).
+  depends_on:
+  - fig2b-stm-best-information-gain
+- id: figs1-auc-similar
+  statement: In AUC the STM performs about the same as SI08 and PP13, with median differences of
+    -0.01 (-0.02 to 0.01) and 0.01 (-0.01 to 0.02).
+  source: Results, Supervised learning sets benchmark, paragraph 3; Figure S1
+  quote: When evaluated with respect to AUC, the performance of the STM model and these two
+    algorithms was about the same ( Suppl. Fig. 1 ), yielding a median difference in AUC of −0.01
+    (−0.02–0.01) and 0.01 (−0.01–0.02)
+  statistics:
+  - about: median STM minus SI08 AUC
+    ci:
+      level: 0.95
+      low: -0.02
+      high: 0.01
+    n: 75 traces of datasets 1 to 4
+  - about: median STM minus PP13 AUC
+    ci:
+      level: 0.95
+      low: -0.01
+      high: 0.02
+    n: 75 traces of datasets 1 to 4
+  expected:
+  - quantity: median AUC difference, STM minus SI08
+    value: -0.01
+    tolerance: 0.02
+  - quantity: median AUC difference, STM minus PP13
+    value: 0.01
+    tolerance: 0.02
+  criterion: AUC per trace at 40 ms as in the code (a bin with n spikes counted n times), STM minus
+    competitor, pooled over the 75 traces; median and bootstrap 95% interval as in
+    stm-correlation-improvement. The sign is read as STM minus competitor, as for the
+    improvements in the same paragraph. Reproduced when both medians lie in the paper's intervals
+    and both bootstrap intervals include 0. Depends on open detail 1.
+- id: figs1-stm-svm-auc
+  statement: An SVM trained on the STM's features (STM+) reaches a higher AUC than SI08 on three of
+    the four datasets.
+  source: Results, Supervised learning sets benchmark, paragraph 3; Figure S1 legend
+  quote: To show that the features extracted by our STM algorithm are more informative about the
+    spike rate than those used by SI08, one can use a SVM on top of these features and obtain on 3
+    out of 4 datasets higher performance than SI08
+  expected:
+    quantity: datasets on which STM+ has a higher mean AUC than SI08
+    value: 3
+    tolerance: 0
+  criterion: The STM+ construction is given only as an SVM on the STM features; which features
+    (the PCA inputs, or the STM's linear and quadratic filter responses) and the SVM settings are
+    open. Readings (a) the STM's filter responses w_k x_t and (u_m x_t)^2 as SVM inputs, with the
+    prediction the distance to the hyperplane, negative values set to zero, as for SI08 (Methods,
+    SI08); (b) the PCA-reduced windows. Mean AUC per dataset; reproduced when STM+ exceeds SI08
+    on exactly 3 datasets under a reading, partially on 2 or 4. Depends on the SI08
+    implementation (open detail 1).
+- id: fig3-correlation-decays-with-bin-width
+  statement: For all algorithms the correlation between inferred and true rates decreases as the
+    bin width becomes finer.
+  source: Results, Supervised learning sets benchmark, paragraph 5; Figure 3
+  quote: Not surprisingly, correlation decayed as a function of bin width for all algorithms
+  criterion: Inference at 100 Hz; evaluation at bin widths of 10, 20, 30, 40, 50, 100, 150, 200,
+    250, 300, 400 and 500 ms (the code's default factors; the Methods give 10 to 500 ms), mean
+    correlation per dataset. Reproduced when, for every algorithm run on every dataset, the mean
+    correlation at 10 ms is below that at 500 ms and the Spearman rank correlation between bin
+    width and mean correlation is positive; partially reproduced when this holds for most
+    algorithm and dataset pairs. Local non-monotonicity is reported, not judged.
+- id: fig3-stm-best-fine-bins
+  statement: The STM outperforms the other algorithms especially at small bin widths; on dataset 1
+    it reaches a mean correlation of 0.4 at bins of about 17 ms, where PP13 needs about 29 ms and
+    SI08 about 58 ms.
+  source: Results, Supervised learning sets benchmark, paragraph 5; Figure 3a; Figure S2
+  quote: However, the STM model performed better than the other algorithms in particular for small
+    bin widths, providing higher temporal resolution ( Fig. 3 ; also Suppl. Fig. 2 ). Consequently,
+    if the desired average correlation between inferred and true spike rates deemed acceptable was
+    0.4, our method was able to achieve that using time bins of ~17 ms, whereas competing methods
+    required ~29 and ~58 ms (PP13 and SI08, respectively; evaluated on dataset 1, Fig. 3a )
+  expected:
+  - quantity: bin width for mean correlation 0.4, STM, dataset 1
+    value: 17
+    tolerance: 1.7
+    unit: ms
+  - quantity: bin width for mean correlation 0.4, PP13, dataset 1
+    value: 29
+    tolerance: 2.9
+    unit: ms
+  - quantity: bin width for mean correlation 0.4, SI08, dataset 1
+    value: 58
+    tolerance: 5.8
+    unit: ms
+  criterion: Mean correlation over dataset 1 traces at the bin widths of
+    fig3-correlation-decays-with-bin-width. The bin width at which it reaches 0.4 is not computed
+    in the paper's text; readings (a) linear interpolation in bin width between the evaluated
+    widths; (b) interpolation in log bin width (Figure 3 axes not readable here). Bins of 17 and
+    29 ms are not whole multiples of 10 ms, so the crossing is necessarily interpolated. The
+    "in particular for small bin widths" part is judged on all four datasets; it holds when the
+    STM's lead over the best competitor at 10 ms is larger than at 500 ms on at least three.
+    Reproduced when the three widths match under a reading and the lead part holds. Depends on
+    open detail 1 for PP13 and SI08.
+  depends_on:
+  - fig3-correlation-decays-with-bin-width
+- id: fig3-vp10-fine-bins
+  statement: VP10 (fast-oopsi) performs similarly to the STM at coarse temporal resolution, but its
+    performance falls consistently on all datasets to the level of YF06 as the evaluation sampling
+    rate rises.
+  source: Results, Supervised learning sets benchmark, paragraph 5; Figure 3
+  quote: Interestingly, VP10 (‘fast-oopsi’) performed similar to our method for low sampling rates,
+    but its performance deteriorated consistently on all datasets to the performance level of VF06
+    with increasing sampling rates ( Fig. 3 )
+  criterion: The "VF06" of the quote is read as YF06, a typo. "Sampling rate" is read as the evaluation rate (the
+    inverse bin width), since inference always runs at 100 Hz (same paragraph 4). On each dataset,
+    with mean correlation per bin width, "similar" at low rates holds when, at 500 ms, the VP10
+    mean lies within the STM's 2 SEM interval (the paper's error bars, Loftus and Masson); "to
+    the level of YF06" holds when, at 10 ms, the VP10 mean lies within the YF06 2 SEM interval or
+    is closer to YF06 than to the STM. Reproduced when both hold on all four datasets; partially
+    on two or three. VP10 hyperparameters by cross-validation over a grid not listed (open
+    detail 1); YF06 needs an implementation the paper did not publish.
+  depends_on:
+  - fig3-correlation-decays-with-bin-width
+- id: fig4-nn-marginal-gain
+  statement: Replacing the STM by a two-hidden-layer neural network improves performance only
+    marginally.
+  source: Results, Supervised learning sets benchmark, paragraph 6; Figure 4; Figure S3
+  quote: To test this, we replaced the STM model by a neural network with two hidden layers, but
+    found that this change resulted in only marginal performance improvement ( Fig. 4 )
+  criterion: ML-NN as in Methods (rectified hidden layers of 10 and 5 units, or 5 and 3, output
+    exp; L-BFGS; 4 random initialisations geometrically averaged; same inputs as the STM), and the
+    STM, leave-one-cell-out on datasets 1 to 4, correlation and information gain at 40 ms.
+    "Marginal" has no threshold in the paper; readings (a) the paper's test (Methods, Statistical
+    analysis), a one-sided Wilcoxon signed rank test of the better model against the STM, finds
+    no significant ML-NN advantage (p >= 0.05) on any dataset; (b) the ML-NN mean exceeds the STM
+    mean by less than the STM's 2 SEM error bar on every dataset. Reproduced when both measures
+    meet a reading for both hidden-layer sizes, or for one size if the paper's choice is read as
+    either; the mean differences are reported.
+- id: fig4-stm-better-than-lnp
+  statement: The STM performs significantly better than a simple LNP model.
+  source: Results, Supervised learning sets benchmark, paragraph 6; Figure 4 legend
+  quote: We found that the STM model performed significantly better than the simple LNP model
+    ( Fig. 4 and Suppl. Fig. 3 )
+  criterion: LNP with exponential nonlinearity on the same inputs (Methods), leave-one-cell-out on
+    datasets 1 to 4, correlation and information gain at 40 ms. Test as in the Figure 4 legend, a
+    one-sided Wilcoxon signed rank test of STM against LNP per dataset, threshold p < 0.05.
+    Reproduced when the STM mean exceeds the LNP mean and the test is significant on all four
+    datasets for correlation and for information gain; partially when it holds on some. Which
+    datasets carry markers in Figure 4 is not readable here.
+- id: stm-insensitive-k-m
+  statement: The STM's performance is not particularly sensitive to the number of components K
+    and quadratic features M (K and M from 1 to 4, grid search on one dataset).
+  source: Methods, Supervised learning in flexible probabilistic models for spike inference,
+    paragraph 4
+  quote: The performance of the algorithm was not particularly sensitive to the choice of these
+    parameters (we evaluated K = 1, … 4 and M = 1, …, 4 in a grid search using one dataset)
+  criterion: The dataset of the grid search is not named; readings, each of datasets 1 to 4.
+    Leave-one-cell-out mean correlation at 40 ms for the 16 (K, M) pairs. "Not particularly
+    sensitive" has no threshold; readings (a) the range of the 16 means is smaller than the 2 SEM
+    error bar of the K = 3, M = 2 model; (b) no pair differs from K = 3, M = 2 by a one-sided
+    Wilcoxon signed rank test at p < 0.05. Reproduced when a reading holds on at least one
+    dataset; the result on every dataset is reported.
+- id: fig5a-training-set-saturation
+  statement: STM performance saturates with training sets of 5 to 10 cells on every dataset.
+  source: Results, Supervised learning sets benchmark, paragraph 7; Figure 5a; Figure S4a,b
+  quote: We tested the prediction performance of the STM model with training sets of various sizes
+    and found that it saturated between 5 and 10 cells for all datasets
+  criterion: How training sets of a given size are drawn is not given; reading, for each held-out
+    cell, random subsets of the other cells of the same dataset of each size from 1 to the
+    maximum, repeated over several draws (count not given; 10 is a standard choice), mean
+    correlation over held-out traces at 40 ms. "Saturated" has no threshold; readings (a) the
+    mean at 5 to 10 training cells is within the 2 SEM error bar of the full leave-one-out value;
+    (b) at least 90% of the gain from 1 cell to the full set is reached by 10 cells. Dataset 4 has
+    9 cells, so its largest training set is 8. Reproduced when a reading holds on all datasets;
+    partially on most. Relative information gain and AUC (Figure S4a,b) are reported.
+- id: fig5b-training-spikes-saturation
+  statement: Beyond about 10,000 spikes in the training set, STM predictions do not improve much.
+  source: Results, Supervised learning sets benchmark, paragraph 7; Figure 5b; Figure S4c,d
+  quote: In addition, we analyzed the training performance as a function of the number of spikes
+    used for training and found that beyond ~10.000 spikes in the training set predictions do not
+    improve much
+  expected:
+    quantity: training spikes at which performance saturates
+    value: 10000
+    tolerance: 1000
+  criterion: The training sets of fig5a-training-set-saturation, each placed at its spike count;
+    mean correlation as a function of training spikes. Readings as in
+    fig5a-training-set-saturation, with 10,000 spikes in place of 10 cells. The paper notes that
+    large training sets leave few spikes in the test set (Figure 5 legend), so the right end is
+    noisy. Reproduced when a reading holds on the datasets whose training sets exceed 10,000
+    spikes.
+  depends_on:
+  - fig5a-training-set-saturation
+- id: fig5cd-firing-rate-independence
+  statement: The STM's advantage is largely independent of a cell's firing rate within the range
+    of rates sampled.
+  source: Results, Supervised learning sets benchmark, paragraph 7; Figure 5c,d; Figure S4e
+  quote: Finally, the superior performance of the STM was largely independent of the firing rate
+    of the neuron within the limited range of firing rate in our sample of cells ( Fig. 5c,d and
+    Suppl. Fig. 4e )
+  criterion: Per trace, correlation and relative information gain at 40 ms against mean firing
+    rate, traces of datasets 1 to 4 pooled (Figure 5c legend, dots per trace). For each algorithm
+    a Gaussian process regression with a Gaussian (RBF) kernel, width by maximum likelihood
+    (scikit-learn; Methods, Statistical analysis); a noise term is not mentioned, and a white
+    noise kernel is the reading needed for noisy per-trace values. Reproduced when the STM's GP
+    mean is the highest of all algorithms over at least 90% of the sampled firing rate range for
+    correlation and for relative information gain; the range where it is not is reported. The
+    90% figure is this file's reading of "largely", none being given. In Figures 5b and 5c the
+    VP10 and VP09 hyperparameters are inferred by the algorithms themselves (Methods, VP10 and
+    VP09, which say Fig. 5b-c, read as 5c-d).
+- id: fig6-generalization
+  statement: Trained on three datasets and tested on the fourth, the STM still performs better
+    than the other algorithms, including on the GCaMP6 dataset when trained only on the three OGB-1
+    datasets.
+  source: Results, Generalization of performance to new datasets, paragraph 2; Figure 6b,c; Figure
+    S5a
+  quote: The STM algorithm still showed better performance than the other algorithms ( Fig. 6b,c
+    and Suppl. Fig. 5a ), including superior performance on the GCamp6 dataset when trained solely
+    on the three OGB datasets ( Fig. 6b,c )
+  criterion: For each of datasets 1 to 4, all algorithms trained (or their hyperparameters chosen)
+    on all cells of the other three and tested on every cell of the held-out one; correlation and
+    information gain at 40 ms. Algorithm subset per open detail 4. Reproduced when the STM has the
+    highest mean correlation and information gain on all four held-out datasets, dataset 3 among
+    them; partially when on dataset 3 and some others. The one-sided Wilcoxon signed rank test
+    against the next best competitor is reported per dataset; Figure S5a marks some AUC
+    comparisons not significant, and AUC is reported, not judged.
+- id: fig7de-awake-generalization
+  statement: The STM trained on all anesthetized and ex vivo data (75 traces from 70 cells)
+    performs better than or comparably to the other algorithms on the awake GCaMP6s data (15 traces
+    from 6 cells).
+  source: Results, Generalization of performance to new datasets, paragraph 3; Figure 7d,e;
+    Figure S5b
+  quote: Overall, the STM trained on all neurons recorded in anesthetized animals or ex-vivo retina
+    (n=75 traces from 70 cells) performed better than or comparable to the other algorithms on the
+    awake data recorded using GCamp6s (n=15 traces from 6 cells; Fig. 7d,e and Suppl. Fig. 5b )
+  criterion: Training on all traces of datasets 1 to 4, testing on dataset 5; algorithm subset per
+    open detail 4. "Better than or comparable" is judged per measure (correlation, information
+    gain) by the paper's test. Reproduced when no competitor has a higher mean that is
+    significantly above the STM by the one-sided Wilcoxon signed rank test at p < 0.05 (n = 15
+    traces), for both measures; not reproduced when one is. Means and tests are reported.
+- id: fig7f-motion-no-impairment
+  statement: In the awake data, splitting recordings into moving (410.1 s) and stationary
+    (2056.9 s) periods, the STM performs equally in both, with correlation 0.27 +- 0.03 against
+    0.27 +- 0.02 (mean +- SEM).
+  source: Results, Generalization of performance to new datasets, paragraph 3; Figure 7f
+  quote: In addition, when we split the data into parts with and without motion (410.1 s vs. 2056.9
+    s), we found that the STM model’s performance was not impaired during periods where the mouse
+    moved ( Fig. 7f , correlation 0.27±0.03 vs. 0.27± 0.02, mean ± SEM)
+  expected:
+  - quantity: moving time
+    value: 410.1
+    tolerance: 41
+    unit: s
+  - quantity: stationary time
+    value: 2056.9
+    tolerance: 205.7
+    unit: s
+  - quantity: STM correlation, moving periods
+    value: 0.27
+    tolerance: 0.03
+  - quantity: STM correlation, stationary periods
+    value: 0.27
+    tolerance: 0.02
+  criterion: Motion from ball velocity, moving where it reaches 0.5 cm/s, with at least 5 s before
+    and after each detection also moving (Supplementary Experimental Procedures, GCaMP6). STM
+    predictions as in fig7de-awake-generalization. Open readings for the correlation of a
+    discontinuous period set, (a) per trace over its concatenated moving (or stationary) 40 ms
+    bins; (b) per contiguous period, then averaged; and for the unit of the mean and SEM, (i)
+    traces, (ii) cells. A claim of absence; the paper reports no test, only mean +- SEM.
+    Reproduced when, under a reading, both means are within tolerance and the moving mean is not
+    below the stationary mean by more than the larger SEM; not reproduced when it is. Needs the
+    ball velocity; without it the claim is blocked.
+  depends_on:
+  - fig7de-awake-generalization
+- id: figs6-svoboda-on-par
+  statement: On three single-cell (high zoom) GCaMP datasets of the Svoboda lab, the STM, trained
+    on the other two and datasets 1 to 4, performs well and on a par with VP10 in all three
+    measures.
+  source: Results, Generalization of performance to new datasets, paragraph 4; Figure S6
+  quote: The STM algorithm performed well and on a par with VP10 regarding all three measures used
+    for evaluation ( Suppl. Fig. 6 )
+  data: elsewhere
+  where: The GENIE data of the Svoboda lab on crcns.org (Methods, Dataset from Svoboda lab; cited
+    as Svoboda 2014, no identifier given); by its description CRCNS cai-1, version to be pinned by
+    the author
+  criterion: GCaMP5 (9 cells), GCaMP6f (11) and GCaMP6s (9), with 2735, 4536 and 2123 spikes
+    (Methods). PCA keeps 99% of the variance for these data (Methods, Supervised learning). For
+    each of the three, the STM trained on the other two plus datasets 1 to 4 and tested on it;
+    VP10 with hyperparameters by cross-validation as elsewhere. "On a par" is judged by the paper's
+    test (Figure S6 legend). Reproduced when for each measure (correlation, information gain, AUC)
+    and dataset the one-sided Wilcoxon signed rank test between the better of the two and the
+    other is not significant at p < 0.05, or the STM is the better; partially when this fails on
+    a minority of the nine cases.
+- id: discussion-correlation-ceiling
+  statement: At 40 ms resolution the best correlation between inferred and real spike rates is
+    0.4 to 0.6 depending on the dataset, with substantial variability between cells.
+  source: Discussion, paragraph 4; Figure 5c,d
+  quote: Interestingly, our evaluation shows that the correlation between inferred and real spike
+    rates obtained at a temporal resolution of 40 ms is at best 0.4–0.6, depending on the dataset
+    with substantial variability between cells ( Fig. 5c–d )
+  expected:
+  - quantity: lowest per-dataset mean correlation of the best algorithm
+    value: 0.4
+    tolerance: 0.04
+  - quantity: highest per-dataset mean correlation of the best algorithm
+    value: 0.6
+    tolerance: 0.06
+  criterion: For each of datasets 1 to 4, the highest mean correlation over traces among the
+    algorithms at 40 ms with leave-one-cell-out (the Figure 2a values). Reproduced when every one
+    of the four values lies in 0.36 to 0.66 (the range widened by 10% of each bound); partially
+    when three do. The spread of per-trace correlations of the best algorithm is reported.
+  depends_on:
+  - fig2a-stm-best-correlation
+- id: fig8b-simulated-performance
+  statement: On data simulated from a simple biophysical model, algorithms built on that or a
+    similar generative model (PP13, VP10, YF06) perform well, as do OD13 and VP09, the weakest on
+    real data; the STM is among the best, and SI08 is not.
+  source: Results, Comparisons on artificial data, paragraph 1; Figure 8b
+  quote: Not surprisingly, we found that all algorithms based on this or a similar generative model
+    ( PP13 , VP10 , YF06 ) performed well. Interestingly, even the algorithms that performed least
+    well for the real data ( OD13 , VP09 ) showed good performance on the artificial data. The STM
+    model was among the top-performing algorithms, in contrast to the other supervised learning
+    algorithm ( SI08 )
+  criterion: Uses simulated data only, not the dataset. Simulation (Methods, Generation of
+    artificial data) of 20 traces at 100 Hz, spikes Poisson per bin at a rate drawn between 0 and
+    400 spikes/s per cell, calcium by an exponential kernel with gamma 0.98, fluorescence with a =
+    100, b = 1 and Poisson noise. Open details are the trace length; the rate distribution (read as uniform); how
+    a and b enter (reading, F = Poisson(a C + b) as the Methods' "adding Poisson noise", or the
+    Vogelstein et al. 2010 form F = a C + b plus Gaussian noise); whether 400 is per second (as
+    printed) or another unit. Same leave-one-out evaluation, correlation and information gain at
+    40 ms. "Good" and "top" are judged by rank of the mean correlation among the seven
+    algorithms; reproduced when the STM is in the top three, SI08 is ranked below the STM, and
+    PP13, VP10, YF06, OD13 and VP09 all rank above SI08. Depends on open detail 1.
+- id: fig8c-simulation-not-predictive
+  statement: Performance on simulated data does not predict performance on real data.
+  source: Results, Comparisons on artificial data, paragraph 1; Figure 8c; Discussion, paragraph 4
+  quote: A direct comparison of the performance on the simulated dataset and the experimental data
+    clearly illustrates that the former is not a good predictor of the latter ( Fig. 7c )
+  criterion: Per algorithm, mean correlation on the simulated data (fig8b-simulated-performance)
+    against mean correlation over all cells of datasets 1 to 4 (Figure 8c legend). The paper gives
+    no statistic; readings (a) the Spearman rank correlation across the algorithms is not
+    significant at p < 0.05; (b) the ranking reverses for at least the pairs the text names, OD13
+    and VP09 above SI08 on simulated data and below it on real data. Reproduced when both
+    readings hold; partially when one does. The "Fig. 7c" of the quote is Figure 8c (header).
+  depends_on:
+  - fig2a-stm-best-correlation
+  - fig8b-simulated-performance
