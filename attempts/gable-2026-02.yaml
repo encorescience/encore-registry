@@ -464,6 +464,34 @@ findings:
     why the events are missing.
   notebook: reproduce_gable_2026.ipynb
   output: finding-trials-without-events
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: The units' quality column holds the single value "good" for all 1,441 units of the 99
+    extracellular files, so it does not separate the high-quality units that the paper's selection
+    keeps ("Only high-quality units, as labeled in the original dataset") from others.
+  notebook: earlier_findings.ipynb
+  output: earlier-finding-quality
+  found: on_prompt
+- kind: format_error
+  about: data
+  severity: minor
+  statement: In the BehavioralEvents series of the 99 extracellular files, 140 photostimulation onsets
+    (in 29 files) have a NaN timestamp, and 126 sample, 121 delay, 130 GO and 41 photostimulation
+    events have a timestamp outside every trial, so these events cannot be placed in a trial.
+  notebook: earlier_findings.ipynb
+  output: earlier-finding-events
+  found: on_prompt
+- kind: format_error
+  about: data
+  severity: minor
+  statement: Ten units in four files store spike times out of order (seven in sub-214429 ses-20130806,
+    one each in sub-219030 ses-20130829, sub-219030 ses-20130831 and sub-219247 ses-20130920), and two
+    files hold spikes outside their units' observation intervals (10,895 in sub-214429 ses-20130806,
+    4,665 in sub-219031 ses-20131024).
+  notebook: earlier_findings.ipynb
+  output: earlier-finding-spike-times
+  found: on_prompt
 verifications:
 - date: '2026-12-13'
   kind: agent
@@ -988,3 +1016,124 @@ verifications:
       named cell. Critical is right; each of these spike trains holds another unit's spikes, unmarked
       in the files.
     response: Severity kept. No versions or fixed_in, as 0.220126.1905 is the only published version.
+reconciliation:
+  earlier: gable-2026-01
+  date: 2026-12-13
+  blind: true
+  findings:
+  - finding: 1
+    status: still_present
+    now: 1
+    note: Both report the same units stored twice with identical spike trains, 72 extra rows in 50 of
+      the 99 extracellular files; gable-2026-02 adds that each pair is a PT or IT unit and a copy
+      labelled Pyr.
+  - finding: 2
+    status: still_present
+    now: 6
+    note: Finding 6 of gable-2026-02 reports the same shortfall from the paper's 8 Sim1_KJ18-Cre and 3
+      Tlx_PL56-Cre mice and 20 sessions under every reading (at most 7 + 3 mice in 17 or 18 sessions
+      with the duplicates kept, 6 + 2 with each unit once), as part of its question to the authors.
+  - finding: 3
+    status: still_present
+    now: 3
+    note: Both find every trial labelled "audio delay" while the files' experiment description and the
+      paper describe a tactile task; gable-2026-02 counts 31,439 trials in the 99 files.
+  - finding: 4
+    status: still_present
+    now: 11
+    note: In earlier_findings.ipynb (cell earlier-finding-quality) all 1,441 units of version
+      0.220126.1905 hold the single quality label "good".
+  - finding: 5
+    status: still_present
+    now: 12
+    note: In earlier_findings.ipynb (cell earlier-finding-events) the counts are the earlier ones, 140
+      photostimulation onsets with a NaN timestamp and 126 sample, 121 delay, 130 GO and 41
+      photostimulation events outside every trial. Finding 10 of gable-2026-02, trials with no sample,
+      delay or GO event, is a different problem.
+  - finding: 6
+    status: still_present
+    now: 5
+    note: Finding 5 of gable-2026-02 reports the same 5.5 s observation intervals starting at each trial
+      and the parts of trials they leave without spikes. The earlier count of 574 trials with a sample
+      time and no observation interval is not restated there and was not checked separately.
+  - finding: 7
+    status: still_present
+    now: 13
+    note: In earlier_findings.ipynb (cell earlier-finding-spike-times) ten units in four files hold
+      spike times out of order, and sub-214429 ses-20130806 and sub-219031 ses-20131024 hold 10,895
+      and 4,665 spikes outside their units' observation intervals, as before.
+  - finding: 8
+    status: not_checked
+    note: This finding records no problem (severity none) but checks that passed, a shared clock of
+      spikes and events, the photostimulation onsets against the laser traces, and the same 158 assets
+      in the draft; pilot-20 no longer records such checks as findings. The blind attempt repeated the
+      clock check in its notebook and could not establish the clock in sub-210862 ses-20130626, where
+      decoding stayed below 0.6.
+  - finding: 9
+    status: still_present
+    now: 6
+    note: Both ask the authors which units, which session-wide rate, which trials and whether the units
+      stored twice entered the Figure S4 selection; gable-2026-02 also asks about the Ai32 crosses, the
+      sessions without a photostimulation record and the near-duplicate pairs of sub-219030
+      ses-20130829.
+  - finding: 10
+    status: still_present
+    now: 7
+    note: Both report that the paper's imaging data, behind 30 of its 34 claims, are not public, the
+      repository named under Code and data availability holding code that loads data from the lab's
+      servers.
+  - finding: 11
+    status: still_present
+    now: 2
+    note: Both report sessions of mice 210862 and 210863 that declare photostimulation but hold no laser
+      trace and no onsets; gable-2026-02 counts ten such files. The earlier finding's Ai32 crosses,
+      with no record and no optogenetics metadata, appear in gable-2026-02 only as a deviation of
+      figs4-session-selection.
+  outcomes:
+  - claim: figs4-lowest-couplers-correlated
+    earlier: blocked
+    cause: reading
+    choice: Whether the session-wide firing rate of the 18-unit filter is the rate over the whole
+      recording or within the windows from sample onset to GO + 2 s; the earlier attempt found no
+      defensible basis for either and blocked the claim, this attempt adopted the window rate.
+    note: Under matching readings the attempts agree, with the window rate 0.0548 (earlier, bba) and
+      0.0566 (here), both within 0.054 to 0.066 and reproduced, and with the whole-recording rate 0.0479
+      and 0.0496, both partially reproduced. The earlier attempt blocked the claim as
+      methods_underspecified because the outcome turns on that rate, while this attempt took the
+      window rate as an assumption from the Methods' use of "session-wide" for measures within the
+      analysed window.
+    confidence: high
+  - claim: figs4-high-couplers-correlated
+    earlier: blocked
+    cause: reading
+    choice: Whether early-lick and no-response trials enter the trial-specific activity; the earlier
+      attempt found no defensible basis and blocked the claim, this attempt kept only CL, CR, IL and IR
+      trials, as TSA is defined on them.
+    note: With units counted once, seven of the earlier attempt's eight readings give not reproduced and
+      only bab, with all trials, gives partially reproduced (0.012, 0.019 and 0.069); this attempt's
+      adopted reading, with the four trial types, gives 0.0051 (Holm p 0.28), 0.0187 and 0.0483, not
+      reproduced, as the earlier readings with the four types do. In both attempts the 71.43 to 85.71%
+      bin is below the paper's 0.06 under every reading (0.014 to 0.035 earlier, 0.0097 to 0.0479 here)
+      and no reading gives reproduced.
+    supports: not_reproduced
+    confidence: high
+  - claim: figs4-middle-couplers-not-correlated
+    earlier: blocked
+    cause: reading
+    choice: Whether early-lick and no-response trials enter, and whether the session-wide rate is taken
+      over the whole recording or within the analysed windows; the earlier attempt found no defensible
+      basis and blocked the claim, this attempt adopted the four trial types and the window rate.
+    note: With units counted once, the earlier readings with the four trial types (baa, bba) give
+      reproduced (smallest Holm p 0.54 under baa) and those with all trials give not reproduced (bin
+      14.29 to 28.57% 0.008, Holm p 0.041 and 0.020); this attempt's adopted reading, the counterpart of
+      bba, gives Holm p 0.29, 0.88 and 0.55, reproduced. The attempts agree under matching readings,
+      and this attempt's notes show that keeping the duplicates (0.0080, p 0.0057) or the
+      photostimulation trials would also make it not reproduced.
+    confidence: high
+  protocol: Between pilot-18 and pilot-20 the protocol changed only how findings are recorded. pilot-19
+    asks each critical or major finding about the data for the notebook and the tagged cell that show
+    it, and each finding for the versions it was seen in; pilot-20 no longer records a check that passed
+    as a finding (severity none). So gable-2026-02 names a cell for each finding about the data and
+    records no passing check, which is why earlier finding 8 has no counterpart; neither change bears on
+    an outcome, and no outcome differs because of them. docs/pilot-notes.md has no section for pilot-19
+    or pilot-20; these changes are read from docs/protocol.md and tools/entry.py.
