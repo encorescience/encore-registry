@@ -21,6 +21,12 @@ Where each parameter comes from:
   such sweeps (an assumption). The code's literal test, an experiment and a stim epoch present, is
   also run on a fixed one-in-three sample of the cells that have such a sweep (extract_cell,
   rec["literal"]).
+- Subthreshold minimum amplitude of the long squares: as the paper's split-half script computes it
+  (q1_split_half_long_square.py, main extraction): from the coarse long squares' stimulus_amplitude
+  when the sweep table has that column, else -100. IPFX 2.2.0's NWB readers give no such column, so
+  it is -100 in every file. IPFX's own default (extract_cell_long_square_features with no minimum,
+  as extract_data_set_features calls it) reads the column for a cell with coarse long squares and
+  fails; that default is also run on those cells (rec["default_lp"]).
 - extract_ok: 1 when at least one regime's extraction succeeded; this is how IPFX's own
   extract_data_set_features sets the cell state (failed only when every part failed). An
   assumption, as the script that ran IPFX on all cells is not in the paper's code.
@@ -437,6 +443,7 @@ def extract_cell(asset: dict, split_seed, do_split: bool = True, usable_window: 
             sub_min, _ = select_subthreshold_min_amplitude(clsq["stimulus_amplitude"])
         else:
             sub_min = -100
+        rec["coarse"] = {"n": 0 if clsq is None else len(clsq), "amp_col": "stimulus_amplitude" in ds.sweep_table}
         t1 = time.time()
         cf, ok = {}, {}
         # each regime alone, as IPFX's extract_data_set_features does: one failing does not stop the others
@@ -451,6 +458,14 @@ def extract_cell(asset: dict, split_seed, do_split: bool = True, usable_window: 
                 cf[key], ok[reg] = None, False
                 rec["fail_msg"][reg] = f"{type(exc).__name__}: {exc}"[:200]
         rec["state"] = ok
+        if rec["coarse"]["n"] and not rec["coarse"]["amp_col"]:
+            # IPFX's own default (no minimum given) reads the coarse long squares' stimulus_amplitude; elsewhere
+            # it takes the same minimum as above, so it is run only on these cells
+            try:
+                _, st_d = extract_cell_long_square_features(ds)
+                rec["default_lp"] = {"ok": not st_d["failed_fx"], "msg": str(st_d.get("fail_fx_message") or "")[:200]}
+            except Exception as exc:
+                rec["default_lp"] = {"ok": False, "msg": f"{type(exc).__name__}: {exc}"[:200]}
         rec["extract_ok"] = int(any(ok.values()))
         rec["features"] = pack_features(cf)
         rec["t_fx"] = time.time() - t1
