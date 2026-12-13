@@ -629,6 +629,57 @@ findings:
   statement: 'The paper says it analysed more than 50,000 neurons but not which units it counts. In the dataset the paper''s
     106 sessions hold 90,324 units with unit_quality good and 42,259 with classification good. Question for the authors: which
     label (and which sessions) the count uses, and how units without a CCF annotation in the files were assigned to areas.'
+- kind: other
+  about: data
+  severity: critical
+  found: on_prompt
+  notebook: earlier_findings.ipynb
+  output: earlier-finding-1
+  statement: In five sessions, SC011 (sub-440959) on 2019-02-24, 2019-02-25 and 2019-02-26 and SC022 (sub-442571) on
+    2019-02-27 and 2019-02-28, the DeepLabCut tracking holds 934 to 946 frames per trial video (median per session),
+    against 1864 to 1886 in the other eight sessions of the same two mice, although the trials last as long (median 4.83
+    to 4.90 s in all 13) and each trial video starts at its trial's start. The timestamps still advance 3.4 ms a frame.
+    As deposited, the tongue is visible (likelihood over 0.9) at 6.3 to 13.2% of the lick events, and at 48.4% at most
+    with the lick times shifted by any amount within 1 s; with each trial video's timestamps stretched by 2 from its first
+    frame it is visible at 99.95 to 100%. The tracking of these sessions is on a time base half as long as the trial
+    table's, and nothing in the files shows it, so any analysis of movement around task events in them comes out wrong.
+- kind: other
+  about: data
+  severity: major
+  found: on_prompt
+  notebook: earlier_findings.ipynb
+  output: earlier-finding-2
+  statement: In SC026 (sub-455219) on 2019-08-07 the tongue is visible at 59.7% of lick events, and no shift of the lick
+    times within 1 s does better. The tongue is visible at over 80% of the licks inside 214 trial videos and at under 30%
+    inside 117, and the file has 539 trial videos for 630 trials, so some videos are probably attached to the wrong trials.
+    The cause was not established. No other session with full-length trial videos has more than 4 trial videos that do
+    not match their licks.
+- kind: data_missing
+  about: data
+  severity: major
+  found: on_prompt
+  notebook: earlier_findings.ipynb
+  output: earlier-finding-3
+  statement: Tracking frames are missing for whole trials in two sessions, and the files do not say so. SC066 (sub-484676)
+    on 2021-04-13 has 7 trial videos (47.6 s of tracking) for 550 trials, so 347 of its 351 correct trials have no frame
+    at the go cue; SC065 (sub-484674) on 2021-05-05 has 412 trial videos for 660 trials and no frame at the go cue of 140
+    of its 354 correct trials.
+- kind: metadata_error
+  about: data
+  severity: minor
+  found: on_prompt
+  notebook: earlier_findings.ipynb
+  output: earlier-finding-5
+  statement: The tracking timestamps step by exactly 3.4 ms within a trial video (at least 99.97% of the intervals within
+    a microsecond of it in every file, and all of them in 170 of the 174 files), a frame rate of 294.1 Hz, where the paper
+    states 300 Hz video (and bins spikes with a stride of 3.4 ms). They look written from a nominal rate, not measured.
+- kind: selection_undocumented
+  about: paper
+  found: on_prompt
+  statement: The dataset holds 174 sessions of 28 mice; the authors' file for Figs. 6 and 7 (cal4cat-delay.pickle in their
+    deposit) names 106 sessions of 21 mice, and seven mice (SC011, SC013, SC015, SC016, SC017, SC022 and SC023, with 37
+    sessions) have none. The Methods say 28 mice, and the Results give 105 sessions for Fig. 2c-e and 106 for Fig. 6,
+    without saying which sessions were used or why the others were left out.
 verifications:
 - date: '2026-12-13'
   kind: agent
@@ -1377,3 +1428,64 @@ verifications:
       h for the session, about 108 h for the 34; the rate differs from run to run, 26.6 ms in the run the verifier read),
       and cell embeddings-available now prints the shapes of session_latents.pkl over all 106 sessions (1,696 arrays of 120
       by 112), which the notes cite.'
+reconciliation:
+  earlier: wang-2025-01
+  date: '2026-12-13'
+  blind: true
+  findings:
+  - finding: 1
+    status: still_present
+    now: 8
+    note: The five sessions of SC011 and SC022 still hold 934 to 946 frames per trial video against 1864 to 1886 in the
+      other eight of the two mice, and the tongue is visible at 6.3 to 13.2% of lick events as deposited and 99.95 to 100%
+      with the timestamps stretched by 2 (earlier_findings.ipynb, cell earlier-finding-1). The clock check of wang-2025-02
+      covered only the authors' 106 sessions, which include none of the five.
+  - finding: 2
+    status: still_present
+    now: 9
+    note: SC026_080719 still has 539 trial videos for 630 trials, with the tongue visible at 59.7% of lick events, 214 trial
+      videos matching the licks and 117 not (earlier_findings.ipynb, cell earlier-finding-2). The session is not among the
+      authors' 106, the only sessions the clock check of wang-2025-02 covered.
+  - finding: 3
+    status: still_present
+    now: 10
+    note: SC066_041321 still has 7 trial videos (47.6 s of tracking) for 550 trials, and SC065_050521 has no frame at the
+      go cue of 140 of its 354 correct trials (earlier_findings.ipynb, cell earlier-finding-3). Neither is among the
+      authors' 106 sessions, the only ones whose tracking wang-2025-02 analysed.
+  - finding: 4
+    status: still_present
+    now: 1
+    note: Finding 1 of wang-2025-02 reports the same gap, no video in 0.230822.0128 and video in 0.231012.2129 for 71 sessions,
+      34 of the paper's 106, with 72 having none in any version. The missing per-frame embeddings are stated in its blocked
+      outcomes (cell embeddings-available), not in a finding.
+  - finding: 5
+    status: still_present
+    now: 11
+    note: Within a trial video the median interval is 3.400001 ms in every file and at least 99.97% of intervals are within
+      a microsecond of 3.4 ms, 294.1 Hz against the paper's 300 Hz (earlier_findings.ipynb, cell earlier-finding-5).
+      wang-2025-02 printed the 3.4 ms interval in its clock check but did not report it.
+  - finding: 6
+    status: still_present
+    now: 2
+    note: Finding 2 of wang-2025-02 reports the same split, anno_name filled only for units whose classification is good (and
+      the one session where it is NaN) and empty for all 200,922 unlabelled units, and that classification and unit_quality
+      are different labels; its finding 7 asks which label the paper's count uses.
+  - finding: 7
+    status: still_present
+    now: 12
+    note: The authors' file still names 106 sessions of 21 mice of the dataset's 174 sessions of 28 mice, with SC011, SC013,
+      SC015, SC016, SC017, SC022 and SC023 absent (earlier_findings.ipynb, cell earlier-finding-7). wang-2025-02 uses the 106
+      sessions and reports their trial selection (finding 5), not the session selection.
+  - finding: 8
+    status: still_present
+    now: 6
+    note: Finding 6 of wang-2025-02 asks the same questions on the undescribed Fig. 6 choice decoder (classifier, frames,
+      penalty, pooled or fold-averaged AUC), with scores of 7.80 for fold-averaged and 13.68 for pooled AUCs against the paper's
+      12.57, where the earlier finding gave 6.4 to 6.8 and 7.6 to 7.9.
+  outcomes: []
+  protocol: wang-2025-01 followed pilot-18 and wang-2025-02 pilot-20. docs/pilot-notes.md has no section after pilot-14, so
+    the changes are read from docs/protocol.md. From pilot-19 a finding about the data names the notebook and cell that show
+    it and the versions it was seen in, and wang-2025-02's data findings carry these where the earlier ones carry none.
+    From pilot-20 a check that passed is no longer recorded as a finding rated none; the earlier record has no such finding,
+    so this removed nothing from the comparison. Neither change touches the claims or how outcomes are judged, and the
+    three tested claims have the same outcomes in both attempts.
