@@ -1,0 +1,38 @@
+# Questions from attempt mayama-2025-01 (author revision after verifier round 1, 2026-12-12) about
+# the claims file claims/mayama-2025.yaml. Each is asked under docs/protocol.md, "Hand over for
+# verification", on a point the verifier reported. The attempt applied the criteria as written.
+dandiset: "001611"
+paper: doi:10.48550/arxiv.2510.04084
+questions:
+- claim: preferring-electrode-counts
+  asked: 2026-12-12
+  question: The criterion defines non-preferring or inactive electrodes as the recorded electrodes
+    that are not preferring and says the three counts add to about 993, "the number recorded". The
+    paper says that up to 992 electrodes were recorded, excluding the 32 stimulation electrodes.
+    Should the total be the recorded electrodes only (at most 992), so that the 32 stimulation
+    electrodes are not counted as non-preferring or inactive?
+  passage: Results, Perceptual inference by neuronal networks, paragraph 1, "32 stimulation channels
+    and ≤992 recording channels"; Methods 5.2, "subsequent recordings were obtained from up to 992
+    electrodes, excluding these 32 stimulation electrodes"; Methods 5.3, paragraph 2, "352.0 ±
+    359.3, 353.1 ± 347.5, and 287.7 ± 311.0".
+  why: The dandiset holds on average 960.9 recorded electrodes per experiment. With the paper's rule
+    for preferring electrodes (the code's, reading b of M2) the non-preferring or inactive count is
+    287.7 only when the 32 stimulation electrodes are added to the total (992.9); over the recorded
+    electrodes alone it is 255.7, outside the tolerance of 28.8, and the claim would be partially
+    reproduced at best. The 287.7 of the paper appears to count the stimulation electrodes, which
+    is a point about the paper; the claims file's "about 993, the number recorded" reads that total
+    as the recorded electrodes.
+- claim: preferring-electrode-counts
+  asked: 2026-12-12
+  question: M2 names reading (a), the rule of Methods 5.3, as the main reading because the Methods
+    come first, and reading (b), the code's extra condition (drop electrodes whose mean response is
+    0 in any session), as a variant. Should reading (b) be the main one, or the only one, for the
+    claims whose numbers the paper made with the code?
+  passage: Methods 5.3, paragraph 2 (the rule by the sign of the mean (1,0) minus (0,1) response,
+    and the counts 352.0, 353.1 and 287.7); Fig2c-d.py of the paper's code at commit 17fdaeeb,
+    lines 42 to 49.
+  why: The link claim shows that the paper's numbers were made with reading (b). Under (b) the Source
+    Data of all 27 experiments are recomputed to rounding; under (a) only 4 agree. Under reading (a)
+    the counts are 470.7 and 489.9 (outside tolerance) and the (0,1) test of
+    fig3e-source-specific-surprise gives k = 1,363, p = 0.63, so two outcomes depend on which
+    reading is main. The attempt adopted (b) for fig3e-source-specific-surprise as an assumption.
