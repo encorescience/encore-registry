@@ -45,11 +45,15 @@ Where each parameter comes from:
   ``"sensor_on_control"`` is reading (a) of the header, ``"control_on_sensor"`` reading (b).
 - Offset selection (``run_events``, ``require_quiet_after``): runs followed by 20 s without running,
   for offset traces that test a return to baseline (assumption; the paper's separate onset and
-  offset counts imply such a selection, see the notebook).
+  offset counts fit such a selection, though Figure 2D's bin counts give a lower ratio; see the
+  notebook).
 - Deconvolution (supp5): Wiener deconvolution of NE with the lambda rule of reference 23
-  (``wiener_lambda``); axon traces by CaImAn's OASIS method with an AR(1) model on the unfiltered
+  (``wiener_lambda``), in place of the claims file's centre at the value that minimizes ringing,
+  for which no rule is given (assumption); axon traces by a reimplementation of CaImAn's
+  constrained_foopsi with OASIS and an AR(1) model, not CaImAn itself, on the unfiltered
   native-rate dF/F (``constrained_foopsi_ar1``), then a 1 Hz low-pass (Methods, "Deconvolution").
 """
+import hashlib
 import io
 import json
 import urllib.request
@@ -195,6 +199,9 @@ def reduce_session(raw):
     out["raw_head"] = {k: s["F"][:3000] for k, s in raw["series"].items()}
     out["n_frames"] = {k: len(s["F"]) for k, s in raw["series"].items()}
     out["frame_dt"] = {k: float(np.median(np.diff(s["t"]))) for k, s in raw["series"].items()}
+    # digest of each whole raw series, so that duplicates are compared over every sample
+    out["raw_sha1"] = {k: hashlib.sha1(np.ascontiguousarray(s["F"]).tobytes()).hexdigest()
+                       for k, s in raw["series"].items()}
     for name, s in raw["series"].items():
         dff, base, _ = preprocess(s["t"], s["F"], grid)
         out["dff"][name] = dff
@@ -215,6 +222,8 @@ def reduce_session(raw):
     out["pred"] = {k: _interp(t, x, grid) for k, (t, x) in raw["pred"].items()}
     out["fluo_span"] = (float(s0["t"][0]), float(s0["t"][-1]))
     out["tread_span"] = (float(np.nanmin(tt)), float(np.nanmax(tt)))
+    out["pupil_span"] = ((float(np.nanmin(raw["pupil"][0])), float(np.nanmax(raw["pupil"][0])))
+                         if raw["pupil"] is not None else None)
     out["n_tread_nan_t"] = int(np.isnan(tt).sum())
     out["pred_span"] = ({k: (float(t[0]), float(t[-1])) for k, (t, x) in raw["pred"].items()})
     return out
