@@ -132,15 +132,27 @@ def align(ttl1, ttl2, cue_times, rate_guess):
     return out
 
 
-def dff(f470, f405, reading="a"):
+def light_off(f470, frac=0.1):
+    """Samples where the 470 nm channel is near 0: below frac times the session median [standard;
+    the notebook shows these are runs at the end of a session, the light off, and isolated zero
+    samples]. Returns a boolean mask."""
+    med = np.nanmedian(f470)
+    return np.isfinite(f470) & (f470 < frac * med)
+
+
+def dff(f470, f405, reading="a", exclude=None):
     """Motion-corrected dF/F of the 470 nm signal (Methods: "regressing out the isosbestic
     control signal (405 nm) and computing dF/F") [paper]. The formula is open [criterion]:
     (a) least-squares fit of 405 to 470 over the session, dF/F = (470 - fit) / fit;
     (b) dF/F of each channel against its own session mean, then the least-squares fitted 405
         dF/F subtracted from the 470 dF/F.
     No filtering is named, so none is applied [criterion]. Non-finite samples stay NaN.
+    exclude: a mask of samples left out of the fit and the means and set to NaN (the light-off
+    samples, a variant the notebook shows); None keeps every finite sample, as read.
     """
     ok = np.isfinite(f470) & np.isfinite(f405)
+    if exclude is not None:
+        ok &= ~exclude
     out = np.full(f470.shape, np.nan)
     if reading == "a":
         p = np.polyfit(f405[ok], f470[ok], 1)
@@ -237,10 +249,31 @@ def load_session(asset_id, readings=("a", "b")):
     hd["range405"] = (float(np.nanmin(arr["405"])), float(np.nanmax(arr["405"])))
     tt["lick_rate"] = lick_rates(hd["codes"], hd["event_times"], tt.cue.values)
     hd["trials"] = tt
+    off = light_off(arr["470"])
+    run = np.flatnonzero(~off[::-1])
+    hd["light_off_samples"] = int(off.sum())
+    hd["light_off_end_samples"] = int(run[0]) if len(run) else len(off)  # length of the run at the end
     if np.isfinite(al["a"]):
         t = (np.arange(len(arr["470"])) - al["b"]) / al["a"]
         x = {r: dff(arr["470"], arr["405"], r) for r in readings}
         hd["bins"] = {r: reward_locked_bins(t, x[r], tt) for r in readings}
+        # variant: the light-off samples left out of the dF/F fit and set to NaN [notebook]
+        for r in readings:
+            hd["bins"][r + "x"] = (reward_locked_bins(t, dff(arr["470"], arr["405"], r, off), tt)
+                                   if off.any() else hd["bins"][r])
+        hd["light_off_end_s"] = hd["light_off_end_samples"] / al["a"]
+        hd["last_event_to_end_s"] = float(t[-1] - hd["event_times"].max())
+        # mean dF/F (reading a, light-off samples excluded) inside the trial windows, cue to 3 s
+        # after reward, and outside them, from the first cue to the last [notebook, verifier]
+        xa = dff(arr["470"], arr["405"], readings[0], off)
+        inside = np.zeros(len(t), bool)
+        for c, r in zip(tt.cue.values, tt.reward.values):
+            end = (r if np.isfinite(r) else c + 9.0) + 3.0
+            i0, i1 = np.searchsorted(t, [c, end])
+            inside[i0:i1] = True
+        span = (t >= tt.cue.values[0]) & (t <= tt.cue.values[-1])
+        hd["window_means"] = dict(session=float(np.nanmean(xa)), inside=float(np.nanmean(xa[span & inside])),
+                                  outside=float(np.nanmean(xa[span & ~inside])))
         # clock check [standard]: cue response (mean dF/F 0 to 1 s after the cue minus the 1 s
         # before), with the cue times shifted by -20 to +20 s, on the TTL-aligned clock and on
         # the files' own time base (sample / rate from 0, with the factor of 1000 removed)
@@ -295,6 +328,24 @@ def session_table(sessions):
     return d.sort_values(["subject", "day"]).reset_index(drop=True)
 
 
+def tonic_trials(s, corr="a", iti="a", obs="a"):
+    """The kept second-half bins of tonic_measure, one row per trial and bin (trial, k, mean)."""
+    tt, b = s["trials"], s["bins"][corr]
+    lim = tt["iti_" + iti]
+    sel = tt.index[(lim >= MIN_ITI) & tt.reward.notna()]
+    b = b[b.trial.isin(sel)].copy()
+    if b.empty:
+        return b
+    if obs == "a":
+        cnt = b.groupby("k").trial.nunique()
+        b = b[b.k.isin(cnt.index[cnt >= MIN_OBS])]
+    else:
+        b = b[b.n >= MIN_OBS]
+    # midpoint relative to reward
+    mid = (lim / 2) if iti == "a" else (tt.cue + lim / 2 - tt.reward)
+    return b[b.k * BIN >= mid.reindex(b.trial).values]
+
+
 def tonic_measure(s, corr="a", iti="a", obs="a"):
     """Per-session tonic dF/F: mean over the 1-s reward-locked bins from the midpoint of the
     ITI to 1 s before the next cue, in trials with ITI >= 30 s [paper, Methods, Floeder].
@@ -305,22 +356,12 @@ def tonic_measure(s, corr="a", iti="a", obs="a"):
     fewer than 20 are dropped) or (b) the samples in a trial's bin (bins of under 20 samples
     are dropped). A bin is in the second half when its start is at or after the midpoint
     [standard]. The measure is the mean over the kept trial bins.
+    corr may also be "ax" or "bx", the readings with the light-off samples excluded.
     Returns (measure, number of trials, number of trial bins).
     """
-    tt, b = s["trials"], s["bins"][corr]
-    lim = tt["iti_" + iti]
-    sel = tt.index[(lim >= MIN_ITI) & tt.reward.notna()]
-    b = b[b.trial.isin(sel)].copy()
+    b = tonic_trials(s, corr, iti, obs)
     if b.empty:
         return np.nan, 0, 0
-    if obs == "a":
-        cnt = b.groupby("k").trial.nunique()
-        b = b[b.k.isin(cnt.index[cnt >= MIN_OBS])]
-    else:
-        b = b[b.n >= MIN_OBS]
-    # midpoint relative to reward
-    mid = (lim / 2) if iti == "a" else (tt.cue + lim / 2 - tt.reward)
-    b = b[b.k * BIN >= mid.reindex(b.trial).values]
     return (float(b["mean"].mean()) if len(b) else np.nan), int(b.trial.nunique()), len(b)
 
 
@@ -343,7 +384,8 @@ def last_bin(s, corr="a", obs="a"):
 def lme_trend(df, y, x):
     """Linear mixed-effects model y ~ x with random intercepts and slopes per subject [paper,
     Methods, Floeder: "linear mixed-effects models with random intercepts and slopes per
-    subject"], fitted by REML with statsmodels' default optimiser [standard]. Also the two
+    subject"], fitted by REML with statsmodels' default optimiser, others where it fails (below)
+    [standard]. Also the two
     readings of the printed r [criterion]: Pearson r over all subject-session values pooled,
     and after removing each subject's means. Returns a dict."""
     import statsmodels.formula.api as smf
@@ -354,15 +396,25 @@ def lme_trend(df, y, x):
     # the slope is converted back to the original units and its p-value is unchanged [standard]
     sx, sy = df.x.std(), df.y.std()
     z = pd.DataFrame(dict(x=(df.x - df.x.mean()) / sx, y=(df.y - df.y.mean()) / sy, subject=df.subject))
+    # a fit that does not converge with the default optimiser, or gives no p-value, is tried
+    # again with others, and the first that converges with a p-value is kept; when none does, the
+    # default fit is reported as it is. optimiser names which [standard]
+    fits = []
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        try:
-            m = smf.mixedlm("y ~ x", z, groups=z.subject, re_formula="~x").fit(reml=True)
-            slope, p, conv = m.params["x"] * sy / sx, m.pvalues["x"], bool(m.converged)
-        except Exception as e:  # reported in the notebook
-            slope, p, conv = np.nan, np.nan, f"failed: {e}"
+        for method in ("default", "lbfgs", "powell", "nm"):
+            try:
+                kw = {} if method == "default" else dict(method=method)
+                m = smf.mixedlm("y ~ x", z, groups=z.subject, re_formula="~x").fit(reml=True, **kw)
+                fits.append((m.params["x"] * sy / sx, m.pvalues["x"], bool(m.converged), method))
+            except Exception as e:  # reported in the notebook
+                fits.append((np.nan, np.nan, f"failed: {e}", method))
+            if fits[-1][2] is True and np.isfinite(fits[-1][1]):
+                break
+    good = [f for f in fits if f[2] is True and np.isfinite(f[1])]
+    slope, p, conv, used = good[0] if good else fits[0]
     r_pooled, p_pooled = stats.pearsonr(df.x, df.y)
     dm = df.groupby("subject")[["x", "y"]].transform(lambda v: v - v.mean())
     r_within = stats.pearsonr(dm.x, dm.y)[0]
-    return dict(slope=slope, p=p, converged=conv, r_pooled=r_pooled, p_pooled=p_pooled,
+    return dict(slope=slope, p=p, converged=conv, optimiser=used, r_pooled=r_pooled, p_pooled=p_pooled,
                 r_within=r_within, n_sessions=len(df), n_subjects=df.subject.nunique())

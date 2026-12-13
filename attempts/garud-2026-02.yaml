@@ -65,7 +65,16 @@ outcomes:
     readings, above zero in at most 1 of 18 mice. The short-ITI reward-locked trace is 0.018 in the first second
     after reward and below zero from 1 to 2 s on (-0.0064 to -0.0099). The reward response is slowly decaying only in
     the sense that the trace stays below the session mean to the next cue, which the criterion's baseline of zero
-    does not count as unresolved.
+    does not count as unresolved. Zero is the session's mean dF/F under both formulas. The trial windows (cue to
+    3 s after reward) average 0.020 in long sessions and 0.004 in short, the rest of the session -0.0043 and
+    -0.0068, and the long-ITI measure (aaa, -0.0045) does not differ from the session's mean outside the trial
+    windows (paired t(17) = -1.06, p = 0.30). The long-ITI reward-locked trace is near zero 3 to 10 s after
+    reward (-0.0014 to 0.0024) and falls to -0.0042 at 30 s and -0.0052 at 50 s. So the dip below zero that the
+    criterion tests is largely set by the normalisation, while a fall over the long ITI is seen; a reader is asked
+    whether the claims file's baseline of zero is the paper's (questions/garud-2026.yaml). With the light-off
+    samples (two sessions ending with about 23 s near 0, five with 1 to 118 isolated samples) left out of dF/F,
+    the long-ITI measure is below zero in 18 of 18 mice under all eight readings, t(17) from -11.3 to -13.2; at
+    most 9 sessions change, by at most 0.001.
   deviations:
   - The photometry is put on the event clock by fitting photometry sample index to cue time over the rising edges of
     the ttl2 channel (one per cue, 8 s long); the files' own time base is off (findings). Residual SD 1.8 to 16 ms
@@ -73,31 +82,35 @@ outcomes:
   - A 1-s bin is in the second half of the ITI when its start is at or after the midpoint, and the session measure
     is the mean over the kept bins of the selected trials. A standard choice that the paper does not state.
 - claim: fig4d-dip-deepens-with-training
-  outcome: not_reproduced
-  assumed: true
+  outcome: partially_reproduced
   notebook: reproduce_garud_2026.ipynb
   output: claim:fig4d-dip-deepens-with-training
-  measured: -0.134
-  notes: Under the adopted reading (dF/F formula a, ITI from reward to the next cue, an observation a trial in the
-    20-observation rule) the fixed slope of the mixed model is negative but not significant, p = 0.64 with session
-    number among all sessions and p = 0.47 among long sessions; r is -0.134 pooled and -0.283 within subject (the
-    latter inside -0.29 +/- 0.029). The slope is negative under all 16 readings and reaches p < 0.05 under 8 of them,
-    with the ITI from cue to next cue and observations counted as trials (p = 0.0076 to 0.047), or observations
-    counted as samples with session number among long sessions (p = 0.023 to 0.024); r is out of tolerance in each
-    of these (-0.11 to -0.37), so they would be partially reproduced. No reading reaches p < 0.001. All 16 models
-    converged. In the 9 dLight-ramp2 mice alone the slope is significant (reading aaa, p = 0.0005, r = -0.32 pooled);
-    in the 9 FP mice it is not (p = 0.88, r = -0.04). Question for the paper's authors, as a methods_unavailable
-    finding.
+  measured: -0.145
+  notes: The fixed slope of the mixed model on session number is negative under all 16 readings and reaches
+    p < 0.05 under 8 of them, with the ITI from cue to next cue and observations counted as trials
+    (p = 0.0076 to 0.047), or observations counted as samples with session number among long sessions
+    (p = 0.023 to 0.024); r is out of tolerance in each of these (pooled -0.11 to -0.15, within subject -0.20
+    to -0.37). No reading reaches p < 0.001. The criterion counts a result under one reading, so the claim is
+    partially reproduced; measured is the pooled r of the first reading in the criterion's order that meets
+    it (dF/F a, ITI from reward, observations as samples, session number among long sessions, p = 0.024).
+    With the ITI from reward and an observation a trial (aaa), p = 0.64 (session number among all sessions)
+    and 0.47 (among long sessions); r is -0.134 pooled and -0.283 within subject, the latter inside -0.29 +/-
+    0.029. All 16 models converged. Variants that the criterion does not name (shown in the notebook, not
+    deciding the outcome) give no reading with p < 0.001 and r in tolerance over the 18 mice; light-off
+    samples left out of dF/F, 8 of 16 at p < 0.05, none at p < 0.001; session number by start time or by
+    calendar day, 8 of 16 at p < 0.05, none at p < 0.001; without dLight-ramp2-F4, 6 of 16 at p < 0.05. The
+    trend comes from the 9 dLight-ramp2 mice, which alone give p < 0.05 under 16 of 16 readings, p < 0.001
+    under 10, and p < 0.001 with r in tolerance under 4 (aaa, p = 0.00045, r = -0.315 pooled); the 9 FP mice
+    alone give p = 0.88 (aaa) and 0.81 (aba). A trial-level model (each trial's late-ITI mean regressed on
+    session number) gives p < 0.05 under 10 of 16 readings and p < 0.001 under 2 (aaa and baa, session
+    number among all sessions, p = 0.00075 and 0.00071), with trial-level r of -0.03 to -0.06 pooled; the
+    paper says the measure is per session. The paper's selection, numbering or model may differ from all
+    the readings run here; question for the paper's authors, as a methods_unavailable finding.
   deviations:
-  - "Assumed: the ITI of a trial runs from the reward to the next cue, and an observation in the rule that drops
-    bins with fewer than 20 is a trial contributing to the bin. The Methods bin the signal locked to reward and cut
-    each trial 1 s before the next cue, and take the second half of the ITI 'from the midpoint to 1s before the
-    next cue', so the ITI is read on the reward-locked trace; the task's own ITI (taskParameters meanITI) starts
-    at trial end, 3 s after the reward, not at the cue. The drop rule follows the truncation, which leaves late bins
-    with few trials, so a trial is read as the observation. The other readings are shown and give partially
-    reproduced in 8 of 16."
   - The mixed model is fitted by REML on standardised session number and tonic measure, with the slope converted
-    back; a standard choice that leaves p unchanged and lets every fit converge.
+    back; a standard choice that leaves p unchanged. A fit that does not converge, or gives no p-value, with
+    statsmodels' default optimiser is refitted with lbfgs, powell or Nelder-Mead; all 16 fits behind the outcome
+    converged with the default.
   - Two duplicated files are counted once, so session numbers in dLight-ramp2-F2 and F4 skip the missing recording.
 - claim: fig4c-lick-rate-rises-with-training
   outcome: reproduced
@@ -250,7 +263,7 @@ findings:
   severity: minor
   statement: Two different recordings of sub-JF-dLight-ramp2-F4, Day20 and Day22, have the same session start time
     (2024-09-16T13:57:58-07:00), and the mouse has no Day21 file, so at least one start time is wrong and the day of
-    one recording is uncertain.
+    one recording is uncertain. In the cohort's other mice Day20 is dated 2024-09-16 and Day22 2024-09-18.
   notebook: reproduce_garud_2026.ipynb
   output: finding-shared-start-time
   versions:
@@ -293,11 +306,217 @@ findings:
   statement: "Question for the authors: for the tonic dip of Figure 4B and D, from where is a trial's ITI measured
     (reward to next cue, or cue to next cue), and is an 'observation' in the rule that drops bins with fewer than 20
     a trial contributing to the bin or a photometry sample? How was dF/F formed from the 405 nm regression, and was
-    session number counted over all sessions or over long-ITI sessions? The trend of Figure 4D is significant
-    (p < 0.05, never p < 0.001) under 8 of 16 readings of these details and not under the others; with the ITI
-    from reward and a trial as the observation, p = 0.64 and 0.47."
+    session number counted over all sessions or over long-ITI sessions? Was the model fitted
+    to per-session or per-trial values, and on all 18 mice? The trend of Figure 4D is significant (p < 0.05, never
+    p < 0.001) under 8 of 16 readings of these details and not under the others; with the ITI from reward and a
+    trial as the observation, p = 0.64 and 0.47. It reaches p < 0.001 only in the dLight-ramp2 mice alone, or in a
+    trial-level model (p = 0.00075)."
   notebook: reproduce_garud_2026.ipynb
   output: claim:fig4d-dip-deepens-with-training
 - kind: methods_unavailable
   statement: The Code Availability gives https://osf.io/g3e2d/, but the project is not public; the OSF API answered
     401 (authentication required) on 2026-12-13, so no method detail could be settled from the code.
+verifications:
+- date: '2026-12-13'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The first executed notebook with the conclusion cells and the summary removed, the helper module
+    and the claims file, with the paper's full text. The verifier checked the DANDI subject list and the
+    Mendeley file list for the blocked claims and tested trial_table, lick_rates, reward_locked_bins,
+    tonic_measure, last_bin, dff and align on synthetic inputs. Its report is
+    transcripts/garud-2026/verifier-1-report.md.
+  results:
+  - claim: floeder-subjects-sessions
+    agrees: true
+    outcome: reproduced
+    reason: 18 mice have photometry and events, each has 16 to 24 sessions, and both classes occur in every
+      mouse. The class medians match neither of the paper's sets under one definition (cue to next cue 16.5 s
+      short and 54.1 s long, reward to next cue 7.5 s and 45.2 s); the Results' "~8 / ~55" and the Methods'
+      "~15 / ~45" each mix the two definitions. The statement says sessions alternate "across days", but the
+      conditions come in blocks (8 long, 8 short, then 8 long in the ramp2 mice); the criterion only asks
+      that both classes occur, so the outcome stands, but the claims file did not test the alternation it
+      states. Two different ramp2-F4 recordings share one start time, and both are kept without a check that
+      their day labels are right, which could shift session numbering by one in that mouse.
+    response: No change of outcome. The blocks are already in the notes and in a paper finding (the Methods'
+      "alternating ... across days" against the blocks); the criterion is not changed, and as the paper's own
+      statement is what the claim says, no question for a reader was added. For ramp2-F4 the notebook now prints
+      the session dates of days 17 to 24 in every ramp2 mouse (Day20 and Day22 of F4 are both dated 2024-09-16,
+      the date of Day20 in the other mice), shows that ranking sessions by start time gives the day order in
+      every mouse, and gives the fig4d fits without F4 and with session number by start time and by calendar
+      day; none changes the fig4d outcome. The finding on the shared start time now gives the cohort's dates.
+  - claim: fig4a-lick-short-above-long
+    agrees: true
+    outcome: reproduced
+    reason: Short 2.39 vs long 1.60 licks/s, short higher in 16 of 18 mice, t(17) = 4.15, p = 0.00067 (reading a)
+      and 0.00068 (reading b).
+    response: No change.
+  - claim: fig4b-long-iti-dip-below-baseline
+    agrees: true
+    outcome: partially_reproduced
+    reason: The long-ITI tonic measure is below zero in all 8 readings, 18 of 18 mice each time, t from -11.4 to
+      -13.2, p < 1e-8; the short-ITI last bin is below zero in all 4 readings, so the short-ITI part fails. Both
+      dF/F formulas reference dF/F to the whole session, so a session averages to about 0 and, if cue and reward
+      responses are positive, the late ITI lands below zero almost by construction; the short-ITI late trace is
+      more negative than the long-ITI measure. The long-ITI "dip" passes the criterion but is weak evidence of a
+      dip below a meaningful baseline, a weakness of the claims file's reading, not a coding error. A few
+      sessions end with about 23 s of light-off values near 0 that stay in the session-wide fit and means; the
+      notebook neither counts these sessions nor tests their effect. 60 of 358 sessions do not peak at shift 0 or
+      +9 s on the aligned clock, and they are not examined; alignment otherwise looks sound (every cue matched,
+      residual about 2.6 ms, ttl2 pulses of 8.00 s).
+    response: No change of outcome. Added the outputs the verifier asked for; the per-session mean dF/F inside the
+      trial windows (0.020 long, 0.004 short) and outside them (-0.0043, -0.0068), the long-ITI measure against
+      the session's mean outside the trial windows (-0.0045 against -0.0043, paired p = 0.30), and the long-ITI
+      reward-locked trace (near zero 3 to 10 s after reward, -0.0042 at 30 s, -0.0052 at 50 s). The conclusion
+      and the notes now say that the dip below zero is largely set by the normalisation, and the baseline
+      reading is asked of a reader in questions/garud-2026.yaml. The light-off samples are now counted (two
+      sessions with about 23 s at the end, five with 1 to 118 isolated samples) and the long-ITI measure is
+      recomputed with them left out of dF/F; it is below zero in 18 of 18 mice under all eight readings (t(17)
+      -11.3 to -13.2), with at most 9 sessions changing by at most 0.001. The 60 sessions that do not peak at
+      0 or +9 s are now listed with their response curves; 53 peak at +8 s, the second before the reward, 57
+      have a positive response at the cue, the other 7 have small peaks (at most 0.017), and their residuals
+      (1.9 to 3.4 ms) are within the range of the other sessions, so they are consistent with the aligned clock.
+  - claim: fig4d-dip-deepens-with-training
+    agrees: false
+    outcome: partially_reproduced
+    reason: The slope is negative in 16 of 16 fits, with p < 0.05 in 8 of them (best p = 0.0076). No fit reaches
+      p < 0.001. Pooled r is -0.11 to -0.15 everywhere. Within-subject r lands in tolerance (-0.283) only in
+      fits where the slope's p = 0.64. The training trend comes entirely from the dLight-ramp2 group; FP alone
+      gives p = 0.88 and the ramp2 mice alone give slope p = 0.0005 with pooled r = -0.315, which would meet
+      the full criterion but is not a reading the claims file allows (the paper says n = 18). It suggests the
+      paper's selection or session numbering may differ from all the readings run here. The light-off samples
+      could change fig4d's marginal p-values. The notebook does not show why p and r miss; a trial-level mixed
+      model, the ramp2-only fit under all readings, and session numbering by recording date would have tested
+      whether another plausible selection gives r = -0.29 at p < 0.001.
+    response: Outcome changed from not_reproduced (assumed) to partially_reproduced, and assumed removed. The
+      criterion takes the tonic measure "with its readings" and counts a result "under one reading", as was
+      done for fig4c; 8 of the 16 readings give a negative slope at p < 0.05 with r out of tolerance and none
+      p < 0.001, which is the criterion's partially reproduced. Adopting the reward-referenced ITI as an
+      assumption applied fig4b's rule for choosing among readings to a criterion that does not need it. Added
+      the variants the verifier asked for, which do not decide the outcome; the ramp2 mice alone under all 16
+      readings (p < 0.001 in 10, with r in tolerance in 4), light-off samples excluded (8 of 16 at p < 0.05,
+      none at p < 0.001), session number by start time and by calendar day (8 of 16, none), without ramp2-F4 (6
+      of 16), and a trial-level model (10 of 16 at p < 0.05, 2 at p < 0.001, with trial-level r of -0.03 to
+      -0.06 pooled). The methods_unavailable finding now also asks whether the model was fitted to per-session
+      or per-trial values and on all 18 mice. The non-converged FP-only fit under reading aba (a side analysis)
+      is now refitted with lbfgs, which converges (p = 0.81).
+  - claim: fig4c-lick-rate-rises-with-training
+    agrees: true
+    outcome: reproduced
+    reason: Long sessions with session number among all sessions give slope +0.103, p = 1.2e-5, pooled
+      r = 0.648, within 0.65 +/- 0.065; with session number among long sessions only, r = 0.646. Using all
+      sessions gives r = 0.536, out of tolerance, but one reading is enough.
+    response: No change.
+  - claim: krausz-included-observations
+    agrees: true
+    outcome: blocked
+    reason: The claims file marks these data elsewhere, on Mendeley. The DANDI API lists only 27 mouse subjects
+      (FP, VR-FP, dLight-ramp2) and no rat or hex-level data. On Mendeley the file list answers 200, but a HEAD
+      request on hexLevelDf.csv.zip returns 403 with a Cloudflare challenge. No part can be tested from 001552.
+      The verifier gave the reason as other (data hosted elsewhere and not downloadable from a script).
+    response: No change. The block is kept as not_runnable, the reason the protocol gives for a public outside
+      input whose fetch cannot be made in the run; the verifier's own check found the same refusal.
+  - claim: fig2a-ramp-toward-goal
+    agrees: true
+    outcome: blocked
+    reason: The claims file marks these data elsewhere, on Mendeley. The DANDI API lists only 27 mouse subjects
+      (FP, VR-FP, dLight-ramp2) and no rat or hex-level data. On Mendeley the file list answers 200, but a HEAD
+      request on hexLevelDf.csv.zip returns 403 with a Cloudflare challenge. No part can be tested from 001552.
+      The verifier gave the reason as other (data hosted elsewhere and not downloadable from a script).
+    response: No change. The block is kept as not_runnable, the reason the protocol gives for a public outside
+      input whose fetch cannot be made in the run; the verifier's own check found the same refusal.
+  - claim: fig2b-ramp-scales-with-reward
+    agrees: true
+    outcome: blocked
+    reason: The claims file marks these data elsewhere, on Mendeley. The DANDI API lists only 27 mouse subjects
+      (FP, VR-FP, dLight-ramp2) and no rat or hex-level data. On Mendeley the file list answers 200, but a HEAD
+      request on hexLevelDf.csv.zip returns 403 with a Cloudflare challenge. No part can be tested from 001552.
+      The verifier gave the reason as other (data hosted elsewhere and not downloadable from a script).
+    response: No change. The block is kept as not_runnable, the reason the protocol gives for a public outside
+      input whose fetch cannot be made in the run; the verifier's own check found the same refusal.
+  - claim: fig2c-ramp-similar-early-late
+    agrees: true
+    outcome: blocked
+    reason: The claims file marks these data elsewhere, on Mendeley. The DANDI API lists only 27 mouse subjects
+      (FP, VR-FP, dLight-ramp2) and no rat or hex-level data. On Mendeley the file list answers 200, but a HEAD
+      request on hexLevelDf.csv.zip returns 403 with a Cloudflare challenge. No part can be tested from 001552.
+      The verifier gave the reason as other (data hosted elsewhere and not downloadable from a script).
+    response: No change. The block is kept as not_runnable, the reason the protocol gives for a public outside
+      input whose fetch cannot be made in the run; the verifier's own check found the same refusal.
+  - claim: fig2d-ramp-scales-with-velocity
+    agrees: true
+    outcome: blocked
+    reason: The claims file marks these data elsewhere, on Mendeley. The DANDI API lists only 27 mouse subjects
+      (FP, VR-FP, dLight-ramp2) and no rat or hex-level data. On Mendeley the file list answers 200, but a HEAD
+      request on hexLevelDf.csv.zip returns 403 with a Cloudflare challenge. No part can be tested from 001552.
+      The verifier gave the reason as other (data hosted elsewhere and not downloadable from a script).
+    response: No change. The block is kept as not_runnable, the reason the protocol gives for a public outside
+      input whose fetch cannot be made in the run; the verifier's own check found the same refusal.
+  - claim: fig2e-velocity-covaries-with-distance
+    agrees: true
+    outcome: blocked
+    reason: The claims file marks these data elsewhere, on Mendeley. The DANDI API lists only 27 mouse subjects
+      (FP, VR-FP, dLight-ramp2) and no rat or hex-level data. On Mendeley the file list answers 200, but a HEAD
+      request on hexLevelDf.csv.zip returns 403 with a Cloudflare challenge. No part can be tested from 001552.
+      The verifier gave the reason as other (data hosted elsewhere and not downloadable from a script).
+    response: No change. The block is kept as not_runnable, the reason the protocol gives for a public outside
+      input whose fetch cannot be made in the run; the verifier's own check found the same refusal.
+  - claim: fig2f-coupling-grows-near-goal
+    agrees: true
+    outcome: blocked
+    reason: The claims file marks these data elsewhere, on Mendeley. The DANDI API lists only 27 mouse subjects
+      (FP, VR-FP, dLight-ramp2) and no rat or hex-level data. On Mendeley the file list answers 200, but a HEAD
+      request on hexLevelDf.csv.zip returns 403 with a Cloudflare challenge. No part can be tested from 001552.
+      The verifier gave the reason as other (data hosted elsewhere and not downloadable from a script).
+    response: No change. The block is kept as not_runnable, the reason the protocol gives for a public outside
+      input whose fetch cannot be made in the run; the verifier's own check found the same refusal.
+  - claim: fig2gh-stationary-dip
+    agrees: true
+    outcome: blocked
+    reason: The claims file marks these data elsewhere, on Mendeley. The DANDI API lists only 27 mouse subjects
+      (FP, VR-FP, dLight-ramp2) and no rat or hex-level data. On Mendeley the file list answers 200, but a HEAD
+      request on hexLevelDf.csv.zip returns 403 with a Cloudflare challenge. No part can be tested from 001552.
+      The verifier gave the reason as other (data hosted elsewhere and not downloadable from a script).
+    response: No change. The block is kept as not_runnable, the reason the protocol gives for a public outside
+      input whose fetch cannot be made in the run; the verifier's own check found the same refusal.
+  - claim: fig3-recovered-value-increases
+    agrees: true
+    outcome: blocked
+    reason: The claims file marks these data elsewhere, on Mendeley. The DANDI API lists only 27 mouse subjects
+      (FP, VR-FP, dLight-ramp2) and no rat or hex-level data. On Mendeley the file list answers 200, but a HEAD
+      request on hexLevelDf.csv.zip returns 403 with a Cloudflare challenge. No part can be tested from 001552.
+      The verifier gave the reason as other (data hosted elsewhere and not downloadable from a script).
+    response: No change. The block is kept as not_runnable, the reason the protocol gives for a public outside
+      input whose fetch cannot be made in the run; the verifier's own check found the same refusal.
+  - claim: fig3cd-gaussian-shape-wins
+    agrees: true
+    outcome: blocked
+    reason: The claims file marks these data elsewhere, on Mendeley. The DANDI API lists only 27 mouse subjects
+      (FP, VR-FP, dLight-ramp2) and no rat or hex-level data. On Mendeley the file list answers 200, but a HEAD
+      request on hexLevelDf.csv.zip returns 403 with a Cloudflare challenge. No part can be tested from 001552.
+      The verifier gave the reason as other (data hosted elsewhere and not downloadable from a script).
+    response: No change. The block is kept as not_runnable, the reason the protocol gives for a public outside
+      input whose fetch cannot be made in the run; the verifier's own check found the same refusal.
+  - claim: fig5bc-gaussian-ct-td-best
+    agrees: true
+    outcome: blocked
+    reason: The claims file marks these data elsewhere, on Mendeley. The DANDI API lists only 27 mouse subjects
+      (FP, VR-FP, dLight-ramp2) and no rat or hex-level data. On Mendeley the file list answers 200, but a HEAD
+      request on hexLevelDf.csv.zip returns 403 with a Cloudflare challenge. No part can be tested from 001552.
+      The verifier gave the reason as other (data hosted elsewhere and not downloadable from a script).
+    response: No change. The block is kept as not_runnable, the reason the protocol gives for a public outside
+      input whose fetch cannot be made in the run; the verifier's own check found the same refusal.
+  - claim: fig5d-tonic-term-and-gaussian-contribute
+    agrees: true
+    outcome: blocked
+    reason: The claims file marks these data elsewhere, on Mendeley. The DANDI API lists only 27 mouse subjects
+      (FP, VR-FP, dLight-ramp2) and no rat or hex-level data. On Mendeley the file list answers 200, but a HEAD
+      request on hexLevelDf.csv.zip returns 403 with a Cloudflare challenge. No part can be tested from 001552.
+      The verifier gave the reason as other (data hosted elsewhere and not downloadable from a script).
+    response: No change. The block is kept as not_runnable, the reason the protocol gives for a public outside
+      input whose fetch cannot be made in the run; the verifier's own check found the same refusal.
+  - claim: figs2-no-velocity-coupling-without-goal
+    agrees: true
+    outcome: blocked
+    reason: Blocked (methods_underspecified). The supplement that holds the method was not available, and the
+      data are Brown et al. (2026), which are not in 001552 (subject list confirmed). No part can be tested.
+    response: No change.
