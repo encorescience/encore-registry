@@ -1,0 +1,409 @@
+schema_version: 3
+id: kanitscheider-2015-01
+datasets:
+- archive: crcns
+  id: infe-1
+  version: unversioned
+  doi: 10.6080/K0PK0D3B
+  relation: primary
+paper: doi:10.1371/journal.pcbi.1004218
+date: '2026-12-12'
+entry: kanitscheider-2015
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/49022561721
+outcomes:
+- claim: fig6-decoder-gap-7deg
+  outcome: reproduced
+  notebook: v1_data.ipynb
+  output: claim:fig6-decoder-gap-7deg
+  measured: 17.9
+  notes: Training mean above validation mean at every T; the gap falls from 178.6 at T = 50 to 26.1 rad^-2 at T
+    = 900. At T = 900 the gap is 17.90% of the BC asymptote (reading a) with the mean of the 100 decoder runs, and
+    18.10% with the mean of the decoder's bounds as asymptote (b); with one run of one split it is 9.86% (a) and
+    9.25% (b), and the 2000 single splits range from -51.8% to 69.8% (median 18.0%). Five seeds, mean of runs, 17.38%
+    to 17.97%, all reproduced. Random starts (the Methods' wording) give 18.6% and 27.6% for start scales 0.1 and
+    1, against 15.5% from zero in the same 10-run check.
+  deviations:
+  - Method details missing from the claims file are taken from the deposited code (main_CompareEstimators_V1Data.m,
+    EarlyStopping.m, EarlyStoppingShufDiag.m, BCFisher*.m), ported to Python; numpy's generator replaces MATLAB's
+    rng(p).
+  - The decoder starts from zero weights, as EarlyStopping.m does; the Methods say the weights are initialized randomly
+    (section 2). The code is followed, and random starts are shown as a variant for fig6-decoder-gap-7deg.
+  - 51 units, as deposited, where the paper reports 52.
+  - Seeds as the protocol asks, the claim run's seed and plus 1000 to 4000; the V1 subsamples and decoder runs are
+    shared by all V1 claims and drawn from the seed of fig6-decoder-gap-all-conditions.
+  - Each decoder run is the mean of 20 random splits, the code's NR = 20; at T = 900 the 100 runs differ only in
+    their splits.
+- claim: fig6-bc-100-trials-7deg
+  outcome: reproduced
+  notebook: v1_data.ipynb
+  output: claim:fig6-bc-100-trials-7deg
+  measured: 100
+  notes: Under the claim's seed the mean BC is first within 10% of the asymptote at T = 100 (0.932 of BC at 900;
+    0.863 at T = 75) with the asymptote read as BC at 900 or as the mean of 100 decoder runs, under both rules for
+    within; with one decoder run as asymptote it is T = 150. Seeds +1000 and +2000 also give 100 under some reading;
+    seeds +3000 and +4000 give 75 under every reading (mean BC at 75 is 134.0 and 131.6), partially reproduced.
+  deviations:
+  - Method details missing from the claims file are taken from the deposited code (main_CompareEstimators_V1Data.m,
+    EarlyStopping.m, EarlyStoppingShufDiag.m, BCFisher*.m), ported to Python; numpy's generator replaces MATLAB's
+    rng(p).
+  - 51 units, as deposited, where the paper reports 52.
+  - Seeds as the protocol asks, the claim run's seed and plus 1000 to 4000; the V1 subsamples and decoder runs are
+    shared by all V1 claims and drawn from the seed of fig6-decoder-gap-all-conditions.
+  seed_sensitive: true
+- claim: fig6-asymptote-between-bounds
+  outcome: reproduced
+  notebook: v1_data.ipynb
+  output: claim:fig6-asymptote-between-bounds
+  notes: With the mean of 100 decoder runs, validation 131.21 < BC 145.82 < training 157.32 at T = 900. One run
+    of one split does not bracket it (validation 148.34), and 69.7% of the 2000 single splits do. BC lies between
+    both readings' bounds in the other three conditions, under all five seeds.
+  deviations:
+  - Method details missing from the claims file are taken from the deposited code (main_CompareEstimators_V1Data.m,
+    EarlyStopping.m, EarlyStoppingShufDiag.m, BCFisher*.m), ported to Python; numpy's generator replaces MATLAB's
+    rng(p).
+  - 51 units, as deposited, where the paper reports 52.
+  - Seeds as the protocol asks, the claim run's seed and plus 1000 to 4000; the V1 subsamples and decoder runs are
+    shared by all V1 claims and drawn from the seed of fig6-decoder-gap-all-conditions.
+- claim: fig6-decoder-gap-all-conditions
+  outcome: reproduced
+  notebook: v1_data.ipynb
+  output: claim:fig6-decoder-gap-all-conditions
+  measured:
+  - 9.12
+  - 76.18
+  notes: All four combinations of readings put the four gaps in 8.1% to 104.5%. First listed reading (BC asymptote,
+    one decoder run) 9.12% to 76.18%; with the mean of 100 runs 8.36% (21 deg, no noise), 17.90% (7 deg, no noise),
+    52.18% (21 deg, noise), 93.74% (7 deg, noise). The smallest gap is below the paper's 9% but inside the widened
+    range. All five seeds reproduced (mean of runs, 8.35% to 95.11%).
+  deviations:
+  - Method details missing from the claims file are taken from the deposited code (main_CompareEstimators_V1Data.m,
+    EarlyStopping.m, EarlyStoppingShufDiag.m, BCFisher*.m), ported to Python; numpy's generator replaces MATLAB's
+    rng(p).
+  - 51 units, as deposited, where the paper reports 52.
+  - Seeds as the protocol asks, the claim run's seed and plus 1000 to 4000; the V1 subsamples and decoder runs are
+    shared by all V1 claims and drawn from the seed of fig6-decoder-gap-all-conditions.
+- claim: fig6-bc-50-150-trials
+  outcome: reproduced
+  notebook: v1_data.ipynb
+  output: claim:fig6-bc-50-150-trials
+  measured:
+  - 50
+  - 100
+  notes: With the BC asymptote the first T within 10% is 100 (7 deg, no noise), 75 (7 deg, noise), 75 (21 deg, no
+    noise) and 50 (21 deg, noise). Four of six combinations of readings put all four in 45 to 165; with one decoder
+    run as asymptote the 21 deg noise condition never comes within 10%. All five seeds reproduced (4 to 6 of 6 combinations
+    match).
+  deviations:
+  - Method details missing from the claims file are taken from the deposited code (main_CompareEstimators_V1Data.m,
+    EarlyStopping.m, EarlyStoppingShufDiag.m, BCFisher*.m), ported to Python; numpy's generator replaces MATLAB's
+    rng(p).
+  - 51 units, as deposited, where the paper reports 52.
+  - Seeds as the protocol asks, the claim run's seed and plus 1000 to 4000; the V1 subsamples and decoder runs are
+    shared by all V1 claims and drawn from the seed of fig6-decoder-gap-all-conditions.
+- claim: fig6-firing-rates
+  outcome: reproduced
+  notebook: v1_data.ipynb
+  output: claim:fig6-firing-rates
+  measured:
+  - 0.701
+  - 0.681
+  - 2.17
+  - 2.157
+  notes: Reading (a), over both stimuli, gives 0.701, 0.681, 2.170 and 2.157 spikes per neuron per trial, all within
+    10%. Reading (b), per stimulus, fails in the no-noise panels (0.770 and 0.631; 0.770 and 0.591).
+  deviations:
+  - 51 units, as deposited, where the paper reports 52.
+- claim: fig6-percent-correct
+  outcome: reproduced
+  notebook: v1_data.ipynb
+  output: claim:fig6-percent-correct
+  measured:
+  - 77.0
+  - 60.8
+  - 92.4
+  - 69.8
+  notes: BC at T = 900 is 145.82, 20.09, 60.90 and 8.01 rad^-2; with the deposited conversion FI2Pcorrect.m, PC
+    = Phi(dtheta sqrt(I)/2) (reading a), 77.0%, 60.8%, 92.4% and 69.8%, and 21 deg is above 7 deg at both noise
+    levels. Reading (b) gives 85.2%, 65.1%, 97.8% and 76.8%.
+  deviations:
+  - The conversion is taken from the deposited FI2Pcorrect.m (reading a of the claims file); its docstring says
+    dtheta is in radians while its formula needs degrees, so it was applied with the meaning of its formula.
+  - 51 units, as deposited, where the paper reports 52.
+- claim: s4-mse-cortical
+  outcome: reproduced
+  notebook: v1_data.ipynb
+  output: claim:s4-mse-cortical
+  notes: Ground truth is the mean of the decoder's mean training and validation values at T = 900 (the code's FIASYMPT).
+    BC has the lower MSE at every T in three conditions and at T = 150 to 900 in the 7 deg noise condition. Reading
+    (a) 3 of 4 conditions, reading (b) 25 of 28 condition and T pairs (21 of 24 for T = 50 to 600). Seeds give 3
+    or 4 conditions, all reproduced.
+  deviations:
+  - Method details missing from the claims file are taken from the deposited code (main_CompareEstimators_V1Data.m,
+    EarlyStopping.m, EarlyStoppingShufDiag.m, BCFisher*.m), ported to Python; numpy's generator replaces MATLAB's
+    rng(p).
+  - 51 units, as deposited, where the paper reports 52.
+  - Seeds as the protocol asks, the claim run's seed and plus 1000 to 4000; the V1 subsamples and decoder runs are
+    shared by all V1 claims and drawn from the seed of fig6-decoder-gap-all-conditions.
+- claim: s5-shuffle-diag-cortical
+  outcome: reproduced
+  notebook: v1_data.ipynb
+  output: claim:s5-shuffle-diag-cortical
+  notes: For I_shuffle, test (i) holds in all four conditions (BC MSE below the shuffled decoder's at T = 150 to
+    900) and test (ii) holds in all four. For I_diag, test (i) fails in every condition with the decoder's own T
+    = 900 value as truth, and in both 7 deg conditions with the BC value as truth; test (ii) holds in three conditions
+    and fails in 7 deg with noise (BC I_diag 32.38 at T = 150 against 11.49 at 900, a T near N where Eq 29 is unstable).
+    So the claim holds under reading (a) of the conditions (7 deg, no noise) with test (ii) for both quantities,
+    under all five seeds; under reading (b) test (ii) holds for seeds +1000, +2000 and +3000 only. Question for
+    the authors (finding methods_unavailable) on how S5 Fig was compared.
+  deviations:
+  - Method details missing from the claims file are taken from the deposited code (main_CompareEstimators_V1Data.m,
+    EarlyStopping.m, EarlyStoppingShufDiag.m, BCFisher*.m), ported to Python; numpy's generator replaces MATLAB's
+    rng(p).
+  - 51 units, as deposited, where the paper reports 52.
+  - Seeds as the protocol asks, the claim run's seed and plus 1000 to 4000; the V1 subsamples and decoder runs are
+    shared by all V1 claims and drawn from the seed of fig6-decoder-gap-all-conditions.
+  - Assumption. The I_diag decoder (trained on shuffled data) has no training value of its own, so its S4-style
+    ground truth is taken as its validation value at T = 900; the BC value at T = 900 is shown as the other reading.
+    In test (ii) its training value is its training-set information on the shuffled data. Neither is given by the
+    paper, and the deposited script's I_diag figure plots I_shuffle variables, so the code does not settle it.
+  assumed: true
+- claim: fig7c-50ms-low-counts
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'Needs 50 ms counts. The data set holds one count per unit and trial and no spike times (v1_data.ipynb,
+    cell finding-only-one-window). The 250 ms part can be computed: 0.70 spikes per neuron per trial, and silent
+    trials 7/1800 = 0.389% (a), 11/2700 = 0.407% (b), 11/5400 = 0.204% (c), against the paper''s 0.07% (cell finding-silent-trials).'
+- claim: fig7c-50ms-bc-biased
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs 50 ms counts, which are not deposited (see fig7c-50ms-low-counts).
+- claim: fig7c-100ms-unbiased-2n
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs 100 ms counts, which are not deposited (see fig7c-50ms-low-counts).
+- claim: fig1b-decoder-underestimates
+  outcome: partially_reproduced
+  notebook: model_data.ipynb
+  output: claim:fig1b-decoder-underestimates
+  measured: 20.55
+  notes: The mean validation estimate is below the deposited truth (213.66) at every T, 0.549 to 0.970 of it, but
+    it crosses 90% at T = 1028, T/N = 20.55, outside 22.5 to 27.5. Five seeds 18.45 to 20.55, all partially reproduced.
+  deviations:
+  - Experiments drawn from the deposited 100,000 trials per orientation (reading a), as the deposited script does;
+    reading (b), regenerating the model, is not run, since it would test a re-implementation of the model, not the
+    data.
+  - Method details missing from the claims file are taken from the deposited code (main_CompareEstimators_V1Data.m,
+    EarlyStopping.m, EarlyStoppingShufDiag.m, BCFisher*.m), ported to Python; numpy's generator replaces MATLAB's
+    rng(p).
+  - The decoder starts from zero weights, as EarlyStopping.m does; the Methods say the weights are initialized randomly
+    (section 2). The code is followed, and random starts are shown as a variant for fig6-decoder-gap-7deg.
+  - 'Seeds: the claim''s seed and plus 1000 to 4000, shared by all claims of model_data.ipynb.'
+- claim: fig1c-naive-overestimates
+  outcome: reproduced
+  notebook: model_data.ipynb
+  output: claim:fig1c-naive-overestimates
+  notes: Mean naive estimate above the truth at every T; the excess falls from 524.4 at T = 50 (3.45 times the truth)
+    to 4.6 rad^-2 at T = 4000. Eq 12 predicts 724.9 at T = 50 against 738.1 measured. All five seeds reproduced
+    (excess at 50 between 501.6 and 528.5).
+  deviations:
+  - Experiments drawn from the deposited trials (reading a).
+  - Seeds shared with fig1b-decoder-underestimates.
+- claim: fig1d-bc-unbiased
+  outcome: reproduced
+  notebook: model_data.ipynb
+  output: claim:fig1d-bc-unbiased
+  notes: Mean BC within -0.12% to 2.96% of the deposited truth at every T (reading b); SD falls from 97.3 to 6.3.
+    Within two standard errors at 5 of 7 T (reading a); at T = 2500 and 4000 the mean is 0.87% and 0.71% above,
+    and BC on all 100,000 trials is 215.18 against the deposited 213.66. Five seeds reproduced, largest bias 1.20%
+    to 4.10%.
+  deviations:
+  - Experiments drawn from the deposited trials (reading a).
+  - Seeds shared with fig1b-decoder-underestimates.
+- claim: fig2a-relative-error-250
+  outcome: not_reproduced
+  notebook: model_data.ipynb
+  output: claim:fig2a-relative-error-250
+  measured:
+  - 12.14
+  - 24.92
+  - 929
+  notes: BC relative error at T = 250 is 12.14% (11 +- 1.1), the decoder's 24.92% (24 +- 2.4), and the decoder matches
+    the BC error at T = 929 (1000 +- 100). Only the BC error is outside, by 0.04 points under the claim's seed;
+    across seeds it is 12.14% to 12.96%, the decoder 23.18% to 24.92% and the matching T 796 to 929. The BC error
+    at 250 is almost all variance (SD 25.9, bias -0.3 rad^-2).
+  deviations:
+  - Experiments drawn from the deposited trials (reading a).
+  - Method details missing from the claims file are taken from the deposited code (main_CompareEstimators_V1Data.m,
+    EarlyStopping.m, EarlyStoppingShufDiag.m, BCFisher*.m), ported to Python; numpy's generator replaces MATLAB's
+    rng(p).
+  - The decoder starts from zero weights, as EarlyStopping.m does; the Methods say the weights are initialized randomly
+    (section 2). The code is followed, and random starts are shown as a variant for fig6-decoder-gap-7deg.
+  - Seeds shared with fig1b-decoder-underestimates.
+- claim: fig2a-bc-better-all-t
+  outcome: reproduced
+  notebook: model_data.ipynb
+  output: claim:fig2a-bc-better-all-t
+  notes: BC MSE below the decoder's at every T from 100 to 4000; the decoder-to-BC MSE ratio is 2.01 to 4.68 (1.17
+    at T = 50). Seeds' smallest ratio 1.59 to 2.16, all reproduced.
+  deviations:
+  - Experiments drawn from the deposited trials (reading a).
+  - Method details missing from the claims file are taken from the deposited code (main_CompareEstimators_V1Data.m,
+    EarlyStopping.m, EarlyStoppingShufDiag.m, BCFisher*.m), ported to Python; numpy's generator replaces MATLAB's
+    rng(p).
+  - The decoder starts from zero weights, as EarlyStopping.m does; the Methods say the weights are initialized randomly
+    (section 2). The code is followed, and random starts are shown as a variant for fig6-decoder-gap-7deg.
+- claim: fig4-ishuffle
+  outcome: reproduced
+  notebook: model_data.ipynb
+  output: claim:fig4-ishuffle
+  notes: Eq 6 has the lower MSE at every T from 100 to 4000, and below 1000 the decoder-to-BC MSE ratio for I_shuffle
+    (4.22 to 8.10) exceeds that for I (1.17 to 4.68); the relative-error difference reading agrees. Holds with the
+    deposited truth FI_TRUE_SHUF (284.66) and with moments of all trials (287.32), under all five seeds.
+  deviations:
+  - Experiments drawn from the deposited trials (reading a).
+  - Method details missing from the claims file are taken from the deposited code (main_CompareEstimators_V1Data.m,
+    EarlyStopping.m, EarlyStoppingShufDiag.m, BCFisher*.m), ported to Python; numpy's generator replaces MATLAB's
+    rng(p).
+  - The decoder starts from zero weights, as EarlyStopping.m does; the Methods say the weights are initialized randomly
+    (section 2). The code is followed, and random starts are shown as a variant for fig6-decoder-gap-7deg.
+  - The data set deposits the analytical I_shuffle and I_diag truths (FI_TRUE_SHUF, FI_TRUE_DIAG), which the claims
+    file did not know; they are reading (a) of the truth.
+- claim: fig5-idiag
+  outcome: reproduced
+  notebook: model_data.ipynb
+  output: claim:fig5-idiag
+  measured:
+  - 5.8
+  - 5.68
+  - 4.83
+  notes: Eq 29 has the lower MSE at every T from 100 to 4000, and at T = 1000 the BC relative errors are 5.80% (I_diag),
+    5.68% (I) and 4.83% (I_shuffle) with the deposited truths (5.72, 5.64, 4.77% with moments of all trials). Seed
+    +1000 gives 6.56, 6.48 and 5.95% (6.42, 6.37, 5.82%), outside tolerance; the other seeds reproduce.
+  deviations:
+  - Experiments drawn from the deposited trials (reading a).
+  - Method details missing from the claims file are taken from the deposited code (main_CompareEstimators_V1Data.m,
+    EarlyStopping.m, EarlyStoppingShufDiag.m, BCFisher*.m), ported to Python; numpy's generator replaces MATLAB's
+    rng(p).
+  - The decoder starts from zero weights, as EarlyStopping.m does; the Methods say the weights are initialized randomly
+    (section 2). The code is followed, and random starts are shown as a variant for fig6-decoder-gap-7deg.
+  seed_sensitive: true
+- claim: fig7ab-low-counts-model
+  outcome: partially_reproduced
+  notebook: model_data.ipynb
+  output: claim:fig7ab-low-counts-model
+  notes: The deposited g = 30 responses have 11.196 spikes per neuron per trial, within 11.3 +- 1.13. The g = 1
+    model of Fig 7A-B is not in the data set, so its count (0.8) and the MSE comparison are not tested; the criterion
+    calls this case partially reproduced.
+  deviations:
+  - Only the g = 30 count is tested; the g = 1 simulation is not deposited.
+- claim: fig2bcd-population-size
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The data set holds one simulation, the N = 50, g = 30 model of Methods section 8 (ModelData.mat; model_data.ipynb,
+    cell finding-simulations-missing). Fig 2B-D needs other population sizes. Regenerating them would test a re-implementation
+    of the model (Table 2 leaves the log-normal amplitude parameters and the random draws open), not the data set.
+- claim: fig3-crossed-information
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The data set holds one simulation, the N = 50, g = 30 model of Methods section 8 (ModelData.mat; model_data.ipynb,
+    cell finding-simulations-missing). Fig 3 needs populations A and B with different filters; neither is deposited.
+- claim: s1-variance-formula
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The data set holds one simulation, the N = 50, g = 30 model of Methods section 8 (ModelData.mat; model_data.ipynb,
+    cell finding-simulations-missing). S1 Fig uses the S1 Text model (N = 100, Gaussian responses), not deposited;
+    its tuning parameters are also open in the claims file.
+- claim: s2-ishuffle-population-size
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The data set holds one simulation, the N = 50, g = 30 model of Methods section 8 (ModelData.mat; model_data.ipynb,
+    cell finding-simulations-missing). S2 Fig needs N = 250, not deposited.
+- claim: s3-unbiased-other-model
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The data set holds one simulation, the N = 50, g = 30 model of Methods section 8 (ModelData.mat; model_data.ipynb,
+    cell finding-simulations-missing). S3 Fig uses the S1 Text model, not deposited.
+- claim: s6-von-mises-poisson
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The data set holds one simulation, the N = 50, g = 30 model of Methods section 8 (ModelData.mat; model_data.ipynb,
+    cell finding-simulations-missing). S6 Fig uses a Von Mises and Poisson model, not deposited.
+- claim: s7-other-decoders
+  outcome: reproduced
+  notebook: other_decoders.ipynb
+  output: claim:s7-other-decoders
+  measured:
+  - 1.25
+  - 2.02
+  notes: Every decoder (early stopping, variational Bayes, ridge LOOCV with lambda 0.1) has a higher MSE than BC
+    at every T; variational Bayes beats early stopping at 5 of 7 T and ridge at 5 of 7, neither at every T. The
+    mean time per experiment is 10^1.86 (early stopping), 10^2.02 (variational Bayes) and 10^1.25 (ridge) times
+    BC's; the five seeds give 1.24 to 2.02, all reproduced. The paper's range reaches 4 orders; these Python ports
+    span 1.25 to 2.02. Run times change a little from run to run (an earlier run of the same code gave 1.82 to 1.86
+    for early stopping).
+  deviations:
+  - Python ports of VBLogReg.m, vb_logit_fit_ard.m and RidgeRegLOOCV.m, timed one experiment at a time with four
+    processes sharing the machine; the paper timed MATLAB R2012a on one workstation.
+  - The run time ratio is the ratio of mean times per experiment over all T, a choice made here; per-T ratios are
+    printed (ridge falls below 0.9 orders at T = 50 and 100).
+  - Experiments drawn from the deposited trials, own seed (the claim's), each T from default_rng([seed, T]).
+findings:
+- kind: data_missing
+  severity: major
+  notebook: v1_data.ipynb
+  output: finding-only-one-window
+  statement: The V1 file holds one spike count per unit and trial, with no spike times and no stated count window.
+    The 50 to 200 ms windows of Fig 7C cannot be formed, so the paper's test of robustness at low counts on the
+    recordings cannot be repeated.
+- kind: data_missing
+  severity: major
+  notebook: model_data.ipynb
+  output: finding-simulations-missing
+  statement: The only synthetic data deposited are the N = 50, g = 30 responses of Figs 1, 2A, 4 and 5. The simulations
+    behind Fig 2B-D, Fig 3, Fig 7A-B and S1, S2, S3 and S6 Figs are not in the data set, though the paper's Data
+    Availability statement points to it for all relevant data; six claims cannot be tested.
+- kind: data_missing
+  severity: minor
+  notebook: v1_data.ipynb
+  output: finding-51-units
+  statement: The V1 arrays have 51 units, where the paper reports 52 (Results and Fig 6 legend).
+- kind: other
+  about: data
+  severity: minor
+  notebook: v1_data.ipynb
+  output: finding-silent-trials
+  statement: In the deposited counts 7 of the 1800 trials of the Fig 6 top-left condition (0.39%) have no spike
+    in any unit, where the paper gives 0.07% for the 250 ms window; no denominator gives 0.07% (0.41% over the no-noise
+    stimuli, 0.20% over all trials).
+- kind: metadata_insufficient
+  severity: minor
+  statement: Neither the data descriptor nor the file says what V1data.mat holds beyond its shape. Not given are
+    the count window, the trial order, or which orientation offsets ORI0 to ORI2 are (the values, -7, 0 and 14 deg
+    in radians, match the paper's offsets). The unit of the counts and the window are inferred from the paper.
+- kind: code_mismatch
+  statement: EarlyStopping.m and EarlyStoppingShufDiag.m start gradient descent from zero weights, where the Methods
+    (section 2) say the weights are initialized randomly. The start changes the decoder's T = 900 gap in the 7 deg
+    V1 condition from 15.5% (zero) to 18.6% and 27.6% (random starts of two scales).
+- kind: code_mismatch
+  statement: FI2Pcorrect.m says its dtheta is in radians, but its formula takes the stimulus SD in degrees, so it
+    gives the right percent correct only with dtheta in degrees; Pcorrect2FI.m, its inverse, takes radians.
+- kind: code_mismatch
+  statement: The I_diag figure section of main_CompareEstimators_V1Data.m (S5 Fig) plots the I_shuffle variables
+    (FIBCSHUF, FISHUFTR, FISHUF), not FIBCDIAG and FIDIAG, so the deposited code does not draw the I_diag panels
+    of S5 Fig.
+- kind: methods_unavailable
+  statement: Question for the authors. How were the direct and decoder estimates of I_diag compared on the V1 data
+    (S5 Fig, results analogous to Figs 4 and 5)? The decoder for I_diag has no training value of its own, and the
+    paper gives no ground truth for the cortical I_shuffle and I_diag. This attempt took the decoder's T = 900 validation
+    value as the I_diag truth (and showed the BC value); with either, the direct estimator does not have the lower
+    MSE at every T >= 150 in most conditions, while its mean is within 10% of its T = 900 value by T = 150.
