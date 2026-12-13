@@ -13,9 +13,9 @@ first of the paper's three acquisitions. The paper analysed 34 mice.
 | GCaMP dips before its peak and undershoots after it | Reproduced (one Sham mouse) |
 | Unfiltered data give similar curves | Reproduced (one Sham mouse) |
 | Around HbO events the hemodynamic response is larger and the GCaMP response smaller | Reproduced (one Sham mouse) |
-| Matches of HbO and GCaMP events within 2 s (50.5% and 10.8%) | Not reproduced |
-| Matches with randomly timed events (5.1% and 25.8%) | Not reproduced |
-| GCaMP crosses the threshold about 10 times more often than HbO | Not reproduced |
+| Matches of HbO and GCaMP events within 2 s (50.5% and 10.8%) | Blocked: methods underspecified (analysis run) |
+| Matches with randomly timed events (5.1% and 25.8%) | Blocked: methods underspecified (analysis run) |
+| GCaMP crosses the threshold about 10 times more often than HbO | Blocked: methods underspecified (analysis run) |
 | Differences between brain areas (Table 1 and seven Figure 3C claims) | Blocked: data missing |
 | Ultrasound diameter change | Blocked: data missing |
 | No group difference in NVC (Table 2, Figure 11) | Blocked: data missing |
@@ -23,15 +23,15 @@ first of the paper's three acquisitions. The paper analysed 34 mice.
 | No group or time difference in networks, also after GSR | Blocked: data missing |
 | No group difference in movement | Blocked: data missing |
 
-A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning
-and the differences from the paper's method.
-
 Every outcome rests on assumptions. The dandiset holds raw frames, so the coregistration of the two
 cameras, the hemodynamic correction, the filters, the conversion to HbO and HbR and the brain mask
 are rebuilt from the Methods, with the details the paper does not give (coefficients, pathlengths,
 filter order, the form of the correction) assumed and stated in `nvc.py`. The HbO delay depends on
 the assumed ratio of pathlengths. The Figure 8 event counts give about 2.6 GCaMP events per HbO
-event where the paper has about 10, under every variant tried.
+event where the paper has about 10, and the chance level of the event matches is about twice the
+paper's, so the procedures differ. In a block at full resolution the values change little with
+the filter order but move towards the paper's when the filters are applied forwards only, which
+the paper does not rule out, so the three Figure 8 claims are blocked as methods underspecified.
 
 Checks made on the data (in the notebook's data check): the files' metadata against the Methods
 (rate, image size, groups, wavelengths); units and ranges of the computed signals; one clock for
@@ -44,7 +44,7 @@ wavelength is given as 567 nm.
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/bakker-2025-02.yaml`](../../attempts/bakker-2025-02.yaml).
 
-- `reproduce_bakker_2025.ipynb`: the analysis. It takes about 17 minutes, most of it streaming the
+- `reproduce_bakker_2025.ipynb`: the analysis. It takes about 14 minutes, most of it streaming the
   six files of about 9.4 GB each and processing them on every second pixel.
 - `nvc.py`: reading the image series by rows from the archive, coregistration, the brain mask, the
   corrected GCaMP dF/F, HbO and HbR, the outlier exclusions, event detection, event-locked curves
