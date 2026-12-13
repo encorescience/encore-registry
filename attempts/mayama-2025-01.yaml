@@ -68,11 +68,19 @@ outcomes:
     the preferring means are 470.7 and 489.9, outside the tolerance. The SDs above are sample SDs; as
     population SDs (ddof = 0) they are 359.3, 347.5 and 311.0, the paper's values. The paper says the
     32 stimulation electrodes were not recorded, so the criterion's total counts them as inactive; whether
-    the claims file reads the paper rightly here is asked in questions/mayama-2025.yaml.
+    the claims file reads the paper rightly here is asked in questions/mayama-2025.yaml. The outcome rests
+    on two assumptions, reading (b) of M2 and the electrode table as the total; under either alternative
+    the claim would not be reproduced in full.
+  assumed: true
   deviations:
   - The files hold no units for the 32 stimulation electrodes. They are counted as inactive, so that the
     total is the electrode table (units plus stimulation electrodes), the total of about 993 the criterion
-    states; the count over units alone is shown.
+    states; the count over units alone is shown. This is an assumption, since the criterion also calls
+    the total the recorded electrodes, and over the recorded units the non-preferring count is 255.7, outside
+    the tolerance.
+  - The preferring electrodes follow reading (b) of M2, the code's rule (Fig2c-d.py, lines 42 to 49, at
+    commit 17fdaeeb), adopted as for fig3e-source-specific-surprise; under reading (a) the preferring
+    means are 470.7 and 489.9, outside the tolerance.
 - claim: fig2c-kld-increase
   outcome: reproduced
   notebook: reproduce_mayama_2025.ipynb
@@ -131,10 +139,10 @@ outcomes:
   notes: 'Needs the pairwise PhiR matrix of all preferring electrodes (30 to 972 per experiment) for each
     of 2,700 sessions and 7 scales, and the hierarchical min-cut partition (HPC.m) of each of the 18,900
     graphs. The helper transcribes HPC.m; on session 1 of EXP4 (972 electrodes) PhiR at the 7 scales took
-    31.9 s and the whole partition of the tau = 64 graph 93.1 s, every one of its 971 minimum cuts splitting
-    off a single vertex. Fitted over the measured n (exponent 3.47 for the partition, 1.56 for PhiR),
-    the whole is estimated at 210 h of partition and 16.1 h of PhiR on one core, at best 56 h on the runner''s
-    4 cores. The pipeline was run on every session of the six experiments with fewest preferring electrodes
+    29.8 s and the whole partition of the tau = 64 graph 110.9 s, every one of its 971 minimum cuts splitting
+    off a single vertex. Fitted over the measured n (exponent 3.49 for the partition, 1.49 for PhiR),
+    the whole is estimated at 254 h of partition and 15.1 h of PhiR on one core, at best 67 h on the runner''s
+    4 cores. The timings vary between runs (the run verified in round 2 gave 94.0 s, 211 h and 57 h). The pipeline was run on every session of the six experiments with fewest preferring electrodes
     (EXP26, 9, 16, 10, 11, 6; phi_six_experiments.ipynb): it gives the Source Data''s Phi_mc within 1%
     in 600 of 600 sessions, the main-complex size in 599 and the mean coreness in 600, and the per-experiment
     correlations and t^2 coefficients of the Phi claims to 0.002. Those six do not test the claim, which
@@ -144,8 +152,8 @@ outcomes:
   blocked_by: too_large
   notebook: reproduce_mayama_2025.ipynb
   output: too-large-phi
-  notes: Needs Phi_mc per session; blocked as fig4b-phi-final-increase (the whole estimated at 210 h of
-    min-cut partition and 16.1 h of PhiR on one core). The pipeline reproduces the Source Data's per-session
+  notes: Needs Phi_mc per session; blocked as fig4b-phi-final-increase (the whole estimated at 254 h of
+    min-cut partition and 15.1 h of PhiR on one core). The pipeline reproduces the Source Data's per-session
     values on the six experiments it was run on (phi_six_experiments.ipynb). On those six, the t^2 coefficient
     of each equals Source Data sheet FigS4 to 0.001.
 - claim: fig4c-hill-at-each-tau
@@ -154,7 +162,7 @@ outcomes:
   notebook: reproduce_mayama_2025.ipynb
   output: too-large-phi
   notes: Needs Phi_mc per session at each scale; blocked as fig4b-phi-final-increase (the whole estimated
-    at 210 h of min-cut partition and 16.1 h of PhiR on one core). The pipeline reproduces the Source
+    at 254 h of min-cut partition and 15.1 h of PhiR on one core). The pipeline reproduces the Source
     Data's per-session values on the six experiments it was run on (phi_six_experiments.ipynb).
 - claim: fig4d-main-complex-size-hill
   outcome: blocked
@@ -162,7 +170,7 @@ outcomes:
   notebook: reproduce_mayama_2025.ipynb
   output: too-large-phi
   notes: Needs the main complexes of each session's graph; blocked as fig4b-phi-final-increase (the whole
-    estimated at 210 h of min-cut partition and 16.1 h of PhiR on one core). The pipeline reproduces the
+    estimated at 254 h of min-cut partition and 15.1 h of PhiR on one core). The pipeline reproduces the
     Source Data's per-session values on the six experiments it was run on (phi_six_experiments.ipynb).
 - claim: fig4ef-phi-scales-with-size
   outcome: blocked
@@ -170,7 +178,7 @@ outcomes:
   notebook: reproduce_mayama_2025.ipynb
   output: too-large-phi
   notes: Needs Phi_mc and main-complex size; blocked as fig4b-phi-final-increase (the whole estimated
-    at 210 h of min-cut partition and 16.1 h of PhiR on one core). The pipeline reproduces the Source
+    at 254 h of min-cut partition and 15.1 h of PhiR on one core). The pipeline reproduces the Source
     Data's per-session values on the six experiments it was run on (phi_six_experiments.ipynb). On those
     six, rho of Phi_mc with main-complex size equals sheet Fig4f to 0.002.
 - claim: fig4gh-iqr-tracks-coreness
@@ -179,7 +187,7 @@ outcomes:
   notebook: reproduce_mayama_2025.ipynb
   output: too-large-phi
   notes: Needs the coreness of each vertex, from all complexes of each graph; blocked as fig4b-phi-final-increase
-    (the whole estimated at 210 h of min-cut partition and 16.1 h of PhiR on one core). The pipeline reproduces
+    (the whole estimated at 254 h of min-cut partition and 15.1 h of PhiR on one core). The pipeline reproduces
     the Source Data's per-session values on the six experiments it was run on (phi_six_experiments.ipynb).
     The electrode IQR it uses is computed by the helper. On those six, rho of mean IQR with mean coreness
     equals sheet Fig4h.
@@ -189,7 +197,7 @@ outcomes:
   notebook: reproduce_mayama_2025.ipynb
   output: too-large-phi
   notes: Needs the main complex of each session; blocked as fig4b-phi-final-increase (the whole estimated
-    at 210 h of min-cut partition and 16.1 h of PhiR on one core). The pipeline reproduces the Source
+    at 254 h of min-cut partition and 15.1 h of PhiR on one core). The pipeline reproduces the Source
     Data's per-session values on the six experiments it was run on (phi_six_experiments.ipynb). On those
     six, the IQR inside and outside the main complex agrees with sheet Fig4i within 1% in only 0 to 22
     of 100 sessions per experiment, although main-complex size and mean IQR agree; inside exceeds outside
@@ -200,8 +208,8 @@ outcomes:
   blocked_by: too_large
   notebook: reproduce_mayama_2025.ipynb
   output: too-large-phi
-  notes: Needs Phi_mc; blocked as fig4b-phi-final-increase (the whole estimated at 210 h of min-cut partition
-    and 16.1 h of PhiR on one core). The pipeline reproduces the Source Data's per-session values on the
+  notes: Needs Phi_mc; blocked as fig4b-phi-final-increase (the whole estimated at 254 h of min-cut partition
+    and 15.1 h of PhiR on one core). The pipeline reproduces the Source Data's per-session values on the
     six experiments it was run on (phi_six_experiments.ipynb). The session VFE it is correlated with is
     computed (fig3bcd-vfe-down-bs-acc-up). On those six, rho of Phi_mc with VFE equals sheet Fig5b.
 - claim: fig5cd-phi-bayesian-surprise
@@ -209,8 +217,8 @@ outcomes:
   blocked_by: too_large
   notebook: reproduce_mayama_2025.ipynb
   output: too-large-phi
-  notes: Needs Phi_mc; blocked as fig4b-phi-final-increase (the whole estimated at 210 h of min-cut partition
-    and 16.1 h of PhiR on one core). The pipeline reproduces the Source Data's per-session values on the
+  notes: Needs Phi_mc; blocked as fig4b-phi-final-increase (the whole estimated at 254 h of min-cut partition
+    and 15.1 h of PhiR on one core). The pipeline reproduces the Source Data's per-session values on the
     six experiments it was run on (phi_six_experiments.ipynb). The session Bayesian surprise is computed
     and equals the Source Data. On those six, rho of Phi_mc with Bayesian surprise equals sheet Fig5d.
 - claim: fig5ef-phi-accuracy-weak-positive
@@ -218,8 +226,8 @@ outcomes:
   blocked_by: too_large
   notebook: reproduce_mayama_2025.ipynb
   output: too-large-phi
-  notes: Needs Phi_mc; blocked as fig4b-phi-final-increase (the whole estimated at 210 h of min-cut partition
-    and 16.1 h of PhiR on one core). The pipeline reproduces the Source Data's per-session values on the
+  notes: Needs Phi_mc; blocked as fig4b-phi-final-increase (the whole estimated at 254 h of min-cut partition
+    and 15.1 h of PhiR on one core). The pipeline reproduces the Source Data's per-session values on the
     six experiments it was run on (phi_six_experiments.ipynb). On those six, rho of Phi_mc with accuracy
     equals sheet Fig5f.
 - claim: fig5-surprise-strongest
@@ -228,8 +236,8 @@ outcomes:
   notebook: reproduce_mayama_2025.ipynb
   output: too-large-phi
   notes: Depends on fig5ab-phi-vfe-weak-positive, fig5cd-phi-bayesian-surprise and fig5ef-phi-accuracy-weak-positive,
-    which are blocked as too large; blocked as fig4b-phi-final-increase (the whole estimated at 210 h
-    of min-cut partition and 16.1 h of PhiR on one core). The pipeline reproduces the Source Data's per-session
+    which are blocked as too large; blocked as fig4b-phi-final-increase (the whole estimated at 254 h
+    of min-cut partition and 15.1 h of PhiR on one core). The pipeline reproduces the Source Data's per-session
     values on the six experiments it was run on (phi_six_experiments.ipynb).
 - claim: tables1-regressions
   outcome: blocked
@@ -237,15 +245,15 @@ outcomes:
   notebook: reproduce_mayama_2025.ipynb
   output: too-large-phi
   notes: Regresses Phi_mc on Bayesian surprise and accuracy; blocked as fig4b-phi-final-increase (the
-    whole estimated at 210 h of min-cut partition and 16.1 h of PhiR on one core). The pipeline reproduces
+    whole estimated at 254 h of min-cut partition and 15.1 h of PhiR on one core). The pipeline reproduces
     the Source Data's per-session values on the six experiments it was run on (phi_six_experiments.ipynb).
 - claim: figs2-surprise-coefficients-positive
   outcome: blocked
   blocked_by: too_large
   notebook: reproduce_mayama_2025.ipynb
   output: too-large-phi
-  notes: Needs Phi_mc; blocked as fig4b-phi-final-increase (the whole estimated at 210 h of min-cut partition
-    and 16.1 h of PhiR on one core). The pipeline reproduces the Source Data's per-session values on the
+  notes: Needs Phi_mc; blocked as fig4b-phi-final-increase (the whole estimated at 254 h of min-cut partition
+    and 15.1 h of PhiR on one core). The pipeline reproduces the Source Data's per-session values on the
     six experiments it was run on (phi_six_experiments.ipynb).
 - claim: figs3-accuracy-coefficients-weaker
   outcome: blocked
@@ -253,7 +261,7 @@ outcomes:
   notebook: reproduce_mayama_2025.ipynb
   output: too-large-phi
   notes: Depends on figs2-surprise-coefficients-positive and needs Phi_mc; blocked as fig4b-phi-final-increase
-    (the whole estimated at 210 h of min-cut partition and 16.1 h of PhiR on one core). The pipeline reproduces
+    (the whole estimated at 254 h of min-cut partition and 15.1 h of PhiR on one core). The pipeline reproduces
     the Source Data's per-session values on the six experiments it was run on (phi_six_experiments.ipynb).
 - claim: fig5gh-coreness-contrast-tracks-surprise-contrast
   outcome: blocked
@@ -261,7 +269,7 @@ outcomes:
   notebook: reproduce_mayama_2025.ipynb
   output: too-large-phi
   notes: Needs the coreness of each vertex; blocked as fig4b-phi-final-increase (the whole estimated at
-    210 h of min-cut partition and 16.1 h of PhiR on one core). The pipeline reproduces the Source Data's
+    254 h of min-cut partition and 15.1 h of PhiR on one core). The pipeline reproduces the Source Data's
     per-session values on the six experiments it was run on (phi_six_experiments.ipynb).
 - claim: theory-shared-critical-mode
   outcome: reproduced
@@ -269,7 +277,7 @@ outcomes:
   output: claim:theory-shared-critical-mode
   notes: 'In a random 8-unit model scaled so that the dominant eigenvalue of M runs from 0.5 to 0.998,
     the mode sums of the susceptibility, of B and of the Lyapunov covariance, and the atomic Phi from
-    the Gaussian KL, agree with the direct forms to at most 6e-12. (1 - lambda*) B goes from 1.93e-04
+    the Gaussian KL, agree with the direct forms to at most 7e-12 (Phi, 6.8e-12). (1 - lambda*) B goes from 1.93e-04
     to 5.80e-05 against A*/2 = 5.72e-05, (1 - lambda*) Phi_atom to 0.255 against 1/4, and B / (2 A* Phi_atom)
     to 0.993; B and Phi_atom rise together (Spearman rho 1.0 over the scales). This checks the algebra
     in one model, not the cultures. The second-order expansion of the KL divergence was checked in the
@@ -425,8 +433,9 @@ verifications:
       the definitions by enumeration (0 of 30 random graphs differ). The whole pipeline is run on every
       session of the six experiments with fewest preferring electrodes (phi_six_experiments.ipynb) and
       gives the Source Data''s Phi_mc in 600 of 600 sessions. The timing now rests on a whole partition
-      of the largest graph (93.1 s, 971 cuts, each splitting off one vertex) and a fit over seven measured
-      sizes: about 210 h of partition and 16 h of PhiR on one core, at best 56 h on 4 cores. The limit
+      of the largest graph (110.9 s in the final run, 971 cuts, each splitting off one vertex) and a fit
+      over seven measured sizes: about 254 h of partition and 15.1 h of PhiR on one core, at best 67 h
+      on 4 cores (final run; the timings vary between runs). The limit
       is cited (docs/protocol.md, Keep it fast, 60 minutes per notebook).'
   - claim: figs4-phi-hill-shaped
     agrees: true
@@ -517,4 +526,182 @@ verifications:
     outcome: reproduced
     reason: 'Numerical check, no data. Cell 43: lambda rises up to J = 1 (lambda max 0.9992) and falls
       at every step on the ordered branch. The analytic dlambda/dJ agrees with finite differences to 2e-4.'
+    response: No change.
+- date: '2026-12-12'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: 'Round 2. The full executed notebooks (reproduce_mayama_2025.ipynb and phi_six_experiments.ipynb)
+    after the round-1 revision, the helper module, the claims file, the attempt record and the README,
+    with the paper''s full text. Its report is transcripts/mayama-2025/verifier-2-report.md. It agreed
+    with all 25 outcomes and found all seven round-1 points resolved. Other points answered: the timing
+    figures in the record were from an earlier run and now quote the final run, and the README no longer
+    gives a figure that changes between runs (it says several tens of hours, as printed); the cell 16
+    text no longer says the shifted-window contrast falls to near zero by +400 ms (EXP14 and EXP15 are
+    above their shift-0 values there) and says the clock rests on the rolled-label test; the Summary and
+    README no longer say the deposited values are recomputed exactly (Figures 2 and 3 to rounding; Figures
+    4 and 5 only on six experiments, where sheet Fig4i is not reproduced). No finding is rated critical,
+    and the verifier agreed with the minor rating of findings 1 and 2.'
+  results:
+  - claim: sourcedata-link
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the outcome. Reading (b) recomputes the Source Data in 27 of 27 experiments (cell
+      22); the link maxima 2.1e-05 and 5.1e-05 check against the outputs.
+    response: No change of outcome. The Summary and README now say the Source Data of Figures 2 and 3
+      are recomputed to rounding, not exactly, and that those of Figures 4 and 5 were recomputed only on
+      six experiments, where sheet Fig4i is not reproduced.
+  - claim: fig2b-psth-peak
+    agrees: true
+    outcome: reproduced
+    reason: 'Agrees with the outcome. But cell 26''s "The PSTH of the paper was made from all recorded electrodes"
+      is not supported: the curve from M2-(a) preferring electrodes also correlates 1.000 with the Source
+      Data (cell 25), because under (a) almost every unit is preferring (0.3 non-preferring per experiment,
+      cell 28), so the output cannot tell these two sets apart.'
+    response: No change of outcome. Cell 26 now says that the output rules out the preferring electrodes
+      of reading (b) but cannot tell all recorded electrodes from those of reading (a), and why.
+  - claim: preferring-electrode-counts
+    agrees: true
+    outcome: reproduced
+    reason: 'Agrees, but the outcome rests on a choice that is not flagged. It depends on taking the total
+      as the electrode table (992.9, which counts the 32 stimulation electrodes as inactive); over the recorded
+      units alone the non-preferring count is 255.7, which fails (cell 28). The criterion names "about
+      993", so the choice follows its text, but it also says "recorded electrodes", and the outcome flips
+      under that wording. I would mark it assumed: true.'
+    response: 'Outcome unchanged, now marked assumed: true. The deviations say what is assumed (the electrode
+      table as the total, and reading (b) of M2, under which alone the preferring means match), the notes
+      and cell 29 say the outcome rests on both, and the Summary table says so. The denominator stays put
+      to a reader in questions/mayama-2025.yaml.'
+  - claim: fig2c-kld-increase
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the outcome; the notes (KLD positive in 4,918) check against the outputs.
+    response: No change.
+  - claim: fig2d-s1-selective-growth
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the outcome; the Result cell checks against the outputs.
+    response: No change.
+  - claim: fig3bcd-vfe-down-bs-acc-up
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the outcome; the Result cell checks against the outputs.
+    response: No change.
+  - claim: fig3e-source-specific-surprise
+    agrees: true
+    outcome: reproduced
+    reason: The assumption is stated in the notes, the deviation, cell 41 and the Summary, and it is reasonable.
+      The fig3e criterion does not name a reading, and M2 makes (a) the main one, so the flag is needed.
+      Reading (b) is the rule that recomputes the Source Data in 27 of 27 experiments (cell 22).
+    response: No change.
+  - claim: fig3fg-iqr-tracks-surprise
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the outcome; the Result cell checks against the outputs.
+    response: No change.
+  - claim: fig4b-phi-final-increase
+    agrees: true
+    outcome: blocked
+    reason: 'The block is now well supported (cell 50): a whole partition of the 972-vertex graph took 94.0
+      s and made 971 cuts, each splitting off one vertex; the cost fitted over 7 measured sizes is about
+      211 h of partition plus 16.2 h of PhiR, or 57 h at best on 4 cores; each claim pools 27 experiments,
+      so the six-experiment run cannot test any of them. The timing figures in the notes ("31.9 s", "93.1
+      s", "1.56", "210 h", "16.1 h", "56 h") are from an earlier run; this does not change any outcome, but
+      the text should quote the executed notebook.'
+    response: Outcome unchanged. The notes now quote the final run (PhiR 29.8 s, partition 110.9 s, exponents
+      3.49 and 1.49, 254 h and 15.1 h on one core, at best 67 h on 4 cores) and say that the timings vary
+      between runs, giving the round-2 figures beside them.
+  - claim: figs4-phi-hill-shaped
+    agrees: true
+    outcome: blocked
+    reason: 'Same as fig4b; the timing figures in the notes ("210 h ... 16.1 h") are from an earlier run.'
+    response: Outcome unchanged; the notes now quote the final run's estimate (254 h of partition and 15.1
+      h of PhiR on one core).
+  - claim: fig4c-hill-at-each-tau
+    agrees: true
+    outcome: blocked
+    reason: 'Same as fig4b; the timing figures in the notes ("210 h ... 16.1 h") are from an earlier run.'
+    response: Outcome unchanged; the notes now quote the final run's estimate (254 h of partition and 15.1
+      h of PhiR on one core).
+  - claim: fig4d-main-complex-size-hill
+    agrees: true
+    outcome: blocked
+    reason: 'Same as fig4b; the timing figures in the notes ("210 h ... 16.1 h") are from an earlier run.'
+    response: Outcome unchanged; the notes now quote the final run's estimate (254 h of partition and 15.1
+      h of PhiR on one core).
+  - claim: fig4ef-phi-scales-with-size
+    agrees: true
+    outcome: blocked
+    reason: 'Same as fig4b; the timing figures in the notes ("210 h ... 16.1 h") are from an earlier run.'
+    response: Outcome unchanged; the notes now quote the final run's estimate (254 h of partition and 15.1
+      h of PhiR on one core).
+  - claim: fig4gh-iqr-tracks-coreness
+    agrees: true
+    outcome: blocked
+    reason: 'Same as fig4b; the timing figures in the notes ("210 h ... 16.1 h") are from an earlier run.'
+    response: Outcome unchanged; the notes now quote the final run's estimate (254 h of partition and 15.1
+      h of PhiR on one core).
+  - claim: fig4i-iqr-inside-main-complex
+    agrees: true
+    outcome: blocked
+    reason: 'Same as fig4b. The new mismatch on sheet Fig4i, an unpublished membership step, bears only on this claim, which is already blocked, and it is filed as a methods_unavailable finding.'
+    response: Outcome unchanged; the notes now quote the final run's estimate (254 h of partition and 15.1
+      h of PhiR on one core).
+  - claim: fig5ab-phi-vfe-weak-positive
+    agrees: true
+    outcome: blocked
+    reason: 'Same as fig4b; the timing figures in the notes ("210 h ... 16.1 h") are from an earlier run.'
+    response: Outcome unchanged; the notes now quote the final run's estimate (254 h of partition and 15.1
+      h of PhiR on one core).
+  - claim: fig5cd-phi-bayesian-surprise
+    agrees: true
+    outcome: blocked
+    reason: 'Same as fig4b; the timing figures in the notes ("210 h ... 16.1 h") are from an earlier run.'
+    response: Outcome unchanged; the notes now quote the final run's estimate (254 h of partition and 15.1
+      h of PhiR on one core).
+  - claim: fig5ef-phi-accuracy-weak-positive
+    agrees: true
+    outcome: blocked
+    reason: 'Same as fig4b; the timing figures in the notes ("210 h ... 16.1 h") are from an earlier run.'
+    response: Outcome unchanged; the notes now quote the final run's estimate (254 h of partition and 15.1
+      h of PhiR on one core).
+  - claim: fig5-surprise-strongest
+    agrees: true
+    outcome: blocked
+    reason: 'Same as fig4b; the timing figures in the notes ("210 h ... 16.1 h") are from an earlier run.'
+    response: Outcome unchanged; the notes now quote the final run's estimate (254 h of partition and 15.1
+      h of PhiR on one core).
+  - claim: tables1-regressions
+    agrees: true
+    outcome: blocked
+    reason: 'Same as fig4b; the timing figures in the notes ("210 h ... 16.1 h") are from an earlier run.'
+    response: Outcome unchanged; the notes now quote the final run's estimate (254 h of partition and 15.1
+      h of PhiR on one core).
+  - claim: figs2-surprise-coefficients-positive
+    agrees: true
+    outcome: blocked
+    reason: 'Same as fig4b; the timing figures in the notes ("210 h ... 16.1 h") are from an earlier run.'
+    response: Outcome unchanged; the notes now quote the final run's estimate (254 h of partition and 15.1
+      h of PhiR on one core).
+  - claim: figs3-accuracy-coefficients-weaker
+    agrees: true
+    outcome: blocked
+    reason: 'Same as fig4b; the timing figures in the notes ("210 h ... 16.1 h") are from an earlier run.'
+    response: Outcome unchanged; the notes now quote the final run's estimate (254 h of partition and 15.1
+      h of PhiR on one core).
+  - claim: fig5gh-coreness-contrast-tracks-surprise-contrast
+    agrees: true
+    outcome: blocked
+    reason: 'Same as fig4b; the timing figures in the notes ("210 h ... 16.1 h") are from an earlier run.'
+    response: Outcome unchanged; the notes now quote the final run's estimate (254 h of partition and 15.1
+      h of PhiR on one core).
+  - claim: theory-shared-critical-mode
+    agrees: true
+    outcome: reproduced
+    reason: 'Agrees with the outcome. The notes say "agree with the direct forms to at most 6e-12", but the
+      cell 53 table has Phi_err = 6.807e-12, so "about 7e-12".'
+    response: No change of outcome. The notes now say at most 7e-12 (Phi, 6.8e-12).
+  - claim: theory-hill-shaped-eigenvalue
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the outcome; the Result cell checks against the outputs.
     response: No change.

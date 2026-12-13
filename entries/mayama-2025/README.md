@@ -9,7 +9,7 @@ cultures, 100 sessions of 256 trials each.
 |---|---|
 | The dandiset's experiments are the paper's, and its Source Data follow from them | Reproduced |
 | Spike counts after stimulation peak at about 100 to 200 ms (Fig. 2b) | Reproduced |
-| 352.0, 353.1 and 287.7 s(1)-preferring, s(2)-preferring and other electrodes per experiment | Reproduced |
+| 352.0, 353.1 and 287.7 s(1)-preferring, s(2)-preferring and other electrodes per experiment | Reproduced (assumes the code's rule and counts the 32 stimulation electrodes as inactive) |
 | Response KLD rises from the first to the final session (Fig. 2c) | Reproduced |
 | s(1)-preferring electrodes grow more in s(1) = 1 trials (Fig. 2d) | Reproduced |
 | VFE falls, Bayesian surprise and accuracy rise (Fig. 3b to 3d) | Reproduced |
@@ -19,13 +19,15 @@ cultures, 100 sessions of 256 trials each.
 | Shared critical amplification of surprise and Phi (Supplementary Note) | Reproduced (numerical check of the derivation) |
 | Hill-shaped dominant eigenvalue (Supplementary Note) | Reproduced (numerical check of the example) |
 
-The files reproduce the paper's deposited values exactly once the preferring electrodes follow the
-rule of the paper's code, which adds a condition the Methods do not state. The trial and spike
+The files reproduce the paper's deposited values for Figures 2 and 3 to rounding once the preferring
+electrodes follow the rule of the paper's code, which adds a condition the Methods do not state. The trial and spike
 times are in milliseconds although the files label them as seconds. The pairwise integrated
-information and the hierarchical min-cut partition behind Figures 4 and 5 would take about 56 hours
-on the runner's four cores at best (timed in the notebook). Run on every session of the six
+information and the hierarchical min-cut partition behind Figures 4 and 5 would take several tens of
+hours on the runner's four cores at best (timed in the notebook, which prints the estimate; it
+varies between runs). Run on every session of the six
 experiments with fewest preferring electrodes, the same pipeline gives the paper's per-session
-Phi_mc, main-complex size and coreness, but not its IQR inside and outside the main complex.
+Phi_mc, main-complex size and coreness, but not its IQR inside and outside the main complex (sheet
+Fig4i); the Source Data of Figures 4 and 5 were not recomputed for the other 21 experiments.
 
 Checks made in the notebook: counts of cultures, experiments, sessions, trials and electrodes;
 that every session of an experiment has the same electrodes and the same source sequence; that no
