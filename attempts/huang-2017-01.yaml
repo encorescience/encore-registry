@@ -1,0 +1,262 @@
+schema_version: 3
+id: huang-2017-01
+datasets:
+- archive: crcns
+  id: tes-1
+  version: unversioned
+  doi: 10.6080/K0XW4GQ1
+  relation: primary
+paper: doi:10.7554/elife.18834
+date: 2026-12-13
+entry: huang-2017
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/49156962835
+outcomes:
+- claim: electrode-counts
+  outcome: reproduced
+  notebook: reproduce_huang_2017.ipynb
+  output: claim:electrode-counts
+  measured:
+  - 1205
+  - 1380
+  notes: The ten subjects' tables hold 1380 electrodes, 1205 of them with a voltage, and every
+    per-subject count equals the paper's (P03 118/124 to P014 150/192). P014's four tables hold
+    the same 192 electrodes with the same 150 usable, so readings (a) any montage, (b) P014A and
+    (c) every montage all give 1205. The current and earlier releases have the same counts.
+- claim: fig3a-linear-with-intensity
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Each table holds one voltage per electrode, calibrated to 1 mA; the voltages at each
+    stimulation current and the raw recordings ("the raw ECoG recordings are not included in this
+    data set", descriptor) are not in the data set or elsewhere in the bucket.
+- claim: fig3b-frequency-drop
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No voltages at frequencies other than 1 Hz, and no raw recordings, are in the data set.
+- claim: fig3c-stability
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The tables give one value per electrode (the mean over sessions); the per-session values
+    and the raw recordings are not in the data set.
+- claim: voltage-correlation
+  outcome: blocked
+  blocked_by: too_large
+  notes: Needs each subject-montage's model with individually optimized conductivities (Methods,
+    Conductivity optimization, 300 Pattern Search evaluations of a model that took 30 min). This
+    attempt built a voxel finite-volume model (about 50 s per solve at 1 mm) and a pattern search
+    on segmentations coarsened to 2 mm; in development one search on P03 took 4.5 min for 89
+    evaluations. A notebook running the 13 searches, capped at 40 evaluations each, followed by 13
+    solves at 1 mm, ran for 100 minutes without finishing and was stopped; its progress was not
+    saved, so how many searches it completed is not known. It is not part of the entry and no
+    number from it is used. With the literature conductivities (not this claim's model) the
+    voltage correlations are 0.78 to 0.99 (reproduce_huang_2017.ipynb, finding-polarity).
+- claim: fig5e-p03-field-correlation
+  outcome: blocked
+  blocked_by: too_large
+  notes: Needs the optimized-conductivity model of P03; blocked as voltage-correlation. The pair
+    count, which needs only the recordings, is 69 with voxel distances (each electrode with its
+    pair) (reproduce_huang_2017.ipynb, claim:fig7-literature-slopes, per-montage table).
+- claim: field-correlation-per-subject
+  outcome: blocked
+  blocked_by: too_large
+  notes: Needs the optimized and median-conductivity models; blocked as voltage-correlation.
+- claim: fig5fg-pooled-correlation
+  outcome: blocked
+  blocked_by: too_large
+  notes: Needs the optimized models; blocked as voltage-correlation. The pair counts are in the
+    notebook under depth-fields-as-strong; with voxel distances, each electrode with its pair and
+    P014B, there are 453 cortical and 176 depth pairs (paper 405 and 164); with MNI distances 253
+    and 123.
+- claim: depth-fields-as-strong
+  outcome: reproduced
+  notebook: reproduce_huang_2017.ipynb
+  output: claim:depth-fields-as-strong
+  measured:
+  - 0.0593
+  - 0.0658
+  notes: On the current release, with distances from the voxel coordinates, each electrode with
+    its pair and P014 by its mid-line montage (P014B), the SD of the measured projected field is
+    0.0593 V/m over 453 cortical pairs and 0.0658 V/m over 176 depth pairs; depth over cortical
+    1.11. Four other readings on the current release are also within tolerance (pairs counted
+    once 0.0597 and 0.0655; mean subtracted 0.0592 and 0.0658). On the earlier release (old/) every
+    SD is half as large (0.0296 and 0.0329) and no reading is within tolerance. MNI or nominal
+    distances give depth SDs below the cortical ones (ratio 0.65 to 0.88). Per subject, the
+    cortical SD runs from 0.015 (P06) to 0.039 (P010) on the earlier release.
+  deviations:
+  - The SDs match the current release, whose voltages are twice those of the earlier one; the
+    claims file expected the paper's numbers to follow the earlier files. The pinned release is
+    the current one, and the outcome is on it.
+  - Depth electrodes are told apart by name (a leading D, or L/R then D); the notebook shows that
+    these contacts sit about 5 mm from their neighbours and the others about 10 mm.
+- claim: fig6a-max-field-midline
+  outcome: blocked
+  blocked_by: too_large
+  notes: Needs the optimized models; blocked as voltage-correlation. The mid-line montage of
+    P014 is P014B (both pads on the mid-line, finding-p014-montage-labels), not P014A as the
+    claims file guessed.
+- claim: p014-lateral-montages
+  outcome: blocked
+  blocked_by: too_large
+  notes: Needs P014's optimized models; blocked as voltage-correlation. The pads show P014A is
+    fronto-lateral, P014C lateral occipital and P014D lateral at both ends.
+- claim: max-field-08-at-2ma
+  outcome: blocked
+  blocked_by: too_large
+  notes: Needs the optimized models; blocked as voltage-correlation. Reading (b), the clinical
+    montages simulated on P03, would in any case need pad positions that are not in the data set.
+- claim: prediction-error-maxima
+  outcome: blocked
+  blocked_by: too_large
+  notes: Needs the optimized models; blocked as voltage-correlation.
+- claim: fig6c-deep-field
+  outcome: blocked
+  blocked_by: too_large
+  notes: Needs the optimized models; blocked as voltage-correlation.
+- claim: fig7-literature-slopes
+  outcome: partially_reproduced
+  notebook: reproduce_huang_2017.ipynb
+  output: claim:fig7-literature-slopes
+  measured:
+  - 1.093
+  - 0.795
+  - 0.731
+  notes: No reading puts all three slopes within tolerance (0 of 24). On the current release,
+    voxel distances, each electrode with its pair and ten subjects, the mean voltage slope is 0.795
+    (SD 0.269; 0.848 over 13 montages) against 0.83 +- 0.24 and the mean field slope 0.731 (SD
+    0.313; 0.786 over 13) against 0.68 +- 0.21, both within tolerance, but P03's field slope is
+    1.093 against 0.72 +- 0.072 (0.971 to 1.095 over the pair readings). On the earlier release all
+    slopes are half (mean voltage slope 0.398, P03 field slope 0.546). The Corrected segmentations
+    lower the slopes of P03, P08, P09 and P014B (P03 field slope 0.546 to 0.431 on the earlier
+    release); counting voxel coordinates from 0 changes them by 0.03 at most. The statement's
+    point, that literature values give close magnitude estimates, holds for the means; the P03
+    example does not match.
+  deviations:
+  - The paper's finite element models (ScanIP, Abaqus, both commercial) are replaced by a
+    finite-volume solution on the segmentation's 1 mm voxels (tes.Model), with the paper's
+    literature conductivities and its boundary conditions (1 mA into the frontal pad, the
+    occipital pad as ground; Methods, General procedure and Validation criteria) and the
+    potential read at the nearest brain voxel (Methods, General procedure).
+  - The subgaleal electrodes (segmentation label 4) have no conductivity in the paper; they are
+    treated as insulating like the other implanted strips (assumption).
+  - The sign of each montage's model is set from its voltages (the recorded sign relative to the
+    pads differs between subjects, finding-polarity); this fixes only the sign of r and s.
+  - Voxel coordinates are counted from 1 (Matlab); counting from 0 is shown as a variant.
+  - Only electrodes with voxel coordinates can be compared with a model (P09 118 of 184, P010 88
+    of 101, P04 101 of 112).
+- claim: optimal-conductivities
+  outcome: blocked
+  blocked_by: too_large
+  notes: The conductivity search itself; blocked as voltage-correlation.
+- claim: median-better-distribution
+  outcome: blocked
+  blocked_by: too_large
+  notes: Needs the median of the optimized conductivities; blocked as voltage-correlation.
+- claim: median-magnitude-not-different
+  outcome: blocked
+  blocked_by: too_large
+  notes: Needs the median of the optimized conductivities; blocked as voltage-correlation.
+- claim: individual-anatomy-matters
+  outcome: reproduced
+  notebook: reproduce_huang_2017.ipynb
+  output: claim:individual-anatomy-matters
+  measured: 3.91
+  notes: With pairs from MNI distances the own model's r of projected fields exceeds the other
+    subjects' by 0.057 on average over 90 comparisons (t(89) = 3.91, p = 0.00018); with the nominal
+    spacing by 0.023 (t(89) = 2.35, p = 0.021). With pairs from voxel distances the difference is
+    0.009 (SD 0.130, t(89) = 0.66, p = 0.51), and if the own model is also read after the round
+    trip through MNI space it reverses (-0.030, t(89) = -2.19, p = 0.031). The claims file names
+    the distance readings (opening comment, detail 3), and the claim holds under two of them; it
+    is weaker than the paper's t(89) = 5.60 under all. Under the voxel reading the other models do
+    better than the own one in P06, P07 and P08; P06's affine leaves one electrode 40.5 mm off.
+  deviations:
+  - Substituted voxel model with literature conductivities, as for fig7-literature-slopes.
+  - The data set gives MNI and voxel coordinates but not the normalization; positions are
+    carried between subjects by an affine fitted to each subject's electrodes (median residual 1.8
+    to 2.8 mm) and inverted (assumption).
+  - The two readings the criterion names for reading predictions (nearest node, field from the
+    voltages at the nearest nodes) are the same computation here.
+- claim: extended-fov-better
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs RMcut, the model truncated at the bottom of the original MRI. The data set holds
+    one segmentation per montage, already extended to the neck, and marks neither the original
+    field of view nor the voxels taken from the standard head.
+- claim: csf-matters-for-magnitude
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the intact pre-surgical models IM and IM-CSF; only the realistic model's
+    segmentation is in the data set, and the voxels the craniotomy turned from skull to CSF are
+    not marked.
+- claim: three-layer-skull-no-gain
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the spongiosa and compacta segmentation, made with a manual threshold per subject
+    that the paper does not report; the segmentation has one skull label.
+- claim: dti-no-advantage
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The DTI scans of P06, P07 and P09 are not in the data set.
+- claim: calibrated-magnitude-unbiased
+  outcome: blocked
+  blocked_by: too_large
+  notes: Needs the median-conductivity models; blocked as voltage-correlation.
+- claim: peak-under-electrodes
+  outcome: blocked
+  blocked_by: too_large
+  notes: Needs the optimized models; blocked as voltage-correlation.
+findings:
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: The voltages are signed, but their sign relative to the stimulation pads differs
+    between subjects. With the frontal pad positive the literature models correlate with the
+    voltages at r = 0.78 to 0.98 in P06, P010 and P011 and at r = -0.90 to -0.99 in the other ten
+    montages. Neither the descriptor (which calls the values "voltage magnitude") nor the paper
+    says which pad the sign refers to, so a user must take the sign from the data.
+  notebook: reproduce_huang_2017.ipynb
+  output: finding-polarity
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: The descriptor says the voxel coordinates are in millimetres, but they are voxel
+    indices. For P010, whose voxels are 1.5 mm along y, reading them as millimetres puts 23 of 88
+    electrodes in the scalp and 6 outside the head, while reading them as indices puts none there.
+  notebook: reproduce_huang_2017.ipynb
+  output: finding-voxel-units
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: The descriptor does not say where the pads of P014's four montages are. The
+    segmentations show that P014B is the mid-line montage of the other subjects, P014A has the
+    frontal pad lateral, P014C the occipital pad lateral and P014D both.
+  notebook: reproduce_huang_2017.ipynb
+  output: finding-p014-montage-labels
+- kind: data_missing
+  about: data
+  severity: major
+  statement: The data set holds one fitted voltage per electrode. The recordings at each current,
+    frequency and session (Figure 3), the raw recordings, the DTI scans, the alternative models
+    (truncated, intact, without CSF, three-layer skull) and the models' predictions are not in it,
+    though the paper says it made "all relevant measurement data publicly available". Nine
+    claims cannot be tested for that reason.
+  notebook: reproduce_huang_2017.ipynb
+  output: sanity
+- kind: methods_unavailable
+  about: paper
+  statement: Questions for the paper's authors. (1) Which coordinates were used for the distance
+    between paired electrodes (post-operative voxel coordinates, MNI, or nominal spacing), and was
+    each mutual pair counted twice? For P03 voxel distances give 69 pairs against the
+    paper's 45, and the depth-field SDs match only with voxel distances. (2) Which pad does the
+    sign of each subject's voltages refer to? (3) What conductivity was given to the subgaleal
+    electrodes? (4) The start point, bounds, parameter space and mesh of the Pattern Search.
+    (5) The paper's field SDs (0.059, 0.065 V/m) match the current release, whose voltages are
+    twice those of the earlier one; which voltages did the published analysis use?
