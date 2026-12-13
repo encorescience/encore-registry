@@ -10,11 +10,11 @@ V1 recordings, the cat recordings and the sparse-noise maps of the paper are not
 | Mouse LGN OSI: mean 0.19, SD 0.14, median 0.15 | Reproduced |
 | 42% of LGN cells tuned (30 cells) | Reproduced (assumed) |
 | Overrepresentation of horizontal preferences | Reproduced (assumed) |
-| Tuning width 39 degrees (SD 22) | Reproduced |
-| Direction selectivity of tuned cells (mean DSI 0.46, 83% significant) | Partially reproduced |
+| Tuning width 39 degrees (SD 22) | Reproduced (one reading of 24, not the leading one) |
+| Direction selectivity of tuned cells (mean DSI 0.46, 83% significant) | Not reproduced |
 | OSI with muscimol on the cortex (19 cells, no difference) | Partially reproduced |
 | OSI not related to peak rate (LGN part) | Partially reproduced (assumed) |
-| More selective cells have wider OSI confidence intervals (LGN part) | Reproduced (seed-sensitive) |
+| More selective cells have wider OSI confidence intervals (LGN part) | Partially reproduced |
 | Sine against square gratings (two claims) | Blocked: no waveform label; second recordings missing |
 | Example cells of Figures 2 and 3 (two claims) | Blocked: metadata insufficient |
 | Receptive-field orientation from sparse noise | Blocked: data missing |
@@ -24,8 +24,10 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 reasoning and the differences from the paper's method.
 
 The claims file's visual response criterion (a one-way ANOVA of trial rates) rejects 19 of the 72
-neurons, which the paper says it analysed; the attempt analyses all 72 and shows every result with
-the criterion applied as well. Checks made: the zip against the published MD5 sum, every stimulus
+neurons, which the paper says it analysed, and none of nine other readings of the criterion keeps all
+72 (they keep 38 to 60). The attempt analyses all 72 and shows every result with the criterion applied
+as well; a section near the end shows every tested claim under one leading reading and three
+selections, and no selection makes every claim hold. Checks made: the zip against the published MD5 sum, the zip's README, every stimulus
 field and count against the descriptor and the paper, duplicates (no two files share spike trains),
 and the stimulus onset (responses start 50 to 100 ms after the 250 ms pre-stimulus blank). The attempt
 record, with the reasons and the differences from the paper's method, is

@@ -35,7 +35,9 @@ Where each parameter comes from:
   = arg(sum R exp(2 i theta)) / 2 (Methods; Results paragraph 2).
 - Visual response criterion: one-way ANOVA of trial firing rates in the stimulus
   window across all 13 conditions including blank, alpha 0.05 (claims file, reading
-  A; Methods cite Gao et al. 2010).
+  A; Methods cite Gao et al. 2010). Other readings the Methods' passage allows (blank
+  against pooled or preferred-direction trials, other response measures) are in
+  `response_anovas`.
 - Bootstrap: trials of each condition resampled with replacement, 10,000 iterations
   (Methods, Statistics).
 - Bootstrapped principal component analysis: cells resampled with replacement,
@@ -213,6 +215,31 @@ def visual_anova(coef):
     """One-way ANOVA of trial rates in the stimulus window across all conditions."""
     groups = [coef["stim_rate"][m] for m in range(coef["stim_rate"].shape[0])]
     return stats.f_oneway(*groups).pvalue
+
+
+def response_anovas(coef, grat, blank):
+    """Readings of the visual response criterion ("an ANOVA between spontaneous firing
+    rate during blank periods and visual stimuli", Methods, Analysis), each a p value.
+
+    Response measure per trial: the rate over the whole stimulus window (`rate`), the
+    rate in the analysis window (`f0`) or F0 + |F1| in the analysis window (`peak`).
+    Design: all 13 conditions as groups (`all13`, the claims file's reading A), blank
+    trials against the pooled grating trials (`pooled`), or blank trials against the
+    trials of the direction with the largest mean response (`pref`). A last reading
+    compares the pre-stimulus blanks with the stimulus window over the grating trials
+    (`pre_vs_stim`). Only `all13` on `rate` is the claims file's; the others are run
+    because the passage allows them.
+    """
+    b = blank[0]
+    meas = {"rate": coef["stim_rate"], "f0": coef["f0"], "peak": coef["f0"] + np.abs(coef["f1"])}
+    out = {}
+    for k, x in meas.items():
+        out[f"{k}_all13"] = stats.f_oneway(*[x[m] for m in range(x.shape[0])]).pvalue
+        out[f"{k}_pooled"] = stats.f_oneway(x[b], x[grat].ravel()).pvalue
+        ip = grat[np.argmax(x[grat].mean(1))]
+        out[f"{k}_pref"] = stats.f_oneway(x[b], x[ip]).pvalue
+    out["pre_vs_stim"] = stats.f_oneway(coef["pre_rate"][grat].ravel(), coef["stim_rate"][grat].ravel()).pvalue
+    return out
 
 
 def boot_indices(rng, n_cond, n_trials, n_boot=10000):
