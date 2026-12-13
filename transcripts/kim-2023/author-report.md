@@ -1,77 +1,54 @@
-The attempt is complete. All 15 claims were tested, nothing was blocked, and the entry passed its checks. The notebook ran from a clean environment in 25.4 min (1522 s), with a peak of 6.2 GB of memory. The verifier's package is in `executed/kim-2023/handover/`.
+The attempt is finished: the entry is at `entries/kim-2023`, the record is `attempts/kim-2023-05.yaml`, and the handover package is built. Lock and check pass with 0 errors, and the notebook ran from a clean environment in about 20 minutes. I did not see any earlier attempt on this paper.
 
-## (1) Outcomes
+**1. Outcomes**
 
-| Claim | Outcome |
-|---|---|
-| fig2-180-cancellation | partially reproduced: 2.22-fold at 1 Hz and 11.8-fold at 833 kHz, against 2 and 20 |
-| fig2-crossover-angle | reproduced: 148.8° and 127.1° |
-| fig2-facilitation-plateau | partially reproduced: holds at 833 kHz (2.7 to 3.0-fold, flat slope); no plateau at 1 Hz, where uptake keeps rising toward 0° |
-| fig2-frequency-dependence | reproduced |
-| fig2-60-fold-co-counter | partially reproduced: 32 to 37-fold, against 60 |
-| fig3-1hz-co-equals-cross | reproduced (p = 0.50) |
-| fig3-770khz-co-enhanced | not reproduced: ratio 1.94, p = 0.14 |
-| fig3-770khz-cross-same-as-1hz | reproduced (p = 0.84) |
-| fig3-770khz-co-above-cross | not reproduced: ratio 1.58, p = 0.19 |
-| fig3-no-area-dependence | reproduced |
-| fig4a-single-pulse-follows-field | reproduced, rests on an assumption |
-| fig4bc-paired-pulse-focal-apex | reproduced |
-| fig4-comet-shape | reproduced, rests on an assumption |
-| fig5-base-sawtooth | reproduced, rests on an assumption |
-| fig5-apex-larger-polarization | reproduced, rests on an assumption |
+| Claim | Outcome | Rests on an assumption |
+|---|---|---|
+| fig2-180-cancellation | partially reproduced: 1 Hz fold 1.95 (expected 2); 833 kHz fold 13.6 (expected 20) | no |
+| fig2-crossover-angle | reproduced: 148.8° and 127.7° (expected 160° and 130°) | no |
+| fig2-facilitation-plateau | not reproduced: at 1 Hz uptake keeps rising toward 0°, with no plateau; 833 kHz holds in part | no |
+| fig2-frequency-dependence | reproduced | no |
+| fig2-60-fold-co-counter | not reproduced: 33.7 to 45.1 fold (expected 60) | no |
+| fig3-1hz-co-equals-cross | reproduced: p = 0.31 | no |
+| fig3-770khz-co-enhanced | not reproduced: 1.75 times higher, but p = 0.17 | no |
+| fig3-770khz-cross-same-as-1hz | reproduced: p = 0.56 | no |
+| fig3-770khz-co-above-cross | not reproduced: 1.40 times higher, p = 0.28 | no |
+| fig3-no-area-dependence | reproduced | no |
+| fig4a-single-pulse-follows-field | reproduced | yes |
+| fig4bc-paired-pulse-focal-apex | reproduced | no |
+| fig4-comet-shape | reproduced | yes |
+| fig5-base-sawtooth | reproduced: per-pulse peaks +10.7% and −10.1% | yes |
+| fig5-apex-larger-polarization | reproduced: 24.0%, 2.23 times the base location | yes |
 
-## (2) The datasets, assumptions and questions
+**2. What was found about the datasets**
+- **Critical, 000631:** two 1 Hz single-pulse controls (BPAE-03 and BPAE-18) are the same recording, with identical pixels and start time.
+- **Critical, 000632:** the file labelled co-directional 1 Hz dish 04 is the cross-directional dish 04 of 2022-11-29. Dish 04 of 2022-12-04 is missing.
+- **Major, 000632:** the 770 kHz groups hold 7 cross-directional and 5 co-directional dishes, where the paper has 6 and 6.
+- **Major, 000631 and 000633:** 000631 BPAE-13 is the same image as 000633 "Paired-pulse-trains", and its description is of a different experiment.
+- **Major, 000631 to 000633:** the image files hold no pixel size, ROIs, electrode positions or angles. I rebuilt them from the electrode footprints and a 2D field model.
+- **Major, 000634:** nothing says which strobe files are at the apex and which between the base electrodes.
+- **Minor:** some descriptions are wrong (000632 says "triangular array" for the square array; 000633 single-pulse carries a 000632 description; 2 kV against the paper's 4 kV). Each image is stored as an ImageSeries of shape (rows, columns, 2). The 000634 rate attribute says 40 MHz, but the data show 50 ns per frame. 000631 has 5 distinct 1 Hz controls where the paper has n = 3.
 
-**Pinned versions.** Each dataset has one published version, and that is what I pinned: 000631 0.231012.1508, 000632 0.231012.1930, 000633 0.231013.2226, 000634 0.231005.1820.
+Assumptions:
+- **Figure 4A:** the energized electrode is the one beside the bright region; the files don't say which is E1.
+- **Comet shape:** measured as the region's length along the bisecting line against its width.
+- **Figure 5:** "ground0" and "ground2204" are read as distance in µm from the apex electrode, so ground0 is near the apex.
 
-**Problems found in the data:**
-- **Same image deposited twice (critical):**
-  - In 000631, two 1 Hz control files (BPAE-03 and BPAE-18) hold identical images.
-  - In 000632, one image is filed both as co-directional and as cross-directional at 1 Hz. Its pattern looks cross-directional.
-- **000633's paired image is a 000631 file (major).** It is the same image as 000631 BPAE-13. That 000631 file's description says bipolar pulses on two parallel electrodes, but the image shows the triangular array. The 000633 file says 2 kV, while 000631 and the paper say 4 kV.
-- **000633's single-pulse file is mislabelled (major).** It carries the description of a 000632 co-directional dish. Both 000633 files have the start time of a 000632 file.
-- **000634 timing is wrong (major).** The files' frame rate (40 MHz, 25 ns per frame) is half the 50 ns the paper gives and the response shows. There are 300 frames, where the description says 220.
-- **000634 locations are not labelled (major).** Nothing says which file group (ground0 or ground2204) was recorded near the apex and which between the base electrodes.
-- **Minor:**
-  - 000632 describes its array as triangular; the images show a square of four electrodes.
-  - Dish counts differ from the paper. 000632 has 6/5/6/7 dishes per group where the paper reports 6 each, and 000631 has five unique 1 Hz controls where the paper reports 3.
-  - No file gives a pixel size.
+Questions for the paper's authors (recorded as `methods_unavailable` findings): how the Figure 2 angles and the footprint background were obtained and used; which 1 Hz controls were used; which electrode is E1 in Figure 4A; and which strobe files and cells belong to which location.
 
-**Assumptions** (each marked `assumed: true` in the record):
-- **Figure 5 locations.** Which group sits at which location depends on how the image axes are read. I read them in the order the NWB format declares. Read the other way, both Figure 5 claims are not reproduced.
-- **Figure 4A energized electrode.** I took the base electrode with the higher uptake at its edge as the energized one. With the other electrode, the electrode-order reading fails while the correlation with field strength still holds.
-- **Comet threshold.** I used the quarter-maximum threshold. At half maximum the region is wider than it is long.
-- **Pixel size.** 0.65 µm, from the camera and objective. It fits the 1.5 mm needle footprints.
+Question to a reader (`questions/kim-2023.yaml`): the claims file assigns the base location to Cell 2 (left and right poles). In the data the base-like files polarize top and bottom, so that assignment looks reversed. Under it both Figure 5 claims fail; this is shown as a variant.
 
-**Questions for the paper's authors.** These are recorded as three `methods_unavailable` findings:
-- Which Figure 5 files were recorded at which location?
-- Which electrode in the Figure 4A image is E1, and how was the electroporated region outlined?
-- How were the background and the ROI angles computed?
+**3. Where the protocol was unclear**
+1. It doesn't say what to do when undocumented file names may be location labels and the criterion has a fallback for unlabelled data. I treated the names as labels, marked the outcomes as assumed, and asked the reader.
+2. "Count each recording once" doesn't say which group gets a recording filed under two conditions. I assigned it using the start time and the dish numbering of the day.
+3. The rule for `measured` ("first reading listed") doesn't fit when a value matches under the first reading but the full criterion holds only under another. For fig5-apex I recorded the reading under which it holds, and said so in the notes.
+4. One expected value spans two frequencies (the plateau angle). I recorded the 1 Hz value and gave the 833 kHz value in the notes.
+5. A major finding whose evidence is a missing label has no natural cell of its own. I pointed it at the `sanity` cell.
+6. `inputs` expects a DOI or a commit, but the field model is computed inside the entry. I cited the paper's Methods 4.3 and the helper file.
+7. Any edit to the notebook, even to prose, forces a full 20-minute re-run. I batched all edits into one re-run.
 
-**Questions to a reader:** none.
-
-## (3) Where the protocol was unclear
-
-1. A duplicated image filed under two opposite conditions cannot be counted once in either group. I left it out of the main Figure 3 tests and ran it in each group as variants.
-2. The protocol says nothing about images whose axis order is ambiguous (as stored versus NWB's declared order). I ran both readings and adopted the NWB order as an assumption.
-3. The clock check ("share the clock of the trial tables") does not fit still images. For the strobe series I checked the frame interval against how long the response lasts.
-4. A claim's criterion can refer to the outcome rule for disagreeing readings, which in turn sends you back to the criterion. For Figure 4A I adopted the best-supported choice and said that it uses the data.
-5. `claims/kim-2023/` also holds per-dataset claims files. I did not read them and used `claims/kim-2023.yaml` only.
-
-I did not come across any earlier attempt's results.
-
-## (4) Runtime and what failed
-
-- About 1 h 25 min in total.
-- Two cleanups were denied at a permission prompt and not done: removing `entries/kim-2023/__pycache__` and an empty harness folder, `entries/kim-2023/.claude/.cc-writes`. Both should be kept out of the commit.
-- No questions file was written.
-
-Files are in `entries/kim-2023`:
-- reproduce_kim_2023.ipynb
-- kim2023.py
-- README.md
-- entry.yaml
-- requirements.in
-- requirements.lock.txt
-
-The record is `attempts/kim-2023-04.yaml`.
+**4. Runtime and failures**
+- About 2 hours of work; the notebook runs in 20 minutes with a peak of 6.75 GB of memory.
+- Streaming through h5py would have taken about 8 minutes per image, so the helper fetches each file whole into memory with parallel range requests.
+- The first full run failed after 7 minutes when the server reset a connection. I added retries (up to 5 per part, then it fails) and both later runs passed.
+- No claim uses random draws, so no seeds were needed.

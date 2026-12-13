@@ -1,0 +1,411 @@
+schema_version: 3
+id: kim-2023-05
+datasets:
+- archive: dandi
+  id: '000631'
+  version: 0.231012.1508
+  doi: 10.48324/dandi.000631/0.231012.1508
+  relation: primary
+- archive: dandi
+  id: '000632'
+  version: 0.231012.1930
+  doi: 10.48324/dandi.000632/0.231012.1930
+  relation: primary
+- archive: dandi
+  id: '000633'
+  version: 0.231013.2226
+  doi: 10.48324/dandi.000633/0.231013.2226
+  relation: primary
+- archive: dandi
+  id: '000634'
+  version: 0.231005.1820
+  doi: 10.48324/dandi.000634/0.231005.1820
+  relation: primary
+paper: doi:10.3390/ijms241310921
+date: '2026-12-13'
+entry: kim-2023
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/49107442547
+inputs:
+- what: Electric field maps for the Figure 2 angles and the Figure 4A field strength, from a 2D conduction model
+    (finite differences, reading B) and line sources (reading C) of the geometry of Methods 4.3, with electrode
+    positions and radii measured from each image. The paper's Sim4Life model is not public; these are built in the
+    entry's helper.
+  source: doi:10.3390/ijms241310921 (Methods 4.3), computed in entries/kim-2023/kim2023.py
+outcomes:
+- claim: fig2-180-cancellation
+  outcome: partially_reproduced
+  notebook: reproduce_kim_2023.ipynb
+  output: claim:fig2-180-cancellation
+  measured:
+  - 1.95
+  - 13.61
+  notes: At 1 Hz the single over paired fold is 1.95 at the largest-angle ROI and 2.14 at the lowest ROI, within
+    2 +/- 0.2. At 833 kHz both readings give 13.61 (the largest-angle ROI is the lowest), outside 20 +/- 2; with
+    n = 2 it is 13.06, and per paired dish against the mean control 11.3 to 15.45. Strong cancellation, stronger
+    at 833 kHz, is present, but the 833 kHz value is about two thirds of the paper's. Without background subtraction
+    the folds are 1.32 and 2.90; with YP over MemBrite 1.36 and 2.06. The angle readings do not change which ROI
+    is used.
+  deviations:
+  - The dataset holds no ROIs, angles or field values. ROIs are 32 squares of 200 um evenly spaced on the bisecting
+    line from the base midpoint to the apex footprint edge, the claims file's standard choice; the electrode footprints
+    are found in each image and the scale comes from the 1.5 mm needle diameter (Methods 4.2), giving 0.64 to 0.68
+    um per pixel.
+  - Angles from the claims file's readings B (2D finite-difference conduction model, Methods 4.3 geometry) and C
+    (line sources), not the paper's 3D Sim4Life model; reading A is not available.
+  - Normalization reading (i) cannot be run, as the dataset does not pair controls with paired-pulse dishes (833
+    kHz paired dishes from 2021-08-24, controls from 2021-10-05); only reading (ii), the ratio of group means, is
+    used.
+  - The 1 Hz control BPAE-18 is the same recording as BPAE-03 and is counted once, leaving 5 distinct 1 Hz controls
+    where the paper reports n = 3; which 3 the paper used is not known.
+  - The 833 kHz paired group keeps BPAE-13 (n = 3), whose session description is of another experiment and whose
+    image is also deposited as 000633 Paired-pulse-trains; dropping it (n = 2) is shown as a variant.
+  - Background subtraction (mean YP in the footprints of the same image) is the claims file's reading of Methods
+    4.4; the result depends strongly on it.
+- claim: fig2-crossover-angle
+  outcome: reproduced
+  notebook: reproduce_kim_2023.ipynb
+  output: claim:fig2-crossover-angle
+  measured:
+  - 148.8
+  - 127.7
+  notes: The mean paired value first reaches 100% at 148.8 degrees at 1 Hz (model C 146.8; expected 160 +/- 16)
+    and at 127.7 degrees at 833 kHz (model C 126.7; expected 130 +/- 13). With n = 2 at 833 kHz 128.7; without background
+    subtraction 149.3 and 125.4. Per paired dish the first ROI at or above 100% is at 92 to 153 degrees at 1 Hz
+    and 121 to 141 degrees at 833 kHz.
+  deviations:
+  - The dataset holds no ROIs, angles or field values. ROIs are 32 squares of 200 um evenly spaced on the bisecting
+    line from the base midpoint to the apex footprint edge, the claims file's standard choice; the electrode footprints
+    are found in each image and the scale comes from the 1.5 mm needle diameter (Methods 4.2), giving 0.64 to 0.68
+    um per pixel.
+  - Angles from the claims file's readings B (2D finite-difference conduction model, Methods 4.3 geometry) and C
+    (line sources), not the paper's 3D Sim4Life model; reading A is not available.
+  - Normalization reading (i) cannot be run, as the dataset does not pair controls with paired-pulse dishes (833
+    kHz paired dishes from 2021-08-24, controls from 2021-10-05); only reading (ii), the ratio of group means, is
+    used.
+  - The 1 Hz control BPAE-18 is the same recording as BPAE-03 and is counted once, leaving 5 distinct 1 Hz controls
+    where the paper reports n = 3; which 3 the paper used is not known.
+  - The 833 kHz paired group keeps BPAE-13 (n = 3), whose session description is of another experiment and whose
+    image is also deposited as 000633 Paired-pulse-trains; dropping it (n = 2) is shown as a variant.
+  - Crossover by linear interpolation between neighbouring ROIs, the claims file's standard choice (the paper fitted
+    in Grapher 16 without naming a function).
+- claim: fig2-facilitation-plateau
+  outcome: not_reproduced
+  notebook: reproduce_kim_2023.ipynb
+  output: claim:fig2-facilitation-plateau
+  measured:
+  - 1.45
+  - 2.48
+  - 57.9
+  notes: Measured values are reading (1), the 90 to 100 degree level, at 1 Hz and 833 kHz, and the angle where the
+    rise ends at 1 Hz. At 1 Hz the level is 1.45 fold under reading (1) and 2.11 under reading (2) (expected 3 +/-
+    0.3); the values keep rising towards 0 degrees (slope over 0 to 90 degrees -1.87 %/degree, 95% CI -2.97 to -0.77,
+    P1 fails; 2.40 fold below 10 degrees against 1.45, P2 fails); the rise ends at 57.9 degrees (model C 61.7),
+    outside 81 to 110. At 833 kHz the level is 2.48 fold under reading (1) and 3.06 under reading (2), which is
+    within tolerance; the slope CI contains zero (-1.14 to 1.50, P1 holds); P2 fails (3.31 fold below 10 degrees
+    against 2.48); the rise ends at 83.5 degrees (model C 85.0), within tolerance. Model C has no ROI below 10 degrees,
+    so P2 cannot be run under it. The claim fails at 1 Hz on every part and holds at 833 kHz in part.
+  deviations: &id001
+  - The dataset holds no ROIs, angles or field values. ROIs are 32 squares of 200 um evenly spaced on the bisecting
+    line from the base midpoint to the apex footprint edge, the claims file's standard choice; the electrode footprints
+    are found in each image and the scale comes from the 1.5 mm needle diameter (Methods 4.2), giving 0.64 to 0.68
+    um per pixel.
+  - Angles from the claims file's readings B (2D finite-difference conduction model, Methods 4.3 geometry) and C
+    (line sources), not the paper's 3D Sim4Life model; reading A is not available.
+  - Normalization reading (i) cannot be run, as the dataset does not pair controls with paired-pulse dishes (833
+    kHz paired dishes from 2021-08-24, controls from 2021-10-05); only reading (ii), the ratio of group means, is
+    used.
+  - The 1 Hz control BPAE-18 is the same recording as BPAE-03 and is counted once, leaving 5 distinct 1 Hz controls
+    where the paper reports n = 3; which 3 the paper used is not known.
+  - The 833 kHz paired group keeps BPAE-13 (n = 3), whose session description is of another experiment and whose
+    image is also deposited as 000633 Paired-pulse-trains; dropping it (n = 2) is shown as a variant.
+- claim: fig2-frequency-dependence
+  outcome: reproduced
+  notebook: reproduce_kim_2023.ipynb
+  output: claim:fig2-frequency-dependence
+  notes: Paired value at the 180 degree reading 7.3% at 833 kHz against 51.3% at 1 Hz (46.7% at the lowest ROI);
+    crossover 127.7 against 148.8 degrees (model C 126.7 against 146.8); at the smallest-angle ROI 239.6% (1 Hz)
+    and 331.4% (833 kHz), at the largest-angle ROI 51.3% and 7.3%. All four conditions hold under both angle models.
+  deviations: *id001
+- claim: fig2-60-fold-co-counter
+  outcome: not_reproduced
+  notebook: reproduce_kim_2023.ipynb
+  output: claim:fig2-60-fold-co-counter
+  measured: 45.1
+  notes: Reading (a), the smallest-angle ROI over the largest-angle ROI at 833 kHz, gives 45.1 fold (n = 2, 41.5).
+    Reading (b), the three-fold level times the 180 degree fold, gives 33.7 (level 1) and 41.6 (level 2) under both
+    models. Expected 60 +/- 6. The shortfall follows from the 13.6-fold cancellation of fig2-180-cancellation.
+  deviations: *id001
+- claim: fig3-1hz-co-equals-cross
+  outcome: reproduced
+  notebook: reproduce_kim_2023.ipynb
+  output: claim:fig3-1hz-co-equals-cross
+  notes: Co over cross-directional at 1 Hz, ratio of means 0.67, t = -1.08, p = 0.310 (n = 5 and 6); as deposited
+    0.85, p = 0.660; Welch p = 0.286; unsubtracted p = 0.298; YP over MemBrite ratio 1.09, p = 0.342. Within 2022-11-29
+    alone cross is higher (ratio 0.43, p = 0.034, n = 3 and 3); within 2022-12-04 ratio 1.44, p = 0.478. The day
+    effect is large (11-29 dishes about twice the 12-04 ones).
+  deviations: &id002
+  - The array centre is the mean of the four footprint centres found in each image; the ROI is a 200 um square there
+    (Methods 4.4) and the scale comes from the 1.5 mm needle diameter (about 0.6 um per pixel).
+  - The co-directional 1 Hz file 8unipolar-1Hz-04 is the same recording as the cross-directional 8bipolar-1Hz-600ns-04
+    with that dish's start time (2022-11-29 16:57:37); it is counted once, as cross-directional (co 1 Hz n = 5).
+    The as-deposited groups are shown as a variant.
+  - The 770 kHz groups are tested as deposited, 7 cross and 5 co dishes, where the paper has 6 and 6; the files
+    do not show which dish is mislabelled.
+  - The t-test is read as unpaired with equal variances (claims file); the pairs tested are those the Results text
+    names, as the figure's p-values were not read.
+- claim: fig3-770khz-co-enhanced
+  outcome: not_reproduced
+  notebook: reproduce_kim_2023.ipynb
+  output: claim:fig3-770khz-co-enhanced
+  notes: Co-directional 770 kHz over 1 Hz, ratio of means 1.75, t = 1.53, p = 0.166 (n = 5 and 5); as deposited
+    1.37, p = 0.397; Welch p = 0.186; unsubtracted p = 0.151. Within 2022-11-29 the ratio is 2.46 (p = 0.033), within
+    2022-12-04 0.72 (p = 0.456). The direction matches the paper, but the paper's test does not reach p < 0.05.
+  deviations: *id002
+- claim: fig3-770khz-cross-same-as-1hz
+  outcome: reproduced
+  notebook: reproduce_kim_2023.ipynb
+  output: claim:fig3-770khz-cross-same-as-1hz
+  notes: Cross-directional 770 kHz over 1 Hz, ratio of means 0.83, t = -0.60, p = 0.560 (n = 7 and 6); Welch, unsubtracted
+    and YP over MemBrite p 0.53 to 0.66; within each day p 0.152 and 0.447.
+  deviations: *id002
+- claim: fig3-770khz-co-above-cross
+  outcome: not_reproduced
+  notebook: reproduce_kim_2023.ipynb
+  output: claim:fig3-770khz-co-above-cross
+  notes: Co over cross-directional at 770 kHz, ratio of means 1.40, t = 1.14, p = 0.282 (n = 5 and 7); Welch p =
+    0.357; YP over MemBrite p = 0.112. Within 2022-11-29 ratio 1.46 (p = 0.129). The 770 kHz labels are in doubt
+    (7 cross and 5 co dishes deposited).
+  deviations: *id002
+- claim: fig3-no-area-dependence
+  outcome: reproduced
+  notebook: reproduce_kim_2023.ipynb
+  output: claim:fig3-no-area-dependence
+  notes: Judged by fig3-1hz-co-equals-cross (ratio 0.67, p = 0.310). The Figure 2 plateau the Discussion also cites
+    does not hold at 1 Hz (P1 and P2 fail) and holds at 833 kHz under P1 only; it does not decide.
+  deviations: *id002
+- claim: fig4a-single-pulse-follows-field
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_kim_2023.ipynb
+  output: claim:fig4a-single-pulse-follows-field
+  notes: Over 2369 grid ROIs (of 6241 positions; the rest outside the glass, on footprints or debris) uptake correlates
+    positively with the modelled field strength with either base electrode energized (Spearman rho 0.535 and 0.537
+    with base1 under models B and C, 0.365 and 0.373 with base2, all p below 1e-70; near the array 0.716 and 0.512
+    under B). Reading (b), the order at the three footprints (uptake base1 602, base2 211, apex 53), matches the
+    field order (0.30, 0.20, 0.16) only with base1 energized. Which electrode was energized (E1 in Figure 4A) is
+    not in the files; the outcome rests on taking base1, the electrode next to the bright region, as E1. Question
+    for the paper's authors, which electrode in the deposited image is E1.
+  deviations:
+  - The apex is taken as the electrode opposite the shortest side of the triangle. The footprints of the single-pulse
+    image are found with a search restricted to the triangle shape measured in the 15 images of 000631, as its apex
+    footprint is faint.
+  - Blocks outside the glass and debris (MemBrite above 3 times its median) are left out of the grid and the comet
+    region, a standard choice; the near-electrode ROIs use plain means.
+  - Assumption. The energized electrode of Figure 4A is taken to be base1, the base electrode with the highest uptake
+    around it; the files do not label the electrodes and with base2 reading (b) fails. Reading (a) holds either
+    way.
+  - The field is from the claims file's 2D models B and C, not the paper's Sim4Life map.
+- claim: fig4bc-paired-pulse-focal-apex
+  outcome: reproduced
+  notebook: reproduce_kim_2023.ipynb
+  output: claim:fig4bc-paired-pulse-focal-apex
+  notes: Paired image, YP minus background near apex, base1 and base2 at 100 um 771.6, 80.7 and 227.4, at 500 um
+    781.9, 76.2 and 246.0. Apex over base ratios paired 9.56 and 3.39 (100 um), 10.26 and 3.18 (500 um); single-pulse
+    image 0.00 and 0.01 (100 um), 0.06 and 0.28 (500 um). Both readings hold.
+  deviations:
+  - The apex is taken as the electrode opposite the shortest side of the triangle. The footprints of the single-pulse
+    image are found with a search restricted to the triangle shape measured in the 15 images of 000631, as its apex
+    footprint is faint.
+  - Blocks outside the glass and debris (MemBrite above 3 times its median) are left out of the grid and the comet
+    region, a standard choice; the near-electrode ROIs use plain means.
+  - The paired-pulse image of 000633 is the same image as 000631 BPAE-13; the claim is tested on it as deposited
+    in 000633.
+- claim: fig4-comet-shape
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_kim_2023.ipynb
+  output: claim:fig4-comet-shape
+  notes: After masking debris the maximum of the 200 um average is 1047.0 (3622.0 unmasked, at a debris spot). Above
+    half of it, 5 parts touch the apex footprint, 1.75 mm2, 2.64 mm long along the bisecting line and 2.38 mm wide;
+    above a quarter, one part of 7.75 mm2, 4.98 mm long and 3.23 mm wide, reaching 3.74 mm from the apex centre
+    toward the base (6.11 mm away). Measured as the reach from the apex centre toward the base against the full
+    width, the half-maximum region fails (1.71 against 2.38 mm); against the half-width it holds.
+  deviations:
+  - The apex is taken as the electrode opposite the shortest side of the triangle. The footprints of the single-pulse
+    image are found with a search restricted to the triangle shape measured in the 15 images of 000631, as its apex
+    footprint is faint.
+  - Blocks outside the glass and debris (MemBrite above 3 times its median) are left out of the grid and the comet
+    region, a standard choice; the near-electrode ROIs use plain means.
+  - Assumption. The claims file does not fix how far along and across are measured; the region's length along the
+    bisecting line against its width across it is used, the usual measure of elongation. The reach-against-width
+    reading fails at half maximum and is shown.
+  - Debris is masked before taking the maximum; without the mask the maximum is a debris spot.
+- claim: fig5-base-sawtooth
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_kim_2023.ipynb
+  output: claim:fig5-base-sawtooth
+  measured:
+  - 10.7
+  - 10.1
+  notes: ground2204, top and bottom poles, 5-cell mean. Mean per-pulse peaks (reading b) are a 10.7% increase and
+    a 10.1% decrease, within 10 +/- 1; the largest excursions (reading a) are 17.5% and 13.7%, raised by an artefact
+    in ground2204-13 (77.2% at frame 78). The pole difference reverses sign at 100% of the 23 changes of pulse direction.
+    Per cell, reading (b) gives 9.6 to 12.8%. With a 3-frame running mean, 9.4% and 9.0%. Under the claims file's
+    fallback (ground0, left and right poles) the changes are 21.3% and 24.0% (reading b) and never reverse, so the
+    claim fails under it. Question for the paper's authors, which files hold which location and which cell was measured.
+  deviations: &id003
+  - The measured cell is the cell at the image centre (the files do not name it); in ground0-1 it is a clump of
+    touching cells, and a variant leaves that file out. Poles are the quarter sectors of the cell mask facing top,
+    bottom, left and right.
+  - Frame 0, a dark frame, is dropped; the frame interval is taken as 50 ns (Methods 4.5 and the pulse period in
+    the data) where the file's rate says 25 ns. The train onset is the median over files (frame 23) and the baseline
+    is frames 1 to 20, a standard choice; each pulse is a 6-frame window.
+  - The files hold one series each, not separate increment and decrement series to average (Methods 4.5).
+  - Assumption. The files ground0 and ground2204 are read as locations 0 and 2204 um from the ground (apex) electrode,
+    so ground0 is near the apex and ground2204 between the base electrodes; the pole axis of each location is the
+    one of the legend's two along which its cells polarize (top and bottom for ground2204, left and right for ground0).
+    The files do not document these names. The claims file's fallback for unlabeled data (base location = Cell 2,
+    left and right poles) maps the base to ground0 and gives the opposite outcome; it is shown, and a question on
+    the Figure 5 inset is asked in questions/kim-2023.yaml.
+- claim: fig5-apex-larger-polarization
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_kim_2023.ipynb
+  output: claim:fig5-apex-larger-polarization
+  measured: 24.0
+  notes: ground0, left and right poles, 5-cell mean. Reading (b), the mean per-pulse peak, is 24.0% (21.3% increase,
+    24.0% decrease), within 25 +/- 2.5, and 2.23 times the base location's 10.7%; each pole keeps one sign in all
+    24 pulse windows. Reading (a), the largest excursion, is 25.4%, also within tolerance, but only 1.45 times the
+    base's 17.5% (inflated by the ground2204-13 artefact), so the claim holds under reading (b); the measured value
+    is reading (b). Without ground0-1 the peaks are 25.9% (b) and 27.4% (a). Under the claims file's fallback the
+    apex is ground2204, with a 10.7% peak and a ratio of 0.45, and the claim fails.
+  deviations: *id003
+findings:
+- kind: other
+  about: data
+  severity: critical
+  datasets:
+  - '000631'
+  statement: Two of the 1 Hz single-pulse control files of 000631, sub-600ns-5kV-1HzUP-7-31-21-BPAE-03 and sub-600ns-5kV-1HzUP-7-31-21-BPAE-18,
+    hold the same image (identical pixels) and the same start time, 2021-07-31T20:19:49. One recording is deposited
+    as two dishes, so an analysis of the controls as deposited counts it twice.
+  notebook: reproduce_kim_2023.ipynb
+  output: finding-631-duplicate-control
+- kind: other
+  about: data
+  severity: critical
+  datasets:
+  - '000632'
+  statement: In 000632 the co-directional 1 Hz file sub-BPAE-8unipolar-1Hz-04 holds the same image (identical pixels)
+    and start time (2022-11-29T16:57:37) as the cross-directional 1 Hz file sub-BPAE-8bipolar-1Hz-600ns-04. One
+    recording is filed under both conditions, and dish 04 of 2022-12-04 is missing from the day's series of 12,
+    so the co-directional 1 Hz group as deposited holds a cross-directional dish.
+  notebook: reproduce_kim_2023.ipynb
+  output: finding-632-duplicate-co-cross
+- kind: metadata_error
+  severity: major
+  datasets:
+  - '000632'
+  statement: The 770 kHz groups of 000632 hold 7 cross-directional and 5 co-directional dishes, where the paper
+    reports n = 6 per group; on 2022-12-04 there are 4 cross and 2 co dishes at 770 kHz, on 2022-11-29 3 and 3.
+    One 770 kHz dish is likely labelled cross-directional by mistake; the files do not show which.
+  notebook: reproduce_kim_2023.ipynb
+  output: finding-632-group-sizes
+- kind: metadata_error
+  severity: major
+  datasets:
+  - '000631'
+  - '000633'
+  statement: 000631 sub-600ns-4kV-0,8MHz-BP-8-24-21-BPAE-13, filed as an 833 kHz paired-pulse dish of Figure 2,
+    holds the same image as 000633 sub-Paired-pulse-trains (Figure 4B). Its session description is of another experiment
+    (5 bipolar pulses, two parallel electrodes 3 mm apart) while the image shows a three-electrode array with the
+    paired-pulse pattern, and the two files give different start times (2021-08-24 and 2022-11-29). Whether it is
+    the third Figure 2 dish cannot be told from the files.
+  notebook: reproduce_kim_2023.ipynb
+  output: finding-631-633-same-image
+- kind: metadata_error
+  severity: minor
+  datasets:
+  - '000632'
+  - '000633'
+  statement: Session descriptions that do not fit the files. All 24 files of 000632 say the electrodes were a triangular
+    array, where the experiment used a square array of four needles (visible in the images). The 000633 single-pulse
+    file carries the description of a 000632 co-directional 770 kHz dish and the same start time as the 000633 paired-pulse
+    file and the 000632 file 8unipolar-770kHz-600ns-12 (2022-11-29T19:37:16). The 000633 paired-pulse description
+    gives 2 kV, where the paper gives 4 kV.
+  notebook: reproduce_kim_2023.ipynb
+  output: finding-descriptions
+- kind: metadata_insufficient
+  severity: major
+  datasets:
+  - '000631'
+  - '000632'
+  - '000633'
+  statement: The image files hold only the stitched image. No pixel size, ROI, electrode position, field value or
+    angle is deposited, so the 32 ROIs of Figure 2 and their angles, which the paper's main result rests on, cannot
+    be recovered; this attempt rebuilt them from footprints found in the images and a field model.
+  notebook: reproduce_kim_2023.ipynb
+  output: finding-image-format
+- kind: format_error
+  severity: minor
+  datasets:
+  - '000631'
+  - '000632'
+  - '000633'
+  statement: Each stitched two-channel image is stored as an ImageSeries of shape (rows, columns, 2) with a rate
+    of 2 Hz, which NWB reads as 22323 (or 27853, 29696) frames of images 2 pixels wide. The channel order is given
+    only in the free-text description.
+  notebook: reproduce_kim_2023.ipynb
+  output: finding-image-format
+- kind: metadata_error
+  severity: minor
+  datasets:
+  - '000634'
+  statement: The strobe series of 000634 have a rate attribute of 40 MHz (25 ns per frame) and a description of
+    220 frames over 11 us, but hold 300 frames whose pulse period in the data (one E1 and E2 cycle of 600 ns every
+    12 frames) gives 50 ns per frame, as Methods 4.5 states. Frame 0 is a dark frame (mean about 186 against about
+    220 to 300).
+  notebook: reproduce_kim_2023.ipynb
+  output: finding-634-frame-rate
+- kind: metadata_insufficient
+  severity: major
+  datasets:
+  - '000634'
+  statement: Nothing in 000634 says which files were recorded near the apex electrode and which between the base
+    electrodes, nor which cell in each field of view was measured; the files differ only in their names (ground0,
+    ground2204), and all have the session id StrobeImaging_Figure5. The two Figure 5 locations can be told apart
+    only by assuming what the names mean or from the response itself.
+  notebook: reproduce_kim_2023.ipynb
+  output: sanity
+- kind: selection_undocumented
+  about: data
+  severity: minor
+  datasets:
+  - '000631'
+  statement: 000631 holds 5 distinct 1 Hz single-pulse control dishes from two days (2021-07-31 and 2021-08-09),
+    where the paper reports n = 3, and nothing says which were used.
+  notebook: reproduce_kim_2023.ipynb
+  output: sanity
+- kind: methods_unavailable
+  statement: Questions for the paper's authors on Figure 2. How was each ROI's angle obtained (from the Sim4Life
+    field at its centre, or otherwise), where along the bisecting line were the 32 ROIs placed, and how were the
+    footprint measurements used to account for spontaneous uptake (subtracted from each ROI?). With subtraction
+    the 833 kHz fold at 180 degrees is 13.6, without it 2.9, against the paper's 20. Were controls paired with paired-pulse
+    dishes per experiment, and which 3 of the 5 deposited 1 Hz controls were used?
+- kind: methods_unavailable
+  statement: Questions for the paper's authors on Figures 4 and 5. Which base electrode of the deposited Figure
+    4A image was energized (E1)? With the electrode next to the bright region the uptake order at the footprints
+    matches the field, with the other it does not. Which 000634 files are Cell 1 and which Cell 2, which location
+    each is (this attempt assumed ground0 is near the apex and ground2204 between the base electrodes), and which
+    cell in each field was measured?
