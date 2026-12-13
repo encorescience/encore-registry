@@ -1,0 +1,535 @@
+schema_version: 3
+id: wang-2025-02
+datasets:
+- archive: dandi
+  id: '000363'
+  version: 0.230822.0128
+  doi: 10.48324/dandi.000363/0.230822.0128
+  relation: reuses
+paper: doi:10.1038/s41593-025-02114-x
+date: '2026-12-13'
+entry: wang-2025
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/49083362959
+inputs:
+- what: From the authors' processed-data deposit, read by range requests from MapVideoAnalysisProcessedData.zip,
+    area2anno.json (the paper's grouping of CCF annotation names into 16 areas), cal4cat-delay.pickle (the 106 session
+    names of Figs. 6 and 7 and their trial groups, loaded after checking that the pickle references numpy only),
+    mousebrainontology_heirarchy_cortexMaskExclusions21_sc.xlsx (the Allen hierarchy, for major divisions) and ephys_for_e2e/map-export_SC065_20210506_174036_s7_p1.mat
+    (the authors' export of one session and probe, compared with the NWB file). Labels and session names only; no
+    measurement is taken from them.
+  source: doi:10.5281/zenodo.16740783
+- what: The newest published version of the same dandiset, 0.231012.2129, read only to list which sessions have
+    video, to time the reading of one session's frames, and to look for the data findings in it.
+  source: doi:10.48324/dandi.000363/0.231012.2129
+outcomes:
+- claim: link-authors-deposit
+  outcome: reproduced
+  notebook: reproduce_wang_2025.ipynb
+  output: claim:link-authors-deposit
+  measured:
+  - 16
+  - 106
+  notes: All 16 areas of area2anno.json have at least one name among the dataset's anno_name values after removing
+    commas (162 of the 623 names occur; from 1 of 1 for the single-structure areas to 40 of 74 for thalamus). All
+    106 session names of cal4cat-delay.pickle match exactly one dataset file (100%), the _s<n> suffix matching the
+    identifier's, with as many files as named sessions on each of the 101 days; they come from 21 mice (SC026 to
+    SC067). The matched sessions do not agree exactly on trials. The deposit's trial groups (samp) are 0 to 57 (median
+    27) trials smaller than the correct trials the paper's stated exclusions keep here, equal in 1 of 106. On the
+    one session and probe the deposit exports (SC065_20210506_s7), the export and the NWB file agree on 545 trials
+    and on 276 kept, while the deposit uses 244.
+  deviations:
+  - The comparison of trial counts is an addition to the criterion; it does not decide the outcome.
+- claim: data-scale
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_wang_2025.ipynb
+  output: claim:data-scale
+  measured:
+  - 90324
+  - 16
+  notes: Over the paper's 106 sessions, 90,324 units have unit_quality good (52,649 above 2 Hz) and the annotated
+    units fall in 16 groups of the paper's area grouping with ALM (13 Allen major divisions with ALM apart from
+    isocortex). The readings differ. With classification good, the only units with an annotation in the files, the
+    106 sessions hold 42,259 units (28,606 above 2 Hz), below 50,000; all 174 sessions hold 69,453 (46,658) with
+    classification good and 154,948 (88,647) with unit_quality good; the 71 sessions with video in the newest version
+    hold 58,341 (34,049) and 25,631 (17,931). Every reading gives more than 12 structures (16 groups). The video
+    itself is not in the pinned version; the 106 sessions are those of the paper's deposit, and every session has
+    the side-camera tracking made from its video.
+  deviations:
+  - Assumption. The paper does not say which units its 50,000 counts or which label its quality control left (Methods,
+    Neural recordings, which refers to the MAP white paper). The units counted are those with unit_quality good,
+    the good/multi label the authors' own export of SC065_20210506 carries (253 good of 398 units on the probe,
+    the same as the NWB unit_quality; cell finding-annotation-classified-only), over the paper's 106 sessions. Under
+    classification good over the same sessions the count is 42,259 and the claim would not hold.
+  - Structures are counted only among units that carry an anno_name, as the other units have no annotation in the
+    files.
+  - Sessions with video are read as the paper's 106 sessions; the claims file does not name which sessions are meant,
+    and all three readings are shown.
+- claim: fig6e-marker-clustering
+  outcome: partially_reproduced
+  seed_sensitive: false
+  notebook: reproduce_wang_2025.ipynb
+  output: claim:fig6e-marker-clustering
+  measured:
+  - 9.94
+  - 1.04
+  notes: Under the claim's seed, decoder reading (a) (five-frame window, x and y) and the AUC of the pooled out-of-fold
+    predictions, 38 of the 106 sessions have jaw or nose AUC of at least 0.65, and 33 of them from 10 mice with
+    two or more such sessions are kept. The Calinski-Harabasz score of the mouse labels is 9.94, against a null
+    of 1.04 +/- 0.41 s.d. (no shuffle of 1,000 reached it, p < 0.001). In 4 mice the nose AUC exceeds the jaw AUC
+    in most sessions and in 6 the reverse, so both kinds occur. The score is outside 12.57 +/- 1.257 under every
+    reading and seed, from 6.34 to 10.84 (reading (a) pooled 8.04 to 10.08 over the five seeds; (a) per-fold 6.57
+    to 8.86; (b) pooled 8.21 to 10.84; (b) per-fold 6.34 to 8.19); p < 0.001 and both kinds of mice hold under all
+    20. Without the 0.65 selection, over all 106 sessions of 21 mice, CH is 5.24 against 1.01 +/- 0.27 (p < 0.001).
+    Mean delay-epoch AUC over the 106 sessions is 0.608 for the jaw and 0.583 for the nose. The criterion has no
+    partial clause; the outcome is partially reproduced because the clustering and the two kinds of mice are present
+    and the score is lower than reported. The paper's 12.57 rests on the authors' trial selection, which keeps 0
+    to 57 fewer trials per session than here (link-authors-deposit).
+  deviations:
+  - The claim depends on fig6a-choice-from-video, which is blocked, but only for the decoder's readings, which the
+    claims file states; the marker decoding needs no result of fig6a and is run here.
+  - The AUC is computed at ten bins 100 ms apart over the trimmed delay epoch (-1.05 to -0.15 s from the go cue),
+    not at every 3.4 ms bin, to fit the run time.
+  - The paper does not say which marker coordinates enter the single-marker decoder; x and y of the marker are used
+    (the Methods' 15 features for three markers at five frames would mean one value per marker, which the paper
+    does not name). Whether the session AUC pools the out-of-fold predictions or averages the fold AUCs is also
+    open; both are shown and give the same outcome.
+  - Correct trials after the paper's stated exclusions (Methods, Trial selection and cross-validation); the authors'
+    deposit uses 0 to 57 fewer trials per session, for reasons the paper does not give.
+  - Features are standardized within each training fold, and the penalty is chosen from C in 0.01 to 100 by inner
+    fivefold cross-validation on ROC AUC, the grid of the paper's code (functions_for_r2.calculate_auc), as the
+    decoder itself is not described (claims file, fig6a-choice-from-video reading (a)).
+- claim: fig2b-medulla-vs-midbrain
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the session-specific autoencoder embedding of the side-view video (Methods, Convolutional autoencoder).
+    Its neuron filter also needs the end-to-end network's explained variance. The pinned version 0.230822.0128 holds
+    no video, and the newest version 0.231012.2129 holds video for 34 of the paper's 106 sessions; the other 72,
+    from 13 mice, have video in no version (cell finding-video-missing). The authors' go-cue aligned embeddings
+    are linked from their code's README in a Google Drive folder, which is not pinned, so it cannot be used. The
+    pinned Zenodo deposit holds session_latents.pkl, which, inspected while preparing (not in the notebook), holds
+    16 maps of 120 by 112 per session, the decoders' weights, not per-trial embeddings. For the 34 sessions with
+    video, streaming the frames of one session took 3.1 h in the executed run (16.4 ms per frame, 680,502 frames;
+    20.8 and 63.5 ms per frame in earlier runs), about 105 h for the 34 sessions, before an autoencoder is trained
+    (cell too-large-video), so the subset with video is also too large to test here.
+- claim: fig2b-area-ordering
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig2b-medulla-vs-midbrain, which is blocked for the same reason. Needs the session-specific
+    autoencoder embedding of the side-view video (Methods, Convolutional autoencoder). The pinned version 0.230822.0128
+    holds no video, and the newest version 0.231012.2129 holds video for 34 of the paper's 106 sessions; the other
+    72, from 13 mice, have video in no version (cell finding-video-missing). The authors' go-cue aligned embeddings
+    are linked from their code's README in a Google Drive folder, which is not pinned, so it cannot be used. The
+    pinned Zenodo deposit holds session_latents.pkl, which, inspected while preparing (not in the notebook), holds
+    16 maps of 120 by 112 per session, the decoders' weights, not per-trial embeddings. For the 34 sessions with
+    video, streaming the frames of one session took 3.1 h in the executed run (16.4 ms per frame, 680,502 frames;
+    20.8 and 63.5 ms per frame in earlier runs), about 105 h for the 34 sessions, before an autoencoder is trained
+    (cell too-large-video), so the subset with video is also too large to test here.
+- claim: edfig3-epochs
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig2b-area-ordering, which is blocked for the same reason. Needs the session-specific autoencoder
+    embedding of the side-view video (Methods, Convolutional autoencoder). The pinned version 0.230822.0128 holds
+    no video, and the newest version 0.231012.2129 holds video for 34 of the paper's 106 sessions; the other 72,
+    from 13 mice, have video in no version (cell finding-video-missing). The authors' go-cue aligned embeddings
+    are linked from their code's README in a Google Drive folder, which is not pinned, so it cannot be used. The
+    pinned Zenodo deposit holds session_latents.pkl, which, inspected while preparing (not in the notebook), holds
+    16 maps of 120 by 112 per session, the decoders' weights, not per-trial embeddings. For the 34 sessions with
+    video, streaming the frames of one session took 3.1 h in the executed run (16.4 ms per frame, 680,502 frames;
+    20.8 and 63.5 ms per frame in earlier runs), about 105 h for the 34 sessions, before an autoencoder is trained
+    (cell too-large-video), so the subset with video is also too large to test here.
+- claim: fig2e-method-improvement
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the session-specific autoencoder embedding of the side-view video (Methods, Convolutional autoencoder).
+    It also needs the end-to-end networks, trained on the raw video. The pinned version 0.230822.0128 holds no video,
+    and the newest version 0.231012.2129 holds video for 34 of the paper's 106 sessions; the other 72, from 13 mice,
+    have video in no version (cell finding-video-missing). The authors' go-cue aligned embeddings are linked from
+    their code's README in a Google Drive folder, which is not pinned, so it cannot be used. The pinned Zenodo deposit
+    holds session_latents.pkl, which, inspected while preparing (not in the notebook), holds 16 maps of 120 by 112
+    per session, the decoders' weights, not per-trial embeddings. For the 34 sessions with video, streaming the
+    frames of one session took 3.1 h in the executed run (16.4 ms per frame, 680,502 frames; 20.8 and 63.5 ms per
+    frame in earlier runs), about 105 h for the 34 sessions, before an autoencoder is trained (cell too-large-video),
+    so the subset with video is also too large to test here.
+- claim: fig2-ordering-across-methods
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig2b-area-ordering, which is blocked for the same reason. Needs the session-specific autoencoder
+    embedding of the side-view video (Methods, Convolutional autoencoder). It also needs the end-to-end networks.
+    The marker-based ordering alone could be computed from the tracking, but the claim compares three methods. The
+    pinned version 0.230822.0128 holds no video, and the newest version 0.231012.2129 holds video for 34 of the
+    paper's 106 sessions; the other 72, from 13 mice, have video in no version (cell finding-video-missing). The
+    authors' go-cue aligned embeddings are linked from their code's README in a Google Drive folder, which is not
+    pinned, so it cannot be used. The pinned Zenodo deposit holds session_latents.pkl, which, inspected while preparing
+    (not in the notebook), holds 16 maps of 120 by 112 per session, the decoders' weights, not per-trial embeddings.
+    For the 34 sessions with video, streaming the frames of one session took 3.1 h in the executed run (16.4 ms
+    per frame, 680,502 frames; 20.8 and 63.5 ms per frame in earlier runs), about 105 h for the 34 sessions, before
+    an autoencoder is trained (cell too-large-video), so the subset with video is also too large to test here.
+- claim: edfig1-reliable-unpredicted
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the session-specific autoencoder embedding of the side-view video (Methods, Convolutional autoencoder).
+    The selection uses embedding-based explained variance below 0.1. The pinned version 0.230822.0128 holds no video,
+    and the newest version 0.231012.2129 holds video for 34 of the paper's 106 sessions; the other 72, from 13 mice,
+    have video in no version (cell finding-video-missing). The authors' go-cue aligned embeddings are linked from
+    their code's README in a Google Drive folder, which is not pinned, so it cannot be used. The pinned Zenodo deposit
+    holds session_latents.pkl, which, inspected while preparing (not in the notebook), holds 16 maps of 120 by 112
+    per session, the decoders' weights, not per-trial embeddings. For the 34 sessions with video, streaming the
+    frames of one session took 3.1 h in the executed run (16.4 ms per frame, 680,502 frames; 20.8 and 63.5 ms per
+    frame in earlier runs), about 105 h for the 34 sessions, before an autoencoder is trained (cell too-large-video),
+    so the subset with video is also too large to test here.
+- claim: fig3f-thalamic-nuclei
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the session-specific autoencoder embedding of the side-view video (Methods, Convolutional autoencoder).
+    The nucleus counts depend on the embedding explained-variance filter (above 0.01), so even the counts cannot
+    be tested. The pinned version 0.230822.0128 holds no video, and the newest version 0.231012.2129 holds video
+    for 34 of the paper's 106 sessions; the other 72, from 13 mice, have video in no version (cell finding-video-missing).
+    The authors' go-cue aligned embeddings are linked from their code's README in a Google Drive folder, which is
+    not pinned, so it cannot be used. The pinned Zenodo deposit holds session_latents.pkl, which, inspected while
+    preparing (not in the notebook), holds 16 maps of 120 by 112 per session, the decoders' weights, not per-trial
+    embeddings. For the 34 sessions with video, streaming the frames of one session took 3.1 h in the executed run
+    (16.4 ms per frame, 680,502 frames; 20.8 and 63.5 ms per frame in earlier runs), about 105 h for the 34 sessions,
+    before an autoencoder is trained (cell too-large-video), so the subset with video is also too large to test
+    here.
+- claim: fig3-thalamus-nonuniform
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig3f-thalamic-nuclei, which is blocked for the same reason. Needs the session-specific autoencoder
+    embedding of the side-view video (Methods, Convolutional autoencoder). The pinned version 0.230822.0128 holds
+    no video, and the newest version 0.231012.2129 holds video for 34 of the paper's 106 sessions; the other 72,
+    from 13 mice, have video in no version (cell finding-video-missing). The authors' go-cue aligned embeddings
+    are linked from their code's README in a Google Drive folder, which is not pinned, so it cannot be used. The
+    pinned Zenodo deposit holds session_latents.pkl, which, inspected while preparing (not in the notebook), holds
+    16 maps of 120 by 112 per session, the decoders' weights, not per-trial embeddings. For the 34 sessions with
+    video, streaming the frames of one session took 3.1 h in the executed run (16.4 ms per frame, 680,502 frames;
+    20.8 and 63.5 ms per frame in earlier runs), about 105 h for the 34 sessions, before an autoencoder is trained
+    (cell too-large-video), so the subset with video is also too large to test here.
+- claim: fig3e-nearest-neighbor
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig3f-thalamic-nuclei, which is blocked for the same reason. Needs the session-specific autoencoder
+    embedding of the side-view video (Methods, Convolutional autoencoder). The pinned version 0.230822.0128 holds
+    no video, and the newest version 0.231012.2129 holds video for 34 of the paper's 106 sessions; the other 72,
+    from 13 mice, have video in no version (cell finding-video-missing). The authors' go-cue aligned embeddings
+    are linked from their code's README in a Google Drive folder, which is not pinned, so it cannot be used. The
+    pinned Zenodo deposit holds session_latents.pkl, which, inspected while preparing (not in the notebook), holds
+    16 maps of 120 by 112 per session, the decoders' weights, not per-trial embeddings. For the 34 sessions with
+    video, streaming the frames of one session took 3.1 h in the executed run (16.4 ms per frame, 680,502 frames;
+    20.8 and 63.5 ms per frame in earlier runs), about 105 h for the 34 sessions, before an autoencoder is trained
+    (cell too-large-video), so the subset with video is also too large to test here.
+- claim: thalamus-ev-not-rate
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig3f-thalamic-nuclei, which is blocked for the same reason. Needs the session-specific autoencoder
+    embedding of the side-view video (Methods, Convolutional autoencoder). The pinned version 0.230822.0128 holds
+    no video, and the newest version 0.231012.2129 holds video for 34 of the paper's 106 sessions; the other 72,
+    from 13 mice, have video in no version (cell finding-video-missing). The authors' go-cue aligned embeddings
+    are linked from their code's README in a Google Drive folder, which is not pinned, so it cannot be used. The
+    pinned Zenodo deposit holds session_latents.pkl, which, inspected while preparing (not in the notebook), holds
+    16 maps of 120 by 112 per session, the decoders' weights, not per-trial embeddings. For the 34 sessions with
+    video, streaming the frames of one session took 3.1 h in the executed run (16.4 ms per frame, 680,502 frames;
+    20.8 and 63.5 ms per frame in earlier runs), about 105 h for the 34 sessions, before an autoencoder is trained
+    (cell too-large-video), so the subset with video is also too large to test here.
+- claim: supfig2-noise-injection
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig3e-nearest-neighbor, which is blocked for the same reason. Needs the session-specific autoencoder
+    embedding of the side-view video (Methods, Convolutional autoencoder). The pinned version 0.230822.0128 holds
+    no video, and the newest version 0.231012.2129 holds video for 34 of the paper's 106 sessions; the other 72,
+    from 13 mice, have video in no version (cell finding-video-missing). The authors' go-cue aligned embeddings
+    are linked from their code's README in a Google Drive folder, which is not pinned, so it cannot be used. The
+    pinned Zenodo deposit holds session_latents.pkl, which, inspected while preparing (not in the notebook), holds
+    16 maps of 120 by 112 per session, the decoders' weights, not per-trial embeddings. For the 34 sessions with
+    video, streaming the frames of one session took 3.1 h in the executed run (16.4 ms per frame, 680,502 frames;
+    20.8 and 63.5 ms per frame in earlier runs), about 105 h for the 34 sessions, before an autoencoder is trained
+    (cell too-large-video), so the subset with video is also too large to test here.
+- claim: fig4b-medulla-leads
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the session-specific autoencoder embedding of the side-view video (Methods, Convolutional autoencoder).
+    The time-offset analysis predicts activity from the embedding at shifts of -102 to +102 ms. The pinned version
+    0.230822.0128 holds no video, and the newest version 0.231012.2129 holds video for 34 of the paper's 106 sessions;
+    the other 72, from 13 mice, have video in no version (cell finding-video-missing). The authors' go-cue aligned
+    embeddings are linked from their code's README in a Google Drive folder, which is not pinned, so it cannot be
+    used. The pinned Zenodo deposit holds session_latents.pkl, which, inspected while preparing (not in the notebook),
+    holds 16 maps of 120 by 112 per session, the decoders' weights, not per-trial embeddings. For the 34 sessions
+    with video, streaming the frames of one session took 3.1 h in the executed run (16.4 ms per frame, 680,502 frames;
+    20.8 and 63.5 ms per frame in earlier runs), about 105 h for the 34 sessions, before an autoencoder is trained
+    (cell too-large-video), so the subset with video is also too large to test here.
+- claim: edfig6-offset-ev-correlation
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig4b-medulla-leads, which is blocked for the same reason. Needs the session-specific autoencoder
+    embedding of the side-view video (Methods, Convolutional autoencoder). The pinned version 0.230822.0128 holds
+    no video, and the newest version 0.231012.2129 holds video for 34 of the paper's 106 sessions; the other 72,
+    from 13 mice, have video in no version (cell finding-video-missing). The authors' go-cue aligned embeddings
+    are linked from their code's README in a Google Drive folder, which is not pinned, so it cannot be used. The
+    pinned Zenodo deposit holds session_latents.pkl, which, inspected while preparing (not in the notebook), holds
+    16 maps of 120 by 112 per session, the decoders' weights, not per-trial embeddings. For the 34 sessions with
+    video, streaming the frames of one session took 3.1 h in the executed run (16.4 ms per frame, 680,502 frames;
+    20.8 and 63.5 ms per frame in earlier runs), about 105 h for the 34 sessions, before an autoencoder is trained
+    (cell too-large-video), so the subset with video is also too large to test here.
+- claim: fig5a-somatosensory-vs-alm
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig4b-medulla-leads, which is blocked for the same reason. Needs the session-specific autoencoder
+    embedding of the side-view video (Methods, Convolutional autoencoder). The pinned version 0.230822.0128 holds
+    no video, and the newest version 0.231012.2129 holds video for 34 of the paper's 106 sessions; the other 72,
+    from 13 mice, have video in no version (cell finding-video-missing). The authors' go-cue aligned embeddings
+    are linked from their code's README in a Google Drive folder, which is not pinned, so it cannot be used. The
+    pinned Zenodo deposit holds session_latents.pkl, which, inspected while preparing (not in the notebook), holds
+    16 maps of 120 by 112 per session, the decoders' weights, not per-trial embeddings. For the 34 sessions with
+    video, streaming the frames of one session took 3.1 h in the executed run (16.4 ms per frame, 680,502 frames;
+    20.8 and 63.5 ms per frame in earlier runs), about 105 h for the 34 sessions, before an autoencoder is trained
+    (cell too-large-video), so the subset with video is also too large to test here.
+- claim: fig5b-po-vs-vm
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig5a-somatosensory-vs-alm, which is blocked for the same reason. Needs the session-specific
+    autoencoder embedding of the side-view video (Methods, Convolutional autoencoder). The pinned version 0.230822.0128
+    holds no video, and the newest version 0.231012.2129 holds video for 34 of the paper's 106 sessions; the other
+    72, from 13 mice, have video in no version (cell finding-video-missing). The authors' go-cue aligned embeddings
+    are linked from their code's README in a Google Drive folder, which is not pinned, so it cannot be used. The
+    pinned Zenodo deposit holds session_latents.pkl, which, inspected while preparing (not in the notebook), holds
+    16 maps of 120 by 112 per session, the decoders' weights, not per-trial embeddings. For the 34 sessions with
+    video, streaming the frames of one session took 3.1 h in the executed run (16.4 ms per frame, 680,502 frames;
+    20.8 and 63.5 ms per frame in earlier runs), about 105 h for the 34 sessions, before an autoencoder is trained
+    (cell too-large-video), so the subset with video is also too large to test here.
+- claim: fig5c-pretectal-vs-scm
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig5a-somatosensory-vs-alm, which is blocked for the same reason. Needs the session-specific
+    autoencoder embedding of the side-view video (Methods, Convolutional autoencoder). The pinned version 0.230822.0128
+    holds no video, and the newest version 0.231012.2129 holds video for 34 of the paper's 106 sessions; the other
+    72, from 13 mice, have video in no version (cell finding-video-missing). The authors' go-cue aligned embeddings
+    are linked from their code's README in a Google Drive folder, which is not pinned, so it cannot be used. The
+    pinned Zenodo deposit holds session_latents.pkl, which, inspected while preparing (not in the notebook), holds
+    16 maps of 120 by 112 per session, the decoders' weights, not per-trial embeddings. For the 34 sessions with
+    video, streaming the frames of one session took 3.1 h in the executed run (16.4 ms per frame, 680,502 frames;
+    20.8 and 63.5 ms per frame in earlier runs), about 105 h for the 34 sessions, before an autoencoder is trained
+    (cell too-large-video), so the subset with video is also too large to test here.
+- claim: fig5-significant-offsets
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig5a-somatosensory-vs-alm, which is blocked for the same reason. Needs the session-specific
+    autoencoder embedding of the side-view video (Methods, Convolutional autoencoder). The pinned version 0.230822.0128
+    holds no video, and the newest version 0.231012.2129 holds video for 34 of the paper's 106 sessions; the other
+    72, from 13 mice, have video in no version (cell finding-video-missing). The authors' go-cue aligned embeddings
+    are linked from their code's README in a Google Drive folder, which is not pinned, so it cannot be used. The
+    pinned Zenodo deposit holds session_latents.pkl, which, inspected while preparing (not in the notebook), holds
+    16 maps of 120 by 112 per session, the decoders' weights, not per-trial embeddings. For the 34 sessions with
+    video, streaming the frames of one session took 3.1 h in the executed run (16.4 ms per frame, 680,502 frames;
+    20.8 and 63.5 ms per frame in earlier runs), about 105 h for the 34 sessions, before an autoencoder is trained
+    (cell too-large-video), so the subset with video is also too large to test here.
+- claim: fig4e-alm-depth
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig5a-somatosensory-vs-alm, which is blocked for the same reason. Needs the session-specific
+    autoencoder embedding of the side-view video (Methods, Convolutional autoencoder). The pinned version 0.230822.0128
+    holds no video, and the newest version 0.231012.2129 holds video for 34 of the paper's 106 sessions; the other
+    72, from 13 mice, have video in no version (cell finding-video-missing). The authors' go-cue aligned embeddings
+    are linked from their code's README in a Google Drive folder, which is not pinned, so it cannot be used. The
+    pinned Zenodo deposit holds session_latents.pkl, which, inspected while preparing (not in the notebook), holds
+    16 maps of 120 by 112 per session, the decoders' weights, not per-trial embeddings. For the 34 sessions with
+    video, streaming the frames of one session took 3.1 h in the executed run (16.4 ms per frame, 680,502 frames;
+    20.8 and 63.5 ms per frame in earlier runs), about 105 h for the 34 sessions, before an autoencoder is trained
+    (cell too-large-video), so the subset with video is also too large to test here.
+- claim: fig6a-choice-from-video
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs choice decoding from the 16-dimensional embedding of the video. The pinned version 0.230822.0128
+    holds no video, and the newest version 0.231012.2129 holds video for 34 of the paper's 106 sessions; the other
+    72, from 13 mice, have video in no version (cell finding-video-missing). The authors' go-cue aligned embeddings
+    are linked from their code's README in a Google Drive folder, which is not pinned, so it cannot be used. The
+    pinned Zenodo deposit holds session_latents.pkl, which, inspected while preparing (not in the notebook), holds
+    16 maps of 120 by 112 per session, the decoders' weights, not per-trial embeddings. For the 34 sessions with
+    video, streaming the frames of one session took 3.1 h in the executed run (16.4 ms per frame, 680,502 frames;
+    20.8 and 63.5 ms per frame in earlier runs), about 105 h for the 34 sessions, before an autoencoder is trained
+    (cell too-large-video), so the subset with video is also too large to test here.
+- claim: fig6d-mouse-clustering
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig6a-choice-from-video, which is blocked for the same reason. Needs the embedding-based single-trial
+    choice prediction. The pinned version 0.230822.0128 holds no video, and the newest version 0.231012.2129 holds
+    video for 34 of the paper's 106 sessions; the other 72, from 13 mice, have video in no version (cell finding-video-missing).
+    The authors' go-cue aligned embeddings are linked from their code's README in a Google Drive folder, which is
+    not pinned, so it cannot be used. The pinned Zenodo deposit holds session_latents.pkl, which, inspected while
+    preparing (not in the notebook), holds 16 maps of 120 by 112 per session, the decoders' weights, not per-trial
+    embeddings. For the 34 sessions with video, streaming the frames of one session took 3.1 h in the executed run
+    (16.4 ms per frame, 680,502 frames; 20.8 and 63.5 ms per frame in earlier runs), about 105 h for the 34 sessions,
+    before an autoencoder is trained (cell too-large-video), so the subset with video is also too large to test
+    here.
+- claim: fig6-marker-vs-embedding-decoding
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig6a-choice-from-video, which is blocked for the same reason. Needs the embedding-based single-trial
+    choice prediction. The marker half could be computed from the tracking, but the claim compares it with the embedding.
+    The pinned version 0.230822.0128 holds no video, and the newest version 0.231012.2129 holds video for 34 of
+    the paper's 106 sessions; the other 72, from 13 mice, have video in no version (cell finding-video-missing).
+    The authors' go-cue aligned embeddings are linked from their code's README in a Google Drive folder, which is
+    not pinned, so it cannot be used. The pinned Zenodo deposit holds session_latents.pkl, which, inspected while
+    preparing (not in the notebook), holds 16 maps of 120 by 112 per session, the decoders' weights, not per-trial
+    embeddings. For the 34 sessions with video, streaming the frames of one session took 3.1 h in the executed run
+    (16.4 ms per frame, 680,502 frames; 20.8 and 63.5 ms per frame in earlier runs), about 105 h for the 34 sessions,
+    before an autoencoder is trained (cell too-large-video), so the subset with video is also too large to test
+    here.
+- claim: edfig7-performance-correlation
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig6a-choice-from-video, which is blocked for the same reason. Needs the embedding-based single-trial
+    choice prediction. The pinned version 0.230822.0128 holds no video, and the newest version 0.231012.2129 holds
+    video for 34 of the paper's 106 sessions; the other 72, from 13 mice, have video in no version (cell finding-video-missing).
+    The authors' go-cue aligned embeddings are linked from their code's README in a Google Drive folder, which is
+    not pinned, so it cannot be used. The pinned Zenodo deposit holds session_latents.pkl, which, inspected while
+    preparing (not in the notebook), holds 16 maps of 120 by 112 per session, the decoders' weights, not per-trial
+    embeddings. For the 34 sessions with video, streaming the frames of one session took 3.1 h in the executed run
+    (16.4 ms per frame, 680,502 frames; 20.8 and 63.5 ms per frame in earlier runs), about 105 h for the 34 sessions,
+    before an autoencoder is trained (cell too-large-video), so the subset with video is also too large to test
+    here.
+- claim: fig7b-jaw-differs
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig6a-choice-from-video, which is blocked for the same reason. Needs the embedding-based single-trial
+    choice prediction. The trial groups come from the single-trial video prediction. The pinned version 0.230822.0128
+    holds no video, and the newest version 0.231012.2129 holds video for 34 of the paper's 106 sessions; the other
+    72, from 13 mice, have video in no version (cell finding-video-missing). The authors' go-cue aligned embeddings
+    are linked from their code's README in a Google Drive folder, which is not pinned, so it cannot be used. The
+    pinned Zenodo deposit holds session_latents.pkl, which, inspected while preparing (not in the notebook), holds
+    16 maps of 120 by 112 per session, the decoders' weights, not per-trial embeddings. For the 34 sessions with
+    video, streaming the frames of one session took 3.1 h in the executed run (16.4 ms per frame, 680,502 frames;
+    20.8 and 63.5 ms per frame in earlier runs), about 105 h for the 34 sessions, before an autoencoder is trained
+    (cell too-large-video), so the subset with video is also too large to test here.
+- claim: fig7d-alm-midbrain-vs-medulla
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig7b-jaw-differs, which is blocked for the same reason. Needs the embedding-based single-trial
+    choice prediction. The pinned version 0.230822.0128 holds no video, and the newest version 0.231012.2129 holds
+    video for 34 of the paper's 106 sessions; the other 72, from 13 mice, have video in no version (cell finding-video-missing).
+    The authors' go-cue aligned embeddings are linked from their code's README in a Google Drive folder, which is
+    not pinned, so it cannot be used. The pinned Zenodo deposit holds session_latents.pkl, which, inspected while
+    preparing (not in the notebook), holds 16 maps of 120 by 112 per session, the decoders' weights, not per-trial
+    embeddings. For the 34 sessions with video, streaming the frames of one session took 3.1 h in the executed run
+    (16.4 ms per frame, 680,502 frames; 20.8 and 63.5 ms per frame in earlier runs), about 105 h for the 34 sessions,
+    before an autoencoder is trained (cell too-large-video), so the subset with video is also too large to test
+    here.
+- claim: fig7c-modulation-nonuniform
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig7d-alm-midbrain-vs-medulla, which is blocked for the same reason. Needs the embedding-based
+    single-trial choice prediction. The pinned version 0.230822.0128 holds no video, and the newest version 0.231012.2129
+    holds video for 34 of the paper's 106 sessions; the other 72, from 13 mice, have video in no version (cell finding-video-missing).
+    The authors' go-cue aligned embeddings are linked from their code's README in a Google Drive folder, which is
+    not pinned, so it cannot be used. The pinned Zenodo deposit holds session_latents.pkl, which, inspected while
+    preparing (not in the notebook), holds 16 maps of 120 by 112 per session, the decoders' weights, not per-trial
+    embeddings. For the 34 sessions with video, streaming the frames of one session took 3.1 h in the executed run
+    (16.4 ms per frame, 680,502 frames; 20.8 and 63.5 ms per frame in earlier runs), about 105 h for the 34 sessions,
+    before an autoencoder is trained (cell too-large-video), so the subset with video is also too large to test
+    here.
+- claim: edfig10-subtraction-consistent
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig7d-alm-midbrain-vs-medulla, which is blocked for the same reason. Needs the embedding-based
+    single-trial choice prediction. It also subtracts the embedding-predicted activity. The pinned version 0.230822.0128
+    holds no video, and the newest version 0.231012.2129 holds video for 34 of the paper's 106 sessions; the other
+    72, from 13 mice, have video in no version (cell finding-video-missing). The authors' go-cue aligned embeddings
+    are linked from their code's README in a Google Drive folder, which is not pinned, so it cannot be used. The
+    pinned Zenodo deposit holds session_latents.pkl, which, inspected while preparing (not in the notebook), holds
+    16 maps of 120 by 112 per session, the decoders' weights, not per-trial embeddings. For the 34 sessions with
+    video, streaming the frames of one session took 3.1 h in the executed run (16.4 ms per frame, 680,502 frames;
+    20.8 and 63.5 ms per frame in earlier runs), about 105 h for the 34 sessions, before an autoencoder is trained
+    (cell too-large-video), so the subset with video is also too large to test here.
+- claim: supp-session-independent-autoencoder
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig2e-method-improvement, which is blocked for the same reason. Needs the raw video of 40 training
+    and 60 held-out sessions to train a shared encoder. The pinned version 0.230822.0128 holds no video, and the
+    newest version 0.231012.2129 holds video for 34 of the paper's 106 sessions; the other 72, from 13 mice, have
+    video in no version (cell finding-video-missing). The authors' go-cue aligned embeddings are linked from their
+    code's README in a Google Drive folder, which is not pinned, so it cannot be used. The pinned Zenodo deposit
+    holds session_latents.pkl, which, inspected while preparing (not in the notebook), holds 16 maps of 120 by 112
+    per session, the decoders' weights, not per-trial embeddings. For the 34 sessions with video, streaming the
+    frames of one session took 3.1 h in the executed run (16.4 ms per frame, 680,502 frames; 20.8 and 63.5 ms per
+    frame in earlier runs), about 105 h for the 34 sessions, before an autoencoder is trained (cell too-large-video),
+    so the subset with video is also too large to test here.
+findings:
+- kind: data_missing
+  about: data
+  severity: major
+  statement: The version the paper cites as holding its data (0.230822.0128) has no video, and the newest version
+    (0.231012.2129), which adds the side-view video as one ImageSeries per trial, has it for 71 of the 174 sessions
+    and for only 34 of the 106 sessions the paper's deposit names. The other 72 sessions, from 13 mice (SC043 to
+    SC067), have video in no version, so the paper's embedding and end-to-end analyses (Figs. 2 to 7) cannot be
+    repeated from the archive for most of its sessions. The DeepLabCut jaw, nose and tongue tracking is in every
+    session.
+  notebook: reproduce_wang_2025.ipynb
+  output: finding-video-missing
+  versions:
+  - 0.230822.0128
+  - 0.231012.2129
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: anno_name, the units' CCF annotation, is filled only for units whose classification is good (71,305
+    of 272,227 units; the 200,922 unlabelled units have an empty string). The authors' own export of one probe (SC065_20210506_s7,
+    right striatum) annotates all 398 of its units, where the NWB file annotates 119, and labels them good or multi
+    exactly as the NWB unit_quality does (253 good). A user can place the other units only through the electrodes'
+    CCF coordinates and an atlas, and the files do not say that classification and unit_quality are different labels.
+  notebook: reproduce_wang_2025.ipynb
+  output: finding-annotation-classified-only
+  versions:
+  - 0.230822.0128
+  - 0.231012.2129
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: In session SC017_20190216_162508_s4 (sub-440958) the units' classification column is float64 NaN for
+    all 1,852 units, where every other file holds the strings good and unlabelled; all 1,852 units carry an annotation,
+    which elsewhere only good units do.
+  notebook: reproduce_wang_2025.ipynb
+  output: finding-classification-nan
+  versions:
+  - 0.230822.0128
+  - 0.231012.2129
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: The trial table's outcome, early_lick, free_water, auto_water and trial_instruction columns have empty
+    descriptions in all 174 files. free_water and auto_water are two water flags whose difference is not said; both
+    are taken here as the paper's free-water trials.
+  notebook: reproduce_wang_2025.ipynb
+  output: finding-classification-nan
+  versions:
+  - 0.230822.0128
+  - 0.231012.2129
+- kind: selection_undocumented
+  about: paper
+  statement: 'The trial groups of the paper''s Figs. 6 and 7 (cal4cat-delay.pickle in the authors'' deposit) hold
+    0 to 57 (median 27) fewer trials per session than the correct trials left by the exclusions the Methods state
+    (photoinhibition, free water, early licks, no response). On the session the deposit also exports, the export
+    and the NWB file both give 276 such trials, and the deposit uses 244. Question for the authors: which further
+    trials were removed, and why?'
+- kind: methods_unavailable
+  about: paper
+  statement: 'The choice decoder of Fig. 6 is not described and its code is not public. For the single-marker decoding
+    of Fig. 6e, questions for the authors: which marker coordinates were used (x and y, or one value per marker,
+    as the 15 features for three markers in the activity prediction suggest), over which frames, which classifier
+    and penalty, whether the session AUC pools the out-of-fold predictions or averages the fold AUCs, and at which
+    time bins the delay-epoch AUC was averaged. Every reading run here gives a score below the paper''s (6.34 to
+    10.84 against 12.57).'
+- kind: methods_unavailable
+  about: paper
+  statement: 'The paper says it analysed more than 50,000 neurons but not which units it counts. In the dataset
+    the paper''s 106 sessions hold 90,324 units with unit_quality good and 42,259 with classification good. Question
+    for the authors: which label (and which sessions) the count uses, and how units without a CCF annotation in
+    the files were assigned to areas.'
