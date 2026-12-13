@@ -12,8 +12,12 @@ Where each parameter comes from:
   brief-pulse protocol. The long-pulse and ramp descriptions are not named. Here long pulse is
   every long square-step family of the dataset, X1PS_SubThresh, X2LP_Search, X3LP_Rheo and
   X4PS_SupraThresh in the newer files and subthreshold_171, C1LSCOARSE and C1LSFINEST in the older
-  ones (reading "all"), or X4PS_SupraThresh alone (reading "supra"), the two readings of the claim
-  fig1c-cells-per-protocol; ramp is X7Ramp and the older C1RP25PR1S; brief pulse is
+  ones (reading "all"), or the suprathreshold step family, the two readings of the claim
+  fig1c-cells-per-protocol. The suprathreshold family is run two ways: X4PS_SupraThresh alone
+  (reading "supra", which holds no cell of the older files), or X4PS_SupraThresh with the older
+  files' coarse long-step family C1LSCOARSE and its MICRO variant (reading "supra+coarse", the
+  family of the older protocol that steps past rheobase in large increments, as X4PS does; added
+  after the first verification). Ramp is X7Ramp and the older C1RP25PR1S; brief pulse is
   X5SP_Search_DA_0 (Methods 1).
   Recording mode: only CurrentClampSeries are read (Methods 1 and 2, "current-clamp recording
   mode").
@@ -25,6 +29,9 @@ Where each parameter comes from:
 - Quality control (Methods 2 lists the criteria without thresholds). Assumptions of this
   attempt: the trace holds no NaN and is at least as long as the command; a stimulus epoch is
   found; the pre-stimulus baseline lies between -100 and -40 mV; the baseline SD is below 1 mV;
+  every voltage sample of the read window lies between -150 and +100 mV (outside it the trace is
+  not a membrane potential; added after the first verification, which found windows down to
+  -7714 mV);
   for the long pulse, a nonzero step of at least 0.5 s that ends before the trace does (which
   drops the truncated X2LP_Search sweeps);
   for the ramp, the command rises over at least 1 s with a linear fit R^2 above 0.95 on its rising
@@ -32,7 +39,8 @@ Where each parameter comes from:
 - Response windows. Long pulse and ramp, the stimulus epoch. Brief pulse, peak and mean response
   from pulse onset to pulse offset + 10 ms (reading "w10") or + 50 ms ("w50"), the readings of the
   claim fig4f-brief-gain-vip-cck-high; the fast response is the window from onset to offset + 2 ms
-  (a choice of this attempt; the paper gives no window). Baseline, the 100 ms before the stimulus
+  (a choice of this attempt; the paper gives no window), with offset + 1 ms ("f1") and + 5 ms
+  ("f5") run as variants. Baseline, the 100 ms before the stimulus
   epoch for long pulse and ramp (after the test pulse), the 40 ms before onset for the brief
   pulse.
 - Response fractions (Supplementary Table 1 names them without thresholds). A sweep is spiking with
@@ -61,6 +69,9 @@ LONG_X = ("X1PS_SubThresh", "X2LP_Search", "X3LP_Rheo", "X4PS_SupraThresh")
 LONG_C1 = ("subthreshold_171", "C1LSCOARSE", "C1LSFINEST")
 LONG_ALL = LONG_X + LONG_C1
 LONG_SUPRA = ("X4PS_SupraThresh",)
+LONG_SUPRA_COARSE = ("X4PS_SupraThresh", "C1LSCOARSE")  # C1LSCOARSE also matches C1LSCOARSEMICRO
+LONG_SETS = {"all": LONG_ALL, "supra": LONG_SUPRA, "supra+coarse": LONG_SUPRA_COARSE}
+VMIN, VMAX = -150.0, 100.0  # bounds on the voltage of the read window, mV (an assumption)
 RAMP = ("X7Ramp", "C1RP25PR1S")
 BRIEF = ("X5SP_Search_DA_0",)
 DETECT = ("dvdt", "zero")
@@ -229,11 +240,12 @@ def brief_sweep(v, i, rate):
         f[f"peak_{name}"] = float(seg[k])
         f[f"mean_{name}"] = float(seg.mean())
         f[f"peaklat_{name}"] = k / rate * 1000
-    fseg = v[a:min(b + int(0.002 * rate), v.size)] - base
-    kf = int(np.argmax(fseg))
-    f["fpeak"] = float(fseg[kf])
-    f["fmean"] = float(fseg.mean())
-    f["fpeaklat"] = kf / rate * 1000
+    for name, w in (("", 0.002), ("_f1", 0.001), ("_f5", 0.005)):
+        fseg = v[a:min(b + int(w * rate), v.size)] - base
+        kf = int(np.argmax(fseg))
+        f[f"fpeak{name}"] = float(fseg[kf])
+        f[f"fmean{name}"] = float(fseg.mean())
+        f[f"fpeaklat{name}"] = kf / rate * 1000
     for how in DETECT:
         sp = detect_spikes(v[a:], rate, how)
         f[f"n_{how}"] = int(sp.size)
@@ -329,6 +341,7 @@ def qc(sw: pd.DataFrame) -> pd.Series:
     """Sweep-level quality control (Methods 2; thresholds are assumptions, module docstring)."""
     ok = sw["n"].ge(sw["n_cmd"]) & sw["nan"].eq(False) & sw["base"].notna()
     ok &= sw["base"].between(-100, -40) & sw["noise"].lt(1.0)
+    ok &= sw["vmin"].ge(VMIN) & sw["vmax"].le(VMAX)
     long_ok = sw["complete"].eq(True) & sw["dur"].ge(0.5) & sw["amp"].abs().gt(0)
     ramp_ok = sw["ramp_r2"].gt(0.95) & sw["ramp_dur"].ge(1.0)
     brief_ok = sw["n_pulses"].eq(1) & sw["pulse_ms"].between(0.5, 10) & sw["amp"].abs().gt(0)
@@ -416,10 +429,11 @@ RAMP_RECRUIT = ["minimum recruitment current", "median recruitment current",
                 "median spike count", "max spike count", "median firing rate", "max firing rate"]
 
 
-def brief_cell(g: pd.DataFrame, how: str, win: str) -> dict:
+def brief_cell(g: pd.DataFrame, how: str, win: str, fwin: str = "") -> dict:
+    """fwin: the fast-response window, "" (offset + 2 ms), "_f1" (+ 1 ms) or "_f5" (+ 5 ms)."""
     amp = g["amp"].to_numpy()
     peak, mean = g[f"peak_{win}"].to_numpy(), g[f"mean_{win}"].to_numpy()
-    fpeak, fmean = g["fpeak"].to_numpy(), g["fmean"].to_numpy()
+    fpeak, fmean = g[f"fpeak{fwin}"].to_numpy(), g[f"fmean{fwin}"].to_numpy()
     n = g[f"n_{how}"].to_numpy()
     sl, r2 = _slope(amp, peak)
     return {
@@ -441,7 +455,7 @@ def brief_cell(g: pd.DataFrame, how: str, win: str) -> dict:
         "peak-response command slope": sl,
         "peak-response slope fit": r2,
         "median peak-response latency": np.median(g[f"peaklat_{win}"]),
-        "median fast-response peak latency": np.median(g["fpeaklat"]),
+        "median fast-response peak latency": np.median(g[f"fpeaklat{fwin}"]),
         "spike fraction": np.mean(n > 0),
         "max spike count (brief)": np.max(n),
         "first-spiking command": np.min(amp[n > 0]) if (n > 0).any() else np.nan,

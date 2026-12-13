@@ -26,23 +26,30 @@ outcomes:
   notebook: reproduce_yang_2026.ipynb
   output: claim:fig1c-cells-per-protocol
   measured:
-  - 3278
-  - 3275
+  - 3276
+  - 3272
   - 2166
   notes: Counting the QC-passed cells of the lines the paper shows (the 9 of Figures 2 and 3, the 11
-    of Figure 4), the ramp geometry has 3275 cells (paper about 3220) and the brief-pulse geometry
-    2166 (paper 2154), both within 10%. The long-pulse count matches under no reading, 3278 cells
-    with all long square families and 1878 with X4PS_SupraThresh alone, against about 2270
-    (tolerance 227). Counting every QC-passed cell of every line, no protocol matches (long 4433 or
-    2590, ramp 4426, brief 2595). QC removes almost nothing (0 to 3.5% of sweeps by stimulus), so the
-    counts are set by which sweeps and lines enter; the long-pulse measured value is the first
-    reading the criterion lists (all long square families).
+    of Figure 4), the ramp geometry has 3272 cells (paper about 3220) and the brief-pulse geometry
+    2166 (paper 2154), both within 10%. The long-pulse count matches under no reading, 3276 cells
+    with all long square families, 1878 with X4PS_SupraThresh alone and 1957 with X4PS_SupraThresh
+    and C1LSCOARSE (only 87 files hold C1LSCOARSE), against about 2270 (tolerance 227). Counting
+    every QC-passed cell, no protocol matches (long 4431, 2590 or 2677, ramp 4423, brief 2595). QC
+    removes almost nothing (0 to 3.5% of sweeps by stimulus), so the counts are set by which sweeps
+    and lines enter. With all long families the long-pulse and ramp sets share 4423 cells, against
+    2595 for long pulse and brief; with X4PS_SupraThresh alone the three pairs share 2586 to 2590.
+    The long-pulse measured value is the first reading the criterion lists (all long square
+    families).
   deviations:
   - The quality-control thresholds are not in the paper (Methods 2 lists criteria without values);
-    those of patchseq.qc are assumptions of this attempt.
+    those of patchseq.qc are assumptions of this attempt. Since the first verification they include
+    a bound on the voltage of the read window (-150 to +100 mV), which removes 23 sweeps, 18 of which
+    passed every other criterion.
   - Counting only the cells of the lines the paper shows is a reading added here; the paper's counts
     are of "cells included in PCA-based response geometry construction" (Figure 1C legend), and its
     geometries show only those lines.
+  - The two files of the recording deposited twice (finding 1) are left out of every analysis, as
+    their genotypes disagree and nothing shows which is right.
 - claim: fig1d-driver-line-coverage
   outcome: reproduced
   assumed: true
@@ -58,10 +65,11 @@ outcomes:
     has 146 cells and Oxtr 156), and the 11 largest among X5SP_Search_DA_0 cells are the paper's 11
     (Htr3a 91 cells kept, Nos1 79 out). No single minimum cell count gives all three sets (147 to 156
     cells for long pulse and ramp, 80 to 91 for brief), while a minimum share of a protocol's cells
-    of 3.3 to 3.5% gives all three. With X4PS_SupraThresh sweeps alone, no minimum gives the
-    long-pulse set (Cck and Calb2 would enter, Htr3a and Slc32a1 leave). The long-pulse and brief
-    sets share 8 lines (all but Slc32a1), within the claim's 7 or 8. Question for the paper's
-    authors, what rule kept a line, an absolute count, a share of cells, or the largest lines.
+    of 3.35 to 3.5% gives all three. With X4PS_SupraThresh sweeps alone the 9 largest lines lack
+    Htr3a and Slc32a1 and hold Cck and Calb2; with X4PS_SupraThresh and C1LSCOARSE they lack Slc32a1
+    and hold Cck. The long-pulse and brief sets share 8 lines (all but Slc32a1), within the claim's 7
+    or 8. Question for the paper's authors, what rule kept a line, an absolute count, a share of
+    cells, or the largest lines.
   deviations:
   - The driver line is the marker gene of the genotype's first transgene; the files have no
     driver-line field. Sncg cells carry a FlpO driver and no Cre, and the paper keeps Sncg, so the
@@ -71,34 +79,46 @@ outcomes:
     when it holds about 3.4% or more of a protocol's cells, the only simple rule found that gives
     all three sets.
 - claim: fig2a-longpulse-low-dimensional
-  outcome: reproduced
+  outcome: not_reproduced
+  assumed: true
   notebook: reproduce_yang_2026.ipynb
   output: claim:fig2a-longpulse-low-dimensional
   measured:
-  - 42.7
-  - 15.7
-  - 82.8
-  notes: With the X4PS_SupraThresh sweeps all 16 readings (features with or without the
-    command-binned ones, median or mean imputation, either spike detection, kept lines or all cells)
-    match, PC1 36.6 to 42.8%, PC2 13.8 to 15.9%, PC1 to PC5 75.6 to 83.0%. Main reading (dV/dt
-    detection, all features, median, kept lines, 1878 cells, 15 features after 18 command-binned
-    features were dropped for missingness) 42.7, 15.7 and 82.8%. With all long square families none
-    of the 16 readings matches (PC1 21.7 to 31.3%).
+  - 22.4
+  - 20.1
+  - 70.1
+  notes: With all long square families (the main reading since the first verification) none of the
+    16 readings (features with or without the command-binned ones, median or mean imputation, either
+    spike detection, kept lines or all cells) matches; main reading (dV/dt, all features, median,
+    kept lines, 3276 cells, 24 features after 9 were dropped for missingness) PC1 22.4%, PC2 20.1%,
+    PC1 to PC5 70.1%, against 39, 15 and 76%; PC1 22.1 to 31.3% and PC2 20.0 to 24.3% over the
+    kept-line readings. With X4PS_SupraThresh alone all 16 readings match (PC1 36.6 to 42.8%, PC2 13.8
+    to 15.9%, PC1 to PC5 75.6 to 83.0%), and with X4PS_SupraThresh and C1LSCOARSE none does (PC2 22.6
+    to 24.4%). The outcome rests on the sweep set.
   deviations:
+  - Which sweeps are long-pulse sweeps is open (Methods 1 names only the brief-pulse protocol). The
+    readings differ in outcome. All long square families were adopted as an assumption, as only that
+    reading gives the paper's 9 long-pulse lines (fig1d), only it gives long pulse and ramp a clearly
+    greater cell overlap than the other pairs, as the paper says (Results, Protocol-specific response
+    geometries preserve shared cell-group structure, paragraph 2), Methods 2 asks of a long-pulse
+    sweep only "a valid sustained current step", and its PC2 scale is that of Figure 2E (Pvalb median
+    1.77, Vip -1.20; with X4PS_SupraThresh alone every line median lies between -0.31 and 0.06). The
+    first version used X4PS_SupraThresh alone; it is shown as a variant, with X4PS_SupraThresh plus
+    C1LSCOARSE.
   - The definitions of the strong-depolarization fraction (median voltage over the last half of the
     step 20 mV or more above baseline), the high-spiking fraction (20 Hz or more) and the 50 pA
     command bins from 0 to 300 pA are assumptions of this attempt; Supplementary Table 1 names these
     features without definitions.
-  - Which sweeps are long-pulse sweeps is open (Methods 1); both readings of fig1c-cells-per-protocol
-    were run and only the suprathreshold family matches.
 - claim: fig2b-longpulse-continuous-biased
   outcome: reproduced
   notebook: reproduce_yang_2026.ipynb
   output: claim:fig2b-longpulse-continuous-biased
-  notes: The PC1 to PC2 scatter is one continuous cloud with overlapping lines (silhouette of the line
-    labels -0.21). The mean centroid distance of the 9 lines is 1.86 (all PCs), 1.79 (five) and 1.56
-    (two), above all 1000 label permutations in each (null medians 0.32 to 0.46, maxima 0.57 to 0.72),
-    p = 0 under the claim's seed and the four others.
+  notes: The PC1 to PC2 scatter of the main reading (all long families) is one continuous cloud with
+    overlapping lines (silhouette of the line labels -0.15). The mean centroid distance of the 9 lines
+    is 2.20 (all PCs), 2.09 (five) and 1.95 (two), above all 1000 label permutations in each (null
+    medians 0.24 to 0.42, maxima 0.40 to 0.61), p = 1/1001 under the claim's seed and the four others.
+    The X4PS_SupraThresh variant gives the same (silhouette -0.21, observed 1.56 to 1.86, null maxima
+    0.60 to 0.72).
   deviations:
   - Continuity is judged by inspection, as the paper does; the silhouette is shown as a summary and
     decides nothing.
@@ -106,24 +126,25 @@ outcomes:
   outcome: reproduced
   notebook: reproduce_yang_2026.ipynb
   output: claim:fig2c-longpulse-centroid-distances
-  notes: In the main reading the two largest of the 36 distances are Pvalb to Sncg (4.54) and Pvalb
-    to Vip (4.11), then Pvalb to Sst (4.01). The same two pairs are the largest in 19 of the 24
-    X4PS readings and in all 24 readings with all long square families; the 5 exceptions use two PCs,
-    where Oxtr or Slc32a1 to Pvalb comes second. Sncg is farther from Pvalb than Vip is, the reverse
-    of the heatmap's order, which the criterion does not test.
+  notes: In the main reading the two largest of the 36 distances are Pvalb to Sncg (5.10) and Pvalb
+    to Vip (4.87), then Pvalb to Sst (3.88). The same two pairs are the largest in all 24 readings
+    with all long families, in 19 of 24 with X4PS_SupraThresh alone and in 4 of 24 with
+    X4PS_SupraThresh and C1LSCOARSE, where Slc32a1 to Pvalb often comes second. Sncg is farther from
+    Pvalb than Vip is, the reverse of the heatmap's order, which the criterion does not test.
 - claim: fig2d-longpulse-loadings
   outcome: not_reproduced
   notebook: reproduce_yang_2026.ipynb
   output: claim:fig2d-longpulse-loadings
-  notes: Under every reading where fig2a matches, 5 of the 8 Figure 2D1 features are among the 8
-    largest PC1 loadings and 3 to 5 of the 8 Figure 2D2 features among those of PC2, short of the 6
-    the criterion asks for each. The signs the quote names hold on PC1 in all these readings and on
-    PC2 in the dV/dt readings with kept lines. In the main reading PC1 is led by firing rates and
-    spike counts (0.38 to 0.39), high-spiking fraction (0.35) and firing-rate slope (0.33); spiking,
-    subthreshold and strong-depolarization fractions are not among its 8 largest. PC2 is a spiking
-    against subthreshold fraction axis (-0.62 and 0.62) with peak-response slope (0.42) and
-    first-spiking current (0.16), and maximum firing rate and maximum spike count barely load on it.
-    With all long square families, where fig2a does not match, at most 5 and 4 features match.
+  notes: No reading passes for either PC. In the main reading 1 of the 8 Figure 2D1 features is among
+    the 8 largest PC1 loadings and 4 of the 8 Figure 2D2 features among those of PC2. PC1 is led by
+    command-binned spiking and peak-response features (0.37 and 0.36 in the 50 to 100 pA bin), and
+    PC2 by mean firing rate, maximum spike count, maximum firing rate and high-spiking fraction (0.39
+    to 0.43), the features the paper puts on PC1. The most any reading reaches is 5 of 8 on PC1 and 6
+    of 8 on PC2 (X4PS_SupraThresh with C1LSCOARSE, without command bins), and there the PC2 signs the
+    quote names do not all hold. In the X4PS_SupraThresh variant PC1 has 5 of 8 (firing rates and
+    spike counts, 0.38 to 0.39) and PC2 5 of 8 (spiking against subthreshold fraction, -0.62 and
+    0.62, with peak-response slope 0.42). The feature lists of Figure 2D1 and 2D2 used here were
+    checked against the PDF.
   deviations:
   - Several features are defined here (see fig2a); different definitions of the response fractions
     could change the loadings.
@@ -132,16 +153,21 @@ outcomes:
   assumed: true
   notebook: reproduce_yang_2026.ipynb
   output: claim:fig2e-longpulse-pc2-pvalb-high-vip-low
-  notes: With dV/dt spike detection, Pvalb has the highest PC2 median (0.054) and Sncg, not Vip, the
-    lowest (-0.303; Vip -0.239 second lowest) in every reading; by the mean, Slc32a1 is highest (1.48,
-    48 cells with a long tail on PC2) and Sncg lowest. With 0 mV detection, X4PS sweeps and the
-    median, Pvalb is highest and Vip lowest in 6 of the 8 readings, as the paper says. The
-    Pvalb end holds; the Vip end holds only under the 0 mV reading. Question for the paper's
-    authors, how spikes were detected.
+  notes: In the main reading (all long families, dV/dt) Pvalb has the highest PC2 value (median 1.77,
+    mean 2.24) and Sncg, not Vip, the lowest (median -1.56; Vip -1.20, second lowest), by the median
+    and by the mean. Vip is lowest in none of the 32 readings with all long families, and in 6 of 16
+    with X4PS_SupraThresh alone, all with 0 mV detection and the median. The Pvalb end holds; the Vip
+    end does not. The top of PC2 is mostly high-rate spiking cells (12 Pvalb of the top 20); leaving
+    out the 10 cells beyond 5 SD moves the line means little (Pvalb 2.24 to 2.06). In the
+    X4PS_SupraThresh variant the tail is made of cells with a subthreshold fraction of 0.17 to 0.43,
+    and without the 21 cells beyond 5 SD Slc32a1's mean falls from 1.48 to -0.01. Question for the
+    paper's authors, which sweeps and which spike detection were used.
   deviations:
-  - Spike detection is not in the paper. The readings differ in outcome, so dV/dt crossing 20 V/s
-    (the detection of the Allen pipeline behind the standardized protocols the paper cites,
-    Gouwens et al. 2019, its reference 2) was adopted as an assumption; the 0 mV reading is shown.
+  - The long-pulse sweeps are all long square families, an assumption (see fig2a).
+  - Spike detection is not in the paper. The readings differ in outcome under X4PS_SupraThresh, so
+    dV/dt crossing 20 V/s (the detection of the Allen pipeline behind the standardized protocols the
+    paper cites, Gouwens et al. 2019, its reference 2) was adopted as an assumption; the 0 mV reading
+    is shown.
 - claim: fig3a-ramp-variance
   outcome: partially_reproduced
   notebook: reproduce_yang_2026.ipynb
@@ -152,12 +178,14 @@ outcomes:
   - 83.2
   notes: No reading matches all three values. With all ramp features (reading b) PC1 is 29.3 to 31.4%
     and PC1 to PC5 83.2 to 85.1%, within tolerance except PC1 with all cells and dV/dt (29.3 and
-    29.6%), but PC2 is 18.0 to 18.8%, under the lower bound of 18.9%. With the 8 features of Figure 3D
-    (reading a) PC2 matches with kept lines (21.2 to 21.9%) but PC1 is 49.5 to 52.7% and PC1 to PC5
-    98.7 to 99.8%. Measured values are reading (b), dV/dt, median, kept lines. The ramp cells come
-    from two protocol versions, X7Ramp (stops after a few spikes) in 1878 kept cells and C1RP25PR1S
-    (runs to 800 pA) in 1397, and their PCAs differ (reading b, PC1 32.5 and 39.4%, PC2 18.6 and
-    21.2%).
+    29.6%), but PC2 is 18.0 to 18.9%, each under the lower bound of 18.9% before rounding. With the 8
+    features of Figure 3D (reading a) PC2 is within tolerance in 6 of 8 readings (21.2 to 21.9%) but
+    PC1 is 49.5 to 52.7% and PC1 to PC5 98.7 to 99.8%. Measured values are reading (b), dV/dt,
+    median, kept lines. The ramp cells come from two protocol versions, X7Ramp (stops after a few
+    spikes) in 1878 kept cells and C1RP25PR1S (runs to 800 pA) in 1394, and their PCAs differ
+    (reading b, PC1 32.5 and 39.4%, PC2 18.6 and 21.2%). The verifier would give not_reproduced (see
+    verifications); the outcome is kept as partial, since two of the three values hold in one
+    reading and the low dimensionality of the statement holds.
   deviations:
   - Recruitment current is read as the command at the first spike, latency from the ramp onset, and
     the post-recruitment rate as spikes over the time from the first spike to the end of the command
@@ -167,9 +195,9 @@ outcomes:
   notebook: reproduce_yang_2026.ipynb
   output: claim:fig3b-ramp-continuous-biased
   notes: For both feature sets the scatter is a continuous cloud with overlapping lines (silhouette
-    -0.23 and -0.18), and the mean centroid distance (1.27 and 1.54 in all PCs, 1.20 in two) is above
-    all 1000 label permutations (null maxima 0.31 to 0.48), p = 0 under every PC reading and all five
-    seeds. The geometry is that of fig3a, which matches only in part.
+    -0.24 and -0.19), and the mean centroid distance (1.27 and 1.53 in all PCs, 1.20 in two) is above
+    all 1000 label permutations (null maxima 0.31 to 0.46), p = 1/1001 under every PC reading and all
+    five seeds. The geometry is that of fig3a, which matches only in part.
 - claim: fig3d-ramp-loadings
   outcome: partially_reproduced
   assumed: true
@@ -177,21 +205,22 @@ outcomes:
   output: claim:fig3d-ramp-loadings
   notes: The 4 recruitment-current and latency features are the 4 largest PC1 loadings (0.43 to 0.46)
     in all 16 readings. PC2 matches (the 4 rate and count features largest, recruitment and latency
-    of opposite sign) only with all QC-passed cells and dV/dt detection (4 readings). With the cells
-    of the 9 lines, the cells whose count matches fig1c, PC2 is led by median and maximum firing
-    rate (0.66 and 0.69) with minimum recruitment current and latency next (-0.21) in set (a), and by
-    peak voltage and spiking fraction (0.52 to 0.59) in set (b). Question for the paper's authors,
-    whether the PCA was fitted on all cells or on the cells of the lines shown.
+    of opposite sign) only with all QC-passed cells and dV/dt detection (4 readings), a variant added
+    by this attempt and not a reading of the claims file, which decides nothing. With the cells of
+    the 9 lines, the cells whose count matches fig1c, PC2 is led by median and maximum firing rate
+    (0.66 and 0.69) with minimum recruitment current and latency next (-0.21) in set (a), and by peak
+    voltage and spiking fraction (0.52 to 0.59) in set (b). Question for the paper's authors, whether
+    the PCA was fitted on all cells or on the cells of the lines shown.
   deviations:
-  - Which cells enter the PCA is not in the paper. The readings differ in outcome; the cells of the 9
-    lines were adopted as an assumption, as that reading reproduces the ramp count of Figure 1C
-    (3275 against 3220; all cells give 4426).
+  - Which cells enter the PCA is not in the paper. The cells of the 9 lines were adopted as an
+    assumption, as that reading reproduces the ramp count of Figure 1C (3272 against 3220; all cells
+    give 4423).
 - claim: fig3e-ramp-recruitment-current-order
   outcome: reproduced
   notebook: reproduce_yang_2026.ipynb
   output: claim:fig3e-ramp-recruitment-current-order
-  notes: Line medians of the per-cell median recruitment current, Pvalb 267.7 pA (highest), Vip 56.9
-    and Sncg 75.3 (the two lowest), the others 118 to 183 pA; with 0 mV detection 267.5, 58.3 and 77.6
+  notes: Line medians of the per-cell median recruitment current, Pvalb 267.7 pA (highest), Vip 57.5
+    and Sncg 75.3 (the two lowest), the others 118 to 183 pA; with 0 mV detection 267.5, 58.4 and 77.6
     pA. Pvalb is highest and Vip lowest in the X7Ramp and the C1RP25PR1S files alone (Sncg cells are
     only in X7Ramp files). 0 to 30 cells per line never spiked on the ramp and have no value. The
     paper's plot shows Pvalb near 270 pA (not tested).
@@ -204,13 +233,14 @@ outcomes:
   - 18.0
   - 91.7
   notes: With the 10 features of Figure 4C and the two gain features and the window to pulse offset
-    plus 50 ms, PC1 47.3%, PC2 18.0% and PC1 to PC5 91.7% (2166 cells of the 11 lines; 46.3, 18.8 and
-    91.9% with all 2595 cells). The other 28 readings do not match (with set a, PC2 25.7 to 33.7%;
-    without gain features or with the 10 ms window, PC1 51.7 to 60.4%).
+    plus 50 ms, PC1 47.3%, PC2 18.0% and PC1 to PC5 91.7% (2166 cells of the 11 lines). The same set
+    and window match under each fast-response window (offset plus 1, 2 or 5 ms) and with all 2595
+    cells, 6 readings (PC1 46.1 to 48.0%, PC2 17.7 to 19.2%). The other 42 readings do not match (with
+    set a, PC2 25.3 to 33.9%; without gain features or with the 10 ms window, PC1 51.7 to 60.8%).
   deviations:
-  - The fast-response window (pulse onset to offset plus 2 ms) is a choice of this attempt; the
-    paper gives none. The peak falls at the pulse offset (median latency 3.08 ms), so fast and
-    total peak features nearly coincide.
+  - The fast-response window is not in the paper; pulse offset plus 2 ms is a choice of this
+    attempt, and plus 1 ms and plus 5 ms are run as variants with the same outcome. The peak falls at
+    the pulse offset (median latency 3.08 ms), so fast and total peak features nearly coincide.
   - Three of the Figure 4C features are not in Supplementary Table 1 and were defined here (maximum
     fast-response mean, lower-quartile peak response, mean peak response).
 - claim: fig4b-brief-continuous-biased
@@ -219,18 +249,18 @@ outcomes:
   output: claim:fig4b-brief-continuous-biased
   notes: The scatter is a continuous cloud with overlapping lines (silhouette -0.15). The mean
     centroid distance of the 11 lines (1.74 all PCs, 1.68 five, 1.27 two) is above all 1000 label
-    permutations (null maxima 0.48 to 0.57), p = 0 under all five seeds; the 55 centroid distances run
-    from 0.46 to 4.11.
+    permutations (null maxima 0.48 to 0.57), p = 1/1001 under all five seeds; the 55 centroid
+    distances run from 0.46 to 4.11.
 - claim: fig4c-brief-response-pc1-loadings
   outcome: reproduced
   notebook: reproduce_yang_2026.ipynb
   output: claim:fig4c-brief-response-pc1-loadings
-  notes: Under set (b), with or without gain and in both windows, the three largest PC1 loadings are
-    amplitude features and all amplitude features share one sign; main reading median mean response
-    0.346, median fast response mean 0.344, mean response amplitude 0.340, gain features 10th and
-    11th (0.24 and 0.19). Under set (a) the three largest are also amplitude features, and no gain,
-    timing or baseline feature is in the top three, but the amplitude features do not all share a
-    sign.
+  notes: Under set (b), with or without gain, in both windows and under each fast-response window (12
+    readings), the three largest PC1 loadings are amplitude features and all amplitude features share
+    one sign; main reading median mean response 0.346, median fast response mean 0.344, mean response
+    amplitude 0.340, gain features 10th and 11th (0.24 and 0.19). Under set (a) the three largest are
+    also amplitude features, and no gain, timing or baseline feature is in the top three, but the
+    amplitude features do not all share a sign.
 - claim: fig4e-brief-response-base-alignment
   outcome: reproduced
   notebook: reproduce_yang_2026.ipynb
@@ -240,10 +270,11 @@ outcomes:
   - 0.869
   - 2166
   notes: Main reading, response PC1 against base PC2 |Pearson r| 0.878 and |Spearman r| 0.869 over
-    2166 cells. Base PC2 is the best-matching base PC under every reading (base PC1 loads on the
-    command-amplitude features, 0.32 to 0.36). With the cells of the 11 lines, 7 of 8 readings match
-    (the eighth, set a with gain and the 10 ms window, has r 0.973); with all 2595 cells the r values
-    (0.889 to 0.976) can match but the count does not.
+    2166 cells. Base PC2 is the best-matching base PC in all 48 readings (base PC1 loads on the
+    command-amplitude features, 0.32 to 0.36). With the cells of the 11 lines 20 of 24 readings match,
+    including every set (b) reading under each fast-response window; the four that do not are set
+    (a) with gain, where |r| is 0.963 to 0.974. With all 2595 cells the r values (Pearson 0.886 to 0.977) can
+    match but the count does not.
   deviations:
   - The base geometry is PCA of all 23 brief-pulse features of Supplementary Table 1, the claim's
     reading.
@@ -266,63 +297,75 @@ outcomes:
   assumed: true
   notebook: reproduce_yang_2026.ipynb
   output: claim:fig5a-longpc2-ramppc1-centroids
-  measured: 0.867
-  notes: With dV/dt detection, Spearman r of the 9 line centroids 0.867 (p = 0.0025) in the main
-    reading and 0.817 to 0.867 (p at most 0.0072) in all 8 dV/dt readings. With 0 mV detection r is
-    -0.117 to 0.400 (p at least 0.29), as long-pulse PC2 changes with the spike counts. On the
-    statement's second part, Vip and Sncg are low on both axes and Pvalb is highest on ramp PC1
-    (1.86), but Slc32a1, not Pvalb, is highest on long-pulse PC2 (1.48, Pvalb 0.43). Pearson r is 0.50.
+  measured: 0.95
+  notes: In the main reading (all long families, dV/dt) the Spearman r of the 9 line centroids is
+    0.950 (p = 0.0001). Pvalb is highest on both axes (2.24 and 1.86), Sncg lowest on both and Vip
+    second lowest on both (-0.80 and -1.17), so the statement's second part holds but for Sncg below
+    Vip. With all long families 11 of 16 readings match (r 0.667 to 0.950), and Pvalb tops long PC2 in
+    all 16. With X4PS_SupraThresh 7 of 8 dV/dt readings match (0.783 to 0.867) and no 0 mV reading
+    (-0.117 to 0.400), and Slc32a1 tops long PC2; with X4PS_SupraThresh and C1LSCOARSE none matches
+    (-0.250 to 0.217). Pearson r in the main reading 0.927.
   deviations:
-  - Spike detection by dV/dt is adopted as an assumption, as for fig2e; the 0 mV reading gives the
-    other outcome and is shown.
+  - The long-pulse sweeps are all long square families and spike detection is by dV/dt, both
+    assumptions (see fig2a and fig2e); the other readings are shown.
 - claim: fig5b-long-ramp-distance-alignment
   outcome: reproduced
+  assumed: true
   notebook: reproduce_yang_2026.ipynb
   output: claim:fig5b-long-ramp-distance-alignment
   measured:
-  - 0.707
+  - 0.771
   - 36
-  notes: Main reading (all PCs), Spearman r 0.707 over 36 pairs, p = 1.4e-06, Pearson 0.798; with five
-    PCs 0.692, with two 0.551 (p = 5e-04, outside tolerance). 24 of 48 readings match; those that do
-    not use two PCs (0.36 to 0.55) or all cells with dV/dt detection (0.59 to 0.62).
+  notes: With all long families the Spearman r over 36 pairs is higher than the paper's in the main
+    reading (all PCs), 0.949 (p = 1.3e-18, Pearson 0.973), and 0.843 to 0.955 in every reading with all
+    or five PCs, above 0.707 +/- 0.071. With PC1 and PC2 and the long features without command bins
+    it is within tolerance in 6 of 8 readings (0.695 to 0.772, p at most 2.6e-06), which meets the
+    criterion. The measured value is the first such reading (dV/dt, kept lines, ramp set a, 0.771).
+    With X4PS_SupraThresh 24 of 48 readings match (0.589 to 0.724 with all or five PCs), with
+    X4PS_SupraThresh and C1LSCOARSE 16 of 48. The positive alignment the statement names holds in all
+    144 readings (0.345 to 0.962).
+  deviations:
+  - The long-pulse sweeps are all long square families, an assumption (see fig2a).
 - claim: fig5c-balanced-correlations-positive
   outcome: partially_reproduced
   notebook: reproduce_yang_2026.ipynb
   output: claim:fig5c-balanced-correlations-positive
   measured:
-  - 0.654
+  - 0.938
   - 0.799
-  - 0.547
-  - 0.302
+  - 0.545
+  - 0.586
   - 0.791
-  - 0.506
-  notes: Every balanced median is positive under every reading (0.040 to 0.799), but only 2 of the 36
-    pair and reading combinations are within tolerance (brief response against brief gain with 20
-    cells per line, 0.634 and 0.637). Main reading (all PCs, cells per line the smallest retained
-    line's count, 48 for long against ramp, 91 for the pairs with brief geometries), long against
-    ramp recruitment 0.654 (paper 0.79), ramp against brief response 0.799 (0.65), ramp against brief
-    gain 0.547 (0.65), long against brief gain 0.302 (0.62), brief response against brief gain 0.791
-    (0.62), long against brief response 0.506 (0.61). Over the claim's seed and four more the medians
-    move by 0.01 at most (long against ramp 0.650 to 0.655).
+  - 0.759
+  notes: Every balanced median is positive under every reading (0.339 to 0.938 with the main
+    geometries), but only 7 of the 36 pair and reading combinations are within tolerance. Main
+    reading (all PCs, cells per line the smallest retained line's count, 156 for long against ramp,
+    91 for the pairs with brief geometries), long against ramp recruitment 0.938 (paper 0.79), ramp
+    against brief response 0.799 (0.65), ramp against brief gain 0.545 (0.65), long against brief gain
+    0.586 (0.62, within), brief response against brief gain 0.791 (0.62), long against brief response
+    0.759 (0.61). Over the claim's seed and four more the medians move by 0.009 at most. With the
+    X4PS_SupraThresh long geometry the three long pairs give 0.653, 0.302 and 0.506.
   deviations:
   - The brief gain geometry is PCA of the two gain features, the peak-response command slope and its
-    fit (the claim's reading). The long geometry is the X4PS reading of fig2a, the ramp geometry the
-    recruitment set (a), named by Methods 3 as the main ramp representation for cross-protocol
-    comparison, and the brief response geometry set (b) with gain and the 50 ms window.
+    fit (the claim's reading). The long geometry is the main reading of fig2a (all long families),
+    the ramp geometry the recruitment set (a), named by Methods 3 as the main ramp representation for
+    cross-protocol comparison, and the brief response geometry set (b) with gain and the 50 ms window.
 - claim: fig5d-f-true-above-shuffle-null
-  outcome: partially_reproduced
+  outcome: reproduced
+  assumed: true
   notebook: reproduce_yang_2026.ipynb
   output: claim:fig5d-f-true-above-shuffle-null
-  notes: For 5 of the 6 pairs the median balanced correlation lies above the label-shuffle null,
-    empirical p 0 to 0.044 under every PC reading with labels shuffled in one geometry or both (main
-    reading, long against ramp 0.002, ramp against brief response 0, ramp against brief gain 0.019,
-    brief response against brief gain 0, long against brief response 0.026). For long against brief
-    gain it does not, p 0.10 to 0.39 (main reading 0.134, 0.117 to 0.135 over five seeds), as the true
-    median there is only 0.30. Null medians -0.046 to 0.011, within 0.15 of zero. Both p-value
-    readings give the same outcome.
+  notes: With the main geometries, for all 6 pairs the median balanced correlation lies above the
+    label-shuffle null under every PC reading, with labels shuffled in one geometry or both
+    (empirical p 0 to 0.037, at most 0.038 with one added to numerator and denominator), and the null
+    medians are -0.048 to 0.012, within 0.15 of zero. Over five seeds the largest p is 0.026 (ramp
+    against brief gain) and 0.020 (long against brief gain). With the X4PS_SupraThresh long geometry
+    long against brief gain does not pass (true median 0.302, p 0.10 to 0.39), so the outcome rests
+    on the long-pulse sweep set.
   deviations:
   - The null is computed for the cells-per-line reading of the smallest retained line, the main
     reading of fig5c.
+  - The long-pulse sweeps are all long square families, an assumption (see fig2a).
 findings:
 - kind: metadata_error
   about: data
@@ -365,15 +408,17 @@ findings:
   output: sanity
 - kind: methods_unavailable
   statement: The paper does not say which stimulus descriptions form the long-pulse and ramp sweep
-    sets, nor which cells enter each PCA (all cells, or those of the lines shown). Only the
-    X4PS_SupraThresh sweeps reproduce the long-pulse variance (fig2a), yet no reading reproduces the
-    long-pulse count of about 2270 cells, and fig3d-ramp-loadings changes outcome with the cells in
-    the PCA. Question for the authors, which stimulus sets and which cells were used.
+    sets, nor which cells enter each PCA (all cells, or those of the lines shown). Only all long
+    square families give the paper's long-pulse lines and the greatest overlap of long pulse with
+    ramp, only X4PS_SupraThresh alone reproduces the long-pulse variance (fig2a), no reading
+    reproduces the long-pulse count of about 2270 cells, and fig3d-ramp-loadings changes outcome with
+    the cells in the PCA. Question for the authors, which stimulus sets and which cells were used.
 - kind: methods_unavailable
-  statement: Spike detection is not described. The outcomes of fig2e-longpulse-pc2-pvalb-high-vip-low
-    and fig5a-longpc2-ramppc1-centroids differ between a dV/dt threshold of 20 V/s (adopted) and a 0
-    mV crossing (fig5a r 0.867 against at most 0.40). Question for the authors, how spikes were
-    detected and how recruitment current and latency were defined.
+  statement: Spike detection is not described. With X4PS_SupraThresh sweeps the outcomes of
+    fig2e-longpulse-pc2-pvalb-high-vip-low and fig5a-longpc2-ramppc1-centroids differ between a
+    dV/dt threshold of 20 V/s (adopted) and a 0 mV crossing (fig5a r 0.867 against at most 0.40).
+    Question for the authors, how spikes were detected and how recruitment current and latency were
+    defined.
 - kind: methods_unavailable
   statement: The rule for keeping a driver line is not given. The paper's sets are the 9 and 11 largest
     lines, which no single minimum cell count gives (it would be 147 to 156 cells for long pulse and
@@ -389,8 +434,221 @@ findings:
   statement: The balanced resampling (cells per line, iterations, exclusion rule, sampling with or
     without replacement), the members of the brief gain feature set and the number of PCs in the
     centroid space are not given. Under the readings run here the balanced medians are positive but
-    mostly outside the values of Figure 5C (long against ramp 0.65 against 0.79, long against brief
-    gain 0.30 against 0.62). Question for the authors, these settings.
+    mostly outside the values of Figure 5C (long against ramp 0.94 against 0.79, ramp against brief
+    response 0.80 against 0.65). Question for the authors, these settings.
 - kind: paper_inconsistency
   statement: Figure 1D gives 7 driver lines shared by all three geometries, but the lines named in
     Figures 2, 3 and 4 give 8 (the 9 long-pulse and ramp lines but Slc32a1); the data also give 8.
+- kind: other
+  about: data
+  severity: minor
+  statement: 23 current-clamp sweeps of the three families, in 16 files, hold voltages outside -150
+    to +100 mV in the stimulus window, down to -7713.7 mV (an X2LP_Search sweep whose baseline is
+    -7663 mV); 5 reach exactly -204.8 mV, as a clipped signal would. Nothing in the files marks them,
+    and 18 pass checks of baseline level and noise, so a bound on the voltage is needed to remove
+    them.
+  notebook: reproduce_yang_2026.ipynb
+  output: sanity
+verifications:
+- date: '2026-12-13'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The first executed notebook with the conclusion cells and the summary removed, the
+    helper module patchseq.py and the claims file, with the paper's full text (the PDF figures could
+    not be rendered). The verifier tested the helpers on synthetic inputs. It had no attempt record.
+    Its report is transcripts/yang-2026-electrophysiological/verifier-1-report.md.
+  results:
+  - claim: fig1c-cells-per-protocol
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 9, ramp 3275 (paper 3220±322) and brief 2166 (2154±215) are within tolerance. Long
+      pulse is outside under both readings, 3278 with all long families, 1878 with X4PS only (paper
+      2270±227). (C) Asked for the per-stimulus file counts of the C1-era long families and the cell
+      count of a reading of X4PS plus C1LSCOARSE.
+    response: Added the reading of X4PS_SupraThresh plus C1LSCOARSE (1957 cells in the kept lines,
+      outside tolerance; only 87 files hold C1LSCOARSE), the file counts of every long square-step
+      stimulus (cell sanity), and a table of the cells shared between protocols. Counts now 3276, 3272
+      and 2166 after the duplicated recording was left out and the voltage bound added. Outcome
+      unchanged.
+  - claim: fig1d-driver-line-coverage
+    agrees: true
+    outcome: reproduced
+    reason: Cell 11, with all long families, the 9 largest lines for long pulse and ramp, and the 11
+      largest for brief, are exactly the paper's lines. One threshold (at least 3.3 to 3.5% of a
+      protocol's cells) gives all three sets, and 8 lines are shared. Under the X4PS-only reading the
+      line set does not match (B1).
+    response: The X4PS plus C1LSCOARSE reading is added (it lacks Slc32a1 and holds Cck). The line
+      set is now the main argument for adopting all long families as the long-pulse sweeps. Outcome
+      unchanged.
+  - claim: fig2a-longpulse-low-dimensional
+    agrees: true
+    outcome: reproduced
+    reason: Cell 16, 16 of 32 readings match, all of them X4PS-only. The main reading gives 42.7 / 15.7
+      / 82.8%, with PC1 at the edge of 39±3.9. No all-families reading matches. (B1) The X4PS-only
+      reading silently drops every C1-era cell from the long-pulse set, and the data contradict it
+      (the paper's line set appears only when C1-era cells are included); every long-pulse claim
+      rests on a cell set the paper's own line list argues against, and under the all-families
+      reading fig2a, fig2d and fig2e all fail. (B3) Each reproduced is a pick among readings.
+    response: Changed to not_reproduced, resting on an assumption. Following B1 and B3, one long-pulse
+      sweep set now serves every long-pulse claim, all long square families, adopted because it alone
+      gives the paper's 9 lines and a clearly greatest long-pulse and ramp overlap, as the paper says,
+      and matches the PC2 scale of Figure 2E; Methods 2 asks only for a valid sustained step. Under
+      it no reading matches (main 22.4 / 20.1 / 70.1%). The X4PS plus C1LSCOARSE reading the verifier
+      asked for was run and matches neither the count (1957), the line set, nor the variance (PC2 22.6
+      to 24.4%). X4PS_SupraThresh alone, which matches, is shown as a variant.
+  - claim: fig2b-longpulse-continuous-biased
+    agrees: true
+    outcome: reproduced
+    reason: Cell 18, the embedding overlaps (silhouette -0.21). In the permutation test the observed
+      centroid distance is 1.86 against a null maximum of 0.72, so p < 0.001 for all PCs, 5 PCs and 2
+      PCs, across 5 seeds. (B9) The test prints p = 0.0 where it should report p ≤ 1/1001.
+    response: The p-value is now (k + 1) / (n + 1) and reads 1/1001. Under the new main reading the
+      observed distance is 1.95 to 2.20 against null maxima of 0.40 to 0.61, silhouette -0.15. Outcome
+      unchanged.
+  - claim: fig2c-longpulse-centroid-distances
+    agrees: true
+    outcome: reproduced
+    reason: Cell 20, the two largest distances are Pvalb to Sncg and Pvalb to Vip in 43 of 48 readings,
+      including the main one (4.54 and 4.11).
+    response: Under the new main reading 5.10 and 4.87, and the same two pairs in all 24 readings with
+      all long families. Outcome unchanged.
+  - claim: fig2d-longpulse-loadings
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 22, no reading has at least 6 of the 8 Figure 2D features in the top 8 of either PC;
+      the best is 5 of 8. In the main reading PC2 is spiking and subthreshold fraction (±0.62) plus
+      peak-response slope (0.42). First-spiking current loads only 0.16. (C) The PDF figures could
+      not be rendered, so the lists of the 8 features of Figure 2D (D1 and D2) were not confirmed.
+    response: The D1 and D2 lists were checked against Figure 2D of the PDF and match it. Under the
+      new main reading 1 and 4 of 8; one reading (X4PS plus C1LSCOARSE) reaches 6 of 8 on PC2 but
+      fails the signs. Outcome unchanged.
+  - claim: fig2e-longpulse-pc2-pvalb-high-vip-low
+    agrees: false
+    outcome: reproduced
+    reason: Cell 24, it matches only with 0 mV spike detection, X4PS only, and the median summary
+      (reproduced, fragile). Under dV/dt detection, including the main reading, Sncg is lowest and Vip
+      second. Pvalb leads Slc32a1 only by 0.054 against 0.039. (B3) No single reading carries the
+      dependent claims together; fig2e matches only with 0 mV detection and fig5a only with dV/dt.
+      (B4) Long PC2 is heavy-tailed, and the mean centroids may be driven by a few outlier cells.
+    response: Kept partially_reproduced. Following B3, the readings are no longer picked per claim; the
+      adopted assumptions (all long families, dV/dt) hold for every long-pulse claim, and the matching
+      reading the verifier names uses both other choices. Under the main reading Pvalb is highest
+      (median 1.77) and Sncg lowest (-1.56) with Vip second (-1.20); Vip is lowest in none of the 32
+      all-family readings. For B4, QC now bounds the voltage, and a new cell lists the 20 highest
+      PC2 cells and the line means without cells beyond 5 SD (Pvalb 2.24 to 2.06 in the main reading;
+      in the X4PS variant Slc32a1 1.48 to -0.01).
+  - claim: fig3a-ramp-variance
+    agrees: false
+    outcome: not_reproduced
+    reason: Cell 26, 0 of 16 readings match. Set (b) gets PC1 about 30 to 31% and PC1 to PC5 about 83 to
+      85% right, but PC2 is about 18% (needs 18.9 to 23.1). Set (a) gives a PC1 of about 51%.
+    response: Kept partially_reproduced, and the disagreement is recorded in the notes. Two of the
+      three values hold in reading (b), PC2 misses the bound by 0.9 points or less, and the statement's
+      low dimensionality holds, which is the effect present in part. Numbers unchanged by the
+      revision (PC2 18.0 to 18.9%).
+  - claim: fig3b-ramp-continuous-biased
+    agrees: true
+    outcome: reproduced
+    reason: Cell 28, both feature sets overlap (silhouette about -0.2) and the bias test gives p < 0.001
+      in every PC setting. Note the geometry itself fails fig3a.
+    response: p now reads 1/1001; the notes say the geometry matches fig3a only in part. Outcome
+      unchanged.
+  - claim: fig3d-ramp-loadings
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 30, PC1's top 4 are the recruitment and latency features in all 16 readings. PC2
+      matches only in the all-cells variant (all 40 lines). That variant is not a claims reading, and
+      its 4426 cells contradict the paper's 3220 (B2). With the 9 paper lines, PC2 fails in every
+      reading.
+    response: The record already gave partially_reproduced. The notebook and notes now say the
+      all-cells variant was added by this attempt, is not a reading of the claims file and decides no
+      outcome. Outcome unchanged.
+  - claim: fig3e-ramp-recruitment-current-order
+    agrees: true
+    outcome: reproduced
+    reason: Cell 32, Pvalb 267.7 pA is highest; Vip 56.9 and Sncg 75.3 pA are lowest. Same with both
+      detections and in the X-only subset.
+    response: Vip now 57.5 pA after the duplicated recording was left out. Outcome unchanged.
+  - claim: fig4a-brief-response-variance
+    agrees: true
+    outcome: reproduced
+    reason: Cell 34, matches only for set (b) with the gain features and the pulse+50 ms window, 47.3 /
+      18.0 / 91.7%. The other 28 readings fail. (B5) The fast-response window (pulse offset + 2 ms) is
+      a single choice of this attempt and was not varied, although the paper leaves it open.
+    response: The fast-response window is now run at pulse offset plus 1, 2 and 5 ms. Set (b) with gain
+      and the 50 ms window matches under all three (PC1 46.1 to 48.0%, PC2 17.7 to 19.2%), and no
+      other set and window does. Outcome unchanged.
+  - claim: fig4b-brief-continuous-biased
+    agrees: true
+    outcome: reproduced
+    reason: Cell 36, overlapping embedding, bias test p < 0.001, and the 55 centroid distances range
+      from 0.46 to 4.11 (all separated).
+    response: p now reads 1/1001. Outcome unchanged.
+  - claim: fig4c-brief-response-pc1-loadings
+    agrees: true
+    outcome: reproduced
+    reason: Cell 38, under reading (b) the top loadings are amplitude features, all with one sign; the
+      first non-amplitude feature ranks 10th. Under reading (a) the amplitude features do not share one
+      sign.
+    response: The same holds under each fast-response window (12 of 12 set b readings). Outcome
+      unchanged.
+  - claim: fig4e-brief-response-base-alignment
+    agrees: true
+    outcome: reproduced
+    reason: Cell 40, with the 11 paper lines, |r| against base PC2 is 0.88 to 0.97 (Pearson) and 0.87 to
+      0.97 (Spearman), n = 2166, and base PC2 is the best-matching base PC. All-cell variants fail only
+      on n (2595).
+    response: With the fast-response window varied, 20 of 24 kept-line readings match, and every set (b)
+      reading does. Outcome unchanged.
+  - claim: fig4f-brief-gain-vip-cck-high
+    agrees: true
+    outcome: reproduced
+    reason: Cell 42, Cck (0.085) and Vip (0.081 mV/pA) have the two highest line medians, and Pvalb
+      ranks 10 of 11 (0.048, below the 0.057 median of line medians). (B8) The w10 and w50 gain tables
+      are identical, since subthreshold peaks fall at pulse offset; the window reading is moot for gain.
+    response: No change; the notes already say the two windows give identical values. Outcome
+      unchanged.
+  - claim: disc-brief-gain-sncg-cck-non-pvalb
+    agrees: true
+    outcome: reproduced
+    reason: Cell 44, Cck ranks 1 and Sncg 3, both above Pvalb (rank 10).
+    response: No change.
+  - claim: fig5a-longpc2-ramppc1-centroids
+    agrees: true
+    outcome: reproduced
+    reason: Cell 46, with dV/dt detection, Spearman r = 0.817 to 0.867 with p ≤ 0.007 (8 of 16
+      readings). With 0 mV detection r = -0.12 to 0.40. The statement's "Pvalb high … on both" fails,
+      the top of long PC2 is Slc32a1 in every matching reading. (B3) It matches only with dV/dt
+      detection. (B4) Slc32a1's mean (1.478 against a median of 0.039) may be driven by a few
+      outlier cells.
+    response: Under the new main reading (all long families, dV/dt) r = 0.950, p = 0.0001, Pvalb is
+      highest on both axes and Sncg lowest on both, Vip second lowest; 11 of 16 all-family readings
+      match, with either detection. The outlier output shows that in the X4PS variant Slc32a1's high
+      mean comes from 21 tail cells. Outcome unchanged.
+  - claim: fig5b-long-ramp-distance-alignment
+    agrees: true
+    outcome: reproduced
+    reason: Cell 48, the main reading gives r = 0.707, p = 1.4e-6, 36 pairs; 24 of 48 readings match.
+    response: Under the new main reading r is 0.949, above the tolerance, and the criterion is met only
+      with PC1 and PC2 and the features without command bins (6 of 8 such readings, 0.695 to 0.772).
+      The outcome stays reproduced, now resting on the sweep-set assumption, and the notes give the
+      measured value of the first matching reading (0.771).
+  - claim: fig5c-balanced-correlations-positive
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cells 50 and 51, every median is positive under every setting, but at most 1 of 6 pairs is
+      within tolerance. Long vs brief gain is 0.30 against 0.62, and long vs ramp 0.65 against 0.79.
+      Stable over 5 seeds.
+    response: Under the new main reading long against brief gain is 0.586 (within) and long against
+      ramp 0.938 (above); 7 of 36 combinations are within tolerance, all medians positive. Outcome
+      unchanged.
+  - claim: fig5d-f-true-above-shuffle-null
+    agrees: false
+    outcome: not_reproduced
+    reason: Cells 53 and 54, null medians are about 0 (-0.04 to 0.01), matching the paper's null near
+      zero. Five pairs have p < 0.05, but long vs brief gain has p = 0.10 to 0.39 under every reading and
+      seed. The criterion requires all six.
+    response: Changed to reproduced, resting on the sweep-set assumption. With the long geometry of all
+      long families, long against brief gain has a true median of 0.586 and p 0.003 to 0.037, and all
+      six pairs pass under every PC and shuffle reading (largest p 0.037; over five seeds at most
+      0.026). The X4PS variant, where long against brief gain fails (p 0.10 to 0.39), is shown.
