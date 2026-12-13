@@ -19,7 +19,7 @@ MD5 sums of the files read are given in the notebooks.
 | Fig 6: percent correct 77, 61, 92, 70% | Reproduced |
 | S4 Fig: lower MSE than the decoder in most conditions | Reproduced |
 | S5 Fig: I_shuffle and I_diag on V1 as in the simulations | Reproduced (rests on assumptions) |
-| Fig 1B: decoder needs 25 times as many trials as neurons for 90% | Partially reproduced (21.3) |
+| Fig 1B: decoder needs 25 times as many trials as neurons for 90% | Partially reproduced (21.3; rests on the decoder's start scale) |
 | Fig 1C: naive estimate overestimates | Reproduced |
 | Fig 1D: bias-corrected estimate unbiased | Reproduced |
 | Fig 2A: relative errors 11% and 24% at 250 trials | Not reproduced (BC 12.14%) |

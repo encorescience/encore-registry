@@ -193,10 +193,12 @@ outcomes:
     with the decoder''s validation value in no condition, with the BC value in the two 21 deg conditions. Test (ii)
     for I_diag, with the decoder''s training value read out on the original training trials (96.61 against 62.73
     on validation at T = 150, 7 deg, no noise; BC I_diag 81.01 against 83.96 at 900), holds in three conditions
-    and fails in 7 deg with noise (BC I_diag 32.38 at T = 150 against 11.49 at 900, a T near N where Eq 29 is unstable).
-    So the claim holds under reading (a) of the conditions (7 deg, no noise) with test (ii) for both quantities,
-    under all five seeds and all three starts; under reading (b) test (ii) holds for seeds +1000, +2000 and +3000
-    only. The earlier training value (the shuffled decoder on shuffled training trials, which measures I_shuffle)
+    and fails in 7 deg with noise (BC I_diag 32.38 at T = 150 against 11.49 at 900; at T = 150, about three times N, Eq 29
+    still varies widely there, with a BC I_diag MSE of 33,050). So the claim holds under reading (a) of the conditions
+    (7 deg, no noise) with test (ii) for both quantities, under all five seeds and all three starts; under reading
+    (b) test (ii) holds for seeds +1000, +2000 and +3000 only. The pass rests on test (ii) in one condition, which
+    the criterion allows; by MSE, test (i), the direct estimator is not the more reliable one for I_diag on these
+    data. The earlier training value (the shuffled decoder on shuffled training trials, which measures I_shuffle)
     gives the same results. Question for the authors (finding methods_unavailable) on how S5 Fig was compared.'
   deviations:
   - Method details missing from the claims file are taken from the deposited code (main_CompareEstimators_V1Data.m,
@@ -240,7 +242,9 @@ outcomes:
   measured: 21.26
   notes: 'The mean validation estimate is below the deposited truth (213.66) at every T, 0.532 to 0.970 of it, but
     it crosses 90% at T = 1063, T/N = 21.26, outside 22.5 to 27.5. Five seeds 18.98 to 21.26, all partially reproduced.
-    The start moves the crossing: zero start 20.55, large start 30.61, both partially reproduced.'
+    The start moves the crossing: zero start 20.55, large start 30.61, both partially reproduced. The outcome rests
+    on the assumed scale of the start (0.1): the crossing passes through 22.5 to 27.5 between the small and the large
+    start, so a scale between the two, which the paper does not exclude, could give reproduced.'
   deviations:
   - Experiments drawn from the deposited 100,000 trials per orientation (reading a), as the deposited script does;
     reading (b), regenerating the model, is not run, since it would test a re-implementation of the model, not the
@@ -253,6 +257,7 @@ outcomes:
     0.1 of the regression target dtheta/2 is assumed (early stopping regularizes only from a small start). The code's
     zero start and a large start (scale 1) are run as variants under the main seed.
   - 'Seeds: the claim''s seed and plus 1000 to 4000, shared by all claims of model_data.ipynb.'
+  assumed: true
 - claim: fig1c-naive-overestimates
   outcome: reproduced
   notebook: model_data.ipynb
@@ -372,8 +377,8 @@ outcomes:
     cell finding-simulations-missing). Fig 2B-D needs other population sizes. The claims file allows reading (b),
     regenerating responses from the Methods section 8 model (Tables 1 and 2). It was not run: a regenerated population
     has its own random amplitudes (Table 2 gives a_k ~ LogNormal(0.25) without saying which parameter 0.25 is),
-    so it would test a re-implementation of the model, not the data set, and the runs did not fit the time of the
-    revision.'
+    so it would test a re-implementation of the model, not the data set. A later attempt can simulate it, with
+    the reading of the amplitude distribution as an assumption.'
 - claim: fig3-crossed-information
   outcome: blocked
   blocked_by: data_missing
@@ -394,8 +399,8 @@ outcomes:
     cell finding-simulations-missing). S2 Fig needs N = 250, not deposited. The claims file allows reading (b),
     regenerating responses from the Methods section 8 model (Tables 1 and 2). It was not run: a regenerated population
     has its own random amplitudes (Table 2 gives a_k ~ LogNormal(0.25) without saying which parameter 0.25 is),
-    so it would test a re-implementation of the model, not the data set, and the runs did not fit the time of the
-    revision.'
+    so it would test a re-implementation of the model, not the data set. A later attempt can simulate it, with
+    the reading of the amplitude distribution as an assumption.'
 - claim: s3-unbiased-other-model
   outcome: blocked
   blocked_by: data_missing
@@ -417,12 +422,13 @@ outcomes:
   - 1.97
   notes: Every decoder (early stopping, variational Bayes, ridge LOOCV with lambda 0.1) has a higher MSE than BC
     at every T; variational Bayes beats early stopping at 5 of 7 T and ridge at 5 of 7, neither at every T. The
-    mean time per experiment is 10^1.83 (early stopping), 10^1.97 (variational Bayes) and 10^1.22 (ridge) times
+    mean time per experiment is 10^1.82 (early stopping), 10^1.97 (variational Bayes) and 10^1.22 (ridge) times
     BC's; the five seeds give 1.22 to 1.98, all reproduced. Timed in one process alone on 10 experiments per T the
-    ratios are 1.78, 1.96 and 1.26. The paper's range reaches 4 orders; these Python ports span 1.22 to 1.97. BC
+    ratios are 1.79, 1.97 and 1.27. The paper's range reaches 4 orders; these Python ports span 1.22 to 1.97. BC
     takes about a millisecond, partly interpreter overhead, so the ratios are not the paper's MATLAB timings and
-    the pass is a check of the range only; run times change a little from run to run (the previous run gave 1.22
-    to 1.96).
+    the pass is a check of the range only. Run times change from run to run, by up to about 0.15 in log10 (the
+    verifier's re-execution gave 1.86, 2.03 and 1.36, seeds 1.36 to 2.03, and 1.90, 2.02 and 1.46 in one process);
+    every run so far lies inside 0.9 to 4.4.
   deviations:
   - Python ports of VBLogReg.m, vb_logit_fit_ard.m and RidgeRegLOOCV.m, timed one experiment at a time with four
     processes sharing the machine, and again in one process alone on 10 experiments per T; the paper timed MATLAB
@@ -474,9 +480,13 @@ findings:
     zero, 18.01% from a small random start and 24.57% from a large one, and in the model the decoder reaches 90%
     of the truth at T/N = 20.55, 21.26 and 30.61.'
 - kind: code_mismatch
+  notebook: v1_data.ipynb
+  output: finding-pcorrect-units
   statement: FI2Pcorrect.m says its dtheta is in radians, but its formula takes the stimulus SD in degrees, so it
     gives the right percent correct only with dtheta in degrees; Pcorrect2FI.m, its inverse, takes radians.
 - kind: code_mismatch
+  notebook: v1_data.ipynb
+  output: finding-s5-idiag-plot
   statement: The I_diag figure section of main_CompareEstimators_V1Data.m (S5 Fig) plots the I_shuffle variables
     (FIBCSHUF, FISHUFTR, FISHUF), not FIBCDIAG and FIDIAG, so the deposited code does not draw the I_diag panels
     of S5 Fig.
@@ -486,8 +496,8 @@ findings:
     value is not defined in the paper or computed by the code; the paper gives no ground truth for the cortical
     I_shuffle and I_diag. This attempt read the shuffle-trained weights out on the original training trials as the
     training value and took the mean of the two values at T = 900 as the truth (the decoder's validation value and
-    the BC value are shown too); with any of these truths the direct estimator does not have the lower MSE at every
-    T >= 150 in most conditions, while its mean is within 10% of its T = 900 value by T = 150 in three of four.
+    the BC value are shown too); the direct estimator has the lower MSE at every T >= 150 in one of four conditions
+    with the mean as truth, in none with the decoder's validation value and in two with the BC value, while its mean is within 10% of its T = 900 value by T = 150 in three of four.
     The scale of the decoder's random start (Methods section 2) is also not given; this attempt assumed a small
     one.
 verifications:
@@ -666,7 +676,8 @@ verifications:
     agrees: true
     outcome: reproduced
     reason: BC has the lower MSE at T from 100 to 4000, and the I_shuffle gap is larger below T = 1000 under both
-      gap readings and both truths. All 5 seeds agree.
+      gap readings and both truths. All 5 seeds agree. (Problem 1) No random-start variant was run on the model
+      claims; it would shift the decoder figures in fig4.
     response: 'Rerun with the small random start: same result under both readings, both truths and all seeds, and
       from zero; from a large start under the MSE-ratio reading only. Outcome unchanged.'
   - claim: fig5-idiag
@@ -674,6 +685,7 @@ verifications:
     outcome: reproduced
     reason: Relative errors are 5.80, 5.68 and 4.83%, and BC is lower at T >= 100. Seed +1000 fails the tolerance
       (I_shuffle 5.95%), so 4 of 5 seeds pass. (Problem 4) Neither notebook flags the fragility.
+      (Problem 1) No random-start variant was run on the model claims; it would shift the decoder figures in fig5.
     response: The outcome was already seed_sensitive; the conclusion now names the failing value (I_shuffle 5.95%
       against 5 +- 0.5) and says that seed +4000 passes only with the all-trial truth. The MSE comparison holds
       under all three starts. Outcome unchanged.
@@ -714,3 +726,181 @@ verifications:
       ratios are close to those of the shared run. The conclusion and notes now say the ratios are of Python ports,
       that BC's time is partly interpreter overhead, and that the pass is a range check only. Early stopping now
       starts from the small random start. Outcome unchanged.
+- date: '2026-12-13'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebooks)
+  reviewed: Round 2. The full executed notebooks v1_data.ipynb, model_data.ipynb and other_decoders.ipynb with their
+    conclusions and summaries, the helper module fisherinfo.py, the claims file, the entry README and the attempt
+    record after the round-1 revision, with the paper's full text. No finding in the record is rated critical, and
+    the verifier agreed that none qualifies. It also noted that findings 7 and 8 name no cell that shows them and
+    that finding 9 overstated the I_diag result (with the BC value as truth the direct estimator has the lower MSE
+    in 2 of 4 conditions); the revision added the cells finding-pcorrect-units and finding-s5-idiag-plot to v1_data.ipynb,
+    named them on findings 7 and 8, and corrected finding 9. Its report is transcripts/kanitscheider-2015/verifier-2-report.md.
+  results:
+  - claim: fig6-decoder-gap-7deg
+    agrees: true
+    outcome: reproduced
+    reason: The assumption is stated and reasonable. The Methods say the weights start random, and the scale (output
+      SD 0.1 of the target) is not given anywhere. The zero start gives 17.90% (reproduced), the main small start
+      18.01%, and a large start 24.57% (partially reproduced). It rests on a small start, which is stated.
+    response: No change needed. Rerun gives the same values.
+  - claim: fig6-bc-100-trials-7deg
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the outcome; seed sensitivity is flagged correctly. The SD and standard error of the mean
+      are printed (4.03 and 2.96), which resolves the round-1 point.
+    response: No change needed.
+  - claim: fig6-asymptote-between-bounds
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the outcome; it keeps its outcome under all three starts, and leaving it unflagged is acceptable
+      since the start is listed as a deviation.
+    response: No change needed.
+  - claim: fig6-decoder-gap-all-conditions
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the outcome; it keeps its outcome under all three starts. The mean-of-100 range is printed,
+      which resolves the round-1 point.
+    response: No change needed.
+  - claim: fig6-bc-50-150-trials
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the outcome; the conclusion matches the cell's output.
+    response: No change needed.
+  - claim: fig6-firing-rates
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the outcome; the conclusion matches the cell's output.
+    response: No change needed.
+  - claim: fig6-percent-correct
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the outcome; FI2Pcorrect.m is now covered by the printed code lines.
+    response: No change needed.
+  - claim: s4-mse-cortical
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the outcome; it keeps its outcome under all three starts.
+    response: No change needed.
+  - claim: s5-shuffle-diag-cortical
+    agrees: true
+    outcome: reproduced
+    reason: 'The assumption is stated and reasonable, but the outcome is weak: the pass rests on test (ii) alone,
+      in one condition (reading a); test (i) fails for I_diag in that same condition under all three truths; it
+      is reproduced only because the criterion accepts (i) or (ii), and "direct estimator more reliable" is not
+      supported for I_diag on V1. In the notes, "a T near N where Eq 29 is unstable" is not accurate: T = 150 is
+      about 3N, though the instability is visible in the outputs (T = 75 mean -87.96; BC MSE 33,050 at T = 150).'
+    response: The notes now say that T = 150 is about three times N, with the BC I_diag MSE of 33,050 there, and
+      that the pass rests on test (ii) in one condition while by MSE the direct estimator is not the more reliable
+      one for I_diag. The notebook's conclusion says the same. Outcome unchanged, as the criterion decides it.
+  - claim: fig7c-50ms-low-counts
+    agrees: true
+    outcome: blocked
+    reason: Agrees; the failing silent-trial share is now recorded, which resolves the round-1 point.
+    response: No change needed.
+  - claim: fig7c-50ms-bc-biased
+    agrees: true
+    outcome: blocked
+    reason: Agrees with the outcome.
+    response: No change needed.
+  - claim: fig7c-100ms-unbiased-2n
+    agrees: true
+    outcome: blocked
+    reason: Agrees with the outcome.
+    response: No change needed.
+  - claim: fig1b-decoder-underestimates
+    agrees: true
+    outcome: partially_reproduced
+    reason: Not marked assumed, but it should be. Its 90% crossing moves from T/N = 20.55 (zero start) to 21.26 (small
+      start) to 30.61 (large start), passing right through the band 22.5 to 27.5. Partially reproduced holds for
+      the three starts that were run, but a start scale between 0.1 and 1 could give reproduced; the outcome rests
+      on the assumed scale.
+    response: Marked assumed. The notes, the notebook's conclusion, its summary and the README now say the outcome
+      rests on the assumed start scale and that a scale between the small and the large start could give reproduced.
+      Outcome unchanged.
+  - claim: fig1c-naive-overestimates
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the outcome.
+    response: No change needed.
+  - claim: fig1d-bc-unbiased
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the outcome.
+    response: No change needed.
+  - claim: fig2a-relative-error-250
+    agrees: true
+    outcome: not_reproduced
+    reason: The outcome does not depend on the start, because the BC error is 12.14% whichever start is used. The
+      all-trial truth variant is printed, which resolves the round-1 point.
+    response: No change needed.
+  - claim: fig2a-bc-better-all-t
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the outcome; it keeps its outcome under all three starts.
+    response: No change needed.
+  - claim: fig2bcd-population-size
+    agrees: true
+    outcome: blocked
+    reason: Reading (b), simulating the model, was declined. The claims file allows that reading. The reasons given
+      are an unclear LogNormal parameter and time; the first is a fair limit on fidelity, the second is not a methodological
+      reason.
+    response: The time reason is removed from the notes and the notebook. The simulation is still not run. Running
+      it now would change a verified outcome, which in this round can only be proposed with the analysis in the notebook,
+      and the protocol leaves a change that needs an analysis not yet run to a new attempt. The notes say a later
+      attempt can simulate the model with the reading of the amplitude distribution as an assumption. Outcome unchanged.
+  - claim: fig3-crossed-information
+    agrees: true
+    outcome: blocked
+    reason: Agrees with the outcome.
+    response: No change needed.
+  - claim: fig4-ishuffle
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the outcome; it keeps its outcome under all three starts. The round-1 reason omitted the
+      Problem 1 remark that the decoder figures could shift with a random start.
+    response: The Problem 1 remark is added to the round-1 reason.
+  - claim: fig5-idiag
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the outcome; seed sensitivity is flagged correctly and it keeps its outcome under all three
+      starts. The round-1 reason omitted the Problem 1 remark that the decoder figures could shift with a random
+      start.
+    response: The Problem 1 remark is added to the round-1 reason.
+  - claim: fig7ab-low-counts-model
+    agrees: true
+    outcome: partially_reproduced
+    reason: Now partially reproduced with g = 1 untested, because simulating the model (reading b) was declined;
+      as for fig2bcd-population-size, time is not a methodological reason.
+    response: As for fig2bcd-population-size. Outcome unchanged.
+  - claim: s1-variance-formula
+    agrees: true
+    outcome: blocked
+    reason: Agrees with the outcome.
+    response: No change needed.
+  - claim: s2-ishuffle-population-size
+    agrees: true
+    outcome: blocked
+    reason: Simulating the model (reading b) was declined; as for fig2bcd-population-size, time is not a methodological
+      reason.
+    response: As for fig2bcd-population-size. Outcome unchanged.
+  - claim: s3-unbiased-other-model
+    agrees: true
+    outcome: blocked
+    reason: Agrees with the outcome.
+    response: No change needed.
+  - claim: s6-von-mises-poisson
+    agrees: true
+    outcome: blocked
+    reason: Agrees with the outcome.
+    response: No change needed.
+  - claim: s7-other-decoders
+    agrees: true
+    outcome: reproduced
+    reason: 'None of the timing numbers in the record match the re-executed other_decoders.ipynb: cell 9 prints es
+      1.86, vb 2.03 and rd 1.36, seeds 1.36 to 2.03, and the one-process timing 1.90, 2.02 and 1.46. The outcome
+      is unaffected, but the record must be updated to these outputs. The Summary''s "run time ratios between one
+      and two orders of magnitude" does not hold with variational Bayes at 2.03.'
+    response: The record now gives the numbers of the final run (1.82, 1.97 and 1.22; seeds 1.22 to 1.98; one process
+      1.79, 1.97 and 1.27), and the verifier's figures as an example of how much run times vary between runs. The
+      summary now says about one to two orders and points to the printed ratios. Outcome unchanged.
