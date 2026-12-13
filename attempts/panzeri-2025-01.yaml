@@ -43,7 +43,9 @@ outcomes:
   - The model is fit with statsmodels MixedLM (REML) and the contrasts are Wald z tests on the
     fixed effects, in place of lme4 and emmeans, whose default for a model of 163 rows is
     Kenward-Roger degrees of freedom, which would give larger p; every deciding Figure 1F and 1G
-    contrast has Bonferroni p of 0.0005 or below, so no outcome turns on it. The intervals are
+    contrast has Bonferroni p of 0.0005 or below, so no outcome turns on it. Each mixed model is
+    fit with the four MixedLM optimizers (lbfgs, bfgs, powell, nm), keeping the converged fit with
+    the highest REML likelihood, as lbfgs alone can stop short of the optimum. The intervals are
     given unadjusted and Bonferroni-adjusted (z at 1 - 0.05/6); the adjusted ones match the
     paper's printed intervals (early Stroke - Sham [-0.093, -0.048], paper [-0.094, -0.047]).
   - Session duration is the end of the last trial, as the Methods ("duration of the session in
@@ -103,7 +105,7 @@ outcomes:
   measured:
   - -5.98
   - -9.33
-  notes: Late, Stroke - Sham finger bend is -5.98 degrees (Bonferroni p 0.043; paper -5.97, p =
+  notes: Late, Stroke - Sham finger bend is -5.98 degrees (Bonferroni p 0.042; paper -5.97, p =
     0.042). The second contrast matches under reading (b), Rehab - Sham -9.33 degrees (p 0.0007);
     under reading (a), Rehab - Stroke, it is -3.34 degrees (p 0.39). The text's label Rehab -
     Stroke is a mislabel of Rehab - Sham, as Table S1 implies.
@@ -166,7 +168,7 @@ outcomes:
   - -0.733
   notes: Over 8111 early and late grasps with a full -5 to +5 s window (paper 8112), early Stroke
     - Sham is -0.612% (BH p 0.0002) and Rehab - Sham -0.733% (BH p 2e-05), with intervals [-0.887,
-    -0.337] and [-1.021, -0.446] (paper [-0.885, -0.336] and [-1.02, -0.445]).
+    -0.337] and [-1.020, -0.446] (paper [-0.885, -0.336] and [-1.02, -0.445]).
   deviations:
   - The ROI traces are the dataset's, already aligned and named ipsilesional and contralesional;
     the alignment and mirroring were not repeated.
@@ -204,10 +206,12 @@ outcomes:
   output: claim:fig2e-rehab-sensorimotor-maps
   measured: 7
   notes: The late Rehab - Stroke contrast is positive with BH p < 0.05 in 7 of the 8
-    contralesional sensorimotor and premotor ROIs (0.119 to 0.514%, BH p 0.0002 to 0.048), all but
-    MOs-medial (0.160%, BH p 0.052), the same 7 that Table S1 lists; the criterion asks for six.
+    contralesional sensorimotor and premotor ROIs (0.119 to 0.515%, BH p 0.0002 to 0.047), all but
+    MOs-medial (0.160%, BH p 0.051), the same 7 that Table S1 lists; the criterion asks for six.
     Late Rehab - Sham is positive and significant in 1 of 8 (SSp-ul, BH p 0.027; Table S1 lists
-    SSp-nosemouth and SSp-ul, and SSp-nosemouth has BH p 0.052 here). No early Rehab contrast is
+    SSp-nosemouth and SSp-ul, and SSp-nosemouth has BH p 0.051 here). MOs-medial and SSp-nosemouth
+    sit near 0.05; an earlier execution that kept a lower lbfgs optimum for MOs-lateral put both at
+    BH p 0.0486 (8 of 8, and 3 of 8 against Sham), and the outcome is the same either way. No early Rehab contrast is
     positive and significant. The post-stroke grasps per group are Sham 2417, Stroke 2893 and Rehab
     2801, against the legend's 2417, 2893 and 2802. The group difference maps are
     shown as ROI bar plots, as the dataset has no pixel maps.
@@ -309,7 +313,7 @@ outcomes:
   output: claim:figs4-full-model-contralesional-increase
   measured: 0.346
   notes: On the full-model predictions, late contralesional MOp Rehab - Stroke is 0.346% (BH p
-    7e-05), and 0.340 to 0.348% (BH p 1e-04 or below) under the three variants of fig4c.
+    8e-05), and 0.340 to 0.348% (BH p 1e-04 or below) under the three variants of fig4c.
   deviations:
   - The ridge model is fit to ROI traces, as for fig3b-prestroke-model-contributions.
 - claim: fig4a-task-limb-prediction-ipsilesional-reduced
@@ -322,7 +326,7 @@ outcomes:
   notes: Late, the task-limb prediction of ipsilesional MOp is lower in Stroke (-0.211%, BH p
     0.004) and Rehab (-0.218%, BH p 0.004) than in Sham, larger than the paper's -0.139 and -0.145%
     (p = 0.049) but within tolerance. The three variants of fig4c give -0.19 to -0.22% with BH p at
-    most 0.0042.
+    most 0.0043.
   deviations:
   - The ridge model is fit to ROI traces, as for fig3b-prestroke-model-contributions.
 - claim: fig4a-task-limb-prediction-contralesional-unchanged
@@ -343,9 +347,10 @@ outcomes:
   output: claim:fig4b-support-limb-prediction-contralesional
   measured: 0.079
   notes: Late, the support-limb prediction of contralesional MOp is higher in Rehab than in Sham
-    by 0.079% (BH p 0.033), reading (a), and than in Stroke by 0.099% (BH p 0.005), reading (b);
+    by 0.079% (BH p 0.029), reading (a), and than in Stroke by 0.099% (BH p 0.002), reading (b);
     both within tolerance. Stroke - Sham is -0.019% (BH p 0.66). Both readings hold under the three
-    variants of fig4c (Rehab - Sham 0.078 to 0.087%, BH p 0.012 to 0.037).
+    variants of fig4c (Rehab - Sham 0.078 to 0.087%, BH p 0.010 to 0.029; Rehab - Stroke 0.096 to
+    0.100%, BH p 0.002 or below).
   deviations:
   - The ridge model is fit to ROI traces, as for fig3b-prestroke-model-contributions.
 - claim: fig4c-task-variables-not-significant
@@ -360,7 +365,7 @@ outcomes:
     outcome depends on how the penalty is chosen on the ROI traces. With one penalty per session
     on the variance-weighted R2 of the 28 ROIs, the choice this attempt adopts, it is significant;
     with a penalty per ROI it
-    is 0.246% at BH p 0.0595, not significant, which would reproduce the claim. With all grasps that
+    is 0.246% at BH p 0.0596, not significant, which would reproduce the claim. With all grasps that
     have a 1-s response (the Figure 4A legend's 8247, against 8111 with a full window; BH p 0.034)
     or without the excluded task-limb epochs (0.235%, BH p 0.045) it stays significant. The fit is to
     ROI traces, not SVD components, and the difference may come from that.
@@ -547,7 +552,7 @@ findings:
     chosen, which the paper's fit to 100 SVD components does not have to decide. With one penalty
     per session, as the code chooses one for all components, the late Rehab - Stroke task-variable
     contrast in contralesional M1 is significant (BH p 0.032); with a penalty per ROI it is not
-    (BH p 0.0595). Could the authors deposit the SVD components, or say whether the ROI traces in
+    (BH p 0.0596). Could the authors deposit the SVD components, or say whether the ROI traces in
     the dataset are averages of the 100-component reconstruction?
 verifications:
 - date: '2026-12-13'
@@ -899,4 +904,312 @@ verifications:
     outcome: blocked
     reason: The archive holds only per-session behaviour and imaging NWB files, with no histology-sized
       or non-NWB assets. No part is testable.
+    response: No change.
+- date: '2026-12-13'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebook of the first revision, the helper module stroke.py, the
+    claims file, the attempt record and the paper. The verifier checked every number in cells 3 to 15
+    and 19 to 112 against the text and the record. None of the findings is rated critical; it would not
+    upgrade any (findings 1, 2 and 3 checked against cells 15, 11 and 13). Its report is transcripts/panzeri-2025/verifier-2-report.md.
+  results:
+  - claim: fig1d-lesion-size
+    agrees: true
+    outcome: blocked
+    reason: Supported by the outputs (cell 15). Round-1 problem 7 is resolved; the full /general inventory
+      is printed (cell 15).
+    response: No change.
+  - claim: fig1f-early-reward-rate-drop
+    agrees: true
+    outcome: reproduced
+    reason: Supported by the outputs. Round-1 problem 4 is resolved; adjusted intervals are added and
+      the Kenward-Roger point is stated.
+    response: 'The verifier found that BH p values near 0.05 changed between executions with no stated
+      reason. The cause was the optimizer: for contralesional MOs-lateral, lbfgs stops at a lower REML
+      optimum (log-likelihood -9974.69, against -9972.36 for bfgs, powell and Nelder-Mead) and reported
+      convergence in one execution and not in the other, so lmm_contrasts kept different fits and the
+      BH ranks of other ROIs moved. lmm_contrasts now runs all four optimizers and keeps the converged
+      fit with the highest REML likelihood, and cell 49 prints the MOs-lateral case. The entry was re-run.
+      The Figure 1F numbers are unchanged, and the deviation now states how the fit is chosen. Outcome
+      unchanged.'
+  - claim: fig1f-late-rehab-recovers
+    agrees: true
+    outcome: reproduced
+    reason: Supported by the outputs (cells 15, 19 to 112).
+    response: As for fig1f-early-reward-rate-drop; the numbers are unchanged. Outcome unchanged.
+  - claim: fig1g-late-accuracy-rehab
+    agrees: true
+    outcome: reproduced
+    reason: Supported by the outputs (cells 15, 19 to 112).
+    response: As for fig1f-early-reward-rate-drop; the numbers are unchanged. Outcome unchanged.
+  - claim: fig1h-rotation-rehab
+    agrees: true
+    outcome: reproduced
+    reason: Supported by the outputs (cells 15, 19 to 112).
+    response: As for fig1f-early-reward-rate-drop; the numbers are unchanged. Outcome unchanged.
+  - claim: fig1h-aperture-deficit
+    agrees: true
+    outcome: reproduced
+    reason: Supported by the outputs (cells 15, 19 to 112).
+    response: As for fig1f-early-reward-rate-drop; the numbers are unchanged. Outcome unchanged.
+  - claim: fig1h-finger-bend-deficit
+    agrees: true
+    outcome: reproduced
+    reason: Supported by the outputs (cells 15, 19 to 112).
+    response: As for fig1f-early-reward-rate-drop. The Stroke - Sham Bonferroni p is now printed as 0.042
+      (0.0425), and the notes say so. Outcome unchanged.
+  - claim: fig1i-early-feature-correlations
+    agrees: true
+    outcome: partially_reproduced
+    reason: Correct under the criterion as written. Cell 39 shows that the filtered reading the legend's
+      n = 99 points to gives r = 0.476, -0.466 and 0.500, all within tolerance. The claims-file misreading
+      reported in round 1 still stands (its own n of 99 sessions against a criterion that drops the filter).
+      The attempt refers it to a reader and does not correct it, which is right. Pending the reader's
+      question, it stays partial under the claims file's reading and would be reproduced under the filter
+      the legend's n implies.
+    response: No change; the question is in questions/panzeri-2025.yaml. The numbers are unchanged after
+      the re-run.
+  - claim: fig1i-late-only-rotation
+    agrees: true
+    outcome: reproduced
+    reason: Supported by the outputs (cells 15, 19 to 112).
+    response: No change; the numbers are unchanged after the re-run.
+  - claim: figs1cd-support-limb-unchanged
+    agrees: true
+    outcome: reproduced
+    reason: Supported by the outputs (cells 15, 19 to 112).
+    response: As for fig1f-early-reward-rate-drop; the numbers are unchanged. Outcome unchanged.
+  - claim: figs1ef-lesion-size-unrelated
+    agrees: true
+    outcome: blocked
+    reason: Supported by the outputs (cell 15). Round-1 problem 7 is resolved; the full /general inventory
+      is printed (cell 15).
+    response: No change.
+  - claim: fig2d-ipsilesional-m1-early-decrease
+    agrees: true
+    outcome: reproduced
+    reason: Supported by the outputs (cells 15, 19 to 112).
+    response: As for fig1f-early-reward-rate-drop. The estimates are unchanged and the BH p values move
+      in the fourth decimal (for example 0.0041 against 0.0040); the notes agree with the new outputs.
+      Outcome unchanged.
+  - claim: fig2d-ipsilesional-m1-late-decrease
+    agrees: true
+    outcome: reproduced
+    reason: Supported by the outputs (cells 15, 19 to 112).
+    response: As for fig1f-early-reward-rate-drop. The estimates are unchanged and the BH p values move
+      in the fourth decimal (for example 0.0041 against 0.0040); the notes agree with the new outputs.
+      Outcome unchanged.
+  - claim: fig2d-contralesional-m1-late-rehab
+    agrees: true
+    outcome: reproduced
+    reason: Supported by the outputs (cells 15, 19 to 112).
+    response: As for fig1f-early-reward-rate-drop. The estimates are unchanged and the BH p values move
+      in the fourth decimal (for example 0.0041 against 0.0040); the notes agree with the new outputs.
+      Outcome unchanged.
+  - claim: fig2e-rehab-sensorimotor-maps
+    agrees: true
+    outcome: reproduced
+    reason: Cell 62 and the record's notes (7 of 8, MOs-medial BH p 0.052, against Sham 1 of 8, SSp-nosemouth
+      BH p 0.052, measured 7) are not supported. Cell 60 prints late Rehab - Stroke positive at BH p <
+      0.05 in 8 of 8, with MOs-medial at BH p 0.0486, and late Rehab - Sham positive in 3 of 8 (MOs-lateral
+      0.0336, SSp-nosemouth 0.0486, SSp-ul 0.0267). The round-1 numbers came from the earlier execution,
+      so BH p values near 0.05 changed between executions of an M4 analysis that the author did not report
+      changing, and the record does not explain why. The outcome holds either way, but measured should
+      be 8 and the text needs correcting. The grasp counts match the legend except for Rehab, 2801 against
+      2802.
+    response: 'The verifier found that BH p values near 0.05 changed between executions with no stated
+      reason. The cause was the optimizer: for contralesional MOs-lateral, lbfgs stops at a lower REML
+      optimum (log-likelihood -9974.69, against -9972.36 for bfgs, powell and Nelder-Mead) and reported
+      convergence in one execution and not in the other, so lmm_contrasts kept different fits and the
+      BH ranks of other ROIs moved. lmm_contrasts now runs all four optimizers and keeps the converged
+      fit with the highest REML likelihood, and cell 49 prints the MOs-lateral case. The entry was re-run.
+      With the best fit kept, cell 60 now prints 7 of 8 (MOs-medial BH p 0.0506) and, against Sham, 1
+      of 8 (SSp-ul 0.0274; SSp-nosemouth 0.0506), so measured stays 7; the round-2 execution''s 8 of 8
+      came from the lower lbfgs optimum for MOs-lateral. The notes give both executions'' counts and the
+      text now says the grasp counts match except for Rehab. Outcome unchanged.'
+  - claim: fig2f-contralesional-m1-reward-rate
+    agrees: true
+    outcome: reproduced
+    reason: Supported by the outputs (cells 15, 19 to 112).
+    response: No change; the correlations do not use the mixed models and are unchanged.
+  - claim: fig2f-contralesional-m1-finger-bend
+    agrees: true
+    outcome: reproduced
+    reason: Supported by the outputs. Round-1 problem 8 is resolved; bend now uses the full-window grasps
+      and is labelled bend_rel.
+    response: No change; the correlation is unchanged after the re-run.
+  - claim: figs2ab-ipsilesional-m1-transient
+    agrees: true
+    outcome: reproduced
+    reason: Supported by the outputs (cells 15, 19 to 112).
+    response: No change; the correlations do not use the mixed models and are unchanged.
+  - claim: figs2c-lesion-volume-no-m1-effect
+    agrees: true
+    outcome: blocked
+    reason: Supported by the outputs (cell 15). Round-1 problem 7 is resolved; the full /general inventory
+      is printed (cell 15).
+    response: No change.
+  - claim: figs3-matched-grasps
+    agrees: true
+    outcome: reproduced
+    reason: Supported by the outputs. Round-1 problem 6, the keypoint variant, was not run; a reason is
+      now given. It does not bear on a conclusion.
+    response: No change. The BH p values move in the fourth decimal after the re-run (at most 0.018),
+      as the notes say.
+  - claim: fig3b-prestroke-model-contributions
+    agrees: true
+    outcome: reproduced
+    reason: Supported by the outputs. Round-1 problem 5 is resolved; excluded-epoch counts are printed,
+      there is a variant without them, and finding 7 covers them.
+    response: No change; the numbers are unchanged after the re-run.
+  - claim: fig3d-unique-variance-localized
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees with the change from blocked to not_reproduced. Cell 83 shows the task-limb maximum
+      in ipsilesional SSp-ll (0.185) and the support-limb maximum in contralesional SSp-ll (0.139) under
+      all five seeds. Neither SSp-ll ROI is among those the criterion allows, and the cue part cannot
+      be tested, so not even partial can be reached. The notes say the result is on ROI traces and may
+      come from that.
+    response: No change; the re-run gives the same maxima (0.184 to 0.185 and 0.138 to 0.139).
+  - claim: figs4-full-model-contralesional-increase
+    agrees: true
+    outcome: reproduced
+    reason: Supported by the outputs (cells 15, 19 to 112).
+    response: The BH p is now 8e-05 (was 7e-05), after the mixed-model change of fig1f-early-reward-rate-drop;
+      the notes say so. Outcome unchanged.
+  - claim: fig4a-task-limb-prediction-ipsilesional-reduced
+    agrees: true
+    outcome: reproduced
+    reason: Supported by the outputs (cells 15, 19 to 112).
+    response: After the mixed-model change, the variants give BH p at most 0.0043; the notes and cell
+      92 say so. Outcome unchanged.
+  - claim: fig4a-task-limb-prediction-contralesional-unchanged
+    agrees: true
+    outcome: reproduced
+    reason: Supported by the outputs (cells 15, 19 to 112).
+    response: No change; the smallest BH p under the variants is still 0.57.
+  - claim: fig4b-support-limb-prediction-contralesional
+    agrees: true
+    outcome: reproduced
+    reason: Cell 98 says BH p 0.035 for Rehab - Sham and the record's notes 0.033, where cell 97 prints
+      0.0307. Cell 98 and the notes also say both readings hold under the three variants, with Rehab -
+      Sham BH p 0.012 to 0.037, but without the excluded epochs Rehab - Sham is 0.087% at BH p 0.1149,
+      not significant, so reading (a) fails in that variant. Reading (b) still holds there (0.096, BH
+      p 0.0346), so the outcome is unchanged, but the sentence is wrong.
+    response: 'The verifier found that BH p values near 0.05 changed between executions with no stated
+      reason. The cause was the optimizer: for contralesional MOs-lateral, lbfgs stops at a lower REML
+      optimum (log-likelihood -9974.69, against -9972.36 for bfgs, powell and Nelder-Mead) and reported
+      convergence in one execution and not in the other, so lmm_contrasts kept different fits and the
+      BH ranks of other ROIs moved. lmm_contrasts now runs all four optimizers and keeps the converged
+      fit with the highest REML likelihood, and cell 49 prints the MOs-lateral case. After the re-run,
+      Rehab - Sham is 0.079% at BH p 0.0287 and Rehab - Stroke 0.099% at BH p 0.0024. Without the excluded
+      epochs Rehab - Sham is now 0.087% at BH p 0.0096 (0.1149 before); the estimate is the same, and
+      the p value changed with the fit that lmm_contrasts keeps. Both readings now hold under all three variants (Rehab
+      - Sham BH p 0.010 to 0.029). Cell 98 and the notes give these numbers. Outcome unchanged.'
+  - claim: fig4c-task-variables-not-significant
+    agrees: true
+    outcome: not_reproduced
+    reason: The assumption is stated in the deviation and is reasonable, one penalty per session on the
+      variance-weighted ROI R2, following the code's single penalty for all components. It is not clearly
+      closer to the paper than a penalty per ROI. Cell 100 shows that the per-ROI penalty flips the outcome
+      (BH p 0.0595), and the notes, cell 101 and finding 8 all say so. The outcome turns on the penalty
+      choice and is unresolved until the authors answer finding 8. fig4c (BH p 0.032) is close to its
+      threshold, so the record should explain the change of BH p values between executions.
+    response: Kept as not_reproduced, assumed. The BH p values moved between executions through the mixed
+      models, as for fig2e-rehab-sensorimotor-maps; the ridge predictions themselves do not change. With
+      the best fit kept, the contrast is 0.255% at BH p 0.0324 (0.0322 in both earlier executions), with
+      a penalty per ROI 0.246% at BH p 0.0596, with all grasps BH p 0.034 and without the excluded epochs
+      BH p 0.045. The notes, cell 101 and finding 8 give the new per-ROI value.
+  - claim: fig4e-support-limb-prediction-correlations
+    agrees: true
+    outcome: reproduced
+    reason: Supported by the outputs (cells 15, 19 to 112).
+    response: No change; the correlations do not use the mixed models and are unchanged.
+  - claim: fig4d-task-limb-prediction-correlations
+    agrees: true
+    outcome: partially_reproduced
+    reason: Supported by the outputs (cells 15, 19 to 112).
+    response: No change; the correlations do not use the mixed models and are unchanged.
+  - claim: fig4f-task-variable-prediction-correlations
+    agrees: true
+    outcome: reproduced
+    reason: Supported by the outputs. fig4f (r within 0.0005 of tolerance) is close to its threshold,
+      so the record should explain the change of values between executions.
+    response: 'The correlations do not use the mixed models: the ridge fits and Spearman correlations
+      are deterministic, and the deciding r is 0.2215 in all three executions. Only the mixed-model BH
+      p values moved, for the reason given under fig2e-rehab-sensorimotor-maps. Outcome unchanged.'
+  - claim: fig5b-transcallosal-fibers
+    agrees: true
+    outcome: blocked
+    reason: Supported by the outputs (cell 15).
+    response: No change.
+  - claim: fig5c-transcallosal-outcome-correlation
+    agrees: true
+    outcome: blocked
+    reason: Supported by the outputs (cell 15).
+    response: No change.
+  - claim: figs5-overall-density-unchanged
+    agrees: true
+    outcome: blocked
+    reason: Supported by the outputs (cell 15).
+    response: No change.
+  - claim: fig5e-ipsilesional-ventral-sprouting
+    agrees: true
+    outcome: blocked
+    reason: Supported by the outputs (cell 15).
+    response: No change.
+  - claim: fig5-contralesional-nuclei-not-increased
+    agrees: true
+    outcome: blocked
+    reason: Supported by the outputs (cell 15).
+    response: No change.
+  - claim: fig5h-ipsilesional-mrn
+    agrees: true
+    outcome: blocked
+    reason: Supported by the outputs (cell 15).
+    response: No change.
+  - claim: fig5o-ipsilesional-prnr
+    agrees: true
+    outcome: blocked
+    reason: Supported by the outputs (cell 15).
+    response: No change.
+  - claim: fig5r-locomotion-nuclei
+    agrees: true
+    outcome: blocked
+    reason: Supported by the outputs (cell 15).
+    response: No change.
+  - claim: fig5stu-ipsilesional-nuclei-outcome
+    agrees: true
+    outcome: blocked
+    reason: Supported by the outputs (cell 15).
+    response: No change.
+  - claim: fig6bc-hemicord-no-difference
+    agrees: true
+    outcome: blocked
+    reason: Supported by the outputs (cell 15).
+    response: No change.
+  - claim: fig6d-c2-stroke-sprouting
+    agrees: true
+    outcome: blocked
+    reason: Supported by the outputs (cell 15).
+    response: No change.
+  - claim: fig6d-c8-rehab-sprouting
+    agrees: true
+    outcome: blocked
+    reason: Supported by the outputs (cell 15).
+    response: No change.
+  - claim: fig6e-segment-sprouting-uncorrelated
+    agrees: true
+    outcome: blocked
+    reason: Supported by the outputs (cell 15).
+    response: No change.
+  - claim: fig6gh-laminar-sprouting
+    agrees: true
+    outcome: blocked
+    reason: Supported by the outputs (cell 15).
+    response: No change.
+  - claim: fig6i-no-boundary-sprouting
+    agrees: true
+    outcome: blocked
+    reason: Supported by the outputs (cell 15).
     response: No change.

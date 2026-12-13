@@ -46,16 +46,18 @@ uses, which the dataset does not hold, so the unique explained variance of Figur
 trace, and its auditory cue part cannot be tested. Figure 4 is also run with a penalty chosen per
 ROI, with all grasps and without the "excluded" task-limb epochs; the fig4c outcome depends on
 the penalty choice. The mixed models are fit with statsmodels in place of lme4
-and emmeans. The attempt record, with the reasons and the differences from the paper's method, is
+and emmeans, each with four optimizers, keeping the converged fit of highest likelihood. The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/panzeri-2025-01.yaml`](../../attempts/panzeri-2025-01.yaml).
 
 Checks made on the data: counts of mice, groups and sessions per phase and day against the paper
-(21 mice, 163 sessions, 61 before stroke, 14115 rewarded grasps, 5772 before stroke), units and
+(21 mice, 163 sessions, 61 before stroke, 14115 rewarded grasps, 5868 before stroke, of which
+5772 have a full -5 to +5 s window), units and
 ranges of the dF/F and the features, duplicated recordings (none), and the clocks of the imaging,
 the features, the movement epochs and the trial table (the recordings end together, reward
 follows the rewarded grasp by 0.1 to 1 s, and the cortical response is locked to the grasp onsets).
 
-- `reproduce_panzeri_2025.ipynb`: the analysis. It takes about 35 minutes, 12 of them streaming
-  the files, 5 fitting the ridge models and 12 the reduced models of the unique variance.
+- `reproduce_panzeri_2025.ipynb`: the analysis. It takes about 31 minutes, 6 of them streaming
+  the files, 2 fitting the ridge models, 12 the reduced models of the unique variance and 8 the
+  Figure 4 variants.
 - `stroke.py`: loading the files, the session and grasp measures, the mixed models, the ridge model
   and the matched-grasp selection. Other notebooks on this dandiset can import it.

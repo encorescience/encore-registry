@@ -30,7 +30,8 @@ Where the parameters come from:
 - Mixed models (M3, M4): statsmodels MixedLM, random intercept per mouse and, where the claims
   file nests day in mouse, a variance component per day; estimated marginal means of each group
   within each phase from the fixed effects, and Wald (z) tests and 95% intervals of their
-  differences. lme4 and emmeans are R packages that a Python entry cannot use; emmeans gives
+  differences. Each model is fit with the four optimizers of MixedLM, keeping the converged fit
+  of highest REML likelihood. lme4 and emmeans are R packages that a Python entry cannot use; emmeans gives
   Kenward-Roger or asymptotic degrees of freedom, and with 21 mice and thousands of grasps the
   z test is the asymptotic one the claims file names for M4 (an assumption for M3).
 - Ridge model (M5): lags -60 to +60 frames for the task and support limbs and 0 to +60 for cue
@@ -298,16 +299,20 @@ def lmm_contrasts(df, y, nested=True, interaction=True, phases=("early", "late")
     if nested:
         kw["vc_formula"] = {"day": "0 + C(day)"}
     m = smf.mixedlm(f"_y ~ C(group) {op} C(phase)", d, **kw)
-    res = None
+    # Every optimizer is run and the converged fit with the highest REML likelihood is kept:
+    # lbfgs alone can stop at a lower optimum and report it as converged on one machine and
+    # not on another, which moved BH p values between executions.
+    fits = {}
     for method in ["lbfgs", "bfgs", "powell", "nm"]:
         try:
-            with warnings.catch_warnings():     # a failed optimizer falls through to the next
+            with warnings.catch_warnings():
                 warnings.simplefilter("ignore")
-                res = m.fit(reml=True, method=method)
-            if res.converged:
-                break
+                fits[method] = m.fit(reml=True, method=method)
         except (np.linalg.LinAlgError, ValueError):
             continue
+    ok = {k: f for k, f in fits.items() if f.converged} or fits
+    method = max(ok, key=lambda k: ok[k].llf)
+    res = ok[method]
     fe = res.fe_params
     cov = res.cov_params().loc[fe.index, fe.index].to_numpy()
     di = m.data.design_info if hasattr(m.data, "design_info") else m.data.orig_exog.design_info
