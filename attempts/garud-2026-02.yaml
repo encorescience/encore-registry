@@ -1,0 +1,303 @@
+schema_version: 3
+id: garud-2026-02
+datasets:
+- archive: dandi
+  id: "001552"
+  version: 0.250828.1728
+  doi: 10.48324/dandi.001552/0.250828.1728
+  relation: reuses
+paper: doi:10.64898/2026.04.07.716149
+date: 2026-12-13
+entry: garud-2026
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/49100813953
+outcomes:
+- claim: floeder-subjects-sessions
+  outcome: reproduced
+  notebook: reproduce_garud_2026.ipynb
+  output: claim:floeder-subjects-sessions
+  measured:
+  - 18
+  - 16
+  - 24
+  notes: 18 mice have photometry and event data, 9 FP mice with 16 sessions each and 9 dLight-ramp2 mice with 22
+    to 24 sessions once two duplicated files are counted once (16 to 24 with them). Every mouse has 8 short-ITI
+    sessions and 8 to 16 long-ITI sessions. The dandiset holds 27 mice; the other 9 (VR-FP) have photometry only,
+    with no events. The median over sessions of the session median inter-cue interval is 16.57 s for short and
+    53.72 s for long sessions; over trials, the median cue to next cue interval is 16.53 and 54.14 s, and the
+    median reward to next cue interval 7.53 and 45.17 s. The Methods' values (about 15 and 45 s) match the short
+    inter-cue interval and the long reward-to-cue interval, the Results' values (about 8 and 55 s) the other
+    pairing. The statement's "alternating ... across days" does not hold day by day; the conditions come in
+    blocks of 8 sessions (FP mice 8 long then 8 short; dLight-ramp2 mice 8 long, 8 short, 8 long). The criterion
+    asks only that both classes occur in every mouse.
+  deviations:
+  - The files of dLight-ramp2-F2 Day3 and dLight-ramp2-F4 Day6 duplicate Day4 and Day5 of the same mice and are
+    counted once (finding).
+- claim: fig4a-lick-short-above-long
+  outcome: reproduced
+  notebook: reproduce_garud_2026.ipynb
+  output: claim:fig4a-lick-short-above-long
+  notes: Short-ITI 2.393 against long-ITI 1.600 licks/s per subject (reading a, mean of session means), higher in 16
+    of 18 mice, paired t(17) = 4.15, p = 0.00067; reading b (trials pooled) gives the same means and p = 0.00068.
+    By group, dLight-ramp2 3.00 against 2.05 (p = 0.0049) and FP 1.78 against 1.15 (p = 0.065). 22933 trials.
+  deviations:
+  - Lick onsets are the code 5 events (Lick3 onset), the spout that delivers the reward (golicktube = 3 in the
+    files' task parameters); codes 1 and 3 (other spouts) occur in two sessions only, 38 events in all, and are not
+    counted. A standard choice.
+- claim: fig4b-long-iti-dip-below-baseline
+  outcome: partially_reproduced
+  notebook: reproduce_garud_2026.ipynb
+  output: claim:fig4b-long-iti-dip-below-baseline
+  notes: The long-ITI part holds under all eight readings of the criterion (dF/F formula, ITI reference, what the
+    20-observation rule counts); the per-subject tonic measure is below zero in all 18 mice, mean -0.0035 to -0.0069
+    dF/F, one-tailed one-sample t(17) from -11.4 to -13.2, p from 1.1e-10 to 1.1e-09. Under reading aaa 5 of 212
+    long sessions have no bin left in the second half of the ITI. The short-ITI part does not hold; the dF/F of the
+    last kept bin before the next cue is below zero, mean -0.0056 to -0.0067 (SEM 0.0007 to 0.0011) over the four
+    readings, above zero in at most 1 of 18 mice. The short-ITI reward-locked trace is 0.018 in the first second
+    after reward and below zero from 1 to 2 s on (-0.0064 to -0.0099). The reward response is slowly decaying only in
+    the sense that the trace stays below the session mean to the next cue, which the criterion's baseline of zero
+    does not count as unresolved.
+  deviations:
+  - The photometry is put on the event clock by fitting photometry sample index to cue time over the rising edges of
+    the ttl2 channel (one per cue, 8 s long); the files' own time base is off (findings). Residual SD 1.8 to 16 ms
+    per session; 11 cue events in 6 sessions lie 0.1 to 0.3 s off their pulse and are left out of the fit.
+  - A 1-s bin is in the second half of the ITI when its start is at or after the midpoint, and the session measure
+    is the mean over the kept bins of the selected trials. A standard choice that the paper does not state.
+- claim: fig4d-dip-deepens-with-training
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_garud_2026.ipynb
+  output: claim:fig4d-dip-deepens-with-training
+  measured: -0.134
+  notes: Under the adopted reading (dF/F formula a, ITI from reward to the next cue, an observation a trial in the
+    20-observation rule) the fixed slope of the mixed model is negative but not significant, p = 0.64 with session
+    number among all sessions and p = 0.47 among long sessions; r is -0.134 pooled and -0.283 within subject (the
+    latter inside -0.29 +/- 0.029). The slope is negative under all 16 readings and reaches p < 0.05 under 8 of them,
+    with the ITI from cue to next cue and observations counted as trials (p = 0.0076 to 0.047), or observations
+    counted as samples with session number among long sessions (p = 0.023 to 0.024); r is out of tolerance in each
+    of these (-0.11 to -0.37), so they would be partially reproduced. No reading reaches p < 0.001. All 16 models
+    converged. In the 9 dLight-ramp2 mice alone the slope is significant (reading aaa, p = 0.0005, r = -0.32 pooled);
+    in the 9 FP mice it is not (p = 0.88, r = -0.04). Question for the paper's authors, as a methods_unavailable
+    finding.
+  deviations:
+  - "Assumed: the ITI of a trial runs from the reward to the next cue, and an observation in the rule that drops
+    bins with fewer than 20 is a trial contributing to the bin. The Methods bin the signal locked to reward and cut
+    each trial 1 s before the next cue, and take the second half of the ITI 'from the midpoint to 1s before the
+    next cue', so the ITI is read on the reward-locked trace; the task's own ITI (taskParameters meanITI) starts
+    at trial end, 3 s after the reward, not at the cue. The drop rule follows the truncation, which leaves late bins
+    with few trials, so a trial is read as the observation. The other readings are shown and give partially
+    reproduced in 8 of 16."
+  - The mixed model is fitted by REML on standardised session number and tonic measure, with the slope converted
+    back; a standard choice that leaves p unchanged and lets every fit converge.
+  - Two duplicated files are counted once, so session numbers in dLight-ramp2-F2 and F4 skip the missing recording.
+- claim: fig4c-lick-rate-rises-with-training
+  outcome: reproduced
+  notebook: reproduce_garud_2026.ipynb
+  output: claim:fig4c-lick-rate-rises-with-training
+  measured: 0.648
+  notes: In long-ITI sessions the anticipatory lick rate rises with session number, fixed slope 0.103 licks/s per
+    session, p = 1.2e-05 (session number among all sessions; 0.153 and p = 1.9e-05 among long sessions); r is 0.648
+    pooled and 0.646 within subject, inside 0.65 +/- 0.065. Over all sessions the slope is 0.086 (p = 8.7e-05) and r
+    0.536, out of tolerance. By group (long sessions), dLight-ramp2 p = 0.0014, r = 0.62 pooled; FP p = 0.020,
+    r = 0.32. The printed p is garbled in the paper; the criterion needs only p < 0.05.
+- claim: krausz-included-observations
+  outcome: blocked
+  blocked_by: not_runnable
+  notebook: reproduce_garud_2026.ipynb
+  output: krausz-fetch
+  notes: The claim is on hexLevelDf of Mendeley Data doi:10.17632/m59zdjpm9h.1, which is public. The Mendeley API
+    lists the file (hexLevelDf.csv.zip, 5031676 bytes), but its download link answers a script with a Cloudflare
+    browser challenge (HTTP 403, cf-mitigated challenge), from this runner and in the notebook, so the table cannot
+    be read in a locked, unattended run. The file list and the refused download are printed in the notebook.
+- claim: fig2a-ramp-toward-goal
+  outcome: blocked
+  blocked_by: not_runnable
+  notebook: reproduce_garud_2026.ipynb
+  output: krausz-fetch
+  notes: On hexLevelDf of Mendeley Data doi:10.17632/m59zdjpm9h.1, whose download is refused to scripts (see
+    krausz-included-observations).
+- claim: fig2b-ramp-scales-with-reward
+  outcome: blocked
+  blocked_by: not_runnable
+  notebook: reproduce_garud_2026.ipynb
+  output: krausz-fetch
+  notes: On hexLevelDf of Mendeley Data doi:10.17632/m59zdjpm9h.1, whose download is refused to scripts (see
+    krausz-included-observations).
+- claim: fig2c-ramp-similar-early-late
+  outcome: blocked
+  blocked_by: not_runnable
+  notebook: reproduce_garud_2026.ipynb
+  output: krausz-fetch
+  notes: On hexLevelDf of Mendeley Data doi:10.17632/m59zdjpm9h.1, whose download is refused to scripts (see
+    krausz-included-observations).
+- claim: fig2d-ramp-scales-with-velocity
+  outcome: blocked
+  blocked_by: not_runnable
+  notebook: reproduce_garud_2026.ipynb
+  output: krausz-fetch
+  notes: On hexLevelDf of Mendeley Data doi:10.17632/m59zdjpm9h.1, whose download is refused to scripts (see
+    krausz-included-observations).
+- claim: fig2e-velocity-covaries-with-distance
+  outcome: blocked
+  blocked_by: not_runnable
+  notebook: reproduce_garud_2026.ipynb
+  output: krausz-fetch
+  notes: On hexLevelDf of Mendeley Data doi:10.17632/m59zdjpm9h.1, whose download is refused to scripts (see
+    krausz-included-observations).
+- claim: fig2f-coupling-grows-near-goal
+  outcome: blocked
+  blocked_by: not_runnable
+  notebook: reproduce_garud_2026.ipynb
+  output: krausz-fetch
+  notes: On hexLevelDf of Mendeley Data doi:10.17632/m59zdjpm9h.1, whose download is refused to scripts (see
+    krausz-included-observations).
+- claim: fig2gh-stationary-dip
+  outcome: blocked
+  blocked_by: not_runnable
+  notebook: reproduce_garud_2026.ipynb
+  output: krausz-fetch
+  notes: On hexLevelDf of Mendeley Data doi:10.17632/m59zdjpm9h.1, whose download is refused to scripts (see
+    krausz-included-observations).
+- claim: fig3-recovered-value-increases
+  outcome: blocked
+  blocked_by: not_runnable
+  notebook: reproduce_garud_2026.ipynb
+  output: krausz-fetch
+  notes: On hexLevelDf of Mendeley Data doi:10.17632/m59zdjpm9h.1, whose download is refused to scripts (see
+    krausz-included-observations).
+- claim: fig3cd-gaussian-shape-wins
+  outcome: blocked
+  blocked_by: not_runnable
+  notebook: reproduce_garud_2026.ipynb
+  output: krausz-fetch
+  notes: On hexLevelDf of Mendeley Data doi:10.17632/m59zdjpm9h.1, whose download is refused to scripts (see
+    krausz-included-observations).
+- claim: fig5bc-gaussian-ct-td-best
+  outcome: blocked
+  blocked_by: not_runnable
+  notebook: reproduce_garud_2026.ipynb
+  output: krausz-fetch
+  notes: On hexLevelDf of Mendeley Data doi:10.17632/m59zdjpm9h.1, whose download is refused to scripts (see
+    krausz-included-observations).
+- claim: fig5d-tonic-term-and-gaussian-contribute
+  outcome: blocked
+  blocked_by: not_runnable
+  notebook: reproduce_garud_2026.ipynb
+  output: krausz-fetch
+  notes: On hexLevelDf of Mendeley Data doi:10.17632/m59zdjpm9h.1, whose download is refused to scripts (see
+    krausz-included-observations); it also depends on fig5bc-gaussian-ct-td-best.
+- claim: figs2-no-velocity-coupling-without-goal
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notes: The analysis is in Supplementary Figure S2, which is not in the text supplied, so its selection, measure
+    and test are unknown, and the text read does not name where the Brown et al. (2026) data are held. The
+    criterion blocks the claim until the supplement is read. The paper's code (https://osf.io/g3e2d/) is not public
+    (the OSF API answered 401 on 2026-12-13).
+findings:
+- kind: metadata_error
+  about: data
+  severity: critical
+  statement: The photometry and the behaviour events of every session with events are on different clocks, and
+    nothing in the files says so. The photometry series start at time 0 (or carry timestamps from 0) while the
+    events are timed from the start of the behaviour session, which begins 3.6 s to 251 s later in the photometry
+    (median 13.2 s), and the two clocks run at rates up to 0.16% apart (up to about 4 s over a session). The only
+    link is the two TTL channels, described as "raw photometry channel ttl1/ttl2"; the values show that ttl1 rises
+    once at behaviour time 0 and ttl2 rises at each cue for its 8 s. Taken as stored (with the factor of 1000
+    below removed), the cue response peaks 12 s from the cue (median over 358 sessions); aligned with ttl2 it peaks
+    at the cue.
+  notebook: reproduce_garud_2026.ipynb
+  output: finding-photometry-event-clock-offset
+  versions:
+  - 0.250828.1728
+  - 0.250903.1802
+- kind: metadata_error
+  about: data
+  severity: critical
+  statement: Two recordings are each deposited twice under two session numbers, with identical photometry and
+    events. sub-JF-dLight-ramp2-F2 Day3 and Day4 hold the same recording, dated 2024-08-26 (the date of Day4 in the
+    cohort's other mice), and sub-JF-dLight-ramp2-F4 Day5 and Day6 hold the same recording, dated 2024-08-27 (the
+    date of Day5). No F2 file is dated 2024-08-23 (Day3 of the other mice), and the F4 files Day7 and Day8 are dated
+    2024-08-28 and 2024-08-29 (Day6 and Day7 of the other mice), with no F4 file dated 2024-08-30, so in F4 the
+    day labels after the copy are off by one up to Day9.
+  notebook: reproduce_garud_2026.ipynb
+  output: finding-duplicate-sessions
+  versions:
+  - 0.250828.1728
+  - 0.250903.1802
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: The photometry time base of 64 of the 144 FP files is 1000 times too fast. 37 files store a rate of
+    120481.9 Hz and 27 store timestamps that end near 2.7 s, for sessions of about 45 minutes whose events run to
+    about 2700 s; the true rate is about 120.5 samples per second. The other FP files and all dLight-ramp2 files
+    store 130 Hz, which is right.
+  notebook: reproduce_garud_2026.ipynb
+  output: finding-photometry-rate-1000x
+  versions:
+  - 0.250828.1728
+  - 0.250903.1802
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: Two different recordings of sub-JF-dLight-ramp2-F4, Day20 and Day22, have the same session start time
+    (2024-09-16T13:57:58-07:00), and the mouse has no Day21 file, so at least one start time is wrong and the day of
+    one recording is uncertain.
+  notebook: reproduce_garud_2026.ipynb
+  output: finding-shared-start-time
+  versions:
+  - 0.250828.1728
+  - 0.250903.1802
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: One event in sub-JF-FP-M4 Day6 (at 3109.29 s) has the code 2621440, which is not in the mapping the
+    eventCode description gives.
+  notebook: reproduce_garud_2026.ipynb
+  output: finding-unknown-event-code
+  versions:
+  - 0.250828.1728
+  - 0.250903.1802
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: The 144 files of the 9 VR-FP mice hold only the photometry and TTL channels (session description
+    "photometry_only"), with no events, task parameters or description of the task, so they cannot be related to
+    any behaviour.
+  versions:
+  - 0.250828.1728
+  - 0.250903.1802
+- kind: paper_inconsistency
+  statement: The paper gives the session ITIs two ways, "short (~8s) or long (~55s)" in the Results and "~15 s
+    median inter-trial interval" and "~45 s" in the Methods. In the data the median cue to next cue interval is 16.5
+    and 54.1 s and the median reward to next cue interval 7.5 and 45.2 s, so each pair mixes the two definitions,
+    and the paper never says from where its trial ITI (the 30 s threshold and the midpoint of Fig. 4) is measured.
+  notebook: reproduce_garud_2026.ipynb
+  output: claim:floeder-subjects-sessions
+- kind: other
+  about: paper
+  statement: The Methods say the mice alternated "between short-ITI ... and long-ITI ... conditions across days",
+    but in the dataset the conditions come in blocks of 8 sessions (FP mice 8 long then 8 short; dLight-ramp2 mice
+    8 long, 8 short, 8 long), so session number and condition are confounded in the long-ITI trends of Figure 4C-D.
+  notebook: reproduce_garud_2026.ipynb
+  output: condition-blocks
+- kind: methods_unavailable
+  statement: "Question for the authors: for the tonic dip of Figure 4B and D, from where is a trial's ITI measured
+    (reward to next cue, or cue to next cue), and is an 'observation' in the rule that drops bins with fewer than 20
+    a trial contributing to the bin or a photometry sample? How was dF/F formed from the 405 nm regression, and was
+    session number counted over all sessions or over long-ITI sessions? The trend of Figure 4D is significant
+    (p < 0.05, never p < 0.001) under 8 of 16 readings of these details and not under the others; with the ITI
+    from reward and a trial as the observation, p = 0.64 and 0.47."
+  notebook: reproduce_garud_2026.ipynb
+  output: claim:fig4d-dip-deepens-with-training
+- kind: methods_unavailable
+  statement: The Code Availability gives https://osf.io/g3e2d/, but the project is not public; the OSF API answered
+    401 (authentication required) on 2026-12-13, so no method detail could be settled from the code.
