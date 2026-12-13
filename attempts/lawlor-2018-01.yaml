@@ -1,0 +1,552 @@
+schema_version: 3
+id: lawlor-2018-01
+datasets:
+- archive: crcns
+  id: pmd-1
+  version: unversioned
+  doi: 10.6080/K0FT8J72
+  relation: primary
+paper: doi:10.1007/s10827-018-0696-6
+date: '2026-12-13'
+entry: lawlor-2018
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/49172601052
+inputs:
+- what: The paper's reach-windowed data file for Monkey M (source_data/processed/thresholds/MM_S1_8cms.mat),
+    used only in the link claim code-reach-set-link to confirm that the reaches rebuilt from the dataset
+    are the paper's, and so that its reach numbers can be used for Figures 7 and 8. The repository's Matlab
+    code is read for method details (ported in lntwp.py), not run.
+  source: https://github.com/pnlawlor/LNTWP at commit 0c0bc457a9bc623f43ec5a57358a4381aa3970ac
+outcomes:
+- claim: code-reach-set-link
+  outcome: reproduced
+  notebook: reproduce_lawlor_2018.ipynb
+  output: claim:code-reach-set-link
+  notes: The paper's file (MM_S1_8cms.mat in the code repository at commit 0c0bc457) and the reach windows
+    rebuilt from the dataset hold 368 reaches and 94 units each, and every reach has identical spike counts,
+    onset bin, direction, direction bin and kinematics (maximum difference 0). The link holds fully, so
+    the paper's reach numbers (Figures 7 and 8) index the same reaches here. Only Monkey M has such a
+    file; Monkey T is rebuilt the same way without a reference.
+  deviations:
+  - The reach windows use the dataset's visualize_data.m, part 1, with save_data on, all reaches and directions,
+    window 600 ms before to 400 ms after onset (the code's load_data.m reads such files).
+- claim: units-after-exclusion
+  outcome: reproduced
+  notebook: reproduce_lawlor_2018.ipynb
+  output: claim:units-after-exclusion
+  measured:
+  - 48
+  - 38
+  notes: Monkey M (MM_S1) holds 94 PMd units; 2 are dropped as duplicates (pairs with r 0.64 and 0.73)
+    and 44 for rates under 2 spikes/s, leaving 48, as in the paper. Monkey T (MT_S1) holds 49 units; 6
+    are dropped as duplicates (9 pairs, r 0.43 to 0.83) and 5 for rate, leaving 38, as in the paper. The
+    paper reports 95 units for Monkey M with 47 excluded; the dataset, its description and the paper's
+    own data file hold 94.
+  deviations:
+  - Exclusion order and correlation measure from the code (load_data.m, remove_duplicate_neurons with
+    |r| > 0.4 on the counts of the 600 ms to 400 ms windows; initialize.m, mean rate over the 400 ms to
+    200 ms window above 2 spikes/s), as the criterion says.
+- claim: fig7-single-reach-corrections
+  outcome: reproduced
+  notebook: reproduce_lawlor_2018.ipynb
+  output: claim:fig7-single-reach-corrections
+  notes: Reach set (ii), Methods widths, Monkey M, 48 units, the LNP+DTW predictions have the higher held-out
+    log likelihood in 251 of 368 reaches (0.68; median gain 2.42 per reach); code widths 242 of 368. In
+    the redrawn example reaches (all between 2 and 41 degrees, one 45 degree range) the population prediction
+    moves 6.4 bins later with spread ratio 1.05 in reach 154 (shift, Fig. 7A), 4.2 bins later with spread
+    ratio 1.21 in reach 315 (stretch, Fig. 7B), and narrows (ratio 0.92) in reach 276 (briefer, Fig. 7C);
+    reach 28 has the smallest log-likelihood change (+0.1). Reach set (i) gives 40 of 81 reaches, under
+    half. The per-reach count is the reader's addition to the paper's judgement by eye.
+  deviations:
+  - Reach set readings of the claims file are both run. Reading (i) applies the Methods' exclusions (peak
+    speed at least 12 cm/s, a single speed peak) to all reaches with an onset; the span over which peaks
+    are counted, from onset until speed next falls to the threshold, is an assumption, as the paper gives
+    none, and it keeps 81 of 496 Monkey M reaches. Reading (ii) is the dataset's visualize_data.m (12
+    cm/s within 100 ms of onset, and at most half of the speed steps falling in that span), which gives
+    exactly the paper's reach file (code-reach-set-link); the claims file's header says the code implements
+    neither rule, but the dataset's script implements both in this form.
+  - Basis widths follow the Methods (half-maximum widths 75, 100, 150 and 200 ms; spike history widths
+    30, 40, 80, 140 and 270 ms centred at 10, 30, 40, 70 and 120 ms), as the claims file's header directs;
+    the code's widths (60, 100, 150, 200 ms; getBasis spike history) are a variant.
+  - lassoglm is replaced by glum with the same objective, (1/N) Deviance + lambda P_alpha (Supplementary
+    Eqns. 16 and 17), alpha 0.01 and lambda 0.05; 12 of 37430 fits warned of slow convergence.
+  - The shift and spread of the population prediction (centre of mass and s.d. over the window) are added
+    here to put numbers on the by-eye description of the panels.
+- claim: fig8-warp-paths
+  outcome: not_reproduced
+  notebook: reproduce_lawlor_2018.ipynb
+  output: claim:fig8-warp-paths
+  notes: Neuron fold 1, last iteration, Monkey M, reach set (ii), Methods widths. Reach 154 has 18 horizontal
+    steps in its first half against 9 in its second (holds); reach 315 has an interior run where horizontal
+    steps exceed up-2 steps by 25 (holds); reach 28 has the smallest diagonal share of the four (0.03
+    against 0.03 to 0.10), not the largest (fails). The paths do follow high-likelihood regions (mean
+    z-scored log likelihood on the path 0.62 to 0.95). The tests discriminate little, as the paths mostly
+    alternate horizontal and up-2 steps (median diagonal share 0.07); every reach passes the stretch test
+    and 0.43 pass the shift test. With the code's widths (a variant) all three conditions hold (reach
+    28 diagonal share 0.13, tied with reach 276). Not run on reach set (i), where the paper's reach numbers
+    do not apply.
+  deviations:
+  - Basis widths follow the Methods (half-maximum widths 75, 100, 150 and 200 ms; spike history widths
+    30, 40, 80, 140 and 270 ms centred at 10, 30, 40, 70 and 120 ms), as the claims file's header directs;
+    the code's widths (60, 100, 150, 200 ms; getBasis spike history) are a variant.
+  - The step counts and the run threshold of 3 are the claims file's (reader's) tests.
+- claim: fig9-basic-sig-neurons
+  outcome: partially_reproduced
+  notebook: reproduce_lawlor_2018.ipynb
+  output: claim:fig9-basic-sig-neurons
+  measured:
+  - 24
+  - 23
+  notes: Reach set (ii), Methods widths. Monkey M 24 of 48 significant under reading (a) (interval above
+    zero), 25 under (b); Monkey T 23 of 38 under both. Over the five seeds (claim seed plus 0 to 4000)
+    Monkey M gives 24 to 26 (a) and 25 to 27 (b), Monkey T 23 always. More than half the neurons are significant
+    in Monkey T and, under (b), in Monkey M, but no reading puts both counts within 28 +/- 2.8, so the
+    criterion is not met; the effect is present at a lower count. Reach set (i) gives 7 of 47 and 17 of
+    38. Code widths give 24 and 22. One Monkey M neuron has an interval wholly below zero.
+  deviations:
+  - Reach set readings of the claims file are both run. Reading (i) applies the Methods' exclusions (peak
+    speed at least 12 cm/s, a single speed peak) to all reaches with an onset; the span over which peaks
+    are counted, from onset until speed next falls to the threshold, is an assumption, as the paper gives
+    none, and it keeps 81 of 496 Monkey M reaches. Reading (ii) is the dataset's visualize_data.m (12
+    cm/s within 100 ms of onset, and at most half of the speed steps falling in that span), which gives
+    exactly the paper's reach file (code-reach-set-link); the claims file's header says the code implements
+    neither rule, but the dataset's script implements both in this form.
+  - Basis widths follow the Methods (half-maximum widths 75, 100, 150 and 200 ms; spike history widths
+    30, 40, 80, 140 and 270 ms centred at 10, 30, 40, 70 and 120 ms), as the claims file's header directs;
+    the code's widths (60, 100, 150, 200 ms; getBasis spike history) are a variant.
+  - lassoglm is replaced by glum with the same objective, (1/N) Deviance + lambda P_alpha (Supplementary
+    Eqns. 16 and 17), alpha 0.01 and lambda 0.05; 12 of 37430 fits warned of slow convergence.
+  - Bootstrap as Matlab's bootci default (BCa), 1000 resamples of bins, percentiles by the midpoint rule;
+    the Python generator differs from Matlab's.
+- claim: tab1-basic-time-warp-median
+  outcome: partially_reproduced
+  notebook: reproduce_lawlor_2018.ipynb
+  output: claim:tab1-basic-time-warp-median
+  measured:
+  - 0.00571
+  - 0.00783
+  notes: Reach set (ii), Methods widths, Monkey M 0.00571 (inside 0.00468 to 0.00572), Monkey T 0.00783
+    (outside 0.0054 to 0.0066); both above zero, so the criterion's partial clause applies. Code widths
+    0.00531 and 0.00766. Reach set (i), Monkey M -0.00219, Monkey T 0.00626.
+  deviations:
+  - Reach set readings of the claims file are both run. Reading (i) applies the Methods' exclusions (peak
+    speed at least 12 cm/s, a single speed peak) to all reaches with an onset; the span over which peaks
+    are counted, from onset until speed next falls to the threshold, is an assumption, as the paper gives
+    none, and it keeps 81 of 496 Monkey M reaches. Reading (ii) is the dataset's visualize_data.m (12
+    cm/s within 100 ms of onset, and at most half of the speed steps falling in that span), which gives
+    exactly the paper's reach file (code-reach-set-link); the claims file's header says the code implements
+    neither rule, but the dataset's script implements both in this form.
+  - Basis widths follow the Methods (half-maximum widths 75, 100, 150 and 200 ms; spike history widths
+    30, 40, 80, 140 and 270 ms centred at 10, 30, 40, 70 and 120 ms), as the claims file's header directs;
+    the code's widths (60, 100, 150, 200 ms; getBasis spike history) are a variant.
+  - lassoglm is replaced by glum with the same objective, (1/N) Deviance + lambda P_alpha (Supplementary
+    Eqns. 16 and 17), alpha 0.01 and lambda 0.05; 12 of 37430 fits warned of slow convergence.
+- claim: tab1-shuffle-control
+  outcome: partially_reproduced
+  notebook: reproduce_lawlor_2018.ipynb
+  output: claim:tab1-shuffle-control
+  measured:
+  - -0.0084
+  - -0.00688
+  - 1
+  - 0
+  notes: Every reading and seed gives negative medians. Reach set (ii), grouping (a) (bins centred on
+    multiples of 45 degrees), Monkey M -0.00840 (outside -0.01089 to -0.00891), Monkey T -0.00688 (inside),
+    significant under reading (a) 1 and 0 (as the paper). Grouping (b), -0.00784 and -0.00652, 0 and 0.
+    The code's 22.5 degree bins, -0.00799 and -0.00647. Reach set (i), grouping (a) -0.01166 and -0.01132,
+    (b) -0.01134 and -0.00935. Under significance reading (b) 28 to 39 neurons count as significant on
+    reach set (ii) because their intervals lie below zero. Seeds (claim seed plus 0 to 4000, for the permutation
+    and the bootstrap), reach set (ii) grouping (a) Monkey M -0.00887 to -0.00726 and Monkey T -0.00882
+    to -0.00688; no seed puts both medians within tolerance under the same reading, so the outcome does
+    not depend on the seed.
+  deviations:
+  - Reach set readings of the claims file are both run. Reading (i) applies the Methods' exclusions (peak
+    speed at least 12 cm/s, a single speed peak) to all reaches with an onset; the span over which peaks
+    are counted, from onset until speed next falls to the threshold, is an assumption, as the paper gives
+    none, and it keeps 81 of 496 Monkey M reaches. Reading (ii) is the dataset's visualize_data.m (12
+    cm/s within 100 ms of onset, and at most half of the speed steps falling in that span), which gives
+    exactly the paper's reach file (code-reach-set-link); the claims file's header says the code implements
+    neither rule, but the dataset's script implements both in this form.
+  - Basis widths follow the Methods (half-maximum widths 75, 100, 150 and 200 ms; spike history widths
+    30, 40, 80, 140 and 270 ms centred at 10, 30, 40, 70 and 120 ms), as the claims file's header directs;
+    the code's widths (60, 100, 150, 200 ms; getBasis spike history) are a variant.
+  - lassoglm is replaced by glum with the same objective, (1/N) Deviance + lambda P_alpha (Supplementary
+    Eqns. 16 and 17), alpha 0.01 and lambda 0.05; 12 of 37430 fits warned of slow convergence.
+  - The warps of all ten neuron folds are permuted together among reaches of a group (fit_model.m, do_shuffle),
+    and the GLM refitted on the warped covariates.
+- claim: tab1-comprehensive-time-warp
+  outcome: partially_reproduced
+  notebook: reproduce_lawlor_2018.ipynb
+  output: claim:tab1-comprehensive-time-warp
+  measured:
+  - 0.0046
+  - 0.00517
+  - 24
+  - 23
+  notes: Reach set (ii), Methods widths, medians Monkey M 0.00460 (outside 0.00369 to 0.00451) and Monkey
+    T 0.00517 (at the upper bound, 0.00517); significant under reading (a) 24 of 48 (inside 23 +/- 2.3)
+    and 23 of 38 (outside 20 +/- 2; 21 to 23 over the seeds); both medians above zero, so the partial
+    clause applies. Code widths 0.00325 and 0.00624, 20 and 20 significant. Reach set (i), -0.00201 and
+    0.00145.
+  deviations:
+  - Reach set readings of the claims file are both run. Reading (i) applies the Methods' exclusions (peak
+    speed at least 12 cm/s, a single speed peak) to all reaches with an onset; the span over which peaks
+    are counted, from onset until speed next falls to the threshold, is an assumption, as the paper gives
+    none, and it keeps 81 of 496 Monkey M reaches. Reading (ii) is the dataset's visualize_data.m (12
+    cm/s within 100 ms of onset, and at most half of the speed steps falling in that span), which gives
+    exactly the paper's reach file (code-reach-set-link); the claims file's header says the code implements
+    neither rule, but the dataset's script implements both in this form.
+  - Basis widths follow the Methods (half-maximum widths 75, 100, 150 and 200 ms; spike history widths
+    30, 40, 80, 140 and 270 ms centred at 10, 30, 40, 70 and 120 ms), as the claims file's header directs;
+    the code's widths (60, 100, 150, 200 ms; getBasis spike history) are a variant.
+  - lassoglm is replaced by glum with the same objective, (1/N) Deviance + lambda P_alpha (Supplementary
+    Eqns. 16 and 17), alpha 0.01 and lambda 0.05; 12 of 37430 fits warned of slow convergence.
+  - The spike history covariates are filtered over the 600 ms to 400 ms window and then trimmed, so the
+    first bins of the analysis window see earlier spikes, as in process.m.
+- claim: tab1-spike-history
+  outcome: partially_reproduced
+  notebook: reproduce_lawlor_2018.ipynb
+  output: claim:tab1-spike-history
+  measured:
+  - 0.013
+  - 0.01369
+  - 40
+  - 31
+  notes: Reach set (ii), Methods widths, medians 0.01300 (Monkey M) and 0.01369 (Monkey T), both inside
+    0.013 +/- 0.0013; significant 40 of 48 (inside) and 31 of 38 (outside 36 +/- 3.6; 30 to 31 over the
+    seeds). The criterion needs all four, so it is not met; three of four values match. Code widths give
+    39 or 40 and 32. Reach set (i), 0.00866 and 0.01220, 25 and 30 significant.
+  deviations:
+  - Reach set readings of the claims file are both run. Reading (i) applies the Methods' exclusions (peak
+    speed at least 12 cm/s, a single speed peak) to all reaches with an onset; the span over which peaks
+    are counted, from onset until speed next falls to the threshold, is an assumption, as the paper gives
+    none, and it keeps 81 of 496 Monkey M reaches. Reading (ii) is the dataset's visualize_data.m (12
+    cm/s within 100 ms of onset, and at most half of the speed steps falling in that span), which gives
+    exactly the paper's reach file (code-reach-set-link); the claims file's header says the code implements
+    neither rule, but the dataset's script implements both in this form.
+  - Basis widths follow the Methods (half-maximum widths 75, 100, 150 and 200 ms; spike history widths
+    30, 40, 80, 140 and 270 ms centred at 10, 30, 40, 70 and 120 ms), as the claims file's header directs;
+    the code's widths (60, 100, 150, 200 ms; getBasis spike history) are a variant.
+  - lassoglm is replaced by glum with the same objective, (1/N) Deviance + lambda P_alpha (Supplementary
+    Eqns. 16 and 17), alpha 0.01 and lambda 0.05; 12 of 37430 fits warned of slow convergence.
+- claim: tab1-directional-tuning
+  outcome: partially_reproduced
+  notebook: reproduce_lawlor_2018.ipynb
+  output: claim:tab1-directional-tuning
+  measured:
+  - 0.01046
+  - 0.01138
+  - 32
+  - 29
+  notes: Two readings of the untuned model give very different effects. With the code's model_num 10 (untuned
+    responses and speed, no velocity or acceleration; TW_define_filters.m), which the criterion names,
+    reach set (ii), Methods widths, medians 0.01046 (outside 0.0086 +/- 0.00086) and 0.01138 (outside
+    0.013 +/- 0.0013), significant 32 of 48 and 29 of 38 (both inside); the effect is present, the medians
+    are off by 22% and 12%. Code widths with model_num 10, 0.00898 and 0.01188 (both inside), 29 (just
+    outside 29.7) and 29. With the untuned model as the criterion describes it (the comprehensive model
+    without the 40 tuned columns), 0.00156 and 0.00147, 12 and 11 significant, and negative medians on
+    reach set (i). The outcome rests on the model_num 10 reading (assumed). Question for the paper's authors,
+    was Table 1's directional tuning effect computed against model_num 10 as coded, which also leaves
+    out velocity and acceleration, or against the comprehensive model with only the tuned covariates left
+    out, as the Methods' 'predictive power lost by leaving it out' reads?
+  deviations:
+  - Reach set readings of the claims file are both run. Reading (i) applies the Methods' exclusions (peak
+    speed at least 12 cm/s, a single speed peak) to all reaches with an onset; the span over which peaks
+    are counted, from onset until speed next falls to the threshold, is an assumption, as the paper gives
+    none, and it keeps 81 of 496 Monkey M reaches. Reading (ii) is the dataset's visualize_data.m (12
+    cm/s within 100 ms of onset, and at most half of the speed steps falling in that span), which gives
+    exactly the paper's reach file (code-reach-set-link); the claims file's header says the code implements
+    neither rule, but the dataset's script implements both in this form.
+  - Basis widths follow the Methods (half-maximum widths 75, 100, 150 and 200 ms; spike history widths
+    30, 40, 80, 140 and 270 ms centred at 10, 30, 40, 70 and 120 ms), as the claims file's header directs;
+    the code's widths (60, 100, 150, 200 ms; getBasis spike history) are a variant.
+  - lassoglm is replaced by glum with the same objective, (1/N) Deviance + lambda P_alpha (Supplementary
+    Eqns. 16 and 17), alpha 0.01 and lambda 0.05; 12 of 37430 fits warned of slow convergence.
+  - Assumption. The untuned model is the code's model_num 10 (main.m, do_untuned_model, loads a model
+    10 fit), because the criterion names it and Table 1 was computed with the code; the Methods (Results,
+    paragraph 10, 'we computed the predictive power lost by leaving it out') support the other reading.
+    Both are shown.
+  assumed: true
+- claim: tab1-effect-ordering
+  outcome: reproduced
+  notebook: reproduce_lawlor_2018.ipynb
+  output: claim:tab1-effect-ordering
+  notes: With the directional tuning medians of model_num 10, reach set (ii), Methods widths, Monkey M
+    time warp (comprehensive) 0.00460 against spike history 0.01300 and tuning 0.01046; Monkey T 0.00517
+    against 0.01369 and 0.01138. Time warp is below both and more than a tenth of each, and 20% (Monkey
+    M) and 34% (Monkey T) below the basic model's effect (0.00571, 0.00783), under half. Code widths give
+    the same. With the untuned model as the claims file describes it, tuning (0.00156, 0.00147) is below
+    time warp and the claim fails; on reach set (i) it fails under both.
+  deviations:
+  - Reach set readings of the claims file are both run. Reading (i) applies the Methods' exclusions (peak
+    speed at least 12 cm/s, a single speed peak) to all reaches with an onset; the span over which peaks
+    are counted, from onset until speed next falls to the threshold, is an assumption, as the paper gives
+    none, and it keeps 81 of 496 Monkey M reaches. Reading (ii) is the dataset's visualize_data.m (12
+    cm/s within 100 ms of onset, and at most half of the speed steps falling in that span), which gives
+    exactly the paper's reach file (code-reach-set-link); the claims file's header says the code implements
+    neither rule, but the dataset's script implements both in this form.
+  - Basis widths follow the Methods (half-maximum widths 75, 100, 150 and 200 ms; spike history widths
+    30, 40, 80, 140 and 270 ms centred at 10, 30, 40, 70 and 120 ms), as the claims file's header directs;
+    the code's widths (60, 100, 150, 200 ms; getBasis spike history) are a variant.
+  - Rests on the model_num 10 reading of tab1-directional-tuning (assumed).
+  assumed: true
+- claim: prior-selection
+  outcome: reproduced
+  notebook: reproduce_lawlor_2018.ipynb
+  output: claim:prior-selection
+  notes: Reach set (ii), Monkey M, summed held-out log likelihood (reading b) -192231 (1:1:1), -192444
+    (2:1:1), -193010 (3:1:1), so the uniform prior is best. Median pseudo-R2 (reading a) 0.04720, 0.04813,
+    0.04348, which prefers 2:1:1. Reach set (i), (a) prefers 3:1:1, (b) 2:1:1.
+  deviations:
+  - Reach set readings of the claims file are both run. Reading (i) applies the Methods' exclusions (peak
+    speed at least 12 cm/s, a single speed peak) to all reaches with an onset; the span over which peaks
+    are counted, from onset until speed next falls to the threshold, is an assumption, as the paper gives
+    none, and it keeps 81 of 496 Monkey M reaches. Reading (ii) is the dataset's visualize_data.m (12
+    cm/s within 100 ms of onset, and at most half of the speed steps falling in that span), which gives
+    exactly the paper's reach file (code-reach-set-link); the claims file's header says the code implements
+    neither rule, but the dataset's script implements both in this form.
+  - Basis widths follow the Methods (half-maximum widths 75, 100, 150 and 200 ms; spike history widths
+    30, 40, 80, 140 and 270 ms centred at 10, 30, 40, 70 and 120 ms), as the claims file's header directs;
+    the code's widths (60, 100, 150, 200 ms; getBasis spike history) are a variant.
+  - lassoglm is replaced by glum with the same objective, (1/N) Deviance + lambda P_alpha (Supplementary
+    Eqns. 16 and 17), alpha 0.01 and lambda 0.05; 12 of 37430 fits warned of slow convergence.
+  - A prior of d:1:1 is [up 2, diagonal, over 1] = [1, d, 1], normalized and logged, as main.m builds
+    transition_priors.
+- claim: lambda-insensitivity
+  outcome: not_reproduced
+  notebook: reproduce_lawlor_2018.ipynb
+  output: claim:lambda-insensitivity
+  notes: Reach set (ii), Monkey M, LNP basic, median held-out pseudo-R2 0.03233, 0.03813, 0.04138 and
+    0.02055 at lambda 0.0005, 0.005, 0.05 and 0.5 (78%, 92%, 100% and 50% of the value at 0.05); means
+    90%, 97%, 100% and 63%. At 0.5 both fall outside the reader's 25% band. Below 0.05 performance changes
+    by 22% or less. Reach set (i) is more sensitive (median from -55% to 66%). The four-value grid and
+    the 25% threshold are the reader's choices; the paper does not give its grid.
+  deviations:
+  - Reach set readings of the claims file are both run. Reading (i) applies the Methods' exclusions (peak
+    speed at least 12 cm/s, a single speed peak) to all reaches with an onset; the span over which peaks
+    are counted, from onset until speed next falls to the threshold, is an assumption, as the paper gives
+    none, and it keeps 81 of 496 Monkey M reaches. Reading (ii) is the dataset's visualize_data.m (12
+    cm/s within 100 ms of onset, and at most half of the speed steps falling in that span), which gives
+    exactly the paper's reach file (code-reach-set-link); the claims file's header says the code implements
+    neither rule, but the dataset's script implements both in this form.
+  - Basis widths follow the Methods (half-maximum widths 75, 100, 150 and 200 ms; spike history widths
+    30, 40, 80, 140 and 270 ms centred at 10, 30, 40, 70 and 120 ms), as the claims file's header directs;
+    the code's widths (60, 100, 150, 200 ms; getBasis spike history) are a variant.
+  - lassoglm is replaced by glum with the same objective, (1/N) Deviance + lambda P_alpha (Supplementary
+    Eqns. 16 and 17), alpha 0.01 and lambda 0.05; 12 of 37430 fits warned of slow convergence.
+- claim: figs3-gain
+  outcome: reproduced
+  notebook: reproduce_lawlor_2018.ipynb
+  output: claim:figs3-gain
+  measured:
+  - 1.0
+  - 0.093
+  notes: Reading Monkey T, basic model, reach set (ii), Methods widths, mean 1.000, s.d. 0.093 (both inside).
+    Both monkeys pooled, 1.000 and 0.0988 (inside 0.081 to 0.099, at the edge). Monkey M, the code's default
+    file, 1.000 and 0.103 (s.d. outside). The comprehensive model gives Monkey T 1.001 and 0.092. The
+    distribution is right-skewed (skew 0.83 to 0.98, excess kurtosis 3.8 to 5.1), so 'nearly normal' holds
+    loosely. Reach set (i) gives s.d. 0.111 to 0.135.
+  deviations:
+  - Reach set readings of the claims file are both run. Reading (i) applies the Methods' exclusions (peak
+    speed at least 12 cm/s, a single speed peak) to all reaches with an onset; the span over which peaks
+    are counted, from onset until speed next falls to the threshold, is an assumption, as the paper gives
+    none, and it keeps 81 of 496 Monkey M reaches. Reading (ii) is the dataset's visualize_data.m (12
+    cm/s within 100 ms of onset, and at most half of the speed steps falling in that span), which gives
+    exactly the paper's reach file (code-reach-set-link); the claims file's header says the code implements
+    neither rule, but the dataset's script implements both in this form.
+  - Basis widths follow the Methods (half-maximum widths 75, 100, 150 and 200 ms; spike history widths
+    30, 40, 80, 140 and 270 ms centred at 10, 30, 40, 70 and 120 ms), as the claims file's header directs;
+    the code's widths (60, 100, 150, 200 ms; getBasis spike history) are a variant.
+  - lassoglm is replaced by glum with the same objective, (1/N) Deviance + lambda P_alpha (Supplementary
+    Eqns. 16 and 17), alpha 0.01 and lambda 0.05; 12 of 37430 fits warned of slow convergence.
+  - The gain is the ratio of mean held-out predictions over the reach, converged LNP+DTW over iteration
+    1, as main.m computes it; the s.d. uses n - 1.
+- claim: figs4-speed-threshold
+  outcome: reproduced
+  notebook: reproduce_lawlor_2018.ipynb
+  output: claim:figs4-speed-threshold
+  notes: Reach set (ii), Monkey M, medians 0.00400, 0.00571, 0.00738 and 0.01121 at 6, 8, 10 and 12 cm/s
+    (296, 368, 405 and 365 reaches; 48, 48, 48 and 49 units), all above zero; the 8 cm/s median's 95%
+    BCa interval 0.00397 to 0.00862 contains the 6 cm/s median under all five seeds (intervals 0.00391
+    to 0.00891 at most); 10 and 12 cm/s are above 8 cm/s. Reach set (i), 6 and 8 cm/s medians negative
+    (-0.00201, -0.00219).
+  deviations:
+  - Reach set readings of the claims file are both run. Reading (i) applies the Methods' exclusions (peak
+    speed at least 12 cm/s, a single speed peak) to all reaches with an onset; the span over which peaks
+    are counted, from onset until speed next falls to the threshold, is an assumption, as the paper gives
+    none, and it keeps 81 of 496 Monkey M reaches. Reading (ii) is the dataset's visualize_data.m (12
+    cm/s within 100 ms of onset, and at most half of the speed steps falling in that span), which gives
+    exactly the paper's reach file (code-reach-set-link); the claims file's header says the code implements
+    neither rule, but the dataset's script implements both in this form.
+  - Basis widths follow the Methods (half-maximum widths 75, 100, 150 and 200 ms; spike history widths
+    30, 40, 80, 140 and 270 ms centred at 10, 30, 40, 70 and 120 ms), as the claims file's header directs;
+    the code's widths (60, 100, 150, 200 ms; getBasis spike history) are a variant.
+  - lassoglm is replaced by glum with the same objective, (1/N) Deviance + lambda P_alpha (Supplementary
+    Eqns. 16 and 17), alpha 0.01 and lambda 0.05; 12 of 37430 fits warned of slow convergence.
+  - Onsets at other thresholds are re-detected from the processed file with visualize_data.m's procedure,
+    and units reselected per file, as load_data.m does for the code's threshold files.
+- claim: figs5-bin-duration
+  outcome: reproduced
+  notebook: reproduce_lawlor_2018.ipynb
+  output: claim:figs5-bin-duration
+  notes: Reach set (ii), Monkey M, medians 0.00564, 0.00571, 0.00869 and 0.01098 at 5, 10, 20 and 40 ms
+    (368, 368, 377 and 402 reaches; 49, 48, 48 and 47 units), all above zero, 0.99 to 1.92 times the 10
+    ms median, inside the reader's factor of two. The port of the dataset's clean_data.m used for other
+    bin widths reproduces the processed file at 10 ms (496 reaches, identical spike counts, kinematics
+    within 4.2e-6). Reach set (i), the single-peak rule keeps 20 reaches at 5 ms and the medians range
+    from -0.00932 to 0.00944.
+  deviations:
+  - Reach set readings of the claims file are both run. Reading (i) applies the Methods' exclusions (peak
+    speed at least 12 cm/s, a single speed peak) to all reaches with an onset; the span over which peaks
+    are counted, from onset until speed next falls to the threshold, is an assumption, as the paper gives
+    none, and it keeps 81 of 496 Monkey M reaches. Reading (ii) is the dataset's visualize_data.m (12
+    cm/s within 100 ms of onset, and at most half of the speed steps falling in that span), which gives
+    exactly the paper's reach file (code-reach-set-link); the claims file's header says the code implements
+    neither rule, but the dataset's script implements both in this form.
+  - Basis widths follow the Methods (half-maximum widths 75, 100, 150 and 200 ms; spike history widths
+    30, 40, 80, 140 and 270 ms centred at 10, 30, 40, 70 and 120 ms), as the claims file's header directs;
+    the code's widths (60, 100, 150, 200 ms; getBasis spike history) are a variant.
+  - lassoglm is replaced by glum with the same objective, (1/N) Deviance + lambda P_alpha (Supplementary
+    Eqns. 16 and 17), alpha 0.01 and lambda 0.05; 12 of 37430 fits warned of slow convergence.
+  - Binned data at 5, 20 and 40 ms are made from the raw file by a port of the dataset's clean_data.m
+    with dt changed, then visualize_data.m's windows; basis widths and shifts are fixed in milliseconds
+    and rounded to bins as TW_define_filters.m does through dt.
+- claim: figs6-convergence
+  outcome: partially_reproduced
+  notebook: reproduce_lawlor_2018.ipynb
+  output: claim:figs6-convergence
+  measured: 7
+  notes: Monkey M, basic model, reach set (ii), Methods widths, the fit stops at iteration 7 (inside 4.5
+    to 11) with the code's rule; the mean training log likelihood rises from -0.17767 to -0.17651 but
+    falls once by 1.5e-6 between iterations, and the held-out log likelihood the code's rule uses dips
+    by 2.6e-5, so 'does not decrease' fails by a margin below the stopping tolerance. Code widths, stops
+    at iteration 4, with no decrease. Reach set (i), no convergence within the 10-iteration cap, for both
+    monkeys. The code's measure (LLHD_mean) is the held-out log likelihood, while the legend of Fig. S6
+    says training; both are shown.
+  deviations:
+  - Reach set readings of the claims file are both run. Reading (i) applies the Methods' exclusions (peak
+    speed at least 12 cm/s, a single speed peak) to all reaches with an onset; the span over which peaks
+    are counted, from onset until speed next falls to the threshold, is an assumption, as the paper gives
+    none, and it keeps 81 of 496 Monkey M reaches. Reading (ii) is the dataset's visualize_data.m (12
+    cm/s within 100 ms of onset, and at most half of the speed steps falling in that span), which gives
+    exactly the paper's reach file (code-reach-set-link); the claims file's header says the code implements
+    neither rule, but the dataset's script implements both in this form.
+  - Basis widths follow the Methods (half-maximum widths 75, 100, 150 and 200 ms; spike history widths
+    30, 40, 80, 140 and 270 ms centred at 10, 30, 40, 70 and 120 ms), as the claims file's header directs;
+    the code's widths (60, 100, 150, 200 ms; getBasis spike history) are a variant.
+  - lassoglm is replaced by glum with the same objective, (1/N) Deviance + lambda P_alpha (Supplementary
+    Eqns. 16 and 17), alpha 0.01 and lambda 0.05; 12 of 37430 fits warned of slow convergence.
+  - Training log likelihood is the in-sample log likelihood of each cross-validation model on its own
+    training reaches, averaged; the code does not compute it.
+- claim: figs1-warp-recovery-neurons
+  outcome: blocked
+  blocked_by: not_runnable
+  notes: The simulated data are not deposited (the files SimData_250nrn_400tr-*.mat that simulation/main_sim.m
+    loads are not in the repository) and must be generated with the paper's Matlab simulation code (simulation/simulate_multiple_neuron_data_warps.m,
+    generate_warp.m), which cannot run here; a Python port was not attempted. Running the design would
+    also need about 300 LNP+DTW fits (5 neuron counts, 10 repetitions, 3 warp strengths, 2 priors) on
+    400 simulated trials; at the timing of this notebook (about 20 s for 48 neurons and 368 reaches, growing
+    with neurons) that is roughly three hours, over the notebook limit of sixty minutes.
+- claim: figs1-no-spurious-improvement
+  outcome: blocked
+  blocked_by: not_runnable
+  notes: The simulated data are not deposited (the files SimData_250nrn_400tr-*.mat that simulation/main_sim.m
+    loads are not in the repository) and must be generated with the paper's Matlab simulation code (simulation/simulate_multiple_neuron_data_warps.m,
+    generate_warp.m), which cannot run here; a Python port was not attempted. Running the design would
+    also need about 300 LNP+DTW fits (5 neuron counts, 10 repetitions, 3 warp strengths, 2 priors) on
+    400 simulated trials; at the timing of this notebook (about 20 s for 48 neurons and 368 reaches, growing
+    with neurons) that is roughly three hours, over the notebook limit of sixty minutes.
+- claim: figs1-prior-effect
+  outcome: blocked
+  blocked_by: not_runnable
+  notes: The simulated data are not deposited (the files SimData_250nrn_400tr-*.mat that simulation/main_sim.m
+    loads are not in the repository) and must be generated with the paper's Matlab simulation code (simulation/simulate_multiple_neuron_data_warps.m,
+    generate_warp.m), which cannot run here; a Python port was not attempted. Running the design would
+    also need about 300 LNP+DTW fits (5 neuron counts, 10 repetitions, 3 warp strengths, 2 priors) on
+    400 simulated trials; at the timing of this notebook (about 20 s for 48 neurons and 368 reaches, growing
+    with neurons) that is roughly three hours, over the notebook limit of sixty minutes.
+- claim: figs2-receptive-field-recovery
+  outcome: blocked
+  blocked_by: not_runnable
+  notes: The simulated data are not deposited (the files SimData_250nrn_400tr-*.mat that simulation/main_sim.m
+    loads are not in the repository) and must be generated with the paper's Matlab simulation code (simulation/simulate_multiple_neuron_data_warps.m,
+    generate_warp.m), which cannot run here; a Python port was not attempted. Running the design would
+    also need about 300 LNP+DTW fits (5 neuron counts, 10 repetitions, 3 warp strengths, 2 priors) on
+    400 simulated trials; at the timing of this notebook (about 20 s for 48 neurons and 368 reaches, growing
+    with neurons) that is roughly three hours, over the notebook limit of sixty minutes.
+findings:
+- kind: code_mismatch
+  about: paper
+  statement: The paper reports 95 well-isolated PMd units for Monkey M, of which 47 were excluded (Methods,
+    Data acquisition and processing). The dataset's MM_S1 files, its description and the paper's own data
+    file in its code repository all hold 94, of which 46 are excluded to leave the paper's 48.
+  notebook: reproduce_lawlor_2018.ipynb
+  output: claim:units-after-exclusion
+- kind: other
+  about: data
+  severity: minor
+  statement: Some units in a session share most of their spikes, likely the same neuron picked up on several
+    electrodes. In MT_S1, units 19 to 22 correlate at r 0.78 to 0.83 and share 1350 to 1642 of about 2000
+    spikes' 10 ms bins; units 28 and 30, and 29 and 31, also pair (r 0.78, 0.68); two pairs in MM_S1 (r
+    0.64, 0.73). The data description calls all units well isolated and does not mention them. The paper
+    removes one of each pair, and the deposit ships the script that does it (processing/remove_duplicate_neurons.m),
+    so it is easy to work around once known.
+  notebook: reproduce_lawlor_2018.ipynb
+  output: finding-duplicate-units
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: Data.reach_st is described as the time the reach started, but in every reach of all four
+    processed files it equals cue_on, the corrected target appearance time (clean_data.m sets it so, as
+    a proxy). In MM_S1 the 8 cm/s movement onset comes a median of 244 ms later (151 to 512 ms).
+  notebook: reproduce_lawlor_2018.ipynb
+  output: finding-reach-st
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: The raw files hold fields the data description does not list (cont.force; units.ns, p2p and
+    mfr), and the description says each raw file holds three variables, then lists four.
+  notebook: reproduce_lawlor_2018.ipynb
+  output: claim:figs5-bin-duration
+- kind: code_mismatch
+  about: paper
+  statement: The untuned model of the code (model_num 10 in TW_define_filters.m), against which main.m
+    computes the directional tuning effect of Table 1, leaves out velocity and acceleration as well as
+    the direction-tuned covariates; the Methods describe the effect as the predictive power lost by leaving
+    out the component. Here the two give medians of 0.0105 and 0.0016 for Monkey M.
+  notebook: reproduce_lawlor_2018.ipynb
+  output: claim:tab1-directional-tuning
+- kind: code_mismatch
+  about: paper
+  statement: The Methods exclude reaches with a peak speed under 12 cm/s and reaches with multiple speed
+    peaks. The code that made the paper's reach file (the dataset's visualize_data.m; the LNTWP repository's
+    is_reach_wonky.m is empty) instead requires 12 cm/s within 100 ms of onset and at most half of the
+    speed steps falling in that span. Read literally, with a peak as any local maximum, the Methods' rule
+    keeps 81 of 496 Monkey M reaches against 368, and the main results do not hold on that set.
+  notebook: reproduce_lawlor_2018.ipynb
+  output: claim:fig9-basic-sig-neurons
+- kind: code_mismatch
+  about: paper
+  statement: Basis widths differ between the Methods and the code, the narrowest movement filter has a
+    half-maximum width of 60 ms in the code against 75 ms in the Methods, and spike history uses log-time
+    raised cosines (getBasis) in the code against the widths and offsets the Methods list. Fig. S6's legend
+    says training log likelihood, but the code's measure is held-out.
+  notebook: reproduce_lawlor_2018.ipynb
+  output: claim:figs6-convergence
+- kind: methods_unavailable
+  about: paper
+  statement: Question for the paper's authors. Was Table 1's directional tuning effect computed against
+    the untuned model as coded (model_num 10, without velocity and acceleration) or against the comprehensive
+    model with only the direction-tuned covariates left out? This attempt assumes the former; the two
+    give 0.0105 and 0.0016 (Monkey M). And how is a speed peak defined for the multiple-peak exclusion?
+  notebook: reproduce_lawlor_2018.ipynb
+  output: claim:tab1-directional-tuning
