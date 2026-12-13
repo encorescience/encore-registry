@@ -97,12 +97,13 @@ def align(ttl1, ttl2, cue_times, rate_guess):
     the line sample = a * t + b is refitted to the matched pairs each time. The final line is
     fitted without the pairs more than 0.1 s off a first fit (n_off counts them).
     Returns a, b, the number matched, those off by more than 0.1 s, the residual SD in s of
-    the others, the largest offset, and the edge and cue counts.
+    the others, the largest offset, the edge and cue counts, and the first ttl1 rising edge
+    (sample index) with the number of ttl1 rising edges.
     """
     up2 = np.flatnonzero(np.diff((ttl2 > 0.5).astype(np.int8)) == 1) + 1
     up1 = np.flatnonzero(np.diff((ttl1 > 0.5).astype(np.int8)) == 1) + 1
     out = dict(a=np.nan, b=np.nan, n=0, resid=np.nan, n_edges=len(up2), n_cues=len(cue_times),
-               ttl1_edge=(int(up1[0]) if len(up1) else np.nan))
+               ttl1_edge=(int(up1[0]) if len(up1) else np.nan), n_ttl1=len(up1))
     if len(up2) < 3 or len(cue_times) < 3:
         return out
     if len(up2) == len(cue_times):
@@ -344,6 +345,30 @@ def tonic_trials(s, corr="a", iti="a", obs="a"):
     # midpoint relative to reward
     mid = (lim / 2) if iti == "a" else (tt.cue + lim / 2 - tt.reward)
     return b[b.k * BIN >= mid.reindex(b.trial).values]
+
+
+def early_late(s, corr="a", iti="a", obs="a", start=3):
+    """The tonic measure against a level the trace itself sets [notebook, verifier round 2]:
+    the mean of the kept bins of tonic_measure's trials that start `start` s or more after
+    reward and end at or before the ITI's midpoint (early ITI), and the mean of the
+    second-half bins (late ITI, the tonic measure). `start` = 3 s leaves out the reward
+    response, as the trial windows of the notebook do (cue to 3 s after reward) [standard].
+    The two sets of bins are disjoint. Returns (early, late)."""
+    tt, b = s["trials"], s["bins"][corr]
+    lim = tt["iti_" + iti]
+    sel = tt.index[(lim >= MIN_ITI) & tt.reward.notna()]
+    b = b[b.trial.isin(sel)]
+    if b.empty:
+        return np.nan, np.nan
+    if obs == "a":
+        cnt = b.groupby("k").trial.nunique()
+        b = b[b.k.isin(cnt.index[cnt >= MIN_OBS])]
+    else:
+        b = b[b.n >= MIN_OBS]
+    mid = ((lim / 2) if iti == "a" else (tt.cue + lim / 2 - tt.reward)).reindex(b.trial).values
+    early = b[(b.k * BIN >= start) & ((b.k + 1) * BIN <= mid)]["mean"]
+    late = b[b.k * BIN >= mid]["mean"]
+    return (float(early.mean()) if len(early) else np.nan), (float(late.mean()) if len(late) else np.nan)
 
 
 def tonic_measure(s, corr="a", iti="a", obs="a"):
