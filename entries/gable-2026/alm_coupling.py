@@ -38,8 +38,10 @@ details of the opening comment of claims/gable-2026.yaml, which cite the paper (
   GENOTYPE (whether the Ai32 crosses count as Sim1_KJ18-Cre and Tlx_PL56-Cre mice) and PHOTOSTIM
   (whether sessions that hold no photostimulation record are used). See READINGS.
 - D: the files hold some units twice (identical spike times, one copy labelled PT or IT and the
-  other Pyr). Reading "a" counts each once, as the protocol asks for recordings deposited more than
-  once (author step 1.2); "b" takes the units as deposited, as the paper may have.
+  other Pyr), and one session holds two further pairs that share nearly all their spikes (more than
+  NEAR_DUP of the smaller unit's spikes within 0.5 ms of the other's). Reading "a" counts each once,
+  as the protocol asks for recordings deposited more than once (author step 1.2), leaving out the
+  copy with fewer spikes of a near pair; "b" takes the units as deposited, as the paper may have.
 """
 from __future__ import annotations
 
@@ -67,6 +69,7 @@ RADIUS_BINS = 4
 POST_GO = 2.0
 N_SLICES = 7
 N_BOOT = 10_000
+NEAR_DUP = 0.9   # share of coincident spikes (0.5 ms) above which two units count as one
 
 # The two Cre lines the paper names (SA), as the files spell them.
 LINES = {"sim1-cre": "Sim1_KJ18-Cre", "tlx-cre": "Tlx_PL56-Cre"}
@@ -153,6 +156,7 @@ def read_header(asset):
         "task": pd.Series([_dec(q) for q in tr["task"][:]]).value_counts().to_dict(),
         "experiment_description": _dec(f["general/experiment_description"][()]),
         "trial_start": np.asarray(tr["start_time"][:]),
+        "trial_columns": sorted(tr.keys()),
         "duplicate_pairs": [(int(i), int(j), ct[i], ct[j], len(trains[i])) for i, j in dups],
         "tagged": int(np.isin(ct, ["PT", "IT"]).sum()),
     }
@@ -224,12 +228,20 @@ def read_session(asset):
     })
     has_ps = "photostim_start_time" in be
     df["photostim"] = False
+    # trials of the trials table without sample, delay and GO events: outcome, early lick, photostim
+    no_ev = np.setdiff1d(np.arange(len(st)), j)
+    oc_all = np.array([_dec(x) for x in np.asarray(tr["outcome"][:])])
+    el_all = np.array([_dec(x) for x in np.asarray(tr["early_lick"][:])])
+    noevent = {"trials": int(len(no_ev)), "outcome": pd.Series(oc_all[no_ev]).value_counts().to_dict(),
+               "early_lick": pd.Series(el_all[no_ev]).value_counts().to_dict(), "photostim": 0}
     if has_ps:
         t0 = np.asarray(be["photostim_start_time"].timestamps[:])
         k = np.searchsorted(df["start"].to_numpy(), t0, side="right") - 1
         inside = (k >= 0) & (t0 <= df["stop"].to_numpy()[np.clip(k, 0, None)])
         df.loc[k[inside], "photostim"] = True
         df.attrs["photostim_outside_trials"] = int((~inside).sum())
+        kt = np.searchsorted(st, t0, side="right") - 1
+        noevent["photostim"] = int(np.isin(kt, no_ev).sum())
     u = nwb.units
     n = len(u)
     spikes = [np.asarray(u.get_unit_spike_times(i)) for i in range(n)]
@@ -247,7 +259,7 @@ def read_session(asset):
                 date=asset["path"].split("_ses-")[1][:8], trials=df, spikes=spikes,
                 unit_ids=np.asarray(u.id[:]), quality=np.array([_dec(q) for q in u["quality"][:]]),
                 cell_type=np.array([_dec(q) for q in u["cell_type"][:]]), obs=o0, obs_shared=shared,
-                has_photostim_record=has_ps, n_trials_table=len(st), extra={"obj": obj})
+                has_photostim_record=has_ps, n_trials_table=len(st), extra={"obj": obj, "noevent": noevent})
     io.close()
     return s
 
@@ -278,12 +290,13 @@ def trial_mask(s, o3):
     return t["type"].notna().to_numpy()
 
 
-def window_trials(s, o3):
+def window_trials(s, o3, keep_photostim=False):
     """Trials kept for the activity arrays: the O3 set, no photostimulation, the whole window observed.
 
+    keep_photostim keeps the photostimulation trials (a check of their effect, not a reading).
     Returns the trial rows and the common window length in bins (O5)."""
     t = s.trials
-    m = trial_mask(s, o3) & ~t["photostim"].to_numpy()
+    m = trial_mask(s, o3) & (np.ones(len(t), bool) if keep_photostim else ~t["photostim"].to_numpy())
     end = (t["go"] + POST_GO).to_numpy()
     m_obs = m & (end <= t["obs_end"].to_numpy()) & (t["sample"] >= t["obs_start"]).to_numpy()
     kept = t[m_obs]
@@ -469,7 +482,8 @@ def summarize(s, decode_windows=None):
            "n_photostim": int(s.trials["photostim"].sum()),
            "types": s.trials["type"].value_counts(dropna=False).to_dict(),
            "early": int((s.trials["early_lick"] == "early").sum())}
-    out["dup_drop"] = duplicate_drop(s.spikes, s.cell_type)
+    out["dup_exact"] = duplicate_drop(s.spikes, s.cell_type)
+    out["noevent"] = s.extra["noevent"]
     out["cell_type"] = s.cell_type
     out["whole_rate"], out["obs_duration"] = whole_rates(s)
     n_out = 0
@@ -477,8 +491,10 @@ def summarize(s, decode_windows=None):
         k = np.searchsorted(s.obs[:, 0], sp, side="right") - 1
         n_out += int(np.sum((k < 0) | (sp > s.obs[np.clip(k, 0, None), 1])))
     out["spikes_outside_obs"] = n_out
-    for o3 in ("a", "b"):
-        kept, L, info = window_trials(s, o3)
+    for o3 in ("a", "b", "a_ps"):
+        if o3 == "a_ps" and not s.has_photostim_record:
+            continue
+        kept, L, info = window_trials(s, o3[0], keep_photostim=(o3 == "a_ps"))
         c = counts(s, kept, L)
         x = smooth(c)
         T = tsa(x, kept["type"].to_numpy())
@@ -514,6 +530,16 @@ def summarize(s, decode_windows=None):
                            np.abs(short - long_[np.clip(k, 0, len(long_) - 1)]))
             co[i, j] = co[j, i] = np.mean(d <= 0.0005)
     out["coincidence"] = co
+    # near duplicates: pairs beyond NEAR_DUP that are not exact copies; the copy with fewer spikes goes
+    near = set()
+    out["near_dup_pairs"] = []
+    for i, j in zip(*np.nonzero(np.triu(co, 1) > NEAR_DUP)):
+        if i in out["dup_exact"] or j in out["dup_exact"]:
+            continue
+        ni, nj = len(s.spikes[i]), len(s.spikes[j])
+        near.add(int(j) if nj <= ni else int(i))
+        out["near_dup_pairs"].append((int(i), int(j), s.cell_type[i], s.cell_type[j], ni, nj, float(co[i, j])))
+    out["dup_drop"] = np.array(sorted(set(out["dup_exact"].tolist()) | near), dtype=int)
     return out
 
 
@@ -539,13 +565,18 @@ def select(summaries, r):
     return chosen
 
 
-def reading_result(summaries, r):
-    """Selection, coupling, bins and pair tables under one reading."""
+def reading_result(summaries, r, cov_key=None):
+    """Selection, coupling, bins and pair tables under one reading.
+
+    cov_key names another covariance (as "cov_a_ps", photostimulation trials kept) where a session
+    has it; a check, not a reading."""
+    def cov(sm):
+        return sm[cov_key] if cov_key and cov_key in sm else sm[f"cov_{r['O3']}"]
     chosen = select(summaries, r)
     coups, kept_units = [], []
     no_var = 0
     for sm, units in chosen:
-        S = sm[f"cov_{r['O3']}"]
+        S = cov(sm)
         c = coupling_from_cov(S, units)
         good = ~np.isnan(c)
         no_var += int((~good).sum())
@@ -556,7 +587,7 @@ def reading_result(summaries, r):
     allc = np.concatenate(coups) if coups else np.array([])
     edges = bin_edges(allc) if len(allc) else None
     bins = [assign_bins(c, edges) for c in coups]
-    Cs = [corr_from_cov(sm[f"cov_{r['O3']}"], u) for (sm, _), u in zip(chosen, kept_units)]
+    Cs = [corr_from_cov(cov(sm), u) for (sm, _), u in zip(chosen, kept_units)]
     ss, sc, ds, dc = pair_tables(bins, Cs) if chosen else (None,) * 4
     mice = {}
     for sm, _ in chosen:
@@ -565,7 +596,7 @@ def reading_result(summaries, r):
             "n_sessions": len(chosen), "mice": {k: sorted(v) for k, v in mice.items()},
             "n_mice": sum(len(v) for v in mice.values()), "n_units": int(sum(len(u) for u in kept_units)),
             "no_variance_units": no_var, "couplings": allc, "edges": edges,
-            "tables": (ss, sc, ds, dc),
+            "tables": (ss, sc, ds, dc), "bins": bins, "units": kept_units,
             "same_pairs": int(sc.sum()) if chosen else 0, "diff_pairs": int(dc.sum()) if chosen else 0}
 
 
