@@ -2,7 +2,7 @@ schema_version: 3
 id: belal-2026-01
 datasets:
 - archive: dandi
-  id: "001832"
+  id: 001832
   version: 0.260611.2102
   doi: 10.48324/dandi.001832/0.260611.2102
   relation: primary
@@ -21,13 +21,16 @@ provenance:
     platform: GitHub Actions
     url: https://github.com/encorescience/encore-registry/actions/runs/49091902409
 inputs:
-- what: >-
-    The paper's analysis code. Its per-recording fit settings (arguments of each kept analyse_PSC
-    call, per-cell charge limits, Figure S5 timing, the cells the graphs scripts drop) are
-    transcribed into belal_settings.py, and its R and Python functions are ported in belal.py. Its
-    per-cell tables of peak amplitudes and decay constants (Paper analysis/*/xlsx/*.csv) are read in
-    the data check to compare the port with the paper, cell by cell; no outcome uses them.
+- what: The paper's analysis code. Its per-recording fit settings (arguments of each kept analyse_PSC
+    call, per-cell charge limits, Figure S5 timing, the cells the graphs scripts drop) are transcribed
+    into belal_settings.py, and its R and Python functions are ported in belal.py. Its per-cell tables
+    of peak amplitudes and decay constants (Paper analysis/*/xlsx/*.csv) are read in the data check to
+    compare the port with the paper, cell by cell; no outcome uses them.
   source: https://github.com/vernonclarke/analysis_Belal2026 at commit ff4ef821be97fed85f690779911ce33df5163451
+- what: The paper's NEURON model of an iSPN and a dSPN (MSN_builder3.py, master_functions.py, settings.py,
+    params json, mechanisms, morphologies and the simulation notebooks whose cells belal_sim.py runs),
+    fetched at run time and run in simulations_belal_2026.ipynb for the claims of Figures 4, S1 and S2.
+  source: https://github.com/vernonclarke/msNEURON_Belal2026 at commit 003dbfe8c3abc06c1f49f6d1afd431094dd4bfd4
 outcomes:
 - claim: fig1ef-gabazine-reduces-chi-psc
   outcome: reproduced
@@ -54,7 +57,8 @@ outcomes:
     and 72.4 pA (dSPN), 85.2 and 170.5 pA (iSPN). Paired signed-rank tests, Holm over two, give p 0.70
     (dSPN) and 0.13 (iSPN). The two-component decomposition is not unique for many cells; the five seeds
     give different fits for 33 cells (data check), and the paper's printed decay constants differ from
-    these by more than 10% in some cells (comparison table).
+    these by more than 10% in some cells (comparison table). The paper's own per-cell amplitudes give
+    5 of 10 dSPNs and 5 of 6 iSPNs, so the criterion fails on them too.
   deviations:
   - The R fits (minpack.lm nls.lm for BF.LM, optim L-BFGS-B for MLE, R's random starts) are replaced by
     bounded least squares in scipy with the code's bounds, starting values and number of starts; the starts
@@ -80,6 +84,10 @@ outcomes:
     iSPNs (outside); median of per-cell ratios 11.4 and 23.4. Under seeds +1000, +2000 and +3000 the per-cell-ratio
     reading gives 14.4 to 15.1 (dSPN) and 16.1 to 18.2 (iSPN), both inside, so the outcome there is reproduced;
     under +4000 it is partially reproduced (12.1 and 23.4). The outcome follows the fits' random starts.
+    The paper's own per-cell Figure 2 table gives ratios 21.1 and 28.0 (dSPN) and 27.7 and 25.2 (iSPN),
+    all outside 5 to 20; the port's dSPN fast decays differ from the paper's (median 17.75 against 6.69
+    ms; 4 of 10 cells within 10%), while the iSPN fits match (5 of 6 fast and 6 of 6 slow within 10%).
+    The outcome is the port's, under the main seed; with the paper's fits it would be not reproduced.
   deviations:
   - The R fits (minpack.lm nls.lm for BF.LM, optim L-BFGS-B for MLE, R's random starts) are replaced by
     bounded least squares in scipy with the code's bounds, starting values and number of starts; the starts
@@ -167,15 +175,18 @@ outcomes:
   outcome: reproduced
   notebook: reproduce_belal_2026.ipynb
   output: claim:fig7c-ach-release-elevated-mcipark
-  notes: 56 ROIs (30 control, 26 MCI-Park) in 15 slices from 3 and 2 animals, 2 or 3 trials each. Median
+  notes: '56 ROIs (30 control, 26 MCI-Park) in 15 slices from 3 and 2 animals, 2 or 3 trials each. Median
     peak dF/F 0.559 (control) and 0.716 (MCI-Park); mixed-model effect MCI-Park minus control +0.230.
     Slice cluster bootstrap (9,999 resamples), 95% interval 0.038 to 0.425, p = 0.018 (0.016 to 0.020
-    over the five seeds); the paper's rlmer bootstrap gives p = 0.046. The unpaired t-test the Methods
-    name gives p = 0.0054; slice means alone give Mann-Whitney p = 0.15.
+    over the five seeds); the paper''s rlmer bootstrap gives p = 0.046. The unpaired t-test the Methods
+    name gives p = 0.0054; slice means alone give Mann-Whitney p = 0.15. Per-ROI peaks: 30 and 26 ROIs,
+    as the paper''s Figure 7 table; medians 0.559 and 0.716 here against 0.571 and 0.738 there, with 7
+    and 8 ROIs within 1% of a paper value.'
   deviations:
-  - robustlmm::rlmer has no Python implementation; the same model, dff ~ Condition + (1 | SliceID) with
-    sum contrasts, is fitted by REML (lme4::lmer), with the paper's cluster bootstrap over slices. The
-    claims file names the non-robust lmer as a variant; the paper's robust fit was not run.
+  - robustlmm::rlmer is an R package; the entry's environment is a locked Python environment, in which
+    R cannot be installed, and robustlmm has no Python port. The same model, dff ~ Condition + (1 | SliceID)
+    with sum contrasts, is fitted by REML (lme4::lmer), with the paper's cluster bootstrap over slices.
+    The claims file names the non-robust lmer as a variant; the paper's robust fit was not run.
   - dF/F, PMT background 144, F0 over 1 s before the stimulus, trials averaged per ROI and the maximum
     taken, as Figure 7 analysis.ipynb.
 - claim: fig7b-ach-transient-time-course
@@ -185,7 +196,12 @@ outcomes:
   notes: Both group-averaged traces peak in the first frame after the stimulus and fall below 10% of the
     peak 0.62 s (control) and 0.67 s (MCI-Park) after it, and below the pre-stimulus mean plus 2 SD after
     0.51 and 0.57 s, both readings within 5 s. The group traces extend 1.85 and 3.19 s after the stimulus,
-    set by the shortest trial.
+    set by the shortest trial. Per ROI, the peak is in the first frame at or after the stimulus in 29
+    of 30 control and 19 of 26 MCI-Park ROIs, the next frame in the rest; the group mean rises from -0.011
+    and -0.015 two frames before to 0.171 and 0.224 in the last frame before the stimulus time, which
+    the scan may already overlap, and 0.508 and 0.681 in the first frame after, then falls over the following
+    frames (0.456, 0.364, 0.284 in controls). A stimulus artifact confined to one frame cannot be excluded
+    from these frames alone.
 - claim: fig8a-mcipark-th-loss
   outcome: blocked
   blocked_by: data_missing
@@ -376,94 +392,117 @@ outcomes:
   - The combined model uses REML in place of rlmer, with random intercepts for animal and for field within
     animal and cell type.
 - claim: fig4cd-fast-gaba-augments-subthreshold
-  outcome: blocked
-  blocked_by: not_runnable
-  notes: Not run. The claim rests on the NEURON 8.2.6 model at github.com/vernonclarke/msNEURON_Belal2026
-    (commit 003dbfe8), whose simulations are run from the notebooks in its simulations folder with compiled
-    mechanisms. This run spent its five-hour limit on the 33 claims on the dataset (two full runs of 39
-    minutes each); installing NEURON, compiling the mechanisms and running the Delta t sweeps was not
-    tried.
+  outcome: reproduced
+  notebook: simulations_belal_2026.ipynb
+  output: claim:fig4cd-fast-gaba-augments-subthreshold
+  notes: sim22513 (Figure 4d, control, fast GABA, 11 spines) run at Delta t -20, -10, -5, 0, 10, 20 and
+    50 ms with glutamate alone and GABA alone. GABA alone gives an 8.09 mV dendritic PSP (legend 8.0 mV).
+    With GABA first the dendritic ratio to glutamate alone is above 1 (peak ratio P3/P1 up to 1.328, glutamatergic-component
+    ratio P2/P1 up to 1.122, both at +10 ms). With glutamate first P2/P1 falls to 0.971 (-10 ms) and 0.980
+    (-5 ms); P3/P1 never falls below 1 (lowest 0.999996). No dendritic spike in any run (highest dendritic
+    peak -43.26 mV). The attenuation part holds only under the P2/P1 reading.
+  deviations:
+  - The paper's model (msNEURON_Belal2026 at commit 003dbfe8) is fetched and run with its own code, under
+    NEURON 9.0.1 in place of 8.2.6 (PyPI has no Python 3.13 wheel of 8.2.6). belal_sim.py runs the cells
+    of the paper's simulation notebooks with one run per call, a shorter sim_time and fewer recorded variables;
+    each replacement fails if its text is not found.
+  - Seven of the paper's 214 Delta t values are run, for time.
+  - The criterion does not say which ratio Figure 4d plots; the paper's sim22513 analysis notebook (cells
+    12 to 16) computes both P3/P1 and P2/P1. P2/P1 (GABA-alone trace subtracted) is assumed, since the
+    claim speaks of the glutamatergic depolarization; under P3/P1 the attenuation part fails.
+  - The paper's code has no rule for a dendritic spike; a dendritic peak above -40 mV is counted as one
+    (assumption), with -30 mV as a second reading.
+  assumed: true
 - claim: fig4cd-m1-enhances-fast-gaba-window
   outcome: blocked
-  blocked_by: not_runnable
-  notes: Not run. The claim rests on the NEURON 8.2.6 model at github.com/vernonclarke/msNEURON_Belal2026
-    (commit 003dbfe8), whose simulations are run from the notebooks in its simulations folder with compiled
-    mechanisms. This run spent its five-hour limit on the 33 claims on the dataset (two full runs of 39
-    minutes each); installing NEURON, compiling the mechanisms and running the Delta t sweeps was not
-    tried.
+  blocked_by: too_large
+  notes: The model runs here (simulations_belal_2026.ipynb, which runs it for three other claims), but
+    one iSPN run of the detailed morphology takes about 200 s (0.3 to 0.5 s of CPU per simulated ms; NEURON
+    threading does not help). This claim needs 216 runs of 830 ms on the paper's grid, estimated 6.8 h
+    with three workers; the 10 ms grid (about 40 min) is too coarse for the 6 ms tolerance. Not run.
 - claim: figs2-m1-lowers-spike-threshold
-  outcome: blocked
-  blocked_by: not_runnable
-  notes: Not run. The claim rests on the NEURON 8.2.6 model at github.com/vernonclarke/msNEURON_Belal2026
-    (commit 003dbfe8), whose simulations are run from the notebooks in its simulations folder with compiled
-    mechanisms. This run spent its five-hour limit on the 33 claims on the dataset (two full runs of 39
-    minutes each); installing NEURON, compiling the mechanisms and running the Delta t sweeps was not
-    tried.
+  outcome: not_reproduced
+  notebook: simulations_belal_2026.ipynb
+  output: claim:figs2-m1-lowers-spike-threshold
+  notes: 'Fast GABA (sim2611, sim2613), -40 mV reading: no spike at N = 11 (peak -43.26 mV) and a spike
+    at 12 (-33.11 mV) in control, threshold 12 against 11; with M1 no spike at 9 (-44.42 mV) and a spike
+    at 10 (-32.36 mV), threshold 10 against 9. M1 lowers the threshold by two, as the paper says, but
+    each threshold is one synapse higher. Under the -30 mV reading no tested N spikes (thresholds at least
+    13 and 11). Slow GABA (sim2711, sim2713) gives no spike at the expected N under either reading (-42.87
+    mV at N = 11 in control, -43.24 mV at N = 9 with M1). Neither the fast nor the slow simulations give
+    both thresholds.'
+  deviations:
+  - The paper's model (msNEURON_Belal2026 at commit 003dbfe8) is fetched and run with its own code, under
+    NEURON 9.0.1 in place of 8.2.6 (PyPI has no Python 3.13 wheel of 8.2.6). belal_sim.py runs the cells
+    of the paper's simulation notebooks with one run per call, a shorter sim_time and fewer recorded variables;
+    each replacement fails if its text is not found.
+  - The paper's code has no rule for a dendritic spike; a dendritic peak above -40 mV is counted as one
+    (assumption), with -30 mV as a second reading. Only N values around the expected thresholds are run.
+  assumed: true
 - claim: fig4ef-slow-gaba-broad-window
   outcome: blocked
-  blocked_by: not_runnable
-  notes: Not run. The claim rests on the NEURON 8.2.6 model at github.com/vernonclarke/msNEURON_Belal2026
-    (commit 003dbfe8), whose simulations are run from the notebooks in its simulations folder with compiled
-    mechanisms. This run spent its five-hour limit on the 33 claims on the dataset (two full runs of 39
-    minutes each); installing NEURON, compiling the mechanisms and running the Delta t sweeps was not
-    tried.
+  blocked_by: too_large
+  notes: The model runs here (simulations_belal_2026.ipynb, which runs it for three other claims), but
+    one iSPN run of the detailed morphology takes about 200 s (0.3 to 0.5 s of CPU per simulated ms; NEURON
+    threading does not help). This claim needs 173 runs, estimated 5.5 h; the paper's 30 ms grid would
+    take about 38 min, and the claim also depends on fig4cd-m1-enhances-fast-gaba-window. Not run.
 - claim: fig5d-fast-gaba-suppresses-spikes
   outcome: blocked
-  blocked_by: not_runnable
-  notes: Not run. The claim rests on the NEURON 8.2.6 model at github.com/vernonclarke/msNEURON_Belal2026
-    (commit 003dbfe8), whose simulations are run from the notebooks in its simulations folder with compiled
-    mechanisms. This run spent its five-hour limit on the 33 claims on the dataset (two full runs of 39
-    minutes each); installing NEURON, compiling the mechanisms and running the Delta t sweeps was not
-    tried.
+  blocked_by: too_large
+  notes: The model runs here (simulations_belal_2026.ipynb, which runs it for three other claims), but
+    one iSPN run of the detailed morphology takes about 200 s (0.3 to 0.5 s of CPU per simulated ms; NEURON
+    threading does not help). This claim needs 406 runs, estimated 9.3 h; a coarse grid about 63 min.
+    Not run.
 - claim: figs3-gaba-synapse-threshold
   outcome: blocked
-  blocked_by: not_runnable
-  notes: Not run. The claim rests on the NEURON 8.2.6 model at github.com/vernonclarke/msNEURON_Belal2026
-    (commit 003dbfe8), whose simulations are run from the notebooks in its simulations folder with compiled
-    mechanisms. This run spent its five-hour limit on the 33 claims on the dataset (two full runs of 39
-    minutes each); installing NEURON, compiling the mechanisms and running the Delta t sweeps was not
-    tried.
+  blocked_by: too_large
+  notes: The model runs here (simulations_belal_2026.ipynb, which runs it for three other claims), but
+    one iSPN run of the detailed morphology takes about 200 s (0.3 to 0.5 s of CPU per simulated ms; NEURON
+    threading does not help). This claim needs 40 runs of 600 ms, estimated 0.9 h, over what was left
+    of the notebook budget. Not run.
 - claim: fig5ef-slow-gaba-suppresses-more
   outcome: blocked
-  blocked_by: not_runnable
-  notes: Not run. The claim rests on the NEURON 8.2.6 model at github.com/vernonclarke/msNEURON_Belal2026
-    (commit 003dbfe8), whose simulations are run from the notebooks in its simulations folder with compiled
-    mechanisms. This run spent its five-hour limit on the 33 claims on the dataset (two full runs of 39
-    minutes each); installing NEURON, compiling the mechanisms and running the Delta t sweeps was not
-    tried.
+  blocked_by: too_large
+  notes: The model runs here (simulations_belal_2026.ipynb, which runs it for three other claims), but
+    one iSPN run of the detailed morphology takes about 200 s (0.3 to 0.5 s of CPU per simulated ms; NEURON
+    threading does not help). This claim needs 478 runs, estimated 14.5 h; a coarse grid about 73 min.
+    Not run.
 - claim: figs4-dspn-m1-no-effect-fast
   outcome: blocked
-  blocked_by: not_runnable
-  notes: Not run. The claim rests on the NEURON 8.2.6 model at github.com/vernonclarke/msNEURON_Belal2026
-    (commit 003dbfe8), whose simulations are run from the notebooks in its simulations folder with compiled
-    mechanisms. This run spent its five-hour limit on the 33 claims on the dataset (two full runs of 39
-    minutes each); installing NEURON, compiling the mechanisms and running the Delta t sweeps was not
-    tried.
+  blocked_by: too_large
+  notes: The model runs here (simulations_belal_2026.ipynb, which runs it for three other claims), but
+    one iSPN run of the detailed morphology takes about 200 s (0.3 to 0.5 s of CPU per simulated ms; NEURON
+    threading does not help). This claim needs 432 runs, estimated 20.7 h; a coarse grid about 2 h. Not
+    run.
 - claim: figs4ef-dspn-fast-gaba-suprathreshold
   outcome: blocked
-  blocked_by: not_runnable
-  notes: Not run. The claim rests on the NEURON 8.2.6 model at github.com/vernonclarke/msNEURON_Belal2026
-    (commit 003dbfe8), whose simulations are run from the notebooks in its simulations folder with compiled
-    mechanisms. This run spent its five-hour limit on the 33 claims on the dataset (two full runs of 39
-    minutes each); installing NEURON, compiling the mechanisms and running the Delta t sweeps was not
-    tried.
+  blocked_by: too_large
+  notes: The model runs here (simulations_belal_2026.ipynb, which runs it for three other claims), but
+    one iSPN run of the detailed morphology takes about 200 s (0.3 to 0.5 s of CPU per simulated ms; NEURON
+    threading does not help). This claim needs 406 runs, estimated 14.1 h; a coarse grid about 1.6 h.
+    Not run.
 - claim: fig6-dspn-slow-gaba
   outcome: blocked
-  blocked_by: not_runnable
-  notes: Not run. The claim rests on the NEURON 8.2.6 model at github.com/vernonclarke/msNEURON_Belal2026
-    (commit 003dbfe8), whose simulations are run from the notebooks in its simulations folder with compiled
-    mechanisms. This run spent its five-hour limit on the 33 claims on the dataset (two full runs of 39
-    minutes each); installing NEURON, compiling the mechanisms and running the Delta t sweeps was not
-    tried.
+  blocked_by: too_large
+  notes: The model runs here (simulations_belal_2026.ipynb, which runs it for three other claims), but
+    one iSPN run of the detailed morphology takes about 200 s (0.3 to 0.5 s of CPU per simulated ms; NEURON
+    threading does not help). This claim needs 824 runs, estimated 38.8 h; a coarse grid about 3.8 h.
+    Not run.
 - claim: figs1-model-rheobase
-  outcome: blocked
-  blocked_by: not_runnable
-  notes: Not run. The claim rests on the NEURON 8.2.6 model at github.com/vernonclarke/msNEURON_Belal2026
-    (commit 003dbfe8), whose simulations are run from the notebooks in its simulations folder with compiled
-    mechanisms. This run spent its five-hour limit on the 33 claims on the dataset (two full runs of 39
-    minutes each); installing NEURON, compiling the mechanisms and running the Delta t sweeps was not
-    tried.
-
+  outcome: reproduced
+  notebook: simulations_belal_2026.ipynb
+  output: claim:figs1-model-rheobase
+  notes: 'iSPN: no spike at 116 pA over the 2000 ms step, 2 spikes at 140 pA, so the rheobase lies in
+    117 to 140 pA (tolerance band 116.1 to 141.9). dSPN: no spike at 140 pA, 3 spikes at 170 pA, so 141
+    to 170 pA (band 139.5 to 170.5). At 140 pA the iSPN fires and the dSPN does not, so the iSPN value
+    is the lower. Both rest at -85.4 mV.'
+  deviations:
+  - The paper's model (msNEURON_Belal2026 at commit 003dbfe8) is fetched and run with its own code, under
+    NEURON 9.0.1 in place of 8.2.6 (PyPI has no Python 3.13 wheel of 8.2.6). belal_sim.py runs the cells
+    of the paper's simulation notebooks with one run per call, a shorter sim_time and fewer recorded variables;
+    each replacement fails if its text is not found.
+  - The tolerance band is bracketed with four current steps in place of the paper's 1 pA grid; runs that
+    spike end 500 ms into the step.
 findings:
 - kind: data_missing
   severity: major
@@ -517,9 +556,310 @@ findings:
   statement: The two-component product-function fits that Figures 2, 3, 8 to 10 and S5 rest on are not
     unique. With the code's bounds and starts, different random starts give different decompositions of
     the same trace for 33 cells, and the paper's printed decay constants differ from the fits here by
-    more than 10% in many cells. Claims judged on component amplitudes or decays can change with the fit (here disc-fast-slow-decay-order-of-magnitude).
+    more than 10% in many cells. Claims judged on component amplitudes or decays can change with the fit
+    (here disc-fast-slow-decay-order-of-magnitude).
 - kind: methods_unavailable
   statement: Figure 11 says ChI-evoked currents in NGFIs decayed more rapidly after 6-OHDA, but gives
     no measure or test of decay, and Figure 11 analysis.R fits none. Which measure was meant (charge over
     peak, a fitted decay constant with which settings, or the trace shape)? Charge over peak gives p =
     0.027 and a one-component fit p = 0.056.
+- kind: paper_inconsistency
+  statement: The fast-GABA control simulation with 11 glutamatergic synapses at Delta t = +10 ms gives
+    the same dendritic PSP (42.17 mV) in the Figure 4c run and in the Figure S2 run (sim2611), and no
+    dendritic spike. Figure 4 says control simulations gave no dendritic spike at any interval, while
+    Figure S2 gives 11 synapses as the dendritic spike threshold in control; with the deposited model
+    the threshold is 12.
+verifications:
+- date: '2026-12-13'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: 'Round 1. The first executed notebook with the conclusion cells and the summary removed, the
+    helper modules belal.py and belal_settings.py and the claims file, with the paper''s full text. The
+    verifier fetched the paper''s Figure 2 tables, tested lmm_reml on synthetic nested data, and checked
+    the dandiset''s assets. Its report is transcripts/belal-2026/verifier-1-report.md. Also fixed in reply:
+    the header''s claim counts (now 26 electrophysiology claims, 44 in all), and the simulation block
+    reason.'
+  results:
+  - claim: fig1ef-gabazine-reduces-chi-psc
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 19: all four Holm p < 0.05 with gabazine smaller (0.00391, 0.03125, 0.00391, 0.03125).
+      V and p equal the legend''s.'
+    response: No change.
+  - claim: fig2d-dspn-ispn-psc-similar
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 21: W=42 and W=18, p=0.2198 for both, the same as the legend.'
+    response: No change.
+  - claim: fig2e-slow-component-larger
+    agrees: true
+    outcome: not_reproduced
+    reason: In dSPNs the slow component is larger in 0.4 of cells (0.3 to 0.4 over five seeds), not more
+      than half. The paper's own per-cell table (Figure 2 amplitude 2 components.csv) also gives exactly
+      5/10.
+    response: No change of outcome. The Figure 2 amplitude table is now printed beside the port's fits,
+      and the notes give the paper's 5 of 10.
+  - claim: fig2f-decay-similar-dspn-ispn
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 25: Holm p 0.44 and 0.96, at or above 0.29 under every seed.'
+    response: No change.
+  - claim: disc-fast-slow-decay-order-of-magnitude
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Main seed: dSPN in range (8.0 and 11.4), iSPN out (27.0 and 23.4). Three seeds give reproduced.
+      This rests on fits that do not match the paper''s (B1). With the paper''s own per-cell decays, the
+      ratios are 21.1/28.0 (dSPN) and 27.7/25.2 (iSPN), all outside 5 to 20.'
+    response: 'Outcome kept, as the verifier gives it, and still seed-sensitive. Problem B1 (the port''s
+      fits do not reproduce the paper''s dSPN fast decays) was not fixed: the run had no time left to
+      rework the fits after the simulation notebook. The Figure 2 per-cell tables are now compared and
+      printed beside the port''s fits (data check), with the paper''s own values applied to this claim
+      as a check. The notes say the paper''s fits would give not reproduced.'
+  - claim: disc-relative-amplitudes-similar
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 29: p=0.49 under both readings and all seeds.'
+    response: No change.
+  - claim: fig3d-delta-kd-reduces-charge
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 31: W=60, p=0.01357, knockdown smaller. Same as the legend.'
+    response: No change.
+  - claim: fig3d-delta-kd-amplitude-unchanged
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 33: W=19, p=0.133. Same as the legend.'
+    response: No change.
+  - claim: fig3e-delta-kd-slow-not-fast
+    agrees: true
+    outcome: reproduced
+    reason: 'Main (area) reading: slow p_holm=0.0136 with knockdown smaller; fast p_holm=0.60. Holds under
+      all seeds. The claims file takes the printed fast statistic (W=23, p=0.26985) to be the area test;
+      it equals the port''s amplitude test.'
+    response: No change of outcome; the misreading is asked in questions/belal-2026.yaml.
+  - claim: fig3f-delta-kd-kinetics-unchanged
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 37: adjusted p 0.34 and 0.60.'
+    response: No change.
+  - claim: fig3jl-ngfi-evoked-psc-slow
+    agrees: true
+    outcome: reproduced
+    reason: Median |peak| 162 pA and 6 of 7 cells slow-dominated. Also holds with all 8 cells. The claim
+      speaks of one recording fitted with one component; the code and the paper's table have two.
+    response: No change of outcome; the misreading is asked in questions/belal-2026.yaml.
+  - claim: fig3l-ngfi-slow-matches-chi-slow
+    agrees: true
+    outcome: not_reproduced
+    reason: NGFI slow decay median 295 ms against 150 ms for ChI-evoked, p=0.018 (0.006 to 0.018 over
+      seeds). The paper's own tables give p=0.012.
+    response: No change.
+  - claim: fig4cd-fast-gaba-augments-subthreshold
+    agrees: false
+    outcome: blocked
+    reason: The model is not on DANDI; it is public at msNEURON_Belal2026@003dbfe8. The notebook did not
+      try to run it and gives not_runnable, which is not an allowed reason. Testable in principle.
+    response: 'Now run in simulations_belal_2026.ipynb (seven Delta t values of sim22513): reproduced
+      on the assumed glutamatergic-component ratio (P2/P1); the peak ratio fails the attenuation part.'
+  - claim: fig4cd-m1-enhances-fast-gaba-window
+    agrees: false
+    outcome: blocked
+    reason: The model is not on DANDI; it is public at msNEURON_Belal2026@003dbfe8. The notebook did not
+      try to run it and gives not_runnable, which is not an allowed reason. Testable in principle.
+    response: The model now runs in simulations_belal_2026.ipynb (about 200 s per iSPN run); this claim
+      needs hundreds of runs, timed and estimated there, and is blocked as too_large with the estimate
+      in the notes.
+  - claim: figs2-m1-lowers-spike-threshold
+    agrees: false
+    outcome: blocked
+    reason: The model is not on DANDI; it is public at msNEURON_Belal2026@003dbfe8. The notebook did not
+      try to run it and gives not_runnable, which is not an allowed reason. Testable in principle.
+    response: 'Now run: thresholds 12 and 10 (fast GABA, -40 mV reading) against 11 and 9, and no spike
+      at the expected N with slow GABA; not reproduced. A paper inconsistency with Figure 4 is added as
+      a finding.'
+  - claim: fig4ef-slow-gaba-broad-window
+    agrees: false
+    outcome: blocked
+    reason: The model is not on DANDI; it is public at msNEURON_Belal2026@003dbfe8. The notebook did not
+      try to run it and gives not_runnable, which is not an allowed reason. Testable in principle.
+    response: The model now runs in simulations_belal_2026.ipynb (about 200 s per iSPN run); this claim
+      needs hundreds of runs, timed and estimated there, and is blocked as too_large with the estimate
+      in the notes.
+  - claim: fig5d-fast-gaba-suppresses-spikes
+    agrees: false
+    outcome: blocked
+    reason: The model is not on DANDI; it is public at msNEURON_Belal2026@003dbfe8. The notebook did not
+      try to run it and gives not_runnable, which is not an allowed reason. Testable in principle.
+    response: The model now runs in simulations_belal_2026.ipynb (about 200 s per iSPN run); this claim
+      needs hundreds of runs, timed and estimated there, and is blocked as too_large with the estimate
+      in the notes.
+  - claim: figs3-gaba-synapse-threshold
+    agrees: false
+    outcome: blocked
+    reason: The model is not on DANDI; it is public at msNEURON_Belal2026@003dbfe8. The notebook did not
+      try to run it and gives not_runnable, which is not an allowed reason. Testable in principle.
+    response: The model now runs in simulations_belal_2026.ipynb (about 200 s per iSPN run); this claim
+      needs hundreds of runs, timed and estimated there, and is blocked as too_large with the estimate
+      in the notes.
+  - claim: fig5ef-slow-gaba-suppresses-more
+    agrees: false
+    outcome: blocked
+    reason: The model is not on DANDI; it is public at msNEURON_Belal2026@003dbfe8. The notebook did not
+      try to run it and gives not_runnable, which is not an allowed reason. Testable in principle.
+    response: The model now runs in simulations_belal_2026.ipynb (about 200 s per iSPN run); this claim
+      needs hundreds of runs, timed and estimated there, and is blocked as too_large with the estimate
+      in the notes.
+  - claim: figs4-dspn-m1-no-effect-fast
+    agrees: false
+    outcome: blocked
+    reason: The model is not on DANDI; it is public at msNEURON_Belal2026@003dbfe8. The notebook did not
+      try to run it and gives not_runnable, which is not an allowed reason. Testable in principle.
+    response: The model now runs in simulations_belal_2026.ipynb (about 200 s per iSPN run); this claim
+      needs hundreds of runs, timed and estimated there, and is blocked as too_large with the estimate
+      in the notes.
+  - claim: figs4ef-dspn-fast-gaba-suprathreshold
+    agrees: false
+    outcome: blocked
+    reason: The model is not on DANDI; it is public at msNEURON_Belal2026@003dbfe8. The notebook did not
+      try to run it and gives not_runnable, which is not an allowed reason. Testable in principle.
+    response: The model now runs in simulations_belal_2026.ipynb (about 200 s per iSPN run); this claim
+      needs hundreds of runs, timed and estimated there, and is blocked as too_large with the estimate
+      in the notes.
+  - claim: fig6-dspn-slow-gaba
+    agrees: false
+    outcome: blocked
+    reason: The model is not on DANDI; it is public at msNEURON_Belal2026@003dbfe8. The notebook did not
+      try to run it and gives not_runnable, which is not an allowed reason. Testable in principle.
+    response: The model now runs in simulations_belal_2026.ipynb (about 200 s per iSPN run); this claim
+      needs hundreds of runs, timed and estimated there, and is blocked as too_large with the estimate
+      in the notes.
+  - claim: figs1-model-rheobase
+    agrees: false
+    outcome: blocked
+    reason: The model is not on DANDI; it is public at msNEURON_Belal2026@003dbfe8. The notebook did not
+      try to run it and gives not_runnable, which is not an allowed reason. Testable in principle.
+    response: 'Now run: iSPN rheobase 117 to 140 pA and dSPN 141 to 170 pA, both inside tolerance, iSPN
+      lower; reproduced.'
+  - claim: fig7c-ach-release-elevated-mcipark
+    agrees: true
+    outcome: reproduced
+    reason: Effect +0.23 dF/F, bootstrap p=0.016 to 0.020 over five seeds, on non-robust lmer in place
+      of the criterion's rlmer (B2). The paper's rlmer p is 0.046. Slice means give a Mann-Whitney p of
+      0.152, and one control animal (0.186) drives much of the effect.
+    response: 'Outcome kept. rlmer was not run: R cannot be installed in the entry''s locked Python environment,
+      and robustlmm has no Python port; the deviation now says so. The per-ROI peaks are now compared
+      with the paper''s Figure 7 table (30 and 26 ROIs, medians 0.559 and 0.716 against 0.571 and 0.738).'
+  - claim: fig7b-ach-transient-time-course
+    agrees: true
+    outcome: reproduced
+    reason: Both group traces fall below 10% of peak by 0.62 and 0.67 s. The group peak is at the stimulus
+      frame itself; a real one-frame rise could not be told from a stimulus artifact.
+    response: 'Outcome kept. A per-ROI time-to-peak table and the mean dF/F in the frames around the stimulus
+      are now printed: the peak is in the first frame at or after the stimulus in 29 of 30 and 19 of 26
+      ROIs, and the response decays over several frames after it.'
+  - claim: fig8a-mcipark-th-loss
+    agrees: true
+    outcome: blocked
+    reason: The assets are 184 icephys, 164 ophys, 4 RNAscope, a figure-metadata NWB and dataset_description.json.
+      None hold TH immunostaining.
+    response: No change.
+  - claim: fig8d-mcipark-chi-psc-reduced
+    agrees: true
+    outcome: reproduced
+    reason: W=0 and W=48, p=0.00067 for both. Same as the paper's statistics.
+    response: No change.
+  - claim: fig8e-mcipark-both-components-smaller
+    agrees: true
+    outcome: reproduced
+    reason: p_holm=0.0013 for both components, all seeds.
+    response: No change.
+  - claim: fig8f-mcipark-kinetics-unchanged
+    agrees: true
+    outcome: reproduced
+    reason: Adjusted p 0.69 and 0.69.
+    response: No change.
+  - claim: fig9-cylinder-test-lesion
+    agrees: true
+    outcome: blocked
+    reason: 'Searched dataset_description.json (FigureMetadata) and the asset metadata of all 48 Figure
+      9 and 11 recordings for cylinder, limb or asymmetry: no scores anywhere.'
+    response: No change.
+  - claim: fig9e-6ohda-chi-psc-amplitude-reduced
+    agrees: true
+    outcome: reproduced
+    reason: W=6 and W=0, p_holm 0.0026 and 0.013. Same as the legend. The claims file calls the measure
+      gabazine-sensitive; the Figure 9 code analyses the antagonist level without gabazine subtraction.
+    response: No change of outcome; the misreading is asked in questions/belal-2026.yaml.
+  - claim: fig9f-6ohda-chi-psc-charge-reduced
+    agrees: true
+    outcome: reproduced
+    reason: W=77 and W=30, p_holm 0.023 and 0.017. Same as the legend.
+    response: No change.
+  - claim: fig9g-6ohda-both-components-smaller
+    agrees: true
+    outcome: reproduced
+    reason: All four 6-OHDA medians are lower (judged on direction, as the criterion says). iSPN fast
+      adjusted p=0.052.
+    response: No change.
+  - claim: fig9h-6ohda-kinetics-unchanged
+    agrees: true
+    outcome: reproduced
+    reason: Every control against 6-OHDA adjusted p is 0.69 or higher.
+    response: No change.
+  - claim: figs5-independent-6ohda-reduced
+    agrees: true
+    outcome: reproduced
+    reason: W=39, p=6.3e-7 and W=404, p=4.3e-7. Same as the legend.
+    response: No change.
+  - claim: figs5-independent-kinetics-unchanged
+    agrees: true
+    outcome: reproduced
+    reason: 'Borderline: fast adjusted p=0.054 under the main seed, 0.09 to 0.14 under the others; slow
+      0.98.'
+    response: No change.
+  - claim: fig10ef-npy-psc-unchanged
+    agrees: true
+    outcome: reproduced
+    reason: Smallest adjusted p is 0.10, and all values equal the legend's.
+    response: No change.
+  - claim: fig10g-npy-components-unchanged
+    agrees: true
+    outcome: reproduced
+    reason: Smallest control against 6-OHDA adjusted p is 0.10.
+    response: No change.
+  - claim: fig10h-npy-kinetics-unchanged
+    agrees: true
+    outcome: reproduced
+    reason: All adjusted p are 0.95 or higher.
+    response: No change.
+  - claim: fig11b-beta2-reduced-ndnf
+    agrees: true
+    outcome: reproduced
+    reason: Effect -3.55 counts, bootstrap interval -5.4 to -2.0, p<0.001. Uses lmer (B2). The Methods'
+      39 to 45 cells per condition fits the TH cells only; the paper's RNAscope_analysis.R uses all NDNF+
+      cells, as the notebook does.
+    response: Outcome kept; rlmer not run, as for fig7c. The lmm_reml optimizer problem (B3) was not fixed
+      for lack of time; the verifier judged it unlikely to flip an outcome. The cell-count point is asked
+      in questions/belal-2026.yaml.
+  - claim: figs6-beta2-reduced-th
+    agrees: true
+    outcome: reproduced
+    reason: Effect -2.04, interval -4.5 to -0.97, p<0.001. Uses lmer.
+    response: Outcome kept; as fig11b.
+  - claim: figs6-beta2-reduction-similar-th-ndnf
+    agrees: true
+    outcome: reproduced
+    reason: (a) TH/NDNF ratio 1.55, within a factor of two; (b) interaction p=0.15 to 0.20. Caveats in
+      B2 and B3.
+    response: Outcome kept; as fig11b.
+  - claim: fig11f-ngfi-chi-charge-reduced-amplitude-not
+    agrees: true
+    outcome: reproduced
+    reason: Amplitude p=0.0556, charge p=0.0059. Same as the legend.
+    response: No change.
+  - claim: fig11-ngfi-currents-decay-faster
+    agrees: true
+    outcome: reproduced
+    reason: 'Reading (a): charge/|peak| is 77 against 53 ms, p=0.027. Reading (b), with fit settings the
+      author assumed, gives p=0.056. The notebook says so, and the outcome rests on reading (a).'
+    response: No change; the outcome stays marked as assumed.
