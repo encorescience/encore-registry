@@ -105,8 +105,9 @@ claims:
   - fig1-mean-mr
   criterion: Image MR per neuron as in fig1-mean-mr. MR_grating is "the suppression measured with
     the most preferred static grating" (Methods) at "the preferred orientation and spatial
-    frequency" windowed to 1 degree or 6.7 degrees (Figure 1 legend), averaged over the 4 phases.
-    The size series (1 cyc/deg) has no 1 deg size, so the readings are (a) large = the 6.25 deg
+    frequency" windowed to 1 degree or 6.7 degrees (Figure 1 legend). How the 4 phases enter is
+    not stated; the readings are responses averaged over the 4 phases, or the phase giving the
+    largest small-grating response. The size series (1 cyc/deg) has no 1 deg size, so the readings are (a) large = the 6.25 deg
     size-series grating at the preferred orientation, small = the 1 deg orientation or spatial
     frequency series grating at the preferred orientation and spatial frequency; (b) both from
     the size series at the preferred orientation, small = the size nearest 1 deg (0.89 or 1.44
@@ -159,10 +160,10 @@ claims:
   depends_on:
   - fig1c-nmr
   criterion: Significance at p < 0.05 (Figure 1c legend). The per-case test is not named. Under
-    the Methods' rule (bootstrap t-tests, 25,000 samples, on logarithms) the readings are (a) an
-    unpaired two-sided bootstrap t-test of the log trial responses, image pair against preferred
-    grating pair, on the log of the trial-resampled MR ratio; (b) a bootstrap of trials giving a
-    95% interval of log NMR that excludes 0. Reproduced when, under one reading, both numbers are
+    the Methods' rule (bootstrap t-tests, 25,000 samples, on logarithms) the readings are (a) a
+    two-sided bootstrap t-test of log NMR against 0, resampling the trials of each of the four
+    responses (image small and large, grating small and large); (b) a bootstrap of trials giving
+    a 95% interval of log NMR that excludes 0. Reproduced when, under one reading, both numbers are
     within tolerance (the fraction capped at 1).
 - id: sel-126-modulated
   statement: Of the 207 neurons, 126 show evidence of surround modulation with natural images,
@@ -221,11 +222,16 @@ claims:
     L_null) averaged over held-out pairs, then over the 126 neurons. Open, and each run (a)
     variance proportional to the mean with the factor fit, or (b) variance equal to the mean;
     oracle (c) the Gaussian log-likelihood with the observed image means as predictions, or (d)
-    that likelihood corrected for the sampling error of the means. How the dominant RF
-    orientation is found and the surround filter distance (proportional to RF size, slight
-    overlap) are not given numerically; a standard choice (the orientation with the largest
-    quadrature energy among the four, and a distance of one filter diameter) is used and
-    recorded. Reproduced when a reading gives a mean within tolerance.
+    that likelihood corrected for the sampling error of the means. Which held-out responses are
+    scored is open; the Results speak of predicting responses to large images and the Methods
+    hold out a pair of large and small images, so the readings are (e) the held-out large image
+    only and (f) both held-out images. How the dominant RF orientation is found is not given; a
+    standard choice (the orientation with the largest quadrature energy among the four) is used
+    and recorded. The surround filter distance is not given numerically; the Methods fix it as
+    proportional to RF size, with slight overlap with the RF and a surround extent 2 to 3 times
+    the RF's, which allows centre distances between 0.5 and just under 1 filter diameter; 0.75
+    diameter is used and 0.5 and 0.9 are run as variants. Reproduced when a reading gives a mean
+    within tolerance.
 - id: fig3a-surround-drive
   statement: Images giving the strongest surround drive suppress only slightly more than those
     giving the weakest (mean MR 0.53 against 0.62, p < 0.0001), and images one SD above against
@@ -369,21 +375,24 @@ claims:
     value: 0.62
     tolerance: 0.062
   - quantity: mean MR, heterogeneous, strong drive
-    value: 0.68
-    tolerance: 0.068
-  - quantity: mean MR, heterogeneous, weak drive
     value: 0.58
     tolerance: 0.058
+  - quantity: mean MR, heterogeneous, weak drive
+    value: 0.68
+    tolerance: 0.068
   depends_on:
   - fig3a-surround-drive
   - fig6a-homogeneous-more-suppressive
-  criterion: Strong against weak drive within each class, as in fig3a-surround-drive. The order of
-    "0.68 vs. 0.58" is read as strong then weak, as in the sentence before; the other order is
+  criterion: Strong against weak drive within each class, as in fig3a-surround-drive. The
+    reporting checklist (Fig. 3b) names the test for all three pairs, p < 4 x 10^-5, p < 4 x
+    10^-5 and p = 0.002, as a bootstrap paired t-test "for modulation ratio at high surround
+    drive smaller than at low surround drive". A one-sided p = 0.002 in that direction requires
+    the strong-drive MR to be the smaller, so "0.68 vs. 0.58" for heterogeneous images is read
+    as weak then strong (strong 0.58, weak 0.68); the text's order (strong 0.68, weak 0.58) is
     shown as a variant. Whether the split is made within each class or over all images is open;
-    both are run, with each split of fig3a-surround-drive. The direction of the one-sided test
-    for heterogeneous images is not stated; the side the means point to is used and recorded.
-    Reproduced when, under a reading, the four means are within tolerance and both tests give
-    p within an order of magnitude of the reported values or below.
+    both are run, with each split of fig3a-surround-drive. Reproduced when, under a reading, the
+    four means are within tolerance and both one-sided tests (strong below weak) give p within
+    an order of magnitude of the reported values or below.
 - id: fig5b-flexible-better
   statement: The flexible normalization model, which mutes the surround for images inferred
     heterogeneous, improves cross-validated prediction quality by 32% over the standard model
@@ -744,7 +753,10 @@ claims:
     is the numerator of eq. (1); the seven variants are those of the Supplementary Figure 1 legend
     (narrow ori and sf; narrow ori, broad sf; broad ori, narrow sf; broad ori and sf;
     location-based gains; Lp norm; free exponents), fit and cross-validated as in
-    fig2-standard-model. Reproduced when the center model's mean is within tolerance and the
+    fig2-standard-model. The location-based gains (ends, sides, diagonals) and the replaced
+    surround term are equations lost from the extracted text; they are read as three free gains
+    multiplying the energies of the three location groups, and this reading is recorded.
+    Reproduced when the center model's mean is within tolerance and the
     flexible model beats the standard at p < 0.0001 in at least the main and four filter
     variants; partially reproduced when the center model holds and the flexible model wins in
     most variants.
@@ -832,8 +844,10 @@ claims:
   - quantity: MR, natural images
     value: 0.34
     tolerance: 0.034
-  criterion: From the added experiment of Supplementary Figure 5 (10 white noise images and 10
-    natural images with phase-scrambled surround, each at 6.7 deg and windowed to 1 deg). MR as
+  criterion: From the added experiment of Supplementary Figure 5 (10 white noise images, at 6.7
+    deg and windowed to 1 deg; and the 10 experimental images most often inferred homogeneous,
+    with and without a phase-scrambled surround, whose large size the legend does not give, read
+    as the large size used in that animal). MR as
     in fig1-mean-mr, geometric mean over neurons; tests on log MR. Reproduced when the four
     means are within tolerance and both tests give p < 0.0001; not tested if the experiment is
     not in the dataset.
@@ -857,11 +871,32 @@ claims:
     which the strength of the surround is gated by the product of RF and surround filter outputs
     divided by their sum
   data: elsewhere
-  where: natural image database of the Schwartz lab, http://neuroscience.aecom.yu.edu/labs/schwartzlab/code/standard.zip
-    (named in Supplementary Modeling 1)
-  criterion: A property of the trained MGSM alone, with no recordings. The MGSM is trained by EM
-    on patches of the named database with a neuron's filters; the map of the posterior over
-    center and surround energies is compared with the heuristic's map. The paper gives no
-    number for the agreement; reproduced when the two maps' 0.5 contours separate the same
-    regions for most of the plane, judged by the fraction of grid points classified alike
-    (above 0.9 is read as reasonable, a threshold recorded as chosen here).
+  where: no data; an analytic computation from Supplementary Modeling 2 (Eq. S8), with no
+    recordings and no images
+  criterion: A property of the MGSM posterior alone, computed in Supplementary Modeling 2 for the
+    simplified case of identity (diagonal) covariances and equal prior probabilities of
+    homogeneous and heterogeneous images, with 16 filters (8 quadrature pairs) in the center and
+    16 in the surround (Supplementary Figure 4a); no trained MGSM and no recordings enter. The
+    posterior map over center and surround energies from Eq. S8 is compared with the map of the
+    heuristic S (product of the energies over their sum, with exponents). The exponents and the
+    condition on them are equations lost from the extracted text, so they are open; exponents
+    are searched as the paper did ("We searched manually"), and the values used are recorded.
+    The paper gives no number for the agreement; reproduced when the two maps' 0.5 contours
+    separate the same regions for most of the plane, judged by the fraction of grid points
+    classified alike (above 0.9 is read as reasonable, a threshold recorded as chosen here).
+checks:
+- date: 2026-12-13
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - fig3b-drive-within-class. The reporting checklist (Fig. 3b) names the test for all three pairs as a one-sided bootstrap paired t-test of MR at high drive smaller than at low drive, with p = 0.002 for heterogeneous images; that p requires the strong-drive MR to be the smaller, so the heterogeneous expected values were swapped (strong 0.58, weak 0.68), the text's order kept as a variant, and the claim that the test's direction is not stated was removed.
+  - fig2-standard-model. The surround distance of one filter diameter contradicted the Methods (slight overlap with the RF, surround extent 2 to 3 times the RF), which allow 0.5 to just under 1 diameter; now 0.75 with 0.5 and 0.9 as variants. Added the open choice of which held-out responses are scored (large image only, as the Results say, or the held-out pair, as the Methods hold out), which the readings of fig5b-flexible-better and the claims depending on it inherit.
+  - supp-modeling-heuristic. Supplementary Modeling 2 computes the Supplementary Figure 4 map from Eq. S8 with identity covariances, equal priors and 16 center and 16 surround filters, not from an MGSM trained on the image database; criterion rewritten, and where no longer names the database, since the claim uses no data. The exponents of the heuristic and their condition are equations lost from the text and are named as open.
+  - fig1b-grating-correlation. Averaging the grating responses over the 4 phases was asserted without a source; now named as open, with the preferred phase as the other reading.
+  - fig1c-significant-weaker. Reading (a) of the per-case test was garbled (an unpaired test of trial responses applied to a ratio); restated as a two-sided bootstrap test of log NMR against 0 with the trials of the four responses resampled.
+  - supp-fig1-center-model. The location-based variant's gains are equations lost from the extracted text; named as open, read as three free gains per location group.
+  - supp-fig5-noise-and-scrambling. The criterion gave 6.7 deg for the phase-scrambled images, which the legend does not state; now says so, and names the images as the 10 most often inferred homogeneous (legend).
+  - Open. Every homogeneity claim (fig3b, fig5b, fig6, fig7, homogeneity-beats-drive, supp-table1, supp-fig2, supp-fig3) rests, in the paper, on an MGSM trained on the outside Schwartz lab image database, yet only supp-fig7-grating-filters is marked with_inputs; whether the others should be is not settled here (the dataset description says the deposit holds the per-image posteriors, P_HOMOG, which is for the author to confirm).
+  - Open. The inclusion test that selects the 126 neurons, the per-case test of fig1c, the significance threshold of figs 6b and 7e, and the inclusion rule of supp-fig7 (an equation lost from the text) remain unstated in the paper; the readings named in the criteria stand.
+  - Checked and unchanged. All quotes, p-values and intervals (checker, 0 problems); the Supplementary Table 1 values; the checklist's n and tests for Figs 1b to 7e (p = 6 x 10^-11 for Fig. 1b, within the recorded p < 0.0001); the main findings each have a claim, and none comes from outside the paper.
