@@ -236,7 +236,10 @@ claims:
     test of dSPN against iSPN at 0.05. "Relative amplitude" is not defined; the readings are (a)
     the slow amplitude as a fraction of the sum of the two absolute amplitudes, (b) the ratio of
     slow to fast absolute amplitude, both from the Figure 2 fits. They rank cells the same way, so
-    the test gives one result. Reproduced when p >= 0.05; not reproduced when p < 0.05.
+    the test gives one result. Reproduced when p >= 0.05; not reproduced when p < 0.05. Figure 2
+    graphs.R (stats_summary1) tests each component's absolute amplitude, dSPN against iSPN,
+    Holm-adjusted; the Discussion sets relative against absolute amplitude, so these tests are
+    shown as a variant and do not decide the claim.
 - id: fig3d-delta-kd-reduces-charge
   statement: GABA-A delta subunit knockdown in the striatum reduced the total charge transfer of
     the ChI-evoked PSC in SPNs.
@@ -278,6 +281,7 @@ claims:
     test: Wilcoxon rank-sum test
     statistic: W = 23
     p: 0.26985
+    corrected: Holm
     n: 7 control and 10 knockdown cells
   - about: slow component charge transfer, control against knockdown
     test: Wilcoxon rank-sum test
@@ -445,7 +449,8 @@ claims:
     unit: ms
   criterion: From the Figure 5d simulations, the window is the span of Delta t with fewer somatic
     spikes than glutamate alone (three spikes, Results). Reproduced when the control window is
-    within tolerance and, with M1 modulation, no Delta t gives fewer spikes than glutamate alone.
+    within tolerance and, with M1 modulation, no Delta t gives fewer spikes than glutamate alone
+    with M1 modulation.
 - id: figs3-gaba-synapse-threshold
   statement: In the model iSPN the GABAergic PSP grew and somatic impedance fell with the number of
     fast GABAergic synapses; spike inhibition began at about 20 synapses, and M1 modulation removed
@@ -498,9 +503,26 @@ claims:
   where: GitHub vernonclarke/msNEURON_Belal2026 at commit 003dbfe8c3abc06c1f49f6d1afd431094dd4bfd4
     (Zenodo doi:10.5281/zenodo.20705696); simulations listed for Figure S4 in "figure map.json"
   criterion: The simulations are deterministic, so "not significantly" has no test. From the Figure
-    S4d simulations, reproduced when the dendritic PSP ratio curves with and without M1 modulation
+    S4d simulations, reproduced when, in control, the dendritic PSP ratio (to glutamate alone)
+    exceeds 1 for some positive Delta t (GABA first), the dendritic PSP ratio curves with and without M1 modulation
     differ by less than 10% of the control ratio at every Delta t and neither condition gives a
     dendritic spike; the 10% bound is the registry's default tolerance, not the paper's.
+- id: figs4ef-dspn-fast-gaba-suprathreshold
+  statement: In the model dSPN with suprathreshold glutamatergic input (15 inputs at each of four
+    sites), fast GABAergic input reduced somatic spike output, and M1 modulation (Kv7 only) had
+    only a modest effect on it.
+  source: Results, ChI engagement of GIs modulates SPN dendritic integration, paragraph 8; Figure
+    S4e-f legend
+  quote: The dSPN simulations yielded very similar results for subthreshold and suprathreshold
+    glutamatergic inputs
+  data: elsewhere
+  where: GitHub vernonclarke/msNEURON_Belal2026 at commit 003dbfe8c3abc06c1f49f6d1afd431094dd4bfd4
+    (Zenodo doi:10.5281/zenodo.20705696); simulations listed for Figure S4 in "figure map.json"
+  criterion: From the Figure S4f simulations (40 fast synapses, 40 nS). Reproduced when, in
+    control, some Delta t gives fewer somatic spikes than glutamate alone, and with M1 modulation
+    the suppression remains (some Delta t gives fewer spikes than glutamate alone with M1
+    modulation). "Only modest effects" is not quantified in the paper; the change in the minimum
+    spike count with M1 modulation is reported.
 - id: fig6-dspn-slow-gaba
   statement: In the model dSPN, slow GABAergic input enhanced trailing subthreshold glutamatergic
     input without a notable effect of M1 modulation, and inhibited suprathreshold spiking most when
@@ -653,7 +675,9 @@ claims:
     contacts (Methods; whether contacts with both paws count in the denominator is open, readings
     with and without them). Reproduced when, under one reading, the scores of the lesioned mice
     whose recordings enter Figures 9 to 11 lie in the interval, "typically" read as at least
-    three quarters of them.
+    three quarters of them (the registry's reading; the paper gives no share). The second part of
+    the statement, profound TH loss in mice below 30%, rests on an example section (Figure 9b) and
+    is tested only if the dandiset holds TH images, as in fig8a-mcipark-th-loss.
 - id: fig9e-6ohda-chi-psc-amplitude-reduced
   statement: After 6-OHDA lesion, ChI stimulation evoked much smaller GABAergic PSCs in both dSPNs
     and iSPNs.
@@ -713,10 +737,11 @@ claims:
     paper thus gives no test of the components. The test is the one Figure 9 graphs.R runs
     (stats_summary1) - fast and slow fitted amplitudes, two-sided Wilcoxon rank-sum, control
     against 6-OHDA within each cell type, Holm-adjusted over the four unpaired tests per component
-    (Figure 9 additional statistics.csv). Reproduced when all four (two components, two cell types)
-    are significant with 6-OHDA smaller; partially reproduced when the components are smaller in
-    one cell type only or one component in both. The component charge transfers, which the same
-    script tests, are shown as a variant.
+    (Figure 9 additional statistics.csv). The Results say smaller, not significantly smaller, so
+    the claim is judged on direction with the test shown. Reproduced when the 6-OHDA median is
+    lower for both components in both cell types; not reproduced when any median is higher. Each
+    test's adjusted p is reported with the outcome. The component charge transfers, which the same script tests, are shown as a
+    variant.
 - id: fig9h-6ohda-kinetics-unchanged
   statement: The decay kinetics of the ChI-evoked PSC components were not discernibly changed by
     6-OHDA lesion.
@@ -824,7 +849,8 @@ claims:
 - id: fig10g-npy-components-unchanged
   statement: After 6-OHDA lesion, the fast (largely LTSI) and slow (NGFI) components of NPY
     interneuron-evoked PSCs were similar in amplitude and charge transfer to controls.
-  source: Results, Coupling of GIs to SPNs was not altered in PD models, paragraph 1; Figure 10g
+  source: Results, Coupling of GIs to SPNs was not altered in PD models, paragraph 1 (cites Fig.
+    10c-f); Figure 10g
   quote: Both the fast component, which was largely attributable to LTSIs, and the slow component,
     which was NGFI-dependent, were similar in amplitude and charge transfer
   criterion: A claim of absence; the paper prints no test for the components. The test is the one
@@ -899,8 +925,11 @@ claims:
   criterion: The paper gives no test. Readings, (a) the relative reduction (fixed effect divided by
     the control-side mean) in TH cells is within a factor of two of that in NDNF cells, (b) in a
     combined robust mixed model of both cell types with a group by cell type interaction, fitted
-    and bootstrapped as in RNAscope_analysis.R, the interaction is not significant at 0.05.
-    Reproduced when both readings hold; partially reproduced when one does.
+    and bootstrapped as in RNAscope_analysis.R, the interaction is not significant at 0.05. The
+    factor of two and the combined model are the registry's readings; the paper names neither.
+    Reproduced when both readings hold and not reproduced when neither does; when they differ,
+    the author adopts the reading the paper best supports, as an assumption (protocol, Reader,
+    step 3).
 - id: fig11f-ngfi-chi-charge-reduced-amplitude-not
   statement: In NGFIs, ChI-evoked PSCs after 6-OHDA lesion had a significantly smaller total charge
     transfer but no significant reduction in peak amplitude.
@@ -937,3 +966,24 @@ claims:
     the SPN analyses with the analyse_PSC function. The test is the paper's between-group test, a
     two-sided Wilcoxon rank-sum, control against 6-OHDA. Reproduced when, under a reading, the
     6-OHDA cells decay faster with p < 0.05; the outcome rests on the reading.
+checks:
+- date: 2026-12-13
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - fig3e-delta-kd-slow-not-fast, statistics - marked the fast component p (0.26985) as Holm-corrected. Figure 3 statistics.csv shows it is the adjusted value of the same call as the slow test, and the Methods say adjusted values are reported throughout.
+  - disc-relative-amplitudes-similar, criterion - named the per-component dSPN against iSPN amplitude tests that Figure 2 graphs.R runs as a variant. The Discussion contrasts relative with absolute amplitudes, so they do not decide the claim.
+  - fig5d-fast-gaba-suppresses-spikes, criterion - the M1 comparison is now with glutamate alone under M1 modulation. The control count of three spikes does not apply to the modulated cell.
+  - figs4-dspn-m1-no-effect-fast, criterion - added a check that fast GABA boosts the subthreshold response (ratio above 1 at some positive Delta t). The statement claims this and the criterion did not test it.
+  - fig9-cylinder-test-lesion, criterion - marked the three-quarters reading of "typically" as the registry's. Also noted that the TH-loss part of the statement rests on an example section and is tested only if TH images are deposited.
+  - fig9g-6ohda-both-components-smaller, criterion - judged on direction (all four medians lower) with the Holm-adjusted tests from Figure 9 graphs.R reported. The old criterion required four significant tests, but the Results say only "smaller", with no significance and no printed test. The code's own table (Figure 9 additional statistics.csv) gives adjusted p = 0.052 for the iSPN fast amplitude, so the old criterion asked more than the paper claims.
+  - fig10g-npy-components-unchanged, source - added that the Results sentence cites Fig. 10c-f. The scatter of panel g shows the components.
+  - figs6-beta2-reduction-similar-th-ndnf, criterion - replaced "partially reproduced when one reading holds" with the protocol's rule for readings that disagree. Also marked the factor of two and the combined model as the registry's readings.
+  - figs4ef-dspn-fast-gaba-suprathreshold - new claim. The suprathreshold dSPN result of Figure S4e-f (Results paragraph 8) had no claim.
+  - Open - the Results cite Fig. 9c-g, 9h and 9i, but the legends have panels a-h. The claims follow the legends, and the mismatch is recorded in fig9f and fig9g.
+  - Open - the Methods sentence on the sign of Delta t, and the Figure 5f parenthesis, contradict the formula Delta t = t GLUT - t GABA. The header note and fig5ef-slow-gaba-suppresses-more handle this, and the formula is used.
+  - Open - the thresholds the paper does not give are named as readings, "several fold" (2 or 3-fold), "order of magnitude" (5 to 20), "within a few seconds" (10% of peak or 2 SD within 5 s), "virtually gone" (below 10%), and the 10% bound in figs4. The outcomes of fig4cd-m1-enhances-fast-gaba-window, fig4ef-slow-gaba-broad-window, disc-fast-slow-decay-order-of-magnitude, fig7b-ach-transient-time-course, fig8a-mcipark-th-loss and figs4-dspn-m1-no-effect-fast rest on these readings.
+  - Open - the Discussion says delta knockdown also reduced the slow NGFI-evoked current. The paper shows no such experiment, so no claim was written.
+  - Open - the "similar in kinetics" part of the Figure 7 result, and the S2 result that M1 modulation gives somatic spikes with about 12 glutamatergic synapses, have no criterion. Both are minor.
+  - Checked against the analysis code at ff4ef821 (statistics tables, MCwilcox calls in each graphs.R, Figure 7 and RNAscope bootstrap scripts, peak and charge functions). The header's account of the code holds.
