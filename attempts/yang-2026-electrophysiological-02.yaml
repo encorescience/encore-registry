@@ -492,6 +492,19 @@ findings:
     them.
   notebook: reproduce_yang_2026.ipynb
   output: sanity
+- kind: other
+  about: data
+  severity: minor
+  found: on_prompt
+  statement: 8983 of 71466 long square-step sweeps (12.6%) and 5139 of 14602 ramp sweeps (35.2%), in 3823
+    files, stop recording before their stimulus ends, and the rest of the series is filled with exact zeros,
+    not NaN, so the voltage reads 0 mV for the rest of the stimulus (by the median 84% of a step and 92% of
+    a ramp). Most are X1PS_SubThresh (4570), X3LP_Rheo (2622) and X4PS_SupraThresh (1725) steps, and
+    C1RP25PR1S141203 (2741 of its 3003 sweeps) and X7Ramp (2398) ramps. Nothing in the files marks where the
+    recording ends, and a threshold spike detector reads the jump from the membrane potential to 0 mV as a
+    spike. The zeros are evident from the values.
+  notebook: earlier_findings.ipynb
+  output: finding-earlier-3
 verifications:
 - date: '2026-12-13'
   kind: agent
@@ -912,3 +925,128 @@ verifications:
     response: Severity kept. The statement now says the 11 sweeps read have the same baselines and that no
       other pair shares a sweep's summary values, the check cell 5 makes. The pinned version is the dandiset's
       only published version (notebook header), so there is no other version to give.
+reconciliation:
+  earlier: yang-2026-electrophysiological-01
+  date: '2026-12-13'
+  blind: true
+  findings:
+  - finding: 1
+    status: still_present
+    now: 1
+    note: Finding 1 names the same two files (sessions 680897463 and 680563483) with identical sweeps and the
+      same two genotypes, Vip-IRES-Cre against Ndnf-IRES2-dgCre with Slc32a1-IRES2-FlpO, and adds that they
+      share a session start time. Both attempts leave the pair out of the line analyses.
+  - finding: 2
+    status: still_present
+    now: 3
+    note: Finding 3 reports the same missing driver-line field and the same genotype counts, 994 cells with
+      both a Cre and a FlpO and 213 Sncg-IRES2-FlpO cells without a Cre. The earlier attempt counted 284
+      cells with a Flp allele only, this one 289 without a Cre.
+  - finding: 3
+    status: still_present
+    now: 12
+    note: In earlier_findings.ipynb (cell finding-earlier-3) the voltage ends in exact zeros before 50 ms
+      after the step in 8987 of 71466 long square sweeps (12.6%, against 13%) and within 0.5 s of the ramp
+      onset in 2393 of 14602 ramp sweeps (16.4%, against 16%), the earlier attempt's own checks. Finding 2
+      of this attempt reports only the 129 traces that are zero throughout, so this one was added as finding
+      12.
+  - finding: 4
+    status: not_checked
+    note: A check that passed (severity none), not a problem, so there is nothing to be fixed or still present,
+      and pilot-20 no longer records such a check as a finding. Its checks were run again and still pass in
+      earlier_findings.ipynb (cell finding-earlier-4), with every sweep in volts at a conversion of 0.001,
+      85941 sweeps at 50 kHz and 127 at 200 kHz, a fitted ramp slope of 25.0 pA/s, and a mean voltage change
+      of -9.3 mV for negative and +17.98 mV for positive steps 5 to 25 ms after onset, 0.0 mV before it.
+  - finding: 5
+    status: still_present
+    now: 4
+    note: Finding 4 reports the same two stimulus sets with the same counts, 1837 files with C1-named
+      stimuli and 2597 with X-named ones, and that X5SP_Search_DA_0 is only in the newer files. The earlier
+      attempt recorded it as a check rated none, this one as a minor finding.
+  - finding: 6
+    status: still_present
+    now: 5
+    note: Finding 5 asks the same question of the paper, which stimulus descriptions form the long-pulse set
+      and which cells enter each PCA, and also finds no reading that gives about 2270 long-pulse cells (3276
+      with all long square families in both attempts).
+  - finding: 7
+    status: still_present
+    now: 6
+    note: Finding 6 reports that spike detection is not described, with outcomes that change between a 20
+      V/s dV/dt threshold and a 0 mV crossing. The other parts of the earlier finding, the undefined features
+      and the fast-response window, are in finding 8.
+  - finding: 8
+    status: still_present
+    now: 9
+    note: Finding 9 reports the same unspecified balanced resampling (cells per line, iterations, exclusion
+      rule), feature set and number of PCs. The earlier finding also asked about the null and the stars of
+      Figure 5C, which finding 9 does not repeat.
+  - finding: 9
+    status: still_present
+    now: 7
+    note: Finding 7 reports the same missing inclusion rule, the 9 and 11 largest lines, and the same gap,
+      no single minimum cell count (147 to 156 cells, and 80 to 91 for the brief pulse) gives both sets.
+  - finding: 10
+    status: still_present
+    now: 10
+    note: Finding 10 reports the same 7 shared lines printed in Figure 1D against the 8 the named lines and
+      the data give. The two other parts of the earlier finding, the ramp circle of Figure 1D labelled Short
+      pulse and the 9 lines in the Figure 4B legend, are in the figures of the same paper and are not repeated
+      by this attempt.
+  outcomes:
+  - claim: fig2d-longpulse-loadings
+    earlier: reproduced
+    cause: error
+    error_in: this
+    note: patchseq.long_cell, used by the cell claim:fig2d-longpulse-loadings through long_geo, takes rates,
+      counts and response fractions over every QC-passed step, the hyperpolarizing ones (34%) included, and
+      over the 8614 steps whose voltage stops inside the step and reads 0 mV after it (finding 12), each of
+      which counts as spiking; the earlier attempt used depolarizing steps only and cut each trace where it
+      ends. Without those sweeps, this attempt's own code and main reading without command bins give PC2 7 of
+      8 with the stated signs and PC1 5 of 8 (spiking and subthreshold fraction 9th and 10th, 0.236 against
+      0.251), against 1 and 4 of 8 in the recorded main reading and 6 and 7 of 8 in the earlier attempt,
+      so whether PC1 also holds rests on how the response fractions are defined.
+    confidence: medium
+  - claim: fig2e-longpulse-pc2-pvalb-high-vip-low
+    earlier: reproduced
+    cause: error
+    error_in: this
+    note: The same two sets of sweeps in patchseq.long_cell. Without the hyperpolarizing steps and the steps
+      whose voltage stops inside the step, this attempt's own code puts Pvalb highest and Vip lowest on PC2,
+      by the median and the mean, in the readings without command bins (dV/dt and 0 mV, median imputation), as the earlier
+      attempt found (Pvalb 2.26, Vip -1.04), and either change alone does the same; with command bins Sncg
+      stays lowest in both attempts. 8932 of the 8983 steps cut inside the step are in X-named files, which
+      may be part of the split between protocol versions this attempt reports on PC2.
+    supports: reproduced
+    confidence: high
+  - claim: fig3a-ramp-variance
+    earlier: reproduced
+    cause: error
+    error_in: this
+    note: patchseq.ramp_sweep reads the ramp features over the whole command, and in 5060 of the 14480
+      QC-passed ramp sweeps (91% of C1RP25PR1S) the voltage stops before the command does and reads 0 mV for
+      the rest (finding 12), so the jump counts as a spike, the rate is divided by time with no recording and
+      the peak and mean include the zeros. With the command cut where the voltage ends, this attempt's own
+      code gives 36.0%, 20.5% and 84.7% for reading (b), dV/dt, median, kept lines, all within tolerance and
+      close to the earlier 36.2, 21.1 and 85.4, against the recorded 30.3, 18.0 and 83.2.
+    supports: reproduced
+    confidence: high
+  - claim: fig3d-ramp-loadings
+    earlier: reproduced
+    cause: error
+    error_in: this
+    note: The same zero-filled ramp sweeps in patchseq.ramp_sweep. With the command cut where the voltage
+      ends, set (a), dV/dt, median, kept lines has the 4 recruitment and latency features as the 4 largest
+      PC1 loadings (PC1 60.7%, as in the earlier attempt) and the 4 rate and count features as the 4 largest
+      of PC2, opposite in sign to recruitment and latency, so both PCs hold; with 0 mV detection PC2 fails,
+      as the earlier attempt also found.
+    supports: reproduced
+    confidence: high
+  protocol: yang-2026-electrophysiological-01 was made under pilot-18 and yang-2026-electrophysiological-02
+    under pilot-20. docs/pilot-notes.md has no section after pilot-14, so the changes are read from
+    docs/protocol.md. Pilot-19 asked each finding about the data for the notebook cell that shows it and the
+    versions it was seen in, so the data findings of this attempt give a notebook and output where the
+    earlier ones give none. Pilot-20 stopped recording checks that passed as findings rated none, so this
+    attempt has no counterpart of the earlier finding 4, and reports what the earlier finding 5 (also rated
+    none) described as a minor finding. Neither change touches a criterion or how a claim is tested, and none
+    of the four differences in outcome comes from them.
