@@ -1,28 +1,26 @@
-Round 2 is done: no outcome changed, nothing is proposed for a third round, and the corrections are recorded under `verifications` in the attempt record. The entry ran twice with `tools/entry.py all`, and both runs passed (about 55 minutes each). The numbers were identical in both runs, and `entry.py check` reports 0 errors.
+I've addressed every point in the round-2 report. The final run used the required command, with a longer time limit (`--max-minutes 75 --timeout 4800`), because the previous run took 59 of the default 60 minutes. It passed in 47.6 minutes; a later `all` with the default limits reused that run and passed, and `check` reports 0 errors. Nothing is committed.
 
-**Outcomes.** The verifier agreed with all 30 (21 reproduced, 2 partially reproduced, 7 blocked), and they stay as they are.
+**Outcomes.** None changed: 25 reproduced, 4 partially reproduced, 1 blocked. I propose one change for round 3: **join-link** to reproduced, written under `proposed` on that outcome.
 
-**What I corrected or added, point by point from the report:**
-- **Split-half range (cell 36):** now 0.1071 to 0.1107.
-- **A_t, table2 and ttype-beyond-cre (cells 41, 42, 45, the notes and finding 6):**
-  - I removed the claim that the machine's sort causes the offset, and the wrong note about the first version's numbers. "Equals" is now "within 0.0005".
-  - I added a variant that ranks ties with a stable sort. It moves A_t by at most 0.0021 and A_t minus its null mean by at most 0.0003, much less than the 0.016 gap to the paper's printed values. The record now says what causes that gap is not shown.
-  - The values moved slightly in this run, whose CPU has AVX-512 where the previous run's did not (A_t is now 0.0337, 0.0278, 0.0137), so I updated `measured` and the notes. The notes mention the comparison with the previous run as one made outside the notebook.
-  - Finding 7 has no text about machines, so I left it alone.
-- **Sst-IRES-Cre (cell 51 and notes):** now two Cre lines of the join with the Ai14 and Ai167 reporters, which the files' genotypes count as one driver. The count of lines with p < 0.05 now matches this run's output: 11 of 15. It was 12 in the previous run.
-- **join-link quote (cell 10):** now the claims file's exact statement, with "genotype".
-- **Summary and README:**
-  - I took out the wrong 78-minute and "45 to 78 minutes" figures; the text now points at the times the notebook prints.
-  - "One cell each" now says two files hold the same recording.
-  - The README and the entry description no longer call all 4,435 cells interneurons.
-  - `runtime_minutes` is now 55.
-- **NeMO server answers:** corrected to what each run printed: three 502 errors in the earlier run, then one 502 and two time-outs in this revision's final run.
-- **Critical finding 1:** cell 9 now prints the duplicated pair's feature count: 94 IPFX features in each file, all equal. The finding now says 94 (it said 93). The verifier agreed it is critical, and that is recorded under the round's `findings`.
-- **Round-1 reasons:** I added the verifier's problems 6 and 8, which it noted appear in no reason, to the join-link and fig1b reasons.
+**The verifier's main open point: the 83 extra long-pulse cells.**
+- 82 of these cells are the ones that have coarse long squares (stimulus code C1LSCOARSE). No cell in the paper's join long-pulse set has any.
+- IPFX's long-square analysis needs a subthreshold minimum. The paper's split-half script, and this attempt, give it -100 pA when the file has no stimulus amplitude. Called with none, as IPFX's `extract_data_set_features` calls it, the analysis fails on all 83 cells that have coarse long squares, because no file's sweep table gives a stimulus amplitude.
+- The notebook now also runs that default call as a variant. Leaving out those cells, long-pulse membership agrees with the join for 99.98% of rows, above the criterion's 99%. The long-pulse space then holds exactly the paper's 4,344 cells, with its overlaps (4,054, 4,336, 4,049) and its 4,183 t-typed cells.
+- Under this reading, table1-phenotype-spaces, cohort-label-join and split-half-reliability keep their outcomes. Long-pulse k80 stays 10 against the paper's 11, so the IPFX-version question remains in finding 4.
+- The analyses of the other claims were not re-run without these cells (1.9% of the long-pulse cells). Their records say so.
+
+**Other changes:**
+- **cohort-label-join:** set `assumed: true` and added the sweep-filter deviation. Under the literal filter the long-pulse space would hold at most 3,746 cells, below the 3,765 the tolerance allows.
+- **split-half-reliability:** added split counts by group and a same-pool variant. The paper's split script runs on every file, and its same-pool counts that involve long-pulse are 80 and 81 below this attempt's, so its 3,598 split cells can include these extra cells too. In the variant every value stays within tolerance.
+- **ttype-beyond-cre:** printed the permutation p of the residual eta squared. It is 0.0099 in long-pulse and ramp, but 0.0198 in brief-pulse, where one shuffle (0.1291) exceeds it. The text now says the brief-pulse value is less clearly detectable.
+- **Text fixes:**
+  - The README sentence about the partial outcomes now fits join-link.
+  - The runtime is now 48 minutes, and the notebook prints the CPU count (4).
+  - Finding 2's denominators are now 1,958 of 4,427 cells and 1,960 of 4,431 files.
+  - Finding 4's question 4 now reflects the coarse-long-square explanation.
+- **New finding 5** (`selection_undocumented`, about the paper): the paper's long-pulse group leaves out the cells with coarse long squares without saying so. Its split-half script treats those cells differently from the phenotype spaces.
+- **Round-2 record:** added under `verifications`, with all 30 claims agreed. Finding 1 is agreed as critical and kept.
 
 **Not done:**
-- No question went to a reader, because the verifier found no place where the claims file misreads the paper.
-- The seven transcriptomic claims stay blocked: the NeMO server still did not answer.
-- The cause of the gap between the code's own draws on the paper's scores and the paper's printed A_t is still unexplained.
-
-Nothing is committed. The untracked dotfiles and the `scripts` folder in the checkout are not mine, and I left them alone.
+- I did not run the IPFX version of the Allen pipeline. The locked environment holds one IPFX version, the paper names none, and the explanation above does not depend on it.
+- I added no questions to `questions/yang-2026-flexible.yaml`, because the verifier reported no place where the claims file misreads the paper.

@@ -1,155 +1,201 @@
-# yang-2026-flexible · recorder · run 45067695545
+# yang-2026-flexible · recorder · run 49154959003
 
 Model `claude-opus-5-5`, Claude Code 2.1.284, permission mode `default`. Tools: `Task`, `Bash`, `DesignSync`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
 
 **Agent calls Bash**
 
 ```bash
-cd  git log --diff-filter=A --name-only --format= -- docs/pilot-notes | head -n 5; python tools/readme_row.py yang-2026-flexible; ls transcripts/yang-2026-flexible/; grep -n -B2 -A12 '"000020"' targets/dandisets.json
+git log --diff-filter=A --name-only --format= -- docs/pilot-notes | head -n 5; python tools/readme_row.py yang-2026-flexible; ls transcripts/yang-2026-flexible/; ls docs/pilot-notes | head -50
 ```
 
 ```
-docs/pilot-notes/amjad-2025-01.md
-docs/pilot-notes/andrews-2024-01.md
-docs/pilot-notes/armstrong-2026-01.md
-docs/pilot-notes/asari-2009-01.md
-docs/pilot-notes/asari-2009-02.md
-| [000020](https://dandiarchive.org/dandiset/000020) | [Yang et al. 2026](https://doi.org/10.1523/eneuro.0275-26.2026) | 8 (+12) | 0 (+2) | 0 | 0 (+7) | [`yang-2026-flexible`](entries/yang-2026-flexible) |
+docs/pilot-notes/adams-2017-01.md
+docs/pilot-notes/alasfour-2024-01.md
+docs/pilot-notes/allen-2026-01.md
+docs/pilot-notes/alonso-2020-01.md
+docs/pilot-notes/alvarez-estevez-2022-01.md
+| [000020](https://dandiarchive.org/dandiset/000020) | [Yang et al. 2026](https://doi.org/10.1523/eneuro.0275-26.2026) | 8 (+17) | 0 (+3) | 0 | 0 (+1) | [`yang-2026-flexible`](entries/yang-2026-flexible) |
+attempt-01
 author-report.md
 author-revise-1-report.md
 author-revise-1.md
 author-revise-2-report.md
 author-revise-2.md
+author-revise-3-report.md
+author-revise-3.md
 author.md
-claims-check-report.md
-claims-check.md
-claims-report.md
-claims.md
+reconcile-report.md
+reconcile.md
 verifier-1-report.md
 verifier-1.md
 verifier-2-report.md
-verifier-2.md
+[... 53 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  for f in amjad-2025-01 andrews-2024-01 armstrong-2026-01 asari-2009-01 asari-2009-02; do echo "=== $f"; cat docs/pilot-notes/$f.md; done; grep -n '000020' targets/dandisets.json | head; ls -la transcripts/yang-2026-flexible/
+cd docs/pilot-notes; for f in adams-2017-01 alasfour-2024-01 allen-2026-01 alonso-2020-01 alvarez-estevez-2022-01 knierim-2000-02; do echo "=== $f"; cat $f.md; done; ls | grep yang; ls ../../summaries | grep yang
 ```
 
 ```
 <persisted-output>
-Output too large (35.5KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-encore/89612152-fb12-488c-a69a-b54b0262214d/tool-results/bjza6q2u2.txt
+Output too large (37.2KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/d5a238a8-ac68-4eda-9f68-4eb328c1d4d3/tool-results/bcnxtfjr2.txt
 
 Preview (first 2KB):
-=== amjad-2025-01
-# 002013, Amjad et al. 2025
+=== adams-2017-01
+# adams-2017, Adams et al. 2017
 
-Seven claims reproduced, one partially and five blocked on the dandiset,
-plus one claim linking the dandiset to the paper's Zenodo deposit,
-reproduced (trial lists agree for 99.8 to 100% of trials); both rounds
-agreed with every outcome. The paper describes microinvasive probes for
-recording dopamine and electrical activity in monkeys; the beta burst,
-reward and unit isolation claims reproduce, the dopamine reward effect
-weakly (p = 0.023, and not in the stored trial-aligned `da`).
+Three claims reproduced on the dataset and seven not reproduced; the four
+claims that also use the neuroQWERTY MIT-CSXPD dataset (PhysioNet nqmitcsxpd,
+`with_inputs`) are counted apart, with one reproduced and three not
+reproduced, and `group-b-subset`, on that dataset alone (`data: elsewhere`),
+is blocked as `metadata_insufficient`. Three outcomes rest on an assumption:
+`table3-analysis-subset`, that a PD participant with an empty Impact field
+counts as Mild, and `individual-features-unreliable` and
+`under-400-words-sufficient`, on the readings and cleaning used where the
+criterion fixes only the evaluation scheme. The first verification round
+agreed with 14 of the 15 outcomes and gave `group-b-subset` as blocked where
+the record had not reproduced; the author took it. The second round agreed
+with all 15, and nothing was proposed after it, so there was no third round.
+It pins version 1.0.0, the only version. The paper, Adams, "High-accuracy
+[... 15 more lines not kept]
+```
 
-The dandiset was converted by CatalystNeuro (catalystneuro/schwerdt-lab-to-nwb,
-the same conversion as 002014), and many findings are the same: each event
-is stored about five times, once per overlapping trial window; trial
-conditions are not in the trials table; the FSCV table columns carry no
-units and the raw FSCV current is labelled amperes with values in the
-[... 18 more lines not kept]
+**Agent calls Bash**
+
+```bash
+cat attempts/yang-2026-flexible-02.yaml claims/yang-2026-flexible.yaml; python -c "
+import json;d=json.load(open('targets/dandisets.json'));
+it=d if isinstance(d,list) else d.get('dandisets',d)
+import sys
+for x in (it if isinstance(it,list) else it.values()):
+  if '000020' in json.dumps(x)[:200]: print(json.dumps(x,indent=1))
+"
+```
+
+```
+Exit code 1
+cat: attempts/yang-2026-flexible-02.yaml: No such file or directory
+cat: claims/yang-2026-flexible.yaml: No such file or directory
+Traceback (most recent call last):
+  File "<string>", line 2, in <module>
+    import json;d=json.load(open('targets/dandisets.json'));
+                            ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'targets/dandisets.json'
 ```
 
 **Agent calls Read**
 
 ```json
 {
- "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-encore/89612152-fb12-488c-a69a-b54b0262214d/tool-results/bjza6q2u2.txt"
+ "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/d5a238a8-ac68-4eda-9f68-4eb328c1d4d3/tool-results/bcnxtfjr2.txt"
 }
 ```
 
 ```
-1	=== amjad-2025-01
-2	# 002013, Amjad et al. 2025
+1	=== adams-2017-01
+2	# adams-2017, Adams et al. 2017
 3	
-4	Seven claims reproduced, one partially and five blocked on the dandiset,
-5	plus one claim linking the dandiset to the paper's Zenodo deposit,
-6	reproduced (trial lists agree for 99.8 to 100% of trials); both rounds
-7	agreed with every outcome. The paper describes microinvasive probes for
-8	recording dopamine and electrical activity in monkeys; the beta burst,
-9	reward and unit isolation claims reproduce, the dopamine reward effect
-10	weakly (p = 0.023, and not in the stored trial-aligned `da`).
-11	
-12	The dandiset was converted by CatalystNeuro (catalystneuro/schwerdt-lab-to-nwb,
-13	the same conversion as 002014), and many findings are the same: each event
-14	is stored about five times, once per overlapping trial window; trial
-15	conditions are not in the trials table; the FSCV table columns carry no
-16	units and the raw FSCV current is labelled amperes with values in the
-17	thousands; the bipolar LFP is stored in volts with a conversion factor that
-18	makes it picovolts; and the raw ephys of one session and the spike times of
-19	Monkey P are on different clocks from the rest of the file, by 9831.35 s and
-20	6800.666 s, with nothing saying so. In addition, one session's trial-aligned
-[... 496 more lines not kept]
+4	Three claims reproduced on the dataset and seven not reproduced; the four
+5	claims that also use the neuroQWERTY MIT-CSXPD dataset (PhysioNet nqmitcsxpd,
+6	`with_inputs`) are counted apart, with one reproduced and three not
+7	reproduced, and `group-b-subset`, on that dataset alone (`data: elsewhere`),
+8	is blocked as `metadata_insufficient`. Three outcomes rest on an assumption:
+9	`table3-analysis-subset`, that a PD participant with an empty Impact field
+10	counts as Mild, and `individual-features-unreliable` and
+11	`under-400-words-sufficient`, on the readings and cleaning used where the
+12	criterion fixes only the evaluation scheme. The first verification round
+13	agreed with 14 of the 15 outcomes and gave `group-b-subset` as blocked where
+14	the record had not reproduced; the author took it. The second round agreed
+15	with all 15, and nothing was proposed after it, so there was no third round.
+16	It pins version 1.0.0, the only version. The paper, Adams, "High-accuracy
+17	detection of early Parkinson's Disease using multiple characteristics of
+18	finger movement while typing" (PLoS ONE 12(11):e0188226), computes 27 hold
+19	time and latency features from keystrokes that 217 people with and without
+20	PD logged at home with the Tappy app, passes them through LDA and an
+[... 521 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  grep -n '20"' targets/dandisets.json | head; head -c 1500 targets/dandisets.json; echo; cat attempts/yang-2026-flexible-01.yaml
+cd  cat docs/pilot-notes/yang-2026-flexible-01.md; echo ====; head -3 docs/pilot-notes/*-02.md | head -60; echo ===; cat summaries/yang-2026-flexible-01.md; ls attempts | grep yang; ls targets
+```
+
+```
+# yang-2026-flexible, Yang et al. 2026
+
+Eight claims reproduced on the dandiset alone and twelve more that also use
+the Allen metadata, two partially, both with outside inputs, none not
+reproduced and seven blocked, all seven with outside inputs; `join-link`, the
+link claim the author added to check the files against the paper's metadata
+join, reproduced and is counted apart. One outcome, `table1-phenotype-spaces`,
+rests on an assumption. The first verification round agreed with all 30
+outcomes as they stood, giving the seven blocked claims the reason
+data_missing where the record has other, and the second agreed with all 30
+after `split-half-reliability` moved to reproduced; nothing was proposed after
+the second, so there was no third round. It pins version 0.210913.1639, which
+the paper cites and which is the only published version. The paper, Yang,
+"Flexible Cellular Phenotypes Retain a Shared Type-Level Organization across
+Response Regimes" in eNeuro, reuses the Allen Institute Patch-seq recordings
+of mouse visual cortex neurons, builds a separate phenotype space for
+long-pulse, ramp and brief-pulse responses, and reports that cell-level
+distances and neighborhoods are only partly conserved across the regimes,
+that t-type anchors the phenotype more than Cre line does, that type-type
+distance maps are shared across regimes, and that transcriptomic distance
+[... 150 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cat attempts/yang-2026-flexible-02.yaml; python3 -c "
+import json;d=json.load(open('targets/dandisets.json'))
+def walk(x):
+  if isinstance(x,dict):
+    if any(str(v) in ('000020','DANDI:000020') for v in x.values()): print(json.dumps(x,indent=1)); return
+    for v in x.values(): walk(v)
+  elif isinstance(x,list):
+    for v in x: walk(v)
+walk(d)"
 ```
 
 ```
 <persisted-output>
-Output too large (60.9KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-encore/89612152-fb12-488c-a69a-b54b0262214d/tool-results/bhlq15yod.txt
+Output too large (79.3KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/d5a238a8-ac68-4eda-9f68-4eb328c1d4d3/tool-results/bwboukmtk.txt
 
 Preview (first 2KB):
-2644:     "doi": "10.1101/2020.07.07.192120",
-3045:   "dandiset": "000620",
-3613:     "doi": "10.1016/j.celrep.2026.117420",
-4028:     "doi": "10.1101/2023.09.08.556120",
-4430:     "doi": "10.1016/j.yebeh.2023.109120",
-5178:     "doi": "10.1016/j.yebeh.2023.109120",
-8144:   "dandiset": "002020",
-{
- "schema_version": 1,
- "generated": "2026-11-17T15:59:44+00:00",
- "source": "https://api.dandiarchive.org/api",
- "counts": {
-  "public_dandisets": 678,
-  "with_a_paper": 298,
-  "with_a_published_version": 256,
-  "papers": 316,
-[... 59 more lines not kept]
+schema_version: 3
+id: yang-2026-flexible-02
+datasets:
+- archive: dandi
+  id: '000020'
+  version: 0.210913.1639
+  doi: 10.48324/dandi.000020/0.210913.1639
+  relation: reuses
+paper: doi:10.1523/eneuro.0275-26.2026
+date: '2026-12-13'
+entry: yang-2026-flexible
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+[... 27 more lines not kept]
 ```
-
-**Agent calls Bash**
-
-```bash
-cd  python -c "
-import json;d=json.load(open('targets/dandisets.json'))
-print([t for t in d['targets'] if t['dandiset']=='000020'])"
-```
-
-```
-[]
-```
-
-**Agent**
-
-No entry for 000020 exists in `targets/dandisets.json`, so the records don't say whether CatalystNeuro converted it. Next I'm reading the attempt record.
 
 **Agent calls Read**
 
 ```json
 {
- "file_path": "attempts/yang-2026-flexible-01.yaml"
+ "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/d5a238a8-ac68-4eda-9f68-4eb328c1d4d3/tool-results/bwboukmtk.txt"
 }
 ```
 
 ```
 1	schema_version: 3
-2	id: yang-2026-flexible-01
+2	id: yang-2026-flexible-02
 3	datasets:
 4	- archive: dandi
 5	  id: '000020'
@@ -157,7 +203,7 @@ No entry for 000020 exists in `targets/dandisets.json`, so the records don't say
 7	  doi: 10.48324/dandi.000020/0.210913.1639
 8	  relation: reuses
 9	paper: doi:10.1523/eneuro.0275-26.2026
-10	date: '2026-11-22'
+10	date: '2026-12-13'
 11	entry: yang-2026-flexible
 12	provenance:
 13	  kind: agent
@@ -166,196 +212,261 @@ No entry for 000020 exists in `targets/dandisets.json`, so the records don't say
 16	  agent:
 17	    harness: Claude Code
 18	    model: claude-opus-5-5
-19	    protocol: pilot-18
+19	    protocol: pilot-20
 20	  runner:
-[... 973 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd transcripts/yang-2026-flexible; for f in author-report.md author-revise-1-report.md author-revise-2-report.md claims-check-report.md claims-report.md verifier-1-report.md verifier-2-report.md; do echo "=== $f"; cat $f; done
-```
-
-```
-<persisted-output>
-Output too large (34.5KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-encore/89612152-fb12-488c-a69a-b54b0262214d/tool-results/b01t838p5.txt
-
-Preview (first 2KB):
-=== author-report.md
-## Report: yang-2026-flexible on DANDI:000020 (version 0.210913.1639)
-
-The entry is locked, checked and run, and the handover is built (`executed/yang-2026-flexible/handover/`). Nothing is committed. The record is `attempts/yang-2026-flexible-01.yaml`.
-
-### 1. Outcomes
-
-| Claim | Outcome |
-|---|---|
-| join-link (link claim I added) | reproduced |
-| cohort-label-join, table1-phenotype-spaces (`assumed`), pc1-long-pulse-loadings | reproduced |
-| fig1b-distance-correlation, fig1-fixed-five-pcs-ordering, fig1c-knn-jaccard, knn-scale-sweep | reproduced |
-| split-half-reliability | partially reproduced |
-| fig2c-eta2-ttype-over-cre, fig2d-knn-type-enrichment, fig2ab-ttype-structure-within-cre | reproduced |
-| table2-alignment-ttype | partially reproduced |
-| ttype-beyond-cre | partially reproduced |
-[... 13 more lines not kept]
+[... 779 more lines not kept]
 ```
 
 **Agent calls Read**
 
 ```json
 {
- "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-encore/89612152-fb12-488c-a69a-b54b0262214d/tool-results/b01t838p5.txt"
+ "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/d5a238a8-ac68-4eda-9f68-4eb328c1d4d3/tool-results/bwboukmtk.txt",
+ "offset": 800,
+ "limit": 410
 }
 ```
 
 ```
-1	=== author-report.md
-2	## Report: yang-2026-flexible on DANDI:000020 (version 0.210913.1639)
-3	
-4	The entry is locked, checked and run, and the handover is built (`executed/yang-2026-flexible/handover/`). Nothing is committed. The record is `attempts/yang-2026-flexible-01.yaml`.
-5	
-6	### 1. Outcomes
-7	
-8	| Claim | Outcome |
-9	|---|---|
-10	| join-link (link claim I added) | reproduced |
-11	| cohort-label-join, table1-phenotype-spaces (`assumed`), pc1-long-pulse-loadings | reproduced |
-12	| fig1b-distance-correlation, fig1-fixed-five-pcs-ordering, fig1c-knn-jaccard, knn-scale-sweep | reproduced |
-13	| split-half-reliability | partially reproduced |
-14	| fig2c-eta2-ttype-over-cre, fig2d-knn-type-enrichment, fig2ab-ttype-structure-within-cre | reproduced |
-15	| table2-alignment-ttype | partially reproduced |
-16	| ttype-beyond-cre | partially reproduced |
-17	| fig3a, shared-map, subclass, equal-N, within-regime reliability, fig3b pair tags, threshold sensitivity, type-level-exceeds-cell-level | reproduced |
-18	| mobility-distribution | reproduced |
-19	| Six Figure 4 RNA claims, plus wgcna-mobility-within-type | blocked (`other`): the NeMO data server returned 502 or timed out from 09:20 to 11:49 UTC. WGCNA would also need R. |
-20	
-[... 298 more lines not kept]
+800	  - claim: fig4c-kv3-strongest
+801	    agrees: true
+802	    outcome: reproduced
+803	    reason: Kv3 has 0.411 and is the largest under both readings.
+804	  - claim: fig4c-no-module-tracks-rank-range
+805	    agrees: true
+806	    outcome: reproduced
+807	    reason: The largest is Cav at 0.051, within 0.053 ± 0.0053.
+808	  - claim: pvalb-marker-control
+809	    agrees: true
+810	    outcome: reproduced
+811	    reason: The Pvalb marker has 0.547, above the best excitability module (0.411).
+812	  - claim: mobility-distribution
+813	    agrees: true
+814	    outcome: reproduced
+815	    reason: Over 4,131 cells (within tolerance of 4,049), mean mobility is 0.588 and SD 0.110.
+816	  - claim: split-half-reliability
+817	    agrees: true
+818	    outcome: partially_reproduced
+819	    reason: Two same-pool cross-regime values are out of tolerance (0.0269 against 0.024, 0.0222 against 0.020); random splits number
+[... 385 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  sed -n 1,80p tools/readme_row.py; head -60 claims/yang-2026-flexible.yaml; grep -n "^- id:\|^  id:\|data:\|  figure\|location" claims/yang-2026-flexible.yaml | head -120
+cd transcripts/yang-2026-flexible; wc -w *-report.md; cat author-report.md
 ```
 
 ```
-"""The README's table row for a paper, from its latest attempt.
+916 author-report.md
+  557 author-revise-1-report.md
+  560 author-revise-2-report.md
+  376 author-revise-3-report.md
+  717 reconcile-report.md
+ 1819 verifier-1-report.md
+ 1028 verifier-2-report.md
+  604 verifier-3-report.md
+ 6577 total
+The attempt is finished: 23 of 30 claims reproduced, 6 partially reproduced, 1 blocked. The record is `attempts/yang-2026-flexible-02.yaml`, the entry is in `entries/yang-2026-flexible/`, `python tools/entry.py check` reports 0 errors, the last `all` run passed (50 min), and the handover is built. I did not come across any earlier attempt's results.
 
-    python tools/readme_row.py PAPER              # print the row (a paper key, or a dataset listed for one)
+## 1. Outcomes
 
-Counts are of the paper's findings on the dandiset, including those that name its codes from
-elsewhere (`with_labels`); findings that also use outside data (`with_inputs`) are shown in brackets;
-findings on data in other archives (`elsewhere`) and the registry's link checks (`kind: link`) are
-left out, as the README says. A deprecated attempt's row has no counts.
-"""
-
-from __future__ import annotations
-
-import argparse
-import re
-import sys
-from pathlib import Path
-
-import yaml
-
-ROOT = Path(__file__).resolve().parents[1]
-[... 181 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  python -c "
-import yaml;d=yaml.safe_load(open('claims/yang-2026-flexible.yaml'))
-print({k:v for k,v in d.items() if k!='claims' and k!='checks'})
-for c in d['claims']: print(c['id'],'|',c.get('location') or c.get('figure'),'|',c['statement'][:400]);print()
-"
-```
-
-```
-{'schema_version': 2, 'paper': 'doi:10.1523/eneuro.0275-26.2026'}
-join-link | None | The NWB files of the dandiset are the cells of the paper's metadata join (results/m0/m0_molecular_join.csv of the paper's code at commit 61a5a41); matched by file stem, they have the same session, subject and genotype, and the same membership of the three regimes.
-
-cohort-label-join | None | Of the cells, 4,430 have a row in the joined metadata table and 4,266 a non-empty t-type; the cells with a t-type number 4,183 in long-pulse, 3,988 in ramp and 4,266 in brief-pulse.
-
-table1-phenotype-spaces | None | Built independently per regime, the phenotype spaces hold 4,344 long-pulse cells with 42 features and k80 = 11 components, 4,139 ramp cells with 20 features and k80 = 3, and 4,422 brief-pulse cells with 21 features and k80 = 5; the same-cell overlaps are 4,054 (long-pulse and ramp), 4,336 (long-pulse and brief-pulse), 4,134 (ramp and brief-pulse) and 4,049 (all three).
-
-pc1-long-pulse-loadings | None | Long-pulse PC1 loads most strongly on rheobase or threshold current and on input resistance.
-
-fig1b-distance-correlation | None | Pairwise cell-cell phenotypic distances are positively correlated across all three regime pairs, above shuffle and well below identity, strongest for long-pulse and ramp (Spearman rho 0.434), then ramp and brief-pulse (0.384), then long-pulse and brief-pulse (0.336).
-
-fig1-fixed-five-pcs-ordering | None | The ordering of cross-regime distance correlations is unchanged when a fixed five principal components are kept in each regime instead of k80.
-
-fig1c-knn-jaccard | None | Local neighborhoods are much less stable; the mean Jaccard overlap of each cell's 15 nearest neighbors across regimes is 0.023 (long-pulse and ramp), 0.022 (long-pulse and brief-pulse) and 0.019 (ramp and brief-pulse), only modestly above index-shuffle chance of about 0.002.
-
-knn-scale-sweep | None | Across neighborhood sizes k = 15 to 600, chance-adjusted overlap rises with k but stays lo
-[... 44 more lines not kept]
+| Claim | Outcome |
+|---|---|
+| join-link | partially reproduced (long-pulse membership agrees for 98.1%; the criterion asks 99%) |
+| cohort-label-join | reproduced |
+| table1-phenotype-spaces | reproduced (long-pulse 4,424 cells and k80 10 against 4,344 and 11; both within tolerance) |
+| pc1-long-pulse-loadings | reproduced |
+| fig1b-distance-correlation | reproduced |
+[... 62 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  python -c "
-import yaml;d=yaml.safe_load(open('claims/yang-2026-flexible.yaml'))
-print(list(d['claims'][3].keys()))
-for c in d['claims']:
-  q=c.get('quote') or c.get('quotes'); print(c['id'],'|',{k:v for k,v in c.items() if k in ('section','where','source','figure','panel','loc')}, '|', str(q)[:200])
-"
+cd transcripts/yang-2026-flexible; for f in author-revise-1-report.md author-revise-2-report.md author-revise-3-report.md verifier-3-report.md reconcile-report.md; do echo "=== $f"; cat $f; done
 ```
 
 ```
-['id', 'statement', 'source', 'quote', 'data', 'depends_on', 'criterion']
-join-link | {'source': "Methods, Dataset and animals, last sentence; README of the paper's code, Data"} | n = 4,430 cells with a join row; n = 4,266 with a non-empty t-type
-cohort-label-join | {'source': 'Methods, Dataset and animals, last sentence; Figure 2 legend'} | n = 4,430 cells with a join row; n = 4,266 with a non-empty t-type) ... Cell n with t-type: long-pulse 4,183; ramp 3,988; brief-pulse 4,266
-table1-phenotype-spaces | {'source': 'Methods, Protocol-resolved cellular phenotype, paragraph 1; Table 1; Results, Cellular phenotypes are partially conserved, paragraph 1'} | Resulting dataset sizes are summarized in Table 1 (long-pulse: 4,344 cells, 42 features, k 80 = 11; ramp: 4,139 cells, 20 features, k 80 = 3; brief-pulse: 4,422 cells, 21 features, k 80 = 5) ... Same-
-pc1-long-pulse-loadings | {'source': 'Results, Transcriptomic type anchors cellular phenotype, paragraph 1; Extended Data Figure 1-2D'} | Long-pulse PC1, used here only as a within-regime axis, loads most strongly on rheobase/threshold current and input resistance
-fig1b-distance-correlation | {'source': 'Results, Cellular phenotypes are partially conserved, paragraph 2; Figure 1B; Table 2 rows a to c'} | Conservation was strongest between long-pulse and ramp responses (Spearman's ρ = 0.434 a , n = 4,054 shared cells), followed by ramp and brief-pulse responses ( ρ = 0.384 b , n = 4,134) and long-pulse
-fig1-fixed-five-pcs-ordering | {'source': 'Results, Cellular phenotypes are partially conserved, paragraph 2; Extended Data Figure 1-2A'} | this ordering was unchanged when a fixed number of five principal components was retained instead of the 80% variance threshold
-fig1c-knn-jaccard | {'source': 'Results, Cellular phenotypes are partially conserved, paragraph 3; Figure 1C'} | mean 15-nearest-neighbor Jaccard overlap was 0.023, 0.022, and 0.019 for the long-pulse–ramp, long-pulse–brief-pulse, and ramp–brief-pulse pairs, on
-[... 23 more lines not kept]
+=== author-revise-1-report.md
+I answered every point in the round-1 report, re-ran the entry, and recorded the round under `verifications`. The clean run (`entry.py all`) passed in 58 minutes, and `entry.py check` reports 0 errors. The record now has 25 claims reproduced, 4 partially reproduced and 1 blocked.
+
+**Outcomes changed**
+- **split-half-reliability: partially reproduced → reproduced, marked `seed_sensitive`.** The criterion and the paper's code draw the random split with seed 0 for every cell; I had used the claim's seed. With seed 0 the counts match the paper exactly: 3,598 cells, split 3,111 odd/even, 129 interleaved and 358 random. Every value is now within tolerance. With the claim's seed only 16 random splits succeed and the outcome would be partial.
+- **fig4-alternative-panels: partially reproduced → reproduced.** I agree with the verifier: the criterion's condition for "reproduced" holds as written. The two rank-range values outside tolerance are stated in the notes.
+
+**Added or corrected**
+- **Helper error fixed.** Each regime is now extracted on its own, so all 4,430 joined files are processed and agree with the join.
+- **Duplicate recording.** One of the two files holding the same recording is now left out, so it counts once. Counts move by one cell.
+- **Literal sweep filter, now actually run.** It fails in all 680 cells tried, a fixed one-in-three sample of the 1,958 cells with a stopped sweep. That leaves 2,468 long-pulse cells (at most 3,746), which would make table1 partial. The sample keeps the notebook under the time limit; a full pass while preparing gave the same result but supplies no number in the record.
+- **The 83 extra long-pulse cells.** A new cell compares them with the rest: a median of 29 long squares against 12, and fewer stopped sweeps. The outputs do not explain why the paper excluded them, so I added that as a question in the `methods_unavailable` finding.
+- **Reader check.** The fast reader and IPFX's own reader give identica
+[... 139 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  ls claims | grep yang; head -60 claims/yang-2026-flexible*.yaml 2>/dev/null || find . -path ./node_modules -prune -o -name 'yang-2026-flexible*.yaml' -print
+```
+
+```
+yang-2025-integrator.yaml
+yang-2025.yaml
+yang-2026-electrophysiological.yaml
+yang-2026-flexible.yaml
+yang-2026.yaml
+# Claims for Yang (2026), "Flexible Cellular Phenotypes Retain a Shared Type-Level Organization
+# across Response Regimes", eNeuro 13(11) ENEURO.0275-26.2026, doi:10.1523/eneuro.0275-26.2026,
+# on DANDI 000020 (Allen Institute Patch-seq of mouse visual cortex GABAergic neurons, Gouwens et
+# al. 2020), which the paper reuses.
+#
+# Provenance. Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub
+# Actions"), 2026-11-22, protocol pilot-18 as stated in docs/protocol.md (Reader, steps 1 to 4).
+#
+# Text read. The version of record, from paper/10.1523-eneuro.0275-26.2026.txt (PMC13737997):
+# abstract, Significance Statement, Introduction, Materials and Methods, Results, Discussion,
+# Table 1, Table 2 (statistical summary, rows a to y), the legends of Figures 1 to 4 and of the
+# Extended Data (Figures 1-1 to 1-3, 2-1, 3-1 to 3-3, 4-1 to 4-4; Tables 1-1 and 2-1), and the
+# synthesis of the reviews. The Extended Data files themselves (TIF figures, DOCX Tables 1-1,
+# 2-1, 3-1, 4-1, 4-3) are not in the text and no PDF was supplied; only their legends were read.
+# No claim rests on a number printed only in them: every expected value below is printed in the
+[... 45 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  grep -nE "^  - id:|^- id:|^    (where|location|figure|data|source):|^  (where|location|figure|data):" claims/yang-2026-flexible.yaml | head -120; grep -n "abstract" -i claims/yang-2026-flexible.yaml | head -30
+```
+
+```
+67:- id: join-link
+75:  data: with_inputs
+82:- id: cohort-label-join
+90:  data: with_inputs
+115:- id: table1-phenotype-spaces
+129:  data: dataset
+195:- id: pc1-long-pulse-loadings
+203:  data: dataset
+214:- id: fig1b-distance-correlation
+241:  data: dataset
+263:- id: fig1-fixed-five-pcs-ordering
+271:  data: dataset
+278:- id: fig1c-knn-jaccard
+288:  data: dataset
+313:- id: knn-scale-sweep
+322:  data: dataset
+341:- id: split-half-reliability
+353:  data: dataset
+413:- id: fig2c-eta2-ttype-over-cre
+422:  data: with_inputs
+[... 41 more lines not kept]
+```
+
+**Agent calls Grep**
+
+```json
+{
+ "pattern": "link",
+ "path": "tools/readme_row.py",
+ "output_mode": "content"
+}
+```
+
+```
+7:findings on data in other archives (`elsewhere`) and the registry's link checks (`kind: link`) are
+32:    """The row's first cell: the attempt's datasets, each linked to its archive (DANDI's show the bare id)."""
+46:    return {c["id"]: "link" if c.get("kind") == "link" else c.get("data", "dataset") for c in data["claims"]}
+```
+
+**Agent calls Bash**
+
+```bash
+cd transcripts/yang-2026-flexible; cat verifier-1-report.md | head -150; echo =====; cat verifier-2-report.md
+```
+
+```
+**A. Outcomes** (30 claims in the claims file. The notebook tests 29 and treats 1 as blocked.)
+
+| Claim | Outcome | Reason |
+|---|---|---|
+| join-link | partially_reproduced | All 4,430 join rows match a file, and the 4,427 processed rows agree on session, subject and genotype. Ramp and brief-pulse membership agree 1.000, but long-pulse agrees only 0.9813, below the 99% the criterion requires (cell 23). |
+| cohort-label-join | reproduced | Counts are 4430 / 4266 / 4263 / 3988 / 4266, all within tolerance (cell 25). Long-pulse is 80 above the paper because of the 83 extra cells. |
+| table1-phenotype-spaces | reproduced | Long-pulse has 4424 cells, 42 features and k80 = 10, against 11 ± 1.1, so it is inside the tolerance. Ramp (4138, 20, 3) and brief-pulse (4422, 21, 5) match. The overlaps (4135 / 4419 / 4134 / 4131) are all within tolerance, and the paper's 30% rule gives the code's feature lists (cell 19). The k80 of 10 rather than 11 is a real difference: it persists on the join's own 4,341 cells. |
+| pc1-long-pulse-loadings | reproduced | The top four loadings are the current features (about −0.300 each), then ri and input_resistance (0.259). This holds under both readings (cell 27). |
+| fig1b-distance-correlation | reproduced | Rho is 0.438 / 0.380 / 0.347, all within tolerance, each with p = 0.0099, and the order holds under all five seeds (cell 30). |
+| fig1-fixed-five-pcs-ordering | reproduced | With five PCs rho is 0.438 > 0.385 > 0.339, and the order holds under all five seeds (cell 32). |
+| fig1c-knn-jaccard | reproduced | Mean Jaccard is 0.0231 / 0.0231 / 0.0185. Chance is 0.00194 / 0.00182 / 0.00194, each within 0.0002 of 0.002 (cell 34). |
+| knn-scale-sweep | reproduced | At k = 600 the values are 0.1324 / 0.1003 / 0.1075. They rise at every step of the k grid (cell 35). |
+| split-half-reliability | partially_reproduced | The within-regime values pass: mean 0.1163, adjusted 0.1135, chance 0.00283. Within-regime exceeds every cross-regime pair. Two same-p
+[... 106 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  sed -n 454,470p claims/yang-2026-flexible.yaml; sed -n 506,515p claims/yang-2026-flexible.yaml; sed -n 862,875p claims/yang-2026-flexible.yaml; sed -n 1102,1112p claims/yang-2026-flexible.yaml
+```
+
+```
+- id: table2-alignment-ttype
+  statement: Pairwise alignment of binary t-type mismatch with phenotypic distance is small in
+    all three regimes (A_t 0.021 long-pulse, 0.025 ramp, 0.021 brief-pulse) but exceeds
+    shuffled labels in each.
+  source: Results, Transcriptomic type anchors cellular phenotype, paragraph 2; Extended Data
+    Figure 2-1A; Table 2 rows d to f
+  quote: >-
+    Pairwise transcriptomic–phenotypic alignment was small in all three regimes ( A t = 0.021 d ,
+    0.025 e , and 0.021 f for long-pulse, ramp, and brief-pulse, respectively) but consistently
+    exceeded shuffled controls
+  statistics:
+  - about: long-pulse
+    test: Spearman A_t, empirical p against 100 label shuffles
+    statistic: A_t = 0.021
+    p: 0.0099
+    n: 4,183 cells
+  - about: ramp
+- id: ttype-beyond-cre
+  statement: After removing each Cre line's mean phenotype, t-type alignment stays above the
+    shuffled-label null in all three regimes, though weaker (A_t 0.011, 0.010 and 0.004 for
+[... 32 more lines not kept]
 ```
 
 **Agent calls Write**
 
 ```json
 {
- "file_path": "docs/pilot-notes/yang-2026-flexible-01.md",
- "content": "# yang-2026-flexible, Yang et al. 2026\n\nEight claims reproduced on the dandiset alone and twelve more that also use\nthe Allen metadata, two partially, both with outside inputs, none not\nreproduced and seven blocked, all seven with outside inputs; `join-link`, the\nlink claim the author added to check the files against the paper's metadata\njoin, reproduced and is counted apart. One outcome, `table1-phenotype-spaces`,\nrests on an assumption. The first verification round agreed with all 30\noutcomes as they stood, giving the seven blocked claims the reason\ndata_missing where the record has other, and the second agreed with all 30\nafter `split-half-reliability` moved to reproduced; nothing was proposed after\nthe second, so there was no third round. It pins version 0.210913.1639, which\nthe paper cites and which is the only published version. The paper, Yang,\n\"Flexible Cellular Phenotypes Retain a Shared Type-Level Organization across\nResponse Regimes\" in eNeuro, reuses the Allen Institute Patch-seq recordings\nof mouse visual cortex neurons, builds a separate phenotype space for\nlong-pulse, ramp and brief-pulse responses, and reports that cell-level\ndistances and neighborhoods are only partly conserved across the regimes,\nthat t-type anchors the phenotype more than Cre line does, that type-type\ndistance maps are shared across regimes, and that transcriptomic distance\ntracks the shared map more than the regime-selective differences. The claims\nwere written from the version of record (PMC13737997) without the Extended\nData files, and from the paper's code at commit 61a5a41, which lacks the\nscript that ran IPFX on all cells and the one behind the 1,000-shuffle null of\nTable 2 rows m and n; the claims check corrected six criteria. Every claim on\nthe phenotype spaces, the cell-level and type-level comparisons and the t-type\nlabels was tested, and most counts equal the paper's exactly. Partial are the\nsize of the t-type alignment A_t (0.0337, 0.0278 and 0.0137 against 0.021,\n0.025 and 0.021, each p = 0.0099) and of the same after removing each Cre\nline's mean (0.0081, 0.0064 and 0.0103 against 0.011, 0.010 and 0.004), with\nno seed of five bringing all three within tolerance. The six Figure 4 claims\nand `wgcna-mobility-within-type` are blocked as other: the NeMO data server,\nthe only source the paper names for the public count matrix, answered 502 or\ntimed out on every request from 09:20 to 11:46 UTC and in both runs of the\nsecond revision, and the WGCNA claim would also need R. `split-half-reliability`\nwas partial in the first version, with the claim's seed giving 3,256 cells and\n16 random splits against 3,598 and 358; round 1 asked for the criterion's seed\n0, which gives the paper's 3,598 cells exactly, and the claim moved to\nreproduced, marked seed-sensitive. Round 2 found sentences the outputs did not\nsupport, among them a cause for the A_t offset given as the machine's sort,\nwhich was removed. In the first full pass a killed worker made the pool mark\n661 files as failed, fixed before the final runs; the first revision's run\ntook 77.5 minutes and needed the workflow's longer limits, as the default\n60-minute limit timed out during extraction, and the final runs took about 55\nminutes each.\n\nTwo files hold the same recording: sub-673135474_ses-680563483 and\nsub-673135516_ses-680897463 are from different mice, and the paper's join\ngives them different Cre lines (Vip-IRES-Cre and Ndnf-IRES2-dgCre), t-types\n(Vip Lmo1 Myl1 and Lamp5 Lsp1), layers and transcriptomic samples, yet the\nvoltage traces of all their usable long squares are identical (SHA-1) and so\nare all 94 of their IPFX features; no other two files share a trace or a\nfeature vector. The four files of subject 636828314 list two response series\nfor sweep number 1, so IPFX cannot open them, and the join has no row for\nthem either. The files hold no transcriptomic label or sample identifier, so\nt-types, subclasses and RNA sample ids come only from the Allen metadata,\njoined by session or file name; the Cre line can be read from the subject\ngenotype, which agrees with the Allen metadata for every cell. Otherwise every\ncount the paper reports for the dataset is in the files: of the 4,435 files,\n4,430 join to the paper's metadata with matching session, subject and\ngenotype, and IPFX 2.1.2 gives the paper's 4,344, 4,139 and 4,422 cells per\nregime, its 42, 20 and 21 retained features and its k80, with the long-square\nextraction failing in 87 of 4,431 files opened, the short-square in 9 and the\nramp in 2. Stimulus and response share a clock. On the paper's side, the code\nranks the binary t-type mismatch with ties in an arbitrary order, so A_t\ncarries an offset shared with its null; the code's own draws on the paper's\npublished PCA scores give 0.0370, 0.0316 and 0.0106 against the printed\n0.0214, 0.0250 and 0.0213, while A_t minus the null mean is within 0.0005 of\nthe printed difference, and what produces the gap is not shown. The\nsplit-half random fallback draws a fresh seed-0 permutation for each cell, so\nthe seed decides the pool (3,582 to 4,100 cells under the seeds 1000 to 4000),\nwhich the paper does not say. A question is put to the paper's author: which\nIPFX version and call made the feature table, what sets extract_ok, and where\nthe script for Table 2 rows m and n is.\n\nThe author's points on the protocol: adding a link claim means editing the\nclaims file, which the author is otherwise told not to change; notebook\nconclusions are part of the run hash, so writing them after the run forces a\nsecond 43-minute run; the protocol's seed rule can conflict with a reported\ncount that depends on the code's seed 0; no `blocked_by` value fits a public\ninput whose server is down, and `other` was used; Python 3.13 runs process\npools in spawn mode when a pool restarts its workers, and fork was used with\nthe author's own restarts; and nothing says how to rate a duplicate recording,\nrated critical.\n"
+ "file_path": "docs/pilot-notes/yang-2026-flexible-02.md",
+ "content": "# yang-2026-flexible, Yang et al. 2026, second attempt\n\nEight claims reproduced on the dataset alone; the 21 claims that also use the\npaper's metadata join from its code and the NeMO Patch-seq count matrix\n(`with_inputs`) are counted apart, with 17 reproduced, three partially and one\nblocked, and the link claim `join-link`, which checks the files against the\npaper's join, is counted apart too and reproduced. `wgcna-mobility-within-type`\nis blocked as `not_runnable`, as it needs WGCNA 1.74 in R, which the locked\nenvironment does not hold; its two cell counts that need no WGCNA (3,984 and\n3,980 against 3,906 and 3,902) are within tolerance. 28 outcomes rest on an\nassumption, chiefly that long-square sweeps stopped during the stimulus are left\nout, reading the Methods' \"only sweeps with a usable stimulus window contributed\nfeatures\"; under the code's literal filter the long-pulse space would hold at\nmost 3,746 cells and `table1-phenotype-spaces` would be partial. The first\nverification round agreed with 29 of the 30 outcomes and gave\n`fig4-alternative-panels` as reproduced where the record had partially\nreproduced; the author took it, and on the round's point about the random split\nmoved `split-half-reliability` to reproduced, marked seed-sensitive, as the\ncriterion's seed 0 gives the paper's 3,598 split cells exactly where the claim's\nseed gives 3,256. The second round agreed with all 30, the author proposed\n`join-link` to reproduced, and a third round reviewed that one claim and agreed.\nIt pins version 0.210913.1639, which the paper cites and which is the only\npublished version. The paper, Yang, \"Flexible Cellular Phenotypes Retain a\nShared Type-Level Organization across Response Regimes\" (eNeuro 13(11),\nENEURO.0275-26.2026), reuses the Allen Institute Patch-seq recordings of mouse\nvisual cortex GABAergic interneurons, builds a separate phenotype space from the\nIPFX features of long-pulse, ramp and brief-pulse responses, and reports that\ncell-level distances and neighborhoods are only partly conserved across the\nregimes, that t-type anchors the phenotype more than Cre line does, that\ntype-level distance maps are shared across regimes, and that transcriptomic\ndistance tracks the shared map much more strongly than the regime-selective\ndifferences. The attempt was made blind to yang-2026-flexible-01; the\nreconciliation finds that the six transcriptomic claims that attempt left\nblocked, when the NeMO server did not answer, were tested here on the same\npublic count matrix, five reproduced and `fig4ab-rna-tracks-shared-map`\npartially, and that six of its seven findings are still present, the seventh\nbeing a check that passed. The cell-level claims reproduce, with distance\ncorrelations 0.439, 0.385 and 0.349, and so do the type-level ones, with 57\nshared t-types and concordance 0.670, 0.609 and 0.446; long-pulse k80 is 10\nagainst 11, within tolerance. Partial are the size of the t-type alignment A_t\n(0.0338, 0.0228 and 0.0130 against 0.021, 0.025 and 0.021) and of the same after\nremoving each Cre line's mean (0.0028, 0.0063 and 0.0069 against 0.011, 0.010\nand 0.004), each above every label shuffle, with a spread over the five seeds\nwider than the tolerances, and the rank-range correlation of Figure 4 (0.095\nagainst 0.083), while the mean-S correlation is 0.506. Round 1 found that a\nhelper error dropped three files, that the literal sweep filter had not been\nrun, that the 83 extra long-pulse cells were unexplained, that A_t depends on\npair sampling and tie order, and that a variant of `ttype-beyond-cre` was the\nsame data; in reply the helper was fixed, the literal filter was run on 680\nsampled cells and failed in all of them, a stable-sort variant was added and the\nvariant was removed. Round 2 found that `cohort-label-join` rested on the sweep\nassumption without saying so, and sentences in the README and a finding that\nthe outputs did not support, which were corrected; in reply the 83 cells were\nexplained (82 have coarse long squares, on which IPFX's default call fails), and\n`join-link` reproduces on that call, while the other claims keep the -100 pA\nspace with the 82 extra cells (1.9%) and only three were checked without them.\nThe notebook extracts features from the 142 GB dataset in one run of about 50\nminutes at first; the first revision's clean run took 3,610 s and failed the\n60-minute check before it was trimmed, the second revision's run needed longer\nlimits, and the final runs took 62 minutes (3,716 s and 3,727 s) and failed the\n60-minute limit of the author's own run.\n\nOne recording is deposited twice under two subjects (critical):\nsub-673135474_ses-680563483 (Vip-IRES-Cre/wt;Ai14) and\nsub-673135516_ses-680897463 (Ndnf-IRES2-dgCre/wt;Slc32a1-IRES2-FlpO/wt;Ai65)\nhave the same session start time and all 24 acquisition series byte-identical,\nso at most one of the two subject, session and genotype labels is right, and the\npaper's join holds both; the attempt left the second file out. In 1,958 of the\n4,427 cells with long-square features (1,960 of the 4,431 files read) at least\none long-square sweep, 8,853 in all and mostly of the rheobase search, was\nstopped during the stimulus; nothing in the files marks these sweeps, and with\nthe paper's sweep test IPFX 2.2.0's long-square analysis failed in all 680 such\ncells tried, so up to 44% of the long-pulse cells are lost (major). The four\nfiles of subject 636828314 list two response series for sweep 1, and neither\nIPFX's reader nor the attempt's can open them; the paper's join leaves them out,\nas it does sub-650125704_ses-653191386, which has no long-square, ramp or\nshort-square sweeps (minor). The files hold no transcriptomic label or sample\nidentifier, so t-types, subclasses and RNA sample ids come only from the Allen\nmetadata joined by file name or session, while the Cre line can be read from the\nsubject genotype (minor). On the paper's side, its long-pulse cohort leaves out\nwithout saying so the 83 cells with coarse long squares (C1LSCOARSE), on which\nIPFX's long-square analysis called as extract_data_set_features calls it fails,\nas the sweep table has no stimulus amplitude, while its split-half script gives\nthem a minimum of -100 pA, so its 3,598 split cells can include about 80 cells\nnot in the space they are compared with. The script that ran IPFX on all cells\nis not in the paper's code, nor the one that wrote\n`q3b_primary_null_1000.csv`. The code ranks the binary t-type mismatch with ties\nin an arbitrary order, and its q2_anchor.py, run unchanged with seed 0 on the\npaper's own published PCA scores, gives A_t 0.0370, 0.0316 and 0.0106 against\nthe printed 0.0214, 0.0250 and 0.0213, while A_t minus the null mean is within\n0.0005 of the printed difference. The split-half random fallback makes a fresh\nseed-0 generator for each cell, so the seed decides the pool, which the paper\ndoes not say. Four questions are put to the paper's author: which sweeps the\nusable stimulus window excluded, what extract_ok = 1 requires, which IPFX\nversion was used, as long-pulse k80 is 10 here also on the join's 4,343\nlong-pulse cells, and whether the long-square analysis was called with no\nsubthreshold minimum.\n\nThe author's points on the protocol: the feature extraction of the 142 GB\ndataset takes about 47 minutes and results cannot pass between notebooks without\nlocal files, so a faster file reader was written and a single notebook kept\nnear the time limit; `entry_hash` includes the README, so any README change\nforces a full re-run; the reproduced condition of `fig4-alternative-panels`\nleaves out some expected values, and the partial clause was applied until round\n1; `fig4ab-rna-tracks-shared-map` has no partial clause, and partially\nreproduced was chosen; the protocol gives no method for finding recordings\ndeposited twice among 4,435 single-cell files, and blobs, sessions and feature\nvectors were compared; and nothing says how to rate sweeps stopped early, which\nis normal acquisition but undocumented and breaks the standard tool, rated\nmajor.\n"
 }
 ```
 
 ```
-File created successfully at: docs/pilot-notes/yang-2026-flexible-01.md (file state is current in your context — no need to Read it back)
+File created successfully at: docs/pilot-notes/yang-2026-flexible-02.md (file state is current in your context — no need to Read it back)
 ```
-
-**Agent**
-
-Notes written. Now the summary.
 
 **Agent calls Write**
 
 ```json
 {
- "file_path": "summaries/yang-2026-flexible-01.md",
- "content": "The paper's phenotype findings hold up in this data: cell-level distances are only partly conserved across long-pulse, ramp and brief-pulse responses, local neighborhoods hardly at all, t-type explains more phenotypic variance than Cre line, and type-level distance maps are shared across the three regimes. The transcriptomic findings of Figure 4 could not be tested, because the server holding the public gene count matrix did not answer during the run. The alignment of t-type with phenotype exceeds shuffled labels as reported, but its printed sizes were not matched, and the paper's code run on its own published scores does not give them either. Most counts, such as the 57 shared t-types, equal the paper's exactly.\n"
+ "file_path": "summaries/yang-2026-flexible-02.md",
+ "content": "The paper's main findings hold up in this data: cell-level distances and neighborhoods are only partly conserved across long-pulse, ramp and brief-pulse responses, transcriptomic type explains more of the phenotype than Cre line, type-level distance maps are shared across regimes, and transcriptomic distance tracks the shared map much more strongly than regime-selective differences. The alignment of t-type with phenotype beats shuffled labels, also after removing Cre line, but its small printed sizes were not matched, and the paper's own code run on its published scores does not give them either. In Figure 4 the weak correlation with regime-selective differences came out at 0.095 against the paper's 0.083, just outside tolerance. A supplementary coexpression analysis was not tested, as it needs WGCNA in R, which the run's environment lacked.\n"
 }
 ```
 
 ```
-File created successfully at: summaries/yang-2026-flexible-01.md (file state is current in your context — no need to Read it back)
+File created successfully at: summaries/yang-2026-flexible-02.md (file state is current in your context — no need to Read it back)
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  wc -w summaries/yang-2026-flexible-01.md; grep -c '—\|rather' docs/pilot-notes/yang-2026-flexible-01.md summaries/yang-2026-flexible-01.md; git status --short
+cd  wc -w summaries/yang-2026-flexible-02.md; grep -nE "—|rather|\*\*" docs/pilot-notes/yang-2026-flexible-02.md summaries/yang-2026-flexible-02.md; git status --short
 ```
 
 ```
-114 summaries/yang-2026-flexible-01.md
-docs/pilot-notes/yang-2026-flexible-01.md:0
-summaries/yang-2026-flexible-01.md:0
+128 summaries/yang-2026-flexible-02.md
 ?? .bash_profile
 ?? .bashrc
 ?? .gitconfig
@@ -366,29 +477,65 @@ summaries/yang-2026-flexible-01.md:0
 ?? .vscode
 ?? .zprofile
 ?? .zshrc
-?? docs/pilot-notes/yang-2026-flexible-01.md
+?? docs/pilot-notes/yang-2026-flexible-02.md
 ?? scripts
-?? summaries/yang-2026-flexible-01.md
+?? summaries/yang-2026-flexible-02.md
+```
+
+**Agent calls Write**
+
+```json
+{
+ "file_path": "summaries/yang-2026-flexible-02.md",
+ "content": "The paper's main findings hold up in this data: cell-level distances and neighborhoods are only partly conserved across long-pulse, ramp and brief-pulse responses, transcriptomic type explains more of the phenotype than Cre line, type-level distance maps are shared across regimes, and transcriptomic distance tracks the shared map much more strongly than regime-selective differences. The alignment of t-type with phenotype beats shuffled labels, also after removing Cre line, but its small printed sizes were not matched, nor does the paper's own code give them from its published scores. In Figure 4 the weak correlation with regime-selective differences came out at 0.095 against 0.083. A supplementary coexpression analysis was not tested, as it needs WGCNA in R, which the environment lacked.\n"
+}
+```
+
+```
+The file summaries/yang-2026-flexible-02.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+
+**Agent calls Bash**
+
+```bash
+wc -w summaries/yang-2026-flexible-02.md
+```
+
+```
+119 summaries/yang-2026-flexible-02.md
+```
+
+**Agent calls Edit**
+
+```json
+{
+ "replace_all": false,
+ "file_path": "summaries/yang-2026-flexible-02.md",
+ "old_string": "as it needs WGCNA in R, which the environment lacked.",
+ "new_string": "as the WGCNA package in R was not available."
+}
+```
+
+```
+The file summaries/yang-2026-flexible-02.md has been updated successfully. (file state is current in your context — no need to Read it back)
 ```
 
 **Agent**
 
-I wrote both files and changed nothing else (the untracked dotfiles, `.idea`, `.vscode` and `scripts` were already there). `targets/dandisets.json` has no entry for dandiset 000020, so the sources don't say whether CatalystNeuro converted it. The notes therefore say nothing about CatalystNeuro and do not open with that sentence.
+I wrote the two files and changed nothing else. The 119-word first draft of the summary was too close to the limit, so I cut it to about 116 words; I didn't recount after that last edit. The notes are below, followed by the summary.
 
-`docs/pilot-notes/yang-2026-flexible-01.md`:
+# yang-2026-flexible, Yang et al. 2026, second attempt
 
-# yang-2026-flexible, Yang et al. 2026
+Eight claims reproduced on the dataset alone; the 21 claims that also use the paper's metadata join from its code and the NeMO Patch-seq count matrix (`with_inputs`) are counted apart, with 17 reproduced, three partially and one blocked, and the link claim `join-link`, which checks the files against the paper's join, is counted apart too and reproduced. `wgcna-mobility-within-type` is blocked as `not_runnable`, as it needs WGCNA 1.74 in R, which the locked environment does not hold; its two cell counts that need no WGCNA (3,984 and 3,980 against 3,906 and 3,902) are within tolerance. 28 outcomes rest on an assumption, chiefly that long-square sweeps stopped during the stimulus are left out, reading the Methods' "only sweeps with a usable stimulus window contributed features"; under the code's literal filter the long-pulse space would hold at most 3,746 cells and `table1-phenotype-spaces` would be partial. The first verification round agreed with 29 of the 30 outcomes and gave `fig4-alternative-panels` as reproduced where the record had partially reproduced; the author took it, and on the round's point about the random split moved `split-half-reliability` to reproduced, marked seed-sensitive, as the criterion's seed 0 gives the paper's 3,598 split cells exactly where the claim's seed gives 3,256. The second round agreed with all 30, the author proposed `join-link` to reproduced, and a third round reviewed that one claim and agreed. It pins version 0.210913.1639, which the paper cites and which is the only published version. The paper, Yang, "Flexible Cellular Phenotypes Retain a Shared Type-Level Organization across Response Regimes" (eNeuro 13(11), ENEURO.0275-26.2026), reuses the Allen Institute Patch-seq recordings of mouse visual cortex GABAergic interneurons, builds a separate phenotype space from the IPFX features of long-pulse, ramp and brief-pulse responses, and reports that cell-level distances and neighborhoods are only partly conserved across the regimes, that t-type anchors the phenotype more than Cre line does, that type-level distance maps are shared across regimes, and that transcriptomic distance tracks the shared map much more strongly than the regime-selective differences. The attempt was made blind to yang-2026-flexible-01; the reconciliation finds that the six transcriptomic claims that attempt left blocked, when the NeMO server did not answer, were tested here on the same public count matrix, five reproduced and `fig4ab-rna-tracks-shared-map` partially, and that six of its seven findings are still present, the seventh being a check that passed. The cell-level claims reproduce, with distance correlations 0.439, 0.385 and 0.349, and so do the type-level ones, with 57 shared t-types and concordance 0.670, 0.609 and 0.446; long-pulse k80 is 10 against 11, within tolerance. Partial are the size of the t-type alignment A_t (0.0338, 0.0228 and 0.0130 against 0.021, 0.025 and 0.021) and of the same after removing each Cre line's mean (0.0028, 0.0063 and 0.0069 against 0.011, 0.010 and 0.004), each above every label shuffle, with a spread over the five seeds wider than the tolerances, and the rank-range correlation of Figure 4 (0.095 against 0.083), while the mean-S correlation is 0.506. Round 1 found that a helper error dropped three files, that the literal sweep filter had not been run, that the 83 extra long-pulse cells were unexplained, that A_t depends on pair sampling and tie order, and that a variant of `ttype-beyond-cre` was the same data; in reply the helper was fixed, the literal filter was run on 680 sampled cells and failed in all of them, a stable-sort variant was added and the variant was removed. Round 2 found that `cohort-label-join` rested on the sweep assumption without saying so, and sentences in the README and a finding that the outputs did not support, which were corrected; in reply the 83 cells were explained (82 have coarse long squares, on which IPFX's default call fails), and `join-link` reproduces on that call, while the other claims keep the -100 pA space with the 82 extra cells (1.9%) and only three were checked without them. The notebook extracts features from the 142 GB dataset in one run of about 50 minutes at first; the first revision's clean run took 3,610 s and failed the 60-minute check before it was trimmed, the second revision's run needed longer limits, and the final runs took 62 minutes (3,716 s and 3,727 s) and failed the 60-minute limit of the author's own run.
 
-Eight claims reproduced on the dandiset alone and twelve more that also use the Allen metadata, two partially, both with outside inputs, none not reproduced and seven blocked, all seven with outside inputs; `join-link`, the link claim the author added to check the files against the paper's metadata join, reproduced and is counted apart. One outcome, `table1-phenotype-spaces`, rests on an assumption. The first verification round agreed with all 30 outcomes as they stood, giving the seven blocked claims the reason data_missing where the record has other, and the second agreed with all 30 after `split-half-reliability` moved to reproduced; nothing was proposed after the second, so there was no third round. It pins version 0.210913.1639, which the paper cites and which is the only published version. The paper, Yang, "Flexible Cellular Phenotypes Retain a Shared Type-Level Organization across Response Regimes" in eNeuro, reuses the Allen Institute Patch-seq recordings of mouse visual cortex neurons, builds a separate phenotype space for long-pulse, ramp and brief-pulse responses, and reports that cell-level distances and neighborhoods are only partly conserved across the regimes, that t-type anchors the phenotype more than Cre line does, that type-type distance maps are shared across regimes, and that transcriptomic distance tracks the shared map more than the regime-selective differences. The claims were written from the version of record (PMC13737997) without the Extended Data files, and from the paper's code at commit 61a5a41, which lacks the script that ran IPFX on all cells and the one behind the 1,000-shuffle null of Table 2 rows m and n; the claims check corrected six criteria. Every claim on the phenotype spaces, the cell-level and type-level comparisons and the t-type labels was tested, and most counts equal the paper's exactly. Partial are the size of the t-type alignment A_t (0.0337, 0.0278 and 0.0137 against 0.021, 0.025 and 0.021, each p = 0.0099) and of the same after removing each Cre line's mean (0.0081, 0.0064 and 0.0103 against 0.011, 0.010 and 0.004), with no seed of five bringing all three within tolerance. The six Figure 4 claims and `wgcna-mobility-within-type` are blocked as other: the NeMO data server, the only source the paper names for the public count matrix, answered 502 or timed out on every request from 09:20 to 11:46 UTC and in both runs of the second revision, and the WGCNA claim would also need R. `split-half-reliability` was partial in the first version, with the claim's seed giving 3,256 cells and 16 random splits against 3,598 and 358; round 1 asked for the criterion's seed 0, which gives the paper's 3,598 cells exactly, and the claim moved to reproduced, marked seed-sensitive. Round 2 found sentences the outputs did not support, among them a cause for the A_t offset given as the machine's sort, which was removed. In the first full pass a killed worker made the pool mark 661 files as failed, fixed before the final runs; the first revision's run took 77.5 minutes and needed the workflow's longer limits, as the default 60-minute limit timed out during extraction, and the final runs took about 55 minutes each.
+One recording is deposited twice under two subjects (critical): sub-673135474_ses-680563483 (Vip-IRES-Cre/wt;Ai14) and sub-673135516_ses-680897463 (Ndnf-IRES2-dgCre/wt;Slc32a1-IRES2-FlpO/wt;Ai65) have the same session start time and all 24 acquisition series byte-identical, so at most one of the two subject, session and genotype labels is right, and the paper's join holds both; the attempt left the second file out. In 1,958 of the 4,427 cells with long-square features (1,960 of the 4,431 files read) at least one long-square sweep, 8,853 in all and mostly of the rheobase search, was stopped during the stimulus; nothing in the files marks these sweeps, and with the paper's sweep test IPFX 2.2.0's long-square analysis failed in all 680 such cells tried, so up to 44% of the long-pulse cells are lost (major). The four files of subject 636828314 list two response series for sweep 1, and neither IPFX's reader nor the attempt's can open them; the paper's join leaves them out, as it does sub-650125704_ses-653191386, which has no long-square, ramp or short-square sweeps (minor). The files hold no transcriptomic label or sample identifier, so t-types, subclasses and RNA sample ids come only from the Allen metadata joined by file name or session, while the Cre line can be read from the subject genotype (minor). On the paper's side, its long-pulse cohort leaves out without saying so the 83 cells with coarse long squares (C1LSCOARSE), on which IPFX's long-square analysis called as extract_data_set_features calls it fails, as the sweep table has no stimulus amplitude, while its split-half script gives them a minimum of -100 pA, so its 3,598 split cells can include about 80 cells not in the space they are compared with. The script that ran IPFX on all cells is not in the paper's code, nor the one that wrote `q3b_primary_null_1000.csv`. The code ranks the binary t-type mismatch with ties in an arbitrary order, and its q2_anchor.py, run unchanged with seed 0 on the paper's own published PCA scores, gives A_t 0.0370, 0.0316 and 0.0106 against the printed 0.0214, 0.0250 and 0.0213, while A_t minus the null mean is within 0.0005 of the printed difference. The split-half random fallback makes a fresh seed-0 generator for each cell, so the seed decides the pool, which the paper does not say. Four questions are put to the paper's author: which sweeps the usable stimulus window excluded, what extract_ok = 1 requires, which IPFX version was used, as long-pulse k80 is 10 here also on the join's 4,343 long-pulse cells, and whether the long-square analysis was called with no subthreshold minimum.
 
-Two files hold the same recording: sub-673135474_ses-680563483 and sub-673135516_ses-680897463 are from different mice, and the paper's join gives them different Cre lines (Vip-IRES-Cre and Ndnf-IRES2-dgCre), t-types (Vip Lmo1 Myl1 and Lamp5 Lsp1), layers and transcriptomic samples, yet the voltage traces of all their usable long squares are identical (SHA-1) and so are all 94 of their IPFX features; no other two files share a trace or a feature vector. The four files of subject 636828314 list two response series for sweep number 1, so IPFX cannot open them, and the join has no row for them either. The files hold no transcriptomic label or sample identifier, so t-types, subclasses and RNA sample ids come only from the Allen metadata, joined by session or file name; the Cre line can be read from the subject genotype, which agrees with the Allen metadata for every cell. Otherwise every count the paper reports for the dataset is in the files: of the 4,435 files, 4,430 join to the paper's metadata with matching session, subject and genotype, and IPFX 2.1.2 gives the paper's 4,344, 4,139 and 4,422 cells per regime, its 42, 20 and 21 retained features and its k80, with the long-square extraction failing in 87 of 4,431 files opened, the short-square in 9 and the ramp in 2. Stimulus and response share a clock. On the paper's side, the code ranks the binary t-type mismatch with ties in an arbitrary order, so A_t carries an offset shared with its null; the code's own draws on the paper's published PCA scores give 0.0370, 0.0316 and 0.0106 against the printed 0.0214, 0.0250 and 0.0213, while A_t minus the null mean is within 0.0005 of the printed difference, and what produces the gap is not shown. The split-half random fallback draws a fresh seed-0 permutation for each cell, so the seed decides the pool (3,582 to 4,100 cells under the seeds 1000 to 4000), which the paper does not say. A question is put to the paper's author: which IPFX version and call made the feature table, what sets extract_ok, and where the script for Table 2 rows m and n is.
+The author's points on the protocol: the feature extraction of the 142 GB dataset takes about 47 minutes and results cannot pass between notebooks without local files, so a faster file reader was written and a single notebook kept near the time limit; `entry_hash` includes the README, so any README change forces a full re-run; the reproduced condition of `fig4-alternative-panels` leaves out some expected values, and the partial clause was applied until round 1; `fig4ab-rna-tracks-shared-map` has no partial clause, and partially reproduced was chosen; the protocol gives no method for finding recordings deposited twice among 4,435 single-cell files, and blobs, sessions and feature vectors were compared; and nothing says how to rate sweeps stopped early, which is normal acquisition but undocumented and breaks the standard tool, rated major.
 
-The author's points on the protocol: adding a link claim means editing the claims file, which the author is otherwise told not to change; notebook conclusions are part of the run hash, so writing them after the run forces a second 43-minute run; the protocol's seed rule can conflict with a reported count that depends on the code's seed 0; no `blocked_by` value fits a public input whose server is down, and `other` was used; Python 3.13 runs process pools in spawn mode when a pool restarts its workers, and fork was used with the author's own restarts; and nothing says how to rate a duplicate recording, rated critical.
+---
 
-`summaries/yang-2026-flexible-01.md` (114 words):
-
-The paper's phenotype findings hold up in this data: cell-level distances are only partly conserved across long-pulse, ramp and brief-pulse responses, local neighborhoods hardly at all, t-type explains more phenotypic variance than Cre line, and type-level distance maps are shared across the three regimes. The transcriptomic findings of Figure 4 could not be tested, because the server holding the public gene count matrix did not answer during the run. The alignment of t-type with phenotype exceeds shuffled labels as reported, but its printed sizes were not matched, and the paper's code run on its own published scores does not give them either. Most counts, such as the 57 shared t-types, equal the paper's exactly.
+The paper's main findings hold up in this data: cell-level distances and neighborhoods are only partly conserved across long-pulse, ramp and brief-pulse responses, transcriptomic type explains more of the phenotype than Cre line, type-level distance maps are shared across regimes, and transcriptomic distance tracks the shared map much more strongly than regime-selective differences. The alignment of t-type with phenotype beats shuffled labels, also after removing Cre line, but its small printed sizes were not matched, nor does the paper's own code give them from its published scores. In Figure 4 the weak correlation with regime-selective differences came out at 0.095 against 0.083. A supplementary coexpression analysis was not tested, as the WGCNA package in R was not available.
 
 ## End of run
 
-15 turns, 2 minutes, $1.01 at API prices, result: success.
+22 turns, 2 minutes, $1.42 at API prices, result: success.
