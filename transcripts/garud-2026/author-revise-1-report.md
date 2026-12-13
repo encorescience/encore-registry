@@ -1,23 +1,33 @@
-All 18 outcomes are the same as before the verifier's round. In round 1 the verifier agreed with every outcome, and the extra analyses it asked for do not move any of them. The entry was re-run with `python tools/entry.py all entries/garud-2026`: 0 check errors, the notebook passed in 418 s, and every conclusion now matches the new numbers. Nothing is committed.
+I've answered every point in the round-1 report and re-run the entry: `python tools/entry.py all entries/garud-2026` passes (536 s, peak memory 0.52 GB). `entry.py check` reports 0 errors and the attempt record validates against its schema. The numbers were identical across the two full runs, and the conclusions, summary, README and record now match the new outputs.
 
-**What changed in reply to the report**
-- **Fig 3 on the other row set (problem 1):** I ran the value recovery on all rows off the ports as well, the set that matched Fig 2G–H. Each trial's start hex has no distance in the table, so I placed it one hex beyond the trial's next row. A > 0 in 7 of 10 rats with no minimum count and 6 of 10 with a minimum of 5, the same counts as before. Under that row set the Gaussian wins in 10 of 10 rats, or 8/1/1 with a minimum of 5, and the mean R² is still not above 0.8 for all four shapes.
-- **Grid limits on the scale parameter (problem 2):**
-  - **Fig 5:** λ is now searched from −5 to 5 and σ up to 10,000 hexes. A Nelder-Mead search from each optimum lowers no error by more than 1e-7, and the error of every fit is printed. Six fits with an exponential profile take a negative λ. The Gaussian CT TD model is still best summed and still wins in 8 of 10 rats.
-  - **fig5d:** the measured values change from 1170.1 and 695.6 to 1201.0 and 665.0. Both are still within tolerance, though the profile value is now only about 30 above its lower limit. The first round's values are shown beside them.
-  - **Fig 3 profiles:** the profiles keep a positive scale, because the paper reads A > 0 as an increase toward the goal. I widened their search range and now flag fits at a bound; the counts do not change. The very large negative A for IM-1292 is explained in the notes.
-- **The ΔF/F baseline (problem 3):** I kept the claims file's baseline of ΔF/F zero. The notebook now prints each session's mean ΔF/F, which is zero by construction (median 2e-08). The notes say a late-ITI value below zero is partly forced by this, so the long-ITI result does not by itself show a tonic dip.
-- **Short-ITI alignment (problem 4):** I added a cue-locked trace for every session. ΔF/F rises in the first second after the cue in 143 of 144 short-ITI sessions, which confirms the alignment.
-- **Fig 2F text (problem 5):** distances 1 to 20 are now described as the 20 nearest the goal. Over the 20 distances with the most rows the r is −0.56, out of tolerance; the notes say the match depends on taking the nearest 20.
-- **Fig 2A per hex position (problem 6):** averaging DA per hex position, as the Methods say, gives a mean r of −0.30 (p = 0.00057), so the ramp still holds.
-- **The 9 mice without event logs (problem 7):** all 144 of their files are now opened. Each holds only photometry and TTL channels.
-- **fig4b ITI reading (problem 8):** the ITI measured from reward is adopted as the best-supported reading, because its medians (7.6 s and 44.7 s) match the paper's ~8 s and ~45 s.
-- **Two items the verifier could not check:**
-  - `processing/` in the Floeder files holds only task parameters, so there is no depositor ΔF/F the paper could have used.
-  - The Krausz et al. code (github.com/Berke-lab/DA_maze, commit 27eb743) treats `nom_rwd` as reward probability in percent, not µL as the paper says. I added this as a new finding about the paper, at the end of the list, and added the code to `inputs`. The 80/20 split is the same either way.
-- **Attempt record:** the round is recorded under `verifications` in `attempts/garud-2026-01.yaml`, with the verifier's reason and my response for each claim. The notebook summary was updated to match.
+**Outcomes**
+- **fig4d-dip-deepens-with-training:** changed from not reproduced (resting on an assumption) to **partially reproduced**, with `assumed` removed. The verifier was right. The criterion takes the tonic measure "with its readings" and counts a result "under one reading", as I already did for fig4c. 8 of 16 readings give a negative slope at p < 0.05 with r out of tolerance, and none reaches p < 0.001. `measured` is now -0.145, the pooled r of the first reading in the criterion's order that meets this.
+- All other outcomes are unchanged, and the verifier agreed with them. For the 12 Krausz claims it gave the block reason as "other" where I have `not_runnable`. I kept `not_runnable`, since it is the reason the protocol gives for a public outside file that can't be fetched in the run, and recorded the difference.
+
+**Outputs added for the verifier's requests**
+- **Light-off samples:** counted. Two sessions end with about 23 s near 0, and five have 1 to 118 isolated samples. Leaving them out of the dF/F changes nothing material in fig4b or fig4d.
+- **fig4b, how much of the dip comes from normalisation:** most of it. Inside the trial windows the mean dF/F is 0.020, and the rest of a long session averages -0.0043. The long-ITI measure (-0.0045) does not differ from that (paired p = 0.30). The long-ITI trace is near zero 3 to 10 s after reward and falls to about -0.005 by 50 s. The conclusion and notes now say so.
+- **The 60 sessions that don't peak at the cue or reward:** listed with their response curves. 53 peak at +8 s, the second before the reward, 57 respond positively at the cue, and their residuals are normal. They are consistent with the aligned clock.
+- **dLight-ramp2-F4:** the session dates are now printed. Day20 and Day22 are both dated 2024-09-16; in the other mice Day22 is 2024-09-18. Ranking sessions by start time gives the day order in every mouse.
+- **fig4d variants** (shown in the notebook; they don't decide the outcome):
+
+  | Variant | p < 0.05 | p < 0.001 |
+  |---|---|---|
+  | dLight-ramp2 mice alone | 16 of 16 | 10 (4 also with r in tolerance) |
+  | Light-off samples excluded | 8 of 16 | none |
+  | Session number by start time or calendar day | 8 of 16 | none |
+  | Without ramp2-F4 | 6 of 16 | none |
+  | Trial-level model | 10 of 16 | 2 (r about -0.05) |
+
+- **Non-converging fits:** the helper now retries them with other optimisers. The FP-only side fit converges with lbfgs (p = 0.81). All 16 fits behind the outcome converged with the default, as before.
+
+**Record and questions**
+- Round 1 is recorded under `verifications` for all 18 claims, with the verifier's reasons from its report and my replies.
+- The shared-start-time finding now gives the cohort's dates. The `methods_unavailable` finding now also asks the paper's authors whether the Fig. 4D model was fitted per session or per trial, and on all 18 mice.
+- New `questions/garud-2026.yaml` asks a reader whether the claims file's "baseline = dF/F of zero" is what the paper means, since that zero is the session mean.
 
 **Not done**
-- No questions were added to `questions/garud-2026.yaml`. The verifier did not report any place where the claims file misreads the paper.
-- The supplement is still unavailable: the bioRxiv page returned "too many requests" (HTTP 429). So `figs2-no-velocity-coupling-without-goal` stays blocked (methods underspecified).
-- The round's `findings` review only happens in round 2, so it has nothing to record yet.
+- I added no question about the "alternating across days" wording. That wording is the paper's own, and the claim repeats it faithfully. The mismatch with the data (blocks of 8 sessions, not day-by-day alternation) is already recorded as a finding about the paper.
+- I didn't change any claim statement, expected value or criterion.
+- I didn't build a handover package, because round 2 reviews the full executed notebook in `executed/garud-2026/`.
+- Nothing is committed.
