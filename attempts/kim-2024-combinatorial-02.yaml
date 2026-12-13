@@ -380,6 +380,106 @@ findings:
     readout entries of s.d. 0.1/sqrt(N) the mean dot product of CD_Delay in contexts 1 and 2 is
     0.805, and with s.d. 0.3/sqrt(N), 1/sqrt(N) and 1 it is 0.454, -0.112 and 0.145. For the AFF
     network, the equations and training settings are needed to re-implement it at all.
+- kind: format_error
+  severity: critical
+  found: on_prompt
+  statement: Every fluorescence and neuropil matrix holds the right values in the wrong order. Each is
+    the frames x ROIs matrix of version 0.260213.1642 transposed and reshaped to frames x ROIs, so a
+    row holds consecutive frames of one ROI and a column mixes ROIs (exact equality in the first
+    session of each of the 14 mice, and no equality as stored). The shape and values look plausible
+    and nothing in the file shows it. In 0.260213.1642 the matrices are in frame order, as the
+    selectivity onset at the pole time in that version shows. The data can be recovered as
+    data.reshape(ROIs, frames).T.
+  notebook: earlier_findings.ipynb
+  output: finding-fluorescence-order
+  fixed_in: 0.260213.1642
+- kind: metadata_error
+  severity: major
+  found: on_prompt
+  statement: GoodTrials and StimTrials are true, and PhotostimulationType is 1 (photoinhibition of
+    left ALM, by its description), on all 71,870 trials of all 233 files. The paper describes no
+    photoinhibition during imaging, so these columns are placeholders; a user who selects good or
+    unstimulated trials by them keeps every trial or none.
+  notebook: earlier_findings.ipynb
+  output: finding-constant-trial-columns
+- kind: metadata_error
+  severity: minor
+  found: on_prompt
+  statement: session_start_time is 2024-09-04 or 2024-09-05, the date of conversion, in every file;
+    the recording date (2021-11-24 to 2023-12-08) is only in the file name and session id. The
+    subject age is one value per mouse for sessions up to 233 days apart, and differs between
+    versions for every mouse (for BAYLORJH035, P178W here and P200W in 0.260213.1642; for
+    BAYLORJH158, P83W and P52W).
+  notebook: earlier_findings.ipynb
+  output: finding-session-metadata
+  versions:
+  - 0.240912.1925
+  - 0.260213.1642
+reconciliation:
+  earlier: kim-2024-combinatorial-01
+  date: 2026-12-13
+  blind: true
+  findings:
+  - finding: 1
+    status: still_present
+    now: 11
+    note: Not reported by this attempt, which read no fluorescence values of the cited version. In
+      earlier_findings.ipynb the fluorescence and neuropil matrices of the first session of all 14 mice
+      equal those of 0.260213.1642 transposed and reshaped, and none equals them as stored.
+  - finding: 2
+    status: still_present
+    now: 1
+    note: The same seven outcome columns, false on every trial of all 233 files in the cited version,
+      filled from 0.251010.2006 in both records.
+  - finding: 3
+    status: still_present
+    now: 2
+    note: Both report that no file records the task context or the pole position and that the
+      stimulus field says tactile in all 233 files. The missing co-registration is given in this
+      attempt's blocked outcomes, not in the finding.
+  - finding: 4
+    status: still_present
+    now: 5
+    note: Finding 5 reports the same series starting at 0 s at 6 Hz that hold only the trials' frames,
+      matched to trials only through frames per trial; finding 7 reports the same two BAYLORJH122 files
+      (364 of 380 and 455 of 489 trials).
+  - finding: 5
+    status: still_present
+    now: 12
+    note: This attempt reports these columns only as missing from colnames (its finding 4). In
+      earlier_findings.ipynb GoodTrials and StimTrials are true and PhotostimulationType is 1 on all
+      71,870 trials of the 233 files.
+  - finding: 6
+    status: still_present
+    now: 3
+    note: The same uint8 voxel_mask_index that wraps at 256. The earlier record says every ROI has
+      fewer than 256 pixels, so unwrapping always works; this attempt finds 31 of 233 files where an
+      ROI has 256 voxels or more and the index cannot be rebuilt.
+  - finding: 7
+    status: still_present
+    now: 6
+    note: Imaging plane location V1 in every file of the cited version, fixed in 0.260213.1642, in both
+      records; this attempt adds the excitation wavelength of 600 nm.
+  - finding: 8
+    status: still_present
+    now: 13
+    note: Not reported by this attempt. In earlier_findings.ipynb session_start_time is 2024-09-05 in
+      214 files and 2024-09-04 in 19, and the age is one value per mouse that differs from the newest
+      version for all 14 mice (BAYLORJH035 P178W against P200W).
+  - finding: 9
+    status: still_present
+    now: 8
+    note: Both count 76 fields of view (subject and FOV label) from 14 mice against the 78 reported.
+  - finding: 10
+    status: still_present
+    now: 4
+    note: The same 52 sessions with the pole entering at 2.57 s, a second later than the 1.57 s the
+      Methods give, reported here as part of the finding on columns hidden from pynwb.
+  - finding: 11
+    status: still_present
+    now: 10
+    note: Both ask for the RNN and AFF model equations and training settings, missing from the text
+      read, and for the unpublished model code.
 verifications:
 - date: '2026-12-12'
   kind: agent
