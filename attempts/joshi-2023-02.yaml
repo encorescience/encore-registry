@@ -1,0 +1,1061 @@
+schema_version: 3
+id: joshi-2023-02
+datasets:
+- archive: dandi
+  id: "000410"
+  version: 0.260915.1202
+  doi: 10.48324/dandi.000410/0.260915.1202
+  relation: primary
+paper: doi:10.1038/s41586-023-05928-6
+date: 2026-12-10
+entry: joshi-2023
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/48651082412
+inputs:
+- what: The manual fingersplay and touchdown annotations of one linear-track video, the
+    algorithm's left forelimb plant frames and times for that video, and its estimated frame rate
+    (EDFigure1.mat), with the offset computation of validate_plant_times.m, for
+    ed1-plant-validation.
+  source: doi:10.5281/zenodo.7615939
+outcomes:
+- claim: methods-epochs
+  outcome: not_reproduced
+  notebook: reproduce_joshi_2023.ipynb
+  output: claim:methods-epochs
+  measured:
+  - 68
+  - 11
+  - 20
+  - 11
+  - 18
+  - 8
+  notes: The files' task tables give 68 W-track epochs, where the paper reports 61. By subject
+    (rat number from the claims file's mapping) Jaq 11 (paper 10), Roqui 20 (17), Lotus 11 (14),
+    Monty 18 (12) and Peanut 8 (8). Jaq and Peanut are within tolerance; Roqui, Lotus, Monty and
+    the total are not. Two W-track epochs are shorter than 15 min (Roqui-03 epoch 08, 11.0 min;
+    Roqui-04 epoch 04, 9.2 min); without them Roqui has 18 and the total 66, both within
+    tolerance, and Lotus and Monty remain outside it; this variant is the attempt's own and not part of
+    the criterion. Both epochs it removes have frame series that run past their stop time (by 11.1 and
+    17.3 s), so their stop times may be too early; by their frames they last 11.13 and 9.52 min, still
+    under 15 min. Lotus has no session 03 in the dandiset, and has 3 fewer W-track epochs than the
+    paper reports. Its sessions 01 and 02 hold 8 epochs of a task named linear, with 0 to 0.07 pokes
+    per min against 73.6 to 129.0 in its W-track epochs; counted as W-track they would give 19, also
+    outside tolerance. The notebook lists each subject's W-track epochs with session date, duration
+    and poke rate; nothing in the files or the paper's code marks which of them the paper used, so whether the
+    paper's 61 epochs are a subset of the 68 cannot be told, and the difference may come from the
+    paper's selection as much as from the dandiset. The second part of the claim, 24 epochs from rats 1, 2, 3 and 5
+    passing the decode criteria, could not be tested, as the criteria need the decoded and the
+    actual position of the rat per run and the files hold no position; no value is given for it.
+  deviations:
+  - W-track epochs are those the file's task table assigns to the task wtrack; the epoch tags agree
+    (Wtrack or wtrack). The paper does not say which epochs it counted.
+  - The decode epoch criteria (claims file, opening comment, E) were not applied, as the dandiset
+    holds no position of the rat.
+- claim: ed1-plant-validation
+  outcome: reproduced
+  notebook: reproduce_joshi_2023.ipynb
+  output: claim:ed1-plant-validation
+  measured:
+  - 0.008
+  - 0.008
+  - 0.016
+  - 0.008
+  - 114
+  - 66
+  notes: Of 114 fingersplay annotations, 113 have an algorithm plant within 50 frames (one lies 59
+    frames from the nearest plant); their offsets (plant minus annotation) have a median of 0.0080 s
+    and an IQR of 0.0160 s, ranging from -0.016 to 0.032 s. All 66 touchdown annotations have a
+    plant within 50 frames, with a median of 0.0080 s and an IQR of 0.0080 s (range -0.024 to 0.032
+    s). The frame rate is the deposit's 124.98 frames/s; the deposit's plant times and plant frames
+    agree (0.008 s per frame). MATLAB's iqr and numpy's default percentiles give the same values.
+    Keeping the 0 that the script stores for the unmatched annotation gives the same median and
+    IQR. The script's last line computes the touchdown IQR from the fingersplay offsets (0.016 s);
+    the paper's 0.008 s matches the touchdown offsets. The notebook prints the script's matching loop,
+    which takes the plant at the smallest absolute distance (min(abs(...)), a tie going to the earlier
+    plant) and keeps it when that distance is below 50 frames.
+  deviations:
+  - The plant frames are those stored in the deposit, not recomputed with the method of the claims
+    file (opening comment, P), as the tracking of that video is not public. The test is therefore
+    of the deposit's plants against its annotations.
+  - The matching of annotations to plants (nearest plant, kept within 50 frames) and the offsets in
+    seconds (frames divided by the estimated frame rate) are taken from validate_plant_times.m in
+    the deposit, the script the claims file names. The notebook prints the script's loop from the
+    deposit.
+- claim: fig1c-stepping-8hz
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_joshi_2023.ipynb
+  output: blocked
+  notes: The claim needs the forelimb stepping cycles (DeepLabCut tracking of both forelimbs) and the nose position for the centre-arm passes and run periods. The dandiset holds no position of the rat and no tracking of the
+    nose or limbs in any of its 22 files; the position series hold video frame indices, and there
+    is no video. Looked for elsewhere, in the DANDI archive (no other dandiset by the authors holds
+    these data) and in the paper's Zenodo deposit, which holds the code and the results behind the
+    figures (per-epoch values and averages, and the x coordinates of one example epoch), not the
+    tracking of the recordings. Those results are outputs of the analysis and were not used.
+- claim: fig1d-peak-frequency-out-in
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_joshi_2023.ipynb
+  output: blocked
+  notes: The claim needs the forelimb stepping cycles and the nose position for the outbound and inbound passes. The dandiset holds no position of the rat and no tracking of the
+    nose or limbs in any of its 22 files; the position series hold video frame indices, and there
+    is no video. Looked for elsewhere, in the DANDI archive (no other dandiset by the authors holds
+    these data) and in the paper's Zenodo deposit, which holds the code and the results behind the
+    figures (per-epoch values and averages, and the x coordinates of one example epoch), not the
+    tracking of the recordings. Those results are outputs of the analysis and were not used.
+- claim: ed2-speed-theta-out-gt-in
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_joshi_2023.ipynb
+  output: blocked
+  notes: The claim needs the nose position, from which speed, the centre-arm region and the pass direction come. The dandiset holds no position of the rat and no tracking of the
+    nose or limbs in any of its 22 files; the position series hold video frame indices, and there
+    is no video. Looked for elsewhere, in the DANDI archive (no other dandiset by the authors holds
+    these data) and in the paper's Zenodo deposit, which holds the code and the results behind the
+    figures (per-epoch values and averages, and the x coordinates of one example epoch), not the
+    tracking of the recordings. Those results are outputs of the analysis and were not used.
+- claim: ed2c-acceleration-theta-none
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_joshi_2023.ipynb
+  output: blocked
+  notes: The claim needs the nose position, from which acceleration, the centre-arm region and the pass direction come. The dandiset holds no position of the rat and no tracking of the
+    nose or limbs in any of its 22 files; the position series hold video frame indices, and there
+    is no video. Looked for elsewhere, in the DANDI archive (no other dandiset by the authors holds
+    these data) and in the paper's Zenodo deposit, which holds the code and the results behind the
+    figures (per-epoch values and averages, and the x coordinates of one example epoch), not the
+    tracking of the recordings. Those results are outputs of the analysis and were not used.
+- claim: fig1e-steps-theta-outbound
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_joshi_2023.ipynb
+  output: blocked
+  notes: The claim needs the forelimb stepping cycles and the nose position. The dandiset holds no position of the rat and no tracking of the
+    nose or limbs in any of its 22 files; the position series hold video frame indices, and there
+    is no video. Looked for elsewhere, in the DANDI archive (no other dandiset by the authors holds
+    these data) and in the paper's Zenodo deposit, which holds the code and the results behind the
+    figures (per-epoch values and averages, and the x coordinates of one example epoch), not the
+    tracking of the recordings. Those results are outputs of the analysis and were not used.
+- claim: ed2d-steps-theta-inbound-none
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_joshi_2023.ipynb
+  output: blocked
+  notes: The claim needs the forelimb stepping cycles and the nose position. The dandiset holds no position of the rat and no tracking of the
+    nose or limbs in any of its 22 files; the position series hold video frame indices, and there
+    is no video. Looked for elsewhere, in the DANDI archive (no other dandiset by the authors holds
+    these data) and in the paper's Zenodo deposit, which holds the code and the results behind the
+    figures (per-epoch values and averages, and the x coordinates of one example epoch), not the
+    tracking of the recordings. Those results are outputs of the analysis and were not used.
+- claim: fig1f-steps-theta-out-gt-in
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_joshi_2023.ipynb
+  output: blocked
+  notes: The claim needs the forelimb stepping cycles and the nose position. The dandiset holds no position of the rat and no tracking of the
+    nose or limbs in any of its 22 files; the position series hold video frame indices, and there
+    is no video. Looked for elsewhere, in the DANDI archive (no other dandiset by the authors holds
+    these data) and in the paper's Zenodo deposit, which holds the code and the results behind the
+    figures (per-epoch values and averages, and the x coordinates of one example epoch), not the
+    tracking of the recordings. Those results are outputs of the analysis and were not used.
+- claim: ed2g-speed-control
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_joshi_2023.ipynb
+  output: blocked
+  notes: The claim needs the forelimb stepping cycles and the nose speed. The dandiset holds no position of the rat and no tracking of the
+    nose or limbs in any of its 22 files; the position series hold video frame indices, and there
+    is no video. Looked for elsewhere, in the DANDI archive (no other dandiset by the authors holds
+    these data) and in the paper's Zenodo deposit, which holds the code and the results behind the
+    figures (per-epoch values and averages, and the x coordinates of one example epoch), not the
+    tracking of the recordings. Those results are outputs of the analysis and were not used.
+- claim: discussion-steps-speed
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_joshi_2023.ipynb
+  output: blocked
+  notes: The claim needs the forelimb stepping cycles and the nose speed. The dandiset holds no position of the rat and no tracking of the
+    nose or limbs in any of its 22 files; the position series hold video frame indices, and there
+    is no video. Looked for elsewhere, in the DANDI archive (no other dandiset by the authors holds
+    these data) and in the paper's Zenodo deposit, which holds the code and the results behind the
+    figures (per-epoch values and averages, and the x coordinates of one example epoch), not the
+    tracking of the recordings. Those results are outputs of the analysis and were not used.
+- claim: ed3-trotting
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_joshi_2023.ipynb
+  output: blocked
+  notes: The claim needs the left and right forelimb stepping cycles and plant times. The dandiset holds no position of the rat and no tracking of the
+    nose or limbs in any of its 22 files; the position series hold video frame indices, and there
+    is no video. Looked for elsewhere, in the DANDI archive (no other dandiset by the authors holds
+    these data) and in the paper's Zenodo deposit, which holds the code and the results behind the
+    figures (per-epoch values and averages, and the x coordinates of one example epoch), not the
+    tracking of the recordings. Those results are outputs of the analysis and were not used.
+- claim: fig2b-plants-near-current-position
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_joshi_2023.ipynb
+  output: blocked
+  notes: The claim needs the forelimb plant times, and the nose position for the decoder and the decode-to-animal distance. The dandiset holds no position of the rat and no tracking of the
+    nose or limbs in any of its 22 files; the position series hold video frame indices, and there
+    is no video. Looked for elsewhere, in the DANDI archive (no other dandiset by the authors holds
+    these data) and in the paper's Zenodo deposit, which holds the code and the results behind the
+    figures (per-epoch values and averages, and the x coordinates of one example epoch), not the
+    tracking of the recordings. Those results are outputs of the analysis and were not used.
+- claim: fig2d-decode-modulation-outbound
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_joshi_2023.ipynb
+  output: blocked
+  notes: The claim needs the forelimb plant times, and the nose position for the decoder and the decode-to-animal distance. The dandiset holds no position of the rat and no tracking of the
+    nose or limbs in any of its 22 files; the position series hold video frame indices, and there
+    is no video. Looked for elsewhere, in the DANDI archive (no other dandiset by the authors holds
+    these data) and in the paper's Zenodo deposit, which holds the code and the results behind the
+    figures (per-epoch values and averages, and the x coordinates of one example epoch), not the
+    tracking of the recordings. Those results are outputs of the analysis and were not used.
+- claim: ed4c-mua-modulation-outbound
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_joshi_2023.ipynb
+  output: blocked
+  notes: The claim needs the forelimb plant times and the nose position for the outbound centre-arm passes. The dandiset holds no position of the rat and no tracking of the
+    nose or limbs in any of its 22 files; the position series hold video frame indices, and there
+    is no video. Looked for elsewhere, in the DANDI archive (no other dandiset by the authors holds
+    these data) and in the paper's Zenodo deposit, which holds the code and the results behind the
+    figures (per-epoch values and averages, and the x coordinates of one example epoch), not the
+    tracking of the recordings. Those results are outputs of the analysis and were not used.
+- claim: step-parity-none
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_joshi_2023.ipynb
+  output: blocked
+  notes: The claim needs the left and right plant times, and the nose position for the decoder. The dandiset holds no position of the rat and no tracking of the
+    nose or limbs in any of its 22 files; the position series hold video frame indices, and there
+    is no video. Looked for elsewhere, in the DANDI archive (no other dandiset by the authors holds
+    these data) and in the paper's Zenodo deposit, which holds the code and the results behind the
+    figures (per-epoch values and averages, and the x coordinates of one example epoch), not the
+    tracking of the recordings. Those results are outputs of the analysis and were not used.
+- claim: fig3d-decode-modulation-inbound-none
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_joshi_2023.ipynb
+  output: blocked
+  notes: The claim needs the forelimb plant times, and the nose position for the decoder and the decode-to-animal distance. The dandiset holds no position of the rat and no tracking of the
+    nose or limbs in any of its 22 files; the position series hold video frame indices, and there
+    is no video. Looked for elsewhere, in the DANDI archive (no other dandiset by the authors holds
+    these data) and in the paper's Zenodo deposit, which holds the code and the results behind the
+    figures (per-epoch values and averages, and the x coordinates of one example epoch), not the
+    tracking of the recordings. Those results are outputs of the analysis and were not used.
+- claim: fig3e-decode-out-gt-in
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_joshi_2023.ipynb
+  output: blocked
+  notes: The claim needs the forelimb plant times, and the nose position for the decoder and the decode-to-animal distance. The dandiset holds no position of the rat and no tracking of the
+    nose or limbs in any of its 22 files; the position series hold video frame indices, and there
+    is no video. Looked for elsewhere, in the DANDI archive (no other dandiset by the authors holds
+    these data) and in the paper's Zenodo deposit, which holds the code and the results behind the
+    figures (per-epoch values and averages, and the x coordinates of one example epoch), not the
+    tracking of the recordings. Those results are outputs of the analysis and were not used.
+- claim: ed5c-mua-inbound-none
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_joshi_2023.ipynb
+  output: blocked
+  notes: The claim needs the forelimb plant times and the nose position for the inbound centre-arm passes. The dandiset holds no position of the rat and no tracking of the
+    nose or limbs in any of its 22 files; the position series hold video frame indices, and there
+    is no video. Looked for elsewhere, in the DANDI archive (no other dandiset by the authors holds
+    these data) and in the paper's Zenodo deposit, which holds the code and the results behind the
+    figures (per-epoch values and averages, and the x coordinates of one example epoch), not the
+    tracking of the recordings. Those results are outputs of the analysis and were not used.
+- claim: ed5c-mua-out-gt-in
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_joshi_2023.ipynb
+  output: blocked
+  notes: The claim needs the forelimb plant times and the nose position. The dandiset holds no position of the rat and no tracking of the
+    nose or limbs in any of its 22 files; the position series hold video frame indices, and there
+    is no video. Looked for elsewhere, in the DANDI archive (no other dandiset by the authors holds
+    these data) and in the paper's Zenodo deposit, which holds the code and the results behind the
+    figures (per-epoch values and averages, and the x coordinates of one example epoch), not the
+    tracking of the recordings. Those results are outputs of the analysis and were not used.
+- claim: ed6a-sequence-peaks-similar
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_joshi_2023.ipynb
+  output: blocked
+  notes: The claim needs the nose position, for the decoder and the decode-to-animal distance. The dandiset holds no position of the rat and no tracking of the
+    nose or limbs in any of its 22 files; the position series hold video frame indices, and there
+    is no video. Looked for elsewhere, in the DANDI archive (no other dandiset by the authors holds
+    these data) and in the paper's Zenodo deposit, which holds the code and the results behind the
+    figures (per-epoch values and averages, and the x coordinates of one example epoch), not the
+    tracking of the recordings. Those results are outputs of the analysis and were not used.
+- claim: ed6a-sequence-length-similar
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_joshi_2023.ipynb
+  output: blocked
+  notes: The claim needs the nose position, for the decoder and the decode-to-animal distance. The dandiset holds no position of the rat and no tracking of the
+    nose or limbs in any of its 22 files; the position series hold video frame indices, and there
+    is no video. Looked for elsewhere, in the DANDI archive (no other dandiset by the authors holds
+    these data) and in the paper's Zenodo deposit, which holds the code and the results behind the
+    figures (per-epoch values and averages, and the x coordinates of one example epoch), not the
+    tracking of the recordings. Those results are outputs of the analysis and were not used.
+- claim: ed6c-phase-precession-similar
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_joshi_2023.ipynb
+  output: blocked
+  notes: The claim needs the nose position (linearised position of each spike) and sorted units; the dandiset holds neither. The dandiset holds no position of the rat and no tracking of the
+    nose or limbs in any of its 22 files; the position series hold video frame indices, and there
+    is no video. Looked for elsewhere, in the DANDI archive (no other dandiset by the authors holds
+    these data) and in the paper's Zenodo deposit, which holds the code and the results behind the
+    figures (per-epoch values and averages, and the x coordinates of one example epoch), not the
+    tracking of the recordings. Those results are outputs of the analysis and were not used.
+- claim: ed7-centre-outbound-most-robust
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_joshi_2023.ipynb
+  output: blocked
+  notes: The claim needs the forelimb plant times, and the nose position for the track regions and the decoder. The dandiset holds no position of the rat and no tracking of the
+    nose or limbs in any of its 22 files; the position series hold video frame indices, and there
+    is no video. Looked for elsewhere, in the DANDI archive (no other dandiset by the authors holds
+    these data) and in the paper's Zenodo deposit, which holds the code and the results behind the
+    figures (per-epoch values and averages, and the x coordinates of one example epoch), not the
+    tracking of the recordings. Those results are outputs of the analysis and were not used.
+- claim: ed7-tjunction-inbound
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_joshi_2023.ipynb
+  output: blocked
+  notes: The claim needs the forelimb plant times, and the nose position for the track regions and the decoder. The dandiset holds no position of the rat and no tracking of the
+    nose or limbs in any of its 22 files; the position series hold video frame indices, and there
+    is no video. Looked for elsewhere, in the DANDI archive (no other dandiset by the authors holds
+    these data) and in the paper's Zenodo deposit, which holds the code and the results behind the
+    figures (per-epoch values and averages, and the x coordinates of one example epoch), not the
+    tracking of the recordings. Those results are outputs of the analysis and were not used.
+findings:
+- kind: data_missing
+  about: data
+  severity: major
+  notebook: reproduce_joshi_2023.ipynb
+  output: finding-no-tracking
+  statement: The dandiset holds no position of the rat and no DeepLabCut tracking of the nose,
+    forelimbs, hindlimbs or tail, which the paper describes and on which its analyses rest (speed,
+    track regions, outbound and inbound passes, stepping cycles, plant times and the decoder's
+    encoding model). It holds no video either. Of the paper's 25 findings, 23 cannot be tested on
+    it.
+- kind: metadata_error
+  about: data
+  severity: minor
+  notebook: reproduce_joshi_2023.ipynb
+  output: finding-frame-index-as-meters
+  statement: The series in processing/behavior/position hold video frame indices (30, 31, 32 and so
+    on, described as video_frame_ind) but are stored as SpatialSeries in meters, with a conversion
+    of 0.00165, 0.000938 or 0.0029, which by its size may be a camera's meters per pixel; the files
+    do not say what it is. Read as the file states, they
+    give a position that grows by one pixel per frame.
+- kind: selection_undocumented
+  about: data
+  severity: major
+  notebook: reproduce_joshi_2023.ipynb
+  output: finding-epoch-counts
+  statement: The files hold 68 W-track epochs where the paper reports 61, by subject Jaq 11
+    (paper 10), Roqui 20 (17), Lotus 11 (14), Monty 18 (12) and Peanut 8 (8). Nothing in the
+    dandiset says which epochs the paper used, or which passed its decode criteria (24 epochs).
+- kind: data_missing
+  about: data
+  severity: major
+  notebook: reproduce_joshi_2023.ipynb
+  output: finding-lotus-03
+  statement: Subject Lotus has sessions 01, 02, 04, 05 and 06 and no session 03, and 11 W-track
+    epochs where the paper reports 14 for rat 3. A missing session 03 would account for the
+    difference, but the dandiset does not say whether it existed.
+- kind: metadata_error
+  about: data
+  severity: minor
+  notebook: reproduce_joshi_2023.ipynb
+  output: finding-epoch-stop
+  statement: In three epochs of subject Roqui the frame series runs past the epoch's stop time, by
+    11.1 s (session 03, epoch 08), 17.3 s (session 04, epoch 04) and 1183.9 s (session 06, epoch
+    05). Epoch 05 of session 06 is a sleep epoch of 7 s whose frame series lasts 19.8 min.
+- kind: data_missing
+  about: data
+  severity: minor
+  notebook: reproduce_joshi_2023.ipynb
+  output: finding-voltage-gap
+  statement: In Peanut session 01, sleep epoch 03 has voltage samples for 486 s of its 1005 s. No
+    other epoch lacks more than 1% of its voltage.
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  notebook: reproduce_joshi_2023.ipynb
+  output: finding-electrode-location
+  statement: The electrode table gives None as the location of every channel in every file, while
+    the electrode groups carry a location (CA1 for 31 groups and None for one in four subjects;
+    hippocampus and cortex for Peanut). Nothing marks the tetrodes in the CA1 cell layer, which the
+    paper's MUA uses, or the reference tetrode whose LFP gives theta.
+- kind: code_mismatch
+  about: paper
+  notebook: reproduce_joshi_2023.ipynb
+  output: claim:ed1-plant-validation
+  statement: validate_plant_times.m in the Zenodo deposit computes the touchdown IQR from the
+    fingersplay offsets (results.iqr_timediff_mirrorplants = iqr(offset_hand_splay_time)), which
+    gives 0.016 s. The paper reports 0.008 s, which is the IQR of the touchdown offsets. The script
+    also stores offsets by annotation index, so an annotation with no plant within 50 frames (one of
+    the 114) leaves a 0 among the offsets; this does not change the median or the IQR here.
+- kind: other
+  about: data
+  severity: minor
+  found: on_prompt
+  statement: The headstage analog series (magnetometer, gyroscope and accelerometer) is zero in all
+    nine columns in every window read (8 windows of 10,000 samples) in 15 of the 20 files that have
+    it, all files of Jaq, Lotus and Roqui; the five Monty files hold non-zero values. The Peanut
+    files have no such series, and nothing in the series says that the sensors were off. Its
+    description names ten columns, timestamps among them, for its nine.
+  notebook: earlier_findings.ipynb
+  output: earlier-finding-7
+- kind: metadata_error
+  about: data
+  severity: minor
+  found: on_prompt
+  statement: In Lotus session 02 the sleep epochs are tagged sleep1, sleep1, sleep2, sleep3 and
+    sleep5, so the tags do not number them; the epoch order and times do. Its first linear-track
+    epoch (02_linear1) lasts 0.54 min and has a frame series of 948 frames at 30 frames/s, where the
+    file's other linear-track epochs have series at 125 frames/s.
+  notebook: earlier_findings.ipynb
+  output: earlier-finding-8
+- kind: paper_inconsistency
+  found: on_prompt
+  statement: The Methods say the data are from eight to twenty run sessions, while the per-rat
+    counts in the same sentence (10, 17, 14, 12 and 8) range from 8 to 17.
+  notebook: earlier_findings.ipynb
+  output: earlier-finding-10
+verifications:
+- date: '2026-12-10'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The first executed notebook with the conclusion cells and the summary removed, the helper
+    module and the claims file, with the paper's full text. The verifier checked the DANDI API for
+    the blocked claims (asset list and variableMeasured of version 0.260915.1202) and tested
+    matlab_iqr and plant_offsets on synthetic inputs. It had no attempt record and took the claims
+    from the claims file. Its report is transcripts/joshi-2023/verifier-1-report.md.
+  results:
+  - claim: methods-epochs
+    agrees: true
+    outcome: not_reproduced
+    reason: The W-track counts are outside tolerance for rats 2, 3, 4 and in total, 20, 11, 18 and 68
+      against 17, 14, 12 and 61; rats 1 and 5 match. The decode-epoch count of 24 is blocked, as the
+      files hold no rat position. The partial outcome needs the W-track counts to hold, and they do
+      not. The likely cause is the dandiset's contents, with Lotus-03 absent and Monty having 6 extra
+      epochs. (Problem 4) The 15-min variant is the author's own and not in the criterion; it changes
+      only Roqui and the total. (Problem 5) Counting Lotus-01/02's task linear as W-track would give
+      19, still outside tolerance, and their near-zero poke rate suggests they are not W-track.
+      (Problem 6) survey_file reads only the first row of each task table, but the per-file task
+      counts add up to the epoch counts. It could not check whether the paper's 61 epochs are a
+      subset of the dandiset's 68; a listing of each subject's W-track epochs with session dates
+      would help.
+    response: The notebook now says the 15-min variant is not part of the criterion, prints the count
+      with Lotus's linear epochs (19, outside tolerance), and lists every W-track and linear epoch with
+      session date, duration and poke rate. survey_file now reads every row of each task table; the
+      counts are unchanged. Notes updated. The paper's code leaves its epoch lists blank, so the
+      listing cannot be matched to the paper's selection. Outcome unchanged.
+  - claim: ed1-plant-validation
+    agrees: true
+    outcome: reproduced
+    reason: Using the Zenodo EDFigure1.mat, the medians are 0.008 s for both annotation types, the
+      IQRs 0.016 s and 0.008 s, and the counts 114 and 66, all within tolerance; it recomputed the
+      median and Hazen IQR by hand from the printed offset histograms. (Problem 2) The plant frames
+      come from the deposit and were not re-detected with method P; this is stated and unavoidable,
+      and shows the comparison script reproduces on deposited outputs, not plant detection itself.
+      (Problem 3) The notebook assumes the script's diff<50 is an absolute distance and never prints
+      the script; the median and IQR come out the same either way. (Problem 7) matlab_iqr and
+      plant_offsets behave as MATLAB on synthetic inputs.
+    response: The notebook now prints the matching loop and the results lines of validate_plant_times.m
+      from the deposit; the loop takes min(abs(...)), so the distance is absolute and ties go to the
+      earlier plant, as plant_offsets does. Notes and deviations updated. Problem 2 is unchanged, as
+      the tracking of that video is not public; the deviation states it. Outcome unchanged.
+  - claim: fig1c-stepping-8hz
+    agrees: true
+    outcome: blocked
+    reason: There is no forelimb DLC tracking in any of the 22 files. Version 0.260915.1202 has 22 assets,
+      and its variableMeasured lists only SpatialSeries, ProcessingModule, Position,
+      BehavioralEvents and ElectricalSeries, with no related resource pointing to tracking data.
+      (Problem 1) The modules analog, associated_files and sample_count are listed but never
+      opened; very unlikely to change the verdict.
+    response: The notebook now prints every group and dataset of analog, associated_files and sample_count
+      in all 22 files. They hold headstage accelerometer, gyroscope and magnetometer channels (20
+      files), state script logs and the acquisition sample count. None holds tracking. Outcome
+      unchanged.
+  - claim: fig1d-peak-frequency-out-in
+    agrees: true
+    outcome: blocked
+    reason: There is no forelimb DLC tracking in any of the 22 files. Version 0.260915.1202 has 22 assets,
+      and its variableMeasured lists only SpatialSeries, ProcessingModule, Position,
+      BehavioralEvents and ElectricalSeries, with no related resource pointing to tracking data.
+      (Problem 1) The modules analog, associated_files and sample_count are listed but never
+      opened; very unlikely to change the verdict.
+    response: The notebook now prints every group and dataset of analog, associated_files and sample_count
+      in all 22 files. They hold headstage accelerometer, gyroscope and magnetometer channels (20
+      files), state script logs and the acquisition sample count. None holds tracking. Outcome
+      unchanged.
+  - claim: ed2-speed-theta-out-gt-in
+    agrees: true
+    outcome: blocked
+    reason: There is no nose position, so no speed, track regions or passes, and no forelimb tracking. The
+      only position series hold video frame indices with steps of 1. Version 0.260915.1202 has
+      22 assets, and its variableMeasured lists only SpatialSeries, ProcessingModule, Position,
+      BehavioralEvents and ElectricalSeries, with no related resource pointing to tracking data.
+      (Problem 1) The modules analog, associated_files and sample_count are listed but never
+      opened; very unlikely to change the verdict.
+    response: The notebook now prints every group and dataset of analog, associated_files and sample_count
+      in all 22 files. They hold headstage accelerometer, gyroscope and magnetometer channels (20
+      files), state script logs and the acquisition sample count. None holds tracking. Outcome
+      unchanged.
+  - claim: ed2c-acceleration-theta-none
+    agrees: true
+    outcome: blocked
+    reason: There is no nose position, so no speed, track regions or passes, and no forelimb tracking. The
+      only position series hold video frame indices with steps of 1. Version 0.260915.1202 has
+      22 assets, and its variableMeasured lists only SpatialSeries, ProcessingModule, Position,
+      BehavioralEvents and ElectricalSeries, with no related resource pointing to tracking data.
+      (Problem 1) The modules analog, associated_files and sample_count are listed but never
+      opened; very unlikely to change the verdict.
+    response: The notebook now prints every group and dataset of analog, associated_files and sample_count
+      in all 22 files. They hold headstage accelerometer, gyroscope and magnetometer channels (20
+      files), state script logs and the acquisition sample count. None holds tracking. Outcome
+      unchanged.
+  - claim: fig1e-steps-theta-outbound
+    agrees: true
+    outcome: blocked
+    reason: There is no nose position, so no speed, track regions or passes, and no forelimb tracking. The
+      only position series hold video frame indices with steps of 1. Version 0.260915.1202 has
+      22 assets, and its variableMeasured lists only SpatialSeries, ProcessingModule, Position,
+      BehavioralEvents and ElectricalSeries, with no related resource pointing to tracking data.
+      (Problem 1) The modules analog, associated_files and sample_count are listed but never
+      opened; very unlikely to change the verdict.
+    response: The notebook now prints every group and dataset of analog, associated_files and sample_count
+      in all 22 files. They hold headstage accelerometer, gyroscope and magnetometer channels (20
+      files), state script logs and the acquisition sample count. None holds tracking. Outcome
+      unchanged.
+  - claim: ed2d-steps-theta-inbound-none
+    agrees: true
+    outcome: blocked
+    reason: There is no nose position, so no speed, track regions or passes, and no forelimb tracking. The
+      only position series hold video frame indices with steps of 1. Version 0.260915.1202 has
+      22 assets, and its variableMeasured lists only SpatialSeries, ProcessingModule, Position,
+      BehavioralEvents and ElectricalSeries, with no related resource pointing to tracking data.
+      (Problem 1) The modules analog, associated_files and sample_count are listed but never
+      opened; very unlikely to change the verdict.
+    response: The notebook now prints every group and dataset of analog, associated_files and sample_count
+      in all 22 files. They hold headstage accelerometer, gyroscope and magnetometer channels (20
+      files), state script logs and the acquisition sample count. None holds tracking. Outcome
+      unchanged.
+  - claim: fig1f-steps-theta-out-gt-in
+    agrees: true
+    outcome: blocked
+    reason: There is no nose position, so no speed, track regions or passes, and no forelimb tracking. The
+      only position series hold video frame indices with steps of 1. Version 0.260915.1202 has
+      22 assets, and its variableMeasured lists only SpatialSeries, ProcessingModule, Position,
+      BehavioralEvents and ElectricalSeries, with no related resource pointing to tracking data.
+      (Problem 1) The modules analog, associated_files and sample_count are listed but never
+      opened; very unlikely to change the verdict.
+    response: The notebook now prints every group and dataset of analog, associated_files and sample_count
+      in all 22 files. They hold headstage accelerometer, gyroscope and magnetometer channels (20
+      files), state script logs and the acquisition sample count. None holds tracking. Outcome
+      unchanged.
+  - claim: ed2g-speed-control
+    agrees: true
+    outcome: blocked
+    reason: There is no nose position, so no speed, track regions or passes, and no forelimb tracking. The
+      only position series hold video frame indices with steps of 1. Version 0.260915.1202 has
+      22 assets, and its variableMeasured lists only SpatialSeries, ProcessingModule, Position,
+      BehavioralEvents and ElectricalSeries, with no related resource pointing to tracking data.
+      (Problem 1) The modules analog, associated_files and sample_count are listed but never
+      opened; very unlikely to change the verdict.
+    response: The notebook now prints every group and dataset of analog, associated_files and sample_count
+      in all 22 files. They hold headstage accelerometer, gyroscope and magnetometer channels (20
+      files), state script logs and the acquisition sample count. None holds tracking. Outcome
+      unchanged.
+  - claim: discussion-steps-speed
+    agrees: true
+    outcome: blocked
+    reason: There is no nose position, so no speed, track regions or passes, and no forelimb tracking. The
+      only position series hold video frame indices with steps of 1. Version 0.260915.1202 has
+      22 assets, and its variableMeasured lists only SpatialSeries, ProcessingModule, Position,
+      BehavioralEvents and ElectricalSeries, with no related resource pointing to tracking data.
+      (Problem 1) The modules analog, associated_files and sample_count are listed but never
+      opened; very unlikely to change the verdict.
+    response: The notebook now prints every group and dataset of analog, associated_files and sample_count
+      in all 22 files. They hold headstage accelerometer, gyroscope and magnetometer channels (20
+      files), state script logs and the acquisition sample count. None holds tracking. Outcome
+      unchanged.
+  - claim: ed3-trotting
+    agrees: true
+    outcome: blocked
+    reason: There is no forelimb DLC tracking in any of the 22 files. Version 0.260915.1202 has 22 assets,
+      and its variableMeasured lists only SpatialSeries, ProcessingModule, Position,
+      BehavioralEvents and ElectricalSeries, with no related resource pointing to tracking data.
+      (Problem 1) The modules analog, associated_files and sample_count are listed but never
+      opened; very unlikely to change the verdict.
+    response: The notebook now prints every group and dataset of analog, associated_files and sample_count
+      in all 22 files. They hold headstage accelerometer, gyroscope and magnetometer channels (20
+      files), state script logs and the acquisition sample count. None holds tracking. Outcome
+      unchanged.
+  - claim: fig2b-plants-near-current-position
+    agrees: true
+    outcome: blocked
+    reason: These need plant times, and the decoder needs position. MUA could be computed from the raw
+      voltage, but with no plants and no passes it cannot be triggered. Version 0.260915.1202
+      has 22 assets, and its variableMeasured lists only SpatialSeries, ProcessingModule,
+      Position, BehavioralEvents and ElectricalSeries, with no related resource pointing to
+      tracking data. (Problem 1) The modules analog, associated_files and sample_count are
+      listed but never opened; very unlikely to change the verdict.
+    response: The notebook now prints every group and dataset of analog, associated_files and sample_count
+      in all 22 files. They hold headstage accelerometer, gyroscope and magnetometer channels (20
+      files), state script logs and the acquisition sample count. None holds tracking. Outcome
+      unchanged.
+  - claim: fig2d-decode-modulation-outbound
+    agrees: true
+    outcome: blocked
+    reason: These need plant times, and the decoder needs position. MUA could be computed from the raw
+      voltage, but with no plants and no passes it cannot be triggered. Version 0.260915.1202
+      has 22 assets, and its variableMeasured lists only SpatialSeries, ProcessingModule,
+      Position, BehavioralEvents and ElectricalSeries, with no related resource pointing to
+      tracking data. (Problem 1) The modules analog, associated_files and sample_count are
+      listed but never opened; very unlikely to change the verdict.
+    response: The notebook now prints every group and dataset of analog, associated_files and sample_count
+      in all 22 files. They hold headstage accelerometer, gyroscope and magnetometer channels (20
+      files), state script logs and the acquisition sample count. None holds tracking. Outcome
+      unchanged.
+  - claim: ed4c-mua-modulation-outbound
+    agrees: true
+    outcome: blocked
+    reason: These need plant times, and the decoder needs position. MUA could be computed from the raw
+      voltage, but with no plants and no passes it cannot be triggered. Version 0.260915.1202
+      has 22 assets, and its variableMeasured lists only SpatialSeries, ProcessingModule,
+      Position, BehavioralEvents and ElectricalSeries, with no related resource pointing to
+      tracking data. (Problem 1) The modules analog, associated_files and sample_count are
+      listed but never opened; very unlikely to change the verdict.
+    response: The notebook now prints every group and dataset of analog, associated_files and sample_count
+      in all 22 files. They hold headstage accelerometer, gyroscope and magnetometer channels (20
+      files), state script logs and the acquisition sample count. None holds tracking. Outcome
+      unchanged.
+  - claim: step-parity-none
+    agrees: true
+    outcome: blocked
+    reason: These need plant times, and the decoder needs position. MUA could be computed from the raw
+      voltage, but with no plants and no passes it cannot be triggered. Version 0.260915.1202
+      has 22 assets, and its variableMeasured lists only SpatialSeries, ProcessingModule,
+      Position, BehavioralEvents and ElectricalSeries, with no related resource pointing to
+      tracking data. (Problem 1) The modules analog, associated_files and sample_count are
+      listed but never opened; very unlikely to change the verdict.
+    response: The notebook now prints every group and dataset of analog, associated_files and sample_count
+      in all 22 files. They hold headstage accelerometer, gyroscope and magnetometer channels (20
+      files), state script logs and the acquisition sample count. None holds tracking. Outcome
+      unchanged.
+  - claim: fig3d-decode-modulation-inbound-none
+    agrees: true
+    outcome: blocked
+    reason: These need plant times, and the decoder needs position. MUA could be computed from the raw
+      voltage, but with no plants and no passes it cannot be triggered. Version 0.260915.1202
+      has 22 assets, and its variableMeasured lists only SpatialSeries, ProcessingModule,
+      Position, BehavioralEvents and ElectricalSeries, with no related resource pointing to
+      tracking data. (Problem 1) The modules analog, associated_files and sample_count are
+      listed but never opened; very unlikely to change the verdict.
+    response: The notebook now prints every group and dataset of analog, associated_files and sample_count
+      in all 22 files. They hold headstage accelerometer, gyroscope and magnetometer channels (20
+      files), state script logs and the acquisition sample count. None holds tracking. Outcome
+      unchanged.
+  - claim: fig3e-decode-out-gt-in
+    agrees: true
+    outcome: blocked
+    reason: These need plant times, and the decoder needs position. MUA could be computed from the raw
+      voltage, but with no plants and no passes it cannot be triggered. Version 0.260915.1202
+      has 22 assets, and its variableMeasured lists only SpatialSeries, ProcessingModule,
+      Position, BehavioralEvents and ElectricalSeries, with no related resource pointing to
+      tracking data. (Problem 1) The modules analog, associated_files and sample_count are
+      listed but never opened; very unlikely to change the verdict.
+    response: The notebook now prints every group and dataset of analog, associated_files and sample_count
+      in all 22 files. They hold headstage accelerometer, gyroscope and magnetometer channels (20
+      files), state script logs and the acquisition sample count. None holds tracking. Outcome
+      unchanged.
+  - claim: ed5c-mua-inbound-none
+    agrees: true
+    outcome: blocked
+    reason: These need plant times, and the decoder needs position. MUA could be computed from the raw
+      voltage, but with no plants and no passes it cannot be triggered. Version 0.260915.1202
+      has 22 assets, and its variableMeasured lists only SpatialSeries, ProcessingModule,
+      Position, BehavioralEvents and ElectricalSeries, with no related resource pointing to
+      tracking data. (Problem 1) The modules analog, associated_files and sample_count are
+      listed but never opened; very unlikely to change the verdict.
+    response: The notebook now prints every group and dataset of analog, associated_files and sample_count
+      in all 22 files. They hold headstage accelerometer, gyroscope and magnetometer channels (20
+      files), state script logs and the acquisition sample count. None holds tracking. Outcome
+      unchanged.
+  - claim: ed5c-mua-out-gt-in
+    agrees: true
+    outcome: blocked
+    reason: These need plant times, and the decoder needs position. MUA could be computed from the raw
+      voltage, but with no plants and no passes it cannot be triggered. Version 0.260915.1202
+      has 22 assets, and its variableMeasured lists only SpatialSeries, ProcessingModule,
+      Position, BehavioralEvents and ElectricalSeries, with no related resource pointing to
+      tracking data. (Problem 1) The modules analog, associated_files and sample_count are
+      listed but never opened; very unlikely to change the verdict.
+    response: The notebook now prints every group and dataset of analog, associated_files and sample_count
+      in all 22 files. They hold headstage accelerometer, gyroscope and magnetometer channels (20
+      files), state script logs and the acquisition sample count. None holds tracking. Outcome
+      unchanged.
+  - claim: ed6a-sequence-peaks-similar
+    agrees: true
+    outcome: blocked
+    reason: The decode-to-animal distance needs position. Theta troughs alone could be derived from the raw
+      voltage, but without the distance trace they do not test the claim. Version 0.260915.1202
+      has 22 assets, and its variableMeasured lists only SpatialSeries, ProcessingModule,
+      Position, BehavioralEvents and ElectricalSeries, with no related resource pointing to
+      tracking data. (Problem 1) The modules analog, associated_files and sample_count are
+      listed but never opened; very unlikely to change the verdict.
+    response: The notebook now prints every group and dataset of analog, associated_files and sample_count
+      in all 22 files. They hold headstage accelerometer, gyroscope and magnetometer channels (20
+      files), state script logs and the acquisition sample count. None holds tracking. Outcome
+      unchanged.
+  - claim: ed6a-sequence-length-similar
+    agrees: true
+    outcome: blocked
+    reason: The decode-to-animal distance needs position. Theta troughs alone could be derived from the raw
+      voltage, but without the distance trace they do not test the claim. Version 0.260915.1202
+      has 22 assets, and its variableMeasured lists only SpatialSeries, ProcessingModule,
+      Position, BehavioralEvents and ElectricalSeries, with no related resource pointing to
+      tracking data. (Problem 1) The modules analog, associated_files and sample_count are
+      listed but never opened; very unlikely to change the verdict.
+    response: The notebook now prints every group and dataset of analog, associated_files and sample_count
+      in all 22 files. They hold headstage accelerometer, gyroscope and magnetometer channels (20
+      files), state script logs and the acquisition sample count. None holds tracking. Outcome
+      unchanged.
+  - claim: ed6c-phase-precession-similar
+    agrees: true
+    outcome: blocked
+    reason: There is no position and no units table. Spike sorting from the raw voltage is possible, but
+      linearised position is still missing. Version 0.260915.1202 has 22 assets, and its
+      variableMeasured lists only SpatialSeries, ProcessingModule, Position, BehavioralEvents
+      and ElectricalSeries, with no related resource pointing to tracking data. (Problem 1) The
+      modules analog, associated_files and sample_count are listed but never opened; very
+      unlikely to change the verdict.
+    response: The notebook now prints every group and dataset of analog, associated_files and sample_count
+      in all 22 files. They hold headstage accelerometer, gyroscope and magnetometer channels (20
+      files), state script logs and the acquisition sample count. None holds tracking. Outcome
+      unchanged.
+  - claim: ed7-centre-outbound-most-robust
+    agrees: true
+    outcome: blocked
+    reason: There are no plants and no position. Version 0.260915.1202 has 22 assets, and its
+      variableMeasured lists only SpatialSeries, ProcessingModule, Position, BehavioralEvents
+      and ElectricalSeries, with no related resource pointing to tracking data. (Problem 1) The
+      modules analog, associated_files and sample_count are listed but never opened; very
+      unlikely to change the verdict.
+    response: The notebook now prints every group and dataset of analog, associated_files and sample_count
+      in all 22 files. They hold headstage accelerometer, gyroscope and magnetometer channels (20
+      files), state script logs and the acquisition sample count. None holds tracking. Outcome
+      unchanged.
+  - claim: ed7-tjunction-inbound
+    agrees: true
+    outcome: blocked
+    reason: There are no plants and no position. Version 0.260915.1202 has 22 assets, and its
+      variableMeasured lists only SpatialSeries, ProcessingModule, Position, BehavioralEvents
+      and ElectricalSeries, with no related resource pointing to tracking data. (Problem 1) The
+      modules analog, associated_files and sample_count are listed but never opened; very
+      unlikely to change the verdict.
+    response: The notebook now prints every group and dataset of analog, associated_files and sample_count
+      in all 22 files. They hold headstage accelerometer, gyroscope and magnetometer channels (20
+      files), state script logs and the acquisition sample count. None holds tracking. Outcome
+      unchanged.
+- date: '2026-12-11'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebook after the round-1 revision, with its conclusion cells
+    and summary, the helper module joshi_data.py, the claims file, the attempt record, the README and
+    the paper's full text. Its report is transcripts/joshi-2023/verifier-2-report.md. The verifier agreed
+    with all 25 outcomes and found that the round-1 reasons are restated faithfully. No finding in the
+    record is rated critical, so the round has no findings to record; the verifier said it would not upgrade
+    any, as each problem shows in the files' own values or names (finding-epoch-stop, cell 16, minor is
+    right; finding-lotus-03, cell 14; finding-epoch-counts, cell 13). It listed five imprecisions in the
+    text. Those in cells 4 and 6 and the Summary are answered under methods-epochs. The README said the
+    raw 30 kHz tetrode recordings, and Peanut also has three 128-channel cortical probes (cell 3, 480
+    channels); the README now says so. The finding frame-index-as-meters called the conversion values
+    the camera's meters per pixel, which is the author's reading and not labelled by any printed output;
+    the finding and the Summary now give the values and say that by their size they may be a camera's
+    meters per pixel, which the files do not state. The README now gives the run time printed by the notebook
+    (6.5 min). Cell numbers are those of the notebook the verifier reviewed; no cell was added or removed.
+  results:
+  - claim: methods-epochs
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 19 gives 68 W-track epochs in total, and Jaq 11, Roqui 20, Lotus 11, Monty 18, Peanut
+      8. Roqui, Lotus, Monty and the total are outside tolerance, and the output ends with W-track counts
+      all within tolerance False. The decode count cannot be computed because there is no position (cell
+      25). The deviations are stated and reasonable. (C3, still open) Cell 15 now lists every W-track
+      epoch with its date, but because the paper''s code leaves the epoch lists blank, nothing shows whether
+      the paper''s 61 epochs are a subset of the 68, so not reproduced may reflect the paper''s epoch
+      selection as much as the deposit; the outcome stands either way. (New) Both W-track epochs shorter
+      than 15 min (Roqui-03 08, 11.0 min; Roqui-04 04, 9.2 min) are among the epochs whose frame series
+      runs 11 to 17 s past the stop time (cell 16); their stop times may be truncated, so the 15-min variant
+      rests on epoch times that may be wrong. It is not part of the criterion. Imprecisions in the text,
+      none bearing on the outcome: cell 4 says the sleep camera is at 30 frames/s, but cell 3 shows 1
+      sleep series at 125 and 1 Lotus linear series at 30; cell 6 says pokes are frequent in the W-track
+      epochs, but Peanut-01 averages 3.55/min and its epoch 08_wtrack has 0.00/min, and W-track poke rates
+      differ about tenfold between subjects (Jaq and Lotus 73.6 to 152.2/min, Roqui, Monty and Peanut
+      0 to 23.9/min) with nothing in the notebook explaining it; the Summary''s more epochs than the paper
+      for Roqui and Monty leaves out Jaq, 11 against 10. (B4, B5, B6 resolved.)'
+    response: Cell 4 now gives the frame rates as cell 3 prints them (118 of 119 sleep series at 30 frames/s
+      and one at 125; 7 of Lotus's 8 linear series at 125 and one at 30). Cell 5 now prints the range
+      over files of the poke rates by task (W-track 3.55 to 141.7, sleep 0 to 0.79 per min) and of the
+      pokes outside every epoch (3 to 13), and cell 6 now says that the contrast is weaker than these
+      ranges suggest, gives the per-subject difference and the epoch without pokes, and says nothing in
+      the files explains it. The Summary now names Jaq (11 against 10, within tolerance). Cells 18 and
+      20 and the notes now say that the two epochs the 15-min variant removes have frame series running
+      past their stop time, so their stop times may be too early, and that by their frames (11.13 and
+      9.52 min) they are still under 15 min. Cell 20 and the notes now say that whether the paper's 61
+      epochs are a subset of the 68 cannot be told, and that the difference may come from the paper's
+      selection as much as from the dandiset; the selection_undocumented finding already records this.
+      Re-run; the counts are unchanged. Outcome unchanged.
+  - claim: ed1-plant-validation
+    agrees: true
+    outcome: reproduced
+    reason: Cell 22 gives medians of 0.0080 / 0.0080 s, IQRs of 0.0160 / 0.0080 s, and counts of 114 /
+      66, all within tolerance. The deviation (the deposit's plant frames are used, not frames re-detected
+      with method P) is stated and cannot be avoided. (B2, inherent and still open) ED1 tests the deposit's
+      plant frames, not plant detection; the record states this. (B3 resolved) The script's loop is printed
+      and uses min(abs(...)). The code_mismatch finding (about the paper) has no severity.
+    response: No change to the analysis; B2 stays as stated in the deviation, as the tracking of that
+      video is not public. The code_mismatch finding is about the paper, and the protocol asks for a severity
+      only on findings about the data, so it has none. Outcome unchanged.
+  - claim: fig1c-stepping-8hz
+    agrees: true
+    outcome: blocked
+    reason: Agrees. In cell 25, nose position, forelimb tracking, units and LFP are each present in 0
+      of 22 files. Cell 12 now shows that analog, associated_files and sample_count hold IMU channels,
+      statescript logs and sample counts. (Round-1 B1 resolved.)
+    response: No change.
+  - claim: fig1d-peak-frequency-out-in
+    agrees: true
+    outcome: blocked
+    reason: Agrees. In cell 25, nose position, forelimb tracking, units and LFP are each present in 0
+      of 22 files. Cell 12 now shows that analog, associated_files and sample_count hold IMU channels,
+      statescript logs and sample counts. (Round-1 B1 resolved.)
+    response: No change.
+  - claim: ed2-speed-theta-out-gt-in
+    agrees: true
+    outcome: blocked
+    reason: Agrees. In cell 25, nose position, forelimb tracking, units and LFP are each present in 0
+      of 22 files. Cell 12 now shows that analog, associated_files and sample_count hold IMU channels,
+      statescript logs and sample counts. (Round-1 B1 resolved.)
+    response: No change.
+  - claim: ed2c-acceleration-theta-none
+    agrees: true
+    outcome: blocked
+    reason: Agrees. In cell 25, nose position, forelimb tracking, units and LFP are each present in 0
+      of 22 files. Cell 12 now shows that analog, associated_files and sample_count hold IMU channels,
+      statescript logs and sample counts. (Round-1 B1 resolved.)
+    response: No change.
+  - claim: fig1e-steps-theta-outbound
+    agrees: true
+    outcome: blocked
+    reason: Agrees. In cell 25, nose position, forelimb tracking, units and LFP are each present in 0
+      of 22 files. Cell 12 now shows that analog, associated_files and sample_count hold IMU channels,
+      statescript logs and sample counts. (Round-1 B1 resolved.)
+    response: No change.
+  - claim: ed2d-steps-theta-inbound-none
+    agrees: true
+    outcome: blocked
+    reason: Agrees. In cell 25, nose position, forelimb tracking, units and LFP are each present in 0
+      of 22 files. Cell 12 now shows that analog, associated_files and sample_count hold IMU channels,
+      statescript logs and sample counts. (Round-1 B1 resolved.)
+    response: No change.
+  - claim: fig1f-steps-theta-out-gt-in
+    agrees: true
+    outcome: blocked
+    reason: Agrees. In cell 25, nose position, forelimb tracking, units and LFP are each present in 0
+      of 22 files. Cell 12 now shows that analog, associated_files and sample_count hold IMU channels,
+      statescript logs and sample counts. (Round-1 B1 resolved.)
+    response: No change.
+  - claim: ed2g-speed-control
+    agrees: true
+    outcome: blocked
+    reason: Agrees. In cell 25, nose position, forelimb tracking, units and LFP are each present in 0
+      of 22 files. Cell 12 now shows that analog, associated_files and sample_count hold IMU channels,
+      statescript logs and sample counts. (Round-1 B1 resolved.)
+    response: No change.
+  - claim: discussion-steps-speed
+    agrees: true
+    outcome: blocked
+    reason: Agrees. In cell 25, nose position, forelimb tracking, units and LFP are each present in 0
+      of 22 files. Cell 12 now shows that analog, associated_files and sample_count hold IMU channels,
+      statescript logs and sample counts. (Round-1 B1 resolved.)
+    response: No change.
+  - claim: ed3-trotting
+    agrees: true
+    outcome: blocked
+    reason: Agrees. In cell 25, nose position, forelimb tracking, units and LFP are each present in 0
+      of 22 files. Cell 12 now shows that analog, associated_files and sample_count hold IMU channels,
+      statescript logs and sample counts. (Round-1 B1 resolved.)
+    response: No change.
+  - claim: fig2b-plants-near-current-position
+    agrees: true
+    outcome: blocked
+    reason: Agrees. In cell 25, nose position, forelimb tracking, units and LFP are each present in 0
+      of 22 files. Cell 12 now shows that analog, associated_files and sample_count hold IMU channels,
+      statescript logs and sample counts. (Round-1 B1 resolved.)
+    response: No change.
+  - claim: fig2d-decode-modulation-outbound
+    agrees: true
+    outcome: blocked
+    reason: Agrees. In cell 25, nose position, forelimb tracking, units and LFP are each present in 0
+      of 22 files. Cell 12 now shows that analog, associated_files and sample_count hold IMU channels,
+      statescript logs and sample counts. (Round-1 B1 resolved.)
+    response: No change.
+  - claim: ed4c-mua-modulation-outbound
+    agrees: true
+    outcome: blocked
+    reason: Agrees. In cell 25, nose position, forelimb tracking, units and LFP are each present in 0
+      of 22 files. Cell 12 now shows that analog, associated_files and sample_count hold IMU channels,
+      statescript logs and sample counts. (Round-1 B1 resolved.)
+    response: No change.
+  - claim: step-parity-none
+    agrees: true
+    outcome: blocked
+    reason: Agrees. In cell 25, nose position, forelimb tracking, units and LFP are each present in 0
+      of 22 files. Cell 12 now shows that analog, associated_files and sample_count hold IMU channels,
+      statescript logs and sample counts. (Round-1 B1 resolved.)
+    response: No change.
+  - claim: fig3d-decode-modulation-inbound-none
+    agrees: true
+    outcome: blocked
+    reason: Agrees. In cell 25, nose position, forelimb tracking, units and LFP are each present in 0
+      of 22 files. Cell 12 now shows that analog, associated_files and sample_count hold IMU channels,
+      statescript logs and sample counts. (Round-1 B1 resolved.)
+    response: No change.
+  - claim: fig3e-decode-out-gt-in
+    agrees: true
+    outcome: blocked
+    reason: Agrees. In cell 25, nose position, forelimb tracking, units and LFP are each present in 0
+      of 22 files. Cell 12 now shows that analog, associated_files and sample_count hold IMU channels,
+      statescript logs and sample counts. (Round-1 B1 resolved.)
+    response: No change.
+  - claim: ed5c-mua-inbound-none
+    agrees: true
+    outcome: blocked
+    reason: Agrees. In cell 25, nose position, forelimb tracking, units and LFP are each present in 0
+      of 22 files. Cell 12 now shows that analog, associated_files and sample_count hold IMU channels,
+      statescript logs and sample counts. (Round-1 B1 resolved.)
+    response: No change.
+  - claim: ed5c-mua-out-gt-in
+    agrees: true
+    outcome: blocked
+    reason: Agrees. In cell 25, nose position, forelimb tracking, units and LFP are each present in 0
+      of 22 files. Cell 12 now shows that analog, associated_files and sample_count hold IMU channels,
+      statescript logs and sample counts. (Round-1 B1 resolved.)
+    response: No change.
+  - claim: ed6a-sequence-peaks-similar
+    agrees: true
+    outcome: blocked
+    reason: Agrees. In cell 25, nose position, forelimb tracking, units and LFP are each present in 0
+      of 22 files. Cell 12 now shows that analog, associated_files and sample_count hold IMU channels,
+      statescript logs and sample counts. (Round-1 B1 resolved.)
+    response: No change.
+  - claim: ed6a-sequence-length-similar
+    agrees: true
+    outcome: blocked
+    reason: Agrees. In cell 25, nose position, forelimb tracking, units and LFP are each present in 0
+      of 22 files. Cell 12 now shows that analog, associated_files and sample_count hold IMU channels,
+      statescript logs and sample counts. (Round-1 B1 resolved.)
+    response: No change.
+  - claim: ed6c-phase-precession-similar
+    agrees: true
+    outcome: blocked
+    reason: Agrees. In cell 25, nose position, forelimb tracking, units and LFP are each present in 0
+      of 22 files. Cell 12 now shows that analog, associated_files and sample_count hold IMU channels,
+      statescript logs and sample counts. (Round-1 B1 resolved.)
+    response: No change.
+  - claim: ed7-centre-outbound-most-robust
+    agrees: true
+    outcome: blocked
+    reason: Agrees. In cell 25, nose position, forelimb tracking, units and LFP are each present in 0
+      of 22 files. Cell 12 now shows that analog, associated_files and sample_count hold IMU channels,
+      statescript logs and sample counts. (Round-1 B1 resolved.)
+    response: No change.
+  - claim: ed7-tjunction-inbound
+    agrees: true
+    outcome: blocked
+    reason: Agrees. In cell 25, nose position, forelimb tracking, units and LFP are each present in 0
+      of 22 files. Cell 12 now shows that analog, associated_files and sample_count hold IMU channels,
+      statescript logs and sample counts. (Round-1 B1 resolved.)
+    response: No change.
+reconciliation:
+  earlier: joshi-2023-01
+  date: '2026-12-11'
+  blind: true
+  findings:
+  - finding: 1
+    status: still_present
+    now: 1
+    note: Finding 1 reports the same absence of any position, DeepLabCut tracking and video, which
+      blocks 23 of the 25 claims. Its statement does not repeat that there is no LFP and no sorted
+      units, which the attempt's notebook also shows (cell blocked).
+  - finding: 2
+    status: still_present
+    now: 2
+    note: Finding 2 reports the same SpatialSeries in meters holding video frame indices
+      (video_frame_ind), with the same conversions 0.0029, 0.000938 and 0.00165.
+  - finding: 3
+    status: still_present
+    now: 3
+    note: Finding 3 gives the same 68 W-track epochs against 61, with the same per-subject counts 11,
+      20, 11, 18 and 8; finding 4 reports the missing Lotus session 03.
+  - finding: 4
+    status: still_present
+    now: 7
+    note: Finding 7 reports the same None location for every channel of every file, with locations
+      only on the electrode groups and no group marked by layer.
+  - finding: 5
+    status: still_present
+    now: 6
+    note: Finding 6 reports the same Peanut session 01 sleep epoch 03 with voltage for 486 s of its
+      1005 s.
+  - finding: 6
+    status: still_present
+    now: 5
+    note: Finding 5 names the same three Roqui epochs (session 03 epoch 08, session 04 epoch 04,
+      session 06 sleep epoch 05) whose frame series run past the epoch stop by 11.1, 17.3 and 1183.9
+      s.
+  - finding: 7
+    status: still_present
+    now: 9
+    note: Checked in earlier_findings.ipynb (cell earlier-finding-7). In the windows read, the
+      analog series is zero in every column in 15 of the 20 files that have it (the earlier attempt
+      counted 14), the Peanut files have none, and the description names ten columns for nine.
+  - finding: 8
+    status: still_present
+    now: 10
+    note: Checked in earlier_findings.ipynb (cell earlier-finding-8). Lotus session 02 tags its
+      sleep epochs sleep1, sleep1, sleep2, sleep3 and sleep5, and its 0.54 min epoch 02_linear1 has a
+      948-frame series at 30 frames/s.
+  - finding: 9
+    status: still_present
+    now: 8
+    note: Finding 8 reports the same last line of validate_plant_times.m, which takes the touchdown
+      IQR from the fingersplay offsets (0.016 s) where the paper gives 0.008 s.
+  - finding: 10
+    status: still_present
+    now: 11
+    note: Checked in earlier_findings.ipynb (cell earlier-finding-10). The paper is unchanged and
+      its per-rat counts range from 8 to 17; the W-track epochs per subject in the files range from 8
+      to 20, which is what the words eight to twenty match.

@@ -224,6 +224,8 @@ claims:
     statistic: R = -0.33
     p: 2.3e-7
   data: with_inputs
+  depends_on:
+  - link-berg-dandi
   datasets:
   - "000209"
   expected:
@@ -247,6 +249,8 @@ claims:
     statistic: R = -0.15
     p: 0.014
   data: with_inputs
+  depends_on:
+  - link-berg-dandi
   datasets:
   - "000209"
   expected:
@@ -391,6 +395,8 @@ claims:
     break-in time (R 2 = 9.25%), transcriptomic cellular identity (R 2 = 2.40%), neuron seal
     resistance (R 2 = 2.16), and donor medical condition (R 2 = 1.66).
   data: with_inputs
+  depends_on:
+  - link-berg-dandi
   datasets:
   - "000209"
   expected:
@@ -436,6 +442,8 @@ claims:
     important factor associated with microglial contamination was donor/animal identity (R 2 = 2.98%)
     followed by cell type identity (R 2 = 2.05)
   data: with_inputs
+  depends_on:
+  - link-gouwens-dandi
   datasets:
   - "000020"
   expected:
@@ -609,6 +617,8 @@ claims:
     mV), and more depolarized minimum voltage following an action potential (i.e., AP trough voltage,
     −42.8 vs. -45.9 mV) than the less contaminated cell, among other differences.
   data: with_inputs
+  depends_on:
+  - link-berg-dandi
   datasets:
   - "000209"
   expected:
@@ -669,6 +679,8 @@ claims:
     statistic: R = 0.17
     p: 0.047
   data: with_inputs
+  depends_on:
+  - link-berg-dandi
   datasets:
   - "000209"
   expected:
@@ -696,6 +708,7 @@ claims:
   datasets:
   - "000209"
   depends_on:
+  - link-berg-dandi
   - fig4ab-human-frem3-correlations
   expected:
   - quantity: variance in input resistance explained by score
@@ -731,6 +744,8 @@ claims:
     statistic: R = 0.19
     p: 0.022
   data: with_inputs
+  depends_on:
+  - link-gouwens-dandi
   datasets:
   - "000020"
   expected:
@@ -776,6 +791,8 @@ claims:
     statistic: Beta = 0.65, SE = 0.24
     p: 0.0093
   data: with_inputs
+  depends_on:
+  - link-berg-dandi
   datasets:
   - "000209"
   expected:
@@ -821,6 +838,8 @@ claims:
     statistic: Beta = 0.24, SE = 0.07
     p: 3.5e-4
   data: with_inputs
+  depends_on:
+  - link-gouwens-dandi
   datasets:
   - "000020"
   expected:
@@ -853,6 +872,8 @@ claims:
     statistic: Beta = -0.10, SE = 0.05
     p: 0.059
   data: with_inputs
+  depends_on:
+  - link-gouwens-dandi
   datasets:
   - "000020"
   expected:
@@ -900,6 +921,40 @@ claims:
     on the original authors' features (Methods). How they were "standardized ... to be broadly
     consistent" is in 4a-ephys-analysis-scala.Rmd, which is followed. Reproduced when each beta is
     within tolerance with p < 0.05.
+- id: link-berg-dandi
+  kind: link
+  statement: The paper's 278 scored human Berg et al. cells are recordings in the dandiset the paper
+    names for its human traces, matched by ephys session, with the same donors and the paper's own
+    per-cell electrophysiology features.
+  source: STAR Methods, Electrophysiology analyses, paragraph 1; data/patchseq/20200625_patchseq_metadata_human.csv
+    and data/processed_ephys/ephys_features_berg_w_QC.csv in github.com/keon-arbabi/patch-seq-microglia
+    at bb5c0e2
+  data: with_inputs
+  datasets:
+  - "000209"
+  criterion: Added by the author (link claim). Cells are matched by ephys_session_id of the paper's
+    metadata sheet against the session in the file names. Reproduced when at least 95% of the 278
+    cells match files of DANDI:000209, each DANDI subject holds one donor, and the IPFX features
+    computed under reading F-a equal the paper's per-cell table (within 0.1%) for at least 90% of
+    the matched cells. When the cells are not in DANDI:000209, the archive is searched for the Allen
+    human Patch-seq release that holds them; the link is then partially reproduced if they match
+    there by the same rules, as the paper's data are public but not in the dandiset it names, and
+    not reproduced if they are found nowhere.
+- id: link-gouwens-dandi
+  kind: link
+  statement: The paper's scored Gouwens et al. mouse cells are recordings in DANDI:000020, matched by
+    ephys session, with one animal per DANDI subject and the paper's own per-cell features.
+  source: STAR Methods, Electrophysiology analyses, paragraph 1; data/patchseq/20200711_patchseq_metadata_mouse.csv
+    and data/processed_ephys/ephys_features_gouwens_w_QC.csv in github.com/keon-arbabi/patch-seq-microglia
+    at bb5c0e2
+  data: with_inputs
+  datasets:
+  - "000020"
+  criterion: Added by the author (link claim). Cells are matched by ephys_session_id against the
+    session in the file names. Reproduced when at least 95% of the scored cells match a file, each
+    DANDI subject holds one animal, and the IPFX features computed under reading F-a equal the
+    paper's per-cell table (within 0.1%) for at least 90% of the cells analysed here; partially
+    reproduced when the match holds but the features agree for fewer.
 checks:
 - date: 2026-12-08
   kind: agent

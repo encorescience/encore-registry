@@ -1,54 +1,50 @@
-**A. Outcomes** (20 claims, from the claims file; the notebook tests 19 and treats 1 as blocked)
+**A. Outcomes (24 claims, from the claims file)**
 
-| Claim | Outcome | Reason |
+| claim | outcome | reason |
 |---|---|---|
-| session-configurations | partially_reproduced | Cell 17: 8 of 12 sessions match the Methods. All 4 mismatches are R horizontal and vertical exchanged: 01-15/16 lie on the x axis, 01-17/18 on the y axis. The 5 J sessions match. |
-| r-trial-counts | partially_reproduced | Cell 19, grouped by Methods dates: ring 3584 and vertical 3842 are within tolerance; horizontal 4156 (paper 3699) and 3-rings 1340 (paper 912) are not, under every reading. Grouped by geometry, 3 of 4 match, so the Methods' date labels look swapped. |
-| j-sessions-complete | blocked (data_missing) | I checked the API myself: version 0.220124.2156 (and 0.210815.0703) lists 12 assets, 5 of them J. No per-session counts are in the paper, so only a lower-bound consistency check is possible, not a test. |
-| delays-and-times | partially_reproduced | Cell 21. Reaction times (J 332, R 305 ms) and reach times under reading (b) (J 587, R 486 ms) are within tolerance, and R's RT–delay correlation holds (p=1.8e-205). It fails on: J's RT–delay correlation (p=0.21); R delays running to 1000 ms (bound 990, uniform to 1000); no-delay fractions of 19.8% (J) and 0.2% (R). |
-| channels-task-correlated | reproduced | Cell 23: J 72 (expected 74±7.4), R 80 (expected 80). |
-| pca-variance | not_reproduced | Cell 25: all 6 J values and R PCs 2–6 are within tolerance, but R PC1 is 72.8 against a lower bound of 72.9. The criterion's partial case requires all R values within, so by its letter this is not reproduced. It is a 0.14-point miss, and the result depends on the day-mean choice (the trial-window variant gives 80.5). |
-| spatial-plane-variance | not_reproduced | Cell 27: at best 3 of 7 values are within tolerance under any pairing of readings (4 needed for partial). J is 40–54% against 48–68%. Shuffle p is 0.005–0.16 against the paper's <1e-4. |
-| plane-timecourse | reproduced | Cell 29: divergence J 70 / R 90 ms, convergence J 270 / R 350 ms, all within ±50 ms. The divergence times are fragile (see B4). |
-| onoff-predicts-kinematics | reproduced | Cell 31, reading (a): all four correlations are positive with p ≤ 0.013. R on-axis (r=0.022, p=0.013) is weak and not supported per session or in 3-rings alone (p=0.065); see B2. |
-| speed-axis-within-distance | partially_reproduced | Cell 33: R 11/12 under both readings; J 6/12 (J has only its 2 vertical sessions). |
-| distance-after-speed | reproduced | Cell 35: cross-validated r = 0.123 (J, p=1e-30) and 0.233 (R, p=7e-158). It also holds within the single-session R 3-rings task (p=5e-23). |
-| speed-distance-projection | not_reproduced | Cell 37: ratios 1.01 (J) and 1.68 (R) against 0.5±0.1. The variant with the plane removed (0.73, 1.14) also fails. |
-| single-trial-variance | not_reproduced | Cell 39: speed axis J 1.25% (out of tolerance), R 0.86% (in); plane J 15.7% and R 8.0% (both out). No partial condition is met. |
-| ellipse-orientation | reproduced | Cell 41: 72% (J) and 75% (R) of conditions below 45°, one-sided Wilcoxon p = 4e-8 and 8e-10. |
-| on-greater-than-off | partially_reproduced | Cell 43: 5 of 6 pairs under (a) and (c), 4 of 6 under (b). J ring fails (p = 0.31–0.69). The paper's stated default test is two-sided Welch, i.e. (b) or (c); either way partial. |
-| relative-deviation-decreases | reproduced | Cell 45: all four Spearman rho are about −0.38 to −0.40 with tiny p. See B10. |
-| svm-ring-and-distance | not_reproduced | Cell 47: J ring 24.7 (expected 32.2), R ring 12.9 (16.0), J distance 16.3 (18.9), R distance 17.1 (21.4); 0 of 4 within tolerance, and the tuned variant (cell 49) is also 0 of 4. Chance levels in the notebook (4.2%, 2.8%, 8.3%) follow from the target counts; the paper states no chance level. |
-| svm-3rings-by-ring | partially_reproduced | Cell 51: J 23.4/34.2/42.3% all within tolerance. R 18.4/21.9/22.0% all outside. Accuracy increases from 4 to 12 cm in both monkeys (for R by only 3.6 points, with SEMs of about 2). |
-| arc-error-distance-independent | not_reproduced | Cell 53: the arc-error ANOVA differs between rings (J p=2.7e-10, R p=1.5e-22). The 4 cm-range variant, which matches the Fig 4d legend, still fails for R (p=1.3e-3). |
-| distance-error-and-plane-projection | reproduced | Cell 55, reading (a): J 2.505/2.801 cm and R 2.503/3.026 cm, all within tolerance; Welch p = 2.7e-7 and 4e-41. R full error is 0.001 cm inside the bound. |
+| session-configurations | not_reproduced | The criterion needs every session's layout to match the Methods' date. In cells 10 and 12, Reggie's four line sessions have the opposite axis to the Methods, the x-axis line runs 0.52 to 12 cm with 1.04 cm spacing, and 2017-01-17 has an extra block of 8 ring targets. The condition counts do match (J 120, R 132) once that block is dropped. |
+| r-trial-counts | partially_reproduced | Under reading (a), three counts are within tolerance (ring 3584, horizontal 4064, vertical 3842). The 3-rings count is 1340 against 912±91. Cell 14 shows that save_tag blocks 6, 8 and 10 hold exactly 912 trials, but no reading in the criterion selects blocks. |
+| j-sessions-complete | blocked (data_missing) | I checked the archive: version 0.261209.0511 has 15 assets, 8 of them Jenkins (2 per configuration), and the release notes say the other 8 are not in the source. The two earlier versions have fewer files. Each count is a sum over four sessions, so no part can be tested. |
+| delays-and-times | partially_reproduced | Holding: J delays 300 to 700 ms, J no-delay share 10.0% (0 ms trials only), reaction times J 338 to 353 and R 333/341 ms (frac onset), reach time reading (b) J 572 and R 485 ms, and R's correlation (p≈0). Failing: R delays run 400 to 1000 ms (1.1% outside 360 to 990), R has 0% no-delay trials, and J's correlation reaches p<1e-4 only with Pearson and threshold onset (r ≈ −0.04). Under threshold onset R's reaction time (343 to 347 ms) is out of tolerance, and J's Spearman p is 0.05 to 0.65 (cell 18). |
+| channels-task-correlated | reproduced | J 73 (expected 74), R 80 to 81 (expected 80) under every reading (cell 24). |
+| pca-variance | reproduced | All 12 values are within 10% under all four O1/O2 pairings (cell 26), e.g. J 52.5 to 92.3 and R 74.9 to 93.4. Note that reaching 95% takes 7 to 8 PCs, against the paper's 6 and 5. J uses 8 of 16 sessions. |
+| spatial-plane-variance | not_reproduced | J 3-rings is 46 to 52% against 68.2±6.8 in every reading (cell 29). For R, the permutation p is about 0.004 and the random-plane test gives about 5400 of 10000 draws at or above the observed share (cell 30). |
+| plane-timecourse | not_reproduced | The distance never drops below 10% of its onset value (minimum 11.8% for J, 20.7% for R; cell 32), so there is no convergence time. Divergence matches only under readings that differ by monkey. |
+| direction-regression-same-structure | reproduced | Radius against distance: Spearman ρ 0.60 to 0.81, p≈0. Procrustes R² ≥ 0.998 in all readings (cell 34). |
+| axes-nearly-orthogonal | not_reproduced | For R the x–y angle is 58 to 64°. J is within 10° of 90 under O1 a (cell 37). |
+| onoff-predicts-kinematics | reproduced | Under the all-tasks reading, all four correlations are positive with p<0.05 (Spearman in all 8 combinations, cell 40). Under the Fig 2d reading (3-rings only), R's on-axis correlation fails (p 0.3 to 0.7). J's p-values are about 1e-13, far smaller than the paper's 1e-3. |
+| speed-axis-within-distance | reproduced | Under O1 a: J 10/12 (tolerance 1.1) and R 11/12. Under O1 b it fails (J 8, R 8 to 9) (cell 42). |
+| distance-after-speed | reproduced | r is positive with p≤1e-40 in both monkeys under every reading (cell 44). |
+| speed-distance-projection | not_reproduced | J's ratio is 0.92 to 1.13 in all readings against 0.5±0.1 (cell 46). |
+| single-trial-variance | not_reproduced | Plane share J 16 to 17% (expected 20±2), R 8.2% (expected 10±1); J speed 1.40 to 1.53% (cell 48). |
+| ellipse-orientation | reproduced | Angle below 45°: J 35/48 and 82/120, R 30/48 and 99/132 (cell 50). |
+| on-greater-than-off | reproduced | Holds only under the trial-level Welch reading with O1 b (cell 52). The per-target reading fails (J vertical p 0.26 to 0.67). The trial-level p-values (e.g. R horizontal 1e-107) do not resemble the paper's (4e-7). |
+| relative-deviation-decreases | reproduced | ρ is −0.38 to −0.43 with p≈0, and the shortest-vs-longest Welch test gives p<1e-50, for both components in both monkeys (cell 54). |
+| svm-ring-and-distance | not_reproduced | J ring direction 27 to 28% (tolerance floor 29.0). R distance 17 to 18.3% (floor 19.3). R ring direction 12.3 to 14.7% (floor 14.4), within only at O6 b with the claim's seed (cell 59). |
+| svm-3rings-by-ring | not_reproduced | R gives 15 to 19 / 18 to 23 / 21 to 29% against 22/28/29. J is within under O6 a (cell 61). |
+| arc-error-distance-independent | partially_reproduced | At O6 b with the claim's seed: J p=0.088, R p=0.195, and J's angular error falls from 42° to 19°. But under O6 a R has p<0.002 at every seed, and J has p<0.05 at 2 of 5 seeds under each O6 reading (cell 63). |
+| distance-error-below-direction | reproduced | J distance error 2.39 cm against arc errors of 2.89 to 3.15 cm, p≤1e-8 under both readings, all seeds and both O6 readings (cell 65). |
+| distance-error-and-plane-projection | partially_reproduced | The projected error is higher in both monkeys (p<1e-8). R reading (a) values fit under O6 a (2.52/3.04), but J's projected error is 2.61 to 2.65 against a floor of 2.73, and J full 2.39 sits at the edge of tolerance (cell 67). |
+| projected-distance-error-matches-direction | not_reproduced | The projected distance error is lower than every ring's arc error, with p≤0.03 in all 120 tests (cell 69). |
 
 **B. Problems**
 
-1. [affects a conclusion] `_kinematics` / cell 21: the onset search runs over the whole trial before the peak, so 7–11% of trials in R's line sessions have onset before the go cue (5th percentile −16 ms). R's mean reaction time (305 ms) matches only because these are kept. The median (361 ms) and the 100–800 ms trimmed mean (362 ms) are both outside 311±31.
-2. [affects a conclusion] Cell 31: deviations are taken from condition means pooled over two sessions (R ring, horizontal, vertical; J vertical and 3-rings). Session-level shifts in hand position and neural offset can then correlate. R's on-axis result does not survive per session (one session has r = −0.044) or within the single 3-rings session. Deviations from session × condition means are needed.
-3. [affects a conclusion] `delay_rates` / `load_session`: the day mean is n_spikes / `recorded_s`, and `recorded_s` is the total in-trial hand time, while unit spans run to about 8300 s against 6520 s recorded (R 01-15). Whether spikes exist between trials is never checked. The R per-session median rates vary from 4.6 to 47 Hz, and the choice moves R PC1 from 72.8 to 80.5 (cell 25). This bears on pca-variance, spatial-plane-variance and single-trial-variance.
-4. [affects a conclusion] Cell 29, two issues:
-   - The divergence threshold sits inside baseline noise. R's D is 0.87 at −90 ms, already below the 0.9 threshold, and J diverges on D = 0.89.
-   - The converged state (200 ms before go) overlaps the time-course bins of short-delay trials, roughly 45% of J trials at 270 ms, which biases convergence earlier.
-   - Also, "starts at the center" is not borne out: the pre-onset state is at (−2, −30) mm for J and (18, −13) mm for R.
-5. [does not affect a conclusion] Cell 33: `distance_rank` pools R horizontal (5.2 + 10.4k mm) and vertical (10k mm) targets from different sessions. Rank 12 (both at 120 mm) is still significant.
-6. [does not affect a conclusion] Cell 21: `per.round(3)` runs before the p formatter, so R's per-session p values print as 0.0e+00.
-7. [does not affect a conclusion] Cell 35: the per-task r for "ring" is computed on distances that are constant up to rounding (80.0x mm), so it is meaningless.
-8. [does not affect a conclusion] Cells 47 and 55: the plane used for plane-projected SVM is fit on all trials, including the test folds, which leaks labels. The comparison uses an unpaired Welch test on paired errors. Both bias against the claim, which still passes.
-9. [does not affect a conclusion] Cell 19: reading (b) silently drops failed trials with no go cue (delay NaN), so it is about the same as reading (a). Including them would not produce a match (R vertical by Methods dates would be 5033 against 4040).
-10. [does not affect a conclusion] Cell 45: dividing a nearly distance-independent deviation (absolute rho ≈ 0.07) by distance guarantees a negative correlation, so the test barely discriminates.
-11. [does not affect a conclusion] Cell 47: J ring uses 1 of 4 sessions (1020 trials), which handicaps J's accuracy. R, with complete data, also fails.
-12. [does not affect a conclusion] Cell 27: 1000 shuffles cannot reach p < 1e-4 (minimum p ≈ 1e-3), but the observed p values are far above that anyway.
-13. [does not affect a conclusion] Cell 49: the tuned variant picks hyperparameters on the same 3-rings trials it reports. The notebook says so.
+1. [affects a conclusion] Cells 8 and 20 use all 1340 of R's 3-rings trials. Cell 14 shows that blocks 6, 8 and 10 give exactly the paper's 912, and the dandiset description says so too. That selection was never run for the claims that use R 3-rings: svm-3rings-by-ring, arc-error-distance-independent, distance-error-below-direction (R), spatial-plane-variance (R 3-rings), on-greater-than-off (R 3-rings) and onoff reading (b).
+2. [affects a conclusion] Cells 55 to 57 run every SVM on `MAIN` (O1 a, O2 a) only. O1 is open and changes other results here (speed-axis count 10 → 8). R ring accuracy (14.56 against a floor of 14.4) and the arc-error ANOVA are at the edge of their thresholds, so O1 b could change those outcomes.
+3. [affects a conclusion] delays-and-times, cell 18. The J 1 ms delay trials (9.6%) are excluded from the analysis as no-delay trials, yet the no-delay fraction is judged on 0 ms trials only. Counting both gives 19.6%, outside tolerance. The notebook never reads the `is_delay_task` column, which would settle this. Also, no single onset/speed pairing satisfies both the reaction-time tolerance and the J correlation; the cell does not check this.
+4. [does not affect a conclusion] `hand_kinematics` reading (a) resamples the 60 Hz sample-and-hold signal at an arbitrary phase. On a synthetic minimum-jerk reach, the peak speed came out at 540 against a true 469 mm/s at one phase (465 at others), and `xmax_a` was off by up to 3 mm. Reading (b) was accurate to within 2%, and every claim gives the same outcome under both readings.
+5. [does not affect a conclusion] Cell 57: the plane features for the projected distance SVM (`P2`) come from a plane fit with the target labels of every trial, including the test folds. The leak is small (12 coefficients), and the projected error is still higher.
+6. [does not affect a conclusion] J results rest on 8 of 16 sessions, so J's SVM training sets are about half the paper's. This probably explains part of J's ring-accuracy shortfall, but R fails on its own.
+7. [does not affect a conclusion] Cell 56 holds out 30% of R's 3-rings trials for the O6 b grid search. This is a stated assumption of the author's own, and it shrinks R's per-ring test set to about 300 trials. R also fails under O6 a.
+8. [does not affect a conclusion] Cell 30 tests significance only for share reading (a), averaged over tasks. The shares fail under every reading anyway.
+9. Helpers I checked on synthetic inputs and found correct: `fit_plane`, `on_off`, `classify_layout`, and the angle wrap-around in the 3-rings and ring direction code. I found no unit errors: rates in spikes/s, positions in cm, speeds in mm/s with the 50 mm/s onset threshold.
+10. Chance levels: the paper states none, and the notebook shows none for the SVMs. By design they are 1/24, 1/36, 1/12 and 1/16. The clock check in cell 6 shows 1/8, which matches its data.
 
-Synthetic tests passed for `infer_config` (all four layouts), `fit_plane` / `plane_coords` (recovers x and y with r > 0.99, axes orthogonal), `on_off`, `deviations` and `_kinematics` (peak at the midpoint; onset within 20 ms; peak speed 3.5% low from the smoothing). Isotropic noise through the plane gives equal on- and off-axis deviations, so on > off is not an artefact of the construction.
+**C. Not checked, and the output that would allow it**
 
-**C. Not checked, and the output that would settle it**
-
-- Spike presence between trials (B3): spikes inside versus outside trial intervals per unit, and the rate computed over trial time.
-- Session confounds in onoff-predicts-kinematics and speed-axis-within-distance: correlations with deviations from date × condition means, and the within-rank correlations split per task and session.
-- Robustness of divergence: the pre-onset spread of D (SD over the −200 to 0 ms bins), and d(t) against a converged state taken only from trials whose delay window does not overlap the bin.
-- Whether the horizontal/vertical swap is in the paper or the conversion: the raw `.mat` files are unavailable (the Stanford link returns 403). The files are internally consistent: the hand at maximum speed lies along the target direction (cell 11).
-- The paper's trial subsets (912 R 3-rings trials, the 2237 held-out trials) cannot be identified from the files.
-- I read the figures' plotted ranges only, not the images.
+- Whether units 96 to 191 really are PMd. The code relies on the electrode-group `location` string. A printout of the group names and locations per unit range, and of the M1 groups, would show this.
+- Whether the J 1 ms trials and R's missing no-delay trials are no-delay trials by the rig's own flag. A crosstab of `is_delay_task` against delay (0, 1 ms, ≥300 ms) per session would answer it.
+- R 3-rings results restricted to blocks 6, 8 and 10: the plane shares, the SVM per ring, the arc ANOVA and on/off.
+- The SVM claims under O1 b.
+- Whether the 5% and 10% convergence thresholds in plane-timecourse can be reached at all. A split-half noise floor of the condition delay states in the plane, in cm, alongside cell 32, would show whether the failure comes from the data or from the threshold.
+- What `target_held_time` means (reach time reading c): an event time or a rig setting. Printing the column descriptions would tell.

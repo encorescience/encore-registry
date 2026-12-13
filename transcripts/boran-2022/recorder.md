@@ -1,233 +1,366 @@
-# 000575 · recorder · run 41149759854
+# boran-2022 · recorder · run 48965946784
 
 Model `claude-opus-5-5`, Claude Code 2.1.284, permission mode `default`. Tools: `Task`, `Bash`, `DesignSync`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
 
 **Agent calls Bash**
 
 ```bash
-cd  git log --diff-filter=A --name-only --format= -- docs/pilot-notes | head -n 5; python tools/readme_row.py 000575; ls claims/000575 transcripts/000575; cat attempts/000575-boran-2022-01.yaml
+git log --diff-filter=A --name-only --format= -- docs/pilot-notes | head -n 5; ls transcripts/boran-2022/; python tools/readme_row.py boran-2022; grep -n -A12 '"000575"' targets/dandisets.json
 ```
 
 ```
-<persisted-output>
-Output too large (46.9KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-encore/571682e0-5645-4ea6-bf82-9e45989e1860/tool-results/b20kvlixn.txt
-
-Preview (first 2KB):
-docs/pilot-notes/000576-fedele-2020-01.md
-docs/pilot-notes/000467-hart-2023-01.md
-docs/pilot-notes/000541-yemini-2021-01.md
-docs/pilot-notes/000489-kim-2022-01.md
-docs/pilot-notes/000469-kyzar-2024-01.md
-| [000575](https://dandiarchive.org/dandiset/000575) | [Boran et al. 2022](https://doi.org/10.1016/j.neuroimage.2022.119123) | 8 | 3 | 6 | 0 | [`000575-boran-2022`](entries/000575-boran-2022) |
-claims/000575:
-10.1016-j.neuroimage.2022.119123.yaml
-
-transcripts/000575:
-answer-report.md
-answer.md
-author-answers-report.md
-author-answers.md
+docs/pilot-notes/adams-2017-01.md
+docs/pilot-notes/alasfour-2024-01.md
+docs/pilot-notes/allen-2026-01.md
+docs/pilot-notes/alonso-2020-01.md
+docs/pilot-notes/alvarez-estevez-2022-01.md
+attempt-01
 author-report.md
 author-revise-1-report.md
-[... 49 more lines not kept]
+author-revise-1.md
+author-revise-2-report.md
+author-revise-2.md
+author.md
+reconcile-report.md
+reconcile.md
+verifier-1-report.md
+verifier-1.md
+verifier-2-report.md
+verifier-2.md
+| [000575](https://dandiarchive.org/dandiset/000575) | [Boran et al. 2022](https://doi.org/10.1016/j.neuroimage.2022.119123) | 7 | 4 | 6 | 0 | [`boran-2022`](entries/boran-2022) |
+3429:   "dandiset": "000575",
+[... 12 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  cat attempts/000575-boran-2022-01.yaml; for f in docs/pilot-notes/000576-fedele-2020-01.md docs/pilot-notes/000467-hart-2023-01.md docs/pilot-notes/000541-yemini-2021-01.md docs/pilot-notes/000489-kim-2022-01.md docs/pilot-notes/000469-kyzar-2024-01.md docs/pilot-notes/001754-knierim-2000-02.md; do echo "=== $f"; cat $f; done; python -c "
-import json;d=json.load(open('targets/dandisets.json'));
-d=d if isinstance(d,list) else d.get('dandisets',d)
-for e in (d if isinstance(d,list) else d.values()):
-  if '000575' in json.dumps(e)[:200]: print(json.dumps(e,indent=1))"
+sed -n 3441,3470p targets/dandisets.json; grep -n -B3 '^| \[0' README.md | head -5; grep -n '^| Dandiset\|^| DANDI' README.md; ls docs/pilot-notes | grep -- '-02'; cat docs/pilot-notes/knierim-2000-02.md | head -3
+```
+
+```
+"electrophysiological approach",
+    "behavioral approach"
+   ],
+   "papers": [
+    {
+     "doi": "10.1016/j.neuroimage.2022.119123",
+     "title": "Persistent neuronal firing in the medial temporal lobe supports performance and workload of visual working memory in humans",
+     "relation": "IsSupplementTo",
+     "resource_type": null,
+     "preprint": false
+    }
+   ],
+   "catalystneuro": []
+  },
+  {
+   "dandiset": "000576",
+   "name": "Dataset of neurons and intracranial EEG from human amygdala during aversive dynamic visual stimulation",
+   "published_version": "0.231010.1811",
+   "asset_count": 27,
+   "size_gb": 2.19,
+[... 78 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cat docs/pilot-notes/knierim-2000-02.md; for f in adams-2017-01 alasfour-2024-01 allen-2026-01 alonso-2020-01 alvarez-estevez-2022-01; do echo "=== $f"; cat docs/pilot-notes/$f.md; done; grep -n 'Dandiset |' README.md
 ```
 
 ```
 <persisted-output>
-Output too large (84.9KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-encore/571682e0-5645-4ea6-bf82-9e45989e1860/tool-results/b4fxgse83.txt
+Output too large (37KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/2b81c963-a56f-496a-871b-ec91cc045c27/tool-results/bsd2za72y.txt
 
 Preview (first 2KB):
-schema_version: 2
-id: 000575-boran-2022-01
-dataset:
-  archive: dandi
-  id: "000575"
-  version: 0.231010.1811
-  doi: 10.48324/dandi.000575/0.231010.1811
-paper: doi:10.1016/j.neuroimage.2022.119123
-date: 2026-10-30
-entry: 000575-boran-2022
-provenance:
-  kind: agent
-  accountable:
-    name: CatalystNeuro
-  agent:
-    harness: Claude Code
-[... 35 more lines not kept]
+# 001754 again, on the fixed draft (2026-10-15)
+
+The first repeat attempt, under the rules added for it (docs/agents/author-again.md).
+The conversion was redone (`mcnaughton2000-to-nwb` at commit `7346882`) and
+the draft re-uploaded on 2026-10-14, and the attempt pins `draft`. Three
+claims reproduced, one not reproduced and three blocked, against two, two
+and three before; both rounds agreed with every outcome and nothing was
+proposed, so there was no third round.
+
+The one change of outcome, `fd4-abnormal-selectivity` from not reproduced to
+reproduced (one-sided p 0.024 against 0.055), comes from the data, not the
+analysis: the draft drops every copy of each group of identical rate maps,
+which removes three near-empty Rat2 maps the first attempt counted, and a
+notebook cell runs the same test on the earlier maps to show it. Dropping
+every copy instead of keeping one also removed six maps from the dandiset.
+`flight-spatial-code` stays not reproduced (Rat1 10 of 25 significant on
+[... 18 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd docs/pilot-notes; for f in adams-2017-01 alasfour-2024-01 allen-2026-01 alonso-2020-01 alvarez-estevez-2022-01; do echo "=== $f"; cat $f.md; done; head -5 README.md; grep -n '| Dandiset\|Paper |' ../../README.md | head
+```
+
+```
+<persisted-output>
+Output too large (34.6KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/2b81c963-a56f-496a-871b-ec91cc045c27/tool-results/bppdahuf2.txt
+
+Preview (first 2KB):
+=== adams-2017-01
+# adams-2017, Adams et al. 2017
+
+Three claims reproduced on the dataset and seven not reproduced; the four
+claims that also use the neuroQWERTY MIT-CSXPD dataset (PhysioNet nqmitcsxpd,
+`with_inputs`) are counted apart, with one reproduced and three not
+reproduced, and `group-b-subset`, on that dataset alone (`data: elsewhere`),
+is blocked as `metadata_insufficient`. Three outcomes rest on an assumption:
+`table3-analysis-subset`, that a PD participant with an empty Impact field
+counts as Mild, and `individual-features-unreliable` and
+`under-400-words-sufficient`, on the readings and cleaning used where the
+criterion fixes only the evaluation scheme. The first verification round
+agreed with 14 of the 15 outcomes and gave `group-b-subset` as blocked where
+the record had not reproduced; the author took it. The second round agreed
+with all 15, and nothing was proposed after it, so there was no third round.
+It pins version 1.0.0, the only version. The paper, Adams, "High-accuracy
+[... 15 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/2b81c963-a56f-496a-871b-ec91cc045c27/tool-results/bppdahuf2.txt"
+}
+```
+
+```
+1	=== adams-2017-01
+2	# adams-2017, Adams et al. 2017
+3	
+4	Three claims reproduced on the dataset and seven not reproduced; the four
+5	claims that also use the neuroQWERTY MIT-CSXPD dataset (PhysioNet nqmitcsxpd,
+6	`with_inputs`) are counted apart, with one reproduced and three not
+7	reproduced, and `group-b-subset`, on that dataset alone (`data: elsewhere`),
+8	is blocked as `metadata_insufficient`. Three outcomes rest on an assumption:
+9	`table3-analysis-subset`, that a PD participant with an empty Impact field
+10	counts as Mild, and `individual-features-unreliable` and
+11	`under-400-words-sufficient`, on the readings and cleaning used where the
+12	criterion fixes only the evaluation scheme. The first verification round
+13	agreed with 14 of the 15 outcomes and gave `group-b-subset` as blocked where
+14	the record had not reproduced; the author took it. The second round agreed
+15	with all 15, and nothing was proposed after it, so there was no third round.
+16	It pins version 1.0.0, the only version. The paper, Adams, "High-accuracy
+17	detection of early Parkinson's Disease using multiple characteristics of
+18	finger movement while typing" (PLoS ONE 12(11):e0188226), computes 27 hold
+19	time and latency features from keystrokes that 217 people with and without
+20	PD logged at home with the Tappy app, passes them through LDA and an
+[... 471 more lines not kept]
 ```
 
 **Agent**
 
-Too large; read in pieces.
+Read the recent notes; now reading the README columns, the repeat-note example and the attempt's sources.
 
-**Agent calls Read**
+**Agent calls Bash**
 
-```json
-{
- "file_path": "attempts/000575-boran-2022-01.yaml"
-}
+```bash
+cd  grep -n -m3 '^| ' README.md; sed -n 1,200p docs/pilot-notes/knierim-2000-02.md; ls attempts | grep boran; ls docs/pilot-notes | grep boran; wc -c attempts/boran-2022-02.yaml claims/boran-2022.yaml transcripts/boran-2022/*report.md
 ```
 
 ```
-1	schema_version: 2
-2	id: 000575-boran-2022-01
-3	dataset:
-4	  archive: dandi
-5	  id: "000575"
-6	  version: 0.231010.1811
-7	  doi: 10.48324/dandi.000575/0.231010.1811
-8	paper: doi:10.1016/j.neuroimage.2022.119123
-9	date: 2026-10-30
-10	entry: 000575-boran-2022
-11	provenance:
-12	  kind: agent
-13	  accountable:
-14	    name: CatalystNeuro
-15	  agent:
-16	    harness: Claude Code
-17	    model: claude-opus-5-5
-18	    protocol: pilot-12
-19	  runner:
-20	    platform: GitHub Actions
-[... 762 more lines not kept]
+# 001754 again, on the fixed draft (2026-10-15)
+
+The first repeat attempt, under the rules added for it (docs/agents/author-again.md).
+The conversion was redone (`mcnaughton2000-to-nwb` at commit `7346882`) and
+the draft re-uploaded on 2026-10-14, and the attempt pins `draft`. Three
+claims reproduced, one not reproduced and three blocked, against two, two
+and three before; both rounds agreed with every outcome and nothing was
+proposed, so there was no third round.
+
+The one change of outcome, `fd4-abnormal-selectivity` from not reproduced to
+reproduced (one-sided p 0.024 against 0.055), comes from the data, not the
+analysis: the draft drops every copy of each group of identical rate maps,
+which removes three near-empty Rat2 maps the first attempt counted, and a
+notebook cell runs the same test on the earlier maps to show it. Dropping
+every copy instead of keeping one also removed six maps from the dandiset.
+`flight-spatial-code` stays not reproduced (Rat1 10 of 25 significant on
+flight day 9, Rat2 2 of 28); the rounds added tests of the shuffle null on
+real spike trains cut off from position, which give fewer false positives
+than the 0.05 the test assumes, and the record now calls a low fraction weak
+evidence against a spatial code, since the test's power is unmeasured.
+[... 32 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  for f in docs/pilot-notes/000576-fedele-2020-01.md docs/pilot-notes/000467-hart-2023-01.md docs/pilot-notes/000541-yemini-2021-01.md docs/pilot-notes/000489-kim-2022-01.md docs/pilot-notes/000469-kyzar-2024-01.md docs/pilot-notes/001754-knierim-2000-02.md; do echo "=== $f"; cat $f; done; grep -n -B3 -A25 '"000575"' targets/dandisets.json | head -60
+cd  cat tools/readme_row.py | head -60; cat docs/pilot-notes/boran-2022-01.md; cat transcripts/boran-2022/*report.md
 ```
 
 ```
 <persisted-output>
-Output too large (39.7KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-encore/571682e0-5645-4ea6-bf82-9e45989e1860/tool-results/bry2cdkcd.txt
+Output too large (44.8KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/2b81c963-a56f-496a-871b-ec91cc045c27/tool-results/bs4te9wqg.txt
 
 Preview (first 2KB):
-=== docs/pilot-notes/000576-fedele-2020-01.md
-# 000576, Fedele et al. 2020
+"""The README's table row for a paper, from its latest attempt.
 
-No claim reproduced, three partially, 12 not reproduced and three blocked on
-the dandiset; with outside data, counted apart, one partially reproduced and
-six blocked. The first verification round agreed with 20 of 25 outcomes and
-the second with all 25, so there was no third round. It pins version
-0.231010.1811, the only published version; the paper predates the dandiset
-and cites none. The paper, Fedele, Tzovara et al. in NeuroImage, records
-macroelectrode iEEG and microwire units in the 14 amygdalae of nine patients
-with drug-resistant mesial temporal lobe epilepsy while they watch blocks of
-dynamic fearful faces (AVERSIVE) and landscapes (NEUTRAL), and relates a
-sustained delta power decrease and an onset increase in high gamma power
-(HGP) to neuronal firing and to the BOLD signal of a pre-operative fMRI, with
-the HGP modulation index (MI) separating amygdalae outside the seizure onset
-zone (nSOZ) from those within it (SOZ). The claims were written from the
-[... 14 more lines not kept]
+    python tools/readme_row.py PAPER              # print the row (a paper key, or a dataset listed for one)
+
+Counts are of the paper's findings on the dandiset, including those that name its codes from
+elsewhere (`with_labels`); findings that also use outside data (`with_inputs`) are shown in brackets;
+findings on data in other archives (`elsewhere`) and the registry's link checks (`kind: link`) are
+left out, as the README says. A deprecated attempt's row has no counts.
+"""
+
+from __future__ import annotations
+
+import argparse
+import re
+import sys
+from pathlib import Path
+[... 37 more lines not kept]
 ```
 
 **Agent calls Read**
 
 ```json
 {
- "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-encore/571682e0-5645-4ea6-bf82-9e45989e1860/tool-results/bry2cdkcd.txt"
+ "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/2b81c963-a56f-496a-871b-ec91cc045c27/tool-results/bs4te9wqg.txt",
+ "offset": 60
 }
 ```
 
 ```
-1	=== docs/pilot-notes/000576-fedele-2020-01.md
-2	# 000576, Fedele et al. 2020
-3	
-4	No claim reproduced, three partially, 12 not reproduced and three blocked on
-5	the dandiset; with outside data, counted apart, one partially reproduced and
-6	six blocked. The first verification round agreed with 20 of 25 outcomes and
-7	the second with all 25, so there was no third round. It pins version
-8	0.231010.1811, the only published version; the paper predates the dandiset
-9	and cites none. The paper, Fedele, Tzovara et al. in NeuroImage, records
-10	macroelectrode iEEG and microwire units in the 14 amygdalae of nine patients
-11	with drug-resistant mesial temporal lobe epilepsy while they watch blocks of
-12	dynamic fearful faces (AVERSIVE) and landscapes (NEUTRAL), and relates a
-13	sustained delta power decrease and an onset increase in high gamma power
-14	(HGP) to neuronal firing and to the BOLD signal of a pre-operative fMRI, with
-15	the HGP modulation index (MI) separating amygdalae outside the seizure onset
-16	zone (nSOZ) from those within it (SOZ). The claims were written from the
-17	version of record, a PDF supplied by a person; the paper links no analysis
-18	code, and the data descriptor (Fedele et al. 2021) was read for the layout of
-19	the data only. The iEEG and spike claims were tested; the six claims that
-20	need the BOLD time courses and the muHGP claim are blocked as `data_missing`,
-[... 569 more lines not kept]
+60	        for outcome in COLUMNS:
+61	# 000575, Boran et al. 2022
+62	
+63	Eight claims reproduced, three partially, six not reproduced and none blocked,
+64	and both verification rounds agreed with all 17 outcomes, so there was no
+65	third round. It pins version 0.231010.1811. The paper, Boran, Hilfiker,
+66	Stieglitz, Sarnthein and Klaver in NeuroImage, records 809 units from
+67	microwires in the hippocampus, entorhinal cortex and amygdala of 13 epilepsy
+68	patients over 16 sessions of a change detection task with arrays of 1, 2, 4
+69	or 6 coloured squares, and reports persistent firing during maintenance that
+70	relates to workload and performance, with per-neuron permutation tests, dPCA
+71	and decoding of workload. The claims were written from the version of record;
+72	the paper names a GIN repository of NIX files, of which the dandiset is a
+73	variant form, and publishes no analysis code. All 17 claims were tested. The
+74	behaviour, Table 1 (all 13 Kmax values and all 13 neuron counts exact), the
+75	firing rates by period, the fig2c maintenance neuron counts and the dPCA speed
+76	claim reproduce, as does `decode-performance-not-significant`, which carries
+77	little weight since the same pipeline does not decode workload.
+78	`neurons-recorded` and `fig2c-maintenance-neurons` rest on an assumption: the
+79	133 units whose tip contact has no MTL label are placed by the nearest contact
+[... 389 more lines not kept]
 ```
+
+**Agent**
+
+The tool gives 7 reproduced, 4 partially, 6 not reproduced, 0 blocked. This is a blind repeat of `boran-2022-01`, with a reconciliation step. Next I'm reading the attempt record and the claims file.
 
 **Agent calls Bash**
 
 ```bash
-cd transcripts/000575; ls -la --time-style=full-iso; wc -w *-report.md; cat author-report.md
+cd  grep -n '^[a-z_]*:' attempts/boran-2022-02.yaml; sed -n 1,80p attempts/boran-2022-02.yaml
 ```
 
 ```
-total 696
-drwxr-xr-x   2 runner runner   4096 2026-10-31 00:22:26.703934567 +0000 .
-drwxr-xr-x 233 runner runner   4096 2026-10-31 00:22:25.531010294 +0000 ..
--rw-r--r--   1 runner runner   1321 2026-10-31 00:22:26.701954823 +0000 answer-report.md
--rw-r--r--   1 runner runner   8570 2026-10-31 00:22:26.701954823 +0000 answer.md
--rw-r--r--   1 runner runner   3518 2026-10-31 00:22:26.701954823 +0000 author-answers-report.md
--rw-r--r--   1 runner runner  72243 2026-10-31 00:22:26.701954823 +0000 author-answers.md
--rw-r--r--   1 runner runner   5341 2026-10-31 00:22:26.701954823 +0000 author-report.md
--rw-r--r--   1 runner runner   4107 2026-10-31 00:22:26.701954823 +0000 author-revise-1-report.md
--rw-r--r--   1 runner runner 140033 2026-10-31 00:22:26.702934631 +0000 author-revise-1.md
--rw-r--r--   1 runner runner   2617 2026-10-31 00:22:26.702934631 +0000 author-revise-2-report.md
--rw-r--r--   1 runner runner  53926 2026-10-31 00:22:26.702934631 +0000 author-revise-2.md
--rw-r--r--   1 runner runner 226853 2026-10-31 00:22:26.703934567 +0000 author.md
--rw-r--r--   1 runner runner   2862 2026-10-31 00:22:25.337816107 +0000 claims-check-report.md
--rw-r--r--   1 runner runner  23895 2026-10-31 00:22:25.338493306 +0000 claims-check.md
--rw-r--r--   1 runner runner   3792 2026-10-31 00:22:25.338493306 +0000 claims-report.md
--rw-r--r--   1 runner runner  50802 2026-10-31 00:22:25.338493306 +0000 claims.md
--rw-r--r--   1 runner runner   9528 2026-10-31 00:22:26.703934567 +0000 verifier-1-report.md
--rw-r--r--   1 runner runner  25178 2026-10-31 00:22:26.703934567 +0000 verifier-1.md
--rw-r--r--   1 runner runner   7008 2026-10-31 00:22:26.703934567 +0000 verifier-2-report.md
+1:schema_version: 3
+2:id: boran-2022-02
+3:datasets:
+9:paper: doi:10.1016/j.neuroimage.2022.119123
+10:date: 2026-12-12
+11:entry: boran-2022
+12:provenance:
+23:outcomes:
+338:findings:
+462:verifications:
+829:reconciliation:
+schema_version: 3
+id: boran-2022-02
+datasets:
+- archive: dandi
+  id: "000575"
+  version: 0.231010.1811
+  doi: 10.48324/dandi.000575/0.231010.1811
+  relation: primary
+paper: doi:10.1016/j.neuroimage.2022.119123
 [... 71 more lines not kept]
 ```
 
+**Agent calls Read**
+
+```json
+{
+ "file_path": "attempts/boran-2022-02.yaml",
+ "offset": 80,
+ "limit": 385
+}
+```
+
+```
+80	- claim: neurons-recorded
+81	  outcome: partially_reproduced
+82	  notebook: reproduce_boran_2022.ipynb
+83	  output: claim:neurons-recorded
+84	  measured: [809, 362, 168, 146, 50.6, 25.4, 11, 96]
+85	  notes: The files hold 809 neurons in 16 sessions, 50.6 plus or minus 25.4 per session (SD with n
+86	    minus 1; 24.6 with n), range 11 to 96, all as printed. Neither reading of the regions gives the
+87	    paper's split. By the atlas label of the deepest contact of the unit's shaft (a) the counts are
+88	    hippocampus 362, entorhinal 168 and amygdala 146 (equal to the paper), with 133 units on shafts
+89	    whose deepest contact has no MTL label (participants 5, 6, 7, 8 and 13). By shaft name (b) they
+90	    are 364, 217 and 226, with 2 units on a shaft named PCL. Hippocampus is outside 454 plus or
+91	    minus 45.4 under both. The measured values are reading (a). Two variants the verifier asked for
+92	    are printed (cell regions and this claim's cell). Variant (c), by name with participant 8's
+93	    amygdala-named units counted as hippocampus, gives 439, 217 and 151, all within tolerance; it is
+94	    not adopted, because participants 1 and 3 have amygdala-named shafts whose deepest contact is
+95	    also labelled rostral hippocampus (3 and 46 units, at coordinates like participant 8's), and
+96	    nothing in the paper or the files singles out participant 8. Variant (d), one rule for all
+97	    participants (by name, with the deepest contact's atlas label where it is hippocampus or
+98	    amygdala), gives 493, 168 and 146, with entorhinal outside.
+99	  deviations:
+[... 365 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "attempts/boran-2022-02.yaml",
+ "offset": 465,
+ "limit": 500
+}
+```
+
+```
+465	  by: Independent agent run by CatalystNeuro (verifier-1 role, separate context, did not write the notebook)
+466	  reviewed: The handover of the first run, the executed notebook with the conclusions and summary
+467	    removed, the helper module and the claims file, with the paper under paper/
+468	    (transcripts/boran-2022/verifier-1-report.md).
+469	  results:
+470	  - claim: behavior-accuracy-by-set-size
+471	    agrees: true
+472	    outcome: reproduced
+473	    reason: "Cell 17, reading (a), 97.8 / 97.9 / 84.3 / 72.6 %, overall 88.2 %. The order holds,
+474	      F(3,45) = 89.78 (paper 89.79) and p = .0002 at all 5 seeds."
+475	    response: "No change."
+476	  - claim: behavior-capacity
+477	    agrees: true
+478	    outcome: reproduced
+479	    reason: "Cell 19, reading (a), median KP 3.23, range 2.25 to 5.00. Median KC (max) 3.00, range
+480	      2.11 to 4.50. Both ranges fall inside the reported ranges widened by 10 %."
+481	    response: "No change."
+482	  - claim: table1-capacity-and-neurons
+483	    agrees: true
+484	    outcome: reproduced
+[... 464 more lines not kept]
+```
+
+**Agent**
+
+Now the claims file, to see where each claim sits in the paper.
+
 **Agent calls Bash**
 
 ```bash
-cd transcripts/000575; for f in answer-report.md author-answers-report.md verifier-1-report.md author-revise-1-report.md verifier-2-report.md author-revise-2-report.md; do echo "=== $f"; cat $f; done
-```
-
-```
-=== answer-report.md
-There was one question, and I changed the claims file to answer it.
-
-**neurons-recorded: changed.** The paper never says how a neuron is assigned to a region. Methods 2.5 says the neurons were grouped "according to their anatomical region". The Figure 1d legend shows the microwire tip locations colour-coded by region. The Table 1 legend only spells out the electrode abbreviations (AH, PH, EC, A). The claim's criterion had chosen the electrode-name rule without citing anything for it.
-
-- **New criterion:** it now gives two readings and passes the claim if all values fall within tolerance under either one:
-  - (a) by where the microwire tips sit anatomically, as Figure 1d shows them;
-  - (b) by electrode name.
-- **Other per-region claims:** fig2c, fig2d, fig3b and fig4d use whichever reading this claim is judged under.
-- **Header:** the list of details the paper leaves open now includes the region assignment.
-- **Expected values:** unchanged (809 neurons in total; 454 hippocampus, 209 entorhinal cortex, 146 amygdala).
-
-The question has `answered: 2026-10-30`. `tools/claims_check.py` reports 0 problems. Nothing was committed or pushed. Several untracked files are in the repo root (dotfiles such as `.bashrc`, plus `.idea`, `.vscode` and `scripts/`). They aren't part of this change and I left them alone.
-=== author-answers-report.md
-The reader's answer changed no outcome. I re-ran every affected claim under both region readings the amended criterion names, and each claim comes out the same under both readings as it did before.
-
-`entry.py lock` and `all` passed with 0 errors; the notebook takes about 14.5 minutes. The numbers came out the same in two clean runs, and the conclusions match the executed copy. The handover is built in `executed/000575-boran-2022/handover/`. Nothing is committed or pushed, and I did not verify my own work.
-
-## The question: how units are assigned to regions (neurons-recorded)
-
-[... 235 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  head -60 claims/000575/*.yaml; grep -n "^  - id:\|^- id:" claims/000575/*.yaml | head -30
+cd  sed -n 1,40p claims/boran-2022.yaml; grep -n -E '^  - id:|^- id:|location|section|figure|abstract|statement:' claims/boran-2022.yaml | head -120
 ```
 
 ```
@@ -251,29 +384,94 @@ cd  head -60 claims/000575/*.yaml; grep -n "^  - id:\|^- id:" claims/000575/*.ya
 # dandiset is a variant form of this GIN repository (its related resources say so).
 # The Methods say the recording scheme and non-task-specific analyses are "identical to Boran
 # et al. (2019)" and that dPCA methods were adapted from Kaminski et al. (2017). Neither paper is
-[... 57 more lines not kept]
+[... 59 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  for l in 67 438 470 527 596 682 765; do sed -n "$l,$((l+12))p" claims/boran-2022.yaml; echo ---; done; sed -n 40,66p claims/boran-2022.yaml
+```
+
+```
+- id: behavior-accuracy-by-set-size
+  statement: >-
+    Performance was almost perfect at set sizes 1 (98% correct) and 2 (99%) and fell at 4 (88%)
+    and 6 (73%), a significant effect of set size in a permuted repeated-measures ANOVA over 16
+    sessions; average performance was 89%.
+  source: Results, 3.1 Task and behavior, paragraph 1; Figure 1b; Discussion 4.1, paragraph 2
+  quote: >-
+    The partici- pants showed almost perfect performance at set size of 1 (98% correct responses)
+    and 2 (99 %), and a decrease at 4 (88%) and 6 (73%) ( Fig. 1 b, permuted repeated-measures
+    ANOVA, F 3,45 = 89.79, p = .0002, 16 ses- sions)
+  statistics:
+  - test: permuted repeated-measures ANOVA
+    statistic: F(3, 45) = 89.79
+---
+- id: fig2c-maintenance-neurons
+  statement: >-
+    Maintenance neurons, firing more during maintenance than during fixation, were found in all
+    three regions, 55 of 454 in hippocampus, 21 of 209 in entorhinal cortex and 16 of 146 in
+    amygdala, each a significant proportion.
+  source: Results, 3.2 Neuronal firing, paragraph 4; Figure 2c
+[... 105 more lines not kept]
+```
+
+**Agent**
+
+I have what I need. The heading will mark this as the blind repeat of boran-2022-01. The `catalystneuro` field is empty, so the findings paragraph does not open with the CatalystNeuro sentence.
+
+**Agent calls Write**
+
+```json
+{
+ "file_path": "docs/pilot-notes/boran-2022-02.md",
+ "content": "# boran-2022, Boran et al. 2022, again (blind repeat of boran-2022-01)\n\nSeven claims reproduced, four partially, six not reproduced and none blocked.\nThree outcomes rest on an assumption, `fig4a-dpca-separates-set-sizes`,\n`fig4b-speed-lowest-in-maintenance` and `fig4c-distance-largest-in-maintenance`,\non smoothing divided by the kernel mass inside the trial and on time points at\nleast 3 kernel SD from the trial edges, and fig4c is seed sensitive. The first\nverification round agreed with all 17 outcomes but raised problems that bore on\nthem; in reply fig4c moved from partially reproduced to reproduced, and the\nsecond round agreed with all 17. Nothing was proposed after it, so there was no\nthird round. This is a blind repeat of boran-2022-01, made under pilot-20 where\nthe first was under pilot-12, on the same version 0.231010.1811, the only\npublished one; the author did not see the earlier attempt. The paper, Boran,\nHilfiker, Stieglitz, Sarnthein and Klaver (NeuroImage 254, 119123), records 809\nunits from microwires in the hippocampus, entorhinal cortex and amygdala of 13\nepilepsy patients over 16 sessions of a change detection task with 1, 2, 4 or 6\ncoloured squares, and reports persistent firing during maintenance that relates\nto workload and performance, with per-neuron permutation tests, dPCA and\ndecoding of workload. The claims were written from the version of record; the\npaper has no supplement, and its GIN repository of NIX files, of which the\ndandiset is a variant form, holds no analysis code. All 17 claims were tested.\nAccuracy by set size (F = 89.78 against 89.79), capacity, Table 1 (every neuron\ncount and Kmax exact) and firing rates by period reproduce.\n`behavior-rt-set-size` is partial: per-session median RTs give the paper's\nF = 48.47, but the slope is 68.8 to 76.2 ms/item against 118, which the\nleast-squares slope on the set-size step gives (118.1 ms). `neurons-recorded`,\n`fig2c-maintenance-neurons` and `fig3b-test-neurons` are partial on their\nregion counts: 809 neurons and 50.6 plus or minus 25.4 per session match, but\nthe atlas label of the shaft's deepest contact gives 362, 168 and 146 against\n454, 209 and 146, with 133 units unassigned, and the 94 maintenance neurons\n(the paper's sum 92) give hippocampus 46 against 55. `spike-sorting-quality`\nfails on the ISI SD (1.77 against 1.54). Every claim on workload fails: 2, 0\nand 2 workload-modulated maintenance neurons against 10, 5 and 6, set-size\nvariance in dPCA at its shuffled null (p = 0.408), and decoding at 44.2%\nagainst 87.5%; the hippocampal count on correct against incorrect trials (47\nand 15) is not above its null. Maintenance is the slowest period in the dPCA\nspace (p = 0.001 in every combination), while maintenance is the largest\ndistance only under the claim's seed (largest in 47% of runs).\n`decode-performance-not-significant` reproduces, but the decoder would not have\ndetected the paper's 55% either. Round 1 found that the claims file's slope\nreadings leave out the set-size step, an untested mixed region reading giving\n439, 217 and 151, that the SNR reading is not the paper's noise, that the edge\ntreatment decided fig4b and fig4c, and that a misalignment of trials was not\nruled out; in reply two questions went to a reader in `questions/boran-2022.yaml`\n(the slope and the SNR), the region variants were printed and not adopted, as\nparticipants 1 and 3 show the same pattern as participant 8, edge-free time\npoints and the 167 ms kernel were run, and circular shifts of the labels by 1 to\n173 trials were added. Round 2 found sentences the outputs did not support,\namong them that the behaviour matches exactly, which were corrected, and an\nunreported Probe epoch of 245.9 s, which became a finding. The reconciliation\nfound all eight earlier findings still present and three outcomes changed, all\nby reading: boran-2022-01 reproduced `neurons-recorded` and fig2c by placing the\n133 units by the nearest labelled contact of their shaft, a rule chosen after\nseeing the counts, and judged fig4c over the whole trial, where fixation is\nlargest (5.777 and 5.78); for `neurons-recorded` and fig4c it supports partially\nreproduced. The author's session took about 2 h, and the notebook ran in 38 min\nat first, with peak memory about 2 GB, and in 34 min at the end. Nothing failed\nin the final run; one command reading a saved tool output was denied, and the\nauthor wrote its own copy of that output.\n\nParticipant 12's two sessions are each deposited twice (critical): obj-1h9ryn9\nand obj-p4v231 hold the same session (29 units, 33670 spikes) and obj-16z48k1\nand obj-cpvbt2 the other (28 units), so the dandiset counts 18 files for 16\nsessions, only the shared `identifier` inside the files marks the copies, and a\nuser who loads every file counts 57 neurons twice. Each unit points to a macro\ncontact of its shaft numbered like its microwire, up to 35 mm from the\nmicrowires at the tip, so 614 of 809 units get a location outside the\nhippocampus, amygdala and parahippocampal gyrus (critical). The response\ntimestamps precede the test array onset in 45.6% of trials (25.8% to 80.7% per\nsession) and nothing says what they are relative to (major). No neural measure\ndistinguishes the set sizes (major): 3.3% to 5.2% of units differ between low\nand high workload, no circular shift of the labels restores a signal, units are\nmodulated from 360 ms after the memory array, and whether the test array\nchanged stands out from its shifts (60 units against a median of 39), but\nwhether the set-size labels alone are reordered or the effect is absent could\nnot be settled, as the original files on G-Node GIN were not compared. The\nfiles give no region and no microwire location for a unit (major). Nine of the\n16 sessions hold fewer than 192 trials (174 to 191; 3038 of 3072) with no\nreason given. Participant 12's two sessions share one session_start_time\n(2016-12-17T10:38), and its shafts ECL and LR have contacts labelled in the\nopposite hemisphere. Spikes are stored only inside the 4.6 s trial rows, and the\nProbe epochs run from the test array onset to the next trial's start, up to\n245.9 s, where the trial rows end after 2 s. Four questions are put to the\npaper's authors: how each neuron was assigned to a region, whether 118 ms/item\nis a slope per item or per step of set size, how the noise of the waveform SNR\nwas defined, and which labels were scrambled in each permutation test, how many\ntimes, and whether the t-tests were paired. The paper defines test neurons in\nthe Methods as firing more during test than maintenance and in the Results as\nfiring more than during encoding and maintenance, which give 88 and 44 here\nagainst its 46.\n\nThe author's points on the protocol: it has no rule for an outcome when the\ncriterion defines no partial case but the counts match in part, and the general\ndefinition was used; it does not say what to give as `measured` when no reading\nmatches, and the first listed reading was given; full nulls under all five\nseeds did not fit the time limit, so the seed checks use 49, 99 or 100\nrepetitions; a matching reading the criterion does not list was shown only as a\nvariant and asked of the authors; and only one cell can carry the `sanity` tag,\nso the clock check was tagged `clock`.\n"
+}
+```
+
+```
+File created successfully at: docs/pilot-notes/boran-2022-02.md (file state is current in your context — no need to Read it back)
+```
+
+**Agent calls Edit**
+
+```json
+{
+ "replace_all": false,
+ "file_path": "docs/pilot-notes/boran-2022-02.md",
+ "old_string": "space (p = 0.001 in every combination), while maintenance is the largest\ndistance only under the claim's seed (largest in 47% of runs).",
+ "new_string": "space (p = 0.001 in every combination), but its distance is the largest of the\nfour periods only under the claim's seed (largest in 47% of runs)."
+}
+```
+
+```
+The file docs/pilot-notes/boran-2022-02.md has been updated successfully. (file state is current in your context — no need to Read it back)
 ```
 
 **Agent calls Write**
 
 ```json
 {
- "file_path": "docs/pilot-notes/000575-boran-2022-01.md",
- "content": "# 000575, Boran et al. 2022\n\nEight claims reproduced, three partially, six not reproduced and none blocked,\nand both verification rounds agreed with all 17 outcomes, so there was no\nthird round. It pins version 0.231010.1811. The paper, Boran, Hilfiker,\nStieglitz, Sarnthein and Klaver in NeuroImage, records 809 units from\nmicrowires in the hippocampus, entorhinal cortex and amygdala of 13 epilepsy\npatients over 16 sessions of a change detection task with arrays of 1, 2, 4\nor 6 coloured squares, and reports persistent firing during maintenance that\nrelates to workload and performance, with per-neuron permutation tests, dPCA\nand decoding of workload. The claims were written from the version of record;\nthe paper names a GIN repository of NIX files, of which the dandiset is a\nvariant form, and publishes no analysis code. All 17 claims were tested. The\nbehaviour, Table 1 (all 13 Kmax values and all 13 neuron counts exact), the\nfiring rates by period, the fig2c maintenance neuron counts and the dPCA speed\nclaim reproduce, as does `decode-performance-not-significant`, which carries\nlittle weight since the same pipeline does not decode workload.\n`neurons-recorded` and `fig2c-maintenance-neurons` rest on an assumption: the\n133 units whose tip contact has no MTL label are placed by the nearest contact\nof their bundle with one (a2), giving 467, 196 and 146 neurons against 454,\n209 and 146, a choice made after seeing the counts that differs from the\nelectrode-name fallback (a1) only for 28 units on PHR of participant 8; under\n(a1) the entorhinal count is 168, below the tolerance floor of 188.1.\n`behavior-rt-set-size` is partially reproduced, as F = 48.47 equals the\npaper's on per-session median RT while the slope is 68.8 to 76.2 ms/item\nagainst 118; the fit of the median RTs on the condition step (1 to 4) gives\n118.1 ms per step. `fig3b-test-neurons` and\n`fig4c-distance-largest-in-maintenance` are partial, the latter carrying\nlittle weight. Not reproduced are `spike-sorting-quality` (ISI SD 1.77 against\n1.54, SNR 5.93 against 3.81) and every claim that compares trials by their\nlabels: workload-modulated maintenance neurons (2, 0 and 2 against 10, 5 and\n6), maintenance neurons on correct against incorrect trials, the dPCA\nseparation of set sizes (variances within tolerance, but p = 0.35 against\nshuffled labels) and workload decoding (0.442 for all neurons against 87.5%).\nThe author's first run gave six reproduced, five partially and six not\nreproduced. The author asked a reader how units are assigned to regions; the\nanswer added the tip-location reading to the claims file, and the following\nauthor run changed no outcome. Round 1 agreed with all 17 outcomes then\nstated; it found that no other placement of the 133 units had been tried, that\nthe claims file's slope readings regress RT on the set size where the\ncondition step gives the paper's 118.1 ms, that decoding at k = 0 sits below\nchance with a decoder sound on synthetic data, and that the promised\n5000-permutation check of fig2c was missing. In reply neurons-recorded and\nfig2c moved to reproduced (assumed), a per-session alignment scan was added,\nand the slope reading became a second question to a reader. Round 2 agreed\nwith all 17, found (a2) acceptable but weakly grounded, and found sentences\nthe outputs did not support, among them the summary's F = 89.79 for accuracy\n(89.78 printed) and a three-trial misalignment stated for the complete\nsessions where only P03S1 and P06S1 support it, which were corrected. The\nauthor's run took about 1 h 25 min (19:31 to about 20:55 UTC) and nothing\nfailed. The notebook ran in 18 minutes at first and in about 15 to 16 minutes\nin the last runs; the verifier's run took 26.9.\n\nThe spikes may be misaligned with the trial table: workload information is at\nchance in every session with spikes paired to their own trial's label\n(p = 0.12 to 0.94), and pooled over the 7 sessions with all 192 trials it\npeaks at trial i + 3 (corrected p = 0.005), where decoding gives 0.60 against\n0.46 as deposited, but only P03S1 and P06S1 have p < .05 at that shift, the 9\nshorter sessions show no single shift, and the trial table holds no source\nnumbering, so a single offset is not established. Each unit's location is the\natlas label of the macro contact whose number equals its microwire number, so\n614 of 809 units get a label outside hippocampus, parahippocampal gyrus and\namygdala, and the dandiset holds neither the paper's assignment of units to\nregions nor the microwire tip locations of Figure 1d; five units are on\nbundles (PCL, HL, HR) that the subject descriptions do not list as implanted.\nParticipant 12's two sessions are each deposited twice, in four files with the\nsame session start time (2016-12-17 10:38), told apart only by their\nidentifiers. The response timestamps put 1385 of 3038 responses before the\ntest array; the conversion adds the trial start and a 1.7 s offset to the\nstored response time, which read that way gives response times of 0.41 to\n3.15 s from test onset, and the response series does not say what its\ntimestamps mean. Sessions hold 174 to 192 trials (3038 in all) where the paper\nand the task description state 192, and which trials were left out is not\ndocumented. Spikes are stored only inside trial windows, so the inter-trial\ninterval cannot be analysed, and the fixation period is a fixed 0.9 s where\nthe task description has a jittered dot. The paper gives the response time\nANOVA (F = 48.47) on mean response time, while on this dataset that F comes\nexactly from per-session median response times (mean gives 61.36).\n\nThe author's points on the protocol: it says to check the clock but not what\nto do when trial labels turn out misaligned, and the data were tested as\ndeposited with the three-trial shift as a variant; the claims file defined\nregions only in the neurons-recorded criterion, and that rule was applied to\nevery per-region claim; there is no rule for cutting permutation or\nresampling counts below the paper's to fit the time limit, and each cut was\nrecorded as a deviation; some criteria define no partial condition, and the\ngeneral outcome definitions were used; the `measured` rule does not cover the\ncase where no reading matches fully; there is no guidance for a reading the\ndata cannot support; and it is not clear whether code used only to interpret\nmetadata, here the conversion's 1.7 s offset, belongs under `inputs`.\n"
+ "file_path": "summaries/boran-2022-02.md",
+ "content": "The behaviour held up in this data, as did the finding that neurons in hippocampus, entorhinal cortex and amygdala fire more during maintenance than fixation, though the per-region counts differ because the files give no region per unit. The workload findings did not reproduce: few maintenance neurons changed with set size, dPCA did not separate set sizes beyond shuffled labels, and decoding of workload was at chance (44.2% against the paper's 87.5%). No neural measure in the files distinguishes set sizes, and whether the set-size labels are misaligned with the spikes or the effect is absent could not be settled. The population trajectory slowed during maintenance as reported, while its larger distance held only weakly. Spike-sorting quality did not match.\n"
 }
 ```
 
 ```
-File created successfully at: docs/pilot-notes/000575-boran-2022-01.md (file state is current in your context — no need to Read it back)
+File created successfully at: summaries/boran-2022-02.md (file state is current in your context — no need to Read it back)
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  git status --short; grep -nE '—|rather|\*\*' docs/pilot-notes/000575-boran-2022-01.md
+cd  wc -w summaries/boran-2022-02.md; grep -c -E '—|rather|\*\*' docs/pilot-notes/boran-2022-02.md summaries/boran-2022-02.md; git status --short
 ```
 
 ```
+120 summaries/boran-2022-02.md
+docs/pilot-notes/boran-2022-02.md:0
+summaries/boran-2022-02.md:0
 ?? .bash_profile
 ?? .bashrc
 ?? .gitconfig
@@ -284,22 +482,46 @@ cd  git status --short; grep -nE '—|rather|\*\*' docs/pilot-notes/000575-boran
 ?? .vscode
 ?? .zprofile
 ?? .zshrc
-?? docs/pilot-notes/000575-boran-2022-01.md
+?? docs/pilot-notes/boran-2022-02.md
 ?? scripts
+?? summaries/boran-2022-02.md
 ```
 
 **Agent**
 
-I wrote `docs/pilot-notes/000575-boran-2022-01.md` and changed no other file. The new file contains no em dashes, no "rather" and no bold. The other untracked files in the repository root (`.bashrc`, `.idea`, `scripts` and the rest) were already there before this run, and I left them alone.
+The summary came to 120 words and has to be under 120, so I'm cutting it.
 
-# 000575, Boran et al. 2022
+**Agent calls Edit**
 
-Eight claims reproduced, three partially, six not reproduced and none blocked, and both verification rounds agreed with all 17 outcomes, so there was no third round. It pins version 0.231010.1811. The paper, Boran, Hilfiker, Stieglitz, Sarnthein and Klaver in NeuroImage, records 809 units from microwires in the hippocampus, entorhinal cortex and amygdala of 13 epilepsy patients over 16 sessions of a change detection task with arrays of 1, 2, 4 or 6 coloured squares, and reports persistent firing during maintenance that relates to workload and performance, with per-neuron permutation tests, dPCA and decoding of workload. The claims were written from the version of record; the paper names a GIN repository of NIX files, of which the dandiset is a variant form, and publishes no analysis code. All 17 claims were tested. The behaviour, Table 1 (all 13 Kmax values and all 13 neuron counts exact), the firing rates by period, the fig2c maintenance neuron counts and the dPCA speed claim reproduce, as does `decode-performance-not-significant`, which carries little weight since the same pipeline does not decode workload. `neurons-recorded` and `fig2c-maintenance-neurons` rest on an assumption: the 133 units whose tip contact has no MTL label are placed by the nearest contact of their bundle with one (a2), giving 467, 196 and 146 neurons against 454, 209 and 146, a choice made after seeing the counts that differs from the electrode-name fallback (a1) only for 28 units on PHR of participant 8; under (a1) the entorhinal count is 168, below the tolerance floor of 188.1. `behavior-rt-set-size` is partially reproduced, as F = 48.47 equals the paper's on per-session median RT while the slope is 68.8 to 76.2 ms/item against 118; the fit of the median RTs on the condition step (1 to 4) gives 118.1 ms per step. `fig3b-test-neurons` and `fig4c-distance-largest-in-maintenance` are partial, the latter carrying little weight. Not reproduced are `spike-sorting-quality` (ISI SD 1.77 against 1.54, SNR 5.93 against 3.81) and every claim that compares trials by their labels: workload-modulated maintenance neurons (2, 0 and 2 against 10, 5 and 6), maintenance neurons on correct against incorrect trials, the dPCA separation of set sizes (variances within tolerance, but p = 0.35 against shuffled labels) and workload decoding (0.442 for all neurons against 87.5%). The author's first run gave six reproduced, five partially and six not reproduced. The author asked a reader how units are assigned to regions; the answer added the tip-location reading to the claims file, and the following author run changed no outcome. Round 1 agreed with all 17 outcomes then stated; it found that no other placement of the 133 units had been tried, that the claims file's slope readings regress RT on the set size where the condition step gives the paper's 118.1 ms, that decoding at k = 0 sits below chance with a decoder sound on synthetic data, and that the promised 5000-permutation check of fig2c was missing. In reply neurons-recorded and fig2c moved to reproduced (assumed), a per-session alignment scan was added, and the slope reading became a second question to a reader. Round 2 agreed with all 17, found (a2) acceptable but weakly grounded, and found sentences the outputs did not support, among them the summary's F = 89.79 for accuracy (89.78 printed) and a three-trial misalignment stated for the complete sessions where only P03S1 and P06S1 support it, which were corrected. The author's run took about 1 h 25 min (19:31 to about 20:55 UTC) and nothing failed. The notebook ran in 18 minutes at first and in about 15 to 16 minutes in the last runs; the verifier's run took 26.9.
+```json
+{
+ "replace_all": false,
+ "file_path": "summaries/boran-2022-02.md",
+ "old_string": "The population trajectory slowed during maintenance as reported, while its larger distance held only weakly. Spike-sorting quality did not match.",
+ "new_string": "The population trajectory slowed during maintenance as reported; its larger distance held only weakly."
+}
+```
 
-The spikes may be misaligned with the trial table: workload information is at chance in every session with spikes paired to their own trial's label (p = 0.12 to 0.94), and pooled over the 7 sessions with all 192 trials it peaks at trial i + 3 (corrected p = 0.005), where decoding gives 0.60 against 0.46 as deposited, but only P03S1 and P06S1 have p < .05 at that shift, the 9 shorter sessions show no single shift, and the trial table holds no source numbering, so a single offset is not established. Each unit's location is the atlas label of the macro contact whose number equals its microwire number, so 614 of 809 units get a label outside hippocampus, parahippocampal gyrus and amygdala, and the dandiset holds neither the paper's assignment of units to regions nor the microwire tip locations of Figure 1d; five units are on bundles (PCL, HL, HR) that the subject descriptions do not list as implanted. Participant 12's two sessions are each deposited twice, in four files with the same session start time (2016-12-17 10:38), told apart only by their identifiers. The response timestamps put 1385 of 3038 responses before the test array; the conversion adds the trial start and a 1.7 s offset to the stored response time, which read that way gives response times of 0.41 to 3.15 s from test onset, and the response series does not say what its timestamps mean. Sessions hold 174 to 192 trials (3038 in all) where the paper and the task description state 192, and which trials were left out is not documented. Spikes are stored only inside trial windows, so the inter-trial interval cannot be analysed, and the fixation period is a fixed 0.9 s where the task description has a jittered dot. The paper gives the response time ANOVA (F = 48.47) on mean response time, while on this dataset that F comes exactly from per-session median response times (mean gives 61.36).
+```
+The file summaries/boran-2022-02.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
 
-The author's points on the protocol: it says to check the clock but not what to do when trial labels turn out misaligned, and the data were tested as deposited with the three-trial shift as a variant; the claims file defined regions only in the neurons-recorded criterion, and that rule was applied to every per-region claim; there is no rule for cutting permutation or resampling counts below the paper's to fit the time limit, and each cut was recorded as a deviation; some criteria define no partial condition, and the general outcome definitions were used; the `measured` rule does not cover the case where no reading matches fully; there is no guidance for a reading the data cannot support; and it is not clear whether code used only to interpret metadata, here the conversion's 1.7 s offset, belongs under `inputs`.
+**Agent**
+
+I wrote the notes in `docs/pilot-notes/boran-2022-02.md` and the summary in `summaries/boran-2022-02.md`. The summary is now about 114 words. No other file was changed and nothing was committed. The untracked dotfiles and `scripts` in `git status` were there before this run; the reconciliation report describes them as sandbox placeholders.
+
+# boran-2022, Boran et al. 2022, again (blind repeat of boran-2022-01)
+
+Seven claims reproduced, four partially, six not reproduced and none blocked. Three outcomes rest on an assumption, `fig4a-dpca-separates-set-sizes`, `fig4b-speed-lowest-in-maintenance` and `fig4c-distance-largest-in-maintenance`, on smoothing divided by the kernel mass inside the trial and on time points at least 3 kernel SD from the trial edges, and fig4c is seed sensitive. The first verification round agreed with all 17 outcomes but raised problems that bore on them; in reply fig4c moved from partially reproduced to reproduced, and the second round agreed with all 17. Nothing was proposed after it, so there was no third round. This is a blind repeat of boran-2022-01, made under pilot-20 where the first was under pilot-12, on the same version 0.231010.1811, the only published one; the author did not see the earlier attempt. The paper, Boran, Hilfiker, Stieglitz, Sarnthein and Klaver (NeuroImage 254, 119123), records 809 units from microwires in the hippocampus, entorhinal cortex and amygdala of 13 epilepsy patients over 16 sessions of a change detection task with 1, 2, 4 or 6 coloured squares, and reports persistent firing during maintenance that relates to workload and performance, with per-neuron permutation tests, dPCA and decoding of workload. The claims were written from the version of record; the paper has no supplement, and its GIN repository of NIX files, of which the dandiset is a variant form, holds no analysis code. All 17 claims were tested. Accuracy by set size (F = 89.78 against 89.79), capacity, Table 1 (every neuron count and Kmax exact) and firing rates by period reproduce. `behavior-rt-set-size` is partial: per-session median RTs give the paper's F = 48.47, but the slope is 68.8 to 76.2 ms/item against 118, which the least-squares slope on the set-size step gives (118.1 ms). `neurons-recorded`, `fig2c-maintenance-neurons` and `fig3b-test-neurons` are partial on their region counts: 809 neurons and 50.6 plus or minus 25.4 per session match, but the atlas label of the shaft's deepest contact gives 362, 168 and 146 against 454, 209 and 146, with 133 units unassigned, and the 94 maintenance neurons (the paper's sum 92) give hippocampus 46 against 55. `spike-sorting-quality` fails on the ISI SD (1.77 against 1.54). Every claim on workload fails: 2, 0 and 2 workload-modulated maintenance neurons against 10, 5 and 6, set-size variance in dPCA at its shuffled null (p = 0.408), and decoding at 44.2% against 87.5%; the hippocampal count on correct against incorrect trials (47 and 15) is not above its null. Maintenance is the slowest period in the dPCA space (p = 0.001 in every combination), but its distance is the largest of the four periods only under the claim's seed (largest in 47% of runs). `decode-performance-not-significant` reproduces, but the decoder would not have detected the paper's 55% either. Round 1 found that the claims file's slope readings leave out the set-size step, an untested mixed region reading giving 439, 217 and 151, that the SNR reading is not the paper's noise, that the edge treatment decided fig4b and fig4c, and that a misalignment of trials was not ruled out; in reply two questions went to a reader in `questions/boran-2022.yaml` (the slope and the SNR), the region variants were printed and not adopted, as participants 1 and 3 show the same pattern as participant 8, edge-free time points and the 167 ms kernel were run, and circular shifts of the labels by 1 to 173 trials were added. Round 2 found sentences the outputs did not support, among them that the behaviour matches exactly, which were corrected, and an unreported Probe epoch of 245.9 s, which became a finding. The reconciliation found all eight earlier findings still present and three outcomes changed, all by reading: boran-2022-01 reproduced `neurons-recorded` and fig2c by placing the 133 units by the nearest labelled contact of their shaft, a rule chosen after seeing the counts, and judged fig4c over the whole trial, where fixation is largest (5.777 and 5.78); for `neurons-recorded` and fig4c it supports partially reproduced. The author's session took about 2 h, and the notebook ran in 38 min at first, with peak memory about 2 GB, and in 34 min at the end. Nothing failed in the final run; one command reading a saved tool output was denied, and the author wrote its own copy of that output.
+
+Participant 12's two sessions are each deposited twice (critical): obj-1h9ryn9 and obj-p4v231 hold the same session (29 units, 33670 spikes) and obj-16z48k1 and obj-cpvbt2 the other (28 units), so the dandiset counts 18 files for 16 sessions, only the shared `identifier` inside the files marks the copies, and a user who loads every file counts 57 neurons twice. Each unit points to a macro contact of its shaft numbered like its microwire, up to 35 mm from the microwires at the tip, so 614 of 809 units get a location outside the hippocampus, amygdala and parahippocampal gyrus (critical). The response timestamps precede the test array onset in 45.6% of trials (25.8% to 80.7% per session) and nothing says what they are relative to (major). No neural measure distinguishes the set sizes (major): 3.3% to 5.2% of units differ between low and high workload, no circular shift of the labels restores a signal, units are modulated from 360 ms after the memory array, and whether the test array changed stands out from its shifts (60 units against a median of 39), but whether the set-size labels alone are reordered or the effect is absent could not be settled, as the original files on G-Node GIN were not compared. The files give no region and no microwire location for a unit (major). Nine of the 16 sessions hold fewer than 192 trials (174 to 191; 3038 of 3072) with no reason given. Participant 12's two sessions share one session_start_time (2016-12-17T10:38), and its shafts ECL and LR have contacts labelled in the opposite hemisphere. Spikes are stored only inside the 4.6 s trial rows, and the Probe epochs run from the test array onset to the next trial's start, up to 245.9 s, where the trial rows end after 2 s. Four questions are put to the paper's authors: how each neuron was assigned to a region, whether 118 ms/item is a slope per item or per step of set size, how the noise of the waveform SNR was defined, and which labels were scrambled in each permutation test, how many times, and whether the t-tests were paired. The paper defines test neurons in the Methods as firing more during test than maintenance and in the Results as firing more than during encoding and maintenance, which give 88 and 44 here against its 46.
+
+The author's points on the protocol: it has no rule for an outcome when the criterion defines no partial case but the counts match in part, and the general definition was used; it does not say what to give as `measured` when no reading matches, and the first listed reading was given; full nulls under all five seeds did not fit the time limit, so the seed checks use 49, 99 or 100 repetitions; a matching reading the criterion does not list was shown only as a variant and asked of the authors; and only one cell can carry the `sanity` tag, so the clock check was tagged `clock`.
+
+---
+
+The behaviour held up in this data, as did the finding that neurons in hippocampus, entorhinal cortex and amygdala fire more during maintenance than fixation, though the per-region counts differ because the files give no region per unit. The workload findings did not reproduce: few maintenance neurons changed with set size, dPCA did not separate set sizes beyond shuffled labels, and decoding of workload was at chance (44.2% against the paper's 87.5%). No neural measure in the files distinguishes set sizes, and whether the set-size labels are misaligned with the spikes or the effect is absent could not be settled. The population trajectory slowed during maintenance as reported; its larger distance held only weakly.
 
 ## End of run
 
-11 turns, 1 minutes, result: success.
+19 turns, 2 minutes, $1.12 at API prices, result: success.
