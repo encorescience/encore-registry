@@ -1,0 +1,624 @@
+# Claims for Scholl, Tan, Corey & Priebe (2013), J Neurosci 33(26):10616-10624, "Emergence of
+# Orientation Selectivity in the Mammalian Visual Pathway", doi:10.1523/jneurosci.0404-13.2013,
+# on CRCNS data set lgn-1.
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-13,
+# protocol as stated in docs/protocol.md (Reader), version pilot-20. The writer did not look at the
+# data set's data or files; only its data descriptor (paper/lgn-1.data-description.txt) was read,
+# to know which experiments it is meant to hold.
+#
+# Text read: the version of record, as text extracted from the PDF under paper/
+# (10.1523-jneurosci.0404-13.2013.txt), holding the main text, Materials and Methods, figure
+# legends and references. The paper has no supplement. The extraction replaces every relation
+# and Greek glyph (=, <, >, +/-, x, sigma, theta, Delta) with a replacement character, and drops
+# spaces in some lines; the PDF could not be rendered on the runner to read them. The relations
+# were read from context and are named as such below. A p-value printed with two or more
+# significant digits (0.31, 0.003) is read as "p = "; "p ... 0.001" and "p ... 0.05" are read as
+# "p < "; the cut-off "OSI ... 0.20" for tuned cells is read as "greater than 0.20" (the "at
+# least" reading is named where it matters). Quotes copy the extracted text and are cut with
+# "..." at each lost glyph. The OSI equation and the Gaussian fit equation are garbled; they
+# were read from the surviving symbols and the cited definitions (Ringach et al., 2002).
+#
+# Code: the paper links no code and names no repository. Stimuli were made with the
+# Psychophysics Toolbox for MATLAB; analysis software is not named.
+#
+# Data the paper used. Mouse: adult C57BL/6 mice, 5 to 8 weeks, male and female, anaesthetised
+# with sodium pentobarbital (n = 20) or urethane (n = 26) with chlorprothixene. Extracellular
+# single units in LGN (72 relay cells; 48 with sine-wave and 24 with square-wave gratings; 11
+# measured with both; 18 also mapped with sparse noise), of which 19 were recorded while V1 was
+# inactivated with muscimol (53 + 19 = 72, so the population of 53 is read as the cells recorded
+# without muscimol). Mouse V1: whole-cell recordings (32 cells with subthreshold Vm, 12 simple and
+# 20 complex; 21 with spikes, 5 simple and 16 complex) and extracellular single units (45; 37
+# simple and 8 complex; 19 square and 26 sine gratings). Cat (females, propofol and sufentanil
+# anaesthesia, paralysed): 35 LGN relay cells in layers A and A1 (16 X, 11 Y), 41 V1 simple
+# cells recorded whole-cell (Vm and spikes); 13 of the cat LGN cells were measured at small
+# angle steps. Stimuli: drifting gratings at 12 directions (0 to 330 degrees in 30 degree steps,
+# Figure 2), to the contralateral eye, pseudo-randomly interleaved with blank (mean luminance)
+# trials of the same duration; mouse 1.5 s, cat 4 s, each with 250 ms blank before and after;
+# mouse 0.03 to 0.05 cycles per degree and 2 to 4 Hz, cat 0.25 to 1.5 cycles per degree and 2 to
+# 4 Hz, the spatial frequency chosen per record as the one giving the strongest response. Sparse
+# noise of dark and light spots (150 to 300 ms on, 150 to 300 ms apart) in a subset. Measured
+# variables per cell: spike times (or Vm), the condition's orientation and direction, contrast,
+# spatial and temporal frequency, cell class (simple or complex; X or Y in cat), recording
+# depth (mouse V1), and whether muscimol was on the cortex. The data descriptor says lgn-1 holds
+# mouse LGN spike trains to drifting gratings, one file per neuron, with a muscimol flag per
+# condition, and that many (not necessarily all) of its neurons are in this paper. Whether it
+# holds the V1, cat, sparse-noise or sine/square labels is the author's to find.
+#
+# Method shared by the OSI claims, from Materials and Methods (Analysis) and Results paragraph 2.
+# Spikes for each condition are cycle-averaged across trials after removing the first cycle (the
+# cycle being 1/temporal frequency); the Fourier transform of the cycle average gives the mean
+# (F0) and the amplitude at the temporal frequency (F1), after the mean spontaneous rate is
+# subtracted. The peak response is F0 + F1. OSI = |sum R(theta) exp(2 i theta)| / sum R(theta)
+# over the 12 directions. Orientation preference is the angle of the vector average,
+# arg(sum R(theta) exp(2 i theta)) / 2. Each neuron must pass a visual response criterion, an
+# ANOVA between the spontaneous rate in blank periods and the responses to the stimuli (Gao et
+# al., 2010). Simple cells have F1/F0 greater than 1 at the preferred stimulus. Summary
+# comparisons use the Mann-Whitney-Wilcoxon rank-sum test unless stated otherwise. Bootstraps
+# resample each neuron's trials with replacement, 10,000 iterations.
+# Details the paper leaves open for all OSI claims, with the readings each claim uses:
+# (S) the spontaneous rate is (a) the mean rate in the interleaved blank trials (the Methods'
+# "blank periods interleaved"), or (b) the 250 ms pre-stimulus blanks where no blank trial
+# exists; (N) a peak response that is negative after subtraction is (a) kept as computed or
+# (b) set to zero; (A) the ANOVA's alpha is not given, 0.05 is the standard choice, and it is
+# read as a one-way ANOVA of trial firing rates across all conditions including blank; (C) the
+# cycle-average bin width cannot change F0 and changes F1 little, and 1 ms (the data's
+# resolution) is a standard choice. A claim is reproduced when it holds under any combination
+# of (S) and (N); the notebook shows all of them.
+schema_version: 2
+paper: doi:10.1523/jneurosci.0404-13.2013
+claims:
+- id: lgn-osi-population
+  statement: Modest orientation selectivity is common among mouse LGN relay cells, with a mean
+    OSI of 0.19 (SD 0.14) and a median of 0.15 in 53 cells.
+  source: Results, Orientation selectivity in mouse LGN, paragraph 2
+  quote: Across the population we discovered that a modest amount of orientation selectivity was
+    common ... 0.19 ... 0.14SD,medianOSI ... 0.15,n ... 53
+  expected:
+  - quantity: mean OSI, mouse LGN relay cells
+    value: 0.19
+    tolerance: 0.019
+  - quantity: SD of OSI, mouse LGN relay cells
+    value: 0.14
+    tolerance: 0.014
+  - quantity: median OSI, mouse LGN relay cells
+    value: 0.15
+    tolerance: 0.015
+  - quantity: number of cells
+    value: 53
+    tolerance: 0
+  criterion: OSI per cell as in the opening comment. Tolerances are 10% of each value; the SD
+    describes the spread of cells, not the uncertainty of the mean, so it is matched as a value
+    and not used as a tolerance. Which 53 cells are meant is open. The readings are (a) the
+    cells recorded without muscimol (72 minus the 19 muscimol cells), (b) all 72 relay cells,
+    whose median is given as 0.15 in the cat comparison (claim cat-lgn-less-than-mouse-lgn).
+    Reproduced when mean and median are within tolerance under one reading, with the count of
+    that reading reported.
+- id: lgn-sine-square-same
+  statement: OSI does not differ between mouse LGN relay cells measured with sine-wave (n = 48) and
+    square-wave (n = 24) gratings.
+  source: Results, Orientation selectivity in mouse LGN, paragraph 2
+  quote: we compared the median OSI between these sample populations and found
+    nosignificantdifferenceinselectivity
+  statistics:
+  - test: Mann-Whitney-Wilcoxon rank-sum test
+    p: 0.31
+    n: 48 sine and 24 square cells
+  depends_on:
+  - lgn-osi-population
+  criterion: A claim of absence, judged on the paper's test, a two-sided rank-sum test of the OSI
+    of cells measured with sine against square gratings, at p < 0.05 (Methods, Statistics).
+    Reproduced when the test is not significant; not reproduced when it is. The medians are
+    reported either way. Which grating a cell saw is taken from the condition parameters; if the
+    data do not say, the claim cannot be tested.
+- id: lgn-sine-square-paired
+  statement: For 11 mouse LGN cells measured with both sine and square gratings, the OSI does not
+    differ between the two.
+  source: Results, Orientation selectivity in mouse LGN, paragraph 2
+  quote: TherewasnostatisticaldifferencebetweenOSI basedonsineandsquarewavegratings(n ... 11,p ...
+    0.51
+  statistics:
+  - test: Mann-Whitney-Wilcoxon rank-sum test (the Methods' default; no other test is named)
+    p: 0.51
+    n: 11 cells
+  criterion: A claim of absence. The Methods say summary tests are rank-sum tests unless stated
+    otherwise, and none is stated here, so the paper's test is a two-sided rank-sum test of the
+    11 sine OSIs against the 11 square OSIs, at p < 0.05. Reproduced when it is not
+    significant; not reproduced when it is. A Wilcoxon signed-rank test on the pairs is shown as
+    a variant. The median difference is reported.
+- id: lgn-tuned-fraction
+  statement: 42% of mouse LGN relay cells are orientation tuned (OSI above 0.20), 30 cells.
+  source: Results, Orientation selectivity in mouse LGN, paragraph 2; Results, Comparison of
+    orientation selectivity across visual processing stages, paragraph 4
+  quote: Specifically, 42% of all mouse geniculate cells were considered orientation tuned (OSI ...
+    0.20
+  expected:
+  - quantity: fraction of mouse LGN cells with OSI above 0.20
+    value: 0.42
+    tolerance: 0.042
+  - quantity: number of tuned mouse LGN cells
+    value: 30
+    tolerance: 3
+  criterion: OSI as in the opening comment. The paper gives "fortuned LGN neurons (OSI ... 0.20, n
+    ... 30)" and 42% of "all mouse geniculate cells"; 30/72 is 42%, so the denominator is read as
+    all 72 cells, with 30/53 (57%) for the control cells only named as a second reading. The
+    relation glyph is lost; "greater than 0.20" and "at least 0.20" are both run. Reproduced
+    when the fraction and count are within tolerance under one reading.
+- id: lgn-horizontal-overrepresentation
+  statement: Tuned mouse LGN cells prefer a broad range of orientations, with an
+    overrepresentation of the horizontal axis.
+  source: Results, Orientation selectivity in mouse LGN, paragraph 2
+  quote: Despite finding a broad range of orientation preferences, there was an overrepresentation
+    along the horizontal axis
+  depends_on:
+  - lgn-tuned-fraction
+  criterion: For the tuned cells, orientation preference is the vector-average angle (Methods).
+    The paper gives no test and no binning; preferences are binned into the six orientations
+    sampled (30 degree bins centred on 0, 30, ..., 150). The paper does not say how a grating's
+    orientation value maps to the axis of its bars, so two conventions are run, (a) the stimulus
+    orientation value names the bar orientation, (b) it names the drift direction, bars
+    orthogonal. Reproduced when, under the convention the data descriptor or stimulus parameters
+    support, the horizontal bin holds the most cells and at least four of the six bins are
+    occupied; when the data do not settle the convention, the result under each is reported and
+    the outcome rests on that assumption.
+- id: lgn-tuning-width
+  statement: In tuned mouse LGN cells the mean tuning width (sigma of the Gaussian fit) is modest,
+    39 degrees (SD 22).
+  source: Results, Orientation selectivity in mouse LGN, paragraph 2
+  quote: tunedgeniculatecells,themeantuningwidthfromGaussianfits(see Materials and Methods) was
+    modest (mean ... 39 ... 22
+  expected:
+  - quantity: mean Gaussian sigma, tuned mouse LGN cells
+    value: 39
+    tolerance: 3.9
+    unit: degrees
+  depends_on:
+  - lgn-tuned-fraction
+  criterion: Peak responses over the 12 directions fitted, by least squares, with two Gaussians of
+    the same sigma, the second centred 180 degrees from the preferred direction, with free
+    amplitudes A1 and A2 (Methods, Analysis). Open, with readings run, (a) the DC term included
+    for every cell, (b) the DC term only for cells with high spontaneous rates, read as cells
+    whose spontaneous rate exceeds the median of the population, (c) no DC term; and the
+    preferred direction free or fixed at the largest response. Reproduced when the mean sigma
+    is within tolerance under one reading. The paper calls these fits qualitative.
+- id: lgn-direction-selectivity
+  statement: Among the 30 tuned mouse LGN cells the mean DSI is 0.46 (SD 0.25) and 83% have a DSI
+    significantly different from 0 by bootstrap.
+  source: Results, Orientation selectivity in mouse LGN, paragraph 3
+  quote: From the 30 neurons that we assayed in mouse LGN, the average DSI was 0.46 ... 0.25 SD,
+    where 83% of all neurons exhibited DSI values significantly different from 0
+  statistics:
+  - about: DSI of each neuron against 0
+    test: bootstrap
+    p: 0.05
+    p_relation: "<"
+    n: 30 tuned neurons
+  expected:
+  - quantity: mean DSI, tuned mouse LGN cells
+    value: 0.46
+    tolerance: 0.046
+  - quantity: fraction with significant DSI
+    value: 0.83
+    tolerance: 0.083
+  depends_on:
+  - lgn-tuned-fraction
+  criterion: DSI = (Rp - Rn)/(Rp + Rn), Rp and Rn the peak responses to the preferred and opposite
+    directions of the same orientation (Results). The preferred direction is open, (a) the
+    direction with the largest peak response, (b) the one of the two directions at the
+    vector-average orientation with the larger response. Significance by bootstrap, trials
+    resampled with replacement, 10,000 iterations (Methods); open, (i) the preferred direction
+    fixed from all trials, significant when the 2.5th percentile of bootstrap DSI is above 0,
+    (ii) the same with the 5th percentile (one-sided), (iii) the preferred direction chosen anew
+    in each resample. Reproduced when both values are within tolerance under one reading.
+- id: fig2-example-cells
+  statement: Example mouse LGN relay cells have OSI 0.26 (Fig. 2A), 0.02 (2B), 0.50 with DSI 0.89
+    (2C), 0.05 (2D) and 0.25 (2E).
+  source: Figure 2A to 2E; Results, Orientation selectivity in mouse LGN, paragraphs 2 and 3
+  quote: For the example LGN relay cell shown in Figure 2A, modest orientation selectivity in the
+    peak response was reflected by the OSI measurement (OSI ... 0.26
+  expected:
+  - quantity: OSI, Figure 2A cell
+    value: 0.26
+    tolerance: 0.026
+  - quantity: OSI, Figure 2B cell
+    value: 0.02
+    tolerance: 0.002
+  - quantity: OSI, Figure 2C cell
+    value: 0.5
+    tolerance: 0.05
+  - quantity: DSI, Figure 2C cell
+    value: 0.89
+    tolerance: 0.089
+  - quantity: OSI, Figure 2D cell
+    value: 0.05
+    tolerance: 0.005
+  - quantity: OSI, Figure 2E cell
+    value: 0.25
+    tolerance: 0.025
+  criterion: The paper gives no identifier for its example cells. Testable only if the dataset
+    names them; otherwise the author reports, for each value, whether any neuron matches it, and
+    the claim is not judged.
+- id: lgn-rf-orientation-match
+  statement: For orientation-selective mouse LGN cells mapped with sparse noise (n = 7 of 18), the
+    orientation preference from gratings and from the receptive field map are similar, differing
+    by 23 degrees on average (SD 32).
+  source: Results, Orientation selectivity in mouse LGN, paragraph 4; Figure 2E
+  quote: the orientation preferences (see Materials and Methods) derived from drifting gratings and
+    that derived from the 2-D Fourier transform of the receptive field map, were similar
+  expected:
+  - quantity: mean difference in orientation preference, gratings against receptive field
+    value: 23
+    tolerance: 2.3
+    unit: degrees
+  depends_on:
+  - lgn-tuned-fraction
+  criterion: Receptive field map is the mean ON response minus the mean OFF response per spot
+    position, spikes counted over the spot presentation; its orientation is the average
+    direction across the first and second spatial frequency components of the 2-D Fourier
+    transform (Methods, after Gardner et al., 1999). The difference is the absolute difference
+    in orientation, wrapped to 0 to 90 degrees. Testable only if the sparse-noise responses are
+    in the dataset; the descriptor names drifting gratings only.
+- id: muscimol-lgn-osi
+  statement: With visual cortex silenced by muscimol, mouse LGN relay cells remain orientation
+    selective (n = 19, mean OSI 0.22, SD 0.17, median 0.14), and their OSI does not differ from
+    cells recorded without inactivation.
+  source: Results, Contribution of cortical feedback to mouse LGN orientation selectivity,
+    paragraph 2; Figure 3B, 3C and Figure 4A
+  quote: There was no statistical difference in mean OSI between LGN relay cells recorded with or
+    without cortical inactivation
+  statistics:
+  - test: Mann-Whitney-Wilcoxon rank-sum test
+    p: 0.57
+    n: 19 cells with muscimol and 53 without
+  expected:
+  - quantity: mean OSI with muscimol
+    value: 0.22
+    tolerance: 0.022
+  - quantity: median OSI with muscimol
+    value: 0.14
+    tolerance: 0.014
+  - quantity: number of cells with muscimol
+    value: 19
+    tolerance: 0
+  depends_on:
+  - lgn-osi-population
+  criterion: Cells (or conditions) with muscimol present are taken from the dataset's muscimol
+    flag. The sentence reads "(n ... 19, mean OSI ... 0.22 ... 0.17 SD, median ... 0.14)", and
+    its place, after "demonstrating great similarity to the population ... without cortical
+    application of muscimol", leaves open whether these numbers describe the muscimol cells or
+    the control cells; the muscimol cells are the reading used, as the control cells are given
+    as 0.19 and 0.15 in claim lgn-osi-population. The absence part is judged on the paper's
+    test, a two-sided rank-sum test of OSI, muscimol against control, at p < 0.05; reproduced
+    when not significant and the values are within tolerance. A cell recorded both with and
+    without muscimol, if any, is counted in each group, as the counts 19 and 53 add to 72.
+- id: mouse-v1-vm-less-than-lgn
+  statement: The OSI of subthreshold Vm responses in mouse V1 (n = 32, median 0.09) spans a similar
+    range to mouse LGN but has a lower median (LGN 0.15).
+  source: Results, Comparison of orientation selectivity across visual processing stages,
+    paragraph 1; Figure 4A, top
+  quote: although median OSI of subthreshold input to V1 neurons was less (V1Vm ... 0.09, LGN ...
+    0.15, p ... 0.001
+  statistics:
+  - test: Mann-Whitney-Wilcoxon rank-sum test
+    p: 0.001
+    p_relation: "<"
+    n: 32 V1 cells and the mouse LGN cells
+  expected:
+  - quantity: median OSI, mouse V1 Vm
+    value: 0.09
+    tolerance: 0.009
+  - quantity: median OSI, mouse LGN
+    value: 0.15
+    tolerance: 0.015
+  depends_on:
+  - lgn-osi-population
+  criterion: Vm OSI from the peak (F0 + F1) of the subthreshold Vm after spikes are removed with a
+    median filter, baseline the mean Vm in blank periods (Methods); the filter width is not
+    given. The LGN group is open, the 53 control cells or all 72. Reproduced when the V1 median
+    is lower than the LGN median by a two-sided rank-sum test at p < 0.05 (the paper's p is read
+    as below 0.001) and both medians are within tolerance. Needs the mouse V1 intracellular
+    records.
+- id: mouse-v1-vm-simple-complex-same
+  statement: Subthreshold OSI does not differ between mouse V1 simple (median 0.09, n = 12) and
+    complex (median 0.08, n = 20) cells.
+  source: Results, Comparison of orientation selectivity across visual processing stages,
+    paragraph 1
+  quote: No difference in subthreshold selectivity was observed between simple (median ... 0.09, n
+    ... 12) and complex (median ... 0.08, n ... 20) cells (p ... 0.29
+  statistics:
+  - test: Mann-Whitney-Wilcoxon rank-sum test
+    p: 0.29
+    n: 12 simple and 20 complex cells
+  criterion: A claim of absence, judged on a two-sided rank-sum test at p < 0.05, simple against
+    complex (F1/F0 above 1 at the preferred stimulus, Methods). Reproduced when not significant.
+    Needs the mouse V1 intracellular records.
+- id: mouse-lgn-vs-v1-simple-vm-same
+  statement: Mouse LGN OSI does not differ from the subthreshold OSI of V1 simple cells (medians
+    0.15 and 0.09).
+  source: Results, Comparison of orientation selectivity across visual processing stages,
+    paragraph 1
+  quote: A comparison of LGN records to the subthreshold membrane potential responses of V1 simple
+    cells alone yielded no differences in OSI
+  statistics:
+  - test: Mann-Whitney-Wilcoxon rank-sum test
+    p: 0.11
+    n: mouse LGN cells and 12 V1 simple cells
+  depends_on:
+  - lgn-osi-population
+  criterion: A claim of absence, judged on a two-sided rank-sum test at p < 0.05 of LGN OSI against
+    V1 simple-cell Vm OSI; the LGN group is open (53 control cells or all 72), and the paper's
+    test is the one on the group the author finds the paper used, with the other shown.
+    Reproduced when not significant. Needs the mouse V1 intracellular records.
+- id: mouse-v1-spike-osi-higher
+  statement: Spike-rate OSI in mouse V1 intracellular records (mean 0.38, SD 0.24, median 0.37, n =
+    21) is higher than in LGN relay cells and than V1 subthreshold input.
+  source: Results, Comparison of orientation selectivity across visual processing stages,
+    paragraph 2; Figure 4A, top
+  quote: In these same intracellular records, the degree of spike rate orientation selectivity was
+    measured and found to be significantly higher than that found both in LGN relay cells
+  statistics:
+  - about: V1 spike OSI against LGN OSI
+    test: Mann-Whitney-Wilcoxon rank-sum test
+    p: 0.001
+    p_relation: "<"
+  - about: V1 spike OSI against V1 Vm OSI
+    test: Mann-Whitney-Wilcoxon rank-sum test
+    p: 0.001
+    p_relation: "<"
+  expected:
+  - quantity: mean spike OSI, mouse V1 intracellular
+    value: 0.38
+    tolerance: 0.038
+  - quantity: median spike OSI, mouse V1 intracellular
+    value: 0.37
+    tolerance: 0.037
+  depends_on:
+  - lgn-osi-population
+  - mouse-v1-vm-less-than-lgn
+  criterion: Spikes identified in the whole-cell records (Methods), OSI as for LGN. Reproduced when
+    both rank-sum tests give p < 0.05 with V1 spikes higher and the values are within tolerance.
+    Needs the mouse V1 intracellular records.
+- id: mouse-v1-spike-simple-complex-same
+  statement: Intracellular spike-rate OSI does not differ between mouse V1 simple (mean 0.31, n =
+    5) and complex (mean 0.29, n = 16) cells.
+  source: Results, Comparison of orientation selectivity across visual processing stages,
+    paragraph 2
+  quote: No differences in selectivity were evident between simple (mean ... 0.31 ... 0.14 SD,
+    median ... 0.37, n ... 5) and complex (mean ... 0.29 ... 0.18 SD, median ... 0.29, n ... 16)
+    cells (p ... 0.71
+  statistics:
+  - test: Mann-Whitney-Wilcoxon rank-sum test
+    p: 0.71
+    n: 5 simple and 16 complex cells
+  criterion: A claim of absence, judged on a two-sided rank-sum test at p < 0.05. Reproduced when
+    not significant. The subgroup means (0.31 and 0.29) cannot both be below the pooled mean of
+    0.38 for the same 21 cells; the paper does not resolve this, and the values are reported
+    without being judged. Needs the mouse V1 intracellular records.
+- id: mouse-v1-extracellular-osi
+  statement: Extracellular mouse V1 units (37 simple, 8 complex) are modestly selective (mean OSI
+    0.33, SD 0.14, median 0.33), more than LGN and V1 subthreshold input; simple and complex cells
+    do not differ significantly.
+  source: Results, Comparison of orientation selectivity across visual processing stages,
+    paragraph 2; Figure 4A, top (open blue)
+  quote: This degree of orientation selectivity was also significantly greater than both the LGN
+    and V1 subthreshold input
+  statistics:
+  - about: V1 extracellular against LGN
+    test: Mann-Whitney-Wilcoxon rank-sum test
+    p: 0.001
+    p_relation: "<"
+  - about: V1 extracellular against V1 Vm
+    test: Mann-Whitney-Wilcoxon rank-sum test
+    p: 0.001
+    p_relation: "<"
+  - about: simple against complex
+    test: Mann-Whitney-Wilcoxon rank-sum test
+    p: 0.09
+    n: 37 simple and 8 complex cells
+  expected:
+  - quantity: mean OSI, mouse V1 extracellular
+    value: 0.33
+    tolerance: 0.033
+  - quantity: median OSI, mouse V1 extracellular
+    value: 0.33
+    tolerance: 0.033
+  depends_on:
+  - lgn-osi-population
+  - mouse-v1-vm-less-than-lgn
+  criterion: Reproduced when both comparisons with LGN and Vm give p < 0.05 by two-sided rank-sum
+    tests with V1 higher, the values are within tolerance, and the simple against complex test
+    gives p of 0.05 or more (the absence, on the paper's test). Needs the mouse V1 extracellular
+    records.
+- id: mouse-v1-depth
+  statement: In mouse V1, neither cell type nor spike-rate OSI is related to recording depth.
+  source: Results, Comparison of orientation selectivity across visual processing stages,
+    paragraph 3
+  quote: there was no relationship between recording depth and cell type ... There was also no
+    relationship between spike rate OSI and recording depth
+  expected:
+  - quantity: slope, cell type against depth
+    value: -0.001
+    tolerance: 0.001
+  - quantity: slope, spike OSI against depth
+    value: 0.0002
+    tolerance: 0.0003
+  criterion: Slopes by bootstrapped principal component analysis (major axis), cells resampled with
+    replacement, 10,000 iterations (Methods); the slope is the mean of bootstrap slopes and the
+    tolerance the paper's SE. The coding of cell type is open, (a) simple 1 and complex 0, (b)
+    the F1/F0 ratio; the depth unit is read as micrometres. n = 25 and 23 cells. Reproduced
+    when both slopes are within tolerance (so include 0 within about one SE). Needs the mouse V1
+    records with depths.
+- id: peak-rate-not-related-to-osi
+  statement: Mouse LGN and V1 peak firing rates are low (medians 14.7 and 14.9 spikes/s), and OSI is
+    not related to peak firing rate.
+  source: Results, Comparison of orientation selectivity across visual processing stages,
+    paragraph 3
+  quote: we found no significant relationship between the degree of orientation selectivity and the
+    peak firing rate (spk/s) of neurons
+  expected:
+  - quantity: median peak spike rate, mouse LGN
+    value: 14.7
+    tolerance: 1.47
+    unit: spikes/s
+  - quantity: slope, OSI against peak rate, LGN
+    value: 0
+    tolerance: 0.002
+  - quantity: median peak spike rate, mouse V1
+    value: 14.9
+    tolerance: 1.49
+    unit: spikes/s
+  - quantity: slope, OSI against peak rate, V1
+    value: 0
+    tolerance: 0.004
+  depends_on:
+  - lgn-osi-population
+  criterion: Peak rate is the largest peak (F0 + F1) response over directions; whether the
+    spontaneous rate is subtracted is open and both are run. Slopes by bootstrapped PCA as in
+    mouse-v1-depth, tolerance the paper's SD. The LGN tests are judged on the LGN data; the V1
+    values need the V1 records (intracellular, extracellular or both, open).
+- id: osi-ci-larger-for-selective
+  statement: Low OSI is not explained by noisy estimates; more selective neurons have larger 95%
+    confidence intervals of OSI (slopes 8.7, SD 6.8, in LGN and 5.4, SD 3.4, in V1).
+  source: Results, Comparison of orientation selectivity across visual processing stages,
+    paragraph 3
+  quote: yet we find more selective neurons to have larger confidence intervals (LGN slope ... 8.7
+    ... 6.8 SD, V1 slope ... 5.4 ... 3.4 SD
+  expected:
+  - quantity: slope, CI against OSI, LGN
+    value: 8.7
+    tolerance: 6.8
+  - quantity: slope, CI against OSI, V1
+    value: 5.4
+    tolerance: 3.4
+  depends_on:
+  - lgn-osi-population
+  criterion: The OSI 95% CI per neuron by bootstrap over trials, 10,000 iterations (Methods);
+    slope by bootstrapped PCA. The measure of the CI is open, and the reported slopes (larger
+    than 1) do not fit a CI width in OSI units plotted against OSI, so readings are run (a) CI
+    width (97.5th minus 2.5th percentile) against OSI, (b) the same in percent of OSI, (c) the
+    axes swapped. Reproduced when, under one reading, the LGN slope is positive and within
+    tolerance; the V1 part needs the V1 records.
+- id: fig4b-tuning-curves
+  statement: Normalized orientation tuning curves show no sharpening from mouse LGN to V1
+    subthreshold input, but a clear sharpening from cat LGN to V1.
+  source: Figure 4B; Results, Comparison of orientation selectivity across visual processing
+    stages, paragraphs 4 and 6
+  quote: This lack of response transformation between the LGN and V1 was also evident in
+    normalized orientation tuning curves from neurons across all three visual stages
+  criterion: Per cell, peak responses aligned so the preferred orientation is at 90 degrees,
+    normalized by the response at the preferred orientation, then mean and SD across cells
+    (Figure 4B legend). No measure is given; the normalized response at the orthogonal
+    orientation is compared. Reproduced for mouse when the mean orthogonal response of LGN lies
+    within the SD band of V1 Vm, and for cat when that of LGN lies above the band of V1 Vm. The
+    mouse LGN part can be shown alone; the rest needs V1 and cat records.
+- id: cat-lgn-osi
+  statement: Cat LGN relay cells show subtle orientation selectivity (n = 35, mean OSI 0.09, SD
+    0.08, median 0.07), with no difference between X (n = 16) and Y (n = 11) cells.
+  source: Results, Comparison of orientation selectivity across visual processing stages,
+    paragraph 4; Figure 4A, bottom
+  quote: and this was evident in our extracellular records (mean OSI ... 0.09 ... 0.08, median ...
+    0.07; Fig. 4A, bottom). Identified X-cells (n ... 16) and Y-cells (n ... 11) exhibited no
+    differences in OSI
+  statistics:
+  - about: X against Y cells
+    test: Mann-Whitney-Wilcoxon rank-sum test
+    p: 0.54
+    n: 16 X and 11 Y cells
+  expected:
+  - quantity: mean OSI, cat LGN
+    value: 0.09
+    tolerance: 0.009
+  - quantity: median OSI, cat LGN
+    value: 0.07
+    tolerance: 0.007
+  criterion: OSI as for mouse, 4 s gratings. X and Y absence judged on a two-sided rank-sum test at
+    p < 0.05. Needs the cat LGN records.
+- id: cat-lgn-less-than-mouse-lgn
+  statement: Cat LGN relay cells are less orientation selective than mouse LGN relay cells (median
+    OSI 0.07, n = 35, against 0.15, n = 72), and 42% of mouse against 10% of cat LGN cells are
+    tuned; the tuned subpopulations do not differ in median OSI.
+  source: Results, Comparison of orientation selectivity across visual processing stages,
+    paragraph 4
+  quote: The degree of orientation selectivity in these relay cells was less than that measured in
+    mouse
+  statistics:
+  - about: cat LGN against mouse LGN
+    test: Mann-Whitney-Wilcoxon rank-sum test
+    p: 0.003
+    n: 35 cat and 72 mouse LGN cells
+  - about: tuned cat against tuned mouse LGN cells
+    test: Mann-Whitney-Wilcoxon rank-sum test
+    p: 0.96
+  expected:
+  - quantity: fraction of cat LGN cells with OSI above 0.20
+    value: 0.1
+    tolerance: 0.01
+  depends_on:
+  - lgn-tuned-fraction
+  - cat-lgn-osi
+  criterion: Reproduced when a two-sided rank-sum test of cat against mouse LGN OSI (all 72 mouse
+    cells, as stated) gives p < 0.05 with cat lower, the cat tuned fraction is within tolerance,
+    and the tuned subpopulations do not differ (rank-sum, p of 0.05 or more). Needs the cat LGN
+    records; the mouse part is claim lgn-tuned-fraction.
+- id: cat-v1-vm-higher
+  statement: Subthreshold Vm OSI of cat V1 simple cells (n = 41, mean 0.29, SD 0.20, median 0.27) is
+    higher than in cat LGN and in mouse V1 subthreshold input.
+  source: Results, Comparison of orientation selectivity across visual processing stages,
+    paragraph 5; Figure 4A, bottom
+  quote: subthreshold responses in cat V1 simple cells exhibited a greater degree of orientation
+    selectivity (mean OSI ... 0.29 ... 0.20, median ... 0.27) than cat LGN relay cells
+  statistics:
+  - about: cat V1 Vm against cat LGN
+    test: Mann-Whitney-Wilcoxon rank-sum test
+    p: 0.001
+    p_relation: "<"
+  - about: cat V1 Vm against mouse V1 Vm
+    test: Mann-Whitney-Wilcoxon rank-sum test
+    p: 0.001
+    p_relation: "<"
+  expected:
+  - quantity: mean OSI, cat V1 Vm
+    value: 0.29
+    tolerance: 0.029
+  - quantity: median OSI, cat V1 Vm
+    value: 0.27
+    tolerance: 0.027
+  depends_on:
+  - cat-lgn-osi
+  criterion: Reproduced when both two-sided rank-sum tests give p < 0.05 with cat V1 Vm higher and
+    the values are within tolerance. Needs the cat V1 intracellular records.
+- id: cat-v1-spike-osi
+  statement: Spiking responses of cat V1 simple cells are further enhanced in orientation
+    selectivity (mean OSI 0.74, SD 0.22, median 0.82).
+  source: Results, Comparison of orientation selectivity across visual processing stages,
+    paragraph 5; Figure 4A, bottom
+  quote: a further enhancement of orientation selectivity was observed in the spiking responses of
+    cat V1 neurons (mean OSI ... 0.74 ... 0.22, median ... 0.82
+  expected:
+  - quantity: mean spike OSI, cat V1
+    value: 0.74
+    tolerance: 0.074
+  - quantity: median spike OSI, cat V1
+    value: 0.82
+    tolerance: 0.082
+  depends_on:
+  - cat-v1-vm-higher
+  criterion: No test is reported for the enhancement. Reproduced when the values are within
+    tolerance and the median exceeds the cat V1 Vm median. Needs the cat V1 intracellular
+    records.
+- id: mouse-no-lgn-to-v1-increase
+  statement: In mouse, orientation selectivity does not increase from LGN relay cells to the
+    subthreshold input of V1 neurons, whereas in cat it increases from LGN to V1 Vm to V1 spikes.
+  source: Results, Comparison of orientation selectivity across visual processing stages,
+    paragraph 5; Discussion, paragraph 1; Figure 4A and 4B
+  quote: In contrast, in the mouse visual pathway, a progression of increasing selectivity does not
+    occur between the LGN and subthreshold V1 responses
+  depends_on:
+  - mouse-v1-vm-less-than-lgn
+  - mouse-lgn-vs-v1-simple-vm-same
+  - cat-lgn-less-than-mouse-lgn
+  - cat-v1-vm-higher
+  - cat-v1-spike-osi
+  criterion: A summary of the claims it depends on. Reproduced when mouse V1 Vm OSI is not higher
+    than mouse LGN OSI (claims mouse-v1-vm-less-than-lgn and mouse-lgn-vs-v1-simple-vm-same) and
+    the cat medians rise from LGN to V1 Vm to V1 spikes with the tests of cat-v1-vm-higher
+    significant.
