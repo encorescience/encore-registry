@@ -1,0 +1,1273 @@
+# Claims for Panzeri, Thiem, Hoffmann, Schillinger, Barapatre, Musall, Helmchen & Wahl (2025),
+# "Contralesional activity reflects compensation, while brainstem detour pathways support skilled
+# motor recovery after stroke", tested on dandiset 001635.
+#
+# Provenance: written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"),
+# 2026-12-13, protocol pilot-20 as stated in docs/protocol.md (Reader).
+#
+# Text read: the bioRxiv preprint doi:10.1101/2025.11.24.690099 (posted November 26, 2025), full
+# text from the bioRxiv HTML (paper/10.1101-2025.11.24.690099.txt: Results, figure legends,
+# Discussion, Methods), and the supplement (supp-media-1.pdf: Tables S1 and S2, Figures S1 to S5
+# legends). The equations of the Methods (hemodynamic correction, dF/F, the R model formula) are
+# images missing from the text; the PDF of the main text is not under paper/. Table S1 labels its
+# rows by panel letters shifted by one from the figures (its "1E (middle)" is the reward rate of
+# Figure 1F, its "1F" rows are the grasp features of Figure 1H, its "S1F (right)" is Figure S1D);
+# the rows are matched to panels here by their order and content.
+#
+# Code read: https://github.com/Wahl-lab/Panzeri_ContralesionalStroke at commit
+# 1b598239495f3696f8d0725e50c3c82e24610eb0 (DataJoint schema for preprocessing, ridge regression
+# in util/regression/SVDRidgeCV.py and schema/mpanze_glm, and figure notebooks F1_SF1, F2_SF4,
+# F3_F4_SF6_SF7, SF5 (matched movements, Figure S3 of the paper), figure_5 (brainstem heatmaps)).
+# The README says it is not directly executable. The notebooks hold the Figure 1 support-limb
+# models (Figure S1C, S1D) and the Figure 1I correlations, but not the cells for the Figure 1F, 1G
+# and 1H group comparisons, nor the Kruskal-Wallis, ANOVA and correlation tests of Figures 5 and 6.
+#
+# Data the paper used. 21 mice (GP5.17 Thy1-GCaMP6f), head-fixed, pulling a joystick after an
+# 8 kHz cue; 100 trials per session; reward for a 10 mm deflection within 5 s. Task limb is the
+# preferred forelimb, support limb the other (11 left-, 10 right-handed). Groups after expert
+# performance: Sham n=5, Stroke n=9, Rehab (stroke plus 4 extra training sessions a week from day
+# 8) n=7. Photothrombotic stroke over the sensorimotor cortex of the task limb ("ipsilesional").
+# Recorded sessions: pre-stroke (61 sessions; the code uses days -3, -2 and -1), and post-stroke
+# days 3 and 7 ("Early") and 14, 21 and 28 ("Late"); 163 sessions in all. The extra Rehab
+# training sessions are not compared (Methods, Experimental timeline). Per session: widefield
+# calcium imaging of dorsal cortex at 20 Hz per channel (470 nm GCaMP, 405 nm hemodynamic),
+# 128x128 pixels after binning, compressed to 100 SVD components; two 150 Hz paw cameras with
+# DeepLabCut keypoints (elbow, wrist, three per finger); joystick, cue and reward times. Per mouse
+# after the experiment: ex vivo MRI lesion volume (16 stroke mice), and BDA tracing from the
+# contralesional motor cortex counted in the corpus callosum, brainstem nuclei and cervical cord
+# (22 brains; Sham 6, Stroke 7 or 9, Rehab 7, as the legends give them). The dandiset is titled
+# with the paper and described as its data (21 subjects; behavioral and cell population imaging
+# approaches). Whether it holds the histology, MRI and pose estimates is for the author to find.
+#
+# Shared methods, cited where criteria use them.
+# M1 Grasps. Paw position is the mean of all keypoints; speed the norm of its derivative after a
+#   second order Savitzky-Golay filter of 75 ms (Methods, Analysis of motor behavior); onsets and
+#   offsets by a velocity threshold, which the code sets to 5 with a 50 ms minimum duration
+#   (Segmentation.py, MovementSegmentationParams pt_seg_id 0). A task-limb movement is "rewarded"
+#   when its onset immediately precedes a successful deflection; "missed" when it crosses the
+#   joystick without reward (Methods). Limb rotation is the mean angle of the fingers to the
+#   vertical, hand aperture the angle between first and last finger, finger bend the mean angle
+#   between knuckle-to-middle and middle-to-tip segments (Methods). Per grasp, rotation range is
+#   max minus min over the grasp, aperture and bend are means from onset to offset (Figure 1H
+#   legend; F1_SF1.ipynb computes them from a SLEAP-based table, MovementSegmentationSleap, where
+#   the Methods name DeepLabCut; the DeepLabCut keypoints are used, the other shown as a variant
+#   if the dataset holds both).
+# M2 Session measures. Accuracy is rewarded grasps over rewarded plus missed grasps, in % (Methods;
+#   F1_SF1.ipynb). Reward rate has two readings: (a) the Methods, task performance (% of rewarded
+#   trials) divided by session duration in s; (b) the code, `rewarded_rate`, the number of
+#   rewarded grasps divided by the end time of the last trial (F1_SF1.ipynb, Movement rates and
+#   performance). Both are computed; a claim on reward rate holds if it holds under either.
+# M3 Figure 1 group comparisons. Linear mixed model of the measure on group, phase and their
+#   interaction, random effects per mouse and day, lme4; pairwise group contrasts on estimated
+#   marginal means within each phase (emmeans), Bonferroni per model (Methods, Data management;
+#   Figure 1 legend). The formula is missing from the text and the Figure 1F to 1H cells are not in
+#   the code. The code's only Figure 1 models of this kind (Figure S1D) are
+#   `y ~ 1 + p * g + (1 | mouse_id / d)` on raw per-grasp values with the pre-stroke phase
+#   included, and `pairwise ~ g | p` with adjust='bonferroni' (three contrasts per phase); this
+#   is used for the per-grasp features of Figure 1H. For the per-session measures of 1F and 1G a
+#   day term nested in mouse has one level per row and cannot be fitted, so the readings are
+#   (a) `y ~ 1 + p * g + (1 | mouse_id)` on session values, pre-stroke included; (b) the same on
+#   session values minus each mouse's pre-stroke median, post-stroke sessions only. The code's
+#   Figure S1C model `y ~ p + g + (1 | mouse_id)` (no interaction) is shown as a variant.
+#   Contrasts are tested two-sided at Bonferroni-adjusted p < 0.05; confidence intervals are the
+#   emmeans 95% intervals.
+# M4 Widefield responses. dF/F in % per Allen ROI (Table S2, 14 ROIs per hemisphere), after
+#   alignment to the Allen atlas, with right-handed mice mirrored so the ipsilesional hemisphere
+#   is on the right (Methods). A response is the mean over 1 s from a rewarded grasp onset
+#   (Methods); the code takes the 20 frames from the onset frame and keeps grasps whose -5 to +5 s
+#   window lies inside the recording (F2_SF4.ipynb, Figure 2D-E). Each response has the median of
+#   that mouse's pre-stroke responses in the same ROI subtracted (code; "relative to pre-stroke
+#   baseline" in the legends). Per ROI, a linear mixed model `y ~ 1 + g * p + (1 | mouse_id / d)`
+#   on early and late grasps, unadjusted `pairwise ~ g | p` contrasts with their asymptotic 95%
+#   intervals, and Benjamini-Hochberg over all ROIs, contrasts and both phases (Figure 2 legend;
+#   F2_SF4.ipynb). In the code an ROI named "_contra" is contralateral to the task limb, so
+#   ipsilesional, and is "_R" in Table S1; "_ipsi" is contralesional and "_L". The code restricts
+#   Figures 2 to 4 to database mouse_id above 40; the paper reports all 21 mice, which is used.
+# M5 Ridge model. Per session, target the 100 SVD temporal components; regressors binary onsets
+#   of all task-limb movements, all support-limb movements, the cue and reward delivery, with
+#   lags of -3 to +3 s in single frames for the limbs and 0 to +3 s for cue and reward (Methods,
+#   Ridge Regression Models; RidgeModel.py lags -60 to 60 and -60 to 0 frames, np.roll(data, -i)).
+#   Ridge penalty by 5-fold cross-validation (Methods); the code uses contiguous unshuffled
+#   folds, alphas logspace(-3, 7, 50), an intercept, and variance-weighted R2 (SVDRidgeCV.py,
+#   RidgeModel.make_fullmodel_0). Predictions are cross-validated; a partitioned prediction is
+#   the design columns of one variable times their coefficients (Methods), to which the code
+#   adds the intercept (get_predictions_subset), which the pre-stroke subtraction of M4 removes.
+#   Unique explained variance is full-model R2 minus that of a model with the variable's onsets
+#   permuted in time before lagging (Methods; RidgeModelFit2.build_regressor). "Task variables"
+#   are cue plus reward (Figure 4 legend). Predicted responses are then treated as in M4.
+# M6 Activity and behavior correlations. Per session, the mean over its rewarded grasps of the
+#   M4 response in one ROI, against that session's reward rate or accuracy, Spearman, all groups
+#   pooled, early and late sessions separately (Figure 2F and 4D-F legends; F2_SF4.ipynb and
+#   F3_F4_SF6_SF7.ipynb). The behavior has two readings: (a) raw session values, as the code joins
+#   them; (b) session values minus the mouse's pre-stroke median, as the Figure 2F legend says
+#   "values are relative to pre-stroke baseline" and F1_SF1.ipynb computes such a table. A
+#   correlation claim holds when it holds under either; both are reported.
+schema_version: 2
+paper: doi:10.1101/2025.11.24.690099
+claims:
+- id: fig1d-lesion-size
+  statement: Lesion volume did not differ significantly between Stroke and Rehab mice (1.96 ±
+    0.31 against 2.80 ± 0.36 mm3, p = 0.124).
+  source: Results, Large strokes impair skilled motor function, paragraph 2; Figure 1D
+  quote: >-
+    Ex-vivo MRI did not show a significant difference of stroke lesion size between animals with
+    and without rehabilitative training (lesion volume, Stroke: 1.96 ± 0.31 mm3, Rehab: 2.80 ±
+    0.36 mm3, p = 0.124, Figure 1D)
+  statistics:
+  - test: two-tailed independent samples t-test
+    p: 0.124
+    n: 9 Stroke and 7 Rehab mice
+  expected:
+  - quantity: Stroke mean lesion volume
+    value: 1.96
+    tolerance: 0.31
+    unit: mm3
+  - quantity: Rehab mean lesion volume
+    value: 2.80
+    tolerance: 0.36
+    unit: mm3
+  criterion: A claim of absence, judged on the paper's test, a two-tailed independent samples
+    t-test (scipy ttest_ind, equal variances, as in F1_SF1.ipynb) of per-mouse lesion volumes.
+    Reproduced when p >= 0.05; the means are within the stated SEM, which is computed as the
+    code does (np.std with ddof 0 over the square root of n).
+- id: fig1f-early-reward-rate-drop
+  statement: In the early post-stroke phase both stroke groups had a comparable, significant drop
+    in the rate of rewarded grasps relative to Sham (Stroke - Sham -0.070/s, Rehab - Sham
+    -0.068/s), with no difference between them.
+  source: Results, Large strokes impair skilled motor function, paragraph 3; Figure 1F
+  quote: >-
+    We found a significant and comparable drop in the rate of rewarded grasps for both stroke
+    groups relative to Sham in the early-post stroke phase (Stroke -Sham: −0.070s−1, 95% CI
+    [−0.094,−0.047], p<0.001; Rehab - Sham: −0.068s−1, 95% CI [−0.093,−0.044], p<0.001; Rehab –
+    Stroke: 0.002s−1, 95% CI [−0.019,0.023], p=1; linear mixed model, Figure 1F)
+  statistics:
+  - about: Stroke - Sham, early
+    test: linear mixed model, contrasts on estimated marginal means
+    p: 0.001
+    p_relation: "<"
+    corrected: Bonferroni
+    ci:
+      level: 0.95
+      low: -0.094
+      high: -0.047
+      unit: 1/s
+    n: 163 sessions, 21 mice
+  - about: Rehab - Sham, early
+    test: linear mixed model, contrasts on estimated marginal means
+    p: 0.001
+    p_relation: "<"
+    corrected: Bonferroni
+    ci:
+      level: 0.95
+      low: -0.093
+      high: -0.044
+      unit: 1/s
+  - about: Rehab - Stroke, early
+    test: linear mixed model, contrasts on estimated marginal means
+    p: 1
+    corrected: Bonferroni
+    ci:
+      level: 0.95
+      low: -0.019
+      high: 0.023
+      unit: 1/s
+  expected:
+  - quantity: Stroke - Sham reward rate, early
+    value: -0.070
+    tolerance: 0.024
+    unit: 1/s
+  - quantity: Rehab - Sham reward rate, early
+    value: -0.068
+    tolerance: 0.025
+    unit: 1/s
+  - quantity: Rehab - Stroke reward rate, early
+    value: 0.002
+    tolerance: 0.021
+    unit: 1/s
+  criterion: Reward rate per session under the readings of M2, compared by the model readings of
+    M3. Tolerances are the distance from each estimate to the farther bound of its printed 95%
+    interval. Reproduced when, under one combination of readings, both stroke groups are
+    significantly below Sham, Rehab and Stroke do not differ significantly, and the three
+    estimates are within tolerance; partially reproduced when the significance pattern holds but
+    an estimate is out of tolerance.
+- id: fig1f-late-rehab-recovers
+  statement: In the late post-stroke phase only the Rehab group recovered its reward rate to Sham
+    levels; Stroke stayed below Sham (-0.038/s) and Rehab was above Stroke (0.031/s).
+  source: Results, Large strokes impair skilled motor function, paragraph 3; Figure 1F
+  quote: >-
+    In the late post-stroke phase only the Rehab group, not the Stroke group, recovered to levels
+    comparable to the Sham group (Stroke - Sham:-0.038s−1, 95%CI [−0.060,−0.017], p<0.001; Rehab -
+    Sham: −0.007s−1, 95%CI [−0.030,0.015],p=1; Rehab - Stroke: 0.031s−1, 95% CI [0.012, 0.017],
+    p<0.001; linear mixed model, Figure 1F)
+  statistics:
+  - about: Stroke - Sham, late
+    test: linear mixed model, contrasts on estimated marginal means
+    p: 0.001
+    p_relation: "<"
+    corrected: Bonferroni
+    ci:
+      level: 0.95
+      low: -0.060
+      high: -0.017
+      unit: 1/s
+  - about: Rehab - Sham, late
+    test: linear mixed model, contrasts on estimated marginal means
+    p: 1
+    corrected: Bonferroni
+    ci:
+      level: 0.95
+      low: -0.030
+      high: 0.015
+      unit: 1/s
+  - about: Rehab - Stroke, late (the printed interval does not contain the estimate)
+    test: linear mixed model, contrasts on estimated marginal means
+    p: 0.001
+    p_relation: "<"
+    corrected: Bonferroni
+    ci:
+      level: 0.95
+      low: 0.012
+      high: 0.017
+      unit: 1/s
+  expected:
+  - quantity: Stroke - Sham reward rate, late
+    value: -0.038
+    tolerance: 0.022
+    unit: 1/s
+  - quantity: Rehab - Sham reward rate, late
+    value: -0.007
+    tolerance: 0.023
+    unit: 1/s
+  - quantity: Rehab - Stroke reward rate, late
+    value: 0.031
+    tolerance: 0.019
+    unit: 1/s
+  criterion: As fig1f-early-reward-rate-drop, for the late phase. The printed interval for Rehab -
+    Stroke, [0.012, 0.017], excludes its estimate 0.031 and is taken as a misprint; its tolerance
+    is the distance to the lower bound, 0.019. Reproduced when, under one combination of the M2
+    and M3 readings, Stroke is significantly below Sham, Rehab does not differ from Sham, Rehab
+    is significantly above Stroke, and the estimates are within tolerance; partially reproduced
+    when the significance pattern holds with an estimate out of tolerance. Table S1 (row "1E
+    (middle)") lists the late Sham against Rehab contrast as p < 0.001, against the main text's
+    p = 1; this is reported, and the main text is followed.
+- id: fig1g-late-accuracy-rehab
+  statement: In the late post-stroke phase Rehab mice grasped more accurately than both Sham
+    (9.85%) and Stroke (11.5%) mice.
+  source: Results, Large strokes impair skilled motor function, paragraph 3; Figure 1G
+  quote: >-
+    mice that underwent physical training displayed a higher grasping accuracy (see Methods) in
+    the late post-stroke phase, relative to both Sham and Stroke groups (Rehab - Sham: 9.85%,
+    95%CI [3.31,16.4], p=0.001; Rehab - Stroke: 11.5%, 95%CI [5.83,17.3], p<0.001; linear mixed
+    model, Figure 1G)
+  statistics:
+  - about: Rehab - Sham, late
+    test: linear mixed model, contrasts on estimated marginal means
+    p: 0.001
+    corrected: Bonferroni
+    ci:
+      level: 0.95
+      low: 3.31
+      high: 16.4
+      unit: '%'
+    n: 163 sessions, 21 mice
+  - about: Rehab - Stroke, late
+    test: linear mixed model, contrasts on estimated marginal means
+    p: 0.001
+    p_relation: "<"
+    corrected: Bonferroni
+    ci:
+      level: 0.95
+      low: 5.83
+      high: 17.3
+      unit: '%'
+  expected:
+  - quantity: Rehab - Sham accuracy, late
+    value: 9.85
+    tolerance: 6.55
+    unit: '%'
+  - quantity: Rehab - Stroke accuracy, late
+    value: 11.5
+    tolerance: 5.8
+    unit: '%'
+  criterion: Accuracy per session as in M2, compared by the model readings of M3. Reproduced when,
+    under one model reading, both late contrasts are significantly positive and within
+    tolerance (distance to the farther interval bound); partially reproduced when both are
+    significantly positive but one is out of tolerance.
+- id: fig1h-rotation-rehab
+  statement: Training had a positive effect only on proximally driven limb rotation, with a larger
+    rotation range in Rehab than in Sham mice (11.9 degrees) in the late phase.
+  source: Results, Large strokes impair skilled motor function, paragraph 4; Figure 1H left; Table
+    S1 row "1F (left)"
+  quote: >-
+    detected a positive effect of the training in the Rehab group only for proximally driven limb
+    rotations (Rehab - Sham: 11.9°, 95%CI [2.92,21.0], p=0.004; linear mixed model, Figure 1H
+    left)
+  statistics:
+  - test: linear mixed model, contrasts on estimated marginal means
+    p: 0.004
+    corrected: Bonferroni
+    ci:
+      level: 0.95
+      low: 2.92
+      high: 21.0
+      unit: degrees
+    n: 14115 grasps, 21 mice
+  expected:
+    quantity: Rehab - Sham rotation range, late
+    value: 11.9
+    tolerance: 9.1
+    unit: degrees
+  criterion: Rotation range per rewarded grasp (M1), the M3 per-grasp model. The text does not
+    name the phase; Table S1 gives p = 0.004 for "Late, sham vs. stroke + training" in the row
+    matching Figure 1H left, so the late phase is used. Reproduced when the late Rehab - Sham
+    contrast is significantly positive and within tolerance; partially reproduced when
+    significant but out of tolerance.
+- id: fig1h-aperture-deficit
+  statement: A chronic distal deficit in hand aperture persisted in both stroke groups late after
+    stroke (Stroke - Sham 7.27 degrees, Rehab - Sham 9.20 degrees).
+  source: Results, Large strokes impair skilled motor function, paragraph 4; Figure 1H middle
+  quote: >-
+    We detected an impaired aperture of the hand (Late Stroke - Sham: 7.27°, 95%CI [2.32,12.2],
+    p=0.001; Late Rehab - Sham: 9.20°, 95%CI [4.03,14.4],p<0.01; linear mixed model, Figure 1H
+    middle)
+  statistics:
+  - about: Stroke - Sham, late
+    test: linear mixed model, contrasts on estimated marginal means
+    p: 0.001
+    corrected: Bonferroni
+    ci:
+      level: 0.95
+      low: 2.32
+      high: 12.2
+      unit: degrees
+    n: 14115 grasps, 21 mice
+  - about: Rehab - Sham, late
+    test: linear mixed model, contrasts on estimated marginal means
+    p: 0.01
+    p_relation: "<"
+    corrected: Bonferroni
+    ci:
+      level: 0.95
+      low: 4.03
+      high: 14.4
+      unit: degrees
+  expected:
+  - quantity: Stroke - Sham hand aperture, late
+    value: 7.27
+    tolerance: 4.95
+    unit: degrees
+  - quantity: Rehab - Sham hand aperture, late
+    value: 9.20
+    tolerance: 5.2
+    unit: degrees
+  criterion: Mean hand aperture per rewarded grasp (M1), the M3 per-grasp model. Reproduced when
+    both late contrasts are significant, positive, and within tolerance; partially reproduced
+    when one holds.
+- id: fig1h-finger-bend-deficit
+  statement: Finger bending was decreased late after stroke (Stroke - Sham -5.97 degrees, and a
+    second contrast of -9.26 degrees that the text labels Rehab - Stroke).
+  source: Results, Large strokes impair skilled motor function, paragraph 4; Figure 1H right;
+    Table S1 row "1F (right)"
+  quote: >-
+    a decreased capacity to bend fingers (Late Stroke-Sham: −5.97°, 95%CI [−11.8,−0.15], p=0.042;
+    Late Rehab -Stroke: −9.26°, 95%CI [−15.3,−3.19], p<0.001; linear mixed model, Figure 1H right)
+  statistics:
+  - about: Stroke - Sham, late
+    test: linear mixed model, contrasts on estimated marginal means
+    p: 0.042
+    corrected: Bonferroni
+    ci:
+      level: 0.95
+      low: -11.8
+      high: -0.15
+      unit: degrees
+    n: 14115 grasps, 21 mice
+  - about: second late contrast, labelled Rehab - Stroke in the text
+    test: linear mixed model, contrasts on estimated marginal means
+    p: 0.001
+    p_relation: "<"
+    corrected: Bonferroni
+    ci:
+      level: 0.95
+      low: -15.3
+      high: -3.19
+      unit: degrees
+  expected:
+  - quantity: Stroke - Sham finger bend, late
+    value: -5.97
+    tolerance: 5.83
+    unit: degrees
+  - quantity: second late finger bend contrast
+    value: -9.26
+    tolerance: 6.07
+    unit: degrees
+  criterion: Mean finger bend per rewarded grasp (M1), the M3 per-grasp model. The second
+    contrast has two readings, (a) Rehab - Stroke as the text prints it, (b) Rehab - Sham, as
+    Table S1 lists "Late, sham vs. stroke + training" at p < 0.001 and no Stroke against Rehab
+    contrast, and the paragraph describes a deficit in both stroke groups. Reproduced when
+    Stroke - Sham is significantly negative and within tolerance and, under one reading, the
+    second contrast is too; partially reproduced when one of the two holds.
+- id: fig1i-early-feature-correlations
+  statement: In the early phase, changes in rotation range, hand aperture and finger bend relative
+    to pre-stroke each correlated with the rate of rewarded trials (Spearman r = 0.47, -0.47 and
+    0.50).
+  source: Results, Large strokes impair skilled motor function, paragraph 4; Figure 1I
+  quote: >-
+    Changes in fine motor parameters correlated with the rate of rewarded trials in the early
+    phase (rotation range: Spearman r=0.47, p=0.003; hand aperture: Spearman r=−0.47, p=.0003;
+    finger bend: Spearman r: 0.50, p=.001
+  statistics:
+  - about: rotation range, early
+    test: Spearman correlation
+    statistic: r = 0.47
+    p: 0.003
+    n: 99 sessions, 21 mice (all phases)
+  - about: hand aperture, early
+    test: Spearman correlation
+    statistic: r = -0.47
+    p: 0.0003
+  - about: finger bend, early
+    test: Spearman correlation
+    statistic: r = 0.50
+    p: 0.001
+  expected:
+  - quantity: Spearman r, rotation range against performance, early
+    value: 0.47
+    tolerance: 0.047
+  - quantity: Spearman r, hand aperture against performance, early
+    value: -0.47
+    tolerance: 0.047
+  - quantity: Spearman r, finger bend against performance, early
+    value: 0.50
+    tolerance: 0.05
+  criterion: Per session, the mean over rewarded grasps of each feature minus the mouse's median
+    pre-stroke grasp value (Figure 1I legend; F1_SF1.ipynb, "Figure 1J - correlations with motor
+    features"), against the session's task outcome, Spearman, early sessions of all groups
+    pooled. The outcome has readings (a) reward rate (text and legend), under both M2 readings;
+    (b) task performance in % with sessions of performance above 5% only, as the code does
+    (perf_to_test = "performance", query "performance > 5"). Outcome values are raw, as in the
+    code; the legend's per-mouse normalization is shown as a variant. Reproduced when, under one
+    reading, all three correlations have p < 0.05 with the reported signs and r within
+    tolerance; partially reproduced when the signs and significance hold with r out of
+    tolerance, or two of three hold.
+- id: fig1i-late-only-rotation
+  statement: In the late phase only limb rotation range correlated with task performance
+    (Spearman r = 0.40), suggesting mice performed the task despite chronic distal impairment.
+  source: Results, Large strokes impair skilled motor function, paragraph 4; Figure 1I
+  quote: >-
+    But only the limb rotation was correlated to improved performance in the lever-pressing task,
+    indicated as increase in rewarded trials (rotation range: Spearman r:0.40, p=0.001
+  statistics:
+  - about: rotation range, late
+    test: Spearman correlation
+    statistic: r = 0.40
+    p: 0.001
+  expected:
+    quantity: Spearman r, rotation range against performance, late
+    value: 0.40
+    tolerance: 0.04
+  criterion: As fig1i-early-feature-correlations, on late sessions. Reproduced when, under one
+    reading, rotation range correlates at p < 0.05 with r within tolerance and neither hand
+    aperture nor finger bend correlates at p < 0.05; partially reproduced when rotation holds
+    and one of the others also correlates.
+  depends_on:
+  - fig1i-early-feature-correlations
+- id: figs1cd-support-limb-unchanged
+  statement: Support-limb fine motor features and movement rates showed no major changes across
+    Sham, Stroke and Rehab over the experiment.
+  source: Results, Large strokes impair skilled motor function, paragraph 4; Figure S1C and S1D;
+    Table S1 row "S1F (right)"
+  quote: >-
+    Inspection of the same fine motor metrics for support limb movements, as well as
+    quantifications of movement rates, did not show major modifications in the use of the support
+    limb (Sham versus Stroke versus Rehab group, Supplementary Figure 1C, D)
+  criterion: Judged on the paper's tests as F1_SF1.ipynb runs them. Movement rate is the number of
+    support-limb movements per session divided by the end time of the last trial, modelled as
+    `y ~ p * 1 + g + (1 | mouse_id)` with Bonferroni pairwise group contrasts per phase (Figure
+    S1C cell). Rotation range, hand aperture and finger bend of the support limb over each
+    rewarded task-limb grasp window are modelled as `y ~ 1 + p * g + (1 | mouse_id / d)` with
+    Bonferroni contrasts (Figure S1D cell). Table S1 itself lists two significant late
+    contrasts for one support-limb feature (Sham against Stroke p = 0.006, Sham against Rehab p
+    = 0.047, row "S1F (right)", the third panel by order, finger bend). Reproduced when no
+    post-stroke group contrast is significant for movement rate, rotation range or hand
+    aperture; not reproduced when any is. Finger bend is reported against Table S1. Effect sizes
+    are given either way.
+- id: figs1ef-lesion-size-unrelated
+  statement: Stroke lesion size was not related to motor kinematics or task outcomes early or late
+    after stroke.
+  source: Results, Large strokes impair skilled motor function, paragraph 4; Figure S1E and S1F
+  quote: There was also no relation between stroke lesion size and distinct motor kinematics early
+    or late after stroke (Supplementary Figure 1E, F)
+  criterion: A claim of absence, on the paper's test, Spearman correlation at p < 0.05 (Figure S1E
+    and S1F legends), over the 16 stroke mice. Per mouse and phase, the mean of grasp features
+    (rotation range, aperture, bend) minus the mouse's pre-stroke median, and the mean of
+    session reward rate and accuracy minus the pre-stroke median (F1_SF1.ipynb, "Figure 1J"
+    cells), against lesion volume, early and late separately. Reproduced when none of the ten
+    correlations has p < 0.05; not reproduced when any does; all r reported.
+- id: fig2d-ipsilesional-m1-early-decrease
+  statement: In the early post-stroke phase, responses of ipsilesional M1 during rewarded grasps
+    were lower than in Sham in both stroke groups (Stroke - Sham -0.611%, Rehab - Sham -0.732%).
+  source: Results, Contralesional cortical activity is enhanced, paragraph 1; Figure 2D top
+  quote: >-
+    Compared to the Sham group, we found decreased post-stroke cortical responses during rewarded
+    grasps in the ipsilesional primary motor cortex (M1) in both stroke groups in the early
+    (Stroke-Sham: −0.611%, 95%CI [−0.885,−0.336], p<0.001; Rehab - Sham: −0.732%, 95%CI
+    [−1.02,−0.445], p<0.001; linear mixed model, Figure 2D top)
+  statistics:
+  - about: Stroke - Sham, early, ipsilesional M1
+    test: linear mixed model, contrasts on estimated marginal means
+    p: 0.001
+    p_relation: "<"
+    corrected: Benjamini-Hochberg
+    ci:
+      level: 0.95
+      low: -0.885
+      high: -0.336
+      unit: '% dF/F'
+    n: 8112 grasps, 21 mice
+  - about: Rehab - Sham, early, ipsilesional M1
+    test: linear mixed model, contrasts on estimated marginal means
+    p: 0.001
+    p_relation: "<"
+    corrected: Benjamini-Hochberg
+    ci:
+      level: 0.95
+      low: -1.02
+      high: -0.445
+      unit: '% dF/F'
+  expected:
+  - quantity: Stroke - Sham ipsilesional M1 response, early
+    value: -0.611
+    tolerance: 0.275
+    unit: '% dF/F'
+  - quantity: Rehab - Sham ipsilesional M1 response, early
+    value: -0.732
+    tolerance: 0.288
+    unit: '% dF/F'
+  criterion: Responses and model as in M4, ROI MOp ipsilesional (MOp_contra in the code).
+    Reproduced when both early contrasts are negative with Benjamini-Hochberg p < 0.05 and within
+    tolerance (distance to the farther interval bound); partially reproduced when both are
+    significant and one is out of tolerance.
+- id: fig2d-ipsilesional-m1-late-decrease
+  statement: Ipsilesional M1 responses stayed lower in the late phase (Stroke - Sham -0.484%, and a
+    second contrast of -0.441% that the text labels Rehab - Stroke).
+  source: Results, Contralesional cortical activity is enhanced, paragraph 1; Figure 2D top;
+    Table S1 rows "(MOp_R) Late"
+  quote: >-
+    and late post-stroke phases (Stroke-Sham: −0.484%, 95%CI [−0.752,−0.216], p=0.004; Rehab -
+    Stroke: −0.441%, 95%CI [−0.722,−0.161], p=0.013; linear mixed model, Figure 2D top)
+  statistics:
+  - about: Stroke - Sham, late, ipsilesional M1
+    test: linear mixed model, contrasts on estimated marginal means
+    p: 0.004
+    corrected: Benjamini-Hochberg
+    ci:
+      level: 0.95
+      low: -0.752
+      high: -0.216
+      unit: '% dF/F'
+  - about: second late contrast, labelled Rehab - Stroke in the text
+    test: linear mixed model, contrasts on estimated marginal means
+    p: 0.013
+    corrected: Benjamini-Hochberg
+    ci:
+      level: 0.95
+      low: -0.722
+      high: -0.161
+      unit: '% dF/F'
+  expected:
+  - quantity: Stroke - Sham ipsilesional M1 response, late
+    value: -0.484
+    tolerance: 0.268
+    unit: '% dF/F'
+  - quantity: second late ipsilesional M1 contrast
+    value: -0.441
+    tolerance: 0.281
+    unit: '% dF/F'
+  criterion: As fig2d-ipsilesional-m1-early-decrease, late phase. The second contrast has two
+    readings, (a) Rehab - Stroke as printed, (b) Rehab - Sham, as Table S1 lists "(MOp_R) Late,
+    Sham vs. Stroke + training" at p = 0.013 and no Stroke against Rehab row for MOp_R.
+    Reproduced when Stroke - Sham holds (negative, BH p < 0.05, within tolerance) and, under one
+    reading, the second contrast does too; partially reproduced when one holds.
+- id: fig2d-contralesional-m1-late-rehab
+  statement: Late after stroke contralesional M1 responses increased, significantly only in Rehab
+    mice (Rehab - Stroke 0.360%).
+  source: Results, Contralesional cortical activity is enhanced, paragraph 1; Figure 2D; Table S1
+    rows "(MOp_L)"
+  quote: >-
+    we measured increased activity in the late post-stroke phase in contralesional M1, which was
+    only significant in mice with intense rehabilitative training (Rehab versus Stroke group:
+    0.360%, 95% CI [0.195, 0.523], p<0.001; linear mixed model, Figure 2D)
+  statistics:
+  - test: linear mixed model, contrasts on estimated marginal means
+    p: 0.001
+    p_relation: "<"
+    corrected: Benjamini-Hochberg
+    ci:
+      level: 0.95
+      low: 0.195
+      high: 0.523
+      unit: '% dF/F'
+  expected:
+    quantity: Rehab - Stroke contralesional M1 response, late
+    value: 0.360
+    tolerance: 0.165
+    unit: '% dF/F'
+  criterion: Responses and model as in M4, ROI MOp contralesional (MOp_ipsi in the code).
+    Reproduced when the late Rehab - Stroke contrast is positive with BH p < 0.05 and within
+    tolerance, and the late Stroke - Sham contrast is not significant; partially reproduced when
+    Rehab - Stroke is significant and positive but out of tolerance, or Stroke - Sham is also
+    significant.
+- id: fig2e-rehab-sensorimotor-maps
+  statement: Late after stroke, Rehab mice had enhanced responses in contralesional sensorimotor
+    and premotor areas compared with Stroke mice.
+  source: Results, Contralesional cortical activity is enhanced, paragraph 1; Figure 2E; Table S1
+    rows "2D - E"
+  quote: >-
+    found enhanced cortical activity in the rehabilitation group for all sensorimotor and
+    premotor areas compared to Sham or Stroke animals without further motor training,
+    particularly in the chronic, late stage after stroke (Figure 2E)
+  criterion: Responses and per-ROI models as in M4. "All sensorimotor and premotor areas" is read
+    as the eight contralesional ROIs MOp, MOs-lateral, MOs-medial, SSp-ll, SSp-ul,
+    SSp-nosemouth, SSp-bfd and SSp-tr (Table S2). Table S1 lists a late Stroke against Rehab
+    difference at BH p < 0.05 for seven of them (all but MOs-medial_L). Reproduced when at least
+    six of the eight show a positive late Rehab - Stroke contrast at BH p < 0.05 (one fewer than
+    Table S1, the default 10% tolerance on a count of seven rounded up to one); partially
+    reproduced for three to five; not reproduced below three. The group difference maps are
+    shown.
+- id: fig2f-contralesional-m1-reward-rate
+  statement: Contralesional M1 activity changes correlated positively with the rate of rewarded
+    grasps early (Spearman r = 0.341) and late (r = 0.374) after stroke.
+  source: Results, Contralesional cortical activity is enhanced, paragraph 1; Figure 2F left
+  quote: >-
+    The enhanced cortical activity in the contralesional hemisphere was positively correlated to
+    the rate of successfully performed lever-pressing grasps (early: Spearman r=0.341, p=0.029;
+    late: Spearman r=0.374, p=0.003; Figure 2F left)
+  statistics:
+  - about: early
+    test: Spearman correlation
+    statistic: r = 0.341
+    p: 0.029
+    n: 101 sessions, 21 mice
+  - about: late
+    test: Spearman correlation
+    statistic: r = 0.374
+    p: 0.003
+  expected:
+  - quantity: Spearman r, contralesional M1 against reward rate, early
+    value: 0.341
+    tolerance: 0.034
+  - quantity: Spearman r, contralesional M1 against reward rate, late
+    value: 0.374
+    tolerance: 0.037
+  criterion: Correlation as in M6, ROI contralesional MOp, reward rate under both M2 readings.
+    Reproduced when, under one combination of the M2 and M6 readings, both correlations are
+    positive with p < 0.05 and r within tolerance; partially reproduced when both are positive
+    and significant with r out of tolerance, or only the late one holds.
+- id: fig2f-contralesional-m1-finger-bend
+  statement: Contralesional M1 activity changes correlated negatively with finger bending in the
+    late phase (Spearman r = -0.418).
+  source: Results, Contralesional cortical activity is enhanced, paragraph 1; Figure 2F right
+  quote: >-
+    but negatively correlated with fine motor outcome parameters such as finger bending in the
+    chronic stage after stroke (late, Spearman r=−0.418, p=0.001; Figure 2F right)
+  statistics:
+  - test: Spearman correlation
+    statistic: r = -0.418
+    p: 0.001
+  expected:
+    quantity: Spearman r, contralesional M1 against finger bend, late
+    value: -0.418
+    tolerance: 0.042
+  criterion: Per session, mean M4 response of contralesional MOp over rewarded grasps against the
+    session mean of finger bend minus the mouse's pre-stroke median (F2_SF4.ipynb, "Supplementary
+    figure 4B" cell, which uses dataset_finemotor_rel), Spearman, late sessions of all groups.
+    Reproduced when r is negative with p < 0.05 and within tolerance; partially reproduced when
+    negative and significant but out of tolerance.
+- id: figs2ab-ipsilesional-m1-transient
+  statement: Ipsilesional M1 activity was only transiently correlated with the success rate of
+    rewarded grasps and was not related to fine motor features.
+  source: Results, Contralesional cortical activity is enhanced, paragraph 1; Figure S2A and S2B
+  quote: Cortical activity in ipsilesional M1 was only transiently correlated with an improved
+    success rate of rewarded grasps, while there was no relation to fine motor features
+  criterion: As M6 and fig2f-contralesional-m1-finger-bend, ROI ipsilesional MOp. Reproduced when
+    the correlation with reward rate (either M2 reading, either M6 reading) has p < 0.05 and is
+    positive in exactly one of the two phases, and the correlation with finger bend has p >= 0.05
+    in both phases; partially reproduced when one of the two parts holds.
+- id: figs2c-lesion-volume-no-m1-effect
+  statement: Lesion volume had no clear influence on ipsilesional or contralesional M1 activity
+    early or late after stroke.
+  source: Results, Contralesional cortical activity is enhanced, paragraph 1; Figure S2C
+  quote: There was also no clear influence of stroke lesion volume on either ipsilateral or
+    contralateral M1 activity early or late after stroke
+  criterion: A claim of absence on the paper's test, Spearman correlation at p < 0.05, n = 16
+    stroke mice (Figure S2C legend). Per mouse and phase the mean of the M4 response of each M1
+    (F2_SF4.ipynb, "Supplementary figure 4C - lesion size") against lesion volume. Reproduced when
+    none of the four correlations has p < 0.05; all r reported.
+- id: figs3-matched-grasps
+  statement: The late contralesional activity increase in Rehab mice remained when only grasps
+    similar to the pre-stroke template, or only grasps with similar support-limb movements, were
+    included.
+  source: Results, Contralesional cortical activity is enhanced, paragraph 1; Figure S3B and S3D;
+    Table S1 rows "S3B" and "S3D"
+  quote: >-
+    when limiting the set of rewarded grasps by only including grasps with similar features
+    compared to their pre-stroke template (Supplementary Figure 3A), we still observed an increase
+    in contralesional activity for the Rehab group ... Likewise, restricting the set of rewarded
+    grasps including only grasps accompanied by similar support-limb movements also retained the
+    increase in contralesional activity for the Rehab group
+  criterion: Grasp selection as the Methods (Matched movements analysis) give it. For each
+    rewarded grasp, five feature time series (distance to the joystick, limb velocity, rotation,
+    aperture, bend) from -50 to 300 ms around onset at 150 Hz; per mouse the template is the mean
+    of its pre-stroke grasps; shape-based distance of each grasp to the template; a grasp is kept
+    when its distance is at or below the median distance of that mouse's pre-stroke grasps. The
+    same for the support-limb features over the task-limb grasp window. The code (SF5.ipynb)
+    computes the distance on the keypoint coordinate matrix in place of the five features (with
+    -7 to +45 frames); this is shown as a variant. Then M4 on each subset. Reproduced when, in
+    both subsets, contralesional MOp has a positive late Rehab - Stroke contrast at BH p < 0.05
+    (Table S1 gives p = 0.001 and 0.005); partially reproduced when one subset holds. Reported
+    kept-grasp counts are compared with 6073 and 6411.
+  depends_on:
+  - fig2d-contralesional-m1-late-rehab
+- id: fig3b-prestroke-model-contributions
+  statement: Before stroke the ridge model predicted grasp-aligned activity in both hemispheres;
+    task-limb movements dominated ipsilesional M1, while both task- and support-limb movements
+    contributed substantially to contralesional M1.
+  source: Results, Variance of neuronal activity explained, paragraph 1; Figure 3B
+  quote: >-
+    In particular, task-limb movements were the dominant contributors of activity within the
+    corresponding ipsilesional M1 region, whereas both task- and support-limb movements
+    contributed substantially to contralesional M1 activity (Figure 3B)
+  criterion: Model as M5, on pre-stroke sessions; for each partitioned prediction (task limb,
+    support limb, cue, reward) the mean over all pre-stroke rewarded grasps of the M1 trace over
+    the 1 s response window (F3_F4_SF6_SF7.ipynb, figure 3B, without the pre-stroke subtraction,
+    intercept excluded). "Dominant" and "substantially" are not defined by the paper; read here
+    as (a) in ipsilesional M1 the task-limb contribution is the largest of the four, and (b) in
+    contralesional M1 the support-limb contribution is positive and at least one third of the
+    task-limb contribution. Reproduced when both hold and the mean cross-validated R2 of the full
+    model in both M1 ROIs is above zero; partially reproduced when one holds.
+- id: fig3d-unique-variance-localized
+  statement: Unique explained variance of the support and task limbs localized to the
+    corresponding motor cortex, and that of the auditory cue to auditory cortex.
+  source: Results, Variance of neuronal activity explained, paragraph 1; Figure 3D
+  quote: >-
+    Spatial maps of uniquely explained variance (Figure 3D) further demonstrated that individual
+    behavioral variables such as the support and task limb could be very well located in the
+    respective motor cortex areas ... selectively accounted for activity within functionally
+    relevant cortical regions, including the auditory cortex
+  criterion: Unique explained variance maps as in M5, averaged over pre-stroke sessions in the
+    Allen-aligned, mirrored frame. Reproduced when the task-limb map, averaged within ROIs, is
+    highest in an ipsilesional MOp, MOs or SSp-ul ROI; the support-limb map is highest in the
+    corresponding contralesional ROIs; and the cue map is higher in the Allen auditory area (AUD)
+    than in any of the 28 Table S2 ROIs, where AUD lies inside the imaged field; partially
+    reproduced when two of the three hold.
+- id: figs4-full-model-contralesional-increase
+  statement: The full ridge model predictions reproduce the late increase of contralesional
+    activity in Rehab mice.
+  source: Results, Variance of neuronal activity explained, paragraph 1; Figure S4A; Table S1 rows
+    "S4A"
+  quote: Additionally, we show that our models correctly replicate the post-stroke increase of
+    contralesional activity, by plotting cortical response maps akin to figure 2E, but using the
+    full model predictions (Supplementary Figure 4A)
+  criterion: M4 applied to the full-model predictions of M5. Reproduced when contralesional MOp
+    has a positive late Rehab - Stroke contrast at BH p < 0.05 (Table S1 lists p < 0.001);
+    partially reproduced when positive but not significant.
+- id: fig4a-task-limb-prediction-ipsilesional-reduced
+  statement: Activity predicted by task-limb movements in ipsilesional M1 was reduced late after
+    stroke in both stroke groups (Stroke - Sham -0.139%, Rehab - Sham -0.145%).
+  source: Results, Increased contralesional activity reflects support limb representation,
+    paragraph 1; Figure 4A
+  quote: >-
+    Predicted activity in ipsilesional sensorimotor regions corresponding to the task limb was
+    reduced late after stroke (Ipsilesional M1, late; Stroke-Sham: −0.139%, 95%CI
+    [−0.237,−0.041], p=0.049; Rehab -Sham: −0.145%, 95%CI [−0.247,−0.043], p=0.049; linear mixed
+    models, Figure 4A)
+  statistics:
+  - about: Stroke - Sham, late, ipsilesional M1
+    test: linear mixed model, contrasts on estimated marginal means
+    p: 0.049
+    corrected: Benjamini-Hochberg
+    ci:
+      level: 0.95
+      low: -0.237
+      high: -0.041
+      unit: '% dF/F'
+    n: 8247 grasps, 21 mice
+  - about: Rehab - Sham, late, ipsilesional M1
+    test: linear mixed model, contrasts on estimated marginal means
+    p: 0.049
+    corrected: Benjamini-Hochberg
+    ci:
+      level: 0.95
+      low: -0.247
+      high: -0.043
+      unit: '% dF/F'
+  expected:
+  - quantity: Stroke - Sham task-limb predicted response, ipsilesional M1, late
+    value: -0.139
+    tolerance: 0.098
+    unit: '% dF/F'
+  - quantity: Rehab - Sham task-limb predicted response, ipsilesional M1, late
+    value: -0.145
+    tolerance: 0.102
+    unit: '% dF/F'
+  criterion: Task-limb partitioned predictions (M5) treated as in M4 (F3_F4_SF6_SF7.ipynb, figure
+    4 cells, response over 20 frames from onset). Reproduced when both late contrasts are
+    negative with BH p < 0.05 and within tolerance; partially reproduced when both are negative
+    and within tolerance but BH p is between 0.05 and 0.1 (the reported p sits at 0.049), or one
+    holds fully.
+- id: fig4a-task-limb-prediction-contralesional-unchanged
+  statement: Activity predicted by task-limb movements was not significantly increased in
+    contralesional M1 late after stroke.
+  source: Results, Increased contralesional activity reflects support limb representation,
+    paragraph 1; Figure 4A
+  quote: >-
+    and not significantly increased in the contralesional sensorimotor regions (Contralesional
+    M1, late; Stroke-Sham:0.001%, 95%CI [−0.070,0.067], p=0.99; Rehab - Stroke: 0.011%, 95%CI
+    [−0.061,0.083], p=0.99; linear mixed models, Figure 4A)
+  statistics:
+  - about: Stroke - Sham, late, contralesional M1
+    test: linear mixed model, contrasts on estimated marginal means
+    p: 0.99
+    corrected: Benjamini-Hochberg
+    ci:
+      level: 0.95
+      low: -0.070
+      high: 0.067
+      unit: '% dF/F'
+  - about: Rehab - Stroke, late, contralesional M1
+    test: linear mixed model, contrasts on estimated marginal means
+    p: 0.99
+    corrected: Benjamini-Hochberg
+    ci:
+      level: 0.95
+      low: -0.061
+      high: 0.083
+      unit: '% dF/F'
+  expected:
+  - quantity: Stroke - Sham task-limb predicted response, contralesional M1, late
+    value: 0.001
+    tolerance: 0.071
+    unit: '% dF/F'
+  - quantity: Rehab - Stroke task-limb predicted response, contralesional M1, late
+    value: 0.011
+    tolerance: 0.072
+    unit: '% dF/F'
+  criterion: A claim of absence on the paper's test, the M4 model on task-limb predictions with
+    BH correction at 0.05. Reproduced when no late group contrast in contralesional MOp is
+    significant; not reproduced when any is. Estimates and intervals reported either way.
+- id: fig4b-support-limb-prediction-contralesional
+  statement: The late increase in contralesional M1 activity, especially in Rehab mice, was
+    explained mainly by support-limb movements (a contrast of 0.075% that the text labels Rehab -
+    Sham).
+  source: Results, Increased contralesional activity reflects support limb representation,
+    paragraph 1; Figure 4B; Table S1 rows "4B (top)"
+  quote: >-
+    By contrast, increased contralesional cortical activity in the late phase - particularly in
+    animals receiving intensive motor training - was predominantly explained by movements of the
+    support limb (Contralesional M1, late; Rehab - Sham: 0.075%, 95%CI [0.035,0.116], p=0.013;
+    linear mixed models, Figure 4B)
+  statistics:
+  - about: late contralesional M1 contrast labelled Rehab - Sham in the text
+    test: linear mixed model, contrasts on estimated marginal means
+    p: 0.013
+    corrected: Benjamini-Hochberg
+    ci:
+      level: 0.95
+      low: 0.035
+      high: 0.116
+      unit: '% dF/F'
+  expected:
+    quantity: late support-limb predicted response contrast, contralesional M1
+    value: 0.075
+    tolerance: 0.041
+    unit: '% dF/F'
+  criterion: Support-limb partitioned predictions (M5) treated as in M4. The contrast has two
+    readings, (a) Rehab - Sham as printed, (b) Rehab - Stroke, as Table S1 lists "(MOp_L) Late,
+    Stroke vs. Stroke + training" at p = 0.013 and no Sham against Rehab row for MOp_L.
+    Reproduced when, under one reading, the late contrast is positive with BH p < 0.05 and within
+    tolerance; partially reproduced when positive and significant but out of tolerance.
+- id: fig4c-task-variables-not-significant
+  statement: Activity predicted by task variables (cue and reward) in contralesional M1 increased
+    late in Rehab mice, but not significantly (Rehab - Stroke 0.196%, p = 0.072).
+  source: Results, Increased contralesional activity reflects support limb representation,
+    paragraph 1; Figure 4C
+  quote: >-
+    Predicted activity maps associated with other task variables such as auditory cues or reward
+    processing, revealed an increase, albeit not significant, for mice receiving intensive
+    physical training (Contralesional M1, late; (Rehab - Stroke: 0.196%, 95%CI [0.067, 0.325],
+    p=0.072; linear mixed models, Figure 4C)
+  statistics:
+  - test: linear mixed model, contrasts on estimated marginal means
+    p: 0.072
+    corrected: Benjamini-Hochberg
+    ci:
+      level: 0.95
+      low: 0.067
+      high: 0.325
+      unit: '% dF/F'
+  expected:
+    quantity: Rehab - Stroke task-variable predicted response, contralesional M1, late
+    value: 0.196
+    tolerance: 0.129
+    unit: '% dF/F'
+  criterion: Cue plus reward partitioned predictions (M5) treated as in M4. A claim of absence on
+    the paper's test; reproduced when the late Rehab - Stroke contrast in contralesional MOp is
+    positive, within tolerance, and not significant after BH correction; not reproduced when it
+    is significant; partially reproduced when not significant but out of tolerance.
+- id: fig4e-support-limb-prediction-correlations
+  statement: Support-limb-driven contralesional activity correlated with late reward rate
+    (Spearman r = 0.360) and late accuracy (r = 0.561) across all groups.
+  source: Results, Increased contralesional activity reflects support limb representation,
+    paragraph 2; Figure 4E
+  quote: >-
+    Correlation analyses further identified that contralesional motor cortex activity was closely
+    related to support-limb performance metrics, including grasp success and accuracy for all
+    groups at late stages of the experiment (late reward rate: Spearman r=0.360, p=0.005; late
+    accuracy: Spearman r=0.561, p<0.001; Figure 4E)
+  statistics:
+  - about: late reward rate
+    test: Spearman correlation
+    statistic: r = 0.360
+    p: 0.005
+    n: 102 sessions, 21 mice
+  - about: late accuracy
+    test: Spearman correlation
+    statistic: r = 0.561
+    p: 0.001
+    p_relation: "<"
+  expected:
+  - quantity: Spearman r, support-limb predicted contralesional M1 against reward rate, late
+    value: 0.360
+    tolerance: 0.036
+  - quantity: Spearman r, support-limb predicted contralesional M1 against accuracy, late
+    value: 0.561
+    tolerance: 0.056
+  criterion: M6 on the support-limb predicted response of contralesional MOp (M5), late sessions.
+    Reproduced when, under one combination of the M2 and M6 readings, both correlations are
+    positive with p < 0.05 and within tolerance; partially reproduced when both are positive and
+    significant with r out of tolerance, or one holds.
+- id: fig4d-task-limb-prediction-correlations
+  statement: Task-limb-driven contralesional activity correlated only weakly with task performance
+    (late reward rate r = -0.052, p = 0.695; late accuracy r = 0.264, p = 0.042).
+  source: Results, Increased contralesional activity reflects support limb representation,
+    paragraph 2; Figure 4D
+  quote: >-
+    Only weak correlations were observed between task-limb driven contralesional activity and task
+    performance metrics (reward rate at the late phase of the experiment: Spearman r=−0.052,
+    p=0.695; late accuracy: Spearman r=0.264, p=0.042; Figure 4D)
+  statistics:
+  - about: late reward rate
+    test: Spearman correlation
+    statistic: r = -0.052
+    p: 0.695
+  - about: late accuracy
+    test: Spearman correlation
+    statistic: r = 0.264
+    p: 0.042
+  expected:
+  - quantity: Spearman r, task-limb predicted contralesional M1 against reward rate, late
+    value: -0.052
+    tolerance: 0.1
+  - quantity: Spearman r, task-limb predicted contralesional M1 against accuracy, late
+    value: 0.264
+    tolerance: 0.026
+  criterion: M6 on the task-limb predicted response of contralesional MOp (M5), late sessions.
+    The tolerance for r = -0.052 is 0.1, as 10% of a value near zero is below the resolution of
+    a rank correlation over about 60 sessions. Reproduced when, under one combination of
+    readings, the reward-rate correlation has p >= 0.05 and the accuracy correlation is below
+    the support-limb one of fig4e and both r are within tolerance; partially reproduced when the
+    pattern holds with an r out of tolerance.
+  depends_on:
+  - fig4e-support-limb-prediction-correlations
+- id: fig4f-task-variable-prediction-correlations
+  statement: Task-variable-driven contralesional activity correlated with performance about as
+    weakly as task-limb-driven activity (late reward rate r = 0.202, p = 0.122; late accuracy r
+    = 0.285, p = 0.027).
+  source: Results, Increased contralesional activity reflects support limb representation,
+    paragraph 2; Figure 4F
+  quote: >-
+    comparable to those seen for unrelated behavioral variables (reward rate at the late phase of
+    the experiment: Spearman r=0.202, p=0.122; late accuracy: Spearman r=0.285, p=0.027; Figure
+    4F)
+  statistics:
+  - about: late reward rate
+    test: Spearman correlation
+    statistic: r = 0.202
+    p: 0.122
+  - about: late accuracy
+    test: Spearman correlation
+    statistic: r = 0.285
+    p: 0.027
+  expected:
+  - quantity: Spearman r, task-variable predicted contralesional M1 against reward rate, late
+    value: 0.202
+    tolerance: 0.02
+  - quantity: Spearman r, task-variable predicted contralesional M1 against accuracy, late
+    value: 0.285
+    tolerance: 0.029
+  criterion: M6 on the cue plus reward predicted response of contralesional MOp (M5), late
+    sessions. Reproduced when, under one combination of readings, the reward-rate correlation
+    has p >= 0.05, both r are within tolerance, and both are below the support-limb ones of
+    fig4e; partially reproduced when the pattern holds with an r out of tolerance.
+  depends_on:
+  - fig4e-support-limb-prediction-correlations
+- id: fig5b-transcallosal-fibers
+  statement: Rehab mice had the greatest increase in normalized BDA+ transcallosal fiber density,
+    above untreated stroke mice (0.1725 against 0.078).
+  source: Results, Intensive motor rehabilitation increases transcallosal and brainstem axonal
+    sprouting, paragraph 1; Figure 5B
+  quote: >-
+    Quantification of newly formed transcallosal projections from the contralesional to the
+    ipsilesional hemisphere revealed the greatest increase in fiber density in animals receiving
+    rehabilitative training compared with untreated stroke animals (normalized transcallosal
+    fibers: Rehab group, 0.1725 ± 0.0; Stroke group, 0.078 ± 0.0; Kruskal–Wallis test; Figure 5B)
+  expected:
+  - quantity: Rehab mean normalized transcallosal fibers
+    value: 0.1725
+    tolerance: 0.01725
+  - quantity: Stroke mean normalized transcallosal fibers
+    value: 0.078
+    tolerance: 0.0078
+  criterion: Per mouse, BDA+ fibers crossing the midline of the corpus callosum in every fourth
+    section, over BDA+ fibers in the brainstem corticospinal tract (Methods, Analysis of BDA+
+    transcallosal fibers); groups Sham 6, Stroke 7, Rehab 7 (Figure 5B legend). The printed SEMs
+    are 0.0, so tolerances are 10%. Whether the paper sums or averages over sections is not
+    stated; both are computed. Reproduced when the Rehab mean is the highest of the three
+    groups, the Kruskal-Wallis test across groups has p < 0.05, and both means are within
+    tolerance under one aggregation; partially reproduced when the ordering and test hold with a
+    mean out of tolerance.
+- id: fig5c-transcallosal-outcome-correlation
+  statement: Motor outcome of stroke mice at 28 days correlated positively with the number of BDA+
+    transcallosal fibers.
+  source: Results, Intensive motor rehabilitation increases transcallosal and brainstem axonal
+    sprouting, paragraph 1; Figure 5C
+  quote: Moreover, motor outcome across all stroke animals at 28 days post-stroke positively
+    correlated with the number of BDA⁺ transcallosal fibers connecting the two hemispheres
+    (Figure 5C)
+  criterion: Spearman correlation (Figure 5C legend) over Stroke and Rehab mice of normalized
+    transcallosal fibers against day 28 task performance. "Motor outcome" is not named; readings
+    are day 28 task performance (%), reward rate (both M2 readings) and accuracy. Reproduced when
+    the correlation is positive with p < 0.05 under one reading; partially reproduced when
+    positive but not significant under any.
+  depends_on:
+  - fig5b-transcallosal-fibers
+- id: figs5-overall-density-unchanged
+  statement: Overall normalized BDA+ fiber density in the basal ganglia and in the brainstem did
+    not differ between groups.
+  source: Results, Intensive motor rehabilitation increases transcallosal and brainstem axonal
+    sprouting, paragraph 2; Figure S5A-C
+  quote: While overall normalized fiber density within the basal ganglia and brainstem did not
+    differ significantly among groups (Supplementary Figure 5A-C; Kruskal–Wallis test)
+  criterion: A claim of absence on the paper's test, Kruskal-Wallis across Sham, Stroke and Rehab
+    at p < 0.05 (Figure S5 legend), on per-mouse normalized counts in the ipsilesional basal
+    ganglia and on total brainstem density. Reproduced when neither test has p < 0.05.
+- id: fig5e-ipsilesional-ventral-sprouting
+  statement: Labeled fibers in Sham mice targeted mainly contralesional brainstem nuclei; Stroke
+    mice had fewer fibers with sparse ipsilesional projections; Rehab mice showed pronounced
+    sprouting into ventral ipsilesional nuclei.
+  source: Results, Intensive motor rehabilitation increases transcallosal and brainstem axonal
+    sprouting, paragraph 2; Figure 5E
+  quote: >-
+    In sham animals, labeled fibers predominantly targeted contralesional brainstem nuclei. In
+    stroke animals without training, overall fiber counts were reduced, but included sparse
+    projections to ipsilesional brainstem regions. By contrast, animals undergoing intensive
+    rehabilitation exhibited pronounced sprouting into ventrally located ipsilesional nuclei
+  criterion: Heatmaps as figure_5.ipynb builds them (300 um grid, coordinates mirrored for mice
+    with a left stroke, normalized by the mouse's CST count, averaged over its three sections,
+    then over the group). Per group, the ipsilesional fraction of total normalized brainstem
+    fibers, and the ipsilesional fraction in the ventral half of the section. Reproduced when
+    Sham has an ipsilesional fraction below 0.5, Stroke has a lower total than Sham, and Rehab
+    has the highest ventral ipsilesional density of the three groups; partially reproduced when
+    two of the three hold. These summaries are fixed here; the paper shows only the maps.
+- id: fig5-contralesional-nuclei-not-increased
+  statement: Most contralesional brainstem targets showed reduced or unchanged BDA+ fiber density
+    in the stroke groups relative to Sham.
+  source: Results, Intensive motor rehabilitation increases transcallosal and brainstem axonal
+    sprouting, paragraph 3; Figures 5F-K, O, P
+  quote: >-
+    Detailed quantification across individual nuclei (Figure 5D) showed that most contralesional
+    targets ... displayed either reduced or unchanged BDA⁺ fiber density in stroke groups relative
+    to sham controls (Figures 5F–K, O, P; Kruskal–Wallis test)
+  criterion: Per-nucleus normalized counts (Methods, Analysis of BDA+ fibers in the brainstem)
+    on the contralesional side for CUN, PAG, MRN, PRNr, PPN, VTN and CS, Kruskal-Wallis at p <
+    0.05 (Figure 5 legend). Reproduced when, for at least six of the seven, neither stroke group
+    mean exceeds the Sham mean with a significant test; not reproduced when three or more show a
+    significant increase.
+- id: fig5h-ipsilesional-mrn
+  statement: Rehab mice had markedly more fibers in the ipsilesional midbrain reticular nucleus
+    (0.63) than Stroke (0.08) or Sham (0.09) mice.
+  source: Results, Intensive motor rehabilitation increases transcallosal and brainstem axonal
+    sprouting, paragraph 3; Figure 5H
+  quote: >-
+    we observed a marked enhancement of fibers targeting the ipsilesional midbrain reticular
+    nucleus (Rehab group, 0.63 ± 0.0; Stroke group, 0.08 ± 0.0; Sham group, 0.09 ± 0.0;
+    Kruskal–Wallis test; Figure 5H)
+  expected:
+  - quantity: Rehab mean normalized fibers, ipsilesional MRN
+    value: 0.63
+    tolerance: 0.063
+  - quantity: Stroke mean normalized fibers, ipsilesional MRN
+    value: 0.08
+    tolerance: 0.008
+  - quantity: Sham mean normalized fibers, ipsilesional MRN
+    value: 0.09
+    tolerance: 0.009
+  criterion: Per mouse, normalized ipsilesional MRN fibers over its three brainstem sections
+    (Methods). The paper does not say whether section counts are summed or averaged; both are
+    computed (figure_5.ipynb averages sections for the heatmaps). Printed SEMs are 0.0, so
+    tolerances are 10%. Reproduced when Rehab is highest, Kruskal-Wallis across groups has p <
+    0.05, and the means are within tolerance under one aggregation; partially reproduced when
+    the ordering and test hold.
+- id: fig5o-ipsilesional-prnr
+  statement: Rehab mice had more fibers in the ipsilesional pontine reticular nucleus (1.21) than
+    Stroke mice (0.36).
+  source: Results, Intensive motor rehabilitation increases transcallosal and brainstem axonal
+    sprouting, paragraph 3; Figure 5O
+  quote: >-
+    and the ipsilesional pontine reticular nucleus (Rehab group, 1.21 ± 0.0; Stroke group, 0.36 ±
+    0.0; Kruskal–Wallis test; Figure 5O)
+  expected:
+  - quantity: Rehab mean normalized fibers, ipsilesional PRNr
+    value: 1.21
+    tolerance: 0.121
+  - quantity: Stroke mean normalized fibers, ipsilesional PRNr
+    value: 0.36
+    tolerance: 0.036
+  criterion: As fig5h-ipsilesional-mrn, for the ipsilesional PRNr. Reproduced when Rehab exceeds
+    Stroke, Kruskal-Wallis has p < 0.05, and the means are within tolerance under one
+    aggregation; partially reproduced when the ordering and test hold.
+- id: fig5r-locomotion-nuclei
+  statement: Across locomotion-related nuclei, ipsilesional fiber density was consistently higher
+    in Rehab than in Stroke mice.
+  source: Results, Intensive motor rehabilitation increases transcallosal and brainstem axonal
+    sprouting, paragraph 4; Figure 5R
+  quote: >-
+    When considering all locomotion-related nuclei (nucleus cuneiformis, pedunculopontine nucleus,
+    pontine and midbrain reticular nuclei, middle cerebellar peduncle, and tegmental reticular
+    nucleus), ipsilesional fiber density was consistently elevated in the Rehab group compared to
+    the untreated stroke animals (Figure 5R)
+  criterion: The legend names the panel a statistical analysis without naming the test; the
+    Figure 5 legend's test for nuclei is Kruskal-Wallis at p < 0.05, which is used. Readings for
+    what is tested, (a) per-mouse sum of normalized ipsilesional fibers over CUN, PPN, PRNr,
+    MRN, mcp and TRN, Rehab against Stroke; (b) each of the six nuclei separately. Reproduced
+    when (a) is significant with Rehab higher, or Rehab is higher in all six with at least four
+    significant; partially reproduced when Rehab is higher in at least five of six.
+- id: fig5stu-ipsilesional-nuclei-outcome
+  statement: Sprouting into the ipsilesional midbrain reticular nucleus, nucleus cuneiformis and
+    pontine reticular nucleus correlated positively with accuracy and task success at 28 days,
+    while fiber density in the corresponding contralesional nuclei was uncorrelated or negatively
+    correlated.
+  source: Results, Intensive motor rehabilitation increases transcallosal and brainstem axonal
+    sprouting, paragraph 4; Figures 5S-U
+  quote: >-
+    Correlating fiber density with behavioral performance at 28 days post-stroke revealed that
+    axonal sprouting into the ipsilesional midbrain reticular nucleus, nucleus cuneiformis, and
+    pontine reticular nucleus positively correlated with task accuracy and success in the
+    lever-pressing assay (Figures 5S-U; Spearman correlation). In contrast, fiber density in the
+    corresponding contralesional nuclei was uncorrelated or negatively correlated with motor
+    outcomes
+  criterion: Spearman correlation over mice with day 28 behavior. Per the legend, MRN against
+    accuracy (5S), CUN and PRNr against task performance (5T, 5U); task performance is read as
+    (a) % rewarded trials, (b) reward rate under both M2 readings. Which mice enter is not stated
+    beyond "28 days after stroke"; readings are all mice with tracing and day 28 behavior, and
+    stroke mice only. Reproduced when, under one reading, all three ipsilesional correlations are
+    positive with p < 0.05 and no contralesional one is positive with p < 0.05; partially
+    reproduced when two of three ipsilesional correlations hold.
+- id: fig6bc-hemicord-no-difference
+  statement: Normalized BDA+ fiber counts in the stroke-denervated hemicord and the number of
+    midline-crossing fibers did not differ among groups.
+  source: Results, Intensive motor rehabilitation prevents unspecific axonal sprouting in the
+    spinal cord, paragraph 1; Figure 6B and 6C
+  quote: >-
+    Quantification of normalized BDA⁺ fiber counts within the stroke-denervated hemicord revealed
+    no significant differences among groups (Sham, Stroke, and Rehab group; Kruskal–Wallis test;
+    Figure 6B), nor in the number of midline-crossing fibers (Figure 6C)
+  criterion: A claim of absence on the paper's test, Kruskal-Wallis across Sham (6), Stroke (9)
+    and Rehab (7) at p < 0.05 (Figure 6 legend), on per-mouse normalized hemicord counts and on
+    normalized midline-crossing counts. Reproduced when neither test has p < 0.05.
+- id: fig6d-c2-stroke-sprouting
+  statement: In untreated stroke mice BDA+ fiber density was increased in cervical segment C2
+    (Stroke 0.77, Sham 0.23, Rehab 0.14).
+  source: Results, Intensive motor rehabilitation prevents unspecific axonal sprouting in the
+    spinal cord, paragraph 1; Figure 6D
+  quote: >-
+    In untreated stroke animals, BDA⁺ fiber density was increased in the proximal cervical segment
+    C2 (Stroke, 0.77 ± 0.37; Sham, 0.23 ± 0.03; Rehab, 0.14 ± 0.02; two-way ANOVA with Bonferroni
+    post hoc; Figure 6D)
+  expected:
+  - quantity: Stroke mean normalized fibers, C2
+    value: 0.77
+    tolerance: 0.37
+  - quantity: Sham mean normalized fibers, C2
+    value: 0.23
+    tolerance: 0.03
+  - quantity: Rehab mean normalized fibers, C2
+    value: 0.14
+    tolerance: 0.02
+  criterion: Per-mouse normalized fibers per cervical segment of the denervated hemicord (Methods,
+    Analysis of midline-crossing BDA+ fibers); a two-way ANOVA of group by segment (C1 to C8)
+    with Bonferroni post hoc tests between groups within segment. Tolerances are the printed
+    SEMs. Reproduced when at C2 Stroke is above both other groups with a Bonferroni-corrected p
+    < 0.05 against at least one, and the three means are within tolerance; partially reproduced
+    when the ordering holds without significance.
+- id: fig6d-c8-rehab-sprouting
+  statement: Rehab mice showed pronounced BDA+ fiber sprouting in distal cervical segment C8
+    (Rehab 0.79, Stroke 0.24, Sham 0.09).
+  source: Results, Intensive motor rehabilitation prevents unspecific axonal sprouting in the
+    spinal cord, paragraph 1; Figure 6D
+  quote: >-
+    In contrast, animals receiving intensive rehabilitative training displayed pronounced BDA⁺
+    fiber sprouting in the distal cervical segment C8 (Rehab, 0.79 ± 0.38; Stroke, 0.24 ± 0.09;
+    Sham, 0.09 ± 0.01; Figure 6D)
+  expected:
+  - quantity: Rehab mean normalized fibers, C8
+    value: 0.79
+    tolerance: 0.38
+  - quantity: Stroke mean normalized fibers, C8
+    value: 0.24
+    tolerance: 0.09
+  - quantity: Sham mean normalized fibers, C8
+    value: 0.09
+    tolerance: 0.01
+  criterion: As fig6d-c2-stroke-sprouting, at C8 with Rehab highest. Reproduced when Rehab is
+    above both groups with a Bonferroni-corrected p < 0.05 against at least one and the means are
+    within tolerance; partially reproduced when the ordering holds without significance.
+- id: fig6e-segment-sprouting-uncorrelated
+  statement: Neither C2 nor C8 fiber density correlated with task performance 28 days after
+    stroke.
+  source: Results, Intensive motor rehabilitation prevents unspecific axonal sprouting in the
+    spinal cord, paragraph 2; Figure 6E
+  quote: Neither fiber density in segment C2 nor C8 was correlated with task performance in the
+    lever-pressing assay (Pearson’s correlation; Figure 6E)
+  criterion: A claim of absence on the paper's test, Pearson correlation at p < 0.05 of
+    normalized C2 and C8 fibers against day 28 task performance (Figure 6E legend), read as %
+    rewarded trials with reward rate (both M2 readings) as a variant. Reproduced when neither
+    correlation has p < 0.05 for task performance in %.
+- id: fig6gh-laminar-sprouting
+  statement: In untreated stroke mice sprouting was prominent in laminae IV-V and VI-VII, while
+    neither stroke group showed enhanced targeting of lamina IX motor neuron pools.
+  source: Results, Intensive motor rehabilitation prevents unspecific axonal sprouting in the
+    spinal cord, paragraph 2; Figure 6G and 6H
+  quote: >-
+    In untreated stroke animals, sprouting was prominent within laminae IV–V, corresponding to
+    proprioceptive regions, and laminae VI–VII, associated with sympathetic control (Figure 6H).
+    In contrast, neither stroke group exhibited enhanced targeting of motor neuron pools in lamina
+    IX (Fig. 6G, H)
+  criterion: Per-mouse normalized fibers per lamina group (1-3, 4-5, 6-7, 8-9; Methods) in the
+    proximal (C1-C4) and distal (C5-C8) denervated hemicord; two-way ANOVA of group by lamina
+    with Bonferroni post hoc (Figure 6 legend). The paper's template merges laminae 8 and 9, so
+    lamina IX is read as the 8-9 group. Reproduced when, in the distal cord, Stroke is above
+    Sham with corrected p < 0.05 in laminae 4-5 or 6-7, and neither stroke group is above Sham
+    with corrected p < 0.05 in laminae 8-9 at either level; partially reproduced when Stroke is
+    highest in 4-5 and 6-7 without significance and the 8-9 part holds.
+- id: fig6i-no-boundary-sprouting
+  statement: Excessive sprouting at the gray-white matter boundaries of the dorsolateral,
+    ventrolateral or ventromedial funiculi was not seen in any group.
+  source: Results, Intensive motor rehabilitation prevents unspecific axonal sprouting in the
+    spinal cord, paragraph 2; Figure 6I
+  quote: Excessive sprouting at gray– white matter boundaries within the dorsolateral,
+    ventrolateral, or ventromedial funiculi was not observed in any group (Figure 6I)
+  criterion: A claim of absence on the paper's test, two-way ANOVA of group by boundary (A, B, C)
+    with Bonferroni post hoc at p < 0.05 (Figure 6 legend), on normalized fibers crossing into
+    the white matter. Reproduced when no group differs from Sham at any boundary.
