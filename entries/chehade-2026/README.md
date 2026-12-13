@@ -14,7 +14,8 @@ DANDI file by subject and age, and its row count equals the video's frame count.
 | Reaching at 14 weeks, and its decline from 16 weeks (Fig. 1B-C, two claims) | Blocked: data missing |
 | RUSBoost decodes reaches above shuffled data (Fig. 2J-K) | Reproduced |
 | Reach epochs shorten in MitoPark mice (Fig. 2M) | Reproduced |
-| Event frequency lower in non-reach and reach epochs, by stated percentages (Fig. 2N, 2O) | Not reproduced (assumed); for Fig. 2N a change to partially reproduced is proposed |
+| Event frequency lower in non-reach epochs, by stated percentages (Fig. 2N) | Partially reproduced (assumed) |
+| Event frequency lower in reach epochs, by stated percentages (Fig. 2O) | Not reproduced (assumed) |
 | Event AUC unchanged (Supp. Fig. 2B-C) | Reproduced (assumed) |
 | CSp and IT frequency unchanged in non-reach epochs; IT unchanged in reach epochs (Fig. 3C, G, H) | Reproduced (assumed) |
 | CSp frequency declines in reach epochs by 22, 45 and 88% (Fig. 3D) | Not reproduced (assumed) |
@@ -30,11 +31,11 @@ DANDI file by subject and age, and its row count equals the video's frame count.
 | Seven functional clusters (Fig. 6A) | Reproduced (seed sensitive) |
 | Clusters overlap modulation categories (Supp. Fig. 5E) | Reproduced |
 | Cluster proportions differ in 4 of 7 clusters at 20 weeks (Fig. 6F-I) | Partially reproduced |
-| Logistic regression decodes reaches with high balanced accuracy (Fig. 7A) | Partially reproduced (assumed); a change to reproduced is proposed |
+| Logistic regression decodes reaches with high balanced accuracy (Fig. 7A) | Reproduced |
 | Balanced accuracy does not differ between groups (Fig. 7A) | Reproduced |
 | MitoPark activity needs more PCs for 85% variance (Fig. 7B) | Reproduced |
 | Cluster weights diverge (Fig. 7C) | Not reproduced (assumed) |
-| Weight SD across folds does not differ (Supp. Fig. 6A) | Reproduced; a change to not reproduced (assumed) is proposed |
+| Weight SD across folds does not differ (Supp. Fig. 6A) | Not reproduced (assumed) |
 | Striatal TH loss; lens positions matched (Supp. Fig. 1I, 1D-F) | Blocked: not runnable |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
@@ -48,7 +49,8 @@ df, the closest to the paper's Kenward-Roger df that can be computed without R. 
 mixed models of Supp. Fig. 3 and the GAMM of Fig. 7C are replaced by stated substitutes. The
 Firth fit of the logistic regression did not converge in the notebook the second verifier
 reviewed, so its balanced accuracies depended on floating-point rounding; the corrected fit gives
-0.82 to 0.90. The three proposed changes of outcome wait for a third verification round. The
+0.82 to 0.90. A third verification round agreed with the three changes of outcome that followed from
+this and from a reading of the Fig. 2N criterion. The
 attempt record, with the reasons and the differences from the paper's method, is [`attempts/chehade-2026-01.yaml`](../../attempts/chehade-2026-01.yaml).
 
 Checks made in the notebook: every trace file links to one DANDI file with the same frame count;
