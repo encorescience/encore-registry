@@ -1,0 +1,545 @@
+schema_version: 3
+id: yang-2026-flexible-02
+datasets:
+- archive: dandi
+  id: '000020'
+  version: 0.210913.1639
+  doi: 10.48324/dandi.000020/0.210913.1639
+  relation: reuses
+paper: doi:10.1523/eneuro.0275-26.2026
+date: '2026-12-13'
+entry: yang-2026-flexible
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/49063107571
+inputs:
+- what: The paper's metadata join (results/m0/m0_molecular_join.csv; t-type, subclass, Cre line and transcriptomic
+    sample id per NWB file stem), its retained feature lists (results/phenotype/phenotype_summary.json) and its
+    curated gene list (configs/q3_curated_excitability_genes.txt). No derived phenotype score of the paper is used.
+  source: https://github.com/zy-neuro/protocol-response-geometry at commit 61a5a413daea3b3562fad6e40207320da5665fed
+- what: NeMO Allen Institute Patch-seq release 20200611, count matrix v2 (20200513_Mouse_PatchSeq_Release_count.v2.csv.tar),
+    for the transcriptomic claims.
+  source: https://data.nemoarchive.org/other/AIBS/AIBS_patchseq/transcriptome/scell/SMARTseq/processed/analysis/20200611/20200513_Mouse_PatchSeq_Release_count.v2.csv.tar
+outcomes:
+- claim: join-link
+  outcome: partially_reproduced
+  notebook: reproduce_yang_2026.ipynb
+  output: claim:join-link
+  measured:
+  - 1.0
+  - 0.9813
+  notes: All 4,430 join rows match a file of the dandiset by stem (1.0000); 5 files have no join row (the four of
+    sub-636828314, which IPFX cannot read, and sub-650125704_ses-653191386, which has no long squares). The 4,427
+    files processed agree with their rows on session id, subject id and full genotype (4,427 of 4,427), and the
+    Cre driver of the join's cre_line is the first component of the NWB genotype in every file. Ramp and brief-pulse
+    membership agree for every cell (1.0000); long-pulse membership agrees for 0.9813, below the 99% the criterion
+    asks, because this attempt places 4,424 cells in long-pulse and the join 4,341. Of the 83 extra cells only 4
+    have a long square stopped during the stimulus.
+  deviations:
+  - Three files the paper processed (sub-650125704_ses-653191386, sub-740369840_ses-743639496 and -743600850, sub-740370149_ses-742793637)
+    were dropped by an error of this attempt's helper, which raised when a file has no sweep of one regime; 4,427
+    of the 4,430 joined files were processed. This moves each count by at most 3 cells.
+- claim: cohort-label-join
+  outcome: reproduced
+  notebook: reproduce_yang_2026.ipynb
+  output: claim:cohort-label-join
+  measured:
+  - 4430
+  - 4266
+  - 4263
+  - 3988
+  - 4266
+  notes: 4,430 files have a join row and 4,266 a non-empty t-type; the regimes hold 4,263 (long-pulse), 3,988 (ramp)
+    and 4,266 (brief-pulse) t-typed cells, against 4,430, 4,266, 4,183, 3,988 and 4,266. Long-pulse has 80 more
+    t-typed cells than the paper, as it has more cells (table1-phenotype-spaces).
+  deviations:
+  - Three files the paper processed (sub-650125704_ses-653191386, sub-740369840_ses-743639496 and -743600850, sub-740370149_ses-742793637)
+    were dropped by an error of this attempt's helper, which raised when a file has no sweep of one regime; 4,427
+    of the 4,430 joined files were processed. This moves each count by at most 3 cells.
+- claim: table1-phenotype-spaces
+  outcome: reproduced
+  notebook: reproduce_yang_2026.ipynb
+  output: claim:table1-phenotype-spaces
+  measured:
+  - 4424
+  - 42
+  - 10
+  - 4138
+  - 20
+  - 3
+  - 4422
+  - 21
+  - 5
+  - 4135
+  - 4419
+  - 4134
+  - 4131
+  notes: The Methods' rule (at most 30% missing, nonzero variance) keeps exactly the code's 42, 20 and 21 features
+    under both readings of the denominator (2a and 2b). Long-pulse 4,424 cells, k80 10 (cumulative variance 0.786
+    at 9, 0.812 at 10); ramp 4,138, k80 3; brief-pulse 4,422, k80 5. Overlaps 4,135, 4,419, 4,134 and 4,131 against
+    4,054, 4,336, 4,134 and 4,049. All thirteen values are within tolerance. Long-pulse k80 is 10, not the paper's
+    11, also when the space is restricted to the join's 4,341 long-pulse cells (cumulative variance 0.814 at 10),
+    so the difference comes from the feature values (the IPFX version or call), not from the cell set. 289 ramp
+    cells whose ramp extraction succeeded have no value among the retained ramp features and are not in the ramp
+    space.
+  deviations:
+  - IPFX cell features are computed here with the current release (2.2.0) and its per-regime extractors, flattened
+    as the paper's split-half script does; the script that ran IPFX on all cells is not in the paper's code (claims
+    file, table1-phenotype-spaces, reading 1a).
+  - Sweeps whose recording stopped during the stimulus (no stimulus offset after the onset) are left out, reading
+    the Methods' "only sweeps with a usable stimulus window contributed features" (Methods, Electrophysiological
+    feature extraction). Assumed; the code's literal filter would make IPFX fail on 1,956 long-pulse cells.
+  - Three files the paper processed (sub-650125704_ses-653191386, sub-740369840_ses-743639496 and -743600850, sub-740370149_ses-742793637)
+    were dropped by an error of this attempt's helper, which raised when a file has no sweep of one regime; 4,427
+    of the 4,430 joined files were processed. This moves each count by at most 3 cells.
+  - extract_ok is 1 when at least one regime's extraction succeeds, as IPFX's extract_data_set_features sets the
+    cell state; the paper does not define it beyond "successful feature extraction" (assumed).
+  assumed: true
+- claim: pc1-long-pulse-loadings
+  outcome: reproduced
+  notebook: reproduce_yang_2026.ipynb
+  output: claim:pc1-long-pulse-loadings
+  notes: PC1 (20.5% of the variance) loads most on rheobase_i, threshold_i, rheobase_sweep.stim_amp and hero_sweep.stim_amp
+    (|0.300| each), then on ri and input_resistance (0.259). Both readings hold.
+  deviations:
+  - IPFX cell features are computed here with the current release (2.2.0) and its per-regime extractors, flattened
+    as the paper's split-half script does; the script that ran IPFX on all cells is not in the paper's code (claims
+    file, table1-phenotype-spaces, reading 1a).
+  - Rests on the phenotype spaces of table1-phenotype-spaces, and on their assumption about sweeps stopped during
+    the stimulus.
+  assumed: true
+- claim: fig1b-distance-correlation
+  outcome: reproduced
+  notebook: reproduce_yang_2026.ipynb
+  output: claim:fig1b-distance-correlation
+  measured:
+  - 0.438
+  - 0.38
+  - 0.347
+  notes: On 80,000 unique pairs, rho 0.438 (long-pulse and ramp, n 4,135), 0.380 (ramp and brief-pulse, n 4,134)
+    and 0.347 (long-pulse and brief-pulse, n 4,419), each p = 0.0099 (largest null value 0.021), in the paper's
+    order. Over the five seeds rho ranges 0.4375 to 0.4425, 0.3776 to 0.3866 and 0.3437 to 0.3487, p 0.0099 under
+    each. The code's pair draw gives 0.439, 0.382 and 0.351; the tie-corrected Spearman equals the ordinal one to
+    three decimals.
+  deviations:
+  - Generators are seeded from the claim id (protocol), not with seed 0 as in the paper's code.
+  - Rests on the phenotype spaces of table1-phenotype-spaces, and on their assumption about sweeps stopped during
+    the stimulus.
+  assumed: true
+- claim: fig1-fixed-five-pcs-ordering
+  outcome: reproduced
+  notebook: reproduce_yang_2026.ipynb
+  output: claim:fig1-fixed-five-pcs-ordering
+  notes: With five components in every regime, rho 0.438, 0.385 and 0.339; the order long-ramp > ramp-brief > long-brief
+    holds under all five seeds.
+  assumed: true
+  deviations:
+  - Rests on the phenotype spaces of table1-phenotype-spaces, and on their assumption about sweeps stopped during
+    the stimulus.
+- claim: fig1c-knn-jaccard
+  outcome: reproduced
+  notebook: reproduce_yang_2026.ipynb
+  output: claim:fig1c-knn-jaccard
+  measured:
+  - 0.0231
+  - 0.0231
+  - 0.0185
+  - 0.00194
+  notes: Mean 15-NN Jaccard 0.0231 (long-pulse and ramp), 0.0231 (long-pulse and brief-pulse) and 0.0185 (ramp and
+    brief-pulse); chance over 100 index shuffles 0.00194, 0.00182 and 0.00194, which round to 0.002. Over the five
+    seeds the chance ranges 0.00191 to 0.00196.
+  assumed: true
+  deviations:
+  - Rests on the phenotype spaces of table1-phenotype-spaces, and on their assumption about sweeps stopped during
+    the stimulus.
+- claim: knn-scale-sweep
+  outcome: reproduced
+  notebook: reproduce_yang_2026.ipynb
+  output: claim:knn-scale-sweep
+  measured:
+  - 0.1324
+  - 0.1003
+  - 0.1075
+  notes: Chance-adjusted overlap at k = 600 is 0.1324, 0.1003 and 0.1075 (paper 0.134, 0.101, 0.108); it rises at
+    every step of the k grid for every pair (readings a and b). Over the five seeds the k = 600 values move by at
+    most 0.0005.
+  assumed: true
+  deviations:
+  - Rests on the phenotype spaces of table1-phenotype-spaces, and on their assumption about sweeps stopped during
+    the stimulus.
+- claim: split-half-reliability
+  outcome: partially_reproduced
+  notebook: reproduce_yang_2026.ipynb
+  output: claim:split-half-reliability
+  measured:
+  - 3254
+  - 0.1163
+  - 0.1135
+  - 0.00283
+  - 0.0259
+  - 0.0269
+  - 0.0222
+  - 3026
+  - 3254
+  - 3026
+  - 3109
+  - 16
+  notes: '3,254 cells have both halves extracted (paper 3,598, within tolerance): odd/even 3,109 (3,112), sweep-number
+    interleaved 129 (128), amplitude interleaved 0 (0), random 16 (358). Half-A against half-B mean 15-NN Jaccard
+    0.1163, chance 0.00283, adjusted 0.1135 (paper 0.109, 0.0026, 0.107), the same under the five seeds. Same-pool
+    cross-regime Jaccard 0.0259 (n 3,026), 0.0269 (n 3,254) and 0.0222 (n 3,026) against 0.025, 0.024 and 0.020;
+    the within-regime value exceeds all three, but the long-pulse and brief-pulse and ramp and brief-pulse values
+    are above their tolerances, as is the count of random splits.'
+  deviations:
+  - IPFX cell features are computed here with the current release (2.2.0) and its per-regime extractors, flattened
+    as the paper's split-half script does; the script that ran IPFX on all cells is not in the paper's code (claims
+    file, table1-phenotype-spaces, reading 1a).
+  - Sweeps whose recording stopped during the stimulus (no stimulus offset after the onset) are left out, reading
+    the Methods' "only sweeps with a usable stimulus window contributed features" (Methods, Electrophysiological
+    feature extraction). Assumed; the code's literal filter would make IPFX fail on 1,956 long-pulse cells.
+  - The random split uses the claim's generator, not seed 0; it decides only the last candidate, which succeeds
+    for 16 cells here and 358 in the paper.
+  assumed: true
+- claim: fig2c-eta2-ttype-over-cre
+  outcome: reproduced
+  notebook: reproduce_yang_2026.ipynb
+  output: claim:fig2c-eta2-ttype-over-cre
+  measured:
+  - 0.342
+  - 0.216
+  - 0.393
+  - 0.267
+  - 0.149
+  - 0.109
+  notes: 'Reading (a), cells with both labels: eta squared of t-type against Cre 0.342 against 0.216 (long-pulse,
+    n 4,263), 0.393 against 0.267 (ramp, n 3,988), 0.149 against 0.109 (brief-pulse, n 4,266); all six within tolerance
+    and t-type exceeds Cre in every regime. Reading (b), every cell with a Cre line, gives Cre 0.217, 0.269 and
+    0.130. Cre groups are the join''s cre_line strings (62 genotypes), as the code uses them.'
+  assumed: true
+  deviations:
+  - Rests on the phenotype spaces of table1-phenotype-spaces, and on their assumption about sweeps stopped during
+    the stimulus.
+- claim: table2-alignment-ttype
+  outcome: partially_reproduced
+  notebook: reproduce_yang_2026.ipynb
+  output: claim:table2-alignment-ttype
+  measured:
+  - 0.0352
+  - 0.0278
+  - 0.0137
+  notes: A_t (ordinal-rank Spearman, 80,000 pairs) is 0.0352, 0.0278 and 0.0137 for long-pulse, ramp and brief-pulse,
+    each above all 100 label shuffles (p = 0.0099; null maxima 0.0064, 0.0046, 0.0005). Long-pulse and brief-pulse
+    are outside their tolerances under all five seeds (0.0258 to 0.0352; 0.0137 to 0.0245); ramp ranges 0.0239 to
+    0.0337 and is within tolerance only under one seed. p = 0.0099 under every seed, so the outcome is the same
+    under all five. The tie-corrected Spearman is 0.102, 0.085 and 0.069.
+  deviations:
+  - Generators are seeded from the claim id (protocol), not with seed 0 as in the paper's code.
+  - Rests on the phenotype spaces of table1-phenotype-spaces, and on their assumption about sweeps stopped during
+    the stimulus.
+  assumed: true
+- claim: ttype-beyond-cre
+  outcome: partially_reproduced
+  notebook: reproduce_yang_2026.ipynb
+  output: claim:ttype-beyond-cre
+  measured:
+  - 0.0033
+  - 0.0064
+  - 0.0103
+  notes: After removing each Cre line's mean (cells with both labels), A_t is 0.0033, 0.0064 and 0.0103 (paper 0.011,
+    0.010, 0.004), each with p = 0.0099 against 100 label shuffles, none within tolerance. Under the five seeds
+    A_t ranges 0.0020 to 0.0055 (long-pulse), -0.0019 to 0.0072 (ramp) and -0.0004 to 0.0103 (brief-pulse), p 0.0099
+    under each, so the outcome is the same. Residual eta squared of t-type is 0.116, 0.120 and 0.040, above the
+    mean of its 100-shuffle label null (0.0144, 0.0154, 0.0139) in every regime (reading b); reading (a) holds too.
+    The variant on all t-typed cells gives A_t 0.0167, 0.0100 and 0.0088.
+  deviations:
+  - Generators are seeded from the claim id (protocol), not with seed 0 as in the paper's code.
+  - Rests on the phenotype spaces of table1-phenotype-spaces, and on their assumption about sweeps stopped during
+    the stimulus.
+  assumed: true
+- claim: fig2d-knn-type-enrichment
+  outcome: reproduced
+  notebook: reproduce_yang_2026.ipynb
+  output: claim:fig2d-knn-type-enrichment
+  measured:
+  - 6.43
+  - 3.44
+  - 2.64
+  notes: Ratio of means 6.43 (long-pulse), 3.44 (ramp) and 2.64 (brief-pulse), in the paper's order; mean of per-cell
+    ratios 6.56, 3.56 and 2.87 (two cells alone in their t-type left out per regime).
+  assumed: true
+  deviations:
+  - Rests on the phenotype spaces of table1-phenotype-spaces, and on their assumption about sweeps stopped during
+    the stimulus.
+- claim: fig2ab-ttype-structure-within-cre
+  outcome: reproduced
+  notebook: reproduce_yang_2026.ipynb
+  output: claim:fig2ab-ttype-structure-within-cre
+  notes: Within Sst-IRES-Cre/wt;Ai14 (1,017 long-pulse cells, 32 t-types; the code's Cre group), within-Cre A_t
+    0.0380 with p = 0.0099 under all five seeds, and eta squared of t-type 0.230 against a 100-shuffle null mean
+    of 0.030. Every Sst-IRES-Cre genotype together (1,129 cells) gives A_t 0.0349 (p 0.0099). 13 of the 15 Cre groups
+    tested have within-Cre p < 0.05. Descriptive variant, the six most frequent Sst t-types have PC1 medians 0.30
+    to 1.84 (Kruskal-Wallis p = 2.7e-20).
+  assumed: true
+  deviations:
+  - Rests on the phenotype spaces of table1-phenotype-spaces, and on their assumption about sweeps stopped during
+    the stimulus.
+- claim: fig3a-type-map-concordance
+  outcome: reproduced
+  notebook: reproduce_yang_2026.ipynb
+  output: claim:fig3a-type-map-concordance
+  measured:
+  - 57
+  - 0.671
+  - 0.609
+  - 0.446
+  notes: 57 t-types have at least 10 cells in every regime (1,596 pairs). Concordance 0.671 (long-pulse and ramp),
+    0.609 (ramp and brief-pulse) and 0.446 (long-pulse and brief-pulse), each above all 1,000 label shuffles (p
+    = 0.000999 under every seed; null maxima 0.172 to 0.199), in the paper's order.
+  assumed: true
+  deviations:
+  - Rests on the phenotype spaces of table1-phenotype-spaces, and on their assumption about sweeps stopped during
+    the stimulus.
+- claim: shared-map-model-call
+  outcome: reproduced
+  notebook: reproduce_yang_2026.ipynb
+  output: claim:shared-map-model-call
+  notes: Minimum 0.446, range 0.225; the shared-map rule holds.
+  assumed: true
+  deviations:
+  - Rests on the phenotype spaces of table1-phenotype-spaces, and on their assumption about sweeps stopped during
+    the stimulus.
+- claim: subclass-map-concordance
+  outcome: reproduced
+  notebook: reproduce_yang_2026.ipynb
+  output: claim:subclass-map-concordance
+  measured:
+  - 0.946
+  - 0.579
+  - 0.621
+  - 6
+  notes: Six subclasses (Lamp5, Pvalb, Serpinf1, Sncg, Sst, Vip) have at least 10 cells in every regime. Concordance
+    0.946 (long-pulse and ramp), 0.579 (long-pulse and brief-pulse) and 0.621 (ramp and brief-pulse), the values
+    of reading (a).
+  assumed: true
+  deviations:
+  - Rests on the phenotype spaces of table1-phenotype-spaces, and on their assumption about sweeps stopped during
+    the stimulus.
+- claim: equal-n-centroid-robustness
+  outcome: reproduced
+  notebook: reproduce_yang_2026.ipynb
+  output: claim:equal-n-centroid-robustness
+  measured:
+  - 0.575
+  - 0.461
+  - 0.316
+  notes: '200 resamples of 10 cells per type: mean 0.575 [0.510, 0.653] (long-pulse and ramp), 0.461 [0.355, 0.561]
+    (ramp and brief-pulse), 0.316 [0.216, 0.422] (long-pulse and brief-pulse), each below its full-sample value;
+    each 2.5th percentile exceeds the largest of 1,000 null values (reading a) and each mean the null''s 97.5th
+    percentile (reading b). Means over the five seeds 0.566 to 0.575, 0.452 to 0.462 and 0.316 to 0.323.'
+  assumed: true
+  deviations:
+  - Rests on the phenotype spaces of table1-phenotype-spaces, and on their assumption about sweeps stopped during
+    the stimulus.
+- claim: within-regime-type-map-reliability
+  outcome: reproduced
+  notebook: reproduce_yang_2026.ipynb
+  output: claim:within-regime-type-map-reliability
+  measured:
+  - 0.877
+  - 0.851
+  - 0.796
+  - 0.575
+  notes: Split-half concordance 0.877, 0.851 and 0.796, each above the mean full-sample cross-regime concordance
+    of 0.575; over the five seeds 0.874 to 0.877, 0.849 to 0.853 and 0.796 to 0.802.
+  assumed: true
+  deviations:
+  - Rests on the phenotype spaces of table1-phenotype-spaces, and on their assumption about sweeps stopped during
+    the stimulus.
+- claim: fig3b-pair-tags
+  outcome: reproduced
+  notebook: reproduce_yang_2026.ipynb
+  output: claim:fig3b-pair-tags
+  measured:
+  - 632
+  - 801
+  - 163
+  notes: 632 stable, 801 intermediate and 163 selective pairs (paper 639, 801, 156).
+  assumed: true
+  deviations:
+  - Rests on the phenotype spaces of table1-phenotype-spaces, and on their assumption about sweeps stopped during
+    the stimulus.
+- claim: pair-tag-threshold-sensitivity
+  outcome: reproduced
+  notebook: reproduce_yang_2026.ipynb
+  output: claim:pair-tag-threshold-sensitivity
+  notes: Across selective cutoffs 0.45 to 0.65 the fractions are stable 0.396, intermediate 0.370 to 0.570, selective
+    0.234 to 0.034; across stable cutoffs 0.15 to 0.35, stable 0.224 to 0.566, intermediate 0.674 to 0.333, selective
+    0.101 to 0.102. Selective is below both other fractions at every cutoff.
+  assumed: true
+  deviations:
+  - Rests on the phenotype spaces of table1-phenotype-spaces, and on their assumption about sweeps stopped during
+    the stimulus.
+- claim: type-level-exceeds-cell-level
+  outcome: reproduced
+  notebook: reproduce_yang_2026.ipynb
+  output: claim:type-level-exceeds-cell-level
+  notes: 'Type-map concordance exceeds the cell-cell distance correlation for every pair: 0.671 against 0.438, 0.609
+    against 0.380, 0.446 against 0.347; mean 15-NN Jaccard 0.019 to 0.023.'
+  assumed: true
+  deviations:
+  - Rests on the phenotype spaces of table1-phenotype-spaces, and on their assumption about sweeps stopped during
+    the stimulus.
+- claim: fig4ab-rna-tracks-shared-map
+  outcome: partially_reproduced
+  notebook: reproduce_yang_2026.ipynb
+  output: claim:fig4ab-rna-tracks-shared-map
+  measured:
+  - 0.506
+  - 0.095
+  notes: 'Primary panel (263 curated genes padded to 500 by variance, 10 PCs, 4,250 RNA samples of the 57 types):
+    rho(T, mean S) 0.506 and rho(T, rank range) 0.095. The first is within tolerance with p = 0.001 under readings
+    (a), (b) and (c) and all five seeds. The second is outside the tolerance of 0.083 (0.0747 to 0.0913) but within
+    0.03 of it, which the criterion calls near; its p is 0.001 to 0.003. The asymmetry the claim states holds.'
+  assumed: true
+  deviations:
+  - Rests on the phenotype spaces of table1-phenotype-spaces, and on their assumption about sweeps stopped during
+    the stimulus.
+- claim: fig4-alternative-panels
+  outcome: partially_reproduced
+  notebook: reproduce_yang_2026.ipynb
+  output: claim:fig4-alternative-panels
+  measured:
+  - 263
+  - 0.547
+  - 0.022
+  - 0.519
+  - 0.117
+  notes: 'Curated panel, 263 genes: rho with mean S 0.547 (p 0.020 under all five seeds), with rank range 0.022
+    (p 0.45). HVG500: 0.519 (p 0.020) and 0.117 (p 0.020). Both mean-S values are within tolerance and both panels
+    meet the code''s asymmetry rule, but the rank-range values are outside their tolerances (0.022 against 0.011,
+    near by the criterion; 0.117 against 0.105).'
+  assumed: true
+  deviations:
+  - Rests on the phenotype spaces of table1-phenotype-spaces, and on their assumption about sweeps stopped during
+    the stimulus.
+- claim: fig4c-joint-excitability-modules
+  outcome: reproduced
+  notebook: reproduce_yang_2026.ipynb
+  output: claim:fig4c-joint-excitability-modules
+  measured:
+  - 0.318
+  - -0.023
+  notes: 'Joint distance over the nine excitability modules: rho with mean S 0.318 (p 0.020 under all five seeds);
+    with rank range -0.023 (p 0.41; 0.33 to 0.41 over the seeds), not significant.'
+  assumed: true
+  deviations:
+  - Rests on the phenotype spaces of table1-phenotype-spaces, and on their assumption about sweeps stopped during
+    the stimulus.
+- claim: fig4c-kv3-strongest
+  outcome: reproduced
+  notebook: reproduce_yang_2026.ipynb
+  output: claim:fig4c-kv3-strongest
+  measured: 0.411
+  notes: Kv3 module distance has rho 0.411 with mean S, the largest under both readings (next HCN 0.283, K_leak
+    0.239).
+  assumed: true
+  deviations:
+  - Rests on the phenotype spaces of table1-phenotype-spaces, and on their assumption about sweeps stopped during
+    the stimulus.
+- claim: fig4c-no-module-tracks-rank-range
+  outcome: reproduced
+  notebook: reproduce_yang_2026.ipynb
+  output: claim:fig4c-no-module-tracks-rank-range
+  measured: 0.051
+  notes: The largest single-module |rho| with rank range among the nine excitability modules is 0.051, for Cav;
+    all are below 0.10; the joint value is 0.023.
+  assumed: true
+  deviations:
+  - Rests on the phenotype spaces of table1-phenotype-spaces, and on their assumption about sweeps stopped during
+    the stimulus.
+- claim: pvalb-marker-control
+  outcome: reproduced
+  notebook: reproduce_yang_2026.ipynb
+  output: claim:pvalb-marker-control
+  measured: 0.547
+  notes: The Pvalb marker module (Pvalb, Tac1) has rho 0.547 with mean S, above every excitability module (largest
+    Kv3 0.411).
+  assumed: true
+  deviations:
+  - Rests on the phenotype spaces of table1-phenotype-spaces, and on their assumption about sweeps stopped during
+    the stimulus.
+- claim: mobility-distribution
+  outcome: reproduced
+  notebook: reproduce_yang_2026.ipynb
+  output: claim:mobility-distribution
+  measured:
+  - 0.588
+  - 0.11
+  - 4131
+  notes: Over 4,131 triple-shared cells, mobility mean 0.588 and population SD 0.110 (range 0.246 to 1.173); mean
+    per-pair profile rho 0.455, 0.383 and 0.397.
+  deviations:
+  - IPFX cell features are computed here with the current release (2.2.0) and its per-regime extractors, flattened
+    as the paper's split-half script does; the script that ran IPFX on all cells is not in the paper's code (claims
+    file, table1-phenotype-spaces, reading 1a).
+  - Sweeps whose recording stopped during the stimulus (no stimulus offset after the onset) are left out, reading
+    the Methods' "only sweeps with a usable stimulus window contributed features" (Methods, Electrophysiological
+    feature extraction). Assumed; the code's literal filter would make IPFX fail on 1,956 long-pulse cells.
+  assumed: true
+- claim: wgcna-mobility-within-type
+  outcome: blocked
+  blocked_by: not_runnable
+  notes: The method is WGCNA 1.74 in R (goodSamplesGenes, pickSoftThreshold, blockwiseModules). R is not on the
+    runner and the entry runs in a locked Python environment, so the package cannot be installed; a Python reimplementation
+    would not be the method the claim names. The mobility it rests on is computed (mobility-distribution).
+findings:
+- kind: metadata_error
+  about: data
+  severity: critical
+  statement: One recording is deposited twice under two subjects. sub-673135474_ses-680563483 (genotype Vip-IRES-Cre/wt;Ai14)
+    and sub-673135516_ses-680897463 (Ndnf-IRES2-dgCre/wt;Slc32a1-IRES2-FlpO/wt;Ai65) have the same session start
+    time (2018-03-28T17:17:30.137Z), and all 24 acquisition series of the two files are byte-identical, so their
+    IPFX features are identical too. At most one of the two subject, session and genotype labels is right, and an
+    analysis that takes both counts one cell twice under two Cre lines. The paper's join holds both files.
+  notebook: reproduce_yang_2026.ipynb
+  output: finding-duplicate-recording
+  versions:
+  - 0.210913.1639
+- kind: metadata_insufficient
+  about: data
+  severity: major
+  statement: In 1,956 of 4,424 cells at least one long-square sweep (8,849 sweeps in all, mostly of the rheobase
+    search) was stopped during the stimulus, so the stimulus has an onset and no offset in the recording. Nothing
+    in the files marks these sweeps, and IPFX's long-square analysis fails on any cell that has one unless they
+    are left out by hand; with IPFX's own sweep selection 44% of the long-pulse cells are lost.
+  notebook: reproduce_yang_2026.ipynb
+  output: finding-truncated-long-squares
+  versions:
+  - 0.210913.1639
+- kind: format_error
+  about: data
+  severity: minor
+  statement: The four files of subject 636828314 (sessions 637823738, 637824890, 637833126 and 637838825) list two
+    response series for sweep 1 in their sweep table, and IPFX cannot read them ("2 series for sweep 1"). The paper's
+    join leaves them out, as it does sub-650125704_ses-653191386, which has no long-square sweeps.
+  notebook: reproduce_yang_2026.ipynb
+  output: finding-unprocessable-files
+  versions:
+  - 0.210913.1639
+- kind: methods_unavailable
+  about: paper
+  statement: 'The script that ran IPFX on all cells is not in the paper''s code, so its IPFX version, its call and
+    its sweep selection are not known. Questions for the author. (1) Which sweeps did "only sweeps with a usable
+    stimulus window contributed features" exclude? With the code''s literal filter (an experiment and a stim epoch
+    present) and IPFX 2.2.0, the long-square analysis fails on the 1,956 cells that have a sweep stopped during
+    the stimulus, which cannot give 4,344 long-pulse cells; this attempt left such sweeps out and gets 4,424. (2)
+    What does extract_ok = 1 require: every regime, or any? This attempt assumed any. (3) Which IPFX version was
+    used? Long-pulse k80 is 10 here, also on the join''s 4,341 long-pulse cells, against the paper''s 11.'
