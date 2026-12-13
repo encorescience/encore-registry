@@ -1,59 +1,62 @@
-**Round 2 verification: Gable et al. 2026 (attempt gable-2026-01)**
+**Verifier report, round 2: Gable et al. 2026 on DANDI:000010 (0.220126.1905)**
 
-**1. Outcomes**
+The claims file has 34 claims (34 `- id:` entries) and the attempt record has 34 outcomes. Four claims are tested (figs4-*); the other 30 are `blocked`, `data_missing`. As in round 1, the claims file's rule is that a claim's outcome "is the one they all give" across the readings. For the three pair claims the 64 readings do not all give one outcome. The record therefore rests each of them on an adopted reading, Da O1b O2b O3a Ga Pa, citing protocol author step 1.6, which is still not among my materials.
 
-The claims file has 34 claims, and the attempt record has 34 outcomes: 31 blocked, 1 not_reproduced and 2 partially_reproduced.
+### 1. Outcomes
 
-| Claim | Record | Agree? | Assumption |
-|---|---|---|---|
-| figs4-session-selection | not_reproduced | Yes. No reading reaches 11 mice (cell 15). | None. |
-| figs4-lowest-couplers-correlated | partially_reproduced, assumed | Yes | Stated. The stated basis (keep duplicated rows) is not reasonable; see the next row. The outcome holds without it, though. It is partial under 15 of 16 readings, and the one exception (bba, 0.0548) sits at the tolerance edge of 0.054. Bin 1 holds no duplicate pairs (cell 22). I would rest the outcome on that. |
-| figs4-high-couplers-correlated | partially_reproduced, assumed | **No** | Stated, not reasonable. Explained below the table. |
-| figs4-middle-couplers-not-correlated | blocked, methods_underspecified | Yes | None. With every row kept it turns on O2 (cell 33). With units counted once it turns on O3: baa gives reproduced, bab does not. It is blocked either way. |
-| 30 imaging claims | blocked, data_missing | Yes | None. |
+| Claim | Agree? | Assumption (`assumed: true`) |
+|---|---|---|
+| figs4-session-selection: not_reproduced | **Yes.** All 64 readings fail. `MATCH = []` and `PART = []`; the best is 7 + 3 mice under D b and 6 + 2 under D a (cell 19). `measured: [8, 14, 417, 4414]` matches the adopted reading (cell 23), where 8 is the total of 6 + 2 mice, against the claims file's 11. | Stated. The outcome holds under every reading, so only the measured values depend on the assumption. |
+| figs4-lowest-couplers-correlated: reproduced | **Yes, conditional on the adopted reading.** It gives 0.0566 with Holm p 0.0007 under all five seeds (cells 31 and 32). The result is not robust: 8 of 64 readings give reproduced, 46 partially and 10 not reproduced (cell 31). The two neighbouring defensible choices give partially reproduced: D b gives 0.0507 and O2 a gives 0.0496 (cells 31 and 29). | Stated, and reasonable. D a is the right test of the claim about neurons. O2 b is defensible but not clearly better than O2 a, the more literal reading. The record says so. |
+| figs4-high-couplers-correlated: not_reproduced | **Yes.** Bin 5 gives 0.0051 (p 0.28), bin 6 0.0187 and bin 7 0.0483 (cell 35). Bin 6 is 0.0097 to 0.0479 in every reading, so it never reaches its tolerance. | Stated, and reasonable. Under D b, 21 of 32 readings give partially reproduced. |
+| figs4-middle-couplers-not-correlated: reproduced | **Yes, conditional.** Holm p is 0.29, 0.88 and 0.55 (cell 38). It fails with the duplicates kept (bin 2 p 0.0057). It also fails when the recorded photostimulation trials are kept, with bins 2 and 4 at p 0.0156 (cell 29). | Stated. P a is reasonable for using the sessions without a record (cell 25: at least 3 of the paper's 8 Sim1 mice must be such mice). Treating those sessions as having no photostimulation trials cannot be checked. Cell 29 shows that such trials can make middle bins significant, and 4 of the 14 adopted sessions come from mice 210862 and 210863. |
+| 30 imaging claims: blocked, data_missing | **Yes.** | None. |
 
-Why I disagree on figs4-high-couplers-correlated:
-- **The record's own finding says the reading is wrong.** The adopted reading `baa-r` keeps every stored row, so each duplicated unit is analysed as two units. Finding 1, rated critical, states that an analysis treating each row as a unit counts the unit twice.
-- **The notebook says the same.** Cell 18: "The duplicated rows are not distinct neurons."
-- **Units counted once give not reproduced.** Seven of 8 readings give not reproduced, and the bin 5 Holm p is 0.074 to 0.53 (cell 29). The one exception, bab, has bins 5 and 6 at 0.012 and 0.019, both far outside tolerance.
-- **Keeping the rows moves the duplicated units.** Counted once, 4 of 12 sit in bins 1 and 2. With the rows kept, they move to bins 5 to 7 (cell 22).
-- **The basis is circular.** "Only then does a third Tlx mouse enter" picks the reading by matching the claim's expected count. That mouse enters only because two copied rows pad 16 units to 18.
-- **What the outcome should be.** I would rate it not_reproduced. If the attempt treats the paper's handling of duplicates as open, which its methods_unavailable question implies, then its own rule makes the claim blocked. In neither case is it partial.
-- **The paper may have kept the duplicates too.** The record does not say this. Under `baa-r` the bin 5 and bin 7 values (0.026 and 0.130) sit nearer the code's printed 0.0188 and 0.122 than under `baa` (0.008 and 0.067) (cell 25). If so, the paper's own high-coupler result may be inflated by these pairs. That is worth stating, but it does not justify adopting the reading.
+### 2. Statements against the printed outputs
 
-**2. Sentences the outputs do not support**
+Nearly every number checks against the outputs. These do not:
 
-1. **Cell 6:** "Units are counted once here." The notebook adopts every stored row (cells 10 and 18).
-2. **Cell 13:** "In the sessions with a laser trace, every photostimulation onset has laser power." Cell 12 shows sub-219248 ses-20130919 with 122 onsets, of which 121 have power above 1. It also shows sub-219036 ses-20131120 with one powered trial that has no onset.
-3. **Summary (cell 36):** "photostimulation onsets agree with the stored laser trace in the selected sessions that have one." Same exceptions as item 2.
-4. **Summary (cell 36):** "puts these units … mostly in the top coupling bin." Only the 14 duplicated units in selected sessions were checked (cell 22), not all 72.
-5. **Finding 8 (severity none):** "Photostimulation onsets agree with the stored laser power trace in the 13 selected sessions checked." Cell 12 lists 17 sessions, and 10 of them have a trace. The agreement is not exact (item 2).
-6. **Finding 11:** "the other mice's files of the same strains hold all three." In cell 12, sub-210862 ses-20130626 and sub-210863 ses-20130626 and ses-20130628 (KJ18, not Ai32) have optogenetics metadata but no laser trace and no onsets.
-7. **Finding 1:** "12 of the 14 duplicated units … fall in the top coupling bin, which changes whether the 57.14 to 71.43% bin is significant." Bin 5 holds only 1 duplicate pair (cell 22). What changes bin 5 is the shift in bin edges and membership, plus the added sub-218453 session. The causal link is not shown.
-8. **Finding 5:** "in the 16 sessions analysed one photostimulation onset is NaN." Cell 3 prints NaN events per file without the event type, so the type is not shown. The count of 16 is `baa`, not the adopted 17 sessions of `baa-r`.
+- **Cell 33, and the lowest-coupler notes in the record:** "In every P a reading bin 1 is positive with Holm p = 0.0007 (0.034 to 0.066)." Cell 40 shows Da O1a O2b O3b Ga Pa with bin 1 at 0.0342 and **p 0.0020**. It is still significant, but the stated p is wrong for that reading.
+- **Cell 41 (Summary):** "the paper may have kept both, which comes closer to its mice and gives partially reproduced for the lowest and highest bins and not reproduced for the middle bins." This is true only for Db O1b O2b O3a Ga Pa. Over all D b readings (cell 40), the lowest claim gives 4 reproduced and 28 partially; the high claim 21 partially and 11 not reproduced; the middle claim 22 reproduced and 10 not reproduced. The sentence needs "in the adopted reading".
+- **Finding 1 and the README:** the duplicates "more than double the same-range excess (0.130 against 0.048 without them)", and "Counting each duplicated unit once more than halves the top bin's difference". The two numbers come from different session sets: 17 sessions with 340 units against 14 sessions with 277 units, with different bin edges (cell 24). The notebook does not separate the effect of the duplicates from the change of sessions. The 11 self-pairs in the top bin (cell 27) make the direction credible, not the size.
+- **README:** "It takes about 10 minutes." Cell 40 prints a total of 225 s. This is cosmetic.
+- **Clock check, record notes:** these say the clock "is not established" in 210862_20130626 (cell 8). That session is in the adopted reading (cell 24), and neither the notes nor the notebook test the results without it. See section 3.
 
-Everything else checks against the outputs: the Result cells 17, 27, 31 and 34, the README, and the outcome notes. The record's numbers match cells 15, 16, 22, 25, 29, 30 and 33. That includes 10/17/575/5,686, the range 0.032 to 0.055, the per-mouse 7/9, 9/9 and 7/7, the 8-to-8 split, and the maximum middle difference of 0.0084.
+Everything else agrees with the outputs:
+- the mice, session and pair counts (cells 19, 23 and 24);
+- the candidate pool and the never-selected mice (cells 5 and 25);
+- 0.0547, 0.0549 and 0.0496 (cell 29);
+- the outcome counts 8/46/10, 40/24 and 41/23, and 15/17 for P a (cells 31, 35, 38 and 40);
+- the 906 trials, 559 non-performing and 347 hit (cell 5);
+- the decoding values 0.501, 0.774 and 0.51 to 0.55 (cell 8);
+- the 13 unrecorded candidate files (cells 5 and 13).
 
-The attempt record states my round-1 reasons faithfully. For Problem 5 it leaves out two parts: the rejection rate is about 5% with session offsets, and the acceptance rule biases the mean toward large sessions (0.046 against 0.039). The record also reads my Problem 2 as support for adopting the duplicated rows. I raised the reading only because it had not been tested; I did not propose it as the analysis.
+**My round-1 reasons in the record:** these are stated faithfully, close to my wording, with nothing lost or added, for all four tested claims and the blocked ones.
 
-**3. Round-1 points**
+### 3. Round-1 points
 
-- **Resolved:**
-  - Problem 1: every reading is now shown, and the middle claim is blocked.
-  - Problem 3: the per-mouse table is added (cell 16).
-  - Problem 6: trial types are now printed.
-  - The tests under "every stored row" and the location of the duplicates: cells 22 and 29.
-- **Problem 2: resolved as asked, but the response adopts the defect.** This now decides the high-coupler outcome. It also contradicts the record's critical finding 1. This bears on a conclusion.
-- **Problem 4: partly resolved.** The Ai32 sessions are confirmed to hold no laser data. The three non-Ai32 KJ18 sessions without a trace are not discussed (item 6 above).
-- **Problem 5:** noted, in part (see section 2).
-- **Remaining, bearing on a conclusion:**
-  - The high-coupler outcome (section 1).
-  - The stated basis for the lowest-coupler outcome should be the 15 of 16 readings, not the duplicated rows.
+**Resolved:**
+- **Problem 2, the near-duplicate pairs.** They are now dropped under D a; cell 29 prints r 0.947 and 0.848 and bins 7/7 and 7/6, and 219030_20130829 leaves the adopted set.
+- **Problem 4, O3a against O3b.** This is now noted.
+- **Problem 5, the trials without events.** These are now characterised (cell 5).
+- **My section C requests:**
+  - The trials-table columns are now printed, and there is no photostimulation column (cell 3).
+  - The adopted reading's contents are now printed (cell 24).
+  - Under D b, units per session are 18 to 24, which fits the code's 18 to 25 (cell 25).
+  - The 906 trials are now broken down by session.
+- **Problem 3, partly.** P a is now backed by the candidate-pool argument (cell 25), and G a by the pool holding only two Cre-only Tlx mice.
 
-**4. Critical findings**
+**Remaining, and bearing on a conclusion:**
+1. **Readings disagree.** The pair-claim outcomes are not the same under all readings, so the claims file's rule is not met. The adopted reading depends on author step 1.6, which I cannot check. For the lowest-coupler claim, "reproduced" holds under D a with O2 b; D b or O2 a each turn it into partially reproduced.
+2. **The P a assumption.** Treating the sessions of 210861 to 210863 as having no photostimulation trials cannot be checked. Cell 29 shows that photostimulation trials make middle bins significant, so the middle-coupler "reproduced" depends on it.
+3. **The clock check.** It fails in 210862_20130626, which is one of the 14 adopted sessions, and there is no sensitivity run without that session. With bin 1 only 0.0026 above the tolerance's lower edge, this could matter.
+4. **The protocol.** It is still unavailable, so the D, G, P and step 1.6 citations are still unchecked.
 
-Finding 1 is the only one rated critical. It reads: 50 of 99 files repeat a unit id, and the repeated rows hold identical spike trains.
-- **Shown by the outputs:** yes for the core statement. Cell 5 prints 50 of 99 files, 72 extra rows, all with identical spike trains, and the example ids 3, 4, 4, 5, 5. Cell 15 shows the selection effect: 9 against 10 mice, 15–16 against 17–18 sessions. Cell 22 shows 12 of 14 duplicated units in the top bin at r = 1. The causal clause about bin 5 is not shown (section 2, item 7).
-- **Rating: critical is right.** One unit deposited as two rows is one of the rubric's examples. The repeated id is the only trace, it is easy to miss when the units table is read as stored, and an analysis that reads the table as stored comes out wrong. This attempt's adopted reading is an example.
+The ±10% tolerance on Table 5's 0.06 values (round-1 point 7) does not change any outcome.
 
-No other finding is rated critical.
+### 4. Critical findings
+
+Two findings are rated critical: numbers 1 and 9 in `findings`. Neither gives `versions` or `fixed_in`.
+
+- **Finding 1: each phototagged unit is deposited twice, as a Pyr copy.** Its cell, 11 (`finding-duplicate-units`), shows identical spike arrays for three PT/Pyr pairs. It also shows 72 exact pairs in 50 of 99 files, 72 tagged units, and no tagged unit without a twin. The 45 PT / 27 IT split is in cell 3. The effects in the analysis are in cells 27 and 32, not in the named cell: 11 self-pairs in the top bin, 1 in bin 5. The claim that one Tlx session reaches 18 units only through the duplicates (218453_20131014) is inferred from cells 5 and 24, not printed directly. The 0.130 against 0.048 comparison is confounded by the change of sessions (section 2). **Critical is right:** this is one unit deposited as two, and nothing in the files marks the pair.
+- **Finding 9: near-duplicate units in sub-219030 ses-20130829.** Its cell, 16 (`finding-near-duplicate-units`), shows shares of 0.976 and 0.981 within 0.5 ms, almost no exactly equal spike times, and the stated spike counts. "No other pair above 21%" is shown in cell 9 (next highest 0.214). The correlations 0.95 and 0.85 and the top bins are in cell 29. The drop below 18 units follows from cell 5 (19 units above 0.5 Hz) and cell 29 (the session leaves the set). None of these are in the named cell. **Critical is right:** each of these spike trains holds another unit's spikes, unmarked in the files.
