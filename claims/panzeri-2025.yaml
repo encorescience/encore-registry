@@ -65,9 +65,9 @@
 #   `y ~ 1 + p * g + (1 | mouse_id / d)` on raw per-grasp values with the pre-stroke phase
 #   included, and `pairwise ~ g | p` with adjust='bonferroni' (three contrasts per phase); this
 #   is used for the per-grasp features of Figure 1H. For the per-session measures of 1F and 1G a
-#   day term nested in mouse has one level per row and cannot be fitted, so the readings are
-#   (a) `y ~ 1 + p * g + (1 | mouse_id)` on session values, pre-stroke included; (b) the same on
-#   session values minus each mouse's pre-stroke median, post-stroke sessions only. The code's
+#   day term nested in mouse has one level per row and cannot be fitted, so the model is
+#   `y ~ 1 + p * g + (1 | mouse_id)` on raw session values, pre-stroke included (the 1F and 1G
+#   legends count n=163 sessions, which includes the 61 pre-stroke sessions). The code's
 #   Figure S1C model `y ~ p + g + (1 | mouse_id)` (no interaction) is shown as a variant.
 #   Contrasts are tested two-sided at Bonferroni-adjusted p < 0.05; confidence intervals are the
 #   emmeans 95% intervals.
@@ -184,9 +184,9 @@ claims:
     value: 0.002
     tolerance: 0.021
     unit: 1/s
-  criterion: Reward rate per session under the readings of M2, compared by the model readings of
-    M3. Tolerances are the distance from each estimate to the farther bound of its printed 95%
-    interval. Reproduced when, under one combination of readings, both stroke groups are
+  criterion: Reward rate per session under the readings of M2, compared by the per-session model
+    of M3. Tolerances are the distance from each estimate to the farther bound of its printed 95%
+    interval. Reproduced when, under one M2 reading, both stroke groups are
     significantly below Sham, Rehab and Stroke do not differ significantly, and the three
     estimates are within tolerance; partially reproduced when the significance pattern holds but
     an estimate is out of tolerance.
@@ -244,8 +244,7 @@ claims:
     unit: 1/s
   criterion: As fig1f-early-reward-rate-drop, for the late phase. The printed interval for Rehab -
     Stroke, [0.012, 0.017], excludes its estimate 0.031 and is taken as a misprint; its tolerance
-    is the distance to the lower bound, 0.019. Reproduced when, under one combination of the M2
-    and M3 readings, Stroke is significantly below Sham, Rehab does not differ from Sham, Rehab
+    is the distance to the lower bound, 0.019. Reproduced when, under one M2 reading, Stroke is significantly below Sham, Rehab does not differ from Sham, Rehab
     is significantly above Stroke, and the estimates are within tolerance; partially reproduced
     when the significance pattern holds with an estimate out of tolerance. Table S1 (row "1E
     (middle)") lists the late Sham against Rehab contrast as p < 0.001, against the main text's
@@ -289,8 +288,8 @@ claims:
     value: 11.5
     tolerance: 5.8
     unit: '%'
-  criterion: Accuracy per session as in M2, compared by the model readings of M3. Reproduced when,
-    under one model reading, both late contrasts are significantly positive and within
+  criterion: Accuracy per session as in M2, compared by the per-session model of M3. Reproduced
+    when both late contrasts are significantly positive and within
     tolerance (distance to the farther interval bound); partially reproduced when both are
     significantly positive but one is out of tolerance.
 - id: fig1h-rotation-rehab
@@ -442,12 +441,13 @@ claims:
     tolerance: 0.05
   criterion: Per session, the mean over rewarded grasps of each feature minus the mouse's median
     pre-stroke grasp value (Figure 1I legend; F1_SF1.ipynb, "Figure 1J - correlations with motor
-    features"), against the session's task outcome, Spearman, early sessions of all groups
-    pooled. The outcome has readings (a) reward rate (text and legend), under both M2 readings;
-    (b) task performance in % with sessions of performance above 5% only, as the code does
-    (perf_to_test = "performance", query "performance > 5"). Outcome values are raw, as in the
-    code; the legend's per-mouse normalization is shown as a variant. Reproduced when, under one
-    reading, all three correlations have p < 0.05 with the reported signs and r within
+    features"), against the session's reward rate (text and legend) under both M2 readings,
+    minus the mouse's pre-stroke median ("all data is normalized per-mouse by subtracting the
+    pre-stroke baseline median", Figure 1I legend), Spearman, early sessions of all groups
+    pooled. The code's choice, raw task performance in % with sessions of performance above 5%
+    only (perf_to_test = "performance", query "performance > 5"), departs from the legend and is
+    shown as a variant that does not decide the outcome. Reproduced when, under one M2 reading,
+    all three correlations have p < 0.05 with the reported signs and r within
     tolerance; partially reproduced when the signs and significance hold with r out of
     tolerance, or two of three hold.
 - id: fig1i-late-only-rotation
@@ -466,7 +466,7 @@ claims:
     quantity: Spearman r, rotation range against performance, late
     value: 0.40
     tolerance: 0.04
-  criterion: As fig1i-early-feature-correlations, on late sessions. Reproduced when, under one
+  criterion: As fig1i-early-feature-correlations, on late sessions. Reproduced when, under one M2
     reading, rotation range correlates at p < 0.05 with r within tolerance and neither hand
     aperture nor finger bend correlates at p < 0.05; partially reproduced when rotation holds
     and one of the others also correlates.
@@ -619,8 +619,8 @@ claims:
     Rehab - Stroke is significant and positive but out of tolerance, or Stroke - Sham is also
     significant.
 - id: fig2e-rehab-sensorimotor-maps
-  statement: Late after stroke, Rehab mice had enhanced responses in contralesional sensorimotor
-    and premotor areas compared with Stroke mice.
+  statement: Rehab mice had enhanced responses in all contralesional sensorimotor and premotor
+    areas compared with Sham or Stroke mice, particularly in the late phase.
   source: Results, Contralesional cortical activity is enhanced, paragraph 1; Figure 2E; Table S1
     rows "2D - E"
   quote: >-
@@ -630,7 +630,9 @@ claims:
   criterion: Responses and per-ROI models as in M4. "All sensorimotor and premotor areas" is read
     as the eight contralesional ROIs MOp, MOs-lateral, MOs-medial, SSp-ll, SSp-ul,
     SSp-nosemouth, SSp-bfd and SSp-tr (Table S2). Table S1 lists a late Stroke against Rehab
-    difference at BH p < 0.05 for seven of them (all but MOs-medial_L). Reproduced when at least
+    difference at BH p < 0.05 for seven of them (all but MOs-medial_L), and late Sham against Rehab
+    differences only for SSp-nose+mouth_L and SSp-ul_L, so the late Rehab - Stroke contrast is the
+    one tested. Reproduced when at least
     six of the eight show a positive late Rehab - Stroke contrast at BH p < 0.05 (one fewer than
     Table S1, the default 10% tolerance on a count of seven rounded up to one); partially
     reproduced for three to five; not reproduced below three. The group difference maps are
@@ -720,7 +722,7 @@ claims:
     rewarded grasp, five feature time series (distance to the joystick, limb velocity, rotation,
     aperture, bend) from -50 to 300 ms around onset at 150 Hz; per mouse the template is the mean
     of its pre-stroke grasps; shape-based distance of each grasp to the template; a grasp is kept
-    when its distance is at or below the median distance of that mouse's pre-stroke grasps. The
+    when its distance is below the median distance of that mouse's pre-stroke grasps. The
     same for the support-limb features over the task-limb grasp window. The code (SF5.ipynb)
     computes the distance on the keypoint coordinate matrix in place of the five features (with
     -7 to +45 frames); this is shown as a variant. Then M4 on each subset. Reproduced when, in
@@ -1061,7 +1063,10 @@ claims:
     differ significantly among groups (Supplementary Figure 5A-C; Kruskal–Wallis test)
   criterion: A claim of absence on the paper's test, Kruskal-Wallis across Sham, Stroke and Rehab
     at p < 0.05 (Figure S5 legend), on per-mouse normalized counts in the ipsilesional basal
-    ganglia and on total brainstem density. Reproduced when neither test has p < 0.05.
+    ganglia (Figure S5B) and on total density (Figure S5C). The Results call S5C the brainstem,
+    the legend "Total BDA+ fiber density in the brain"; both readings are computed, total
+    brainstem density and total density over all counted regions. Reproduced when the basal
+    ganglia test and the total-density test under one reading have p >= 0.05.
 - id: fig5e-ipsilesional-ventral-sprouting
   statement: Labeled fibers in Sham mice targeted mainly contralesional brainstem nuclei; Stroke
     mice had fewer fibers with sparse ipsilesional projections; Rehab mice showed pronounced
@@ -1091,9 +1096,10 @@ claims:
     to sham controls (Figures 5F–K, O, P; Kruskal–Wallis test)
   criterion: Per-nucleus normalized counts (Methods, Analysis of BDA+ fibers in the brainstem)
     on the contralesional side for CUN, PAG, MRN, PRNr, PPN, VTN and CS, Kruskal-Wallis at p <
-    0.05 (Figure 5 legend). Reproduced when, for at least six of the seven, neither stroke group
-    mean exceeds the Sham mean with a significant test; not reproduced when three or more show a
-    significant increase.
+    0.05 (Figure 5 legend). The text names these seven as the targets with reduced or unchanged
+    density. A nucleus counts as increased when the test has p < 0.05 and a stroke group mean
+    exceeds the Sham mean. Reproduced when none of the seven is increased; partially reproduced
+    when one or two are; not reproduced when three or more are.
 - id: fig5h-ipsilesional-mrn
   statement: Rehab mice had markedly more fibers in the ipsilesional midbrain reticular nucleus
     (0.63) than Stroke (0.08) or Sham (0.09) mice.
@@ -1243,7 +1249,9 @@ claims:
   criterion: A claim of absence on the paper's test, Pearson correlation at p < 0.05 of
     normalized C2 and C8 fibers against day 28 task performance (Figure 6E legend), read as %
     rewarded trials with reward rate (both M2 readings) as a variant. Reproduced when neither
-    correlation has p < 0.05 for task performance in %.
+    correlation has p < 0.05 for task performance in %. The Discussion says midline-crossing
+    sprouting "was negatively correlated to functional outcome parameters (Figure 6E)"; the
+    Results and the legend are followed, and the sign of r is reported.
 - id: fig6gh-laminar-sprouting
   statement: In untreated stroke mice sprouting was prominent in laminae IV-V and VI-VII, while
     neither stroke group showed enhanced targeting of lamina IX motor neuron pools.
@@ -1257,10 +1265,12 @@ claims:
   criterion: Per-mouse normalized fibers per lamina group (1-3, 4-5, 6-7, 8-9; Methods) in the
     proximal (C1-C4) and distal (C5-C8) denervated hemicord; two-way ANOVA of group by lamina
     with Bonferroni post hoc (Figure 6 legend). The paper's template merges laminae 8 and 9, so
-    lamina IX is read as the 8-9 group. Reproduced when, in the distal cord, Stroke is above
-    Sham with corrected p < 0.05 in laminae 4-5 or 6-7, and neither stroke group is above Sham
-    with corrected p < 0.05 in laminae 8-9 at either level; partially reproduced when Stroke is
-    highest in 4-5 and 6-7 without significance and the 8-9 part holds.
+    lamina IX is read as the 8-9 group. The text cites Figure 6H, the distal cord, for laminae
+    IV-V and VI-VII. Reproduced when, in the distal cord, Stroke is above Sham with corrected p <
+    0.05 in both laminae 4-5 and 6-7, and neither stroke group is above Sham with corrected p <
+    0.05 in laminae 8-9 at either level; partially reproduced when the 8-9 part holds and Stroke
+    is above Sham with corrected p < 0.05 in one of 4-5 and 6-7, or is highest in both without
+    significance.
 - id: fig6i-no-boundary-sprouting
   statement: Excessive sprouting at the gray-white matter boundaries of the dorsolateral,
     ventrolateral or ventromedial funiculi was not seen in any group.
@@ -1271,3 +1281,22 @@ claims:
   criterion: A claim of absence on the paper's test, two-way ANOVA of group by boundary (A, B, C)
     with Bonferroni post hoc at p < 0.05 (Figure 6 legend), on normalized fibers crossing into
     the white matter. Reproduced when no group differs from Sham at any boundary.
+checks:
+- date: 2026-12-13
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - Header M3, fig1f-early-reward-rate-drop, fig1f-late-rehab-recovers, fig1g-late-accuracy-rehab. Removed model reading (b), post-stroke sessions minus the pre-stroke median. The Figure 1F and 1G legends count n=163 sessions, which includes the 61 pre-stroke sessions, and no passage says these values are baseline-subtracted; the reading was not the paper's. The per-session model is now the single reading (a).
+  - fig1i-early-feature-correlations, fig1i-late-only-rotation. The criterion took raw outcome values from the code and showed the legend's per-mouse normalization as a variant. The Figure 1I legend says all data is normalized per mouse by subtracting the pre-stroke median, and the Methods come before the code (protocol, step 2), so reward rate minus the pre-stroke median is now the main reading and the code's raw performance with sessions above 5% is a variant that does not decide.
+  - fig2e-rehab-sensorimotor-maps. The statement said only "compared with Stroke mice" and only the late phase; the paper says "all sensorimotor and premotor areas compared to Sham or Stroke animals ... particularly in the chronic, late stage". Restated. The criterion now says why the late Rehab - Stroke contrast is the one tested (Table S1 lists late Sham against Rehab differences for two of the eight ROIs only).
+  - figs3-matched-grasps. A grasp was kept at or below the median distance; the Methods keep grasps "with SBD below this threshold". Changed to below.
+  - figs5-overall-density-unchanged. The criterion read Figure S5C as total brainstem density, but its legend says total density in the brain, while the Results say brainstem. Both readings are now named.
+  - fig5-contralesional-nuclei-not-increased. The criterion allowed one of the seven nuclei to be increased and left two increases undecided. The text names these seven nuclei as the targets with reduced or unchanged density, so the claim now holds when none is increased, is partial for one or two, and fails for three or more.
+  - fig6gh-laminar-sprouting. The criterion accepted significance in laminae 4-5 or 6-7; the text says sprouting was prominent in both, so both are now required for reproduced and one for partial.
+  - fig6e-segment-sprouting-uncorrelated. Noted that the Discussion says midline-crossing sprouting was negatively correlated with outcome (Figure 6E), against the Results; the Results are followed.
+  - Checked without change. Every quote, p-value and interval passes tools/claims_check.py. All tolerances equal the distance to the farther printed interval bound, the stated SEM, or 10%, as stated. The Table S1 rows cited for fig1h, fig2d, fig4b, figs1cd, figs3 and figs4 match their p-values and support the readings named for the mislabelled contrasts.
+  - Open. The code at Wahl-lab/Panzeri_ContralesionalStroke 1b59823 was not reopened in this check; the code details cited in the header and criteria (model formulas, lags, folds, response frames, mouse_id filter) are taken as the first reader recorded them.
+  - Open. The R model formula and the dF/F equations are images missing from the text, and the main-text PDF is not under paper/; M3 and M4 rest on the legends and the code.
+  - Open. fig3b-prestroke-model-contributions, fig5e-ipsilesional-ventral-sprouting and fig3d-unique-variance-localized use thresholds and summaries the paper does not define ("dominant", "substantially", the heatmap fractions). Each criterion says these are fixed here, and outcomes rest on them.
+  - Open. Several group sizes for histology differ between legends (Stroke 7 in Figure 5B, 9 in Figures 6B and S5B), and the brainstem summary statistics are printed as "± 0.0". The author must take the mice the dataset holds and report the counts.
